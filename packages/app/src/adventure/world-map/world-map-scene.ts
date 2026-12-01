@@ -1,0 +1,268 @@
+import {
+  findNeighbourInDirection,
+  findWorldMapPath,
+  type WorldMap,
+  WorldMapEdgeKind,
+  WorldMapGraph,
+  type WorldMapStep,
+  type WorldMapUnlock,
+} from "@pokemon-tactic/core";
+import { ScreenDirection } from "../../input/input-router";
+import { WORLD_MAP_PICK_RADIUS_PX } from "./constants";
+import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
+import { WorldMapCamera } from "./world-map-camera";
+import { worldMapDaylight } from "./world-map-daylight";
+import { WorldMapRenderer } from "./world-map-renderer";
+import { WorldMapScenery } from "./world-map-scenery";
+import { WorldMapTraveller } from "./world-map-traveller";
+
+/**
+ * Écart minimal entre deux images, sous les 16,7 ms d'un écran 60 Hz pour ne jamais en sauter une : un écran
+ * 120 Hz rend une image sur deux (60 i/s), un 144 Hz aussi (72 i/s) au lieu de tout redessiner à chaque rappel.
+ */
+const MIN_FRAME_MS = 12;
+
+const DIRECTION_VECTOR: Readonly<Record<ScreenDirection, readonly [number, number]>> = {
+  [ScreenDirection.Up]: [0, -1],
+  [ScreenDirection.Down]: [0, 1],
+  [ScreenDirection.Left]: [-1, 0],
+  [ScreenDirection.Right]: [1, 0],
+};
+
+/** Hauteur de Red au-dessus de son pied : la caméra vise son buste plutôt que ses pieds. */
+const RED_CAMERA_LIFT = 20;
+
+/**
+ * La carte du monde en jeu : canvas, boucle `requestAnimationFrame`, caméra, Red, survol et curseur.
+ * L'écran (`world-map-screen.ts`) lui passe les gestes et lit son état pour le cartouche du lieu.
+ */
+export class WorldMapScene {
+  readonly canvas: HTMLCanvasElement;
+  readonly graph: WorldMapGraph;
+  readonly traveller: WorldMapTraveller;
+  readonly camera: WorldMapCamera;
+  hovered: string | null = null;
+  /** Curseur clavier / manette ; `null` tant que le joueur ne s'en sert pas. */
+  cursor: string | null = null;
+  private readonly scenery: WorldMapScenery;
+  private readonly renderer: WorldMapRenderer;
+  private readonly resizeObserver: ResizeObserver;
+  private cameraOnCursor = false;
+  private frameRequest = 0;
+  private lastTime = 0;
+  private time = 0;
+  /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
+  private reachable: ReadonlySet<string> = new Set();
+
+  constructor(
+    private readonly host: HTMLElement,
+    map: WorldMap,
+    atlas: LoadedWorldMapAtlas,
+    /** Liaisons ouvertes : trajets et anneaux des voisins joignables s'y limitent. */
+    private readonly unlocked: ReadonlySet<WorldMapUnlock>,
+    /** Red a atteint un nœud ou changé de trajet : le cartouche du lieu se met à jour. */
+    private readonly onTravellerChanged: () => void,
+  ) {
+    this.graph = new WorldMapGraph(map);
+    this.traveller = new WorldMapTraveller(this.graph, map.start);
+    this.camera = new WorldMapCamera(map.frame.width, map.frame.height);
+    this.camera.x = this.traveller.x;
+    this.camera.y = this.traveller.y - RED_CAMERA_LIFT;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "wm-canvas";
+    this.canvas.dataset.testid = "world-map-canvas";
+    host.append(this.canvas);
+    // Fond toujours opaque (`WORLD_MAP_ABYSS_COLOR` peint à chaque image) : pas de canal alpha à composer.
+    const context = this.canvas.getContext("2d", { alpha: false });
+    if (!context) {
+      throw new Error("2D canvas unavailable");
+    }
+    this.scenery = new WorldMapScenery(map, atlas);
+    this.renderer = new WorldMapRenderer(context, map, this.graph, atlas, this.scenery);
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(host);
+    this.resize();
+    this.refreshReachable();
+  }
+
+  start(): void {
+    this.lastTime = performance.now();
+    const loop = (now: number): void => {
+      this.frameRequest = requestAnimationFrame(loop);
+      // Trop tôt : on saute ce rappel, le temps écoulé s'ajoute au suivant.
+      if (now - this.lastTime < MIN_FRAME_MS) {
+        return;
+      }
+      const deltaSeconds = Math.min(0.05, (now - this.lastTime) / 1000);
+      this.lastTime = now;
+      this.update(deltaSeconds);
+      this.renderer.render({
+        time: this.time,
+        camera: this.camera,
+        traveller: this.traveller,
+        highlighted: this.highlighted,
+        cursor: this.cursor,
+        reachable: this.reachable,
+      });
+    };
+    this.frameRequest = requestAnimationFrame(loop);
+  }
+
+  dispose(): void {
+    cancelAnimationFrame(this.frameRequest);
+    this.resizeObserver.disconnect();
+    this.canvas.remove();
+  }
+
+  /** Le nœud mis en avant : celui du curseur s'il est actif, sinon celui sous la souris. */
+  get highlighted(): string | null {
+    return this.cursor ?? this.hovered;
+  }
+
+  private update(deltaSeconds: number): void {
+    this.time += deltaSeconds;
+    if (this.traveller.update(deltaSeconds)) {
+      this.refreshReachable();
+      this.onTravellerChanged();
+    }
+    const red =
+      this.traveller.segment?.edge.kind === WorldMapEdgeKind.Tunnel ? null : this.traveller;
+    this.scenery.update(deltaSeconds, red, this.camera.view(), worldMapDaylight(this.time).night);
+    if (this.camera.follow) {
+      if (this.cameraOnCursor && this.cursor !== null) {
+        const node = this.graph.node(this.cursor);
+        this.camera.approach(node.x, node.y, deltaSeconds);
+      } else {
+        this.camera.approach(this.traveller.x, this.traveller.y - RED_CAMERA_LIFT, deltaSeconds);
+      }
+    }
+  }
+
+  private resize(): void {
+    const devicePixelRatio = Math.max(1, Math.round(window.devicePixelRatio || 1));
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    if (
+      devicePixelRatio === this.camera.devicePixelRatio &&
+      width * devicePixelRatio === this.canvas.width &&
+      height * devicePixelRatio === this.canvas.height
+    ) {
+      return;
+    }
+    this.camera.devicePixelRatio = devicePixelRatio;
+    this.camera.width = width * devicePixelRatio;
+    this.camera.height = height * devicePixelRatio;
+    this.canvas.width = width * devicePixelRatio;
+    this.canvas.height = height * devicePixelRatio;
+    // Taille CSS calculée à l'exécution : le tampon est en pixels de l'appareil, l'affichage en CSS.
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
+    this.camera.clamp();
+  }
+
+  /** Voisins de Red à l'arrêt : joignables d'un clic, entourés d'un anneau. */
+  private refreshReachable(): void {
+    this.reachable = this.traveller.moving
+      ? new Set()
+      : new Set(
+          this.graph
+            .neighbours(this.traveller.node)
+            .filter((step) => this.unlocked.has(step.edge.unlock))
+            .map((step) => step.to),
+        );
+  }
+
+  /**
+   * Le nœud sous un point CSS du canvas : la ville ou le lieu dont l'icône ou le nom est dessiné là (le premier
+   * plan gagne), sinon le nœud le plus proche dans son rayon de saisie (les étapes).
+   */
+  nodeAt(x: number, y: number): string | null {
+    const site = this.renderer.siteAt(
+      x * this.camera.devicePixelRatio,
+      y * this.camera.devicePixelRatio,
+    );
+    if (site !== null) {
+      return site;
+    }
+    const [mapX, mapY] = this.camera.toMap(x, y);
+    const zoom = this.camera.zoom;
+    let best: string | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const node of this.graph.map.nodes) {
+      const radius = WORLD_MAP_PICK_RADIUS_PX[node.kind] / zoom;
+      const distance = Math.hypot(node.x - mapX, node.y - mapY);
+      if (distance < radius && distance < bestDistance) {
+        best = node.id;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  /** Position CSS d'un nœud, relative au canvas. */
+  nodePosition(id: string): { x: number; y: number } {
+    const node = this.graph.node(id);
+    const [x, y] = this.camera.toCss(node.x, node.y);
+    return { x, y };
+  }
+
+  /** Le plus court chemin depuis là où Red repartira ; `null` si le nœud est injoignable. */
+  private pathTo(target: string): WorldMapStep[] | null {
+    return findWorldMapPath(this.graph, this.traveller.origin, target, this.unlocked);
+  }
+
+  /** Red est-il arrêté sur ce nœud ? */
+  isHere(id: string): boolean {
+    return !this.traveller.moving && this.traveller.node === id;
+  }
+
+  /** Part vers `target` par le plus court chemin ; rien ne se passe si Red y est déjà ou ne peut l'atteindre. */
+  travelTo(target: string): void {
+    const path = this.isHere(target) ? null : this.pathTo(target);
+    if (path === null) {
+      return;
+    }
+    this.traveller.follow(path);
+    this.followRed();
+    this.refreshReachable();
+    this.onTravellerChanged();
+  }
+
+  /** Le curseur saute au voisin dans la direction poussée ; il part de Red à sa première pression. */
+  moveCursor(direction: ScreenDirection): void {
+    const from = this.cursor ?? this.traveller.origin;
+    if (this.cursor === null) {
+      this.cursor = from;
+    } else {
+      const [dx, dy] = DIRECTION_VECTOR[direction];
+      this.cursor = findNeighbourInDirection(this.graph, from, dx, dy) ?? from;
+    }
+    this.cameraOnCursor = true;
+    this.camera.follow = true;
+  }
+
+  clearCursor(): void {
+    this.cursor = null;
+    this.cameraOnCursor = false;
+  }
+
+  followRed(): void {
+    this.cameraOnCursor = false;
+    this.camera.follow = true;
+  }
+
+  panBy(dx: number, dy: number): void {
+    this.camera.panBy(dx, dy);
+  }
+
+  /** Un cran de zoom ; autour du point CSS donné (souris, doigts) ou du centre (touches). */
+  zoomBy(step: 1 | -1, anchor?: { x: number; y: number }): void {
+    if (this.camera.zoomBy(step, anchor) && anchor !== undefined) {
+      this.camera.follow = false;
+    }
+  }
+
+  setZoomIndex(index: number): void {
+    this.camera.setZoomIndex(index);
+  }
+}

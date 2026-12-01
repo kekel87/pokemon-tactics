@@ -532,6 +532,62 @@ La grille est pilotée par l'**intention** du move via `data-intent` sur `.mt-gr
 
 ---
 
+## Carte du monde (plan 253)
+
+Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (repris de la P10). Le chrome DOM
+(cartouche du lieu, menu d'actions, légende, zoom) reste sur les tokens CSS (`styles/world-map.css`).
+
+- **Deux échelles** : la carte (calques agrandis ×2 au plus proche voisin à l'empaquetage, coordonnées, tracés,
+  arbres, nuages ×2) et les sprites (Red, icônes, ronds, noms, Pokémon du décor), qui gardent leur taille en
+  pixels : Red paraît deux fois plus petit par rapport à la carte qu'en P10.
+- **Zooms** : ×0,5, ×1, ×2, ×3, ×4 (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
+  `imageSmoothingEnabled = false`. Le plus petit cran permis dépend de l'écran : la caméra ne montre jamais le bord
+  du cadre (1300 × 960 pixels de zone P10, Kanto au centre, mer et terre autour).
+- **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur
+  et Magicarpe, arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
+  brume des coutures, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
+  nuages, vols, étiquettes.
+- **Tracés** : uniquement des segments horizontaux ou verticaux ; les coudes sont fixés à la source
+  (`ELBOWS` de `scripts/build-world-map.ts`), le test de `kanto-world-map.test.ts` refuse tout segment oblique.
+- **Villes et lieux** : icônes `town-<id>` et `place-<style>` toujours visibles, à double résolution
+  (`WORLD_MAP_SITE_ICON_SCALE` 0,5 pixel de sprite par pixel d'icône, lissées sous l'échelle 1), le nœud dans le bas
+  de l'icône (`WORLD_MAP_SITE_FOOT_DROP` 0,2 de sa hauteur sous le nœud) ; un arbre qui couvrirait une icône est
+  retiré, sauf sous l'icône d'une forêt (la Forêt de Jade pousse dessous, serrée le long de la Route 2 et jamais
+  sur un tracé). Ville = petit rond orange `#f08830` sous son icône ; étape = rond blanc à cœur rouge (`#e04040`)
+  ou bleu sur l'eau (`#4078e0`). Voisins joignables : anneau jaune `#f8d030` pulsé ; curseur : anneau blanc.
+- **Noms** : police pixel en graisse normale (la graisse simulée la floute), 24 px CSS pour les villes et les étapes
+  survolées (16 px sous le zoom ×1), 16 px pour les lieux (`WORLD_MAP_LABEL_SIZE`) ; place et taille ne
+  dépendent pas du survol, qui ne change que la couleur (la boîte visée ne doit pas bouger sous la souris) ; cartouche cerclé d'encre
+  avec une ombre `rgba(16, 24, 48, 0.45)`, de hauteur commune, texte centré sur ses propres pixels (même marge
+  au-dessus et en dessous, `WORLD_MAP_LABEL_PADDING`, pixels lus sur un tracé hors écran en
+  `WORLD_MAP_INK_PROBE_COLOR` `#000000`), à `WORLD_MAP_LABEL_GAP` (3 pixels de sprite) sous l'icône ;
+  aucune étiquette ne couvre Red ni l'icône d'un autre lieu.
+- **Routes** : bord `#986838`, sable `#e0b870`, accès `#ead098` ; Surf en pointillé clair ; tunnel de la Grotte
+  Taupiqueur en pointillé brun discret, Red y est invisible ; ponts (Routes 17 et 18, montée d'Azuria à la
+  Route 24) en tablier clair sur piles.
+- **Décor posé** (`decor-*`, positions `WORLD_MAP_DECOR_SHIP` et `WORLD_MAP_VOLCANO_CRATER`) : l'Océane à quai sur
+  l'eau à l'ouest de Carmin sur Mer, qui tangue (`WORLD_MAP_SHIP_SWAY` : 3,2 s, 0,025 rad, houle d'un pixel) ; le
+  panache de 4 images à 3 i/s posé sur le cratère du volcan de Cramois'Île. À l'échelle des icônes, sous elles,
+  teinté par la nuit. Le volcan lui-même n'est pas un sprite : `scripts/world-map-relief.ts` le peint dans le calque
+  de terre à l'empaquetage (même rampe d'altitude, ombrage et courbes que le relief P10), comme le lac creusé devant
+  la Caverne Azurée (rive, eau et écume de la côte).
+- **Ciel** : 30 nuages à 0,9 d'opacité, 0,12 quand ils passent au-dessus de Red (l'ombre au sol reste, 0,2).
+- **Pokémon du décor** (images choisies sur planche, `PMD_STRIPS` de `scripts/pack-world-map.ts`) : vols de 1 à 3
+  près de la vue toutes les 7 à 14 s, Goélise, Roucoups et Papilusion le jour, Nosferapti la nuit ; Taupiqueur qui
+  creuse, se montre 2,6 s et replonge près des deux entrées de la Grotte Taupiqueur (chacune à son tour quand on
+  les voit toutes les deux), Magicarpe qui saute près de la côte, chacun toutes les 8 à 20 s ; sprites PMD à la
+  moitié de l'échelle de Red.
+- **Brume des coutures** (`WORLD_MAP_MIST_SEAMS`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages
+  qui s'y balancent, seulement sur la couture verticale et la côte droite à l'ouest et sur l'aplat sans relief à
+  l'est ; plus de brume au pourtour.
+- **Jour / soir / nuit** : 60 s par phase, le dernier quart fondu dans la suivante ; teintes multipliées
+  `(255,255,255)`, `(255,196,150)`, `(92,104,176)` ; la nuit, halo chaud sur chaque ville, rayon selon sa taille
+  (20 à 36 pixels de sprite), et fenêtres allumées : le masque `town-<id>-lights` posé sur l'icône à 0,95
+  d'opacité en pleine nuit (`WORLD_MAP_CITY_WINDOW_ALPHA`), chaque bâtiment scintillant à son rythme jusqu'à
+  -18 % (`WORLD_MAP_CITY_WINDOW_FLICKER`).
+
+---
+
 ## Typographie
 
 La police est centralisée dans la constante `FONT_FAMILY = "Pokemon Emerald Pro, monospace"` dans `constants.ts`. Tous les textes rendus dans le moteur (Babylon) utilisent cette constante. Le fichier TTF `public/assets/fonts/pokemon-emerald-pro.ttf` n'est pas encore intégré — la police se rabat sur `monospace` en attendant.

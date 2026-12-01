@@ -1,0 +1,199 @@
+/* Écran de la carte du monde (plan 253) : patron « écran plein » (`components/screen-shell.css`),
+ * un canvas 2D sous l'en-tête, et par-dessus le cartouche du lieu, le menu d'actions, la légende et le zoom.
+ * Les couleurs du DESSIN de la carte vivent dans `adventure/world-map/constants.ts` ; ici, seulement
+ * le chrome DOM, sur les tokens. */
+
+@layer components {
+  .wm-stage {
+    position: relative;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .wm-canvas {
+    display: block;
+    /* Le navigateur ne doit ni défiler ni zoomer la page : glissé et pincement sont à la carte. */
+    touch-action: none;
+    image-rendering: pixelated;
+    cursor: grab;
+
+    &[data-pointing="true"] {
+      cursor: pointer;
+    }
+
+    &[data-state="dragging"] {
+      cursor: grabbing;
+    }
+  }
+
+  .wm-status {
+    margin: var(--spacing-xl);
+    color: var(--color-text-secondary);
+  }
+
+  /* Le lieu où est Red, ou sa destination pendant un trajet : un nom seul, lisible, sans bouton. */
+  .wm-place {
+    position: absolute;
+    inset-block-start: var(--spacing-md);
+    inset-inline-start: var(--spacing-md);
+    max-inline-size: min(360px, 60vw);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-md);
+    font-weight: bold;
+    color: var(--color-text-primary);
+    pointer-events: none;
+  }
+
+  .wm-zoom {
+    position: absolute;
+    inset-block-start: var(--spacing-md);
+    inset-inline-end: var(--spacing-md);
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    font-weight: bold;
+    color: var(--color-text-primary);
+  }
+
+  .wm-legend {
+    position: absolute;
+    inset-block-end: var(--spacing-md);
+    inset-inline-end: var(--spacing-md);
+    max-inline-size: min(320px, 50vw);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    opacity: 0.92;
+    pointer-events: none;
+  }
+
+  .wm-legend-group {
+    display: none;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+  }
+
+  .wm-legend-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  .wm-key {
+    padding: 0 var(--spacing-xxs);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Quel appareil la légende décrit : celui que le joueur utilise (`data-input-source`, publié par
+     l'`InputSystem`), la souris par défaut, le doigt quand l'écran est tactile et que rien n'est observé. */
+  .wm-legend-group[data-device="pointer"] {
+    display: flex;
+  }
+
+  :root[data-input-source="touch"],
+  :root[data-input-source="keyboard"],
+  :root[data-input-source="gamepad"] {
+    .wm-legend-group[data-device="pointer"] {
+      display: none;
+    }
+  }
+
+  :root[data-input-source="touch"] .wm-legend-group[data-device="touch"],
+  :root[data-input-source="keyboard"] .wm-legend-group[data-device="keys"],
+  :root[data-input-source="gamepad"] .wm-legend-group[data-device="keys"] {
+    display: flex;
+  }
+
+  @media (pointer: coarse) {
+    :root:not([data-input-source]) .wm-legend-group[data-device="pointer"] {
+      display: none;
+    }
+
+    :root:not([data-input-source]) .wm-legend-group[data-device="touch"] {
+      display: flex;
+    }
+  }
+
+  .wm-key[data-device="gamepad"] {
+    display: none;
+  }
+
+  :root[data-input-source="gamepad"] {
+    .wm-key[data-device="keyboard"] {
+      display: none;
+    }
+
+    .wm-key[data-device="gamepad"]:not([hidden]) {
+      display: inline;
+    }
+  }
+
+  .wm-menu {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 190px;
+    padding: var(--spacing-xs) 0;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .wm-menu-title {
+    margin: 0 0 var(--spacing-xxs);
+    padding: 0 var(--spacing-md) var(--spacing-xs);
+    border-bottom: 1px solid var(--color-border-faint);
+    font-size: var(--font-size-md);
+    color: var(--color-accent);
+
+    & small {
+      display: block;
+      font-size: var(--font-size-xs);
+      font-weight: normal;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .wm-menu-item {
+    min-block-size: var(--target-min);
+    padding: var(--spacing-xxs) var(--spacing-md);
+    background: none;
+    border: 0;
+    font: inherit;
+    text-align: start;
+    color: var(--color-text-primary);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      background: var(--color-bg-elevated-hover);
+    }
+
+    &:disabled {
+      color: var(--color-text-dim);
+      cursor: default;
+    }
+  }
+}

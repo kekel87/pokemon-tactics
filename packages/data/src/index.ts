@@ -1,5 +1,12 @@
 export { abilityHandlers } from "./abilities/ability-definitions";
-export { getMoveName, getPokemonName, getTypeName, localizedText } from "./i18n/index";
+export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export {
+  getLocationName,
+  getMoveName,
+  getPokemonName,
+  getTypeName,
+  localizedText,
+} from "./i18n/index";
 export { itemHandlers } from "./items/item-definitions";
 export type { GameData } from "./load-data";
 export { loadAllPokemonTypes, loadData } from "./load-data";

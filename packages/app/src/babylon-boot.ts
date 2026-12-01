@@ -32,6 +32,7 @@ import "./styles/components/map-picker.css";
 import "./styles/components/screen-shell.css";
 import "./styles/components/screen-header.css";
 import "./styles/lobby.css";
+import "./styles/world-map.css";
 import { initTelemetry } from "./analytics/telemetry.js";
 import { initBrowserBack } from "./app/browser-back.js";
 import { type Navigate, ScreenManager } from "./app/screen-manager.js";
@@ -64,6 +65,7 @@ import { createMyTeamsScreen } from "./ui/dom/screens/my-teams-screen.js";
 import { createSettingsScreen } from "./ui/dom/screens/settings-screen.js";
 import { createTeamEditScreen } from "./ui/dom/screens/team-edit-screen.js";
 import { createTeamSelectScreen } from "./ui/dom/screens/team-select-screen.js";
+import { createWorldMapScreen } from "./ui/dom/screens/world-map-screen.js";
 import { mountOrientationPrompt } from "./ui/OrientationPrompt.js";
 import { runSplash } from "./ui/SplashScreen.js";
 
@@ -173,6 +175,7 @@ async function boot(root: HTMLElement): Promise<void> {
     {
       "main-menu": () => createMainMenuScreen(navigate),
       adventure: () => createAdventureScreen(navigate),
+      "world-map": () => createWorldMapScreen(navigate),
       "battle-mode": () => createBattleModeScreen(navigate),
       lobby: () => createLobbyScreen(navigate),
       "team-select": () => createTeamSelectScreen(navigate),

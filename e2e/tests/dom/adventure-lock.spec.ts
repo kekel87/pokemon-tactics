@@ -26,7 +26,7 @@ test("§6.1 Aventure : ouverte par ?aventure=1, écran dédié, Retour au menu, 
 
   await menu.adventure.click();
   await expect(adventure.title).toBeVisible();
-  await expect(adventure.newAdventure).toBeDisabled();
+  await expect(adventure.newAdventure).toBeEnabled();
 
   await adventure.back.click();
   await expect(menu.title).toBeVisible();
@@ -38,6 +38,17 @@ test("§6.1 Aventure : ouverte par ?aventure=1, écran dédié, Retour au menu, 
   await page.getByTestId("splash").waitFor({ state: "detached" });
   await expect(menu.title).toBeVisible();
   await expect(adventure.title).toHaveCount(0);
+});
+
+test("§6.2 Aventure : « Nouvelle aventure » ouvre la carte du monde", async ({ page }) => {
+  const menu = new MainMenu(page);
+  const adventure = new AdventureScreen(page);
+  await menu.goto("?aventure=1");
+
+  await menu.adventure.click();
+  await adventure.newAdventure.click();
+
+  await expect(adventure.worldMap).toBeVisible();
 });
 
 test("§4.19 clavier : avec ?aventure=1, la première flèche focalise Aventure", async ({ page }) => {

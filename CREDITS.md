@@ -25,6 +25,16 @@ License terms: non-commercial use only, with attribution to PMDCollab and the or
 
 Custom isometric tiles generated from Pokémon Mystery Dungeon textures — same source as the sprites.
 
+## World map (Adventure mode, not public yet)
+
+- Coastlines: [Natural Earth](https://www.naturalearthdata.com/) — public domain.
+- Relief: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS Open Data (Mapzen / Linux
+  Foundation), attribution to the data sources listed there.
+- Kanto layout and the trainer, Surf and Wingull overworld sprites: Pokémon FireRed (© Nintendo / Game
+  Freak), read from the [pret/pokefirered](https://github.com/pret/pokefirered) decompilation.
+- Flying and decorative Pokémon: PMDCollab sprites (above). Town, place, tree and cloud icons: drawn for
+  this project.
+
 ## Move effects
 
 **Source:** [PMDCollab/RawAsset](https://github.com/PMDCollab/RawAsset) — the particle assets of

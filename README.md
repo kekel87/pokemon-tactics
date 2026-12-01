@@ -101,6 +101,7 @@ This project is an AI-assisted development experiment. The human creator is **cr
 | [Bulbagarden](https://archives.bulbagarden.net/) | Category icons (Sword & Shield) |
 | Custom isometric tileset — generated from PMDCollab textures | CC BY-NC 4.0 |
 | [PMDCollab/RawAsset](https://github.com/PMDCollab/RawAsset) — attack effect particles (PMD Origins) | © Nintendo / Spike Chunsoft, no license |
+| World map (Adventure, hidden): [Natural Earth](https://www.naturalearthdata.com/), [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), Pokémon FireRed layout and overworld sprites via [pret/pokefirered](https://github.com/pret/pokefirered) | Public domain / attribution / © Nintendo, Game Freak |
 
 See [CREDITS.md](CREDITS.md) for detailed per-Pokemon sprite credits.
 

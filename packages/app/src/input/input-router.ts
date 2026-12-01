@@ -17,7 +17,14 @@ import { CURSOR_ACTION_DIRECTION, LogicalAction } from "./logical-action.js";
 const PAN_STEP_PX = -8;
 
 /** Where the arrows point on screen — never a grid direction (the camera rotates). */
-export type ScreenDirection = "up" | "down" | "left" | "right";
+export const ScreenDirection = {
+  Up: "up",
+  Down: "down",
+  Left: "left",
+  Right: "right",
+} as const;
+
+export type ScreenDirection = (typeof ScreenDirection)[keyof typeof ScreenDirection];
 
 /**
  * The board and its camera. Implemented by the combat screen over the scene during battle, and by

@@ -1,0 +1,431 @@
+/**
+ * Icônes des villes de Kanto (plan 253), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
+ * socle, en vue de face légèrement plongeante. Codes : Centre Pokémon = toit rouge et Poké Ball, Boutique = toit
+ * bleu et « M », Arène = toit orange et insigne doré. Le pied (bas centre) se pose un peu sous le nœud ; le rang de
+ * devant laisse un passage de 6 pixels sur l'axe, les routes passant par-dessus l'icône.
+ */
+import {
+  type Box,
+  blitWithGlass,
+  building,
+  drawDoor,
+  drawGlassDoor,
+  drawRoof,
+  drawRoundTree,
+  drawWall,
+  drawWindow,
+  fillRect,
+  INK,
+  markGlass,
+  ROOFS,
+  type RoofName,
+  stamp,
+  WALLS,
+  WHITE,
+} from "./buildings.js";
+import { createSprite, hex, type Palette, type Sprite, setPixel } from "./sprite-kit.js";
+
+const GLYPHS: Palette = {
+  k: INK,
+  x: WHITE,
+  r: hex("#f04838"),
+  y: hex("#f8d030"),
+  Y: hex("#fff4a0"),
+  o: hex("#b07818"),
+};
+
+const POKE_BALL = ["..kkk..", ".kxrrk.", "krrrrrk", "kkkxkkk", "kxxxxxk", ".kxxxk.", "..kkk.."];
+
+const MART_SIGN = ["x...x", "xx.xx", "x.x.x", "x...x"];
+
+const GYM_BADGE = ["kkkkkkk", "kYyyyok", "kyYyyok", ".kyyok.", "..kok..", "...k..."];
+
+const bottomOf = (wall: Box) => wall.y + wall.height - 2;
+
+function pokemonCenter(): Sprite {
+  return building({
+    width: 25,
+    roofHeight: 9,
+    roofTop: 13,
+    wallHeight: 10,
+    roof: "red",
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 17, wall.y + 3, 5, 4);
+      drawGlassDoor(sprite, 10, bottomOf(wall), 5, 6);
+      stamp(sprite, POKE_BALL, GLYPHS, 9, 1);
+    },
+  });
+}
+
+function mart(): Sprite {
+  return building({
+    width: 21,
+    roofHeight: 7,
+    roofTop: 19,
+    wallHeight: 10,
+    roof: "blue",
+    shingles: false,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 13, wall.y + 3, 5, 4);
+      drawGlassDoor(sprite, 8, bottomOf(wall), 5, 6);
+      stamp(sprite, MART_SIGN, GLYPHS, 8, 1);
+    },
+  });
+}
+
+function gym(): Sprite {
+  return building({
+    width: 25,
+    roofHeight: 10,
+    roofTop: 9,
+    wallHeight: 10,
+    roof: "orange",
+    wall: WALLS.steel,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 17, wall.y + 3, 5, 4);
+      drawDoor(sprite, 10, bottomOf(wall), 5, 6);
+      fillRect(sprite, 12, bottomOf(wall) - 4, 1, 5, INK);
+      stamp(sprite, GYM_BADGE, GLYPHS, 9, 2);
+    },
+  });
+}
+
+function house(roof: RoofName): Sprite {
+  return building({
+    width: 18,
+    roofHeight: 8,
+    roofTop: 4,
+    wallHeight: 9,
+    roof,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawDoor(sprite, 10, bottomOf(wall), 4, 6);
+    },
+  });
+}
+
+function houseWide(roof: RoofName): Sprite {
+  return building({
+    width: 22,
+    roofHeight: 6,
+    roofTop: 16,
+    wallHeight: 9,
+    roof,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 9, wall.y + 3, 5, 4);
+      drawDoor(sprite, 15, bottomOf(wall), 4, 6);
+    },
+  });
+}
+
+/** Labo du Pr Chen : long toit gris, rangée de fenêtres, porte au milieu. */
+function oakLab(): Sprite {
+  return building({
+    width: 31,
+    roofHeight: 7,
+    roofTop: 27,
+    wallHeight: 10,
+    roof: "gray",
+    decorate: (sprite, wall) => {
+      for (const x of [3, 8, 19, 24]) {
+        drawWindow(sprite, x, wall.y + 3, 4, 4);
+      }
+      drawDoor(sprite, 13, bottomOf(wall), 5, 6);
+    },
+  });
+}
+
+function smallLab(): Sprite {
+  return building({
+    width: 21,
+    roofHeight: 6,
+    roofTop: 19,
+    wallHeight: 10,
+    roof: "gray",
+    shingles: false,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 4, 4);
+      drawWindow(sprite, 14, wall.y + 3, 4, 4);
+      drawDoor(sprite, 8, bottomOf(wall), 5, 6);
+    },
+  });
+}
+
+const TOWER_WINDOW = hex("#5c4878");
+
+/** Tour Pokémon : flèche puis étages lilas sous des auvents violets, porte au rez-de-chaussée. */
+export function pokemonTower(tiers: number): Sprite {
+  const width = 18;
+  const spire = 7;
+  const sprite = createSprite(width, spire + tiers * 9);
+  const tone = ROOFS.purple;
+  setPixel(sprite, 8, 0, INK);
+  setPixel(sprite, 9, 0, INK);
+  drawRoof(sprite, 4, 1, 10, spire, 2, tone, false);
+  for (let tier = 0; tier < tiers; tier++) {
+    const roofY = spire - 1 + tier * 9;
+    drawWall(sprite, 2, roofY + 3, 14, 7, WALLS.lilac);
+    for (const x of [5, 11]) {
+      fillRect(sprite, x, roofY + 5, 2, 3, TOWER_WINDOW);
+      setPixel(sprite, x, roofY + 5, tone.light);
+      markGlass(sprite, x, roofY + 5, 2, 3);
+    }
+    drawRoof(sprite, 0, roofY, width, 4, 12, tone, false);
+  }
+  const bottom = sprite.height - 2;
+  fillRect(sprite, 5, bottom - 3, 2, 3, WALLS.lilac.main);
+  fillRect(sprite, 11, bottom - 3, 2, 3, WALLS.lilac.main);
+  drawDoor(sprite, 7, bottom, 4, 5);
+  return sprite;
+}
+
+/** Musée d'Argenta : fronton gris à oculus, colonnade, porte sombre au centre. */
+function museum(): Sprite {
+  return building({
+    width: 31,
+    roofHeight: 8,
+    roofTop: 3,
+    wallHeight: 10,
+    roof: "gray",
+    wall: WALLS.stone,
+    decorate: (sprite, wall) => {
+      for (let x = 3; x < 27; x += 4) {
+        if (x > 10 && x < 19) {
+          continue;
+        }
+        fillRect(sprite, x, wall.y + 2, 2, wall.height - 3, WHITE);
+        fillRect(sprite, x + 2, wall.y + 2, 1, wall.height - 3, WALLS.stone.shadow);
+      }
+      drawDoor(sprite, 13, bottomOf(wall), 5, 7);
+      drawWindow(sprite, 14, 3, 3, 3);
+      fillRect(sprite, 2, bottomOf(wall), 27, 1, WALLS.stone.shade);
+    },
+  });
+}
+
+/** Entrée du Parc Safari : toit de chaume, mur de bois à poteaux, grand portail ouvert. */
+function safariGate(): Sprite {
+  return building({
+    width: 25,
+    roofHeight: 8,
+    roofTop: 9,
+    wallHeight: 10,
+    roof: "straw",
+    wall: WALLS.wood,
+    decorate: (sprite, wall) => {
+      for (const x of [2, 9, 15, 21]) {
+        fillRect(sprite, x, wall.y + 2, 1, wall.height - 3, WALLS.wood.shadow);
+      }
+      drawWindow(sprite, 4, wall.y + 3, 4, 4);
+      drawWindow(sprite, 17, wall.y + 3, 4, 4);
+      fillRect(sprite, 10, bottomOf(wall) - 5, 5, 6, INK);
+      fillRect(sprite, 11, bottomOf(wall) - 4, 3, 5, hex("#403028"));
+    },
+  });
+}
+
+/** Centre commercial de Céladopole : toit plat vert, quatre étages de fenêtres, vitrines au rez-de-chaussée. */
+function departmentStore(): Sprite {
+  return building({
+    width: 25,
+    roofHeight: 5,
+    roofTop: 23,
+    wallHeight: 36,
+    roof: "green",
+    shingles: false,
+    decorate: (sprite, wall) => {
+      for (let floor = 0; floor < 4; floor++) {
+        const y = wall.y + 3 + floor * 6;
+        for (const x of [3, 8, 13, 18]) {
+          drawWindow(sprite, x, y, 4, 4);
+        }
+        fillRect(sprite, 2, y + 5, 20, 1, WALLS.cream.shade);
+      }
+      drawWindow(sprite, 3, bottomOf(wall) - 4, 5, 5);
+      drawWindow(sprite, 17, bottomOf(wall) - 4, 5, 5);
+      drawGlassDoor(sprite, 10, bottomOf(wall), 5, 6);
+      fillRect(sprite, 8, wall.y + 26, 9, 2, ROOFS.green.dark);
+      fillRect(sprite, 9, wall.y + 26, 7, 1, ROOFS.green.light);
+    },
+  });
+}
+
+const GLASS_LIGHT = hex("#98e0f8");
+const GLASS_DEEP = hex("#3878a8");
+
+/** Sylphe SARL : tour de verre, couronne dorée, antenne au voyant rouge. */
+function silphTower(): Sprite {
+  const width = 25;
+  const height = 50;
+  const sprite = createSprite(width, height);
+  fillRect(sprite, 12, 0, 1, 5, INK);
+  setPixel(sprite, 12, 0, GLYPHS.r ?? INK);
+  drawWall(sprite, 1, 4, 23, height - 4, WALLS.steel);
+  fillRect(sprite, 2, 5, 21, 3, GLYPHS.y ?? INK);
+  fillRect(sprite, 2, 5, 21, 1, GLYPHS.Y ?? INK);
+  fillRect(sprite, 2, 8, 21, 1, INK);
+  for (let y = 10; y <= height - 12; y += 4) {
+    for (const x of [3, 8, 13, 18]) {
+      fillRect(sprite, x, y, 4, 1, GLASS_LIGHT);
+      fillRect(sprite, x, y + 1, 4, 1, GLASS_DEEP);
+      setPixel(sprite, x, y, WHITE);
+      markGlass(sprite, x, y, 4, 2);
+    }
+  }
+  const bottom = height - 2;
+  fillRect(sprite, 2, bottom - 6, 21, 1, WALLS.steel.shadow);
+  drawWindow(sprite, 3, bottom - 4, 5, 5);
+  drawWindow(sprite, 17, bottom - 4, 5, 5);
+  drawGlassDoor(sprite, 10, bottom, 5, 6);
+  return sprite;
+}
+
+/** Plateau Indigo : long bâtiment de la Ligue et sa tour centrale à l'orbe doré. */
+function league(): Sprite {
+  const sprite = createSprite(50, 28);
+  const tower = building({
+    width: 20,
+    roofHeight: 7,
+    roofTop: 8,
+    wallHeight: 6,
+    roof: "league",
+    decorate: (s, wall) => {
+      drawWindow(s, 3, wall.y + 2, 4, 3);
+      drawWindow(s, 8, wall.y + 2, 4, 3);
+      drawWindow(s, 13, wall.y + 2, 4, 3);
+    },
+  });
+  blitWithGlass(sprite, tower, 15, 0);
+  stamp(sprite, ["..kk..", ".kYyk.", "kyyyok", ".kook.", "..kk.."], GLYPHS, 22, 0);
+  const main = building({
+    width: 50,
+    roofHeight: 8,
+    roofTop: 44,
+    wallHeight: 10,
+    roof: "league",
+    decorate: (s, wall) => {
+      for (const x of [3, 9, 15, 31, 37, 43]) {
+        drawWindow(s, x, wall.y + 3, 4, 4);
+      }
+      drawGlassDoor(s, 22, bottomOf(wall), 6, 7);
+      fillRect(s, 21, wall.y + 2, 8, 1, GLYPHS.y ?? INK);
+    },
+  });
+  blitWithGlass(sprite, main, 0, 11);
+  return sprite;
+}
+
+const ANCHOR = ["..x..", ".xxx.", "..x..", "x.x.x", ".xxx."];
+
+/** Capitainerie de Carmin sur Mer : toit d'ardoise à ancre, murs de pierre, grand portail de hangar. */
+function harborOffice(): Sprite {
+  return building({
+    width: 30,
+    roofHeight: 8,
+    roofTop: 22,
+    wallHeight: 10,
+    roof: "slate",
+    wall: WALLS.stone,
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 21, wall.y + 3, 5, 4);
+      fillRect(sprite, 11, bottomOf(wall) - 6, 8, 7, INK);
+      fillRect(sprite, 12, bottomOf(wall) - 5, 6, 6, hex("#5a5a68"));
+      for (let x = 13; x < 18; x += 2) {
+        fillRect(sprite, x, bottomOf(wall) - 5, 1, 6, hex("#44444f"));
+      }
+      stamp(sprite, ANCHOR, GLYPHS, 12, 1);
+    },
+  });
+}
+
+function shrub(): Sprite {
+  const sprite = createSprite(11, 13);
+  drawRoundTree(sprite, 5, 5, 5);
+  return sprite;
+}
+
+interface Placement {
+  sprite: Sprite;
+  x: number;
+  y: number;
+}
+
+const at = (sprite: Sprite, x: number, y: number): Placement => ({ sprite, x, y });
+
+/** Compose une ville de l'arrière vers l'avant ; `width` fixe l'axe (pied = width / 2). */
+function compose(width: number, placements: readonly Placement[]): Sprite {
+  const height = Math.max(...placements.map((p) => p.y + p.sprite.height));
+  const town = createSprite(width, height);
+  for (const { sprite, x, y } of placements) {
+    blitWithGlass(town, sprite, x, y);
+  }
+  return town;
+}
+
+export function buildTowns(): Record<string, Sprite> {
+  const center = pokemonCenter();
+  const shop = mart();
+  const arena = gym();
+
+  return {
+    "pallet-town": compose(46, [
+      at(oakLab(), 8, 0),
+      at(house("red"), 0, 16),
+      at(house("green"), 28, 16),
+    ]),
+    "lavender-town": compose(56, [
+      at(house("purple"), 4, 0),
+      at(houseWide("teal"), 30, 3),
+      at(shop, 2, 19),
+      at(center, 31, 17),
+    ]),
+    "cinnabar-island": compose(56, [
+      at(arena, 0, 0),
+      at(house("red"), 34, 4),
+      at(smallLab(), 1, 19),
+      at(center, 31, 18),
+    ]),
+    "indigo-plateau": compose(50, [at(league(), 0, 0)]),
+    "viridian-city": compose(56, [at(arena, 15, 0), at(center, 0, 18), at(shop, 31, 20)]),
+    "pewter-city": compose(56, [at(museum(), 12, 0), at(arena, 0, 16), at(center, 31, 18)]),
+    "fuchsia-city": compose(56, [
+      at(shrub(), 3, 5),
+      at(shrub(), 42, 5),
+      at(safariGate(), 15, 0),
+      at(center, 0, 18),
+      at(shop, 31, 20),
+    ]),
+    "cerulean-city": compose(64, [
+      at(arena, 0, 2),
+      at(house("brown"), 27, 0),
+      at(house("green"), 46, 4),
+      at(center, 4, 22),
+      at(shop, 35, 24),
+    ]),
+    "vermilion-city": compose(64, [
+      at(houseWide("green"), 0, 6),
+      at(harborOffice(), 32, 2),
+      at(center, 4, 22),
+      at(shop, 35, 24),
+    ]),
+    "celadon-city": compose(76, [
+      at(departmentStore(), 25, 0),
+      at(arena, 0, 16),
+      at(center, 51, 18),
+      at(house("brown"), 17, 36),
+      at(houseWide("teal"), 41, 38),
+    ]),
+    "saffron-city": compose(76, [
+      at(silphTower(), 25, 0),
+      at(arena, 0, 22),
+      at(center, 51, 24),
+      at(house("purple"), 17, 44),
+      at(shop, 41, 45),
+    ]),
+  };
+}

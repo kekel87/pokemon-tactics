@@ -1,0 +1,361 @@
+{
+  "sprites": {
+    "bird-butterfree": {
+      "x": 2122,
+      "y": 3842,
+      "w": 78,
+      "h": 26,
+      "frames": 3
+    },
+    "bird-pidgeotto": {
+      "x": 2007,
+      "y": 3842,
+      "w": 48,
+      "h": 27,
+      "frames": 2
+    },
+    "bird-zubat": {
+      "x": 2232,
+      "y": 3842,
+      "w": 80,
+      "h": 25,
+      "frames": 4
+    },
+    "cloud-cloud-1": {
+      "x": 262,
+      "y": 3904,
+      "w": 63,
+      "h": 13,
+      "frames": 1
+    },
+    "cloud-cloud-2": {
+      "x": 308,
+      "y": 3842,
+      "w": 81,
+      "h": 42,
+      "frames": 1
+    },
+    "cloud-cloud-3": {
+      "x": 326,
+      "y": 3904,
+      "w": 22,
+      "h": 11,
+      "frames": 1
+    },
+    "cloud-cloud-4": {
+      "x": 17,
+      "y": 3904,
+      "w": 46,
+      "h": 22,
+      "frames": 1
+    },
+    "cloud-cloud-5": {
+      "x": 2313,
+      "y": 3842,
+      "w": 62,
+      "h": 24,
+      "frames": 1
+    },
+    "cloud-cloud-6": {
+      "x": 349,
+      "y": 3904,
+      "w": 30,
+      "h": 9,
+      "frames": 1
+    },
+    "critter-diglett": {
+      "x": 2487,
+      "y": 3842,
+      "w": 110,
+      "h": 23,
+      "frames": 5
+    },
+    "critter-magikarp": {
+      "x": 1237,
+      "y": 3842,
+      "w": 216,
+      "h": 34,
+      "frames": 8
+    },
+    "decor-ship": {
+      "x": 2438,
+      "y": 3842,
+      "w": 48,
+      "h": 24,
+      "frames": 1
+    },
+    "decor-smoke": {
+      "x": 221,
+      "y": 3904,
+      "w": 40,
+      "h": 16,
+      "frames": 4
+    },
+    "land": {
+      "x": 0,
+      "y": 1921,
+      "w": 2600,
+      "h": 1920,
+      "frames": 1
+    },
+    "place-cave": {
+      "x": 64,
+      "y": 3904,
+      "w": 28,
+      "h": 22,
+      "frames": 1
+    },
+    "place-forest": {
+      "x": 2201,
+      "y": 3842,
+      "w": 30,
+      "h": 26,
+      "frames": 1
+    },
+    "place-island": {
+      "x": 93,
+      "y": 3904,
+      "w": 30,
+      "h": 20,
+      "frames": 1
+    },
+    "place-plant": {
+      "x": 2376,
+      "y": 3842,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-ruins": {
+      "x": 2407,
+      "y": 3842,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-tower": {
+      "x": 1454,
+      "y": 3842,
+      "w": 18,
+      "h": 34,
+      "frames": 1
+    },
+    "red": {
+      "x": 1473,
+      "y": 3842,
+      "w": 144,
+      "h": 32,
+      "frames": 9
+    },
+    "seagull": {
+      "x": 124,
+      "y": 3904,
+      "w": 96,
+      "h": 16,
+      "frames": 6
+    },
+    "surf": {
+      "x": 1618,
+      "y": 3842,
+      "w": 192,
+      "h": 32,
+      "frames": 6
+    },
+    "town-celadon-city": {
+      "x": 154,
+      "y": 3842,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-celadon-city-lights": {
+      "x": 231,
+      "y": 3842,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-cerulean-city": {
+      "x": 390,
+      "y": 3842,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-cerulean-city-lights": {
+      "x": 455,
+      "y": 3842,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-cinnabar-island": {
+      "x": 650,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-cinnabar-island-lights": {
+      "x": 707,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-fuchsia-city": {
+      "x": 764,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-fuchsia-city-lights": {
+      "x": 821,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-indigo-plateau": {
+      "x": 1905,
+      "y": 3842,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-indigo-plateau-lights": {
+      "x": 1956,
+      "y": 3842,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-lavender-town": {
+      "x": 1123,
+      "y": 3842,
+      "w": 56,
+      "h": 35,
+      "frames": 1
+    },
+    "town-lavender-town-lights": {
+      "x": 1180,
+      "y": 3842,
+      "w": 56,
+      "h": 35,
+      "frames": 1
+    },
+    "town-pallet-town": {
+      "x": 1811,
+      "y": 3842,
+      "w": 46,
+      "h": 32,
+      "frames": 1
+    },
+    "town-pallet-town-lights": {
+      "x": 1858,
+      "y": 3842,
+      "w": 46,
+      "h": 32,
+      "frames": 1
+    },
+    "town-pewter-city": {
+      "x": 878,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-pewter-city-lights": {
+      "x": 935,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-saffron-city": {
+      "x": 0,
+      "y": 3842,
+      "w": 76,
+      "h": 61,
+      "frames": 1
+    },
+    "town-saffron-city-lights": {
+      "x": 77,
+      "y": 3842,
+      "w": 76,
+      "h": 61,
+      "frames": 1
+    },
+    "town-vermilion-city": {
+      "x": 520,
+      "y": 3842,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-vermilion-city-lights": {
+      "x": 585,
+      "y": 3842,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-viridian-city": {
+      "x": 992,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-viridian-city-lights": {
+      "x": 1049,
+      "y": 3842,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "tree-broadleaf": {
+      "x": 1106,
+      "y": 3842,
+      "w": 16,
+      "h": 35,
+      "frames": 1
+    },
+    "tree-palm": {
+      "x": 2056,
+      "y": 3842,
+      "w": 15,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-pine": {
+      "x": 2072,
+      "y": 3842,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-round-broadleaf": {
+      "x": 0,
+      "y": 3904,
+      "w": 16,
+      "h": 22,
+      "frames": 1
+    },
+    "tree-snowy-pine": {
+      "x": 2097,
+      "y": 3842,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "water": {
+      "x": 0,
+      "y": 0,
+      "w": 2600,
+      "h": 1920,
+      "frames": 1
+    }
+  }
+}

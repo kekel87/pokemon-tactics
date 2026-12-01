@@ -1,6 +1,6 @@
 # Mode Aventure : base de connaissances
 
-**Statut** : cadrage, phase de réflexion. Aucun plan, aucune ligne de code. Dernière mise à jour : 2026-11-12.
+**Statut** : lots 1 et 2 livrés (menu, carte de Kanto derrière `?aventure=1`) ; le reste en cadrage. Dernière mise à jour : 2026-12-01.
 
 Ce document rassemble tout ce qui a été dit, décidé, refusé et cherché sur le solo. Le détail et l'historique de
 chaque point vivent dans le graphe de mémoire (`node scripts/memory/query.mjs --open <nom>`) ; ce fichier est le
@@ -52,6 +52,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Portraits | Sprites de Pokémon Showdown (pixel art, toutes régions), artistes crédités | `decision-1233` |
 | Obstacles des CS | Verrous de carte ouverts par une étape de la trame, sans capacité ni Pokémon requis, valables pour toutes les régions | `decision-1234` |
 | Entraîner le générateur | Non : jamais documenté sur carte AMD | `decision-1235` |
+| Tracé des routes | Toujours en angles droits, alignées sur les axes, brisures autorisées (Grotte Taupiqueur) ; Souterrains retirés de la carte (pas de Pokémon) ; appliqué au plan 253, les grottes en pointillés au lot suivant | `journal-iterations-carte-du-monde` (2026-12-01) |
 | Sprites des dresseurs | SpriteKiln depuis l'artwork officiel, 9 animations dont 4 au caractère du personnage ; pas pour les Pokémon (Méga-Dracaufeu Y jugé « pas ouf ») | `decision-1236` |
 | Ouverture publique | Quand Kanto se joue de bout en bout, en accès anticipé ; ne jamais casser les sauvegardes quand une région sort | `decision-1228` |
 
@@ -59,16 +60,19 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 
 Chaque lot a son plan dans `docs/plans/` au moment de le lancer ; l'ordre peut bouger.
 
-0. **Prototype de carte**, hors jeu (en cours) : Kanto juste, rendu et données fixés.
+0. **Prototype de carte**, hors jeu (fait, P01 à P10) : Kanto juste, rendu et données fixés, repris au lot 2.
 1. **Menu et verrou** (fait, plan 251) : menu principal Aventure / Stade de Combat, Aventure verrouillé « Bientôt »,
    ouvert par `?aventure=1`.
-2. **Carte dans le jeu** (cachée) : écran de carte de Kanto, déplacement au clic, menu d'actions au clic droit ;
-   données de carte dans `packages/data`, images empaquetées.
+2. **Carte dans le jeu** (fait, plan 253) : écran de carte de Kanto, déplacement par destination désignée (clic,
+   toucher, curseur clavier / manette), menu d'actions ; données dans `packages/data`, atlas empaqueté
+   (`decision-1242` à `decision-1251`). Suite prévue : grottes en pointillés découpés en étapes, entrée et sortie
+   des zones (Forêt de Jade, grottes).
 3. **Boucle de base** : rencontre sauvage sur une route, combat existant, retour à la carte ; sauvegarde versionnée
    avec export / import et migrations.
 4. **Dresseur sur la grille** : soins et capture par Poké Ball.
 5. **Vie de la campagne** : Centres Pokémon et défaite, persistance des PV et K.O., argent et boutiques.
-6. **Progression de Kanto** : dresseurs de route, arènes et badges, routes bloquées puis débloquées.
+6. **Progression de Kanto** : dresseurs de route, arènes et badges, routes bloquées puis débloquées ; verrou du
+   Surf (CS Surf et badge), déjà décrit par le champ `unlock` des liaisons depuis le plan 253.
 7. **Ouverture publique** de Kanto en accès anticipé ; puis Johto et les autres régions, comme des données en plus.
 
 Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord), progression par badges sans histoire
@@ -104,10 +108,10 @@ mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres
 - **Une carte vivante** : eau, vent, arbres, ombre des nuages animés ; météo et jour / nuit peut-être. Elle se rend
   donc par calques séparés (fond, routes, villes, étapes, arbres).
 - **Voyager en bateau, en avion, en train** entre les lieux.
+- **Courir ou un vélo sur la carte** : la course du plan 253 (Maj, clavier seul) a été retirée en recette ; à revoir plus tard (2026-12-01).
 - **Se déplacer plus vite sur la carte** : voler d'une ville à l'autre avec un Pokémon Vol ou le badge requis, ou la
   bicyclette. Le vol remettrait en question le « on ne se téléporte pas » du 2026-09-16.
 - **Routes bloquées** que le joueur débloque au fur et à mesure, pour sentir la progression.
-- **Routes à angle droit seulement**, ou libres : pas tranché.
 - **Niveau des ennemis selon le nombre total de badges**, toutes régions confondues (« sur les 80 badges et quelques »).
   À vérifier : Alola a des épreuves, Hisui n'a pas d'arène.
 - **Expérience par action** façon FFT (ça varie le jeu). Repli si trop complexe : comme Pokémon (expérience au K.O.,

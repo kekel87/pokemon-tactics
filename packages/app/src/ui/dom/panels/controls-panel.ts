@@ -143,7 +143,7 @@ const NAMED_KEYS: readonly string[] = [
   "ArrowRight",
 ];
 
-const padButtonName = (index: number): string => PAD_BUTTON_NAMES[index] ?? String(index);
+export const padButtonName = (index: number): string => PAD_BUTTON_NAMES[index] ?? String(index);
 
 /**
  * Le défilement des panneaux se fait au **maintien** d'un bouton + une direction : ce n'est ni un
@@ -161,7 +161,7 @@ const actionLabel = (action: RemappableAction): string =>
   t(`controls.action.${action}` as TranslationKey);
 
 /** Ce qu'on écrit dans une case clavier. Du texte, pas une tuile : aucune contrainte de feuille. */
-function keyText(binding: KeyBinding): string {
+export function keyText(binding: KeyBinding): string {
   let label = NAMED_KEYS.includes(binding.code)
     ? t(`controls.key.${binding.code}` as TranslationKey)
     : keyCharacter(binding.code);

@@ -1,17 +1,18 @@
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
-import { bindScreenInput, comingSoonButton, el, menuButton } from "./elements";
+import { bindScreenInput, el, menuButton } from "./elements";
 
 /**
  * L'entrée du mode Aventure (plan 251), atteinte seulement derrière le verrou (`adventure-unlock.ts`).
- * « Continuer » arrivera avec la sauvegarde (lot 3) ; « Nouvelle aventure » avec la carte et la boucle
- * de base.
+ * « Nouvelle aventure » ouvre la carte du monde (plan 253) ; « Continuer » arrivera avec la sauvegarde
+ * (lot 3).
  */
 export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   let root: HTMLElement | null = null;
   let unbindScreenInput: (() => void) | null = null;
 
   const goBack = (): void => navigate("main-menu", undefined);
+  const openWorldMap = (): void => navigate("world-map", undefined);
 
   return {
     mount(host) {
@@ -22,7 +23,7 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
 
       const buttons = el("nav", "mn-buttons");
       buttons.append(
-        comingSoonButton(t("adventure.new")),
+        menuButton(t("adventure.new"), openWorldMap),
         menuButton(t("battleMode.back"), goBack),
       );
 

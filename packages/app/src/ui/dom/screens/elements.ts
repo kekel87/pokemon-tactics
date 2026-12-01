@@ -42,16 +42,21 @@ export function menuButton(label: string, action?: () => void): HTMLButtonElemen
   return button;
 }
 
+/** Ajoute le badge « Bientôt » à un bouton. */
+export function appendComingSoon(button: HTMLButtonElement): void {
+  const soon = el("span", "mn-soon");
+  soon.textContent = t("menu.comingSoon");
+  // L'espace entre dans le nom accessible (« Aventure Bientôt ») : la marge CSS ne sépare qu'à l'écran.
+  button.append(" ", soon);
+}
+
 /**
  * Une entrée prévue mais pas encore jouable (plan 251) : désactivée, avec « Bientôt » à côté du nom
  * pour que le joueur comprenne qu'elle viendra, au lieu d'un bouton grisé muet.
  */
 export function comingSoonButton(label: string): HTMLButtonElement {
   const button = menuButton(label);
-  const soon = el("span", "mn-soon");
-  soon.textContent = t("menu.comingSoon");
-  // L'espace entre dans le nom accessible (« Aventure Bientôt ») : la marge CSS ne sépare qu'à l'écran.
-  button.append(" ", soon);
+  appendComingSoon(button);
   return button;
 }
 

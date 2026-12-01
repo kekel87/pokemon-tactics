@@ -1,3 +1,6 @@
+import locationsEn from "./locations.en.json";
+import locationsEs from "./locations.es.json";
+import locationsFr from "./locations.fr.json";
 import movesEn from "./moves.en.json";
 import movesEs from "./moves.es.json";
 import movesFr from "./moves.fr.json";
@@ -26,6 +29,19 @@ export function getMoveName(moveId: string, language: string): string {
 
 export function getPokemonName(pokemonId: string, language: string): string {
   return pokemonNames[language]?.[pokemonId] ?? pokemonNamesEn[pokemonId] ?? pokemonId;
+}
+
+const locationNames: Record<string, Record<string, string>> = {
+  fr: locationsFr,
+  en: locationsEn,
+  es: locationsEs,
+};
+
+const locationNamesEn: Record<string, string> = locationsEn;
+
+/** Nom officiel d'un lieu de la carte du monde (clé `WorldMapNode.name`). */
+export function getLocationName(locationId: string, language: string): string {
+  return locationNames[language]?.[locationId] ?? locationNamesEn[locationId] ?? locationId;
 }
 
 export { localizedText } from "./localized-text";

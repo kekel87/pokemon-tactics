@@ -28,16 +28,16 @@ export class BattleModeScreen {
 /** L'écran « Aventure » (plan 251) — n'existe que sous `?aventure=1`. */
 export class AdventureScreen {
   readonly title: Locator;
-  /** Désactivé, son nom accessible porte « Bientôt ». */
+  /** Actif : ouvre la carte du monde (plan 253). */
   readonly newAdventure: Locator;
   readonly back: Locator;
+  /** L'écran de la carte du monde, ouvert par « Nouvelle aventure ». */
+  readonly worldMap: Locator;
   constructor(page: Page) {
     this.title = page.getByRole("heading", { level: 1, name: "Aventure" });
-    this.newAdventure = page.getByRole("button", {
-      name: "Nouvelle aventure Bientôt",
-      exact: true,
-    });
+    this.newAdventure = page.getByRole("button", { name: "Nouvelle aventure", exact: true });
     this.back = page.getByRole("button", { name: "Retour" });
+    this.worldMap = page.getByTestId("world-map-screen");
   }
 }
 

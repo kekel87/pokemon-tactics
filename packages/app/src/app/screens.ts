@@ -11,6 +11,7 @@ import type { ReplayFailure, SharedReplay } from "./replay-code";
 export type ScreenId =
   | "main-menu"
   | "adventure"
+  | "world-map"
   | "battle-mode"
   | "lobby"
   | "team-select"
@@ -125,6 +126,8 @@ export interface ScreenParamsById {
   "main-menu": undefined;
   /** L'écran Aventure (plan 251), atteint seulement derrière le verrou `adventure-unlock.ts`. */
   adventure: undefined;
+  /** La carte du monde (plan 253), ouverte par « Nouvelle aventure » ; pas de sauvegarde avant le lot 3. */
+  "world-map": undefined;
   /**
    * Une cause, quand on revient d'un replay qui n'a pas pu être lu (plan 246) : « Revoir un combat »
    * vit ici depuis le plan 251, le message s'affiche donc sous le bouton qui l'a lancé.
@@ -185,7 +188,8 @@ export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>>
   // `combat` is reachable straight from the menu by the resume entry (plan 181) — the only way into a
   // battle that skips map + team selection, because the saved battle already carries both.
   "main-menu": ["adventure", "battle-mode", "settings", "credits", "combat"],
-  adventure: ["main-menu"],
+  adventure: ["main-menu", "world-map"],
+  "world-map": ["adventure"],
   // 🔴 Plus d'escale sur le choix du terrain (plan 208) : « Local » entre DROIT dans la
   // sélection d'équipe, avec la carte retenue d'office (dernière jouée, sinon tirage). La carte se
   // change depuis là, en modale, ce qui préserve la composition en cours au lieu de la jeter.

@@ -1,0 +1,357 @@
+/**
+ * Empaquette la carte du monde de Kanto (plan 253) : un atlas `world-map.png` et son manifeste `world-map.json`,
+ * seuls commités (les sources restent hors git, `decision-1222`).
+ *
+ * Sources :
+ *   - calques du prototype P10 recadrés sur Kanto (`P10_DIR/layers`), retouchés par `world-map-relief.ts`
+ *     (volcan de Cramois'Île, lac de la Caverne Azurée) ;
+ *   - Red, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
+ *   - arbres, nuages, icônes de villes et de lieux, décor refaits pour le jeu (`P11_SPRITES_DIR`,
+ *     `scripts/world-map-sprites/`) ;
+ *   - Pokémon du décor tirés des sprites PMD déjà empaquetés (`sprites.bin`, `PMD_STRIPS`).
+ *
+ * Les calques sont recadrés puis agrandis ×`WORLD_MAP_SCALE` au plus proche voisin : la carte grandit, les
+ * sprites gardent leur taille.
+ *
+ * Usage : pnpm pack-world-map
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import sharp from "sharp";
+import { WORLD_MAP_VOLCANO_CRATER } from "../packages/app/src/adventure/world-map/constants.js";
+import type {
+  WorldMapAtlas,
+  WorldMapAtlasRect,
+} from "../packages/app/src/adventure/world-map/world-map-atlas.js";
+import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
+import { KANTO_FRAME, P10_DIR, P11_SPRITES_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
+import { carveLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const OUT_DIR = resolve(ROOT, "packages/app/public/assets/world-map");
+const SPRITES_DIR = resolve(ROOT, "packages/app/public/assets/sprites");
+const PADDING = 1;
+
+interface Piece {
+  name: string;
+  png: Buffer;
+  w: number;
+  h: number;
+  frames: number;
+}
+
+async function piece(name: string, input: Buffer | string, frames = 1): Promise<Piece> {
+  const png = await sharp(input).png().toBuffer();
+  const { width, height } = await sharp(png).metadata();
+  if (!width || !height) {
+    throw new Error(`image vide : ${name}`);
+  }
+  return { name, png, w: width, h: height, frames };
+}
+
+function requireFile(path: string): string {
+  if (!existsSync(path)) {
+    throw new Error(`source manquante : ${path}`);
+  }
+  return path;
+}
+
+/** Un calque P10 recadré sur Kanto, en RGBA brut à la résolution du prototype. */
+async function frameLayer(file: string): Promise<ReliefLayer> {
+  const { data, info } = await sharp(requireFile(resolve(ROOT, P10_DIR, "layers", file)))
+    .extract({
+      left: KANTO_FRAME.x,
+      top: KANTO_FRAME.y,
+      width: KANTO_FRAME.width,
+      height: KANTO_FRAME.height,
+    })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
+
+/** Un calque retouché, agrandi ×`WORLD_MAP_SCALE` au plus proche voisin. */
+async function layer(name: string, raw: ReliefLayer): Promise<Piece> {
+  const png = await sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } })
+    .resize({
+      width: raw.width * WORLD_MAP_SCALE,
+      height: raw.height * WORLD_MAP_SCALE,
+      kernel: "nearest",
+    })
+    .png()
+    .toBuffer();
+  return piece(name, png);
+}
+
+/**
+ * Retouches du relief (recettes du 2026-12-01) : le volcan de Cramois'Île s'élève au nord-ouest de la ville, son
+ * cratère sous le panache ; un lac s'étend devant la Caverne Azurée, entre la Route 4 et l'entrée.
+ */
+async function terrainLayers(): Promise<Piece[]> {
+  const water = await frameLayer("01-eau.png");
+  const land = await frameLayer("02-terre.png");
+  const relief = new Relief(water, land, KANTO_FRAME);
+  raiseVolcano(relief, {
+    x: WORLD_MAP_VOLCANO_CRATER.x / WORLD_MAP_SCALE,
+    y: WORLD_MAP_VOLCANO_CRATER.y / WORLD_MAP_SCALE,
+    craterRadius: 3,
+    rim: 2100,
+    crater: 500,
+    // l'île grandit au nord-ouest, côté libre : l'étape d'eau de la Route 21 (413,7 ; 622,4) reste en mer
+    widen: [
+      { x: 398, y: 627, radiusX: 12, radiusY: 17 },
+      { x: 405, y: 630, radiusX: 6, radiusY: 3.5 },
+    ],
+  });
+  carveLake(relief, { x: 659.4, y: 333, radiusX: 10, radiusY: 6.5 });
+  return Promise.all([layer("water", water), layer("land", land)]);
+}
+
+/**
+ * Les PNG d'un dossier de sprites, `keep` choisissant ceux qui partent au paquet ; `frames` donne le nombre
+ * d'images d'une bande.
+ */
+async function folder(
+  prefix: string,
+  dir: string,
+  { keep = () => true, frames = {} }: FolderOptions = {},
+): Promise<Piece[]> {
+  const path = resolve(ROOT, P11_SPRITES_DIR, dir);
+  const names = readdirSync(requireFile(path))
+    .filter((file) => file.endsWith(".png"))
+    .map((file) => basename(file, ".png"))
+    .filter(keep)
+    .sort();
+  return Promise.all(
+    names.map((name) => piece(`${prefix}-${name}`, join(path, `${name}.png`), frames[name] ?? 1)),
+  );
+}
+
+interface FolderOptions {
+  readonly keep?: (name: string) => boolean;
+  readonly frames?: Readonly<Record<string, number>>;
+}
+
+/** Un lieu n'a d'icône au paquet que si son style existe encore (le Souterrain est retiré de la carte). */
+const PLACE_STYLES: ReadonlySet<string> = new Set(Object.values(PlaceStyle));
+
+/** Décor posé par la carte : l'Océane et la fumée du volcan de Cramois'Île (bande de 4 images). */
+const DECOR_FRAMES: Readonly<Record<string, number>> = { smoke: 4 };
+
+/** Le paquet de sprites PMD déjà empaqueté : son manifeste et `sprites.bin`, lus une fois. */
+interface PmdSprites {
+  readonly manifest: { atlas: Record<string, { png: [number, number]; json: [number, number] }> };
+  readonly bin: Buffer;
+}
+
+function readPmdSprites(): PmdSprites {
+  return {
+    manifest: JSON.parse(readFileSync(join(SPRITES_DIR, "sprites-manifest.json"), "utf8")),
+    bin: readFileSync(join(SPRITES_DIR, "sprites.bin")),
+  };
+}
+
+/** Une image d'une animation PMD : animation, direction, indice. */
+type PmdFrame = readonly [animation: string, direction: string, index: number];
+
+/**
+ * Pokémon du décor tirés des sprites PMD : images choisies à l'œil sur une planche agrandie (vol de côté,
+ * Taupiqueur qui creuse puis se montre, Magicarpe qui saute).
+ */
+const PMD_STRIPS: readonly { name: string; species: string; frames: readonly PmdFrame[] }[] = [
+  {
+    name: "bird-pidgeotto",
+    species: "pidgeotto",
+    frames: [
+      ["FlapAround", "East", 0],
+      ["FlapAround", "East", 1],
+    ],
+  },
+  {
+    name: "bird-butterfree",
+    species: "butterfree",
+    frames: [
+      ["FlapAround", "East", 0],
+      ["FlapAround", "East", 1],
+      ["FlapAround", "East", 2],
+    ],
+  },
+  {
+    name: "bird-zubat",
+    species: "zubat",
+    frames: [0, 1, 2, 3].map((index) => ["Hover", "East", index] as const),
+  },
+  {
+    name: "critter-diglett",
+    species: "diglett",
+    frames: [
+      ["Walk", "South", 0],
+      ["Walk", "South", 1],
+      ["Walk", "South", 2],
+      ["Idle", "South", 0],
+      ["Idle", "South", 1],
+    ],
+  },
+  {
+    name: "critter-magikarp",
+    species: "magikarp",
+    frames: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => ["Hop", "East", index] as const),
+  },
+];
+
+/**
+ * Une bande d'images PMD de même taille : chaque cellule est centrée sur un cadre commun (les cellules PMD
+ * partagent leur centre, même d'une animation à l'autre), puis la bande est rognée à la boîte de leurs pixels opaques.
+ */
+async function pmdStrip(
+  { manifest, bin }: PmdSprites,
+  name: string,
+  species: string,
+  frames: readonly PmdFrame[],
+): Promise<Piece> {
+  const entry = manifest.atlas[species];
+  if (!entry) {
+    throw new Error(`espèce absente de sprites.bin : ${species}`);
+  }
+  const atlasPng = bin.subarray(entry.png[0], entry.png[0] + entry.png[1]);
+  const atlasJson = JSON.parse(
+    bin.subarray(entry.json[0], entry.json[0] + entry.json[1]).toString("utf8"),
+  ) as {
+    frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  };
+  const rects = frames.map(([animation, direction, index]) => {
+    const frame = atlasJson.frames[`${animation}-${direction}-${index}`]?.frame;
+    if (!frame) {
+      throw new Error(`${species} : image ${animation}-${direction}-${index} absente`);
+    }
+    return frame;
+  });
+  const cellW = Math.max(...rects.map((rect) => rect.w));
+  const cellH = Math.max(...rects.map((rect) => rect.h));
+  const cells = await Promise.all(
+    rects.map(async (rect) =>
+      sharp({ create: { width: cellW, height: cellH, channels: 4, background: "#0000" } })
+        .composite([
+          {
+            input: await sharp(atlasPng)
+              .extract({ left: rect.x, top: rect.y, width: rect.w, height: rect.h })
+              .png()
+              .toBuffer(),
+            left: Math.floor((cellW - rect.w) / 2),
+            top: Math.floor((cellH - rect.h) / 2),
+          },
+        ])
+        .png()
+        .toBuffer(),
+    ),
+  );
+  // boîte commune des pixels opaques, pour que les images restent alignées
+  let left = Number.POSITIVE_INFINITY;
+  let top = Number.POSITIVE_INFINITY;
+  let right = -1;
+  let bottom = -1;
+  for (const cell of cells) {
+    const { data, info } = await sharp(cell).raw().toBuffer({ resolveWithObject: true });
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        if ((data[(y * info.width + x) * info.channels + 3] ?? 0) === 0) {
+          continue;
+        }
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  const w = right - left + 1;
+  const h = bottom - top + 1;
+  const strip = await sharp({
+    create: { width: w * cells.length, height: h, channels: 4, background: "#0000" },
+  })
+    .composite(
+      await Promise.all(
+        cells.map(async (cell, index) => ({
+          input: await sharp(cell).extract({ left, top, width: w, height: h }).png().toBuffer(),
+          left: index * w,
+          top: 0,
+        })),
+      ),
+    )
+    .png()
+    .toBuffer();
+  return piece(name, strip, cells.length);
+}
+
+/** Rangement en étagères, du plus haut au plus bas, sur la largeur des calques. */
+function shelfPack(
+  pieces: Piece[],
+  width: number,
+): { placed: Map<string, WorldMapAtlasRect>; height: number } {
+  const placed = new Map<string, WorldMapAtlasRect>();
+  let x = 0;
+  let y = 0;
+  let shelf = 0;
+  for (const p of [...pieces].sort((a, b) => b.h - a.h)) {
+    if (p.w > width) {
+      throw new Error(`${p.name} plus large que l'atlas`);
+    }
+    if (x + p.w > width) {
+      x = 0;
+      y += shelf + PADDING;
+      shelf = 0;
+    }
+    placed.set(p.name, { x, y, w: p.w, h: p.h, frames: p.frames });
+    x += p.w + PADDING;
+    shelf = Math.max(shelf, p.h);
+  }
+  return { placed, height: y + shelf };
+}
+
+async function main(): Promise<void> {
+  const sprites = resolve(ROOT, P10_DIR, "sprites");
+  const pmd = readPmdSprites();
+  const groups = await Promise.all([
+    Promise.all([
+      ...(await terrainLayers()),
+      piece("red", requireFile(join(sprites, "red.png")), 9),
+      piece("surf", requireFile(join(sprites, "surf.png")), 6),
+      piece("seagull", requireFile(join(sprites, "goelise.png")), 6),
+      ...PMD_STRIPS.map((strip) => pmdStrip(pmd, strip.name, strip.species, strip.frames)),
+    ]),
+    folder("tree", "trees"),
+    folder("cloud", "clouds"),
+    folder("town", "towns"),
+    folder("place", "places", { keep: (name) => PLACE_STYLES.has(name) }),
+    folder("decor", "decor", { frames: DECOR_FRAMES }),
+  ]);
+  const pieces = groups.flat();
+  const width = KANTO_FRAME.width * WORLD_MAP_SCALE;
+  const { placed, height } = shelfPack(pieces, width);
+  const atlas = await sharp({
+    create: { width, height, channels: 4, background: "#0000" },
+  })
+    .composite(
+      pieces.map((p) => {
+        const rect = placed.get(p.name);
+        if (!rect) {
+          throw new Error(`${p.name} non placé`);
+        }
+        return { input: p.png, left: rect.x, top: rect.y };
+      }),
+    )
+    .png({ compressionLevel: 9, palette: false })
+    .toBuffer();
+  mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(join(OUT_DIR, "world-map.png"), atlas);
+  const manifest: WorldMapAtlas = {
+    sprites: Object.fromEntries([...placed].sort(([a], [b]) => a.localeCompare(b))),
+  };
+  writeFileSync(join(OUT_DIR, "world-map.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(
+    `${pieces.length} pièces, atlas ${width} × ${height}, ${(atlas.length / 1024).toFixed(0)} Ko → ${OUT_DIR}`,
+  );
+}
+
+await main();

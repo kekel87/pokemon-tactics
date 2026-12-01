@@ -1,0 +1,114 @@
+import {
+  TRAVEL_SPEED,
+  type WorldMapGraph,
+  type WorldMapPoint,
+  type WorldMapStep,
+} from "@pokemon-tactic/core";
+import { ScreenDirection } from "../../input/input-router";
+
+/** Un point le long d'un tracé, avec la direction du segment où il tombe. */
+interface PointAlong {
+  readonly x: number;
+  readonly y: number;
+  readonly dx: number;
+  readonly dy: number;
+}
+
+function pointAlong(points: readonly WorldMapPoint[], distance: number): PointAlong {
+  let rest = distance;
+  for (let i = 1; i < points.length; i++) {
+    const [startX, startY] = points[i - 1] ?? [0, 0];
+    const [endX, endY] = points[i] ?? [0, 0];
+    const length = Math.hypot(endX - startX, endY - startY);
+    if (rest <= length && length > 0) {
+      const share = rest / length;
+      return {
+        x: startX + (endX - startX) * share,
+        y: startY + (endY - startY) * share,
+        dx: endX - startX,
+        dy: endY - startY,
+      };
+    }
+    rest -= length;
+  }
+  const [startX, startY] = points[Math.max(0, points.length - 2)] ?? [0, 0];
+  const [endX, endY] = points[points.length - 1] ?? [0, 0];
+  return { x: endX, y: endY, dx: endX - startX, dy: endY - startY };
+}
+
+/** Red sur la carte du monde : son nœud, sa position, le trajet en cours le long des `WorldMapStep`. */
+export class WorldMapTraveller {
+  node: string;
+  x: number;
+  y: number;
+  direction: ScreenDirection = ScreenDirection.Down;
+  walkTime = 0;
+  /** Liaison en cours de parcours, `null` à l'arrêt. */
+  segment: WorldMapStep | null = null;
+  progress = 0;
+  private queue: WorldMapStep[] = [];
+
+  constructor(
+    private readonly graph: WorldMapGraph,
+    start: string,
+  ) {
+    const node = graph.node(start);
+    this.node = start;
+    this.x = node.x;
+    this.y = node.y;
+  }
+
+  /** Le nœud d'où part un nouveau trajet : celui où Red s'arrête, ou celui qu'il est en train de rejoindre. */
+  get origin(): string {
+    return this.segment ? this.segment.to : this.node;
+  }
+
+  get moving(): boolean {
+    return this.segment !== null;
+  }
+
+  /** Le nœud où le trajet en cours s'arrête, `null` à l'arrêt. */
+  get destination(): string | null {
+    return (this.queue.at(-1) ?? this.segment)?.to ?? null;
+  }
+
+  /** Part sur `path` (qui commence à `origin`) ; un trajet vide arrête Red au prochain nœud. */
+  follow(path: readonly WorldMapStep[]): void {
+    this.queue = [...path];
+    if (!this.segment) {
+      this.startNextSegment();
+    }
+  }
+
+  /** Avance de `deltaSeconds` secondes ; rend vrai quand Red atteint un nœud (le panneau change). */
+  update(deltaSeconds: number): boolean {
+    const segment = this.segment;
+    if (!segment) {
+      return false;
+    }
+    this.progress += TRAVEL_SPEED[segment.edge.kind] * deltaSeconds;
+    this.walkTime += deltaSeconds;
+    if (this.progress >= segment.edge.length) {
+      const arrived = this.graph.node(segment.to);
+      this.node = segment.to;
+      this.x = arrived.x;
+      this.y = arrived.y;
+      this.startNextSegment();
+      return true;
+    }
+    const point = pointAlong(segment.points, this.progress);
+    this.x = point.x;
+    this.y = point.y;
+    if (Math.abs(point.dx) > Math.abs(point.dy) * 1.15) {
+      this.direction = point.dx > 0 ? ScreenDirection.Right : ScreenDirection.Left;
+    } else if (Math.abs(point.dy) > 0.01) {
+      this.direction = point.dy > 0 ? ScreenDirection.Down : ScreenDirection.Up;
+    }
+    return false;
+  }
+
+  private startNextSegment(): void {
+    this.segment = this.queue.shift() ?? null;
+    this.progress = 0;
+  }
+}
