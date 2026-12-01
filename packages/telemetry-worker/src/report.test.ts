@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { modeOf } from "../../app/src/analytics/battle-mode";
 import { AbandonSource, TelemetryAction } from "../../app/src/analytics/telemetry-contract";
 import { MAPS_REGISTRY } from "../../app/src/maps/maps-registry";
@@ -345,13 +345,19 @@ describe("pas de la série", () => {
   });
 
   it("ramène une semaine à son lundi", () => {
-    const wednesday = Date.parse("2026-09-02T12:00:00Z");
-    const report = buildReport(
-      [rowOf({ id: 1, receivedAt: wednesday, payload: { first: true } })],
-      90,
-    );
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.parse("2026-09-10T12:00:00Z"));
+    try {
+      const wednesday = Date.parse("2026-09-02T12:00:00Z");
+      const report = buildReport(
+        [rowOf({ id: 1, receivedAt: wednesday, payload: { first: true } })],
+        90,
+      );
 
-    expect(report.series.find((point) => point.visits > 0)?.key).toBe("2026-08-31");
+      expect(report.series.find((point) => point.visits > 0)?.key).toBe("2026-08-31");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
