@@ -209,7 +209,9 @@
       "Bash(rm -rf ~:*)",
       "Bash(scp:*)",
       "Bash(ssh:*)",
-      "Bash(sudo:*)"
+      "Bash(sudo:*)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)"
     ]
   },
   "autoMemoryEnabled": false

@@ -39,6 +39,7 @@ La mémoire du projet est un graphe SQLite, plus des fichiers : `STATUS.md`, `do
 | Graphe, entités `réflexion` | Avant un pattern d'attaque |
 | Graphe, entités `recette` | Avant de valider un changement de rendu, avant release |
 | Graphe, entité `plan-196` | Avant télémétrie, Worker Cloudflare, `pnpm stats` |
+| `.claude/deferred-findings.md` | Avant de modifier un fichier ou dossier (grep son chemin) ; y ajouter une ligne pour tout problème laissé de côté |
 | `packages/data` | Roster, movesets, moves, talents (source de vérité, jamais recopiée) |
 | `docs/game-design.md` | Avant une mécanique de jeu |
 | `docs/aventure.md` | Avant de parler du solo, du mode Aventure ou de la carte du monde (arrêté, idées, ouvert, recherches) |
