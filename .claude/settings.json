@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": ".claude/hooks/french-names-reminder.sh"
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/french-names-reminder.sh"
           }
         ]
       },
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": ".claude/hooks/block-forbidden-commands.sh"
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/block-forbidden-commands.sh"
           },
           {
             "type": "command",
