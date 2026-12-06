@@ -1,4 +1,8 @@
 import {
+  isSiteStep,
+  PlaceStyle,
+  type SiteStepNode,
+  type StepNode,
   type TownNode,
   TownSize,
   type WorldMap,
@@ -73,20 +77,27 @@ import {
   WORLD_MAP_SHIP_SWAY,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
+  WORLD_MAP_SITE_LABEL,
   WORLD_MAP_SMOKE_FPS,
   WORLD_MAP_STEP_FILL_COLOR,
+  WORLD_MAP_STEP_FOREST_COLOR,
+  WORLD_MAP_STEP_FOREST_FILL_COLOR,
   WORLD_MAP_STEP_LAND_COLOR,
   WORLD_MAP_STEP_WATER_COLOR,
   WORLD_MAP_TOWN_DOT_COLOR,
+  WORLD_MAP_TRAIL_COLOR,
+  WORLD_MAP_TRAIL_EDGE_COLOR,
   WORLD_MAP_TUNNEL_COLOR,
+  WORLD_MAP_UNDERGROUND_TINT,
   WORLD_MAP_VOLCANO_CRATER,
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
-import type { WorldMapAtlasRect } from "./world-map-atlas";
+import { SiteLabelPlacement } from "./site-label-placement";
+import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
-import { nodeLabel } from "./world-map-labels";
+import { nodeLabel, siteLabel } from "./world-map-labels";
 import type { Critter, SceneryTree, WorldMapScenery } from "./world-map-scenery";
 import type { WorldMapTraveller } from "./world-map-traveller";
 
@@ -233,13 +244,18 @@ interface StepDots {
   readonly scale: number;
   readonly land: HTMLCanvasElement;
   readonly water: HTMLCanvasElement;
+  readonly forest: HTMLCanvasElement;
 }
 
 /**
  * Un rond d'étape : disque blanc cerclé d'encre, centre de couleur ; `unit` = pixels de canvas par demi-pixel
  * de sprite.
  */
-function bakeStepDot(unit: number, centerColor: string): HTMLCanvasElement {
+function bakeStepDot(
+  unit: number,
+  centerColor: string,
+  fillColor = WORLD_MAP_STEP_FILL_COLOR,
+): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   const size = Math.ceil(2 * 5.3 * unit) + 2;
   canvas.width = size;
@@ -249,7 +265,7 @@ function bakeStepDot(unit: number, centerColor: string): HTMLCanvasElement {
     const middle = size / 2;
     context.beginPath();
     context.arc(middle, middle, 4.5 * unit, 0, Math.PI * 2);
-    context.fillStyle = WORLD_MAP_STEP_FILL_COLOR;
+    context.fillStyle = fillColor;
     context.fill();
     context.lineWidth = 1.6 * unit;
     context.strokeStyle = WORLD_MAP_INK_COLOR;
@@ -263,6 +279,13 @@ function bakeStepDot(unit: number, centerColor: string): HTMLCanvasElement {
 }
 
 type Box = readonly [number, number, number, number];
+
+/** Où se nomme un lieu traversé : autour de ce point de carte, ou centré dessus. */
+interface SiteLabel {
+  readonly x: number;
+  readonly y: number;
+  readonly centered: boolean;
+}
 
 /** Mesure d'une étiquette : largeur, hauteur, et ligne de base sous son haut, en pixels de canvas. */
 interface LabelSize {
@@ -301,6 +324,22 @@ interface HitBox {
   readonly box: Box;
 }
 
+/** Étape d'une forêt traversée (Forêt de Jade). */
+const inForest = (node: WorldMapNode): boolean =>
+  isSiteStep(node) && node.style === PlaceStyle.Forest;
+
+/** Produit de deux teintes multipliées (canaux de 0 à 255). */
+function multiplyTint(
+  first: readonly [number, number, number],
+  second: readonly [number, number, number],
+): readonly [number, number, number] {
+  return [
+    Math.round((first[0] * second[0]) / 255),
+    Math.round((first[1] * second[1]) / 255),
+    Math.round((first[2] * second[2]) / 255),
+  ];
+}
+
 /** L'icône d'un lieu ou d'une ville : son rectangle dans l'atlas. */
 interface Site {
   readonly node: WorldMapNode;
@@ -317,6 +356,12 @@ export class WorldMapRenderer {
   private readonly passes: readonly RenderPass[];
   private readonly townLights: readonly TownLights[];
   private readonly sites: readonly Site[];
+  /** Liaisons d'une forêt traversée, dessinées en sentier plutôt qu'en route. */
+  private readonly trails: ReadonlySet<WorldMapEdge>;
+  /** Le rectangle d'atlas de l'icône de chaque nœud qui en a une (ville, lieu, étape qui porte son lieu). */
+  private readonly siteRects = new Map<string, WorldMapAtlasRect>();
+  /** Les entrées qui portent le nom de leur lieu traversé, et le point, en pixels de carte, où il se centre. */
+  private readonly siteLabels = new Map<string, SiteLabel>();
   private stepDots: StepDots | null = null;
   /** Icônes et cartouches de l'image précédente, dans l'ordre du dessin : le dernier est au premier plan. */
   private hitBoxes: readonly HitBox[] = [];
@@ -346,14 +391,19 @@ export class WorldMapRenderer {
         Math.max(...pointsY),
       ]);
     }
+    this.trails = new Set(
+      map.edges.filter((edge) => inForest(graph.node(edge.from)) && inForest(graph.node(edge.to))),
+    );
     const sites: Site[] = [];
     for (const node of map.nodes) {
-      if (node.kind === WorldMapNodeKind.Town) {
-        sites.push({ node, rect: atlas.rect(`town-${node.id}`) });
-      } else if (node.kind === WorldMapNodeKind.Place) {
-        sites.push({ node, rect: atlas.rect(`place-${node.style}`) });
+      const icon = siteIconKey(node);
+      if (icon !== null) {
+        const rect = atlas.rect(icon);
+        sites.push({ node, rect });
+        this.siteRects.set(node.id, rect);
       }
     }
+    this.placeSiteLabels();
     // Du nord au sud : l'icône du sud passe devant celle du nord.
     this.sites = sites.sort((first, second) => first.node.y - second.node.y);
     const townLights: TownLights[] = [];
@@ -558,16 +608,24 @@ export class WorldMapRenderer {
   }
 
   /** Rond d'étape précuit à l'échelle courante, refait quand le zoom ou la densité de pixels change. */
-  private stepDot(water: boolean): HTMLCanvasElement {
+  private stepDot(node: StepNode): HTMLCanvasElement {
     const scale = this.spriteScale;
     if (this.stepDots?.scale !== scale) {
       this.stepDots = {
         scale,
         land: bakeStepDot(scale / 2, WORLD_MAP_STEP_LAND_COLOR),
         water: bakeStepDot(scale / 2, WORLD_MAP_STEP_WATER_COLOR),
+        forest: bakeStepDot(
+          scale / 2,
+          WORLD_MAP_STEP_FOREST_COLOR,
+          WORLD_MAP_STEP_FOREST_FILL_COLOR,
+        ),
       };
     }
-    return water ? this.stepDots.water : this.stepDots.land;
+    if (inForest(node)) {
+      return this.stepDots.forest;
+    }
+    return node.water ? this.stepDots.water : this.stepDots.land;
   }
 
   private drawLayer(name: string): void {
@@ -721,8 +779,25 @@ export class WorldMapRenderer {
       context.stroke();
       context.setLineDash([]);
     }
+    // Sentier de forêt : tirets bruns bordés de vert, plus fins qu'une route.
+    for (const top of [false, true]) {
+      for (const edge of visible) {
+        if (!this.trails.has(edge)) {
+          continue;
+        }
+        this.polyline(edge.points);
+        context.lineCap = top ? "butt" : "round";
+        context.setLineDash(top ? [3 * unit, 2 * unit] : []);
+        context.strokeStyle = top ? WORLD_MAP_TRAIL_COLOR : WORLD_MAP_TRAIL_EDGE_COLOR;
+        context.lineWidth = (top ? 2.5 : 4.5) * unit;
+        context.stroke();
+      }
+    }
+    context.setLineDash([]);
     const land = visible.filter(
-      (edge) => edge.kind === WorldMapEdgeKind.Road || edge.kind === WorldMapEdgeKind.Access,
+      (edge) =>
+        !this.trails.has(edge) &&
+        (edge.kind === WorldMapEdgeKind.Road || edge.kind === WorldMapEdgeKind.Access),
     );
     context.lineCap = "round";
     // Bord brun puis sable, en deux passes pour que les croisements restent propres.
@@ -809,8 +884,8 @@ export class WorldMapRenderer {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
-      if (node.kind === WorldMapNodeKind.Step) {
-        const dot = this.stepDot(node.water === true);
+      if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
+        const dot = this.stepDot(node);
         context.drawImage(
           dot,
           Math.round(screenX - dot.width / 2),
@@ -960,18 +1035,19 @@ export class WorldMapRenderer {
     }
   }
 
-  /** Red : à pied, sur son Pokémon en Surf, invisible sous terre ; toujours au-dessus du décor. */
+  /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
     const kind = traveller.segment?.edge.kind ?? null;
-    if (kind === WorldMapEdgeKind.Tunnel) {
-      return;
-    }
     const scale = this.spriteScale;
     const [screenX, screenY] = this.screen(traveller.x, traveller.y);
     const flip = traveller.direction === ScreenDirection.Right;
     const { tint } = worldMapDaylight(frame.time);
-    const shade = tint.every((channel) => channel === 255) ? null : tint;
+    const shade = traveller.underground
+      ? multiplyTint(tint, WORLD_MAP_UNDERGROUND_TINT)
+      : tint.every((channel) => channel === 255)
+        ? null
+        : tint;
     if (kind === WorldMapEdgeKind.Surf) {
       const frames = SURF_FRAMES[traveller.direction];
       const image = frames[Math.floor(frame.time * 3) % 2] ?? frames[0];
@@ -1026,7 +1102,7 @@ export class WorldMapRenderer {
       context.stroke();
     };
     const radius = (id: string): number =>
-      this.graph.node(id).kind === WorldMapNodeKind.Step ? 9 : 12;
+      this.graph.node(id).kind === WorldMapNodeKind.Step && !this.siteRects.has(id) ? 9 : 12;
     for (const id of frame.reachable) {
       ring(id, WORLD_MAP_REACH_COLOR, radius(id));
     }
@@ -1336,12 +1412,10 @@ export class WorldMapRenderer {
 
   /** Haut et bas, en pixels de canvas sous le nœud, de ce qui se dessine autour de lui (icône, rond). */
   private nodeExtent(node: WorldMapNode): { above: number; below: number } {
-    if (node.kind === WorldMapNodeKind.Step) {
+    const rect = this.siteRects.get(node.id);
+    if (!rect) {
       return { above: 6 * this.spriteScale, below: 6 * this.spriteScale };
     }
-    const rect = this.atlas.rect(
-      node.kind === WorldMapNodeKind.Town ? `town-${node.id}` : `place-${node.style}`,
-    );
     const height = rect.h * this.iconScale;
     return {
       above: height * (1 - WORLD_MAP_SITE_FOOT_DROP),
@@ -1349,9 +1423,45 @@ export class WorldMapRenderer {
     };
   }
 
-  /** Les places d'une étiquette autour d'un nœud : dessous, dessus, à droite, à gauche. */
+  /** Le nom d'un lieu traversé, une fois par lieu, sauf `each` : voir `WORLD_MAP_SITE_LABEL`. */
+  private placeSiteLabels(): void {
+    const entrances = new Map<string, SiteStepNode[]>();
+    for (const node of this.map.nodes) {
+      if (isSiteStep(node) && node.entrance) {
+        entrances.set(node.name, [...(entrances.get(node.name) ?? []), node]);
+      }
+    }
+    for (const [name, nodes] of entrances) {
+      const mode = WORLD_MAP_SITE_LABEL[name];
+      const first = nodes.find((node) => node.floor === 1) ?? nodes[0];
+      if (!first) {
+        continue;
+      }
+      const x = nodes.reduce((sum, node) => sum + node.x, 0) / nodes.length;
+      const y = nodes.reduce((sum, node) => sum + node.y, 0) / nodes.length;
+      if (mode === SiteLabelPlacement.Each) {
+        for (const node of nodes) {
+          this.siteLabels.set(node.id, { x: node.x, y: node.y, centered: false });
+        }
+      } else if (mode === SiteLabelPlacement.Below || mode === SiteLabelPlacement.Between) {
+        this.siteLabels.set(first.id, { x, y, centered: mode === SiteLabelPlacement.Between });
+      } else {
+        const upper = nodes.reduce((top, node) => (node.y < top.y ? node : top));
+        this.siteLabels.set(upper.id, { x: upper.x, y: upper.y, centered: false });
+      }
+    }
+  }
+
+  /**
+   * Les places d'une étiquette autour d'un nœud : dessous, dessus, à droite, à gauche. Le nom d'un lieu traversé
+   * se place autour de son point à lui, ou centré dessus.
+   */
   private labelOptions(node: WorldMapNode, width: number, height: number): Box[] {
-    const [screenX, screenY] = this.screen(node.x, node.y);
+    const site = this.siteLabels.get(node.id);
+    const [screenX, screenY] = this.screen(site?.x ?? node.x, site?.y ?? node.y);
+    if (site?.centered) {
+      return [labelBox(screenX, screenY - height / 2, width, height)];
+    }
     const { above, below } = this.nodeExtent(node);
     const gap = WORLD_MAP_LABEL_GAP * this.spriteScale;
     const side = Math.max(6 * this.spriteScale, above / 2);
@@ -1390,13 +1500,19 @@ export class WorldMapRenderer {
       icons.every((icon) => icon.node === node || !overlaps(box, icon.box));
     const zoom = frame.camera.zoom;
     const devicePixelRatio = this.devicePixelRatio;
+    // Un nœud à icône se nomme ; un lieu traversé, là où le place `placeSiteLabels`.
+    const labelled = (node: WorldMapNode): boolean =>
+      this.siteRects.has(node.id) && (!isSiteStep(node) || this.siteLabels.has(node.id));
     const fontSize = (node: WorldMapNode): number => {
-      const size = WORLD_MAP_LABEL_SIZE[node.kind];
+      const size =
+        WORLD_MAP_LABEL_SIZE[
+          node.kind === WorldMapNodeKind.Step && labelled(node) ? WorldMapNodeKind.Place : node.kind
+        ];
       return (zoom < 1 ? Math.min(size, WORLD_MAP_LABEL_SIZE.zoomedOut) : size) * devicePixelRatio;
     };
     const place = (node: WorldMapNode, always: boolean): void => {
       const size = fontSize(node);
-      const text = nodeLabel(node);
+      const text = labelled(node) ? siteLabel(node) : nodeLabel(node);
       const { width, height, baseline } = this.labelSize(text, size);
       const options = this.labelOptions(node, width, height);
       const chosen = options.find((box) => free(box, node)) ?? (always ? options[0] : undefined);
@@ -1414,19 +1530,19 @@ export class WorldMapRenderer {
           highlight,
         ),
       );
-      if (node.kind !== WorldMapNodeKind.Step) {
+      if (labelled(node)) {
         this.labelHit(node, chosen);
       }
     };
     const shown = (node: WorldMapNode): boolean =>
       this.inView(node.x, node.y, 120) &&
       (node.kind === WorldMapNodeKind.Town ||
-        (node.kind === WorldMapNodeKind.Place && (zoom >= 2 || frame.reachable.has(node.id))));
+        (labelled(node) && (zoom >= 2 || frame.reachable.has(node.id))));
     const towns = this.map.nodes.filter(
       (node) => node.kind === WorldMapNodeKind.Town && shown(node),
     );
     const places = this.map.nodes.filter(
-      (node) => node.kind === WorldMapNodeKind.Place && shown(node),
+      (node) => node.kind !== WorldMapNodeKind.Town && shown(node),
     );
     for (const node of [...towns, ...places]) {
       place(node, node.kind === WorldMapNodeKind.Town);

@@ -18,6 +18,7 @@ import {
   linkLabel,
   nodeKindLabel,
   nodeLabel,
+  siteLabel,
 } from "../../../adventure/world-map/world-map-labels";
 import { createWorldMapLegend } from "../../../adventure/world-map/world-map-legend";
 import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-pointer";
@@ -90,10 +91,14 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           return;
         }
         const where = linkLabel(current.graph.node(traveller.node), current.graph.node(segment.to));
-        const destination = nodeLabel(current.graph.node(target));
-        // Sur la même route que la destination, « Route 1 · vers Route 1 » ne dit rien de plus que « Route 1 ».
+        const targetNode = current.graph.node(target);
+        const destination = nodeLabel(targetNode);
+        // Sur la route ou dans le lieu de la destination, « Route 1 · vers Route 1 » ne dit rien de plus que
+        // « Route 1 », ni « Mont Sélénite · vers Mont Sélénite · salle 2 / 3 » que « Mont Sélénite · salle 2 / 3 ».
         place.textContent =
-          where === destination ? where : t("worldMap.onTheWay", { where, place: destination });
+          where === siteLabel(targetNode)
+            ? destination
+            : t("worldMap.onTheWay", { where, place: destination });
       };
 
       const current = new WorldMapScene(stage, map, atlas, UNLOCKED, refreshPlace);

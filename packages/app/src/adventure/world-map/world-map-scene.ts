@@ -2,7 +2,6 @@ import {
   findNeighbourInDirection,
   findWorldMapPath,
   type WorldMap,
-  WorldMapEdgeKind,
   WorldMapGraph,
   type WorldMapStep,
   type WorldMapUnlock,
@@ -125,9 +124,12 @@ export class WorldMapScene {
       this.refreshReachable();
       this.onTravellerChanged();
     }
-    const red =
-      this.traveller.segment?.edge.kind === WorldMapEdgeKind.Tunnel ? null : this.traveller;
-    this.scenery.update(deltaSeconds, red, this.camera.view(), worldMapDaylight(this.time).night);
+    this.scenery.update(
+      deltaSeconds,
+      this.traveller,
+      this.camera.view(),
+      worldMapDaylight(this.time).night,
+    );
     if (this.camera.follow) {
       if (this.cameraOnCursor && this.cursor !== null) {
         const node = this.graph.node(this.cursor);

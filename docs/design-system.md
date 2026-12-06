@@ -561,9 +561,13 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   avec une ombre `rgba(16, 24, 48, 0.45)`, de hauteur commune, texte centré sur ses propres pixels (même marge
   au-dessus et en dessous, `WORLD_MAP_LABEL_PADDING`, pixels lus sur un tracé hors écran en
   `WORLD_MAP_INK_PROBE_COLOR` `#000000`), à `WORLD_MAP_LABEL_GAP` (3 pixels de sprite) sous l'icône ;
-  aucune étiquette ne couvre Red ni l'icône d'un autre lieu.
-- **Routes** : bord `#986838`, sable `#e0b870`, accès `#ead098` ; Surf en pointillé clair ; tunnel de la Grotte
-  Taupiqueur en pointillé brun discret, Red y est invisible ; ponts (Routes 17 et 18, montée d'Azuria à la
+  aucune étiquette ne couvre Red ni l'icône d'un autre lieu. Un lieu traversé se nomme une fois, sous son entrée du
+  haut, sauf réglage de `WORLD_MAP_SITE_LABEL` : centré sous les deux entrées (Mont Sélénite), centré entre elles
+  (Îles Écume), sous chacune (Grotte Taupiqueur, entrées éloignées).
+- **Routes** : bord `#986838`, sable `#e0b870`, accès `#ead098` ; Surf en pointillé clair ; souterrain d'une grotte
+  en pointillé brun discret ; Red y est assombri (`WORLD_MAP_UNDERGROUND_TINT`, multipliée par la teinte du jour) dès
+  l'entrée de la grotte ; sentier de la Forêt de Jade en tirets bruns `#7a5a30` bordés de vert `#2f5a24`, ses salles
+  en rond vert (`#30a040` sur `#e0f4d0`) ; ponts (Routes 17 et 18, montée d'Azuria à la
   Route 24) en tablier clair sur piles.
 - **Décor posé** (`decor-*`, positions `WORLD_MAP_DECOR_SHIP` et `WORLD_MAP_VOLCANO_CRATER`) : l'Océane à quai sur
   l'eau à l'ouest de Carmin sur Mer, qui tangue (`WORLD_MAP_SHIP_SWAY` : 3,2 s, 0,025 rad, houle d'un pixel) ; le

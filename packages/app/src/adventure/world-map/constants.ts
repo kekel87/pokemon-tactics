@@ -1,3 +1,5 @@
+import { SiteLabelPlacement } from "./site-label-placement";
+
 /**
  * Réglages visuels de la carte du monde (plan 253), repris du prototype P10. Documentés dans
  * `docs/design-system.md`, section « Carte du monde ».
@@ -59,12 +61,19 @@ export const WORLD_MAP_INK_PROBE_COLOR = "#000000";
 export const WORLD_MAP_STEP_FILL_COLOR = "#ffffff";
 export const WORLD_MAP_STEP_LAND_COLOR = "#e04040";
 export const WORLD_MAP_STEP_WATER_COLOR = "#4078e0";
+/** Étapes et sentier d'une forêt traversée (Forêt de Jade) : rond vert, sentier en tirets sous les arbres. */
+export const WORLD_MAP_STEP_FOREST_FILL_COLOR = "#e0f4d0";
+export const WORLD_MAP_STEP_FOREST_COLOR = "#30a040";
+export const WORLD_MAP_TRAIL_COLOR = "#7a5a30";
+export const WORLD_MAP_TRAIL_EDGE_COLOR = "#2f5a24";
 /** Rond d'une ville, posé sur son icône : la couleur des destinations de la P10. */
 export const WORLD_MAP_TOWN_DOT_COLOR = "#f08830";
 export const WORLD_MAP_REACH_COLOR = "#f8d030";
 export const WORLD_MAP_CURSOR_COLOR = "#ffffff";
 export const WORLD_MAP_FLAG_COLOR = "#e04040";
 export const WORLD_MAP_RED_SHADOW_COLOR = "rgba(16, 24, 48, 0.35)";
+/** Teinte de Red sous terre (souterrain, étape de grotte), multipliée par celle du jour : assombri, pas caché. */
+export const WORLD_MAP_UNDERGROUND_TINT = [110, 100, 120] as const;
 
 export const WORLD_MAP_LABEL_TEXT_COLOR = "#282838";
 export const WORLD_MAP_LABEL_FILL_COLOR = "#f8f8f0";
@@ -82,6 +91,12 @@ export const WORLD_MAP_LABEL_SIZE = { town: 24, place: 16, step: 24, zoomedOut: 
 export const WORLD_MAP_LABEL_PADDING = { x: 0.45, y: 0.3 } as const;
 /** Écart entre le bas d'une icône et le haut de son cartouche, en pixels de sprite. */
 export const WORLD_MAP_LABEL_GAP = 3;
+/** Où se nomme un lieu traversé, par clé de nom ; absent, sous son entrée du haut. */
+export const WORLD_MAP_SITE_LABEL: Readonly<Record<string, SiteLabelPlacement>> = {
+  "mt-moon": SiteLabelPlacement.Below,
+  "seafoam-islands": SiteLabelPlacement.Between,
+  "digletts-cave": SiteLabelPlacement.Each,
+};
 
 export const WORLD_MAP_RIPPLE_COLOR = "#a8d8f8";
 export const WORLD_MAP_RIPPLE_SHORE_COLOR = "#e8f8ff";

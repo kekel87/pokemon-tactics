@@ -1,3 +1,5 @@
+import { PlaceStyle } from "./place-style";
+import { isSiteStep } from "./step-node";
 import type { WorldMap } from "./world-map";
 import type { WorldMapNode } from "./world-map-node";
 import type { WorldMapStep } from "./world-map-step";
@@ -24,6 +26,12 @@ export class WorldMapGraph {
       throw new Error(`Unknown world map node: ${id}`);
     }
     return node;
+  }
+
+  /** Sous terre : une salle de grotte, entrées comprises. */
+  isUnderground(id: string): boolean {
+    const node = this.node(id);
+    return isSiteStep(node) && node.style === PlaceStyle.Cave;
   }
 
   /** Liaisons qui partent de `id`, orientées depuis lui. */

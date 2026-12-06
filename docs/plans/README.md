@@ -78,3 +78,5 @@ Les seuls sur lesquels on travaille.
 | 250 | [Plan 250 : codes de replay qui survivent aux mises à jour](./250-codes-de-replay-durables.md) | done |
 | 251 | [Plan 251 : menu principal Stade de Combat / Aventure](./251-menu-stade-de-combat-et-aventure.md) | done |
 | 252 | [Plan 252 : Red sur la grille de combat (preuve visuelle)](./252-dresseur-red-sur-la-grille.md) | done |
+| 253 | [Plan 253 : carte du monde de Kanto dans le jeu](./253-carte-du-monde-kanto.md) | done |
+| 254 | [Plan 254 : grottes et Forêt de Jade découpées en étapes](./254-grottes-en-etapes.md) | done |

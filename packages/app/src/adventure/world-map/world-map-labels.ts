@@ -1,25 +1,35 @@
-import { PlaceStyle, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
+import { isSiteStep, PlaceStyle, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 import { getLocationName } from "@pokemon-tactic/data";
 import { getLanguage, t } from "../../i18n";
 import type { TranslationKey } from "../../i18n/types";
 
-/** Nom affiché d'un nœud : nom officiel du lieu, « Route N » pour une étape. */
-export function nodeLabel(node: WorldMapNode): string {
-  switch (node.kind) {
-    case WorldMapNodeKind.Step:
-      return t("worldMap.route", { route: node.route });
-    case WorldMapNodeKind.Town:
-    case WorldMapNodeKind.Place:
-      return getLocationName(node.name, getLanguage());
-  }
+/**
+ * Nom d'un nœud sans son rang : nom officiel du lieu, « Route N » pour une étape de route, le lieu traversé pour
+ * l'une de ses étapes (« Mont Sélénite »).
+ */
+export function siteLabel(node: WorldMapNode): string {
+  return node.kind !== WorldMapNodeKind.Step || isSiteStep(node)
+    ? getLocationName(node.name, getLanguage())
+    : t("worldMap.route", { route: node.route });
 }
 
-/** Où l'on est entre deux nœuds : la route de l'étape la plus proche, sinon le lieu qu'on quitte. */
+/** Nom affiché d'un nœud : `siteLabel`, plus le rang pour l'étape d'un lieu (« Mont Sélénite · salle 2 / 3 »). */
+export function nodeLabel(node: WorldMapNode): string {
+  if (!isSiteStep(node)) {
+    return siteLabel(node);
+  }
+  const floor = { place: siteLabel(node), floor: node.floor, floors: node.floors };
+  return node.style === PlaceStyle.Cave
+    ? t("worldMap.caveFloor", floor)
+    : t("worldMap.siteFloor", floor);
+}
+
+/** Où l'on est entre deux nœuds : la route ou le lieu de l'étape la plus proche, sinon le lieu qu'on quitte. */
 export function linkLabel(from: WorldMapNode, to: WorldMapNode): string {
   if (from.kind === WorldMapNodeKind.Step) {
-    return nodeLabel(from);
+    return siteLabel(from);
   }
-  return nodeLabel(to.kind === WorldMapNodeKind.Step ? to : from);
+  return siteLabel(to.kind === WorldMapNodeKind.Step ? to : from);
 }
 
 /** Nature d'un nœud, en sous-titre du menu d'actions. */
@@ -40,7 +50,6 @@ const EXPLORE_KEYS: Readonly<Record<PlaceStyle, TranslationKey>> = {
   [PlaceStyle.Tower]: "worldMap.explore.tower",
   [PlaceStyle.Plant]: "worldMap.explore.plant",
   [PlaceStyle.Ruins]: "worldMap.explore.ruins",
-  [PlaceStyle.Island]: "worldMap.explore.island",
 };
 
 /** Libellé de l'exploration d'un lieu, selon son style (« Explorer la grotte »). */

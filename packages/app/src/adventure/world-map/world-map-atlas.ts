@@ -1,3 +1,5 @@
+import { isSiteStep, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
+
 /** Un rectangle de `world-map.png` ; une bande de `frames` images de même largeur quand `frames` > 1. */
 export interface WorldMapAtlasRect {
   readonly x: number;
@@ -14,4 +16,14 @@ export interface WorldMapAtlasRect {
  */
 export interface WorldMapAtlas {
   readonly sprites: Readonly<Record<string, WorldMapAtlasRect>>;
+}
+
+/** La clé d'atlas de l'icône d'un nœud : ville, lieu ou entrée d'un lieu traversé ; `null` pour une étape. */
+export function siteIconKey(node: WorldMapNode): string | null {
+  if (node.kind === WorldMapNodeKind.Town) {
+    return `town-${node.id}`;
+  }
+  return node.kind === WorldMapNodeKind.Place || (isSiteStep(node) && node.entrance)
+    ? `place-${node.style}`
+    : null;
 }

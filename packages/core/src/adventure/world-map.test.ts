@@ -24,6 +24,12 @@ describe("WorldMapGraph", () => {
     expect(graph.neighbours("home").map((step) => step.to)).toEqual(["north", "east", "island"]);
   });
 
+  it("puts underground every room of a cave, entrances included, not a route step", () => {
+    expect(graph.isUnderground("cave-2")).toBe(true);
+    expect(graph.isUnderground("cave-south")).toBe(true);
+    expect(graph.isUnderground("north")).toBe(false);
+  });
+
   it("throws on an unknown node", () => {
     expect(() => graph.node("nowhere")).toThrow("Unknown world map node: nowhere");
   });
@@ -41,6 +47,16 @@ describe("findWorldMapPath", () => {
       "north",
       "forest",
       "far-north",
+    ]);
+  });
+
+  it("crosses a cave from one entrance to the other, floor by floor", () => {
+    expect(route(findWorldMapPath(graph, "far-north", "peak", ON_FOOT))).toEqual([
+      "cave-south",
+      "cave-2",
+      "cave-3",
+      "cave-north",
+      "peak",
     ]);
   });
 

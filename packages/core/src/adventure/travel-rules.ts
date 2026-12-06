@@ -8,7 +8,7 @@ export const TRAVEL_SPEED: Readonly<Record<WorldMapEdgeKind, number>> = {
   [WorldMapEdgeKind.Road]: 110,
   [WorldMapEdgeKind.Access]: 110,
   [WorldMapEdgeKind.Surf]: 100,
-  [WorldMapEdgeKind.Tunnel]: 180,
+  [WorldMapEdgeKind.Tunnel]: 110,
 };
 
 /**

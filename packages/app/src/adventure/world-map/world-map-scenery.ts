@@ -1,4 +1,4 @@
-import { createPrng, PlaceStyle, type WorldMap, WorldMapNodeKind } from "@pokemon-tactic/core";
+import { createPrng, isSiteStep, PlaceStyle, type WorldMap } from "@pokemon-tactic/core";
 import {
   WORLD_MAP_BIRD_INTERVAL,
   WORLD_MAP_BIRD_SPEED,
@@ -22,7 +22,7 @@ import {
   WORLD_MAP_SITE_ICON_SCALE,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
-import type { WorldMapAtlasRect } from "./world-map-atlas";
+import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
 
 /** Côté d'une case de rangement spatial, en pixels de carte : on ne parcourt que les cases visibles. */
@@ -244,15 +244,11 @@ function siteIconBoxes(
 ): (readonly [number, number, number, number])[] {
   const boxes: (readonly [number, number, number, number])[] = [];
   for (const node of map.nodes) {
-    if (
-      node.kind === WorldMapNodeKind.Step ||
-      (node.kind === WorldMapNodeKind.Place && node.style === PlaceStyle.Forest)
-    ) {
+    const icon = siteIconKey(node);
+    if (icon === null || icon === `place-${PlaceStyle.Forest}`) {
       continue;
     }
-    const rect = atlas.rect(
-      node.kind === WorldMapNodeKind.Town ? `town-${node.id}` : `place-${node.style}`,
-    );
+    const rect = atlas.rect(icon);
     const width = rect.w * WORLD_MAP_SITE_ICON_SCALE;
     const height = rect.h * WORLD_MAP_SITE_ICON_SCALE;
     const bottom = node.y + height * WORLD_MAP_SITE_FOOT_DROP;
@@ -444,7 +440,7 @@ export class WorldMapScenery {
   /** Des terriers autour de chaque entrée de la Grotte Taupiqueur, sur la terre et loin des tracés. */
   private buildBurrows(map: WorldMap, water: (x: number, y: number) => boolean): void {
     const entrances = map.nodes.filter(
-      (node) => node.kind === WorldMapNodeKind.Place && node.name === "digletts-cave",
+      (node) => isSiteStep(node) && node.entrance && node.name === "digletts-cave",
     );
     const free = (x: number, y: number): boolean =>
       !water(Math.round(x), Math.round(y)) &&
@@ -501,7 +497,7 @@ export class WorldMapScenery {
    */
   update(
     deltaSeconds: number,
-    red: { x: number; y: number } | null,
+    red: { x: number; y: number },
     view: WorldMapView,
     night: number,
   ): void {
@@ -511,10 +507,9 @@ export class WorldMapScenery {
       if (cloud.x > this.width + 40) {
         cloud.x = -cloud.sprite.w * WORLD_MAP_CLOUD_SCALE - 40;
       }
-      const target =
-        red !== null && this.covers(cloud, red.x, red.y - 12)
-          ? WORLD_MAP_CLOUD_OVER_RED_ALPHA
-          : WORLD_MAP_CLOUD_ALPHA;
+      const target = this.covers(cloud, red.x, red.y - 12)
+        ? WORLD_MAP_CLOUD_OVER_RED_ALPHA
+        : WORLD_MAP_CLOUD_ALPHA;
       cloud.alpha += (target - cloud.alpha) * fade;
     }
     this.updateBirds(deltaSeconds, view, night);

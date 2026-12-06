@@ -5,7 +5,6 @@ export const PlaceStyle = {
   Tower: "tower",
   Plant: "plant",
   Ruins: "ruins",
-  Island: "island",
 } as const;
 
 export type PlaceStyle = (typeof PlaceStyle)[keyof typeof PlaceStyle];

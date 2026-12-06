@@ -94,6 +94,7 @@ d'apparition n'indique une priorité.
       ouverture publique : `docs/aventure.md` § Découpage en lots (`decision-1227`, `decision-1228`).
       **Lot 1 fait** (plan 251, 2026-11-10) : menu principal Aventure / Stade de Combat, Aventure verrouillé.
       **Lot 2 fait** (plan 253, 2026-12-01) : carte du monde de Kanto dans le jeu, derrière le verrou.
+      Grottes et Forêt de Jade découpées en salles (plan 254, 2026-12-06).
 - [ ] **Conditions de victoire alternatives**
 - [ ] **Draft/ban phase** — bannir des espèces à tour de rôle (interdites aux deux camps) puis choisir
       la sienne en voyant l'adversaire. Effet de bord : **corrige l'équilibrage sans équilibrer** —

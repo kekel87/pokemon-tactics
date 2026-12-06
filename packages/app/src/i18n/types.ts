@@ -366,6 +366,8 @@ export interface Translations {
   "worldMap.loadError": string;
   "worldMap.onTheWay": string;
   "worldMap.route": string;
+  "worldMap.caveFloor": string;
+  "worldMap.siteFloor": string;
   "worldMap.goHere": string;
   "worldMap.pokemonCenter": string;
   "worldMap.shop": string;
@@ -380,7 +382,6 @@ export interface Translations {
   "worldMap.explore.tower": string;
   "worldMap.explore.plant": string;
   "worldMap.explore.ruins": string;
-  "worldMap.explore.island": string;
   "worldMap.legend.click": string;
   "worldMap.legend.rightClick": string;
   "worldMap.legend.wheel": string;

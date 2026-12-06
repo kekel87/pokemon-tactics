@@ -1,5 +1,6 @@
 import {
   TRAVEL_SPEED,
+  WorldMapEdgeKind,
   type WorldMapGraph,
   type WorldMapPoint,
   type WorldMapStep,
@@ -61,6 +62,13 @@ export class WorldMapTraveller {
   /** Le nœud d'où part un nouveau trajet : celui où Red s'arrête, ou celui qu'il est en train de rejoindre. */
   get origin(): string {
     return this.segment ? this.segment.to : this.node;
+  }
+
+  /** Sous terre : sur un souterrain, ou arrêté dans une salle de grotte, entrée comprise. */
+  get underground(): boolean {
+    return this.segment
+      ? this.segment.edge.kind === WorldMapEdgeKind.Tunnel
+      : this.graph.isUnderground(this.node);
   }
 
   get moving(): boolean {

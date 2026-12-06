@@ -49,6 +49,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Mécanique extra | Seule la Méga-Évolution (malgré le manque d'assets) | `decision-1224` |
 | Livraison | Dans `main`, lot par lot, derrière un verrou ; menu principal revu (Aventure ou Stade de Combat), bouton Aventure verrouillé « Bientôt », ouvert par `?aventure=1` (GitHub Pages, pas itch.io) | `decision-1227`, `decision-1229` à `decision-1231` |
 | Grottes | Tracé en pointillés découpé en étapes, une salle par étape ; événements posés sur une étape (Team Rocket au Mont Sélénite) | `decision-1232` |
+| Lieux traversés | En ligne droite (sauf boucle des Îles Écume et baie de la Grotte Taupiqueur) ; les deux entrées portent l'icône et comptent comme première et dernière salle, au moins une salle entre elles ; salles : Mont Sélénite 3, Grotte Sombre 3, Route Victoire 3, Îles Écume 5, Grotte Taupiqueur 4, Forêt de Jade 3 | `decision-1252`, `decision-1253` |
 | Portraits | Sprites de Pokémon Showdown (pixel art, toutes régions), artistes crédités | `decision-1233` |
 | Obstacles des CS | Verrous de carte ouverts par une étape de la trame, sans capacité ni Pokémon requis, valables pour toutes les régions | `decision-1234` |
 | Entraîner le générateur | Non : jamais documenté sur carte AMD | `decision-1235` |
@@ -65,8 +66,8 @@ Chaque lot a son plan dans `docs/plans/` au moment de le lancer ; l'ordre peut b
    ouvert par `?aventure=1`.
 2. **Carte dans le jeu** (fait, plan 253) : écran de carte de Kanto, déplacement par destination désignée (clic,
    toucher, curseur clavier / manette), menu d'actions ; données dans `packages/data`, atlas empaqueté
-   (`decision-1242` à `decision-1251`). Suite prévue : grottes en pointillés découpés en étapes, entrée et sortie
-   des zones (Forêt de Jade, grottes).
+   (`decision-1242` à `decision-1251`). Grottes et Forêt de Jade découpées en salles, une icône à chaque entrée
+   (plan 254, `decision-1252` à `decision-1256`).
 3. **Boucle de base** : rencontre sauvage sur une route, combat existant, retour à la carte ; sauvegarde versionnée
    avec export / import et migrations.
 4. **Dresseur sur la grille** : soins et capture par Poké Ball.

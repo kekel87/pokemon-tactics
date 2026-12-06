@@ -14,6 +14,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
+import { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-kind.js";
+import { WorldMapUnlock } from "../packages/core/src/adventure/world-map-unlock.js";
 import { createPrng } from "../packages/core/src/utils/prng.js";
 import { KANTO_FRAME, P10_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
 
@@ -100,12 +102,12 @@ const TREE_SPECIES: Record<string, string> = {
   palmier: "palm",
 };
 
-const EDGE_KINDS: Record<string, string> = {
-  route: "road",
-  acces: "access",
-  surf: "surf",
-  eau: "surf",
-  tunnel: "tunnel",
+const EDGE_KINDS: Record<string, WorldMapEdgeKind> = {
+  route: WorldMapEdgeKind.Road,
+  acces: WorldMapEdgeKind.Access,
+  surf: WorldMapEdgeKind.Surf,
+  eau: WorldMapEdgeKind.Surf,
+  tunnel: WorldMapEdgeKind.Tunnel,
 };
 
 const PLACE_STYLES: ReadonlySet<string> = new Set(Object.values(PlaceStyle));
@@ -143,16 +145,6 @@ const ELBOWS: Readonly<Record<string, readonly (readonly [Coordinate, Coordinate
   "lavender-town>pokemon-tower": [["to", "from"]],
   "fuchsia-city>safari-zone": [["from", "to"]],
   "cinnabar-island>pokemon-mansion": [["to", "from"]],
-  // La Grotte Taupiqueur part à l'est de la Route 2, descend entre les Routes 2 et 17, passe la Route 17 entre
-  // deux étapes et file sous la baie, puis rejoint par le sud l'entrée de la Route 11, à l'est de Carmin sur Mer,
-  // en passant sous le nom de la ville plutôt qu'à travers.
-  "digletts-cave-route-2>digletts-cave-route-11": [
-    [909, "from"],
-    [909, 944.5],
-    [1250, 944.5],
-    [1250, 1100],
-    ["to", 1100],
-  ],
 };
 
 type Point = readonly [number, number];
@@ -176,6 +168,161 @@ const MOVED_PLACES: Readonly<
 /** Liaisons dessinées en pont, en plus de celles du prototype : la montée d'Azuria à la Route 24. */
 const BRIDGES: ReadonlySet<string> = new Set(["cerulean-city>route-24-1"]);
 
+/**
+ * Lieux qu'on traverse, découpés en salles (plan 254, `decision-1232`) : une par étage du canon (Let's Go), au
+ * moins trois, et 4 pour la Grotte Taupiqueur, longue (choix de design). Les deux entrées comptent pour la première
+ * et la dernière salle, avec au moins une salle entre elles (recette du 2026-12-06). Pixels de carte.
+ * `ends` : nœuds gardés aux deux bouts ; `removed` : nœuds remplacés (l'ancien point du lieu, l'étape de la
+ * Route 20 posée sur l'île) ; `corners` : coudes du tracé entre les deux bouts, en angles droits ; `entrances` :
+ * entrées posées sur le tracé, reliées aux bouts par `outside`, ou prenant la place d'un bout (croisement de la
+ * Grotte Sombre avec l'accès à la Centrale, entrées de la Grotte Taupiqueur) ; `steps` : les salles entre les
+ * entrées, dans l'ordre du tracé. Le Mont Sélénite, la Grotte Sombre, la Route Victoire et la Forêt de Jade
+ * tiennent en ligne droite entre deux étapes de route ; les Îles Écume font une boucle dans l'île.
+ */
+interface Crossing {
+  readonly name: string;
+  readonly style: typeof PlaceStyle.Cave | typeof PlaceStyle.Forest;
+  readonly ends: readonly [string, string];
+  readonly removed: readonly string[];
+  readonly corners: readonly Point[];
+  readonly entrances: {
+    readonly mouths: readonly [Entrance, Entrance];
+    readonly outside: "road" | "surf";
+  };
+  readonly steps: readonly Point[];
+}
+
+/** `at` : la position de l'entrée, ou l'id du bout dont elle prend la place et les liaisons. */
+interface Entrance {
+  readonly id: string;
+  readonly at: Point | string;
+}
+
+const CROSSINGS: readonly Crossing[] = [
+  {
+    name: "viridian-forest",
+    style: PlaceStyle.Forest,
+    ends: ["route-2-1", "route-2-2"],
+    removed: ["viridian-forest"],
+    corners: [],
+    entrances: {
+      mouths: [
+        { id: "viridian-forest-south", at: [827.4, 889.9] },
+        { id: "viridian-forest-north", at: [827.4, 835.3] },
+      ],
+      outside: "road",
+    },
+    steps: [[827.4, 862.6]],
+  },
+  {
+    name: "mt-moon",
+    style: PlaceStyle.Cave,
+    ends: ["route-4-1", "route-4-2"],
+    removed: ["mt-moon"],
+    corners: [],
+    entrances: {
+      mouths: [
+        { id: "mt-moon-west", at: [1073.1, 698.8] },
+        { id: "mt-moon-east", at: [1127.7, 698.8] },
+      ],
+      outside: "road",
+    },
+    steps: [[1100.4, 698.8]],
+  },
+  {
+    name: "rock-tunnel",
+    style: PlaceStyle.Cave,
+    ends: ["route-10-1", "route-10-2"],
+    removed: ["rock-tunnel"],
+    corners: [],
+    entrances: {
+      mouths: [
+        { id: "rock-tunnel-north", at: "route-10-1" },
+        { id: "rock-tunnel-south", at: [1591.8, 753] },
+      ],
+      outside: "road",
+    },
+    steps: [[1591.8, 725.9]],
+  },
+  {
+    name: "victory-road",
+    style: PlaceStyle.Cave,
+    ends: ["route-23-3", "indigo-plateau"],
+    removed: ["victory-road"],
+    corners: [],
+    entrances: {
+      mouths: [
+        { id: "victory-road-south", at: [718.2, 780.7] },
+        { id: "victory-road-north", at: [718.2, 726.1] },
+      ],
+      outside: "road",
+    },
+    steps: [[718.2, 753.4]],
+  },
+  {
+    name: "seafoam-islands",
+    style: PlaceStyle.Cave,
+    ends: ["route-20-3", "route-20-5"],
+    removed: ["seafoam-islands", "route-20-4"],
+    corners: [
+      [1040, 1299.4],
+      [1040, 1400],
+      [975, 1400],
+      [975, 1299.4],
+    ],
+    entrances: {
+      mouths: [
+        { id: "seafoam-islands-east", at: [1040, 1299.4] },
+        { id: "seafoam-islands-west", at: [975, 1299.4] },
+      ],
+      outside: "surf",
+    },
+    steps: [
+      [1040, 1360],
+      [1007.5, 1400],
+      [975, 1360],
+    ],
+  },
+  {
+    // La Grotte Taupiqueur part à l'est de la Route 2, descend entre les Routes 2 et 17, passe la Route 17 et
+    // file sous la baie, puis rejoint par le sud l'entrée de la Route 11, à l'est de Carmin sur Mer, en passant
+    // sous le nom de la ville plutôt qu'à travers. Ses entrées viennent du prototype ; ses deux salles du milieu
+    // sont sur la terre, de part et d'autre de la baie.
+    name: "digletts-cave",
+    style: PlaceStyle.Cave,
+    ends: ["digletts-cave-route-2", "digletts-cave-route-11"],
+    removed: [],
+    corners: [
+      [909, 797],
+      [909, 944.5],
+      [1250, 944.5],
+      [1250, 1100],
+      [1428, 1100],
+    ],
+    entrances: {
+      mouths: [
+        { id: "digletts-cave-route-2", at: "digletts-cave-route-2" },
+        { id: "digletts-cave-route-11", at: "digletts-cave-route-11" },
+      ],
+      outside: "road",
+    },
+    steps: [
+      [909, 870],
+      [1360, 1100],
+    ],
+  },
+];
+
+/** Le lieu traversé dont `first` et `second` sont les deux bouts : la liaison du prototype entre eux est remplacée. */
+const crossingBetween = (first: string | undefined, second: string | undefined): boolean =>
+  CROSSINGS.some(
+    ({ ends }) =>
+      (ends[0] === first && ends[1] === second) || (ends[0] === second && ends[1] === first),
+  );
+
+/** L'id d'une salle entre les entrées d'un lieu traversé : sa clé de nom et son rang (l'entrée est la salle 1). */
+const roomId = (name: string, floor: number): string => `${name}-${floor}`;
+
 /** Le tracé d'une liaison en pixels de carte, coudes compris ; refuse tout segment oblique. */
 function axisAlignedPath(key: string, from: Point, to: Point, source: readonly Point[]): Point[] {
   const elbows = ELBOWS[key];
@@ -193,18 +340,140 @@ function axisAlignedPath(key: string, from: Point, to: Point, source: readonly P
   return points;
 }
 
+const distance = (first: Point, second: Point): number =>
+  Math.hypot(second[0] - first[0], second[1] - first[1]);
+
 const pathLength = (points: readonly Point[]): number =>
   points.reduce((sum, point, index) => {
     const previous = points[index - 1];
-    return previous ? sum + Math.hypot(point[0] - previous[0], point[1] - previous[1]) : sum;
+    return previous ? sum + distance(previous, point) : sum;
   }, 0);
+
+interface MapNode {
+  readonly id: string;
+  readonly kind: string;
+  readonly x: number;
+  readonly y: number;
+}
+
+interface MapEdge {
+  readonly from: string;
+  readonly to: string;
+  readonly kind: WorldMapEdgeKind;
+  readonly unlock: WorldMapUnlock;
+  readonly length: number;
+  readonly points: readonly Point[];
+  readonly bridge?: boolean;
+}
+
+/** Distance le long de `path` jusqu'à `at`, qui doit être sur le tracé (segments alignés sur les axes). */
+function distanceAlong(path: readonly Point[], at: Point): number {
+  let walked = 0;
+  for (let index = 0; index + 1 < path.length; index++) {
+    const start = path[index] as Point;
+    const end = path[index + 1] as Point;
+    const within = (axis: 0 | 1): boolean =>
+      at[axis] >= Math.min(start[axis], end[axis]) && at[axis] <= Math.max(start[axis], end[axis]);
+    if (within(0) && within(1)) {
+      return walked + distance(start, at);
+    }
+    walked += distance(start, end);
+  }
+  throw new Error(`point hors du tracé : (${at})`);
+}
+
+/**
+ * Remplace un lieu traversé par ses salles : bouts gardés, entrées, salles du milieu, liaisons coupées
+ * le long du tracé (`Crossing`), à pied dans une forêt, sous terre dans une grotte.
+ */
+function applyCrossing(
+  crossing: Crossing,
+  map: { readonly nodes: readonly MapNode[]; readonly edges: readonly MapEdge[] },
+): { nodes: MapNode[]; edges: MapEdge[] } {
+  const { name, style, ends, removed, corners, entrances, steps } = crossing;
+  const position = (id: string): Point => {
+    const node = map.nodes.find((candidate) => candidate.id === id);
+    if (!node) {
+      throw new Error(`${name} : nœud introuvable ${id}`);
+    }
+    return [node.x, node.y];
+  };
+  const start = position(ends[0]);
+  const end = position(ends[1]);
+  const path = [start, ...corners, end];
+  const [first, last] = entrances.mouths;
+  const floors = steps.length + 2;
+  const taken = new Map(
+    entrances.mouths.flatMap(({ id, at }) => (typeof at === "string" ? [[at, id]] : [])),
+  );
+  const room = (id: string, [x, y]: Point, floor: number, entrance: boolean) => ({
+    id,
+    kind: "step",
+    x,
+    y,
+    name,
+    style,
+    floor,
+    floors,
+    ...(entrance ? { entrance } : {}),
+  });
+  const mouthAt = ({ at }: Entrance): Point => (typeof at === "string" ? position(at) : at);
+  const rooms: MapNode[] = [
+    room(first.id, mouthAt(first), 1, true),
+    ...steps.map((at, index) => room(roomId(name, index + 2), at, index + 2, false)),
+    room(last.id, mouthAt(last), floors, true),
+  ];
+  const outside = ends.filter((id) => !taken.has(id));
+  const stops = [
+    ...(taken.has(ends[0]) ? [] : [{ id: ends[0], x: start[0], y: start[1] }]),
+    ...rooms,
+    ...(taken.has(ends[1]) ? [] : [{ id: ends[1], x: end[0], y: end[1] }]),
+  ].map(({ id, x, y }) => ({ id, at: [x, y] as const, along: distanceAlong(path, [x, y]) }));
+  const inside = style === PlaceStyle.Forest ? WorldMapEdgeKind.Road : WorldMapEdgeKind.Tunnel;
+  const links = stops.slice(1).map((stop, index): MapEdge => {
+    const previous = stops[index] ?? stop;
+    if (stop.along <= previous.along) {
+      throw new Error(`${name} : ${stop.id} n'est pas après ${previous.id} sur le tracé`);
+    }
+    const outer = outside.includes(previous.id) || outside.includes(stop.id);
+    const kind = outer ? entrances.outside : inside;
+    const between = path.filter((point) => {
+      const along = distanceAlong(path, point);
+      return along > previous.along && along < stop.along;
+    });
+    const points = axisAlignedPath(`${previous.id}>${stop.id}`, previous.at, stop.at, [
+      previous.at,
+      ...between,
+      stop.at,
+    ]);
+    return {
+      from: previous.id,
+      to: stop.id,
+      kind,
+      unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
+      length: round(pathLength(points)),
+      points,
+    };
+  });
+  const gone = new Set([...removed, ...taken.keys()]);
+  const kept = map.edges
+    .filter((edge) => !removed.includes(edge.from) && !removed.includes(edge.to))
+    .map((edge) => ({
+      ...edge,
+      from: taken.get(edge.from) ?? edge.from,
+      to: taken.get(edge.to) ?? edge.to,
+    }));
+  return {
+    nodes: [...map.nodes.filter((node) => !gone.has(node.id)), ...rooms],
+    edges: [...kept, ...links],
+  };
+}
 
 /**
  * Arbres ajoutés à la Forêt de Jade (pixels de carte) : serrés le long de la Route 2 qui la traverse, plus
  * clairsemés en s'éloignant, jusque sous l'icône de la forêt (dessinée par-dessus), jamais sur un tracé.
  */
 const FOREST = {
-  name: "viridian-forest",
   /** Demi-largeur de la forêt de part et d'autre de la route, et son étendue au nord et au sud du nœud. */
   halfWidth: 78,
   north: 70,
@@ -225,28 +494,50 @@ const TREE_FOOTPRINT: Readonly<Record<string, readonly [number, number]>> = {
   "feuillu-rond": [12, 33],
 };
 
-interface BuiltNode {
-  readonly id: string;
-  readonly kind: string;
-  readonly x: number;
-  readonly y: number;
+/** Rayon du rond d'une étape, en pixels de carte au zoom ×2. */
+const STEP_DOT_RADIUS = 5;
+
+/** Étapes et entrées des lieux traversés sur la terre, la Grotte Taupiqueur de part et d'autre de la baie. */
+function checkCrossingsOnLand(onLand: (x: number, y: number) => boolean): void {
+  for (const { name, steps, entrances } of CROSSINGS) {
+    const placed = entrances.mouths.flatMap(({ at }) => (typeof at === "string" ? [] : [at]));
+    for (const [x, y] of [...steps, ...placed]) {
+      if (!onLand(x, y)) {
+        throw new Error(`${name} : (${x}, ${y}) hors de la terre`);
+      }
+    }
+  }
 }
 
-interface BuiltEdge {
-  readonly points: readonly Point[];
+/**
+ * Un arbre du prototype qui cacherait une salle d'un lieu traversé, entrée posée par coordonnées comprise (vu au
+ * zoom ×2, où il paraît le plus gros).
+ */
+function hidesCrossingStep(x: number, y: number, species: string): boolean {
+  const [halfWidth, height] = TREE_FOOTPRINT[species] ?? TREE_FOOTPRINT.sapin ?? [18, 41];
+  return CROSSINGS.some(({ steps, entrances }) =>
+    [...steps, ...entrances.mouths.flatMap(({ at }) => (typeof at === "string" ? [] : [at]))].some(
+      ([stepX, stepY]) =>
+        Math.abs(stepX - x) <= halfWidth + STEP_DOT_RADIUS &&
+        stepY >= y - height - STEP_DOT_RADIUS &&
+        stepY <= y + STEP_DOT_RADIUS,
+    ),
+  );
 }
 
 /** Des arbres de plus dans la Forêt de Jade, sur la terre, hors des tracés et des étapes (pixels de carte). */
 function forestTrees(
   sourceTrees: readonly string[],
-  nodes: readonly BuiltNode[],
-  edges: readonly BuiltEdge[],
+  nodes: readonly MapNode[],
+  edges: readonly MapEdge[],
   land: (x: number, y: number) => boolean,
   treeScale: number,
 ): [number, number, number, number][] {
-  const center = nodes.find((node) => node.id === FOREST.name);
+  // Centrée sur la salle du milieu de la forêt.
+  const forest = CROSSINGS.find(({ style }) => style === PlaceStyle.Forest);
+  const center = forest && nodes.find((node) => node.id === roomId(forest.name, 2));
   if (!center) {
-    throw new Error(`nœud introuvable : ${FOREST.name}`);
+    throw new Error("étape de la Forêt de Jade introuvable");
   }
   // Un arbre ne touche aucun tracé : sa boîte, élargie de l'écart, ne coupe aucun segment.
   const onPath = (x: number, y: number, [half, height]: readonly [number, number]): boolean =>
@@ -353,7 +644,8 @@ async function main(): Promise<void> {
       }
       return { id, kind: "town", ...base, name, size };
     }
-    const style = node.style;
+    // Les Îles Écume, seul lieu « île » du prototype, sont une grotte qu'on traverse.
+    const style = node.style === "island" ? PlaceStyle.Cave : node.style;
     if (style === undefined || !PLACE_STYLES.has(style)) {
       throw new Error(`style de lieu inconnu : ${node.style}`);
     }
@@ -370,6 +662,7 @@ async function main(): Promise<void> {
   };
   const edges = source.aretes
     .filter((edge) => kantoIds.has(edge.a) && kantoIds.has(edge.b))
+    .filter((edge) => !crossingBetween(ids.get(edge.a), ids.get(edge.b)))
     .map((edge) => {
       if (MOVED_PLACES[ids.get(edge.a) ?? ""]) {
         throw new Error(
@@ -384,6 +677,9 @@ async function main(): Promise<void> {
       }
       const from = moved?.from ?? ids.get(edge.a);
       const to = original;
+      if (from === undefined || to === undefined) {
+        throw new Error(`liaison vers un nœud inconnu : ${edge.a} → ${edge.b}`);
+      }
       // Un lieu déplacé repart d'un tracé droit vers sa nouvelle place, coudé par `ELBOWS` au besoin.
       const traced = moved
         ? [position(from), position(to)]
@@ -399,7 +695,7 @@ async function main(): Promise<void> {
         to,
         kind,
         // La mer se franchit en Surf : seule règle qui ferme une liaison dans ce lot.
-        unlock: kind === "surf" ? "surf" : "start",
+        unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
         length: round(pathLength(points)),
         points,
         ...(edge.bridge || BRIDGES.has(`${from}>${to}`) ? { bridge: true } : {}),
@@ -414,16 +710,27 @@ async function main(): Promise<void> {
   // Les arbres gardent leur taille d'écran : leur échelle suit celle de la carte.
   const treeScale = (scale: number): number => round(scale * WORLD_MAP_SCALE * 1000) / 1000;
   const land = await readLand();
+  const crossed = CROSSINGS.reduce<{ nodes: MapNode[]; edges: MapEdge[] }>(
+    (map, crossing) => applyCrossing(crossing, map),
+    { nodes, edges },
+  );
+  const onLand = (x: number, y: number): boolean =>
+    land(x / WORLD_MAP_SCALE + KANTO_FRAME.x, y / WORLD_MAP_SCALE + KANTO_FRAME.y);
+  checkCrossingsOnLand(onLand);
   const forest = forestTrees(
     source.sprites_arbres,
-    nodes,
-    edges,
-    (x, y) => land(x / WORLD_MAP_SCALE + KANTO_FRAME.x, y / WORLD_MAP_SCALE + KANTO_FRAME.y),
+    crossed.nodes,
+    crossed.edges,
+    onLand,
     treeScale(source.arbres[0]?.[3] ?? 1),
   );
   const trees = [
     ...source.arbres
       .filter(([x, y]) => inside(x, y))
+      .filter(
+        ([x, y, species]) =>
+          !hidesCrossingStep(inFrameX(x), inFrameY(y), source.sprites_arbres[species] ?? ""),
+      )
       .map(([x, y, species, scale]): [number, number, number, number] => [
         inFrameX(x),
         inFrameY(y),
@@ -446,8 +753,8 @@ async function main(): Promise<void> {
       }
       return id;
     }),
-    nodes,
-    edges,
+    nodes: crossed.nodes,
+    edges: crossed.edges,
     trees,
   };
   const header = [
@@ -462,11 +769,11 @@ async function main(): Promise<void> {
   );
   execFileSync("pnpm", ["exec", "biome", "format", "--write", OUTPUT], { stdio: "ignore" });
 
-  const crossing = source.aretes.filter(
+  const leaving = source.aretes.filter(
     (edge) => regionIds.has(edge.a) !== regionIds.has(edge.b),
   ).length;
   console.log(
-    `${nodes.length} nœuds, ${edges.length} liaisons (${crossing} hors Kanto écartées), ${trees.length} arbres dont ${forest.length} ajoutés à la Forêt de Jade → ${OUTPUT}`,
+    `${crossed.nodes.length} nœuds, ${crossed.edges.length} liaisons (${leaving} hors Kanto écartées), ${trees.length} arbres dont ${forest.length} ajoutés à la Forêt de Jade → ${OUTPUT}`,
   );
 }
 
