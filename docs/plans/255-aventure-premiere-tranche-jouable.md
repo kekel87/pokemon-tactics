@@ -126,14 +126,15 @@ Fait :
 - Ids de sprites : `scout` est l'Attrape-insecte (Bug Catcher, nom RFVF « Scout »), `campeur` le Campeur.
 - Zones de départ rapprochées en combat : fait (`adventure/campaign/close-spawn-zones.ts`).
 
-Retours de recette de l'humain (2026-12-08), à traiter à la prochaine session :
-- Écran de victoire pas beau : bustes du joueur et de l'adversaire, Pokémon et silhouettes empilés sans structure
-  (capture : bustes Red/Blue, Bulbizarre, silhouette de Salamèche, « 22 tours · 1 min 34 »).
-- Choix du starter à rendre plus joli : une fenêtre par-dessus, avec icônes des trois Pokémon, plutôt que les
-  boutons de la boîte de dialogue.
-- Combat du labo : mieux, Salamèche baisse beaucoup moins les stats ; mais l'IA s'acharne sur le dresseur du joueur
-  (l'humain l'a sonné en retour). Revoir l'intérêt de l'IA pour le dresseur adverse, au moins au labo.
-- Le dresseur du joueur n'a pas d'objets au labo, contre l'attente de l'humain : vérifier si les 2 Potions de
-  départ arrivent bien au combat du labo ou seulement après.
-- Le dialogue (« le fait de parler ») est jugé mieux.
-- Questions ouvertes : placement du dresseur (point arrière automatique ?) et placement manuel des Pokémon.
+Retours de recette de l'humain (2026-12-08), traités :
+- Écran de fin refait en face-à-face : les deux camps côte à côte (buste, nom, équipe), vainqueur mis en
+  avant, « Continuer » au lieu de « Retour au menu ».
+- Choix du starter en fenêtre de cartes (portrait, nom, types) au-dessus de la boîte de dialogue.
+- IA qui s'acharnait sur le dresseur : elle estimait ses dégâts comme contre un Pokémon, donc chaque coup
+  lui paraissait un K.O. ; l'estimation vaut maintenant 1 coup et un coup sur un dresseur pèse 0,3 d'un coup
+  sur un Pokémon.
+- Objet grisé au labo : grisé tant que personne n'était blessé ; il s'ouvre désormais dès que le sac contient
+  un objet de soin, la Potion apparaissant grisée faute de blessé.
+- Placement (réponses de l'humain) : le dresseur se pose seul sur le point arrière de son camp
+  (`adventure/campaign/trainer-rear-spot.ts`) ; les Pokémon restent en placement auto, le placement manuel avec
+  bouton « auto » vient au plan suivant.
