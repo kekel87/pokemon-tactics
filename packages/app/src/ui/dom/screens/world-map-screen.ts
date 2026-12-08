@@ -10,6 +10,7 @@ import { buildAdventureCombat } from "../../../adventure/campaign/adventure-comb
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
   currentAdventure,
+  onAdventureChanged,
   requireAdventure,
   updateAdventure,
 } from "../../../adventure/campaign/adventure-store";
@@ -18,7 +19,12 @@ import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector, SHOP_ITEMS } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { story } from "../../../adventure/story/story-text";
-import { arrivalEvent, departureEvent } from "../../../adventure/story/storyline";
+import {
+  arrivalEvent,
+  departureEvent,
+  lockBetween,
+  lockedNodes,
+} from "../../../adventure/story/storyline";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -182,6 +188,26 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         requireAdventure().position,
       );
       cleanups.push(() => current.dispose());
+      // Les lieux fermés par la trame, recalculés à chaque écriture de la partie (colis, badge).
+      const refreshLocks = (save = requireAdventure()): void => {
+        current.locked = lockedNodes(save, map.edges);
+      };
+      refreshLocks();
+      cleanups.push(onAdventureChanged(refreshLocks));
+      current.lockedGuard = (target) => {
+        const save = requireAdventure();
+        const path = current.pathTo(target) ?? [];
+        let from = current.traveller.node;
+        for (const step of path) {
+          const lock = lockBetween(save, from, step.to);
+          if (lock !== null) {
+            director.play({ kind: "lock", text: lock }, from);
+            return;
+          }
+          from = step.to;
+        }
+        director.play({ kind: "lock", text: "lock.later" }, current.traveller.node);
+      };
       current.departureGuard = (from, to) => {
         const event = departureEvent(requireAdventure(), from, to);
         if (event === null) {

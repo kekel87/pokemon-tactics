@@ -66,6 +66,8 @@ import {
   WORLD_MAP_LABEL_SMALL_BORDER_COLOR,
   WORLD_MAP_LABEL_SMALL_FILL_COLOR,
   WORLD_MAP_LABEL_TEXT_COLOR,
+  WORLD_MAP_LOCKED_ALPHA,
+  WORLD_MAP_LOCKED_FILTER,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
   WORLD_MAP_REACH_COLOR,
@@ -112,6 +114,8 @@ interface WorldMapFrame {
   readonly cursor: string | null;
   /** Voisins de Red à l'arrêt, joignables d'un clic. */
   readonly reachable: ReadonlySet<string>;
+  /** Lieux encore fermés par la trame : assombris. */
+  readonly locked: ReadonlySet<string>;
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -426,9 +430,9 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawLayer("land") },
       { depth: DEPTH_WORLD_MAP_FOAM, draw: (frame) => this.drawFoam(frame.time) },
       { depth: DEPTH_WORLD_MAP_DECOR, draw: (frame) => this.drawDecor(frame.time) },
-      { depth: DEPTH_WORLD_MAP_SITES, draw: () => this.drawSites() },
+      { depth: DEPTH_WORLD_MAP_SITES, draw: (frame) => this.drawSites(frame) },
       { depth: DEPTH_WORLD_MAP_EDGES, draw: () => this.drawEdges() },
-      { depth: DEPTH_WORLD_MAP_NODES, draw: () => this.drawNodes() },
+      { depth: DEPTH_WORLD_MAP_NODES, draw: (frame) => this.drawNodes(frame) },
       { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawCritters(frame.time) },
       { depth: DEPTH_WORLD_MAP_TREES, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
@@ -854,7 +858,7 @@ export class WorldMapRenderer {
   }
 
   /** Icônes des villes et des lieux, toujours visibles, le nœud dans le bas de l'icône. */
-  private drawSites(): void {
+  private drawSites(frame: WorldMapFrame): void {
     const scale = this.iconScale;
     for (const { node, rect } of this.sites) {
       const half = (rect.w * scale) / this.origin.scale;
@@ -862,7 +866,9 @@ export class WorldMapRenderer {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
-      this.drawSprite(rect, 0, screenX, screenY, scale, false, rect.h * WORLD_MAP_SITE_FOOT_DROP);
+      this.dimIfLocked(frame, node.id, () =>
+        this.drawSprite(rect, 0, screenX, screenY, scale, false, rect.h * WORLD_MAP_SITE_FOOT_DROP),
+      );
       this.drawnBoxes.push({ id: node.id, box: this.siteBox(screenX, screenY, rect, scale) });
     }
   }
@@ -876,7 +882,7 @@ export class WorldMapRenderer {
   }
 
   /** Étapes (ronds blancs) et villes (ronds orange, par-dessus leur icône). */
-  private drawNodes(): void {
+  private drawNodes(frame: WorldMapFrame): void {
     const context = this.context;
     const unit = this.spriteScale / 2;
     for (const node of this.map.nodes) {
@@ -884,17 +890,33 @@ export class WorldMapRenderer {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
-      if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
-        const dot = this.stepDot(node);
-        context.drawImage(
-          dot,
-          Math.round(screenX - dot.width / 2),
-          Math.round(screenY - dot.height / 2),
-        );
-      } else if (node.kind === WorldMapNodeKind.Town) {
-        this.dot(screenX, screenY, 4 * unit, WORLD_MAP_TOWN_DOT_COLOR, 1.6 * unit);
-      }
+      this.dimIfLocked(frame, node.id, () => {
+        if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
+          const dot = this.stepDot(node);
+          context.drawImage(
+            dot,
+            Math.round(screenX - dot.width / 2),
+            Math.round(screenY - dot.height / 2),
+          );
+        } else if (node.kind === WorldMapNodeKind.Town) {
+          this.dot(screenX, screenY, 4 * unit, WORLD_MAP_TOWN_DOT_COLOR, 1.6 * unit);
+        }
+      });
     }
+  }
+
+  /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */
+  private dimIfLocked(frame: WorldMapFrame, id: string, draw: () => void): void {
+    if (!frame.locked.has(id)) {
+      draw();
+      return;
+    }
+    const context = this.context;
+    context.save();
+    context.filter = WORLD_MAP_LOCKED_FILTER;
+    context.globalAlpha = WORLD_MAP_LOCKED_ALPHA;
+    draw();
+    context.restore();
   }
 
   private dot(screenX: number, screenY: number, radius: number, fill: string, line: number): void {

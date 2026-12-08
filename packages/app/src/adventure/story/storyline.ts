@@ -143,6 +143,35 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
 }
 
 /**
+ * Les nœuds que Red ne peut pas encore atteindre depuis sa position, les verrous de la trame suivis
+ * dans les deux sens (retour de recette du 2026-12-08) : la carte les assombrit. Les dresseurs ne
+ * comptent pas : ils se combattent, ils ne ferment rien.
+ */
+export function lockedNodes(
+  save: AdventureSave,
+  edges: readonly { readonly from: string; readonly to: string }[],
+): Set<string> {
+  const neighbours = new Map<string, string[]>();
+  const all = new Set<string>();
+  for (const edge of edges) {
+    all.add(edge.from).add(edge.to);
+    neighbours.set(edge.from, [...(neighbours.get(edge.from) ?? []), edge.to]);
+    neighbours.set(edge.to, [...(neighbours.get(edge.to) ?? []), edge.from]);
+  }
+  const reached = new Set([save.position]);
+  const queue = [save.position];
+  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
+    for (const next of neighbours.get(node) ?? []) {
+      if (!reached.has(next) && lockBetween(save, node, next) === null) {
+        reached.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return new Set([...all].filter((node) => !reached.has(node)));
+}
+
+/**
  * Ce qui retient Red au départ de `from` vers `to` : un dresseur encore debout sur l'étape (le second
  * d'une étape ne se contourne pas), sinon un verrou de la trame.
  */

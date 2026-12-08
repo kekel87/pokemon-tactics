@@ -52,6 +52,10 @@ export class WorldMapScene {
   private time = 0;
   /** Vrai : Red ne quitte pas `from` vers `to` (verrou de la trame de l'Aventure, plan 255). */
   departureGuard: ((from: string, to: string) => boolean) | null = null;
+  /** Lieux encore fermés par la trame (Aventure) : assombris, et Red refuse d'y partir. */
+  locked: ReadonlySet<string> = new Set();
+  /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
+  lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
   private reachable: ReadonlySet<string> = new Set();
 
@@ -106,6 +110,7 @@ export class WorldMapScene {
         highlighted: this.highlighted,
         cursor: this.cursor,
         reachable: this.reachable,
+        locked: this.locked,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);
@@ -213,7 +218,7 @@ export class WorldMapScene {
   }
 
   /** Le plus court chemin depuis là où Red repartira ; `null` si le nœud est injoignable. */
-  private pathTo(target: string): WorldMapStep[] | null {
+  pathTo(target: string): WorldMapStep[] | null {
     return findWorldMapPath(this.graph, this.traveller.origin, target, this.unlocked);
   }
 
@@ -224,6 +229,10 @@ export class WorldMapScene {
 
   /** Part vers `target` par le plus court chemin ; rien ne se passe si Red y est déjà ou ne peut l'atteindre. */
   travelTo(target: string): void {
+    if (this.locked.has(target)) {
+      this.lockedGuard?.(target);
+      return;
+    }
     const path = this.isHere(target) ? null : this.pathTo(target);
     const first = path?.[0];
     if (path === null || first === undefined) {

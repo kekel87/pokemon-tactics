@@ -5,6 +5,20 @@ import { type AdventureSave, loadAdventureSave, writeAdventureSave } from "./adv
  * (sauvegarde automatique, plan 255). Un seul point d'écriture : `updateAdventure`.
  */
 let current: AdventureSave | null = null;
+const listeners = new Set<(save: AdventureSave) => void>();
+
+/** Prévenu à chaque écriture de la partie ; rend de quoi se désabonner. */
+export function onAdventureChanged(listener: (save: AdventureSave) => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function changed(save: AdventureSave): void {
+  writeAdventureSave(save);
+  for (const listener of listeners) {
+    listener(save);
+  }
+}
 
 export function currentAdventure(): AdventureSave | null {
   if (current === null) {
@@ -24,13 +38,13 @@ export function requireAdventure(): AdventureSave {
 
 export function startAdventure(save: AdventureSave): void {
   current = save;
-  writeAdventureSave(save);
+  changed(save);
 }
 
 export function updateAdventure(change: (save: AdventureSave) => void): AdventureSave {
   const save = requireAdventure();
   change(save);
-  writeAdventureSave(save);
+  changed(save);
   return save;
 }
 

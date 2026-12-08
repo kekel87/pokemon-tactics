@@ -1,9 +1,12 @@
+import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save";
+import { buildTestSave } from "../campaign/test-saves";
 import {
   arrivalEvent,
   Flag,
   lockBetween,
+  lockedNodes,
   nextGymOpponent,
   rivalAt,
   rollWildFoes,
@@ -76,5 +79,21 @@ describe("storyline", () => {
     expect(arrivalEvent(save, "route-1-1", "route-1-2", () => 0)).toBeNull();
     const low = saveWith([Flag.IntroDone, Flag.ParcelReceived, Flag.ParcelDelivered]);
     expect(arrivalEvent(low, "route-1-1", "route-1-2", () => 0)?.kind).toBe("wild");
+  });
+
+  it("locks the map beyond Viridian until the parcel is delivered", async () => {
+    const map = await loadKantoWorldMap();
+    const locked = lockedNodes(buildTestSave("apres-labo"), map.edges);
+    expect(locked.has("viridian-city")).toBe(false);
+    expect(locked.has("route-2-1")).toBe(true);
+    expect(locked.has("pewter-city")).toBe(true);
+  });
+
+  it("opens Pewter once the parcel is delivered, but not route 3 before the badge", async () => {
+    const map = await loadKantoWorldMap();
+    const locked = lockedNodes(buildTestSave("argenta"), map.edges);
+    expect(locked.has("pewter-city")).toBe(false);
+    expect(locked.has("route-3-1")).toBe(true);
+    expect(locked.has("celadon-city")).toBe(true);
   });
 });

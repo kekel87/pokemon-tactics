@@ -68,6 +68,9 @@ export const WORLD_MAP_TRAIL_COLOR = "#7a5a30";
 export const WORLD_MAP_TRAIL_EDGE_COLOR = "#2f5a24";
 /** Rond d'une ville, posé sur son icône : la couleur des destinations de la P10. */
 export const WORLD_MAP_TOWN_DOT_COLOR = "#f08830";
+/** Lieu encore fermé par la trame de l'Aventure : grisé et pâli. */
+export const WORLD_MAP_LOCKED_FILTER = "grayscale(1) brightness(0.75)";
+export const WORLD_MAP_LOCKED_ALPHA = 0.55;
 export const WORLD_MAP_REACH_COLOR = "#f8d030";
 export const WORLD_MAP_CURSOR_COLOR = "#ffffff";
 export const WORLD_MAP_FLAG_COLOR = "#e04040";
