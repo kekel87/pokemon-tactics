@@ -8,6 +8,8 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
+import { hasLivingAllyWithin } from "./ally-search";
+import { effectiveAbilityId } from "./effective-ability";
 import {
   GRAVITY_ACCURACY_MULTIPLIER,
   isHeldItemSuppressed,
@@ -20,6 +22,9 @@ import { effectiveWeather, getWeatherAccuracyOverride } from "./weather-system";
 
 /** Baie Micle (micle-berry): the eater's moves are ×1.2 accurate until the end of its next turn. */
 const MICLE_ACCURACY_MULTIPLIER = 1.2;
+/** Victorieux (victory-star): the holder and its allies within Manhattan r2 are ×1.1 accurate. */
+const VICTORY_STAR_MULTIPLIER = 1.1;
+const VICTORY_STAR_RADIUS = 2;
 
 /**
  * Verrouillage (lock-on): if the attacker holds the LockedOn volatile, its next move is a guaranteed
@@ -140,6 +145,7 @@ export function computeEffectiveAccuracy(
       itemAccBonus *
       itemEvasionBonus *
       (attacker.micleBoost === true ? MICLE_ACCURACY_MULTIPLIER : 1) *
+      (state && isUnderVictoryStar(state, attacker) ? VICTORY_STAR_MULTIPLIER : 1) *
       gravityAccBonus) /
     evasionMultiplier;
 
@@ -175,4 +181,16 @@ export function checkAccuracy(
   }
 
   return random() * 100 < effectiveAccuracy;
+}
+
+function isUnderVictoryStar(state: BattleState, pokemon: PokemonInstance): boolean {
+  return (
+    effectiveAbilityId(pokemon) === "victory-star" ||
+    hasLivingAllyWithin(
+      state,
+      pokemon,
+      VICTORY_STAR_RADIUS,
+      (abilityId) => abilityId === "victory-star",
+    )
+  );
 }

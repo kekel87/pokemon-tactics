@@ -306,6 +306,8 @@ const OFFENSIVE_COPY_ABILITIES: ReadonlyMap<string, number> = new Map([
   ["scrappy", 2],
   ["infiltrator", 2],
   ["mold-breaker", 2],
+  ["teravolt", 2],
+  ["turboblaze", 2],
   ["compound-eyes", 2],
   ["moxie", 2],
   ["sharpness", 2],

@@ -46,7 +46,8 @@ const BLACK_SLUDGE_HEAL_FRACTION = 16;
 const BLACK_SLUDGE_DAMAGE_FRACTION = 8;
 const LEEK_CRIT_STAGES = 2;
 const THICK_CLUB_MOD = 2.0;
-const NORMAL_GEM_MOD = 1.3;
+/** Joyaux (gems): ×1.3 on the first damaging move of their type (Gen 6+ rule). */
+const GEM_MOD = 1.3;
 const MUSCLE_BAND_MOD = 1.1;
 const WISE_GLASSES_MOD = 1.1;
 const SHELL_BELL_HEAL_FRACTION = 8;
@@ -167,6 +168,25 @@ function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
         events.push({ type: BattleEventType.PokemonKo, pokemonId: attacker.id, countdownStart: 0 });
       }
       return { events, consumeItem: true };
+    },
+  };
+}
+
+function gemItem(id: HeldItemId, gemType: PokemonType): HeldItemHandler {
+  return {
+    id,
+    isGem: true,
+    onDamageModify: (context) =>
+      context.isAttacker && context.move.type === gemType ? GEM_MOD : 1.0,
+    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
+      if (damageDealt <= 0 || move.type !== gemType) {
+        return [];
+      }
+      consumeHeldItem(attacker);
+      return [
+        emitItemActivated(attacker, id),
+        { type: BattleEventType.HeldItemConsumed, pokemonId: attacker.id, itemId: id },
+      ];
     },
   };
 }
@@ -924,29 +944,7 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   pinchStatBerry(HeldItemId.SalacBerry, StatName.Speed),
 
-  {
-    id: HeldItemId.NormalGem,
-    onDamageModify: (context) => {
-      if (!context.isAttacker || context.move.type !== PokemonType.Normal) {
-        return 1.0;
-      }
-      return NORMAL_GEM_MOD;
-    },
-    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
-      if (damageDealt <= 0 || move.type !== PokemonType.Normal) {
-        return [];
-      }
-      consumeHeldItem(attacker);
-      return [
-        emitItemActivated(attacker, HeldItemId.NormalGem),
-        {
-          type: BattleEventType.HeldItemConsumed,
-          pokemonId: attacker.id,
-          itemId: HeldItemId.NormalGem,
-        },
-      ];
-    },
-  },
+  gemItem(HeldItemId.NormalGem, PokemonType.Normal),
 
   {
     id: HeldItemId.HeatRock,
@@ -1498,6 +1496,24 @@ const baseItemHandlers: HeldItemHandler[] = [
       };
     },
   },
+
+  // Plan 261 : Joyaux de la 5e génération (×1,3, comme Joyau Normal).
+  gemItem(HeldItemId.FightingGem, PokemonType.Fighting),
+  gemItem(HeldItemId.FlyingGem, PokemonType.Flying),
+  gemItem(HeldItemId.PoisonGem, PokemonType.Poison),
+  gemItem(HeldItemId.GroundGem, PokemonType.Ground),
+  gemItem(HeldItemId.RockGem, PokemonType.Rock),
+  gemItem(HeldItemId.BugGem, PokemonType.Bug),
+  gemItem(HeldItemId.GhostGem, PokemonType.Ghost),
+  gemItem(HeldItemId.SteelGem, PokemonType.Steel),
+  gemItem(HeldItemId.FireGem, PokemonType.Fire),
+  gemItem(HeldItemId.WaterGem, PokemonType.Water),
+  gemItem(HeldItemId.GrassGem, PokemonType.Grass),
+  gemItem(HeldItemId.ElectricGem, PokemonType.Electric),
+  gemItem(HeldItemId.PsychicGem, PokemonType.Psychic),
+  gemItem(HeldItemId.IceGem, PokemonType.Ice),
+  gemItem(HeldItemId.DragonGem, PokemonType.Dragon),
+  gemItem(HeldItemId.DarkGem, PokemonType.Dark),
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

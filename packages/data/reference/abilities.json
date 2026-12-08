@@ -2576,14 +2576,14 @@
       "es": "Ilusión"
     },
     "shortDescription": {
-      "en": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
-      "fr": "Le Pokémon prend l’apparence du dernier membre de l’équipe pour tromper l’adversaire.",
-      "es": "Adopta el aspecto del último Pokémon del equipo al entrar en combate para desconcertar al rival."
+      "en": "No effect for now: the disguise needs a party to borrow from, which the grid does not have yet.",
+      "fr": "Sans effet pour l'instant : le déguisement emprunte l'apparence d'un membre de l'équipe, ce que la grille ne gère pas encore.",
+      "es": "Sin efecto por ahora: el disfraz toma la apariencia de un miembro del equipo, algo que la cuadrícula aún no gestiona."
     },
     "longDescription": {
-      "en": "This Pokémon, upon being sent out, appears to have the species, nickname, and Poké Ball of the last Pokémon in the party that is able to battle.  This illusion breaks upon being hit by a damaging move.\n\nOther damage, e.g. from weather or spikes, does not break the illusion, nor does damage done to a substitute.\n\nIf the party order becomes temporarily shuffled around as Pokémon are switched out in battle, this ability chooses the last Pokémon according to that shuffled order.",
-      "fr": "Le Pokémon prend l’apparence du dernier membre de l’équipe pour tromper l’adversaire.",
-      "es": "Adopta el aspecto del último Pokémon del equipo al entrar en combate para desconcertar al rival."
+      "en": "No effect for now: the disguise needs a party to borrow from, which the grid does not have yet.",
+      "fr": "Sans effet pour l'instant : le déguisement emprunte l'apparence d'un membre de l'équipe, ce que la grille ne gère pas encore.",
+      "es": "Sin efecto por ahora: el disfraz toma la apariencia de un miembro del equipo, algo que la cuadrícula aún no gestiona."
     },
     "flags": {
       "breakable": false,
@@ -5528,14 +5528,14 @@
       "es": "Quitanieves"
     },
     "shortDescription": {
-      "en": "During Hail, this Pokémon has double Speed.",
-      "fr": "Augmente la Vitesse du Pokémon quand il neige.",
-      "es": "Aumenta su Velocidad si está granizando."
+      "en": "Doubles the holder's Speed in snow.",
+      "fr": "Double la Vitesse du porteur sous la neige.",
+      "es": "Duplica la Velocidad del portador con nieve."
     },
     "longDescription": {
-      "en": "During Hail, this Pokémon has double Speed.",
-      "fr": "Augmente la Vitesse du Pokémon quand il neige.",
-      "es": "Aumenta su Velocidad si está granizando."
+      "en": "Doubles the holder's Speed in snow.",
+      "fr": "Double la Vitesse du porteur sous la neige.",
+      "es": "Duplica la Velocidad del portador con nieve."
     },
     "flags": {
       "breakable": false,
@@ -7040,14 +7040,14 @@
       "es": "Tinovictoria"
     },
     "shortDescription": {
-      "en": "Increases moves' accuracy to 1.1× for friendly Pokémon.",
-      "fr": "Augmente la Précision du Pokémon et de ses alliés.",
-      "es": "Sube su Precisión y la de sus aliados."
+      "en": "The holder and its allies within 2 tiles get 1.1× accuracy.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins gagnent ×1,1 en précision.",
+      "es": "El portador y sus aliados a 2 casillas o menos obtienen ×1,1 de precisión."
     },
     "longDescription": {
-      "en": "All friendly Pokémon's moves, including this Pokémon's own moves, have 1.1× their usual accuracy while this Pokémon is in battle.",
-      "fr": "Augmente la Précision du Pokémon et de ses alliés.",
-      "es": "Sube su Precisión y la de sus aliados."
+      "en": "The holder and its allies within 2 tiles get 1.1× accuracy.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins gagnent ×1,1 en précision.",
+      "es": "El portador y sus aliados a 2 casillas o menos obtienen ×1,1 de precisión."
     },
     "flags": {
       "breakable": false,
@@ -7424,14 +7424,14 @@
       "es": "Modo Daruma"
     },
     "shortDescription": {
-      "en": "Changes darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
-      "fr": "Le Pokémon change de forme quand il lui reste moins de la moitié de ses PV.",
-      "es": "Cambia de forma si sus PS se ven reducidos a la mitad."
+      "en": "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
+      "fr": "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
+      "es": "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego."
     },
     "longDescription": {
-      "en": "This Pokémon switches between Standard Mode and Zen Mode after each turn depending on its HP.  Below 50% of its maximum HP, it switches to Zen Mode, and at 50% or above, it switches to Standard Mode.\n\nThis Pokémon returns to Standard Mode upon leaving battle or losing this ability.  This ability has no effect if this Pokémon is not a darmanitan.",
-      "fr": "Le Pokémon change de forme quand il lui reste moins de la moitié de ses PV.",
-      "es": "Cambia de forma si sus PS se ven reducidos a la mitad."
+      "en": "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
+      "fr": "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
+      "es": "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego."
     },
     "flags": {
       "breakable": false,
