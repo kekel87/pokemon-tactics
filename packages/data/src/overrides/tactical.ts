@@ -4467,4 +4467,135 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
     effects: [{ kind: EffectKind.Damage }],
   },
+  // Plan 264 : 8e génération (lot C1)
+  submission: {
+    // Sacrifice : corps à corps au contact, recul d'un quart comme Bélier.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Recoil, fraction: 1 / 4 }],
+  },
+  "false-surrender": {
+    // Fourbette : fausse révérence au contact, ne rate jamais (comme Feinte).
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    bypassAccuracy: true,
+  },
+  "apple-acid": {
+    // Acide Malique : pomme acide lancée (projectile), -1 Déf. Spé. à coup sûr.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "pyro-ball": {
+    // Ballon Brûlant : ballon enflammé tiré (projectile), brûle une fois sur dix.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 10 },
+    ],
+  },
+  "dynamax-cannon": {
+    // Canon de rayon (règle Rayon → line), dégâts seuls.
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "spirit-break": {
+    // Choc Émotionnel : coup au contact, -1 Atq. Spé. à coup sûr.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "dragon-energy": {
+    // Draco-Énergie : souffle d'énergie devant (canon « adversaires adjacents »), puissance selon les PV
+    // du lanceur comme Éruption.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.SelfHpScaled },
+  },
+  "meteor-assault": {
+    // Joute Astrale : charge (ruée), le lanceur se recharge ensuite comme Rafale Feu.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }],
+    recharge: true,
+  },
+  "wicked-blow": {
+    // Poing Obscur : coup de poing au contact, toujours critique.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    alwaysCrit: true,
+  },
+  "magic-powder": {
+    // Poudre Magique : la cible devient Psy pur, comme Détrempage, poudre soufflée à 2 cases.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.SoakType, pureType: PokemonType.Psychic }],
+  },
+  "psyshield-bash": {
+    // Sprint Bouclier : charge (ruée), +1 Déf. au lanceur.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "drum-beating": {
+    // Tambour Battant : les racines frappent à distance, -1 Vit. à coup sûr.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "springtide-storm": {
+    // Typhon Passionné : vent (règle Vent → cone), -1 Atq. une fois sur trois.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 30,
+      },
+    ],
+  },
+  "thunder-cage": {
+    // Voltageôle : cage électrique à distance (comme Cage-Éclair, 1 à 3), piège 1/8 par tour.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        damagePerTurn: 0.125,
+      },
+    ],
+  },
 };

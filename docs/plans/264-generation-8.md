@@ -329,6 +329,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 | Départ (fin de la 7G) | 185,6 Mo |
 | Lot A (68 espèces) | 200,6 Mo (+15,0 Mo) |
 | Lot B (21 espèces) | 205,6 Mo (+5,0 Mo) |
+| Lot C1 | 205,6 Mo (inchangé) |
 
 ## À valider par Michaël
 
@@ -350,3 +351,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
   `ally-move-boost` (Cercle d'Énergie, Boost Acier), Poing Invisible dans `resolveEffectiveMove`, Tête de Gel
   dans `handle-damage`, registres passés aux talents réactifs. Test `plan-264-talents.integration.test.ts`
   (23). Roster : 877. `/ci-gate fast` vert.
+- Lot C1 : 14 capacités exprimables (Sacrifice, Fourbette, Acide Malique, Ballon Brûlant, Choc Émotionnel,
+  Draco-Énergie, Joute Astrale, Poing Obscur, Poudre Magique, Sprint Bouclier, Tambour Battant, Typhon
+  Passionné, Voltageôle, et le canon d'Éthernatos) ; 14 fichiers `core/src/battle/moves/<id>.test.ts`
+  (46 tests). `/ci-gate fast` vert.
