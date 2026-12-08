@@ -10,6 +10,13 @@ export interface DialogueLine {
   text: string;
 }
 
+/** Une carte d'un choix en fenêtre : image, nom, et un détail facultatif (les types d'un starter). */
+export interface ChoiceCard {
+  label: string;
+  imageUrl: string;
+  detail?: HTMLElement;
+}
+
 /** Lettres par seconde du texte qui défile. */
 const TYPE_SPEED = 60;
 /**
@@ -31,6 +38,8 @@ export class DialogueBox {
   private readonly name: HTMLElement;
   private readonly text: HTMLElement;
   private readonly actions: HTMLElement;
+  /** La fenêtre des choix illustrés, posée au-dessus de la boîte (starter). */
+  private readonly choiceWindow: HTMLElement;
   private typing: number | null = null;
   private finishTyping: (() => void) | null = null;
   private releaseInput: (() => void) | null = null;
@@ -52,7 +61,9 @@ export class DialogueBox {
         this.finishTyping?.();
       }
     });
-    host.append(this.element);
+    this.choiceWindow = el("div", "adv-choice-window", "adventure-choice-window");
+    this.choiceWindow.hidden = true;
+    host.append(this.element, this.choiceWindow);
     void trainerPortraits.load().catch(() => undefined);
   }
 
@@ -87,6 +98,37 @@ export class DialogueBox {
     });
   }
 
+  /** Un choix en fenêtre de cartes illustrées, la ligne restant affichée dans la boîte. */
+  async chooseCard(line: DialogueLine, cards: readonly ChoiceCard[]): Promise<number> {
+    await this.show(line);
+    this.choiceWindow.hidden = false;
+    return new Promise<number>((resolve) => {
+      cards.forEach((card, index) => {
+        const button = this.button(
+          card.label,
+          () => {
+            this.choiceWindow.replaceChildren();
+            this.choiceWindow.hidden = true;
+            resolve(index);
+          },
+          CHOICE_ARMING_DELAY_MS,
+          this.choiceWindow,
+        );
+        button.classList.add("adv-choice-card");
+        const image = document.createElement("img");
+        image.className = "adv-choice-card-image";
+        image.src = card.imageUrl;
+        image.alt = "";
+        const label = el("span", "adv-choice-card-label");
+        label.textContent = card.label;
+        button.replaceChildren(image, label, ...(card.detail === undefined ? [] : [card.detail]));
+        if (index === 0) {
+          button.focus();
+        }
+      });
+    });
+  }
+
   /** Une saisie de texte (le prénom du joueur). */
   async ask(line: DialogueLine, fallback: string): Promise<string> {
     await this.show(line);
@@ -114,6 +156,8 @@ export class DialogueBox {
     this.stopTyping();
     this.element.hidden = true;
     this.actions.replaceChildren();
+    this.choiceWindow.replaceChildren();
+    this.choiceWindow.hidden = true;
     this.releaseInput?.();
     this.releaseInput = null;
   }
@@ -136,7 +180,7 @@ export class DialogueBox {
       menu: {
         focusMove: (direction) => {
           // Les flèches restent dans la boîte : elles ne doivent pas filer vers la carte derrière.
-          const buttons = [...this.actions.querySelectorAll("button")];
+          const buttons = this.choiceButtons();
           const focused = document.activeElement;
           const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1;
           const step =
@@ -149,10 +193,11 @@ export class DialogueBox {
             return true;
           }
           const focused = document.activeElement;
+          const buttons = this.choiceButtons();
           const target =
-            focused instanceof HTMLButtonElement && this.actions.contains(focused)
+            focused instanceof HTMLButtonElement && buttons.includes(focused)
               ? focused
-              : this.actions.querySelector("button");
+              : (buttons[0] ?? null);
           if (target === null) {
             return true;
           }
@@ -172,7 +217,18 @@ export class DialogueBox {
     });
   }
 
-  private button(label: string, run: () => void, armingDelay = ARMING_DELAY_MS): HTMLButtonElement {
+  /** Les boutons qui ont la main : ceux de la fenêtre de choix quand elle est ouverte. */
+  private choiceButtons(): HTMLButtonElement[] {
+    const owner = this.choiceWindow.hidden ? this.actions : this.choiceWindow;
+    return [...owner.querySelectorAll("button")];
+  }
+
+  private button(
+    label: string,
+    run: () => void,
+    armingDelay = ARMING_DELAY_MS,
+    container: HTMLElement = this.actions,
+  ): HTMLButtonElement {
     const button = el("button", "adv-dialogue-choice", "adventure-dialogue-choice");
     button.type = "button";
     button.textContent = label;
@@ -185,7 +241,7 @@ export class DialogueBox {
       this.actions.replaceChildren();
       run();
     });
-    this.actions.append(button);
+    container.append(button);
     return button;
   }
 

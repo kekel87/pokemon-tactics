@@ -8,9 +8,14 @@ import {
   type AdventureTrainer,
   getMoveName,
   getPokemonName,
+  getTypeName,
+  loadData,
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
+import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
+import { getTypeIconUrl } from "../../team/asset-paths";
+import { getPortraitUrl } from "../../team/portrait-sheet";
 import {
   type AdventureBattleOutcome,
   type AdventureEncounter,
@@ -27,7 +32,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
-import type { DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
+import type { ChoiceCard, DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { badgeName, type StoryKey, story } from "./story-text";
 import {
@@ -60,6 +65,18 @@ export interface DirectorHost {
 }
 
 const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
+
+/** La carte d'un starter : son portrait, son nom et ses types. */
+function starterCard(species: string): ChoiceCard {
+  const types = document.createElement("span");
+  types.className = "adv-choice-card-types";
+  for (const type of loadData().pokemon.find((entry) => entry.id === species)?.types ?? []) {
+    types.append(
+      createTypeChip(type, getTypeName(type, getLanguage()), { iconUrl: getTypeIconUrl(type) }),
+    );
+  }
+  return { label: pokemonName(species), imageUrl: getPortraitUrl(species), detail: types };
+}
 const moveName = (id: string): string => getMoveName(id, getLanguage());
 
 function portraitOf(trainer: AdventureTrainer): string {
@@ -125,9 +142,9 @@ export class AdventureDirector {
         draft.playerName = name;
       });
       await dialogue.sayAll([this.oak("oak.rival", { name }), this.blue("blue.hey")]);
-      const index = await dialogue.choose(
+      const index = await dialogue.chooseCard(
         this.oak("oak.choose", { name }),
-        STARTERS.map((starter) => pokemonName(starter)),
+        STARTERS.map((starter) => starterCard(starter)),
       );
       const starter = STARTERS[index] ?? STARTERS[0];
       save = updateAdventure((draft) => {
