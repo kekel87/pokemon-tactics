@@ -22,7 +22,7 @@ Michaël ».
 | Team Rocket (Mont Sélénite, Repaire, Tour, Sylphe) | Lieux à étapes : une file de sbires puis le boss, par une action du lieu | Ici |
 | CS hors combat (Coupe, Surf, Force, Flash, Vol) | Objets clés qui ouvrent un verrou de la carte, avec le badge du jeu ; aucune capacité à sacrifier | Ici, sauf Flash et Vol |
 | Objets clés (Passe Bateau, Scope Sylphe, Pokéflûte, Clé Secrète, Dent d'Or) | Objets clés de la trame, rangés dans le Sac | Ici |
-| Ronflex qui bloque la route | Verrou des routes 12 et 16 levé par la Pokéflûte ; Ronflex en sauvage, niveau 30 | Ici |
+| Ronflex qui bloque la route | Verrou des routes 12 et 16 ; la Pokéflûte le réveille au départ de Red, puis il se bat en sauvage, niveau 30 | Fait |
 | Pierres d'évolution, échange | Pierres et Fil de Liaison vendus à Céladopole, donnés depuis le Sac | Faite |
 | Ligue, Hall d'Honneur | Les 4 puis le Maître d'affilée, défaite = tout recommencer ; Hall d'Honneur en fin | Ici |
 | Légendaires (Artikodin, Électhor, Sulfura, Mewtwo) | Sauvage seul, niveau du jeu, une seule chance par lieu | Ici |
@@ -88,6 +88,19 @@ Michaël ».
 10. Dresseurs retirés pour tenir à 3 par étape (31 de route, les élèves d'Arène au-delà de 3) et doubles
     combats (Jumelles, Couples) écartés.
 
+11. Safrania reste traversable, mais les routes 7 et 8 vers elle demandent la Coupe et le Badge Cascade :
+    elles tiennent lieu du souterrain, que la carte n'a pas. L'entrée de la Cave Taupiqueur sur la Route 2
+    demande aussi la Coupe (sinon elle contourne tout Kanto par la Route 11).
+12. Sprites de grille : les champions et le Conseil sans sprite à eux empruntent celui d'un personnage
+    proche (Koga, Peter : Gamin ; Auguste, Aldo : Montagnard ; Olga, Agatha : Fillette ; Morgane et Érika
+    ont le leur). Les bustes de dialogue, eux, sont les vrais (Showdown, Rouge Feu). À faire par
+    `/dresseur` si tu veux les vrais sur la grille.
+13. Le buste du Capitaine de l'Océane est celui du Marin (Showdown n'a pas de capitaine).
+14. Hyper Ball (1 200 ₽) vendue de Céladopole au Plateau Indigo ; Master Ball donnée par le président de
+    Sylphe SARL, jamais vendue.
+15. Les répliques des champions et du Conseil sont réécrites à partir du ton du jeu, pas recopiées.
+16. Le Parc Safari se fouille en une action : CS Surf, Dent d'Or et CS Force d'un coup.
+
 ## À recetter
 
 Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
@@ -96,8 +109,29 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
    évolue ! », la silhouette qui bat, l'éclair, Raichu ; le Sac n'a plus de Pierre Foudre.
 2. Évolution par niveau : un Pokémon qui passe son niveau d'évolution en combat (Roucool niveau 17 de
    `azuria` qui gagne un niveau) : même séquence au retour sur la carte.
+3. Céladopole vend pierres, Fil de Liaison et Hyper Ball : `celadopole`, Tab, Boutique.
+4. Océane : `carmin`, Tab : « Arène » répond par l'arbre ; « Monter à bord de l'Océane » : dresseurs un à
+   un, le rival, puis le Capitaine donne la CS Coupe ; l'Arène de Major Bob s'ouvre.
+5. Repaire Rocket : `celadopole`, Tab, « Repaire Rocket » : sbires, Giovanni, Scope Sylphe ; la Tour
+   Pokémon s'ouvre à Lavanville.
+6. Ronflex : `celadopole` après la Tour (ou `parmanie` sans ses drapeaux), partir de Céladopole vers la
+   Route 16 : la flûte, le combat contre Ronflex, la route ouverte quelle que soit l'issue.
+7. Sylphe SARL : `parmanie`, aller à Safrania : sbires, rival, Giovanni, Master Ball ; Arène de Morgane.
+8. Manoir et Clé Secrète : `cramois-ile`, « Explorer le Manoir », puis l'Arène d'Auguste.
+9. Ligue : `ligue`, Tab, « Ligue Pokémon » : Olga, Aldo, Agatha, Peter, Blue ; perdre un combat fait tout
+   recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
+10. Après la Ligue : `apres-ligue`, aller à la Caverne Azurée : Mewtwo niveau 70, une seule chance ;
+    Mew au Manoir Pokémon. Les trois oiseaux : Îles Écume, Centrale, Route Victoire.
+11. Carte : sur chaque sauvegarde, le « ! » est sur la prochaine étape et les lieux derrière un verrou sont
+    gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
 
 ## Avancement
 
 - Données : 185 dresseurs et 73 tables de rencontres ajoutés (data-miner, sonnet, vérifiés par script).
 - Évolutions : pierres et Fil de Liaison (core, données, Sac, Céladopole), séquence d'évolution.
+- Bustes (28) et icônes (20) ajoutés (asset-manager, sonnet).
+- Trame : lieux à étapes, verrous de la carte, Arènes 3 à 8 et leurs conditions, Léo, Parc Safari,
+  Ronflex, légendaires, Ligue et Hall d'Honneur ; sauvegardes de test `carmin` à `apres-ligue`. Vu au
+  navigateur : menus des lieux sur 4 sauvegardes, verrou de l'Arène de Carmin, premier combat de
+  l'Océane. Pas encore vu : une file entière jusqu'à sa récompense, la Ligue jusqu'au Hall d'Honneur.
+- Hyper Ball et Master Ball.

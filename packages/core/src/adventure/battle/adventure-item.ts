@@ -4,6 +4,9 @@ import { StatusType } from "../../enums/status-type";
 export const AdventureItemId = {
   PokeBall: "poke-ball",
   GreatBall: "great-ball",
+  UltraBall: "ultra-ball",
+  /** Ne se vend pas : Sylphe SARL la donne (plan 259). Capture toujours. */
+  MasterBall: "master-ball",
   Potion: "potion",
   SuperPotion: "super-potion",
   Antidote: "antidote",
@@ -49,6 +52,17 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
     id: AdventureItemId.GreatBall,
     price: 600,
     effect: { kind: "ball", ballBonus: 1.5 },
+  },
+  [AdventureItemId.UltraBall]: {
+    id: AdventureItemId.UltraBall,
+    price: 1200,
+    effect: { kind: "ball", ballBonus: 2 },
+  },
+  [AdventureItemId.MasterBall]: {
+    id: AdventureItemId.MasterBall,
+    price: 0,
+    // Assez pour franchir le plafond de 255 même au taux de capture le plus bas (3), PV pleins.
+    effect: { kind: "ball", ballBonus: 255 },
   },
   [AdventureItemId.Potion]: {
     id: AdventureItemId.Potion,

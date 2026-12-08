@@ -184,6 +184,17 @@ describe("trainer on the grid (plan 255)", () => {
 });
 
 describe("ballCaptureChance (plan 258)", () => {
+  it("always captures with a Master Ball, even at full HP and the lowest catch rate", () => {
+    const { state } = buildAdventure(100);
+    const wild = state.pokemon.get("wild");
+    if (wild !== undefined) {
+      wild.catchRate = 3;
+      wild.currentHp = wild.maxHp;
+    }
+    expect(wild && ballCaptureChance(wild, AdventureItemId.MasterBall)).toBe(1);
+    expect(wild && ballCaptureChance(wild, AdventureItemId.UltraBall)).toBeLessThan(0.1);
+  });
+
   it("rises as the wild Pokémon weakens, and is nil for an item that is not a ball", () => {
     const { state } = buildAdventure(100);
     const wild = state.pokemon.get("wild");

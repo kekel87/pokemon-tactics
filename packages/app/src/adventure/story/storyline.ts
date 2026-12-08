@@ -1,3 +1,4 @@
+import type { AdventureItemId } from "@pokemon-tactic/core";
 import { type AdventureTrainer, KANTO_ENCOUNTERS, KANTO_TRAINERS } from "@pokemon-tactic/data";
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
@@ -172,7 +173,13 @@ export interface StorySite {
   readonly label: StoryKey;
   /** Ce qui ferme encore le lieu, ou `null`. */
   readonly lock: (save: AdventureSave) => StoryKey | null;
-  readonly reward: { readonly keyItem?: string; readonly flag?: string; readonly text: StoryKey };
+  readonly reward: {
+    readonly keyItem?: string;
+    readonly flag?: string;
+    /** Un objet du sac en plus (la Master Ball de Sylphe SARL). */
+    readonly item?: AdventureItemId;
+    readonly text: StoryKey;
+  };
 }
 
 export const STORY_SITES: readonly StorySite[] = [
@@ -202,7 +209,7 @@ export const STORY_SITES: readonly StorySite[] = [
     nodeId: "saffron-city",
     label: "site.silph-co",
     lock: (save) => (hasKeyItem(save, KeyItem.PokeFlute) ? null : "lock.silph"),
-    reward: { flag: Flag.SilphFreed, text: "reward.silph" },
+    reward: { flag: Flag.SilphFreed, item: "master-ball", text: "reward.silph" },
   },
   {
     id: "pokemon-mansion",

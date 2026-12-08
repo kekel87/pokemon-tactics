@@ -26,8 +26,9 @@
     "super-potion": { "x": 192, "y": 64, "w": 32, "h": 32 },
     "thunder-badge": { "x": 224, "y": 64, "w": 32, "h": 32 },
     "thunder-stone": { "x": 0, "y": 96, "w": 32, "h": 32 },
-    "volcano-badge": { "x": 32, "y": 96, "w": 32, "h": 32 },
-    "water-stone": { "x": 64, "y": 96, "w": 32, "h": 32 }
+    "ultra-ball": { "x": 32, "y": 96, "w": 32, "h": 32 },
+    "volcano-badge": { "x": 64, "y": 96, "w": 32, "h": 32 },
+    "water-stone": { "x": 96, "y": 96, "w": 32, "h": 32 }
   },
   "credits": {
     "antidote": "PokeAPI/sprites",
@@ -55,6 +56,7 @@
     "super-potion": "PokeAPI/sprites",
     "thunder-badge": "PokeAPI/sprites",
     "thunder-stone": "PokeAPI/sprites",
+    "ultra-ball": "PokeAPI/sprites",
     "volcano-badge": "PokeAPI/sprites",
     "water-stone": "PokeAPI/sprites"
   }

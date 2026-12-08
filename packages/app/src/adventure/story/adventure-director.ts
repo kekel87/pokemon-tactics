@@ -86,8 +86,24 @@ const CELADON_ITEMS: readonly AdventureItemId[] = [
   "linking-cord",
 ];
 
+/** Les villes où l'Hyper Ball se vend, comme dans Rouge Feu (à partir de Céladopole). */
+const ULTRA_BALL_TOWNS: ReadonlySet<string> = new Set([
+  "celadon-city",
+  "fuchsia-city",
+  "saffron-city",
+  "cinnabar-island",
+  "indigo-plateau",
+]);
+
 export function shopItemsAt(townId: string): readonly AdventureItemId[] {
-  return townId === "celadon-city" ? [...SHOP_ITEMS, ...CELADON_ITEMS] : SHOP_ITEMS;
+  const items: AdventureItemId[] = [...SHOP_ITEMS];
+  if (ULTRA_BALL_TOWNS.has(townId)) {
+    items.push("ultra-ball");
+  }
+  if (townId === "celadon-city") {
+    items.push(...CELADON_ITEMS);
+  }
+  return items;
 }
 
 /** Ce que le directeur demande à l'écran de carte. */
@@ -607,6 +623,9 @@ export class AdventureDirector {
         draft.keyItems.push(site.reward.keyItem);
       }
       setFlag(draft, site.reward.flag ?? site.id);
+      if (site.reward.item !== undefined) {
+        addItem(draft, site.reward.item);
+      }
     });
     if (site.reward.flag === Flag.HallOfFame) {
       await this.host.dialogue.sayAll([
