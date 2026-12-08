@@ -70,6 +70,16 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
   });
 
+  it("loses one hit to Super Fang", () => {
+    const { trainer } = useMove(["super-fang"], "super-fang");
+    expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
+  });
+
+  it("loses one hit to Final Gambit, however many HP the user sacrifices", () => {
+    const { trainer } = useMove(["final-gambit"], "final-gambit");
+    expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
+  });
+
   it("loses a single hit to a multi-hit move", () => {
     const { trainer } = useMove(["fury-attack"], "fury-attack");
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);

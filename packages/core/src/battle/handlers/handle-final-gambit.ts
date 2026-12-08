@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { getTypeEffectiveness } from "../damage-calculator";
@@ -34,7 +35,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     ];
   }
 
-  const damage = Math.max(1, Math.floor(caster.currentHp * effectiveness));
+  const damage = trainerDamage(target, Math.max(1, Math.floor(caster.currentHp * effectiveness)));
   const applied = Math.min(damage, target.currentHp);
   target.currentHp -= applied;
   context.shared.lastDamageDealt += applied;

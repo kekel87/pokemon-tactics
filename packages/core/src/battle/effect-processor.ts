@@ -122,6 +122,14 @@ interface ProcessContext {
   itemRegistry?: HeldItemHandlerRegistry;
 }
 
+/** Les effets qui atteignent un dresseur : tous infligent des dégâts. */
+const TRAINER_REACHABLE_EFFECTS: ReadonlySet<EffectKind> = new Set([
+  EffectKind.Damage,
+  EffectKind.HalveTargetHp,
+  EffectKind.Endeavor,
+  EffectKind.FinalGambit,
+]);
+
 export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   const registry = new EffectHandlerRegistry();
   registry.register(EffectKind.Damage, handleDamage);
@@ -407,12 +415,11 @@ export function processEffects(
       };
     }
 
-    // Un dresseur de l'Aventure ne reçoit que les dégâts : ni statut, ni changement de stat, ni
-    // aucun autre effet d'une capacité (plan 255).
-    const reachableTargets =
-      processedEffect.kind === EffectKind.Damage
-        ? nonImmuneTargets
-        : nonImmuneTargets.filter((target) => target.isTrainer !== true);
+    // Un dresseur de l'Aventure ne reçoit que les dégâts, bornés à un coup par `trainerDamage` : ni
+    // statut, ni changement de stat, ni aucun autre effet d'une capacité (plan 255).
+    const reachableTargets = TRAINER_REACHABLE_EFFECTS.has(processedEffect.kind)
+      ? nonImmuneTargets
+      : nonImmuneTargets.filter((target) => target.isTrainer !== true);
     const effectTargets = filterShieldDustTargets(
       context.state,
       processedEffect,

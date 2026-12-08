@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
@@ -17,8 +18,8 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
-  const damage = target.currentHp - caster.currentHp;
-  target.currentHp = caster.currentHp;
+  const damage = trainerDamage(target, target.currentHp - caster.currentHp);
+  target.currentHp -= damage;
   return [
     {
       type: BattleEventType.EndeavorApplied,
