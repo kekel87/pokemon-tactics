@@ -4517,4 +4517,117 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
     dynamicPower: { kind: DynamicPowerKind.TargetPoisonedDouble },
   },
+  // Plan 261 : 5e génération (lot C1)
+  "vise-grip": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "gear-grind": {
+    // Lancécrou : deux engrenages au contact, comme Coup Double.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: 2 }],
+  },
+  "night-daze": {
+    // Explonuit : onde de ténèbres lancée sur une cible, comme Feu Ensorcelé.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Accuracy,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 40,
+      },
+    ],
+  },
+  "bolt-strike": {
+    // Charge Foudre : ruée électrique (règle Charge/Ruée → dash), comme Éclair Fou, sans recul.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 20 },
+    ],
+  },
+  "fiery-dance": {
+    // Danse du Feu : flammes dansées autour du lanceur (canon « une cible adjacente » ; règle Danse → zone).
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+        chance: 50,
+      },
+    ],
+  },
+  "horn-leech": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.5 }],
+  },
+  glaciate: {
+    // Ère Glaciaire : souffle glacé sur les adversaires (canon « adversaires adjacents »), comme Vent Glace.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  "blue-flare": {
+    // Flamme Bleue : jet de flammes (règle Rayon → line), comme Lance-Flammes en plus long.
+    targeting: { kind: TargetingKind.Line, length: 4 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 20 },
+    ],
+  },
+  "fire-lash": {
+    // Fouet de Feu : fouet enflammé, portée 2 comme les capacités de fouet.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "searing-shot": {
+    // Incendie : boules de feu autour du lanceur (canon « tous les adjacents »), comme Ébullilave.
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 30 },
+    ],
+  },
+  "secret-sword": {
+    // Lame Ointe : coup de lame (règle Lame → slash) qui vise la Défense, comme Choc Psy.
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage }],
+    hitsPhysicalDefense: true,
+  },
+  "head-charge": {
+    // Peignée : charge tête baissée (règle Charge → dash), comme Bélier.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Recoil, fraction: 1 / 4 }],
+  },
+  "sandsear-storm": {
+    // Typhon Pyrosable : tempête sur les adversaires (canon « adversaires adjacents »), comme Vent
+    // Violent ; ne rate pas sous la pluie (`weather-system`).
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 20 },
+    ],
+  },
 };

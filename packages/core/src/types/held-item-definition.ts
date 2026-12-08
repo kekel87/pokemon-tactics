@@ -98,6 +98,8 @@ export interface HeldItemHandler {
   isBerry?: boolean;
   /** Plates: the type Jugement (judgment) takes when the holder uses it. */
   plateType?: PokemonType;
+  /** A Gem (Joyau): spent on its first damaging move of its type; Calcination burns it like a berry. */
+  isGem?: boolean;
   onDamageModify?: (context: DamageModifyContext) => number;
   /** Baies de résistance: true when the holder eats the berry to soften this very hit. */
   softensHit?: (moveType: PokemonType, isSuperEffective: boolean) => boolean;

@@ -141,4 +141,33 @@ describe("take-down", () => {
     expect(moveResult.success).toBe(true);
     vi.restoreAllMocks();
   });
+
+  it("moves the caster only maxDistance tiles when aimed past its range", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const caster = MockPokemon.fresh(MockPokemon.base, {
+      id: "caster",
+      playerId: PlayerId.Player1,
+      position: { x: 0, y: 2 },
+      moveIds: ["take-down"],
+      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+    });
+    const foe = MockPokemon.fresh(MockPokemon.base, {
+      id: "foe",
+      playerId: PlayerId.Player2,
+      position: { x: 5, y: 5 },
+      derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    });
+    const { engine, state } = buildMoveTestEngine([caster, foe], { gridSize: 10 });
+
+    const result = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: caster.id,
+      moveId: "take-down",
+      targetPosition: { x: 0, y: 7 },
+    });
+
+    expect(result.success).toBe(true);
+    expect(state.pokemon.get(caster.id)?.position).toEqual({ x: 0, y: 5 });
+    vi.restoreAllMocks();
+  });
 });

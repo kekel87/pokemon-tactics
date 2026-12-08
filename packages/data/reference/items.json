@@ -2209,14 +2209,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging bug-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Insecte.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Bicho. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Bug-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Insecte du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Bicho del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging bug-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Insecte.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Bicho. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Bug-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Insecte du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Bicho del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -4059,14 +4059,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging dark-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Ténèbres.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Siniestro. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Dark-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Ténèbres du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Siniestro del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging dark-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Ténèbres.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Siniestro. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Dark-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Ténèbres du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Siniestro del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -5284,14 +5284,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging dragon-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Dragon.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Dragón. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Dragon-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Dragon du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Dragón del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging dragon-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Dragon.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Dragón. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Dragon-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Dragon du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Dragón del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -5909,14 +5909,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging electric-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Électrik.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Eléctrico. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Electric-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Électrik du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Eléctrico del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging electric-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Électrik.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Eléctrico. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Electric-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Électrik du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Eléctrico del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -6609,14 +6609,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging fighting-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Combat.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Lucha. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fighting-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Combat du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Lucha del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging fighting-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Combat.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Lucha. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fighting-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Combat du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Lucha del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -6734,14 +6734,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging fire-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Feu.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Fuego. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fire-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Feu du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Fuego del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging fire-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Feu.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Fuego. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fire-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Feu du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Fuego del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -7059,14 +7059,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging flying-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Vol.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Volador. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Flying-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Vol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Volador del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging flying-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Vol.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Volador. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Flying-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Vol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Volador del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -7909,14 +7909,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging ghost-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Spectre.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Fantasma. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ghost-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Spectre du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Fantasma del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging ghost-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Spectre.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Fantasma. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ghost-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Spectre du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Fantasma del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -8309,14 +8309,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging grass-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Plante.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Planta. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Grass-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Plante du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Planta del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging grass-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Plante.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Planta. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Grass-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Plante du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Planta del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -8634,14 +8634,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging ground-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Sol.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Tierra. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ground-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Sol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Tierra del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging ground-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Sol.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Tierra. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ground-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Sol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Tierra del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -9709,14 +9709,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging ice-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Glace.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Hielo. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ice-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Glace du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Hielo del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging ice-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Glace.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Hielo. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Ice-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Glace du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Hielo del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -15409,14 +15409,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging poison-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Poison.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Veneno. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Poison-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Poison du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Veneno del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging poison-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Poison.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Veneno. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Poison-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Poison du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Veneno del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -16109,14 +16109,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging psychic-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Psy.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Psíquico. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Psychic-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Psy du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Psíquico del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging psychic-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Psy.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Psíquico. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Psychic-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Psy du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Psíquico del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -17334,14 +17334,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging rock-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Roche.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Roca. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Rock-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Roche du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Roca del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging rock-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Roche.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Roca. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Rock-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Roche du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Roca del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -20234,14 +20234,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging steel-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Acier.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Acero. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Steel-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Acier du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Acero del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging steel-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Acier.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Acero. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Steel-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Acier du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Acero del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -22184,14 +22184,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging water-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Eau.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Agua. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Water-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Eau du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Agua del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder uses a damaging water-type move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Eau.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Agua. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Water-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Eau du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Agua del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,
