@@ -148,6 +148,11 @@
   --color-encounter-wipe: var(--gray-1000);
   /* Barre d'XP du panneau de fin de l'Aventure (plan 258). */
   --color-xp-fill: var(--blue-400);
+  /* Panneaux, dialogue et cartes de l'Aventure (plans 255 à 259). */
+  --shadow-adventure-panel: 0 6px 24px rgb(0 0 0 / 45%);
+  --color-adventure-card: rgb(0 0 0 / 18%);
+  --color-adventure-meter-track: rgb(0 0 0 / 35%);
+  --color-adventure-badge-owned: rgb(255 255 255 / 6%);
   /* Voile de la carte du monde pendant un dialogue (l'ancien `brightness(0.6)`). */
   --color-dialogue-dim: rgb(0 0 0 / 40%);
   --color-evolution-backdrop: rgb(8 12 32 / 92%);
