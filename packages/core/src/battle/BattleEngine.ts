@@ -2468,7 +2468,7 @@ export class BattleEngine {
     }
 
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
-      this.dashMoveCaster(pokemon, targetPosition, events);
+      this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
 
     // Echoed Voice crescendo (B3): ramp the team streak BEFORE damage resolves so the
@@ -2974,12 +2974,14 @@ export class BattleEngine {
   private dashMoveCaster(
     pokemon: PokemonInstance,
     targetPosition: Position,
+    maxDistance: number,
     events: BattleEvent[],
   ): void {
     const direction = directionFromTo(pokemon.position, targetPosition);
     let destination: Position | null = null;
     let wallHeightDiff = 0;
-    const distance = manhattanDistance(pokemon.position, targetPosition);
+    // A target past the range still only moves the caster maxDistance, like `resolveDash`.
+    const distance = Math.min(manhattanDistance(pokemon.position, targetPosition), maxDistance);
     const isFlying = this.airborneAt(pokemon);
     let previousHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
     const isBarrierTile = this.buildDashBarrierPredicate(pokemon);
