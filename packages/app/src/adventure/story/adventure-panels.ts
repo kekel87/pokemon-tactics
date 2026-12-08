@@ -46,7 +46,10 @@ export class AdventurePanels {
             this.button("▲", () => this.change((draft) => swap(draft.team, index, index - 1))),
           );
         }
-        if (save.team.length > 1) {
+        // Le dernier Pokémon debout reste dans l'équipe : sinon une équipe toute K.O. traverserait tout.
+        const lastStanding =
+          pokemon.currentHp > 0 && save.team.filter((member) => member.currentHp > 0).length === 1;
+        if (save.team.length > 1 && !lastStanding) {
           actions.push(
             this.button(story("panel.toBox"), () =>
               this.change((draft) => {

@@ -17,7 +17,7 @@ import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector, SHOP_ITEMS } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { story } from "../../../adventure/story/story-text";
-import { arrivalEvent, lockBetween } from "../../../adventure/story/storyline";
+import { arrivalEvent, departureEvent } from "../../../adventure/story/storyline";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -64,6 +64,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         goBack();
         return;
       }
+      // Le résultat d'un combat s'écrit avant tout chargement : une carte qui ne s'ouvre pas, ou un
+      // retour pendant « Chargement », ne doit pas le perdre. Il renvoie aussi Red au Centre après une défaite.
+      const outcomeLines =
+        params === undefined ? null : AdventureDirector.applyOutcome(params.outcome);
       root = el("div", "scr-root wm-screen", "world-map-screen");
       const header = screenHeader(goBack);
       header.append(screenHeaderTitle(t("worldMap.title")));
@@ -132,9 +136,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         hudButton(story("menu.bag"), () => panels.bag()),
         hudButton(story("menu.export"), () => exportAdventureSave(requireAdventure())),
       );
-      // Le résultat d'un combat s'applique avant que la carte place Red (une défaite le renvoie au Centre).
-      if (params !== undefined) {
-        director.afterBattle(params.outcome);
+      if (params !== undefined && outcomeLines !== null) {
+        director.playOutcome(params.outcome, outcomeLines);
       }
 
       const refreshZoom = (): void => {
@@ -170,11 +173,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       );
       cleanups.push(() => current.dispose());
       current.departureGuard = (from, to) => {
-        const lock = lockBetween(requireAdventure(), from, to);
-        if (lock === null) {
+        const event = departureEvent(requireAdventure(), from, to);
+        if (event === null) {
           return false;
         }
-        director.play({ kind: "lock", text: lock }, from);
+        director.play(event, from);
         return true;
       };
       current.traveller.arrivalGuard = (node, next) => {

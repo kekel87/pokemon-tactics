@@ -24,11 +24,18 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     startAdventure(newAdventureSave("Red"));
     openWorldMap();
   };
+  let status: HTMLElement | null = null;
   const importGame = async (): Promise<void> => {
-    const save = await importAdventureSave();
-    if (save !== null) {
-      startAdventure(save);
-      openWorldMap();
+    try {
+      const save = await importAdventureSave();
+      if (save !== null) {
+        startAdventure(save);
+        openWorldMap();
+      }
+    } catch {
+      if (status !== null) {
+        status.textContent = story("adventure.importError");
+      }
     }
   };
 
@@ -51,7 +58,7 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
         buttons.append(resume);
       }
       buttons.append(
-        menuButton(save === null ? t("adventure.new") : story("adventure.newConfirm"), newGame),
+        save === null ? menuButton(t("adventure.new"), newGame) : confirmedButton(newGame),
         menuButton(story("adventure.import"), () => void importGame()),
       );
       if (save !== null) {
@@ -59,7 +66,8 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       }
       buttons.append(menuButton(t("battleMode.back"), goBack));
 
-      root.append(title, buttons);
+      status = el("p", "mn-status", "adventure-status");
+      root.append(title, buttons, status);
       host.append(root);
       unbindScreenInput = bindScreenInput(goBack);
     },
@@ -70,4 +78,18 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       root = null;
     },
   };
+}
+
+/** « Nouvelle partie » sur une sauvegarde existante : un premier appui demande confirmation. */
+function confirmedButton(run: () => void): HTMLButtonElement {
+  let armed = false;
+  const button = menuButton(story("adventure.newConfirm"), () => {
+    if (armed) {
+      run();
+      return;
+    }
+    armed = true;
+    button.textContent = story("adventure.newSure");
+  });
+  return button;
 }

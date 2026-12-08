@@ -1125,7 +1125,11 @@ export class BattleEngine {
     }
 
     if (currentPokemon.isTrainer === true) {
-      if (!this.turnState.hasActed && !this.flinchedThisTurn) {
+      // Endormi ou gelé, le dresseur ne fouille pas son sac, comme un Pokémon ne lance pas de capacité.
+      const incapacitated =
+        isAsleep ||
+        currentPokemon.statusEffects.some((status) => status.type === StatusType.Frozen);
+      if (!this.turnState.hasActed && !this.flinchedThisTurn && !incapacitated) {
         actions.push(...listTrainerActions(this.state, currentPokemon));
       }
       return actions;
@@ -3994,6 +3998,8 @@ export class BattleEngine {
     }
     this.turnState.hasActed = true;
     this.trainerActedThisTurn = true;
+    // Un objet ou une ball engage le tour : le déplacement d'avant ne s'annule plus.
+    this.preMoveSnapshot = null;
     return { success: true, events };
   }
 

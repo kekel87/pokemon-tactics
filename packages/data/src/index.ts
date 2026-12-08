@@ -1,4 +1,5 @@
 export { abilityHandlers } from "./abilities/ability-definitions";
+export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
 export type { WildEncounterSlot } from "./adventure/kanto-encounters";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export type { LevelEvolution } from "./adventure/kanto-evolutions";
@@ -10,6 +11,14 @@ export type {
 } from "./adventure/kanto-trainers";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export {
+  allTrainerDefinitions,
+  TRAINER_CHARACTERS,
+  TRAINER_DEFINITION_PREFIX,
+  type TrainerCharacter,
+  trainerCharacterFor,
+  trainerDefinition,
+} from "./adventure/trainer-characters";
 export {
   getLocationName,
   getMoveName,
@@ -66,12 +75,3 @@ export {
   validateTiledMap,
 } from "./tiled/index";
 export { typeChart } from "./type-chart";
-export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
-export {
-  allTrainerDefinitions,
-  TRAINER_CHARACTERS,
-  TRAINER_DEFINITION_PREFIX,
-  type TrainerCharacter,
-  trainerCharacterFor,
-  trainerDefinition,
-} from "./adventure/trainer-characters";

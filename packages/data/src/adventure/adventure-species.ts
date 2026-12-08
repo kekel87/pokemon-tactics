@@ -1,5 +1,6 @@
 import type { GrowthRate, LevelUpMove } from "@pokemon-tactic/core";
 import pokemonReference from "../../reference/pokemon.json";
+import { KANTO_LEVEL_UP_LEARNSETS } from "./kanto-learnsets";
 
 /** Ce que l'Aventure lit d'une espèce, et que le Stade de Combat ignore (plan 255). */
 export interface AdventureSpecies {
@@ -29,7 +30,9 @@ export function adventureSpecies(id: string): AdventureSpecies {
         catchRate: entry.catchRate,
         baseExperience: entry.baseExperience,
         growthRate: entry.growthRate,
-        learnset: entry.learnset.levelUp.map((move) => ({ level: move.level, moveId: move.move })),
+        learnset:
+          KANTO_LEVEL_UP_LEARNSETS[entry.id] ??
+          entry.learnset.levelUp.map((move) => ({ level: move.level, moveId: move.move })),
       });
     }
   }

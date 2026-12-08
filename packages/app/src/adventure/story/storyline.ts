@@ -142,6 +142,20 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
   return null;
 }
 
+/**
+ * Ce qui retient Red au départ de `from` vers `to` : un dresseur encore debout sur l'étape (le second
+ * d'une étape ne se contourne pas), sinon un verrou de la trame.
+ */
+export function departureEvent(save: AdventureSave, from: string, to: string): StoryEvent | null {
+  // Une équipe toute K.O. passe : elle doit pouvoir rejoindre un Centre.
+  const trainer = pendingTrainers(save, from)[0];
+  if (trainer !== undefined && save.team.some((pokemon) => pokemon.currentHp > 0)) {
+    return { kind: "trainer", trainer };
+  }
+  const lock = lockBetween(save, from, to);
+  return lock === null ? null : { kind: "lock", text: lock };
+}
+
 export type StoryEvent =
   | { kind: "lock"; text: StoryKey }
   | { kind: "parcel" }

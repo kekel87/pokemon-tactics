@@ -732,7 +732,8 @@ export function runBattle(options: {
         }),
     // Jamais en ligne : le salon est libéré à la fin de la partie, donc remonter le même setup
     // rendrait la main sur les deux camps (plan 201, revue de code). La revanche est hors V1.
-    canReplay: localPlayerIds === undefined,
+    // Ni en ligne ni en Aventure, où rejouer effacerait une défaite et rembourserait les balls.
+    canReplay: localPlayerIds === undefined && battle.state.adventure === undefined,
     config: uiConfig,
     signal,
     inspectKeyHint: createKeyHint(
@@ -805,7 +806,7 @@ export function runBattle(options: {
      * local sur les deux camps avec le salon toujours tenu et l'adversaire en attente d'un tour qui
      * ne viendrait jamais (revue du plan 204).
      */
-    ...(localPlayerIds === undefined
+    ...(localPlayerIds === undefined && battle.state.adventure === undefined
       ? {
           onRestart: () => {
             onBattleClosed?.();
@@ -817,8 +818,9 @@ export function runBattle(options: {
     // seulement quand une sauvegarde existe : `onBattleClosed` n'est passé que par le vrai combat
     // (`store.clear()`), pas par le studio sandbox. Là-bas, l'entrée ne s'affiche donc pas plutôt
     // que de promettre une reprise sans rien à reprendre.
+    // Pas en Aventure : le résultat part sur la carte à la sortie, une reprise l'appliquerait deux fois.
     onQuitKeepingSave:
-      onBattleClosed === undefined
+      onBattleClosed === undefined || battle.state.adventure !== undefined
         ? undefined
         : () => {
             // Un départ délibéré, à distinguer d'une coupure subie (plan 212, Lot F) : ce sont deux
@@ -1526,6 +1528,11 @@ function runResolvedBattle(options: {
     };
   };
   const persist = (): void => {
+    // Un combat d'Aventure ne se reprend pas depuis le menu : son résultat est écrit dans la sauvegarde
+    // de l'Aventure à la sortie, et une reprise l'y appliquerait une seconde fois.
+    if (inputs.setup.adventure !== undefined) {
+      return;
+    }
     store.save({ ...currentReplayData(), elapsedMs: getElapsedMs() });
   };
   // Saved before the first action too: a reload right after placement should resume the battle that was
@@ -2332,10 +2339,17 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       stage: activeStage,
       // Même garde qu'en combat, et elle vaut dès le placement : en ligne les deux camps posent
       // leurs Pokemon, donc `replay` y remonterait le setup en local sous le salon vivant.
-      ...(setup.localSeat === undefined ? { onRestart: replay } : {}),
+      ...(setup.localSeat === undefined && setup.adventure === undefined
+        ? { onRestart: replay }
+        : {}),
       onQuit: () => {
         teardown();
-        navigate("main-menu", undefined);
+        // En Aventure, rien ne s'est encore joué : retour sur la carte, sans résultat à appliquer.
+        if (setup.adventure === undefined) {
+          navigate("main-menu", undefined);
+        } else {
+          navigate("world-map", undefined);
+        }
       },
       // Chronométré seulement en ligne ET en placement à la main : le placement automatique ne dure
       // pas, et hors ligne personne n'attend personne.

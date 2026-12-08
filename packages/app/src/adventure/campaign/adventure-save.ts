@@ -72,6 +72,21 @@ export function maxHpOf(pokemon: Pick<OwnedPokemon, "species" | "level" | "natur
   return computeCombatStats(definition.baseStats, pokemon.level, pokemon.nature).hp;
 }
 
+/**
+ * Capacités d'une espèce à `level`. Jamais vide : une espèce dont les premières capacités ne sont pas
+ * codées (Ptitard et Hypocéan n'ont qu'Écume avant le niveau 7) prend la première jouable de sa liste,
+ * sinon le moteur retomberait sur le jeu de capacités du Stade de Combat.
+ */
+export function startingMoves(species: string, level: number): string[] {
+  const learnset = adventureSpecies(species).learnset;
+  const known = movesKnownAtLevel(learnset, level, isPlayableMove);
+  if (known.length > 0) {
+    return known;
+  }
+  const first = learnset.find((entry) => isPlayableMove(entry.moveId));
+  return [first?.moveId ?? "tackle"];
+}
+
 /** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises. */
 export function createOwnedPokemon(
   save: Pick<AdventureSave, "nextUid">,
@@ -87,7 +102,7 @@ export function createOwnedPokemon(
     level,
     experience: experienceForLevel(data.growthRate, level),
     currentHp: 1,
-    moveIds: movesKnownAtLevel(data.learnset, level, isPlayableMove),
+    moveIds: startingMoves(species, level),
     nature,
   };
   owned.currentHp = maxHpOf(owned);
@@ -140,7 +155,40 @@ export function migrateSave(raw: unknown): AdventureSave {
     save.version = version;
   }
   const defaults = newAdventureSave("");
-  return { ...defaults, ...(save as Partial<AdventureSave>) } as AdventureSave;
+  const merged = { ...defaults, ...(save as Partial<AdventureSave>) } as AdventureSave;
+  assertSaveShape(merged);
+  return merged;
+}
+
+/** Une sauvegarde importée à la main peut être n'importe quoi : la forme se vérifie avant d'ouvrir la carte. */
+function assertSaveShape(save: AdventureSave): void {
+  const lists = [
+    save.team,
+    save.box,
+    save.flags,
+    save.defeatedTrainers,
+    save.badges,
+    save.keyItems,
+  ];
+  if (!lists.every(Array.isArray)) {
+    throw new Error("save lists are malformed");
+  }
+  if (typeof save.position !== "string" || typeof save.lastCenter !== "string") {
+    throw new Error("save position is malformed");
+  }
+  if (typeof save.money !== "number" || typeof save.bag !== "object" || save.bag === null) {
+    throw new Error("save money or bag is malformed");
+  }
+  for (const pokemon of [...save.team, ...save.box]) {
+    if (
+      typeof pokemon?.species !== "string" ||
+      typeof pokemon.level !== "number" ||
+      !Array.isArray(pokemon.moveIds)
+    ) {
+      throw new Error("save Pokémon is malformed");
+    }
+    adventureSpecies(pokemon.species);
+  }
 }
 
 export function loadAdventureSave(): AdventureSave | null {

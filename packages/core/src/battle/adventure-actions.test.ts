@@ -3,6 +3,7 @@ import { AdventureItemId } from "../adventure/battle/adventure-item";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { PlayerId } from "../enums/player-id";
+import { StatusType } from "../enums/status-type";
 import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { BattleState } from "../types/battle-state";
@@ -95,5 +96,34 @@ describe("trainer on the grid (plan 255)", () => {
     expect(result.events).toContainEqual(
       expect.objectContaining({ type: BattleEventType.BattleEnded, winnerId: PlayerId.Player1 }),
     );
+  });
+
+  it("cannot undo its move once it used an item", () => {
+    const { engine } = buildAdventure(50, 40);
+    const move = engine
+      .getLegalActions(PlayerId.Player1)
+      .find((action) => action.kind === ActionKind.Move);
+    expect(move).toBeDefined();
+    if (move !== undefined) {
+      engine.submitAction(PlayerId.Player1, move);
+    }
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.Potion,
+      targetId: "ally",
+    });
+    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
+    expect(kinds).not.toContain(ActionKind.UndoMove);
+  });
+
+  it("cannot reach into its bag while asleep", () => {
+    const { engine, state } = buildAdventure(50, 40);
+    state.pokemon
+      .get("trainer")
+      ?.statusEffects.push({ type: StatusType.Asleep, remainingTurns: 2 });
+    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
+    expect(kinds).not.toContain(ActionKind.ThrowBall);
+    expect(kinds).not.toContain(ActionKind.UseItem);
   });
 });

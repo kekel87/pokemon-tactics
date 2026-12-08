@@ -155,21 +155,31 @@ export class AdventureDirector {
   }
 
   /**
-   * Au retour d'un combat : applique le résultat tout de suite (une défaite renvoie Red au dernier
-   * Centre, la carte doit le savoir avant de se dessiner), puis joue le bilan et la suite de la trame.
+   * Écrit le résultat d'un combat dans la sauvegarde, d'un seul coup, dès le retour sur la carte et
+   * avant tout chargement : rien ne doit se perdre si la carte ne s'ouvre pas ou si le joueur part
+   * pendant le bilan. Rend le bilan à jouer avec `playOutcome`.
    */
-  afterBattle(outcome: AdventureBattleOutcome): void {
+  static applyOutcome(outcome: AdventureBattleOutcome): OutcomeLine[] {
     let lines: OutcomeLine[] = [];
     updateAdventure((draft) => {
       lines = applyAdventureOutcome(draft, outcome);
     });
+    return lines;
+  }
+
+  /** Joue le bilan d'un combat déjà appliqué, puis la suite de la trame. */
+  playOutcome(outcome: AdventureBattleOutcome, lines: readonly OutcomeLine[]): void {
     void this.scene(async () => {
       const dialogue = this.host.dialogue;
       if (!outcome.fled) {
         await dialogue.say(this.narration(outcome.won ? "outcome.won" : "outcome.lost"));
       }
       for (const line of lines) {
-        await dialogue.say({ text: this.outcomeText(line) });
+        if (line.kind === "wantsToLearn") {
+          await this.chooseForgotten(line.uid, line.species, line.moveId);
+        } else {
+          await dialogue.say({ text: this.outcomeText(line) });
+        }
       }
       if (outcome.encounter.kind === "trainer" && !outcome.fled) {
         await this.afterTrainer(outcome.encounter.trainerId, outcome.won);
@@ -177,23 +187,56 @@ export class AdventureDirector {
     });
   }
 
-  private outcomeText(line: OutcomeLine): string {
+  /** Quatre capacités déjà connues : laquelle oublier, ou renoncer à la nouvelle. */
+  private async chooseForgotten(uid: string, species: string, moveId: string): Promise<void> {
+    const pokemon = requireAdventure().team.find((entry) => entry.uid === uid);
+    if (pokemon === undefined) {
+      return;
+    }
+    const known = [...pokemon.moveIds];
+    const choice = await this.host.dialogue.choose(
+      this.narration("outcome.wantsToLearn", {
+        pokemon: pokemonName(species),
+        move: moveName(moveId),
+      }),
+      [...known.map(moveName), story("outcome.dontLearn")],
+    );
+    const old = known[choice];
+    if (old === undefined) {
+      await this.host.dialogue.say(
+        this.narration("outcome.didNotLearn", {
+          pokemon: pokemonName(species),
+          move: moveName(moveId),
+        }),
+      );
+      return;
+    }
+    updateAdventure((draft) => {
+      const target = draft.team.find((entry) => entry.uid === uid);
+      if (target !== undefined) {
+        target.moveIds = target.moveIds.map((id) => (id === old ? moveId : id));
+      }
+    });
+    await this.host.dialogue.say(
+      this.narration("outcome.forgot", {
+        pokemon: pokemonName(species),
+        old: moveName(old),
+        move: moveName(moveId),
+      }),
+    );
+  }
+
+  private outcomeText(line: Exclude<OutcomeLine, { kind: "wantsToLearn" }>): string {
     switch (line.kind) {
       case "experience":
         return story("outcome.experience", { amount: line.amount });
       case "level":
         return story("outcome.level", { pokemon: pokemonName(line.species), level: line.level });
       case "learned":
-        return line.forgotten === null
-          ? story("outcome.learned", {
-              pokemon: pokemonName(line.species),
-              move: moveName(line.moveId),
-            })
-          : story("outcome.forgot", {
-              pokemon: pokemonName(line.species),
-              old: moveName(line.forgotten),
-              move: moveName(line.moveId),
-            });
+        return story("outcome.learned", {
+          pokemon: pokemonName(line.species),
+          move: moveName(line.moveId),
+        });
       case "evolved":
         return story("outcome.evolved", { from: pokemonName(line.from), to: pokemonName(line.to) });
       case "captured":
@@ -212,10 +255,6 @@ export class AdventureDirector {
   private async afterTrainer(trainerId: string, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
     if (trainerId.startsWith("rival-oaks-lab")) {
-      updateAdventure((draft) => {
-        setFlag(draft, Flag.IntroDone);
-        healTeam(draft);
-      });
       await dialogue.sayAll([
         this.blue(won ? "blue.wonLab" : "blue.lostLab"),
         this.oak("oak.afterLab"),
@@ -229,11 +268,6 @@ export class AdventureDirector {
     const badge = BADGE_OF_LEADER[trainerId];
     if (badge !== undefined && won) {
       const isBrock = trainerId === "leader-brock";
-      updateAdventure((draft) => {
-        if (!draft.badges.includes(badge)) {
-          draft.badges.push(badge);
-        }
-      });
       await dialogue.sayAll([
         {
           portrait: isBrock ? "brock" : "misty",
@@ -276,7 +310,7 @@ export class AdventureDirector {
           return;
         case "rival":
           await dialogue.say(this.blue(event.text, { name: save.playerName }));
-          this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
+          await this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
           return;
         case "trainer":
           await this.challenge(event.trainer, nodeId, "trainer.spotted");
@@ -306,14 +340,14 @@ export class AdventureDirector {
       name: trainer.name,
       text: story(key, { trainer: trainer.name }),
     });
-    this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id });
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id });
   }
 
-  private fightIfAble(encounter: AdventureEncounter): void {
+  private async fightIfAble(encounter: AdventureEncounter): Promise<void> {
     if (canFight(requireAdventure())) {
       this.host.fight(encounter);
     } else {
-      void this.host.dialogue.say(this.narration("team.fainted"));
+      await this.host.dialogue.say(this.narration("team.fainted"));
     }
   }
 
@@ -366,7 +400,7 @@ export class AdventureDirector {
           name: opponent.name,
           text: story(isBrock ? "brock.intro" : "misty.intro"),
         });
-        this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+        await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
         return;
       }
       await this.host.dialogue.say(this.narration("gym.trainer"));

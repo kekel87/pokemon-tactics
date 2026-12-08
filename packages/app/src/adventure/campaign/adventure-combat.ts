@@ -7,7 +7,6 @@ import {
   isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
-  movesKnownAtLevel,
   movesLearnedBetween,
   type Nature,
   PlaceStyle,
@@ -27,6 +26,7 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
+import { BADGE_OF_LEADER, Flag } from "../story/storyline";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -34,7 +34,9 @@ import {
   maxHpOf,
   type OwnedPokemon,
   randomNature,
+  startingMoves,
 } from "./adventure-save";
+import { setFlag } from "./adventure-store";
 
 export interface WildFoe {
   species: string;
@@ -73,6 +75,8 @@ export interface AdventureBattleOutcome {
   won: boolean;
   /** Le joueur a quitté un combat sauvage avant la fin : ni victoire ni défaite. */
   fled: boolean;
+  /** Le joueur a quitté avant la fin (contre un dresseur : une défaite ordinaire, même face au rival). */
+  quit: boolean;
   /** PV de fin des Pokémon du joueur, par `uid`. */
   playerHp: Record<string, number>;
   defeated: WildFoe[];
@@ -198,7 +202,7 @@ export function buildAdventureCombat(
     }
     const species = adventureSpecies(foe.species);
     context.levels[id] = foe.level;
-    context.moves[id] = movesKnownAtLevel(species.learnset, foe.level, isPlayableMove);
+    context.moves[id] = startingMoves(foe.species, foe.level);
     context.natures[id] = randomNature(random);
     if (wild) {
       context.catchRates[id] = species.catchRate;
@@ -248,7 +252,9 @@ export function buildAdventureCombat(
 export type OutcomeLine =
   | { kind: "experience"; amount: number }
   | { kind: "level"; uid: string; species: string; level: number }
-  | { kind: "learned"; species: string; moveId: string; forgotten: string | null }
+  | { kind: "learned"; species: string; moveId: string }
+  /** Quatre capacités déjà connues : le bilan demande laquelle oublier. */
+  | { kind: "wantsToLearn"; uid: string; species: string; moveId: string }
   | { kind: "evolved"; from: string; to: string }
   | { kind: "captured"; species: string; toBox: boolean }
   | { kind: "money"; amount: number }
@@ -277,22 +283,28 @@ function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void
     if (pokemon.moveIds.includes(moveId)) {
       continue;
     }
-    let forgotten: string | null = null;
     if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
-      forgotten = pokemon.moveIds.shift() ?? null;
+      lines.push({ kind: "wantsToLearn", uid: pokemon.uid, species: pokemon.species, moveId });
+    } else {
+      pokemon.moveIds.push(moveId);
+      lines.push({ kind: "learned", species: pokemon.species, moveId });
     }
-    pokemon.moveIds.push(moveId);
-    lines.push({ kind: "learned", species: pokemon.species, moveId, forgotten });
   }
-  const evolution = LEVEL_EVOLUTIONS.find(
-    (entry) => entry.from === pokemon.species && after >= entry.level,
-  );
-  if (evolution !== undefined) {
+  // En chaîne : Chenipan qui passe du niveau 6 au 10 devient Chrysacier puis Papilusion.
+  for (
+    let evolution = evolutionAt(pokemon.species, after);
+    evolution !== undefined;
+    evolution = evolutionAt(pokemon.species, after)
+  ) {
     lines.push({ kind: "evolved", from: pokemon.species, to: evolution.to });
     pokemon.species = evolution.to;
   }
   // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
   pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+}
+
+function evolutionAt(species: string, level: number) {
+  return LEVEL_EVOLUTIONS.find((entry) => entry.from === species && level >= entry.level);
 }
 
 export function healTeam(save: AdventureSave): void {
@@ -316,6 +328,18 @@ export function applyAdventureOutcome(
   save.bag = { ...outcome.bag };
 
   const fromTrainer = outcome.encounter.kind === "trainer";
+  // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255) ; distribuée avant
+  // d'ajouter les capturés, qui ne gagnent pas l'XP de leur propre capture.
+  const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
+  if (gained > 0) {
+    lines.push({ kind: "experience", amount: gained });
+    for (const pokemon of save.team) {
+      if (pokemon.currentHp > 0) {
+        grow(pokemon, gained, lines);
+      }
+    }
+  }
+
   for (const captured of outcome.captured) {
     const owned = createOwnedPokemon(save, captured.species, captured.level);
     save.nextUid++;
@@ -327,19 +351,15 @@ export function applyAdventureOutcome(
     lines.push({ kind: "captured", species: captured.species, toBox });
   }
 
-  // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255).
-  const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
-  if (gained > 0) {
-    lines.push({ kind: "experience", amount: gained });
-    for (const pokemon of save.team) {
-      if (pokemon.currentHp > 0) {
-        grow(pokemon, gained, lines);
-      }
-    }
-  }
-
   if (outcome.fled) {
     return lines;
+  }
+  if (
+    outcome.encounter.kind === "trainer" &&
+    outcome.encounter.trainerId.startsWith("rival-oaks-lab")
+  ) {
+    setFlag(save, Flag.IntroDone);
+    healTeam(save);
   }
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
@@ -349,10 +369,16 @@ export function applyAdventureOutcome(
         save.money += trainer.reward;
         lines.push({ kind: "money", amount: trainer.reward });
       }
+      // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
+      const badge = BADGE_OF_LEADER[trainer.id];
+      if (badge !== undefined && !save.badges.includes(badge)) {
+        save.badges.push(badge);
+      }
     }
   } else if (
     outcome.encounter.kind === "trainer" &&
-    trainerById(outcome.encounter.trainerId).kind === "rival"
+    trainerById(outcome.encounter.trainerId).kind === "rival" &&
+    (!outcome.quit || outcome.encounter.nodeId === "pallet-town")
   ) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
     const rivalId = outcome.encounter.trainerId;
@@ -422,6 +448,7 @@ export function readAdventureOutcome(
     encounter: context.encounter,
     won: playerStanding && !foesStanding,
     fled: fled && context.encounter.kind === "wild",
+    quit: fled,
     playerHp,
     defeated,
     captured: capturedMons,
