@@ -12,8 +12,6 @@ import { createMedleyOrder, MEDLEY_MUSIC_ID } from "./music-tracks";
 
 let engine: FakeMusicEngine;
 
-vi.mock("@pokemon-tactic/network", () => ({ RANDOM_MUSIC_ID: "random" }));
-
 vi.mock("./audio-player", () => ({
   MusicBus: { Battle: "battle", Menu: "menu" },
   isMusicAudible: (bus: MusicBus) => engine.isAudible(bus),

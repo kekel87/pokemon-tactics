@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getLanguage, setLanguage } from "../i18n/index.js";
 import { Language } from "../i18n/types.js";
+import { createLocalStorageStub } from "../testing/local-storage-stub.js";
 import { getBindings } from "./bindings-store.js";
 import { cameraKeyLabels, resolveKeyLabels } from "./key-legend.js";
 import { LogicalAction } from "./logical-action.js";
-
-const language = vi.hoisted(() => ({ current: "fr" as Language }));
-vi.mock("../i18n/index.js", () => ({
-  getLanguage: () => language.current,
-}));
 
 function stubKeyboard(layout: Map<string, string> | Error | null): void {
   if (layout === null) {
@@ -22,11 +19,16 @@ function stubKeyboard(layout: Map<string, string> | Error | null): void {
   });
 }
 
+let previousLanguage: Language;
+
 beforeEach(() => {
-  language.current = Language.French;
+  vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  previousLanguage = getLanguage();
+  setLanguage(Language.French);
 });
 
 afterEach(() => {
+  setLanguage(previousLanguage);
   vi.unstubAllGlobals();
 });
 
@@ -50,7 +52,7 @@ describe("cameraKeyLabels", () => {
   });
 
   it("falls back to the QWERTY letter in English", async () => {
-    language.current = Language.English;
+    setLanguage(Language.English);
     stubKeyboard(null);
     await resolveKeyLabels();
 
