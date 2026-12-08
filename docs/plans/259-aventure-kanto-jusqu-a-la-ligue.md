@@ -127,7 +127,7 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
     Mew au Manoir Pokémon. Les trois oiseaux : Îles Écume, Centrale, Route Victoire.
 11. Carte : sur chaque sauvegarde, le « ! » est sur la prochaine étape et les lieux derrière un verrou sont
     gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
-12. Dons : `parmanie`, Céladopole, « Manoir Céladon » : Évoli part au PC (équipe pleine). `cramois-ile`,
+12. Dons : `celadopole`, « Manoir Céladon » : Évoli rejoint l'équipe (au PC si elle est pleine). `cramois-ile`,
     Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
 13. Pokédex : n'importe quelle sauvegarde, Sac : « Pokédex : N vus, M capturés sur 151 » ; un combat
     sauvage contre une espèce nouvelle augmente « vus », une capture ou une évolution « capturés ».

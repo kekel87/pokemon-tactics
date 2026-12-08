@@ -1,6 +1,7 @@
 // Composable test fixtures (extend here as the suite grows — never raw `beforeEach`).
 import { test as base, expect, type Page } from "@playwright/test";
 import { signallingPort } from "../../playwright.config";
+import { AdventureMap } from "../pages/adventure-map";
 import { CombatScene } from "../pages/CombatScene";
 import { CombatMenuOverlay } from "../pages/combat-menu";
 import { PlacementPhase } from "../pages/placement";
@@ -17,6 +18,8 @@ interface CombatFixtures {
   combatMenu: CombatMenuOverlay;
   /** La phase de placement interactive (plan 189) — locators + le geste « poser un Pokemon ». */
   placement: PlacementPhase;
+  /** La carte de l'Aventure sur une sauvegarde de test (plan 259) — locators et gestes, état nul. */
+  adventureMap: AdventureMap;
 }
 
 /**
@@ -120,6 +123,9 @@ export const test = base.extend<CombatFixtures>({
   },
   placement: async ({ page }, use) => {
     await use(new PlacementPhase(page));
+  },
+  adventureMap: async ({ page }, use) => {
+    await use(new AdventureMap(page));
   },
 });
 
