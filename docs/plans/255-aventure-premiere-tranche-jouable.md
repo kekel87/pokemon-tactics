@@ -138,3 +138,9 @@ Retours de recette de l'humain (2026-12-08), traités :
 - Placement (réponses de l'humain) : le dresseur se pose seul sur le point arrière de son camp
   (`adventure/campaign/trainer-rear-spot.ts`) ; les Pokémon restent en placement auto, le placement manuel avec
   bouton « auto » vient au plan suivant.
+
+Deuxième recette de l'humain (2026-12-08) : panneau de victoire en face-à-face validé. Dix retours ouverts,
+consignés au graphe (`node scripts/memory/query.mjs --type retour`, entités `retour-aventure-*`) : taille
+constante du dialogue, objet en combat (orientation, animation, icône), sprites vendeur et infirmière, quêtes,
+sauvegardes de test, expérience en fin de combat, entrée en combat et musique de victoire, menus (Exporter,
+Équipe, Sac), blocage sur la carte, lancer et capture de Poké Ball.
