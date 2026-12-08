@@ -1,6 +1,7 @@
 import { Category } from "../enums/category";
 import { FieldGlobalKind } from "../enums/field-global-kind";
 import type { FieldTerrain } from "../enums/field-terrain";
+import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
@@ -14,6 +15,7 @@ import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-sy
 import { batteryMultiplier } from "./battery-system";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import {
+  activeHeldItemId,
   isEffectivelyGrounded,
   isHeldItemSuppressed,
   isInFieldGlobalZone,
@@ -248,7 +250,12 @@ export function resolveDamageContext(
   return {
     resolvedMove,
     activeWeather,
-    weatherBpMultiplier: caster.weatherBpMultiplier,
+    // Parapluie Solide (utility-umbrella): sun and rain do not change the damage the holder takes.
+    weatherBpMultiplier:
+      activeHeldItemId(state, target) === HeldItemId.UtilityUmbrella &&
+      (caster.activeWeather === Weather.Sun || caster.activeWeather === Weather.Rain)
+        ? 1
+        : caster.weatherBpMultiplier,
     defenseWeatherMultiplier: getWeatherDefenseStatBoost(
       defenderTypes,
       usesPhysicalDefense ? StatName.Defense : StatName.SpDefense,

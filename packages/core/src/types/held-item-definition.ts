@@ -112,6 +112,8 @@ export interface HeldItemHandler {
   onStatLowered?: (context: StatLoweredContext) => ItemReactionResult;
   /** The holder was hit by an opponent's Intimidation, even blocked (Orbe Frousse). */
   onIntimidated?: (pokemon: PokemonInstance) => ItemReactionResult;
+  /** The holder's move missed a target on accuracy (Assurance Échec). */
+  onMoveMissed?: (pokemon: PokemonInstance) => ItemReactionResult;
   onAccuracyModify?: (context: ItemAccuracyContext) => number;
   onEvasionModify?: (context: ItemAccuracyContext) => number;
   onFlinchChance?: (context: ItemAccuracyContext) => number;

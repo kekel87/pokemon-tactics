@@ -2338,6 +2338,15 @@ export class BattleEngine {
       }
     }
 
+    // Assurance Échec (blunder-policy): a miss on accuracy wakes the holder's item.
+    if (
+      events.some(
+        (event) => event.type === BattleEventType.MoveMissed && event.attackerId === pokemon.id,
+      )
+    ) {
+      events.push(...this.missedMoveItemReaction(pokemon));
+    }
+
     // Moiteur (damp): relational, not field-wide. An explosion move (Destruction) fizzles entirely
     // when a living Moiteur holder is among its targets. The move still counts as used (CT paid) but
     // ALL its effects are skipped — including the self-KO Recoil (a self-effect that would otherwise
@@ -4075,6 +4084,21 @@ export class BattleEngine {
     };
     this.emit(event);
     events.push(event);
+  }
+
+  private missedMoveItemReaction(pokemon: PokemonInstance): BattleEvent[] {
+    const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry ?? undefined);
+    if (item?.onMoveMissed === undefined) {
+      return [];
+    }
+    const result = item.onMoveMissed(pokemon);
+    for (const event of result.events) {
+      this.emit(event);
+    }
+    if (result.consumeItem) {
+      consumeHeldItem(pokemon, { isBerry: item.isBerry });
+    }
+    return result.events;
   }
 
   private handleKo(pokemonId: string, events: BattleEvent[]): void {

@@ -331,10 +331,84 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 | Lot B (21 espèces) | 205,6 Mo (+5,0 Mo) |
 | Lot C1 | 205,6 Mo (inchangé) |
 | Lot D | 205,6 Mo (inchangé) |
+| Lot F | 205,6 Mo (inchangé) |
 
 ## À valider par Michaël
 
+1. Espèces sans sprite PMDCollab, absentes du roster : M. Glaquette, Hexadron, Zarude (lot A), Wagomine,
+   Monthracite (lot B). Défaut : les laisser absentes, comme en 6G et 7G.
+2. Hors périmètre, comme demandé : formes régionales de Galar des espèces anciennes (Miaouss, Corayon,
+   Canarticho, M. Mime, Tutafeh de Galar…) ; les évolutions de Galar (Ixon, Berserkatt, Corayôme, Palarticho,
+   Tutétékri) entrent sans leur pré-évolution régionale. Larvadar (1 capacité) et Verpom (3) restent sous le
+   seuil de 4 (lot E, non fait).
+3. Talents sans effet (marqueurs, description « Sans effet pour l'instant ») : Mûrissement (doubler l'effet
+   des baies demande de toucher chaque baie), Déclic Fringale et Dégobage (formes), Ramasse Ball (Poké Balls),
+   Propulseur et Nerfs d'Acier (pas de redirection sur la grille), Brise-Barrière (aucun écran posé au début
+   du combat). Défaut : marqueurs.
+4. Lectures tactiques choisies : Effilochage touche tous les autres Pokémon à 2 cases, alliés compris ;
+   Cercle d'Énergie à 1 case, Boost Acier à 2 ; Corps Condamné pose une aura Requiem de rayon 1 et 3 tours ;
+   Tête de Gel ne se reconstitue pas sous la neige ; Transistor à ×1,3 (valeur 9G) ; Lame Indomptable et
+   Égide Inflexible une fois au début du combat. Défaut : garder ces lectures.
+5. Objets : Assurance Échec et Parapluie Solide codés (le parapluie annule soleil et pluie sur les coups
+   que subit le porteur, comme Showdown). Pas faits : Épée et Bouclier Rouillés (formes de Zacian et
+   Zamazenta), Chariot Distordu (Distorsion est une zone fixe ici, à cadrer), Sac Fuite (changement de
+   Pokémon), Maxi Champi (aucun effet tenu). Défaut : les laisser de côté.
+6. Capacités : Draco-Énergie en cône de 2 avec la puissance selon les PV ; Typhon Passionné en cône de 3 ;
+   Poudre Magique en cible unique à 2 cases ; le canon d'Éthernatos en rayon de 5. Défaut : garder.
+7. Effilochage ignore Flora-Voile (ligne ajoutée à `.claude/deferred-findings.md`). Défaut : laisser.
+
 ## À recetter
+
+Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
+talents et objets connus). Port du worktree : 5207.
+
+### Lot A (68 espèces)
+
+- A1. `pnpm dev`, constructeur d'équipe : les espèces de Galar apparaissent (Ouistempo, Flambino, Larméléon,
+  Corvaillus, Lanssorien), portrait et nom FR ; M. Glaquette, Hexadron et Zarude sont absents.
+- A2. Combat Galar : `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["pyro-ball","high-jump-kick"],"dummyPokemon":"rillaboom"}'`
+
+### Lot B (18 talents, 21 espèces)
+
+- B1. Turbine : Charbi touché par Flammèche gagne Vit. +6. `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["ember"],"dummyPokemon":"rolycoly"}'`
+- B2. Effilochage : frapper Blancoton baisse la Vitesse de l'attaquant. `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eldegoss"}'`
+- B3. Expul'Sable : frapper Dunaconda déclenche une tempête de sable. `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"sandaconda"}'`
+- B4. Âme Vagabonde : Charge sur Tutétékri échange les talents (fiche du lanceur). `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"runerigus"}'`
+- B5. Blanche Ruade : Blizzeval met K.O. le mannequin à 5 % et gagne Atq. +1. `pnpm dev:sandbox '{"pokemon":"glastrier","moves":["icicle-crash"],"dummyPokemon":"dummy","dummyHp":5}'`
+- B6. Sombre Ruade : Spectreval, Atq. Spé. +1 après un K.O. `pnpm dev:sandbox '{"pokemon":"spectrier","moves":["shadow-ball"],"dummyPokemon":"dummy","dummyHp":5}'`
+- B7. Dent de Dragon, Transistor : Regidrago et Regieleki frappent fort dans leur type. `pnpm dev:sandbox '{"pokemon":"regidrago","moves":["dragon-pulse"],"dummyPokemon":"regieleki"}'`
+- B8. Punk Rock : Salarsen, Bang Sonique ×1,3. `pnpm dev:sandbox '{"pokemon":"toxtricity","moves":["boomburst"],"dummyPokemon":"dummy"}'`
+- B9. Lame Indomptable, Égide Inflexible : Zacian commence à Atq. +1, Zamazenta à Déf. +1. `pnpm dev:sandbox '{"pokemon":"zacian","moves":["play-rough"],"dummyPokemon":"zamazenta"}'`
+- B10. Poing Invisible : Shifours frappe à travers l'Abri du mannequin. `pnpm dev:sandbox '{"pokemon":"urshifu","moves":["close-combat"],"dummyPokemon":"dummy","dummyMove":"protect"}'`
+- B11. Tête de Gel : le premier coup physique sur Bekaglaçon ne fait rien, le second porte. `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eiscue"}'`
+- B12. Cercle d'Énergie : demande un combat d'équipe (allié adjacent à Dolman), pas la sandbox.
+
+### Lot C1 (14 capacités)
+
+- C1. Ballon Brûlant, tir à 4 cases. `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["pyro-ball"],"dummyPokemon":"dummy"}'`
+- C2. Tambour Battant (-1 Vit.) et Acide Malique (-1 Déf. Spé.). `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["drum-beating","apple-acid"],"dummyPokemon":"dummy"}'`
+- C3. Poing Obscur, toujours critique. `pnpm dev:sandbox '{"pokemon":"urshifu","moves":["wicked-blow"],"dummyPokemon":"dummy"}'`
+- C4. Draco-Énergie, plus faible à PV bas. `pnpm dev:sandbox '{"pokemon":"regidrago","moves":["dragon-energy"],"hp":30,"dummyPokemon":"dummy"}'`
+- C5. Joute Astrale, recharge au tour suivant. `pnpm dev:sandbox '{"pokemon":"zamazenta","moves":["meteor-assault","close-combat"],"dummyPokemon":"dummy"}'`
+- C6. Choc Émotionnel et Fourbette. `pnpm dev:sandbox '{"pokemon":"grimmsnarl","moves":["spirit-break","false-surrender"],"dummyPokemon":"dummy"}'`
+- C7. Poudre Magique : le mannequin devient Psy. `pnpm dev:sandbox '{"pokemon":"hatterene","moves":["magic-powder","psychic"],"dummyPokemon":"dummy"}'`
+- C8. Voltageôle : piège à 3 cases. `pnpm dev:sandbox '{"pokemon":"regieleki","moves":["thunder-cage"],"dummyPokemon":"dummy"}'`
+- C9. Canon d'Éthernatos, rayon de 5. `pnpm dev:sandbox '{"pokemon":"eternatus","moves":["dynamax-cannon"],"dummyPokemon":"dummy"}'`
+- C10. Typhon Passionné (cône) et Sprint Bouclier (ruée, Déf. +1). `pnpm dev:sandbox '{"pokemon":"enamorus","moves":["springtide-storm"],"dummyPokemon":"dummy"}'`
+- C11. Sacrifice, recul d'un quart. `pnpm dev:sandbox '{"pokemon":"grapploct","moves":["submission"],"dummyPokemon":"dummy"}'`
+
+### Lot D (8 talents)
+
+- D1. Libéro : Pyrobut devient Combat en lançant Pied Voltige. `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["high-jump-kick"],"playerAbility":"libero","dummyPokemon":"dummy"}'`
+- D2. Écailles Glacées : Beldeneige encaisse deux fois moins de Flammèche. `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["ember"],"dummyPokemon":"frosmoth","dummyAbility":"ice-scales"}'`
+- D3. Armure Miroir : Rugissement sur Corvaillus fait baisser l'Attaque du lanceur. `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["growl"],"dummyPokemon":"corviknight","dummyAbility":"mirror-armor"}'`
+- D4. Corps Condamné : Charge sur Corayôme pose une aura Requiem de rayon 1. `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"cursola","dummyAbility":"perish-body"}'`
+- D5. Boost Acier : Berserkatt, Luminocanon ×1,5. `pnpm dev:sandbox '{"pokemon":"perrserker","moves":["flash-cannon"],"playerAbility":"steely-spirit","dummyPokemon":"dummy"}'`
+
+### Lot F (2 objets)
+
+- F1. Assurance Échec : Hydrocanon raté donne Vit. +2 et consomme l'objet (rejouer jusqu'à un raté). `pnpm dev:sandbox '{"pokemon":"inteleon","moves":["hydro-pump"],"heldItem":"blunder-policy","dummyPokemon":"dummy"}'`
+- F2. Parapluie Solide : sous le soleil, Flammèche sur le mannequin au parapluie ne gagne pas le bonus. `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["ember"],"weather":"sun","dummyPokemon":"dummy","dummyHeldItem":"utility-umbrella"}'`
 
 ## Critères de fin (par lot)
 
@@ -359,3 +433,5 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 - Lot D : Libéro, Écailles Glacées, Armure Miroir, Corps Condamné (aura Requiem de rayon 1), Boost Acier
   (code dans `ally-move-boost`, commité au lot B) ; Propulseur, Nerfs d'Acier et Brise-Barrière en
   marqueurs. Test `plan-264-lot-d.integration.test.ts` (9). `/ci-gate fast` vert.
+- Lot F : Assurance Échec (crochet `onMoveMissed`), Parapluie Solide (lu par `damage-context`), icônes
+  ajoutées à `item-icons.png`. Test `plan-264-lot-f.integration.test.ts` (3). `/ci-gate fast` vert.

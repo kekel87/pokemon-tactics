@@ -1632,6 +1632,31 @@ const baseItemHandlers: HeldItemHandler[] = [
       };
     },
   },
+
+  // Plan 264 : objets de la 8e génération.
+  {
+    id: HeldItemId.BlunderPolicy,
+    onMoveMissed: (pokemon) => {
+      const raised = applyStatStage(pokemon, StatName.Speed, 2);
+      if (raised.actualChange === 0) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(pokemon, HeldItemId.BlunderPolicy),
+          ...raised.events,
+          {
+            type: BattleEventType.HeldItemConsumed,
+            pokemonId: pokemon.id,
+            itemId: HeldItemId.BlunderPolicy,
+          },
+        ],
+        consumeItem: true,
+      };
+    },
+  },
+  // Parapluie Solide (utility-umbrella): read by `damage-context`.
+  { id: HeldItemId.UtilityUmbrella },
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);
