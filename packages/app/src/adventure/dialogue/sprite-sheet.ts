@@ -50,10 +50,10 @@ export class SpriteSheet {
   crop(
     id: string,
     area: { x: number; y: number; w: number; h: number } | null,
-    background: readonly string[] = [],
+    background: readonly BackgroundRow[] = [],
   ): string | null {
     const key =
-      area === null ? id : `${id}@${area.x},${area.y},${area.w},${area.h}/${background.join()}`;
+      area === null ? id : `${id}@${area.x},${area.y},${area.w},${area.h}/${background.join("|")}`;
     const cached = this.urls.get(key);
     if (cached !== undefined) {
       return cached;
@@ -67,15 +67,15 @@ export class SpriteSheet {
     canvas.width = part.w;
     canvas.height = part.h;
     const context = canvas.getContext("2d");
-    // Fond en bandes horizontales égales, du haut vers le bas : un dégradé pixel art.
-    background.forEach((color, index) => {
+    // Fond rangée par rangée : une teinte pleine, ou deux en damier pour tramer le passage.
+    background.forEach((colors, y) => {
       if (context === null) {
         return;
       }
-      const top = Math.round((index * part.h) / background.length);
-      const bottom = Math.round(((index + 1) * part.h) / background.length);
-      context.fillStyle = color;
-      context.fillRect(0, top, part.w, bottom - top);
+      for (let x = 0; x < part.w; x++) {
+        context.fillStyle = colors[(x + y + 1) % colors.length] ?? "";
+        context.fillRect(x, y, 1, 1);
+      }
     });
     context?.drawImage(
       this.image,
@@ -93,6 +93,9 @@ export class SpriteSheet {
     return url;
   }
 }
+
+/** Une rangée de fond : une teinte, ou deux alternées en damier. */
+type BackgroundRow = readonly [string] | readonly [string, string];
 
 export const trainerPortraits = new SpriteSheet(
   "assets/sprites/trainer-portraits.png",
@@ -115,11 +118,11 @@ const BATTLE_PORTRAIT_SIZE = 40;
 const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>> = {
   blue: [19, 12],
   brock: [17, 6],
-  "bug-catcher": [27, 12],
+  "bug-catcher": [20, 12],
   camper: [22, 14],
-  clerk: [23, 3],
+  clerk: [19, 4],
   giovanni: [28, 6],
-  hiker: [32, 6],
+  hiker: [25, 6],
   lass: [20, 13],
   misty: [19, 7],
   mom: [20, 2],
@@ -134,10 +137,25 @@ const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>
 };
 
 /**
- * Fond des bustes : ciel clair vers herbe pâle en cinq bandes, les teintes du fond des portraits de
- * Pokémon (PMDCollab, `portraits.png`), pour que les deux se lisent ensemble dans la frise.
+ * Fond des bustes, relevé pixel par pixel sur les portraits de Pokémon (PMDCollab, `portraits.png`)
+ * pour que les deux se lisent ensemble dans la frise : cinq teintes du ciel à l'herbe pâle, reliées
+ * par deux ou trois rangées en damier. Une entrée par rangée, 40 en tout.
  */
-const BATTLE_PORTRAIT_BACKGROUND = ["#77c7d7", "#8fcfc7", "#abdbbf", "#c7e9b9", "#e7f7b7"];
+const BATTLE_PORTRAIT_BACKGROUND: readonly BackgroundRow[] = (() => {
+  const [sky, haze, mint, straw, grass] = ["#77c7d7", "#8fcfc7", "#afd7b7", "#dfe7bf", "#e7f7b7"];
+  const bands: readonly (readonly [BackgroundRow, number])[] = [
+    [[sky], 5],
+    [[sky, haze], 2],
+    [[haze], 4],
+    [[haze, mint], 3],
+    [[mint], 2],
+    [[mint, straw], 2],
+    [[straw], 2],
+    [[straw, grass], 3],
+    [[grass], 17],
+  ];
+  return bands.flatMap(([row, count]) => Array.from({ length: count }, () => row));
+})();
 
 /** Le buste d'un dresseur pour la fiche et la frise des tours du combat. */
 export function trainerBattlePortraitUrl(portraitId: string): string | null {
