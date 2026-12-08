@@ -171,10 +171,11 @@ function combatMusicFor(trainer: ReturnType<typeof trainerById> | null, wild: bo
   if (wild) {
     return "bw-wild";
   }
-  if (trainer?.kind === "gym-leader") {
+  if (trainer?.kind === "gym-leader" || trainer?.kind === "elite-four") {
     return "bw2-kanto-gym-leader";
   }
-  if (trainer?.kind === "rival") {
+  // Le Maître de la Ligue, c'est Blue : il garde son thème.
+  if (trainer?.kind === "rival" || trainer?.kind === "champion") {
     return "bw2-rival";
   }
   return "hgss-kanto-trainer";
@@ -267,8 +268,9 @@ export function buildAdventureCombat(
       context.trainerNames[foeTrainerId] = trainer.name;
       context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
     }
-    // Sacs adverses finis : 2 Potions pour les champions et le rival hors du labo, rien ailleurs.
-    const armed = trainer.kind === "gym-leader" || (trainer.kind === "rival" && !tutorial);
+    // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
+    // labo, rien ailleurs.
+    const armed = MAJOR_TRAINER_KINDS.has(trainer.kind) || (trainer.kind === "rival" && !tutorial);
     if (armed) {
       context.battle.bags[PlayerId.Player2] = { potion: 2 };
     }
@@ -300,12 +302,18 @@ export function buildAdventureCombat(
   };
 }
 
-/** Le thème de la victoire du joueur (plan 258) : celui des champions contre un champion. */
+const MAJOR_TRAINER_KINDS: ReadonlySet<string> = new Set(["gym-leader", "elite-four", "champion"]);
+
+/**
+ * Le thème de la victoire du joueur (plan 258) : celui des champions contre un champion, un membre du
+ * Conseil ou le Maître.
+ */
 export function victoryMusicOf(context: AdventureCombatContext): string {
   const encounter = context.encounter;
-  const gym =
-    encounter.kind === "trainer" && trainerById(encounter.trainerId)?.kind === "gym-leader";
-  return gym ? "bw-victory-gym" : "bw-victory-trainer";
+  const major =
+    encounter.kind === "trainer" &&
+    MAJOR_TRAINER_KINDS.has(trainerById(encounter.trainerId)?.kind ?? "");
+  return major ? "bw-victory-gym" : "bw-victory-trainer";
 }
 
 /** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
