@@ -24,6 +24,8 @@ export interface PokemonInstance {
    * ne compte pas pour la victoire, revient après un K.O. (decision-1214).
    */
   isTrainer?: boolean;
+  /** Nom propre affiché à la place de l'espèce (dresseur de l'Aventure : le joueur, Blue, Pierre). */
+  displayName?: string;
   /** Taux de capture de l'espèce (Aventure, sauvages seulement). */
   catchRate?: number;
   level: number;

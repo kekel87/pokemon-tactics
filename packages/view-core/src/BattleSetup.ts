@@ -181,6 +181,8 @@ export interface AdventureBattleSetup {
   currentHp: Record<string, number>;
   /** Emplacements tenus par un dresseur sur la grille. */
   trainerIds: readonly string[];
+  /** Nom affiché de chaque dresseur, par emplacement. */
+  trainerNames: Record<string, string>;
   /** Taux de capture des sauvages. */
   catchRates: Record<string, number>;
 }
@@ -298,6 +300,10 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     if (adventure !== undefined) {
       if (adventure.trainerIds.includes(instance.id)) {
         instance.isTrainer = true;
+        const name = adventure.trainerNames[instance.id];
+        if (name !== undefined) {
+          instance.displayName = name;
+        }
         instance.moveIds = [];
         instance.abilityId = undefined;
       }
@@ -333,7 +339,9 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     entryHazards: [],
     pendingStrikes: [],
     reviveDefeatedCamps: config.reviveDefeatedCamps ?? true,
-    ...(config.adventure === undefined ? {} : { adventure: structuredClone(config.adventure.battle) }),
+    ...(config.adventure === undefined
+      ? {}
+      : { adventure: structuredClone(config.adventure.battle) }),
   };
 
   const turnPipeline = new TurnPipeline();

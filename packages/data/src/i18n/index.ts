@@ -42,6 +42,14 @@ export function getPokemonName(pokemonId: string, language: string): string {
   return pokemonNames[language]?.[pokemonId] ?? pokemonNamesEn[pokemonId] ?? pokemonId;
 }
 
+/** Nom d'une unité sur la grille : son nom propre (dresseur de l'Aventure), sinon celui de l'espèce. */
+export function getUnitName(
+  unit: { readonly definitionId: string; readonly displayName?: string },
+  language: string,
+): string {
+  return unit.displayName ?? getPokemonName(unit.definitionId, language);
+}
+
 const locationNames: Record<string, Record<string, string>> = {
   fr: locationsFr,
   en: locationsEn,

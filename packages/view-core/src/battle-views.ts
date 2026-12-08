@@ -29,7 +29,7 @@ import {
   type TerrainType,
   Weather,
 } from "@pokemon-tactic/core";
-import { getMoveName, getPokemonName, getTypeName, strongestMoveId } from "@pokemon-tactic/data";
+import { getMoveName, getTypeName, getUnitName, strongestMoveId } from "@pokemon-tactic/data";
 import type {
   InfoPanelBadge,
   InfoPanelBadgeVariant,
@@ -510,7 +510,7 @@ export function buildInfoPanelView(
       };
 
   return {
-    name: getPokemonName(pokemon.definitionId, language),
+    name: getUnitName(pokemon, language),
     level: pokemon.level,
     gender: genderOf(pokemon.gender),
     hpCurrent: pokemon.currentHp,

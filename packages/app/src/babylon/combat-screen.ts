@@ -12,7 +12,7 @@ import {
   profileForDifficulty,
   resolveAiDifficulty,
 } from "@pokemon-tactic/core";
-import { getMoveName, getPokemonName, localizedText } from "@pokemon-tactic/data";
+import { getMoveName, getUnitName, localizedText } from "@pokemon-tactic/data";
 import {
   deriveAiSeedsBySeat,
   ONLINE_PLACEMENT_WINDOW_MS,
@@ -60,6 +60,7 @@ import {
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
 import { readAdventureOutcome } from "../adventure/campaign/adventure-combat";
+import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
   abandonBattleTelemetry,
@@ -439,10 +440,11 @@ async function mountPlacement(
       `format "${setup.formatKey}" introuvable sur la carte "${mapUrl}" : les pairs ne jouent pas la même chose`,
     );
   }
-  const format = requestedFormat ?? loaded.map.formats[0];
-  if (!format) {
+  const mapFormat = requestedFormat ?? loaded.map.formats[0];
+  if (!mapFormat) {
     throw new Error(`Map "${mapUrl}" has no formats`);
   }
+  const format = setup.adventure === undefined ? mapFormat : closeSpawnZones(mapFormat, loaded.map);
   /*
    * `battle_started` part ICI, au même endroit que le seed (plan 196, décision #857).
    *
@@ -844,7 +846,7 @@ export function runBattle(options: {
   // is read at each call, never captured: it can change mid-combat (plan 221).
   const pokemonNameOf = (id: string): string => {
     const pokemon = battle.state.pokemon.get(id);
-    return pokemon ? getPokemonName(pokemon.definitionId, getLanguage()) : id;
+    return pokemon ? getUnitName(pokemon, getLanguage()) : id;
   };
   const abilityNameOf = (id: string): string | null =>
     battle.abilityRegistry.get(id)?.name[getLanguage()] ?? null;

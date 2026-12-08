@@ -24,6 +24,7 @@ export {
   getMoveName,
   getPokemonName,
   getTypeName,
+  getUnitName,
   localizedText,
 } from "./i18n/index";
 export { itemHandlers } from "./items/item-definitions";

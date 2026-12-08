@@ -56,6 +56,7 @@ export interface AdventureCombatContext {
   natures: Record<string, Nature>;
   currentHp: Record<string, number>;
   trainerIds: string[];
+  trainerNames: Record<string, string>;
   catchRates: Record<string, number>;
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
@@ -173,6 +174,7 @@ export function buildAdventureCombat(
     natures: {},
     currentHp: {},
     trainerIds: [],
+    trainerNames: {},
     catchRates: {},
     playerUids: {},
   };
@@ -192,6 +194,7 @@ export function buildAdventureCombat(
   const highestPlayerLevel = Math.max(1, ...deployed.map((pokemon) => pokemon.level));
   if (playerTrainerId !== undefined) {
     context.trainerIds.push(playerTrainerId);
+    context.trainerNames[playerTrainerId] = save.playerName;
     context.levels[playerTrainerId] = highestPlayerLevel;
   }
 
@@ -212,6 +215,7 @@ export function buildAdventureCombat(
     const foeTrainerId = foeIds.at(-1);
     if (foeTrainerId !== undefined) {
       context.trainerIds.push(foeTrainerId);
+      context.trainerNames[foeTrainerId] = trainer.name;
       context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
     }
     // Sacs adverses finis : 2 Potions pour les champions et le rival hors du labo, rien ailleurs.
