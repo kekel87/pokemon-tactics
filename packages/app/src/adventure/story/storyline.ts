@@ -152,6 +152,28 @@ export function nextGymOpponent(save: AdventureSave, townId: string): AdventureT
 }
 
 /** Dresseurs de route ou de la Team Rocket postés sur ce nœud et pas encore battus. */
+/** Revanches (plan 259) : après la Ligue, un dresseur de route battu revient plus fort. */
+const REMATCH_LEVEL_GAIN = 25;
+const REMATCH_MIN_LEVEL = 40;
+
+export function rematchLevel(level: number): number {
+  return Math.max(REMATCH_MIN_LEVEL, level + REMATCH_LEVEL_GAIN);
+}
+
+/** Les dresseurs de route déjà battus qui attendent leur revanche ici, une fois la Ligue gagnée. */
+export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
+  if (!hasFlag(save, Flag.HallOfFame)) {
+    return [];
+  }
+  return KANTO_TRAINERS.filter(
+    (trainer) =>
+      trainer.nodeId === nodeId &&
+      trainer.site === undefined &&
+      trainer.kind === "route" &&
+      defeated(save, trainer.id),
+  );
+}
+
 export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
   // Les élèves d'une Arène se défient par l'action « Arène », pas en arrivant en ville.
   if (gymLineup(nodeId).length > 0) {

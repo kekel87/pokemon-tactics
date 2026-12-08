@@ -56,6 +56,7 @@ import {
   nextSiteOpponent,
   pendingTrainers,
   questAt,
+  rematchTrainers,
   rivalAt,
   rollWildFoes,
   STARTERS,
@@ -482,13 +483,18 @@ export class AdventureDirector {
     });
   }
 
-  private async challenge(trainer: AdventureTrainer, nodeId: string, key: StoryKey): Promise<void> {
+  private async challenge(
+    trainer: AdventureTrainer,
+    nodeId: string,
+    key: StoryKey,
+    rematch = false,
+  ): Promise<void> {
     await this.host.dialogue.say({
       portrait: portraitOf(trainer),
       name: trainer.name,
       text: story(key, { trainer: trainer.name }),
     });
-    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id });
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id, rematch });
   }
 
   private async fightIfAble(encounter: AdventureEncounter): Promise<void> {
@@ -561,6 +567,12 @@ export class AdventureDirector {
       items.push({
         label: story("menu.challenge", { trainer: trainer.name }),
         run: () => void this.scene(() => this.challenge(trainer, node.id, "trainer.challenge")),
+      });
+    }
+    for (const trainer of rematchTrainers(save, node.id)) {
+      items.push({
+        label: story("menu.rematch", { trainer: trainer.name }),
+        run: () => void this.scene(() => this.challenge(trainer, node.id, "trainer.rematch", true)),
       });
     }
     return items;

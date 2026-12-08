@@ -31,7 +31,7 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
-import { BADGE_OF_LEADER, Flag } from "../story/storyline";
+import { BADGE_OF_LEADER, Flag, rematchLevel } from "../story/storyline";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -52,7 +52,8 @@ export interface WildFoe {
 
 export type AdventureEncounter =
   | { kind: "wild"; nodeId: string; foes: WildFoe[] }
-  | { kind: "trainer"; nodeId: string; trainerId: string };
+  /** `rematch` : la revanche d'après la Ligue, l'équipe du dresseur relevée de niveau. */
+  | { kind: "trainer"; nodeId: string; trainerId: string; rematch?: boolean };
 
 /** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
 export interface AdventureCombatContext {
@@ -194,7 +195,10 @@ export function buildAdventureCombat(
   const foes: WildFoe[] =
     encounter.kind === "wild"
       ? encounter.foes
-      : (trainer?.team ?? []).map((member) => ({ species: member.species, level: member.level }));
+      : (trainer?.team ?? []).map((member) => ({
+          species: member.species,
+          level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
+        }));
   const deployed = deployedTeam(save, foes.length, wild);
   const tutorial = isTutorialTrainer(trainer);
   const movesFor = (moveIds: readonly string[]): string[] =>
@@ -461,8 +465,10 @@ export function applyAdventureOutcome(
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
       const trainer = trainerById(outcome.encounter.trainerId);
-      if (!save.defeatedTrainers.includes(trainer.id)) {
-        save.defeatedTrainers.push(trainer.id);
+      if (!save.defeatedTrainers.includes(trainer.id) || outcome.encounter.rematch === true) {
+        if (!save.defeatedTrainers.includes(trainer.id)) {
+          save.defeatedTrainers.push(trainer.id);
+        }
         save.money += trainer.reward;
         lines.push({ kind: "money", amount: trainer.reward });
       }

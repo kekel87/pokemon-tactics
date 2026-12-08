@@ -37,7 +37,7 @@ Michaël ».
 | Parc Safari | Rencontres du parc (existant) ; ses règles (cailloux, appâts) écartées | Rencontres seules |
 | Repousse, Corde Sortie | Les rencontres sont déjà volontaires, le voyage est libre | Écarté |
 | Vélo, Piste Cyclable | Le voyage est sur la carte, sans vitesse | Écarté |
-| Dresseurs qui veulent recombattre | Revanche plus forte après la Ligue | Plus tard |
+| Dresseurs qui veulent recombattre | Revanche plus forte après la Ligue, par l'action « Revanche » du lieu | Fait, à valider |
 | Objets cachés | Pas d'exploration fine sur la carte du monde | Écarté |
 
 ## Trame, dans l'ordre du jeu
@@ -131,6 +131,9 @@ Michaël ».
     - en 2560 px, l'en-tête et la légende de la carte restent petits, les panneaux sont à l'échelle de
       l'écran : un cran de `--wm-scale` de plus au-delà de 1920 px est à essayer à l'œil ;
     - les nombres du script suivent la langue (« 15 000 ₽ ») ; les CS partagent une seule icône.
+20. Revanches : après le Hall d'Honneur, chaque dresseur de route déjà battu propose « Revanche » sur son
+    lieu, sans limite. Ses Pokémon gagnent 25 niveaux, au moins 40 ; chaque victoire paie sa récompense
+    d'origine. Les dresseurs des Arènes, des lieux à étapes et le rival ne reviennent pas.
 
 ## À recetter
 
@@ -159,6 +162,8 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
     Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
 13. Pokédex : n'importe quelle sauvegarde, Sac : « Pokédex : N vus, M capturés sur 151 » ; un combat
     sauvage contre une espèce nouvelle augmente « vus », une capture ou une évolution « capturés ».
+14. Revanches : `apres-ligue`, aller sur la Route 24, menu du lieu : « Revanche : <dresseur> », combat
+    contre des Pokémon de niveau 40 et plus, la récompense est payée à chaque victoire.
 
 ## Avancement
 

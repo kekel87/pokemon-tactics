@@ -21,6 +21,7 @@ import {
   nextSiteOpponent,
   pendingTrainers,
   questAt,
+  rematchLevel,
   rivalAt,
   rollWildFoes,
   STARTERS,
@@ -171,6 +172,11 @@ describe("storyline", () => {
       save.flags.push(giftFlag(lapras));
     }
     expect(giftsAt(save, "saffron-city").map((gift) => gift.id)).toEqual(["fighting-dojo"]);
+  });
+
+  it("raises a rematch to at least level 40, 25 levels above the first battle", () => {
+    expect(rematchLevel(5)).toBe(40);
+    expect(rematchLevel(30)).toBe(55);
   });
 
   it("offers Mewtwo once, and only after the Hall of Fame", () => {

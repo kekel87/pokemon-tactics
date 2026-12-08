@@ -8,7 +8,7 @@ import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
 import { story } from "./story-text";
-import { Flag, KeyItem, siteLineup } from "./storyline";
+import { Flag, KeyItem, rematchTrainers, siteLineup } from "./storyline";
 
 const flush = async (): Promise<void> => {
   for (let index = 0; index < 20; index++) {
@@ -151,5 +151,21 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     expect(save.box[0]?.level).toBe(25);
     expect(said.at(-1)).toBe(story("gift.toBox", { pokemon: "Évoli" }));
     await expect(runAction(director, "celadon-city", story("gift.eevee.place"))).rejects.toThrow();
+  });
+
+  it("offers a stronger rematch to route trainers after the League, and pays again", async () => {
+    start("apres-ligue");
+    const { director, fights } = harness();
+    const trainer = rematchTrainers(requireAdventure(), "route-24-1")[0];
+    if (trainer === undefined) {
+      throw new Error("no rematch on route 24");
+    }
+    const money = requireAdventure().money;
+
+    await runAction(director, "route-24-1", story("menu.rematch", { trainer: trainer.name }));
+    await finish(director, fights.at(-1), true);
+
+    expect(fights.at(-1)).toMatchObject({ kind: "trainer", trainerId: trainer.id, rematch: true });
+    expect(requireAdventure().money).toBe(money + trainer.reward);
   });
 });
