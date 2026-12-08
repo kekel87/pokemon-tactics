@@ -3978,6 +3978,7 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
     const events: BattleEvent[] = [];
+    let captured: PokemonInstance | null = null;
     if (action.kind === ActionKind.UseItem) {
       const itemEvents = applyAdventureItem(this.state, trainer, action.itemId, action.targetId);
       if (itemEvents === null) {
@@ -3996,8 +3997,8 @@ export class BattleEngine {
         return { success: false, events: [], error: ActionError.InvalidAction };
       }
       events.push(...thrown.events);
-      if (thrown.captured !== null) {
-        const captured = thrown.captured;
+      captured = thrown.captured;
+      if (captured !== null) {
         captured.currentHp = 0;
         this.grid.setOccupant(captured.position, null);
       }
@@ -4005,9 +4006,8 @@ export class BattleEngine {
     for (const event of events) {
       this.emit(event);
     }
-    const captured = this.state.adventure?.capturedIds.at(-1);
-    if (action.kind === ActionKind.ThrowBall && captured === action.targetId) {
-      this.handleKo(captured, events);
+    if (captured !== null) {
+      this.handleKo(captured.id, events);
     }
     this.turnState.hasActed = true;
     // Un objet ou une ball engage le tour : le déplacement d'avant ne s'annule plus.
