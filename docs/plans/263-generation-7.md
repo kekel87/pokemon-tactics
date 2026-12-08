@@ -321,10 +321,81 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
 | Lot B (44 espèces) | 185,6 Mo (+11,0 Mo) |
 | Lot C1 | 185,6 Mo (inchangé) |
 | Lot D | 185,6 Mo (inchangé) |
+| Lot F | 185,6 Mo (inchangé) |
 
 ## À valider par Michaël
 
+1. Espèces sans sprite PMDCollab, absentes du roster : Piclairon, Lampignon, Gouroutan (lot A), Argouste
+   (lot B). Défaut : les laisser absentes, comme Némélios en 6G.
+2. Hors périmètre, comme demandé : capacités Z, formes spéciales des Ultra-Chimères et de Necrozma,
+   Totems. Cosmog (2 capacités) et Cosmovum (3) restent sous le seuil de 4 (lot E, non fait).
+3. Talents sans effet (marqueurs, description « Sans effet pour l'instant ») : Banc (forme Banc de
+   Froussardine), Système Alpha (type de Silvallié), Escampette et Repli Tactique (changement de Pokémon),
+   Filature (frappe un Pokémon qui entre), Danseuse et Receveur (copie), Corps Coloré et Prestance Royale
+   (priorité, absente du jeu). Défaut : marqueurs, à revoir avec les formes (lot E).
+4. Lectures tactiques choisies : Batterie et les auras de Plus à 2 cases ; Animacœur à chaque K.O. du
+   terrain ; Créa-* posent le champ autour du porteur au début du combat, même zone que la capacité ;
+   Fantômasque suit la règle 8G (1/8 des PV) ; Prioguérison devient un temps de charge ×0,5 des soins ;
+   Bouclier-Carcan garde seulement l'immunité au-dessus de la moitié des PV (pas de forme Noyau).
+   Défaut : garder ces lectures.
+5. Objets : seul l'Orbe Frousse est codé. Les 4 Nectars (formes de Plumeline) et les 17 ROM (type de
+   Silvallié et de Multi-Attaque) dépendent de formes ou d'une capacité absentes : non ajoutés. Défaut :
+   les faire avec le lot E.
+6. Capacités : Ire de la Nature à portée 3 (canon : moitié des PV) ; Vibrécaille en cône de 2 ;
+   Canon Floral et Laser Prisme en rayon de 5. Défaut : garder.
+
 ## À recetter
+
+Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
+talents et objets connus). Port du worktree : 5231.
+
+### Lot A (38 espèces)
+
+- A1. `pnpm dev`, constructeur d'équipe : les espèces d'Alola apparaissent (Brindibou, Flamiaou, Otaquin,
+  Gouroutan absent), portrait et nom FR.
+- A2. Combat Alola : `pnpm dev:sandbox '{"pokemon":"decidueye","moves":["leaf-blade","shadow-ball"],"dummyPokemon":"incineroar"}'`
+
+### Lot B (29 talents, 44 espèces)
+
+- B1. Aquabulle : Tarenbulle, Surf ×2. `pnpm dev:sandbox '{"pokemon":"araquanid","moves":["surf","bug-bite"],"dummyPokemon":"dummy"}'`
+- B2. Boule de Poils : Chelours encaisse deux fois moins de Charge, deux fois plus de Flammèche. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle","ember"],"dummyPokemon":"bewear"}'`
+- B3. Expert Acier : Sinistrail, Luminocanon ×1,5. `pnpm dev:sandbox '{"pokemon":"dhelmise","moves":["flash-cannon","shadow-ball"],"dummyPokemon":"dummy"}'`
+- B4. Cruauté : Prédastérie, Charge sur un mannequin empoisonné est toujours critique. `pnpm dev:sandbox '{"pokemon":"toxapex","moves":["tackle","toxic"],"dummyPokemon":"dummy","dummyStatus":"poisoned"}'`
+- B5. Corrosion : Tritox empoisonne un type Acier avec Toxik. `pnpm dev:sandbox '{"pokemon":"salandit","moves":["toxic","ember"],"dummyPokemon":"magearna"}'`
+- B6. Créa-Élec : au début du combat, Champ Électrifié autour de Tokorico. `pnpm dev:sandbox '{"pokemon":"tapu-koko","moves":["thunderbolt"],"dummyPokemon":"dummy"}'`
+- B7. Créa-Psy, Créa-Herbe, Créa-Brume : même chose avec Tokopiyon, Tokotoro, Tokopisco. `pnpm dev:sandbox '{"pokemon":"tapu-lele","moves":["psychic"],"dummyPokemon":"tapu-fini"}'`
+- B8. Boost Chimère : Zéroïd met K.O. le mannequin à 10 % et gagne +1 à sa meilleure stat. `pnpm dev:sandbox '{"pokemon":"nihilego","moves":["sludge-bomb"],"dummyPokemon":"dummy","dummyHp":10}'`
+- B9. Sable Humide : Trépassable touché par Pistolet à O gagne Déf. +2. `pnpm dev:sandbox '{"pokemon":"primarina","moves":["water-gun"],"dummyPokemon":"palossand"}'`
+- B10. Folle Furie : Draïeul passe sous la moitié de ses PV et gagne Atq. Spé. +1. `pnpm dev:sandbox '{"pokemon":"bewear","moves":["tackle"],"dummyPokemon":"drampa","dummyHp":55}'`
+- B11. Expuls'Organes : Concombaffe à 5 % mis K.O. rend ses PV restants à l'attaquant. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle"],"dummyPokemon":"pyukumuku","dummyHp":5}'`
+- B12. Hypersommeil : Spore sur Dodoala échoue. `pnpm dev:sandbox '{"pokemon":"breloom","moves":["spore"],"dummyPokemon":"komala"}'`
+- B13. Bouclier-Carcan : Spore échoue sur Météno plein, réussit à 40 %. `pnpm dev:sandbox '{"pokemon":"breloom","moves":["spore"],"dummyPokemon":"minior","dummyHp":40}'`
+- B14. Fantômasque : le premier coup sur Mimiqui ne coûte que 1/8 de ses PV, le second porte. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle"],"dummyPokemon":"mimikyu"}'`
+- B15. Animacœur : Magearna gagne Atq. Spé. +1 au K.O. du mannequin. `pnpm dev:sandbox '{"pokemon":"magearna","moves":["flash-cannon"],"dummyPokemon":"dummy","dummyHp":5}'`
+- B16. Prisme-Armure, Spectro-Bouclier, Métallo-Garde : Lunala à PV pleins encaisse deux fois moins, même contre Brise Moule. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle"],"playerAbility":"mold-breaker","dummyPokemon":"lunala"}'`
+- B17. Batterie : demande un combat d'équipe (Chrysapile à 2 cases d'un allié qui lance une capacité spéciale), pas la sandbox.
+
+### Lot C1 (9 capacités)
+
+- C1. Ire de la Nature : la cible perd la moitié de ses PV, portée 3. `pnpm dev:sandbox '{"pokemon":"tapu-koko","moves":["natures-madness"],"dummyPokemon":"dummy"}'`
+- C2. Poing Boost (+1 Atq.) et Vif Roc (ruée). `pnpm dev:sandbox '{"pokemon":"lycanroc","moves":["accelerock","power-up-punch"],"dummyPokemon":"dummy"}'`
+- C3. Botte Sucrette : -1 Atq. à la cible. `pnpm dev:sandbox '{"pokemon":"tsareena","moves":["trop-kick"],"dummyPokemon":"dummy"}'`
+- C4. Canon Floral : rayon de 5, Atq. Spé. -2 au lanceur. `pnpm dev:sandbox '{"pokemon":"magearna","moves":["fleur-cannon"],"dummyPokemon":"dummy"}'`
+- C5. Électrikipik : peur à 30 %. `pnpm dev:sandbox '{"pokemon":"togedemaru","moves":["zing-zap"],"dummyPokemon":"dummy"}'`
+- C6. Laser Prisme : rayon de 5, recharge au tour suivant. `pnpm dev:sandbox '{"pokemon":"necrozma","moves":["prismatic-laser"],"dummyPokemon":"dummy"}'`
+- C7. Soin Floral : soigne la moitié des PV du mannequin à 30 %. `pnpm dev:sandbox '{"pokemon":"comfey","moves":["floral-healing"],"dummyPokemon":"dummy","dummyHp":30}'`
+- C8. Vibrécaille : cône devant, Déf. -1 au lanceur. `pnpm dev:sandbox '{"pokemon":"kommo-o","moves":["clanging-scales"],"dummyPokemon":"dummy"}'`
+
+### Lot D (5 talents)
+
+- D1. Hydrata-Son : Oratoria, Mégaphone devient Eau et touche un Spectre. `pnpm dev:sandbox '{"pokemon":"primarina","moves":["hyper-voice"],"playerAbility":"liquid-voice","dummyPokemon":"mimikyu"}'`
+- D2. Longue Portée : Archéduc frappe Charge contre Peau Dure sans perdre de PV. `pnpm dev:sandbox '{"pokemon":"decidueye","moves":["tackle"],"playerAbility":"long-reach","dummyPokemon":"dummy","dummyAbility":"rough-skin"}'`
+- D3. Endurance : Bourrinos gagne Déf. +1 à chaque coup. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["ember"],"dummyPokemon":"mudsdale","dummyAbility":"stamina"}'`
+- D4. Prioguérison : Guérilande, le temps de charge de Soin Floral est divisé par deux (aperçu de la jauge). `pnpm dev:sandbox '{"pokemon":"comfey","moves":["floral-healing","moonblast"],"playerAbility":"triage","dummyPokemon":"dummy","dummyHp":30}'`
+
+### Lot F (1 objet)
+
+- F1. Orbe Frousse : le mannequin qui la tient, intimidé par Félinferno, gagne Vit. +1 et la consomme. `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle"],"playerAbility":"intimidate","dummyPokemon":"dummy","dummyHeldItem":"adrenaline-orb"}'`
 
 ## Critères de fin (par lot)
 
@@ -345,3 +416,6 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
   Floral, Vibrécaille, Vif Roc ; 9 fichiers `core/src/battle/moves/<id>.test.ts` (25 tests). `/ci-gate fast` vert.
 - Lot D : Hydrata-Son, Longue Portée, Endurance, Prioguérison (temps de charge ×0,5 des soins), Prestance
   Royale en marqueur. Test `plan-263-lot-d.integration.test.ts` (5). `/ci-gate fast` vert.
+- Lot F : Orbe Frousse (nouveau crochet `onIntimidated`, déclenché même si la baisse est bloquée), icône
+  ajoutée à `item-icons.png`. Nectars et ROM non faits (voir « À valider »). Test
+  `plan-263-lot-f.integration.test.ts` (3). `/ci-gate fast` vert.

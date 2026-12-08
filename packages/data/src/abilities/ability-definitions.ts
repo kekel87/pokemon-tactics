@@ -16,10 +16,12 @@ import {
   applyTypeOverride,
   BattleEventType,
   Category,
+  consumeHeldItem,
   EffectKind,
   effectiveAbilityId,
   isHeldItemLocked,
   effectiveCombatStats,
+  effectiveHeldItem,
   FieldTerrain,
   isImmuneToStatusByType,
   isMajorStatus,
@@ -314,7 +316,29 @@ function intimidateTarget(
     stages: -1,
   });
   events.push(...dropEvents);
+  intimidationItemReaction(context, target, events);
   return { statChangeApplied: actualChange < 0, retaliation };
+}
+
+/**
+ * Orbe Frousse (adrenaline-orb): the holder reacts to an Intimidation that reached its stat drop,
+ * landed or blocked (Showdown: blocked by Hyper Cutter still counts), unless the Pokémon is immune to
+ * the Intimidation itself.
+ */
+function intimidationItemReaction(
+  context: AuraCheckContext,
+  target: PokemonInstance,
+  events: BattleEvent[],
+): void {
+  const item = effectiveHeldItem(context.state, target, context.itemRegistry);
+  if (item?.onIntimidated === undefined) {
+    return;
+  }
+  const result = item.onIntimidated(target);
+  events.push(...result.events);
+  if (result.consumeItem) {
+    consumeHeldItem(target, { isBerry: item.isBerry });
+  }
 }
 
 const intimidate: AbilityHandler = {
