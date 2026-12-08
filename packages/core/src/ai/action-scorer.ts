@@ -248,10 +248,10 @@ function scoreTrainerMove(
   if (destination === undefined) {
     return 0;
   }
-  const distanceTo = (other: PokemonInstance, from: { x: number; y: number }) =>
-    Math.abs(other.position.x - from.x) + Math.abs(other.position.y - from.y);
   const nearest = (list: PokemonInstance[], from: { x: number; y: number }) =>
-    list.length === 0 ? 0 : Math.min(...list.map((other) => distanceTo(other, from)));
+    list.length === 0
+      ? 0
+      : Math.min(...list.map((other) => manhattanDistance(other.position, from)));
   const allyGain = nearest(allies, trainer.position) - nearest(allies, destination);
   const enemyGain = nearest(enemies, destination) - nearest(enemies, trainer.position);
   return Math.min(allyGain, 3) + enemyGain * 1.5;

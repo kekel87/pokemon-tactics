@@ -38,6 +38,7 @@ import {
   Weather,
 } from "@pokemon-tactic/core";
 import {
+  BALL_SHAKE_MS,
   BattleOutcomeKind,
   getTeamColorByPlayerId,
   MoveEffectForm,
@@ -332,7 +333,6 @@ function itemFamily(itemId: string): TrainerItemFamily | null {
 }
 
 /** Durée d'une secousse de ball : le sprite clignote une fois par secousse (plan 255). */
-const BALL_SHAKE_MS = 320;
 /** Le temps entre deux secousses de la ball posée (plan 258). */
 const BALL_SHAKE_PAUSE_MS = 280;
 

@@ -29,6 +29,9 @@ export interface BallThrowPlayback {
   dispose(): void;
 }
 
+/** One shake of a settled ball, in ms: the renderer animates it, the orchestrator times the flash on it. */
+export const BALL_SHAKE_MS = 320;
+
 /** A ball throw that plays nothing: a renderer without one, a missing Pokémon. */
 export const SETTLED_BALL_THROW: BallThrowPlayback = {
   landed: Promise.resolve(),

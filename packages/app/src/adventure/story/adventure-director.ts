@@ -23,6 +23,7 @@ import {
   canFight,
   evolveWithItem,
   healTeam,
+  isTutorialTrainer,
   type OutcomeLine,
   trainerById,
 } from "../campaign/adventure-combat";
@@ -374,7 +375,7 @@ export class AdventureDirector {
 
   private async afterTrainer(trainerId: string, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
-    if (trainerId.startsWith("rival-oaks-lab")) {
+    if (isTutorialTrainer(trainerById(trainerId))) {
       await dialogue.sayAll([
         this.blue(won ? "blue.wonLab" : "blue.lostLab"),
         this.oak("oak.afterLab"),
@@ -384,7 +385,7 @@ export class AdventureDirector {
     const trainer = trainerById(trainerId);
     if (trainer?.kind === "champion") {
       await dialogue.say(this.blue(won ? "champion.won" : "rival.lost"));
-    } else if (trainerId.startsWith("rival-")) {
+    } else if (trainer?.kind === "rival") {
       await dialogue.say(this.blue(won ? "rival.won" : "rival.lost"));
     } else if (won && trainer !== undefined) {
       const line = leaderLine(trainerId, "won");

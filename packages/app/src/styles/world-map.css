@@ -28,9 +28,14 @@
     }
   }
 
-  /* Pendant un dialogue, la carte s'efface un peu derrière la boîte. */
-  .wm-stage:has(.adv-dialogue:not([hidden])) .wm-canvas {
-    filter: brightness(0.6);
+  /* Pendant un dialogue, la carte s'efface un peu derrière la boîte : un voile, pas un filtre sur le
+     canvas, qui se redessine à chaque image. */
+  .wm-ui:has(> .adv-dialogue:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-dialogue-dim);
+    pointer-events: none;
   }
 
   /* La légende des contrôles de la carte se range : la boîte la recouvrait sur un petit écran. */

@@ -144,7 +144,7 @@ export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolea
 }
 
 /** Le combat du labo : le premier de l'Aventure, qui sert de tutoriel. */
-function isTutorialTrainer(trainer: ReturnType<typeof trainerById> | null): boolean {
+export function isTutorialTrainer(trainer: ReturnType<typeof trainerById> | null): boolean {
   return trainer?.kind === "rival" && trainer.nodeId === "pallet-town";
 }
 
@@ -456,7 +456,7 @@ export function applyAdventureOutcome(
   }
   if (
     outcome.encounter.kind === "trainer" &&
-    outcome.encounter.trainerId.startsWith("rival-oaks-lab")
+    isTutorialTrainer(trainerById(outcome.encounter.trainerId))
   ) {
     setFlag(save, Flag.IntroDone);
     healTeam(save);

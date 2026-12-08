@@ -1,4 +1,5 @@
 import { type AtlasFrame, getResolvedAtlas, hasSprite } from "@pokemon-tactic/view-core";
+import { loadImage } from "./load-world-map-atlas";
 
 /** Les animations de repos essayées dans l'ordre, face au joueur. */
 const RESTING = ["Idle", "FlyingIdle", "Hover", "Walk"] as const;
@@ -11,15 +12,6 @@ function firstRestingFrame(frames: Readonly<Record<string, AtlasFrame>>): AtlasF
     }
   }
   return undefined;
-}
-
-function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`Image not loaded: ${url}`));
-    image.src = url;
-  });
 }
 
 /**

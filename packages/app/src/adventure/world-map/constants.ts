@@ -71,6 +71,8 @@ export const WORLD_MAP_TOWN_DOT_COLOR = "#f08830";
 /** Lieu encore fermé par la trame de l'Aventure : grisé et pâli. */
 export const WORLD_MAP_LOCKED_FILTER = "grayscale(1) brightness(0.75)";
 export const WORLD_MAP_LOCKED_ALPHA = 0.55;
+/** Le rond orange d'une ville, passé par `WORLD_MAP_LOCKED_FILTER` (gris de sa luminance, × 0,75). */
+export const WORLD_MAP_LOCKED_TOWN_DOT_COLOR = "#727272";
 /** Le « ! » de la prochaine étape de la trame : bulle claire, signe d'encre. */
 export const WORLD_MAP_QUEST_BUBBLE_COLOR = "#ffe14d";
 export const WORLD_MAP_REACH_COLOR = "#f8d030";

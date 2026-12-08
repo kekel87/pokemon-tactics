@@ -16,7 +16,11 @@ import type {
   ScreenDirection,
   TilePointerSource,
 } from "@pokemon-tactic/render-ports";
-import { SETTLED_BALL_THROW, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
+import {
+  BALL_SHAKE_MS,
+  SETTLED_BALL_THROW,
+  SETTLED_MOVE_EFFECT,
+} from "@pokemon-tactic/render-ports";
 import {
   combatClock,
   FLYING_GLIDE_CANDIDATES,
@@ -42,7 +46,6 @@ import {
   BABYLON_BALL_FLIGHT_MS,
   BABYLON_BALL_HAND_HEIGHT,
   BABYLON_BALL_REST_HEIGHT,
-  BABYLON_BALL_SHAKE_MS,
   BABYLON_BALL_SHAKE_OFFSET,
   BABYLON_BALL_SIZE,
   BABYLON_CLEAR_COLOR,
@@ -249,7 +252,7 @@ function throwBall(
       return;
     }
     shakeElapsed += delta;
-    const progress = Math.min(1, shakeElapsed / BABYLON_BALL_SHAKE_MS);
+    const progress = Math.min(1, shakeElapsed / BALL_SHAKE_MS);
     const swing = Math.sin(progress * Math.PI * 2) * BABYLON_BALL_SHAKE_OFFSET;
     plane.mesh.position.copyFrom(end.add(sideways().scale(swing)));
     if (progress >= 1) {

@@ -11,7 +11,7 @@ export interface LoadedWorldMapAtlas {
   names(prefix: string): string[];
 }
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
+export async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.src = url;
   await image.decode();

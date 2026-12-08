@@ -68,6 +68,7 @@ import {
   WORLD_MAP_LABEL_TEXT_COLOR,
   WORLD_MAP_LOCKED_ALPHA,
   WORLD_MAP_LOCKED_FILTER,
+  WORLD_MAP_LOCKED_TOWN_DOT_COLOR,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
   WORLD_MAP_QUEST_BUBBLE_COLOR,
@@ -376,6 +377,10 @@ export class WorldMapRenderer {
   private hitBoxes: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
   private readonly tintCanvas = document.createElement("canvas");
+  /** Copies grisées des icônes et des ronds verrouillés, faites une fois : un filtre par image coûte cher. */
+  private readonly grayCache = new Map<CanvasImageSource | string, HTMLCanvasElement>();
+  /** Vrai le temps de dessiner un lieu verrouillé (`dimIfLocked`). */
+  private drawingLocked = false;
   private readonly inkCache = new Map<string, InkRows>();
   private origin: WorldMapOrigin = { offsetX: 0, offsetY: 0, scale: 1 };
   private view: WorldMapView = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -524,7 +529,11 @@ export class WorldMapRenderer {
   ): void {
     const frameWidth = rect.w / rect.frames;
     const context = this.context;
-    const source = tint ? this.tinted(rect, frame, frameWidth, tint) : null;
+    const source = this.drawingLocked
+      ? this.grayFrame(rect, frame, frameWidth)
+      : tint
+        ? this.tinted(rect, frame, frameWidth, tint)
+        : null;
     context.save();
     context.translate(Math.round(screenX), Math.round(screenY));
     if (flip) {
@@ -546,6 +555,46 @@ export class WorldMapRenderer {
       Math.round(rect.h * scale),
     );
     context.restore();
+  }
+
+  /** L'image `frame` de `rect`, grisée une fois pour toutes. */
+  private grayFrame(rect: WorldMapAtlasRect, frame: number, frameWidth: number): HTMLCanvasElement {
+    const key = `${rect.x},${rect.y},${frame}`;
+    return this.gray(key, frameWidth, rect.h, (context) =>
+      context.drawImage(
+        this.atlas.image,
+        rect.x + frame * frameWidth,
+        rect.y,
+        frameWidth,
+        rect.h,
+        0,
+        0,
+        frameWidth,
+        rect.h,
+      ),
+    );
+  }
+
+  private gray(
+    key: CanvasImageSource | string,
+    width: number,
+    height: number,
+    paint: (context: CanvasRenderingContext2D) => void,
+  ): HTMLCanvasElement {
+    const cached = this.grayCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.filter = WORLD_MAP_LOCKED_FILTER;
+      paint(context);
+    }
+    this.grayCache.set(key, canvas);
+    return canvas;
   }
 
   /**
@@ -620,6 +669,8 @@ export class WorldMapRenderer {
   private stepDot(node: StepNode): HTMLCanvasElement {
     const scale = this.spriteScale;
     if (this.stepDots?.scale !== scale) {
+      // Les ronds grisés de l'ancienne échelle ne servent plus.
+      this.grayCache.clear();
       this.stepDots = {
         scale,
         land: bakeStepDot(scale / 2, WORLD_MAP_STEP_LAND_COLOR),
@@ -897,14 +948,22 @@ export class WorldMapRenderer {
       const [screenX, screenY] = this.screen(node.x, node.y);
       this.dimIfLocked(frame, node.id, () => {
         if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
-          const dot = this.stepDot(node);
+          const color = this.stepDot(node);
+          const dot = this.drawingLocked
+            ? this.gray(color, color.width, color.height, (context) =>
+                context.drawImage(color, 0, 0),
+              )
+            : color;
           context.drawImage(
             dot,
             Math.round(screenX - dot.width / 2),
             Math.round(screenY - dot.height / 2),
           );
         } else if (node.kind === WorldMapNodeKind.Town) {
-          this.dot(screenX, screenY, 4 * unit, WORLD_MAP_TOWN_DOT_COLOR, 1.6 * unit);
+          const fill = this.drawingLocked
+            ? WORLD_MAP_LOCKED_TOWN_DOT_COLOR
+            : WORLD_MAP_TOWN_DOT_COLOR;
+          this.dot(screenX, screenY, 4 * unit, fill, 1.6 * unit);
         }
       });
     }
@@ -949,9 +1008,10 @@ export class WorldMapRenderer {
     }
     const context = this.context;
     context.save();
-    context.filter = WORLD_MAP_LOCKED_FILTER;
     context.globalAlpha = WORLD_MAP_LOCKED_ALPHA;
+    this.drawingLocked = true;
     draw();
+    this.drawingLocked = false;
     context.restore();
   }
 

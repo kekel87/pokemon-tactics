@@ -286,7 +286,6 @@ export const BABYLON_BALL_REST_HEIGHT = 0.16;
 /** Sommet de l'arc, au-dessus de la plus haute des deux extrémités. */
 export const BABYLON_BALL_ARC_PEAK = 1.1;
 export const BABYLON_BALL_FLIGHT_MS = 520;
-export const BABYLON_BALL_SHAKE_MS = 320;
 /** Écart latéral d'une secousse. */
 export const BABYLON_BALL_SHAKE_OFFSET = 0.07;
 

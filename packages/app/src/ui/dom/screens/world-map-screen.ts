@@ -122,6 +122,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       cleanups.push(() => scaleObserver.disconnect());
       const menu = new WorldMapActionMenu(ui);
       const dialogue = new DialogueBox(ui);
+      cleanups.push(() => dialogue.close());
       const hud = el("div", "adv-hud", "adventure-hud");
       const panels = new AdventurePanels(ui);
       const director = new AdventureDirector({

@@ -3,6 +3,7 @@ import {
   isTerrainPassable,
   type MapDefinition,
   type MapFormat,
+  manhattanDistance,
   type PlacementEntry,
   type Position,
 } from "@pokemon-tactic/core";
@@ -11,8 +12,6 @@ import {
 const REAR_REACH = 2;
 
 const keyOf = (position: Position) => `${position.x},${position.y}`;
-const distance = (from: Position, to: Position) =>
-  Math.abs(from.x - to.x) + Math.abs(from.y - to.y);
 const centerOf = (positions: readonly Position[]): Position => ({
   x: positions.reduce((sum, position) => sum + position.x, 0) / positions.length,
   y: positions.reduce((sum, position) => sum + position.y, 0) / positions.length,
@@ -65,11 +64,11 @@ export function placeTrainersAtRear(
         if (occupied.has(keyOf(position)) || !passable(position)) {
           continue;
         }
-        if (!own.some((cell) => distance(cell, position) <= REAR_REACH)) {
+        if (!own.some((cell) => manhattanDistance(cell, position) <= REAR_REACH)) {
           continue;
         }
         // Recul sur l'axe qui sépare les camps d'abord, puis proximité de son camp.
-        const score = depthBehind(position) * 100 - distance(position, ownCenter);
+        const score = depthBehind(position) * 100 - manhattanDistance(position, ownCenter);
         if (score > bestScore) {
           bestScore = score;
           best = position;

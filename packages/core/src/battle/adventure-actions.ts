@@ -13,11 +13,8 @@ import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { directionFromTo } from "../utils/direction";
+import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
-
-function distance(a: PokemonInstance, b: PokemonInstance): number {
-  return Math.abs(a.position.x - b.position.x) + Math.abs(a.position.y - b.position.y);
-}
 
 function bagOf(state: BattleState, playerId: string): Partial<Record<AdventureItemId, number>> {
   return state.adventure?.bags[playerId] ?? {};
@@ -65,7 +62,7 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
       if (effect.kind === "ball") {
         if (
           adventure.wildPlayerIds.includes(target.playerId) &&
-          distance(trainer, target) <= BALL_RANGE
+          manhattanDistance(trainer.position, target.position) <= BALL_RANGE
         ) {
           actions.push({
             kind: ActionKind.ThrowBall,
@@ -76,7 +73,7 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
         }
       } else if (
         target.playerId === trainer.playerId &&
-        distance(trainer, target) <= ITEM_RANGE &&
+        manhattanDistance(trainer.position, target.position) <= ITEM_RANGE &&
         itemHelps(itemId, target)
       ) {
         actions.push({
@@ -113,7 +110,7 @@ export function applyAdventureItem(
     !isAdventureItemId(itemId) ||
     target === undefined ||
     target.playerId !== trainer.playerId ||
-    distance(trainer, target) > ITEM_RANGE ||
+    manhattanDistance(trainer.position, target.position) > ITEM_RANGE ||
     !itemHelps(itemId, target) ||
     !spend(state, trainer.playerId, itemId)
   ) {
@@ -197,7 +194,7 @@ export function throwAdventureBall(
     target.currentHp <= 0 ||
     target.isTrainer === true ||
     !adventure.wildPlayerIds.includes(target.playerId) ||
-    distance(trainer, target) > BALL_RANGE
+    manhattanDistance(trainer.position, target.position) > BALL_RANGE
   ) {
     return null;
   }
