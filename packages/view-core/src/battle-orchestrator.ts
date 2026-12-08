@@ -2675,7 +2675,10 @@ export class BattleOrchestrator {
           this.playStrike(attack, strike);
         }
       }
-      this.feedback.report(event);
+      // Le verdict d'une ball (« Capturé ! ») s'annonce une fois la ball retombée, pas avant le lancer.
+      if (event.type !== BattleEventType.BallThrown) {
+        this.feedback.report(event);
+      }
       if (
         (event.type === BattleEventType.FieldGlobalPosted &&
           (event.kind === FieldGlobalKind.Gravity || event.kind === FieldGlobalKind.MagicRoom)) ||
@@ -2896,6 +2899,10 @@ export class BattleOrchestrator {
         await combatBeat(BATTLE_STEP_DELAY_MS);
       } else if (event.type === BattleEventType.BallThrown) {
         await this.playBallThrow(event);
+        if (this.disposed) {
+          return;
+        }
+        this.feedback.report(event);
       } else if (event.type === BattleEventType.TrainerReturned) {
         // Le dresseur à terre revient (plan 255) : comme une renaissance, à sa nouvelle case.
         this.faintsPlayed.delete(event.pokemonId);

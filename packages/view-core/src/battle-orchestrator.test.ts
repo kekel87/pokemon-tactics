@@ -2355,6 +2355,7 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
   it("throws a real ball that swallows the wild Pokémon, shakes, then lets it out", async () => {
     vi.useFakeTimers();
     const log: string[] = [];
+    let reportedBeforeLanding: string[] = [];
     const harness = trainerSetup([throwBall("poke-ball")], {
       adventureItemIconUrl: "poke-ball.png",
       submittedEvents: [
@@ -2376,7 +2377,10 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
               log.push("shake");
               return Promise.resolve();
             },
-            dispose: () => log.push("dispose"),
+            dispose: () => {
+              log.push("dispose");
+              reportedBeforeLanding = harness.reportedEvents.map((event) => event.type);
+            },
           };
         },
         setRemoved: (id, isRemoved) => log.push(`removed:${id}:${isRemoved}`),
@@ -2396,6 +2400,8 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
       "dispose",
       `removed:${WILD_ID}:false`,
     ]);
+    expect(reportedBeforeLanding).not.toContain(BattleEventType.BallThrown);
+    expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);
   });
 
   it("shows the chance to catch the wild Pokémon while aiming the ball", () => {
