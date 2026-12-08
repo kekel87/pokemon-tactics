@@ -4387,4 +4387,84 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
     effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.75 }],
   },
+  // Plan 263 : 7e génération (lot C1)
+  "natures-madness": {
+    // Ire de la Nature : la nature frappe une cible à distance et lui retire la moitié de ses PV,
+    // comme Croc Fatal à portée 3.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.HalveTargetHp }],
+  },
+  "power-up-punch": {
+    // Poing Boost : coup de poing au contact, +1 Attaque à chaque coup.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.StatChange, stat: StatName.Attack, stages: 1, target: EffectTarget.Self },
+    ],
+  },
+  "trop-kick": {
+    // Botte Sucrette : coup de pied au contact, -1 Attaque à la cible à coup sûr.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "fleur-cannon": {
+    // Canon Floral : rayon (règle Rayon → line), -2 Atq. Spé. au lanceur comme Draco-Météore.
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -2,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "zing-zap": {
+    // Électrikipik : charge épineuse au contact, apeure une fois sur trois.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
+  },
+  "prismatic-laser": {
+    // Laser Prisme : rayon de 5 cases, le lanceur se recharge ensuite, comme Rafale Feu.
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+    recharge: true,
+  },
+  "floral-healing": {
+    // Soin Floral : soigne la moitié des PV d'une cible à distance, comme Vibra Soin.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.HealTarget, percent: 0.5 }],
+  },
+  "clanging-scales": {
+    // Vibrécaille : écailles vibrantes sur les adversaires devant (canon « adversaires adjacents »),
+    // -1 Défense au lanceur.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  accelerock: {
+    // Vif Roc : ruée rapide (priorité canon), comme Aqua-Jet.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
 };
