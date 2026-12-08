@@ -373,6 +373,12 @@ const en: Translations = {
   "menu.adventure": "Adventure",
   "menu.comingSoon": "Coming soon",
   "adventure.title": "Adventure",
+  "adventure.tutorial.move":
+    "Your turn: choose Move, then a highlighted tile to close in on your opponent.",
+  "adventure.tutorial.attack":
+    "Choose Attack, then aim at a foe in range. One move deals damage, the other lowers a stat.",
+  "adventure.tutorial.trainer":
+    "Your trainer doesn't fight: they heal with a Potion (Item) and catch wild Pokémon. Three hits knock them out, so keep them safe.",
   "adventure.new": "New adventure",
   "worldMap.title": "World map",
   "worldMap.loading": "Loading the map…",

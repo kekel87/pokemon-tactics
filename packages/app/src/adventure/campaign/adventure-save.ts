@@ -1,5 +1,5 @@
 import {
-  type AdventureItemId,
+  AdventureItemId,
   computeCombatStats,
   experienceForLevel,
   movesKnownAtLevel,
@@ -115,7 +115,8 @@ export function newAdventureSave(playerName: string): AdventureSave {
     playerName,
     team: [],
     box: [],
-    bag: {},
+    // Deux Potions pour les premiers combats (décision du 2026-12-08).
+    bag: { [AdventureItemId.Potion]: 2 },
     keyItems: [],
     badges: [],
     money: 3000,

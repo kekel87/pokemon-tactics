@@ -1,6 +1,31 @@
 /* Mode Aventure (plan 255) : boîte de dialogue, panneaux d'équipe, de sac et de boutique, bilans. */
 
 @layer components {
+  /* Bulle d'aide du combat du labo : au calque d'écran du combat, à l'échelle de l'interface, sans
+     bloquer le plateau. */
+  :where(.ui-screen) > .adv-tutorial-hint {
+    position: absolute;
+    inset-block-start: calc(150px * var(--ui-scale));
+    inset-inline-start: 50%;
+    z-index: 5;
+    max-inline-size: calc(900px * var(--ui-scale));
+    padding: calc(14px * var(--ui-scale)) calc(22px * var(--ui-scale));
+    font-size: calc(26px * var(--ui-scale));
+    line-height: 1.4;
+    color: var(--color-text-primary);
+    text-align: center;
+    pointer-events: none;
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-accent, var(--color-border-surface));
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+    transform: translateX(-50%);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .adv-dialogue {
     position: absolute;
     inset-inline: max(var(--spacing-md), 8vw);

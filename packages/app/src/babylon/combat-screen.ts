@@ -1,4 +1,5 @@
 import {
+  type AiProfile,
   type BattleEvent,
   BattleEventType,
   type BattleState,
@@ -59,8 +60,9 @@ import {
   loadTiledMap,
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
-import { readAdventureOutcome } from "../adventure/campaign/adventure-combat";
+import { readAdventureOutcome, TUTORIAL_AI_PROFILE } from "../adventure/campaign/adventure-combat";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
   abandonBattleTelemetry,
@@ -1361,6 +1363,7 @@ function wireScoredAi(
   aiTeams: readonly PlacementTeam[],
   allPlayerIds: readonly PlayerId[],
   aiRootSeed: number | undefined,
+  profileOverride?: AiProfile,
 ): BattleOrchestrator["onTurnReady"] {
   if (aiTeams.length === 0) {
     return null;
@@ -1401,7 +1404,7 @@ function wireScoredAi(
       new AiTeamController(
         battle.engine,
         playerId,
-        profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
+        profileOverride ?? profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
         createPrng(seed ?? Date.now()),
         battle.moveDefinitions,
       ),
@@ -1597,8 +1600,17 @@ function runResolvedBattle(options: {
       }
       navigate("world-map", { outcome: readAdventureOutcome(battle.state, adventure) });
     },
+    ...(inputs.setup.adventure?.tutorial === true
+      ? { onBattleEvent: mountTutorialHints(stage.screenLayer, battle.state, signal) }
+      : {}),
     wireTurnReady: (built) => {
-      const ai = wireScoredAi(built, aiTeams, allPlayerIds, inputs.setup.seeds?.ai);
+      const ai = wireScoredAi(
+        built,
+        aiTeams,
+        allPlayerIds,
+        inputs.setup.seeds?.ai,
+        inputs.setup.adventure?.tutorial === true ? TUTORIAL_AI_PROFILE : undefined,
+      );
       if (online === null) {
         return ai;
       }

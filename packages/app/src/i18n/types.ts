@@ -374,6 +374,9 @@ export interface Translations {
   "menu.adventure": string;
   "menu.comingSoon": string;
   "adventure.title": string;
+  "adventure.tutorial.move": string;
+  "adventure.tutorial.attack": string;
+  "adventure.tutorial.trainer": string;
   "adventure.new": string;
   "worldMap.title": string;
   "worldMap.loading": string;

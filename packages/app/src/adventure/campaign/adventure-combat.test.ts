@@ -1,0 +1,38 @@
+import { Category, WorldMapGraph } from "@pokemon-tactic/core";
+import { loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { buildAdventureCombat } from "./adventure-combat";
+import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
+
+const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
+const shape = (moveIds: readonly string[]) =>
+  moveIds.map((id) => (categories.get(id) === Category.Status ? "status" : "damage")).sort();
+
+describe("buildAdventureCombat, lab fight against the rival", () => {
+  it("keeps one damage move and one status move per Pokemon, on both sides", async () => {
+    const pallet = new WorldMapGraph(await loadKantoWorldMap()).node("pallet-town");
+    const save = newAdventureSave("Red");
+    const starter = createOwnedPokemon(save, "bulbasaur", 5, () => 0);
+    starter.moveIds = ["growl", "tackle", "vine-whip", "leech-seed"].filter((id) =>
+      categories.has(id),
+    );
+    save.team.push(starter);
+
+    const { setup } = buildAdventureCombat(
+      save,
+      { kind: "trainer", nodeId: "pallet-town", trainerId: "rival-oaks-lab-vs-bulbasaur" },
+      pallet,
+      () => 0,
+    );
+    const context = setup.adventure;
+    const pokemonMoves = Object.entries(context?.moves ?? {}).filter(
+      ([id]) => !context?.trainerIds.includes(id),
+    );
+
+    expect(context?.tutorial).toBe(true);
+    expect(pokemonMoves).toHaveLength(2);
+    for (const [, moves] of pokemonMoves) {
+      expect(shape(moves)).toEqual(["damage", "status"]);
+    }
+  });
+});

@@ -372,6 +372,12 @@ const es: Translations = {
   "menu.adventure": "Aventura",
   "menu.comingSoon": "Próximamente",
   "adventure.title": "Aventura",
+  "adventure.tutorial.move":
+    "Tu turno: elige Mover y luego una casilla resaltada para acercarte al rival.",
+  "adventure.tutorial.attack":
+    "Elige Atacar y apunta a un enemigo a tu alcance. Un movimiento hace daño, el otro baja una estadística.",
+  "adventure.tutorial.trainer":
+    "Tu entrenador no lucha: cura con una Poción (Objeto) y captura Pokémon salvajes. Tres golpes lo aturden, mantenlo a salvo.",
   "adventure.new": "Nueva aventura",
   "worldMap.title": "Mapa del mundo",
   "worldMap.loading": "Cargando el mapa…",

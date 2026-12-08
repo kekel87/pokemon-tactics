@@ -1,8 +1,11 @@
 import {
   type AdventureBattleState,
   type AdventureItemId,
+  type AiProfile,
   type BattleState,
+  Category,
   countsForSide,
+  EASY_PROFILE,
   experienceYield,
   isSiteStep,
   levelForExperience,
@@ -20,6 +23,7 @@ import {
   adventureSpecies,
   KANTO_TRAINERS,
   LEVEL_EVOLUTIONS,
+  loadData,
   TRAINER_DEFINITION_PREFIX,
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
@@ -60,6 +64,8 @@ export interface AdventureCombatContext {
   catchRates: Record<string, number>;
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
+  /** Premier combat contre le rival : attaques réduites, IA qui frappe, bulles d'aide. */
+  tutorial: boolean;
 }
 
 export interface CapturedPokemon {
@@ -135,6 +141,30 @@ export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolea
   return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
 }
 
+/** Le combat du labo : le premier de l'Aventure, qui sert de tutoriel. */
+function isTutorialTrainer(trainer: ReturnType<typeof trainerById> | null): boolean {
+  return trainer?.kind === "rival" && trainer.nodeId === "pallet-town";
+}
+
+/**
+ * L'IA du combat du labo frappe : sans poids sur les stats ni hasard, Rugissement ne passe jamais
+ * devant Charge, et le combat tient en quelques échanges.
+ */
+export const TUTORIAL_AI_PROFILE: AiProfile = {
+  ...EASY_PROFILE,
+  randomWeight: 0,
+  topN: 1,
+  scoringWeights: { ...EASY_PROFILE.scoringWeights, statChanges: 0 },
+};
+
+/** Une attaque de dégâts et une de statut, dans l'ordre connu : le combat du labo reste court. */
+function tutorialMoves(moveIds: readonly string[]): string[] {
+  const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
+  const damage = moveIds.find((id) => categories.get(id) !== Category.Status);
+  const status = moveIds.find((id) => categories.get(id) === Category.Status);
+  return moveIds.filter((id) => id === damage || id === status);
+}
+
 /** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
 function combatMusicFor(trainer: ReturnType<typeof trainerById> | null): string {
   if (trainer?.kind === "gym-leader") {
@@ -159,6 +189,9 @@ export function buildAdventureCombat(
       ? encounter.foes
       : (trainer?.team ?? []).map((member) => ({ species: member.species, level: member.level }));
   const deployed = deployedTeam(save, foes.length, wild);
+  const tutorial = isTutorialTrainer(trainer);
+  const movesFor = (moveIds: readonly string[]): string[] =>
+    tutorial ? tutorialMoves(moveIds) : [...moveIds];
 
   const playerDefinitions = [
     ...deployed.map((pokemon) => pokemon.species),
@@ -188,6 +221,7 @@ export function buildAdventureCombat(
     trainerNames: {},
     catchRates: {},
     playerUids: {},
+    tutorial,
   };
 
   deployed.forEach((pokemon, index) => {
@@ -196,7 +230,7 @@ export function buildAdventureCombat(
       return;
     }
     context.levels[id] = pokemon.level;
-    context.moves[id] = [...pokemon.moveIds];
+    context.moves[id] = movesFor(pokemon.moveIds);
     context.natures[id] = pokemon.nature;
     context.currentHp[id] = pokemon.currentHp;
     context.playerUids[id] = pokemon.uid;
@@ -216,7 +250,7 @@ export function buildAdventureCombat(
     }
     const species = adventureSpecies(foe.species);
     context.levels[id] = foe.level;
-    context.moves[id] = startingMoves(foe.species, foe.level);
+    context.moves[id] = movesFor(startingMoves(foe.species, foe.level));
     context.natures[id] = randomNature(random);
     if (wild) {
       context.catchRates[id] = species.catchRate;
@@ -230,9 +264,7 @@ export function buildAdventureCombat(
       context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
     }
     // Sacs adverses finis : 2 Potions pour les champions et le rival hors du labo, rien ailleurs.
-    const armed =
-      trainer.kind === "gym-leader" ||
-      (trainer.kind === "rival" && trainer.nodeId !== "pallet-town");
+    const armed = trainer.kind === "gym-leader" || (trainer.kind === "rival" && !tutorial);
     if (armed) {
       context.battle.bags[PlayerId.Player2] = { potion: 2 };
     }

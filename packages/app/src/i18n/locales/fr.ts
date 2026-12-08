@@ -373,6 +373,12 @@ const fr: Translations = {
   "menu.adventure": "Aventure",
   "menu.comingSoon": "Bientôt",
   "adventure.title": "Aventure",
+  "adventure.tutorial.move":
+    "Ton tour : choisis Déplacement, puis une case en surbrillance pour avancer vers l'adversaire.",
+  "adventure.tutorial.attack":
+    "Choisis Attaque, puis vise un ennemi à portée. Une attaque fait des dégâts, l'autre baisse une stat.",
+  "adventure.tutorial.trainer":
+    "Ton dresseur ne se bat pas : il soigne avec une Potion (Objet) et capture les Pokémon sauvages. Trois coups le sonnent, garde-le à l'abri.",
   "adventure.new": "Nouvelle aventure",
   "worldMap.title": "Carte du monde",
   "worldMap.loading": "Chargement de la carte…",
