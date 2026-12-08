@@ -48,6 +48,12 @@ import type { TypeChart } from "../types/type-chart";
 import { directionFromTo, stepInDirection } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
+import {
+  TRAINER_ACTION_CT_COST,
+  TRAINER_KO_TURNS_PER_FOE,
+  TRAINER_RETURN_HP,
+} from "../adventure/battle/adventure-battle-state";
+import { applyAdventureItem, listTrainerActions, throwAdventureBall } from "./adventure-actions";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
@@ -221,6 +227,8 @@ export class BattleEngine {
   };
   private preMoveSnapshot: { position: Position; orientation: Direction; hadBurn: boolean } | null =
     null;
+  /** Le dresseur a utilisé un objet ou lancé une ball ce tour (Aventure, plan 255) : coût CT fixe. */
+  private trainerActedThisTurn = false;
   private restrictActions = false;
   private confusedThisTurn = false;
   /**
@@ -1111,6 +1119,13 @@ export class BattleEngine {
       actions.push({ kind: ActionKind.UndoMove, pokemonId: currentPokemonId });
     }
 
+    if (currentPokemon.isTrainer === true) {
+      if (!this.turnState.hasActed && !this.flinchedThisTurn) {
+        actions.push(...listTrainerActions(this.state, currentPokemon));
+      }
+      return actions;
+    }
+
     if (!this.turnState.hasActed && !currentPokemon.recharging && !this.flinchedThisTurn) {
       const allyIds = new Set<string>();
       for (const [id, p] of this.state.pokemon) {
@@ -1461,6 +1476,10 @@ export class BattleEngine {
       }
       case ActionKind.UndoMove:
         result = this.executeUndoMove(currentPokemon);
+        break;
+      case ActionKind.UseItem:
+      case ActionKind.ThrowBall:
+        result = this.executeTrainerAction(currentPokemon, action);
         break;
     }
 
@@ -3928,6 +3947,120 @@ export class BattleEngine {
     events.push(event);
   }
 
+  /** Objet ou ball du dresseur (Aventure, plan 255). */
+  private executeTrainerAction(
+    trainer: PokemonInstance,
+    action: Extract<Action, { kind: typeof ActionKind.UseItem | typeof ActionKind.ThrowBall }>,
+  ): ActionResult {
+    if (trainer.isTrainer !== true || this.turnState.hasActed) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
+    }
+    const events: BattleEvent[] = [];
+    if (action.kind === ActionKind.UseItem) {
+      const itemEvents = applyAdventureItem(this.state, trainer, action.itemId, action.targetId);
+      if (itemEvents === null) {
+        return { success: false, events: [], error: ActionError.InvalidAction };
+      }
+      events.push(...itemEvents);
+    } else {
+      const thrown = throwAdventureBall(
+        this.state,
+        trainer,
+        action.itemId,
+        action.targetId,
+        this.random,
+      );
+      if (thrown === null) {
+        return { success: false, events: [], error: ActionError.InvalidAction };
+      }
+      events.push(...thrown.events);
+      if (thrown.captured !== null) {
+        const captured = thrown.captured;
+        captured.currentHp = 0;
+        this.grid.setOccupant(captured.position, null);
+      }
+    }
+    for (const event of events) {
+      this.emit(event);
+    }
+    const captured = this.state.adventure?.capturedIds.at(-1);
+    if (action.kind === ActionKind.ThrowBall && captured === action.targetId) {
+      this.handleKo(captured, events);
+    }
+    this.turnState.hasActed = true;
+    this.trainerActedThisTurn = true;
+    return { success: true, events };
+  }
+
+  /**
+   * Décompte des dresseurs à terre : chaque tour d'un adversaire vivant les rapproche du retour, à
+   * la moitié de leurs PV, sur leur case ou la case libre la plus proche (decision-1214).
+   */
+  private tickTrainerReturns(actorId: string, events: BattleEvent[]): void {
+    const adventure = this.state.adventure;
+    const actor = this.state.pokemon.get(actorId);
+    if (adventure === undefined || actor === undefined) {
+      return;
+    }
+    for (const [trainerId, remaining] of Object.entries(adventure.trainerKoCountdown)) {
+      const trainer = this.state.pokemon.get(trainerId);
+      if (trainer === undefined || trainer.playerId === actor.playerId || actor.isTrainer === true) {
+        continue;
+      }
+      if (remaining > 1) {
+        adventure.trainerKoCountdown[trainerId] = remaining - 1;
+        continue;
+      }
+      const tile = this.findFreeTileNear(trainer.position);
+      if (tile === null) {
+        continue;
+      }
+      delete adventure.trainerKoCountdown[trainerId];
+      const previous = this.grid.getOccupant(trainer.position);
+      if (previous === trainer.id) {
+        this.grid.setOccupant(trainer.position, null);
+      }
+      trainer.position = tile;
+      this.grid.setOccupant(tile, trainer.id);
+      trainer.currentHp = Math.max(1, Math.floor(trainer.maxHp * TRAINER_RETURN_HP));
+      trainer.statusEffects = [];
+      trainer.volatileStatuses = [];
+      this.chargeTimeTurnSystem.onPokemonRevived(trainer.id);
+      const returned: BattleEvent = {
+        type: BattleEventType.TrainerReturned,
+        pokemonId: trainer.id,
+        hp: trainer.currentHp,
+        position: { ...tile },
+      };
+      this.emit(returned);
+      events.push(returned);
+    }
+  }
+
+  /** La case libre (sans occupant vivant) la plus proche, en anneaux de Manhattan croissants. */
+  private findFreeTileNear(origin: Position): Position | null {
+    const height = this.state.grid.length;
+    const width = this.state.grid[0]?.length ?? 0;
+    for (let radius = 0; radius < width + height; radius++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const rest = radius - Math.abs(dx);
+        for (const dy of rest === 0 ? [0] : [-rest, rest]) {
+          const position = { x: origin.x + dx, y: origin.y + dy };
+          const tile = this.grid.getTile(position);
+          if (tile === null || !isTerrainPassable(tile.terrain)) {
+            continue;
+          }
+          const occupantId = this.grid.getOccupant(position);
+          const occupant = occupantId === null ? undefined : this.state.pokemon.get(occupantId);
+          if (occupant === undefined || occupant.currentHp <= 0) {
+            return position;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   private handleKo(pokemonId: string, events: BattleEvent[]): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
@@ -4076,6 +4209,14 @@ export class BattleEngine {
     this.emit(eliminatedEvent);
     events.push(eliminatedEvent);
 
+    if (pokemon.isTrainer === true && this.state.adventure !== undefined) {
+      const foes = [...this.state.pokemon.values()].filter(
+        (other) =>
+          other.playerId !== pokemon.playerId && other.currentHp > 0 && other.isTrainer !== true,
+      ).length;
+      this.state.adventure.trainerKoCountdown[pokemonId] = Math.max(1, foes) * TRAINER_KO_TURNS_PER_FOE;
+    }
+
     this.checkVictory();
   }
 
@@ -4096,7 +4237,8 @@ export class BattleEngine {
   private checkVictory(): void {
     const playersAlive = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
-      if (pokemon.currentHp > 0) {
+      // Un dresseur debout ne fait pas durer un camp sans Pokémon (decision-1214).
+      if (pokemon.currentHp > 0 && pokemon.isTrainer !== true) {
         playersAlive.add(pokemon.playerId);
       }
     }
@@ -4138,7 +4280,7 @@ export class BattleEngine {
     const camps = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
       camps.add(pokemon.playerId);
-      if (pokemon.currentHp > 0) {
+      if (pokemon.currentHp > 0 && pokemon.isTrainer !== true) {
         standing.add(pokemon.playerId);
       }
     }
@@ -4276,6 +4418,9 @@ export class BattleEngine {
   }
 
   private computeCurrentMoveCost(): number {
+    if (this.turnState.hasActed && this.trainerActedThisTurn) {
+      return TRAINER_ACTION_CT_COST;
+    }
     if (!this.turnState.hasActed || !this.turnState.lastMoveId) {
       return 0;
     }
@@ -4408,6 +4553,9 @@ export class BattleEngine {
       this.confusedThisTurn = false;
       this.confusionChecked = false;
       this.flinchedThisTurn = false;
+      this.trainerActedThisTurn = false;
+
+      this.tickTrainerReturns(nextPokemonId, events);
 
       this.state.activePokemonId = nextPokemonId;
       this.syncCtSnapshot();

@@ -192,6 +192,12 @@ export const BattleEventType = {
   ArenaTrapped: "arena_trapped",
   /** Piège Sable (arena-trap, plan 163): a trapped mon was released (holder gone / no longer adjacent). */
   ArenaReleased: "arena_released",
+  /** Aventure (plan 255): a trainer used an item from the bag on an ally. */
+  AdventureItemUsed: "adventure_item_used",
+  /** Aventure (plan 255): a trainer threw a ball at a wild Pokémon (`captured` tells the outcome). */
+  BallThrown: "ball_thrown",
+  /** Aventure (plan 255): a knocked-out trainer is back on the grid (decision-1214). */
+  TrainerReturned: "trainer_returned",
 } as const;
 
 export type BattleEventType = (typeof BattleEventType)[keyof typeof BattleEventType];

@@ -16,3 +16,5 @@ export type { WorldMapPoint } from "./world-map-point";
 export type { WorldMapStep } from "./world-map-step";
 export type { WorldMapTree } from "./world-map-tree";
 export { WorldMapUnlock } from "./world-map-unlock";
+export * from "./progression/index";
+export * from "./battle/index";

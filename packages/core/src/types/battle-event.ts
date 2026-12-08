@@ -113,6 +113,29 @@ export type BattleEvent =
    * dégâts.
    */
   | {
+      type: typeof BattleEventType.AdventureItemUsed;
+      userId: string;
+      targetId: string;
+      itemId: string;
+      hpRestored: number;
+      curedStatus?: string;
+    }
+  | {
+      type: typeof BattleEventType.BallThrown;
+      throwerId: string;
+      targetId: string;
+      itemId: string;
+      captured: boolean;
+      /** Secousses avant l'échappée (0 à 3) ; 3 aussi quand la capture réussit. */
+      shakes: number;
+    }
+  | {
+      type: typeof BattleEventType.TrainerReturned;
+      pokemonId: string;
+      hp: number;
+      position: Position;
+    }
+  | {
       type: typeof BattleEventType.PlayerForfeited;
       playerId: string;
       /**

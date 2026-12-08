@@ -14,7 +14,9 @@ export type Action =
       retreatPosition?: Position;
     }
   | { kind: typeof ActionKind.EndTurn; pokemonId: string; direction: Direction }
-  | { kind: typeof ActionKind.UndoMove; pokemonId: string };
+  | { kind: typeof ActionKind.UndoMove; pokemonId: string }
+  | { kind: typeof ActionKind.UseItem; pokemonId: string; itemId: string; targetId: string }
+  | { kind: typeof ActionKind.ThrowBall; pokemonId: string; itemId: string; targetId: string };
 
 export interface ActionResult {
   success: boolean;

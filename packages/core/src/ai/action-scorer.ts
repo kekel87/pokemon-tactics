@@ -206,12 +206,55 @@ export function scoreAction(
         state,
       );
     case ActionKind.Move:
+      if (currentPokemon.isTrainer === true) {
+        return scoreTrainerMove(action, currentPokemon, enemies, allies);
+      }
       return scoreMove(action, currentPokemon, enemies, moveRegistry, engine, profile);
     case ActionKind.EndTurn:
       return scoreEndTurn(action, currentPokemon, enemies);
     case ActionKind.UndoMove:
       return 0;
+    case ActionKind.UseItem:
+      return scoreTrainerItem(action, state);
+    case ActionKind.ThrowBall:
+      return 0;
   }
+}
+
+/**
+ * Dresseur adverse (Aventure, plan 255) : soigne un allié sous 35 % de ses PV, une fois par
+ * Pokémon et par combat (relecture game-designer du plan 255).
+ */
+function scoreTrainerItem(
+  action: Extract<Action, { kind: typeof ActionKind.UseItem }>,
+  state: BattleState,
+): number {
+  const target = state.pokemon.get(action.targetId);
+  if (target === undefined || state.adventure?.healedIds.includes(target.id) === true) {
+    return -1;
+  }
+  const ratio = target.currentHp / target.maxHp;
+  return ratio < 0.35 ? 60 * (1 - ratio) : -1;
+}
+
+/** Le dresseur reste derrière les siens : près de ses alliés, loin des adversaires. */
+function scoreTrainerMove(
+  action: Extract<Action, { kind: typeof ActionKind.Move }>,
+  trainer: PokemonInstance,
+  enemies: PokemonInstance[],
+  allies: PokemonInstance[],
+): number {
+  const destination = action.path.at(-1);
+  if (destination === undefined) {
+    return 0;
+  }
+  const distanceTo = (other: PokemonInstance, from: { x: number; y: number }) =>
+    Math.abs(other.position.x - from.x) + Math.abs(other.position.y - from.y);
+  const nearest = (list: PokemonInstance[], from: { x: number; y: number }) =>
+    list.length === 0 ? 0 : Math.min(...list.map((other) => distanceTo(other, from)));
+  const allyGain = nearest(allies, trainer.position) - nearest(allies, destination);
+  const enemyGain = nearest(enemies, destination) - nearest(enemies, trainer.position);
+  return Math.min(allyGain, 3) + enemyGain * 1.5;
 }
 
 function scoreUseMove(

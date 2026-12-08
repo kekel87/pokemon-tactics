@@ -1,4 +1,14 @@
 export { abilityHandlers } from "./abilities/ability-definitions";
+export type { WildEncounterSlot } from "./adventure/kanto-encounters";
+export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
+export type { LevelEvolution } from "./adventure/kanto-evolutions";
+export { LEVEL_EVOLUTIONS } from "./adventure/kanto-evolutions";
+export type {
+  AdventureTrainer,
+  AdventureTrainerKind,
+  AdventureTrainerMember,
+} from "./adventure/kanto-trainers";
+export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
 export {
   getLocationName,

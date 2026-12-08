@@ -10,7 +10,11 @@ import type { Tailwind } from "./tailwind";
 import type { TeamAura } from "./team-aura";
 import type { TileState } from "./tile-state";
 
+import type { AdventureBattleState } from "../adventure/battle/adventure-battle-state";
+
 export interface BattleState {
+  /** Mode Aventure (plan 255) : sacs, camps sauvages, dresseurs à terre, captures. */
+  adventure?: AdventureBattleState;
   grid: TileState[][];
   pokemon: Map<string, PokemonInstance>;
   /** Id of the Pokemon whose turn it currently is (Charge Time scheduler). */

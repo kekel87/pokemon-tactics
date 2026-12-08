@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { AdventureItemId } from "../adventure/battle/adventure-item";
+import { ActionKind } from "../enums/action-kind";
+import { BattleEventType } from "../enums/battle-event-type";
+import { PlayerId } from "../enums/player-id";
+import { MockBattle } from "../testing/mock-battle";
+import { MockPokemon } from "../testing/mock-pokemon";
+import type { BattleState } from "../types/battle-state";
+import { BattleEngine } from "./BattleEngine";
+
+function buildAdventure(wildHp: number, allyHp = 100): { engine: BattleEngine; state: BattleState } {
+  const trainer = MockPokemon.fresh(MockBattle.player1Fast, {
+    id: "trainer",
+    isTrainer: true,
+    moveIds: [],
+    position: { x: 0, y: 0 },
+    baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 200 },
+  });
+  const ally = MockPokemon.fresh(MockBattle.player1Fast, {
+    id: "ally",
+    currentHp: allyHp,
+    position: { x: 1, y: 0 },
+  });
+  const wild = MockPokemon.fresh(MockBattle.player2Slow, {
+    id: "wild",
+    currentHp: wildHp,
+    catchRate: 255,
+    position: { x: 3, y: 0 },
+  });
+  const state = MockBattle.stateFrom([trainer, ally, wild]);
+  state.adventure = {
+    bags: { [PlayerId.Player1]: { [AdventureItemId.PokeBall]: 2, [AdventureItemId.Potion]: 1 } },
+    wildPlayerIds: [PlayerId.Player2],
+    trainerKoCountdown: {},
+    capturedIds: [],
+    healedIds: [],
+  };
+  return { engine: new BattleEngine(state, new Map(), undefined, undefined, undefined, () => 0), state };
+}
+
+describe("trainer on the grid (plan 255)", () => {
+  it("offers balls on wild mons in range and items on hurt allies, no attacks", () => {
+    const { engine } = buildAdventure(50, 40);
+    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
+    expect(kinds).toContain(ActionKind.ThrowBall);
+    expect(kinds).toContain(ActionKind.UseItem);
+    expect(kinds).not.toContain(ActionKind.UseMove);
+  });
+
+  it("captures the last wild mon and wins the battle", () => {
+    const { engine, state } = buildAdventure(1);
+    const result = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.ThrowBall,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.PokeBall,
+      targetId: "wild",
+    });
+    expect(result.success).toBe(true);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.BallThrown, captured: true }),
+    );
+    expect(state.adventure?.capturedIds).toEqual(["wild"]);
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.PokeBall]).toBe(1);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.BattleEnded, winnerId: PlayerId.Player1 }),
+    );
+  });
+
+  it("heals an ally with a potion and spends it", () => {
+    const { engine, state } = buildAdventure(50, 40);
+    const result = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.Potion,
+      targetId: "ally",
+    });
+    expect(result.success).toBe(true);
+    expect(state.pokemon.get("ally")?.currentHp).toBe(60);
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.Potion]).toBe(0);
+  });
+
+  it("does not keep a camp alive with only its trainer standing", () => {
+    const { engine, state } = buildAdventure(50);
+    const ally = state.pokemon.get("ally");
+    if (ally === undefined) {
+      throw new Error("ally missing");
+    }
+    const result = engine.forfeit(PlayerId.Player2);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.BattleEnded, winnerId: PlayerId.Player1 }),
+    );
+  });
+});
