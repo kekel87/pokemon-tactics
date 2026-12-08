@@ -181,6 +181,11 @@ export const HeldItemId = {
   IceGem: "ice-gem",
   DragonGem: "dragon-gem",
   DarkGem: "dark-gem",
+  // Plan 262: Gen 6 items.
+  FairyGem: "fairy-gem",
+  PixiePlate: "pixie-plate",
+  KeeBerry: "kee-berry",
+  MarangaBerry: "maranga-berry",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

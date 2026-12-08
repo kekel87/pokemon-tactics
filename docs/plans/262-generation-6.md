@@ -264,6 +264,7 @@ Hors périmètre, non comptés : Téra Explosion (44 esp.) ; 28 méga-gemmes.
 | Lots A et B (71 espèces) | 166,2 Mo (+16,3 Mo) |
 | Lot C1 | 166,2 Mo (inchangé) |
 | Lot D | 166,2 Mo (inchangé) |
+| Lot F (icônes dans `item-icons.png`, empaquetées dès le lot A) | 166,2 Mo (inchangé) |
 
 ## À valider par Michaël
 
@@ -293,6 +294,55 @@ Choix non évidents faits en autonomie, à confirmer ou corriger à la recette.
 
 ## À recetter
 
+Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées). Port
+du worktree : 5243. Les talents d'un autre emplacement (lot D) se testent en sandbox (`playerAbility`,
+`dummyAbility`).
+
+### Lot A (71 espèces)
+
+- A1. `pnpm dev`, constructeur d'équipe : les espèces de Kalos apparaissent (Marisson, Feunnec, Grenousse,
+  Amphinobi, Dedenne, Exagide, Xerneas, Yveltal), portrait et nom FR ; Némélios est absent, Hélionceau
+  présent.
+- A2. Combat Kalos : `pnpm dev:sandbox '{"pokemon":"greninja","moves":["surf","dark-pulse"],"dummyPokemon":"chesnaught"}'`
+
+### Lot B (13 talents)
+
+- B1. Méga Blaster : Pinchapeau, Vibraqua frappe ×1,5. `pnpm dev:sandbox '{"pokemon":"clawitzer","moves":["water-pulse","dark-pulse"],"dummyPokemon":"dummy"}'`
+- B2. Prognathe : Rexillius, Mâchouille ×1,5. `pnpm dev:sandbox '{"pokemon":"tyrantrum","moves":["crunch","rock-slide"],"dummyPokemon":"dummy"}'`
+- B3. Griffe Dure : Golgopathe, capacités de contact ×1,3. `pnpm dev:sandbox '{"pokemon":"barbaracle","moves":["cross-chop","stone-edge"],"dummyPokemon":"dummy"}'`
+- B4. Peau Gelée : Amagara, Charge devient Glace (couleur et efficacité). `pnpm dev:sandbox '{"pokemon":"amaura","moves":["take-down","ice-beam"],"dummyPokemon":"dummy"}'`
+- B5. Toison Épaisse : Couafarel encaisse deux fois moins de coups physiques. `pnpm dev:sandbox '{"pokemon":"tyrantrum","moves":["crunch"],"dummyPokemon":"furfrou"}'`
+- B6. Bajoues : Dedenne à 40 PV mange la Baie Oran du mannequin avec Piqûre et récupère un tiers de ses PV en plus. `pnpm dev:sandbox '{"pokemon":"dedenne","moves":["bug-bite"],"hp":40,"dummyPokemon":"dummy","dummyHeldItem":"oran-berry"}'`
+- B7. Magicien : Hoopa vole les Restes du mannequin en le frappant. `pnpm dev:sandbox '{"pokemon":"hoopa","moves":["psychic","shadow-ball"],"dummyPokemon":"dummy","dummyHeldItem":"leftovers"}'`
+- B8. Aura Féérique : Xerneas, Pouvoir Lunaire ×4/3 ; Aura Inversée de Zygarde en face le passe à ×3/4. `pnpm dev:sandbox '{"pokemon":"xerneas","moves":["moonblast"],"dummyPokemon":"zygarde"}'`
+- B9. Aura Ténébreuse : Yveltal, Vibrobscur ×4/3. `pnpm dev:sandbox '{"pokemon":"yveltal","moves":["dark-pulse","oblivion-wing"],"dummyPokemon":"dummy"}'`
+- B10. Gluco-Voile : Spore sur Cupcanaille échoue (journal). `pnpm dev:sandbox '{"pokemon":"breloom","moves":["spore"],"dummyPokemon":"slurpuff"}'`
+- B11. Flora-Voile : Florges jouable ; l'effet (un allié Plante à 2 cases ou moins ne subit pas de baisse de stat) demande un combat d'équipe, pas la sandbox.
+- B12. Déclic Tactique : Exagide jouable, reste en forme Parade. `pnpm dev:sandbox '{"pokemon":"aegislash","moves":["shadow-claw","iron-head"],"dummyPokemon":"dummy"}'`
+
+### Lot C1 (4 capacités)
+
+- C1-1. Mort'Ailes : 4 cases, Yveltal récupère les 3/4 des dégâts. `pnpm dev:sandbox '{"pokemon":"yveltal","moves":["oblivion-wing"],"hp":50,"dummyPokemon":"dummy"}'`
+- C1-2. Force Chtonienne : cône de 3. `pnpm dev:sandbox '{"pokemon":"zygarde","moves":["lands-wrath"],"dummyPokemon":"dummy"}'`
+- C1-3. Tapotige : contact. `pnpm dev:sandbox '{"pokemon":"trevenant","moves":["branch-poke"],"dummyPokemon":"dummy"}'`
+- C1-4. Jet de Vapeur : 3 cases, brûle parfois. `pnpm dev:sandbox '{"pokemon":"volcanion","moves":["steam-eruption"],"dummyPokemon":"dummy"}'`
+
+### Lot D (7 talents, en sandbox)
+
+- D1. Ailes Bourrasque : PV pleins, Flambusard rejoue plus vite après une capacité Vol (frise). `pnpm dev:sandbox '{"pokemon":"talonflame","moves":["brave-bird","flare-blitz"],"playerAbility":"gale-wings","dummyPokemon":"dummy"}'`
+- D2. Pare-Balles : Ball'Ombre sans effet sur un Blindépique. `pnpm dev:sandbox '{"pokemon":"gengar","moves":["shadow-ball","sludge-bomb"],"dummyPokemon":"chesnaught","dummyAbility":"bulletproof"}'`
+- D3. Poisseux : frapper Muplodocus au contact baisse la Vitesse. `pnpm dev:sandbox '{"pokemon":"barbaracle","moves":["cross-chop"],"dummyPokemon":"goodra","dummyAbility":"gooey"}'`
+- D4. Peau Féérique : Nymphali, Météores devient Fée. `pnpm dev:sandbox '{"pokemon":"sylveon","moves":["swift","moonblast"],"playerAbility":"pixilate","dummyPokemon":"dummy"}'`
+- D5. Aroma-Voile : Provoc échoue sur Cocotine. `pnpm dev:sandbox '{"pokemon":"klefki","moves":["taunt"],"dummyPokemon":"aromatisse","dummyAbility":"aroma-veil"}'`
+- D6. Toison Herbue : Chevroum sur Champ Herbu encaisse moins de coups physiques. `pnpm dev:sandbox '{"pokemon":"gogoat","moves":["grassy-terrain","horn-leech"],"playerAbility":"grass-pelt","dummyPokemon":"dummy"}'`
+
+### Lot F (4 objets, en sandbox par `heldItem`)
+
+- F1. Joyau Fée : première capacité Fée ×1,3, puis consommé. `pnpm dev:sandbox '{"pokemon":"sylveon","moves":["moonblast","draining-kiss"],"heldItem":"fairy-gem","dummyPokemon":"dummy"}'`
+- F2. Plaque Pixie : capacités Fée ×1,2, reste tenue. `pnpm dev:sandbox '{"pokemon":"sylveon","moves":["moonblast"],"heldItem":"pixie-plate","dummyPokemon":"dummy"}'`
+- F3. Baie Éka : le mannequin frappé physiquement gagne +1 Déf. `pnpm dev:sandbox '{"pokemon":"tyrantrum","moves":["crunch"],"dummyPokemon":"dummy","dummyHeldItem":"kee-berry"}'`
+- F4. Baie Rangma : frappé par une capacité spéciale, +1 Déf. Spé. `pnpm dev:sandbox '{"pokemon":"clawitzer","moves":["water-pulse"],"dummyPokemon":"dummy","dummyHeldItem":"maranga-berry"}'`
+
 ## Critères de fin (par lot)
 
 - A : l'inventaire donne « Déjà au roster » = espèces du lot A avec sprite, 0 nom manquant ; `/ci-gate fast` vert.
@@ -308,3 +358,7 @@ Choix non évidents faits en autonomie, à confirmer ou corriger à la recette.
 - Lot C1 : Tapotige, Force Chtonienne, Jet de Vapeur, Mort'Ailes en fin de `tactical.ts` ; 4 fichiers `core/src/battle/moves/<id>.test.ts` (12 tests).
 - Lot D : Ailes Bourrasque, Pare-Balles, Poisseux, Peau Féérique, Aroma-Voile, Toison Herbue, Symbiose
   (marqueur). Test `plan-262-lot-d.integration.test.ts` (9).
+- Lot F : Joyau Fée, Plaque Pixie, Baie Éka, Baie Rangma (fabrique `categoryReactionBerry`). Test
+  `plan-262-lot-f.integration.test.ts` (6). Leurs icônes sont entrées dans le paquet dès le lot A
+  (`pack-sprites` exige les icônes de tous les objets de l'énumération).
+- Un commit WIP et un `/ci-gate fast` vert par lot (A et B ensemble, leurs espèces dépendant des talents).

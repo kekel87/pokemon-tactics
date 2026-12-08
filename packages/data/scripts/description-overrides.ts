@@ -565,4 +565,10 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "La première capacité offensive Ténèbres du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
     es: "El primer movimiento ofensivo de tipo Siniestro del portador causa un 30 % más de daño; la gema se gasta.",
   },
+  // Plan 262: same Gen 6+ rule as the other gems.
+  "fairy-gem": {
+    en: "The holder's first damaging Fairy-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Fée du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Hada del portador causa un 30 % más de daño; la gema se gasta.",
+  },
 };
