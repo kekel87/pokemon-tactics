@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrivalEvent, lockBetween, nextGymOpponent, rivalAt } from "../story/storyline";
+import { arrivalEvent, lockBetween, nextGymOpponent, questAt, rivalAt } from "../story/storyline";
 import { migrateSave } from "./adventure-save";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
@@ -14,7 +14,7 @@ describe("test saves", () => {
   it("after the lab: the parcel waits in Viridian, the north exit is closed", () => {
     const save = buildTestSave("apres-labo");
     expect(save.defeatedTrainers).toEqual([rivalAt(save, "pallet-town")?.id]);
-    expect(arrivalEvent(save, "viridian-city", null, never)).toEqual({ kind: "parcel" });
+    expect(questAt(save, "viridian-city")).toBe("parcel");
     expect(lockBetween(save, "viridian-city", "route-2-1")).toBe("lock.north");
   });
 

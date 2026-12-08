@@ -8,6 +8,8 @@ import {
   lockBetween,
   lockedNodes,
   nextGymOpponent,
+  nextQuestNode,
+  questAt,
   rivalAt,
   rollWildFoes,
   starterFlag,
@@ -45,11 +47,28 @@ describe("storyline", () => {
     expect(lockBetween(save, "cerulean-city", "route-9-1")).toBe("lock.later");
   });
 
-  it("arriving in Viridian first hands the parcel, then Pallet takes it back", () => {
+  it("the parcel waits at Viridian's shop, then at Oak's lab, never on arrival", () => {
     const save = saveWith([Flag.IntroDone]);
-    expect(arrivalEvent(save, "viridian-city", null, never)).toEqual({ kind: "parcel" });
+    expect(arrivalEvent(save, "viridian-city", null, never)).toBeNull();
+    expect(questAt(save, "viridian-city")).toBe("parcel");
+    expect(questAt(save, "pallet-town")).toBeNull();
     save.flags.push(Flag.ParcelReceived);
-    expect(arrivalEvent(save, "pallet-town", null, never)).toEqual({ kind: "deliver" });
+    expect(arrivalEvent(save, "pallet-town", null, never)).toBeNull();
+    expect(questAt(save, "pallet-town")).toBe("deliver");
+    expect(questAt(save, "viridian-city")).toBeNull();
+  });
+
+  it("points the quest marker at the next step of the story", () => {
+    const save = saveWith([Flag.IntroDone]);
+    expect(nextQuestNode(save)).toBe("viridian-city");
+    save.flags.push(Flag.ParcelReceived);
+    expect(nextQuestNode(save)).toBe("pallet-town");
+    save.flags.push(Flag.ParcelDelivered);
+    expect(nextQuestNode(save)).toBe("pewter-city");
+    save.badges.push("boulder-badge");
+    expect(nextQuestNode(save)).toBe("cerulean-city");
+    save.badges.push("cascade-badge");
+    expect(nextQuestNode(save)).toBeNull();
   });
 
   it("an undefeated route trainer stops Red", () => {

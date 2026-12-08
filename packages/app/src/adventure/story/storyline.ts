@@ -143,6 +143,40 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
 }
 
 /**
+ * L'étape de quête qui attend sur ce nœud (retour de recette du 2026-12-08) : le colis se reçoit en
+ * ouvrant la Boutique de Jadielle, se remet au Labo du Prof. Chen ; jamais en arrivant.
+ */
+export function questAt(save: AdventureSave, nodeId: string): "parcel" | "deliver" | null {
+  if (nodeId === "viridian-city" && !hasFlag(save, Flag.ParcelReceived)) {
+    return "parcel";
+  }
+  if (
+    nodeId === "pallet-town" &&
+    hasFlag(save, Flag.ParcelReceived) &&
+    !hasFlag(save, Flag.ParcelDelivered)
+  ) {
+    return "deliver";
+  }
+  return null;
+}
+
+/** Le lieu de la prochaine étape de la trame, marqué d'un « ! » sur la carte ; `null` en fin de tranche. */
+export function nextQuestNode(save: AdventureSave): string | null {
+  if (!hasFlag(save, Flag.ParcelReceived)) {
+    return "viridian-city";
+  }
+  if (!hasFlag(save, Flag.ParcelDelivered)) {
+    return "pallet-town";
+  }
+  for (const [leaderId, badge] of Object.entries(BADGE_OF_LEADER)) {
+    if (!save.badges.includes(badge)) {
+      return KANTO_TRAINERS.find((trainer) => trainer.id === leaderId)?.nodeId ?? null;
+    }
+  }
+  return null;
+}
+
+/**
  * Les nœuds que Red ne peut pas encore atteindre depuis sa position, les verrous de la trame suivis
  * dans les deux sens (retour de recette du 2026-12-08) : la carte les assombrit. Les dresseurs ne
  * comptent pas : ils se combattent, ils ne ferment rien.
@@ -203,16 +237,6 @@ export function arrivalEvent(
   next: string | null,
   random: () => number = Math.random,
 ): StoryEvent | null {
-  if (nodeId === "viridian-city" && !hasFlag(save, Flag.ParcelReceived)) {
-    return { kind: "parcel" };
-  }
-  if (
-    nodeId === "pallet-town" &&
-    hasFlag(save, Flag.ParcelReceived) &&
-    !hasFlag(save, Flag.ParcelDelivered)
-  ) {
-    return { kind: "deliver" };
-  }
   if (nodeId === "route-22-1" && hasFlag(save, Flag.ParcelDelivered)) {
     const rival = rivalAt(save, nodeId);
     if (rival !== null && !defeated(save, rival.id)) {

@@ -70,6 +70,7 @@ import {
   WORLD_MAP_LOCKED_FILTER,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
+  WORLD_MAP_QUEST_BUBBLE_COLOR,
   WORLD_MAP_REACH_COLOR,
   WORLD_MAP_RED_SHADOW_COLOR,
   WORLD_MAP_ROAD_COLOR,
@@ -116,6 +117,8 @@ interface WorldMapFrame {
   readonly reachable: ReadonlySet<string>;
   /** Lieux encore fermés par la trame : assombris. */
   readonly locked: ReadonlySet<string>;
+  /** Lieu de la prochaine étape de la trame : un « ! » au-dessus. */
+  readonly quest: string | null;
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -905,6 +908,28 @@ export class WorldMapRenderer {
     }
   }
 
+  /** Bulle « ! » qui flotte au-dessus d'un lieu, dessinée en pixels (retour de recette du 2026-12-08). */
+  private drawQuestMark(id: string, time: number): void {
+    const node = this.graph.node(id);
+    if (!this.inView(node.x, node.y, 40)) {
+      return;
+    }
+    const context = this.context;
+    // Lisible même dézoomé : jamais moins de 2 px par pixel du signe.
+    const unit = Math.max(2, this.spriteScale);
+    const [screenX, screenY] = this.screen(node.x, node.y);
+    const bob = Math.round(Math.sin(time * 3) * 2 * unit);
+    const left = Math.round(screenX - 5 * unit);
+    const top = Math.round(screenY - 30 * unit + bob);
+    context.fillStyle = WORLD_MAP_INK_COLOR;
+    context.fillRect(left - unit, top - unit, 12 * unit, 18 * unit);
+    context.fillStyle = WORLD_MAP_QUEST_BUBBLE_COLOR;
+    context.fillRect(left, top, 10 * unit, 16 * unit);
+    context.fillStyle = WORLD_MAP_INK_COLOR;
+    context.fillRect(left + 4 * unit, top + 2 * unit, 2 * unit, 8 * unit);
+    context.fillRect(left + 4 * unit, top + 12 * unit, 2 * unit, 2 * unit);
+  }
+
   /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */
   private dimIfLocked(frame: WorldMapFrame, id: string, draw: () => void): void {
     if (!frame.locked.has(id)) {
@@ -1130,6 +1155,9 @@ export class WorldMapRenderer {
     }
     if (frame.cursor !== null) {
       ring(frame.cursor, WORLD_MAP_CURSOR_COLOR, radius(frame.cursor) + 3);
+    }
+    if (frame.quest !== null) {
+      this.drawQuestMark(frame.quest, frame.time);
     }
     const destination = frame.traveller.destination;
     if (destination !== null) {

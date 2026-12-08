@@ -41,6 +41,7 @@ import {
   hasWildPokemon,
   nextGymOpponent,
   pendingTrainers,
+  questAt,
   rivalAt,
   rollWildFoes,
   STARTERS,
@@ -373,12 +374,22 @@ export class AdventureDirector {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
     if (node.kind === WorldMapNodeKind.Town) {
+      const quest = questAt(save, node.id);
       if (node.id === "pallet-town") {
         items.push({ label: story("menu.home"), run: () => this.heal("mom.heal", "mom", node.id) });
+        if (quest === "deliver") {
+          items.push({
+            label: story("menu.lab"),
+            run: () => this.play({ kind: "deliver" }, node.id),
+          });
+        }
       } else {
         items.push(
           { label: story("menu.center"), run: () => this.heal("nurse.heal", "nurse", node.id) },
-          { label: story("menu.shop"), run: openShop },
+          {
+            label: story("menu.shop"),
+            run: quest === "parcel" ? () => this.play({ kind: "parcel" }, node.id) : openShop,
+          },
         );
       }
       const opponent = nextGymOpponent(save, node.id);

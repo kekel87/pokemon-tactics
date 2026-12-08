@@ -52,6 +52,10 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
 3. Lot B : la barre de la carte n'a plus qu'un bouton « Menu » (Équipe, Sac, Exporter la sauvegarde, Fermer).
    L'affichage d'Équipe et de Sac est inchangé : « à revoir » sans plus de détail, à préciser.
 
+4. Lot C : le colis se reçoit en ouvrant la Boutique de Jadielle (plus à l'arrivée en ville) et se remet par
+   l'action « Labo » de Bourg Palette. Le « ! » suit la trame : Jadielle, puis Bourg Palette, puis la ville du
+   champion du prochain badge ; rien au-delà de la tranche jouable.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
@@ -59,3 +63,6 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
 - Lot G à moitié (commit 58df24b4) : Infirmière Joëlle (Showdown `pokemoncenterlady`, kyledove) ; vendeur
   ouvert, voir « À valider » 2.
 - Lot B fait : `AdventurePanels.main`, bouton « Menu » de la carte ; vu à la souris et aux flèches.
+- Lot C fait : `questAt` et `nextQuestNode` dans `storyline.ts` (testés), colis par la Boutique et remise par
+  l'action Labo dans `adventure-director.ts`, `drawQuestMark` du rendu. « ! » vu au-dessus de Jadielle sur la
+  sauvegarde `apres-labo`.

@@ -54,6 +54,8 @@ export class WorldMapScene {
   departureGuard: ((from: string, to: string) => boolean) | null = null;
   /** Lieux encore fermés par la trame (Aventure) : assombris, et Red refuse d'y partir. */
   locked: ReadonlySet<string> = new Set();
+  /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
+  questNode: string | null = null;
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
   lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
@@ -111,6 +113,7 @@ export class WorldMapScene {
         cursor: this.cursor,
         reachable: this.reachable,
         locked: this.locked,
+        quest: this.questNode,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);

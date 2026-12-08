@@ -71,6 +71,8 @@ export const WORLD_MAP_TOWN_DOT_COLOR = "#f08830";
 /** Lieu encore fermé par la trame de l'Aventure : grisé et pâli. */
 export const WORLD_MAP_LOCKED_FILTER = "grayscale(1) brightness(0.75)";
 export const WORLD_MAP_LOCKED_ALPHA = 0.55;
+/** Le « ! » de la prochaine étape de la trame : bulle claire, signe d'encre. */
+export const WORLD_MAP_QUEST_BUBBLE_COLOR = "#ffe14d";
 export const WORLD_MAP_REACH_COLOR = "#f8d030";
 export const WORLD_MAP_CURSOR_COLOR = "#ffffff";
 export const WORLD_MAP_FLAG_COLOR = "#e04040";

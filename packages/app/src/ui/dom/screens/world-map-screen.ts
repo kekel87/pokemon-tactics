@@ -24,6 +24,7 @@ import {
   departureEvent,
   lockBetween,
   lockedNodes,
+  nextQuestNode,
 } from "../../../adventure/story/storyline";
 import {
   type LoadedWorldMapAtlas,
@@ -191,6 +192,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       // Les lieux fermés par la trame, recalculés à chaque écriture de la partie (colis, badge).
       const refreshLocks = (save = requireAdventure()): void => {
         current.locked = lockedNodes(save, map.edges);
+        current.questNode = nextQuestNode(save);
       };
       refreshLocks();
       cleanups.push(onAdventureChanged(refreshLocks));
