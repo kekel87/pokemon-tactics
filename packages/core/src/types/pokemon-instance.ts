@@ -102,6 +102,8 @@ export interface PokemonInstance {
    * (Puissance stays posted for later hits).
    */
   guaranteedCritArmed?: boolean;
+  /** Fantômasque (disguise) has absorbed its one hit this battle. */
+  disguiseBroken?: boolean;
   lockedMoveId?: string;
   /**
    * Lock-in multi-turn family (plan 149: Mania / Danse Fleurs / Colère / Grand Courroux / Brouhaha).

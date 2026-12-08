@@ -1,6 +1,7 @@
 import type { BattleEvent, HeldItemHandler, PokemonInstance } from "@pokemon-tactic/core";
 import {
   applyStageWrite,
+  applyStatStage,
   BattleEventType,
   Category,
   consumeHeldItem,
@@ -1555,6 +1556,29 @@ const baseItemHandlers: HeldItemHandler[] = [
   gemItem(HeldItemId.FairyGem, PokemonType.Fairy),
   categoryReactionBerry(HeldItemId.KeeBerry, Category.Physical, StatName.Defense),
   categoryReactionBerry(HeldItemId.MarangaBerry, Category.Special, StatName.SpDefense),
+
+  // Plan 263 : objets de la 7e génération.
+  {
+    id: HeldItemId.AdrenalineOrb,
+    onIntimidated: (pokemon) => {
+      const raised = applyStatStage(pokemon, StatName.Speed, 1);
+      if (raised.actualChange === 0) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(pokemon, HeldItemId.AdrenalineOrb),
+          ...raised.events,
+          {
+            type: BattleEventType.HeldItemConsumed,
+            pokemonId: pokemon.id,
+            itemId: HeldItemId.AdrenalineOrb,
+          },
+        ],
+        consumeItem: true,
+      };
+    },
+  },
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

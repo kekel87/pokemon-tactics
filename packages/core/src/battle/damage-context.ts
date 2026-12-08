@@ -10,6 +10,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
+import { batteryMultiplier } from "./battery-system";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
@@ -66,7 +67,7 @@ export interface DamageContext {
   readonly fieldTerrainDamageMultiplier: number;
   readonly targetAlreadyActed: boolean;
   readonly fieldGlobal: FieldGlobalDamageContext;
-  /** Coup d'Main ×1.5, Garde Amie ×0.75, Plus ×1.5, Don Floral, type auras and Toison Herbue — applied one by one to the damage AFTER the roll, never to the BP. */
+  /** Coup d'Main ×1.5, Garde Amie ×0.75, Batterie, Plus ×1.5, Don Floral, type auras and Toison Herbue — applied one by one to the damage AFTER the roll, never to the BP. */
   readonly postRollMultipliers: readonly number[];
 }
 
@@ -315,6 +316,7 @@ export function resolveDamageContext(
     postRollMultipliers: [
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
+      batteryMultiplier(state, attacker, resolvedMove),
       plusMultiplier(state, attacker, resolvedMove),
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather),
       typeAuraMultiplier(state, resolvedMove),

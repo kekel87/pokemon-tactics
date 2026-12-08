@@ -185,6 +185,7 @@ export const HeldItemId = {
   FairyGem: "fairy-gem",
   KeeBerry: "kee-berry",
   MarangaBerry: "maranga-berry",
+  AdrenalineOrb: "adrenaline-orb",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

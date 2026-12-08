@@ -78,10 +78,12 @@ function getHitCount(
 }
 
 function isContactNullified(
-  context: Pick<EffectContext, "attacker" | "move" | "state" | "itemRegistry">,
+  context: Pick<EffectContext, "attacker" | "move" | "state" | "abilityRegistry" | "itemRegistry">,
 ): boolean {
   const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
   return (
+    // Longue Portée (long-reach): the holder strikes from afar, no contact reaction either.
+    context.abilityRegistry?.getForPokemon(context.attacker)?.movesAvoidContact === true ||
     item?.protectsFromContactEffects === true ||
     item?.nullifiesContactForMove?.(context.move) === true
   );
@@ -311,6 +313,23 @@ function dealSingleHit(
     return events;
   }
 
+  // Fantômasque (disguise): the first damaging hit only breaks the disguise and costs 1/8 of max HP
+  // (Gen 8+ rule). Breakable by Brise Moule like the canon.
+  if (
+    actualDamage > 0 &&
+    target.disguiseBroken !== true &&
+    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "disguise"
+  ) {
+    target.disguiseBroken = true;
+    actualDamage = Math.min(actualDamage, Math.max(1, Math.floor(target.maxHp / 8)));
+    events.push({
+      type: BattleEventType.AbilityActivated,
+      pokemonId: target.id,
+      abilityId: "disguise",
+      targetIds: [target.id],
+    });
+  }
+
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed
   // after Endure/Sturdy/Focus-Sash survivals (they may already have lowered the damage) and after
   // the Substitute early-return above (the clone still breaks normally).
@@ -494,6 +513,7 @@ function dealSingleHit(
       attacker: context.attacker,
       move: context.move,
       damageDealt: actualDamage,
+      hpLost,
       wasAtMaxHp,
       isCrit,
       state: context.state,

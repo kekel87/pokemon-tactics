@@ -2942,6 +2942,334 @@
     {
       "number": "0721",
       "name": "volcanion"
+    },
+    {
+      "number": "0722",
+      "name": "rowlet"
+    },
+    {
+      "number": "0723",
+      "name": "dartrix"
+    },
+    {
+      "number": "0724",
+      "name": "decidueye"
+    },
+    {
+      "number": "0725",
+      "name": "litten"
+    },
+    {
+      "number": "0726",
+      "name": "torracat"
+    },
+    {
+      "number": "0727",
+      "name": "incineroar"
+    },
+    {
+      "number": "0728",
+      "name": "popplio"
+    },
+    {
+      "number": "0729",
+      "name": "brionne"
+    },
+    {
+      "number": "0730",
+      "name": "primarina"
+    },
+    {
+      "number": "0731",
+      "name": "pikipek"
+    },
+    {
+      "number": "0733",
+      "name": "toucannon"
+    },
+    {
+      "number": "0736",
+      "name": "grubbin"
+    },
+    {
+      "number": "0738",
+      "name": "vikavolt"
+    },
+    {
+      "number": "0739",
+      "name": "crabrawler"
+    },
+    {
+      "number": "0740",
+      "name": "crabominable"
+    },
+    {
+      "number": "0742",
+      "name": "cutiefly"
+    },
+    {
+      "number": "0743",
+      "name": "ribombee"
+    },
+    {
+      "number": "0744",
+      "name": "rockruff"
+    },
+    {
+      "number": "0745",
+      "name": "lycanroc"
+    },
+    {
+      "number": "0749",
+      "name": "mudbray"
+    },
+    {
+      "number": "0750",
+      "name": "mudsdale"
+    },
+    {
+      "number": "0753",
+      "name": "fomantis"
+    },
+    {
+      "number": "0754",
+      "name": "lurantis"
+    },
+    {
+      "number": "0755",
+      "name": "morelull"
+    },
+    {
+      "number": "0761",
+      "name": "bounsweet"
+    },
+    {
+      "number": "0762",
+      "name": "steenee"
+    },
+    {
+      "number": "0763",
+      "name": "tsareena"
+    },
+    {
+      "number": "0764",
+      "name": "comfey"
+    },
+    {
+      "number": "0772",
+      "name": "type-null"
+    },
+    {
+      "number": "0776",
+      "name": "turtonator"
+    },
+    {
+      "number": "0777",
+      "name": "togedemaru"
+    },
+    {
+      "number": "0782",
+      "name": "jangmo-o"
+    },
+    {
+      "number": "0783",
+      "name": "hakamo-o"
+    },
+    {
+      "number": "0784",
+      "name": "kommo-o"
+    },
+    {
+      "number": "0802",
+      "name": "marshadow"
+    },
+    {
+      "number": "0807",
+      "name": "zeraora"
+    },
+    {
+      "number": "0808",
+      "name": "meltan"
+    },
+    {
+      "number": "0809",
+      "name": "melmetal"
+    },
+    {
+      "number": "0734",
+      "name": "yungoos"
+    },
+    {
+      "number": "0737",
+      "name": "charjabug"
+    },
+    {
+      "number": "0741",
+      "name": "oricorio"
+    },
+    {
+      "number": "0746",
+      "name": "wishiwashi"
+    },
+    {
+      "number": "0747",
+      "name": "mareanie"
+    },
+    {
+      "number": "0748",
+      "name": "toxapex"
+    },
+    {
+      "number": "0751",
+      "name": "dewpider"
+    },
+    {
+      "number": "0752",
+      "name": "araquanid"
+    },
+    {
+      "number": "0757",
+      "name": "salandit"
+    },
+    {
+      "number": "0758",
+      "name": "salazzle"
+    },
+    {
+      "number": "0759",
+      "name": "stufful"
+    },
+    {
+      "number": "0760",
+      "name": "bewear"
+    },
+    {
+      "number": "0766",
+      "name": "passimian"
+    },
+    {
+      "number": "0767",
+      "name": "wimpod"
+    },
+    {
+      "number": "0768",
+      "name": "golisopod"
+    },
+    {
+      "number": "0769",
+      "name": "sandygast"
+    },
+    {
+      "number": "0770",
+      "name": "palossand"
+    },
+    {
+      "number": "0771",
+      "name": "pyukumuku"
+    },
+    {
+      "number": "0773",
+      "name": "silvally"
+    },
+    {
+      "number": "0774",
+      "name": "minior"
+    },
+    {
+      "number": "0775",
+      "name": "komala"
+    },
+    {
+      "number": "0778",
+      "name": "mimikyu"
+    },
+    {
+      "number": "0779",
+      "name": "bruxish"
+    },
+    {
+      "number": "0780",
+      "name": "drampa"
+    },
+    {
+      "number": "0781",
+      "name": "dhelmise"
+    },
+    {
+      "number": "0785",
+      "name": "tapu-koko"
+    },
+    {
+      "number": "0786",
+      "name": "tapu-lele"
+    },
+    {
+      "number": "0787",
+      "name": "tapu-bulu"
+    },
+    {
+      "number": "0788",
+      "name": "tapu-fini"
+    },
+    {
+      "number": "0791",
+      "name": "solgaleo"
+    },
+    {
+      "number": "0792",
+      "name": "lunala"
+    },
+    {
+      "number": "0793",
+      "name": "nihilego"
+    },
+    {
+      "number": "0794",
+      "name": "buzzwole"
+    },
+    {
+      "number": "0795",
+      "name": "pheromosa"
+    },
+    {
+      "number": "0796",
+      "name": "xurkitree"
+    },
+    {
+      "number": "0797",
+      "name": "celesteela"
+    },
+    {
+      "number": "0798",
+      "name": "kartana"
+    },
+    {
+      "number": "0799",
+      "name": "guzzlord"
+    },
+    {
+      "number": "0800",
+      "name": "necrozma"
+    },
+    {
+      "number": "0801",
+      "name": "magearna"
+    },
+    {
+      "number": "0803",
+      "name": "poipole"
+    },
+    {
+      "number": "0804",
+      "name": "naganadel"
+    },
+    {
+      "number": "0805",
+      "name": "stakataka"
+    },
+    {
+      "number": "0806",
+      "name": "blacephalon"
     }
   ],
   "animations": [

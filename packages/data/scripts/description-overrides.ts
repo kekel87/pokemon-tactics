@@ -220,6 +220,98 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant.",
     es: "Sin efecto por ahora.",
   },
+  // Plan 263: grid readings of Gen 7 abilities, and the ones with no effect yet.
+  battery: {
+    en: "Boosts the special moves of the holder's allies within 2 tiles by 30%.",
+    fr: "Les capacités spéciales des alliés du porteur à 2 cases ou moins infligent 30 % de dégâts en plus.",
+    es: "Los movimientos especiales de los aliados del portador a 2 casillas o menos causan un 30 % más de daño.",
+  },
+  disguise: {
+    en: "The first damaging hit only breaks the disguise and costs the holder 1/8 of its max HP.",
+    fr: "Le premier coup qui le touche ne fait que briser le déguisement et lui coûte 1/8 de ses PV max.",
+    es: "El primer golpe solo rompe el disfraz y le cuesta al portador 1/8 de sus PS máximos.",
+  },
+  "shields-down": {
+    en: "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
+    fr: "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
+    es: "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego.",
+  },
+  "electric-surge": {
+    en: "At the start of battle, creates Electric Terrain around the holder.",
+    fr: "Au début du combat, crée un Champ Électrifié autour du porteur.",
+    es: "Al inicio del combate, crea un Campo Eléctrico alrededor del portador.",
+  },
+  "psychic-surge": {
+    en: "At the start of battle, creates Psychic Terrain around the holder.",
+    fr: "Au début du combat, crée un Champ Psychique autour du porteur.",
+    es: "Al inicio del combate, crea un Campo Psíquico alrededor del portador.",
+  },
+  "grassy-surge": {
+    en: "At the start of battle, creates Grassy Terrain around the holder.",
+    fr: "Au début du combat, crée un Champ Herbu autour du porteur.",
+    es: "Al inicio del combate, crea un Campo de Hierba alrededor del portador.",
+  },
+  "misty-surge": {
+    en: "At the start of battle, creates Misty Terrain around the holder.",
+    fr: "Au début du combat, crée un Champ Brumeux autour du porteur.",
+    es: "Al inicio del combate, crea un Campo de Niebla alrededor del portador.",
+  },
+  schooling: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "rks-system": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "wimp-out": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "emergency-exit": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  stakeout: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  dancer: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  receiver: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  dazzling: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  // Plan 263: lot D grid readings.
+  "long-reach": {
+    en: "The holder's moves never trigger the target's contact effects.",
+    fr: "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+    es: "Los movimientos del portador nunca activan los efectos de contacto del objetivo.",
+  },
+  triage: {
+    en: "The holder's healing moves cost half the Charge Time.",
+    fr: "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+    es: "Los movimientos curativos del portador cuestan la mitad de tiempo de carga.",
+  },
+  "queenly-majesty": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
 };
 
 /**
