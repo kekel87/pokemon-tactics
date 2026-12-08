@@ -1,1 +1,23 @@
-{"cell":32,"frames":{"antidote":{"x":0,"y":0,"w":32,"h":32},"boulder-badge":{"x":32,"y":0,"w":32,"h":32},"cascade-badge":{"x":64,"y":0,"w":32,"h":32},"great-ball":{"x":96,"y":0,"w":32,"h":32},"parcel":{"x":128,"y":0,"w":32,"h":32},"poke-ball":{"x":160,"y":0,"w":32,"h":32},"potion":{"x":192,"y":0,"w":32,"h":32},"super-potion":{"x":224,"y":0,"w":32,"h":32}},"credits":{"antidote":"PokeAPI/sprites","boulder-badge":"PokeAPI/sprites","cascade-badge":"PokeAPI/sprites","great-ball":"PokeAPI/sprites","parcel":"PokeAPI/sprites","poke-ball":"PokeAPI/sprites","potion":"PokeAPI/sprites","super-potion":"PokeAPI/sprites"}}
+{
+  "cell": 32,
+  "frames": {
+    "antidote": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "boulder-badge": { "x": 32, "y": 0, "w": 32, "h": 32 },
+    "cascade-badge": { "x": 64, "y": 0, "w": 32, "h": 32 },
+    "great-ball": { "x": 96, "y": 0, "w": 32, "h": 32 },
+    "parcel": { "x": 128, "y": 0, "w": 32, "h": 32 },
+    "poke-ball": { "x": 160, "y": 0, "w": 32, "h": 32 },
+    "potion": { "x": 192, "y": 0, "w": 32, "h": 32 },
+    "super-potion": { "x": 224, "y": 0, "w": 32, "h": 32 }
+  },
+  "credits": {
+    "antidote": "PokeAPI/sprites",
+    "boulder-badge": "PokeAPI/sprites",
+    "cascade-badge": "PokeAPI/sprites",
+    "great-ball": "PokeAPI/sprites",
+    "parcel": "PokeAPI/sprites",
+    "poke-ball": "PokeAPI/sprites",
+    "potion": "PokeAPI/sprites",
+    "super-potion": "PokeAPI/sprites"
+  }
+}
