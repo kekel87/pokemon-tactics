@@ -16,7 +16,7 @@ import {
 } from "../../../adventure/campaign/adventure-store";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
-import { AdventureDirector, SHOP_ITEMS } from "../../../adventure/story/adventure-director";
+import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { story } from "../../../adventure/story/story-text";
 import {
@@ -126,6 +126,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const panels = new AdventurePanels(ui);
       const director = new AdventureDirector({
         dialogue,
+        overlay: ui,
         fight: (encounter) => {
           const save = updateAdventure((draft) => {
             draft.position = encounter.nodeId;
@@ -167,7 +168,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       hud.append(
         hudButton(story("menu.main"), () =>
-          panels.main(() => exportAdventureSave(requireAdventure())),
+          panels.main({
+            exportSave: () => exportAdventureSave(requireAdventure()),
+            evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
+          }),
         ),
       );
       if (params !== undefined && outcomeLines !== null) {
@@ -256,8 +260,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           return items;
         }
         items.push(
-          ...director.actionsAt(node, () =>
-            panels.shop(SHOP_ITEMS, (itemId) => director.buy(itemId)),
+          ...director.actionsAt(node, (items) =>
+            panels.shop(items, (itemId) => director.buy(itemId)),
           ),
         );
         if (items.length > 0) {

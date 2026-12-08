@@ -21,6 +21,7 @@ import {
 } from "@pokemon-tactic/core";
 import {
   adventureSpecies,
+  itemEvolutionOf,
   KANTO_TRAINERS,
   LEVEL_EVOLUTIONS,
   loadData,
@@ -360,6 +361,31 @@ function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void
   }
   // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
   pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+}
+
+/**
+ * Fait évoluer un Pokémon par un objet (pierre, Fil de Liaison) et dépense l'objet ; les PV gagnés
+ * s'ajoutent aux PV actuels. Rend l'espèce d'avant, ou `null` si l'objet n'a pas d'effet sur lui.
+ */
+export function evolveWithItem(
+  save: AdventureSave,
+  uid: string,
+  itemId: AdventureItemId,
+): string | null {
+  const pokemon = [...save.team, ...save.box].find((entry) => entry.uid === uid);
+  const owned = save.bag[itemId] ?? 0;
+  const evolution = pokemon === undefined ? undefined : itemEvolutionOf(pokemon.species, itemId);
+  if (pokemon === undefined || evolution === undefined || owned <= 0) {
+    return null;
+  }
+  const from = pokemon.species;
+  const maxBefore = maxHpOf(pokemon);
+  pokemon.species = evolution.to;
+  if (pokemon.currentHp > 0) {
+    pokemon.currentHp += maxHpOf(pokemon) - maxBefore;
+  }
+  save.bag[itemId] = owned - 1;
+  return from;
 }
 
 function evolutionAt(species: string, level: number) {

@@ -323,7 +323,12 @@ function itemFamily(itemId: string): TrainerItemFamily | null {
   if (!isAdventureItemId(itemId)) {
     return null;
   }
-  return ADVENTURE_ITEMS[itemId].effect.kind === "ball" ? "ball" : "item";
+  const kind = ADVENTURE_ITEMS[itemId].effect.kind;
+  // Une pierre ou le Fil de Liaison ne servent pas en combat.
+  if (kind === "evolve") {
+    return null;
+  }
+  return kind === "ball" ? "ball" : "item";
 }
 
 /** Durée d'une secousse de ball : le sprite clignote une fois par secousse (plan 255). */

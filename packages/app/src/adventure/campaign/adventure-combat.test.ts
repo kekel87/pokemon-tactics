@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   type AdventureCombatContext,
   buildAdventureCombat,
+  evolveWithItem,
   victoryMusicOf,
 } from "./adventure-combat";
-import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
+import { createOwnedPokemon, maxHpOf, newAdventureSave } from "./adventure-save";
 
 const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
 const shape = (moveIds: readonly string[]) =>
@@ -69,5 +70,33 @@ describe("the Adventure's music", () => {
 
     expect(setup.musicId).toBe("bw2-kanto-gym-leader");
     expect(victoryMusicOf(setup.adventure as AdventureCombatContext)).toBe("bw-victory-gym");
+  });
+});
+
+describe("evolveWithItem", () => {
+  it("evolves Pikachu with a Thunder Stone, spends it and adds the gained HP", () => {
+    const save = newAdventureSave("Red");
+    const pikachu = createOwnedPokemon(save, "pikachu", 20, () => 0);
+    pikachu.currentHp = maxHpOf(pikachu) - 5;
+    save.team.push(pikachu);
+    save.bag["thunder-stone"] = 1;
+
+    expect(evolveWithItem(save, pikachu.uid, "thunder-stone")).toBe("pikachu");
+
+    expect(pikachu.species).toBe("raichu");
+    expect(pikachu.currentHp).toBe(maxHpOf(pikachu) - 5);
+    expect(save.bag["thunder-stone"]).toBe(0);
+  });
+
+  it("does nothing when the item has no effect or is missing", () => {
+    const save = newAdventureSave("Red");
+    const pikachu = createOwnedPokemon(save, "pikachu", 20, () => 0);
+    save.team.push(pikachu);
+    save.bag["moon-stone"] = 1;
+
+    expect(evolveWithItem(save, pikachu.uid, "moon-stone")).toBeNull();
+    expect(evolveWithItem(save, pikachu.uid, "thunder-stone")).toBeNull();
+    expect(pikachu.species).toBe("pikachu");
+    expect(save.bag["moon-stone"]).toBe(1);
   });
 });

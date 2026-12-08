@@ -11,6 +11,7 @@ import {
   getMoveName,
   getPokemonName,
   getTypeName,
+  itemEvolutionOf,
   loadData,
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
@@ -26,6 +27,12 @@ import { badgeName, itemName, story } from "./story-text";
 
 const TEAM_SIZE = 6;
 
+/** Ce que le menu de la carte fait hors des panneaux. */
+export interface MenuActions {
+  exportSave(): void;
+  evolve(uid: string, itemId: AdventureItemId): void;
+}
+
 /**
  * Les panneaux de l'Aventure (plan 255) par-dessus la carte : Équipe et PC, Sac, Boutique. Un seul
  * ouvert à la fois ; chaque action réécrit la sauvegarde et redessine le panneau.
@@ -33,6 +40,7 @@ const TEAM_SIZE = 6;
 export class AdventurePanels {
   readonly element: HTMLElement;
   private redraw: (() => void) | null = null;
+  private actions: MenuActions | null = null;
 
   constructor(host: HTMLElement) {
     this.element = el("div", "adv-panel", "adventure-panel");
@@ -52,12 +60,13 @@ export class AdventurePanels {
   }
 
   /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, puis la sauvegarde. */
-  main(exportSave: () => void): void {
+  main(actions: MenuActions): void {
+    this.actions = actions;
     this.show(() => [
       this.title(story("menu.main")),
       this.button(story("menu.team"), () => this.team()),
       this.button(story("menu.bag"), () => this.bag()),
-      this.button(story("menu.export"), exportSave),
+      this.button(story("menu.export"), actions.exportSave),
     ]);
   }
 
@@ -127,16 +136,23 @@ export class AdventurePanels {
       if (owned.length === 0 && save.keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
-      const sections: readonly [string, (effect: AdventureItemEffect) => boolean][] = [
-        [story("panel.healItems"), (effect) => effect.kind !== "ball"],
-        [story("panel.balls"), (effect) => effect.kind === "ball"],
+      const sections: readonly [string, AdventureItemEffect["kind"][]][] = [
+        [story("panel.healItems"), ["heal", "cure"]],
+        [story("panel.balls"), ["ball"]],
+        [story("panel.evolutionItems"), ["evolve"]],
       ];
-      for (const [title, belongs] of sections) {
-        const items = owned.filter(([itemId]) => belongs(ADVENTURE_ITEMS[itemId].effect));
+      for (const [title, kinds] of sections) {
+        const items = owned.filter(([itemId]) =>
+          kinds.includes(ADVENTURE_ITEMS[itemId].effect.kind),
+        );
         if (items.length > 0) {
           nodes.push(this.subtitle(title));
           for (const [itemId, count] of items) {
-            nodes.push(itemRow(itemId, `× ${count}`, []));
+            const use =
+              ADVENTURE_ITEMS[itemId].effect.kind === "evolve"
+                ? [this.button(story("panel.use"), () => this.chooseTarget(itemId))]
+                : [];
+            nodes.push(itemRow(itemId, `× ${count}`, use));
           }
         }
       }
@@ -148,6 +164,34 @@ export class AdventurePanels {
       }
       nodes.push(this.subtitle(story("panel.badgeCase")));
       nodes.push(badgeCase(save.badges));
+      return nodes;
+    });
+  }
+
+  /** Sur quel Pokémon de l'équipe donner l'objet d'évolution. */
+  private chooseTarget(itemId: AdventureItemId): void {
+    this.show(() => {
+      const save = requireAdventure();
+      const nodes: HTMLElement[] = [this.title(story("panel.useOn", { item: itemName(itemId) }))];
+      const grid = el("div", "adv-team");
+      for (const pokemon of save.team) {
+        const evolution = itemEvolutionOf(pokemon.species, itemId);
+        const pick = this.button(
+          evolution === undefined
+            ? story("panel.noEffect")
+            : getPokemonName(evolution.to, getLanguage()),
+          () => {
+            this.close();
+            this.actions?.evolve(pokemon.uid, itemId);
+          },
+        );
+        pick.disabled = evolution === undefined;
+        grid.append(pokemonCard(pokemon, [pick]));
+      }
+      nodes.push(
+        grid,
+        this.button(story("panel.back"), () => this.bag()),
+      );
       return nodes;
     });
   }
@@ -340,6 +384,8 @@ function effectText(effect: AdventureItemEffect): string {
       return story("panel.curesPoison");
     case "ball":
       return story("panel.catchRate", { bonus: effect.ballBonus });
+    case "evolve":
+      return story("panel.evolves");
   }
 }
 

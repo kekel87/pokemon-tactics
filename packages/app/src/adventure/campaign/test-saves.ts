@@ -36,6 +36,8 @@ interface Checkpoint {
   parcelDelivered: boolean;
   money: number;
   potions: number;
+  /** Objets en plus des Potions et des Poké Balls. */
+  items?: Partial<Record<AdventureItemId, number>>;
 }
 
 const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
@@ -101,6 +103,8 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     parcelDelivered: true,
     money: 6500,
     potions: 5,
+    // De quoi voir une évolution par pierre sur le Pikachu (plan 259).
+    items: { [AdventureItemId.ThunderStone]: 1 },
   },
 };
 
@@ -138,6 +142,7 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
     save.bag[AdventureItemId.PokeBall] = 5;
   }
   save.bag[AdventureItemId.Potion] = checkpoint.potions;
+  Object.assign(save.bag, checkpoint.items);
   for (const trainer of KANTO_TRAINERS) {
     const cleared =
       (trainer.kind === "route" || trainer.kind === "rocket") &&

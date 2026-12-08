@@ -3,7 +3,12 @@ export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-s
 export type { WildEncounterSlot } from "./adventure/kanto-encounters";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export type { LevelEvolution } from "./adventure/kanto-evolutions";
-export { LEVEL_EVOLUTIONS } from "./adventure/kanto-evolutions";
+export {
+  ITEM_EVOLUTIONS,
+  type ItemEvolution,
+  itemEvolutionOf,
+  LEVEL_EVOLUTIONS,
+} from "./adventure/kanto-evolutions";
 export type {
   AdventureTrainer,
   AdventureTrainerKind,

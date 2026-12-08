@@ -21,6 +21,7 @@ import {
   type AdventureEncounter,
   applyAdventureOutcome,
   canFight,
+  evolveWithItem,
   healTeam,
   type OutcomeLine,
 } from "../campaign/adventure-combat";
@@ -33,6 +34,7 @@ import {
   updateAdventure,
 } from "../campaign/adventure-store";
 import type { ChoiceCard, DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
+import { playEvolution } from "../world-map/evolution-scene";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { badgeName, type StoryKey, story } from "./story-text";
 import {
@@ -50,7 +52,7 @@ import {
   starterOf,
 } from "./storyline";
 
-export const SHOP_ITEMS: readonly AdventureItemId[] = [
+const SHOP_ITEMS: readonly AdventureItemId[] = [
   "poke-ball",
   "potion",
   "antidote",
@@ -58,9 +60,25 @@ export const SHOP_ITEMS: readonly AdventureItemId[] = [
   "great-ball",
 ];
 
+/** Les pierres et le Fil de Liaison, au Centre Commercial de Céladopole comme dans Rouge Feu. */
+const CELADON_ITEMS: readonly AdventureItemId[] = [
+  "fire-stone",
+  "thunder-stone",
+  "water-stone",
+  "leaf-stone",
+  "moon-stone",
+  "linking-cord",
+];
+
+export function shopItemsAt(townId: string): readonly AdventureItemId[] {
+  return townId === "celadon-city" ? [...SHOP_ITEMS, ...CELADON_ITEMS] : SHOP_ITEMS;
+}
+
 /** Ce que le directeur demande à l'écran de carte. */
 export interface DirectorHost {
   readonly dialogue: DialogueBox;
+  /** La couche où se joue la séquence d'évolution. */
+  readonly overlay: HTMLElement;
   /** Lance un combat d'Aventure là où Red se tient. */
   fight(encounter: AdventureEncounter): void;
 }
@@ -214,12 +232,38 @@ export class AdventureDirector {
         }
         if (line.kind === "wantsToLearn") {
           await this.chooseForgotten(line.uid, line.species, line.moveId);
+        } else if (line.kind === "evolved") {
+          await this.showEvolution(line.from, line.to);
         } else {
           await dialogue.say({ text: this.outcomeText(line) });
         }
       }
       if (outcome.encounter.kind === "trainer" && !outcome.fled) {
         await this.afterTrainer(outcome.encounter.trainerId, outcome.won);
+      }
+    });
+  }
+
+  /** « Quoi ? … évolue ! », la séquence, puis les félicitations. */
+  private async showEvolution(from: string, to: string): Promise<void> {
+    await this.host.dialogue.say(this.narration("outcome.evolving", { from: pokemonName(from) }));
+    const close = await playEvolution(this.host.overlay, from, to);
+    await this.host.dialogue.say(
+      this.narration("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
+    );
+    close();
+  }
+
+  /** Une pierre ou le Fil de Liaison donnés depuis le Sac. */
+  useEvolutionItem(uid: string, itemId: AdventureItemId): void {
+    void this.scene(async () => {
+      let from: string | null = null;
+      const save = updateAdventure((draft) => {
+        from = evolveWithItem(draft, uid, itemId);
+      });
+      const to = [...save.team, ...save.box].find((pokemon) => pokemon.uid === uid)?.species;
+      if (from !== null && to !== undefined) {
+        await this.showEvolution(from, to);
       }
     });
   }
@@ -263,7 +307,7 @@ export class AdventureDirector {
     );
   }
 
-  private outcomeText(line: Exclude<OutcomeLine, { kind: "wantsToLearn" }>): string {
+  private outcomeText(line: Exclude<OutcomeLine, { kind: "wantsToLearn" | "evolved" }>): string {
     switch (line.kind) {
       case "experience":
         return story("outcome.experience", { amount: line.amount });
@@ -274,8 +318,6 @@ export class AdventureDirector {
           pokemon: pokemonName(line.species),
           move: moveName(line.moveId),
         });
-      case "evolved":
-        return story("outcome.evolved", { from: pokemonName(line.from), to: pokemonName(line.to) });
       case "captured":
         return story(line.toBox ? "outcome.capturedBox" : "outcome.captured", {
           pokemon: pokemonName(line.species),
@@ -389,7 +431,10 @@ export class AdventureDirector {
   }
 
   /** Les actions de l'Aventure pour le nœud où Red se tient. */
-  actionsAt(node: WorldMapNode, openShop: () => void): WorldMapActionItem[] {
+  actionsAt(
+    node: WorldMapNode,
+    openShop: (items: readonly AdventureItemId[]) => void,
+  ): WorldMapActionItem[] {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
     if (node.kind === WorldMapNodeKind.Town) {
@@ -407,7 +452,10 @@ export class AdventureDirector {
           { label: story("menu.center"), run: () => this.heal("nurse.heal", "nurse", node.id) },
           {
             label: story("menu.shop"),
-            run: quest === "parcel" ? () => this.play({ kind: "parcel" }, node.id) : openShop,
+            run:
+              quest === "parcel"
+                ? () => this.play({ kind: "parcel" }, node.id)
+                : () => openShop(shopItemsAt(node.id)),
           },
         );
       }

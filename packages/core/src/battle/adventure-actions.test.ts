@@ -56,6 +56,16 @@ describe("trainer on the grid (plan 255)", () => {
     expect(kinds).not.toContain(ActionKind.UseMove);
   });
 
+  it("offers no action for an evolution item, which only serves outside battle", () => {
+    const { engine, state } = buildAdventure(50, 40);
+    if (state.adventure !== undefined) {
+      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.ThunderStone]: 1 };
+    }
+    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
+    expect(kinds).not.toContain(ActionKind.UseItem);
+    expect(kinds).not.toContain(ActionKind.ThrowBall);
+  });
+
   it("throws a ball three tiles away at most", () => {
     const { engine, state } = buildAdventure(50);
     const wild = state.pokemon.get("wild");

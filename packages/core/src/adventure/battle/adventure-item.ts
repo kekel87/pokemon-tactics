@@ -7,6 +7,13 @@ export const AdventureItemId = {
   Potion: "potion",
   SuperPotion: "super-potion",
   Antidote: "antidote",
+  FireStone: "fire-stone",
+  ThunderStone: "thunder-stone",
+  WaterStone: "water-stone",
+  LeafStone: "leaf-stone",
+  MoonStone: "moon-stone",
+  /** Remplace l'échange (décision de l'humain du 2026-12-08) : il fait évoluer qui évolue par échange. */
+  LinkingCord: "linking-cord",
 } as const;
 
 export type AdventureItemId = (typeof AdventureItemId)[keyof typeof AdventureItemId];
@@ -14,12 +21,21 @@ export type AdventureItemId = (typeof AdventureItemId)[keyof typeof AdventureIte
 export type AdventureItemEffect =
   | { kind: "ball"; ballBonus: number }
   | { kind: "heal"; hp: number }
-  | { kind: "cure"; statuses: readonly StatusType[] };
+  | { kind: "cure"; statuses: readonly StatusType[] }
+  /** Hors combat seulement : la table des évolutions dit qui il fait évoluer. */
+  | { kind: "evolve" };
 
 export interface AdventureItemDefinition {
   id: AdventureItemId;
   price: number;
   effect: AdventureItemEffect;
+}
+
+/** Prix de Rouge Feu au Centre Commercial de Céladopole. */
+const EVOLUTION_ITEM_PRICE = 2100;
+
+function evolutionItem(id: AdventureItemId): AdventureItemDefinition {
+  return { id, price: EVOLUTION_ITEM_PRICE, effect: { kind: "evolve" } };
 }
 
 /** Valeurs de Rouge Feu / Vert Feuille. */
@@ -49,6 +65,12 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
     price: 100,
     effect: { kind: "cure", statuses: [StatusType.Poisoned, StatusType.BadlyPoisoned] },
   },
+  [AdventureItemId.FireStone]: evolutionItem(AdventureItemId.FireStone),
+  [AdventureItemId.ThunderStone]: evolutionItem(AdventureItemId.ThunderStone),
+  [AdventureItemId.WaterStone]: evolutionItem(AdventureItemId.WaterStone),
+  [AdventureItemId.LeafStone]: evolutionItem(AdventureItemId.LeafStone),
+  [AdventureItemId.MoonStone]: evolutionItem(AdventureItemId.MoonStone),
+  [AdventureItemId.LinkingCord]: evolutionItem(AdventureItemId.LinkingCord),
 };
 
 export function isAdventureItemId(value: string): value is AdventureItemId {

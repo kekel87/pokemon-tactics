@@ -245,6 +245,34 @@
     }
   }
 
+  /* Au-dessus des panneaux, sous le dialogue qui annonce l'évolution. */
+  .adv-evolution {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    background: var(--color-evolution-backdrop);
+    opacity: 0;
+  }
+
+  .adv-evolution-portrait {
+    image-rendering: pixelated;
+  }
+
+  .adv-evolution[data-phase="glow"] .adv-evolution-portrait {
+    filter: brightness(0) invert(1) drop-shadow(0 0 12px var(--color-evolution-glow));
+  }
+
+  .adv-evolution-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--color-encounter-flash);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .adv-panel {
     position: absolute;
     inset-block-start: 50%;

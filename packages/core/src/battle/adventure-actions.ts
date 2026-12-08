@@ -40,6 +40,7 @@ export function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boo
     case "cure":
       return target.statusEffects.some((status) => effect.statuses.includes(status.type));
     case "ball":
+    case "evolve":
       return false;
   }
 }

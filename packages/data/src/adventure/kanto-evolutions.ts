@@ -1,5 +1,6 @@
-// Évolutions par niveau des 151 premiers Pokémon (Rouge Feu, pret/pokefirered, evolution.h).
-// Les évolutions par pierre, échange ou bonheur sont exclues.
+// Évolutions des 151 premiers Pokémon (Rouge Feu, pret/pokefirered, evolution.h), adaptées à
+// l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
+// le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
 export interface LevelEvolution {
   readonly from: string;
@@ -41,6 +42,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "tentacool", to: "tentacruel", level: 30 },
   { from: "geodude", to: "graveler", level: 25 },
   { from: "ponyta", to: "rapidash", level: 40 },
+  { from: "slowpoke", to: "slowbro", level: 37 },
   { from: "magnemite", to: "magneton", level: 30 },
   { from: "doduo", to: "dodrio", level: 31 },
   { from: "seel", to: "dewgong", level: 34 },
@@ -59,4 +61,49 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "kabuto", to: "kabutops", level: 40 },
   { from: "dratini", to: "dragonair", level: 30 },
   { from: "dragonair", to: "dragonite", level: 55 },
+  // Bonheur dans le jeu : un niveau ici (niveau choisi, à valider par l'humain).
+  { from: "golbat", to: "crobat", level: 40 },
+  { from: "chansey", to: "blissey", level: 40 },
 ];
+
+export interface ItemEvolution {
+  readonly from: string;
+  readonly to: string;
+  /** Id d'un objet du sac de l'Aventure (`AdventureItemId`). */
+  readonly item: string;
+}
+
+export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
+  { from: "pikachu", to: "raichu", item: "thunder-stone" },
+  { from: "nidorina", to: "nidoqueen", item: "moon-stone" },
+  { from: "nidorino", to: "nidoking", item: "moon-stone" },
+  { from: "clefairy", to: "clefable", item: "moon-stone" },
+  { from: "jigglypuff", to: "wigglytuff", item: "moon-stone" },
+  { from: "vulpix", to: "ninetales", item: "fire-stone" },
+  { from: "growlithe", to: "arcanine", item: "fire-stone" },
+  { from: "gloom", to: "vileplume", item: "leaf-stone" },
+  { from: "weepinbell", to: "victreebel", item: "leaf-stone" },
+  { from: "exeggcute", to: "exeggutor", item: "leaf-stone" },
+  { from: "poliwhirl", to: "poliwrath", item: "water-stone" },
+  { from: "shellder", to: "cloyster", item: "water-stone" },
+  { from: "staryu", to: "starmie", item: "water-stone" },
+  { from: "eevee", to: "vaporeon", item: "water-stone" },
+  { from: "eevee", to: "jolteon", item: "thunder-stone" },
+  { from: "eevee", to: "flareon", item: "fire-stone" },
+  // Par échange dans le jeu, avec ou sans objet tenu.
+  { from: "kadabra", to: "alakazam", item: "linking-cord" },
+  { from: "machoke", to: "machamp", item: "linking-cord" },
+  { from: "graveler", to: "golem", item: "linking-cord" },
+  { from: "haunter", to: "gengar", item: "linking-cord" },
+  { from: "poliwhirl", to: "politoed", item: "linking-cord" },
+  { from: "slowpoke", to: "slowking", item: "linking-cord" },
+  { from: "onix", to: "steelix", item: "linking-cord" },
+  { from: "seadra", to: "kingdra", item: "linking-cord" },
+  { from: "scyther", to: "scizor", item: "linking-cord" },
+  { from: "porygon", to: "porygon2", item: "linking-cord" },
+];
+
+/** L'évolution qu'un objet déclenche sur cette espèce, s'il en déclenche une. */
+export function itemEvolutionOf(species: string, item: string): ItemEvolution | undefined {
+  return ITEM_EVOLUTIONS.find((entry) => entry.from === species && entry.item === item);
+}

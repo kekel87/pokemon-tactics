@@ -148,6 +148,8 @@
   --color-encounter-wipe: var(--gray-1000);
   /* Barre d'XP du panneau de fin de l'Aventure (plan 258). */
   --color-xp-fill: var(--blue-400);
+  --color-evolution-backdrop: rgb(8 12 32 / 92%);
+  --color-evolution-glow: var(--blue-400);
   --color-hp-high: var(--green-600);
   --color-hp-mid: var(--yellow-400);
   --color-hp-low: var(--red-400);
