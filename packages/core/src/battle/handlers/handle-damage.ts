@@ -449,8 +449,6 @@ function dealSingleHit(
   if (!berryAlreadyEaten) {
     events.push(...eatBerryFromHit(context, target));
   }
-  // A berry just eaten by the attacker neither heals nor strikes back.
-  const reactingItem = target.heldItemId === heldBeforeTheft ? targetItem : undefined;
 
   // Frénésie (rage): Attack +1 on every hit taken.
   if (
@@ -538,6 +536,9 @@ function dealSingleHit(
     });
     events.push(...abilityEvents);
   }
+
+  // An item the attacker just ate (Picore) or stole (Magicien) neither heals nor strikes back.
+  const reactingItem = target.heldItemId === heldBeforeTheft ? targetItem : undefined;
 
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =

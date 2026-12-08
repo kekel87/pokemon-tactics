@@ -4630,4 +4630,30 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.Status, status: StatusType.Burned, chance: 20 },
     ],
   },
+  // Plan 262 : 6e génération (lot C1)
+  "branch-poke": {
+    // Tapotige : coup de branche au contact (capacité physique, contrairement à Feuillage).
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "lands-wrath": {
+    // Force Chtonienne : la terre frappe les adversaires devant (canon « adversaires adjacents »),
+    // comme Lame Pangéenne.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "steam-eruption": {
+    // Jet de Vapeur : jet d'eau bouillante sur une cible, comme Ébullition.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 30 },
+    ],
+  },
+  "oblivion-wing": {
+    // Mort'Ailes : rayon qui vise n'importe quelle cible (canon « any ») et draine les 3/4 des dégâts,
+    // comme Vampibaiser à longue portée.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.75 }],
+  },
 };

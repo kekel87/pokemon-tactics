@@ -1,5 +1,6 @@
 import type { AbilityHandlerRegistry } from "../battle/ability-handler-registry";
 import type { HeldItemHandlerRegistry } from "../battle/held-item-handler-registry";
+import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { BattleState } from "./battle-state";
 import type { PokemonInstance } from "./pokemon-instance";
@@ -10,6 +11,8 @@ export interface OpponentStatDrop {
   abilityRegistry: AbilityHandlerRegistry | undefined;
   itemRegistry: HeldItemHandlerRegistry | undefined;
   target: PokemonInstance;
+  /** The target's current types (Flora-Voile only covers Grass-type Pokémon). */
+  targetTypes: readonly PokemonType[];
   source: PokemonInstance;
   stat: StatName;
   stages: number;
