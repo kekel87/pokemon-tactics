@@ -4,7 +4,10 @@ import {
   newAdventureSave,
 } from "../../../adventure/campaign/adventure-save";
 import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
+import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
 import { story } from "../../../adventure/story/story-text";
+import { STARTERS } from "../../../adventure/story/storyline";
+import { takeTestSaveRequest } from "../../../app/adventure-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
 import { bindScreenInput, el, menuButton } from "./elements";
@@ -41,6 +44,10 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
 
   return {
     mount(host) {
+      if (openTestSave()) {
+        openWorldMap();
+        return;
+      }
       root = el("div", "mn-screen");
 
       const title = el("h1", "mn-title");
@@ -92,4 +99,15 @@ function confirmedButton(run: () => void): HTMLButtonElement {
     button.textContent = story("adventure.newSure");
   });
   return button;
+}
+
+/** Remplace la partie par la sauvegarde de test demandée dans l'adresse ; `false` sans demande valide. */
+function openTestSave(): boolean {
+  const request = takeTestSaveRequest();
+  if (request === null || !isTestSaveName(request.name)) {
+    return false;
+  }
+  const starter = STARTERS.find((entry) => entry === request.starter);
+  startAdventure(buildTestSave(request.name, starter));
+  return true;
 }
