@@ -590,6 +590,25 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   d'opacité en pleine nuit (`WORLD_MAP_CITY_WINDOW_ALPHA`), chaque bâtiment scintillant à son rythme jusqu'à
   -18 % (`WORLD_MAP_CITY_WINDOW_FLICKER`).
 
+
+## Mode Aventure (plans 258 et 259)
+
+Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.css`.
+
+- **Palette** : `--blue-400` `#48a8f0` et `--gray-1000` `#000000` complètent les rampes.
+- **Entrée en combat** : flash des sauvages `--color-encounter-flash` (`--gray-100`), volet noir
+  `--color-encounter-wipe` (`--gray-1000`).
+- **XP** : barre `--color-xp-fill` (`--blue-400`), remplie en `--duration-xp-fill` (0,9 s) au panneau de fin ; la
+  même couleur sert à la barre d'XP des cartes de l'Équipe.
+- **PV de l'Équipe** : jauge `adv-hp`, couleur par `data-level` : `--color-hp-high` (`--green-600`),
+  `--color-hp-mid` (`--yellow-400`), `--color-hp-low` (`--red-400`), aux mêmes seuils que les barres de combat.
+- **Évolution** : voile `--color-evolution-backdrop` `rgb(8 12 32 / 92%)` (z-index 18, au-dessus de la carte et des
+  panneaux), halo `--color-evolution-glow` (`--blue-400`). Le sprite est agrandi ×4, sa silhouette blanche bat de
+  420 ms à 50 ms (facteur 0,82 par battement), puis un flash révèle la nouvelle forme.
+- **Ball lancée** (`render-babylon/src/babylon-constants.ts`, `BABYLON_BALL_*`, en unités du monde, une case = 1) :
+  taille 0,32 ; départ à 0,55 au-dessus de la case du dresseur ; posée à 0,16 ; sommet de l'arc 1,1 au-dessus de
+  la plus haute extrémité ; vol 520 ms ; chaque secousse 320 ms, écart latéral 0,07.
+
 ---
 
 ## Typographie
