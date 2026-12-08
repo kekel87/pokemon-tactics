@@ -31,7 +31,7 @@ Michaël ».
 | PC de Léo, boîtes | Le PC existe (une boîte) ; plusieurs boîtes quand l'équipe le demandera | Plus tard |
 | Centre, Boutique | Existent ; Céladopole vend en plus pierres et Fil de Liaison | Faite |
 | Pension | XP passive pendant qu'on joue | Plus tard |
-| Dons (Évoli, Lokhlass, fossiles, Kicklee ou Tygnon) | Dons aux lieux du jeu | Plus tard |
+| Dons (Évoli, Lokhlass, fossiles, Kicklee ou Tygnon) | Dons aux lieux du jeu, une fois chacun, au PC si l'équipe est pleine | Fait |
 | Casino, Coin Rare | Pas de sens en tactique sans mini-jeu | Écarté |
 | Échanges en jeu contre PNJ | Échange fixe au lieu du jeu | Plus tard |
 | Parc Safari | Rencontres du parc (existant) ; ses règles (cailloux, appâts) écartées | Rencontres seules |
@@ -100,6 +100,9 @@ Michaël ».
     Sylphe SARL, jamais vendue.
 15. Les répliques des champions et du Conseil sont réécrites à partir du ton du jeu, pas recopiées.
 16. Le Parc Safari se fouille en une action : CS Surf, Dent d'Or et CS Force d'un coup.
+17. Dons : Évoli niveau 25 (Céladopole), Kicklee ou Tygnon et Lokhlass niveau 25 (Safrania, après
+    Sylphe), un fossile au choix (Amonita ou Kabuto) et Ptéra niveau 5 (Cramois'Île). Les fossiles se
+    choisissent au laboratoire, pas au Mont Sélénite, et sans objet fossile dans le Sac.
 
 ## À recetter
 
@@ -122,6 +125,8 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
    recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
 10. Après la Ligue : `apres-ligue`, aller à la Caverne Azurée : Mewtwo niveau 70, une seule chance ;
     Mew au Manoir Pokémon. Les trois oiseaux : Îles Écume, Centrale, Route Victoire.
+12. Dons : `parmanie`, Céladopole, « Manoir Céladon » : Évoli part au PC (équipe pleine). `cramois-ile`,
+    Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
 11. Carte : sur chaque sauvegarde, le « ! » est sur la prochaine étape et les lieux derrière un verrou sont
     gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
 

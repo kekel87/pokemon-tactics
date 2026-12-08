@@ -7,6 +7,9 @@ import {
   BADGE_OF_LEADER,
   departureEvent,
   Flag,
+  GIFTS,
+  giftFlag,
+  giftsAt,
   gymLock,
   KeyItem,
   legendAt,
@@ -153,6 +156,21 @@ describe("storyline", () => {
     });
     save.flags.push(Flag.SnorlaxRoute12);
     expect(departureEvent(save, "route-12-1", "route-12-4")).toBeNull();
+  });
+
+  it("gives Lapras and the Dojo's fighters only once Silph Co. is free", () => {
+    const save = saveWith();
+    expect(giftsAt(save, "saffron-city")).toEqual([]);
+    save.flags.push(Flag.SilphFreed);
+    expect(giftsAt(save, "saffron-city").map((gift) => gift.id)).toEqual([
+      "fighting-dojo",
+      "lapras",
+    ]);
+    const lapras = GIFTS.find((gift) => gift.id === "lapras");
+    if (lapras !== undefined) {
+      save.flags.push(giftFlag(lapras));
+    }
+    expect(giftsAt(save, "saffron-city").map((gift) => gift.id)).toEqual(["fighting-dojo"]);
   });
 
   it("offers Mewtwo once, and only after the Hall of Fame", () => {

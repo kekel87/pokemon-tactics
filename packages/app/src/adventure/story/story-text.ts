@@ -83,6 +83,20 @@ const FR = {
   "snorlax.wake": "Tu joues de la Pokéflûte… Ronflex se réveille, de mauvaise humeur !",
   "legend.action": "S'approcher de {pokemon}",
   "legend.appears": "{pokemon} apparaît ! C'est ta seule chance.",
+  "gift.eevee.place": "Manoir Céladon",
+  "gift.eevee.text":
+    "Au dernier étage du Manoir Céladon, une Poké Ball attend sur une table : c'est un {pokemon} !",
+  "gift.dojo.place": "Dojo de Safrania",
+  "gift.dojo.text": "Le Karatéka en chef s'incline : « Prends l'un de mes deux élèves ! »",
+  "gift.lapras.place": "Sylphe SARL, 7e étage",
+  "gift.lapras.text": "Un employé de Sylphe te confie un {pokemon} pour te remercier.",
+  "gift.fossil.place": "Laboratoire Pokémon",
+  "gift.fossil.text": "Le scientifique ranime le fossile trouvé au Mont Sélénite. Lequel ?",
+  "gift.amber.place": "Vieil Ambre",
+  "gift.amber.text":
+    "Le scientifique ranime le Vieil Ambre du Musée d'Argenta : c'est un {pokemon} !",
+  "gift.received": "{pokemon} rejoint ton équipe !",
+  "gift.toBox": "{pokemon} part dans le PC de Léo.",
   "league.lost": "Tu as perdu… La Ligue reprendra depuis le premier membre du Conseil des 4.",
   "rival.route22Late":
     "{name} ! Toi aussi, tu as les 8 badges ? Voyons qui de nous deux ira à la Ligue !",
@@ -314,6 +328,20 @@ const EN: Partial<Record<StoryKey, string>> = {
   "snorlax.wake": "You play the Poké Flute… Snorlax wakes up in a bad mood!",
   "legend.action": "Approach {pokemon}",
   "legend.appears": "{pokemon} appears! This is your only chance.",
+  "gift.eevee.place": "Celadon Mansion",
+  "gift.eevee.text":
+    "On the top floor of Celadon Mansion, a Poké Ball waits on a table: it's an {pokemon}!",
+  "gift.dojo.place": "Saffron Dojo",
+  "gift.dojo.text": 'The Karate Master bows: "Take one of my two students!"',
+  "gift.lapras.place": "Silph Co., 7F",
+  "gift.lapras.text": "A Silph employee gives you a {pokemon} to thank you.",
+  "gift.fossil.place": "Pokémon Lab",
+  "gift.fossil.text": "The scientist revives the fossil found in Mt. Moon. Which one?",
+  "gift.amber.place": "Old Amber",
+  "gift.amber.text":
+    "The scientist revives the Old Amber from the Pewter Museum: it's an {pokemon}!",
+  "gift.received": "{pokemon} joins your team!",
+  "gift.toBox": "{pokemon} was sent to Bill's PC.",
   "league.lost": "You lost… The League will start over from the first Elite Four member.",
   "rival.route22Late":
     "{name}! You've got all 8 badges too? Let's see which of us goes to the League!",

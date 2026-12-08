@@ -305,6 +305,79 @@ export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
   );
 }
 
+/**
+ * Un Pokémon donné (plan 259), comme dans Rouge Feu : une seule fois, au choix quand il y en a
+ * plusieurs. Les fossiles se raniment à Cramoisi'Île sans passer par l'objet.
+ */
+export interface Gift {
+  readonly id: string;
+  readonly nodeId: string;
+  readonly label: StoryKey;
+  readonly text: StoryKey;
+  readonly choices: readonly string[];
+  readonly level: number;
+  readonly lock: (save: AdventureSave) => boolean;
+}
+
+const open = (): boolean => false;
+
+export const GIFTS: readonly Gift[] = [
+  {
+    id: "eevee",
+    nodeId: "celadon-city",
+    label: "gift.eevee.place",
+    text: "gift.eevee.text",
+    choices: ["eevee"],
+    level: 25,
+    lock: open,
+  },
+  {
+    id: "fighting-dojo",
+    nodeId: "saffron-city",
+    label: "gift.dojo.place",
+    text: "gift.dojo.text",
+    choices: ["hitmonlee", "hitmonchan"],
+    level: 25,
+    lock: (save) => !hasFlag(save, Flag.SilphFreed),
+  },
+  {
+    id: "lapras",
+    nodeId: "saffron-city",
+    label: "gift.lapras.place",
+    text: "gift.lapras.text",
+    choices: ["lapras"],
+    level: 25,
+    lock: (save) => !hasFlag(save, Flag.SilphFreed),
+  },
+  {
+    id: "fossil",
+    nodeId: "cinnabar-island",
+    label: "gift.fossil.place",
+    text: "gift.fossil.text",
+    choices: ["omanyte", "kabuto"],
+    level: 5,
+    lock: open,
+  },
+  {
+    id: "old-amber",
+    nodeId: "cinnabar-island",
+    label: "gift.amber.place",
+    text: "gift.amber.text",
+    choices: ["aerodactyl"],
+    level: 5,
+    lock: open,
+  },
+];
+
+export const giftFlag = (gift: Gift): string => `gift-${gift.id}`;
+
+/** Les dons encore à prendre à ce nœud. */
+export function giftsAt(save: AdventureSave, nodeId: string): Gift[] {
+  return GIFTS.filter(
+    (gift) => gift.nodeId === nodeId && !gift.lock(save) && !hasFlag(save, giftFlag(gift)),
+  );
+}
+
 interface EdgeLock {
   readonly between: readonly [string, string];
   readonly reason: (save: AdventureSave) => StoryKey | null;

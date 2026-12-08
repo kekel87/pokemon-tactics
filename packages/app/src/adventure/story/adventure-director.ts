@@ -41,6 +41,9 @@ import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
 import {
   BADGE_OF_LEADER,
   Flag,
+  type Gift,
+  giftFlag,
+  giftsAt,
   gymLock,
   hasKeyItem,
   hasWildPokemon,
@@ -541,6 +544,9 @@ export class AdventureDirector {
     if (node.id === "safari-zone" && !hasFlag(save, Flag.SafariExplored)) {
       items.push({ label: story("safari.place"), run: () => this.safari() });
     }
+    for (const gift of giftsAt(save, node.id)) {
+      items.push({ label: story(gift.label), run: () => this.gift(gift) });
+    }
     const legend = legendAt(save, node.id);
     if (legend !== null) {
       items.push({
@@ -674,6 +680,32 @@ export class AdventureDirector {
         setFlag(draft, Flag.SafariExplored);
       });
       await this.host.dialogue.say(this.narration("safari.reward"));
+    });
+  }
+
+  /** Un don : choisi parmi ses cartes s'il y en a plusieurs, rangé au PC si l'équipe est pleine. */
+  private gift(gift: Gift): void {
+    void this.scene(async () => {
+      const first = gift.choices[0] ?? "";
+      const line = this.narration(gift.text, { pokemon: pokemonName(first) });
+      let species = first;
+      if (gift.choices.length > 1) {
+        const index = await this.host.dialogue.chooseCard(line, gift.choices.map(starterCard));
+        species = gift.choices[index] ?? first;
+      } else {
+        await this.host.dialogue.say(line);
+      }
+      let toBox = false;
+      updateAdventure((draft) => {
+        const owned = createOwnedPokemon(draft, species, gift.level);
+        draft.nextUid++;
+        toBox = draft.team.length >= 6;
+        (toBox ? draft.box : draft.team).push(owned);
+        setFlag(draft, giftFlag(gift));
+      });
+      await this.host.dialogue.say(
+        this.narration(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
+      );
     });
   }
 

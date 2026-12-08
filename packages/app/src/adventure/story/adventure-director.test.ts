@@ -139,4 +139,17 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     expect(requireAdventure().flags).toContain(Flag.HallOfFame);
     expect(league.at(-1)?.kind).toBe("champion");
   });
+
+  it("gives Eevee once, to the box when the team is full", async () => {
+    start("parmanie");
+    const { director, said } = harness();
+
+    await runAction(director, "celadon-city", story("gift.eevee.place"));
+
+    const save = requireAdventure();
+    expect(save.box.map((pokemon) => pokemon.species)).toEqual(["eevee"]);
+    expect(save.box[0]?.level).toBe(25);
+    expect(said.at(-1)).toBe(story("gift.toBox", { pokemon: "Évoli" }));
+    await expect(runAction(director, "celadon-city", story("gift.eevee.place"))).rejects.toThrow();
+  });
 });
