@@ -3270,6 +3270,278 @@
     {
       "number": "0806",
       "name": "blacephalon"
+    },
+    {
+      "number": "0810",
+      "name": "grookey"
+    },
+    {
+      "number": "0811",
+      "name": "thwackey"
+    },
+    {
+      "number": "0812",
+      "name": "rillaboom"
+    },
+    {
+      "number": "0813",
+      "name": "scorbunny"
+    },
+    {
+      "number": "0814",
+      "name": "raboot"
+    },
+    {
+      "number": "0815",
+      "name": "cinderace"
+    },
+    {
+      "number": "0816",
+      "name": "sobble"
+    },
+    {
+      "number": "0817",
+      "name": "drizzile"
+    },
+    {
+      "number": "0818",
+      "name": "inteleon"
+    },
+    {
+      "number": "0819",
+      "name": "skwovet"
+    },
+    {
+      "number": "0820",
+      "name": "greedent"
+    },
+    {
+      "number": "0821",
+      "name": "rookidee"
+    },
+    {
+      "number": "0822",
+      "name": "corvisquire"
+    },
+    {
+      "number": "0823",
+      "name": "corviknight"
+    },
+    {
+      "number": "0825",
+      "name": "dottler"
+    },
+    {
+      "number": "0826",
+      "name": "orbeetle"
+    },
+    {
+      "number": "0827",
+      "name": "nickit"
+    },
+    {
+      "number": "0828",
+      "name": "thievul"
+    },
+    {
+      "number": "0831",
+      "name": "wooloo"
+    },
+    {
+      "number": "0832",
+      "name": "dubwool"
+    },
+    {
+      "number": "0833",
+      "name": "chewtle"
+    },
+    {
+      "number": "0834",
+      "name": "drednaw"
+    },
+    {
+      "number": "0836",
+      "name": "boltund"
+    },
+    {
+      "number": "0846",
+      "name": "arrokuda"
+    },
+    {
+      "number": "0847",
+      "name": "barraskewda"
+    },
+    {
+      "number": "0848",
+      "name": "toxel"
+    },
+    {
+      "number": "0850",
+      "name": "sizzlipede"
+    },
+    {
+      "number": "0851",
+      "name": "centiskorch"
+    },
+    {
+      "number": "0852",
+      "name": "clobbopus"
+    },
+    {
+      "number": "0853",
+      "name": "grapploct"
+    },
+    {
+      "number": "0854",
+      "name": "sinistea"
+    },
+    {
+      "number": "0855",
+      "name": "polteageist"
+    },
+    {
+      "number": "0856",
+      "name": "hatenna"
+    },
+    {
+      "number": "0857",
+      "name": "hattrem"
+    },
+    {
+      "number": "0858",
+      "name": "hatterene"
+    },
+    {
+      "number": "0859",
+      "name": "impidimp"
+    },
+    {
+      "number": "0860",
+      "name": "morgrem"
+    },
+    {
+      "number": "0861",
+      "name": "grimmsnarl"
+    },
+    {
+      "number": "0862",
+      "name": "obstagoon"
+    },
+    {
+      "number": "0863",
+      "name": "perrserker"
+    },
+    {
+      "number": "0864",
+      "name": "cursola"
+    },
+    {
+      "number": "0865",
+      "name": "sirfetch-d"
+    },
+    {
+      "number": "0868",
+      "name": "milcery"
+    },
+    {
+      "number": "0869",
+      "name": "alcremie"
+    },
+    {
+      "number": "0871",
+      "name": "pincurchin"
+    },
+    {
+      "number": "0872",
+      "name": "snom"
+    },
+    {
+      "number": "0873",
+      "name": "frosmoth"
+    },
+    {
+      "number": "0876",
+      "name": "indeedee"
+    },
+    {
+      "number": "0878",
+      "name": "cufant"
+    },
+    {
+      "number": "0879",
+      "name": "copperajah"
+    },
+    {
+      "number": "0880",
+      "name": "dracozolt"
+    },
+    {
+      "number": "0881",
+      "name": "arctozolt"
+    },
+    {
+      "number": "0882",
+      "name": "dracovish"
+    },
+    {
+      "number": "0883",
+      "name": "arctovish"
+    },
+    {
+      "number": "0884",
+      "name": "duraludon"
+    },
+    {
+      "number": "0885",
+      "name": "dreepy"
+    },
+    {
+      "number": "0886",
+      "name": "drakloak"
+    },
+    {
+      "number": "0887",
+      "name": "dragapult"
+    },
+    {
+      "number": "0890",
+      "name": "eternatus"
+    },
+    {
+      "number": "0891",
+      "name": "kubfu"
+    },
+    {
+      "number": "0898",
+      "name": "calyrex"
+    },
+    {
+      "number": "0899",
+      "name": "wyrdeer"
+    },
+    {
+      "number": "0900",
+      "name": "kleavor"
+    },
+    {
+      "number": "0901",
+      "name": "ursaluna"
+    },
+    {
+      "number": "0902",
+      "name": "basculegion"
+    },
+    {
+      "number": "0903",
+      "name": "sneasler"
+    },
+    {
+      "number": "0904",
+      "name": "overqwil"
+    },
+    {
+      "number": "0905",
+      "name": "enamorus"
     }
   ],
   "animations": [
