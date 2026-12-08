@@ -49,9 +49,13 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
    chibi (Bulbapedia, `Poké Mart Clerk OD.png`). Le buste reste l'Employé en attendant un choix : garder,
    prendre le sprite 32×32, ou le fabriquer (`/dresseur` ou `image-locale`).
 
+3. Lot B : la barre de la carte n'a plus qu'un bouton « Menu » (Équipe, Sac, Exporter la sauvegarde, Fermer).
+   L'affichage d'Équipe et de Sac est inchangé : « à revoir » sans plus de détail, à préciser.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
   du store, `locked` et `lockedGuard` de la scène, `dimIfLocked` du rendu. Vu sur la sauvegarde `argenta`.
 - Lot G à moitié (commit 58df24b4) : Infirmière Joëlle (Showdown `pokemoncenterlady`, kyledove) ; vendeur
   ouvert, voir « À valider » 2.
+- Lot B fait : `AdventurePanels.main`, bouton « Menu » de la carte ; vu à la souris et aux flèches.
