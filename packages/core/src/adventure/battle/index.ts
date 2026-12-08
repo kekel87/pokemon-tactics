@@ -13,3 +13,4 @@ export {
   AdventureItemId,
   isAdventureItemId,
 } from "./adventure-item";
+export { AdventureItemEffectKind } from "./adventure-item-effect-kind";

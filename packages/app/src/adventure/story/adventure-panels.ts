@@ -1,6 +1,7 @@
 import {
   ADVENTURE_ITEMS,
   type AdventureItemEffect,
+  AdventureItemEffectKind,
   type AdventureItemId,
   experienceForLevel,
   isAdventureItemId,
@@ -147,10 +148,10 @@ export class AdventurePanels {
       if (owned.length === 0 && save.keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
-      const sections: readonly [string, AdventureItemEffect["kind"][]][] = [
-        [story("panel.healItems"), ["heal", "cure"]],
-        [story("panel.balls"), ["ball"]],
-        [story("panel.evolutionItems"), ["evolve"]],
+      const sections: readonly [string, AdventureItemEffectKind[]][] = [
+        [story("panel.healItems"), [AdventureItemEffectKind.Heal, AdventureItemEffectKind.Cure]],
+        [story("panel.balls"), [AdventureItemEffectKind.Ball]],
+        [story("panel.evolutionItems"), [AdventureItemEffectKind.Evolve]],
       ];
       for (const [title, kinds] of sections) {
         const items = owned.filter(([itemId]) =>
@@ -160,7 +161,7 @@ export class AdventurePanels {
           nodes.push(this.subtitle(title));
           for (const [itemId, count] of items) {
             const use =
-              ADVENTURE_ITEMS[itemId].effect.kind === "evolve"
+              ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve
                 ? [this.button(story("panel.use"), () => this.chooseTarget(itemId))]
                 : [];
             nodes.push(itemRow(itemId, `× ${count}`, use));
@@ -380,13 +381,13 @@ function badgeCase(owned: readonly string[]): HTMLElement {
 
 function effectText(effect: AdventureItemEffect): string {
   switch (effect.kind) {
-    case "heal":
+    case AdventureItemEffectKind.Heal:
       return story("panel.heals", { hp: effect.hp });
-    case "cure":
+    case AdventureItemEffectKind.Cure:
       return story("panel.curesPoison");
-    case "ball":
+    case AdventureItemEffectKind.Ball:
       return story("panel.catchRate", { bonus: effect.ballBonus });
-    case "evolve":
+    case AdventureItemEffectKind.Evolve:
       return story("panel.evolves");
   }
 }

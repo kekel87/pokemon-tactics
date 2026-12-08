@@ -4,6 +4,7 @@ import {
   type AdventureItemId,
   isAdventureItemId,
 } from "../adventure/battle/adventure-item";
+import { AdventureItemEffectKind } from "../adventure/battle/adventure-item-effect-kind";
 import { captureProbability } from "../adventure/progression/capture";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -32,12 +33,12 @@ function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
     return false;
   }
   switch (effect.kind) {
-    case "heal":
+    case AdventureItemEffectKind.Heal:
       return target.currentHp < target.maxHp;
-    case "cure":
+    case AdventureItemEffectKind.Cure:
       return target.statusEffects.some((status) => effect.statuses.includes(status.type));
-    case "ball":
-    case "evolve":
+    case AdventureItemEffectKind.Ball:
+    case AdventureItemEffectKind.Evolve:
       return false;
   }
 }
@@ -59,7 +60,7 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
       if (target.currentHp <= 0 || target.isTrainer === true) {
         continue;
       }
-      if (effect.kind === "ball") {
+      if (effect.kind === AdventureItemEffectKind.Ball) {
         if (
           adventure.wildPlayerIds.includes(target.playerId) &&
           manhattanDistance(trainer.position, target.position) <= BALL_RANGE
@@ -120,11 +121,11 @@ export function applyAdventureItem(
   const effect = ADVENTURE_ITEMS[itemId].effect;
   let hpRestored = 0;
   let curedStatus: string | undefined;
-  if (effect.kind === "heal") {
+  if (effect.kind === AdventureItemEffectKind.Heal) {
     const before = target.currentHp;
     target.currentHp = Math.min(target.maxHp, target.currentHp + effect.hp);
     hpRestored = target.currentHp - before;
-  } else if (effect.kind === "cure") {
+  } else if (effect.kind === AdventureItemEffectKind.Cure) {
     const cured = target.statusEffects.find((status) => effect.statuses.includes(status.type));
     curedStatus = cured?.type;
     target.statusEffects = target.statusEffects.filter(
@@ -162,7 +163,7 @@ export function ballCaptureChance(target: PokemonInstance, itemId: string): numb
     return 0;
   }
   const effect = ADVENTURE_ITEMS[itemId].effect;
-  if (effect.kind !== "ball") {
+  if (effect.kind !== AdventureItemEffectKind.Ball) {
     return 0;
   }
   return captureProbability({
@@ -199,7 +200,7 @@ export function throwAdventureBall(
     return null;
   }
   const effect = ADVENTURE_ITEMS[itemId].effect;
-  if (effect.kind !== "ball" || !spend(state, trainer.playerId, itemId)) {
+  if (effect.kind !== AdventureItemEffectKind.Ball || !spend(state, trainer.playerId, itemId)) {
     return null;
   }
   trainer.orientation = directionFromTo(trainer.position, target.position);

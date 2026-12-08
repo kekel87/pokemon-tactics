@@ -1,4 +1,5 @@
 import { StatusType } from "../../enums/status-type";
+import { AdventureItemEffectKind } from "./adventure-item-effect-kind";
 
 /** Objets du sac de l'Aventure, ids de PokeAPI (icônes `adventure-items.png`). */
 export const AdventureItemId = {
@@ -22,11 +23,10 @@ export const AdventureItemId = {
 export type AdventureItemId = (typeof AdventureItemId)[keyof typeof AdventureItemId];
 
 export type AdventureItemEffect =
-  | { kind: "ball"; ballBonus: number }
-  | { kind: "heal"; hp: number }
-  | { kind: "cure"; statuses: readonly StatusType[] }
-  /** Hors combat seulement : la table des évolutions dit qui il fait évoluer. */
-  | { kind: "evolve" };
+  | { kind: typeof AdventureItemEffectKind.Ball; ballBonus: number }
+  | { kind: typeof AdventureItemEffectKind.Heal; hp: number }
+  | { kind: typeof AdventureItemEffectKind.Cure; statuses: readonly StatusType[] }
+  | { kind: typeof AdventureItemEffectKind.Evolve };
 
 export interface AdventureItemDefinition {
   id: AdventureItemId;
@@ -38,7 +38,7 @@ export interface AdventureItemDefinition {
 const EVOLUTION_ITEM_PRICE = 2100;
 
 function evolutionItem(id: AdventureItemId): AdventureItemDefinition {
-  return { id, price: EVOLUTION_ITEM_PRICE, effect: { kind: "evolve" } };
+  return { id, price: EVOLUTION_ITEM_PRICE, effect: { kind: AdventureItemEffectKind.Evolve } };
 }
 
 /** Valeurs de Rouge Feu / Vert Feuille. */
@@ -46,38 +46,41 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
   [AdventureItemId.PokeBall]: {
     id: AdventureItemId.PokeBall,
     price: 200,
-    effect: { kind: "ball", ballBonus: 1 },
+    effect: { kind: AdventureItemEffectKind.Ball, ballBonus: 1 },
   },
   [AdventureItemId.GreatBall]: {
     id: AdventureItemId.GreatBall,
     price: 600,
-    effect: { kind: "ball", ballBonus: 1.5 },
+    effect: { kind: AdventureItemEffectKind.Ball, ballBonus: 1.5 },
   },
   [AdventureItemId.UltraBall]: {
     id: AdventureItemId.UltraBall,
     price: 1200,
-    effect: { kind: "ball", ballBonus: 2 },
+    effect: { kind: AdventureItemEffectKind.Ball, ballBonus: 2 },
   },
   [AdventureItemId.MasterBall]: {
     id: AdventureItemId.MasterBall,
     price: 0,
     // Assez pour franchir le plafond de 255 même au taux de capture le plus bas (3), PV pleins.
-    effect: { kind: "ball", ballBonus: 255 },
+    effect: { kind: AdventureItemEffectKind.Ball, ballBonus: 255 },
   },
   [AdventureItemId.Potion]: {
     id: AdventureItemId.Potion,
     price: 300,
-    effect: { kind: "heal", hp: 20 },
+    effect: { kind: AdventureItemEffectKind.Heal, hp: 20 },
   },
   [AdventureItemId.SuperPotion]: {
     id: AdventureItemId.SuperPotion,
     price: 700,
-    effect: { kind: "heal", hp: 50 },
+    effect: { kind: AdventureItemEffectKind.Heal, hp: 50 },
   },
   [AdventureItemId.Antidote]: {
     id: AdventureItemId.Antidote,
     price: 100,
-    effect: { kind: "cure", statuses: [StatusType.Poisoned, StatusType.BadlyPoisoned] },
+    effect: {
+      kind: AdventureItemEffectKind.Cure,
+      statuses: [StatusType.Poisoned, StatusType.BadlyPoisoned],
+    },
   },
   [AdventureItemId.FireStone]: evolutionItem(AdventureItemId.FireStone),
   [AdventureItemId.ThunderStone]: evolutionItem(AdventureItemId.ThunderStone),
