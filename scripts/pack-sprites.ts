@@ -23,6 +23,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
+import { AdventureItemId } from "../packages/core/src/adventure/battle/adventure-item.js";
 import { HeldItemId } from "../packages/core/src/enums/held-item-id.js";
 import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js";
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
@@ -61,7 +62,7 @@ interface SpriteManifest {
   offsets: Record<string, SpriteOffsets>;
   /** Per-Pokemon portrait cell index into `portraits.png`. */
   portraits: Record<string, number>;
-  /** Per-item icon cell index into `item-icons.png` (keyed by HeldItemId). */
+  /** Per-item icon cell index into `item-icons.png` (keyed by HeldItemId then AdventureItemId). */
   itemIcons: Record<string, number>;
 }
 
@@ -231,7 +232,7 @@ async function main(): Promise<void> {
   const itemIconComposites: sharp.OverlayOptions[] = [];
   let itemIconIndex = 0;
   const missingItemIcons: string[] = [];
-  for (const itemId of Object.values(HeldItemId)) {
+  for (const itemId of [...Object.values(HeldItemId), ...Object.values(AdventureItemId)]) {
     const iconPath = join(itemIconsSourceDir, `${itemId}.png`);
     if (!existsSync(iconPath)) {
       missingItemIcons.push(itemId);

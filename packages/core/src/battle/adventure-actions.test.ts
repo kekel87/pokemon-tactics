@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { AdventureItemId } from "../adventure/battle/adventure-item";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
 import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { BattleState } from "../types/battle-state";
+import { directionFromTo } from "../utils/direction";
 import { BattleEngine } from "./BattleEngine";
 
 function buildAdventure(
@@ -83,6 +85,38 @@ describe("trainer on the grid (plan 255)", () => {
     expect(result.success).toBe(true);
     expect(state.pokemon.get("ally")?.currentHp).toBe(60);
     expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.Potion]).toBe(0);
+  });
+
+  it("turns toward the Pokémon it heals", () => {
+    const { engine, state } = buildAdventure(50, 40);
+    const trainer = state.pokemon.get("trainer");
+    if (trainer === undefined) {
+      throw new Error("trainer missing");
+    }
+    trainer.orientation = Direction.West;
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.Potion,
+      targetId: "ally",
+    });
+    expect(trainer.orientation).toBe(directionFromTo(trainer.position, { x: 1, y: 0 }));
+  });
+
+  it("turns toward the wild Pokémon it throws a ball at", () => {
+    const { engine, state } = buildAdventure(50);
+    const trainer = state.pokemon.get("trainer");
+    if (trainer === undefined) {
+      throw new Error("trainer missing");
+    }
+    trainer.orientation = Direction.West;
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.ThrowBall,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.PokeBall,
+      targetId: "wild",
+    });
+    expect(trainer.orientation).toBe(directionFromTo(trainer.position, { x: 3, y: 0 }));
   });
 
   it("does not keep a camp alive with only its trainer standing", () => {

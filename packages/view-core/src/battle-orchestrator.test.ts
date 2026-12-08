@@ -2316,6 +2316,36 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     expect(harness.submitted).toEqual([throwBall("poke-ball")]);
   });
 
+  it("plays the trainer's throw toward the wild Pokémon before the ball shakes", async () => {
+    vi.useFakeTimers();
+    const gestures: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      submittedEvents: [
+        {
+          type: BattleEventType.BallThrown,
+          throwerId: ACTIVE_ID,
+          targetId: WILD_ID,
+          itemId: "poke-ball",
+          captured: false,
+          shakes: 1,
+        },
+      ],
+      board: {
+        playAttack: (id, _direction, animation) => {
+          gestures.push(`${id}:${animation}`);
+          return SETTLED_MOVE_EFFECT;
+        },
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(gestures).toEqual([`${ACTIVE_ID}:Throw`]);
+  });
+
   it("removes a caught Pokémon from the board instead of leaving it fainted", async () => {
     vi.useFakeTimers();
     const removed: string[] = [];

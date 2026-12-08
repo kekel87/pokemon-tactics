@@ -2855,6 +2855,10 @@ export class BattleOrchestrator {
         await combatBeat(this.board.koAnimationDurationMs(event.pokemonId) || BATTLE_STEP_DELAY_MS);
         await combatBeat(KO_PAUSE_MS);
       } else if (event.type === BattleEventType.AdventureItemUsed) {
+        await this.playTrainerGesture(event.userId, "Item");
+        if (this.disposed) {
+          return;
+        }
         const target = this.state.pokemon.get(event.targetId);
         if (target) {
           this.board.updateHp(event.targetId, target.currentHp, target.maxHp);
@@ -3287,10 +3291,9 @@ export class BattleOrchestrator {
   private async playBallThrow(
     event: Extract<BattleEvent, { type: typeof BattleEventType.BallThrown }>,
   ): Promise<void> {
-    const thrower = this.state.pokemon.get(event.throwerId);
-    const target = this.state.pokemon.get(event.targetId);
-    if (thrower && target) {
-      this.board.setFacing(event.throwerId, directionFromTo(thrower.position, target.position));
+    await this.playTrainerGesture(event.throwerId, "Throw");
+    if (this.disposed) {
+      return;
     }
     const shakes = Math.max(1, event.shakes);
     for (let shake = 0; shake < shakes; shake++) {
@@ -3305,6 +3308,19 @@ export class BattleOrchestrator {
       this.board.setRemoved(event.targetId, true);
     }
     await combatBeat(BATTLE_STEP_DELAY_MS);
+  }
+
+  /**
+   * Le geste du dresseur (plan 255), tourné vers sa cible : le moteur l'a déjà orienté. Rendu jusqu'au
+   * bout avant l'effet, pour que la Potion ou la ball parte de sa main.
+   */
+  private async playTrainerGesture(trainerId: string, animation: "Item" | "Throw"): Promise<void> {
+    const trainer = this.state.pokemon.get(trainerId);
+    if (trainer === undefined) {
+      return;
+    }
+    this.board.setFacing(trainerId, trainer.orientation);
+    await this.board.playAttack(trainerId, trainer.orientation, animation).done;
   }
 
   private isCaptured(pokemonId: string): boolean {

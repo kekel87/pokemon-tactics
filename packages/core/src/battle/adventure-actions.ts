@@ -12,6 +12,7 @@ import type { Action } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { directionFromTo } from "../utils/direction";
 import type { RandomFn } from "../utils/prng";
 
 function distance(a: PokemonInstance, b: PokemonInstance): number {
@@ -117,6 +118,7 @@ export function applyAdventureItem(
   ) {
     return null;
   }
+  trainer.orientation = directionFromTo(trainer.position, target.position);
   const effect = ADVENTURE_ITEMS[itemId].effect;
   let hpRestored = 0;
   let curedStatus: string | undefined;
@@ -181,6 +183,7 @@ export function throwAdventureBall(
   if (effect.kind !== "ball" || !spend(state, trainer.playerId, itemId)) {
     return null;
   }
+  trainer.orientation = directionFromTo(trainer.position, target.position);
   const probability = captureProbability({
     maxHp: target.maxHp,
     currentHp: target.currentHp,

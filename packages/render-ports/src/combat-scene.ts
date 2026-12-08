@@ -295,5 +295,11 @@ export interface CombatScene {
     color: string,
     options?: { delayMs?: number; secondary?: boolean },
   ): void;
+  /** Une icône (objet de l'Aventure, plan 255) qui monte au-dessus d'une case puis s'efface. */
+  spawnFloatingIcon(
+    tile: { x: number; y: number },
+    url: string,
+    options?: { delayMs?: number },
+  ): void;
   dispose(): void;
 }

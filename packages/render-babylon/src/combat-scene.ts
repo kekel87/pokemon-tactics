@@ -3,6 +3,7 @@ import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { type Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
 import { Direction, directionFromTo, TerrainType } from "@pokemon-tactic/core";
 import type {
@@ -71,6 +72,7 @@ import {
   type FieldTerrains,
 } from "./babylon-field-terrains.js";
 import { BabylonHoverCursor } from "./babylon-hover-cursor.js";
+import { createIconPlane } from "./babylon-icon-plane.js";
 import { createMoveEffects, type MoveEffects } from "./babylon-move-effects.js";
 import { pickTile, type TilePick } from "./babylon-picking.js";
 import { createSpriteHud, type SpriteHudHandle } from "./babylon-sprite-hud.js";
@@ -192,6 +194,47 @@ const DIRECTION_NEIGHBOR: Readonly<Record<Direction, { dx: number; dy: number }>
  * This is the parity scene. The DOM HUD (HP bars, InfoPanel) and scene FSM are
  * wired at Jalon 4.
  */
+/**
+ * Fait monter (ease-out cubique) puis s'effacer un élément flottant, et le libère : piloté par la
+ * boucle de rendu, pour qu'une scène détruite en plein vol le libère aussi.
+ */
+function floatAway(
+  scene: Scene,
+  plane: { mesh: Mesh; material: { alpha: number }; dispose(): void },
+  baseY: number,
+  delayMs: number,
+): void {
+  let elapsed = -delayMs;
+  plane.mesh.setEnabled(elapsed >= 0);
+  let renderObserver: ReturnType<typeof scene.onBeforeRenderObservable.add> = null;
+  let disposeObserver: ReturnType<typeof scene.onDisposeObservable.add> = null;
+  const finish = (): void => {
+    if (renderObserver) {
+      scene.onBeforeRenderObservable.remove(renderObserver);
+    }
+    if (disposeObserver) {
+      scene.onDisposeObservable.remove(disposeObserver);
+    }
+    plane.dispose();
+  };
+  renderObserver = scene.onBeforeRenderObservable.add(() => {
+    elapsed += combatClock.deltaMs;
+    if (elapsed < 0) {
+      return;
+    }
+    plane.mesh.setEnabled(true);
+    const progress = Math.min(1, elapsed / BATTLE_TEXT_DURATION_MS);
+    const eased = 1 - (1 - progress) ** 3;
+    plane.mesh.position.y = baseY + BABYLON_FLOATING_TEXT_RISE * eased;
+    // Hold full opacity, then fade over the last 40% of the lifetime.
+    plane.material.alpha = progress < 0.6 ? 1 : Math.max(0, 1 - (progress - 0.6) / 0.4);
+    if (progress >= 1) {
+      finish();
+    }
+  });
+  disposeObserver = scene.onDisposeObservable.add(finish);
+}
+
 export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const {
     canvas,
@@ -1425,37 +1468,26 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         billboard: true,
       });
       label.mesh.position.set(top.x, baseY, top.z);
-      // Rise (cubic ease-out) + fade then dispose — driven by the render loop so a
-      // scene dispose mid-flight frees it.
-      let elapsed = -(floatOptions.delayMs ?? 0);
-      label.mesh.setEnabled(elapsed >= 0);
-      let renderObserver: ReturnType<typeof scene.onBeforeRenderObservable.add> = null;
-      let disposeObserver: ReturnType<typeof scene.onDisposeObservable.add> = null;
-      const finish = (): void => {
-        if (renderObserver) {
-          scene.onBeforeRenderObservable.remove(renderObserver);
-        }
-        if (disposeObserver) {
-          scene.onDisposeObservable.remove(disposeObserver);
-        }
-        label.dispose();
-      };
-      renderObserver = scene.onBeforeRenderObservable.add(() => {
-        elapsed += combatClock.deltaMs;
-        if (elapsed < 0) {
-          return;
-        }
-        label.mesh.setEnabled(true);
-        const progress = Math.min(1, elapsed / BATTLE_TEXT_DURATION_MS);
-        const eased = 1 - (1 - progress) ** 3;
-        label.mesh.position.y = baseY + BABYLON_FLOATING_TEXT_RISE * eased;
-        // Hold full opacity, then fade over the last 40% of the lifetime.
-        label.material.alpha = progress < 0.6 ? 1 : Math.max(0, 1 - (progress - 0.6) / 0.4);
-        if (progress >= 1) {
-          finish();
-        }
+      floatAway(scene, label, baseY, floatOptions.delayMs ?? 0);
+    },
+    spawnFloatingIcon: (tile, url, iconOptions = {}) => {
+      if (!tileWorldTop) {
+        return;
+      }
+      const top = tileWorldTop(tile.x, tile.y);
+      // Au-dessus du texte du même temps (« +20 »), qui monte avec lui.
+      const baseY =
+        top.y +
+        BABYLON_FLOATING_TEXT_LIFT +
+        BABYLON_FLOATING_TEXT_SECONDARY_LIFT +
+        BABYLON_FLOATING_TEXT_HEIGHT;
+      const icon = createIconPlane(scene, {
+        url,
+        worldSize: BABYLON_FLOATING_TEXT_HEIGHT * 1.5,
+        renderingGroupId: BABYLON_HUD_RENDERING_GROUP,
       });
-      disposeObserver = scene.onDisposeObservable.add(finish);
+      icon.mesh.position.set(top.x, baseY, top.z);
+      floatAway(scene, icon, baseY, iconOptions.delayMs ?? 0);
     },
     stepFrame: (combatMs) => {
       combatClock.step(combatMs);

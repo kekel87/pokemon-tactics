@@ -988,14 +988,19 @@ export function runBattle(options: {
     isDamagePreviewEnabled: () => damagePreview,
     isEnemyInfoHidden: () => enemyInfoHidden,
   };
-  const spawnFloatingText = createFloatingTextSpawner(combat, battle.state, {
-    getPokemonName: pokemonNameOf,
-    getAbilityName: abilityNameOf,
-    getItemName: itemNameOf,
-    getCurrentHp: (id) => battle.state.pokemon.get(id)?.currentHp ?? 0,
-    translate: presentationContext.translate,
-    getLanguage: presentationContext.getLanguage,
-  });
+  const spawnFloatingText = createFloatingTextSpawner(
+    combat,
+    battle.state,
+    {
+      getPokemonName: pokemonNameOf,
+      getAbilityName: abilityNameOf,
+      getItemName: itemNameOf,
+      getCurrentHp: (id) => battle.state.pokemon.get(id)?.currentHp ?? 0,
+      translate: presentationContext.translate,
+      getLanguage: presentationContext.getLanguage,
+    },
+    getItemIconUrl,
+  );
   /*
    * Ce que la télémétrie ne peut pas atteindre seule (plan 212, Lots E et F) : la liste des Pokemon
    * en lice, et de quoi lire les PV par camp au moment où le joueur s'en va.
