@@ -36,7 +36,7 @@ export function createFloatingTextSpawner(
   combat: FloatingTextSink,
   state: BattleState,
   context: FloatingTextContext,
-  itemIconUrl?: (itemId: string) => string,
+  itemIconUrl?: (itemId: string) => string | null,
 ): (event: BattleEvent) => void {
   const nextSpawnAt = new Map<string, number>();
 
@@ -75,8 +75,9 @@ export function createFloatingTextSpawner(
     // L'objet d'un dresseur de l'Aventure (plan 255) : son icône monte au-dessus du Pokémon soigné.
     if (event.type === BattleEventType.AdventureItemUsed && itemIconUrl !== undefined) {
       const target = state.pokemon.get(event.targetId);
-      if (target !== undefined) {
-        combat.spawnFloatingIcon?.(target.position, itemIconUrl(event.itemId), {
+      const url = itemIconUrl(event.itemId);
+      if (target !== undefined && url !== null) {
+        combat.spawnFloatingIcon?.(target.position, url, {
           delayMs: primaryDelay,
         });
       }

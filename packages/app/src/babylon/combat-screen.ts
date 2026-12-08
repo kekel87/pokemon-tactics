@@ -999,7 +999,7 @@ export function runBattle(options: {
       translate: presentationContext.translate,
       getLanguage: presentationContext.getLanguage,
     },
-    getItemIconUrl,
+    (itemId) => adventureItemIcons.url(itemId),
   );
   /*
    * Ce que la télémétrie ne peut pas atteindre seule (plan 212, Lots E et F) : la liste des Pokemon
