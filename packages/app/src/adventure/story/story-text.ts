@@ -254,3 +254,18 @@ export function story(key: StoryKey, params: Record<string, string | number> = {
     FR[key];
   return template.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match));
 }
+
+function isStoryKey(key: string): key is StoryKey {
+  return Object.hasOwn(FR, key);
+}
+
+/** Nom d'un objet du sac ou d'un objet rare ; l'id brut si le script ne le connaît pas. */
+export function itemName(itemId: string): string {
+  const key = `item.${itemId}`;
+  return isStoryKey(key) ? story(key) : itemId;
+}
+
+export function badgeName(badgeId: string): string {
+  const key = `badge.${badgeId}`;
+  return isStoryKey(key) ? story(key) : badgeId;
+}

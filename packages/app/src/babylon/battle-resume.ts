@@ -27,8 +27,8 @@ import {
   runReplay,
 } from "@pokemon-tactic/core";
 import { type BattleSetupResult, createBattleFromPlacements } from "@pokemon-tactic/view-core";
-import type { CombatSetup } from "../app/screens";
 import type { AdventureCombatContext } from "../adventure/campaign/adventure-combat";
+import type { CombatSetup } from "../app/screens";
 import { buildTeamOverrides } from "../team/build-overrides.js";
 
 /** Everything needed to rebuild a battle's starting position — the inputs, never derived state. */

@@ -1,9 +1,9 @@
+import { BALL_RANGE, ITEM_RANGE } from "../adventure/battle/adventure-battle-state";
 import {
   ADVENTURE_ITEMS,
   type AdventureItemId,
   isAdventureItemId,
 } from "../adventure/battle/adventure-item";
-import { BALL_RANGE, ITEM_RANGE } from "../adventure/battle/adventure-battle-state";
 import { captureProbability } from "../adventure/progression/capture";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -23,6 +23,11 @@ function bagOf(state: BattleState, playerId: string): Partial<Record<AdventureIt
 }
 
 /** Un objet de soin ou de statut sert-il à cette cible ? */
+/** Pokémon debout qui compte pour son camp : un dresseur (plan 255) ne fait ni gagner ni perdre. */
+export function countsForSide(pokemon: PokemonInstance): boolean {
+  return pokemon.currentHp > 0 && pokemon.isTrainer !== true;
+}
+
 export function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
   const effect = ADVENTURE_ITEMS[itemId].effect;
   if (target.currentHp <= 0) {
@@ -72,7 +77,12 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
         distance(trainer, target) <= ITEM_RANGE &&
         itemHelps(itemId, target)
       ) {
-        actions.push({ kind: ActionKind.UseItem, pokemonId: trainer.id, itemId, targetId: target.id });
+        actions.push({
+          kind: ActionKind.UseItem,
+          pokemonId: trainer.id,
+          itemId,
+          targetId: target.id,
+        });
       }
     }
   }

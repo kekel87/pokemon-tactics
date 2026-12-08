@@ -6,7 +6,7 @@ import { el } from "../../ui/dom/screens/elements";
 import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
-import { type StoryKey, story } from "./story-text";
+import { badgeName, itemName, story } from "./story-text";
 
 const TEAM_SIZE = 6;
 
@@ -18,10 +18,7 @@ export class AdventurePanels {
   readonly element: HTMLElement;
   private redraw: (() => void) | null = null;
 
-  constructor(
-    host: HTMLElement,
-    private readonly onChange: () => void,
-  ) {
+  constructor(host: HTMLElement) {
     this.element = el("div", "adv-panel", "adventure-panel");
     this.element.hidden = true;
     host.append(this.element);
@@ -112,7 +109,7 @@ export class AdventurePanels {
           nodes.push(itemRow(key, "", []));
         }
         for (const badge of save.badges) {
-          nodes.push(iconRow(badge, story(`badge.${badge}` as StoryKey), "", []));
+          nodes.push(iconRow(badge, badgeName(badge), "", []));
         }
       }
       return nodes;
@@ -158,7 +155,6 @@ export class AdventurePanels {
 
   private change(edit: Parameters<typeof updateAdventure>[0]): void {
     updateAdventure(edit);
-    this.onChange();
     this.redraw?.();
   }
 
@@ -214,7 +210,7 @@ function pokemonRow(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTM
 }
 
 function itemRow(itemId: string, detail: string, actions: readonly HTMLElement[]): HTMLElement {
-  return iconRow(itemId, story(`item.${itemId}` as StoryKey), detail, actions);
+  return iconRow(itemId, itemName(itemId), detail, actions);
 }
 
 function iconRow(

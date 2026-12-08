@@ -1,3 +1,4 @@
+import type { AdventureBattleState } from "../adventure/battle/adventure-battle-state";
 import type { PlayerId } from "../enums/player-id";
 import type { Weather } from "../enums/weather";
 import type { DistortionZone } from "./distortion-zone";
@@ -9,8 +10,6 @@ import type { PokemonInstance } from "./pokemon-instance";
 import type { Tailwind } from "./tailwind";
 import type { TeamAura } from "./team-aura";
 import type { TileState } from "./tile-state";
-
-import type { AdventureBattleState } from "../adventure/battle/adventure-battle-state";
 
 export interface BattleState {
   /** Mode Aventure (plan 255) : sacs, camps sauvages, dresseurs à terre, captures. */

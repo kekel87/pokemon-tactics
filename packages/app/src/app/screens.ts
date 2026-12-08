@@ -1,12 +1,12 @@
 import type { TeamSelection } from "@pokemon-tactic/core";
 import type { NetworkErrorCode, NetworkSeeds, RoomRole } from "@pokemon-tactic/network";
-import type { TelemetryTeam } from "../analytics/telemetry";
-import type { BattleResumeSave } from "./battle-persistence";
-import type { ReplayFailure, SharedReplay } from "./replay-code";
 import type {
   AdventureBattleOutcome,
   AdventureCombatContext,
 } from "../adventure/campaign/adventure-combat";
+import type { TelemetryTeam } from "../analytics/telemetry";
+import type { BattleResumeSave } from "./battle-persistence";
+import type { ReplayFailure, SharedReplay } from "./replay-code";
 
 /**
  * Screen FSM (plan 120) — screen IDs and legal transition table.

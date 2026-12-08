@@ -75,6 +75,10 @@ describe("level-up moves", () => {
   });
 
   it("lists moves learned between two levels", () => {
-    expect(movesLearnedBetween(learnset, 5, 12, all)).toEqual(["growth", "leech-seed", "razor-leaf"]);
+    expect(movesLearnedBetween(learnset, 5, 12, all)).toEqual([
+      "growth",
+      "leech-seed",
+      "razor-leaf",
+    ]);
   });
 });

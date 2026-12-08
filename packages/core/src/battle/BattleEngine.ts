@@ -1,3 +1,8 @@
+import {
+  TRAINER_ACTION_CT_COST,
+  TRAINER_KO_TURNS_PER_FOE,
+  TRAINER_RETURN_HP,
+} from "../adventure/battle/adventure-battle-state";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -48,15 +53,15 @@ import type { TypeChart } from "../types/type-chart";
 import { directionFromTo, stepInDirection } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
-import {
-  TRAINER_ACTION_CT_COST,
-  TRAINER_KO_TURNS_PER_FOE,
-  TRAINER_RETURN_HP,
-} from "../adventure/battle/adventure-battle-state";
-import { applyAdventureItem, listTrainerActions, throwAdventureBall } from "./adventure-actions";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
+import {
+  applyAdventureItem,
+  countsForSide,
+  listTrainerActions,
+  throwAdventureBall,
+} from "./adventure-actions";
 import { applyImpactDamage } from "./apply-impact-damage";
 import { removeAurasOfCaster } from "./aura-system";
 import { areBerriesSuppressed } from "./berry-suppression";
@@ -4004,7 +4009,11 @@ export class BattleEngine {
     }
     for (const [trainerId, remaining] of Object.entries(adventure.trainerKoCountdown)) {
       const trainer = this.state.pokemon.get(trainerId);
-      if (trainer === undefined || trainer.playerId === actor.playerId || actor.isTrainer === true) {
+      if (
+        trainer === undefined ||
+        trainer.playerId === actor.playerId ||
+        actor.isTrainer === true
+      ) {
         continue;
       }
       if (remaining > 1) {
@@ -4211,10 +4220,10 @@ export class BattleEngine {
 
     if (pokemon.isTrainer === true && this.state.adventure !== undefined) {
       const foes = [...this.state.pokemon.values()].filter(
-        (other) =>
-          other.playerId !== pokemon.playerId && other.currentHp > 0 && other.isTrainer !== true,
+        (other) => other.playerId !== pokemon.playerId && countsForSide(other),
       ).length;
-      this.state.adventure.trainerKoCountdown[pokemonId] = Math.max(1, foes) * TRAINER_KO_TURNS_PER_FOE;
+      this.state.adventure.trainerKoCountdown[pokemonId] =
+        Math.max(1, foes) * TRAINER_KO_TURNS_PER_FOE;
     }
 
     this.checkVictory();
@@ -4238,7 +4247,7 @@ export class BattleEngine {
     const playersAlive = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
       // Un dresseur debout ne fait pas durer un camp sans Pokémon (decision-1214).
-      if (pokemon.currentHp > 0 && pokemon.isTrainer !== true) {
+      if (countsForSide(pokemon)) {
         playersAlive.add(pokemon.playerId);
       }
     }
@@ -4280,7 +4289,7 @@ export class BattleEngine {
     const camps = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
       camps.add(pokemon.playerId);
-      if (pokemon.currentHp > 0 && pokemon.isTrainer !== true) {
+      if (countsForSide(pokemon)) {
         standing.add(pokemon.playerId);
       }
     }

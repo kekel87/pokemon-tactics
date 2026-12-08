@@ -29,7 +29,7 @@ import {
 } from "../campaign/adventure-store";
 import type { DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
-import { type StoryKey, story } from "./story-text";
+import { badgeName, type StoryKey, story } from "./story-text";
 import {
   BADGE_OF_LEADER,
   Flag,
@@ -44,7 +44,7 @@ import {
   starterOf,
 } from "./storyline";
 
-const SHOP_ITEMS: readonly AdventureItemId[] = [
+export const SHOP_ITEMS: readonly AdventureItemId[] = [
   "poke-ball",
   "potion",
   "antidote",
@@ -57,8 +57,6 @@ export interface DirectorHost {
   readonly dialogue: DialogueBox;
   /** Lance un combat d'Aventure là où Red se tient. */
   fight(encounter: AdventureEncounter): void;
-  /** L'argent, les badges ou l'équipe ont changé. */
-  refresh(): void;
 }
 
 const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
@@ -94,7 +92,6 @@ export class AdventureDirector {
     } finally {
       this.running = false;
       this.host.dialogue.close();
-      this.host.refresh();
     }
   }
 
@@ -243,7 +240,7 @@ export class AdventureDirector {
           name: isBrock ? "Pierre" : "Ondine",
           text: story(isBrock ? "brock.won" : "misty.won"),
         },
-        { text: story("badge.got", { badge: story(`badge.${badge}` as StoryKey) }) },
+        { text: story("badge.got", { badge: badgeName(badge) }) },
       ]);
     }
   }
@@ -403,9 +400,6 @@ export class AdventureDirector {
       draft.money -= price;
       addItem(draft, itemId);
     });
-    this.host.refresh();
     return story("clerk.thanks");
   }
-
-  static readonly shopItems = SHOP_ITEMS;
 }

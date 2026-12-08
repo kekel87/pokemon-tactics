@@ -71,6 +71,7 @@ import {
 import { healthRatiosBySide, soleLocalSide } from "../analytics/team-telemetry.js";
 import { AbandonSource, countAction, TelemetryAction } from "../analytics/telemetry.js";
 import { type BattleResumeSave, battleResumeStore } from "../app/battle-persistence.js";
+import { downloadTextFile } from "../app/download-file";
 import {
   encodeReplayCode,
   type ReplayData,
@@ -1740,16 +1741,7 @@ function replayExportOf(currentBattle: () => SharedReplay): {
     download: () => {
       void currentCode()
         .then((code) => {
-          const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "pokemon-tactics-replay.txt";
-          // Attaché au document et URL révoquée plus tard : certains navigateurs (Firefox, Safari)
-          // démarrent le téléchargement après le clic, et une URL déjà révoquée donne un fichier vide.
-          document.body.append(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          downloadTextFile("pokemon-tactics-replay.txt", code, "text/plain");
         })
         .catch((error: unknown) => {
           // biome-ignore lint/suspicious/noConsole: seule trace d'un code qui n'a pas pu être produit

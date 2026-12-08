@@ -14,7 +14,7 @@ import {
 } from "../../../adventure/campaign/adventure-store";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
-import { AdventureDirector } from "../../../adventure/story/adventure-director";
+import { AdventureDirector, SHOP_ITEMS } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { story } from "../../../adventure/story/story-text";
 import { arrivalEvent, lockBetween } from "../../../adventure/story/storyline";
@@ -100,7 +100,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const menu = new WorldMapActionMenu(stage);
       const dialogue = new DialogueBox(stage);
       const hud = el("div", "adv-hud", "adventure-hud");
-      const panels = new AdventurePanels(stage, () => undefined);
+      const panels = new AdventurePanels(stage);
       const director = new AdventureDirector({
         dialogue,
         fight: (encounter) => {
@@ -112,7 +112,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             buildAdventureCombat(save, encounter, current.graph.node(encounter.nodeId)),
           );
         },
-        refresh: () => undefined,
       });
       /** Une scène, un panneau ou le menu est ouvert : la carte ne réagit plus. */
       const overlayOpen = (): boolean => director.busy || panels.isOpen || menu.isOpen;
@@ -199,7 +198,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }
         items.push(
           ...director.actionsAt(node, () =>
-            panels.shop(AdventureDirector.shopItems, (itemId) => director.buy(itemId)),
+            panels.shop(SHOP_ITEMS, (itemId) => director.buy(itemId)),
           ),
         );
         if (items.length > 0) {

@@ -2,6 +2,7 @@ import {
   type AdventureBattleState,
   type AdventureItemId,
   type BattleState,
+  countsForSide,
   experienceYield,
   isSiteStep,
   levelForExperience,
@@ -385,8 +386,7 @@ export function readAdventureOutcome(
 ): AdventureBattleOutcome {
   const standing = (playerId: string) =>
     [...state.pokemon.values()].some(
-      (pokemon) =>
-        pokemon.playerId === playerId && pokemon.isTrainer !== true && pokemon.currentHp > 0,
+      (pokemon) => pokemon.playerId === playerId && countsForSide(pokemon),
     );
   const playerStanding = standing(PlayerId.Player1);
   const foesStanding = standing(PlayerId.Player2);

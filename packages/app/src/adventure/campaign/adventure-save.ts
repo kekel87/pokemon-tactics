@@ -6,6 +6,7 @@ import {
   Nature,
 } from "@pokemon-tactic/core";
 import { adventureSpecies, loadData } from "@pokemon-tactic/data";
+import { downloadTextFile } from "../../app/download-file";
 
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
 export interface OwnedPokemon {
@@ -39,8 +40,6 @@ export interface AdventureSave {
   flags: string[];
   /** Dresseurs battus (ils ne barrent plus le passage). */
   defeatedTrainers: string[];
-  /** Événement de trame à reprendre au retour sur la carte, après un combat. */
-  pendingEvent: string | null;
   createdAt: string;
   /** Compteur pour les `uid`. */
   nextUid: number;
@@ -109,7 +108,6 @@ export function newAdventureSave(playerName: string): AdventureSave {
     lastCenter: "pallet-town",
     flags: [],
     defeatedTrainers: [],
-    pendingEvent: null,
     createdAt: new Date().toISOString(),
     nextUid: 1,
   };
@@ -171,13 +169,11 @@ export function clearAdventureSave(): void {
 
 /** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */
 export function exportAdventureSave(save: AdventureSave): void {
-  const blob = new Blob([JSON.stringify(save, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `pokemon-tactics-aventure-${save.playerName || "partie"}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadTextFile(
+    `pokemon-tactics-aventure-${save.playerName || "partie"}.json`,
+    JSON.stringify(save, null, 2),
+    "application/json",
+  );
 }
 
 /** Ouvre un sélecteur de fichier et rend la sauvegarde lue, migrée ; `null` si annulé. */

@@ -26,7 +26,9 @@ describe("storyline", () => {
   });
 
   it("the old man blocks Viridian's north exit until the parcel is delivered", () => {
-    expect(lockBetween(saveWith([Flag.IntroDone]), "viridian-city", "route-2-1")).toBe("lock.north");
+    expect(lockBetween(saveWith([Flag.IntroDone]), "viridian-city", "route-2-1")).toBe(
+      "lock.north",
+    );
     expect(
       lockBetween(saveWith([Flag.IntroDone, Flag.ParcelDelivered]), "viridian-city", "route-2-1"),
     ).toBeNull();

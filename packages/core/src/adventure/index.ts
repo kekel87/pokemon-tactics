@@ -1,7 +1,9 @@
+export * from "./battle/index";
 export { findNeighbourInDirection } from "./find-neighbour-in-direction";
 export { findWorldMapPath } from "./find-world-map-path";
 export type { PlaceNode } from "./place-node";
 export { PlaceStyle } from "./place-style";
+export * from "./progression/index";
 export { isSiteStep, type RouteStepNode, type SiteStepNode, type StepNode } from "./step-node";
 export type { TownNode } from "./town-node";
 export { TownSize } from "./town-size";
@@ -16,5 +18,3 @@ export type { WorldMapPoint } from "./world-map-point";
 export type { WorldMapStep } from "./world-map-step";
 export type { WorldMapTree } from "./world-map-tree";
 export { WorldMapUnlock } from "./world-map-unlock";
-export * from "./progression/index";
-export * from "./battle/index";

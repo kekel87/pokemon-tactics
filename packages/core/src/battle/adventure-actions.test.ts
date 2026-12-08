@@ -8,7 +8,10 @@ import { MockPokemon } from "../testing/mock-pokemon";
 import type { BattleState } from "../types/battle-state";
 import { BattleEngine } from "./BattleEngine";
 
-function buildAdventure(wildHp: number, allyHp = 100): { engine: BattleEngine; state: BattleState } {
+function buildAdventure(
+  wildHp: number,
+  allyHp = 100,
+): { engine: BattleEngine; state: BattleState } {
   const trainer = MockPokemon.fresh(MockBattle.player1Fast, {
     id: "trainer",
     isTrainer: true,
@@ -35,7 +38,10 @@ function buildAdventure(wildHp: number, allyHp = 100): { engine: BattleEngine; s
     capturedIds: [],
     healedIds: [],
   };
-  return { engine: new BattleEngine(state, new Map(), undefined, undefined, undefined, () => 0), state };
+  return {
+    engine: new BattleEngine(state, new Map(), undefined, undefined, undefined, () => 0),
+    state,
+  };
 }
 
 describe("trainer on the grid (plan 255)", () => {

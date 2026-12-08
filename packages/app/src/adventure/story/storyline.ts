@@ -111,11 +111,14 @@ export function nextGymOpponent(save: AdventureSave, townId: string): AdventureT
 
 /** Dresseurs de route ou de la Team Rocket postés sur ce nœud et pas encore battus. */
 export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
+  // Les élèves d'une Arène se défient par l'action « Arène », pas en arrivant en ville.
+  if (gymLineup(nodeId).length > 0) {
+    return [];
+  }
   return KANTO_TRAINERS.filter(
     (trainer) =>
       trainer.nodeId === nodeId &&
       (trainer.kind === "route" || trainer.kind === "rocket") &&
-      gymLineup(nodeId).length === 0 &&
       !defeated(save, trainer.id),
   );
 }

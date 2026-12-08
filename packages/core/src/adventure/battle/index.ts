@@ -1,11 +1,4 @@
 export {
-  ADVENTURE_ITEMS,
-  type AdventureItemDefinition,
-  type AdventureItemEffect,
-  AdventureItemId,
-  isAdventureItemId,
-} from "./adventure-item";
-export {
   type AdventureBattleState,
   BALL_RANGE,
   ITEM_RANGE,
@@ -13,3 +6,10 @@ export {
   TRAINER_KO_TURNS_PER_FOE,
   TRAINER_RETURN_HP,
 } from "./adventure-battle-state";
+export {
+  ADVENTURE_ITEMS,
+  type AdventureItemDefinition,
+  type AdventureItemEffect,
+  AdventureItemId,
+  isAdventureItemId,
+} from "./adventure-item";
