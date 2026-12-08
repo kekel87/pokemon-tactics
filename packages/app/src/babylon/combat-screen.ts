@@ -998,6 +998,7 @@ export function runBattle(options: {
     getTypeIconUrl,
     getStatusIconUrl,
     getStatusLabelUrl,
+    getAdventureItemIconUrl: (itemId) => adventureItemIcons.url(itemId),
     isDamagePreviewEnabled: () => damagePreview,
     isEnemyInfoHidden: () => enemyInfoHidden,
   };

@@ -9,6 +9,7 @@ import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { BattleState } from "../types/battle-state";
 import { directionFromTo } from "../utils/direction";
+import { ballCaptureChance } from "./adventure-actions";
 import { BattleEngine } from "./BattleEngine";
 
 function buildAdventure(
@@ -53,6 +54,17 @@ describe("trainer on the grid (plan 255)", () => {
     expect(kinds).toContain(ActionKind.ThrowBall);
     expect(kinds).toContain(ActionKind.UseItem);
     expect(kinds).not.toContain(ActionKind.UseMove);
+  });
+
+  it("throws a ball three tiles away at most", () => {
+    const { engine, state } = buildAdventure(50);
+    const wild = state.pokemon.get("wild");
+    if (wild === undefined) {
+      throw new Error("wild missing");
+    }
+    wild.position = { x: 4, y: 0 };
+    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
+    expect(kinds).not.toContain(ActionKind.ThrowBall);
   });
 
   it("captures the last wild mon and wins the battle", () => {
@@ -158,5 +170,24 @@ describe("trainer on the grid (plan 255)", () => {
     const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
     expect(kinds).not.toContain(ActionKind.ThrowBall);
     expect(kinds).not.toContain(ActionKind.UseItem);
+  });
+});
+
+describe("ballCaptureChance (plan 258)", () => {
+  it("rises as the wild Pokémon weakens, and is nil for an item that is not a ball", () => {
+    const { state } = buildAdventure(100);
+    const wild = state.pokemon.get("wild");
+    if (wild === undefined) {
+      throw new Error("wild missing");
+    }
+    wild.catchRate = 45;
+    const healthy = ballCaptureChance(wild, AdventureItemId.PokeBall);
+    wild.currentHp = 1;
+    const weak = ballCaptureChance(wild, AdventureItemId.PokeBall);
+
+    expect(healthy).toBeGreaterThan(0);
+    expect(weak).toBeGreaterThan(healthy);
+    expect(weak).toBeLessThanOrEqual(1);
+    expect(ballCaptureChance(wild, AdventureItemId.Potion)).toBe(0);
   });
 });

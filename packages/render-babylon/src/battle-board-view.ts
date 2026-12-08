@@ -1,5 +1,9 @@
 import type { Direction, Position } from "@pokemon-tactic/core";
-import { HighlightKind, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
+import {
+  HighlightKind,
+  SETTLED_BALL_THROW,
+  SETTLED_MOVE_EFFECT,
+} from "@pokemon-tactic/render-ports";
 import type {
   AttackPreviewKind,
   BoardHighlight,
@@ -118,6 +122,13 @@ export function createBattleBoardView(
     setConfusionWobble: (pokemonId, active) => handles.get(pokemonId)?.setConfusionWobble(active),
     setKnockedOut: (pokemonId, knockedOut) => handles.get(pokemonId)?.setKnockedOut(knockedOut),
     setRemoved: (pokemonId, removed) => handles.get(pokemonId)?.setRemoved(removed),
+    throwBall: (throwerId, targetId, url) => {
+      const thrower = handles.get(throwerId);
+      const target = handles.get(targetId);
+      return thrower === undefined || target === undefined
+        ? SETTLED_BALL_THROW
+        : combat.throwBall(thrower.currentTile(), target.currentTile(), url);
+    },
     setSemiInvulnerable: (pokemonId, state: SemiInvulnerableDisplay) =>
       handles.get(pokemonId)?.setSemiInvulnerable(state),
     setSubstitute: (pokemonId, active) => handles.get(pokemonId)?.setSubstitute(active),

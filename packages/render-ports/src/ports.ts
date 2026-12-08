@@ -9,7 +9,7 @@ import type {
   StatusType,
 } from "@pokemon-tactic/core";
 import { AuraKind } from "@pokemon-tactic/core";
-import type { AttackOptions, AttackPlayback } from "./combat-scene.js";
+import type { AttackOptions, AttackPlayback, BallThrowPlayback } from "./combat-scene.js";
 import type { MoveEffectForm, MoveEffectPlayback, MoveEffectSpec } from "./move-effect.js";
 import type {
   BattleOutcomeSummary,
@@ -278,6 +278,8 @@ export interface BoardView {
   setKnockedOut(pokemonId: string, knockedOut: boolean): void;
   /** Un Pokémon capturé (Aventure, plan 255) quitte la grille : ni sprite, ni ombre, ni barre de PV. */
   setRemoved(pokemonId: string, removed: boolean): void;
+  /** Le dresseur lance une ball sur un sauvage (Aventure, plan 258), là où leurs sprites se tiennent. */
+  throwBall(throwerId: string, targetId: string, url: string): BallThrowPlayback;
   setSemiInvulnerable(pokemonId: string, state: SemiInvulnerableDisplay): void;
   /** Clonage (substitute): show the dummy doll while the volatile is up, real sprite when broken. */
   setSubstitute(pokemonId: string, active: boolean): void;

@@ -24,7 +24,7 @@ export interface AdventureBattleState {
 /** Portée d'un objet de soin, en cases (distance de Manhattan). */
 export const ITEM_RANGE = 2;
 /** Portée d'un lancer de Poké Ball. */
-export const BALL_RANGE = 4;
+export const BALL_RANGE = 3;
 /** Tours de chaque adversaire vivant avant le retour d'un dresseur à terre. */
 export const TRAINER_KO_TURNS_PER_FOE = 3;
 /**

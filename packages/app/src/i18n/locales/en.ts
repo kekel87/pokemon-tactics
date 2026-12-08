@@ -252,6 +252,7 @@ const en: Translations = {
   "direction.west": "West",
   "battle.miss": "Miss!",
   "battle.immune": "No effect",
+  "battle.captureChance": "Catch: {percent}%",
   "battle.fall": "Fall",
   "battle.cured": "Cured!",
   "battle.captured": "Caught!",

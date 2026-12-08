@@ -254,6 +254,7 @@ export interface Translations {
   "direction.west": string;
   "battle.miss": string;
   "battle.immune": string;
+  "battle.captureChance": string;
   "battle.fall": string;
   "battle.cured": string;
   "battle.captured": string;

@@ -156,6 +156,27 @@ function statusBonus(target: PokemonInstance): number {
 }
 
 /**
+ * La chance de capturer `target` avec cette ball, entre 0 et 1 (plan 258) : ce que le joueur voit en
+ * visant, et ce que le lancer tire. 0 pour un objet qui n'est pas une ball.
+ */
+export function ballCaptureChance(target: PokemonInstance, itemId: string): number {
+  if (!isAdventureItemId(itemId)) {
+    return 0;
+  }
+  const effect = ADVENTURE_ITEMS[itemId].effect;
+  if (effect.kind !== "ball") {
+    return 0;
+  }
+  return captureProbability({
+    maxHp: target.maxHp,
+    currentHp: target.currentHp,
+    catchRate: target.catchRate ?? 45,
+    ballBonus: effect.ballBonus,
+    statusBonus: statusBonus(target),
+  });
+}
+
+/**
  * Lance une ball. Le tirage suit les quatre secousses de la 3e génération : chaque secousse réussit
  * avec la racine quatrième de la probabilité totale, ce qui donne aussi le nombre de secousses vues.
  */
@@ -184,13 +205,7 @@ export function throwAdventureBall(
     return null;
   }
   trainer.orientation = directionFromTo(trainer.position, target.position);
-  const probability = captureProbability({
-    maxHp: target.maxHp,
-    currentHp: target.currentHp,
-    catchRate: target.catchRate ?? 45,
-    ballBonus: effect.ballBonus,
-    statusBonus: statusBonus(target),
-  });
+  const probability = ballCaptureChance(target, itemId);
   const perShake = Math.sqrt(Math.sqrt(probability));
   let shakes = 0;
   while (shakes < 4 && random() < perShake) {

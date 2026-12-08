@@ -62,6 +62,11 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
    proposés ni au choix de musique ni au pot-pourri. Durées : 600 ms de flashs, 700 ms de « ! », 450 ms
    de volet.
 
+6. Lot E : la ball est l'icône de l'objet, qui vole en arc (520 ms) et se pose devant le sauvage ; le
+   sauvage disparaît dedans, la ball tremble une fois par secousse vue (0 à 3), puis le relâche avec un
+   flash ou le garde. La chance de capture s'affiche en pourcentage au-dessus du sauvage visé, à la place
+   de l'estimation de dégâts.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
@@ -76,3 +81,6 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
   le thème lancé sur la carte continuer dans le combat, `victoryMusicOf` (testé) et thème de victoire dans
   `combat-screen.ts`. Vu au navigateur : le « ! » contre le rival, les flashs et le volet contre un Roucool,
   le thème des sauvages chargé. Le thème de victoire n'a pas été entendu en jeu.
+- Lot E fait : `BALL_RANGE` à 3 (testé), `ballCaptureChance` exporté du core (testé), `throwBall` du port
+  `BoardView` et de la scène Babylon (arc, secousses), lancer et chance de capture dans l'orchestrateur
+  (deux tests).

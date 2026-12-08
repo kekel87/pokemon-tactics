@@ -6,6 +6,7 @@ import {
   type BattleEvent,
   BattleEventType,
   type BattleState,
+  ballCaptureChance,
   battleStateChecksum,
   CallMoveSourceKind,
   Category,
@@ -327,6 +328,8 @@ function itemFamily(itemId: string): TrainerItemFamily | null {
 
 /** Durée d'une secousse de ball : le sprite clignote une fois par secousse (plan 255). */
 const BALL_SHAKE_MS = 320;
+/** Le temps entre deux secousses de la ball posée (plan 258). */
+const BALL_SHAKE_PAUSE_MS = 280;
 
 type DamageDealtEvent = Extract<BattleEvent, { type: typeof BattleEventType.DamageDealt }>;
 type MoveStartedEvent = Extract<BattleEvent, { type: typeof BattleEventType.MoveStarted }>;
@@ -1586,6 +1589,7 @@ export class BattleOrchestrator {
   private enterItemTarget(family: TrainerItemFamily, itemId: string): void {
     this.board.clearPreview();
     this.board.setPreviewFlash([]);
+    this.board.setDamageEstimates([]);
     const targets = this.itemTargetTiles(family, itemId);
     this.board.setOutline(targets, family === "item");
     this.chrome.showSelectedItem(
@@ -1625,10 +1629,34 @@ export class BattleOrchestrator {
     if (target) {
       this.board.showPreview(family === "item" ? "heal" : "attack", [target.position]);
     }
+    this.showCaptureChance(family, itemId, target);
+  }
+
+  /** En visant avec une ball, la chance de capture au-dessus du sauvage (plan 258). */
+  private showCaptureChance(
+    family: TrainerItemFamily,
+    itemId: string,
+    target: PokemonInstance | undefined,
+  ): void {
+    if (family !== "ball" || target === undefined) {
+      this.board.setDamageEstimates([]);
+      return;
+    }
+    const percent = Math.round(ballCaptureChance(target, itemId) * 100);
+    this.board.setDamageEstimates([
+      {
+        pokemonId: target.id,
+        min: 0,
+        max: 0,
+        label: this.context.translate("battle.captureChance", { percent }),
+        immune: false,
+      },
+    ]);
   }
 
   private submitItemAction(action: TrainerItemAction): void {
     this.board.setPreviewFlash([]);
+    this.board.setDamageEstimates([]);
     this.board.clearPreview();
     this.executeAction(action);
   }
@@ -1648,6 +1676,7 @@ export class BattleOrchestrator {
       this.board.showPreview(family === "item" ? "heal" : "attack", [target.position]);
       this.board.setPreviewFlash([target.id]);
     }
+    this.showCaptureChance(family, itemId, target);
     this.chrome.updateInstruction("confirm");
     this.setInputState({ phase: "confirm_item", family, itemId, action });
   }
@@ -3285,8 +3314,10 @@ export class BattleOrchestrator {
   }
 
   /**
-   * Lancer de ball (plan 255) : le sauvage clignote une fois par secousse, puis quitte la grille s'il
-   * est pris. Sa chute de K.O. ne joue pas : le `PokemonEliminated` qui suit la capture la sauterait.
+   * Lancer de ball (plan 258) : la ball vole de la main du dresseur au sauvage, l'avale en se posant,
+   * tremble une fois par secousse, puis le relâche ou le garde. Sans icône de ball, le sauvage
+   * clignote à chaque secousse (plan 255). La chute de K.O. du capturé ne joue pas : le
+   * `PokemonEliminated` qui suit la capture la sauterait.
    */
   private async playBallThrow(
     event: Extract<BattleEvent, { type: typeof BattleEventType.BallThrown }>,
@@ -3295,12 +3326,28 @@ export class BattleOrchestrator {
     if (this.disposed) {
       return;
     }
-    const shakes = Math.max(1, event.shakes);
-    for (let shake = 0; shake < shakes; shake++) {
-      this.board.flashWhite(event.targetId, BALL_SHAKE_MS / 2);
-      await combatBeat(BALL_SHAKE_MS);
+    const url = this.context.getAdventureItemIconUrl?.(event.itemId) ?? null;
+    if (url === null) {
+      await this.flashBallShakes(event);
       if (this.disposed) {
         return;
+      }
+    } else {
+      const ball = this.board.throwBall(event.throwerId, event.targetId, url);
+      await ball.landed;
+      this.board.setRemoved(event.targetId, true);
+      for (let shake = 0; shake < event.shakes && !this.disposed; shake++) {
+        await combatBeat(BALL_SHAKE_PAUSE_MS);
+        await ball.shake();
+      }
+      await combatBeat(BALL_SHAKE_PAUSE_MS);
+      ball.dispose();
+      if (this.disposed) {
+        return;
+      }
+      if (!event.captured) {
+        this.board.setRemoved(event.targetId, false);
+        this.board.flashWhite(event.targetId, BALL_SHAKE_MS);
       }
     }
     if (event.captured) {
@@ -3308,6 +3355,16 @@ export class BattleOrchestrator {
       this.board.setRemoved(event.targetId, true);
     }
     await combatBeat(BATTLE_STEP_DELAY_MS);
+  }
+
+  private async flashBallShakes(
+    event: Extract<BattleEvent, { type: typeof BattleEventType.BallThrown }>,
+  ): Promise<void> {
+    const shakes = Math.max(1, event.shakes);
+    for (let shake = 0; shake < shakes && !this.disposed; shake++) {
+      this.board.flashWhite(event.targetId, BALL_SHAKE_MS / 2);
+      await combatBeat(BALL_SHAKE_MS);
+    }
   }
 
   /**

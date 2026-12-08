@@ -16,6 +16,26 @@ import type {
  * renderer so this contract package remains DOM-free.
  */
 
+/**
+ * Une ball lancée (Aventure, plan 258) : elle vole en arc de la main du dresseur au sauvage, puis
+ * reste posée devant lui le temps des secousses.
+ */
+export interface BallThrowPlayback {
+  /** La ball s'est posée à la case visée. */
+  readonly landed: Promise<void>;
+  /** Une secousse de la ball posée. */
+  shake(): Promise<void>;
+  /** La ball disparaît. */
+  dispose(): void;
+}
+
+/** A ball throw that plays nothing: a renderer without one, a missing Pokémon. */
+export const SETTLED_BALL_THROW: BallThrowPlayback = {
+  landed: Promise.resolve(),
+  shake: () => Promise.resolve(),
+  dispose: () => undefined,
+};
+
 /** A picked tile (grid coordinate under the pointer). */
 export interface TilePick {
   readonly x: number;
@@ -295,6 +315,12 @@ export interface CombatScene {
     color: string,
     options?: { delayMs?: number; secondary?: boolean },
   ): void;
+  /** Une ball (Aventure, plan 258) lancée en arc d'une case à une autre. */
+  throwBall(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    url: string,
+  ): BallThrowPlayback;
   /** Une icône (objet de l'Aventure, plan 255) qui monte au-dessus d'une case puis s'efface. */
   spawnFloatingIcon(
     tile: { x: number; y: number },
