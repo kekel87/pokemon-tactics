@@ -148,9 +148,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         return button;
       };
       hud.append(
-        hudButton(story("menu.team"), () => panels.team()),
-        hudButton(story("menu.bag"), () => panels.bag()),
-        hudButton(story("menu.export"), () => exportAdventureSave(requireAdventure())),
+        hudButton(story("menu.main"), () =>
+          panels.main(() => exportAdventureSave(requireAdventure())),
+        ),
       );
       if (params !== undefined && outcomeLines !== null) {
         director.playOutcome(params.outcome, outcomeLines);

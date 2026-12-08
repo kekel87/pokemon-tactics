@@ -35,6 +35,16 @@ export class AdventurePanels {
     this.redraw = null;
   }
 
+  /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, puis la sauvegarde. */
+  main(exportSave: () => void): void {
+    this.show(() => [
+      this.title(story("menu.main")),
+      this.button(story("menu.team"), () => this.team()),
+      this.button(story("menu.bag"), () => this.bag()),
+      this.button(story("menu.export"), exportSave),
+    ]);
+  }
+
   team(): void {
     this.show(() => {
       const save = requireAdventure();
