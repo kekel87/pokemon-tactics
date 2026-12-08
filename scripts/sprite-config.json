@@ -2942,6 +2942,158 @@
     {
       "number": "0721",
       "name": "volcanion"
+    },
+    {
+      "number": "0722",
+      "name": "rowlet"
+    },
+    {
+      "number": "0723",
+      "name": "dartrix"
+    },
+    {
+      "number": "0724",
+      "name": "decidueye"
+    },
+    {
+      "number": "0725",
+      "name": "litten"
+    },
+    {
+      "number": "0726",
+      "name": "torracat"
+    },
+    {
+      "number": "0727",
+      "name": "incineroar"
+    },
+    {
+      "number": "0728",
+      "name": "popplio"
+    },
+    {
+      "number": "0729",
+      "name": "brionne"
+    },
+    {
+      "number": "0730",
+      "name": "primarina"
+    },
+    {
+      "number": "0731",
+      "name": "pikipek"
+    },
+    {
+      "number": "0733",
+      "name": "toucannon"
+    },
+    {
+      "number": "0736",
+      "name": "grubbin"
+    },
+    {
+      "number": "0738",
+      "name": "vikavolt"
+    },
+    {
+      "number": "0739",
+      "name": "crabrawler"
+    },
+    {
+      "number": "0740",
+      "name": "crabominable"
+    },
+    {
+      "number": "0742",
+      "name": "cutiefly"
+    },
+    {
+      "number": "0743",
+      "name": "ribombee"
+    },
+    {
+      "number": "0744",
+      "name": "rockruff"
+    },
+    {
+      "number": "0745",
+      "name": "lycanroc"
+    },
+    {
+      "number": "0749",
+      "name": "mudbray"
+    },
+    {
+      "number": "0750",
+      "name": "mudsdale"
+    },
+    {
+      "number": "0753",
+      "name": "fomantis"
+    },
+    {
+      "number": "0754",
+      "name": "lurantis"
+    },
+    {
+      "number": "0755",
+      "name": "morelull"
+    },
+    {
+      "number": "0761",
+      "name": "bounsweet"
+    },
+    {
+      "number": "0762",
+      "name": "steenee"
+    },
+    {
+      "number": "0763",
+      "name": "tsareena"
+    },
+    {
+      "number": "0764",
+      "name": "comfey"
+    },
+    {
+      "number": "0772",
+      "name": "type-null"
+    },
+    {
+      "number": "0776",
+      "name": "turtonator"
+    },
+    {
+      "number": "0777",
+      "name": "togedemaru"
+    },
+    {
+      "number": "0782",
+      "name": "jangmo-o"
+    },
+    {
+      "number": "0783",
+      "name": "hakamo-o"
+    },
+    {
+      "number": "0784",
+      "name": "kommo-o"
+    },
+    {
+      "number": "0802",
+      "name": "marshadow"
+    },
+    {
+      "number": "0807",
+      "name": "zeraora"
+    },
+    {
+      "number": "0808",
+      "name": "meltan"
+    },
+    {
+      "number": "0809",
+      "name": "melmetal"
     }
   ],
   "animations": [
