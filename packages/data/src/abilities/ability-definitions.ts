@@ -19,6 +19,8 @@ import {
   EffectKind,
   effectiveAbilityId,
   isHeldItemLocked,
+  effectiveCombatStats,
+  FieldTerrain,
   isImmuneToStatusByType,
   isMajorStatus,
   manhattanDistance,
@@ -2994,6 +2996,224 @@ const aromaVeil: AbilityHandler = { id: "aroma-veil" };
 const grassPelt: AbilityHandler = { id: "grass-pelt" };
 const symbiosis: AbilityHandler = { id: "symbiosis" };
 
+// ===== Plan 263: Gen 7 base abilities (lot B) =====
+
+// Aquabulle (water-bubble): Fire damage taken ×0.5, the holder's Water moves ×2, no burn.
+const waterBubble: AbilityHandler = {
+  id: "water-bubble",
+  onDamageModify: (context) => {
+    if (context.isAttacker) {
+      return context.move.type === PokemonType.Water ? 2 : 1;
+    }
+    return context.move.type === PokemonType.Fire ? 0.5 : 1;
+  },
+  onStatusBlocked: blocksStatuses("water-bubble", [StatusType.Burned]),
+};
+
+// Boule de Poils (fluffy): contact damage taken ×0.5, Fire damage taken ×2.
+const fluffy: AbilityHandler = {
+  id: "fluffy",
+  onDamageModify: (context) => {
+    if (context.isAttacker) {
+      return 1;
+    }
+    const contact = context.move.flags?.contact === true ? 0.5 : 1;
+    const fire = context.move.type === PokemonType.Fire ? 2 : 1;
+    return contact * fire;
+  },
+};
+
+// Expert Acier (steelworker): Steel moves ×1.5.
+const steelworker: AbilityHandler = {
+  id: "steelworker",
+  onDamageModify: (context) =>
+    context.isAttacker && context.move.type === PokemonType.Steel ? 1.5 : 1,
+};
+
+// Prisme-Armure (prism-armor): super-effective damage taken ×0.75, like Filtre but unbreakable.
+const prismArmor: AbilityHandler = {
+  id: "prism-armor",
+  onDamageModify: (context) => (!context.isAttacker && context.effectiveness > 1 ? 0.75 : 1),
+};
+
+// Spectro-Bouclier (shadow-shield): damage taken ×0.5 at full HP, like Multiécaille but unbreakable.
+const shadowShield: AbilityHandler = {
+  id: "shadow-shield",
+  onDamageModify: (context) =>
+    !context.isAttacker && context.self.currentHp === context.self.maxHp ? 0.5 : 1,
+};
+
+// Métallo-Garde (full-metal-body): opponents can't lower its stats, like Corps Sain but unbreakable.
+const fullMetalBody: AbilityHandler = {
+  id: "full-metal-body",
+  onStatChangeBlocked: (context) => {
+    if (context.stages >= 0) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "full-metal-body",
+          targetIds: [context.self.id],
+        },
+      ],
+    };
+  },
+};
+
+// Cruauté (merciless): always crits a poisoned target (`effectiveCritChance`).
+const merciless: AbilityHandler = { id: "merciless", critsAgainstPoisoned: true };
+
+// Corrosion: poisons Poison- and Steel-type Pokémon too (`handle-status`).
+const corrosion: AbilityHandler = { id: "corrosion", poisonsAnyType: true };
+
+// Créa-Élec, Créa-Psy, Créa-Herbe, Créa-Brume: post their terrain around the holder at battle
+// start, the same zone as the terrain moves.
+const electricSurge: AbilityHandler = {
+  id: "electric-surge",
+  terrainAutoSetter: FieldTerrain.Electric,
+};
+const psychicSurge: AbilityHandler = {
+  id: "psychic-surge",
+  terrainAutoSetter: FieldTerrain.Psychic,
+};
+const grassySurge: AbilityHandler = { id: "grassy-surge", terrainAutoSetter: FieldTerrain.Grassy };
+const mistySurge: AbilityHandler = { id: "misty-surge", terrainAutoSetter: FieldTerrain.Misty };
+
+// Boost Chimère (beast-boost): after a KO, the holder's highest stat (Speed excluded from ties
+// order: Attack, Defense, Sp. Atk, Sp. Def, Speed) rises one stage.
+const BEAST_BOOST_STATS = [
+  StatName.Attack,
+  StatName.Defense,
+  StatName.SpAttack,
+  StatName.SpDefense,
+  StatName.Speed,
+] as const;
+const beastBoost: AbilityHandler = {
+  id: "beast-boost",
+  onAfterKO: (context) => {
+    const stats = effectiveCombatStats(context.self);
+    let best: (typeof BEAST_BOOST_STATS)[number] = StatName.Attack;
+    for (const stat of BEAST_BOOST_STATS) {
+      if (stats[stat] > stats[best]) {
+        best = stat;
+      }
+    }
+    return raiseStatByOne(context.self, best, "beast-boost");
+  },
+};
+
+// Sable Humide (water-compaction): hit by a Water move, Defense +2.
+const waterCompaction: AbilityHandler = {
+  id: "water-compaction",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.self.currentHp <= 0 ||
+      context.damageDealt <= 0 ||
+      context.move.type !== PokemonType.Water
+    ) {
+      return [];
+    }
+    const raised = applyStatStage(context.self, StatName.Defense, 2);
+    if (raised.actualChange === 0) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "water-compaction",
+        targetIds: [context.self.id],
+      },
+      ...raised.events,
+    ];
+  },
+};
+
+// Folle Furie (berserk): the hit that takes the holder from above half HP to half or less raises
+// its Sp. Atk one stage.
+const berserk: AbilityHandler = {
+  id: "berserk",
+  onAfterDamageReceived: (context) => {
+    const { self, hpLost } = context;
+    const half = self.maxHp / 2;
+    if (self.currentHp <= 0 || hpLost <= 0 || self.currentHp > half) {
+      return [];
+    }
+    if (self.currentHp + hpLost <= half) {
+      return [];
+    }
+    return raiseStatByOne(self, StatName.SpAttack, "berserk");
+  },
+};
+
+// Expuls'Organes (innards-out): knocked out by a hit, the holder deals the attacker the HP it had
+// left before that hit.
+const innardsOut: AbilityHandler = {
+  id: "innards-out",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker, hpLost } = context;
+    if (self.currentHp > 0 || attacker.id === self.id || attacker.currentHp <= 0) {
+      return [];
+    }
+    const loss = Math.min(attacker.currentHp, hpLost);
+    if (loss <= 0) {
+      return [];
+    }
+    attacker.currentHp -= loss;
+    const events: BattleEvent[] = [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "innards-out",
+        targetIds: [attacker.id],
+      },
+      { type: BattleEventType.DamageDealt, targetId: attacker.id, amount: loss, effectiveness: 1 },
+    ];
+    if (attacker.currentHp <= 0) {
+      events.push({ type: BattleEventType.PokemonKo, pokemonId: attacker.id, countdownStart: 0 });
+    }
+    return events;
+  },
+};
+
+// Hypersommeil (comatose): the holder is always drowsing, so no major status can land on it.
+const comatose: AbilityHandler = {
+  id: "comatose",
+  onStatusBlocked: blocksStatuses("comatose", [...MAJOR_STATUSES_FOR_CURE]),
+};
+
+// Bouclier-Carcan (shields-down): above half HP, the Meteor Form shell blocks every major status.
+// The Core Form below half is not in the game (lot E): only the immunity is kept.
+const shieldsDownImmunity = blocksStatuses("shields-down", [...MAJOR_STATUSES_FOR_CURE]);
+const shieldsDown: AbilityHandler = {
+  id: "shields-down",
+  onStatusBlocked: (context) =>
+    context.self.currentHp > context.self.maxHp / 2
+      ? shieldsDownImmunity(context)
+      : { blocked: false, events: [] },
+};
+
+// Markers read by core systems: Batterie (`battery-system`, allies within r2), Animacœur
+// (`soul-heart`), Fantômasque (`handle-damage`, one hit per battle).
+const battery: AbilityHandler = { id: "battery" };
+const soulHeart: AbilityHandler = { id: "soul-heart" };
+const disguise: AbilityHandler = { id: "disguise" };
+
+// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), switching out
+// (Escampette, Repli Tactique, Filature), copying (Danseuse, Receveur), priority (Corps Coloré).
+const schooling: AbilityHandler = { id: "schooling" };
+const rksSystem: AbilityHandler = { id: "rks-system" };
+const wimpOut: AbilityHandler = { id: "wimp-out" };
+const emergencyExit: AbilityHandler = { id: "emergency-exit" };
+const stakeout: AbilityHandler = { id: "stakeout" };
+const dancer: AbilityHandler = { id: "dancer" };
+const receiver: AbilityHandler = { id: "receiver" };
+const dazzling: AbilityHandler = { id: "dazzling" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3185,4 +3405,33 @@ export const abilityHandlers: AbilityHandler[] = [
   aromaVeil,
   grassPelt,
   symbiosis,
+  waterBubble,
+  fluffy,
+  steelworker,
+  prismArmor,
+  shadowShield,
+  fullMetalBody,
+  merciless,
+  corrosion,
+  electricSurge,
+  psychicSurge,
+  grassySurge,
+  mistySurge,
+  beastBoost,
+  waterCompaction,
+  berserk,
+  innardsOut,
+  comatose,
+  shieldsDown,
+  battery,
+  soulHeart,
+  disguise,
+  schooling,
+  rksSystem,
+  wimpOut,
+  emergencyExit,
+  stakeout,
+  dancer,
+  receiver,
+  dazzling,
 ];

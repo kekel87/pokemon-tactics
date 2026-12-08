@@ -10,6 +10,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
+import { batteryMultiplier } from "./battery-system";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import {
   isEffectivelyGrounded,
@@ -290,6 +291,7 @@ export function resolveDamageContext(
       helpingHand *
       friendGuardMultiplier(state, target) *
       plusMultiplier(state, attacker, resolvedMove) *
+      batteryMultiplier(state, attacker, resolvedMove) *
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather) *
       typeAuraMultiplier(state, resolvedMove),
   };

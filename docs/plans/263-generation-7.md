@@ -318,6 +318,7 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
 |---|---|
 | Départ (fin de la 6G) | 166,2 Mo |
 | Lot A (38 espèces) | 174,6 Mo (+8,4 Mo) |
+| Lot B (44 espèces) | 185,6 Mo (+11,0 Mo) |
 
 ## À valider par Michaël
 
@@ -334,3 +335,7 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
 
 - Lot A : 38 espèces d'Alola sans code neuf ; Piclairon, Lampignon et Gouroutan sans sprite PMDCollab.
   Noms FR/EN/ES. `/ci-gate fast` vert.
+- Lot B : 29 talents (21 avec effet, 8 marqueurs), 44 espèces (Argouste sans sprite). Core : `battery-system`,
+  `soul-heart`, champ à l'entrée (`terrainAutoSetter`), Cruauté dans `crit-chance`, Corrosion dans
+  `handle-status`, Fantômasque dans `handle-damage`, `hpLost` passé aux talents réactifs. Test
+  `plan-263-talents.integration.test.ts` (33). `/ci-gate fast` vert.

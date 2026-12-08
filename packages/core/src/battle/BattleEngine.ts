@@ -106,6 +106,7 @@ import {
   isEnemyPsychicBarrierAt,
   isOnFieldTerrain,
   PSYCHIC_BARRIER_IMPACT_HEIGHT,
+  postFieldTerrain,
   resolveEffectiveTargeting,
   resolveFieldTerrainPulseMove,
 } from "./field-terrain-system";
@@ -158,6 +159,7 @@ import {
   canMoveHitSemiInvulnerable,
   getSemiInvulnerableDamageMultiplier,
 } from "./semi-invulnerable";
+import { soulHeartBoosts } from "./soul-heart";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
@@ -1329,6 +1331,7 @@ export class BattleEngine {
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
     // brancher — et les `handleKo` des effets de fin de tour vivent dans son arbre d'appel.
     result.events.push(...cheekPouchHeals(this.state, result.events, this.itemRegistry));
+    result.events.push(...soulHeartBoosts(this.state, result.events));
     this.finalizeEliminations(result.events);
     this.finalizeBattleEnd(result.events);
     // Le drapeau est propre à une résolution : sans cette remise à zéro, un move à auto-K.O. rendrait
@@ -1699,6 +1702,25 @@ export class BattleEngine {
           pokemon.id,
         );
         this.startupEvents.push(...weatherEvents);
+      }
+      if (ability.terrainAutoSetter !== undefined && pokemon.currentHp > 0) {
+        const zone = postFieldTerrain(this.state, pokemon, ability.terrainAutoSetter);
+        this.startupEvents.push(
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: pokemon.id,
+            abilityId: ability.id,
+            targetIds: [pokemon.id],
+          },
+          {
+            type: BattleEventType.FieldTerrainPosted,
+            casterId: zone.casterId,
+            kind: zone.kind,
+            anchor: { ...zone.anchor },
+            tiles: zone.tiles.map((tile) => ({ ...tile })),
+            durationTurns: zone.remainingTurns,
+          },
+        );
       }
     }
   }

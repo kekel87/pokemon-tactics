@@ -10,6 +10,7 @@ import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
 import { resolveDefensiveAbility } from "../ability-suppression";
 import { removeAurasOfCaster } from "../aura-system";
+import { batteryMultiplier } from "../battery-system";
 import { areBerriesSuppressed } from "../berry-suppression";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
@@ -162,6 +163,12 @@ function dealSingleHit(
   const friendGuard = friendGuardMultiplier(context.state, target);
   if (friendGuard !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * friendGuard));
+  }
+
+  // Batterie (battery): an ally's special moves ×1.3 beside the holder (r2), same post-roll seat.
+  const battery = batteryMultiplier(context.state, context.attacker, resolvedMove);
+  if (battery !== 1 && damage > 0) {
+    damage = Math.floor(damage * battery);
   }
 
   // Plus: special moves ×1.5 beside a Plus / Minus ally (r2), same post-roll seat as Garde Amie.
@@ -341,6 +348,23 @@ function dealSingleHit(
     return events;
   }
 
+  // Fantômasque (disguise): the first damaging hit only breaks the disguise and costs 1/8 of max HP
+  // (Gen 8+ rule). Breakable by Brise Moule like the canon.
+  if (
+    actualDamage > 0 &&
+    target.disguiseBroken !== true &&
+    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "disguise"
+  ) {
+    target.disguiseBroken = true;
+    actualDamage = Math.min(actualDamage, Math.max(1, Math.floor(target.maxHp / 8)));
+    events.push({
+      type: BattleEventType.AbilityActivated,
+      pokemonId: target.id,
+      abilityId: "disguise",
+      targetIds: [target.id],
+    });
+  }
+
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed
   // after Endure/Sturdy/Focus-Sash survivals (they may already have lowered the damage) and after
   // the Substitute early-return above (the clone still breaks normally).
@@ -365,6 +389,7 @@ function dealSingleHit(
     focusBandTriggered = true;
   }
 
+  const hpLost = Math.min(target.currentHp, actualDamage);
   target.currentHp = Math.max(0, target.currentHp - actualDamage);
   context.shared.lastDamageDealt += actualDamage;
 
@@ -497,6 +522,7 @@ function dealSingleHit(
       attacker: context.attacker,
       move: context.move,
       damageDealt: actualDamage,
+      hpLost,
       wasAtMaxHp,
       isCrit,
       state: context.state,

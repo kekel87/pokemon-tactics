@@ -409,6 +409,19 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Anti-Soin, Attraction. |
 | **Toison Herbue (Grass Pelt)** (plan 262) | Sur une case de Champ Herbu, dégâts physiques subis ÷1,5 (`grass-pelt`). |
 | **Symbiose (Symbiosis)** (plan 262) | Marqueur sans effet. |
+| **Aquabulle, Boule de Poils, Expert Acier (Water Bubble, Fluffy, Steelworker)** (plan 263) | Multiplicateurs de dégâts ; Aquabulle bloque aussi la brûlure. |
+| **Prisme-Armure, Spectro-Bouclier, Métallo-Garde** (plan 263) | Filtre, Multiécaille, Corps Sain, non cassables (drapeau `breakable` de la référence). |
+| **Cruauté (Merciless)** (plan 263) | Critique garanti sur une cible empoisonnée (`critsAgainstPoisoned`). |
+| **Corrosion** (plan 263) | Empoisonne aussi les types Poison et Acier (`poisonsAnyType`). |
+| **Créa-Élec, Créa-Psy, Créa-Herbe, Créa-Brume** (plan 263) | Au début du combat, le champ est posé autour du porteur, même zone que les capacités (`terrainAutoSetter`). |
+| **Boost Chimère (Beast Boost)** (plan 263) | Après un K.O., +1 à la plus haute stat du porteur. |
+| **Sable Humide, Folle Furie (Water Compaction, Berserk)** (plan 263) | Déf. +2 sous une capacité Eau ; Atq. Spé. +1 au passage sous la moitié des PV (`hpLost`). |
+| **Expuls'Organes (Innards Out)** (plan 263) | Mis K.O., le porteur inflige à l'attaquant les PV qu'il lui restait (`hpLost`). |
+| **Hypersommeil, Bouclier-Carcan (Comatose, Shields Down)** (plan 263) | Aucune altération de statut ; pour Bouclier-Carcan, seulement au-dessus de la moitié des PV. |
+| **Batterie (Battery)** (plan 263) | Capacités spéciales des alliés à 2 cases ou moins ×1,3 (`battery-system`). |
+| **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
+| **Fantômasque (Disguise)** (plan 263) | Le premier coup ne coûte que 1/8 des PV max (règle 8G), une fois par combat (`disguiseBroken`). |
+| **Banc, Système Alpha, Escampette, Repli Tactique, Filature, Danseuse, Receveur, Corps Coloré** (plan 263) | Marqueurs sans effet (formes, changement de Pokémon, copie, priorité). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). |

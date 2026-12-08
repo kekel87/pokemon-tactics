@@ -106,7 +106,11 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       }
     }
 
-    if (isImmuneToStatusByType(targetTypes, status)) {
+    // Corrosion: the holder poisons Poison- and Steel-type Pokémon too.
+    const corrodes =
+      (status === StatusTypeEnum.Poisoned || status === StatusTypeEnum.BadlyPoisoned) &&
+      context.abilityRegistry?.getForPokemon(context.attacker)?.poisonsAnyType === true;
+    if (!corrodes && isImmuneToStatusByType(targetTypes, status)) {
       events.push({
         type: BattleEventType.StatusImmune,
         targetId: target.id,
