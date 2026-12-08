@@ -548,25 +548,54 @@
    * et la durée. La rangée raconte à quel prix la victoire est venue — un 6-0 et un 6-5 ne se
    * ressemblent pas.
    */
-  /* Aventure (plan 255) : le buste du dresseur à côté du titre, et devant la rangée de son camp. */
-  .bc-victory-headline,
-  .bc-victory-side {
+  /* Aventure (plan 255) : les deux camps face à face, buste et nom au-dessus de l'équipe. */
+  .bc-versus {
     display: flex;
-    gap: var(--bc-pad-md);
+    gap: var(--bc-pad-lg);
     align-items: center;
     justify-content: center;
+    margin-block: var(--bc-pad-md);
+  }
 
-    & h2 {
+  .bc-versus-side {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    align-items: center;
+    min-inline-size: calc(var(--bc-victory-portrait-size) * 4);
+    padding: var(--bc-pad-md);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--bc-radius-md);
+    background: var(--color-bg-elevated);
+
+    & .bc-victory-roster {
       margin-block: 0;
+    }
+
+    &[data-outcome="won"] {
+      border-color: var(--color-accent);
+    }
+
+    &[data-outcome="lost"] {
+      opacity: 0.65;
     }
   }
 
+  .bc-versus-name {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .bc-versus-vs {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--color-text-secondary);
+  }
+
   .bc-victory-bust {
-    width: calc(var(--bc-victory-portrait-size) * 1.6);
-    height: calc(var(--bc-victory-portrait-size) * 1.6);
-    border: 1px solid var(--color-border-surface);
-    border-radius: var(--bc-radius-sm);
-    background: var(--color-bg-elevated);
+    width: calc(var(--bc-victory-portrait-size) * 2.5);
+    height: calc(var(--bc-victory-portrait-size) * 2.5);
     image-rendering: pixelated;
   }
 

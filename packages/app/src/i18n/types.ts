@@ -28,6 +28,9 @@ export interface Translations {
   "battle.wins": string;
   "battle.victory": string;
   "battle.defeat": string;
+  "battle.versus": string;
+  "battle.wildSide": string;
+  "battle.continue": string;
   "battle.draw": string;
   "battle.drawMessage": string;
   "battle.interrupted": string;

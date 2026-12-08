@@ -8,6 +8,7 @@ import type {
   BattleChrome,
   BattleInstruction,
   BattleOutcomeMember,
+  BattleOutcomeSide,
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
@@ -109,10 +110,51 @@ function trainerBust(
   return bust;
 }
 
+/**
+ * Aventure (plan 255) : les deux camps face à face, le joueur à gauche. Chaque camp porte le buste
+ * et le nom de son dresseur (« Pokémon sauvages » sans dresseur) au-dessus de son équipe ; le camp
+ * vainqueur est mis en avant, l'autre estompé.
+ */
+function buildVersus(
+  sides: readonly BattleOutcomeSide[],
+  winnerId: string | null,
+  perspectivePlayerId: string | undefined,
+  config: UiDomConfig,
+  rosterOf: (members: readonly BattleOutcomeMember[]) => HTMLElement,
+): HTMLElement {
+  const ordered = [...sides].sort(
+    (a, b) =>
+      Number(b.playerId === perspectivePlayerId) - Number(a.playerId === perspectivePlayerId),
+  );
+  const versus = el("div", "bc-versus", "victory-versus");
+  ordered.forEach((side, index) => {
+    if (index > 0) {
+      const separator = el("span", "bc-versus-vs");
+      separator.textContent = config.translate("battle.versus");
+      versus.append(separator);
+    }
+    const column = el("div", "bc-versus-side", "victory-side");
+    if (winnerId !== null) {
+      column.dataset.outcome = side.playerId === winnerId ? "won" : "lost";
+    }
+    const name = el("span", "bc-versus-name");
+    if (side.trainer === undefined) {
+      name.textContent = config.translate("battle.wildSide");
+    } else {
+      column.append(trainerBust(side.trainer, config));
+      name.textContent = side.trainer.name;
+    }
+    column.append(name, rosterOf(side.members));
+    versus.append(column);
+  });
+  return versus;
+}
+
 function buildVictorySummary(
   summary: BattleOutcomeSummary,
   config: UiDomConfig,
   perspectivePlayerId: string | undefined,
+  winnerId: string | null,
 ): readonly HTMLElement[] {
   const parts: HTMLElement[] = [];
   const language = config.getLanguage();
@@ -136,20 +178,7 @@ function buildVictorySummary(
   };
 
   if (summary.sides !== undefined) {
-    // Aventure : chaque camp a sa rangée ; celui d'en face porte le buste de son dresseur, le
-    // joueur a déjà le sien à côté du titre.
-    const ordered = [...summary.sides].sort(
-      (a, b) =>
-        Number(b.playerId === perspectivePlayerId) - Number(a.playerId === perspectivePlayerId),
-    );
-    for (const side of ordered) {
-      const row = el("div", "bc-victory-side", "victory-side");
-      if (side.trainer !== undefined && side.playerId !== perspectivePlayerId) {
-        row.append(trainerBust(side.trainer, config));
-      }
-      row.append(rosterOf(side.members));
-      parts.push(row);
-    }
+    parts.push(buildVersus(summary.sides, winnerId, perspectivePlayerId, config, rosterOf));
   } else if (summary.winnerTeam.length > 0) {
     parts.push(rosterOf(summary.winnerTeam));
   }
@@ -195,7 +224,7 @@ export interface BattleChromeOptions {
   canReplay?: boolean;
   /**
    * Le camp du joueur quand il n'y en a qu'un (Aventure) : le titre dit alors « Victoire ! » ou
-   * « Défaite… » au lieu de nommer un joueur, et le buste de son dresseur l'accompagne.
+   * « Défaite… » au lieu de nommer un joueur, et son camp s'affiche à gauche du face-à-face.
    */
   perspectivePlayerId?: string;
   /**
@@ -975,7 +1004,9 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
               dialog.close();
               onReplay();
             });
-      const exit = button(config.translate("battle.backToMenu"), () => {
+      // En Aventure, la sortie ramène sur la carte, pas au menu.
+      const exitLabel = summary.sides === undefined ? "battle.backToMenu" : "battle.continue";
+      const exit = button(config.translate(exitLabel), () => {
         dialog.close();
         onExit();
       });
@@ -1017,16 +1048,10 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
         section.append(title, warning, share);
         replayShare.push(section);
       }
-      const ownTrainer = summary.sides?.find((side) => side.playerId === perspective)?.trainer;
-      const headline =
-        ownTrainer === undefined ? heading : el("div", "bc-victory-headline", "victory-headline");
-      if (ownTrainer !== undefined) {
-        headline.append(trainerBust(ownTrainer, config), heading);
-      }
       dialog.append(
-        headline,
+        heading,
         ...(message ? [message] : []),
-        ...buildVictorySummary(summary, config, options.perspectivePlayerId),
+        ...buildVictorySummary(summary, config, perspective, winnerId),
         actions,
         ...replayShare,
       );

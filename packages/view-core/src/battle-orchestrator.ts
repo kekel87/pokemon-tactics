@@ -140,6 +140,7 @@ export type {
   BattleInstruction,
   BattleOrchestratorConfig,
   BattleOutcomeMember,
+  BattleOutcomeSide,
   BattleOutcomeSummary,
   BlockedMoveTag,
   BoardAuraIndicator,
