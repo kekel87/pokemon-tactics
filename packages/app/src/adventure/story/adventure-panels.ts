@@ -19,6 +19,7 @@ import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
+import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
 import {
   ADVENTURE_TEAM_SIZE,
@@ -69,9 +70,9 @@ export class AdventurePanels {
     this.actions = actions;
     this.show(() => [
       this.title(story("menu.main")),
-      this.button(story("menu.team"), () => this.team()),
-      this.button(story("menu.bag"), () => this.bag()),
-      this.button(story("menu.export"), actions.exportSave),
+      this.button(story("menu.team"), () => this.team(), "adv-menu-team"),
+      this.button(story("menu.bag"), () => this.bag(), "adv-menu-bag"),
+      this.button(story("menu.export"), actions.exportSave, "adv-menu-export"),
     ]);
   }
 
@@ -85,7 +86,11 @@ export class AdventurePanels {
         const actions: HTMLButtonElement[] = [];
         if (index > 0) {
           actions.push(
-            this.button("▲", () => this.change((draft) => swap(draft.team, index, index - 1))),
+            this.button(
+              "▲",
+              () => this.change((draft) => swap(draft.team, index, index - 1)),
+              "adv-team-up",
+            ),
           );
         }
         // Le dernier Pokémon debout reste dans l'équipe : sinon une équipe toute K.O. traverserait tout.
@@ -93,13 +98,16 @@ export class AdventurePanels {
           pokemon.currentHp > 0 && save.team.filter((member) => member.currentHp > 0).length === 1;
         if (save.team.length > 1 && !lastStanding) {
           actions.push(
-            this.button(story("panel.toBox"), () =>
-              this.change((draft) => {
-                const [moved] = draft.team.splice(index, 1);
-                if (moved !== undefined) {
-                  draft.box.push(moved);
-                }
-              }),
+            this.button(
+              story("panel.toBox"),
+              () =>
+                this.change((draft) => {
+                  const [moved] = draft.team.splice(index, 1);
+                  if (moved !== undefined) {
+                    draft.box.push(moved);
+                  }
+                }),
+              "adv-team-to-box",
             ),
           );
         }
@@ -112,13 +120,16 @@ export class AdventurePanels {
       const boxGrid = el("div", "adv-team");
       nodes.push(boxGrid);
       save.box.forEach((pokemon, index) => {
-        const toTeam = this.button(story("panel.toTeam"), () =>
-          this.change((draft) => {
-            const [moved] = draft.box.splice(index, 1);
-            if (moved !== undefined) {
-              draft.team.push(moved);
-            }
-          }),
+        const toTeam = this.button(
+          story("panel.toTeam"),
+          () =>
+            this.change((draft) => {
+              const [moved] = draft.box.splice(index, 1);
+              if (moved !== undefined) {
+                draft.team.push(moved);
+              }
+            }),
+          "adv-box-to-team",
         );
         toTeam.disabled = save.team.length >= ADVENTURE_TEAM_SIZE;
         boxGrid.append(pokemonCard(pokemon, [toTeam]));
@@ -162,7 +173,7 @@ export class AdventurePanels {
           for (const [itemId, count] of items) {
             const use =
               ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve
-                ? [this.button(story("panel.use"), () => this.chooseTarget(itemId))]
+                ? [this.button(story("panel.use"), () => this.chooseTarget(itemId), "adv-item-use")]
                 : [];
             nodes.push(itemRow(itemId, `× ${count}`, use));
           }
@@ -196,13 +207,14 @@ export class AdventurePanels {
             this.close();
             this.actions?.evolve(pokemon.uid, itemId);
           },
+          "adv-evolve-target",
         );
         pick.disabled = evolution === undefined;
         grid.append(pokemonCard(pokemon, [pick]));
       }
       nodes.push(
         grid,
-        this.button(story("panel.back"), () => this.bag()),
+        this.button(story("panel.back"), () => this.bag(), "adv-panel-back"),
       );
       return nodes;
     });
@@ -218,10 +230,14 @@ export class AdventurePanels {
       ];
       for (const itemId of items) {
         const price = ADVENTURE_ITEMS[itemId].price;
-        const button = this.button(story("panel.buy", { price }), () => {
-          message = buy(itemId);
-          this.redraw?.();
-        });
+        const button = this.button(
+          story("panel.buy", { price }),
+          () => {
+            message = buy(itemId);
+            this.redraw?.();
+          },
+          "adv-shop-buy",
+        );
         button.disabled = save.money < price;
         nodes.push(itemRow(itemId, `× ${save.bag[itemId] ?? 0}`, [button]));
       }
@@ -231,16 +247,17 @@ export class AdventurePanels {
 
   private show(render: () => HTMLElement[]): void {
     this.redraw = () => {
-      const focusedIndex = [...this.element.querySelectorAll("button")].indexOf(
-        document.activeElement as HTMLButtonElement,
-      );
-      this.element.replaceChildren(
-        ...render(),
-        this.button(story("panel.close"), () => this.close()),
-      );
-      this.element.hidden = false;
-      const buttons = [...this.element.querySelectorAll("button")];
-      (buttons[Math.min(Math.max(0, focusedIndex), buttons.length - 1)] ?? buttons[0])?.focus();
+      renderPreservingFocus(this.element, () => {
+        this.element.replaceChildren(
+          ...render(),
+          this.button(story("panel.close"), () => this.close(), "adv-panel-close"),
+        );
+        this.element.hidden = false;
+      });
+      // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va au premier bouton actif.
+      if (!this.element.contains(document.activeElement)) {
+        this.element.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+      }
     };
     this.redraw();
   }
@@ -268,9 +285,11 @@ export class AdventurePanels {
     return node;
   }
 
-  private button(label: string, run: () => void): HTMLButtonElement {
+  /** `testid` : la famille du bouton, par laquelle le focus survit au re-rendu. */
+  private button(label: string, run: () => void, testid: string): HTMLButtonElement {
     const button = el("button");
     button.type = "button";
+    button.dataset.testid = testid;
     button.textContent = label;
     button.addEventListener("click", run);
     return button;
