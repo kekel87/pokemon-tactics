@@ -125,11 +125,11 @@ describe("storyline", () => {
     const save = saveWith();
     const ssAnne = STORY_SITES.find((site) => site.id === "ss-anne");
     const silph = STORY_SITES.find((site) => site.id === "silph-co");
-    expect(ssAnne?.lock(save)).toBe("lock.ssTicket");
-    expect(silph?.lock(save)).toBe("lock.silph");
+    expect(ssAnne?.lock?.(save)).toBe("lock.ssTicket");
+    expect(silph?.lock?.(save)).toBe("lock.silph");
     save.keyItems.push(KeyItem.SsTicket, KeyItem.PokeFlute);
-    expect(ssAnne?.lock(save)).toBeNull();
-    expect(silph?.lock(save)).toBeNull();
+    expect(ssAnne?.lock?.(save)).toBeNull();
+    expect(silph?.lock?.(save)).toBeNull();
   });
 
   it("closes gyms until their condition is met", () => {

@@ -211,9 +211,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         requireAdventure().position,
       );
       cleanups.push(() => current.dispose());
-      // Les lieux fermés par la trame, recalculés à chaque écriture de la partie (colis, badge).
+      // Les lieux fermés par la trame, recalculés quand elle avance (colis, badge, objet clé) ou
+      // quand Red se retrouve hors de la zone ouverte (défaite, sauvegarde chargée) ; un pas sur une
+      // voie ouverte ne change rien, et la partie s'écrit à chaque nœud traversé.
+      let lockStamp = "";
       const refreshLocks = (save = requireAdventure()): void => {
-        current.locked = lockedNodes(save, map.edges);
+        const stamp = [save.flags.length, save.badges.length, save.keyItems.length].join("|");
+        if (stamp !== lockStamp || current.locked.has(save.position)) {
+          lockStamp = stamp;
+          current.locked = lockedNodes(save, map.edges);
+        }
         current.questNode = nextQuestNode(save);
       };
       refreshLocks();

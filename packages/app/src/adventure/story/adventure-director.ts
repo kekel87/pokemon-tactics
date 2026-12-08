@@ -603,7 +603,7 @@ export class AdventureDirector {
   private site(site: StorySite, nodeId: string): void {
     void this.scene(async () => {
       const save = requireAdventure();
-      const lock = site.lock(save);
+      const lock = site.lock?.(save) ?? null;
       if (lock !== null) {
         await this.host.dialogue.say(this.narration(lock));
         return;

@@ -172,7 +172,8 @@ export interface StorySite {
   readonly nodeId: string;
   readonly label: StoryKey;
   /** Ce qui ferme encore le lieu, ou `null`. */
-  readonly lock: (save: AdventureSave) => StoryKey | null;
+  /** Ce qui ferme le lieu ; sans lui, il est ouvert. */
+  readonly lock?: (save: AdventureSave) => StoryKey | null;
   readonly reward: {
     readonly keyItem?: string;
     readonly flag?: string;
@@ -194,14 +195,12 @@ export const STORY_SITES: readonly StorySite[] = [
     id: "rocket-hideout",
     nodeId: "celadon-city",
     label: "site.rocket-hideout",
-    lock: () => null,
     reward: { keyItem: KeyItem.SilphScope, text: "reward.silphScope" },
   },
   {
     id: "pokemon-tower",
     nodeId: "pokemon-tower",
     label: "site.pokemon-tower",
-    lock: () => null,
     reward: { keyItem: KeyItem.PokeFlute, text: "reward.pokeFlute" },
   },
   {
@@ -215,7 +214,6 @@ export const STORY_SITES: readonly StorySite[] = [
     id: "pokemon-mansion",
     nodeId: "pokemon-mansion",
     label: "site.pokemon-mansion",
-    lock: () => null,
     reward: { keyItem: KeyItem.SecretKey, text: "reward.secretKey" },
   },
   {
@@ -268,13 +266,14 @@ export interface Legend {
   readonly level: number;
   readonly nodeId: string;
   /** Ce qui retient encore la rencontre, ou `null`. */
-  readonly lock: (save: AdventureSave) => boolean;
+  /** Vrai tant que la rencontre attend ; sans lui, elle est possible. */
+  readonly lock?: (save: AdventureSave) => boolean;
 }
 
 export const LEGENDS: readonly Legend[] = [
-  { species: "articuno", level: 50, nodeId: "seafoam-islands-4", lock: () => false },
-  { species: "zapdos", level: 50, nodeId: "power-plant", lock: () => false },
-  { species: "moltres", level: 50, nodeId: "victory-road-2", lock: () => false },
+  { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
+  { species: "zapdos", level: 50, nodeId: "power-plant" },
+  { species: "moltres", level: 50, nodeId: "victory-road-2" },
   {
     species: "mewtwo",
     level: 70,
@@ -299,7 +298,7 @@ export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
     LEGENDS.find(
       (legend) =>
         legend.nodeId === nodeId &&
-        !legend.lock(save) &&
+        legend.lock?.(save) !== true &&
         !hasFlag(save, legendFlag(legend.species)),
     ) ?? null
   );
@@ -316,10 +315,9 @@ export interface Gift {
   readonly text: StoryKey;
   readonly choices: readonly string[];
   readonly level: number;
-  readonly lock: (save: AdventureSave) => boolean;
+  /** Vrai tant que le don attend ; sans lui, il est possible. */
+  readonly lock?: (save: AdventureSave) => boolean;
 }
-
-const open = (): boolean => false;
 
 export const GIFTS: readonly Gift[] = [
   {
@@ -329,7 +327,6 @@ export const GIFTS: readonly Gift[] = [
     text: "gift.eevee.text",
     choices: ["eevee"],
     level: 25,
-    lock: open,
   },
   {
     id: "fighting-dojo",
@@ -356,7 +353,6 @@ export const GIFTS: readonly Gift[] = [
     text: "gift.fossil.text",
     choices: ["omanyte", "kabuto"],
     level: 5,
-    lock: open,
   },
   {
     id: "old-amber",
@@ -365,7 +361,6 @@ export const GIFTS: readonly Gift[] = [
     text: "gift.amber.text",
     choices: ["aerodactyl"],
     level: 5,
-    lock: open,
   },
 ];
 
@@ -374,13 +369,16 @@ export const giftFlag = (gift: Gift): string => `gift-${gift.id}`;
 /** Les dons encore à prendre à ce nœud. */
 export function giftsAt(save: AdventureSave, nodeId: string): Gift[] {
   return GIFTS.filter(
-    (gift) => gift.nodeId === nodeId && !gift.lock(save) && !hasFlag(save, giftFlag(gift)),
+    (gift) =>
+      gift.nodeId === nodeId && gift.lock?.(save) !== true && !hasFlag(save, giftFlag(gift)),
   );
 }
 
 interface EdgeLock {
   readonly between: readonly [string, string];
   readonly reason: (save: AdventureSave) => StoryKey | null;
+  /** Le drapeau du Ronflex qui dort sur ce passage. */
+  readonly snorlax?: string;
 }
 
 const needsCut = (save: AdventureSave): StoryKey | null =>
@@ -412,10 +410,12 @@ const EDGE_LOCKS: readonly EdgeLock[] = [
   {
     between: ["route-12-1", "route-12-4"],
     reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute12),
+    snorlax: Flag.SnorlaxRoute12,
   },
   {
     between: ["celadon-city", "route-16-1"],
     reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute16),
+    snorlax: Flag.SnorlaxRoute16,
   },
   { between: ["fuchsia-city", "route-19-1"], reason: needsSurf },
   { between: ["pallet-town", "route-21-1"], reason: needsSurf },
@@ -438,16 +438,8 @@ const EDGE_LOCKS: readonly EdgeLock[] = [
   },
 ];
 
-/** Le Ronflex qui barre ce passage, s'il dort encore. */
-export function snorlaxFlagBetween(from: string, to: string): string | null {
-  if ([from, to].includes("route-12-1") && [from, to].includes("route-12-4")) {
-    return Flag.SnorlaxRoute12;
-  }
-  if ([from, to].includes("celadon-city") && [from, to].includes("route-16-1")) {
-    return Flag.SnorlaxRoute16;
-  }
-  return null;
-}
+const edgeLockBetween = (from: string, to: string): EdgeLock | undefined =>
+  EDGE_LOCKS.find((lock) => lock.between.includes(from) && lock.between.includes(to));
 
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
@@ -459,12 +451,7 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
       return "lock.parcel";
     }
   }
-  for (const lock of EDGE_LOCKS) {
-    if (lock.between.includes(from) && lock.between.includes(to)) {
-      return lock.reason(save);
-    }
-  }
-  return null;
+  return edgeLockBetween(from, to)?.reason(save) ?? null;
 }
 
 /**
@@ -542,10 +529,18 @@ export function lockedNodes(
 ): Set<string> {
   const neighbours = new Map<string, string[]>();
   const all = new Set<string>();
+  const link = (from: string, to: string): void => {
+    const list = neighbours.get(from);
+    if (list === undefined) {
+      neighbours.set(from, [to]);
+    } else {
+      list.push(to);
+    }
+  };
   for (const edge of edges) {
     all.add(edge.from).add(edge.to);
-    neighbours.set(edge.from, [...(neighbours.get(edge.from) ?? []), edge.to]);
-    neighbours.set(edge.to, [...(neighbours.get(edge.to) ?? []), edge.from]);
+    link(edge.from, edge.to);
+    link(edge.to, edge.from);
   }
   const reached = new Set([save.position]);
   const queue = [save.position];
@@ -570,8 +565,8 @@ export function departureEvent(save: AdventureSave, from: string, to: string): S
   if (trainer !== undefined && save.team.some((pokemon) => pokemon.currentHp > 0)) {
     return { kind: "trainer", trainer };
   }
-  const snorlax = snorlaxFlagBetween(from, to);
-  if (snorlax !== null && !hasFlag(save, snorlax) && hasKeyItem(save, KeyItem.PokeFlute)) {
+  const snorlax = edgeLockBetween(from, to)?.snorlax;
+  if (snorlax !== undefined && !hasFlag(save, snorlax) && hasKeyItem(save, KeyItem.PokeFlute)) {
     return { kind: "snorlax", flag: snorlax };
   }
   const lock = lockBetween(save, from, to);
