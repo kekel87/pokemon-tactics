@@ -1,0 +1,57 @@
+# Plan 258 : Aventure, retours de la deuxième recette
+
+**Statut : in-progress** · Branche `aventure-jouable` · Suite du plan 255. Retours de l'humain du 2026-12-08
+(graphe, entités `retour-aventure-*`), codés en autonomie pendant son absence : chaque choix de design non
+évident est rangé sous « À valider par Michaël » au lieu d'une question.
+
+Déjà traités avant ce plan (commits WIP du plan 255) : sauvegardes de test, dialogue de hauteur constante,
+objet en combat (orientation, geste, icône).
+
+## Ce que tu verras à l'écran
+
+1. **Carte du monde bloquée** : les lieux encore inaccessibles (au-delà de la tranche jouable ou derrière un
+   verrou de la trame) sont assombris ; cliquer dessus dit pourquoi, sans faire partir Red.
+2. **Menu de la carte** : un bouton « Menu » remplace « Exporter la sauvegarde » ; il ouvre Équipe, Sac,
+   Sauvegarde (exporter) et Retour au titre.
+3. **Quêtes** : un point d'exclamation au-dessus du lieu de la prochaine étape de la trame ; à Jadielle, le colis
+   se reçoit en ouvrant la Boutique depuis le menu du lieu, plus en arrivant en ville.
+4. **Entrée en combat** : contre un sauvage, un flash et une transition, avec la musique de combat qui démarre
+   pendant la transition ; contre un dresseur, un « ! » au-dessus de Red puis la transition. Une musique de
+   victoire joue sur l'écran de fin.
+5. **Capture** : Red lance vraiment une Poké Ball (arc de la main jusqu'au sauvage), à 3 cases au plus ; la ball
+   tremble une fois par secousse ; en visant, la chance de capture s'affiche.
+6. **Expérience en fin de combat** : l'écran de fin montre l'XP gagnée et les niveaux pris par Pokémon ; une
+   nouvelle capacité s'apprend, ou remplace une capacité au choix quand le Pokémon en connaît déjà 4.
+7. **Bustes** : l'Infirmière Joëlle au Centre et le vendeur à la Boutique, au lieu de deux dresseurs génériques.
+
+## Lots
+
+| Lot | Retour | Fichiers principaux |
+|---|---|---|
+| A | `retour-aventure-blocage-carte` | `adventure/story/storyline.ts`, `ui/dom/screens/world-map-screen.ts`, rendu de la carte |
+| B | `retour-aventure-menus` | `ui/dom/screens/world-map-screen.ts`, `adventure/story/adventure-panels.ts` |
+| C | `retour-aventure-quetes` | `adventure/story/storyline.ts`, `adventure-director.ts`, carte |
+| D | `retour-aventure-entree-en-combat` | écran de carte, `audio/`, écran de fin |
+| E | `retour-aventure-capture` | `core` (portée), orchestrateur, rendu Babylon |
+| F | `retour-aventure-xp-fin-combat` | `adventure/campaign/adventure-combat.ts`, écran de fin |
+| G | `retour-aventure-sprites-vendeur-infirmiere` | `scripts/pack-trainer-portraits.ts`, planche des portraits |
+
+Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retour soldé au graphe.
+
+## À valider par Michaël
+
+1. Lot A, ce que veut dire « bloquer la progression sur la map » : compris comme « montrer d'avance où l'on ne
+   peut pas aller ». Les lieux injoignables depuis Red (verrous de la trame suivis sur la carte) sont grisés et
+   pâlis, leurs étiquettes restent lisibles ; un clic dit le verrou rencontré en premier sur le chemin, sans
+   faire partir Red. Les dresseurs ne grisent rien : ils se combattent.
+2. Lot G, le vendeur : aucun buste 80×80 du vendeur en tablier bleu n'existe chez Showdown (ses `clerk` sont
+   tous la classe Employé en costume) ; le seul vrai vendeur trouvé est un sprite de carte 32×32 en style
+   chibi (Bulbapedia, `Poké Mart Clerk OD.png`). Le buste reste l'Employé en attendant un choix : garder,
+   prendre le sprite 32×32, ou le fabriquer (`/dresseur` ou `image-locale`).
+
+## Avancement
+
+- Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
+  du store, `locked` et `lockedGuard` de la scène, `dimIfLocked` du rendu. Vu sur la sauvegarde `argenta`.
+- Lot G à moitié (commit 58df24b4) : Infirmière Joëlle (Showdown `pokemoncenterlady`, kyledove) ; vendeur
+  ouvert, voir « À valider » 2.
