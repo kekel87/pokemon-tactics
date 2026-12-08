@@ -103,6 +103,28 @@ Michaël ».
 17. Dons : Évoli niveau 25 (Céladopole), Kicklee ou Tygnon et Lokhlass niveau 25 (Safrania, après
     Sylphe), un fossile au choix (Amonita ou Kabuto) et Ptéra niveau 5 (Cramois'Île). Les fossiles se
     choisissent au laboratoire, pas au Mont Sélénite, et sans objet fossile dans le Sac.
+18. Refontes proposées par la revue de la branche (réutilisation, simplification, efficacité, altitude),
+    trop larges pour ce lot ; aucune n'est faite. Par ordre d'intérêt :
+    - **Chargement à la demande** : les écrans Aventure et Carte importés dynamiquement, comme l'atelier
+      des capacités, et ce que le combat lit de l'Aventure sorti dans un petit module sans les
+      dresseurs. Environ 40 à 50 Ko gzippés de moins au démarrage pour tous les joueurs. Touche au
+      démarrage et au gestionnaire d'écrans.
+    - **Une session de combat** : un objet posé sur `CombatSetup` (sortie, musique de victoire,
+      récompenses, replay, reprise, profil d'IA, placement) que l'Aventure et le Stade fournissent, au
+      lieu des quatorze `if (adventure)` de `combat-screen.ts`.
+    - **Un seul passage des pertes de PV dans le core** (`applyHpLoss`), qui porte la règle des coups
+      du dresseur, au lieu de trois formulations (`trainerDamage`, `estimateDamage`, `readNaiveDamage`)
+      et d'une quinzaine de tests `isTrainer`.
+    - **Le rôle d'un dresseur en donnée** : `characterId`, `tutorial`, `tier: "major"` portés par
+      chaque dresseur, au lieu de préfixes d'id (`leader-`, `rival-`) et de listes de genres.
+    - **Les verrous de la carte en donnée de la carte** : étendre `WorldMapUnlock` (Coupe, Surf, Force,
+      Pokéflûte, badges) sur les liaisons, au lieu de la table `EDGE_LOCKS` à côté.
+    - **Les actions des lieux en une table** (Léo, Safari, maison, labo, stock des boutiques, verrous
+      d'Arène), comme le sont déjà les lieux à étapes, les dons et les légendaires.
+    - **Un descripteur par Pokémon engagé** (niveau, capacités, nature, PV, rôle) sur `TeamSelection`,
+      au lieu des sept tables parallèles du contexte de combat.
+    - **L'usage d'un objet en donnée** (`usage: { in, target }`), au lieu de quatre `switch` sur
+      `effect.kind` (core, orchestrateur, panneaux, texte).
 
 ## À recetter
 
