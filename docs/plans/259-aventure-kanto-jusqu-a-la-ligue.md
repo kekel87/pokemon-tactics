@@ -134,6 +134,16 @@ Michaël ».
 20. Revanches : après le Hall d'Honneur, chaque dresseur de route déjà battu propose « Revanche » sur son
     lieu, sans limite. Ses Pokémon gagnent 25 niveaux, au moins 40 ; chaque victoire paie sa récompense
     d'origine. Les dresseurs des Arènes, des lieux à étapes et le rival ne reviennent pas.
+21. Relecture de correction (/relire-code, main..HEAD) : 5 majeurs, 3 corrigés (portrait d'un dresseur en
+    combat, Croc Fatal / Effort / Tout ou Rien sans effet sur un dresseur, boutons des panneaux sans
+    `data-testid`), effets d'objet passés en objet constant. Laissés à ton arbitrage :
+    - les types des étapes et des lignes de bilan de l'app (`OutcomeLine`) restent en chaînes littérales,
+      comme 12 autres cas de `main` : les passer en objets constants ?
+    - les fonctions d'aide des tests (`buildTrainerTarget`, `saveWith`…) assemblent déjà les mocks de
+      `testing/` : la revue les lit comme des mocks en ligne. Défaut : les garder ;
+    - mineurs écartés : la chute d'un dresseur (il n'a pas de capacité de ruée, aucun chemin n'y mène),
+      `incapacitated` peut-être mort dans `BattleEngine` (à trancher avec un vrai combat), types et
+      fonctions mêlés dans `adventure-item.ts`.
 
 ## À recetter
 
@@ -175,3 +185,6 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
   navigateur : menus des lieux sur 4 sauvegardes, verrou de l'Arène de Carmin, premier combat de
   l'Océane. Pas encore vu : une file entière jusqu'à sa récompense, la Ligue jusqu'au Hall d'Honneur.
 - Hyper Ball et Master Ball.
+- Revue de branche (réutilisation, simplification, code mort) puis relecture de correction : corrigés
+  au fil de commits WIP. Peaufinage visuel : mesures en 568, 1280 et 2560 px, icônes du Sac, nombres
+  selon la langue, teintes en jetons. Revanches des dresseurs de route après la Ligue.
