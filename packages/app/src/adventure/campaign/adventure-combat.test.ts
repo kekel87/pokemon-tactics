@@ -43,6 +43,26 @@ describe("buildAdventureCombat, lab fight against the rival", () => {
   });
 });
 
+describe("buildAdventureCombat, portraits of the trainers", () => {
+  it("gives Koga his own portrait, though he borrows the youngster's sprite", async () => {
+    const fuchsia = new WorldMapGraph(await loadKantoWorldMap()).node("fuchsia-city");
+    const save = newAdventureSave("Red");
+    save.team.push(createOwnedPokemon(save, "charmander", 40, () => 0));
+
+    const { setup } = buildAdventureCombat(
+      save,
+      { kind: "trainer", nodeId: "fuchsia-city", trainerId: "leader-koga" },
+      fuchsia,
+      () => 0,
+    );
+
+    expect(setup.adventure?.trainerPortraits).toEqual({
+      "trainer-red": "red",
+      "trainer-gamin": "koga",
+    });
+  });
+});
+
 describe("the Adventure's music", () => {
   async function combatAt(nodeId: string, encounter: Parameters<typeof buildAdventureCombat>[1]) {
     const node = new WorldMapGraph(await loadKantoWorldMap()).node(nodeId);

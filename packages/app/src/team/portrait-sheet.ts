@@ -40,6 +40,10 @@ export function getPortraitUrl(pokemonId: string): string {
   if (cached) {
     return cached;
   }
+  const portrait = trainerPortraitOverrides[pokemonId];
+  if (portrait !== undefined) {
+    return trainerBattlePortraitUrl(portrait) ?? TRANSPARENT_PIXEL;
+  }
   if (pokemonId.startsWith(TRAINER_DEFINITION_PREFIX)) {
     return trainerPortraitUrl(pokemonId.slice(TRAINER_DEFINITION_PREFIX.length));
   }
@@ -68,6 +72,16 @@ export function getPortraitUrl(pokemonId: string): string {
   const url = canvas.toDataURL("image/png");
   portraitUrlCache.set(pokemonId, url);
   return url;
+}
+
+let trainerPortraitOverrides: Readonly<Record<string, string>> = {};
+
+/**
+ * Les portraits des dresseurs du combat qui commence (définition → portrait), posés par l'écran de
+ * combat ; vides hors de l'Aventure, où le sprite désigne son personnage.
+ */
+export function setTrainerPortraits(portraits: Readonly<Record<string, string>>): void {
+  trainerPortraitOverrides = portraits;
 }
 
 /**

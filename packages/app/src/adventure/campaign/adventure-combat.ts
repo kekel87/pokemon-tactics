@@ -25,6 +25,7 @@ import {
   KANTO_TRAINERS,
   LEVEL_EVOLUTIONS,
   loadData,
+  TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
@@ -68,6 +69,11 @@ export interface AdventureCombatContext {
   catchRates: Record<string, number>;
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
+  /**
+   * Définition d'un dresseur engagé (`trainer-<sprite>`) → son portrait. Le sprite ne suffit pas : Koga
+   * emprunte celui du gamin, le sbire Rocket partage le sien avec Giovanni.
+   */
+  trainerPortraits: Record<string, string>;
   /** Premier combat contre le rival : attaques réduites, IA qui frappe, bulles d'aide. */
   tutorial: boolean;
 }
@@ -232,6 +238,7 @@ export function buildAdventureCombat(
     trainerNames: {},
     catchRates: {},
     playerUids: {},
+    trainerPortraits: {},
     tutorial,
   };
 
@@ -251,6 +258,7 @@ export function buildAdventureCombat(
   if (playerTrainerId !== undefined) {
     context.trainerIds.push(playerTrainerId);
     context.trainerNames[playerTrainerId] = save.playerName;
+    context.trainerPortraits[spriteId(PLAYER_SPRITE)] = TRAINER_CHARACTERS.player.portrait;
     context.levels[playerTrainerId] = highestPlayerLevel;
   }
 
@@ -272,6 +280,8 @@ export function buildAdventureCombat(
     if (foeTrainerId !== undefined) {
       context.trainerIds.push(foeTrainerId);
       context.trainerNames[foeTrainerId] = trainer.name;
+      const character = trainerCharacterFor(trainer.classId, trainer.id);
+      context.trainerPortraits[spriteId(character.sprite)] = character.portrait;
       context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
     }
     // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
