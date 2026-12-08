@@ -6,6 +6,8 @@ import {
   gymLineup,
   rivalAt,
   type Starter,
+  siteById,
+  siteLineup,
   starterFlag,
 } from "../story/storyline";
 import { type AdventureSave, createOwnedPokemon, newAdventureSave } from "./adventure-save";
@@ -15,7 +17,18 @@ import { type AdventureSave, createOwnedPokemon, newAdventureSave } from "./adve
  * depuis une partie neuve, pour tester la suite de l'Aventure sans rejouer le début. Ouvertes par
  * `?aventure=1&sauvegarde=<nom>`, elles remplacent la partie en cours.
  */
-export const TEST_SAVE_NAMES = ["apres-labo", "colis-livre", "argenta", "azuria"] as const;
+export const TEST_SAVE_NAMES = [
+  "apres-labo",
+  "colis-livre",
+  "argenta",
+  "azuria",
+  "carmin",
+  "celadopole",
+  "parmanie",
+  "cramois-ile",
+  "ligue",
+  "apres-ligue",
+] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
 export function isTestSaveName(name: string): name is TestSaveName {
@@ -38,7 +51,49 @@ interface Checkpoint {
   potions: number;
   /** Objets en plus des Potions et des Poké Balls. */
   items?: Partial<Record<AdventureItemId, number>>;
+  /** Lieux à étapes faits (plan 259) : leurs dresseurs battus, leur récompense acquise. */
+  sites?: readonly string[];
+  /** Drapeaux et objets clés en plus de ceux des lieux faits. */
+  flags?: readonly string[];
+  keyItems?: readonly string[];
 }
+
+const UNTIL_CERULEAN = [
+  "route-22-",
+  "route-2-",
+  "viridian-forest-",
+  "route-3-",
+  "mt-moon-",
+  "route-4-",
+];
+const UNTIL_VERMILION = [...UNTIL_CERULEAN, "route-24-", "route-25-", "route-5-", "route-6-"];
+const UNTIL_CELADON = [
+  ...UNTIL_VERMILION,
+  "route-9-",
+  "rock-tunnel-",
+  "route-10-",
+  "route-8-",
+  "route-7-",
+];
+const UNTIL_FUCHSIA = [
+  ...UNTIL_CELADON,
+  "route-11-",
+  "route-12-",
+  "route-13-",
+  "route-14-",
+  "route-15-",
+  "route-16-",
+  "route-17-",
+  "route-18-",
+];
+const UNTIL_CINNABAR = [
+  ...UNTIL_FUCHSIA,
+  "route-19-",
+  "route-20-",
+  "seafoam-islands-",
+  "route-21-",
+];
+const UNTIL_LEAGUE = [...UNTIL_CINNABAR, "route-23-", "victory-road-"];
 
 const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "apres-labo": {
@@ -106,6 +161,159 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     // De quoi voir une évolution par pierre sur le Pikachu (plan 259).
     items: { [AdventureItemId.ThunderStone]: 1 },
   },
+  carmin: {
+    position: "vermilion-city",
+    lastCenter: "vermilion-city",
+    team: [
+      { species: "starter", level: 25 },
+      { species: "pidgey", level: 23 },
+      { species: "pikachu", level: 22 },
+      { species: "geodude", level: 22 },
+    ],
+    clearedPrefixes: UNTIL_VERMILION,
+    gyms: ["pewter-city", "cerulean-city"],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    parcelDelivered: true,
+    money: 8000,
+    potions: 6,
+    keyItems: ["ss-ticket"],
+  },
+  celadopole: {
+    position: "celadon-city",
+    lastCenter: "celadon-city",
+    team: [
+      { species: "starter", level: 32 },
+      { species: "pidgey", level: 30 },
+      { species: "pikachu", level: 28 },
+      { species: "geodude", level: 28 },
+      { species: "magikarp", level: 25 },
+    ],
+    clearedPrefixes: UNTIL_CELADON,
+    gyms: ["pewter-city", "cerulean-city", "vermilion-city"],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    parcelDelivered: true,
+    money: 15000,
+    potions: 8,
+    keyItems: ["ss-ticket"],
+    sites: ["ss-anne"],
+  },
+  parmanie: {
+    position: "fuchsia-city",
+    lastCenter: "fuchsia-city",
+    team: [
+      { species: "starter", level: 40 },
+      { species: "pidgey", level: 37 },
+      { species: "pikachu", level: 35 },
+      { species: "geodude", level: 36 },
+      { species: "magikarp", level: 34 },
+      { species: "snorlax", level: 32 },
+    ],
+    clearedPrefixes: UNTIL_FUCHSIA,
+    gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    parcelDelivered: true,
+    money: 25000,
+    potions: 10,
+    keyItems: ["ss-ticket"],
+    sites: ["ss-anne", "rocket-hideout", "pokemon-tower"],
+    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16],
+  },
+  "cramois-ile": {
+    position: "cinnabar-island",
+    lastCenter: "cinnabar-island",
+    team: [
+      { species: "starter", level: 46 },
+      { species: "pidgey", level: 43 },
+      { species: "pikachu", level: 41 },
+      { species: "geodude", level: 42 },
+      { species: "magikarp", level: 41 },
+      { species: "snorlax", level: 40 },
+    ],
+    clearedPrefixes: UNTIL_CINNABAR,
+    gyms: [
+      "pewter-city",
+      "cerulean-city",
+      "vermilion-city",
+      "celadon-city",
+      "fuchsia-city",
+      "saffron-city",
+    ],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    parcelDelivered: true,
+    money: 40000,
+    potions: 12,
+    keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
+    sites: ["ss-anne", "rocket-hideout", "pokemon-tower", "silph-co"],
+    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
+  },
+  ligue: {
+    position: "indigo-plateau",
+    lastCenter: "indigo-plateau",
+    team: [
+      { species: "starter", level: 55 },
+      { species: "pidgey", level: 52 },
+      { species: "pikachu", level: 50 },
+      { species: "geodude", level: 51 },
+      { species: "magikarp", level: 50 },
+      { species: "snorlax", level: 50 },
+    ],
+    clearedPrefixes: UNTIL_LEAGUE,
+    gyms: [
+      "pewter-city",
+      "cerulean-city",
+      "vermilion-city",
+      "celadon-city",
+      "fuchsia-city",
+      "saffron-city",
+      "cinnabar-island",
+      "viridian-city",
+    ],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
+    parcelDelivered: true,
+    money: 60000,
+    potions: 20,
+    keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
+    sites: ["ss-anne", "rocket-hideout", "pokemon-tower", "silph-co", "pokemon-mansion"],
+    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
+  },
+  "apres-ligue": {
+    position: "cerulean-city",
+    lastCenter: "cerulean-city",
+    team: [
+      { species: "starter", level: 60 },
+      { species: "pidgey", level: 57 },
+      { species: "pikachu", level: 55 },
+      { species: "geodude", level: 56 },
+      { species: "magikarp", level: 55 },
+      { species: "snorlax", level: 55 },
+    ],
+    clearedPrefixes: UNTIL_LEAGUE,
+    gyms: [
+      "pewter-city",
+      "cerulean-city",
+      "vermilion-city",
+      "celadon-city",
+      "fuchsia-city",
+      "saffron-city",
+      "cinnabar-island",
+      "viridian-city",
+    ],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
+    parcelDelivered: true,
+    money: 80000,
+    potions: 20,
+    keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
+    sites: [
+      "ss-anne",
+      "rocket-hideout",
+      "pokemon-tower",
+      "silph-co",
+      "pokemon-mansion",
+      "elite-four",
+    ],
+    flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
+    items: { [AdventureItemId.GreatBall]: 20 },
+  },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
@@ -146,6 +354,7 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   for (const trainer of KANTO_TRAINERS) {
     const cleared =
       (trainer.kind === "route" || trainer.kind === "rocket") &&
+      trainer.site === undefined &&
       checkpoint.clearedPrefixes.some((prefix) => trainer.nodeId.startsWith(prefix));
     if (cleared) {
       save.defeatedTrainers.push(trainer.id);
@@ -165,6 +374,19 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
         save.badges.push(badge);
       }
     }
+  }
+  save.keyItems.push(...(checkpoint.keyItems ?? []));
+  save.flags.push(...(checkpoint.flags ?? []));
+  for (const siteId of checkpoint.sites ?? []) {
+    const site = siteById(siteId);
+    if (site === undefined) {
+      continue;
+    }
+    save.defeatedTrainers.push(...siteLineup(save, siteId).map((trainer) => trainer.id));
+    if (site.reward.keyItem !== undefined) {
+      save.keyItems.push(site.reward.keyItem);
+    }
+    save.flags.push(site.reward.flag ?? site.id);
   }
   save.position = checkpoint.position;
   save.lastCenter = checkpoint.lastCenter;

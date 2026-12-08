@@ -1,5 +1,15 @@
+import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
-import { arrivalEvent, lockBetween, nextGymOpponent, questAt, rivalAt } from "../story/storyline";
+import {
+  arrivalEvent,
+  legendAt,
+  lockBetween,
+  lockedNodes,
+  nextGymOpponent,
+  nextQuestNode,
+  questAt,
+  rivalAt,
+} from "../story/storyline";
 import { migrateSave } from "./adventure-save";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
@@ -35,6 +45,24 @@ describe("test saves", () => {
     expect(save.badges).toEqual(["boulder-badge"]);
     expect(save.team[0]?.species).toBe("charmeleon");
     expect(arrivalEvent(save, "cerulean-city", null, never)?.kind).toBe("rival");
+  });
+
+  it.each([
+    ["carmin", "vermilion-city"],
+    ["celadopole", "celadon-city"],
+    ["parmanie", "fuchsia-city"],
+    ["cramois-ile", "pokemon-mansion"],
+    ["ligue", "indigo-plateau"],
+    ["apres-ligue", "cerulean-cave"],
+  ] as const)("%s: the quest marker points at %s, reachable from there", async (name, quest) => {
+    const save = buildTestSave(name);
+    expect(nextQuestNode(save)).toBe(quest);
+    const locked = lockedNodes(save, (await loadKantoWorldMap()).edges);
+    expect(locked.has(quest)).toBe(false);
+  });
+
+  it("after the League: Mewtwo waits in Cerulean Cave", () => {
+    expect(legendAt(buildTestSave("apres-ligue"), "cerulean-cave")?.species).toBe("mewtwo");
   });
 
   it("builds the same save twice", () => {
