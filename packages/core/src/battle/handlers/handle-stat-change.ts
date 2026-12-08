@@ -27,6 +27,7 @@ function statDrop(
     abilityRegistry: context.abilityRegistry,
     itemRegistry: context.itemRegistry,
     target,
+    targetTypes: context.targetTypesMap.get(target.id) ?? [],
     source: context.attacker,
     stat: effect.stat,
     stages,
