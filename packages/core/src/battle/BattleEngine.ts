@@ -1,8 +1,4 @@
-import {
-  TRAINER_ACTION_CT_COST,
-  TRAINER_HITS,
-  TRAINER_KO_TURNS_PER_FOE,
-} from "../adventure/battle/adventure-battle-state";
+import { TRAINER_HITS, TRAINER_KO_TURNS_PER_FOE } from "../adventure/battle/adventure-battle-state";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -225,8 +221,6 @@ export class BattleEngine {
   };
   private preMoveSnapshot: { position: Position; orientation: Direction; hadBurn: boolean } | null =
     null;
-  /** Le dresseur a utilisé un objet ou lancé une ball ce tour (Aventure, plan 255) : coût CT fixe. */
-  private trainerActedThisTurn = false;
   private restrictActions = false;
   private confusedThisTurn = false;
   /**
@@ -4016,7 +4010,6 @@ export class BattleEngine {
       this.handleKo(captured, events);
     }
     this.turnState.hasActed = true;
-    this.trainerActedThisTurn = true;
     // Un objet ou une ball engage le tour : le déplacement d'avant ne s'annule plus.
     this.preMoveSnapshot = null;
     return { success: true, events };
@@ -4024,7 +4017,7 @@ export class BattleEngine {
 
   /**
    * Décompte des dresseurs à terre : chaque tour d'un adversaire vivant les rapproche du retour, à
-   * la moitié de leurs PV, sur leur case ou la case libre la plus proche (decision-1214).
+   * tous leurs coups (TRAINER_HITS), sur leur case ou la case libre la plus proche (decision-1214).
    */
   private tickTrainerReturns(actorId: string, events: BattleEvent[]): void {
     const adventure = this.state.adventure;
@@ -4452,9 +4445,6 @@ export class BattleEngine {
   }
 
   private computeCurrentMoveCost(): number {
-    if (this.turnState.hasActed && this.trainerActedThisTurn) {
-      return TRAINER_ACTION_CT_COST;
-    }
     if (!this.turnState.hasActed || !this.turnState.lastMoveId) {
       return 0;
     }
@@ -4563,7 +4553,6 @@ export class BattleEngine {
       this.confusedThisTurn = false;
       this.confusionChecked = false;
       this.flinchedThisTurn = false;
-      this.trainerActedThisTurn = false;
 
       this.tickTrainerReturns(nextPokemonId, events);
 

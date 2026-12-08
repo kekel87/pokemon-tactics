@@ -70,6 +70,11 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
   });
 
+  it("loses a single hit to a multi-hit move", () => {
+    const { trainer } = useMove(["fury-attack"], "fury-attack");
+    expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
+  });
+
   it("is knocked out by its last hit", () => {
     const { trainer, state } = useMove(["tackle"], "tackle", 1);
     expect(trainer.currentHp).toBe(0);

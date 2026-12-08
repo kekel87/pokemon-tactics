@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Category } from "../../enums/category";
 import type { EffectKind } from "../../enums/effect-kind";
@@ -315,9 +316,7 @@ function dealSingleHit(
   }
 
   // Un dresseur de l'Aventure perd un coup par attaque, quelle que soit sa puissance (plan 255).
-  if (target.isTrainer === true && actualDamage > 0) {
-    actualDamage = 1;
-  }
+  actualDamage = trainerDamage(target, actualDamage);
 
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed
   // after Endure/Sturdy/Focus-Sash survivals (they may already have lowered the damage) and after
@@ -614,6 +613,10 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
 
     for (let hit = 0; hit < hitCount; hit++) {
       if (target.currentHp <= 0) {
+        break;
+      }
+      // Un dresseur de l'Aventure perd un coup par attaque, même à coups multiples (plan 255).
+      if (hit > 0 && target.isTrainer === true) {
         break;
       }
       // Attacker fainted mid-move from per-hit contact recoil (Casque Brut / Peau Dure) — a KO'd

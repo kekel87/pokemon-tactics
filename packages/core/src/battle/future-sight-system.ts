@@ -1,3 +1,4 @@
+import { trainerDamage } from "../adventure/battle/adventure-battle-state";
 import type { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import type { BattleState } from "../types/battle-state";
@@ -147,8 +148,9 @@ function resolveLanding(
     if (damage <= 0) {
       continue;
     }
-    pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
-    hits.push({ pokemonId: pokemon.id, damage, fainted: pokemon.currentHp <= 0 });
+    const dealt = trainerDamage(pokemon, damage);
+    pokemon.currentHp = Math.max(0, pokemon.currentHp - dealt);
+    hits.push({ pokemonId: pokemon.id, damage: dealt, fainted: pokemon.currentHp <= 0 });
   }
   return { strike, hits };
 }

@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
 import { PokemonType } from "../../enums/pokemon-type";
@@ -46,8 +47,8 @@ function performIceSlide(
     const collidee = state.pokemon.get(collisionId);
     if (collidee) {
       const damage = calculateFallDamage(ICE_SLIDE_COLLISION_HEIGHT, slider.maxHp);
-      slider.currentHp = Math.max(0, slider.currentHp - damage);
-      collidee.currentHp = Math.max(0, collidee.currentHp - damage);
+      slider.currentHp = Math.max(0, slider.currentHp - trainerDamage(slider, damage));
+      collidee.currentHp = Math.max(0, collidee.currentHp - trainerDamage(collidee, damage));
       endEvents.push({
         type: BattleEventType.IceSlideCollision,
         sliderId: slider.id,

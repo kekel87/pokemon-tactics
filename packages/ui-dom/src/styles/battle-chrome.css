@@ -543,11 +543,6 @@
     margin-block: var(--bc-pad-md);
   }
 
-  /*
-   * Récapitulatif de fin de partie (plan 197) : l'équipe du vainqueur, K.O. grisés, puis les tours
-   * et la durée. La rangée raconte à quel prix la victoire est venue — un 6-0 et un 6-5 ne se
-   * ressemblent pas.
-   */
   /* Aventure (plan 255) : les deux camps face à face, buste et nom au-dessus de l'équipe. */
   .bc-versus {
     display: flex;
@@ -599,6 +594,11 @@
     image-rendering: pixelated;
   }
 
+  /*
+   * Récapitulatif de fin de partie (plan 197) : l'équipe du vainqueur, K.O. grisés, puis les tours
+   * et la durée. La rangée raconte à quel prix la victoire est venue — un 6-0 et un 6-5 ne se
+   * ressemblent pas.
+   */
   .bc-victory-roster {
     display: flex;
     flex-wrap: wrap;

@@ -90,14 +90,6 @@ export function formatBattleDuration(
   });
 }
 
-/**
- * Le récapitulatif sous le verdict (plan 197) : la rangée de portraits du camp vainqueur, K.O.
- * grisés, puis les tours et la durée.
- *
- * Rend un tableau — potentiellement **vide** — parce que ses deux morceaux sont indépendamment
- * facultatifs : pas de portraits sur un match nul (aucune équipe à mettre en avant), pas de durée
- * quand l'heure de départ est inconnue.
- */
 /** Le buste d'un dresseur de l'Aventure, son nom en texte alternatif. */
 function trainerBust(
   trainer: { readonly definitionId: string; readonly name: string },
@@ -150,6 +142,14 @@ function buildVersus(
   return versus;
 }
 
+/**
+ * Le récapitulatif sous le verdict (plan 197) : la rangée de portraits du camp vainqueur, K.O.
+ * grisés, puis les tours et la durée.
+ *
+ * Rend un tableau — potentiellement **vide** — parce que ses deux morceaux sont indépendamment
+ * facultatifs : pas de portraits sur un match nul (aucune équipe à mettre en avant), pas de durée
+ * quand l'heure de départ est inconnue.
+ */
 function buildVictorySummary(
   summary: BattleOutcomeSummary,
   config: UiDomConfig,

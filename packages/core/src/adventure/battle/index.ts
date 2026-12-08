@@ -2,9 +2,9 @@ export {
   type AdventureBattleState,
   BALL_RANGE,
   ITEM_RANGE,
-  TRAINER_ACTION_CT_COST,
   TRAINER_HITS,
   TRAINER_KO_TURNS_PER_FOE,
+  trainerDamage,
 } from "./adventure-battle-state";
 export {
   ADVENTURE_ITEMS,

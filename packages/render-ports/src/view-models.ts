@@ -351,12 +351,6 @@ export const BattleOutcomeKind = {
 
 export type BattleOutcomeKind = (typeof BattleOutcomeKind)[keyof typeof BattleOutcomeKind];
 
-/**
- * Récapitulatif de fin de partie affiché sous le verdict (plan 197, Lot C de la Phase 7).
- *
- * Volontairement pauvre : ce que l'écran montre est ce qui se dérive de l'état de fin de partie sans
- * rien collecter en plus. Pas de MVP — aucun événement du core ne nomme l'attaquant d'un K.O.
- */
 /** Un camp au récapitulatif de l'Aventure : son dresseur sur la grille, s'il en a un, et ses Pokémon. */
 export interface BattleOutcomeSide {
   readonly playerId: string;
@@ -365,6 +359,12 @@ export interface BattleOutcomeSide {
   readonly members: readonly BattleOutcomeMember[];
 }
 
+/**
+ * Récapitulatif de fin de partie affiché sous le verdict (plan 197, Lot C de la Phase 7).
+ *
+ * Volontairement pauvre : ce que l'écran montre est ce qui se dérive de l'état de fin de partie sans
+ * rien collecter en plus. Pas de MVP — aucun événement du core ne nomme l'attaquant d'un K.O.
+ */
 export interface BattleOutcomeSummary {
   /**
    * Le verdict. C'est LUI qui décide du titre affiché, jamais `winnerId === null` — voir

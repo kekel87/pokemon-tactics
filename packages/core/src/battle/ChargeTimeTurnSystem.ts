@@ -96,7 +96,6 @@ export class ChargeTimeTurnSystem {
       trainer.active = false;
     }
     for (const cadence of this.trainers.values()) {
-      cadence.team.delete(pokemonId);
       cadence.waiting.delete(pokemonId);
     }
   }
@@ -114,6 +113,12 @@ export class ChargeTimeTurnSystem {
     }
     if (!this.ctMap.has(pokemonId)) {
       this.ctMap.set(pokemonId, CT_START);
+    }
+    // Son dresseur l'attend de nouveau avant de rejouer.
+    for (const cadence of this.trainers.values()) {
+      if (cadence.team.has(pokemonId)) {
+        cadence.waiting.add(pokemonId);
+      }
     }
   }
 

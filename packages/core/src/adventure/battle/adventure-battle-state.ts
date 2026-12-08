@@ -1,3 +1,4 @@
+import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { AdventureItemId } from "./adventure-item";
 
 /**
@@ -24,8 +25,6 @@ export interface AdventureBattleState {
 export const ITEM_RANGE = 2;
 /** Portée d'un lancer de Poké Ball. */
 export const BALL_RANGE = 4;
-/** Coût en Charge Time d'un objet ou d'un lancer, comme une capacité moyenne. */
-export const TRAINER_ACTION_CT_COST = 600;
 /** Tours de chaque adversaire vivant avant le retour d'un dresseur à terre. */
 export const TRAINER_KO_TURNS_PER_FOE = 3;
 /**
@@ -34,3 +33,8 @@ export const TRAINER_KO_TURNS_PER_FOE = 3;
  * revient avec tous.
  */
 export const TRAINER_HITS = 3;
+
+/** Dégâts réellement subis : un dresseur perd un seul coup, quelle que soit la source. */
+export function trainerDamage(target: PokemonInstance, damage: number): number {
+  return target.isTrainer === true && damage > 0 ? 1 : damage;
+}
