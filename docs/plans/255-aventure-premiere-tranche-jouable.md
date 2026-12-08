@@ -124,4 +124,16 @@ Fait :
 
 Écarts au plan :
 - Ids de sprites : `scout` est l'Attrape-insecte (Bug Catcher, nom RFVF « Scout »), `campeur` le Campeur.
-- Zones de départ rapprochées en combat : pas fait.
+- Zones de départ rapprochées en combat : fait (`adventure/campaign/close-spawn-zones.ts`).
+
+Retours de recette de l'humain (2026-12-08), à traiter à la prochaine session :
+- Écran de victoire pas beau : bustes du joueur et de l'adversaire, Pokémon et silhouettes empilés sans structure
+  (capture : bustes Red/Blue, Bulbizarre, silhouette de Salamèche, « 22 tours · 1 min 34 »).
+- Choix du starter à rendre plus joli : une fenêtre par-dessus, avec icônes des trois Pokémon, plutôt que les
+  boutons de la boîte de dialogue.
+- Combat du labo : mieux, Salamèche baisse beaucoup moins les stats ; mais l'IA s'acharne sur le dresseur du joueur
+  (l'humain l'a sonné en retour). Revoir l'intérêt de l'IA pour le dresseur adverse, au moins au labo.
+- Le dresseur du joueur n'a pas d'objets au labo, contre l'attente de l'humain : vérifier si les 2 Potions de
+  départ arrivent bien au combat du labo ou seulement après.
+- Le dialogue (« le fait de parler ») est jugé mieux.
+- Questions ouvertes : placement du dresseur (point arrière automatique ?) et placement manuel des Pokémon.
