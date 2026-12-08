@@ -387,6 +387,14 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Maladresse (Klutz)** (plan 260) | `isHeldItemSuppressed` vaut vrai pour le porteur : son objet ne fait rien, comme sous Zone Magique. |
 | **Rage Brûlure (Flare Boost)** (plan 260) | Miroir de Rage Poison : ×1,5 en spécial tant que le porteur est brûlé. |
 | **Incisif (Sharpness)** (plan 260) | ×1,5 sur les capacités tranchantes (`flags.slicing`). |
+| **Épine de Fer (Iron Barbs)** (plan 261) | Même effet que Peau Dure (`contactRecoilAbility`). |
+| **Téra-Voltage, TurboBrasier (Teravolt, Turboblaze)** (plan 261) | Même effet que Brise Moule (`isMoldBreakerAbility`). |
+| **Défaitiste (Defeatist)** (plan 261) | À la moitié des PV ou moins, dégâts infligés ×0,5. |
+| **Momie (Mummy)** (plan 261) | Au contact, le talent de l'attaquant devient Momie (`applyAbilityChange`), jusqu'à la fin du combat. |
+| **Victorieux (Victory Star)** (plan 261) | Précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins (`accuracy-check`). |
+| **Illusion** (plan 261) | Marqueur sans effet : pas de banc auquel emprunter une apparence. |
+| **Chasse-Neige (Slush Rush)** (plan 261) | Vitesse ×2 sous la neige (`weatherSpeedBoost`). |
+| **Mode Transe (Zen Mode)** (plan 261) | Marqueur sans effet tant que la forme Transe n'existe pas. |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). Exceptions : Ball'Météo, Pouls Terrain et Jugement gardent le type qu'elles choisissent, sans bonus. |

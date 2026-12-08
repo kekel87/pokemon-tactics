@@ -50,7 +50,18 @@ describe("resolveDefensiveAbility", () => {
   });
 });
 
-it("ignoresBreakableAbilities holds for Brise Moule only", () => {
-  expect(ignoresBreakableAbilities(moldBreaker)).toBe(true);
-  expect(ignoresBreakableAbilities(plainAttacker)).toBe(false);
+describe("ignoresBreakableAbilities", () => {
+  it.each(["mold-breaker", "teravolt", "turboblaze"])("holds for %s", (abilityId) => {
+    const attacker = MockPokemon.fresh(MockPokemon.base, { id: "attacker", abilityId });
+    expect(ignoresBreakableAbilities(attacker)).toBe(true);
+  });
+
+  it("does not hold for another attacker", () => {
+    expect(ignoresBreakableAbilities(plainAttacker)).toBe(false);
+  });
+
+  it("lets a teravolt attacker ignore a breakable ability", () => {
+    const teravolt = MockPokemon.fresh(MockPokemon.base, { id: "attacker", abilityId: "teravolt" });
+    expect(resolveDefensiveAbility(registry, levitator, teravolt)).toBeUndefined();
+  });
 });

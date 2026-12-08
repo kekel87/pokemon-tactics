@@ -3,7 +3,18 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveAbilityId } from "./effective-ability";
 
-export const MOLD_BREAKER_ABILITY_ID = "mold-breaker";
+/** Brise Moule and its Gen 5 twins Téra-Voltage and TurboBrasier: same effect, different names. */
+const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
+  "mold-breaker",
+  "teravolt",
+  "turboblaze",
+]);
+
+/** Does the attacker's Brise Moule see through the breakable abilities of the other side? */
+export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
+  const abilityId = effectiveAbilityId(attacker);
+  return abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId);
+}
 
 /**
  * Resolves the defensive ability of `target` as seen by `attacker` during an attack.
@@ -15,11 +26,6 @@ export const MOLD_BREAKER_ABILITY_ID = "mold-breaker";
  * Mirrors the `scrappy` id-check pattern: call this instead of `registry.getForPokemon(target)`
  * at every defensive site where the target's ability is consulted during the attacker's move.
  */
-/** Does the attacker's Brise Moule see through the breakable abilities of the other side? */
-export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
-  return effectiveAbilityId(attacker) === MOLD_BREAKER_ABILITY_ID;
-}
-
 export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,

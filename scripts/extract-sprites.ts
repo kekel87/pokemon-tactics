@@ -598,13 +598,26 @@ async function main(): Promise<void> {
       ? config.pokedexEntries.filter((entry) => onlyNames.has(entry.name))
       : config.pokedexEntries;
 
+  // A species PMDCollab does not publish yet must not stop the batch: list it and go on.
+  const failures: string[] = [];
   for (const entry of entries) {
-    await (flags.includes("--attack-heads-only")
-      ? refreshAttackHeads(entry, config)
-      : extractPokemon(entry, config));
+    try {
+      await (flags.includes("--attack-heads-only")
+        ? refreshAttackHeads(entry, config)
+        : extractPokemon(entry, config));
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      failures.push(entry.name);
+      console.error(`✗ ${entry.name} (${entry.number}): ${reason}`);
+    }
+  }
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} not extracted: ${failures.join(" ")}`);
+    process.exitCode = 1;
   }
 }
 
-main().catch((_error) => {
+main().catch((error: unknown) => {
+  console.error(error);
   process.exit(1);
 });

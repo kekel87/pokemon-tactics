@@ -9,6 +9,8 @@ import type {
   VolatileStatus,
 } from "@pokemon-tactic/core";
 import {
+  AbilityChangeReason,
+  applyAbilityChange,
   applyOpponentStatDrop,
   applyStageWrite,
   applyStatStage,
@@ -2600,6 +2602,72 @@ const sharpness: AbilityHandler = {
   onDamageModify: (context) => (context.isAttacker && context.move.flags?.slicing ? 1.5 : 1),
 };
 
+// ===== Plan 261: Gen 5 base abilities (lot B) =====
+
+// Épine de Fer (iron-barbs): same effect as Peau Dure.
+const ironBarbs: AbilityHandler = {
+  id: "iron-barbs",
+  onAfterDamageReceived: (context) => contactRetaliation(context, "iron-barbs", 8),
+};
+
+// Téra-Voltage (teravolt) and TurboBrasier (turboblaze): same effect as Brise Moule
+// (`ignoresBreakableAbilities`, core).
+const teravolt: AbilityHandler = { id: "teravolt" };
+const turboblaze: AbilityHandler = { id: "turboblaze" };
+
+// Défaitiste (defeatist): at half max HP or less, the holder deals half damage (canon: Attack and
+// Sp. Atk halved).
+const defeatist: AbilityHandler = {
+  id: "defeatist",
+  onDamageModify: (context) =>
+    context.isAttacker && context.self.currentHp * 2 <= context.self.maxHp ? 0.5 : 1,
+};
+
+// Momie (mummy): a contact attacker's ability becomes Momie (as Soucigraine would set it).
+const mummy: AbilityHandler = {
+  id: "mummy",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.move.flags?.contact !== true ||
+      context.contactNullified ||
+      context.attacker.currentHp <= 0 ||
+      // Suc Digestif keeps the attacker's ability suppressed: Momie does not revive it.
+      context.attacker.abilitySuppressed === true ||
+      effectiveAbilityId(context.attacker) === "mummy"
+    ) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "mummy",
+        targetIds: [context.attacker.id],
+      },
+      ...applyAbilityChange(context.attacker, "mummy", AbilityChangeReason.SetByMove),
+    ];
+  },
+};
+
+// Victorieux (victory-star): marker. The holder and its allies within 2 tiles are ×1.1 accurate
+// (`accuracy-check`, core).
+const victoryStar: AbilityHandler = { id: "victory-star" };
+
+// Illusion: marker. There is no bench to borrow an appearance from (no switching on the grid); the
+// disguise waits for a team-aware design (plan 261).
+const illusion: AbilityHandler = { id: "illusion" };
+
+// ===== Plan 261: Gen 5 abilities from the other slots (lot D) =====
+
+// Chasse-Neige (slush-rush): Speed ×2 under snow (Gen 9 rule, hail is snow), mirror of Glissade.
+const slushRush: AbilityHandler = {
+  id: "slush-rush",
+  weatherSpeedBoost: { weather: Weather.Snow, multiplier: 2 },
+};
+
+// Mode Transe (zen-mode): marker. The Zen form of Darumacho is not in the game (lot E).
+const zenMode: AbilityHandler = { id: "zen-mode" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -2762,4 +2830,13 @@ export const abilityHandlers: AbilityHandler[] = [
   klutz,
   flareBoost,
   sharpness,
+  ironBarbs,
+  teravolt,
+  turboblaze,
+  defeatist,
+  mummy,
+  victoryStar,
+  illusion,
+  slushRush,
+  zenMode,
 ];

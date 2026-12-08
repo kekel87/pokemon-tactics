@@ -1,7 +1,7 @@
 import { HeldItemId } from "../enums/held-item-id";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { MOLD_BREAKER_ABILITY_ID } from "./ability-suppression";
+import { ignoresBreakableAbilities } from "./ability-suppression";
 import { effectiveAbilityId } from "./effective-ability";
 import { isHeldItemSuppressed } from "./field-global-system";
 
@@ -35,8 +35,7 @@ export function effectiveWeight(
   attacker?: PokemonInstance,
 ): number {
   const body = bodyWeight(pokemon);
-  const abilityIgnored =
-    attacker !== undefined && effectiveAbilityId(attacker) === MOLD_BREAKER_ABILITY_ID;
+  const abilityIgnored = attacker !== undefined && ignoresBreakableAbilities(attacker);
   const abilityId = abilityIgnored ? undefined : effectiveAbilityId(pokemon);
   const base =
     abilityId === "light-metal"
