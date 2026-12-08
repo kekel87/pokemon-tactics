@@ -61,7 +61,8 @@ export function trainerDefinition(sprite: string): PokemonDefinition {
     baseStats: { hp: 60, attack: 30, defense: 50, spAttack: 30, spDefense: 50, speed: 60 },
     weight: 60,
     movepool: [],
-    genderRatio: { male: 50, female: 50 },
+    // Pas de symbole ♂/♀ à côté du nom du dresseur.
+    genderRatio: "genderless",
   };
 }
 
