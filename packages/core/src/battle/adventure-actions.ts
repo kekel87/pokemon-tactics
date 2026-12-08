@@ -26,7 +26,7 @@ export function countsForSide(pokemon: PokemonInstance): boolean {
 }
 
 /** Un objet de soin ou de statut sert-il à cette cible ? */
-export function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
+function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
   const effect = ADVENTURE_ITEMS[itemId].effect;
   if (target.currentHp <= 0) {
     return false;

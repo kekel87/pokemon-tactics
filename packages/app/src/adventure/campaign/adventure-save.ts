@@ -75,7 +75,7 @@ export function syncPokedex(save: AdventureSave): void {
   }
 }
 
-export const ADVENTURE_SAVE_VERSION = 1;
+const ADVENTURE_SAVE_VERSION = 1;
 const STORAGE_KEY = "pt-adventure-save";
 
 const NATURES: readonly Nature[] = Object.values(Nature);

@@ -71,7 +71,7 @@ export interface AdventureCombatContext {
   tutorial: boolean;
 }
 
-export interface CapturedPokemon {
+interface CapturedPokemon {
   species: string;
   level: number;
   currentHp: number;
@@ -128,7 +128,7 @@ export function trainerById(trainerId: string) {
 }
 
 /** La carte de combat d'un lieu (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
-export function combatMapFor(node: WorldMapNode): string {
+function combatMapFor(node: WorldMapNode): string {
   if (isSiteStep(node)) {
     return node.style === PlaceStyle.Cave ? "cramped-cave" : "forest";
   }
@@ -139,7 +139,7 @@ export function combatMapFor(node: WorldMapNode): string {
 }
 
 /** Pokémon du joueur alignés : les premiers debout, au plus adversaires + 1 (+ 2 contre des sauvages). */
-export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolean): OwnedPokemon[] {
+function deployedTeam(save: AdventureSave, foeCount: number, wild: boolean): OwnedPokemon[] {
   const limit = Math.min(MAX_DEPLOYED, Math.max(2, foeCount + (wild ? 2 : 1)));
   return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
 }

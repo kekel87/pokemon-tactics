@@ -99,7 +99,7 @@ const ULTRA_BALL_TOWNS: ReadonlySet<string> = new Set([
   "indigo-plateau",
 ]);
 
-export function shopItemsAt(townId: string): readonly AdventureItemId[] {
+function shopItemsAt(townId: string): readonly AdventureItemId[] {
   const items: AdventureItemId[] = [...SHOP_ITEMS];
   if (ULTRA_BALL_TOWNS.has(townId)) {
     items.push("ultra-ball");
@@ -117,7 +117,7 @@ export type DirectorDialogue = Pick<
 >;
 
 /** Ce que le directeur demande à l'écran de carte. */
-export interface DirectorHost {
+interface DirectorHost {
   readonly dialogue: DirectorDialogue;
   /** La couche où se joue la séquence d'évolution. */
   readonly overlay: HTMLElement;

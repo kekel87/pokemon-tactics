@@ -270,7 +270,7 @@ export interface Legend {
   readonly lock?: (save: AdventureSave) => boolean;
 }
 
-export const LEGENDS: readonly Legend[] = [
+const LEGENDS: readonly Legend[] = [
   { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
   { species: "zapdos", level: 50, nodeId: "power-plant" },
   { species: "moltres", level: 50, nodeId: "victory-road-2" },

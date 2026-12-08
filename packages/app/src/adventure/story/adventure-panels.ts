@@ -32,7 +32,7 @@ import { badgeName, itemName, story } from "./story-text";
 import { BADGE_OF_LEADER } from "./storyline";
 
 /** Ce que le menu de la carte fait hors des panneaux. */
-export interface MenuActions {
+interface MenuActions {
   exportSave(): void;
   evolve(uid: string, itemId: AdventureItemId): void;
 }
