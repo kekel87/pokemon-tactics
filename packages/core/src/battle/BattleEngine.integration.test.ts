@@ -19,8 +19,8 @@ describe("BattleEngine integration", () => {
 
     expect(result.valid).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(data.pokemon.length).toBe(706);
-    expect(data.moves.length).toBe(625);
+    expect(data.pokemon.length).toBe(788);
+    expect(data.moves.length).toBe(634);
   });
 
   it("runs a full headless combat cycle", () => {
