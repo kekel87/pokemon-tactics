@@ -39,10 +39,15 @@ export function veilHolderCovering(
 /** The veil ability that keeps each status off the holder's side. */
 const STATUS_VEILS: Partial<Record<StatusType, string>> = {
   [StatusType.Asleep]: "sweet-veil",
+  [StatusType.Taunted]: "aroma-veil",
+  [StatusType.Encored]: "aroma-veil",
+  [StatusType.Disabled]: "aroma-veil",
+  [StatusType.HealBlocked]: "aroma-veil",
+  [StatusType.Infatuated]: "aroma-veil",
 };
 
 /**
- * Gluco-Voile (sleep): when a veil
+ * Gluco-Voile (sleep) and Aroma-Voile (Provoc, Encore, Entrave, Anti-Soin, Attraction): when a veil
  * holder covers `target`, the events that announce the block; undefined when nothing stops `status`.
  */
 export function statusVeilBlock(

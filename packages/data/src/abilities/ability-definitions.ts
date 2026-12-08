@@ -2922,6 +2922,78 @@ const darkAura: AbilityHandler = { id: "dark-aura" };
 const auraBreak: AbilityHandler = { id: "aura-break" };
 const stanceChange: AbilityHandler = { id: "stance-change" };
 
+// ===== Plan 262: Gen 6 abilities from the other slots (lot D) =====
+
+// Ailes Bourrasque (gale-wings): at full HP, Flying moves cost ×0.75 CT (the grid's reading of the
+// canon +1 priority, like Farceur).
+const GALE_WINGS_CT_MULTIPLIER = 0.75;
+const galeWings: AbilityHandler = {
+  id: "gale-wings",
+  moveCtMultiplierFor: (holder, move) =>
+    move.type === PokemonType.Flying && holder.currentHp === holder.maxHp
+      ? GALE_WINGS_CT_MULTIPLIER
+      : 1,
+};
+
+// Pare-Balles (bulletproof): immune to ball and bomb moves.
+const bulletproof: AbilityHandler = {
+  id: "bulletproof",
+  onMoveImmunity: (context) => {
+    if (context.move.flags?.bullet !== true) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "bulletproof",
+          targetIds: [context.self.id],
+        },
+      ],
+    };
+  },
+};
+
+// Poisseux (gooey): a contact attacker loses one Speed stage.
+const gooey: AbilityHandler = {
+  id: "gooey",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker } = context;
+    if (
+      attacker.id === self.id ||
+      attacker.currentHp <= 0 ||
+      context.move.flags?.contact !== true ||
+      context.contactNullified === true
+    ) {
+      return [];
+    }
+    const drop = applyStatStage(attacker, StatName.Speed, -1);
+    if (drop.actualChange === 0) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "gooey",
+        targetIds: [attacker.id],
+      },
+      ...drop.events,
+    ];
+  },
+};
+
+// Peau Féérique (pixilate): Normal moves turn Fairy-type with ×1.2 power (`resolveEffectiveMove`).
+const pixilate: AbilityHandler = { id: "pixilate", convertsNormalMovesTo: PokemonType.Fairy };
+
+// Markers: Aroma-Voile (`veil-system`, r2), Toison Herbue (`grass-pelt`). Symbiose has no effect yet
+// (handing its item to an ally that just used its own is not modelled).
+const aromaVeil: AbilityHandler = { id: "aroma-veil" };
+const grassPelt: AbilityHandler = { id: "grass-pelt" };
+const symbiosis: AbilityHandler = { id: "symbiosis" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3106,4 +3178,11 @@ export const abilityHandlers: AbilityHandler[] = [
   darkAura,
   auraBreak,
   stanceChange,
+  galeWings,
+  bulletproof,
+  gooey,
+  pixilate,
+  aromaVeil,
+  grassPelt,
+  symbiosis,
 ];

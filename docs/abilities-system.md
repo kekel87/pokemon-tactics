@@ -402,6 +402,13 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Aura Féérique, Aura Ténébreuse, Aura Inversée** (plan 262) | Sur tout le terrain : Fée ou Ténèbres ×4/3, ×3/4 avec Aura Inversée (`type-aura-system`). |
 | **Flora-Voile, Gluco-Voile (Flower Veil, Sweet Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : pas de baisse de stat (Plante) ni de sommeil (`veil-system`). |
 | **Déclic Tactique (Stance Change)** (plan 262) | Marqueur sans effet tant que la forme Assaut n'existe pas. |
+| **Ailes Bourrasque (Gale Wings)** (plan 262) | PV au maximum : capacités Vol à temps de charge ×0,75 (`moveCtMultiplierFor`). |
+| **Pare-Balles (Bulletproof)** (plan 262) | Immunisé contre les balles et bombes (drapeau `bullet`). |
+| **Poisseux (Gooey)** (plan 262) | Au contact, l'attaquant perd un niveau de Vitesse. |
+| **Peau Féérique (Pixilate)** (plan 262) | Capacités Normal converties en Fée, puissance ×1,2. |
+| **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Anti-Soin, Attraction. |
+| **Toison Herbue (Grass Pelt)** (plan 262) | Sur une case de Champ Herbu, dégâts physiques subis ÷1,5 (`grass-pelt`). |
+| **Symbiose (Symbiosis)** (plan 262) | Marqueur sans effet. |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). |

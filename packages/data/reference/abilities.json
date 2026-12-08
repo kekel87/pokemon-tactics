@@ -248,14 +248,14 @@
       "es": "Velo Aroma"
     },
     "shortDescription": {
-      "en": "Protects allies against moves that affect their mental state.",
-      "fr": "Protège le Pokémon et ses alliés des effets limitant le libre arbitre.",
-      "es": "Se protege a sí mismo y a sus aliados de ataques que impiden elegir movimientos."
+      "en": "The holder and its allies within 2 tiles are protected from Taunt, Encore, Disable, Heal Block and Attract.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins sont protégés de Provoc, Encore, Entrave, Anti-Soin et Attraction.",
+      "es": "El portador y sus aliados a 2 casillas o menos están protegidos de Mofa, Otra Vez, Anulación, Anticura y Atracción."
     },
     "longDescription": {
-      "en": "Protects allies against moves that affect their mental state.",
-      "fr": "Protège le Pokémon et ses alliés des effets limitant le libre arbitre.",
-      "es": "Se protege a sí mismo y a sus aliados de ataques que impiden elegir movimientos."
+      "en": "The holder and its allies within 2 tiles are protected from Taunt, Encore, Disable, Heal Block and Attract.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins sont protégés de Provoc, Encore, Entrave, Anti-Soin et Attraction.",
+      "es": "El portador y sus aliados a 2 casillas o menos están protegidos de Mofa, Otra Vez, Anulación, Anticura y Atracción."
     },
     "flags": {
       "breakable": true,
@@ -1904,14 +1904,14 @@
       "es": "Alas Vendaval"
     },
     "shortDescription": {
-      "en": "Raises flying moves' priority by one stage.",
-      "fr": "Quand les PV du Pokémon sont au maximum, ses capacités de type Vol sont prioritaires.",
-      "es": "Da prioridad a los movimientos de tipo Volador si sus PS están al máximo."
+      "en": "At full HP, the holder's Flying-type moves cost 25% less Charge Time.",
+      "fr": "Quand ses PV sont au maximum, les capacités Vol du porteur coûtent 25 % de temps de charge en moins.",
+      "es": "Con los PS al máximo, los movimientos de tipo Volador del portador cuestan un 25 % menos de tiempo de carga."
     },
     "longDescription": {
-      "en": "Raises flying moves' priority by one stage.",
-      "fr": "Quand les PV du Pokémon sont au maximum, ses capacités de type Vol sont prioritaires.",
-      "es": "Da prioridad a los movimientos de tipo Volador si sus PS están al máximo."
+      "en": "At full HP, the holder's Flying-type moves cost 25% less Charge Time.",
+      "fr": "Quand ses PV sont au maximum, les capacités Vol du porteur coûtent 25 % de temps de charge en moins.",
+      "es": "Con los PS al máximo, los movimientos de tipo Volador del portador cuestan un 25 % menos de tiempo de carga."
     },
     "flags": {
       "breakable": false,
@@ -2048,14 +2048,14 @@
       "es": "Manto Frondoso"
     },
     "shortDescription": {
-      "en": "Boosts Defense while grassy terrain is in effect.",
-      "fr": "Augmente la Défense du Pokémon si un champ herbu est actif.",
-      "es": "Aumenta su Defensa si hay un campo de hierba en el terreno de combate."
+      "en": "Boosts the holder's Defense while it stands on Grassy Terrain.",
+      "fr": "Augmente la Défense du porteur quand il se tient sur un Champ Herbu.",
+      "es": "Aumenta la Defensa del portador cuando está sobre un Campo de Hierba."
     },
     "longDescription": {
-      "en": "Boosts Defense while grassy terrain is in effect.",
-      "fr": "Augmente la Défense du Pokémon si un champ herbu est actif.",
-      "es": "Aumenta su Defensa si hay un campo de hierba en el terreno de combate."
+      "en": "Boosts the holder's Defense while it stands on Grassy Terrain.",
+      "fr": "Augmente la Défense du porteur quand il se tient sur un Champ Herbu.",
+      "es": "Aumenta la Defensa del portador cuando está sobre un Campo de Hierba."
     },
     "flags": {
       "breakable": true,
@@ -6344,14 +6344,14 @@
       "es": "Simbiosis"
     },
     "shortDescription": {
-      "en": "Passes the bearer's held item to an ally when the ally uses up its item.",
-      "fr": "Quand les alliés utilisent l’objet qu’ils tiennent, le Pokémon leur donne l’objet qu’il tient en remplacement.",
-      "es": "Pasa su objeto a un aliado que ya haya utilizado el suyo."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Passes the bearer's held item to an ally when the ally uses up its item.",
-      "fr": "Quand les alliés utilisent l’objet qu’ils tiennent, le Pokémon leur donne l’objet qu’il tient en remplacement.",
-      "es": "Pasa su objeto a un aliado que ya haya utilizado el suyo."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,

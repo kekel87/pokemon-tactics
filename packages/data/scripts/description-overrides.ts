@@ -198,6 +198,28 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
     es: "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego.",
   },
+  // Plan 262: the canon +1 priority becomes a cheaper turn, like Farceur.
+  "gale-wings": {
+    en: "At full HP, the holder's Flying-type moves cost 25% less Charge Time.",
+    fr: "Quand ses PV sont au maximum, les capacités Vol du porteur coûtent 25 % de temps de charge en moins.",
+    es: "Con los PS al máximo, los movimientos de tipo Volador del portador cuestan un 25 % menos de tiempo de carga.",
+  },
+  "aroma-veil": {
+    en: "The holder and its allies within 2 tiles are protected from Taunt, Encore, Disable, Heal Block and Attract.",
+    fr: "Le porteur et ses alliés à 2 cases ou moins sont protégés de Provoc, Encore, Entrave, Anti-Soin et Attraction.",
+    es: "El portador y sus aliados a 2 casillas o menos están protegidos de Mofa, Otra Vez, Anulación, Anticura y Atracción.",
+  },
+  "grass-pelt": {
+    en: "Boosts the holder's Defense while it stands on Grassy Terrain.",
+    fr: "Augmente la Défense du porteur quand il se tient sur un Champ Herbu.",
+    es: "Aumenta la Defensa del portador cuando está sobre un Campo de Hierba.",
+  },
+  // Handing an item to an ally is not modelled yet (plan 262).
+  symbiosis: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
 };
 
 /**

@@ -4395,7 +4395,8 @@ export class BattleEngine {
     const allMoves = ability?.moveCtMultiplier ?? 1;
     const statusOnly =
       move.category === Category.Status ? (ability?.statusMoveCtMultiplier ?? 1) : 1;
-    const multiplier = allMoves * statusOnly;
+    const conditional = ability?.moveCtMultiplierFor?.(pokemon, move) ?? 1;
+    const multiplier = allMoves * statusOnly * conditional;
     return multiplier === 1 ? base : Math.floor(base * multiplier);
   }
 

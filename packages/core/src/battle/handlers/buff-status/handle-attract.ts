@@ -10,6 +10,7 @@ import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveGender } from "../../effective-gender";
 import { tryMentalHerbCure } from "../../mental-herb";
 import { shouldSubstituteBlock } from "../../substitute-system";
+import { statusVeilBlock } from "../../veil-system";
 import { effectiveWeather } from "../../weather-system";
 
 /**
@@ -65,6 +66,11 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
       status: StatusType.Infatuated,
     });
     return events;
+  }
+
+  const veilBlock = statusVeilBlock(context.state, target, StatusType.Infatuated, caster);
+  if (veilBlock !== undefined) {
+    return veilBlock;
   }
 
   const safeguard = isProtectedFromStatus(context.state, caster, target, StatusType.Infatuated);

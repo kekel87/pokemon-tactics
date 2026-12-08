@@ -157,7 +157,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       continue;
     }
 
-    // Gluco-Voile: a veil holder within r2 keeps the status off its side.
+    // Gluco-Voile / Aroma-Voile: a veil holder within r2 keeps the status off its side.
     const veilBlock = statusVeilBlock(context.state, target, status, context.attacker);
     if (veilBlock !== undefined) {
       events.push(...veilBlock);

@@ -215,6 +215,11 @@ export interface AbilityHandler {
    * priority, so the canon +1 becomes a cheaper turn). Read by `BattleEngine.moveCtBaseCost`.
    */
   statusMoveCtMultiplier?: number;
+  /**
+   * Multiplier on the Charge Time cost of one move, for a condition that depends on the move and the
+   * holder (Ailes Bourrasque: Flying moves at full HP). Read by `BattleEngine.moveCtBaseCost`.
+   */
+  moveCtMultiplierFor?: (holder: PokemonInstance, move: MoveDefinition) => number;
   /** The holder's status moves have no effect on Dark-type enemies (Farceur's canon counter). */
   statusMovesFailOnDark?: boolean;
   /**

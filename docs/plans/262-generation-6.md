@@ -263,6 +263,7 @@ Hors périmètre, non comptés : Téra Explosion (44 esp.) ; 28 méga-gemmes.
 | Départ (fin de la 5G) | 149,9 Mo |
 | Lots A et B (71 espèces) | 166,2 Mo (+16,3 Mo) |
 | Lot C1 | 166,2 Mo (inchangé) |
+| Lot D | 166,2 Mo (inchangé) |
 
 ## À valider par Michaël
 
@@ -305,3 +306,5 @@ Choix non évidents faits en autonomie, à confirmer ou corriger à la recette.
   Blaster, Prognathe, Toison Épaisse, Peau Gelée, Magicien, Bajoues, les trois auras, Flora-Voile,
   Gluco-Voile, Déclic Tactique (marqueur). Test `plan-262-talents.integration.test.ts` (18).
 - Lot C1 : Tapotige, Force Chtonienne, Jet de Vapeur, Mort'Ailes en fin de `tactical.ts` ; 4 fichiers `core/src/battle/moves/<id>.test.ts` (12 tests).
+- Lot D : Ailes Bourrasque, Pare-Balles, Poisseux, Peau Féérique, Aroma-Voile, Toison Herbue, Symbiose
+  (marqueur). Test `plan-262-lot-d.integration.test.ts` (9).

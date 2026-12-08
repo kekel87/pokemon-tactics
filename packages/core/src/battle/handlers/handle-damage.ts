@@ -24,6 +24,7 @@ import { flowerGiftMultiplier } from "../flower-gift-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { friendGuardMultiplier } from "../friend-guard-system";
+import { grassPeltMultiplier } from "../grass-pelt";
 import { consumeHeldItem } from "../held-item-transfer";
 import { plusMultiplier } from "../plus-system";
 import { isMajorStatus } from "../stat-modifier";
@@ -185,6 +186,12 @@ function dealSingleHit(
   const typeAura = typeAuraMultiplier(context.state, resolvedMove);
   if (typeAura !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * typeAura));
+  }
+
+  // Toison Herbue (grass-pelt): Defense ×1.5 on a Grassy Terrain tile, i.e. physical damage ÷1.5.
+  const grassPelt = grassPeltMultiplier(context.state, target, resolvedMove);
+  if (grassPelt !== 1 && damage > 0) {
+    damage = Math.max(1, Math.floor(damage * grassPelt));
   }
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported
