@@ -212,6 +212,39 @@
     cursor: pointer;
   }
 
+  /* Entrée en combat (plan 258) : flash et volet animés par `encounter-intro.ts`. */
+  .adv-encounter {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: auto;
+  }
+
+  .adv-encounter-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--color-encounter-flash);
+    opacity: 0;
+  }
+
+  .adv-encounter-bar {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 50%;
+    background: var(--color-encounter-wipe);
+    scale: 1 0;
+
+    &[data-side="top"] {
+      inset-block-start: 0;
+      transform-origin: top;
+    }
+
+    &[data-side="bottom"] {
+      inset-block-end: 0;
+      transform-origin: bottom;
+    }
+  }
+
   .adv-panel {
     position: absolute;
     inset-block-start: 50%;

@@ -19,6 +19,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
+  ADVENTURE_MUSIC_TRACKS,
   BATTLE_MUSIC_TRACKS,
   MENU_MUSIC_TRACKS,
   type MusicTrack,
@@ -70,7 +71,11 @@ async function main(): Promise<void> {
   mkdirSync(CACHE_DIR, { recursive: true });
   mkdirSync(OUTPUT_DIR, { recursive: true });
   let totalBytes = 0;
-  const tracks: readonly MusicTrack[] = [...BATTLE_MUSIC_TRACKS, ...MENU_MUSIC_TRACKS];
+  const tracks: readonly MusicTrack[] = [
+    ...BATTLE_MUSIC_TRACKS,
+    ...MENU_MUSIC_TRACKS,
+    ...ADVENTURE_MUSIC_TRACKS,
+  ];
   const recipes: Record<string, string> = existsSync(RECIPES_FILE)
     ? JSON.parse(readFileSync(RECIPES_FILE, "utf8"))
     : {};

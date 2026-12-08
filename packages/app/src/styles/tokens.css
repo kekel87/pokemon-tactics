@@ -38,6 +38,7 @@
   --gray-600: #666;
   --gray-700: #444;
   --gray-800: #333344;
+  --gray-1000: #000000;
 
   /* Couleurs types Pokemon (alignées sur pixel dominant des icons assets/ui/types/*.png). */
   --type-normal: #98a098;
@@ -140,6 +141,10 @@
   --color-preview-attack: #cc4444;
   --color-preview-buff: #4488cc;
   --color-preview-heal: #44dd44;
+
+  /* Entrée en combat de l'Aventure (plan 258) : flash des sauvages, volet noir. */
+  --color-encounter-flash: var(--gray-100);
+  --color-encounter-wipe: var(--gray-1000);
 
   /* Sémantiques — boutons */
   --color-btn-bg: var(--blue-600);

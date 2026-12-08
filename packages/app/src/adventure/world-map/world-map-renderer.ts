@@ -119,6 +119,8 @@ interface WorldMapFrame {
   readonly locked: ReadonlySet<string>;
   /** Lieu de la prochaine étape de la trame : un « ! » au-dessus. */
   readonly quest: string | null;
+  /** Un dresseur a vu Red : un « ! » au-dessus de sa tête, avant le combat (plan 258). */
+  readonly alerted: boolean;
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -908,26 +910,35 @@ export class WorldMapRenderer {
     }
   }
 
-  /** Bulle « ! » qui flotte au-dessus d'un lieu, dessinée en pixels (retour de recette du 2026-12-08). */
+  /** Bulle « ! » qui flotte au-dessus d'un lieu (retour de recette du 2026-12-08). */
   private drawQuestMark(id: string, time: number): void {
     const node = this.graph.node(id);
     if (!this.inView(node.x, node.y, 40)) {
       return;
     }
-    const context = this.context;
-    // Lisible même dézoomé : jamais moins de 2 px par pixel du signe.
-    const unit = Math.max(2, this.spriteScale);
     const [screenX, screenY] = this.screen(node.x, node.y);
-    const bob = Math.round(Math.sin(time * 3) * 2 * unit);
+    const unit = this.exclamationUnit();
+    this.drawExclamation(screenX, screenY - 30 * unit + Math.sin(time * 3) * 2 * unit);
+  }
+
+  /** Jamais moins de 2 px par pixel du signe : lisible même dézoomé. */
+  private exclamationUnit(): number {
+    return Math.max(2, this.spriteScale);
+  }
+
+  /** Une bulle « ! » en pixels, centrée sur `screenX`, son haut à `top`. */
+  private drawExclamation(screenX: number, top: number): void {
+    const context = this.context;
+    const unit = this.exclamationUnit();
     const left = Math.round(screenX - 5 * unit);
-    const top = Math.round(screenY - 30 * unit + bob);
+    const y = Math.round(top);
     context.fillStyle = WORLD_MAP_INK_COLOR;
-    context.fillRect(left - unit, top - unit, 12 * unit, 18 * unit);
+    context.fillRect(left - unit, y - unit, 12 * unit, 18 * unit);
     context.fillStyle = WORLD_MAP_QUEST_BUBBLE_COLOR;
-    context.fillRect(left, top, 10 * unit, 16 * unit);
+    context.fillRect(left, y, 10 * unit, 16 * unit);
     context.fillStyle = WORLD_MAP_INK_COLOR;
-    context.fillRect(left + 4 * unit, top + 2 * unit, 2 * unit, 8 * unit);
-    context.fillRect(left + 4 * unit, top + 12 * unit, 2 * unit, 2 * unit);
+    context.fillRect(left + 4 * unit, y + 2 * unit, 2 * unit, 8 * unit);
+    context.fillRect(left + 4 * unit, y + 12 * unit, 2 * unit, 2 * unit);
   }
 
   /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */
@@ -1158,6 +1169,11 @@ export class WorldMapRenderer {
     }
     if (frame.quest !== null) {
       this.drawQuestMark(frame.quest, frame.time);
+    }
+    if (frame.alerted) {
+      const [, top] = this.redBox(frame.traveller);
+      const [screenX] = this.screen(frame.traveller.x, frame.traveller.y);
+      this.drawExclamation(screenX, top - 19 * this.exclamationUnit());
     }
     const destination = frame.traveller.destination;
     if (destination !== null) {

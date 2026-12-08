@@ -56,6 +56,12 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
    l'action « Labo » de Bourg Palette. Le « ! » suit la trame : Jadielle, puis Bourg Palette, puis la ville du
    champion du prochain badge ; rien au-delà de la tranche jouable.
 
+5. Lot D, les musiques : contre un sauvage, le thème des sauvages de Noir et Blanc (PokeRogue
+   `battle_wild`) ; à la victoire, celui des dresseurs de Noir et Blanc, ou celui des champions contre un
+   champion (PokeRogue `bw/victory_*`, bouclés en entier faute de point de boucle). Les trois ne sont
+   proposés ni au choix de musique ni au pot-pourri. Durées : 600 ms de flashs, 700 ms de « ! », 450 ms
+   de volet.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
@@ -66,3 +72,7 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
 - Lot C fait : `questAt` et `nextQuestNode` dans `storyline.ts` (testés), colis par la Boutique et remise par
   l'action Labo dans `adventure-director.ts`, `drawQuestMark` du rendu. « ! » vu au-dessus de Jadielle sur la
   sauvegarde `apres-labo`.
+- Lot D fait : `encounter-intro.ts` (flashs, « ! » au-dessus de Red, volet), `continueBattleMusic` qui laisse
+  le thème lancé sur la carte continuer dans le combat, `victoryMusicOf` (testé) et thème de victoire dans
+  `combat-screen.ts`. Vu au navigateur : le « ! » contre le rival, les flashs et le volet contre un Roucool,
+  le thème des sauvages chargé. Le thème de victoire n'a pas été entendu en jeu.

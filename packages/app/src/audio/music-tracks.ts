@@ -1,5 +1,6 @@
 import { RANDOM_MUSIC_ID } from "@pokemon-tactic/network";
 import {
+  ADVENTURE_MUSIC_TRACKS,
   BATTLE_MUSIC_TRACKS,
   type BattleMusicTrack,
   MENU_MUSIC_TRACK,
@@ -30,6 +31,11 @@ export function isMedleyMusicId(musicId: string): boolean {
 
 export function findBattleTrack(musicId: string): BattleMusicTrack | undefined {
   return BATTLE_MUSIC_TRACKS.find((track) => track.id === musicId);
+}
+
+/** A track a battle can play: a battle track, or one of the Adventure's own themes. */
+export function findPlayableBattleTrack(musicId: string): MusicTrack | undefined {
+  return findBattleTrack(musicId) ?? ADVENTURE_MUSIC_TRACKS.find((track) => track.id === musicId);
 }
 
 /** The stored choice, or « Aléatoire » when it names a track the game no longer ships. */

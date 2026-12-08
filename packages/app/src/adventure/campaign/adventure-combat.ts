@@ -166,7 +166,10 @@ function tutorialMoves(moveIds: readonly string[]): string[] {
 }
 
 /** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
-function combatMusicFor(trainer: ReturnType<typeof trainerById> | null): string {
+function combatMusicFor(trainer: ReturnType<typeof trainerById> | null, wild: boolean): string {
+  if (wild) {
+    return "bw-wild";
+  }
   if (trainer?.kind === "gym-leader") {
     return "bw2-kanto-gym-leader";
   }
@@ -290,10 +293,18 @@ export function buildAdventureCombat(
       formatKey: "2v6",
       autoPlacement: true,
       damagePreview: true,
-      musicId: combatMusicFor(trainer),
+      musicId: combatMusicFor(trainer, wild),
       adventure: context,
     },
   };
+}
+
+/** Le thème de la victoire du joueur (plan 258) : celui des champions contre un champion. */
+export function victoryMusicOf(context: AdventureCombatContext): string {
+  const encounter = context.encounter;
+  const gym =
+    encounter.kind === "trainer" && trainerById(encounter.trainerId)?.kind === "gym-leader";
+  return gym ? "bw-victory-gym" : "bw-victory-trainer";
 }
 
 /** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */

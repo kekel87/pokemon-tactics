@@ -7,7 +7,13 @@ import {
   onMusicAudible,
 } from "./audio-player";
 import type { MusicTrack } from "./music-track-table";
-import { createMedleyOrder, findBattleTrack, isMedleyMusicId, menuTrackOf } from "./music-tracks";
+import {
+  createMedleyOrder,
+  findBattleTrack,
+  findPlayableBattleTrack,
+  isMedleyMusicId,
+  menuTrackOf,
+} from "./music-tracks";
 
 /**
  * The music (plan 239): one programme at a time — the menus' theme, a battle track looped for the
@@ -358,6 +364,20 @@ export function playBattleMusic(musicId: string, random: () => number): void {
   } else if (track === undefined) {
     stopMusic();
   } else {
+    play(loopProgramme(MusicBus.Battle, track));
+  }
+}
+
+/**
+ * A track of the Adventure, on the battle bus (plan 258): a battle track or one of its own themes.
+ * Already playing: left alone, so that the theme the encounter starts on the map runs on into the
+ * battle it opens. An unknown id plays nothing.
+ */
+export function continueBattleMusic(musicId: string): void {
+  const track = findPlayableBattleTrack(musicId);
+  if (track === undefined) {
+    stopMusic();
+  } else if (current?.bus !== MusicBus.Battle || current.trackId !== track.id) {
     play(loopProgramme(MusicBus.Battle, track));
   }
 }

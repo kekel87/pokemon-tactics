@@ -56,6 +56,8 @@ export class WorldMapScene {
   locked: ReadonlySet<string> = new Set();
   /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
   questNode: string | null = null;
+  /** Un dresseur a vu Red : un « ! » au-dessus de lui (plan 258). */
+  alerted = false;
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
   lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
@@ -114,6 +116,7 @@ export class WorldMapScene {
         reachable: this.reachable,
         locked: this.locked,
         quest: this.questNode,
+        alerted: this.alerted,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);

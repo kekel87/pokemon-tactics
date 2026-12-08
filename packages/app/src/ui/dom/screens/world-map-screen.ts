@@ -26,6 +26,7 @@ import {
   lockedNodes,
   nextQuestNode,
 } from "../../../adventure/story/storyline";
+import { playEncounterIntro } from "../../../adventure/world-map/encounter-intro";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -45,6 +46,7 @@ import { createWorldMapLegend } from "../../../adventure/world-map/world-map-leg
 import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-pointer";
 import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
 import type { Navigate, Screen } from "../../../app/screen-manager";
+import { continueBattleMusic } from "../../../audio/music-player";
 import { t } from "../../../i18n";
 import { activateFocusedControl, focusInDirection } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
@@ -128,20 +130,35 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           const save = updateAdventure((draft) => {
             draft.position = encounter.nodeId;
           });
-          navigate(
-            "combat",
-            buildAdventureCombat(save, encounter, current.graph.node(encounter.nodeId)),
+          const combat = buildAdventureCombat(
+            save,
+            encounter,
+            current.graph.node(encounter.nodeId),
           );
+          entering = true;
+          menu.close();
+          if (combat.setup.musicId !== undefined) {
+            continueBattleMusic(combat.setup.musicId);
+          }
+          void playEncounterIntro(ui, encounter.kind, (alerted) => {
+            current.alerted = alerted;
+          }).then(() => {
+            if (!disposed) {
+              navigate("combat", combat);
+            }
+          });
         },
       });
+      /** L'entrée en combat joue : plus rien ne répond jusqu'au combat. */
+      let entering = false;
       /** Une scène, un panneau ou le menu est ouvert : la carte ne réagit plus. */
-      const overlayOpen = (): boolean => director.busy || panels.isOpen || menu.isOpen;
+      const overlayOpen = (): boolean => entering || director.busy || panels.isOpen || menu.isOpen;
       const hudButton = (label: string, run: () => void): HTMLButtonElement => {
         const button = el("button");
         button.type = "button";
         button.textContent = label;
         button.addEventListener("click", () => {
-          if (!director.busy) {
+          if (!director.busy && !entering) {
             menu.close();
             run();
           }

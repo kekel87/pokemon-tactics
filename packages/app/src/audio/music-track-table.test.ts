@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  ADVENTURE_MUSIC_TRACKS,
   BATTLE_MUSIC_TRACKS,
   MENU_MUSIC_TRACK,
   MENU_MUSIC_TRACKS,
@@ -14,7 +15,11 @@ const MUSIC_DIRECTORY = join(
   "../../public/assets/audio/music",
 );
 
-const ALL_TRACKS: readonly MusicTrack[] = [...BATTLE_MUSIC_TRACKS, ...MENU_MUSIC_TRACKS];
+const ALL_TRACKS: readonly MusicTrack[] = [
+  ...BATTLE_MUSIC_TRACKS,
+  ...MENU_MUSIC_TRACKS,
+  ...ADVENTURE_MUSIC_TRACKS,
+];
 
 function isAlbumTrack(track: MusicTrack): boolean {
   return track.restartAtMs !== undefined;

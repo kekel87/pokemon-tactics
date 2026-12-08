@@ -60,7 +60,11 @@ import {
   loadTiledMap,
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
-import { readAdventureOutcome, TUTORIAL_AI_PROFILE } from "../adventure/campaign/adventure-combat";
+import {
+  readAdventureOutcome,
+  TUTORIAL_AI_PROFILE,
+  victoryMusicOf,
+} from "../adventure/campaign/adventure-combat";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
 import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
@@ -88,6 +92,7 @@ import type { CombatSetup, ScreenParamsById } from "../app/screens.js";
 import { battleAudioReady } from "../audio/audio-preload";
 import { createBattleAudio } from "../audio/battle-audio";
 import {
+  continueBattleMusic,
   MusicDim,
   playBattleMusic,
   setMusicDim,
@@ -406,6 +411,11 @@ function startBattleMusic(setup: CombatSetup | undefined): void {
     stopMusic();
     return;
   }
+  // En Aventure, le thème a démarré sur la carte, à l'entrée en combat : il continue (plan 258).
+  if (setup.adventure !== undefined) {
+    continueBattleMusic(setup.musicId);
+    return;
+  }
   // The medley's order comes from a generator of its own, seeded like the battle: online, every
   // peer hears the same tracks without a word exchanged, and no shared generator is advanced.
   playBattleMusic(
@@ -598,6 +608,8 @@ export function runBattle(options: {
   localPlayerIds?: readonly string[];
   /** Une action du joueur local, à diffuser aux pairs (plan 201). */
   onLocalAction?: BattleOrchestratorConfig["onLocalAction"];
+  /** Aventure : le thème qui part quand le joueur gagne, au lieu de la musique tamisée (plan 258). */
+  victoryMusicId?: string;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -691,6 +703,7 @@ export function runBattle(options: {
     onBattleEvent,
     getElapsedMs,
     onPresentationCue,
+    victoryMusicId,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -1052,8 +1065,12 @@ export function runBattle(options: {
     ...chrome,
     showVictory: (winnerId, summary) => {
       combatMenu.close();
-      // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
-      setMusicDim(MusicDim.BattleOver, true);
+      if (victoryMusicId !== undefined && winnerId === PlayerId.Player1) {
+        continueBattleMusic(victoryMusicId);
+      } else {
+        // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
+        setMusicDim(MusicDim.BattleOver, true);
+      }
       // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
       // donc le DIRE, sinon on tape trois fois dessus en croyant à un bug (décision 18). Le contexte
       // `battle_over` valant `menu` et non `locked`, la bascule ci-dessous ne l'aurait pas couvert.
@@ -1605,6 +1622,9 @@ function runResolvedBattle(options: {
     signal,
     onReplay,
     initialLogEvents: options.initialLogEvents,
+    ...(inputs.setup.adventure === undefined
+      ? {}
+      : { victoryMusicId: victoryMusicOf(inputs.setup.adventure) }),
     onExit: () => {
       const adventure = inputs.setup.adventure;
       if (adventure === undefined) {

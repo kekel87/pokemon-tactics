@@ -1,7 +1,11 @@
 import { Category, WorldMapGraph } from "@pokemon-tactic/core";
 import { loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
-import { buildAdventureCombat } from "./adventure-combat";
+import {
+  type AdventureCombatContext,
+  buildAdventureCombat,
+  victoryMusicOf,
+} from "./adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
 
 const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
@@ -34,5 +38,36 @@ describe("buildAdventureCombat, lab fight against the rival", () => {
     for (const [, moves] of pokemonMoves) {
       expect(shape(moves)).toEqual(["damage", "status"]);
     }
+  });
+});
+
+describe("the Adventure's music", () => {
+  async function combatAt(nodeId: string, encounter: Parameters<typeof buildAdventureCombat>[1]) {
+    const node = new WorldMapGraph(await loadKantoWorldMap()).node(nodeId);
+    const save = newAdventureSave("Red");
+    save.team.push(createOwnedPokemon(save, "bulbasaur", 12, () => 0));
+    return buildAdventureCombat(save, encounter, node, () => 0).setup;
+  }
+
+  it("plays the wild battle theme against wild Pokemon, and the trainers' victory after", async () => {
+    const setup = await combatAt("route-1-1", {
+      kind: "wild",
+      nodeId: "route-1-1",
+      foes: [{ species: "pidgey", level: 3 }],
+    });
+
+    expect(setup.musicId).toBe("bw-wild");
+    expect(victoryMusicOf(setup.adventure as AdventureCombatContext)).toBe("bw-victory-trainer");
+  });
+
+  it("plays the gym leaders' theme and their victory against a gym leader", async () => {
+    const setup = await combatAt("pewter-city", {
+      kind: "trainer",
+      nodeId: "pewter-city",
+      trainerId: "leader-brock",
+    });
+
+    expect(setup.musicId).toBe("bw2-kanto-gym-leader");
+    expect(victoryMusicOf(setup.adventure as AdventureCombatContext)).toBe("bw-victory-gym");
   });
 });
