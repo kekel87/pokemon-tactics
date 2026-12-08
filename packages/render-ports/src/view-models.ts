@@ -393,4 +393,29 @@ export interface BattleOutcomeSummary {
    * alors que les tours.
    */
   readonly durationMs?: number;
+  /** Aventure (plan 258) : ce que le combat rapporte au joueur, montré sous le récapitulatif. */
+  readonly rewards?: BattleOutcomeRewards;
+}
+
+/** Les gains d'un combat de l'Aventure (plan 258), noms déjà traduits par l'hôte. */
+export interface BattleOutcomeRewards {
+  /** XP gagnée par chaque Pokémon debout de l'équipe. */
+  readonly experience: number;
+  /** Argent gagné contre un dresseur ; 0 sinon. */
+  readonly money: number;
+  readonly pokemon: readonly BattleOutcomeGrowth[];
+}
+
+/** Un Pokémon de l'équipe qui gagne de l'XP : sa barre, ses niveaux pris, ses capacités. */
+export interface BattleOutcomeGrowth {
+  /** L'espèce avant une évolution éventuelle, que la carte raconte ensuite. */
+  readonly definitionId: string;
+  readonly levelBefore: number;
+  readonly levelAfter: number;
+  /** Part de la barre d'XP remplie dans son niveau, de 0 à 1. */
+  readonly progressBefore: number;
+  readonly progressAfter: number;
+  readonly learnedMoves: readonly string[];
+  /** Capacités à placer sur quatre déjà connues : le choix se fait ensuite, sur la carte. */
+  readonly wantsToLearn: readonly string[];
 }

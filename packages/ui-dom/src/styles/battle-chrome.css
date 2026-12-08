@@ -629,6 +629,75 @@
     filter: grayscale(1);
   }
 
+  /* Gains d'un combat de l'Aventure (plan 258). */
+  .bc-rewards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    margin-block: 0 var(--bc-pad-md);
+    text-align: start;
+  }
+
+  .bc-rewards-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    text-align: center;
+  }
+
+  .bc-rewards-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bc-rewards-row {
+    display: flex;
+    gap: var(--bc-pad-sm);
+    align-items: center;
+  }
+
+  .bc-rewards-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bc-rewards-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--bc-pad-sm);
+    margin: 0;
+  }
+
+  .bc-rewards-level[data-leveled="true"] {
+    color: var(--color-accent);
+  }
+
+  .bc-rewards-bar {
+    block-size: 6px;
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--bc-radius-sm);
+  }
+
+  .bc-rewards-fill {
+    --progress: 0;
+    inline-size: calc(var(--progress) * 100%);
+    block-size: 100%;
+    background: var(--color-xp-fill);
+    transition: inline-size var(--duration-xp-fill) ease-out;
+  }
+
+  .bc-rewards-note {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
   .bc-victory-stats {
     margin-block: 0 var(--bc-pad-md);
     color: var(--color-text-secondary);

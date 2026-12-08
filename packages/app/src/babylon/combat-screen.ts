@@ -21,6 +21,7 @@ import {
 } from "@pokemon-tactic/network";
 import type {
   BattleChrome,
+  BattleOutcomeRewards,
   CombatPokemonHandle,
   CombatScene,
   FieldTerrainSpec,
@@ -61,11 +62,14 @@ import {
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
 import {
+  type AdventureCombatContext,
   readAdventureOutcome,
   TUTORIAL_AI_PROFILE,
   victoryMusicOf,
 } from "../adventure/campaign/adventure-combat";
+import { currentAdventure } from "../adventure/campaign/adventure-store";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { buildOutcomeRewards } from "../adventure/campaign/outcome-rewards";
 import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
@@ -399,6 +403,24 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
     : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
 }
 
+/** Aventure (plan 258) : le thème de la victoire et les gains montrés sur le panneau de fin. */
+function adventureVictory(
+  adventure: AdventureCombatContext,
+  state: BattleState,
+): { victoryMusicId: string; adventureRewards: () => BattleOutcomeRewards | undefined } {
+  return {
+    victoryMusicId: victoryMusicOf(adventure),
+    adventureRewards: () => {
+      const save = currentAdventure();
+      return save === null
+        ? undefined
+        : buildOutcomeRewards(save, readAdventureOutcome(state, adventure), (moveId) =>
+            getMoveName(moveId, getLanguage()),
+          );
+    },
+  };
+}
+
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
 
@@ -610,6 +632,8 @@ export function runBattle(options: {
   onLocalAction?: BattleOrchestratorConfig["onLocalAction"];
   /** Aventure : le thème qui part quand le joueur gagne, au lieu de la musique tamisée (plan 258). */
   victoryMusicId?: string;
+  /** Aventure : ce que le combat rapporte, montré sur le panneau de fin (plan 258). */
+  adventureRewards?: () => BattleOutcomeRewards | undefined;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -704,6 +728,7 @@ export function runBattle(options: {
     getElapsedMs,
     onPresentationCue,
     victoryMusicId,
+    adventureRewards,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -1072,10 +1097,11 @@ export function runBattle(options: {
         // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
         setMusicDim(MusicDim.BattleOver, true);
       }
+      const rewards = adventureRewards?.();
       // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
       // donc le DIRE, sinon on tape trois fois dessus en croyant à un bug (décision 18). Le contexte
       // `battle_over` valant `menu` et non `locked`, la bascule ci-dessous ne l'aurait pas couvert.
-      chrome.showVictory(winnerId, summary);
+      chrome.showVictory(winnerId, rewards === undefined ? summary : { ...summary, rewards });
       // Après l'ouverture, pour que la règle voie la modale qui vient d'apparaître.
       refreshCombatMenuButton();
     },
@@ -1625,7 +1651,7 @@ function runResolvedBattle(options: {
     initialLogEvents: options.initialLogEvents,
     ...(inputs.setup.adventure === undefined
       ? {}
-      : { victoryMusicId: victoryMusicOf(inputs.setup.adventure) }),
+      : adventureVictory(inputs.setup.adventure, battle.state)),
     onExit: () => {
       const adventure = inputs.setup.adventure;
       if (adventure === undefined) {

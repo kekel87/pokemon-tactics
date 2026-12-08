@@ -8,6 +8,7 @@ import type {
   BattleChrome,
   BattleInstruction,
   BattleOutcomeMember,
+  BattleOutcomeRewards,
   BattleOutcomeSide,
   BattleOutcomeSummary,
   ConnectionNoticeView,
@@ -198,8 +199,77 @@ function buildVictorySummary(
       ? turnsText
       : `${turnsText} · ${formatBattleDuration(summary.durationMs, config)}`;
   parts.push(stats);
+  if (summary.rewards !== undefined) {
+    parts.push(buildRewards(summary.rewards, config));
+  }
 
   return parts;
+}
+
+/**
+ * Les gains d'un combat de l'Aventure (plan 258) : l'XP, l'argent, puis une ligne par Pokémon avec sa
+ * barre d'XP qui se remplit, ses niveaux pris et ses nouvelles capacités.
+ */
+function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLElement {
+  const language = config.getLanguage();
+  const section = el("section", "bc-rewards", "victory-rewards");
+  const title = el("h3", "bc-rewards-title");
+  title.textContent = config.translate("battle.rewardExperience", { amount: rewards.experience });
+  section.append(title);
+  if (rewards.money > 0) {
+    const money = el("p", "bc-rewards-note");
+    money.textContent = config.translate("battle.rewardMoney", { amount: rewards.money });
+    section.append(money);
+  }
+  const list = el("ul", "bc-rewards-list");
+  for (const growth of rewards.pokemon) {
+    const row = el("li", "bc-rewards-row", "victory-reward");
+    const portrait = el("img", "bc-victory-portrait");
+    portrait.src = config.getPortraitUrl(growth.definitionId);
+    portrait.alt = "";
+    portrait.decoding = "async";
+    const body = el("div", "bc-rewards-body");
+    const head = el("p", "bc-rewards-head");
+    const name = el("span");
+    name.textContent = getPokemonName(growth.definitionId, language);
+    const level = el("span", "bc-rewards-level");
+    const leveled = growth.levelAfter > growth.levelBefore;
+    level.textContent = leveled
+      ? config.translate("battle.rewardLevelUp", {
+          from: growth.levelBefore,
+          to: growth.levelAfter,
+        })
+      : config.translate("battle.rewardLevel", { level: growth.levelAfter });
+    if (leveled) {
+      level.dataset.leveled = "true";
+    }
+    head.append(name, level);
+    const bar = el("div", "bc-rewards-bar");
+    const fill = el("div", "bc-rewards-fill");
+    // Seule valeur calculée à l'exécution : la part de la barre, animée de l'avant à l'après.
+    fill.style.setProperty("--progress", String(leveled ? 0 : growth.progressBefore));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        fill.style.setProperty("--progress", String(growth.progressAfter)),
+      ),
+    );
+    bar.append(fill);
+    body.append(head, bar);
+    for (const move of growth.learnedMoves) {
+      const note = el("p", "bc-rewards-note");
+      note.textContent = config.translate("battle.rewardLearned", { move });
+      body.append(note);
+    }
+    for (const move of growth.wantsToLearn) {
+      const note = el("p", "bc-rewards-note");
+      note.textContent = config.translate("battle.rewardWantsToLearn", { move });
+      body.append(note);
+    }
+    row.append(portrait, body);
+    list.append(row);
+  }
+  section.append(list);
+  return section;
 }
 
 export interface BattleChromeOptions {

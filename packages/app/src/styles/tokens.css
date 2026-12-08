@@ -23,6 +23,7 @@
   --blue-700: #2a2a45;
   --blue-600: #335577;
   --blue-500: #446688;
+  --blue-400: #48a8f0;
   --yellow-400: #ffdd44;
   --green-700: #225522;
   --green-600: #44aa44;
@@ -145,6 +146,8 @@
   /* Entrée en combat de l'Aventure (plan 258) : flash des sauvages, volet noir. */
   --color-encounter-flash: var(--gray-100);
   --color-encounter-wipe: var(--gray-1000);
+  /* Barre d'XP du panneau de fin de l'Aventure (plan 258). */
+  --color-xp-fill: var(--blue-400);
 
   /* Sémantiques — boutons */
   --color-btn-bg: var(--blue-600);
@@ -251,6 +254,7 @@
   /* Durées animation */
   --duration-fast: 0.15s;
   --duration-base: 0.3s;
+  --duration-xp-fill: 0.9s;
 }
 
 /*

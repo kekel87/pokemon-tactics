@@ -67,6 +67,22 @@ export interface DirectorHost {
 
 const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
 
+/**
+ * Ce que le panneau de fin du combat a déjà montré (plan 258) : l'XP, les niveaux, les capacités
+ * apprises et l'argent. Un combat fui ou quitté n'a pas eu de panneau, la carte raconte tout.
+ */
+function shownOnPanel(outcome: AdventureBattleOutcome, line: OutcomeLine): boolean {
+  if (outcome.fled || outcome.quit) {
+    return false;
+  }
+  return (
+    line.kind === "experience" ||
+    line.kind === "level" ||
+    line.kind === "learned" ||
+    line.kind === "money"
+  );
+}
+
 /** La carte d'un starter : son portrait, son nom et ses types. */
 function starterCard(species: string): ChoiceCard {
   const types = document.createElement("span");
@@ -193,6 +209,9 @@ export class AdventureDirector {
         await dialogue.say(this.narration(outcome.won ? "outcome.won" : "outcome.lost"));
       }
       for (const line of lines) {
+        if (shownOnPanel(outcome, line)) {
+          continue;
+        }
         if (line.kind === "wantsToLearn") {
           await this.chooseForgotten(line.uid, line.species, line.moveId);
         } else {

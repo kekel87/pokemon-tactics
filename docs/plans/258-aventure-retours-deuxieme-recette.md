@@ -67,6 +67,14 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
    flash ou le garde. La chance de capture s'affiche en pourcentage au-dessus du sauvage visé, à la place
    de l'estimation de dégâts.
 
+7. Lot F : le panneau de fin montre l'XP, l'argent, et pour chaque Pokémon debout sa barre d'XP qui se
+   remplit, ses niveaux pris, les capacités apprises et celles qu'il veut apprendre. Le choix de la
+   capacité à oublier et les évolutions restent sur la carte, juste après (un panneau qui demande un
+   choix par Pokémon serait plus lourd que le dialogue existant). Les CT n'existent pas encore : rien
+   à remplacer de ce côté.
+8. Lot E, vu en jeu : le texte « La ball a lâché ! » partait avant le lancer ; il part maintenant une
+   fois la ball disparue.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
@@ -84,3 +92,7 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
 - Lot E fait : `BALL_RANGE` à 3 (testé), `ballCaptureChance` exporté du core (testé), `throwBall` du port
   `BoardView` et de la scène Babylon (arc, secousses), lancer et chance de capture dans l'orchestrateur
   (deux tests).
+- Lot F fait : `buildOutcomeRewards` (testé) applique le bilan à une copie de la sauvegarde au moment de
+  la victoire, `BattleOutcomeRewards` du port, bloc des gains dans `battle-chrome.ts` ; la carte ne
+  répète plus l'XP, les niveaux, les capacités apprises ni l'argent. Vu sur une page d'aperçu à 1280 et
+  568 de large, pas encore dans un vrai combat gagné.

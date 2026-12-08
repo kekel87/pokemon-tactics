@@ -255,6 +255,12 @@ export interface Translations {
   "battle.miss": string;
   "battle.immune": string;
   "battle.captureChance": string;
+  "battle.rewardExperience": string;
+  "battle.rewardMoney": string;
+  "battle.rewardLevel": string;
+  "battle.rewardLevelUp": string;
+  "battle.rewardLearned": string;
+  "battle.rewardWantsToLearn": string;
   "battle.fall": string;
   "battle.cured": string;
   "battle.captured": string;
