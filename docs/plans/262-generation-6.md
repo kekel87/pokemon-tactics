@@ -362,3 +362,4 @@ du worktree : 5243. Les talents d'un autre emplacement (lot D) se testent en san
   `plan-262-lot-f.integration.test.ts` (6). Leurs icônes sont entrées dans le paquet dès le lot A
   (`pack-sprites` exige les icônes de tous les objets de l'énumération).
 - Un commit WIP et un `/ci-gate fast` vert par lot (A et B ensemble, leurs espèces dépendant des talents).
+- `/ci-gate full` vert en fin de 6G (6148 unitaires, 822 intégration, 23 scénarios, 675 e2e).
