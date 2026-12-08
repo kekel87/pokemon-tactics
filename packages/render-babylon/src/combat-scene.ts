@@ -193,23 +193,6 @@ const DIRECTION_NEIGHBOR: Readonly<Record<Direction, { dx: number; dy: number }>
 };
 
 /**
- * Production combat-scene renderer (Jalon 3a): a Tiled map extruded to 3D with
- * stacked elevation layers, PMD directional billboards placed on it, and a
- * dimetric orthographic camera that snaps between the 4 iso views (rotation driven
- * by the app-side input layer, plan 184).
- * Sprites render in group 2 (after terrain group 0 and X-ray silhouettes group 1,
- * depth buffer kept) with `SpriteDepthPlugin` flattening each to its foot depth, so
- * taller terrain in front occludes it without the upright plane self-clipping into
- * its tile — and a Pokémon behind another is occluded normally, never X-rayed.
- *
- * This is the parity scene. The DOM HUD (HP bars, InfoPanel) and scene FSM are
- * wired at Jalon 4.
- */
-/**
- * Fait monter (ease-out cubique) puis s'effacer un élément flottant, et le libère : piloté par la
- * boucle de rendu, pour qu'une scène détruite en plein vol le libère aussi.
- */
-/**
  * Une ball en vol (plan 258) : arc parabolique de la main du dresseur jusqu'au sol devant le sauvage,
  * puis des secousses latérales à la demande, dans l'axe de l'écran.
  */
@@ -287,6 +270,10 @@ function throwBall(
   };
 }
 
+/**
+ * Fait monter (ease-out cubique) puis s'effacer un élément flottant, et le libère : piloté par la
+ * boucle de rendu, pour qu'une scène détruite en plein vol le libère aussi.
+ */
 function floatAway(
   scene: Scene,
   plane: { mesh: Mesh; material: { alpha: number }; dispose(): void },
@@ -324,6 +311,19 @@ function floatAway(
   disposeObserver = scene.onDisposeObservable.add(finish);
 }
 
+/**
+ * Production combat-scene renderer (Jalon 3a): a Tiled map extruded to 3D with
+ * stacked elevation layers, PMD directional billboards placed on it, and a
+ * dimetric orthographic camera that snaps between the 4 iso views (rotation driven
+ * by the app-side input layer, plan 184).
+ * Sprites render in group 2 (after terrain group 0 and X-ray silhouettes group 1,
+ * depth buffer kept) with `SpriteDepthPlugin` flattening each to its foot depth, so
+ * taller terrain in front occludes it without the upright plane self-clipping into
+ * its tile — and a Pokémon behind another is occluded normally, never X-rayed.
+ *
+ * This is the parity scene. The DOM HUD (HP bars, InfoPanel) and scene FSM are
+ * wired at Jalon 4.
+ */
 export function createCombatScene(options: CombatSceneOptions): CombatScene {
   const {
     canvas,

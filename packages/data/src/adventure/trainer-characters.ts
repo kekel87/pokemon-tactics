@@ -74,16 +74,16 @@ const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
 /** Champions et Conseil des 4 : le personnage se lit dans l'id (`leader-misty`, `elite-four-lance`). */
 const PERSON_PREFIXES = ["leader-", "elite-four-"] as const;
 
+/** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
+export function personIdOf(trainerId: string): string | null {
+  const prefix = PERSON_PREFIXES.find((entry) => trainerId.startsWith(entry));
+  return prefix === undefined ? null : trainerId.slice(prefix.length);
+}
+
 /** Personnage d'un dresseur de la campagne, par classe ; champions et Conseil par leur id. */
 export function trainerCharacterFor(classId: string, trainerId: string): TrainerCharacter {
-  const prefix = PERSON_PREFIXES.find((entry) => trainerId.startsWith(entry));
-  if (prefix !== undefined) {
-    const person = CHARACTERS_BY_ID.get(trainerId.slice(prefix.length));
-    if (person !== undefined) {
-      return person;
-    }
-  }
-  return CHARACTERS_BY_ID.get(classId) ?? TRAINER_CHARACTERS.youngster;
+  const person = CHARACTERS_BY_ID.get(personIdOf(trainerId) ?? "");
+  return person ?? CHARACTERS_BY_ID.get(classId) ?? TRAINER_CHARACTERS.youngster;
 }
 
 export const TRAINER_DEFINITION_PREFIX = "trainer-";

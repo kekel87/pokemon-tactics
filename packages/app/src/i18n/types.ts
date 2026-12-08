@@ -20,6 +20,8 @@ export interface Translations {
   "item.bagEmpty": string;
   "adventureItem.poke-ball": string;
   "adventureItem.great-ball": string;
+  "adventureItem.ultra-ball": string;
+  "adventureItem.master-ball": string;
   "adventureItem.potion": string;
   "adventureItem.super-potion": string;
   "adventureItem.antidote": string;
@@ -396,8 +398,6 @@ export interface Translations {
   "worldMap.caveFloor": string;
   "worldMap.siteFloor": string;
   "worldMap.goHere": string;
-  "worldMap.pokemonCenter": string;
-  "worldMap.shop": string;
   "worldMap.searchPokemon": string;
   "worldMap.fish": string;
   "worldMap.close": string;

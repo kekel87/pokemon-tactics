@@ -176,14 +176,6 @@ function definitionIdOf(pokemonId: string): string {
 }
 
 /**
- * Interactive placement phase on the Babylon combat scene (plan 120 step 6) —
- * DOM/Babylon port of the GameController `placement`/`placement_direction`
- * states. Drives the core `PlacementPhase` (alternating turns): humans pick a
- * roster Pokemon, click a spawn tile, choose a facing; AI players auto-place.
- * Escape undoes the last placement. Billboards stay on the field after
- * completion — the battle loop takes over at step 7.
- */
-/**
  * Identifiants d'instance d'une équipe. Une espèce présente deux fois (sauvages, équipe d'Aventure,
  * plan 255) prend le segment de membre que `createBattleFromPlacements` sait déjà lire ; les autres
  * gardent leur id d'avant.
@@ -196,6 +188,14 @@ export function combatInstanceIds(teamIndex: number, definitionIds: readonly str
   );
 }
 
+/**
+ * Interactive placement phase on the Babylon combat scene (plan 120 step 6) —
+ * DOM/Babylon port of the GameController `placement`/`placement_direction`
+ * states. Drives the core `PlacementPhase` (alternating turns): humans pick a
+ * roster Pokemon, click a spawn tile, choose a facing; AI players auto-place.
+ * Escape undoes the last placement. Billboards stay on the field after
+ * completion — the battle loop takes over at step 7.
+ */
 export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow {
   const { combat, map, format, teams, host, onComplete } = options;
   const openCombatMenu = options.openCombatMenu;

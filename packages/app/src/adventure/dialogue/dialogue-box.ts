@@ -67,10 +67,6 @@ export class DialogueBox {
     void trainerPortraits.load().catch(() => undefined);
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
-  }
-
   async say(line: DialogueLine): Promise<void> {
     await this.show(line);
     await new Promise<void>((resolve) => {

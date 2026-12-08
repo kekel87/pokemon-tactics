@@ -1,6 +1,5 @@
 interface SheetManifest {
   frames: Record<string, { x: number; y: number; w: number; h: number }>;
-  credits?: Record<string, string>;
 }
 
 /**
@@ -32,10 +31,6 @@ export class SpriteSheet {
       this.image = image;
     });
     return this.loading;
-  }
-
-  credit(id: string): string | undefined {
-    return this.manifest?.credits?.[id];
   }
 
   /** Data URL de l'image `id` ; `null` tant que la planche n'est pas chargée ou si l'id manque. */

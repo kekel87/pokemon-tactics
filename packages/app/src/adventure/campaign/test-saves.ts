@@ -342,7 +342,6 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
     save.team.push(
       createOwnedPokemon(save, evolvedAt(species, member.level), member.level, fixedNature),
     );
-    save.nextUid++;
   }
   if (checkpoint.parcelDelivered) {
     save.flags.push(Flag.ParcelReceived, Flag.ParcelDelivered);

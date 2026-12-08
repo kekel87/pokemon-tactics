@@ -1,3 +1,4 @@
+import { personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
 
 /**
@@ -163,7 +164,6 @@ const FR = {
   "rival.lost": "Ha ! Comme d'habitude, je suis le plus fort.",
   "badge.got": "Tu obtiens le {badge} !",
   "gym.trainer": "Avant de défier le champion, il faudra battre ses élèves !",
-  "gym.done": "Tu as déjà battu le champion de cette Arène.",
   "nurse.heal":
     "Bienvenue au Centre Pokémon ! Nous allons soigner tes Pokémon… Voilà, ils sont en pleine forme !",
   "mom.heal": "Tu as l'air fatigué. Repose-toi un peu… Tes Pokémon sont en pleine forme !",
@@ -207,7 +207,6 @@ const FR = {
   "panel.close": "Fermer",
   "panel.money": "Argent : {amount} ₽",
   "panel.pokedex": "Pokédex : {seen} vus, {caught} capturés sur {total}",
-  "panel.badges": "Badges : {count}",
   "panel.toTeam": "Dans l'équipe",
   "panel.toBox": "Au PC",
   "panel.box": "PC",
@@ -401,7 +400,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "rival.lost": "Ha! As usual, I'm the strongest.",
   "badge.got": "You obtained the {badge}!",
   "gym.trainer": "Before facing the Leader, you'll have to beat the Gym trainers!",
-  "gym.done": "You already beat this Gym's Leader.",
   "nurse.heal":
     "Welcome to the Pokémon Center! We'll restore your Pokémon… There, they're fighting fit!",
   "mom.heal": "You look tired. Take a rest… Your Pokémon are fighting fit!",
@@ -445,7 +443,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "panel.close": "Close",
   "panel.money": "Money: {amount} ₽",
   "panel.pokedex": "Pokédex: {seen} seen, {caught} caught out of {total}",
-  "panel.badges": "Badges: {count}",
   "panel.toTeam": "To team",
   "panel.toBox": "To PC",
   "panel.box": "PC",
@@ -556,11 +553,9 @@ export function badgeName(badgeId: string): string {
 }
 
 /** Champions et Conseil des 4 : la personne se lit dans l'id (`leader-misty`, `elite-four-lance`). */
-const PERSON_PREFIXES = ["leader-", "elite-four-"] as const;
-
 /** La réplique d'un champion ou d'un membre du Conseil, avant (`intro`) ou après sa défaite (`won`). */
 export function leaderLine(trainerId: string, part: "intro" | "won"): string | null {
-  const prefix = PERSON_PREFIXES.find((entry) => trainerId.startsWith(entry));
-  const key = prefix === undefined ? "" : `leader.${trainerId.slice(prefix.length)}.${part}`;
+  const person = personIdOf(trainerId);
+  const key = person === null ? "" : `leader.${person}.${part}`;
   return isStoryKey(key) ? story(key) : null;
 }

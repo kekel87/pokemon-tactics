@@ -18,7 +18,6 @@ export async function playEncounterIntro(
   const overlay = document.createElement("div");
   overlay.className = "adv-encounter";
   overlay.dataset.testid = "adventure-encounter";
-  overlay.dataset.kind = kind;
   const flash = document.createElement("div");
   flash.className = "adv-encounter-flash";
   const bars = (["top", "bottom"] as const).map((side) => {

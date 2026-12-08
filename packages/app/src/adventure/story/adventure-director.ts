@@ -27,7 +27,7 @@ import {
   type OutcomeLine,
   trainerById,
 } from "../campaign/adventure-combat";
-import { createOwnedPokemon } from "../campaign/adventure-save";
+import { createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
 import {
   addItem,
   hasFlag,
@@ -110,13 +110,13 @@ export function shopItemsAt(townId: string): readonly AdventureItemId[] {
   return items;
 }
 
-/** Ce que le directeur demande à l'écran de carte. */
 /** Ce que le directeur demande à la boîte de dialogue. */
 export type DirectorDialogue = Pick<
   DialogueBox,
   "say" | "sayAll" | "choose" | "chooseCard" | "ask" | "close"
 >;
 
+/** Ce que le directeur demande à l'écran de carte. */
 export interface DirectorHost {
   readonly dialogue: DirectorDialogue;
   /** La couche où se joue la séquence d'évolution. */
@@ -226,7 +226,6 @@ export class AdventureDirector {
       const starter = STARTERS[index] ?? STARTERS[0];
       save = updateAdventure((draft) => {
         draft.team.push(createOwnedPokemon(draft, starter, 5));
-        draft.nextUid++;
         setFlag(draft, starterFlag(starter));
       });
       await dialogue.say(this.oak("oak.confirm", { pokemon: pokemonName(starter) }));
@@ -383,11 +382,11 @@ export class AdventureDirector {
       return;
     }
     const trainer = trainerById(trainerId);
-    if (trainer?.kind === "champion") {
+    if (trainer.kind === "champion") {
       await dialogue.say(this.blue(won ? "champion.won" : "rival.lost"));
-    } else if (trainer?.kind === "rival") {
+    } else if (trainer.kind === "rival") {
       await dialogue.say(this.blue(won ? "rival.won" : "rival.lost"));
-    } else if (won && trainer !== undefined) {
+    } else if (won) {
       const line = leaderLine(trainerId, "won");
       if (line !== null) {
         await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
@@ -698,10 +697,7 @@ export class AdventureDirector {
       }
       let toBox = false;
       updateAdventure((draft) => {
-        const owned = createOwnedPokemon(draft, species, gift.level);
-        draft.nextUid++;
-        toBox = draft.team.length >= 6;
-        (toBox ? draft.box : draft.team).push(owned);
+        toBox = receivePokemon(draft, createOwnedPokemon(draft, species, gift.level));
         setFlag(draft, giftFlag(gift));
       });
       await this.host.dialogue.say(

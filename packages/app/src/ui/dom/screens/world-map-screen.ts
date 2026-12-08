@@ -268,16 +268,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         if (items.length > 0) {
           return items;
         }
-        switch (node.kind) {
-          case WorldMapNodeKind.Town:
-            items.push({ label: t("worldMap.pokemonCenter") }, { label: t("worldMap.shop") });
-            break;
-          case WorldMapNodeKind.Place:
-            items.push({ label: exploreLabel(node.style) });
-            break;
-          case WorldMapNodeKind.Step:
-            items.push({ label: node.water ? t("worldMap.fish") : t("worldMap.searchPokemon") });
-            break;
+        // Une ville a toujours au moins son Centre ou sa maison : seuls un lieu ou une étape arrivent ici.
+        if (node.kind === WorldMapNodeKind.Place) {
+          items.push({ label: exploreLabel(node.style) });
+        } else if (node.kind === WorldMapNodeKind.Step) {
+          items.push({ label: node.water ? t("worldMap.fish") : t("worldMap.searchPokemon") });
         }
         return items;
       };

@@ -20,12 +20,12 @@ function bagOf(state: BattleState, playerId: string): Partial<Record<AdventureIt
   return state.adventure?.bags[playerId] ?? {};
 }
 
-/** Un objet de soin ou de statut sert-il à cette cible ? */
 /** Pokémon debout qui compte pour son camp : un dresseur (plan 255) ne fait ni gagner ni perdre. */
 export function countsForSide(pokemon: PokemonInstance): boolean {
   return pokemon.currentHp > 0 && pokemon.isTrainer !== true;
 }
 
+/** Un objet de soin ou de statut sert-il à cette cible ? */
 export function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
   const effect = ADVENTURE_ITEMS[itemId].effect;
   if (target.currentHp <= 0) {

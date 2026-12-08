@@ -19,13 +19,17 @@ import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
-import { KANTO_POKEDEX_SIZE, maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
+import {
+  ADVENTURE_TEAM_SIZE,
+  KANTO_POKEDEX_SIZE,
+  maxHpOf,
+  type OwnedPokemon,
+} from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { badgeName, itemName, story } from "./story-text";
-
-const TEAM_SIZE = 6;
+import { BADGE_OF_LEADER } from "./storyline";
 
 /** Ce que le menu de la carte fait hors des panneaux. */
 export interface MenuActions {
@@ -115,7 +119,7 @@ export class AdventurePanels {
             }
           }),
         );
-        toTeam.disabled = save.team.length >= TEAM_SIZE;
+        toTeam.disabled = save.team.length >= ADVENTURE_TEAM_SIZE;
         boxGrid.append(pokemonCard(pokemon, [toTeam]));
       });
       return nodes;
@@ -282,16 +286,7 @@ function swap<T>(list: T[], a: number, b: number): void {
 }
 
 /** Les huit badges de Kanto ; ceux qui manquent restent en creux. */
-const KANTO_BADGES = [
-  "boulder-badge",
-  "cascade-badge",
-  "thunder-badge",
-  "rainbow-badge",
-  "soul-badge",
-  "marsh-badge",
-  "volcano-badge",
-  "earth-badge",
-] as const;
+const KANTO_BADGES = Object.values(BADGE_OF_LEADER);
 
 function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTMLElement {
   const card = el("div", "adv-card");

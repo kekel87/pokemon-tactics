@@ -117,7 +117,17 @@ export function startingMoves(species: string, level: number): string[] {
   return [first?.moveId ?? "tackle"];
 }
 
-/** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises. */
+/** Une équipe d'Aventure : six Pokémon, les autres vont au PC. */
+export const ADVENTURE_TEAM_SIZE = 6;
+
+/** Range un Pokémon reçu (capture, don) : dans l'équipe, au PC si elle est pleine. Vrai s'il part au PC. */
+export function receivePokemon(save: AdventureSave, pokemon: OwnedPokemon): boolean {
+  const toBox = save.team.length >= ADVENTURE_TEAM_SIZE;
+  (toBox ? save.box : save.team).push(pokemon);
+  return toBox;
+}
+
+/** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises ; consomme un `uid`. */
 export function createOwnedPokemon(
   save: Pick<AdventureSave, "nextUid">,
   species: string,
@@ -136,6 +146,7 @@ export function createOwnedPokemon(
     nature,
   };
   owned.currentHp = maxHpOf(owned);
+  save.nextUid++;
   return owned;
 }
 
@@ -244,10 +255,6 @@ export function writeAdventureSave(save: AdventureSave): void {
     // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
     console.error("adventure save failed", error);
   }
-}
-
-export function clearAdventureSave(): void {
-  localStorage.removeItem(STORAGE_KEY);
 }
 
 /** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */

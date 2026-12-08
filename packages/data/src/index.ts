@@ -18,6 +18,7 @@ export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
 export {
   allTrainerDefinitions,
+  personIdOf,
   TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
   type TrainerCharacter,

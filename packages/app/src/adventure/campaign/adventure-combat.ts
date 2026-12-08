@@ -39,6 +39,7 @@ import {
   maxHpOf,
   type OwnedPokemon,
   randomNature,
+  receivePokemon,
   registerSeen,
   startingMoves,
 } from "./adventure-save";
@@ -312,8 +313,7 @@ const MAJOR_TRAINER_KINDS: ReadonlySet<string> = new Set(["gym-leader", "elite-f
 export function victoryMusicOf(context: AdventureCombatContext): string {
   const encounter = context.encounter;
   const major =
-    encounter.kind === "trainer" &&
-    MAJOR_TRAINER_KINDS.has(trainerById(encounter.trainerId)?.kind ?? "");
+    encounter.kind === "trainer" && MAJOR_TRAINER_KINDS.has(trainerById(encounter.trainerId).kind);
   return major ? "bw-victory-gym" : "bw-victory-trainer";
 }
 
@@ -442,13 +442,10 @@ export function applyAdventureOutcome(
 
   for (const captured of outcome.captured) {
     const owned = createOwnedPokemon(save, captured.species, captured.level);
-    save.nextUid++;
     owned.currentHp = Math.max(1, captured.currentHp);
     owned.moveIds = [...captured.moveIds];
     owned.nature = captured.nature;
-    const toBox = save.team.length >= 6;
-    (toBox ? save.box : save.team).push(owned);
-    lines.push({ kind: "captured", species: captured.species, toBox });
+    lines.push({ kind: "captured", species: captured.species, toBox: receivePokemon(save, owned) });
   }
 
   if (outcome.fled) {
