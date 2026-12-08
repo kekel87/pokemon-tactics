@@ -17,16 +17,16 @@ Michaël ».
 
 | Fonction de Rouge Feu | Adaptation proposée | Priorité |
 |---|---|---|
-| Arènes, badges | Élèves puis champion par l'action « Arène » (existant), 3 élèves | Faite par les données, trame ici |
-| Rival | Combats aux étapes de la trame, équipe selon le starter (existant) | Ici |
-| Team Rocket (Mont Sélénite, Repaire, Tour, Sylphe) | Lieux à étapes : une file de sbires puis le boss, par une action du lieu | Ici |
-| CS hors combat (Coupe, Surf, Force, Flash, Vol) | Objets clés qui ouvrent un verrou de la carte, avec le badge du jeu ; aucune capacité à sacrifier | Ici, sauf Flash et Vol |
-| Objets clés (Passe Bateau, Scope Sylphe, Pokéflûte, Clé Secrète, Dent d'Or) | Objets clés de la trame, rangés dans le Sac | Ici |
+| Arènes, badges | Élèves puis champion par l'action « Arène » (existant), 3 élèves | Fait |
+| Rival | Combats aux étapes de la trame, équipe selon le starter (existant) | Fait |
+| Team Rocket (Mont Sélénite, Repaire, Tour, Sylphe) | Lieux à étapes : une file de sbires puis le boss, par une action du lieu | Fait |
+| CS hors combat (Coupe, Surf, Force, Flash, Vol) | Objets clés qui ouvrent un verrou de la carte, avec le badge du jeu ; aucune capacité à sacrifier | Fait, sauf Flash et Vol |
+| Objets clés (Passe Bateau, Scope Sylphe, Pokéflûte, Clé Secrète, Dent d'Or) | Objets clés de la trame, rangés dans le Sac | Fait |
 | Ronflex qui bloque la route | Verrou des routes 12 et 16 ; la Pokéflûte le réveille au départ de Red, puis il se bat en sauvage, niveau 30 | Fait |
 | Pierres d'évolution, échange | Pierres et Fil de Liaison vendus à Céladopole, donnés depuis le Sac | Faite |
-| Ligue, Hall d'Honneur | Les 4 puis le Maître d'affilée, défaite = tout recommencer ; Hall d'Honneur en fin | Ici |
-| Légendaires (Artikodin, Électhor, Sulfura, Mewtwo) | Sauvage seul, niveau du jeu, une seule chance par lieu | Ici |
-| Mew | Pas dans le jeu de base sans événement | À valider |
+| Ligue, Hall d'Honneur | Les 4 puis le Maître d'affilée, défaite = tout recommencer ; Hall d'Honneur en fin | Fait |
+| Légendaires (Artikodin, Électhor, Sulfura, Mewtwo) | Sauvage seul, niveau du jeu, une seule chance par lieu | Fait |
+| Mew | Pas dans le jeu de base sans événement ; mis au Manoir après la Ligue | Fait, à valider |
 | Pokédex vus / capturés | Ligne dans le Sac ; vu = croisé en combat, capturé = possédé un jour (évolutions comprises) | Fait |
 | PC de Léo, boîtes | Le PC existe (une boîte) ; plusieurs boîtes quand l'équipe le demandera | Plus tard |
 | Centre, Boutique | Existent ; Céladopole vend en plus pierres et Fil de Liaison | Faite |
