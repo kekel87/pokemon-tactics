@@ -74,6 +74,10 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
    à remplacer de ce côté.
 8. Lot E, vu en jeu : le texte « La ball a lâché ! » partait avant le lancer ; il part maintenant une
    fois la ball disparue.
+9. Lot B, affichage : Équipe en cartes (types, PV en vert, jaune, rouge, fine barre d'XP, capacités
+   colorées par type), Sac rangé en Soins, Poké Balls, Objets rares, avec l'effet de chaque objet, et
+   une rangée des huit badges de Kanto, en creux tant qu'ils manquent. Le retour ne disait pas quoi
+   revoir : c'est une proposition.
 
 ## À recetter
 
@@ -96,6 +100,8 @@ Aventure.
 7. Capture : sur la Route 1 avec des Poké Balls (en acheter à Jadielle sur `colis-livre`) : en visant, le
    pourcentage au-dessus du sauvage ; portée 3 cases ; la ball part de la main de Red en arc, avale le
    sauvage, tremble, puis « La ball a lâché ! » ou « Capturé ! » une fois retombée.
+9. Équipe et Sac : `?aventure=1&sauvegarde=azuria`, Menu, Équipe puis Sac : cartes en deux colonnes,
+   survol de la barre d'XP (XP avant le niveau suivant), badges en rangée.
 8. Objet : Potion sur un allié blessé : Red se tourne vers lui, fait son geste, l'icône monte au-dessus.
 
 ## Avancement
@@ -119,3 +125,4 @@ Aventure.
   la victoire, `BattleOutcomeRewards` du port, bloc des gains dans `battle-chrome.ts` ; la carte ne
   répète plus l'XP, les niveaux, les capacités apprises ni l'argent. Vu sur une page d'aperçu à 1280 et
   568 de large, pas encore dans un vrai combat gagné.
+- Lot B, affichage d'Équipe et de Sac refait (proposition, « À valider » 9).

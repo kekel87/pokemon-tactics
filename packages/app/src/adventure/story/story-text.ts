@@ -104,6 +104,14 @@ const FR = {
   "panel.level": "N. {level}",
   "panel.buy": "Acheter ({price} ₽)",
   "panel.keyItems": "Objets rares",
+  "panel.healItems": "Soins",
+  "panel.balls": "Poké Balls",
+  "panel.badgeCase": "Badges",
+  "panel.heals": "Rend {hp} PV",
+  "panel.curesPoison": "Soigne le poison",
+  "panel.catchRate": "Capture ×{bonus}",
+  "panel.fainted": "K.O.",
+  "panel.toNext": "{amount} XP avant le niveau suivant",
   "adventure.continue": "Continuer",
   "adventure.newConfirm": "Nouvelle partie (efface la sauvegarde)",
   "adventure.import": "Importer une sauvegarde",
@@ -120,6 +128,12 @@ const FR = {
   "item.pokedex": "Pokédex",
   "badge.boulder-badge": "Badge Roche",
   "badge.cascade-badge": "Badge Cascade",
+  "badge.thunder-badge": "Badge Foudre",
+  "badge.rainbow-badge": "Badge Prisme",
+  "badge.soul-badge": "Badge Âme",
+  "badge.marsh-badge": "Badge Marais",
+  "badge.volcano-badge": "Badge Volcan",
+  "badge.earth-badge": "Badge Terre",
 } as const;
 
 export type StoryKey = keyof typeof FR;
@@ -217,6 +231,14 @@ const EN: Partial<Record<StoryKey, string>> = {
   "panel.level": "Lv. {level}",
   "panel.buy": "Buy ({price} ₽)",
   "panel.keyItems": "Key items",
+  "panel.healItems": "Medicine",
+  "panel.balls": "Poké Balls",
+  "panel.badgeCase": "Badges",
+  "panel.heals": "Restores {hp} HP",
+  "panel.curesPoison": "Cures poison",
+  "panel.catchRate": "Catch ×{bonus}",
+  "panel.fainted": "Fainted",
+  "panel.toNext": "{amount} XP to the next level",
   "adventure.continue": "Continue",
   "adventure.newConfirm": "New game (erases the save)",
   "adventure.import": "Import a save",
@@ -233,6 +255,12 @@ const EN: Partial<Record<StoryKey, string>> = {
   "item.pokedex": "Pokédex",
   "badge.boulder-badge": "Boulder Badge",
   "badge.cascade-badge": "Cascade Badge",
+  "badge.thunder-badge": "Thunder Badge",
+  "badge.rainbow-badge": "Rainbow Badge",
+  "badge.soul-badge": "Soul Badge",
+  "badge.marsh-badge": "Marsh Badge",
+  "badge.volcano-badge": "Volcano Badge",
+  "badge.earth-badge": "Earth Badge",
 };
 
 const ES: Partial<Record<StoryKey, string>> = {
@@ -258,6 +286,12 @@ const ES: Partial<Record<StoryKey, string>> = {
   "item.antidote": "Antídoto",
   "badge.boulder-badge": "Medalla Roca",
   "badge.cascade-badge": "Medalla Cascada",
+  "badge.thunder-badge": "Medalla Trueno",
+  "badge.rainbow-badge": "Medalla Arcoíris",
+  "badge.soul-badge": "Medalla Alma",
+  "badge.marsh-badge": "Medalla Pantano",
+  "badge.volcano-badge": "Medalla Volcán",
+  "badge.earth-badge": "Medalla Tierra",
 };
 
 export function story(key: StoryKey, params: Record<string, string | number> = {}): string {

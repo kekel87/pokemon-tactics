@@ -1,10 +1,26 @@
-import { ADVENTURE_ITEMS, type AdventureItemId, isAdventureItemId } from "@pokemon-tactic/core";
-import { getMoveName, getPokemonName } from "@pokemon-tactic/data";
+import {
+  ADVENTURE_ITEMS,
+  type AdventureItemEffect,
+  type AdventureItemId,
+  experienceForLevel,
+  isAdventureItemId,
+  MAX_LEVEL,
+} from "@pokemon-tactic/core";
+import {
+  adventureSpecies,
+  getMoveName,
+  getPokemonName,
+  getTypeName,
+  loadData,
+} from "@pokemon-tactic/data";
+import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
+import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
 import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { experienceProgress } from "../campaign/outcome-rewards";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { badgeName, itemName, story } from "./story-text";
 
@@ -49,6 +65,8 @@ export class AdventurePanels {
     this.show(() => {
       const save = requireAdventure();
       const nodes: HTMLElement[] = [this.title(story("menu.team"))];
+      const teamGrid = el("div", "adv-team");
+      nodes.push(teamGrid);
       save.team.forEach((pokemon, index) => {
         const actions: HTMLButtonElement[] = [];
         if (index > 0) {
@@ -71,14 +89,14 @@ export class AdventurePanels {
             ),
           );
         }
-        nodes.push(pokemonRow(pokemon, actions));
+        teamGrid.append(pokemonCard(pokemon, actions));
       });
-      const boxTitle = el("h2");
-      boxTitle.textContent = story("panel.box");
-      nodes.push(boxTitle);
+      nodes.push(this.subtitle(story("panel.box")));
       if (save.box.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
+      const boxGrid = el("div", "adv-team");
+      nodes.push(boxGrid);
       save.box.forEach((pokemon, index) => {
         const toTeam = this.button(story("panel.toTeam"), () =>
           this.change((draft) => {
@@ -89,7 +107,7 @@ export class AdventurePanels {
           }),
         );
         toTeam.disabled = save.team.length >= TEAM_SIZE;
-        nodes.push(pokemonRow(pokemon, [toTeam]));
+        boxGrid.append(pokemonCard(pokemon, [toTeam]));
       });
       return nodes;
     });
@@ -100,31 +118,36 @@ export class AdventurePanels {
       const save = requireAdventure();
       const nodes: HTMLElement[] = [
         this.title(story("menu.bag")),
-        this.note(
-          `${story("panel.money", { amount: save.money })} · ${story("panel.badges", { count: save.badges.length })}`,
-        ),
+        this.note(story("panel.money", { amount: save.money })),
       ];
       const owned = Object.entries(save.bag).filter(
         (entry): entry is [AdventureItemId, number] =>
           isAdventureItemId(entry[0]) && (entry[1] ?? 0) > 0,
       );
-      if (owned.length === 0) {
+      if (owned.length === 0 && save.keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
-      for (const [itemId, count] of owned) {
-        nodes.push(itemRow(itemId, `× ${count}`, []));
+      const sections: readonly [string, (effect: AdventureItemEffect) => boolean][] = [
+        [story("panel.healItems"), (effect) => effect.kind !== "ball"],
+        [story("panel.balls"), (effect) => effect.kind === "ball"],
+      ];
+      for (const [title, belongs] of sections) {
+        const items = owned.filter(([itemId]) => belongs(ADVENTURE_ITEMS[itemId].effect));
+        if (items.length > 0) {
+          nodes.push(this.subtitle(title));
+          for (const [itemId, count] of items) {
+            nodes.push(itemRow(itemId, `× ${count}`, []));
+          }
+        }
       }
-      if (save.keyItems.length > 0 || save.badges.length > 0) {
-        const keyTitle = el("h2");
-        keyTitle.textContent = story("panel.keyItems");
-        nodes.push(keyTitle);
+      if (save.keyItems.length > 0) {
+        nodes.push(this.subtitle(story("panel.keyItems")));
         for (const key of save.keyItems) {
-          nodes.push(itemRow(key, "", []));
-        }
-        for (const badge of save.badges) {
-          nodes.push(iconRow(badge, badgeName(badge), "", []));
+          nodes.push(iconRow(key, itemName(key), "", []));
         }
       }
+      nodes.push(this.subtitle(story("panel.badgeCase")));
+      nodes.push(badgeCase(save.badges));
       return nodes;
     });
   }
@@ -177,6 +200,12 @@ export class AdventurePanels {
     return node;
   }
 
+  private subtitle(text: string): HTMLElement {
+    const node = el("h3");
+    node.textContent = text;
+    return node;
+  }
+
   private note(text: string): HTMLElement {
     const node = el("small");
     node.textContent = text;
@@ -201,29 +230,131 @@ function swap<T>(list: T[], a: number, b: number): void {
   }
 }
 
-function pokemonRow(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTMLElement {
-  const row = el("div", "adv-row");
+/** Les huit badges de Kanto ; ceux qui manquent restent en creux. */
+const KANTO_BADGES = [
+  "boulder-badge",
+  "cascade-badge",
+  "thunder-badge",
+  "rainbow-badge",
+  "soul-badge",
+  "marsh-badge",
+  "volcano-badge",
+  "earth-badge",
+] as const;
+
+function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTMLElement {
+  const card = el("div", "adv-card");
+  const maxHp = maxHpOf(pokemon);
+  card.dataset.fainted = String(pokemon.currentHp <= 0);
   const portrait = document.createElement("img");
   portrait.src = getPortraitUrl(pokemon.species);
   portrait.alt = "";
+  const head = el("div", "adv-card-head");
+  const name = el("strong");
+  name.textContent = getPokemonName(pokemon.species, getLanguage());
+  const level = el("span");
+  level.textContent = story("panel.level", { level: pokemon.level });
+  const types = el("span", "adv-types");
+  for (const type of loadData().pokemon.find((entry) => entry.id === pokemon.species)?.types ??
+    []) {
+    types.append(
+      createTypeChip(type, getTypeName(type, getLanguage()), { iconUrl: getTypeIconUrl(type) }),
+    );
+  }
+  head.append(name, level, types);
+
+  const hp = el("div", "adv-meter");
+  const hpBar = gauge("adv-hp", pokemon.currentHp / Math.max(1, maxHp));
+  const ratio = pokemon.currentHp / Math.max(1, maxHp);
+  hpBar.dataset.level = ratio > 0.5 ? "high" : ratio > 0.2 ? "mid" : "low";
+  const hpText = el("small");
+  hpText.textContent =
+    pokemon.currentHp <= 0 ? story("panel.fainted") : `${pokemon.currentHp}/${maxHp}`;
+  hp.append(hpBar, hpText);
+
+  const xpBar = gauge(
+    "adv-xp",
+    experienceProgress(pokemon.species, pokemon.level, pokemon.experience),
+  );
+  if (pokemon.level < MAX_LEVEL) {
+    const next = experienceForLevel(
+      adventureSpecies(pokemon.species).growthRate,
+      pokemon.level + 1,
+    );
+    xpBar.title = story("panel.toNext", { amount: Math.max(0, next - pokemon.experience) });
+  }
+
+  const moves = el("div", "adv-moves");
+  for (const moveId of pokemon.moveIds) {
+    const type = loadData().moves.find((move) => move.id === moveId)?.type;
+    const label = getMoveName(moveId, getLanguage());
+    moves.append(type === undefined ? textChip(label) : createTypeChip(type, label));
+  }
+
   const body = el("div", "adv-grow");
-  const name = el("div");
-  const maxHp = maxHpOf(pokemon);
-  name.textContent = `${getPokemonName(pokemon.species, getLanguage())} · ${story("panel.level", { level: pokemon.level })} · ${pokemon.currentHp}/${maxHp}`;
-  const bar = el("div", "adv-hp");
+  body.append(head, hp, xpBar, moves);
+  const side = el("div", "adv-card-actions");
+  side.append(...actions);
+  card.append(portrait, body, side);
+  return card;
+}
+
+/** Une jauge de 0 à 1 ; la largeur se calcule à l'exécution, impossible à poser en CSS. */
+function gauge(className: string, fraction: number): HTMLElement {
+  const bar = el("div", className);
   const fill = el("span");
-  // Largeur calculée à l'exécution (PV actuels) : impossible à poser en CSS.
-  fill.style.width = `${Math.round((100 * pokemon.currentHp) / Math.max(1, maxHp))}%`;
+  fill.style.width = `${Math.round(100 * Math.min(1, Math.max(0, fraction)))}%`;
   bar.append(fill);
-  const moves = el("small");
-  moves.textContent = pokemon.moveIds.map((id) => getMoveName(id, getLanguage())).join(" · ");
-  body.append(name, bar, moves);
-  row.append(portrait, body, ...actions);
+  return bar;
+}
+
+function textChip(label: string): HTMLElement {
+  const chip = el("span", "type-chip");
+  chip.textContent = label;
+  return chip;
+}
+
+function badgeCase(owned: readonly string[]): HTMLElement {
+  const row = el("div", "adv-badges");
+  for (const badge of KANTO_BADGES) {
+    const slot = el("span", "adv-badge");
+    slot.title = badgeName(badge);
+    slot.dataset.owned = String(owned.includes(badge));
+    const url = adventureItemIcons.url(badge);
+    if (url !== null && owned.includes(badge)) {
+      const icon = document.createElement("img");
+      icon.src = url;
+      icon.alt = badgeName(badge);
+      slot.append(icon);
+    }
+    row.append(slot);
+  }
   return row;
 }
 
-function itemRow(itemId: string, detail: string, actions: readonly HTMLElement[]): HTMLElement {
-  return iconRow(itemId, itemName(itemId), detail, actions);
+function effectText(effect: AdventureItemEffect): string {
+  switch (effect.kind) {
+    case "heal":
+      return story("panel.heals", { hp: effect.hp });
+    case "cure":
+      return story("panel.curesPoison");
+    case "ball":
+      return story("panel.catchRate", { bonus: effect.ballBonus });
+  }
+}
+
+function itemRow(
+  itemId: AdventureItemId,
+  detail: string,
+  actions: readonly HTMLElement[],
+): HTMLElement {
+  return iconRow(
+    itemId,
+    itemName(itemId),
+    detail,
+    actions,
+    effectText(ADVENTURE_ITEMS[itemId].effect),
+  );
 }
 
 function iconRow(
@@ -231,6 +362,7 @@ function iconRow(
   label: string,
   detail: string,
   actions: readonly HTMLElement[],
+  description?: string,
 ): HTMLElement {
   const row = el("div", "adv-row");
   const icon = document.createElement("img");
@@ -243,6 +375,11 @@ function iconRow(
   }
   const body = el("div", "adv-grow");
   body.textContent = label;
+  if (description !== undefined) {
+    const hint = el("small");
+    hint.textContent = description;
+    body.append(el("br"), hint);
+  }
   const count = el("small");
   count.textContent = detail;
   row.append(icon, body, count, ...actions);

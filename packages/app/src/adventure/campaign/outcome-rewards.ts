@@ -5,7 +5,7 @@ import { type AdventureBattleOutcome, applyAdventureOutcome } from "./adventure-
 import type { AdventureSave, OwnedPokemon } from "./adventure-save";
 
 /** La part de la barre d'XP remplie dans le niveau actuel, de 0 à 1 ; pleine au niveau maximal. */
-function progressOf(species: string, level: number, experience: number): number {
+export function experienceProgress(species: string, level: number, experience: number): number {
   if (level >= MAX_LEVEL) {
     return 1;
   }
@@ -42,8 +42,8 @@ export function buildOutcomeRewards(
       definitionId: old.species,
       levelBefore: old.level,
       levelAfter: grown.level,
-      progressBefore: progressOf(old.species, old.level, old.experience),
-      progressAfter: progressOf(grown.species, grown.level, grown.experience),
+      progressBefore: experienceProgress(old.species, old.level, old.experience),
+      progressAfter: experienceProgress(grown.species, grown.level, grown.experience),
       learnedMoves: grown.moveIds.filter((id) => !old.moveIds.includes(id)).map(moveName),
       wantsToLearn: lines.flatMap((line) =>
         line.kind === "wantsToLearn" && line.uid === grown.uid ? [moveName(line.moveId)] : [],
