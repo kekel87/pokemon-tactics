@@ -1,3 +1,4 @@
+import { StatusType } from "../enums/status-type";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
@@ -36,6 +37,15 @@ export function effectiveCritChance(
     return 0;
   }
   if (move.alwaysCrit === true || attacker.guaranteedCritArmed === true) {
+    return 1;
+  }
+  // Cruauté (merciless): every hit on a poisoned target is a crit.
+  if (
+    abilityRegistry?.getForPokemon(attacker)?.critsAgainstPoisoned === true &&
+    defender.statusEffects.some(
+      (status) => status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned,
+    )
+  ) {
     return 1;
   }
   const baseCritStage = move.critRatio ?? 0;

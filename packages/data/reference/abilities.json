@@ -392,14 +392,14 @@
       "es": "Batería"
     },
     "shortDescription": {
-      "en": "Ally Pokémon's moves have their power increased to 1.3×.",
-      "fr": "Augmente la puissance des capacités spéciales des alliés.",
-      "es": "Potencia los ataques especiales de los aliados."
+      "en": "Boosts the special moves of the holder's allies within 2 tiles by 30%.",
+      "fr": "Les capacités spéciales des alliés du porteur à 2 cases ou moins infligent 30 % de dégâts en plus.",
+      "es": "Los movimientos especiales de los aliados del portador a 2 casillas o menos causan un 30 % más de daño."
     },
     "longDescription": {
-      "en": "Ally Pokémon's moves have their power increased to 1.3×.",
-      "fr": "Augmente la puissance des capacités spéciales des alliés.",
-      "es": "Potencia los ataques especiales de los aliados."
+      "en": "Boosts the special moves of the holder's allies within 2 tiles by 30%.",
+      "fr": "Les capacités spéciales des alliés du porteur à 2 cases ou moins infligent 30 % de dégâts en plus.",
+      "es": "Los movimientos especiales de los aliados del portador a 2 casillas o menos causan un 30 % más de daño."
     },
     "flags": {
       "breakable": false,
@@ -1064,14 +1064,14 @@
       "es": "Pareja de Baile"
     },
     "shortDescription": {
-      "en": "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
-      "fr": "Si n’importe quel Pokémon utilise une capacité dansante, le Pokémon utilise immédiatement cette danse lui aussi.",
-      "es": "Puede copiar inmediatamente cualquier movimiento de baile que haya usado otro Pokémon presente en el combate."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
-      "fr": "Si n’importe quel Pokémon utilise une capacité dansante, le Pokémon utilise immédiatement cette danse lui aussi.",
-      "es": "Puede copiar inmediatamente cualquier movimiento de baile que haya usado otro Pokémon presente en el combate."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -1136,14 +1136,14 @@
       "es": "Cuerpo Vívido"
     },
     "shortDescription": {
-      "en": "Opposing Pokémon cannot use priority attacks.",
-      "fr": "L’adversaire est abasourdi par le Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Desconcierta al rival y le impide utilizar movimientos con prioridad en su contra."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When an opposing Pokémon attempts to use a move that targets this Pokémon or an ally, and that move has priority, it will fail.",
-      "fr": "L’adversaire est abasourdi par le Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Desconcierta al rival y le impide utilizar movimientos con prioridad en su contra."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": true,
@@ -1256,14 +1256,14 @@
       "es": "Disfraz"
     },
     "shortDescription": {
-      "en": "Prevents the first instance of battle damage.",
-      "fr": "Le déguisement qui recouvre le corps du Pokémon est capable de le protéger d’une attaque.",
-      "es": "Puede eludir un ataque valiéndose de la tela que le cubre el cuerpo una vez por combate."
+      "en": "The first damaging hit only breaks the disguise and costs the holder 1/8 of its max HP.",
+      "fr": "Le premier coup qui le touche ne fait que briser le déguisement et lui coûte 1/8 de ses PV max.",
+      "es": "El primer golpe solo rompe el disfraz y le cuesta al portador 1/8 de sus PS máximos."
     },
     "longDescription": {
-      "en": "If this Pokémon is in its Disguised Form and takes damage from a move, it switches to its Busted Form and the damage is prevented.  Other effects are not prevented.\n\nThis ability cannot be copied or replaced.  This ability only takes effect for Mimikyu.",
-      "fr": "Le déguisement qui recouvre le corps du Pokémon est capable de le protéger d’une attaque.",
-      "es": "Puede eludir un ataque valiéndose de la tela que le cubre el cuerpo una vez por combate."
+      "en": "The first damaging hit only breaks the disguise and costs the holder 1/8 of its max HP.",
+      "fr": "Le premier coup qui le touche ne fait que briser le déguisement et lui coûte 1/8 de ses PV max.",
+      "es": "El primer golpe solo rompe el disfraz y le cuesta al portador 1/8 de sus PS máximos."
     },
     "flags": {
       "breakable": false,
@@ -1496,14 +1496,14 @@
       "es": "Electrogénesis"
     },
     "shortDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to Electric Terrain.",
-      "fr": "Le Pokémon crée un champ électrifié au moment où il entre au combat.",
-      "es": "Crea un campo eléctrico al entrar en combate."
+      "en": "At the start of battle, creates Electric Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Électrifié autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo Eléctrico alrededor del portador."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to electric terrain.",
-      "fr": "Le Pokémon crée un champ électrifié au moment où il entre au combat.",
-      "es": "Crea un campo eléctrico al entrar en combate."
+      "en": "At the start of battle, creates Electric Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Électrifié autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo Eléctrico alrededor del portador."
     },
     "flags": {
       "breakable": false,
@@ -1544,14 +1544,14 @@
       "es": "Retirada"
     },
     "shortDescription": {
-      "en": "This Pokémon automatically switches out when its HP drops below half.",
-      "fr": "Le Pokémon évite les situations inutilement dangereuses. Quand ses PV tombent à la moitié, il se réfugie dans sa Poké Ball.",
-      "es": "Abandona el terreno de combate cuando sus PS se ven reducidos a la mitad para evitar males mayores."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "After this Pokémon is hit by a move, if that move caused this Pokémon's HP to drop below half, it switches out.",
-      "fr": "Le Pokémon évite les situations inutilement dangereuses. Quand ses PV tombent à la moitié, il se réfugie dans sa Poké Ball.",
-      "es": "Abandona el terreno de combate cuando sus PS se ven reducidos a la mitad para evitar males mayores."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -2072,14 +2072,14 @@
       "es": "Herbogénesis"
     },
     "shortDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
-      "fr": "Le Pokémon crée un champ herbu au moment où il entre au combat.",
-      "es": "Crea un campo de hierba al entrar en combate."
+      "en": "At the start of battle, creates Grassy Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Herbu autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo de Hierba alrededor del portador."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to grassy terrain.",
-      "fr": "Le Pokémon crée un champ herbu au moment où il entre au combat.",
-      "es": "Crea un campo de hierba al entrar en combate."
+      "en": "At the start of battle, creates Grassy Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Herbu autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo de Hierba alrededor del portador."
     },
     "flags": {
       "breakable": false,
@@ -3128,14 +3128,14 @@
       "es": "Remoto"
     },
     "shortDescription": {
-      "en": "This Pokémon's moves do not make contact.",
-      "fr": "Le Pokémon est capable d’utiliser toutes ses capacités sans entrer en contact direct avec sa cible.",
-      "es": "Puede usar cualquier movimiento sin entrar en contacto con el rival."
+      "en": "The holder's moves never trigger the target's contact effects.",
+      "fr": "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+      "es": "Los movimientos del portador nunca activan los efectos de contacto del objetivo."
     },
     "longDescription": {
-      "en": "A move used by this Pokémon will not make contact.",
-      "fr": "Le Pokémon est capable d’utiliser toutes ses capacités sans entrer en contact direct avec sa cible.",
-      "es": "Puede usar cualquier movimiento sin entrar en contacto con el rival."
+      "en": "The holder's moves never trigger the target's contact effects.",
+      "fr": "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+      "es": "Los movimientos del portador nunca activan los efectos de contacto del objetivo."
     },
     "flags": {
       "breakable": false,
@@ -3464,14 +3464,14 @@
       "es": "Nebulogénesis"
     },
     "shortDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to Misty Terrain.",
-      "fr": "Le Pokémon crée un champ brumeux au moment où il entre au combat.",
-      "es": "Crea un campo de niebla al entrar en combate."
+      "en": "At the start of battle, creates Misty Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Brumeux autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo de Niebla alrededor del portador."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to misty terrain.",
-      "fr": "Le Pokémon crée un champ brumeux au moment où il entre au combat.",
-      "es": "Crea un campo de niebla al entrar en combate."
+      "en": "At the start of battle, creates Misty Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Brumeux autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo de Niebla alrededor del portador."
     },
     "flags": {
       "breakable": false,
@@ -4496,14 +4496,14 @@
       "es": "Psicogénesis"
     },
     "shortDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
-      "fr": "Le Pokémon crée un champ psychique au moment où il entre au combat.",
-      "es": "Crea un campo psíquico al entrar en combate."
+      "en": "At the start of battle, creates Psychic Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Psychique autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo Psíquico alrededor del portador."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, it changes the terrain to psychic terrain.",
-      "fr": "Le Pokémon crée un champ psychique au moment où il entre au combat.",
-      "es": "Crea un campo psíquico al entrar en combate."
+      "en": "At the start of battle, creates Psychic Terrain around the holder.",
+      "fr": "Au début du combat, crée un Champ Psychique autour du porteur.",
+      "es": "Al inicio del combate, crea un Campo Psíquico alrededor del portador."
     },
     "flags": {
       "breakable": false,
@@ -4616,14 +4616,14 @@
       "es": "Regia Presencia"
     },
     "shortDescription": {
-      "en": "Opposing Pokémon cannot use priority attacks.",
-      "fr": "L’adversaire est impressionné par la majesté du Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Intimida al objetivo y le impide usar movimientos con prioridad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When an opposing Pokémon attempts to use a move that targets this Pokémon or an ally, and that move has priority, it will fail.",
-      "fr": "L’adversaire est impressionné par la majesté du Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Intimida al objetivo y le impide usar movimientos con prioridad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": true,
@@ -4736,14 +4736,14 @@
       "es": "Receptor"
     },
     "shortDescription": {
-      "en": "When an ally faints, this Pokémon gains its Ability.",
-      "fr": "Le Pokémon reçoit le talent d’un allié mis K.O.",
-      "es": "Adquiere la habilidad de un aliado debilitado."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When an ally faints, this Pokémon gains its Ability.",
-      "fr": "Le Pokémon reçoit le talent d’un allié mis K.O.",
-      "es": "Adquiere la habilidad de un aliado debilitado."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -4880,14 +4880,14 @@
       "es": "Sistema Alfa"
     },
     "shortDescription": {
-      "en": "Changes this Pokémon's type to match its held Memory.",
-      "fr": "Change le type du Pokémon en fonction de la ROM équipée.",
-      "es": "Cambia su tipo según el disco que lleve instalado."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Changes this Pokémon's type to match its held Memory.\n\nThis ability cannot be copied, replaced, or nullified.  This ability only takes effect for Silvally.",
-      "fr": "Change le type du Pokémon en fonction de la ROM équipée.",
-      "es": "Cambia su tipo según el disco que lleve instalado."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -5144,14 +5144,14 @@
       "es": "Banco"
     },
     "shortDescription": {
-      "en": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
-      "fr": "Le Pokémon se rassemble avec ses congénères quand ses PV sont élevés. Quand il ne lui reste plus beaucoup de PV, le banc se disperse.",
-      "es": "Forma bancos con sus congéneres cuando tiene muchos PS, lo cual le otorga más fuerza. Cuando le quedan pocos PS, el banco se dispersa."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "If this Pokémon is a wishiwashi and level 20 or above, then when it enters battle and at the start of each turn, it becomes Schooling Form if its HP is 25% or higher and Solo Form otherwise.\n\nThis ability cannot be replaced, copied, or nullified.",
-      "fr": "Le Pokémon se rassemble avec ses congénères quand ses PV sont élevés. Quand il ne lui reste plus beaucoup de PV, le banc se disperse.",
-      "es": "Forma bancos con sus congéneres cuando tiene muchos PS, lo cual le otorga más fuerza. Cuando le quedan pocos PS, el banco se dispersa."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -5432,14 +5432,14 @@
       "es": "Escudo Limitado"
     },
     "shortDescription": {
-      "en": "Transforms this Minior between Core Form and Meteor Form.  Prevents major status ailments and drowsiness while in Meteor Form.",
-      "fr": "Lorsque le Pokémon perd la moitié de ses PV, son enveloppe se brise et il adopte une posture offensive.",
-      "es": "Rompe su coraza cuando sus PS se ven reducidos a la mitad y adopta una forma ofensiva."
+      "en": "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
+      "fr": "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
+      "es": "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle and at the end of each turn, if its HP is 50% or above, it changes into Meteor Form; otherwise, it changes into Core Form.  In Meteor Form, it cannot be given a major status ailment (though existing ones are not cured), cannot become drowsy from yawn, and cannot use rest (which will simply fail).\n\nThis ability cannot be copied, replaced, or nullified.  This ability only takes effect for Minior.",
-      "fr": "Lorsque le Pokémon perd la moitié de ses PV, son enveloppe se brise et il adopte une posture offensive.",
-      "es": "Rompe su coraza cuando sus PS se ven reducidos a la mitad y adopta una forma ofensiva."
+      "en": "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
+      "fr": "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
+      "es": "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego."
     },
     "flags": {
       "breakable": false,
@@ -5768,14 +5768,14 @@
       "es": "Vigilante"
     },
     "shortDescription": {
-      "en": "This Pokémon's moves have double power against Pokémon that switched in this turn.",
-      "fr": "Lorsque le Pokémon attaque une cible qui vient d’entrer sur le terrain en remplacement d’un autre Pokémon, les dégâts infligés sont doublés.",
-      "es": "Si el objetivo de su ataque es sustituido por otro, duplica el daño que infligirá."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "This Pokémon's moves have double power against Pokémon that switched in this turn.",
-      "fr": "Lorsque le Pokémon attaque une cible qui vient d’entrer sur le terrain en remplacement d’un autre Pokémon, les dégâts infligés sont doublés.",
-      "es": "Si el objetivo de su ataque es sustituido por otro, duplica el daño que infligirá."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -6848,14 +6848,14 @@
       "es": "Primer Auxilio"
     },
     "shortDescription": {
-      "en": "This Pokémon's healing moves have their priority increased by 3.",
-      "fr": "Rend les capacités de soin prioritaires.",
-      "es": "Da prioridad a los movimientos que restauran PS."
+      "en": "The holder's healing moves cost half the Charge Time.",
+      "fr": "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+      "es": "Los movimientos curativos del portador cuestan la mitad de tiempo de carga."
     },
     "longDescription": {
-      "en": "This Pokémon's healing moves have their priority increased by 3.",
-      "fr": "Rend les capacités de soin prioritaires.",
-      "es": "Da prioridad a los movimientos que restauran PS."
+      "en": "The holder's healing moves cost half the Charge Time.",
+      "fr": "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+      "es": "Los movimientos curativos del portador cuestan la mitad de tiempo de carga."
     },
     "flags": {
       "breakable": false,
@@ -7304,14 +7304,14 @@
       "es": "Huida"
     },
     "shortDescription": {
-      "en": "This Pokémon automatically switches out when its HP drops below half.",
-      "fr": "Le Pokémon perd confiance quand ses PV tombent à la moitié et s’enfuit dans sa Poké Ball.",
-      "es": "Se asusta y abandona el terreno de combate cuando sus PS se ven reducidos a la mitad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "After this Pokémon is hit by a move, if that move caused this Pokémon's HP to drop below half, it switches out.",
-      "fr": "Le Pokémon perd confiance quand ses PV tombent à la moitié et s’enfuit dans sa Poké Ball.",
-      "es": "Se asusta y abandona el terreno de combate cuando sus PS se ven reducidos a la mitad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,

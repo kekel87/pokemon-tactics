@@ -1,5 +1,6 @@
 import type { AbilityHandlerRegistry } from "../battle/ability-handler-registry";
 import type { HeldItemHandlerRegistry } from "../battle/held-item-handler-registry";
+import type { FieldTerrain } from "../enums/field-terrain";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { StatusType } from "../enums/status-type";
@@ -30,6 +31,8 @@ export interface AfterDamageContext {
   attacker: PokemonInstance;
   move: MoveDefinition;
   damageDealt: number;
+  /** HP the hit actually took (the damage capped by the HP the holder had left). */
+  hpLost: number;
   wasAtMaxHp: boolean;
   isCrit: boolean;
   state: BattleState;
@@ -205,6 +208,12 @@ export interface AbilityHandler {
   weatherSpeedBoost?: { weather: Weather; multiplier: number };
   weatherEvasionBoost?: { weather: Weather; stages: number };
   weatherAutoSetter?: { weather: Weather; turns: number };
+  /** Field terrain posted around the holder at battle start (Créa-Élec, Créa-Psy, Créa-Herbe, Créa-Brume). */
+  terrainAutoSetter?: FieldTerrain;
+  /** The holder's moves always crit a poisoned target (Cruauté). Read by `effectiveCritChance`. */
+  critsAgainstPoisoned?: boolean;
+  /** The holder can poison Poison- and Steel-type Pokémon (Corrosion). Read by `handle-status`. */
+  poisonsAnyType?: boolean;
   /**
    * The holder cannot be moved by an enemy's effect: knockback, phazing back to spawn (Hurlement,
    * Cyclone, Projection) and the Carton Rouge eject (Ventouse). Read by `resistsForcedDisplacement`.
@@ -261,6 +270,10 @@ export interface AbilityHandler {
    * Féérique). Applied next to `convertsMovesToNormal` in `BattleEngine.resolveEffectiveMove`.
    */
   convertsNormalMovesTo?: PokemonType;
+  /** The holder's sound moves take this type, power unchanged (Hydrata-Son). Read like `convertsNormalMovesTo`. */
+  convertsSoundMovesTo?: PokemonType;
+  /** The holder's moves never trigger the target's contact reactions (Longue Portée). Read by `handle-damage`. */
+  movesAvoidContact?: boolean;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

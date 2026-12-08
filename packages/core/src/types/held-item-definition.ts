@@ -118,6 +118,8 @@ export interface HeldItemHandler {
   onCtGainModify?: (context: ItemCtGainContext) => number;
   onMoveLock?: () => boolean;
   onStatLowered?: (context: StatLoweredContext) => ItemReactionResult;
+  /** The holder was hit by an opponent's Intimidation, even blocked (Orbe Frousse). */
+  onIntimidated?: (pokemon: PokemonInstance) => ItemReactionResult;
   onAccuracyModify?: (context: ItemAccuracyContext) => number;
   onEvasionModify?: (context: ItemAccuracyContext) => number;
   onFlinchChance?: (context: ItemAccuracyContext) => number;

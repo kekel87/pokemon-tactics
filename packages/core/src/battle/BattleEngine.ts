@@ -132,6 +132,7 @@ import {
   isEnemyPsychicBarrierAt,
   isOnFieldTerrain,
   PSYCHIC_BARRIER_IMPACT_HEIGHT,
+  postFieldTerrain,
   resolveEffectiveTargeting,
 } from "./field-terrain-system";
 import { resistsForcedDisplacement } from "./forced-displacement";
@@ -196,6 +197,7 @@ import {
   getSemiInvulnerableDamageMultiplier,
   NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
+import { soulHeartBoosts } from "./soul-heart";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
@@ -1969,8 +1971,9 @@ export class BattleEngine {
 
   /**
    * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
-   * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Jugement,
-   * Ball'Météo and Pouls Terrain keep the type they pick themselves.
+   * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Hydrata-Son turns
+   * sound moves Water without the bonus. Jugement, Ball'Météo and Pouls Terrain keep the type they
+   * pick themselves.
    */
   private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
@@ -1981,6 +1984,10 @@ export class BattleEngine {
       return move;
     }
     const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Hydrata-Son (liquid-voice): sound moves take the ability's type, power unchanged.
+    if (ability?.convertsSoundMovesTo !== undefined && move.flags?.sound === true) {
+      return { ...move, type: ability.convertsSoundMovesTo };
+    }
     const convertedNormal =
       move.type === PokemonType.Normal ? ability?.convertsNormalMovesTo : undefined;
     const type = ability?.convertsMovesToNormal === true ? PokemonType.Normal : convertedNormal;
@@ -2291,6 +2298,7 @@ export class BattleEngine {
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
     // brancher — et les `handleKo` des effets de fin de tour vivent dans son arbre d'appel.
     result.events.push(...cheekPouchHeals(this.state, result.events, this.itemRegistry));
+    result.events.push(...soulHeartBoosts(this.state, result.events));
     this.finalizeEliminations(result.events);
     this.finalizeBattleEnd(result.events);
     // Le drapeau est propre à une résolution : sans cette remise à zéro, un move à auto-K.O. rendrait
@@ -2668,6 +2676,25 @@ export class BattleEngine {
       const ability = this.abilityRegistry.getForPokemon(pokemon);
       if (ability?.onAuraCheck) {
         this.startupEvents.push(...ability.onAuraCheck(this.auraCheckContext(pokemon)));
+      }
+      if (ability.terrainAutoSetter !== undefined && pokemon.currentHp > 0) {
+        const zone = postFieldTerrain(this.state, pokemon, ability.terrainAutoSetter);
+        this.startupEvents.push(
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: pokemon.id,
+            abilityId: ability.id,
+            targetIds: [pokemon.id],
+          },
+          {
+            type: BattleEventType.FieldTerrainPosted,
+            casterId: zone.casterId,
+            kind: zone.kind,
+            anchor: { ...zone.anchor },
+            tiles: zone.tiles.map((tile) => ({ ...tile })),
+            durationTurns: zone.remainingTurns,
+          },
+        );
       }
     }
   }
