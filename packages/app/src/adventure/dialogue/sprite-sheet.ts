@@ -47,8 +47,13 @@ export class SpriteSheet {
    * Data URL d'une partie de l'image `id` : `area` en pixels, relatif au coin de l'image ; `null` pour
    * l'image entière.
    */
-  crop(id: string, area: { x: number; y: number; w: number; h: number } | null): string | null {
-    const key = area === null ? id : `${id}@${area.x},${area.y},${area.w},${area.h}`;
+  crop(
+    id: string,
+    area: { x: number; y: number; w: number; h: number } | null,
+    background: readonly string[] = [],
+  ): string | null {
+    const key =
+      area === null ? id : `${id}@${area.x},${area.y},${area.w},${area.h}/${background.join()}`;
     const cached = this.urls.get(key);
     if (cached !== undefined) {
       return cached;
@@ -61,19 +66,28 @@ export class SpriteSheet {
     const canvas = document.createElement("canvas");
     canvas.width = part.w;
     canvas.height = part.h;
-    canvas
-      .getContext("2d")
-      ?.drawImage(
-        this.image,
-        frame.x + part.x,
-        frame.y + part.y,
-        part.w,
-        part.h,
-        0,
-        0,
-        part.w,
-        part.h,
-      );
+    const context = canvas.getContext("2d");
+    // Fond en bandes horizontales égales, du haut vers le bas : un dégradé pixel art.
+    background.forEach((color, index) => {
+      if (context === null) {
+        return;
+      }
+      const top = Math.round((index * part.h) / background.length);
+      const bottom = Math.round(((index + 1) * part.h) / background.length);
+      context.fillStyle = color;
+      context.fillRect(0, top, part.w, bottom - top);
+    });
+    context?.drawImage(
+      this.image,
+      frame.x + part.x,
+      frame.y + part.y,
+      part.w,
+      part.h,
+      0,
+      0,
+      part.w,
+      part.h,
+    );
     const url = canvas.toDataURL();
     this.urls.set(key, url);
     return url;
@@ -101,7 +115,7 @@ const BATTLE_PORTRAIT_SIZE = 40;
 const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>> = {
   blue: [19, 12],
   brock: [17, 6],
-  "bug-catcher": [30, 14],
+  "bug-catcher": [27, 12],
   camper: [22, 14],
   clerk: [23, 3],
   giovanni: [28, 6],
@@ -119,13 +133,18 @@ const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>
   youngster: [21, 14],
 };
 
+/**
+ * Fond des bustes : ciel clair vers herbe pâle en cinq bandes, les teintes du fond des portraits de
+ * Pokémon (PMDCollab, `portraits.png`), pour que les deux se lisent ensemble dans la frise.
+ */
+const BATTLE_PORTRAIT_BACKGROUND = ["#77c7d7", "#8fcfc7", "#abdbbf", "#c7e9b9", "#e7f7b7"];
+
 /** Le buste d'un dresseur pour la fiche et la frise des tours du combat. */
 export function trainerBattlePortraitUrl(portraitId: string): string | null {
   const [x, y] = BATTLE_PORTRAIT_ORIGIN[portraitId] ?? [20, 8];
-  return trainerPortraits.crop(portraitId, {
-    x,
-    y,
-    w: BATTLE_PORTRAIT_SIZE,
-    h: BATTLE_PORTRAIT_SIZE,
-  });
+  return trainerPortraits.crop(
+    portraitId,
+    { x, y, w: BATTLE_PORTRAIT_SIZE, h: BATTLE_PORTRAIT_SIZE },
+    BATTLE_PORTRAIT_BACKGROUND,
+  );
 }
