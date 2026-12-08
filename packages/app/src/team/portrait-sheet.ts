@@ -12,7 +12,7 @@
 
 import { TRAINER_CHARACTERS, TRAINER_DEFINITION_PREFIX } from "@pokemon-tactic/data";
 import { getPortraitCell, getPortraitSheetUrl } from "@pokemon-tactic/view-core";
-import { trainerPortraits } from "../adventure/dialogue/sprite-sheet";
+import { trainerBattlePortraitUrl } from "../adventure/dialogue/sprite-sheet";
 
 let sheet: HTMLImageElement | null = null;
 const portraitUrlCache = new Map<string, string>();
@@ -77,5 +77,5 @@ export function getPortraitUrl(pokemonId: string): string {
  */
 function trainerPortraitUrl(sprite: string): string {
   const character = Object.values(TRAINER_CHARACTERS).find((entry) => entry.sprite === sprite);
-  return (character && trainerPortraits.url(character.portrait)) ?? TRANSPARENT_PIXEL;
+  return (character && trainerBattlePortraitUrl(character.portrait)) ?? TRANSPARENT_PIXEL;
 }

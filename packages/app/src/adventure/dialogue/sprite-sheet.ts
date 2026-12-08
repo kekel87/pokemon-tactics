@@ -40,7 +40,16 @@ export class SpriteSheet {
 
   /** Data URL de l'image `id` ; `null` tant que la planche n'est pas chargée ou si l'id manque. */
   url(id: string): string | null {
-    const cached = this.urls.get(id);
+    return this.crop(id, null);
+  }
+
+  /**
+   * Data URL d'une partie de l'image `id` : `area` en pixels, relatif au coin de l'image ; `null` pour
+   * l'image entière.
+   */
+  crop(id: string, area: { x: number; y: number; w: number; h: number } | null): string | null {
+    const key = area === null ? id : `${id}@${area.x},${area.y},${area.w},${area.h}`;
+    const cached = this.urls.get(key);
     if (cached !== undefined) {
       return cached;
     }
@@ -48,14 +57,25 @@ export class SpriteSheet {
     if (frame === undefined || this.image === null) {
       return null;
     }
+    const part = area ?? { x: 0, y: 0, w: frame.w, h: frame.h };
     const canvas = document.createElement("canvas");
-    canvas.width = frame.w;
-    canvas.height = frame.h;
+    canvas.width = part.w;
+    canvas.height = part.h;
     canvas
       .getContext("2d")
-      ?.drawImage(this.image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+      ?.drawImage(
+        this.image,
+        frame.x + part.x,
+        frame.y + part.y,
+        part.w,
+        part.h,
+        0,
+        0,
+        part.w,
+        part.h,
+      );
     const url = canvas.toDataURL();
-    this.urls.set(id, url);
+    this.urls.set(key, url);
     return url;
   }
 }
@@ -69,3 +89,43 @@ export const adventureItemIcons = new SpriteSheet(
   "assets/sprites/adventure-items.png",
   "assets/sprites/adventure-items.json",
 );
+
+/** Taille d'un portrait de combat : celle des portraits de Pokémon (`portraits.png`). */
+const BATTLE_PORTRAIT_SIZE = 40;
+
+/**
+ * Coin du buste dans chaque portrait de dialogue (80×80) : le portrait de combat en est un carré de
+ * 40 px à l'échelle d'origine, sans agrandissement (choix de l'humain, plan 255). Cadré à la main
+ * quand un bras levé ou un sac décentre la tête.
+ */
+const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>> = {
+  blue: [19, 12],
+  brock: [17, 6],
+  "bug-catcher": [30, 14],
+  camper: [22, 14],
+  clerk: [23, 3],
+  giovanni: [28, 6],
+  hiker: [32, 6],
+  lass: [20, 13],
+  misty: [19, 7],
+  mom: [20, 2],
+  nurse: [13, 6],
+  oak: [21, 6],
+  picnicker: [21, 12],
+  red: [20, 12],
+  "rocket-grunt": [25, 7],
+  "rocket-grunt-f": [12, 7],
+  "super-nerd": [20, 8],
+  youngster: [21, 14],
+};
+
+/** Le buste d'un dresseur pour la fiche et la frise des tours du combat. */
+export function trainerBattlePortraitUrl(portraitId: string): string | null {
+  const [x, y] = BATTLE_PORTRAIT_ORIGIN[portraitId] ?? [20, 8];
+  return trainerPortraits.crop(portraitId, {
+    x,
+    y,
+    w: BATTLE_PORTRAIT_SIZE,
+    h: BATTLE_PORTRAIT_SIZE,
+  });
+}
