@@ -1712,14 +1712,14 @@
       "es": "Velo Flor"
     },
     "shortDescription": {
-      "en": "Protects friendly grass Pokémon from having their stats lowered by other Pokémon.",
-      "fr": "Empêche les alliés de type Plante de subir des baisses de stats et des altérations de statut.",
-      "es": "Evita que los Pokémon de tipo Planta aliados sufran problemas de estado o que les bajen sus características."
+      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents.",
+      "fr": "Les stats du porteur et de ses alliés de type Plante à 2 cases ou moins ne peuvent pas être baissées par l'adversaire.",
+      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival."
     },
     "longDescription": {
-      "en": "Protects friendly grass Pokémon from having their stats lowered by other Pokémon.",
-      "fr": "Empêche les alliés de type Plante de subir des baisses de stats et des altérations de statut.",
-      "es": "Evita que los Pokémon de tipo Planta aliados sufran problemas de estado o que les bajen sus características."
+      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents.",
+      "fr": "Les stats du porteur et de ses alliés de type Plante à 2 cases ou moins ne peuvent pas être baissées par l'adversaire.",
+      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival."
     },
     "flags": {
       "breakable": true,
@@ -5864,14 +5864,14 @@
       "es": "Cambio Táctico"
     },
     "shortDescription": {
-      "en": "Changes aegislash to Blade Forme before using a damaging move, or Shield Forme before using kings shield.",
-      "fr": "Le Pokémon prend la Forme Assaut lorsqu’il utilise une capacité offensive, et la Forme Parade lorsqu’il utilise Bouclier Royal.",
-      "es": "Adopta la Forma Filo al lanzar un ataque, o bien la Forma Escudo si usa el movimiento Escudo Real."
+      "en": "No effect for now: Aegislash's Blade Forme is not in the game yet.",
+      "fr": "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
+      "es": "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego."
     },
     "longDescription": {
-      "en": "Changes aegislash to Blade Forme before using a damaging move, or Shield Forme before using kings shield.",
-      "fr": "Le Pokémon prend la Forme Assaut lorsqu’il utilise une capacité offensive, et la Forme Parade lorsqu’il utilise Bouclier Royal.",
-      "es": "Adopta la Forma Filo al lanzar un ataque, o bien la Forma Escudo si usa el movimiento Escudo Real."
+      "en": "No effect for now: Aegislash's Blade Forme is not in the game yet.",
+      "fr": "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
+      "es": "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego."
     },
     "flags": {
       "breakable": false,
@@ -6272,14 +6272,14 @@
       "es": "Velo Dulce"
     },
     "shortDescription": {
-      "en": "Prevents friendly Pokémon from sleeping.",
-      "fr": "Le Pokémon et ses alliés ne peuvent pas s’endormir.",
-      "es": "No cae dormido y evita también que sus aliados se duerman."
+      "en": "The holder and its allies within 2 tiles can't fall asleep.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas s'endormir.",
+      "es": "El portador y sus aliados a 2 casillas o menos no pueden dormirse."
     },
     "longDescription": {
-      "en": "Prevents friendly Pokémon from sleeping.",
-      "fr": "Le Pokémon et ses alliés ne peuvent pas s’endormir.",
-      "es": "No cae dormido y evita también que sus aliados se duerman."
+      "en": "The holder and its allies within 2 tiles can't fall asleep.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas s'endormir.",
+      "es": "El portador y sus aliados a 2 casillas o menos no pueden dormirse."
     },
     "flags": {
       "breakable": true,

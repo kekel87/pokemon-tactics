@@ -181,6 +181,23 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
     es: "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego.",
   },
+  // Plan 262: "the holder's side" read on the grid as the holder and its allies within 2 tiles.
+  "flower-veil": {
+    en: "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents.",
+    fr: "Les stats du porteur et de ses alliés de type Plante à 2 cases ou moins ne peuvent pas être baissées par l'adversaire.",
+    es: "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival.",
+  },
+  "sweet-veil": {
+    en: "The holder and its allies within 2 tiles can't fall asleep.",
+    fr: "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas s'endormir.",
+    es: "El portador y sus aliados a 2 casillas o menos no pueden dormirse.",
+  },
+  // The Blade form is not in the game yet (plan 262).
+  "stance-change": {
+    en: "No effect for now: Aegislash's Blade Forme is not in the game yet.",
+    fr: "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
+    es: "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego.",
+  },
 };
 
 /**

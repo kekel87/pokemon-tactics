@@ -249,6 +249,11 @@ export interface AbilityHandler {
    * `BattleEngine.resolveEffectiveMove`, so preview, legality and execution agree.
    */
   convertsMovesToNormal?: boolean;
+  /**
+   * The holder's Normal moves take this type, damaging ones with ×1.2 power (Peau Gelée, Peau
+   * Féérique). Applied next to `convertsMovesToNormal` in `BattleEngine.resolveEffectiveMove`.
+   */
+  convertsNormalMovesTo?: PokemonType;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

@@ -55,6 +55,7 @@ import { applyImpactDamage } from "./apply-impact-damage";
 import { removeAurasOfCaster } from "./aura-system";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
+import { cheekPouchHeals } from "./cheek-pouch";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
@@ -986,8 +987,20 @@ export class BattleEngine {
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Peau Gelée / Peau Féérique: Normal moves take the ability's type, damaging ones ×1.2 power.
+    if (ability?.convertsNormalMovesTo !== undefined && retargeted.type === PokemonType.Normal) {
+      return {
+        ...retargeted,
+        type: ability.convertsNormalMovesTo,
+        power:
+          retargeted.power > 0
+            ? Math.floor(retargeted.power * NORMALIZE_POWER_MULTIPLIER)
+            : retargeted.power,
+      };
+    }
     // Normalise (normalize): every move turns Normal-type, damaging ones gain ×1.2 power.
-    if (this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true) {
+    if (ability?.convertsMovesToNormal === true) {
       return {
         ...retargeted,
         type: PokemonType.Normal,
@@ -1315,6 +1328,7 @@ export class BattleEngine {
     // Frontière de résolution (plan 191) : le verdict de fin, resté révisable pendant toute la
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
     // brancher — et les `handleKo` des effets de fin de tour vivent dans son arbre d'appel.
+    result.events.push(...cheekPouchHeals(this.state, result.events, this.itemRegistry));
     this.finalizeEliminations(result.events);
     this.finalizeBattleEnd(result.events);
     // Le drapeau est propre à une résolution : sans cette remise à zéro, un move à auto-K.O. rendrait

@@ -28,6 +28,7 @@ import { consumeHeldItem } from "../held-item-transfer";
 import { plusMultiplier } from "../plus-system";
 import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
+import { typeAuraMultiplier } from "../type-aura-system";
 import { HELPING_HAND_MULTIPLIER } from "./handle-helping-hand";
 
 const MULTI_HIT_PROBABILITIES: number[] = [0.35, 0.35, 0.15, 0.15];
@@ -178,6 +179,12 @@ function dealSingleHit(
   );
   if (flowerGift !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * flowerGift));
+  }
+
+  // Aura Féérique / Aura Ténébreuse / Aura Inversée: field-wide type aura, same post-roll seat.
+  const typeAura = typeAuraMultiplier(context.state, resolvedMove);
+  if (typeAura !== 1 && damage > 0) {
+    damage = Math.max(1, Math.floor(damage * typeAura));
   }
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported

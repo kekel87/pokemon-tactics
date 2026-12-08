@@ -27,6 +27,7 @@ import { flowerGiftMultiplier } from "./flower-gift-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
 import { plusMultiplier } from "./plus-system";
+import { typeAuraMultiplier } from "./type-aura-system";
 import {
   effectiveWeather,
   getWeatherAccuracyOverride,
@@ -289,6 +290,7 @@ export function resolveDamageContext(
       helpingHand *
       friendGuardMultiplier(state, target) *
       plusMultiplier(state, attacker, resolvedMove) *
-      flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather),
+      flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather) *
+      typeAuraMultiplier(state, resolvedMove),
   };
 }

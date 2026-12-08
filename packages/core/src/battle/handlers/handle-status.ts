@@ -20,6 +20,7 @@ import { tryMentalHerbCure } from "../mental-herb";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
 import { isUnderNoSleepAura } from "../uproar-aura";
+import { statusVeilBlock } from "../veil-system";
 import { effectiveWeather, shouldBlockFreezeInSun } from "../weather-system";
 
 /** Longest a partial trap (Étreinte…) can last — matches the 4..5 roll in getStatusDuration. */
@@ -153,6 +154,13 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         targetId: target.id,
         status,
       });
+      continue;
+    }
+
+    // Gluco-Voile: a veil holder within r2 keeps the status off its side.
+    const veilBlock = statusVeilBlock(context.state, target, status, context.attacker);
+    if (veilBlock !== undefined) {
+      events.push(...veilBlock);
       continue;
     }
 
