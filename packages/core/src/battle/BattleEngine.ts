@@ -68,6 +68,7 @@ import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import { beatUpPowers } from "./beat-up-powers";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
+import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
 import { effectiveCritChance } from "./crit-chance";
 import {
@@ -235,7 +236,7 @@ interface MovementProfile {
 }
 
 /** Normalise (normalize): power bonus of a damaging move turned Normal-type. */
-const NORMALIZE_POWER_MULTIPLIER = 1.2;
+const ABILITY_TYPE_POWER_MULTIPLIER = 1.2;
 
 const UNKNOWN_MON_PROFILE: MovementProfile = {
   isFlying: false,
@@ -1963,40 +1964,43 @@ export class BattleEngine {
       ).resolvedMove;
       return { ...retargeted, type };
     }
-    return this.withNormalize(pokemon, retargeted);
+    return this.withAbilityType(pokemon, retargeted);
   }
 
   /**
-   * Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Jugement,
+   * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
+   * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Jugement,
    * Ball'Météo and Pouls Terrain keep the type they pick themselves.
    */
-  private withNormalize(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
+  private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
       move.typeFromHeldPlate === true ||
       move.weatherBoostedType === true ||
-      move.fieldTerrainBoostedType === true ||
-      this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal !== true
+      move.fieldTerrainBoostedType === true
     ) {
       return move;
     }
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    const convertedNormal =
+      move.type === PokemonType.Normal ? ability?.convertsNormalMovesTo : undefined;
+    const type = ability?.convertsMovesToNormal === true ? PokemonType.Normal : convertedNormal;
+    if (type === undefined) {
+      return move;
+    }
     if (move.dynamicPower !== undefined) {
-      return {
-        ...move,
-        type: PokemonType.Normal,
-        dynamicPowerMultiplier: NORMALIZE_POWER_MULTIPLIER,
-      };
+      return { ...move, type, dynamicPowerMultiplier: ABILITY_TYPE_POWER_MULTIPLIER };
     }
     return {
       ...move,
-      type: PokemonType.Normal,
-      power: move.power > 0 ? Math.floor(move.power * NORMALIZE_POWER_MULTIPLIER) : move.power,
+      type,
+      power: move.power > 0 ? Math.floor(move.power * ABILITY_TYPE_POWER_MULTIPLIER) : move.power,
       // Triple Axel and Triple Pied carry one power per hit.
       effects: move.effects.map((effect) =>
         effect.kind === EffectKind.Damage && effect.escalatingHitPower !== undefined
           ? {
               ...effect,
               escalatingHitPower: effect.escalatingHitPower.map((power) =>
-                Math.floor(power * NORMALIZE_POWER_MULTIPLIER),
+                Math.floor(power * ABILITY_TYPE_POWER_MULTIPLIER),
               ),
             }
           : effect,
@@ -2286,6 +2290,7 @@ export class BattleEngine {
     // Frontière de résolution (plan 191) : le verdict de fin, resté révisable pendant toute la
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
     // brancher — et les `handleKo` des effets de fin de tour vivent dans son arbre d'appel.
+    result.events.push(...cheekPouchHeals(this.state, result.events, this.itemRegistry));
     this.finalizeEliminations(result.events);
     this.finalizeBattleEnd(result.events);
     // Le drapeau est propre à une résolution : sans cette remise à zéro, un move à auto-K.O. rendrait
@@ -5419,7 +5424,7 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    const converted = this.withNormalize(pokemon, move);
+    const converted = this.withAbilityType(pokemon, move);
     const context = resolveCasterMoveContext(
       this.state,
       pokemon,
@@ -5471,7 +5476,8 @@ export class BattleEngine {
     const allMoves = ability?.moveCtMultiplier ?? 1;
     const statusOnly =
       move.category === Category.Status ? (ability?.statusMoveCtMultiplier ?? 1) : 1;
-    const multiplier = allMoves * statusOnly;
+    const conditional = ability?.moveCtMultiplierFor?.(pokemon, move) ?? 1;
+    const multiplier = allMoves * statusOnly * conditional;
     return multiplier === 1 ? base : Math.floor(base * multiplier);
   }
 

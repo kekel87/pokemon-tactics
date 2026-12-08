@@ -309,6 +309,7 @@ function intimidateTarget(
     abilityRegistry: context.abilityRegistry,
     itemRegistry: context.itemRegistry,
     target,
+    targetTypes: resolveBaseTypes(target, context.pokemonTypesMap),
     source: context.self,
     stat: StatName.Attack,
     stages: -1,
@@ -2668,6 +2669,148 @@ const slushRush: AbilityHandler = {
 // Mode Transe (zen-mode): marker. The Zen form of Darumacho is not in the game (lot E).
 const zenMode: AbilityHandler = { id: "zen-mode" };
 
+// ===== Plan 262: Gen 6 base abilities (lot B) =====
+
+// Griffe Dure (tough-claws): contact moves ×1.3.
+const toughClaws: AbilityHandler = {
+  id: "tough-claws",
+  onDamageModify: (context) => (context.isAttacker && context.move.flags?.contact ? 1.3 : 1),
+};
+
+// Méga Blaster (mega-launcher): pulse moves ×1.5.
+const megaLauncher: AbilityHandler = {
+  id: "mega-launcher",
+  onDamageModify: (context) => (context.isAttacker && context.move.flags?.pulse ? 1.5 : 1),
+};
+
+// Prognathe (strong-jaw): bite moves ×1.5.
+const strongJaw: AbilityHandler = {
+  id: "strong-jaw",
+  onDamageModify: (context) => (context.isAttacker && context.move.flags?.bite ? 1.5 : 1),
+};
+
+// Toison Épaisse (fur-coat): physical damage taken ×0.5.
+const furCoat: AbilityHandler = {
+  id: "fur-coat",
+  onDamageModify: (context) =>
+    !context.isAttacker && context.move.category === Category.Physical ? 0.5 : 1,
+};
+
+// Peau Gelée (refrigerate): Normal moves turn Ice-type with ×1.2 power (`resolveEffectiveMove`).
+const refrigerate: AbilityHandler = { id: "refrigerate", convertsNormalMovesTo: PokemonType.Ice };
+
+// Magicien (magician): an empty-handed holder steals the item of the Pokémon its move damages
+// (Glu protects it, like Larcin).
+const magician: AbilityHandler = {
+  id: "magician",
+  onAfterDamageDealt: ({ self, target, damageDealt }) => {
+    if (
+      damageDealt <= 0 ||
+      self.currentHp <= 0 ||
+      target.id === self.id ||
+      effectiveAbilityId(target) === "sticky-hold"
+    ) {
+      return [];
+    }
+    const itemId = stealHeldItem(self, target);
+    if (itemId === undefined) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "magician",
+        targetIds: [target.id],
+      },
+      { type: BattleEventType.ItemStolen, thiefId: self.id, victimId: target.id, itemId },
+    ];
+  },
+};
+
+// Markers read by core systems: Flora-Voile and Gluco-Voile (`veil-system`, r2 around the holder),
+// Bajoues (`cheek-pouch`), the auras (`type-aura-system`, field-wide). Déclic Tactique has no effect
+// while Aegislash's Blade form is not in the game (lot E).
+const flowerVeil: AbilityHandler = { id: "flower-veil" };
+const sweetVeil: AbilityHandler = { id: "sweet-veil" };
+const cheekPouch: AbilityHandler = { id: "cheek-pouch" };
+const fairyAura: AbilityHandler = { id: "fairy-aura" };
+const darkAura: AbilityHandler = { id: "dark-aura" };
+const auraBreak: AbilityHandler = { id: "aura-break" };
+const stanceChange: AbilityHandler = { id: "stance-change" };
+
+// ===== Plan 262: Gen 6 abilities from the other slots (lot D) =====
+
+// Ailes Bourrasque (gale-wings): at full HP, Flying moves cost ×0.75 CT (the grid's reading of the
+// canon +1 priority, like Farceur).
+const GALE_WINGS_CT_MULTIPLIER = 0.75;
+const galeWings: AbilityHandler = {
+  id: "gale-wings",
+  moveCtMultiplierFor: (holder, move) =>
+    move.type === PokemonType.Flying && holder.currentHp === holder.maxHp
+      ? GALE_WINGS_CT_MULTIPLIER
+      : 1,
+};
+
+// Pare-Balles (bulletproof): immune to ball and bomb moves.
+const bulletproof: AbilityHandler = {
+  id: "bulletproof",
+  onMoveImmunity: (context) => {
+    if (context.move.flags?.bullet !== true) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "bulletproof",
+          targetIds: [context.self.id],
+        },
+      ],
+    };
+  },
+};
+
+// Poisseux (gooey): a contact attacker loses one Speed stage.
+const gooey: AbilityHandler = {
+  id: "gooey",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker } = context;
+    if (
+      attacker.id === self.id ||
+      attacker.currentHp <= 0 ||
+      context.move.flags?.contact !== true ||
+      context.contactNullified === true
+    ) {
+      return [];
+    }
+    const drop = applyStatStage(attacker, StatName.Speed, -1);
+    if (drop.actualChange === 0) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "gooey",
+        targetIds: [attacker.id],
+      },
+      ...drop.events,
+    ];
+  },
+};
+
+// Peau Féérique (pixilate): Normal moves turn Fairy-type with ×1.2 power (`resolveEffectiveMove`).
+const pixilate: AbilityHandler = { id: "pixilate", convertsNormalMovesTo: PokemonType.Fairy };
+
+// Markers: Aroma-Voile (`veil-system`, r2), Toison Herbue (`grass-pelt`). Symbiose has no effect yet
+// (handing its item to an ally that just used its own is not modelled).
+const aromaVeil: AbilityHandler = { id: "aroma-veil" };
+const grassPelt: AbilityHandler = { id: "grass-pelt" };
+const symbiosis: AbilityHandler = { id: "symbiosis" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -2839,4 +2982,24 @@ export const abilityHandlers: AbilityHandler[] = [
   illusion,
   slushRush,
   zenMode,
+  toughClaws,
+  megaLauncher,
+  strongJaw,
+  furCoat,
+  refrigerate,
+  magician,
+  flowerVeil,
+  sweetVeil,
+  cheekPouch,
+  fairyAura,
+  darkAura,
+  auraBreak,
+  stanceChange,
+  galeWings,
+  bulletproof,
+  gooey,
+  pixilate,
+  aromaVeil,
+  grassPelt,
+  symbiosis,
 ];

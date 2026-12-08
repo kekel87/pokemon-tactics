@@ -6434,14 +6434,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: When the holder uses a damaging Fairy move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Fée.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Hada. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fairy-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Fée du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Hada del portador causa un 30 % más de daño; la gema se gasta."
     },
     "longDescription": {
-      "en": "Held: When the holder uses a damaging Fairy move, the move has 1.5× power and this item is consumed.",
-      "fr": "Objet à tenir. Un joyau augmentant une fois la puissance des capacités de type Fée.",
-      "es": "Joya de un solo uso que potencia los movimientos de tipo Hada. Debe llevarla un Pokémon."
+      "en": "The holder's first damaging Fairy-type move deals 30% more damage; the gem is then spent.",
+      "fr": "La première capacité offensive Fée du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+      "es": "El primer movimiento ofensivo de tipo Hada del portador causa un 30 % más de daño; la gema se gasta."
     },
     "flingPower": null,
     "flingEffect": null,

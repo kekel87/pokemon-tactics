@@ -1,4 +1,5 @@
 import { BattleEventType } from "../enums/battle-event-type";
+import { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { BlockResult } from "../types/ability-definition";
 import type { BattleEvent } from "../types/battle-event";
@@ -9,6 +10,7 @@ import { resolveDefensiveAbility } from "./ability-suppression";
 import { applyStatStage } from "./apply-stat-stage";
 import { isProtectedFromStatDecrease } from "./aura-system";
 import { effectiveHeldItem } from "./effective-held-item";
+import { veilHolderCovering } from "./veil-system";
 
 /**
  * Whether a stat drop inflicted by an opponent is stopped before it lands, in canon order: the
@@ -29,6 +31,24 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
   });
   if (abilityBlock?.blocked) {
     return abilityBlock;
+  }
+
+  // Flora-Voile (flower-veil): a holder within r2 shields the Grass-type Pokémon of its side.
+  if (drop.targetTypes.includes(PokemonType.Grass)) {
+    const veil = veilHolderCovering(drop.state, drop.target, "flower-veil", drop.source);
+    if (veil !== undefined) {
+      return {
+        blocked: true,
+        events: [
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: veil.id,
+            abilityId: "flower-veil",
+            targetIds: [drop.target.id],
+          },
+        ],
+      };
+    }
   }
 
   const itemBlock = effectiveHeldItem(

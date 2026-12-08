@@ -217,6 +217,11 @@ export interface AbilityHandler {
    * priority, so the canon +1 becomes a cheaper turn). Read by `BattleEngine.moveCtBaseCost`.
    */
   statusMoveCtMultiplier?: number;
+  /**
+   * Multiplier on the Charge Time cost of one move, for a condition that depends on the move and the
+   * holder (Ailes Bourrasque: Flying moves at full HP). Read by `BattleEngine.moveCtBaseCost`.
+   */
+  moveCtMultiplierFor?: (holder: PokemonInstance, move: MoveDefinition) => number;
   /** The holder's status moves have no effect on Dark-type enemies (Farceur's canon counter). */
   statusMovesFailOnDark?: boolean;
   /**
@@ -251,6 +256,11 @@ export interface AbilityHandler {
    * `BattleEngine.resolveEffectiveMove`, so preview, legality and execution agree.
    */
   convertsMovesToNormal?: boolean;
+  /**
+   * The holder's Normal moves take this type, damaging ones with ×1.2 power (Peau Gelée, Peau
+   * Féérique). Applied next to `convertsMovesToNormal` in `BattleEngine.resolveEffectiveMove`.
+   */
+  convertsNormalMovesTo?: PokemonType;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

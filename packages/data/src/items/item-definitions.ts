@@ -415,6 +415,42 @@ function typeReactionItem(
   };
 }
 
+/** Baie Éka / Baie Rangma: +1 Defense (Sp. Def) when a physical (special) move hits the holder. */
+function categoryReactionBerry(
+  id: HeldItemId,
+  category: Category,
+  stat: StatName,
+): HeldItemHandler {
+  return {
+    id,
+    isBerry: true,
+    // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
+    onEaten: (eater) => {
+      const applied = raiseStatStage(eater, stat);
+      return applied === 0
+        ? []
+        : [{ type: BattleEventType.StatChanged, targetId: eater.id, stat, stages: applied }];
+    },
+    onAfterDamageReceived: ({ target, move, damageDealt }) => {
+      if (damageDealt <= 0 || move.category !== category || target.currentHp <= 0) {
+        return { events: [], consumeItem: false };
+      }
+      const applied = raiseStatStage(target, stat);
+      if (applied === 0) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(target, id),
+          { type: BattleEventType.StatChanged, targetId: target.id, stat, stages: applied },
+          { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
+        ],
+        consumeItem: true,
+      };
+    },
+  };
+}
+
 function terrainSeedItem(id: HeldItemId, terrain: FieldTerrain, stat: StatName): HeldItemHandler {
   return {
     id,
@@ -1514,6 +1550,11 @@ const baseItemHandlers: HeldItemHandler[] = [
   gemItem(HeldItemId.IceGem, PokemonType.Ice),
   gemItem(HeldItemId.DragonGem, PokemonType.Dragon),
   gemItem(HeldItemId.DarkGem, PokemonType.Dark),
+
+  // Plan 262 : objets de la 6e génération.
+  gemItem(HeldItemId.FairyGem, PokemonType.Fairy),
+  categoryReactionBerry(HeldItemId.KeeBerry, Category.Physical, StatName.Defense),
+  categoryReactionBerry(HeldItemId.MarangaBerry, Category.Special, StatName.SpDefense),
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

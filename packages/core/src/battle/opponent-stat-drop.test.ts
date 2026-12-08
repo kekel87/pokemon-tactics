@@ -25,6 +25,7 @@ function dropOn(attackStage: number) {
       abilityRegistry: undefined,
       itemRegistry: undefined,
       target,
+      targetTypes: [],
       source,
       stat: StatName.Attack,
       stages: -1,
