@@ -42,11 +42,11 @@ export function hasKeyItem(save: AdventureSave, item: string): boolean {
 
 const STARTER_FLAG = "starter:";
 
-/** Le starter qui bat celui du joueur : celui que Blue prend. */
+/** Le starter qui bat celui du joueur, avec ses évolutions : celui que Blue prend. */
 const RIVAL_STARTER: Readonly<Record<Starter, readonly string[]>> = {
-  bulbasaur: ["charmander", "charmeleon"],
-  charmander: ["squirtle", "wartortle"],
-  squirtle: ["bulbasaur", "ivysaur"],
+  bulbasaur: ["charmander", "charmeleon", "charizard"],
+  charmander: ["squirtle", "wartortle", "blastoise"],
+  squirtle: ["bulbasaur", "ivysaur", "venusaur"],
 };
 
 /** Les champions dans l'ordre du jeu, avec leur badge. */

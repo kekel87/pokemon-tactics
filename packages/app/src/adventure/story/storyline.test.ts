@@ -20,6 +20,7 @@ import {
   questAt,
   rivalAt,
   rollWildFoes,
+  STARTERS,
   STORY_SITES,
   siteLineup,
   starterFlag,
@@ -104,6 +105,17 @@ describe("storyline", () => {
     expect(nextSiteOpponent(save, "ss-anne")?.id).toBe(lineup[0]?.id);
     save.defeatedTrainers.push(...lineup.map((trainer) => trainer.id));
     expect(nextSiteOpponent(save, "ss-anne")).toBeNull();
+  });
+
+  it.each(STARTERS)("puts exactly one rival in each building for %s", (starter) => {
+    const save = newAdventureSave("Red");
+    save.flags.push(starterFlag(starter));
+    for (const siteId of ["ss-anne", "pokemon-tower", "silph-co", "elite-four"]) {
+      const rivals = siteLineup(save, siteId).filter(
+        (trainer) => trainer.kind === "rival" || trainer.kind === "champion",
+      );
+      expect(rivals, siteId).toHaveLength(1);
+    }
   });
 
   it("the S.S. Anne waits for the ticket, Silph Co. for the Poké Flute", () => {

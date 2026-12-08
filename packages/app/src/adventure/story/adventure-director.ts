@@ -107,8 +107,14 @@ export function shopItemsAt(townId: string): readonly AdventureItemId[] {
 }
 
 /** Ce que le directeur demande à l'écran de carte. */
+/** Ce que le directeur demande à la boîte de dialogue. */
+export type DirectorDialogue = Pick<
+  DialogueBox,
+  "say" | "sayAll" | "choose" | "chooseCard" | "ask" | "close"
+>;
+
 export interface DirectorHost {
-  readonly dialogue: DialogueBox;
+  readonly dialogue: DirectorDialogue;
   /** La couche où se joue la séquence d'évolution. */
   readonly overlay: HTMLElement;
   /** Lance un combat d'Aventure là où Red se tient. */
