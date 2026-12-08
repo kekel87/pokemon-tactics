@@ -24,6 +24,7 @@ import {
   evolveWithItem,
   healTeam,
   type OutcomeLine,
+  trainerById,
 } from "../campaign/adventure-combat";
 import { createOwnedPokemon } from "../campaign/adventure-save";
 import {
@@ -36,21 +37,36 @@ import {
 import type { ChoiceCard, DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
 import { playEvolution } from "../world-map/evolution-scene";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
-import { badgeName, type StoryKey, story } from "./story-text";
+import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
 import {
   BADGE_OF_LEADER,
   Flag,
+  gymLock,
+  hasKeyItem,
   hasWildPokemon,
+  KeyItem,
+  type Legend,
+  legendAt,
+  legendFlag,
   nextGymOpponent,
+  nextSiteOpponent,
   pendingTrainers,
   questAt,
   rivalAt,
   rollWildFoes,
   STARTERS,
   type StoryEvent,
+  type StorySite,
+  siteCleared,
+  siteLineup,
+  siteOfTrainer,
+  sitesAt,
   starterFlag,
   starterOf,
 } from "./storyline";
+
+/** Le Ronflex des routes 12 et 16, comme dans Rouge Feu. */
+const SNORLAX_LEVEL = 30;
 
 const SHOP_ITEMS: readonly AdventureItemId[] = [
   "poke-ball",
@@ -340,21 +356,40 @@ export class AdventureDirector {
       ]);
       return;
     }
-    if (trainerId.startsWith("rival-")) {
+    const trainer = trainerById(trainerId);
+    if (trainer?.kind === "champion") {
+      await dialogue.say(this.blue(won ? "champion.won" : "rival.lost"));
+    } else if (trainerId.startsWith("rival-")) {
       await dialogue.say(this.blue(won ? "rival.won" : "rival.lost"));
+    } else if (won && trainer !== undefined) {
+      const line = leaderLine(trainerId, "won");
+      if (line !== null) {
+        await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
+      }
+      const badge = BADGE_OF_LEADER[trainerId];
+      if (badge !== undefined) {
+        await dialogue.say({ text: story("badge.got", { badge: badgeName(badge) }) });
+      }
+    }
+    const site = siteOfTrainer(trainerId);
+    if (site === undefined) {
       return;
     }
-    const badge = BADGE_OF_LEADER[trainerId];
-    if (badge !== undefined && won) {
-      const isBrock = trainerId === "leader-brock";
-      await dialogue.sayAll([
-        {
-          portrait: isBrock ? "brock" : "misty",
-          name: isBrock ? "Pierre" : "Ondine",
-          text: story(isBrock ? "brock.won" : "misty.won"),
-        },
-        { text: story("badge.got", { badge: badgeName(badge) }) },
-      ]);
+    if (!won) {
+      if (site.id === "elite-four") {
+        // Comme le jeu : une défaite à la Ligue fait tout recommencer.
+        const league = new Set(siteLineup(requireAdventure(), site.id).map((entry) => entry.id));
+        updateAdventure((draft) => {
+          draft.defeatedTrainers = draft.defeatedTrainers.filter((id) => !league.has(id));
+        });
+        await dialogue.say(this.narration("league.lost"));
+      }
+      return;
+    }
+    if (nextSiteOpponent(requireAdventure(), site.id) === null) {
+      await this.giveSiteReward(site);
+    } else {
+      await dialogue.say(this.narration("site.next"));
     }
   }
 
@@ -366,6 +401,15 @@ export class AdventureDirector {
       switch (event.kind) {
         case "lock":
           await dialogue.say(this.narration(event.text));
+          return;
+        case "snorlax":
+          updateAdventure((draft) => setFlag(draft, event.flag));
+          await dialogue.say(this.narration("snorlax.wake"));
+          await this.fightIfAble({
+            kind: "wild",
+            nodeId,
+            foes: [{ species: "snorlax", level: SNORLAX_LEVEL }],
+          });
           return;
         case "parcel":
           await dialogue.sayAll([
@@ -464,6 +508,24 @@ export class AdventureDirector {
         items.push({ label: story("menu.gym"), run: () => this.gym(opponent, node.id) });
       }
     }
+    for (const site of sitesAt(node.id)) {
+      if (!siteCleared(save, site)) {
+        items.push({ label: story(site.label), run: () => this.site(site, node.id) });
+      }
+    }
+    if (node.id === "route-25-2") {
+      items.push({ label: story("bill.place"), run: () => this.bill() });
+    }
+    if (node.id === "safari-zone" && !hasFlag(save, Flag.SafariExplored)) {
+      items.push({ label: story("safari.place"), run: () => this.safari() });
+    }
+    const legend = legendAt(save, node.id);
+    if (legend !== null) {
+      items.push({
+        label: story("legend.action", { pokemon: pokemonName(legend.species) }),
+        run: () => this.legend(legend, node.id),
+      });
+    }
     if (hasWildPokemon(node.id)) {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
@@ -488,18 +550,124 @@ export class AdventureDirector {
 
   private gym(opponent: AdventureTrainer, nodeId: string): void {
     void this.scene(async () => {
+      const lock = gymLock(requireAdventure(), nodeId);
+      if (lock !== null) {
+        await this.host.dialogue.say(this.narration(lock));
+        return;
+      }
       if (opponent.kind === "gym-leader") {
-        const isBrock = opponent.id === "leader-brock";
         await this.host.dialogue.say({
-          portrait: isBrock ? "brock" : "misty",
+          portrait: portraitOf(opponent),
           name: opponent.name,
-          text: story(isBrock ? "brock.intro" : "misty.intro"),
+          text:
+            leaderLine(opponent.id, "intro") ??
+            story("trainer.challenge", { trainer: opponent.name }),
         });
         await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
         return;
       }
       await this.host.dialogue.say(this.narration("gym.trainer"));
       await this.challenge(opponent, nodeId, "trainer.challenge");
+    });
+  }
+
+  /** Un lieu à étapes : le prochain dresseur de la file, ou la récompense si tous sont battus. */
+  private site(site: StorySite, nodeId: string): void {
+    void this.scene(async () => {
+      const save = requireAdventure();
+      const lock = site.lock(save);
+      if (lock !== null) {
+        await this.host.dialogue.say(this.narration(lock));
+        return;
+      }
+      const opponent = nextSiteOpponent(save, site.id);
+      if (opponent === null) {
+        await this.giveSiteReward(site);
+        return;
+      }
+      const intro =
+        opponent.kind === "champion"
+          ? story("rival.champion", { name: save.playerName })
+          : opponent.kind === "rival"
+            ? story("rival.site", { name: save.playerName })
+            : (leaderLine(opponent.id, "intro") ??
+              story("trainer.challenge", { trainer: opponent.name }));
+      await this.host.dialogue.say({
+        portrait: portraitOf(opponent),
+        name: opponent.kind === "rival" || opponent.kind === "champion" ? "Blue" : opponent.name,
+        text: intro,
+      });
+      await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+    });
+  }
+
+  private async giveSiteReward(site: StorySite): Promise<void> {
+    const save = updateAdventure((draft) => {
+      if (site.reward.keyItem !== undefined && !draft.keyItems.includes(site.reward.keyItem)) {
+        draft.keyItems.push(site.reward.keyItem);
+      }
+      setFlag(draft, site.reward.flag ?? site.id);
+    });
+    if (site.reward.flag === Flag.HallOfFame) {
+      await this.host.dialogue.sayAll([
+        this.oak("oak.hallOfFame", { name: save.playerName }),
+        this.narration("reward.hallOfFame", {
+          team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
+        }),
+      ]);
+      return;
+    }
+    await this.host.dialogue.say(this.narration(site.reward.text));
+  }
+
+  private bill(): void {
+    void this.scene(async () => {
+      const save = requireAdventure();
+      if (pendingTrainers(save, "route-25-2").length > 0) {
+        await this.host.dialogue.say(this.narration("bill.busy"));
+        return;
+      }
+      if (hasKeyItem(save, KeyItem.SsTicket)) {
+        await this.host.dialogue.say({ portrait: "bill", name: "Léo", text: story("bill.done") });
+        return;
+      }
+      updateAdventure((draft) => {
+        draft.keyItems.push(KeyItem.SsTicket);
+      });
+      await this.host.dialogue.say({ portrait: "bill", name: "Léo", text: story("bill.thanks") });
+    });
+  }
+
+  private safari(): void {
+    void this.scene(async () => {
+      updateAdventure((draft) => {
+        for (const item of [KeyItem.Surf, KeyItem.Strength]) {
+          if (!draft.keyItems.includes(item)) {
+            draft.keyItems.push(item);
+          }
+        }
+        setFlag(draft, Flag.SafariExplored);
+      });
+      await this.host.dialogue.say(this.narration("safari.reward"));
+    });
+  }
+
+  /** Un légendaire : la rencontre se joue une seule fois, quoi qu'il arrive. */
+  private legend(legend: Legend, nodeId: string): void {
+    void this.scene(async () => {
+      if (!canFight(requireAdventure())) {
+        await this.host.dialogue.say(this.narration("team.fainted"));
+        return;
+      }
+      updateAdventure((draft) => setFlag(draft, legendFlag(legend.species)));
+      await this.host.dialogue.say(
+        this.narration("legend.appears", { pokemon: pokemonName(legend.species) }),
+      );
+      this.host.fight({
+        kind: "wild",
+        nodeId,
+        foes: [{ species: legend.species, level: legend.level }],
+      });
     });
   }
 

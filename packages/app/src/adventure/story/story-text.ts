@@ -38,8 +38,101 @@ const FR = {
   "lock.parcel": "Tu as une course à faire pour le Prof. Chen avant de t'éloigner.",
   "lock.badge":
     "Un garçon t'arrête : « Les dresseurs sans Badge de Pierre n'ont rien à faire sur la Route 3. Va voir Pierre à l'Arène ! »",
-  "lock.later":
-    "La suite de l'aventure n'est pas encore prête. Reviens dans une prochaine version !",
+  "lock.unreachable": "Tu ne peux pas encore aller jusque-là.",
+  "lock.cut":
+    "Un petit arbre barre le chemin. Avec la CS Coupe et le Badge Cascade, on pourrait le couper.",
+  "lock.surf":
+    "La mer barre la route. Avec la CS Surf et le Badge Âme, un Pokémon pourrait te porter.",
+  "lock.strength":
+    "De gros rochers bloquent l'entrée. Avec la CS Force et le Badge Prisme, on pourrait les pousser.",
+  "lock.ghosts":
+    "Des fantômes hantent la Tour Pokémon. Sans Scope Sylphe, impossible d'y voir clair.",
+  "lock.snorlax": "Un Ronflex endormi barre la route. Il faudrait de quoi le réveiller…",
+  "lock.badges": "Un garde : « Seuls les dresseurs qui ont les 8 badges de Kanto peuvent passer. »",
+  "lock.cave":
+    "Un garde : « Cette caverne est bien trop dangereuse. Seul un Maître de la Ligue peut y entrer. »",
+  "lock.ssTicket": "Un marin : « Pas de Passe Bateau, pas d'Océane ! »",
+  "lock.silph":
+    "La Team Rocket occupe Sylphe SARL. Un sbire garde la porte : « Personne n'entre ! »",
+  "lock.gymTree": "Un petit arbre barre l'entrée de l'Arène. Il faudrait la CS Coupe.",
+  "lock.gymRocket": "L'Arène est fermée tant que la Team Rocket occupe la ville.",
+  "lock.gymKey": "La porte de l'Arène est verrouillée. La clé doit être quelque part sur l'île…",
+  "lock.gymAway": "L'Arène de Jadielle est fermée. Son champion n'est jamais là…",
+  "site.ss-anne": "Monter à bord de l'Océane",
+  "site.rocket-hideout": "Repaire Rocket",
+  "site.pokemon-tower": "Monter dans la Tour",
+  "site.silph-co": "Sylphe SARL",
+  "site.pokemon-mansion": "Explorer le Manoir",
+  "site.elite-four": "Ligue Pokémon",
+  "site.next": "Plus loin, un autre dresseur t'attend.",
+  "reward.cut": "Le Capitaine, remis de son mal de mer, te donne la CS Coupe !",
+  "reward.silphScope": "Giovanni s'enfuit en laissant le Scope Sylphe. Tu le ramasses !",
+  "reward.pokeFlute": "M. Fuji est libre. Pour te remercier, il te donne la Pokéflûte !",
+  "reward.silph": "Giovanni s'enfuit : Sylphe SARL est libérée, la ville respire !",
+  "reward.secretKey": "Au fond du Manoir, tu trouves la Clé Secrète de l'Arène de Cramois'Île !",
+  "reward.hallOfFame": "Ton équipe entre au Hall d'Honneur : {team}.",
+  "bill.place": "Villa de Léo",
+  "bill.thanks":
+    "Ouf, merci ! Je suis Léo, le Maniaque Pokémon. Prends ce Passe Bateau pour l'Océane, à Carmin sur Mer !",
+  "bill.done": "Léo : « Repasse quand tu veux ! »",
+  "bill.busy": "Des dresseurs traînent devant la Villa de Léo.",
+  "safari.place": "Fouiller le Parc Safari",
+  "safari.reward":
+    "Au fond du Parc, tu trouves la CS Surf et la Dent d'Or du Gardien. Pour te remercier, il te donne la CS Force !",
+  "snorlax.wake": "Tu joues de la Pokéflûte… Ronflex se réveille, de mauvaise humeur !",
+  "legend.action": "S'approcher de {pokemon}",
+  "legend.appears": "{pokemon} apparaît ! C'est ta seule chance.",
+  "league.lost": "Tu as perdu… La Ligue reprendra depuis le premier membre du Conseil des 4.",
+  "rival.route22Late":
+    "{name} ! Toi aussi, tu as les 8 badges ? Voyons qui de nous deux ira à la Ligue !",
+  "rival.site": "{name} ! Encore toi ? Pousse-toi, j'ai à faire ici !",
+  "rival.champion":
+    "{name} ! Je suis le nouveau Maître de la Ligue ! Tu arrives trop tard… à moins de me battre !",
+  "champion.won": "Non… J'ai perdu ? Je suis resté Maître si peu de temps…",
+  "oak.hallOfFame": "Bravo, {name} ! Tu es le nouveau Maître de la Ligue Pokémon !",
+  "item.ss-ticket": "Passe Bateau",
+  "item.hm-cut": "CS Coupe",
+  "item.silph-scope": "Scope Sylphe",
+  "item.poke-flute": "Pokéflûte",
+  "item.hm-surf": "CS Surf",
+  "item.hm-strength": "CS Force",
+  "item.secret-key": "Clé Secrète",
+  "leader.brock.intro":
+    "Je suis Pierre, champion de l'Arène d'Argenta. Ma volonté est dure comme la roche !",
+  "leader.brock.won": "J'ai sous-estimé ta force. Voici le Badge Roche, la preuve de ta victoire.",
+  "leader.misty.intro":
+    "Je suis Ondine, championne de l'Arène d'Azuria. Mes Pokémon Eau vont te noyer !",
+  "leader.misty.won": "Tu es vraiment fort… Voici le Badge Cascade.",
+  "leader.lt-surge.intro":
+    "Hé, le bleu ! Je suis Major Bob. Mes Pokémon Électrik m'ont sauvé à la guerre : ils vont te griller !",
+  "leader.lt-surge.won": "Wow ! Tu es électrisant ! Prends le Badge Foudre.",
+  "leader.erika.intro":
+    "Bonjour… Je suis Érika, championne de Céladopole. J'aime les fleurs et les Pokémon Plante. Je ne perdrai pas.",
+  "leader.erika.won": "Oh… J'ai perdu. Voici le Badge Prisme.",
+  "leader.koga.intro":
+    "Fwahahaha ! Je suis Koga, maître ninja. Le poison et la ruse vont te déborder !",
+  "leader.koga.won": "Hmm ! Tu as fait tes preuves. Voici le Badge Âme !",
+  "leader.sabrina.intro": "Je suis Morgane. J'ai prévu ta venue… et ta défaite.",
+  "leader.sabrina.won": "Je n'avais pas prévu ça… Voici le Badge Marais.",
+  "leader.blaine.intro":
+    "Hah ! Je suis Auguste, le champion brûlant ! J'espère que tu as de l'Anti-Brûle !",
+  "leader.blaine.won": "Je suis réduit en cendres ! Voici le Badge Volcan.",
+  "leader.giovanni.intro":
+    "Te voilà donc… Je suis Giovanni, chef de la Team Rocket et champion de Jadielle. Fini de jouer.",
+  "leader.giovanni.won":
+    "Ha ! Une vraie défaite… Prends le Badge Terre. La Team Rocket est dissoute.",
+  "leader.lorelei.intro":
+    "Je suis Olga, du Conseil des 4. Personne ne résiste à mes Pokémon Glace !",
+  "leader.lorelei.won": "Tu es fort… Va, le suivant t'attend.",
+  "leader.bruno.intro":
+    "Je suis Aldo, du Conseil des 4 ! Mes Pokémon et moi nous entraînons chaque jour. Hoo hah !",
+  "leader.bruno.won": "Je ne regrette rien. Passe !",
+  "leader.agatha.intro":
+    "Je suis Agatha, du Conseil des 4. Chen m'a parlé de toi… Mes spectres vont te montrer qui commande !",
+  "leader.agatha.won": "Tu as gagné… Je comprends pourquoi Chen t'apprécie.",
+  "leader.lance.intro":
+    "Je suis Peter, le dernier du Conseil des 4. Les dragons sont des Pokémon mythiques : tu vas voir leur puissance !",
+  "leader.lance.won": "Tu m'as battu… Mais un dernier défi t'attend : le Maître de la Ligue.",
   "trainer.spotted": "{trainer} t'a repéré !",
   "trainer.challenge": "{trainer} veut se battre !",
   "wild.appears": "Des Pokémon sauvages surgissent des hautes herbes !",
@@ -53,11 +146,6 @@ const FR = {
   "rival.cerulean": "Yo, {name} ! Toujours en vie ? Montre-moi un peu tes progrès !",
   "rival.won": "Tch… Tu as eu de la chance.",
   "rival.lost": "Ha ! Comme d'habitude, je suis le plus fort.",
-  "brock.intro":
-    "Je suis Pierre, champion de l'Arène d'Argenta. Ma volonté est aussi dure que la roche !",
-  "brock.won": "J'ai sous-estimé ta force. Voici le Badge Roche, la preuve de ta victoire.",
-  "misty.intro": "Je suis Ondine, championne de l'Arène d'Azuria. Mes Pokémon Eau vont te noyer !",
-  "misty.won": "Tu es vraiment fort… Voici le Badge Cascade.",
   "badge.got": "Tu obtiens le {badge} !",
   "gym.trainer": "Avant de défier le champion, il faudra battre ses élèves !",
   "gym.done": "Tu as déjà battu le champion de cette Arène.",
@@ -181,7 +269,91 @@ const EN: Partial<Record<StoryKey, string>> = {
   "lock.parcel": "You have an errand to run for Prof. Oak before going further.",
   "lock.badge":
     'A boy stops you: "Trainers without the Boulder Badge have no business on Route 3. Go see Brock at the Gym!"',
-  "lock.later": "The rest of the adventure isn't ready yet. Come back in a future version!",
+  "lock.unreachable": "You can't get there yet.",
+  "lock.cut":
+    "A small tree blocks the path. With HM Cut and the Cascade Badge, it could be cut down.",
+  "lock.surf":
+    "The sea blocks the way. With HM Surf and the Soul Badge, a Pokémon could carry you.",
+  "lock.strength":
+    "Big boulders block the entrance. With HM Strength and the Rainbow Badge, they could be pushed.",
+  "lock.ghosts": "Ghosts haunt the Pokémon Tower. Without a Silph Scope, you can't see a thing.",
+  "lock.snorlax": "A sleeping Snorlax blocks the road. You'd need something to wake it up…",
+  "lock.badges": 'A guard: "Only trainers with all 8 Kanto badges may pass."',
+  "lock.cave": 'A guard: "This cave is far too dangerous. Only a League Champion may enter."',
+  "lock.ssTicket": 'A sailor: "No S.S. Ticket, no S.S. Anne!"',
+  "lock.silph": 'Team Rocket has taken over Silph Co. A grunt guards the door: "Nobody gets in!"',
+  "lock.gymTree": "A small tree blocks the Gym entrance. You'd need HM Cut.",
+  "lock.gymRocket": "The Gym is closed while Team Rocket occupies the city.",
+  "lock.gymKey": "The Gym door is locked. The key must be somewhere on the island…",
+  "lock.gymAway": "Viridian Gym is closed. Its leader is never around…",
+  "site.ss-anne": "Board the S.S. Anne",
+  "site.rocket-hideout": "Rocket Hideout",
+  "site.pokemon-tower": "Climb the Tower",
+  "site.silph-co": "Silph Co.",
+  "site.pokemon-mansion": "Explore the Mansion",
+  "site.elite-four": "Pokémon League",
+  "site.next": "Further in, another trainer is waiting.",
+  "reward.cut": "The Captain, over his seasickness, gives you HM Cut!",
+  "reward.silphScope": "Giovanni flees, leaving the Silph Scope behind. You pick it up!",
+  "reward.pokeFlute": "Mr. Fuji is free. To thank you, he gives you the Poké Flute!",
+  "reward.silph": "Giovanni flees: Silph Co. is free, and the city breathes again!",
+  "reward.secretKey": "Deep in the Mansion, you find the Secret Key to Cinnabar Gym!",
+  "reward.hallOfFame": "Your team enters the Hall of Fame: {team}.",
+  "bill.place": "Bill's Sea Cottage",
+  "bill.thanks":
+    "Phew, thanks! I'm Bill, the Pokémaniac. Take this S.S. Ticket for the S.S. Anne, in Vermilion City!",
+  "bill.done": 'Bill: "Drop by anytime!"',
+  "bill.busy": "Trainers are hanging around Bill's cottage.",
+  "safari.place": "Search the Safari Zone",
+  "safari.reward":
+    "Deep in the Zone, you find HM Surf and the Warden's Gold Teeth. To thank you, he gives you HM Strength!",
+  "snorlax.wake": "You play the Poké Flute… Snorlax wakes up in a bad mood!",
+  "legend.action": "Approach {pokemon}",
+  "legend.appears": "{pokemon} appears! This is your only chance.",
+  "league.lost": "You lost… The League will start over from the first Elite Four member.",
+  "rival.route22Late":
+    "{name}! You've got all 8 badges too? Let's see which of us goes to the League!",
+  "rival.site": "{name}! You again? Out of my way, I've got business here!",
+  "rival.champion": "{name}! I'm the new League Champion! You're too late… unless you beat me!",
+  "champion.won": "No… I lost? I was Champion for such a short time…",
+  "oak.hallOfFame": "Well done, {name}! You're the new Pokémon League Champion!",
+  "item.ss-ticket": "S.S. Ticket",
+  "item.hm-cut": "HM Cut",
+  "item.silph-scope": "Silph Scope",
+  "item.poke-flute": "Poké Flute",
+  "item.hm-surf": "HM Surf",
+  "item.hm-strength": "HM Strength",
+  "item.secret-key": "Secret Key",
+  "leader.brock.intro": "I'm Brock, Pewter's Gym Leader. My will is as hard as rock!",
+  "leader.brock.won":
+    "I underestimated you. Here, take the Boulder Badge as proof of your victory.",
+  "leader.misty.intro": "I'm Misty, Cerulean's Gym Leader. My Water Pokémon will wash you away!",
+  "leader.misty.won": "You really are strong… Here's the Cascade Badge.",
+  "leader.lt-surge.intro":
+    "Hey, kid! I'm Lt. Surge. My Electric Pokémon saved me in the war: they'll fry you!",
+  "leader.lt-surge.won": "Whoa! You're electrifying! Take the Thunder Badge.",
+  "leader.erika.intro":
+    "Hello… I'm Erika, Celadon's Gym Leader. I love flowers and Grass Pokémon. I shall not lose.",
+  "leader.erika.won": "Oh… I lost. Here is the Rainbow Badge.",
+  "leader.koga.intro": "Fwahahaha! I'm Koga, ninja master. Poison and cunning will overwhelm you!",
+  "leader.koga.won": "Humph! You've proven your worth. Here's the Soul Badge!",
+  "leader.sabrina.intro": "I'm Sabrina. I foresaw your arrival… and your defeat.",
+  "leader.sabrina.won": "I didn't foresee this… Here is the Marsh Badge.",
+  "leader.blaine.intro": "Hah! I'm Blaine, the hotheaded Gym Leader! I hope you brought Burn Heal!",
+  "leader.blaine.won": "I've burned down to ashes! Here's the Volcano Badge.",
+  "leader.giovanni.intro":
+    "So, you've come… I'm Giovanni, Team Rocket's boss and Viridian's Gym Leader. Playtime is over.",
+  "leader.giovanni.won": "Ha! A true defeat… Take the Earth Badge. Team Rocket is disbanded.",
+  "leader.lorelei.intro": "I'm Lorelei of the Elite Four. No one can withstand my Ice Pokémon!",
+  "leader.lorelei.won": "You're strong… Go on, the next one awaits.",
+  "leader.bruno.intro": "I'm Bruno of the Elite Four! My Pokémon and I train every day. Hoo hah!",
+  "leader.bruno.won": "I have no regrets. Go on!",
+  "leader.agatha.intro":
+    "I'm Agatha of the Elite Four. Oak told me about you… My ghosts will show you who's boss!",
+  "leader.agatha.won": "You win… I see why Oak likes you.",
+  "leader.lance.intro":
+    "I'm Lance, the last of the Elite Four. Dragons are mythical Pokémon: behold their power!",
+  "leader.lance.won": "You beat me… But one last challenge awaits: the League Champion.",
   "trainer.spotted": "{trainer} spotted you!",
   "trainer.challenge": "{trainer} wants to battle!",
   "wild.appears": "Wild Pokémon leap out of the tall grass!",
@@ -194,10 +366,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "rival.cerulean": "Yo, {name}! Still alive? Let's see how far you've come!",
   "rival.won": "Tch… You got lucky.",
   "rival.lost": "Ha! As usual, I'm the strongest.",
-  "brock.intro": "I'm Brock, Pewter's Gym Leader. My will is as hard as rock!",
-  "brock.won": "I underestimated you. Here, take the Boulder Badge as proof of your victory.",
-  "misty.intro": "I'm Misty, Cerulean's Gym Leader. My Water Pokémon will wash you away!",
-  "misty.won": "You really are strong… Here's the Cascade Badge.",
   "badge.got": "You obtained the {badge}!",
   "gym.trainer": "Before facing the Leader, you'll have to beat the Gym trainers!",
   "gym.done": "You already beat this Gym's Leader.",
@@ -349,4 +517,14 @@ export function itemName(itemId: string): string {
 export function badgeName(badgeId: string): string {
   const key = `badge.${badgeId}`;
   return isStoryKey(key) ? story(key) : badgeId;
+}
+
+/** Champions et Conseil des 4 : la personne se lit dans l'id (`leader-misty`, `elite-four-lance`). */
+const PERSON_PREFIXES = ["leader-", "elite-four-"] as const;
+
+/** La réplique d'un champion ou d'un membre du Conseil, avant (`intro`) ou après sa défaite (`won`). */
+export function leaderLine(trainerId: string, part: "intro" | "won"): string | null {
+  const prefix = PERSON_PREFIXES.find((entry) => trainerId.startsWith(entry));
+  const key = prefix === undefined ? "" : `leader.${trainerId.slice(prefix.length)}.${part}`;
+  return isStoryKey(key) ? story(key) : null;
 }

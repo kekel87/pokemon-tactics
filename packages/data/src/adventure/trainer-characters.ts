@@ -31,17 +31,57 @@ export const TRAINER_CHARACTERS = {
   camper: { id: "camper", sprite: "campeur", portrait: "camper" },
   picnicker: { id: "picnicker", sprite: "fillette", portrait: "picnicker" },
   "super-nerd": { id: "super-nerd", sprite: "gamin", portrait: "super-nerd" },
-  swimmer: { id: "swimmer", sprite: "gamin", portrait: "youngster" },
+  swimmer: { id: "swimmer", sprite: "gamin", portrait: "swimmer" },
+  // Champions, Conseil et personnages de la suite de Kanto (plan 259). Sans sprite de grille à eux,
+  // ils empruntent celui d'un personnage proche (à faire par `/dresseur`, voir le plan).
+  "lt-surge": { id: "lt-surge", sprite: "major-bob", portrait: "lt-surge" },
+  erika: { id: "erika", sprite: "erika", portrait: "erika" },
+  koga: { id: "koga", sprite: "gamin", portrait: "koga" },
+  sabrina: { id: "sabrina", sprite: "morgane", portrait: "sabrina" },
+  blaine: { id: "blaine", sprite: "montagnard", portrait: "blaine" },
+  lorelei: { id: "lorelei", sprite: "fillette", portrait: "lorelei" },
+  bruno: { id: "bruno", sprite: "montagnard", portrait: "bruno" },
+  agatha: { id: "agatha", sprite: "fillette", portrait: "agatha" },
+  lance: { id: "lance", sprite: "gamin", portrait: "lance" },
+  bill: { id: "bill", sprite: "gamin", portrait: "bill" },
+  "mr-fuji": { id: "mr-fuji", sprite: "gamin", portrait: "mr-fuji" },
+  captain: { id: "captain", sprite: "montagnard", portrait: "captain" },
+  channeler: { id: "channeler", sprite: "fillette", portrait: "channeler" },
+  biker: { id: "biker", sprite: "gamin", portrait: "biker" },
+  "bird-keeper": { id: "bird-keeper", sprite: "gamin", portrait: "bird-keeper" },
+  fisherman: { id: "fisherman", sprite: "montagnard", portrait: "fisherman" },
+  "cue-ball": { id: "cue-ball", sprite: "montagnard", portrait: "cue-ball" },
+  cooltrainer: { id: "cooltrainer", sprite: "gamin", portrait: "cooltrainer" },
+  gamer: { id: "gamer", sprite: "gamin", portrait: "gamer" },
+  juggler: { id: "juggler", sprite: "gamin", portrait: "juggler" },
+  beauty: { id: "beauty", sprite: "fillette", portrait: "beauty" },
+  tamer: { id: "tamer", sprite: "montagnard", portrait: "tamer" },
+  burglar: { id: "burglar", sprite: "gamin", portrait: "burglar" },
+  sailor: { id: "sailor", sprite: "montagnard", portrait: "sailor" },
+  psychic: { id: "psychic", sprite: "gamin", portrait: "psychic" },
+  pokemaniac: { id: "pokemaniac", sprite: "gamin", portrait: "pokemaniac" },
+  engineer: { id: "engineer", sprite: "montagnard", portrait: "engineer" },
+  "black-belt": { id: "black-belt", sprite: "montagnard", portrait: "black-belt" },
+  scientist: { id: "scientist", sprite: "gamin", portrait: "scientist" },
+  rocker: { id: "rocker", sprite: "gamin", portrait: "rocker" },
+  gentleman: { id: "gentleman", sprite: "gamin", portrait: "gentleman" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
   Object.entries(TRAINER_CHARACTERS),
 );
 
-/** Personnage d'un dresseur de la campagne, par classe (`leader` et `rival` ont le leur). */
+/** Champions et Conseil des 4 : le personnage se lit dans l'id (`leader-misty`, `elite-four-lance`). */
+const PERSON_PREFIXES = ["leader-", "elite-four-"] as const;
+
+/** Personnage d'un dresseur de la campagne, par classe ; champions et Conseil par leur id. */
 export function trainerCharacterFor(classId: string, trainerId: string): TrainerCharacter {
-  if (classId === "leader") {
-    return trainerId.includes("misty") ? TRAINER_CHARACTERS.misty : TRAINER_CHARACTERS.brock;
+  const prefix = PERSON_PREFIXES.find((entry) => trainerId.startsWith(entry));
+  if (prefix !== undefined) {
+    const person = CHARACTERS_BY_ID.get(trainerId.slice(prefix.length));
+    if (person !== undefined) {
+      return person;
+    }
   }
   return CHARACTERS_BY_ID.get(classId) ?? TRAINER_CHARACTERS.youngster;
 }

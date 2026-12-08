@@ -4,14 +4,24 @@ import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save
 import { buildTestSave } from "../campaign/test-saves";
 import {
   arrivalEvent,
+  BADGE_OF_LEADER,
+  departureEvent,
   Flag,
+  gymLock,
+  KeyItem,
+  legendAt,
+  legendFlag,
   lockBetween,
   lockedNodes,
   nextGymOpponent,
   nextQuestNode,
+  nextSiteOpponent,
+  pendingTrainers,
   questAt,
   rivalAt,
   rollWildFoes,
+  STORY_SITES,
+  siteLineup,
   starterFlag,
 } from "./storyline";
 
@@ -39,12 +49,16 @@ describe("storyline", () => {
     ).toBeNull();
   });
 
-  it("Route 3 needs the Boulder Badge, and the slice ends after Cerulean", () => {
+  it("Route 3 needs the Boulder Badge, Route 9 needs Cut and the Cascade Badge", () => {
     const save = saveWith([Flag.ParcelDelivered]);
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBe("lock.badge");
     save.badges.push("boulder-badge");
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBeNull();
-    expect(lockBetween(save, "cerulean-city", "route-9-1")).toBe("lock.later");
+    expect(lockBetween(save, "cerulean-city", "route-9-1")).toBe("lock.cut");
+    save.keyItems.push(KeyItem.Cut);
+    expect(lockBetween(save, "route-9-1", "cerulean-city")).toBe("lock.cut");
+    save.badges.push("cascade-badge");
+    expect(lockBetween(save, "cerulean-city", "route-9-1")).toBeNull();
   });
 
   it("the parcel waits at Viridian's shop, then at Oak's lab, never on arrival", () => {
@@ -68,7 +82,75 @@ describe("storyline", () => {
     save.badges.push("boulder-badge");
     expect(nextQuestNode(save)).toBe("cerulean-city");
     save.badges.push("cascade-badge");
+    expect(nextQuestNode(save)).toBe("route-25-2");
+    save.keyItems.push(KeyItem.SsTicket);
+    expect(nextQuestNode(save)).toBe("vermilion-city");
+  });
+
+  it("ends the quest marker once Mewtwo has been met", () => {
+    const save = saveWith([Flag.ParcelReceived, Flag.ParcelDelivered, Flag.SafariExplored]);
+    save.flags.push(Flag.SilphFreed, Flag.HallOfFame, legendFlag("mewtwo"));
+    save.badges.push(...Object.values(BADGE_OF_LEADER));
+    save.keyItems.push(...Object.values(KeyItem));
     expect(nextQuestNode(save)).toBeNull();
+  });
+
+  it("a building lines up its trainers with only the player's own rival", () => {
+    const save = saveWith();
+    const lineup = siteLineup(save, "ss-anne");
+    const rivals = lineup.filter((trainer) => trainer.kind === "rival");
+    expect(rivals).toHaveLength(1);
+    expect(rivals[0]?.team.some((member) => member.species === "charmeleon")).toBe(true);
+    expect(nextSiteOpponent(save, "ss-anne")?.id).toBe(lineup[0]?.id);
+    save.defeatedTrainers.push(...lineup.map((trainer) => trainer.id));
+    expect(nextSiteOpponent(save, "ss-anne")).toBeNull();
+  });
+
+  it("the S.S. Anne waits for the ticket, Silph Co. for the Poké Flute", () => {
+    const save = saveWith();
+    const ssAnne = STORY_SITES.find((site) => site.id === "ss-anne");
+    const silph = STORY_SITES.find((site) => site.id === "silph-co");
+    expect(ssAnne?.lock(save)).toBe("lock.ssTicket");
+    expect(silph?.lock(save)).toBe("lock.silph");
+    save.keyItems.push(KeyItem.SsTicket, KeyItem.PokeFlute);
+    expect(ssAnne?.lock(save)).toBeNull();
+    expect(silph?.lock(save)).toBeNull();
+  });
+
+  it("closes gyms until their condition is met", () => {
+    const save = saveWith();
+    expect(gymLock(save, "vermilion-city")).toBe("lock.gymTree");
+    expect(gymLock(save, "viridian-city")).toBe("lock.gymAway");
+    save.keyItems.push(KeyItem.Cut);
+    save.badges.push("a", "b", "c", "d", "e", "f", "g");
+    expect(gymLock(save, "vermilion-city")).toBeNull();
+    expect(gymLock(save, "viridian-city")).toBeNull();
+  });
+
+  it("the Poké Flute wakes Snorlax when Red leaves towards it", () => {
+    const save = saveWith();
+    save.defeatedTrainers.push(...pendingTrainers(save, "route-12-1").map((trainer) => trainer.id));
+    expect(departureEvent(save, "route-12-1", "route-12-4")).toEqual({
+      kind: "lock",
+      text: "lock.snorlax",
+    });
+    save.keyItems.push(KeyItem.PokeFlute);
+    expect(departureEvent(save, "route-12-1", "route-12-4")).toEqual({
+      kind: "snorlax",
+      flag: Flag.SnorlaxRoute12,
+    });
+    save.flags.push(Flag.SnorlaxRoute12);
+    expect(departureEvent(save, "route-12-1", "route-12-4")).toBeNull();
+  });
+
+  it("offers Mewtwo once, and only after the Hall of Fame", () => {
+    const save = saveWith();
+    expect(legendAt(save, "cerulean-cave")).toBeNull();
+    expect(legendAt(save, "power-plant")?.species).toBe("zapdos");
+    save.flags.push(Flag.HallOfFame);
+    expect(legendAt(save, "cerulean-cave")?.species).toBe("mewtwo");
+    save.flags.push(legendFlag("mewtwo"));
+    expect(legendAt(save, "cerulean-cave")).toBeNull();
   });
 
   it("an undefeated route trainer stops Red", () => {

@@ -229,7 +229,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           }
           from = step.to;
         }
-        director.play({ kind: "lock", text: "lock.later" }, current.traveller.node);
+        director.play({ kind: "lock", text: "lock.unreachable" }, current.traveller.node);
       };
       current.departureGuard = (from, to) => {
         const event = departureEvent(requireAdventure(), from, to);
