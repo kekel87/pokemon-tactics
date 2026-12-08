@@ -419,3 +419,4 @@ talents et objets connus). Port du worktree : 5231.
 - Lot F : Orbe Frousse (nouveau crochet `onIntimidated`, déclenché même si la baisse est bloquée), icône
   ajoutée à `item-icons.png`. Nectars et ROM non faits (voir « À valider »). Test
   `plan-263-lot-f.integration.test.ts` (3). `/ci-gate fast` vert.
+- `/ci-gate full` vert : 6173 unitaires, 863 intégration, 23 scénarios, 675 e2e.
