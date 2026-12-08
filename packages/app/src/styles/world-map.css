@@ -11,6 +11,33 @@
     overflow: hidden;
   }
 
+  /* L'interface posée sur la carte, à l'échelle de l'écran (`--wm-scale`, posé par l'écran). Le calque
+     laisse passer le pointeur vers la carte ; ses enfants le reprennent. */
+  .wm-ui {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% / var(--wm-scale, 1));
+    block-size: calc(100% / var(--wm-scale, 1));
+    transform: scale(var(--wm-scale, 1));
+    transform-origin: 0 0;
+    pointer-events: none;
+
+    & > :where(*) {
+      pointer-events: auto;
+    }
+  }
+
+  /* Pendant un dialogue, la carte s'efface un peu derrière la boîte. */
+  .wm-stage:has(.adv-dialogue:not([hidden])) .wm-canvas {
+    filter: brightness(0.6);
+  }
+
+  /* La légende des contrôles de la carte se range : la boîte la recouvrait sur un petit écran. */
+  .wm-ui:has(> .adv-dialogue:not([hidden])) .wm-legend {
+    visibility: hidden;
+  }
+
   .wm-canvas {
     display: block;
     /* Le navigateur ne doit ni défiler ni zoomer la page : glissé et pincement sont à la carte. */

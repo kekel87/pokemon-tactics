@@ -26,6 +26,8 @@ export interface Translations {
   "battle.player1": string;
   "battle.player2": string;
   "battle.wins": string;
+  "battle.victory": string;
+  "battle.defeat": string;
   "battle.draw": string;
   "battle.drawMessage": string;
   "battle.interrupted": string;

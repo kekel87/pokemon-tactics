@@ -57,6 +57,15 @@ export const MOBILE_DESIGN_REFERENCE_MAX_HEIGHT = 500;
 /** Stage width (CSS px) below which the mobile design reference kicks in (upright tablets). */
 export const MOBILE_DESIGN_REFERENCE_MAX_WIDTH = 900;
 
+/** Échelle de l'interface pour une scène de cette taille (CSS px) : taille ÷ référence de maquette. */
+export function uiScaleFor(width: number, height: number): number {
+  const isPhoneSized =
+    height < MOBILE_DESIGN_REFERENCE_MAX_HEIGHT || width < MOBILE_DESIGN_REFERENCE_MAX_WIDTH;
+  const referenceWidth = isPhoneSized ? MOBILE_DESIGN_REFERENCE_WIDTH : DESIGN_REFERENCE_WIDTH;
+  const referenceHeight = isPhoneSized ? MOBILE_DESIGN_REFERENCE_HEIGHT : DESIGN_REFERENCE_HEIGHT;
+  return Math.min(width / referenceWidth, height / referenceHeight);
+}
+
 export interface GameStageOptions {
   /** Called after the stage is resized, with the stage CSS pixel size. */
   readonly onResize?: (width: number, height: number) => void;
@@ -101,12 +110,7 @@ export function mountGameStage(root: HTMLElement, options: GameStageOptions = {}
   root.append(stage);
 
   const applyScale = (width: number, height: number): void => {
-    const isPhoneSized =
-      height < MOBILE_DESIGN_REFERENCE_MAX_HEIGHT || width < MOBILE_DESIGN_REFERENCE_MAX_WIDTH;
-    const referenceWidth = isPhoneSized ? MOBILE_DESIGN_REFERENCE_WIDTH : DESIGN_REFERENCE_WIDTH;
-    const referenceHeight = isPhoneSized ? MOBILE_DESIGN_REFERENCE_HEIGHT : DESIGN_REFERENCE_HEIGHT;
-    const scale = Math.min(width / referenceWidth, height / referenceHeight);
-    stage.style.setProperty("--ui-scale", String(scale));
+    stage.style.setProperty("--ui-scale", String(uiScaleFor(width, height)));
     options.onResize?.(width, height);
   };
 

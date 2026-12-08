@@ -135,6 +135,17 @@ export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolea
   return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
 }
 
+/** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
+function combatMusicFor(trainer: ReturnType<typeof trainerById> | null): string {
+  if (trainer?.kind === "gym-leader") {
+    return "bw2-kanto-gym-leader";
+  }
+  if (trainer?.kind === "rival") {
+    return "bw2-rival";
+  }
+  return "hgss-kanto-trainer";
+}
+
 export function buildAdventureCombat(
   save: AdventureSave,
   encounter: AdventureEncounter,
@@ -247,6 +258,7 @@ export function buildAdventureCombat(
       formatKey: "2v6",
       autoPlacement: true,
       damagePreview: true,
+      musicId: combatMusicFor(trainer),
       adventure: context,
     },
   };

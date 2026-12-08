@@ -8,7 +8,7 @@ import {
   type MapDefinition,
   type PlacementTeam,
   PlayerController,
-  type PlayerId,
+  PlayerId,
   profileForDifficulty,
   resolveAiDifficulty,
 } from "@pokemon-tactic/core";
@@ -726,7 +726,8 @@ export function runBattle(options: {
       onBattleClosed?.();
       onReplay();
     },
-    ...(options.replayExport === undefined
+    // Pas de replay à partager en Aventure : le combat appartient à la partie, pas au Stade.
+    ...(options.replayExport === undefined || battle.state.adventure !== undefined
       ? {}
       : {
           onCopyReplay: options.replayExport.copy,
@@ -736,6 +737,7 @@ export function runBattle(options: {
     // rendrait la main sur les deux camps (plan 201, revue de code). La revanche est hors V1.
     // Ni en ligne ni en Aventure, où rejouer effacerait une défaite et rembourserait les balls.
     canReplay: localPlayerIds === undefined && battle.state.adventure === undefined,
+    ...(battle.state.adventure === undefined ? {} : { perspectivePlayerId: PlayerId.Player1 }),
     config: uiConfig,
     signal,
     inspectKeyHint: createKeyHint(

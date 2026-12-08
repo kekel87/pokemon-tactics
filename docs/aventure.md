@@ -144,6 +144,11 @@ mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres
   dresseurs et champions, où l'adversaire soigne aussi ; jamais dans le Stade de Combat. Penchant du 2026-11-11, pas
   arrêté : à condition de savoir produire les sprites iso animés de tous les dresseurs et champions
   (`idee-dresseur-unite-sur-le-terrain`).
+- **Placement du dresseur** (2026-12-08) : le dresseur se place comme ses Pokémon, sur la zone de départ, avec
+  un placement automatique pour qui a la flemme ; ou bien il est toujours posé à l'arrière, sur un point derrière
+  sa zone, le plus éloigné du dresseur adverse.
+- **Combats multiples en solo** (2026-12-08) : surtout du 2 contre 1, mais aussi un bot allié, du 2 contre 2 ou du
+  3 contre 3 ; en mode difficile, le Conseil des 4 affronté d'un coup, comme un défi.
 - **Icônes d'aide sur la carte du monde** : événement ici, revenir ici, prochaine étape là
   (`idee-icones-de-quete-sur-la-carte-du-monde`).
 - **Petits Pokémon décoratifs sur la carte** (Taupiqueur près de la Cave Taupiqueur, Pokémon des montagnes), sans

@@ -1,3 +1,4 @@
+import { getInputSystem, InputSource, ScreenDirection } from "../../input";
 import { el } from "../../ui/dom/screens/elements";
 import { trainerPortraits } from "./sprite-sheet";
 
@@ -11,6 +12,13 @@ export interface DialogueLine {
 
 /** Lettres par seconde du texte qui défile. */
 const TYPE_SPEED = 60;
+/**
+ * Délai avant qu'un bouton fraîchement posé accepte un appui : un clic ou un Entrée répété pour
+ * passer les lignes tombait sinon sur le choix qui venait d'apparaître (starter choisi sans le voir).
+ */
+const ARMING_DELAY_MS = 250;
+/** Un choix (starter, oui/non) attend plus : il engage la partie et doit avoir été lu. */
+const CHOICE_ARMING_DELAY_MS = 800;
 
 /**
  * La boîte de dialogue de RPG de l'Aventure (plan 255) : portrait pixel art, nom, texte qui défile,
@@ -25,6 +33,7 @@ export class DialogueBox {
   private readonly actions: HTMLElement;
   private typing: number | null = null;
   private finishTyping: (() => void) | null = null;
+  private releaseInput: (() => void) | null = null;
 
   constructor(host: HTMLElement) {
     this.element = el("div", "adv-dialogue", "adventure-dialogue");
@@ -70,7 +79,7 @@ export class DialogueBox {
     await this.show(line);
     return new Promise<number>((resolve) => {
       options.forEach((label, index) => {
-        const button = this.button(label, () => resolve(index));
+        const button = this.button(label, () => resolve(index), CHOICE_ARMING_DELAY_MS);
         if (index === 0) {
           button.focus();
         }
@@ -105,14 +114,73 @@ export class DialogueBox {
     this.stopTyping();
     this.element.hidden = true;
     this.actions.replaceChildren();
+    this.releaseInput?.();
+    this.releaseInput = null;
   }
 
-  private button(label: string, run: () => void): HTMLButtonElement {
+  /**
+   * Tant que la boîte est ouverte, elle prend la main sur la couche d'entrée : Entrée, Espace ou A
+   * abrègent le défilement puis valident, les flèches passent d'un choix à l'autre, Échap et B ne
+   * quittent pas la carte au milieu d'une phrase.
+   */
+  private holdInput(): void {
+    if (this.releaseInput !== null) {
+      return;
+    }
+    const system = getInputSystem();
+    if (system === null) {
+      return;
+    }
+    this.releaseInput = system.register({
+      context: () => "screen",
+      menu: {
+        focusMove: (direction) => {
+          // Les flèches restent dans la boîte : elles ne doivent pas filer vers la carte derrière.
+          const buttons = [...this.actions.querySelectorAll("button")];
+          const index = buttons.findIndex((button) => button === document.activeElement);
+          const step =
+            direction === ScreenDirection.Left || direction === ScreenDirection.Up ? -1 : 1;
+          buttons[Math.max(0, Math.min(buttons.length - 1, index + step))]?.focus();
+        },
+        confirm: () => {
+          if (this.finishTyping !== null) {
+            this.finishTyping();
+            return true;
+          }
+          const focused = document.activeElement;
+          const target =
+            focused instanceof HTMLButtonElement && this.actions.contains(focused)
+              ? focused
+              : this.actions.querySelector("button");
+          if (target === null) {
+            return true;
+          }
+          // Au clavier, le navigateur active lui-même le bouton focalisé.
+          if (target === focused && system.tracker.current() !== InputSource.Gamepad) {
+            return false;
+          }
+          if (target !== focused) {
+            target.focus();
+            return true;
+          }
+          target.click();
+          return true;
+        },
+        cancel: () => true,
+      },
+    });
+  }
+
+  private button(label: string, run: () => void, armingDelay = ARMING_DELAY_MS): HTMLButtonElement {
     const button = el("button", "adv-dialogue-choice", "adventure-dialogue-choice");
     button.type = "button";
     button.textContent = label;
+    const armedAt = performance.now() + armingDelay;
     button.addEventListener("click", (event) => {
       event.stopPropagation();
+      if (performance.now() < armedAt) {
+        return;
+      }
       this.actions.replaceChildren();
       run();
     });
@@ -124,6 +192,7 @@ export class DialogueBox {
   private show(line: DialogueLine): Promise<void> {
     this.stopTyping();
     this.element.hidden = false;
+    this.holdInput();
     this.actions.replaceChildren();
     const portraitUrl = line.portrait === undefined ? null : trainerPortraits.url(line.portrait);
     this.portrait.hidden = portraitUrl === null;

@@ -352,6 +352,14 @@ export type BattleOutcomeKind = (typeof BattleOutcomeKind)[keyof typeof BattleOu
  * Volontairement pauvre : ce que l'écran montre est ce qui se dérive de l'état de fin de partie sans
  * rien collecter en plus. Pas de MVP — aucun événement du core ne nomme l'attaquant d'un K.O.
  */
+/** Un camp au récapitulatif de l'Aventure : son dresseur sur la grille, s'il en a un, et ses Pokémon. */
+export interface BattleOutcomeSide {
+  readonly playerId: string;
+  /** Absent contre des sauvages. */
+  readonly trainer?: { readonly definitionId: string; readonly name: string };
+  readonly members: readonly BattleOutcomeMember[];
+}
+
 export interface BattleOutcomeSummary {
   /**
    * Le verdict. C'est LUI qui décide du titre affiché, jamais `winnerId === null` — voir
@@ -364,6 +372,8 @@ export interface BattleOutcomeSummary {
    * aucune rangée de portraits.
    */
   readonly winnerTeam: readonly BattleOutcomeMember[];
+  /** Les camps, seulement quand un dresseur est sur la grille (Aventure, plan 255). */
+  readonly sides?: readonly BattleOutcomeSide[];
   /** Tours joués — l'horloge d'actions du moteur, immunisée à la reprise (elle est réincrémentée par le rejeu). */
   readonly turns: number;
   /**

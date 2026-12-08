@@ -5,6 +5,7 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { uiScaleFor } from "@pokemon-tactic/ui-dom";
 import { buildAdventureCombat } from "../../../adventure/campaign/adventure-combat";
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
@@ -101,10 +102,19 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const place = el("div", "wm-place", "world-map-place");
       const zoomBadge = el("div", "wm-zoom", "world-map-zoom");
       const legend = createWorldMapLegend();
-      const menu = new WorldMapActionMenu(stage);
-      const dialogue = new DialogueBox(stage);
+      // Calque de l'interface posée sur la carte, à l'échelle de l'écran comme le chrome du combat :
+      // en pixels fixes, elle était minuscule en 4K.
+      const ui = el("div", "wm-ui");
+      const scaleObserver = new ResizeObserver(() => {
+        const scale = Math.max(1, uiScaleFor(stage.clientWidth, stage.clientHeight));
+        stage.style.setProperty("--wm-scale", String(scale));
+      });
+      scaleObserver.observe(stage);
+      cleanups.push(() => scaleObserver.disconnect());
+      const menu = new WorldMapActionMenu(ui);
+      const dialogue = new DialogueBox(ui);
       const hud = el("div", "adv-hud", "adventure-hud");
-      const panels = new AdventurePanels(stage);
+      const panels = new AdventurePanels(ui);
       const director = new AdventureDirector({
         dialogue,
         fight: (encounter) => {
@@ -191,7 +201,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         director.play(event, node);
         return true;
       };
-      stage.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
+      ui.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
+      stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
         const items: WorldMapActionItem[] = [];

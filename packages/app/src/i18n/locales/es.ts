@@ -20,6 +20,8 @@ const es: Translations = {
   "battle.player1": "Jugador 1",
   "battle.player2": "Jugador 2",
   "battle.wins": "¡{player} gana!",
+  "battle.victory": "¡Victoria!",
+  "battle.defeat": "Derrota…",
   "battle.draw": "Empate",
   "battle.drawMessage": "Doble K.O. — ¡nadie gana!",
   "battle.interrupted": "Partida interrumpida",

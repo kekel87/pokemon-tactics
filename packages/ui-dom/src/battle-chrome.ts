@@ -7,6 +7,7 @@ import type {
   AttackSubmenuView,
   BattleChrome,
   BattleInstruction,
+  BattleOutcomeMember,
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
@@ -96,16 +97,29 @@ export function formatBattleDuration(
  * facultatifs : pas de portraits sur un match nul (aucune équipe à mettre en avant), pas de durée
  * quand l'heure de départ est inconnue.
  */
+/** Le buste d'un dresseur de l'Aventure, son nom en texte alternatif. */
+function trainerBust(
+  trainer: { readonly definitionId: string; readonly name: string },
+  config: UiDomConfig,
+): HTMLElement {
+  const bust = el("img", "bc-victory-bust");
+  bust.src = config.getPortraitUrl(trainer.definitionId);
+  bust.alt = trainer.name;
+  bust.decoding = "async";
+  return bust;
+}
+
 function buildVictorySummary(
   summary: BattleOutcomeSummary,
   config: UiDomConfig,
+  perspectivePlayerId: string | undefined,
 ): readonly HTMLElement[] {
   const parts: HTMLElement[] = [];
   const language = config.getLanguage();
 
-  if (summary.winnerTeam.length > 0) {
+  const rosterOf = (members: readonly BattleOutcomeMember[]): HTMLElement => {
     const roster = el("div", "bc-victory-roster", "victory-roster");
-    for (const member of summary.winnerTeam) {
+    for (const member of members) {
       const portrait = el("img", "bc-victory-portrait");
       portrait.src = config.getPortraitUrl(member.definitionId);
       // Le nom porte l'information pour un lecteur d'écran : la rangée n'est pas décorative, elle
@@ -118,7 +132,26 @@ function buildVictorySummary(
       }
       roster.appendChild(portrait);
     }
-    parts.push(roster);
+    return roster;
+  };
+
+  if (summary.sides !== undefined) {
+    // Aventure : chaque camp a sa rangée ; celui d'en face porte le buste de son dresseur, le
+    // joueur a déjà le sien à côté du titre.
+    const ordered = [...summary.sides].sort(
+      (a, b) =>
+        Number(b.playerId === perspectivePlayerId) - Number(a.playerId === perspectivePlayerId),
+    );
+    for (const side of ordered) {
+      const row = el("div", "bc-victory-side", "victory-side");
+      if (side.trainer !== undefined && side.playerId !== perspectivePlayerId) {
+        row.append(trainerBust(side.trainer, config));
+      }
+      row.append(rosterOf(side.members));
+      parts.push(row);
+    }
+  } else if (summary.winnerTeam.length > 0) {
+    parts.push(rosterOf(summary.winnerTeam));
   }
 
   const stats = el("p", "bc-victory-stats", "victory-stats");
@@ -160,6 +193,11 @@ export interface BattleChromeOptions {
    * remonter un écran.
    */
   canReplay?: boolean;
+  /**
+   * Le camp du joueur quand il n'y en a qu'un (Aventure) : le titre dit alors « Victoire ! » ou
+   * « Défaite… » au lieu de nommer un joueur, et le buste de son dresseur l'accompagne.
+   */
+  perspectivePlayerId?: string;
   /**
    * Copie le code du replay du combat qui vient de finir (plan 242) ; vrai si c'est fait. Absent = pas
    * de bouton. Le presse-papiers pouvant être refusé (iframe), `onDownloadReplay` en est le repli.
@@ -910,12 +948,17 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
        * divergence d'état l'ARRÊTE sans résultat. Annoncer « Match nul » à deux joueurs dont les
        * parties ont cessé de décrire le même combat serait un verdict inventé.
        */
+      const perspective = options.perspectivePlayerId;
       heading.textContent =
-        winnerId === null
-          ? config.translate(
-              summary.kind === BattleOutcomeKind.Interrupted ? "battle.interrupted" : "battle.draw",
-            )
-          : config.translate("battle.wins", { player: playerLabel(winnerId, config) });
+        perspective !== undefined && winnerId !== null
+          ? config.translate(winnerId === perspective ? "battle.victory" : "battle.defeat")
+          : winnerId === null
+            ? config.translate(
+                summary.kind === BattleOutcomeKind.Interrupted
+                  ? "battle.interrupted"
+                  : "battle.draw",
+              )
+            : config.translate("battle.wins", { player: playerLabel(winnerId, config) });
       /* Le détail n'existe que sans vainqueur ; sur une victoire il ferait doublon avec le titre. */
       const message = winnerId === null ? el("p", "bc-victory-message") : null;
       if (message) {
@@ -974,10 +1017,16 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
         section.append(title, warning, share);
         replayShare.push(section);
       }
+      const ownTrainer = summary.sides?.find((side) => side.playerId === perspective)?.trainer;
+      const headline =
+        ownTrainer === undefined ? heading : el("div", "bc-victory-headline", "victory-headline");
+      if (ownTrainer !== undefined) {
+        headline.append(trainerBust(ownTrainer, config), heading);
+      }
       dialog.append(
-        heading,
+        headline,
         ...(message ? [message] : []),
-        ...buildVictorySummary(summary, config),
+        ...buildVictorySummary(summary, config, options.perspectivePlayerId),
         actions,
         ...replayShare,
       );

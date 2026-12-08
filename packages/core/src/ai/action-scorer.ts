@@ -1940,6 +1940,10 @@ function enemyDebuffHeadroom(targets: readonly PokemonInstance[], move: MoveDefi
   let total = 0;
   for (const drop of drops) {
     for (const target of targets) {
+      // Un dresseur ne subit aucun changement de stat (plan 255) : rien à gagner sur lui.
+      if (target.isTrainer === true) {
+        continue;
+      }
       const current = target.statStages[drop.stat];
       total += (current - clampStages(current, drop.stages)) / -drop.stages;
     }
