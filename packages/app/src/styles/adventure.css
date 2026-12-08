@@ -157,6 +157,8 @@
   }
 
   .adv-dialogue-actions {
+    /* La place d'un bouton, réservée pendant le défilement : la boîte ne grandit pas quand « ▶ » arrive. */
+    min-block-size: calc(1lh + 2 * var(--spacing-xs) + 2px);
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-xs);
