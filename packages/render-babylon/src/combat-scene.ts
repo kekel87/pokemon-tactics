@@ -1220,6 +1220,10 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           // KO removes the HP bar + status icon.
           created.overlay.setVisible(!knockedOut);
         },
+        setRemoved: (removed) => {
+          created.billboard.setRemoved(removed);
+          created.overlay.setVisible(!removed);
+        },
         setSemiInvulnerable: (state) => created.billboard.setSemiInvulnerable(state),
         playOnce: (animation) => created.billboard.playOnce(animation),
         setSubstitute: (active) => {

@@ -175,15 +175,26 @@ function definitionIdOf(pokemonId: string): string {
  * Escape undoes the last placement. Billboards stay on the field after
  * completion — the battle loop takes over at step 7.
  */
+/**
+ * Identifiants d'instance d'une équipe. Une espèce présente deux fois (sauvages, équipe d'Aventure,
+ * plan 255) prend le segment de membre que `createBattleFromPlacements` sait déjà lire ; les autres
+ * gardent leur id d'avant.
+ */
+export function combatInstanceIds(teamIndex: number, definitionIds: readonly string[]): string[] {
+  return definitionIds.map((definitionId, member) =>
+    definitionIds.indexOf(definitionId) === definitionIds.lastIndexOf(definitionId)
+      ? `p${teamIndex + 1}-${definitionId}`
+      : `p${teamIndex + 1}-m${member + 1}-${definitionId}`,
+  );
+}
+
 export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow {
   const { combat, map, format, teams, host, onComplete } = options;
   const openCombatMenu = options.openCombatMenu;
 
   const placementTeams: PlacementTeam[] = teams.map((selection, index) => ({
     playerId: selection.playerId,
-    availablePokemonIds: selection.pokemonDefinitionIds.map(
-      (definitionId) => `p${index + 1}-${definitionId}`,
-    ),
+    availablePokemonIds: combatInstanceIds(index, selection.pokemonDefinitionIds),
     controller: selection.controller,
     // Le niveau suit la place jusqu'au moteur (plan 214). `undefined` sur une place humaine, et sur
     // une partie d'avant le plan — `resolveAiDifficulty` tranche au bout de la chaîne, pas ici.

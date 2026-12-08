@@ -38,6 +38,7 @@ import {
   type DirectionPickerCallbacks,
   formatDamageRange,
   formatFacingSuffix,
+  type ItemSubmenuView,
   type RemoteActionRejection,
   type TurnClockView,
   type TurnInfoView,
@@ -133,6 +134,7 @@ interface Harness {
   pickerCallbacks: DirectionPickerCallbacks | null;
   lastActionMenu: () => ActionMenuView;
   lastSubmenu: () => AttackSubmenuView;
+  lastItemSubmenu: () => ItemSubmenuView;
   localActions: { action: Action; actionIndex: number }[];
   rejections: RemoteActionRejection[];
   turnInfos: TurnInfoView[];
@@ -184,6 +186,7 @@ function setup(
   let pickerCallbacks: DirectionPickerCallbacks | null = null;
   let actionMenu: ActionMenuView | null = null;
   let submenu: AttackSubmenuView | null = null;
+  let itemSubmenu: ItemSubmenuView | null = null;
 
   const engine = {
     consumeStartupEvents: () => [],
@@ -244,6 +247,7 @@ function setup(
     updateHp: () => undefined,
     updateStatus: () => undefined,
     setKnockedOut: () => undefined,
+    setRemoved: () => undefined,
     setSemiInvulnerable: () => undefined,
     setSubstitute: () => undefined,
     setSpecies: () => undefined,
@@ -273,6 +277,10 @@ function setup(
       submenu = view;
     },
     showSelectedMove: () => undefined,
+    showItemSubmenu: (view) => {
+      itemSubmenu = view;
+    },
+    showSelectedItem: () => undefined,
     updateInstruction: () => undefined,
     showCancellableInstruction: () => undefined,
     hideMenus: () => undefined,
@@ -374,6 +382,12 @@ function setup(
         throw new Error("attack submenu not shown");
       }
       return submenu;
+    },
+    lastItemSubmenu: () => {
+      if (!itemSubmenu) {
+        throw new Error("item submenu not shown");
+      }
+      return itemSubmenu;
     },
   } as Harness;
 }
@@ -2207,5 +2221,126 @@ describe("BattleOrchestrator — les points de tempo du menu suivent le coût r�
   it("shows fewer tempo pips for a 700 CT status move when the caster has Farceur", () => {
     expect(tempoPipsOfThunderWave()).toBe(3);
     expect(tempoPipsOfThunderWave("prankster")).toBe(2);
+  });
+});
+
+describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
+  const WILD_ID = "p2-rattata";
+  const WILD_POSITION: Position = { x: 4, y: 2 };
+  const throwBall = (itemId: string): Action => ({
+    kind: ActionKind.ThrowBall,
+    pokemonId: ACTIVE_ID,
+    itemId,
+    targetId: WILD_ID,
+  });
+
+  function trainerSetup(legalActions: Action[], options?: Parameters<typeof setup>[2]): Harness {
+    const harness = setup(legalActions, undefined, options);
+    const trainer = harness.state.pokemon.get(ACTIVE_ID);
+    if (trainer) {
+      trainer.isTrainer = true;
+      trainer.definitionId = "trainer-red";
+      trainer.moveIds = [];
+    }
+    harness.state.pokemon.set(WILD_ID, {
+      ...activePokemon(),
+      id: WILD_ID,
+      playerId: "player-2",
+      definitionId: "rattata",
+      position: WILD_POSITION,
+    });
+    harness.state.adventure = {
+      bags: { "player-1": { "poke-ball": 3, "great-ball": 0, potion: 2 } },
+      wildPlayerIds: ["player-2"],
+      trainerKoCountdown: {},
+      capturedIds: [],
+      healedIds: [],
+    };
+    return harness;
+  }
+
+  it("replaces Attack with Item and Poké Ball, greyed by their legal actions", () => {
+    const harness = trainerSetup([throwBall("poke-ball")]);
+    harness.orchestrator.start();
+    const menu = harness.lastActionMenu();
+    expect(menu.trainer?.canThrowBall).toBe(true);
+    expect(menu.trainer?.canUseItem).toBe(false);
+  });
+
+  it("lists the bag's balls with their count, then submits the throw on the target's tile", () => {
+    const harness = trainerSetup([throwBall("poke-ball")]);
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    expect(harness.orchestrator.inputContext()).toBe("menu");
+    expect(harness.lastItemSubmenu().items).toEqual([
+      { itemId: "poke-ball", count: 3, usable: true },
+    ]);
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    expect(harness.outlines.at(-1)).toEqual([WILD_POSITION]);
+    expect(harness.orchestrator.inputContext()).toBe("board");
+    harness.orchestrator.onTileClick({ x: 0, y: 0 });
+    expect(harness.submitted).toEqual([]);
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.submitted).toEqual([throwBall("poke-ball")]);
+  });
+
+  it("asks for a confirmation when the setting is on, and Escape steps back to the target", () => {
+    const harness = trainerSetup([throwBall("poke-ball")], { confirmAttack: true });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.submitted).toEqual([]);
+    expect(harness.orchestrator.onEscape()).toBe(true);
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.orchestrator.onBoardConfirm(null)).toBe(true);
+    expect(harness.submitted).toEqual([throwBall("poke-ball")]);
+  });
+
+  it("removes a caught Pokémon from the board instead of leaving it fainted", async () => {
+    vi.useFakeTimers();
+    const removed: string[] = [];
+    const knockedOut: string[] = [];
+    const captured: BattleEvent[] = [
+      {
+        type: BattleEventType.BallThrown,
+        throwerId: ACTIVE_ID,
+        targetId: WILD_ID,
+        itemId: "poke-ball",
+        captured: true,
+        shakes: 3,
+      },
+      { type: BattleEventType.PokemonEliminated, pokemonId: WILD_ID },
+    ];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      submittedEvents: captured,
+      board: {
+        setRemoved: (id, isRemoved) => {
+          if (isRemoved) {
+            removed.push(id);
+          }
+        },
+        setKnockedOut: (id, isKnockedOut) => {
+          if (isKnockedOut) {
+            knockedOut.push(id);
+          }
+        },
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    // Ce que le moteur a déjà fait au moment où les événements se jouent.
+    const wild = harness.state.pokemon.get(WILD_ID);
+    if (wild) {
+      wild.currentHp = 0;
+    }
+    harness.state.adventure?.capturedIds.push(WILD_ID);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(removed).toContain(WILD_ID);
+    expect(knockedOut).not.toContain(WILD_ID);
+    expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);
   });
 });

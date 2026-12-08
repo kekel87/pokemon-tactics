@@ -5,6 +5,19 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { buildAdventureCombat } from "../../../adventure/campaign/adventure-combat";
+import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
+import {
+  currentAdventure,
+  requireAdventure,
+  updateAdventure,
+} from "../../../adventure/campaign/adventure-store";
+import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
+import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
+import { AdventureDirector } from "../../../adventure/story/adventure-director";
+import { AdventurePanels } from "../../../adventure/story/adventure-panels";
+import { story } from "../../../adventure/story/story-text";
+import { arrivalEvent, lockBetween } from "../../../adventure/story/storyline";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -25,7 +38,7 @@ import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-po
 import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
-import { activateFocusedControl } from "../../../input/focus-navigation";
+import { activateFocusedControl, focusInDirection } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 import { el, screenHeader, screenHeaderTitle } from "./elements";
@@ -34,9 +47,9 @@ import { el, screenHeader, screenHeaderTitle } from "./elements";
 const UNLOCKED: ReadonlySet<WorldMapUnlock> = new Set(Object.values(WorldMapUnlock));
 
 /**
- * La carte du monde de Kanto (plan 253), ouverte par « Nouvelle aventure ». Un canvas 2D plein écran
- * sous un en-tête ; cartouche du lieu, menu d'actions et légende en DOM par-dessus. Pas de sauvegarde : chaque
- * ouverture repart de Bourg Palette.
+ * La carte du monde de Kanto (plan 253), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
+ * sous un en-tête ; cartouche du lieu, menu d'actions, légende, boîte de dialogue et panneaux en DOM
+ * par-dessus. Red part de la position de la sauvegarde ; le directeur joue la trame à ses arrivées.
  */
 export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
   let root: HTMLElement | null = null;
@@ -46,7 +59,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
   const goBack = (): void => navigate("adventure", undefined);
 
   return {
-    async mount(host) {
+    async mount(host, params) {
+      if (currentAdventure() === null) {
+        goBack();
+        return;
+      }
       root = el("div", "scr-root wm-screen", "world-map-screen");
       const header = screenHeader(goBack);
       header.append(screenHeaderTitle(t("worldMap.title")));
@@ -61,7 +78,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       let atlas: LoadedWorldMapAtlas;
       let map: WorldMap;
       try {
-        [atlas, map] = await Promise.all([loadWorldMapAtlas(), loadKantoWorldMap()]);
+        [atlas, map] = await Promise.all([
+          loadWorldMapAtlas(),
+          loadKantoWorldMap(),
+          trainerPortraits.load(),
+        ]);
       } catch (error) {
         status.textContent = t("worldMap.loadError");
         // biome-ignore lint/suspicious/noConsole: un atlas manquant doit laisser une trace, l'écran ne dit que « pas pu se charger »
@@ -77,6 +98,45 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const zoomBadge = el("div", "wm-zoom", "world-map-zoom");
       const legend = createWorldMapLegend();
       const menu = new WorldMapActionMenu(stage);
+      const dialogue = new DialogueBox(stage);
+      const hud = el("div", "adv-hud", "adventure-hud");
+      const panels = new AdventurePanels(stage, () => undefined);
+      const director = new AdventureDirector({
+        dialogue,
+        fight: (encounter) => {
+          const save = updateAdventure((draft) => {
+            draft.position = encounter.nodeId;
+          });
+          navigate(
+            "combat",
+            buildAdventureCombat(save, encounter, current.graph.node(encounter.nodeId)),
+          );
+        },
+        refresh: () => undefined,
+      });
+      /** Une scène, un panneau ou le menu est ouvert : la carte ne réagit plus. */
+      const overlayOpen = (): boolean => director.busy || panels.isOpen || menu.isOpen;
+      const hudButton = (label: string, run: () => void): HTMLButtonElement => {
+        const button = el("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          if (!director.busy) {
+            menu.close();
+            run();
+          }
+        });
+        return button;
+      };
+      hud.append(
+        hudButton(story("menu.team"), () => panels.team()),
+        hudButton(story("menu.bag"), () => panels.bag()),
+        hudButton(story("menu.export"), () => exportAdventureSave(requireAdventure())),
+      );
+      // Le résultat d'un combat s'applique avant que la carte place Red (une défaite le renvoie au Centre).
+      if (params !== undefined) {
+        director.afterBattle(params.outcome);
+      }
 
       const refreshZoom = (): void => {
         zoomBadge.textContent = `×${current.camera.zoom}`;
@@ -101,14 +161,49 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             : t("worldMap.onTheWay", { where, place: destination });
       };
 
-      const current = new WorldMapScene(stage, map, atlas, UNLOCKED, refreshPlace);
+      const current = new WorldMapScene(
+        stage,
+        map,
+        atlas,
+        UNLOCKED,
+        refreshPlace,
+        requireAdventure().position,
+      );
       cleanups.push(() => current.dispose());
-      stage.append(place, zoomBadge, legend, menu.element);
+      current.departureGuard = (from, to) => {
+        const lock = lockBetween(requireAdventure(), from, to);
+        if (lock === null) {
+          return false;
+        }
+        director.play({ kind: "lock", text: lock }, from);
+        return true;
+      };
+      current.traveller.arrivalGuard = (node, next) => {
+        const save = updateAdventure((draft) => {
+          draft.position = node;
+        });
+        const event = arrivalEvent(save, node, next);
+        if (event === null) {
+          return false;
+        }
+        director.play(event, node);
+        return true;
+      };
+      stage.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
         const items: WorldMapActionItem[] = [];
         if (!current.isHere(node.id)) {
           items.push({ label: t("worldMap.goHere"), run: () => current.travelTo(node.id) });
+          return items;
+        }
+        items.push(
+          ...director.actionsAt(node, () =>
+            panels.shop(AdventureDirector.shopItems, (itemId) => director.buy(itemId)),
+          ),
+        );
+        if (items.length > 0) {
+          return items;
         }
         switch (node.kind) {
           case WorldMapNodeKind.Town:
@@ -129,7 +224,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       /** Clavier, manette : le menu du nœud visé, sinon de là où est Red. */
       const openActionsAtCursor = (): boolean => {
-        if (menu.isOpen) {
+        if (overlayOpen()) {
           return false;
         }
         const id = current.cursor ?? current.traveller.origin;
@@ -157,6 +252,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             current.hovered = null;
           },
           tap: (x, y) => {
+            if (overlayOpen()) {
+              return;
+            }
             const id = current.nodeAt(x, y);
             if (id !== null) {
               current.clearCursor();
@@ -164,6 +262,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             }
           },
           openActions: (x, y) => {
+            if (director.busy || panels.isOpen) {
+              return;
+            }
             const id = current.nodeAt(x, y);
             if (id !== null) {
               openActions(id, { x, y });
@@ -182,10 +283,13 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         cleanups.push(
           system.register({
             // Menu ouvert : les flèches parcourent ses entrées ; fermé, elles mènent le curseur de la carte.
-            context: () => (menu.isOpen ? "screen" : "board"),
+            context: () => (overlayOpen() ? "screen" : "board"),
             board: {
               moveCursor: (direction) => current.moveCursor(direction),
               confirmCursorTile: () => {
+                if (overlayOpen()) {
+                  return true;
+                }
                 const target = current.cursor;
                 if (target === null) {
                   return false;
@@ -215,11 +319,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               scrollTimeline: () => undefined,
             },
             menu: {
-              focusMove: (direction) => menu.focusMove(direction),
+              focusMove: (direction) =>
+                menu.isOpen ? menu.focusMove(direction) : focusInDirection(direction),
               confirm: () =>
                 system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
               cancel: () => {
-                menu.close();
+                if (panels.isOpen) {
+                  panels.close();
+                } else {
+                  menu.close();
+                }
                 return true;
               },
             },
@@ -230,6 +339,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       refreshZoom();
       refreshPlace();
       current.start();
+      if (params === undefined) {
+        director.start();
+      }
     },
     dispose() {
       disposed = true;

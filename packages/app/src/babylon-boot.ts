@@ -33,6 +33,7 @@ import "./styles/components/screen-shell.css";
 import "./styles/components/screen-header.css";
 import "./styles/lobby.css";
 import "./styles/world-map.css";
+import "./styles/adventure.css";
 import { initTelemetry } from "./analytics/telemetry.js";
 import { initBrowserBack } from "./app/browser-back.js";
 import { type Navigate, ScreenManager } from "./app/screen-manager.js";

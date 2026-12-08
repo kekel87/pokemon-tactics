@@ -117,6 +117,7 @@ export function createBattleBoardView(
     updateStatus: (pokemonId, statusType) => handles.get(pokemonId)?.updateStatus(statusType),
     setConfusionWobble: (pokemonId, active) => handles.get(pokemonId)?.setConfusionWobble(active),
     setKnockedOut: (pokemonId, knockedOut) => handles.get(pokemonId)?.setKnockedOut(knockedOut),
+    setRemoved: (pokemonId, removed) => handles.get(pokemonId)?.setRemoved(removed),
     setSemiInvulnerable: (pokemonId, state: SemiInvulnerableDisplay) =>
       handles.get(pokemonId)?.setSemiInvulnerable(state),
     setSubstitute: (pokemonId, active) => handles.get(pokemonId)?.setSubstitute(active),

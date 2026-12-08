@@ -1,0 +1,430 @@
+import {
+  type AdventureBattleState,
+  type AdventureItemId,
+  type BattleState,
+  experienceYield,
+  isSiteStep,
+  levelForExperience,
+  MAX_KNOWN_MOVES,
+  movesKnownAtLevel,
+  movesLearnedBetween,
+  type Nature,
+  PlaceStyle,
+  PlayerController,
+  PlayerId,
+  type TeamSelection,
+  type WorldMapNode,
+  WorldMapNodeKind,
+} from "@pokemon-tactic/core";
+import {
+  adventureSpecies,
+  KANTO_TRAINERS,
+  LEVEL_EVOLUTIONS,
+  TRAINER_DEFINITION_PREFIX,
+  trainerCharacterFor,
+} from "@pokemon-tactic/data";
+import type { CombatSetup } from "../../app/screens";
+import { combatInstanceIds } from "../../babylon/placement-flow";
+import { mapUrlFromId } from "../../maps/map-identity";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  isPlayableMove,
+  maxHpOf,
+  type OwnedPokemon,
+  randomNature,
+} from "./adventure-save";
+
+export interface WildFoe {
+  species: string;
+  level: number;
+}
+
+export type AdventureEncounter =
+  | { kind: "wild"; nodeId: string; foes: WildFoe[] }
+  | { kind: "trainer"; nodeId: string; trainerId: string };
+
+/** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
+export interface AdventureCombatContext {
+  encounter: AdventureEncounter;
+  battle: AdventureBattleState;
+  levels: Record<string, number>;
+  moves: Record<string, string[]>;
+  natures: Record<string, Nature>;
+  currentHp: Record<string, number>;
+  trainerIds: string[];
+  catchRates: Record<string, number>;
+  /** Id d'instance → `uid` du Pokémon du joueur. */
+  playerUids: Record<string, string>;
+}
+
+export interface CapturedPokemon {
+  species: string;
+  level: number;
+  currentHp: number;
+  moveIds: string[];
+  nature: Nature;
+}
+
+/** Ce que le combat rend à la carte (plan 255). */
+export interface AdventureBattleOutcome {
+  encounter: AdventureEncounter;
+  won: boolean;
+  /** Le joueur a quitté un combat sauvage avant la fin : ni victoire ni défaite. */
+  fled: boolean;
+  /** PV de fin des Pokémon du joueur, par `uid`. */
+  playerHp: Record<string, number>;
+  defeated: WildFoe[];
+  captured: CapturedPokemon[];
+  bag: Partial<Record<AdventureItemId, number>>;
+}
+
+/** Au plus 6 unités par camp sur les cartes en 1 contre 1 : 5 Pokémon et le dresseur. */
+const MAX_DEPLOYED = 5;
+const PLAYER_SPRITE = "red";
+/** Sprites de dresseurs empaquetés dans `sprites.bin` ; un absent retombe sur `gamin`. */
+const PACKED_TRAINER_SPRITES: ReadonlySet<string> = new Set([
+  "red",
+  "pierre",
+  "ondine",
+  "major-bob",
+  "erika",
+  "jeannine",
+  "morgane",
+  "fillette",
+  "gamin",
+  "blue",
+  "sbire-rocket",
+  "scout",
+  "montagnard",
+  "campeur",
+]);
+
+function spriteId(sprite: string): string {
+  return `${TRAINER_DEFINITION_PREFIX}${PACKED_TRAINER_SPRITES.has(sprite) ? sprite : "gamin"}`;
+}
+
+export function trainerById(trainerId: string) {
+  const trainer = KANTO_TRAINERS.find((entry) => entry.id === trainerId);
+  if (trainer === undefined) {
+    throw new Error(`Unknown trainer: ${trainerId}`);
+  }
+  return trainer;
+}
+
+/** La carte de combat d'un lieu (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
+export function combatMapFor(node: WorldMapNode): string {
+  if (isSiteStep(node)) {
+    return node.style === PlaceStyle.Cave ? "cramped-cave" : "forest";
+  }
+  if (node.kind === WorldMapNodeKind.Step) {
+    return node.water === true ? "naval-arena" : "forest";
+  }
+  return "simple-arena";
+}
+
+/** Pokémon du joueur alignés : les premiers debout, au plus adversaires + 1 (+ 2 contre des sauvages). */
+export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolean): OwnedPokemon[] {
+  const limit = Math.min(MAX_DEPLOYED, Math.max(2, foeCount + (wild ? 2 : 1)));
+  return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
+}
+
+export function buildAdventureCombat(
+  save: AdventureSave,
+  encounter: AdventureEncounter,
+  node: WorldMapNode,
+  random: () => number = Math.random,
+): { mapUrl: string; setup: CombatSetup } {
+  const wild = encounter.kind === "wild";
+  const trainer = encounter.kind === "trainer" ? trainerById(encounter.trainerId) : null;
+  const foes: WildFoe[] =
+    encounter.kind === "wild"
+      ? encounter.foes
+      : (trainer?.team ?? []).map((member) => ({ species: member.species, level: member.level }));
+  const deployed = deployedTeam(save, foes.length, wild);
+
+  const playerDefinitions = [
+    ...deployed.map((pokemon) => pokemon.species),
+    spriteId(PLAYER_SPRITE),
+  ];
+  const foeDefinitions = foes.map((foe) => foe.species);
+  if (trainer !== null) {
+    foeDefinitions.push(spriteId(trainerCharacterFor(trainer.classId, trainer.id).sprite));
+  }
+  const playerIds = combatInstanceIds(0, playerDefinitions);
+  const foeIds = combatInstanceIds(1, foeDefinitions);
+
+  const context: AdventureCombatContext = {
+    encounter,
+    battle: {
+      bags: { [PlayerId.Player1]: { ...save.bag } },
+      wildPlayerIds: wild ? [PlayerId.Player2] : [],
+      trainerKoCountdown: {},
+      capturedIds: [],
+      healedIds: [],
+    },
+    levels: {},
+    moves: {},
+    natures: {},
+    currentHp: {},
+    trainerIds: [],
+    catchRates: {},
+    playerUids: {},
+  };
+
+  deployed.forEach((pokemon, index) => {
+    const id = playerIds[index];
+    if (id === undefined) {
+      return;
+    }
+    context.levels[id] = pokemon.level;
+    context.moves[id] = [...pokemon.moveIds];
+    context.natures[id] = pokemon.nature;
+    context.currentHp[id] = pokemon.currentHp;
+    context.playerUids[id] = pokemon.uid;
+  });
+  const playerTrainerId = playerIds.at(-1);
+  const highestPlayerLevel = Math.max(1, ...deployed.map((pokemon) => pokemon.level));
+  if (playerTrainerId !== undefined) {
+    context.trainerIds.push(playerTrainerId);
+    context.levels[playerTrainerId] = highestPlayerLevel;
+  }
+
+  foes.forEach((foe, index) => {
+    const id = foeIds[index];
+    if (id === undefined) {
+      return;
+    }
+    const species = adventureSpecies(foe.species);
+    context.levels[id] = foe.level;
+    context.moves[id] = movesKnownAtLevel(species.learnset, foe.level, isPlayableMove);
+    context.natures[id] = randomNature(random);
+    if (wild) {
+      context.catchRates[id] = species.catchRate;
+    }
+  });
+  if (trainer !== null) {
+    const foeTrainerId = foeIds.at(-1);
+    if (foeTrainerId !== undefined) {
+      context.trainerIds.push(foeTrainerId);
+      context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
+    }
+    // Sacs adverses finis : 2 Potions pour les champions et le rival hors du labo, rien ailleurs.
+    const armed =
+      trainer.kind === "gym-leader" ||
+      (trainer.kind === "rival" && trainer.nodeId !== "pallet-town");
+    if (armed) {
+      context.battle.bags[PlayerId.Player2] = { potion: 2 };
+    }
+  }
+
+  const teams: TeamSelection[] = [
+    {
+      playerId: PlayerId.Player1,
+      pokemonDefinitionIds: playerDefinitions,
+      controller: PlayerController.Human,
+    },
+    {
+      playerId: PlayerId.Player2,
+      pokemonDefinitionIds: foeDefinitions,
+      controller: PlayerController.Ai,
+    },
+  ];
+  const mapUrl = mapUrlFromId(combatMapFor(node)) ?? mapUrlFromId("simple-arena") ?? "";
+  return {
+    mapUrl,
+    setup: {
+      teams,
+      formatKey: "2v6",
+      autoPlacement: true,
+      damagePreview: true,
+      adventure: context,
+    },
+  };
+}
+
+/** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
+export type OutcomeLine =
+  | { kind: "experience"; amount: number }
+  | { kind: "level"; uid: string; species: string; level: number }
+  | { kind: "learned"; species: string; moveId: string; forgotten: string | null }
+  | { kind: "evolved"; from: string; to: string }
+  | { kind: "captured"; species: string; toBox: boolean }
+  | { kind: "money"; amount: number }
+  | { kind: "defeat"; lost: number };
+
+function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
+  return foes.reduce(
+    (total, foe) =>
+      total + experienceYield(adventureSpecies(foe.species).baseExperience, foe.level, fromTrainer),
+    0,
+  );
+}
+
+function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void {
+  const species = adventureSpecies(pokemon.species);
+  const before = pokemon.level;
+  const maxBefore = maxHpOf(pokemon);
+  pokemon.experience += gained;
+  const after = levelForExperience(species.growthRate, pokemon.experience);
+  if (after <= before) {
+    return;
+  }
+  pokemon.level = after;
+  lines.push({ kind: "level", uid: pokemon.uid, species: pokemon.species, level: after });
+  for (const moveId of movesLearnedBetween(species.learnset, before, after, isPlayableMove)) {
+    if (pokemon.moveIds.includes(moveId)) {
+      continue;
+    }
+    let forgotten: string | null = null;
+    if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
+      forgotten = pokemon.moveIds.shift() ?? null;
+    }
+    pokemon.moveIds.push(moveId);
+    lines.push({ kind: "learned", species: pokemon.species, moveId, forgotten });
+  }
+  const evolution = LEVEL_EVOLUTIONS.find(
+    (entry) => entry.from === pokemon.species && after >= entry.level,
+  );
+  if (evolution !== undefined) {
+    lines.push({ kind: "evolved", from: pokemon.species, to: evolution.to });
+    pokemon.species = evolution.to;
+  }
+  // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
+  pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+}
+
+export function healTeam(save: AdventureSave): void {
+  for (const pokemon of [...save.team, ...save.box]) {
+    pokemon.currentHp = maxHpOf(pokemon);
+  }
+}
+
+/** Applique le résultat d'un combat à la sauvegarde ; rend le bilan à afficher. */
+export function applyAdventureOutcome(
+  save: AdventureSave,
+  outcome: AdventureBattleOutcome,
+): OutcomeLine[] {
+  const lines: OutcomeLine[] = [];
+  for (const pokemon of save.team) {
+    const hp = outcome.playerHp[pokemon.uid];
+    if (hp !== undefined) {
+      pokemon.currentHp = Math.max(0, hp);
+    }
+  }
+  save.bag = { ...outcome.bag };
+
+  const fromTrainer = outcome.encounter.kind === "trainer";
+  for (const captured of outcome.captured) {
+    const owned = createOwnedPokemon(save, captured.species, captured.level);
+    save.nextUid++;
+    owned.currentHp = Math.max(1, captured.currentHp);
+    owned.moveIds = [...captured.moveIds];
+    owned.nature = captured.nature;
+    const toBox = save.team.length >= 6;
+    (toBox ? save.box : save.team).push(owned);
+    lines.push({ kind: "captured", species: captured.species, toBox });
+  }
+
+  // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255).
+  const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
+  if (gained > 0) {
+    lines.push({ kind: "experience", amount: gained });
+    for (const pokemon of save.team) {
+      if (pokemon.currentHp > 0) {
+        grow(pokemon, gained, lines);
+      }
+    }
+  }
+
+  if (outcome.fled) {
+    return lines;
+  }
+  if (outcome.won) {
+    if (outcome.encounter.kind === "trainer") {
+      const trainer = trainerById(outcome.encounter.trainerId);
+      if (!save.defeatedTrainers.includes(trainer.id)) {
+        save.defeatedTrainers.push(trainer.id);
+        save.money += trainer.reward;
+        lines.push({ kind: "money", amount: trainer.reward });
+      }
+    }
+  } else if (
+    outcome.encounter.kind === "trainer" &&
+    trainerById(outcome.encounter.trainerId).kind === "rival"
+  ) {
+    // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
+    const rivalId = outcome.encounter.trainerId;
+    if (!save.defeatedTrainers.includes(rivalId)) {
+      save.defeatedTrainers.push(rivalId);
+    }
+    healTeam(save);
+    lines.push({ kind: "defeat", lost: 0 });
+  } else {
+    const lost = Math.floor(save.money / 2);
+    save.money -= lost;
+    save.position = save.lastCenter;
+    healTeam(save);
+    lines.push({ kind: "defeat", lost });
+  }
+  return lines;
+}
+
+/** Le joueur a-t-il encore un Pokémon debout ? */
+export function canFight(save: AdventureSave): boolean {
+  return save.team.some((pokemon) => pokemon.currentHp > 0);
+}
+
+/**
+ * Le résultat d'un combat d'Aventure, lu dans l'état du moteur à la sortie (plan 255). Quitter avant
+ * la fin vaut fuite contre des sauvages, défaite contre un dresseur.
+ */
+export function readAdventureOutcome(
+  state: BattleState,
+  context: AdventureCombatContext,
+): AdventureBattleOutcome {
+  const standing = (playerId: string) =>
+    [...state.pokemon.values()].some(
+      (pokemon) =>
+        pokemon.playerId === playerId && pokemon.isTrainer !== true && pokemon.currentHp > 0,
+    );
+  const playerStanding = standing(PlayerId.Player1);
+  const foesStanding = standing(PlayerId.Player2);
+  const captured = state.adventure?.capturedIds ?? [];
+  const fled = playerStanding && foesStanding;
+
+  const playerHp: Record<string, number> = {};
+  for (const [instanceId, uid] of Object.entries(context.playerUids)) {
+    const instance = state.pokemon.get(instanceId);
+    if (instance !== undefined) {
+      playerHp[uid] = instance.currentHp;
+    }
+  }
+  const defeated: WildFoe[] = [];
+  const capturedMons: CapturedPokemon[] = [];
+  for (const instance of state.pokemon.values()) {
+    if (instance.playerId !== PlayerId.Player2 || instance.isTrainer === true) {
+      continue;
+    }
+    if (captured.includes(instance.id)) {
+      capturedMons.push({
+        species: instance.definitionId,
+        level: instance.level,
+        currentHp: Math.ceil(instance.maxHp / 2),
+        moveIds: [...instance.moveIds],
+        nature: instance.nature,
+      });
+    } else if (instance.currentHp <= 0) {
+      defeated.push({ species: instance.definitionId, level: instance.level });
+    }
+  }
+  return {
+    encounter: context.encounter,
+    won: playerStanding && !foesStanding,
+    fled: fled && context.encounter.kind === "wild",
+    playerHp,
+    defeated,
+    captured: capturedMons,
+    bag: { ...(state.adventure?.bags[PlayerId.Player1] ?? {}) },
+  };
+}

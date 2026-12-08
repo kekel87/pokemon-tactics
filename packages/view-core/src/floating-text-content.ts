@@ -175,6 +175,32 @@ export function floatingTextsFor(
         { pokemonId: event.pokemonId, text: `+${event.amount}`, color: BATTLE_TEXT_COLOR_HEAL },
       ];
 
+    case BattleEventType.AdventureItemUsed:
+      return event.hpRestored > 0
+        ? [
+            {
+              pokemonId: event.targetId,
+              text: `+${event.hpRestored}`,
+              color: BATTLE_TEXT_COLOR_HEAL,
+            },
+          ]
+        : [
+            {
+              pokemonId: event.targetId,
+              text: context.translate("battle.cured"),
+              color: BATTLE_TEXT_COLOR_HEAL,
+            },
+          ];
+
+    case BattleEventType.BallThrown:
+      return [
+        {
+          pokemonId: event.targetId,
+          text: context.translate(event.captured ? "battle.captured" : "battle.ballEscaped"),
+          color: event.captured ? BATTLE_TEXT_COLOR_ITEM : BATTLE_TEXT_COLOR_MISS,
+        },
+      ];
+
     case BattleEventType.FallDamageDealt:
       return [
         {

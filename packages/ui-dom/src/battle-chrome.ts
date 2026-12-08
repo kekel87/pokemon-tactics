@@ -10,6 +10,9 @@ import type {
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
+  ItemSubmenuEntryView,
+  ItemSubmenuView,
+  SelectedItemView,
   SelectedMoveView,
   TailwindView,
   TileInfoData,
@@ -41,6 +44,8 @@ const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
   selectRetreat: "attack.selectRetreat",
   selectMoveDestination: "move.selectDestination",
   selectDirection: "move.selectDirection",
+  selectItemTarget: "item.selectTarget",
+  selectBallTarget: "ball.selectTarget",
 };
 
 /** "player-2" → "battle.player2" label key. */
@@ -527,15 +532,98 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     // atteint sans viser — et le joueur annulait son déplacement sans le vouloir. La première
     // entrée reste « Déplacement », grisée quand on a déjà bougé, pour que l'ordre du menu ne
     // change pas d'un tour à l'autre.
+    // Le dresseur de l'Aventure (plan 255) n'attaque pas : « Objet » et « Poké Ball » prennent la
+    // place d'« Attaque » et de l'« Objet » grisé, au même rang, pour que l'ordre du menu ne bouge pas.
+    const trainer = view.trainer;
+    const actions =
+      trainer === undefined
+        ? [
+            button(config.translate("action.attack"), view.onAttack, !view.canAct),
+            button(config.translate("action.item"), () => undefined, true),
+          ]
+        : [
+            testable(
+              button(config.translate("action.item"), trainer.onItem, !trainer.canUseItem),
+              "action-item",
+            ),
+            testable(
+              button(config.translate("action.ball"), trainer.onBall, !trainer.canThrowBall),
+              "action-ball",
+            ),
+          ];
     menu.replaceChildren(
       button(config.translate("action.move"), view.onMove, !view.canMove),
-      button(config.translate("action.attack"), view.onAttack, !view.canAct),
-      button(config.translate("action.item"), () => undefined, true),
+      ...actions,
       button(config.translate("action.wait"), view.onWait),
       button(config.translate("action.status"), () => undefined, true),
       ...(view.canUndoMove ? [button(config.translate("action.undoMove"), view.onUndoMove)] : []),
     );
     restoreMenuFocus(focusIndex);
+  }
+
+  function testable<T extends HTMLElement>(node: T, testId: string): T {
+    node.dataset.testid = testId;
+    return node;
+  }
+
+  /** Icône d'un objet du sac, ou rien tant que la planche n'est pas chargée. */
+  function itemIcon(itemId: string): HTMLImageElement | null {
+    const url = config.getAdventureItemIconUrl?.(itemId) ?? null;
+    if (url === null) {
+      return null;
+    }
+    const icon = el("img", "bc-move-type", "item-icon");
+    icon.alt = "";
+    icon.decoding = "async";
+    icon.src = url;
+    return icon;
+  }
+
+  /** Une ligne du sac : icône, nom, quantité ; grisée sans cible légale (modèle : `moveRow`). */
+  function itemRow(entry: ItemSubmenuEntryView, onSelect: () => void): HTMLButtonElement {
+    const row = el("button", "bc-move-item", "item-row");
+    row.type = "button";
+    row.dataset.enabled = String(entry.usable);
+    row.dataset.item = entry.itemId;
+    if (!entry.usable) {
+      row.setAttribute("aria-disabled", "true");
+    }
+    const name = el("span", "bc-move-name", "item-name");
+    name.textContent = config.translate(`adventureItem.${entry.itemId}`);
+    const count = el("span", "bc-item-count", "item-count");
+    count.textContent = `×${entry.count}`;
+    const icon = itemIcon(entry.itemId);
+    row.append(...(icon ? [icon] : []), name, count);
+    if (entry.usable) {
+      row.addEventListener("click", onSelect);
+    }
+    return row;
+  }
+
+  function renderItemSubmenu(view: ItemSubmenuView, focusIndex = 0): void {
+    tooltip.hide();
+    instructionRow.hidden = true;
+    const list = el("div", "bc-move-list");
+    for (const entry of view.items) {
+      list.append(itemRow(entry, () => view.onSelect(entry.itemId)));
+    }
+    if (view.items.length === 0) {
+      const empty = el("p", "bc-item-empty", "item-empty");
+      empty.textContent = config.translate("item.bagEmpty");
+      list.append(empty);
+    }
+    menu.replaceChildren(list, cancelButton(view.onCancel));
+    restoreMenuFocus(focusIndex);
+  }
+
+  function renderSelectedItem(item: SelectedItemView): void {
+    tooltip.hide();
+    const header = el("div", "bc-selected-move");
+    const name = el("span", "bc-move-name");
+    name.textContent = config.translate(`adventureItem.${item.itemId}`);
+    const icon = itemIcon(item.itemId);
+    header.append(...(icon ? [icon] : []), name);
+    menu.replaceChildren(header, cancelButton(item.onCancel));
   }
 
   function renderAttackSubmenu(view: AttackSubmenuView, focusIndex = 0): void {
@@ -617,6 +705,17 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     showSelectedMove: (move: SelectedMoveView, key: BattleInstruction) => {
       replayMenu = () => renderSelectedMove(move);
       renderSelectedMove(move);
+      showInstruction(key);
+    },
+
+    showItemSubmenu: (view: ItemSubmenuView) => {
+      replayMenu = (focusIndex) => renderItemSubmenu(view, focusIndex);
+      renderItemSubmenu(view);
+    },
+
+    showSelectedItem: (item: SelectedItemView, key: BattleInstruction) => {
+      replayMenu = () => renderSelectedItem(item);
+      renderSelectedItem(item);
       showInstruction(key);
     },
 

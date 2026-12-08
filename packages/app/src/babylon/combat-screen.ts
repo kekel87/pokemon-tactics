@@ -59,6 +59,8 @@ import {
   loadTiledMap,
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
+import { readAdventureOutcome } from "../adventure/campaign/adventure-combat";
+import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
   abandonBattleTelemetry,
   attachBattleRuntime,
@@ -699,7 +701,13 @@ export function runBattle(options: {
     getCameraKeyLabels: cameraKeyLabels,
     getPortraitUrl,
     getItemIconUrl,
+    getAdventureItemIconUrl: (itemId) => adventureItemIcons.url(itemId),
   };
+  if (battle.state.adventure !== undefined) {
+    // Le sac du dresseur (plan 255) : chargée dès l'entrée en combat, la planche est prête bien
+    // avant que le joueur ouvre « Objet » ; sans elle, les lignes s'affichent sans icône.
+    void adventureItemIcons.load().catch(() => undefined);
+  }
   const chrome = createBattleChrome({
     host: stage.screenLayer,
     insets,
@@ -1569,7 +1577,14 @@ function runResolvedBattle(options: {
     signal,
     onReplay,
     initialLogEvents: options.initialLogEvents,
-    onExit: () => navigate("main-menu", undefined),
+    onExit: () => {
+      const adventure = inputs.setup.adventure;
+      if (adventure === undefined) {
+        navigate("main-menu", undefined);
+        return;
+      }
+      navigate("world-map", { outcome: readAdventureOutcome(battle.state, adventure) });
+    },
     wireTurnReady: (built) => {
       const ai = wireScoredAi(built, aiTeams, allPlayerIds, inputs.setup.seeds?.ai);
       if (online === null) {

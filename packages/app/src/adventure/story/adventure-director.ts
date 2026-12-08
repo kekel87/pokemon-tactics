@@ -1,0 +1,411 @@
+import {
+  ADVENTURE_ITEMS,
+  type AdventureItemId,
+  type WorldMapNode,
+  WorldMapNodeKind,
+} from "@pokemon-tactic/core";
+import {
+  type AdventureTrainer,
+  getMoveName,
+  getPokemonName,
+  trainerCharacterFor,
+} from "@pokemon-tactic/data";
+import { getLanguage } from "../../i18n";
+import {
+  type AdventureBattleOutcome,
+  type AdventureEncounter,
+  applyAdventureOutcome,
+  canFight,
+  healTeam,
+  type OutcomeLine,
+} from "../campaign/adventure-combat";
+import { createOwnedPokemon } from "../campaign/adventure-save";
+import {
+  addItem,
+  hasFlag,
+  requireAdventure,
+  setFlag,
+  updateAdventure,
+} from "../campaign/adventure-store";
+import type { DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
+import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
+import { type StoryKey, story } from "./story-text";
+import {
+  BADGE_OF_LEADER,
+  Flag,
+  hasWildPokemon,
+  nextGymOpponent,
+  pendingTrainers,
+  rivalAt,
+  rollWildFoes,
+  STARTERS,
+  type StoryEvent,
+  starterFlag,
+  starterOf,
+} from "./storyline";
+
+const SHOP_ITEMS: readonly AdventureItemId[] = [
+  "poke-ball",
+  "potion",
+  "antidote",
+  "super-potion",
+  "great-ball",
+];
+
+/** Ce que le directeur demande à l'écran de carte. */
+export interface DirectorHost {
+  readonly dialogue: DialogueBox;
+  /** Lance un combat d'Aventure là où Red se tient. */
+  fight(encounter: AdventureEncounter): void;
+  /** L'argent, les badges ou l'équipe ont changé. */
+  refresh(): void;
+}
+
+const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
+const moveName = (id: string): string => getMoveName(id, getLanguage());
+
+function portraitOf(trainer: AdventureTrainer): string {
+  return trainerCharacterFor(trainer.classId, trainer.id).portrait;
+}
+
+/**
+ * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
+ * Arènes, bilans d'après-combat. Il parle par la boîte de dialogue et écrit la sauvegarde ; la carte
+ * l'appelle à l'arrivée de Red et à la sortie d'un combat.
+ */
+export class AdventureDirector {
+  private running = false;
+
+  constructor(private readonly host: DirectorHost) {}
+
+  /** Une scène est en cours : la carte ne réagit plus aux gestes. */
+  get busy(): boolean {
+    return this.running;
+  }
+
+  /** Joue une scène ; une seule à la fois, la suivante est ignorée. */
+  private async scene(play: () => Promise<void>): Promise<void> {
+    if (this.running) {
+      return;
+    }
+    this.running = true;
+    try {
+      await play();
+    } finally {
+      this.running = false;
+      this.host.dialogue.close();
+      this.host.refresh();
+    }
+  }
+
+  private oak(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
+    return { portrait: "oak", name: "Prof. Chen", text: story(key, params) };
+  }
+
+  private blue(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
+    return { portrait: "blue", name: "Blue", text: story(key, params) };
+  }
+
+  private narration(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
+    return { text: story(key, params) };
+  }
+
+  /** À l'ouverture de la carte : l'intro si elle n'est pas finie. */
+  start(): void {
+    const save = requireAdventure();
+    if (!hasFlag(save, Flag.IntroDone)) {
+      void this.scene(() => this.intro());
+    }
+  }
+
+  private async intro(): Promise<void> {
+    const dialogue = this.host.dialogue;
+    let save = requireAdventure();
+    if (starterOf(save) === null) {
+      await dialogue.sayAll([this.oak("oak.hello"), this.oak("oak.me"), this.oak("oak.world")]);
+      const name = await dialogue.ask(this.oak("oak.askName"), save.playerName);
+      save = updateAdventure((draft) => {
+        draft.playerName = name;
+      });
+      await dialogue.sayAll([this.oak("oak.rival", { name }), this.blue("blue.hey")]);
+      const index = await dialogue.choose(
+        this.oak("oak.choose", { name }),
+        STARTERS.map((starter) => pokemonName(starter)),
+      );
+      const starter = STARTERS[index] ?? STARTERS[0];
+      save = updateAdventure((draft) => {
+        draft.team.push(createOwnedPokemon(draft, starter, 5));
+        draft.nextUid++;
+        setFlag(draft, starterFlag(starter));
+      });
+      await dialogue.say(this.oak("oak.confirm", { pokemon: pokemonName(starter) }));
+      const rival = rivalAt(save, "pallet-town");
+      const rivalPokemon = rival?.team[0]?.species;
+      if (rivalPokemon !== undefined) {
+        await dialogue.say(this.blue("blue.pick", { pokemon: pokemonName(rivalPokemon) }));
+      }
+    }
+    const rival = rivalAt(save, "pallet-town");
+    await dialogue.sayAll([
+      this.blue("blue.challenge", { name: save.playerName }),
+      this.oak("oak.trainer"),
+    ]);
+    if (rival === null) {
+      updateAdventure((draft) => setFlag(draft, Flag.IntroDone));
+      return;
+    }
+    this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerId: rival.id });
+  }
+
+  /**
+   * Au retour d'un combat : applique le résultat tout de suite (une défaite renvoie Red au dernier
+   * Centre, la carte doit le savoir avant de se dessiner), puis joue le bilan et la suite de la trame.
+   */
+  afterBattle(outcome: AdventureBattleOutcome): void {
+    let lines: OutcomeLine[] = [];
+    updateAdventure((draft) => {
+      lines = applyAdventureOutcome(draft, outcome);
+    });
+    void this.scene(async () => {
+      const dialogue = this.host.dialogue;
+      if (!outcome.fled) {
+        await dialogue.say(this.narration(outcome.won ? "outcome.won" : "outcome.lost"));
+      }
+      for (const line of lines) {
+        await dialogue.say({ text: this.outcomeText(line) });
+      }
+      if (outcome.encounter.kind === "trainer" && !outcome.fled) {
+        await this.afterTrainer(outcome.encounter.trainerId, outcome.won);
+      }
+    });
+  }
+
+  private outcomeText(line: OutcomeLine): string {
+    switch (line.kind) {
+      case "experience":
+        return story("outcome.experience", { amount: line.amount });
+      case "level":
+        return story("outcome.level", { pokemon: pokemonName(line.species), level: line.level });
+      case "learned":
+        return line.forgotten === null
+          ? story("outcome.learned", {
+              pokemon: pokemonName(line.species),
+              move: moveName(line.moveId),
+            })
+          : story("outcome.forgot", {
+              pokemon: pokemonName(line.species),
+              old: moveName(line.forgotten),
+              move: moveName(line.moveId),
+            });
+      case "evolved":
+        return story("outcome.evolved", { from: pokemonName(line.from), to: pokemonName(line.to) });
+      case "captured":
+        return story(line.toBox ? "outcome.capturedBox" : "outcome.captured", {
+          pokemon: pokemonName(line.species),
+        });
+      case "money":
+        return story("outcome.money", { amount: line.amount });
+      case "defeat":
+        return line.lost > 0
+          ? story("outcome.defeat", { amount: line.lost })
+          : story("outcome.defeatRival");
+    }
+  }
+
+  private async afterTrainer(trainerId: string, won: boolean): Promise<void> {
+    const dialogue = this.host.dialogue;
+    if (trainerId.startsWith("rival-oaks-lab")) {
+      updateAdventure((draft) => {
+        setFlag(draft, Flag.IntroDone);
+        healTeam(draft);
+      });
+      await dialogue.sayAll([
+        this.blue(won ? "blue.wonLab" : "blue.lostLab"),
+        this.oak("oak.afterLab"),
+      ]);
+      return;
+    }
+    if (trainerId.startsWith("rival-")) {
+      await dialogue.say(this.blue(won ? "rival.won" : "rival.lost"));
+      return;
+    }
+    const badge = BADGE_OF_LEADER[trainerId];
+    if (badge !== undefined && won) {
+      const isBrock = trainerId === "leader-brock";
+      updateAdventure((draft) => {
+        if (!draft.badges.includes(badge)) {
+          draft.badges.push(badge);
+        }
+      });
+      await dialogue.sayAll([
+        {
+          portrait: isBrock ? "brock" : "misty",
+          name: isBrock ? "Pierre" : "Ondine",
+          text: story(isBrock ? "brock.won" : "misty.won"),
+        },
+        { text: story("badge.got", { badge: story(`badge.${badge}` as StoryKey) }) },
+      ]);
+    }
+  }
+
+  /** Joue l'évènement d'arrivée décidé par `arrivalEvent`. */
+  play(event: StoryEvent, nodeId: string): void {
+    void this.scene(async () => {
+      const dialogue = this.host.dialogue;
+      const save = requireAdventure();
+      switch (event.kind) {
+        case "lock":
+          await dialogue.say(this.narration(event.text));
+          return;
+        case "parcel":
+          await dialogue.sayAll([
+            { portrait: "clerk", name: story("menu.shop"), text: story("clerk.parcel") },
+            this.narration("parcel.got"),
+          ]);
+          updateAdventure((draft) => {
+            draft.keyItems.push("parcel");
+            setFlag(draft, Flag.ParcelReceived);
+          });
+          return;
+        case "deliver":
+          await dialogue.say(this.oak("oak.parcel", { name: save.playerName }));
+          updateAdventure((draft) => {
+            draft.keyItems = draft.keyItems.filter((item) => item !== "parcel");
+            draft.keyItems.push("pokedex");
+            addItem(draft, "poke-ball", 5);
+            setFlag(draft, Flag.ParcelDelivered);
+          });
+          await dialogue.sayAll([this.narration("parcel.reward"), this.oak("oak.go")]);
+          return;
+        case "rival":
+          await dialogue.say(this.blue(event.text, { name: save.playerName }));
+          this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
+          return;
+        case "trainer":
+          await this.challenge(event.trainer, nodeId, "trainer.spotted");
+          return;
+        case "wild": {
+          if (!canFight(save)) {
+            return;
+          }
+          const choice = await dialogue.choose(this.narration("wild.appears"), [
+            story("wild.fight"),
+            story("wild.flee"),
+          ]);
+          if (choice === 0) {
+            this.host.fight({ kind: "wild", nodeId, foes: event.foes });
+          } else {
+            await dialogue.say(this.narration("wild.fled"));
+          }
+          return;
+        }
+      }
+    });
+  }
+
+  private async challenge(trainer: AdventureTrainer, nodeId: string, key: StoryKey): Promise<void> {
+    await this.host.dialogue.say({
+      portrait: portraitOf(trainer),
+      name: trainer.name,
+      text: story(key, { trainer: trainer.name }),
+    });
+    this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id });
+  }
+
+  private fightIfAble(encounter: AdventureEncounter): void {
+    if (canFight(requireAdventure())) {
+      this.host.fight(encounter);
+    } else {
+      void this.host.dialogue.say(this.narration("team.fainted"));
+    }
+  }
+
+  /** Les actions de l'Aventure pour le nœud où Red se tient. */
+  actionsAt(node: WorldMapNode, openShop: () => void): WorldMapActionItem[] {
+    const save = requireAdventure();
+    const items: WorldMapActionItem[] = [];
+    if (node.kind === WorldMapNodeKind.Town) {
+      if (node.id === "pallet-town") {
+        items.push({ label: story("menu.home"), run: () => this.heal("mom.heal", "mom", node.id) });
+      } else {
+        items.push(
+          { label: story("menu.center"), run: () => this.heal("nurse.heal", "nurse", node.id) },
+          { label: story("menu.shop"), run: openShop },
+        );
+      }
+      const opponent = nextGymOpponent(save, node.id);
+      if (opponent !== null) {
+        items.push({ label: story("menu.gym"), run: () => this.gym(opponent, node.id) });
+      }
+    }
+    if (hasWildPokemon(node.id)) {
+      items.push({ label: story("menu.search"), run: () => this.search(node.id) });
+    }
+    for (const trainer of pendingTrainers(save, node.id)) {
+      items.push({
+        label: story("menu.challenge", { trainer: trainer.name }),
+        run: () => void this.scene(() => this.challenge(trainer, node.id, "trainer.challenge")),
+      });
+    }
+    return items;
+  }
+
+  private heal(key: StoryKey, portrait: string, nodeId: string): void {
+    void this.scene(async () => {
+      updateAdventure((draft) => {
+        healTeam(draft);
+        draft.lastCenter = nodeId;
+      });
+      await this.host.dialogue.say({ portrait, text: story(key) });
+    });
+  }
+
+  private gym(opponent: AdventureTrainer, nodeId: string): void {
+    void this.scene(async () => {
+      if (opponent.kind === "gym-leader") {
+        const isBrock = opponent.id === "leader-brock";
+        await this.host.dialogue.say({
+          portrait: isBrock ? "brock" : "misty",
+          name: opponent.name,
+          text: story(isBrock ? "brock.intro" : "misty.intro"),
+        });
+        this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+        return;
+      }
+      await this.host.dialogue.say(this.narration("gym.trainer"));
+      await this.challenge(opponent, nodeId, "trainer.challenge");
+    });
+  }
+
+  private search(nodeId: string): void {
+    void this.scene(async () => {
+      const save = requireAdventure();
+      if (!canFight(save)) {
+        await this.host.dialogue.say(this.narration("team.fainted"));
+        return;
+      }
+      const foes = rollWildFoes(save, nodeId);
+      if (foes.length === 0) {
+        await this.host.dialogue.say(this.narration("wild.none"));
+        return;
+      }
+      this.host.fight({ kind: "wild", nodeId, foes });
+    });
+  }
+
+  /** Achat d'un objet ; rend le texte du vendeur. */
+  buy(itemId: AdventureItemId): string {
+    const price = ADVENTURE_ITEMS[itemId].price;
+    if (requireAdventure().money < price) {
+      return story("clerk.broke");
+    }
+    updateAdventure((draft) => {
+      draft.money -= price;
+      addItem(draft, itemId);
+    });
+    this.host.refresh();
+    return story("clerk.thanks");
+  }
+
+  static readonly shopItems = SHOP_ITEMS;
+}

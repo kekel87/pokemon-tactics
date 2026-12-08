@@ -1,6 +1,6 @@
 # Plan 255 : Aventure, première tranche jouable (Bourg Palette → Argenta, puis Azuria)
 
-**Statut : ready** · Branche `aventure-jouable` · Lots 3, 4, 5 et le début du lot 6 de `docs/aventure.md`, en une
+**Statut : in-progress** · Branche `aventure-jouable` · Lots 3, 4, 5 et le début du lot 6 de `docs/aventure.md`, en une
 session longue et autonome (demande de l'humain du 2026-12-08 : avancer loin, tests et finitions rattrapés après).
 
 ## Ce que tu verras à l'écran
@@ -108,3 +108,20 @@ Les chantiers D et A tournent en arrière-plan (agents) pendant que Claude code 
 - Une partie neuve se joue de Bourg Palette au Badge Roche sans console rouge ; la sauvegarde survit à un
   rechargement et à un export / import.
 - Une capture réussie ajoute le Pokémon à l'équipe (ou au PC si 6).
+
+## Avancement (2026-12-08)
+
+Fait :
+- Core : progression (courbes, capture gen 3, XP, capacités par niveau), actions de dresseur (`UseItem`, `ThrowBall`),
+  dresseur K.O. et retour, IA du dresseur.
+- Données : rencontres, dresseurs et évolutions de Kanto jusqu'à Azuria ; personnages de dresseurs ; 14 sprites
+  de dresseurs empaquetés (Blue, Sbire Rocket, Scout, Campeur, Montagnard en plus) ; 18 portraits ; icônes d'objets.
+- App : sauvegarde (`adventure/campaign/`), boîte de dialogue (`adventure/dialogue/`), trame et directeur
+  (`adventure/story/`), panneaux Équipe/PC, Sac, Boutique, écran Aventure (Continuer, Nouvelle partie, Importer,
+  Exporter), carte branchée sur la sauvegarde.
+- Vérifié dans le navigateur : intro jusqu'au combat contre Blue, retour sur la carte avec bilan, colis à Jadielle,
+  verrou du vieil homme, Pokédex et 5 Poké Balls au labo. Tests de la trame : `adventure/story/storyline.test.ts`.
+
+Écarts au plan :
+- Ids de sprites : `scout` est l'Attrape-insecte (Bug Catcher, nom RFVF « Scout »), `campeur` le Campeur.
+- Zones de départ rapprochées en combat : pas fait.

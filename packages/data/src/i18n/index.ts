@@ -1,3 +1,4 @@
+import { TRAINER_DEFINITION_PREFIX } from "../adventure/trainer-characters";
 import locationsEn from "./locations.en.json";
 import locationsEs from "./locations.es.json";
 import locationsFr from "./locations.fr.json";
@@ -27,7 +28,17 @@ export function getMoveName(moveId: string, language: string): string {
   return moveNames[language]?.[moveId] ?? moveNamesEn[moveId] ?? moveId;
 }
 
+/** Le dresseur de l'Aventure sur la grille (`trainer-<sprite>`, plan 255) n'a pas de nom d'espèce. */
+const TRAINER_LABEL: Record<string, string> = {
+  fr: "Dresseur",
+  en: "Trainer",
+  es: "Entrenador",
+};
+
 export function getPokemonName(pokemonId: string, language: string): string {
+  if (pokemonId.startsWith(TRAINER_DEFINITION_PREFIX)) {
+    return TRAINER_LABEL[language] ?? TRAINER_LABEL.en ?? pokemonId;
+  }
   return pokemonNames[language]?.[pokemonId] ?? pokemonNamesEn[pokemonId] ?? pokemonId;
 }
 

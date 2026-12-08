@@ -14,6 +14,15 @@ export interface Translations {
   "action.wait": string;
   "action.status": string;
   "action.cancel": string;
+  "action.ball": string;
+  "item.selectTarget": string;
+  "ball.selectTarget": string;
+  "item.bagEmpty": string;
+  "adventureItem.poke-ball": string;
+  "adventureItem.great-ball": string;
+  "adventureItem.potion": string;
+  "adventureItem.super-potion": string;
+  "adventureItem.antidote": string;
   "battle.player1": string;
   "battle.player2": string;
   "battle.wins": string;
@@ -241,6 +250,9 @@ export interface Translations {
   "battle.miss": string;
   "battle.immune": string;
   "battle.fall": string;
+  "battle.cured": string;
+  "battle.captured": string;
+  "battle.ballEscaped": string;
   "battle.impact": string;
   "battle.extremelyEffective": string;
   "battle.superEffective": string;
@@ -1146,6 +1158,11 @@ export interface Translations {
   "battleLog.pokemonKo": string;
   "battleLog.pokemonRevived.restored": string;
   "battleLog.pokemonRevived.revived": string;
+  "battleLog.adventureItemUsed.heal": string;
+  "battleLog.adventureItemUsed.cure": string;
+  "battleLog.ballThrown.captured": string;
+  "battleLog.ballThrown.escaped": string;
+  "battleLog.trainerReturned": string;
   "battleLog.promotedToActNext": string;
   "battleLog.rechargeStarted": string;
   "battleLog.reviveOrHealFailed": string;

@@ -161,6 +161,8 @@ export interface CombatPokemonHandle {
   showDamageEstimate(estimate: DamageEstimateView | null): void;
   setLeftIndicators(specs: readonly AuraIndicatorSpec[]): void;
   setKnockedOut(knockedOut: boolean): void;
+  /** Retire le Pokémon de la grille sans le détruire (capture, plan 255). */
+  setRemoved(removed: boolean): void;
   setSemiInvulnerable(state: SemiInvulnerableDisplay): void;
   playOnce(animation: string): void;
   setSubstitute(active: boolean): void;

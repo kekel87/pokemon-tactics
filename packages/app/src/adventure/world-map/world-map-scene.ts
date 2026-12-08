@@ -50,6 +50,8 @@ export class WorldMapScene {
   private frameRequest = 0;
   private lastTime = 0;
   private time = 0;
+  /** Vrai : Red ne quitte pas `from` vers `to` (verrou de la trame de l'Aventure, plan 255). */
+  departureGuard: ((from: string, to: string) => boolean) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
   private reachable: ReadonlySet<string> = new Set();
 
@@ -61,9 +63,11 @@ export class WorldMapScene {
     private readonly unlocked: ReadonlySet<WorldMapUnlock>,
     /** Red a atteint un nœud ou changé de trajet : le cartouche du lieu se met à jour. */
     private readonly onTravellerChanged: () => void,
+    /** Nœud de départ (la sauvegarde de l'Aventure, plan 255) ; défaut : le départ de la carte. */
+    start: string = map.start,
   ) {
     this.graph = new WorldMapGraph(map);
-    this.traveller = new WorldMapTraveller(this.graph, map.start);
+    this.traveller = new WorldMapTraveller(this.graph, start);
     this.camera = new WorldMapCamera(map.frame.width, map.frame.height);
     this.camera.x = this.traveller.x;
     this.camera.y = this.traveller.y - RED_CAMERA_LIFT;
@@ -221,7 +225,11 @@ export class WorldMapScene {
   /** Part vers `target` par le plus court chemin ; rien ne se passe si Red y est déjà ou ne peut l'atteindre. */
   travelTo(target: string): void {
     const path = this.isHere(target) ? null : this.pathTo(target);
-    if (path === null) {
+    const first = path?.[0];
+    if (path === null || first === undefined) {
+      return;
+    }
+    if (!this.traveller.moving && this.departureGuard?.(this.traveller.node, first.to) === true) {
       return;
     }
     this.traveller.follow(path);

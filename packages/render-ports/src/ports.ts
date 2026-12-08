@@ -276,6 +276,8 @@ export interface BoardView {
   /** Roll a Pokémon's sprite while it is confused (volatile), upright when cleared. */
   setConfusionWobble(pokemonId: string, active: boolean): void;
   setKnockedOut(pokemonId: string, knockedOut: boolean): void;
+  /** Un Pokémon capturé (Aventure, plan 255) quitte la grille : ni sprite, ni ombre, ni barre de PV. */
+  setRemoved(pokemonId: string, removed: boolean): void;
   setSemiInvulnerable(pokemonId: string, state: SemiInvulnerableDisplay): void;
   /** Clonage (substitute): show the dummy doll while the volatile is up, real sprite when broken. */
   setSubstitute(pokemonId: string, active: boolean): void;
@@ -313,6 +315,41 @@ export interface ActionMenuView {
   onAttack: () => void;
   onWait: () => void;
   onUndoMove: () => void;
+  /**
+   * Le dresseur de l'Aventure (plan 255) : « Objet » et « Poké Ball » prennent la place
+   * d'« Attaque ». Absent pour un Pokémon.
+   */
+  trainer?: TrainerActionMenuView;
+}
+
+export interface TrainerActionMenuView {
+  canUseItem: boolean;
+  canThrowBall: boolean;
+  onItem: () => void;
+  onBall: () => void;
+}
+
+/** Les deux familles d'objets du sac : soins (sur un allié) et balls (sur un sauvage). */
+export type TrainerItemFamily = "item" | "ball";
+
+/** Une ligne du sac : l'objet, sa quantité, et s'il a une cible légale maintenant. */
+export interface ItemSubmenuEntryView {
+  itemId: string;
+  count: number;
+  usable: boolean;
+}
+
+export interface ItemSubmenuView {
+  family: TrainerItemFamily;
+  items: readonly ItemSubmenuEntryView[];
+  onSelect: (itemId: string) => void;
+  onCancel: () => void;
+}
+
+/** L'objet choisi, affiché pendant le ciblage et la confirmation (comme `SelectedMoveView`). */
+export interface SelectedItemView {
+  itemId: string;
+  onCancel: () => void;
 }
 
 /** Why a move can't be picked this turn (semantic — the chrome localises it). */
@@ -452,13 +489,20 @@ export type BattleInstruction =
   | "confirm"
   | "selectRetreat"
   | "selectMoveDestination"
-  | "selectDirection";
+  | "selectDirection"
+  /** Aventure (plan 255) : l'allié à soigner, le sauvage visé par la ball. */
+  | "selectItemTarget"
+  | "selectBallTarget";
 
 /** Screen-anchored chrome port (impl: minimal DOM 4a; final panels 4b). */
 export interface BattleChrome {
   showActionMenu(view: ActionMenuView): void;
   showAttackSubmenu(view: AttackSubmenuView): void;
   showSelectedMove(move: SelectedMoveView, instruction: BattleInstruction): void;
+  /** Le sac du dresseur, filtré par famille (plan 255). */
+  showItemSubmenu(view: ItemSubmenuView): void;
+  /** L'objet choisi et Annuler, pendant le ciblage et la confirmation (plan 255). */
+  showSelectedItem(item: SelectedItemView, instruction: BattleInstruction): void;
   updateInstruction(instruction: BattleInstruction): void;
   /**
    * Instruction line + Cancel button for a phase with no move to show (plan 183): picking a movement

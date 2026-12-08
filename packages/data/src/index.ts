@@ -66,3 +66,12 @@ export {
   validateTiledMap,
 } from "./tiled/index";
 export { typeChart } from "./type-chart";
+export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
+export {
+  allTrainerDefinitions,
+  TRAINER_CHARACTERS,
+  TRAINER_DEFINITION_PREFIX,
+  type TrainerCharacter,
+  trainerCharacterFor,
+  trainerDefinition,
+} from "./adventure/trainer-characters";

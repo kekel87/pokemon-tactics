@@ -1,0 +1,185 @@
+/* Mode Aventure (plan 255) : boîte de dialogue, panneaux d'équipe, de sac et de boutique, bilans. */
+
+@layer components {
+  .adv-dialogue {
+    position: absolute;
+    inset-inline: max(var(--spacing-md), 8vw);
+    inset-block-end: var(--spacing-lg);
+    z-index: 20;
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: flex-start;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .adv-dialogue-portrait {
+    inline-size: 120px;
+    block-size: 120px;
+    image-rendering: pixelated;
+    flex: none;
+    background: var(--color-bg-elevated, rgb(0 0 0 / 20%));
+    border-radius: var(--radius-sm);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .adv-dialogue-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-inline-size: 0;
+  }
+
+  .adv-dialogue-name {
+    font-weight: bold;
+    color: var(--color-accent, var(--color-text-primary));
+  }
+
+  .adv-dialogue-text {
+    margin: 0;
+    min-block-size: 3.2em;
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+    white-space: pre-line;
+  }
+
+  .adv-dialogue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    justify-content: flex-end;
+  }
+
+  .adv-dialogue-choice,
+  .adv-panel button {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font: inherit;
+    color: var(--color-text-primary);
+    background: var(--color-bg-elevated, transparent);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-accent, currentcolor);
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .adv-dialogue-input {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font: inherit;
+  }
+
+  .adv-hud {
+    position: absolute;
+    inset-block-start: var(--spacing-md);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  .adv-hud button {
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    font: inherit;
+    font-weight: bold;
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .adv-panel {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    inline-size: min(560px, 92vw);
+    max-block-size: 80%;
+    overflow: auto;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 45%);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  .adv-row {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    padding: var(--spacing-xxs) 0;
+    border-block-end: 1px solid var(--color-border-surface);
+
+    & img {
+      inline-size: 40px;
+      block-size: 40px;
+      image-rendering: pixelated;
+    }
+
+    & .adv-grow {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-hp {
+    block-size: 6px;
+    inline-size: 120px;
+    background: rgb(0 0 0 / 30%);
+    border-radius: 3px;
+    overflow: hidden;
+
+    & > span {
+      display: block;
+      block-size: 100%;
+      background: #4caf50;
+    }
+  }
+
+  .adv-marker {
+    position: absolute;
+    translate: -50% -100%;
+    pointer-events: none;
+    font-size: 18px;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 70%));
+  }
+}

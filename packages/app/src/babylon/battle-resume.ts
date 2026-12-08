@@ -28,6 +28,7 @@ import {
 } from "@pokemon-tactic/core";
 import { type BattleSetupResult, createBattleFromPlacements } from "@pokemon-tactic/view-core";
 import type { CombatSetup } from "../app/screens";
+import type { AdventureCombatContext } from "../adventure/campaign/adventure-combat";
 import { buildTeamOverrides } from "../team/build-overrides.js";
 
 /** Everything needed to rebuild a battle's starting position — the inputs, never derived state. */
@@ -80,9 +81,30 @@ export function buildBattle(inputs: BattleInputs, map: MapDefinition): BattleSet
      * le combat sans cette règle rebâtirait des niveaux différents et divergerait du journal
      * qu'elle rejoue — en ligne, ça se paierait en forfait sur la somme de contrôle.
      */
-    formatRules: { adjustLevel: DEFAULT_BATTLE_LEVEL },
     ...buildTeamOverrides({ teams: inputs.setup.teams }),
+    // Après les surcharges d'équipe, qui posent des tables vides quand rien ne vient d'un slot.
+    ...(inputs.setup.adventure === undefined
+      ? { formatRules: { adjustLevel: DEFAULT_BATTLE_LEVEL } }
+      : adventureOverrides(inputs.setup.adventure)),
   });
+}
+
+/**
+ * L'Aventure (plan 255) laisse chaque Pokémon à son niveau : pas de `formatRules`, et ce qui vient
+ * de la sauvegarde (niveaux, capacités, natures, PV) passe par les surcharges par emplacement.
+ */
+function adventureOverrides(adventure: AdventureCombatContext) {
+  return {
+    levelOverrides: adventure.levels,
+    moveOverrides: adventure.moves,
+    natureOverrides: adventure.natures,
+    adventure: {
+      battle: adventure.battle,
+      currentHp: adventure.currentHp,
+      trainerIds: adventure.trainerIds,
+      catchRates: adventure.catchRates,
+    },
+  };
 }
 
 export interface ResumedBattle {

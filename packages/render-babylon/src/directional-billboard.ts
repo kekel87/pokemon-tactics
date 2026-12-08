@@ -633,6 +633,11 @@ export class DirectionalBillboard {
     }
   }
 
+  /** Capturé (plan 255) : tout le Pokémon quitte la scène, sprite, silhouette et ombre. */
+  setRemoved(removed: boolean): void {
+    this.root.setEnabled(!removed);
+  }
+
   setSemiInvulnerable(state: SemiInvulnerableDisplay): void {
     const { hidden } = this.controller.setSemiInvulnerable(state);
     this.plane.setEnabled(!hidden);

@@ -1,11 +1,18 @@
+import {
+  exportAdventureSave,
+  importAdventureSave,
+  newAdventureSave,
+} from "../../../adventure/campaign/adventure-save";
+import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
+import { story } from "../../../adventure/story/story-text";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
 import { bindScreenInput, el, menuButton } from "./elements";
 
 /**
  * L'entrée du mode Aventure (plan 251), atteinte seulement derrière le verrou (`adventure-unlock.ts`).
- * « Nouvelle aventure » ouvre la carte du monde (plan 253) ; « Continuer » arrivera avec la sauvegarde
- * (lot 3).
+ * Continuer reprend la sauvegarde ; Nouvelle partie l'écrase (le bouton le dit) ; la sauvegarde
+ * s'exporte et s'importe en fichier JSON (plan 255).
  */
 export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   let root: HTMLElement | null = null;
@@ -13,6 +20,17 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
 
   const goBack = (): void => navigate("main-menu", undefined);
   const openWorldMap = (): void => navigate("world-map", undefined);
+  const newGame = (): void => {
+    startAdventure(newAdventureSave("Red"));
+    openWorldMap();
+  };
+  const importGame = async (): Promise<void> => {
+    const save = await importAdventureSave();
+    if (save !== null) {
+      startAdventure(save);
+      openWorldMap();
+    }
+  };
 
   return {
     mount(host) {
@@ -22,10 +40,24 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       title.textContent = t("adventure.title");
 
       const buttons = el("nav", "mn-buttons");
+      const save = currentAdventure();
+      if (save !== null) {
+        const resume = menuButton(story("adventure.continue"), openWorldMap);
+        resume.title = story("adventure.saveSummary", {
+          name: save.playerName,
+          badges: save.badges.length,
+          team: save.team.length,
+        });
+        buttons.append(resume);
+      }
       buttons.append(
-        menuButton(t("adventure.new"), openWorldMap),
-        menuButton(t("battleMode.back"), goBack),
+        menuButton(save === null ? t("adventure.new") : story("adventure.newConfirm"), newGame),
+        menuButton(story("adventure.import"), () => void importGame()),
       );
+      if (save !== null) {
+        buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
+      }
+      buttons.append(menuButton(t("battleMode.back"), goBack));
 
       root.append(title, buttons);
       host.append(root);

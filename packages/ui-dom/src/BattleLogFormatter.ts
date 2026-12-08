@@ -1276,6 +1276,43 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.damage, pokemonIds: [event.attackerId] };
     }
 
+    case BattleEventType.AdventureItemUsed: {
+      const user = context.getPokemonName(event.userId);
+      const target = context.getPokemonName(event.targetId);
+      const item = translate(`adventureItem.${event.itemId}`);
+      const message =
+        event.hpRestored > 0
+          ? translate("battleLog.adventureItemUsed.heal", {
+              user,
+              item,
+              target,
+              amount: event.hpRestored,
+            })
+          : translate("battleLog.adventureItemUsed.cure", { user, item, target });
+      return { message, color: BattleLogColors.heal, pokemonIds: [event.userId, event.targetId] };
+    }
+
+    case BattleEventType.BallThrown: {
+      const thrower = context.getPokemonName(event.throwerId);
+      const target = context.getPokemonName(event.targetId);
+      const item = translate(`adventureItem.${event.itemId}`);
+      const message = translate(
+        event.captured ? "battleLog.ballThrown.captured" : "battleLog.ballThrown.escaped",
+        { thrower, target, item },
+      );
+      return {
+        message,
+        color: event.captured ? BattleLogColors.heal : BattleLogColors.miss,
+        pokemonIds: [event.throwerId, event.targetId],
+      };
+    }
+
+    case BattleEventType.TrainerReturned: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.trainerReturned", { name });
+      return { message, color: BattleLogColors.heal, pokemonIds: [event.pokemonId] };
+    }
+
     case BattleEventType.PokemonRevived: {
       const name = context.getPokemonName(event.pokemonId);
       const message = event.revived

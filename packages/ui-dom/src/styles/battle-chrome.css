@@ -492,6 +492,17 @@
     }
   }
 
+  /* Quantité d'un objet du sac de l'Aventure (plan 255), à la place du tempo d'une attaque. */
+  .bc-item-count {
+    flex: 0 0 auto;
+    color: var(--color-text-secondary);
+  }
+
+  .bc-item-empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
   .bc-selected-move {
     background: color-mix(in oklch, var(--color-accent) 18%, transparent);
   }
