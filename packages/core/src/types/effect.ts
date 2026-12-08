@@ -201,4 +201,5 @@ export type Effect =
   | { kind: typeof EffectKind.ConsumeStockpile }
   | { kind: typeof EffectKind.VenomDrench }
   | { kind: typeof EffectKind.GuardSplit }
+  | { kind: typeof EffectKind.PowerSplit }
   | { kind: typeof EffectKind.MarkDefenseCurl };

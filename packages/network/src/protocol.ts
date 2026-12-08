@@ -122,7 +122,12 @@ import {
  * `start` changent de forme. Un pair d'avant ne l'émet pas, et un pair d'après jetterait son
  * `room_state` au bord du réseau comme malformé : il attendrait un salon qui ne vient jamais.
  */
-export const NETWORK_VERSION = 19;
+/**
+ * 19 → 20 (2026-12-08, plan 256) : la 2G ajoute des Pokemon jouables, des talents et des objets, change
+ * le coût en CT de Farceur, et Vive Griffe tire un aléa de plus en fin de tour : deux pairs de part et
+ * d'autre ne calculent plus le même combat.
+ */
+export const NETWORK_VERSION = 20;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).

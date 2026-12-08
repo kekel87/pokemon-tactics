@@ -147,6 +147,9 @@ export interface PokemonInstance {
    */
   defenseStatOverride?: number;
   spDefenseStatOverride?: number;
+  /** Same by-instance override for the raw Attack / Sp. Atk (Partage Force / power-split). */
+  attackStatOverride?: number;
+  spAttackStatOverride?: number;
   /**
    * Stockpile layers accumulated by Stockage (stockpile, plan 162), 0..3. Each layer also granted +1
    * Defense / +1 Sp. Def stage. Spent (and the stat boosts undone) by Relâche (spit-up) / Avale

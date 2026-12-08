@@ -84,6 +84,7 @@ import { handleCopyMoveToSlot } from "./handlers/move-copy/handle-copy-move-to-s
 import { handleCopyStatStages } from "./handlers/stat-manip/handle-copy-stat-stages";
 import { handleGuardSplit } from "./handlers/stat-manip/handle-guard-split";
 import { handleInvertStatStages } from "./handlers/stat-manip/handle-invert-stat-stages";
+import { handlePowerSplit } from "./handlers/stat-manip/handle-power-split";
 import { handleResetStatStages } from "./handlers/stat-manip/handle-reset-stat-stages";
 import { handleSwapRawSpeed } from "./handlers/stat-manip/handle-swap-raw-speed";
 import { handleSwapStatStages } from "./handlers/stat-manip/handle-swap-stat-stages";
@@ -201,6 +202,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.ConsumeStockpile, handleConsumeStockpile);
   registry.register(EffectKind.VenomDrench, handleVenomDrench);
   registry.register(EffectKind.GuardSplit, handleGuardSplit);
+  registry.register(EffectKind.PowerSplit, handlePowerSplit);
   registry.register(EffectKind.MarkDefenseCurl, handleMarkDefenseCurl);
   return registry;
 }

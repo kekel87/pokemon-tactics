@@ -152,6 +152,11 @@ export interface HeldItemHandler {
   survivesLethalHitChance?: number;
   /** When true, the holder is shielded from the added (secondary) effects of incoming moves (Cape Obscure, item mirror of Écran Poudre). */
   suppressesIncomingSecondary?: boolean;
+  /**
+   * Probability (0..1) that the Charge Time cost of the holder's turn is halved when it ends (Vive
+   * Griffe: the grid has no priority, so the canon "moves first" becomes a quicker next turn).
+   */
+  ctHalveChance?: number;
   /** Base power when thrown via Dégommage (fling). Items without a value cannot be flung. */
   flingPower?: number;
   /** Secondary effect a thrown non-berry item inflicts on the target (Dégommage): orbs → status… */

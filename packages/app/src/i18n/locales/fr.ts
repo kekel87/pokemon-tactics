@@ -1118,6 +1118,7 @@ const fr: Translations = {
   "battleLog.grudgeTriggered": "La rancune scelle {moveName} de {attacker} !",
   "battleLog.guaranteedCritArmed": "{name} se concentre : son prochain coup sera critique !",
   "battleLog.guardSplit": "{casterName} partage sa Garde avec {targetName} !",
+  "battleLog.powerSplit": "{casterName} partage sa Force avec {targetName} !",
   "battleLog.healPrevented": "Le soin de {name} est bloqué !",
   "battleLog.heldItemActivated": "{itemName} de {pokemonName} s'active !",
   "battleLog.heldItemConsumed": "{pokemonName} a utilisé son {itemName}",

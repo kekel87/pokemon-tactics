@@ -20,9 +20,11 @@ import { resolveDynamicPower } from "../dynamic-power-system";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
+import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { friendGuardMultiplier } from "../friend-guard-system";
 import { consumeHeldItem } from "../held-item-transfer";
+import { plusMultiplier } from "../plus-system";
 import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 import { HELPING_HAND_MULTIPLIER } from "./handle-helping-hand";
@@ -157,6 +159,12 @@ function dealSingleHit(
   const friendGuard = friendGuardMultiplier(context.state, target);
   if (friendGuard !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * friendGuard));
+  }
+
+  // Plus: special moves ×1.5 beside a Plus / Minus ally (r2), same post-roll seat as Garde Amie.
+  const plus = plusMultiplier(context.state, context.attacker, resolvedMove);
+  if (plus !== 1 && damage > 0) {
+    damage = Math.floor(damage * plus);
   }
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported
@@ -532,7 +540,14 @@ function dealSingleHit(
     const teleportee = ejectsAttacker ? context.attacker : target;
     const teleporteeTypes = ejectsAttacker ? context.attackerTypes : defenderTypes;
     const threat = ejectsAttacker ? target.position : context.attacker.position;
-    if (teleportee.currentHp > 0) {
+    // Ventouse resists the Carton Rouge eject; the card then stays on its holder.
+    const resisted =
+      ejectsAttacker && teleportee.currentHp > 0
+        ? resistsForcedDisplacement(context.abilityRegistry, context.attacker, target)
+        : null;
+    if (resisted !== null) {
+      events.push(resisted);
+    } else if (teleportee.currentHp > 0) {
       const teleportEvent = ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
       if (teleportEvent !== null) {
         const itemId = targetItem.id;

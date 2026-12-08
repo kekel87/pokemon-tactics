@@ -39,6 +39,8 @@ export function applyTransform(
   // Plan 162: Partage Garde / Stockage state is dropped so transformState is the active identity layer.
   caster.defenseStatOverride = undefined;
   caster.spDefenseStatOverride = undefined;
+  caster.attackStatOverride = undefined;
+  caster.spAttackStatOverride = undefined;
   caster.stockpileCount = undefined;
   caster.stockpileDefBoost = undefined;
   caster.stockpileSpDefBoost = undefined;

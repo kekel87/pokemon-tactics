@@ -186,6 +186,8 @@ export const BattleEventType = {
   StockpileReleased: "stockpile_released",
   /** Partage Garde (guard-split, plan 162): Def & Sp. Def averaged between caster and target. */
   GuardSplit: "guard_split",
+  /** Partage Force (power-split): Attack & Sp. Atk averaged between caster and target. */
+  PowerSplit: "power_split",
   /** Piège Sable (arena-trap, plan 163): a mon became trapped by an adjacent Arena Trap holder. */
   ArenaTrapped: "arena_trapped",
   /** Piège Sable (arena-trap, plan 163): a trapped mon was released (holder gone / no longer adjacent). */

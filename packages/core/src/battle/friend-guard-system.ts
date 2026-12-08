@@ -1,7 +1,6 @@
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { manhattanDistance } from "../utils";
-import { effectiveAbilityId } from "./effective-ability";
+import { hasLivingAllyWithin } from "./ally-search";
 
 const FRIEND_GUARD_RADIUS = 2;
 const FRIEND_GUARD_MULTIPLIER = 0.75;
@@ -12,16 +11,12 @@ const FRIEND_GUARD_MULTIPLIER = 0.75;
  * handle-damage after the core damage calc (which lacks `state`). Inert in 1v1 (no ally on field).
  */
 export function friendGuardMultiplier(state: BattleState, defender: PokemonInstance): number {
-  for (const pokemon of state.pokemon.values()) {
-    if (
-      pokemon.id !== defender.id &&
-      pokemon.currentHp > 0 &&
-      pokemon.playerId === defender.playerId &&
-      effectiveAbilityId(pokemon) === "friend-guard" &&
-      manhattanDistance(pokemon.position, defender.position) <= FRIEND_GUARD_RADIUS
-    ) {
-      return FRIEND_GUARD_MULTIPLIER;
-    }
-  }
-  return 1;
+  return hasLivingAllyWithin(
+    state,
+    defender,
+    FRIEND_GUARD_RADIUS,
+    (abilityId) => abilityId === "friend-guard",
+  )
+    ? FRIEND_GUARD_MULTIPLIER
+    : 1;
 }

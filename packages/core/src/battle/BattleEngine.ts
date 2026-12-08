@@ -108,6 +108,7 @@ import {
   resolveEffectiveTargeting,
   resolveFieldTerrainPulseMove,
 } from "./field-terrain-system";
+import { resistsForcedDisplacement } from "./forced-displacement";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
@@ -822,11 +823,12 @@ export class BattleEngine {
   }
 
   /**
-   * Piège Sable (arena-trap, plan 163): true when `pokemon` cannot move because a living enemy with an
-   * effective Arena Trap ability stands on an adjacent tile (Chebyshev r1). Canon exemptions: Ghost
-   * types, non-grounded mons (Flying / Levitate / Vol Magnétik / Ballon), Fuite (Run Away), Gaz
-   * Inhibiteur holders, and our Carapace Mue (`immuneToTrapping`). Grid reinterpretation of canon's
-   * field-wide "cannot flee/switch" (decision, plan 163).
+   * Piège Sable (arena-trap, plan 163) and Marque Ombre (shadow-tag, plan 256): true when `pokemon`
+   * cannot move because a living enemy with one of these effective abilities stands on an adjacent
+   * tile (Chebyshev r1). Grid reinterpretation of canon's field-wide "cannot flee/switch".
+   * Shared exemptions: Ghost types, Gaz Inhibiteur holders, our Carapace Mue (`immuneToTrapping`).
+   * Arena Trap also spares non-grounded mons (Flying / Levitate / Vol Magnétik / Ballon) and Fuite
+   * (Run Away); Shadow Tag catches them, but not another Shadow Tag holder (canon).
    */
   private isArenaTrapped(pokemon: PokemonInstance): boolean {
     if (!this.abilityRegistry) {
@@ -836,18 +838,16 @@ export class BattleEngine {
     if (types.includes(PokemonType.Ghost)) {
       return false;
     }
-    // Airborne mons (Flying / Levitate / Vol Magnétik / Ballon) escape — unless force-grounded by
-    // Gravité / Anti-Air, which makes them trappable again.
-    if (isAirborneAt(this.state, pokemon, types)) {
-      return false;
-    }
     const ownAbility = effectiveAbilityId(pokemon);
-    if (ownAbility === "run-away" || ownAbility === "neutralizing-gas") {
+    if (ownAbility === "neutralizing-gas") {
       return false;
     }
     if (effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.immuneToTrapping === true) {
       return false;
     }
+    // Airborne mons escape Arena Trap — unless force-grounded by Gravité / Anti-Air.
+    const escapesArenaTrap = ownAbility === "run-away" || isAirborneAt(this.state, pokemon, types);
+    const escapesShadowTag = ownAbility === "shadow-tag";
     for (const other of this.state.pokemon.values()) {
       if (other.id === pokemon.id || other.playerId === pokemon.playerId || other.currentHp <= 0) {
         continue;
@@ -857,7 +857,11 @@ export class BattleEngine {
       if (Math.max(dx, dy) > 1) {
         continue;
       }
-      if (this.abilityRegistry.getForPokemon(other)?.id === "arena-trap") {
+      const trapId = this.abilityRegistry.getForPokemon(other)?.id;
+      if (trapId === "arena-trap" && !escapesArenaTrap) {
+        return true;
+      }
+      if (trapId === "shadow-tag" && !escapesShadowTag) {
         return true;
       }
     }
@@ -1025,6 +1029,9 @@ export class BattleEngine {
   ): KnockbackOutcome | null {
     const attacker = this.state.pokemon.get(attackerId);
     if (!attacker) {
+      return null;
+    }
+    if (resistsForcedDisplacement(this.abilityRegistry ?? undefined, target, attacker) !== null) {
       return null;
     }
     return predictKnockbackOutcome({
@@ -2092,6 +2099,8 @@ export class BattleEngine {
     events.push(moveStarted);
 
     const targets: PokemonInstance[] = [];
+    // Miroir Magik (magic-bounce): a zone reaching several holders comes back once, from the first.
+    let bouncer: PokemonInstance | undefined;
 
     for (const tile of affectedTiles) {
       const occupantId = this.grid.getOccupant(tile);
@@ -2107,6 +2116,18 @@ export class BattleEngine {
         target.semiInvulnerableState !== undefined &&
         !canMoveHitSemiInvulnerable(effectiveMove, target.semiInvulnerableState)
       ) {
+        continue;
+      }
+
+      const screened = this.screenTargetByAbility(pokemon, target, effectiveMove);
+      if (screened !== null) {
+        for (const event of screened.events) {
+          this.emit(event);
+          events.push(event);
+        }
+        if (screened.bounces) {
+          bouncer ??= target;
+        }
         continue;
       }
 
@@ -2436,6 +2457,15 @@ export class BattleEngine {
           }
         }
       }
+    }
+
+    if (
+      bouncer !== undefined &&
+      !this.battleOver &&
+      pokemon.currentHp > 0 &&
+      bouncer.currentHp > 0
+    ) {
+      this.bounceStatusMove(bouncer, pokemon, effectiveMove, events);
     }
 
     // Gravité / Zone Magique: the instant the zone is posted, mons it grounds are grounded NOW — apply
@@ -3728,7 +3758,7 @@ export class BattleEngine {
     }
 
     if (!this.battleOver) {
-      this.payCtActionCost(pokemonId);
+      this.payCtActionCost(pokemonId, events);
       this.advanceTurn(events);
     }
   }
@@ -3982,6 +4012,8 @@ export class BattleEngine {
     // Partage Garde / Stockage family (plan 162): a fresh corpse reverts to its species defenses.
     pokemon.defenseStatOverride = undefined;
     pokemon.spDefenseStatOverride = undefined;
+    pokemon.attackStatOverride = undefined;
+    pokemon.spAttackStatOverride = undefined;
     pokemon.stockpileCount = undefined;
     pokemon.stockpileDefBoost = undefined;
     pokemon.stockpileSpDefBoost = undefined;
@@ -4216,7 +4248,7 @@ export class BattleEngine {
       // Same fallback as the retrospective path below: one unknown-move behaviour, not two.
       return { base: CT_START, pressureBonus: 0, total: CT_START };
     }
-    const base = computeMoveCost(move.pp, move.power, move.effectTier);
+    const base = this.moveCtBaseCost(this.state.pokemon.get(this.state.activePokemonId), move);
     const pressureBonus =
       targetIds.length === 0
         ? 0
@@ -4228,6 +4260,19 @@ export class BattleEngine {
             this.abilityRegistry,
           );
     return { base, pressureBonus, total: base + pressureBonus };
+  }
+
+  /**
+   * The Charge Time cost of `move` for `pokemon`, before any Pression surcharge: the move's own cost,
+   * cut by Farceur (prankster) on a status move. Shared by the billing, its preview and the timeline.
+   */
+  private moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
+    const base = computeMoveCost(move.pp, move.power, move.effectTier);
+    if (pokemon === undefined || move.category !== Category.Status) {
+      return base;
+    }
+    const multiplier = this.abilityRegistry?.getForPokemon(pokemon)?.statusMoveCtMultiplier;
+    return multiplier === undefined ? base : Math.floor(base * multiplier);
   }
 
   private computeCurrentMoveCost(): number {
@@ -4259,7 +4304,9 @@ export class BattleEngine {
       actionCost = computeCtActionCost(this.turnState.hasMoved, false, 0);
     } else {
       const move = this.moveRegistry.get(moveId);
-      const moveCost = move ? computeMoveCost(move.pp, move.power, move.effectTier) : CT_START;
+      const moveCost = move
+        ? this.moveCtBaseCost(this.state.pokemon.get(activePokemonId), move)
+        : CT_START;
       actionCost = computeCtActionCost(this.turnState.hasMoved, true, moveCost);
     }
 
@@ -4478,8 +4525,92 @@ export class BattleEngine {
     }
   }
 
+  /**
+   * Talents that take a target out of a move before the accuracy roll, or `null` when the
+   * target stays in. Miroir Magik bounces an enemy's reflectable status move (`bounces`), Farceur's
+   * status moves have no effect on a Dark-type enemy, Télépathe ignores an ally's damaging move.
+   */
+  private screenTargetByAbility(
+    caster: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): { events: BattleEvent[]; bounces: boolean } | null {
+    const registry = this.abilityRegistry ?? undefined;
+    const isEnemy = target.playerId !== caster.playerId;
+
+    if (move.category === Category.Status) {
+      if (!isEnemy) {
+        return null;
+      }
+      // A trap aimed at the ground lands on its tile: only a move aimed at a Pokemon bounces.
+      if (move.flags?.reflectable === true && move.targeting.kind !== TargetingKind.GroundTarget) {
+        const targetAbility = resolveDefensiveAbility(registry, target, caster);
+        if (targetAbility?.reflectsStatusMoves === true) {
+          return { events: [abilityActivatedOn(target, caster, targetAbility.id)], bounces: true };
+        }
+      }
+      if (
+        registry?.getForPokemon(caster)?.statusMovesFailOnDark === true &&
+        this.effectiveTypesOf(target).includes(PokemonType.Dark)
+      ) {
+        return {
+          events: [
+            { type: BattleEventType.DamageDealt, targetId: target.id, amount: 0, effectiveness: 0 },
+          ],
+          bounces: false,
+        };
+      }
+      return null;
+    }
+
+    if (!isEnemy) {
+      const targetAbility = resolveDefensiveAbility(registry, target, caster);
+      if (targetAbility?.ignoresAllyMoves === true) {
+        return { events: [abilityActivatedOn(target, caster, targetAbility.id)], bounces: false };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Miroir Magik (magic-bounce): `holder` uses the bounced status move on `caster` alone (a zone is
+   * bounced once, at its caster). No accuracy roll and no second bounce.
+   */
+  private bounceStatusMove(
+    holder: PokemonInstance,
+    caster: PokemonInstance,
+    move: MoveDefinition,
+    events: BattleEvent[],
+  ): void {
+    const bounced = processEffects({
+      attacker: holder,
+      targets: [caster],
+      move,
+      state: this.state,
+      typeChart: this.typeChart,
+      attackerTypes: this.effectiveTypesOf(holder),
+      targetTypesMap: new Map([[caster.id, this.effectiveTypesOf(caster)]]),
+      moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
+      targetPosition: { ...caster.position },
+      random: this.random,
+      heightModifier: 1,
+      terrainModifier: 1,
+      facingModifierMap: new Map(),
+      statusRules: this.statusRules,
+      abilityRegistry: this.abilityRegistry ?? undefined,
+      itemRegistry: this.itemRegistry ?? undefined,
+    });
+    for (const event of bounced) {
+      this.emit(event);
+      events.push(event);
+      if (event.type === BattleEventType.PokemonKo) {
+        this.handleKo(event.pokemonId, events);
+      }
+    }
+  }
+
   /** Charge the acting mon's CT for the action it just completed (move / move-only / wait). */
-  private payCtActionCost(pokemonId: string): void {
+  private payCtActionCost(pokemonId: string, events: BattleEvent[]): void {
     const moveCost = this.computeCurrentMoveCost();
     let actionCost = computeCtActionCost(
       this.turnState.hasMoved,
@@ -4487,8 +4618,31 @@ export class BattleEngine {
       moveCost,
     );
 
-    // Dépit (spite): consume the one-shot CT tax on this mon's next completed action.
     const pokemon = this.state.pokemon.get(pokemonId);
+
+    // Vive Griffe (quick-claw): a chance that this turn's cost is halved, drawn from the seeded
+    // random so both peers agree. Not in the predicted timeline (it cannot know the draw).
+    const item =
+      pokemon?.heldItemId !== undefined && pokemon.currentHp > 0
+        ? effectiveHeldItem(this.state, pokemon, this.itemRegistry)
+        : undefined;
+    if (
+      pokemon !== undefined &&
+      item?.ctHalveChance !== undefined &&
+      this.random() < item.ctHalveChance
+    ) {
+      actionCost = Math.floor(actionCost / 2);
+      const activated: BattleEvent = {
+        type: BattleEventType.HeldItemActivated,
+        pokemonId: pokemon.id,
+        itemId: item.id,
+        targetIds: [pokemon.id],
+      };
+      this.emit(activated);
+      events.push(activated);
+    }
+
+    // Dépit (spite): consume the one-shot CT tax on this mon's next completed action.
     if (pokemon?.pendingCtPenalty !== undefined) {
       actionCost += pokemon.pendingCtPenalty;
       pokemon.pendingCtPenalty = undefined;
@@ -4606,4 +4760,17 @@ export class BattleEngine {
       pokemon.lockedMoveId = moveId;
     }
   }
+}
+
+function abilityActivatedOn(
+  holder: PokemonInstance,
+  caster: PokemonInstance,
+  abilityId: string,
+): BattleEvent {
+  return {
+    type: BattleEventType.AbilityActivated,
+    pokemonId: holder.id,
+    abilityId,
+    targetIds: [caster.id],
+  };
 }

@@ -16,6 +16,7 @@ import {
   TargetingKind,
   Weather,
 } from "@pokemon-tactic/core";
+import { buildMoveTestEngine, MockPokemon } from "@pokemon-tactic/core/testing";
 import { loadData } from "@pokemon-tactic/data";
 import {
   MoveEffectForm,
@@ -2167,5 +2168,44 @@ describe("BattleOrchestrator — pose au sol sous Zone Magique (plan 249)", () =
     const grounded = await playGrounding({ floats: false, airborneAfterPost: false });
 
     expect(grounded).toEqual([]);
+  });
+});
+
+describe("BattleOrchestrator — les points de tempo du menu suivent le coût réel (plan 256)", () => {
+  const thunderWave = {
+    id: "thunder-wave",
+    pp: 20,
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [],
+  } as unknown as MoveDefinition;
+
+  function tempoPipsOfThunderWave(abilityId?: string): number {
+    const { engine: realEngine } = buildMoveTestEngine([
+      {
+        ...MockPokemon.base,
+        id: ACTIVE_ID,
+        moveIds: ["thunder-wave"],
+        ...(abilityId === undefined ? {} : { abilityId }),
+      },
+    ]);
+    const harness = setup([], thunderWave, {
+      engineOverrides: { previewMoveCtCost: realEngine.previewMoveCtCost.bind(realEngine) },
+    });
+    const active = harness.state.pokemon.get(ACTIVE_ID);
+    if (active) {
+      active.moveIds = ["thunder-wave"];
+    }
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    const entry = harness.lastSubmenu().moves[0];
+    if (!entry) {
+      throw new Error("thunder-wave missing from the attack submenu");
+    }
+    return entry.costTempo;
+  }
+
+  it("shows fewer tempo pips for a 700 CT status move when the caster has Farceur", () => {
+    expect(tempoPipsOfThunderWave()).toBe(3);
+    expect(tempoPipsOfThunderWave("prankster")).toBe(2);
   });
 });

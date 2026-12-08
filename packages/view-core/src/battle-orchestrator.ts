@@ -8,6 +8,7 @@ import {
   battleStateChecksum,
   CallMoveSourceKind,
   Category,
+  ctTempoOfCost,
   type Direction,
   directionFromTo,
   EffectKind,
@@ -22,7 +23,6 @@ import {
   isWithinAuraRadius,
   type MoveDefinition,
   manhattanDistance,
-  moveCtTempo,
   type PokemonInstance,
   PokemonType,
   type Position,
@@ -1511,13 +1511,15 @@ export class BattleOrchestrator {
       if (!definition) {
         continue;
       }
+      const ctCost = this.engine.previewMoveCtCost(moveId).base;
       moves.push({
         definition,
         hasTargets: targetableMoveIds.has(moveId),
-        costTempo: moveCtTempo(definition.pp, definition.power, definition.effectTier),
         // Base cost only: no target is picked at submenu time, so the per-target Pression surcharge
         // is unknowable here (it is folded into the confirm-phase forecast instead, plan 178).
-        ctCost: this.engine.previewMoveCtCost(moveId).base,
+        // Pips and number both come from the caster's cost, so Farceur's cut shows in both.
+        ctCost,
+        costTempo: ctTempoOfCost(ctCost),
         effectChip: buildSecondaryEffectChip(this.context, definition),
         contextual: buildMoveContextualView(
           this.context,

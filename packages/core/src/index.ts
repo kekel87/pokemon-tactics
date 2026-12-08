@@ -11,6 +11,7 @@ export { pickAggressiveAction, pickRandomAction } from "./ai/index";
 export { createRepetitionGuard, type RepetitionGuard } from "./ai/repetition-guard";
 export { pickScoredAction } from "./ai/scored-ai";
 export { AbilityHandlerRegistry } from "./battle/ability-handler-registry";
+export { applyStatStage } from "./battle/apply-stat-stage";
 export {
   AURA_DEFAULT_DURATION,
   AURA_EXTENDED_DURATION,
@@ -34,6 +35,7 @@ export {
   CT_THRESHOLD,
   CT_WAIT,
   computeMoveCost,
+  ctTempoOfCost,
   moveCtTempo,
 } from "./battle/ct-costs";
 export {
@@ -85,7 +87,7 @@ export {
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
-export { consumeHeldItem, recycleConsumedItem } from "./battle/held-item-transfer";
+export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
 export {

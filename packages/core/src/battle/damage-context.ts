@@ -25,6 +25,7 @@ import {
 } from "./field-terrain-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
+import { plusMultiplier } from "./plus-system";
 import {
   effectiveWeather,
   getWeatherAccuracyOverride,
@@ -58,7 +59,7 @@ export interface DamageContext {
   readonly fieldTerrainDamageMultiplier: number;
   readonly targetAlreadyActed: boolean;
   readonly fieldGlobal: FieldGlobalDamageContext;
-  /** Coup d'Main ×1.5 and Garde Amie ×0.75 — applied to the damage AFTER the roll, never to the BP. */
+  /** Coup d'Main ×1.5, Garde Amie ×0.75 and Plus ×1.5 — applied to the damage AFTER the roll, never to the BP. */
   readonly postRollMultiplier: number;
 }
 
@@ -283,6 +284,9 @@ export function resolveDamageContext(
       attackerItemSuppressed: isHeldItemSuppressed(state, attacker),
       defenderItemSuppressed: isHeldItemSuppressed(state, target),
     },
-    postRollMultiplier: helpingHand * friendGuardMultiplier(state, target),
+    postRollMultiplier:
+      helpingHand *
+      friendGuardMultiplier(state, target) *
+      plusMultiplier(state, attacker, resolvedMove),
   };
 }

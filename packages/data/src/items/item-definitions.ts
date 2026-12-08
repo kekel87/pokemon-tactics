@@ -19,7 +19,9 @@ import type { ReferencePokemon } from "../loaders/reference-types";
 const LIFE_ORB_RECOIL_FRACTION = 10;
 const LEFTOVERS_HEAL_FRACTION = 16;
 const SITRUS_BERRY_HEAL_FRACTION = 4;
-const SITRUS_BERRY_THRESHOLD = 0.5;
+const ORAN_BERRY_HEAL = 10;
+const HEAL_BERRY_THRESHOLD = 0.5;
+const QUICK_CLAW_CHANCE = 3 / 16;
 const CHOICE_BAND_MOD = 1.5;
 const CHOICE_SCARF_MOD = 1.5;
 const EXPERT_BELT_MOD = 1.2;
@@ -480,6 +482,47 @@ const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => Batt
   [HeldItemId.RazorFang]: flingFlinch,
 };
 
+/**
+ * A berry eaten at half HP or below that restores `healAmount(maxHp)` HP (Sitrus: a quarter, Oran: 10).
+ * Also eaten on demand (Picore, Piqûre, Cataclysme…) through `onEaten`.
+ */
+function healBerry(
+  id: HeldItemId,
+  healAmount: (maxHp: number) => number,
+  eatenAtExactlyHalf: boolean,
+): HeldItemHandler {
+  const heal = (pokemon: PokemonInstance): number => {
+    const before = pokemon.currentHp;
+    pokemon.currentHp = Math.min(pokemon.maxHp, pokemon.currentHp + healAmount(pokemon.maxHp));
+    return pokemon.currentHp - before;
+  };
+  return {
+    id,
+    isBerry: true,
+    onEaten: (eater) => {
+      const restored = heal(eater);
+      return restored > 0
+        ? [{ type: BattleEventType.HpRestored, pokemonId: eater.id, amount: restored }]
+        : [];
+    },
+    onAfterDamageReceived: ({ target }) => {
+      const ratio = target.currentHp / target.maxHp;
+      if (eatenAtExactlyHalf ? ratio > HEAL_BERRY_THRESHOLD : ratio >= HEAL_BERRY_THRESHOLD) {
+        return { events: [], consumeItem: false };
+      }
+      const restored = heal(target);
+      return {
+        events: [
+          emitItemActivated(target, id),
+          { type: BattleEventType.HpRestored, pokemonId: target.id, amount: restored },
+          { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
+        ],
+        consumeItem: true,
+      };
+    },
+  };
+}
+
 /** Stamp each held item with its optional fling secondary (Dégommage); fling power comes from the
  * reference data merge (load-items). */
 function withFlingMetadata(handler: HeldItemHandler): HeldItemHandler {
@@ -630,43 +673,11 @@ const baseItemHandlers: HeldItemHandler[] = [
     onCritStageBoost: () => 1,
   },
 
-  {
-    id: HeldItemId.SitrusBerry,
-    isBerry: true,
-    onEaten: (eater) => {
-      const heal = Math.max(1, Math.floor(eater.maxHp / SITRUS_BERRY_HEAL_FRACTION));
-      const before = eater.currentHp;
-      eater.currentHp = Math.min(eater.maxHp, eater.currentHp + heal);
-      const restored = eater.currentHp - before;
-      if (restored <= 0) {
-        return [];
-      }
-      return [{ type: BattleEventType.HpRestored, pokemonId: eater.id, amount: restored }];
-    },
-    onAfterDamageReceived: ({ target }) => {
-      if (target.currentHp / target.maxHp >= SITRUS_BERRY_THRESHOLD) {
-        return { events: [], consumeItem: false };
-      }
-      const heal = Math.max(1, Math.floor(target.maxHp / SITRUS_BERRY_HEAL_FRACTION));
-      target.currentHp = Math.min(target.maxHp, target.currentHp + heal);
-      return {
-        events: [
-          emitItemActivated(target, HeldItemId.SitrusBerry),
-          {
-            type: BattleEventType.HpRestored,
-            pokemonId: target.id,
-            amount: heal,
-          },
-          {
-            type: BattleEventType.HeldItemConsumed,
-            pokemonId: target.id,
-            itemId: HeldItemId.SitrusBerry,
-          },
-        ],
-        consumeItem: true,
-      };
-    },
-  },
+  healBerry(
+    HeldItemId.SitrusBerry,
+    (maxHp) => Math.max(1, Math.floor(maxHp / SITRUS_BERRY_HEAL_FRACTION)),
+    false,
+  ),
 
   {
     id: HeldItemId.HeavyDutyBoots,
@@ -1212,6 +1223,16 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.QuickPowder,
   },
+
+  // Vive Griffe (plan 256) : pas de priorité sur la grille, donc 3 chances sur 16 que le coût en CT du
+  // tour du porteur soit divisé par deux, tiré à la fin du tour (BattleEngine.payCtActionCost).
+  {
+    id: HeldItemId.QuickClaw,
+    ctHalveChance: QUICK_CLAW_CHANCE,
+  },
+
+  // Baie Oran (plan 256) : 10 PV fixes à la moitié des PV ou moins.
+  healBerry(HeldItemId.OranBerry, () => ORAN_BERRY_HEAL, true),
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

@@ -12,11 +12,19 @@ export function effectiveCombatStats(pokemon: PokemonInstance): BaseStats {
   // Partage Garde (guard-split, plan 162): a by-instance override pins the raw Def / Sp. Def to the
   // caster↔target average. Return a fresh object so the shared `combatStats`/`transformState` are
   // never mutated.
-  if (pokemon.defenseStatOverride === undefined && pokemon.spDefenseStatOverride === undefined) {
+  // Partage Force (power-split): same pin on the raw Attack / Sp. Atk.
+  if (
+    pokemon.defenseStatOverride === undefined &&
+    pokemon.spDefenseStatOverride === undefined &&
+    pokemon.attackStatOverride === undefined &&
+    pokemon.spAttackStatOverride === undefined
+  ) {
     return base;
   }
   return {
     ...base,
+    attack: pokemon.attackStatOverride ?? base.attack,
+    spAttack: pokemon.spAttackStatOverride ?? base.spAttack,
     defense: pokemon.defenseStatOverride ?? base.defense,
     spDefense: pokemon.spDefenseStatOverride ?? base.spDefense,
   };

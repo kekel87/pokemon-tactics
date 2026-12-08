@@ -13,6 +13,7 @@ import { applyImpactDamage } from "../apply-impact-damage";
 import type { EffectContext } from "../effect-handler-registry";
 import { isAirborneAt } from "../effective-flying";
 import { calculateFallDamage } from "../fall-damage";
+import { resistsForcedDisplacement } from "../forced-displacement";
 import {
   getKnockbackDirection,
   ICE_SLIDE_COLLISION_HEIGHT,
@@ -121,6 +122,11 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
 
   for (const target of context.targets) {
     if (target.currentHp <= 0) {
+      continue;
+    }
+    const resisted = resistsForcedDisplacement(context.abilityRegistry, target, context.attacker);
+    if (resisted !== null) {
+      events.push(resisted);
       continue;
     }
 

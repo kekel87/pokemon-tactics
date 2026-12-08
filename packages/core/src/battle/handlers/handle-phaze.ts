@@ -1,6 +1,7 @@
 import { Grid } from "../../grid/Grid";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 
 /**
@@ -11,7 +12,7 @@ import { ejectToSpawn } from "../forced-teleport";
  * decisions #564-565). The caster's position is passed as the threat so `ejectToSpawn` prefers the
  * spawn tile farthest from the caster. Stat stages and volatiles are kept (decision: repositioning
  * only, not a full switch reset). Allies and the caster itself are never phazed; a target with no
- * safe spawn tile simply stays put (the move part fizzles for it).
+ * safe spawn tile simply stays put (the move part fizzles for it), and so does a Ventouse holder.
  */
 export function handlePhaze(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
@@ -23,6 +24,11 @@ export function handlePhaze(context: EffectContext): BattleEvent[] {
 
   for (const target of context.targets) {
     if (target.currentHp <= 0 || target.playerId === context.attacker.playerId) {
+      continue;
+    }
+    const resisted = resistsForcedDisplacement(context.abilityRegistry, target, context.attacker);
+    if (resisted !== null) {
+      events.push(resisted);
       continue;
     }
     const targetTypes = context.targetTypesMap.get(target.id) ?? [];

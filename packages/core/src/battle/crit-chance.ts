@@ -41,5 +41,7 @@ export function effectiveCritChance(
   const baseCritStage = move.critRatio ?? 0;
   const itemCritStage = attackerItem?.onCritStageBoost?.({ self: attacker, move }) ?? 0;
   const volatileCritStage = attacker.critStageBoost ?? 0;
-  return getCritChance(baseCritStage + itemCritStage + volatileCritStage);
+  // Chanceux (super-luck): the holder's own crit-stage bonus, never suppressed by Brise Moule.
+  const abilityCritStage = abilityRegistry?.getForPokemon(attacker)?.critStageBonus ?? 0;
+  return getCritChance(baseCritStage + itemCritStage + volatileCritStage + abilityCritStage);
 }

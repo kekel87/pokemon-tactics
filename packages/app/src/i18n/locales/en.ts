@@ -1113,6 +1113,7 @@ const en: Translations = {
   "battleLog.grudgeTriggered": "{attacker}'s {moveName} was sealed by the grudge!",
   "battleLog.guaranteedCritArmed": "{name} focuses — its next hit will be a critical!",
   "battleLog.guardSplit": "{casterName} shared its Guard with {targetName}!",
+  "battleLog.powerSplit": "{casterName} shared its Power with {targetName}!",
   "battleLog.healPrevented": "{name}'s healing was blocked!",
   "battleLog.heldItemActivated": "{pokemonName}'s {itemName} activated!",
   "battleLog.heldItemConsumed": "{pokemonName} used its {itemName}",

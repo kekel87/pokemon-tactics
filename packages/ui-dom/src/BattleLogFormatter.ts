@@ -836,6 +836,17 @@ export function formatBattleEvent(
       };
     }
 
+    case BattleEventType.PowerSplit: {
+      const casterName = context.getPokemonName(event.casterId);
+      const targetName = context.getPokemonName(event.targetId);
+      const message = translate("battleLog.powerSplit", { casterName, targetName });
+      return {
+        message,
+        color: BattleLogColors.status,
+        pokemonIds: [event.casterId, event.targetId],
+      };
+    }
+
     case BattleEventType.MoveCopied: {
       const name = context.getPokemonName(event.pokemonId);
       const copiedName = context.getMoveName(event.copiedMoveId);

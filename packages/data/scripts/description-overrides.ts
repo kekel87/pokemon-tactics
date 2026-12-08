@@ -28,6 +28,18 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Les ennemis adjacents au sol ne peuvent plus se déplacer. Les Pokémon Spectre, ceux qui volent ou lévitent et ceux au talent Fuite y échappent.",
     es: "Los enemigos adyacentes que están en el suelo no pueden desplazarse. Los Pokémon de tipo Fantasma, los que vuelan o levitan y los que tienen Fuga se libran.",
   },
+  // No switching (plan 256): same adjacency lock as Arena Trap, airborne mons included.
+  "shadow-tag": {
+    en: "Adjacent enemies cannot move, even if they fly or levitate. Ghost types and other Shadow Tag Pokémon escape it.",
+    fr: "Les ennemis adjacents ne peuvent plus se déplacer, même s'ils volent ou lévitent. Les Pokémon Spectre et ceux au talent Marque Ombre y échappent.",
+    es: "Los enemigos adyacentes no pueden desplazarse, aunque vuelen o leviten. Los Pokémon de tipo Fantasma y los que tienen Sombra Trampa se libran.",
+  },
+  // No switching (plan 256): the grid's forced switch-outs are knockback, phazing and Red Card.
+  "suction-cups": {
+    en: "Enemy moves and items cannot move the holder: it resists knockback, being sent back to its starting zone, and Red Card.",
+    fr: "Les capacités et objets ennemis ne peuvent pas déplacer le porteur : il résiste aux reculs, au renvoi vers sa zone de départ et au Carton Rouge.",
+    es: "Los movimientos y objetos enemigos no pueden desplazar al portador: resiste los empujones, el envío a su zona de inicio y la Tarjeta Roja.",
+  },
   // No switching: reinterpreted as a small heal on the holder's own turns (plan 136).
   regenerator: {
     en: "At the end of each of its turns, the holder restores 1/16 of its max HP.",
@@ -66,6 +78,24 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "No effect in this game.",
     fr: "Sans effet dans ce jeu.",
     es: "Sin efecto en este juego.",
+  },
+  // No priority on the grid (plan 256): the boost becomes a cheaper turn.
+  prankster: {
+    en: "The holder's status moves cost 25% less CT. They have no effect on Dark-type enemies.",
+    fr: "Les capacités de statut du porteur coûtent 25 % de CT en moins. Elles sont sans effet sur les ennemis de type Ténèbres.",
+    es: "Los movimientos de estado del portador cuestan un 25 % menos de CT. No afectan a los enemigos de tipo Siniestro.",
+  },
+  // "Ally on the field" becomes an ally within 2 tiles, the Magnetic Flux radius (plan 256).
+  plus: {
+    en: "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+    fr: "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+    es: "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos.",
+  },
+  // Allies' zones are what hits a teammate on the grid (plan 256).
+  telepathy: {
+    en: "The holder is not hit by its allies' attacks, such as their area moves.",
+    fr: "Le porteur n'est pas touché par les attaques de ses alliés, comme leurs capacités de zone.",
+    es: "El portador no recibe los ataques de sus aliados, como sus movimientos de área.",
   },
 };
 
@@ -152,5 +182,11 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     en: "Protects the holder from the added effects of moves that hit it.",
     fr: "Protège le porteur des effets secondaires des capacités qui le touchent.",
     es: "Protege al portador de los efectos secundarios de los movimientos que lo alcanzan.",
+  },
+  // No priority on the grid (plan 256): the chance to move first becomes a quicker next turn.
+  "quick-claw": {
+    en: "When the holder ends its turn, 3 chances in 16 that the CT cost of that turn is halved.",
+    fr: "Quand le porteur finit son tour, 3 chances sur 16 que le coût en CT de ce tour soit divisé par deux.",
+    es: "Cuando el portador termina su turno, 3 probabilidades entre 16 de que el coste en CT de ese turno se reduzca a la mitad.",
   },
 };

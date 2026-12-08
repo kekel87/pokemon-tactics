@@ -126,6 +126,8 @@ ctGain = floor((30 + floor(20 × ln(baseStat + 1))) × softMult(speedStages × 0
 
 Coût final = `max(ppCost(pp), powerFloor(power), effectFloor(effectTier))`.
 
+Modificateurs du porteur (plan 256) : Farceur ×0,75 sur ses capacités de statut (prévu par la timeline) ; Vive Griffe 3 chances sur 16 de diviser par deux le coût du tour à sa fin (tirage du `random` du moteur, jamais prévu par la timeline).
+
 > **PP comme poids CT uniquement.** `MoveDefinition.pp` reste présent et sert de poids dans `computeMoveCost`. Il n'existe plus de compteur d'utilisations (`currentPp`) — un move peut être utilisé indéfiniment. L'équilibrage passe par le coût CT, pas par un quota de PP.
 
 **`effectTier` dans les surcharges tactiques :**

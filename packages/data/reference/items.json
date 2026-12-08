@@ -16434,14 +16434,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder has a 3/16 (18.75%) chance to move first.",
-      "fr": "Objet à tenir. Une griffe légère mais tranchante qui permet parfois de frapper en priorité.",
-      "es": "Garra ligera y afilada que permite que el Pokémon que la lleve ataque a veces el primero."
+      "en": "When the holder ends its turn, 3 chances in 16 that the CT cost of that turn is halved.",
+      "fr": "Quand le porteur finit son tour, 3 chances sur 16 que le coût en CT de ce tour soit divisé par deux.",
+      "es": "Cuando el portador termina su turno, 3 probabilidades entre 16 de que el coste en CT de ese turno se reduzca a la mitad."
     },
     "longDescription": {
-      "en": "Held in battle\n:   Whenever the holder attempts to use a move, it has a 3/16 chance to act first among moves with the same priority.  If multiple Pokémon have this effect at the same time, Speed is the tie-breaker as normal, but the effect of trick room is ignored.",
-      "fr": "Objet à tenir. Une griffe légère mais tranchante qui permet parfois de frapper en priorité.",
-      "es": "Garra ligera y afilada que permite que el Pokémon que la lleve ataque a veces el primero."
+      "en": "When the holder ends its turn, 3 chances in 16 that the CT cost of that turn is halved.",
+      "fr": "Quand le porteur finit son tour, 3 chances sur 16 que le coût en CT de ce tour soit divisé par deux.",
+      "es": "Cuando el portador termina su turno, 3 probabilidades entre 16 de que el coste en CT de ese turno se reduzca a la mitad."
     },
     "flingPower": 80,
     "flingEffect": null,

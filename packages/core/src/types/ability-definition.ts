@@ -203,6 +203,32 @@ export interface AbilityHandler {
   weatherSpeedBoost?: { weather: Weather; multiplier: number };
   weatherEvasionBoost?: { weather: Weather; stages: number };
   weatherAutoSetter?: { weather: Weather; turns: number };
+  /**
+   * The holder cannot be moved by an enemy's effect: knockback, phazing back to spawn (Hurlement,
+   * Cyclone, Projection) and the Carton Rouge eject (Ventouse). Read by `resistsForcedDisplacement`.
+   */
+  resistsForcedDisplacement?: boolean;
+  /** Crit stages added to every move the holder uses (Chanceux). Read by `effectiveCritChance`. */
+  critStageBonus?: number;
+  /**
+   * Multiplier on the Charge Time cost of the holder's status moves (Farceur, 0.75: the grid has no
+   * priority, so the canon +1 becomes a cheaper turn). Read by `BattleEngine.moveCtBaseCost`.
+   */
+  statusMoveCtMultiplier?: number;
+  /** The holder's status moves have no effect on Dark-type enemies (Farceur's canon counter). */
+  statusMovesFailOnDark?: boolean;
+  /**
+   * The holder bounces an enemy's reflectable status move back at its caster (Miroir Magik). A zone
+   * move is bounced once, at the caster only. Read by the BattleEngine target loop.
+   */
+  reflectsStatusMoves?: boolean;
+  /** Stat-stage changes a move applies to the holder are inverted (Contestation). Read by `handleStatChange`. */
+  invertsStatChanges?: boolean;
+  /**
+   * The holder ignores the moves of its own allies (Télépathe: an ally's zone no longer hits it).
+   * Read by the BattleEngine target loop.
+   */
+  ignoresAllyMoves?: boolean;
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
   suppressesWeatherEffects?: boolean;

@@ -1107,6 +1107,7 @@ export interface Translations {
   "battleLog.grudgeTriggered": string;
   "battleLog.guaranteedCritArmed": string;
   "battleLog.guardSplit": string;
+  "battleLog.powerSplit": string;
   "battleLog.healPrevented": string;
   "battleLog.heldItemActivated": string;
   "battleLog.heldItemConsumed": string;

@@ -148,7 +148,9 @@ d'apparition n'indique une priorité.
       draw calls** (~10 draws) ; picking `thinInstanceIndex → (x,y,z)` remplaçant `mesh.metadata` ;
       `terrain-extruder.ts` **remplacé**, pas optimisé. Recherche d'abord (éditeurs voxel existants,
       `best-practices` rendu instancié).
-- [ ] **Générations 2-9** — 874 Pokemon (Gen 2 : 100, 3 : 135, 4 : 107, 5 : 156, 6 : 72, 7 : 88,
+- [x] **Génération 2 (Johto)** : 98 espèces jouables sur 100 (plan 256, 2026-12-08 ; Zarbi et Queulorior
+      hors roster). Graphe : `plan-256`.
+- [ ] **Générations 3-9** — 774 Pokemon (Gen 3 : 135, 4 : 107, 5 : 156, 6 : 72, 7 : 88,
       8 : 96, 9 : 120). Sprites PMDCollab pour la majorité. Demande `sprite-config.json` étendu +
       movesets tactiques par espèce.
 - [ ] **Méga-Évolutions** — 21 formes Gen 1 (16 officielles + 5 Pokémon Champions). PMDCollab : 6

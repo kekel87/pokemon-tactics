@@ -608,6 +608,406 @@
     {
       "number": "0041",
       "name": "zubat"
+    },
+    {
+      "number": "0152",
+      "name": "chikorita"
+    },
+    {
+      "number": "0153",
+      "name": "bayleef"
+    },
+    {
+      "number": "0154",
+      "name": "meganium"
+    },
+    {
+      "number": "0155",
+      "name": "cyndaquil"
+    },
+    {
+      "number": "0156",
+      "name": "quilava"
+    },
+    {
+      "number": "0157",
+      "name": "typhlosion"
+    },
+    {
+      "number": "0158",
+      "name": "totodile"
+    },
+    {
+      "number": "0159",
+      "name": "croconaw"
+    },
+    {
+      "number": "0160",
+      "name": "feraligatr"
+    },
+    {
+      "number": "0161",
+      "name": "sentret"
+    },
+    {
+      "number": "0162",
+      "name": "furret"
+    },
+    {
+      "number": "0163",
+      "name": "hoothoot"
+    },
+    {
+      "number": "0164",
+      "name": "noctowl"
+    },
+    {
+      "number": "0165",
+      "name": "ledyba"
+    },
+    {
+      "number": "0166",
+      "name": "ledian"
+    },
+    {
+      "number": "0167",
+      "name": "spinarak"
+    },
+    {
+      "number": "0168",
+      "name": "ariados"
+    },
+    {
+      "number": "0169",
+      "name": "crobat"
+    },
+    {
+      "number": "0170",
+      "name": "chinchou"
+    },
+    {
+      "number": "0171",
+      "name": "lanturn"
+    },
+    {
+      "number": "0172",
+      "name": "pichu"
+    },
+    {
+      "number": "0173",
+      "name": "cleffa"
+    },
+    {
+      "number": "0174",
+      "name": "igglybuff"
+    },
+    {
+      "number": "0175",
+      "name": "togepi"
+    },
+    {
+      "number": "0176",
+      "name": "togetic"
+    },
+    {
+      "number": "0177",
+      "name": "natu"
+    },
+    {
+      "number": "0178",
+      "name": "xatu"
+    },
+    {
+      "number": "0179",
+      "name": "mareep"
+    },
+    {
+      "number": "0180",
+      "name": "flaaffy"
+    },
+    {
+      "number": "0181",
+      "name": "ampharos"
+    },
+    {
+      "number": "0182",
+      "name": "bellossom"
+    },
+    {
+      "number": "0183",
+      "name": "marill"
+    },
+    {
+      "number": "0184",
+      "name": "azumarill"
+    },
+    {
+      "number": "0185",
+      "name": "sudowoodo"
+    },
+    {
+      "number": "0186",
+      "name": "politoed"
+    },
+    {
+      "number": "0187",
+      "name": "hoppip"
+    },
+    {
+      "number": "0188",
+      "name": "skiploom"
+    },
+    {
+      "number": "0189",
+      "name": "jumpluff"
+    },
+    {
+      "number": "0190",
+      "name": "aipom"
+    },
+    {
+      "number": "0191",
+      "name": "sunkern"
+    },
+    {
+      "number": "0192",
+      "name": "sunflora"
+    },
+    {
+      "number": "0193",
+      "name": "yanma"
+    },
+    {
+      "number": "0194",
+      "name": "wooper"
+    },
+    {
+      "number": "0195",
+      "name": "quagsire"
+    },
+    {
+      "number": "0196",
+      "name": "espeon"
+    },
+    {
+      "number": "0197",
+      "name": "umbreon"
+    },
+    {
+      "number": "0198",
+      "name": "murkrow"
+    },
+    {
+      "number": "0199",
+      "name": "slowking"
+    },
+    {
+      "number": "0200",
+      "name": "misdreavus"
+    },
+    {
+      "number": "0201",
+      "name": "unown"
+    },
+    {
+      "number": "0202",
+      "name": "wobbuffet"
+    },
+    {
+      "number": "0203",
+      "name": "girafarig"
+    },
+    {
+      "number": "0204",
+      "name": "pineco"
+    },
+    {
+      "number": "0205",
+      "name": "forretress"
+    },
+    {
+      "number": "0206",
+      "name": "dunsparce"
+    },
+    {
+      "number": "0207",
+      "name": "gligar"
+    },
+    {
+      "number": "0208",
+      "name": "steelix"
+    },
+    {
+      "number": "0209",
+      "name": "snubbull"
+    },
+    {
+      "number": "0210",
+      "name": "granbull"
+    },
+    {
+      "number": "0211",
+      "name": "qwilfish"
+    },
+    {
+      "number": "0212",
+      "name": "scizor"
+    },
+    {
+      "number": "0213",
+      "name": "shuckle"
+    },
+    {
+      "number": "0214",
+      "name": "heracross"
+    },
+    {
+      "number": "0215",
+      "name": "sneasel"
+    },
+    {
+      "number": "0216",
+      "name": "teddiursa"
+    },
+    {
+      "number": "0217",
+      "name": "ursaring"
+    },
+    {
+      "number": "0218",
+      "name": "slugma"
+    },
+    {
+      "number": "0219",
+      "name": "magcargo"
+    },
+    {
+      "number": "0220",
+      "name": "swinub"
+    },
+    {
+      "number": "0221",
+      "name": "piloswine"
+    },
+    {
+      "number": "0222",
+      "name": "corsola"
+    },
+    {
+      "number": "0223",
+      "name": "remoraid"
+    },
+    {
+      "number": "0224",
+      "name": "octillery"
+    },
+    {
+      "number": "0225",
+      "name": "delibird"
+    },
+    {
+      "number": "0226",
+      "name": "mantine"
+    },
+    {
+      "number": "0227",
+      "name": "skarmory"
+    },
+    {
+      "number": "0228",
+      "name": "houndour"
+    },
+    {
+      "number": "0229",
+      "name": "houndoom"
+    },
+    {
+      "number": "0230",
+      "name": "kingdra"
+    },
+    {
+      "number": "0231",
+      "name": "phanpy"
+    },
+    {
+      "number": "0232",
+      "name": "donphan"
+    },
+    {
+      "number": "0233",
+      "name": "porygon2"
+    },
+    {
+      "number": "0234",
+      "name": "stantler"
+    },
+    {
+      "number": "0235",
+      "name": "smeargle"
+    },
+    {
+      "number": "0236",
+      "name": "tyrogue"
+    },
+    {
+      "number": "0237",
+      "name": "hitmontop"
+    },
+    {
+      "number": "0238",
+      "name": "smoochum"
+    },
+    {
+      "number": "0239",
+      "name": "elekid"
+    },
+    {
+      "number": "0240",
+      "name": "magby"
+    },
+    {
+      "number": "0241",
+      "name": "miltank"
+    },
+    {
+      "number": "0242",
+      "name": "blissey"
+    },
+    {
+      "number": "0243",
+      "name": "raikou"
+    },
+    {
+      "number": "0244",
+      "name": "entei"
+    },
+    {
+      "number": "0245",
+      "name": "suicune"
+    },
+    {
+      "number": "0246",
+      "name": "larvitar"
+    },
+    {
+      "number": "0247",
+      "name": "pupitar"
+    },
+    {
+      "number": "0248",
+      "name": "tyranitar"
+    },
+    {
+      "number": "0249",
+      "name": "lugia"
+    },
+    {
+      "number": "0250",
+      "name": "ho-oh"
+    },
+    {
+      "number": "0251",
+      "name": "celebi"
     }
   ],
   "animations": [

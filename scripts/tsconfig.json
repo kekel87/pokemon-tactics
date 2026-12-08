@@ -19,6 +19,7 @@
   },
   "files": [
     "ai-bench.ts",
+    "generation-inventory.ts",
     "intro-beats.ts",
     "trailer-icons.ts",
     "build-intro-video.ts",

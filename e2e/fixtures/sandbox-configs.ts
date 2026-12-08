@@ -26,6 +26,10 @@ export const DUEL_DIRECTIONAL = { ...DUEL, moves: ["razor-leaf"] } as const;
  */
 export const DUEL_SELF_TARGET = { ...DUEL, moves: ["swords-dance"] } as const;
 
+/** Espèce de Johto (plan 256) : Pharamp (`ampharos`) prend la place du Florizarre du duel. Griffe
+ *  (100 % précision) touche sous tout seed → le lancer est piloté et déterministe. */
+export const DUEL_JOHTO_SPECIES = { ...DUEL, pokemon: "ampharos" } as const;
+
 /** Same duel but the dummy is one hit from fainting → any Griffe is lethal (KO log assertion). */
 export const DUEL_LETHAL = { ...DUEL, dummyHp: 1 } as const;
 

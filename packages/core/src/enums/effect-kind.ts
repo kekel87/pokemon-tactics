@@ -179,6 +179,12 @@ export const EffectKind = {
    */
   GuardSplit: "guard_split",
   /**
+   * Partage Force (power-split): average the caster's and target's effective Attack and Sp. Atk, then
+   * pin both mons' raw offensive stats to that average (`attackStatOverride` / `spAttackStatOverride`).
+   * Mirrors GuardSplit.
+   */
+  PowerSplit: "power_split",
+  /**
    * Boul'Armure (defense-curl): mark the caster so that Roulade (rollout) and Ball'Glace (ice-ball)
    * deal double power for the rest of the battle (`usedDefenseCurl`). Applied alongside the Defense +1.
    */

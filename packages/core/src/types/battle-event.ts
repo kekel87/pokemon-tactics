@@ -652,5 +652,12 @@ export type BattleEvent =
       defense: number;
       spDefense: number;
     }
+  | {
+      type: typeof BattleEventType.PowerSplit;
+      casterId: string;
+      targetId: string;
+      attack: number;
+      spAttack: number;
+    }
   | { type: typeof BattleEventType.ArenaTrapped; pokemonId: string }
   | { type: typeof BattleEventType.ArenaReleased; pokemonId: string };

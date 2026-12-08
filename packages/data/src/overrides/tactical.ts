@@ -91,6 +91,27 @@ export interface TacticalOverride {
   targetingByCasterType?: { whenType: PokemonType; targeting: TargetingPattern };
 }
 
+/**
+ * Attack, Defense, Sp. Atk, Sp. Def and Speed +1 to the user on one shared `chance` roll (all or none),
+ * as Pouvoir Antique and Vent Argenté do.
+ */
+function allStatsUpOnSharedRoll(chance: number): Effect[] {
+  return [
+    StatName.Attack,
+    StatName.Defense,
+    StatName.SpAttack,
+    StatName.SpDefense,
+    StatName.Speed,
+  ].map((stat) => ({
+    kind: EffectKind.StatChange,
+    stat,
+    stages: 1,
+    target: EffectTarget.Self,
+    chance,
+    chanceGroup: 1,
+  }));
+}
+
 export const tacticalOverrides: Record<string, TacticalOverride> = {
   // Power conditionnel — plan 109 (moteur dynamicPower)
   facade: {
@@ -1428,49 +1449,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "ancient-power": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
-    effects: [
-      { kind: EffectKind.Damage },
-      {
-        kind: EffectKind.StatChange,
-        stat: StatName.Attack,
-        stages: 1,
-        target: EffectTarget.Self,
-        chance: 10,
-        chanceGroup: 1,
-      },
-      {
-        kind: EffectKind.StatChange,
-        stat: StatName.Defense,
-        stages: 1,
-        target: EffectTarget.Self,
-        chance: 10,
-        chanceGroup: 1,
-      },
-      {
-        kind: EffectKind.StatChange,
-        stat: StatName.SpAttack,
-        stages: 1,
-        target: EffectTarget.Self,
-        chance: 10,
-        chanceGroup: 1,
-      },
-      {
-        kind: EffectKind.StatChange,
-        stat: StatName.SpDefense,
-        stages: 1,
-        target: EffectTarget.Self,
-        chance: 10,
-        chanceGroup: 1,
-      },
-      {
-        kind: EffectKind.StatChange,
-        stat: StatName.Speed,
-        stages: 1,
-        target: EffectTarget.Self,
-        chance: 10,
-        chanceGroup: 1,
-      },
-    ],
+    effects: [{ kind: EffectKind.Damage }, ...allStatsUpOnSharedRoll(10)],
   },
   "shell-smash": {
     targeting: { kind: TargetingKind.Self },
@@ -3781,5 +3760,156 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     isOhko: true,
     ohkoIceAccuracyRule: true,
     ohkoIceImmunity: true,
+  },
+  // Plan 256 : 2e génération (lot C1)
+  "cotton-spore": {
+    // Spore Coton : spores autour du lanceur (règle Poudre/Spore → zone), comme Poudre Dodo.
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -2,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  eruption: {
+    // Éruption : la colère explose tout autour du lanceur (décision humaine, recette plan 256).
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.SelfHpScaled },
+  },
+  infestation: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, damagePerTurn: 0.125 },
+    ],
+  },
+  "fairy-wind": {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "cotton-guard": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Defense, stages: 3, target: EffectTarget.Self },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "sacred-fire": {
+    // Feu Sacré : pas une charge (≠ Roue de Feu Dash), feu mystique projeté à courte portée.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 50 },
+    ],
+  },
+  "head-smash": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Recoil, fraction: 1 / 2 }],
+  },
+  "heal-bell": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.CureTeamStatus, radius: 2 }],
+  },
+  "shadow-sneak": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "comet-punch": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: { min: 2, max: 5 } }],
+  },
+  "silver-wind": {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }, ...allStatsUpOnSharedRoll(10)],
+  },
+  comeuppance: {
+    // Vindicte : riposte ×1,5 comme Fulmifer.
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.MetalBurst }],
+    effectTier: EffectTier.Reactive,
+  },
+  aeroblast: {
+    // Aéroblast : une seule cible à distance (canon « any »), taux de critique élevé.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }],
+    critRatio: 1,
+  },
+  "hone-claws": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Attack, stages: 1, target: EffectTarget.Self },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Accuracy,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.DoubleBuff,
+  },
+  "twin-beam": {
+    // Double Laser : rayon (règle Rayon/Laser → line), 2 coups.
+    targeting: { kind: TargetingKind.Line, length: 3 },
+    effects: [{ kind: EffectKind.Damage, hits: 2 }],
+  },
+  "milk-drink": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.HealSelf, percent: 0.5 }],
+  },
+  "tearful-look": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  octazooka: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Accuracy,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 50,
+      },
+    ],
+  },
+  "parabolic-charge": {
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.5 }],
+  },
+  "power-split": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.PowerSplit }],
+  },
+  "triple-kick": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, escalatingHitPower: [10, 20, 30] }],
+    perHitAccuracy: true,
+  },
+  // Frustration / Retour : puissance fixe 102 (balance-v1), pas de bonheur dans le jeu.
+  frustration: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  return: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
   },
 };

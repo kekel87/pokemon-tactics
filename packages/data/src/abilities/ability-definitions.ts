@@ -9,6 +9,7 @@ import type {
 } from "@pokemon-tactic/core";
 import {
   applyOpponentStatDrop,
+  applyStatStage,
   applyTransform,
   BattleEventType,
   Category,
@@ -24,6 +25,7 @@ import {
   resolveBaseTypes,
   StatName,
   StatusType,
+  stealHeldItem,
   Weather,
 } from "@pokemon-tactic/core";
 
@@ -2167,9 +2169,205 @@ const unburden: AbilityHandler = { id: "unburden" };
 // the BattleEngine legal-action gate (`isArenaTrapped`), reading this ability off the neighbours.
 const arenaTrap: AbilityHandler = { id: "arena-trap" };
 
+// ===== Plan 256: Gen 2 base abilities =====
+
+// Sable Volant (sand-stream): summons a sandstorm on entry (5 turns), mirror of Sécheresse.
+const sandStream: AbilityHandler = {
+  id: "sand-stream",
+  weatherAutoSetter: { weather: Weather.Sandstorm, turns: 5 },
+};
+
+// Armumagma (magma-armor): the holder cannot be frozen, mirror of Ignifu-Voile on burns.
+const magmaArmor: AbilityHandler = {
+  id: "magma-armor",
+  onStatusBlocked: (context) => {
+    if (context.status !== StatusType.Frozen) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "magma-armor",
+          targetIds: [context.self.id],
+        },
+      ],
+    };
+  },
+};
+
+// Turbo (speed-boost): +1 Speed at the end of each of the holder's turns.
+const speedBoost: AbilityHandler = {
+  id: "speed-boost",
+  onEndTurn: (context) =>
+    context.self.currentHp > 0 ? raiseStatByOne(context.self, StatName.Speed, "speed-boost") : [],
+};
+
+// Marque Ombre (shadow-tag): marker. Adjacent enemies cannot move, even airborne ones; the lock lives
+// in the BattleEngine legal-action gate (`isArenaTrapped`), next to Piège Sable.
+const shadowTag: AbilityHandler = { id: "shadow-tag" };
+
+// Ventouse (suction-cups): the holder resists knockback, phazing and the Carton Rouge eject
+// (`resistsForcedDisplacement` in the core), the grid's forced switch-outs.
+const suctionCups: AbilityHandler = { id: "suction-cups", resistsForcedDisplacement: true };
+
 // Gaz Inhibiteur (neutralizing-gas, plan 163): marker. The r2 ability suppression is applied by
 // `recomputeGasSuppression` (BattleEngine) via the `abilitySuppressedByGas` flag + `effectiveAbilityId`.
 const neutralizingGas: AbilityHandler = { id: "neutralizing-gas" };
+
+// ===== Plan 256: Gen 2 abilities from the other slots (lot D) =====
+
+// Herbivore (sap-sipper): every Grass move, damaging or status, has no effect on the holder and
+// raises its Attack by one stage instead (mirror of Paratonnerre). Gated through `onMoveImmunity`
+// rather than `onTypeImmunity`, which only sees damaging moves.
+const sapSipper: AbilityHandler = {
+  id: "sap-sipper",
+  onMoveImmunity: (context) => {
+    if (context.move.type !== PokemonType.Grass) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "sap-sipper",
+          targetIds: [context.self.id],
+        },
+        ...applyStatStage(context.self, StatName.Attack, 1).events,
+      ],
+    };
+  },
+};
+
+// Chanceux (super-luck): +1 crit stage on the holder's moves (`critStageBonus`, read by the core).
+const superLuck: AbilityHandler = { id: "super-luck", critStageBonus: 1 };
+
+const MOODY_STATS: readonly StatName[] = [
+  StatName.Attack,
+  StatName.Defense,
+  StatName.SpAttack,
+  StatName.SpDefense,
+  StatName.Speed,
+];
+const MOODY_RAISE = 2;
+const MOODY_LOWER = -1;
+
+function pickRandom<T>(items: readonly T[], random: () => number): T | undefined {
+  return items[Math.floor(random() * items.length)];
+}
+
+// Lunatique (moody): at the end of each of the holder's turns, one random stat +2 and another -1
+// (Gen 8+: accuracy and evasion are out). A stat already at +6 cannot be picked to rise, one at -6
+// cannot be picked to fall, and the fallen stat is never the risen one.
+const moody: AbilityHandler = {
+  id: "moody",
+  onEndTurn: (context) => {
+    const self = context.self;
+    if (self.currentHp <= 0) {
+      return [];
+    }
+    const raised = pickRandom(
+      MOODY_STATS.filter((stat) => self.statStages[stat] < 6),
+      context.random,
+    );
+    const lowered = pickRandom(
+      MOODY_STATS.filter((stat) => stat !== raised && self.statStages[stat] > -6),
+      context.random,
+    );
+    const changes: { stat: StatName; delta: number }[] = [];
+    if (raised !== undefined) {
+      changes.push({ stat: raised, delta: MOODY_RAISE });
+    }
+    if (lowered !== undefined) {
+      changes.push({ stat: lowered, delta: MOODY_LOWER });
+    }
+    return applyStatChanges(self, "moody", changes);
+  },
+};
+
+// Miroir Magik (magic-bounce): an enemy's reflectable status move is sent back at its caster
+// (`reflectsStatusMoves`, resolved in the BattleEngine target loop). Breakable by Brise Moule.
+const magicBounce: AbilityHandler = { id: "magic-bounce", reflectsStatusMoves: true };
+
+// Plus: marker. The ×1.5 on special moves beside a Plus / Minus ally within 2 tiles is applied by
+// `plusMultiplier` (core plus-system); Magné-Contrôle reads the same pair through its `abilityGate`.
+const plus: AbilityHandler = { id: "plus" };
+
+// Coloforce (huge-power): the holder's Attack is doubled, i.e. ×2 on the physical moves that read it
+// (not Tricherie, which reads the target's, nor Big Splash, which reads Defense).
+const hugePower: AbilityHandler = {
+  id: "huge-power",
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Physical &&
+    context.move.attackStatSource === undefined
+      ? 2
+      : 1,
+};
+
+// Cherche Miel (honey-gather): finds Honey after battle, no effect in a fight. Marker only, like Ramassage.
+const honeyGather: AbilityHandler = { id: "honey-gather" };
+
+// Contestation (contrary): stat changes a move applies to the holder are inverted
+// (`invertsStatChanges`, read by handleStatChange). Breakable by Brise Moule.
+const contrary: AbilityHandler = { id: "contrary", invertsStatChanges: true };
+
+// Crachin (drizzle): summons rain on entry (5 turns), mirror of Sécheresse and Sable Volant.
+const drizzle: AbilityHandler = {
+  id: "drizzle",
+  weatherAutoSetter: { weather: Weather.Rain, turns: 5 },
+};
+
+// Farceur (prankster): no priority on the grid, so the holder's status moves cost 25% less CT
+// (`statusMoveCtMultiplier`); those moves have no effect on Dark-type enemies (canon immunity).
+const PRANKSTER_CT_MULTIPLIER = 0.75;
+const prankster: AbilityHandler = {
+  id: "prankster",
+  statusMoveCtMultiplier: PRANKSTER_CT_MULTIPLIER,
+  statusMovesFailOnDark: true,
+};
+
+// Light Metal (light-metal): marker. The holder's weight is halved in `effectiveWeight` (core).
+const lightMetal: AbilityHandler = { id: "light-metal" };
+
+// Pickpocket: when an empty-handed holder is hit by a contact move, it steals the attacker's item
+// (Glu protects it, Pare-Effet mutes the contact like any contact reaction).
+const pickpocket: AbilityHandler = {
+  id: "pickpocket",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker } = context;
+    if (
+      self.currentHp <= 0 ||
+      attacker.id === self.id ||
+      context.move.flags?.contact !== true ||
+      context.contactNullified === true ||
+      effectiveAbilityId(attacker) === "sticky-hold"
+    ) {
+      return [];
+    }
+    const itemId = stealHeldItem(self, attacker);
+    if (itemId === undefined) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "pickpocket",
+        targetIds: [attacker.id],
+      },
+      { type: BattleEventType.ItemStolen, thiefId: self.id, victimId: attacker.id, itemId },
+    ];
+  },
+};
+
+// Télépathe (telepathy): the holder ignores its allies' damaging moves, i.e. their zones no longer
+// hit it (`ignoresAllyMoves`, resolved in the BattleEngine target loop). Breakable by Brise Moule.
+const telepathy: AbilityHandler = { id: "telepathy", ignoresAllyMoves: true };
 
 // Info-reveal abilities (plan 163): on battle start, flag each living enemy's info as revealed. The
 // InfoPanel renders the matching hover badge. Latent in full-info solo, real scouting once enemy info
@@ -2323,8 +2521,26 @@ export const abilityHandlers: AbilityHandler[] = [
   harvest,
   unburden,
   arenaTrap,
+  sandStream,
+  magmaArmor,
+  speedBoost,
+  shadowTag,
+  suctionCups,
   neutralizingGas,
   frisk,
   forewarn,
   anticipation,
+  sapSipper,
+  superLuck,
+  moody,
+  magicBounce,
+  plus,
+  hugePower,
+  honeyGather,
+  contrary,
+  drizzle,
+  prankster,
+  lightMetal,
+  pickpocket,
+  telepathy,
 ];

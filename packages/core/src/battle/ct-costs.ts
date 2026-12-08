@@ -242,7 +242,14 @@ export const CT_TEMPO_MAX = 5;
  * waits longer before its next turn. Lets players read the CT economy without raw cost numbers.
  */
 export function moveCtTempo(pp: number, power: number, tier: EffectTier | undefined): number {
-  const cost = computeMoveCost(pp, power, tier);
+  return ctTempoOfCost(computeMoveCost(pp, power, tier));
+}
+
+/**
+ * The tempo pips (1 to `CT_TEMPO_MAX`) of a move CT cost already resolved for its caster (Farceur's
+ * cut included), as `BattleEngine.previewMoveCtCost` returns it.
+ */
+export function ctTempoOfCost(cost: number): number {
   if (cost <= 500) {
     return 1;
   }

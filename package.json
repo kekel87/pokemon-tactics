@@ -51,7 +51,8 @@
     "capture:release": "tsx scripts/build-release-assets.ts",
     "audit:flow": "node scripts/audit-flow.mjs",
     "audit:core": "node scripts/check-core-purity.mjs",
-    "ai:bench": "tsx scripts/ai-bench.ts"
+    "ai:bench": "tsx scripts/ai-bench.ts",
+    "generation:inventory": "tsx scripts/generation-inventory.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.12",

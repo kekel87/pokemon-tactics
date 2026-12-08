@@ -6,6 +6,7 @@ import {
   computeCtActionCost,
   computeCtGain,
   computeMoveCost,
+  ctTempoOfCost,
   effectFloor,
   powerFloor,
   ppCost,
@@ -146,5 +147,16 @@ describe("CT_LOG_STEPS — l'invariant dont ctLogStep dépend", () => {
 
   it("starts at the threshold the fallback constant assumes", () => {
     expect(CT_LOG_STEPS[0]).toEqual([1, 13]);
+  });
+});
+
+describe("ctTempoOfCost", () => {
+  it("maps a resolved cost to its tempo pips", () => {
+    expect([500, 525, 600, 700, 800, 900].map(ctTempoOfCost)).toEqual([1, 2, 2, 3, 4, 5]);
+  });
+
+  it("gives Farceur's cut Cage-Éclair (700 → 525) one pip less", () => {
+    expect(ctTempoOfCost(700)).toBe(3);
+    expect(ctTempoOfCost(Math.floor(700 * 0.75))).toBe(2);
   });
 });

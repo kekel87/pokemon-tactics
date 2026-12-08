@@ -4136,14 +4136,14 @@
       "es": "Más"
     },
     "shortDescription": {
-      "en": "Increases Special Attack to 1.5× when a friendly Pokémon has plus or minus.",
-      "fr": "L’Attaque Spéciale du Pokémon augmente si un Pokémon allié a le talent Moins ou Plus.",
-      "es": "Potencia su Ataque Especial si un Pokémon aliado tiene la habilidad Más o Menos."
+      "en": "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+      "fr": "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+      "es": "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "This Pokémon has 1.5× its Special Attack if any friendly Pokémon has plus or minus.\n\nThis bonus does not count as a stat modifier.  If either ability is disabled by gastro acid, both lose their effect.",
-      "fr": "L’Attaque Spéciale du Pokémon augmente si un Pokémon allié a le talent Moins ou Plus.",
-      "es": "Potencia su Ataque Especial si un Pokémon aliado tiene la habilidad Más o Menos."
+      "en": "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+      "fr": "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+      "es": "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -4328,14 +4328,14 @@
       "es": "Bromista"
     },
     "shortDescription": {
-      "en": "Raises non-damaging moves' priority by one stage.",
-      "fr": "Rend les capacités de statut du Pokémon prioritaires.",
-      "es": "Sus movimientos de estado tienen prioridad alta."
+      "en": "The holder's status moves cost 25% less CT. They have no effect on Dark-type enemies.",
+      "fr": "Les capacités de statut du porteur coûtent 25 % de CT en moins. Elles sont sans effet sur les ennemis de type Ténèbres.",
+      "es": "Los movimientos de estado del portador cuestan un 25 % menos de CT. No afectan a los enemigos de tipo Siniestro."
     },
     "longDescription": {
-      "en": "This Pokémon's non-damaging moves have their priority increased by one stage.",
-      "fr": "Rend les capacités de statut du Pokémon prioritaires.",
-      "es": "Sus movimientos de estado tienen prioridad alta."
+      "en": "The holder's status moves cost 25% less CT. They have no effect on Dark-type enemies.",
+      "fr": "Les capacités de statut du porteur coûtent 25 % de CT en moins. Elles sont sans effet sur les ennemis de type Ténèbres.",
+      "es": "Los movimientos de estado del portador cuestan un 25 % menos de CT. No afectan a los enemigos de tipo Siniestro."
     },
     "flags": {
       "breakable": false,
@@ -5288,14 +5288,14 @@
       "es": "Sombra Trampa"
     },
     "shortDescription": {
-      "en": "Prevents opponents from fleeing or switching out.",
-      "fr": "Empêche les Pokémon ennemis de quitter le terrain.",
-      "es": "Impide que el enemigo huya o sea cambiado por otro."
+      "en": "Adjacent enemies cannot move, even if they fly or levitate. Ghost types and other Shadow Tag Pokémon escape it.",
+      "fr": "Les ennemis adjacents ne peuvent plus se déplacer, même s'ils volent ou lévitent. Les Pokémon Spectre et ceux au talent Marque Ombre y échappent.",
+      "es": "Los enemigos adyacentes no pueden desplazarse, aunque vuelen o leviten. Los Pokémon de tipo Fantasma y los que tienen Sombra Trampa se libran."
     },
     "longDescription": {
-      "en": "While this Pokémon is in battle, opposing Pokémon cannot flee or switch out.\n\nOther Pokémon with this ability are unaffected.  Pokémon with run away can still flee.  Pokémon can still switch out with the use of a move or item.",
-      "fr": "Empêche les Pokémon ennemis de quitter le terrain.",
-      "es": "Impide que el enemigo huya o sea cambiado por otro."
+      "en": "Adjacent enemies cannot move, even if they fly or levitate. Ghost types and other Shadow Tag Pokémon escape it.",
+      "fr": "Les ennemis adjacents ne peuvent plus se déplacer, même s'ils volent ou lévitent. Les Pokémon Spectre et ceux au talent Marque Ombre y échappent.",
+      "es": "Los enemigos adyacentes no pueden desplazarse, aunque vuelen o leviten. Los Pokémon de tipo Fantasma y los que tienen Sombra Trampa se libran."
     },
     "flags": {
       "breakable": false,
@@ -6128,14 +6128,14 @@
       "es": "Ventosas"
     },
     "shortDescription": {
-      "en": "Prevents being forced out of battle by other Pokémon's moves.",
-      "fr": "Le Pokémon est solidement fixé au sol par des ventouses, ce qui le protège des capacités ou objets qui font changer de Pokémon.",
-      "es": "Sus ventosas se aferran al suelo, con lo cual anula movimientos y objetos que fuerzan el relevo."
+      "en": "Enemy moves and items cannot move the holder: it resists knockback, being sent back to its starting zone, and Red Card.",
+      "fr": "Les capacités et objets ennemis ne peuvent pas déplacer le porteur : il résiste aux reculs, au renvoi vers sa zone de départ et au Carton Rouge.",
+      "es": "Los movimientos y objetos enemigos no pueden desplazar al portador: resiste los empujones, el envío a su zona de inicio y la Tarjeta Roja."
     },
     "longDescription": {
-      "en": "This Pokémon cannot be forced out of battle by moves such as whirlwind.\n\ndragon tail and circle throw still inflict damage against this Pokémon.\n\nOverworld: If the lead Pokémon has this ability, the success rate while fishing is increased.",
-      "fr": "Le Pokémon est solidement fixé au sol par des ventouses, ce qui le protège des capacités ou objets qui font changer de Pokémon.",
-      "es": "Sus ventosas se aferran al suelo, con lo cual anula movimientos y objetos que fuerzan el relevo."
+      "en": "Enemy moves and items cannot move the holder: it resists knockback, being sent back to its starting zone, and Red Card.",
+      "fr": "Les capacités et objets ennemis ne peuvent pas déplacer le porteur : il résiste aux reculs, au renvoi vers sa zone de départ et au Carton Rouge.",
+      "es": "Los movimientos y objetos enemigos no pueden desplazar al portador: resiste los empujones, el envío a su zona de inicio y la Tarjeta Roja."
     },
     "flags": {
       "breakable": true,
@@ -6488,14 +6488,14 @@
       "es": "Telepatía"
     },
     "shortDescription": {
-      "en": "Protects against friendly Pokémon's damaging moves.",
-      "fr": "Le Pokémon anticipe et évite les attaques de ses alliés.",
-      "es": "Elude los ataques de los aliados durante el combate."
+      "en": "The holder is not hit by its allies' attacks, such as their area moves.",
+      "fr": "Le porteur n'est pas touché par les attaques de ses alliés, comme leurs capacités de zone.",
+      "es": "El portador no recibe los ataques de sus aliados, como sus movimientos de área."
     },
     "longDescription": {
-      "en": "This Pokémon does not take damage from friendly Pokémon's moves, including single-target moves aimed at it.",
-      "fr": "Le Pokémon anticipe et évite les attaques de ses alliés.",
-      "es": "Elude los ataques de los aliados durante el combate."
+      "en": "The holder is not hit by its allies' attacks, such as their area moves.",
+      "fr": "Le porteur n'est pas touché par les attaques de ses alliés, comme leurs capacités de zone.",
+      "es": "El portador no recibe los ataques de sus aliados, como sus movimientos de área."
     },
     "flags": {
       "breakable": true,

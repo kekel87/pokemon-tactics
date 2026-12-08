@@ -1121,6 +1121,7 @@ const es: Translations = {
   "battleLog.grudgeTriggered": "¡La rabia ha sellado {moveName} de {attacker}!",
   "battleLog.guaranteedCritArmed": "¡{name} se concentra: su próximo golpe será crítico!",
   "battleLog.guardSplit": "¡{casterName} ha compartido su guardia con {targetName}!",
+  "battleLog.powerSplit": "¡{casterName} ha compartido su fuerza con {targetName}!",
   "battleLog.healPrevented": "¡La curación de {name} ha sido bloqueada!",
   "battleLog.heldItemActivated": "¡Se ha activado {itemName} de {pokemonName}!",
   "battleLog.heldItemConsumed": "{pokemonName} ha usado su {itemName}",

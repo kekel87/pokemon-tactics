@@ -116,6 +116,8 @@ export const HeldItemId = {
   ShedShell: "shed-shell",
   MetalPowder: "metal-powder",
   QuickPowder: "quick-powder",
+  QuickClaw: "quick-claw",
+  OranBerry: "oran-berry",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

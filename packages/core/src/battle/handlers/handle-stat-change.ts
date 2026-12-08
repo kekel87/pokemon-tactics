@@ -7,6 +7,7 @@ import type { Effect } from "../../types/effect";
 import type { OpponentStatDrop } from "../../types/opponent-stat-drop";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import { manhattanDistance } from "../../utils/manhattan-distance";
+import { resolveDefensiveAbility } from "../ability-suppression";
 import { applyStatStage } from "../apply-stat-stage";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveAbilityId } from "../effective-ability";
@@ -17,6 +18,7 @@ function statDrop(
   context: EffectContext,
   target: PokemonInstance,
   effect: Extract<Effect, { kind: typeof EffectKind.StatChange }>,
+  stages: number,
 ): OpponentStatDrop {
   return {
     state: context.state,
@@ -25,8 +27,20 @@ function statDrop(
     target,
     source: context.attacker,
     stat: effect.stat,
-    stages: effect.stages,
+    stages,
   };
+}
+
+/**
+ * Contestation (contrary): the change lands inverted on its holder. Brise Moule ignores it when the
+ * move comes from someone else (the ability is breakable); the holder's own moves always invert.
+ */
+function resolvedStages(context: EffectContext, pokemon: PokemonInstance, stages: number): number {
+  const ability =
+    pokemon.id === context.attacker.id
+      ? context.abilityRegistry?.getForPokemon(pokemon)
+      : resolveDefensiveAbility(context.abilityRegistry, pokemon, context.attacker);
+  return ability?.invertsStatChanges === true ? -stages : stages;
 }
 
 export function handleStatChange(context: EffectContext): BattleEvent[] {
@@ -43,10 +57,10 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
         ? [context.attacker]
         : context.targets
       : resolveRadiusAllies(context, effect.radius, effect.abilityGate);
-  const isEnemyDebuff = effect.target !== EffectTarget.Self && effect.stages < 0;
-
   for (const pokemon of affectedPokemon) {
-    const drop = statDrop(context, pokemon, effect);
+    const stages = resolvedStages(context, pokemon, effect.stages);
+    const isEnemyDebuff = effect.target !== EffectTarget.Self && stages < 0;
+    const drop = statDrop(context, pokemon, effect, stages);
     if (isEnemyDebuff) {
       // Corps Sain / Talisman Sain / Brume — Brise Moule ignores the breakable abilities.
       const dropBlock = resolveOpponentStatDropBlock(drop);
@@ -66,11 +80,7 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
       }
     }
 
-    const { events: statEvents, actualChange } = applyStatStage(
-      pokemon,
-      effect.stat,
-      effect.stages,
-    );
+    const { events: statEvents, actualChange } = applyStatStage(pokemon, effect.stat, stages);
 
     if (actualChange === 0) {
       continue;
