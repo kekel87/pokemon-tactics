@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockPokemon } from "../testing";
 import type { AbilityDefinition } from "../types/ability-definition";
 import { AbilityHandlerRegistry } from "./ability-handler-registry";
-import { resolveDefensiveAbility } from "./ability-suppression";
+import { isMoldBreakerAbility, resolveDefensiveAbility } from "./ability-suppression";
 
 const breakableAbility: AbilityDefinition = {
   id: "levitate",
@@ -47,5 +47,21 @@ describe("resolveDefensiveAbility", () => {
   it("returns undefined when the target has no ability", () => {
     const abilityless = MockPokemon.fresh(MockPokemon.base, { id: "target", abilityId: undefined });
     expect(resolveDefensiveAbility(registry, abilityless, moldBreaker)).toBeUndefined();
+  });
+});
+
+describe("isMoldBreakerAbility", () => {
+  it.each(["mold-breaker", "teravolt", "turboblaze"])("is true for %s", (abilityId) => {
+    expect(isMoldBreakerAbility(abilityId)).toBe(true);
+  });
+
+  it("is false for another ability or none", () => {
+    expect(isMoldBreakerAbility("levitate")).toBe(false);
+    expect(isMoldBreakerAbility(undefined)).toBe(false);
+  });
+
+  it("lets a teravolt attacker ignore a breakable ability", () => {
+    const teravolt = MockPokemon.fresh(MockPokemon.base, { id: "attacker", abilityId: "teravolt" });
+    expect(resolveDefensiveAbility(registry, levitator, teravolt)).toBeUndefined();
   });
 });

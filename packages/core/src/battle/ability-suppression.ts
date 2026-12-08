@@ -13,6 +13,18 @@ import { effectiveAbilityId } from "./effective-ability";
  * Mirrors the `scrappy` id-check pattern: call this instead of `registry.getForPokemon(target)`
  * at every defensive site where the target's ability is consulted during the attacker's move.
  */
+/** Brise Moule and its Gen 5 twins Téra-Voltage and TurboBrasier: same effect, different names. */
+const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
+  "mold-breaker",
+  "teravolt",
+  "turboblaze",
+]);
+
+/** True if `abilityId` ignores the target's breakable abilities while attacking. */
+export function isMoldBreakerAbility(abilityId: string | undefined): boolean {
+  return abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId);
+}
+
 export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,
@@ -22,7 +34,7 @@ export function resolveDefensiveAbility(
   if (!ability) {
     return undefined;
   }
-  if (effectiveAbilityId(attacker) === "mold-breaker" && ability.breakable) {
+  if (isMoldBreakerAbility(effectiveAbilityId(attacker)) && ability.breakable) {
     return undefined;
   }
   return ability;

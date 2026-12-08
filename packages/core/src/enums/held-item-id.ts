@@ -164,6 +164,23 @@ export const HeldItemId = {
   ToxicPlate: "toxic-plate",
   ZapPlate: "zap-plate",
   PixiePlate: "pixie-plate",
+  // Plan 261: Gen 5 gems.
+  FightingGem: "fighting-gem",
+  FlyingGem: "flying-gem",
+  PoisonGem: "poison-gem",
+  GroundGem: "ground-gem",
+  RockGem: "rock-gem",
+  BugGem: "bug-gem",
+  GhostGem: "ghost-gem",
+  SteelGem: "steel-gem",
+  FireGem: "fire-gem",
+  WaterGem: "water-gem",
+  GrassGem: "grass-gem",
+  ElectricGem: "electric-gem",
+  PsychicGem: "psychic-gem",
+  IceGem: "ice-gem",
+  DragonGem: "dragon-gem",
+  DarkGem: "dark-gem",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

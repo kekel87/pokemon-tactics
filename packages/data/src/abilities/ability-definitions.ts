@@ -8,6 +8,8 @@ import type {
   VolatileStatus,
 } from "@pokemon-tactic/core";
 import {
+  AbilityChangeReason,
+  applyAbilityChange,
   applyOpponentStatDrop,
   applyStatStage,
   applyTransform,
@@ -2441,45 +2443,49 @@ const airLock: AbilityHandler = { ...cloudNine, id: "air-lock" };
 const whiteSmoke = statDropBlocker("white-smoke");
 
 // Peau Dure (rough-skin): a contact attacker loses 1/8 of its max HP, even when the hit KOs the holder.
-const roughSkin: AbilityHandler = {
-  id: "rough-skin",
-  onAfterDamageReceived: (context) => {
-    if (
-      context.move.flags?.contact !== true ||
-      context.contactNullified ||
-      context.attacker.currentHp <= 0
-    ) {
-      return [];
-    }
-    const loss = Math.min(
-      context.attacker.currentHp,
-      Math.max(1, Math.floor(context.attacker.maxHp / 8)),
-    );
-    context.attacker.currentHp -= loss;
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "rough-skin",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.DamageDealt,
-        targetId: context.attacker.id,
-        amount: loss,
-        effectiveness: 1,
-      },
-    ];
-    if (context.attacker.currentHp <= 0) {
-      events.push({
-        type: BattleEventType.PokemonKo,
-        pokemonId: context.attacker.id,
-        countdownStart: 0,
-      });
-    }
-    return events;
-  },
-};
+function contactRecoilAbility(abilityId: string): AbilityHandler {
+  return {
+    id: abilityId,
+    onAfterDamageReceived: (context) => {
+      if (
+        context.move.flags?.contact !== true ||
+        context.contactNullified ||
+        context.attacker.currentHp <= 0
+      ) {
+        return [];
+      }
+      const loss = Math.min(
+        context.attacker.currentHp,
+        Math.max(1, Math.floor(context.attacker.maxHp / 8)),
+      );
+      context.attacker.currentHp -= loss;
+      const events: BattleEvent[] = [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId,
+          targetIds: [context.attacker.id],
+        },
+        {
+          type: BattleEventType.DamageDealt,
+          targetId: context.attacker.id,
+          amount: loss,
+          effectiveness: 1,
+        },
+      ];
+      if (context.attacker.currentHp <= 0) {
+        events.push({
+          type: BattleEventType.PokemonKo,
+          pokemonId: context.attacker.id,
+          countdownStart: 0,
+        });
+      }
+      return events;
+    },
+  };
+}
+
+const roughSkin = contactRecoilAbility("rough-skin");
 
 // Absentéisme (truant): after each move, a loafing turn (move only), read by BattleEngine.
 const truant: AbilityHandler = { id: "truant", loafsAfterMove: true };
@@ -2782,6 +2788,68 @@ const sharpness: AbilityHandler = {
   onDamageModify: (context) => (context.isAttacker && context.move.flags?.slicing ? 1.5 : 1),
 };
 
+// ===== Plan 261: Gen 5 base abilities (lot B) =====
+
+// Épine de Fer (iron-barbs): same effect as Peau Dure.
+const ironBarbs = contactRecoilAbility("iron-barbs");
+
+// Téra-Voltage (teravolt) and TurboBrasier (turboblaze): same effect as Brise Moule
+// (`isMoldBreakerAbility`, core).
+const teravolt: AbilityHandler = { id: "teravolt" };
+const turboblaze: AbilityHandler = { id: "turboblaze" };
+
+// Défaitiste (defeatist): at half max HP or less, the holder deals half damage (canon: Attack and
+// Sp. Atk halved).
+const defeatist: AbilityHandler = {
+  id: "defeatist",
+  onDamageModify: (context) =>
+    context.isAttacker && context.self.currentHp * 2 <= context.self.maxHp ? 0.5 : 1,
+};
+
+// Momie (mummy): a contact attacker's ability becomes Momie (as Soucigraine would set it).
+const mummy: AbilityHandler = {
+  id: "mummy",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.move.flags?.contact !== true ||
+      context.contactNullified ||
+      context.attacker.currentHp <= 0 ||
+      context.attacker.id === context.self.id ||
+      effectiveAbilityId(context.attacker) === "mummy"
+    ) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "mummy",
+        targetIds: [context.attacker.id],
+      },
+      ...applyAbilityChange(context.attacker, "mummy", AbilityChangeReason.SetByMove),
+    ];
+  },
+};
+
+// Victorieux (victory-star): marker. The holder and its allies within 2 tiles are ×1.1 accurate
+// (`accuracy-check`, core).
+const victoryStar: AbilityHandler = { id: "victory-star" };
+
+// Illusion: marker. There is no bench to borrow an appearance from (no switching on the grid); the
+// disguise waits for a team-aware design (plan 261).
+const illusion: AbilityHandler = { id: "illusion" };
+
+// ===== Plan 261: Gen 5 abilities from the other slots (lot D) =====
+
+// Chasse-Neige (slush-rush): Speed ×2 under snow (Gen 9 rule, hail is snow), mirror of Glissade.
+const slushRush: AbilityHandler = {
+  id: "slush-rush",
+  weatherSpeedBoost: { weather: Weather.Snow, multiplier: 2 },
+};
+
+// Mode Transe (zen-mode): marker. The Zen form of Darumacho is not in the game (lot E).
+const zenMode: AbilityHandler = { id: "zen-mode" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -2944,4 +3012,13 @@ export const abilityHandlers: AbilityHandler[] = [
   klutz,
   flareBoost,
   sharpness,
+  ironBarbs,
+  teravolt,
+  turboblaze,
+  defeatist,
+  mummy,
+  victoryStar,
+  illusion,
+  slushRush,
+  zenMode,
 ];

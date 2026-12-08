@@ -1,5 +1,4 @@
 import { BattleEventType } from "../../enums/battle-event-type";
-import { HeldItemId } from "../../enums/held-item-id";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
 import { removeHeldItem } from "../held-item-transfer";
@@ -21,7 +20,7 @@ export function handleBurnTargetItem(context: EffectContext): BattleEvent[] {
       continue;
     }
     const item = context.itemRegistry?.getForPokemon(target);
-    const isFlammable = item?.isBerry === true || target.heldItemId === HeldItemId.NormalGem;
+    const isFlammable = item?.isBerry === true || item?.isGem === true;
     if (!isFlammable) {
       continue;
     }

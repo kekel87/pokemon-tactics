@@ -157,6 +157,30 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Arceus prend le type de la Plaque qu'il tient au début du combat.",
     es: "Arceus adopta el tipo de la Tabla que lleva al empezar el combate.",
   },
+  // "Friendly Pokémon" become the allies within 2 tiles (plan 261).
+  "victory-star": {
+    en: "The holder and its allies within 2 tiles get 1.1× accuracy.",
+    fr: "Le porteur et ses alliés à 2 cases ou moins gagnent ×1,1 en précision.",
+    es: "El portador y sus aliados a 2 casillas o menos obtienen ×1,1 de precisión.",
+  },
+  // No bench to borrow an appearance from on the grid (plan 261).
+  illusion: {
+    en: "No effect for now: the disguise needs a party to borrow from, which the grid does not have yet.",
+    fr: "Sans effet pour l'instant : le déguisement emprunte l'apparence d'un membre de l'équipe, ce que la grille ne gère pas encore.",
+    es: "Sin efecto por ahora: el disfraz toma la apariencia de un miembro del equipo, algo que la cuadrícula aún no gestiona.",
+  },
+  // Snow, not hail (Gen 9 rule) (plan 261).
+  "slush-rush": {
+    en: "Doubles the holder's Speed in snow.",
+    fr: "Double la Vitesse du porteur sous la neige.",
+    es: "Duplica la Velocidad del portador con nieve.",
+  },
+  // The Zen form is not in the game yet (plan 261).
+  "zen-mode": {
+    en: "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
+    fr: "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
+    es: "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego.",
+  },
 };
 
 /**
@@ -420,5 +444,86 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     en: "At the end of the holder's turn, it loses 1/8 of its max HP. An attacker without an item that hits it by contact takes the barb.",
     fr: "À la fin de son tour, le porteur perd 1/8 de ses PV max. Un attaquant sans objet qui le frappe au contact lui prend les Piquants.",
     es: "Al final de su turno, el portador pierde 1/8 de sus PS máx. Un atacante sin objeto que lo golpea por contacto se queda la Lapa.",
+  },
+  // Plan 261: the gems follow the Gen 6+ rule, ×1.3 instead of the Gen 5 ×1.5.
+  "fighting-gem": {
+    en: "The holder's first damaging Fighting-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Combat du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Lucha del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "flying-gem": {
+    en: "The holder's first damaging Flying-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Vol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Volador del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "poison-gem": {
+    en: "The holder's first damaging Poison-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Poison du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Veneno del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "ground-gem": {
+    en: "The holder's first damaging Ground-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Sol du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Tierra del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "rock-gem": {
+    en: "The holder's first damaging Rock-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Roche du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Roca del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "bug-gem": {
+    en: "The holder's first damaging Bug-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Insecte du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Bicho del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "ghost-gem": {
+    en: "The holder's first damaging Ghost-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Spectre du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Fantasma del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "steel-gem": {
+    en: "The holder's first damaging Steel-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Acier du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Acero del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "fire-gem": {
+    en: "The holder's first damaging Fire-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Feu du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Fuego del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "water-gem": {
+    en: "The holder's first damaging Water-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Eau du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Agua del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "grass-gem": {
+    en: "The holder's first damaging Grass-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Plante du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Planta del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "electric-gem": {
+    en: "The holder's first damaging Electric-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Électrik du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Eléctrico del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "psychic-gem": {
+    en: "The holder's first damaging Psychic-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Psy du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Psíquico del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "ice-gem": {
+    en: "The holder's first damaging Ice-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Glace du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Hielo del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "dragon-gem": {
+    en: "The holder's first damaging Dragon-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Dragon du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Dragón del portador causa un 30 % más de daño; la gema se gasta.",
+  },
+  "dark-gem": {
+    en: "The holder's first damaging Dark-type move deals 30% more damage; the gem is then spent.",
+    fr: "La première capacité offensive Ténèbres du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
+    es: "El primer movimiento ofensivo de tipo Siniestro del portador causa un 30 % más de daño; la gema se gasta.",
   },
 };

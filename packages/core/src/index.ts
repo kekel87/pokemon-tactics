@@ -85,6 +85,7 @@ export {
   getFieldTerrainAt,
   isOnFieldTerrain,
 } from "./battle/field-terrain-system";
+export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
