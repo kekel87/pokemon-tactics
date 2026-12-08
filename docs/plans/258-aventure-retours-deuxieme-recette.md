@@ -75,6 +75,29 @@ Critère de chaque lot : tests et typecheck verts, un commit WIP local, le retou
 8. Lot E, vu en jeu : le texte « La ball a lâché ! » partait avant le lancer ; il part maintenant une
    fois la ball disparue.
 
+## À recetter
+
+Serveur de dev lancé ; `?aventure=1` ouvre le verrou, `&sauvegarde=<nom>` charge une sauvegarde de test
+(`apres-labo`, `colis-livre`, `argenta`, `azuria`, `&starter=bulbasaur|squirtle` en option), puis bouton
+Aventure.
+
+1. Carte bloquée : `?aventure=1&sauvegarde=argenta`. Les lieux après la Route 3 sont gris ; cliquer dessus
+   fait dire pourquoi on ne peut pas encore y aller.
+2. Menu : n'importe quelle sauvegarde, bouton « Menu » en haut de la carte : Équipe, Sac, Exporter la
+   sauvegarde, Fermer ; aux flèches et à la souris.
+3. Quêtes : `?aventure=1&sauvegarde=apres-labo`. Un « ! » au-dessus de Jadielle ; clic droit sur Jadielle,
+   Boutique : le vendeur donne le colis ; le « ! » passe à Bourg Palette ; action « Labo » : Chen le prend.
+4. Sauvage : sur `apres-labo`, aller sur la Route 1, clic droit, « Chercher des Pokémon » : flashs blancs,
+   volet noir, thème des sauvages dès la carte, qui continue dans le combat.
+5. Dresseur : Nouvelle partie jusqu'au combat du labo, ou `argenta` puis l'arène : « ! » au-dessus de Red,
+   volet, thème du dresseur ou du champion.
+6. Victoire : gagner un combat : thème de victoire (celui des champions contre Pierre), panneau avec l'XP,
+   la barre qui se remplit, les niveaux et capacités ; la carte ne répète que les choix et évolutions.
+7. Capture : sur la Route 1 avec des Poké Balls (en acheter à Jadielle sur `colis-livre`) : en visant, le
+   pourcentage au-dessus du sauvage ; portée 3 cases ; la ball part de la main de Red en arc, avale le
+   sauvage, tremble, puis « La ball a lâché ! » ou « Capturé ! » une fois retombée.
+8. Objet : Potion sur un allié blessé : Red se tourne vers lui, fait son geste, l'icône monte au-dessus.
+
 ## Avancement
 
 - Lot A fait (commit 8dccd61a) : `lockedNodes` dans `storyline.ts` (testé), abonnement `onAdventureChanged`
