@@ -472,3 +472,4 @@ du worktree : 5244. Les talents d'un autre emplacement (lot D) ne se voient qu'e
   `plan-261-lot-f.integration.test.ts` (19). 6 objets restants (voir « À valider », point 8).
 - Écart à la consigne : les lots ont été codés à la suite puis validés ensemble par un seul `/ci-gate fast`
   (vert, 6135 unitaires, 789 intégration) et un seul commit WIP, au lieu d'un passage par lot.
+- `/ci-gate full` vert en fin de 5G (6135 unitaires, 789 intégration, 23 scénarios, 675 e2e).
