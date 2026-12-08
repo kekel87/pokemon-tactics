@@ -1,6 +1,7 @@
 import { Category } from "../enums/category";
 import { FieldGlobalKind } from "../enums/field-global-kind";
 import type { FieldTerrain } from "../enums/field-terrain";
+import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
@@ -9,6 +10,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { allyMoveBoostMultiplier } from "./ally-move-boost";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
 import { batteryMultiplier } from "./battery-system";
 import { areBerriesSuppressed } from "./berry-suppression";
@@ -16,6 +18,7 @@ import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import { getEffectivePowerFloor } from "./dynamic-power-system";
 import {
+  activeHeldItemId,
   isEffectivelyGrounded,
   isHeldItemSuppressed,
   isInFieldGlobalZone,
@@ -67,7 +70,7 @@ export interface DamageContext {
   readonly fieldTerrainDamageMultiplier: number;
   readonly targetAlreadyActed: boolean;
   readonly fieldGlobal: FieldGlobalDamageContext;
-  /** Coup d'Main ×1.5, Garde Amie ×0.75, Batterie, Plus ×1.5, Don Floral, type auras and Toison Herbue — applied one by one to the damage AFTER the roll, never to the BP. */
+  /** Coup d'Main ×1.5, Garde Amie ×0.75, Cercle d'Énergie, Boost Acier, Batterie, Plus ×1.5, Don Floral, type auras and Toison Herbue — applied one by one to the damage AFTER the roll, never to the BP. */
   readonly postRollMultipliers: readonly number[];
 }
 
@@ -267,7 +270,12 @@ export function resolveDamageContext(
   return {
     resolvedMove,
     activeWeather,
-    weatherBpMultiplier: caster.weatherBpMultiplier,
+    // Parapluie Solide (utility-umbrella): sun and rain do not change the damage the holder takes.
+    weatherBpMultiplier:
+      activeHeldItemId(state, target) === HeldItemId.UtilityUmbrella &&
+      (caster.activeWeather === Weather.Sun || caster.activeWeather === Weather.Rain)
+        ? 1
+        : caster.weatherBpMultiplier,
     defenseWeatherMultiplier: getWeatherDefenseStatBoost(
       defenderTypes,
       usesPhysicalDefense ? StatName.Defense : StatName.SpDefense,
@@ -316,6 +324,7 @@ export function resolveDamageContext(
     postRollMultipliers: [
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
+      allyMoveBoostMultiplier(state, attacker, resolvedMove),
       batteryMultiplier(state, attacker, resolvedMove),
       plusMultiplier(state, attacker, resolvedMove),
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather),

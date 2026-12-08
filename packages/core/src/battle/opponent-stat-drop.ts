@@ -86,6 +86,10 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
 
 /** Acharné / Battant (defiant / competitive): retaliation once an opponent's drop has landed. */
 export function notifyOpponentStatLowered(drop: OpponentStatDrop): BattleEvent[] {
+  // Acharné / Battant answer a foe only: an ally's Effilochage does not wake them (Showdown).
+  if (drop.source.playerId === drop.target.playerId) {
+    return [];
+  }
   return (
     drop.abilityRegistry?.getForPokemon(drop.target)?.onAfterStatLowered?.({
       self: drop.target,

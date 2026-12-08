@@ -104,6 +104,8 @@ export interface PokemonInstance {
   guaranteedCritArmed?: boolean;
   /** Fantômasque (disguise) has absorbed its one hit this battle. */
   disguiseBroken?: boolean;
+  /** Tête de Gel (ice-face) has absorbed its one physical hit this battle. */
+  iceFaceBroken?: boolean;
   lockedMoveId?: string;
   /**
    * Lock-in multi-turn family (plan 149: Mania / Danse Fleurs / Colère / Grand Courroux / Brouhaha).
