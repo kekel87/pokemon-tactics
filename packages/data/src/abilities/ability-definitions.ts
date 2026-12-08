@@ -3439,6 +3439,84 @@ const hungerSwitch: AbilityHandler = { id: "hunger-switch" };
 const gulpMissile: AbilityHandler = { id: "gulp-missile" };
 const ballFetch: AbilityHandler = { id: "ball-fetch" };
 
+// ===== Plan 264: Gen 8 abilities from the other slots (lot D) =====
+
+// Libéro (libero): the holder takes the type of the move it uses, like Protéen.
+const libero: AbilityHandler = { id: "libero", adoptsMoveType: true };
+
+// Écailles Glacées (ice-scales): special damage taken ×0.5.
+const iceScales: AbilityHandler = {
+  id: "ice-scales",
+  onDamageModify: (context) =>
+    !context.isAttacker && context.move.category === Category.Special ? 0.5 : 1,
+};
+
+// Armure Miroir (mirror-armor): an opponent's stat drop bounces back onto its source.
+const mirrorArmor: AbilityHandler = {
+  id: "mirror-armor",
+  onStatChangeBlocked: (context) => {
+    const { self, source, stat, stages } = context;
+    if (stages >= 0 || source === null || source.id === self.id) {
+      return { blocked: false, events: [] };
+    }
+    const events: BattleEvent[] = [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "mirror-armor",
+        targetIds: [source.id],
+      },
+    ];
+    if (source.currentHp > 0) {
+      events.push(...applyStatStage(source, stat, stages).events);
+    }
+    return { blocked: true, events };
+  },
+};
+
+// Corps Condamné (perish-body): a contact hit sets off a Requiem aura on the holder, 3 turns, radius 1:
+// the attacker standing next to it falls with it unless it moves away (canon: unless it switches out).
+const PERISH_BODY_TURNS = 3;
+const PERISH_BODY_RADIUS = 1;
+const perishBody: AbilityHandler = {
+  id: "perish-body",
+  onAfterDamageReceived: (context) => {
+    const { self } = context;
+    if (
+      !context.move.flags?.contact ||
+      context.contactNullified ||
+      self.currentHp <= 0 ||
+      self.perishAura !== undefined
+    ) {
+      return [];
+    }
+    self.perishAura = { turnsRemaining: PERISH_BODY_TURNS, radius: PERISH_BODY_RADIUS };
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "perish-body",
+        targetIds: [context.attacker.id],
+      },
+      {
+        type: BattleEventType.PerishAuraPosted,
+        casterId: self.id,
+        radius: PERISH_BODY_RADIUS,
+        turns: PERISH_BODY_TURNS,
+      },
+    ];
+  },
+};
+
+// Boost Acier (steely-spirit): marker read by `ally-move-boost`.
+const steelySpirit: AbilityHandler = { id: "steely-spirit" };
+
+// No effect yet (see plan 264, « À valider »): no move redirection on the grid (Propulseur, Nerfs
+// d'Acier), no screen standing at battle start (Brise-Barrière).
+const propellerTail: AbilityHandler = { id: "propeller-tail" };
+const stalwart: AbilityHandler = { id: "stalwart" };
+const screenCleaner: AbilityHandler = { id: "screen-cleaner" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3682,4 +3760,12 @@ export const abilityHandlers: AbilityHandler[] = [
   hungerSwitch,
   gulpMissile,
   ballFetch,
+  libero,
+  iceScales,
+  mirrorArmor,
+  perishBody,
+  steelySpirit,
+  propellerTail,
+  stalwart,
+  screenCleaner,
 ];

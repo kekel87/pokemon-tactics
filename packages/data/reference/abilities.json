@@ -4016,14 +4016,14 @@
       "es": "Cuerpo Mortal"
     },
     "shortDescription": {
-      "en": "When hit by a move that makes direct contact, the Pokémon and the attacker will faint after three turns unless they switch out of battle.",
-      "fr": "Lorsque le Pokémon est directement touché par une capacité, l’assaillant et lui tomberont K.O. dans trois tours, à moins qu’ils ne soient remplacés entre temps.",
-      "es": "Si le alcanza un movimiento de contacto, se debilitará al cabo de 3 turnos, así como su agresor, a menos que abandonen el terreno de combate."
+      "en": "When hit by a contact move, the holder and every Pokémon next to it faint after 3 turns unless they move away.",
+      "fr": "Touché par une capacité de contact, le porteur et les Pokémon à côté de lui sont mis K.O. au bout de 3 tours, sauf s'ils s'éloignent.",
+      "es": "Al recibir un movimiento de contacto, el portador y los Pokémon a su lado se debilitan en 3 turnos, salvo si se alejan."
     },
     "longDescription": {
-      "en": "When the Pokémon with Perish Body is hit with a contact move, both the attacker and the Pokémon with Perish Body will faint in three turns.",
-      "fr": "Lorsque le Pokémon est directement touché par une capacité, l’assaillant et lui tomberont K.O. dans trois tours, à moins qu’ils ne soient remplacés entre temps.",
-      "es": "Si le alcanza un movimiento de contacto, se debilitará al cabo de 3 turnos, así como su agresor, a menos que abandonen el terreno de combate."
+      "en": "When hit by a contact move, the holder and every Pokémon next to it faint after 3 turns unless they move away.",
+      "fr": "Touché par une capacité de contact, le porteur et les Pokémon à côté de lui sont mis K.O. au bout de 3 tours, sauf s'ils s'éloignent.",
+      "es": "Al recibir un movimiento de contacto, el portador y los Pokémon a su lado se debilitan en 3 turnos, salvo si se alejan."
     },
     "flags": {
       "breakable": false,
@@ -4424,14 +4424,14 @@
       "es": "Hélice Caudal"
     },
     "shortDescription": {
-      "en": "Ignores moves and abilities that draw in moves.",
-      "fr": "Permet d’ignorer l’effet des capacités ou des talents qui attirent les capacités.",
-      "es": "Impide que el rival pueda atraer ataques hacia sí mismo por efecto de su habilidad o sus movimientos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Ignores the effects of opposing Pokémon’s Abilities and moves that draw in moves.",
-      "fr": "Permet d’ignorer l’effet des capacités ou des talents qui attirent les capacités.",
-      "es": "Impide que el rival pueda atraer ataques hacia sí mismo por efecto de su habilidad o sus movimientos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -5192,14 +5192,14 @@
       "es": "Antibarrera"
     },
     "shortDescription": {
-      "en": "Nullifies effects of Light Screen, Reflect, and Aurora Veil.",
-      "fr": "Quand le Pokémon entre au combat, les effets de Mur Lumière, Protection et Voile Aurore disparaissent pour les alliés comme pour les adversaires.",
-      "es": "Anula los efectos de Pantalla de Luz, Reflejo y Velo Aurora tanto de rivales como de aliados al entrar en combate."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, the effects of Light Screen, Reflect, and Aurora Veil are nullified for both opposing and ally Pokémon.",
-      "fr": "Quand le Pokémon entre au combat, les effets de Mur Lumière, Protection et Voile Aurore disparaissent pour les alliés comme pour les adversaires.",
-      "es": "Anula los efectos de Pantalla de Luz, Reflejo y Velo Aurora tanto de rivales como de aliados al entrar en combate."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -5816,14 +5816,14 @@
       "es": "Acérrimo"
     },
     "shortDescription": {
-      "en": "Ignores moves and abilities that draw in moves.",
-      "fr": "Permet d’ignorer l’effet des capacités ou des talents qui attirent les capacités.",
-      "es": "Impide que el rival pueda atraer ataques hacia sí mismo por efecto de su habilidad o sus movimientos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Ignores the effects of opposing Pokémon’s Abilities and moves that draw in moves.",
-      "fr": "Permet d’ignorer l’effet des capacités ou des talents qui attirent les capacités.",
-      "es": "Impide que el rival pueda atraer ataques hacia sí mismo por efecto de su habilidad o sus movimientos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -5984,14 +5984,14 @@
       "es": "Alma Acerada"
     },
     "shortDescription": {
-      "en": "Powers up ally Pokémon's Steel-type moves.",
-      "fr": "Augmente la puissance des attaques de type Acier du Pokémon et de ses alliés.",
-      "es": "Potencia los movimientos de tipo Acero de los aliados."
+      "en": "Boosts the Steel-type moves of the holder and its allies within 2 tiles by 50%.",
+      "fr": "Les capacités Acier du porteur et de ses alliés à 2 cases ou moins infligent 50 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Acero del portador y de sus aliados a 2 casillas o menos causan un 50 % más de daño."
     },
     "longDescription": {
-      "en": "Powers up the Steel-type moves of the Pokémon and its allies.",
-      "fr": "Augmente la puissance des attaques de type Acier du Pokémon et de ses alliés.",
-      "es": "Potencia los movimientos de tipo Acero de los aliados."
+      "en": "Boosts the Steel-type moves of the holder and its allies within 2 tiles by 50%.",
+      "fr": "Les capacités Acier du porteur et de ses alliés à 2 cases ou moins infligent 50 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Acero del portador y de sus aliados a 2 casillas o menos causan un 50 % más de daño."
     },
     "flags": {
       "breakable": false,

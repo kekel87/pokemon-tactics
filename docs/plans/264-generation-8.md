@@ -330,6 +330,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 | Lot A (68 espèces) | 200,6 Mo (+15,0 Mo) |
 | Lot B (21 espèces) | 205,6 Mo (+5,0 Mo) |
 | Lot C1 | 205,6 Mo (inchangé) |
+| Lot D | 205,6 Mo (inchangé) |
 
 ## À valider par Michaël
 
@@ -355,3 +356,6 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
   Draco-Énergie, Joute Astrale, Poing Obscur, Poudre Magique, Sprint Bouclier, Tambour Battant, Typhon
   Passionné, Voltageôle, et le canon d'Éthernatos) ; 14 fichiers `core/src/battle/moves/<id>.test.ts`
   (46 tests). `/ci-gate fast` vert.
+- Lot D : Libéro, Écailles Glacées, Armure Miroir, Corps Condamné (aura Requiem de rayon 1), Boost Acier
+  (code dans `ally-move-boost`, commité au lot B) ; Propulseur, Nerfs d'Acier et Brise-Barrière en
+  marqueurs. Test `plan-264-lot-d.integration.test.ts` (9). `/ci-gate fast` vert.

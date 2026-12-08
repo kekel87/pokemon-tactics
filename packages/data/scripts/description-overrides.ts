@@ -348,6 +348,32 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant.",
     es: "Sin efecto por ahora.",
   },
+  // Plan 264: lot D grid readings.
+  "steely-spirit": {
+    en: "Boosts the Steel-type moves of the holder and its allies within 2 tiles by 50%.",
+    fr: "Les capacités Acier du porteur et de ses alliés à 2 cases ou moins infligent 50 % de dégâts en plus.",
+    es: "Los movimientos de tipo Acero del portador y de sus aliados a 2 casillas o menos causan un 50 % más de daño.",
+  },
+  "perish-body": {
+    en: "When hit by a contact move, the holder and every Pokémon next to it faint after 3 turns unless they move away.",
+    fr: "Touché par une capacité de contact, le porteur et les Pokémon à côté de lui sont mis K.O. au bout de 3 tours, sauf s'ils s'éloignent.",
+    es: "Al recibir un movimiento de contacto, el portador y los Pokémon a su lado se debilitan en 3 turnos, salvo si se alejan.",
+  },
+  "propeller-tail": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  stalwart: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "screen-cleaner": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
 };
 
 /**
