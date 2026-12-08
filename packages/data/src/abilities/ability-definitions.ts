@@ -3214,6 +3214,33 @@ const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
 const dazzling: AbilityHandler = { id: "dazzling" };
 
+// ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
+
+// Hydrata-Son (liquid-voice): sound moves turn Water-type (`resolveEffectiveMove`).
+const liquidVoice: AbilityHandler = { id: "liquid-voice", convertsSoundMovesTo: PokemonType.Water };
+
+// Longue Portée (long-reach): the holder's moves trigger no contact reaction (`handle-damage`).
+const longReach: AbilityHandler = { id: "long-reach", movesAvoidContact: true };
+
+// Endurance (stamina): each damaging hit raises the holder's Defense one stage.
+const stamina: AbilityHandler = {
+  id: "stamina",
+  onAfterDamageReceived: (context) =>
+    context.self.currentHp > 0 && context.hpLost > 0
+      ? raiseStatByOne(context.self, StatName.Defense, "stamina")
+      : [],
+};
+
+// Prioguérison (triage): the canon +3 priority on healing moves becomes a ×0.5 Charge Time cost.
+const TRIAGE_CT_MULTIPLIER = 0.5;
+const triage: AbilityHandler = {
+  id: "triage",
+  moveCtMultiplierFor: (_holder, move) => (move.flags?.heal === true ? TRIAGE_CT_MULTIPLIER : 1),
+};
+
+// Prestance Royale (queenly-majesty): no priority on the grid, no effect yet (like Corps Coloré).
+const queenlyMajesty: AbilityHandler = { id: "queenly-majesty" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3434,4 +3461,9 @@ export const abilityHandlers: AbilityHandler[] = [
   dancer,
   receiver,
   dazzling,
+  liquidVoice,
+  longReach,
+  stamina,
+  triage,
+  queenlyMajesty,
 ];

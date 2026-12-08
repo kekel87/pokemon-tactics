@@ -320,6 +320,7 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
 | Lot A (38 espèces) | 174,6 Mo (+8,4 Mo) |
 | Lot B (44 espèces) | 185,6 Mo (+11,0 Mo) |
 | Lot C1 | 185,6 Mo (inchangé) |
+| Lot D | 185,6 Mo (inchangé) |
 
 ## À valider par Michaël
 
@@ -342,3 +343,5 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
   `plan-263-talents.integration.test.ts` (33). `/ci-gate fast` vert.
 - Lot C1 : Ire de la Nature, Poing Boost, Botte Sucrette, Canon Floral, Électrikipik, Laser Prisme, Soin
   Floral, Vibrécaille, Vif Roc ; 9 fichiers `core/src/battle/moves/<id>.test.ts` (25 tests). `/ci-gate fast` vert.
+- Lot D : Hydrata-Son, Longue Portée, Endurance, Prioguérison (temps de charge ×0,5 des soins), Prestance
+  Royale en marqueur. Test `plan-263-lot-d.integration.test.ts` (5). `/ci-gate fast` vert.

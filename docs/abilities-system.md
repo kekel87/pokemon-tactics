@@ -422,6 +422,11 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
 | **Fantômasque (Disguise)** (plan 263) | Le premier coup ne coûte que 1/8 des PV max (règle 8G), une fois par combat (`disguiseBroken`). |
 | **Banc, Système Alpha, Escampette, Repli Tactique, Filature, Danseuse, Receveur, Corps Coloré** (plan 263) | Marqueurs sans effet (formes, changement de Pokémon, copie, priorité). |
+| **Hydrata-Son (Liquid Voice)** (plan 263) | Les capacités sonores passent en type Eau, puissance inchangée (`convertsSoundMovesTo`). |
+| **Longue Portée (Long Reach)** (plan 263) | Les capacités du porteur ne déclenchent aucune réaction de contact (`movesAvoidContact`). |
+| **Endurance (Stamina)** (plan 263) | Déf. +1 à chaque coup reçu. |
+| **Prioguérison (Triage)** (plan 263) | La priorité +3 des soins devient un temps de charge ×0,5 (`moveCtMultiplierFor`). |
+| **Prestance Royale (Queenly Majesty)** (plan 263) | Marqueur sans effet (le jeu n'a pas de priorité). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). |

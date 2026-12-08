@@ -3128,14 +3128,14 @@
       "es": "Remoto"
     },
     "shortDescription": {
-      "en": "This Pokémon's moves do not make contact.",
-      "fr": "Le Pokémon est capable d’utiliser toutes ses capacités sans entrer en contact direct avec sa cible.",
-      "es": "Puede usar cualquier movimiento sin entrar en contacto con el rival."
+      "en": "The holder's moves never trigger the target's contact effects.",
+      "fr": "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+      "es": "Los movimientos del portador nunca activan los efectos de contacto del objetivo."
     },
     "longDescription": {
-      "en": "A move used by this Pokémon will not make contact.",
-      "fr": "Le Pokémon est capable d’utiliser toutes ses capacités sans entrer en contact direct avec sa cible.",
-      "es": "Puede usar cualquier movimiento sin entrar en contacto con el rival."
+      "en": "The holder's moves never trigger the target's contact effects.",
+      "fr": "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+      "es": "Los movimientos del portador nunca activan los efectos de contacto del objetivo."
     },
     "flags": {
       "breakable": false,
@@ -4616,14 +4616,14 @@
       "es": "Regia Presencia"
     },
     "shortDescription": {
-      "en": "Opposing Pokémon cannot use priority attacks.",
-      "fr": "L’adversaire est impressionné par la majesté du Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Intimida al objetivo y le impide usar movimientos con prioridad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When an opposing Pokémon attempts to use a move that targets this Pokémon or an ally, and that move has priority, it will fail.",
-      "fr": "L’adversaire est impressionné par la majesté du Pokémon, ce qui l’empêche de viser ce dernier et ses alliés avec une capacité prioritaire.",
-      "es": "Intimida al objetivo y le impide usar movimientos con prioridad."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": true,
@@ -6848,14 +6848,14 @@
       "es": "Primer Auxilio"
     },
     "shortDescription": {
-      "en": "This Pokémon's healing moves have their priority increased by 3.",
-      "fr": "Rend les capacités de soin prioritaires.",
-      "es": "Da prioridad a los movimientos que restauran PS."
+      "en": "The holder's healing moves cost half the Charge Time.",
+      "fr": "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+      "es": "Los movimientos curativos del portador cuestan la mitad de tiempo de carga."
     },
     "longDescription": {
-      "en": "This Pokémon's healing moves have their priority increased by 3.",
-      "fr": "Rend les capacités de soin prioritaires.",
-      "es": "Da prioridad a los movimientos que restauran PS."
+      "en": "The holder's healing moves cost half the Charge Time.",
+      "fr": "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+      "es": "Los movimientos curativos del portador cuestan la mitad de tiempo de carga."
     },
     "flags": {
       "breakable": false,

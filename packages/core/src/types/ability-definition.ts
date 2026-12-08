@@ -268,6 +268,10 @@ export interface AbilityHandler {
    * Féérique). Applied next to `convertsMovesToNormal` in `BattleEngine.resolveEffectiveMove`.
    */
   convertsNormalMovesTo?: PokemonType;
+  /** The holder's sound moves take this type, power unchanged (Hydrata-Son). Read like `convertsNormalMovesTo`. */
+  convertsSoundMovesTo?: PokemonType;
+  /** The holder's moves never trigger the target's contact reactions (Longue Portée). Read by `handle-damage`. */
+  movesAvoidContact?: boolean;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

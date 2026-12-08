@@ -990,6 +990,10 @@ export class BattleEngine {
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
     const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Hydrata-Son (liquid-voice): sound moves take the ability's type, power unchanged.
+    if (ability?.convertsSoundMovesTo !== undefined && retargeted.flags?.sound === true) {
+      return { ...retargeted, type: ability.convertsSoundMovesTo };
+    }
     // Peau Gelée / Peau Féérique: Normal moves take the ability's type, damaging ones ×1.2 power.
     if (ability?.convertsNormalMovesTo !== undefined && retargeted.type === PokemonType.Normal) {
       return {

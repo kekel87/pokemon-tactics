@@ -284,9 +284,11 @@ function dealSingleHit(
   const attackerHeldItem = damageContext.fieldGlobal.attackerItemSuppressed
     ? undefined
     : context.itemRegistry?.getForPokemon(context.attacker);
+  // Longue Portée (long-reach): the holder strikes from afar, no contact reaction either.
   const contactNullified =
     isContact &&
     (attackerHeldItem?.protectsFromContactEffects === true ||
+      context.abilityRegistry?.getForPokemon(context.attacker)?.movesAvoidContact === true ||
       attackerHeldItem?.nullifiesContactForMove?.(context.move) === true);
 
   let focusSashTriggered = false;

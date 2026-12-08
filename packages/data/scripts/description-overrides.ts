@@ -296,6 +296,22 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant.",
     es: "Sin efecto por ahora.",
   },
+  // Plan 263: lot D grid readings.
+  "long-reach": {
+    en: "The holder's moves never trigger the target's contact effects.",
+    fr: "Les capacités du porteur ne déclenchent jamais les effets de contact de la cible.",
+    es: "Los movimientos del portador nunca activan los efectos de contacto del objetivo.",
+  },
+  triage: {
+    en: "The holder's healing moves cost half the Charge Time.",
+    fr: "Les capacités de soin du porteur coûtent deux fois moins de temps de charge.",
+    es: "Los movimientos curativos del portador cuestan la mitad de tiempo de carga.",
+  },
+  "queenly-majesty": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
 };
 
 /**
