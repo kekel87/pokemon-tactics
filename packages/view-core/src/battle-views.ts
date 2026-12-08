@@ -509,6 +509,22 @@ export function buildInfoPanelView(
         heldItemDescription: describedText(context, "infoPanel.unknown"),
       };
 
+  // Un dresseur n'a ni stats, ni types, ni talent, ni objet tenu : ses coups restants suffisent.
+  if (pokemon.isTrainer === true) {
+    return {
+      name: getUnitName(pokemon, language),
+      level: pokemon.level,
+      hpCurrent: pokemon.currentHp,
+      hpMax: pokemon.maxHp,
+      trainerHits: true,
+      team: teamNumberOf(pokemon.playerId),
+      portraitUrl: context.getPortraitUrl(pokemon.definitionId),
+      isAlly,
+      types: [],
+      badges: [],
+    };
+  }
+
   return {
     name: getUnitName(pokemon, language),
     level: pokemon.level,

@@ -121,3 +121,46 @@ describe("ChargeTimeTurnSystem", () => {
     expect(Object.keys(system.getCtSnapshot())).not.toContain("b");
   });
 });
+
+describe("ChargeTimeTurnSystem trainer cadence (plan 255)", () => {
+  function playActions(system: ChargeTimeTurnSystem, count: number): string[] {
+    const played: string[] = [];
+    for (let index = 0; index < count; index++) {
+      const actor = system.getNextActorId();
+      played.push(actor);
+      system.onActionComplete(actor, 600);
+    }
+    return played;
+  }
+
+  it("plays the trainer once, right after each of its Pokémon has played", () => {
+    const system = buildChargeTimeSystem({ fast: 90, slow: 20, foe: 50, trainer: 50 });
+    system.registerTrainer("trainer", ["fast", "slow"]);
+    const played = playActions(system, 12);
+    const trainerTurns = played.flatMap((id, index) => (id === "trainer" ? [index] : []));
+    expect(trainerTurns.length).toBeGreaterThan(0);
+    let previous = -1;
+    for (const turn of trainerTurns) {
+      const since = played.slice(previous + 1, turn);
+      expect(since).toContain("fast");
+      expect(since).toContain("slow");
+      expect(played[turn - 1]).not.toBe("foe");
+      previous = turn;
+    }
+  });
+
+  it("stops waiting for a Pokémon that is knocked out", () => {
+    const system = buildChargeTimeSystem({ fast: 90, slow: 1, trainer: 50 });
+    system.registerTrainer("trainer", ["fast", "slow"]);
+    system.onPokemonKO("slow");
+    expect(playActions(system, 2)).toEqual(["fast", "trainer"]);
+  });
+
+  it("predicts the same order on a copy without moving the real one", () => {
+    const system = buildChargeTimeSystem({ fast: 90, slow: 20, foe: 50, trainer: 50 });
+    system.registerTrainer("trainer", ["fast", "slow"]);
+    const copy = system.clone();
+    const predicted = playActions(copy, 8);
+    expect(playActions(system, 8)).toEqual(predicted);
+  });
+});

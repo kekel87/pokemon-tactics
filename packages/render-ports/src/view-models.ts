@@ -121,6 +121,11 @@ export interface InfoPanelData {
    * is unaffected — it only ever expressed a ratio.
    */
   readonly hideExactHp?: boolean;
+  /**
+   * Dresseur de l'Aventure (plan 255) : ses « PV » sont des coups, affichés en pastilles (●●○), sans
+   * niveau ni pourcentage.
+   */
+  readonly trainerHits?: boolean;
   /** 1-based team index → `--team-N` color token. */
   readonly team: number;
   /** Portrait image URL; omitted = no portrait shown. */

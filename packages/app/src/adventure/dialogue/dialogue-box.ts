@@ -137,7 +137,8 @@ export class DialogueBox {
         focusMove: (direction) => {
           // Les flèches restent dans la boîte : elles ne doivent pas filer vers la carte derrière.
           const buttons = [...this.actions.querySelectorAll("button")];
-          const index = buttons.findIndex((button) => button === document.activeElement);
+          const focused = document.activeElement;
+          const index = focused instanceof HTMLButtonElement ? buttons.indexOf(focused) : -1;
           const step =
             direction === ScreenDirection.Left || direction === ScreenDirection.Up ? -1 : 1;
           buttons[Math.max(0, Math.min(buttons.length - 1, index + step))]?.focus();

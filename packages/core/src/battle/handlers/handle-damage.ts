@@ -314,6 +314,11 @@ function dealSingleHit(
     return events;
   }
 
+  // Un dresseur de l'Aventure perd un coup par attaque, quelle que soit sa puissance (plan 255).
+  if (target.isTrainer === true && actualDamage > 0) {
+    actualDamage = 1;
+  }
+
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed
   // after Endure/Sturdy/Focus-Sash survivals (they may already have lowered the damage) and after
   // the Substitute early-return above (the clone still breaks normally).

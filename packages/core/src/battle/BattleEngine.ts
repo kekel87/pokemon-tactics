@@ -1,7 +1,7 @@
 import {
   TRAINER_ACTION_CT_COST,
+  TRAINER_HITS,
   TRAINER_KO_TURNS_PER_FOE,
-  TRAINER_RETURN_HP,
 } from "../adventure/battle/adventure-battle-state";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
@@ -67,14 +67,7 @@ import { removeAurasOfCaster } from "./aura-system";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { effectiveCritChance } from "./crit-chance";
-import {
-  CT_START,
-  CT_THRESHOLD,
-  CT_WAIT,
-  computeCtActionCost,
-  computeCtGain,
-  computeMoveCost,
-} from "./ct-costs";
+import { CT_START, CT_WAIT, computeCtActionCost, computeCtGain, computeMoveCost } from "./ct-costs";
 import { estimateDamage, getTypeEffectiveness } from "./damage-calculator";
 import {
   type CasterMoveContext,
@@ -290,6 +283,11 @@ export class BattleEngine {
     // current position IS the spawn tile; `??=` keeps a value already set by a state-builder/replay.
     for (const pokemon of this.state.pokemon.values()) {
       pokemon.spawnPosition ??= { ...pokemon.position };
+      // Un dresseur compte des coups, pas des PV (plan 255).
+      if (pokemon.isTrainer === true) {
+        pokemon.maxHp = TRAINER_HITS;
+        pokemon.currentHp = Math.min(pokemon.currentHp, TRAINER_HITS);
+      }
     }
     this.moveRegistry = moveRegistry;
     this.typeChart = typeChart;
@@ -367,6 +365,17 @@ export class BattleEngine {
     this.chargeTimeTurnSystem = new ChargeTimeTurnSystem(pokemonIds, (id) =>
       this.getCtGainForPokemon(id),
     );
+    // Un dresseur joue une fois par tour complet, après tous ses Pokémon (plan 255).
+    for (const trainer of state.pokemon.values()) {
+      if (trainer.isTrainer === true) {
+        this.chargeTimeTurnSystem.registerTrainer(
+          trainer.id,
+          [...state.pokemon.values()]
+            .filter((mon) => mon.playerId === trainer.playerId && mon.isTrainer !== true)
+            .map((mon) => mon.id),
+        );
+      }
+    }
     this.syncCtSnapshot();
     this.advanceTurn([]);
 
@@ -3167,6 +3176,10 @@ export class BattleEngine {
     types: PokemonType[],
     events: BattleEvent[],
   ): void {
+    // Un dresseur de l'Aventure ne craint pas les pièges (plan 255).
+    if (pokemon.isTrainer === true) {
+      return;
+    }
     switch (cell.kind) {
       case EntryHazardKind.Spikes: {
         const damage = spikesDamage(pokemon.maxHp, cell.layers);
@@ -4037,7 +4050,7 @@ export class BattleEngine {
       }
       trainer.position = tile;
       this.grid.setOccupant(tile, trainer.id);
-      trainer.currentHp = Math.max(1, Math.floor(trainer.maxHp * TRAINER_RETURN_HP));
+      trainer.currentHp = TRAINER_HITS;
       trainer.statusEffects = [];
       trainer.volatileStatuses = [];
       this.chargeTimeTurnSystem.onPokemonRevived(trainer.id);
@@ -4470,45 +4483,21 @@ export class BattleEngine {
       actionCost = computeCtActionCost(this.turnState.hasMoved, true, moveCost);
     }
 
-    const ctMap = new Map<string, number>(
-      Object.entries(this.chargeTimeTurnSystem.getCtSnapshot()),
-    );
-    const activeCt = ctMap.get(activePokemonId) ?? 0;
-    ctMap.set(activePokemonId, activeCt - actionCost);
-
-    const livePokemonIds = new Set(
-      [...this.state.pokemon.values()].filter((p) => p.currentHp > 0).map((p) => p.id),
-    );
-    for (const id of [...ctMap.keys()]) {
-      if (!livePokemonIds.has(id)) {
-        ctMap.delete(id);
+    // Simulée sur une copie du planificateur : la frise suit exactement ses règles, cadence des
+    // dresseurs comprise (plan 255).
+    const simulation = this.chargeTimeTurnSystem.clone();
+    simulation.onActionComplete(activePokemonId, actionCost);
+    for (const pokemon of this.state.pokemon.values()) {
+      if (pokemon.currentHp <= 0) {
+        simulation.onPokemonKO(pokemon.id);
       }
     }
 
     const result: CtTimelineEntry[] = [];
-    const MAX_TICKS = 10_000;
-    let ticks = 0;
-
-    while (result.length < count && ticks < MAX_TICKS) {
-      let bestId: string | null = null;
-      let bestCt = CT_THRESHOLD - 1;
-      for (const [id, ct] of ctMap) {
-        if (ct > bestCt || (ct === bestCt && bestId !== null && id < bestId)) {
-          bestId = id;
-          bestCt = ct;
-        }
-      }
-
-      if (bestId === null) {
-        for (const [id, ct] of ctMap) {
-          ctMap.set(id, ct + this.getCtGainForPokemon(id));
-        }
-        ticks++;
-      } else {
-        result.push({ pokemonId: bestId, ct: ctMap.get(bestId) ?? 0 });
-        const current = ctMap.get(bestId) ?? 0;
-        ctMap.set(bestId, current - CT_WAIT);
-      }
+    while (result.length < count && simulation.hasActors()) {
+      const nextId = simulation.getNextActorId();
+      result.push({ pokemonId: nextId, ct: simulation.ctOf(nextId) });
+      simulation.onActionComplete(nextId, CT_WAIT);
     }
 
     return result;

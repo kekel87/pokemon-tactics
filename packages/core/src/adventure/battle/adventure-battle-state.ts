@@ -28,5 +28,9 @@ export const BALL_RANGE = 4;
 export const TRAINER_ACTION_CT_COST = 600;
 /** Tours de chaque adversaire vivant avant le retour d'un dresseur à terre. */
 export const TRAINER_KO_TURNS_PER_FOE = 3;
-/** PV rendus au retour, en fraction des PV max. */
-export const TRAINER_RETURN_HP = 0.5;
+/**
+ * Coups qu'encaisse un dresseur avant d'être sonné : il n'a ni PV ni stats, chaque attaque qui fait
+ * des dégâts en retire un, quelle que soit sa puissance. Ses « PV » valent ce nombre de coups ; il
+ * revient avec tous.
+ */
+export const TRAINER_HITS = 3;

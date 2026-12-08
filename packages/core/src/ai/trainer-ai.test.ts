@@ -38,6 +38,7 @@ function buildTrainerTurn(allyHp: number) {
   };
   const random = createPrng(7);
   const engine = new BattleEngine(state, new Map(), undefined, undefined, undefined, random);
+  engine.pinActiveForTest("trainer");
   return { engine, state, random };
 }
 

@@ -39,10 +39,9 @@ function buildAdventure(
     capturedIds: [],
     healedIds: [],
   };
-  return {
-    engine: new BattleEngine(state, new Map(), undefined, undefined, undefined, () => 0),
-    state,
-  };
+  const engine = new BattleEngine(state, new Map(), undefined, undefined, undefined, () => 0);
+  engine.pinActiveForTest("trainer");
+  return { engine, state };
 }
 
 describe("trainer on the grid (plan 255)", () => {

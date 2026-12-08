@@ -407,11 +407,17 @@ export function processEffects(
       };
     }
 
+    // Un dresseur de l'Aventure ne reçoit que les dégâts : ni statut, ni changement de stat, ni
+    // aucun autre effet d'une capacité (plan 255).
+    const reachableTargets =
+      processedEffect.kind === EffectKind.Damage
+        ? nonImmuneTargets
+        : nonImmuneTargets.filter((target) => target.isTrainer !== true);
     const effectTargets = filterShieldDustTargets(
       context.state,
       processedEffect,
       moveHasDamage,
-      nonImmuneTargets,
+      reachableTargets,
       context.abilityRegistry,
       context.itemRegistry,
       context.attacker,
@@ -480,7 +486,7 @@ export function processEffects(
       );
       if (!moveInflictsFlinch) {
         for (const target of nonImmuneTargets) {
-          if (target.currentHp <= 0) {
+          if (target.currentHp <= 0 || target.isTrainer === true) {
             continue;
           }
           if (target.volatileStatuses.some((status) => status.type === StatusType.Flinch)) {
