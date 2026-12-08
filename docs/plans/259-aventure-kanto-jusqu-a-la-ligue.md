@@ -125,10 +125,10 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
    recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
 10. Après la Ligue : `apres-ligue`, aller à la Caverne Azurée : Mewtwo niveau 70, une seule chance ;
     Mew au Manoir Pokémon. Les trois oiseaux : Îles Écume, Centrale, Route Victoire.
-12. Dons : `parmanie`, Céladopole, « Manoir Céladon » : Évoli part au PC (équipe pleine). `cramois-ile`,
-    Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
 11. Carte : sur chaque sauvegarde, le « ! » est sur la prochaine étape et les lieux derrière un verrou sont
     gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
+12. Dons : `parmanie`, Céladopole, « Manoir Céladon » : Évoli part au PC (équipe pleine). `cramois-ile`,
+    Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
 
 ## Avancement
 
