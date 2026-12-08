@@ -126,7 +126,7 @@ const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>
   lass: [20, 13],
   misty: [19, 7],
   mom: [20, 2],
-  nurse: [13, 6],
+  nurse: [17, 5],
   oak: [21, 6],
   picnicker: [21, 12],
   red: [20, 12],

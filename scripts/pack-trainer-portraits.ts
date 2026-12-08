@@ -24,6 +24,7 @@ const GAME_FREAK = "Game Freak (via Pokémon Showdown)";
 /** Artistes crédités par Showdown (`sprites/trainers/index.php`) ; sans entrée, le sprite vient du jeu. */
 const PORTRAIT_ARTISTS: Readonly<Record<string, string>> = {
   mom: "kyledove (via Pokémon Showdown)",
+  nurse: "kyledove (via Pokémon Showdown)",
 };
 const ITEM_CREDIT = "PokeAPI/sprites";
 
