@@ -39,6 +39,7 @@ import {
   maxHpOf,
   type OwnedPokemon,
   randomNature,
+  registerSeen,
   startingMoves,
 } from "./adventure-save";
 import { setFlag } from "./adventure-store";
@@ -412,6 +413,12 @@ export function applyAdventureOutcome(
   outcome: AdventureBattleOutcome,
 ): OutcomeLine[] {
   const lines: OutcomeLine[] = [];
+  registerSeen(
+    save,
+    outcome.encounter.kind === "wild"
+      ? outcome.encounter.foes.map((foe) => foe.species)
+      : trainerById(outcome.encounter.trainerId).team.map((member) => member.species),
+  );
   for (const pokemon of save.team) {
     const hp = outcome.playerHp[pokemon.uid];
     if (hp !== undefined) {

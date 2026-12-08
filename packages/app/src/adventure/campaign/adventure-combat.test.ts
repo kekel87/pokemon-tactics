@@ -3,11 +3,12 @@ import { loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   type AdventureCombatContext,
+  applyAdventureOutcome,
   buildAdventureCombat,
   evolveWithItem,
   victoryMusicOf,
 } from "./adventure-combat";
-import { createOwnedPokemon, maxHpOf, newAdventureSave } from "./adventure-save";
+import { createOwnedPokemon, maxHpOf, newAdventureSave, syncPokedex } from "./adventure-save";
 
 const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
 const shape = (moveIds: readonly string[]) =>
@@ -98,5 +99,31 @@ describe("evolveWithItem", () => {
     expect(evolveWithItem(save, pikachu.uid, "thunder-stone")).toBeNull();
     expect(pikachu.species).toBe("pikachu");
     expect(save.bag["moon-stone"]).toBe(1);
+  });
+});
+
+describe("the Pokédex", () => {
+  it("marks a wild battle's foes as seen, and keeps an evolved Pokémon's first form as caught", () => {
+    const save = newAdventureSave("Red");
+    const pikachu = createOwnedPokemon(save, "pikachu", 20, () => 0);
+    save.team.push(pikachu);
+    save.bag["thunder-stone"] = 1;
+
+    applyAdventureOutcome(save, {
+      encounter: { kind: "wild", nodeId: "route-1-1", foes: [{ species: "rattata", level: 3 }] },
+      won: true,
+      fled: true,
+      quit: false,
+      playerHp: {},
+      defeated: [],
+      captured: [],
+      bag: { ...save.bag },
+    });
+    syncPokedex(save);
+    evolveWithItem(save, pikachu.uid, "thunder-stone");
+    syncPokedex(save);
+
+    expect(save.seen).toEqual(["rattata", "pikachu", "raichu"]);
+    expect(save.caught).toEqual(["pikachu", "raichu"]);
   });
 });

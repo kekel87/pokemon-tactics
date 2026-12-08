@@ -27,7 +27,7 @@ Michaël ».
 | Ligue, Hall d'Honneur | Les 4 puis le Maître d'affilée, défaite = tout recommencer ; Hall d'Honneur en fin | Ici |
 | Légendaires (Artikodin, Électhor, Sulfura, Mewtwo) | Sauvage seul, niveau du jeu, une seule chance par lieu | Ici |
 | Mew | Pas dans le jeu de base sans événement | À valider |
-| Pokédex vus / capturés | Compteur dans le Sac ; vu = croisé en combat | Plus tard |
+| Pokédex vus / capturés | Ligne dans le Sac ; vu = croisé en combat, capturé = possédé un jour (évolutions comprises) | Fait |
 | PC de Léo, boîtes | Le PC existe (une boîte) ; plusieurs boîtes quand l'équipe le demandera | Plus tard |
 | Centre, Boutique | Existent ; Céladopole vend en plus pierres et Fil de Liaison | Faite |
 | Pension | XP passive pendant qu'on joue | Plus tard |
@@ -129,6 +129,8 @@ Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
     gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
 12. Dons : `parmanie`, Céladopole, « Manoir Céladon » : Évoli part au PC (équipe pleine). `cramois-ile`,
     Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
+13. Pokédex : n'importe quelle sauvegarde, Sac : « Pokédex : N vus, M capturés sur 151 » ; un combat
+    sauvage contre une espèce nouvelle augmente « vus », une capture ou une évolution « capturés ».
 
 ## Avancement
 

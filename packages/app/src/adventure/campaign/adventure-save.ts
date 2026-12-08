@@ -43,6 +43,36 @@ export interface AdventureSave {
   createdAt: string;
   /** Compteur pour les `uid`. */
   nextUid: number;
+  /** Pokédex (plan 259) : espèces croisées en combat, espèces possédées un jour. */
+  seen: string[];
+  caught: string[];
+}
+
+/** Le Pokédex de Kanto compte les 151 premières espèces. */
+export const KANTO_POKEDEX_SIZE = 151;
+
+function addSpecies(list: string[], species: string): void {
+  if (!list.includes(species)) {
+    list.push(species);
+  }
+}
+
+/** Les espèces vues en combat (plan 259). */
+export function registerSeen(save: AdventureSave, species: readonly string[]): void {
+  for (const entry of species) {
+    addSpecies(save.seen, entry);
+  }
+}
+
+/**
+ * Inscrit au Pokédex tout ce que le joueur possède : appelé à chaque écriture de la partie, il suit
+ * captures, dons et évolutions sans qu'aucun d'eux ait à y penser. Possédé vaut aussi vu.
+ */
+export function syncPokedex(save: AdventureSave): void {
+  for (const pokemon of [...save.team, ...save.box]) {
+    addSpecies(save.caught, pokemon.species);
+    addSpecies(save.seen, pokemon.species);
+  }
 }
 
 export const ADVENTURE_SAVE_VERSION = 1;
@@ -126,6 +156,8 @@ export function newAdventureSave(playerName: string): AdventureSave {
     defeatedTrainers: [],
     createdAt: new Date().toISOString(),
     nextUid: 1,
+    seen: [],
+    caught: [],
   };
 }
 
@@ -170,6 +202,8 @@ function assertSaveShape(save: AdventureSave): void {
     save.defeatedTrainers,
     save.badges,
     save.keyItems,
+    save.seen,
+    save.caught,
   ];
   if (!lists.every(Array.isArray)) {
     throw new Error("save lists are malformed");

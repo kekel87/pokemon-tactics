@@ -19,7 +19,7 @@ import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { el } from "../../ui/dom/screens/elements";
-import { maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
+import { KANTO_POKEDEX_SIZE, maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
@@ -128,6 +128,13 @@ export class AdventurePanels {
       const nodes: HTMLElement[] = [
         this.title(story("menu.bag")),
         this.note(story("panel.money", { amount: save.money })),
+        this.note(
+          story("panel.pokedex", {
+            seen: save.seen.length,
+            caught: save.caught.length,
+            total: KANTO_POKEDEX_SIZE,
+          }),
+        ),
       ];
       const owned = Object.entries(save.bag).filter(
         (entry): entry is [AdventureItemId, number] =>

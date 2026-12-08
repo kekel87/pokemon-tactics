@@ -1,4 +1,9 @@
-import { type AdventureSave, loadAdventureSave, writeAdventureSave } from "./adventure-save";
+import {
+  type AdventureSave,
+  loadAdventureSave,
+  syncPokedex,
+  writeAdventureSave,
+} from "./adventure-save";
 
 /**
  * La partie d'Aventure en cours, en mémoire, écrite dans `localStorage` à chaque changement
@@ -14,6 +19,7 @@ export function onAdventureChanged(listener: (save: AdventureSave) => void): () 
 }
 
 function changed(save: AdventureSave): void {
+  syncPokedex(save);
   writeAdventureSave(save);
   for (const listener of listeners) {
     listener(save);
