@@ -313,6 +313,24 @@ function dealSingleHit(
     return events;
   }
 
+  // Tête de Gel (ice-face): the first physical hit breaks the ice head and deals no damage.
+  // Breakable by Brise Moule like the canon.
+  if (
+    actualDamage > 0 &&
+    resolvedMove.category === Category.Physical &&
+    target.iceFaceBroken !== true &&
+    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "ice-face"
+  ) {
+    target.iceFaceBroken = true;
+    actualDamage = 0;
+    events.push({
+      type: BattleEventType.AbilityActivated,
+      pokemonId: target.id,
+      abilityId: "ice-face",
+      targetIds: [target.id],
+    });
+  }
+
   // Fantômasque (disguise): the first damaging hit only breaks the disguise and costs 1/8 of max HP
   // (Gen 8+ rule). Breakable by Brise Moule like the canon.
   if (
@@ -513,6 +531,9 @@ function dealSingleHit(
       attacker: context.attacker,
       move: context.move,
       damageDealt: actualDamage,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
+      typesOf: context.typesOf,
       hpLost,
       wasAtMaxHp,
       isCrit,
