@@ -312,6 +312,42 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant.",
     es: "Sin efecto por ahora.",
   },
+  // Plan 264: grid readings of Gen 8 abilities, and the ones with no effect yet.
+  "cotton-down": {
+    en: "When hit, lowers the Speed of every other Pokémon within 2 tiles.",
+    fr: "Touché par une attaque, baisse la Vitesse de tous les autres Pokémon à 2 cases ou moins.",
+    es: "Al recibir un ataque, baja la Velocidad de los demás Pokémon a 2 casillas o menos.",
+  },
+  "power-spot": {
+    en: "Boosts the moves of adjacent allies by 30%.",
+    fr: "Les capacités des alliés adjacents infligent 30 % de dégâts en plus.",
+    es: "Los movimientos de los aliados adyacentes causan un 30 % más de daño.",
+  },
+  "ice-face": {
+    en: "The first physical hit only breaks the ice head and deals no damage, once per battle.",
+    fr: "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
+    es: "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate.",
+  },
+  ripen: {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "hunger-switch": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "gulp-missile": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
+  "ball-fetch": {
+    en: "No effect for now.",
+    fr: "Sans effet pour l'instant.",
+    es: "Sin efecto por ahora.",
+  },
 };
 
 /**

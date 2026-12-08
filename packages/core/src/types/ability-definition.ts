@@ -31,6 +31,9 @@ export interface AfterDamageContext {
   attacker: PokemonInstance;
   move: MoveDefinition;
   damageDealt: number;
+  /** Registries, for a reaction that has to go through other Pokémon's abilities and items (Effilochage). */
+  abilityRegistry?: AbilityHandlerRegistry;
+  itemRegistry?: HeldItemHandlerRegistry;
   /** HP the hit actually took (the damage capped by the HP the holder had left). */
   hpLost: number;
   wasAtMaxHp: boolean;
@@ -272,6 +275,8 @@ export interface AbilityHandler {
   convertsSoundMovesTo?: PokemonType;
   /** The holder's moves never trigger the target's contact reactions (Longue Portée). Read by `handle-damage`. */
   movesAvoidContact?: boolean;
+  /** The holder's contact moves go through Abri and Détection (Poing Invisible). Read by `resolveEffectiveMove`. */
+  contactBypassesProtect?: boolean;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

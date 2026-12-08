@@ -368,14 +368,14 @@
       "es": "Recogebolas"
     },
     "shortDescription": {
-      "en": "If the Pokémon is not holding an item, it will fetch the Poké Ball from the first failed throw of the battle.",
-      "fr": "Si le Pokémon ne tient aucun objet, il ramassera la Poké Ball lors du premier lancer raté du combat.",
-      "es": "Si no lleva equipado ningún objeto, recupera la Poké Ball del primer intento de captura fallido."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "At any time after the first Poké Ball is thrown and fails to catch a Pokémon, at the end of a turn, if a Pokémon with Ball Fetch is on the field and not holding another item, it will pick up the same type of ball as the first one thrown.",
-      "fr": "Si le Pokémon ne tient aucun objet, il ramassera la Poké Ball lors du premier lancer raté du combat.",
-      "es": "Si no lleva equipado ningún objeto, recupera la Poké Ball del primer intento de captura fallido."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -920,14 +920,14 @@
       "es": "Pelusa"
     },
     "shortDescription": {
-      "en": "When Ignores moves and abilities that draw in moves.",
-      "fr": "Quand le Pokémon est touché par une attaque, il dissémine des aigrettes qui diminuent la Vitesse de tout le monde, sauf la sienne.",
-      "es": "Al ser alcanzado por un ataque, suelta una pelusa de algodón que reduce la Velocidad de todos los demás Pokémon."
+      "en": "When hit, lowers the Speed of every other Pokémon within 2 tiles.",
+      "fr": "Touché par une attaque, baisse la Vitesse de tous les autres Pokémon à 2 cases ou moins.",
+      "es": "Al recibir un ataque, baja la Velocidad de los demás Pokémon a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "When the Pokémon is hit by an attack, it scatters cotton fluff around and lowers the Speed stats of all Pokémon except itself.",
-      "fr": "Quand le Pokémon est touché par une attaque, il dissémine des aigrettes qui diminuent la Vitesse de tout le monde, sauf la sienne.",
-      "es": "Al ser alcanzado por un ataque, suelta una pelusa de algodón que reduce la Velocidad de todos los demás Pokémon."
+      "en": "When hit, lowers the Speed of every other Pokémon within 2 tiles.",
+      "fr": "Touché par une attaque, baisse la Vitesse de tous les autres Pokémon à 2 cases ou moins.",
+      "es": "Al recibir un ataque, baja la Velocidad de los demás Pokémon a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -2144,14 +2144,14 @@
       "es": "Tragamisil"
     },
     "shortDescription": {
-      "en": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
-      "fr": "Quand le Pokémon utilise Surf ou Plongée, il revient avec une proie. Lorsqu’il subit des dégâts par la suite, il attaque en recrachant sa proie.",
-      "es": "Tras usar Surf o Buceo, emerge con una presa en la boca. Al recibir daño, ataca escupiéndola al rival."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "When the Pokémon uses Surf or Dive, it will come back with prey. When it takes damage, it will spit out the prey to attack.",
-      "fr": "Quand le Pokémon utilise Surf ou Plongée, il revient avec une proie. Lorsqu’il subit des dégâts par la suite, il attaque en recrachant sa proie.",
-      "es": "Tras usar Surf o Buceo, emerge con una presa en la boca. Al recibir daño, ataca escupiéndola al rival."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -2384,14 +2384,14 @@
       "es": "Mutapetito"
     },
     "shortDescription": {
-      "en": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
-      "fr": "À la fin de chaque tour, le Pokémon alterne entre ses formes Mode Rassasié et Mode Affamé.",
-      "es": "Alterna entre su Forma Saciada y Forma Voraz al final de cada turno."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "The Pokémon changes its form, alternating between its Full Belly Mode and Hangry Mode after the end of every turn.",
-      "fr": "À la fin de chaque tour, le Pokémon alterne entre ses formes Mode Rassasié et Mode Affamé.",
-      "es": "Alterna entre su Forma Saciada y Forma Voraz al final de cada turno."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,
@@ -2504,14 +2504,14 @@
       "es": "Cara de Hielo"
     },
     "shortDescription": {
-      "en": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
-      "fr": "Le glaçon sur sa tête encaisse les attaques physiques à la place du Pokémon, mais sa destruction modifie son apparence. Le glaçon se reforme quand il neige.",
-      "es": "Absorbe el daño de un ataque físico con el hielo de la cabeza, tras lo cual cambia de forma. El hielo se regenerará la próxima vez que granice."
+      "en": "The first physical hit only breaks the ice head and deals no damage, once per battle.",
+      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
+      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate."
     },
     "longDescription": {
-      "en": "When an Eiscue that's in its Ice Face form is hit by a physical move, it takes no damage and changes into its Noice Face form. If a hailstorm or snowstorm begins while Eiscue is in its Noice Face form, or if it is sent out in its Noice Face form during hail, it will immediately revert to its Ice Face form.",
-      "fr": "Le glaçon sur sa tête encaisse les attaques physiques à la place du Pokémon, mais sa destruction modifie son apparence. Le glaçon se reforme quand il neige.",
-      "es": "Absorbe el daño de un ataque físico con el hielo de la cabeza, tras lo cual cambia de forma. El hielo se regenerará la próxima vez que granice."
+      "en": "The first physical hit only breaks the ice head and deals no damage, once per battle.",
+      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
+      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate."
     },
     "flags": {
       "breakable": false,
@@ -4304,14 +4304,14 @@
       "es": "Fuente Energía"
     },
     "shortDescription": {
-      "en": "Just being next to the Pokémon powers up moves.",
-      "fr": "Augmente la puissance des capacités des Pokémon qui se trouvent à proximité.",
-      "es": "Potencia los movimientos de los Pokémon adyacentes."
+      "en": "Boosts the moves of adjacent allies by 30%.",
+      "fr": "Les capacités des alliés adjacents infligent 30 % de dégâts en plus.",
+      "es": "Los movimientos de los aliados adyacentes causan un 30 % más de daño."
     },
     "longDescription": {
-      "en": " \"The power of moves used by the allies of the Pokémon with Power Spot is increased by 30%.\"",
-      "fr": "Augmente la puissance des capacités des Pokémon qui se trouvent à proximité.",
-      "es": "Potencia los movimientos de los Pokémon adyacentes."
+      "en": "Boosts the moves of adjacent allies by 30%.",
+      "fr": "Les capacités des alliés adjacents infligent 30 % de dégâts en plus.",
+      "es": "Los movimientos de los aliados adyacentes causan un 30 % más de daño."
     },
     "flags": {
       "breakable": false,
@@ -4832,14 +4832,14 @@
       "es": "Maduración"
     },
     "shortDescription": {
-      "en": "Doubles the effect of berries.",
-      "fr": "Le Pokémon fait mûrir la Baie qu’il tient et double ainsi son effet.",
-      "es": "Hace madurar las bayas, por lo que duplica sus efectos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "longDescription": {
-      "en": "Ripens Berries and doubles their effect.",
-      "fr": "Le Pokémon fait mûrir la Baie qu’il tient et double ainsi son effet.",
-      "es": "Hace madurar las bayas, por lo que duplica sus efectos."
+      "en": "No effect for now.",
+      "fr": "Sans effet pour l'instant.",
+      "es": "Sin efecto por ahora."
     },
     "flags": {
       "breakable": false,

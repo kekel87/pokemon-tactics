@@ -3344,6 +3344,14 @@
       "name": "thievul"
     },
     {
+      "number": "0829",
+      "name": "gossifleur"
+    },
+    {
+      "number": "0830",
+      "name": "eldegoss"
+    },
+    {
       "number": "0831",
       "name": "wooloo"
     },
@@ -3360,8 +3368,36 @@
       "name": "drednaw"
     },
     {
+      "number": "0835",
+      "name": "yamper"
+    },
+    {
       "number": "0836",
       "name": "boltund"
+    },
+    {
+      "number": "0837",
+      "name": "rolycoly"
+    },
+    {
+      "number": "0841",
+      "name": "flapple"
+    },
+    {
+      "number": "0842",
+      "name": "appletun"
+    },
+    {
+      "number": "0843",
+      "name": "silicobra"
+    },
+    {
+      "number": "0844",
+      "name": "sandaconda"
+    },
+    {
+      "number": "0845",
+      "name": "cramorant"
     },
     {
       "number": "0846",
@@ -3374,6 +3410,10 @@
     {
       "number": "0848",
       "name": "toxel"
+    },
+    {
+      "number": "0849",
+      "name": "toxtricity"
     },
     {
       "number": "0850",
@@ -3440,6 +3480,10 @@
       "name": "sirfetch-d"
     },
     {
+      "number": "0867",
+      "name": "runerigus"
+    },
+    {
       "number": "0868",
       "name": "milcery"
     },
@@ -3460,8 +3504,20 @@
       "name": "frosmoth"
     },
     {
+      "number": "0874",
+      "name": "stonjourner"
+    },
+    {
+      "number": "0875",
+      "name": "eiscue"
+    },
+    {
       "number": "0876",
       "name": "indeedee"
+    },
+    {
+      "number": "0877",
+      "name": "morpeko"
     },
     {
       "number": "0878",
@@ -3504,12 +3560,40 @@
       "name": "dragapult"
     },
     {
+      "number": "0888",
+      "name": "zacian"
+    },
+    {
+      "number": "0889",
+      "name": "zamazenta"
+    },
+    {
       "number": "0890",
       "name": "eternatus"
     },
     {
       "number": "0891",
       "name": "kubfu"
+    },
+    {
+      "number": "0892",
+      "name": "urshifu"
+    },
+    {
+      "number": "0894",
+      "name": "regieleki"
+    },
+    {
+      "number": "0895",
+      "name": "regidrago"
+    },
+    {
+      "number": "0896",
+      "name": "glastrier"
+    },
+    {
+      "number": "0897",
+      "name": "spectrier"
     },
     {
       "number": "0898",

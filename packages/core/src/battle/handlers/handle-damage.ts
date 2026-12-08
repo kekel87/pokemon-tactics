@@ -9,6 +9,7 @@ import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
 import { resolveDefensiveAbility } from "../ability-suppression";
+import { allyMoveBoostMultiplier } from "../ally-move-boost";
 import { removeAurasOfCaster } from "../aura-system";
 import { batteryMultiplier } from "../battery-system";
 import { areBerriesSuppressed } from "../berry-suppression";
@@ -163,6 +164,12 @@ function dealSingleHit(
   const friendGuard = friendGuardMultiplier(context.state, target);
   if (friendGuard !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * friendGuard));
+  }
+
+  // Cercle d'Énergie, Boost Acier: an ally's ability boosts the move, same post-roll seat.
+  const allyBoost = allyMoveBoostMultiplier(context.state, context.attacker, resolvedMove);
+  if (allyBoost !== 1 && damage > 0) {
+    damage = Math.floor(damage * allyBoost);
   }
 
   // Batterie (battery): an ally's special moves ×1.3 beside the holder (r2), same post-roll seat.
@@ -350,6 +357,24 @@ function dealSingleHit(
     return events;
   }
 
+  // Tête de Gel (ice-face): the first physical hit breaks the ice head and deals no damage.
+  // Breakable by Brise Moule like the canon.
+  if (
+    actualDamage > 0 &&
+    resolvedMove.category === Category.Physical &&
+    target.iceFaceBroken !== true &&
+    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "ice-face"
+  ) {
+    target.iceFaceBroken = true;
+    actualDamage = 0;
+    events.push({
+      type: BattleEventType.AbilityActivated,
+      pokemonId: target.id,
+      abilityId: "ice-face",
+      targetIds: [target.id],
+    });
+  }
+
   // Fantômasque (disguise): the first damaging hit only breaks the disguise and costs 1/8 of max HP
   // (Gen 8+ rule). Breakable by Brise Moule like the canon.
   if (
@@ -524,6 +549,8 @@ function dealSingleHit(
       attacker: context.attacker,
       move: context.move,
       damageDealt: actualDamage,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
       hpLost,
       wasAtMaxHp,
       isCrit,

@@ -21,6 +21,7 @@ import {
   effectiveAbilityId,
   effectiveCombatStats,
   effectiveHeldItem,
+  effectiveWeatherTurns,
   FieldTerrain,
   isHeldItemLocked,
   isImmuneToStatusByType,
@@ -34,9 +35,11 @@ import {
   StatName,
   StatusType,
   setVisualForm,
+  setWeather,
   stealHeldItem,
   TypeChangeReason,
   tryDestinyKnot,
+  WEATHER_DEFAULT_DURATION,
   Weather,
 } from "@pokemon-tactic/core";
 
@@ -3242,6 +3245,200 @@ const triage: AbilityHandler = {
 // Prestance Royale (queenly-majesty): no priority on the grid, no effect yet (like Corps Coloré).
 const queenlyMajesty: AbilityHandler = { id: "queenly-majesty" };
 
+// ===== Plan 264: Gen 8 base abilities (lot B) =====
+
+// Turbine (steam-engine): hit by a Fire or Water move, Speed +6.
+const steamEngine: AbilityHandler = {
+  id: "steam-engine",
+  onAfterDamageReceived: (context) => {
+    const { self, move, hpLost } = context;
+    if (
+      self.currentHp <= 0 ||
+      hpLost <= 0 ||
+      (move.type !== PokemonType.Fire && move.type !== PokemonType.Water)
+    ) {
+      return [];
+    }
+    const raised = applyStatStage(self, StatName.Speed, 6);
+    if (raised.actualChange === 0) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "steam-engine",
+        targetIds: [self.id],
+      },
+      ...raised.events,
+    ];
+  },
+};
+
+// Effilochage (cotton-down): hit by an attack, the holder sheds cotton that lowers the Speed of every
+// other Pokémon within 2 tiles (canon: every other Pokémon on the field), allies included, through
+// the usual blockers (Corps Sain, Talisman Sain, Brume).
+const COTTON_DOWN_RADIUS = 2;
+const cottonDown: AbilityHandler = {
+  id: "cotton-down",
+  onAfterDamageReceived: (context) => {
+    const { self, hpLost, state } = context;
+    if (hpLost <= 0) {
+      return [];
+    }
+    const events: BattleEvent[] = [];
+    const targetIds: string[] = [];
+    for (const target of state.pokemon.values()) {
+      if (
+        target.id === self.id ||
+        target.currentHp <= 0 ||
+        manhattanDistance(target.position, self.position) > COTTON_DOWN_RADIUS
+      ) {
+        continue;
+      }
+      targetIds.push(target.id);
+      events.push(
+        ...applyOpponentStatDrop({
+          state,
+          abilityRegistry: context.abilityRegistry,
+          itemRegistry: context.itemRegistry,
+          target,
+          targetTypes: resolveBaseTypes(target, new Map()),
+          source: self,
+          stat: StatName.Speed,
+          stages: -1,
+        }).events,
+      );
+    }
+    if (targetIds.length === 0) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "cotton-down",
+        targetIds,
+      },
+      ...events,
+    ];
+  },
+};
+
+// Expul'Sable (sand-spit): hit by an attack, the holder whips up a sandstorm.
+const sandSpit: AbilityHandler = {
+  id: "sand-spit",
+  onAfterDamageReceived: (context) => {
+    const { self, hpLost, state } = context;
+    if (hpLost <= 0 || state.weather === Weather.Sandstorm) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "sand-spit",
+        targetIds: [self.id],
+      },
+      ...setWeather(
+        state,
+        Weather.Sandstorm,
+        effectiveWeatherTurns(self.heldItemId, Weather.Sandstorm, WEATHER_DEFAULT_DURATION),
+        self.id,
+      ),
+    ];
+  },
+};
+
+// Âme Vagabonde (wandering-spirit): a contact hit swaps the holder's and the attacker's abilities.
+const wanderingSpirit: AbilityHandler = {
+  id: "wandering-spirit",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker } = context;
+    if (
+      !context.move.flags?.contact ||
+      context.contactNullified ||
+      attacker.id === self.id ||
+      attacker.currentHp <= 0
+    ) {
+      return [];
+    }
+    const attackerAbility = effectiveAbilityId(attacker);
+    if (attackerAbility === undefined || attackerAbility === "wandering-spirit") {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: self.id,
+        abilityId: "wandering-spirit",
+        targetIds: [attacker.id],
+      },
+      ...applyAbilityChange(attacker, "wandering-spirit", AbilityChangeReason.SkillSwap),
+      ...applyAbilityChange(self, attackerAbility, AbilityChangeReason.SkillSwap),
+    ];
+  },
+};
+
+// Blanche Ruade, Sombre Ruade (chilling-neigh, grim-neigh): after a KO, Attack or Sp. Atk +1.
+const chillingNeigh: AbilityHandler = {
+  id: "chilling-neigh",
+  onAfterKO: (context) => raiseStatByOne(context.self, StatName.Attack, "chilling-neigh"),
+};
+const grimNeigh: AbilityHandler = {
+  id: "grim-neigh",
+  onAfterKO: (context) => raiseStatByOne(context.self, StatName.SpAttack, "grim-neigh"),
+};
+
+// Dent de Dragon (dragons-maw) ×1.5 on Dragon moves; Transistor ×1.3 on Electric moves (Gen 9 value).
+const dragonsMaw: AbilityHandler = {
+  id: "dragons-maw",
+  onDamageModify: (context) =>
+    context.isAttacker && context.move.type === PokemonType.Dragon ? 1.5 : 1,
+};
+const transistor: AbilityHandler = {
+  id: "transistor",
+  onDamageModify: (context) =>
+    context.isAttacker && context.move.type === PokemonType.Electric ? 1.3 : 1,
+};
+
+// Punk Rock (punk-rock): its sound moves ×1.3, sound moves taken ×0.5.
+const punkRock: AbilityHandler = {
+  id: "punk-rock",
+  onDamageModify: (context) => {
+    if (context.move.flags?.sound !== true) {
+      return 1;
+    }
+    return context.isAttacker ? 1.3 : 0.5;
+  },
+};
+
+// Lame Indomptable, Égide Inflexible (intrepid-sword, dauntless-shield): Attack or Defense +1 at the
+// start of the battle (Gen 9: once per battle).
+const intrepidSword: AbilityHandler = {
+  id: "intrepid-sword",
+  onBattleStart: (context) => raiseStatByOne(context.self, StatName.Attack, "intrepid-sword"),
+};
+const dauntlessShield: AbilityHandler = {
+  id: "dauntless-shield",
+  onBattleStart: (context) => raiseStatByOne(context.self, StatName.Defense, "dauntless-shield"),
+};
+
+// Poing Invisible (unseen-fist): contact moves go through Abri and Détection (`resolveEffectiveMove`).
+const unseenFist: AbilityHandler = { id: "unseen-fist", contactBypassesProtect: true };
+
+// Markers read by core systems: Cercle d'Énergie (`ally-move-boost`), Tête de Gel (`handle-damage`,
+// one physical hit per battle).
+const powerSpot: AbilityHandler = { id: "power-spot" };
+const iceFace: AbilityHandler = { id: "ice-face" };
+
+// No effect yet (see plan 264, « À valider »): berries (Mûrissement), form changes (Déclic Fringale,
+// Dégobage), Poké Balls (Ramasse Ball).
+const ripen: AbilityHandler = { id: "ripen" };
+const hungerSwitch: AbilityHandler = { id: "hunger-switch" };
+const gulpMissile: AbilityHandler = { id: "gulp-missile" };
+const ballFetch: AbilityHandler = { id: "ball-fetch" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3467,4 +3664,22 @@ export const abilityHandlers: AbilityHandler[] = [
   stamina,
   triage,
   queenlyMajesty,
+  steamEngine,
+  cottonDown,
+  sandSpit,
+  wanderingSpirit,
+  chillingNeigh,
+  grimNeigh,
+  dragonsMaw,
+  transistor,
+  punkRock,
+  intrepidSword,
+  dauntlessShield,
+  unseenFist,
+  powerSpot,
+  iceFace,
+  ripen,
+  hungerSwitch,
+  gulpMissile,
+  ballFetch,
 ];

@@ -9,6 +9,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { allyMoveBoostMultiplier } from "./ally-move-boost";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
 import { batteryMultiplier } from "./battery-system";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
@@ -292,6 +293,7 @@ export function resolveDamageContext(
       friendGuardMultiplier(state, target) *
       plusMultiplier(state, attacker, resolvedMove) *
       batteryMultiplier(state, attacker, resolvedMove) *
+      allyMoveBoostMultiplier(state, attacker, resolvedMove) *
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather) *
       typeAuraMultiplier(state, resolvedMove),
   };

@@ -990,6 +990,10 @@ export class BattleEngine {
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
     const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Poing Invisible (unseen-fist): contact moves go through Abri and Détection.
+    if (ability?.contactBypassesProtect === true && retargeted.flags?.contact === true) {
+      return { ...retargeted, bypassProtect: true };
+    }
     // Hydrata-Son (liquid-voice): sound moves take the ability's type, power unchanged.
     if (ability?.convertsSoundMovesTo !== undefined && retargeted.flags?.sound === true) {
       return { ...retargeted, type: ability.convertsSoundMovesTo };

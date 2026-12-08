@@ -328,6 +328,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 |---|---|
 | Départ (fin de la 7G) | 185,6 Mo |
 | Lot A (68 espèces) | 200,6 Mo (+15,0 Mo) |
+| Lot B (21 espèces) | 205,6 Mo (+5,0 Mo) |
 
 ## À valider par Michaël
 
@@ -345,3 +346,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 - Lot A : 68 espèces au roster (bloc « Gen 8 (plan 264) » de `playable-pokemon.ts`), sprites extraits et
   empaquetés, noms FR/EN/ES. M. Glaquette, Hexadron et Zarude sans sprite PMDCollab. Roster : 856.
   `/ci-gate fast` vert.
+- Lot B : 18 talents (14 avec effet, 4 marqueurs), 21 espèces (Wagomine et Monthracite sans sprite). Core :
+  `ally-move-boost` (Cercle d'Énergie, Boost Acier), Poing Invisible dans `resolveEffectiveMove`, Tête de Gel
+  dans `handle-damage`, registres passés aux talents réactifs. Test `plan-264-talents.integration.test.ts`
+  (23). Roster : 877. `/ci-gate fast` vert.
