@@ -162,6 +162,7 @@ export {
   computeWeatherDamage,
   decrementWeatherTimer,
   effectiveWeather,
+  effectiveWeatherTurns,
   getWeatherAccuracyOverride,
   getWeatherBallBp,
   getWeatherBallType,

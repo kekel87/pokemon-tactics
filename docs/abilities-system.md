@@ -428,6 +428,23 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Endurance (Stamina)** (plan 263) | Déf. +1 à chaque coup reçu. |
 | **Prioguérison (Triage)** (plan 263) | La priorité +3 des soins devient un temps de charge ×0,5 (`moveCtMultiplierFor`). |
 | **Prestance Royale (Queenly Majesty)** (plan 263) | Marqueur sans effet (le jeu n'a pas de priorité). |
+| **Turbine (Steam Engine)** (plan 264) | Touché par une capacité Feu ou Eau, Vit. +6. |
+| **Effilochage (Cotton Down)** (plan 264) | Touché, baisse la Vitesse de tous les autres Pokémon à 2 cases ou moins, alliés compris, à travers les bloqueurs habituels. |
+| **Expul'Sable (Sand Spit)** (plan 264) | Touché, déclenche une tempête de sable. |
+| **Âme Vagabonde (Wandering Spirit)** (plan 264) | Un coup de contact échange les talents du porteur et de l'attaquant. |
+| **Blanche Ruade, Sombre Ruade (Chilling Neigh, Grim Neigh)** (plan 264) | Après un K.O., Atq. ou Atq. Spé. +1. |
+| **Dent de Dragon, Transistor, Punk Rock** (plan 264) | Dragon ×1,5 ; Électrik ×1,3 (valeur 9G) ; sons infligés ×1,3, subis ×0,5. |
+| **Lame Indomptable, Égide Inflexible (Intrepid Sword, Dauntless Shield)** (plan 264) | Atq. ou Déf. +1 au début du combat. |
+| **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`). |
+| **Cercle d'Énergie (Power Spot)** (plan 264) | Capacités des alliés adjacents ×1,3 (`ally-move-boost`). |
+| **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât, une fois par combat (`iceFaceBroken`) ; pas de reconstitution sous la neige. |
+| **Mûrissement, Déclic Fringale, Dégobage, Ramasse Ball** (plan 264) | Marqueurs sans effet (baies, formes, Poké Balls). |
+| **Libéro (Libero)** (plan 264) | Comme Protéen : le porteur prend le type de la capacité lancée. |
+| **Écailles Glacées (Ice Scales)** (plan 264) | Dégâts spéciaux subis ×0,5. |
+| **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source. |
+| **Corps Condamné (Perish Body)** (plan 264) | Un coup de contact pose une aura Requiem de rayon 1 et 3 tours sur le porteur : l'attaquant tombe avec lui s'il ne s'éloigne pas. |
+| **Boost Acier (Steely Spirit)** (plan 264) | Capacités Acier du porteur et de ses alliés à 2 cases ou moins ×1,5 (`ally-move-boost`). |
+| **Propulseur, Nerfs d'Acier, Brise-Barrière** (plan 264) | Marqueurs sans effet (pas de redirection ni d'écran posé au début du combat). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). Exceptions : Ball'Météo, Pouls Terrain et Jugement gardent le type qu'elles choisissent, sans bonus. |

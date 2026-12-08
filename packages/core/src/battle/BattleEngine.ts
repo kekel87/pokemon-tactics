@@ -1138,6 +1138,7 @@ export class BattleEngine {
       typeChart: this.typeChart,
       attackerTypes,
       targetTypesMap: new Map([[receiver.id, this.effectiveTypesOf(receiver)]]),
+      typesOf: (other) => this.effectiveTypesOf(other),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: receiver.position,
       random,
@@ -1950,10 +1951,16 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
-    const retargeted = withHeldPlateType(
+    const plated = withHeldPlateType(
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
+    // Poing Invisible (unseen-fist): contact moves go through Abri and Détection.
+    const retargeted =
+      plated.flags?.contact === true &&
+      this.abilityRegistry?.getForPokemon(pokemon)?.contactBypassesProtect === true
+        ? { ...plated, bypassProtect: true }
+        : plated;
     // Ball'Météo and Pouls Terrain: the type counts from here on (immunities, talents, tile bonus).
     // Their power is still raised at hit time, with the rest of the caster's context.
     if (swapped.weatherBoostedType === true || swapped.fieldTerrainBoostedType === true) {
@@ -3295,6 +3302,17 @@ export class BattleEngine {
       }
     }
 
+    // Assurance Échec (blunder-policy): a miss on accuracy wakes the holder's item; a one-hit KO
+    // move's miss does not (Showdown).
+    if (
+      effectiveMove.isOhko !== true &&
+      events.some(
+        (event) => event.type === BattleEventType.MoveMissed && event.attackerId === pokemon.id,
+      )
+    ) {
+      events.push(...this.missedMoveItemReaction(pokemon));
+    }
+
     // Moiteur (damp): relational, not field-wide. An explosion move (Destruction) fizzles entirely
     // when a living Moiteur holder is among its targets. The move still counts as used (CT paid) but
     // ALL its effects are skipped — including the self-KO Recoil (a self-effect that would otherwise
@@ -3472,6 +3490,7 @@ export class BattleEngine {
             typeChart: this.typeChart,
             attackerTypes,
             targetTypesMap,
+            typesOf: (other) => this.effectiveTypesOf(other),
             moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
             targetPosition: impact,
             random: this.random,
@@ -4992,6 +5011,7 @@ export class BattleEngine {
       typeChart: this.typeChart,
       attackerTypes,
       targetTypesMap,
+      typesOf: (other) => this.effectiveTypesOf(other),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: pokemon.position,
       random: this.random,
@@ -5138,6 +5158,21 @@ export class BattleEngine {
         this.handleKo(event.pokemonId, events);
       }
     }
+  }
+
+  private missedMoveItemReaction(pokemon: PokemonInstance): BattleEvent[] {
+    const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry ?? undefined);
+    if (item?.onMoveMissed === undefined) {
+      return [];
+    }
+    const result = item.onMoveMissed(pokemon);
+    for (const event of result.events) {
+      this.emit(event);
+    }
+    if (result.consumeItem) {
+      consumeHeldItem(pokemon, { isBerry: item.isBerry });
+    }
+    return result.events;
   }
 
   private handleKo(pokemonId: string, events: BattleEvent[]): void {
@@ -5886,6 +5921,7 @@ export class BattleEngine {
       typeChart: this.typeChart,
       attackerTypes: this.effectiveTypesOf(user),
       targetTypesMap: new Map(targets.map((target) => [target.id, this.effectiveTypesOf(target)])),
+      typesOf: (other) => this.effectiveTypesOf(other),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: { ...targetPosition },
       random: this.random,

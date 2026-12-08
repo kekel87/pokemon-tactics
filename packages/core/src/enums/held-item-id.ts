@@ -186,6 +186,8 @@ export const HeldItemId = {
   KeeBerry: "kee-berry",
   MarangaBerry: "maranga-berry",
   AdrenalineOrb: "adrenaline-orb",
+  BlunderPolicy: "blunder-policy",
+  UtilityUmbrella: "utility-umbrella",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];
