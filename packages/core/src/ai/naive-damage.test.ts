@@ -47,4 +47,12 @@ describe("readNaiveDamage", () => {
       effectiveness: 1,
     });
   });
+
+  it("reads one hit against a trainer, whatever the power", () => {
+    expect(
+      readNaiveDamage(MockMove.fresh(MockMove.physical, { id: "any", power: 80 }), 50, {
+        isTrainer: true,
+      }),
+    ).toEqual({ min: 1, max: 1, effectiveness: 1 });
+  });
 });

@@ -1,6 +1,7 @@
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import type { DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
+import type { PokemonInstance } from "../types/pokemon-instance";
 
 /**
  * Ce que lit une IA qui n'estime PAS les dégâts — les trois seuls champs que le scorer consulte sur un
@@ -63,10 +64,18 @@ const FLAT_TERM = 2;
  * le calcul exact. Savoir QUI fait peur est une autre faculté qu'estimer SON PROPRE coup, et ça
  * n'oriente que des multiplicateurs, jamais le choix affiché.
  */
-export function readNaiveDamage(move: MoveDefinition, level: number): DamageReading | null {
+export function readNaiveDamage(
+  move: MoveDefinition,
+  level: number,
+  target?: Pick<PokemonInstance, "isTrainer">,
+): DamageReading | null {
   const power = getEffectivePowerFloor(move);
   if (power <= 0) {
     return null;
+  }
+  // Un dresseur perd un point par coup (plan 255), et cela se voit sans lire aucune table.
+  if (target?.isTrainer === true) {
+    return { min: 1, max: 1, effectiveness: 1 };
   }
   const guess = Math.round(powerCoefficientAtLevel(level) * power + FLAT_TERM);
   // `min` et `max` confondus : une fourchette supposerait une lecture du jet de dégâts, que ce palier

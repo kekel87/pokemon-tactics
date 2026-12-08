@@ -1510,14 +1510,27 @@ export class BattleOrchestrator {
 
   // --- Trainer items (Aventure, plan 255) ---
 
-  /** Les entrées « Objet » et « Poké Ball » du menu d'un dresseur, grisées sans cible légale. */
+  /**
+   * Les entrées « Objet » et « Poké Ball » du menu d'un dresseur. « Objet » s'ouvre dès que le sac en
+   * contient, pour qu'on voie ses Potions même grisées faute de blessé ; « Poké Ball » reste grisée
+   * sans cible légale (un combat de dresseur n'en a jamais).
+   */
   private trainerMenu(): TrainerActionMenuView {
     return {
-      canUseItem: this.itemActions("item").length > 0,
+      canUseItem: this.bagHolds("item"),
       canThrowBall: this.itemActions("ball").length > 0,
       onItem: () => this.enterItemSubmenu("item"),
       onBall: () => this.enterItemSubmenu("ball"),
     };
+  }
+
+  /** Le sac du joueur actif contient-il au moins un objet de la famille ? */
+  private bagHolds(family: TrainerItemFamily): boolean {
+    const active = this.activePokemon();
+    const bag = active === null ? {} : (this.state.adventure?.bags[active.playerId] ?? {});
+    return Object.entries(bag).some(
+      ([itemId, count]) => (count ?? 0) > 0 && itemFamily(itemId) === family,
+    );
   }
 
   /** Les actions légales de la famille, pour un objet donné si `itemId` est fourni. */

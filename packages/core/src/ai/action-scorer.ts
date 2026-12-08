@@ -1865,7 +1865,7 @@ function canSecureKoNow(
       }
       const estimate = capabilities.readsDamage
         ? engine.estimateDamage(caster.id, moveId, enemy.id)
-        : readNaiveDamage(candidate, caster.level);
+        : readNaiveDamage(candidate, caster.level, enemy);
       if (estimate && estimate.min >= enemy.currentHp) {
         return true;
       }
@@ -2738,7 +2738,7 @@ function scoreDamagingMove(
     }
     const estimate = capabilities.readsDamage
       ? engine.estimateDamage(currentPokemon.id, move.id, target.id)
-      : readNaiveDamage(move, currentPokemon.level);
+      : readNaiveDamage(move, currentPokemon.level, target);
     if (!estimate) {
       continue;
     }
@@ -2789,10 +2789,20 @@ function scoreDamagingMove(
      * plus haut. Carte vide — un seul camp adverse, ou tous à égalité — signifie facteur 1 partout,
      * donc score rigoureusement inchangé.
      */
-    totalScore += targetScore * campFactorOf(campFactors, target.playerId);
+    totalScore += targetScore * targetShare(target) * campFactorOf(campFactors, target.playerId);
   }
 
   return { score: totalScore, securesKo };
+}
+
+/**
+ * Ce que vaut un coup sur un dresseur face au même coup sur un Pokémon (plan 255) : le sonner le prive
+ * de ses objets quelques tours, sans faire avancer la victoire, qui se joue sur les Pokémon.
+ */
+const TRAINER_TARGET_SHARE = 0.3;
+
+function targetShare(target: PokemonInstance): number {
+  return target.isTrainer === true ? TRAINER_TARGET_SHARE : 1;
 }
 
 function estimateAffectedTiles(
@@ -3066,7 +3076,7 @@ function evaluateAttacksFromPosition(
       // Estimate damage AS IF the mon stood on `fromPosition` (height / terrain from the destination).
       const estimate = capabilities.readsDamage
         ? engine.estimateDamage(pokemon.id, moveId, enemy.id, undefined, fromPosition)
-        : readNaiveDamage(move, pokemon.level);
+        : readNaiveDamage(move, pokemon.level, enemy);
       if (!estimate) {
         continue;
       }
@@ -3100,6 +3110,7 @@ function evaluateAttacksFromPosition(
         }
       }
 
+      attackScore *= targetShare(enemy);
       if (attackScore > bestAttackScore) {
         bestAttackScore = attackScore;
       }

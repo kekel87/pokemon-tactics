@@ -2264,7 +2264,26 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     harness.orchestrator.start();
     const menu = harness.lastActionMenu();
     expect(menu.trainer?.canThrowBall).toBe(true);
-    expect(menu.trainer?.canUseItem).toBe(false);
+    expect(menu.trainer?.canUseItem).toBe(true);
+  });
+
+  it("opens Item with a potion in the bag and nobody to heal, the potion greyed", () => {
+    const harness = trainerSetup([]);
+    harness.orchestrator.start();
+    expect(harness.lastActionMenu().trainer?.canThrowBall).toBe(false);
+    harness.lastActionMenu().trainer?.onItem();
+    expect(harness.lastItemSubmenu().items).toEqual([
+      { itemId: "potion", count: 2, usable: false },
+    ]);
+  });
+
+  it("greys Item when the bag holds no healing item", () => {
+    const harness = trainerSetup([]);
+    if (harness.state.adventure) {
+      harness.state.adventure.bags["player-1"] = { "poke-ball": 3 };
+    }
+    harness.orchestrator.start();
+    expect(harness.lastActionMenu().trainer?.canUseItem).toBe(false);
   });
 
   it("lists the bag's balls with their count, then submits the throw on the target's tile", () => {

@@ -62,6 +62,7 @@ import {
 } from "@pokemon-tactic/view-core";
 import { readAdventureOutcome, TUTORIAL_AI_PROFILE } from "../adventure/campaign/adventure-combat";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
@@ -446,7 +447,8 @@ async function mountPlacement(
   if (!mapFormat) {
     throw new Error(`Map "${mapUrl}" has no formats`);
   }
-  const format = setup.adventure === undefined ? mapFormat : closeSpawnZones(mapFormat, loaded.map);
+  const adventure = setup.adventure;
+  const format = adventure === undefined ? mapFormat : closeSpawnZones(mapFormat, loaded.map);
   /*
    * `battle_started` part ICI, au même endroit que le seed (plan 196, décision #857).
    *
@@ -464,6 +466,12 @@ async function mountPlacement(
     format,
     teams: setup.teams,
     autoPlacement: setup.autoPlacement,
+    ...(adventure === undefined
+      ? {}
+      : {
+          arrangeAutoPlacements: (placements, teamIndexOf) =>
+            placeTrainersAtRear(placements, adventure.trainerIds, format, loaded.map, teamIndexOf),
+        }),
     /*
      * Le seed est tiré ICI, avant le placement, et le combat reprendra celui-là.
      *

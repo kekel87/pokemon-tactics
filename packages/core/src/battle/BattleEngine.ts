@@ -520,7 +520,7 @@ export class BattleEngine {
       targetPosition ?? defender.position,
     );
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
-    return estimateDamage(
+    const estimate = estimateDamage(
       attacker,
       defender,
       move,
@@ -547,6 +547,12 @@ export class BattleEngine {
         postRollMultiplier: damageContext.postRollMultiplier,
       },
     );
+    // Un dresseur perd un point par coup qui porte, quel que soit le move (plan 255) : l'aperçu et
+    // l'IA lisent ce qu'il perd vraiment, sinon chaque coup leur paraît un K.O.
+    if (defender.isTrainer === true && estimate.max > 0) {
+      return { ...estimate, min: 1, max: 1 };
+    }
+    return estimate;
   }
 
   /**
