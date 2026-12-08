@@ -125,6 +125,12 @@ Michaël ».
       au lieu des sept tables parallèles du contexte de combat.
     - **L'usage d'un objet en donnée** (`usage: { in, target }`), au lieu de quatre `switch` sur
       `effect.kind` (core, orchestrateur, panneaux, texte).
+19. Peaufinage visuel (mesuré en 568 × 320, 1280 × 800 et 2560 × 1440, rien ne déborde) :
+    - le Pokédex n'a pas d'icône dans le Sac (aucune dans PokeAPI) ; sa ligne garde la place, alignée.
+      À dessiner, ou à prendre sur un autre objet (Holo-Lanceur) ;
+    - en 2560 px, l'en-tête et la légende de la carte restent petits, les panneaux sont à l'échelle de
+      l'écran : un cran de `--wm-scale` de plus au-delà de 1920 px est à essayer à l'œil ;
+    - les nombres du script suivent la langue (« 15 000 ₽ ») ; les CS partagent une seule icône.
 
 ## À recetter
 

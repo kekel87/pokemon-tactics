@@ -170,7 +170,7 @@ export class AdventurePanels {
       if (save.keyItems.length > 0) {
         nodes.push(this.subtitle(story("panel.keyItems")));
         for (const key of save.keyItems) {
-          nodes.push(iconRow(key, itemName(key), "", []));
+          nodes.push(iconRow(keyItemIcon(key), itemName(key), "", []));
         }
       }
       nodes.push(this.subtitle(story("panel.badgeCase")));
@@ -405,6 +405,11 @@ function itemRow(
   );
 }
 
+/** L'icône d'un objet rare : toutes les CS partagent la même disquette. */
+function keyItemIcon(key: string): string {
+  return key.startsWith("hm-") ? "hm" : key;
+}
+
 function iconRow(
   iconId: string,
   label: string,
@@ -417,7 +422,8 @@ function iconRow(
   icon.alt = "";
   const url = adventureItemIcons.url(iconId);
   if (url === null) {
-    icon.hidden = true;
+    // La place de l'icône reste réservée : les libellés restent alignés.
+    icon.dataset.missing = "";
   } else {
     icon.src = url;
   }

@@ -308,6 +308,10 @@
     padding: var(--spacing-xxs) 0;
     border-block-end: 1px solid var(--color-border-surface);
 
+    & img[data-missing] {
+      visibility: hidden;
+    }
+
     & img {
       inline-size: 40px;
       block-size: 40px;

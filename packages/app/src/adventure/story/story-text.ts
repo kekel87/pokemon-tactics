@@ -534,7 +534,13 @@ export function story(key: StoryKey, params: Record<string, string | number> = {
     (language === Language.Spanish ? ES[key] : undefined) ??
     EN[key] ??
     FR[key];
-  return template.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match));
+  // Les nombres suivent la langue : « 15 000 ₽ », « 15,000 ₽ ».
+  const format = (value: string | number): string =>
+    typeof value === "number" ? value.toLocaleString(language) : value;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = params[name];
+    return value === undefined ? match : format(value);
+  });
 }
 
 function isStoryKey(key: string): key is StoryKey {
