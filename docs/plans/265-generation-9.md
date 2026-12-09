@@ -466,3 +466,4 @@ talents et objets connus). Port du worktree : 5219.
   Caudale et Collab en marqueurs. 5 tests de plus dans `plan-265-talents.integration.test.ts`.
 - Lot F : Énergie Booster (lue par `paradox-boost`). Les 5 autres objets attendent (« À valider », point 8).
   `sprites.bin` inchangé (227,5 Mo). `/ci-gate fast` vert : 6235 unitaires, 930 intégration.
+- Fin de la 9G (hors C2 et E) : `/ci-gate full` vert : 6235 unitaires, 930 intégration, 23 scénarios, 675 e2e.
