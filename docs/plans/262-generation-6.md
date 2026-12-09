@@ -268,35 +268,48 @@ Hors périmètre, non comptés : Téra Explosion (44 esp.) ; 28 méga-gemmes.
 
 ## À valider par Michaël
 
-Choix non évidents faits en autonomie, à confirmer ou corriger à la recette.
+Questions fermées, chacune avec son défaut : répondre « ok » les prend toutes, sinon donner le numéro.
 
-1. **Espèce sans sprite PMDCollab, absente du roster** : Némélios. Défaut retenu : hors du jeu jusqu'à ce
-   que PMDCollab la publie ; Hélionceau, sa pré-évolution, est jouable.
-2. **Auras (Xerneas, Yveltal, Zygarde)** : Aura Féérique et Aura Ténébreuse agissent sur tout le terrain,
-   comme dans le canon (×4/3 sur toutes les capacités Fée ou Ténèbres, alliés comme adversaires) ; Aura
-   Inversée, n'importe où sur le terrain, les passe à ×3/4. Alternative : un rayon, comme les autres auras.
-3. **Voiles (Flora-Voile, Gluco-Voile, Aroma-Voile)** : « l'équipe du porteur » devient « le porteur et
-   ses alliés à 2 cases ou moins », comme Garde Amie et Victorieux. Brise Moule et ses variantes passent
-   à travers.
-4. **Bajoues** : le soin d'un tiers des PV s'ajoute à la fin de l'action où la baie est mangée (le journal
-   l'affiche après les dégâts), pas au moment exact où la baie agit.
-5. **Ailes Bourrasque** : la priorité +1 du canon devient un coût en temps de charge ×0,75 sur les
-   capacités Vol, PV au maximum, comme Farceur. Le coût se calcule au moment de la facturation : une
-   capacité Vol avec recul (Rapace) perd le bonus si le recul arrive avant.
-6. **Peau Gelée, Peau Féérique** : capacités Normal converties, puissance ×1,2 (règle 7G et suivantes).
-7. **Sans effet pour l'instant** : Déclic Tactique (la forme Assaut d'Exagide est au lot E) et Symbiose
-   (donner son objet à un allié qui vient d'utiliser le sien n'est pas modélisé).
-8. **Toison Herbue** : sur une case de Champ Herbu (le terrain est posé case par case), sans exiger que le
-   porteur touche le sol.
-9. **Portées du lot C1** : Tapotige au contact ; Force Chtonienne en cône de 3 (comme Lame Pangéenne) ;
-   Jet de Vapeur à 3 cases (comme Ébullition) ; Mort'Ailes à 4 cases (canon « n'importe quelle cible »),
-   draine les 3/4 des dégâts.
+1. **Némélios**, sans sprite PMDCollab : le laisser hors du jeu jusqu'à sa publication ? Défaut : oui,
+   Hélionceau reste jouable.
+2. **Auras** (Xerneas, Yveltal, Zygarde) : sur tout le terrain comme le canon (×4/3, alliés comme
+   adversaires ; Aura Inversée les passe à ×3/4). Garder plutôt qu'un rayon comme les autres auras ?
+   Défaut : oui, ce sont des légendaires qui pèsent sur tout le combat.
+3. **Voiles** (Flora-Voile, Gluco-Voile, Aroma-Voile) : le porteur et ses alliés à 2 cases ou moins,
+   traversés par Brise Moule. Garder ? Défaut : oui, même rayon que Garde Amie et Victorieux.
+4. **Bajoues** : le soin d'un tiers des PV s'ajoute à la fin de l'action où la baie est mangée. Garder ?
+   Défaut : oui, seul l'ordre du journal change.
+5. **Ailes Bourrasque** : la priorité +1 devient un coût CT ×0,75 sur les capacités Vol à PV pleins, comme
+   Farceur ; une capacité Vol avec recul (Rapace) perd le bonus si le recul arrive avant la facturation.
+   Garder ? Défaut : oui.
+6. **Peau Gelée, Peau Féérique** : capacités Normal converties, ×1,2 (règle 7G+). Garder ? Défaut : oui.
+7. **Déclic Tactique et Symbiose** : sans effet pour l'instant (forme Assaut au lot E, don d'objet non
+   modélisé). Garder ainsi ? Défaut : oui.
+8. **Toison Herbue** : sur une case de Champ Herbu, sans exiger que le porteur touche le sol. Garder ?
+   Défaut : oui, le terrain est posé case par case.
+9. **Portées du lot C1** : Tapotige au contact, Force Chtonienne en cône de 3, Jet de Vapeur à 3 cases,
+   Mort'Ailes à 4 cases avec drain des 3/4. Garder ? Défaut : oui.
 
 ## À recetter
 
 Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées). Port
 du worktree : 5243. Les talents d'un autre emplacement (lot D) se testent en sandbox (`playerAbility`,
 `dummyAbility`).
+
+### Cahier de ce soir (5 scénarios)
+
+Les plus risqués ; les scénarios par lot, plus bas, restent en option.
+
+1. Sprites de Kalos : Amphinobi contre Blindépique, attente, marche et attaques animées.
+   `pnpm dev:sandbox '{"pokemon":"greninja","moves":["surf","dark-pulse"],"dummyPokemon":"chesnaught"}'`
+2. Auras (question 2) : Pouvoir Lunaire de Xerneas à ×4/3, ramené à ×3/4 par Aura Inversée de Zygarde en face.
+   `pnpm dev:sandbox '{"pokemon":"xerneas","moves":["moonblast"],"dummyPokemon":"zygarde"}'`
+3. Ailes Bourrasque (question 5) : à PV pleins, Flambusard rejoue plus vite après Rapace (frise).
+   `pnpm dev:sandbox '{"pokemon":"talonflame","moves":["brave-bird","flare-blitz"],"playerAbility":"gale-wings","dummyPokemon":"dummy"}'`
+4. Bajoues (question 4) : Dedenne à 40 % mange la Baie Oran du mannequin avec Piqûre et récupère un tiers de PV en plus.
+   `pnpm dev:sandbox '{"pokemon":"dedenne","moves":["bug-bite"],"hp":40,"dummyPokemon":"dummy","dummyHeldItem":"oran-berry"}'`
+5. Gluco-Voile (question 3) : Spore de Chapignon sur Cupcanaille échoue (journal).
+   `pnpm dev:sandbox '{"pokemon":"breloom","moves":["spore"],"dummyPokemon":"slurpuff"}'`
 
 ### Lot A (71 espèces)
 
