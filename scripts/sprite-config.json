@@ -3626,6 +3626,222 @@
     {
       "number": "0905",
       "name": "enamorus"
+    },
+    {
+      "number": "0906",
+      "name": "sprigatito"
+    },
+    {
+      "number": "0907",
+      "name": "floragato"
+    },
+    {
+      "number": "0908",
+      "name": "meowscarada"
+    },
+    {
+      "number": "0909",
+      "name": "fuecoco"
+    },
+    {
+      "number": "0910",
+      "name": "crocalor"
+    },
+    {
+      "number": "0911",
+      "name": "skeledirge"
+    },
+    {
+      "number": "0912",
+      "name": "quaxly"
+    },
+    {
+      "number": "0913",
+      "name": "quaxwell"
+    },
+    {
+      "number": "0914",
+      "name": "quaquaval"
+    },
+    {
+      "number": "0915",
+      "name": "lechonk"
+    },
+    {
+      "number": "0917",
+      "name": "tarountula"
+    },
+    {
+      "number": "0918",
+      "name": "spidops"
+    },
+    {
+      "number": "0919",
+      "name": "nymble"
+    },
+    {
+      "number": "0920",
+      "name": "lokix"
+    },
+    {
+      "number": "0921",
+      "name": "pawmi"
+    },
+    {
+      "number": "0922",
+      "name": "pawmo"
+    },
+    {
+      "number": "0923",
+      "name": "pawmot"
+    },
+    {
+      "number": "0924",
+      "name": "tandemaus"
+    },
+    {
+      "number": "0925",
+      "name": "maushold"
+    },
+    {
+      "number": "0926",
+      "name": "fidough"
+    },
+    {
+      "number": "0928",
+      "name": "smoliv"
+    },
+    {
+      "number": "0929",
+      "name": "dolliv"
+    },
+    {
+      "number": "0935",
+      "name": "charcadet"
+    },
+    {
+      "number": "0936",
+      "name": "armarouge"
+    },
+    {
+      "number": "0937",
+      "name": "ceruledge"
+    },
+    {
+      "number": "0938",
+      "name": "tadbulb"
+    },
+    {
+      "number": "0945",
+      "name": "grafaiai"
+    },
+    {
+      "number": "0946",
+      "name": "bramblin"
+    },
+    {
+      "number": "0951",
+      "name": "capsakid"
+    },
+    {
+      "number": "0952",
+      "name": "scovillain"
+    },
+    {
+      "number": "0953",
+      "name": "rellor"
+    },
+    {
+      "number": "0955",
+      "name": "flittle"
+    },
+    {
+      "number": "0957",
+      "name": "tinkatink"
+    },
+    {
+      "number": "0958",
+      "name": "tinkatuff"
+    },
+    {
+      "number": "0959",
+      "name": "tinkaton"
+    },
+    {
+      "number": "0960",
+      "name": "wiglett"
+    },
+    {
+      "number": "0961",
+      "name": "wugtrio"
+    },
+    {
+      "number": "0962",
+      "name": "bombirdier"
+    },
+    {
+      "number": "0963",
+      "name": "finizen"
+    },
+    {
+      "number": "0965",
+      "name": "varoom"
+    },
+    {
+      "number": "0966",
+      "name": "revavroom"
+    },
+    {
+      "number": "0967",
+      "name": "cyclizar"
+    },
+    {
+      "number": "0971",
+      "name": "greavard"
+    },
+    {
+      "number": "0972",
+      "name": "houndstone"
+    },
+    {
+      "number": "0974",
+      "name": "cetoddle"
+    },
+    {
+      "number": "0975",
+      "name": "cetitan"
+    },
+    {
+      "number": "0976",
+      "name": "veluza"
+    },
+    {
+      "number": "0977",
+      "name": "dondozo"
+    },
+    {
+      "number": "0979",
+      "name": "annihilape"
+    },
+    {
+      "number": "0980",
+      "name": "clodsire"
+    },
+    {
+      "number": "0982",
+      "name": "dudunsparce"
+    },
+    {
+      "number": "0983",
+      "name": "kingambit"
+    },
+    {
+      "number": "1017",
+      "name": "ogerpon"
+    },
+    {
+      "number": "1018",
+      "name": "archaludon"
     }
   ],
   "animations": [
