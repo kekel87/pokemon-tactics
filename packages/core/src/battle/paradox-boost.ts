@@ -27,7 +27,7 @@ const BOOSTABLE_STATS = [
  * battle stats are read here, after the roll, because the damage calc has no `state`; a Speed peak
  * gives nothing.
  */
-export function paradoxBoostedStat(
+function paradoxBoostedStat(
   state: BattleState,
   pokemon: PokemonInstance,
 ): (typeof BOOSTABLE_STATS)[number] | undefined {

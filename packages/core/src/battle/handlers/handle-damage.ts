@@ -175,7 +175,7 @@ function dealSingleHit(
     ruinMultiplier(context.state, context.attacker, target, resolvedMove) *
     supremeOverlordMultiplier(context.state, context.attacker, resolvedMove);
   if (fieldStat !== 1 && damage > 0) {
-    damage = Math.floor(damage * fieldStat);
+    damage = Math.max(1, Math.floor(damage * fieldStat));
   }
 
   // Cercle d'Énergie, Boost Acier: an ally's ability boosts the move, same post-roll seat.

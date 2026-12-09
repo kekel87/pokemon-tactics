@@ -8,8 +8,14 @@ import { effectiveAbilityId } from "./effective-ability";
 const RUIN_MULTIPLIER = 0.75;
 const RUIN_RADIUS = 2;
 
-/** Whether a living holder of `abilityId`, other than `pokemon`, stands within r2 of it. */
+/**
+ * Whether a living holder of `abilityId`, other than `pokemon`, stands within r2 of it. A holder of
+ * the same Fléau is immune to it (Showdown).
+ */
 function ruinCovers(state: BattleState, pokemon: PokemonInstance, abilityId: string): boolean {
+  if (effectiveAbilityId(pokemon) === abilityId) {
+    return false;
+  }
   for (const holder of state.pokemon.values()) {
     if (
       holder.id !== pokemon.id &&

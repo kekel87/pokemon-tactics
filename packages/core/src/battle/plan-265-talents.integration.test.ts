@@ -160,6 +160,20 @@ describe("Fléaux", () => {
 
     expect(attack({}, {}, "tackle", { extra: [ruin] }).damage).toBeCloseTo(plain * 0.75, -0.5);
   });
+
+  it("spares an attacker that holds the same Fléau", () => {
+    const plain = attack({ abilityId: "tablets-of-ruin" }, {}, "tackle").damage;
+    const ruin = MockPokemon.fresh(MockPokemon.base, {
+      id: "ruin",
+      playerId: PlayerId.Player2,
+      position: { x: 2, y: 4 },
+      abilityId: "tablets-of-ruin",
+    });
+
+    expect(
+      attack({ abilityId: "tablets-of-ruin" }, {}, "tackle", { extra: [ruin] }).damage,
+    ).toBeCloseTo(plain, -0.5);
+  });
 });
 
 describe("Chaîne Toxique (toxic-chain)", () => {

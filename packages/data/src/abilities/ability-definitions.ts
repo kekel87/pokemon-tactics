@@ -3761,7 +3761,7 @@ const lingeringAroma: AbilityHandler = {
     if (
       context.move.flags?.contact !== true ||
       context.contactNullified ||
-      context.attacker.id === context.self.id ||
+      context.attacker.currentHp <= 0 ||
       effectiveAbilityId(context.attacker) === "lingering-aroma"
     ) {
       return [];
