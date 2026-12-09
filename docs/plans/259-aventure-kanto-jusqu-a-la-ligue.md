@@ -152,7 +152,17 @@ Serveur de dev sur le port du worktree (5222). Chaque scénario part d'une sauve
 remplace celle du navigateur : fenêtre privée si une vraie partie est en cours. Menu d'un lieu : clic
 droit ou Tab. Un premier Entrée affiche tout le texte d'un dialogue, un second le ferme.
 
-Dans l'ordre de l'histoire, 15 scénarios :
+En premier, hors du jeu :
+
+0. **Tous les dresseurs d'un coup** : ouvrir
+   `assets-src/references/aventure/planche-dresseurs.html` (dans le dépôt principal, non suivi). Une
+   ligne par personnage : nom, rôle, buste, sprite de grille, lieux. ✗ marque les 30 sprites à
+   fabriquer par `/dresseur` : Blue (son sprite reprend la chemise de Pierre, son buste est le bon),
+   Giovanni (sprite du sbire), les champions et le Conseil sans sprite à eux (Koga, Auguste, Olga,
+   Aldo, Agatha, Peter) et 22 classes de route. Dire lesquels refaire et dans quel ordre ; rien ne
+   part sans ton accord.
+
+Puis dans l'ordre de l'histoire, 14 scénarios :
 
 1. **Colis et quêtes** (`apres-labo`) : un « ! » au-dessus de Jadielle ; Jadielle, Boutique : le vendeur
    donne le colis ; le « ! » passe à Bourg Palette ; action « Labo » : Chen le prend. Regarder : le
@@ -189,9 +199,8 @@ Dans l'ordre de l'histoire, 15 scénarios :
 13. **Ligue** (`ligue`) : « Ligue Pokémon » : Olga, Aldo, Agatha, Peter, Blue ; perdre un combat fait
     tout recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
 14. **Après la Ligue** (`apres-ligue`) : Caverne Azurée, Mewtwo niveau 70, une seule chance ; Mew au
-    Manoir Pokémon ; un des trois oiseaux (Îles Écume, Centrale ou Route Victoire).
-15. **Revanches** (`apres-ligue`) : Route 24, menu du lieu : « Revanche : <dresseur> » ; Pokémon de
-    niveau 40 et plus ; la récompense est payée à chaque victoire, la revanche reste proposée.
+    Manoir Pokémon ; un des trois oiseaux (Îles Écume, Centrale ou Route Victoire) ; Route 24, menu du
+    lieu : « Revanche : <dresseur> », Pokémon de niveau 40 et plus, récompense payée à chaque victoire.
 
 En option, si le temps reste :
 
