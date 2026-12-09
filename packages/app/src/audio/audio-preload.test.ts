@@ -4,6 +4,10 @@ import { AUDIO_LOAD_CAP_MS, battleAudioReady, menuAudioReady } from "./audio-pre
 import { preloadMusic } from "./music-player";
 import { soundBundleReady } from "./sound-bank";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../settings", () => ({ getSettings: () => ({ menuMusicId: "rs-center" }) }));
 vi.mock("./audio-player", () => ({
   MusicBus: { Battle: "battle", Menu: "menu" },

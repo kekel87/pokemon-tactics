@@ -35,7 +35,9 @@ function drawIds(nextTrack: ReturnType<typeof createMedleyOrder>, count: number)
   return Array.from({ length: count }, () => nextTrack()?.id ?? "<none>");
 }
 
-vi.mock("@pokemon-tactic/network", () => ({ RANDOM_MUSIC_ID: "random" }));
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 afterEach(() => {
   vi.restoreAllMocks();

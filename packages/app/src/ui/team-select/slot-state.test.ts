@@ -9,6 +9,10 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { generateRandomTeamSlots } from "../../team/team-generator";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../../team/team-storage", () => ({ loadTeam: () => null }));
 vi.mock("../../team/last-selection", () => ({
   loadLastSelection: () => [],

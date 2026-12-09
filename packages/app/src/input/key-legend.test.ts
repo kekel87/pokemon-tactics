@@ -5,6 +5,11 @@ import { cameraKeyLabels, resolveKeyLabels } from "./key-legend.js";
 import { LogicalAction } from "./logical-action.js";
 
 const language = vi.hoisted(() => ({ current: "fr" as Language }));
+
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../i18n/index.js", () => ({
   getLanguage: () => language.current,
 }));

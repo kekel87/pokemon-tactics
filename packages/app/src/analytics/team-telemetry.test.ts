@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { aiTeamsOf, healthRatiosBySide, soleLocalSide, trackedSourcesOf } from "./team-telemetry";
 import { TeamSource, type TelemetryTeam } from "./telemetry";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../i18n", () => ({ getLanguage: () => "fr", t: (key: string) => key }));
 
 /**

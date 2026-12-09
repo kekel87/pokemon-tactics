@@ -5,6 +5,10 @@ import type { FakeDataConnection } from "./testing/fake-peerjs.js";
 import { fakePeerjs } from "./testing/fake-peerjs.js";
 import { ChannelHealth, type NetworkChannel } from "./transport.js";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /** Pourquoi la bibliothèque est remplacée plutôt qu'injectée : voir `testing/fake-peerjs.ts`. */
 vi.mock("peerjs", async () => {
   const { FakePeer } = await import("./testing/fake-peerjs.js");

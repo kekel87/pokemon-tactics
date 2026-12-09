@@ -5,6 +5,10 @@ import { type CombatVoices, createCombatVoices } from "./combat-voices";
 
 const bank = vi.hoisted(() => ({ durations: {} as Record<string, number> }));
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("./audio-player", () => ({
   playSound: vi.fn(() => ({ stop: vi.fn() })),
 }));

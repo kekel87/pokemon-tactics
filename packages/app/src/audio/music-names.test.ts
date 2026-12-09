@@ -5,7 +5,10 @@ import { musicDisplayName } from "./music-names";
 import { BATTLE_MUSIC_TRACKS, MENU_MUSIC_TRACKS } from "./music-track-table";
 import { MEDLEY_MUSIC_ID, RANDOM_MUSIC_ID } from "./music-tracks";
 
-vi.mock("@pokemon-tactic/network", () => ({ RANDOM_MUSIC_ID: "random" }));
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../i18n", () => ({ t: (key: string) => `t(${key})` }));
 
 describe("musicDisplayName", () => {

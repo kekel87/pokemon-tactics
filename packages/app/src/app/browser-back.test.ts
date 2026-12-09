@@ -8,6 +8,11 @@ const { getInputSystem, closeOpenModal } = vi.hoisted(() => ({
   /** Rend « il y avait une modale à fermer » — donc `false` par défaut : aucune modale ouverte. */
   closeOpenModal: vi.fn(() => false),
 }));
+
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../input/input-system", () => ({ getInputSystem }));
 vi.mock("../input/focus-navigation", () => ({ closeOpenModal }));
 

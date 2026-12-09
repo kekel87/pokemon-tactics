@@ -35,6 +35,10 @@ const bank = vi.hoisted(() => ({
 
 const voices = vi.hoisted(() => ({ play: vi.fn(), dispose: vi.fn() }));
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("./audio-player", () => ({
   initAudio: vi.fn(),
   setAudioVolumes: vi.fn(),
