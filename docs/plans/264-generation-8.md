@@ -356,6 +356,9 @@ Questions fermées, chacune avec son défaut : répondre « ok » les prend tout
    à 2 cases, le canon d'Éthernatos en rayon de 5. Garder ? Défaut : oui.
 7. **Effilochage et Flora-Voile** : corrigé pendant la revue (Effilochage respecte Flora-Voile), ligne
    retirée du registre différé. Rien à décider.
+8. **Cercle d'Énergie et Boost Acier** (revue de code) : un seul bonus même avec deux porteurs, comme
+   Batterie ; Showdown cumule un bonus par porteur. Garder un seul bonus ? Défaut : oui, plus lisible sur
+   la grille.
 
 ## À recetter
 
