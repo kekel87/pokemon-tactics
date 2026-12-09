@@ -325,29 +325,42 @@ Hors périmètre, non comptés : Téra Explosion (50 esp.) ; 19 méga-gemmes.
 
 ## À valider par Michaël
 
-1. Espèces sans sprite PMDCollab, absentes du roster : Piclairon, Lampignon, Gouroutan (lot A), Argouste
-   (lot B). Défaut : les laisser absentes, comme Némélios en 6G.
-2. Hors périmètre, comme demandé : capacités Z, formes spéciales des Ultra-Chimères et de Necrozma,
-   Totems. Cosmog (2 capacités) et Cosmovum (3) restent sous le seuil de 4 (lot E, non fait).
-3. Talents sans effet (marqueurs, description « Sans effet pour l'instant ») : Banc (forme Banc de
-   Froussardine), Système Alpha (type de Silvallié), Escampette et Repli Tactique (changement de Pokémon),
-   Filature (frappe un Pokémon qui entre), Danseuse et Receveur (copie), Corps Coloré et Prestance Royale
-   (priorité, absente du jeu). Défaut : marqueurs, à revoir avec les formes (lot E).
-4. Lectures tactiques choisies : Batterie et les auras de Plus à 2 cases ; Animacœur à chaque K.O. du
-   terrain ; Créa-* posent le champ autour du porteur au début du combat, même zone que la capacité ;
-   Fantômasque suit la règle 8G (1/8 des PV) ; Prioguérison devient un temps de charge ×0,5 des soins ;
-   Bouclier-Carcan garde seulement l'immunité au-dessus de la moitié des PV (pas de forme Noyau).
-   Défaut : garder ces lectures.
-5. Objets : seul l'Orbe Frousse est codé. Les 4 Nectars (formes de Plumeline) et les 17 ROM (type de
-   Silvallié et de Multi-Attaque) dépendent de formes ou d'une capacité absentes : non ajoutés. Défaut :
-   les faire avec le lot E.
-6. Capacités : Ire de la Nature à portée 3 (canon : moitié des PV) ; Vibrécaille en cône de 2 ;
-   Canon Floral et Laser Prisme en rayon de 5. Défaut : garder.
+Questions fermées, chacune avec son défaut : répondre « ok » les prend toutes, sinon donner le numéro.
+
+1. **Espèces sans sprite PMDCollab** (Piclairon, Lampignon, Gouroutan, Argouste) : les laisser hors du jeu
+   comme Némélios en 6G ? Défaut : oui.
+2. **Hors périmètre** : capacités Z, formes spéciales des Ultra-Chimères et de Necrozma, Totems ; Cosmog
+   (2 capacités) et Cosmovum (3) restent sous le seuil de 4 (lot E). Garder ainsi ? Défaut : oui.
+3. **Talents sans effet pour l'instant** : Banc, Système Alpha, Escampette, Repli Tactique, Filature,
+   Danseuse, Receveur, Corps Coloré, Prestance Royale (formes, changement de Pokémon, copie ou priorité
+   absents). Les garder en marqueurs jusqu'au lot E ? Défaut : oui.
+4. **Lectures tactiques** : Batterie à 2 cases ; Animacœur à chaque K.O. du terrain ; Créa-* posent leur
+   champ autour du porteur au début du combat ; Fantômasque à 1/8 des PV (règle 8G) ; Prioguérison en CT
+   ×0,5 des soins ; Bouclier-Carcan réduit à l'immunité au-dessus de la moitié des PV. Garder ? Défaut : oui.
+5. **Objets** : seul l'Orbe Frousse est codé ; Nectars et ROM attendent les formes ou Multi-Attaque.
+   Les faire avec le lot E ? Défaut : oui.
+6. **Capacités** : Ire de la Nature à portée 3 (moitié des PV), Vibrécaille en cône de 2, Canon Floral et
+   Laser Prisme en rayon de 5. Garder ? Défaut : oui.
 
 ## À recetter
 
 Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
 talents et objets connus). Port du worktree : 5231.
+
+### Cahier de ce soir (5 scénarios)
+
+Les plus risqués ; les scénarios par lot, plus bas, restent en option.
+
+1. Sprites d'Alola : Archéduc contre Félinferno, attente, marche et attaques animées.
+   `pnpm dev:sandbox '{"pokemon":"decidueye","moves":["leaf-blade","shadow-ball"],"dummyPokemon":"incineroar"}'`
+2. Fantômasque (question 4) : le premier coup sur Mimiqui ne lui coûte que 1/8 de ses PV, le second porte.
+   `pnpm dev:sandbox '{"pokemon":"incineroar","moves":["tackle"],"dummyPokemon":"mimikyu"}'`
+3. Créa-Élec (question 4) : au début du combat, Champ Électrifié autour de Tokorico.
+   `pnpm dev:sandbox '{"pokemon":"tapu-koko","moves":["thunderbolt"],"dummyPokemon":"dummy"}'`
+4. Bouclier-Carcan (question 4) : Météno à 40 %, Spore réussit ; sans `"dummyHp"`, à PV pleins, elle échoue.
+   `pnpm dev:sandbox '{"pokemon":"breloom","moves":["spore"],"dummyPokemon":"minior","dummyHp":40}'`
+5. Ire de la Nature (question 6) : à 3 cases, la cible perd la moitié de ses PV.
+   `pnpm dev:sandbox '{"pokemon":"tapu-koko","moves":["natures-madness"],"dummyPokemon":"dummy"}'`
 
 ### Lot A (38 espèces)
 
