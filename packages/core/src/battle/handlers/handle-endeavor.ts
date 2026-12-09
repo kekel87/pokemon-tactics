@@ -19,7 +19,7 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (target.isTrainer !== true && target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
-  const damage = trainerDamage(target, target.currentHp - caster.currentHp);
+  const damage = trainerDamage(target, Math.max(1, target.currentHp - caster.currentHp));
   target.currentHp -= damage;
   return [
     {
