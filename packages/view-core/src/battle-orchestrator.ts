@@ -2,6 +2,7 @@ import {
   type Action,
   ActionKind,
   ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
   type BattleEngine,
   type BattleEvent,
   BattleEventType,
@@ -119,6 +120,7 @@ import type {
   BoardDamageEstimate,
   BoardView,
   DirectionPickerHandle,
+  ItemBlockedReason,
   ItemSubmenuEntryView,
   PresentationContext,
   RemoteActionEnvelope,
@@ -153,6 +155,7 @@ export type {
   ConnectionNoticeView,
   DirectionPickerCallbacks,
   DirectionPickerHandle,
+  ItemBlockedReason,
   ItemSubmenuEntryView,
   ItemSubmenuView,
   RemoteActionEnvelope,
@@ -326,13 +329,12 @@ function itemFamily(itemId: string): TrainerItemFamily | null {
   }
   const kind = ADVENTURE_ITEMS[itemId].effect.kind;
   // Une pierre ou le Fil de Liaison ne servent pas en combat.
-  if (kind === "evolve") {
+  if (kind === AdventureItemEffectKind.Evolve) {
     return null;
   }
-  return kind === "ball" ? "ball" : "item";
+  return kind === AdventureItemEffectKind.Ball ? "ball" : "item";
 }
 
-/** Durée d'une secousse de ball : le sprite clignote une fois par secousse (plan 255). */
 /** Le temps entre deux secousses de la ball posée (plan 258). */
 const BALL_SHAKE_PAUSE_MS = 280;
 
@@ -1575,10 +1577,16 @@ export class BattleOrchestrator {
       if ((count ?? 0) <= 0 || itemFamily(itemId) !== family) {
         continue;
       }
+      if (!isAdventureItemId(itemId)) {
+        continue;
+      }
+      const usable = this.itemActions(family, itemId).length > 0;
       items.push({
         itemId,
         count: count ?? 0,
-        usable: this.itemActions(family, itemId).length > 0,
+        effect: ADVENTURE_ITEMS[itemId].effect,
+        usable,
+        ...(usable ? {} : { blocked: this.itemBlockedReason(active, itemId) }),
       });
     }
     this.chrome.showItemSubmenu({
@@ -1588,6 +1596,34 @@ export class BattleOrchestrator {
       onCancel: () => this.enterActionMenu(),
     });
     return true;
+  }
+
+  /**
+   * Pourquoi un objet du sac ne sert pas ce tour-ci : quelqu'un en aurait l'usage mais trop loin du
+   * dresseur, ou personne n'en a besoin (tous les PV pleins, aucun empoisonné, aucun sauvage debout).
+   */
+  private itemBlockedReason(trainer: PokemonInstance, itemId: AdventureItemId): ItemBlockedReason {
+    const effect = ADVENTURE_ITEMS[itemId].effect;
+    const wildPlayerIds = this.state.adventure?.wildPlayerIds ?? [];
+    const wanted = [...this.state.pokemon.values()].some((pokemon) => {
+      if (pokemon.currentHp <= 0 || pokemon.isTrainer === true) {
+        return false;
+      }
+      if (effect.kind === AdventureItemEffectKind.Ball) {
+        return wildPlayerIds.includes(pokemon.playerId);
+      }
+      if (pokemon.playerId !== trainer.playerId) {
+        return false;
+      }
+      if (effect.kind === AdventureItemEffectKind.Heal) {
+        return pokemon.currentHp < pokemon.maxHp;
+      }
+      return (
+        effect.kind === AdventureItemEffectKind.Cure &&
+        pokemon.statusEffects.some((status) => effect.statuses.includes(status.type))
+      );
+    });
+    return wanted ? "range" : "need";
   }
 
   /** Les cases des cibles légales de l'objet, entourées ; le clic sur l'une passe à la confirmation. */
@@ -2896,6 +2932,8 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
+        // Le soin brille sur l'allié une fois l'objet donné, pas pendant le geste du dresseur.
+        this.playEffectOn(event.targetId, MoveEffectForm.Heal);
         const target = this.state.pokemon.get(event.targetId);
         if (target) {
           this.board.updateHp(event.targetId, target.currentHp, target.maxHp);
@@ -3107,9 +3145,6 @@ export class BattleOrchestrator {
       case BattleEventType.HpRestored:
       case BattleEventType.WishHealed:
         this.playEffectOn(event.pokemonId, MoveEffectForm.Heal);
-        break;
-      case BattleEventType.AdventureItemUsed:
-        this.playEffectOn(event.targetId, MoveEffectForm.Heal);
         break;
       case BattleEventType.DefenseTriggered:
         if (event.blocked) {

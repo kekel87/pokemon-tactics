@@ -2279,8 +2279,28 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     expect(harness.lastActionMenu().trainer?.canThrowBall).toBe(false);
     harness.lastActionMenu().trainer?.onItem();
     expect(harness.lastItemSubmenu().items).toEqual([
-      { itemId: "potion", count: 2, usable: false },
+      {
+        itemId: "potion",
+        count: 2,
+        effect: { kind: "heal", hp: 20 },
+        usable: false,
+        blocked: "need",
+      },
     ]);
+  });
+
+  it("says the potion is out of range when a hurt ally stands too far from the trainer", () => {
+    const harness = trainerSetup([]);
+    harness.state.pokemon.set("far-ally", {
+      ...activePokemon(),
+      id: "far-ally",
+      playerId: "player-1",
+      currentHp: 10,
+      position: { x: 7, y: 7 },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onItem();
+    expect(harness.lastItemSubmenu().items[0]?.blocked).toBe("range");
   });
 
   it("greys Item when the bag holds no healing item", () => {
@@ -2298,7 +2318,7 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     harness.lastActionMenu().trainer?.onBall();
     expect(harness.orchestrator.inputContext()).toBe("menu");
     expect(harness.lastItemSubmenu().items).toEqual([
-      { itemId: "poke-ball", count: 3, usable: true },
+      { itemId: "poke-ball", count: 3, effect: { kind: "ball", ballBonus: 1 }, usable: true },
     ]);
     harness.lastItemSubmenu().onSelect("poke-ball");
     expect(harness.outlines.at(-1)).toEqual([WILD_POSITION]);

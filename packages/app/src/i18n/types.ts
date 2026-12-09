@@ -18,6 +18,12 @@ export interface Translations {
   "item.selectTarget": string;
   "ball.selectTarget": string;
   "item.bagEmpty": string;
+  "item.effect.heal": string;
+  "item.effect.cure": string;
+  "item.effect.ball": string;
+  "item.effect.sureCatch": string;
+  "item.blocked.range": string;
+  "item.blocked.need": string;
   "adventureItem.poke-ball": string;
   "adventureItem.great-ball": string;
   "adventureItem.ultra-ball": string;

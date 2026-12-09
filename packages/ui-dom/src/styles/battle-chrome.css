@@ -492,6 +492,40 @@
     }
   }
 
+  /* Objets du sac de l'Aventure (plans 255 et 259) : icône lisible, nom et, dessous, l'effet ou la
+     raison qui le grise. La raison reste lisible sur une ligne grisée. */
+  .bc-item-icon {
+    inline-size: calc(28px * var(--ui-scale));
+    block-size: calc(28px * var(--ui-scale));
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+  }
+
+  .bc-item-label {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    text-align: start;
+  }
+
+  .bc-item-hint {
+    color: var(--color-text-secondary);
+    font-size: 0.8em;
+    &[data-blocked="true"] {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .bc-move-item[data-enabled="false"]:has(.bc-item-hint) {
+    opacity: 1;
+    & .bc-item-icon,
+    & .bc-move-name,
+    & .bc-item-count {
+      opacity: 0.45;
+    }
+  }
+
   /* Quantité d'un objet du sac de l'Aventure (plan 255), à la place du tempo d'une attaque. */
   .bc-item-count {
     flex: 0 0 auto;

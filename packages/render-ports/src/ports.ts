@@ -1,6 +1,7 @@
 import type {
   Action,
   ActionError,
+  AdventureItemEffect,
   BattleEvent,
   Direction,
   MoveDefinition,
@@ -335,10 +336,16 @@ export interface TrainerActionMenuView {
 export type TrainerItemFamily = "item" | "ball";
 
 /** Une ligne du sac : l'objet, sa quantité, et s'il a une cible légale maintenant. */
+/** Pourquoi un objet est grisé : quelqu'un en aurait l'usage mais hors de portée, ou personne n'en a besoin. */
+export type ItemBlockedReason = "range" | "need";
+
 export interface ItemSubmenuEntryView {
   itemId: string;
   count: number;
+  /** Ce que fait l'objet, affiché sous son nom (« Rend 20 PV », « Capture ×1,5 »). */
+  effect: AdventureItemEffect;
   usable: boolean;
+  blocked?: ItemBlockedReason;
 }
 
 export interface ItemSubmenuView {

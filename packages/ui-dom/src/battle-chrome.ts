@@ -1,4 +1,4 @@
-import { CT_TEMPO_MAX } from "@pokemon-tactic/core";
+import { AdventureItemEffectKind, AdventureItemId, CT_TEMPO_MAX } from "@pokemon-tactic/core";
 import { getMoveName, getPokemonName, getTypeName } from "@pokemon-tactic/data";
 import { EliminatedChoice } from "@pokemon-tactic/render-ports";
 import type {
@@ -709,11 +709,29 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     if (url === null) {
       return null;
     }
-    const icon = el("img", "bc-move-type", "item-icon");
+    const icon = el("img", "bc-item-icon", "item-icon");
     icon.alt = "";
     icon.decoding = "async";
     icon.src = url;
     return icon;
+  }
+
+  function itemEffectText(entry: ItemSubmenuEntryView): string {
+    const effect = entry.effect;
+    switch (effect.kind) {
+      case AdventureItemEffectKind.Heal:
+        return config.translate("item.effect.heal", { hp: effect.hp });
+      case AdventureItemEffectKind.Cure:
+        return config.translate("item.effect.cure");
+      case AdventureItemEffectKind.Ball:
+        return entry.itemId === AdventureItemId.MasterBall
+          ? config.translate("item.effect.sureCatch")
+          : config.translate("item.effect.ball", {
+              bonus: effect.ballBonus.toLocaleString(config.getLanguage()),
+            });
+      case AdventureItemEffectKind.Evolve:
+        return "";
+    }
   }
 
   /** Une ligne du sac : icône, nom, quantité ; grisée sans cible légale (modèle : `moveRow`). */
@@ -725,12 +743,21 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     if (!entry.usable) {
       row.setAttribute("aria-disabled", "true");
     }
+    const label = el("span", "bc-item-label");
     const name = el("span", "bc-move-name", "item-name");
     name.textContent = config.translate(`adventureItem.${entry.itemId}`);
+    // Sous le nom : la raison s'il est grisé, sinon ce qu'il fait.
+    const hint = el("small", "bc-item-hint", "item-hint");
+    hint.textContent =
+      entry.blocked === undefined
+        ? itemEffectText(entry)
+        : config.translate(`item.blocked.${entry.blocked}`);
+    hint.dataset.blocked = String(entry.blocked !== undefined);
+    label.append(name, hint);
     const count = el("span", "bc-item-count", "item-count");
     count.textContent = `×${entry.count}`;
     const icon = itemIcon(entry.itemId);
-    row.append(...(icon ? [icon] : []), name, count);
+    row.append(...(icon ? [icon] : []), label, count);
     if (entry.usable) {
       row.addEventListener("click", onSelect);
     }
