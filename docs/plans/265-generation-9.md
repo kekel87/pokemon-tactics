@@ -375,34 +375,52 @@ Hors périmètre, non comptés : 1 méga-gemme.
 
 ## À valider par Michaël
 
-1. Espèces sans sprite PMDCollab, absentes du roster : Tapatoès, Grondogue, Dogrino, Gribouraigne,
-   Virevorreur, Terracruel, Craparoi, Bérasca, Cléopsytra, Flamenroule, Fongus-Furie, Têtes-de-Fer, Mordudor,
-   Chongjian, Baojian, Miraidon, Félicanis, Roc-de-Fer, Chef-de-Fer. Défaut : les laisser absentes, comme en 8G.
-2. Terapagos laissé de côté : son talent et ses formes tiennent à une mécanique hors périmètre. Défaut : absent.
-3. Hors périmètre, comme demandé : formes régionales de Paldea des espèces anciennes (Tauros, Axoloto de
-   Paldea) ; Terraiste entre sans pré-évolution régionale. Lot E (espèces sous le seuil et formes) non fait.
-4. Talents codés dont aucun porteur n'est au roster (faute de sprite) : Bois et Épée du Fléau, Moteur à
-   Hadrons, Courroupace, Chien de Garde, Collab. Défaut : garder le code, testé, prêt pour un sprite futur.
-5. Talents sans effet (marqueurs) : Aux Petits Soins et Supermutation (changement de Pokémon), Commandant
-   (Dondozo), Ruminant (baies), Opportuniste (copie), Force Fongique et Armure Caudale (priorité), Emprise
-   Toxique (confusion sur poison), Collab (stats nulles au début du combat). Défaut : marqueurs.
-6. Lectures tactiques choisies : Fléaux à 2 cases, alliés compris ; Paléosynthèse et Charge Quantique
-   lues après le jet, un pic de Vitesse ne donne rien, et l'Énergie Booster reste active tant qu'elle est
-   tenue (canon : consommée) ; Charge Quantique lit le Champ Électrifié sous la case du porteur ; Moteur à
-   Hadrons sans son bonus d'Atq. Spé. ; Dépôt Toxique pose les Pics Toxik sous l'attaquant ; Nectar Mielleux
-   une fois, aux adversaires adjacents ; Semencier pose le Champ Herbu autour du porteur ; Général Suprême
-   compte les alliés K.O. à chaque coup ; Chien de Garde garde son Atq. +1 même quand l'Intimidation cesse.
-   Défaut : garder ces lectures.
-7. Capacités : Canon Blindé en ligne de 3, Chaîne Malsaine à 2 cases, Chant Flamboyant et Vif Éclair à 3 cases,
-   Danse Aquatique et Poing Sonique en ruée de 2. Défaut : garder.
-8. Objets : Énergie Booster codée. Pas faits : Bouclier Talent (garde à poser dans les 9 changements de
-   talent, échanges compris, à cadrer), Herbe Miroir (aucun crochet « l'adversaire monte une stat »), Masques
-   d'Ogerpon (formes). Défaut : les laisser de côté.
+Questions fermées, chacune avec son défaut : répondre « ok » les prend toutes, sinon donner le numéro.
+
+1. **Espèces sans sprite PMDCollab** (Tapatoès, Grondogue, Dogrino, Gribouraigne, Virevorreur,
+   Terracruel, Craparoi, Bérasca, Cléopsytra, Flamenroule, Fongus-Furie, Têtes-de-Fer, Mordudor,
+   Chongjian, Baojian, Miraidon, Félicanis, Roc-de-Fer, Chef-de-Fer) : les laisser hors du jeu comme en
+   8G ? Défaut : oui.
+2. **Terapagos** : le laisser hors du jeu, son talent et ses formes tenant à une mécanique hors
+   périmètre ? Défaut : oui.
+3. **Formes régionales de Paldea** hors périmètre : Terraiste entre sans pré-évolution régionale, lot E
+   non fait. Garder ainsi ? Défaut : oui.
+4. **Talents sans porteur au roster** (Bois et Épée du Fléau, Moteur à Hadrons, Courroupace, Chien de
+   Garde, Collab) : garder le code testé, prêt pour un sprite futur ? Défaut : oui.
+5. **Talents sans effet pour l'instant** : Aux Petits Soins, Supermutation, Commandant, Ruminant,
+   Opportuniste, Force Fongique, Armure Caudale, Emprise Toxique, Collab. Les garder en marqueurs ?
+   Défaut : oui, chacun attend une brique absente.
+6. **Lectures tactiques** : Fléaux à 2 cases, alliés compris ; Paléosynthèse et Charge Quantique lues
+   après le jet (un pic de Vitesse ne donne rien), Énergie Booster active tant qu'elle est tenue (canon :
+   consommée) ; Charge Quantique lit le Champ Électrifié sous la case du porteur ; Moteur à Hadrons sans
+   bonus d'Atq. Spé. ; Dépôt Toxique pose les Pics Toxik sous l'attaquant ; Nectar Mielleux une fois aux
+   adversaires adjacents ; Semencier pose le Champ Herbu autour du porteur ; Général Suprême recompte les
+   alliés K.O. à chaque coup ; Chien de Garde garde son Atq. +1. Garder ? Défaut : oui.
+7. **Capacités** : Canon Blindé en ligne de 3, Chaîne Malsaine à 2 cases, Chant Flamboyant et Vif Éclair à
+   3 cases, Danse Aquatique et Poing Sonique en ruée de 2. Garder ? Défaut : oui.
+8. **Objets laissés de côté** : Bouclier Talent (garde à poser dans les 9 changements de talent), Herbe
+   Miroir (aucun crochet « l'adversaire monte une stat »), Masques d'Ogerpon (formes). Garder ainsi ?
+   Défaut : oui.
 
 ## À recetter
 
 Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
 talents et objets connus). Port du worktree : 5219.
+
+### Cahier de ce soir (5 scénarios)
+
+Les plus risqués ; les scénarios par lot, plus bas, restent en option.
+
+1. Sprites de Paldea : Miascarade contre Flâmigator, attente, marche et attaque animées.
+   `pnpm dev:sandbox '{"pokemon":"meowscarada","moves":["tackle"],"dummyPokemon":"skeledirge"}'`
+2. Paléosynthèse (question 6) : au soleil, Fort-Ivoire frappe plus fort (prévisionnel comparé sans `"weather"`).
+   `pnpm dev:sandbox '{"pokemon":"great-tusk","moves":["tackle"],"weather":"sun","dummyPokemon":"dummy"}'`
+3. Perles du Fléau (question 6) : Yuyu frappe fort en spécial, Déf. Spé. du mannequin ×0,75.
+   `pnpm dev:sandbox '{"pokemon":"chi-yu","moves":["ember"],"dummyPokemon":"dummy"}'`
+4. Dépôt Toxique (question 6) : Charge sur Floréclat pose des Pics Toxik sous Scalpereur.
+   `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["tackle"],"dummyPokemon":"glimmora"}'`
+5. Corps en Or : Rugissement de Scalpereur sur Gromago est sans effet.
+   `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["growl"],"dummyPokemon":"gholdengo"}'`
 
 ### Lot A (54 espèces)
 
