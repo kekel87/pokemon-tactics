@@ -2542,6 +2542,7 @@ export class BattleEngine {
           typeChart: this.typeChart,
           attackerTypes,
           targetTypesMap,
+          typesOf: (other) => this.effectiveTypesOf(other),
           moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
           targetPosition,
           random: this.random,

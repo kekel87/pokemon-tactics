@@ -111,6 +111,8 @@ interface ProcessContext {
   typeChart: TypeChart;
   attackerTypes: PokemonType[];
   targetTypesMap: Map<string, PokemonType[]>;
+  /** Effective types of any Pokémon on the field, for reactions that reach beyond the targets. */
+  typesOf?: (pokemon: PokemonInstance) => PokemonType[];
   moveTypeOf: (moveId: string) => PokemonType | undefined;
   targetPosition: Position;
   random: RandomFn;

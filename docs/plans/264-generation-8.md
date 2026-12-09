@@ -355,7 +355,7 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
    Pokémon), Maxi Champi (aucun effet tenu). Défaut : les laisser de côté.
 6. Capacités : Draco-Énergie en cône de 2 avec la puissance selon les PV ; Typhon Passionné en cône de 3 ;
    Poudre Magique en cible unique à 2 cases ; le canon d'Éthernatos en rayon de 5. Défaut : garder.
-7. Effilochage ignore Flora-Voile (ligne ajoutée à `.claude/deferred-findings.md`). Défaut : laisser.
+7. Effilochage respecte Flora-Voile (corrigé en ouvrant la 9G, plan 265).
 
 ## À recetter
 

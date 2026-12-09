@@ -98,6 +98,17 @@ describe("Effilochage (cotton-down)", () => {
     expect(state.pokemon.get("foe")?.statStages.speed).toBe(0);
   });
 
+  it("spares a Grass-type Pokémon shielded by an allied Flora-Voile", () => {
+    const { state } = attack(
+      { typeOverride: undefined, definitionId: "bulbasaur" },
+      { abilityId: "cotton-down" },
+      "tackle",
+      [ally("flower-veil", { x: 2, y: 3 })],
+    );
+
+    expect(state.pokemon.get("player")?.statStages.speed).toBe(0);
+  });
+
   it("is stopped by Corps Sain", () => {
     const { state } = attack({ abilityId: "clear-body" }, { abilityId: "cotton-down" }, "tackle");
 

@@ -551,6 +551,7 @@ function dealSingleHit(
       damageDealt: actualDamage,
       abilityRegistry: context.abilityRegistry,
       itemRegistry: context.itemRegistry,
+      typesOf: context.typesOf,
       hpLost,
       wasAtMaxHp,
       isCrit,

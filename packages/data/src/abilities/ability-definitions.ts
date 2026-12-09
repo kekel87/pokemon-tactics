@@ -3303,7 +3303,7 @@ const cottonDown: AbilityHandler = {
           abilityRegistry: context.abilityRegistry,
           itemRegistry: context.itemRegistry,
           target,
-          targetTypes: resolveBaseTypes(target, new Map()),
+          targetTypes: context.typesOf?.(target) ?? [],
           source: self,
           stat: StatName.Speed,
           stages: -1,

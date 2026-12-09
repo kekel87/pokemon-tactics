@@ -34,6 +34,8 @@ export interface AfterDamageContext {
   /** Registries, for a reaction that has to go through other Pokémon's abilities and items (Effilochage). */
   abilityRegistry?: AbilityHandlerRegistry;
   itemRegistry?: HeldItemHandlerRegistry;
+  /** Effective types of any Pokémon on the field (Effilochage reaches beyond the attacker). */
+  typesOf?: (pokemon: PokemonInstance) => PokemonType[];
   /** HP the hit actually took (the damage capped by the HP the holder had left). */
   hpLost: number;
   wasAtMaxHp: boolean;
