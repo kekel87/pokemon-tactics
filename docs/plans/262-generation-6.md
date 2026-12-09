@@ -289,6 +289,9 @@ Questions fermées, chacune avec son défaut : répondre « ok » les prend tout
    Défaut : oui, le terrain est posé case par case.
 9. **Portées du lot C1** : Tapotige au contact, Force Chtonienne en cône de 3, Jet de Vapeur à 3 cases,
    Mort'Ailes à 4 cases avec drain des 3/4. Garder ? Défaut : oui.
+10. **Flora-Voile et statuts** (revue de code) : le talent ne protège ses alliés Plante que des baisses de
+    stats ; Showdown les protège aussi des statuts (sauf Bâillement). Ajouter la protection des statuts ?
+    Défaut : oui, au prochain passage (ligne au registre différé).
 
 ## À recetter
 
