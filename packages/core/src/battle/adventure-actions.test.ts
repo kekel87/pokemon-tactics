@@ -9,7 +9,7 @@ import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { BattleState } from "../types/battle-state";
 import { directionFromTo } from "../utils/direction";
-import { ballCaptureChance } from "./adventure-actions";
+import { ballCaptureChance, countsForSide } from "./adventure-actions";
 import { BattleEngine } from "./BattleEngine";
 
 function buildAdventure(
@@ -180,6 +180,54 @@ describe("trainer on the grid (plan 255)", () => {
     const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
     expect(kinds).not.toContain(ActionKind.ThrowBall);
     expect(kinds).not.toContain(ActionKind.UseItem);
+  });
+});
+
+describe("trainer items, range and need (plan 255)", () => {
+  function itemTargets(engine: BattleEngine): string[] {
+    return engine
+      .getLegalActions(PlayerId.Player1)
+      .flatMap((action) => (action.kind === ActionKind.UseItem ? [action.targetId] : []));
+  }
+
+  it("offers no potion to an ally at full HP", () => {
+    const { engine } = buildAdventure(50, 100);
+    expect(itemTargets(engine)).toEqual([]);
+  });
+
+  it("offers no potion to a hurt ally beyond two tiles", () => {
+    const { engine, state } = buildAdventure(50, 40);
+    const ally = state.pokemon.get("ally");
+    if (ally !== undefined) {
+      ally.position = { x: 0, y: 3 };
+    }
+    expect(itemTargets(engine)).toEqual([]);
+  });
+
+  it("offers an Antidote only to a poisoned ally, and cures it", () => {
+    const { engine, state } = buildAdventure(50, 100);
+    if (state.adventure !== undefined) {
+      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.Antidote]: 1 };
+    }
+    expect(itemTargets(engine)).toEqual([]);
+    const ally = state.pokemon.get("ally");
+    ally?.statusEffects.push({ type: StatusType.Poisoned, remainingTurns: null });
+    expect(itemTargets(engine)).toEqual(["ally"]);
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.Antidote,
+      targetId: "ally",
+    });
+    expect(ally?.statusEffects).toEqual([]);
+  });
+
+  it("counts only standing Pokémon for a side, never its trainer", () => {
+    const { state } = buildAdventure(0, 40);
+    expect(countsForSide(state.pokemon.get("ally") ?? MockPokemon.base)).toBe(true);
+    expect(countsForSide(state.pokemon.get("trainer") ?? MockPokemon.base)).toBe(false);
+    expect(countsForSide(state.pokemon.get("wild") ?? MockPokemon.base)).toBe(false);
   });
 });
 

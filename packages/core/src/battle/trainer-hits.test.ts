@@ -80,6 +80,18 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
   });
 
+  it("loses one hit to Endeavor from a nearly fainted user", () => {
+    const setup = buildTrainerTarget(["endeavor"]);
+    setup.attacker.currentHp = 1;
+    setup.engine.submitAction(PlayerId.Player2, {
+      kind: ActionKind.UseMove,
+      pokemonId: setup.attacker.id,
+      moveId: "endeavor",
+      targetPosition: setup.trainer.position,
+    });
+    expect(setup.trainer.currentHp).toBe(TRAINER_HITS - 1);
+  });
+
   it("loses a single hit to a multi-hit move", () => {
     const { trainer } = useMove(["fury-attack"], "fury-attack");
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
