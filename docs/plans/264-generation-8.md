@@ -142,7 +142,6 @@ Premier tri par gabarit de description : « exprimable » = même effet qu'une c
 
 | Capacité (id) | Esp. | Type | Cat. | Puiss. | Tri | Jumeau ou raison | Effet (référence) |
 |---|---|---|---|---|---|---|---|
-| Téra Explosion (tera-blast) | 64 | Normal | special | 80 | hors périmètre |  | If Terastallized: Phys. if Atk > SpA, type = Tera. |
 | Représailles (payback) | 18 | Ténèbres | physical | 50 | nouvelle |  | Power doubles if the user moves after the target. |
 | Tourmente (torment) | 8 | Ténèbres | status |  | nouvelle |  | Target can't select the same move twice in a row. |
 | Brume Capiteuse (aromatic-mist) | 7 | Fée | status |  | à adapter | allié (précédent : Coup d'Main sur un allié adjacent) | Raises an ally's Sp. Def by 1. |
@@ -314,7 +313,7 @@ Espèces du roster qui cessent d'être « dernière évolution » : Cerfrousse, 
 
 Méga-évolutions (hors périmètre, aucune dans le jeu) : Hexadron.
 
-Hors périmètre, non comptés : Téra Explosion (64 esp.).
+Hors périmètre, non comptés : .
 
 ## Décidé avec l'humain (par analogie avec les plans 257 à 263, 2026-12-09)
 

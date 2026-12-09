@@ -116,7 +116,6 @@ Premier tri par gabarit de description : « exprimable » = même effet qu'une c
 
 | Capacité (id) | Esp. | Type | Cat. | Puiss. | Tri | Jumeau ou raison | Effet (référence) |
 |---|---|---|---|---|---|---|---|
-| Téra Explosion (tera-blast) | 44 | Normal | special | 80 | hors périmètre |  | If Terastallized: Phys. if Atk > SpA, type = Tera. |
 | Représailles (payback) | 15 | Ténèbres | physical | 50 | nouvelle |  | Power doubles if the user moves after the target. |
 | Ten-Danse (entrainment) | 6 | Normal | status |  | nouvelle |  | The target's Ability changes to match the user's. |
 | Allègement (autotomize) | 3 | Acier | status |  | nouvelle |  | Raises the user's Speed by 2; user loses 100 kg. |
@@ -248,7 +247,7 @@ Espèces du roster qui cessent d'être « dernière évolution » : Évoli. `fin
 
 Méga-évolutions (hors périmètre, aucune dans le jeu) : Blindépique, Goupelin, Amphinobi, Némélios, Floette, Mistigrix, Sepiatroce, Golgopathe, Kravarech, Brutalibré, Zygarde, Diancie.
 
-Hors périmètre, non comptés : Téra Explosion (44 esp.) ; 28 méga-gemmes.
+Hors périmètre, non comptés : 28 méga-gemmes.
 
 ## Décidé avec l'humain (par analogie avec les plans 257, 260 et 261, 2026-12-08)
 
