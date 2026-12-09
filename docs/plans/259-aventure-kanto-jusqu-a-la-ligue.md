@@ -168,10 +168,13 @@ En premier, hors du jeu :
 0. **Tous les dresseurs d'un coup** : ouvrir
    `assets-src/references/aventure/planche-dresseurs.html` (dans le dépôt principal, non suivi). Une
    ligne par personnage : nom, rôle, buste, sprite de grille, lieux. ✗ marque les 30 sprites à
-   fabriquer par `/dresseur` : Blue (son sprite reprend la chemise de Pierre, son buste est le bon),
+   fabriquer par `/dresseur` : Blue (vérifié par script : la grille affiche bien son sprite à lui,
+   cheveux orange, chemise noire, pantalon violet, et aucun combat ne lui prête celui de Pierre ; il
+   est à refaire pour ton retour « ressemble à Pierre, très moche »),
    Giovanni (sprite du sbire), les champions et le Conseil sans sprite à eux (Koga, Auguste, Olga,
-   Aldo, Agatha, Peter) et 22 classes de route. Dire lesquels refaire et dans quel ordre ; rien ne
-   part sans ton accord.
+   Aldo, Agatha, Peter) et 22 classes de route. Vérifié par script sur les 227 dresseurs : chacun a
+   son buste, chaque sprite demandé est empaqueté, chaque champion pointe vers le sien. Dire lesquels
+   refaire et dans quel ordre ; rien ne part sans ton accord.
 
 Puis dans l'ordre de l'histoire, 14 scénarios :
 
