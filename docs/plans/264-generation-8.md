@@ -435,3 +435,4 @@ talents et objets connus). Port du worktree : 5207.
   marqueurs. Test `plan-264-lot-d.integration.test.ts` (9). `/ci-gate fast` vert.
 - Lot F : Assurance Échec (crochet `onMoveMissed`), Parapluie Solide (lu par `damage-context`), icônes
   ajoutées à `item-icons.png`. Test `plan-264-lot-f.integration.test.ts` (3). `/ci-gate fast` vert.
+- `/ci-gate full` vert : 6219 unitaires, 898 intégration, 23 scénarios, 675 e2e.
