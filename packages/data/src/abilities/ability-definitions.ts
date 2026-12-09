@@ -2814,7 +2814,8 @@ const mummy: AbilityHandler = {
       context.move.flags?.contact !== true ||
       context.contactNullified ||
       context.attacker.currentHp <= 0 ||
-      context.attacker.id === context.self.id ||
+      // Suc Digestif keeps the attacker's ability suppressed: Momie does not revive it.
+      context.attacker.abilitySuppressed === true ||
       effectiveAbilityId(context.attacker) === "mummy"
     ) {
       return [];
