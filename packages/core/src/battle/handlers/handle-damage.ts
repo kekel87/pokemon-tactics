@@ -33,6 +33,7 @@ import { plusMultiplier } from "../plus-system";
 import { ruinMultiplier } from "../ruin-system";
 import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
+import { supremeOverlordMultiplier } from "../supreme-overlord";
 import { typeAuraMultiplier } from "../type-aura-system";
 import { HELPING_HAND_MULTIPLIER } from "./handle-helping-hand";
 
@@ -171,7 +172,8 @@ function dealSingleHit(
   // Paléosynthèse, Charge Quantique, Fléaux: stat changes read from the field, same post-roll seat.
   const fieldStat =
     paradoxBoostMultiplier(context.state, context.attacker, target, resolvedMove) *
-    ruinMultiplier(context.state, context.attacker, target, resolvedMove);
+    ruinMultiplier(context.state, context.attacker, target, resolvedMove) *
+    supremeOverlordMultiplier(context.state, context.attacker, resolvedMove);
   if (fieldStat !== 1 && damage > 0) {
     damage = Math.floor(damage * fieldStat);
   }

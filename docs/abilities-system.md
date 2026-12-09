@@ -455,6 +455,10 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Pouls Orichalque, Moteur à Hadrons (Orichalcum Pulse, Hadron Engine)** (plan 265) | Soleil ou Champ Électrifié au début du combat ; Pouls Orichalque : physique ×4/3 sous le soleil. Le bonus d'Atq. Spé. de Moteur à Hadrons n'est pas lu. |
 | **Semencier (Seed Sower)** (plan 265) | Touché, pose un Champ Herbu autour du porteur. |
 | **Aux Petits Soins, Supermutation, Commandant, Ruminant, Opportuniste, Force Fongique, Emprise Toxique** (plan 265) | Marqueurs sans effet (changement de Pokémon, Dondozo, baies, copie, priorité, confusion). |
+| **Chien de Garde (Guard Dog)** (plan 265) | L'Intimidation donne Atq. +1 au lieu de la baisser ; impossible à repousser (`resistsForcedDisplacement`). |
+| **Porte-Roche (Rocky Payload)** (plan 265) | Capacités Roche ×1,5. |
+| **Général Suprême (Supreme Overlord)** (plan 265) | Capacités ×1,1 par allié K.O., 5 au plus, comptés à chaque coup (`supreme-overlord`). |
+| **Armure Caudale, Collab (Armor Tail, Costar)** (plan 265) | Marqueurs sans effet (pas de priorité ; stats nulles au début du combat). |
 | **Propulseur, Nerfs d'Acier, Brise-Barrière** (plan 264) | Marqueurs sans effet (pas de redirection ni d'écran posé au début du combat). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |

@@ -3826,6 +3826,39 @@ const opportunist: AbilityHandler = { id: "opportunist" };
 const myceliumMight: AbilityHandler = { id: "mycelium-might" };
 const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
 
+// ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
+
+// Chien de Garde (guard-dog): Intimidation raises its Attack instead, and it cannot be pushed.
+const guardDog: AbilityHandler = {
+  id: "guard-dog",
+  resistsForcedDisplacement: true,
+  onStatusBlocked: (context) =>
+    context.status === StatusType.Intimidated
+      ? {
+          blocked: true,
+          events: [
+            abilityEvent(context.self, "guard-dog", [context.self.id]),
+            ...applyStatStage(context.self, StatName.Attack, 1).events,
+          ],
+        }
+      : { blocked: false, events: [] },
+};
+
+// Porte-Roche (rocky-payload): Rock moves ×1.5.
+const rockyPayload: AbilityHandler = {
+  id: "rocky-payload",
+  onDamageModify: (context) =>
+    context.isAttacker && context.move.type === PokemonType.Rock ? 1.5 : 1,
+};
+
+// Général Suprême (supreme-overlord): marker read by `supreme-overlord` in the core.
+const supremeOverlord: AbilityHandler = { id: "supreme-overlord" };
+
+// No effect yet (see plan 265, « À valider »): no priority on the grid (Armure Caudale), and stat
+// stages are all zero when the battle starts (Collab).
+const armorTail: AbilityHandler = { id: "armor-tail" };
+const costar: AbilityHandler = { id: "costar" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -4105,4 +4138,9 @@ export const abilityHandlers: AbilityHandler[] = [
   opportunist,
   myceliumMight,
   poisonPuppeteer,
+  guardDog,
+  rockyPayload,
+  supremeOverlord,
+  armorTail,
+  costar,
 ];

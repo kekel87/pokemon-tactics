@@ -309,3 +309,47 @@ describe("abilities with no effect yet", () => {
     expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
   });
 });
+
+describe("Chien de Garde (guard-dog)", () => {
+  it("turns an adjacent Intimidation into Attack +1 and resists being pushed", () => {
+    const { state } = setup({ abilityId: "guard-dog" }, { abilityId: "intimidate" });
+
+    expect(state.pokemon.get("player")?.statStages.attack).toBe(1);
+    expect(loadData().abilityRegistry.get("guard-dog")?.resistsForcedDisplacement).toBe(true);
+  });
+});
+
+describe("Porte-Roche (rocky-payload)", () => {
+  it("boosts Rock moves ×1.5", () => {
+    const plain = attack({}, {}, "rock-throw").damage;
+
+    expect(attack({ abilityId: "rocky-payload" }, {}, "rock-throw").damage).toBeCloseTo(
+      plain * 1.5,
+      -0.5,
+    );
+  });
+});
+
+describe("Général Suprême (supreme-overlord)", () => {
+  it("gains 10% per K.O. teammate", () => {
+    const fallen = (id: string, x: number) =>
+      MockPokemon.fresh(MockPokemon.base, {
+        id,
+        playerId: PlayerId.Player1,
+        position: { x, y: 0 },
+        currentHp: 0,
+      });
+    const plain = attack({ abilityId: "supreme-overlord" }, {}, "tackle").damage;
+    const boosted = attack({ abilityId: "supreme-overlord" }, {}, "tackle", {
+      extra: [fallen("ko-1", 0), fallen("ko-2", 1)],
+    }).damage;
+
+    expect(boosted).toBeCloseTo(plain * 1.2, -0.5);
+  });
+});
+
+describe("Armure Caudale, Collab", () => {
+  it.each(["armor-tail", "costar"])("%s is registered", (abilityId) => {
+    expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
+  });
+});
