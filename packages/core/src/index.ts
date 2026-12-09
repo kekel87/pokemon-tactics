@@ -85,6 +85,7 @@ export {
   getActiveZonesOfKind,
   getFieldTerrainAt,
   isOnFieldTerrain,
+  postFieldTerrain,
 } from "./battle/field-terrain-system";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";

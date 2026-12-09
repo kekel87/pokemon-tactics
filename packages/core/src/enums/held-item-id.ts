@@ -188,6 +188,7 @@ export const HeldItemId = {
   AdrenalineOrb: "adrenaline-orb",
   BlunderPolicy: "blunder-policy",
   UtilityUmbrella: "utility-umbrella",
+  BoosterEnergy: "booster-energy",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

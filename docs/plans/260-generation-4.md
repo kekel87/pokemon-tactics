@@ -153,7 +153,6 @@ Premier tri par gabarit de description : « exprimable » = même effet qu'une c
 
 | Capacité (id) | Esp. | Type | Cat. | Puiss. | Tri | Jumeau ou raison | Effet (référence) |
 |---|---|---|---|---|---|---|---|
-| Téra Explosion (tera-blast) | 83 | Normal | special | 80 | hors périmètre |  | If Terastallized: Phys. if Atk > SpA, type = Tera. |
 | Représailles (payback) | 24 | Ténèbres | physical | 50 | nouvelle |  | Power doubles if the user moves after the target. |
 | Tourmente (torment) | 7 | Ténèbres | status |  | nouvelle |  | Target can't select the same move twice in a row. |
 | Force Mystique (mystical-power) | 3 | Psy | special | 70 | exprimable | comme Rayon Chargé | 100% chance to raise the user's Sp. Atk by 1. |
@@ -342,7 +341,7 @@ Espèces du roster qui cessent d'être « dernière évolution » : Rosélia, Ca
 
 Méga-évolutions (hors périmètre, aucune dans le jeu) : Étouraptor, Lockpin, Carchacrok, Lucario, Blizzaroi, Gallame, Momartik, Heatran, Darkrai.
 
-Hors périmètre, non comptés : Téra Explosion (83 esp.).
+Hors périmètre, non comptés : .
 
 ## Décidé avec l'humain (par analogie avec le plan 257, 2026-12-08)
 

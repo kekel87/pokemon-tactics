@@ -35,7 +35,10 @@ import { flowerGiftMultiplier } from "./flower-gift-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { grassPeltMultiplier } from "./grass-pelt";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
+import { paradoxBoostMultiplier } from "./paradox-boost";
 import { plusMultiplier } from "./plus-system";
+import { ruinMultiplier } from "./ruin-system";
+import { supremeOverlordMultiplier } from "./supreme-overlord";
 import { typeAuraMultiplier } from "./type-aura-system";
 import {
   effectiveWeather,
@@ -70,7 +73,10 @@ export interface DamageContext {
   readonly fieldTerrainDamageMultiplier: number;
   readonly targetAlreadyActed: boolean;
   readonly fieldGlobal: FieldGlobalDamageContext;
-  /** Coup d'Main ×1.5, Garde Amie ×0.75, Cercle d'Énergie, Boost Acier, Batterie, Plus ×1.5, Don Floral, type auras and Toison Herbue — applied one by one to the damage AFTER the roll, never to the BP. */
+  /**
+   * What the field and the abilities around do to the damage (Coup d'Main, Garde Amie, Fléaux, Plus,
+   * type auras…), applied one by one AFTER the roll, never to the BP.
+   */
   readonly postRollMultipliers: readonly number[];
 }
 
@@ -324,6 +330,10 @@ export function resolveDamageContext(
     postRollMultipliers: [
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
+      // Paléosynthèse, Charge Quantique, Fléaux, Général Suprême: one stat change read from the field.
+      paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
+        ruinMultiplier(state, attacker, target, resolvedMove) *
+        supremeOverlordMultiplier(state, attacker, resolvedMove),
       allyMoveBoostMultiplier(state, attacker, resolvedMove),
       batteryMultiplier(state, attacker, resolvedMove),
       plusMultiplier(state, attacker, resolvedMove),
