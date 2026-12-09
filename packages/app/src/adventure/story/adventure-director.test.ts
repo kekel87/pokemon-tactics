@@ -66,6 +66,18 @@ async function runAction(director: AdventureDirector, nodeId: string, label: str
   await flush();
 }
 
+async function shopAt(director: AdventureDirector, nodeId: string) {
+  const graph = new WorldMapGraph(await loadKantoWorldMap());
+  let stock: readonly string[] = [];
+  director
+    .actionsAt(graph.node(nodeId), (items) => {
+      stock = items;
+    })
+    .find((item) => item.label === story("menu.shop"))
+    ?.run?.();
+  return stock;
+}
+
 async function finish(
   director: AdventureDirector,
   encounter: AdventureEncounter | undefined,
@@ -107,6 +119,20 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     );
     expect(requireAdventure().keyItems).toContain(KeyItem.Cut);
     expect(said).toContain(story("reward.cut"));
+  });
+
+  it("sells the status heals everywhere, Hyper Potion and Full Heal only from Celadon on", async () => {
+    start("celadopole");
+    const { director } = harness();
+
+    const cerulean = await shopAt(director, "cerulean-city");
+    const celadon = await shopAt(director, "celadon-city");
+
+    expect(cerulean).toEqual(
+      expect.arrayContaining(["paralyze-heal", "burn-heal", "ice-heal", "awakening"]),
+    );
+    expect(cerulean).not.toContain("full-heal");
+    expect(celadon).toEqual(expect.arrayContaining(["hyper-potion", "full-heal", "ultra-ball"]));
   });
 
   it("keeps the gym closed by the tree until HM Cut", async () => {
