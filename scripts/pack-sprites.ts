@@ -7,7 +7,7 @@
  * and packs them into shipped files under `packages/app/public/assets/sprites/`, so the
  * itch.io 1000-file limit no longer scales with the roster size:
  *
- *   - `sprites.bin`            — every atlas.png + atlas.json concatenated raw.
+ *   - `sprites.bin`            — every atlas.png + atlas.json (minified) concatenated.
  *   - `sprites-manifest.json`  — light index: byte ranges into the .bin, PMD
  *                                offsets, portrait cell index.
  *   - `portraits.png`          — single sheet of the 40x40 portraits (grid).
@@ -173,7 +173,10 @@ async function main(): Promise<void> {
   for (const name of names) {
     const dir = join(spritesRoot, name);
     const pngBuffer = readFileSync(join(dir, "atlas.png"));
-    const jsonBuffer = readFileSync(join(dir, "atlas.json"));
+    // Re-serialised without indentation: the loader JSON.parses the slice, the bytes only cost weight.
+    const jsonBuffer = Buffer.from(
+      JSON.stringify(JSON.parse(readFileSync(join(dir, "atlas.json"), "utf-8"))),
+    );
 
     atlas[name] = { png: append(pngBuffer), json: append(jsonBuffer) };
 
