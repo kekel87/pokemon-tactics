@@ -80,9 +80,8 @@ describe("trainer takes hits, not damage (plan 255)", () => {
     expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
   });
 
-  it("loses one hit to Endeavor from a nearly fainted user", () => {
+  it("loses one hit to Endeavor, whatever HP the user has left", () => {
     const setup = buildTrainerTarget(["endeavor"]);
-    setup.attacker.currentHp = 1;
     setup.engine.submitAction(PlayerId.Player2, {
       kind: ActionKind.UseMove,
       pokemonId: setup.attacker.id,

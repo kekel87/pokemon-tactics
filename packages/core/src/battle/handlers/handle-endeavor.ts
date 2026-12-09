@@ -15,7 +15,8 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (!target) {
     return [];
   }
-  if (target.currentHp <= caster.currentHp) {
+  // Les PV d'un dresseur comptent ses coups, pas des PV : Effort lui retire un coup comme une attaque.
+  if (target.isTrainer !== true && target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
   const damage = trainerDamage(target, target.currentHp - caster.currentHp);
