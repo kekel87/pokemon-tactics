@@ -335,32 +335,47 @@ Hors périmètre, non comptés : Téra Explosion (64 esp.).
 
 ## À valider par Michaël
 
-1. Espèces sans sprite PMDCollab, absentes du roster : M. Glaquette, Hexadron, Zarude (lot A), Wagomine,
-   Monthracite (lot B). Défaut : les laisser absentes, comme en 6G et 7G.
-2. Hors périmètre, comme demandé : formes régionales de Galar des espèces anciennes (Miaouss, Corayon,
-   Canarticho, M. Mime, Tutafeh de Galar…) ; les évolutions de Galar (Ixon, Berserkatt, Corayôme, Palarticho,
-   Tutétékri) entrent sans leur pré-évolution régionale. Larvadar (1 capacité) et Verpom (3) restent sous le
-   seuil de 4 (lot E, non fait).
-3. Talents sans effet (marqueurs, description « Sans effet pour l'instant ») : Mûrissement (doubler l'effet
-   des baies demande de toucher chaque baie), Déclic Fringale et Dégobage (formes), Ramasse Ball (Poké Balls),
-   Propulseur et Nerfs d'Acier (pas de redirection sur la grille), Brise-Barrière (aucun écran posé au début
-   du combat). Défaut : marqueurs.
-4. Lectures tactiques choisies : Effilochage touche tous les autres Pokémon à 2 cases, alliés compris ;
-   Cercle d'Énergie à 1 case, Boost Acier à 2 ; Corps Condamné pose une aura Requiem de rayon 1 et 3 tours ;
-   Tête de Gel ne se reconstitue pas sous la neige ; Transistor à ×1,3 (valeur 9G) ; Lame Indomptable et
-   Égide Inflexible une fois au début du combat. Défaut : garder ces lectures.
-5. Objets : Assurance Échec et Parapluie Solide codés (le parapluie annule soleil et pluie sur les coups
-   que subit le porteur, comme Showdown). Pas faits : Épée et Bouclier Rouillés (formes de Zacian et
-   Zamazenta), Chariot Distordu (Distorsion est une zone fixe ici, à cadrer), Sac Fuite (changement de
-   Pokémon), Maxi Champi (aucun effet tenu). Défaut : les laisser de côté.
-6. Capacités : Draco-Énergie en cône de 2 avec la puissance selon les PV ; Typhon Passionné en cône de 3 ;
-   Poudre Magique en cible unique à 2 cases ; le canon d'Éthernatos en rayon de 5. Défaut : garder.
-7. Effilochage respecte Flora-Voile (corrigé en ouvrant la 9G, plan 265).
+Questions fermées, chacune avec son défaut : répondre « ok » les prend toutes, sinon donner le numéro.
+
+1. **Espèces sans sprite PMDCollab** (M. Glaquette, Hexadron, Zarude, Wagomine, Monthracite) : les laisser
+   hors du jeu comme en 6G et 7G ? Défaut : oui.
+2. **Formes régionales de Galar** hors périmètre : Ixon, Berserkatt, Corayôme, Palarticho et Tutétékri
+   entrent sans leur pré-évolution régionale ; Larvadar (1 capacité) et Verpom (3) restent sous le seuil
+   (lot E). Garder ainsi ? Défaut : oui.
+3. **Talents sans effet pour l'instant** : Mûrissement, Déclic Fringale, Dégobage, Ramasse Ball,
+   Propulseur, Nerfs d'Acier, Brise-Barrière. Les garder en marqueurs ? Défaut : oui, chacun attend une
+   brique absente (baies une à une, formes, redirection, écrans au départ).
+4. **Lectures tactiques** : Effilochage sur tous les autres Pokémon à 2 cases, alliés compris ; Cercle
+   d'Énergie à 1 case, Boost Acier à 2 ; Corps Condamné en aura Requiem de rayon 1 pendant 3 tours ; Tête
+   de Gel sans reconstitution sous la neige ; Transistor à ×1,3 (valeur 9G) ; Lame Indomptable et Égide
+   Inflexible une fois au début du combat. Garder ? Défaut : oui.
+5. **Objets** : Assurance Échec et Parapluie Solide codés ; Épée et Bouclier Rouillés, Chariot Distordu,
+   Sac Fuite et Maxi Champi laissés de côté (formes, zone fixe à cadrer, changement de Pokémon, aucun effet
+   tenu). Garder ainsi ? Défaut : oui.
+6. **Capacités** : Draco-Énergie en cône de 2 selon les PV, Typhon Passionné en cône de 3, Poudre Magique
+   à 2 cases, le canon d'Éthernatos en rayon de 5. Garder ? Défaut : oui.
+7. **Effilochage et Flora-Voile** : corrigé pendant la revue (Effilochage respecte Flora-Voile), ligne
+   retirée du registre différé. Rien à décider.
 
 ## À recetter
 
 Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
 talents et objets connus). Port du worktree : 5207.
+
+### Cahier de ce soir (5 scénarios)
+
+Les plus risqués ; les scénarios par lot, plus bas, restent en option.
+
+1. Sprites de Galar : Pyrobut contre Gorythmic, attente, marche et attaques animées.
+   `pnpm dev:sandbox '{"pokemon":"cinderace","moves":["pyro-ball","high-jump-kick"],"dummyPokemon":"rillaboom"}'`
+2. Effilochage (question 4) : frapper Blancoton baisse la Vitesse de l'attaquant.
+   `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eldegoss"}'`
+3. Tête de Gel (question 4) : le premier coup physique sur Bekaglaçon ne fait rien, le second porte.
+   `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eiscue"}'`
+4. Lame Indomptable et Égide Inflexible (question 4) : Zacian commence à Atq. +1, Zamazenta à Déf. +1.
+   `pnpm dev:sandbox '{"pokemon":"zacian","moves":["play-rough"],"dummyPokemon":"zamazenta"}'`
+5. Draco-Énergie (question 6) : à 30 % de PV, Regidrago frappe nettement moins fort (prévisionnel).
+   `pnpm dev:sandbox '{"pokemon":"regidrago","moves":["dragon-energy"],"hp":30,"dummyPokemon":"dummy"}'`
 
 ### Lot A (68 espèces)
 
