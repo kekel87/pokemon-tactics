@@ -223,6 +223,31 @@ describe("trainer items, range and need (plan 255)", () => {
     expect(ally?.statusEffects).toEqual([]);
   });
 
+  it("cures paralysis and confusion together with a Full Heal, never with a Burn Heal", () => {
+    const { engine, state } = buildAdventure(50, 100);
+    if (state.adventure !== undefined) {
+      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.BurnHeal]: 1 };
+    }
+    const ally = state.pokemon.get("ally");
+    ally?.statusEffects.push(
+      { type: StatusType.Paralyzed, remainingTurns: null },
+      { type: StatusType.Confused, remainingTurns: 2 },
+    );
+    expect(itemTargets(engine)).toEqual([]);
+    if (state.adventure !== undefined) {
+      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.FullHeal]: 1 };
+    }
+    expect(itemTargets(engine)).toEqual(["ally"]);
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.FullHeal,
+      targetId: "ally",
+    });
+    expect(ally?.statusEffects).toEqual([]);
+  });
+
   it("counts only standing Pokémon for a side, never its trainer", () => {
     const { state } = buildAdventure(0, 40);
     expect(countsForSide(state.pokemon.get("ally") ?? MockPokemon.base)).toBe(true);
