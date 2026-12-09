@@ -372,7 +372,8 @@ Les plus risqués ; les scénarios par lot, plus bas, restent en option.
    `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eldegoss"}'`
 3. Tête de Gel (question 4) : le premier coup physique sur Bekaglaçon ne fait rien, le second porte.
    `pnpm dev:sandbox '{"pokemon":"rillaboom","moves":["tackle"],"dummyPokemon":"eiscue"}'`
-4. Lame Indomptable et Égide Inflexible (question 4) : Zacian commence à Atq. +1, Zamazenta à Déf. +1.
+4. Lame Indomptable et Égide Inflexible (question 4) : Zacian commence à Atq. +1, Zamazenta à Déf. +1 en vrai combat ;
+   le bac à sable rejoue le début de combat et affiche +2 (défaut connu, au registre différé).
    `pnpm dev:sandbox '{"pokemon":"zacian","moves":["play-rough"],"dummyPokemon":"zamazenta"}'`
 5. Draco-Énergie (question 6) : à 30 % de PV, Regidrago frappe nettement moins fort (prévisionnel).
    `pnpm dev:sandbox '{"pokemon":"regidrago","moves":["dragon-energy"],"hp":30,"dummyPokemon":"dummy"}'`

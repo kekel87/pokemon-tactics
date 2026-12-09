@@ -5,7 +5,7 @@ import { effectiveAbilityId } from "./effective-ability";
 
 /**
  * True if a living ally of `pokemon` (same player, not itself) within Manhattan `radius` has an ability
- * accepted by `hasAbility`. Shared by the ally-aura abilities (Garde Amie, Plus).
+ * accepted by `hasAbility`. Shared by the ally-aura abilities.
  */
 export function hasLivingAllyWithin(
   state: BattleState,

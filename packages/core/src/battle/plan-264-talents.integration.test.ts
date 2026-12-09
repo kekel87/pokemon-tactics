@@ -109,6 +109,19 @@ describe("Effilochage (cotton-down)", () => {
     expect(state.pokemon.get("player")?.statStages.speed).toBe(0);
   });
 
+  it("does not wake the Acharné of the holder's own ally", () => {
+    const holderAlly = MockPokemon.fresh(MockPokemon.base, {
+      id: "holder-ally",
+      playerId: PlayerId.Player2,
+      position: { x: 4, y: 2 },
+      abilityId: "defiant",
+    });
+    const { state } = attack({}, { abilityId: "cotton-down" }, "tackle", [holderAlly]);
+
+    expect(state.pokemon.get("holder-ally")?.statStages.speed).toBe(-1);
+    expect(state.pokemon.get("holder-ally")?.statStages.attack).toBe(0);
+  });
+
   it("is stopped by Corps Sain", () => {
     const { state } = attack({ abilityId: "clear-body" }, { abilityId: "cotton-down" }, "tackle");
 

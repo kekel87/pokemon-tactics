@@ -2338,8 +2338,10 @@ export class BattleEngine {
       }
     }
 
-    // Assurance Échec (blunder-policy): a miss on accuracy wakes the holder's item.
+    // Assurance Échec (blunder-policy): a miss on accuracy wakes the holder's item; a one-hit KO
+    // move's miss does not (Showdown).
     if (
+      effectiveMove.isOhko !== true &&
       events.some(
         (event) => event.type === BattleEventType.MoveMissed && event.attackerId === pokemon.id,
       )
