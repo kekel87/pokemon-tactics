@@ -7,14 +7,15 @@
 
 ## Où on en est
 
-**Dernière release : `v2026.11.2` (2026-11-08)** — codes de replay qui restent valables après une mise à
-jour, replay refusé qui ramène au menu avec un message, Zone Magique qui neutralise aussi Lumargile, Champ'Duit
-et Ballon. Avant elle, `v2026.11.1` (replay de combat partageable, correctifs de Garde Large et de Roche
+**Dernière release : `v2026.12.1` (2026-12-09)** — 2e génération (Johto, 98 espèces) et 3e génération (Hoenn,
+135 espèces) en mode Combat, avec leurs capacités, talents et objets, et `sprites.bin` allégé (60,4 → 40,7 Mo).
+Avant elle, `v2026.11.2` (codes de replay durables après mise à jour, replay refusé qui ramène au menu, Zone
+Magique qui neutralise aussi Lumargile, Champ'Duit et Ballon), `v2026.11.1` (replay de combat partageable, correctifs de Garde Large et de Roche
 Chaude), `v2026.10.4` (sons et musiques, effets visuels des attaques par famille, vitesse
 des combats, thème musical des menus), `v2026.10.3` (équipes aléatoires équitables), `v2026.10.2` (infobulles
 des talents, objets et effets ; équipe modifiable sans quitter l'écran de sélection), `v2026.10.1`
 (espagnol, langue changeable en combat) et la série `v2026.9.x` (multijoueur P2P 2 à 12 joueurs sans
-compte, niveaux de l'IA, relais NAT). Détail dans « Ce qui est fait » ; → graphe : `release-v2026.11.2`.
+compte, niveaux de l'IA, relais NAT). Détail dans « Ce qui est fait » ; → graphe : `release-v2026.12.1`.
 
 🔴 **Le jeu réellement joué est un jeu solo.** Ce qui sert le solo sert presque toutes les sessions ; ce qui est adjacent au réseau en sert
 une poignée.
@@ -149,8 +150,10 @@ d'apparition n'indique une priorité.
       `terrain-extruder.ts` **remplacé**, pas optimisé. Recherche d'abord (éditeurs voxel existants,
       `best-practices` rendu instancié).
 - [x] **Génération 2 (Johto)** : 98 espèces jouables sur 100 (plan 256, 2026-12-08 ; Zarbi et Queulorior
-      hors roster). Graphe : `plan-256`.
-- [ ] **Générations 3-9** — 774 Pokemon (Gen 3 : 135, 4 : 107, 5 : 156, 6 : 72, 7 : 88,
+      hors roster). Publiée en `v2026.12.1`. Graphe : `plan-256`.
+- [x] **Génération 3 (Hoenn)** : 135 espèces (plan 257, lots A, B, C1, D, F), publiée en `v2026.12.1`. Reste
+      C2 (20 capacités nouvelles) et E (formes de Morphéo et Deoxys). Graphe : `plan-257`.
+- [ ] **Générations 4-9** — 639 Pokemon (Gen 4 : 107, 5 : 156, 6 : 72, 7 : 88,
       8 : 96, 9 : 120). Sprites PMDCollab pour la majorité. Demande `sprite-config.json` étendu +
       movesets tactiques par espèce.
 - [ ] **Méga-Évolutions** — 21 formes Gen 1 (16 officielles + 5 Pokémon Champions). PMDCollab : 6
