@@ -29,6 +29,8 @@ export const TypeChangeReason = {
   ReflectType: "reflect-type",
   Soak: "soak",
   BurnUp: "burn-up",
+  /** A talent changed the holder's type (Homochromie, Météo). */
+  Ability: "ability",
 } as const;
 export type TypeChangeReason = (typeof TypeChangeReason)[keyof typeof TypeChangeReason];
 

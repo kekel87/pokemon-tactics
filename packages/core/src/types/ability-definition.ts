@@ -232,6 +232,29 @@ export interface AbilityHandler {
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
   suppressesWeatherEffects?: boolean;
+  /**
+   * Only super-effective damaging moves can hit the holder (Garde Mystik). Read by the type-immunity
+   * pass of `effect-processor`. Indirect damage (status, weather, terrain) still applies.
+   */
+  blocksNonSuperEffective?: boolean;
+  /**
+   * After each move the holder uses, its next turn is a loafing turn: it may move but not act, the
+   * same lock as a recharge (Absentéisme). Read by `BattleEngine` after a move resolves.
+   */
+  loafsAfterMove?: boolean;
+  /** Multiplier on the Charge Time cost of every move the holder uses (Frein). */
+  moveCtMultiplier?: number;
+  /**
+   * The holder's moves become Normal-type, damaging ones with ×1.2 power (Normalise). Applied by
+   * `BattleEngine.resolveEffectiveMove`, so preview, legality and execution agree.
+   */
+  convertsMovesToNormal?: boolean;
+  /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
+  adoptsMoveType?: boolean;
+  /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */
+  healsFromPoison?: boolean;
+  /** Stat-stage changes a move applies to the holder are doubled (Simple). Read by `handleStatChange`. */
+  doublesStatChanges?: boolean;
   onAccuracyOverride?: () => boolean;
   onAccuracyModify?: (context: AbilityAccuracyContext) => number;
   onEvasionModify?: (context: AbilityEvasionContext) => number;

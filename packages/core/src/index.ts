@@ -86,6 +86,7 @@ export {
 } from "./battle/field-terrain-system";
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
+export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";

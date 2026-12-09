@@ -32,7 +32,7 @@ function statDrop(
 }
 
 /**
- * Contestation (contrary): the change lands inverted on its holder. Brise Moule ignores it when the
+ * Contestation (contrary): the change lands inverted on its holder; Simple doubles it. Brise Moule ignores it when the
  * move comes from someone else (the ability is breakable); the holder's own moves always invert.
  */
 function resolvedStages(context: EffectContext, pokemon: PokemonInstance, stages: number): number {
@@ -40,7 +40,8 @@ function resolvedStages(context: EffectContext, pokemon: PokemonInstance, stages
     pokemon.id === context.attacker.id
       ? context.abilityRegistry?.getForPokemon(pokemon)
       : resolveDefensiveAbility(context.abilityRegistry, pokemon, context.attacker);
-  return ability?.invertsStatChanges === true ? -stages : stages;
+  const scaled = ability?.doublesStatChanges === true ? stages * 2 : stages;
+  return ability?.invertsStatChanges === true ? -scaled : scaled;
 }
 
 export function handleStatChange(context: EffectContext): BattleEvent[] {

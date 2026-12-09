@@ -3912,4 +3912,205 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
   },
+  // Plan 257 : 3e génération (lot C1)
+  "feint-attack": {
+    // Feinte : coup au contact qui ne rate jamais (comme Aéropique, sans la portée 2 du vol).
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    bypassAccuracy: true,
+  },
+  "force-palm": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 30 },
+    ],
+  },
+  boomburst: {
+    // Bang Sonique : déflagration sonore autour du lanceur (canon « tous les adjacents »), comme Coup d'Jus.
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "power-trip": {
+    // Arrogance : Force Ajoutée au contact (+20 par cran positif).
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.StoredPower },
+  },
+  clamp: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, damagePerTurn: 0.125 },
+    ],
+  },
+  leafage: {
+    // Feuillage : feuilles lancées (règle Tir → single à distance).
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "mind-reader": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      {
+        kind: EffectKind.Status,
+        status: StatusType.LockedOn,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "signal-beam": {
+    // Rayon Signal : rayon (règle Rayon → line), comme Rafale Psy.
+    targeting: { kind: TargetingKind.Line, length: 4 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 10 },
+    ],
+  },
+  "arm-thrust": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: { min: 2, max: 5 } }],
+  },
+  "frost-breath": {
+    // Souffle Glacé : souffle (règle Souffle → cone, comme Vent Glace), toujours critique.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    alwaysCrit: true,
+  },
+  "double-slap": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: { min: 2, max: 5 } }],
+  },
+  "headlong-rush": {
+    // Assaut Frontal : ruée (règle Charge/Ruée → dash), comme Éclair Fou.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "mist-ball": {
+    // Ball'Brume : projectile à une cible, comme Ball'Ombre et Ball'Météo.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 50,
+      },
+    ],
+  },
+  "dragon-ascent": {
+    // Draco-Ascension : le lanceur s'envole et retombe sur une case libre à 4 cases au plus, puis
+    // frappe autour de lui, comme Vol mais en un seul tour (recette du 2026-12-09).
+    targeting: { kind: TargetingKind.Teleport, range: { min: 1, max: 4 }, aoeRadius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "precipice-blades": {
+    // Lame Pangéenne : lames de roche jaillissant devant le lanceur (canon « adversaires adjacents »),
+    // comme Éboulement, une case plus loin.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "luster-purge": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 50,
+      },
+    ],
+  },
+  "tail-glow": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 3,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "origin-pulse": {
+    // Onde Originelle : onde centrée sur le lanceur (règle Onde → zone), large comme Surf.
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "psycho-boost": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -2,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "noble-roar": {
+    // Râle Mâle : cri (règle Cri → cone), comme Rugissement.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  "dizzy-punch": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 20 },
+    ],
+  },
+  "doom-desire": {
+    // Vœu Destructeur : frappe différée comme Prescience (type Acier, puissance 140).
+    targeting: { kind: TargetingKind.GroundTarget, range: { min: 1, max: 4 }, radius: 1 },
+    effects: [{ kind: EffectKind.PostFutureSight, radius: 1, delayTurns: 2, power: 140 }],
+  },
 };

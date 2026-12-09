@@ -11,6 +11,7 @@ import {
   applyOpponentStatDrop,
   applyStatStage,
   applyTransform,
+  applyTypeOverride,
   BattleEventType,
   Category,
   EffectKind,
@@ -26,6 +27,7 @@ import {
   StatName,
   StatusType,
   stealHeldItem,
+  TypeChangeReason,
   Weather,
 } from "@pokemon-tactic/core";
 
@@ -441,25 +443,30 @@ const adaptability: AbilityHandler = {
   id: "adaptability",
 };
 
-const clearBody: AbilityHandler = {
-  id: "clear-body",
-  onStatChangeBlocked: (context) => {
-    if (context.stages >= 0) {
-      return { blocked: false, events: [] };
-    }
-    return {
-      blocked: true,
-      events: [
-        {
-          type: BattleEventType.AbilityActivated,
-          pokemonId: context.self.id,
-          abilityId: "clear-body",
-          targetIds: [context.self.id],
-        },
-      ],
-    };
-  },
-};
+// Blocks every stat drop another Pokémon inflicts (Corps Sain, Écran Fumée).
+function statDropBlocker(abilityId: string): AbilityHandler {
+  return {
+    id: abilityId,
+    onStatChangeBlocked: (context) => {
+      if (context.stages >= 0) {
+        return { blocked: false, events: [] };
+      }
+      return {
+        blocked: true,
+        events: [
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: context.self.id,
+            abilityId,
+            targetIds: [context.self.id],
+          },
+        ],
+      };
+    },
+  };
+}
+
+const clearBody = statDropBlocker("clear-body");
 
 const poisonPoint: AbilityHandler = {
   id: "poison-point",
@@ -589,46 +596,52 @@ const stickyHold: AbilityHandler = {
   id: "sticky-hold",
 };
 
-const lightningRod: AbilityHandler = {
-  id: "lightning-rod",
-  onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Electric) {
-      return { blocked: false, events: [] };
-    }
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "lightning-rod",
-        targetIds: [context.self.id],
-      },
-    ];
-    const healAmount = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.floor(context.self.maxHp * 0.25),
-    );
-    if (healAmount > 0) {
-      context.self.currentHp += healAmount;
-      events.push({
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: healAmount,
-      });
-    }
-    const currentStage = context.self.statStages[StatName.SpAttack];
-    const newStage = Math.min(6, currentStage + 1);
-    if (newStage > currentStage) {
-      context.self.statStages[StatName.SpAttack] = newStage;
-      events.push({
-        type: BattleEventType.StatChanged,
-        targetId: context.self.id,
-        stat: StatName.SpAttack,
-        stages: 1,
-      });
-    }
-    return { blocked: true, events };
-  },
-};
+// Paratonnerre and Lavabo (storm-drain): absorb one type, heal 1/4 and raise Sp. Atk by one stage
+// (no redirection on the grid).
+function typeAbsorbSpAttack(abilityId: string, absorbedType: PokemonType): AbilityHandler {
+  return {
+    id: abilityId,
+    onTypeImmunity: (context) => {
+      if (context.moveType !== absorbedType) {
+        return { blocked: false, events: [] };
+      }
+      const events: BattleEvent[] = [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId,
+          targetIds: [context.self.id],
+        },
+      ];
+      const healAmount = Math.min(
+        context.self.maxHp - context.self.currentHp,
+        Math.floor(context.self.maxHp * 0.25),
+      );
+      if (healAmount > 0) {
+        context.self.currentHp += healAmount;
+        events.push({
+          type: BattleEventType.HpRestored,
+          pokemonId: context.self.id,
+          amount: healAmount,
+        });
+      }
+      const currentStage = context.self.statStages[StatName.SpAttack];
+      const newStage = Math.min(6, currentStage + 1);
+      if (newStage > currentStage) {
+        context.self.statStages[StatName.SpAttack] = newStage;
+        events.push({
+          type: BattleEventType.StatChanged,
+          targetId: context.self.id,
+          stat: StatName.SpAttack,
+          stages: 1,
+        });
+      }
+      return { blocked: true, events };
+    },
+  };
+}
+
+const lightningRod = typeAbsorbSpAttack("lightning-rod", PokemonType.Electric);
 
 const magicGuard: AbilityHandler = {
   id: "magic-guard",
@@ -2410,6 +2423,189 @@ const anticipation: AbilityHandler = {
     }),
 };
 
+// Force Pure (pure-power): same effect as Coloforce, the holder's Attack is doubled.
+const purePower: AbilityHandler = { ...hugePower, id: "pure-power" };
+
+// Moins (minus): marker, same effect as Plus (`plusMultiplier` reads both, core plus-system).
+const minus: AbilityHandler = { id: "minus" };
+
+// Air Lock: same effect as Ciel Gris, weather effects are negated while the holder is on the field.
+const airLock: AbilityHandler = { ...cloudNine, id: "air-lock" };
+
+// Écran Fumée (white-smoke): same effect as Corps Sain, other Pokémon cannot lower its stats.
+const whiteSmoke = statDropBlocker("white-smoke");
+
+// Peau Dure (rough-skin): a contact attacker loses 1/8 of its max HP, even when the hit KOs the holder.
+const roughSkin: AbilityHandler = {
+  id: "rough-skin",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.move.flags?.contact !== true ||
+      context.contactNullified ||
+      context.attacker.currentHp <= 0
+    ) {
+      return [];
+    }
+    const loss = Math.min(
+      context.attacker.currentHp,
+      Math.max(1, Math.floor(context.attacker.maxHp / 8)),
+    );
+    context.attacker.currentHp -= loss;
+    const events: BattleEvent[] = [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "rough-skin",
+        targetIds: [context.attacker.id],
+      },
+      {
+        type: BattleEventType.DamageDealt,
+        targetId: context.attacker.id,
+        amount: loss,
+        effectiveness: 1,
+      },
+    ];
+    if (context.attacker.currentHp <= 0) {
+      events.push({
+        type: BattleEventType.PokemonKo,
+        pokemonId: context.attacker.id,
+        countdownStart: 0,
+      });
+    }
+    return events;
+  },
+};
+
+// Absentéisme (truant): after each move, a loafing turn (move only), read by BattleEngine.
+const truant: AbilityHandler = { id: "truant", loafsAfterMove: true };
+
+// Garde Mystik (wonder-guard): only super-effective damaging moves hit (effect-processor). Breakable.
+const wonderGuard: AbilityHandler = { id: "wonder-guard", blocksNonSuperEffective: true };
+
+// Homochromie (color-change): hit by a damaging move of a type it lacks, the holder takes that type.
+const colorChange: AbilityHandler = {
+  id: "color-change",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.self.currentHp <= 0 ||
+      context.move.category === Category.Status ||
+      // The override, not selfTypes: selfTypes is read once before a multi-hit move's hits.
+      (context.self.typeOverride ?? context.selfTypes).includes(context.move.type)
+    ) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "color-change",
+        targetIds: [context.self.id],
+      },
+      ...applyTypeOverride(context.self, [context.move.type], TypeChangeReason.Ability),
+    ];
+  },
+};
+
+// Météo (forecast): the holder's type follows the weather (Fire in sun, Water in rain, Ice in snow,
+// its own types otherwise). Re-read on every aura pass, i.e. at battle start and after each action.
+// The sprite keeps the base form: the weather forms are not in the game.
+const FORECAST_TYPES: Partial<Record<Weather, PokemonType>> = {
+  [Weather.Sun]: PokemonType.Fire,
+  [Weather.Rain]: PokemonType.Water,
+  [Weather.Snow]: PokemonType.Ice,
+};
+const forecast: AbilityHandler = {
+  id: "forecast",
+  onAuraCheck: (context) => {
+    if (context.self.currentHp <= 0) {
+      return [];
+    }
+    const weatherType = FORECAST_TYPES[context.readWeather()];
+    const wanted =
+      weatherType === undefined
+        ? (context.pokemonTypesMap.get(context.self.definitionId) ?? [])
+        : [weatherType];
+    const current = resolveBaseTypes(context.self, context.pokemonTypesMap);
+    if (
+      current.length === wanted.length &&
+      current.every((type, index) => type === wanted[index])
+    ) {
+      return [];
+    }
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: context.self.id,
+        abilityId: "forecast",
+        targetIds: [context.self.id],
+      },
+      ...applyTypeOverride(context.self, wanted, TypeChangeReason.Ability),
+    ];
+  },
+};
+
+// Heavy Metal: weight doubled, read by id in `effectiveWeight` (mirror of Light Metal).
+const heavyMetal: AbilityHandler = { id: "heavy-metal" };
+
+// Lavabo (storm-drain): mirror of Paratonnerre for Water moves.
+const stormDrain = typeAbsorbSpAttack("storm-drain", PokemonType.Water);
+
+// Normalise (normalize): moves turn Normal-type with ×1.2 power (`BattleEngine.resolveEffectiveMove`).
+const normalize: AbilityHandler = { id: "normalize", convertsMovesToNormal: true };
+
+// Soin Poison (poison-heal): poison heals 1/8 max HP per tick instead (status tick handler).
+const poisonHeal: AbilityHandler = { id: "poison-heal", healsFromPoison: true };
+
+// Aéroporté (wind-rider): wind moves have no effect on the holder and raise its Attack by one stage.
+const windRider: AbilityHandler = {
+  id: "wind-rider",
+  onMoveImmunity: (context) => {
+    if (context.move.flags?.wind !== true) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "wind-rider",
+          targetIds: [context.self.id],
+        },
+        ...applyStatStage(context.self, StatName.Attack, 1).events,
+      ],
+    };
+  },
+};
+
+// Frein (stall): no priority bracket on the grid, so every move of the holder costs 25% more CT
+// (`moveCtMultiplier`), the mirror of Farceur's discount.
+const STALL_CT_MULTIPLIER = 1.25;
+const stall: AbilityHandler = { id: "stall", moveCtMultiplier: STALL_CT_MULTIPLIER };
+
+// Protéen (protean): before its first move, the holder takes that move's type, once per battle
+// (BattleEngine).
+const protean: AbilityHandler = { id: "protean", adoptsMoveType: true };
+
+// Rage Poison (toxic-boost): ×1.5 on physical moves while poisoned.
+const toxicBoost: AbilityHandler = {
+  id: "toxic-boost",
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Physical &&
+    context.self.statusEffects.some(
+      (status) => status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned,
+    )
+      ? 1.5
+      : 1,
+};
+
+// Simple: stat changes a move applies to the holder are doubled (`doublesStatChanges`).
+const simple: AbilityHandler = { id: "simple", doublesStatChanges: true };
+
+// Solide Roc (solid-rock): same effect as Filtre, super-effective hits deal 25% less.
+const solidRock: AbilityHandler = { ...filter, id: "solid-rock" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -2543,4 +2739,23 @@ export const abilityHandlers: AbilityHandler[] = [
   lightMetal,
   pickpocket,
   telepathy,
+  purePower,
+  minus,
+  airLock,
+  whiteSmoke,
+  roughSkin,
+  truant,
+  wonderGuard,
+  colorChange,
+  forecast,
+  heavyMetal,
+  stormDrain,
+  normalize,
+  poisonHeal,
+  windRider,
+  stall,
+  protean,
+  toxicBoost,
+  simple,
+  solidRock,
 ];

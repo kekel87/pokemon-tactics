@@ -157,6 +157,11 @@ export interface HeldItemHandler {
    * Griffe: the grid has no priority, so the canon "moves first" becomes a quicker next turn).
    */
   ctHalveChance?: number;
+  /**
+   * Eaten when the holder ends a turn that costs at least `minCost` CT, which then costs `refund`
+   * CT less (Baie Mepo: the grid has no PP, and PP only weigh on the CT cost).
+   */
+  ctRefundOnCostlyAction?: { minCost: number; refund: number };
   /** Base power when thrown via Dégommage (fling). Items without a value cannot be flung. */
   flingPower?: number;
   /** Secondary effect a thrown non-berry item inflicts on the target (Dégommage): orbs → status… */

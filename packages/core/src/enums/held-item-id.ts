@@ -118,6 +118,17 @@ export const HeldItemId = {
   QuickPowder: "quick-powder",
   QuickClaw: "quick-claw",
   OranBerry: "oran-berry",
+  FigyBerry: "figy-berry",
+  WikiBerry: "wiki-berry",
+  MagoBerry: "mago-berry",
+  AguavBerry: "aguav-berry",
+  IapapaBerry: "iapapa-berry",
+  EnigmaBerry: "enigma-berry",
+  LeppaBerry: "leppa-berry",
+  DeepSeaTooth: "deep-sea-tooth",
+  DeepSeaScale: "deep-sea-scale",
+  SeaIncense: "sea-incense",
+  SoulDew: "soul-dew",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

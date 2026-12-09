@@ -367,6 +367,25 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Light Metal (Light Metal)** (plan 256, lot D) | Poids du porteur divisé par deux dans `effectiveWeight` (Balayage, Nœud Herbe, Tacle Lourd, Tacle Feu). Lu sans registre, donc **non cassable** par Brise Moule (écart au canon). |
 | **Pickpocket (Pickpocket)** (plan 256, lot D) | `onAfterDamageReceived` : un porteur sans objet touché par une capacité de contact vole l'objet de l'attaquant (`stealHeldItem`). Glu protège l'attaquant ; Pare-Effet coupe la réaction. |
 | **Télépathe (Telepathy)** (plan 256, lot D) | Champ `ignoresAllyMoves`, lu dans `screenTargetByAbility` : une capacité offensive d'un allié (sa zone) ne touche pas le porteur. Cassable (un allié Brise Moule le touche). |
+| **Force Pure (Pure Power)** (plan 257) | Même effet que Coloforce : ×2 sur les capacités physiques qui lisent l'Attaque. |
+| **Moins (Minus)** (plan 257) | Même règle que Plus (`plus-system.ts` lit les deux) : ×1,5 spécial avec un allié Plus ou Moins à 2 cases ou moins. |
+| **Air Lock** (plan 257) | Même effet que Ciel Gris (`suppressesWeatherEffects`). |
+| **Écran Fumée (White Smoke)** (plan 257) | Même effet que Corps Sain : bloque les baisses de stats. |
+| **Peau Dure (Rough Skin)** (plan 257) | `onAfterDamageReceived` : une capacité de contact coûte 1/8 de ses PV max à l'attaquant, même si le coup met le porteur K.O. |
+| **Absentéisme (Truant)** (plan 257) | Pas de tour sauté sur la grille : champ `loafsAfterMove`, lu par `BattleEngine` après une capacité, pose le verrou de recharge (`recharging`) ; au tour suivant le porteur peut se déplacer mais pas agir. Décision humaine à confirmer (plan 257, « À valider »). |
+| **Garde Mystik (Wonder Guard)** (plan 257) | Champ `blocksNonSuperEffective`, lu dans la passe d'immunité de type d'`effect-processor` : une capacité offensive d'efficacité ≤ 1 est sans effet. Dégâts indirects non bloqués. Cassable. |
+| **Homochromie (Color Change)** (plan 257) | `onAfterDamageReceived` : touché par une capacité offensive d'un type qu'il n'a pas, le porteur prend ce type seul (`applyTypeOverride`, raison `ability`). |
+| **Météo (Forecast)** (plan 257) | `onAuraCheck` : Feu au Soleil, Eau sous la Pluie, Glace sous la Neige, types d'espèce sinon. Relu après chaque action seulement. Sprite inchangé (formes météo absentes). |
+| **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
+| **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
+| **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). |
+| **Soin Poison (Poison Heal)** (plan 257, lot D) | Champ `healsFromPoison`, lu par le tick de statut : le poison soigne 1/8 des PV max au lieu de blesser (le compteur de Toxik avance quand même). |
+| **Aéroporté (Wind Rider)** (plan 257, lot D) | `onMoveImmunity` sur le drapeau `wind` : sans effet, Attaque +1. Pas de déclenchement par Vent Arrière. |
+| **Frein (Stall)** (plan 257, lot D) | Pas de tranche de priorité sur la grille : champ `moveCtMultiplier: 1.25`, lu par `moveCtBaseCost`, chaque capacité coûte 25 % de CT en plus (miroir de Farceur). À valider par l'humain. |
+| **Protéen (Protean)** (plan 257, lot D) | Champ `adoptsMoveType`, lu par `executeUseMove` juste après `MoveStarted` : le porteur prend le type de sa première capacité, une fois par combat (règle Gen 9 « une fois par entrée », sans banc sur la grille ; drapeau `abilityFirstTriggered`). |
+| **Rage Poison (Toxic Boost)** (plan 257, lot D) | `onDamageModify` ×1,5 sur les capacités physiques si empoisonné. |
+| **Simple** (plan 257, lot D) | Champ `doublesStatChanges`, lu par `handleStatChange` (même limites que Contestation : pas Intimidation ni les écritures directes). |
+| **Solide Roc (Solid Rock)** (plan 257, lot D) | Même effet que Filtre. |
 
 ## Tests d'intégration existants
 

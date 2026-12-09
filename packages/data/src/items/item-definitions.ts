@@ -4,6 +4,7 @@ import {
   Category,
   consumeHeldItem,
   FieldTerrain,
+  getNatureEffect,
   HeldItemId,
   isOnFieldTerrain,
   metronomeDamageMultiplier,
@@ -22,6 +23,8 @@ const SITRUS_BERRY_HEAL_FRACTION = 4;
 const ORAN_BERRY_HEAL = 10;
 const HEAL_BERRY_THRESHOLD = 0.5;
 const QUICK_CLAW_CHANCE = 3 / 16;
+const LEPPA_BERRY_MIN_COST = 700;
+const LEPPA_BERRY_REFUND = 250;
 const CHOICE_BAND_MOD = 1.5;
 const CHOICE_SCARF_MOD = 1.5;
 const EXPERT_BELT_MOD = 1.2;
@@ -45,6 +48,14 @@ const FLINCH_CHANCE = 10;
 const ASSAULT_VEST_SPDEF_MOD = 1 / 1.5;
 const BIG_ROOT_DRAIN_MOD = 1.3;
 const PUNCHING_GLOVE_MOD = 1.1;
+const FLAVOR_BERRY_HEAL_FRACTION = 3;
+/** Fixed length of a flavor berry's confusion: item hooks get no random, canon rolls 2 to 5 turns. */
+const FLAVOR_BERRY_CONFUSION_TURNS = 3;
+const ENIGMA_BERRY_HEAL_FRACTION = 4;
+const DEEP_SEA_MOD = 2;
+const CLAMPERL_DEFINITION_ID = "clamperl";
+const SOUL_DEW_MOD = 1.2;
+const SOUL_DEW_HOLDERS: ReadonlySet<string> = new Set(["latias", "latios"]);
 
 const MAJOR_STATUSES: readonly StatusType[] = [
   StatusType.Burned,
@@ -520,6 +531,84 @@ function healBerry(
         consumeItem: true,
       };
     },
+  };
+}
+
+/**
+ * Baies Figuy, Wiki, Mago, Gowav, Papaya (Gen 7+ rule): eaten at a quarter of max HP or less (half with
+ * Gloutonnerie), restore a third of max HP, and confuse a holder whose nature lowers `dislikedStat`.
+ */
+function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
+  const eat = (pokemon: PokemonInstance): BattleEvent[] => {
+    const before = pokemon.currentHp;
+    pokemon.currentHp = Math.min(
+      pokemon.maxHp,
+      pokemon.currentHp + Math.max(1, Math.floor(pokemon.maxHp / FLAVOR_BERRY_HEAL_FRACTION)),
+    );
+    const events: BattleEvent[] = [];
+    const restored = pokemon.currentHp - before;
+    if (restored > 0) {
+      events.push({ type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: restored });
+    }
+    const dislikes = getNatureEffect(pokemon.nature).lowered === dislikedStat;
+    const alreadyConfused = pokemon.volatileStatuses.some((s) => s.type === StatusType.Confused);
+    if (dislikes && !alreadyConfused) {
+      pokemon.volatileStatuses.push({
+        type: StatusType.Confused,
+        remainingTurns: FLAVOR_BERRY_CONFUSION_TURNS,
+      });
+      events.push({
+        type: BattleEventType.StatusApplied,
+        targetId: pokemon.id,
+        status: StatusType.Confused,
+      });
+    }
+    return events;
+  };
+  return {
+    id,
+    isBerry: true,
+    onEaten: (eater) => eat(eater),
+    onAfterDamageReceived: ({ target }) => {
+      if (!isInBerryPinch(target)) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(target, id),
+          ...eat(target),
+          { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
+        ],
+        consumeItem: true,
+      };
+    },
+  };
+}
+
+/** Baie Enigma: restores a quarter of the eater's max HP. */
+function healEnigmaBerry(eater: PokemonInstance): BattleEvent[] {
+  const before = eater.currentHp;
+  eater.currentHp = Math.min(
+    eater.maxHp,
+    eater.currentHp + Math.max(1, Math.floor(eater.maxHp / ENIGMA_BERRY_HEAL_FRACTION)),
+  );
+  const restored = eater.currentHp - before;
+  return restored > 0
+    ? [{ type: BattleEventType.HpRestored, pokemonId: eater.id, amount: restored }]
+    : [];
+}
+
+/** Dent Océan / Écaille Océan: ×2 on Coquiperl's special attacks / on special attacks it takes. */
+function deepSeaItem(id: HeldItemId, appliesToAttacker: boolean): HeldItemHandler {
+  const multiplier = appliesToAttacker ? DEEP_SEA_MOD : 1 / DEEP_SEA_MOD;
+  return {
+    id,
+    onDamageModify: (context) =>
+      context.self.definitionId === CLAMPERL_DEFINITION_ID &&
+      context.move.category === Category.Special &&
+      context.isAttacker === appliesToAttacker
+        ? multiplier
+        : 1.0,
   };
 }
 
@@ -1233,6 +1322,60 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   // Baie Oran (plan 256) : 10 PV fixes à la moitié des PV ou moins.
   healBerry(HeldItemId.OranBerry, () => ORAN_BERRY_HEAL, true),
+
+  // Plan 257 : objets de la 3e génération.
+  flavorBerry(HeldItemId.FigyBerry, StatName.Attack),
+  flavorBerry(HeldItemId.WikiBerry, StatName.SpAttack),
+  flavorBerry(HeldItemId.MagoBerry, StatName.Speed),
+  flavorBerry(HeldItemId.AguavBerry, StatName.SpDefense),
+  flavorBerry(HeldItemId.IapapaBerry, StatName.Defense),
+
+  // Baie Mepo (recette du 2026-12-09) : pas de PP sur la grille, ils ne pèsent que sur le coût en CT ;
+  // mangée à la fin d'un tour qui coûte 700 CT ou plus, elle en rend 250.
+  {
+    id: HeldItemId.LeppaBerry,
+    isBerry: true,
+    ctRefundOnCostlyAction: { minCost: LEPPA_BERRY_MIN_COST, refund: LEPPA_BERRY_REFUND },
+  },
+
+  // Baie Enigma : touché par un coup super efficace, rend un quart des PV max.
+  {
+    id: HeldItemId.EnigmaBerry,
+    isBerry: true,
+    onEaten: healEnigmaBerry,
+    onAfterDamageReceived: ({ target, isSuperEffective }) => {
+      if (!isSuperEffective) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(target, HeldItemId.EnigmaBerry),
+          ...healEnigmaBerry(target),
+          {
+            type: BattleEventType.HeldItemConsumed,
+            pokemonId: target.id,
+            itemId: HeldItemId.EnigmaBerry,
+          },
+        ],
+        consumeItem: true,
+      };
+    },
+  },
+
+  deepSeaItem(HeldItemId.DeepSeaTooth, true),
+  deepSeaItem(HeldItemId.DeepSeaScale, false),
+  typeBoostItem(HeldItemId.SeaIncense, PokemonType.Water),
+
+  // Rosée Âme (Gen 7+) : ×1,2 sur les capacités Dragon et Psy de Latias et Latios.
+  {
+    id: HeldItemId.SoulDew,
+    onDamageModify: (context) =>
+      context.isAttacker &&
+      SOUL_DEW_HOLDERS.has(context.self.definitionId) &&
+      (context.move.type === PokemonType.Dragon || context.move.type === PokemonType.Psychic)
+        ? SOUL_DEW_MOD
+        : 1.0,
+  },
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

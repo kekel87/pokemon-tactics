@@ -1760,14 +1760,14 @@
       "es": "Predicción"
     },
     "shortDescription": {
-      "en": "Changes castform's type and form to match the weather.",
-      "fr": "Le Pokémon prend le type Eau, Feu ou Glace en fonction de la météo.",
-      "es": "Cambia a tipo Agua, Fuego o Hielo en función del tiempo atmosférico."
+      "en": "The holder's type becomes Fire in harsh sunlight, Water in rain and Ice in snow.",
+      "fr": "Le type du porteur devient Feu au soleil, Eau sous la pluie et Glace sous la neige.",
+      "es": "El tipo del portador pasa a Fuego con sol, Agua con lluvia y Hielo con nieve."
     },
     "longDescription": {
-      "en": "During rain, strong sunlight, or hail, this Pokémon's type changes to water, fire, or ice, respectively, and its form changes to match.\n\nThis ability has no effect for any Pokémon other than castform.\n\nIf the weather ends or becomes anything that does not trigger this ability, or a Pokémon with air lock or cloud nine enters battle, this Pokémon's type and form revert to their default.  If this ability is lost or disabled, this Pokémon cannot change its current type and form until it regains its ability.",
-      "fr": "Le Pokémon prend le type Eau, Feu ou Glace en fonction de la météo.",
-      "es": "Cambia a tipo Agua, Fuego o Hielo en función del tiempo atmosférico."
+      "en": "The holder's type becomes Fire in harsh sunlight, Water in rain and Ice in snow.",
+      "fr": "Le type du porteur devient Feu au soleil, Eau sous la pluie et Glace sous la neige.",
+      "es": "El tipo del portador pasa a Fuego con sol, Agua con lluvia y Hielo con nieve."
     },
     "flags": {
       "breakable": false,
@@ -3416,14 +3416,14 @@
       "es": "Menos"
     },
     "shortDescription": {
-      "en": "Increases Special Attack to 1.5× when a friendly Pokémon has plus or minus.",
-      "fr": "L’Attaque Spéciale du Pokémon augmente si un Pokémon allié a le talent Moins ou Plus.",
-      "es": "Potencia su Ataque Especial si un Pokémon aliado tiene la habilidad Más o Menos."
+      "en": "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+      "fr": "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+      "es": "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "This Pokémon has 1.5× its Special Attack if any friendly Pokémon has plus or minus.\n\nThis bonus does not count as a stat modifier.  If either ability is disabled by gastro acid, both lose their effect.",
-      "fr": "L’Attaque Spéciale du Pokémon augmente si un Pokémon allié a le talent Moins ou Plus.",
-      "es": "Potencia su Ataque Especial si un Pokémon aliado tiene la habilidad Más o Menos."
+      "en": "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+      "fr": "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+      "es": "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -4448,14 +4448,14 @@
       "es": "Mutatipo"
     },
     "shortDescription": {
-      "en": "Changes the bearer's type to match each move it uses.",
-      "fr": "Le Pokémon prend le type de la capacité qu’il utilise. Ce talent ne peut se déclencher qu’une fois par entrée au combat du Pokémon.",
-      "es": "Cambia su tipo al del movimiento que va a usar."
+      "en": "Before each move it uses, the holder takes that move's type.",
+      "fr": "Avant chaque capacité, le porteur prend le type de cette capacité.",
+      "es": "Antes de cada movimiento, el portador adopta el tipo de ese movimiento."
     },
     "longDescription": {
-      "en": "Changes the bearer's type to match each move it uses.\n\nThe type change takes place just before the move is used.",
-      "fr": "Le Pokémon prend le type de la capacité qu’il utilise. Ce talent ne peut se déclencher qu’une fois par entrée au combat du Pokémon.",
-      "es": "Cambia su tipo al del movimiento que va a usar."
+      "en": "Before each move it uses, the holder takes that move's type.",
+      "fr": "Avant chaque capacité, le porteur prend le type de cette capacité.",
+      "es": "Antes de cada movimiento, el portador adopta el tipo de ese movimiento."
     },
     "flags": {
       "breakable": false,
@@ -5792,14 +5792,14 @@
       "es": "Rezagado"
     },
     "shortDescription": {
-      "en": "Makes the Pokémon move last within its move's priority bracket.",
-      "fr": "Le Pokémon utilise toujours sa capacité en dernier.",
-      "es": "Ejecuta su movimiento tras todos los demás."
+      "en": "Every move of the holder costs 25% more CT.",
+      "fr": "Chaque capacité du porteur coûte 25 % de CT en plus.",
+      "es": "Cada movimiento del portador cuesta un 25 % más de CT."
     },
     "longDescription": {
-      "en": "This Pokémon moves last within its priority bracket.\n\nMultiple Pokémon with this ability move in order of Speed amongst themselves.\n\nThe full incense and lagging tail take precedence over this ability; that is, Pokémon with these items move after Pokémon with this ability.  Pokémon with both this ability and one of these items are delayed as much as if they had only the item.\n\nThis ability works as usual during trick room: Pokémon with this ability will move in reverse order of Speed after Pokémon without it.",
-      "fr": "Le Pokémon utilise toujours sa capacité en dernier.",
-      "es": "Ejecuta su movimiento tras todos los demás."
+      "en": "Every move of the holder costs 25% more CT.",
+      "fr": "Chaque capacité du porteur coûte 25 % de CT en plus.",
+      "es": "Cada movimiento del portador cuesta un 25 % más de CT."
     },
     "flags": {
       "breakable": false,
@@ -6872,14 +6872,14 @@
       "es": "Ausente"
     },
     "shortDescription": {
-      "en": "Skips every second turn.",
-      "fr": "Lorsque le Pokémon utilise une capacité, il passe le tour suivant à paresser.",
-      "es": "Al ejecutar un movimiento, descansará en el turno siguiente."
+      "en": "After each move it uses, the holder spends its next turn loafing: it can still walk, but not act.",
+      "fr": "Après chaque capacité, le porteur flemmarde au tour suivant : il peut encore se déplacer, mais pas agir.",
+      "es": "Tras cada movimiento, el portador holgazanea el turno siguiente: aún puede desplazarse, pero no actuar."
     },
     "longDescription": {
-      "en": "Every second turn on which this Pokémon should attempt to use a move, it will instead do nothing (\"loaf around\").\n\nLoafing around interrupts moves that take multiple turns the same way paralysis, flinching, etc do.  Most such moves, for example bide or rollout, are simply cut off upon loafing around.  Attacks with a recharge turn, such as hyper beam, do not have to recharge; attacks with a preparation turn, such as fly, do not end up being used.  Moves that are forced over multiple turns and keep going through failure, such as outrage, uproar, or any move forced by encore, keep going as usual.\n\nIf this Pokémon is confused, its confusion is not checked when loafing around; the Pokémon cannot hurt itself, and its confusion does not end or come closer to ending.\n\nIf this Pokémon attempts to move but fails, e.g. because of paralysis or gravity, it still counts as having moved and will loaf around the next turn.  If it does not attempt to move, e.g. because it is asleep or frozen, whatever it would have done will be postponed until its next attempt; that is, it will either loaf around or move as usual, depending on what it last did.\n\nThis ability cannot be changed with worry seed, but it can be disabled with gastro acid, changed with role play, or traded away with skill swap.",
-      "fr": "Lorsque le Pokémon utilise une capacité, il passe le tour suivant à paresser.",
-      "es": "Al ejecutar un movimiento, descansará en el turno siguiente."
+      "en": "After each move it uses, the holder spends its next turn loafing: it can still walk, but not act.",
+      "fr": "Après chaque capacité, le porteur flemmarde au tour suivant : il peut encore se déplacer, mais pas agir.",
+      "es": "Tras cada movimiento, el portador holgazanea el turno siguiente: aún puede desplazarse, pero no actuar."
     },
     "flags": {
       "breakable": false,

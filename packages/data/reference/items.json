@@ -309,14 +309,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed at 1/2 max HP to restore 1/8 max HP. Confuses Pokémon that dislike bitter flavor.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Def.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense Spéciale.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa Especial."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder has 1/2 its max HP remaining or less, it consumes this item to restore 1/8 its max HP.  If the holder dislikes bitter flavors (i.e., has a nature that lowers Special Defense), it will also become confused.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Def.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense Spéciale.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa Especial."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",
@@ -6659,14 +6659,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed at 1/2 max HP to restore 1/8 max HP. Confuses Pokémon that dislike spicy flavor.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Attack.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder has 1/2 its max HP remaining or less, it consumes this item to restore 1/8 its max HP.  If the holder dislikes spicy flavors (i.e., has a nature that lowers Attack), it will also become confused.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Attack.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",
@@ -9684,14 +9684,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed at 1/2 max HP to restore 1/8 max HP. Confuses Pokémon that dislike sour flavor.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Defense.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder has 1/2 its max HP remaining or less, it consumes this item to restore 1/8 its max HP.  If the holder dislikes sour flavors (i.e., has a nature that lowers Defense), it will also become confused.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Defense.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",
@@ -11309,14 +11309,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed when a move runs out of PP to restore its PP by 10.",
-      "fr": "Une Baie qui restaure 10 PP lorsqu’elle est tenue par un Pokémon.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar 10 PP de un movimiento."
+      "en": "Eaten when the holder ends a turn costing 700 CT or more: that turn costs 250 CT less.",
+      "fr": "Mangée quand le porteur finit un tour qui coûte 700 CT ou plus : ce tour coûte 250 CT de moins.",
+      "es": "Se come cuando el portador termina un turno que cuesta 700 CT o más: ese turno cuesta 250 CT menos."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder is out of PP for one of its moves, it consumes this item to restore 10 of that move’s PP.\n\nUsed on a party Pokémon\n:   Restores 10 PP for a selected move.",
-      "fr": "Une Baie qui restaure 10 PP lorsqu’elle est tenue par un Pokémon.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar 10 PP de un movimiento."
+      "en": "Eaten when the holder ends a turn costing 700 CT or more: that turn costs 250 CT less.",
+      "fr": "Mangée quand le porteur finit un tour qui coûte 700 CT ou plus : ce tour coûte 250 CT de moins.",
+      "es": "Se come cuando el portador termina un turno que cuesta 700 CT o más: ese turno cuesta 250 CT menos."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",
@@ -12184,14 +12184,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed at 1/2 max HP to restore 1/8 max HP. Confuses Pokémon that dislike sweet flavor.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Speed.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Vitesse.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Velocidad."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder has 1/2 its max HP remaining or less, it consumes this item to restore 1/8 its max HP.  If the holder dislikes sweet flavors (i.e., has a nature that lowers Speed), it will also become confused.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Speed.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Vitesse.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Velocidad."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",
@@ -19784,14 +19784,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Raises Latias and Latios’s Special Attack and Special Defense by 50%.",
-      "fr": "Objet à faire tenir à Latios ou Latias. Un orbe prodigieux qui augmente la puissance de leurs capacités de type Psy ou Dragon.",
-      "es": "Un orbe fantástico que debe llevar Latios o Latias. Potencia los movimientos de tipo Psíquico y Dragón."
+      "en": "Latias and Latios deal 20% more damage with Dragon- and Psychic-type moves.",
+      "fr": "Latias et Latios infligent 20 % de dégâts en plus avec leurs capacités Dragon et Psy.",
+      "es": "Latias y Latios causan un 20 % más de daño con sus movimientos de tipo Dragón y Psíquico."
     },
     "longDescription": {
-      "en": "Held by Latias or Latios: Increases the holder’s Special Attack and Special Defense by 50%.",
-      "fr": "Objet à faire tenir à Latios ou Latias. Un orbe prodigieux qui augmente la puissance de leurs capacités de type Psy ou Dragon.",
-      "es": "Un orbe fantástico que debe llevar Latios o Latias. Potencia los movimientos de tipo Psíquico y Dragón."
+      "en": "Latias and Latios deal 20% more damage with Dragon- and Psychic-type moves.",
+      "fr": "Latias et Latios infligent 20 % de dégâts en plus avec leurs capacités Dragon et Psy.",
+      "es": "Latias y Latios causan un 20 % más de daño con sus movimientos de tipo Dragón y Psíquico."
     },
     "flingPower": 30,
     "flingEffect": null,
@@ -22609,14 +22609,14 @@
     },
     "category": "medicine",
     "shortDescription": {
-      "en": "Held: Consumed at 1/2 max HP to restore 1/8 max HP. Confuses Pokémon that dislike dry flavor.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Atk.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque Spéciale.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque Especial."
     },
     "longDescription": {
-      "en": "Held in battle\n:   When the holder has 1/2 its max HP remaining or less, it consumes this item to restore 1/8 its max HP.  If the holder dislikes dry flavors (i.e., has a nature that lowers Special Attack), it will also become confused.",
-      "fr": "Tenue, cette Baie restaure des PV en cas de besoin, mais rend le Pokémon confus si son goût lui déplaît.",
-      "es": "Los Pokémon pueden llevarla o usarla para restaurar algunos PS. Su sabor puede causar confusión si no les gusta."
+      "en": "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Atk.",
+      "fr": "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque Spéciale.",
+      "es": "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque Especial."
     },
     "flingPower": 10,
     "flingEffect": "berry-effect",

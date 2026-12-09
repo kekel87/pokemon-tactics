@@ -28,7 +28,7 @@ import { isValidHitAndRunRetreat } from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
-import { AuraDissipatedReason } from "../types/battle-event";
+import { AuraDissipatedReason, TypeChangeReason } from "../types/battle-event";
 import type { BattleReplay } from "../types/battle-replay";
 import type { BattleState } from "../types/battle-state";
 import type { CtTimelineEntry } from "../types/ct-timeline-entry";
@@ -133,12 +133,14 @@ import { tailwindDecrementHandler } from "./handlers/tailwind-tick-handler";
 import { createTerrainTickHandler } from "./handlers/terrain-tick-handler";
 import { timedVolatileTickHandler } from "./handlers/timed-volatile-tick-handler";
 import { trappedTickHandler } from "./handlers/trapped-tick-handler";
+import { applyTypeOverride } from "./handlers/type-change/apply-type-override";
 import { createWeatherTickHandler } from "./handlers/weather-tick-handler";
 import { wishTickHandler } from "./handlers/wish-tick-handler";
 import { isHealBlocked, isHealingMove } from "./heal-block-system";
 import { getHeightModifier, HEIGHT_RANGE_BONUS_CAP } from "./height-modifier";
 import { canEnterTerrain, canStopOn, canTraverse } from "./height-traversal";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { consumeHeldItem } from "./held-item-transfer";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
@@ -190,6 +192,9 @@ interface MovementProfile {
   terrainTypes: PokemonType[];
   immuneTerrains: ReadonlySet<TerrainType>;
 }
+
+/** Normalise (normalize): power bonus of a damaging move turned Normal-type. */
+const NORMALIZE_POWER_MULTIPLIER = 1.2;
 
 const UNKNOWN_MON_PROFILE: MovementProfile = {
   isFlying: false,
@@ -967,7 +972,19 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
-    return targeting === swapped.targeting ? swapped : { ...swapped, targeting };
+    const retargeted = targeting === swapped.targeting ? swapped : { ...swapped, targeting };
+    // Normalise (normalize): every move turns Normal-type, damaging ones gain ×1.2 power.
+    if (this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true) {
+      return {
+        ...retargeted,
+        type: PokemonType.Normal,
+        power:
+          retargeted.power > 0
+            ? Math.floor(retargeted.power * NORMALIZE_POWER_MULTIPLIER)
+            : retargeted.power,
+      };
+    }
+    return retargeted;
   }
 
   computePathDistance(from: Position, to: Position, pokemonId: string): number {
@@ -2098,6 +2115,30 @@ export class BattleEngine {
     this.emit(moveStarted);
     events.push(moveStarted);
 
+    // Protéen (protean): the holder takes the type of the move it is about to use, once per battle
+    // (rule since Gen 9, once per switch-in, and nobody switches out on the grid).
+    const protean = this.abilityRegistry?.getForPokemon(pokemon);
+    if (protean?.adoptsMoveType === true && pokemon.abilityFirstTriggered !== true) {
+      const currentTypes = this.effectiveTypesOf(pokemon);
+      // pulseType: Pouls Terrain already resolved to its terrain type.
+      if (currentTypes.length !== 1 || currentTypes[0] !== pulseType) {
+        pokemon.abilityFirstTriggered = true;
+        const proteanEvents: BattleEvent[] = [
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: pokemon.id,
+            abilityId: protean.id,
+            targetIds: [pokemon.id],
+          },
+          ...applyTypeOverride(pokemon, [pulseType], TypeChangeReason.Ability),
+        ];
+        for (const event of proteanEvents) {
+          this.emit(event);
+          events.push(event);
+        }
+      }
+    }
+
     const targets: PokemonInstance[] = [];
     // Miroir Magik (magic-bounce): a zone reaching several holders comes back once, from the first.
     let bouncer: PokemonInstance | undefined;
@@ -2684,7 +2725,20 @@ export class BattleEngine {
     this.turnState.lastTargetIds = targets.map((t) => t.id);
     this.preMoveSnapshot = null;
 
-    if (move.recharge && pokemon.currentHp > 0) {
+    // Absentéisme (truant): every move is followed by a loafing turn, the recharge lock.
+    const holderAbility = this.abilityRegistry?.getForPokemon(pokemon);
+    const loafs = holderAbility?.loafsAfterMove === true;
+    if (holderAbility && loafs && pokemon.currentHp > 0 && !move.recharge) {
+      const truantEvent: BattleEvent = {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: pokemon.id,
+        abilityId: holderAbility.id,
+        targetIds: [pokemon.id],
+      };
+      this.emit(truantEvent);
+      events.push(truantEvent);
+    }
+    if ((move.recharge || loafs) && pokemon.currentHp > 0) {
       pokemon.recharging = true;
       const rechargeEvent: BattleEvent = {
         type: BattleEventType.RechargeStarted,
@@ -4264,15 +4318,20 @@ export class BattleEngine {
 
   /**
    * The Charge Time cost of `move` for `pokemon`, before any Pression surcharge: the move's own cost,
-   * cut by Farceur (prankster) on a status move. Shared by the billing, its preview and the timeline.
+   * cut by Farceur (prankster) on a status move, raised by Frein (stall) on every move. Shared by the billing, its preview and the timeline.
    */
   private moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
     const base = computeMoveCost(move.pp, move.power, move.effectTier);
-    if (pokemon === undefined || move.category !== Category.Status) {
+    if (pokemon === undefined) {
       return base;
     }
-    const multiplier = this.abilityRegistry?.getForPokemon(pokemon)?.statusMoveCtMultiplier;
-    return multiplier === undefined ? base : Math.floor(base * multiplier);
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Frein (stall): no priority bracket on the grid, so every move costs more CT.
+    const allMoves = ability?.moveCtMultiplier ?? 1;
+    const statusOnly =
+      move.category === Category.Status ? (ability?.statusMoveCtMultiplier ?? 1) : 1;
+    const multiplier = allMoves * statusOnly;
+    return multiplier === 1 ? base : Math.floor(base * multiplier);
   }
 
   private computeCurrentMoveCost(): number {
@@ -4640,6 +4699,26 @@ export class BattleEngine {
       };
       this.emit(activated);
       events.push(activated);
+    }
+
+    // Baie Mepo (leppa-berry): eaten after a costly turn, which then costs less. Tension blocks it.
+    const refund = item?.ctRefundOnCostlyAction;
+    if (
+      pokemon !== undefined &&
+      item !== undefined &&
+      refund !== undefined &&
+      actionCost >= refund.minCost &&
+      !(item.isBerry === true && areBerriesSuppressed(this.state, pokemon))
+    ) {
+      actionCost -= refund.refund;
+      consumeHeldItem(pokemon, { isBerry: item.isBerry });
+      const consumed: BattleEvent = {
+        type: BattleEventType.HeldItemConsumed,
+        pokemonId: pokemon.id,
+        itemId: item.id,
+      };
+      this.emit(consumed);
+      events.push(consumed);
     }
 
     // Dépit (spite): consume the one-shot CT tax on this mon's next completed action.

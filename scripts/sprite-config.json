@@ -1008,6 +1008,561 @@
     {
       "number": "0251",
       "name": "celebi"
+    },
+    {
+      "number": "0252",
+      "name": "treecko"
+    },
+    {
+      "number": "0253",
+      "name": "grovyle"
+    },
+    {
+      "number": "0254",
+      "name": "sceptile"
+    },
+    {
+      "number": "0255",
+      "name": "torchic"
+    },
+    {
+      "number": "0256",
+      "name": "combusken"
+    },
+    {
+      "number": "0257",
+      "name": "blaziken"
+    },
+    {
+      "number": "0258",
+      "name": "mudkip"
+    },
+    {
+      "number": "0259",
+      "name": "marshtomp"
+    },
+    {
+      "number": "0260",
+      "name": "swampert"
+    },
+    {
+      "number": "0261",
+      "name": "poochyena"
+    },
+    {
+      "number": "0262",
+      "name": "mightyena"
+    },
+    {
+      "number": "0263",
+      "name": "zigzagoon"
+    },
+    {
+      "number": "0264",
+      "name": "linoone"
+    },
+    {
+      "number": "0265",
+      "name": "wurmple"
+    },
+    {
+      "number": "0266",
+      "name": "silcoon"
+    },
+    {
+      "number": "0267",
+      "name": "beautifly"
+    },
+    {
+      "number": "0268",
+      "name": "cascoon"
+    },
+    {
+      "number": "0269",
+      "name": "dustox"
+    },
+    {
+      "number": "0270",
+      "name": "lotad"
+    },
+    {
+      "number": "0271",
+      "name": "lombre"
+    },
+    {
+      "number": "0272",
+      "name": "ludicolo"
+    },
+    {
+      "number": "0273",
+      "name": "seedot"
+    },
+    {
+      "number": "0274",
+      "name": "nuzleaf"
+    },
+    {
+      "number": "0275",
+      "name": "shiftry"
+    },
+    {
+      "number": "0276",
+      "name": "taillow"
+    },
+    {
+      "number": "0277",
+      "name": "swellow"
+    },
+    {
+      "number": "0278",
+      "name": "wingull"
+    },
+    {
+      "number": "0279",
+      "name": "pelipper"
+    },
+    {
+      "number": "0280",
+      "name": "ralts"
+    },
+    {
+      "number": "0281",
+      "name": "kirlia"
+    },
+    {
+      "number": "0282",
+      "name": "gardevoir"
+    },
+    {
+      "number": "0283",
+      "name": "surskit"
+    },
+    {
+      "number": "0284",
+      "name": "masquerain"
+    },
+    {
+      "number": "0285",
+      "name": "shroomish"
+    },
+    {
+      "number": "0286",
+      "name": "breloom"
+    },
+    {
+      "number": "0287",
+      "name": "slakoth"
+    },
+    {
+      "number": "0288",
+      "name": "vigoroth"
+    },
+    {
+      "number": "0289",
+      "name": "slaking"
+    },
+    {
+      "number": "0290",
+      "name": "nincada"
+    },
+    {
+      "number": "0291",
+      "name": "ninjask"
+    },
+    {
+      "number": "0292",
+      "name": "shedinja"
+    },
+    {
+      "number": "0293",
+      "name": "whismur"
+    },
+    {
+      "number": "0294",
+      "name": "loudred"
+    },
+    {
+      "number": "0295",
+      "name": "exploud"
+    },
+    {
+      "number": "0296",
+      "name": "makuhita"
+    },
+    {
+      "number": "0297",
+      "name": "hariyama"
+    },
+    {
+      "number": "0298",
+      "name": "azurill"
+    },
+    {
+      "number": "0299",
+      "name": "nosepass"
+    },
+    {
+      "number": "0300",
+      "name": "skitty"
+    },
+    {
+      "number": "0301",
+      "name": "delcatty"
+    },
+    {
+      "number": "0302",
+      "name": "sableye"
+    },
+    {
+      "number": "0303",
+      "name": "mawile"
+    },
+    {
+      "number": "0304",
+      "name": "aron"
+    },
+    {
+      "number": "0305",
+      "name": "lairon"
+    },
+    {
+      "number": "0306",
+      "name": "aggron"
+    },
+    {
+      "number": "0307",
+      "name": "meditite"
+    },
+    {
+      "number": "0308",
+      "name": "medicham"
+    },
+    {
+      "number": "0309",
+      "name": "electrike"
+    },
+    {
+      "number": "0310",
+      "name": "manectric"
+    },
+    {
+      "number": "0311",
+      "name": "plusle"
+    },
+    {
+      "number": "0312",
+      "name": "minun"
+    },
+    {
+      "number": "0313",
+      "name": "volbeat"
+    },
+    {
+      "number": "0314",
+      "name": "illumise"
+    },
+    {
+      "number": "0315",
+      "name": "roselia"
+    },
+    {
+      "number": "0316",
+      "name": "gulpin"
+    },
+    {
+      "number": "0317",
+      "name": "swalot"
+    },
+    {
+      "number": "0318",
+      "name": "carvanha"
+    },
+    {
+      "number": "0319",
+      "name": "sharpedo"
+    },
+    {
+      "number": "0320",
+      "name": "wailmer"
+    },
+    {
+      "number": "0321",
+      "name": "wailord"
+    },
+    {
+      "number": "0322",
+      "name": "numel"
+    },
+    {
+      "number": "0323",
+      "name": "camerupt"
+    },
+    {
+      "number": "0324",
+      "name": "torkoal"
+    },
+    {
+      "number": "0325",
+      "name": "spoink"
+    },
+    {
+      "number": "0326",
+      "name": "grumpig"
+    },
+    {
+      "number": "0327",
+      "name": "spinda"
+    },
+    {
+      "number": "0328",
+      "name": "trapinch"
+    },
+    {
+      "number": "0329",
+      "name": "vibrava"
+    },
+    {
+      "number": "0330",
+      "name": "flygon"
+    },
+    {
+      "number": "0331",
+      "name": "cacnea"
+    },
+    {
+      "number": "0332",
+      "name": "cacturne"
+    },
+    {
+      "number": "0333",
+      "name": "swablu"
+    },
+    {
+      "number": "0334",
+      "name": "altaria"
+    },
+    {
+      "number": "0335",
+      "name": "zangoose"
+    },
+    {
+      "number": "0336",
+      "name": "seviper"
+    },
+    {
+      "number": "0337",
+      "name": "lunatone"
+    },
+    {
+      "number": "0338",
+      "name": "solrock"
+    },
+    {
+      "number": "0339",
+      "name": "barboach"
+    },
+    {
+      "number": "0340",
+      "name": "whiscash"
+    },
+    {
+      "number": "0341",
+      "name": "corphish"
+    },
+    {
+      "number": "0342",
+      "name": "crawdaunt"
+    },
+    {
+      "number": "0343",
+      "name": "baltoy"
+    },
+    {
+      "number": "0344",
+      "name": "claydol"
+    },
+    {
+      "number": "0345",
+      "name": "lileep"
+    },
+    {
+      "number": "0346",
+      "name": "cradily"
+    },
+    {
+      "number": "0347",
+      "name": "anorith"
+    },
+    {
+      "number": "0348",
+      "name": "armaldo"
+    },
+    {
+      "number": "0349",
+      "name": "feebas"
+    },
+    {
+      "number": "0350",
+      "name": "milotic"
+    },
+    {
+      "number": "0351",
+      "name": "castform"
+    },
+    {
+      "number": "0351",
+      "name": "castform-sunny",
+      "form": "0001"
+    },
+    {
+      "number": "0351",
+      "name": "castform-rainy",
+      "form": "0002"
+    },
+    {
+      "number": "0351",
+      "name": "castform-snowy",
+      "form": "0003"
+    },
+    {
+      "number": "0352",
+      "name": "kecleon"
+    },
+    {
+      "number": "0353",
+      "name": "shuppet"
+    },
+    {
+      "number": "0354",
+      "name": "banette"
+    },
+    {
+      "number": "0355",
+      "name": "duskull"
+    },
+    {
+      "number": "0356",
+      "name": "dusclops"
+    },
+    {
+      "number": "0357",
+      "name": "tropius"
+    },
+    {
+      "number": "0358",
+      "name": "chimecho"
+    },
+    {
+      "number": "0359",
+      "name": "absol"
+    },
+    {
+      "number": "0360",
+      "name": "wynaut"
+    },
+    {
+      "number": "0361",
+      "name": "snorunt"
+    },
+    {
+      "number": "0362",
+      "name": "glalie"
+    },
+    {
+      "number": "0363",
+      "name": "spheal"
+    },
+    {
+      "number": "0364",
+      "name": "sealeo"
+    },
+    {
+      "number": "0365",
+      "name": "walrein"
+    },
+    {
+      "number": "0366",
+      "name": "clamperl"
+    },
+    {
+      "number": "0367",
+      "name": "huntail"
+    },
+    {
+      "number": "0368",
+      "name": "gorebyss"
+    },
+    {
+      "number": "0369",
+      "name": "relicanth"
+    },
+    {
+      "number": "0370",
+      "name": "luvdisc"
+    },
+    {
+      "number": "0371",
+      "name": "bagon"
+    },
+    {
+      "number": "0372",
+      "name": "shelgon"
+    },
+    {
+      "number": "0373",
+      "name": "salamence"
+    },
+    {
+      "number": "0374",
+      "name": "beldum"
+    },
+    {
+      "number": "0375",
+      "name": "metang"
+    },
+    {
+      "number": "0376",
+      "name": "metagross"
+    },
+    {
+      "number": "0377",
+      "name": "regirock"
+    },
+    {
+      "number": "0378",
+      "name": "regice"
+    },
+    {
+      "number": "0379",
+      "name": "registeel"
+    },
+    {
+      "number": "0380",
+      "name": "latias"
+    },
+    {
+      "number": "0381",
+      "name": "latios"
+    },
+    {
+      "number": "0382",
+      "name": "kyogre"
+    },
+    {
+      "number": "0383",
+      "name": "groudon"
+    },
+    {
+      "number": "0384",
+      "name": "rayquaza"
+    },
+    {
+      "number": "0385",
+      "name": "jirachi"
+    },
+    {
+      "number": "0386",
+      "name": "deoxys"
     }
   ],
   "animations": [

@@ -294,11 +294,12 @@ export function processEffects(
       }
       const defenderTypes = context.targetTypesMap.get(target.id) ?? [];
 
-      const immunityResult = resolveDefensiveAbility(
+      const defensiveAbility = resolveDefensiveAbility(
         context.abilityRegistry,
         target,
         context.attacker,
-      )?.onTypeImmunity?.({
+      );
+      const immunityResult = defensiveAbility?.onTypeImmunity?.({
         self: target,
         moveType: context.move.type,
       });
@@ -321,7 +322,7 @@ export function processEffects(
 
       // Gravité / Anti-Air: a grounded defender loses its Flying-type immunity to Ground moves.
       const grounded = isEffectivelyGrounded(context.state, target);
-      const effectiveness = abilityImmune
+      let effectiveness = abilityImmune
         ? 0
         : getTypeEffectiveness(
             context.move.type,
@@ -331,6 +332,16 @@ export function processEffects(
             scrappyGhostBypass,
             grounded,
           );
+      // Garde Mystik (wonder-guard): only a super-effective hit gets through.
+      if (effectiveness > 0 && effectiveness <= 1 && defensiveAbility?.blocksNonSuperEffective) {
+        effectiveness = 0;
+        events.push({
+          type: BattleEventType.AbilityActivated,
+          pokemonId: target.id,
+          abilityId: defensiveAbility.id,
+          targetIds: [target.id],
+        });
+      }
 
       if (effectiveness === 0) {
         events.push({

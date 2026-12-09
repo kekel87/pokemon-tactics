@@ -8,6 +8,14 @@ import type { RandomFn } from "../../utils/prng";
 import type { AbilityHandlerRegistry } from "../ability-handler-registry";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
+const TOXIC_COUNTER_MAX = 15;
+/** Soin Poison (poison-heal) restores 1/8 of max HP per tick. */
+const POISON_HEAL_FRACTION = 8;
+
+function advanceToxicCounter(pokemon: PokemonInstance): void {
+  pokemon.toxicCounter = Math.min(pokemon.toxicCounter + 1, TOXIC_COUNTER_MAX);
+}
+
 function applyDot(pokemon: PokemonInstance, fraction: number, events: BattleEvent[]): boolean {
   const damage = Math.max(1, Math.floor(pokemon.maxHp / fraction));
   pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
@@ -59,7 +67,33 @@ export function statusTickHandler(
   }
 
   const events: BattleEvent[] = [];
-  const blocksIndirect = abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage ?? false;
+  const holderAbility = abilityRegistry?.getForPokemon(pokemon);
+  const blocksIndirect = holderAbility?.blocksIndirectDamage ?? false;
+  // Soin Poison (poison-heal): poison restores 1/8 max HP instead of hurting.
+  const isPoisoned =
+    status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned;
+  if (isPoisoned && holderAbility?.healsFromPoison === true) {
+    if (status.type === StatusType.BadlyPoisoned) {
+      advanceToxicCounter(pokemon);
+    }
+    const amount = Math.min(
+      pokemon.maxHp - pokemon.currentHp,
+      Math.max(1, Math.floor(pokemon.maxHp / POISON_HEAL_FRACTION)),
+    );
+    if (amount > 0) {
+      pokemon.currentHp += amount;
+      events.push(
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId,
+          abilityId: holderAbility.id,
+          targetIds: [pokemonId],
+        },
+        { type: BattleEventType.HpRestored, pokemonId, amount },
+      );
+    }
+    return { events, skipAction: false, restrictActions: false, pokemonFainted: false };
+  }
 
   switch (status.type) {
     case StatusType.Burned: {
@@ -80,10 +114,10 @@ export function statusTickHandler(
 
     case StatusType.BadlyPoisoned: {
       if (blocksIndirect) {
-        pokemon.toxicCounter = Math.min(pokemon.toxicCounter + 1, 15);
+        advanceToxicCounter(pokemon);
         return emptyResult;
       }
-      pokemon.toxicCounter = Math.min(pokemon.toxicCounter + 1, 15);
+      advanceToxicCounter(pokemon);
       const damage = Math.max(1, Math.floor((pokemon.maxHp * pokemon.toxicCounter) / 16));
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
       events.push({

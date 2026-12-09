@@ -10,7 +10,7 @@ const PLUS_PARTNER_RADIUS = 2;
 const PLUS_PARTNER_ABILITIES: ReadonlySet<string> = new Set(["plus", "minus"]);
 
 /**
- * Plus: the holder's special moves deal ×1.5 while a living ally with Plus or Minus stands within the
+ * Plus and Minus (identical effects): the holder's special moves deal ×1.5 while a living ally with Plus or Minus stands within the
  * Magné-Contrôle radius (Manhattan r2), the grid's "partner on the field". Canon boosts the Sp. Atk
  * stat; applied after the roll like Garde Amie, because the damage calc has no `state`.
  */
@@ -19,7 +19,10 @@ export function plusMultiplier(
   attacker: PokemonInstance,
   move: MoveDefinition,
 ): number {
-  if (move.category !== Category.Special || effectiveAbilityId(attacker) !== "plus") {
+  if (
+    move.category !== Category.Special ||
+    !PLUS_PARTNER_ABILITIES.has(effectiveAbilityId(attacker) ?? "")
+  ) {
     return 1;
   }
   return hasLivingAllyWithin(state, attacker, PLUS_PARTNER_RADIUS, (abilityId) =>

@@ -97,6 +97,36 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Le porteur n'est pas touché par les attaques de ses alliés, comme leurs capacités de zone.",
     es: "El portador no recibe los ataques de sus aliados, como sus movimientos de área.",
   },
+  // Same partner rule as Plus (plan 257).
+  minus: {
+    en: "Special moves deal 50% more damage while an ally with Plus or Minus stands within 2 tiles.",
+    fr: "Les capacités spéciales infligent 50 % de dégâts en plus tant qu'un allié au talent Plus ou Moins se tient à 2 cases ou moins.",
+    es: "Los movimientos especiales causan un 50 % más de daño mientras un aliado con Más o Menos esté a 2 casillas o menos.",
+  },
+  // A grid turn is move + action: the loafing turn keeps the move (plan 257).
+  truant: {
+    en: "After each move it uses, the holder spends its next turn loafing: it can still walk, but not act.",
+    fr: "Après chaque capacité, le porteur flemmarde au tour suivant : il peut encore se déplacer, mais pas agir.",
+    es: "Tras cada movimiento, el portador holgazanea el turno siguiente: aún puede desplazarse, pero no actuar.",
+  },
+  // The weather forms are not in the game: only the type changes (plan 257).
+  forecast: {
+    en: "The holder's type becomes Fire in harsh sunlight, Water in rain and Ice in snow.",
+    fr: "Le type du porteur devient Feu au soleil, Eau sous la pluie et Glace sous la neige.",
+    es: "El tipo del portador pasa a Fuego con sol, Agua con lluvia y Hielo con nieve.",
+  },
+  // No priority on the grid (plan 257): moving last becomes a dearer turn, mirror of Prankster.
+  stall: {
+    en: "Every move of the holder costs 25% more CT.",
+    fr: "Chaque capacité du porteur coûte 25 % de CT en plus.",
+    es: "Cada movimiento del portador cuesta un 25 % más de CT.",
+  },
+  // No switching (plan 257): the Gen 9 "once per switch-in" would mean once per battle.
+  protean: {
+    en: "Before each move it uses, the holder takes that move's type.",
+    fr: "Avant chaque capacité, le porteur prend le type de cette capacité.",
+    es: "Antes de cada movimiento, el portador adopta el tipo de ese movimiento.",
+  },
 };
 
 /**
@@ -188,5 +218,41 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     en: "When the holder ends its turn, 3 chances in 16 that the CT cost of that turn is halved.",
     fr: "Quand le porteur finit son tour, 3 chances sur 16 que le coût en CT de ce tour soit divisé par deux.",
     es: "Cuando el portador termina su turno, 3 probabilidades entre 16 de que el coste en CT de ese turno se reduzca a la mitad.",
+  }, // The reference text is the Gen 3 rule; the engine follows Gen 7+ (plan 257).
+  // No PP on the grid (recette of plan 257): they only weigh on the CT cost.
+  "leppa-berry": {
+    en: "Eaten when the holder ends a turn costing 700 CT or more: that turn costs 250 CT less.",
+    fr: "Mangée quand le porteur finit un tour qui coûte 700 CT ou plus : ce tour coûte 250 CT de moins.",
+    es: "Se come cuando el portador termina un turno que cuesta 700 CT o más: ese turno cuesta 250 CT menos.",
+  },
+  "figy-berry": {
+    en: "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Attack.",
+    fr: "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque.",
+    es: "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque.",
+  },
+  "wiki-berry": {
+    en: "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Atk.",
+    fr: "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse l'Attaque Spéciale.",
+    es: "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja el Ataque Especial.",
+  },
+  "mago-berry": {
+    en: "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Speed.",
+    fr: "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Vitesse.",
+    es: "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Velocidad.",
+  },
+  "aguav-berry": {
+    en: "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Sp. Def.",
+    fr: "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense Spéciale.",
+    es: "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa Especial.",
+  },
+  "iapapa-berry": {
+    en: "At 1/4 max HP or less, restores 1/3 of max HP. Confuses the holder for 3 turns if its nature lowers Defense.",
+    fr: "À un quart de ses PV max ou moins, rend un tiers des PV max. Rend le porteur confus 3 tours si sa nature baisse la Défense.",
+    es: "Con 1/4 de sus PS máximos o menos, restaura 1/3 de los PS máximos. Confunde al portador 3 turnos si su naturaleza baja la Defensa.",
+  },
+  "soul-dew": {
+    en: "Latias and Latios deal 20% more damage with Dragon- and Psychic-type moves.",
+    fr: "Latias et Latios infligent 20 % de dégâts en plus avec leurs capacités Dragon et Psy.",
+    es: "Latias y Latios causan un 20 % más de daño con sus movimientos de tipo Dragón y Psíquico.",
   },
 };
