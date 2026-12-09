@@ -200,7 +200,6 @@ Premier tri par gabarit de description : « exprimable » = même effet qu'une c
 
 | Capacité (id) | Esp. | Type | Cat. | Puiss. | Tri | Jumeau ou raison | Effet (référence) |
 |---|---|---|---|---|---|---|---|
-| Téra Explosion (tera-blast) | 86 | Normal | special | 80 | hors périmètre |  | If Terastallized: Phys. if Atk > SpA, type = Tera. |
 | Représailles (payback) | 34 | Ténèbres | physical | 50 | nouvelle |  | Power doubles if the user moves after the target. |
 | Tourmente (torment) | 17 | Ténèbres | status |  | nouvelle |  | Target can't select the same move twice in a row. |
 | Don Naturel (natural-gift) | 6 | Normal | physical |  | nouvelle |  | Power and type depends on the user's Berry. |
@@ -347,7 +346,7 @@ Toute capacité neuve reçoit un ciblage. Celles-ci demandent un vrai choix de m
 
 Méga-évolutions (hors périmètre, aucune dans le jeu) : Roitiflam, Minotaupe, Nanméouïe, Brutapode, Baggaïd, Ohmassacre, Lugulabre, Golemastoc.
 
-Hors périmètre, non comptés : Téra Explosion (86 esp.).
+Hors périmètre, non comptés : .
 
 ## Décidé avec l'humain (par analogie avec les plans 257 et 260, 2026-12-08)
 
