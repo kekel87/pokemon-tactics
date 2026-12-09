@@ -2352,7 +2352,7 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     expect(gestures).toEqual([`${ACTIVE_ID}:Throw`]);
   });
 
-  it("throws a real ball that swallows the wild Pokémon, shakes, then lets it out", async () => {
+  it("throws a real ball that opens on the wild Pokémon, shakes, then breaks open to let it out", async () => {
     vi.useFakeTimers();
     const log: string[] = [];
     let reportedBeforeLanding: string[] = [];
@@ -2373,8 +2373,20 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
           log.push(`throw:${throwerId}:${targetId}:${url}`);
           return {
             landed: Promise.resolve(),
+            open: () => {
+              log.push("open");
+              return Promise.resolve();
+            },
             shake: () => {
               log.push("shake");
+              return Promise.resolve();
+            },
+            capture: () => {
+              log.push("capture");
+              return Promise.resolve();
+            },
+            breakOut: () => {
+              log.push("break-out");
               return Promise.resolve();
             },
             dispose: () => {
@@ -2395,10 +2407,12 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     expect(log.filter((entry) => !entry.startsWith("removed:p1"))).toEqual([
       `throw:${ACTIVE_ID}:${WILD_ID}:poke-ball.png`,
       `removed:${WILD_ID}:true`,
+      "open",
       "shake",
       "shake",
-      "dispose",
       `removed:${WILD_ID}:false`,
+      "break-out",
+      "dispose",
     ]);
     expect(reportedBeforeLanding).not.toContain(BattleEventType.BallThrown);
     expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);

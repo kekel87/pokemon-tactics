@@ -3347,19 +3347,28 @@ export class BattleOrchestrator {
     } else {
       const ball = this.board.throwBall(event.throwerId, event.targetId, url);
       await ball.landed;
+      // L'éclair de l'ouverture couvre le sauvage au moment où il disparaît.
       this.board.setRemoved(event.targetId, true);
+      await ball.open();
       for (let shake = 0; shake < event.shakes && !this.disposed; shake++) {
         await combatBeat(BALL_SHAKE_PAUSE_MS);
         await ball.shake();
       }
       await combatBeat(BALL_SHAKE_PAUSE_MS);
+      if (this.disposed) {
+        ball.dispose();
+        return;
+      }
+      if (event.captured) {
+        await ball.capture();
+      } else {
+        this.board.setRemoved(event.targetId, false);
+        this.board.flashWhite(event.targetId, BALL_SHAKE_MS);
+        await ball.breakOut();
+      }
       ball.dispose();
       if (this.disposed) {
         return;
-      }
-      if (!event.captured) {
-        this.board.setRemoved(event.targetId, false);
-        this.board.flashWhite(event.targetId, BALL_SHAKE_MS);
       }
     }
     if (event.captured) {

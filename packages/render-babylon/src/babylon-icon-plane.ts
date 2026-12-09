@@ -10,6 +10,8 @@ import type { Scene } from "@babylonjs/core/scene";
 export interface IconPlane {
   readonly mesh: Mesh;
   readonly material: StandardMaterial;
+  /** L'image : la ball la fait tourner sur elle-même (`wAng`). */
+  readonly texture: Texture;
   dispose(): void;
 }
 
@@ -42,6 +44,7 @@ export function createIconPlane(
   return {
     mesh,
     material,
+    texture,
     dispose: () => {
       material.dispose();
       texture.dispose();

@@ -23,8 +23,14 @@ import type {
 export interface BallThrowPlayback {
   /** La ball s'est posée à la case visée. */
   readonly landed: Promise<void>;
+  /** Elle rebondit en s'ouvrant dans un éclair : le sauvage entre dedans. */
+  open(): Promise<void>;
   /** Une secousse de la ball posée. */
   shake(): Promise<void>;
+  /** Elle se ferme pour de bon : la capture est faite. */
+  capture(): Promise<void>;
+  /** Elle éclate : le sauvage s'échappe. */
+  breakOut(): Promise<void>;
   /** La ball disparaît. */
   dispose(): void;
 }
@@ -35,7 +41,10 @@ export const BALL_SHAKE_MS = 320;
 /** A ball throw that plays nothing: a renderer without one, a missing Pokémon. */
 export const SETTLED_BALL_THROW: BallThrowPlayback = {
   landed: Promise.resolve(),
+  open: () => Promise.resolve(),
   shake: () => Promise.resolve(),
+  capture: () => Promise.resolve(),
+  breakOut: () => Promise.resolve(),
   dispose: () => undefined,
 };
 

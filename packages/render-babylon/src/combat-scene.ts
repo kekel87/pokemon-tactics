@@ -7,7 +7,6 @@ import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Scene } from "@babylonjs/core/scene";
 import { Direction, directionFromTo, TerrainType } from "@pokemon-tactic/core";
 import type {
-  BallThrowPlayback,
   CombatPokemonHandle,
   CombatScene,
   CombatSceneSpawn,
@@ -16,11 +15,7 @@ import type {
   ScreenDirection,
   TilePointerSource,
 } from "@pokemon-tactic/render-ports";
-import {
-  BALL_SHAKE_MS,
-  SETTLED_BALL_THROW,
-  SETTLED_MOVE_EFFECT,
-} from "@pokemon-tactic/render-ports";
+import { SETTLED_BALL_THROW, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
 import {
   combatClock,
   FLYING_GLIDE_CANDIDATES,
@@ -38,15 +33,11 @@ import {
   worldFacingFromDirection,
 } from "@pokemon-tactic/view-core";
 import { type AuraRingSpec, type AuraRings, createAuraRings } from "./babylon-aura-rings.js";
+import { throwBall } from "./babylon-ball-throw.js";
 import { hexToColor3 } from "./babylon-color.js";
 import { BabylonCompass, type TimelineFirstCell } from "./babylon-compass.js";
 import {
   BABYLON_ATTACK_ANIMATION_MAX_MS,
-  BABYLON_BALL_ARC_PEAK,
-  BABYLON_BALL_FLIGHT_MS,
-  BABYLON_BALL_HAND_HEIGHT,
-  BABYLON_BALL_REST_HEIGHT,
-  BABYLON_BALL_SHAKE_OFFSET,
   BABYLON_BALL_SIZE,
   BABYLON_CLEAR_COLOR,
   BABYLON_DIRECTION_ARROW_TILE_FRACTION,
@@ -83,7 +74,7 @@ import {
   type FieldTerrains,
 } from "./babylon-field-terrains.js";
 import { BabylonHoverCursor } from "./babylon-hover-cursor.js";
-import { createIconPlane, type IconPlane } from "./babylon-icon-plane.js";
+import { createIconPlane } from "./babylon-icon-plane.js";
 import { createMoveEffects, type MoveEffects } from "./babylon-move-effects.js";
 import { pickTile, type TilePick } from "./babylon-picking.js";
 import { createSpriteHud, type SpriteHudHandle } from "./babylon-sprite-hud.js";
@@ -191,84 +182,6 @@ const DIRECTION_NEIGHBOR: Readonly<Record<Direction, { dx: number; dy: number }>
   [Direction.East]: { dx: 1, dy: 0 },
   [Direction.West]: { dx: -1, dy: 0 },
 };
-
-/**
- * Une ball en vol (plan 258) : arc parabolique de la main du dresseur jusqu'au sol devant le sauvage,
- * puis des secousses latérales à la demande, dans l'axe de l'écran.
- */
-function throwBall(
-  scene: Scene,
-  plane: IconPlane,
-  from: { x: number; y: number; z: number },
-  to: { x: number; y: number; z: number },
-): BallThrowPlayback {
-  const start = new Vector3(from.x, from.y + BABYLON_BALL_HAND_HEIGHT, from.z);
-  const end = new Vector3(to.x, to.y + BABYLON_BALL_REST_HEIGHT, to.z);
-  const peak = Math.max(start.y, end.y) + BABYLON_BALL_ARC_PEAK;
-  plane.mesh.position.copyFrom(start);
-  let flight = 0;
-  let shakeElapsed = -1;
-  let shakeDone: (() => void) | null = null;
-  let landedResolve: () => void = () => undefined;
-  const landed = new Promise<void>((resolve) => {
-    landedResolve = resolve;
-  });
-  const sideways = (): Vector3 =>
-    scene.activeCamera?.getDirection(Vector3.Right()) ?? Vector3.Right();
-  const observer = scene.onBeforeRenderObservable.add(() => {
-    const delta = combatClock.deltaMs;
-    if (flight < BABYLON_BALL_FLIGHT_MS) {
-      flight = Math.min(BABYLON_BALL_FLIGHT_MS, flight + delta);
-      const progress = flight / BABYLON_BALL_FLIGHT_MS;
-      const position = Vector3.Lerp(start, end, progress);
-      // Une parabole qui passe par les deux bouts et culmine à `peak`.
-      const base = start.y + (end.y - start.y) * progress;
-      const rise = peak - (start.y + end.y) / 2;
-      position.y = base + 4 * rise * progress * (1 - progress);
-      plane.mesh.position.copyFrom(position);
-      if (progress >= 1) {
-        landedResolve();
-      }
-      return;
-    }
-    if (shakeDone === null) {
-      return;
-    }
-    shakeElapsed += delta;
-    const progress = Math.min(1, shakeElapsed / BALL_SHAKE_MS);
-    const swing = Math.sin(progress * Math.PI * 2) * BABYLON_BALL_SHAKE_OFFSET;
-    plane.mesh.position.copyFrom(end.add(sideways().scale(swing)));
-    if (progress >= 1) {
-      const done = shakeDone;
-      shakeDone = null;
-      done();
-    }
-  });
-  const disposeObserver = scene.onDisposeObservable.add(() => dispose());
-  let disposed = false;
-  function dispose(): void {
-    if (disposed) {
-      return;
-    }
-    disposed = true;
-    scene.onBeforeRenderObservable.remove(observer);
-    scene.onDisposeObservable.remove(disposeObserver);
-    landedResolve();
-    shakeDone?.();
-    plane.dispose();
-  }
-  return {
-    landed,
-    shake: () =>
-      disposed
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            shakeElapsed = 0;
-            shakeDone = resolve;
-          }),
-    dispose,
-  };
-}
 
 /**
  * Fait monter (ease-out cubique) puis s'effacer un élément flottant, et le libère : piloté par la
