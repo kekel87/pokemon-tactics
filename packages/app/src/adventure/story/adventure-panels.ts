@@ -403,7 +403,7 @@ function effectText(effect: AdventureItemEffect): string {
     case AdventureItemEffectKind.Heal:
       return story("panel.heals", { hp: effect.hp });
     case AdventureItemEffectKind.Cure:
-      return story("panel.curesPoison");
+      return story(`panel.cures.${effect.cures}`);
     case AdventureItemEffectKind.Ball:
       return story("panel.catchRate", { bonus: effect.ballBonus });
     case AdventureItemEffectKind.Evolve:

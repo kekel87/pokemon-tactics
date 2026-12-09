@@ -77,6 +77,10 @@ const SHOP_ITEMS: readonly AdventureItemId[] = [
   "poke-ball",
   "potion",
   "antidote",
+  "paralyze-heal",
+  "burn-heal",
+  "ice-heal",
+  "awakening",
   "super-potion",
   "great-ball",
 ];
@@ -91,7 +95,7 @@ const CELADON_ITEMS: readonly AdventureItemId[] = [
   "linking-cord",
 ];
 
-/** Les villes où l'Hyper Ball se vend, comme dans Rouge Feu (à partir de Céladopole). */
+/** Les villes où l'Hyper Ball, l'Hyper Potion et Total Soin se vendent (à partir de Céladopole). */
 const ULTRA_BALL_TOWNS: ReadonlySet<string> = new Set([
   "celadon-city",
   "fuchsia-city",
@@ -103,7 +107,7 @@ const ULTRA_BALL_TOWNS: ReadonlySet<string> = new Set([
 function shopItemsAt(townId: string): readonly AdventureItemId[] {
   const items: AdventureItemId[] = [...SHOP_ITEMS];
   if (ULTRA_BALL_TOWNS.has(townId)) {
-    items.push("ultra-ball");
+    items.push("ultra-ball", "hyper-potion", "full-heal");
   }
   if (townId === "celadon-city") {
     items.push(...CELADON_ITEMS);

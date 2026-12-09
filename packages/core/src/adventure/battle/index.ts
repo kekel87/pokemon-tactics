@@ -11,6 +11,7 @@ export {
   type AdventureItemDefinition,
   type AdventureItemEffect,
   AdventureItemId,
+  type CureLabel,
   isAdventureItemId,
 } from "./adventure-item";
 export { AdventureItemEffectKind } from "./adventure-item-effect-kind";

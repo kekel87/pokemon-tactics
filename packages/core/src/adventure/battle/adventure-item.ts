@@ -11,6 +11,12 @@ export const AdventureItemId = {
   Potion: "potion",
   SuperPotion: "super-potion",
   Antidote: "antidote",
+  HyperPotion: "hyper-potion",
+  ParalyzeHeal: "paralyze-heal",
+  BurnHeal: "burn-heal",
+  IceHeal: "ice-heal",
+  Awakening: "awakening",
+  FullHeal: "full-heal",
   FireStone: "fire-stone",
   ThunderStone: "thunder-stone",
   WaterStone: "water-stone",
@@ -25,8 +31,16 @@ export type AdventureItemId = (typeof AdventureItemId)[keyof typeof AdventureIte
 export type AdventureItemEffect =
   | { kind: typeof AdventureItemEffectKind.Ball; ballBonus: number }
   | { kind: typeof AdventureItemEffectKind.Heal; hp: number }
-  | { kind: typeof AdventureItemEffectKind.Cure; statuses: readonly StatusType[] }
+  | {
+      kind: typeof AdventureItemEffectKind.Cure;
+      statuses: readonly StatusType[];
+      /** Ce que le texte dit qu'il soigne. */
+      cures: CureLabel;
+    }
   | { kind: typeof AdventureItemEffectKind.Evolve };
+
+/** Le statut soigné, pour le texte du sac ; `all` pour Total Soin. */
+export type CureLabel = "poison" | "paralysis" | "burn" | "freeze" | "sleep" | "all";
 
 export interface AdventureItemDefinition {
   id: AdventureItemId;
@@ -39,6 +53,15 @@ const EVOLUTION_ITEM_PRICE = 2100;
 
 function evolutionItem(id: AdventureItemId): AdventureItemDefinition {
   return { id, price: EVOLUTION_ITEM_PRICE, effect: { kind: AdventureItemEffectKind.Evolve } };
+}
+
+function cureItem(
+  id: AdventureItemId,
+  price: number,
+  cures: CureLabel,
+  statuses: readonly StatusType[],
+): AdventureItemDefinition {
+  return { id, price, effect: { kind: AdventureItemEffectKind.Cure, statuses, cures } };
 }
 
 /** Valeurs de Rouge Feu / Vert Feuille. */
@@ -80,8 +103,31 @@ export const ADVENTURE_ITEMS: Readonly<Record<AdventureItemId, AdventureItemDefi
     effect: {
       kind: AdventureItemEffectKind.Cure,
       statuses: [StatusType.Poisoned, StatusType.BadlyPoisoned],
+      cures: "poison",
     },
   },
+  [AdventureItemId.HyperPotion]: {
+    id: AdventureItemId.HyperPotion,
+    price: 1200,
+    effect: { kind: AdventureItemEffectKind.Heal, hp: 200 },
+  },
+  [AdventureItemId.ParalyzeHeal]: cureItem(AdventureItemId.ParalyzeHeal, 200, "paralysis", [
+    StatusType.Paralyzed,
+  ]),
+  [AdventureItemId.BurnHeal]: cureItem(AdventureItemId.BurnHeal, 250, "burn", [StatusType.Burned]),
+  [AdventureItemId.IceHeal]: cureItem(AdventureItemId.IceHeal, 250, "freeze", [StatusType.Frozen]),
+  [AdventureItemId.Awakening]: cureItem(AdventureItemId.Awakening, 250, "sleep", [
+    StatusType.Asleep,
+  ]),
+  [AdventureItemId.FullHeal]: cureItem(AdventureItemId.FullHeal, 600, "all", [
+    StatusType.Poisoned,
+    StatusType.BadlyPoisoned,
+    StatusType.Paralyzed,
+    StatusType.Burned,
+    StatusType.Frozen,
+    StatusType.Asleep,
+    StatusType.Confused,
+  ]),
   [AdventureItemId.FireStone]: evolutionItem(AdventureItemId.FireStone),
   [AdventureItemId.ThunderStone]: evolutionItem(AdventureItemId.ThunderStone),
   [AdventureItemId.WaterStone]: evolutionItem(AdventureItemId.WaterStone),

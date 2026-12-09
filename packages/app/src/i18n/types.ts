@@ -19,7 +19,12 @@ export interface Translations {
   "ball.selectTarget": string;
   "item.bagEmpty": string;
   "item.effect.heal": string;
-  "item.effect.cure": string;
+  "item.effect.cure.poison": string;
+  "item.effect.cure.paralysis": string;
+  "item.effect.cure.burn": string;
+  "item.effect.cure.freeze": string;
+  "item.effect.cure.sleep": string;
+  "item.effect.cure.all": string;
   "item.effect.ball": string;
   "item.effect.sureCatch": string;
   "item.blocked.range": string;
@@ -31,6 +36,12 @@ export interface Translations {
   "adventureItem.potion": string;
   "adventureItem.super-potion": string;
   "adventureItem.antidote": string;
+  "adventureItem.hyper-potion": string;
+  "adventureItem.paralyze-heal": string;
+  "adventureItem.burn-heal": string;
+  "adventureItem.ice-heal": string;
+  "adventureItem.awakening": string;
+  "adventureItem.full-heal": string;
   "battle.player1": string;
   "battle.player2": string;
   "battle.wins": string;

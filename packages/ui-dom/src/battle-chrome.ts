@@ -722,7 +722,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       case AdventureItemEffectKind.Heal:
         return config.translate("item.effect.heal", { hp: effect.hp });
       case AdventureItemEffectKind.Cure:
-        return config.translate("item.effect.cure");
+        return config.translate(`item.effect.cure.${effect.cures}`);
       case AdventureItemEffectKind.Ball:
         return entry.itemId === AdventureItemId.MasterBall
           ? config.translate("item.effect.sureCatch")
