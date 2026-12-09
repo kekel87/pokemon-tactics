@@ -2559,7 +2559,8 @@ export class BattleEngine {
         }
         const target = this.state.pokemon.get(event.pokemonId);
         const attackerAbility = this.abilityRegistry?.getForPokemon(pokemon);
-        if (attackerAbility?.onAfterKO && target) {
+        // A holder downed by the hit's recoil (Expuls'Organes) gains nothing from the KO.
+        if (attackerAbility?.onAfterKO && target && pokemon.currentHp > 0) {
           const koEvents = attackerAbility.onAfterKO({
             self: pokemon,
             target,

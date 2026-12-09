@@ -1405,11 +1405,11 @@ const skillLink: AbilityHandler = {
 
 /** Raise one stat stage by +1 (clamped at +6), emitting AbilityActivated + StatChanged. */
 function raiseStatByOne(self: PokemonInstance, stat: StatName, abilityId: string): BattleEvent[] {
-  const currentStage = self.statStages[stat];
-  if (currentStage >= 6) {
+  // applyStatStage keeps the movement range in step with a Speed stage.
+  const raised = applyStatStage(self, stat, 1);
+  if (raised.actualChange === 0) {
     return [];
   }
-  self.statStages[stat] = currentStage + 1;
   return [
     {
       type: BattleEventType.AbilityActivated,
@@ -1417,12 +1417,7 @@ function raiseStatByOne(self: PokemonInstance, stat: StatName, abilityId: string
       abilityId,
       targetIds: [self.id],
     },
-    {
-      type: BattleEventType.StatChanged,
-      targetId: self.id,
-      stat,
-      stages: 1,
-    },
+    ...raised.events,
   ];
 }
 
@@ -3068,25 +3063,7 @@ const shadowShield: AbilityHandler = {
 };
 
 // Métallo-Garde (full-metal-body): opponents can't lower its stats, like Corps Sain but unbreakable.
-const fullMetalBody: AbilityHandler = {
-  id: "full-metal-body",
-  onStatChangeBlocked: (context) => {
-    if (context.stages >= 0) {
-      return { blocked: false, events: [] };
-    }
-    return {
-      blocked: true,
-      events: [
-        {
-          type: BattleEventType.AbilityActivated,
-          pokemonId: context.self.id,
-          abilityId: "full-metal-body",
-          targetIds: [context.self.id],
-        },
-      ],
-    };
-  },
-};
+const fullMetalBody = statDropBlocker("full-metal-body");
 
 // Cruauté (merciless): always crits a poisoned target (`effectiveCritChance`).
 const merciless: AbilityHandler = { id: "merciless", critsAgainstPoisoned: true };

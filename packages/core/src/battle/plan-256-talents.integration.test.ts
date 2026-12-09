@@ -104,6 +104,24 @@ describe("Turbo (speed-boost)", () => {
     expect(abilityActivated(result.events, "speed-boost")).toBe(true);
   });
 
+  it("widens the movement range with the Speed stage", () => {
+    const { engine, state } = setup({ abilityId: "speed-boost" }, { position: { x: 5, y: 5 } });
+    const holder = state.pokemon.get("player");
+    if (!holder) {
+      throw new Error("missing holder");
+    }
+    // A stale range: only a recomputation from the new Speed stage can move it.
+    holder.derivedStats.movement = 0;
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.EndTurn,
+      pokemonId: "player",
+      direction: Direction.East,
+    });
+
+    expect(holder.derivedStats.movement).toBeGreaterThan(0);
+  });
+
   it("stays silent at +6", () => {
     const { engine, state } = setup({ abilityId: "speed-boost" }, { position: { x: 5, y: 5 } });
     const player = state.pokemon.get("player");
