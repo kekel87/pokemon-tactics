@@ -151,7 +151,7 @@ const FR = {
   "leader.lance.won": "Tu m'as battu… Mais un dernier défi t'attend : le Maître de la Ligue.",
   "trainer.spotted": "{trainer} t'a repéré !",
   "trainer.challenge": "{trainer} veut se battre !",
-  "trainer.rematch": "{trainer} s'est entraîné depuis votre combat. Revanche !",
+  "trainer.rematch": "{trainer} veut sa revanche, avec des Pokémon bien plus forts !",
   "wild.appears": "Des Pokémon sauvages surgissent des hautes herbes !",
   "wild.fight": "Combattre",
   "wild.flee": "Fuir",

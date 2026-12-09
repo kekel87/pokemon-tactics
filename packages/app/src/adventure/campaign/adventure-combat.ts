@@ -475,10 +475,11 @@ export function applyAdventureOutcome(
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
       const trainer = trainerById(outcome.encounter.trainerId);
-      if (!save.defeatedTrainers.includes(trainer.id) || outcome.encounter.rematch === true) {
-        if (!save.defeatedTrainers.includes(trainer.id)) {
-          save.defeatedTrainers.push(trainer.id);
-        }
+      const firstWin = !save.defeatedTrainers.includes(trainer.id);
+      if (firstWin) {
+        save.defeatedTrainers.push(trainer.id);
+      }
+      if (firstWin || outcome.encounter.rematch === true) {
         save.money += trainer.reward;
         lines.push({ kind: "money", amount: trainer.reward });
       }
