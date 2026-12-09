@@ -145,35 +145,93 @@ Michaël ».
       `incapacitated` peut-être mort dans `BattleEngine` (à trancher avec un vrai combat), types et
       fonctions mêlés dans `adventure-item.ts`.
 
-## À recetter
+## À recetter : cahier de la soirée (plans 258 et 259)
 
-Serveur de dev ; `?aventure=1&sauvegarde=<nom>`, puis bouton Aventure.
+Serveur de dev sur le port du worktree (5222). Chaque scénario part d'une sauvegarde de test :
+`http://localhost:5222/?aventure=1&sauvegarde=<nom>`, puis bouton « Aventure ». Une sauvegarde de test
+remplace celle du navigateur : fenêtre privée si une vraie partie est en cours. Menu d'un lieu : clic
+droit ou Tab. Un premier Entrée affiche tout le texte d'un dialogue, un second le ferme.
 
-1. Évolution par pierre : `azuria`, Menu, Sac, Pierre Foudre, Utiliser, Raichu : « Quoi ? Pikachu
-   évolue ! », la silhouette qui bat, l'éclair, Raichu ; le Sac n'a plus de Pierre Foudre.
-2. Évolution par niveau : un Pokémon qui passe son niveau d'évolution en combat (Roucool niveau 17 de
-   `azuria` qui gagne un niveau) : même séquence au retour sur la carte.
-3. Céladopole vend pierres, Fil de Liaison et Hyper Ball : `celadopole`, Tab, Boutique.
-4. Océane : `carmin`, Tab : « Arène » répond par l'arbre ; « Monter à bord de l'Océane » : dresseurs un à
-   un, le rival, puis le Capitaine donne la CS Coupe ; l'Arène de Major Bob s'ouvre.
-5. Repaire Rocket : `celadopole`, Tab, « Repaire Rocket » : sbires, Giovanni, Scope Sylphe ; la Tour
-   Pokémon s'ouvre à Lavanville.
-6. Ronflex : `celadopole` après la Tour (ou `parmanie` sans ses drapeaux), partir de Céladopole vers la
-   Route 16 : la flûte, le combat contre Ronflex, la route ouverte quelle que soit l'issue.
-7. Sylphe SARL : `parmanie`, aller à Safrania : sbires, rival, Giovanni, Master Ball ; Arène de Morgane.
-8. Manoir et Clé Secrète : `cramois-ile`, « Explorer le Manoir », puis l'Arène d'Auguste.
-9. Ligue : `ligue`, Tab, « Ligue Pokémon » : Olga, Aldo, Agatha, Peter, Blue ; perdre un combat fait tout
-   recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
-10. Après la Ligue : `apres-ligue`, aller à la Caverne Azurée : Mewtwo niveau 70, une seule chance ;
-    Mew au Manoir Pokémon. Les trois oiseaux : Îles Écume, Centrale, Route Victoire.
-11. Carte : sur chaque sauvegarde, le « ! » est sur la prochaine étape et les lieux derrière un verrou sont
-    gris ; cliquer dessus dit pourquoi (arbre, mer, rochers, Ronflex, garde).
-12. Dons : `celadopole`, « Manoir Céladon » : Évoli rejoint l'équipe (au PC si elle est pleine). `cramois-ile`,
-    Cramois'Île, « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto ; puis « Vieil Ambre ».
-13. Pokédex : n'importe quelle sauvegarde, Sac : « Pokédex : N vus, M capturés sur 151 » ; un combat
-    sauvage contre une espèce nouvelle augmente « vus », une capture ou une évolution « capturés ».
-14. Revanches : `apres-ligue`, aller sur la Route 24, menu du lieu : « Revanche : <dresseur> », combat
-    contre des Pokémon de niveau 40 et plus, la récompense est payée à chaque victoire.
+Dans l'ordre de l'histoire, 15 scénarios :
+
+1. **Colis et quêtes** (`apres-labo`) : un « ! » au-dessus de Jadielle ; Jadielle, Boutique : le vendeur
+   donne le colis ; le « ! » passe à Bourg Palette ; action « Labo » : Chen le prend. Regarder : le
+   « ! » suit, les lieux après la Route 3 sont gris, un clic dessus dit pourquoi.
+2. **Rencontre sauvage** (`apres-labo`) : Route 1, « Chercher des Pokémon ». Regarder : flashs blancs,
+   volet noir, thème des sauvages dès la carte et dans le combat.
+3. **Capture** (`colis-livre`, acheter des Poké Balls à Jadielle) : Route 1, viser un sauvage avec la
+   ball. Regarder : pourcentage au-dessus du sauvage, portée 3 cases, la ball part de la main de Red en
+   arc, avale le sauvage, tremble, « Capturé ! » ou « La ball a lâché ! » après la chute.
+4. **Champion et victoire** (`argenta`) : Arène, Pierre. Regarder : « ! » au-dessus de Red, volet, thème
+   du champion ; en combat, le buste de Pierre dans le panneau et la frise ; une Potion sur un allié
+   blessé (Red se tourne, fait son geste, l'icône monte) ; à la victoire, thème des champions, panneau
+   d'XP qui se remplit, niveaux et capacités ; le Badge Roche au Sac.
+5. **Menu, Équipe, Sac** (`azuria`) : bouton « Menu », Équipe puis Sac, à la souris et aux flèches.
+   Regarder : cartes en deux colonnes, « Au PC » et « ▲ » sans que le focus saute, Sac rangé (Soins,
+   Poké Balls, Objets rares avec icônes alignées, badges), argent écrit « 15 000 ₽ », Pokédex « N vus,
+   M capturés sur 151 ».
+6. **Évolution par pierre** (`azuria`) : Sac, Pierre Foudre, « Utiliser », Pikachu. Regarder : « Quoi ?
+   Pikachu évolue ! », silhouettes qui battent, éclair, Raichu ; plus de Pierre Foudre au Sac.
+7. **Évolution par niveau** (`azuria`) : gagner un combat sauvage avec Roucool (niveau 17). Regarder : la
+   même séquence au retour sur la carte, Roucoups.
+8. **Océane** (`carmin`) : « Arène » répond par l'arbre ; « Monter à bord de l'Océane » : dresseurs un à
+   un, le rival, le Capitaine donne la CS Coupe ; l'Arène de Major Bob s'ouvre.
+9. **Céladopole** (`celadopole`) : Boutique (pierres, Fil de Liaison, Hyper Ball) ; « Manoir Céladon » :
+   Évoli rejoint l'équipe et l'action disparaît ; « Repaire Rocket » : sbires (leur propre buste en
+   combat, pas Giovanni), Giovanni, Scope Sylphe.
+10. **Ronflex** (`parmanie`) : partir de Céladopole vers la Route 16 : la flûte, le combat contre
+    Ronflex, la route ouverte quelle que soit l'issue.
+11. **Sylphe SARL** (`parmanie`) : Safrania : sbires, rival, Giovanni, Master Ball au Sac ; l'Arène de
+    Morgane s'ouvre ; Lokhlass et Kicklee ou Tygnon donnés à Safrania.
+12. **Cramois'Île** (`cramois-ile`) : « Explorer le Manoir » jusqu'à la Clé Secrète, puis l'Arène
+    d'Auguste ; « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto, puis « Vieil Ambre ». Koga
+    (sur `cramois-ile`, s'il reste à battre) montre son propre buste, pas celui d'un gamin.
+13. **Ligue** (`ligue`) : « Ligue Pokémon » : Olga, Aldo, Agatha, Peter, Blue ; perdre un combat fait
+    tout recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
+14. **Après la Ligue** (`apres-ligue`) : Caverne Azurée, Mewtwo niveau 70, une seule chance ; Mew au
+    Manoir Pokémon ; un des trois oiseaux (Îles Écume, Centrale ou Route Victoire).
+15. **Revanches** (`apres-ligue`) : Route 24, menu du lieu : « Revanche : <dresseur> » ; Pokémon de
+    niveau 40 et plus ; la récompense est payée à chaque victoire, la revanche reste proposée.
+
+En option, si le temps reste :
+
+- Carte sur chaque sauvegarde : le « ! » sur la prochaine étape, les lieux derrière un verrou en gris ;
+  un clic dit pourquoi (arbre, mer, rochers, Ronflex, garde).
+- Pokédex : un combat sauvage contre une espèce nouvelle augmente « vus », une capture ou une
+  évolution « capturés ».
+- Tailles : la carte et les panneaux en 568 × 320 (téléphone) et en 4K.
+- Nouvelle partie depuis zéro jusqu'au combat du labo (bulles d'aide, attaques réduites).
+
+## Questions à trancher pendant la recette
+
+Une réponse « ok » garde le défaut. Le détail de chaque point est dans « À valider » plus haut (plan
+259) ou dans le plan 258.
+
+1. Fil de Liaison à la place de tous les échanges, 2 100 ₽ (259 : 1, 2) ? Défaut : oui, sans échange en
+   ligne c'est la seule façon d'avoir Ectoplasma ou Alakazam.
+2. Évolutions par bonheur au niveau (Nostenfer, Leuphorie au 40), Évoli seulement par pierre (259 : 2) ?
+   Défaut : oui, le bonheur n'existe pas dans l'Aventure.
+3. CS en objets clés, sans Flash ni Vol (259 : 4, 11) ? Défaut : oui, aucun Pokémon ne perd une place de
+   capacité.
+4. Safrania ouverte, routes 7 et 8 derrière la Coupe et le Badge Cascade (259 : 5, 11) ? Défaut : oui,
+   c'est le seul passage sans souterrain.
+5. Bâtiments à 3 à 5 dresseurs, reprise au dernier dresseur debout ; Ligue à recommencer en entier
+   (259 : 6, 7, 10) ? Défaut : oui, une soirée par bâtiment serait trop longue.
+6. Mew au Manoir après la Ligue, niveau 30, une seule chance (259 : 8) ? Défaut : oui, sinon il est
+   introuvable sans triche.
+7. Sprites de grille empruntés (Koga, Peter, Auguste, Aldo, Olga, Agatha) : les fabriquer par
+   `/dresseur` (259 : 12) ? Défaut : plus tard, les bustes de dialogue et de combat sont déjà les
+   vrais.
+8. Vendeur et Capitaine avec un buste approchant (258 : 2 ; 259 : 13) ? Défaut : garder, aucun vrai
+   buste libre.
+9. Revanches à +25 niveaux, au moins 40, payées à chaque fois (259 : 20) ? Défaut : oui, c'est un
+   terrain d'entraînement pour Mewtwo.
+10. Icône du Pokédex : la dessiner, ou garder la place vide (259 : 19) ? Défaut : la place vide.
+11. Carte un cran plus grande au-delà de 1920 px (259 : 19) ? Défaut : oui, à juger sur ton écran 4K.
+12. Refontes de la revue (259 : 18) : laquelle en premier ? Défaut : le chargement à la demande, le seul
+    gain visible pour les joueurs du mode Combat.
+13. Étapes de l'app en objets constants, fonctions d'aide des tests gardées (259 : 21) ? Défaut :
+    objets constants plus tard avec la refonte « session de combat », aides gardées.
 
 ## Avancement
 
