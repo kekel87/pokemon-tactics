@@ -144,6 +144,17 @@ Michaël ».
     - mineurs écartés : la chute d'un dresseur (il n'a pas de capacité de ruée, aucun chemin n'y mène),
       `incapacitated` peut-être mort dans `BattleEngine` (à trancher avec un vrai combat), types et
       fonctions mêlés dans `adventure-item.ts`.
+22. Lancer de ball : la ball tourne deux fois en vol, s'ouvre dans un halo blanc, tremble en se
+    penchant ; capture : elle s'assombrit sous trois étoiles ; échec : elle éclate dans un grand halo.
+    Chaque ball garde son icône (Poké, Super, Hyper, Master), sans asset nouveau : celles du Sac
+    suffisaient. Pas de Safari Ball : le Parc Safari se joue sans ball spéciale.
+23. Sac de combat : icônes plus grandes ; sous chaque objet, ce qu'il fait (« Rend 20 PV », « Capture
+    ×1,5 », « Capture à coup sûr ») ou pourquoi il est grisé (« Aucun allié à portée », « Personne n'en
+    a besoin »). Le scintillement du soin part après le geste de Red, plus pendant.
+24. Mécanique ajoutée sans ta demande : Anti-Para, Anti-Brûle, Antigel et Réveil dans toutes les
+    boutiques ; Hyper Potion (200 PV) et Total Soin (tous les statuts, confusion comprise) dans les
+    villes de l'Hyper Ball. Prix de Rouge Feu. Raison : sans eux, la paralysie et le sommeil n'avaient
+    aucune parade hors du Centre Pokémon. Défaut : les garder.
 
 ## À recetter : cahier de la soirée (plans 258 et 259)
 
@@ -171,7 +182,13 @@ Puis dans l'ordre de l'histoire, 14 scénarios :
    volet noir, thème des sauvages dès la carte et dans le combat.
 3. **Capture** (`colis-livre`, acheter des Poké Balls à Jadielle) : Route 1, viser un sauvage avec la
    ball. Regarder : pourcentage au-dessus du sauvage, portée 3 cases, la ball part de la main de Red en
-   arc, avale le sauvage, tremble, « Capturé ! » ou « La ball a lâché ! » après la chute.
+   arc en tournant, s'ouvre dans un halo, avale le sauvage, tremble en se penchant ; capture : la ball
+   s'assombrit sous trois étoiles ; échec : elle éclate et le sauvage ressort. Refaire avec une Super
+   Ball : son icône à elle en vol.
+3 bis. **Sac de combat** (`colis-livre`, un Pokémon blessé, Red à 2 cases) : « Objet ». Regarder : sous
+   chaque objet son effet, ou la raison s'il est grisé (s'éloigner : « Aucun allié à portée ») ; Potion
+   donnée : geste de Red, puis scintillement et « +PV » sur l'allié. Boutique de Jadielle : Anti-Para,
+   Anti-Brûle, Antigel, Réveil.
 4. **Champion et victoire** (`argenta`) : Arène, Pierre. Regarder : « ! » au-dessus de Red, volet, thème
    du champion ; en combat, le buste de Pierre dans le panneau et la frise ; une Potion sur un allié
    blessé (Red se tourne, fait son geste, l'icône monte) ; à la victoire, thème des champions, panneau
@@ -255,3 +272,5 @@ Une réponse « ok » garde le défaut. Le détail de chaque point est dans « �
 - Revue de branche (réutilisation, simplification, code mort) puis relecture de correction : corrigés
   au fil de commits WIP. Peaufinage visuel : mesures en 568, 1280 et 2560 px, icônes du Sac, nombres
   selon la langue, teintes en jetons. Revanches des dresseurs de route après la Ligue.
+- Lancer de ball animé (ouverture, secousses penchées, étoiles ou éclat), sac de combat lisible, six
+  objets de soin de plus. Retours de recette passés relus : tous soldés sauf le vendeur (plan 258).
