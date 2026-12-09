@@ -374,6 +374,56 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Sans effet pour l'instant.",
     es: "Sin efecto por ahora.",
   },
+  "tablets-of-ruin": {
+    en: "Lowers the Attack of every other Pokémon within 2 tiles by 25%, allies included.",
+    fr: "Baisse de 25 % l'Attaque de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+    es: "Reduce un 25 % el Ataque de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
+  },
+  "vessel-of-ruin": {
+    en: "Lowers the Sp. Atk of every other Pokémon within 2 tiles by 25%, allies included.",
+    fr: "Baisse de 25 % l'Attaque Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+    es: "Reduce un 25 % el Ataque Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
+  },
+  "sword-of-ruin": {
+    en: "Lowers the Defense of every other Pokémon within 2 tiles by 25%, allies included.",
+    fr: "Baisse de 25 % la Défense de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+    es: "Reduce un 25 % la Defensa de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
+  },
+  "beads-of-ruin": {
+    en: "Lowers the Sp. Def of every other Pokémon within 2 tiles by 25%, allies included.",
+    fr: "Baisse de 25 % la Défense Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+    es: "Reduce un 25 % la Defensa Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
+  },
+  protosynthesis: {
+    en: "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+    fr: "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+    es: "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+  },
+  "quark-drive": {
+    en: "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+    fr: "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+    es: "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+  },
+  "toxic-debris": {
+    en: "When hit by a physical move, scatters Toxic Spikes under the attacker.",
+    fr: "Touché par une capacité physique, pose des Pics Toxik sous l'attaquant.",
+    es: "Al recibir un movimiento físico, esparce Púas Tóxicas bajo el atacante.",
+  },
+  "supersweet-syrup": {
+    en: "Once per battle, lowers the evasion of the foes that first stand next to the holder.",
+    fr: "Une fois par combat, baisse l'esquive des adversaires qui se tiennent pour la première fois à côté du porteur.",
+    es: "Una vez por combate, baja la evasión de los rivales que se colocan por primera vez junto al portador.",
+  },
+  "seed-sower": {
+    en: "When hit, turns the ground around the holder into Grassy Terrain.",
+    fr: "Touché par une attaque, couvre le sol autour du porteur d'un Champ Herbu.",
+    es: "Al recibir un ataque, cubre el suelo alrededor del portador con Campo de Hierba.",
+  },
+  "hadron-engine": {
+    en: "Sets Electric Terrain at the start of the battle.",
+    fr: "Pose un Champ Électrifié au début du combat.",
+    es: "Crea un Campo Eléctrico al inicio del combate.",
+  },
 };
 
 /**

@@ -28,7 +28,9 @@ import { ejectToSpawn } from "../forced-teleport";
 import { friendGuardMultiplier } from "../friend-guard-system";
 import { grassPeltMultiplier } from "../grass-pelt";
 import { consumeHeldItem } from "../held-item-transfer";
+import { paradoxBoostMultiplier } from "../paradox-boost";
 import { plusMultiplier } from "../plus-system";
+import { ruinMultiplier } from "../ruin-system";
 import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 import { typeAuraMultiplier } from "../type-aura-system";
@@ -164,6 +166,14 @@ function dealSingleHit(
   const friendGuard = friendGuardMultiplier(context.state, target);
   if (friendGuard !== 1 && damage > 0) {
     damage = Math.max(1, Math.floor(damage * friendGuard));
+  }
+
+  // Paléosynthèse, Charge Quantique, Fléaux: stat changes read from the field, same post-roll seat.
+  const fieldStat =
+    paradoxBoostMultiplier(context.state, context.attacker, target, resolvedMove) *
+    ruinMultiplier(context.state, context.attacker, target, resolvedMove);
+  if (fieldStat !== 1 && damage > 0) {
+    damage = Math.floor(damage * fieldStat);
   }
 
   // Cercle d'Énergie, Boost Acier: an ally's ability boosts the move, same post-roll seat.

@@ -30,7 +30,9 @@ import {
 import { flowerGiftMultiplier } from "./flower-gift-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
+import { paradoxBoostMultiplier } from "./paradox-boost";
 import { plusMultiplier } from "./plus-system";
+import { ruinMultiplier } from "./ruin-system";
 import { typeAuraMultiplier } from "./type-aura-system";
 import {
   effectiveWeather,
@@ -301,6 +303,8 @@ export function resolveDamageContext(
       plusMultiplier(state, attacker, resolvedMove) *
       batteryMultiplier(state, attacker, resolvedMove) *
       allyMoveBoostMultiplier(state, attacker, resolvedMove) *
+      paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
+      ruinMultiplier(state, attacker, target, resolvedMove) *
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather) *
       typeAuraMultiplier(state, resolvedMove),
   };

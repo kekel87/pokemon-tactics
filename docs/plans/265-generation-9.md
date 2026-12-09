@@ -371,6 +371,7 @@ Hors périmètre, non comptés : 1 méga-gemme.
 |---|---|
 | Départ (fin de la 8G) | 205,6 Mo |
 | Lot A (54 espèces) | 217,3 Mo (+11,7 Mo) |
+| Lot B (46 espèces) | 227,5 Mo (+10,2 Mo) |
 
 ## À valider par Michaël
 
@@ -389,3 +390,7 @@ Hors périmètre, non comptés : 1 méga-gemme.
   `.claude/deferred-findings.md`) ; lignes d'inventaire hors périmètre retirées des plans 260 à 264.
 - Lot A : 54 espèces au roster (bloc « Gen 9 (plan 265) » de `playable-pokemon.ts`), sprites extraits et
   empaquetés, noms FR/EN/ES. Roster : 931. `/ci-gate fast` vert.
+- Lot B : 28 talents de base codés (`paradox-boost`, `ruin-system` dans le core ; le reste dans
+  `ability-definitions.ts`), 26 tests dans `plan-265-talents.integration.test.ts`, descriptions adaptées dans
+  `description-overrides.ts`, lignes dans `docs/abilities-system.md`. 46 espèces de plus : roster 977.
+  L'inventaire donne « Talent de base non codé : 1 » (Terapagos, laissé de côté). `/ci-gate fast` vert.

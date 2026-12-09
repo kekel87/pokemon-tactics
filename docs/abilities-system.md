@@ -443,6 +443,18 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source. |
 | **Corps Condamné (Perish Body)** (plan 264) | Un coup de contact pose une aura Requiem de rayon 1 et 3 tours sur le porteur : l'attaquant tombe avec lui s'il ne s'éloigne pas. |
 | **Boost Acier (Steely Spirit)** (plan 264) | Capacités Acier du porteur et de ses alliés à 2 cases ou moins ×1,5 (`ally-move-boost`). |
+| **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse ne donne rien. |
+| **Bois, Urne, Épée et Perles du Fléau (Ruin)** (plan 265) | Atq., Atq. Spé., Déf. ou Déf. Spé. ×0,75 pour tous les autres Pokémon à 2 cases ou moins, alliés compris (`ruin-system`). |
+| **Chaîne Toxique (Toxic Chain)** (plan 265) | Tout coup empoisonne gravement 3 fois sur 10. |
+| **Sel Purificateur, Thermodynamique (Purifying Salt, Thermal Exchange)** (plan 265) | Aucune altération et Spectre subi ×0,5 ; jamais brûlé, Atq. +1 touché par du Feu. |
+| **Dépôt Toxique (Toxic Debris)** (plan 265) | Touché par une capacité physique, pose des Pics Toxik sous l'attaquant. |
+| **Nectar Mielleux (Supersweet Syrup)** (plan 265) | Une fois par combat, esquive −1 aux adversaires adjacents, à la première passe d'aura où il y en a. |
+| **Turbine Éolienne, Grecharge (Wind Power, Electromorphosis)** (plan 265) | Touché par une capacité de vent, ou par tout coup : volatil Chargé (prochaine capacité Électrik ×2). |
+| **Absorbe-Terre, Bien Cuit, Corps en Or** (plan 265) | Sol absorbé (+1/4 PV) ; Feu sans effet et Déf. +2 ; capacités de statut visant le porteur sans effet. |
+| **Courroupace, Odeur Tenace (Anger Shell, Lingering Aroma)** (plan 265) | Passé sous la moitié des PV : Déf. et Déf. Spé. −1, Atq., Atq. Spé. et Vit. +1 ; contact : l'attaquant prend le talent, comme Momie. |
+| **Pouls Orichalque, Moteur à Hadrons (Orichalcum Pulse, Hadron Engine)** (plan 265) | Soleil ou Champ Électrifié au début du combat ; Pouls Orichalque : physique ×4/3 sous le soleil. Le bonus d'Atq. Spé. de Moteur à Hadrons n'est pas lu. |
+| **Semencier (Seed Sower)** (plan 265) | Touché, pose un Champ Herbu autour du porteur. |
+| **Aux Petits Soins, Supermutation, Commandant, Ruminant, Opportuniste, Force Fongique, Emprise Toxique** (plan 265) | Marqueurs sans effet (changement de Pokémon, Dondozo, baies, copie, priorité, confusion). |
 | **Propulseur, Nerfs d'Acier, Brise-Barrière** (plan 264) | Marqueurs sans effet (pas de redirection ni d'écran posé au début du combat). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |

@@ -18,6 +18,7 @@ import {
   Category,
   consumeHeldItem,
   EffectKind,
+  EntryHazardKind,
   effectiveAbilityId,
   effectiveCombatStats,
   effectiveHeldItem,
@@ -30,6 +31,8 @@ import {
   moveHasSecondaryEffect,
   PokemonGender,
   PokemonType,
+  postEntryHazard,
+  postFieldTerrain,
   recycleConsumedItem,
   resolveBaseTypes,
   StatName,
@@ -37,6 +40,7 @@ import {
   setVisualForm,
   setWeather,
   stealHeldItem,
+  TargetingKind,
   TypeChangeReason,
   tryDestinyKnot,
   WEATHER_DEFAULT_DURATION,
@@ -3517,6 +3521,311 @@ const propellerTail: AbilityHandler = { id: "propeller-tail" };
 const stalwart: AbilityHandler = { id: "stalwart" };
 const screenCleaner: AbilityHandler = { id: "screen-cleaner" };
 
+// ===== Plan 265: Gen 9 base abilities (lot B) =====
+
+function abilityEvent(self: PokemonInstance, abilityId: string, targetIds: string[]): BattleEvent {
+  return { type: BattleEventType.AbilityActivated, pokemonId: self.id, abilityId, targetIds };
+}
+
+// Paléosynthèse, Charge Quantique: markers read by `paradox-boost` (sun, Electric Terrain, Énergie
+// Booster).
+const protosynthesis: AbilityHandler = { id: "protosynthesis" };
+const quarkDrive: AbilityHandler = { id: "quark-drive" };
+
+// Fléaux: markers read by `ruin-system` (×0.75 on one stat of every Pokémon within 2 tiles).
+const tabletsOfRuin: AbilityHandler = { id: "tablets-of-ruin" };
+const swordOfRuin: AbilityHandler = { id: "sword-of-ruin" };
+const vesselOfRuin: AbilityHandler = { id: "vessel-of-ruin" };
+const beadsOfRuin: AbilityHandler = { id: "beads-of-ruin" };
+
+// Chaîne Toxique (toxic-chain): any hit badly poisons the target three times out of ten.
+const toxicChain: AbilityHandler = {
+  id: "toxic-chain",
+  onAfterDamageDealt: (context) => {
+    const { target } = context;
+    if (
+      target.currentHp <= 0 ||
+      hasMajorStatus(target) ||
+      isImmuneToStatusByType(context.targetTypes, StatusType.BadlyPoisoned) ||
+      context.random() >= 0.3
+    ) {
+      return [];
+    }
+    target.statusEffects.push({ type: StatusType.BadlyPoisoned, remainingTurns: null });
+    return [
+      abilityEvent(context.self, "toxic-chain", [target.id]),
+      {
+        type: BattleEventType.StatusApplied,
+        targetId: target.id,
+        status: StatusType.BadlyPoisoned,
+      },
+    ];
+  },
+};
+
+// Sel Purificateur (purifying-salt): no major status, Ghost damage taken ×0.5.
+const purifyingSalt: AbilityHandler = {
+  id: "purifying-salt",
+  onStatusBlocked: blocksStatuses("purifying-salt", [...MAJOR_STATUSES_FOR_CURE]),
+  onDamageModify: (context) =>
+    !context.isAttacker && context.move.type === PokemonType.Ghost ? 0.5 : 1,
+};
+
+// Thermodynamique (thermal-exchange): hit by a Fire move, Attack +1; never burned.
+const thermalExchange: AbilityHandler = {
+  id: "thermal-exchange",
+  onStatusBlocked: blocksStatuses("thermal-exchange", [StatusType.Burned]),
+  onAfterDamageReceived: (context) =>
+    context.self.currentHp > 0 && context.hpLost > 0 && context.move.type === PokemonType.Fire
+      ? raiseStatByOne(context.self, StatName.Attack, "thermal-exchange")
+      : [],
+};
+
+// Dépôt Toxique (toxic-debris): hit by a physical move, the holder drops Pics Toxik under the
+// attacker's feet (canon: on the opposing side).
+const toxicDebris: AbilityHandler = {
+  id: "toxic-debris",
+  onAfterDamageReceived: (context) => {
+    const { self, attacker, move, hpLost, state } = context;
+    if (hpLost <= 0 || move.category !== Category.Physical || attacker.id === self.id) {
+      return [];
+    }
+    const cell = postEntryHazard(state, EntryHazardKind.ToxicSpikes, attacker.position);
+    if (cell === null) {
+      return [];
+    }
+    return [
+      abilityEvent(self, "toxic-debris", [attacker.id]),
+      {
+        type: BattleEventType.EntryHazardPosted,
+        kind: cell.kind,
+        tile: { ...cell.tile },
+        layers: cell.layers,
+      },
+    ];
+  },
+};
+
+// Nectar Mielleux (supersweet-syrup): once per battle, the first time foes stand next to the holder,
+// their evasion drops one stage (canon: on entering the battle).
+const supersweetSyrup: AbilityHandler = {
+  id: "supersweet-syrup",
+  onAuraCheck: (context) => {
+    const { self, state } = context;
+    if (self.abilityFirstTriggered === true || self.currentHp <= 0) {
+      return [];
+    }
+    const foes = [...state.pokemon.values()].filter(
+      (pokemon) =>
+        pokemon.playerId !== self.playerId &&
+        pokemon.currentHp > 0 &&
+        chebyshev(self.position, pokemon.position) <= 1,
+    );
+    if (foes.length === 0) {
+      return [];
+    }
+    self.abilityFirstTriggered = true;
+    const events: BattleEvent[] = [];
+    for (const foe of foes) {
+      events.push(
+        ...applyOpponentStatDrop({
+          state,
+          abilityRegistry: context.abilityRegistry,
+          itemRegistry: context.itemRegistry,
+          target: foe,
+          targetTypes: resolveBaseTypes(foe, context.pokemonTypesMap),
+          source: self,
+          stat: StatName.Evasion,
+          stages: -1,
+        }).events,
+      );
+    }
+    return [
+      abilityEvent(
+        self,
+        "supersweet-syrup",
+        foes.map((foe) => foe.id),
+      ),
+      ...events,
+    ];
+  },
+};
+
+function chargeUp(self: PokemonInstance, abilityId: string): BattleEvent[] {
+  if (self.currentHp <= 0 || self.volatileStatuses.some((v) => v.type === StatusType.Charged)) {
+    return [];
+  }
+  self.volatileStatuses.push({ type: StatusType.Charged, remainingTurns: -1 });
+  return [
+    abilityEvent(self, abilityId, [self.id]),
+    { type: BattleEventType.StatusApplied, targetId: self.id, status: StatusType.Charged },
+  ];
+}
+
+// Turbine Éolienne (wind-power): hit by a wind move, the next Electric move is doubled (Chargeur).
+const windPower: AbilityHandler = {
+  id: "wind-power",
+  onAfterDamageReceived: (context) =>
+    context.hpLost > 0 && context.move.flags?.wind === true
+      ? chargeUp(context.self, "wind-power")
+      : [],
+};
+
+// Grecharge (electromorphosis): any damaging hit charges the next Electric move (Chargeur).
+const electromorphosis: AbilityHandler = {
+  id: "electromorphosis",
+  onAfterDamageReceived: (context) =>
+    context.hpLost > 0 ? chargeUp(context.self, "electromorphosis") : [],
+};
+
+// Absorbe-Terre (earth-eater): Ground moves heal a quarter of max HP instead, like Absorbe-Eau.
+const earthEater: AbilityHandler = {
+  id: "earth-eater",
+  onTypeImmunity: (context) => {
+    if (context.moveType !== PokemonType.Ground) {
+      return { blocked: false, events: [] };
+    }
+    const events: BattleEvent[] = [abilityEvent(context.self, "earth-eater", [context.self.id])];
+    const healAmount = Math.min(
+      context.self.maxHp - context.self.currentHp,
+      Math.floor(context.self.maxHp * 0.25),
+    );
+    if (healAmount > 0) {
+      context.self.currentHp += healAmount;
+      events.push({
+        type: BattleEventType.HpRestored,
+        pokemonId: context.self.id,
+        amount: healAmount,
+      });
+    }
+    return { blocked: true, events };
+  },
+};
+
+// Bien Cuit (well-baked-body): Fire moves have no effect and raise Defense two stages.
+const wellBakedBody: AbilityHandler = {
+  id: "well-baked-body",
+  onMoveImmunity: (context) => {
+    if (context.move.type !== PokemonType.Fire) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        abilityEvent(context.self, "well-baked-body", [context.self.id]),
+        ...applyStatStage(context.self, StatName.Defense, 2).events,
+      ],
+    };
+  },
+};
+
+// Corps en Or (good-as-gold): status moves aimed at the holder have no effect.
+const goodAsGold: AbilityHandler = {
+  id: "good-as-gold",
+  onMoveImmunity: (context) =>
+    context.move.category === Category.Status && context.move.targeting.kind !== TargetingKind.Self
+      ? { blocked: true, events: [abilityEvent(context.self, "good-as-gold", [context.self.id])] }
+      : { blocked: false, events: [] },
+};
+
+// Courroupace (anger-shell): the hit that takes the holder under half HP lowers Defense and Sp. Def
+// one stage and raises Attack, Sp. Atk and Speed one stage.
+const angerShell: AbilityHandler = {
+  id: "anger-shell",
+  onAfterDamageReceived: (context) => {
+    const { self, hpLost } = context;
+    const half = self.maxHp / 2;
+    if (
+      self.currentHp <= 0 ||
+      hpLost <= 0 ||
+      self.currentHp > half ||
+      self.currentHp + hpLost <= half
+    ) {
+      return [];
+    }
+    const events: BattleEvent[] = [abilityEvent(self, "anger-shell", [self.id])];
+    for (const stat of [StatName.Defense, StatName.SpDefense]) {
+      events.push(...applyStatStage(self, stat, -1).events);
+    }
+    for (const stat of [StatName.Attack, StatName.SpAttack, StatName.Speed]) {
+      events.push(...applyStatStage(self, stat, 1).events);
+    }
+    return events;
+  },
+};
+
+// Odeur Tenace (lingering-aroma): a contact hit passes the ability on to the attacker, like Momie.
+const lingeringAroma: AbilityHandler = {
+  id: "lingering-aroma",
+  onAfterDamageReceived: (context) => {
+    if (
+      context.move.flags?.contact !== true ||
+      context.contactNullified ||
+      context.attacker.id === context.self.id ||
+      effectiveAbilityId(context.attacker) === "lingering-aroma"
+    ) {
+      return [];
+    }
+    return [
+      abilityEvent(context.self, "lingering-aroma", [context.attacker.id]),
+      ...applyAbilityChange(context.attacker, "lingering-aroma", AbilityChangeReason.SetByMove),
+    ];
+  },
+};
+
+// Pouls Orichalque (orichalcum-pulse): sun at the start of the battle, physical moves ×4/3 under sun.
+const orichalcumPulse: AbilityHandler = {
+  id: "orichalcum-pulse",
+  weatherAutoSetter: { weather: Weather.Sun, turns: WEATHER_DEFAULT_DURATION },
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Physical &&
+    context.weather === Weather.Sun
+      ? 4 / 3
+      : 1,
+};
+
+// Moteur à Hadrons (hadron-engine): Electric Terrain at the start of the battle. Its Sp. Atk boost on
+// the terrain is not read (see plan 265, « À valider »).
+const hadronEngine: AbilityHandler = {
+  id: "hadron-engine",
+  terrainAutoSetter: FieldTerrain.Electric,
+};
+
+// Semencier (seed-sower): hit by an attack, the holder posts Grassy Terrain around itself.
+const seedSower: AbilityHandler = {
+  id: "seed-sower",
+  onAfterDamageReceived: (context) => {
+    const { self, hpLost, state } = context;
+    if (hpLost <= 0) {
+      return [];
+    }
+    const zone = postFieldTerrain(state, self, FieldTerrain.Grassy);
+    return [
+      abilityEvent(self, "seed-sower", [self.id]),
+      {
+        type: BattleEventType.FieldTerrainPosted,
+        casterId: zone.casterId,
+        kind: zone.kind,
+        anchor: { ...zone.anchor },
+        tiles: zone.tiles.map((tile) => ({ ...tile })),
+        durationTurns: zone.remainingTurns,
+      },
+    ];
+  },
+};
+
+// No effect yet (see plan 265, « À valider »): no switch-in on the grid (Aux Petits Soins,
+// Supermutation), no Dondozo pairing (Commandant), berries (Ruminant), copying (Opportuniste),
+// status move priority (Force Fongique), confusion on poison (Emprise Toxique).
+const hospitality: AbilityHandler = { id: "hospitality" };
+const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
+const commander: AbilityHandler = { id: "commander" };
+const cudChew: AbilityHandler = { id: "cud-chew" };
+const opportunist: AbilityHandler = { id: "opportunist" };
+const myceliumMight: AbilityHandler = { id: "mycelium-might" };
+const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3768,4 +4077,32 @@ export const abilityHandlers: AbilityHandler[] = [
   propellerTail,
   stalwart,
   screenCleaner,
+  protosynthesis,
+  quarkDrive,
+  tabletsOfRuin,
+  swordOfRuin,
+  vesselOfRuin,
+  beadsOfRuin,
+  toxicChain,
+  purifyingSalt,
+  thermalExchange,
+  toxicDebris,
+  supersweetSyrup,
+  windPower,
+  electromorphosis,
+  earthEater,
+  wellBakedBody,
+  goodAsGold,
+  angerShell,
+  lingeringAroma,
+  orichalcumPulse,
+  hadronEngine,
+  seedSower,
+  hospitality,
+  zeroToHero,
+  commander,
+  cudChew,
+  opportunist,
+  myceliumMight,
+  poisonPuppeteer,
 ];

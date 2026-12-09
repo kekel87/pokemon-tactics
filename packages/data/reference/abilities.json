@@ -464,14 +464,14 @@
       "es": "Abalorio Debacle"
     },
     "shortDescription": {
-      "en": "Lowers Special Defense of all Pokémon except itself.",
-      "fr": "Le pouvoir des perles qui appellent le fléau affaiblit la Défense Spéciale de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Sp. Def of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % la Défense Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % la Defensa Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "longDescription": {
-      "en": "The power of the Pokémon’s ruinous beads lowers the Sp. Def stats of all Pokémon except itself.",
-      "fr": "Le pouvoir des perles qui appellent le fléau affaiblit la Défense Spéciale de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Sp. Def of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % la Défense Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % la Defensa Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "flags": {
       "breakable": false,
@@ -2192,14 +2192,14 @@
       "es": "Motor Hadrónico"
     },
     "shortDescription": {
-      "en": "Creates an Electric Terrain when entering battle, and boosts Special Attack while active.",
-      "fr": "Le Pokémon crée un champ électrifié quand il rejoint le combat. Une machine du futur fait monter son Attaque Spéciale si un champ électrifié est actif.",
-      "es": null
+      "en": "Sets Electric Terrain at the start of the battle.",
+      "fr": "Pose un Champ Électrifié au début du combat.",
+      "es": "Crea un Campo Eléctrico al inicio del combate."
     },
     "longDescription": {
-      "en": "Turns the ground into Electric Terrain when the Pokémon enters a battle. The futuristic engine within the Pokémon also boosts its Sp. Atk stat on Electric Terrain.",
-      "fr": "Le Pokémon crée un champ électrifié quand il rejoint le combat. Une machine du futur fait monter son Attaque Spéciale si un champ électrifié est actif.",
-      "es": null
+      "en": "Sets Electric Terrain at the start of the battle.",
+      "fr": "Pose un Champ Électrifié au début du combat.",
+      "es": "Crea un Campo Eléctrico al inicio del combate."
     },
     "flags": {
       "breakable": false,
@@ -4472,14 +4472,14 @@
       "es": "Paleosíntesis"
     },
     "shortDescription": {
-      "en": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
-      "fr": "Quand le soleil brille ou que le Pokémon tient une capsule d’Énergie Booster, sa stat la plus élevée augmente.",
-      "es": null
+      "en": "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+      "fr": "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+      "es": "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador."
     },
     "longDescription": {
-      "en": "Boosts the Pokémon’s most proficient stat in harsh sunlight or if the Pokémon is holding Booster Energy.",
-      "fr": "Quand le soleil brille ou que le Pokémon tient une capsule d’Énergie Booster, sa stat la plus élevée augmente.",
-      "es": null
+      "en": "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+      "fr": "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+      "es": "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador."
     },
     "flags": {
       "breakable": false,
@@ -4592,14 +4592,14 @@
       "es": "Carga Cuark"
     },
     "shortDescription": {
-      "en": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
-      "fr": "Quand un champ électrifié est actif ou que le Pokémon tient une capsule d’Énergie Booster, sa stat la plus élevée augmente.",
-      "es": null
+      "en": "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+      "fr": "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+      "es": "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador."
     },
     "longDescription": {
-      "en": "Boosts the Pokémon’s most proficient stat on Electric Terrain or if the Pokémon is holding Booster Energy.",
-      "fr": "Quand un champ électrifié est actif ou que le Pokémon tient une capsule d’Énergie Booster, sa stat la plus élevée augmente.",
-      "es": null
+      "en": "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
+      "fr": "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
+      "es": "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador."
     },
     "flags": {
       "breakable": false,
@@ -5216,14 +5216,14 @@
       "es": "Disemillar"
     },
     "shortDescription": {
-      "en": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
-      "fr": "Le Pokémon crée un champ herbu quand il subit une attaque.",
-      "es": null
+      "en": "When hit, turns the ground around the holder into Grassy Terrain.",
+      "fr": "Touché par une attaque, couvre le sol autour du porteur d'un Champ Herbu.",
+      "es": "Al recibir un ataque, cubre el suelo alrededor del portador con Campo de Hierba."
     },
     "longDescription": {
-      "en": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
-      "fr": "Le Pokémon crée un champ herbu quand il subit une attaque.",
-      "es": null
+      "en": "When hit, turns the ground around the holder into Grassy Terrain.",
+      "fr": "Touché par une attaque, couvre le sol autour du porteur d'un Champ Herbu.",
+      "es": "Al recibir un ataque, cubre el suelo alrededor del portador con Campo de Hierba."
     },
     "flags": {
       "breakable": false,
@@ -6176,14 +6176,14 @@
       "es": "Néctar Dulce"
     },
     "shortDescription": {
-      "en": "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage. ",
-      "fr": "La première fois que le Pokémon entre au combat, une odeur de nectar sucré se répand sur le terrain, ce qui baisse l’Esquive de l’adversaire.",
-      "es": null
+      "en": "Once per battle, lowers the evasion of the foes that first stand next to the holder.",
+      "fr": "Une fois par combat, baisse l'esquive des adversaires qui se tiennent pour la première fois à côté du porteur.",
+      "es": "Una vez por combate, baja la evasión de los rivales que se colocan por primera vez junto al portador."
     },
     "longDescription": {
-      "en": "A sickly sweet scent spreads across the field the first time the Pokémon enters a battle, lowering the evasiveness of opposing Pokémon.",
-      "fr": "La première fois que le Pokémon entre au combat, une odeur de nectar sucré se répand sur le terrain, ce qui baisse l’Esquive de l’adversaire.",
-      "es": null
+      "en": "Once per battle, lowers the evasion of the foes that first stand next to the holder.",
+      "fr": "Une fois par combat, baisse l'esquive des adversaires qui se tiennent pour la première fois à côté du porteur.",
+      "es": "Una vez por combate, baja la evasión de los rivales que se colocan por primera vez junto al portador."
     },
     "flags": {
       "breakable": false,
@@ -6320,14 +6320,14 @@
       "es": "Espada Debacle"
     },
     "shortDescription": {
-      "en": "Lowers Defense of all Pokémon except itself.",
-      "fr": "Le pouvoir de l’épée qui appelle le fléau affaiblit la Défense de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Defense of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % la Défense de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % la Defensa de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "longDescription": {
-      "en": "The power of the Pokémon’s ruinous sword lowers the Defense stats of all Pokémon except itself.",
-      "fr": "Le pouvoir de l’épée qui appelle le fléau affaiblit la Défense de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Defense of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % la Défense de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % la Defensa de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "flags": {
       "breakable": false,
@@ -6392,14 +6392,14 @@
       "es": "Tablilla Debacle"
     },
     "shortDescription": {
-      "en": "Lowers Attack of all Pokémon except itself.",
-      "fr": "Le pouvoir du bois qui appelle le fléau affaiblit l’Attaque de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Attack of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % l'Attaque de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % el Ataque de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "longDescription": {
-      "en": "The power of the Pokémon’s ruinous wooden tablets lowers the Attack stats of all Pokémon except itself.",
-      "fr": "Le pouvoir du bois qui appelle le fléau affaiblit l’Attaque de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Attack of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % l'Attaque de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % el Ataque de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "flags": {
       "breakable": false,
@@ -6776,14 +6776,14 @@
       "es": "Capa Tóxica"
     },
     "shortDescription": {
-      "en": "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
-      "fr": "Quand le Pokémon est touché par une capacité physique, il répand des pics toxiques dans le camp adverse.",
-      "es": null
+      "en": "When hit by a physical move, scatters Toxic Spikes under the attacker.",
+      "fr": "Touché par une capacité physique, pose des Pics Toxik sous l'attaquant.",
+      "es": "Al recibir un movimiento físico, esparce Púas Tóxicas bajo el atacante."
     },
     "longDescription": {
-      "en": "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
-      "fr": "Quand le Pokémon est touché par une capacité physique, il répand des pics toxiques dans le camp adverse.",
-      "es": null
+      "en": "When hit by a physical move, scatters Toxic Spikes under the attacker.",
+      "fr": "Touché par une capacité physique, pose des Pics Toxik sous l'attaquant.",
+      "es": "Al recibir un movimiento físico, esparce Púas Tóxicas bajo el atacante."
     },
     "flags": {
       "breakable": false,
@@ -7016,14 +7016,14 @@
       "es": "Caldero Debacle"
     },
     "shortDescription": {
-      "en": "Lowers Special Attack of all Pokémon except itself.",
-      "fr": "Le pouvoir de l’urne qui appelle le fléau affaiblit l’Attaque Spéciale de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Sp. Atk of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % l'Attaque Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % el Ataque Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "longDescription": {
-      "en": "The power of the Pokémon’s ruinous vessel lowers the Sp. Atk stats of all Pokémon except itself.",
-      "fr": "Le pouvoir de l’urne qui appelle le fléau affaiblit l’Attaque Spéciale de tous les autres Pokémon.",
-      "es": null
+      "en": "Lowers the Sp. Atk of every other Pokémon within 2 tiles by 25%, allies included.",
+      "fr": "Baisse de 25 % l'Attaque Spéciale de tous les autres Pokémon à 2 cases ou moins, alliés compris.",
+      "es": "Reduce un 25 % el Ataque Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos."
     },
     "flags": {
       "breakable": false,
