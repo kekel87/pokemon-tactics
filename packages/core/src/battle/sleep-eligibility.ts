@@ -11,6 +11,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { isOnFieldTerrain } from "./field-terrain-system";
 import { isMajorStatus } from "./stat-modifier";
 import { isUnderNoSleepAura } from "./uproar-aura";
+import { veilHolderCovering } from "./veil-system";
 import { effectiveWeather } from "./weather-system";
 
 /**
@@ -37,6 +38,10 @@ export function canReceiveSleep(
     return false;
   }
   if (isUnderNoSleepAura(state, target.position)) {
+    return false;
+  }
+  // Gluco-Voile (sweet-veil): a holder within r2 keeps its side awake.
+  if (veilHolderCovering(state, target, "sweet-veil", null) !== undefined) {
     return false;
   }
   const ability = abilityRegistry?.getForPokemon(target);

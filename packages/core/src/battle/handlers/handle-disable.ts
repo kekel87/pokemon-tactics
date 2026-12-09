@@ -5,6 +5,7 @@ import { ProtectionReason } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
 import { tryMentalHerbCure } from "../mental-herb";
 import { hasSubstitute } from "../substitute-system";
+import { statusVeilBlock } from "../veil-system";
 
 const DISABLE_TURNS = 4;
 
@@ -20,6 +21,13 @@ export function handleDisable(context: EffectContext): BattleEvent[] {
         status: StatusType.Disabled,
         reason: ProtectionReason.Substitute,
       });
+      continue;
+    }
+
+    // Aroma-Voile: a veil holder within r2 keeps it off its side.
+    const veilBlock = statusVeilBlock(context.state, target, StatusType.Disabled, attacker);
+    if (veilBlock !== undefined) {
+      events.push(...veilBlock);
       continue;
     }
 

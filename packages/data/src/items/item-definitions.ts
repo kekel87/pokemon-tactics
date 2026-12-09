@@ -418,6 +418,13 @@ function categoryReactionBerry(
   return {
     id,
     isBerry: true,
+    // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
+    onEaten: (eater) => {
+      const applied = raiseStatStage(eater, stat);
+      return applied === 0
+        ? []
+        : [{ type: BattleEventType.StatChanged, targetId: eater.id, stat, stages: applied }];
+    },
     onAfterDamageReceived: ({ target, move, damageDealt }) => {
       if (damageDealt <= 0 || move.category !== category || target.currentHp <= 0) {
         return { events: [], consumeItem: false };

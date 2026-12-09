@@ -523,16 +523,20 @@ function dealSingleHit(
     events.push(...abilityEvents);
   }
 
+  // Magicien (magician) may have just stolen the item: only an item still held reacts to the hit.
+  const heldTargetItem =
+    targetItem !== undefined && target.heldItemId === targetItem.id ? targetItem : undefined;
+
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =
-    targetItem?.isBerry === true && areBerriesSuppressed(context.state, target);
+    heldTargetItem?.isBerry === true && areBerriesSuppressed(context.state, target);
   if (
     actualDamage > 0 &&
     target.currentHp > 0 &&
-    targetItem?.onAfterDamageReceived &&
+    heldTargetItem?.onAfterDamageReceived &&
     !berrySuppressed
   ) {
-    const result = targetItem.onAfterDamageReceived({
+    const result = heldTargetItem.onAfterDamageReceived({
       target,
       attacker: context.attacker,
       move: context.move,
@@ -543,7 +547,7 @@ function dealSingleHit(
     });
     events.push(...result.events);
     if (result.consumeItem) {
-      consumeHeldItem(target, { isBerry: targetItem.isBerry });
+      consumeHeldItem(target, { isBerry: heldTargetItem.isBerry });
     }
     if (target.currentHp <= 0) {
       events.push({
@@ -557,13 +561,16 @@ function dealSingleHit(
   // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
   // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
   // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  if (actualDamage > 0 && (targetItem?.ejectsHolderOnHit || targetItem?.ejectsAttackerOnHit)) {
+  if (
+    actualDamage > 0 &&
+    (heldTargetItem?.ejectsHolderOnHit || heldTargetItem?.ejectsAttackerOnHit)
+  ) {
     const grid = new Grid(
       context.state.grid[0]?.length ?? 0,
       context.state.grid.length,
       context.state.grid,
     );
-    const ejectsAttacker = targetItem.ejectsAttackerOnHit === true;
+    const ejectsAttacker = heldTargetItem.ejectsAttackerOnHit === true;
     const teleportee = ejectsAttacker ? context.attacker : target;
     const teleporteeTypes = ejectsAttacker ? context.attackerTypes : defenderTypes;
     const threat = ejectsAttacker ? target.position : context.attacker.position;
@@ -577,7 +584,7 @@ function dealSingleHit(
     } else if (teleportee.currentHp > 0) {
       const teleportEvent = ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
       if (teleportEvent !== null) {
-        const itemId = targetItem.id;
+        const itemId = heldTargetItem.id;
         events.push({
           type: BattleEventType.HeldItemActivated,
           pokemonId: target.id,
