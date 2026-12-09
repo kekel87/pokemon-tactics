@@ -4388,6 +4388,115 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.75 }],
   },
   // Plan 263 : 7e génération (lot C1)
+  // Plan 265 (9G, lot C1): each entry copies its twin's pattern.
+  ruination: {
+    // Cataclysme : comme Ire de la Nature, la moitié des PV de la cible à portée 3.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.HalveTargetHp }],
+  },
+  "spin-out": {
+    // Dérapage : comme Marto-Poing, au contact, Vitesse du lanceur -2.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -2,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "armor-cannon": {
+    // Canon Blindé : rayon en ligne 3 comme Luminocanon, Déf. et Déf. Spé. -1 comme Close Combat.
+    targeting: { kind: TargetingKind.Line, length: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "malignant-chain": {
+    // Chaîne Malsaine : chaîne lancée à portée 2, poison grave 50 % comme Crochet Venin.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.BadlyPoisoned, chance: 50 },
+    ],
+  },
+  "torch-song": {
+    // Chant Flamboyant : chant à portée 3 comme Bourdon, Atq. Spé. du lanceur +1.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "aqua-step": {
+    // Danse Aquatique : ruée de 2 cases comme Nitrocharge, Vitesse du lanceur +1.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
+    ],
+  },
+  "dragon-hammer": {
+    // Draco-Marteau : coup au contact sans effet, comme Draco-Griffe.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "kowtow-cleave": {
+    // Génusection : coup au contact qui ne rate jamais, comme Feinte.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    bypassAccuracy: true,
+  },
+  "bitter-blade": {
+    // Lame en Peine : coup au contact qui rend la moitié des dégâts, comme Vampi-Poing.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Drain, fraction: 0.5 }],
+  },
+  "lumina-crash": {
+    // Lumino-Impact : portée 3, Déf. Spé. de la cible -2, comme Bombe Acide.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -2,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+  },
+  "jet-punch": {
+    // Poing Sonique : la priorité devient une ruée de 2 cases, comme Aqua-Jet.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  thunderclap: {
+    // Vif Éclair : comme Coup Bas, échoue si la dernière action de la cible n'était pas offensive ;
+    // éclair à portée 3, sans contact.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+    failsUnlessTargetAggressive: true,
+  },
   "natures-madness": {
     // Ire de la Nature : la nature frappe une cible à distance et lui retire la moitié de ses PV,
     // comme Croc Fatal à portée 3.
