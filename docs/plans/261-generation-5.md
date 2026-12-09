@@ -366,38 +366,49 @@ Hors périmètre, non comptés : Téra Explosion (86 esp.).
 
 ## À valider par Michaël
 
-Choix non évidents faits pendant la nuit, à confirmer ou corriger à la recette.
+Questions fermées, chacune avec son défaut : répondre « ok » les prend toutes, sinon donner le numéro.
 
-1. **13 espèces sans sprite PMDCollab, absentes du roster** : Flamoutan, Flotoutan, Colombeau, Zébibron,
-   Zéblitz, Judokrak, Crabaraque, Carapagos, Mégapagos, Gaulet, Viskuse, Escargaume, Frison. Défaut retenu :
-   les laisser hors du jeu jusqu'à ce que PMDCollab les publie (aucun sprite de remplacement). Leurs lignées
-   restent jouables par les autres membres (Flamajou, Ponchiot, Tutafeh…).
-2. **Illusion (Zorua, Zoroark)** : sans effet. Le talent emprunte l'apparence du dernier membre de l'équipe
-   encore debout ; sans banc ni changement de Pokémon, il faut une règle propre à la grille (par exemple :
-   prendre l'apparence d'un allié au début du combat). Reporté.
-3. **Victorieux (Victini)** : « Pokémon alliés » devient « le porteur et ses alliés à 2 cases ou moins »,
-   précision ×1,1, comme les autres auras.
-4. **Momie** : le talent de l'attaquant au contact devient Momie jusqu'à la fin du combat (pas de changement
-   de Pokémon pour le réinitialiser). Le journal affiche le changement de talent comme pour Soucigraine.
-5. **Téra-Voltage et TurboBrasier** (Zekrom, Reshiram) : exactement Brise Moule (`isMoldBreakerAbility`).
-6. **Mode Transe (Darumacho)** : sans effet tant que la forme Transe n'existe pas (lot E).
-7. **Joyaux** : ×1,3 (règle 6G et suivantes, celle du Joyau Normal déjà en jeu), pas ×1,5. Calcination brûle
-   désormais tous les Joyaux, pas seulement le Joyau Normal.
-8. **Objets de la 5G non codés** : les 4 Modules de Genesect (ils n'agissent que sur Techno-Buster, une
-   capacité du lot C2), Point de Mire (lever les immunités de type du porteur touche les six endroits où
-   l'efficacité est calculée : à concevoir à part) et Offrisphère (sans effet en combat). L'inventaire
-   compte donc 6 objets restants en F.
-9. **Portées du lot C1** : Danse du Feu en zone de rayon 1 (règle Danse), Flamme Bleue en ligne de 4, Fouet
-   de Feu à 2 cases (fouet), Charge Foudre et Peignée en ruée de 3 cases, Lame Ointe en coup de lame qui vise
-   la Défense, Ère Glaciaire et Typhon Pyrosable en cône (adversaires adjacents canon). Typhon Pyrosable ne
-   rate pas sous la pluie.
-10. **Chasse-Neige** : Vitesse ×2 sous la neige (la grêle n'existe plus).
+1. **13 espèces sans sprite PMDCollab** (Flamoutan, Flotoutan, Colombeau, Zébibron, Zéblitz, Judokrak,
+   Crabaraque, Carapagos, Mégapagos, Gaulet, Viskuse, Escargaume, Frison) : les laisser hors du jeu jusqu'à
+   leur publication ? Défaut : oui, pas de sprite de remplacement ; leurs lignées restent jouables.
+2. **Illusion** (Zorua, Zoroark) : sans effet, faute de banc. Reporter la règle propre à la grille
+   (apparence d'un allié au début du combat, par exemple) ? Défaut : oui.
+3. **Victorieux** (Victini) : précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins, comme les
+   autres auras. Garder ? Défaut : oui.
+4. **Momie** : le talent de l'attaquant au contact devient Momie jusqu'à la fin du combat, annoncé au
+   journal. Garder ? Défaut : oui, rien ne le réinitialise sans changement de Pokémon.
+5. **Téra-Voltage et TurboBrasier** (Zekrom, Reshiram) : exactement Brise Moule. Garder ? Défaut : oui,
+   c'est le canon.
+6. **Mode Transe** (Darumacho) : sans effet jusqu'à la forme Transe (lot E). Garder ? Défaut : oui.
+7. **Joyaux** à ×1,3 (règle 6G+, celle du Joyau Normal déjà en jeu), et Calcination qui brûle tous les
+   Joyaux. Garder ? Défaut : oui.
+8. **Objets de la 5G laissés hors du jeu** : Modules de Genesect (agissent sur Techno-Buster, lot C2), Point
+   de Mire (à concevoir à part) et Offrisphère (sans effet en combat). Garder ainsi ? Défaut : oui.
+9. **Portées du lot C1** : Danse du Feu en rayon 1, Flamme Bleue en ligne de 4, Fouet de Feu à 2 cases,
+   Charge Foudre et Peignée en ruée de 3, Lame Ointe en coup de lame sur la Défense, Ère Glaciaire et Typhon
+   Pyrosable en cône, Typhon Pyrosable sûr sous la pluie. Garder ? Défaut : oui.
+10. **Chasse-Neige** : Vitesse ×2 sous la neige (la grêle n'existe plus). Garder ? Défaut : oui.
 
 ## À recetter
 
 Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées). Port
 du worktree : 5244. Les talents d'un autre emplacement (lot D) ne se voient qu'en sandbox (`playerAbility`,
 `dummyAbility`).
+
+### Cahier de ce soir (5 scénarios)
+
+Les plus risqués ; les scénarios par lot, plus bas, restent en option.
+
+1. Sprites d'Unys : Tranchodon contre Trioxhydre, attente, marche et attaques animées.
+   `pnpm dev:sandbox '{"pokemon":"haxorus","moves":["dragon-claw","earthquake"],"dummyPokemon":"hydreigon"}'`
+2. Téra-Voltage (question 5) : le Séisme de Zekrom touche Archéodong malgré Lévitation.
+   `pnpm dev:sandbox '{"pokemon":"zekrom","moves":["bolt-strike","earthquake"],"dummyPokemon":"bronzong","dummyAbility":"levitate"}'`
+3. Momie (question 4) : Bétochef frappe Tutankafer au contact, son talent devient Momie (journal).
+   `pnpm dev:sandbox '{"pokemon":"conkeldurr","moves":["drain-punch"],"dummyPokemon":"cofagrigus"}'`
+4. Joyau Feu (question 7) : Boutefeu frappe ×1,3 et le joyau disparaît, Lance-Flammes ensuite est normal.
+   `pnpm dev:sandbox '{"pokemon":"emboar","moves":["flare-blitz","flamethrower"],"heldItem":"fire-gem","dummyPokemon":"dummy"}'`
+5. Charge Foudre (question 9) : ruée de 3 cases, Zekrom avance vers le mannequin et ne dépasse jamais 3 cases.
+   `pnpm dev:sandbox '{"pokemon":"zekrom","moves":["bolt-strike"],"dummyPokemon":"dummy"}'`
 
 ### Lot A (132 espèces)
 
