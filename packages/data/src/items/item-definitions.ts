@@ -1657,6 +1657,11 @@ const baseItemHandlers: HeldItemHandler[] = [
   },
   // Parapluie Solide (utility-umbrella): read by `damage-context`.
   { id: HeldItemId.UtilityUmbrella },
+
+  // Plan 265 : objets de la 9e génération.
+  // Énergie Booster (booster-energy): wakes Paléosynthèse and Charge Quantique while held, read by
+  // `paradox-boost` (canon: consumed on activation).
+  { id: HeldItemId.BoosterEnergy },
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

@@ -375,7 +375,73 @@ Hors périmètre, non comptés : 1 méga-gemme.
 
 ## À valider par Michaël
 
+1. Espèces sans sprite PMDCollab, absentes du roster : Tapatoès, Grondogue, Dogrino, Gribouraigne,
+   Virevorreur, Terracruel, Craparoi, Bérasca, Cléopsytra, Flamenroule, Fongus-Furie, Têtes-de-Fer, Mordudor,
+   Chongjian, Baojian, Miraidon, Félicanis, Roc-de-Fer, Chef-de-Fer. Défaut : les laisser absentes, comme en 8G.
+2. Terapagos laissé de côté : son talent et ses formes tiennent à une mécanique hors périmètre. Défaut : absent.
+3. Hors périmètre, comme demandé : formes régionales de Paldea des espèces anciennes (Tauros, Axoloto de
+   Paldea) ; Terraiste entre sans pré-évolution régionale. Lot E (espèces sous le seuil et formes) non fait.
+4. Talents codés dont aucun porteur n'est au roster (faute de sprite) : Bois et Épée du Fléau, Moteur à
+   Hadrons, Courroupace, Chien de Garde, Collab. Défaut : garder le code, testé, prêt pour un sprite futur.
+5. Talents sans effet (marqueurs) : Aux Petits Soins et Supermutation (changement de Pokémon), Commandant
+   (Dondozo), Ruminant (baies), Opportuniste (copie), Force Fongique et Armure Caudale (priorité), Emprise
+   Toxique (confusion sur poison), Collab (stats nulles au début du combat). Défaut : marqueurs.
+6. Lectures tactiques choisies : Fléaux à 2 cases, alliés compris ; Paléosynthèse et Charge Quantique
+   lues après le jet, un pic de Vitesse ne donne rien, et l'Énergie Booster reste active tant qu'elle est
+   tenue (canon : consommée) ; Charge Quantique lit le Champ Électrifié sous la case du porteur ; Moteur à
+   Hadrons sans son bonus d'Atq. Spé. ; Dépôt Toxique pose les Pics Toxik sous l'attaquant ; Nectar Mielleux
+   une fois, aux adversaires adjacents ; Semencier pose le Champ Herbu autour du porteur ; Général Suprême
+   compte les alliés K.O. à chaque coup ; Chien de Garde garde son Atq. +1 même quand l'Intimidation cesse.
+   Défaut : garder ces lectures.
+7. Capacités : Canon Blindé en ligne de 3, Chaîne Malsaine à 2 cases, Chant Flamboyant et Vif Éclair à 3 cases,
+   Danse Aquatique et Poing Sonique en ruée de 2. Défaut : garder.
+8. Objets : Énergie Booster codée. Pas faits : Bouclier Talent (garde à poser dans les 9 changements de
+   talent, échanges compris, à cadrer), Herbe Miroir (aucun crochet « l'adversaire monte une stat »), Masques
+   d'Ogerpon (formes). Défaut : les laisser de côté.
+
 ## À recetter
+
+Un scénario par ligne, commande prête (JSON vérifié par script : Pokémon jouables, capacités codées,
+talents et objets connus). Port du worktree : 5219.
+
+### Lot A (54 espèces)
+
+- A1. `pnpm dev`, constructeur d'équipe : les espèces de Paldea apparaissent (Poussacha, Chochodile, Coiffeton,
+  Miascarade, Flâmigator, Palmaval), portrait et nom FR ; Tapatoès et Miraidon (pas de sprite) sont absents.
+- A2. Combat Paldea : `pnpm dev:sandbox '{"pokemon":"meowscarada","moves":["tackle"],"dummyPokemon":"skeledirge"}'`
+
+### Lot B (28 talents, 46 espèces)
+
+- B1. Sel Purificateur : Gigansel encaisse deux fois moins de Ball’Ombre. `pnpm dev:sandbox '{"pokemon":"gholdengo","moves":["shadow-ball"],"dummyPokemon":"garganacl"}'`
+- B2. Corps en Or : Rugissement sur Gromago est sans effet (lancé par Scalpereur). `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["growl"],"dummyPokemon":"gholdengo"}'`
+- B3. Thermodynamique : Flammèche sur Glaivodo lui donne Atq. +1. `pnpm dev:sandbox '{"pokemon":"skeledirge","moves":["ember"],"dummyPokemon":"baxcalibur"}'`
+- B4. Dépôt Toxique : Charge sur Floréclat pose des Pics Toxik sous l'attaquant. `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["tackle"],"dummyPokemon":"glimmora"}'`
+- B5. Absorbe-Terre : Tir de Boue soigne Ferdeter. `pnpm dev:sandbox '{"pokemon":"great-tusk","moves":["mud-shot"],"dummyPokemon":"orthworm"}'`
+- B6. Bien Cuit : Flammèche sur Briochien est sans effet, Déf. +2. `pnpm dev:sandbox '{"pokemon":"skeledirge","moves":["ember"],"dummyPokemon":"dachsbun"}'`
+- B7. Turbine Éolienne : Tornade sur Zapétrel le charge (prochaine capacité Électrik ×2). `pnpm dev:sandbox '{"pokemon":"kilowattrel","moves":["gust"],"dummyPokemon":"wattrel"}'`
+- B8. Odeur Tenace : Charge sur Fragroin passe le talent au lanceur. `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["tackle"],"dummyPokemon":"oinkologne"}'`
+- B9. Pouls Orichalque : Koraidon pose le soleil au début du combat. `pnpm dev:sandbox '{"pokemon":"koraidon","moves":["tackle"],"dummyPokemon":"dummy"}'`
+- B10. Perles du Fléau : Yuyu frappe fort en spécial (Déf. Spé. du mannequin ×0,75). `pnpm dev:sandbox '{"pokemon":"chi-yu","moves":["ember"],"dummyPokemon":"dummy"}'`
+- B11. Semencier : Charge sur Arboliva pose un Champ Herbu autour de lui. `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["tackle"],"dummyPokemon":"arboliva"}'`
+- B12. Paléosynthèse : Fort-Ivoire au soleil frappe plus fort. `pnpm dev:sandbox '{"pokemon":"great-tusk","moves":["tackle"],"weather":"sun","dummyPokemon":"dummy"}'`
+
+### Lot C1 (12 capacités)
+
+- C1. Cataclysme, moitié des PV à 3 cases. `pnpm dev:sandbox '{"pokemon":"chi-yu","moves":["ruination"],"dummyPokemon":"dummy"}'`
+- C2. Canon Blindé (ligne de 3, Déf. et Déf. Spé. -1) et Chant Flamboyant (Atq. Spé. +1). `pnpm dev:sandbox '{"pokemon":"skeledirge","moves":["armor-cannon","torch-song"],"dummyPokemon":"dummy"}'`
+- C3. Danse Aquatique (ruée, Vit. +1) et Poing Sonique (ruée). `pnpm dev:sandbox '{"pokemon":"quaquaval","moves":["aqua-step","jet-punch"],"dummyPokemon":"dummy"}'`
+- C4. Génusection, ne rate jamais. `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["kowtow-cleave"],"dummyPokemon":"dummy"}'`
+- C5. Dérapage (Vit. -2), Chaîne Malsaine (poison grave), Lame en Peine (soin), Lumino-Impact (Déf. Spé. -2), Draco-Marteau, Vif Éclair (échoue sur une cible passive). `pnpm dev:sandbox '{"pokemon":"iron-valiant","moves":["spin-out","malignant-chain","bitter-blade","lumina-crash"],"dummyPokemon":"dummy"}'`
+
+### Lot D (5 talents)
+
+- D1. Porte-Roche : Lestombaile, Jet-Pierres ×1,5. `pnpm dev:sandbox '{"pokemon":"bombirdier","moves":["rock-throw"],"dummyPokemon":"dummy"}'`
+- D2. Chien de Garde : face à un mannequin à Intimidation, l'Attaque monte. `pnpm dev:sandbox '{"pokemon":"kingambit","moves":["tackle"],"playerAbility":"guard-dog","dummyPokemon":"dummy","dummyAbility":"intimidate"}'`
+- D3. Général Suprême : demande un combat d'équipe avec des alliés K.O., pas la sandbox.
+
+### Lot F (1 objet)
+
+- F1. Énergie Booster : Fort-Ivoire tenant l'objet frappe plus fort sans soleil. `pnpm dev:sandbox '{"pokemon":"great-tusk","moves":["tackle"],"heldItem":"booster-energy","dummyPokemon":"dummy"}'`
 
 ## Critères de fin (par lot)
 
@@ -394,3 +460,9 @@ Hors périmètre, non comptés : 1 méga-gemme.
   `ability-definitions.ts`), 26 tests dans `plan-265-talents.integration.test.ts`, descriptions adaptées dans
   `description-overrides.ts`, lignes dans `docs/abilities-system.md`. 46 espèces de plus : roster 977.
   L'inventaire donne « Talent de base non codé : 1 » (Terapagos, laissé de côté). `/ci-gate fast` vert.
+- Lot C1 : 12 capacités dans `overrides/tactical.ts` (bloc « Plan 265 »), chacune sur le motif de son jumeau,
+  un test par capacité dans `packages/core/src/battle/moves/<id>.test.ts` (16 tests). Capacités : 625.
+- Lot D : Chien de Garde, Porte-Roche, Général Suprême (`supreme-overlord` dans le core) codés ; Armure
+  Caudale et Collab en marqueurs. 5 tests de plus dans `plan-265-talents.integration.test.ts`.
+- Lot F : Énergie Booster (lue par `paradox-boost`). Les 5 autres objets attendent (« À valider », point 8).
+  `sprites.bin` inchangé (227,5 Mo). `/ci-gate fast` vert : 6235 unitaires, 930 intégration.
