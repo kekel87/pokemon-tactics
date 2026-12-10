@@ -25,6 +25,7 @@ const GAME_FREAK = "Game Freak (via Pokémon Showdown)";
 const PORTRAIT_ARTISTS: Readonly<Record<string, string>> = {
   mom: "kyledove (via Pokémon Showdown)",
   nurse: "kyledove (via Pokémon Showdown)",
+  clerk: "Game Freak (via Bulbagarden Archives)",
 };
 const ITEM_CREDIT = "PokeAPI/sprites";
 
