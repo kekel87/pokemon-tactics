@@ -23,9 +23,9 @@ const ITEM_COLS = 8;
 const GAME_FREAK = "Game Freak (via Pokémon Showdown)";
 /** Artistes crédités par Showdown (`sprites/trainers/index.php`) ; sans entrée, le sprite vient du jeu. */
 const PORTRAIT_ARTISTS: Readonly<Record<string, string>> = {
+  clerk: "kyledove (via Pokémon Showdown, sprite de Beni)",
   mom: "kyledove (via Pokémon Showdown)",
   nurse: "kyledove (via Pokémon Showdown)",
-  clerk: "Game Freak (via Bulbagarden Archives)",
 };
 const ITEM_CREDIT = "PokeAPI/sprites";
 

@@ -115,7 +115,7 @@ const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>
   brock: [17, 6],
   "bug-catcher": [20, 12],
   camper: [22, 14],
-  clerk: [20, 10],
+  clerk: [20, 4],
   giovanni: [28, 6],
   hiker: [25, 6],
   lass: [20, 13],
