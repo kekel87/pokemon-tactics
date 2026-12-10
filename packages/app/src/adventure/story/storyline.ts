@@ -494,23 +494,40 @@ export function questAt(save: AdventureSave, nodeId: string): "parcel" | "delive
   return null;
 }
 
+/** Ce que demande une étape de la trame : un badge, un objet clé ou un drapeau. */
+export type QuestGoal =
+  | { readonly kind: "badge"; readonly leaderId: string }
+  | { readonly kind: "key"; readonly item: string }
+  | { readonly kind: "flag"; readonly flag: string };
+
 interface QuestStep {
-  readonly done: (save: AdventureSave) => boolean;
+  readonly goal: QuestGoal;
   readonly nodeId: string;
 }
 
 const badgeStep = (leaderId: string, nodeId: string): QuestStep => ({
-  done: (save) => save.badges.includes(BADGE_OF_LEADER[leaderId] ?? leaderId),
+  goal: { kind: "badge", leaderId },
   nodeId,
 });
 const keyStep = (item: string, nodeId: string): QuestStep => ({
-  done: (save) => hasKeyItem(save, item),
+  goal: { kind: "key", item },
   nodeId,
 });
 const flagStep = (flag: string, nodeId: string): QuestStep => ({
-  done: (save) => hasFlag(save, flag),
+  goal: { kind: "flag", flag },
   nodeId,
 });
+
+function questDone(save: AdventureSave, goal: QuestGoal): boolean {
+  switch (goal.kind) {
+    case "badge":
+      return save.badges.includes(BADGE_OF_LEADER[goal.leaderId] ?? goal.leaderId);
+    case "key":
+      return hasKeyItem(save, goal.item);
+    case "flag":
+      return hasFlag(save, goal.flag);
+  }
+}
 
 /** Les étapes de la trame dans l'ordre de Rouge Feu ; la première pas faite porte le « ! ». */
 const QUEST_STEPS: readonly QuestStep[] = [
@@ -537,7 +554,25 @@ const QUEST_STEPS: readonly QuestStep[] = [
 
 /** Le lieu de la prochaine étape de la trame, marqué d'un « ! » sur la carte ; `null` à la fin. */
 export function nextQuestNode(save: AdventureSave): string | null {
-  return QUEST_STEPS.find((step) => !step.done(save))?.nodeId ?? null;
+  return nextQuestStep(save)?.nodeId ?? null;
+}
+
+function nextQuestStep(save: AdventureSave): QuestStep | undefined {
+  return QUEST_STEPS.find((step) => !questDone(save, step.goal));
+}
+
+/** Ce que demande la prochaine étape si elle se joue à ce nœud : son action porte un « ! » au menu. */
+export function questGoalAt(save: AdventureSave, nodeId: string): QuestGoal | null {
+  const step = nextQuestStep(save);
+  return step?.nodeId === nodeId ? step.goal : null;
+}
+
+/** Vrai si l'étape demande ce que donne un lieu à étapes (objet clé ou drapeau). */
+export function siteMeetsGoal(site: StorySite, goal: QuestGoal | null): boolean {
+  return (
+    (goal?.kind === "key" && site.reward.keyItem === goal.item) ||
+    (goal?.kind === "flag" && (site.reward.flag ?? site.id) === goal.flag)
+  );
 }
 
 /**

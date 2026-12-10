@@ -7,6 +7,8 @@ import { appendComingSoon, el } from "../../ui/dom/screens/elements";
 export interface WorldMapActionItem {
   readonly label: string;
   readonly run?: () => void;
+  /** L'action fait avancer la trame : en jaune, marquée d'un « ! ». */
+  readonly quest?: boolean;
 }
 
 /**
@@ -49,6 +51,9 @@ export class WorldMapActionMenu {
       button.type = "button";
       button.setAttribute("role", "menuitem");
       button.textContent = item.label;
+      if (item.quest === true) {
+        button.dataset.quest = "";
+      }
       const run = item.run;
       if (run) {
         button.addEventListener("click", () => {

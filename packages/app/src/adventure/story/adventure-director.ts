@@ -56,6 +56,7 @@ import {
   nextSiteOpponent,
   pendingTrainers,
   questAt,
+  questGoalAt,
   rematchTrainers,
   rivalAt,
   rollWildFoes,
@@ -64,6 +65,7 @@ import {
   type StorySite,
   siteCleared,
   siteLineup,
+  siteMeetsGoal,
   siteOfTrainer,
   sitesAt,
   starterFlag,
@@ -516,6 +518,7 @@ export class AdventureDirector {
   ): WorldMapActionItem[] {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
+    const goal = questGoalAt(save, node.id);
     if (node.kind === WorldMapNodeKind.Town) {
       const quest = questAt(save, node.id);
       if (node.id === "pallet-town") {
@@ -523,6 +526,7 @@ export class AdventureDirector {
         if (quest === "deliver") {
           items.push({
             label: story("menu.lab"),
+            quest: true,
             run: () => this.play({ kind: "deliver" }, node.id),
           });
         }
@@ -531,6 +535,7 @@ export class AdventureDirector {
           { label: story("menu.center"), run: () => this.heal("nurse.heal", "nurse", node.id) },
           {
             label: story("menu.shop"),
+            quest: quest === "parcel",
             run:
               quest === "parcel"
                 ? () => this.play({ kind: "parcel" }, node.id)
@@ -540,19 +545,35 @@ export class AdventureDirector {
       }
       const opponent = nextGymOpponent(save, node.id);
       if (opponent !== null) {
-        items.push({ label: story("menu.gym"), run: () => this.gym(opponent, node.id) });
+        items.push({
+          label: story("menu.gym"),
+          quest: goal?.kind === "badge",
+          run: () => this.gym(opponent, node.id),
+        });
       }
     }
     for (const site of sitesAt(node.id)) {
       if (!siteCleared(save, site)) {
-        items.push({ label: story(site.label), run: () => this.site(site, node.id) });
+        items.push({
+          label: story(site.label),
+          quest: siteMeetsGoal(site, goal),
+          run: () => this.site(site, node.id),
+        });
       }
     }
     if (node.id === "route-25-2") {
-      items.push({ label: story("bill.place"), run: () => this.bill() });
+      items.push({
+        label: story("bill.place"),
+        quest: goal?.kind === "key" && goal.item === KeyItem.SsTicket,
+        run: () => this.bill(),
+      });
     }
     if (node.id === "safari-zone" && !hasFlag(save, Flag.SafariExplored)) {
-      items.push({ label: story("safari.place"), run: () => this.safari() });
+      items.push({
+        label: story("safari.place"),
+        quest: goal?.kind === "flag" && goal.flag === Flag.SafariExplored,
+        run: () => this.safari(),
+      });
     }
     for (const gift of giftsAt(save, node.id)) {
       items.push({ label: story(gift.label), run: () => this.gift(gift) });
@@ -561,6 +582,7 @@ export class AdventureDirector {
     if (legend !== null) {
       items.push({
         label: story("legend.action", { pokemon: pokemonName(legend.species) }),
+        quest: goal?.kind === "flag" && goal.flag === legendFlag(legend.species),
         run: () => this.legend(legend, node.id),
       });
     }

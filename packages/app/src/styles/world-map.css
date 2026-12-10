@@ -227,5 +227,21 @@
       color: var(--color-text-dim);
       cursor: default;
     }
+
+    /* L'action qui fait avancer la trame : en jaune, avec la bulle « ! » de la carte en petit. */
+    &[data-quest] {
+      color: var(--color-accent);
+
+      &::after {
+        content: "!";
+        display: inline-block;
+        margin-inline-start: var(--spacing-xs);
+        padding-inline: var(--spacing-xs);
+        border-radius: var(--radius-sm);
+        background: var(--color-accent);
+        color: var(--color-bg-base);
+        font-weight: bold;
+      }
+    }
   }
 }

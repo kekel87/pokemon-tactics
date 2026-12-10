@@ -205,7 +205,9 @@ export function throwBall(
               1 - BABYLON_BALL_CAPTURE_DIM * Math.sin(Math.min(1, progress * 3) * Math.PI),
             );
           }),
-        ]).then(() => color.setAll(1));
+        ]).then(() => {
+          color.setAll(1);
+        });
       }),
     breakOut: () =>
       whenAlive(() => {
