@@ -278,16 +278,14 @@ export const BABYLON_HOVER_CURSOR_RENDERING_GROUP = 3;
 export const BABYLON_HUD_RENDERING_GROUP = 3;
 
 /** La ball lancée de l'Aventure (plan 258), en unités du monde (une case = 1) et en ms de combat. */
-export const BABYLON_BALL_SIZE = 0.38;
+export const BABYLON_BALL_SIZE = 0.28;
 /** Hauteur de la main du dresseur au-dessus de sa case, d'où part la ball. */
 export const BABYLON_BALL_HAND_HEIGHT = 0.55;
 /** Hauteur de la ball posée, son centre au-dessus de la case du sauvage. */
-export const BABYLON_BALL_REST_HEIGHT = 0.16;
+export const BABYLON_BALL_REST_HEIGHT = 0.15;
 /** Sommet de l'arc, au-dessus de la plus haute des deux extrémités. */
 export const BABYLON_BALL_ARC_PEAK = 1.1;
 export const BABYLON_BALL_FLIGHT_MS = 520;
-/** Écart latéral d'une secousse. */
-export const BABYLON_BALL_SHAKE_OFFSET = 0.07;
 /** Bascule de la ball pendant une secousse et à l'ouverture, en radians. */
 export const BABYLON_BALL_SHAKE_TILT = 0.45;
 /** Tours sur elle-même pendant le vol. */

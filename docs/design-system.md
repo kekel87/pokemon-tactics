@@ -611,10 +611,10 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   panneaux), halo `--color-evolution-glow` (`--blue-400`). Le sprite est agrandi ×4, sa silhouette blanche bat de
   420 ms à 50 ms (facteur 0,82 par battement), puis un flash révèle la nouvelle forme.
 - **Ball lancée** (`render-babylon/src/babylon-constants.ts`, `BABYLON_BALL_*`, en unités du monde, une case = 1) :
-  taille 0,38 ; départ à 0,55 au-dessus de la case du dresseur ; posée à 0,16 ; sommet de l'arc 1,1 au-dessus de
+  taille 0,28 ; part au moment fort du geste de lancer du dresseur, à 0,55 au-dessus de sa case ; posée à 0,15 ; sommet de l'arc 1,1 au-dessus de
   la plus haute extrémité ; vol 520 ms en 2 tours sur elle-même ; ouverture 300 ms (rebond 0,18, halo blanc
-  `#ffffff` de taille 1,1 en 320 ms qui avale le sauvage) ; chaque secousse 320 ms, écart latéral 0,07,
-  bascule 0,45 rad ; capture 600 ms (la ball s'assombrit de 45 %, trois étoiles `#ffe14d` montent de 0,5) ;
+  `#ffffff` de taille 1,1 en 320 ms qui avale le sauvage) ; chaque secousse 320 ms,
+  bascule de 0,45 rad sur sa base (le bas reste au sol) ; capture 600 ms (la ball s'assombrit de 45 %, trois étoiles `#ffe14d` montent de 0,5) ;
   échec : la ball éclate dans un halo de taille 1,6. Chaque ball a son icône (`adventure-items.png`).
 
 ---

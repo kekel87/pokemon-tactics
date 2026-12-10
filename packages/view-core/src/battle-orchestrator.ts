@@ -112,6 +112,7 @@ import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
  */
 
 import type {
+  AttackPlayback,
   AttackSubmenuMoveView,
   BattleChrome,
   BattleFeedback,
@@ -3371,7 +3372,9 @@ export class BattleOrchestrator {
   private async playBallThrow(
     event: Extract<BattleEvent, { type: typeof BattleEventType.BallThrown }>,
   ): Promise<void> {
-    await this.playTrainerGesture(event.throwerId, "Throw");
+    // La ball quitte la main au moment fort du geste, pas à sa fin : elle suit le mouvement.
+    const gesture = this.startTrainerGesture(event.throwerId, "Throw");
+    await gesture.impact;
     if (this.disposed) {
       return;
     }
@@ -3430,12 +3433,16 @@ export class BattleOrchestrator {
    * bout avant l'effet, pour que la Potion ou la ball parte de sa main.
    */
   private async playTrainerGesture(trainerId: string, animation: "Item" | "Throw"): Promise<void> {
+    await this.startTrainerGesture(trainerId, animation).done;
+  }
+
+  private startTrainerGesture(trainerId: string, animation: "Item" | "Throw"): AttackPlayback {
     const trainer = this.state.pokemon.get(trainerId);
     if (trainer === undefined) {
-      return;
+      return { impact: Promise.resolve(), done: Promise.resolve() };
     }
     this.board.setFacing(trainerId, trainer.orientation);
-    await this.board.playAttack(trainerId, trainer.orientation, animation).done;
+    return this.board.playAttack(trainerId, trainer.orientation, animation);
   }
 
   private isCaptured(pokemonId: string): boolean {

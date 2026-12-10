@@ -24,7 +24,7 @@ import {
   BABYLON_BALL_OPEN_MS,
   BABYLON_BALL_OPEN_SIZE,
   BABYLON_BALL_REST_HEIGHT,
-  BABYLON_BALL_SHAKE_OFFSET,
+  BABYLON_BALL_SIZE,
   BABYLON_BALL_SHAKE_TILT,
   BABYLON_BALL_STAR_COLOR,
   BABYLON_BALL_STAR_RISE,
@@ -187,11 +187,13 @@ export function throwBall(
     shake: () =>
       whenAlive(() =>
         animate(scene, BALL_SHAKE_MS, (progress) => {
-          const swing = Math.sin(progress * Math.PI * 2);
-          plane.mesh.position.copyFrom(
-            end.add(sideways().scale(swing * BABYLON_BALL_SHAKE_OFFSET)),
-          );
-          spin(-swing * BABYLON_BALL_SHAKE_TILT);
+          // La ball bascule sur sa base : l'image tourne autour de son centre, le plan se décale
+          // d'autant pour que le bas reste posé au sol.
+          const tilt = -Math.sin(progress * Math.PI * 2) * BABYLON_BALL_SHAKE_TILT;
+          const half = BABYLON_BALL_SIZE / 2;
+          plane.mesh.position.copyFrom(end.add(sideways().scale(half * Math.sin(tilt))));
+          plane.mesh.position.y += half * (1 - Math.cos(tilt));
+          spin(tilt);
         }),
       ),
     capture: () =>

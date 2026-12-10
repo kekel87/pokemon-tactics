@@ -120,6 +120,8 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     parcelDelivered: true,
     money: 3175,
     potions: 3,
+    // De quoi comparer les balls au scénario de capture, avant que les boutiques vendent la Super Ball.
+    items: { [AdventureItemId.GreatBall]: 5 },
   },
   argenta: {
     position: "pewter-city",
