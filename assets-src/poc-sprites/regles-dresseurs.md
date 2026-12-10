@@ -36,6 +36,8 @@ Un sourcil de trois quarts disparaît sous une mèche de tempe.
   sur `head`.
 - **Front couvert** : une frange (`kit: hair`, `fringe` 0.6 à 0.7) descend jusqu'au-dessus des yeux, même avec une
   coiffure faite main ; un crâne sans frange montre un front nu énorme. Garder le volume de la coiffure.
+- **Chapeau** (`kit: hat`) : garder le `tilt` (-0.45) et le `seat` (0.26 à 0.3) du kit, bord pas plus large que 0.22
+  sur un adulte ; un chapeau basculé vers l'avant ou posé bas cache les yeux.
 - **Menton visible** : le col ne doit pas monter sur le menton (remonter `headbase` de 0.03 à 0.05 ou baisser le col).
 - **Yeux à cette taille** : de face deux yeux, de trois quarts et de profil un seul (l'œil lointain sur le contour
   fait une tache) ; un pixel de peau entre un œil et une mèche sombre. `review.keep` : `yeux` en s, `oeil_cote`
