@@ -232,14 +232,14 @@
     &[data-quest] {
       display: flex;
       align-items: center;
-      gap: var(--spacing-xs);
+      gap: var(--spacing-sm);
       color: var(--color-accent);
     }
   }
 
   /* Le « ! » pixel de la carte (2 × 9), jaune comme le texte, centré sur la ligne. */
   .wm-menu-quest {
-    block-size: 1.1em;
+    block-size: 0.7em;
     aspect-ratio: 2 / 9;
   }
 }
