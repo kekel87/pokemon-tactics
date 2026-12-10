@@ -100,6 +100,7 @@ function freezeScreen(screen: HTMLElement): HTMLElement {
   for (const element of frozen.querySelectorAll("[data-testid]")) {
     element.removeAttribute("data-testid");
   }
+  frozen.classList.add("adv-encounter-frozen");
   frozen.inert = true;
   return frozen;
 }

@@ -221,6 +221,12 @@
     pointer-events: auto;
   }
 
+  /* La copie figée de la carte garde la classe de l'écran (et son z-index) : elle repasse au fond
+     de la couche, sous le flash et le volet. */
+  .adv-encounter .adv-encounter-frozen {
+    z-index: 0;
+  }
+
   .adv-encounter-flash {
     position: absolute;
     inset: 0;
