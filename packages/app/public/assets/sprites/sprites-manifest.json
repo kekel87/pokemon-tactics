@@ -262,13 +262,13 @@
     "trainer-gamin": { "png": [60391718, 146157], "json": [60537875, 81233] },
     "trainer-jeannine": { "png": [60619108, 197799], "json": [60816907, 77194] },
     "trainer-major-bob": { "png": [60894101, 293285], "json": [61187386, 84105] },
-    "trainer-montagnard": { "png": [61271491, 298566], "json": [61570057, 84034] },
-    "trainer-morgane": { "png": [61654091, 190101], "json": [61844192, 74506] },
-    "trainer-ondine": { "png": [61918698, 224829], "json": [62143527, 90847] },
-    "trainer-pierre": { "png": [62234374, 209624], "json": [62443998, 79915] },
-    "trainer-red": { "png": [62523913, 184020], "json": [62707933, 81233] },
-    "trainer-sbire-rocket": { "png": [62789166, 221508], "json": [63010674, 82689] },
-    "trainer-scout": { "png": [63093363, 165965], "json": [63259328, 81233] }
+    "trainer-montagnard": { "png": [61271491, 303444], "json": [61574935, 84034] },
+    "trainer-morgane": { "png": [61658969, 189986], "json": [61848955, 74506] },
+    "trainer-ondine": { "png": [61923461, 224829], "json": [62148290, 90847] },
+    "trainer-pierre": { "png": [62239137, 209624], "json": [62448761, 79915] },
+    "trainer-red": { "png": [62528676, 184020], "json": [62712696, 81233] },
+    "trainer-sbire-rocket": { "png": [62793929, 221508], "json": [63015437, 82689] },
+    "trainer-scout": { "png": [63098126, 165965], "json": [63264091, 81233] }
   },
   "offsets": {
     "bulbasaur": {
