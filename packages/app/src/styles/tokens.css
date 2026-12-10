@@ -256,8 +256,9 @@
      tout : elle doit obstruer le jeu même pendant le splash ou un écran de chargement. */
   --z-overlay: 100;
   --z-dropdown: 150;
-  /* L'entrée en combat de l'Aventure : couvre le voile de chargement du combat (--z-overlay). */
-  --z-encounter: 200;
+  /* L'entrée en combat de l'Aventure : au-dessus du voile de chargement du combat (5000,
+     `loading-overlay.css`), sous l'écran de démarrage (6000). */
+  --z-encounter: 5500;
   --z-orientation-prompt: 7000;
 
   /* Modales */
