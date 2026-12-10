@@ -535,6 +535,8 @@ const es: Translations = {
     "El mapa no se revela hasta que empieza el combate. Nadie puede preparar su equipo en función del terreno.",
   "splash.loadFailed": "No se han podido cargar los recursos.",
   "splash.retry": "Reintentar",
+  "splash.unsupported":
+    "Tu navegador es demasiado antiguo para ejecutar el juego. Actualízalo: Chrome 80, Firefox 113, Safari 16.4 o posterior.",
   "settings.title": "Ajustes",
   "settings.language": "Idioma",
   "settings.fullscreen": "Pantalla completa",

@@ -349,9 +349,9 @@ export class DirectionalBillboard {
 
   /**
    * Builds one PMD atlas bundle (texture + indexed frames + offsets) from pre-resolved
-   * bundle data — the PNG is an object URL sliced from the in-memory `sprites.bin`, the
-   * frames + offsets come inline (no per-sprite fetch, plan 135). The blob URL carries no
-   * file extension, so `forcedExtension: ".png"` tells Babylon which image loader to use.
+   * bundle data — the image is a WebP object URL sliced from its in-memory sprite file, the
+   * frames + offsets come inline (no per-sprite fetch, plans 135, 267). The blob URL carries no
+   * file extension, so `forcedExtension: ".webp"` keeps Babylon on the browser's image decoder.
    * Used for both the real sprite (on `load`) and the Clonage doll (swapped on demand).
    */
   private async loadAtlas(atlas: ResolvedAtlas): Promise<AtlasBundle> {
@@ -359,7 +359,7 @@ export class DirectionalBillboard {
       noMipmap: true,
       invertY: true,
       samplingMode: Texture.NEAREST_SAMPLINGMODE,
-      forcedExtension: ".png",
+      forcedExtension: ".webp",
     });
     texture.hasAlpha = true;
     texture.wrapU = Texture.CLAMP_ADDRESSMODE;

@@ -15,6 +15,7 @@ import {
   createSandboxBattle,
   DummyAiController,
   loadTiledMap,
+  preloadCombatSprites,
   sandboxInstanceId,
 } from "@pokemon-tactic/view-core";
 import type { Navigate } from "../app/screen-manager.js";
@@ -275,7 +276,14 @@ export function mountSandboxStudio(
     pointerSource?.dispose();
     pointerSource = attachPointerSourceForScene(activeStage.canvas, activeCombat);
     overlay.setProgress(0.2);
-    const [loaded] = await Promise.all([loadTiledMap(mapUrl), activeCombat.ready]);
+    // The teams' generations download behind the veil: the billboards read their atlases at spawn.
+    const [loaded] = await Promise.all([
+      loadTiledMap(mapUrl),
+      activeCombat.ready,
+      preloadCombatSprites(
+        config.teams.flatMap((team) => team.members.map((member) => member.pokemon)),
+      ),
+    ]);
     if (localAbort.signal.aborted) {
       overlay.cancel();
       return;

@@ -1,6 +1,6 @@
 # Plan 260 : 4e génération (Sinnoh, n° 387 à 493) dans le mode Combat
 
-**Statut** : in-progress (lots A, B, C1, D, F faits ; C2 et E en attente de Michaël)
+**Statut** : done (lots A, B, C1, D, F, formes ; intégré sur `main` e947ce51. C2 et E restent en attente de Michaël)
 
 **Ouvert le** : 2026-12-08, de nuit, en autonomie, à la suite du plan 257 (3G).
 **Bloque la release ?** : non.
@@ -421,7 +421,7 @@ Deux familles, les Méga-Évolutions viendront plus tard (forme temporaire avec 
 3. Objet verrouillé (règle officielle) : Plaque d'Arceus et Orbe Platiné de Giratina non retirables.
    Sabotage touche sans retirer ni bonus ; Larcin, Implore, Tour de Magie, Passe-Passe échouent.
 - Pile : 4G rebasée sur main da952cb1 ; les 5G à 9G restent à rebaser sur la 4G après sa recette.
-- État (2026-12-10) : codé, à recetter. Table `HELD_ITEM_FORMS` (`packages/data/src/playable/held-item-forms.ts`) ; Jugement en zone 3×3 visée à 2 à 4 cases (cadre de Bombe Beurk), type de la Plaque tenue, Normal sans ; Plaque Pixie ajoutée ; 19 sprites de forme ajoutés (`sprites.bin` +4,8 Mo).
+- État (2026-12-10) : recetté. Table `HELD_ITEM_FORMS` (`packages/data/src/playable/held-item-forms.ts`) ; Jugement en cible unique à 1-4 cases, type de la Plaque tenue, Normal sans ; Plaque Pixie ajoutée ; 19 sprites de forme ajoutés.
 
 ### Cahier de ce soir (5 scénarios)
 

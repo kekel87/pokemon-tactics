@@ -1,5 +1,6 @@
 import { loadSpriteBundle } from "@pokemon-tactic/view-core";
 import { t } from "../i18n/index.js";
+import { isBrowserSupported } from "../platform/browser-support.js";
 import "../styles/splash.css";
 import { prepareItemIconSheet } from "../team/item-icon-sheet.js";
 import { preparePortraitSheet } from "../team/portrait-sheet.js";
@@ -8,11 +9,12 @@ const FADE_MS = 320;
 
 /**
  * Initial splash screen (plan 135). Shown over `#game-root` at the very start of boot,
- * BEFORE any screen that renders a Pokemon. Downloads the sprite bundle (`sprites.bin`,
- * ~33 MB for the full Gen 1 roster) with a real progress bar, decodes the portrait sheet, then fades out
- * and resolves. Every boot path (menu / combat / preview / sandbox) awaits this once, so
- * sprites are guaranteed in memory before the first frame. The browser caches the bundle,
- * making later loads instant. On failure it surfaces a retry button (no game without sprites).
+ * BEFORE any screen that renders a Pokemon. Downloads the sprite manifest and the base file
+ * (`sprites-base.bin`: Clonage doll and trainers, under 1 MB) with a real progress bar, decodes the
+ * portrait sheet, then fades out and resolves. Every boot path (menu / combat / preview / sandbox)
+ * awaits this once; a battle then downloads its generations' files behind its own loading veil
+ * (plan 267). The browser caches every file, making later loads instant. On failure it surfaces a retry button (no game without sprites);
+ * a browser too old to run the game gets a message instead (`browser-support.ts`).
  *
  * Distinct from `LoadingOverlay` (combat transitions + tips) by design (decision #2):
  * the splash owns the game title + entrance fade.
@@ -86,6 +88,14 @@ export function runSplash(
         });
     };
 
-    attempt();
+    // An old browser gets a message instead of a game that would fail silently; the splash stays.
+    void isBrowserSupported().then((supported) => {
+      if (supported) {
+        attempt();
+        return;
+      }
+      barOuter.hidden = true;
+      status.textContent = t("splash.unsupported");
+    });
   });
 }

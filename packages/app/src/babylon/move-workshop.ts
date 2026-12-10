@@ -32,6 +32,7 @@ import {
   createSandboxBattle,
   getResolvedAtlas,
   IMPACT_FRAME_MS,
+  loadSprites,
   loadTiledMap,
   moveEffectForm,
   movePose,
@@ -360,7 +361,8 @@ export function mountMoveWorkshop(
     // Nor its effects still in flight (a projectile half-way, a fading puff).
     combat.clearMoveEffects();
 
-    const map = await mapReady;
+    // The two species' generations download before their billboards and animation timings read them.
+    const [map] = await Promise.all([mapReady, loadSprites([attacker, target])]);
     if (battleSignal.aborted) {
       return;
     }

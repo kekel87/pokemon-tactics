@@ -8,7 +8,7 @@
  *   - Red, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
  *   - arbres, nuages, icônes de villes et de lieux, décor refaits pour le jeu (`P11_SPRITES_DIR`,
  *     `scripts/world-map-sprites/`) ;
- *   - Pokémon du décor tirés des sprites PMD déjà empaquetés (`sprites.bin`, `PMD_STRIPS`).
+ *   - Pokémon du décor tirés des sprites PMD déjà empaquetés (`sprites-<fichier>.bin`, `PMD_STRIPS`).
  *
  * Les calques sont recadrés puis agrandis ×`WORLD_MAP_SCALE` au plus proche voisin : la carte grandit, les
  * sprites gardent leur taille.
@@ -17,6 +17,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
 import { WORLD_MAP_VOLCANO_CRATER } from "../packages/app/src/adventure/world-map/constants.js";
 import type {
@@ -139,17 +140,45 @@ const PLACE_STYLES: ReadonlySet<string> = new Set(Object.values(PlaceStyle));
 /** Décor posé par la carte : l'Océane et la fumée du volcan de Cramois'Île (bande de 4 images). */
 const DECOR_FRAMES: Readonly<Record<string, number>> = { smoke: 4 };
 
-/** Le paquet de sprites PMD déjà empaqueté : son manifeste et `sprites.bin`, lus une fois. */
+/** Le paquet de sprites PMD déjà empaqueté (plan 267) : son manifeste, puis chaque fichier lu à la demande. */
 interface PmdSprites {
-  readonly manifest: { atlas: Record<string, { png: [number, number]; json: [number, number] }> };
-  readonly bin: Buffer;
+  readonly manifest: {
+    files: Record<string, { json: [number, number] }>;
+    atlas: Record<string, { file: string; image: [number, number] }>;
+  };
+  /** Octets et JSON (bloc gzip décompressé) de chaque fichier déjà lu. */
+  readonly files: Map<string, { bytes: Buffer; jsonById: Record<string, unknown> }>;
 }
 
 function readPmdSprites(): PmdSprites {
   return {
     manifest: JSON.parse(readFileSync(join(SPRITES_DIR, "sprites-manifest.json"), "utf8")),
-    bin: readFileSync(join(SPRITES_DIR, "sprites.bin")),
+    files: new Map(),
   };
+}
+
+/** L'atlas WebP et le JSON d'une espèce, lus dans `sprites-<fichier>.bin`. */
+function pmdAtlas(
+  { manifest, files }: PmdSprites,
+  species: string,
+): { image: Buffer; json: unknown } {
+  const entry = manifest.atlas[species];
+  const descriptor = entry ? manifest.files[entry.file] : undefined;
+  if (!(entry && descriptor)) {
+    throw new Error(`espèce absente du paquet de sprites : ${species}`);
+  }
+  let file = files.get(entry.file);
+  if (!file) {
+    const bytes = readFileSync(join(SPRITES_DIR, `sprites-${entry.file}.bin`));
+    const [offset, length] = descriptor.json;
+    const jsonById = JSON.parse(
+      gunzipSync(bytes.subarray(offset, offset + length)).toString("utf8"),
+    );
+    file = { bytes, jsonById };
+    files.set(entry.file, file);
+  }
+  const [offset, length] = entry.image;
+  return { image: file.bytes.subarray(offset, offset + length), json: file.jsonById[species] };
 }
 
 /** Une image d'une animation PMD : animation, direction, indice. */
@@ -205,19 +234,13 @@ const PMD_STRIPS: readonly { name: string; species: string; frames: readonly Pmd
  * partagent leur centre, même d'une animation à l'autre), puis la bande est rognée à la boîte de leurs pixels opaques.
  */
 async function pmdStrip(
-  { manifest, bin }: PmdSprites,
+  pmd: PmdSprites,
   name: string,
   species: string,
   frames: readonly PmdFrame[],
 ): Promise<Piece> {
-  const entry = manifest.atlas[species];
-  if (!entry) {
-    throw new Error(`espèce absente de sprites.bin : ${species}`);
-  }
-  const atlasPng = bin.subarray(entry.png[0], entry.png[0] + entry.png[1]);
-  const atlasJson = JSON.parse(
-    bin.subarray(entry.json[0], entry.json[0] + entry.json[1]).toString("utf8"),
-  ) as {
+  const { image: atlasImage, json } = pmdAtlas(pmd, species);
+  const atlasJson = json as {
     frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
   };
   const rects = frames.map(([animation, direction, index]) => {
@@ -234,7 +257,7 @@ async function pmdStrip(
       sharp({ create: { width: cellW, height: cellH, channels: 4, background: "#0000" } })
         .composite([
           {
-            input: await sharp(atlasPng)
+            input: await sharp(atlasImage)
               .extract({ left: rect.x, top: rect.y, width: rect.w, height: rect.h })
               .png()
               .toBuffer(),

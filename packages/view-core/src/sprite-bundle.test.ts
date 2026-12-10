@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getAtlasBlobUrl,
   getAtlasJson,
@@ -10,155 +10,172 @@ import {
   hasSprite,
   isBundleLoaded,
   loadSpriteBundle,
+  loadSprites,
   resetSpriteBundleForTest,
 } from "./sprite-bundle.js";
 
-const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
-const ATLAS_JSON = { frames: {}, meta: { size: { w: 64, h: 64 } } };
+const WEBP_BYTES = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4]);
+const PIKACHU_JSON = { frames: {}, meta: { size: { w: 64, h: 64 } } };
+const DUMMY_JSON = { frames: {}, meta: { size: { w: 32, h: 32 } } };
 
-function buildBundle(): { bin: Uint8Array; manifest: unknown } {
-  const jsonBytes = new TextEncoder().encode(JSON.stringify(ATLAS_JSON));
-  const bin = new Uint8Array(PNG_BYTES.length + jsonBytes.length);
-  bin.set(PNG_BYTES, 0);
-  bin.set(jsonBytes, PNG_BYTES.length);
+async function gzip(text: string): Promise<Uint8Array> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function spriteFile(
+  jsonById: Record<string, unknown>,
+): Promise<{ bytes: Uint8Array; json: number[] }> {
+  const block = await gzip(JSON.stringify(jsonById));
+  const bytes = new Uint8Array(WEBP_BYTES.length + block.length);
+  bytes.set(WEBP_BYTES, 0);
+  bytes.set(block, WEBP_BYTES.length);
+  return { bytes, json: [WEBP_BYTES.length, block.length] };
+}
+
+async function buildBundle() {
+  const base = await spriteFile({ dummy: DUMMY_JSON });
+  const generation = await spriteFile({ pikachu: PIKACHU_JSON });
   const manifest = {
-    version: 2,
+    version: 3,
     portraitGrid: { cols: 32, cell: 40 },
     itemIconGrid: { cols: 16, cell: 24 },
+    files: { base: { json: base.json }, "gen-1": { json: generation.json } },
     atlas: {
-      pikachu: { png: [0, PNG_BYTES.length], json: [PNG_BYTES.length, jsonBytes.length] },
+      dummy: { file: "base", image: [0, WEBP_BYTES.length] },
+      pikachu: { file: "gen-1", image: [0, WEBP_BYTES.length] },
     },
     offsets: { pikachu: { footOffsetY: 4, headOffsetY: -6, shadowSize: 2 } },
     portraits: { pikachu: 35 },
     itemIcons: { "life-orb": 18 },
   };
-  return { bin, manifest };
+  return { files: { base: base.bytes, "gen-1": generation.bytes }, manifest };
 }
 
-describe("sprite-bundle", () => {
-  beforeEach(async () => {
-    const { bin, manifest } = buildBundle();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string) => {
-        if (url.endsWith("sprites.bin")) {
-          return {
-            ok: true,
-            headers: { get: () => null },
-            body: null,
-            arrayBuffer: async () => bin.buffer,
-          } as unknown as Response;
-        }
-        return { ok: true, json: async () => manifest } as unknown as Response;
-      }),
-    );
-    vi.stubGlobal("URL", {
-      createObjectURL: vi.fn(() => "blob:mock"),
-      revokeObjectURL: vi.fn(),
-    });
+function plainResponse(bytes: Uint8Array): Response {
+  return {
+    ok: true,
+    headers: { get: () => null },
+    body: null,
+    arrayBuffer: async () => bytes.slice().buffer,
+  } as unknown as Response;
+}
+
+async function stubNetwork(options: { failGenerationOnce?: boolean } = {}) {
+  const { files, manifest } = await buildBundle();
+  let generationFailures = options.failGenerationOnce ? 1 : 0;
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.endsWith("sprites-base.bin")) {
+      return plainResponse(files.base);
+    }
+    if (url.endsWith("sprites-gen-1.bin")) {
+      if (generationFailures > 0) {
+        generationFailures -= 1;
+        return { ok: false, status: 503, statusText: "Unavailable" } as unknown as Response;
+      }
+      return plainResponse(files["gen-1"]);
+    }
+    return { ok: true, json: async () => manifest } as unknown as Response;
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const createObjectURL = vi.fn((_blob: Blob) => "blob:mock");
+  vi.stubGlobal("URL", { createObjectURL, revokeObjectURL: vi.fn() });
+  return { fetchMock, createObjectURL, files, manifest };
+}
+
+function generationFetches(fetchMock: ReturnType<typeof vi.fn>): number {
+  return fetchMock.mock.calls.filter(([url]) => String(url).endsWith("sprites-gen-1.bin")).length;
+}
+
+afterEach(() => {
+  resetSpriteBundleForTest();
+  vi.unstubAllGlobals();
+});
+
+describe("sprite-bundle boot", () => {
+  it("loads the manifest and the base file only", async () => {
+    const { fetchMock } = await stubNetwork();
+
     await loadSpriteBundle({ basePath: "assets/sprites" });
-  });
 
-  afterEach(() => {
-    resetSpriteBundleForTest();
-    vi.unstubAllGlobals();
-  });
-
-  it("loads the bundle and reports presence", () => {
     expect(isBundleLoaded()).toBe(true);
     expect(hasSprite("pikachu")).toBe(true);
     expect(hasSprite("missingno")).toBe(false);
+    expect(generationFetches(fetchMock)).toBe(0);
+    expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
   });
 
-  it("slices and parses the atlas JSON from the .bin", () => {
-    expect(getAtlasJson("pikachu")).toEqual(ATLAS_JSON);
+  it("refuses a sprite whose generation is not loaded yet", async () => {
+    await stubNetwork();
+    await loadSpriteBundle({ basePath: "assets/sprites" });
+
+    expect(() => getAtlasJson("pikachu")).toThrow(/not loaded/);
   });
 
-  it("returns the PMD offsets from the manifest", () => {
+  it("returns the offsets, portrait and item-icon cells from the manifest", async () => {
+    await stubNetwork();
+    await loadSpriteBundle({ basePath: "assets/sprites" });
+
     expect(getOffsets("pikachu")).toEqual({ footOffsetY: 4, headOffsetY: -6, shadowSize: 2 });
-  });
-
-  it("mints a blob URL for the atlas PNG slice", () => {
-    expect(getAtlasBlobUrl("pikachu")).toBe("blob:mock");
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
-    getAtlasBlobUrl("pikachu");
-    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
-  });
-
-  it("computes the portrait grid cell from the index", () => {
     expect(getPortraitCell("pikachu")).toEqual({ col: 3, row: 1, cols: 32, cell: 40 });
     expect(getPortraitCell("missingno")).toBeNull();
     expect(getPortraitSheetUrl()).toBe("assets/sprites/portraits.png");
-  });
-
-  it("computes the item-icon grid cell from the index", () => {
-    // index 18 in a 16-col grid → col 2, row 1.
     expect(getItemIconCell("life-orb")).toEqual({ col: 2, row: 1, cols: 16, cell: 24 });
     expect(getItemIconCell("nonexistent-item")).toBeNull();
     expect(getItemIconSheetUrl()).toBe("assets/sprites/item-icons.png");
   });
 });
 
-describe("sprite-bundle item icons — older bundle (manifest v1, no item grid)", () => {
-  afterEach(() => {
-    resetSpriteBundleForTest();
-    vi.unstubAllGlobals();
-  });
-
-  it("returns null when the cached manifest predates item icons", async () => {
-    const jsonBytes = new TextEncoder().encode(JSON.stringify(ATLAS_JSON));
-    const bin = new Uint8Array(PNG_BYTES.length + jsonBytes.length);
-    bin.set(PNG_BYTES, 0);
-    bin.set(jsonBytes, PNG_BYTES.length);
-    const manifest = {
-      version: 1,
-      portraitGrid: { cols: 32, cell: 40 },
-      atlas: {
-        pikachu: { png: [0, PNG_BYTES.length], json: [PNG_BYTES.length, jsonBytes.length] },
-      },
-      offsets: {},
-      portraits: {},
-    };
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string) => {
-        if (url.endsWith("sprites.bin")) {
-          return {
-            ok: true,
-            headers: { get: () => null },
-            body: null,
-            arrayBuffer: async () => bin.buffer,
-          } as unknown as Response;
-        }
-        return { ok: true, json: async () => manifest } as unknown as Response;
-      }),
-    );
-    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:mock"), revokeObjectURL: vi.fn() });
+describe("sprite-bundle generations", () => {
+  it("downloads a generation once, even for concurrent callers", async () => {
+    const { fetchMock } = await stubNetwork();
     await loadSpriteBundle({ basePath: "assets/sprites" });
 
-    expect(getItemIconCell("life-orb")).toBeNull();
+    await Promise.all([loadSprites(["pikachu"]), loadSprites(["pikachu", "missingno"])]);
+    await loadSprites(["pikachu"]);
+
+    expect(generationFetches(fetchMock)).toBe(1);
+    expect(getAtlasJson("pikachu")).toEqual(PIKACHU_JSON);
+  });
+
+  it("mints one WebP blob URL per sprite", async () => {
+    const { createObjectURL } = await stubNetwork();
+    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSprites(["pikachu"]);
+
+    expect(getAtlasBlobUrl("pikachu")).toBe("blob:mock");
+    getAtlasBlobUrl("pikachu");
+
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(createObjectURL.mock.calls[0]?.[0].type).toBe("image/webp");
+  });
+
+  it("retries a generation whose download failed", async () => {
+    const { fetchMock } = await stubNetwork({ failGenerationOnce: true });
+    await loadSpriteBundle({ basePath: "assets/sprites" });
+
+    await expect(loadSprites(["pikachu"])).rejects.toThrow(/503/);
+    await loadSprites(["pikachu"]);
+
+    expect(generationFetches(fetchMock)).toBe(2);
+    expect(getAtlasJson("pikachu")).toEqual(PIKACHU_JSON);
   });
 });
 
 describe("sprite-bundle streaming path (content-length present)", () => {
-  afterEach(() => {
-    resetSpriteBundleForTest();
-    vi.unstubAllGlobals();
-  });
-
-  it("reads the .bin via the progress reader and reports fractions", async () => {
-    const { bin, manifest } = buildBundle();
-    const half = Math.floor(bin.length / 2);
-    const chunks = [bin.subarray(0, half), bin.subarray(half)];
+  it("reads the base file via the progress reader and reports fractions", async () => {
+    const { files, manifest } = await buildBundle();
+    const half = Math.floor(files.base.length / 2);
+    const chunks = [files.base.subarray(0, half), files.base.subarray(half)];
     let next = 0;
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url.endsWith("sprites.bin")) {
+        if (url.endsWith("sprites-base.bin")) {
           return {
             ok: true,
             headers: {
-              get: (name: string) => (name === "content-length" ? String(bin.length) : null),
+              get: (name: string) => (name === "content-length" ? String(files.base.length) : null),
             },
             body: {
               getReader: () => ({
@@ -183,6 +200,6 @@ describe("sprite-bundle streaming path (content-length present)", () => {
 
     expect(isBundleLoaded()).toBe(true);
     expect(progress.at(-1)).toBe(1);
-    expect(getAtlasJson("pikachu")).toEqual(ATLAS_JSON);
+    expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
   });
 });

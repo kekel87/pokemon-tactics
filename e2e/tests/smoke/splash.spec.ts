@@ -3,14 +3,14 @@ import { MainMenu } from "../../pages/MainMenu";
 import { Splash } from "../../pages/Splash";
 
 // Cahier §6.0 — splash de boot (plan 135). Au démarrage, un overlay plein écran télécharge le
-// bundle de sprites (`sprites.bin` + manifeste + `portraits.png`) AVANT que le moindre écran ne
+// fichier de base des sprites (`sprites-base.bin` + manifeste + `portraits.png`) AVANT que le moindre écran ne
 // rende un Pokemon, puis se retire. Toute voie de boot (menu/combat/preview/sandbox) passe ce gate
 // une fois. On vérifie le SENS DOM (présence → retrait + écran monté), pas le fade pixel (👁).
 
 test("splash de boot : présent au démarrage, retiré une fois le bundle chargé, puis le menu monte", async ({
   page,
 }) => {
-  // Ralentir UNIQUEMENT le téléchargement du bundle (`sprites.bin`) pour observer le splash de
+  // Ralentir UNIQUEMENT le téléchargement du fichier de base (`sprites-base.bin`) pour observer le splash de
   // façon déterministe : sans ce délai le bundle (mis en cache par le navigateur) peut se charger
   // assez vite pour que l'overlay disparaisse avant la première assertion. On relâche la requête
   // après ~600 ms — le splash s'efface alors normalement. Ce n'est pas un override de hasard, juste
@@ -19,7 +19,7 @@ test("splash de boot : présent au démarrage, retiré une fois le bundle charg�
   const bundleHeld = new Promise<void>((resolve) => {
     releaseBundle = resolve;
   });
-  await page.route("**/sprites.bin", async (route) => {
+  await page.route("**/sprites-base.bin", async (route) => {
     await bundleHeld;
     await route.continue();
   });

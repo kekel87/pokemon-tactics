@@ -534,6 +534,8 @@ const fr: Translations = {
     "La carte reste inconnue jusqu'au lancement de la partie. Personne ne peut préparer son équipe en fonction du terrain.",
   "splash.loadFailed": "Échec du chargement des ressources.",
   "splash.retry": "Réessayer",
+  "splash.unsupported":
+    "Votre navigateur est trop ancien pour faire tourner le jeu. Mettez-le à jour : Chrome 80, Firefox 113, Safari 16.4 ou plus récent.",
   "settings.title": "Paramètres",
   "settings.language": "Langue",
   "settings.fullscreen": "Plein écran",

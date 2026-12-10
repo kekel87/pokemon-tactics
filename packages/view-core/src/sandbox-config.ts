@@ -22,7 +22,7 @@ export type TeamControl = "player" | "passive" | "scored";
 /** AI difficulty for a "scored" team (maps to core EASY/MEDIUM/HARD profiles). */
 export type AiProfileKey = "easy" | "medium" | "hard";
 
-/** Trainers whose SpriteKiln atlas is packed in `sprites.bin` as `trainer-<id>` (plan 252). */
+/** Trainers whose SpriteKiln atlas is packed in `sprites-base.bin` as `trainer-<id>` (plan 252). */
 export const SANDBOX_TRAINER_IDS = ["red"] as const;
 export type SandboxTrainerId = (typeof SANDBOX_TRAINER_IDS)[number];
 

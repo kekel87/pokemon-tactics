@@ -532,6 +532,8 @@ const en: Translations = {
     "The map stays unknown until the battle starts. Nobody can build a team around the terrain.",
   "splash.loadFailed": "Failed to load resources.",
   "splash.retry": "Retry",
+  "splash.unsupported":
+    "Your browser is too old to run the game. Please update it: Chrome 80, Firefox 113, Safari 16.4 or newer.",
   "settings.title": "Settings",
   "settings.language": "Language",
   "settings.fullscreen": "Fullscreen",

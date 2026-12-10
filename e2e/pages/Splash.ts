@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 /** Page Object for the boot splash (plan 135) — the gate that downloads the sprite bundle
- *  (`sprites.bin` + manifest + `portraits.png`) before any screen renders a Pokemon. Located by
+ *  (`sprites-base.bin` + manifest + `portraits.png`) before any screen renders a Pokemon. Located by
  *  testid (the overlay) + the real `role="progressbar"` it carries. */
 export class Splash {
   /** The full-screen boot overlay (`data-testid="splash"`). */

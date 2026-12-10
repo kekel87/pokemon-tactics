@@ -18,7 +18,7 @@ trait, arrêt 1, `/recette`, arrêt 2) ; le plan de la génération garde l'éta
    vérifié que `node scripts/memory/query.mjs --open plan-NNN` ne renvoie rien. Gabarit : en-tête, « Ce que tu
    verras à l'écran », la sortie de l'étape 1 collée telle quelle, « À décider », « Critères de fin » par lot,
    « Fait ». Statut `draft`. Les questions portent sur ce que l'inventaire laisse ouvert : ordre des lots,
-   capacités « à adapter » (bonheur, IV), formes à part, poids de `sprites.bin`. Critère : `/relire-plan`
+   capacités « à adapter » (bonheur, IV), formes à part, poids du fichier de sprites de la génération. Critère : `/relire-plan`
    passé, l'humain a répondu aux questions.
 3. **Sprites.** Ajouter une entrée `{ "number": "0NNN", "name": "<id>" }` par espèce des lots A, B et E en fin
    de `scripts/sprite-config.json` (ordre du Pokédex, ids lus dans le JSON), puis `pnpm extract-sprites <ids…>`.
@@ -52,8 +52,8 @@ trait, arrêt 1, `/recette`, arrêt 2) ; le plan de la génération garde l'éta
 - Tests qui comptent le roster : `BattleEngine.integration.test.ts` (nombre d'espèces) et `slot-state.test.ts`
   (tirage graine dans le vivier des dernières évolutions, qui change dès qu'une espèce du roster gagne une
   évolution ou une pré-évolution).
-- `sprites.bin` grossit d'environ 0,28 Mo par espèce (2G : de 35,8 à 63,4 Mo pour 100 espèces) ; le dire à
-  l'humain avant le lot A.
+- Chaque génération a son fichier `sprites-gen-<n>.bin` (plan 267), environ 0,035 Mo par espèce en WebP
+  (Kanto : 4,8 Mo) ; le dire à l'humain avant le lot A.
 - Le tri de l'inventaire est un premier tri par gabarit de description : un jumeau peut être faux, une capacité
   « nouvelle » peut s'exprimer avec des briques existantes. Le confirmer au cadrage de chaque lot.
 - La référence date les objets de Gen 2 et 3 en 3, ceux de Gen 9 en 0 : le script en tient compte.

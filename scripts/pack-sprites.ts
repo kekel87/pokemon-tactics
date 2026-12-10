@@ -1,5 +1,5 @@
 /**
- * Sprite bundle packer (plan 135).
+ * Sprite bundle packer (plans 135, 267).
  *
  * Reads the per-Pokemon sprite folders emitted by `extract-sprites.ts`
  * (`assets-src/sprites/pokemon/<name>/{atlas.png,atlas.json,offsets.json,portrait-normal.png}`)
@@ -7,38 +7,48 @@
  * and packs them into shipped files under `packages/app/public/assets/sprites/`, so the
  * itch.io 1000-file limit no longer scales with the roster size:
  *
- *   - `sprites.bin`            — every atlas.png + atlas.json (minified) concatenated.
- *   - `sprites-manifest.json`  — light index: byte ranges into the .bin, PMD
- *                                offsets, portrait cell index.
+ *   - `sprites-base.bin`       — the Clonage doll (`dummy`) and the trainers, loaded at boot.
+ *   - `sprites-gen-<n>.bin`    — one per generation (Pokédex number; a form follows its species),
+ *                                loaded when a battle needs it. Each file holds its atlases as
+ *                                lossless WebP end to end, then ONE gzip block with the pruned JSON
+ *                                (`frame` + `meta`, all the runtime reads) of every atlas in it.
+ *   - `sprites-manifest.json`  — light index: file + byte range per atlas, JSON block per file,
+ *                                PMD offsets, portrait cell index.
  *   - `portraits.png`          — single sheet of the 40x40 portraits (grid).
  *
- * Runtime (packages/view-core/src/sprite-bundle.ts) downloads the .bin once at
- * boot, then slices per-Pokemon blobs on demand (lazy GPU upload — VRAM stays
- * per-combatant). The sources live gitignored in `assets-src/sprites/` (plan 237), outside
- * `public/`, so Vite never copies them into a build.
+ * Runtime: packages/view-core/src/sprite-bundle.ts. The sources live gitignored in
+ * `assets-src/sprites/` (plan 237), outside `public/`, so Vite never copies them into a build.
  *
  * Usage: pnpm pack-sprites   (run after `pnpm extract-sprites`)
  */
 
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { HeldItemId } from "../packages/core/src/enums/held-item-id.js";
 import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js";
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
 
 interface SpriteConfig {
-  pokedexEntries: { name: string }[];
+  pokedexEntries: { name: string; number: string }[];
   outputDir: string;
   itemIconsDir: string;
 }
 
-/** Byte range `[offset, length]` into `sprites.bin`. */
+/** Byte range `[offset, length]` into one sprite file. */
 type ByteRange = [number, number];
 
 interface ManifestEntry {
-  png: ByteRange;
-  json: ByteRange;
+  /** Sprite file key: `base` or `gen-<n>` (`sprites-<file>.bin`). */
+  file: string;
+  /** The lossless WebP atlas. */
+  image: ByteRange;
+}
+
+interface PrunedAtlasJson {
+  frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+  meta: unknown;
 }
 
 interface SpriteOffsets {
@@ -55,7 +65,9 @@ interface SpriteManifest {
   portraitGrid: { cols: number; cell: number };
   /** Grid geometry of `item-icons.png`. */
   itemIconGrid: { cols: number; cell: number };
-  /** Per-Pokemon byte ranges into `sprites.bin`. */
+  /** Per sprite file: the byte range of its gzip JSON block. */
+  files: Record<string, { json: ByteRange }>;
+  /** Per-Pokemon file and byte range. */
   atlas: Record<string, ManifestEntry>;
   /** Per-Pokemon PMD grounding offsets (small — inlined here, not in the .bin). */
   offsets: Record<string, SpriteOffsets>;
@@ -68,7 +80,7 @@ interface SpriteManifest {
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 /** Where the shipped bundle is written — independent of the sources' `outputDir`. */
 const BUNDLE_DIR = join(ROOT_DIR, "packages/app/public/assets/sprites");
-const MANIFEST_VERSION = 2;
+const MANIFEST_VERSION = 3;
 const PORTRAIT_CELL = 40;
 const PORTRAIT_COLS = 32;
 const ITEM_ICON_CELL = 24;
@@ -82,6 +94,62 @@ const TRAINERS_DIR = join(ROOT_DIR, "assets-src/sprites/trainers");
 const TRAINER_FOOT_SINK_PX = 4;
 /** Medium shadow: a trainer stands about as wide as a mid-sized Pokémon. */
 const TRAINER_SHADOW_SIZE = 1;
+/** The always-loaded file: the Clonage doll and the trainers. */
+const BASE_FILE = "base";
+/** Last Pokédex number of each generation, in order (generation n ends at index n - 1). */
+const GENERATION_LAST_NUMBERS = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+/** Lossless WebP: decodes to the same pixels as the PNG; effort 6 gains 0.1 % for 28× the time. */
+const WEBP_OPTIONS: sharp.WebpOptions = { lossless: true, quality: 100, effort: 4 };
+/** Atlases encoded at once: sharp queues them on its own thread pool. */
+const ENCODE_BATCH = 8;
+
+/** Sprite file of a Pokédex number: `base` for the doll (number 0), else its generation. */
+function fileForNumber(pokedexNumber: number): string {
+  if (pokedexNumber <= 0) {
+    return BASE_FILE;
+  }
+  const index = GENERATION_LAST_NUMBERS.findIndex((last) => pokedexNumber <= last);
+  if (index < 0) {
+    throw new Error(`Pokédex number ${pokedexNumber} is past the last known generation`);
+  }
+  return `gen-${index + 1}`;
+}
+
+/** Keeps what the runtime reads: each frame's rectangle and the meta (size, animations). */
+function pruneAtlasJson(raw: {
+  frames: Record<string, { frame: PrunedAtlasJson["frames"][string]["frame"] }>;
+  meta: unknown;
+}): PrunedAtlasJson {
+  const frames: PrunedAtlasJson["frames"] = {};
+  for (const [key, value] of Object.entries(raw.frames)) {
+    frames[key] = { frame: value.frame };
+  }
+  return { frames, meta: raw.meta };
+}
+
+/** One sprite file being built: WebP atlases end to end, then the gzip JSON block. */
+class SpriteFile {
+  private readonly chunks: Buffer[] = [];
+  private cursor = 0;
+  readonly jsonById: Record<string, PrunedAtlasJson> = {};
+
+  append(buffer: Buffer): ByteRange {
+    const range: ByteRange = [this.cursor, buffer.length];
+    this.chunks.push(buffer);
+    this.cursor += buffer.length;
+    return range;
+  }
+
+  /** Closes the file: appends the JSON block and returns the bytes and the block's range. */
+  finish(): { bytes: Buffer; json: ByteRange } {
+    const json = this.append(gzipSync(JSON.stringify(this.jsonById), { level: 9 }));
+    return { bytes: Buffer.concat(this.chunks), json };
+  }
+}
+
+async function encodeWebp(png: Buffer): Promise<Buffer> {
+  return sharp(png).webp(WEBP_OPTIONS).toBuffer();
+}
 
 function loadConfig(): SpriteConfig {
   const configPath = join(ROOT_DIR, "scripts/sprite-config.json");
@@ -155,30 +223,47 @@ async function main(): Promise<void> {
     throw new Error(`No sprite folders found under ${spritesRoot} — run extract-sprites first.`);
   }
 
-  const binChunks: Buffer[] = [];
-  let cursor = 0;
+  const numberByName = new Map(
+    config.pokedexEntries.map((entry) => [entry.name, Number(entry.number)]),
+  );
+  const spriteFiles = new Map<string, SpriteFile>();
+  const fileFor = (key: string): SpriteFile => {
+    let file = spriteFiles.get(key);
+    if (!file) {
+      file = new SpriteFile();
+      spriteFiles.set(key, file);
+    }
+    return file;
+  };
   const atlas: SpriteManifest["atlas"] = {};
   const offsets: SpriteManifest["offsets"] = {};
   const portraits: SpriteManifest["portraits"] = {};
   const portraitComposites: sharp.OverlayOptions[] = [];
   let portraitIndex = 0;
 
-  const append = (buffer: Buffer): ByteRange => {
-    const range: ByteRange = [cursor, buffer.length];
-    binChunks.push(buffer);
-    cursor += buffer.length;
-    return range;
-  };
-
-  for (const name of names) {
-    const dir = join(spritesRoot, name);
-    const pngBuffer = readFileSync(join(dir, "atlas.png"));
-    // Re-serialised without indentation: the loader JSON.parses the slice, the bytes only cost weight.
-    const jsonBuffer = Buffer.from(
-      JSON.stringify(JSON.parse(readFileSync(join(dir, "atlas.json"), "utf-8"))),
+  const webps: Buffer[] = [];
+  for (let start = 0; start < names.length; start += ENCODE_BATCH) {
+    const batch = names.slice(start, start + ENCODE_BATCH);
+    webps.push(
+      ...(await Promise.all(
+        batch.map((name) => encodeWebp(readFileSync(join(spritesRoot, name, "atlas.png")))),
+      )),
     );
+  }
 
-    atlas[name] = { png: append(pngBuffer), json: append(jsonBuffer) };
+  for (const [index, name] of names.entries()) {
+    const dir = join(spritesRoot, name);
+    const webp = webps[index];
+    if (!webp) {
+      throw new Error(`WebP encoding missing for ${name}`);
+    }
+    // A folder missing from sprite-config has no number: it goes with the doll, always loaded.
+    const fileKey = fileForNumber(numberByName.get(name) ?? 0);
+    const file = fileFor(fileKey);
+    atlas[name] = { file: fileKey, image: file.append(webp) };
+    file.jsonById[name] = pruneAtlasJson(
+      JSON.parse(readFileSync(join(dir, "atlas.json"), "utf-8")),
+    );
 
     const rawOffsets = JSON.parse(readFileSync(join(dir, "offsets.json"), "utf-8")) as {
       footOffsetY?: number;
@@ -219,10 +304,9 @@ async function main(): Promise<void> {
       readFileSync(join(trainerDirectory, "atlas.json"), "utf-8"),
     ) as SpriteKilnAtlas;
     const id = `${TRAINER_SPRITE_ID_PREFIX}${trainerId}`;
-    atlas[id] = {
-      png: append(pngBuffer),
-      json: append(Buffer.from(JSON.stringify(convertSpriteKilnAtlas(source)))),
-    };
+    const file = fileFor(BASE_FILE);
+    atlas[id] = { file: BASE_FILE, image: file.append(await encodeWebp(pngBuffer)) };
+    file.jsonById[id] = pruneAtlasJson(convertSpriteKilnAtlas(source));
     offsets[id] = await measureTrainerOffsets(pngBuffer, source);
   }
 
@@ -256,9 +340,24 @@ async function main(): Promise<void> {
     );
   }
 
-  // sprites.bin
-  const bin = Buffer.concat(binChunks);
-  writeFileSync(join(BUNDLE_DIR, "sprites.bin"), bin);
+  // sprites-<file>.bin: previous files removed first, so a generation dropped from the sources
+  // does not linger in `public/`.
+  for (const stale of readdirSync(BUNDLE_DIR).filter((entry) => /^sprites.*\.bin$/.test(entry))) {
+    rmSync(join(BUNDLE_DIR, stale));
+  }
+  const files: SpriteManifest["files"] = {};
+  const fileSizes: string[] = [];
+  let totalBytes = 0;
+  for (const key of [...spriteFiles.keys()].sort()) {
+    const built = spriteFiles.get(key)?.finish();
+    if (!built) {
+      continue;
+    }
+    writeFileSync(join(BUNDLE_DIR, `sprites-${key}.bin`), built.bytes);
+    files[key] = { json: built.json };
+    fileSizes.push(`${key} ${(built.bytes.length / 1_048_576).toFixed(1)}`);
+    totalBytes += built.bytes.length;
+  }
 
   // item-icons.png — grid (cols × ceil(N/cols) cells of 24×24).
   const itemIconRows = Math.max(1, Math.ceil(itemIconIndex / ITEM_ICON_COLS));
@@ -295,6 +394,7 @@ async function main(): Promise<void> {
     version: MANIFEST_VERSION,
     portraitGrid: { cols: PORTRAIT_COLS, cell: PORTRAIT_CELL },
     itemIconGrid: { cols: ITEM_ICON_COLS, cell: ITEM_ICON_CELL },
+    files,
     atlas,
     offsets,
     portraits,
@@ -304,7 +404,8 @@ async function main(): Promise<void> {
 
   const mb = (bytes: number): string => `${(bytes / 1_048_576).toFixed(1)} MB`;
   console.log(
-    `Packed ${names.length} sprites + ${trainerIds.length} trainers → sprites.bin (${mb(bin.length)}), ` +
+    `Packed ${names.length} sprites + ${trainerIds.length} trainers → ${fileSizes.length} files ` +
+      `(${mb(totalBytes)}: ${fileSizes.join(", ")} MB), ` +
       `${portraitIndex} portraits → portraits.png (${PORTRAIT_COLS}×${portraitRows}), ` +
       `${itemIconIndex} item icons → item-icons.png (${ITEM_ICON_COLS}×${itemIconRows}), ` +
       `manifest v${MANIFEST_VERSION}.`,

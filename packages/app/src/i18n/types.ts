@@ -527,6 +527,7 @@ export interface Translations {
   "mapSelect.randomDescription": string;
   "splash.loadFailed": string;
   "splash.retry": string;
+  "splash.unsupported": string;
   "settings.title": string;
   "settings.language": string;
   "settings.fullscreen": string;

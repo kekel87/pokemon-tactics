@@ -1,26 +1,30 @@
 /**
- * Sprite bundle loader (plan 135) — engine-agnostic.
+ * Sprite bundle loader (plans 135, 267) — engine-agnostic.
  *
- * Sprites ship as THREE files (built by `scripts/pack-sprites.ts`) so the itch.io
- * 1000-file cap no longer scales with the roster:
- *   - `sprites.bin`           — every per-Pokemon `atlas.png` + `atlas.json` concatenated.
- *   - `sprites-manifest.json` — byte ranges into the .bin + PMD offsets + portrait cell index.
- *   - `portraits.png`         — single sheet of 40x40 portraits.
+ * Built by `scripts/pack-sprites.ts`:
+ *   - `sprites-manifest.json` — file + byte range per atlas, JSON block per file, PMD offsets,
+ *                               portrait cell index.
+ *   - `sprites-base.bin`      — the Clonage doll and the trainers, downloaded at boot (splash).
+ *   - `sprites-gen-<n>.bin`   — one per generation, downloaded when a battle needs it
+ *                               (`loadSprites`), once per session.
+ *   - `portraits.png`, `item-icons.png` — single sheets.
  *
- * The whole `.bin` is downloaded once at boot (behind the splash screen, with a
- * progress callback), kept in memory, and sliced per-Pokemon on demand. Texture upload
- * to the GPU stays lazy (only combatants) — the renderer turns a sliced blob URL into a
- * texture. No HTTP Range, no CDN: self-contained, offline after first load (browser cache).
+ * A sprite file holds its atlases as lossless WebP, then one gzip block with their JSON, inflated
+ * by the browser (`DecompressionStream`) when the file arrives. Once a file is in, every read is
+ * synchronous: blob URLs and parsed JSON come from memory. Texture upload to the GPU stays lazy
+ * (only combatants). No HTTP Range, no CDN: offline after first load (browser cache).
  */
 
 import type { AtlasJson } from "./pmd-animation-controller.js";
 
-/** Byte range `[offset, length]` into `sprites.bin`. */
+/** Byte range `[offset, length]` into one sprite file. */
 type ByteRange = [number, number];
 
 interface SpriteManifestEntry {
-  png: ByteRange;
-  json: ByteRange;
+  /** Sprite file key (`base`, `gen-<n>`): the atlas lives in `sprites-<file>.bin`. */
+  file: string;
+  /** The lossless WebP atlas. */
+  image: ByteRange;
 }
 
 export interface SpriteOffsets {
@@ -45,17 +49,23 @@ export interface PortraitCell {
 interface SpriteManifest {
   version: number;
   portraitGrid: { cols: number; cell: number };
-  /** Grid geometry of `item-icons.png` (manifest v2+; absent in older cached bundles). */
-  itemIconGrid?: { cols: number; cell: number };
+  itemIconGrid: { cols: number; cell: number };
+  /** Per sprite file: the byte range of its gzip JSON block. */
+  files: Record<string, { json: ByteRange }>;
   atlas: Record<string, SpriteManifestEntry>;
   offsets: Record<string, SpriteOffsets>;
   portraits: Record<string, number>;
-  /** Per-item icon cell index into `item-icons.png` (manifest v2+). */
-  itemIcons?: Record<string, number>;
+  itemIcons: Record<string, number>;
+}
+
+/** One downloaded sprite file: its bytes and the parsed JSON of every atlas in it. */
+interface LoadedSpriteFile {
+  bytes: Uint8Array<ArrayBuffer>;
+  jsonById: Record<string, AtlasJson>;
 }
 
 interface LoadedBundle {
-  bin: Uint8Array;
+  basePath: string;
   manifest: SpriteManifest;
   portraitSheetUrl: string;
   itemIconSheetUrl: string;
@@ -65,35 +75,38 @@ interface LoadedBundle {
 export type SpriteBundleProgress = (fraction: number) => void;
 
 const DEFAULT_BASE_PATH = "assets/sprites";
+/** The file loaded at boot: the Clonage doll and the trainers. */
+const BASE_FILE = "base";
 
 let bundle: LoadedBundle | null = null;
 let loadPromise: Promise<void> | null = null;
-// Per-Pokemon blob URLs minted from `.bin` slices, kept for the whole session: one URL per id,
+const loadedFiles = new Map<string, LoadedSpriteFile>();
+/** In-flight downloads, shared by concurrent callers; a failure clears its entry so a retry re-fetches. */
+const pendingFiles = new Map<string, Promise<void>>();
+// Per-Pokemon blob URLs minted from file slices, kept for the whole session: one URL per id,
 // SHARED across every billboard of that species (e.g. two Pikachu), so it is never revoked while
 // a battle could reference it. Each billboard makes its own Babylon `Texture` over the shared URL
 // (independent UV, shared GPU texture) and disposes that texture on teardown — freeing VRAM while
 // the cheap URL string is reused next battle. Only `resetSpriteBundleForTest` revokes them.
 const atlasBlobUrls = new Map<string, string>();
-/** Parsed atlas JSON cache (the heavy frame data lives in the .bin, parsed lazily per id). */
-const atlasJsonCache = new Map<string, AtlasJson>();
 
-/** Read the `.bin` with progress, falling back to a plain `arrayBuffer()` when the stream/length is unavailable. */
-async function fetchBinWithProgress(
+/** Read a file with progress, falling back to a plain `arrayBuffer()` when the stream/length is unavailable. */
+async function fetchBytesWithProgress(
   url: string,
   onProgress?: SpriteBundleProgress,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
-      `Failed to fetch sprite bundle ${url}: ${response.status} ${response.statusText}`,
+      `Failed to fetch sprite file ${url}: ${response.status} ${response.statusText}`,
     );
   }
   const total = Number(response.headers.get("content-length") ?? 0);
   // Only acquire the reader when we can show real progress (content-length known). Acquiring
   // it locks the body, so when length is absent (gzip / chunked transfer — common on CDNs and
-  // the dev server for a big file) we must fall back to `arrayBuffer()` WITHOUT having locked
-  // the stream, otherwise it throws "body stream is locked" and the splash fails to load.
-  const reader = total > 0 ? response.body?.getReader() : undefined;
+  // the dev server) we must fall back to `arrayBuffer()` WITHOUT having locked the stream,
+  // otherwise it throws "body stream is locked" and the splash fails to load.
+  const reader = onProgress && total > 0 ? response.body?.getReader() : undefined;
   if (!reader) {
     const buffer = new Uint8Array(await response.arrayBuffer());
     onProgress?.(1);
@@ -119,14 +132,76 @@ async function fetchBinWithProgress(
   return merged;
 }
 
+function sliceRange(
+  bytes: Uint8Array<ArrayBuffer>,
+  [offset, length]: ByteRange,
+): Uint8Array<ArrayBuffer> {
+  return bytes.subarray(offset, offset + length);
+}
+
+/** Inflates a file's gzip JSON block with the browser's own decoder. */
+async function inflateJsonBlock(
+  block: Uint8Array<ArrayBuffer>,
+): Promise<Record<string, AtlasJson>> {
+  const stream = new Blob([block]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text()) as Record<string, AtlasJson>;
+}
+
+async function fetchManifest(basePath: string): Promise<SpriteManifest> {
+  const response = await fetch(`${basePath}/sprites-manifest.json`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch sprite manifest: ${response.status}`);
+  }
+  return (await response.json()) as SpriteManifest;
+}
+
+function fileDescriptor(manifest: SpriteManifest, key: string): SpriteManifest["files"][string] {
+  const descriptor = manifest.files[key];
+  if (!descriptor) {
+    throw new Error(`Sprite file "${key}" not in manifest.`);
+  }
+  return descriptor;
+}
+
+/** Downloads one sprite file and parses its JSON block, once (concurrent callers share it). */
+function loadSpriteFile(
+  basePath: string,
+  key: string,
+  /** The file's JSON block range; a promise while the manifest is still downloading (boot). */
+  jsonRange: ByteRange | Promise<ByteRange>,
+  onProgress?: SpriteBundleProgress,
+): Promise<void> {
+  if (loadedFiles.has(key)) {
+    onProgress?.(1);
+    return Promise.resolve();
+  }
+  const pending = pendingFiles.get(key);
+  if (pending) {
+    return pending;
+  }
+  const download = (async () => {
+    const [bytes, range] = await Promise.all([
+      fetchBytesWithProgress(`${basePath}/sprites-${key}.bin`, onProgress),
+      jsonRange,
+    ]);
+    const jsonById = await inflateJsonBlock(sliceRange(bytes, range));
+    loadedFiles.set(key, { bytes, jsonById });
+  })().finally(() => {
+    pendingFiles.delete(key);
+  });
+  pendingFiles.set(key, download);
+  return download;
+}
+
 /**
- * Download + parse the sprite bundle once. Idempotent: concurrent / repeat calls share the
- * same in-flight promise. Rejects on network/parse failure (the splash surfaces a retry).
+ * Download the manifest and the base file (doll + trainers) once. Idempotent: concurrent / repeat
+ * calls share the same in-flight promise. Rejects on network/parse failure (the splash surfaces a
+ * retry). The generation files come later, through `loadSprites`.
  */
 export function loadSpriteBundle(
   options: { basePath?: string; onProgress?: SpriteBundleProgress } = {},
 ): Promise<void> {
-  if (bundle) {
+  if (bundle && loadedFiles.has(BASE_FILE)) {
     options.onProgress?.(1);
     return Promise.resolve();
   }
@@ -135,16 +210,19 @@ export function loadSpriteBundle(
   }
   const basePath = options.basePath ?? DEFAULT_BASE_PATH;
   loadPromise = (async () => {
-    const [bin, manifestResponse] = await Promise.all([
-      fetchBinWithProgress(`${basePath}/sprites.bin`, options.onProgress),
-      fetch(`${basePath}/sprites-manifest.json`),
+    // The base file's path is fixed: it downloads alongside the manifest, which only gives its JSON range.
+    const manifestPromise = fetchManifest(basePath);
+    const [manifest] = await Promise.all([
+      manifestPromise,
+      loadSpriteFile(
+        basePath,
+        BASE_FILE,
+        manifestPromise.then((loadedManifest) => fileDescriptor(loadedManifest, BASE_FILE).json),
+        options.onProgress,
+      ),
     ]);
-    if (!manifestResponse.ok) {
-      throw new Error(`Failed to fetch sprite manifest: ${manifestResponse.status}`);
-    }
-    const manifest = (await manifestResponse.json()) as SpriteManifest;
     bundle = {
-      bin,
+      basePath,
       manifest,
       portraitSheetUrl: `${basePath}/portraits.png`,
       itemIconSheetUrl: `${basePath}/item-icons.png`,
@@ -156,6 +234,26 @@ export function loadSpriteBundle(
     throw error;
   });
   return loadPromise;
+}
+
+/**
+ * Download the sprite files holding `ids` that are not in memory yet (a battle's generations, a
+ * form's). Ids absent from the bundle are skipped, as `hasSprite` reports them.
+ */
+export function loadSprites(ids: Iterable<string>): Promise<void> {
+  const loaded = requireBundle();
+  const keys = new Set<string>();
+  for (const id of ids) {
+    const entry = loaded.manifest.atlas[id];
+    if (entry && !loadedFiles.has(entry.file)) {
+      keys.add(entry.file);
+    }
+  }
+  return Promise.all(
+    [...keys].map((key) =>
+      loadSpriteFile(loaded.basePath, key, fileDescriptor(loaded.manifest, key).json),
+    ),
+  ).then(() => undefined);
 }
 
 export function isBundleLoaded(): boolean {
@@ -173,43 +271,39 @@ function requireBundle(): LoadedBundle {
   return bundle;
 }
 
-function sliceRange(bin: Uint8Array, [offset, length]: ByteRange): Uint8Array {
-  return bin.subarray(offset, offset + length);
+/** The atlas entry of `id` and its downloaded file; throws if `loadSprites` has not brought it in. */
+function requireLoadedSprite(id: string): { entry: SpriteManifestEntry; file: LoadedSpriteFile } {
+  const entry = requireBundle().manifest.atlas[id];
+  if (!entry) {
+    throw new Error(`Sprite "${id}" not in bundle.`);
+  }
+  const file = loadedFiles.get(entry.file);
+  if (!file) {
+    throw new Error(`Sprite "${id}" not loaded — await loadSprites() first.`);
+  }
+  return { entry, file };
 }
 
-/** Slice the `.bin` for `id`'s atlas PNG into a reusable object URL (minted once per id). */
+/** Slice `id`'s WebP atlas into a reusable object URL (minted once per id). */
 export function getAtlasBlobUrl(id: string): string {
   const existing = atlasBlobUrls.get(id);
   if (existing) {
     return existing;
   }
-  const loaded = requireBundle();
-  const entry = loaded.manifest.atlas[id];
-  if (!entry) {
-    throw new Error(`Sprite "${id}" not in bundle.`);
-  }
-  const pngBytes = sliceRange(loaded.bin, entry.png);
-  // Copy into a standalone ArrayBuffer — a subarray view onto the shared .bin can't be
-  // handed to Blob without pinning the whole buffer per slice.
-  const blob = new Blob([pngBytes.slice()], { type: "image/png" });
+  const { entry, file } = requireLoadedSprite(id);
+  // Blob copies the bytes it is given: the file buffer stays the only long-lived copy.
+  const blob = new Blob([sliceRange(file.bytes, entry.image)], { type: "image/webp" });
   const url = URL.createObjectURL(blob);
   atlasBlobUrls.set(id, url);
   return url;
 }
 
 export function getAtlasJson(id: string): AtlasJson {
-  const cached = atlasJsonCache.get(id);
-  if (cached) {
-    return cached;
+  const { file } = requireLoadedSprite(id);
+  const json = file.jsonById[id];
+  if (!json) {
+    throw new Error(`Sprite "${id}" has no atlas JSON in its file.`);
   }
-  const loaded = requireBundle();
-  const entry = loaded.manifest.atlas[id];
-  if (!entry) {
-    throw new Error(`Sprite "${id}" not in bundle.`);
-  }
-  const jsonBytes = sliceRange(loaded.bin, entry.json);
-  const json = JSON.parse(new TextDecoder().decode(jsonBytes)) as AtlasJson;
-  atlasJsonCache.set(id, json);
   return json;
 }
 
@@ -218,7 +312,7 @@ export function getOffsets(id: string): SpriteOffsets {
   return loaded.manifest.offsets[id] ?? { footOffsetY: 4, headOffsetY: 0, shadowSize: 1 };
 }
 
-/** Everything a renderer needs to show `id`: sliced PNG blob URL + parsed atlas JSON + offsets. */
+/** Everything a renderer needs to show `id` (its file loaded): WebP blob URL + atlas JSON + offsets. */
 export function getResolvedAtlas(id: string): {
   atlasBlobUrl: string;
   atlasJson: AtlasJson;
@@ -250,12 +344,12 @@ export function getItemIconSheetUrl(): string {
   return requireBundle().itemIconSheetUrl;
 }
 
-/** Cell of `itemId` in `item-icons.png`, or null if it has no icon (or an older bundle). */
+/** Cell of `itemId` in `item-icons.png`, or null if it has no icon. */
 export function getItemIconCell(itemId: string): PortraitCell | null {
   const loaded = requireBundle();
   const grid = loaded.manifest.itemIconGrid;
-  const index = loaded.manifest.itemIcons?.[itemId];
-  if (!grid || index === undefined) {
+  const index = loaded.manifest.itemIcons[itemId];
+  if (index === undefined) {
     return null;
   }
   const { cols, cell } = grid;
@@ -268,7 +362,8 @@ export function resetSpriteBundleForTest(): void {
     URL.revokeObjectURL(url);
   }
   atlasBlobUrls.clear();
-  atlasJsonCache.clear();
+  loadedFiles.clear();
+  pendingFiles.clear();
   bundle = null;
   loadPromise = null;
 }

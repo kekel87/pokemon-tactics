@@ -77,7 +77,7 @@ Lire le fichier pertinent au moment pertinent, jamais tout.
 - Git destructeur (checkout, reset, restore, clean, rm, branch -d, tag -d, merge). Autorisés : `git rebase`
   (intégration worktree → main), `git merge --ff-only`.
 - Install global, config nvm/npm.
-- Commiter les sources d'assets non libres : seul le paquet empaqueté est commité (`sprites.bin`,
+- Commiter les sources d'assets non libres : seul le paquet empaqueté est commité (`sprites-*.bin`,
   `item-icons.png`, `move-effects.png`).
 - Backlog ou agenda au graphe sans accord explicite de l'humain.
 

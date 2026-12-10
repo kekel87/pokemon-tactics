@@ -717,23 +717,26 @@ assets-src/sprites/pokemon/{name}/  ← GITIGNORÉS, hors public/ (source/cache 
         │
         ▼ [pnpm pack-sprites]
 scripts/pack-sprites.ts
-        │  (concatène atlas, compose sheet portraits, émet manifeste)
+        │  (atlas en WebP sans perte, JSON élagué et gzippé, sheet portraits, manifeste)
         ▼
-packages/app/public/assets/sprites/  ← commités/shippés (3 fichiers)
-  ├── sprites.bin              # Tous les atlas PNG+JSON concaténés (Gen 1 ≈ 33 Mo)
-  ├── sprites-manifest.json    # Index léger : byte-ranges, offsets PMD, index portraits
+packages/app/public/assets/sprites/  ← commités/shippés
+  ├── sprites-base.bin         # Mannequin + dresseurs, toujours chargé (< 1 Mo)
+  ├── sprites-gen-<n>.bin      # Un fichier par génération (Kanto ≈ 4,8 Mo), formes avec leur espèce
+  ├── sprites-manifest.json    # Index v3 : fichier et plage de chaque atlas, offsets PMD, index portraits
   └── portraits.png            # Sheet unique 40×40, grille 32 cols
 ```
 
 ### Flux runtime
 
-- **Boot (SplashScreen)** : `loadSpriteBundle()` dans `packages/view-core/src/sprite-bundle.ts` — `fetch('sprites.bin')` complet + manifeste + portraits, barre de progression, octets gardés en RAM. Cache navigateur → reloads instantanés, offline OK après 1er load.
+- **Format d'un fichier (plan 267)** : les atlas WebP bout à bout, puis un seul bloc gzip qui contient le JSON élagué (`frame` et `meta`) de tous ses atlas. Le navigateur décode le WebP (Safari 14+) et décompresse le bloc par `DecompressionStream` (Chrome 80, Firefox 113, Safari 16.4) : aucune dépendance. Le rang d'un Pokémon vient de son numéro de Pokédex dans `sprite-config.json`.
+- **Boot (SplashScreen)** : `loadSpriteBundle()` dans `packages/view-core/src/sprite-bundle.ts` charge le manifeste et `sprites-base.bin`, barre de progression, octets gardés en RAM.
+- **Par combat** : `preloadCombatSprites(ids)` attend `loadSprites(ids)`, qui télécharge les fichiers de génération manquants (une fois chacun, promesse partagée), derrière le voile de chargement. `getResolvedAtlas` reste synchrone et lève si le fichier n'est pas chargé. Un changement d'espèce en combat (`setSpecies`, Morphing, forme) charge d'abord, puis bascule, en ignorant une demande dépassée. Cache navigateur → reloads instantanés.
 - **Par combattant (lazy)** : `getAtlasBlobUrl(id)` slice le `.bin` aux offsets du manifeste → `Blob` → `URL.createObjectURL` → `new Texture(blobUrl, scene)`. Upload GPU seulement pour les ~12 combattants actifs — VRAM identique à l'ancien pipeline.
 - **Cache applicatif** : `Map<pokemonId, blobUrl>` permanent par session (décision #541 — pas de révocation). Combat suivant réutilise les URLs sans refetch.
 - **Portraits** : `getPortraitStyle(id)` retourne `{backgroundImage, backgroundPosition, backgroundSize}` pointant vers `portraits.png` à l'index du manifeste — remplace les anciennes URLs `portrait-normal.png` individuelles.
 - **Dresseurs (plan 252)** : sources SpriteKiln hors git dans `assets-src/sprites/trainers/<id>/atlas.{png,json}`.
   `scripts/trainer-atlas.ts` renomme les images au format PMD (`idle_s_0` → `Idle-South-0`, durées en ticks
-  de 24 ms) et `pack-sprites.ts` les range dans `sprites.bin` sous l'id `trainer-<id>`
+  de 24 ms) et `pack-sprites.ts` les range dans `sprites-base.bin` sous l'id `trainer-<id>`
   (`TRAINER_SPRITE_ID_PREFIX`), avec des offsets mesurés sur l'alpha de l'attente sud, pied enfoncé de 4 px
   (l'ancrage PMD est le centre de l'ombre). Un dresseur passe ainsi par le même billboard qu'un Pokémon.
 - **Icônes d'objets tenus (plan 168)** : pipeline miroir, source [Showdown itemicons](https://play.pokemonshowdown.com/sprites/itemicons/) plutôt que PMDCollab. `scripts/extract-item-icons.ts` fetch la spritesheet `itemicons-sheet.png` et découpe 117 icônes 24×24 par `spritenum` ; `pack-sprites.ts` compose `item-icons.png` (grid 16×24) + `itemIconGrid`/`itemIcons` dans le manifeste (`MANIFEST_VERSION` 1→2). `getItemIconUrl(itemId)` (`packages/app/src/team/item-icon-sheet.ts`, mirror `portrait-sheet.ts`) crop→dataURL, câblé `I18nContext`/`PresentationContext` → `InfoPanelData.itemIconUrl` → `InfoPanel` (icône officielle + nom FR, remplace l'emoji 🎒).

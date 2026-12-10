@@ -153,7 +153,12 @@ d'apparition n'indique une priorité.
       hors roster). Publiée en `v2026.12.1`. Graphe : `plan-256`.
 - [x] **Génération 3 (Hoenn)** : 135 espèces (plan 257, lots A, B, C1, D, F), publiée en `v2026.12.1`. Reste
       C2 (20 capacités nouvelles) et E (formes de Deoxys ; Morphéo a ses sprites météo). Graphe : `plan-257`.
-- [ ] **Générations 4-9** — 639 Pokemon (Gen 4 : 107, 5 : 156, 6 : 72, 7 : 88,
+- [x] **Génération 4 (Sinnoh)** : 107 espèces (plan 260, lots A, B, C1, D, F), formes de Giratina,
+      Arceus et Ceriflor, objets verrouillés. Intégrée sur `main`, pas encore publiée. Reste C2 et E.
+      Graphe : `plan-260`.
+- [ ] **Sprites par génération** : un fichier WebP par génération, chargé au combat (plan 267). Prérequis
+      de la 5G, dont le paquet unique dépasserait 100 Mio.
+- [ ] **Générations 5-9** — 532 Pokemon (Gen 5 : 156, 6 : 72, 7 : 88,
       8 : 96, 9 : 120). Sprites PMDCollab pour la majorité. Demande `sprite-config.json` étendu +
       movesets tactiques par espèce.
 - [ ] **Méga-Évolutions** — 21 formes Gen 1 (16 officielles + 5 Pokémon Champions). PMDCollab : 6

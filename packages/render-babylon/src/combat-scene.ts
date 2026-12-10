@@ -22,6 +22,7 @@ import {
   getResolvedAtlas,
   isFlyoverTerrain,
   isLiquidGroup,
+  loadSprites,
   loadTiledMap,
   MAX_ACTION_PAUSE_MS,
   type MovementStep,
@@ -1125,6 +1126,9 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       positionOnTile(created);
       billboards.push(created);
       billboardByTile.set(`${entry.spawn.x},${entry.spawn.y}`, created);
+      // Latest species asked for: a form whose generation is still downloading must not land
+      // after a later request (plan 267).
+      let speciesRequest = 0;
       const handle: CombatPokemonHandle = {
         setFacing: (direction) =>
           created.billboard.setWorldFacing(worldFacingFromDirection(direction)),
@@ -1226,7 +1230,19 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           void created.billboard.setSubstitute(active);
         },
         setSpecies: (definitionId) => {
-          void created.billboard.setSpecies(getResolvedAtlas(definitionId));
+          speciesRequest += 1;
+          const request = speciesRequest;
+          // The old sprite stays up while the form's generation downloads: never a missing sprite.
+          void loadSprites([definitionId])
+            .then(() => {
+              if (request === speciesRequest) {
+                return created.billboard.setSpecies(getResolvedAtlas(definitionId));
+              }
+            })
+            .catch((error: unknown) => {
+              // biome-ignore lint/suspicious/noConsole: a form's sprite that failed to download stays on the old one; surfaced for diagnosis
+              console.error(`[combat-scene] sprite of ${definitionId} not loaded`, error);
+            });
         },
         setHudVisible: (visible) => created.overlay.setVisible(visible),
         koAnimationDurationMs: () => created.billboard.animationDurationMs("Faint"),

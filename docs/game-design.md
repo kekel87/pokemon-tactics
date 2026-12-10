@@ -654,6 +654,25 @@ lourd, 900, pour copier un mon plus faible).
 
 ---
 
+## 7k bis. Formes (plan 260)
+
+Deux familles de formes ; les Méga-Évolutions (forme temporaire avec stats et animation) viendront plus tard.
+
+**Forme fixée au début du combat** : l'objet tenu choisit la forme. Giratina + Orbe Platiné → Forme
+Originelle ; Arceus + une Plaque → Arceus du type de la Plaque (Plaque Pixie → Fée). Au placement,
+l'instance prend la définition de la forme : stats, types, talent et sprite. Le constructeur d'équipe
+montre l'espèce de base. Jugement prend le type de la Plaque tenue (Normal sans Plaque) et frappe une
+seule cible à 1-4 cases.
+
+**Forme visuelle en combat** : seul le sprite change, les stats restent. Ceriflor passe en Forme Solaire
+au soleil, Morphéo suit la météo. La forme survit à la reprise de partie.
+
+**Objet verrouillé** (règle officielle) : la Plaque d'Arceus et l'Orbe Platiné de Giratina ne quittent
+jamais leur porteur. Sabotage touche sans retirer l'objet ni prendre son bonus ; Larcin, Implore, Tour de
+Magie et Passe-Passe échouent.
+
+---
+
 ## 7l. Badly Poisoned — poison grave (plan 026)
 
 - Compteur `toxicCounter`, démarre à 1, +1/tour, plafonne à 15

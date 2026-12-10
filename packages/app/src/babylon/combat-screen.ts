@@ -2146,13 +2146,20 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     // A resumed battle carries the map it was played on; `params.mapUrl` and `resume.mapUrl` agree
     // today, but the saved one is the authority — the engine is rebuilt from it. Same for a replay.
     const mapUrl = replayData?.mapUrl ?? resume?.mapUrl ?? params.mapUrl;
+    const demo = setup || resume || replayData ? [] : DEMO_POKEMON;
+    // The demo board spawns its billboards with the scene: Kanto must be in memory first.
+    await preloadCombatSprites(demo.map((entry) => entry.pokemonId));
+    if (localAbort.signal.aborted) {
+      overlay.cancel();
+      return;
+    }
     insetProbe?.dispose();
     insetProbe = createChromeInsetProbe(activeStage.stage);
     const probe = insetProbe;
     const activeCombat = backend.createCombatScene({
       canvas: activeStage.canvas,
       mapUrl,
-      pokemon: setup || resume || replayData ? [] : DEMO_POKEMON,
+      pokemon: demo,
       timelineFirstCell: () => probe.firstCell(),
     });
     combat = activeCombat;
