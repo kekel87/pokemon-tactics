@@ -1606,7 +1606,6 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   // Plan 262 : objets de la 6e génération.
   gemItem(HeldItemId.FairyGem, PokemonType.Fairy),
-  typeBoostItem(HeldItemId.PixiePlate, PokemonType.Fairy),
   categoryReactionBerry(HeldItemId.KeeBerry, Category.Physical, StatName.Defense),
   categoryReactionBerry(HeldItemId.MarangaBerry, Category.Special, StatName.SpDefense),
 ];
