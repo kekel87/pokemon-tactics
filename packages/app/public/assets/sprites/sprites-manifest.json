@@ -7,7 +7,8 @@
     "gen-1": { "json": [4668526, 352851] },
     "gen-2": { "json": [3102818, 241383] },
     "gen-3": { "json": [4348196, 332435] },
-    "gen-4": { "json": [4811266, 287234] }
+    "gen-4": { "json": [4811266, 287234] },
+    "gen-5": { "json": [4418854, 342764] }
   },
   "atlas": {
     "bulbasaur": { "file": "gen-1", "image": [0, 23112] },
@@ -526,6 +527,149 @@
     "arceus-steel": { "file": "gen-4", "image": [4639638, 57292] },
     "arceus-water": { "file": "gen-4", "image": [4696930, 57018] },
     "arceus-fairy": { "file": "gen-4", "image": [4753948, 57318] },
+    "victini": { "file": "gen-5", "image": [0, 28784] },
+    "snivy": { "file": "gen-5", "image": [28784, 17136] },
+    "servine": { "file": "gen-5", "image": [45920, 22428] },
+    "serperior": { "file": "gen-5", "image": [68348, 35308] },
+    "tepig": { "file": "gen-5", "image": [103656, 22642] },
+    "pignite": { "file": "gen-5", "image": [126298, 26630] },
+    "emboar": { "file": "gen-5", "image": [152928, 40724] },
+    "oshawott": { "file": "gen-5", "image": [193652, 21056] },
+    "dewott": { "file": "gen-5", "image": [214708, 23626] },
+    "samurott": { "file": "gen-5", "image": [238334, 31602] },
+    "patrat": { "file": "gen-5", "image": [269936, 22762] },
+    "watchog": { "file": "gen-5", "image": [292698, 28822] },
+    "lillipup": { "file": "gen-5", "image": [321520, 21744] },
+    "herdier": { "file": "gen-5", "image": [343264, 35826] },
+    "stoutland": { "file": "gen-5", "image": [379090, 51868] },
+    "purrloin": { "file": "gen-5", "image": [430958, 24326] },
+    "liepard": { "file": "gen-5", "image": [455284, 38096] },
+    "pansage": { "file": "gen-5", "image": [493380, 21460] },
+    "simisage": { "file": "gen-5", "image": [514840, 27768] },
+    "pansear": { "file": "gen-5", "image": [542608, 20920] },
+    "panpour": { "file": "gen-5", "image": [563528, 21456] },
+    "munna": { "file": "gen-5", "image": [584984, 18762] },
+    "musharna": { "file": "gen-5", "image": [603746, 37394] },
+    "pidove": { "file": "gen-5", "image": [641140, 23344] },
+    "unfezant": { "file": "gen-5", "image": [664484, 43850] },
+    "roggenrola": { "file": "gen-5", "image": [708334, 16314] },
+    "boldore": { "file": "gen-5", "image": [724648, 30560] },
+    "gigalith": { "file": "gen-5", "image": [755208, 42204] },
+    "woobat": { "file": "gen-5", "image": [797412, 21946] },
+    "swoobat": { "file": "gen-5", "image": [819358, 34990] },
+    "drilbur": { "file": "gen-5", "image": [854348, 27480] },
+    "excadrill": { "file": "gen-5", "image": [881828, 33288] },
+    "audino": { "file": "gen-5", "image": [915116, 30804] },
+    "timburr": { "file": "gen-5", "image": [945920, 17864] },
+    "gurdurr": { "file": "gen-5", "image": [963784, 29916] },
+    "conkeldurr": { "file": "gen-5", "image": [993700, 46508] },
+    "tympole": { "file": "gen-5", "image": [1040208, 14612] },
+    "palpitoad": { "file": "gen-5", "image": [1054820, 18856] },
+    "seismitoad": { "file": "gen-5", "image": [1073676, 36602] },
+    "sawk": { "file": "gen-5", "image": [1110278, 26262] },
+    "sewaddle": { "file": "gen-5", "image": [1136540, 23276] },
+    "swadloon": { "file": "gen-5", "image": [1159816, 26804] },
+    "leavanny": { "file": "gen-5", "image": [1186620, 31302] },
+    "venipede": { "file": "gen-5", "image": [1217922, 22100] },
+    "whirlipede": { "file": "gen-5", "image": [1240022, 28354] },
+    "scolipede": { "file": "gen-5", "image": [1268376, 50052] },
+    "cottonee": { "file": "gen-5", "image": [1318428, 15120] },
+    "whimsicott": { "file": "gen-5", "image": [1333548, 25214] },
+    "petilil": { "file": "gen-5", "image": [1358762, 24700] },
+    "lilligant": { "file": "gen-5", "image": [1383462, 20876] },
+    "basculin": { "file": "gen-5", "image": [1404338, 21868] },
+    "sandile": { "file": "gen-5", "image": [1426206, 20436] },
+    "krokorok": { "file": "gen-5", "image": [1446642, 32852] },
+    "krookodile": { "file": "gen-5", "image": [1479494, 38120] },
+    "darumaka": { "file": "gen-5", "image": [1517614, 20978] },
+    "darmanitan": { "file": "gen-5", "image": [1538592, 38790] },
+    "maractus": { "file": "gen-5", "image": [1577382, 21970] },
+    "dwebble": { "file": "gen-5", "image": [1599352, 18906] },
+    "scraggy": { "file": "gen-5", "image": [1618258, 19944] },
+    "scrafty": { "file": "gen-5", "image": [1638202, 33294] },
+    "sigilyph": { "file": "gen-5", "image": [1671496, 36002] },
+    "yamask": { "file": "gen-5", "image": [1707498, 23034] },
+    "cofagrigus": { "file": "gen-5", "image": [1730532, 29634] },
+    "archen": { "file": "gen-5", "image": [1760166, 27956] },
+    "archeops": { "file": "gen-5", "image": [1788122, 41380] },
+    "trubbish": { "file": "gen-5", "image": [1829502, 18890] },
+    "garbodor": { "file": "gen-5", "image": [1848392, 38890] },
+    "zorua": { "file": "gen-5", "image": [1887282, 23272] },
+    "zoroark": { "file": "gen-5", "image": [1910554, 40508] },
+    "minccino": { "file": "gen-5", "image": [1951062, 24918] },
+    "cinccino": { "file": "gen-5", "image": [1975980, 31168] },
+    "gothita": { "file": "gen-5", "image": [2007148, 20322] },
+    "gothorita": { "file": "gen-5", "image": [2027470, 24560] },
+    "gothitelle": { "file": "gen-5", "image": [2052030, 23296] },
+    "solosis": { "file": "gen-5", "image": [2075326, 14364] },
+    "duosion": { "file": "gen-5", "image": [2089690, 22224] },
+    "reuniclus": { "file": "gen-5", "image": [2111914, 38116] },
+    "ducklett": { "file": "gen-5", "image": [2150030, 27018] },
+    "swanna": { "file": "gen-5", "image": [2177048, 36216] },
+    "vanillite": { "file": "gen-5", "image": [2213264, 23744] },
+    "vanillish": { "file": "gen-5", "image": [2237008, 22408] },
+    "vanilluxe": { "file": "gen-5", "image": [2259416, 34108] },
+    "deerling": { "file": "gen-5", "image": [2293524, 31398] },
+    "sawsbuck": { "file": "gen-5", "image": [2324922, 37746] },
+    "emolga": { "file": "gen-5", "image": [2362668, 22070] },
+    "karrablast": { "file": "gen-5", "image": [2384738, 20096] },
+    "escavalier": { "file": "gen-5", "image": [2404834, 29332] },
+    "foongus": { "file": "gen-5", "image": [2434166, 14232] },
+    "jellicent": { "file": "gen-5", "image": [2448398, 4566] },
+    "alomomola": { "file": "gen-5", "image": [2452964, 23380] },
+    "joltik": { "file": "gen-5", "image": [2476344, 15140] },
+    "galvantula": { "file": "gen-5", "image": [2491484, 35868] },
+    "ferroseed": { "file": "gen-5", "image": [2527352, 25776] },
+    "ferrothorn": { "file": "gen-5", "image": [2553128, 42464] },
+    "klink": { "file": "gen-5", "image": [2595592, 31042] },
+    "klang": { "file": "gen-5", "image": [2626634, 41830] },
+    "klinklang": { "file": "gen-5", "image": [2668464, 53604] },
+    "tynamo": { "file": "gen-5", "image": [2722068, 13758] },
+    "eelektrik": { "file": "gen-5", "image": [2735826, 28912] },
+    "eelektross": { "file": "gen-5", "image": [2764738, 35966] },
+    "elgyem": { "file": "gen-5", "image": [2800704, 23828] },
+    "beheeyem": { "file": "gen-5", "image": [2824532, 29520] },
+    "litwick": { "file": "gen-5", "image": [2854052, 17060] },
+    "lampent": { "file": "gen-5", "image": [2871112, 22728] },
+    "chandelure": { "file": "gen-5", "image": [2893840, 35562] },
+    "axew": { "file": "gen-5", "image": [2929402, 23114] },
+    "fraxure": { "file": "gen-5", "image": [2952516, 31114] },
+    "haxorus": { "file": "gen-5", "image": [2983630, 32614] },
+    "cubchoo": { "file": "gen-5", "image": [3016244, 24896] },
+    "beartic": { "file": "gen-5", "image": [3041140, 36514] },
+    "cryogonal": { "file": "gen-5", "image": [3077654, 25376] },
+    "accelgor": { "file": "gen-5", "image": [3103030, 24710] },
+    "stunfisk": { "file": "gen-5", "image": [3127740, 616] },
+    "mienfoo": { "file": "gen-5", "image": [3128356, 21952] },
+    "mienshao": { "file": "gen-5", "image": [3150308, 35722] },
+    "druddigon": { "file": "gen-5", "image": [3186030, 44914] },
+    "golett": { "file": "gen-5", "image": [3230944, 27192] },
+    "golurk": { "file": "gen-5", "image": [3258136, 67184] },
+    "pawniard": { "file": "gen-5", "image": [3325320, 19858] },
+    "bisharp": { "file": "gen-5", "image": [3345178, 35122] },
+    "rufflet": { "file": "gen-5", "image": [3380300, 28652] },
+    "braviary": { "file": "gen-5", "image": [3408952, 36048] },
+    "vullaby": { "file": "gen-5", "image": [3445000, 28922] },
+    "mandibuzz": { "file": "gen-5", "image": [3473922, 30784] },
+    "heatmor": { "file": "gen-5", "image": [3504706, 36946] },
+    "durant": { "file": "gen-5", "image": [3541652, 30240] },
+    "deino": { "file": "gen-5", "image": [3571892, 20436] },
+    "zweilous": { "file": "gen-5", "image": [3592328, 35030] },
+    "hydreigon": { "file": "gen-5", "image": [3627358, 47452] },
+    "larvesta": { "file": "gen-5", "image": [3674810, 26768] },
+    "volcarona": { "file": "gen-5", "image": [3701578, 41524] },
+    "cobalion": { "file": "gen-5", "image": [3743102, 35180] },
+    "terrakion": { "file": "gen-5", "image": [3778282, 39156] },
+    "virizion": { "file": "gen-5", "image": [3817438, 34924] },
+    "tornadus": { "file": "gen-5", "image": [3852362, 55606] },
+    "thundurus": { "file": "gen-5", "image": [3907968, 60048] },
+    "reshiram": { "file": "gen-5", "image": [3968016, 107448] },
+    "zekrom": { "file": "gen-5", "image": [4075464, 94702] },
+    "landorus": { "file": "gen-5", "image": [4170166, 56896] },
+    "kyurem": { "file": "gen-5", "image": [4227062, 113704] },
+    "keldeo": { "file": "gen-5", "image": [4340766, 27188] },
+    "meloetta": { "file": "gen-5", "image": [4367954, 23696] },
+    "genesect": { "file": "gen-5", "image": [4391650, 27204] },
     "trainer-blue": { "file": "base", "image": [19844, 61446] },
     "trainer-campeur": { "file": "base", "image": [81290, 46068] },
     "trainer-erika": { "file": "base", "image": [127358, 48272] },
@@ -19564,6 +19708,5153 @@
         }
       }
     },
+    "victini": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 46],
+          "SouthEast": [44, 48],
+          "East": [44, 38],
+          "NorthEast": [41, 35],
+          "North": [32, 35],
+          "NorthWest": [23, 35],
+          "West": [20, 38],
+          "SouthWest": [22, 48]
+        },
+        "Shoot": {
+          "South": [20, 22],
+          "SouthEast": [24, 23],
+          "East": [27, 23],
+          "NorthEast": [24, 20],
+          "North": [20, 19],
+          "NorthWest": [15, 20],
+          "West": [13, 23],
+          "SouthWest": [16, 23]
+        },
+        "Charge": {
+          "South": [16, 19],
+          "SouthEast": [19, 18],
+          "East": [22, 19],
+          "NorthEast": [19, 17],
+          "North": [16, 16],
+          "NorthWest": [12, 17],
+          "West": [10, 19],
+          "SouthWest": [13, 18]
+        }
+      }
+    },
+    "snivy": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 41],
+          "SouthEast": [44, 41],
+          "East": [44, 29],
+          "NorthEast": [44, 17],
+          "North": [31, 14],
+          "NorthWest": [18, 17],
+          "West": [19, 29],
+          "SouthWest": [19, 41]
+        },
+        "Charge": {
+          "South": [15, 8],
+          "SouthEast": [16, 10],
+          "East": [17, 9],
+          "NorthEast": [17, 8],
+          "North": [15, 7],
+          "NorthWest": [13, 8],
+          "West": [13, 9],
+          "SouthWest": [14, 10]
+        },
+        "Shoot": {
+          "South": [15, 8],
+          "SouthEast": [16, 10],
+          "East": [17, 9],
+          "NorthEast": [17, 8],
+          "North": [15, 7],
+          "NorthWest": [13, 8],
+          "West": [13, 9],
+          "SouthWest": [14, 10]
+        }
+      }
+    },
+    "servine": {
+      "footOffsetY": 4,
+      "headOffsetY": -13,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 36],
+          "SouthEast": [42, 35],
+          "East": [43, 27],
+          "NorthEast": [38, 20],
+          "North": [31, 20],
+          "NorthWest": [26, 20],
+          "West": [23, 26],
+          "SouthWest": [22, 33]
+        },
+        "Charge": {
+          "South": [11, 5],
+          "SouthEast": [11, 7],
+          "East": [11, 6],
+          "NorthEast": [10, 8],
+          "North": [11, 9],
+          "NorthWest": [13, 8],
+          "West": [12, 6],
+          "SouthWest": [12, 7]
+        },
+        "Shoot": {
+          "South": [11, 5],
+          "SouthEast": [11, 7],
+          "East": [11, 6],
+          "NorthEast": [10, 8],
+          "North": [11, 9],
+          "NorthWest": [13, 8],
+          "West": [12, 6],
+          "SouthWest": [12, 7]
+        }
+      }
+    },
+    "serperior": {
+      "footOffsetY": 4,
+      "headOffsetY": -13,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 34],
+          "SouthEast": [53, 35],
+          "East": [53, 26],
+          "NorthEast": [50, 19],
+          "North": [39, 22],
+          "NorthWest": [30, 19],
+          "West": [27, 25],
+          "SouthWest": [27, 34]
+        },
+        "Shoot": {
+          "South": [24, 10],
+          "SouthEast": [24, 11],
+          "East": [24, 11],
+          "NorthEast": [23, 11],
+          "North": [24, 11],
+          "NorthWest": [24, 11],
+          "West": [23, 11],
+          "SouthWest": [23, 11]
+        },
+        "Charge": {
+          "South": [24, 14],
+          "SouthEast": [30, 14],
+          "East": [37, 12],
+          "NorthEast": [30, 9],
+          "North": [23, 7],
+          "NorthWest": [17, 9],
+          "West": [10, 12],
+          "SouthWest": [17, 14]
+        }
+      }
+    },
+    "tepig": {
+      "footOffsetY": 4,
+      "headOffsetY": 1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 34],
+          "SouthEast": [45, 31],
+          "East": [46, 22],
+          "NorthEast": [48, 9],
+          "North": [32, 4],
+          "NorthWest": [15, 9],
+          "West": [17, 22],
+          "SouthWest": [18, 31]
+        },
+        "Shoot": {
+          "South": [16, 14],
+          "SouthEast": [16, 11],
+          "East": [16, 15],
+          "NorthEast": [19, 15],
+          "North": [16, 10],
+          "NorthWest": [12, 15],
+          "West": [15, 15],
+          "SouthWest": [15, 11]
+        },
+        "Charge": {
+          "South": [12, 16],
+          "SouthEast": [15, 17],
+          "East": [19, 16],
+          "NorthEast": [18, 14],
+          "North": [12, 10],
+          "NorthWest": [5, 14],
+          "West": [4, 16],
+          "SouthWest": [8, 17]
+        }
+      }
+    },
+    "pignite": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [37, 35],
+          "SouthEast": [45, 36],
+          "East": [46, 30],
+          "NorthEast": [44, 23],
+          "North": [35, 26],
+          "NorthWest": [27, 23],
+          "West": [25, 30],
+          "SouthWest": [26, 36]
+        },
+        "Shoot": {
+          "South": [16, 12],
+          "SouthEast": [15, 14],
+          "East": [17, 15],
+          "NorthEast": [16, 18],
+          "North": [16, 18],
+          "NorthWest": [15, 18],
+          "West": [14, 15],
+          "SouthWest": [16, 14]
+        },
+        "Charge": {
+          "South": [16, 15],
+          "SouthEast": [18, 17],
+          "East": [20, 15],
+          "NorthEast": [19, 15],
+          "North": [16, 15],
+          "NorthWest": [12, 15],
+          "West": [11, 15],
+          "SouthWest": [13, 17]
+        }
+      }
+    },
+    "emboar": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 32],
+          "SouthEast": [45, 32],
+          "East": [44, 29],
+          "NorthEast": [46, 20],
+          "North": [40, 26],
+          "NorthWest": [33, 20],
+          "West": [35, 29],
+          "SouthWest": [34, 32]
+        },
+        "Shoot": {
+          "South": [24, 13],
+          "SouthEast": [22, 13],
+          "East": [21, 17],
+          "NorthEast": [22, 17],
+          "North": [24, 21],
+          "NorthWest": [25, 17],
+          "West": [26, 17],
+          "SouthWest": [25, 13]
+        },
+        "Charge": {
+          "South": [20, 12],
+          "SouthEast": [21, 12],
+          "East": [20, 13],
+          "NorthEast": [21, 10],
+          "North": [20, 14],
+          "NorthWest": [18, 10],
+          "West": [19, 13],
+          "SouthWest": [18, 12]
+        }
+      }
+    },
+    "oshawott": {
+      "footOffsetY": 4,
+      "headOffsetY": -4,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 45],
+          "SouthEast": [53, 47],
+          "East": [53, 28],
+          "NorthEast": [52, 10],
+          "North": [31, 9],
+          "NorthWest": [9, 10],
+          "West": [8, 27],
+          "SouthWest": [9, 46]
+        },
+        "Shoot": {
+          "South": [15, 11],
+          "SouthEast": [15, 11],
+          "East": [15, 13],
+          "NorthEast": [15, 15],
+          "North": [15, 16],
+          "NorthWest": [15, 15],
+          "West": [15, 13],
+          "SouthWest": [16, 10]
+        },
+        "Charge": {
+          "South": [11, 10],
+          "SouthEast": [13, 10],
+          "East": [16, 9],
+          "NorthEast": [15, 8],
+          "North": [11, 8],
+          "NorthWest": [7, 8],
+          "West": [6, 9],
+          "SouthWest": [9, 10]
+        }
+      }
+    },
+    "dewott": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 48],
+          "SouthEast": [39, 42],
+          "East": [41, 36],
+          "NorthEast": [39, 26],
+          "North": [32, 26],
+          "NorthWest": [24, 26],
+          "West": [22, 36],
+          "SouthWest": [24, 42]
+        },
+        "Shoot": {
+          "South": [20, 24],
+          "SouthEast": [26, 24],
+          "East": [24, 20],
+          "NorthEast": [25, 16],
+          "North": [20, 15],
+          "NorthWest": [14, 16],
+          "West": [15, 20],
+          "SouthWest": [13, 24]
+        },
+        "Charge": {
+          "South": [12, 14],
+          "SouthEast": [12, 14],
+          "East": [13, 14],
+          "NorthEast": [12, 13],
+          "North": [12, 15],
+          "NorthWest": [11, 13],
+          "West": [10, 14],
+          "SouthWest": [11, 14]
+        }
+      }
+    },
+    "samurott": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 49],
+          "SouthEast": [49, 49],
+          "East": [53, 42],
+          "NorthEast": [50, 31],
+          "North": [40, 33],
+          "NorthWest": [28, 31],
+          "West": [26, 42],
+          "SouthWest": [30, 49]
+        },
+        "Shoot": {
+          "South": [28, 23],
+          "SouthEast": [31, 23],
+          "East": [35, 23],
+          "NorthEast": [32, 17],
+          "North": [28, 19],
+          "NorthWest": [23, 17],
+          "West": [20, 23],
+          "SouthWest": [24, 23]
+        },
+        "Charge": {
+          "South": [24, 16],
+          "SouthEast": [29, 17],
+          "East": [33, 14],
+          "NorthEast": [30, 7],
+          "North": [24, 7],
+          "NorthWest": [17, 7],
+          "West": [14, 14],
+          "SouthWest": [18, 17]
+        }
+      }
+    },
+    "patrat": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 35],
+          "SouthEast": [39, 35],
+          "East": [42, 28],
+          "NorthEast": [39, 18],
+          "North": [31, 26],
+          "NorthWest": [24, 18],
+          "West": [21, 28],
+          "SouthWest": [24, 35]
+        },
+        "Shoot": {
+          "South": [15, 25],
+          "SouthEast": [18, 25],
+          "East": [21, 26],
+          "NorthEast": [19, 24],
+          "North": [15, 22],
+          "NorthWest": [12, 24],
+          "West": [10, 26],
+          "SouthWest": [13, 25]
+        },
+        "Charge": {
+          "South": [11, 23],
+          "SouthEast": [15, 23],
+          "East": [18, 22],
+          "NorthEast": [17, 18],
+          "North": [11, 16],
+          "NorthWest": [6, 18],
+          "West": [5, 22],
+          "SouthWest": [8, 23]
+        }
+      }
+    },
+    "watchog": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 40],
+          "SouthEast": [42, 39],
+          "East": [45, 35],
+          "NorthEast": [40, 28],
+          "North": [35, 30],
+          "NorthWest": [28, 28],
+          "West": [25, 35],
+          "SouthWest": [28, 39]
+        },
+        "Charge": {
+          "South": [14, 15],
+          "SouthEast": [17, 14],
+          "East": [20, 14],
+          "NorthEast": [15, 13],
+          "North": [14, 15],
+          "NorthWest": [15, 13],
+          "West": [10, 14],
+          "SouthWest": [13, 14]
+        },
+        "Shoot": {
+          "South": [14, 15],
+          "SouthEast": [17, 14],
+          "East": [20, 14],
+          "NorthEast": [15, 13],
+          "North": [14, 15],
+          "NorthWest": [15, 13],
+          "West": [10, 14],
+          "SouthWest": [13, 14]
+        }
+      }
+    },
+    "lillipup": {
+      "footOffsetY": 4,
+      "headOffsetY": 1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 52],
+          "SouthEast": [51, 46],
+          "East": [52, 35],
+          "NorthEast": [48, 17],
+          "North": [35, 20],
+          "NorthWest": [22, 17],
+          "West": [18, 35],
+          "SouthWest": [19, 46]
+        },
+        "Shoot": {
+          "South": [15, 23],
+          "SouthEast": [19, 22],
+          "East": [22, 21],
+          "NorthEast": [18, 18],
+          "North": [15, 16],
+          "NorthWest": [12, 18],
+          "West": [9, 21],
+          "SouthWest": [12, 22]
+        },
+        "Charge": {
+          "South": [11, 18],
+          "SouthEast": [15, 18],
+          "East": [17, 17],
+          "NorthEast": [14, 14],
+          "North": [11, 10],
+          "NorthWest": [9, 14],
+          "West": [6, 17],
+          "SouthWest": [8, 18]
+        }
+      }
+    },
+    "herdier": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 40],
+          "SouthEast": [40, 37],
+          "East": [44, 37],
+          "NorthEast": [39, 40],
+          "North": [36, 39],
+          "NorthWest": [32, 40],
+          "West": [27, 37],
+          "SouthWest": [31, 37]
+        },
+        "Shoot": {
+          "South": [28, 24],
+          "SouthEast": [33, 22],
+          "East": [33, 23],
+          "NorthEast": [30, 24],
+          "North": [28, 25],
+          "NorthWest": [25, 24],
+          "West": [22, 23],
+          "SouthWest": [22, 22]
+        },
+        "Charge": {
+          "South": [20, 28],
+          "SouthEast": [30, 27],
+          "East": [34, 22],
+          "NorthEast": [29, 14],
+          "North": [20, 12],
+          "NorthWest": [10, 14],
+          "West": [5, 22],
+          "SouthWest": [9, 27]
+        }
+      }
+    },
+    "stoutland": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 42],
+          "SouthEast": [23, 41],
+          "East": [17, 34],
+          "NorthEast": [49, 25],
+          "North": [36, 23],
+          "NorthWest": [22, 25],
+          "West": [17, 34],
+          "SouthWest": [23, 41]
+        },
+        "Shoot": {
+          "South": [32, 31],
+          "SouthEast": [45, 30],
+          "East": [59, 21],
+          "NorthEast": [49, 11],
+          "North": [32, 11],
+          "NorthWest": [14, 11],
+          "West": [4, 21],
+          "SouthWest": [18, 30]
+        },
+        "Charge": {
+          "South": [21, 12],
+          "SouthEast": [37, 11],
+          "East": [40, 9],
+          "NorthEast": [42, 16],
+          "North": [18, 10],
+          "NorthWest": [8, 15],
+          "West": [10, 8],
+          "SouthWest": [13, 11]
+        }
+      }
+    },
+    "purrloin": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 42],
+          "SouthEast": [46, 40],
+          "East": [50, 30],
+          "NorthEast": [44, 19],
+          "North": [36, 20],
+          "NorthWest": [27, 19],
+          "West": [21, 30],
+          "SouthWest": [25, 40]
+        },
+        "Shoot": {
+          "South": [19, 17],
+          "SouthEast": [18, 18],
+          "East": [21, 19],
+          "NorthEast": [17, 20],
+          "North": [19, 18],
+          "NorthWest": [22, 20],
+          "West": [18, 19],
+          "SouthWest": [21, 18]
+        },
+        "Charge": {
+          "South": [10, 14],
+          "SouthEast": [14, 15],
+          "East": [16, 14],
+          "NorthEast": [16, 12],
+          "North": [11, 11],
+          "NorthWest": [7, 12],
+          "West": [6, 14],
+          "SouthWest": [9, 15]
+        }
+      }
+    },
+    "liepard": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "SouthEast": [43, 30],
+          "East": [43, 32],
+          "NorthEast": [39, 26],
+          "NorthWest": [24, 26],
+          "West": [20, 32],
+          "SouthWest": [20, 30]
+        },
+        "Shoot": {
+          "South": [24, 16],
+          "SouthEast": [27, 16],
+          "East": [27, 13],
+          "NorthEast": [27, 20],
+          "North": [24, 14],
+          "NorthWest": [20, 20],
+          "West": [20, 13],
+          "SouthWest": [20, 16]
+        },
+        "Charge": {
+          "South": [24, 17],
+          "SouthEast": [30, 17],
+          "East": [33, 15],
+          "NorthEast": [33, 13],
+          "North": [24, 11],
+          "NorthWest": [14, 13],
+          "West": [14, 15],
+          "SouthWest": [17, 17]
+        }
+      }
+    },
+    "pansage": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 39],
+          "SouthEast": [39, 36],
+          "East": [39, 32],
+          "NorthEast": [36, 22],
+          "North": [31, 29],
+          "NorthWest": [26, 22],
+          "West": [23, 32],
+          "SouthWest": [23, 36]
+        },
+        "Shoot": {
+          "South": [15, 13],
+          "SouthEast": [14, 12],
+          "East": [15, 16],
+          "NorthEast": [12, 17],
+          "North": [15, 17],
+          "NorthWest": [18, 17],
+          "West": [15, 16],
+          "SouthWest": [16, 12]
+        },
+        "Charge": {
+          "South": [11, 16],
+          "SouthEast": [13, 15],
+          "East": [14, 16],
+          "NorthEast": [11, 14],
+          "North": [11, 14],
+          "NorthWest": [11, 14],
+          "West": [8, 16],
+          "SouthWest": [9, 15]
+        }
+      }
+    },
+    "simisage": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [30, 45],
+          "SouthEast": [38, 45],
+          "East": [41, 40],
+          "NorthEast": [35, 34],
+          "North": [32, 34],
+          "NorthWest": [27, 34],
+          "West": [21, 40],
+          "SouthWest": [24, 45]
+        },
+        "Shoot": {
+          "South": [15, 16],
+          "SouthEast": [17, 17],
+          "East": [20, 16],
+          "NorthEast": [16, 15],
+          "North": [15, 13],
+          "NorthWest": [14, 15],
+          "West": [10, 16],
+          "SouthWest": [13, 17]
+        },
+        "Charge": {
+          "South": [15, 17],
+          "SouthEast": [18, 17],
+          "East": [22, 17],
+          "NorthEast": [19, 15],
+          "North": [15, 14],
+          "NorthWest": [12, 15],
+          "West": [9, 17],
+          "SouthWest": [12, 17]
+        }
+      }
+    },
+    "pansear": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 39],
+          "SouthEast": [39, 36],
+          "East": [39, 32],
+          "NorthEast": [36, 22],
+          "North": [31, 29],
+          "NorthWest": [26, 22],
+          "West": [23, 32],
+          "SouthWest": [23, 36]
+        },
+        "Shoot": {
+          "South": [15, 13],
+          "SouthEast": [14, 12],
+          "East": [15, 16],
+          "NorthEast": [12, 17],
+          "North": [15, 17],
+          "NorthWest": [18, 17],
+          "West": [15, 16],
+          "SouthWest": [16, 12]
+        },
+        "Charge": {
+          "South": [11, 16],
+          "SouthEast": [13, 15],
+          "East": [14, 16],
+          "NorthEast": [11, 14],
+          "North": [11, 14],
+          "NorthWest": [11, 14],
+          "West": [8, 16],
+          "SouthWest": [9, 15]
+        }
+      }
+    },
+    "panpour": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 39],
+          "SouthEast": [39, 36],
+          "East": [39, 32],
+          "NorthEast": [36, 22],
+          "North": [31, 29],
+          "NorthWest": [26, 22],
+          "West": [23, 32],
+          "SouthWest": [23, 36]
+        },
+        "Shoot": {
+          "South": [15, 13],
+          "SouthEast": [14, 12],
+          "East": [15, 16],
+          "NorthEast": [12, 17],
+          "North": [15, 17],
+          "NorthWest": [18, 17],
+          "West": [15, 16],
+          "SouthWest": [16, 12]
+        },
+        "Charge": {
+          "South": [11, 16],
+          "SouthEast": [13, 15],
+          "East": [14, 16],
+          "NorthEast": [11, 14],
+          "North": [11, 14],
+          "NorthWest": [11, 14],
+          "West": [8, 16],
+          "SouthWest": [9, 15]
+        }
+      }
+    },
+    "munna": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 35],
+          "SouthEast": [44, 34],
+          "East": [47, 29],
+          "NorthEast": [45, 25],
+          "North": [35, 22],
+          "NorthWest": [27, 26],
+          "West": [25, 30],
+          "SouthWest": [27, 35]
+        },
+        "Shoot": {
+          "South": [20, 25],
+          "SouthEast": [25, 22],
+          "East": [25, 21],
+          "NorthEast": [26, 16],
+          "North": [19, 12],
+          "NorthWest": [13, 16],
+          "West": [14, 21],
+          "SouthWest": [14, 22]
+        },
+        "Charge": {
+          "South": [12, 8],
+          "SouthEast": [16, 10],
+          "East": [20, 9],
+          "NorthEast": [18, 7],
+          "North": [11, 8],
+          "NorthWest": [5, 7],
+          "West": [3, 9],
+          "SouthWest": [7, 9]
+        }
+      }
+    },
+    "musharna": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 40],
+          "SouthEast": [35, 40],
+          "East": [38, 37],
+          "NorthEast": [41, 29],
+          "North": [29, 24],
+          "NorthWest": [22, 29],
+          "West": [25, 37],
+          "SouthWest": [28, 40]
+        },
+        "Shoot": {
+          "South": [22, 33],
+          "SouthEast": [34, 34],
+          "East": [33, 30],
+          "NorthEast": [36, 20],
+          "North": [20, 13],
+          "NorthWest": [11, 20],
+          "West": [14, 30],
+          "SouthWest": [13, 34]
+        },
+        "Charge": {
+          "South": [18, 23],
+          "SouthEast": [22, 24],
+          "East": [24, 23],
+          "NorthEast": [26, 20],
+          "North": [16, 13],
+          "NorthWest": [13, 20],
+          "West": [15, 23],
+          "SouthWest": [17, 24]
+        }
+      }
+    },
+    "pidove": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 43],
+          "SouthEast": [40, 38],
+          "East": [45, 27],
+          "NorthEast": [43, 26],
+          "North": [31, 20],
+          "NorthWest": [20, 26],
+          "West": [18, 27],
+          "SouthWest": [23, 36]
+        },
+        "Shoot": {
+          "South": [11, 16],
+          "SouthEast": [18, 15],
+          "East": [20, 10],
+          "NorthEast": [15, 8],
+          "North": [11, 8],
+          "NorthWest": [8, 8],
+          "West": [3, 10],
+          "SouthWest": [5, 15]
+        },
+        "Charge": {
+          "South": [11, 18],
+          "SouthEast": [18, 17],
+          "East": [20, 12],
+          "NorthEast": [15, 10],
+          "North": [11, 10],
+          "NorthWest": [8, 10],
+          "West": [3, 12],
+          "SouthWest": [5, 17]
+        }
+      }
+    },
+    "unfezant": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 28],
+          "SouthEast": [40, 27],
+          "East": [43, 25],
+          "NorthEast": [40, 25],
+          "North": [35, 24],
+          "NorthWest": [30, 25],
+          "West": [27, 25],
+          "SouthWest": [30, 27]
+        },
+        "Shoot": {
+          "South": [23, 13],
+          "SouthEast": [25, 13],
+          "East": [28, 13],
+          "NorthEast": [23, 16],
+          "North": [23, 17],
+          "NorthWest": [23, 16],
+          "West": [18, 13],
+          "SouthWest": [22, 12]
+        },
+        "Charge": {
+          "South": [15, 18],
+          "SouthEast": [20, 17],
+          "East": [23, 15],
+          "NorthEast": [20, 15],
+          "North": [15, 14],
+          "NorthWest": [10, 15],
+          "West": [7, 15],
+          "SouthWest": [10, 17]
+        }
+      }
+    },
+    "roggenrola": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 45],
+          "SouthEast": [44, 47],
+          "East": [44, 33],
+          "NorthEast": [45, 18],
+          "North": [31, 17],
+          "NorthWest": [18, 18],
+          "West": [20, 33],
+          "SouthWest": [18, 47]
+        },
+        "Shoot": {
+          "South": [24, 15],
+          "SouthEast": [22, 13],
+          "East": [24, 16],
+          "NorthEast": [22, 18],
+          "North": [23, 17],
+          "NorthWest": [25, 18],
+          "West": [22, 16],
+          "SouthWest": [25, 13]
+        },
+        "Charge": {
+          "South": [12, 15],
+          "SouthEast": [9, 14],
+          "East": [13, 12],
+          "NorthEast": [12, 13],
+          "North": [10, 10],
+          "NorthWest": [11, 13],
+          "West": [10, 12],
+          "SouthWest": [15, 14]
+        }
+      }
+    },
+    "boldore": {
+      "footOffsetY": 4,
+      "headOffsetY": -4,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [37, 33],
+          "SouthEast": [42, 33],
+          "East": [45, 29],
+          "NorthEast": [46, 21],
+          "North": [35, 22],
+          "NorthWest": [26, 21],
+          "West": [27, 29],
+          "SouthWest": [30, 33]
+        },
+        "Shoot": {
+          "South": [28, 26],
+          "SouthEast": [31, 26],
+          "East": [35, 24],
+          "NorthEast": [33, 22],
+          "North": [28, 21],
+          "NorthWest": [23, 22],
+          "West": [21, 24],
+          "SouthWest": [25, 26]
+        },
+        "Charge": {
+          "South": [20, 14],
+          "SouthEast": [23, 14],
+          "East": [27, 12],
+          "NorthEast": [25, 10],
+          "North": [20, 9],
+          "NorthWest": [15, 10],
+          "West": [13, 12],
+          "SouthWest": [17, 14]
+        }
+      }
+    },
+    "gigalith": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 46],
+          "SouthEast": [49, 43],
+          "East": [49, 28],
+          "NorthEast": [52, 11],
+          "North": [32, 7],
+          "NorthWest": [11, 11],
+          "West": [14, 28],
+          "SouthWest": [15, 42]
+        },
+        "Shoot": {
+          "South": [24, 12],
+          "SouthEast": [23, 11],
+          "East": [23, 14],
+          "NorthEast": [23, 18],
+          "North": [24, 18],
+          "NorthWest": [24, 18],
+          "West": [24, 14],
+          "SouthWest": [26, 10]
+        },
+        "Charge": {
+          "South": [20, 11],
+          "SouthEast": [21, 11],
+          "East": [23, 10],
+          "NorthEast": [23, 9],
+          "North": [20, 8],
+          "NorthWest": [16, 9],
+          "West": [16, 10],
+          "SouthWest": [19, 11]
+        }
+      }
+    },
+    "woobat": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 37],
+          "SouthEast": [44, 37],
+          "East": [47, 32],
+          "NorthEast": [39, 23],
+          "North": [36, 24],
+          "NorthWest": [33, 23],
+          "West": [25, 32],
+          "SouthWest": [27, 37]
+        },
+        "Shoot": {
+          "South": [16, 20],
+          "SouthEast": [22, 20],
+          "East": [23, 17],
+          "NorthEast": [17, 13],
+          "North": [16, 15],
+          "NorthWest": [15, 13],
+          "West": [9, 17],
+          "SouthWest": [9, 20]
+        },
+        "Charge": {
+          "South": [16, 21],
+          "SouthEast": [20, 21],
+          "East": [23, 20],
+          "NorthEast": [15, 15],
+          "North": [16, 16],
+          "NorthWest": [17, 15],
+          "West": [9, 20],
+          "SouthWest": [11, 21]
+        }
+      }
+    },
+    "swoobat": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 40],
+          "SouthEast": [42, 40],
+          "East": [43, 36],
+          "NorthEast": [43, 31],
+          "North": [36, 28],
+          "NorthWest": [29, 31],
+          "West": [29, 36],
+          "SouthWest": [31, 40]
+        },
+        "Shoot": {
+          "South": [20, 16],
+          "SouthEast": [18, 16],
+          "East": [19, 20],
+          "NorthEast": [19, 23],
+          "North": [20, 20],
+          "NorthWest": [20, 23],
+          "West": [20, 20],
+          "SouthWest": [21, 16]
+        },
+        "Charge": {
+          "South": [16, 28],
+          "SouthEast": [20, 28],
+          "East": [19, 25],
+          "NorthEast": [14, 18],
+          "North": [16, 20],
+          "NorthWest": [18, 18],
+          "West": [13, 25],
+          "SouthWest": [13, 28]
+        }
+      }
+    },
+    "drilbur": {
+      "footOffsetY": 4,
+      "headOffsetY": -4,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [41, 34],
+          "SouthEast": [33, 36],
+          "East": [36, 37],
+          "NorthEast": [39, 41],
+          "North": [29, 41],
+          "NorthWest": [32, 41],
+          "West": [35, 37],
+          "SouthWest": [38, 36]
+        },
+        "Shoot": {
+          "South": [20, 9],
+          "SouthEast": [19, 11],
+          "East": [18, 14],
+          "NorthEast": [20, 16],
+          "North": [20, 8],
+          "NorthWest": [18, 16],
+          "West": [20, 14],
+          "SouthWest": [21, 10]
+        },
+        "Charge": {
+          "South": [16, 12],
+          "SouthEast": [17, 14],
+          "East": [19, 14],
+          "NorthEast": [20, 13],
+          "North": [16, 5],
+          "NorthWest": [11, 13],
+          "West": [12, 14],
+          "SouthWest": [14, 14]
+        }
+      }
+    },
+    "excadrill": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [39, 57],
+          "SouthEast": [61, 53],
+          "East": [64, 37],
+          "NorthEast": [60, 19],
+          "North": [40, 14],
+          "NorthWest": [19, 19],
+          "West": [15, 37],
+          "SouthWest": [18, 53]
+        },
+        "Shoot": {
+          "South": [19, 18],
+          "SouthEast": [21, 18],
+          "East": [22, 18],
+          "NorthEast": [21, 16],
+          "North": [19, 11],
+          "NorthWest": [17, 16],
+          "West": [16, 18],
+          "SouthWest": [17, 18]
+        },
+        "Charge": {
+          "South": [19, 15],
+          "SouthEast": [22, 16],
+          "East": [23, 14],
+          "NorthEast": [22, 13],
+          "North": [19, 8],
+          "NorthWest": [16, 13],
+          "West": [15, 14],
+          "SouthWest": [16, 15]
+        }
+      }
+    },
+    "audino": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 39],
+          "SouthEast": [37, 38],
+          "East": [42, 34],
+          "NorthEast": [42, 29],
+          "North": [31, 26],
+          "NorthWest": [21, 29],
+          "West": [21, 34],
+          "SouthWest": [24, 38]
+        },
+        "Shoot": {
+          "South": [23, 18],
+          "SouthEast": [25, 18],
+          "East": [27, 22],
+          "NorthEast": [27, 25],
+          "North": [23, 21],
+          "NorthWest": [20, 25],
+          "West": [20, 22],
+          "SouthWest": [22, 18]
+        },
+        "Charge": {
+          "South": [16, 17],
+          "SouthEast": [22, 14],
+          "East": [24, 14],
+          "NorthEast": [20, 9],
+          "North": [15, 6],
+          "NorthWest": [11, 9],
+          "West": [7, 14],
+          "SouthWest": [9, 14]
+        }
+      }
+    },
+    "timburr": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 52],
+          "SouthEast": [50, 51],
+          "East": [53, 33],
+          "NorthEast": [52, 13],
+          "North": [32, 13],
+          "NorthWest": [11, 13],
+          "West": [10, 33],
+          "SouthWest": [11, 51]
+        },
+        "Charge": {
+          "South": [16, 15],
+          "SouthEast": [17, 14],
+          "East": [19, 13],
+          "NorthEast": [18, 11],
+          "North": [16, 11],
+          "NorthWest": [13, 11],
+          "West": [12, 12],
+          "SouthWest": [13, 13]
+        }
+      }
+    },
+    "gurdurr": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [39, 45],
+          "SouthEast": [44, 45],
+          "East": [48, 40],
+          "NorthEast": [45, 31],
+          "North": [41, 32],
+          "NorthWest": [33, 31],
+          "West": [31, 39],
+          "SouthWest": [31, 44]
+        },
+        "Charge": {
+          "South": [23, 13],
+          "SouthEast": [26, 13],
+          "East": [25, 13],
+          "NorthEast": [26, 11],
+          "North": [23, 10],
+          "NorthWest": [20, 11],
+          "West": [22, 14],
+          "SouthWest": [22, 12]
+        },
+        "Shoot": {
+          "South": [23, 13],
+          "SouthEast": [26, 13],
+          "East": [25, 13],
+          "NorthEast": [26, 11],
+          "North": [23, 10],
+          "NorthWest": [20, 11],
+          "West": [22, 14],
+          "SouthWest": [22, 12]
+        }
+      }
+    },
+    "conkeldurr": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [43, 27],
+          "SouthEast": [45, 28],
+          "East": [44, 31],
+          "NorthEast": [43, 32],
+          "North": [43, 31],
+          "NorthWest": [42, 32],
+          "West": [42, 31],
+          "SouthWest": [41, 28]
+        },
+        "Shoot": {
+          "South": [27, 14],
+          "SouthEast": [29, 15],
+          "East": [27, 18],
+          "NorthEast": [25, 20],
+          "North": [27, 16],
+          "NorthWest": [28, 20],
+          "West": [27, 18],
+          "SouthWest": [26, 14]
+        },
+        "Charge": {
+          "South": [23, 13],
+          "SouthEast": [30, 14],
+          "East": [28, 14],
+          "NorthEast": [27, 13],
+          "North": [23, 9],
+          "NorthWest": [20, 13],
+          "West": [19, 14],
+          "SouthWest": [17, 14]
+        }
+      }
+    },
+    "tympole": {
+      "footOffsetY": 4,
+      "headOffsetY": 1,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 31],
+          "SouthEast": [45, 33],
+          "East": [44, 26],
+          "NorthEast": [40, 20],
+          "North": [35, 22],
+          "NorthWest": [31, 20],
+          "West": [27, 26],
+          "SouthWest": [26, 33]
+        },
+        "Shoot": {
+          "South": [14, 7],
+          "SouthEast": [15, 7],
+          "East": [17, 9],
+          "NorthEast": [15, 12],
+          "North": [16, 9],
+          "NorthWest": [17, 12],
+          "West": [15, 9],
+          "SouthWest": [16, 9]
+        },
+        "Charge": {
+          "South": [9, 5],
+          "SouthEast": [14, 9],
+          "East": [14, 8],
+          "NorthEast": [13, 7],
+          "North": [10, 5],
+          "NorthWest": [10, 7],
+          "West": [9, 8],
+          "SouthWest": [8, 9]
+        }
+      }
+    },
+    "palpitoad": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 37],
+          "SouthEast": [39, 37],
+          "East": [38, 32],
+          "NorthEast": [39, 26],
+          "North": [32, 28],
+          "NorthWest": [24, 26],
+          "West": [25, 32],
+          "SouthWest": [24, 37]
+        },
+        "Shoot": {
+          "South": [16, 8],
+          "SouthEast": [16, 9],
+          "East": [15, 14],
+          "NorthEast": [13, 16],
+          "North": [16, 16],
+          "NorthWest": [18, 16],
+          "West": [16, 14],
+          "SouthWest": [15, 9]
+        },
+        "Charge": {
+          "South": [12, 8],
+          "SouthEast": [16, 9],
+          "East": [16, 9],
+          "NorthEast": [13, 7],
+          "North": [12, 7],
+          "NorthWest": [10, 7],
+          "West": [8, 9],
+          "SouthWest": [7, 9]
+        }
+      }
+    },
+    "seismitoad": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 29],
+          "SouthEast": [46, 33],
+          "East": [41, 23],
+          "NorthEast": [34, 19],
+          "North": [30, 25],
+          "NorthWest": [35, 18],
+          "West": [33, 23],
+          "SouthWest": [27, 28]
+        },
+        "Shoot": {
+          "South": [23, 9],
+          "SouthEast": [28, 10],
+          "East": [28, 14],
+          "NorthEast": [25, 8],
+          "North": [23, 7],
+          "NorthWest": [21, 8],
+          "West": [18, 14],
+          "SouthWest": [18, 11]
+        },
+        "Charge": {
+          "South": [23, 11],
+          "SouthEast": [28, 13],
+          "East": [30, 14],
+          "NorthEast": [27, 9],
+          "North": [23, 9],
+          "NorthWest": [19, 9],
+          "West": [16, 14],
+          "SouthWest": [18, 13]
+        }
+      }
+    },
+    "sawk": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 35],
+          "SouthEast": [37, 35],
+          "East": [39, 31],
+          "NorthEast": [38, 22],
+          "North": [32, 23],
+          "NorthWest": [25, 22],
+          "West": [24, 31],
+          "SouthWest": [26, 35]
+        },
+        "Charge": {
+          "South": [13, 12],
+          "SouthEast": [19, 12],
+          "East": [19, 10],
+          "NorthEast": [17, 5],
+          "North": [16, 5],
+          "NorthWest": [14, 5],
+          "West": [11, 10],
+          "SouthWest": [11, 11]
+        },
+        "Shoot": {
+          "South": [13, 12],
+          "SouthEast": [19, 12],
+          "East": [19, 10],
+          "NorthEast": [17, 5],
+          "North": [16, 5],
+          "NorthWest": [14, 5],
+          "West": [11, 10],
+          "SouthWest": [11, 11]
+        }
+      }
+    },
+    "sewaddle": {
+      "footOffsetY": 4,
+      "headOffsetY": 3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 43],
+          "SouthEast": [49, 46],
+          "East": [53, 34],
+          "NorthEast": [48, 21],
+          "North": [32, 24],
+          "NorthWest": [15, 21],
+          "West": [10, 34],
+          "SouthWest": [19, 42]
+        },
+        "Shoot": {
+          "South": [17, 30],
+          "SouthEast": [20, 28],
+          "East": [21, 24],
+          "NorthEast": [23, 23],
+          "North": [15, 21],
+          "NorthWest": [10, 22],
+          "West": [10, 24],
+          "SouthWest": [13, 30]
+        },
+        "Charge": {
+          "South": [16, 22],
+          "SouthEast": [19, 21],
+          "East": [21, 17],
+          "NorthEast": [22, 15],
+          "North": [16, 13],
+          "NorthWest": [9, 15],
+          "West": [10, 17],
+          "SouthWest": [12, 21]
+        }
+      }
+    },
+    "swadloon": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 42],
+          "SouthEast": [44, 42],
+          "East": [50, 37],
+          "NorthEast": [48, 26],
+          "North": [35, 29],
+          "NorthWest": [23, 26],
+          "West": [21, 37],
+          "SouthWest": [27, 42]
+        },
+        "Shoot": {
+          "South": [19, 17],
+          "SouthEast": [19, 17],
+          "East": [20, 21],
+          "NorthEast": [19, 24],
+          "North": [19, 23],
+          "NorthWest": [20, 24],
+          "West": [19, 21],
+          "SouthWest": [20, 17]
+        },
+        "Charge": {
+          "South": [15, 18],
+          "SouthEast": [20, 18],
+          "East": [24, 18],
+          "NorthEast": [22, 13],
+          "North": [15, 14],
+          "NorthWest": [9, 13],
+          "West": [7, 18],
+          "SouthWest": [11, 18]
+        }
+      }
+    },
+    "leavanny": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [33, 44],
+          "SouthEast": [36, 43],
+          "East": [46, 38],
+          "NorthEast": [41, 28],
+          "North": [31, 26],
+          "NorthWest": [21, 28],
+          "West": [16, 38],
+          "SouthWest": [26, 43]
+        },
+        "Shoot": {
+          "South": [19, 16],
+          "SouthEast": [15, 15],
+          "East": [16, 21],
+          "NorthEast": [17, 24],
+          "North": [19, 22],
+          "NorthWest": [21, 24],
+          "West": [22, 21],
+          "SouthWest": [23, 15]
+        },
+        "Charge": {
+          "South": [15, 20],
+          "SouthEast": [18, 19],
+          "East": [18, 22],
+          "NorthEast": [18, 21],
+          "North": [15, 18],
+          "NorthWest": [13, 21],
+          "West": [13, 22],
+          "SouthWest": [13, 19]
+        }
+      }
+    },
+    "venipede": {
+      "footOffsetY": 4,
+      "headOffsetY": 6,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [28, 49],
+          "SouthEast": [38, 48],
+          "East": [43, 41],
+          "NorthEast": [41, 28],
+          "North": [28, 25],
+          "NorthWest": [15, 28],
+          "West": [13, 41],
+          "SouthWest": [17, 48]
+        },
+        "Shoot": {
+          "South": [19, 26],
+          "SouthEast": [30, 24],
+          "East": [34, 21],
+          "NorthEast": [33, 15],
+          "North": [19, 8],
+          "NorthWest": [7, 15],
+          "West": [6, 21],
+          "SouthWest": [10, 24]
+        },
+        "Charge": {
+          "South": [16, 19],
+          "SouthEast": [21, 18],
+          "East": [26, 16],
+          "NorthEast": [25, 13],
+          "North": [16, 8],
+          "NorthWest": [6, 13],
+          "West": [5, 16],
+          "SouthWest": [10, 18]
+        }
+      }
+    },
+    "whirlipede": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 27],
+          "SouthEast": [30, 29],
+          "East": [33, 34],
+          "NorthEast": [37, 38],
+          "North": [35, 37],
+          "NorthWest": [35, 38],
+          "West": [39, 34],
+          "SouthWest": [42, 29]
+        },
+        "Shoot": {
+          "South": [23, 14],
+          "SouthEast": [19, 17],
+          "East": [20, 21],
+          "NorthEast": [25, 24],
+          "North": [23, 21],
+          "NorthWest": [23, 24],
+          "West": [27, 21],
+          "SouthWest": [29, 17]
+        },
+        "Charge": {
+          "South": [15, 16],
+          "SouthEast": [14, 18],
+          "East": [17, 18],
+          "NorthEast": [21, 17],
+          "North": [15, 16],
+          "NorthWest": [10, 17],
+          "West": [14, 18],
+          "SouthWest": [17, 18]
+        }
+      }
+    },
+    "scolipede": {
+      "footOffsetY": 4,
+      "headOffsetY": -12,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [51, 47],
+          "SouthEast": [73, 47],
+          "East": [78, 42],
+          "NorthEast": [74, 35],
+          "North": [51, 29],
+          "NorthWest": [30, 35],
+          "West": [26, 42],
+          "SouthWest": [31, 47]
+        },
+        "Shoot": {
+          "South": [35, 18],
+          "SouthEast": [39, 21],
+          "East": [38, 26],
+          "NorthEast": [41, 31],
+          "North": [35, 26],
+          "NorthWest": [31, 31],
+          "West": [33, 26],
+          "SouthWest": [33, 21]
+        },
+        "Charge": {
+          "South": [31, 23],
+          "SouthEast": [49, 23],
+          "East": [54, 22],
+          "NorthEast": [49, 21],
+          "North": [31, 13],
+          "NorthWest": [15, 21],
+          "West": [10, 22],
+          "SouthWest": [15, 23]
+        }
+      }
+    },
+    "cottonee": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 34],
+          "SouthEast": [42, 34],
+          "East": [43, 30],
+          "NorthEast": [41, 25],
+          "North": [35, 25],
+          "NorthWest": [29, 25],
+          "West": [27, 30],
+          "SouthWest": [28, 34]
+        },
+        "Shoot": {
+          "South": [15, 10],
+          "SouthEast": [13, 12],
+          "East": [14, 16],
+          "NorthEast": [13, 20],
+          "North": [15, 20],
+          "NorthWest": [17, 20],
+          "West": [16, 16],
+          "SouthWest": [17, 12]
+        },
+        "Charge": {
+          "South": [11, 12],
+          "SouthEast": [14, 13],
+          "East": [15, 13],
+          "NorthEast": [13, 13],
+          "North": [11, 12],
+          "NorthWest": [9, 13],
+          "West": [7, 13],
+          "SouthWest": [8, 13]
+        }
+      }
+    },
+    "whimsicott": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [30, 35],
+          "SouthEast": [34, 39],
+          "East": [35, 29],
+          "NorthEast": [38, 17],
+          "North": [22, 20],
+          "NorthWest": [17, 17],
+          "West": [20, 29],
+          "SouthWest": [21, 39]
+        },
+        "Shoot": {
+          "South": [19, 10],
+          "SouthEast": [20, 10],
+          "East": [16, 14],
+          "NorthEast": [17, 17],
+          "North": [17, 14],
+          "NorthWest": [22, 17],
+          "West": [23, 14],
+          "SouthWest": [19, 10]
+        },
+        "Charge": {
+          "South": [15, 9],
+          "SouthEast": [17, 9],
+          "East": [15, 10],
+          "NorthEast": [16, 10],
+          "North": [13, 7],
+          "NorthWest": [15, 10],
+          "West": [16, 10],
+          "SouthWest": [14, 9]
+        }
+      }
+    },
+    "petilil": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [39, 44],
+          "SouthEast": [48, 45],
+          "East": [49, 41],
+          "NorthEast": [45, 27],
+          "North": [39, 30],
+          "NorthWest": [33, 27],
+          "West": [29, 41],
+          "SouthWest": [30, 45]
+        },
+        "Shoot": {
+          "South": [19, 12],
+          "SouthEast": [17, 13],
+          "East": [18, 16],
+          "NorthEast": [16, 20],
+          "North": [19, 18],
+          "NorthWest": [22, 20],
+          "West": [20, 16],
+          "SouthWest": [21, 13]
+        },
+        "Charge": {
+          "South": [15, 16],
+          "SouthEast": [20, 17],
+          "East": [22, 17],
+          "NorthEast": [18, 9],
+          "North": [15, 10],
+          "NorthWest": [13, 9],
+          "West": [9, 17],
+          "SouthWest": [11, 17]
+        }
+      }
+    },
+    "lilligant": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 29],
+          "SouthEast": [39, 32],
+          "East": [42, 26],
+          "NorthEast": [38, 23],
+          "North": [36, 21],
+          "NorthWest": [30, 22],
+          "West": [30, 26],
+          "SouthWest": [28, 30]
+        },
+        "Charge": {
+          "South": [12, 9],
+          "SouthEast": [13, 10],
+          "East": [15, 8],
+          "NorthEast": [13, 10],
+          "North": [12, 7],
+          "NorthWest": [10, 9],
+          "West": [9, 8],
+          "SouthWest": [11, 8]
+        },
+        "Shoot": {
+          "South": [12, 9],
+          "SouthEast": [13, 10],
+          "East": [15, 8],
+          "NorthEast": [13, 10],
+          "North": [12, 7],
+          "NorthWest": [10, 9],
+          "West": [9, 8],
+          "SouthWest": [11, 8]
+        }
+      }
+    },
+    "basculin": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 39],
+          "SouthEast": [44, 35],
+          "East": [45, 31],
+          "NorthEast": [45, 19],
+          "North": [32, 16],
+          "NorthWest": [19, 19],
+          "West": [19, 31],
+          "SouthWest": [20, 35]
+        },
+        "Shoot": {
+          "South": [20, 22],
+          "SouthEast": [23, 20],
+          "East": [25, 23],
+          "NorthEast": [23, 24],
+          "North": [20, 20],
+          "NorthWest": [17, 24],
+          "West": [15, 23],
+          "SouthWest": [17, 20]
+        },
+        "Charge": {
+          "South": [16, 19],
+          "SouthEast": [24, 15],
+          "East": [25, 14],
+          "NorthEast": [24, 9],
+          "North": [16, 3],
+          "NorthWest": [8, 9],
+          "West": [7, 14],
+          "SouthWest": [8, 15]
+        }
+      }
+    },
+    "sandile": {
+      "footOffsetY": 4,
+      "headOffsetY": 5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 54],
+          "SouthEast": [50, 51],
+          "East": [53, 35],
+          "NorthEast": [52, 15],
+          "North": [31, 17],
+          "NorthWest": [11, 15],
+          "West": [10, 35],
+          "SouthWest": [13, 51]
+        },
+        "Shoot": {
+          "South": [19, 24],
+          "SouthEast": [24, 20],
+          "East": [28, 18],
+          "NorthEast": [26, 15],
+          "North": [19, 15],
+          "NorthWest": [13, 15],
+          "West": [11, 18],
+          "SouthWest": [15, 20]
+        },
+        "Charge": {
+          "South": [15, 25],
+          "SouthEast": [26, 23],
+          "East": [29, 16],
+          "NorthEast": [26, 8],
+          "North": [15, 4],
+          "NorthWest": [5, 8],
+          "West": [2, 16],
+          "SouthWest": [5, 23]
+        }
+      }
+    },
+    "krokorok": {
+      "footOffsetY": 4,
+      "headOffsetY": -12,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 29],
+          "SouthEast": [40, 29],
+          "East": [43, 23],
+          "NorthEast": [43, 17],
+          "North": [33, 16],
+          "NorthWest": [20, 17],
+          "West": [20, 23],
+          "SouthWest": [23, 29]
+        },
+        "Shoot": {
+          "South": [23, 11],
+          "SouthEast": [23, 10],
+          "East": [27, 15],
+          "NorthEast": [21, 14],
+          "North": [24, 12],
+          "NorthWest": [26, 14],
+          "West": [20, 15],
+          "SouthWest": [24, 10]
+        },
+        "Charge": {
+          "South": [20, 15],
+          "SouthEast": [26, 16],
+          "East": [30, 15],
+          "NorthEast": [27, 7],
+          "North": [20, 6],
+          "NorthWest": [12, 7],
+          "West": [9, 15],
+          "SouthWest": [13, 16]
+        }
+      }
+    },
+    "krookodile": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [39, 47],
+          "SouthEast": [59, 47],
+          "East": [60, 35],
+          "NorthEast": [58, 17],
+          "North": [39, 17],
+          "NorthWest": [21, 17],
+          "West": [19, 35],
+          "SouthWest": [20, 47]
+        },
+        "Shoot": {
+          "South": [27, 25],
+          "SouthEast": [34, 21],
+          "East": [39, 23],
+          "NorthEast": [38, 17],
+          "North": [27, 13],
+          "NorthWest": [16, 17],
+          "West": [15, 23],
+          "SouthWest": [20, 21]
+        },
+        "Charge": {
+          "South": [23, 22],
+          "SouthEast": [31, 18],
+          "East": [36, 19],
+          "NorthEast": [36, 14],
+          "North": [23, 10],
+          "NorthWest": [11, 14],
+          "West": [10, 19],
+          "SouthWest": [15, 18]
+        }
+      }
+    },
+    "darumaka": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 40],
+          "SouthEast": [42, 40],
+          "East": [45, 36],
+          "NorthEast": [43, 30],
+          "North": [33, 30],
+          "NorthWest": [27, 29],
+          "West": [26, 36],
+          "SouthWest": [29, 40]
+        },
+        "Charge": {
+          "South": [12, 13],
+          "SouthEast": [15, 13],
+          "East": [19, 14],
+          "NorthEast": [14, 11],
+          "North": [11, 12],
+          "NorthWest": [9, 11],
+          "West": [4, 14],
+          "SouthWest": [8, 13]
+        }
+      }
+    },
+    "darmanitan": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [25, 25],
+          "SouthEast": [34, 24],
+          "East": [29, 26],
+          "NorthEast": [27, 29],
+          "North": [37, 30],
+          "NorthWest": [36, 29],
+          "West": [34, 26],
+          "SouthWest": [29, 24]
+        },
+        "Shoot": {
+          "South": [20, 17],
+          "SouthEast": [22, 18],
+          "East": [25, 21],
+          "NorthEast": [21, 21],
+          "North": [20, 16],
+          "NorthWest": [18, 21],
+          "West": [15, 21],
+          "SouthWest": [19, 17]
+        },
+        "Charge": {
+          "South": [20, 17],
+          "SouthEast": [25, 17],
+          "East": [28, 17],
+          "NorthEast": [24, 14],
+          "North": [20, 8],
+          "NorthWest": [15, 14],
+          "West": [12, 17],
+          "SouthWest": [15, 17]
+        }
+      }
+    },
+    "maractus": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [30, 53],
+          "SouthEast": [44, 53],
+          "East": [44, 38],
+          "NorthEast": [44, 26],
+          "North": [31, 24],
+          "NorthWest": [19, 26],
+          "West": [19, 38],
+          "SouthWest": [18, 53]
+        },
+        "Shoot": {
+          "South": [24, 9],
+          "SouthEast": [17, 7],
+          "East": [19, 11],
+          "NorthEast": [19, 13],
+          "North": [24, 12],
+          "NorthWest": [28, 13],
+          "West": [27, 11],
+          "SouthWest": [29, 7]
+        },
+        "Charge": {
+          "South": [16, 12],
+          "SouthEast": [22, 13],
+          "East": [21, 11],
+          "NorthEast": [18, 10],
+          "North": [16, 6],
+          "NorthWest": [13, 10],
+          "West": [10, 11],
+          "SouthWest": [9, 13]
+        }
+      }
+    },
+    "dwebble": {
+      "footOffsetY": 4,
+      "headOffsetY": 0,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 30],
+          "SouthEast": [36, 33],
+          "East": [36, 33],
+          "NorthEast": [32, 31],
+          "North": [31, 29],
+          "NorthWest": [31, 31],
+          "West": [27, 33],
+          "SouthWest": [27, 33]
+        },
+        "Shoot": {
+          "South": [17, 23],
+          "SouthEast": [22, 21],
+          "East": [20, 22],
+          "NorthEast": [19, 19],
+          "North": [14, 18],
+          "NorthWest": [12, 19],
+          "West": [11, 22],
+          "SouthWest": [9, 21]
+        },
+        "Charge": {
+          "South": [12, 15],
+          "SouthEast": [17, 14],
+          "East": [16, 13],
+          "NorthEast": [14, 10],
+          "North": [11, 10],
+          "NorthWest": [9, 10],
+          "West": [7, 13],
+          "SouthWest": [6, 14]
+        }
+      }
+    },
+    "scraggy": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 48],
+          "SouthEast": [55, 47],
+          "East": [58, 32],
+          "NorthEast": [57, 11],
+          "North": [32, 9],
+          "NorthWest": [5, 11],
+          "West": [4, 32],
+          "SouthWest": [7, 47]
+        },
+        "Charge": {
+          "South": [15, 15],
+          "SouthEast": [19, 14],
+          "East": [22, 16],
+          "NorthEast": [21, 11],
+          "North": [15, 9],
+          "NorthWest": [9, 11],
+          "West": [8, 16],
+          "SouthWest": [11, 14]
+        },
+        "Shoot": {
+          "South": [15, 15],
+          "SouthEast": [19, 14],
+          "East": [22, 16],
+          "NorthEast": [21, 11],
+          "North": [15, 9],
+          "NorthWest": [9, 11],
+          "West": [8, 16],
+          "SouthWest": [11, 14]
+        }
+      }
+    },
+    "scrafty": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [33, 33],
+          "SouthEast": [38, 33],
+          "East": [42, 33],
+          "NorthEast": [41, 36],
+          "North": [36, 36],
+          "NorthWest": [30, 36],
+          "West": [29, 33],
+          "SouthWest": [33, 33]
+        },
+        "Shoot": {
+          "South": [20, 12],
+          "SouthEast": [20, 13],
+          "East": [22, 17],
+          "NorthEast": [20, 20],
+          "North": [20, 20],
+          "NorthWest": [19, 20],
+          "West": [17, 17],
+          "SouthWest": [19, 13]
+        },
+        "Charge": {
+          "South": [16, 11],
+          "SouthEast": [18, 13],
+          "East": [21, 13],
+          "NorthEast": [19, 13],
+          "North": [16, 13],
+          "NorthWest": [12, 13],
+          "West": [10, 13],
+          "SouthWest": [13, 13]
+        }
+      }
+    },
+    "sigilyph": {
+      "footOffsetY": 4,
+      "headOffsetY": -20,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 36],
+          "SouthEast": [48, 36],
+          "East": [50, 20],
+          "NorthEast": [47, 12],
+          "North": [35, 16],
+          "NorthWest": [23, 12],
+          "West": [20, 20],
+          "SouthWest": [22, 36]
+        },
+        "Shoot": {
+          "South": [27, 10],
+          "SouthEast": [22, 9],
+          "East": [21, 13],
+          "NorthEast": [19, 20],
+          "North": [27, 27],
+          "NorthWest": [35, 20],
+          "West": [33, 13],
+          "SouthWest": [32, 9]
+        },
+        "Charge": {
+          "South": [15, 17],
+          "SouthEast": [16, 16],
+          "East": [17, 17],
+          "NorthEast": [15, 16],
+          "North": [15, 17],
+          "NorthWest": [15, 16],
+          "West": [13, 17],
+          "SouthWest": [14, 16]
+        }
+      }
+    },
+    "yamask": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 23],
+          "SouthEast": [29, 23],
+          "East": [29, 27],
+          "NorthEast": [30, 31],
+          "North": [31, 31],
+          "NorthWest": [33, 31],
+          "West": [34, 27],
+          "SouthWest": [34, 23]
+        },
+        "Shoot": {
+          "South": [15, 10],
+          "SouthEast": [15, 10],
+          "East": [15, 11],
+          "NorthEast": [16, 14],
+          "North": [15, 14],
+          "NorthWest": [15, 14],
+          "West": [16, 11],
+          "SouthWest": [16, 10]
+        },
+        "Charge": {
+          "South": [11, 12],
+          "SouthEast": [14, 12],
+          "East": [14, 10],
+          "NorthEast": [15, 10],
+          "North": [11, 10],
+          "NorthWest": [8, 10],
+          "West": [9, 10],
+          "SouthWest": [9, 12]
+        }
+      }
+    },
+    "cofagrigus": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 41],
+          "SouthEast": [47, 41],
+          "East": [48, 32],
+          "NorthEast": [46, 19],
+          "North": [35, 19],
+          "NorthWest": [24, 19],
+          "West": [22, 32],
+          "SouthWest": [23, 41]
+        },
+        "Shoot": {
+          "South": [27, 22],
+          "SouthEast": [31, 21],
+          "East": [33, 23],
+          "NorthEast": [31, 20],
+          "North": [27, 22],
+          "NorthWest": [24, 20],
+          "West": [21, 23],
+          "SouthWest": [23, 21]
+        },
+        "Charge": {
+          "South": [19, 15],
+          "SouthEast": [22, 15],
+          "East": [23, 16],
+          "NorthEast": [21, 13],
+          "North": [19, 13],
+          "NorthWest": [17, 13],
+          "West": [16, 16],
+          "SouthWest": [17, 15]
+        }
+      }
+    },
+    "archen": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 45],
+          "SouthEast": [53, 45],
+          "East": [50, 26],
+          "NorthEast": [54, 8],
+          "North": [31, 8],
+          "NorthWest": [7, 6],
+          "West": [13, 26],
+          "SouthWest": [10, 45]
+        },
+        "Shoot": {
+          "South": [19, 9],
+          "SouthEast": [24, 10],
+          "East": [23, 8],
+          "NorthEast": [24, 6],
+          "North": [19, 5],
+          "NorthWest": [15, 6],
+          "West": [16, 8],
+          "SouthWest": [15, 10]
+        },
+        "Charge": {
+          "South": [15, 12],
+          "SouthEast": [23, 12],
+          "East": [24, 10],
+          "NorthEast": [23, 7],
+          "North": [15, 8],
+          "NorthWest": [8, 7],
+          "West": [7, 10],
+          "SouthWest": [8, 12]
+        }
+      }
+    },
+    "archeops": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 43],
+          "SouthEast": [46, 41],
+          "East": [49, 29],
+          "NorthEast": [50, 11],
+          "North": [32, 14],
+          "NorthWest": [13, 11],
+          "West": [14, 29],
+          "SouthWest": [17, 41]
+        },
+        "Shoot": {
+          "South": [24, 6],
+          "SouthEast": [13, 6],
+          "East": [10, 12],
+          "NorthEast": [11, 27],
+          "North": [24, 31],
+          "NorthWest": [36, 27],
+          "West": [37, 12],
+          "SouthWest": [34, 6]
+        },
+        "Charge": {
+          "South": [16, 23],
+          "SouthEast": [20, 22],
+          "East": [23, 23],
+          "NorthEast": [22, 19],
+          "North": [16, 15],
+          "NorthWest": [9, 19],
+          "West": [8, 23],
+          "SouthWest": [11, 22]
+        }
+      }
+    },
+    "trubbish": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 54],
+          "SouthEast": [51, 54],
+          "East": [57, 36],
+          "NorthEast": [50, 17],
+          "North": [32, 17],
+          "NorthWest": [13, 17],
+          "West": [6, 36],
+          "SouthWest": [12, 54]
+        },
+        "Charge": {
+          "South": [16, 20],
+          "SouthEast": [17, 20],
+          "East": [23, 19],
+          "NorthEast": [16, 19],
+          "North": [16, 19],
+          "NorthWest": [15, 19],
+          "West": [8, 19],
+          "SouthWest": [14, 19]
+        },
+        "Shoot": {
+          "South": [16, 20],
+          "SouthEast": [17, 20],
+          "East": [23, 19],
+          "NorthEast": [16, 19],
+          "North": [16, 19],
+          "NorthWest": [15, 19],
+          "West": [8, 19],
+          "SouthWest": [14, 19]
+        }
+      }
+    },
+    "garbodor": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [43, 43],
+          "SouthEast": [50, 43],
+          "East": [53, 39],
+          "NorthEast": [48, 29],
+          "North": [43, 32],
+          "NorthWest": [38, 29],
+          "West": [33, 39],
+          "SouthWest": [36, 43]
+        },
+        "Shoot": {
+          "South": [27, 13],
+          "SouthEast": [27, 12],
+          "East": [30, 16],
+          "NorthEast": [24, 16],
+          "North": [27, 17],
+          "NorthWest": [30, 16],
+          "West": [24, 16],
+          "SouthWest": [27, 12]
+        },
+        "Charge": {
+          "South": [24, 17],
+          "SouthEast": [27, 16],
+          "East": [33, 16],
+          "NorthEast": [26, 12],
+          "North": [23, 12],
+          "NorthWest": [21, 12],
+          "West": [14, 16],
+          "SouthWest": [20, 16]
+        }
+      }
+    },
+    "zorua": {
+      "footOffsetY": 4,
+      "headOffsetY": 2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 52],
+          "SouthEast": [49, 47],
+          "East": [55, 31],
+          "NorthEast": [54, 11],
+          "North": [35, 11],
+          "NorthWest": [17, 11],
+          "West": [16, 31],
+          "SouthWest": [22, 47]
+        },
+        "Shoot": {
+          "South": [15, 12],
+          "SouthEast": [15, 10],
+          "East": [15, 10],
+          "NorthEast": [15, 16],
+          "North": [15, 11],
+          "NorthWest": [16, 16],
+          "West": [16, 10],
+          "SouthWest": [16, 10]
+        },
+        "Charge": {
+          "South": [11, 20],
+          "SouthEast": [15, 19],
+          "East": [16, 17],
+          "NorthEast": [18, 12],
+          "North": [11, 8],
+          "NorthWest": [4, 12],
+          "West": [6, 17],
+          "SouthWest": [7, 19]
+        }
+      }
+    },
+    "zoroark": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 43],
+          "SouthEast": [59, 44],
+          "East": [56, 25],
+          "NorthEast": [55, 12],
+          "North": [33, 15],
+          "NorthWest": [15, 12],
+          "West": [15, 25],
+          "SouthWest": [11, 44]
+        },
+        "Shoot": {
+          "South": [24, 10],
+          "SouthEast": [22, 10],
+          "East": [26, 13],
+          "NorthEast": [23, 18],
+          "North": [23, 16],
+          "NorthWest": [24, 18],
+          "West": [21, 13],
+          "SouthWest": [24, 10]
+        },
+        "Charge": {
+          "South": [23, 18],
+          "SouthEast": [29, 18],
+          "East": [32, 17],
+          "NorthEast": [31, 15],
+          "North": [23, 12],
+          "NorthWest": [15, 15],
+          "West": [14, 17],
+          "SouthWest": [17, 18]
+        }
+      }
+    },
+    "minccino": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [34, 39],
+          "SouthEast": [41, 38],
+          "East": [43, 34],
+          "NorthEast": [41, 27],
+          "North": [36, 30],
+          "NorthWest": [29, 27],
+          "West": [27, 34],
+          "SouthWest": [29, 38]
+        },
+        "Charge": {
+          "South": [15, 19],
+          "SouthEast": [18, 19],
+          "East": [21, 18],
+          "NorthEast": [20, 17],
+          "North": [15, 18],
+          "NorthWest": [11, 17],
+          "West": [10, 18],
+          "SouthWest": [13, 19]
+        }
+      }
+    },
+    "cinccino": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [42, 40],
+          "SouthEast": [50, 40],
+          "East": [47, 36],
+          "NorthEast": [46, 29],
+          "North": [35, 32],
+          "NorthWest": [27, 30],
+          "West": [33, 36],
+          "SouthWest": [36, 39]
+        },
+        "Shoot": {
+          "South": [19, 15],
+          "SouthEast": [18, 14],
+          "East": [20, 18],
+          "NorthEast": [20, 19],
+          "North": [19, 19],
+          "NorthWest": [19, 19],
+          "West": [19, 18],
+          "SouthWest": [21, 14]
+        },
+        "Charge": {
+          "South": [15, 17],
+          "SouthEast": [20, 16],
+          "East": [21, 17],
+          "NorthEast": [20, 15],
+          "North": [15, 15],
+          "NorthWest": [11, 15],
+          "West": [10, 17],
+          "SouthWest": [11, 16]
+        }
+      }
+    },
+    "gothita": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 42],
+          "SouthEast": [37, 42],
+          "East": [40, 36],
+          "NorthEast": [36, 29],
+          "North": [30, 32],
+          "NorthWest": [27, 29],
+          "West": [23, 36],
+          "SouthWest": [26, 42]
+        },
+        "Shoot": {
+          "South": [11, 14],
+          "SouthEast": [14, 14],
+          "East": [16, 13],
+          "NorthEast": [12, 12],
+          "North": [11, 12],
+          "NorthWest": [11, 12],
+          "West": [7, 13],
+          "SouthWest": [9, 14]
+        },
+        "Charge": {
+          "South": [11, 16],
+          "SouthEast": [14, 15],
+          "East": [16, 14],
+          "NorthEast": [12, 15],
+          "North": [11, 15],
+          "NorthWest": [11, 15],
+          "West": [7, 14],
+          "SouthWest": [9, 15]
+        }
+      }
+    },
+    "gothorita": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [44, 40],
+          "SouthEast": [52, 39],
+          "East": [52, 34],
+          "NorthEast": [56, 25],
+          "North": [44, 29],
+          "NorthWest": [31, 25],
+          "West": [35, 34],
+          "SouthWest": [35, 39]
+        },
+        "Charge": {
+          "South": [16, 22],
+          "SouthEast": [17, 22],
+          "East": [18, 20],
+          "NorthEast": [21, 20],
+          "North": [16, 21],
+          "NorthWest": [10, 20],
+          "West": [13, 20],
+          "SouthWest": [14, 22]
+        },
+        "Shoot": {
+          "South": [16, 22],
+          "SouthEast": [17, 22],
+          "East": [18, 20],
+          "NorthEast": [21, 20],
+          "North": [16, 21],
+          "NorthWest": [10, 20],
+          "West": [13, 20],
+          "SouthWest": [14, 22]
+        }
+      }
+    },
+    "gothitelle": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 36],
+          "SouthEast": [42, 36],
+          "East": [44, 32],
+          "NorthEast": [43, 23],
+          "North": [35, 27],
+          "NorthWest": [28, 23],
+          "West": [27, 32],
+          "SouthWest": [29, 36]
+        },
+        "Charge": {
+          "South": [11, 16],
+          "SouthEast": [14, 15],
+          "East": [16, 15],
+          "NorthEast": [14, 14],
+          "North": [11, 15],
+          "NorthWest": [9, 14],
+          "West": [6, 15],
+          "SouthWest": [8, 15]
+        },
+        "Shoot": {
+          "South": [11, 16],
+          "SouthEast": [14, 15],
+          "East": [16, 15],
+          "NorthEast": [14, 14],
+          "North": [11, 15],
+          "NorthWest": [9, 14],
+          "West": [6, 15],
+          "SouthWest": [8, 15]
+        }
+      }
+    },
+    "solosis": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 32],
+          "SouthEast": [43, 31],
+          "East": [45, 26],
+          "NorthEast": [46, 17],
+          "North": [35, 18],
+          "NorthWest": [25, 17],
+          "West": [26, 26],
+          "SouthWest": [28, 31]
+        },
+        "Charge": {
+          "South": [11, 11],
+          "SouthEast": [12, 10],
+          "East": [15, 10],
+          "NorthEast": [12, 7],
+          "North": [11, 7],
+          "NorthWest": [9, 7],
+          "West": [7, 10],
+          "SouthWest": [10, 10]
+        },
+        "Shoot": {
+          "South": [11, 11],
+          "SouthEast": [12, 10],
+          "East": [15, 10],
+          "NorthEast": [12, 7],
+          "North": [11, 7],
+          "NorthWest": [9, 7],
+          "West": [7, 10],
+          "SouthWest": [10, 10]
+        }
+      }
+    },
+    "duosion": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 34],
+          "SouthEast": [43, 34],
+          "East": [45, 30],
+          "NorthEast": [44, 25],
+          "North": [36, 24],
+          "NorthWest": [27, 25],
+          "West": [26, 30],
+          "SouthWest": [28, 34]
+        },
+        "Shoot": {
+          "South": [20, 28],
+          "SouthEast": [26, 28],
+          "East": [28, 25],
+          "NorthEast": [26, 20],
+          "North": [20, 20],
+          "NorthWest": [13, 20],
+          "West": [11, 25],
+          "SouthWest": [13, 28]
+        },
+        "Charge": {
+          "South": [12, 13],
+          "SouthEast": [15, 14],
+          "East": [16, 15],
+          "NorthEast": [15, 12],
+          "North": [12, 12],
+          "NorthWest": [9, 12],
+          "West": [8, 15],
+          "SouthWest": [9, 14]
+        }
+      }
+    },
+    "reuniclus": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [51, 52],
+          "SouthEast": [67, 57],
+          "East": [74, 41],
+          "NorthEast": [62, 25],
+          "North": [51, 22],
+          "NorthWest": [41, 25],
+          "West": [29, 41],
+          "SouthWest": [36, 57]
+        },
+        "Shoot": {
+          "South": [27, 17],
+          "SouthEast": [27, 18],
+          "East": [28, 20],
+          "NorthEast": [22, 24],
+          "North": [27, 23],
+          "NorthWest": [33, 24],
+          "West": [27, 20],
+          "SouthWest": [28, 18]
+        },
+        "Charge": {
+          "South": [19, 18],
+          "SouthEast": [23, 18],
+          "East": [24, 17],
+          "NorthEast": [19, 16],
+          "North": [19, 15],
+          "NorthWest": [20, 16],
+          "West": [15, 17],
+          "SouthWest": [16, 18]
+        }
+      }
+    },
+    "ducklett": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 42],
+          "SouthEast": [43, 39],
+          "East": [43, 32],
+          "NorthEast": [42, 29],
+          "North": [32, 30],
+          "NorthWest": [21, 29],
+          "West": [20, 32],
+          "SouthWest": [21, 38]
+        },
+        "Shoot": {
+          "South": [16, 17],
+          "SouthEast": [21, 15],
+          "East": [24, 15],
+          "NorthEast": [22, 13],
+          "North": [16, 11],
+          "NorthWest": [9, 12],
+          "West": [7, 15],
+          "SouthWest": [10, 15]
+        },
+        "Charge": {
+          "South": [16, 12],
+          "SouthEast": [20, 12],
+          "East": [22, 12],
+          "NorthEast": [22, 9],
+          "North": [16, 8],
+          "NorthWest": [9, 9],
+          "West": [9, 12],
+          "SouthWest": [11, 12]
+        }
+      }
+    },
+    "swanna": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 54],
+          "SouthEast": [58, 41],
+          "East": [62, 35],
+          "NorthEast": [56, 32],
+          "North": [40, 33],
+          "NorthWest": [22, 32],
+          "West": [17, 35],
+          "SouthWest": [21, 41]
+        },
+        "Shoot": {
+          "South": [24, 25],
+          "SouthEast": [37, 20],
+          "East": [44, 17],
+          "NorthEast": [37, 13],
+          "North": [24, 13],
+          "NorthWest": [10, 12],
+          "West": [3, 17],
+          "SouthWest": [10, 20]
+        },
+        "Charge": {
+          "South": [16, 14],
+          "SouthEast": [24, 10],
+          "East": [25, 8],
+          "NorthEast": [23, 7],
+          "North": [16, 7],
+          "NorthWest": [8, 7],
+          "West": [6, 8],
+          "SouthWest": [7, 10]
+        }
+      }
+    },
+    "vanillite": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 34],
+          "SouthEast": [38, 30],
+          "East": [40, 33],
+          "NorthEast": [38, 31],
+          "North": [36, 34],
+          "NorthWest": [33, 31],
+          "West": [31, 33],
+          "SouthWest": [33, 30]
+        },
+        "Shoot": {
+          "South": [40, 49],
+          "SouthEast": [47, 48],
+          "East": [48, 42],
+          "NorthEast": [45, 37],
+          "North": [40, 39],
+          "NorthWest": [34, 37],
+          "West": [31, 42],
+          "SouthWest": [32, 48]
+        },
+        "Charge": {
+          "South": [12, 14],
+          "SouthEast": [14, 13],
+          "East": [16, 13],
+          "NorthEast": [14, 13],
+          "North": [12, 14],
+          "NorthWest": [9, 13],
+          "West": [7, 13],
+          "SouthWest": [9, 13]
+        }
+      }
+    },
+    "vanillish": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 23],
+          "SouthEast": [28, 25],
+          "East": [27, 29],
+          "NorthEast": [28, 34],
+          "North": [32, 33],
+          "NorthWest": [36, 34],
+          "West": [37, 29],
+          "SouthWest": [36, 25]
+        },
+        "Shoot": {
+          "South": [15, 21],
+          "SouthEast": [10, 24],
+          "East": [11, 27],
+          "NorthEast": [13, 28],
+          "North": [15, 30],
+          "NorthWest": [19, 28],
+          "West": [21, 27],
+          "SouthWest": [22, 24]
+        },
+        "Charge": {
+          "South": [12, 22],
+          "SouthEast": [12, 23],
+          "East": [11, 22],
+          "NorthEast": [14, 21],
+          "North": [12, 21],
+          "NorthWest": [9, 21],
+          "West": [12, 22],
+          "SouthWest": [11, 23]
+        }
+      }
+    },
+    "vanilluxe": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 37],
+          "SouthEast": [38, 39],
+          "East": [43, 35],
+          "NorthEast": [45, 28],
+          "North": [41, 29],
+          "NorthWest": [35, 25],
+          "West": [27, 31],
+          "SouthWest": [26, 36]
+        },
+        "Shoot": {
+          "South": [15, 15],
+          "SouthEast": [12, 18],
+          "East": [19, 19],
+          "NorthEast": [16, 28],
+          "North": [25, 29],
+          "NorthWest": [32, 24],
+          "West": [21, 14],
+          "SouthWest": [20, 15]
+        },
+        "Charge": {
+          "South": [11, 18],
+          "SouthEast": [16, 18],
+          "East": [22, 17],
+          "NorthEast": [21, 15],
+          "North": [21, 14],
+          "NorthWest": [19, 11],
+          "West": [7, 15],
+          "SouthWest": [8, 14]
+        }
+      }
+    },
+    "deerling": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 45],
+          "SouthEast": [47, 37],
+          "East": [44, 31],
+          "NorthEast": [48, 14],
+          "North": [31, 11],
+          "NorthWest": [15, 14],
+          "West": [19, 31],
+          "SouthWest": [16, 37]
+        },
+        "Shoot": {
+          "South": [23, 13],
+          "SouthEast": [27, 15],
+          "East": [27, 16],
+          "NorthEast": [24, 18],
+          "North": [23, 17],
+          "NorthWest": [23, 18],
+          "West": [20, 16],
+          "SouthWest": [20, 15]
+        },
+        "Charge": {
+          "South": [11, 21],
+          "SouthEast": [15, 21],
+          "East": [19, 20],
+          "NorthEast": [21, 16],
+          "North": [11, 14],
+          "NorthWest": [2, 16],
+          "West": [4, 20],
+          "SouthWest": [8, 21]
+        }
+      }
+    },
+    "sawsbuck": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [39, 42],
+          "SouthEast": [50, 36],
+          "East": [52, 31],
+          "NorthEast": [49, 25],
+          "North": [39, 26],
+          "NorthWest": [30, 25],
+          "West": [27, 31],
+          "SouthWest": [29, 36]
+        },
+        "Shoot": {
+          "South": [19, 21],
+          "SouthEast": [22, 17],
+          "East": [19, 20],
+          "NorthEast": [21, 23],
+          "North": [19, 19],
+          "NorthWest": [18, 23],
+          "West": [20, 20],
+          "SouthWest": [17, 17]
+        },
+        "Charge": {
+          "South": [15, 27],
+          "SouthEast": [24, 26],
+          "East": [27, 23],
+          "NorthEast": [23, 21],
+          "North": [15, 16],
+          "NorthWest": [8, 21],
+          "West": [4, 23],
+          "SouthWest": [7, 26]
+        }
+      }
+    },
+    "emolga": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 31],
+          "SouthEast": [46, 31],
+          "East": [41, 27],
+          "NorthEast": [44, 20],
+          "North": [36, 19],
+          "NorthWest": [27, 20],
+          "West": [30, 27],
+          "SouthWest": [25, 31]
+        },
+        "Shoot": {
+          "South": [19, 14],
+          "SouthEast": [19, 13],
+          "East": [21, 19],
+          "NorthEast": [21, 18],
+          "North": [19, 18],
+          "NorthWest": [18, 18],
+          "West": [18, 19],
+          "SouthWest": [20, 13]
+        },
+        "Charge": {
+          "South": [15, 11],
+          "SouthEast": [20, 12],
+          "East": [19, 16],
+          "NorthEast": [20, 13],
+          "North": [15, 10],
+          "NorthWest": [11, 13],
+          "West": [12, 16],
+          "SouthWest": [11, 12]
+        }
+      }
+    },
+    "karrablast": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 41],
+          "SouthEast": [39, 42],
+          "East": [42, 38],
+          "NorthEast": [41, 33],
+          "North": [32, 33],
+          "NorthWest": [23, 34],
+          "West": [22, 39],
+          "SouthWest": [25, 42]
+        },
+        "Shoot": {
+          "South": [12, 16],
+          "SouthEast": [14, 16],
+          "East": [17, 17],
+          "NorthEast": [17, 18],
+          "North": [12, 16],
+          "NorthWest": [7, 18],
+          "West": [7, 17],
+          "SouthWest": [10, 16]
+        },
+        "Charge": {
+          "South": [12, 16],
+          "SouthEast": [14, 17],
+          "East": [17, 17],
+          "NorthEast": [16, 18],
+          "North": [12, 15],
+          "NorthWest": [8, 18],
+          "West": [7, 17],
+          "SouthWest": [10, 17]
+        }
+      }
+    },
+    "escavalier": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 39],
+          "SouthEast": [39, 39],
+          "East": [39, 31],
+          "NorthEast": [38, 27],
+          "North": [31, 24],
+          "NorthWest": [25, 27],
+          "West": [24, 31],
+          "SouthWest": [24, 39]
+        },
+        "Shoot": {
+          "South": [19, 19],
+          "SouthEast": [15, 19],
+          "East": [16, 23],
+          "NorthEast": [14, 27],
+          "North": [19, 24],
+          "NorthWest": [25, 27],
+          "West": [23, 23],
+          "SouthWest": [24, 19]
+        },
+        "Charge": {
+          "South": [15, 28],
+          "SouthEast": [14, 20],
+          "East": [16, 17],
+          "NorthEast": [14, 19],
+          "North": [15, 16],
+          "NorthWest": [17, 19],
+          "West": [15, 17],
+          "SouthWest": [17, 20]
+        }
+      }
+    },
+    "foongus": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 40],
+          "SouthEast": [37, 39],
+          "East": [37, 34],
+          "NorthEast": [37, 28],
+          "North": [32, 30],
+          "NorthWest": [26, 29],
+          "West": [26, 34],
+          "SouthWest": [25, 39]
+        },
+        "Shoot": {
+          "South": [15, 11],
+          "SouthEast": [13, 11],
+          "East": [14, 14],
+          "NorthEast": [13, 18],
+          "North": [16, 21],
+          "NorthWest": [18, 18],
+          "West": [17, 14],
+          "SouthWest": [18, 11]
+        },
+        "Charge": {
+          "South": [11, 13],
+          "SouthEast": [13, 12],
+          "East": [14, 12],
+          "NorthEast": [14, 11],
+          "North": [11, 9],
+          "NorthWest": [9, 11],
+          "West": [9, 12],
+          "SouthWest": [10, 12]
+        }
+      }
+    },
+    "jellicent": { "footOffsetY": 4, "headOffsetY": -9, "shadowSize": 1, "attackHeads": {} },
+    "alomomola": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 43],
+          "SouthEast": [44, 43],
+          "East": [44, 39],
+          "NorthEast": [45, 32],
+          "North": [35, 32],
+          "NorthWest": [26, 32],
+          "West": [27, 39],
+          "SouthWest": [27, 43]
+        },
+        "Shoot": {
+          "South": [15, 23],
+          "SouthEast": [16, 19],
+          "East": [17, 22],
+          "NorthEast": [17, 24],
+          "North": [15, 21],
+          "NorthWest": [14, 24],
+          "West": [14, 22],
+          "SouthWest": [15, 19]
+        },
+        "Charge": {
+          "South": [11, 17],
+          "SouthEast": [17, 18],
+          "East": [17, 17],
+          "NorthEast": [16, 17],
+          "North": [11, 16],
+          "NorthWest": [7, 17],
+          "West": [6, 17],
+          "SouthWest": [6, 18]
+        }
+      }
+    },
+    "joltik": {
+      "footOffsetY": 4,
+      "headOffsetY": 4,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [27, 29],
+          "SouthEast": [37, 31],
+          "East": [41, 23],
+          "NorthEast": [36, 18],
+          "North": [27, 17],
+          "NorthWest": [19, 18],
+          "West": [14, 23],
+          "SouthWest": [18, 31]
+        },
+        "Shoot": {
+          "South": [14, 23],
+          "SouthEast": [23, 23],
+          "East": [27, 19],
+          "NorthEast": [26, 13],
+          "North": [14, 11],
+          "NorthWest": [5, 13],
+          "West": [4, 19],
+          "SouthWest": [8, 23]
+        },
+        "Charge": {
+          "South": [11, 11],
+          "SouthEast": [14, 13],
+          "East": [18, 11],
+          "NorthEast": [17, 8],
+          "North": [11, 7],
+          "NorthWest": [6, 8],
+          "West": [5, 11],
+          "SouthWest": [9, 13]
+        }
+      }
+    },
+    "galvantula": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [34, 29],
+          "SouthEast": [39, 28],
+          "East": [36, 24],
+          "NorthEast": [40, 21],
+          "North": [34, 23],
+          "NorthWest": [30, 21],
+          "West": [34, 24],
+          "SouthWest": [31, 28]
+        },
+        "Shoot": {
+          "South": [25, 18],
+          "SouthEast": [34, 17],
+          "East": [31, 16],
+          "NorthEast": [34, 12],
+          "North": [25, 13],
+          "NorthWest": [20, 12],
+          "West": [23, 16],
+          "SouthWest": [20, 17]
+        },
+        "Charge": {
+          "South": [18, 9],
+          "SouthEast": [21, 9],
+          "East": [18, 10],
+          "NorthEast": [22, 10],
+          "North": [18, 14],
+          "NorthWest": [16, 10],
+          "West": [20, 10],
+          "SouthWest": [17, 9]
+        }
+      }
+    },
+    "ferroseed": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [34, 55],
+          "SouthEast": [57, 52],
+          "East": [63, 38],
+          "NorthEast": [61, 17],
+          "North": [35, 15],
+          "NorthWest": [10, 17],
+          "West": [8, 39],
+          "SouthWest": [13, 52]
+        },
+        "Charge": {
+          "South": [11, 20],
+          "SouthEast": [17, 18],
+          "East": [15, 19],
+          "NorthEast": [16, 12],
+          "North": [11, 11],
+          "NorthWest": [7, 11],
+          "West": [8, 19],
+          "SouthWest": [6, 19]
+        },
+        "Shoot": {
+          "South": [11, 20],
+          "SouthEast": [17, 18],
+          "East": [15, 19],
+          "NorthEast": [16, 12],
+          "North": [11, 11],
+          "NorthWest": [7, 11],
+          "West": [8, 19],
+          "SouthWest": [6, 19]
+        }
+      }
+    },
+    "ferrothorn": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 36],
+          "SouthEast": [48, 36],
+          "East": [45, 22],
+          "NorthEast": [49, 11],
+          "North": [31, 12],
+          "NorthWest": [13, 11],
+          "West": [17, 22],
+          "SouthWest": [14, 36]
+        },
+        "Shoot": {
+          "South": [19, 14],
+          "SouthEast": [21, 14],
+          "East": [23, 14],
+          "NorthEast": [23, 12],
+          "North": [19, 10],
+          "NorthWest": [15, 12],
+          "West": [15, 14],
+          "SouthWest": [17, 14]
+        },
+        "Charge": {
+          "South": [19, 11],
+          "SouthEast": [25, 11],
+          "East": [25, 10],
+          "NorthEast": [26, 9],
+          "North": [19, 10],
+          "NorthWest": [12, 9],
+          "West": [13, 10],
+          "SouthWest": [13, 11]
+        }
+      }
+    },
+    "klink": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [30, 37],
+          "SouthEast": [36, 39],
+          "East": [41, 35],
+          "NorthEast": [44, 30],
+          "North": [41, 29],
+          "NorthWest": [34, 26],
+          "West": [30, 29],
+          "SouthWest": [26, 34]
+        },
+        "Charge": {
+          "South": [10, 17],
+          "SouthEast": [12, 19],
+          "East": [17, 19],
+          "NorthEast": [18, 19],
+          "North": [21, 17],
+          "NorthWest": [20, 15],
+          "West": [14, 13],
+          "SouthWest": [10, 14]
+        }
+      }
+    },
+    "klang": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [34, 41],
+          "SouthEast": [40, 44],
+          "East": [45, 39],
+          "NorthEast": [46, 34],
+          "North": [45, 33],
+          "NorthWest": [38, 30],
+          "West": [34, 35],
+          "SouthWest": [30, 38]
+        },
+        "Charge": {
+          "South": [18, 17],
+          "SouthEast": [20, 19],
+          "East": [25, 19],
+          "NorthEast": [24, 19],
+          "North": [29, 17],
+          "NorthWest": [28, 15],
+          "West": [22, 15],
+          "SouthWest": [18, 14]
+        }
+      }
+    },
+    "klinklang": {
+      "footOffsetY": 4,
+      "headOffsetY": -14,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [42, 41],
+          "SouthEast": [48, 44],
+          "East": [53, 39],
+          "NorthEast": [57, 34],
+          "North": [55, 33],
+          "NorthWest": [48, 30],
+          "West": [42, 33],
+          "SouthWest": [38, 38]
+        },
+        "Charge": {
+          "South": [22, 17],
+          "SouthEast": [24, 19],
+          "East": [29, 19],
+          "NorthEast": [31, 19],
+          "North": [35, 17],
+          "NorthWest": [34, 15],
+          "West": [26, 13],
+          "SouthWest": [22, 14]
+        }
+      }
+    },
+    "tynamo": {
+      "footOffsetY": 4,
+      "headOffsetY": 1,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 44],
+          "SouthEast": [47, 42],
+          "East": [51, 26],
+          "NorthEast": [49, 12],
+          "North": [32, 9],
+          "NorthWest": [14, 12],
+          "West": [12, 26],
+          "SouthWest": [16, 42]
+        },
+        "Charge": {
+          "South": [16, 21],
+          "SouthEast": [22, 20],
+          "East": [25, 13],
+          "NorthEast": [22, 8],
+          "North": [16, 8],
+          "NorthWest": [9, 8],
+          "West": [6, 13],
+          "SouthWest": [9, 20]
+        },
+        "Shoot": {
+          "South": [16, 21],
+          "SouthEast": [22, 20],
+          "East": [25, 13],
+          "NorthEast": [22, 8],
+          "North": [16, 8],
+          "NorthWest": [9, 8],
+          "West": [6, 13],
+          "SouthWest": [9, 20]
+        }
+      }
+    },
+    "eelektrik": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 41],
+          "SouthEast": [49, 44],
+          "East": [50, 32],
+          "NorthEast": [50, 23],
+          "North": [35, 19],
+          "NorthWest": [21, 23],
+          "West": [22, 32],
+          "SouthWest": [22, 44]
+        },
+        "Shoot": {
+          "South": [23, 13],
+          "SouthEast": [24, 5],
+          "East": [28, 8],
+          "NorthEast": [26, 10],
+          "North": [23, 13],
+          "NorthWest": [21, 10],
+          "West": [19, 8],
+          "SouthWest": [23, 5]
+        },
+        "Charge": {
+          "South": [15, 19],
+          "SouthEast": [22, 17],
+          "East": [28, 13],
+          "NorthEast": [24, 10],
+          "North": [15, 8],
+          "NorthWest": [7, 10],
+          "West": [4, 13],
+          "SouthWest": [9, 17]
+        }
+      }
+    },
+    "eelektross": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 43],
+          "SouthEast": [51, 38],
+          "East": [53, 30],
+          "NorthEast": [52, 18],
+          "North": [35, 13],
+          "NorthWest": [20, 18],
+          "West": [19, 30],
+          "SouthWest": [21, 38]
+        },
+        "Shoot": {
+          "South": [24, 11],
+          "SouthEast": [28, 14],
+          "East": [28, 15],
+          "NorthEast": [27, 16],
+          "North": [24, 12],
+          "NorthWest": [20, 16],
+          "West": [19, 15],
+          "SouthWest": [19, 14]
+        },
+        "Charge": {
+          "South": [20, 10],
+          "SouthEast": [27, 13],
+          "East": [27, 11],
+          "NorthEast": [26, 9],
+          "North": [20, 5],
+          "NorthWest": [13, 9],
+          "West": [12, 11],
+          "SouthWest": [12, 13]
+        }
+      }
+    },
+    "elgyem": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 29],
+          "SouthEast": [29, 29],
+          "East": [29, 34],
+          "NorthEast": [30, 38],
+          "North": [32, 37],
+          "NorthWest": [33, 38],
+          "West": [33, 34],
+          "SouthWest": [33, 29]
+        },
+        "Shoot": {
+          "South": [12, 22],
+          "SouthEast": [15, 20],
+          "East": [15, 21],
+          "NorthEast": [15, 20],
+          "North": [12, 18],
+          "NorthWest": [9, 20],
+          "West": [9, 21],
+          "SouthWest": [9, 20]
+        },
+        "Charge": {
+          "South": [12, 18],
+          "SouthEast": [16, 16],
+          "East": [14, 17],
+          "NorthEast": [15, 16],
+          "North": [12, 14],
+          "NorthWest": [9, 16],
+          "West": [9, 17],
+          "SouthWest": [9, 16]
+        }
+      }
+    },
+    "beheeyem": {
+      "footOffsetY": 4,
+      "headOffsetY": -13,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 32],
+          "SouthEast": [42, 31],
+          "East": [44, 25],
+          "NorthEast": [41, 23],
+          "North": [35, 24],
+          "NorthWest": [29, 23],
+          "West": [26, 25],
+          "SouthWest": [29, 31]
+        },
+        "Shoot": {
+          "South": [15, 14],
+          "SouthEast": [16, 15],
+          "East": [18, 14],
+          "NorthEast": [13, 19],
+          "North": [15, 18],
+          "NorthWest": [17, 19],
+          "West": [12, 14],
+          "SouthWest": [15, 14]
+        },
+        "Charge": {
+          "South": [15, 17],
+          "SouthEast": [18, 17],
+          "East": [21, 14],
+          "NorthEast": [17, 16],
+          "North": [15, 15],
+          "NorthWest": [14, 16],
+          "West": [9, 14],
+          "SouthWest": [12, 17]
+        }
+      }
+    },
+    "litwick": {
+      "footOffsetY": 4,
+      "headOffsetY": 2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 46],
+          "SouthEast": [38, 46],
+          "East": [40, 41],
+          "NorthEast": [39, 33],
+          "North": [32, 32],
+          "NorthWest": [24, 34],
+          "West": [24, 42],
+          "SouthWest": [25, 46]
+        },
+        "Charge": {
+          "South": [12, 23],
+          "SouthEast": [14, 23],
+          "East": [15, 22],
+          "NorthEast": [17, 21],
+          "North": [12, 19],
+          "NorthWest": [7, 20],
+          "West": [7, 22],
+          "SouthWest": [10, 23]
+        },
+        "Shoot": {
+          "South": [12, 23],
+          "SouthEast": [14, 23],
+          "East": [15, 22],
+          "NorthEast": [17, 21],
+          "North": [12, 19],
+          "NorthWest": [7, 20],
+          "West": [7, 22],
+          "SouthWest": [10, 23]
+        }
+      }
+    },
+    "lampent": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 51],
+          "SouthEast": [51, 51],
+          "East": [53, 34],
+          "NorthEast": [51, 18],
+          "North": [32, 18],
+          "NorthWest": [13, 18],
+          "West": [11, 34],
+          "SouthWest": [13, 51]
+        },
+        "Shoot": {
+          "South": [19, 18],
+          "SouthEast": [15, 19],
+          "East": [16, 23],
+          "NorthEast": [15, 25],
+          "North": [19, 25],
+          "NorthWest": [25, 25],
+          "West": [24, 23],
+          "SouthWest": [25, 19]
+        },
+        "Charge": {
+          "South": [16, 18],
+          "SouthEast": [16, 18],
+          "East": [16, 18],
+          "NorthEast": [16, 18],
+          "North": [16, 18],
+          "NorthWest": [16, 18],
+          "West": [16, 18],
+          "SouthWest": [16, 18]
+        }
+      }
+    },
+    "chandelure": {
+      "footOffsetY": 4,
+      "headOffsetY": 0,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 34],
+          "SouthEast": [38, 34],
+          "East": [40, 38],
+          "NorthEast": [36, 44],
+          "North": [40, 43],
+          "NorthWest": [44, 44],
+          "West": [40, 38],
+          "SouthWest": [42, 34]
+        },
+        "Shoot": {
+          "South": [23, 24],
+          "SouthEast": [21, 25],
+          "East": [25, 28],
+          "NorthEast": [21, 28],
+          "North": [23, 29],
+          "NorthWest": [27, 28],
+          "West": [23, 28],
+          "SouthWest": [27, 25]
+        },
+        "Charge": {
+          "South": [20, 26],
+          "SouthEast": [23, 25],
+          "East": [25, 24],
+          "NorthEast": [22, 20],
+          "North": [20, 21],
+          "NorthWest": [17, 20],
+          "West": [14, 24],
+          "SouthWest": [16, 25]
+        }
+      }
+    },
+    "axew": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 44],
+          "SouthEast": [43, 42],
+          "East": [45, 38],
+          "NorthEast": [45, 30],
+          "North": [32, 30],
+          "NorthWest": [18, 30],
+          "West": [18, 38],
+          "SouthWest": [20, 42]
+        },
+        "Shoot": {
+          "South": [16, 13],
+          "SouthEast": [17, 8],
+          "East": [20, 10],
+          "NorthEast": [18, 11],
+          "North": [16, 10],
+          "NorthWest": [13, 11],
+          "West": [11, 10],
+          "SouthWest": [15, 8]
+        },
+        "Charge": {
+          "South": [14, 18],
+          "SouthEast": [22, 17],
+          "East": [24, 18],
+          "NorthEast": [23, 15],
+          "North": [16, 15],
+          "NorthWest": [8, 15],
+          "West": [7, 18],
+          "SouthWest": [9, 17]
+        }
+      }
+    },
+    "fraxure": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 40],
+          "SouthEast": [45, 36],
+          "East": [49, 31],
+          "NorthEast": [48, 22],
+          "North": [35, 24],
+          "NorthWest": [23, 22],
+          "West": [22, 31],
+          "SouthWest": [26, 36]
+        },
+        "Shoot": {
+          "South": [24, 9],
+          "SouthEast": [21, 11],
+          "East": [25, 13],
+          "NorthEast": [24, 17],
+          "North": [24, 17],
+          "NorthWest": [23, 17],
+          "West": [22, 13],
+          "SouthWest": [26, 11]
+        },
+        "Charge": {
+          "South": [20, 17],
+          "SouthEast": [25, 14],
+          "East": [27, 14],
+          "NorthEast": [25, 11],
+          "North": [20, 11],
+          "NorthWest": [12, 11],
+          "West": [12, 14],
+          "SouthWest": [14, 14]
+        }
+      }
+    },
+    "haxorus": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 42],
+          "SouthEast": [46, 41],
+          "East": [48, 37],
+          "NorthEast": [51, 31],
+          "North": [35, 27],
+          "NorthWest": [20, 31],
+          "West": [23, 37],
+          "SouthWest": [25, 41]
+        },
+        "Shoot": {
+          "South": [19, 19],
+          "SouthEast": [24, 18],
+          "East": [27, 19],
+          "NorthEast": [25, 21],
+          "North": [19, 17],
+          "NorthWest": [14, 21],
+          "West": [12, 19],
+          "SouthWest": [15, 18]
+        },
+        "Charge": {
+          "South": [19, 19],
+          "SouthEast": [27, 18],
+          "East": [28, 16],
+          "NorthEast": [28, 15],
+          "North": [19, 11],
+          "NorthWest": [11, 15],
+          "West": [11, 16],
+          "SouthWest": [12, 18]
+        }
+      }
+    },
+    "cubchoo": {
+      "footOffsetY": 4,
+      "headOffsetY": -4,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 39],
+          "SouthEast": [41, 39],
+          "East": [43, 34],
+          "NorthEast": [41, 27],
+          "North": [32, 31],
+          "NorthWest": [22, 27],
+          "West": [20, 34],
+          "SouthWest": [22, 39]
+        },
+        "Shoot": {
+          "South": [16, 19],
+          "SouthEast": [19, 18],
+          "East": [21, 19],
+          "NorthEast": [19, 22],
+          "North": [16, 23],
+          "NorthWest": [12, 22],
+          "West": [10, 19],
+          "SouthWest": [12, 18]
+        },
+        "Charge": {
+          "South": [12, 18],
+          "SouthEast": [18, 17],
+          "East": [20, 15],
+          "NorthEast": [18, 15],
+          "North": [12, 16],
+          "NorthWest": [5, 15],
+          "West": [3, 15],
+          "SouthWest": [5, 17]
+        }
+      }
+    },
+    "beartic": {
+      "footOffsetY": 4,
+      "headOffsetY": -15,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 33],
+          "SouthEast": [50, 33],
+          "East": [51, 27],
+          "NorthEast": [50, 20],
+          "North": [40, 20],
+          "NorthWest": [29, 20],
+          "West": [28, 27],
+          "SouthWest": [29, 33]
+        },
+        "Shoot": {
+          "South": [24, 6],
+          "SouthEast": [22, 7],
+          "East": [23, 12],
+          "NorthEast": [22, 17],
+          "North": [24, 17],
+          "NorthWest": [25, 17],
+          "West": [24, 12],
+          "SouthWest": [25, 7]
+        },
+        "Charge": {
+          "South": [20, 13],
+          "SouthEast": [26, 13],
+          "East": [27, 11],
+          "NorthEast": [25, 9],
+          "North": [20, 7],
+          "NorthWest": [14, 9],
+          "West": [12, 11],
+          "SouthWest": [13, 13]
+        }
+      }
+    },
+    "cryogonal": {
+      "footOffsetY": 4,
+      "headOffsetY": -4,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 34],
+          "SouthEast": [37, 34],
+          "East": [37, 34],
+          "NorthEast": [36, 32],
+          "North": [36, 32],
+          "NorthWest": [35, 32],
+          "West": [34, 34],
+          "SouthWest": [34, 34]
+        },
+        "Shoot": {
+          "South": [15, 15],
+          "SouthEast": [10, 17],
+          "East": [13, 21],
+          "NorthEast": [10, 22],
+          "North": [15, 25],
+          "NorthWest": [21, 22],
+          "West": [18, 21],
+          "SouthWest": [21, 17]
+        },
+        "Charge": {
+          "South": [12, 16],
+          "SouthEast": [13, 16],
+          "East": [14, 16],
+          "NorthEast": [12, 15],
+          "North": [12, 16],
+          "NorthWest": [11, 15],
+          "West": [9, 16],
+          "SouthWest": [10, 16]
+        }
+      }
+    },
+    "accelgor": {
+      "footOffsetY": 4,
+      "headOffsetY": -8,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 49],
+          "SouthEast": [52, 47],
+          "East": [53, 28],
+          "NorthEast": [51, 9],
+          "North": [32, 9],
+          "NorthWest": [12, 9],
+          "West": [10, 28],
+          "SouthWest": [11, 47]
+        },
+        "Shoot": {
+          "South": [20, 22],
+          "SouthEast": [26, 19],
+          "East": [27, 16],
+          "NorthEast": [25, 13],
+          "North": [20, 14],
+          "NorthWest": [14, 13],
+          "West": [12, 16],
+          "SouthWest": [13, 19]
+        },
+        "Charge": {
+          "South": [15, 14],
+          "SouthEast": [17, 13],
+          "East": [19, 12],
+          "NorthEast": [18, 11],
+          "North": [17, 10],
+          "NorthWest": [15, 9],
+          "West": [12, 10],
+          "SouthWest": [12, 11]
+        }
+      }
+    },
+    "stunfisk": { "footOffsetY": 4, "headOffsetY": 1, "shadowSize": 1, "attackHeads": {} },
+    "mienfoo": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 30],
+          "SouthEast": [37, 28],
+          "East": [41, 31],
+          "NorthEast": [34, 30],
+          "North": [31, 32],
+          "NorthWest": [37, 30],
+          "West": [30, 31],
+          "SouthWest": [34, 28]
+        },
+        "Charge": {
+          "South": [11, 18],
+          "SouthEast": [12, 17],
+          "East": [18, 16],
+          "NorthEast": [14, 14],
+          "North": [19, 14],
+          "NorthWest": [9, 14],
+          "West": [5, 16],
+          "SouthWest": [11, 17]
+        }
+      }
+    },
+    "mienshao": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 36],
+          "SouthEast": [43, 36],
+          "East": [44, 30],
+          "NorthEast": [44, 23],
+          "North": [34, 24],
+          "NorthWest": [27, 23],
+          "West": [27, 30],
+          "SouthWest": [28, 36]
+        },
+        "Shoot": {
+          "South": [23, 25],
+          "SouthEast": [31, 25],
+          "East": [32, 21],
+          "NorthEast": [32, 15],
+          "North": [23, 15],
+          "NorthWest": [14, 15],
+          "West": [15, 21],
+          "SouthWest": [15, 25]
+        },
+        "Charge": {
+          "South": [19, 12],
+          "SouthEast": [23, 12],
+          "East": [24, 11],
+          "NorthEast": [25, 9],
+          "North": [19, 8],
+          "NorthWest": [14, 9],
+          "West": [15, 11],
+          "SouthWest": [16, 12]
+        }
+      }
+    },
+    "druddigon": {
+      "footOffsetY": 4,
+      "headOffsetY": -9,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 39],
+          "SouthEast": [53, 40],
+          "East": [57, 36],
+          "NorthEast": [54, 20],
+          "North": [35, 18],
+          "NorthWest": [17, 20],
+          "West": [14, 36],
+          "SouthWest": [18, 40]
+        },
+        "Shoot": {
+          "South": [27, 18],
+          "SouthEast": [37, 19],
+          "East": [43, 23],
+          "NorthEast": [38, 17],
+          "North": [27, 17],
+          "NorthWest": [17, 17],
+          "West": [12, 23],
+          "SouthWest": [18, 19]
+        },
+        "Charge": {
+          "South": [23, 22],
+          "SouthEast": [37, 22],
+          "East": [38, 23],
+          "NorthEast": [35, 12],
+          "North": [23, 5],
+          "NorthWest": [12, 12],
+          "West": [9, 23],
+          "SouthWest": [10, 22]
+        }
+      }
+    },
+    "golett": {
+      "footOffsetY": 4,
+      "headOffsetY": -13,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 42],
+          "SouthEast": [47, 42],
+          "East": [48, 31],
+          "NorthEast": [48, 18],
+          "North": [35, 20],
+          "NorthWest": [26, 18],
+          "West": [23, 31],
+          "SouthWest": [24, 42]
+        },
+        "Charge": {
+          "South": [15, 14],
+          "SouthEast": [17, 13],
+          "East": [20, 12],
+          "NorthEast": [16, 8],
+          "North": [15, 10],
+          "NorthWest": [15, 9],
+          "West": [11, 12],
+          "SouthWest": [13, 13]
+        },
+        "Shoot": {
+          "South": [15, 14],
+          "SouthEast": [17, 13],
+          "East": [20, 12],
+          "NorthEast": [16, 8],
+          "North": [15, 10],
+          "NorthWest": [15, 9],
+          "West": [11, 12],
+          "SouthWest": [13, 13]
+        }
+      }
+    },
+    "golurk": {
+      "footOffsetY": 4,
+      "headOffsetY": -26,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [43, 34],
+          "SouthEast": [49, 34],
+          "East": [49, 30],
+          "NorthEast": [48, 24],
+          "North": [44, 24],
+          "NorthWest": [40, 24],
+          "West": [38, 30],
+          "SouthWest": [37, 34]
+        },
+        "Charge": {
+          "South": [27, 9],
+          "SouthEast": [29, 8],
+          "East": [26, 10],
+          "NorthEast": [26, 10],
+          "North": [28, 10],
+          "NorthWest": [29, 9],
+          "West": [29, 9],
+          "SouthWest": [26, 8]
+        },
+        "Shoot": {
+          "South": [28, 36],
+          "SouthEast": [25, 32],
+          "East": [21, 36],
+          "NorthEast": [23, 36],
+          "North": [29, 36],
+          "NorthWest": [34, 36],
+          "West": [36, 36],
+          "SouthWest": [32, 32]
+        }
+      }
+    },
+    "pawniard": {
+      "footOffsetY": 4,
+      "headOffsetY": -3,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 41],
+          "SouthEast": [43, 43],
+          "East": [45, 32],
+          "NorthEast": [46, 20],
+          "North": [32, 16],
+          "NorthWest": [16, 20],
+          "West": [18, 32],
+          "SouthWest": [20, 43]
+        },
+        "Charge": {
+          "South": [10, 13],
+          "SouthEast": [14, 14],
+          "East": [16, 12],
+          "NorthEast": [16, 10],
+          "North": [12, 8],
+          "NorthWest": [6, 10],
+          "West": [6, 12],
+          "SouthWest": [8, 14]
+        },
+        "Shoot": {
+          "South": [10, 13],
+          "SouthEast": [14, 14],
+          "East": [16, 12],
+          "NorthEast": [16, 10],
+          "North": [12, 8],
+          "NorthWest": [6, 10],
+          "West": [6, 12],
+          "SouthWest": [8, 14]
+        }
+      }
+    },
+    "bisharp": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 25],
+          "SouthEast": [29, 24],
+          "East": [30, 29],
+          "NorthEast": [29, 32],
+          "North": [32, 34],
+          "NorthWest": [35, 32],
+          "West": [34, 29],
+          "SouthWest": [35, 24]
+        },
+        "Shoot": {
+          "South": [18, 19],
+          "SouthEast": [21, 18],
+          "East": [21, 21],
+          "NorthEast": [18, 23],
+          "North": [21, 24],
+          "NorthWest": [22, 23],
+          "West": [19, 21],
+          "SouthWest": [20, 17]
+        },
+        "Charge": {
+          "South": [10, 18],
+          "SouthEast": [16, 17],
+          "East": [15, 17],
+          "NorthEast": [14, 17],
+          "North": [12, 17],
+          "NorthWest": [9, 17],
+          "West": [8, 17],
+          "SouthWest": [7, 17]
+        }
+      }
+    },
+    "rufflet": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 43],
+          "SouthEast": [41, 40],
+          "East": [43, 33],
+          "NorthEast": [45, 30],
+          "North": [31, 25],
+          "NorthWest": [18, 30],
+          "West": [20, 33],
+          "SouthWest": [22, 38]
+        },
+        "Shoot": {
+          "South": [11, 17],
+          "SouthEast": [17, 18],
+          "East": [19, 16],
+          "NorthEast": [18, 14],
+          "North": [11, 15],
+          "NorthWest": [5, 14],
+          "West": [4, 16],
+          "SouthWest": [6, 18]
+        },
+        "Charge": {
+          "South": [11, 15],
+          "SouthEast": [17, 16],
+          "East": [19, 14],
+          "NorthEast": [18, 12],
+          "North": [11, 13],
+          "NorthWest": [5, 12],
+          "West": [4, 14],
+          "SouthWest": [6, 16]
+        }
+      }
+    },
+    "braviary": {
+      "footOffsetY": 4,
+      "headOffsetY": -5,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 26],
+          "SouthEast": [36, 25],
+          "East": [39, 23],
+          "NorthEast": [35, 22],
+          "North": [31, 19],
+          "NorthWest": [27, 22],
+          "West": [23, 23],
+          "SouthWest": [26, 25]
+        },
+        "Shoot": {
+          "South": [19, 12],
+          "SouthEast": [21, 14],
+          "East": [24, 14],
+          "NorthEast": [20, 18],
+          "North": [19, 17],
+          "NorthWest": [18, 18],
+          "West": [14, 14],
+          "SouthWest": [18, 13]
+        },
+        "Charge": {
+          "South": [15, 16],
+          "SouthEast": [20, 15],
+          "East": [23, 13],
+          "NorthEast": [19, 12],
+          "North": [15, 9],
+          "NorthWest": [11, 12],
+          "West": [7, 13],
+          "SouthWest": [10, 15]
+        }
+      }
+    },
+    "vullaby": {
+      "footOffsetY": 4,
+      "headOffsetY": -12,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 30],
+          "SouthEast": [40, 31],
+          "East": [42, 27],
+          "NorthEast": [45, 19],
+          "North": [32, 22],
+          "NorthWest": [18, 19],
+          "West": [21, 27],
+          "SouthWest": [23, 31]
+        },
+        "Shoot": {
+          "South": [20, 17],
+          "SouthEast": [23, 18],
+          "East": [25, 17],
+          "NorthEast": [25, 15],
+          "North": [20, 16],
+          "NorthWest": [14, 15],
+          "West": [14, 17],
+          "SouthWest": [16, 18]
+        },
+        "Charge": {
+          "South": [16, 12],
+          "SouthEast": [19, 12],
+          "East": [21, 12],
+          "NorthEast": [21, 11],
+          "North": [16, 14],
+          "NorthWest": [11, 11],
+          "West": [11, 12],
+          "SouthWest": [13, 12]
+        }
+      }
+    },
+    "mandibuzz": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 41],
+          "SouthEast": [47, 39],
+          "East": [51, 32],
+          "NorthEast": [44, 25],
+          "North": [35, 27],
+          "NorthWest": [26, 25],
+          "West": [19, 32],
+          "SouthWest": [23, 39]
+        },
+        "Shoot": {
+          "South": [19, 21],
+          "SouthEast": [27, 19],
+          "East": [31, 17],
+          "NorthEast": [23, 13],
+          "North": [19, 16],
+          "NorthWest": [15, 13],
+          "West": [7, 17],
+          "SouthWest": [11, 19]
+        },
+        "Charge": {
+          "South": [19, 21],
+          "SouthEast": [23, 21],
+          "East": [28, 17],
+          "NorthEast": [25, 15],
+          "North": [19, 14],
+          "NorthWest": [14, 15],
+          "West": [11, 17],
+          "SouthWest": [16, 21]
+        }
+      }
+    },
+    "heatmor": {
+      "footOffsetY": 4,
+      "headOffsetY": -7,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [41, 42],
+          "SouthEast": [55, 40],
+          "East": [64, 34],
+          "NorthEast": [55, 27],
+          "North": [39, 24],
+          "NorthWest": [25, 27],
+          "West": [16, 33],
+          "SouthWest": [25, 38]
+        },
+        "Shoot": {
+          "South": [32, 18],
+          "SouthEast": [42, 17],
+          "East": [48, 17],
+          "NorthEast": [42, 16],
+          "North": [32, 13],
+          "NorthWest": [20, 16],
+          "West": [14, 17],
+          "SouthWest": [20, 17]
+        },
+        "Charge": {
+          "South": [24, 13],
+          "SouthEast": [33, 14],
+          "East": [38, 14],
+          "NorthEast": [34, 12],
+          "North": [24, 10],
+          "NorthWest": [13, 12],
+          "West": [8, 14],
+          "SouthWest": [14, 14]
+        }
+      }
+    },
+    "durant": {
+      "footOffsetY": 4,
+      "headOffsetY": 4,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 56],
+          "SouthEast": [49, 53],
+          "East": [54, 46],
+          "NorthEast": [50, 30],
+          "North": [36, 26],
+          "NorthWest": [22, 30],
+          "West": [18, 46],
+          "SouthWest": [22, 53]
+        },
+        "Shoot": {
+          "South": [23, 30],
+          "SouthEast": [35, 30],
+          "East": [40, 22],
+          "NorthEast": [38, 12],
+          "North": [23, 8],
+          "NorthWest": [10, 12],
+          "West": [8, 22],
+          "SouthWest": [13, 30]
+        },
+        "Charge": {
+          "South": [20, 27],
+          "SouthEast": [27, 28],
+          "East": [33, 21],
+          "NorthEast": [31, 14],
+          "North": [20, 12],
+          "NorthWest": [9, 14],
+          "West": [7, 21],
+          "SouthWest": [13, 28]
+        }
+      }
+    },
+    "deino": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [28, 25],
+          "SouthEast": [30, 26],
+          "East": [31, 29],
+          "NorthEast": [33, 32],
+          "North": [28, 31],
+          "NorthWest": [22, 32],
+          "West": [24, 29],
+          "SouthWest": [25, 26]
+        },
+        "Shoot": {
+          "South": [16, 15],
+          "SouthEast": [20, 16],
+          "East": [21, 17],
+          "NorthEast": [23, 18],
+          "North": [16, 17],
+          "NorthWest": [8, 18],
+          "West": [10, 17],
+          "SouthWest": [11, 16]
+        },
+        "Charge": {
+          "South": [16, 18],
+          "SouthEast": [23, 19],
+          "East": [24, 17],
+          "NorthEast": [26, 15],
+          "North": [16, 14],
+          "NorthWest": [5, 15],
+          "West": [7, 17],
+          "SouthWest": [8, 19]
+        }
+      }
+    },
+    "zweilous": {
+      "footOffsetY": 4,
+      "headOffsetY": -2,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [40, 45],
+          "SouthEast": [47, 48],
+          "East": [46, 38],
+          "NorthEast": [47, 32],
+          "North": [40, 32],
+          "NorthWest": [32, 32],
+          "West": [33, 38],
+          "SouthWest": [32, 48]
+        },
+        "Charge": {
+          "South": [15, 20],
+          "SouthEast": [15, 20],
+          "East": [19, 19],
+          "NorthEast": [21, 17],
+          "North": [16, 15],
+          "NorthWest": [10, 17],
+          "West": [12, 19],
+          "SouthWest": [16, 20]
+        },
+        "Shoot": {
+          "South": [15, 20],
+          "SouthEast": [15, 20],
+          "East": [19, 19],
+          "NorthEast": [21, 17],
+          "North": [16, 15],
+          "NorthWest": [10, 17],
+          "West": [12, 19],
+          "SouthWest": [16, 20]
+        }
+      }
+    },
+    "hydreigon": {
+      "footOffsetY": 4,
+      "headOffsetY": -18,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 39],
+          "SouthEast": [53, 43],
+          "East": [55, 30],
+          "NorthEast": [53, 17],
+          "North": [36, 18],
+          "NorthWest": [18, 17],
+          "West": [16, 30],
+          "SouthWest": [18, 43]
+        },
+        "Shoot": {
+          "South": [28, 8],
+          "SouthEast": [27, 8],
+          "East": [28, 11],
+          "NorthEast": [24, 15],
+          "North": [28, 19],
+          "NorthWest": [31, 15],
+          "West": [27, 11],
+          "SouthWest": [28, 8]
+        },
+        "Charge": {
+          "South": [24, 23],
+          "SouthEast": [34, 19],
+          "East": [36, 20],
+          "NorthEast": [28, 17],
+          "North": [24, 17],
+          "NorthWest": [19, 17],
+          "West": [11, 20],
+          "SouthWest": [13, 19]
+        }
+      }
+    },
+    "larvesta": {
+      "footOffsetY": 4,
+      "headOffsetY": 0,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 44],
+          "SouthEast": [50, 46],
+          "East": [52, 30],
+          "NorthEast": [48, 17],
+          "North": [31, 17],
+          "NorthWest": [15, 17],
+          "West": [11, 30],
+          "SouthWest": [13, 46]
+        },
+        "Shoot": {
+          "South": [16, 24],
+          "SouthEast": [21, 22],
+          "East": [23, 17],
+          "NorthEast": [23, 15],
+          "North": [14, 15],
+          "NorthWest": [8, 15],
+          "West": [8, 17],
+          "SouthWest": [10, 22]
+        },
+        "Charge": {
+          "South": [11, 13],
+          "SouthEast": [17, 13],
+          "East": [17, 10],
+          "NorthEast": [16, 8],
+          "North": [11, 10],
+          "NorthWest": [7, 8],
+          "West": [6, 10],
+          "SouthWest": [6, 13]
+        }
+      }
+    },
+    "volcarona": {
+      "footOffsetY": 4,
+      "headOffsetY": -13,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 29],
+          "SouthEast": [41, 38],
+          "East": [38, 29],
+          "NorthEast": [40, 21],
+          "North": [31, 28],
+          "NorthWest": [23, 21],
+          "West": [24, 29],
+          "SouthWest": [22, 38]
+        },
+        "Shoot": {
+          "South": [27, 13],
+          "SouthEast": [26, 16],
+          "East": [28, 20],
+          "NorthEast": [27, 22],
+          "North": [27, 20],
+          "NorthWest": [28, 22],
+          "West": [27, 20],
+          "SouthWest": [29, 16]
+        },
+        "Charge": {
+          "South": [19, 11],
+          "SouthEast": [23, 13],
+          "East": [25, 13],
+          "NorthEast": [24, 9],
+          "North": [19, 9],
+          "NorthWest": [15, 9],
+          "West": [14, 13],
+          "SouthWest": [16, 13]
+        }
+      }
+    },
+    "cobalion": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 52],
+          "SouthEast": [46, 45],
+          "East": [46, 33],
+          "NorthEast": [45, 23],
+          "North": [32, 22],
+          "NorthWest": [18, 23],
+          "West": [17, 33],
+          "SouthWest": [17, 45]
+        },
+        "Shoot": {
+          "South": [24, 24],
+          "SouthEast": [23, 21],
+          "East": [21, 18],
+          "NorthEast": [22, 22],
+          "North": [24, 19],
+          "NorthWest": [25, 22],
+          "West": [26, 18],
+          "SouthWest": [24, 21]
+        },
+        "Charge": {
+          "South": [16, 31],
+          "SouthEast": [25, 24],
+          "East": [26, 18],
+          "NorthEast": [24, 13],
+          "North": [16, 13],
+          "NorthWest": [8, 13],
+          "West": [5, 18],
+          "SouthWest": [7, 24]
+        }
+      }
+    },
+    "terrakion": {
+      "footOffsetY": 4,
+      "headOffsetY": 0,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 13],
+          "SouthEast": [37, 13],
+          "East": [35, 17],
+          "NorthEast": [33, 22],
+          "North": [36, 21],
+          "NorthWest": [37, 22],
+          "West": [35, 17],
+          "SouthWest": [34, 13]
+        },
+        "Shoot": {
+          "South": [24, 15],
+          "SouthEast": [27, 15],
+          "East": [25, 17],
+          "NorthEast": [23, 20],
+          "North": [24, 19],
+          "NorthWest": [23, 20],
+          "West": [21, 17],
+          "SouthWest": [21, 14]
+        },
+        "Charge": {
+          "South": [24, 26],
+          "SouthEast": [37, 28],
+          "East": [40, 20],
+          "NorthEast": [33, 11],
+          "North": [24, 12],
+          "NorthWest": [14, 11],
+          "West": [5, 20],
+          "SouthWest": [10, 27]
+        }
+      }
+    },
+    "virizion": {
+      "footOffsetY": 4,
+      "headOffsetY": -11,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [35, 39],
+          "SouthEast": [52, 37],
+          "East": [53, 30],
+          "NorthEast": [54, 20],
+          "North": [35, 22],
+          "NorthWest": [18, 20],
+          "West": [18, 30],
+          "SouthWest": [20, 37]
+        },
+        "Shoot": {
+          "South": [23, 12],
+          "SouthEast": [25, 13],
+          "East": [27, 18],
+          "NorthEast": [29, 18],
+          "North": [23, 17],
+          "NorthWest": [19, 18],
+          "West": [21, 18],
+          "SouthWest": [23, 13]
+        },
+        "Charge": {
+          "South": [19, 19],
+          "SouthEast": [32, 17],
+          "East": [33, 14],
+          "NorthEast": [33, 10],
+          "North": [19, 11],
+          "NorthWest": [7, 10],
+          "West": [6, 14],
+          "SouthWest": [8, 17]
+        }
+      }
+    },
+    "tornadus": {
+      "footOffsetY": 4,
+      "headOffsetY": -18,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [52, 24],
+          "SouthEast": [48, 25],
+          "East": [49, 30],
+          "NorthEast": [48, 34],
+          "North": [52, 35],
+          "NorthWest": [56, 34],
+          "West": [58, 30],
+          "SouthWest": [56, 25]
+        },
+        "Shoot": {
+          "South": [36, 15],
+          "SouthEast": [39, 14],
+          "East": [38, 16],
+          "NorthEast": [35, 17],
+          "North": [36, 19],
+          "NorthWest": [37, 17],
+          "West": [34, 16],
+          "SouthWest": [34, 13]
+        },
+        "Charge": {
+          "South": [24, 14],
+          "SouthEast": [30, 13],
+          "East": [29, 12],
+          "NorthEast": [26, 10],
+          "North": [24, 12],
+          "NorthWest": [22, 10],
+          "West": [19, 12],
+          "SouthWest": [18, 13]
+        }
+      }
+    },
+    "thundurus": {
+      "footOffsetY": 4,
+      "headOffsetY": -18,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [57, 34],
+          "SouthEast": [56, 33],
+          "East": [59, 37],
+          "NorthEast": [59, 42],
+          "North": [61, 49],
+          "NorthWest": [64, 42],
+          "West": [59, 37],
+          "SouthWest": [57, 34]
+        },
+        "Shoot": {
+          "South": [36, 15],
+          "SouthEast": [39, 14],
+          "East": [38, 16],
+          "NorthEast": [35, 17],
+          "North": [36, 19],
+          "NorthWest": [37, 17],
+          "West": [34, 16],
+          "SouthWest": [34, 13]
+        },
+        "Charge": {
+          "South": [24, 18],
+          "SouthEast": [30, 17],
+          "East": [29, 16],
+          "NorthEast": [26, 14],
+          "North": [24, 16],
+          "NorthWest": [22, 14],
+          "West": [19, 16],
+          "SouthWest": [18, 17]
+        }
+      }
+    },
+    "reshiram": {
+      "footOffsetY": 4,
+      "headOffsetY": -25,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [45, 23],
+          "SouthEast": [46, 26],
+          "East": [38, 26],
+          "NorthEast": [50, 34],
+          "North": [38, 32],
+          "NorthWest": [37, 34],
+          "West": [49, 26],
+          "SouthWest": [41, 26]
+        },
+        "Shoot": {
+          "South": [47, 9],
+          "SouthEast": [49, 9],
+          "East": [43, 13],
+          "NorthEast": [46, 16],
+          "North": [47, 17],
+          "NorthWest": [49, 16],
+          "West": [52, 13],
+          "SouthWest": [46, 9]
+        },
+        "Charge": {
+          "South": [36, 25],
+          "SouthEast": [50, 20],
+          "East": [51, 17],
+          "NorthEast": [53, 17],
+          "North": [36, 12],
+          "NorthWest": [18, 17],
+          "West": [20, 17],
+          "SouthWest": [21, 20]
+        }
+      }
+    },
+    "zekrom": {
+      "footOffsetY": 4,
+      "headOffsetY": -25,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [36, 39],
+          "SouthEast": [42, 37],
+          "East": [38, 43],
+          "NorthEast": [39, 44],
+          "North": [44, 49],
+          "NorthWest": [48, 44],
+          "West": [49, 43],
+          "SouthWest": [45, 37]
+        },
+        "Shoot": {
+          "South": [47, 24],
+          "SouthEast": [53, 25],
+          "East": [51, 26],
+          "NorthEast": [54, 23],
+          "North": [47, 32],
+          "NorthWest": [41, 23],
+          "West": [44, 26],
+          "SouthWest": [42, 25]
+        },
+        "Charge": {
+          "South": [36, 17],
+          "SouthEast": [36, 16],
+          "East": [35, 14],
+          "NorthEast": [34, 15],
+          "North": [36, 14],
+          "NorthWest": [37, 15],
+          "West": [36, 14],
+          "SouthWest": [35, 16]
+        }
+      }
+    },
+    "landorus": {
+      "footOffsetY": 4,
+      "headOffsetY": -18,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [60, 44],
+          "SouthEast": [54, 46],
+          "East": [57, 49],
+          "NorthEast": [55, 53],
+          "North": [58, 54],
+          "NorthWest": [66, 55],
+          "West": [69, 50],
+          "SouthWest": [64, 44]
+        },
+        "Shoot": {
+          "South": [32, 15],
+          "SouthEast": [35, 14],
+          "East": [34, 16],
+          "NorthEast": [31, 17],
+          "North": [32, 19],
+          "NorthWest": [33, 17],
+          "West": [30, 16],
+          "SouthWest": [30, 13]
+        },
+        "Charge": {
+          "South": [24, 14],
+          "SouthEast": [30, 13],
+          "East": [29, 12],
+          "NorthEast": [26, 10],
+          "North": [24, 12],
+          "NorthWest": [22, 10],
+          "West": [19, 12],
+          "SouthWest": [18, 13]
+        }
+      }
+    },
+    "kyurem": {
+      "footOffsetY": 4,
+      "headOffsetY": 2,
+      "shadowSize": 2,
+      "attackHeads": {
+        "Attack": {
+          "South": [53, 100],
+          "SouthEast": [86, 84],
+          "East": [83, 70],
+          "NorthEast": [82, 42],
+          "North": [50, 44],
+          "NorthWest": [21, 42],
+          "West": [20, 70],
+          "SouthWest": [17, 84]
+        },
+        "Shoot": {
+          "South": [52, 19],
+          "SouthEast": [75, 19],
+          "East": [70, 12],
+          "NorthEast": [74, 13],
+          "North": [52, 16],
+          "NorthWest": [29, 13],
+          "West": [33, 12],
+          "SouthWest": [28, 19]
+        },
+        "Charge": {
+          "South": [44, 26],
+          "SouthEast": [70, 26],
+          "East": [68, 16],
+          "NorthEast": [69, 14],
+          "North": [44, 17],
+          "NorthWest": [18, 14],
+          "West": [19, 16],
+          "SouthWest": [17, 26]
+        }
+      }
+    },
+    "keldeo": {
+      "footOffsetY": 4,
+      "headOffsetY": -1,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [31, 45],
+          "SouthEast": [43, 44],
+          "East": [49, 38],
+          "NorthEast": [46, 28],
+          "North": [31, 25],
+          "NorthWest": [17, 28],
+          "West": [14, 38],
+          "SouthWest": [20, 44]
+        },
+        "Shoot": {
+          "South": [19, 15],
+          "SouthEast": [21, 14],
+          "East": [21, 15],
+          "NorthEast": [21, 19],
+          "North": [19, 16],
+          "NorthWest": [18, 19],
+          "West": [18, 15],
+          "SouthWest": [18, 14]
+        },
+        "Charge": {
+          "South": [15, 19],
+          "SouthEast": [20, 19],
+          "East": [23, 16],
+          "NorthEast": [23, 14],
+          "North": [15, 8],
+          "NorthWest": [8, 14],
+          "West": [8, 16],
+          "SouthWest": [10, 20]
+        }
+      }
+    },
+    "meloetta": {
+      "footOffsetY": 4,
+      "headOffsetY": -6,
+      "shadowSize": 0,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 45],
+          "SouthEast": [49, 46],
+          "East": [49, 33],
+          "NorthEast": [44, 16],
+          "North": [32, 17],
+          "NorthWest": [19, 17],
+          "West": [15, 33],
+          "SouthWest": [15, 47]
+        },
+        "Shoot": {
+          "South": [15, 29],
+          "SouthEast": [24, 28],
+          "East": [23, 26],
+          "NorthEast": [24, 22],
+          "North": [15, 20],
+          "NorthWest": [8, 22],
+          "West": [8, 26],
+          "SouthWest": [7, 28]
+        },
+        "Charge": {
+          "South": [12, 16],
+          "SouthEast": [15, 16],
+          "East": [15, 16],
+          "NorthEast": [15, 16],
+          "North": [12, 15],
+          "NorthWest": [9, 16],
+          "West": [8, 16],
+          "SouthWest": [8, 16]
+        }
+      }
+    },
+    "genesect": {
+      "footOffsetY": 4,
+      "headOffsetY": -10,
+      "shadowSize": 1,
+      "attackHeads": {
+        "Attack": {
+          "South": [32, 42],
+          "SouthEast": [46, 38],
+          "East": [48, 27],
+          "NorthEast": [46, 17],
+          "North": [32, 10],
+          "NorthWest": [17, 17],
+          "West": [15, 27],
+          "SouthWest": [17, 38]
+        },
+        "Shoot": {
+          "South": [16, 19],
+          "SouthEast": [18, 19],
+          "East": [24, 18],
+          "NorthEast": [21, 17],
+          "North": [16, 17],
+          "NorthWest": [10, 17],
+          "West": [7, 18],
+          "SouthWest": [13, 19]
+        },
+        "Charge": {
+          "South": [16, 19],
+          "SouthEast": [19, 19],
+          "East": [24, 18],
+          "NorthEast": [21, 17],
+          "North": [16, 17],
+          "NorthWest": [10, 17],
+          "West": [7, 18],
+          "SouthWest": [12, 19]
+        }
+      }
+    },
     "trainer-blue": { "footOffsetY": 12, "headOffsetY": -19, "shadowSize": 1 },
     "trainer-campeur": { "footOffsetY": 12, "headOffsetY": -14, "shadowSize": 1 },
     "trainer-erika": { "footOffsetY": 12, "headOffsetY": -17, "shadowSize": 1 },
@@ -20095,7 +25386,150 @@
     "arceus-rock": 512,
     "arceus-steel": 513,
     "arceus-water": 514,
-    "arceus-fairy": 515
+    "arceus-fairy": 515,
+    "victini": 516,
+    "snivy": 517,
+    "servine": 518,
+    "serperior": 519,
+    "tepig": 520,
+    "pignite": 521,
+    "emboar": 522,
+    "oshawott": 523,
+    "dewott": 524,
+    "samurott": 525,
+    "patrat": 526,
+    "watchog": 527,
+    "lillipup": 528,
+    "herdier": 529,
+    "stoutland": 530,
+    "purrloin": 531,
+    "liepard": 532,
+    "pansage": 533,
+    "simisage": 534,
+    "pansear": 535,
+    "panpour": 536,
+    "munna": 537,
+    "musharna": 538,
+    "pidove": 539,
+    "unfezant": 540,
+    "roggenrola": 541,
+    "boldore": 542,
+    "gigalith": 543,
+    "woobat": 544,
+    "swoobat": 545,
+    "drilbur": 546,
+    "excadrill": 547,
+    "audino": 548,
+    "timburr": 549,
+    "gurdurr": 550,
+    "conkeldurr": 551,
+    "tympole": 552,
+    "palpitoad": 553,
+    "seismitoad": 554,
+    "sawk": 555,
+    "sewaddle": 556,
+    "swadloon": 557,
+    "leavanny": 558,
+    "venipede": 559,
+    "whirlipede": 560,
+    "scolipede": 561,
+    "cottonee": 562,
+    "whimsicott": 563,
+    "petilil": 564,
+    "lilligant": 565,
+    "basculin": 566,
+    "sandile": 567,
+    "krokorok": 568,
+    "krookodile": 569,
+    "darumaka": 570,
+    "darmanitan": 571,
+    "maractus": 572,
+    "dwebble": 573,
+    "scraggy": 574,
+    "scrafty": 575,
+    "sigilyph": 576,
+    "yamask": 577,
+    "cofagrigus": 578,
+    "archen": 579,
+    "archeops": 580,
+    "trubbish": 581,
+    "garbodor": 582,
+    "zorua": 583,
+    "zoroark": 584,
+    "minccino": 585,
+    "cinccino": 586,
+    "gothita": 587,
+    "gothorita": 588,
+    "gothitelle": 589,
+    "solosis": 590,
+    "duosion": 591,
+    "reuniclus": 592,
+    "ducklett": 593,
+    "swanna": 594,
+    "vanillite": 595,
+    "vanillish": 596,
+    "vanilluxe": 597,
+    "deerling": 598,
+    "sawsbuck": 599,
+    "emolga": 600,
+    "karrablast": 601,
+    "escavalier": 602,
+    "foongus": 603,
+    "jellicent": 604,
+    "alomomola": 605,
+    "joltik": 606,
+    "galvantula": 607,
+    "ferroseed": 608,
+    "ferrothorn": 609,
+    "klink": 610,
+    "klang": 611,
+    "klinklang": 612,
+    "tynamo": 613,
+    "eelektrik": 614,
+    "eelektross": 615,
+    "elgyem": 616,
+    "beheeyem": 617,
+    "litwick": 618,
+    "lampent": 619,
+    "chandelure": 620,
+    "axew": 621,
+    "fraxure": 622,
+    "haxorus": 623,
+    "cubchoo": 624,
+    "beartic": 625,
+    "cryogonal": 626,
+    "accelgor": 627,
+    "stunfisk": 628,
+    "mienfoo": 629,
+    "mienshao": 630,
+    "druddigon": 631,
+    "golett": 632,
+    "golurk": 633,
+    "pawniard": 634,
+    "bisharp": 635,
+    "rufflet": 636,
+    "braviary": 637,
+    "vullaby": 638,
+    "mandibuzz": 639,
+    "heatmor": 640,
+    "durant": 641,
+    "deino": 642,
+    "zweilous": 643,
+    "hydreigon": 644,
+    "larvesta": 645,
+    "volcarona": 646,
+    "cobalion": 647,
+    "terrakion": 648,
+    "virizion": 649,
+    "tornadus": 650,
+    "thundurus": 651,
+    "reshiram": 652,
+    "zekrom": 653,
+    "landorus": 654,
+    "kyurem": 655,
+    "keldeo": 656,
+    "meloetta": 657,
+    "genesect": 658
   },
   "itemIcons": {
     "leftovers": 0,
@@ -20261,6 +25695,22 @@
     "earth-plate": 160,
     "toxic-plate": 161,
     "zap-plate": 162,
-    "pixie-plate": 163
+    "pixie-plate": 163,
+    "fighting-gem": 164,
+    "flying-gem": 165,
+    "poison-gem": 166,
+    "ground-gem": 167,
+    "rock-gem": 168,
+    "bug-gem": 169,
+    "ghost-gem": 170,
+    "steel-gem": 171,
+    "fire-gem": 172,
+    "water-gem": 173,
+    "grass-gem": 174,
+    "electric-gem": 175,
+    "psychic-gem": 176,
+    "ice-gem": 177,
+    "dragon-gem": 178,
+    "dark-gem": 179
   }
 }
