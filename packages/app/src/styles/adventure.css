@@ -213,10 +213,11 @@
   }
 
   /* Entrée en combat (plan 258) : flash et volet animés par `encounter-intro.ts`. */
+  /* Posée sur la page, au-dessus du voile de chargement du combat qui se monte dessous. */
   .adv-encounter {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: var(--z-encounter);
     pointer-events: auto;
   }
 

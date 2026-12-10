@@ -78,7 +78,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       // retour pendant « Chargement », ne doit pas le perdre. Il renvoie aussi Red au Centre après une défaite.
       const outcomeLines =
         params === undefined ? null : AdventureDirector.applyOutcome(params.outcome);
-      root = el("div", "scr-root wm-screen", "world-map-screen");
+      const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
+      root = screenRoot;
       const header = screenHeader(goBack);
       header.append(screenHeaderTitle(t("worldMap.title")));
       const stage = el("div", "wm-stage");
@@ -142,12 +143,17 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           if (combat.setup.musicId !== undefined) {
             continueBattleMusic(combat.setup.musicId);
           }
-          void playEncounterIntro(ui, encounter.kind, (alerted) => {
-            current.alerted = alerted;
-          }).then(() => {
-            if (!disposed) {
-              navigate("combat", combat);
-            }
+          void playEncounterIntro({
+            screen: screenRoot,
+            kind: encounter.kind,
+            setAlerted: (alerted) => {
+              current.alerted = alerted;
+            },
+            onCovered: () => {
+              if (!disposed) {
+                navigate("combat", combat);
+              }
+            },
           });
         },
       });
