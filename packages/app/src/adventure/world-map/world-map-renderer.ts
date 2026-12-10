@@ -985,19 +985,33 @@ export class WorldMapRenderer {
     return Math.max(2, this.spriteScale);
   }
 
-  /** Une bulle « ! » en pixels, centrée sur `screenX`, son haut à `top`. */
+  /**
+   * Une bulle de dialogue « ! » en pixels (coins arrondis, queue vers le bas), centrée sur `screenX`,
+   * son haut à `top` : 14 × 17 pixels du signe.
+   */
   private drawExclamation(screenX: number, top: number): void {
     const context = this.context;
     const unit = this.exclamationUnit();
-    const left = Math.round(screenX - 5 * unit);
+    const left = Math.round(screenX - 7 * unit);
     const y = Math.round(top);
+    const cell = (column: number, row: number, width: number, height: number): void => {
+      context.fillRect(left + column * unit, y + row * unit, width * unit, height * unit);
+    };
     context.fillStyle = WORLD_MAP_INK_COLOR;
-    context.fillRect(left - unit, y - unit, 12 * unit, 18 * unit);
+    cell(1, 0, 12, 14);
+    cell(0, 1, 14, 12);
+    cell(4, 14, 6, 1);
+    cell(5, 15, 4, 1);
+    cell(6, 16, 2, 1);
     context.fillStyle = WORLD_MAP_QUEST_BUBBLE_COLOR;
-    context.fillRect(left, y, 10 * unit, 16 * unit);
+    cell(2, 1, 10, 12);
+    cell(1, 2, 12, 10);
+    cell(5, 13, 4, 1);
+    cell(5, 14, 4, 1);
+    cell(6, 15, 2, 1);
     context.fillStyle = WORLD_MAP_INK_COLOR;
-    context.fillRect(left + 4 * unit, y + 2 * unit, 2 * unit, 8 * unit);
-    context.fillRect(left + 4 * unit, y + 12 * unit, 2 * unit, 2 * unit);
+    cell(6, 3, 2, 6);
+    cell(6, 10, 2, 2);
   }
 
   /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */
