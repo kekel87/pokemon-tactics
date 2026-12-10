@@ -3,6 +3,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import { eatBerry } from "../eat-berry";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
+import { isHeldItemLocked } from "../held-item-lock";
 import { removeHeldItem } from "../held-item-transfer";
 
 /**
@@ -16,7 +17,10 @@ export function handleFlingItem(context: EffectContext): BattleEvent[] {
   const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
   // Defensive: the move is gated to a flingable item by getLegalActions + submitAction, so this is
   // unreachable in normal play — it only guards a hand-built action.
-  if (item?.flingPower === undefined) {
+  if (
+    item?.flingPower === undefined ||
+    isHeldItemLocked(context.attacker.heldItemId, context.attacker)
+  ) {
     return [{ type: BattleEventType.ItemMoveFailed, pokemonId: context.attacker.id }];
   }
   for (const target of context.targets) {

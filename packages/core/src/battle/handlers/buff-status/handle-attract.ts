@@ -5,6 +5,7 @@ import type { BattleEvent } from "../../../types/battle-event";
 import { ProtectionReason } from "../../../types/battle-event";
 import { resolveDefensiveAbility } from "../../ability-suppression";
 import { isProtectedFromStatus } from "../../aura-system";
+import { tryDestinyKnot } from "../../destiny-knot";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveGender } from "../../effective-gender";
 import { tryMentalHerbCure } from "../../mental-herb";
@@ -100,6 +101,7 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
     targetId: target.id,
     status: StatusType.Infatuated,
   });
+  events.push(...tryDestinyKnot(context.state, target, caster));
   events.push(
     ...tryMentalHerbCure(context.state, target, StatusType.Infatuated, context.itemRegistry),
   );

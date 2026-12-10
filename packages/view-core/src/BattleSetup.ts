@@ -35,7 +35,13 @@ import {
   validateMapDefinition,
   Weather,
 } from "@pokemon-tactic/core";
-import { loadData, pocArena, typeChart } from "@pokemon-tactic/data";
+import {
+  loadData,
+  lockedHeldItemIds,
+  pocArena,
+  resolveHeldItemForm,
+  typeChart,
+} from "@pokemon-tactic/data";
 
 const ZERO_STAT_STAGES = {
   [StatName.Hp]: 0,
@@ -56,6 +62,7 @@ interface CreateInstanceOverrides {
   statSpread?: StatSpread;
   moveIds?: readonly string[];
   abilityId?: string;
+  lockedHeldItemIds?: HeldItemId[];
 }
 
 function createPokemonInstance(
@@ -113,6 +120,9 @@ function createPokemonInstance(
     ...(overrides.statSpread ? { statSpread: overrides.statSpread } : {}),
     ...(abilityId ? { abilityId } : {}),
     ...(overrides.heldItemId ? { heldItemId: overrides.heldItemId } : {}),
+    ...(overrides.lockedHeldItemIds && overrides.lockedHeldItemIds.length > 0
+      ? { lockedHeldItemIds: overrides.lockedHeldItemIds }
+      : {}),
   };
 }
 
@@ -178,8 +188,10 @@ function loadGameData() {
     throw new Error(`Invalid battle data: ${validation.errors.join(", ")}`);
   }
 
+  // Held-item forms are battle definitions too: a placed Giratina holding the Griseous Orb is one.
+  const battleDefinitions = [...gameData.pokemon, ...gameData.forms];
   const pokemonDefinitions = new Map<string, PokemonDefinition>();
-  for (const definition of gameData.pokemon) {
+  for (const definition of battleDefinitions) {
     pokemonDefinitions.set(definition.id, definition);
   }
 
@@ -189,7 +201,7 @@ function loadGameData() {
   }
 
   const pokemonTypesMap = new Map<string, PokemonType[]>();
-  for (const definition of gameData.pokemon) {
+  for (const definition of battleDefinitions) {
     pokemonTypesMap.set(definition.id, definition.types);
   }
 
@@ -227,13 +239,17 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
 
     // Instance ids are `p{team}-{def}` (placement path) or `p{team}-m{member}-{def}` (sandbox
     // multi-member teams); strip the player prefix and the optional member segment.
-    const definitionId = placement.pokemonId.replace(/^p\d+-(?:m\d+-)?/, "");
+    const speciesId = placement.pokemonId.replace(/^p\d+-(?:m\d+-)?/, "");
+    const heldItemId = config.heldItemOverrides?.[placement.pokemonId];
+    // The held item may fix a form (Griseous Orb → giratina-origin, a Plate → arceus-<type>): the
+    // instance fights as that definition, the instance id keeps the species.
+    const definitionId = resolveHeldItemForm(speciesId, heldItemId);
     const definition = pokemonDefinitions.get(definitionId);
     if (!definition) {
       throw new Error(`Unknown Pokemon definition: ${definitionId}`);
     }
 
-    const overrides: CreateInstanceOverrides = {};
+    const overrides: CreateInstanceOverrides = { lockedHeldItemIds: lockedHeldItemIds(speciesId) };
     // `adjustLevel` RÉÉCRIT, il ne refuse pas : il l'emporte donc sur le niveau propre du Pokemon,
     // par définition (modèle Showdown, cf. BattleFormatRules). Un format qui ne l'impose pas laisse
     // chacun au sien.
@@ -249,7 +265,6 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     if (nature !== undefined) {
       overrides.nature = nature;
     }
-    const heldItemId = config.heldItemOverrides?.[placement.pokemonId];
     if (heldItemId !== undefined) {
       overrides.heldItemId = heldItemId;
     }

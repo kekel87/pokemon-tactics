@@ -152,7 +152,7 @@ d'apparition n'indique une priorité.
 - [x] **Génération 2 (Johto)** : 98 espèces jouables sur 100 (plan 256, 2026-12-08 ; Zarbi et Queulorior
       hors roster). Publiée en `v2026.12.1`. Graphe : `plan-256`.
 - [x] **Génération 3 (Hoenn)** : 135 espèces (plan 257, lots A, B, C1, D, F), publiée en `v2026.12.1`. Reste
-      C2 (20 capacités nouvelles) et E (formes de Morphéo et Deoxys). Graphe : `plan-257`.
+      C2 (20 capacités nouvelles) et E (formes de Deoxys ; Morphéo a ses sprites météo). Graphe : `plan-257`.
 - [ ] **Générations 4-9** — 639 Pokemon (Gen 4 : 107, 5 : 156, 6 : 72, 7 : 88,
       8 : 96, 9 : 120). Sprites PMDCollab pour la majorité. Demande `sprite-config.json` étendu +
       movesets tactiques par espèce.

@@ -1,12 +1,13 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { isHeldItemLocked } from "../held-item-lock";
 import { swapHeldItems } from "../held-item-transfer";
 import { guardTargetItemManip } from "./item-manip-guard";
 
 /**
  * Swap held items with the target (Tour de Magie / Passe-Passe). Either slot may be empty; the move
- * fails only when both are empty. Blocked by Substitute and Glu (sticky-hold).
+ * fails when both are empty, or when either item is locked to one of the two (Plate, Griseous Orb). Blocked by Substitute and Glu (sticky-hold).
  */
 export function handleSwapItems(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
@@ -21,7 +22,11 @@ export function handleSwapItems(context: EffectContext): BattleEvent[] {
     }
     const attackerItemBefore = context.attacker.heldItemId;
     const targetItemBefore = target.heldItemId;
-    if (attackerItemBefore === undefined && targetItemBefore === undefined) {
+    if (
+      (attackerItemBefore === undefined && targetItemBefore === undefined) ||
+      isHeldItemLocked(attackerItemBefore, context.attacker, target) ||
+      isHeldItemLocked(targetItemBefore, context.attacker, target)
+    ) {
       events.push({ type: BattleEventType.ItemMoveFailed, pokemonId: context.attacker.id });
       continue;
     }

@@ -555,6 +555,12 @@ export type BattleEvent =
   | { type: typeof BattleEventType.HelpingHandPosted; casterId: string; targetId: string }
   | { type: typeof BattleEventType.HelpingHandConsumed; pokemonId: string }
   | {
+      type: typeof BattleEventType.FormChanged;
+      pokemonId: string;
+      /** Sprite to show from now on: the visual form, or the definition id back to the base form. */
+      formId: string;
+    }
+  | {
       type: typeof BattleEventType.TypeChanged;
       pokemonId: string;
       newTypes: PokemonType[];

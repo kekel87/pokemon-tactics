@@ -16,17 +16,20 @@ import { itemHandlers } from "./items/item-definitions";
 import { buildItemRegistry } from "./items/load-items";
 import { loadAbilitiesFromReference } from "./loaders/load-abilities";
 import { loadMovesFromReference } from "./loaders/load-moves";
-import { loadPokemonFromReference } from "./loaders/load-pokemon";
+import { loadHeldItemFormDefinitions, loadPokemonFromReference } from "./loaders/load-pokemon";
 import type { ReferenceAbility, ReferenceMove, ReferencePokemon } from "./loaders/reference-types";
 import { deepMerge } from "./merge";
 import { getOpSetsForPokemon } from "./op-sets/load-op-sets";
 import { balanceOverrides } from "./overrides/balance-v1";
 import { tacticalOverrides } from "./overrides/tactical";
+import { HELD_ITEM_FORMS } from "./playable/held-item-forms";
 import { playablePokemon } from "./playable/playable-pokemon";
 import { initializeLearnsetResolver } from "./team/learnset-resolver";
 
 export interface GameData {
   pokemon: PokemonDefinition[];
+  /** Held-item forms (`giratina-origin`, `arceus-fire`): battle definitions, not roster entries. */
+  forms: PokemonDefinition[];
   moves: MoveDefinition[];
   abilityRegistry: AbilityHandlerRegistry;
   itemRegistry: HeldItemHandlerRegistry;
@@ -49,6 +52,12 @@ export function loadData(): GameData {
       implementedMoveIds: allMoveIds,
       getOpSetMoveIds: (pokemonId) => getOpSetsForPokemon(pokemonId).flatMap((set) => set.moveIds),
     },
+  );
+
+  const forms = loadHeldItemFormDefinitions(
+    pokemonReference as unknown as ReferencePokemon[],
+    pokemon,
+    HELD_ITEM_FORMS,
   );
 
   const baseMoves = loadMovesFromReference(
@@ -134,6 +143,7 @@ export function loadData(): GameData {
       ...(merged.naturePowerMorph ? { naturePowerMorph: true } : {}),
       ...(merged.callMove ? { callMove: merged.callMove } : {}),
       ...(merged.knockOffBoost ? { knockOffBoost: true } : {}),
+      ...(merged.typeFromHeldPlate ? { typeFromHeldPlate: true } : {}),
       ...(merged.requiresEatenBerry ? { requiresEatenBerry: true } : {}),
       ...(merged.requiresFlingableItem ? { requiresFlingableItem: true } : {}),
       ...(merged.isOhko ? { isOhko: true } : {}),
@@ -172,8 +182,9 @@ export function loadData(): GameData {
   // Freeze the plain-data definitions (pokemon + moves) so a test in one worker can't mutate the
   // shared cache and poison another test's baseline. Registries hold handler functions, not data.
   deepFreeze(pokemon);
+  deepFreeze(forms);
   deepFreeze(moves);
-  cachedGameData = { pokemon, moves, abilityRegistry, itemRegistry };
+  cachedGameData = { pokemon, forms, moves, abilityRegistry, itemRegistry };
   return cachedGameData;
 }
 
@@ -184,6 +195,9 @@ export function loadAllPokemonTypes(): Map<string, PokemonType[]> {
     // `entry.types` is a direct reference into the shared JSON — freeze it so a type read/copy can't
     // mutate the singleton in place and poison another test (same invariant as the frozen defs).
     result.set(entry.id, deepFreeze(entry.types as PokemonType[]));
+    for (const form of entry.forms ?? []) {
+      result.set(form.id, deepFreeze(form.types as PokemonType[]));
+    }
   }
   return result;
 }

@@ -1,6 +1,6 @@
 # Plan 257 : 3e génération (Hoenn, n° 252 à 386) dans le mode Combat
 
-**Statut** : recetté (lots A, B, C1, D et F validés par Michaël le 2026-12-09 ; C2 et E en attente)
+**Statut** : done (lots A, B, C1, D et F intégrés le 2026-12-09, 63cfece4 ; C2 et E restent ouverts)
 
 **Ouvert le** : 2026-12-08.
 **Bloque la release ?** : non.
@@ -414,7 +414,8 @@ Questions fermées, chacune avec son défaut : répondre « ok » les prend tout
     Arrière ? Défaut : oui.
 13. **Baies de confusion** (Figuy, Wiki, Mago, Gowav, Papaya) en règle Gen 7+ avec confusion de 3 tours
     fixes, et **Rosée Âme** en règle Gen 7+ (×1,2 Dragon et Psy) ? Défaut : oui, règles actuelles.
-14. **Baie Mepo** (rend 10 PP) : la laisser hors du jeu, qui n'a pas de PP ? Défaut : oui.
+14. **Baie Mepo** (rend 10 PP) : la laisser hors du jeu, qui n'a pas de PP ? Défaut : oui. Tranché autrement en
+    recette : codée en remboursement de CT (voir les réponses ci-dessous).
 
 ### Réponses de Michaël (recette du 2026-12-09)
 
@@ -554,5 +555,5 @@ Nuit du 2026-12-08, worktree `generation-3`, commits WIP locaux (rien poussé, r
   Protéen, Rage Poison, Simple, Solide Roc). Test `plan-257-lot-d.integration.test.ts` (24 tests). Inventaire :
   D à 0.
 - **Lot F** (`wip: 3G lot F`) : 10 objets (Baies Figuy, Wiki, Mago, Gowav, Papaya, Enigma ; Dent Océan, Écaille
-  Océan, Encens Mer, Rosée Âme), icônes extraites. Test `plan-257-lot-f.integration.test.ts` (38 tests). Inventaire : F à 1 (Baie Mepo, sans PP dans le jeu).
+  Océan, Encens Mer, Rosée Âme), icônes extraites. Test `plan-257-lot-f.integration.test.ts` (38 tests). Inventaire : F à 0 (Baie Mepo codée en recette : remboursement de CT, decision-1278).
 - **Pas faits, en attente de Michaël** : C2 (20 capacités nouvelles) et E (formes de Morphéo et Deoxys).

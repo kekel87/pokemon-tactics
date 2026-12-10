@@ -43,6 +43,7 @@ export {
   resolveCasterMoveContext,
 } from "./battle/damage-context";
 export { WIDE_GUARD_ALLY_RADIUS } from "./battle/defense-check";
+export { tryDestinyKnot } from "./battle/destiny-knot";
 export { type DisplayStat, effectiveDisplayStat } from "./battle/display-stat";
 export {
   DISTORTION_DEFAULT_DURATION,
@@ -88,6 +89,7 @@ export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
+export { isHeldItemLocked } from "./battle/held-item-lock";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
@@ -145,6 +147,7 @@ export {
 export type { ValidationResult } from "./battle/validate";
 export { validateBattleData } from "./battle/validate";
 export { validateMapDefinition } from "./battle/validate-map";
+export { setVisualForm } from "./battle/visual-form";
 export {
   applyWeatherWar,
   clearWeather,

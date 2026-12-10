@@ -43,7 +43,10 @@ interface RefNames {
 
 interface RefPokemon extends ReferencePokemon {
   evolutions: { toId: string; method: string; condition: string | null }[];
-  forms: { id: string; formName: string; formType: string }[];
+  forms: (NonNullable<ReferencePokemon["forms"]>[number] & {
+    formName: string;
+    formType: string;
+  })[];
   flags: { isLegendary: boolean; isMythical: boolean };
 }
 

@@ -74,6 +74,7 @@ export interface TacticalOverride {
   fieldTerrainBoostedType?: boolean;
   naturePowerMorph?: boolean;
   knockOffBoost?: boolean;
+  typeFromHeldPlate?: boolean;
   requiresEatenBerry?: boolean;
   requiresFlingableItem?: boolean;
   callMove?: CallMoveSourceKind;
@@ -2493,6 +2494,13 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage }],
     bypassAccuracy: true,
   },
+  // Jugement: a ray of light falling on one target at range. Takes the held Plate's type (Arceus's
+  // form type), Normal without one (plan 260).
+  judgment: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }],
+    typeFromHeldPlate: true,
+  },
   "power-gem": {
     targeting: { kind: TargetingKind.Line, length: 3 },
     effects: [{ kind: EffectKind.Damage }],
@@ -4112,5 +4120,132 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     // Vœu Destructeur : frappe différée comme Prescience (type Acier, puissance 140).
     targeting: { kind: TargetingKind.GroundTarget, range: { min: 1, max: 4 }, radius: 1 },
     effects: [{ kind: EffectKind.PostFutureSight, radius: 1, delayTurns: 2, power: 140 }],
+  },
+  // Plan 260 : 4e génération (lot C1)
+  "mystical-power": {
+    // Force Mystique : rayon psychique (règle Rayon → line), comme Rayon Chargé, gain sûr.
+    targeting: { kind: TargetingKind.Line, length: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+        chance: 100,
+      },
+    ],
+  },
+  "attack-order": {
+    // Appel Attaque : l'essaim fond sur une cible proche (canon « normal »), taux de critique élevé.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    critRatio: 1,
+  },
+  "defend-order": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Defense, stages: 1, target: EffectTarget.Self },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.DoubleBuff,
+  },
+  chatter: {
+    // Babil : cri à distance (canon « any », son), comme Bourdon ; confusion sûre.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 100 },
+    ],
+  },
+  "wring-out": {
+    // Essorage : Presse Lourde spéciale, 120 à PV pleins.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.TargetHpScaled, maxPower: 120 },
+  },
+  "crush-grip": {
+    // Presse : Presse Lourde à 120 à PV pleins.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.TargetHpScaled, maxPower: 120 },
+  },
+  "seed-flare": {
+    // Fulmigraine : onde de choc lancée sur une cible, comme Éco-Sphère.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -2,
+        target: EffectTarget.Targets,
+        chance: 40,
+      },
+    ],
+  },
+  "leaf-tornado": {
+    // Phytomixeur : tornade de feuilles lancée (règle Tir → single), comme Feuillage.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Accuracy,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 50,
+      },
+    ],
+  },
+  "roar-of-time": {
+    // Hurle-Temps : souffle temporel en ligne, recharge, comme Ultralaser.
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+    recharge: true,
+  },
+  "rock-wrecker": {
+    // Roc-Boulet : boulet lancé (projectile) sur une cible, recharge.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }],
+    recharge: true,
+  },
+  "sacred-sword": {
+    // Lame Sainte : coup tranchant (règle Lame → slash) qui ignore les crans défensifs, comme Dark Lariat.
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage }],
+    ignoresDefensiveStages: true,
+  },
+  "ice-hammer": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: -1, target: EffectTarget.Self },
+    ],
+  },
+  "spacial-rend": {
+    // Spatio-Rift : déchirure de l'espace devant le lanceur (canon « normal »), taux de critique élevé.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    critRatio: 1,
+  },
+  "aqua-cutter": {
+    // Tranch'Aqua : lame d'eau (règle Lame → slash), taux de critique élevé.
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage }],
+    critRatio: 1,
+  },
+  "magma-storm": {
+    // Vortex Magma : tourbillon de magma lancé plus loin que Danse Flammes, piège 1/8 par tour.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, damagePerTurn: 0.125 },
+    ],
   },
 };

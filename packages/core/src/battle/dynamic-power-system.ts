@@ -31,6 +31,8 @@ function happenedSinceLastAction(
   return stamp > (lastActed ?? -1);
 }
 
+const TARGET_HP_SCALED_DEFAULT_MAX = 100;
+
 type DynamicPowerResolver = (input: DynamicPowerInput) => number;
 
 function hasMajorStatus(pokemon: PokemonInstance): boolean {
@@ -216,7 +218,13 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   ],
   [
     DynamicPowerKind.TargetHpScaled,
-    ({ target }) => (target.maxHp > 0 ? Math.floor((100 * target.currentHp) / target.maxHp) : 0),
+    ({ move, target }) =>
+      target.maxHp > 0
+        ? Math.floor(
+            ((move.dynamicPower?.maxPower ?? TARGET_HP_SCALED_DEFAULT_MAX) * target.currentHp) /
+              target.maxHp,
+          )
+        : 0,
   ],
   [
     DynamicPowerKind.SelfHpScaled,

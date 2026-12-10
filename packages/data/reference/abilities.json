@@ -344,14 +344,14 @@
       "es": "Mal Sueño"
     },
     "shortDescription": {
-      "en": "Damages sleeping opponents for 1/8 their max HP after each turn.",
-      "fr": "Inflige des dégâts aux ennemis endormis.",
-      "es": "Inflige daño a cualquier rival que esté dormido."
+      "en": "At the end of the holder's turn, each sleeping foe within 2 tiles loses 1/8 of its max HP.",
+      "fr": "À la fin du tour du porteur, chaque adversaire endormi à 2 cases ou moins perd 1/8 de ses PV max.",
+      "es": "Al final del turno del portador, cada rival dormido a 2 casillas o menos pierde 1/8 de sus PS máx."
     },
     "longDescription": {
-      "en": "Opposing Pokémon take 1/8 of their maximum HP in damage after each turn while they are asleep.",
-      "fr": "Inflige des dégâts aux ennemis endormis.",
-      "es": "Inflige daño a cualquier rival que esté dormido."
+      "en": "At the end of the holder's turn, each sleeping foe within 2 tiles loses 1/8 of its max HP.",
+      "fr": "À la fin du tour du porteur, chaque adversaire endormi à 2 cases ou moins perd 1/8 de ses PV max.",
+      "es": "Al final del turno del portador, cada rival dormido a 2 casillas o menos pierde 1/8 de sus PS máx."
     },
     "flags": {
       "breakable": false,
@@ -1688,14 +1688,14 @@
       "es": "Don Floral"
     },
     "shortDescription": {
-      "en": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
-      "fr": "Augmente l’Attaque et la Défense Spéciale du Pokémon et de ses alliés lorsque le soleil brille.",
-      "es": "Si hace sol, aumenta su Ataque y su Defensa Especial, así como los de sus aliados."
+      "en": "In harsh sunlight, the holder and its allies within 2 tiles deal 1.5× damage with physical moves and take 1/1.5 damage from special ones.",
+      "fr": "Au soleil, le porteur et ses alliés à 2 cases ou moins infligent ×1,5 avec les capacités physiques et subissent ÷1,5 des spéciales.",
+      "es": "Con sol, el portador y sus aliados a 2 casillas o menos infligen ×1,5 con movimientos físicos y reciben ÷1,5 de los especiales."
     },
     "longDescription": {
-      "en": "Friendly Pokémon have 1.5× their Attack and Special Defense during strong sunlight if any friendly Pokémon has this ability.\n\nUnlike forecast, multitype, and zen mode, this ability is not tied to its Pokémon's form change; cherrim will switch between its forms even if it loses this ability.  As such, this ability also works if obtained by a Pokémon other than Cherrim.",
-      "fr": "Augmente l’Attaque et la Défense Spéciale du Pokémon et de ses alliés lorsque le soleil brille.",
-      "es": "Si hace sol, aumenta su Ataque y su Defensa Especial, así como los de sus aliados."
+      "en": "In harsh sunlight, the holder and its allies within 2 tiles deal 1.5× damage with physical moves and take 1/1.5 damage from special ones.",
+      "fr": "Au soleil, le porteur et ses alliés à 2 cases ou moins infligent ×1,5 avec les capacités physiques et subissent ÷1,5 des spéciales.",
+      "es": "Con sol, el portador y sus aliados a 2 casillas o menos infligen ×1,5 con movimientos físicos y reciben ÷1,5 de los especiales."
     },
     "flags": {
       "breakable": true,
@@ -3632,14 +3632,14 @@
       "es": "Multitipo"
     },
     "shortDescription": {
-      "en": "Changes arceus's type and form to match its held Plate.",
-      "fr": "Modifie le type du Pokémon en fonction de la plaque qu’il tient.",
-      "es": "Cambia su tipo al de la tabla o al del Cristal Z que lleve."
+      "en": "Arceus takes the type of the Plate it holds at the start of battle.",
+      "fr": "Arceus prend le type de la Plaque qu'il tient au début du combat.",
+      "es": "Arceus adopta el tipo de la Tabla que lleva al empezar el combate."
     },
     "longDescription": {
-      "en": "If this Pokémon is holding an elemental Plate, its type and form change to match the Plate.\n\nThis Pokémon's held item, whether or not it is a Plate, cannot be taken by covet or thief, nor removed by knock off, nor traded by switcheroo or trick.  Covet, Thief, and Knock Off still inflict damage against this Pokémon.  Unlike with sticky hold, this Pokémon cannot use fling, Switcheroo, or Trick to lose its item itself, nor gain an item through Switcheroo or Trick if it does not have one.\n\nThis ability has no effect for any Pokémon other than arceus.  This ability cannot be traded with skill swap, nor copied with role play or trace, nor disabled with gastro acid, nor changed with worry seed.  This Pokémon cannot use Skill Swap or Role Play to lose its ability itself.  mold breaker cannot ignore this ability.\n\nIf a Pokémon Transforms into an Arceus with this ability, it will Transform into Arceus's default, normal-type form.  If the Transforming Pokémon is holding a Plate, this ability will then activate and change the Pokémon into the corresponding form.",
-      "fr": "Modifie le type du Pokémon en fonction de la plaque qu’il tient.",
-      "es": "Cambia su tipo al de la tabla o al del Cristal Z que lleve."
+      "en": "Arceus takes the type of the Plate it holds at the start of battle.",
+      "fr": "Arceus prend le type de la Plaque qu'il tient au début du combat.",
+      "es": "Arceus adopta el tipo de la Tabla que lleva al empezar el combate."
     },
     "flags": {
       "breakable": false,
@@ -5504,14 +5504,14 @@
       "es": "Inicio Lento"
     },
     "shortDescription": {
-      "en": "Halves Attack and Speed for five turns upon entering battle.",
-      "fr": "Divise la Vitesse et l’Attaque du Pokémon par deux pendant les cinq premiers tours du combat.",
-      "es": "Baja a la mitad su Ataque y su Velocidad durante cinco turnos."
+      "en": "For the holder's first 5 turns, its physical moves deal half damage and its Speed is halved.",
+      "fr": "Pendant les 5 premiers tours du porteur, ses capacités physiques infligent moitié moins et sa Vitesse est divisée par deux.",
+      "es": "Durante los 5 primeros turnos del portador, sus movimientos físicos infligen la mitad y su Velocidad se reduce a la mitad."
     },
     "longDescription": {
-      "en": "This Pokémon's Attack and Speed are halved for five turns upon entering battle.\n\nThis ability also takes effect when acquired during battle.  If this Pokémon loses its ability before the five turns are up, its Attack and Speed return to normal; if it then regains this ability without leaving battle, its Attack and Speed are halved again, but the counter keeps counting from where it was.",
-      "fr": "Divise la Vitesse et l’Attaque du Pokémon par deux pendant les cinq premiers tours du combat.",
-      "es": "Baja a la mitad su Ataque y su Velocidad durante cinco turnos."
+      "en": "For the holder's first 5 turns, its physical moves deal half damage and its Speed is halved.",
+      "fr": "Pendant les 5 premiers tours du porteur, ses capacités physiques infligent moitié moins et sa Vitesse est divisée par deux.",
+      "es": "Durante los 5 primeros turnos del portador, sus movimientos físicos infligen la mitad y su Velocidad se reduce a la mitad."
     },
     "flags": {
       "breakable": false,
@@ -5600,14 +5600,14 @@
       "es": "Nevada"
     },
     "shortDescription": {
-      "en": "Summons hail that lasts indefinitely upon entering battle.",
-      "fr": "Le Pokémon invoque la neige quand il entre au combat.",
-      "es": "Invoca una tormenta de granizo al entrar en combate."
+      "en": "Summons snow for 5 turns when the battle starts.",
+      "fr": "Invoque la neige pour 5 tours au début du combat.",
+      "es": "Invoca nieve durante 5 turnos al empezar el combate."
     },
     "longDescription": {
-      "en": "The weather changes to hail when this Pokémon enters battle and does not end unless cancelled by another weather condition.\n\nIf multiple Pokémon with this ability, drizzle, drought, or sand stream are sent out at the same time, the abilities will activate in order of Speed, respecting trick room.  Each ability's weather will cancel the previous weather, and only the weather summoned by the slowest of the Pokémon will stay.",
-      "fr": "Le Pokémon invoque la neige quand il entre au combat.",
-      "es": "Invoca una tormenta de granizo al entrar en combate."
+      "en": "Summons snow for 5 turns when the battle starts.",
+      "fr": "Invoque la neige pour 5 tours au début du combat.",
+      "es": "Invoca nieve durante 5 turnos al empezar el combate."
     },
     "flags": {
       "breakable": false,

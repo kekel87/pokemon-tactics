@@ -1,4 +1,5 @@
 import type { PokemonDefinition, PokemonType } from "@pokemon-tactic/core";
+import type { HeldItemForm } from "../playable/held-item-form";
 import type { PlayablePokemonEntry } from "../playable/playable-pokemon-entry";
 import { getLegalMoves } from "../team/learnset-resolver";
 import type { ReferencePokemon } from "./reference-types";
@@ -87,4 +88,46 @@ function deriveMovepool(
   }
 
   return ordered;
+}
+
+/**
+ * Definitions of the held-item forms (plan 260): the base species' definition (movepool, gender,
+ * dex number, name) with the form's types, stats, weight and ability from the reference. Kept out of
+ * the roster: no team builder or picker lists them, only battle setup resolves to them.
+ */
+export function loadHeldItemFormDefinitions(
+  referenceData: ReferencePokemon[],
+  baseDefinitions: readonly PokemonDefinition[],
+  forms: readonly HeldItemForm[],
+): PokemonDefinition[] {
+  const definitions = new Map<string, PokemonDefinition>();
+  for (const form of forms) {
+    if (definitions.has(form.formId)) {
+      continue;
+    }
+    const base = baseDefinitions.find((definition) => definition.id === form.speciesId);
+    const reference = referenceData
+      .find((pokemon) => pokemon.id === form.speciesId)
+      ?.forms?.find((candidate) => candidate.id === form.formId);
+    if (!base || !reference) {
+      throw new Error(`Form "${form.formId}" of "${form.speciesId}" not found`);
+    }
+    const ability1 = reference.abilities.ability1;
+    definitions.set(form.formId, {
+      ...base,
+      id: form.formId,
+      types: reference.types as PokemonType[],
+      baseStats: {
+        hp: reference.baseStats.hp,
+        attack: reference.baseStats.atk,
+        defense: reference.baseStats.def,
+        spAttack: reference.baseStats.spa,
+        spDefense: reference.baseStats.spd,
+        speed: reference.baseStats.spe,
+      },
+      weight: reference.weight,
+      ...(ability1 ? { abilityId: ability1 } : {}),
+    });
+  }
+  return [...definitions.values()];
 }

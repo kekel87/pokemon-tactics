@@ -785,6 +785,7 @@ export interface Translations {
   "infoPanel.volatile.destinyBond": string;
   "infoPanel.volatile.grudge": string;
   "infoPanel.volatile.healBlock": string;
+  "infoPanel.volatile.slowStart": string;
   "infoPanel.volatile.wish": string;
   "infoPanel.volatile.helpingHand": string;
   "infoPanel.volatile.perish": string;
@@ -1296,6 +1297,7 @@ export interface Translations {
   "describe.infoPanel.volatile.healBlock": string;
   "describe.infoPanel.volatile.lockIn": string;
   "describe.infoPanel.volatile.substitute": string;
+  "describe.infoPanel.volatile.slowStart": string;
   "describe.infoPanel.volatile.wish": string;
   "describe.infoPanel.volatile.helpingHand": string;
   "describe.infoPanel.volatile.focusEnergy": string;

@@ -13,9 +13,11 @@ import {
   pendingMetronomeSteps,
   StatName,
   StatusType,
+  stealHeldItem,
 } from "@pokemon-tactic/core";
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import type { ReferencePokemon } from "../loaders/reference-types";
+import { PLATE_TYPES } from "../playable/held-item-forms";
 
 const LIFE_ORB_RECOIL_FRACTION = 10;
 const LEFTOVERS_HEAL_FRACTION = 16;
@@ -56,6 +58,12 @@ const DEEP_SEA_MOD = 2;
 const CLAMPERL_DEFINITION_ID = "clamperl";
 const SOUL_DEW_MOD = 1.2;
 const SOUL_DEW_HOLDERS: ReadonlySet<string> = new Set(["latias", "latios"]);
+const ORB_MOD = 1.2;
+const IRON_BALL_CT_MOD = 0.5;
+/** Encens Plein, Ralentiqueue: "moves last" becomes a slower Charge Time gain (mirror of Frein ×1,25). */
+const LAGGING_CT_MOD = 0.8;
+const RETALIATION_BERRY_FRACTION = 8;
+const STICKY_BARB_FRACTION = 8;
 
 const MAJOR_STATUSES: readonly StatusType[] = [
   StatusType.Burned,
@@ -95,6 +103,53 @@ function typeBoostItem(id: HeldItemId, boostType: PokemonType): HeldItemHandler 
         return 1.0;
       }
       return TYPE_BOOST_MOD;
+    },
+  };
+}
+
+function legendaryOrb(
+  id: HeldItemId,
+  holders: readonly string[],
+  secondType: PokemonType,
+): HeldItemHandler {
+  return {
+    id,
+    onDamageModify: (context) =>
+      context.isAttacker &&
+      holders.includes(context.self.definitionId) &&
+      (context.move.type === PokemonType.Dragon || context.move.type === secondType)
+        ? ORB_MOD
+        : 1.0,
+  };
+}
+
+function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
+  return {
+    id,
+    isBerry: true,
+    onAfterDamageReceived: ({ target, attacker, move, damageDealt }) => {
+      if (damageDealt <= 0 || move.category !== category || attacker.currentHp <= 0) {
+        return { events: [], consumeItem: false };
+      }
+      const damage = Math.min(
+        attacker.currentHp,
+        Math.max(1, Math.floor(attacker.maxHp / RETALIATION_BERRY_FRACTION)),
+      );
+      attacker.currentHp -= damage;
+      const events: BattleEvent[] = [
+        emitItemActivated(target, id),
+        {
+          type: BattleEventType.DamageDealt,
+          targetId: attacker.id,
+          amount: damage,
+          effectiveness: 1,
+        },
+      ];
+      events.push({ type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id });
+      if (attacker.currentHp <= 0) {
+        events.push({ type: BattleEventType.PokemonKo, pokemonId: attacker.id, countdownStart: 0 });
+      }
+      return { events, consumeItem: true };
     },
   };
 }
@@ -1375,6 +1430,126 @@ const baseItemHandlers: HeldItemHandler[] = [
       (context.move.type === PokemonType.Dragon || context.move.type === PokemonType.Psychic)
         ? SOUL_DEW_MOD
         : 1.0,
+  },
+
+  // Plan 260 : objets de la 4e génération.
+  typeBoostItem(HeldItemId.OddIncense, PokemonType.Psychic),
+  typeBoostItem(HeldItemId.RoseIncense, PokemonType.Grass),
+  typeBoostItem(HeldItemId.RockIncense, PokemonType.Rock),
+  typeBoostItem(HeldItemId.WaveIncense, PokemonType.Water),
+  // Plaques : ×1,2 sur leur type ; elles donnent aussi leur type à Arceus (forme, `HELD_ITEM_FORMS`)
+  // et à Jugement (`plateType`).
+  ...[...PLATE_TYPES].map(([id, type]) => ({ ...typeBoostItem(id, type), plateType: type })),
+
+  // Orbes Adamant, Perlé et Platiné : ×1,2 sur les capacités Dragon et du second type de leur légendaire.
+  legendaryOrb(HeldItemId.AdamantOrb, ["dialga"], PokemonType.Steel),
+  legendaryOrb(HeldItemId.LustrousOrb, ["palkia"], PokemonType.Water),
+  legendaryOrb(HeldItemId.GriseousOrb, ["giratina", "giratina-origin"], PokemonType.Ghost),
+
+  // Baies Jaboca et Pommo : touché par un coup physique (Jaboca) ou spécial (Pommo), l'attaquant perd 1/8
+  // de ses PV max.
+  retaliationBerry(HeldItemId.JabocaBerry, Category.Physical),
+  retaliationBerry(HeldItemId.RowapBerry, Category.Special),
+
+  // Baie Chérim : pas de priorité sur la grille ; dans le rouge (1/4 des PV), le coût en CT du tour du
+  // porteur est divisé par deux, comme Vive Griffe, et la baie est mangée.
+  { id: HeldItemId.CustapBerry, isBerry: true, ctHalveWhen: (pokemon) => isInBerryPinch(pokemon) },
+
+  // Baie Micle : dans le rouge, ses capacités gagnent ×1,2 en précision jusqu'à la fin de son prochain tour.
+  {
+    id: HeldItemId.MicleBerry,
+    isBerry: true,
+    onEaten: (eater) => {
+      eater.micleBoost = true;
+      return [];
+    },
+    onAfterDamageReceived: ({ target }) => {
+      if (!isInBerryPinch(target)) {
+        return { events: [], consumeItem: false };
+      }
+      target.micleBoost = true;
+      return {
+        events: [
+          emitItemActivated(target, HeldItemId.MicleBerry),
+          {
+            type: BattleEventType.HeldItemConsumed,
+            pokemonId: target.id,
+            itemId: HeldItemId.MicleBerry,
+          },
+        ],
+        consumeItem: true,
+      };
+    }, // Pinch reached without a hit (burn, poison, Piquants) or already in it: eaten at turn end.
+    onEndTurn: ({ pokemon }) => {
+      if (!isInBerryPinch(pokemon)) {
+        return [];
+      }
+      pokemon.micleBoost = true;
+      consumeHeldItem(pokemon, { isBerry: true });
+      return [
+        emitItemActivated(pokemon, HeldItemId.MicleBerry),
+        {
+          type: BattleEventType.HeldItemConsumed,
+          pokemonId: pokemon.id,
+          itemId: HeldItemId.MicleBerry,
+        },
+      ];
+    },
+  },
+
+  // Balle Fer : Vitesse ÷2 (gain de CT) et porteur au sol (`isEffectivelyGrounded`, core).
+  { id: HeldItemId.IronBall, onCtGainModify: () => IRON_BALL_CT_MOD },
+
+  // Encens Plein et Ralentiqueue : pas de priorité sur la grille, « agit en dernier » ralentit le gain de CT.
+  { id: HeldItemId.FullIncense, onCtGainModify: () => LAGGING_CT_MOD },
+  { id: HeldItemId.LaggingTail, onCtGainModify: () => LAGGING_CT_MOD },
+
+  // Herbe Pouvoir : saute le tour de charge une fois (BattleEngine). Marqueur.
+  { id: HeldItemId.PowerHerb },
+
+  // Nœud Destin : renvoie l'attirance à sa source (`tryDestinyKnot`, core). Marqueur.
+  { id: HeldItemId.DestinyKnot },
+
+  // Piquants : 1/8 des PV max du porteur à la fin de son tour ; un attaquant au contact sans objet les prend.
+  {
+    id: HeldItemId.StickyBarb,
+    onEndTurn: ({ pokemon }) => {
+      // The engine only calls this on a living holder and emits the KO itself.
+      const damage = Math.min(
+        pokemon.currentHp,
+        Math.max(1, Math.floor(pokemon.maxHp / STICKY_BARB_FRACTION)),
+      );
+      pokemon.currentHp -= damage;
+      return [
+        emitItemActivated(pokemon, HeldItemId.StickyBarb),
+        {
+          type: BattleEventType.DamageDealt,
+          targetId: pokemon.id,
+          amount: damage,
+          effectiveness: 1,
+        },
+      ];
+    },
+    onAfterDamageReceived: ({ target, attacker, isContact, damageDealt }) => {
+      if (damageDealt <= 0 || !isContact || attacker.currentHp <= 0) {
+        return { events: [], consumeItem: false };
+      }
+      const moved = stealHeldItem(attacker, target);
+      return {
+        events:
+          moved === undefined
+            ? []
+            : [
+                {
+                  type: BattleEventType.HeldItemActivated,
+                  pokemonId: target.id,
+                  itemId: HeldItemId.StickyBarb,
+                  targetIds: [attacker.id],
+                },
+              ],
+        consumeItem: false,
+      };
+    },
   },
 ];
 

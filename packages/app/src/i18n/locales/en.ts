@@ -786,6 +786,7 @@ const en: Translations = {
   "infoPanel.volatile.destinyBond": "Destiny Bond",
   "infoPanel.volatile.grudge": "Grudge",
   "infoPanel.volatile.healBlock": "Heal Block {turns}t",
+  "infoPanel.volatile.slowStart": "Slow Start {turns}t",
   "infoPanel.volatile.wish": "Wish",
   "infoPanel.volatile.helpingHand": "Helping Hand",
   "infoPanel.volatile.perish": "Perish {turns}t",
@@ -1327,6 +1328,8 @@ const en: Translations = {
     "Keeps using {move} and cannot pick another move. The counter goes down on each of its turns.",
   "describe.infoPanel.volatile.substitute":
     "A decoy takes the damage in its place and blocks most enemy status effects, until its HP runs out.",
+  "describe.infoPanel.volatile.slowStart":
+    "Attack and Speed are halved until the counter reaches zero. It drops on each of its turns.",
   "describe.infoPanel.volatile.wish":
     "Will be healed on its next turn, by an amount set when Wish was used. Lost under Heal Block.",
   "describe.infoPanel.volatile.helpingHand": "Its next damaging attack deals 50% more damage.",

@@ -93,7 +93,9 @@ describe("scenario — CT-aware scorer stays anti-drag (plan 165)", () => {
 
       const DRAG_CEILING = 1000;
       let totalActions = 0;
-      let winner: string | null = null;
+      // A draw (both last mons KO on the same action) is a legitimate end: what matters is that the
+      // battle ends, well under the ceiling.
+      let ended = false;
 
       while (totalActions < DRAG_CEILING) {
         const activePokemonId = state.activePokemonId;
@@ -124,13 +126,13 @@ describe("scenario — CT-aware scorer stays anti-drag (plan 165)", () => {
         totalActions++;
 
         const battleEnded = result.events.find((e) => e.type === BattleEventType.BattleEnded);
-        if (battleEnded && battleEnded.type === BattleEventType.BattleEnded) {
-          winner = battleEnded.winnerId;
+        if (battleEnded) {
+          ended = true;
           break;
         }
       }
 
-      expect(winner).not.toBeNull();
+      expect(ended).toBe(true);
       expect(totalActions).toBeGreaterThan(0);
       expect(totalActions).toBeLessThan(DRAG_CEILING);
     },

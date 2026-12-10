@@ -29,7 +29,13 @@ import {
   type TerrainType,
   Weather,
 } from "@pokemon-tactic/core";
-import { getMoveName, getPokemonName, getTypeName, strongestMoveId } from "@pokemon-tactic/data";
+import {
+  abilityHandlers,
+  getMoveName,
+  getPokemonName,
+  getTypeName,
+  strongestMoveId,
+} from "@pokemon-tactic/data";
 import type {
   InfoPanelBadge,
   InfoPanelBadgeVariant,
@@ -142,6 +148,17 @@ function describedText(
 }
 
 /** A badge labelled by `labelKey` and explained by its `describe.` twin. */
+const SLOW_START_TURNS =
+  abilityHandlers.find((handler) => handler.id === "slow-start")?.slowStartTurns ?? 0;
+
+/** Turns of Début Calme the holder still has to sit through (0 once it wears off). */
+function slowStartTurnsLeft(pokemon: PokemonInstance): number {
+  if (effectiveAbilityId(pokemon) !== "slow-start") {
+    return 0;
+  }
+  return Math.max(0, SLOW_START_TURNS - (pokemon.abilityTurnCounter ?? 0));
+}
+
 function describedBadge(
   context: PresentationContext,
   labelKey: string,
@@ -374,6 +391,17 @@ export function buildInfoPanelView(
       variant: "volatile",
       description: describedText(context, "infoPanel.volatile.substitute"),
     });
+  }
+
+  // Début Calme: the halved Attack and Speed live in the damage and CT formulas, not in the stat
+  // block, so the remaining turns get their own badge.
+  const slowStartLeft = abilityKnown ? slowStartTurnsLeft(pokemon) : 0;
+  if (slowStartLeft > 0) {
+    badges.push(
+      describedBadge(context, "infoPanel.volatile.slowStart", "debuff", {
+        turns: String(slowStartLeft),
+      }),
+    );
   }
 
   if (pokemon.pendingWish !== undefined) {

@@ -63,7 +63,21 @@ export interface PokemonInstance {
    */
   abilitySuppressed?: boolean;
   abilityFirstTriggered?: boolean;
+  /** Turns the holder has ended since the battle start, counted by its talent (Début Calme). */
+  abilityTurnCounter?: number;
   heldItemId?: HeldItemId;
+  /**
+   * Items this mon's species keeps hold of (Arceus and its Plates, Giratina and its Griseous Orb):
+   * they can't be removed, stolen, swapped, flung, nor given to it. Set at creation from the form
+   * table of `packages/data`; follows the species, not a Morphing copy.
+   */
+  lockedHeldItemIds?: HeldItemId[];
+  /**
+   * In-battle visual form (Ceriflor Forme Ensoleillée, Morphéo's weather forms): the sprite shown
+   * instead of `definitionId`'s. Look only, stats stay the definition's. Changed by `setVisualForm`,
+   * which emits `FormChanged`.
+   */
+  formId?: string;
   /**
    * Last item this mon consumed by its own effect (berry eaten, gem spent, White Herb…). Set by
    * `consumeHeldItem`; restored by Recyclage (recycle). NOT set when an item is knocked off, stolen,
@@ -264,6 +278,8 @@ export interface PokemonInstance {
    * status/heal move wastes it. Either way it clears after that action. Cleared on KO.
    */
   helpingHand?: boolean;
+  /** Baie Micle eaten: moves are ×1.2 accurate until the end of the holder's next turn. Cleared on KO. */
+  micleBoost?: boolean;
   /**
    * Attribution of the last damaging hit this mon received (plan 147). Stamped in `handle-damage`
    * on every non-recoil hit that lowers HP; read by `handleKo` to resolve Lien du Destin (KO the

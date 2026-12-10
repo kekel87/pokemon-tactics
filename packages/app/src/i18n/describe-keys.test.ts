@@ -96,6 +96,14 @@ const SWAPPED_POKEMON = {
   abilitySuppressedByGas: true,
 } as unknown as PokemonInstance;
 
+const SLOW_STARTER = {
+  ...LOADED_POKEMON,
+  abilitySuppressed: false,
+  abilityId: "slow-start",
+  abilityTurnCounter: 0,
+  revealedAbility: true,
+} as unknown as PokemonInstance;
+
 const ALLY_CASTER = {
   ...LOADED_POKEMON,
   id: "p1-onix",
@@ -123,7 +131,7 @@ const TILE_STATE = {
   distortionZones: [ZONE],
 } as unknown as BattleState;
 
-for (const pokemon of [LOADED_POKEMON, SWAPPED_POKEMON]) {
+for (const pokemon of [LOADED_POKEMON, SWAPPED_POKEMON, SLOW_STARTER]) {
   buildInfoPanelView(recordingContext, pokemon, AURA_STATE, false);
 }
 for (const type of Object.values(StatusType)) {

@@ -51,6 +51,8 @@ export interface MoveDefinition {
   ohkoIceImmunity?: boolean;
   /** Sabotage (knock-off): ×1.5 damage when the target carries a removable item. */
   knockOffBoost?: boolean;
+  /** Jugement (judgment): the move takes the type of the caster's held Plate (`plateType`), Normal otherwise. */
+  typeFromHeldPlate?: boolean;
   /** Éructation (belch): the move fails unless the user has eaten a berry this battle. */
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */

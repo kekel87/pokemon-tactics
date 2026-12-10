@@ -17,6 +17,9 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { getStatMultiplier } from "./stat-modifier";
 import { effectiveWeather, getWeatherAccuracyOverride } from "./weather-system";
 
+/** Baie Micle (micle-berry): the eater's moves are ×1.2 accurate until the end of its next turn. */
+const MICLE_ACCURACY_MULTIPLIER = 1.2;
+
 /**
  * Verrouillage (lock-on): if the attacker holds the LockedOn volatile, its next move is a guaranteed
  * hit. Consumes the volatile and returns true. Extracted so the OHKO branch (which bypasses
@@ -127,6 +130,7 @@ export function computeEffectiveAccuracy(
       abilityEvasionModifier *
       itemAccBonus *
       itemEvasionBonus *
+      (attacker.micleBoost === true ? MICLE_ACCURACY_MULTIPLIER : 1) *
       gravityAccBonus) /
     evasionMultiplier;
 

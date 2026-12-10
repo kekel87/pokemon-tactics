@@ -253,8 +253,15 @@ export interface AbilityHandler {
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */
   healsFromPoison?: boolean;
+  /** Burn hurts 1/32 max HP per tick instead of 1/16 (Ignifugé). Read by the status tick. */
+  halvesBurnDamage?: boolean;
   /** Stat-stage changes a move applies to the holder are doubled (Simple). Read by `handleStatChange`. */
   doublesStatChanges?: boolean;
+  /**
+   * For this many of the holder's own turns, its Speed (CT gain) is halved (Début Calme; the Attack
+   * half lives in its `onDamageModify`). Counted by `PokemonInstance.abilityTurnCounter`.
+   */
+  slowStartTurns?: number;
   onAccuracyOverride?: () => boolean;
   onAccuracyModify?: (context: AbilityAccuracyContext) => number;
   onEvasionModify?: (context: AbilityEvasionContext) => number;

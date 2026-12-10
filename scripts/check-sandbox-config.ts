@@ -43,8 +43,11 @@ config.teams.forEach((team, teamIndex) => {
       problems.push(`${member.pokemon} posé en (${x},${y}) au lieu de (${wanted.x},${wanted.y})`);
     }
     const height = map.tiles[y]?.[x]?.height;
+    // Une forme fixée par l'objet tenu (Orbe Platiné, Plaques) se lit ici, pas dans la config.
+    const form = instance.definitionId === member.pokemon ? "" : ` forme ${instance.definitionId}`;
+    const item = instance.heldItemId === undefined ? "" : `, objet ${instance.heldItemId}`;
     console.log(
-      `équipe ${teamIndex + 1} (${team.control}) ${member.pokemon} en (${x},${y}) hauteur ${height}, face ${instance.orientation}, moves ${instance.moveIds.join(", ")}`,
+      `équipe ${teamIndex + 1} (${team.control}) ${member.pokemon}${form} en (${x},${y}) hauteur ${height}, face ${instance.orientation}, moves ${instance.moveIds.join(", ")}${item}`,
     );
   });
 });

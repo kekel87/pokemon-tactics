@@ -140,7 +140,9 @@ import { isHealBlocked, isHealingMove } from "./heal-block-system";
 import { getHeightModifier, HEIGHT_RANGE_BONUS_CAP } from "./height-modifier";
 import { canEnterTerrain, canStopOn, canTraverse } from "./height-traversal";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { isHeldItemLocked } from "./held-item-lock";
 import { consumeHeldItem } from "./held-item-transfer";
+import { withHeldPlateType } from "./held-plate-type";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
@@ -827,6 +829,14 @@ export class BattleEngine {
     return resolveBaseTypes(pokemon, this.pokemonTypesMap);
   }
 
+  /** Dégommage (fling): the holder carries a flingable item that isn't locked to it (Plate on Arceus). */
+  private canFlingHeldItem(pokemon: PokemonInstance): boolean {
+    return (
+      effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.flingPower !== undefined &&
+      !isHeldItemLocked(pokemon.heldItemId, pokemon)
+    );
+  }
+
   /**
    * Piège Sable (arena-trap, plan 163) and Marque Ombre (shadow-tag, plan 256): true when `pokemon`
    * cannot move because a living enemy with one of these effective abilities stands on an adjacent
@@ -972,7 +982,10 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
-    const retargeted = targeting === swapped.targeting ? swapped : { ...swapped, targeting };
+    const retargeted = withHeldPlateType(
+      targeting === swapped.targeting ? swapped : { ...swapped, targeting },
+      effectiveHeldItem(this.state, pokemon, this.itemRegistry),
+    );
     // Normalise (normalize): every move turns Normal-type, damaging ones gain ×1.2 power.
     if (this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true) {
       return {
@@ -1230,11 +1243,7 @@ export class BattleEngine {
         }
 
         // Dégommage (fling): only usable while the user holds a flingable item.
-        if (
-          move.requiresFlingableItem === true &&
-          (effectiveHeldItem(this.state, currentPokemon, this.itemRegistry)?.flingPower ??
-            undefined) === undefined
-        ) {
+        if (move.requiresFlingableItem === true && !this.canFlingHeldItem(currentPokemon)) {
           continue;
         }
 
@@ -1250,7 +1259,8 @@ export class BattleEngine {
         // other two-turn move still winds up, so legality must mirror execution (l.1103-1106).
         const isChargeT1 = move.twoTurnCharge && currentPokemon.chargingMove === undefined;
         const skipsChargeThisTurn =
-          move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun;
+          (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
+          activeHeldItemId(this.state, currentPokemon) === HeldItemId.PowerHerb;
         if (isChargeT1 && !skipsChargeThisTurn) {
           actions.push({
             kind: ActionKind.UseMove,
@@ -1948,11 +1958,7 @@ export class BattleEngine {
     if (move.requiresEatenBerry === true && pokemon.ateBerryThisBattle !== true) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
-    if (
-      move.requiresFlingableItem === true &&
-      (effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.flingPower ?? undefined) ===
-        undefined
-    ) {
+    if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
@@ -1963,10 +1969,15 @@ export class BattleEngine {
     }
 
     const isFiringCharged = pokemon.chargingMove?.moveId === moveId;
+    // Herbe Pouvoir (power-herb): the charge turn is skipped once; the herb is spent below, once the
+    // target is validated, so an illegal target does not waste it.
+    let skipDueToPowerHerb = false;
     if (move.twoTurnCharge && !isFiringCharged) {
       const activeWeather = this.getEffectiveWeather();
       const skipDueToWeather = move.sunSkipsCharge === true && activeWeather === Weather.Sun;
-      if (!skipDueToWeather) {
+      skipDueToPowerHerb =
+        !skipDueToWeather && activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb;
+      if (!skipDueToWeather && !skipDueToPowerHerb) {
         pokemon.chargingMove = {
           moveId,
           targetPosition: pokemon.position,
@@ -2081,6 +2092,29 @@ export class BattleEngine {
     }
 
     const events: BattleEvent[] = [];
+    if (skipDueToPowerHerb) {
+      consumeHeldItem(pokemon);
+      const herbActivated: BattleEvent = {
+        type: BattleEventType.HeldItemActivated,
+        pokemonId: pokemon.id,
+        itemId: HeldItemId.PowerHerb,
+        targetIds: [pokemon.id],
+      };
+      const herbConsumed: BattleEvent = {
+        type: BattleEventType.HeldItemConsumed,
+        pokemonId: pokemon.id,
+        itemId: HeldItemId.PowerHerb,
+      };
+      // The skipped charge turn still grants its effects (Coud'Krâne's Defense boost).
+      for (const event of [
+        herbActivated,
+        herbConsumed,
+        ...this.applyChargeEffects(pokemon, move),
+      ]) {
+        this.emit(event);
+        events.push(event);
+      }
+    }
 
     const isSelfTarget =
       pokemon.position.x === targetPosition.x && pokemon.position.y === targetPosition.y;
@@ -3736,6 +3770,11 @@ export class BattleEngine {
       events.push(event);
     }
 
+    // Baie Micle (micle-berry): the accuracy boost lasts until the end of the eater's turn.
+    if (actingPokemon !== undefined) {
+      actingPokemon.micleBoost = undefined;
+    }
+
     // Coup d'Main (helping-hand): the buff lasts until the end of the buffed mon's turn. Whatever it
     // did (offensive move already boosted in handle-damage, or wasted on a status move), clear it now.
     if (actingPokemon !== undefined && actingPokemon.helpingHand === true) {
@@ -3796,6 +3835,15 @@ export class BattleEngine {
         for (const event of abilityEvents) {
           this.emit(event);
           events.push(event);
+        }
+        // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
+        for (const event of abilityEvents) {
+          if (event.type === BattleEventType.PokemonKo) {
+            this.handleKo(event.pokemonId, events);
+            if (this.battleOver) {
+              return;
+            }
+          }
         }
       }
     }
@@ -4059,6 +4107,7 @@ export class BattleEngine {
     pokemon.pendingCtPenalty = undefined;
     pokemon.perishAura = undefined;
     pokemon.helpingHand = undefined;
+    pokemon.micleBoost = undefined;
     pokemon.critStageBoost = undefined;
     pokemon.guaranteedCritArmed = undefined;
     pokemon.typeOverride = undefined;
@@ -4560,6 +4609,14 @@ export class BattleEngine {
               this.emit(event);
               events.push(event);
             }
+            for (const event of abilityEvents) {
+              if (event.type === BattleEventType.PokemonKo) {
+                this.handleKo(event.pokemonId, events);
+                if (this.battleOver) {
+                  return;
+                }
+              }
+            }
           }
         }
 
@@ -4685,7 +4742,28 @@ export class BattleEngine {
       pokemon?.heldItemId !== undefined && pokemon.currentHp > 0
         ? effectiveHeldItem(this.state, pokemon, this.itemRegistry)
         : undefined;
+    // Baie Chérim (custap-berry): a pinch condition instead of a chance, and the berry is eaten.
     if (
+      pokemon !== undefined &&
+      item?.ctHalveWhen?.(pokemon) === true &&
+      !(item.isBerry === true && areBerriesSuppressed(this.state, pokemon))
+    ) {
+      actionCost = Math.floor(actionCost / 2);
+      consumeHeldItem(pokemon, { isBerry: item.isBerry === true });
+      const custapEvents: BattleEvent[] = [
+        {
+          type: BattleEventType.HeldItemActivated,
+          pokemonId: pokemon.id,
+          itemId: item.id,
+          targetIds: [pokemon.id],
+        },
+        { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: item.id },
+      ];
+      for (const event of custapEvents) {
+        this.emit(event);
+        events.push(event);
+      }
+    } else if (
       pokemon !== undefined &&
       item?.ctHalveChance !== undefined &&
       this.random() < item.ctHalveChance

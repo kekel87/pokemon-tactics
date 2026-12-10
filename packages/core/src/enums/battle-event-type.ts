@@ -124,6 +124,7 @@ export const BattleEventType = {
   HelpingHandPosted: "helping_hand_posted",
   HelpingHandConsumed: "helping_hand_consumed",
   TypeChanged: "type_changed",
+  FormChanged: "form_changed",
   /** Copie / Gribouille (mimic / sketch): the caster's slot move was replaced by a copied move. */
   MoveCopied: "move_copied",
   /** Copie / Gribouille / Mimique / Photocopie: the move-copy failed (no move to copy). */

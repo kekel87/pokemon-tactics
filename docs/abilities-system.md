@@ -376,6 +376,16 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Garde Mystik (Wonder Guard)** (plan 257) | Champ `blocksNonSuperEffective`, lu dans la passe d'immunité de type d'`effect-processor` : une capacité offensive d'efficacité ≤ 1 est sans effet. Dégâts indirects non bloqués. Cassable. |
 | **Homochromie (Color Change)** (plan 257) | `onAfterDamageReceived` : touché par une capacité offensive d'un type qu'il n'a pas, le porteur prend ce type seul (`applyTypeOverride`, raison `ability`). |
 | **Météo (Forecast)** (plan 257) | `onAuraCheck` : Feu au Soleil, Eau sous la Pluie, Glace sous la Neige, types d'espèce sinon. Relu après chaque action seulement. Sprite inchangé (formes météo absentes). |
+| **Alerte Neige (Snow Warning)** (plan 260) | Même effet que Sable Volant, avec la neige (`weatherAutoSetter`, 5 tours). |
+| **Motorisé (Motor Drive)** (plan 260) | Miroir d'Herbivore : toute capacité Électrik est sans effet sur le porteur et monte sa Vitesse d'un cran. |
+| **Mauvais Rêve (Bad Dreams)** (plan 260) | `onEndTurn` : à la fin du tour du porteur, chaque adversaire endormi à 2 cases ou moins perd 1/8 de ses PV max (Garde Magik protège). |
+| **Don Floral (Flower Gift)** (plan 260) | `flower-gift-system.ts`, après le jet comme Garde Amie : au soleil, le porteur et ses alliés à 2 cases ou moins font ×1,5 en physique et subissent ÷1,5 en spécial. Pas de forme Soleil. |
+| **Début Calme (Slow Start)** (plan 260) | Pendant les 5 premiers tours du porteur (`abilityTurnCounter`) : physique ×0,5 (`onDamageModify`) et Vitesse ×0,5 (`slowStartTurns`, calcul d'initiative). |
+| **Multi-Type (Multitype)** (plan 260) | Marqueur sans effet tant que les Plaques ne sont pas dans le jeu. |
+| **Ignifugé (Heatproof)** (plan 260) | Feu ×0,5 subi (`onDamageModify`) et brûlure à 1/32 au lieu de 1/16 (`halvesBurnDamage`). |
+| **Maladresse (Klutz)** (plan 260) | `isHeldItemSuppressed` vaut vrai pour le porteur : son objet ne fait rien, comme sous Zone Magique. |
+| **Rage Brûlure (Flare Boost)** (plan 260) | Miroir de Rage Poison : ×1,5 en spécial tant que le porteur est brûlé. |
+| **Incisif (Sharpness)** (plan 260) | ×1,5 sur les capacités tranchantes (`flags.slicing`). |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). |

@@ -20,6 +20,7 @@ import { resolveDynamicPower } from "../dynamic-power-system";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
+import { flowerGiftMultiplier } from "../flower-gift-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { friendGuardMultiplier } from "../friend-guard-system";
@@ -165,6 +166,18 @@ function dealSingleHit(
   const plus = plusMultiplier(context.state, context.attacker, resolvedMove);
   if (plus !== 1 && damage > 0) {
     damage = Math.floor(damage * plus);
+  }
+
+  // Don Floral (flower-gift): ×1.5 physical / ÷1.5 special taken under sun, same post-roll seat.
+  const flowerGift = flowerGiftMultiplier(
+    context.state,
+    context.attacker,
+    target,
+    resolvedMove,
+    activeWeather,
+  );
+  if (flowerGift !== 1 && damage > 0) {
+    damage = Math.max(1, Math.floor(damage * flowerGift));
   }
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported

@@ -789,6 +789,7 @@ const es: Translations = {
   "infoPanel.volatile.destinyBond": "Mismo Destino",
   "infoPanel.volatile.grudge": "Rabia",
   "infoPanel.volatile.healBlock": "Anticura {turns}t",
+  "infoPanel.volatile.slowStart": "Inicio Lento {turns}t",
   "infoPanel.volatile.wish": "Deseo",
   "infoPanel.volatile.helpingHand": "Refuerzo",
   "infoPanel.volatile.perish": "Canto Mortal {turns}t",
@@ -1335,6 +1336,8 @@ const es: Translations = {
     "Sigue usando {move} sin poder elegir otro movimiento. El contador baja en cada uno de sus turnos.",
   "describe.infoPanel.volatile.substitute":
     "Un sustituto recibe el daño en su lugar y bloquea la mayoría de los estados enemigos, hasta que sus PS se agotan.",
+  "describe.infoPanel.volatile.slowStart":
+    "Ataque y Velocidad reducidos a la mitad hasta que el contador llegue a cero. Baja en cada uno de sus turnos.",
   "describe.infoPanel.volatile.wish":
     "Recibirá una curación en su próximo turno, de una cantidad fijada al usar Deseo. Se pierde con Anticura.",
   "describe.infoPanel.volatile.helpingHand": "Su próximo ataque ofensivo hace un 50 % más de daño.",

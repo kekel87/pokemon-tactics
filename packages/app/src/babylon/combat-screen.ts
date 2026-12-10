@@ -1429,6 +1429,13 @@ function startBattleLoop(
     seed: setup.seeds?.battle ?? result.seed,
   };
   const battle = buildBattle(inputs, map);
+  // A held-item form (Orbe Platiné, Plaques) is fixed at setup: the billboard posed during placement
+  // still shows the species named by the instance id.
+  for (const pokemon of battle.state.pokemon.values()) {
+    if (!pokemon.id.endsWith(`-${pokemon.definitionId}`)) {
+      result.handles.get(pokemon.id)?.setSpecies(pokemon.definitionId);
+    }
+  }
   return runResolvedBattle({
     backend,
     combat,
@@ -1763,8 +1770,9 @@ export function spawnBillboardsFromState(
   for (const pokemon of state.pokemon.values()) {
     const handle = combat.addPokemon({
       pokemonId: pokemon.definitionId,
-      // Mid-battle state: a morph or a Clonage doll already up has no event left to present it.
-      appearanceId: pokemon.transformState?.definitionId,
+      // Mid-battle state: a morph, a visual form or a Clonage doll already up has no event left to
+      // present it.
+      appearanceId: pokemon.transformState?.definitionId ?? pokemon.formId,
       substituted: hasSubstitute(pokemon),
       spawn: pokemon.position,
       team: Number(pokemon.id.match(/^p(\d+)-/)?.[1] ?? 1),

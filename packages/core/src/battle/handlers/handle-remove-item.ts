@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { isHeldItemLocked } from "../held-item-lock";
 import { removeHeldItem } from "../held-item-transfer";
 import { guardTargetItemManip } from "./item-manip-guard";
 
@@ -16,7 +17,8 @@ export function handleRemoveItem(context: EffectContext): BattleEvent[] {
       events.push(guard.event);
       continue;
     }
-    if (guard.kind === "skip") {
+    // A Plate on Arceus, the Griseous Orb on Giratina: Sabotage still hits, the item stays.
+    if (guard.kind === "skip" || isHeldItemLocked(target.heldItemId, target)) {
       continue;
     }
     const itemId = removeHeldItem(target);

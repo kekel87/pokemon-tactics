@@ -31,6 +31,16 @@ export interface ReferencePokemon {
   abilities: ReferenceAbilities;
   learnset: ReferenceLearnset;
   evolvesFrom: string | null;
+  forms?: ReferencePokemonForm[];
+}
+
+/** An alternate form nested under its species (`giratina-origin`, `arceus-fire`). */
+export interface ReferencePokemonForm {
+  id: string;
+  types: string[];
+  baseStats: ReferencePokemon["baseStats"];
+  abilities: ReferenceAbilities;
+  weight: number;
 }
 
 export interface ReferenceMove {

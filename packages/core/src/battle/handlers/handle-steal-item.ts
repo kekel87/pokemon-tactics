@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { isHeldItemLocked } from "../held-item-lock";
 import { stealHeldItem } from "../held-item-transfer";
 import { guardTargetItemManip } from "./item-manip-guard";
 
@@ -16,7 +17,7 @@ export function handleStealItem(context: EffectContext): BattleEvent[] {
       events.push(guard.event);
       continue;
     }
-    if (guard.kind === "skip") {
+    if (guard.kind === "skip" || isHeldItemLocked(target.heldItemId, target, context.attacker)) {
       continue;
     }
     const itemId = stealHeldItem(context.attacker, target);

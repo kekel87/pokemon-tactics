@@ -788,6 +788,7 @@ const fr: Translations = {
   "infoPanel.volatile.destinyBond": "Lien du Destin",
   "infoPanel.volatile.grudge": "Rancune",
   "infoPanel.volatile.healBlock": "Anti-Soin {turns}t",
+  "infoPanel.volatile.slowStart": "Début Calme {turns}t",
   "infoPanel.volatile.wish": "Vœu",
   "infoPanel.volatile.helpingHand": "Coup d'Main",
   "infoPanel.volatile.perish": "Requiem {turns}t",
@@ -1331,6 +1332,8 @@ const fr: Translations = {
     "Enchaîne {move} sans pouvoir choisir une autre attaque. Le compteur baisse à chacun de ses tours.",
   "describe.infoPanel.volatile.substitute":
     "Un clone encaisse les dégâts à sa place et bloque la plupart des statuts adverses, jusqu'à ce que ses PV tombent à zéro.",
+  "describe.infoPanel.volatile.slowStart":
+    "Attaque et Vitesse divisées par deux tant que le compteur n'est pas à zéro. Il baisse à chacun de ses tours.",
   "describe.infoPanel.volatile.wish":
     "Recevra un soin à son prochain tour, d'un montant fixé au lancement du Vœu. Perdu sous Anti-Soin.",
   "describe.infoPanel.volatile.helpingHand":

@@ -31,6 +31,14 @@ export function getEffectiveInitiative(
     effective *= handler.statusSpeedBoost.multiplier;
   }
 
+  // Début Calme (slow-start): Speed halved for the holder's first turns.
+  if (
+    handler?.slowStartTurns !== undefined &&
+    (pokemon.abilityTurnCounter ?? 0) < handler.slowStartTurns
+  ) {
+    effective *= 0.5;
+  }
+
   if (state && abilityRegistry) {
     if (handler?.weatherSpeedBoost && pokemon.currentHp > 0) {
       const activeWeather = effectiveWeather(state, (target) => {

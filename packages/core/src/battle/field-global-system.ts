@@ -1,11 +1,12 @@
 import { FieldGlobalKind } from "../enums/field-global-kind";
-import type { HeldItemId } from "../enums/held-item-id";
+import { HeldItemId } from "../enums/held-item-id";
 import type { BattleState } from "../types/battle-state";
 import type { FieldGlobalZone } from "../types/field-global-zone";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
+import { effectiveAbilityId } from "./effective-ability";
 import { enumerateZoneTiles } from "./zone-tiles";
 
 export const FIELD_GLOBAL_DEFAULT_DURATION = 5;
@@ -95,7 +96,11 @@ export function isHeldItemSuppressed(
   pokemon: PokemonInstance,
   position: Position = pokemon.position,
 ): boolean {
-  return isInFieldGlobalZone(state, position, FieldGlobalKind.MagicRoom);
+  // Maladresse (klutz): the holder's own item never works.
+  return (
+    effectiveAbilityId(pokemon) === "klutz" ||
+    isInFieldGlobalZone(state, position, FieldGlobalKind.MagicRoom)
+  );
 }
 
 /** The held item of `pokemon`, or `undefined` while a Zone Magique suppresses it. */
@@ -117,7 +122,10 @@ export function isEffectivelyGrounded(
   position: Position = pokemon.position,
 ): boolean {
   return (
-    isInFieldGlobalZone(state, position, FieldGlobalKind.Gravity) || pokemon.smackedDown === true
+    isInFieldGlobalZone(state, position, FieldGlobalKind.Gravity) ||
+    pokemon.smackedDown === true ||
+    // Balle Fer (iron-ball): the holder is grounded while the item works.
+    activeHeldItemId(state, pokemon) === HeldItemId.IronBall
   );
 }
 

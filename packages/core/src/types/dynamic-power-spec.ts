@@ -8,4 +8,6 @@ import type { DynamicPowerKind } from "../enums/dynamic-power-kind";
  */
 export interface DynamicPowerSpec {
   kind: DynamicPowerKind;
+  /** Power at full target HP for `TargetHpScaled` (Presse Lourde 100, Presse and Essorage 120). */
+  maxPower?: number;
 }

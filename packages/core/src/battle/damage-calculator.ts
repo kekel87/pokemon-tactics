@@ -13,6 +13,7 @@ import { effectiveCritChance } from "./crit-chance";
 import { resolveDynamicPower } from "./dynamic-power-system";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { isHeldItemLocked } from "./held-item-lock";
 import { getEffectiveStat } from "./stat-modifier";
 
 type TypeChart = Record<PokemonType, Record<PokemonType, number>>;
@@ -261,10 +262,11 @@ export function calculateDamageWithCrit(
   const critMod = isCrit ? 1.5 : 1.0;
   const effectiveScreenMultiplier = isCrit ? 1.0 : screenMultiplier;
 
-  // Sabotage (knock-off): ×1.5 when the target carries a removable item (Glu protects it).
+  // Sabotage (knock-off): ×1.5 when the target carries a removable item (Glu and a locked item protect it).
   const knockOffMod =
     move.knockOffBoost === true &&
     defender.heldItemId !== undefined &&
+    !isHeldItemLocked(defender.heldItemId, defender) &&
     defenderAbility?.id !== "sticky-hold"
       ? 1.5
       : 1.0;

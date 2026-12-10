@@ -16,6 +16,7 @@ import {
   Category,
   EffectKind,
   effectiveAbilityId,
+  isHeldItemLocked,
   isImmuneToStatusByType,
   isMajorStatus,
   manhattanDistance,
@@ -26,8 +27,10 @@ import {
   resolveBaseTypes,
   StatName,
   StatusType,
+  setVisualForm,
   stealHeldItem,
   TypeChangeReason,
+  tryDestinyKnot,
   Weather,
 } from "@pokemon-tactic/core";
 
@@ -403,6 +406,7 @@ const cuteCharm: AbilityHandler = {
         targetId: context.attacker.id,
         status: StatusType.Infatuated,
       },
+      ...tryDestinyKnot(context.state, context.attacker, context.self),
     ];
   },
 };
@@ -2358,7 +2362,8 @@ const pickpocket: AbilityHandler = {
       attacker.id === self.id ||
       context.move.flags?.contact !== true ||
       context.contactNullified === true ||
-      effectiveAbilityId(attacker) === "sticky-hold"
+      effectiveAbilityId(attacker) === "sticky-hold" ||
+      isHeldItemLocked(attacker.heldItemId, attacker, self)
     ) {
       return [];
     }
@@ -2506,13 +2511,33 @@ const colorChange: AbilityHandler = {
   },
 };
 
+/**
+ * Visual form of a weather-form species (Morphéo, Ceriflor) for `weather`: only the species itself
+ * changes look (a copied ability or a Morphing copy keeps its sprite), `undefined` = base form.
+ */
+function weatherFormEvents(
+  self: PokemonInstance,
+  speciesId: string,
+  formId: string | undefined,
+): BattleEvent[] {
+  if (self.definitionId !== speciesId || self.transformState !== undefined) {
+    return [];
+  }
+  return setVisualForm(self, formId);
+}
+
 // Météo (forecast): the holder's type follows the weather (Fire in sun, Water in rain, Ice in snow,
-// its own types otherwise). Re-read on every aura pass, i.e. at battle start and after each action.
-// The sprite keeps the base form: the weather forms are not in the game.
+// its own types otherwise), and Morphéo's sprite its weather form (look only, stats unchanged).
+// Re-read on every aura pass, i.e. at battle start and after each action.
 const FORECAST_TYPES: Partial<Record<Weather, PokemonType>> = {
   [Weather.Sun]: PokemonType.Fire,
   [Weather.Rain]: PokemonType.Water,
   [Weather.Snow]: PokemonType.Ice,
+};
+const FORECAST_FORMS: Partial<Record<Weather, string>> = {
+  [Weather.Sun]: "castform-sunny",
+  [Weather.Rain]: "castform-rainy",
+  [Weather.Snow]: "castform-snowy",
 };
 const forecast: AbilityHandler = {
   id: "forecast",
@@ -2520,16 +2545,19 @@ const forecast: AbilityHandler = {
     if (context.self.currentHp <= 0) {
       return [];
     }
-    const weatherType = FORECAST_TYPES[context.readWeather()];
+    const weather = context.readWeather();
+    const weatherType = FORECAST_TYPES[weather];
     const wanted =
       weatherType === undefined
         ? (context.pokemonTypesMap.get(context.self.definitionId) ?? [])
         : [weatherType];
     const current = resolveBaseTypes(context.self, context.pokemonTypesMap);
-    if (
-      current.length === wanted.length &&
-      current.every((type, index) => type === wanted[index])
-    ) {
+    const typeEvents =
+      current.length === wanted.length && current.every((type, index) => type === wanted[index])
+        ? []
+        : applyTypeOverride(context.self, wanted, TypeChangeReason.Ability);
+    const formEvents = weatherFormEvents(context.self, "castform", FORECAST_FORMS[weather]);
+    if (typeEvents.length === 0 && formEvents.length === 0) {
       return [];
     }
     return [
@@ -2539,7 +2567,8 @@ const forecast: AbilityHandler = {
         abilityId: "forecast",
         targetIds: [context.self.id],
       },
-      ...applyTypeOverride(context.self, wanted, TypeChangeReason.Ability),
+      ...typeEvents,
+      ...formEvents,
     ];
   },
 };
@@ -2605,6 +2634,153 @@ const simple: AbilityHandler = { id: "simple", doublesStatChanges: true };
 
 // Solide Roc (solid-rock): same effect as Filtre, super-effective hits deal 25% less.
 const solidRock: AbilityHandler = { ...filter, id: "solid-rock" };
+
+// ===== Plan 260: Gen 4 base abilities (lot B) =====
+
+// Alerte Neige (snow-warning): summons snow on entry (5 turns), mirror of Sable Volant.
+const snowWarning: AbilityHandler = {
+  id: "snow-warning",
+  weatherAutoSetter: { weather: Weather.Snow, turns: 5 },
+};
+
+// Motorisé (motor-drive): every Electric move has no effect on the holder and raises its Speed by one
+// stage instead (mirror of Herbivore).
+const motorDrive: AbilityHandler = {
+  id: "motor-drive",
+  onMoveImmunity: (context) => {
+    if (context.move.type !== PokemonType.Electric) {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "motor-drive",
+          targetIds: [context.self.id],
+        },
+        ...applyStatStage(context.self, StatName.Speed, 1).events,
+      ],
+    };
+  },
+};
+
+// Mauvais Rêve (bad-dreams): at the end of the holder's turn, each sleeping enemy within 2 tiles
+// (Manhattan, the radius of the grid's auras) loses 1/8 of its max HP. Garde Magik protects.
+const BAD_DREAMS_RADIUS = 2;
+const badDreams: AbilityHandler = {
+  id: "bad-dreams",
+  onEndTurn: (context) => {
+    if (context.self.currentHp <= 0) {
+      return [];
+    }
+    const events: BattleEvent[] = [];
+    for (const foe of context.state.pokemon.values()) {
+      if (
+        foe.playerId === context.self.playerId ||
+        foe.currentHp <= 0 ||
+        manhattanDistance(context.self.position, foe.position) > BAD_DREAMS_RADIUS ||
+        !foe.statusEffects.some((status) => status.type === StatusType.Asleep) ||
+        effectiveAbilityId(foe) === "magic-guard"
+      ) {
+        continue;
+      }
+      const loss = Math.min(foe.currentHp, Math.max(1, Math.floor(foe.maxHp / 8)));
+      foe.currentHp -= loss;
+      events.push(
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "bad-dreams",
+          targetIds: [foe.id],
+        },
+        { type: BattleEventType.DamageDealt, targetId: foe.id, amount: loss, effectiveness: 1 },
+      );
+      if (foe.currentHp <= 0) {
+        events.push({ type: BattleEventType.PokemonKo, pokemonId: foe.id, countdownStart: 0 });
+      }
+    }
+    return events;
+  },
+};
+
+// Don Floral (flower-gift): under sun, the holder and its allies within 2 tiles deal ×1.5 with
+// physical moves and take ÷1.5 from special ones (`flowerGiftMultiplier`, core). Ceriflor shows its
+// Forme Ensoleillée while the sun shines (look only), re-read on every aura pass like Météo.
+const flowerGift: AbilityHandler = {
+  id: "flower-gift",
+  onAuraCheck: (context) => {
+    if (context.self.currentHp <= 0) {
+      return [];
+    }
+    const formId = context.readWeather() === Weather.Sun ? "cherrim-sunshine" : undefined;
+    return weatherFormEvents(context.self, "cherrim", formId);
+  },
+};
+
+// Début Calme (slow-start): for the holder's first 5 turns, its physical moves deal half damage
+// (canon Attack ×0.5) and its Speed is halved (`slowStartTurns`, initiative calculator).
+const SLOW_START_TURNS = 5;
+const slowStart: AbilityHandler = {
+  id: "slow-start",
+  slowStartTurns: SLOW_START_TURNS,
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Physical &&
+    (context.self.abilityTurnCounter ?? 0) < SLOW_START_TURNS
+      ? 0.5
+      : 1,
+  onEndTurn: (context) => {
+    const turns = (context.self.abilityTurnCounter ?? 0) + 1;
+    context.self.abilityTurnCounter = turns;
+    return turns === SLOW_START_TURNS
+      ? [
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: context.self.id,
+            abilityId: "slow-start",
+            targetIds: [context.self.id],
+          },
+        ]
+      : [];
+  },
+};
+
+// Multi-Type (multitype): marker. Arceus takes its Plate's type through its form, fixed at battle start
+// (`HELD_ITEM_FORMS`); the Plate can't leave it (`lockedHeldItemIds`).
+const multitype: AbilityHandler = { id: "multitype" };
+
+// ===== Plan 260: Gen 4 abilities from the other slots (lot D) =====
+
+// Ignifugé (heatproof): Fire moves deal half damage to the holder (canon: the attacker's attacking stat
+// halved) and burn hurts 1/32 instead of 1/16 (`halvesBurnDamage`, status tick).
+const heatproof: AbilityHandler = {
+  id: "heatproof",
+  halvesBurnDamage: true,
+  onDamageModify: (context) =>
+    !context.isAttacker && context.move.type === PokemonType.Fire ? 0.5 : 1,
+};
+
+// Maladresse (klutz): marker. The holder's held item has no effect (`isHeldItemSuppressed`, core).
+const klutz: AbilityHandler = { id: "klutz" };
+
+// Rage Brûlure (flare-boost): ×1.5 on special moves while burned, mirror of Rage Poison.
+const flareBoost: AbilityHandler = {
+  id: "flare-boost",
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Special &&
+    context.self.statusEffects.some((status) => status.type === StatusType.Burned)
+      ? 1.5
+      : 1,
+};
+
+// Incisif (sharpness): slicing moves deal ×1.5.
+const sharpness: AbilityHandler = {
+  id: "sharpness",
+  onDamageModify: (context) => (context.isAttacker && context.move.flags?.slicing ? 1.5 : 1),
+};
 
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
@@ -2758,4 +2934,14 @@ export const abilityHandlers: AbilityHandler[] = [
   toxicBoost,
   simple,
   solidRock,
+  snowWarning,
+  motorDrive,
+  badDreams,
+  flowerGift,
+  slowStart,
+  multitype,
+  heatproof,
+  klutz,
+  flareBoost,
+  sharpness,
 ];

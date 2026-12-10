@@ -1563,6 +1563,529 @@
     {
       "number": "0386",
       "name": "deoxys"
+    },
+    {
+      "number": "0387",
+      "name": "turtwig"
+    },
+    {
+      "number": "0388",
+      "name": "grotle"
+    },
+    {
+      "number": "0389",
+      "name": "torterra"
+    },
+    {
+      "number": "0390",
+      "name": "chimchar"
+    },
+    {
+      "number": "0391",
+      "name": "monferno"
+    },
+    {
+      "number": "0392",
+      "name": "infernape"
+    },
+    {
+      "number": "0393",
+      "name": "piplup"
+    },
+    {
+      "number": "0394",
+      "name": "prinplup"
+    },
+    {
+      "number": "0395",
+      "name": "empoleon"
+    },
+    {
+      "number": "0396",
+      "name": "starly"
+    },
+    {
+      "number": "0397",
+      "name": "staravia"
+    },
+    {
+      "number": "0398",
+      "name": "staraptor"
+    },
+    {
+      "number": "0399",
+      "name": "bidoof"
+    },
+    {
+      "number": "0400",
+      "name": "bibarel"
+    },
+    {
+      "number": "0401",
+      "name": "kricketot"
+    },
+    {
+      "number": "0402",
+      "name": "kricketune"
+    },
+    {
+      "number": "0403",
+      "name": "shinx"
+    },
+    {
+      "number": "0404",
+      "name": "luxio"
+    },
+    {
+      "number": "0405",
+      "name": "luxray"
+    },
+    {
+      "number": "0406",
+      "name": "budew"
+    },
+    {
+      "number": "0407",
+      "name": "roserade"
+    },
+    {
+      "number": "0408",
+      "name": "cranidos"
+    },
+    {
+      "number": "0409",
+      "name": "rampardos"
+    },
+    {
+      "number": "0410",
+      "name": "shieldon"
+    },
+    {
+      "number": "0411",
+      "name": "bastiodon"
+    },
+    {
+      "number": "0412",
+      "name": "burmy"
+    },
+    {
+      "number": "0413",
+      "name": "wormadam"
+    },
+    {
+      "number": "0414",
+      "name": "mothim"
+    },
+    {
+      "number": "0415",
+      "name": "combee"
+    },
+    {
+      "number": "0416",
+      "name": "vespiquen"
+    },
+    {
+      "number": "0417",
+      "name": "pachirisu"
+    },
+    {
+      "number": "0418",
+      "name": "buizel"
+    },
+    {
+      "number": "0419",
+      "name": "floatzel"
+    },
+    {
+      "number": "0420",
+      "name": "cherubi"
+    },
+    {
+      "number": "0421",
+      "name": "cherrim"
+    },
+    {
+      "number": "0421",
+      "name": "cherrim-sunshine",
+      "form": "0001"
+    },
+    {
+      "number": "0422",
+      "name": "shellos"
+    },
+    {
+      "number": "0423",
+      "name": "gastrodon"
+    },
+    {
+      "number": "0424",
+      "name": "ambipom"
+    },
+    {
+      "number": "0425",
+      "name": "drifloon"
+    },
+    {
+      "number": "0426",
+      "name": "drifblim"
+    },
+    {
+      "number": "0427",
+      "name": "buneary"
+    },
+    {
+      "number": "0428",
+      "name": "lopunny"
+    },
+    {
+      "number": "0429",
+      "name": "mismagius"
+    },
+    {
+      "number": "0430",
+      "name": "honchkrow"
+    },
+    {
+      "number": "0431",
+      "name": "glameow"
+    },
+    {
+      "number": "0432",
+      "name": "purugly"
+    },
+    {
+      "number": "0433",
+      "name": "chingling"
+    },
+    {
+      "number": "0434",
+      "name": "stunky"
+    },
+    {
+      "number": "0435",
+      "name": "skuntank"
+    },
+    {
+      "number": "0436",
+      "name": "bronzor"
+    },
+    {
+      "number": "0437",
+      "name": "bronzong"
+    },
+    {
+      "number": "0438",
+      "name": "bonsly"
+    },
+    {
+      "number": "0439",
+      "name": "mime-jr"
+    },
+    {
+      "number": "0440",
+      "name": "happiny"
+    },
+    {
+      "number": "0441",
+      "name": "chatot"
+    },
+    {
+      "number": "0442",
+      "name": "spiritomb"
+    },
+    {
+      "number": "0443",
+      "name": "gible"
+    },
+    {
+      "number": "0444",
+      "name": "gabite"
+    },
+    {
+      "number": "0445",
+      "name": "garchomp"
+    },
+    {
+      "number": "0446",
+      "name": "munchlax"
+    },
+    {
+      "number": "0447",
+      "name": "riolu"
+    },
+    {
+      "number": "0448",
+      "name": "lucario"
+    },
+    {
+      "number": "0449",
+      "name": "hippopotas"
+    },
+    {
+      "number": "0450",
+      "name": "hippowdon"
+    },
+    {
+      "number": "0451",
+      "name": "skorupi"
+    },
+    {
+      "number": "0452",
+      "name": "drapion"
+    },
+    {
+      "number": "0453",
+      "name": "croagunk"
+    },
+    {
+      "number": "0454",
+      "name": "toxicroak"
+    },
+    {
+      "number": "0455",
+      "name": "carnivine"
+    },
+    {
+      "number": "0456",
+      "name": "finneon"
+    },
+    {
+      "number": "0457",
+      "name": "lumineon"
+    },
+    {
+      "number": "0458",
+      "name": "mantyke"
+    },
+    {
+      "number": "0459",
+      "name": "snover"
+    },
+    {
+      "number": "0460",
+      "name": "abomasnow"
+    },
+    {
+      "number": "0461",
+      "name": "weavile"
+    },
+    {
+      "number": "0462",
+      "name": "magnezone"
+    },
+    {
+      "number": "0463",
+      "name": "lickilicky"
+    },
+    {
+      "number": "0464",
+      "name": "rhyperior"
+    },
+    {
+      "number": "0465",
+      "name": "tangrowth"
+    },
+    {
+      "number": "0466",
+      "name": "electivire"
+    },
+    {
+      "number": "0467",
+      "name": "magmortar"
+    },
+    {
+      "number": "0468",
+      "name": "togekiss"
+    },
+    {
+      "number": "0469",
+      "name": "yanmega"
+    },
+    {
+      "number": "0470",
+      "name": "leafeon"
+    },
+    {
+      "number": "0471",
+      "name": "glaceon"
+    },
+    {
+      "number": "0472",
+      "name": "gliscor"
+    },
+    {
+      "number": "0473",
+      "name": "mamoswine"
+    },
+    {
+      "number": "0474",
+      "name": "porygon-z"
+    },
+    {
+      "number": "0475",
+      "name": "gallade"
+    },
+    {
+      "number": "0476",
+      "name": "probopass"
+    },
+    {
+      "number": "0477",
+      "name": "dusknoir"
+    },
+    {
+      "number": "0478",
+      "name": "froslass"
+    },
+    {
+      "number": "0479",
+      "name": "rotom"
+    },
+    {
+      "number": "0480",
+      "name": "uxie"
+    },
+    {
+      "number": "0481",
+      "name": "mesprit"
+    },
+    {
+      "number": "0482",
+      "name": "azelf"
+    },
+    {
+      "number": "0483",
+      "name": "dialga"
+    },
+    {
+      "number": "0484",
+      "name": "palkia"
+    },
+    {
+      "number": "0485",
+      "name": "heatran"
+    },
+    {
+      "number": "0486",
+      "name": "regigigas"
+    },
+    {
+      "number": "0487",
+      "name": "giratina"
+    },
+    {
+      "number": "0487",
+      "name": "giratina-origin",
+      "form": "0001"
+    },
+    {
+      "number": "0488",
+      "name": "cresselia"
+    },
+    {
+      "number": "0489",
+      "name": "phione"
+    },
+    {
+      "number": "0490",
+      "name": "manaphy"
+    },
+    {
+      "number": "0491",
+      "name": "darkrai"
+    },
+    {
+      "number": "0492",
+      "name": "shaymin"
+    },
+    {
+      "number": "0493",
+      "name": "arceus"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-bug",
+      "form": "0001"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-dark",
+      "form": "0002"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-dragon",
+      "form": "0003"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-electric",
+      "form": "0004"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-fighting",
+      "form": "0005"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-fire",
+      "form": "0006"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-flying",
+      "form": "0007"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-ghost",
+      "form": "0008"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-grass",
+      "form": "0009"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-ground",
+      "form": "0010"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-ice",
+      "form": "0011"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-poison",
+      "form": "0012"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-psychic",
+      "form": "0013"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-rock",
+      "form": "0014"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-steel",
+      "form": "0015"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-water",
+      "form": "0016"
+    },
+    {
+      "number": "0493",
+      "name": "arceus-fairy",
+      "form": "0017"
     }
   ],
   "animations": [

@@ -109,7 +109,7 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Après chaque capacité, le porteur flemmarde au tour suivant : il peut encore se déplacer, mais pas agir.",
     es: "Tras cada movimiento, el portador holgazanea el turno siguiente: aún puede desplazarse, pero no actuar.",
   },
-  // The weather forms are not in the game: only the type changes (plan 257).
+  // The weather forms change the look only (plan 260), the stats stay the base form's.
   forecast: {
     en: "The holder's type becomes Fire in harsh sunlight, Water in rain and Ice in snow.",
     fr: "Le type du porteur devient Feu au soleil, Eau sous la pluie et Glace sous la neige.",
@@ -126,6 +126,36 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Before each move it uses, the holder takes that move's type.",
     fr: "Avant chaque capacité, le porteur prend le type de cette capacité.",
     es: "Antes de cada movimiento, el portador adopta el tipo de ese movimiento.",
+  },
+  // Snow, not hail (Gen 9 rule), and 5 turns like Sable Volant on the grid (plan 260).
+  "snow-warning": {
+    en: "Summons snow for 5 turns when the battle starts.",
+    fr: "Invoque la neige pour 5 tours au début du combat.",
+    es: "Invoca nieve durante 5 turnos al empezar el combate.",
+  },
+  // "After each turn" becomes the holder's own turn end, with the grid's aura radius (plan 260).
+  "bad-dreams": {
+    en: "At the end of the holder's turn, each sleeping foe within 2 tiles loses 1/8 of its max HP.",
+    fr: "À la fin du tour du porteur, chaque adversaire endormi à 2 cases ou moins perd 1/8 de ses PV max.",
+    es: "Al final del turno del portador, cada rival dormido a 2 casillas o menos pierde 1/8 de sus PS máx.",
+  },
+  // "Friendly Pokémon" become the allies within 2 tiles; the Sunshine Form is a look only (plan 260).
+  "flower-gift": {
+    en: "In harsh sunlight, the holder and its allies within 2 tiles deal 1.5× damage with physical moves and take 1/1.5 damage from special ones.",
+    fr: "Au soleil, le porteur et ses alliés à 2 cases ou moins infligent ×1,5 avec les capacités physiques et subissent ÷1,5 des spéciales.",
+    es: "Con sol, el portador y sus aliados a 2 casillas o menos infligen ×1,5 con movimientos físicos y reciben ÷1,5 de los especiales.",
+  },
+  // Five turns of the holder, not of the battle (plan 260).
+  "slow-start": {
+    en: "For the holder's first 5 turns, its physical moves deal half damage and its Speed is halved.",
+    fr: "Pendant les 5 premiers tours du porteur, ses capacités physiques infligent moitié moins et sa Vitesse est divisée par deux.",
+    es: "Durante los 5 primeros turnos del portador, sus movimientos físicos infligen la mitad y su Velocidad se reduce a la mitad.",
+  },
+  // The type is fixed by the Plate held at battle start (plan 260).
+  multitype: {
+    en: "Arceus takes the type of the Plate it holds at the start of battle.",
+    fr: "Arceus prend le type de la Plaque qu'il tient au début du combat.",
+    es: "Arceus adopta el tipo de la Tabla que lleva al empezar el combate.",
   },
 };
 
@@ -254,5 +284,141 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     en: "Latias and Latios deal 20% more damage with Dragon- and Psychic-type moves.",
     fr: "Latias et Latios infligent 20 % de dégâts en plus avec leurs capacités Dragon et Psy.",
     es: "Latias y Latios causan un 20 % más de daño con sus movimientos de tipo Dragón y Psíquico.",
+  },
+  // Plan 260: no breeding in the game, the incenses keep their damage boost only.
+  "odd-incense": {
+    en: "Psychic-type moves of the holder deal 20% more damage.",
+    fr: "Les capacités Psy du porteur infligent 20 % de dégâts en plus.",
+    es: "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño.",
+  },
+  "rose-incense": {
+    en: "Grass-type moves of the holder deal 20% more damage.",
+    fr: "Les capacités Plante du porteur infligent 20 % de dégâts en plus.",
+    es: "Los movimientos de tipo Planta del portador causan un 20 % más de daño.",
+  },
+  "rock-incense": {
+    en: "Rock-type moves of the holder deal 20% more damage.",
+    fr: "Les capacités Roche du porteur infligent 20 % de dégâts en plus.",
+    es: "Los movimientos de tipo Roca del portador causan un 20 % más de daño.",
+  },
+  "wave-incense": {
+    en: "Water-type moves of the holder deal 20% more damage.",
+    fr: "Les capacités Eau du porteur infligent 20 % de dégâts en plus.",
+    es: "Los movimientos de tipo Agua del portador causan un 20 % más de daño.",
+  },
+  // Plan 260: the Plate fixes Arceus's form (type) at battle start and can't leave it.
+  "sky-plate": {
+    en: "Flying-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Vol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Volador del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "draco-plate": {
+    en: "Dragon-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Dragon du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Dragón del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "mind-plate": {
+    en: "Psychic-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Psy du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "spooky-plate": {
+    en: "Ghost-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Spectre du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Fantasma del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "iron-plate": {
+    en: "Steel-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Acier du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Acero del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "flame-plate": {
+    en: "Fire-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Feu du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Fuego del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "icicle-plate": {
+    en: "Ice-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Glace du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Hielo del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "meadow-plate": {
+    en: "Grass-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Plante du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Planta del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "splash-plate": {
+    en: "Water-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Eau du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Agua del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "insect-plate": {
+    en: "Bug-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Insecte du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Bicho del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "dread-plate": {
+    en: "Dark-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Ténèbres du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Siniestro del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "fist-plate": {
+    en: "Fighting-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Combat du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Lucha del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "stone-plate": {
+    en: "Rock-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Roche du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Roca del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "earth-plate": {
+    en: "Ground-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Sol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Tierra del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "toxic-plate": {
+    en: "Poison-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Poison du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Veneno del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "pixie-plate": {
+    en: "Fairy-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Fée du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Hada del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  "zap-plate": {
+    en: "Electric-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+    fr: "Les capacités Électrik du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+    es: "Los movimientos de tipo Eléctrico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia.",
+  },
+  // Plan 260: the orb fixes the Origin Forme at battle start and can't leave Giratina.
+  "griseous-orb": {
+    en: "Giratina holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Ghost-type moves.",
+    fr: "Giratina qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Spectre.",
+    es: "Si Giratina lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Fantasma.",
+  },
+  // Plan 260: Speed becomes the Charge Time gain on the grid.
+  "iron-ball": {
+    en: "The holder gains Charge Time at half speed and is grounded: Ground moves hit it, entry hazards affect it.",
+    fr: "Le porteur gagne ses CT deux fois moins vite et reste au sol : les capacités Sol le touchent, les pièges au sol l'affectent.",
+    es: "El portador gana CT a la mitad de velocidad y queda en el suelo: los movimientos de tipo Tierra le alcanzan y las trampas le afectan.",
+  },
+  // Plan 260: no priority on the grid, "moves last" becomes a slower turn (mirror of Frein).
+  "full-incense": {
+    en: "The holder gains Charge Time 20% slower.",
+    fr: "Le porteur gagne ses CT 20 % moins vite.",
+    es: "El portador gana CT un 20 % más despacio.",
+  },
+  "lagging-tail": {
+    en: "The holder gains Charge Time 20% slower.",
+    fr: "Le porteur gagne ses CT 20 % moins vite.",
+    es: "El portador gana CT un 20 % más despacio.",
+  },
+  // Plan 260: "each turn" becomes the holder's own turn end.
+  "sticky-barb": {
+    en: "At the end of the holder's turn, it loses 1/8 of its max HP. An attacker without an item that hits it by contact takes the barb.",
+    fr: "À la fin de son tour, le porteur perd 1/8 de ses PV max. Un attaquant sans objet qui le frappe au contact lui prend les Piquants.",
+    es: "Al final de su turno, el portador pierde 1/8 de sus PS máx. Un atacante sin objeto que lo golpea por contacto se queda la Lapa.",
   },
 };

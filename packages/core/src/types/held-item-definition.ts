@@ -92,6 +92,8 @@ export interface HeldItemHandler {
   id: string;
   /** True for berries. Tension (unnerve) suppresses berry consumption while a living enemy carries it. */
   isBerry?: boolean;
+  /** Plates: the type Jugement (judgment) takes when the holder uses it. */
+  plateType?: PokemonType;
   onDamageModify?: (context: DamageModifyContext) => number;
   onCritStageBoost?: (context: CritStageContext) => number;
   /**
@@ -162,6 +164,8 @@ export interface HeldItemHandler {
    * CT less (Baie Mepo: the grid has no PP, and PP only weigh on the CT cost).
    */
   ctRefundOnCostlyAction?: { minCost: number; refund: number };
+  /** Like `ctHalveChance`, but certain when the condition holds, and the item is eaten (Baie Chérim). */
+  ctHalveWhen?: (pokemon: PokemonInstance) => boolean;
   /** Base power when thrown via Dégommage (fling). Items without a value cannot be flung. */
   flingPower?: number;
   /** Secondary effect a thrown non-berry item inflicts on the target (Dégommage): orbs → status… */

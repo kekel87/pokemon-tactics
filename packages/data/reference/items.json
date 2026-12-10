@@ -5234,14 +5234,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Dragon-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Dragon.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Dragon.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Dragón. Debe llevarla un Pokémon."
+      "en": "Dragon-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Dragon du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Dragón del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Dragon moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Dragon.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Dragon.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Dragón. Debe llevarla un Pokémon."
+      "en": "Dragon-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Dragon du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Dragón del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -5384,14 +5384,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Dark-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Dark.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Ténèbres.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Siniestro. Debe llevarla un Pokémon."
+      "en": "Dark-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Ténèbres du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Siniestro del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Dark moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Dark.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Ténèbres.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Siniestro. Debe llevarla un Pokémon."
+      "en": "Dark-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Ténèbres du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Siniestro del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -5709,14 +5709,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Ground-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ground.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Sol.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Tierra. Debe llevarla un Pokémon."
+      "en": "Ground-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Sol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Tierra del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Ground moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Ground.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Sol.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Tierra. Debe llevarla un Pokémon."
+      "en": "Ground-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Sol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Tierra del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -6809,14 +6809,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Fighting-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fighting.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Combat.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Lucha. Debe llevarla un Pokémon."
+      "en": "Fighting-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Combat du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Lucha del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Fighting moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Fighting.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Combat.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Lucha. Debe llevarla un Pokémon."
+      "en": "Fighting-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Combat du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Lucha del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -6884,14 +6884,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Fire-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fire.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Feu.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Fuego. Debe llevarla un Pokémon."
+      "en": "Fire-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Feu du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Fuego del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Fire moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Fire.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Feu.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Fuego. Debe llevarla un Pokémon."
+      "en": "Fire-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Feu du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Fuego del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -7534,14 +7534,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder moves last in its priority bracket. Breeding: Snorlax begets a Munchlax Egg.",
-      "fr": "Objet à tenir. Un encens au parfum exotique qui fait enfler son porteur et le fait se déplacer lentement.",
-      "es": "Incienso de exótico aroma que hace que el Pokémon que lo lleve esté aturdido y se mueva más despacio."
+      "en": "The holder gains Charge Time 20% slower.",
+      "fr": "Le porteur gagne ses CT 20 % moins vite.",
+      "es": "El portador gana CT un 20 % más despacio."
     },
     "longDescription": {
-      "en": "Held: The holder will go last within its move’s priority bracket, regardless of Speed.  If multiple Pokémon within the same priority bracket are subject to this effect, the slower Pokémon will go first.  The holder will move after Pokémon with Stall.  If the holder has Stall, Stall is ignored.  This item ignores Trick Room.",
-      "fr": "Objet à tenir. Un encens au parfum exotique qui fait enfler son porteur et le fait se déplacer lentement.",
-      "es": "Incienso de exótico aroma que hace que el Pokémon que lo lleve esté aturdido y se mueva más despacio."
+      "en": "The holder gains Charge Time 20% slower.",
+      "fr": "Le porteur gagne ses CT 20 % moins vite.",
+      "es": "El portador gana CT un 20 % más despacio."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -8609,14 +8609,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Boosts the damage from Giratina’s Dragon-type and Ghost-type moves by 20%, and transforms it into Origin Forme.",
-      "fr": "Un mystérieux objet destiné à Giratina. Améliore les capacités de types Dragon et Spectre.",
-      "es": "Una esfera brillante que potencia los movimientos de tipo Dragón y Fantasma. Debe llevarla Giratina."
+      "en": "Giratina holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Ghost-type moves.",
+      "fr": "Giratina qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Spectre.",
+      "es": "Si Giratina lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Fantasma."
     },
     "longDescription": {
-      "en": "Held by giratina\n:   Holder’s dragon and ghost moves have 1.2× their base power.\n\n    Holder is in Origin Forme.\n\nThis item cannot be held by any Pokémon but Giratina.  When you enter the Union Room or connect to Wi-Fi, this item returns to your bag.",
-      "fr": "Un mystérieux objet destiné à Giratina. Améliore les capacités de types Dragon et Spectre.",
-      "es": "Una esfera brillante que potencia los movimientos de tipo Dragón y Fantasma. Debe llevarla Giratina."
+      "en": "Giratina holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Ghost-type moves.",
+      "fr": "Giratina qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Spectre.",
+      "es": "Si Giratina lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Fantasma."
     },
     "flingPower": 60,
     "flingEffect": null,
@@ -9809,14 +9809,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Ice-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ice.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Glace.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Hielo. Debe llevarla un Pokémon."
+      "en": "Ice-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Glace du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Hielo del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Ice moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Ice.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Glace.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Hielo. Debe llevarla un Pokémon."
+      "en": "Ice-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Glace du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Hielo del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -9984,14 +9984,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Bug-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Bug.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Insecte.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Bicho. Debe llevarla un Pokémon."
+      "en": "Bug-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Insecte du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Bicho del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Bug moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Bug.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Insecte.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Bicho. Debe llevarla un Pokémon."
+      "en": "Bug-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Insecte du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Bicho del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -10059,14 +10059,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder’s Speed is halved. Negates all Ground-type immunities, and makes Flying-types take neutral damage from Ground-type moves. Arena Trap. Spikes, and Toxic Spikes affect the holder.",
-      "fr": "Objet à tenir. Réduit la Vitesse. Rend les porteurs de type Vol, ainsi que ceux en lévitation, sensibles aux capacités de type Sol.",
-      "es": "Reduce la Velocidad. Los Pokémon que levitan y los de tipo Volador se tornan sensibles a movimientos de tipo Tierra."
+      "en": "The holder gains Charge Time at half speed and is grounded: Ground moves hit it, entry hazards affect it.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite et reste au sol : les capacités Sol le touchent, les pièges au sol l'affectent.",
+      "es": "El portador gana CT a la mitad de velocidad y queda en el suelo: los movimientos de tipo Tierra le alcanzan y las trampas le afectan."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  If the holder is Flying or has Levitate, it takes regular damage from Ground attacks and is suspectible to Spikes and Toxic Spikes.",
-      "fr": "Objet à tenir. Réduit la Vitesse. Rend les porteurs de type Vol, ainsi que ceux en lévitation, sensibles aux capacités de type Sol.",
-      "es": "Reduce la Velocidad. Los Pokémon que levitan y los de tipo Volador se tornan sensibles a movimientos de tipo Tierra."
+      "en": "The holder gains Charge Time at half speed and is grounded: Ground moves hit it, entry hazards affect it.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite et reste au sol : les capacités Sol le touchent, les pièges au sol l'affectent.",
+      "es": "El portador gana CT a la mitad de velocidad y queda en el suelo: los movimientos de tipo Tierra le alcanzan y las trampas le afectan."
     },
     "flingPower": 130,
     "flingEffect": null,
@@ -10084,14 +10084,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Steel-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Steel.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Acier.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Acero. Debe llevarla un Pokémon."
+      "en": "Steel-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Acier du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Acero del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Steel moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Steel.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Acier.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Acero. Debe llevarla un Pokémon."
+      "en": "Steel-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Acier du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Acero del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -10709,14 +10709,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder moves last in its priority bracket.",
-      "fr": "Objet à tenir extrêmement lourd qui ralentit le porteur.",
-      "es": "Es muy pesada y hace que el Pokémon que la lleva se mueva más lento de lo normal."
+      "en": "The holder gains Charge Time 20% slower.",
+      "fr": "Le porteur gagne ses CT 20 % moins vite.",
+      "es": "El portador gana CT un 20 % más despacio."
     },
     "longDescription": {
-      "en": "Held: The holder will go last within its move’s priority bracket, regardless of Speed.  If multiple Pokémon within the same priority bracket are subject to this effect, the slower Pokémon will go first.  The holder will move after Pokémon with Stall.  If the holder has Stall, Stall is ignored.  This item ignores Trick Room.",
-      "fr": "Objet à tenir extrêmement lourd qui ralentit le porteur.",
-      "es": "Es muy pesada y hace que el Pokémon que la lleva se mueva más lento de lo normal."
+      "en": "The holder gains Charge Time 20% slower.",
+      "fr": "Le porteur gagne ses CT 20 % moins vite.",
+      "es": "El portador gana CT un 20 % más despacio."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -12759,14 +12759,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Grass-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Grass.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Plante.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Planta. Debe llevarla un Pokémon."
+      "en": "Grass-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Plante du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Planta del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Grass moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Grass.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Plante.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Planta. Debe llevarla un Pokémon."
+      "en": "Grass-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Plante du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Planta del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -13234,14 +13234,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Psychic-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Psychic.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Psy.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Psíquico. Debe llevarla un Pokémon."
+      "en": "Psychic-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Psy du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Psychic moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Psychic.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Psy.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Psíquico. Debe llevarla un Pokémon."
+      "en": "Psychic-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Psy du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -14184,14 +14184,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Psychic-Type moves from holder do 20% more damage. Breeding: Mr. Mime begets a Mime Jr. Egg.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Psy.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Psíquico. Debe llevarlo un Pokémon."
+      "en": "Psychic-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Psy du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Psychic moves by 20%.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Psy.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Psíquico. Debe llevarlo un Pokémon."
+      "en": "Psychic-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Psy du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Psíquico del portador causan un 20 % más de daño."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -15334,14 +15334,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Fairy-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fairy.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Fée.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Hada. Debe llevarla un Pokémon."
+      "en": "Fairy-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Fée du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Hada del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Fairy-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Fairy.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Fée.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Hada. Debe llevarla un Pokémon."
+      "en": "Fairy-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Fée du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Hada del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -17359,14 +17359,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Rock-Type moves from holder do 20% more damage. Breeding: Sudowoodo begets a Bonsly Egg.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Roche.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Roca. Debe llevarlo un Pokémon."
+      "en": "Rock-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Roche du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Roca del portador causan un 20 % más de daño."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Rock moves by 20%.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Roche.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Roca. Debe llevarlo un Pokémon."
+      "en": "Rock-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Roche du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Roca del portador causan un 20 % más de daño."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -17559,14 +17559,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Grass-Type moves from holder do 20% more damage. Breeding: Roselia or Roserade beget a Budew Egg.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Plante.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Planta. Debe llevarlo un Pokémon."
+      "en": "Grass-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Plante du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Planta del portador causan un 20 % más de daño."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Grass moves by 20%.",
-      "fr": "Objet à tenir. Un encens au parfum exotique augmentant la puissance des capacités de type Plante.",
-      "es": "Incienso de exótico aroma que fortalece los movimientos de tipo Planta. Debe llevarlo un Pokémon."
+      "en": "Grass-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Plante du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Planta del portador causan un 20 % más de daño."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -19259,14 +19259,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Flying-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Flying.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Vol.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Volador. Debe llevarla un Pokémon."
+      "en": "Flying-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Vol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Volador del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Flying moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Flying.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Vol.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Volador. Debe llevarla un Pokémon."
+      "en": "Flying-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Vol du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Volador del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -19984,14 +19984,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Water-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Water.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Eau.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Agua. Debe llevarla un Pokémon."
+      "en": "Water-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Eau du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Agua del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Water moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Water.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Eau.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Agua. Debe llevarla un Pokémon."
+      "en": "Water-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Eau du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Agua del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -20034,14 +20034,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Ghost-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Ghost.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Spectre.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Fantasma. Debe llevarla un Pokémon."
+      "en": "Ghost-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Spectre du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Fantasma del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Ghost moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Ghost.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Spectre.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Fantasma. Debe llevarla un Pokémon."
+      "en": "Ghost-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Spectre du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Fantasma del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -20334,14 +20334,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder takes 1/8 (12.5%) its max HP at the end of each turn. When the holder is hit by a contact move, the attacking Pokémon takes 1/8 its max HP in damage and receive the item if not holding one.",
-      "fr": "Objet à tenir. Blesse le porteur à chaque tour. Peut s’accrocher aux ennemis qui attaquent le porteur.",
-      "es": "Daña en cada turno al Pokémon que la lleva. Puede adherirse al Pokémon que alcance con su ataque al portador."
+      "en": "At the end of the holder's turn, it loses 1/8 of its max HP. An attacker without an item that hits it by contact takes the barb.",
+      "fr": "À la fin de son tour, le porteur perd 1/8 de ses PV max. Un attaquant sans objet qui le frappe au contact lui prend les Piquants.",
+      "es": "Al final de su turno, el portador pierde 1/8 de sus PS máx. Un atacante sin objeto que lo golpea por contacto se queda la Lapa."
     },
     "longDescription": {
-      "en": "Held: Damaged the holder for 1/8 its max HP.  When the holder is struck by a contact move, damages the attacker for 1/8 its max HP; if the attacker is not holding an item, it will take this item.",
-      "fr": "Objet à tenir. Blesse le porteur à chaque tour. Peut s’accrocher aux ennemis qui attaquent le porteur.",
-      "es": "Daña en cada turno al Pokémon que la lleva. Puede adherirse al Pokémon que alcance con su ataque al portador."
+      "en": "At the end of the holder's turn, it loses 1/8 of its max HP. An attacker without an item that hits it by contact takes the barb.",
+      "fr": "À la fin de son tour, le porteur perd 1/8 de ses PV max. Un attaquant sans objet qui le frappe au contact lui prend les Piquants.",
+      "es": "Al final de su turno, el portador pierde 1/8 de sus PS máx. Un atacante sin objeto que lo golpea por contacto se queda la Lapa."
     },
     "flingPower": 80,
     "flingEffect": null,
@@ -20359,14 +20359,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Rock-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Rock.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Roche.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Roca. Debe llevarla un Pokémon."
+      "en": "Rock-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Roche du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Roca del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Rock moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Rock.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Roche.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Roca. Debe llevarla un Pokémon."
+      "en": "Rock-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Roche du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Roca del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -21659,14 +21659,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Poison-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Poison.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Poison.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Veneno. Debe llevarla un Pokémon."
+      "en": "Poison-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Poison du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Veneno del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Poison moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Poison.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Poison.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Veneno. Debe llevarla un Pokémon."
+      "en": "Poison-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Poison du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Veneno del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,
@@ -22334,14 +22334,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Water-Type moves from holder do 20% more damage. Breeding: Mantine begets a Mantyke Egg.",
-      "fr": "Objet à tenir. Un encens au parfum curieux augmentant la puissance des capacités de type Eau.",
-      "es": "Tiene un curioso aroma que potencia los movimientos de tipo Agua. Debe llevarlo un Pokémon."
+      "en": "Water-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Eau du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Agua del portador causan un 20 % más de daño."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Water moves by 20%.",
-      "fr": "Objet à tenir. Un encens au parfum curieux augmentant la puissance des capacités de type Eau.",
-      "es": "Tiene un curioso aroma que potencia los movimientos de tipo Agua. Debe llevarlo un Pokémon."
+      "en": "Water-type moves of the holder deal 20% more damage.",
+      "fr": "Les capacités Eau du porteur infligent 20 % de dégâts en plus.",
+      "es": "Los movimientos de tipo Agua del portador causan un 20 % más de daño."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -23609,14 +23609,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Electric-Type moves from holder do 20% more damage. Changes Arceus’s and Judgment’s type to Electric.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Électrik.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Eléctrico. Debe llevarla un Pokémon."
+      "en": "Electric-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Électrik du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Eléctrico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "longDescription": {
-      "en": "Held: Increases the power of the holder’s Electric moves by 20%.\nHeld by a Multitype Pokémon: Holder’s type becomes Electric.",
-      "fr": "Objet à tenir. Une tablette en pierre augmentant la puissance des capacités de type Électrik.",
-      "es": "Tabla de piedra que potencia los movimientos de tipo Eléctrico. Debe llevarla un Pokémon."
+      "en": "Electric-type moves of the holder deal 20% more damage. Arceus holding it takes that type, and so does Judgment.",
+      "fr": "Les capacités Électrik du porteur infligent 20 % de dégâts en plus. Arceus qui la tient prend ce type, son Jugement aussi.",
+      "es": "Los movimientos de tipo Eléctrico del portador causan un 20 % más de daño. Arceus adopta ese tipo al llevarla, y también su Sentencia."
     },
     "flingPower": 90,
     "flingEffect": null,

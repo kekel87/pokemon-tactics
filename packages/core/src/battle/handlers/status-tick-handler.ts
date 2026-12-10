@@ -15,6 +15,9 @@ const POISON_HEAL_FRACTION = 8;
 function advanceToxicCounter(pokemon: PokemonInstance): void {
   pokemon.toxicCounter = Math.min(pokemon.toxicCounter + 1, TOXIC_COUNTER_MAX);
 }
+const BURN_DIVISOR = 16;
+/** Ignifugé (heatproof): burn hurts half as much. */
+const HEATPROOF_BURN_DIVISOR = 32;
 
 function applyDot(pokemon: PokemonInstance, fraction: number, events: BattleEvent[]): boolean {
   const damage = Math.max(1, Math.floor(pokemon.maxHp / fraction));
@@ -100,7 +103,11 @@ export function statusTickHandler(
       if (blocksIndirect) {
         return emptyResult;
       }
-      const fainted = applyDot(pokemon, 16, events);
+      const fainted = applyDot(
+        pokemon,
+        holderAbility?.halvesBurnDamage === true ? HEATPROOF_BURN_DIVISOR : BURN_DIVISOR,
+        events,
+      );
       return { events, skipAction: false, restrictActions: false, pokemonFainted: fainted };
     }
 

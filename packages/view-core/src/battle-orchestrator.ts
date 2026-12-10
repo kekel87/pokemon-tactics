@@ -79,7 +79,6 @@ import {
   PERISH_AURA_INDICATOR_SYMBOL,
   UPROAR_AURA_INDICATOR_SYMBOL,
 } from "./constants.js";
-import { forecastSpriteId } from "./forecast-sprite";
 import { buildMoveContextualView } from "./move-contextual-view.js";
 import {
   CastPose,
@@ -2572,12 +2571,9 @@ export class BattleOrchestrator {
       } else if (event.type === BattleEventType.SubstituteBroken) {
         // Doll destroyed: reveal the real sprite again.
         this.board.setSubstitute(event.pokemonId, false);
-      } else if (
-        event.type === BattleEventType.TypeChanged &&
-        this.state.pokemon.get(event.pokemonId)?.definitionId === "castform"
-      ) {
-        // Météo: Morphéo's sprite follows its weather type.
-        this.board.setSpecies(event.pokemonId, forecastSpriteId(event.newTypes));
+      } else if (event.type === BattleEventType.FormChanged) {
+        // Visual form (Ceriflor au soleil, Morphéo's weather forms): only the sprite changes.
+        this.board.setSpecies(event.pokemonId, event.formId);
       } else if (event.type === BattleEventType.Transformed) {
         // Morphing / Imposteur: swap the sprite to the copied species; syncBoard refreshes
         // the move menu + HUD from the core state (HP bar stays the morphed mon's own).
