@@ -127,7 +127,7 @@ import {
  * le coût en CT de Farceur, et Vive Griffe tire un aléa de plus en fin de tour : deux pairs de part et
  * d'autre ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 20;
+export const NETWORK_VERSION = 21;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).
