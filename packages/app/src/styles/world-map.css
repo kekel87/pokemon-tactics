@@ -230,18 +230,16 @@
 
     /* L'action qui fait avancer la trame : en jaune, avec la bulle « ! » de la carte en petit. */
     &[data-quest] {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
       color: var(--color-accent);
-
-      &::after {
-        content: "!";
-        display: inline-block;
-        margin-inline-start: var(--spacing-xs);
-        padding-inline: var(--spacing-xs);
-        border-radius: var(--radius-sm);
-        background: var(--color-accent);
-        color: var(--color-bg-base);
-        font-weight: bold;
-      }
     }
+  }
+
+  /* Le « ! » pixel de la carte (2 × 9), jaune comme le texte, centré sur la ligne. */
+  .wm-menu-quest {
+    block-size: 1.1em;
+    aspect-ratio: 2 / 9;
   }
 }

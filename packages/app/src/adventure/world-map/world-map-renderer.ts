@@ -71,7 +71,6 @@ import {
   WORLD_MAP_LOCKED_TOWN_DOT_COLOR,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
-  WORLD_MAP_QUEST_BUBBLE_COLOR,
   WORLD_MAP_REACH_COLOR,
   WORLD_MAP_RED_SHADOW_COLOR,
   WORLD_MAP_ROAD_COLOR,
@@ -97,6 +96,7 @@ import {
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import { QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
@@ -985,33 +985,18 @@ export class WorldMapRenderer {
     return Math.max(2, this.spriteScale);
   }
 
-  /**
-   * Une bulle de dialogue « ! » en pixels (coins arrondis, queue vers le bas), centrée sur `screenX`,
-   * son haut à `top` : 14 × 17 pixels du signe.
-   */
+  /** La bulle « ! » en pixels (`quest-bubble.ts`), centrée sur `screenX`, son haut à `top`. */
   private drawExclamation(screenX: number, top: number): void {
     const context = this.context;
     const unit = this.exclamationUnit();
-    const left = Math.round(screenX - 7 * unit);
+    const left = Math.round(screenX - (QUEST_BUBBLE_WIDTH / 2) * unit);
     const y = Math.round(top);
-    const cell = (column: number, row: number, width: number, height: number): void => {
-      context.fillRect(left + column * unit, y + row * unit, width * unit, height * unit);
-    };
-    context.fillStyle = WORLD_MAP_INK_COLOR;
-    cell(1, 0, 12, 14);
-    cell(0, 1, 14, 12);
-    cell(4, 14, 6, 1);
-    cell(5, 15, 4, 1);
-    cell(6, 16, 2, 1);
-    context.fillStyle = WORLD_MAP_QUEST_BUBBLE_COLOR;
-    cell(2, 1, 10, 12);
-    cell(1, 2, 12, 10);
-    cell(5, 13, 4, 1);
-    cell(5, 14, 4, 1);
-    cell(6, 15, 2, 1);
-    context.fillStyle = WORLD_MAP_INK_COLOR;
-    cell(6, 3, 2, 6);
-    cell(6, 10, 2, 2);
+    for (const layer of QUEST_BUBBLE_LAYERS) {
+      context.fillStyle = layer.color;
+      for (const [column, row, width, height] of layer.cells) {
+        context.fillRect(left + column * unit, y + row * unit, width * unit, height * unit);
+      }
+    }
   }
 
   /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */

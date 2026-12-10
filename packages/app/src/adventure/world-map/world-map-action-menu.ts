@@ -2,6 +2,7 @@ import { t } from "../../i18n";
 import { focusableWithin } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { appendComingSoon, el } from "../../ui/dom/screens/elements";
+import { questMarkSvg } from "./quest-bubble";
 
 /** Une entrée du menu d'actions ; sans `run`, elle est grisée « Bientôt ». */
 export interface WorldMapActionItem {
@@ -53,6 +54,7 @@ export class WorldMapActionMenu {
       button.textContent = item.label;
       if (item.quest === true) {
         button.dataset.quest = "";
+        button.append(questMarkSvg("wm-menu-quest"));
       }
       const run = item.run;
       if (run) {
