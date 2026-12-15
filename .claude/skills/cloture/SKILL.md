@@ -1,12 +1,12 @@
 ---
 name: cloture
-description: Clôt une session dans le graphe (pointeur `agenda-prochaine-etape-courante`, `historique`, agenda, questions ouvertes) et signale les documents périmés sans les corriger. À lancer sur « fin », `/status`, la case de fin de session du menu, ou avant un compactage (« note tout », « range avant de compacter »).
+description: Clôt une session : met le tableau Backlog.md à jour (cartes, questions, retours), écrit le journal `historique` au graphe, et signale les documents périmés sans les corriger. À lancer sur « fin », `/status`, la case de fin de session du menu, ou avant un compactage (« note tout », « range avant de compacter »).
 user-invocable: true
 ---
 
 Porte sur l'état de la session. Ce que le lot a produit (décisions, implémentations) se consigne par
-`/consigner` au menu, pas ici. Outils du graphe : `scripts/memory/README.md` et `query.mjs --help`.
-Préfixe `PT_CLOTURE=1` sur toute écriture d'agenda (le hook `block-backlog-write.py` la refuse sinon).
+`/consigner` au menu, pas ici. Tableau : `scripts/backlog` (guide `scripts/backlog instructions
+task-execution`) ; graphe : `scripts/memory/README.md` et `query.mjs --help`.
 
 ## Étapes
 
@@ -15,22 +15,19 @@ Préfixe `PT_CLOTURE=1` sur toute écriture d'agenda (le hook `block-backlog-wri
    questions restées sans réponse, travail en cours (onglets, sous-agents), retours de joueurs relayés.
    Critère : une liste de faits, chacun avec sa source (commit, message de l'humain).
 2. Ce qui n'est écrit nulle part : une décision ou un refus de l'humain absent du graphe et du plan → le
-   signaler pour `/consigner` ; un retour de joueur → entité `retour` ; une question ouverte → entité
-   `question-ouverte`. Critère : chaque fait de l'étape 1 a sa place nommée (graphe, plan, commit).
-3. Avant d'écrire « rien en attente » : `query.mjs --type backlog` et `--type retour`, listes complètes.
-4. Réécrire le pointeur `agenda-prochaine-etape-courante`, nom stable, jamais un agenda daté de plus :
-   `--forget` sur l'ancienne ligne « À FAIRE MAINTENANT » (fragment copié depuis `--open`, entre
-   guillemets), puis `--add` de la nouvelle, avec ce qui vient de se faire.
-   Critère : `--open agenda-prochaine-etape-courante` montre une seule ligne « À FAIRE MAINTENANT », juste.
-5. Une entité `historique-<date>-<sujet>` : date, ce qui a été fait, ce qui a été décidé en chemin (en
-   renvoyant aux entités), reliée au pointeur. Un agenda reporté : `PT_CLOTURE=1 … --add agenda`. Un
-   agenda périmé : `--invalidate`, jamais un avertissement écrit au-dessus.
-6. Documents périmés (roadmap, architecture, plans, CLAUDE.md) : les lister à l'humain, ne pas les corriger.
-7. Rapport en une ligne par écriture (entité, type), puis les documents signalés. Rien dans le graphe hors
-   `historique`, `agenda`, `retour`, `question-ouverte`.
+   signaler pour `/consigner` ; un retour de joueur → carte `-l retour` ; une question ouverte → carte
+   `-s "Question pour toi" -a @michael`. Critère : chaque fait de l'étape 1 a sa place nommée (tableau, graphe,
+   plan, commit).
+3. Où on en est : chaque carte touchée dans la session a le bon statut et une note datée qui dit où elle en
+   est et ce qui vient ensuite (`--append-notes`). C'est ce que `/next` lira à la reprise.
+   Critère : `scripts/backlog task list -s "En cours" --plain` ne montre que du travail réellement en cours.
+4. Une entité `historique-<date>-<sujet>` au graphe : date, ce qui a été fait, ce qui a été décidé en chemin
+   (en renvoyant aux entités et aux cartes).
+5. Documents périmés (roadmap, architecture, plans, CLAUDE.md) : les lister à l'humain, ne pas les corriger.
+6. Rapport en une ligne par écriture (carte ou entité), puis les documents signalés.
 
 ## Garde-fous
 
-- `--forget` ne sert qu'à réécrire le pointeur ; un fait faux s'invalide.
-- Rien en `backlog` sans accord explicite de l'humain.
-- Ne documenter que ce qui est fait, chaque observation datée.
+- Aucune carte nouvelle hors question et retour sans accord explicite de l'humain.
+- Jamais une carte en « Validé » : c'est l'humain qui valide.
+- Ne documenter que ce qui est fait, chaque note datée.

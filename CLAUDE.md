@@ -8,8 +8,8 @@ rendu. AI-playable.
 ## Humain
 
 Ne code pas. Directeur créatif, architecte, reviewer ; dev web Angular/TS expérimenté, temps limité. Peut revenir
-après un mois : le graphe de mémoire et `docs/plans/` restent à jour. Claude est le dev principal, autonome en
-implémentation, et valide le design avec l'humain.
+après un mois : le tableau, le graphe de mémoire et `docs/plans/` restent à jour. Claude est le dev principal,
+autonome en implémentation, et valide le design avec l'humain.
 
 ## Écrire pour les agents
 
@@ -29,13 +29,14 @@ Tout texte qu'un agent lit (ce fichier, rules, skills, agents, docs) :
 
 ## Où lire quoi
 
-La mémoire du projet est un graphe SQLite, plus des fichiers : `STATUS.md`, `docs/decisions.md`, `docs/next.md`,
-`docs/backlog*.md`, `docs/implementations.md`, `docs/test-plan.md` n'existent plus et ne se recréent jamais.
+Le reste-à-faire vit dans le tableau Backlog.md, la mémoire des agents dans un graphe SQLite : `STATUS.md`,
+`docs/decisions.md`, `docs/next.md`, `docs/backlog*.md`, `docs/implementations.md`, `docs/test-plan.md` n'existent
+plus et ne se recréent jamais.
 
 | Où | Quand |
 |---|---|
-| `node scripts/memory/query.mjs "2-4 mots-clés"` (`--open <nom>`, `--type <type>`, `--stats`) | Reprise, décisions passées, dette, agenda, retours, recettes, plans clos |
-| Graphe, `--type retour` | Retours des joueurs non traités : lister à chaque `/next` ; consigner dès que l'humain en relaie un (jamais en `feedback`, qui = règles de travail) |
+| Tableau : `scripts/backlog …` (jamais `backlog` seul ni le MCP), http://127.0.0.1:6421 | Reprise, quoi faire, retours des joueurs (carte `-l retour` dès qu'il en relaie un), questions à l'humain, recettes en attente. Avant une action dessus : `scripts/backlog instructions overview`, puis le guide de l'action |
+| `node scripts/memory/query.mjs "2-4 mots-clés"` (`--open <nom>`, `--type <type>`, `--stats`) | Décisions (anciennes et nouvelles), historique, recettes, plans clos |
 | Graphe, entités `réflexion` | Avant un pattern d'attaque |
 | Graphe, entités `recette` | Avant de valider un changement de rendu, avant release |
 | Graphe, entité `plan-196` | Avant télémétrie, Worker Cloudflare, `pnpm stats` |
@@ -79,7 +80,8 @@ Lire le fichier pertinent au moment pertinent, jamais tout.
 - Install global, config nvm/npm.
 - Commiter les sources d'assets non libres : seul le paquet empaqueté est commité (`sprites-*.bin`,
   `item-icons.png`, `move-effects.png`).
-- Backlog ou agenda au graphe sans accord explicite de l'humain.
+- Carte ou brouillon au tableau sans accord explicite de l'humain (préfixe `PT_ACCORD=1`), sauf question
+  (`-s "Question pour toi"`) ou retour qu'il relaie (`-l retour`). Claude ne passe jamais une carte en « Validé ».
 
 Avant de toucher tsconfig, module resolution, structure ou dépendances : consulter l'humain. Recherches,
 décisions et contexte vont dans le dépôt (graphe, docs), jamais dans la mémoire de Claude.

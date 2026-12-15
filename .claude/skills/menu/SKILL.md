@@ -77,4 +77,7 @@ exhaustif »** — contre-mesure au tampon automatique.
   l'agent ne doit PAS traiter. Table : `docs/methodology.md`, « Parallélisme des agents ».
 - La suite e2e complète tourne sur GitHub après le push et ne bloque jamais : ne jamais l'attendre ni la
   sonder (décision #925). Verdict lu par `/next` via `/e2e-status`.
-- 🔴 Ne rien ajouter au backlog / à l'agenda du graphe sans accord explicite de l'humain.
+- Aucune carte ni brouillon au tableau sans accord explicite de l'humain. Après le commit + push, la carte du lot
+  garde « À valider » (seul l'humain la passe « Validé ») et reçoit `--check-ac` pour chaque critère prouvé puis son
+  `--final-summary` : commit, ce qui a été vérifié, ce qui reste (guide `scripts/backlog instructions
+  task-finalization`).

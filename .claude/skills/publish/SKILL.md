@@ -54,7 +54,7 @@ deux releases de suite (v2026.10.2, v2026.10.3).
 **Phase 2 — relance du même agent via `SendMessage`** (URL de la release déjà publiée dans le message) :
 5. **Watch** workflow `itch-deploy` (`gh run watch`) — report ✅/❌
 6. **Génère devlog itch** (markdown ready-to-paste pour dashboard itch.io)
-7. **Update refs projet** : le graphe de mémoire (entités `historique`, `backlog` → `backlog-résolu`) et `docs/roadmap.md`
+7. **Update refs projet** : le graphe de mémoire (entité `historique`), les cartes du tableau livrées (note de release) et `docs/roadmap.md`
 8. **Synthèse finale** : URLs + commit msgs prêts (humain colle) + brief wiki
 
 **Post-publish (main loop)** :

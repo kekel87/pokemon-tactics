@@ -106,10 +106,16 @@ case "$EVT" in
       echo "⚠️  empreinte du graphe illisible — on sauvegarde par sécurité." >&2
       courante="illisible-$$-$RANDOM"      # jamais egal a la reference
     fi
-    [ -n "$ref" ] && [ "$ref" = "$courante" ] && exit 0
+    if [ -z "$ref" ] || [ "$ref" != "$courante" ]; then
+      cp "$GRAPHE" "$MIROIR/memory.db" || { echo "⚠️  copie du graphe impossible." >&2; exit 0; }
+      git -C "$MIROIR" add memory.db || { echo "⚠️  git add a échoué." >&2; exit 0; }
+    fi
+    # Le tableau Backlog.md vit dans ce clone (plan 268) : git voit seul ce qui a changé.
+    if [ -d "$MIROIR/backlog" ]; then
+      git -C "$MIROIR" add -A backlog || { echo "⚠️  git add du tableau a échoué." >&2; exit 0; }
+    fi
+    git -C "$MIROIR" diff --cached --quiet && exit 0
 
-    cp "$GRAPHE" "$MIROIR/memory.db" || { echo "⚠️  copie du graphe impossible." >&2; exit 0; }
-    git -C "$MIROIR" add memory.db || { echo "⚠️  git add a échoué." >&2; exit 0; }
     if ! git -C "$MIROIR" -c user.name="Claude Code" -c user.email="noreply@anthropic.com" \
            commit --quiet -m "mémoire : $(date +%Y-%m-%d\ %H:%M)" 2>/dev/null; then
       echo "⚠️  commit de la mémoire échoué — rien n'est sauvegardé." >&2

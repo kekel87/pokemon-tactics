@@ -18,7 +18,7 @@ node scripts/memory/query.mjs --stats                         # types d'entités
 ```
 
 Types utiles : `decision` (~930, numérotées), `plan` (198 plans clos, reliés par `cite` aux
-décisions), `agenda`, `historique`, `backlog`, `recette`, `feedback`.
+décisions), `historique`, `recette`, `feedback`. Le reste-à-faire (retours, questions) : `scripts/backlog search "<mots>" --plain`.
 
 🔴 **Le mode recherche tronque les observations.** Dès qu'une entrée compte, relis-la avec
 `--open`, sinon tu perds la fin — c'est comme ça qu'on rate un chiffre.

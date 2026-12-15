@@ -33,7 +33,7 @@
         ]
       },
       {
-        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__backlog__.*|mcp__memory__.*",
         "hooks": [
           {
             "type": "command",

@@ -41,8 +41,9 @@ Ils décrivent l'état courant. On les lit en entier, on les corrige quand la r�
 
 ### Le graphe de mémoire (SQLite, interrogeable)
 
-Il porte l'**historique** : décisions et leur pourquoi, agenda, dette, retours de playtest, plans
-clos, cahier de recette. On l'**interroge**, on ne le lit pas en entier.
+Il porte l'**historique** : décisions et leur pourquoi, plans clos, cahier de recette. Le reste-à-faire
+(dette, retours de playtest, questions, recettes en attente) vit dans le tableau Backlog.md (plan 268),
+`scripts/backlog`. On l'**interroge**, on ne le lit pas en entier.
 
 ```bash
 node scripts/memory/query.mjs "2 à 4 mots-clés distinctifs"   # jamais une phrase
@@ -50,16 +51,16 @@ node scripts/memory/query.mjs --open <nom-entité>             # détail complet
 node scripts/memory/query.mjs --stats                         # inventaire
 ```
 
-Types d'entités : `decision`, `agenda`, `historique`, `backlog`, `backlog-résolu`, `feedback`,
-`question-ouverte`, `révision`, `implémentation`, `idée`. Un plan clos est une entité nommée
+Types d'entités : `decision`, `historique`, `feedback`, `révision`, `implémentation`, plus les types
+fermés d'avant le tableau (`agenda`, `backlog`, `backlog-résolu`, `question-ouverte`, `idée`,
+`migré-tableau`). Un plan clos est une entité nommée
 `plan-<numéro>` ; le cahier de recette vit dans les entités `recette`.
 
 Conventions d'écriture : une décision = une entité `decision-<n>` avec ses observations `Date :`,
 `Question :`, `Décision :`, `Contexte :` — **le contexte porte le POURQUOI**, c'est ce qui a de la
-valeur. Une décision qui en révise une autre s'y **relie**, elle ne la réécrit pas. Un bug résolu
-change de type (`backlog` → `backlog-résolu`) ; on ne supprime rien.
+valeur. Une décision qui en révise une autre s'y **relie**, elle ne la réécrit pas. On ne supprime rien.
 
-🔴 Aucune dette n'est enregistrée comme « acceptée » sans accord explicite de l'humain.
+🔴 Aucune carte n'est créée au tableau sans accord explicite de l'humain (hook `block-backlog-write.py`).
 
 🔴 `STATUS.md`, `docs/decisions.md`, `docs/next.md`, `docs/backlog.md`, `docs/backlog-archive.md`,
 `docs/implementations.md`, `docs/test-plan.md` et 198 plans **n'existent plus** — leur contenu est

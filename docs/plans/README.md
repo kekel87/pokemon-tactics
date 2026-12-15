@@ -80,3 +80,4 @@ Les seuls sur lesquels on travaille.
 | 252 | [Plan 252 : Red sur la grille de combat (preuve visuelle)](./252-dresseur-red-sur-la-grille.md) | done |
 | 253 | [Plan 253 : carte du monde de Kanto dans le jeu](./253-carte-du-monde-kanto.md) | done |
 | 254 | [Plan 254 : grottes et Forêt de Jade découpées en étapes](./254-grottes-en-etapes.md) | done |
+| 268 | [Plan 268 : le reste-à-faire dans un tableau Backlog.md](./268-tableau-backlog.md) | done |

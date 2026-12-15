@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Lanceur du tableau Backlog.md (plan 268). Toute session, worktree compris, passe par lui.
+#
+# Le tableau n'existe qu'une fois : `backlog/` est, dans le checkout principal, un lien ignoré
+# par git vers le clone privé du graphe (le dépôt du jeu est public, les retours de joueurs
+# et les questions ne le sont pas). Ce lanceur pose BACKLOG_CWD sur ce checkout, crée le lien
+# s'il manque, puis passe la main à la CLI.
+set -euo pipefail
+
+commun=$(git rev-parse --path-format=absolute --git-common-dir)
+principal=$(dirname "$commun")
+config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+prive="${PT_BACKLOG_HOME:-$config/memory/sync/backlog}"
+
+binaire=$(command -v backlog || true)
+if [ -z "$binaire" ]; then
+  echo "backlog introuvable dans le PATH : installer la CLI Backlog.md (binaire natif)." >&2
+  exit 1
+fi
+
+if [ ! -e "$principal/backlog" ]; then
+  if [ ! -d "$prive" ]; then
+    echo "Tableau introuvable : $prive (clone privé du graphe absent ?)." >&2
+    exit 1
+  fi
+  ln -s "$prive" "$principal/backlog"
+fi
+
+export BACKLOG_CWD="$principal"
+exec "$binaire" "$@"

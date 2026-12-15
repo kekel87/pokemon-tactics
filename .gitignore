@@ -130,3 +130,6 @@ assets-src/references/
 
 # Cache de rendu SpriteKiln (régénéré à chaque rendu).
 .kilncache/
+
+# Tableau Backlog.md : lien vers le clone privé du graphe (plan 268)
+/backlog
