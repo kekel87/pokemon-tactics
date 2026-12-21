@@ -100,6 +100,11 @@ Claude lance les agents sans attendre qu'on le demande : asset → `asset-manage
 raisonnement dur). Un agent long à la fois au premier plan, les autres en arrière-plan. Parallélisme :
 `docs/methodology.md`.
 
+Skills : Claude et ses sous-agents choisissent et lancent eux-mêmes les skills (maison et plugins), sans
+demander à l'humain ni lui faire taper une commande. Une seule skill par déclencheur : un bug → `bug`, une revue
+→ `relire-code` (le `/code-review` intégré et `revise-claude-md` sont refusés dans `.claude/settings.json`).
+`claude-md-improver` audite ce fichier selon « Écrire pour les agents », qui prime sur ses modèles.
+
 ## Gate et e2e
 
 `/ci-gate fast` pour itérer ; `/ci-gate full` bloquant avant commit. La suite e2e complète tourne sur GitHub

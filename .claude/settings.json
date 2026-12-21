@@ -211,8 +211,13 @@
       "Bash(ssh:*)",
       "Bash(sudo:*)",
       "Read(**/.env.local)",
-      "Read(**/.env.*.local)"
+      "Read(**/.env.*.local)",
+      "Skill(skill:code-review)",
+      "Skill(skill:revise-claude-md)"
     ]
+  },
+  "enabledPlugins": {
+    "claude-md-management@anthropic-plugin-directory": true
   },
   "autoMemoryEnabled": false
 }
