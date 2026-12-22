@@ -83,6 +83,7 @@ export { areOppositeGenders, effectiveGender } from "./battle/effective-gender";
 export { effectiveHeldItem } from "./battle/effective-held-item";
 export { effectiveMoveIds } from "./battle/effective-move-ids";
 export {
+  floatsOnLiquid,
   getEntryHazardsAt,
   HAZARD_REMOVAL_RADIUS,
   isGroundedOnlyHazard,

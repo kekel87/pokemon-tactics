@@ -10,6 +10,7 @@ Règle de combat changée : `NETWORK_VERSION` à monter à l'intégration.
 - Picots, Pics Toxik ou Toile Gluante visés sur de l'eau, de l'eau profonde, un marécage ou de la lave : aucun piège,
   « Le piège coule ! » au-dessus du lanceur, et « Picots coule au fond : le piège n'est pas posé ! » au journal.
 - Piège de Roc flotte : il se pose sur ces mêmes cases.
+- L'infobulle de ces trois capacités prévient : « Coule dans un liquide ».
 - L'IA ne vise plus un liquide avec un piège qui coule.
 
 ## Choix pris par défaut (avis `game-designer`)
