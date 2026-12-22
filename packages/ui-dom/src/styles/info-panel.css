@@ -325,7 +325,7 @@
     grid-column: 3;
     grid-row: 1 / span 3;
     align-self: center;
-    inline-size: calc(185 * var(--ip-px));
+    inline-size: calc(197 * var(--ip-px) + var(--ip-edge));
 
     display: flex;
     flex-direction: column;
@@ -334,7 +334,7 @@
     gap: calc(4 * var(--ip-px));
     padding-inline-start: calc(12 * var(--ip-px));
     margin-inline-start: calc(4 * var(--ip-px));
-    border-inline-start: max(1px, calc(1.5 * var(--ip-px))) solid
+    border-inline-start: var(--ip-edge) solid
       color-mix(in srgb, var(--color-text-primary) 30%, transparent);
 
     &[hidden] {

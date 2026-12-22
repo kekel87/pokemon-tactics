@@ -42,10 +42,6 @@
      police était la même des deux côtés. Une seule règle pour les deux formes les remet d'aplomb. */
   .ts-segment {
     appearance: none;
-    /* Explicite, parce que le reset du projet ne couvre que `.tb-root` / `.tb-dialog` — pas
-       `.ts-root`, où vit cet écran. Un `<button>` y reçoit `border-box` du navigateur, un `<span>`
-       reste en `content-box` : avec `min-height`, la puce mesurait 34 px contre 26 px pour un
-       segment. Le voir sur cette classe évite de dépendre d'un défaut de navigateur. */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -341,8 +337,8 @@
   }
 
   .ts-portrait {
-    width: var(--ts-portrait-size);
-    height: var(--ts-portrait-size);
+    width: calc(var(--ts-portrait-size) + 2px);
+    height: calc(var(--ts-portrait-size) + 2px);
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--radius-sm);

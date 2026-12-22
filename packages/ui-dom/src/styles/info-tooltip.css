@@ -22,7 +22,7 @@
     display: flex;
     flex-direction: column;
     gap: calc(4 * var(--it-px));
-    max-inline-size: min(calc(520 * var(--it-px)), 90%);
+    max-inline-size: min(calc(548 * var(--it-px) + 2px), 90%);
     padding: calc(10 * var(--it-px)) calc(14 * var(--it-px));
     border: 1px solid var(--color-border-surface);
     border-radius: var(--bc-radius-md);

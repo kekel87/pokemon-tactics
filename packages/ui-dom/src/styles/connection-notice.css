@@ -14,11 +14,12 @@
     display: flex;
     align-items: baseline;
     gap: calc(8 * var(--cn-px));
-    max-inline-size: calc(560 * var(--cn-px));
+    --cn-edge: max(1px, calc(1.5 * var(--cn-px)));
+    max-inline-size: calc(588 * var(--cn-px) + 2 * var(--cn-edge));
     padding: calc(5 * var(--cn-px)) calc(14 * var(--cn-px));
 
     background: color-mix(in srgb, var(--color-bg-surface) 85%, transparent);
-    border: max(1px, calc(1.5 * var(--cn-px))) solid var(--color-border-faint);
+    border: var(--cn-edge) solid var(--color-border-faint);
     border-radius: calc(8 * var(--cn-px));
     color: var(--color-text-primary);
     font-family: var(--font-family);

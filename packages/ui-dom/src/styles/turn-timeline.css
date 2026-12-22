@@ -30,8 +30,8 @@
     /*
      * Taille d'une vignette ACTIVE, définie une fois ici et lue deux fois : par la largeur de la
      * colonne 1, et par la hauteur réservée de `.tt-active`. Elle vaut `--tt-size` de
-     * `.tt-entry[data-active="true"]` **plus les deux bordures** du portrait, qui est en
-     * `content-box` — les omettre laisse un écart de 3 px, mesuré dans les deux axes.
+     * `.tt-entry[data-active="true"]` **plus les deux bordures** du portrait, comme
+     * `.tt-portrait` — les omettre laisse un écart de 3 px, mesuré dans les deux axes.
      */
     --tt-active-size: calc(48px * var(--ui-scale) + 4px);
 

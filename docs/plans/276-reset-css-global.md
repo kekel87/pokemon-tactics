@@ -13,7 +13,7 @@ Statut : codé, recette à faire. Branche `reset-css`, partie de `main`. Carte T
 - `reset.css` pose `border-box` sur tous les éléments, sans liste de racines.
 - Les composants qui comptaient sur l'ancien calcul gardent leur taille : la bordure et la marge sont ajoutées à la
   dimension écrite (panneau d'infos, panneau de case, portraits de la frise, tour en cours, barres de PV, journal,
-  chevron de carte, cadre d'attente du placement).
+  chevron de carte, cadre d'attente du placement, infobulles, volet d'attaque, avis de connexion, portraits d'équipe).
 - Les `box-sizing` locaux devenus inutiles sont retirés.
 
 ## Vérification

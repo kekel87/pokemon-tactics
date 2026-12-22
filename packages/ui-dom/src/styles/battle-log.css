@@ -111,7 +111,7 @@
 
   .bl-panel {
     pointer-events: auto;
-    inline-size: calc(288px * var(--ui-scale));
+    inline-size: calc(288px * var(--ui-scale) + 2px);
     max-inline-size: 40vw;
 
     /* Sur téléphone le journal était à la fois trop étroit et trop petit à lire (humain,
@@ -120,7 +120,7 @@
     --bl-body-size: calc(18.4px * var(--ui-scale));
 
     @media (height < 500px), (width < 900px) {
-      inline-size: calc(400px * var(--ui-scale));
+      inline-size: calc(400px * var(--ui-scale) + 2px);
       max-inline-size: 55vw;
       --bl-body-size: calc(26px * var(--ui-scale));
     }
@@ -191,7 +191,7 @@
     gap: 2px;
     /* Min so the panel keeps a readable body with few lines; max then scrolls. */
     min-block-size: calc(112px * var(--ui-scale) + 2 * var(--spacing-xs));
-    max-block-size: 30vh;
+    max-block-size: calc(30vh + 2 * var(--spacing-xs));
     overflow-y: auto;
     /* Scroll affordance: a visible coloured thumb + an inset top/bottom shadow so
        it reads as "more content above/below" rather than a flat clipped box. */
