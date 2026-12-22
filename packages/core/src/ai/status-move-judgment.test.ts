@@ -281,6 +281,12 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     expect(back).toBeGreaterThan(score("pursuit", { foe: { orientation: Direction.West } }));
   });
 
+  it("counts the double damage of Poursuite in the back only once", () => {
+    const foe = { orientation: Direction.East };
+    // Same power as Poursuite once doubled.
+    expect(score("pursuit", { foe })).toBeCloseTo(score("crunch", { foe }), 0);
+  });
+
   it("holds Mitra-Poing back while a foe can interrupt it", () => {
     const harmless = score("focus-punch", { foe: { moveIds: ["growl"] } });
     expect(score("focus-punch", { foe: attacker })).toBeLessThan(harmless);

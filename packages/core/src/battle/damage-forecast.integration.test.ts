@@ -13,6 +13,8 @@ import { isOhkoMove } from "./ohko";
 
 /** The forecast shown before a hit against what the hit then does, over whole random battles. */
 const SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
+/** Moves whose damage depends on the target's back or on where it hides, too rare in a random draw. */
+const EXPOSING_MOVES = ["pursuit", "gust", "surf", "earthquake", "fly", "dig", "dive"];
 const MAX_ACTIONS = 300;
 
 interface Forecast {
@@ -34,8 +36,11 @@ const isExposed = (pokemon: PokemonInstance): boolean =>
   pokemon.currentHp > 0 && pokemon.substituteHp === undefined && pokemon.activeDefense === null;
 
 describe("damage forecast", () => {
-  it.each(SEEDS)("holds for every hit of a random battle (seed %i)", (seed) => {
-    const { engine, state, moveRegistry } = buildRandomBattle(seed);
+  it.each([
+    ...SEEDS.map((seed) => ({ seed, moves: [] })),
+    ...SEEDS.map((seed) => ({ seed, moves: EXPOSING_MOVES })),
+  ])("holds for every hit of a random battle (seed $seed, $moves)", ({ seed, moves }) => {
+    const { engine, state, moveRegistry } = buildRandomBattle(seed, moves);
     const random = createPrng(seed);
 
     for (let played = 0; played < MAX_ACTIONS; played++) {

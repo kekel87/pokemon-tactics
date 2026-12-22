@@ -30,7 +30,7 @@ const ECHO_STREAK_MAX = 5;
 /** The step Écho (echoed-voice) reaches if `playerId` plays it now: up when the team repeats it. */
 export function nextEchoStreak(state: BattleState, playerId: PlayerId, moveId: string): number {
   return state.lastTeamActionMoveId?.[playerId] === moveId
-    ? Math.min(ECHO_STREAK_MAX, (state.echoStreak ?? 0) + 1)
+    ? Math.min(ECHO_STREAK_MAX, (state.echoStreak?.[playerId] ?? 0) + 1)
     : 1;
 }
 

@@ -42,8 +42,8 @@ export interface BattleState {
   lastAllyFaintAtAction?: Partial<Record<PlayerId, number>>;
   /** Per-team move id of the team's most recently completed action (Echoed Voice / Round). */
   lastTeamActionMoveId?: Partial<Record<PlayerId, string>>;
-  /** Current Echoed Voice crescendo step (1..5); ramps while the team chains Echoed Voice. */
-  echoStreak?: number;
+  /** Per-team Echoed Voice crescendo step (1..5); ramps while the team chains Echoed Voice. */
+  echoStreak?: Partial<Record<PlayerId, number>>;
   /**
    * Vœu Soin peut-il ramener le dernier mort d'un camp entièrement à terre ? (plan 210, lot D0)
    *

@@ -588,18 +588,6 @@ function scoreUseMove(
     );
   }
 
-  // Poursuite (pursuit, plan 152) : ×2 dans le dos, invisible pour estimateDamage (1.15 universel seul).
-  if (move.pursuitBackstab === true) {
-    damageScore += scorePursuitBackstab(
-      currentPokemon,
-      targetsHit,
-      enemies,
-      action.moveId,
-      engine,
-      weights,
-    );
-  }
-
   score += damageScore;
 
   if (alliesHit.length > 0) {
@@ -2613,35 +2601,6 @@ function scoreChargeReaction(
       // Carapiège (Shell) : le gate dur est appliqué en amont ; ici l'armement est acquis.
       return damageScore;
   }
-}
-
-/**
- * Poursuite (pursuit, plan 152) : ×2 dans le dos, non vu par estimateDamage. On crédite le surplus de
- * dégâts (≈ le crédit de base à nouveau) pour les cibles frappées de dos ; ×1.5 sur la menace n°1.
- */
-function scorePursuitBackstab(
-  caster: PokemonInstance,
-  targetsHit: readonly PokemonInstance[],
-  enemies: readonly PokemonInstance[],
-  moveId: string,
-  engine: BattleEngine,
-  weights: AiProfile["scoringWeights"],
-): number {
-  let bonus = 0;
-  const threat = highestThreatEnemy(enemies, caster, engine);
-  for (const target of targetsHit) {
-    if (directionFromTo(caster.position, target.position) !== target.orientation) {
-      continue;
-    }
-    const estimate = engine.estimateDamage(caster.id, moveId, target.id);
-    if (!estimate) {
-      continue;
-    }
-    const doubled = Math.min(estimate.max * 2, target.currentHp);
-    const value = (doubled / target.maxHp) * weights.killPotential * 0.5;
-    bonus += value * (threat?.id === target.id ? 1.5 : 1);
-  }
-  return bonus;
 }
 
 /**

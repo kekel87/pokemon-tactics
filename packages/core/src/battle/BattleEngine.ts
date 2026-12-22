@@ -299,7 +299,7 @@ export class BattleEngine {
     this.state.actionCounter ??= 0;
     this.state.lastAllyFaintAtAction ??= {};
     this.state.lastTeamActionMoveId ??= {};
-    this.state.echoStreak ??= 0;
+    this.state.echoStreak ??= {};
     // Stamp each mon's spawn tile once (eject items resolve their spawn zone from these). At init the
     // current position IS the spawn tile; `??=` keeps a value already set by a state-builder/replay.
     for (const pokemon of this.state.pokemon.values()) {
@@ -2797,7 +2797,10 @@ export class BattleEngine {
 
     // Écho (echoed-voice): the damage above was worked out at this very step.
     if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
-      this.state.echoStreak = nextEchoStreak(this.state, pokemon.playerId, moveId);
+      this.state.echoStreak = {
+        ...this.state.echoStreak,
+        [pokemon.playerId]: nextEchoStreak(this.state, pokemon.playerId, moveId),
+      };
     }
 
     for (const event of effectEvents) {

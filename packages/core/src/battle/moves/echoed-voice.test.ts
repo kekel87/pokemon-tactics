@@ -98,7 +98,7 @@ describe("echoed-voice", () => {
     const { engine: engineStreaked, state: state2 } = buildMoveTestEngine([attacker2, defender2], {
       random: () => 0.5,
     });
-    state2.echoStreak = 2;
+    state2.echoStreak = { [PlayerId.Player1]: 2 };
     state2.lastTeamActionMoveId = { [PlayerId.Player1]: "echoed-voice" };
 
     const streaked = damageTo(
@@ -129,7 +129,7 @@ describe("echoed-voice", () => {
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender], { random: () => 0.5 });
-    state.echoStreak = 4;
+    state.echoStreak = { [PlayerId.Player1]: 4 };
     state.lastTeamActionMoveId = { [PlayerId.Player1]: "tackle" };
 
     const base = (() => {
@@ -177,11 +177,19 @@ describe("echoed-voice", () => {
     const power = () => engine.estimateDamage("caster", "echoed-voice", "foe")?.resolvedPower;
     expect(power()).toBe(40);
 
-    state.echoStreak = 2;
+    state.echoStreak = { [PlayerId.Player1]: 2 };
     state.lastTeamActionMoveId = { [PlayerId.Player1]: "echoed-voice" };
 
     expect(power()).toBe(120);
     expect(power()).toBe(120);
-    expect(state.echoStreak).toBe(2);
+    expect(state.echoStreak).toEqual({ [PlayerId.Player1]: 2 });
+  });
+
+  it("doesn't climb on the other team's casts", () => {
+    const { engine, state } = setupMove("echoed-voice");
+    state.echoStreak = { [PlayerId.Player2]: 4 };
+    state.lastTeamActionMoveId = { [PlayerId.Player1]: "echoed-voice" };
+
+    expect(engine.estimateDamage("caster", "echoed-voice", "foe")?.resolvedPower).toBe(40);
   });
 });
