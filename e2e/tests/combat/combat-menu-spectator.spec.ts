@@ -27,6 +27,8 @@ test("§4.20 combat entre IA : Échap ouvre le menu de combat, puis le referme",
   await bootSandbox(AI_ONLY_SPECTATOR);
   await expect(combatMenu.dialog).toHaveCount(0);
 
+  // Un bouton actif veut dire que l'écran écoute : avant, Échap se perd.
+  await expect(combatMenu.openButton).toBeEnabled({ timeout: 15_000 });
   await combatMenu.openByEscape();
   await expect(combatMenu.dialog).toBeVisible();
 
