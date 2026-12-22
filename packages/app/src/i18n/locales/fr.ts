@@ -325,6 +325,7 @@ const fr: Translations = {
   "battle.itemFlung": "Objet lancé !",
   "battle.moveCopied": "{name} appris !",
   "battle.failed": "Échec !",
+  "battle.hazardSank": "Le piège coule !",
   "battle.trapped": "Piégé !",
   "battle.released": "Libéré !",
   "teamSelect.title": "Sélection d'équipe",
@@ -1597,6 +1598,7 @@ const fr: Translations = {
   "battleLog.moveFailed.noFooting":
     "Impossible : l'un des deux ne tiendrait pas sur la case de l'autre !",
   "battleLog.moveFailed.nothingToGiveBack": "{name} n'a aucun coup à rendre !",
+  "battleLog.moveFailed.hazardSank": "{moveName} coule au fond : le piège n'est pas posé !",
   "battleLog.moveFailed.trapNotTriggered": "Le piège de {name} ne s'est pas déclenché !",
   "battleLog.moveMissed": "{name} rate son attaque !",
   "battleLog.moveStarted.morphType": "{moveName} → type {typeName}",

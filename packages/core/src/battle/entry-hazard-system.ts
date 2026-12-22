@@ -1,5 +1,6 @@
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { PokemonType } from "../enums/pokemon-type";
+import { isTerrainLiquid } from "../enums/terrain-type";
 import type { BattleState } from "../types/battle-state";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
 import type { Position } from "../types/position";
@@ -30,6 +31,15 @@ export function maxLayersFor(kind: EntryHazardKind): number {
 /** Picots / Pics Toxik / Toile Gluante affect grounded mons only; Pièges de Roc hits everyone. */
 export function isGroundedOnlyHazard(kind: EntryHazardKind): boolean {
   return kind !== EntryHazardKind.StealthRock;
+}
+
+/** Pièges de Roc float; Picots, Pics Toxik and Toile Gluante sink in a liquid tile. */
+export function sinksInLiquid(state: BattleState, kind: EntryHazardKind, tile: Position): boolean {
+  if (kind === EntryHazardKind.StealthRock) {
+    return false;
+  }
+  const terrain = state.grid[tile.y]?.[tile.x]?.terrain;
+  return terrain !== undefined && isTerrainLiquid(terrain);
 }
 
 function manhattan(a: Position, b: Position): number {
