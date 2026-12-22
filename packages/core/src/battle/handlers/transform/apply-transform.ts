@@ -41,6 +41,7 @@ export function applyTransform(
   caster.spDefenseStatOverride = undefined;
   caster.attackStatOverride = undefined;
   caster.spAttackStatOverride = undefined;
+  caster.weightReduction = undefined;
   caster.stockpileCount = undefined;
   caster.stockpileDefBoost = undefined;
   caster.stockpileSpDefBoost = undefined;

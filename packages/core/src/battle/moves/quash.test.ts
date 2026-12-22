@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BattleEventType } from "../../enums/battle-event-type";
-import { endTurnsUntil, eventTypes, playMove } from "../../testing";
+import { endTurnsUntil, eventTypes, MockPokemon, playMove } from "../../testing";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe("À la Queue (quash)", () => {
   it("sends the target behind everybody else, once", () => {
-    const fast = { derivedStats: { movement: 4, jump: 1, initiative: 200 } };
+    const fast = { baseStats: { ...MockPokemon.base.baseStats, speed: 200 } };
     const battle = playMove("quash", { ally: {}, foe: fast });
     const actors = endTurnsUntil(battle, "foe");
 

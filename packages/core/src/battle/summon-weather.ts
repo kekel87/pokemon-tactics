@@ -39,7 +39,7 @@ export function summonWeather(
   ).events;
 }
 
-/** Fastest first, so the slowest setter has the last word whatever the team order. */
+/** Fastest first, so the slowest setter has the last word. On a Speed tie, the last one listed. */
 export function summonWeathersBySpeed(
   state: BattleState,
   summons: readonly WeatherSummon[],

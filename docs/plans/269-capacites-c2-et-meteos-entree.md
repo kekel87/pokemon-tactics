@@ -82,6 +82,8 @@ devient « jusqu'au prochain tour du lanceur ». Un effet « tant que la cible r
 5. Ten-Danse échoue avec Absentéisme : on ne peut pas passer ce talent à un ennemi.
 6. Saisie ne vole que les ennemis, jamais un allié.
 7. À la Queue ne marche pas deux fois de suite sur une cible qui n'a pas rejoué.
+8. Deux poseurs de météo à égalité de Vitesse (Kyogre et Groudon) : le dernier de la liste des équipes l'emporte,
+   donc toujours le même camp. L'officiel tire au sort.
 
 ## Critères de fin
 

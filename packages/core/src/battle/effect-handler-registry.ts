@@ -17,6 +17,8 @@ export type { TypeChart };
 export interface SharedEffectState {
   lastDamageDealt: number;
   loweredPokemonIds?: Set<string>;
+  /** Targets that lost HP themselves (their Clone didn't take the hit). */
+  woundedPokemonIds?: Set<string>;
 }
 
 export interface EffectContext {

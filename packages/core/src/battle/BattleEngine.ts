@@ -157,7 +157,7 @@ import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
-import { computePressureBonus } from "./pressure";
+import { computePressureBonus, isOffensiveMove } from "./pressure";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
 import {
@@ -1718,16 +1718,19 @@ export class BattleEngine {
         });
         this.startupEvents.push(...events);
       }
-      if (ability.onAuraCheck) {
-        const auraEvents = ability.onAuraCheck(this.auraCheckContext(pokemon));
-        this.startupEvents.push(...auraEvents);
-      }
       if (ability.weatherAutoSetter && pokemon.currentHp > 0) {
         const { weather, turns } = ability.weatherAutoSetter;
         weatherSummons.push({ setter: pokemon, weather, baseTurns: turns });
       }
     }
     this.startupEvents.push(...summonWeathersBySpeed(this.state, weatherSummons));
+    // After the weather: Météo and Don Floral pick their form from it.
+    for (const pokemon of this.state.pokemon.values()) {
+      const ability = this.abilityRegistry.getForPokemon(pokemon);
+      if (ability?.onAuraCheck) {
+        this.startupEvents.push(...ability.onAuraCheck(this.auraCheckContext(pokemon)));
+      }
+    }
   }
 
   private emitPositionLinkedChecks(events: BattleEvent[]): void {
@@ -2221,6 +2224,9 @@ export class BattleEngine {
     const targets: PokemonInstance[] = [];
     // Miroir Magik (magic-bounce): a zone reaching several holders comes back once, from the first.
     let bouncer: PokemonInstance | undefined;
+    // A called move (Métronome, Photocopie…) skips the selection gates: when its conditions aren't
+    // met it fizzles below, so nobody bounces or steals it.
+    const conditionsMet = this.meetsUsageConditions(pokemon, effectiveMove);
 
     for (const tile of affectedTiles) {
       const occupantId = this.grid.getOccupant(tile);
@@ -2239,7 +2245,9 @@ export class BattleEngine {
         continue;
       }
 
-      const screened = this.screenTargetByAbility(pokemon, target, effectiveMove);
+      const screened = conditionsMet
+        ? this.screenTargetByAbility(pokemon, target, effectiveMove)
+        : null;
       if (screened !== null) {
         for (const event of screened.events) {
           this.emit(event);
@@ -2383,7 +2391,9 @@ export class BattleEngine {
     }
 
     // Relâche / Avale (spit-up / swallow, plan 162): fizzle (CT paid) with no stockpile layer.
-    if (move.failsWithoutStockpile === true && (pokemon.stockpileCount ?? 0) <= 0) {
+    const lacksStockpile =
+      move.failsWithoutStockpile === true && (pokemon.stockpileCount ?? 0) <= 0;
+    if (lacksStockpile) {
       const failEvent: BattleEvent = {
         type: BattleEventType.MoveFailed,
         attackerId: pokemon.id,
@@ -2450,9 +2460,8 @@ export class BattleEngine {
       targets.push(...asleepTargets);
     }
 
-    // Flamme Ultime (burn-up) needs the user's type. A called move (Métronome, Photocopie…) also skips
-    // the selection gates: both fizzle here, before damage.
-    const conditionsMet = this.meetsUsageConditions(pokemon, effectiveMove);
+    // Flamme Ultime (burn-up) needs the user's type. Fizzles here, before damage, like a called move
+    // whose conditions aren't met.
     const hasRequiredType =
       move.requiresUserType === undefined ||
       this.effectiveTypesOf(pokemon).includes(move.requiresUserType);
@@ -2464,7 +2473,8 @@ export class BattleEngine {
       targets.length = 0;
     }
 
-    const snatcher = conditionsMet ? this.findSnatcher(pokemon, effectiveMove) : undefined;
+    const snatcher =
+      conditionsMet && !lacksStockpile ? this.findSnatcher(pokemon, effectiveMove) : undefined;
 
     const attackerTypes = this.effectiveTypesOf(pokemon);
     const targetTypesMap = new Map<string, PokemonType[]>();
@@ -2786,16 +2796,15 @@ export class BattleEngine {
     }
     // Track move failure for Stomping Tantrum: a damaging move that connected with no target
     // (missed / immune / fully blocked) counts as failed. Status/self moves never "fail" here.
-    const isDamagingMove = effectiveMove.effects.some(
-      (effect) => effect.kind === EffectKind.Damage,
-    );
-    if (isDamagingMove) {
+    if (isOffensiveMove(effectiveMove)) {
       const connectedWithTarget = effectEvents.some(
         (event) =>
-          event.type === BattleEventType.DamageDealt &&
-          event.targetId !== pokemon.id &&
-          event.recoil !== true &&
-          (event.effectiveness ?? 0) > 0,
+          (event.type === BattleEventType.DamageDealt &&
+            event.targetId !== pokemon.id &&
+            event.recoil !== true &&
+            (event.effectiveness ?? 0) > 0) ||
+          // Cadeau (present) that healed its target did connect.
+          (event.type === BattleEventType.HpRestored && event.pokemonId !== pokemon.id),
       );
       pokemon.lastMoveFailed = !connectedWithTarget;
     } else {
@@ -3786,11 +3795,11 @@ export class BattleEngine {
       actingPokemon.lastActedAtAction = this.state.actionCounter ?? 0;
       actingPokemon.previousTurnMoveId = this.turnState.lastMoveId ?? undefined;
       // Coup Bas fraîcheur (plan 150): stamp this action as offensive when the move used was a
-      // damaging move (`power > 0`). Sucker-punch reads `lastOffensiveActionAtAction === lastActedAtAction`.
+      // damaging move. Sucker-punch reads `lastOffensiveActionAtAction === lastActedAtAction`.
       const lastMoveUsed = this.turnState.lastMoveId
         ? this.moveRegistry.get(this.turnState.lastMoveId)
         : undefined;
-      if (lastMoveUsed !== undefined && lastMoveUsed.power > 0) {
+      if (lastMoveUsed !== undefined && (lastMoveUsed.power > 0 || isOffensiveMove(lastMoveUsed))) {
         actingPokemon.lastOffensiveActionAtAction = this.state.actionCounter ?? 0;
       }
       // Affilage (laser-focus): the one-shot guaranteed crit is spent after the caster's NEXT action
@@ -4707,8 +4716,8 @@ export class BattleEngine {
   /**
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
    * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
-   * (`bounces`), Farceur's
-   * status moves have no effect on a Dark-type enemy, Télépathe ignores an ally's damaging move.
+   * (`bounces`), Farceur's status moves have no effect on a Dark-type enemy, Télépathe ignores an
+   * ally's damaging move.
    */
   private screenTargetByAbility(
     caster: PokemonInstance,

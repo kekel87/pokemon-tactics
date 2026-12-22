@@ -11,8 +11,8 @@ import { isAbilityLocked } from "./is-ability-locked";
 /**
  * Soucigraine (worry-seed): replace the target's ability with a fixed one (Insomnie / insomnia).
  * Also Rayon Simple (simple-beam). Fails if the target already effectively has that ability, or one
- * that can't be overwritten. Canon side effect: setting Insomnie wakes
- * a sleeping target (Insomnie forbids sleep).
+ * that can't be overwritten. Canon side effect: setting Insomnie wakes a sleeping target (Insomnie
+ * forbids sleep).
  */
 export function handleSetAbility(context: EffectContext): BattleEvent[] {
   const target = context.targets[0];

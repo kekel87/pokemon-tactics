@@ -33,6 +33,9 @@ export function handlePresent(context: EffectContext): BattleEvent[] {
     if (defense.blocked) {
       events.push(...defense.events);
     }
+    if (defense.consumeDefense) {
+      target.activeDefense = null;
+    }
     return !defense.blocked;
   });
   events.push(

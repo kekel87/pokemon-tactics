@@ -20,4 +20,13 @@ describe("Allègement (autotomize)", () => {
     const light = playMove("autotomize", { caster: { weight: 20 }, at: CASTER_TILE });
     expect(effectiveWeight(light.caster)).toBeCloseTo(0.1);
   });
+
+  it("is forgotten once the user morphs", () => {
+    const { caster } = playMove("transform", {
+      caster: { weight: 150, weightReduction: 100 },
+      foe: { weight: 80 },
+    });
+
+    expect(effectiveWeight(caster)).toBe(80);
+  });
 });

@@ -21,10 +21,8 @@ describe("Réveil Forcé (wake-up-slap)", () => {
     expect(sleeping.foe.statusEffects).toEqual([]);
   });
 
-  it("does not wake a target hidden behind its Clone", () => {
-    const { foe } = playMove("wake-up-slap", {
-      foe: { statusEffects: asleep(), substituteHp: 300 },
-    });
+  it.each([300, 10])("does not wake a target hidden behind its Clone (%i HP)", (substituteHp) => {
+    const { foe } = playMove("wake-up-slap", { foe: { statusEffects: asleep(), substituteHp } });
 
     expect(foe.statusEffects).toHaveLength(1);
   });

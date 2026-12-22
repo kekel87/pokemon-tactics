@@ -380,6 +380,8 @@ function dealSingleHit(
   context.shared.lastDamageDealt += actualDamage;
 
   if (actualDamage > 0) {
+    context.shared.woundedPokemonIds ??= new Set<string>();
+    context.shared.woundedPokemonIds.add(target.id);
     // Action-clock stamps (B3): record that the target took damage this action so
     // Assurance / Avalanche / Revenge / Rage Fist can read it on later turns.
     const clock = context.state.actionCounter ?? 0;

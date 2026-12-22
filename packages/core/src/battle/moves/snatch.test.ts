@@ -39,4 +39,14 @@ describe("Saisie (snatch)", () => {
     expect(foe.currentHp).toBe(400);
     expect(foe.volatileStatuses).toHaveLength(1);
   });
+
+  it("isn't spent on Avale without any Stockage", () => {
+    const { foe } = playMove("swallow", {
+      foe: { ...waiting(), currentHp: 100, stockpileCount: 2 },
+      at: CASTER_TILE,
+    });
+
+    expect(foe.currentHp).toBe(100);
+    expect(foe.volatileStatuses).toHaveLength(1);
+  });
 });

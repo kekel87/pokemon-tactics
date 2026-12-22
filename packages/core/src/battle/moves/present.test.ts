@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DefensiveKind } from "../../enums/defensive-kind";
 import { PokemonType } from "../../enums/pokemon-type";
-import { damageTo, playMove } from "../../testing";
+import { damageTo, endActiveTurn, playMove } from "../../testing";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -28,5 +29,28 @@ describe("Cadeau (present)", () => {
     const { foe } = playMove("present", { foe: { typeOverride: [PokemonType.Ghost] } });
 
     expect(foe.currentHp).toBe(400);
+  });
+
+  it("uses up Prévention when its heal is blocked", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.85);
+    const { foe } = playMove("present", {
+      foe: {
+        currentHp: 100,
+        activeDefense: { kind: DefensiveKind.QuickGuard, appliedAtAction: 0 },
+      },
+    });
+
+    expect(foe.currentHp).toBe(100);
+    expect(foe.activeDefense).toBeNull();
+  });
+
+  it("counts as an attack, and as a failed one when it can't connect", () => {
+    const hit = playMove("present");
+    endActiveTurn(hit.engine);
+    expect(hit.caster.lastOffensiveActionAtAction).toBe(hit.caster.lastActedAtAction);
+    expect(hit.caster.lastMoveFailed).toBe(false);
+
+    const immune = playMove("present", { foe: { typeOverride: [PokemonType.Ghost] } });
+    expect(immune.caster.lastMoveFailed).toBe(true);
   });
 });

@@ -44,8 +44,10 @@ export function moveIntent(move: MoveDefinition): MoveIntent {
   }
   const hasOffensive = move.effects.some(
     (effect) =>
-      (effect.kind === EffectKind.StatChange && effect.target === EffectTarget.Targets) ||
-      effect.kind === EffectKind.Status ||
+      (effect.kind === EffectKind.StatChange &&
+        effect.target === EffectTarget.Targets &&
+        effect.stages < 0) ||
+      (effect.kind === EffectKind.Status && effect.target !== EffectTarget.Self) ||
       // Prescience (future-sight): a delayed damaging strike — reads as an attack (red zone).
       effect.kind === EffectKind.PostFutureSight ||
       // Effort (endeavor) / Balance (pain-split) / Croc Fatal (super-fang): hostile HP manipulation.

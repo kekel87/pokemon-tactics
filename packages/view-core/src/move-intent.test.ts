@@ -16,6 +16,34 @@ function move(effects: MoveDefinition["effects"]): MoveDefinition {
 }
 
 describe("moveIntent", () => {
+  it("classifies a raised stat or a status on oneself as buff, a lowered stat as attack", () => {
+    const statChange = (stages: number) =>
+      moveIntent(
+        move([
+          {
+            kind: EffectKind.StatChange,
+            stat: StatName.SpAttack,
+            stages,
+            target: EffectTarget.Targets,
+          },
+        ]),
+      );
+    expect(statChange(1)).toBe("buff");
+    expect(statChange(-1)).toBe("attack");
+    expect(
+      moveIntent(
+        move([
+          {
+            kind: EffectKind.Status,
+            status: StatusType.MagicCoat,
+            chance: 100,
+            target: EffectTarget.Self,
+          },
+        ]),
+      ),
+    ).toBe("buff");
+  });
+
   it("classifies a damaging move as attack", () => {
     expect(moveIntent(move([{ kind: EffectKind.Damage }]))).toBe("attack");
   });
