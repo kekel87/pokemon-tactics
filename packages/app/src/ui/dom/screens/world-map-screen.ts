@@ -1,3 +1,4 @@
+import "../../../styles/world-map.css";
 import {
   type WorldMap,
   type WorldMapNode,
