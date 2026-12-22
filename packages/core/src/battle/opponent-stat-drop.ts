@@ -4,6 +4,7 @@ import type { BlockResult } from "../types/ability-definition";
 import type { BattleEvent } from "../types/battle-event";
 import { ProtectionReason } from "../types/battle-event";
 import type { OpponentStatDrop } from "../types/opponent-stat-drop";
+import { abilityScaledStages } from "./ability-scaled-stages";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { applyStatStage } from "./apply-stat-stage";
 import { isProtectedFromStatDecrease } from "./aura-system";
@@ -79,6 +80,7 @@ export function notifyOpponentStatLowered(drop: OpponentStatDrop): BattleEvent[]
  * The whole opponent stat drop when nothing sits between the block and the write — Intimidation
  * (plan 227): blockers, then `applyStatStage`, then Acharné / Battant. Stat-lowering moves keep
  * their own sequence because Clone checks in the middle; both share the two steps above.
+ * Contestation turns the drop into a boost, which nothing blocks and nothing avenges.
  */
 export function applyOpponentStatDrop(drop: OpponentStatDrop): {
   events: BattleEvent[];
@@ -86,11 +88,13 @@ export function applyOpponentStatDrop(drop: OpponentStatDrop): {
   /** The target's own stat boosts woken by the drop (Acharné / Battant), for an aura to undo. */
   retaliation: { stat: StatName; stages: number }[];
 } {
-  const block = resolveOpponentStatDropBlock(drop);
+  const stages = abilityScaledStages(drop.abilityRegistry, drop.target, drop.source, drop.stages);
+  const block =
+    stages < 0 ? resolveOpponentStatDropBlock({ ...drop, stages }) : { blocked: false, events: [] };
   if (block.blocked) {
     return { events: block.events, actualChange: 0, retaliation: [] };
   }
-  const { events, actualChange } = applyStatStage(drop.target, drop.stat, drop.stages);
+  const { events, actualChange } = applyStatStage(drop.target, drop.stat, stages);
   const retaliation: { stat: StatName; stages: number }[] = [];
   if (actualChange < 0) {
     for (const event of notifyOpponentStatLowered({ ...drop, stages: actualChange })) {

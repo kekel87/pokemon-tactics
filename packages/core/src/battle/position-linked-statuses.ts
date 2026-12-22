@@ -6,6 +6,7 @@ import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { applyStatStage } from "./apply-stat-stage";
 import { effectiveAbilityId } from "./effective-ability";
+import { clampStages } from "./stat-modifier";
 
 function chebyshevDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -60,17 +61,17 @@ function processIntimidated(pokemon: PokemonInstance, state: BattleState): Battl
 
     pokemon.volatileStatuses.splice(i, 1);
 
-    if (status.statChangeApplied) {
-      const currentStage = pokemon.statStages[StatName.Attack];
-      if (currentStage < 6) {
-        pokemon.statStages[StatName.Attack] = Math.min(6, currentStage + 1);
-        events.push({
-          type: BattleEventType.StatChanged,
-          targetId: pokemon.id,
-          stat: StatName.Attack,
-          stages: 1,
-        });
-      }
+    // Raw write: giving the stages back isn't a fresh boost.
+    const currentStage = pokemon.statStages[StatName.Attack];
+    const givenBack = clampStages(currentStage, -(status.appliedStages ?? 0)) - currentStage;
+    if (givenBack !== 0) {
+      pokemon.statStages[StatName.Attack] = currentStage + givenBack;
+      events.push({
+        type: BattleEventType.StatChanged,
+        targetId: pokemon.id,
+        stat: StatName.Attack,
+        stages: givenBack,
+      });
     }
     // Acharné / Battant leave with the aura that woke them (plan 227).
     for (const { stat, stages } of status.retaliation ?? []) {

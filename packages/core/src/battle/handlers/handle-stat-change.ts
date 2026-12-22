@@ -7,7 +7,7 @@ import type { Effect } from "../../types/effect";
 import type { OpponentStatDrop } from "../../types/opponent-stat-drop";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import { manhattanDistance } from "../../utils/manhattan-distance";
-import { resolveDefensiveAbility } from "../ability-suppression";
+import { abilityScaledStages } from "../ability-scaled-stages";
 import { applyStatStage } from "../apply-stat-stage";
 import { effectConditionHolds } from "../condition-eval";
 import type { EffectContext } from "../effect-handler-registry";
@@ -31,19 +31,6 @@ function statDrop(
     stat: effect.stat,
     stages,
   };
-}
-
-/**
- * Contestation (contrary): the change lands inverted on its holder; Simple doubles it. Brise Moule ignores it when the
- * move comes from someone else (the ability is breakable); the holder's own moves always invert.
- */
-function resolvedStages(context: EffectContext, pokemon: PokemonInstance, stages: number): number {
-  const ability =
-    pokemon.id === context.attacker.id
-      ? context.abilityRegistry?.getForPokemon(pokemon)
-      : resolveDefensiveAbility(context.abilityRegistry, pokemon, context.attacker);
-  const scaled = ability?.doublesStatChanges === true ? stages * 2 : stages;
-  return ability?.invertsStatChanges === true ? -scaled : scaled;
 }
 
 function isEligible(
@@ -88,7 +75,12 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
     if (!isEligible(context, pokemon, effect)) {
       continue;
     }
-    const stages = resolvedStages(context, pokemon, effect.stages);
+    const stages = abilityScaledStages(
+      context.abilityRegistry,
+      pokemon,
+      context.attacker,
+      effect.stages,
+    );
     const isEnemyDebuff = effect.target !== EffectTarget.Self && stages < 0;
     const drop = statDrop(context, pokemon, effect, stages);
     if (isEnemyDebuff) {

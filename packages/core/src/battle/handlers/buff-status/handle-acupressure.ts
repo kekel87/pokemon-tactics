@@ -4,6 +4,7 @@ import { EffectTarget } from "../../../enums/effect-target";
 import { StatName } from "../../../enums/stat-name";
 import type { BattleEvent } from "../../../types/battle-event";
 import type { Effect } from "../../../types/effect";
+import { abilityScaledStages } from "../../ability-scaled-stages";
 import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
 
@@ -50,5 +51,11 @@ export function handleAcupressure(context: EffectContext): BattleEvent[] {
       },
     ];
   }
-  return applyStatStage(target, stat, effect.stages).events;
+  const stages = abilityScaledStages(
+    context.abilityRegistry,
+    target,
+    context.attacker,
+    effect.stages,
+  );
+  return applyStatStage(target, stat, stages).events;
 }

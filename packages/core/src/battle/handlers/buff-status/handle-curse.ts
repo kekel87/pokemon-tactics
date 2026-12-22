@@ -4,6 +4,7 @@ import { PokemonType } from "../../../enums/pokemon-type";
 import { StatusType } from "../../../enums/status-type";
 import type { BattleEvent } from "../../../types/battle-event";
 import type { Effect } from "../../../types/effect";
+import { abilityScaledStages } from "../../ability-scaled-stages";
 import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
 
@@ -23,7 +24,13 @@ export function handleCurse(context: EffectContext): BattleEvent[] {
   if (!isGhost) {
     const events: BattleEvent[] = [];
     for (const { stat, stages } of effect.nonGhostStats) {
-      events.push(...applyStatStage(caster, stat, stages).events);
+      events.push(
+        ...applyStatStage(
+          caster,
+          stat,
+          abilityScaledStages(context.abilityRegistry, caster, caster, stages),
+        ).events,
+      );
     }
     return events;
   }

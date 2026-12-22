@@ -10,6 +10,8 @@ Règles de combat changées : `NETWORK_VERSION` à monter à l'intégration.
 - Sous Anti-Soin, une Baie de soin n'est pas gaspillée : son porteur la garde.
 - Casque Brut, Baie Jaboca et Baie Pommo blessent l'attaquant même quand le coup met leur porteur K.O.
 - Brise Moule ignore Light Metal et Heavy Metal pour Nœud Herbe, Balayage, Tacle Lourd et Tacle Feu.
+- Contestation et Simple s'appliquent aussi à Intimidation, Malédiction, Cognobidon, Acupression et Piège de Venin :
+  un porteur de Contestation intimidé gagne un cran d'Attaque, et le rend quand l'adversaire s'éloigne.
 
 ## Choix
 
@@ -18,4 +20,4 @@ Règles de combat changées : `NETWORK_VERSION` à monter à l'intégration.
 
 ## Vérification
 
-`packages/core/src/battle/passive-healing.integration.test.ts`, puis le gate complet.
+`passive-healing.integration.test.ts` et `ability-scaled-stages.integration.test.ts` (`packages/core/src/battle/`), puis le gate complet.

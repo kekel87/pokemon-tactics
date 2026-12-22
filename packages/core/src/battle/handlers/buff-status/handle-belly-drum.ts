@@ -3,6 +3,7 @@ import type { EffectKind } from "../../../enums/effect-kind";
 import { StatName } from "../../../enums/stat-name";
 import type { BattleEvent } from "../../../types/battle-event";
 import type { Effect } from "../../../types/effect";
+import { abilityScaledStages } from "../../ability-scaled-stages";
 import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
 
@@ -22,8 +23,9 @@ export function handleBellyDrum(context: EffectContext): BattleEvent[] {
   }
 
   caster.currentHp -= cost;
-  const delta = MAX_STAGE - caster.statStages[StatName.Attack];
-  const { events } = applyStatStage(caster, StatName.Attack, delta);
+  // Twelve stages, whatever the starting point: Contestation sends Attack to −6 instead.
+  const stages = abilityScaledStages(context.abilityRegistry, caster, caster, 2 * MAX_STAGE);
+  const { events } = applyStatStage(caster, StatName.Attack, stages);
 
   return [{ type: BattleEventType.BellyDrumUsed, pokemonId: caster.id, hpLost: cost }, ...events];
 }

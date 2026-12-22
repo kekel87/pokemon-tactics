@@ -7,6 +7,8 @@ export interface VolatileStatus {
   sourceId?: string;
   damagePerTurn?: number;
   statChangeApplied?: boolean;
+  /** Intimidated only: the Attack stages it really moved, given back when the aura lifts. */
+  appliedStages?: number;
   /**
    * Intimidated only (plan 227): the Acharné / Battant boost this drop woke, given back with the
    * aura's -1 when it lifts — otherwise each walk-in / walk-out cycle would stack another +2.

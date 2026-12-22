@@ -272,7 +272,7 @@ function blocksStatuses(
 }
 
 /**
- * One Intimidation hit on `target`, pushing its events; says whether Attack actually dropped and
+ * One Intimidation hit on `target`, pushing its events; says whether Attack actually moved and
  * which Acharné / Battant boost it woke, both kept on the status so the aura can undo them.
  *
  * Canon order (plan 227): an ability immune to Intimidation itself (Tempo Perso, Attention, Benêt,
@@ -285,7 +285,7 @@ function intimidateTarget(
   context: AuraCheckContext,
   target: PokemonInstance,
   events: BattleEvent[],
-): Pick<VolatileStatus, "statChangeApplied" | "retaliation"> {
+): Pick<VolatileStatus, "statChangeApplied" | "appliedStages" | "retaliation"> {
   const immunity = context.abilityRegistry?.getForPokemon(target)?.onStatusBlocked?.({
     self: target,
     status: StatusType.Intimidated,
@@ -311,7 +311,7 @@ function intimidateTarget(
     stages: -1,
   });
   events.push(...dropEvents);
-  return { statChangeApplied: actualChange < 0, retaliation };
+  return { statChangeApplied: actualChange !== 0, appliedStages: actualChange, retaliation };
 }
 
 const intimidate: AbilityHandler = {
@@ -2283,7 +2283,7 @@ const hugePower: AbilityHandler = {
 const honeyGather: AbilityHandler = { id: "honey-gather" };
 
 // Contestation (contrary): stat changes a move applies to the holder are inverted
-// (`invertsStatChanges`, read by handleStatChange). Breakable by Brise Moule.
+// (`invertsStatChanges`, read by `abilityScaledStages`). Breakable by Brise Moule.
 const contrary: AbilityHandler = { id: "contrary", invertsStatChanges: true };
 
 // Crachin (drizzle): summons rain on entry (5 turns), mirror of Sécheresse and Sable Volant.
