@@ -324,6 +324,7 @@ const es: Translations = {
   "battle.itemFlung": "¡Objeto lanzado!",
   "battle.moveCopied": "¡Aprendió {name}!",
   "battle.failed": "¡Falló!",
+  "battle.hazardSank": "¡La trampa se hunde!",
   "battle.trapped": "¡Atrapado!",
   "battle.released": "¡Liberado!",
   "teamSelect.title": "Selección de equipo",
@@ -1614,6 +1615,7 @@ const es: Translations = {
   "battleLog.moveFailed.noFooting":
     "¡No puede ser: uno de los dos no se sostendría en la casilla del otro!",
   "battleLog.moveFailed.nothingToGiveBack": "¡{name} no tiene ningún golpe que devolver!",
+  "battleLog.moveFailed.hazardSank": "¡{moveName} se hunde: la trampa no queda puesta!",
   "battleLog.moveFailed.trapNotTriggered": "¡La trampa de {name} no se ha activado!",
   "battleLog.moveMissed": "¡El ataque de {name} ha fallado!",
   "battleLog.moveStarted.morphType": "{moveName} → tipo {typeName}",

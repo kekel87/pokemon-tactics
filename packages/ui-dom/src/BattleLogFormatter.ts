@@ -659,6 +659,10 @@ export function formatBattleEvent(
         message = translate("battleLog.moveFailed.nothingToGiveBack", { name });
       } else if (event.reason === MoveFailedReason.NoFooting) {
         message = translate("battleLog.moveFailed.noFooting");
+      } else if (event.reason === MoveFailedReason.HazardSank) {
+        message = translate("battleLog.moveFailed.hazardSank", {
+          moveName: context.getMoveName(event.moveId),
+        });
       } else {
         message = translate("battleLog.moveFailed.generic", { name });
       }
