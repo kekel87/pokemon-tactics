@@ -27,3 +27,9 @@ elle-même, avec et sans la capacité.
 Essai : Abri, Détection et Pico-Défense quand un ennemi peut mettre K.O. au tour suivant et qu'aucun K.O. n'est possible,
 jamais deux fois de suite. Duel de la même IA avec et sans, 240 parties : 124 à 114, 2 jamais finies. Pas de gain
 démontré, donc retiré ; le code reste lisible dans le commit 67773c21.
+
+## Mesure : la météo
+
+Même duel, 240 parties : 127 victoires avec, 113 sans, aucune partie bloquée, 146 météos posées. L'écart reste dans le
+bruit, comme pour Abri : pas de gain démontré, pas de dégât non plus. Gardée quand même, parce que l'IA se sert ainsi des
+météos ajoutées au plan 269 sans rallonger ni bloquer les parties. Mesuré avant la prise en compte des Lunettes Filtre.
