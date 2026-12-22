@@ -895,7 +895,7 @@ La météo est un état global du combat (`BattleState.weather`) affectant dég�
 
 ### Weather war
 
-Quand deux Pokemon posent des météos différentes au même round, la règle "le poseur le plus lent gagne" (`applyWeatherWar`) s'applique : le Pokemon avec le plus bas CT gain (= plus lent) écrase la météo de l'autre.
+Quand deux Pokemon posent des météos différentes au même round, la règle "le poseur le plus lent gagne" (`applyWeatherWar`) s'applique : le Pokemon avec le plus bas CT gain (= plus lent) écrase la météo de l'autre. À l'entrée en combat, les talents qui posent une météo suivent la même règle : le plus lent a le dernier mot, quel que soit le camp (à égalité de Vitesse, le dernier de la liste des équipes).
 
 ### Modificateurs BP et précision
 
