@@ -18,6 +18,18 @@ function setterSpeed(setter: PokemonInstance): number {
   return getEffectiveStat(effectiveCombatStats(setter).speed, setter.statStages[StatName.Speed]);
 }
 
+/** A standing weather only gives way to a setter at most as fast as the one who brought it. */
+export function canImposeWeather(state: BattleState, setter: PokemonInstance): boolean {
+  const currentSetter = state.weatherSetterPokemonId
+    ? state.pokemon.get(state.weatherSetterPokemonId)
+    : undefined;
+  return (
+    state.weather === Weather.None ||
+    currentSetter === undefined ||
+    setterSpeed(setter) <= setterSpeed(currentSetter)
+  );
+}
+
 export function summonWeather(
   state: BattleState,
   { setter, weather, baseTurns }: WeatherSummon,

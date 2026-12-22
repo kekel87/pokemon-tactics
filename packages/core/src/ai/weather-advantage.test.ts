@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { Weather } from "../enums/weather";
+import { buildMoveRegistry, setupMove } from "../testing";
+import type { AiCapabilities } from "../types/ai-capabilities";
+import type { PokemonInstance } from "../types/pokemon-instance";
+import { HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
+import { weatherAdvantage } from "./weather-advantage";
+
+function advantage(
+  caster: Partial<PokemonInstance>,
+  foe: Partial<PokemonInstance>,
+  options: { standing?: Weather; capabilities?: AiCapabilities } = {},
+): number {
+  const { engine, state } = setupMove("sunny-day", { caster, foe });
+  const setter = state.pokemon.get("caster");
+  if (!setter) {
+    throw new Error("missing caster");
+  }
+  state.weather = options.standing ?? Weather.None;
+  return weatherAdvantage(
+    Weather.Sun,
+    setter,
+    state,
+    buildMoveRegistry(),
+    engine,
+    options.capabilities ?? HARD_PROFILE.capabilities,
+  );
+}
+
+describe("weatherAdvantage", () => {
+  it("values the sun for a Fire attacker", () => {
+    expect(advantage({ moveIds: ["sunny-day", "ember"] }, { moveIds: ["tackle"] })).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("refuses a weather that serves the foe as much as us, or more", () => {
+    expect(advantage({ moveIds: ["ember"] }, { moveIds: ["ember"] })).toBe(0);
+    expect(advantage({ moveIds: ["tackle"] }, { moveIds: ["ember"] })).toBeLessThan(0);
+  });
+
+  it("changes nothing when that weather already stands", () => {
+    expect(advantage({ moveIds: ["ember"] }, {}, { standing: Weather.Sun })).toBe(0);
+  });
+
+  it("counts a foe's ability only for a level that knows it", () => {
+    const foe = { moveIds: ["tackle"], abilityId: "chlorophyll" };
+    const caster = { moveIds: ["ember"] };
+    expect(advantage(caster, foe)).toBe(0);
+    expect(advantage(caster, foe, { capabilities: MEDIUM_PROFILE.capabilities })).toBe(1);
+  });
+
+  it("deducts what the standing weather already brings", () => {
+    const caster = { moveIds: ["ember", "water-gun"] };
+    expect(advantage(caster, { moveIds: ["tackle"] })).toBeGreaterThan(0);
+    expect(advantage(caster, { moveIds: ["tackle"] }, { standing: Weather.Rain })).toBe(0);
+  });
+
+  it("is worth nothing under a foe's Ciel Gris", () => {
+    const foe = { moveIds: ["tackle"], abilityId: "cloud-nine" };
+    expect(advantage({ moveIds: ["ember"] }, foe)).toBe(0);
+  });
+});

@@ -12,6 +12,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
 import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
+import { getEffectivePowerFloor } from "./dynamic-power-system";
 import {
   isEffectivelyGrounded,
   isHeldItemSuppressed,
@@ -194,7 +195,9 @@ export function resolveCasterMoveContext(
     causes.push({ kind: "water-sport" });
   }
   const helpingHandMultiplier =
-    attacker.helpingHand === true && resolvedMove.power > 0 ? HELPING_HAND_MULTIPLIER : 1;
+    attacker.helpingHand === true && getEffectivePowerFloor(resolvedMove) > 0
+      ? HELPING_HAND_MULTIPLIER
+      : 1;
   if (helpingHandMultiplier !== 1) {
     causes.push({ kind: "helping-hand" });
   }
@@ -215,8 +218,7 @@ export function resolveCasterMoveContext(
     ),
     waterSportMultiplier: waterSport,
     weatherAccuracyOverride: getWeatherAccuracyOverride(resolvedMove.id, activeWeather),
-    helpingHandMultiplier:
-      attacker.helpingHand === true && resolvedMove.power > 0 ? HELPING_HAND_MULTIPLIER : 1,
+    helpingHandMultiplier,
     causes,
     burnHalvesDamage:
       isPhysical &&
@@ -230,7 +232,7 @@ export function resolveCasterMoveContext(
  * Resolve the shared context for one attacker→target pair.
  *
  * `resolveDynamicPower` is deliberately NOT applied here: the real hit needs it per-hit (multi-hit
- * power overrides), and the estimate applies it itself inside `estimateDamage`.
+ * power overrides), and `BattleEngine.estimateDamage` applies it before adding the hits up.
  */
 export function resolveDamageContext(
   state: BattleState,

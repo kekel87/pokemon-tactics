@@ -3,6 +3,8 @@ import type { PokemonType } from "../enums/pokemon-type";
 export interface DamageEstimate {
   readonly min: number;
   readonly max: number;
+  /** High roll over an average draw of hits: what the move is worth, when `max` is its best luck. */
+  readonly likely: number;
   readonly effectiveness: number;
   readonly facingModifier: number;
   /** Height differential multiplier (uphill/downhill); 1 when flat or the move ignores height. */

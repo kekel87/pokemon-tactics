@@ -2,6 +2,7 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { Category } from "../enums/category";
+import { EffectKind } from "../enums/effect-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
@@ -382,18 +383,54 @@ export function bestGroundThreatFraction(
   return best;
 }
 
+function surelyHitsTwice(move: MoveDefinition): boolean {
+  const damage = move.effects.find((effect) => effect.kind === EffectKind.Damage);
+  const hits = damage?.hits ?? 1;
+  return (typeof hits === "number" ? hits : hits.min) > 1 && move.perHitAccuracy !== true;
+}
+
+/**
+ * Un ennemi vivant a-t-il à portée une attaque qui peut nous mettre K.O. ? Même proxy de portée que
+ * `anyEnemyCanStrike`, mais la portée et les dégâts viennent de la même attaque. O(N×M).
+ */
+export function anyEnemyCanFinish(
+  enemies: readonly PokemonInstance[],
+  self: PokemonInstance,
+  engine: BattleEngine,
+  moveRegistry: Map<string, MoveDefinition>,
+): boolean {
+  return enemies.some(
+    (enemy) =>
+      enemy.currentHp > 0 &&
+      effectiveMoveIds(enemy).some((moveId) => {
+        const move = moveRegistry.get(moveId);
+        return (
+          move !== undefined &&
+          manhattanDistance(enemy.position, self.position) <= getMoveMaxReach(move.targeting) &&
+          (engine.estimateDamage(enemy.id, moveId, self.id)?.max ?? 0) >= self.currentHp
+        );
+      }),
+  );
+}
+
 /**
  * La cible survit-elle à un coup létal grâce à un objet / talent de survie à 1 PV ? `estimateDamage`
  * ignore ces clamps → sans ce garde-fou l'IA « croit tuer » et gâche son meilleur move. O(1).
  *
  * Ce que l'IA a le droit de lire ici dépend de son palier (plan 214) : voir `hidden-info.ts`.
  */
-export function survivesLethalHit(target: PokemonInstance, capabilities: AiCapabilities): boolean {
-  const atFullHp = target.currentHp >= target.maxHp;
+export function survivesLethalHit(
+  target: PokemonInstance,
+  capabilities: AiCapabilities,
+  move?: MoveDefinition,
+): boolean {
+  // Ceinture Force et Fermeté ne tiennent que depuis des PV pleins : le second coup passe.
+  const holdsFromFullHp =
+    target.currentHp >= target.maxHp && !(move !== undefined && surelyHitsTwice(move));
   // Objet et talent passent par le filtre du brouillard : un palier qui ne les connaît pas « croit
   // tuer » et gâche son meilleur move sur une Ceinture Force — exactement ce qui arrive au joueur.
   const item = knownHeldItemId(target, capabilities);
-  if (item === "focus-sash" && atFullHp) {
+  if (item === "focus-sash" && holdsFromFullHp) {
     return true;
   }
   if (item === "focus-band") {
@@ -402,7 +439,7 @@ export function survivesLethalHit(target: PokemonInstance, capabilities: AiCapab
   if (item === "sitrus-berry" && target.consumedItemId !== "sitrus-berry") {
     return true;
   }
-  return atFullHp && knownAbilityId(target, capabilities) === "sturdy";
+  return holdsFromFullHp && knownAbilityId(target, capabilities) === "sturdy";
 }
 
 /**

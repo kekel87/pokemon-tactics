@@ -44,6 +44,7 @@ describe("readNaiveDamage", () => {
     ).toEqual({
       min: 37,
       max: 37,
+      likely: 37,
       effectiveness: 1,
     });
   });

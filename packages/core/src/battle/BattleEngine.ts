@@ -79,6 +79,7 @@ import {
   invertedDistortionSpeed,
   isInDistortionZone,
 } from "./distortion-system";
+import { resolveDynamicPower } from "./dynamic-power-system";
 import { processEffects } from "./effect-processor";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveBaseSpeed } from "./effective-base-speed";
@@ -150,6 +151,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
 import { consumeHeldItem } from "./held-item-transfer";
 import { withHeldPlateType } from "./held-plate-type";
+import { hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
@@ -506,7 +508,17 @@ export class BattleEngine {
       defenderTypes,
       this.abilityRegistry ?? undefined,
     );
-    const move = damageContext.resolvedMove;
+    // Resolved here, where the state and the held items are known (Dégommage, Hommage Posthume…).
+    const move: MoveDefinition = {
+      ...resolveDynamicPower(
+        damageContext.resolvedMove,
+        attacker,
+        defender,
+        this.state,
+        this.itemRegistry ?? undefined,
+      ),
+      dynamicPower: undefined,
+    };
     const attackerHeight = this.grid.getTile(originPosition)?.height ?? 0;
     const defenderHeight = this.grid.getTile(defender.position)?.height ?? 0;
     const heightMod = getHeightModifier(
@@ -524,32 +536,65 @@ export class BattleEngine {
       : 1.0;
     const attackOrigin = getAttackOrigin(attacker, move, targetPosition ?? defender.position);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
-    return estimateDamage(
-      attacker,
-      defender,
-      move,
-      this.typeChart,
-      attackerTypes,
-      defenderTypes,
-      heightMod,
-      terrainMod,
-      facingMod,
-      this.abilityRegistry ?? undefined,
-      this.itemRegistry ?? undefined,
-      damageContext.fieldTerrainBpMultiplier,
-      damageContext.fieldTerrainDamageMultiplier,
-      {
-        weatherBpMultiplier: damageContext.weatherBpMultiplier,
-        defenseWeatherMultiplier: damageContext.defenseWeatherMultiplier,
-        screenMultiplier: damageContext.screenMultiplier,
-        brickBreakMultiplier: damageContext.brickBreakMultiplier,
-        weather: damageContext.activeWeather,
-        targetAlreadyActed: damageContext.targetAlreadyActed,
-        fieldGlobal: damageContext.fieldGlobal,
-        // Coup d'Main / Garde Amie land after the roll in the real hit; the estimate must scale its
-        // bounds the same way or it under/over-reports whenever either is up.
-        postRollMultiplier: damageContext.postRollMultiplier,
-      },
+    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate =>
+      estimateDamage(
+        attacker,
+        target,
+        { ...move, power },
+        this.typeChart,
+        attackerTypes,
+        defenderTypes,
+        heightMod,
+        terrainMod,
+        facingMod,
+        this.abilityRegistry ?? undefined,
+        this.itemRegistry ?? undefined,
+        damageContext.fieldTerrainBpMultiplier,
+        damageContext.fieldTerrainDamageMultiplier,
+        {
+          weatherBpMultiplier: damageContext.weatherBpMultiplier,
+          defenseWeatherMultiplier: damageContext.defenseWeatherMultiplier,
+          screenMultiplier: damageContext.screenMultiplier,
+          brickBreakMultiplier: damageContext.brickBreakMultiplier,
+          weather: damageContext.activeWeather,
+          targetAlreadyActed: damageContext.targetAlreadyActed,
+          fieldGlobal: damageContext.fieldGlobal,
+          // Coup d'Main / Garde Amie land after the roll in the real hit; the estimate must scale its
+          // bounds the same way or it under/over-reports whenever either is up.
+          postRollMultiplier: damageContext.postRollMultiplier,
+        },
+      );
+    const powers = hitPowerRange(move, attacker, this.state, this.alwaysLandsMaxHits(attacker));
+    const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
+    const first = estimateHit(powers.best[0] ?? move.power, defender);
+    if (powers.worst.length === 1 && powers.best.length === 1) {
+      return first;
+    }
+    // From the second hit on: Multiécaille is off, a resist berry is eaten.
+    const wounded = {
+      ...defender,
+      currentHp: Math.max(1, defender.currentHp - 1),
+      heldItemId: defenderItem?.isBerry === true ? undefined : defender.heldItemId,
+    };
+    const total = (hits: readonly number[], bound: "min" | "max"): number =>
+      hits.reduce(
+        (sum, power, index) => sum + estimateHit(power, index === 0 ? defender : wounded)[bound],
+        0,
+      );
+    const max = total(powers.best, "max");
+    return {
+      ...first,
+      min: total(powers.worst, "min"),
+      max,
+      likely: Math.floor(max * powers.averageShare),
+    };
+  }
+
+  /** Multi-Coups (skill-link) and Dé Pipé (loaded-dice). */
+  private alwaysLandsMaxHits(attacker: PokemonInstance): boolean {
+    return (
+      this.abilityRegistry?.getForPokemon(attacker)?.id === "skill-link" ||
+      effectiveHeldItem(this.state, attacker, this.itemRegistry)?.maximizesMultiHit === true
     );
   }
 
@@ -615,7 +660,7 @@ export class BattleEngine {
       ),
       // A survive-at-1-HP guard is meaningless against an OHKO move — Fermeté there is a full
       // immunity, already reported via `ohkoImmunity`.
-      survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker),
+      survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
     };
   }
 
@@ -642,11 +687,15 @@ export class BattleEngine {
   private survivalGuardOf(
     defender: PokemonInstance,
     attacker: PokemonInstance,
+    move: MoveDefinition,
   ): SurvivalGuardKind | null {
     if (defender.activeDefense?.kind === DefensiveKind.Endure) {
       return SurvivalGuardKind.Endure;
     }
-    if (defender.currentHp < defender.maxHp) {
+    // The first hit takes the defender off full HP, the next one goes through.
+    const certainHits = hitPowerRange(move, attacker, this.state, this.alwaysLandsMaxHits(attacker))
+      .worst.length;
+    if (defender.currentHp < defender.maxHp || certainHits > 1) {
       return null;
     }
     // Brise Moule ignores Fermeté, so resolve it through the same breakable-ability path as damage.

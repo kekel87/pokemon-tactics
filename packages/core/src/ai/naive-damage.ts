@@ -3,14 +3,14 @@ import type { DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 
 /**
- * Ce que lit une IA qui n'estime PAS les dégâts — les trois seuls champs que le scorer consulte sur un
+ * Ce que lit une IA qui n'estime PAS les dégâts — les seuls champs que le scorer consulte sur un
  * `DamageEstimate`.
  *
  * Dérivé de `DamageEstimate` et non redéclaré : les deux doivent rester structurellement liés, pour
  * qu'un ternaire `readsDamage ? engine.estimateDamage(…) : readNaiveDamage(…)` reste typable le jour
  * où le moteur renommera un de ces champs.
  */
-export type DamageReading = Pick<DamageEstimate, "min" | "max" | "effectiveness">;
+export type DamageReading = Pick<DamageEstimate, "min" | "max" | "likely" | "effectiveness">;
 
 /**
  * Coefficient de la formule de dégâts du jeu, appliqué à la puissance : `(2 × niveau / 5 + 2) / 50`.
@@ -72,5 +72,5 @@ export function readNaiveDamage(move: MoveDefinition, level: number): DamageRead
   // `min` et `max` confondus : une fourchette supposerait une lecture du jet de dégâts, que ce palier
   // n'a pas. Le scorer s'en sert pour le K.O. (`min`) et pour le dégât partiel (`max`) — un seul
   // nombre pour les deux, qui est bien tout ce que l'IA « sait ».
-  return { min: guess, max: guess, effectiveness: 1 };
+  return { min: guess, max: guess, likely: guess, effectiveness: 1 };
 }

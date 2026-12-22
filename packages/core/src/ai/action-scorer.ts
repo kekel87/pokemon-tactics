@@ -20,6 +20,7 @@ import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
 import { ChargeReaction } from "../enums/charge-reaction";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
@@ -51,6 +52,7 @@ import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
 import {
   abilityCopyValue,
   abilityNeutralizeValue,
+  anyEnemyCanFinish,
   anyEnemyCanStrike,
   anyEnemyPhysicalStriker,
   bestEnemyDamageAgainst,
@@ -68,6 +70,7 @@ import {
   survivesLethalHit,
   wouldKoUs,
 } from "./threat-detection";
+import { weatherAdvantage } from "./weather-advantage";
 
 const DANGEROUS_TERRAINS: ReadonlySet<TerrainType> = new Set([
   TerrainType.Magma,
@@ -1397,6 +1400,37 @@ function scoreTargetedHeal(
   return enemy === undefined ? -1 : -weights.killPotential;
 }
 
+/** Shields that stop any attack; the narrower ones and the counters bet on what the foe will play. */
+const SHIELD_KINDS: ReadonlySet<DefensiveKind> = new Set([
+  DefensiveKind.Protect,
+  DefensiveKind.Detect,
+  DefensiveKind.SpikyShield,
+]);
+
+/** Share of a K.O. an unhurt turn is worth to a Pokemon about to fall. */
+const SHIELD_SHARE = 0.4;
+
+/** Abri & co: only when a foe can finish us and we can't finish anyone, and never twice in a row. */
+function scoreShield(
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const lastMove = moveRegistry.get(caster.previousTurnMoveId ?? "");
+  const justShielded = lastMove?.effects.some((effect) => effect.kind === EffectKind.Defensive);
+  if (
+    justShielded === true ||
+    !anyEnemyCanFinish(enemies, caster, engine, moveRegistry) ||
+    canSecureKoNow(caster, enemies, moveRegistry, engine, capabilities)
+  ) {
+    return -1;
+  }
+  return weights.killPotential * SHIELD_SHARE;
+}
+
 function scoreSelfMove(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
@@ -1447,6 +1481,29 @@ function scoreSelfMove(
     }
     const desperation = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
     return desperation * healthyEnemies * weights.killPotential * 0.5;
+  }
+
+  const defense = move.effects.find((effect) => effect.kind === EffectKind.Defensive);
+  if (defense !== undefined && SHIELD_KINDS.has(defense.defenseKind)) {
+    return scoreShield(currentPokemon, enemies, moveRegistry, engine, weights, capabilities);
+  }
+
+  const weatherEffect = move.effects.find((effect) => effect.kind === EffectKind.SetWeather);
+  if (weatherEffect !== undefined && state !== undefined) {
+    if (canSecureKoNow(currentPokemon, enemies, moveRegistry, engine, capabilities)) {
+      return -1;
+    }
+    const advantage = weatherAdvantage(
+      weatherEffect.weather,
+      currentPokemon,
+      state,
+      moveRegistry,
+      engine,
+      capabilities,
+    );
+    return advantage <= 0
+      ? -1
+      : weights.statChanges * setterDurabilityMultiplier(currentPokemon) * advantage;
   }
 
   const postAuraEffect = move.effects.find(
@@ -1831,7 +1888,7 @@ function canSecureKoNow(
       if (manhattanDistance(caster.position, enemy.position) > reach) {
         continue;
       }
-      if (survivesLethalHit(enemy, capabilities)) {
+      if (survivesLethalHit(enemy, capabilities, candidate)) {
         continue;
       }
       const estimate = capabilities.readsDamage
@@ -2186,7 +2243,7 @@ function bestAllyStrikeValue(
       const value =
         estimate.min >= enemy.currentHp
           ? weights.killPotential
-          : (estimate.max / enemy.maxHp) * weights.killPotential * 0.5;
+          : (estimate.likely / enemy.maxHp) * weights.killPotential * 0.5;
       if (value > best) {
         best = value;
       }
@@ -2365,7 +2422,11 @@ function scoreExplosion(
   let koCount = 0;
   for (const target of targetsHit) {
     const estimate = engine.estimateDamage(caster.id, move.id, target.id);
-    if (estimate && estimate.min >= target.currentHp && !survivesLethalHit(target, capabilities)) {
+    if (
+      estimate &&
+      estimate.min >= target.currentHp &&
+      !survivesLethalHit(target, capabilities, move)
+    ) {
       koCount += 1;
       koScore += weights.killPotential * (threat?.id === target.id ? 1.5 : 1);
     }
@@ -2698,7 +2759,7 @@ function averageHits(move: MoveDefinition): number {
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.Damage }> =>
       effect.kind === EffectKind.Damage,
   );
-  const hits = damage?.hits ?? 1;
+  const hits = damage?.escalatingHitPower?.length ?? damage?.hits ?? 1;
   return typeof hits === "number" ? hits : (hits.min + hits.max) / 2;
 }
 
@@ -2758,13 +2819,15 @@ function scoreDamagingMove(
     // Faux-KO : un porteur Ceinture Force / Bandeau / Baie Sitrus / Fermeté survit à 1 PV, et Faux-Chage
     // (cannotKo) plafonne à 1 PV par conception. Ne pas créditer un KO plein (estimateDamage ignore ces
     // clamps) — dégât partiel plafonné à currentHp-1.
-    const cannotKo = move.cannotKo === true || survivesLethalHit(target, capabilities);
+    const cannotKo = move.cannotKo === true || survivesLethalHit(target, capabilities, move);
     const knocksOut = estimate.min >= target.currentHp && !cannotKo;
     if (knocksOut) {
       targetScore += weights.killPotential;
       securesKo = true;
     } else {
-      const cappedMax = cannotKo ? Math.min(estimate.max, target.currentHp - 1) : estimate.max;
+      const cappedMax = cannotKo
+        ? Math.min(estimate.likely, target.currentHp - 1)
+        : estimate.likely;
       const damageRatio = Math.max(0, cappedMax) / target.maxHp;
       targetScore += damageRatio * weights.killPotential * 0.5;
     }
@@ -3094,12 +3157,14 @@ function evaluateAttacksFromPosition(
         continue;
       }
 
-      const cannotKo = move.cannotKo === true || survivesLethalHit(enemy, capabilities);
+      const cannotKo = move.cannotKo === true || survivesLethalHit(enemy, capabilities, move);
       let attackScore = 0;
       if (estimate.min >= enemy.currentHp && !cannotKo) {
         attackScore = weights.killPotential;
       } else {
-        const cappedMax = cannotKo ? Math.min(estimate.max, enemy.currentHp - 1) : estimate.max;
+        const cappedMax = cannotKo
+          ? Math.min(estimate.likely, enemy.currentHp - 1)
+          : estimate.likely;
         attackScore = (Math.max(0, cappedMax) / enemy.maxHp) * weights.killPotential * 0.5;
       }
       if (estimate.effectiveness > 1) {

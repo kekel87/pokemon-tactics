@@ -15,6 +15,7 @@ import { abilityScaledStages } from "../ability-scaled-stages";
 import { resolveDefensiveAbility } from "../ability-suppression";
 import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
+import { beatUpPowers } from "../beat-up-powers";
 import { areBerriesSuppressed } from "../berry-suppression";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
@@ -32,12 +33,10 @@ import { friendGuardMultiplier } from "../friend-guard-system";
 import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 import { consumeHeldItem } from "../held-item-transfer";
 import { inflictRecoil } from "../inflict-recoil";
+import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
 import { plusMultiplier } from "../plus-system";
-import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 import { HELPING_HAND_MULTIPLIER } from "./handle-helping-hand";
-
-const MULTI_HIT_PROBABILITIES: number[] = [0.35, 0.35, 0.15, 0.15];
 
 function rollMultiHitCount(min: number, max: number, random: RandomFn): number {
   const roll = random();
@@ -70,31 +69,6 @@ function getHitCount(
     return effect.hits.max;
   }
   return rollMultiHitCount(effect.hits.min, effect.hits.max, random);
-}
-
-/**
- * Beat Up (B3): one hit per healthy team member, power = 5 + floor(ally base Attack / 10).
- * The user always participates; other allies are skipped if fainted or holding a major status
- * (parity with Showdown's `pokemon.side.pokemon.filter(...)`).
- */
-function computeBeatUpPowers(context: EffectContext): number[] {
-  const powers: number[] = [];
-  for (const mon of context.state.pokemon.values()) {
-    if (mon.playerId !== context.attacker.playerId) {
-      continue;
-    }
-    const isSelf = mon.id === context.attacker.id;
-    if (!isSelf) {
-      if (mon.currentHp <= 0) {
-        continue;
-      }
-      if (mon.statusEffects.some((s) => isMajorStatus(s.type))) {
-        continue;
-      }
-    }
-    powers.push(5 + Math.floor(mon.baseStats.attack / 10));
-  }
-  return powers;
 }
 
 function isContactNullified(context: EffectContext): boolean {
@@ -640,13 +614,14 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   }
 
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Damage }>;
-  const beatUpPowers = effect.teamBeatUp === true ? computeBeatUpPowers(context) : undefined;
+  const teamPowers =
+    effect.teamBeatUp === true ? beatUpPowers(context.state, context.attacker) : undefined;
   // Multi-Coups (skill-link) OR Dé Pipé (loaded-dice, maximizesMultiHit): variable-hit moves land max hits.
   const skillLink =
     context.abilityRegistry?.getForPokemon(context.attacker)?.id === "skill-link" ||
     effectiveHeldItem(context.state, context.attacker, context.itemRegistry)?.maximizesMultiHit ===
       true;
-  const hitCount = beatUpPowers?.length ?? getHitCount(effect, context.random, skillLink);
+  const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, skillLink);
   const isMultiHit = hitCount > 1;
   const moveDamageAccumulator = { total: 0 };
 
@@ -679,7 +654,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         }
       }
 
-      const hitPower = beatUpPowers?.[hit] ?? effect.escalatingHitPower?.[hit];
+      const hitPower = teamPowers?.[hit] ?? effect.escalatingHitPower?.[hit];
       const hitEvents = dealSingleHit(
         context,
         target,

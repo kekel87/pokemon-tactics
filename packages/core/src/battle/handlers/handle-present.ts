@@ -4,15 +4,10 @@ import type { BattleEvent } from "../../types/battle-event";
 import { checkDefense } from "../defense-check";
 import type { EffectContext } from "../effect-handler-registry";
 import { moveFailed } from "../move-failed";
+import { PRESENT_POWERS } from "../present-powers";
 import { handleDamage } from "./handle-damage";
 import { handleHealTarget } from "./handle-heal-target";
 
-/** Official draw: 40 % at 40, 30 % at 80, 10 % at 120, and the last 20 % heals the target. */
-const PRESENT_POWERS = [
-  { below: 40, power: 40 },
-  { below: 70, power: 80 },
-  { below: 80, power: 120 },
-] as const;
 const PRESENT_HEAL_FRACTION = 0.25;
 
 /** Cadeau (present). */

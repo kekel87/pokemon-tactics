@@ -491,6 +491,7 @@ export function estimateDamage(
   return {
     min: applyPostRoll(min, postRollMultiplier),
     max: applyPostRoll(max, postRollMultiplier),
+    likely: applyPostRoll(max, postRollMultiplier),
     effectiveness,
     facingModifier,
     heightModifier,

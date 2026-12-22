@@ -1,4 +1,5 @@
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
+import { EffectKind } from "../enums/effect-kind";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import type { BattleState } from "../types/battle-state";
@@ -336,10 +337,16 @@ export function resolveDynamicPower(
 /**
  * Power value to use when classifying a move as "damaging" without a battle context
  * (AI heuristics, threat detection). A move with `dynamicPower` may have a reference
- * `power` of 0 yet always deals damage, so treat it as at least 1.
+ * `power` of 0 yet always deals damage, so treat it as at least 1. Same for Baston and Cadeau,
+ * whose effect sets the power.
  */
 export function getEffectivePowerFloor(move: MoveDefinition): number {
-  if (move.dynamicPower) {
+  const powerSetByEffect = move.effects.some(
+    (effect) =>
+      effect.kind === EffectKind.Present ||
+      (effect.kind === EffectKind.Damage && effect.teamBeatUp === true),
+  );
+  if (move.dynamicPower || powerSetByEffect) {
     return Math.max(1, move.power);
   }
   return move.power;

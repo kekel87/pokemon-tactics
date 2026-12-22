@@ -2,6 +2,7 @@ import {
   type BattleEngine,
   type BattleState,
   Category,
+  getEffectivePowerFloor,
   type MoveDefinition,
   type MovePreview,
   type OhkoImmunity,
@@ -86,7 +87,7 @@ function visibleOhkoImmunity(preview: MovePreview, abilityKnown: boolean): OhkoI
 
 /** A move that can actually deal damage — the only kind type immunity fully blocks. */
 function isDamagingMove(move: MoveDefinition): boolean {
-  return move.category !== Category.Status && move.power > 0;
+  return move.category !== Category.Status && getEffectivePowerFloor(move) > 0;
 }
 
 /** Crit odds as displayed: the two certainties read as words, everything else as a whole percent. */
