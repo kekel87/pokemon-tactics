@@ -136,17 +136,10 @@
    * portant « Connexion… » ne bougeait pas de tout ce temps. Le libellé dit ce qui se passe, ce
    * disque dit que ça se passe ENCORE.
    *
-   * 🔴 `box-sizing: border-box` EXPLICITE, ET C'EST TOUT LE SUJET. Sans lui le disque mesurait 18 px
-   * là où la ligne de texte en fait 15 : c'est alors LUI qui fixait la hauteur du contenu, et le
-   * bouton sautait de 26,5 px à 29,5 px au moment précis où le joueur venait de cliquer dessus.
+   * En `border-box` (`reset.css`), les 2 px de bordure du disque sont compris dans sa taille : il ne
+   * dépasse pas la ligne de texte, donc le bouton ne change pas de hauteur au clic.
    *
-   * Le reset du projet ne peut pas aider ici : il ne pose `border-box` que sous `.tb-root` et
-   * `.tb-dialog` (`reset.css`), et l'écran de lobby n'est sous aucun des deux — ses éléments sont
-   * donc en `content-box`, où les 2 px de bordure du disque s'AJOUTENT à sa taille. Diagnostiqué au
-   * chrome-devtools en lisant `boxSizing` sur l'élément, après deux corrections d'unité qui
-   * traitaient le symptôme (`1em`, puis `1lh`) sans toucher la cause.
-   *
-   * `1lh` reste le bon calibre une fois la boîte correcte : il colle le disque EXACTEMENT à la boîte
+   * `1lh` est le bon calibre : il colle le disque EXACTEMENT à la boîte
    * de ligne, donc il ne peut plus dépasser le texte qu'il accompagne, à n'importe quelle taille de
    * police — là où un `em` aurait redérivé une taille voisine sans jamais l'égaler.
    *
@@ -155,7 +148,6 @@
    * `gap` à poser. Même leçon que la media query inutile du plan 198 (`.claude/rules/multi-input.md`).
    */
   .lb-join-spinner {
-    box-sizing: border-box;
     inline-size: 1lh;
     block-size: 1lh;
     flex: none;
