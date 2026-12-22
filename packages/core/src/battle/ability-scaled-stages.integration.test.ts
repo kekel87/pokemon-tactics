@@ -6,9 +6,7 @@ import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
-import { CASTER_TILE, endActiveTurn, playMove, setupMove, volatile } from "../testing";
-import { effectiveBaseSpeed } from "./effective-base-speed";
-import { computeMovement } from "./stat-modifier";
+import { CASTER_TILE, endActiveTurn, MockPokemon, playMove, setupMove, volatile } from "../testing";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0);
@@ -110,14 +108,24 @@ describe("Speed raised by an ability or an item", () => {
     ["Turbo", { abilityId: "speed-boost" }],
     ["Baie Sailak", { currentHp: 100, heldItemId: HeldItemId.SalacBerry }],
   ])("%s extends the holder's movement", (_label, caster) => {
-    const { engine, state } = setupMove("tackle", { caster });
+    const { engine, state } = setupMove("tackle", {
+      caster: { baseStats: { ...MockPokemon.base.baseStats, speed: 60 }, ...caster },
+    });
     const holder = state.pokemon.get("caster");
     endActiveTurn(engine);
 
     expect(holder?.statStages[StatName.Speed]).toBe(1);
-    expect(holder?.derivedStats.movement).toBe(
-      computeMovement(holder === undefined ? 0 : effectiveBaseSpeed(holder), 1),
-    );
+    // Base 60 walks 4 tiles, 90 walks 5.
+    expect(holder?.derivedStats.movement).toBe(5);
+  });
+
+  it("Feu Envieux doesn't burn for the Vulné-Assurance it sets off", () => {
+    const { foe } = playMove("burning-jealousy", {
+      foe: { typeOverride: [PokemonType.Grass], heldItemId: HeldItemId.WeaknessPolicy },
+    });
+
+    expect(foe.statStages[StatName.Attack]).toBe(2);
+    expect(foe.statusEffects).toEqual([]);
   });
 
   it("Vulné-Assurance announces both raises", () => {

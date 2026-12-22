@@ -431,13 +431,14 @@ export function isKnownToBeWasted(
   move: MoveDefinition,
   engine: BattleEngine,
   capabilities: AiCapabilities,
+  fromPosition?: Position,
 ): boolean {
   if (!capabilities.readsDamage) {
     return false;
   }
   const knowsAbility =
     target.playerId === attacker.playerId || knownAbilityId(target, capabilities) !== undefined;
-  return engine.isMoveWastedOn(attacker.id, move.id, target.id, knowsAbility);
+  return engine.isMoveWastedOn(attacker.id, move.id, target.id, knowsAbility, fromPosition);
 }
 
 /**

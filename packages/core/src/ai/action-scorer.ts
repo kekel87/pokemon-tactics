@@ -3081,7 +3081,7 @@ function evaluateAttacksFromPosition(
       // voit pas, et ira donc frapper dans le vide — exprès (voir `readNaiveDamage`).
       if (
         (capabilities.readsDamage && isImmuneToMoveType(enemy, move, engine)) ||
-        isKnownToBeWasted(pokemon, enemy, move, engine, capabilities)
+        isKnownToBeWasted(pokemon, enemy, move, engine, capabilities, fromPosition)
       ) {
         continue;
       }

@@ -3849,7 +3849,7 @@ describe("ability system integration", () => {
     });
 
     // Then the move fails (flinched) and Speed rose by 1.
-    // (The AbilityActivated event is emitted by the shared raiseStatByOne helper — asserted in the
+    // (The AbilityActivated event is emitted by the shared raiseOwnStat helper — asserted in the
     // rattled/justified tests; for a pre-seeded flinch it fires during CT scheduling, not this action.)
     expect(result.success).toBe(false);
     expect(state.pokemon.get("holder")?.statStages[StatName.Speed]).toBe(1);

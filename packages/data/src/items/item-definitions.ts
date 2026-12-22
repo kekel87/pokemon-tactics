@@ -1,7 +1,6 @@
 import type { BattleEvent, HeldItemHandler, PokemonInstance } from "@pokemon-tactic/core";
 import {
   applyStageWrite,
-  applyStatStage,
   BattleEventType,
   Category,
   consumeHeldItem,
@@ -209,11 +208,14 @@ function typeResistBerry(id: HeldItemId, resistType: PokemonType): HeldItemHandl
   };
 }
 
-/** Raise a stat of an item's holder. Contestation (contrary) lowers it instead, Simple doubles it. */
+/**
+ * Raise a stat of an item's holder. Contestation (contrary) lowers it instead, Simple doubles
+ * it. Not a "fresh boost": Feu Envieux must not punish the item its own hit just set off.
+ */
 function raiseHolderStat(pokemon: PokemonInstance, stat: StatName, stages = 1): BattleEvent[] {
   const abilityId = effectiveAbilityId(pokemon);
   const factor = abilityId === "contrary" ? -1 : abilityId === "simple" ? 2 : 1;
-  return applyStatStage(pokemon, stat, stages * factor).events;
+  return applyStageWrite(pokemon, stat, pokemon.statStages[stat] + stages * factor);
 }
 
 // Gloutonnerie (gluttony): the holder eats its pinch berry at 50% HP instead of 25%.

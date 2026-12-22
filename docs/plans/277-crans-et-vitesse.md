@@ -12,8 +12,10 @@ Règles de combat changées : `NETWORK_VERSION` à monter à l'intégration.
 
 ## Fait
 
-- Toutes les hausses de talent et d'objet passent par `applyStatStage` (`raiseOwnStat`, `raiseHolderStat`) : elles
-  recalculent le déplacement et marquent la hausse récente.
+- Toutes les hausses de talent et d'objet passent par `applyStageWrite` (`raiseOwnStat`, `raiseHolderStat`) : elles
+  recalculent le déplacement, sans compter comme une hausse récente que Feu Envieux punirait.
+- Prescience, Coup d'Main et Baie Micle avancent aussi quand leur porteur passe son tour à dormir.
+- Le journal et l'animation suivent le vrai type (Ball'Météo sous le soleil est Feu).
 - `disposableCopy` remplace `structuredClone`, absent des bibliothèques du core.
 
 ## Vérification

@@ -10,6 +10,7 @@ import type {
 } from "@pokemon-tactic/core";
 import {
   applyOpponentStatDrop,
+  applyStageWrite,
   applyStatStage,
   applyTransform,
   applyTypeOverride,
@@ -620,7 +621,13 @@ function typeAbsorbSpAttack(abilityId: string, absorbedType: PokemonType): Abili
         },
       ];
       events.push(...restoreHp(context.self, context.self.maxHp / 4));
-      events.push(...applyStatStage(context.self, StatName.SpAttack, 1).events);
+      events.push(
+        ...applyStageWrite(
+          context.self,
+          StatName.SpAttack,
+          context.self.statStages[StatName.SpAttack] + 1,
+        ),
+      );
       return { blocked: true, events };
     },
   };
@@ -1517,13 +1524,19 @@ function weatherEndTurnLoss(
   return events;
 }
 
-/** Apply several signed stat-stage changes with a single AbilityActivated, clamped to [-6, 6]. */
+/**
+ * Not a "fresh boost" (`applyStatStage`): Feu Envieux and Voix Envoûtante punish a boost the target
+ * chose, not the one their own hit or the end of the turn just gave it.
+ *
+ * Apply several signed stat-stage changes with a single AbilityActivated, clamped to [-6, 6]. */
 function applyStatChanges(
   self: PokemonInstance,
   abilityId: string,
   changes: { stat: StatName; delta: number }[],
 ): BattleEvent[] {
-  const applied = changes.flatMap(({ stat, delta }) => applyStatStage(self, stat, delta).events);
+  const applied = changes.flatMap(({ stat, delta }) =>
+    applyStageWrite(self, stat, self.statStages[stat] + delta),
+  );
   return applied.length === 0
     ? []
     : [

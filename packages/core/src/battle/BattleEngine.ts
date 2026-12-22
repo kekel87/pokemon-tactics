@@ -804,13 +804,15 @@ export class BattleEngine {
     moveId: string,
     targetId: string,
     knowsTargetAbility: boolean,
+    attackerPosition?: Position,
   ): boolean {
-    const attacker = this.state.pokemon.get(attackerId);
+    const currentAttacker = this.state.pokemon.get(attackerId);
     const target = this.state.pokemon.get(targetId);
     const rawMove = this.moveRegistry.get(moveId);
-    if (!attacker || !target || !rawMove) {
+    if (!currentAttacker || !target || !rawMove) {
       return false;
     }
+    const attacker = { ...currentAttacker, position: attackerPosition ?? currentAttacker.position };
     const move = this.resolveEffectiveMove(attacker, rawMove);
     if (this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null) {
       return true;
@@ -2277,10 +2279,9 @@ export class BattleEngine {
       targetPosition: { ...targetPosition },
       affectedTiles: affectedTiles.map((tile) => ({ ...tile })),
       ...(didMorph ? { resolvedMoveId: effectiveMove.id } : {}),
-      ...(effectiveMove.fieldTerrainBoostedType === true &&
-      effectiveMove.type !== this.moveRegistry.get(effectiveMove.id)?.type
-        ? { resolvedType: effectiveMove.type }
-        : {}),
+      ...(effectiveMove.type === this.moveRegistry.get(effectiveMove.id)?.type
+        ? {}
+        : { resolvedType: effectiveMove.type }),
     };
     this.emit(moveStarted);
     events.push(moveStarted);
@@ -3911,29 +3912,6 @@ export class BattleEngine {
     }
     this.refreshFormsIfWeatherCleared(endTurnResult.events, events);
 
-    // Baie Micle (micle-berry): the accuracy boost lasts until the end of the eater's turn.
-    if (actingPokemon !== undefined) {
-      actingPokemon.micleBoost = undefined;
-    }
-
-    // Coup d'Main (helping-hand): the buff lasts until the end of the buffed mon's turn. Whatever it
-    // did (offensive move already boosted in handle-damage, or wasted on a status move), clear it now.
-    if (actingPokemon !== undefined && actingPokemon.helpingHand === true) {
-      actingPokemon.helpingHand = undefined;
-      const consumed: BattleEvent = {
-        type: BattleEventType.HelpingHandConsumed,
-        pokemonId: actingPokemon.id,
-      };
-      this.emit(consumed);
-      events.push(consumed);
-    }
-
-    // Prescience (future-sight): the strike counts down on its caster's own turns; resolve here.
-    this.resolveFutureSightStrikes(pokemonId, events);
-    if (this.battleOver) {
-      return;
-    }
-
     this.runEndTurnHooks(pokemonId, events);
     if (this.battleOver) {
       return;
@@ -3956,8 +3934,35 @@ export class BattleEngine {
     }
   }
 
-  /** Held item, then ability, at the end of a turn, whether it was played or skipped (sleep, flinch). */
+  /**
+   * What closes a turn, played or skipped (sleep, freeze, infatuation): one-turn boosts, Prescience,
+   * held item, then ability.
+   */
   private runEndTurnHooks(pokemonId: string, events: BattleEvent[]): void {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    // Baie Micle (micle-berry): the accuracy boost lasts until the end of the eater's turn.
+    if (pokemon !== undefined) {
+      pokemon.micleBoost = undefined;
+    }
+
+    // Coup d'Main (helping-hand): the buff lasts until the end of the buffed mon's turn. Whatever it
+    // did (offensive move already boosted in handle-damage, or wasted on a status move), clear it now.
+    if (pokemon !== undefined && pokemon.helpingHand === true) {
+      pokemon.helpingHand = undefined;
+      const consumed: BattleEvent = {
+        type: BattleEventType.HelpingHandConsumed,
+        pokemonId: pokemon.id,
+      };
+      this.emit(consumed);
+      events.push(consumed);
+    }
+
+    // Prescience (future-sight): the strike counts down on its caster's own turns; resolve here.
+    this.resolveFutureSightStrikes(pokemonId, events);
+    if (this.battleOver) {
+      return;
+    }
+
     const activePokemon = this.state.pokemon.get(pokemonId);
     if (activePokemon === undefined || activePokemon.currentHp <= 0) {
       return;
@@ -4737,7 +4742,7 @@ export class BattleEngine {
         this.emit(skipEnded);
         events.push(skipEnded);
 
-        // Action clock (B3): a skipped turn (flinch / sleep / full paralysis) still consumes the
+        // Action clock (B3): a skipped turn (sleep / freeze / infatuation) still consumes the
         // actor's turn, so stamp lastActedAtAction — otherwise its "since my last action" stamps
         // would stay stale and falsely trigger Avalanche / Revenge / Assurance later.
         const skippedPokemon = this.state.pokemon.get(nextPokemonId);
