@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, damageTo, MockPokemon, playMove } from "../../testing";
 
 function setup() {
   const caster = MockPokemon.fresh(MockPokemon.base, {
@@ -35,5 +35,11 @@ describe("magnet-rise", () => {
     expect(result.success).toBe(true);
     expect(result.events.map((event) => event.type)).toContain(BattleEventType.MagnetRisePosted);
     expect(state.pokemon.get("caster")?.magnetRiseTurns).toBe(5);
+  });
+
+  it("keeps Ground moves away", () => {
+    const { events } = playMove("earth-power", { foe: { magnetRiseTurns: 3 } });
+
+    expect(damageTo(events, "foe")).toBe(0);
   });
 });

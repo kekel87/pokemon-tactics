@@ -2,6 +2,7 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { getTypeEffectiveness } from "../damage-calculator";
 import type { EffectContext } from "../effect-handler-registry";
+import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 
 /**
  * Tout ou Rien (final-gambit): deals fixed damage equal to the caster's CURRENT HP to a single
@@ -24,6 +25,8 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     context.move.type,
     context.targetTypesMap.get(target.id) ?? [],
     context.typeChart,
+    undefined,
+    bypassesGhostImmunity(context.abilityRegistry?.getForPokemon(caster)?.id, target),
   );
 
   // Immune (Ghost): report "no effect" and deal nothing. The caster does NOT connect, so the

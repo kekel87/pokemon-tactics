@@ -109,6 +109,11 @@ const VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.DestinyBond]: "infoPanel.volatile.destinyBond",
   [StatusType.Grudge]: "infoPanel.volatile.grudge",
   [StatusType.Cursed]: "infoPanel.volatile.cursed",
+  [StatusType.Tormented]: "infoPanel.volatile.tormented",
+  [StatusType.Identified]: "infoPanel.volatile.identified",
+  [StatusType.Raging]: "infoPanel.volatile.raging",
+  [StatusType.MagicCoat]: "infoPanel.volatile.magicCoat",
+  [StatusType.Snatching]: "infoPanel.volatile.snatching",
 };
 
 const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
@@ -116,6 +121,7 @@ const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Disabled]: "infoPanel.volatile.disabled",
   [StatusType.Encored]: "infoPanel.volatile.encored",
   [StatusType.HealBlocked]: "infoPanel.volatile.healBlock",
+  [StatusType.Telekinesis]: "infoPanel.volatile.telekinesis",
 };
 
 function formatMovementFactor(movementFactor: number): string {
@@ -133,6 +139,7 @@ const AURA_KIND_LABEL: Record<AuraKind, string> = {
   "light-screen": "aura.kind.lightScreen",
   mist: "aura.kind.mist",
   safeguard: "aura.kind.safeguard",
+  "aurora-veil": "aura.kind.auroraVeil",
 };
 
 /**
@@ -608,12 +615,14 @@ const FIELD_GLOBAL_ORDER: readonly FieldGlobalKind[] = [
   FieldGlobalKind.Gravity,
   FieldGlobalKind.WonderRoom,
   FieldGlobalKind.MagicRoom,
+  FieldGlobalKind.WaterSport,
 ];
 
 const FIELD_GLOBAL_LABEL: Record<FieldGlobalKind, string> = {
   gravity: "tileInfo.zone.gravity",
   "wonder-room": "tileInfo.zone.wonderRoom",
   "magic-room": "tileInfo.zone.magicRoom",
+  "water-sport": "tileInfo.zone.waterSport",
 };
 
 /** A field / zone line: its name, its remaining turns as the leading badge, its explanation. */

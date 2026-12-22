@@ -84,6 +84,7 @@ const AURA_POSTED_KEY: Record<AuraKind, string> = {
   "light-screen": "aura.posted.lightScreen",
   mist: "aura.posted.mist",
   safeguard: "aura.posted.safeguard",
+  "aurora-veil": "aura.posted.auroraVeil",
 };
 
 const AURA_BLOCKED_KEY: Record<ProtectionReason, string> = {
@@ -784,6 +785,33 @@ export function floatingTextsFor(
           pokemonId: event.pokemonId,
           text: context.translate("status.magnetRise"),
           color: BATTLE_TEXT_COLOR_BUFF,
+        },
+      ];
+
+    case BattleEventType.MoveBounced:
+      return [
+        {
+          pokemonId: event.pokemonId,
+          text: context.translate("status.magicCoat"),
+          color: BATTLE_TEXT_COLOR_INFO,
+        },
+      ];
+
+    case BattleEventType.MoveSnatched:
+      return [
+        {
+          pokemonId: event.snatcherId,
+          text: context.translate("status.snatched"),
+          color: BATTLE_TEXT_COLOR_INFO,
+        },
+      ];
+
+    case BattleEventType.DemotedToActLast:
+      return [
+        {
+          pokemonId: event.targetId,
+          text: context.translate("status.quashed"),
+          color: BATTLE_TEXT_COLOR_DEBUFF,
         },
       ];
 

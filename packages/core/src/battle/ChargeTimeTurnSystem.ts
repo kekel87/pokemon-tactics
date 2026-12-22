@@ -77,6 +77,27 @@ export class ChargeTimeTurnSystem {
     this.ctMap.set(pokemonId, Math.max(CT_THRESHOLD, max + 1));
   }
 
+  /**
+   * À la Queue (quash): push `pokemonId` back just enough for every mon of `others` to act once
+   * first. Only its own gauge moves, so the predicted timeline stays right.
+   */
+  demoteBehind(pokemonId: string, others: readonly string[]): void {
+    const current = this.ctMap.get(pokemonId);
+    if (current === undefined) {
+      return;
+    }
+    let ticks = 0;
+    for (const other of others) {
+      const gauge = this.ctMap.get(other);
+      const gain = this.getCtGain(other);
+      if (gauge !== undefined && gain > 0) {
+        ticks = Math.max(ticks, Math.ceil((CT_THRESHOLD - gauge) / gain));
+      }
+    }
+    const lastSafeGauge = CT_THRESHOLD - 1 - ticks * this.getCtGain(pokemonId);
+    this.ctMap.set(pokemonId, Math.min(current, lastSafeGauge));
+  }
+
   getCtSnapshot(): Record<string, number> {
     return Object.fromEntries(this.ctMap);
   }

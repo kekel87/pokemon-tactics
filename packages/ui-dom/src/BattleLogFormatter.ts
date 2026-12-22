@@ -165,6 +165,12 @@ const LOGGED_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Seeded,
   StatusType.Taunted,
   StatusType.Trapped,
+  StatusType.Tormented,
+  StatusType.Identified,
+  StatusType.Telekinesis,
+  StatusType.Raging,
+  StatusType.MagicCoat,
+  StatusType.Snatching,
 ]);
 
 const LOGGED_TERRAIN_STATUSES: ReadonlySet<TerrainType> = new Set([
@@ -833,6 +839,50 @@ export function formatBattleEvent(
         message,
         color: BattleLogColors.status,
         pokemonIds: [event.casterId, event.targetId],
+      };
+    }
+
+    case BattleEventType.WeightReduced:
+    case BattleEventType.AttackDefenseSwapped: {
+      const name = context.getPokemonName(event.pokemonId);
+      const key =
+        event.type === BattleEventType.WeightReduced
+          ? "battleLog.weightReduced"
+          : "battleLog.attackDefenseSwapped";
+      return {
+        message: translate(key, { name }),
+        color: BattleLogColors.status,
+        pokemonIds: [event.pokemonId],
+      };
+    }
+
+    case BattleEventType.DemotedToActLast: {
+      const target = context.getPokemonName(event.targetId);
+      return {
+        message: translate("battleLog.demotedToActLast", { target }),
+        color: BattleLogColors.status,
+        pokemonIds: [event.targetId],
+      };
+    }
+
+    case BattleEventType.MoveBounced: {
+      const name = context.getPokemonName(event.pokemonId);
+      const moveName = context.getMoveName(event.moveId);
+      return {
+        message: translate("battleLog.moveBounced", { moveName, name }),
+        color: BattleLogColors.move,
+        pokemonIds: [event.pokemonId, event.attackerId],
+      };
+    }
+
+    case BattleEventType.MoveSnatched: {
+      const name = context.getPokemonName(event.snatcherId);
+      const casterName = context.getPokemonName(event.casterId);
+      const moveName = context.getMoveName(event.moveId);
+      return {
+        message: translate("battleLog.moveSnatched", { casterName, moveName, name }),
+        color: BattleLogColors.move,
+        pokemonIds: [event.snatcherId, event.casterId],
       };
     }
 

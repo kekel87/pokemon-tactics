@@ -228,6 +228,9 @@ const fr: Translations = {
   "status.charged": "Chargé",
   "status.ingrain": "Racines",
   "status.aquaRing": "Anneau Hydro",
+  "status.magicCoat": "Renvoyé !",
+  "status.snatched": "Volé !",
+  "status.quashed": "Passe en dernier",
   "status.flinched": "Apeuré",
   "move.tooltip.twoTurnCharge": "⏱ 2 tours",
   "move.tooltip.twoTurnChargeSunSkip": "⏱ 2 tours (Soleil = instant)",
@@ -688,6 +691,7 @@ const fr: Translations = {
   "aura.posted.reflect": "Protection !",
   "aura.posted.lightScreen": "Mur Lumière !",
   "aura.posted.mist": "Brume !",
+  "aura.posted.auroraVeil": "Voile Aurore !",
   "aura.posted.safeguard": "Rune Protect !",
   "aura.dissipated.reflect": "L'aura Protection de {name} se dissipe.",
   "aura.dissipated.lightScreen": "L'aura Mur Lumière de {name} se dissipe.",
@@ -697,6 +701,7 @@ const fr: Translations = {
   "aura.kind.reflect": "Protection",
   "aura.kind.lightScreen": "Mur Lumière",
   "aura.kind.mist": "Brume",
+  "aura.kind.auroraVeil": "Voile Aurore",
   "aura.kind.safeguard": "Rune Protect",
   "aura.blocked.mist": "Brume protège {name} !",
   "aura.blocked.safeguard": "Rune Protect protège {name} !",
@@ -740,6 +745,7 @@ const fr: Translations = {
   "tileInfo.zone.gravity": "Gravité",
   "tileInfo.zone.wonderRoom": "Zone Étrange",
   "tileInfo.zone.magicRoom": "Zone Magique",
+  "tileInfo.zone.waterSport": "Tourniquet",
   "tileInfo.zone.distortion": "Distorsion",
   "combatPreview.verdict.unless": "sauf {guard}",
   "combatPreview.accuracy.short": "Préc. {value}",
@@ -807,6 +813,12 @@ const fr: Translations = {
   "infoPanel.volatile.drowsy": "Somnolent",
   "infoPanel.volatile.magnetRise": "Lévitation {turns}t",
   "infoPanel.volatile.stockpile": "Stockage {count}",
+  "infoPanel.volatile.tormented": "Tourmente",
+  "infoPanel.volatile.identified": "Clairvoyance",
+  "infoPanel.volatile.raging": "Frénésie",
+  "infoPanel.volatile.magicCoat": "Reflet Magik",
+  "infoPanel.volatile.snatching": "Saisie",
+  "infoPanel.volatile.telekinesis": "Lévikinésie {turns}t",
   "infoPanel.volatile.gasSuppressed": "Talent neutralisé",
   "infoPanel.reveal.topMove": "Menace : {move}",
   "infoPanel.unknown": "???",
@@ -903,6 +915,31 @@ const fr: Translations = {
   "moveTooltip.tag.statManipSpeedSwap": "⚡ Échange la Vitesse avec la cible",
   "moveTooltip.tag.tauntBlocked": "Bloqué par Provoc",
   "moveTooltip.tag.disableBlocked": "Bloqué par Entrave",
+  "moveTooltip.tag.tormentBlocked": "⛔ Bloquée par Tourmente",
+  "moveTooltip.tag.reduceWeight": "🪶 Allège le lanceur de 100 kg",
+  "moveTooltip.tag.swapOwnAttackDefense": "🔄 Échange l'Attaque et la Défense du lanceur",
+  "moveTooltip.tag.eatOwnBerry": "🍓 Mange la Baie tenue, obligatoire",
+  "moveTooltip.tag.transferStatus": "🤝 Donne son problème de statut à la cible",
+  "moveTooltip.tag.imposeAbility": "🧬 La cible prend le talent du lanceur",
+  "moveTooltip.tag.convertToTerrainType": "🌍 Prend le type du terrain sous le lanceur",
+  "moveTooltip.tag.present": "🎁 Puissance 40, 80 ou 120, ou soigne la cible de 25 %",
+  "moveTooltip.tag.actLast": "⏬ La cible joue après tous les autres",
+  "moveTooltip.tag.giveSubstitute": "🧸 Coûte la moitié des PV, pose un Clone sur l'allié",
+  "moveTooltip.tag.wakeTarget": "⏰ Réveille la cible",
+  "moveTooltip.tag.torment": "🔁 Interdit de répéter la même attaque",
+  "moveTooltip.tag.foresight": "👁️ Normal et Combat touchent les Spectres, ignore l'Esquive",
+  "moveTooltip.tag.telekinesis": "🎈 La cible flotte et n'esquive plus (3 tours)",
+  "moveTooltip.tag.rage": "😡 Attaque +1 par coup reçu jusqu'au prochain tour",
+  "moveTooltip.tag.magicCoat": "🪞 Renvoie les attaques de statut jusqu'au prochain tour",
+  "moveTooltip.tag.snatch": "🫳 Vole la prochaine attaque de soutien ennemie (3 cases)",
+  "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
+  "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",
+  "moveTooltip.tag.cureOwnStatus": "🌿 Soigne le statut du lanceur",
+  "moveTooltip.tag.requiresSharedType":
+    "🧩 Ne touche que les cibles partageant un type avec le lanceur",
+  "moveTooltip.tag.requiresSnow": "❄️ Seulement sous la neige",
+  "moveTooltip.tag.requiresDarkrai": "🌑 Réservée à Darkrai",
+  "moveTooltip.tag.callMoveAlly": "🎲 Lance au hasard une attaque d'un allié",
   "moveTooltip.tag.encoreBlocked": "Bloqué par Encore",
   "battle.noEffect": "Aucun effet !",
   "move.charging.solar-beam": "Rayonne !",
@@ -1042,6 +1079,7 @@ const fr: Translations = {
   "battleLog.aura.light-screen": "Mur Lumière",
   "battleLog.aura.mist": "Brume",
   "battleLog.aura.reflect": "Protection",
+  "battleLog.aura.aurora-veil": "Voile Aurore",
   "battleLog.aura.safeguard": "Rune Protect",
   "battleLog.auraBroken": "{breakerName} brise l'aura {auraLabel} de {casterName} !",
   "battleLog.auraDissipated": "L'aura {auraLabel} de {name} se dissipe",
@@ -1066,6 +1104,7 @@ const fr: Translations = {
   "battleLog.defense.mirror_coat": "Voile Miroir",
   "battleLog.defense.protect": "Abri",
   "battleLog.defense.quick_guard": "Prévention",
+  "battleLog.defense.spiky_shield": "Pico-Défense",
   "battleLog.defense.wide_guard": "Garde Large",
   "battleLog.defenseActivated": "{name} se protège avec {defenseName} !",
   "battleLog.defenseTriggered.protected": "{defenseName} protège {name} !",
@@ -1100,6 +1139,7 @@ const fr: Translations = {
   "battleLog.entryHazardTriggered.slowed": "{name} est ralenti par la {label} (Vitesse -1)",
   "battleLog.fieldGlobal.gravity": "Gravité",
   "battleLog.fieldGlobal.magic-room": "Zone Magique",
+  "battleLog.fieldGlobal.water-sport": "Tourniquet",
   "battleLog.fieldGlobal.wonder-room": "Zone Étrange",
   "battleLog.fieldGlobalExpired": "{label} se dissipe",
   "battleLog.fieldGlobalPosted": "{name} déploie {label} ({durationTurns} tours)",
@@ -1230,6 +1270,18 @@ const fr: Translations = {
   "battleLog.status.taunted.applied": "{name} est provoqué !",
   "battleLog.status.taunted.removed": "La provoc de {name} se dissipe.",
   "battleLog.status.trapped.applied": "{name} est piégé !",
+  "battleLog.status.tormented.applied": "{name} est victime de Tourmente !",
+  "battleLog.status.tormented.removed": "{name} n'est plus sous Tourmente.",
+  "battleLog.status.identified.applied": "{name} est identifié !",
+  "battleLog.status.identified.removed": "{name} n'est plus identifié.",
+  "battleLog.status.raging.applied": "La Frénésie de {name} monte !",
+  "battleLog.status.raging.removed": "{name} se calme.",
+  "battleLog.status.magic-coat.applied": "{name} s'entoure d'un Reflet Magik !",
+  "battleLog.status.magic-coat.removed": "Le Reflet Magik de {name} se dissipe.",
+  "battleLog.status.snatching.applied": "{name} guette une attaque à voler !",
+  "battleLog.status.snatching.removed": "{name} cesse de guetter.",
+  "battleLog.status.telekinesis.applied": "{name} est soulevé dans les airs !",
+  "battleLog.status.telekinesis.removed": "{name} redescend au sol.",
   "battleLog.status.trapped.removed": "{name} est libéré du piège",
   "battleLog.statusBlocked.electricTerrain": "Le Champ Électrifié garde {targetName} éveillé !",
   "battleLog.statusBlocked.item": "L'objet de {targetName} le protège !",
@@ -1284,6 +1336,11 @@ const fr: Translations = {
   "battleLog.weatherDamage": "{name} est blessé par la tempête de sable ! (-{amount} PV)",
   "battleLog.weatherWar": "La nouvelle météo écrase la précédente !",
   "battleLog.wishHealed": "Le vœu de guérison se réalise, {name} récupère {amount} PV !",
+  "battleLog.weightReduced": "{name} s'allège !",
+  "battleLog.attackDefenseSwapped": "{name} échange son Attaque et sa Défense !",
+  "battleLog.demotedToActLast": "{target} jouera après tous les autres !",
+  "battleLog.moveBounced": "{name} renvoie {moveName} !",
+  "battleLog.moveSnatched": "{name} vole {moveName} à {casterName} !",
   "battleLog.wishPosted": "{caster} fait un vœu de guérison.",
   // Info tooltips (plan 225): `describe.` + the label key they explain.
   "describe.status.burned":
@@ -1359,6 +1416,18 @@ const fr: Translations = {
   "describe.infoPanel.volatile.abilitySealed": "Son talent est désactivé jusqu'à la fin du combat.",
   "describe.infoPanel.volatile.abilityChanged":
     "Son talent a été remplacé par un autre jusqu'à la fin du combat.",
+  "describe.infoPanel.volatile.tormented":
+    "Ne peut pas utiliser deux fois de suite la même attaque. Passer un tour sans attaquer la libère.",
+  "describe.infoPanel.volatile.identified":
+    "Les attaques Normal et Combat le touchent même s'il est Spectre, et son Esquive augmentée est ignorée.",
+  "describe.infoPanel.volatile.raging":
+    "Son Attaque monte d'un cran à chaque coup reçu, jusqu'à son prochain tour.",
+  "describe.infoPanel.volatile.magicCoat":
+    "Renvoie les attaques de statut à leur lanceur, jusqu'à son prochain tour.",
+  "describe.infoPanel.volatile.snatching":
+    "Vole la prochaine attaque de soutien d'un ennemi à 3 cases ou moins, jusqu'à son prochain tour.",
+  "describe.infoPanel.volatile.telekinesis":
+    "Flotte : les attaques Sol ne le touchent pas, mais toutes les autres le touchent à coup sûr, sauf les K.O. en un coup.",
   "describe.infoPanel.volatile.gasSuppressed":
     "Son talent est sans effet tant qu'un Pokémon au talent Gaz Inhibiteur est à 2 cases ou moins.",
   "describe.infoPanel.reveal.topMove":
@@ -1383,6 +1452,8 @@ const fr: Translations = {
     "Les alliés à 3 cases ou moins du lanceur, lanceur compris, subissent deux fois moins de dégâts spéciaux. La zone suit le lanceur ; durée en tours du lanceur.",
   "describe.aura.kind.mist":
     "Les alliés à 3 cases ou moins du lanceur ne peuvent pas voir leurs stats baissées par un ennemi. La zone suit le lanceur ; durée en tours du lanceur.",
+  "describe.aura.kind.auroraVeil":
+    "Les alliés à 3 cases ou moins du lanceur subissent moitié moins de dégâts, physiques et spéciaux. La zone suit le lanceur ; durée en tours du lanceur.",
   "describe.aura.kind.safeguard":
     "Les alliés à 3 cases ou moins du lanceur sont protégés des statuts majeurs et de la Confusion infligés par un ennemi. La zone suit le lanceur ; durée en tours du lanceur.",
   "describe.weather.sun":
@@ -1417,6 +1488,8 @@ const fr: Translations = {
     "Dans la zone : la Défense et la Défense Spéciale d'un Pokémon attaqué sont échangées. Rayon de 3 cases ; durée en tours du lanceur.",
   "describe.tileInfo.zone.magicRoom":
     "Dans la zone : les objets tenus n'ont plus d'effet. Rayon de 3 cases ; durée en tours du lanceur.",
+  "describe.tileInfo.zone.waterSport":
+    "Les attaques Feu lancées depuis la zone ou vers elle n'ont plus qu'un tiers de leur puissance. Rayon de 3 cases ; durée en tours du lanceur.",
   "describe.tileInfo.zone.distortion":
     "Dans la zone, l'ordre s'inverse : les Pokémon lents remplissent leur jauge de CT plus vite que les rapides. Rayon de 3 cases ; durée en tours du lanceur.",
 };

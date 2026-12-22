@@ -19,4 +19,6 @@ export interface MoveFlags {
   recharge?: boolean;
   gravity?: boolean;
   heal?: boolean;
+  /** Never picked by Assistance (assist). */
+  noassist?: boolean;
 }

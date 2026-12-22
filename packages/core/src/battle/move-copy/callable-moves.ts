@@ -38,6 +38,11 @@ export function isMetronomeCallable(move: MoveDefinition): boolean {
   return true;
 }
 
+/** Whether Assistance (assist) may roll this move: the Métronome exclusions plus the official ones. */
+export function isAssistCallable(move: MoveDefinition): boolean {
+  return isMetronomeCallable(move) && move.flags?.noassist !== true;
+}
+
 /**
  * Whether Blabla Dodo (random-own-asleep) may roll this move from the user's own moveset. Same
  * structural exclusions as Métronome — notably Ronflement (`requiresAsleep`) and Blabla Dodo itself

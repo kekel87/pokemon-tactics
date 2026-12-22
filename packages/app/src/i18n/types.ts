@@ -230,6 +230,9 @@ export interface Translations {
   "status.charged": string;
   "status.ingrain": string;
   "status.aquaRing": string;
+  "status.magicCoat": string;
+  "status.snatched": string;
+  "status.quashed": string;
   "status.flinched": string;
   "move.tooltip.twoTurnCharge": string;
   "move.tooltip.twoTurnChargeSunSkip": string;
@@ -684,6 +687,7 @@ export interface Translations {
   "aura.posted.reflect": string;
   "aura.posted.lightScreen": string;
   "aura.posted.mist": string;
+  "aura.posted.auroraVeil": string;
   "aura.posted.safeguard": string;
   "aura.dissipated.reflect": string;
   "aura.dissipated.lightScreen": string;
@@ -693,6 +697,7 @@ export interface Translations {
   "aura.kind.reflect": string;
   "aura.kind.lightScreen": string;
   "aura.kind.mist": string;
+  "aura.kind.auroraVeil": string;
   "aura.kind.safeguard": string;
   "aura.blocked.mist": string;
   "aura.blocked.safeguard": string;
@@ -736,6 +741,7 @@ export interface Translations {
   "tileInfo.zone.gravity": string;
   "tileInfo.zone.wonderRoom": string;
   "tileInfo.zone.magicRoom": string;
+  "tileInfo.zone.waterSport": string;
   "tileInfo.zone.distortion": string;
   "combatPreview.verdict.unless": string;
   "combatPreview.accuracy.short": string;
@@ -803,6 +809,12 @@ export interface Translations {
   "infoPanel.volatile.drowsy": string;
   "infoPanel.volatile.magnetRise": string;
   "infoPanel.volatile.stockpile": string;
+  "infoPanel.volatile.tormented": string;
+  "infoPanel.volatile.identified": string;
+  "infoPanel.volatile.raging": string;
+  "infoPanel.volatile.magicCoat": string;
+  "infoPanel.volatile.snatching": string;
+  "infoPanel.volatile.telekinesis": string;
   "infoPanel.volatile.gasSuppressed": string;
   "infoPanel.reveal.topMove": string;
   "infoPanel.unknown": string;
@@ -897,6 +909,30 @@ export interface Translations {
   "moveTooltip.tag.statManipSpeedSwap": string;
   "moveTooltip.tag.tauntBlocked": string;
   "moveTooltip.tag.disableBlocked": string;
+  "moveTooltip.tag.tormentBlocked": string;
+  "moveTooltip.tag.reduceWeight": string;
+  "moveTooltip.tag.swapOwnAttackDefense": string;
+  "moveTooltip.tag.eatOwnBerry": string;
+  "moveTooltip.tag.transferStatus": string;
+  "moveTooltip.tag.imposeAbility": string;
+  "moveTooltip.tag.convertToTerrainType": string;
+  "moveTooltip.tag.present": string;
+  "moveTooltip.tag.actLast": string;
+  "moveTooltip.tag.giveSubstitute": string;
+  "moveTooltip.tag.wakeTarget": string;
+  "moveTooltip.tag.torment": string;
+  "moveTooltip.tag.foresight": string;
+  "moveTooltip.tag.telekinesis": string;
+  "moveTooltip.tag.rage": string;
+  "moveTooltip.tag.magicCoat": string;
+  "moveTooltip.tag.snatch": string;
+  "moveTooltip.tag.spikyShield": string;
+  "moveTooltip.tag.setAbilitySimple": string;
+  "moveTooltip.tag.cureOwnStatus": string;
+  "moveTooltip.tag.requiresSharedType": string;
+  "moveTooltip.tag.requiresSnow": string;
+  "moveTooltip.tag.requiresDarkrai": string;
+  "moveTooltip.tag.callMoveAlly": string;
   "moveTooltip.tag.encoreBlocked": string;
   "battle.noEffect": string;
   "move.charging.solar-beam": string;
@@ -1030,6 +1066,7 @@ export interface Translations {
   "battleLog.aura.light-screen": string;
   "battleLog.aura.mist": string;
   "battleLog.aura.reflect": string;
+  "battleLog.aura.aurora-veil": string;
   "battleLog.aura.safeguard": string;
   "battleLog.auraBroken": string;
   "battleLog.auraDissipated": string;
@@ -1054,6 +1091,7 @@ export interface Translations {
   "battleLog.defense.mirror_coat": string;
   "battleLog.defense.protect": string;
   "battleLog.defense.quick_guard": string;
+  "battleLog.defense.spiky_shield": string;
   "battleLog.defense.wide_guard": string;
   "battleLog.defenseActivated": string;
   "battleLog.defenseTriggered.protected": string;
@@ -1088,6 +1126,7 @@ export interface Translations {
   "battleLog.entryHazardTriggered.slowed": string;
   "battleLog.fieldGlobal.gravity": string;
   "battleLog.fieldGlobal.magic-room": string;
+  "battleLog.fieldGlobal.water-sport": string;
   "battleLog.fieldGlobal.wonder-room": string;
   "battleLog.fieldGlobalExpired": string;
   "battleLog.fieldGlobalPosted": string;
@@ -1216,6 +1255,18 @@ export interface Translations {
   "battleLog.status.taunted.applied": string;
   "battleLog.status.taunted.removed": string;
   "battleLog.status.trapped.applied": string;
+  "battleLog.status.tormented.applied": string;
+  "battleLog.status.tormented.removed": string;
+  "battleLog.status.identified.applied": string;
+  "battleLog.status.identified.removed": string;
+  "battleLog.status.raging.applied": string;
+  "battleLog.status.raging.removed": string;
+  "battleLog.status.magic-coat.applied": string;
+  "battleLog.status.magic-coat.removed": string;
+  "battleLog.status.snatching.applied": string;
+  "battleLog.status.snatching.removed": string;
+  "battleLog.status.telekinesis.applied": string;
+  "battleLog.status.telekinesis.removed": string;
   "battleLog.status.trapped.removed": string;
   "battleLog.statusBlocked.electricTerrain": string;
   "battleLog.statusBlocked.item": string;
@@ -1271,6 +1322,11 @@ export interface Translations {
   "battleLog.weatherDamage": string;
   "battleLog.weatherWar": string;
   "battleLog.wishHealed": string;
+  "battleLog.weightReduced": string;
+  "battleLog.attackDefenseSwapped": string;
+  "battleLog.demotedToActLast": string;
+  "battleLog.moveBounced": string;
+  "battleLog.moveSnatched": string;
   "battleLog.wishPosted": string;
   "describe.status.burned": string;
   "describe.status.paralyzed": string;
@@ -1312,6 +1368,12 @@ export interface Translations {
   "describe.infoPanel.volatile.typeChanged": string;
   "describe.infoPanel.volatile.abilitySealed": string;
   "describe.infoPanel.volatile.abilityChanged": string;
+  "describe.infoPanel.volatile.tormented": string;
+  "describe.infoPanel.volatile.identified": string;
+  "describe.infoPanel.volatile.raging": string;
+  "describe.infoPanel.volatile.magicCoat": string;
+  "describe.infoPanel.volatile.snatching": string;
+  "describe.infoPanel.volatile.telekinesis": string;
   "describe.infoPanel.volatile.gasSuppressed": string;
   "describe.infoPanel.reveal.topMove": string;
   "describe.infoPanel.unknown": string;
@@ -1325,6 +1387,7 @@ export interface Translations {
   "describe.aura.kind.reflect": string;
   "describe.aura.kind.lightScreen": string;
   "describe.aura.kind.mist": string;
+  "describe.aura.kind.auroraVeil": string;
   "describe.aura.kind.safeguard": string;
   "describe.weather.sun": string;
   "describe.weather.rain": string;
@@ -1342,6 +1405,7 @@ export interface Translations {
   "describe.tileInfo.zone.gravity": string;
   "describe.tileInfo.zone.wonderRoom": string;
   "describe.tileInfo.zone.magicRoom": string;
+  "describe.tileInfo.zone.waterSport": string;
   "describe.tileInfo.zone.distortion": string;
 }
 

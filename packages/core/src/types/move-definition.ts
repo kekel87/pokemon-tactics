@@ -108,6 +108,14 @@ export interface MoveDefinition {
   requiresTargetAsleep?: boolean;
   /** The move fails wholesale (no damage) unless the user currently has this type (Flamme Ultime → Fire). */
   requiresUserType?: PokemonType;
+  /** The move has no effect on a target that shares no type with the user (synchronoise). */
+  requiresSharedType?: boolean;
+  /** Only usable under this weather (aurora-veil). */
+  requiresWeather?: Weather;
+  /** Only usable by this species, or by a mon transformed into it (dark-void). */
+  requiresSpecies?: string;
+  /** Only usable while holding a berry (stuff-cheeks). */
+  requiresHeldBerry?: boolean;
   /**
    * Field-terrain (B4) power bonus: multiply base power when `who` stands on `terrain`. Folded into
    * the field-terrain BP multiplier threaded to the damage calc (Rising Voltage, Misty Explosion,

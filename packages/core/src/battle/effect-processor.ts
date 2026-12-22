@@ -13,12 +13,15 @@ import type { StatusRules } from "../types/status-rules";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
+import { isCircumstantiallyImmune } from "./circumstantial-immunity";
 import { getTypeEffectiveness } from "./damage-calculator";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
 import { isEffectivelyGrounded } from "./field-global-system";
+import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import { handleCopyAbility } from "./handlers/ability-manip/handle-copy-ability";
+import { handleImposeAbility } from "./handlers/ability-manip/handle-impose-ability";
 import { handleSetAbility } from "./handlers/ability-manip/handle-set-ability";
 import { handleSuppressAbility } from "./handlers/ability-manip/handle-suppress-ability";
 import { handleSwapAbility } from "./handlers/ability-manip/handle-swap-ability";
@@ -27,8 +30,10 @@ import { handleAttract } from "./handlers/buff-status/handle-attract";
 import { handleBellyDrum } from "./handlers/buff-status/handle-belly-drum";
 import { handleCurse } from "./handlers/buff-status/handle-curse";
 import { handleMagnetRise } from "./handlers/buff-status/handle-magnet-rise";
+import { handleReduceWeight } from "./handlers/buff-status/handle-reduce-weight";
 import { handleYawn } from "./handlers/buff-status/handle-yawn";
 import { handleActAfterUser } from "./handlers/grid-targeting/handle-act-after-user";
+import { handleActLast } from "./handlers/grid-targeting/handle-act-last";
 import { handleDrawAttention } from "./handlers/grid-targeting/handle-draw-attention";
 import { handleSwapAllyPositions } from "./handlers/grid-targeting/handle-swap-ally-positions";
 import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
@@ -38,11 +43,13 @@ import { handleDamage } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
 import { handleDisable } from "./handlers/handle-disable";
 import { handleDrain } from "./handlers/handle-drain";
+import { handleEatOwnBerry } from "./handlers/handle-eat-own-berry";
 import { handleEatTargetBerry } from "./handlers/handle-eat-target-berry";
 import { handleEncore } from "./handlers/handle-encore";
 import { handleEndeavor } from "./handlers/handle-endeavor";
 import { handleFinalGambit } from "./handlers/handle-final-gambit";
 import { handleFlingItem } from "./handlers/handle-fling-item";
+import { handleGiveSubstitute } from "./handlers/handle-give-substitute";
 import { handleHealByTargetStat } from "./handlers/handle-heal-by-target-stat";
 import { handleHealSelf } from "./handlers/handle-heal-self";
 import { handleHealTarget } from "./handlers/handle-heal-target";
@@ -64,6 +71,7 @@ import { handlePostHealOverTime } from "./handlers/handle-post-heal-over-time";
 import { handlePostImprison } from "./handlers/handle-post-imprison";
 import { handlePostSubstitute } from "./handlers/handle-post-substitute";
 import { handlePostWish } from "./handlers/handle-post-wish";
+import { handlePresent } from "./handlers/handle-present";
 import { handleRaiseCritStage } from "./handlers/handle-raise-crit-stage";
 import { handleRecoil } from "./handlers/handle-recoil";
 import { handleRecycleItem } from "./handlers/handle-recycle-item";
@@ -80,12 +88,15 @@ import { handleStealItem } from "./handlers/handle-steal-item";
 import { handleSuperFang } from "./handlers/handle-super-fang";
 import { handleSwapItems } from "./handlers/handle-swap-items";
 import { handleTransferStatStages } from "./handlers/handle-transfer-stat-stages";
+import { handleTransferStatus } from "./handlers/handle-transfer-status";
+import { handleWakeTarget } from "./handlers/handle-wake-target";
 import { handleCopyMoveToSlot } from "./handlers/move-copy/handle-copy-move-to-slot";
 import { handleCopyStatStages } from "./handlers/stat-manip/handle-copy-stat-stages";
 import { handleGuardSplit } from "./handlers/stat-manip/handle-guard-split";
 import { handleInvertStatStages } from "./handlers/stat-manip/handle-invert-stat-stages";
 import { handlePowerSplit } from "./handlers/stat-manip/handle-power-split";
 import { handleResetStatStages } from "./handlers/stat-manip/handle-reset-stat-stages";
+import { handleSwapOwnAttackDefense } from "./handlers/stat-manip/handle-swap-own-attack-defense";
 import { handleSwapRawSpeed } from "./handlers/stat-manip/handle-swap-raw-speed";
 import { handleSwapStatStages } from "./handlers/stat-manip/handle-swap-stat-stages";
 import { handleVenomDrench } from "./handlers/stat-manip/handle-venom-drench";
@@ -95,11 +106,13 @@ import { handleSwallowHeal } from "./handlers/stockpile/handle-swallow-heal";
 import { handleTransform } from "./handlers/transform/handle-transform";
 import { handleConvertResistType } from "./handlers/type-change/handle-convert-resist-type";
 import { handleConvertSelfType } from "./handlers/type-change/handle-convert-self-type";
+import { handleConvertToTerrainType } from "./handlers/type-change/handle-convert-to-terrain-type";
 import { handleCopyTargetType } from "./handlers/type-change/handle-copy-target-type";
 import { handleRemoveType } from "./handlers/type-change/handle-remove-type";
 import { handleSoakType } from "./handlers/type-change/handle-soak-type";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
+import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
 import { enumerateZoneTiles } from "./zone-tiles";
 
@@ -140,6 +153,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.Encore, handleEncore);
   registry.register(EffectKind.HealTarget, handleHealTarget);
   registry.register(EffectKind.CureTeamStatus, handleCureTeamStatus);
+  registry.register(EffectKind.WakeTarget, handleWakeTarget);
   registry.register(EffectKind.HealByTargetStat, handleHealByTargetStat);
   registry.register(EffectKind.PostHealOverTime, handlePostHealOverTime);
   registry.register(EffectKind.PostWish, handlePostWish);
@@ -204,6 +218,15 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.GuardSplit, handleGuardSplit);
   registry.register(EffectKind.PowerSplit, handlePowerSplit);
   registry.register(EffectKind.MarkDefenseCurl, handleMarkDefenseCurl);
+  registry.register(EffectKind.ReduceWeight, handleReduceWeight);
+  registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
+  registry.register(EffectKind.EatOwnBerry, handleEatOwnBerry);
+  registry.register(EffectKind.TransferStatus, handleTransferStatus);
+  registry.register(EffectKind.ImposeAbility, handleImposeAbility);
+  registry.register(EffectKind.ConvertToTerrainType, handleConvertToTerrainType);
+  registry.register(EffectKind.Present, handlePresent);
+  registry.register(EffectKind.ActLast, handleActLast);
+  registry.register(EffectKind.GiveSubstitute, handleGiveSubstitute);
   return registry;
 }
 
@@ -224,9 +247,7 @@ export function processEffects(
   const effectRegistry = registry ?? createDefaultEffectRegistry();
   const events: BattleEvent[] = [];
 
-  const moveHasDamage = context.move.effects.some(
-    (e) => e.kind === EffectKind.Damage || e.kind === EffectKind.Drain,
-  );
+  const moveHasDamage = isOffensiveMove(context.move);
 
   // Move-property immunity (Anti-Bruit vs sound, Envelocape vs powder) — applies whatever the move
   // does (damage OR status), so it gates targets before the type-immunity pass below.
@@ -281,9 +302,7 @@ export function processEffects(
   // Move-type immunity (Normal vs Ghost, ability absorbs, …) only excludes targets of a DAMAGING
   // move. Status / heal moves (heal-pulse, wish, aromatherapy) ignore type effectiveness, so a
   // Ghost ally can still receive a Normal-type Wish.
-  // Querelleur (scrappy): Normal/Fighting moves ignore Ghost's type immunity (attacker-side).
-  const scrappyGhostBypass =
-    context.abilityRegistry?.getForPokemon(context.attacker)?.id === "scrappy";
+  const casterAbilityId = context.abilityRegistry?.getForPokemon(context.attacker)?.id;
 
   let nonImmuneTargets: PokemonInstance[];
   if (moveHasDamage) {
@@ -329,9 +348,20 @@ export function processEffects(
             defenderTypes,
             context.typeChart,
             undefined,
-            scrappyGhostBypass,
+            bypassesGhostImmunity(casterAbilityId, target),
             grounded,
           );
+      if (
+        isCircumstantiallyImmune(
+          context.state,
+          context.move,
+          context.attackerTypes,
+          target,
+          defenderTypes,
+        )
+      ) {
+        effectiveness = 0;
+      }
       // Garde Mystik (wonder-guard): only a super-effective hit gets through.
       if (effectiveness > 0 && effectiveness <= 1 && defensiveAbility?.blocksNonSuperEffective) {
         effectiveness = 0;
@@ -361,9 +391,8 @@ export function processEffects(
   const shared: SharedEffectState = { lastDamageDealt: 0 };
 
   // Attacker-side abilities that bend secondary effects (mirror scrappy/shield-dust id-checks).
-  const attackerAbilityId = context.abilityRegistry?.getForPokemon(context.attacker)?.id;
-  const hasSheerForce = attackerAbilityId === "sheer-force";
-  const hasSereneGrace = attackerAbilityId === "serene-grace";
+  const hasSheerForce = casterAbilityId === "sheer-force";
+  const hasSereneGrace = casterAbilityId === "serene-grace";
 
   // Sans Limite (sheer-force): suppress every secondary effect, announced once up front. The
   // matching ×1.3 power boost is applied in the damage calculator via onDamageModify.

@@ -1000,6 +1000,22 @@ const hyperCutter: AbilityHandler = {
 const oblivious: AbilityHandler = {
   id: "oblivious",
   onStatusBlocked: blocksStatuses("oblivious", [StatusType.Infatuated, StatusType.Intimidated]),
+  onMoveImmunity: (context) => {
+    if (context.move.id !== "captivate") {
+      return { blocked: false, events: [] };
+    }
+    return {
+      blocked: true,
+      events: [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: context.self.id,
+          abilityId: "oblivious",
+          targetIds: [context.self.id],
+        },
+      ],
+    };
+  },
 };
 
 const flameBody: AbilityHandler = {

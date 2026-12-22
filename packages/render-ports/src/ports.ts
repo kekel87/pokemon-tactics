@@ -316,7 +316,7 @@ export interface ActionMenuView {
 }
 
 /** Why a move can't be picked this turn (semantic — the chrome localises it). */
-export type BlockedMoveTag = "taunt" | "disable" | "encore";
+export type BlockedMoveTag = "taunt" | "disable" | "encore" | "torment";
 
 /** One move row in the attack submenu (all of the actor's moves, greyed when unusable). */
 export interface AttackSubmenuMoveView {

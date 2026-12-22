@@ -4,10 +4,12 @@ import {
   CallMoveSourceKind,
   ChargeReaction,
   CT_TEMPO_MAX,
+  DefensiveKind,
   EffectKind,
   EffectTarget,
   StatusType,
   TargetingKind,
+  Weather,
 } from "@pokemon-tactic/core";
 import { getTypeName } from "@pokemon-tactic/data";
 import type { AttackSubmenuMoveView, ContextualStat } from "@pokemon-tactic/render-ports";
@@ -56,6 +58,29 @@ const BLOCKED_TAG_KEY: Record<BlockedMoveTag, string> = {
   taunt: "moveTooltip.tag.tauntBlocked",
   disable: "moveTooltip.tag.disableBlocked",
   encore: "moveTooltip.tag.encoreBlocked",
+  torment: "moveTooltip.tag.tormentBlocked",
+};
+
+const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
+  [EffectKind.ReduceWeight]: "moveTooltip.tag.reduceWeight",
+  [EffectKind.SwapOwnAttackDefense]: "moveTooltip.tag.swapOwnAttackDefense",
+  [EffectKind.EatOwnBerry]: "moveTooltip.tag.eatOwnBerry",
+  [EffectKind.TransferStatus]: "moveTooltip.tag.transferStatus",
+  [EffectKind.ImposeAbility]: "moveTooltip.tag.imposeAbility",
+  [EffectKind.ConvertToTerrainType]: "moveTooltip.tag.convertToTerrainType",
+  [EffectKind.Present]: "moveTooltip.tag.present",
+  [EffectKind.ActLast]: "moveTooltip.tag.actLast",
+  [EffectKind.GiveSubstitute]: "moveTooltip.tag.giveSubstitute",
+  [EffectKind.WakeTarget]: "moveTooltip.tag.wakeTarget",
+};
+
+const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
+  [StatusType.Tormented]: "moveTooltip.tag.torment",
+  [StatusType.Identified]: "moveTooltip.tag.foresight",
+  [StatusType.Telekinesis]: "moveTooltip.tag.telekinesis",
+  [StatusType.Raging]: "moveTooltip.tag.rage",
+  [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
+  [StatusType.Snatching]: "moveTooltip.tag.snatch",
 };
 
 export interface MoveTooltip {
@@ -139,7 +164,11 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     } else if (effect.kind === EffectKind.SmackDown) {
       keys.push("moveTooltip.tag.smackDown");
     } else if (effect.kind === EffectKind.SetAbility) {
-      keys.push("moveTooltip.tag.setAbility");
+      keys.push(
+        effect.abilityId === "simple"
+          ? "moveTooltip.tag.setAbilitySimple"
+          : "moveTooltip.tag.setAbility",
+      );
     } else if (effect.kind === EffectKind.SuppressAbility) {
       keys.push("moveTooltip.tag.suppressAbility");
     } else if (effect.kind === EffectKind.CopyAbility) {
@@ -170,6 +199,16 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       keys.push("moveTooltip.tag.swapAllyPositions");
     } else if (effect.kind === EffectKind.MarkDefenseCurl) {
       keys.push("moveTooltip.tag.markDefenseCurl");
+    }
+    const effectTag =
+      effect.kind === EffectKind.Status && "status" in effect
+        ? STATUS_TAG_KEY[effect.status]
+        : EFFECT_TAG_KEY[effect.kind];
+    if (effectTag !== undefined) {
+      keys.push(effectTag);
+    }
+    if (effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.SpikyShield) {
+      keys.push("moveTooltip.tag.spikyShield");
     }
   }
   if (move.alwaysCrit === true) {
@@ -256,8 +295,20 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   ) {
     keys.push("moveTooltip.tag.healBlock");
   }
-  if (move.effects.some((effect) => effect.kind === EffectKind.CureTeamStatus)) {
-    keys.push("moveTooltip.tag.cureTeamStatus");
+  const statusCure = move.effects.find((effect) => effect.kind === EffectKind.CureTeamStatus);
+  if (statusCure?.kind === EffectKind.CureTeamStatus) {
+    keys.push(
+      statusCure.radius === 0 ? "moveTooltip.tag.cureOwnStatus" : "moveTooltip.tag.cureTeamStatus",
+    );
+  }
+  if (move.requiresSharedType === true) {
+    keys.push("moveTooltip.tag.requiresSharedType");
+  }
+  if (move.requiresWeather === Weather.Snow) {
+    keys.push("moveTooltip.tag.requiresSnow");
+  }
+  if (move.requiresSpecies !== undefined) {
+    keys.push("moveTooltip.tag.requiresDarkrai");
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.HealByTargetStat)) {
     keys.push("moveTooltip.tag.healByTargetAttack");
@@ -294,6 +345,8 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     move.callMove === CallMoveSourceKind.RandomOwnAsleep
   ) {
     keys.push("moveTooltip.tag.callMoveRandom");
+  } else if (move.callMove === CallMoveSourceKind.RandomAlly) {
+    keys.push("moveTooltip.tag.callMoveAlly");
   } else if (
     move.callMove === CallMoveSourceKind.TargetLast ||
     move.callMove === CallMoveSourceKind.GlobalLast

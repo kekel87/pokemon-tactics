@@ -5,7 +5,7 @@ import type { EffectContext } from "../effect-handler-registry";
 
 /**
  * Rancune (grudge): posts the volatile on the caster. Cleared at the START of the caster's next turn
- * by `sacrificeBondExpireHandler` ("until the user's next turn"), so `remainingTurns` is a nominal
+ * by `untilNextTurnExpireHandler` ("until the user's next turn"), so `remainingTurns` is a nominal
  * marker. If the caster is KO'd by a move while it holds, `handleKo` permanently locks that move on
  * its attacker. Re-casting is idempotent.
  */

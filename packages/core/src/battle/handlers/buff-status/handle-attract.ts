@@ -1,5 +1,4 @@
 import { BattleEventType } from "../../../enums/battle-event-type";
-import { PokemonGender } from "../../../enums/pokemon-gender";
 import { StatusType } from "../../../enums/status-type";
 import type { BattleEvent } from "../../../types/battle-event";
 import { ProtectionReason } from "../../../types/battle-event";
@@ -7,7 +6,7 @@ import { resolveDefensiveAbility } from "../../ability-suppression";
 import { isProtectedFromStatus } from "../../aura-system";
 import { tryDestinyKnot } from "../../destiny-knot";
 import type { EffectContext } from "../../effect-handler-registry";
-import { effectiveGender } from "../../effective-gender";
+import { areOppositeGenders } from "../../effective-gender";
 import { tryMentalHerbCure } from "../../mental-herb";
 import { shouldSubstituteBlock } from "../../substitute-system";
 import { effectiveWeather } from "../../weather-system";
@@ -29,13 +28,7 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
     return fail;
   }
 
-  const casterGender = effectiveGender(caster);
-  const targetGender = effectiveGender(target);
-  if (
-    casterGender === PokemonGender.Genderless ||
-    targetGender === PokemonGender.Genderless ||
-    casterGender === targetGender
-  ) {
+  if (!areOppositeGenders(caster, target)) {
     return fail;
   }
 

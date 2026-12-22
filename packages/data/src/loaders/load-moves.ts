@@ -34,6 +34,7 @@ const RELEVANT_FLAGS: (keyof MoveFlags)[] = [
   "recharge",
   "gravity",
   "heal",
+  "noassist",
 ];
 
 function extractFlags(refFlags: Record<string, boolean>): MoveFlags | undefined {

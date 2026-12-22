@@ -12,6 +12,7 @@ import { resolveDefensiveAbility } from "./ability-suppression";
 import { effectiveCritChance } from "./crit-chance";
 import { resolveDynamicPower } from "./dynamic-power-system";
 import { effectiveCombatStats } from "./effective-combat-stats";
+import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
 import { getEffectiveStat } from "./stat-modifier";
@@ -116,8 +117,7 @@ export function calculateDamageWithCrit(
   // Multiécaille, Armurbaston/Coque Armure crit-block, …) during this hit.
   const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker);
 
-  // Querelleur (scrappy): Normal- and Fighting-type moves ignore Ghost's type immunity.
-  const scrappyGhostBypass = attackerAbility?.id === "scrappy";
+  const scrappyGhostBypass = bypassesGhostImmunity(attackerAbility?.id, defender);
 
   const effectiveness = getTypeEffectiveness(
     move.type,
@@ -439,6 +439,8 @@ export function estimateDamage(
     defenderTypes,
     typeChart,
     resolvedMove.typeEffectivenessOverride,
+    bypassesGhostImmunity(abilityRegistry?.getForPokemon(attacker)?.id, defender),
+    fieldGlobal.defenderGroundedByGravity ?? false,
   );
   const min = calculateDamage(
     attacker,

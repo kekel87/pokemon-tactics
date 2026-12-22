@@ -14,12 +14,19 @@ export const AURA_DEFAULT_DURATION = 5;
 export const AURA_EXTENDED_DURATION = 8;
 export const AURA_RADIUS = 3;
 
+/** Auras that cut damage: extended by Lumargile, shattered by Casse-Brique. */
+const DAMAGE_SCREENS: ReadonlySet<AuraKind> = new Set([
+  AuraKind.Reflect,
+  AuraKind.LightScreen,
+  AuraKind.AuroraVeil,
+]);
+
 export function auraDurationForCaster(
   state: BattleState,
   caster: PokemonInstance,
   kind: AuraKind,
 ): number {
-  if (kind === AuraKind.Reflect || kind === AuraKind.LightScreen) {
+  if (DAMAGE_SCREENS.has(kind)) {
     return activeHeldItemId(state, caster) === HeldItemId.LightClay
       ? AURA_EXTENDED_DURATION
       : AURA_DEFAULT_DURATION;
@@ -122,10 +129,10 @@ export function decrementAurasTimer(state: BattleState, casterId: string): Expir
 
 function damageScreenMatchesCategory(kind: AuraKind, category: Category): boolean {
   if (category === Category.Physical) {
-    return kind === AuraKind.Reflect;
+    return kind === AuraKind.Reflect || kind === AuraKind.AuroraVeil;
   }
   if (category === Category.Special) {
-    return kind === AuraKind.LightScreen;
+    return kind === AuraKind.LightScreen || kind === AuraKind.AuroraVeil;
   }
   return false;
 }
@@ -171,8 +178,8 @@ export function computeBrickBreakInteraction(
     return { multiplier: 1.0, breakAuraCasterId: null };
   }
 
-  const targetAuras = findAurasByCaster(state, target.id).filter(
-    (aura) => aura.kind === AuraKind.Reflect || aura.kind === AuraKind.LightScreen,
+  const targetAuras = findAurasByCaster(state, target.id).filter((aura) =>
+    DAMAGE_SCREENS.has(aura.kind),
   );
   if (targetAuras.length > 0) {
     return { multiplier: 2.0, breakAuraCasterId: target.id };

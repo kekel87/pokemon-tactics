@@ -1,5 +1,6 @@
 import { ConditionKind } from "../enums/condition-kind";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { areOppositeGenders } from "./effective-gender";
 
 /**
  * Evaluates an `Effect.appliesIf` predicate at application time.
@@ -17,6 +18,8 @@ export function effectConditionHolds(
       return attacker.playerId === target.playerId;
     case ConditionKind.TargetIsEnemy:
       return attacker.playerId !== target.playerId;
+    case ConditionKind.TargetOppositeGender:
+      return areOppositeGenders(attacker, target);
     default:
       return false;
   }

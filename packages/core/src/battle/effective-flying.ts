@@ -45,6 +45,14 @@ export function getEffectiveTypes(
   return [...types];
 }
 
+/** Vol Magnétik (magnet-rise) on itself, or Lévikinésie (telekinesis) from another. */
+function hasLevitationEffect(pokemon: PokemonInstance): boolean {
+  return (
+    (pokemon.magnetRiseTurns ?? 0) > 0 ||
+    pokemon.volatileStatuses.some((volatile) => volatile.type === StatusType.Telekinesis)
+  );
+}
+
 function isNaturallyAirborne(
   pokemon: PokemonInstance,
   types: readonly PokemonType[],
@@ -61,8 +69,7 @@ function isNaturallyAirborne(
     types.includes(PokemonType.Flying) ||
     effectiveAbilityId(pokemon) === "levitate" ||
     holdsActiveBalloon ||
-    // Vol Magnétik (magnet-rise, plan 154): temporary levitation.
-    (pokemon.magnetRiseTurns ?? 0) > 0
+    hasLevitationEffect(pokemon)
   );
 }
 
@@ -121,4 +128,11 @@ export function terrainTypesAt(
   return isEffectivelyGrounded(state, pokemon, position)
     ? types.filter((type) => type !== PokemonType.Flying)
     : types;
+}
+
+/** Lifted by a move right now, hence out of reach of Ground moves whatever its types. */
+export function isLevitatedByMove(state: BattleState, pokemon: PokemonInstance): boolean {
+  return (
+    hasLevitationEffect(pokemon) && !isIngrained(pokemon) && !isEffectivelyGrounded(state, pokemon)
+  );
 }

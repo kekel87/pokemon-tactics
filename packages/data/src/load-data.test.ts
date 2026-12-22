@@ -82,8 +82,9 @@ describe("loadData", () => {
 
   it("leaves a move without reference or override flags undefined", () => {
     const data = loadData();
-    const protect = data.moves.find((m) => m.id === "protect");
-    expect(protect?.flags).toBeUndefined();
+    const chillyReception = data.moves.find((m) => m.id === "chilly-reception");
+    expect(chillyReception).toBeDefined();
+    expect(chillyReception?.flags).toBeUndefined();
   });
 
   it("custom Ditto carries its national-dex number for picker ordering", () => {

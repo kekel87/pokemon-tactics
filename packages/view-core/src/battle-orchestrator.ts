@@ -19,6 +19,7 @@ import {
   type ForfeitReason,
   isEffectivelyGrounded,
   isMajorStatus,
+  isTormentBlocked,
   isUproarLocked,
   isWithinAuraRadius,
   type MoveDefinition,
@@ -71,6 +72,7 @@ import {
   DISTORTION_ZONE_COLOR,
   FIELD_GLOBAL_COLOR_GRAVITY,
   FIELD_GLOBAL_COLOR_MAGIC_ROOM,
+  FIELD_GLOBAL_COLOR_WATER_SPORT,
   FIELD_GLOBAL_COLOR_WONDER_ROOM,
   FIELD_TERRAIN_COLOR_ELECTRIC,
   FIELD_TERRAIN_COLOR_GRASSY,
@@ -196,6 +198,7 @@ const FIELD_GLOBAL_COLOR: Record<FieldGlobalKind, number> = {
   [FieldGlobalKind.Gravity]: FIELD_GLOBAL_COLOR_GRAVITY,
   [FieldGlobalKind.WonderRoom]: FIELD_GLOBAL_COLOR_WONDER_ROOM,
   [FieldGlobalKind.MagicRoom]: FIELD_GLOBAL_COLOR_MAGIC_ROOM,
+  [FieldGlobalKind.WaterSport]: FIELD_GLOBAL_COLOR_WATER_SPORT,
 };
 
 /** Predicted slots shown in the Charge-Time timeline (deep enough to see a mon's repeated turns). */
@@ -1526,7 +1529,9 @@ export class BattleOrchestrator {
           this.engine.previewCasterMoveContext(active.id, moveId),
           definition,
         ),
-        blockedTag: resolveBlockedTag(definition, isTaunted, disabledMoveId, encoredMoveId),
+        blockedTag: isTormentBlocked(active, moveId)
+          ? "torment"
+          : resolveBlockedTag(definition, isTaunted, disabledMoveId, encoredMoveId),
       });
     }
     this.chrome.showAttackSubmenu({

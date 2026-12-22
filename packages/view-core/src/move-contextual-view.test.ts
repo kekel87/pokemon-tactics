@@ -16,6 +16,7 @@ function caster(overrides: Partial<CasterMoveContext> = {}): CasterMoveContext {
     activeWeather: "none",
     weatherBpMultiplier: 1,
     fieldTerrainBpMultiplier: 1,
+    waterSportMultiplier: 1,
     weatherAccuracyOverride: undefined,
     helpingHandMultiplier: 1,
     burnHalvesDamage: false,

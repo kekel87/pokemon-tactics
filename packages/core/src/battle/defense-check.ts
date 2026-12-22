@@ -137,7 +137,8 @@ export function checkDefense(
 
   switch (defense.kind) {
     case DefensiveKind.Protect:
-    case DefensiveKind.Detect: {
+    case DefensiveKind.Detect:
+    case DefensiveKind.SpikyShield: {
       if (move.bypassProtect) {
         return noEffect;
       }

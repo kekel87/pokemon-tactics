@@ -55,6 +55,7 @@ import { applyImpactDamage } from "./apply-impact-damage";
 import { removeAurasOfCaster } from "./aura-system";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
+import { isCircumstantiallyImmune } from "./circumstantial-immunity";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
@@ -110,6 +111,7 @@ import {
 } from "./field-terrain-system";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
+import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
 import { defensiveClearHandler } from "./handlers/defensive-clear-handler";
@@ -126,7 +128,6 @@ import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handle
 import { magnetRiseTickHandler } from "./handlers/magnet-rise-tick-handler";
 import { perishTickHandler } from "./handlers/perish-tick-handler";
 import { roostedClearHandler } from "./handlers/roosted-clear-handler";
-import { sacrificeBondExpireHandler } from "./handlers/sacrifice-bond-expire-handler";
 import { createSeededTickHandler } from "./handlers/seeded-tick-handler";
 import { createStatusTickHandler } from "./handlers/status-tick-handler";
 import { tailwindDecrementHandler } from "./handlers/tailwind-tick-handler";
@@ -134,6 +135,7 @@ import { createTerrainTickHandler } from "./handlers/terrain-tick-handler";
 import { timedVolatileTickHandler } from "./handlers/timed-volatile-tick-handler";
 import { trappedTickHandler } from "./handlers/trapped-tick-handler";
 import { applyTypeOverride } from "./handlers/type-change/apply-type-override";
+import { untilNextTurnExpireHandler } from "./handlers/until-next-turn-expire-handler";
 import { createWeatherTickHandler } from "./handlers/weather-tick-handler";
 import { wishTickHandler } from "./handlers/wish-tick-handler";
 import { isHealBlocked, isHealingMove } from "./heal-block-system";
@@ -146,7 +148,12 @@ import { withHeldPlateType } from "./held-plate-type";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
-import { isMetronomeCallable, isSleepTalkCallable } from "./move-copy/callable-moves";
+import {
+  isAssistCallable,
+  isMetronomeCallable,
+  isSleepTalkCallable,
+} from "./move-copy/callable-moves";
+import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
@@ -158,6 +165,7 @@ import {
   getSemiInvulnerableDamageMultiplier,
 } from "./semi-invulnerable";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
+import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
   getImmuneTerrains,
@@ -166,14 +174,10 @@ import {
   getTerrainTypeBonusFactor,
   isTerrainImmune,
 } from "./terrain-effects";
+import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
-import {
-  decrementWeatherTimer,
-  effectiveWeather,
-  effectiveWeatherTurns,
-  setWeather,
-} from "./weather-system";
+import { decrementWeatherTimer, effectiveWeather } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
 
@@ -203,6 +207,9 @@ const UNKNOWN_MON_PROFILE: MovementProfile = {
   terrainTypes: [],
   immuneTerrains: getImmuneTerrains([], false),
 };
+
+/** Saisie (snatch) reaches this far: the official one has no range. */
+const SNATCH_RADIUS = 3;
 
 export class BattleEngine {
   private readonly state: BattleState;
@@ -309,7 +316,7 @@ export class BattleEngine {
     // Vol Magnétik (plan 154): decrement the levitation counter at the start of the caster's turn.
     this.turnPipeline.registerStartTurn(magnetRiseTickHandler, 190);
     this.turnPipeline.registerStartTurn(wishTickHandler, 175);
-    this.turnPipeline.registerStartTurn(sacrificeBondExpireHandler, 180);
+    this.turnPipeline.registerStartTurn(untilNextTurnExpireHandler, 180);
     this.turnPipeline.registerEndTurn(
       createWeatherTickHandler({
         pokemonTypesMap: this.pokemonTypesMap,
@@ -563,15 +570,7 @@ export class BattleEngine {
     // instead of surviving at 1 HP. Reporting them like a normal hit made the panel claim "survit".
     const attackerTypes = this.effectiveTypesOf(attacker);
     const ohko = isOhkoMove(move);
-    const ohkoImmunity = ohko
-      ? ohkoImmunityReason(move, attacker, defender, {
-          typeChart: this.typeChart,
-          targetTypes: this.effectiveTypesOf(defender),
-          abilityRegistry: this.abilityRegistry ?? undefined,
-          scrappyGhostBypass: this.abilityRegistry?.getForPokemon(attacker)?.id === "scrappy",
-          groundedByGravity: isEffectivelyGrounded(this.state, defender),
-        })
-      : null;
+    const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,
       isOhko: ohko,
@@ -704,6 +703,17 @@ export class BattleEngine {
     };
   }
 
+  /** Draw a called move. An empty pool doesn't consume a random roll. */
+  private pickCalledMove(
+    pool: readonly MoveDefinition[],
+  ): { calledMoveId: string; reveal: boolean } | null {
+    if (pool.length === 0) {
+      return null;
+    }
+    const picked = pool[Math.floor(this.random() * pool.length)];
+    return picked ? { calledMoveId: picked.id, reveal: false } : null;
+  }
+
   /** Resolve which move a call-move executes. Returns null when nothing can be called. */
   private resolveCalledMove(
     caster: PokemonInstance,
@@ -713,11 +723,15 @@ export class BattleEngine {
     switch (source) {
       case CallMoveSourceKind.RandomAll: {
         const pool = [...this.moveRegistry.values()].filter(isMetronomeCallable);
-        if (pool.length === 0) {
-          return null;
-        }
-        const picked = pool[Math.floor(this.random() * pool.length)];
-        return picked ? { calledMoveId: picked.id, reveal: false } : null;
+        return this.pickCalledMove(pool);
+      }
+      case CallMoveSourceKind.RandomAlly: {
+        const pool = [...this.state.pokemon.values()]
+          .filter((mate) => mate.playerId === caster.playerId && mate.id !== caster.id)
+          .flatMap((mate) => effectiveMoveIds(mate))
+          .map((id) => this.moveRegistry.get(id))
+          .filter((move): move is MoveDefinition => move !== undefined && isAssistCallable(move));
+        return this.pickCalledMove(pool);
       }
       case CallMoveSourceKind.RandomOwnAsleep: {
         const pool = effectiveMoveIds(caster)
@@ -725,11 +739,7 @@ export class BattleEngine {
           .filter(
             (move): move is MoveDefinition => move !== undefined && isSleepTalkCallable(move),
           );
-        if (pool.length === 0) {
-          return null;
-        }
-        const picked = pool[Math.floor(this.random() * pool.length)];
-        return picked ? { calledMoveId: picked.id, reveal: false } : null;
+        return this.pickCalledMove(pool);
       }
       case CallMoveSourceKind.TargetLast: {
         const target =
@@ -810,12 +820,17 @@ export class BattleEngine {
     attacker: PokemonInstance,
     move: MoveDefinition,
     target: PokemonInstance,
+    targetTypes: PokemonType[] = this.effectiveTypesOf(target),
   ): OhkoImmunity | null {
+    const attackerTypes = this.effectiveTypesOf(attacker);
+    if (isCircumstantiallyImmune(this.state, move, attackerTypes, target, targetTypes)) {
+      return "type";
+    }
     return ohkoImmunityReason(move, attacker, target, {
       typeChart: this.typeChart,
-      targetTypes: this.effectiveTypesOf(target),
+      targetTypes,
       abilityRegistry: this.abilityRegistry ?? undefined,
-      scrappyGhostBypass: this.abilityRegistry?.getForPokemon(attacker)?.id === "scrappy",
+      scrappyGhostBypass: this.reachesGhost(attacker, target),
       groundedByGravity: isEffectivelyGrounded(this.state, target),
     });
   }
@@ -827,6 +842,29 @@ export class BattleEngine {
    */
   private effectiveTypesOf(pokemon: PokemonInstance): PokemonType[] {
     return resolveBaseTypes(pokemon, this.pokemonTypesMap);
+  }
+
+  private reachesGhost(attacker: PokemonInstance, defender: PokemonInstance): boolean {
+    return bypassesGhostImmunity(this.abilityRegistry?.getForPokemon(attacker)?.id, defender);
+  }
+
+  /** Conditions a move puts on its user or the field: held berry, species, weather. */
+  private meetsUsageConditions(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    if (
+      move.requiresHeldBerry === true &&
+      effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.isBerry !== true
+    ) {
+      return false;
+    }
+    if (
+      move.requiresSpecies !== undefined &&
+      (pokemon.transformState?.definitionId ?? pokemon.definitionId) !== move.requiresSpecies
+    ) {
+      return false;
+    }
+    return (
+      move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
+    );
   }
 
   /** Dégommage (fling): the holder carries a flingable item that isn't locked to it (Plate on Arceus). */
@@ -1192,6 +1230,13 @@ export class BattleEngine {
         }
 
         if (disabledMoveId !== undefined && moveId === disabledMoveId) {
+          continue;
+        }
+
+        if (
+          isTormentBlocked(currentPokemon, moveId) ||
+          !this.meetsUsageConditions(currentPokemon, move)
+        ) {
           continue;
         }
 
@@ -1659,6 +1704,7 @@ export class BattleEngine {
     if (!this.abilityRegistry) {
       return;
     }
+    const weatherSummons: WeatherSummon[] = [];
     for (const pokemon of this.state.pokemon.values()) {
       const ability = this.abilityRegistry.getForPokemon(pokemon);
       if (!ability) {
@@ -1678,15 +1724,10 @@ export class BattleEngine {
       }
       if (ability.weatherAutoSetter && pokemon.currentHp > 0) {
         const { weather, turns } = ability.weatherAutoSetter;
-        const weatherEvents = setWeather(
-          this.state,
-          weather,
-          effectiveWeatherTurns(activeHeldItemId(this.state, pokemon), weather, turns),
-          pokemon.id,
-        );
-        this.startupEvents.push(...weatherEvents);
+        weatherSummons.push({ setter: pokemon, weather, baseTurns: turns });
       }
     }
+    this.startupEvents.push(...summonWeathersBySpeed(this.state, weatherSummons));
   }
 
   private emitPositionLinkedChecks(events: BattleEvent[]): void {
@@ -1916,6 +1957,10 @@ export class BattleEngine {
       };
       this.emit(encoreBlockedEvent);
       return { success: false, events: [encoreBlockedEvent], error: ActionError.InvalidAction };
+    }
+
+    if (isTormentBlocked(pokemon, moveId) || !this.meetsUsageConditions(pokemon, move)) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
     // Rancune (grudge): a move sealed on this mon by an enemy's Rancune is unusable — defensive guard
@@ -2222,13 +2267,7 @@ export class BattleEngine {
       // is injected in handle-damage; everything else (Protection/Ténacité/Baie Ceinture/Clone) flows
       // through the normal damage path.
       if (effectiveMove.isOhko) {
-        const immunity = ohkoImmunityReason(effectiveMove, pokemon, target, {
-          typeChart: this.typeChart,
-          targetTypes: defenderTypes,
-          abilityRegistry: this.abilityRegistry ?? undefined,
-          scrappyGhostBypass: this.abilityRegistry?.getForPokemon(pokemon)?.id === "scrappy",
-          groundedByGravity: isEffectivelyGrounded(this.state, target),
-        });
+        const immunity = this.ohkoImmunityAgainst(pokemon, effectiveMove, target, defenderTypes);
         if (immunity === "sturdy") {
           const sturdyEvent: BattleEvent = {
             type: BattleEventType.AbilityActivated,
@@ -2411,20 +2450,21 @@ export class BattleEngine {
       targets.push(...asleepTargets);
     }
 
-    // Flamme Ultime (burn-up): the move fails wholesale (no damage) unless the user currently has the
-    // required type. Gated before damage so a typeless/non-Fire user can't keep firing it.
-    if (move.requiresUserType !== undefined) {
-      if (!this.effectiveTypesOf(pokemon).includes(move.requiresUserType)) {
-        const failEvent: BattleEvent = {
-          type: BattleEventType.MoveFailed,
-          attackerId: pokemon.id,
-          moveId,
-        };
+    // Flamme Ultime (burn-up) needs the user's type. A called move (Métronome, Photocopie…) also skips
+    // the selection gates: both fizzle here, before damage.
+    const conditionsMet = this.meetsUsageConditions(pokemon, effectiveMove);
+    const hasRequiredType =
+      move.requiresUserType === undefined ||
+      this.effectiveTypesOf(pokemon).includes(move.requiresUserType);
+    if (!conditionsMet || !hasRequiredType) {
+      for (const failEvent of moveFailed(pokemon.id, conditionsMet ? move : effectiveMove)) {
         this.emit(failEvent);
         events.push(failEvent);
-        targets.length = 0;
       }
+      targets.length = 0;
     }
+
+    const snatcher = conditionsMet ? this.findSnatcher(pokemon, effectiveMove) : undefined;
 
     const attackerTypes = this.effectiveTypesOf(pokemon);
     const targetTypesMap = new Map<string, PokemonType[]>();
@@ -2479,26 +2519,27 @@ export class BattleEngine {
         previousTeamMove === moveId ? Math.min(5, (this.state.echoStreak ?? 0) + 1) : 1;
     }
 
-    const effectEvents = dampFizzled
-      ? []
-      : processEffects({
-          attacker: pokemon,
-          targets,
-          move: effectiveMove,
-          state: this.state,
-          typeChart: this.typeChart,
-          attackerTypes,
-          targetTypesMap,
-          moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
-          targetPosition,
-          random: this.random,
-          heightModifier: heightMod,
-          terrainModifier: terrainMod,
-          facingModifierMap,
-          statusRules: this.statusRules,
-          abilityRegistry: this.abilityRegistry ?? undefined,
-          itemRegistry: this.itemRegistry ?? undefined,
-        });
+    const effectEvents =
+      dampFizzled || !conditionsMet || snatcher !== undefined
+        ? []
+        : processEffects({
+            attacker: pokemon,
+            targets,
+            move: effectiveMove,
+            state: this.state,
+            typeChart: this.typeChart,
+            attackerTypes,
+            targetTypesMap,
+            moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
+            targetPosition,
+            random: this.random,
+            heightModifier: heightMod,
+            terrainModifier: terrainMod,
+            facingModifierMap,
+            statusRules: this.statusRules,
+            abilityRegistry: this.abilityRegistry ?? undefined,
+            itemRegistry: this.itemRegistry ?? undefined,
+          });
 
     for (const event of effectEvents) {
       this.emit(event);
@@ -2540,7 +2581,11 @@ export class BattleEngine {
       pokemon.currentHp > 0 &&
       bouncer.currentHp > 0
     ) {
-      this.bounceStatusMove(bouncer, pokemon, effectiveMove, events);
+      this.useBorrowedMove(bouncer, [pokemon], effectiveMove, pokemon.position, events);
+    }
+
+    if (snatcher !== undefined) {
+      this.snatchMove(snatcher, pokemon, effectiveMove, targetPosition, events);
     }
 
     // Gravité / Zone Magique: the instant the zone is posted, mons it grounds are grounded NOW — apply
@@ -3739,6 +3784,7 @@ export class BattleEngine {
     const actingPokemon = this.state.pokemon.get(pokemonId);
     if (actingPokemon !== undefined) {
       actingPokemon.lastActedAtAction = this.state.actionCounter ?? 0;
+      actingPokemon.previousTurnMoveId = this.turnState.lastMoveId ?? undefined;
       // Coup Bas fraîcheur (plan 150): stamp this action as offensive when the move used was a
       // damaging move (`power > 0`). Sucker-punch reads `lastOffensiveActionAtAction === lastActedAtAction`.
       const lastMoveUsed = this.turnState.lastMoveId
@@ -4142,6 +4188,10 @@ export class BattleEngine {
     pokemon.magnetRiseTurns = undefined;
     // Après Vous (plan 155): a pending CT promotion dies with the mon.
     pokemon.pendingCtPromotion = undefined;
+    pokemon.pendingCtDemotion = undefined;
+    pokemon.quashedAtAction = undefined;
+    pokemon.previousTurnMoveId = undefined;
+    pokemon.weightReduction = undefined;
     pokemon.volatileStatuses = [];
 
     for (const other of this.state.pokemon.values()) {
@@ -4480,6 +4530,18 @@ export class BattleEngine {
         mon.pendingCtPromotion = undefined;
       }
     }
+    for (const mon of this.state.pokemon.values()) {
+      if (mon.pendingCtDemotion === true) {
+        const others = [...this.state.pokemon.values()].filter(
+          (other) => other.id !== mon.id && other.currentHp > 0,
+        );
+        ctSystem.demoteBehind(
+          mon.id,
+          others.map((other) => other.id),
+        );
+        mon.pendingCtDemotion = undefined;
+      }
+    }
 
     const MAX_SKIP_ITERATIONS = 50;
     let iterations = 0;
@@ -4577,6 +4639,7 @@ export class BattleEngine {
         const skippedPokemon = this.state.pokemon.get(nextPokemonId);
         if (skippedPokemon !== undefined) {
           skippedPokemon.lastActedAtAction = this.state.actionCounter ?? 0;
+          skippedPokemon.previousTurnMoveId = undefined;
         }
 
         const endTurnResult = this.turnPipeline.executeEndTurn(nextPokemonId, this.state);
@@ -4643,7 +4706,8 @@ export class BattleEngine {
 
   /**
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
-   * target stays in. Miroir Magik bounces an enemy's reflectable status move (`bounces`), Farceur's
+   * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
+   * (`bounces`), Farceur's
    * status moves have no effect on a Dark-type enemy, Télépathe ignores an ally's damaging move.
    */
   private screenTargetByAbility(
@@ -4660,6 +4724,19 @@ export class BattleEngine {
       }
       // A trap aimed at the ground lands on its tile: only a move aimed at a Pokemon bounces.
       if (move.flags?.reflectable === true && move.targeting.kind !== TargetingKind.GroundTarget) {
+        if (target.volatileStatuses.some((volatile) => volatile.type === StatusType.MagicCoat)) {
+          return {
+            events: [
+              {
+                type: BattleEventType.MoveBounced,
+                pokemonId: target.id,
+                attackerId: caster.id,
+                moveId: move.id,
+              },
+            ],
+            bounces: true,
+          };
+        }
         const targetAbility = resolveDefensiveAbility(registry, target, caster);
         if (targetAbility?.reflectsStatusMoves === true) {
           return { events: [abilityActivatedOn(target, caster, targetAbility.id)], bounces: true };
@@ -4689,25 +4766,66 @@ export class BattleEngine {
   }
 
   /**
-   * Miroir Magik (magic-bounce): `holder` uses the bounced status move on `caster` alone (a zone is
-   * bounced once, at its caster). No accuracy roll and no second bounce.
+   * Saisie (snatch): the enemy of `caster` waiting to steal this support move. Self-KO moves are left
+   * alone: the thief would faint in the user's place.
    */
-  private bounceStatusMove(
-    holder: PokemonInstance,
+  private findSnatcher(caster: PokemonInstance, move: MoveDefinition): PokemonInstance | undefined {
+    if (move.flags?.snatch !== true || move.selfKo === true) {
+      return undefined;
+    }
+    return [...this.state.pokemon.values()].find(
+      (candidate) =>
+        candidate.currentHp > 0 &&
+        candidate.playerId !== caster.playerId &&
+        candidate.volatileStatuses.some((volatile) => volatile.type === StatusType.Snatching) &&
+        manhattanDistance(candidate.position, caster.position) <= SNATCH_RADIUS &&
+        this.meetsUsageConditions(candidate, move),
+    );
+  }
+
+  private snatchMove(
+    snatcher: PokemonInstance,
     caster: PokemonInstance,
     move: MoveDefinition,
+    targetPosition: Position,
     events: BattleEvent[],
   ): void {
-    const bounced = processEffects({
-      attacker: holder,
-      targets: [caster],
+    snatcher.volatileStatuses = snatcher.volatileStatuses.filter(
+      (volatile) => volatile.type !== StatusType.Snatching,
+    );
+    const snatchedEvent: BattleEvent = {
+      type: BattleEventType.MoveSnatched,
+      snatcherId: snatcher.id,
+      casterId: caster.id,
+      moveId: move.id,
+    };
+    this.emit(snatchedEvent);
+    events.push(snatchedEvent);
+    const forAlly = move.targetsAlly === true || move.targetsAllyOrSelf === true;
+    this.useBorrowedMove(snatcher, forAlly ? [snatcher] : [], move, targetPosition, events);
+  }
+
+  /**
+   * `user` plays a move somebody else launched: bounced by Miroir Magik or Reflet Magik at its caster
+   * alone, or stolen by Saisie. No accuracy roll, and it can't be bounced or stolen again.
+   */
+  private useBorrowedMove(
+    user: PokemonInstance,
+    targets: PokemonInstance[],
+    move: MoveDefinition,
+    targetPosition: Position,
+    events: BattleEvent[],
+  ): void {
+    const borrowed = processEffects({
+      attacker: user,
+      targets,
       move,
       state: this.state,
       typeChart: this.typeChart,
-      attackerTypes: this.effectiveTypesOf(holder),
-      targetTypesMap: new Map([[caster.id, this.effectiveTypesOf(caster)]]),
+      attackerTypes: this.effectiveTypesOf(user),
+      targetTypesMap: new Map(targets.map((target) => [target.id, this.effectiveTypesOf(target)])),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
-      targetPosition: { ...caster.position },
+      targetPosition: { ...targetPosition },
       random: this.random,
       heightModifier: 1,
       terrainModifier: 1,
@@ -4716,7 +4834,7 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     });
-    for (const event of bounced) {
+    for (const event of borrowed) {
       this.emit(event);
       events.push(event);
       if (event.type === BattleEventType.PokemonKo) {

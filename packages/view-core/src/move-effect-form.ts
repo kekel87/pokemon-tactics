@@ -43,6 +43,7 @@ const JAB_MOVES = new Set([
   "fury-attack",
   "poison-jab",
   "drill-run",
+  "hyper-drill",
   "pluck",
   "horn-drill",
 ]);
@@ -75,6 +76,9 @@ const SCREEN_MOVES = new Set([
   "harden",
   "counter",
   "mirror-coat",
+  "aurora-veil",
+  "spiky-shield",
+  "magic-coat",
 ]);
 const TARGET_WAVE_MOVES = new Set([
   "thunder-wave",

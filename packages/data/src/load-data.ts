@@ -130,6 +130,10 @@ export function loadData(): GameData {
       ...(merged.requiresAllOtherMovesUsed ? { requiresAllOtherMovesUsed: true } : {}),
       ...(merged.requiresTargetAsleep ? { requiresTargetAsleep: true } : {}),
       ...(merged.requiresUserType ? { requiresUserType: merged.requiresUserType } : {}),
+      ...(merged.requiresSharedType ? { requiresSharedType: true } : {}),
+      ...(merged.requiresWeather ? { requiresWeather: merged.requiresWeather } : {}),
+      ...(merged.requiresSpecies ? { requiresSpecies: merged.requiresSpecies } : {}),
+      ...(merged.requiresHeldBerry ? { requiresHeldBerry: true } : {}),
       ...(merged.fieldTerrainPowerBonus
         ? { fieldTerrainPowerBonus: merged.fieldTerrainPowerBonus }
         : {}),

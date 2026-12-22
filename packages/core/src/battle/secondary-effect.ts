@@ -2,6 +2,7 @@ import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
 import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
+import { isOffensiveMove } from "./pressure";
 
 /**
  * A "secondary" effect is a chance-based ({@link Effect.chance} < 100) status or stat change
@@ -35,8 +36,6 @@ export function isSecondaryEffect(effect: Effect, moveHasDamage: boolean): boole
 
 /** True if the move deals damage and carries at least one secondary effect. */
 export function moveHasSecondaryEffect(move: MoveDefinition): boolean {
-  const moveHasDamage = move.effects.some(
-    (effect) => effect.kind === EffectKind.Damage || effect.kind === EffectKind.Drain,
-  );
+  const moveHasDamage = isOffensiveMove(move);
   return move.effects.some((effect) => isSecondaryEffect(effect, moveHasDamage));
 }

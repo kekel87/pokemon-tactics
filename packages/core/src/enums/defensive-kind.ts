@@ -1,6 +1,8 @@
 export const DefensiveKind = {
   Protect: "protect",
   Detect: "detect",
+  /** Pico-Défense (spiky-shield): Abri that hurts whoever hits it with contact. */
+  SpikyShield: "spiky_shield",
   WideGuard: "wide_guard",
   QuickGuard: "quick_guard",
   Counter: "counter",

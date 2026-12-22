@@ -3,7 +3,7 @@ import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 
 /** Termine le tour du Pokémon actif, quel qu'il soit. Lève si le moteur le refuse. */
-export function endActiveTurn(engine: BattleEngine): void {
+export function endActiveTurn(engine: BattleEngine, direction: Direction = Direction.South): void {
   const state = engine.getGameState("");
   const active = state.pokemon.get(state.activePokemonId);
   if (active === undefined) {
@@ -12,7 +12,7 @@ export function endActiveTurn(engine: BattleEngine): void {
   const result = engine.submitAction(active.playerId, {
     kind: ActionKind.EndTurn,
     pokemonId: active.id,
-    direction: Direction.South,
+    direction,
   });
   if (!result.success) {
     throw new Error(`endActiveTurn: rejected with ${result.error}`);

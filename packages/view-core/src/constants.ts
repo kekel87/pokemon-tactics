@@ -211,6 +211,8 @@ export const FIELD_GLOBAL_COLOR_GRAVITY = 0x5b7fb0;
 export const FIELD_GLOBAL_COLOR_WONDER_ROOM = 0x3fb7a6;
 /** Zone Magique (magic-room) — deep rose. */
 export const FIELD_GLOBAL_COLOR_MAGIC_ROOM = 0xc0567f;
+/** Tourniquet (water-sport) — clear water blue. */
+export const FIELD_GLOBAL_COLOR_WATER_SPORT = 0x4aa8ff;
 /** Requiem (perish-song) death-aura indicator (left of the HP bar + hover-zone ground marker). */
 export const PERISH_AURA_INDICATOR_SYMBOL = "🎵";
 
@@ -223,6 +225,7 @@ export const AURA_INDICATOR_SYMBOL: Record<AuraKindType, string> = {
   [AuraKind.LightScreen]: "✨",
   [AuraKind.Mist]: "🌫️",
   [AuraKind.Safeguard]: "🕊️",
+  [AuraKind.AuroraVeil]: "🌌",
 };
 
 /** Brouhaha (uproar) no-sleep aura indicator (left of the HP bar + ground ring). */
@@ -273,6 +276,8 @@ export const AURA_RING_COLOR_BY_KIND: Record<AuraRingKind, number> = {
   [AuraKind.Mist]: 0xd8f2f7,
   /** 🕊️ olive from the olive branch, duller than Terrain Herbu's bright green. */
   [AuraKind.Safeguard]: 0xb5c46a,
+  /** 🌌 aurora green-cyan, brighter than Zone Étrange's teal. */
+  [AuraKind.AuroraVeil]: 0x7dffd4,
   /** 🎵 deep violet — menace, and separated by value from Terrain Psychique. */
   [AuraRingKind.PerishAura]: 0x6b2d8f,
   /** 🔊 warm orange — no emoji basis, and the rose/pink space is already taken. */

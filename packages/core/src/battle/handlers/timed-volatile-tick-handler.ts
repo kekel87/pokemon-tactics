@@ -9,6 +9,7 @@ const TIMED_VOLATILES = [
   StatusType.Disabled,
   StatusType.Encored,
   StatusType.HealBlocked,
+  StatusType.Telekinesis,
 ] as const;
 
 export const timedVolatileTickHandler: PhaseHandler = (

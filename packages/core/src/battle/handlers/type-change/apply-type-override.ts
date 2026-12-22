@@ -1,7 +1,6 @@
 import { BattleEventType } from "../../../enums/battle-event-type";
 import type { PokemonType } from "../../../enums/pokemon-type";
 import type { BattleEvent, TypeChangeReason } from "../../../types/battle-event";
-import type { MoveDefinition } from "../../../types/move-definition";
 import type { PokemonInstance } from "../../../types/pokemon-instance";
 
 /**
@@ -23,9 +22,4 @@ export function applyTypeOverride(
       reason,
     },
   ];
-}
-
-/** A move that does nothing this cast — emitted by the type-manip handlers on a failed condition. */
-export function typeMoveFailed(attackerId: string, move: MoveDefinition): BattleEvent[] {
-  return [{ type: BattleEventType.MoveFailed, attackerId, moveId: move.id }];
 }

@@ -31,6 +31,7 @@ export const TypeChangeReason = {
   BurnUp: "burn-up",
   /** A talent changed the holder's type (Homochromie, Météo). */
   Ability: "ability",
+  Camouflage: "camouflage",
 } as const;
 export type TypeChangeReason = (typeof TypeChangeReason)[keyof typeof TypeChangeReason];
 
@@ -40,6 +41,7 @@ export const AbilityChangeReason = {
   GastroAcid: "gastro-acid",
   RolePlay: "role-play",
   SkillSwap: "skill-swap",
+  Entrainment: "entrainment",
 } as const;
 export type AbilityChangeReason = (typeof AbilityChangeReason)[keyof typeof AbilityChangeReason];
 
@@ -666,6 +668,21 @@ export type BattleEvent =
       targetId: string;
       attack: number;
       spAttack: number;
+    }
+  | { type: typeof BattleEventType.WeightReduced; pokemonId: string }
+  | { type: typeof BattleEventType.AttackDefenseSwapped; pokemonId: string }
+  | { type: typeof BattleEventType.DemotedToActLast; casterId: string; targetId: string }
+  | {
+      type: typeof BattleEventType.MoveBounced;
+      pokemonId: string;
+      attackerId: string;
+      moveId: string;
+    }
+  | {
+      type: typeof BattleEventType.MoveSnatched;
+      snatcherId: string;
+      casterId: string;
+      moveId: string;
     }
   | { type: typeof BattleEventType.ArenaTrapped; pokemonId: string }
   | { type: typeof BattleEventType.ArenaReleased; pokemonId: string };

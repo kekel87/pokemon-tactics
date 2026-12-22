@@ -15,8 +15,10 @@ import { isProtectedFromStatus } from "../aura-system";
 import { effectConditionHolds } from "../condition-eval";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
+import { isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
+import { moveFailed } from "../move-failed";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
 import { isUnderNoSleepAura } from "../uproar-aura";
@@ -37,6 +39,12 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Taunted,
   StatusTypeEnum.Charged,
   StatusTypeEnum.HealBlocked,
+  StatusTypeEnum.Tormented,
+  StatusTypeEnum.Identified,
+  StatusTypeEnum.Telekinesis,
+  StatusTypeEnum.Raging,
+  StatusTypeEnum.MagicCoat,
+  StatusTypeEnum.Snatching,
 ]);
 
 const STATUS_TYPE_IMMUNITIES: Partial<Record<StatusType, readonly PokemonType[]>> = {
@@ -103,6 +111,12 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         });
         continue;
       }
+    }
+
+    // Lévikinésie (telekinesis) can't lift what gravity, Anti-Air or a Balle Fer holds down.
+    if (status === StatusTypeEnum.Telekinesis && isEffectivelyGrounded(context.state, target)) {
+      events.push(...moveFailed(context.attacker.id, context.move));
+      continue;
     }
 
     if (isImmuneToStatusByType(targetTypes, status)) {
@@ -375,6 +389,11 @@ function getStatusDuration(
       return 3;
     case StatusTypeEnum.HealBlocked:
       return 2;
+    case StatusTypeEnum.Telekinesis:
+      return 3;
+    case StatusTypeEnum.Tormented:
+    case StatusTypeEnum.Identified:
+      return -1;
     default:
       return null;
   }

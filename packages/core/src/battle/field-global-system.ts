@@ -1,5 +1,6 @@
 import { FieldGlobalKind } from "../enums/field-global-kind";
 import { HeldItemId } from "../enums/held-item-id";
+import { PokemonType } from "../enums/pokemon-type";
 import type { BattleState } from "../types/battle-state";
 import type { FieldGlobalZone } from "../types/field-global-zone";
 import type { MoveDefinition } from "../types/move-definition";
@@ -13,6 +14,7 @@ export const FIELD_GLOBAL_DEFAULT_DURATION = 5;
 export const FIELD_GLOBAL_RADIUS = 3;
 /** Gravité boosts the accuracy of attacks against a target standing in the zone (canon ×5/3). */
 export const GRAVITY_ACCURACY_MULTIPLIER = 5 / 3;
+const WATER_SPORT_FIRE_MULTIPLIER = 1 / 3;
 
 function zoneContains(zone: FieldGlobalZone, position: Position): boolean {
   return zone.tiles.some((tile) => tile.x === position.x && tile.y === position.y);
@@ -25,6 +27,18 @@ export function isInFieldGlobalZone(
   kind: FieldGlobalKind,
 ): boolean {
   return state.fieldGlobalZones.some((zone) => zone.kind === kind && zoneContains(zone, position));
+}
+
+/** Tourniquet (water-sport): a Fire move with one end on `position` is cut to a third. */
+export function waterSportMultiplier(
+  state: BattleState,
+  moveType: PokemonType,
+  position: Position,
+): number {
+  return moveType === PokemonType.Fire &&
+    isInFieldGlobalZone(state, position, FieldGlobalKind.WaterSport)
+    ? WATER_SPORT_FIRE_MULTIPLIER
+    : 1;
 }
 
 /**

@@ -1,9 +1,8 @@
-import { BattleEventType } from "../enums/battle-event-type";
-import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import { wakeUp } from "./wake-up";
 
 /** Manhattan radius of Brouhaha's no-sleep aura (mobile, centred on the locked caster). */
 export const UPROAR_AURA_RADIUS = 3;
@@ -48,15 +47,7 @@ export function wakeSleepersInUproarRadius(
     if (manhattan(caster.position, pokemon.position) > UPROAR_AURA_RADIUS) {
       continue;
     }
-    const index = pokemon.statusEffects.findIndex((status) => status.type === StatusType.Asleep);
-    if (index >= 0) {
-      pokemon.statusEffects.splice(index, 1);
-      events.push({
-        type: BattleEventType.StatusRemoved,
-        targetId: pokemon.id,
-        status: StatusType.Asleep,
-      });
-    }
+    events.push(...wakeUp(pokemon));
   }
   return events;
 }

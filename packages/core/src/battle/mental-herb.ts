@@ -15,6 +15,7 @@ const RESTRICTING_VOLATILES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Disabled,
   StatusTypeEnum.Infatuated,
   StatusTypeEnum.HealBlocked,
+  StatusTypeEnum.Tormented,
 ]);
 
 /**

@@ -17,6 +17,8 @@ export const EffectKind = {
   HealTarget: "heal_target",
   /** Cure major status of allies in radius around the caster (aromatherapy). */
   CureTeamStatus: "cure_team_status",
+  /** Wake the targets still standing after the hit (wake-up-slap). */
+  WakeTarget: "wake_target",
   /** Heal the caster by the target's effective stat value, then a stat drop follows (strength-sap). */
   HealByTargetStat: "heal_by_target_stat",
   /** Post a persistent heal-over-time volatile on the caster (ingrain, aqua-ring). */
@@ -189,6 +191,24 @@ export const EffectKind = {
    * deal double power for the rest of the battle (`usedDefenseCurl`). Applied alongside the Defense +1.
    */
   MarkDefenseCurl: "mark_defense_curl",
+  /** Allègement (autotomize): lower the user's weight for the rest of the battle. */
+  ReduceWeight: "reduce_weight",
+  /** Astuce Force (power-trick): swap the user's raw Attack and Defense. */
+  SwapOwnAttackDefense: "swap_own_attack_defense",
+  /** Garde-à-Joues (stuff-cheeks): the user eats its own berry. */
+  EatOwnBerry: "eat_own_berry",
+  /** Échange Psy (psycho-shift): hand the user's major status to the target. */
+  TransferStatus: "transfer_status",
+  /** Ten-Danse (entrainment): the target takes the user's ability. */
+  ImposeAbility: "impose_ability",
+  /** Camouflage (camouflage): the user takes the type of the ground under it. */
+  ConvertToTerrainType: "convert_to_terrain_type",
+  /** Cadeau (present): random power, or a heal for the target. */
+  Present: "present",
+  /** À la Queue (quash): the target plays after everybody else. */
+  ActLast: "act_last",
+  /** Queulonage (shed-tail): pay half the user's HP to put a Clone on the target. */
+  GiveSubstitute: "give_substitute",
 } as const;
 
 export type EffectKind = (typeof EffectKind)[keyof typeof EffectKind];

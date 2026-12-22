@@ -193,6 +193,16 @@ export const BattleEventType = {
   ArenaTrapped: "arena_trapped",
   /** Piège Sable (arena-trap, plan 163): a trapped mon was released (holder gone / no longer adjacent). */
   ArenaReleased: "arena_released",
+  /** Allègement (autotomize): the mon got lighter. */
+  WeightReduced: "weight_reduced",
+  /** Astuce Force (power-trick): raw Attack and Defense swapped. */
+  AttackDefenseSwapped: "attack_defense_swapped",
+  /** À la Queue (quash): the target will play after everybody else. */
+  DemotedToActLast: "demoted_to_act_last",
+  /** Reflet Magik (magic-coat): a status move is sent back to its caster. */
+  MoveBounced: "move_bounced",
+  /** Saisie (snatch): a support move is stolen. */
+  MoveSnatched: "move_snatched",
 } as const;
 
 export type BattleEventType = (typeof BattleEventType)[keyof typeof BattleEventType];

@@ -227,6 +227,9 @@ const es: Translations = {
   "status.charged": "Cargado",
   "status.ingrain": "Arraigo",
   "status.aquaRing": "Acua Aro",
+  "status.magicCoat": "¡Devuelto!",
+  "status.snatched": "¡Robado!",
+  "status.quashed": "Actúa el último",
   "status.flinched": "Amedrentado",
   "move.tooltip.twoTurnCharge": "⏱ 2 turnos",
   "move.tooltip.twoTurnChargeSunSkip": "⏱ 2 turnos (instantáneo con sol)",
@@ -689,6 +692,7 @@ const es: Translations = {
   "aura.posted.reflect": "¡Reflejo!",
   "aura.posted.lightScreen": "¡Pantalla de Luz!",
   "aura.posted.mist": "¡Neblina!",
+  "aura.posted.auroraVeil": "¡Velo Aurora!",
   "aura.posted.safeguard": "¡Velo Sagrado!",
   "aura.dissipated.reflect": "El Reflejo de {name} se ha disipado.",
   "aura.dissipated.lightScreen": "La Pantalla de Luz de {name} se ha disipado.",
@@ -698,6 +702,7 @@ const es: Translations = {
   "aura.kind.reflect": "Reflejo",
   "aura.kind.lightScreen": "Pantalla de Luz",
   "aura.kind.mist": "Neblina",
+  "aura.kind.auroraVeil": "Velo Aurora",
   "aura.kind.safeguard": "Velo Sagrado",
   "aura.blocked.mist": "¡La Neblina protege a {name}!",
   "aura.blocked.safeguard": "¡El Velo Sagrado protege a {name}!",
@@ -741,6 +746,7 @@ const es: Translations = {
   "tileInfo.zone.gravity": "Gravedad",
   "tileInfo.zone.wonderRoom": "Zona Extraña",
   "tileInfo.zone.magicRoom": "Zona Mágica",
+  "tileInfo.zone.waterSport": "Hidrochorro",
   "tileInfo.zone.distortion": "Espacio Raro",
   "combatPreview.verdict.unless": "salvo {guard}",
   "combatPreview.accuracy.short": "Prec. {value}",
@@ -808,6 +814,12 @@ const es: Translations = {
   "infoPanel.volatile.drowsy": "Somnoliento",
   "infoPanel.volatile.magnetRise": "Levitando {turns}t",
   "infoPanel.volatile.stockpile": "Reserva {count}",
+  "infoPanel.volatile.tormented": "Tormento",
+  "infoPanel.volatile.identified": "Profecía",
+  "infoPanel.volatile.raging": "Furia",
+  "infoPanel.volatile.magicCoat": "Capa Mágica",
+  "infoPanel.volatile.snatching": "Robo",
+  "infoPanel.volatile.telekinesis": "Telequinesis {turns}t",
   "infoPanel.volatile.gasSuppressed": "Habilidad anulada",
   "infoPanel.reveal.topMove": "Amenaza: {move}",
   "infoPanel.unknown": "???",
@@ -906,6 +918,31 @@ const es: Translations = {
   "moveTooltip.tag.statManipSpeedSwap": "⚡ Intercambia la Velocidad base con el objetivo",
   "moveTooltip.tag.tauntBlocked": "Bloqueado por Mofa",
   "moveTooltip.tag.disableBlocked": "Bloqueado por Anulación",
+  "moveTooltip.tag.tormentBlocked": "⛔ Bloqueado por Tormento",
+  "moveTooltip.tag.reduceWeight": "🪶 Aligera al usuario 100 kg",
+  "moveTooltip.tag.swapOwnAttackDefense": "🔄 Intercambia el Ataque y la Defensa del usuario",
+  "moveTooltip.tag.eatOwnBerry": "🍓 Come la baya equipada, obligatoria",
+  "moveTooltip.tag.transferStatus": "🤝 Pasa su problema de estado al objetivo",
+  "moveTooltip.tag.imposeAbility": "🧬 El objetivo adopta la habilidad del usuario",
+  "moveTooltip.tag.convertToTerrainType": "🌍 Adopta el tipo del terreno bajo el usuario",
+  "moveTooltip.tag.present": "🎁 Potencia 40, 80 o 120, o cura un 25 % al objetivo",
+  "moveTooltip.tag.actLast": "⏬ El objetivo actúa después de todos los demás",
+  "moveTooltip.tag.giveSubstitute": "🧸 Cuesta la mitad de los PS, pone un Sustituto en el aliado",
+  "moveTooltip.tag.wakeTarget": "⏰ Despierta al objetivo",
+  "moveTooltip.tag.torment": "🔁 Impide repetir el mismo movimiento",
+  "moveTooltip.tag.foresight": "👁️ Normal y Lucha alcanzan a los Fantasma, ignora la Evasión",
+  "moveTooltip.tag.telekinesis": "🎈 El objetivo flota y no esquiva (3 turnos)",
+  "moveTooltip.tag.rage": "😡 Ataque +1 por golpe recibido hasta el próximo turno",
+  "moveTooltip.tag.magicCoat": "🪞 Devuelve los movimientos de estado hasta el próximo turno",
+  "moveTooltip.tag.snatch": "🫳 Roba el próximo movimiento de apoyo enemigo (3 casillas)",
+  "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
+  "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
+  "moveTooltip.tag.cureOwnStatus": "🌿 Cura el problema de estado del usuario",
+  "moveTooltip.tag.requiresSharedType":
+    "🧩 Solo alcanza a objetivos que comparten un tipo con el usuario",
+  "moveTooltip.tag.requiresSnow": "❄️ Solo bajo la nieve",
+  "moveTooltip.tag.requiresDarkrai": "🌑 Solo para Darkrai",
+  "moveTooltip.tag.callMoveAlly": "🎲 Usa un movimiento al azar de un aliado",
   "moveTooltip.tag.encoreBlocked": "Bloqueado por Otra Vez",
   "battle.noEffect": "¡No afecta!",
   "move.charging.solar-beam": "¡Brilla!",
@@ -1043,6 +1080,7 @@ const es: Translations = {
   "battleLog.aura.light-screen": "Pantalla de Luz",
   "battleLog.aura.mist": "Neblina",
   "battleLog.aura.reflect": "Reflejo",
+  "battleLog.aura.aurora-veil": "Velo Aurora",
   "battleLog.aura.safeguard": "Velo Sagrado",
   "battleLog.auraBroken": "¡{breakerName} ha roto el aura {auraLabel} de {casterName}!",
   "battleLog.auraDissipated": "El aura {auraLabel} de {name} se ha disipado",
@@ -1067,6 +1105,7 @@ const es: Translations = {
   "battleLog.defense.mirror_coat": "Manto Espejo",
   "battleLog.defense.protect": "Protección",
   "battleLog.defense.quick_guard": "Anticipo",
+  "battleLog.defense.spiky_shield": "Barrera Espinosa",
   "battleLog.defense.wide_guard": "Vastaguardia",
   "battleLog.defenseActivated": "¡{name} ha usado {defenseName}!",
   "battleLog.defenseTriggered.protected": "¡{defenseName} de {name} ha bloqueado el ataque!",
@@ -1103,6 +1142,7 @@ const es: Translations = {
   "battleLog.entryHazardTriggered.slowed": "{label} ha frenado a {name} (Velocidad -1)",
   "battleLog.fieldGlobal.gravity": "Gravedad",
   "battleLog.fieldGlobal.magic-room": "Zona Mágica",
+  "battleLog.fieldGlobal.water-sport": "Hidrochorro",
   "battleLog.fieldGlobal.wonder-room": "Zona Extraña",
   "battleLog.fieldGlobalExpired": "{label} se ha disipado",
   "battleLog.fieldGlobalPosted": "{name} activa {label} ({durationTurns} turnos)",
@@ -1234,6 +1274,18 @@ const es: Translations = {
   "battleLog.status.taunted.applied": "¡{name} se ha dejado llevar por la Mofa!",
   "battleLog.status.taunted.removed": "{name} ya no sufre la Mofa.",
   "battleLog.status.trapped.applied": "¡{name} ha quedado atrapado!",
+  "battleLog.status.tormented.applied": "¡{name} es víctima de Tormento!",
+  "battleLog.status.tormented.removed": "{name} se ha librado del tormento.",
+  "battleLog.status.identified.applied": "¡{name} ha sido identificado!",
+  "battleLog.status.identified.removed": "{name} ya no está identificado.",
+  "battleLog.status.raging.applied": "¡La furia de {name} aumenta!",
+  "battleLog.status.raging.removed": "{name} se calma.",
+  "battleLog.status.magic-coat.applied": "¡{name} se ha envuelto en Capa Mágica!",
+  "battleLog.status.magic-coat.removed": "La Capa Mágica de {name} se ha disipado.",
+  "battleLog.status.snatching.applied": "¡{name} espera un movimiento que robar!",
+  "battleLog.status.snatching.removed": "{name} deja de esperar.",
+  "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
+  "battleLog.status.telekinesis.removed": "{name} vuelve al suelo.",
   "battleLog.status.trapped.removed": "{name} se ha liberado de la trampa",
   "battleLog.statusBlocked.electricTerrain":
     "¡El Campo Eléctrico mantiene despierto a {targetName}!",
@@ -1289,6 +1341,11 @@ const es: Translations = {
   "battleLog.weatherDamage": "¡La tormenta de arena zarandea a {name}! (-{amount} PS)",
   "battleLog.weatherWar": "¡El nuevo clima sustituye al anterior!",
   "battleLog.wishHealed": "¡El deseo de {name} se ha cumplido y recupera {amount} PS!",
+  "battleLog.weightReduced": "¡{name} se ha vuelto más ligero!",
+  "battleLog.attackDefenseSwapped": "¡{name} ha intercambiado su Ataque y su Defensa!",
+  "battleLog.demotedToActLast": "¡{target} actuará después de todos los demás!",
+  "battleLog.moveBounced": "¡{name} devuelve {moveName}!",
+  "battleLog.moveSnatched": "¡{name} roba {moveName} a {casterName}!",
   "battleLog.wishPosted": "{caster} ha pedido un deseo.",
   // Info tooltips (plan 225): `describe.` + the label key they explain.
   "describe.status.burned":
@@ -1364,6 +1421,18 @@ const es: Translations = {
     "Su habilidad queda anulada hasta el final del combate.",
   "describe.infoPanel.volatile.abilityChanged":
     "Su habilidad ha sido sustituida por otra hasta el final del combate.",
+  "describe.infoPanel.volatile.tormented":
+    "No puede usar el mismo movimiento dos veces seguidas. Un turno sin atacar lo libera.",
+  "describe.infoPanel.volatile.identified":
+    "Los movimientos Normal y Lucha lo alcanzan aunque sea Fantasma, y se ignora su Evasión aumentada.",
+  "describe.infoPanel.volatile.raging":
+    "Su Ataque sube un nivel con cada golpe recibido, hasta su próximo turno.",
+  "describe.infoPanel.volatile.magicCoat":
+    "Devuelve los movimientos de estado a su usuario, hasta su próximo turno.",
+  "describe.infoPanel.volatile.snatching":
+    "Roba el próximo movimiento de apoyo de un enemigo a 3 casillas o menos, hasta su próximo turno.",
+  "describe.infoPanel.volatile.telekinesis":
+    "Flota: los movimientos de Tierra no lo alcanzan, pero todos los demás aciertan siempre, salvo los que debilitan de un golpe.",
   "describe.infoPanel.volatile.gasSuppressed":
     "Su habilidad no tiene efecto mientras un Pokémon con Gas Reactivo esté a 2 casillas o menos.",
   "describe.infoPanel.reveal.topMove":
@@ -1387,6 +1456,8 @@ const es: Translations = {
     "Los aliados a 3 casillas o menos del usuario, él incluido, reciben la mitad de daño de los ataques especiales. La zona sigue al usuario; dura un número de turnos del usuario.",
   "describe.aura.kind.mist":
     "Los aliados a 3 casillas o menos del usuario no pueden sufrir bajadas de características causadas por un enemigo. La zona sigue al usuario; dura un número de turnos del usuario.",
+  "describe.aura.kind.auroraVeil":
+    "Los aliados a 3 casillas o menos del usuario reciben la mitad de daño físico y especial. La zona sigue al usuario; dura un número de turnos del usuario.",
   "describe.aura.kind.safeguard":
     "Los aliados a 3 casillas o menos del usuario están protegidos de los problemas de estado y de la confusión causados por un enemigo. La zona sigue al usuario; dura un número de turnos del usuario.",
   "describe.weather.sun":
@@ -1421,6 +1492,8 @@ const es: Translations = {
     "En la zona: se intercambian la Defensa y la Defensa Especial del Pokémon atacado. Radio de 3 casillas; dura un número de turnos del usuario.",
   "describe.tileInfo.zone.magicRoom":
     "En la zona: los objetos equipados no tienen efecto. Radio de 3 casillas; dura un número de turnos del usuario.",
+  "describe.tileInfo.zone.waterSport":
+    "Los movimientos de tipo Fuego usados desde la zona o hacia ella solo conservan un tercio de su potencia. Radio de 3 casillas; dura un número de turnos del usuario.",
   "describe.tileInfo.zone.distortion":
     "En la zona, el orden se invierte: los Pokémon lentos llenan su barra de CT más rápido que los rápidos. Radio de 3 casillas; dura un número de turnos del usuario.",
 };

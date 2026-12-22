@@ -10,11 +10,13 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
+import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import {
   isEffectivelyGrounded,
   isHeldItemSuppressed,
   isInFieldGlobalZone,
+  waterSportMultiplier,
 } from "./field-global-system";
 import {
   getFieldTerrainAt,
@@ -112,6 +114,7 @@ function weatherBpFor(move: MoveDefinition, activeWeather: Weather): number {
 export type CasterMoveCause =
   | { readonly kind: "weather"; readonly weather: Weather }
   | { readonly kind: "field-terrain"; readonly terrain: FieldTerrain }
+  | { readonly kind: "water-sport" }
   | { readonly kind: "helping-hand" }
   | { readonly kind: "charge" }
   | { readonly kind: "move-morph"; readonly resolvedMoveId: string };
@@ -129,6 +132,8 @@ export interface CasterMoveContext {
    * il reste dans {@link DamageContext} et n'a rien à faire dans une infobulle sans cible.
    */
   readonly fieldTerrainBpMultiplier: number;
+  /** Tourniquet sous le lanceur, sur une capacité Feu. */
+  readonly waterSportMultiplier: number;
   /** Précision imposée par la météo (Blizzard sous Neige, Fatal-Foudre sous Pluie), sinon `undefined`. */
   readonly weatherAccuracyOverride: number | undefined;
   /** Coup d'Main posé sur le lanceur. */
@@ -184,6 +189,10 @@ export function resolveCasterMoveContext(
   if (fieldTerrainBp !== 1 && fieldTerrain !== null) {
     causes.push({ kind: "field-terrain", terrain: fieldTerrain });
   }
+  const waterSport = waterSportMultiplier(state, resolvedMove.type, attacker.position);
+  if (waterSport !== 1) {
+    causes.push({ kind: "water-sport" });
+  }
   const helpingHandMultiplier =
     attacker.helpingHand === true && resolvedMove.power > 0 ? HELPING_HAND_MULTIPLIER : 1;
   if (helpingHandMultiplier !== 1) {
@@ -204,6 +213,7 @@ export function resolveCasterMoveContext(
       attackerTypes,
       resolvedMove,
     ),
+    waterSportMultiplier: waterSport,
     weatherAccuracyOverride: getWeatherAccuracyOverride(resolvedMove.id, activeWeather),
     helpingHandMultiplier:
       attacker.helpingHand === true && resolvedMove.power > 0 ? HELPING_HAND_MULTIPLIER : 1,
@@ -234,7 +244,14 @@ export function resolveDamageContext(
   // Le volet indépendant de la cible vient de la MÊME fonction que l'infobulle d'attaque (plan 192) :
   // deux calculs séparés du même contexte avaient déjà dérivé une fois, cf. l'en-tête de ce fichier.
   const caster = resolveCasterMoveContext(state, attacker, move, attackerTypes, abilityRegistry);
-  const { resolvedMove, activeWeather } = caster;
+  const { activeWeather } = caster;
+  const resolvedMove = withCircumstantialImmunity(
+    state,
+    caster.resolvedMove,
+    attackerTypes,
+    target,
+    defenderTypes,
+  );
 
   const usesPhysicalDefense =
     resolvedMove.category === Category.Physical || resolvedMove.hitsPhysicalDefense === true;
@@ -258,6 +275,11 @@ export function resolveDamageContext(
     brickBreakCasterId: brickBreak.breakAuraCasterId ?? null,
     fieldTerrainBpMultiplier:
       caster.fieldTerrainBpMultiplier *
+      // From or into the zone: a Fire user can't dodge it by standing outside.
+      Math.min(
+        caster.waterSportMultiplier,
+        waterSportMultiplier(state, resolvedMove.type, target.position),
+      ) *
       getFieldTerrainMovePowerMultiplier(
         state,
         attacker,

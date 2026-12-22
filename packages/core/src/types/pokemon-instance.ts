@@ -320,6 +320,17 @@ export interface PokemonInstance {
    */
   pendingCtPromotion?: boolean;
   /**
+   * À la Queue (quash): flag read at the start of the next `advanceTurn` (via `demoteBehind`), then
+   * cleared. `quashedAtAction` stamps the action clock: the mon can't be quashed again until it has
+   * played, or a duel would never give it a turn back. Both cleared on KO.
+   */
+  pendingCtDemotion?: boolean;
+  quashedAtAction?: number;
+  /** Move used on the turn this mon last ended, none when it passed (Tourmente). Cleared on KO. */
+  previousTurnMoveId?: string;
+  /** Kilograms shed by Allègement (autotomize), cumulative. Cleared on KO. */
+  weightReduction?: number;
+  /**
    * Morphing / Imposteur (plan 157): snapshot of the copied identity. When set, the mon fights as a
    * copy of `definitionId` — combat stats, base speed, types, ability, moves, weight and gender are
    * read from here (via the `effective*` helpers), while `maxHp`/`currentHp` stay the caster's

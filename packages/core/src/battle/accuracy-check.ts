@@ -13,6 +13,7 @@ import {
   isHeldItemSuppressed,
   isInFieldGlobalZone,
 } from "./field-global-system";
+import { isIdentified } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { getStatMultiplier } from "./stat-modifier";
 import { effectiveWeather, getWeatherAccuracyOverride } from "./weather-system";
@@ -60,8 +61,16 @@ export function computeEffectiveAccuracy(
     return null;
   }
 
+  // Lévikinésie (telekinesis): a floating target can't dodge.
+  if (defender.volatileStatuses.some((v) => v.type === StatusType.Telekinesis)) {
+    return null;
+  }
+
   const accuracyStages = attacker.statStages[StatName.Accuracy];
-  let evasionStages = defender.statStages[StatName.Evasion] + terrainEvasionBonus;
+  const ownEvasion = defender.statStages[StatName.Evasion];
+  // Clairvoyance (foresight): the raised evasion of an identified target is ignored.
+  let evasionStages =
+    (isIdentified(defender) ? Math.min(0, ownEvasion) : ownEvasion) + terrainEvasionBonus;
 
   let activeWeather: Weather = Weather.None;
   if (state) {

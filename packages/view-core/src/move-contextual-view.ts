@@ -29,6 +29,7 @@ export function buildMoveContextualView(
           caster.resolvedMove.power *
             caster.weatherBpMultiplier *
             caster.fieldTerrainBpMultiplier *
+            caster.waterSportMultiplier *
             caster.helpingHandMultiplier,
         )
       : 0;
@@ -83,6 +84,8 @@ function describeCause(
       return context.translate(`weather.${cause.weather}`);
     case "field-terrain":
       return context.translate(`battleLog.fieldTerrain.${cause.terrain}`);
+    case "water-sport":
+      return context.translate("tileInfo.zone.waterSport");
     case "helping-hand":
       return context.translate("moveContext.helpingHand");
     case "charge":

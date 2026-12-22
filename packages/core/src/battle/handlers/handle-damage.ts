@@ -1,14 +1,18 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Category } from "../../enums/category";
+import { DefensiveKind } from "../../enums/defensive-kind";
 import type { EffectKind } from "../../enums/effect-kind";
 import { HeldItemId } from "../../enums/held-item-id";
 import type { PokemonType } from "../../enums/pokemon-type";
+import { StatName } from "../../enums/stat-name";
+import { StatusType } from "../../enums/status-type";
 import { Grid } from "../../grid/Grid";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
 import { resolveDefensiveAbility } from "../ability-suppression";
+import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
 import { areBerriesSuppressed } from "../berry-suppression";
 import { applyChargeReaction } from "../charge-reaction";
@@ -24,7 +28,9 @@ import { flowerGiftMultiplier } from "../flower-gift-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { friendGuardMultiplier } from "../friend-guard-system";
+import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 import { consumeHeldItem } from "../held-item-transfer";
+import { inflictRecoil } from "../inflict-recoil";
 import { plusMultiplier } from "../plus-system";
 import { isMajorStatus } from "../stat-modifier";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
@@ -88,6 +94,29 @@ function computeBeatUpPowers(context: EffectContext): number[] {
     powers.push(5 + Math.floor(mon.baseStats.attack / 10));
   }
   return powers;
+}
+
+function isContactNullified(context: EffectContext): boolean {
+  const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
+  return (
+    item?.protectsFromContactEffects === true ||
+    item?.nullifiesContactForMove?.(context.move) === true
+  );
+}
+
+/** Pico-Défense (spiky-shield): a blocked contact move costs its user this share of its max HP. */
+const SPIKY_SHIELD_FRACTION = 8;
+
+function spikyShieldRecoil(context: EffectContext): BattleEvent[] {
+  const attacker = context.attacker;
+  if (
+    context.move.flags?.contact !== true ||
+    isContactNullified(context) ||
+    context.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage === true
+  ) {
+    return [];
+  }
+  return inflictRecoil(attacker, Math.max(1, Math.floor(attacker.maxHp / SPIKY_SHIELD_FRACTION)));
 }
 
 function dealSingleHit(
@@ -182,8 +211,10 @@ function dealSingleHit(
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported
   // effectiveness must match the damage calc (otherwise the hit shows "no effect" yet deals damage).
-  const scrappyGhostBypass =
-    context.abilityRegistry?.getForPokemon(context.attacker)?.id === "scrappy";
+  const scrappyGhostBypass = bypassesGhostImmunity(
+    context.abilityRegistry?.getForPokemon(context.attacker)?.id,
+    target,
+  );
 
   // OHKO family (K.O. en un coup): damage is fixed to the target's max HP, ignoring Helping Hand /
   // Garde Amie / the damage formula. Type/Ice/Fermeté immunities are pre-filtered engine-side, so this
@@ -260,13 +291,7 @@ function dealSingleHit(
   // the target's contact-triggered reactions (Casque Brut recoil, Statik, Peau Dure, Boom Final…).
   // Pare-Effet covers every contact move; Gant de Boxe only its Poing moves. The move still counts as
   // contact for the attacker's own effects (Poing de Fer, Toxitouche) — only the target's reactions are muted.
-  const attackerHeldItem = damageContext.fieldGlobal.attackerItemSuppressed
-    ? undefined
-    : context.itemRegistry?.getForPokemon(context.attacker);
-  const contactNullified =
-    isContact &&
-    (attackerHeldItem?.protectsFromContactEffects === true ||
-      attackerHeldItem?.nullifiesContactForMove?.(context.move) === true);
+  const contactNullified = isContact && isContactNullified(context);
 
   let focusSashTriggered = false;
   if (
@@ -450,6 +475,16 @@ function dealSingleHit(
       pokemonId: target.id,
       countdownStart: 0,
     });
+  }
+
+  // Frénésie (rage): Attack +1 on every hit taken.
+  if (
+    actualDamage > 0 &&
+    target.currentHp > 0 &&
+    context.attacker.id !== target.id &&
+    target.volatileStatuses.some((volatile) => volatile.type === StatusType.Raging)
+  ) {
+    events.push(...applyStatStage(target, StatName.Attack, 1).events);
   }
 
   if (defenseResult.reflectDamage > 0 && target.currentHp > 0) {
@@ -646,6 +681,18 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       );
       events.push(...hitEvents);
       actualHits++;
+
+      // The shield stops the whole move, so its spikes hurt once however many hits it has.
+      if (
+        hitEvents.some(
+          (event) =>
+            event.type === BattleEventType.DefenseTriggered &&
+            event.defenseKind === DefensiveKind.SpikyShield,
+        )
+      ) {
+        events.push(...spikyShieldRecoil(context));
+        break;
+      }
 
       if (target.currentHp <= 0) {
         break;

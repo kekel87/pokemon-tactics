@@ -45,6 +45,18 @@ export const StatusType = {
    * linked — the source may die/leave without breaking it (fire-and-forget, distinct from Vampigraine).
    */
   Cursed: "cursed",
+  /** Tourmente (torment): the mon cannot pick twice in a row the same move. Persistent. */
+  Tormented: "tormented",
+  /** Clairvoyance (foresight): Ghost immunities and evasion boosts are ignored. Persistent. */
+  Identified: "identified",
+  /** Lévikinésie (telekinesis): floats and gets hit by everything but one-hit KOs. 3 turns. */
+  Telekinesis: "telekinesis",
+  /** Frénésie (rage): Attack +1 on every hit taken, until the user's next turn. */
+  Raging: "raging",
+  /** Reflet Magik (magic-coat): reflectable status moves bounce, until the user's next turn. */
+  MagicCoat: "magic-coat",
+  /** Saisie (snatch): steals the next snatchable move of a close enemy, until the user's next turn. */
+  Snatching: "snatching",
 } as const;
 
 export type StatusType = (typeof StatusType)[keyof typeof StatusType];

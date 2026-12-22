@@ -9,8 +9,10 @@ import type { PokemonInstance } from "../../types/pokemon-instance";
 import { manhattanDistance } from "../../utils/manhattan-distance";
 import { resolveDefensiveAbility } from "../ability-suppression";
 import { applyStatStage } from "../apply-stat-stage";
+import { effectConditionHolds } from "../condition-eval";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveAbilityId } from "../effective-ability";
+import { isAirborneAt } from "../effective-flying";
 import { notifyOpponentStatLowered, resolveOpponentStatDropBlock } from "../opponent-stat-drop";
 import { shouldSubstituteBlock } from "../substitute-system";
 
@@ -44,6 +46,30 @@ function resolvedStages(context: EffectContext, pokemon: PokemonInstance, stages
   return ability?.invertsStatChanges === true ? -scaled : scaled;
 }
 
+function isEligible(
+  context: EffectContext,
+  pokemon: PokemonInstance,
+  effect: Extract<Effect, { kind: typeof EffectKind.StatChange }>,
+): boolean {
+  if (
+    effect.appliesIf !== undefined &&
+    !effectConditionHolds(effect.appliesIf, context.attacker, pokemon)
+  ) {
+    return false;
+  }
+  if (effect.typeGate === undefined) {
+    return true;
+  }
+  const types =
+    pokemon.id === context.attacker.id
+      ? context.attackerTypes
+      : (context.targetTypesMap.get(pokemon.id) ?? []);
+  return (
+    types.includes(effect.typeGate) &&
+    (effect.groundedOnly !== true || !isAirborneAt(context.state, pokemon, types))
+  );
+}
+
 export function handleStatChange(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.StatChange }>;
@@ -59,6 +85,9 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
         : context.targets
       : resolveRadiusAllies(context, effect.radius, effect.abilityGate);
   for (const pokemon of affectedPokemon) {
+    if (!isEligible(context, pokemon, effect)) {
+      continue;
+    }
     const stages = resolvedStages(context, pokemon, effect.stages);
     const isEnemyDebuff = effect.target !== EffectTarget.Self && stages < 0;
     const drop = statDrop(context, pokemon, effect, stages);

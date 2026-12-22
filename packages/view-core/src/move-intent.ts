@@ -32,7 +32,10 @@ const HEAL_EFFECT_KINDS: ReadonlySet<EffectKind> = new Set([
  * attack (red). Anything else (self/ally stat boosts, screens…) is a buff (blue).
  */
 export function moveIntent(move: MoveDefinition): MoveIntent {
-  const hasDamage = move.effects.some((effect) => effect.kind === EffectKind.Damage);
+  const hasDamage = move.effects.some(
+    // Cadeau (present): mostly an attack, even though one draw in five heals.
+    (effect) => effect.kind === EffectKind.Damage || effect.kind === EffectKind.Present,
+  );
   if (hasDamage) {
     return "attack";
   }

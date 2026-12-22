@@ -64,6 +64,10 @@ export interface TacticalOverride {
   requiresAllOtherMovesUsed?: boolean;
   requiresTargetAsleep?: boolean;
   requiresUserType?: PokemonType;
+  requiresSharedType?: boolean;
+  requiresWeather?: WeatherType;
+  requiresSpecies?: string;
+  requiresHeldBerry?: boolean;
   fieldTerrainPowerBonus?: {
     who: FieldTerrainBonusWho;
     terrain: FieldTerrain;
@@ -4247,5 +4251,270 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.Damage },
       { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, damagePerTurn: 0.125 },
     ],
+  },
+  // Plan 269 : capacités à mécanique nouvelle, générations 2 à 4 (lot 1)
+  "take-heart": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.CureTeamStatus, radius: 0 },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "aromatic-mist": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    targetsAlly: true,
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: 1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  "lunar-blessing": {
+    // Prière Lunaire : soi et alliés dans le rayon 2, comme Rosée de Vie et Aromathérapie réunies.
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.HealTarget, percent: 0.25, radius: 2 },
+      { kind: EffectKind.CureTeamStatus, radius: 2 },
+    ],
+  },
+  "simple-beam": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.SetAbility, abilityId: "simple" }],
+  },
+  "dark-void": {
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [{ kind: EffectKind.Status, status: StatusType.Asleep, chance: 100 }],
+    requiresSpecies: "darkrai",
+    effectTier: EffectTier.MajorStatus,
+  },
+  "chilly-reception": {
+    // Neigeux de Mots : le changement de Pokémon officiel devient un repli, après avoir posé la neige.
+    targeting: { kind: TargetingKind.Teleport, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.SetWeather, weather: Weather.Snow, turns: 5 }],
+  },
+  payback: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.TargetActedSinceLastAction },
+  },
+  "wake-up-slap": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.WakeTarget }],
+    dynamicPower: { kind: DynamicPowerKind.TargetAsleepDouble },
+  },
+  captivate: {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -2,
+        target: EffectTarget.Targets,
+        appliesIf: ConditionKind.TargetOppositeGender,
+      },
+    ],
+  },
+  synchronoise: {
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [{ kind: EffectKind.Damage }],
+    requiresSharedType: true,
+  },
+  rototiller: {
+    // Fertilisation : tous les types Plante au sol autour du lanceur, les deux camps et lui compris.
+    targeting: { kind: TargetingKind.Zone, radius: 3 },
+    effects: [StatName.Attack, StatName.SpAttack].flatMap((stat) =>
+      [EffectTarget.Targets, EffectTarget.Self].map((target) => ({
+        kind: EffectKind.StatChange,
+        stat,
+        stages: 1,
+        target,
+        typeGate: PokemonType.Grass,
+        groundedOnly: true,
+      })),
+    ),
+    effectTier: EffectTier.Reactive,
+  },
+  "flower-shield": {
+    targeting: { kind: TargetingKind.Zone, radius: 3 },
+    effects: [EffectTarget.Targets, EffectTarget.Self].map((target) => ({
+      kind: EffectKind.StatChange,
+      stat: StatName.Defense,
+      stages: 1,
+      target,
+      typeGate: PokemonType.Grass,
+    })),
+    effectTier: EffectTier.Reactive,
+  },
+  "lunar-dance": {
+    // Danse Lune : même effet que Vœu Soin, faute de remplaçant sur la grille.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.ReviveOrHeal, revivePercent: 0.5, healPercent: 1 }],
+    selfKo: true,
+  },
+
+  // Plan 269, lot 2 : états nouveaux
+  autotomize: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 2, target: EffectTarget.Self },
+      { kind: EffectKind.ReduceWeight, kilograms: 100 },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "power-trick": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.SwapOwnAttackDefense }],
+  },
+  rage: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Raging,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "stuff-cheeks": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.EatOwnBerry },
+      { kind: EffectKind.StatChange, stat: StatName.Defense, stages: 2, target: EffectTarget.Self },
+    ],
+    requiresHeldBerry: true,
+    effectTier: EffectTier.MajorBuff,
+  },
+  "psycho-shift": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.TransferStatus }],
+    effectTier: EffectTier.MajorStatus,
+  },
+  entrainment: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.ImposeAbility }],
+  },
+  camouflage: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.ConvertToTerrainType }],
+  },
+  present: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Present }],
+  },
+  torment: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Status, status: StatusType.Tormented, chance: 100 }],
+    effectTier: EffectTier.MajorStatus,
+  },
+  foresight: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Status, status: StatusType.Identified, chance: 100 }],
+  },
+  telekinesis: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Status, status: StatusType.Telekinesis, chance: 100 }],
+    disabledUnderGravity: true,
+  },
+  quash: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.ActLast }],
+  },
+  "aurora-veil": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.PostAura, aura: AuraKind.AuroraVeil }],
+    requiresWeather: Weather.Snow,
+    effectTier: EffectTier.MajorBuff,
+  },
+  "water-sport": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.PostFieldGlobal, fieldGlobalKind: FieldGlobalKind.WaterSport }],
+  },
+  "shed-tail": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.GiveSubstitute }],
+    targetsAlly: true,
+    effectTier: EffectTier.Reactive,
+  },
+
+  // Plan 269, lot 3 : réactions, actives jusqu'au prochain tour du lanceur
+  "spiky-shield": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.SpikyShield }],
+    effectTier: EffectTier.Reactive,
+  },
+  "magic-coat": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.Status,
+        status: StatusType.MagicCoat,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.Reactive,
+  },
+  snatch: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Snatching,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.Reactive,
+  },
+  assist: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [],
+    callMove: CallMoveSourceKind.RandomAlly,
+    effectTier: EffectTier.MajorStatus,
+  },
+
+  // Plan 269 : capacités de la génération 2 au mécanisme déjà codé
+  "toxic-thread": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Status, status: StatusType.Poisoned, chance: 100 },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+    effectTier: EffectTier.MajorStatus,
+  },
+  "hyper-drill": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    bypassProtect: true,
+  },
+  "barb-barrage": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Poisoned, chance: 50 },
+    ],
+    dynamicPower: { kind: DynamicPowerKind.TargetPoisonedDouble },
   },
 };

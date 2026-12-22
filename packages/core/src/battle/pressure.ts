@@ -3,8 +3,14 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 
+const OFFENSIVE_EFFECT_KINDS: ReadonlySet<EffectKind> = new Set([
+  EffectKind.Damage,
+  EffectKind.Drain,
+  EffectKind.Present,
+]);
+
 export function isOffensiveMove(move: MoveDefinition): boolean {
-  return move.effects.some((e) => e.kind === EffectKind.Damage || e.kind === EffectKind.Drain);
+  return move.effects.some((effect) => OFFENSIVE_EFFECT_KINDS.has(effect.kind));
 }
 
 export function computePressureBonus(

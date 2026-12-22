@@ -2,7 +2,8 @@ import type { BattleEvent } from "../../../types/battle-event";
 import { AbilityChangeReason } from "../../../types/battle-event";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
-import { abilityMoveFailed, applyAbilityChange } from "./apply-ability-change";
+import { moveFailed } from "../../move-failed";
+import { applyAbilityChange } from "./apply-ability-change";
 
 /**
  * Échange (skill-swap): swap the effective abilities of the caster and the target. A suppressed side
@@ -13,15 +14,15 @@ export function handleSwapAbility(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
   const target = context.targets[0];
   if (!target || target.currentHp <= 0) {
-    return abilityMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   const casterAbility = effectiveAbilityId(caster);
   const targetAbility = effectiveAbilityId(target);
   if (casterAbility === undefined && targetAbility === undefined) {
-    return abilityMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   if (casterAbility === targetAbility) {
-    return abilityMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   return [
     ...applyAbilityChange(caster, targetAbility, AbilityChangeReason.SkillSwap),

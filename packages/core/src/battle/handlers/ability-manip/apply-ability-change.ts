@@ -1,6 +1,5 @@
 import { BattleEventType } from "../../../enums/battle-event-type";
 import type { AbilityChangeReason, BattleEvent } from "../../../types/battle-event";
-import type { MoveDefinition } from "../../../types/move-definition";
 import type { PokemonInstance } from "../../../types/pokemon-instance";
 
 /**
@@ -33,9 +32,4 @@ export function applyAbilityChange(
       reason,
     },
   ];
-}
-
-/** A move that does nothing this cast — emitted by the ability-manip handlers on a failed condition. */
-export function abilityMoveFailed(attackerId: string, move: MoveDefinition): BattleEvent[] {
-  return [{ type: BattleEventType.MoveFailed, attackerId, moveId: move.id }];
 }

@@ -3,6 +3,10 @@ export const DynamicPowerKind = {
   SelfStatusDouble: "self_status_double",
   /** ×2 if the target has any major status (hex). */
   TargetStatusDouble: "target_status_double",
+  /** ×2 if the target is asleep (wake-up-slap). */
+  TargetAsleepDouble: "target_asleep_double",
+  /** ×2 if the target has acted since the user's last action (payback). */
+  TargetActedSinceLastAction: "target_acted_since_last_action",
   /** ×2 if the target is poisoned or badly poisoned (venoshock). */
   TargetPoisonedDouble: "target_poisoned_double",
   /** ×2 if the user holds no item (acrobatics). */

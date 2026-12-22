@@ -61,6 +61,12 @@ export type Effect =
        * (magnetic-flux: Plus/Minus). No effect on anyone otherwise.
        */
       abilityGate?: string[];
+      /** Only affect mons of this type, whatever their team (flower-shield). */
+      typeGate?: PokemonType;
+      /** With `typeGate`: skip airborne mons (rototiller). */
+      groundedOnly?: boolean;
+      /** Only affect targets for which the predicate holds (captivate). */
+      appliesIf?: ConditionKind;
     }
   | {
       kind: typeof EffectKind.Defensive;
@@ -95,6 +101,7 @@ export type Effect =
       radius?: number;
     }
   | { kind: typeof EffectKind.CureTeamStatus; radius: number }
+  | { kind: typeof EffectKind.WakeTarget }
   | { kind: typeof EffectKind.HealByTargetStat; stat: StatName }
   | { kind: typeof EffectKind.PostHealOverTime; status: StatusType }
   | { kind: typeof EffectKind.PostWish; percent: number }
@@ -202,4 +209,13 @@ export type Effect =
   | { kind: typeof EffectKind.VenomDrench }
   | { kind: typeof EffectKind.GuardSplit }
   | { kind: typeof EffectKind.PowerSplit }
+  | { kind: typeof EffectKind.ReduceWeight; kilograms: number }
+  | { kind: typeof EffectKind.SwapOwnAttackDefense }
+  | { kind: typeof EffectKind.EatOwnBerry }
+  | { kind: typeof EffectKind.TransferStatus }
+  | { kind: typeof EffectKind.ImposeAbility }
+  | { kind: typeof EffectKind.ConvertToTerrainType }
+  | { kind: typeof EffectKind.Present }
+  | { kind: typeof EffectKind.ActLast }
+  | { kind: typeof EffectKind.GiveSubstitute }
   | { kind: typeof EffectKind.MarkDefenseCurl };

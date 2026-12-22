@@ -14,3 +14,14 @@ export { MockPokemon, ZERO_STAT_STAGES } from "./mock-pokemon";
 export { MockTeamSelection } from "./mock-team-selection";
 export { MockValidation } from "./mock-validation";
 export { MockWorldMap } from "./mock-world-map";
+export {
+  ALLY_TILE,
+  CASTER_TILE,
+  endTurnsUntil,
+  eventTypes,
+  FOE_TILE,
+  playMove,
+  selectableMoves,
+  setupMove,
+  volatile,
+} from "./play-move";

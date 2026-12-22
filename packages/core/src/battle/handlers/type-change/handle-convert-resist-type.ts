@@ -3,7 +3,8 @@ import type { BattleEvent } from "../../../types/battle-event";
 import { TypeChangeReason } from "../../../types/battle-event";
 import { getTypeEffectiveness } from "../../damage-calculator";
 import type { EffectContext } from "../../effect-handler-registry";
-import { applyTypeOverride, typeMoveFailed } from "./apply-type-override";
+import { moveFailed } from "../../move-failed";
+import { applyTypeOverride } from "./apply-type-override";
 
 /** Single types that take less-than-neutral damage (resist or immune) from `attackType`. */
 function resistingTypes(
@@ -24,20 +25,20 @@ export function handleConvertResistType(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
   const target = context.targets[0];
   if (!target) {
-    return typeMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   const lastMoveId = target.lastUsedMoveId;
   const attackType = lastMoveId ? context.moveTypeOf(lastMoveId) : undefined;
   if (attackType === undefined) {
-    return typeMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   const candidates = resistingTypes(attackType, context.typeChart);
   if (candidates.length === 0) {
-    return typeMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   const chosen = candidates[Math.floor(context.random() * candidates.length)];
   if (chosen === undefined) {
-    return typeMoveFailed(caster.id, context.move);
+    return moveFailed(caster.id, context.move);
   }
   return applyTypeOverride(caster, [chosen], TypeChangeReason.ConversionResist);
 }

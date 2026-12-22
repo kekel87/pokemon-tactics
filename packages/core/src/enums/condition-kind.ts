@@ -13,6 +13,8 @@ export const ConditionKind = {
   TargetIsAlly: "target_is_ally",
   /** The target is on an opposing team (pollen-puff damage branch). */
   TargetIsEnemy: "target_is_enemy",
+  /** Caster and target have opposite genders, neither genderless (captivate). */
+  TargetOppositeGender: "target_opposite_gender",
 } as const;
 
 export type ConditionKind = (typeof ConditionKind)[keyof typeof ConditionKind];

@@ -6,6 +6,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveWeight } from "./effective-weight";
+import { happenedSinceLastAction } from "./happened-since-last-action";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { rolloutEffectivePower } from "./rollout-streak";
 import { getEffectiveStat, isMajorStatus } from "./stat-modifier";
@@ -18,17 +19,6 @@ interface DynamicPowerInput {
   battleState?: BattleState;
   /** Present during real resolution; needed by item-driven kinds (fling). */
   itemRegistry?: HeldItemHandlerRegistry;
-}
-
-/** True if `stamp` is strictly more recent than the mon's last completed action. */
-function happenedSinceLastAction(
-  stamp: number | undefined,
-  lastActed: number | undefined,
-): boolean {
-  if (stamp === undefined) {
-    return false;
-  }
-  return stamp > (lastActed ?? -1);
 }
 
 const TARGET_HP_SCALED_DEFAULT_MAX = 100;
@@ -195,6 +185,20 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   [
     DynamicPowerKind.TargetStatusDouble,
     ({ move, target }) => (hasMajorStatus(target) ? move.power * 2 : move.power),
+  ],
+  [
+    DynamicPowerKind.TargetAsleepDouble,
+    ({ move, target }) =>
+      target.statusEffects.some((effect) => effect.type === StatusType.Asleep)
+        ? move.power * 2
+        : move.power,
+  ],
+  [
+    DynamicPowerKind.TargetActedSinceLastAction,
+    ({ move, attacker, target }) =>
+      happenedSinceLastAction(target.lastActedAtAction, attacker.lastActedAtAction)
+        ? move.power * 2
+        : move.power,
   ],
   [
     DynamicPowerKind.TargetPoisonedDouble,

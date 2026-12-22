@@ -5,7 +5,7 @@ import type { EffectContext } from "../effect-handler-registry";
 
 /**
  * Lien du Destin (destiny-bond): posts the volatile on the caster. It is cleared at the START of the
- * caster's next turn by `sacrificeBondExpireHandler` (the "until the user's next turn" window), so the
+ * caster's next turn by `untilNextTurnExpireHandler` (the "until the user's next turn" window), so the
  * `remainingTurns` value is just a nominal marker. If the caster is KO'd while it holds, `handleKo`
  * drags the killer down too. Re-casting is idempotent.
  */

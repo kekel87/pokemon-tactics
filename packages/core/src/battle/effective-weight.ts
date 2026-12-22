@@ -6,6 +6,8 @@ import { isHeldItemSuppressed } from "./field-global-system";
 
 const FLOAT_STONE_WEIGHT_MOD = 0.5;
 const LIGHT_METAL_WEIGHT_MOD = 0.5;
+/** Allègement (autotomize) never goes below 0.1 kg. */
+const MINIMUM_WEIGHT = 0.1;
 const HEAVY_METAL_WEIGHT_MOD = 2;
 
 /**
@@ -16,7 +18,10 @@ const HEAVY_METAL_WEIGHT_MOD = 2;
  * in a Zone Magique (magic-room) loses the halving; omit it in tooltip previews (no zone context).
  */
 export function effectiveWeight(pokemon: PokemonInstance, state?: BattleState): number {
-  const species = pokemon.transformState?.weight ?? pokemon.weight;
+  const species = Math.max(
+    MINIMUM_WEIGHT,
+    (pokemon.transformState?.weight ?? pokemon.weight) - (pokemon.weightReduction ?? 0),
+  );
   const abilityId = effectiveAbilityId(pokemon);
   const base =
     abilityId === "light-metal"
