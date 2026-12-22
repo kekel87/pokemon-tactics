@@ -2692,7 +2692,8 @@ export class BattleEngine {
     }
 
     const effectEvents =
-      dampFizzled || !conditionsMet || snatcher !== undefined
+      // A dash can knock out its own user (wall, fall, hazard) before it reaches anyone.
+      dampFizzled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
         ? []
         : processEffects({
             attacker: pokemon,
@@ -3094,13 +3095,32 @@ export class BattleEngine {
       return this.executeUseMove(pokemon, moveId, targetPosition);
     }
 
+    // Off the map or behind a wall, the move would have no tile to hit and be refused.
+    const effectiveMove = this.resolveEffectiveMove(pokemon, move);
+    const allyIds = new Set(
+      [...this.state.pokemon.values()]
+        .filter((mate) => mate.playerId === pokemon.playerId && mate.id !== pokemon.id)
+        .map((mate) => mate.id),
+    );
+    const canAimAt = (position: Position): boolean =>
+      resolveTargeting(
+        effectiveMove.targeting,
+        pokemon,
+        position,
+        this.grid,
+        { allyIds, canTraverseEnemies: false },
+        { type: effectiveMove.type, flags: effectiveMove.flags },
+      ).length > 0;
+
     const isDirectional =
       targeting.kind === TargetingKind.Cone ||
       targeting.kind === TargetingKind.Line ||
       targeting.kind === TargetingKind.Slash;
 
     if (isDirectional || isSelfTargeting) {
-      const directions = [Direction.North, Direction.South, Direction.East, Direction.West];
+      const directions = [Direction.North, Direction.South, Direction.East, Direction.West].filter(
+        (direction) => canAimAt(stepInDirection(pokemon.position, direction, 1)),
+      );
       const randomDirection =
         directions[Math.floor(this.random() * directions.length)] ?? Direction.North;
       const redirectedTarget = stepInDirection(pokemon.position, randomDirection, 1);
@@ -3149,7 +3169,8 @@ export class BattleEngine {
       }
     }
 
-    if (allies.length === 0) {
+    const reachableAllies = allies.filter((ally) => canAimAt(ally.position));
+    if (reachableAllies.length === 0) {
       const events: BattleEvent[] = [];
       const failEvent: BattleEvent = {
         type: BattleEventType.ConfusionFailed,
@@ -3163,7 +3184,7 @@ export class BattleEngine {
       return { success: true, events };
     }
 
-    const randomAlly = allies[Math.floor(this.random() * allies.length)];
+    const randomAlly = reachableAllies[Math.floor(this.random() * reachableAllies.length)];
     if (!randomAlly) {
       this.turnState.hasActed = true;
       this.preMoveSnapshot = null;
@@ -3259,6 +3280,9 @@ export class BattleEngine {
         }
       }
       applyPsychicBarrier();
+      if (pokemon.currentHp <= 0) {
+        this.handleKo(pokemon.id, events);
+      }
       return;
     }
 
@@ -3317,6 +3341,8 @@ export class BattleEngine {
 
     if (pokemon.currentHp > 0) {
       this.applyEntryHazardsOnPath(pokemon, [destination], events);
+    } else {
+      this.handleKo(pokemon.id, events);
     }
   }
 
@@ -4253,7 +4279,7 @@ export class BattleEngine {
   /** The end of a turn can knock out others than its owner: Suintement kills the sower of a seed. */
   private handleEndTurnKos(endTurnEvents: readonly BattleEvent[], events: BattleEvent[]): void {
     for (const event of endTurnEvents) {
-      if (event.type === BattleEventType.PokemonKo && !this.battleOver) {
+      if (event.type === BattleEventType.PokemonKo) {
         this.handleKo(event.pokemonId, events);
       }
     }
@@ -4394,6 +4420,8 @@ export class BattleEngine {
         events.push(removedEvent);
       }
     }
+
+    this.emitPositionLinkedChecks(events);
 
     const removedAuras = removeAurasOfCaster(this.state, pokemonId);
     for (const aura of removedAuras) {
@@ -4810,6 +4838,9 @@ export class BattleEngine {
         if (this.battleOver) {
           return;
         }
+      }
+      // Fainted from a tick, or from the tile it fell onto: the turn goes to the next mon.
+      if ((this.state.pokemon.get(nextPokemonId)?.currentHp ?? 0) <= 0) {
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();
         iterations++;
@@ -5155,9 +5186,9 @@ export class BattleEngine {
         this.emit(koEvent);
         events.push(koEvent);
         this.handleKo(hit.pokemonId, events);
-        if (this.battleOver) {
-          return;
-        }
+      }
+      if (this.battleOver) {
+        return;
       }
     }
   }

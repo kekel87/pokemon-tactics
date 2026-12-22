@@ -847,7 +847,8 @@ const baseItemHandlers: HeldItemHandler[] = [
       }
       const damage = Math.max(1, Math.floor(pokemon.maxHp / BLACK_SLUDGE_DAMAGE_FRACTION));
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
-      const events: BattleEvent[] = [
+      // The engine emits the KO itself.
+      return [
         emitItemActivated(pokemon, HeldItemId.BlackSludge),
         {
           type: BattleEventType.DamageDealt,
@@ -856,14 +857,6 @@ const baseItemHandlers: HeldItemHandler[] = [
           effectiveness: 1,
         },
       ];
-      if (pokemon.currentHp <= 0) {
-        events.push({
-          type: BattleEventType.PokemonKo,
-          pokemonId: pokemon.id,
-          countdownStart: 0,
-        });
-      }
-      return events;
     },
   },
 
