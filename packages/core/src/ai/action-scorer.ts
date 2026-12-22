@@ -21,7 +21,6 @@ import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
 import { ChargeReaction } from "../enums/charge-reaction";
-import { DefensiveKind } from "../enums/defensive-kind";
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
@@ -53,7 +52,6 @@ import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
 import {
   abilityCopyValue,
   abilityNeutralizeValue,
-  anyEnemyCanFinish,
   anyEnemyCanStrike,
   anyEnemyPhysicalStriker,
   bestEnemyDamageAgainst,
@@ -1401,37 +1399,6 @@ function scoreTargetedHeal(
   return enemy === undefined ? -1 : -weights.killPotential;
 }
 
-/** Shields that stop any attack; the narrower ones and the counters bet on what the foe will play. */
-const SHIELD_KINDS: ReadonlySet<DefensiveKind> = new Set([
-  DefensiveKind.Protect,
-  DefensiveKind.Detect,
-  DefensiveKind.SpikyShield,
-]);
-
-/** Share of a K.O. an unhurt turn is worth to a Pokemon about to fall. */
-const SHIELD_SHARE = 0.4;
-
-/** Abri & co: only when a foe can finish us and we can't finish anyone, and never twice in a row. */
-function scoreShield(
-  caster: PokemonInstance,
-  enemies: readonly PokemonInstance[],
-  moveRegistry: Map<string, MoveDefinition>,
-  engine: BattleEngine,
-  weights: AiProfile["scoringWeights"],
-  capabilities: AiProfile["capabilities"],
-): number {
-  const lastMove = moveRegistry.get(caster.previousTurnMoveId ?? "");
-  const justShielded = lastMove?.effects.some((effect) => effect.kind === EffectKind.Defensive);
-  if (
-    justShielded === true ||
-    !anyEnemyCanFinish(enemies, caster, engine, moveRegistry) ||
-    canSecureKoNow(caster, enemies, moveRegistry, engine, capabilities)
-  ) {
-    return -1;
-  }
-  return weights.killPotential * SHIELD_SHARE;
-}
-
 function scoreSelfMove(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
@@ -1482,11 +1449,6 @@ function scoreSelfMove(
     }
     const desperation = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
     return desperation * healthyEnemies * weights.killPotential * 0.5;
-  }
-
-  const defense = move.effects.find((effect) => effect.kind === EffectKind.Defensive);
-  if (defense !== undefined && SHIELD_KINDS.has(defense.defenseKind)) {
-    return scoreShield(currentPokemon, enemies, moveRegistry, engine, weights, capabilities);
   }
 
   const weatherEffect = move.effects.find((effect) => effect.kind === EffectKind.SetWeather);

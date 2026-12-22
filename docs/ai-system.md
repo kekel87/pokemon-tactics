@@ -67,6 +67,9 @@ Pour chaque action légale, le scorer collecte :
 18. **Move-copy** (Volet K, plan 160) : `scoreCallMove` — Blabla Dodo valorisé seulement si le lanceur est endormi, Mimique/Photocopie valorisés via l'efficacité de type du dernier move résolu, Métronome valorisé à un niveau conservateur (`typeAdvantage × 0.5`).
 19. **Type-manip** (Volet L, plan 160, basse prio) : `scoreConversionFamily` — gain défensif minimal si résistance identifiable, sinon garde-fou conservateur (0, déjà inerte avant ce plan).
 
+20. **Météo** (plan 278, `ai/weather-advantage.ts`) : ce que gagne le camp du lanceur sur l'autre en remplaçant la météo en place (types d'attaque, talents connus, précision, défenses, dégâts de tempête). Nul ou négatif → jamais jouée ; nul aussi sous Ciel Gris connu ou si un lanceur plus lent tient la météo.
+21. **Coups multiples** (plan 278) : `estimateDamage` additionne les coups. Le K.O. se juge sur `min` (pire tirage), la valeur hors K.O. sur `likely` (tirage moyen), jamais sur `max`.
+
 #### Pondération CT — heuristique KO-protégé (plan 165)
 
 Le scorer est **greedy monoronde** (pas de lookahead) : le CT (Charge Time, coût de temps d'une action)
@@ -386,6 +389,7 @@ tour vers la même action.
 
 ## Limitations actuelles
 
+- **Abri, Détection, Ténacité et les ripostes ne sont jamais joués** : essai mesuré au plan 278, 124 à 114 sur 240 parties, aucun gain démontré.
 - **Pas de mémoire** : l'IA n'apprend pas des tours précédents (pas de tracking des moves adverses)
 - **Pas de prédiction** : ne prédit pas les actions du joueur au tour suivant
 - ~~estimateDamage approximatif~~ **résolu (plan 159, 2026-07-14)** : `attackerPosition?` sur `estimateDamage` calcule hauteur/terrain/facing depuis la position candidate (plus depuis `attacker.position`), et `evaluateAttacksFromPosition` vérifie la ligne de vue (`hasLineOfSightFrom`) — plus de « sniper fantôme » à travers un mur. Reste une approximation résiduelle : le lookahead utilise toujours la **portée max** (`getMoveMaxReach`), pas la forme exacte du targeting (cône/ligne/zone).

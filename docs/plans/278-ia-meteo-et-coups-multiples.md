@@ -1,6 +1,7 @@
-# Plan 278 : prévision des coups multiples, météo et Abri pour l'IA
+# Plan 278 : prévision des coups multiples et météo pour l'IA
 
-Statut : en cours. Branche `ia-effets-c2`, partie de `crans-et-ripostes`.
+Statut : codé, recette à faire. Branche `ia-effets-c2`, partie de `crans-et-ripostes` ; à prendre avec
+`ecarts-de-regles-3`, qui corrige et complète ce lot.
 
 ## Ce que tu verras à l'écran
 
@@ -20,3 +21,9 @@ Statut : en cours. Branche `ia-effets-c2`, partie de `crans-et-ripostes`.
 
 `hit-power-range.test.ts` compare la prévision aux dégâts réels ; `weather-advantage.test.ts` ; duels de l'IA contre
 elle-même, avec et sans la capacité.
+
+## Écarté : Abri
+
+Essai : Abri, Détection et Pico-Défense quand un ennemi peut mettre K.O. au tour suivant et qu'aucun K.O. n'est possible,
+jamais deux fois de suite. Duel de la même IA avec et sans, 240 parties : 124 à 114, 2 jamais finies. Pas de gain
+démontré, donc retiré ; le code reste lisible dans le commit 67773c21.

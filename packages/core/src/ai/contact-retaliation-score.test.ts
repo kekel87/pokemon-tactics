@@ -2,7 +2,7 @@ import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
-import { CASTER_TILE, FOE_TILE, setupMove } from "../testing";
+import { FOE_TILE, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
 import { HARD_PROFILE } from "./ai-profiles";
@@ -20,7 +20,7 @@ function score(
       kind: ActionKind.UseMove,
       pokemonId: "caster",
       moveId,
-      targetPosition: moveId === "protect" ? CASTER_TILE : FOE_TILE,
+      targetPosition: FOE_TILE,
     },
     state,
     registry,
@@ -28,28 +28,6 @@ function score(
     HARD_PROFILE,
   );
 }
-
-describe("Abri, as the AI values it", () => {
-  const dying = { currentHp: 5 };
-
-  it("is played when a foe in reach can finish the user", () => {
-    expect(score("protect", dying, { moveIds: ["earthquake"] })).toBeGreaterThan(0);
-  });
-
-  it("is refused in good health, or right after another shield", () => {
-    expect(score("protect", {}, { moveIds: ["earthquake"] })).toBeLessThan(0);
-    expect(
-      score("protect", { ...dying, previousTurnMoveId: "protect" }, { moveIds: ["earthquake"] }),
-    ).toBeLessThan(0);
-  });
-
-  it("is refused against an attack that cannot finish the user", () => {
-    expect(
-      score("protect", { ...dying, abilityId: "levitate" }, { moveIds: ["earthquake"] }),
-    ).toBeLessThan(0);
-    expect(score("protect", dying, { moveIds: ["false-swipe"] })).toBeLessThan(0);
-  });
-});
 
 describe("contact retaliation, as the AI values it", () => {
   it("counts the drain that keeps the user standing", () => {

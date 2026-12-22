@@ -394,33 +394,6 @@ function surelyHitsTwice(move: MoveDefinition): boolean {
 }
 
 /**
- * Un ennemi vivant a-t-il à portée une attaque qui peut nous mettre K.O. ? Même proxy de portée que
- * `anyEnemyCanStrike`, mais la portée et les dégâts viennent de la même attaque. O(N×M).
- */
-export function anyEnemyCanFinish(
-  enemies: readonly PokemonInstance[],
-  self: PokemonInstance,
-  engine: BattleEngine,
-  moveRegistry: Map<string, MoveDefinition>,
-): boolean {
-  return enemies.some(
-    (enemy) =>
-      enemy.currentHp > 0 &&
-      effectiveMoveIds(enemy).some((moveId) => {
-        const move = moveRegistry.get(moveId);
-        return (
-          move !== undefined &&
-          move.cannotKo !== true &&
-          !isImmuneToMoveType(self, move, engine) &&
-          !engine.isMoveWastedOn(enemy.id, moveId, self.id, true) &&
-          manhattanDistance(enemy.position, self.position) <= getMoveMaxReach(move.targeting) &&
-          (engine.estimateDamage(enemy.id, moveId, self.id)?.max ?? 0) >= self.currentHp
-        );
-      }),
-  );
-}
-
-/**
  * La cible survit-elle à un coup létal grâce à un objet / talent de survie à 1 PV ? `estimateDamage`
  * ignore ces clamps → sans ce garde-fou l'IA « croit tuer » et gâche son meilleur move. O(1).
  *
