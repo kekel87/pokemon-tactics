@@ -24,7 +24,7 @@ function contextFor(defenseKind: DefensiveKind): EffectContext {
     moveTypeOf: () => undefined,
     targetPosition: { x: 0, y: 0 },
     random: () => 0.5,
-    heightModifier: 1,
+    heightModifierMap: new Map(),
     terrainModifier: 1,
     facingModifierMap: new Map<string, number>(),
     shared: { lastDamageDealt: 0 },

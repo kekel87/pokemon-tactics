@@ -9,6 +9,7 @@ import { MockBattle } from "../testing/mock-battle";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import {
+  applyPostRoll,
   calculateDamage,
   estimateDamage,
   getStab,
@@ -644,5 +645,17 @@ describe("calculateDamage — le niveau vient de l'attaquant", () => {
     );
 
     expect(contre30).toBe(contre50);
+  });
+});
+
+describe("applyPostRoll", () => {
+  it("rounds down after each multiplier, as the hit does", () => {
+    expect(applyPostRoll(3, [1.5, 0.75])).toBe(3);
+    expect(applyPostRoll(5, [1.5, 1, 1.5])).toBe(10);
+  });
+
+  it("never brings a hit down to nothing, nor an immunity up", () => {
+    expect(applyPostRoll(1, [0.75])).toBe(1);
+    expect(applyPostRoll(0, [1.5])).toBe(0);
   });
 });

@@ -12,8 +12,11 @@ export function pickAiHitAndRunRetreat(
   grid: Grid,
   enemies: readonly PokemonInstance[],
   random: RandomFn,
+  isLethal: (position: Position) => boolean = () => false,
 ): Position | null {
-  const candidates = enumerateHitAndRunRetreatTiles(casterPosition, retreatRange, grid);
+  const candidates = enumerateHitAndRunRetreatTiles(casterPosition, retreatRange, grid).filter(
+    (tile) => !isLethal(tile),
+  );
   if (candidates.length === 0) {
     return null;
   }

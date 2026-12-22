@@ -28,7 +28,7 @@ function buildContext(attacker: PokemonInstance, targets: PokemonInstance[]): Ef
     moveTypeOf: () => undefined,
     targetPosition: targets[0]?.position ?? attacker.position,
     random: () => 0,
-    heightModifier: 1,
+    heightModifierMap: new Map(),
     terrainModifier: 1,
     facingModifierMap: new Map(),
     shared: { lastDamageDealt: 0 },

@@ -75,4 +75,19 @@ describe("pickAiHitAndRunRetreat", () => {
     );
     expect(result).not.toBeNull();
   });
+
+  it("never retreats onto a lethal tile, even the farthest one", () => {
+    const enemy = { ...MockPokemon.base, id: "enemy1", position: { x: 0, y: 5 } };
+    const pick = (isLethal: (position: { x: number }) => boolean) =>
+      pickAiHitAndRunRetreat(
+        { x: 5, y: 5 },
+        { min: 1, max: 4 },
+        makeGrid(),
+        [enemy],
+        createPrng(0),
+        isLethal,
+      );
+    expect(pick(({ x }) => x > 6)?.x).toBeLessThanOrEqual(6);
+    expect(pick(() => true)).toBeNull();
+  });
 });

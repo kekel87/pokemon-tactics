@@ -67,7 +67,7 @@ function buildContext(
     pokemonInRadius: () => [],
     targetPosition: target.position,
     random: () => 0,
-    heightModifier: 1,
+    heightModifierMap: new Map(),
     terrainModifier: 1,
   };
 

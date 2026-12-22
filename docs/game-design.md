@@ -249,6 +249,7 @@ Dégâts = ((2 × Level / 5 + 2) × Power × (Atk / Def) / 50 + 2)
 **Bonus/malus attaque par hauteur :**
 - +10% dégâts par niveau d'avantage (attaquant plus haut), plafond +50%
 - -10% par niveau désavantage, plafond -30%
+- Une attaque de zone compare le lanceur à chaque cible, pas à la case visée
 - `ignoresHeight: true` supprime ce modificateur (Séisme, Ampleur…)
 
 **Bonus de portée par hauteur (décision #708, 2026-07-23)** : un attaquant en surplomb tire aussi **plus loin**, en plus du bonus de dégâts ci-dessus (plans 046/047 ne touchaient que les dégâts).

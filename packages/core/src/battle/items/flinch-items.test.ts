@@ -74,7 +74,7 @@ function makeContext(
     attackerTypes: [PokemonType.Normal] as PokemonType[],
     targetTypesMap: new Map([[target.id, [PokemonType.Normal] as PokemonType[]]]),
     random,
-    heightModifier: 1.0,
+    heightModifierMap: new Map(),
     terrainModifier: 1.0,
     facingModifierMap: new Map<string, number>(),
     moveTypeOf: () => undefined,

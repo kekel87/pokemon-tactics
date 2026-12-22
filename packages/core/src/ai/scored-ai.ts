@@ -230,6 +230,7 @@ function enrichHitAndRunRetreat(
     engine.getGrid(),
     enemies,
     random,
+    (position) => engine.isLethalLanding(caster, position),
   );
   if (retreatPosition === null) {
     return action;

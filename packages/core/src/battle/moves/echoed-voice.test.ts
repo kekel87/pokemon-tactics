@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, damageTo, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, damageTo, MockPokemon, setupMove } from "../../testing";
 
 describe("echoed-voice", () => {
   it("deals damage to a target in range", () => {
@@ -170,5 +170,18 @@ describe("echoed-voice", () => {
 
     expect(reset).toBeGreaterThanOrEqual(base * 0.9);
     expect(reset).toBeLessThanOrEqual(base * 1.1);
+  });
+
+  it("forecasts the step the next cast will reach, without taking it", () => {
+    const { engine, state } = setupMove("echoed-voice");
+    const power = () => engine.estimateDamage("caster", "echoed-voice", "foe")?.resolvedPower;
+    expect(power()).toBe(40);
+
+    state.echoStreak = 2;
+    state.lastTeamActionMoveId = { [PlayerId.Player1]: "echoed-voice" };
+
+    expect(power()).toBe(120);
+    expect(power()).toBe(120);
+    expect(state.echoStreak).toBe(2);
   });
 });

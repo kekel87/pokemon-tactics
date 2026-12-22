@@ -126,7 +126,8 @@ interface ProcessContext {
   moveTypeOf: (moveId: string) => PokemonType | undefined;
   targetPosition: Position;
   random: RandomFn;
-  heightModifier: number;
+  /** By target: in an area, each one stands at its own height. */
+  heightModifierMap: Map<string, number>;
   terrainModifier: number;
   facingModifierMap: Map<string, number>;
   statusRules?: StatusRules;

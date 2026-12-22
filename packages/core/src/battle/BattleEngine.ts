@@ -79,7 +79,7 @@ import {
   invertedDistortionSpeed,
   isInDistortionZone,
 } from "./distortion-system";
-import { resolveDynamicPower } from "./dynamic-power-system";
+import { nextEchoStreak, resolveDynamicPower } from "./dynamic-power-system";
 import { processEffects } from "./effect-processor";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveBaseSpeed } from "./effective-base-speed";
@@ -544,8 +544,9 @@ export class BattleEngine {
       : 1.0;
     const attackOrigin = getAttackOrigin(attacker, move, targetPosition ?? defender.position);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
-    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate =>
-      estimateDamage(
+    const exposureMod = this.exposureModifier(move, attackOrigin, defender);
+    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => ({
+      ...estimateDamage(
         attacker,
         target,
         { ...move, power },
@@ -554,7 +555,7 @@ export class BattleEngine {
         defenderTypes,
         heightMod,
         terrainMod,
-        facingMod,
+        exposureMod,
         this.abilityRegistry ?? undefined,
         this.itemRegistry ?? undefined,
         damageContext.fieldTerrainBpMultiplier,
@@ -569,9 +570,11 @@ export class BattleEngine {
           fieldGlobal: damageContext.fieldGlobal,
           // Coup d'Main / Garde Amie land after the roll in the real hit; the estimate must scale its
           // bounds the same way or it under/over-reports whenever either is up.
-          postRollMultiplier: damageContext.postRollMultiplier,
+          postRollMultipliers: damageContext.postRollMultipliers,
         },
-      );
+      ),
+      facingModifier: facingMod,
+    });
     const powers = hitPowerRange(move, attacker, this.state, this.alwaysLandsMaxHits(attacker));
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
@@ -596,6 +599,25 @@ export class BattleEngine {
       max,
       likely: Math.floor(max * powers.averageShare),
     };
+  }
+
+  /** What the target's facing and state change to a hit: back or front, Poursuite, caught in mid-air. */
+  private exposureModifier(
+    move: MoveDefinition,
+    attackOrigin: Position,
+    target: PokemonInstance,
+  ): number {
+    const facingZone = getFacingZone(attackOrigin, target);
+    let modifier = getFacingModifier(facingZone);
+    // Poursuite (pursuit): ×2 when the hit lands in the target's Back zone — stacks with the
+    // universal 1.15 back bonus (→ 2.3× from behind), the grid reinterpretation of "×2 if fleeing".
+    if (move.pursuitBackstab === true && facingZone === FacingZone.Back) {
+      modifier *= 2;
+    }
+    if (target.semiInvulnerableState !== undefined) {
+      modifier *= getSemiInvulnerableDamageMultiplier(move, target.semiInvulnerableState);
+    }
+    return modifier;
   }
 
   /** Multi-Coups (skill-link) and Dé Pipé (loaded-dice). */
@@ -2721,12 +2743,6 @@ export class BattleEngine {
     }
 
     const attackerHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
-    const heightMod = getHeightModifier(
-      attackerHeight,
-      this.grid.getTile(targetPosition)?.height ?? 0,
-      effectiveMove.ignoresHeight ?? false,
-    );
-
     const attackerTile = this.grid.getTile(pokemon.position);
     const terrainMod = attackerTile
       ? getTerrainTypeBonusFactor(
@@ -2738,33 +2754,22 @@ export class BattleEngine {
 
     const attackOrigin = getAttackOrigin(pokemon, effectiveMove, targetPosition);
     const facingModifierMap = new Map<string, number>();
+    const heightModifierMap = new Map<string, number>();
     for (const target of targets) {
-      const facingZone = getFacingZone(attackOrigin, target);
-      let modifier = getFacingModifier(facingZone);
-      // Poursuite (pursuit): ×2 when the hit lands in the target's Back zone — stacks with the
-      // universal 1.15 back bonus (→ 2.3× from behind), the grid reinterpretation of "×2 if fleeing".
-      if (effectiveMove.pursuitBackstab === true && facingZone === FacingZone.Back) {
-        modifier *= 2;
-      }
-      if (target.semiInvulnerableState !== undefined) {
-        modifier *= getSemiInvulnerableDamageMultiplier(
-          effectiveMove,
-          target.semiInvulnerableState,
-        );
-      }
+      heightModifierMap.set(
+        target.id,
+        getHeightModifier(
+          attackerHeight,
+          this.grid.getTile(target.position)?.height ?? 0,
+          effectiveMove.ignoresHeight ?? false,
+        ),
+      );
+      const modifier = this.exposureModifier(effectiveMove, attackOrigin, target);
       facingModifierMap.set(target.id, modifier);
     }
 
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
       this.dashMoveCaster(pokemon, targetPosition, events);
-    }
-
-    // Echoed Voice crescendo (B3): ramp the team streak BEFORE damage resolves so the
-    // dynamic-power resolver reads the up-to-date value for this cast.
-    if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
-      const previousTeamMove = this.state.lastTeamActionMoveId?.[pokemon.playerId];
-      this.state.echoStreak =
-        previousTeamMove === moveId ? Math.min(5, (this.state.echoStreak ?? 0) + 1) : 1;
     }
 
     const effectEvents =
@@ -2782,13 +2787,18 @@ export class BattleEngine {
             moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
             targetPosition,
             random: this.random,
-            heightModifier: heightMod,
+            heightModifierMap,
             terrainModifier: terrainMod,
             facingModifierMap,
             statusRules: this.statusRules,
             abilityRegistry: this.abilityRegistry ?? undefined,
             itemRegistry: this.itemRegistry ?? undefined,
           });
+
+    // Écho (echoed-voice): the damage above was worked out at this very step.
+    if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
+      this.state.echoStreak = nextEchoStreak(this.state, pokemon.playerId, moveId);
+    }
 
     for (const event of effectEvents) {
       this.emit(event);
@@ -3493,28 +3503,27 @@ export class BattleEngine {
     }
   }
 
+  /** True when `pokemon` would be knocked out by the terrain of `position` (lava, deep water, wall…). */
+  isLethalLanding(pokemon: PokemonInstance, position: Position): boolean {
+    const terrain = this.grid.getTile(position)?.terrain;
+    return (
+      terrain !== undefined &&
+      !isTerrainPassable(terrain) &&
+      !isTerrainImmune(
+        terrain,
+        terrainTypesAt(this.state, pokemon, this.effectiveTypesOf(pokemon), position),
+        this.airborneAt(pokemon, position),
+      )
+    );
+  }
+
   private applyLandingTerrainEffects(
     pokemon: PokemonInstance,
     landingPosition: Position,
     events: BattleEvent[],
   ): void {
     const landingTile = this.grid.getTile(landingPosition);
-    if (!landingTile) {
-      return;
-    }
-
-    if (isTerrainPassable(landingTile.terrain)) {
-      return;
-    }
-
-    const isFlying = this.airborneAt(pokemon, landingPosition);
-    if (
-      isTerrainImmune(
-        landingTile.terrain,
-        terrainTypesAt(this.state, pokemon, this.effectiveTypesOf(pokemon), landingPosition),
-        isFlying,
-      )
-    ) {
+    if (!landingTile || !this.isLethalLanding(pokemon, landingPosition)) {
       return;
     }
 
@@ -4267,7 +4276,7 @@ export class BattleEngine {
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: pokemon.position,
       random: this.random,
-      heightModifier: 1,
+      heightModifierMap: new Map(),
       terrainModifier: 1,
       facingModifierMap: new Map(),
       statusRules: this.statusRules,
@@ -5153,7 +5162,7 @@ export class BattleEngine {
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: { ...targetPosition },
       random: this.random,
-      heightModifier: 1,
+      heightModifierMap: new Map(),
       terrainModifier: 1,
       facingModifierMap: new Map(),
       statusRules: this.statusRules,

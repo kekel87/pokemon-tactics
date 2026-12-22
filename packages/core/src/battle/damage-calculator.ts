@@ -58,7 +58,7 @@ export interface EstimateCombatContext {
    * Coup d'Main ×1.5 / Garde Amie ×0.75 — the engine applies these to the damage AFTER the roll, so
    * the estimate scales its bounds the same way instead of ignoring them.
    */
-  postRollMultiplier?: number;
+  postRollMultipliers?: readonly number[];
 }
 
 /**
@@ -402,11 +402,13 @@ export function getStab(
 }
 
 /** Mirrors the engine's post-roll rounding: floor, but never below 1 once the hit deals damage. */
-function applyPostRoll(damage: number, multiplier: number): number {
-  if (multiplier === 1 || damage <= 0) {
-    return damage;
-  }
-  return Math.max(1, Math.floor(damage * multiplier));
+/** Coup d'Main, Garde Amie, Plus and Don Floral, each rounding the damage down in turn. */
+export function applyPostRoll(damage: number, multipliers: readonly number[]): number {
+  return multipliers.reduce(
+    (total, multiplier) =>
+      multiplier === 1 || total <= 0 ? total : Math.max(1, Math.floor(total * multiplier)),
+    damage,
+  );
 }
 
 const ROLL_MIN = 0.85;
@@ -436,7 +438,7 @@ export function estimateDamage(
     weather = Weather.None,
     targetAlreadyActed = false,
     fieldGlobal = {},
-    postRollMultiplier = 1,
+    postRollMultipliers = [],
   } = combat;
   const resolvedMove = resolveDynamicPower(move, attacker, defender);
   const effectiveness = getTypeEffectiveness(
@@ -494,9 +496,9 @@ export function estimateDamage(
     fieldGlobal,
   );
   return {
-    min: applyPostRoll(min, postRollMultiplier),
-    max: applyPostRoll(max, postRollMultiplier),
-    likely: applyPostRoll(max, postRollMultiplier),
+    min: applyPostRoll(min, postRollMultipliers),
+    max: applyPostRoll(max, postRollMultipliers),
+    likely: applyPostRoll(max, postRollMultipliers),
     effectiveness,
     facingModifier,
     heightModifier,

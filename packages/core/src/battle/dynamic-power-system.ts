@@ -1,5 +1,6 @@
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
+import type { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import type { BattleState } from "../types/battle-state";
@@ -23,6 +24,15 @@ interface DynamicPowerInput {
 }
 
 const TARGET_HP_SCALED_DEFAULT_MAX = 100;
+
+const ECHO_STREAK_MAX = 5;
+
+/** The step Écho (echoed-voice) reaches if `playerId` plays it now: up when the team repeats it. */
+export function nextEchoStreak(state: BattleState, playerId: PlayerId, moveId: string): number {
+  return state.lastTeamActionMoveId?.[playerId] === moveId
+    ? Math.min(ECHO_STREAK_MAX, (state.echoStreak ?? 0) + 1)
+    : 1;
+}
 
 type DynamicPowerResolver = (input: DynamicPowerInput) => number;
 
@@ -281,7 +291,8 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   ],
   [
     DynamicPowerKind.EchoCrescendo,
-    ({ battleState }) => Math.min(200, 40 * Math.max(1, battleState?.echoStreak ?? 1)),
+    ({ move, attacker, battleState }) =>
+      40 * (battleState ? nextEchoStreak(battleState, attacker.playerId, move.id) : 1),
   ],
   [
     DynamicPowerKind.TeamPreviousMoveDouble,

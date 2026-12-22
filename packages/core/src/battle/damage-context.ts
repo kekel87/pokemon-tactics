@@ -64,8 +64,8 @@ export interface DamageContext {
   readonly fieldTerrainDamageMultiplier: number;
   readonly targetAlreadyActed: boolean;
   readonly fieldGlobal: FieldGlobalDamageContext;
-  /** Coup d'Main ×1.5, Garde Amie ×0.75 and Plus ×1.5 — applied to the damage AFTER the roll, never to the BP. */
-  readonly postRollMultiplier: number;
+  /** Coup d'Main ×1.5, Garde Amie ×0.75 Plus ×1.5 and Don Floral — applied one by one to the damage AFTER the roll, never to the BP. */
+  readonly postRollMultipliers: readonly number[];
 }
 
 /** Météore (weather-ball): the active weather rewrites both its type and its base power. */
@@ -261,8 +261,6 @@ export function resolveDamageContext(
     resolvedMove.category === Category.Physical || resolvedMove.hitsPhysicalDefense === true;
   const brickBreak = computeBrickBreakInteraction(state, target, resolvedMove);
 
-  const helpingHand = caster.helpingHandMultiplier;
-
   return {
     resolvedMove,
     activeWeather,
@@ -312,10 +310,11 @@ export function resolveDamageContext(
       defenderItemSuppressed: isHeldItemSuppressed(state, target),
       defenderBerriesSuppressed: areBerriesSuppressed(state, target),
     },
-    postRollMultiplier:
-      helpingHand *
-      friendGuardMultiplier(state, target) *
-      plusMultiplier(state, attacker, resolvedMove) *
+    postRollMultipliers: [
+      caster.helpingHandMultiplier,
+      friendGuardMultiplier(state, target),
+      plusMultiplier(state, attacker, resolvedMove),
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather),
+    ],
   };
 }

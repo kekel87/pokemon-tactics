@@ -18,7 +18,7 @@ import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
-import { calculateDamageWithCrit, getTypeEffectiveness } from "../damage-calculator";
+import { applyPostRoll, calculateDamageWithCrit, getTypeEffectiveness } from "../damage-calculator";
 import { resolveDamageContext } from "../damage-context";
 import { checkDefense, checkWideGuardCover } from "../defense-check";
 import { drainFromHit } from "../drain-from-hit";
@@ -27,18 +27,14 @@ import { eatBerryFromHit } from "../eat-berry-from-hit";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
-import { flowerGiftMultiplier } from "../flower-gift-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
-import { friendGuardMultiplier } from "../friend-guard-system";
 import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 import { consumeHeldItem } from "../held-item-transfer";
 import { inflictRecoil } from "../inflict-recoil";
 import { tryMentalHerbCure } from "../mental-herb";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
-import { plusMultiplier } from "../plus-system";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
-import { HELPING_HAND_MULTIPLIER } from "./handle-helping-hand";
 
 function rollMultiHitCount(min: number, max: number, random: RandomFn): number {
   const roll = random();
@@ -138,7 +134,7 @@ function dealSingleHit(
     defenderTypes,
     undefined,
     context.random,
-    context.heightModifier,
+    context.heightModifierMap.get(target.id) ?? 1,
     context.terrainModifier,
     facingMod,
     context.abilityRegistry,
@@ -154,37 +150,8 @@ function dealSingleHit(
     damageContext.fieldGlobal,
   );
 
-  // Coup d'Main (helping-hand): the ally's offensive move is boosted while the flag is set. Applied
-  // to every hit; the flag is consumed at the end of the buffed mon's turn (engine), not here.
-  let damage = baseDamage;
-  if (context.attacker.helpingHand === true && resolvedMove.power > 0) {
-    damage = Math.floor(damage * HELPING_HAND_MULTIPLIER);
-  }
-
-  // Garde Amie (friend-guard): a living ally of the target within Manhattan r2 cuts incoming damage
-  // to ×0.75. Applied here (not in the damage calc, which lacks `state`); multiplicative with screens.
-  const friendGuard = friendGuardMultiplier(context.state, target);
-  if (friendGuard !== 1 && damage > 0) {
-    damage = Math.max(1, Math.floor(damage * friendGuard));
-  }
-
-  // Plus: special moves ×1.5 beside a Plus / Minus ally (r2), same post-roll seat as Garde Amie.
-  const plus = plusMultiplier(context.state, context.attacker, resolvedMove);
-  if (plus !== 1 && damage > 0) {
-    damage = Math.floor(damage * plus);
-  }
-
-  // Don Floral (flower-gift): ×1.5 physical / ÷1.5 special taken under sun, same post-roll seat.
-  const flowerGift = flowerGiftMultiplier(
-    context.state,
-    context.attacker,
-    target,
-    resolvedMove,
-    activeWeather,
-  );
-  if (flowerGift !== 1 && damage > 0) {
-    damage = Math.max(1, Math.floor(damage * flowerGift));
-  }
+  // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
+  let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
 
   // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported
   // effectiveness must match the damage calc (otherwise the hit shows "no effect" yet deals damage).
