@@ -39,7 +39,7 @@ function randomBattle(seed: number) {
   const pick = <T>(list: readonly T[]): T => {
     const picked = list[Math.floor(random() * list.length)];
     if (picked === undefined) {
-      throw new Error("nothing to pick from");
+      throw new Error("empty list");
     }
     return picked;
   };
