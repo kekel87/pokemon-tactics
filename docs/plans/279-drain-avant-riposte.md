@@ -14,3 +14,7 @@ Règles de combat changées : `NETWORK_VERSION` à monter à l'intégration.
 ## Vérification
 
 `drain-from-hit.test.ts`, `drain-order.integration.test.ts`, `parabolic-charge.test.ts` (`packages/core/src/battle/`).
+
+## Ajout : Normalise dans l'infobulle
+
+L'infobulle d'attaque affiche la puissance relevée par Normalise et nomme le talent.

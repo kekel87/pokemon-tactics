@@ -118,6 +118,7 @@ export type CasterMoveCause =
   | { readonly kind: "water-sport" }
   | { readonly kind: "helping-hand" }
   | { readonly kind: "charge" }
+  | { readonly kind: "ability"; readonly abilityId: string }
   | { readonly kind: "move-morph"; readonly resolvedMoveId: string };
 
 export interface CasterMoveContext {

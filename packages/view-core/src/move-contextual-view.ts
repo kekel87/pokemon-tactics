@@ -27,6 +27,7 @@ export function buildMoveContextualView(
     basePower > 0
       ? Math.round(
           caster.resolvedMove.power *
+            (caster.resolvedMove.dynamicPowerMultiplier ?? 1) *
             caster.weatherBpMultiplier *
             caster.fieldTerrainBpMultiplier *
             caster.waterSportMultiplier *
@@ -90,6 +91,8 @@ function describeCause(
       return context.translate("moveContext.helpingHand");
     case "charge":
       return context.translate("moveContext.charge");
+    case "ability":
+      return context.getAbilityName(cause.abilityId) ?? cause.abilityId;
     case "move-morph":
       return getMoveName(cause.resolvedMoveId, context.getLanguage());
   }

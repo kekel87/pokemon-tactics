@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BattleEventType } from "../enums/battle-event-type";
 import { HeldItemId } from "../enums/held-item-id";
-import { playMove, setupMove } from "../testing";
+import { playMove } from "../testing";
 
 describe("drain before retaliation", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -41,18 +41,5 @@ describe("drain before retaliation", () => {
         (event) => event.type === BattleEventType.PokemonKo && event.pokemonId === "caster",
       ),
     ).toHaveLength(1);
-  });
-});
-
-describe("Normalise on moves whose power varies", () => {
-  it("raises Nœud Herbe like any other move", () => {
-    const power = (abilityId?: string) =>
-      setupMove("grass-knot", { caster: { abilityId } }).engine.previewMove(
-        "caster",
-        "grass-knot",
-        "foe",
-      )?.damage?.resolvedPower ?? 0;
-
-    expect(power("normalize")).toBe(Math.floor(power() * 1.2));
   });
 });

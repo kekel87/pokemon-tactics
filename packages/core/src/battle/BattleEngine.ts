@@ -1177,29 +1177,34 @@ export class BattleEngine {
       ).resolvedMove;
       return { ...retargeted, type };
     }
-    // Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Jugement keeps
-    // the type it picks itself, like the two above.
+    return this.withNormalize(pokemon, retargeted);
+  }
+
+  /**
+   * Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Jugement,
+   * Ball'Météo and Pouls Terrain keep the type they pick themselves.
+   */
+  private withNormalize(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
-      swapped.typeFromHeldPlate !== true &&
-      this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true
+      move.typeFromHeldPlate === true ||
+      move.weatherBoostedType === true ||
+      move.fieldTerrainBoostedType === true ||
+      this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal !== true
     ) {
-      if (retargeted.dynamicPower !== undefined) {
-        return {
-          ...retargeted,
-          type: PokemonType.Normal,
-          dynamicPowerMultiplier: NORMALIZE_POWER_MULTIPLIER,
-        };
-      }
+      return move;
+    }
+    if (move.dynamicPower !== undefined) {
       return {
-        ...retargeted,
+        ...move,
         type: PokemonType.Normal,
-        power:
-          retargeted.power > 0
-            ? Math.floor(retargeted.power * NORMALIZE_POWER_MULTIPLIER)
-            : retargeted.power,
+        dynamicPowerMultiplier: NORMALIZE_POWER_MULTIPLIER,
       };
     }
-    return retargeted;
+    return {
+      ...move,
+      type: PokemonType.Normal,
+      power: move.power > 0 ? Math.floor(move.power * NORMALIZE_POWER_MULTIPLIER) : move.power,
+    };
   }
 
   computePathDistance(from: Position, to: Position, pokemonId: string): number {
@@ -4549,13 +4554,18 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    return resolveCasterMoveContext(
+    const converted = this.withNormalize(pokemon, move);
+    const context = resolveCasterMoveContext(
       this.state,
       pokemon,
-      move,
+      converted,
       this.effectiveTypesOf(pokemon),
       this.abilityRegistry ?? undefined,
     );
+    const abilityId = effectiveAbilityId(pokemon);
+    return converted === move || abilityId === undefined
+      ? context
+      : { ...context, causes: [{ kind: "ability", abilityId }, ...context.causes] };
   }
 
   previewMoveCtCost(

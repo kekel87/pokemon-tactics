@@ -8,6 +8,7 @@ const MOVE = { id: "flamethrower", power: 90, accuracy: 100 } as unknown as Move
 const context = {
   translate: (key: string) => key,
   getLanguage: () => "fr",
+  getAbilityName: (id: string) => (id === "normalize" ? "Normalise" : null),
 } as unknown as PresentationContext;
 
 function caster(overrides: Partial<CasterMoveContext> = {}): CasterMoveContext {
@@ -78,6 +79,19 @@ describe("buildMoveContextualView", () => {
 
     expect(view?.power?.causes).toEqual(["weather.sun", "moveContext.helpingHand"]);
     expect(view?.accuracy).toBeNull();
+  });
+
+  it("compte Normalise sur une puissance variable et nomme le talent", () => {
+    const view = buildMoveContextualView(
+      context,
+      caster({
+        resolvedMove: { ...MOVE, dynamicPowerMultiplier: 1.2 },
+        causes: [{ kind: "ability", abilityId: "normalize" }],
+      }),
+      MOVE,
+    );
+
+    expect(view?.power).toEqual({ base: 90, effective: 108, causes: ["Normalise"] });
   });
 
   it("range la météo sur la précision seule quand elle ne touche qu'elle", () => {
