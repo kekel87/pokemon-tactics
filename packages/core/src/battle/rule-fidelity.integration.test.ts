@@ -9,6 +9,7 @@ import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
 import { damageTo, eventTypes, FOE_TILE, playMove, selectableMoves, setupMove } from "../testing";
+import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveWeight } from "./effective-weight";
 
 beforeEach(() => {
@@ -72,7 +73,23 @@ describe("moves called by Métronome", () => {
     });
 
     expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+    expect(eventTypes(events)).not.toContain(BattleEventType.MoveMissed);
     expect(foe.currentHp).toBe(400);
+  });
+});
+
+describe("damage forecast of a called move", () => {
+  it("is empty when the move is about to fizzle", () => {
+    const forecast = (ateBerryThisBattle: boolean) =>
+      setupMove("metronome", {
+        caster: {
+          ateBerryThisBattle,
+          pendingCalledMove: { sourceMoveId: "metronome", calledMoveId: "belch", reveal: true },
+        },
+      }).engine.estimateDamage("caster", "metronome", "foe");
+
+    expect(forecast(true)?.max).toBeGreaterThan(0);
+    expect(forecast(false)).toBeNull();
   });
 });
 
@@ -87,6 +104,26 @@ describe("Balle Fer (iron-ball)", () => {
 });
 
 describe("Normalise (normalize)", () => {
+  const moveType = (moveId: string, caster: Partial<PokemonInstance> = {}) => {
+    const { engine } = setupMove(moveId, { caster: { abilityId: "normalize", ...caster } });
+    return engine.getEffectiveMove("caster", moveId)?.type;
+  };
+
+  it("turns an ordinary move Normal-type", () => {
+    expect(moveType("water-gun")).toBe(PokemonType.Normal);
+  });
+
+  it("leaves Jugement the type of its Plate", () => {
+    expect(moveType("judgment", { heldItemId: HeldItemId.SplashPlate })).toBe(PokemonType.Water);
+  });
+
+  it.each(["weather-ball", "terrain-pulse"])("gives %s no power bonus either", (moveId) => {
+    const damage = (abilityId?: string) =>
+      damageTo(playMove(moveId, { caster: { abilityId } }).events, "foe");
+
+    expect(damage("normalize")).toBe(damage());
+  });
+
   it("leaves Ball'Météo its weather type", () => {
     const damageUnderSun = (abilityId?: string) => {
       const { engine, state } = setupMove("weather-ball", {
@@ -109,6 +146,32 @@ describe("Normalise (normalize)", () => {
 });
 
 describe("abilities Imitation and Échange can't move", () => {
+  it.each([
+    ["role-play", "multitype"],
+    ["skill-swap", "multitype"],
+    ["skill-swap", "wonder-guard"],
+  ])("%s fails when its user holds %s", (moveId, abilityId) => {
+    const { events, caster } = playMove(moveId, {
+      caster: { abilityId },
+      foe: { abilityId: "torrent" },
+    });
+
+    expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+    expect(caster.abilityIdOverride).toBeUndefined();
+  });
+
+  it.each(["forecast", "flower-gift", "imposter", "trace"])(
+    "Imitation can't take %s",
+    (abilityId) => {
+      const { events } = playMove("role-play", {
+        caster: { abilityId: "torrent" },
+        foe: { abilityId },
+      });
+
+      expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+    },
+  );
+
   it.each(["multitype", "wonder-guard"])("%s stays on its holder", (abilityId) => {
     for (const moveId of ["role-play", "skill-swap"]) {
       const { events, caster, foe } = playMove(moveId, {

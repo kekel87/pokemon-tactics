@@ -24,3 +24,4 @@ retirer la ligne une fois le problème réglé.
 `packages/ui-dom/src/move-tooltip.ts` | bulles d'aide figées sur une valeur : espèce requise (Darkrai), météo requise (neige), talent imposé (Insomnie ou Simple) | un seul cas chacun aujourd'hui, à paramétrer au suivant | 2026-12-22
 `packages/core/src/ai` | l'IA ne note pas les effets nouveaux du plan 269 (Tourmente, Saisie, Reflet Magik, À la Queue, Voile Aurore…) | réglage de l'IA à part | 2026-12-22
 `packages/core/src/battle/BattleEngine.ts` | Normalise ne booste pas les puissances dynamiques (Nœud Herbe), dont la puissance se résout plus loin | écart d'équilibrage mineur | 2026-12-22
+`packages/data/src/items/item-definitions.ts` | les baies Figuy, Wiki, Mago, Gowav, Papaya rendent confus même sur Champ Brumeux (canon : bloqué) | le crochet d'objet n'a pas l'état du champ, à router par le moteur | 2026-12-22

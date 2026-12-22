@@ -477,6 +477,11 @@ export class BattleEngine {
     if (!attacker || !defender || !rawMove) {
       return null;
     }
+    const effectiveMove = this.resolveEffectiveMove(attacker, rawMove);
+    // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
+    if (!this.meetsUsageConditions(attacker, effectiveMove)) {
+      return null;
+    }
     const attackerTypes = this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(defender);
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
@@ -487,7 +492,7 @@ export class BattleEngine {
       this.state,
       attacker,
       defender,
-      this.resolveEffectiveMove(attacker, rawMove),
+      effectiveMove,
       attackerTypes,
       defenderTypes,
       this.abilityRegistry ?? undefined,
@@ -2229,10 +2234,10 @@ export class BattleEngine {
     // Miroir Magik (magic-bounce): a zone reaching several holders comes back once, from the first.
     let bouncer: PokemonInstance | undefined;
     // A called move (Métronome, Photocopie…) skips the selection gates: when its conditions aren't
-    // met it fizzles below, so nobody bounces or steals it.
+    // met it fizzles below, so it reaches nobody: no accuracy roll, no bounce, no theft.
     const conditionsMet = this.meetsUsageConditions(pokemon, effectiveMove);
 
-    for (const tile of affectedTiles) {
+    for (const tile of conditionsMet ? affectedTiles : []) {
       const occupantId = this.grid.getOccupant(tile);
       if (occupantId === null || occupantId === pokemon.id) {
         continue;
@@ -2249,9 +2254,7 @@ export class BattleEngine {
         continue;
       }
 
-      const screened = conditionsMet
-        ? this.screenTargetByAbility(pokemon, target, effectiveMove)
-        : null;
+      const screened = this.screenTargetByAbility(pokemon, target, effectiveMove);
       if (screened !== null) {
         for (const event of screened.events) {
           this.emit(event);

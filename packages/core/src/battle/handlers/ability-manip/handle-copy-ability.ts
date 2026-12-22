@@ -4,7 +4,7 @@ import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
 import { moveFailed } from "../../move-failed";
 import { applyAbilityChange } from "./apply-ability-change";
-import { isAbilityUntransferable } from "./is-ability-untransferable";
+import { isAbilityUncopyable } from "./is-ability-uncopyable";
 
 /**
  * Imitation (role-play): the caster copies the target's effective ability. Fails if the target has no
@@ -22,7 +22,7 @@ export function handleCopyAbility(context: EffectContext): BattleEvent[] {
   if (
     targetAbility === undefined ||
     casterAbility === targetAbility ||
-    isAbilityUntransferable(context.abilityRegistry, targetAbility) ||
+    isAbilityUncopyable(context.abilityRegistry, targetAbility) ||
     (casterAbility !== undefined &&
       context.abilityRegistry?.get(casterAbility)?.unsuppressable === true)
   ) {
