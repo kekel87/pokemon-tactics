@@ -476,11 +476,6 @@ export class BattleEngine {
     if (!currentAttacker || !defender || !rawMove) {
       return null;
     }
-    const effectiveMove = this.resolveEffectiveMove(currentAttacker, rawMove);
-    // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
-    if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
-      return null;
-    }
     // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
     // destination), so zones / height / terrain / facing reflect where it would actually fire from.
     const originPosition = attackerPosition ?? currentAttacker.position;
@@ -488,8 +483,13 @@ export class BattleEngine {
       attackerPosition === undefined
         ? currentAttacker
         : { ...currentAttacker, position: attackerPosition };
+    const effectiveMove = this.resolveEffectiveMove(attacker, rawMove);
+    // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
+    if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
+      return null;
+    }
     const attackerTypes = this.isAboutToAdoptMoveType(attacker)
-      ? [this.resolvedMoveTypeFor(attacker, effectiveMove)]
+      ? [effectiveMove.type]
       : this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(defender);
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
@@ -550,17 +550,6 @@ export class BattleEngine {
         postRollMultiplier: damageContext.postRollMultiplier,
       },
     );
-  }
-
-  /** The type the move will really have from where `pokemon` stands (Ball'Météo, Pouls Terrain). */
-  private resolvedMoveTypeFor(pokemon: PokemonInstance, move: MoveDefinition): PokemonType {
-    return resolveCasterMoveContext(
-      this.state,
-      pokemon,
-      move,
-      this.effectiveTypesOf(pokemon),
-      this.abilityRegistry ?? undefined,
-    ).resolvedMove.type;
   }
 
   /** Protéen (protean), not triggered yet: the next move gives its type to the holder. */
@@ -1122,14 +1111,22 @@ export class BattleEngine {
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
-    // Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Ball'Météo, Pouls
-    // Terrain and Jugement keep the type they pick themselves.
-    const picksOwnType =
-      swapped.weatherBoostedType === true ||
-      swapped.fieldTerrainBoostedType === true ||
-      swapped.typeFromHeldPlate === true;
+    // Ball'Météo and Pouls Terrain: the type counts from here on (immunities, talents, tile bonus).
+    // Their power is still raised at hit time, with the rest of the caster's context.
+    if (swapped.weatherBoostedType === true || swapped.fieldTerrainBoostedType === true) {
+      const { type } = resolveCasterMoveContext(
+        this.state,
+        pokemon,
+        retargeted,
+        casterTypes,
+        this.abilityRegistry ?? undefined,
+      ).resolvedMove;
+      return { ...retargeted, type };
+    }
+    // Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Jugement keeps
+    // the type it picks itself, like the two above.
     if (
-      !picksOwnType &&
+      swapped.typeFromHeldPlate !== true &&
       this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true
     ) {
       return {
@@ -2271,9 +2268,6 @@ export class BattleEngine {
     }
 
     const didMorph = effectiveMove.id !== move.id;
-    // Pouls Terrain and Ball'Météo take their type at hit time, in handle-damage; resolved here too
-    // for the "becomes type X" log event and Protéen.
-    const resolvedType = this.resolvedMoveTypeFor(pokemon, effectiveMove);
     const moveStarted: BattleEvent = {
       type: BattleEventType.MoveStarted,
       attackerId: pokemon.id,
@@ -2282,8 +2276,9 @@ export class BattleEngine {
       targetPosition: { ...targetPosition },
       affectedTiles: affectedTiles.map((tile) => ({ ...tile })),
       ...(didMorph ? { resolvedMoveId: effectiveMove.id } : {}),
-      ...(effectiveMove.fieldTerrainBoostedType === true && resolvedType !== effectiveMove.type
-        ? { resolvedType }
+      ...(effectiveMove.fieldTerrainBoostedType === true &&
+      effectiveMove.type !== this.moveRegistry.get(effectiveMove.id)?.type
+        ? { resolvedType: effectiveMove.type }
         : {}),
     };
     this.emit(moveStarted);
@@ -2294,7 +2289,7 @@ export class BattleEngine {
     const protean = this.abilityRegistry?.getForPokemon(pokemon);
     if (protean !== undefined && this.isAboutToAdoptMoveType(pokemon)) {
       const currentTypes = this.effectiveTypesOf(pokemon);
-      if (currentTypes.length !== 1 || currentTypes[0] !== resolvedType) {
+      if (currentTypes.length !== 1 || currentTypes[0] !== effectiveMove.type) {
         pokemon.abilityFirstTriggered = true;
         const proteanEvents: BattleEvent[] = [
           {
@@ -2303,7 +2298,7 @@ export class BattleEngine {
             abilityId: protean.id,
             targetIds: [pokemon.id],
           },
-          ...applyTypeOverride(pokemon, [resolvedType], TypeChangeReason.Ability),
+          ...applyTypeOverride(pokemon, [effectiveMove.type], TypeChangeReason.Ability),
         ];
         for (const event of proteanEvents) {
           this.emit(event);
@@ -3938,59 +3933,9 @@ export class BattleEngine {
       return;
     }
 
-    const activePokemon = this.state.pokemon.get(pokemonId);
-    if (activePokemon && activePokemon.currentHp > 0) {
-      // Zone Magique (magic-room): a holder inside the zone has its end-of-turn item effects (Restes
-      // regen, terrain seeds…) suppressed while it stands inside.
-      const item = effectiveHeldItem(this.state, activePokemon, this.itemRegistry);
-      // Tension (unnerve): a living enemy with Tension blocks end-of-turn berry consumption.
-      const berryBlocked =
-        item?.isBerry === true && areBerriesSuppressed(this.state, activePokemon);
-      if (item?.onEndTurn && !berryBlocked) {
-        const selfTypes = this.effectiveTypesOf(activePokemon);
-        const itemEvents = item.onEndTurn({
-          pokemon: activePokemon,
-          state: this.state,
-          selfTypes,
-        });
-        for (const event of itemEvents) {
-          this.emit(event);
-          events.push(event);
-        }
-        if (activePokemon.currentHp <= 0) {
-          const koEvent: BattleEvent = {
-            type: BattleEventType.PokemonKo,
-            pokemonId: activePokemon.id,
-            countdownStart: 0,
-          };
-          this.emit(koEvent);
-          events.push(koEvent);
-          this.handleKo(activePokemon.id, events);
-        }
-      }
-
-      const ability = this.abilityRegistry?.getForPokemon(activePokemon);
-      if (ability?.onEndTurn && activePokemon.currentHp > 0) {
-        const abilityEvents = ability.onEndTurn({
-          self: activePokemon,
-          state: this.state,
-          random: this.random,
-          weather: this.getEffectiveWeather(),
-        });
-        for (const event of abilityEvents) {
-          this.emit(event);
-          events.push(event);
-        }
-        // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
-        for (const event of abilityEvents) {
-          if (event.type === BattleEventType.PokemonKo) {
-            this.handleKo(event.pokemonId, events);
-            if (this.battleOver) {
-              return;
-            }
-          }
-        }
-      }
+    this.runEndTurnHooks(pokemonId, events);
+    if (this.battleOver) {
+      return;
     }
 
     if (endTurnResult.pokemonFainted) {
@@ -4007,6 +3952,64 @@ export class BattleEngine {
     if (!this.battleOver) {
       this.payCtActionCost(pokemonId, events);
       this.advanceTurn(events);
+    }
+  }
+
+  /** Held item, then ability, at the end of a turn, whether it was played or skipped (sleep, flinch). */
+  private runEndTurnHooks(pokemonId: string, events: BattleEvent[]): void {
+    const activePokemon = this.state.pokemon.get(pokemonId);
+    if (activePokemon === undefined || activePokemon.currentHp <= 0) {
+      return;
+    }
+    // Zone Magique (magic-room): a holder inside the zone has its end-of-turn item effects (Restes
+    // regen, terrain seeds…) suppressed while it stands inside.
+    const item = effectiveHeldItem(this.state, activePokemon, this.itemRegistry);
+    // Tension (unnerve): a living enemy with Tension blocks end-of-turn berry consumption.
+    const berryBlocked = item?.isBerry === true && areBerriesSuppressed(this.state, activePokemon);
+    if (item?.onEndTurn && !berryBlocked) {
+      const selfTypes = this.effectiveTypesOf(activePokemon);
+      const itemEvents = item.onEndTurn({
+        pokemon: activePokemon,
+        state: this.state,
+        selfTypes,
+      });
+      for (const event of itemEvents) {
+        this.emit(event);
+        events.push(event);
+      }
+      if (activePokemon.currentHp <= 0) {
+        const koEvent: BattleEvent = {
+          type: BattleEventType.PokemonKo,
+          pokemonId: activePokemon.id,
+          countdownStart: 0,
+        };
+        this.emit(koEvent);
+        events.push(koEvent);
+        this.handleKo(activePokemon.id, events);
+      }
+    }
+
+    const ability = this.abilityRegistry?.getForPokemon(activePokemon);
+    if (ability?.onEndTurn && activePokemon.currentHp > 0) {
+      const abilityEvents = ability.onEndTurn({
+        self: activePokemon,
+        state: this.state,
+        random: this.random,
+        weather: this.getEffectiveWeather(),
+      });
+      for (const event of abilityEvents) {
+        this.emit(event);
+        events.push(event);
+      }
+      // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
+      for (const event of abilityEvents) {
+        if (event.type === BattleEventType.PokemonKo) {
+          this.handleKo(event.pokemonId, events);
+          if (this.battleOver) {
+            return;
+          }
+        }
+      }
     }
   }
 
@@ -4747,6 +4750,7 @@ export class BattleEngine {
           this.emit(event);
           events.push(event);
         }
+        this.refreshFormsIfWeatherCleared(endTurnResult.events, events);
         if (endTurnResult.pokemonFainted) {
           for (const event of endTurnResult.events) {
             if (event.type === BattleEventType.PokemonKo) {
@@ -4758,29 +4762,9 @@ export class BattleEngine {
           }
         }
 
-        const skipPokemonCt = this.state.pokemon.get(nextPokemonId);
-        if (skipPokemonCt && skipPokemonCt.currentHp > 0) {
-          const skipAbilityCt = this.abilityRegistry?.getForPokemon(skipPokemonCt);
-          if (skipAbilityCt?.onEndTurn) {
-            const abilityEvents = skipAbilityCt.onEndTurn({
-              self: skipPokemonCt,
-              state: this.state,
-              random: this.random,
-              weather: this.getEffectiveWeather(),
-            });
-            for (const event of abilityEvents) {
-              this.emit(event);
-              events.push(event);
-            }
-            for (const event of abilityEvents) {
-              if (event.type === BattleEventType.PokemonKo) {
-                this.handleKo(event.pokemonId, events);
-                if (this.battleOver) {
-                  return;
-                }
-              }
-            }
-          }
+        this.runEndTurnHooks(nextPokemonId, events);
+        if (this.battleOver) {
+          return;
         }
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
@@ -5131,7 +5115,7 @@ export class BattleEngine {
   }
 
   private applyChoiceLock(pokemon: PokemonInstance, moveId: string): void {
-    if (pokemon.lockedMoveId !== undefined) {
+    if (pokemon.lockedMoveId !== undefined || pokemon.currentHp <= 0) {
       return;
     }
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);

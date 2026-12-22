@@ -3,6 +3,7 @@ import { ActionKind } from "../enums/action-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
+import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
 import { CASTER_TILE, damageTo, endActiveTurn, FOE_TILE, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -32,6 +33,40 @@ describe("damage forecast from a tile the attacker could walk to", () => {
       engine.estimateDamage("caster", "thunder-shock", "foe", undefined, tile)?.max ?? 0;
 
     expect(from(inZone)).toBeGreaterThan(from(CASTER_TILE));
+  });
+});
+
+describe("Don Floral (flower-gift)", () => {
+  it("still boosts its holder in the forecast from a far tile", () => {
+    const farTile = { x: 5, y: 2 };
+    const maxFrom = (caster: Partial<PokemonInstance>) => {
+      const { engine, state } = setupMove("seed-bomb", { caster });
+      state.weather = Weather.Sun;
+      state.weatherTurnsRemaining = 5;
+      return engine.estimateDamage("caster", "seed-bomb", "foe", undefined, farTile)?.max ?? 0;
+    };
+
+    expect(maxFrom({ abilityId: "flower-gift" })).toBeGreaterThan(maxFrom({}) * 1.4);
+  });
+});
+
+describe("Ball'Météo (weather-ball) under sun", () => {
+  it("hits a Ghost type, as announced", () => {
+    const { engine, state } = setupMove("weather-ball", {
+      foe: { typeOverride: [PokemonType.Ghost] },
+    });
+    state.weather = Weather.Sun;
+    state.weatherTurnsRemaining = 5;
+    const forecast = engine.estimateDamage("caster", "weather-ball", "foe");
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "weather-ball",
+      targetPosition: FOE_TILE,
+    });
+
+    expect(forecast?.min).toBeGreaterThan(0);
+    expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(forecast?.min ?? 0);
   });
 });
 
@@ -81,5 +116,18 @@ describe("Météo (forecast) when the weather runs out", () => {
 
     expect(state.weather).toBe(Weather.None);
     expect(foe?.typeOverride).not.toEqual([PokemonType.Water]);
+  });
+  it("drops it too when the weather's setter sleeps through its turn", () => {
+    const { engine, state } = setupMove("tackle", {
+      caster: { abilityId: "forecast", typeOverride: [PokemonType.Water] },
+      foe: { statusEffects: [{ type: StatusType.Asleep, remainingTurns: 3 }] },
+    });
+    state.weather = Weather.Rain;
+    state.weatherTurnsRemaining = 1;
+    state.weatherSetterPokemonId = "foe";
+    endActiveTurn(engine);
+
+    expect(state.weather).toBe(Weather.None);
+    expect(state.pokemon.get("caster")?.typeOverride).not.toEqual([PokemonType.Water]);
   });
 });

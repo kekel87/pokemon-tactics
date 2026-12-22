@@ -11,6 +11,9 @@ import { removeEntryHazardsNear } from "../entry-hazard-system";
  * EntryHazardRemoved (no-op → no event).
  */
 export function handleRemoveEntryHazards(context: EffectContext): BattleEvent[] {
+  if (context.attacker.currentHp <= 0) {
+    return [];
+  }
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.RemoveEntryHazards }>;
   const removed = removeEntryHazardsNear(context.state, context.attacker.position, effect.radius);
   if (removed.length === 0) {

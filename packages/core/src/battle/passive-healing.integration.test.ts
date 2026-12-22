@@ -106,6 +106,17 @@ describe("retaliation items on the hit that knocks their holder out", () => {
     expect(caster.statStages[StatName.Attack]).toBe(0);
   });
 
+  it("an attacker it knocks out eats no berry with Picore", () => {
+    const { caster, foe } = playMove("pluck", {
+      caster: { currentHp: 10 },
+      foe: { abilityId: "rough-skin", heldItemId: HeldItemId.LumBerry },
+      ally: {},
+    });
+
+    expect(caster.currentHp).toBe(0);
+    expect(foe.heldItemId).toBe(HeldItemId.LumBerry);
+  });
+
   it("a Baie Sitrus doesn't bring its holder back", () => {
     const { foe } = playMove("tackle", {
       foe: { currentHp: 1, heldItemId: HeldItemId.SitrusBerry },
@@ -125,5 +136,23 @@ describe("Brise Moule (mold-breaker) and weight", () => {
 
     expect(power("torrent", abilityId)).not.toBe(power("torrent"));
     expect(power("mold-breaker", abilityId)).toBe(power("mold-breaker"));
+  });
+});
+
+describe("a turn slept through", () => {
+  it.each([
+    ["Restes", HeldItemId.Leftovers],
+    ["Baie Sitrus", HeldItemId.SitrusBerry],
+  ])("still ends with %s", (_label, heldItemId) => {
+    const { engine, state } = setupMove("tackle", {
+      foe: {
+        currentHp: 100,
+        heldItemId,
+        statusEffects: [{ type: StatusType.Asleep, remainingTurns: 3 }],
+      },
+    });
+    endActiveTurn(engine);
+
+    expect(state.pokemon.get("foe")?.currentHp).toBeGreaterThan(100);
   });
 });

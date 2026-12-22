@@ -16,7 +16,9 @@ function isUnderFlowerGift(state: BattleState, pokemon: PokemonInstance): boolea
       holder.playerId === pokemon.playerId &&
       holder.currentHp > 0 &&
       effectiveAbilityId(holder) === "flower-gift" &&
-      manhattanDistance(holder.position, pokemon.position) <= FLOWER_GIFT_RADIUS
+      // Same id: a forecast evaluates the holder from a tile it hasn't reached yet.
+      (holder.id === pokemon.id ||
+        manhattanDistance(holder.position, pokemon.position) <= FLOWER_GIFT_RADIUS)
     ) {
       return true;
     }

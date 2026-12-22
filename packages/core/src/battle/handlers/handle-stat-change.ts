@@ -68,7 +68,7 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
   const affectedPokemon =
     effect.radius === undefined
       ? effect.target === EffectTarget.Self
-        ? [context.attacker]
+        ? [context.attacker].filter((attacker) => attacker.currentHp > 0)
         : context.targets
       : resolveRadiusAllies(context, effect.radius, effect.abilityGate);
   for (const pokemon of affectedPokemon) {

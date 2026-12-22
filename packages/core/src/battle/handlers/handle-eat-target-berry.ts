@@ -11,6 +11,10 @@ import { guardTargetItemManip } from "./item-manip-guard";
  * Substitute and Glu (sticky-hold).
  */
 export function handleEatTargetBerry(context: EffectContext): BattleEvent[] {
+  // Knocked out by the target's retaliation: nobody left to eat, the target keeps its berry.
+  if (context.attacker.currentHp <= 0) {
+    return [];
+  }
   const events: BattleEvent[] = [];
   for (const target of context.targets) {
     const guard = guardTargetItemManip(context.attacker, target, context.abilityRegistry);
