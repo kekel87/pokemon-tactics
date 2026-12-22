@@ -21,4 +21,6 @@ export interface MoveFlags {
   heal?: boolean;
   /** Never picked by Assistance (assist). */
   noassist?: boolean;
+  /** Thaws a frozen target it wounds, whatever its type (Ébullition, Sable Ardent). */
+  defrost?: boolean;
 }

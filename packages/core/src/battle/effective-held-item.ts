@@ -26,7 +26,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
  * - Berry *manipulation* moves (canon: Zone Magique nullifies effects but the berry is still
  *   physically there, so the move still works): Calcination burning the target's berry
  *   (`handle-burn-target-item.ts`) and Picore/Piqûre eating the enemy berry
- *   (`handle-eat-target-berry.ts`). Human decision 2026-07-24.
+ *   (`eat-berry-from-hit.ts`). Human decision 2026-07-24.
  */
 export function effectiveHeldItem(
   state: BattleState,

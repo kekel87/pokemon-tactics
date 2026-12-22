@@ -24,6 +24,7 @@ import { resolveDamageContext } from "../damage-context";
 import { checkDefense, checkWideGuardCover } from "../defense-check";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
+import { eatBerryFromHit } from "../eat-berry-from-hit";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
@@ -34,6 +35,7 @@ import { friendGuardMultiplier } from "../friend-guard-system";
 import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 import { consumeHeldItem } from "../held-item-transfer";
 import { inflictRecoil } from "../inflict-recoil";
+import { tryMentalHerbCure } from "../mental-herb";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
 import { plusMultiplier } from "../plus-system";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
@@ -459,6 +461,10 @@ function dealSingleHit(
   }
 
   events.push(...drainFromHit(context, target, hpLost));
+  const heldBeforeTheft = target.heldItemId;
+  events.push(...eatBerryFromHit(context, target));
+  // A berry just eaten by the attacker neither heals nor strikes back.
+  const reactingItem = target.heldItemId === heldBeforeTheft ? targetItem : undefined;
 
   // Frénésie (rage): Attack +1 on every hit taken.
   if (
@@ -514,6 +520,23 @@ function dealSingleHit(
       attackerIgnoresIndirectDamage,
     });
     events.push(...abilityEvents);
+    // Joli Sourire, then Nœud Destin sending it back: each infatuated holder may use its Herbe Mentale.
+    for (const event of abilityEvents) {
+      const infatuated =
+        event.type === BattleEventType.StatusApplied && event.status === StatusType.Infatuated
+          ? context.state.pokemon.get(event.targetId)
+          : undefined;
+      if (infatuated !== undefined) {
+        events.push(
+          ...tryMentalHerbCure(
+            context.state,
+            infatuated,
+            StatusType.Infatuated,
+            context.itemRegistry,
+          ),
+        );
+      }
+    }
   }
 
   if (actualDamage > 0 && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
@@ -532,15 +555,15 @@ function dealSingleHit(
 
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =
-    targetItem?.isBerry === true && areBerriesSuppressed(context.state, target);
+    reactingItem?.isBerry === true && areBerriesSuppressed(context.state, target);
   const survivedHit = target.currentHp > 0;
   if (
     actualDamage > 0 &&
-    (survivedHit || targetItem?.retaliatesWhenKnockedOut === true) &&
-    targetItem?.onAfterDamageReceived &&
+    (survivedHit || reactingItem?.retaliatesWhenKnockedOut === true) &&
+    reactingItem?.onAfterDamageReceived &&
     !berrySuppressed
   ) {
-    const result = targetItem.onAfterDamageReceived({
+    const result = reactingItem.onAfterDamageReceived({
       target,
       attacker: context.attacker,
       move: context.move,
@@ -552,7 +575,7 @@ function dealSingleHit(
     });
     events.push(...result.events);
     if (result.consumeItem) {
-      consumeHeldItem(target, { isBerry: targetItem.isBerry });
+      consumeHeldItem(target, { isBerry: reactingItem.isBerry });
     }
     if (survivedHit && target.currentHp <= 0) {
       events.push({
@@ -566,13 +589,13 @@ function dealSingleHit(
   // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
   // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
   // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  if (actualDamage > 0 && (targetItem?.ejectsHolderOnHit || targetItem?.ejectsAttackerOnHit)) {
+  if (actualDamage > 0 && (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)) {
     const grid = new Grid(
       context.state.grid[0]?.length ?? 0,
       context.state.grid.length,
       context.state.grid,
     );
-    const ejectsAttacker = targetItem.ejectsAttackerOnHit === true;
+    const ejectsAttacker = reactingItem.ejectsAttackerOnHit === true;
     const teleportee = ejectsAttacker ? context.attacker : target;
     const teleporteeTypes = ejectsAttacker ? context.attackerTypes : defenderTypes;
     const threat = ejectsAttacker ? target.position : context.attacker.position;
@@ -586,7 +609,7 @@ function dealSingleHit(
     } else if (teleportee.currentHp > 0) {
       const teleportEvent = ejectToSpawn(context.state, grid, teleportee, teleporteeTypes, threat);
       if (teleportEvent !== null) {
-        const itemId = targetItem.id;
+        const itemId = reactingItem.id;
         events.push({
           type: BattleEventType.HeldItemActivated,
           pokemonId: target.id,

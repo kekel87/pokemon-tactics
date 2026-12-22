@@ -448,7 +448,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 | Paralysie | -50% initiative + **12.5% proc** bloque Move et Dash | Permanent |
 | Poison | Dégâts 1/8 HP max/tour | Permanent |
 | **Poison grave** | Dégâts croissants : `toxicCounter/16` HP max/tour (1/16→15/16, cap 15) | Permanent |
-| Gel | Ne peut pas agir, **25% chance de dégel/tour**, **max 3 tours** | 1-3 tours |
+| Gel | Ne peut pas agir, **25% chance de dégel/tour**, **max 3 tours** ; une attaque Feu qui le blesse, Ébullition, Jet de Vapeur, Sable Ardent, Hydrovapeur ou Mortier Matcha le dégèle | 1-3 tours |
 | Sommeil | Ne peut pas agir, se réveille après **sample([2, 3, 3])** (≈ 2-3 tours) | 2-3 tours |
 
 > Valeurs **Pokemon Champions** (décisions #263–264). `StatusRules` injecté dans `BattleEngine` ; `DEFAULT_STATUS_RULES` = Champions.
@@ -918,7 +918,7 @@ Quand deux Pokemon posent des météos différentes au même round, la règle "l
 
 ### Gel et Soleil
 
-Le statut Gel ne peut pas être appliqué sous `Sun`. Si un Pokemon déjà gelé subit le Soleil, le gel se dissipe (compatibilité Showdown).
+Le statut Gel ne peut pas être appliqué sous `Sun`. Un Pokemon déjà gelé le reste (compatibilité Showdown).
 
 ### Cloud Nine / Ciel Gris
 

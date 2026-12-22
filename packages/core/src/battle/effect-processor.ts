@@ -43,7 +43,6 @@ import { handleDamage } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
 import { handleDisable } from "./handlers/handle-disable";
 import { handleEatOwnBerry } from "./handlers/handle-eat-own-berry";
-import { handleEatTargetBerry } from "./handlers/handle-eat-target-berry";
 import { handleEncore } from "./handlers/handle-encore";
 import { handleEndeavor } from "./handlers/handle-endeavor";
 import { handleFinalGambit } from "./handlers/handle-final-gambit";
@@ -113,6 +112,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
+import { thawWounded } from "./thaw";
 import { enumerateZoneTiles } from "./zone-tiles";
 
 interface ProcessContext {
@@ -195,7 +195,6 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.StealItem, handleStealItem);
   registry.register(EffectKind.SwapItems, handleSwapItems);
   registry.register(EffectKind.FlingItem, handleFlingItem);
-  registry.register(EffectKind.EatTargetBerry, handleEatTargetBerry);
   registry.register(EffectKind.BurnTargetItem, handleBurnTargetItem);
   registry.register(EffectKind.RecycleItem, handleRecycleItem);
   registry.register(EffectKind.ConvertSelfType, handleConvertSelfType);
@@ -467,6 +466,8 @@ export function processEffects(
     };
     events.push(...effectRegistry.process(effectContext));
   }
+
+  events.push(...thawWounded(context.move, nonImmuneTargets, shared.woundedPokemonIds));
 
   if (shared.loweredPokemonIds && context.itemRegistry) {
     for (const pokemonId of shared.loweredPokemonIds) {

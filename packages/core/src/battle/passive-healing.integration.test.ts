@@ -106,7 +106,7 @@ describe("retaliation items on the hit that knocks their holder out", () => {
     expect(caster.statStages[StatName.Attack]).toBe(0);
   });
 
-  it("an attacker it knocks out eats no berry with Picore", () => {
+  it("an attacker it knocks out has already eaten the berry with Picore", () => {
     const { caster, foe } = playMove("pluck", {
       caster: { currentHp: 10 },
       foe: { abilityId: "rough-skin", heldItemId: HeldItemId.LumBerry },
@@ -114,7 +114,7 @@ describe("retaliation items on the hit that knocks their holder out", () => {
     });
 
     expect(caster.currentHp).toBe(0);
-    expect(foe.heldItemId).toBe(HeldItemId.LumBerry);
+    expect(foe.heldItemId).toBeUndefined();
   });
 
   it("a Baie Sitrus doesn't bring its holder back", () => {

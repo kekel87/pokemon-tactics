@@ -1,0 +1,34 @@
+import { BattleEventType } from "../enums/battle-event-type";
+import { EffectKind } from "../enums/effect-kind";
+import type { BattleEvent } from "../types/battle-event";
+import type { PokemonInstance } from "../types/pokemon-instance";
+import { eatBerry } from "./eat-berry";
+import type { EffectContext } from "./effect-handler-registry";
+import { guardTargetItemManip } from "./handlers/item-manip-guard";
+import { removeHeldItem } from "./held-item-transfer";
+
+/**
+ * Picore / Piqûre: the user eats the berry of the target it has just hit, before the target can use
+ * it to heal or retaliate (Showdown order). Blocked by Glu.
+ */
+export function eatBerryFromHit(context: EffectContext, target: PokemonInstance): BattleEvent[] {
+  if (
+    context.attacker.currentHp <= 0 ||
+    !context.move.effects.some((effect) => effect.kind === EffectKind.EatTargetBerry)
+  ) {
+    return [];
+  }
+  const guard = guardTargetItemManip(context.attacker, target, context.abilityRegistry);
+  if (guard.kind !== "ok") {
+    return guard.kind === "blocked" ? [guard.event] : [];
+  }
+  const berry = context.itemRegistry?.getForPokemon(target);
+  if (berry?.isBerry !== true) {
+    return [];
+  }
+  removeHeldItem(target);
+  return [
+    { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: berry.id },
+    ...eatBerry(context.attacker, berry),
+  ];
+}
