@@ -25,7 +25,7 @@
        small. À 21px la largeur doit suivre, sinon les lignes de tags reviennent à la ligne.
        Le chip de type NE suit PAS cette taille : il se dimensionne sur `--type-chip-px`, donc il
        reste identique à celui de l'InfoPanel (demande humaine « tout sauf le type »). */
-    inline-size: calc(300px * var(--ui-scale));
+    inline-size: calc(300px * var(--ui-scale) + 2 * var(--bc-pad-sm) + 2px);
     padding: var(--bc-pad-sm);
     border: 1px solid var(--color-border-surface);
     border-radius: var(--bc-radius-md);
