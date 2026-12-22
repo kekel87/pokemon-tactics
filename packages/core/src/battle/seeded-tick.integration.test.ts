@@ -80,6 +80,21 @@ describe("Vampigraine draining at the end of the turn", () => {
     expect(foe.currentHp).toBe(100);
   });
 
+  it("gives the sower no more than its victim had left", () => {
+    expect(endSeededTurn({ currentHp: 10 }).foe.currentHp).toBe(110);
+  });
+
+  it("hurts the sower instead when the victim has Suintement", () => {
+    const ooze = { abilityId: "liquid-ooze" };
+    expect(endSeededTurn(ooze).foe.currentHp).toBe(50);
+
+    const { foe, events } = endSeededTurn(ooze, { currentHp: 30 });
+    expect(foe.currentHp).toBe(0);
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.PokemonKo, pokemonId: "foe" }),
+    );
+  });
+
   it("withers without draining once the sower has fainted", () => {
     const { caster, events } = endSeededTurn(seededBy("ally"), {}, { currentHp: 0 });
 

@@ -500,7 +500,7 @@ Conséquence : cibler une tile **derrière** un Pokemon qui utilise Abri contour
 
 **Comportement :**
 - **Portée lancer** : 1-3 tiles
-- **Drain** : 1/8 HP max de la cible/tour en EndTurn — soigné au lanceur si encore en vie
+- **Drain** : 1/8 HP max de la cible/tour en EndTurn — soigné au lanceur si encore en vie, jamais plus que les PV perdus ; Suintement le blesse à la place
 - **Immunité** : type Plante
 - **Rupture** : lanceur KO ; Rapid Spin (futur) ; case Feu/lave (futur)
 - Lanceur peut poser Vampigraine sur plusieurs cibles simultanément

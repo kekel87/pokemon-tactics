@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BattleEventType } from "../enums/battle-event-type";
 import { FieldGlobalKind } from "../enums/field-global-kind";
+import { StatusType } from "../enums/status-type";
 import { CASTER_TILE, endActiveTurn, playMove } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -20,6 +21,12 @@ function waitFor(battle: ReturnType<typeof playMove>, type: BattleEventType) {
   return { events, casterTurns };
 }
 
+/** Faints at the end of its own turn, once its move is played. */
+const dyingOfSeed: Partial<PokemonInstance> = {
+  currentHp: 1,
+  volatileStatuses: [{ type: StatusType.Seeded, remainingTurns: -1, sourceId: "foe" }],
+};
+
 const tailwind = (caster: Partial<PokemonInstance> = {}) =>
   playMove("tailwind", { caster, ally: {}, at: { x: 2, y: 1 } });
 
@@ -32,6 +39,14 @@ describe("Vent Arrière duration", () => {
     expect(events).toEqual([{ type: BattleEventType.TailwindEnded, casterId: "caster" }]);
     expect(casterTurns).toBe(5);
     expect(battle.state.tailwind).toBeUndefined();
+  });
+
+  it("still drops when its user has fainted", () => {
+    const battle = tailwind(dyingOfSeed);
+    const { events } = waitFor(battle, BattleEventType.TailwindEnded);
+
+    expect(battle.caster.currentHp).toBe(0);
+    expect(events).toEqual([{ type: BattleEventType.TailwindEnded, casterId: "caster" }]);
   });
 });
 
@@ -52,6 +67,15 @@ describe("field zone duration", () => {
       { type: BattleEventType.FieldGlobalExpired, casterId: "caster", kind },
     ]);
     expect(casterTurns).toBe(5);
+    expect(battle.state.fieldGlobalZones).toEqual([]);
+  });
+
+  it("ends once its user has fainted too", () => {
+    const battle = cast("gravity", dyingOfSeed);
+    const { events } = waitFor(battle, BattleEventType.FieldGlobalExpired);
+
+    expect(battle.caster.currentHp).toBe(0);
+    expect(events).toHaveLength(1);
     expect(battle.state.fieldGlobalZones).toEqual([]);
   });
 

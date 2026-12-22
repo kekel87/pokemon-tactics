@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { AuraKind } from "../enums/aura-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { FieldTerrain } from "../enums/field-terrain";
 import { PlayerId } from "../enums/player-id";
@@ -8,6 +9,7 @@ import { Weather } from "../enums/weather";
 import { endActiveTurn, eventTypes, playMove, setupMove } from "../testing";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { postAura } from "./aura-system";
 import { postFieldTerrain } from "./field-terrain-system";
 
 afterEach(() => {
@@ -44,6 +46,21 @@ describe("who Bâillement can make drowsy", () => {
     const { foe, events } = playMove("yawn", { foe: { abilityId } });
 
     expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+    expect(foe.drowsyTurns).toBeUndefined();
+  });
+
+  it("is stopped by a Clone and by Rune Protect", () => {
+    expect(playMove("yawn", { foe: { substituteHp: 100 } }).foe.drowsyTurns).toBeUndefined();
+
+    const { engine, state } = setupMove("yawn");
+    const foe = monOf(state, "foe");
+    postAura(state, foe, AuraKind.Safeguard);
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "yawn",
+      targetPosition: foe.position,
+    });
     expect(foe.drowsyTurns).toBeUndefined();
   });
 

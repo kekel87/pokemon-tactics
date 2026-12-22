@@ -18,11 +18,20 @@ afterEach(() => {
 const male = { gender: PokemonGender.Male };
 const female = { gender: PokemonGender.Female };
 
+/** Faints at the end of its own turn, once its move is played. */
+const dyingOfSeed: Partial<PokemonInstance> = {
+  currentHp: 1,
+  volatileStatuses: [{ type: StatusType.Seeded, remainingTurns: -1, sourceId: "ally" }],
+};
+
 const infatuationOf = (pokemon: PokemonInstance) =>
   pokemon.volatileStatuses.find((status) => status.type === StatusType.Infatuated);
 
-const attract = (foe: Partial<PokemonInstance> = {}, caster: Partial<PokemonInstance> = {}) =>
-  playMove("attract", { caster: { ...male, ...caster }, foe: { ...female, ...foe } });
+const attract = (
+  foe: Partial<PokemonInstance> = {},
+  caster: Partial<PokemonInstance> = {},
+  ally?: Partial<PokemonInstance>,
+) => playMove("attract", { caster: { ...male, ...caster }, foe: { ...female, ...foe }, ally });
 
 describe("who Attraction can infatuate", () => {
   it.each([
@@ -129,6 +138,17 @@ describe("an infatuated Pokémon starting its turn", () => {
       sourceId: "caster",
     });
     expect(state.activePokemonId).not.toBe("foe");
+  });
+
+  it("is free of it once its source has fainted", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const battle = attract({}, dyingOfSeed, {});
+    endActiveTurn(battle.engine);
+    endActiveTurn(battle.engine);
+
+    expect(battle.caster.currentHp).toBe(0);
+    expect(infatuationOf(battle.foe)).toBeUndefined();
+    expect(battle.state.activePokemonId).toBe("foe");
   });
 
   it("acts normally the other half", () => {

@@ -23,6 +23,17 @@ export function createInfatuationTickHandler(random: RandomFn = () => Math.rando
       return empty;
     }
 
+    const source = state.pokemon.get(infatuated.sourceId);
+    if (source && source.currentHp <= 0) {
+      pokemon.volatileStatuses = pokemon.volatileStatuses.filter((v) => v !== infatuated);
+      const cured: BattleEvent = {
+        type: BattleEventType.StatusRemoved,
+        targetId: pokemonId,
+        status: StatusType.Infatuated,
+      };
+      return { ...empty, events: [cured] };
+    }
+
     const events: BattleEvent[] = [];
     if (random() < 0.5) {
       events.push({

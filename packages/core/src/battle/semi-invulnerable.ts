@@ -1,6 +1,9 @@
 import type { MoveDefinition } from "../types/move-definition";
 import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 
+/** Annule Garde reaches a target in any of these states. */
+export const NO_GUARD_ABILITY_ID = "no-guard";
+
 const VULNERABLE_MOVES_FLYING: ReadonlySet<string> = new Set([
   "thunder",
   "hurricane",
@@ -20,7 +23,7 @@ const VULNERABLE_MOVES_BURROWING: ReadonlySet<string> = new Set([
 
 const VULNERABLE_MOVES_DIVING: ReadonlySet<string> = new Set(["surf", "whirlpool"]);
 
-const DOUBLE_DAMAGE_FLYING: ReadonlySet<string> = new Set(["thunder", "twister", "gust"]);
+const DOUBLE_DAMAGE_FLYING: ReadonlySet<string> = new Set(["twister", "gust"]);
 const DOUBLE_DAMAGE_BURROWING: ReadonlySet<string> = new Set(["earthquake", "magnitude"]);
 const DOUBLE_DAMAGE_DIVING: ReadonlySet<string> = new Set(["surf", "whirlpool"]);
 

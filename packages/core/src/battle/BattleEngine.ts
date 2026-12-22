@@ -170,6 +170,7 @@ import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from ".
 import {
   canMoveHitSemiInvulnerable,
   getSemiInvulnerableDamageMultiplier,
+  NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
@@ -2400,6 +2401,9 @@ export class BattleEngine {
 
       if (
         target.semiInvulnerableState !== undefined &&
+        // Annule Garde, on either side: no attack misses, not even one out of reach.
+        effectiveAbilityId(pokemon) !== NO_GUARD_ABILITY_ID &&
+        effectiveAbilityId(target) !== NO_GUARD_ABILITY_ID &&
         !canMoveHitSemiInvulnerable(effectiveMove, target.semiInvulnerableState)
       ) {
         continue;
@@ -5164,7 +5168,7 @@ export class BattleEngine {
   }
 
   /**
-   * Ghost turn (post-KO setter): count down the weather it set and the field zones it owns, emitting
+   * Ghost turn (post-KO setter): count down the weather, wind and zones it set, emitting
    * the same expiry events the live pipeline would. Auras are never ghosted — they died at KO.
    */
   private tickGhostTurn(pokemonId: string, events: BattleEvent[]): void {
@@ -5190,6 +5194,11 @@ export class BattleEngine {
         type: BattleEventType.DistortionExpired,
         casterId: entry.casterId,
       };
+      this.emit(event);
+      events.push(event);
+    }
+    const { events: expiries } = fieldGlobalDecrementHandler(pokemonId, this.state);
+    for (const event of [...expiries, ...tailwindDecrementHandler(pokemonId, this.state).events]) {
       this.emit(event);
       events.push(event);
     }

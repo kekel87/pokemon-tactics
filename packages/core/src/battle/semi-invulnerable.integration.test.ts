@@ -51,7 +51,17 @@ describe("attacking a semi-invulnerable Pokémon", () => {
     expect(doubled).toBeLessThanOrEqual(normal * 2 + 1);
   });
 
-  it("does not double Ouragan against a flying target", () => {
-    expect(damageOn("hurricane", Flying)).toBe(damageOn("hurricane"));
+  it.each(["hurricane", "thunder"])("does not double %s against a flying target", (moveId) => {
+    expect(damageOn(moveId, Flying)).toBe(damageOn(moveId));
+  });
+
+  it.each(["caster", "foe"])("never misses when the %s has Annule Garde", (holder) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const noGuard = { abilityId: "no-guard" };
+    const { foe } = playMove("tackle", {
+      caster: holder === "caster" ? noGuard : {},
+      foe: { semiInvulnerableState: Flying, ...(holder === "foe" ? noGuard : {}) },
+    });
+    expect(foe.currentHp).toBeLessThan(foe.maxHp);
   });
 });
