@@ -77,6 +77,8 @@ export function syncPokedex(save: AdventureSave): void {
 
 const ADVENTURE_SAVE_VERSION = 1;
 const STORAGE_KEY = "pt-adventure-save";
+/** Copie d'une sauvegarde illisible : la partie suivante écrase l'originale, pas elle. */
+const UNREADABLE_STORAGE_KEY = "pt-adventure-save-unreadable";
 
 const NATURES: readonly Nature[] = Object.values(Nature);
 
@@ -237,24 +239,42 @@ function assertSaveShape(save: AdventureSave): void {
   }
 }
 
-export function loadAdventureSave(): AdventureSave | null {
+function readStored(key: string): string | null {
   try {
-    const text = localStorage.getItem(STORAGE_KEY);
-    return text === null ? null : migrateSave(JSON.parse(text));
+    return localStorage.getItem(key);
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
+    console.error("adventure storage unavailable", error);
+    return null;
+  }
+}
+
+function writeStored(key: string, text: string): void {
+  try {
+    localStorage.setItem(key, text);
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
+    console.error("adventure save failed", error);
+  }
+}
+
+export function loadAdventureSave(): AdventureSave | null {
+  const text = readStored(STORAGE_KEY);
+  if (text === null) {
+    return null;
+  }
+  try {
+    return migrateSave(JSON.parse(text));
   } catch (error) {
     // biome-ignore lint/suspicious/noConsole: une sauvegarde illisible doit laisser une trace
     console.error("adventure save unreadable", error);
+    writeStored(UNREADABLE_STORAGE_KEY, text);
     return null;
   }
 }
 
 export function writeAdventureSave(save: AdventureSave): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
-    console.error("adventure save failed", error);
-  }
+  writeStored(STORAGE_KEY, JSON.stringify(save));
 }
 
 /** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */
@@ -272,6 +292,7 @@ export function importAdventureSave(): Promise<AdventureSave | null> {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "application/json,.json";
+    input.addEventListener("cancel", () => resolve(null));
     input.addEventListener("change", () => {
       const file = input.files?.[0];
       if (file === undefined) {
