@@ -3993,17 +3993,7 @@ export class BattleEngine {
       return;
     }
 
-    if (endTurnResult.pokemonFainted) {
-      for (const event of endTurnResult.events) {
-        if (event.type === BattleEventType.PokemonKo) {
-          this.handleKo(event.pokemonId, events);
-          if (this.battleOver) {
-            return;
-          }
-        }
-      }
-    }
-
+    this.handleEndTurnKos(endTurnResult.events, events);
     if (!this.battleOver) {
       this.payCtActionCost(pokemonId, events);
       this.advanceTurn(events);
@@ -4260,6 +4250,15 @@ export class BattleEngine {
     events.push(event);
   }
 
+  /** The end of a turn can knock out others than its owner: Suintement kills the sower of a seed. */
+  private handleEndTurnKos(endTurnEvents: readonly BattleEvent[], events: BattleEvent[]): void {
+    for (const event of endTurnEvents) {
+      if (event.type === BattleEventType.PokemonKo && !this.battleOver) {
+        this.handleKo(event.pokemonId, events);
+      }
+    }
+  }
+
   private handleKo(pokemonId: string, events: BattleEvent[]): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
@@ -4325,6 +4324,8 @@ export class BattleEngine {
 
     pokemon.activeDefense = null;
     pokemon.chargingMove = undefined;
+    // Hit in mid-air (Annule Garde, Tornade…): a revived mon stands on its tile.
+    pokemon.semiInvulnerableState = undefined;
     pokemon.lockedMoveId = undefined;
     // Reactive-charge family (plan 150): a fresh corpse holds no pending charge reaction.
     pokemon.focusInterrupted = undefined;
@@ -4838,15 +4839,9 @@ export class BattleEngine {
           events.push(event);
         }
         this.refreshFormsIfWeatherCleared(endTurnResult.events, events);
-        if (endTurnResult.pokemonFainted) {
-          for (const event of endTurnResult.events) {
-            if (event.type === BattleEventType.PokemonKo) {
-              this.handleKo(event.pokemonId, events);
-              if (this.battleOver) {
-                return;
-              }
-            }
-          }
+        this.handleEndTurnKos(endTurnResult.events, events);
+        if (this.battleOver) {
+          return;
         }
 
         this.runEndTurnHooks(nextPokemonId, events);

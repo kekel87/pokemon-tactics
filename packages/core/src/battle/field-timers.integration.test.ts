@@ -12,13 +12,16 @@ function waitFor(battle: ReturnType<typeof playMove>, type: BattleEventType) {
   const events: BattleEvent[] = [];
   battle.engine.on(type, (event) => events.push(event));
   let casterTurns = 0;
+  let foeTurns = 0;
   for (let turn = 0; turn < 40 && events.length === 0; turn++) {
     if (battle.state.activePokemonId === "caster") {
       casterTurns++;
+    } else if (battle.state.activePokemonId === "foe") {
+      foeTurns++;
     }
     endActiveTurn(battle.engine);
   }
-  return { events, casterTurns };
+  return { events, casterTurns, foeTurns };
 }
 
 /** Faints at the end of its own turn, once its move is played. */
@@ -43,10 +46,12 @@ describe("Vent Arrière duration", () => {
 
   it("still drops when its user has fainted", () => {
     const battle = tailwind(dyingOfSeed);
-    const { events } = waitFor(battle, BattleEventType.TailwindEnded);
+    const { events, foeTurns } = waitFor(battle, BattleEventType.TailwindEnded);
 
     expect(battle.caster.currentHp).toBe(0);
     expect(events).toEqual([{ type: BattleEventType.TailwindEnded, casterId: "caster" }]);
+    // The wind had four turns left: its user's missed turns still count, once each.
+    expect(foeTurns).toBe(4);
   });
 });
 

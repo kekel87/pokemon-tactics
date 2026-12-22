@@ -308,9 +308,6 @@ const OFFENSIVE_COPY_ABILITIES: ReadonlyMap<string, number> = new Map([
   ["no-guard", 2],
   ["rivalry", 1],
   ["serene-grace", 1],
-  // Handicaps: never copied, and gladly handed over with Échange.
-  ["slow-start", -3],
-  ["truant", -3],
 ]);
 
 /** Valeur de neutralisation d'un talent (0 si inconnu / sans intérêt défensif). O(1). */
@@ -321,7 +318,7 @@ export function abilityNeutralizeValue(abilityId: string | undefined): number {
   return NEUTRALIZE_WORTHY_ABILITIES.get(abilityId) ?? 0;
 }
 
-/** Valeur de copie d'un talent sur un attaquant (0 si battle-start-only / inconnu, négative pour un handicap). O(1). */
+/** Valeur de copie d'un talent sur un attaquant (0 si battle-start-only / inconnu). O(1). */
 export function abilityCopyValue(abilityId: string | undefined): number {
   if (abilityId === undefined) {
     return 0;

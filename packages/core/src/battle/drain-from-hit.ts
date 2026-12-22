@@ -30,6 +30,10 @@ export function drainFromHit(
     ?.onDrainAttempt?.({ self: target, attacker: pokemon, drainAmount });
   if (drainResult?.redirect) {
     const events: BattleEvent[] = [...drainResult.events];
+    // Garde Magik (magic-guard) shields the drainer from the backlash.
+    if (context.abilityRegistry?.getForPokemon(pokemon)?.blocksIndirectDamage) {
+      return events;
+    }
     pokemon.currentHp = Math.max(0, pokemon.currentHp - drainAmount);
     events.push({
       type: BattleEventType.DamageDealt,

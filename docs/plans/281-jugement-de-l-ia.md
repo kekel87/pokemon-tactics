@@ -4,9 +4,10 @@ Statut : codé, recette à faire. Branche `tests-ia`, partie de `ecarts-de-regle
 
 ## Ce que tu verras à l'écran
 
-- L'IA ne se sacrifie plus avec Vœu Soin quand elle est en pleine forme, pour soigner un allié à moitié blessé.
-- Avec Échange et Imitation, elle vise aussi Coloforce, Force Pure, Turbo, Impudence, Incisif et Annule Garde. Elle ne
-  prend plus un handicap (Absentéisme, Début Calme) et s'en débarrasse volontiers avec Échange.
+- L'IA ne se sacrifie plus avec Vœu Soin quand elle est en pleine forme, ni pour soigner ni pour ressusciter un allié :
+  au-dessus de 80 % de ses PV, elle vaut plus que l'allié rendu à moitié. Menacée de K.O., elle le joue.
+- Avec Échange et Imitation, elle vise aussi Coloforce, Force Pure, Turbo, Impudence, Incisif et Annule Garde.
+- Elle ne gaspille plus Bâillement, Hypnose ou Cage Éclair sur un Clone ou sous Rune Protect.
 - Avec Suc Digestif et Soucigraine, elle vise aussi Coloforce, Garde Mystik, Multiécaille, Solide Roc et les talents qui
   absorbent un type.
 

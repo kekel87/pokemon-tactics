@@ -1,4 +1,4 @@
-import { isWithinAuraRadius } from "../battle/aura-system";
+import { isProtectedFromStatus, isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
@@ -16,6 +16,7 @@ import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { ohkoAccuracy } from "../battle/ohko";
 import { clampStages } from "../battle/stat-modifier";
+import { shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -313,7 +314,7 @@ function scoreUseMove(
 
   // Bâillement (yawn, plan 154) : sommeil différé sur un ennemi.
   if (move.effects.some((effect) => effect.kind === EffectKind.Yawn)) {
-    return scoreYawn(action, currentPokemon, enemies, engine, weights);
+    return scoreYawn(action, currentPokemon, enemies, move, state, engine, weights);
   }
 
   // Acupression (acupressure, plan 154) : +2 stat aléatoire self/allié — intercepter AVANT le routage
@@ -653,7 +654,11 @@ function scoreUseMove(
   } else if (isFlinchApplication) {
     // Bluff (fake-out, plan 150) : le flinch ne vaut que s'il prive la menace n°1 de son tour.
     score += scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
-  } else if (hasStatus) {
+  } else if (
+    hasStatus &&
+    (targetsHit.length === 0 ||
+      targetsHit.some((target) => !isStatusBlocked(currentPokemon, target, move, state)))
+  ) {
     score += weights.statChanges;
   }
 
@@ -2105,6 +2110,34 @@ function scoreAbilityManip(
   );
 }
 
+/** A Clone or Rune Protect, both in plain sight, stops every status `move` would inflict. */
+function isStatusBlocked(
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  state: BattleState | undefined,
+): boolean {
+  if (shouldSubstituteBlock(caster, target, move)) {
+    return true;
+  }
+  if (state === undefined) {
+    return false;
+  }
+  const statuses = move.effects.flatMap((effect) => {
+    if (effect.kind === EffectKind.Yawn) {
+      return [StatusType.Asleep];
+    }
+    if (effect.kind !== EffectKind.Status) {
+      return [];
+    }
+    return "statuses" in effect ? effect.statuses : [effect.status];
+  });
+  return (
+    statuses.length > 0 &&
+    statuses.every((status) => isProtectedFromStatus(state, caster, target, status).protected)
+  );
+}
+
 /**
  * Bâillement (yawn, plan 154) : sommeil différé. Garde-fou (cible déjà endormie/statutée/somnolente),
  * puis fort contre la menace n°1, faible sur une cible à bas PV (autant la tuer).
@@ -2113,6 +2146,8 @@ function scoreYawn(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  state: BattleState | undefined,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
@@ -2121,6 +2156,9 @@ function scoreYawn(
     return -1;
   }
   if (target.drowsyTurns !== undefined && target.drowsyTurns > 0) {
+    return -1;
+  }
+  if (isStatusBlocked(caster, target, move, state)) {
     return -1;
   }
   if (target.statusEffects.length > 0) {

@@ -138,7 +138,7 @@ const JUDGMENTS: Judgment[] = [
   },
   {
     moveId: "gastro-acid",
-    worthIt: { foe: { abilityId: "sturdy" } },
+    worthIt: { foe: { abilityId: "huge-power" } },
     pointless: { "without an ability to erase": { foe: { abilityId: undefined } } },
   },
   {
@@ -147,6 +147,7 @@ const JUDGMENTS: Judgment[] = [
     pointless: {
       "on a foe with a status": { foe: status(StatusType.Burned) },
       "on a drowsy foe": { foe: { drowsyTurns: 1 } },
+      "on a Clone": { foe: { substituteHp: 100 } },
     },
   },
   {
@@ -167,7 +168,13 @@ const JUDGMENTS: Judgment[] = [
     pointless: {
       "by a healthy user": { ally: { currentHp: 200 } },
       "for a healthy ally": { caster: dying, foe: attacker, ally: {} },
+      "by a healthy user, to revive": { ally: { currentHp: 0 } },
     },
+  },
+  {
+    moveId: "hypnosis",
+    worthIt: {},
+    pointless: { "on a Clone": { foe: { substituteHp: 100 } } },
   },
   {
     moveId: "memento",
@@ -225,10 +232,7 @@ const JUDGMENTS: Judgment[] = [
   {
     moveId: "skill-swap",
     worthIt: { foe: { abilityId: "huge-power" } },
-    pointless: {
-      "to give away its own": { caster: { abilityId: "huge-power" } },
-      "for a handicap": { foe: { abilityId: "truant" } },
-    },
+    pointless: { "to give away its own": { caster: { abilityId: "huge-power" } } },
   },
   {
     moveId: "role-play",
@@ -285,6 +289,11 @@ describe("the AI on attacks whose worth depends on the moment", () => {
   it("grounds a flying foe with Anti-Air rather than a grounded one", () => {
     const flying = score("smack-down", { foe: { abilityId: "levitate" } });
     expect(flying).toBeGreaterThan(score("smack-down", {}));
+  });
+
+  it("revives an ally with Vœu Soin when about to faint", () => {
+    const situation = { caster: dying, foe: attacker, ally: { currentHp: 0 } };
+    expect(score("healing-wish", situation, ALLY_TILE)).toBeGreaterThan(0);
   });
 
   it("drives away a boosted foe first", () => {

@@ -25,7 +25,11 @@ function endSeededTurn(
     ally,
   });
   const events: BattleEvent[] = [];
-  for (const type of [BattleEventType.PokemonKo, BattleEventType.StatusRemoved]) {
+  for (const type of [
+    BattleEventType.PokemonKo,
+    BattleEventType.StatusRemoved,
+    BattleEventType.BattleEnded,
+  ]) {
     battle.engine.on(type, (event) => events.push(event));
   }
   endActiveTurn(battle.engine);
@@ -88,11 +92,18 @@ describe("Vampigraine draining at the end of the turn", () => {
     const ooze = { abilityId: "liquid-ooze" };
     expect(endSeededTurn(ooze).foe.currentHp).toBe(50);
 
-    const { foe, events } = endSeededTurn(ooze, { currentHp: 30 });
+    expect(endSeededTurn({ ...ooze }, { abilityId: "magic-guard" }).foe.currentHp).toBe(100);
+  });
+
+  it("ends the battle when Suintement knocks out the last foe", () => {
+    const { foe, events } = endSeededTurn({ abilityId: "liquid-ooze" }, { currentHp: 30 });
+
     expect(foe.currentHp).toBe(0);
-    expect(events).toContainEqual(
-      expect.objectContaining({ type: BattleEventType.PokemonKo, pokemonId: "foe" }),
-    );
+    expect(events.map((event) => event.type)).toEqual([
+      BattleEventType.PokemonKo,
+      BattleEventType.StatusRemoved,
+      BattleEventType.BattleEnded,
+    ]);
   });
 
   it("withers without draining once the sower has fainted", () => {

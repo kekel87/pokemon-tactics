@@ -8,6 +8,7 @@ Statut : codé, recette à faire. Branche `tests-manquants`, partie de `tests-ia
   elles restaient jusqu'à la fin du combat.
 - Bâillement est arrêté par un Clone et par Rune Protect.
 - Vampigraine sur un porteur de Suintement blesse celui qui l'a posée, et ne lui rend jamais plus que les PV perdus.
+  Garde Magik protège de Suintement.
 - Un Pokémon amoureux d'un adversaire K.O. ne perd plus son tour.
 - Fatal-Foudre touche une cible en vol sans doubler ses dégâts (seuls Tornade et Ouragan doublent).
 - Annule Garde touche aussi une cible en vol, sous terre, sous l'eau ou disparue.

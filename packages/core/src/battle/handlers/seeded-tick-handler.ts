@@ -63,12 +63,16 @@ export function seededTickHandler(
       targetId: pokemonId,
       amount: drainAmount,
       effectiveness: 1,
-      ...(source && source.currentHp > 0 && !isHealBlocked(source) ? { drainedBy: source.id } : {}),
+      ...(source && !backlash?.redirect && !isHealBlocked(source) ? { drainedBy: source.id } : {}),
     });
 
     if (source && backlash?.redirect) {
+      events.push(...backlash.events);
+      if (abilityRegistry?.getForPokemon(source)?.blocksIndirectDamage) {
+        continue;
+      }
       source.currentHp = Math.max(0, source.currentHp - drainAmount);
-      events.push(...backlash.events, {
+      events.push({
         type: BattleEventType.DamageDealt,
         targetId: source.id,
         amount: drainAmount,
