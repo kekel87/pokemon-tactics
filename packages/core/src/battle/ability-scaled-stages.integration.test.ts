@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { BattleEventType } from "../enums/battle-event-type";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
-import { CASTER_TILE, playMove, setupMove } from "../testing";
+import { CASTER_TILE, endActiveTurn, playMove, setupMove, volatile } from "../testing";
+import { effectiveBaseSpeed } from "./effective-base-speed";
+import { computeMovement } from "./stat-modifier";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0);
@@ -48,6 +53,28 @@ describe("a holder's own stat moves", () => {
   });
 
   it.each([
+    ["contrary", -1],
+    ["simple", 2],
+  ])("Stockage, Frénésie, Vulné-Assurance and Baie Lichii follow %s", (abilityId, stages) => {
+    const stored = playMove("stockpile", { caster: { abilityId }, at: CASTER_TILE }).caster;
+    const raging = playMove("tackle", {
+      foe: { abilityId, ...volatile(StatusType.Raging) },
+    }).foe;
+    const policy = playMove("low-kick", {
+      foe: { abilityId, typeOverride: [PokemonType.Normal], heldItemId: HeldItemId.WeaknessPolicy },
+    }).foe;
+    const berry = playMove("tackle", {
+      foe: { abilityId, currentHp: 100, heldItemId: HeldItemId.LiechiBerry },
+    }).foe;
+
+    expect(stored.statStages[StatName.Defense]).toBe(stages);
+    expect(raging.statStages[StatName.Attack]).toBe(stages);
+    expect(policy.statStages[StatName.SpAttack]).toBe(stages * 2);
+    expect(berry.statStages[StatName.Attack]).toBe(stages);
+    expect(berry.heldItemId).toBeUndefined();
+  });
+
+  it.each([
     ["contrary", 1],
     ["simple", -2],
   ])("Piège de Venin follows %s", (abilityId, stages) => {
@@ -75,5 +102,31 @@ describe("a holder's own stat moves", () => {
     });
 
     expect(caster.statStages[StatName.Attack]).toBe(-2);
+  });
+});
+
+describe("Speed raised by an ability or an item", () => {
+  it.each([
+    ["Turbo", { abilityId: "speed-boost" }],
+    ["Baie Sailak", { currentHp: 100, heldItemId: HeldItemId.SalacBerry }],
+  ])("%s extends the holder's movement", (_label, caster) => {
+    const { engine, state } = setupMove("tackle", { caster });
+    const holder = state.pokemon.get("caster");
+    endActiveTurn(engine);
+
+    expect(holder?.statStages[StatName.Speed]).toBe(1);
+    expect(holder?.derivedStats.movement).toBe(
+      computeMovement(holder === undefined ? 0 : effectiveBaseSpeed(holder), 1),
+    );
+  });
+
+  it("Vulné-Assurance announces both raises", () => {
+    const { events } = playMove("low-kick", {
+      foe: { typeOverride: [PokemonType.Normal], heldItemId: HeldItemId.WeaknessPolicy },
+    });
+
+    expect(
+      events.filter((event) => event.type === BattleEventType.StatChanged && event.stages === 2),
+    ).toHaveLength(2);
   });
 });

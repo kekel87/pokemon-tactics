@@ -73,6 +73,7 @@ import {
 } from "./damage-context";
 import { findDampInTargets } from "./damp-system";
 import { getAttackOrigin } from "./defense-check";
+import { disposableCopy } from "./disposable-copy";
 import {
   decrementDistortionTimer,
   invertedDistortionSpeed,
@@ -818,14 +819,14 @@ export class BattleEngine {
       return false;
     }
     const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
-    if (ability?.onMoveImmunity?.({ self: structuredClone(target), move }).blocked === true) {
+    if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
     if (!isOffensiveMove(move)) {
       return false;
     }
     if (
-      ability?.onTypeImmunity?.({ self: structuredClone(target), moveType: move.type }).blocked ===
+      ability?.onTypeImmunity?.({ self: disposableCopy(target), moveType: move.type }).blocked ===
       true
     ) {
       return true;

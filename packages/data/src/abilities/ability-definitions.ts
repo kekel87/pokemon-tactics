@@ -620,17 +620,7 @@ function typeAbsorbSpAttack(abilityId: string, absorbedType: PokemonType): Abili
         },
       ];
       events.push(...restoreHp(context.self, context.self.maxHp / 4));
-      const currentStage = context.self.statStages[StatName.SpAttack];
-      const newStage = Math.min(6, currentStage + 1);
-      if (newStage > currentStage) {
-        context.self.statStages[StatName.SpAttack] = newStage;
-        events.push({
-          type: BattleEventType.StatChanged,
-          targetId: context.self.id,
-          stat: StatName.SpAttack,
-          stages: 1,
-        });
-      }
+      events.push(...applyStatStage(context.self, StatName.SpAttack, 1).events);
       return { blocked: true, events };
     },
   };
@@ -650,28 +640,7 @@ const noGuard: AbilityHandler = {
 
 const moxie: AbilityHandler = {
   id: "moxie",
-  onAfterKO: (context) => {
-    const currentStage = context.self.statStages[StatName.Attack];
-    const newStage = Math.min(6, currentStage + 1);
-    if (newStage === currentStage) {
-      return [];
-    }
-    context.self.statStages[StatName.Attack] = newStage;
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "moxie",
-        targetIds: [context.self.id],
-      },
-      {
-        type: BattleEventType.StatChanged,
-        targetId: context.self.id,
-        stat: StatName.Attack,
-        stages: 1,
-      },
-    ];
-  },
+  onAfterKO: (context) => raiseOwnStat(context.self, StatName.Attack, 1, "moxie"),
 };
 
 const multiscale: AbilityHandler = {
@@ -1250,84 +1219,22 @@ const sniper: AbilityHandler = {
 // Colérique (anger-point): taking a critical hit maximizes Attack (+6 stages).
 const angerPoint: AbilityHandler = {
   id: "anger-point",
-  onAfterDamageReceived: (context) => {
-    if (context.self.currentHp <= 0 || !context.isCrit) {
-      return [];
-    }
-    const currentStage = context.self.statStages[StatName.Attack];
-    if (currentStage >= 6) {
-      return [];
-    }
-    context.self.statStages[StatName.Attack] = 6;
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "anger-point",
-        targetIds: [context.self.id],
-      },
-      {
-        type: BattleEventType.StatChanged,
-        targetId: context.self.id,
-        stat: StatName.Attack,
-        stages: 6 - currentStage,
-      },
-    ];
-  },
+  onAfterDamageReceived: (context) =>
+    context.self.currentHp <= 0 || !context.isCrit
+      ? []
+      : raiseOwnStat(context.self, StatName.Attack, 12, "anger-point"),
 };
 
 // Acharné (defiant): when an opponent lowers one of our stats, raise Attack +2.
 const defiant: AbilityHandler = {
   id: "defiant",
-  onAfterStatLowered: (context) => {
-    const currentStage = context.self.statStages[StatName.Attack];
-    const newStage = Math.min(6, currentStage + 2);
-    if (newStage === currentStage) {
-      return [];
-    }
-    context.self.statStages[StatName.Attack] = newStage;
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "defiant",
-        targetIds: [context.self.id],
-      },
-      {
-        type: BattleEventType.StatChanged,
-        targetId: context.self.id,
-        stat: StatName.Attack,
-        stages: newStage - currentStage,
-      },
-    ];
-  },
+  onAfterStatLowered: (context) => raiseOwnStat(context.self, StatName.Attack, 2, "defiant"),
 };
 
 // Battant (competitive): when an opponent lowers one of our stats, raise Sp. Atk +2.
 const competitive: AbilityHandler = {
   id: "competitive",
-  onAfterStatLowered: (context) => {
-    const currentStage = context.self.statStages[StatName.SpAttack];
-    const newStage = Math.min(6, currentStage + 2);
-    if (newStage === currentStage) {
-      return [];
-    }
-    context.self.statStages[StatName.SpAttack] = newStage;
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "competitive",
-        targetIds: [context.self.id],
-      },
-      {
-        type: BattleEventType.StatChanged,
-        targetId: context.self.id,
-        stat: StatName.SpAttack,
-        stages: newStage - currentStage,
-      },
-    ];
-  },
+  onAfterStatLowered: (context) => raiseOwnStat(context.self, StatName.SpAttack, 2, "competitive"),
 };
 
 // Inconscient (unaware): ignores the opponent's stat stages in the damage formula.
@@ -1351,27 +1258,14 @@ const skillLink: AbilityHandler = {
 
 // ===== Plan 137 — Tier B =====
 
-/** Raise one stat stage by +1 (clamped at +6), emitting AbilityActivated + StatChanged. */
-function raiseStatByOne(self: PokemonInstance, stat: StatName, abilityId: string): BattleEvent[] {
-  const currentStage = self.statStages[stat];
-  if (currentStage >= 6) {
-    return [];
-  }
-  self.statStages[stat] = currentStage + 1;
-  return [
-    {
-      type: BattleEventType.AbilityActivated,
-      pokemonId: self.id,
-      abilityId,
-      targetIds: [self.id],
-    },
-    {
-      type: BattleEventType.StatChanged,
-      targetId: self.id,
-      stat,
-      stages: 1,
-    },
-  ];
+/** Raise one of the holder's stats, announced by its ability; nothing at all once at +6. */
+function raiseOwnStat(
+  self: PokemonInstance,
+  stat: StatName,
+  stages: number,
+  abilityId: string,
+): BattleEvent[] {
+  return applyStatChanges(self, abilityId, [{ stat, delta: stages }]);
 }
 
 /** End-of-turn heal of max(1, floor(maxHp/16)), gated on the given effective weather. */
@@ -1490,7 +1384,7 @@ const rattled: AbilityHandler = {
     ) {
       return [];
     }
-    return raiseStatByOne(context.self, StatName.Speed, "rattled");
+    return raiseOwnStat(context.self, StatName.Speed, 1, "rattled");
   },
 };
 
@@ -1583,7 +1477,7 @@ const justified: AbilityHandler = {
     ) {
       return [];
     }
-    return raiseStatByOne(context.self, StatName.Attack, "justified");
+    return raiseOwnStat(context.self, StatName.Attack, 1, "justified");
   },
 };
 
@@ -1596,7 +1490,7 @@ const drought: AbilityHandler = {
 // Impassible (steadfast): +1 Speed whenever the bearer flinches.
 const steadfast: AbilityHandler = {
   id: "steadfast",
-  onFlinch: (context) => raiseStatByOne(context.self, StatName.Speed, "steadfast"),
+  onFlinch: (context) => raiseOwnStat(context.self, StatName.Speed, 1, "steadfast"),
 };
 
 // ===== Plan 138 — Tier C =====
@@ -1629,25 +1523,18 @@ function applyStatChanges(
   abilityId: string,
   changes: { stat: StatName; delta: number }[],
 ): BattleEvent[] {
-  const events: BattleEvent[] = [
-    { type: BattleEventType.AbilityActivated, pokemonId: self.id, abilityId, targetIds: [self.id] },
-  ];
-  let anyApplied = false;
-  for (const { stat, delta } of changes) {
-    const current = self.statStages[stat];
-    const next = Math.max(-6, Math.min(6, current + delta));
-    if (next !== current) {
-      self.statStages[stat] = next;
-      anyApplied = true;
-      events.push({
-        type: BattleEventType.StatChanged,
-        targetId: self.id,
-        stat,
-        stages: next - current,
-      });
-    }
-  }
-  return anyApplied ? events : [];
+  const applied = changes.flatMap(({ stat, delta }) => applyStatStage(self, stat, delta).events);
+  return applied.length === 0
+    ? []
+    : [
+        {
+          type: BattleEventType.AbilityActivated,
+          pokemonId: self.id,
+          abilityId,
+          targetIds: [self.id],
+        },
+        ...applied,
+      ];
 }
 
 // --- B : météo-dégâts ---
@@ -1858,7 +1745,7 @@ const download: AbilityHandler = {
       nearest.combatStats.defense <= nearest.combatStats.spDefense
         ? StatName.Attack
         : StatName.SpAttack;
-    return raiseStatByOne(context.self, boostedStat, "download");
+    return raiseOwnStat(context.self, boostedStat, 1, "download");
   },
 };
 
@@ -2172,7 +2059,7 @@ const magmaArmor: AbilityHandler = {
 const speedBoost: AbilityHandler = {
   id: "speed-boost",
   onEndTurn: (context) =>
-    context.self.currentHp > 0 ? raiseStatByOne(context.self, StatName.Speed, "speed-boost") : [],
+    context.self.currentHp > 0 ? raiseOwnStat(context.self, StatName.Speed, 1, "speed-boost") : [],
 };
 
 // Marque Ombre (shadow-tag): marker. Adjacent enemies cannot move, even airborne ones; the lock lives

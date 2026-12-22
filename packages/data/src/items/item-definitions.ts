@@ -1,5 +1,7 @@
 import type { BattleEvent, HeldItemHandler, PokemonInstance } from "@pokemon-tactic/core";
 import {
+  applyStageWrite,
+  applyStatStage,
   BattleEventType,
   Category,
   consumeHeldItem,
@@ -207,20 +209,17 @@ function typeResistBerry(id: HeldItemId, resistType: PokemonType): HeldItemHandl
   };
 }
 
-function raiseStatStage(pokemon: PokemonInstance, stat: StatName, stages = 1): number {
-  const current = pokemon.statStages[stat] ?? 0;
-  const next = Math.min(6, current + stages);
-  const applied = next - current;
-  if (applied > 0) {
-    pokemon.statStages[stat] = next;
-  }
-  return applied;
+/** Raise a stat of an item's holder. Contestation (contrary) lowers it instead, Simple doubles it. */
+function raiseHolderStat(pokemon: PokemonInstance, stat: StatName, stages = 1): BattleEvent[] {
+  const abilityId = effectiveAbilityId(pokemon);
+  const factor = abilityId === "contrary" ? -1 : abilityId === "simple" ? 2 : 1;
+  return applyStatStage(pokemon, stat, stages * factor).events;
 }
 
 // Gloutonnerie (gluttony): the holder eats its pinch berry at 50% HP instead of 25%.
 function isInBerryPinch(pokemon: PokemonInstance): boolean {
   const threshold =
-    pokemon.abilityId === "gluttony" ? GLUTTONY_BERRY_THRESHOLD : PINCH_BERRY_THRESHOLD;
+    effectiveAbilityId(pokemon) === "gluttony" ? GLUTTONY_BERRY_THRESHOLD : PINCH_BERRY_THRESHOLD;
   return pokemon.currentHp > 0 && pokemon.currentHp / pokemon.maxHp <= threshold;
 }
 
@@ -282,32 +281,24 @@ function pickFristaStat(seed: number): StatName {
 /** Baie Frista: at ≤25% HP (or 50% with Gloutonnerie) the holder gains +2 to a deterministic stat. */
 function starfBerry(): HeldItemHandler {
   const id = HeldItemId.StarfBerry;
-  const boost = (pokemon: PokemonInstance, seed: number) => {
-    const stat = pickFristaStat(seed);
-    const applied = raiseStatStage(pokemon, stat, PINCH_BERRY_SPECIAL_STAGES);
-    return { stat, applied };
-  };
+  const boost = (pokemon: PokemonInstance, seed: number) =>
+    raiseHolderStat(pokemon, pickFristaStat(seed), PINCH_BERRY_SPECIAL_STAGES);
   return {
     id,
     isBerry: true,
-    onEaten: (eater) => {
-      const { stat, applied } = boost(eater, eater.currentHp);
-      return applied > 0
-        ? [{ type: BattleEventType.StatChanged, targetId: eater.id, stat, stages: applied }]
-        : [];
-    },
+    onEaten: (eater) => boost(eater, eater.currentHp),
     onAfterDamageReceived: ({ target }) => {
       if (!isInBerryPinch(target)) {
         return { events: [], consumeItem: false };
       }
-      const { stat, applied } = boost(target, target.currentHp);
-      if (applied === 0) {
+      const raised = boost(target, target.currentHp);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(target, id),
-          { type: BattleEventType.StatChanged, targetId: target.id, stat, stages: applied },
+          ...raised,
           { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
         ],
         consumeItem: true,
@@ -317,14 +308,14 @@ function starfBerry(): HeldItemHandler {
       if (!isInBerryPinch(pokemon)) {
         return [];
       }
-      const { stat, applied } = boost(pokemon, state.actionCounter ?? 0);
-      if (applied === 0) {
+      const raised = boost(pokemon, state.actionCounter ?? 0);
+      if (raised.length === 0) {
         return [];
       }
       consumeHeldItem(pokemon, { isBerry: true });
       return [
         emitItemActivated(pokemon, id),
-        { type: BattleEventType.StatChanged, targetId: pokemon.id, stat, stages: applied },
+        ...raised,
         { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
       ];
     },
@@ -336,24 +327,19 @@ function pinchStatBerry(id: HeldItemId, stat: StatName): HeldItemHandler {
   return {
     id,
     isBerry: true,
-    onEaten: (eater) => {
-      const applied = raiseStatStage(eater, stat, PINCH_BERRY_STAGES);
-      return applied > 0
-        ? [{ type: BattleEventType.StatChanged, targetId: eater.id, stat, stages: applied }]
-        : [];
-    },
+    onEaten: (eater) => raiseHolderStat(eater, stat, PINCH_BERRY_STAGES),
     onAfterDamageReceived: ({ target }) => {
       if (!isInPinch(target)) {
         return { events: [], consumeItem: false };
       }
-      const applied = raiseStatStage(target, stat, PINCH_BERRY_STAGES);
-      if (applied === 0) {
+      const raised = raiseHolderStat(target, stat, PINCH_BERRY_STAGES);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(target, id),
-          { type: BattleEventType.StatChanged, targetId: target.id, stat, stages: applied },
+          ...raised,
           { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
         ],
         consumeItem: true,
@@ -363,14 +349,14 @@ function pinchStatBerry(id: HeldItemId, stat: StatName): HeldItemHandler {
       if (!isInPinch(pokemon)) {
         return [];
       }
-      const applied = raiseStatStage(pokemon, stat, PINCH_BERRY_STAGES);
-      if (applied === 0) {
+      const raised = raiseHolderStat(pokemon, stat, PINCH_BERRY_STAGES);
+      if (raised.length === 0) {
         return [];
       }
       consumeHeldItem(pokemon, { isBerry: true });
       return [
         emitItemActivated(pokemon, id),
-        { type: BattleEventType.StatChanged, targetId: pokemon.id, stat, stages: applied },
+        ...raised,
         { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
       ];
     },
@@ -388,14 +374,14 @@ function typeReactionItem(
       if (move.type !== triggerType) {
         return { events: [], consumeItem: false };
       }
-      const applied = raiseStatStage(target, stat);
-      if (applied === 0) {
+      const raised = raiseHolderStat(target, stat);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(target, id),
-          { type: BattleEventType.StatChanged, targetId: target.id, stat, stages: applied },
+          ...raised,
           { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
         ],
         consumeItem: true,
@@ -411,14 +397,14 @@ function terrainSeedItem(id: HeldItemId, terrain: FieldTerrain, stat: StatName):
       if (!isOnFieldTerrain(state, pokemon, selfTypes, terrain)) {
         return [];
       }
-      const applied = raiseStatStage(pokemon, stat);
-      if (applied === 0) {
+      const raised = raiseHolderStat(pokemon, stat);
+      if (raised.length === 0) {
         return [];
       }
       consumeHeldItem(pokemon);
       return [
         emitItemActivated(pokemon, id),
-        { type: BattleEventType.StatChanged, targetId: pokemon.id, stat, stages: applied },
+        ...raised,
         { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
       ];
     },
@@ -778,17 +764,14 @@ const baseItemHandlers: HeldItemHandler[] = [
       if (!isSuperEffective) {
         return { events: [], consumeItem: false };
       }
-      target.statStages[StatName.Attack] = Math.min(
-        6,
-        (target.statStages[StatName.Attack] ?? 0) + WEAKNESS_POLICY_STAGES,
-      );
-      target.statStages[StatName.SpAttack] = Math.min(
-        6,
-        (target.statStages[StatName.SpAttack] ?? 0) + WEAKNESS_POLICY_STAGES,
-      );
+      const raised = [
+        ...raiseHolderStat(target, StatName.Attack, WEAKNESS_POLICY_STAGES),
+        ...raiseHolderStat(target, StatName.SpAttack, WEAKNESS_POLICY_STAGES),
+      ];
       return {
         events: [
           emitItemActivated(target, HeldItemId.WeaknessPolicy),
+          ...raised,
           {
             type: BattleEventType.HeldItemConsumed,
             pokemonId: target.id,
@@ -923,14 +906,7 @@ const baseItemHandlers: HeldItemHandler[] = [
       }
       const events: BattleEvent[] = [emitItemActivated(pokemon, HeldItemId.WhiteHerb)];
       for (const entry of negativeStages) {
-        const restoreAmount = -entry.stages;
-        pokemon.statStages[entry.stat] = 0;
-        events.push({
-          type: BattleEventType.StatChanged,
-          targetId: pokemon.id,
-          stat: entry.stat,
-          stages: restoreAmount,
-        });
+        events.push(...applyStageWrite(pokemon, entry.stat, 0));
       }
       events.push({
         type: BattleEventType.HeldItemConsumed,
@@ -1186,16 +1162,9 @@ const baseItemHandlers: HeldItemHandler[] = [
       if (move.flags?.sound !== true) {
         return { events: [], consumeItem: false };
       }
-      const applied = raiseStatStage(self, StatName.SpAttack);
+      const raised = raiseHolderStat(self, StatName.SpAttack);
       const events: BattleEvent[] = [emitItemActivated(self, HeldItemId.ThroatSpray)];
-      if (applied > 0) {
-        events.push({
-          type: BattleEventType.StatChanged,
-          targetId: self.id,
-          stat: StatName.SpAttack,
-          stages: applied,
-        });
-      }
+      events.push(...raised);
       events.push({
         type: BattleEventType.HeldItemConsumed,
         pokemonId: self.id,

@@ -11,6 +11,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
+import { abilityScaledStages } from "../ability-scaled-stages";
 import { resolveDefensiveAbility } from "../ability-suppression";
 import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
@@ -486,7 +487,8 @@ function dealSingleHit(
     context.attacker.id !== target.id &&
     target.volatileStatuses.some((volatile) => volatile.type === StatusType.Raging)
   ) {
-    events.push(...applyStatStage(target, StatName.Attack, 1).events);
+    const stages = abilityScaledStages(context.abilityRegistry, target, target, 1);
+    events.push(...applyStatStage(target, StatName.Attack, stages).events);
   }
 
   if (defenseResult.reflectDamage > 0 && target.currentHp > 0) {
