@@ -1358,7 +1358,7 @@ const en: Translations = {
   "describe.status.infatuated":
     "50% chance each turn to lose its action, as long as the Pokémon that infatuated it stays adjacent.",
   "describe.status.intimidated":
-    "Attack lowered by one stage while a Pokémon with Intimidate is adjacent. It recovers as soon as that Pokémon moves away or faints.",
+    "Attack changed (lowered by one stage, unless an Ability says otherwise) while a Pokémon with Intimidate is adjacent. It returns to normal as soon as that Pokémon moves away or faints.",
   "describe.status.lockedOn": "Its next attack cannot miss.",
   "describe.status.charged": "Its next Electric-type attack deals double damage.",
   "describe.status.ingrain":

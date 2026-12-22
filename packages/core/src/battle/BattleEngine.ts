@@ -112,7 +112,6 @@ import {
   isOnFieldTerrain,
   PSYCHIC_BARRIER_IMPACT_HEIGHT,
   resolveEffectiveTargeting,
-  resolveFieldTerrainPulseMove,
 } from "./field-terrain-system";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
@@ -471,18 +470,27 @@ export class BattleEngine {
     targetPosition?: Position,
     attackerPosition?: Position,
   ): DamageEstimate | null {
-    const attacker = this.state.pokemon.get(attackerId);
+    const currentAttacker = this.state.pokemon.get(attackerId);
     const defender = this.state.pokemon.get(defenderId);
     const rawMove = this.moveRegistry.get(moveId);
-    if (!attacker || !defender || !rawMove) {
+    if (!currentAttacker || !defender || !rawMove) {
       return null;
     }
-    const effectiveMove = this.resolveEffectiveMove(attacker, rawMove);
+    const effectiveMove = this.resolveEffectiveMove(currentAttacker, rawMove);
     // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
-    if (!this.meetsUsageConditions(attacker, effectiveMove)) {
+    if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
       return null;
     }
-    const attackerTypes = this.effectiveTypesOf(attacker);
+    // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
+    // destination), so zones / height / terrain / facing reflect where it would actually fire from.
+    const originPosition = attackerPosition ?? currentAttacker.position;
+    const attacker =
+      attackerPosition === undefined
+        ? currentAttacker
+        : { ...currentAttacker, position: attackerPosition };
+    const attackerTypes = this.isAboutToAdoptMoveType(attacker)
+      ? [this.resolvedMoveTypeFor(attacker, effectiveMove)]
+      : this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(defender);
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
@@ -498,9 +506,6 @@ export class BattleEngine {
       this.abilityRegistry ?? undefined,
     );
     const move = damageContext.resolvedMove;
-    // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
-    // destination), so height / terrain / facing reflect where it would actually fire from.
-    const originPosition = attackerPosition ?? attacker.position;
     const attackerHeight = this.grid.getTile(originPosition)?.height ?? 0;
     const defenderHeight = this.grid.getTile(defender.position)?.height ?? 0;
     const heightMod = getHeightModifier(
@@ -516,11 +521,7 @@ export class BattleEngine {
           this.airborneAt(attacker, originPosition),
         )
       : 1.0;
-    const attackOrigin = getAttackOrigin(
-      originPosition === attacker.position ? attacker : { ...attacker, position: originPosition },
-      move,
-      targetPosition ?? defender.position,
-    );
+    const attackOrigin = getAttackOrigin(attacker, move, targetPosition ?? defender.position);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     return estimateDamage(
       attacker,
@@ -548,6 +549,25 @@ export class BattleEngine {
         // bounds the same way or it under/over-reports whenever either is up.
         postRollMultiplier: damageContext.postRollMultiplier,
       },
+    );
+  }
+
+  /** The type the move will really have from where `pokemon` stands (Ball'Météo, Pouls Terrain). */
+  private resolvedMoveTypeFor(pokemon: PokemonInstance, move: MoveDefinition): PokemonType {
+    return resolveCasterMoveContext(
+      this.state,
+      pokemon,
+      move,
+      this.effectiveTypesOf(pokemon),
+      this.abilityRegistry ?? undefined,
+    ).resolvedMove.type;
+  }
+
+  /** Protéen (protean), not triggered yet: the next move gives its type to the holder. */
+  private isAboutToAdoptMoveType(pokemon: PokemonInstance): boolean {
+    return (
+      pokemon.abilityFirstTriggered !== true &&
+      this.abilityRegistry?.getForPokemon(pokemon)?.adoptsMoveType === true
     );
   }
 
@@ -1833,6 +1853,16 @@ export class BattleEngine {
     }
   }
 
+  /** Météo and Don Floral drop their form as soon as the weather ends, not after the next action. */
+  private refreshFormsIfWeatherCleared(
+    tickEvents: readonly BattleEvent[],
+    events: BattleEvent[],
+  ): void {
+    if (tickEvents.some((event) => event.type === BattleEventType.WeatherCleared)) {
+      this.emitPositionLinkedChecks(events);
+    }
+  }
+
   private getValidTargetPositions(pokemon: PokemonInstance, move: MoveDefinition): Position[] {
     // `move` is the already-resolved effective move (see the getLegalActions call site), so its
     // targeting reflects any caster-type override (Malédiction) via `resolveEffectiveMove`.
@@ -2241,17 +2271,9 @@ export class BattleEngine {
     }
 
     const didMorph = effectiveMove.id !== move.id;
-    // Terrain Pulse type morph (decision D) is applied at hit time in handle-damage; resolve it here
-    // too purely for the "becomes type X" log event.
-    const pulseType =
-      effectiveMove.fieldTerrainBoostedType === true
-        ? resolveFieldTerrainPulseMove(
-            this.state,
-            pokemon,
-            this.effectiveTypesOf(pokemon),
-            effectiveMove,
-          ).type
-        : effectiveMove.type;
+    // Pouls Terrain and Ball'Météo take their type at hit time, in handle-damage; resolved here too
+    // for the "becomes type X" log event and Protéen.
+    const resolvedType = this.resolvedMoveTypeFor(pokemon, effectiveMove);
     const moveStarted: BattleEvent = {
       type: BattleEventType.MoveStarted,
       attackerId: pokemon.id,
@@ -2260,8 +2282,8 @@ export class BattleEngine {
       targetPosition: { ...targetPosition },
       affectedTiles: affectedTiles.map((tile) => ({ ...tile })),
       ...(didMorph ? { resolvedMoveId: effectiveMove.id } : {}),
-      ...(effectiveMove.fieldTerrainBoostedType === true && pulseType !== effectiveMove.type
-        ? { resolvedType: pulseType }
+      ...(effectiveMove.fieldTerrainBoostedType === true && resolvedType !== effectiveMove.type
+        ? { resolvedType }
         : {}),
     };
     this.emit(moveStarted);
@@ -2270,10 +2292,9 @@ export class BattleEngine {
     // Protéen (protean): the holder takes the type of the move it is about to use, once per battle
     // (rule since Gen 9, once per switch-in, and nobody switches out on the grid).
     const protean = this.abilityRegistry?.getForPokemon(pokemon);
-    if (protean?.adoptsMoveType === true && pokemon.abilityFirstTriggered !== true) {
+    if (protean !== undefined && this.isAboutToAdoptMoveType(pokemon)) {
       const currentTypes = this.effectiveTypesOf(pokemon);
-      // pulseType: Pouls Terrain already resolved to its terrain type.
-      if (currentTypes.length !== 1 || currentTypes[0] !== pulseType) {
+      if (currentTypes.length !== 1 || currentTypes[0] !== resolvedType) {
         pokemon.abilityFirstTriggered = true;
         const proteanEvents: BattleEvent[] = [
           {
@@ -2282,7 +2303,7 @@ export class BattleEngine {
             abilityId: protean.id,
             targetIds: [pokemon.id],
           },
-          ...applyTypeOverride(pokemon, [pulseType], TypeChangeReason.Ability),
+          ...applyTypeOverride(pokemon, [resolvedType], TypeChangeReason.Ability),
         ];
         for (const event of proteanEvents) {
           this.emit(event);
@@ -2638,7 +2659,7 @@ export class BattleEngine {
         }
         const target = this.state.pokemon.get(event.pokemonId);
         const attackerAbility = this.abilityRegistry?.getForPokemon(pokemon);
-        if (attackerAbility?.onAfterKO && target) {
+        if (pokemon.currentHp > 0 && attackerAbility?.onAfterKO && target) {
           const koEvents = attackerAbility.onAfterKO({
             self: pokemon,
             target,
@@ -3892,6 +3913,7 @@ export class BattleEngine {
       this.emit(event);
       events.push(event);
     }
+    this.refreshFormsIfWeatherCleared(endTurnResult.events, events);
 
     // Baie Micle (micle-berry): the accuracy boost lasts until the end of the eater's turn.
     if (actingPokemon !== undefined) {
@@ -5080,10 +5102,12 @@ export class BattleEngine {
    */
   private tickGhostTurn(pokemonId: string, events: BattleEvent[]): void {
     if (this.state.weather !== Weather.None && this.state.weatherSetterPokemonId === pokemonId) {
-      for (const event of decrementWeatherTimer(this.state)) {
+      const weatherEvents = decrementWeatherTimer(this.state);
+      for (const event of weatherEvents) {
         this.emit(event);
         events.push(event);
       }
+      this.refreshFormsIfWeatherCleared(weatherEvents, events);
     }
     for (const entry of decrementFieldTerrainsTimer(this.state, pokemonId)) {
       const event: BattleEvent = {

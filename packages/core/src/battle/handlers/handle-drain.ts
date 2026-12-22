@@ -10,7 +10,8 @@ export function handleDrain(context: EffectContext): BattleEvent[] {
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Drain }>;
   const pokemon = context.attacker;
 
-  if (context.shared.lastDamageDealt <= 0) {
+  // The target's retaliation (Casque Brut, Peau Dure…) may have knocked the user out already.
+  if (context.shared.lastDamageDealt <= 0 || pokemon.currentHp <= 0) {
     return [];
   }
 

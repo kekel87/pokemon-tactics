@@ -1368,7 +1368,7 @@ const es: Translations = {
   "describe.status.infatuated":
     "Un 50 % de probabilidad cada turno de perder su acción, mientras el Pokémon que lo enamoró siga adyacente.",
   "describe.status.intimidated":
-    "Ataque reducido un nivel mientras un Pokémon con Intimidación esté adyacente. Se recupera en cuanto se aleja o se debilita.",
+    "Ataque modificado (reducido un nivel, salvo habilidad contraria) mientras un Pokémon con Intimidación esté adyacente. Vuelve a la normalidad en cuanto se aleja o se debilita.",
   "describe.status.lockedOn": "Su próximo ataque no puede fallar.",
   "describe.status.charged": "Su próximo ataque de tipo Eléctrico hace el doble de daño.",
   "describe.status.ingrain":

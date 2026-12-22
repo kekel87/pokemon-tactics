@@ -1363,7 +1363,7 @@ const fr: Translations = {
   "describe.status.infatuated":
     "Une chance sur deux à chaque tour de perdre son action, tant que le Pokémon qui l'a charmé reste adjacent.",
   "describe.status.intimidated":
-    "Attaque baissée d'un cran tant qu'un Pokémon au talent Intimidation est adjacent. Remonte dès qu'il s'éloigne ou est K.O.",
+    "Attaque modifiée (baissée d'un cran, sauf talent contraire) tant qu'un Pokémon au talent Intimidation est adjacent. Revient dès qu'il s'éloigne ou est K.O.",
   "describe.status.lockedOn": "Sa prochaine attaque ne peut pas rater.",
   "describe.status.charged": "Sa prochaine attaque Électrik fait deux fois plus de dégâts.",
   "describe.status.ingrain":

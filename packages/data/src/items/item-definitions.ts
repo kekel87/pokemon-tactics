@@ -564,29 +564,47 @@ const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => Batt
 };
 
 /**
- * A berry eaten at half HP or below that restores `healAmount(maxHp)` HP (Sitrus: a quarter, Oran: 10).
- * Also eaten on demand (Picore, Piqûre, Cataclysme…) through `onEaten`. Under Anti-Soin the holder keeps it.
+ * A healing berry, eaten as soon as `isHungry`: on the hit that hurts its holder, else at the end of
+ * its turn. Also eaten on demand (Picore, Piqûre, Cataclysme…). Under Anti-Soin the holder keeps it.
  */
-function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldItemHandler {
-  const heal = (pokemon: PokemonInstance) => restoreHp(pokemon, healAmount(pokemon.maxHp));
+function healingBerry(
+  id: HeldItemId,
+  isHungry: (pokemon: PokemonInstance) => boolean,
+  eat: (pokemon: PokemonInstance) => BattleEvent[],
+): HeldItemHandler {
+  const canEat = (pokemon: PokemonInstance) =>
+    pokemon.currentHp > 0 && isHungry(pokemon) && !isHealBlocked(pokemon);
+  const eatHeldBerry = (pokemon: PokemonInstance): BattleEvent[] => [
+    emitItemActivated(pokemon, id),
+    ...eat(pokemon),
+    { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
+  ];
   return {
     id,
     isBerry: true,
-    onEaten: heal,
-    onAfterDamageReceived: ({ target }) => {
-      if (target.currentHp / target.maxHp > HEAL_BERRY_THRESHOLD || isHealBlocked(target)) {
-        return { events: [], consumeItem: false };
+    onEaten: eat,
+    onAfterDamageReceived: ({ target }) =>
+      canEat(target)
+        ? { events: eatHeldBerry(target), consumeItem: true }
+        : { events: [], consumeItem: false },
+    onEndTurn: ({ pokemon }) => {
+      if (!canEat(pokemon)) {
+        return [];
       }
-      return {
-        events: [
-          emitItemActivated(target, id),
-          ...heal(target),
-          { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
-        ],
-        consumeItem: true,
-      };
+      const events = eatHeldBerry(pokemon);
+      consumeHeldItem(pokemon, { isBerry: true });
+      return events;
     },
   };
+}
+
+/** Eaten at half HP or below, restores `healAmount(maxHp)` HP (Sitrus: a quarter, Oran: 10). */
+function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldItemHandler {
+  return healingBerry(
+    id,
+    (pokemon) => pokemon.currentHp / pokemon.maxHp <= HEAL_BERRY_THRESHOLD,
+    (pokemon) => restoreHp(pokemon, healAmount(pokemon.maxHp)),
+  );
 }
 
 /**
@@ -612,24 +630,7 @@ function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
     }
     return events;
   };
-  return {
-    id,
-    isBerry: true,
-    onEaten: (eater) => eat(eater),
-    onAfterDamageReceived: ({ target }) => {
-      if (!isInBerryPinch(target) || isHealBlocked(target)) {
-        return { events: [], consumeItem: false };
-      }
-      return {
-        events: [
-          emitItemActivated(target, id),
-          ...eat(target),
-          { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
-        ],
-        consumeItem: true,
-      };
-    },
-  };
+  return healingBerry(id, isInBerryPinch, eat);
 }
 
 /** Baie Enigma: restores a quarter of the eater's max HP. */
@@ -674,7 +675,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     id: HeldItemId.LifeOrb,
     onDamageModify: (context) => (context.isAttacker ? 1.3 : 1.0),
     onAfterMoveDamageDealt: ({ attacker, damageDealt }) => {
-      if (damageDealt <= 0) {
+      if (damageDealt <= 0 || attacker.currentHp <= 0) {
         return [];
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / LIFE_ORB_RECOIL_FRACTION));
@@ -1373,7 +1374,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     isBerry: true,
     onEaten: healEnigmaBerry,
     onAfterDamageReceived: ({ target, isSuperEffective }) => {
-      if (!isSuperEffective) {
+      if (!isSuperEffective || isHealBlocked(target)) {
         return { events: [], consumeItem: false };
       }
       return {

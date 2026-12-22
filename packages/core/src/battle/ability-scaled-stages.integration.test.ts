@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
+import { StatusType } from "../enums/status-type";
 import { CASTER_TILE, playMove, setupMove } from "../testing";
 
 beforeEach(() => {
@@ -39,11 +40,22 @@ describe("Intimidation against Contestation and Simple", () => {
 describe("a holder's own stat moves", () => {
   it.each([
     ["contrary", -6],
-    ["simple", 6],
+    ["torrent", 6],
   ])("Cognobidon takes the Attack of %s to %i", (abilityId, stages) => {
     const { caster } = playMove("belly-drum", { caster: { abilityId }, at: CASTER_TILE });
 
     expect(caster.statStages[StatName.Attack]).toBe(stages);
+  });
+
+  it.each([
+    ["contrary", 1],
+    ["simple", -2],
+  ])("Piège de Venin follows %s", (abilityId, stages) => {
+    const { foe } = playMove("venom-drench", {
+      foe: { abilityId, statusEffects: [{ type: StatusType.Poisoned, remainingTurns: null }] },
+    });
+
+    expect(foe.statStages[StatName.Attack]).toBe(stages);
   });
 
   it.each([
