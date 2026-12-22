@@ -3,6 +3,7 @@ import {
   type BattleEvent,
   BattleEventType,
   type FieldTerrain,
+  MoveFailedReason,
   type ProtectionReason,
   type StatName,
   StatusImmuneReason,
@@ -711,7 +712,9 @@ export function floatingTextsFor(
       return [
         {
           pokemonId: event.attackerId,
-          text: context.translate("battle.failed"),
+          text: context.translate(
+            event.reason === MoveFailedReason.HazardSank ? "battle.hazardSank" : "battle.failed",
+          ),
           color: BATTLE_TEXT_COLOR_MISS,
         },
       ];

@@ -9,7 +9,7 @@ import { effectiveCombatStats } from "../battle/effective-combat-stats";
 import { isAirborneAt, terrainTypesAt } from "../battle/effective-flying";
 import { effectiveGender } from "../battle/effective-gender";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
-import { HAZARD_REMOVAL_RADIUS, maxLayersFor } from "../battle/entry-hazard-system";
+import { HAZARD_REMOVAL_RADIUS, maxLayersFor, sinksInLiquid } from "../battle/entry-hazard-system";
 import { FacingZone, getFacingZone } from "../battle/facing-modifier";
 import { FIELD_GLOBAL_RADIUS, isInFieldGlobalZone } from "../battle/field-global-system";
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
@@ -1169,6 +1169,9 @@ function scoreEntryHazardSetter(
     return -1;
   }
   const tile = action.targetPosition;
+  if (sinksInLiquid(state, kind, tile)) {
+    return -1;
+  }
   const nearest = Math.min(
     ...livingEnemies.map((enemy) => manhattanDistance(tile, enemy.position)),
   );

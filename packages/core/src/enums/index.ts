@@ -34,5 +34,5 @@ export { StatusType } from "./status-type";
 export { SurvivalGuardKind } from "./survival-guard-kind";
 export { TargetingKind } from "./targeting-kind";
 export { TeamValidationError } from "./team-validation-error";
-export { isTerrainPassable, TerrainType } from "./terrain-type";
+export { isTerrainLiquid, isTerrainPassable, TerrainType } from "./terrain-type";
 export { Weather } from "./weather";

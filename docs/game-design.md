@@ -404,6 +404,10 @@ Basé sur `baseSpeed` (fixe par espèce), pas `combat speed` (dépend du niveau)
 | **pierce** | Traverse les cibles | Laser traversant |
 | **ignore-height** | Ignore bonus/malus hauteur | Séisme, Ampleur |
 
+**Pièges et liquides** : Picots, Pics Toxik et Toile Gluante coulent dans l'eau, l'eau profonde, le marécage et la
+lave ; la capacité se lance, échoue et le dit. Piège de Roc flotte et se pose partout. Le magma est un sol, pas un
+liquide.
+
 ---
 
 ## 7b. Attaques de priorité → Attaques Dash

@@ -269,6 +269,7 @@ export interface Translations {
   "battle.itemFlung": string;
   "battle.moveCopied": string;
   "battle.failed": string;
+  "battle.hazardSank": string;
   "battle.trapped": string;
   "battle.released": string;
   "teamSelect.title": string;
@@ -1136,6 +1137,7 @@ export interface Translations {
   "battleLog.moveEncored": string;
   "battleLog.moveFailed.focusLost": string;
   "battleLog.moveFailed.generic": string;
+  "battleLog.moveFailed.hazardSank": string;
   "battleLog.moveFailed.trapNotTriggered": string;
   "battleLog.moveMissed": string;
   "battleLog.moveStarted.morphType": string;

@@ -568,6 +568,10 @@ export function formatBattleEvent(
         message = translate("battleLog.moveFailed.focusLost", { name });
       } else if (event.reason === MoveFailedReason.ShellTrap) {
         message = translate("battleLog.moveFailed.trapNotTriggered", { name });
+      } else if (event.reason === MoveFailedReason.HazardSank) {
+        message = translate("battleLog.moveFailed.hazardSank", {
+          moveName: context.getMoveName(event.moveId),
+        });
       } else {
         message = translate("battleLog.moveFailed.generic", { name });
       }
