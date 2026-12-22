@@ -353,8 +353,10 @@ function dealSingleHit(
     focusBandTriggered = true;
   }
 
-  target.currentHp = Math.max(0, target.currentHp - actualDamage);
-  context.shared.lastDamageDealt += actualDamage;
+  // Drain and recoil count the HP really lost, not the overkill.
+  const hpLost = Math.min(target.currentHp, actualDamage);
+  target.currentHp -= hpLost;
+  context.shared.lastDamageDealt += hpLost;
 
   if (actualDamage > 0) {
     context.shared.woundedPokemonIds ??= new Set<string>();
@@ -456,7 +458,7 @@ function dealSingleHit(
     });
   }
 
-  events.push(...drainFromHit(context, target, actualDamage));
+  events.push(...drainFromHit(context, target, hpLost));
 
   // Frénésie (rage): Attack +1 on every hit taken.
   if (
@@ -647,8 +649,9 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         break;
       }
       // Attacker fainted mid-move from per-hit contact recoil (Casque Brut / Peau Dure) — a KO'd
-      // Pokemon deals no further hits (canon: the multi-hit move ends when the user faints).
-      if (context.attacker.currentHp <= 0) {
+      // Pokemon deals no further hits (canon: the multi-hit move ends when the user faints). The
+      // other targets of a spread move are struck at the same time: each still takes its first hit.
+      if (hit > 0 && context.attacker.currentHp <= 0) {
         break;
       }
 

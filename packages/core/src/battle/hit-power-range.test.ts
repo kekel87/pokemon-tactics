@@ -82,6 +82,22 @@ describe("forecast of moves whose hits set the power", () => {
     expect(berry.max).toBeGreaterThan(bare.max * 0.7);
   });
 
+  it("Baie Zalis softens every hit when Tension keeps it uneaten", () => {
+    const options = {
+      caster: { abilityId: "unnerve" },
+      foe: { heldItemId: HeldItemId.ChilanBerry },
+    };
+    const { damage } = forecast("double-hit", options);
+
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const { foe } = playMove("double-hit", options);
+    const dealt = foe.maxHp - foe.currentHp;
+
+    expect(foe.heldItemId).toBe(HeldItemId.ChilanBerry);
+    expect(dealt).toBeGreaterThanOrEqual(damage.min);
+    expect(dealt).toBeLessThanOrEqual(damage.max);
+  });
+
   it("Ceinture Force does not hold against a move that surely hits twice", () => {
     const foe = { heldItemId: HeldItemId.FocusSash };
     expect(forecast("tackle", { foe }).survivalGuard).toBe(SurvivalGuardKind.FocusSash);

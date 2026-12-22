@@ -17,7 +17,7 @@ export function drainFromHit(
 ): BattleEvent[] {
   const drain = context.move.effects.find((effect) => effect.kind === EffectKind.Drain);
   const pokemon = context.attacker;
-  if (drain === undefined || damageDealt <= 0) {
+  if (drain === undefined || damageDealt <= 0 || pokemon.currentHp <= 0) {
     return [];
   }
 

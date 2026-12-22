@@ -165,12 +165,13 @@ export function bestEnemyDamageAgainst(
   enemy: PokemonInstance,
   self: PokemonInstance,
   engine: BattleEngine,
+  bound: "max" | "likely" = "max",
 ): number {
   let best = 0;
   for (const moveId of effectiveMoveIds(enemy)) {
     const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
-    if (estimate && estimate.max > best) {
-      best = estimate.max;
+    if (estimate && estimate[bound] > best) {
+      best = estimate[bound];
     }
   }
   return best;
@@ -191,7 +192,7 @@ export function highestThreatEnemy(
     if (enemy.currentHp <= 0) {
       continue;
     }
-    const damage = bestEnemyDamageAgainst(enemy, self, engine);
+    const damage = bestEnemyDamageAgainst(enemy, self, engine, "likely");
     if (damage > bestDamage) {
       bestDamage = damage;
       best = enemy;
@@ -385,6 +386,9 @@ export function bestGroundThreatFraction(
 
 function surelyHitsTwice(move: MoveDefinition): boolean {
   const damage = move.effects.find((effect) => effect.kind === EffectKind.Damage);
+  if (damage?.teamBeatUp === true) {
+    return true;
+  }
   const hits = damage?.hits ?? 1;
   return (typeof hits === "number" ? hits : hits.min) > 1 && move.perHitAccuracy !== true;
 }
@@ -406,6 +410,9 @@ export function anyEnemyCanFinish(
         const move = moveRegistry.get(moveId);
         return (
           move !== undefined &&
+          move.cannotKo !== true &&
+          !isImmuneToMoveType(self, move, engine) &&
+          !engine.isMoveWastedOn(enemy.id, moveId, self.id, true) &&
           manhattanDistance(enemy.position, self.position) <= getMoveMaxReach(move.targeting) &&
           (engine.estimateDamage(enemy.id, moveId, self.id)?.max ?? 0) >= self.currentHp
         );

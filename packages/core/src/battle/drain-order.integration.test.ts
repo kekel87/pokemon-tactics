@@ -19,6 +19,15 @@ describe("drain before retaliation", () => {
     );
   });
 
+  it("gives back half of the HP really lost, not of the overkill", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const { caster } = playMove("drain-punch", {
+      caster: { currentHp: 100 },
+      foe: { currentHp: 4 },
+    });
+    expect(caster.currentHp).toBe(102);
+  });
+
   it("knocks a user out only once when Suintement finishes it before Casque Brut", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const { events, caster } = playMove("drain-punch", {
