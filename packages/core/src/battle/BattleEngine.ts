@@ -256,6 +256,11 @@ export class BattleEngine {
   private confusionChecked = false;
   private flinchedThisTurn = false;
   private battleOver = false;
+  /**
+   * Roll behind Métronome, Assistance and Blabla Dodo, drawn when the turn of a mon that knows one
+   * begins. Only the peer who plays previews the called move: drawing it then would desync the others.
+   */
+  private calledMoveRoll: number | undefined = undefined;
   /** Verdict de fin retardé, révisable tant que la résolution court (plan 191). */
   private pendingBattleEnd: { winnerId: string | null } | null = null;
   /**
@@ -732,8 +737,8 @@ export class BattleEngine {
    * (via `resolveEffectiveMove`). Returns the called move id, its effective targeting (to highlight),
    * and `reveal` (false ⇒ the renderer masks the move's identity — the random callers).
    *
-   * Idempotent within a turn: a pending resolution for the same source is returned unchanged (the
-   * PRNG only rolls once), so cancelling the placement and re-selecting the source returns the SAME
+   * Idempotent: a pending resolution for the same source is returned unchanged, and the random callers
+   * read the roll reserved at the start of the turn (`calledMoveRoll`), so cancelling the placement and re-selecting the source returns the SAME
    * called move (anti-reroll). `selectedTargetId` feeds the `target-last` source (Mimique).
    * Returns `{ failed: true }` when there is no move to call (Mimique/Photocopie before any move was
    * used, or an empty pool).
@@ -758,7 +763,7 @@ export class BattleEngine {
             if (resolved === null) {
               return undefined;
             }
-            return { sourceMoveId, calledMoveId: resolved.calledMoveId, reveal: resolved.reveal };
+            return { sourceMoveId, ...resolved };
           })();
     if (pending === undefined) {
       return { failed: true };
@@ -773,14 +778,41 @@ export class BattleEngine {
     };
   }
 
-  /** Draw a called move. An empty pool doesn't consume a random roll. */
+  /**
+   * Resolve the call-move of an action played on another peer, whose player saw the called move
+   * before aiming it. To be done before checking that the action is legal.
+   */
+  prepareReceivedAction(action: Action): void {
+    if (action.kind !== ActionKind.UseMove) {
+      return;
+    }
+    const copiedMonId =
+      action.copiedMonId ?? this.grid.getOccupant(action.targetPosition) ?? undefined;
+    this.prepareCalledMove(action.pokemonId, action.moveId, copiedMonId);
+  }
+
+  /** The action, naming the mon its prepared Mimique copies: peers and replays can't guess it. */
+  withCopiedMon(action: Action): Action {
+    const pending = this.state.pokemon.get(action.pokemonId)?.pendingCalledMove;
+    if (
+      action.kind !== ActionKind.UseMove ||
+      pending?.sourceMoveId !== action.moveId ||
+      pending.copiedMonId === undefined
+    ) {
+      return action;
+    }
+    return { ...action, copiedMonId: pending.copiedMonId };
+  }
+
+  /** Draw a called move with the roll of the turn: looking at it must not move the PRNG. */
   private pickCalledMove(
     pool: readonly MoveDefinition[],
   ): { calledMoveId: string; reveal: boolean } | null {
     if (pool.length === 0) {
       return null;
     }
-    const picked = pool[Math.floor(this.random() * pool.length)];
+    this.calledMoveRoll ??= this.random();
+    const picked = pool[Math.floor(this.calledMoveRoll * pool.length)];
     return picked ? { calledMoveId: picked.id, reveal: false } : null;
   }
 
@@ -789,7 +821,7 @@ export class BattleEngine {
     caster: PokemonInstance,
     source: CallMoveSourceKind,
     selectedTargetId: string | undefined,
-  ): { calledMoveId: string; reveal: boolean } | null {
+  ): { calledMoveId: string; reveal: boolean; copiedMonId?: string } | null {
     switch (source) {
       case CallMoveSourceKind.RandomAll: {
         const pool = [...this.moveRegistry.values()].filter(isMetronomeCallable);
@@ -818,7 +850,7 @@ export class BattleEngine {
         if (lastId === undefined || this.moveRegistry.get(lastId) === undefined) {
           return null;
         }
-        return { calledMoveId: lastId, reveal: true };
+        return { calledMoveId: lastId, reveal: true, copiedMonId: selectedTargetId };
       }
       case CallMoveSourceKind.GlobalLast: {
         const lastId = this.state.lastMoveUsedGlobally;
@@ -1667,6 +1699,14 @@ export class BattleEngine {
         action.kind === ActionKind.UndoMove)
     ) {
       return { success: false, events: confusionEvents, error: ActionError.InvalidAction };
+    }
+
+    const isUseMove = action.kind === ActionKind.UseMove;
+    if (!isUseMove || currentPokemon.pendingCalledMove?.sourceMoveId !== action.moveId) {
+      currentPokemon.pendingCalledMove = undefined;
+    }
+    if (isUseMove && action.copiedMonId !== undefined) {
+      this.prepareReceivedAction(action);
     }
 
     let result: ActionResult;
@@ -3965,6 +4005,17 @@ export class BattleEngine {
     return { success: true, events };
   }
 
+  private knowsRandomCallMove(pokemon: PokemonInstance): boolean {
+    return effectiveMoveIds(pokemon).some((id) => {
+      const source = this.moveRegistry.get(id)?.callMove;
+      return (
+        source !== undefined &&
+        source !== CallMoveSourceKind.TargetLast &&
+        source !== CallMoveSourceKind.GlobalLast
+      );
+    });
+  }
+
   /**
    * Start-of-action bookkeeping for the action clock (B3): tick the monotonic counter and clear
    * the actor's "fresh stat boost" flag (it cashes in its setup by acting). Runs in both loops.
@@ -3975,6 +4026,10 @@ export class BattleEngine {
     if (startingPokemon !== undefined) {
       startingPokemon.hasFreshStatBoost = false;
     }
+    this.calledMoveRoll =
+      startingPokemon !== undefined && this.knowsRandomCallMove(startingPokemon)
+        ? this.random()
+        : undefined;
     // Affilage: remember whether the crit was already armed before this action (see endCurrentTurn).
     this.critArmedAtActionStart = startingPokemon?.guaranteedCritArmed === true;
   }

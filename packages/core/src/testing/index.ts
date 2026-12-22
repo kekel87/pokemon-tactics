@@ -25,3 +25,4 @@ export {
   setupMove,
   volatile,
 } from "./play-move";
+export { buildRandomBattle, isCallMove, pickRandomPlay } from "./random-battle";

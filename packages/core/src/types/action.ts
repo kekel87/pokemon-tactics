@@ -12,6 +12,8 @@ export type Action =
       moveId: string;
       targetPosition: Position;
       retreatPosition?: Position;
+      /** Mimique: whose last move it plays. The target tile alone no longer tells, once re-aimed. */
+      copiedMonId?: string;
     }
   | { kind: typeof ActionKind.EndTurn; pokemonId: string; direction: Direction }
   | { kind: typeof ActionKind.UndoMove; pokemonId: string };

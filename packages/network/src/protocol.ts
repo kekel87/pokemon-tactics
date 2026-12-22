@@ -741,7 +741,8 @@ function isAction(value: unknown): value is Action {
       return (
         isNonEmptyString(value.moveId) &&
         isPosition(value.targetPosition) &&
-        (value.retreatPosition === undefined || isPosition(value.retreatPosition))
+        (value.retreatPosition === undefined || isPosition(value.retreatPosition)) &&
+        (value.copiedMonId === undefined || isNonEmptyString(value.copiedMonId))
       );
     case ActionKind.EndTurn:
       return isDirection(value.direction);

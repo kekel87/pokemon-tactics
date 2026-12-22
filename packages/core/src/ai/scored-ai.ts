@@ -168,7 +168,7 @@ function enrichCalledMove(
   });
   const chosen =
     enemyTargeted ?? candidates[Math.floor(random() * candidates.length)] ?? candidates[0];
-  return chosen ?? action;
+  return engine.withCopiedMon(chosen ?? action);
 }
 
 /** Nearest living enemy that has used a move (drives Mimique's target-last resolution). */

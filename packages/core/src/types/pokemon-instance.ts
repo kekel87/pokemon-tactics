@@ -129,10 +129,16 @@ export interface PokemonInstance {
    * so the renderer can reveal its targeting pattern (name masked for the random ones) before the
    * player places the target. `reveal` = whether the called move's identity is shown (true for the
    * deterministic copies, false for the random ones). Sticky across a cancelled placement — re-
-   * selecting the source move returns the SAME called move (anti-reroll); the roll only advances the
-   * PRNG once per turn. Consumed when the matching move fires; cleared at end of turn and on KO.
+   * selecting the source move returns the SAME called move (anti-reroll). Consumed when the matching
+   * move fires; cleared by any other action and on KO, so that it never outlives what peers know.
    */
-  pendingCalledMove?: { sourceMoveId: string; calledMoveId: string; reveal: boolean };
+  pendingCalledMove?: {
+    sourceMoveId: string;
+    calledMoveId: string;
+    reveal: boolean;
+    /** Mimique: the mon whose last move is copied. */
+    copiedMonId?: string;
+  };
   semiInvulnerableState?: SemiInvulnerableState;
   substituteHp?: number;
   /**

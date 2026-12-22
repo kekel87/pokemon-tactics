@@ -188,6 +188,8 @@ function setup(
   const engine = {
     consumeStartupEvents: () => [],
     getLegalActions: () => legalActions,
+    prepareReceivedAction: () => undefined,
+    withCopiedMon: (action: Action) => action,
     submitAction: (_playerId: string, action: Action) => {
       if (options?.engineRefuses === true) {
         return { success: false, events: [], error: ActionError.InvalidAction };
@@ -785,12 +787,14 @@ function remoteHarness(options?: {
   forfeitRefused?: boolean;
   /** Ce que le moteur juge encore légal pour l'acteur courant — le distant, ici. */
   legalActions?: Action[];
+  engineOverrides?: Record<string, unknown>;
 }): Harness {
   const harness = setup(options?.legalActions ?? [endTurnAction()], undefined, {
     humanPlayerIds: ["player-1"],
     localPlayerIds: ["player-2"],
     ...(options?.engineRefuses === undefined ? {} : { engineRefuses: options.engineRefuses }),
     ...(options?.forfeitRefused === undefined ? {} : { forfeitRefused: options.forfeitRefused }),
+    ...(options?.engineOverrides === undefined ? {} : { engineOverrides: options.engineOverrides }),
   });
   harness.state.pokemon.set(LOCAL_POKEMON_ID, {
     ...activePokemon(),
@@ -840,6 +844,31 @@ describe("BattleOrchestrator — tour distant", () => {
     expect(applied).toBe("applied");
     expect(harness.submitted).toEqual([endTurnAction()]);
     expect(harness.rejections).toEqual([]);
+  });
+
+  it("prépare la capacité appelée (Métronome) avant de juger la case visée", () => {
+    const metronome: Action = {
+      kind: ActionKind.UseMove,
+      pokemonId: ACTIVE_ID,
+      moveId: "metronome",
+      targetPosition: { x: 6, y: 4 },
+    };
+    const legalActions: Action[] = [endTurnAction()];
+    const harness = remoteHarness({
+      legalActions,
+      engineOverrides: {
+        prepareReceivedAction: (action: Action) => legalActions.push(action),
+      },
+    });
+
+    const applied = harness.orchestrator.submitRemoteAction({
+      ...REMOTE,
+      actionIndex: 0,
+      action: metronome,
+    });
+
+    expect(applied).toBe("applied");
+    expect(harness.submitted).toEqual([metronome]);
   });
 
   /*
@@ -1102,6 +1131,24 @@ describe("BattleOrchestrator — diffusion des actions locales", () => {
 
     expect(harness.localActions.map((entry) => entry.actionIndex)).toEqual([0]);
     expect(harness.localActions[0]?.action.kind).toBe(ActionKind.Move);
+  });
+
+  it("dit aux pairs quel Pokémon Mimique a copié", () => {
+    const destination = { x: 5, y: 4 };
+    const harness = setup([moveAction(destination)], undefined, {
+      humanPlayerIds: ["player-1"],
+      localPlayerIds: ["player-1"],
+      engineOverrides: {
+        withCopiedMon: (action: Action) => ({ ...action, copiedMonId: "foe" }),
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().onMove();
+
+    harness.orchestrator.onTileClick(destination);
+
+    expect(harness.localActions[0]?.action).toMatchObject({ copiedMonId: "foe" });
+    expect(harness.submitted[0]).toMatchObject({ copiedMonId: "foe" });
   });
 
   it("n'annonce rien quand l'IA a joué elle-même", () => {

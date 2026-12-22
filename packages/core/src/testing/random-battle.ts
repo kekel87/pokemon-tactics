@@ -1,0 +1,110 @@
+import { abilityHandlers, loadAllPokemonTypes, loadData, typeChart } from "@pokemon-tactic/data";
+import { HARD_PROFILE } from "../ai/ai-profiles";
+import { pickScoredAction } from "../ai/scored-ai";
+import { BattleEngine } from "../battle/BattleEngine";
+import { ActionKind } from "../enums/action-kind";
+import { HeldItemId } from "../enums/held-item-id";
+import { PlayerId } from "../enums/player-id";
+import { PokemonGender } from "../enums/pokemon-gender";
+import { TerrainType } from "../enums/terrain-type";
+import type { Action } from "../types/action";
+import type { MoveDefinition } from "../types/move-definition";
+import { createPrng, type RandomFn } from "../utils/prng";
+import { MockBattle } from "./mock-battle";
+import { MockPokemon } from "./mock-pokemon";
+
+const GRID_SIZE = 7;
+/** Keeps the dice of the battle apart from the ones that drew its teams. */
+const ENGINE_SEED_OFFSET = 1_000_000;
+
+const data = loadData();
+const pokemonTypes = loadAllPokemonTypes();
+
+function pickFrom<T>(list: readonly T[], random: RandomFn): T {
+  const picked = list[Math.floor(random() * list.length)];
+  if (picked === undefined) {
+    throw new Error("empty list");
+  }
+  return picked;
+}
+
+/**
+ * Three against three, everything drawn from `seed`: species, talents, items, moves and reliefs.
+ * The same seed always builds the same battle. `signatureMoves`: one of them goes to every mon.
+ */
+export function buildRandomBattle(seed: number, signatureMoves: readonly string[] = []) {
+  const random = createPrng(seed);
+  const pick = <T>(list: readonly T[]): T => pickFrom(list, random);
+  const team = Array.from({ length: 6 }, (_, index) => {
+    const maxHp = 60 + Math.floor(random() * 300);
+    const isFirstTeam = index < 3;
+    const moveIds = Array.from({ length: 4 }, () => pick(data.moves).id);
+    return MockPokemon.fresh(MockPokemon.base, {
+      id: `mon-${index}`,
+      playerId: isFirstTeam ? PlayerId.Player1 : PlayerId.Player2,
+      definitionId: pick(data.pokemon).id,
+      abilityId: pick(abilityHandlers).id,
+      heldItemId: pick(Object.values(HeldItemId)),
+      gender: pick(Object.values(PokemonGender)),
+      position: { x: 1 + (index % 3) * 2, y: isFirstTeam ? 2 : 4 },
+      currentHp: maxHp,
+      maxHp,
+      moveIds: signatureMoves.length === 0 ? moveIds : [pick(signatureMoves), ...moveIds.slice(1)],
+    });
+  });
+  const state = MockBattle.stateFrom(team, GRID_SIZE, GRID_SIZE);
+  for (const tile of state.grid.flat()) {
+    if (random() < 0.15) {
+      tile.terrain = pick(Object.values(TerrainType));
+    }
+    if (random() < 0.15) {
+      tile.height = pick([0.5, 1, 2]);
+    }
+  }
+  const moveRegistry = new Map(data.moves.map((move) => [move.id, move]));
+  const engine = new BattleEngine(
+    state,
+    moveRegistry,
+    typeChart,
+    pokemonTypes,
+    undefined,
+    createPrng(seed + ENGINE_SEED_OFFSET),
+    seed,
+    undefined,
+    data.abilityRegistry,
+    data.itemRegistry,
+  );
+  return { engine, state, moveRegistry };
+}
+
+/** A legal action of the active mon: the hard AI's four times out of ten, any other one otherwise. */
+export function pickRandomPlay(
+  engine: BattleEngine,
+  moveRegistry: Map<string, MoveDefinition>,
+  random: RandomFn,
+): Action {
+  const state = engine.getGameState("");
+  const active = state.pokemon.get(state.activePokemonId);
+  if (!active) {
+    throw new Error("nobody's turn");
+  }
+  const legal = engine.getLegalActions(active.playerId);
+  if (random() < 0.4) {
+    return pickScoredAction(legal, state, moveRegistry, engine, HARD_PROFILE, random);
+  }
+  const kind = pickFrom([...new Set(legal.map((action) => action.kind))], random);
+  return pickFrom(
+    legal.filter((action) => action.kind === kind),
+    random,
+  );
+}
+
+/** Métronome, Assistance, Blabla Dodo, Mimique, Photocopie: a move that plays another one. */
+export function isCallMove(
+  action: Action,
+  moveRegistry: ReadonlyMap<string, MoveDefinition>,
+): action is Extract<Action, { kind: typeof ActionKind.UseMove }> {
+  return (
+    action.kind === ActionKind.UseMove && moveRegistry.get(action.moveId)?.callMove !== undefined
+  );
+}

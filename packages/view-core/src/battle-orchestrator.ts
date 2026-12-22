@@ -2147,6 +2147,7 @@ export class BattleOrchestrator {
     if (!active || active.playerId !== envelope.playerId) {
       return this.rejectRemoteAction(envelope.seat, { kind: "not_this_seat" });
     }
+    this.engine.prepareReceivedAction(envelope.action);
     if (!isLegalRemoteAction(this.engine.getLegalActions(active.playerId), envelope.action)) {
       return this.rejectRemoteAction(envelope.seat, { kind: "not_legal" });
     }
@@ -2318,12 +2319,13 @@ export class BattleOrchestrator {
     this.picker = null;
     // Relevé AVANT la soumission : c'est l'index que le pair confrontera au sien (décision D3).
     const actionIndex = this.engine.actionLogLength;
-    const result = this.engine.submitAction(active.playerId, action);
+    const played = this.engine.withCopiedMon(action);
+    const result = this.engine.submitAction(active.playerId, played);
     if (!result.success) {
       this.enterActionMenu();
       return;
     }
-    this.config.onLocalAction?.(action, actionIndex, timedOut);
+    this.config.onLocalAction?.(played, actionIndex, timedOut);
     this.afterActionAccepted(result.events);
   }
 

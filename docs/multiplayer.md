@@ -478,6 +478,10 @@ est déjà divergents. Le barème :
 Un succès **remet le compteur à zéro** : un hoquet isolé n'élimine personne, et un pair réellement
 divergent voit **tout** refusé, donc atteint trois d'affilée en trois tours.
 
+⚠️ **Une capacité qui en appelle une autre** (Métronome, Assistance, Blabla Dodo, Mimique, Photocopie) se prépare avant
+ce contrôle (`prepareReceivedAction`) : ses cases légales sont celles de la capacité appelée. Regarder un tirage ne doit
+jamais avancer le hasard du moteur, puisque seul le pair qui joue regarde : il est tiré au début du tour.
+
 ⚠️ **La retraite est exclue de la comparaison** (`canonicalActionKey`) : `getLegalActions()` ne porte
 que la case visée, l'orchestrateur ajoute `retreatPosition` après coup et le moteur la valide seul.
 L'inclure refuserait **Demi-Tour, Change Éclair et Eau Revoir**, éliminant un joueur honnête en trois

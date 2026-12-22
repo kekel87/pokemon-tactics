@@ -293,6 +293,17 @@ describe("isNetworkMessage — le message d'action", () => {
     expect(isNetworkMessage(withAction({ ...hitAndRun, retreatPosition: { x: 5 } }))).toBe(false);
   });
 
+  it("accepte le Pokémon copié par Mimique, s'il est nommé", () => {
+    const mirrorMove = {
+      kind: "use_move",
+      pokemonId: "p1-pidgeot",
+      moveId: "mirror-move",
+      targetPosition: { x: 3, y: 4 },
+    };
+    expect(isNetworkMessage(withAction({ ...mirrorMove, copiedMonId: "p2-raichu" }))).toBe(true);
+    expect(isNetworkMessage(withAction({ ...mirrorMove, copiedMonId: 3 }))).toBe(false);
+  });
+
   it("refuse un genre d'action inconnu", () => {
     expect(isNetworkMessage(withAction({ kind: "forfeit", pokemonId: "p1-venusaur" }))).toBe(false);
     expect(isNetworkMessage(withAction({ pokemonId: "p1-venusaur" }))).toBe(false);
