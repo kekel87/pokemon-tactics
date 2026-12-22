@@ -73,20 +73,14 @@ function isSafeDestination(
   return getEntryHazardsAt(state, position).length === 0;
 }
 
-/**
- * Teleport `teleportee` back to a safe tile of its spawn zone, away from `threat` (the eject items:
- * Bouton Fuite sends the holder home, Carton Rouge sends the attacker home). Prefers the mon's own
- * spawn tile; otherwise the safe team-spawn tile farthest from the threat (deterministic tie-break).
- * Mutates the grid and the mon's position, and returns the `Teleported` event — or `null` when no
- * safe tile other than the current one exists (the caller then leaves the item unconsumed).
- */
-export function ejectToSpawn(
+/** Where {@link ejectToSpawn} would send `teleportee`, or null when it has nowhere to go. */
+export function ejectionTile(
   state: BattleState,
   grid: Grid,
   teleportee: PokemonInstance,
   teleporteeTypes: PokemonType[],
   threat: Position,
-): BattleEvent | null {
+): Position | null {
   const currentKey = positionKey(teleportee.position);
   const safeTiles = teamSpawnTiles(state, teleportee).filter(
     (tile) =>
@@ -103,22 +97,41 @@ export function ejectToSpawn(
   // Prefer the mon's own spawn tile; otherwise the safe team-spawn tile farthest from the threat
   // (deterministic tie-break by x then y). `reduce` keeps `destination` non-undefined under
   // noUncheckedIndexedAccess since `safeTiles` is non-empty here.
-  const destination: Position =
-    ownIsSafe && own !== undefined
-      ? own
-      : safeTiles.reduce((best, tile) => {
-          const distanceDelta = manhattanDistance(tile, threat) - manhattanDistance(best, threat);
-          if (distanceDelta > 0) {
-            return tile;
-          }
-          if (distanceDelta < 0) {
-            return best;
-          }
-          if (tile.x !== best.x) {
-            return tile.x < best.x ? tile : best;
-          }
-          return tile.y < best.y ? tile : best;
-        });
+  return ownIsSafe && own !== undefined
+    ? own
+    : safeTiles.reduce((best, tile) => {
+        const distanceDelta = manhattanDistance(tile, threat) - manhattanDistance(best, threat);
+        if (distanceDelta > 0) {
+          return tile;
+        }
+        if (distanceDelta < 0) {
+          return best;
+        }
+        if (tile.x !== best.x) {
+          return tile.x < best.x ? tile : best;
+        }
+        return tile.y < best.y ? tile : best;
+      });
+}
+
+/**
+ * Teleport `teleportee` back to a safe tile of its spawn zone, away from `threat` (the eject items:
+ * Bouton Fuite sends the holder home, Carton Rouge sends the attacker home). Prefers the mon's own
+ * spawn tile; otherwise the safe team-spawn tile farthest from the threat (deterministic tie-break).
+ * Mutates the grid and the mon's position, and returns the `Teleported` event — or `null` when no
+ * safe tile other than the current one exists (the caller then leaves the item unconsumed).
+ */
+export function ejectToSpawn(
+  state: BattleState,
+  grid: Grid,
+  teleportee: PokemonInstance,
+  teleporteeTypes: PokemonType[],
+  threat: Position,
+): BattleEvent | null {
+  const destination = ejectionTile(state, grid, teleportee, teleporteeTypes, threat);
+  if (destination === null) {
+    return null;
+  }
 
   const origin = { ...teleportee.position };
   grid.setOccupant(origin, null);

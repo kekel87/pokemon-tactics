@@ -12,6 +12,7 @@ import { HAZARD_REMOVAL_RADIUS, maxLayersFor } from "../battle/entry-hazard-syst
 import { FacingZone, getFacingZone } from "../battle/facing-modifier";
 import { FIELD_GLOBAL_RADIUS, isInFieldGlobalZone } from "../battle/field-global-system";
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
+import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { ohkoAccuracy } from "../battle/ohko";
@@ -43,8 +44,7 @@ import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
-import type { TargetingPattern } from "../types/targeting-pattern";
-import { directionFromTo, getPerpendicularOffsets, stepInDirection } from "../utils/direction";
+import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
 import { knownAbilityId, knownHeldItemId } from "./hidden-info";
@@ -238,6 +238,10 @@ function scoreUseMove(
   const isWastedOn = (target: PokemonInstance): boolean =>
     isKnownToBeWasted(currentPokemon, target, move, engine, capabilities);
 
+  if (capabilities.readsDamage && engine.isBoundToFail(currentPokemon.id, action.moveId)) {
+    return -1;
+  }
+
   // One aimed target whose known ability shrugs the move off: whatever the move is worth, it's lost.
   if (move.targeting.kind === TargetingKind.Single) {
     const aimedEnemy = findAt(enemies, action.targetPosition);
@@ -278,6 +282,14 @@ function scoreUseMove(
   // non-Spectre → self-buff sans coût.
   if (move.effects.some((effect) => effect.kind === EffectKind.Curse)) {
     return scoreCurse(action, currentPokemon, enemies, engine, weights);
+  }
+
+  // Prescience, Vœu Destructeur : une seule frappe en attente par case.
+  if (
+    move.effects.some((effect) => effect.kind === EffectKind.PostFutureSight) &&
+    hasStrikeOnTile(state, action.targetPosition)
+  ) {
+    return -1;
   }
 
   // Move-copy (Métronome / Blabla Dodo / Mimique / Photocopie, plan 144) : effects vides → scorés 0.
@@ -465,7 +477,7 @@ function scoreUseMove(
     (effect) => effect.kind === EffectKind.PainSplit || effect.kind === EffectKind.Endeavor,
   );
   if (isHpManipulation) {
-    return scoreHpManipulation(action, currentPokemon, enemies, weights);
+    return scoreHpManipulation(action, currentPokemon, enemies, move, weights);
   }
 
   // Stat-manip (plan 146 ; heuristique fine plan 161) : Boost copie / Renversement inverse / Permu*
@@ -500,11 +512,7 @@ function scoreUseMove(
     return scoreTransformApplication(action, currentPokemon, enemies, engine, weights);
   }
 
-  const affectedTiles = estimateAffectedTiles(
-    move.targeting,
-    currentPokemon.position,
-    action.targetPosition,
-  );
+  const affectedTiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
   const targetsHit = enemies.filter(
     (enemy) => isOnTiles(enemy.position, affectedTiles) && !isWastedOn(enemy),
   );
@@ -933,13 +941,16 @@ function scoreHpManipulation(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   currentPokemon: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
   weights: AiProfile["scoringWeights"],
 ): number {
   const target = enemies.find(
     (enemy) =>
       enemy.position.x === action.targetPosition.x && enemy.position.y === action.targetPosition.y,
   );
-  if (!target) {
+  // Effort compares raw HP and fails on a target that has no more than its user.
+  const isEndeavor = move.effects.some((effect) => effect.kind === EffectKind.Endeavor);
+  if (!target || (isEndeavor && target.currentHp <= currentPokemon.currentHp)) {
     return -1;
   }
   const gap = target.currentHp / target.maxHp - currentPokemon.currentHp / currentPokemon.maxHp;
@@ -965,11 +976,7 @@ function scoreOhko(
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
-  const affectedTiles = estimateAffectedTiles(
-    move.targeting,
-    currentPokemon.position,
-    action.targetPosition,
-  );
+  const affectedTiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
   const targetsHit = enemies.filter((enemy) => isOnTiles(enemy.position, affectedTiles));
   if (targetsHit.length === 0) {
     return -1;
@@ -2411,7 +2418,7 @@ function scoreExplosion(
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
 ): number {
-  const tiles = estimateAffectedTiles(move.targeting, caster.position, action.targetPosition);
+  const tiles = engine.tilesHitBy(caster.id, action.moveId, action.targetPosition);
   const isAffected = (pokemon: PokemonInstance): boolean =>
     isOnTiles(pokemon.position, tiles) &&
     !isKnownToBeWasted(caster, pokemon, move, engine, capabilities);
@@ -2878,98 +2885,6 @@ function scoreDamagingMove(
   }
 
   return { score: totalScore, securesKo };
-}
-
-function estimateAffectedTiles(
-  targeting: TargetingPattern,
-  casterPosition: Position,
-  targetPosition: Position,
-): Position[] {
-  switch (targeting.kind) {
-    case TargetingKind.Single:
-      return [targetPosition];
-
-    case TargetingKind.Self:
-      return [casterPosition];
-
-    case TargetingKind.Dash:
-      return [targetPosition];
-
-    case TargetingKind.Line: {
-      const direction = directionFromTo(casterPosition, targetPosition);
-      const tiles: Position[] = [];
-      for (let step = 1; step <= targeting.length; step++) {
-        tiles.push(stepInDirection(casterPosition, direction, step));
-      }
-      return tiles;
-    }
-
-    case TargetingKind.Cone: {
-      const direction = directionFromTo(casterPosition, targetPosition);
-      const tiles: Position[] = [];
-      for (let distance = targeting.range.min; distance <= targeting.range.max; distance++) {
-        const center = stepInDirection(casterPosition, direction, distance);
-        tiles.push(center);
-        const halfWidth = distance - 1;
-        const perpOffsets = getPerpendicularOffsets(direction);
-        for (let offset = 1; offset <= halfWidth; offset++) {
-          for (const perp of perpOffsets) {
-            tiles.push({ x: center.x + perp.x * offset, y: center.y + perp.y * offset });
-          }
-        }
-      }
-      return tiles;
-    }
-
-    case TargetingKind.Slash: {
-      const direction = directionFromTo(casterPosition, targetPosition);
-      const center = stepInDirection(casterPosition, direction, 1);
-      const tiles = [center];
-      for (const perp of getPerpendicularOffsets(direction)) {
-        tiles.push({ x: center.x + perp.x, y: center.y + perp.y });
-      }
-      return tiles;
-    }
-
-    case TargetingKind.Cross: {
-      const tiles: Position[] = [];
-      const halfSize = Math.floor(targeting.size / 2);
-      for (let d = -halfSize; d <= halfSize; d++) {
-        tiles.push({ x: casterPosition.x + d, y: casterPosition.y });
-        if (d !== 0) {
-          tiles.push({ x: casterPosition.x, y: casterPosition.y + d });
-        }
-      }
-      return tiles;
-    }
-
-    case TargetingKind.Zone:
-      return tilesInRadius(casterPosition, targeting.radius);
-
-    case TargetingKind.Blast:
-      return tilesInRadius(targetPosition, targeting.radius);
-
-    case TargetingKind.Teleport:
-      return [targetPosition];
-
-    case TargetingKind.HitAndRun:
-      return [targetPosition];
-
-    case TargetingKind.GroundTarget:
-      return [targetPosition];
-  }
-}
-
-function tilesInRadius(center: Position, radius: number): Position[] {
-  const tiles: Position[] = [];
-  for (let dy = -radius; dy <= radius; dy++) {
-    for (let dx = -radius; dx <= radius; dx++) {
-      if (manhattanDistance(center, { x: center.x + dx, y: center.y + dy }) <= radius) {
-        tiles.push({ x: center.x + dx, y: center.y + dy });
-      }
-    }
-  }
-  return tiles;
 }
 
 function isOnTiles(position: Position, tiles: Position[]): boolean {

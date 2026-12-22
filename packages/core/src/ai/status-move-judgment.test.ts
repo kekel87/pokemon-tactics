@@ -8,6 +8,7 @@ import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { scoreAction } from "./action-scorer";
 import { HARD_PROFILE } from "./ai-profiles";
 
@@ -48,6 +49,7 @@ const status = (type: StatusType): Mon => ({ statusEffects: [{ type, remainingTu
 
 const attacker: Mon = { moveIds: ["earthquake"] };
 const dying: Mon = { currentHp: 5 };
+const awayFromHome: Mon = { spawnPosition: { x: 5, y: 5 } };
 const boosted = stages({ [StatName.Attack]: 4 });
 const lowered = stages({ [StatName.Attack]: -4 });
 
@@ -265,15 +267,48 @@ const JUDGMENTS: Judgment[] = [
   },
 ];
 
-describe.each(JUDGMENTS)("the AI on $moveId", ({ moveId, at, worthIt, pointless }) => {
-  it("wants it when it helps", () => {
-    expect(score(moveId, worthIt, at)).toBeGreaterThan(0);
-  });
+/** Moves that would do nothing at all: lost turns the AI used to play. */
+const LOST_TURNS: Judgment[] = [
+  { moveId: "roar", worthIt: { foe: awayFromHome }, pointless: { "on a foe already home": {} } },
+  {
+    moveId: "dream-eater",
+    worthIt: { foe: status(StatusType.Asleep) },
+    pointless: { "on a foe awake": {} },
+  },
+  {
+    moveId: "burn-up",
+    worthIt: { caster: { definitionId: "charmander" } },
+    pointless: { "without the Fire type": { caster: { definitionId: "squirtle" } } },
+  },
+  {
+    moveId: "spit-up",
+    worthIt: { caster: { stockpileCount: 2 } },
+    pointless: { "with nothing stored": {} },
+  },
+  {
+    moveId: "poison-tail",
+    worthIt: {},
+    pointless: {
+      "on an immune foe": { foe: { definitionId: "metagross" } },
+      "on a foe underground": {
+        foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
+      },
+    },
+  },
+];
 
-  it.each(Object.entries(pointless))("refuses it %s", (_reason, situation) => {
-    expect(score(moveId, situation, at)).toBeLessThanOrEqual(0);
-  });
-});
+describe.each([...JUDGMENTS, ...LOST_TURNS])(
+  "the AI on $moveId",
+  ({ moveId, at, worthIt, pointless }) => {
+    it("wants it when it helps", () => {
+      expect(score(moveId, worthIt, at)).toBeGreaterThan(0);
+    });
+
+    it.each(Object.entries(pointless))("refuses it %s", (_reason, situation) => {
+      expect(score(moveId, situation, at)).toBeLessThanOrEqual(0);
+    });
+  },
+);
 
 describe("the AI on attacks whose worth depends on the moment", () => {
   it("strikes a foe in the back with Poursuite rather than in the face", () => {
@@ -303,6 +338,32 @@ describe("the AI on attacks whose worth depends on the moment", () => {
   });
 
   it("drives away a boosted foe first", () => {
-    expect(score("roar", { foe: boosted })).toBeGreaterThan(score("roar", {}));
+    expect(score("roar", { foe: { ...boosted, ...awayFromHome } })).toBeGreaterThan(
+      score("roar", { foe: awayFromHome }),
+    );
+  });
+
+  it("doesn't slash at a foe standing out of reach above it", () => {
+    const { engine, state } = setupMove("night-slash");
+    const tile = state.grid[FOE_TILE.y]?.[FOE_TILE.x];
+    if (!tile) {
+      throw new Error("no tile");
+    }
+    const play = () =>
+      scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "night-slash",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        registry,
+        engine,
+        HARD_PROFILE,
+      );
+    expect(play()).toBeGreaterThan(0);
+    tile.height = 3;
+    expect(play()).toBeLessThanOrEqual(0);
   });
 });

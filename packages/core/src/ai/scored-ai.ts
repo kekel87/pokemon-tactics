@@ -160,13 +160,19 @@ function enrichCalledMove(
   if (candidates.length === 0) {
     return engine.withCopiedMon(action);
   }
-  const enemyTargeted = candidates.find((candidate) => {
-    const occupantId = engine.getGrid().getOccupant(candidate.targetPosition);
-    const occupant = occupantId === null ? undefined : state.pokemon.get(occupantId);
-    return (
-      occupant !== undefined && occupant.playerId !== caster.playerId && occupant.currentHp > 0
-    );
-  });
+  const foesHitBy = (candidate: (typeof candidates)[number]): number =>
+    engine
+      .tilesHitBy(caster.id, action.moveId, candidate.targetPosition)
+      .map((tile) => state.pokemon.get(engine.getGrid().getOccupant(tile) ?? ""))
+      .filter((mon) => mon !== undefined && mon.playerId !== caster.playerId && mon.currentHp > 0)
+      .length;
+  const enemyTargeted = candidates.reduce<{ action?: Action; foes: number }>(
+    (best, candidate) => {
+      const foes = foesHitBy(candidate);
+      return foes > best.foes ? { action: candidate, foes } : best;
+    },
+    { foes: 0 },
+  ).action;
   const chosen =
     enemyTargeted ?? candidates[Math.floor(random() * candidates.length)] ?? candidates[0];
   return engine.withCopiedMon(chosen ?? action);

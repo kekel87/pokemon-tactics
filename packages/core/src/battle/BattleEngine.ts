@@ -43,7 +43,6 @@ import type { ReplayForfeit } from "../types/replay-forfeit";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
 import type { TargetingPattern } from "../types/targeting-pattern";
 import type { TileState } from "../types/tile-state";
-import type { TraversalContext } from "../types/traversal-context";
 import type { TypeChart } from "../types/type-chart";
 import { directionFromTo, stepInDirection } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
@@ -116,6 +115,7 @@ import {
   resolveEffectiveTargeting,
 } from "./field-terrain-system";
 import { resistsForcedDisplacement } from "./forced-displacement";
+import { ejectionTile } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
 import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
@@ -834,6 +834,40 @@ export class BattleEngine {
     }
   }
 
+  /** The tiles `moveId` really touches when `pokemonId` aims it there: walls and heights cut some off. */
+  tilesHitBy(pokemonId: string, moveId: string, targetPosition: Position): Position[] {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    return pokemon && move
+      ? this.affectedTilesOf(pokemon, this.resolveEffectiveMove(pokemon, move), targetPosition)
+      : [];
+  }
+
+  private affectedTilesOf(
+    pokemon: PokemonInstance,
+    effectiveMove: MoveDefinition,
+    targetPosition: Position,
+  ): Position[] {
+    // Self-cast of an ally-or-self move (wish on oneself): the Single range excludes distance 0.
+    if (effectiveMove.targetsAllyOrSelf === true && this.isSelfTile(pokemon, targetPosition)) {
+      return [{ ...pokemon.position }];
+    }
+    const allyIds = new Set<string>();
+    for (const other of this.state.pokemon.values()) {
+      if (other.playerId === pokemon.playerId && other.id !== pokemon.id) {
+        allyIds.add(other.id);
+      }
+    }
+    return resolveTargeting(
+      effectiveMove.targeting,
+      pokemon,
+      targetPosition,
+      this.grid,
+      { allyIds, canTraverseEnemies: false },
+      { type: effectiveMove.type, flags: effectiveMove.flags },
+    );
+  }
+
   /** Every tile the active mon may aim `moveId` at right now. */
   legalAimsOf(moveId: string): Position[] {
     const active = this.state.pokemon.get(this.state.activePokemonId);
@@ -929,9 +963,46 @@ export class BattleEngine {
     return isEffectivelyFlying(this.state, pokemon, this.effectiveTypesOf(pokemon));
   }
 
+  /** Hidden by the first half of Vol, Tunnel, Plongée… from a move that can't follow it there. */
+  private isOutOfReach(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): boolean {
+    return (
+      target.semiInvulnerableState !== undefined &&
+      // Annule Garde, on either side: no attack misses, not even one out of reach.
+      effectiveAbilityId(attacker) !== NO_GUARD_ABILITY_ID &&
+      effectiveAbilityId(target) !== NO_GUARD_ABILITY_ID &&
+      !canMoveHitSemiInvulnerable(move, target.semiInvulnerableState)
+    );
+  }
+
+  private isImmuneByType(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    moveId: string,
+  ): boolean {
+    const estimate = this.estimateDamage(
+      attacker.id,
+      moveId,
+      target.id,
+      undefined,
+      attacker.position,
+    );
+    return estimate?.effectiveness === 0;
+  }
+
+  /** Cyclone, Hurlement: a mon with no free safe tile to go back to stays where it is. */
+  private hasNowhereToBeSentTo(target: PokemonInstance, attacker: PokemonInstance): boolean {
+    const types = this.effectiveTypesOf(target);
+    return ejectionTile(this.state, this.grid, target, types, attacker.position) === null;
+  }
+
   /**
    * True if the move is pointless on that target: bounced (Reflet Magik, Miroir Magik), absorbed
-   * (Herbivore, Absorbe-Eau…), ignored (Garde Mystik, Anti-Bruit, Télépathe on an ally's move).
+   * (Herbivore, Absorbe-Eau…), ignored (Garde Mystik, Anti-Bruit, Télépathe on an ally's move), out
+   * of reach, immune, awake for Dévorêve, or already home for Cyclone.
    * Without `knowsTargetAbility`, only what anyone can see on the board counts.
    * Read-only, for the AI: the hooks run on a copy, since some of them heal or boost their holder.
    */
@@ -950,7 +1021,23 @@ export class BattleEngine {
     }
     const attacker = { ...currentAttacker, position: attackerPosition ?? currentAttacker.position };
     const move = this.resolveEffectiveMove(attacker, rawMove);
-    if (this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null) {
+    const isAwake = !target.statusEffects.some((status) => status.type === StatusType.Asleep);
+    const isOffensive = isOffensiveMove(move);
+    if (
+      this.isOutOfReach(attacker, target, move) ||
+      (move.requiresTargetAsleep === true && isAwake) ||
+      (isOffensive && this.isImmuneByType(attacker, target, moveId)) ||
+      this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
+    ) {
+      return true;
+    }
+    if (
+      !isOffensive &&
+      move.effects.some((effect) => effect.kind === EffectKind.PhazeToSpawn) &&
+      (this.hasNowhereToBeSentTo(target, attacker) ||
+        (knowsTargetAbility &&
+          resistsForcedDisplacement(this.abilityRegistry ?? undefined, target, attacker) !== null))
+    ) {
       return true;
     }
     if (!knowsTargetAbility) {
@@ -960,7 +1047,7 @@ export class BattleEngine {
     if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
-    if (!isOffensiveMove(move)) {
+    if (!isOffensive) {
       return false;
     }
     if (
@@ -1090,6 +1177,32 @@ export class BattleEngine {
     }
     return (
       move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
+    );
+  }
+
+  /** Relâche and Avale need a Stockage layer. */
+  private lacksStockpileFor(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return move.failsWithoutStockpile === true && (pokemon.stockpileCount ?? 0) <= 0;
+  }
+
+  /** Flamme Ultime needs its user to be of a given type. */
+  private hasRequiredType(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return (
+      move.requiresUserType === undefined ||
+      this.effectiveTypesOf(pokemon).includes(move.requiresUserType)
+    );
+  }
+
+  /** True when the move would fail whatever it aims at, for want of something its user lacks. */
+  isBoundToFail(pokemonId: string, moveId: string): boolean {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    return (
+      pokemon !== undefined &&
+      move !== undefined &&
+      (!this.meetsUsageConditions(pokemon, this.resolveEffectiveMove(pokemon, move)) ||
+        this.lacksStockpileFor(pokemon, move) ||
+        !this.hasRequiredType(pokemon, move))
     );
   }
 
@@ -1445,13 +1558,6 @@ export class BattleEngine {
     }
 
     if (!this.turnState.hasActed && !currentPokemon.recharging && !this.flinchedThisTurn) {
-      const allyIds = new Set<string>();
-      for (const [id, p] of this.state.pokemon) {
-        if (p.playerId === currentPokemon.playerId && id !== currentPokemonId) {
-          allyIds.add(id);
-        }
-      }
-      const traversalContext: TraversalContext = { allyIds, canTraverseEnemies: false };
       const isTaunted = currentPokemon.volatileStatuses.some((v) => v.type === StatusType.Taunted);
       // Veste de Combat (assault-vest): the holder may not select status-category moves.
       const forbidsStatusMoves =
@@ -1572,20 +1678,8 @@ export class BattleEngine {
         }
 
         const targetPositions = this.getValidTargetPositions(currentPokemon, effectiveMove);
-        const moveContext = { type: effectiveMove.type, flags: effectiveMove.flags };
         for (const targetPosition of targetPositions) {
-          const affectedTiles =
-            effectiveMove.targetsAllyOrSelf === true &&
-            this.isSelfTile(currentPokemon, targetPosition)
-              ? [{ ...currentPokemon.position }]
-              : resolveTargeting(
-                  effectiveMove.targeting,
-                  currentPokemon,
-                  targetPosition,
-                  this.grid,
-                  traversalContext,
-                  moveContext,
-                );
+          const affectedTiles = this.affectedTilesOf(currentPokemon, effectiveMove, targetPosition);
           if (affectedTiles.length === 0) {
             continue;
           }
@@ -2327,14 +2421,6 @@ export class BattleEngine {
       }
     }
 
-    const allyIds = new Set<string>();
-    for (const [id, p] of this.state.pokemon) {
-      if (p.playerId === pokemon.playerId && id !== pokemon.id) {
-        allyIds.add(id);
-      }
-    }
-    const traversalContext: TraversalContext = { allyIds, canTraverseEnemies: false };
-
     // Move-copy (plan 144): a call-move without a pending resolution (direct submit by AI / tests,
     // or a renderer that skipped the preview step) resolves the called move here, anchored on the
     // occupant of the chosen tile for the target-last source (Mimique). A failed resolution (nothing
@@ -2371,23 +2457,7 @@ export class BattleEngine {
       ? this.airborneMonIds()
       : null;
 
-    // Self-cast of an ally-or-self move (wish on oneself): the Single range excludes distance 0,
-    // so resolve to the caster's own tile explicitly to match getLegalActions.
-    const affectedTiles =
-      effectiveMove.targetsAllyOrSelf === true && this.isSelfTile(pokemon, targetPosition)
-        ? [{ ...pokemon.position }]
-        : resolveTargeting(
-            effectiveMove.targeting,
-            pokemon,
-            targetPosition,
-            this.grid,
-            traversalContext,
-            {
-              type: effectiveMove.type,
-              flags: effectiveMove.flags,
-            },
-          );
-
+    const affectedTiles = this.affectedTilesOf(pokemon, effectiveMove, targetPosition);
     if (affectedTiles.length === 0) {
       return { success: false, events: [], error: ActionError.InvalidTarget };
     }
@@ -2497,13 +2567,7 @@ export class BattleEngine {
         continue;
       }
 
-      if (
-        target.semiInvulnerableState !== undefined &&
-        // Annule Garde, on either side: no attack misses, not even one out of reach.
-        effectiveAbilityId(pokemon) !== NO_GUARD_ABILITY_ID &&
-        effectiveAbilityId(target) !== NO_GUARD_ABILITY_ID &&
-        !canMoveHitSemiInvulnerable(effectiveMove, target.semiInvulnerableState)
-      ) {
+      if (this.isOutOfReach(pokemon, target, effectiveMove)) {
         continue;
       }
 
@@ -2651,8 +2715,7 @@ export class BattleEngine {
     }
 
     // Relâche / Avale (spit-up / swallow, plan 162): fizzle (CT paid) with no stockpile layer.
-    const lacksStockpile =
-      move.failsWithoutStockpile === true && (pokemon.stockpileCount ?? 0) <= 0;
+    const lacksStockpile = this.lacksStockpileFor(pokemon, move);
     if (lacksStockpile) {
       const failEvent: BattleEvent = {
         type: BattleEventType.MoveFailed,
@@ -2722,10 +2785,7 @@ export class BattleEngine {
 
     // Flamme Ultime (burn-up) needs the user's type. Fizzles here, before damage, like a called move
     // whose conditions aren't met.
-    const hasRequiredType =
-      move.requiresUserType === undefined ||
-      this.effectiveTypesOf(pokemon).includes(move.requiresUserType);
-    if (!conditionsMet || !hasRequiredType) {
+    if (!conditionsMet || !this.hasRequiredType(pokemon, move)) {
       for (const failEvent of moveFailed(pokemon.id, conditionsMet ? move : effectiveMove)) {
         this.emit(failEvent);
         events.push(failEvent);
@@ -3200,20 +3260,8 @@ export class BattleEngine {
 
     // Off the map or behind a wall, the move would have no tile to hit and be refused.
     const effectiveMove = this.resolveEffectiveMove(pokemon, move);
-    const allyIds = new Set(
-      [...this.state.pokemon.values()]
-        .filter((mate) => mate.playerId === pokemon.playerId && mate.id !== pokemon.id)
-        .map((mate) => mate.id),
-    );
-    const tilesHitFrom = (aim: Position, pattern: TargetingPattern): Position[] =>
-      resolveTargeting(
-        pattern,
-        pokemon,
-        aim,
-        this.grid,
-        { allyIds, canTraverseEnemies: false },
-        { type: effectiveMove.type, flags: effectiveMove.flags },
-      );
+    const tilesHitFrom = (aim: Position, targeting: TargetingPattern): Position[] =>
+      this.affectedTilesOf(pokemon, { ...effectiveMove, targeting }, aim);
     const canReachAlly = ({ position }: PokemonInstance): boolean => {
       const pattern = effectiveMove.targeting;
       const tiles = tilesHitFrom(

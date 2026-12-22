@@ -377,6 +377,7 @@ describe("scoreAction", () => {
         position: { x: 1, y: 0 },
       });
       const state = MockBattle.stateFrom([attacker, defender], 6, 3);
+      MockBattle.setTile(state, 0, 0, { height: 4.5 });
       MockBattle.setTile(state, 1, 0, { height: 4.5 });
       MockBattle.setTile(state, 2, 0, { height: ledge ? 0.5 : 4.5 });
       const engine = new BattleEngine(state, moveRegistry, typeChart, pokemonTypesMap);
@@ -559,21 +560,17 @@ describe("scoreAction — grouped AI pass (plan 160)", () => {
 
   it("faux-KO: a lethal hit scores lower against a REVEALED Ceinture Force at full HP", () => {
     const withSash = scoreMoveOn(
-      "fire-blast",
+      "ember",
       {},
       { currentHp: 10, maxHp: 10, heldItemId: "focus-sash", revealedItem: true },
     );
-    const without = scoreMoveOn("fire-blast", {}, { currentHp: 10, maxHp: 10 });
+    const without = scoreMoveOn("ember", {}, { currentHp: 10, maxHp: 10 });
     expect(withSash).toBeLessThan(without);
   });
 
   it("faux-KO: an UNREVEALED Ceinture Force fools a palier blinded by the fog", () => {
-    const hidden = scoreMoveOn(
-      "fire-blast",
-      {},
-      { currentHp: 10, maxHp: 10, heldItemId: "focus-sash" },
-    );
-    const without = scoreMoveOn("fire-blast", {}, { currentHp: 10, maxHp: 10 });
+    const hidden = scoreMoveOn("ember", {}, { currentHp: 10, maxHp: 10, heldItemId: "focus-sash" });
+    const without = scoreMoveOn("ember", {}, { currentHp: 10, maxHp: 10 });
     expect(hidden).toBe(without);
   });
 });
