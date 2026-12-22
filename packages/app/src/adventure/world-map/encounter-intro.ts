@@ -1,7 +1,11 @@
+import { playSound } from "../../audio/audio-player";
+
 /** Un sauvage surgit : trois flashs blancs. */
 const FLASH_MS = 600;
 /** Un dresseur a vu Red : le « ! » reste ce temps au-dessus de sa tête. */
 const ALERT_MS = 700;
+/** Le son du « ! » (paquet de sons, effet « Exclaim » de PokeRogue). */
+const TRAINER_ALERT_SOUND = "move:GEN8- Exclaim.wav";
 /** Le volet noir qui se referme sur la carte. */
 const WIPE_MS = 450;
 /** Le volet s'efface sur le combat, ou sur ce qui lui reste à charger. */
@@ -11,24 +15,26 @@ export interface EncounterIntroOptions {
   /** La racine de l'écran de la carte, figée en copie sous les flashs et le volet. */
   readonly screen: HTMLElement;
   readonly kind: "wild" | "trainer";
-  readonly setAlerted: (alerted: boolean) => void;
   /** La carte est figée et couverte : le combat peut se monter dessous. */
   readonly onCovered: () => void;
 }
 
+/** Un dresseur a vu Red : le « ! » au-dessus de sa tête, avant sa réplique (retour de recette du 2026-12-11). */
+export async function playTrainerAlert(setAlerted: (alerted: boolean) => void): Promise<void> {
+  setAlerted(true);
+  playSound(TRAINER_ALERT_SOUND);
+  await new Promise((resolve) => window.setTimeout(resolve, ALERT_MS));
+  setAlerted(false);
+}
+
 /**
- * L'entrée en combat sur la carte (plan 258) : « ! » au-dessus de Red contre un dresseur, puis la
+ * L'entrée en combat sur la carte (plan 258) : la
  * carte est figée dans une couche posée sur la page, et le combat se charge dessous pendant les
  * flashs (contre un sauvage) et le volet noir (retour de recette du 2026-12-10). Les animations ne
  * touchent qu'à l'opacité et à l'échelle : elles restent fluides pendant que Babylon se monte.
  * La couche bloque les clics jusqu'à ce qu'elle s'efface.
  */
 export async function playEncounterIntro(options: EncounterIntroOptions): Promise<void> {
-  if (options.kind === "trainer") {
-    options.setAlerted(true);
-    await new Promise((resolve) => window.setTimeout(resolve, ALERT_MS));
-    options.setAlerted(false);
-  }
   const overlay = document.createElement("div");
   overlay.className = "adv-encounter";
   overlay.dataset.testid = "adventure-encounter";

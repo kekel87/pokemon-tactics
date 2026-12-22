@@ -1500,7 +1500,7 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
         BABYLON_FLOATING_TEXT_HEIGHT;
       const icon = createIconPlane(scene, {
         url,
-        worldSize: BABYLON_FLOATING_TEXT_HEIGHT * 1.5,
+        worldSize: BABYLON_FLOATING_TEXT_HEIGHT,
         renderingGroupId: BABYLON_HUD_RENDERING_GROUP,
       });
       icon.mesh.position.set(top.x, baseY, top.z);

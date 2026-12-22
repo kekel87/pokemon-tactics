@@ -4,6 +4,10 @@ import { initAudio, setAudioVolumes } from "../audio/audio-player";
 import { createLocalStorageStub, type LocalStorageStub } from "../testing/local-storage-stub";
 import { getSettings, initSettings, MAX_VOLUME, TurnCries, updateSettings } from "./index";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../audio/audio-player", () => ({ initAudio: vi.fn(), setAudioVolumes: vi.fn() }));
 
 const STORAGE_KEY = "pt-settings";

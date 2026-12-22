@@ -1,3 +1,4 @@
+import { playJingle } from "../../audio/music-player";
 import { getInputSystem, InputSource, ScreenDirection } from "../../input";
 import { el } from "../../ui/dom/screens/elements";
 import { trainerPortraits } from "./sprite-sheet";
@@ -8,6 +9,8 @@ export interface DialogueLine {
   /** Nom affiché au-dessus du texte. */
   name?: string;
   text: string;
+  /** Jingle du paquet de sons joué quand la ligne s'affiche (soin, objet obtenu). */
+  jingle?: string;
 }
 
 /** Une carte d'un choix en fenêtre : image, nom, et un détail facultatif (les types d'un starter). */
@@ -254,6 +257,9 @@ export class DialogueBox {
     }
     this.name.textContent = line.name ?? "";
     this.name.hidden = line.name === undefined;
+    if (line.jingle !== undefined) {
+      void playJingle(line.jingle);
+    }
     this.text.textContent = "";
     return new Promise<void>((resolve) => {
       let shown = 0;

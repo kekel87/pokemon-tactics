@@ -49,6 +49,7 @@ const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
   selectDirection: "move.selectDirection",
   selectItemTarget: "item.selectTarget",
   selectBallTarget: "ball.selectTarget",
+  ballNotNow: "ball.notNow",
 };
 
 /** "player-2" → "battle.player2" label key. */
@@ -734,7 +735,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     }
   }
 
-  /** Une ligne du sac : icône, nom, quantité ; grisée sans cible légale (modèle : `moveRow`). */
+  /** Une ligne du sac : icône, nom, quantité ; grisée sans action possible (modèle : `moveRow`). */
   function itemRow(entry: ItemSubmenuEntryView, onSelect: () => void): HTMLButtonElement {
     const row = el("button", "bc-move-item", "item-row");
     row.type = "button";
@@ -746,13 +747,9 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     const label = el("span", "bc-item-label");
     const name = el("span", "bc-move-name", "item-name");
     name.textContent = config.translate(`adventureItem.${entry.itemId}`);
-    // Sous le nom : la raison s'il est grisé, sinon ce qu'il fait.
+    // Sous le nom : ce qu'il fait.
     const hint = el("small", "bc-item-hint", "item-hint");
-    hint.textContent =
-      entry.blocked === undefined
-        ? itemEffectText(entry)
-        : config.translate(`item.blocked.${entry.blocked}`);
-    hint.dataset.blocked = String(entry.blocked !== undefined);
+    hint.textContent = itemEffectText(entry);
     label.append(name, hint);
     const count = el("span", "bc-item-count", "item-count");
     count.textContent = `×${entry.count}`;

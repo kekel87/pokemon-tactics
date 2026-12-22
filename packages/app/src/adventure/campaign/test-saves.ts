@@ -1,5 +1,5 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { KANTO_TRAINERS, LEVEL_EVOLUTIONS } from "@pokemon-tactic/data";
+import { adventureSpecies, KANTO_TRAINERS, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
 import {
   BADGE_OF_LEADER,
   Flag,
@@ -10,7 +10,12 @@ import {
   siteLineup,
   starterFlag,
 } from "../story/storyline";
-import { type AdventureSave, createOwnedPokemon, newAdventureSave } from "./adventure-save";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  isPlayableMove,
+  newAdventureSave,
+} from "./adventure-save";
 
 /**
  * Sauvegardes de test (retour de recette du 2026-12-08) : des points d'étape de la trame, construits
@@ -24,9 +29,13 @@ export const TEST_SAVE_NAMES = [
   "azuria",
   "carmin",
   "celadopole",
+  "ronflex",
   "parmanie",
+  "sylphe",
   "cramois-ile",
+  "manoir",
   "ligue",
+  "champion",
   "apres-ligue",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
@@ -53,6 +62,8 @@ interface Checkpoint {
   items?: Partial<Record<AdventureItemId, number>>;
   /** Lieux à étapes faits (plan 259) : leurs dresseurs battus, leur récompense acquise. */
   sites?: readonly string[];
+  /** Lieu à étapes fait jusqu'à son dernier dresseur, qui attend encore (retour de recette du 2026-12-11). */
+  siteBeforeLast?: string;
   /** Drapeaux et objets clés en plus de ceux des lieux faits. */
   flags?: readonly string[];
   keyItems?: readonly string[];
@@ -95,7 +106,7 @@ const UNTIL_CINNABAR = [
 ];
 const UNTIL_LEAGUE = [...UNTIL_CINNABAR, "route-23-", "victory-road-"];
 
-const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
+const STORY_CHECKPOINTS = {
   "apres-labo": {
     position: "pallet-town",
     lastCenter: "pallet-town",
@@ -198,6 +209,26 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     potions: 8,
     keyItems: ["ss-ticket"],
     sites: ["ss-anne"],
+  },
+  // Après la Tour Pokémon : la Pokéflûte en poche, les deux Ronflex dorment encore.
+  ronflex: {
+    position: "celadon-city",
+    lastCenter: "celadon-city",
+    team: [
+      { species: "starter", level: 36 },
+      { species: "pidgey", level: 33 },
+      { species: "pikachu", level: 31 },
+      { species: "geodude", level: 32 },
+      { species: "magikarp", level: 30 },
+    ],
+    clearedPrefixes: UNTIL_CELADON,
+    gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
+    rivals: ["pallet-town", "route-22-1", "cerulean-city"],
+    parcelDelivered: true,
+    money: 20000,
+    potions: 8,
+    keyItems: ["ss-ticket"],
+    sites: ["ss-anne", "rocket-hideout", "pokemon-tower"],
   },
   parmanie: {
     position: "fuchsia-city",
@@ -316,6 +347,29 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
     items: { [AdventureItemId.GreatBall]: 20 },
   },
+} satisfies Record<string, Checkpoint>;
+
+/**
+ * Les points d'étape, et des sauvegardes posées devant le dernier dresseur d'un lieu, pour tester sa
+ * fin sans tout rejouer.
+ */
+const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
+  ...STORY_CHECKPOINTS,
+  // Devant Giovanni, à la Sylphe SARL.
+  sylphe: {
+    ...STORY_CHECKPOINTS.parmanie,
+    position: "saffron-city",
+    lastCenter: "saffron-city",
+    siteBeforeLast: "silph-co",
+  },
+  // Devant le dernier dresseur du Manoir Pokémon, avant la Clé Secrète.
+  manoir: {
+    ...STORY_CHECKPOINTS["cramois-ile"],
+    position: "pokemon-mansion",
+    siteBeforeLast: "pokemon-mansion",
+  },
+  // Le Conseil des 4 battu, devant le Maître.
+  champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
@@ -332,6 +386,47 @@ function evolvedAt(species: string, level: number): string {
   }
 }
 
+/** Niveaux en plus des points d'étape : l'équipe de test domine ses combats (recette du 2026-12-11). */
+const TEST_LEVEL_BONUS = 10;
+
+/** Capacités qui piègent celui qui les lance (recharge, chargement, K.O. de soi, sommeil adverse requis). */
+const AWKWARD_MOVES = new Set([
+  "explosion",
+  "self-destruct",
+  "hyper-beam",
+  "giga-impact",
+  "solar-beam",
+  "sky-attack",
+  "skull-bash",
+  "razor-wind",
+  "focus-punch",
+  "dream-eater",
+  "thrash",
+  "petal-dance",
+  "outrage",
+]);
+
+/**
+ * Les 4 meilleures attaques que l'espèce apprend par niveau, à tout niveau (retour de recette du
+ * 2026-12-11 : une partie de test se joue vite, avec une équipe forte) : la puissance, ×1,5 dans
+ * son type.
+ */
+function strongestMoves(species: string): string[] {
+  const types = loadData().pokemon.find((entry) => entry.id === species)?.types ?? [];
+  const moves = new Map(loadData().moves.map((move) => [move.id, move]));
+  const score = (moveId: string): number => {
+    const move = moves.get(moveId);
+    if (move === undefined) {
+      return 0;
+    }
+    return move.power * (types.includes(move.type) ? 1.5 : 1);
+  };
+  const candidates = [
+    ...new Set(adventureSpecies(species).learnset.map((entry) => entry.moveId)),
+  ].filter((moveId) => isPlayableMove(moveId) && !AWKWARD_MOVES.has(moveId) && score(moveId) > 0);
+  return candidates.sort((a, b) => score(b) - score(a)).slice(0, 4);
+}
+
 /** Une partie au point d'étape `name`, PV pleins, natures fixes (même graine à chaque appel). */
 export function buildTestSave(name: TestSaveName, starter: Starter = "charmander"): AdventureSave {
   const checkpoint = CHECKPOINTS[name];
@@ -341,9 +436,13 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   const fixedNature = (): number => 0.5;
   for (const member of checkpoint.team) {
     const species = member.species === "starter" ? starter : member.species;
-    save.team.push(
-      createOwnedPokemon(save, evolvedAt(species, member.level), member.level, fixedNature),
-    );
+    const level = Math.min(100, member.level + TEST_LEVEL_BONUS);
+    const owned = createOwnedPokemon(save, evolvedAt(species, level), level, fixedNature);
+    const best = strongestMoves(owned.species);
+    if (best.length > 0) {
+      owned.moveIds = best;
+    }
+    save.team.push(owned);
   }
   if (checkpoint.parcelDelivered) {
     save.flags.push(Flag.ParcelReceived, Flag.ParcelDelivered);
@@ -388,6 +487,10 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
       save.keyItems.push(site.reward.keyItem);
     }
     save.flags.push(site.reward.flag ?? site.id);
+  }
+  if (checkpoint.siteBeforeLast !== undefined) {
+    const lineup = siteLineup(save, checkpoint.siteBeforeLast);
+    save.defeatedTrainers.push(...lineup.slice(0, -1).map((trainer) => trainer.id));
   }
   save.position = checkpoint.position;
   save.lastCenter = checkpoint.lastCenter;

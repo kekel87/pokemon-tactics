@@ -15,8 +15,10 @@ import {
 } from "@pokemon-tactic/core";
 import { FONT_FAMILY } from "@pokemon-tactic/view-core";
 import { ScreenDirection } from "../../input/input-router";
+import type { SleepingSnorlax } from "../story/storyline";
 import {
   DEPTH_WORLD_MAP_BIRDS,
+  DEPTH_WORLD_MAP_BUBBLES,
   DEPTH_WORLD_MAP_CLOUDS,
   DEPTH_WORLD_MAP_CRITTERS,
   DEPTH_WORLD_MAP_DAYLIGHT,
@@ -82,6 +84,7 @@ import {
   WORLD_MAP_SITE_ICON_SCALE,
   WORLD_MAP_SITE_LABEL,
   WORLD_MAP_SMOKE_FPS,
+  WORLD_MAP_SNORLAX_SHIFT,
   WORLD_MAP_STEP_FILL_COLOR,
   WORLD_MAP_STEP_FOREST_COLOR,
   WORLD_MAP_STEP_FOREST_FILL_COLOR,
@@ -122,6 +125,8 @@ interface WorldMapFrame {
   readonly quest: string | null;
   /** Un dresseur a vu Red : un « ! » au-dessus de sa tête, avant le combat (plan 258). */
   readonly alerted: boolean;
+  /** Les Ronflex qui dorment : chacun couché sur son étape, en travers du passage qu'il ferme. */
+  readonly sleepers: readonly SleepingSnorlax[];
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -444,6 +449,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_EDGES, draw: () => this.drawEdges() },
       { depth: DEPTH_WORLD_MAP_NODES, draw: (frame) => this.drawNodes(frame) },
       { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawCritters(frame.time) },
+      { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawSleepers(frame) },
       { depth: DEPTH_WORLD_MAP_TREES, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
@@ -454,6 +460,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_CLOUDS, draw: () => this.drawClouds() },
       { depth: DEPTH_WORLD_MAP_BIRDS, draw: () => this.drawBirds() },
       { depth: DEPTH_WORLD_MAP_LABELS, draw: (frame) => this.drawLabels(frame) },
+      { depth: DEPTH_WORLD_MAP_BUBBLES, draw: (frame) => this.drawBubbles(frame) },
     ];
     this.passes = passes.sort((first, second) => first.depth - second.depth);
   }
@@ -1066,6 +1073,29 @@ export class WorldMapRenderer {
     }
   }
 
+  /**
+   * Ronflex endormi, qui respire lentement : sur son étape, décalé vers le passage qu'il ferme pour
+   * laisser voir Red quand il le rejoint.
+   */
+  private drawSleepers(frame: WorldMapFrame): void {
+    const rect = this.atlas.rect("sleeper-snorlax");
+    const scale = this.pmdScale();
+    const image = Math.floor(frame.time * 1.5) % rect.frames;
+    for (const sleeper of frame.sleepers) {
+      const node = this.graph.node(sleeper.node);
+      const toward = this.graph.node(sleeper.toward);
+      const distance = Math.hypot(toward.x - node.x, toward.y - node.y);
+      const shift = distance > 0 ? Math.min(WORLD_MAP_SNORLAX_SHIFT, distance / 2) / distance : 0;
+      const x = node.x + (toward.x - node.x) * shift;
+      const y = node.y + (toward.y - node.y) * shift;
+      if (!this.inView(x, y, 40)) {
+        continue;
+      }
+      const [screenX, screenY] = this.screen(x, y);
+      this.drawSprite(rect, image, screenX, screenY, scale, false);
+    }
+  }
+
   /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
   private drawMagikarp(critter: Critter, screenX: number, screenY: number, scale: number): void {
     const context = this.context;
@@ -1202,6 +1232,18 @@ export class WorldMapRenderer {
 
   // ---------------------------------------------------------------- repères
   /** Anneaux des voisins joignables, curseur clavier et drapeau de destination. */
+  /** Les bulles « ! » : celle de la prochaine étape et celle de Red repéré par un dresseur. */
+  private drawBubbles(frame: WorldMapFrame): void {
+    if (frame.quest !== null) {
+      this.drawQuestMark(frame.quest, frame.time);
+    }
+    if (frame.alerted) {
+      const [, top] = this.redBox(frame.traveller);
+      const [screenX] = this.screen(frame.traveller.x, frame.traveller.y);
+      this.drawExclamation(screenX, top - 19 * this.exclamationUnit());
+    }
+  }
+
   private drawMarkers(frame: WorldMapFrame): void {
     const context = this.context;
     const unit = this.spriteScale / 2;
@@ -1225,14 +1267,6 @@ export class WorldMapRenderer {
     }
     if (frame.cursor !== null) {
       ring(frame.cursor, WORLD_MAP_CURSOR_COLOR, radius(frame.cursor) + 3);
-    }
-    if (frame.quest !== null) {
-      this.drawQuestMark(frame.quest, frame.time);
-    }
-    if (frame.alerted) {
-      const [, top] = this.redBox(frame.traveller);
-      const [screenX] = this.screen(frame.traveller.x, frame.traveller.y);
-      this.drawExclamation(screenX, top - 19 * this.exclamationUnit());
     }
     const destination = frame.traveller.destination;
     if (destination !== null) {

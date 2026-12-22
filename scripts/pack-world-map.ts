@@ -194,6 +194,14 @@ const PMD_STRIPS: readonly { name: string; species: string; frames: readonly Pmd
     ],
   },
   {
+    name: "sleeper-snorlax",
+    species: "snorlax",
+    frames: [
+      ["Sleep", "South", 0],
+      ["Sleep", "South", 1],
+    ],
+  },
+  {
     name: "critter-magikarp",
     species: "magikarp",
     frames: [1, 2, 3, 4, 5, 6, 7, 8].map((index) => ["Hop", "East", index] as const),

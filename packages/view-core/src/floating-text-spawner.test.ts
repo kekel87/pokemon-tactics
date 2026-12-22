@@ -28,6 +28,7 @@ describe("createFloatingTextSpawner", () => {
       type: BattleEventType.AdventureItemUsed,
       userId: "trainer",
       targetId: "ally",
+      targetPosition: { x: 2, y: 3 },
       itemId: "potion",
       hpRestored: 20,
     });
@@ -35,6 +36,21 @@ describe("createFloatingTextSpawner", () => {
       delayMs: 0,
     });
     expect(sink.spawnFloatingText).toHaveBeenCalledOnce();
+  });
+
+  it("floats the icon of an item lost on an empty tile, with no text", () => {
+    const { sink, spawn } = setup();
+    spawn({
+      type: BattleEventType.AdventureItemUsed,
+      userId: "trainer",
+      targetPosition: { x: 4, y: 4 },
+      itemId: "potion",
+      hpRestored: 0,
+    });
+    expect(sink.spawnFloatingIcon).toHaveBeenCalledWith({ x: 4, y: 4 }, "icon:potion", {
+      delayMs: 0,
+    });
+    expect(sink.spawnFloatingText).not.toHaveBeenCalled();
   });
 
   it("floats no icon for other events", () => {

@@ -512,9 +512,6 @@
   .bc-item-hint {
     color: var(--color-text-secondary);
     font-size: 0.8em;
-    &[data-blocked="true"] {
-      color: var(--color-text-primary);
-    }
   }
 
   .bc-move-item[data-enabled="false"]:has(.bc-item-hint) {

@@ -27,6 +27,7 @@ import {
   STARTERS,
   STORY_SITES,
   siteLineup,
+  snorlaxAt,
   starterFlag,
 } from "./storyline";
 
@@ -143,20 +144,24 @@ describe("storyline", () => {
     expect(gymLock(save, "viridian-city")).toBeNull();
   });
 
-  it("the Poké Flute wakes Snorlax when Red leaves towards it", () => {
+  it("a sleeping Snorlax closes the road until the Poké Flute wakes it from the action menu", () => {
     const save = saveWith();
     save.defeatedTrainers.push(...pendingTrainers(save, "route-12-1").map((trainer) => trainer.id));
     expect(departureEvent(save, "route-12-1", "route-12-4")).toEqual({
       kind: "lock",
       text: "lock.snorlax",
     });
+    expect(snorlaxAt(save, "route-12-1")).toBeNull();
     save.keyItems.push(KeyItem.PokeFlute);
     expect(departureEvent(save, "route-12-1", "route-12-4")).toEqual({
-      kind: "snorlax",
-      flag: Flag.SnorlaxRoute12,
+      kind: "lock",
+      text: "lock.snorlaxFlute",
     });
+    expect(snorlaxAt(save, "route-12-1")).toBe(Flag.SnorlaxRoute12);
+    expect(snorlaxAt(save, "route-12-4")).toBe(Flag.SnorlaxRoute12);
     save.flags.push(Flag.SnorlaxRoute12);
     expect(departureEvent(save, "route-12-1", "route-12-4")).toBeNull();
+    expect(snorlaxAt(save, "route-12-1")).toBeNull();
   });
 
   it("gives Lapras and the Dojo's fighters only once Silph Co. is free", () => {

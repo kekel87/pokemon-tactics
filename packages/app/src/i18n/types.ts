@@ -16,6 +16,7 @@ export interface Translations {
   "action.cancel": string;
   "action.ball": string;
   "item.selectTarget": string;
+  "ball.notNow": string;
   "ball.selectTarget": string;
   "item.bagEmpty": string;
   "item.effect.heal": string;
@@ -27,8 +28,6 @@ export interface Translations {
   "item.effect.cure.all": string;
   "item.effect.ball": string;
   "item.effect.sureCatch": string;
-  "item.blocked.range": string;
-  "item.blocked.need": string;
   "adventureItem.poke-ball": string;
   "adventureItem.great-ball": string;
   "adventureItem.ultra-ball": string;
@@ -283,6 +282,7 @@ export interface Translations {
   "battle.fall": string;
   "battle.cured": string;
   "battle.captured": string;
+  "battle.ballBlocked": string;
   "battle.ballEscaped": string;
   "battle.impact": string;
   "battle.extremelyEffective": string;
@@ -417,7 +417,6 @@ export interface Translations {
   "worldMap.goHere": string;
   "worldMap.searchPokemon": string;
   "worldMap.fish": string;
-  "worldMap.close": string;
   "worldMap.kind.town": string;
   "worldMap.kind.place": string;
   "worldMap.kind.step": string;
@@ -1190,9 +1189,13 @@ export interface Translations {
   "battleLog.pokemonKo": string;
   "battleLog.pokemonRevived.restored": string;
   "battleLog.pokemonRevived.revived": string;
+  "battleLog.adventureItemUsed.missed": string;
+  "battleLog.adventureItemUsed.noEffect": string;
   "battleLog.adventureItemUsed.heal": string;
   "battleLog.adventureItemUsed.cure": string;
   "battleLog.ballThrown.captured": string;
+  "battleLog.ballThrown.missed": string;
+  "battleLog.ballThrown.blocked": string;
   "battleLog.ballThrown.escaped": string;
   "battleLog.trainerReturned": string;
   "battleLog.promotedToActNext": string;

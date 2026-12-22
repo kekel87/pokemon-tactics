@@ -13,6 +13,7 @@ import {
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
+import { playSceneMusic } from "../../audio/music-player";
 import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
@@ -45,6 +46,7 @@ import {
   type Gift,
   giftFlag,
   giftsAt,
+  gymLineup,
   gymLock,
   hasKeyItem,
   hasWildPokemon,
@@ -68,9 +70,21 @@ import {
   siteMeetsGoal,
   siteOfTrainer,
   sitesAt,
+  snorlaxAt,
   starterFlag,
   starterOf,
 } from "./storyline";
+
+/** Les jingles des jeux (paquet de sons, `scripts/build-audio.ts`). */
+const HEAL_JINGLE = "jingle:heal";
+const ITEM_JINGLE = "jingle:item";
+/** La musique d'évolution de Noir et Blanc pendant la séquence, sa fanfare sur les félicitations. */
+const EVOLUTION_MUSIC = "jingle:evolution";
+const EVOLUTION_FANFARE = "jingle:evolution-fanfare";
+const HEAL_LINES = {
+  nurse: { hello: "nurse.hello", heal: "nurse.heal" },
+  mom: { hello: "mom.hello", heal: "mom.heal" },
+} as const satisfies Record<string, { hello: StoryKey; heal: StoryKey }>;
 
 /** Le Ronflex des routes 12 et 16, comme dans Rouge Feu. */
 const SNORLAX_LEVEL = 30;
@@ -130,6 +144,8 @@ interface DirectorHost {
   readonly overlay: HTMLElement;
   /** Lance un combat d'Aventure là où Red se tient. */
   fight(encounter: AdventureEncounter): void;
+  /** Un dresseur a vu Red : le « ! » au-dessus de lui, avant sa réplique. */
+  alert(): Promise<void>;
 }
 
 const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
@@ -206,6 +222,11 @@ export class AdventureDirector {
 
   private narration(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
     return { text: story(key, params) };
+  }
+
+  /** Une narration d'objet ou de Pokémon obtenu, sur le jingle des jeux. */
+  private obtained(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
+    return { text: story(key, params), jingle: ITEM_JINGLE };
   }
 
   /** À l'ouverture de la carte : l'intro si elle n'est pas finie. */
@@ -287,7 +308,7 @@ export class AdventureDirector {
         }
       }
       if (outcome.encounter.kind === "trainer" && !outcome.fled) {
-        await this.afterTrainer(outcome.encounter.trainerId, outcome.won);
+        await this.afterTrainer(outcome.encounter.trainerId, outcome.won, outcome.encounter.nodeId);
       }
     });
   }
@@ -295,10 +316,13 @@ export class AdventureDirector {
   /** « Quoi ? … évolue ! », la séquence, puis les félicitations. */
   private async showEvolution(from: string, to: string): Promise<void> {
     await this.host.dialogue.say(this.narration("outcome.evolving", { from: pokemonName(from) }));
+    const stopMusic = await playSceneMusic(EVOLUTION_MUSIC);
     const close = await playEvolution(this.host.overlay, from, to);
-    await this.host.dialogue.say(
-      this.narration("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
-    );
+    stopMusic();
+    await this.host.dialogue.say({
+      ...this.narration("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
+      jingle: EVOLUTION_FANFARE,
+    });
     close();
   }
 
@@ -379,7 +403,7 @@ export class AdventureDirector {
     }
   }
 
-  private async afterTrainer(trainerId: string, won: boolean): Promise<void> {
+  private async afterTrainer(trainerId: string, won: boolean, nodeId: string): Promise<void> {
     const dialogue = this.host.dialogue;
     if (isTutorialTrainer(trainerById(trainerId))) {
       await dialogue.sayAll([
@@ -400,7 +424,15 @@ export class AdventureDirector {
       }
       const badge = BADGE_OF_LEADER[trainerId];
       if (badge !== undefined) {
-        await dialogue.say({ text: story("badge.got", { badge: badgeName(badge) }) });
+        await dialogue.say(this.obtained("badge.got", { badge: badgeName(badge) }));
+      }
+      // Un élève d'Arène battu : le suivant s'affronte sans repasser par la ville.
+      const nextInGym = gymLineup(nodeId).some((entry) => entry.id === trainerId)
+        ? nextGymOpponent(requireAdventure(), nodeId)
+        : null;
+      if (nextInGym !== null && (await this.keepGoing())) {
+        await this.gymStep(nextInGym, nodeId, true);
+        return;
       }
     }
     const site = siteOfTrainer(trainerId);
@@ -420,9 +452,18 @@ export class AdventureDirector {
     }
     if (nextSiteOpponent(requireAdventure(), site.id) === null) {
       await this.giveSiteReward(site);
-    } else {
-      await dialogue.say(this.narration("site.next"));
+    } else if (await this.keepGoing()) {
+      await this.siteStep(site, nodeId);
     }
+  }
+
+  /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
+  private async keepGoing(): Promise<boolean> {
+    const choice = await this.host.dialogue.choose(this.narration("site.next"), [
+      story("site.fight"),
+      story("site.leave"),
+    ]);
+    return choice === 0;
   }
 
   /** Joue l'évènement d'arrivée décidé par `arrivalEvent`. */
@@ -446,7 +487,7 @@ export class AdventureDirector {
         case "parcel":
           await dialogue.sayAll([
             { portrait: "clerk", name: story("menu.shop"), text: story("clerk.parcel") },
-            this.narration("parcel.got"),
+            this.obtained("parcel.got"),
           ]);
           updateAdventure((draft) => {
             draft.keyItems.push("parcel");
@@ -461,9 +502,10 @@ export class AdventureDirector {
             addItem(draft, "poke-ball", 5);
             setFlag(draft, Flag.ParcelDelivered);
           });
-          await dialogue.sayAll([this.narration("parcel.reward"), this.oak("oak.go")]);
+          await dialogue.sayAll([this.obtained("parcel.reward"), this.oak("oak.go")]);
           return;
         case "rival":
+          await this.host.alert();
           await dialogue.say(this.blue(event.text, { name: save.playerName }));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
           return;
@@ -495,6 +537,7 @@ export class AdventureDirector {
     key: StoryKey,
     rematch = false,
   ): Promise<void> {
+    await this.host.alert();
     await this.host.dialogue.say({
       portrait: portraitOf(trainer),
       name: trainer.name,
@@ -522,7 +565,7 @@ export class AdventureDirector {
     if (node.kind === WorldMapNodeKind.Town) {
       const quest = questAt(save, node.id);
       if (node.id === "pallet-town") {
-        items.push({ label: story("menu.home"), run: () => this.heal("mom.heal", "mom", node.id) });
+        items.push({ label: story("menu.home"), run: () => this.heal("mom", node.id) });
         if (quest === "deliver") {
           items.push({
             label: story("menu.lab"),
@@ -532,7 +575,7 @@ export class AdventureDirector {
         }
       } else {
         items.push(
-          { label: story("menu.center"), run: () => this.heal("nurse.heal", "nurse", node.id) },
+          { label: story("menu.center"), run: () => this.heal("nurse", node.id) },
           {
             label: story("menu.shop"),
             quest: quest === "parcel",
@@ -586,6 +629,13 @@ export class AdventureDirector {
         run: () => this.legend(legend, node.id),
       });
     }
+    const snorlax = snorlaxAt(save, node.id);
+    if (snorlax !== null) {
+      items.push({
+        label: story("snorlax.action"),
+        run: () => this.play({ kind: "snorlax", flag: snorlax }, node.id),
+      });
+    }
     if (hasWildPokemon(node.id)) {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
@@ -604,67 +654,87 @@ export class AdventureDirector {
     return items;
   }
 
-  private heal(key: StoryKey, portrait: string, nodeId: string): void {
+  /** Le soin en deux temps : l'accueil, puis au clic le soin sur le jingle des jeux. */
+  private heal(person: "nurse" | "mom", nodeId: string): void {
     void this.scene(async () => {
+      const lines = HEAL_LINES[person];
+      await this.host.dialogue.say({ portrait: person, text: story(lines.hello) });
       updateAdventure((draft) => {
         healTeam(draft);
         draft.lastCenter = nodeId;
       });
-      await this.host.dialogue.say({ portrait, text: story(key) });
+      await this.host.dialogue.say({
+        portrait: person,
+        text: story(lines.heal),
+        jingle: HEAL_JINGLE,
+      });
     });
   }
 
   private gym(opponent: AdventureTrainer, nodeId: string): void {
-    void this.scene(async () => {
-      const lock = gymLock(requireAdventure(), nodeId);
-      if (lock !== null) {
-        await this.host.dialogue.say(this.narration(lock));
-        return;
-      }
-      if (opponent.kind === "gym-leader") {
-        await this.host.dialogue.say({
-          portrait: portraitOf(opponent),
-          name: opponent.name,
-          text:
-            leaderLine(opponent.id, "intro") ??
-            story("trainer.challenge", { trainer: opponent.name }),
-        });
-        await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
-        return;
-      }
+    void this.scene(() => this.gymStep(opponent, nodeId));
+  }
+
+  /** Le prochain adversaire de l'Arène ; `chained` : enchaîné sur une victoire, sans le rappel des élèves. */
+  private async gymStep(
+    opponent: AdventureTrainer,
+    nodeId: string,
+    chained = false,
+  ): Promise<void> {
+    const lock = gymLock(requireAdventure(), nodeId);
+    if (lock !== null) {
+      await this.host.dialogue.say(this.narration(lock));
+      return;
+    }
+    if (opponent.kind === "gym-leader") {
+      await this.host.alert();
+      await this.host.dialogue.say({
+        portrait: portraitOf(opponent),
+        name: opponent.name,
+        text:
+          leaderLine(opponent.id, "intro") ??
+          story("trainer.challenge", { trainer: opponent.name }),
+      });
+      await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+      return;
+    }
+    if (!chained) {
       await this.host.dialogue.say(this.narration("gym.trainer"));
-      await this.challenge(opponent, nodeId, "trainer.challenge");
-    });
+    }
+    await this.challenge(opponent, nodeId, "trainer.challenge");
   }
 
   /** Un lieu à étapes : le prochain dresseur de la file, ou la récompense si tous sont battus. */
   private site(site: StorySite, nodeId: string): void {
-    void this.scene(async () => {
-      const save = requireAdventure();
-      const lock = site.lock?.(save) ?? null;
-      if (lock !== null) {
-        await this.host.dialogue.say(this.narration(lock));
-        return;
-      }
-      const opponent = nextSiteOpponent(save, site.id);
-      if (opponent === null) {
-        await this.giveSiteReward(site);
-        return;
-      }
-      const intro =
-        opponent.kind === "champion"
-          ? story("rival.champion", { name: save.playerName })
-          : opponent.kind === "rival"
-            ? story("rival.site", { name: save.playerName })
-            : (leaderLine(opponent.id, "intro") ??
-              story("trainer.challenge", { trainer: opponent.name }));
-      await this.host.dialogue.say({
-        portrait: portraitOf(opponent),
-        name: opponent.kind === "rival" || opponent.kind === "champion" ? "Blue" : opponent.name,
-        text: intro,
-      });
-      await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+    void this.scene(() => this.siteStep(site, nodeId));
+  }
+
+  private async siteStep(site: StorySite, nodeId: string): Promise<void> {
+    const save = requireAdventure();
+    const lock = site.lock?.(save) ?? null;
+    if (lock !== null) {
+      await this.host.dialogue.say(this.narration(lock));
+      return;
+    }
+    const opponent = nextSiteOpponent(save, site.id);
+    if (opponent === null) {
+      await this.giveSiteReward(site);
+      return;
+    }
+    await this.host.alert();
+    const intro =
+      opponent.kind === "champion"
+        ? story("rival.champion", { name: save.playerName })
+        : opponent.kind === "rival"
+          ? story("rival.site", { name: save.playerName })
+          : (leaderLine(opponent.id, "intro") ??
+            story("trainer.challenge", { trainer: opponent.name }));
+    await this.host.dialogue.say({
+      portrait: portraitOf(opponent),
+      name: opponent.kind === "rival" || opponent.kind === "champion" ? "Blue" : opponent.name,
+      text: intro,
     });
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
   }
 
   private async giveSiteReward(site: StorySite): Promise<void> {
@@ -686,7 +756,7 @@ export class AdventureDirector {
       ]);
       return;
     }
-    await this.host.dialogue.say(this.narration(site.reward.text));
+    await this.host.dialogue.say(this.obtained(site.reward.text));
   }
 
   private bill(): void {
@@ -703,7 +773,12 @@ export class AdventureDirector {
       updateAdventure((draft) => {
         draft.keyItems.push(KeyItem.SsTicket);
       });
-      await this.host.dialogue.say({ portrait: "bill", name: "Léo", text: story("bill.thanks") });
+      await this.host.dialogue.say({
+        portrait: "bill",
+        name: "Léo",
+        text: story("bill.thanks"),
+        jingle: ITEM_JINGLE,
+      });
     });
   }
 
@@ -717,7 +792,7 @@ export class AdventureDirector {
         }
         setFlag(draft, Flag.SafariExplored);
       });
-      await this.host.dialogue.say(this.narration("safari.reward"));
+      await this.host.dialogue.say(this.obtained("safari.reward"));
     });
   }
 
@@ -739,7 +814,7 @@ export class AdventureDirector {
         setFlag(draft, giftFlag(gift));
       });
       await this.host.dialogue.say(
-        this.narration(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
+        this.obtained(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
       );
     });
   }

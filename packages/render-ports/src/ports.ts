@@ -55,8 +55,20 @@ export const PresentationCueKind = {
   Faint: "faint",
   Effect: "effect",
   TurnStart: "turn-start",
+  Ball: "ball",
 } as const;
 export type PresentationCueKind = (typeof PresentationCueKind)[keyof typeof PresentationCueKind];
+
+/** A moment of a thrown ball (Aventure, plan 259), each with its sound. */
+export const BallCue = {
+  Throw: "throw",
+  Bounce: "bounce",
+  Shake: "shake",
+  Lock: "lock",
+  Release: "release",
+  Catch: "catch",
+} as const;
+export type BallCue = (typeof BallCue)[keyof typeof BallCue];
 
 /** A timed sprite effect: the darkening damage blink, or a white flash (Instantanée: who struck). */
 export const SpriteEffect = {
@@ -112,7 +124,9 @@ export type PresentationCue =
    * A Pokémon's turn begins (plan 238), the camera on it — not the battle's first turn, which is its
    * opening. `local`: a seat played at this screen controls it.
    */
-  | { kind: typeof PresentationCueKind.TurnStart; pokemonId: string; local: boolean };
+  | { kind: typeof PresentationCueKind.TurnStart; pokemonId: string; local: boolean }
+  /** A thrown ball reaches a moment of its flight or its shakes (plan 259). */
+  | { kind: typeof PresentationCueKind.Ball; moment: BallCue };
 
 /** Which highlight layer the board should paint (mapped to the renderer's HighlightKind by the adapter). */
 export type BoardHighlight = "move" | "attack" | "retreat" | "enemy";
@@ -279,8 +293,8 @@ export interface BoardView {
   setKnockedOut(pokemonId: string, knockedOut: boolean): void;
   /** Un Pokémon capturé (Aventure, plan 255) quitte la grille : ni sprite, ni ombre, ni barre de PV. */
   setRemoved(pokemonId: string, removed: boolean): void;
-  /** Le dresseur lance une ball sur un sauvage (Aventure, plan 258), là où leurs sprites se tiennent. */
-  throwBall(throwerId: string, targetId: string, url: string): BallThrowPlayback;
+  /** Le dresseur lance une ball (Aventure, plans 258 et 259) de là où il se tient vers une case. */
+  throwBall(throwerId: string, target: Position, url: string): BallThrowPlayback;
   setSemiInvulnerable(pokemonId: string, state: SemiInvulnerableDisplay): void;
   /** Clonage (substitute): show the dummy doll while the volatile is up, real sprite when broken. */
   setSubstitute(pokemonId: string, active: boolean): void;
@@ -335,9 +349,7 @@ export interface TrainerActionMenuView {
 /** Les deux familles d'objets du sac : soins (sur un allié) et balls (sur un sauvage). */
 export type TrainerItemFamily = "item" | "ball";
 
-/** Une ligne du sac : l'objet, sa quantité, et s'il a une cible légale maintenant. */
-/** Pourquoi un objet est grisé : quelqu'un en aurait l'usage mais hors de portée, ou personne n'en a besoin. */
-export type ItemBlockedReason = "range" | "need";
+/** Une ligne du sac : l'objet, sa quantité, et s'il peut servir maintenant (pas d'objet endormi). */
 
 export interface ItemSubmenuEntryView {
   itemId: string;
@@ -345,7 +357,6 @@ export interface ItemSubmenuEntryView {
   /** Ce que fait l'objet, affiché sous son nom (« Rend 20 PV », « Capture ×1,5 »). */
   effect: AdventureItemEffect;
   usable: boolean;
-  blocked?: ItemBlockedReason;
 }
 
 export interface ItemSubmenuView {
@@ -501,7 +512,9 @@ export type BattleInstruction =
   | "selectDirection"
   /** Aventure (plan 255) : l'allié à soigner, le sauvage visé par la ball. */
   | "selectItemTarget"
-  | "selectBallTarget";
+  | "selectBallTarget"
+  /** Une ball visée sur un allié (plan 259) : la réplique du Prof. Chen, rien n'est dépensé. */
+  | "ballNotNow";
 
 /** Screen-anchored chrome port (impl: minimal DOM 4a; final panels 4b). */
 export interface BattleChrome {

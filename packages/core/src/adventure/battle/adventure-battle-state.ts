@@ -21,8 +21,8 @@ export interface AdventureBattleState {
   healedIds: string[];
 }
 
-/** Portée d'un objet de soin, en cases (distance de Manhattan). */
-export const ITEM_RANGE = 2;
+/** Portée d'un objet de soin, en cases (distance de Manhattan) : 1, choix de Michaël en recette ; elle pourra dépendre de l'objet. */
+export const ITEM_RANGE = 1;
 /** Portée d'un lancer de Poké Ball. */
 export const BALL_RANGE = 3;
 /** Tours de chaque adversaire vivant avant le retour d'un dresseur à terre. */

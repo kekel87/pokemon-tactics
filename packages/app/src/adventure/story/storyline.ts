@@ -399,8 +399,8 @@ export function giftsAt(save: AdventureSave, nodeId: string): Gift[] {
 interface EdgeLock {
   readonly between: readonly [string, string];
   readonly reason: (save: AdventureSave) => StoryKey | null;
-  /** Le drapeau du Ronflex qui dort sur ce passage. */
-  readonly snorlax?: string;
+  /** Le Ronflex qui dort sur ce passage : son drapeau, et l'étape où il est couché (Red peut y aller). */
+  readonly snorlax?: { readonly flag: string; readonly node: string };
 }
 
 const needsCut = (save: AdventureSave): StoryKey | null =>
@@ -408,9 +408,13 @@ const needsCut = (save: AdventureSave): StoryKey | null =>
 const needsSurf = (save: AdventureSave): StoryKey | null =>
   hasKeyItem(save, KeyItem.Surf) && save.badges.includes("soul-badge") ? null : "lock.surf";
 
-/** Ronflex dort : sans Pokéflûte, il ferme la route ; avec, Red passe et le réveille au départ. */
-const snorlaxLock = (save: AdventureSave, flag: string): StoryKey | null =>
-  hasFlag(save, flag) || hasKeyItem(save, KeyItem.PokeFlute) ? null : "lock.snorlax";
+/** Ronflex ferme la route tant qu'il dort ; la Pokéflûte le réveille depuis le menu d'action. */
+const snorlaxLock = (save: AdventureSave, flag: string): StoryKey | null => {
+  if (hasFlag(save, flag)) {
+    return null;
+  }
+  return hasKeyItem(save, KeyItem.PokeFlute) ? "lock.snorlaxFlute" : "lock.snorlax";
+};
 
 /** Les verrous de la carte, dans les deux sens. */
 const EDGE_LOCKS: readonly EdgeLock[] = [
@@ -432,12 +436,12 @@ const EDGE_LOCKS: readonly EdgeLock[] = [
   {
     between: ["route-12-1", "route-12-4"],
     reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute12),
-    snorlax: Flag.SnorlaxRoute12,
+    snorlax: { flag: Flag.SnorlaxRoute12, node: "route-12-1" },
   },
   {
-    between: ["celadon-city", "route-16-1"],
+    between: ["route-16-1", "route-16-2"],
     reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute16),
-    snorlax: Flag.SnorlaxRoute16,
+    snorlax: { flag: Flag.SnorlaxRoute16, node: "route-16-1" },
   },
   { between: ["fuchsia-city", "route-19-1"], reason: needsSurf },
   { between: ["pallet-town", "route-21-1"], reason: needsSurf },
@@ -462,6 +466,38 @@ const EDGE_LOCKS: readonly EdgeLock[] = [
 
 const edgeLockBetween = (from: string, to: string): EdgeLock | undefined =>
   EDGE_LOCKS.find((lock) => lock.between.includes(from) && lock.between.includes(to));
+
+/** Le Ronflex qu'on peut réveiller depuis ce nœud (Pokéflûte en poche) : son drapeau, sinon `null`. */
+export function snorlaxAt(save: AdventureSave, nodeId: string): string | null {
+  if (!hasKeyItem(save, KeyItem.PokeFlute)) {
+    return null;
+  }
+  const snorlax = EDGE_LOCKS.find(
+    (lock) =>
+      lock.snorlax !== undefined &&
+      lock.between.includes(nodeId) &&
+      !hasFlag(save, lock.snorlax.flag),
+  )?.snorlax;
+  return snorlax?.flag ?? null;
+}
+
+/** Un Ronflex qui dort encore : l'étape où il est couché, et celle qu'il empêche d'atteindre. */
+export interface SleepingSnorlax {
+  readonly node: string;
+  readonly toward: string;
+}
+
+/** Les Ronflex qui dorment encore : ils se voient sur la carte. */
+export function sleepingSnorlaxes(save: AdventureSave): SleepingSnorlax[] {
+  const sleeping: SleepingSnorlax[] = [];
+  for (const lock of EDGE_LOCKS) {
+    if (lock.snorlax !== undefined && !hasFlag(save, lock.snorlax.flag)) {
+      const node = lock.snorlax.node;
+      sleeping.push({ node, toward: lock.between[0] === node ? lock.between[1] : lock.between[0] });
+    }
+  }
+  return sleeping;
+}
 
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
@@ -621,10 +657,6 @@ export function departureEvent(save: AdventureSave, from: string, to: string): S
   const trainer = pendingTrainers(save, from)[0];
   if (trainer !== undefined && save.team.some((pokemon) => pokemon.currentHp > 0)) {
     return { kind: "trainer", trainer };
-  }
-  const snorlax = edgeLockBetween(from, to)?.snorlax;
-  if (snorlax !== undefined && !hasFlag(save, snorlax) && hasKeyItem(save, KeyItem.PokeFlute)) {
-    return { kind: "snorlax", flag: snorlax };
   }
   const lock = lockBetween(save, from, to);
   return lock === null ? null : { kind: "lock", text: lock };

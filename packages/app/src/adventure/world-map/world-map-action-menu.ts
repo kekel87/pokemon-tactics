@@ -1,4 +1,3 @@
-import { t } from "../../i18n";
 import { focusableWithin } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { appendComingSoon, el } from "../../ui/dom/screens/elements";
@@ -14,8 +13,8 @@ export interface WorldMapActionItem {
 
 /**
  * Le menu d'actions d'un endroit de la carte (façon Final Fantasy Tactics, repris de la P10), en DOM
- * par-dessus le canvas. Navigable aux flèches, à la croix et à la souris ; « Fermer » en dernier donne
- * toujours une sortie, même quand toutes les actions sont grisées.
+ * par-dessus le canvas. Navigable aux flèches, à la croix et à la souris ; il se ferme par Échap, le
+ * bouton retour de la manette ou un clic sur la carte (pas de bouton « Fermer », retour de recette).
  */
 export class WorldMapActionMenu {
   readonly element: HTMLElement;
@@ -47,7 +46,7 @@ export class WorldMapActionMenu {
     small.textContent = subtitle;
     head.append(small);
     menu.append(head);
-    for (const item of [...items, { label: t("worldMap.close"), run: () => undefined }]) {
+    for (const item of items) {
       const button = el("button", "wm-menu-item", "world-map-action");
       button.type = "button";
       button.setAttribute("role", "menuitem");

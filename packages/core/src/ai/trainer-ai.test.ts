@@ -19,13 +19,13 @@ function buildTrainerTurn(allyHp: number) {
     id: "trainer",
     isTrainer: true,
     moveIds: [],
-    position: { x: 4, y: 4 },
+    position: { x: 3, y: 3 },
     baseStats: { hp: 100, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 250 },
   });
   const ally = MockPokemon.fresh(MockBattle.player2Slow, {
     id: "ally",
     currentHp: allyHp,
-    position: { x: 4, y: 5 },
+    position: { x: 3, y: 4 },
   });
   const foe = MockPokemon.fresh(MockBattle.player1Fast, { id: "foe", position: { x: 0, y: 0 } });
   const state = MockBattle.stateFrom([trainer, ally, foe]);

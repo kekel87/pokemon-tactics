@@ -25,8 +25,9 @@ import {
   lockBetween,
   lockedNodes,
   nextQuestNode,
+  sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
-import { playEncounterIntro } from "../../../adventure/world-map/encounter-intro";
+import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -47,6 +48,7 @@ import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-po
 import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { continueBattleMusic } from "../../../audio/music-player";
+import { preloadSoundBundle } from "../../../audio/sound-bank";
 import { t } from "../../../i18n";
 import { activateFocusedControl, focusInDirection } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
@@ -108,6 +110,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         return;
       }
       status.remove();
+      // Les jingles et le « ! » des dresseurs viennent du paquet de sons : chargé avant le premier.
+      preloadSoundBundle();
 
       const place = el("div", "wm-place", "world-map-place");
       const zoomBadge = el("div", "wm-zoom", "world-map-zoom");
@@ -129,6 +133,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const director = new AdventureDirector({
         dialogue,
         overlay: ui,
+        alert: () =>
+          playTrainerAlert((alerted) => {
+            current.alerted = alerted;
+          }),
         fight: (encounter) => {
           const save = updateAdventure((draft) => {
             draft.position = encounter.nodeId;
@@ -146,9 +154,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           void playEncounterIntro({
             screen: screenRoot,
             kind: encounter.kind,
-            setAlerted: (alerted) => {
-              current.alerted = alerted;
-            },
             onCovered: () => {
               if (!disposed) {
                 navigate("combat", combat);
@@ -228,6 +233,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           current.locked = lockedNodes(save, map.edges);
         }
         current.questNode = nextQuestNode(save);
+        current.sleepers = sleepingSnorlaxes(save);
       };
       refreshLocks();
       cleanups.push(onAdventureChanged(refreshLocks));
@@ -253,26 +259,68 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         director.play(event, from);
         return true;
       };
+      /** Une action choisie sur un lieu distant : jouée à l'arrivée, si rien n'a arrêté Red en route. */
+      let arrivalAction: { readonly node: string; readonly label: string } | null = null;
+      const travel = (id: string): void => {
+        arrivalAction = null;
+        current.travelTo(id);
+      };
       current.traveller.arrivalGuard = (node, next) => {
         const save = updateAdventure((draft) => {
           draft.position = node;
         });
         const event = arrivalEvent(save, node, next);
-        if (event === null) {
-          return false;
+        const pending = arrivalAction;
+        if (event !== null) {
+          arrivalAction = null;
+          director.play(event, node);
+          return true;
         }
-        director.play(event, node);
-        return true;
+        if (next === null && pending?.node === node) {
+          arrivalAction = null;
+          // Après la mise à l'arrêt de Red (fin de `update`), relue sur la partie du moment.
+          queueMicrotask(() => {
+            if (!overlayOpen() && current.isHere(node)) {
+              localActions(current.graph.node(node))
+                .find((item) => item.label === pending.label)
+                ?.run?.();
+            }
+          });
+        }
+        return false;
       };
       ui.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
       stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
-        const items: WorldMapActionItem[] = [];
-        if (!current.isHere(node.id)) {
-          items.push({ label: t("worldMap.goHere"), run: () => current.travelTo(node.id) });
+        if (current.isHere(node.id)) {
+          return localActions(node);
+        }
+        const items: WorldMapActionItem[] = [
+          { label: t("worldMap.goHere"), run: () => travel(node.id) },
+        ];
+        if (current.locked.has(node.id)) {
           return items;
         }
+        // Les actions du lieu, à distance : un clic y mène Red et la lance à l'arrivée.
+        for (const action of localActions(node)) {
+          if (action.run === undefined) {
+            continue;
+          }
+          items.push({
+            ...action,
+            run: () => {
+              travel(node.id);
+              if (current.traveller.destination === node.id) {
+                arrivalAction = { node: node.id, label: action.label };
+              }
+            },
+          });
+        }
+        return items;
+      };
+      const localActions = (node: WorldMapNode): WorldMapActionItem[] => {
+        const items: WorldMapActionItem[] = [];
         items.push(
           ...director.actionsAt(node, (items) =>
             panels.shop(items, (itemId) => director.buy(itemId)),
@@ -329,7 +377,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             const id = current.nodeAt(x, y);
             if (id !== null) {
               current.clearCursor();
-              current.travelTo(id);
+              travel(id);
             }
           },
           openActions: (x, y) => {
@@ -366,7 +414,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
                   return false;
                 }
                 current.clearCursor();
-                current.travelTo(target);
+                travel(target);
                 return true;
               },
               cancel: () => {

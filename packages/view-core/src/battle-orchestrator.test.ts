@@ -2,6 +2,7 @@ import {
   type Action,
   ActionError,
   ActionKind,
+  BallOutcome,
   type BattleEngine,
   type BattleEvent,
   BattleEventType,
@@ -164,6 +165,7 @@ function setup(
     turnClock?: BattleOrchestratorConfig["turnClock"];
     submittedEvents?: readonly BattleEvent[];
     board?: Partial<BoardView>;
+    chrome?: Partial<BattleChrome>;
     engineOverrides?: Record<string, unknown>;
     onPresentationCue?: BattleOrchestratorConfig["onPresentationCue"];
     presentationSettled?: BattleOrchestratorConfig["presentationSettled"];
@@ -305,6 +307,7 @@ function setup(
       verdicts.push({ winnerId, kind: summary.kind });
     },
     showEliminated: () => undefined,
+    ...options?.chrome,
   };
 
   const orchestrator = new BattleOrchestrator(
@@ -1946,6 +1949,45 @@ async function playSeedTick(
   return { playMoveEffect, forms: effectForms(staging.cues) };
 }
 
+describe("BattleOrchestrator — les K.O. d'une attaque de zone", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reports the damage of every target before the first one falls", async () => {
+    const damageReportedAtFalls: number[] = [];
+    let staging: StagingHarness | undefined;
+    staging = stageEvents(
+      [
+        moveStarted("earthquake"),
+        damageDealt(TARGET_ID),
+        KO,
+        { type: BattleEventType.CriticalHit, targetId: SECOND_TARGET_ID },
+        damageDealt(SECOND_TARGET_ID),
+        { type: BattleEventType.PokemonKo, pokemonId: SECOND_TARGET_ID, countdownStart: 3 },
+      ],
+      {
+        presentationSettled: async () => {
+          damageReportedAtFalls.push(
+            staging?.harness.reportedEvents.filter(
+              (event) => event.type === BattleEventType.DamageDealt,
+            ).length ?? 0,
+          );
+        },
+      },
+    );
+    staging.impact.resolve();
+    staging.done.resolve();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(new Set(damageReportedAtFalls)).toEqual(new Set([2]));
+  });
+});
+
 describe("BattleOrchestrator — les repères du son (plan 238)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -2237,7 +2279,7 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     kind: ActionKind.ThrowBall,
     pokemonId: ACTIVE_ID,
     itemId,
-    targetId: WILD_ID,
+    targetPosition: WILD_POSITION,
   });
 
   function trainerSetup(legalActions: Action[], options?: Parameters<typeof setup>[2]): Harness {
@@ -2273,34 +2315,20 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     expect(menu.trainer?.canUseItem).toBe(true);
   });
 
-  it("opens Item with a potion in the bag and nobody to heal, the potion greyed", () => {
-    const harness = trainerSetup([]);
-    harness.orchestrator.start();
-    expect(harness.lastActionMenu().trainer?.canThrowBall).toBe(false);
-    harness.lastActionMenu().trainer?.onItem();
-    expect(harness.lastItemSubmenu().items).toEqual([
+  it("lists a potion with what it does, never a reason it would be greyed", () => {
+    const harness = trainerSetup([
       {
+        kind: ActionKind.UseItem,
+        pokemonId: ACTIVE_ID,
         itemId: "potion",
-        count: 2,
-        effect: { kind: "heal", hp: 20 },
-        usable: false,
-        blocked: "need",
+        targetPosition: { x: 0, y: 1 },
       },
     ]);
-  });
-
-  it("says the potion is out of range when a hurt ally stands too far from the trainer", () => {
-    const harness = trainerSetup([]);
-    harness.state.pokemon.set("far-ally", {
-      ...activePokemon(),
-      id: "far-ally",
-      playerId: "player-1",
-      currentHp: 10,
-      position: { x: 7, y: 7 },
-    });
     harness.orchestrator.start();
     harness.lastActionMenu().trainer?.onItem();
-    expect(harness.lastItemSubmenu().items[0]?.blocked).toBe("range");
+    expect(harness.lastItemSubmenu().items).toEqual([
+      { itemId: "potion", count: 2, effect: { kind: "heal", hp: 20 }, usable: true },
+    ]);
   });
 
   it("greys Item when the bag holds no healing item", () => {
@@ -2351,8 +2379,9 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
           type: BattleEventType.BallThrown,
           throwerId: ACTIVE_ID,
           targetId: WILD_ID,
+          targetPosition: WILD_POSITION,
           itemId: "poke-ball",
-          captured: false,
+          outcome: BallOutcome.BrokeFree,
           shakes: 1,
         },
       ],
@@ -2383,14 +2412,15 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
           type: BattleEventType.BallThrown,
           throwerId: ACTIVE_ID,
           targetId: WILD_ID,
+          targetPosition: WILD_POSITION,
           itemId: "poke-ball",
-          captured: false,
+          outcome: BallOutcome.BrokeFree,
           shakes: 2,
         },
       ],
       board: {
-        throwBall: (throwerId, targetId, url) => {
-          log.push(`throw:${throwerId}:${targetId}:${url}`);
+        throwBall: (throwerId, target, url) => {
+          log.push(`throw:${throwerId}:${target.x},${target.y}:${url}`);
           return {
             landed: Promise.resolve(),
             open: () => {
@@ -2425,7 +2455,7 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     await vi.advanceTimersByTimeAsync(5000);
     vi.useRealTimers();
     expect(log.filter((entry) => !entry.startsWith("removed:p1"))).toEqual([
-      `throw:${ACTIVE_ID}:${WILD_ID}:poke-ball.png`,
+      `throw:${ACTIVE_ID}:${WILD_POSITION.x},${WILD_POSITION.y}:poke-ball.png`,
       `removed:${WILD_ID}:true`,
       "open",
       "shake",
@@ -2436,6 +2466,82 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     ]);
     expect(reportedBeforeLanding).not.toContain(BattleEventType.BallThrown);
     expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);
+  });
+
+  it("throws at an empty tile: the ball opens on nothing and is lost", async () => {
+    vi.useFakeTimers();
+    const emptyTile: Position = { x: 2, y: 2 };
+    const log: string[] = [];
+    const harness = trainerSetup(
+      [
+        {
+          kind: ActionKind.ThrowBall,
+          pokemonId: ACTIVE_ID,
+          itemId: "poke-ball",
+          targetPosition: emptyTile,
+        },
+      ],
+      {
+        adventureItemIconUrl: "poke-ball.png",
+        submittedEvents: [
+          {
+            type: BattleEventType.BallThrown,
+            throwerId: ACTIVE_ID,
+            targetPosition: emptyTile,
+            itemId: "poke-ball",
+            outcome: BallOutcome.Missed,
+            shakes: 0,
+          },
+        ],
+        board: {
+          throwBall: (_throwerId, target) => {
+            log.push(`throw:${target.x},${target.y}`);
+            return {
+              landed: Promise.resolve(),
+              open: () => {
+                log.push("open");
+                return Promise.resolve();
+              },
+              shake: () => Promise.resolve(),
+              capture: () => Promise.resolve(),
+              breakOut: () => Promise.resolve(),
+              dispose: () => log.push("dispose"),
+            };
+          },
+          setRemoved: (id) => log.push(`removed:${id}`),
+        },
+      },
+    );
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(emptyTile);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(log.filter((entry) => !entry.startsWith("removed:p1"))).toEqual([
+      "throw:2,2",
+      "open",
+      "dispose",
+    ]);
+  });
+
+  it("answers with Prof. Oak's line when the ball is aimed at an ally, and throws nothing", () => {
+    const instructions: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      chrome: { updateInstruction: (instruction) => instructions.push(instruction) },
+    });
+    harness.state.pokemon.set("ally", {
+      ...activePokemon(),
+      id: "ally",
+      playerId: "player-1",
+      position: { x: 3, y: 3 },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick({ x: 3, y: 3 });
+    expect(instructions).toEqual(["ballNotNow"]);
+    expect(harness.submitted).toEqual([]);
   });
 
   it("shows the chance to catch the wild Pokémon while aiming the ball", () => {
@@ -2464,8 +2570,9 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
         type: BattleEventType.BallThrown,
         throwerId: ACTIVE_ID,
         targetId: WILD_ID,
+        targetPosition: WILD_POSITION,
         itemId: "poke-ball",
-        captured: true,
+        outcome: BallOutcome.Captured,
         shakes: 3,
       },
       { type: BattleEventType.PokemonEliminated, pokemonId: WILD_ID },

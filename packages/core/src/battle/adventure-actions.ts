@@ -7,12 +7,14 @@ import {
 import { AdventureItemEffectKind } from "../adventure/battle/adventure-item-effect-kind";
 import { captureProbability } from "../adventure/progression/capture";
 import { ActionKind } from "../enums/action-kind";
+import { BallOutcome } from "../enums/ball-outcome";
 import { BattleEventType } from "../enums/battle-event-type";
 import { StatusType } from "../enums/status-type";
 import type { Action } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
 import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
@@ -43,10 +45,65 @@ function itemHelps(itemId: AdventureItemId, target: PokemonInstance): boolean {
   }
 }
 
-/** Actions propres au dresseur : objets sur les alliés à portée, balls sur les sauvages à portée. */
+/** Le Pokémon debout sur cette case, s'il y en a un. */
+function standingAt(state: BattleState, position: Position): PokemonInstance | undefined {
+  for (const pokemon of state.pokemon.values()) {
+    if (
+      pokemon.currentHp > 0 &&
+      pokemon.position.x === position.x &&
+      pokemon.position.y === position.y
+    ) {
+      return pokemon;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Une case que le dresseur peut viser (plan 259), comme une attaque à distance : sur la carte, à
+ * portée, pas la sienne. Une case vide se vise aussi : l'objet ou la ball y est perdu. Une ball ne
+ * se lance pas sur un allié.
+ */
+function canAim(
+  state: BattleState,
+  trainer: PokemonInstance,
+  itemId: AdventureItemId,
+  position: Position,
+): boolean {
+  const ball = ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Ball;
+  const distance = manhattanDistance(trainer.position, position);
+  if (
+    distance === 0 ||
+    distance > (ball ? BALL_RANGE : ITEM_RANGE) ||
+    state.grid[position.y]?.[position.x] === undefined
+  ) {
+    return false;
+  }
+  return !ball || standingAt(state, position)?.playerId !== trainer.playerId;
+}
+
+/** Les cases que l'objet peut viser autour du dresseur. */
+function aimTiles(
+  state: BattleState,
+  trainer: PokemonInstance,
+  itemId: AdventureItemId,
+): Position[] {
+  const targets: Position[] = [];
+  const { x, y } = trainer.position;
+  for (let dy = -BALL_RANGE; dy <= BALL_RANGE; dy++) {
+    for (let dx = -BALL_RANGE; dx <= BALL_RANGE; dx++) {
+      const position = { x: x + dx, y: y + dy };
+      if (canAim(state, trainer, itemId, position)) {
+        targets.push(position);
+      }
+    }
+  }
+  return targets;
+}
+
+/** Actions propres au dresseur : objets et balls sur les cases à portée (plan 259). */
 export function listTrainerActions(state: BattleState, trainer: PokemonInstance): Action[] {
-  const adventure = state.adventure;
-  if (adventure === undefined) {
+  if (state.adventure === undefined) {
     return [];
   }
   const actions: Action[] = [];
@@ -55,35 +112,14 @@ export function listTrainerActions(state: BattleState, trainer: PokemonInstance)
     if (!isAdventureItemId(itemId) || (count ?? 0) <= 0) {
       continue;
     }
-    const effect = ADVENTURE_ITEMS[itemId].effect;
-    for (const target of state.pokemon.values()) {
-      if (target.currentHp <= 0 || target.isTrainer === true) {
-        continue;
-      }
-      if (effect.kind === AdventureItemEffectKind.Ball) {
-        if (
-          adventure.wildPlayerIds.includes(target.playerId) &&
-          manhattanDistance(trainer.position, target.position) <= BALL_RANGE
-        ) {
-          actions.push({
-            kind: ActionKind.ThrowBall,
-            pokemonId: trainer.id,
-            itemId,
-            targetId: target.id,
-          });
-        }
-      } else if (
-        target.playerId === trainer.playerId &&
-        manhattanDistance(trainer.position, target.position) <= ITEM_RANGE &&
-        itemHelps(itemId, target)
-      ) {
-        actions.push({
-          kind: ActionKind.UseItem,
-          pokemonId: trainer.id,
-          itemId,
-          targetId: target.id,
-        });
-      }
+    const kind = ADVENTURE_ITEMS[itemId].effect.kind;
+    if (kind === AdventureItemEffectKind.Evolve) {
+      continue;
+    }
+    const actionKind =
+      kind === AdventureItemEffectKind.Ball ? ActionKind.ThrowBall : ActionKind.UseItem;
+    for (const targetPosition of aimTiles(state, trainer, itemId)) {
+      actions.push({ kind: actionKind, pokemonId: trainer.id, itemId, targetPosition });
     }
   }
   return actions;
@@ -99,25 +135,37 @@ function spend(state: BattleState, playerId: string, itemId: AdventureItemId): b
   return true;
 }
 
-/** Applique un objet du sac ; `null` si l'action est invalide. */
+/**
+ * Utilise un objet du sac sur une case (plan 259) ; `null` si l'action est invalide. Il agit sur le
+ * Pokémon de la case, quel que soit son camp, s'il lui sert ; sinon (case vide, rien à soigner,
+ * dresseur) il est perdu sans effet.
+ */
 export function applyAdventureItem(
   state: BattleState,
   trainer: PokemonInstance,
   itemId: string,
-  targetId: string,
+  targetPosition: Position,
 ): BattleEvent[] | null {
-  const target = state.pokemon.get(targetId);
   if (
     !isAdventureItemId(itemId) ||
-    target === undefined ||
-    target.playerId !== trainer.playerId ||
-    manhattanDistance(trainer.position, target.position) > ITEM_RANGE ||
-    !itemHelps(itemId, target) ||
+    ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Ball ||
+    ADVENTURE_ITEMS[itemId].effect.kind === AdventureItemEffectKind.Evolve ||
+    !canAim(state, trainer, itemId, targetPosition) ||
     !spend(state, trainer.playerId, itemId)
   ) {
     return null;
   }
-  trainer.orientation = directionFromTo(trainer.position, target.position);
+  trainer.orientation = directionFromTo(trainer.position, targetPosition);
+  const target = standingAt(state, targetPosition);
+  const used = {
+    type: BattleEventType.AdventureItemUsed,
+    userId: trainer.id,
+    itemId,
+    targetPosition,
+  };
+  if (target === undefined || target.isTrainer === true || !itemHelps(itemId, target)) {
+    return [{ ...used, ...(target === undefined ? {} : { targetId: target.id }), hpRestored: 0 }];
+  }
   const effect = ADVENTURE_ITEMS[itemId].effect;
   let hpRestored = 0;
   let curedStatus: string | undefined;
@@ -136,10 +184,8 @@ export function applyAdventureItem(
   state.adventure?.healedIds.push(target.id);
   return [
     {
-      type: BattleEventType.AdventureItemUsed,
-      userId: trainer.id,
+      ...used,
       targetId: target.id,
-      itemId,
       hpRestored,
       ...(curedStatus === undefined ? {} : { curedStatus }),
     },
@@ -176,34 +222,45 @@ export function ballCaptureChance(target: PokemonInstance, itemId: string): numb
 }
 
 /**
- * Lance une ball. Le tirage suit les quatre secousses de la 3e génération : chaque secousse réussit
- * avec la racine quatrième de la probabilité totale, ce qui donne aussi le nombre de secousses vues.
+ * Lance une ball sur une case (plan 259). Un sauvage s'y capture ou s'échappe : le tirage suit les
+ * quatre secousses de la 3e génération, chacune réussie avec la racine quatrième de la probabilité
+ * totale, ce qui donne aussi le nombre de secousses vues. Une case vide gâche la ball ; un Pokémon de
+ * dresseur la voit bloquée, et elle est perdue aussi, comme dans Rouge Feu.
  */
 export function throwAdventureBall(
   state: BattleState,
   trainer: PokemonInstance,
   itemId: string,
-  targetId: string,
+  targetPosition: Position,
   random: RandomFn,
 ): { events: BattleEvent[]; captured: PokemonInstance | null } | null {
-  const target = state.pokemon.get(targetId);
   const adventure = state.adventure;
   if (
     adventure === undefined ||
     !isAdventureItemId(itemId) ||
-    target === undefined ||
-    target.currentHp <= 0 ||
-    target.isTrainer === true ||
-    !adventure.wildPlayerIds.includes(target.playerId) ||
-    manhattanDistance(trainer.position, target.position) > BALL_RANGE
+    ADVENTURE_ITEMS[itemId].effect.kind !== AdventureItemEffectKind.Ball ||
+    !canAim(state, trainer, itemId, targetPosition) ||
+    !spend(state, trainer.playerId, itemId)
   ) {
     return null;
   }
-  const effect = ADVENTURE_ITEMS[itemId].effect;
-  if (effect.kind !== AdventureItemEffectKind.Ball || !spend(state, trainer.playerId, itemId)) {
-    return null;
+  trainer.orientation = directionFromTo(trainer.position, targetPosition);
+  const target = standingAt(state, targetPosition);
+  const thrown = {
+    type: BattleEventType.BallThrown,
+    throwerId: trainer.id,
+    itemId,
+    targetPosition,
+  };
+  if (target === undefined) {
+    return { events: [{ ...thrown, outcome: BallOutcome.Missed, shakes: 0 }], captured: null };
   }
-  trainer.orientation = directionFromTo(trainer.position, target.position);
+  if (target.isTrainer === true || !adventure.wildPlayerIds.includes(target.playerId)) {
+    return {
+      events: [{ ...thrown, targetId: target.id, outcome: BallOutcome.Blocked, shakes: 0 }],
+      captured: null,
+    };
+  }
   const probability = ballCaptureChance(target, itemId);
   const perShake = Math.sqrt(Math.sqrt(probability));
   let shakes = 0;
@@ -217,11 +274,9 @@ export function throwAdventureBall(
   return {
     events: [
       {
-        type: BattleEventType.BallThrown,
-        throwerId: trainer.id,
+        ...thrown,
         targetId: target.id,
-        itemId,
-        captured,
+        outcome: captured ? BallOutcome.Captured : BallOutcome.BrokeFree,
         shakes: Math.min(shakes, 3),
       },
     ],

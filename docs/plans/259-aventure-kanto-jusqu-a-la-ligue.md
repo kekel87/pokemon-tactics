@@ -209,15 +209,17 @@ Puis dans l'ordre de l'histoire, 14 scénarios :
 9. **Céladopole** (`celadopole`) : Boutique (pierres, Fil de Liaison, Hyper Ball) ; « Manoir Céladon » :
    Évoli rejoint l'équipe et l'action disparaît ; « Repaire Rocket » : sbires (leur propre buste en
    combat, pas Giovanni), Giovanni, Scope Sylphe.
-10. **Ronflex** (`parmanie`) : partir de Céladopole vers la Route 16 : la flûte, le combat contre
-    Ronflex, la route ouverte quelle que soit l'issue.
+10. **Ronflex** (`ronflex`) : Ronflex dort sur la carte, à la sortie de Céladopole vers la Route 16 et
+    sur la Route 12 ; partir vers la Route 16 : la flûte, le combat contre Ronflex, la route ouverte
+    quelle que soit l'issue, et Ronflex disparaît de la carte.
 11. **Sylphe SARL** (`parmanie`) : Safrania : sbires, rival, Giovanni, Master Ball au Sac ; l'Arène de
-    Morgane s'ouvre ; Lokhlass et Kicklee ou Tygnon donnés à Safrania.
+    Morgane s'ouvre ; Lokhlass et Kicklee ou Tygnon donnés à Safrania. Court : `sylphe`, devant Giovanni.
 12. **Cramois'Île** (`cramois-ile`) : « Explorer le Manoir » jusqu'à la Clé Secrète, puis l'Arène
     d'Auguste ; « Laboratoire Pokémon » : deux cartes, Amonita ou Kabuto, puis « Vieil Ambre ». Koga
-    (sur `cramois-ile`, s'il reste à battre) montre son propre buste, pas celui d'un gamin.
+    (sur `cramois-ile`, s'il reste à battre) montre son propre buste, pas celui d'un gamin. Court : `manoir`,
+    devant le dernier dresseur du Manoir.
 13. **Ligue** (`ligue`) : « Ligue Pokémon » : Olga, Aldo, Agatha, Peter, Blue ; perdre un combat fait
-    tout recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur.
+    tout recommencer ; gagner le dernier : Prof. Chen, Hall d'Honneur. Court : `champion`, devant Blue.
 14. **Après la Ligue** (`apres-ligue`) : Caverne Azurée, Mewtwo niveau 70, une seule chance ; Mew au
     Manoir Pokémon ; un des trois oiseaux (Îles Écume, Centrale ou Route Victoire) ; Route 24, menu du
     lieu : « Revanche : <dresseur> », Pokémon de niveau 40 et plus, récompense payée à chaque victoire.
@@ -277,3 +279,11 @@ Une réponse « ok » garde le défaut. Le détail de chaque point est dans « �
   selon la langue, teintes en jetons. Revanches des dresseurs de route après la Ligue.
 - Lancer de ball animé (ouverture, secousses penchées, étoiles ou éclat), sac de combat lisible, six
   objets de soin de plus. Retours de recette passés relus : tous soldés sauf le vendeur (plan 258).
+- Recette du 2026-12-11 (Michaël) : scénarios 4, 5, 6, 9 et 10 validés (5 et 6 « moches mais ça marche »),
+  7 passé, 8 partiel (arrêté au 12e dresseur de l'Océane), Koga battu ; arrêtée avant le scénario 11.
+  Point 24 (objets de soin et de statut) validé. Décisions : objets visés sur une case, portée 1 pour
+  l'instant (pourra dépendre de l'objet), sans grisé ; évolutions par échange via le Fil de Liaison.
+  Corrigé pendant la recette : dégâts d'une attaque de zone avant les K.O., « ! » des lieux à étapes,
+  enchaînement « L'affronter / Sortir », musique d'évolution, sauvegardes de test renforcées, Ronflex
+  sur la carte et réveillé depuis le menu d'action, sauvegardes `ronflex`, `sylphe`, `manoir`,
+  `champion`. Reste : scénarios 11 à 14 (versions courtes), questions 1 à 13, planche des dresseurs.

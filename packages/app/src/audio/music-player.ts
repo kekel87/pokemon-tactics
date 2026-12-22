@@ -5,6 +5,7 @@ import {
   type MusicOutput,
   musicOutput,
   onMusicAudible,
+  playSound,
 } from "./audio-player";
 import type { MusicTrack } from "./music-track-table";
 import {
@@ -14,6 +15,7 @@ import {
   isMedleyMusicId,
   menuTrackOf,
 } from "./music-tracks";
+import { soundDurationMs } from "./sound-bank";
 
 /**
  * The music (plan 239): one programme at a time — the menus' theme, a battle track looped for the
@@ -431,9 +433,53 @@ export function setMusicDim(reason: MusicDim, active: boolean): void {
  * between: cries in a row must not make the music pump.
  */
 export function duckMusic(level: number, durationMs: number): void {
-  const target = getMixer();
   // A cry never lowers the menus' music: it is a battle's sound, and the battle's music it leans on.
-  if (target === null || current?.bus !== MusicBus.Battle) {
+  if (current?.bus !== MusicBus.Battle) {
+    return;
+  }
+  duck(level, durationMs);
+}
+
+/**
+ * Play a jingle of the Adventure (a heal, an item obtained) whole, the music silenced while it
+ * plays and coming back after, as in the games — on the map's music as well as a battle's.
+ */
+export async function playJingle(soundId: string): Promise<void> {
+  const durationMs = await soundDurationMs(soundId);
+  duck(0, durationMs);
+  playSound(soundId);
+}
+
+/**
+ * Play a scene's own music (the evolution's) in place of the map's: the map's music silenced from
+ * the start, for as long as the track lasts at most. Returns the stop, which ends the track and lets
+ * the map's music back up.
+ */
+export async function playSceneMusic(soundId: string): Promise<() => void> {
+  const durationMs = await soundDurationMs(soundId);
+  duck(0, durationMs);
+  const playing = playSound(soundId);
+  return () => {
+    playing.stop();
+    releaseDuck();
+  };
+}
+
+/** Ends a duck now, the music coming back up as it would at the end of a cry. */
+function releaseDuck(): void {
+  const target = getMixer();
+  if (target === null) {
+    return;
+  }
+  const now = target.context.currentTime;
+  duckUntil = now;
+  target.duck.gain.cancelScheduledValues(now);
+  approach(target.duck.gain, 1, now, DUCK_RELEASE_SECONDS);
+}
+
+function duck(level: number, durationMs: number): void {
+  const target = getMixer();
+  if (target === null) {
     return;
   }
   const now = target.context.currentTime;

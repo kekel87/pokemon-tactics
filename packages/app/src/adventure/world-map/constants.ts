@@ -43,6 +43,8 @@ export const DEPTH_WORLD_MAP_RED = 15;
 export const DEPTH_WORLD_MAP_CLOUDS = 16;
 export const DEPTH_WORLD_MAP_BIRDS = 17;
 export const DEPTH_WORLD_MAP_LABELS = 18;
+/** Bulles « ! » (quête, Red repéré), par-dessus les noms et hors de la teinte du jour. */
+export const DEPTH_WORLD_MAP_BUBBLES = 19;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
 export const WORLD_MAP_ROAD_EDGE_COLOR = "#986838";
@@ -192,6 +194,8 @@ export const WORLD_MAP_CRITTER_INTERVAL = { min: 8, max: 20 } as const;
 export const WORLD_MAP_DIGLETT_TIMES = { dig: 0.7, show: 2.6, hide: 0.7 } as const;
 /** Durée d'un saut de Magicarpe, en secondes. */
 export const WORLD_MAP_MAGIKARP_JUMP_SECONDS = 1.1;
+/** Décalage d'un Ronflex endormi depuis son étape, vers le passage qu'il ferme, en pixels de carte. */
+export const WORLD_MAP_SNORLAX_SHIFT = 16;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */
 export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
 /**

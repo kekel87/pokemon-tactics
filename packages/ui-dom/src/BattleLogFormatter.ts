@@ -9,6 +9,7 @@ import type {
 } from "@pokemon-tactic/core";
 import {
   AbilityChangeReason,
+  BallOutcome,
   BattleEventType,
   ForfeitReason,
   HitAndRunRetreatFallbackReason,
@@ -105,6 +106,14 @@ function playerNumberOf(playerId: string): string {
  * de revue) : ajouter une valeur à `ForfeitReason` fait alors échouer la compilation ici, au lieu de
  * produire silencieusement une clé inconnue que `translate` afficherait telle quelle à l'écran.
  */
+/** Le journal d'une ball lancée, par issue (plan 259). */
+const BALL_LOG_KEY: Record<BallOutcome, string> = {
+  [BallOutcome.Captured]: "battleLog.ballThrown.captured",
+  [BallOutcome.BrokeFree]: "battleLog.ballThrown.escaped",
+  [BallOutcome.Missed]: "battleLog.ballThrown.missed",
+  [BallOutcome.Blocked]: "battleLog.ballThrown.blocked",
+};
+
 const FORFEIT_REASON_LOG_KEY: Record<ForfeitReason, string> = {
   [ForfeitReason.Resigned]: "battleLog.playerForfeited.resigned",
   [ForfeitReason.Disconnected]: "battleLog.playerForfeited.disconnected",
@@ -1278,32 +1287,52 @@ export function formatBattleEvent(
 
     case BattleEventType.AdventureItemUsed: {
       const user = context.getPokemonName(event.userId);
-      const target = context.getPokemonName(event.targetId);
       const item = translate(`adventureItem.${event.itemId}`);
-      const message =
-        event.hpRestored > 0
-          ? translate("battleLog.adventureItemUsed.heal", {
-              user,
-              item,
-              target,
-              amount: event.hpRestored,
-            })
-          : translate("battleLog.adventureItemUsed.cure", { user, item, target });
-      return { message, color: BattleLogColors.heal, pokemonIds: [event.userId, event.targetId] };
+      if (event.targetId === undefined) {
+        return {
+          message: translate("battleLog.adventureItemUsed.missed", { user, item }),
+          color: BattleLogColors.miss,
+          pokemonIds: [event.userId],
+        };
+      }
+      const target = context.getPokemonName(event.targetId);
+      const pokemonIds = [event.userId, event.targetId];
+      if (event.hpRestored > 0) {
+        return {
+          message: translate("battleLog.adventureItemUsed.heal", {
+            user,
+            item,
+            target,
+            amount: event.hpRestored,
+          }),
+          color: BattleLogColors.heal,
+          pokemonIds,
+        };
+      }
+      return event.curedStatus === undefined
+        ? {
+            message: translate("battleLog.adventureItemUsed.noEffect", { user, item, target }),
+            color: BattleLogColors.miss,
+            pokemonIds,
+          }
+        : {
+            message: translate("battleLog.adventureItemUsed.cure", { user, item, target }),
+            color: BattleLogColors.heal,
+            pokemonIds,
+          };
     }
 
     case BattleEventType.BallThrown: {
       const thrower = context.getPokemonName(event.throwerId);
-      const target = context.getPokemonName(event.targetId);
+      const target = event.targetId === undefined ? "" : context.getPokemonName(event.targetId);
       const item = translate(`adventureItem.${event.itemId}`);
-      const message = translate(
-        event.captured ? "battleLog.ballThrown.captured" : "battleLog.ballThrown.escaped",
-        { thrower, target, item },
-      );
+      const captured = event.outcome === BallOutcome.Captured;
+      const message = translate(BALL_LOG_KEY[event.outcome], { thrower, target, item });
       return {
         message,
-        color: event.captured ? BattleLogColors.heal : BattleLogColors.miss,
-        pokemonIds: [event.throwerId, event.targetId],
+        color: captured ? BattleLogColors.heal : BattleLogColors.miss,
+        pokemonIds:
+          event.targetId === undefined ? [event.throwerId] : [event.throwerId, event.targetId],
       };
     }
 

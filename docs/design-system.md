@@ -543,10 +543,10 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
 - **Zooms** : ×0,5, ×1, ×2, ×3, ×4 (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
   `imageSmoothingEnabled = false`. Le plus petit cran permis dépend de l'écran : la caméra ne montre jamais le bord
   du cadre (1300 × 960 pixels de zone P10, Kanto au centre, mer et terre autour).
-- **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur
-  et Magicarpe, arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
+- **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
+  Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
   brume des coutures, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
-  nuages, vols, étiquettes.
+  nuages, vols, étiquettes, bulles « ! » (quête et Red repéré : au-dessus des noms, jamais teintées par la nuit).
 - **Tracés** : uniquement des segments horizontaux ou verticaux ; les coudes sont fixés à la source
   (`ELBOWS` de `scripts/build-world-map.ts`), le test de `kanto-world-map.test.ts` refuse tout segment oblique.
 - **Villes et lieux** : icônes `town-<id>` et `place-<style>` toujours visibles, à double résolution

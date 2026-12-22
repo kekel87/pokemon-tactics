@@ -73,4 +73,5 @@ export const INSTRUCTION_GLYPH: Readonly<Record<BattleInstruction, InputPromptKi
   selectDirection: InputPromptKind.ActTwice,
   selectItemTarget: InputPromptKind.Act,
   selectBallTarget: InputPromptKind.Act,
+  ballNotNow: InputPromptKind.Act,
 };

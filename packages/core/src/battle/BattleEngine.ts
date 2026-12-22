@@ -3980,7 +3980,12 @@ export class BattleEngine {
     const events: BattleEvent[] = [];
     let captured: PokemonInstance | null = null;
     if (action.kind === ActionKind.UseItem) {
-      const itemEvents = applyAdventureItem(this.state, trainer, action.itemId, action.targetId);
+      const itemEvents = applyAdventureItem(
+        this.state,
+        trainer,
+        action.itemId,
+        action.targetPosition,
+      );
       if (itemEvents === null) {
         return { success: false, events: [], error: ActionError.InvalidAction };
       }
@@ -3990,7 +3995,7 @@ export class BattleEngine {
         this.state,
         trainer,
         action.itemId,
-        action.targetId,
+        action.targetPosition,
         this.random,
       );
       if (thrown === null) {

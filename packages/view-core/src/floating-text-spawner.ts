@@ -72,12 +72,12 @@ export function createFloatingTextSpawner(
         secondary: spec.secondary,
       });
     }
-    // L'objet d'un dresseur de l'Aventure (plan 255) : son icône monte au-dessus du Pokémon soigné.
+    // L'objet d'un dresseur de l'Aventure (plans 255 et 259) : son icône monte au-dessus de la case
+    // visée, qu'il y serve ou s'y perde.
     if (event.type === BattleEventType.AdventureItemUsed && itemIconUrl !== undefined) {
-      const target = state.pokemon.get(event.targetId);
       const url = itemIconUrl(event.itemId);
-      if (target !== undefined && url !== null) {
-        combat.spawnFloatingIcon?.(target.position, url, {
+      if (url !== null) {
+        combat.spawnFloatingIcon?.(event.targetPosition, url, {
           delayMs: primaryDelay,
         });
       }

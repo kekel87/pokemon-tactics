@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AdventureItemId } from "../adventure/battle/adventure-item";
 import { ActionKind } from "../enums/action-kind";
+import { BallOutcome } from "../enums/ball-outcome";
 import { BattleEventType } from "../enums/battle-event-type";
 import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
@@ -66,15 +67,67 @@ describe("trainer on the grid (plan 255)", () => {
     expect(kinds).not.toContain(ActionKind.ThrowBall);
   });
 
-  it("throws a ball three tiles away at most", () => {
+  function ballTargets(engine: BattleEngine): string[] {
+    return engine
+      .getLegalActions(PlayerId.Player1)
+      .flatMap((action) =>
+        action.kind === ActionKind.ThrowBall
+          ? [`${action.targetPosition.x},${action.targetPosition.y}`]
+          : [],
+      );
+  }
+
+  function throwAt(engine: BattleEngine, x: number, y: number) {
+    return engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.ThrowBall,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.PokeBall,
+      targetPosition: { x, y },
+    });
+  }
+
+  it("aims a ball at any tile three tiles away at most, never at an ally", () => {
+    const { engine } = buildAdventure(50);
+    const targets = ballTargets(engine);
+    expect(targets).toContain("3,0");
+    expect(targets).toContain("0,3");
+    expect(targets).not.toContain("4,0");
+    expect(targets).not.toContain("1,0");
+    expect(targets).not.toContain("0,0");
+  });
+
+  it("wastes the ball on an empty tile", () => {
     const { engine, state } = buildAdventure(50);
-    const wild = state.pokemon.get("wild");
-    if (wild === undefined) {
-      throw new Error("wild missing");
+    const result = throwAt(engine, 0, 2);
+    expect(result.success).toBe(true);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.BallThrown, outcome: BallOutcome.Missed }),
+    );
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.PokeBall]).toBe(1);
+    expect(state.adventure?.capturedIds).toEqual([]);
+  });
+
+  it("sees the ball blocked, and lost, on a trainer's Pokémon", () => {
+    const { engine, state } = buildAdventure(50);
+    if (state.adventure !== undefined) {
+      state.adventure.wildPlayerIds = [];
     }
-    wild.position = { x: 4, y: 0 };
-    const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
-    expect(kinds).not.toContain(ActionKind.ThrowBall);
+    const result = throwAt(engine, 3, 0);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({
+        type: BattleEventType.BallThrown,
+        outcome: BallOutcome.Blocked,
+        targetId: "wild",
+      }),
+    );
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.PokeBall]).toBe(1);
+    expect(state.adventure?.capturedIds).toEqual([]);
+  });
+
+  it("refuses a ball thrown at an ally and keeps it", () => {
+    const { engine, state } = buildAdventure(50);
+    expect(throwAt(engine, 1, 0).success).toBe(false);
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.PokeBall]).toBe(2);
   });
 
   it("captures the last wild mon and wins the battle", () => {
@@ -83,11 +136,15 @@ describe("trainer on the grid (plan 255)", () => {
       kind: ActionKind.ThrowBall,
       pokemonId: "trainer",
       itemId: AdventureItemId.PokeBall,
-      targetId: "wild",
+      targetPosition: { x: 3, y: 0 },
     });
     expect(result.success).toBe(true);
     expect(result.events).toContainEqual(
-      expect.objectContaining({ type: BattleEventType.BallThrown, captured: true }),
+      expect.objectContaining({
+        type: BattleEventType.BallThrown,
+        outcome: BallOutcome.Captured,
+        targetId: "wild",
+      }),
     );
     expect(state.adventure?.capturedIds).toEqual(["wild"]);
     expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.PokeBall]).toBe(1);
@@ -102,7 +159,7 @@ describe("trainer on the grid (plan 255)", () => {
       kind: ActionKind.UseItem,
       pokemonId: "trainer",
       itemId: AdventureItemId.Potion,
-      targetId: "ally",
+      targetPosition: { x: 1, y: 0 },
     });
     expect(result.success).toBe(true);
     expect(state.pokemon.get("ally")?.currentHp).toBe(60);
@@ -120,7 +177,7 @@ describe("trainer on the grid (plan 255)", () => {
       kind: ActionKind.UseItem,
       pokemonId: "trainer",
       itemId: AdventureItemId.Potion,
-      targetId: "ally",
+      targetPosition: { x: 1, y: 0 },
     });
     expect(trainer.orientation).toBe(directionFromTo(trainer.position, { x: 1, y: 0 }));
   });
@@ -136,7 +193,7 @@ describe("trainer on the grid (plan 255)", () => {
       kind: ActionKind.ThrowBall,
       pokemonId: "trainer",
       itemId: AdventureItemId.PokeBall,
-      targetId: "wild",
+      targetPosition: { x: 3, y: 0 },
     });
     expect(trainer.orientation).toBe(directionFromTo(trainer.position, { x: 3, y: 0 }));
   });
@@ -162,12 +219,13 @@ describe("trainer on the grid (plan 255)", () => {
     if (move !== undefined) {
       engine.submitAction(PlayerId.Player1, move);
     }
-    engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseItem,
-      pokemonId: "trainer",
-      itemId: AdventureItemId.Potion,
-      targetId: "ally",
-    });
+    const item = engine
+      .getLegalActions(PlayerId.Player1)
+      .find((action) => action.kind === ActionKind.UseItem);
+    expect(item).toBeDefined();
+    if (item !== undefined) {
+      engine.submitAction(PlayerId.Player1, item);
+    }
     const kinds = engine.getLegalActions(PlayerId.Player1).map((action) => action.kind);
     expect(kinds).not.toContain(ActionKind.UndoMove);
   });
@@ -183,69 +241,91 @@ describe("trainer on the grid (plan 255)", () => {
   });
 });
 
-describe("trainer items, range and need (plan 255)", () => {
+describe("trainer items, aimed at a tile (plan 259)", () => {
   function itemTargets(engine: BattleEngine): string[] {
     return engine
       .getLegalActions(PlayerId.Player1)
-      .flatMap((action) => (action.kind === ActionKind.UseItem ? [action.targetId] : []));
+      .flatMap((action) =>
+        action.kind === ActionKind.UseItem
+          ? [`${action.targetPosition.x},${action.targetPosition.y}`]
+          : [],
+      );
   }
 
-  it("offers no potion to an ally at full HP", () => {
+  function useAt(engine: BattleEngine, itemId: AdventureItemId, x: number, y: number) {
+    return engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseItem,
+      pokemonId: "trainer",
+      itemId,
+      targetPosition: { x, y },
+    });
+  }
+
+  it("aims an item at a neighbouring tile only, never its own", () => {
     const { engine } = buildAdventure(50, 100);
-    expect(itemTargets(engine)).toEqual([]);
+    const targets = itemTargets(engine);
+    expect(targets).toContain("1,0");
+    expect(targets).toContain("0,1");
+    expect(targets).not.toContain("0,2");
+    expect(targets).not.toContain("0,0");
   });
 
-  it("offers no potion to a hurt ally beyond two tiles", () => {
+  it("wastes a potion on an empty tile", () => {
     const { engine, state } = buildAdventure(50, 40);
-    const ally = state.pokemon.get("ally");
-    if (ally !== undefined) {
-      ally.position = { x: 0, y: 3 };
-    }
-    expect(itemTargets(engine)).toEqual([]);
+    const result = useAt(engine, AdventureItemId.Potion, 0, 1);
+    expect(result.success).toBe(true);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.AdventureItemUsed, hpRestored: 0 }),
+    );
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.Potion]).toBe(0);
+    expect(state.pokemon.get("ally")?.currentHp).toBe(40);
   });
 
-  it("offers an Antidote only to a poisoned ally, and cures it", () => {
+  it("wastes a potion on an ally at full HP", () => {
+    const { engine, state } = buildAdventure(50, 100);
+    const result = useAt(engine, AdventureItemId.Potion, 1, 0);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ targetId: "ally", hpRestored: 0 }),
+    );
+    expect(state.adventure?.bags[PlayerId.Player1]?.[AdventureItemId.Potion]).toBe(0);
+  });
+
+  it("cures a poisoned ally with an Antidote", () => {
     const { engine, state } = buildAdventure(50, 100);
     if (state.adventure !== undefined) {
       state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.Antidote]: 1 };
     }
-    expect(itemTargets(engine)).toEqual([]);
     const ally = state.pokemon.get("ally");
     ally?.statusEffects.push({ type: StatusType.Poisoned, remainingTurns: null });
-    expect(itemTargets(engine)).toEqual(["ally"]);
-
-    engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseItem,
-      pokemonId: "trainer",
-      itemId: AdventureItemId.Antidote,
-      targetId: "ally",
-    });
+    useAt(engine, AdventureItemId.Antidote, 1, 0);
     expect(ally?.statusEffects).toEqual([]);
   });
 
   it("cures paralysis and confusion together with a Full Heal, never with a Burn Heal", () => {
     const { engine, state } = buildAdventure(50, 100);
     if (state.adventure !== undefined) {
-      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.BurnHeal]: 1 };
+      state.adventure.bags[PlayerId.Player1] = {
+        [AdventureItemId.BurnHeal]: 1,
+      };
     }
     const ally = state.pokemon.get("ally");
     ally?.statusEffects.push(
       { type: StatusType.Paralyzed, remainingTurns: null },
       { type: StatusType.Confused, remainingTurns: 2 },
     );
-    expect(itemTargets(engine)).toEqual([]);
-    if (state.adventure !== undefined) {
-      state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.FullHeal]: 1 };
+    useAt(engine, AdventureItemId.BurnHeal, 1, 0);
+    expect(ally?.statusEffects).toHaveLength(2);
+    const second = buildAdventure(50, 100);
+    if (second.state.adventure !== undefined) {
+      second.state.adventure.bags[PlayerId.Player1] = { [AdventureItemId.FullHeal]: 1 };
     }
-    expect(itemTargets(engine)).toEqual(["ally"]);
-
-    engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseItem,
-      pokemonId: "trainer",
-      itemId: AdventureItemId.FullHeal,
-      targetId: "ally",
-    });
-    expect(ally?.statusEffects).toEqual([]);
+    const secondAlly = second.state.pokemon.get("ally");
+    secondAlly?.statusEffects.push(
+      { type: StatusType.Paralyzed, remainingTurns: null },
+      { type: StatusType.Confused, remainingTurns: 2 },
+    );
+    useAt(second.engine, AdventureItemId.FullHeal, 1, 0);
+    expect(secondAlly?.statusEffects).toEqual([]);
   });
 
   it("counts only standing Pokémon for a side, never its trainer", () => {

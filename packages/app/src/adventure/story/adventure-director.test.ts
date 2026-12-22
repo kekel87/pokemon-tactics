@@ -37,6 +37,7 @@ function harness() {
     fight: (encounter) => {
       fights.push(encounter);
     },
+    alert: async () => undefined,
   });
   return { director, said, fights };
 }
@@ -104,13 +105,13 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("clears the S.S. Anne trainer by trainer, then gives HM Cut", async () => {
+  it("chains the S.S. Anne trainers one after another when the player goes on, then gives HM Cut", async () => {
     start("carmin");
     const { director, said, fights } = harness();
     const lineup = siteLineup(requireAdventure(), "ss-anne");
 
+    await runAction(director, "vermilion-city", story("site.ss-anne"));
     for (const _trainer of lineup) {
-      await runAction(director, "vermilion-city", story("site.ss-anne"));
       await finish(director, fights.at(-1), true);
     }
 

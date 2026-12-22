@@ -215,7 +215,7 @@ export function scoreAction(
     case ActionKind.UndoMove:
       return 0;
     case ActionKind.UseItem:
-      return scoreTrainerItem(action, state);
+      return scoreTrainerItem(action, currentPokemon, state);
     case ActionKind.ThrowBall:
       return 0;
   }
@@ -227,10 +227,19 @@ export function scoreAction(
  */
 function scoreTrainerItem(
   action: Extract<Action, { kind: typeof ActionKind.UseItem }>,
+  trainer: PokemonInstance,
   state: BattleState,
 ): number {
-  const target = state.pokemon.get(action.targetId);
-  if (target === undefined || state.adventure?.healedIds.includes(target.id) === true) {
+  const { x, y } = action.targetPosition;
+  const target = [...state.pokemon.values()].find(
+    (pokemon) => pokemon.currentHp > 0 && pokemon.position.x === x && pokemon.position.y === y,
+  );
+  if (
+    target === undefined ||
+    target.playerId !== trainer.playerId ||
+    target.isTrainer === true ||
+    state.adventure?.healedIds.includes(target.id) === true
+  ) {
     return -1;
   }
   const ratio = target.currentHp / target.maxHp;
