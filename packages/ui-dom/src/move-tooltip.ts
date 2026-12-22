@@ -6,6 +6,7 @@ import {
   CT_TEMPO_MAX,
   EffectKind,
   EffectTarget,
+  floatsOnLiquid,
   StatusType,
   TargetingKind,
 } from "@pokemon-tactic/core";
@@ -210,8 +211,13 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.effects.some((effect) => effect.kind === EffectKind.PostDistortion)) {
     keys.push("moveTooltip.tag.distortion");
   }
-  if (move.effects.some((effect) => effect.kind === EffectKind.PostEntryHazard)) {
-    keys.push("moveTooltip.tag.hazardSetter");
+  for (const effect of move.effects) {
+    if (effect.kind === EffectKind.PostEntryHazard) {
+      keys.push("moveTooltip.tag.hazardSetter");
+      if (!floatsOnLiquid(effect.hazardKind)) {
+        keys.push("moveTooltip.tag.hazardSinks");
+      }
+    }
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.RemoveEntryHazards)) {
     keys.push("moveTooltip.tag.hazardRemover");

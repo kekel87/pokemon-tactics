@@ -824,6 +824,7 @@ const en: Translations = {
   "moveTooltip.tag.healOverTime": "💧 Restores HP each turn",
   "moveTooltip.tag.wish": "✨ Delayed heal (next turn)",
   "moveTooltip.tag.distortion": "🌀 Zone (r3): reverses turn order (slow first, 5 turns)",
+  "moveTooltip.tag.hazardSinks": "🌊 Sinks in liquid: fails on water, swamp or lava",
   "moveTooltip.tag.hazardSetter":
     "🪤 Hazard: set on the ground, hurts/affects on entry (permanent)",
   "moveTooltip.tag.hazardRemover": "🧹 Clears hazards around the user",

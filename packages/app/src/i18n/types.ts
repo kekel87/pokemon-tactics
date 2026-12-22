@@ -822,6 +822,7 @@ export interface Translations {
   "moveTooltip.tag.healOverTime": string;
   "moveTooltip.tag.wish": string;
   "moveTooltip.tag.distortion": string;
+  "moveTooltip.tag.hazardSinks": string;
   "moveTooltip.tag.hazardSetter": string;
   "moveTooltip.tag.hazardRemover": string;
   "moveTooltip.tag.imprison": string;

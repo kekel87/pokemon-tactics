@@ -828,6 +828,7 @@ const es: Translations = {
   "moveTooltip.tag.wish": "✨ Curación diferida (turno siguiente)",
   "moveTooltip.tag.distortion":
     "🌀 Zona (r3): invierte el orden de turnos (lentos primero, 5 turnos)",
+  "moveTooltip.tag.hazardSinks": "🌊 Se hunde en los líquidos: falla sobre agua, pantano o lava",
   "moveTooltip.tag.hazardSetter":
     "🪤 Trampa: se coloca en el suelo, daña/afecta al entrar (permanente)",
   "moveTooltip.tag.hazardRemover": "🧹 Elimina las trampas alrededor del usuario",

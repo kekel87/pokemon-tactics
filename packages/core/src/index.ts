@@ -62,6 +62,7 @@ export { effectiveCombatStats } from "./battle/effective-combat-stats";
 export { isEffectivelyFlying, resolveBaseTypes } from "./battle/effective-flying";
 export { effectiveMoveIds } from "./battle/effective-move-ids";
 export {
+  floatsOnLiquid,
   getEntryHazardsAt,
   HAZARD_REMOVAL_RADIUS,
   isGroundedOnlyHazard,

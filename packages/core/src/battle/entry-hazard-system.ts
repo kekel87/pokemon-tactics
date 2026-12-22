@@ -33,9 +33,14 @@ export function isGroundedOnlyHazard(kind: EntryHazardKind): boolean {
   return kind !== EntryHazardKind.StealthRock;
 }
 
-/** Pièges de Roc float; Picots, Pics Toxik and Toile Gluante sink in a liquid tile. */
+/** Pièges de Roc float; Picots, Pics Toxik and Toile Gluante don't. */
+export function floatsOnLiquid(kind: EntryHazardKind): boolean {
+  return kind === EntryHazardKind.StealthRock;
+}
+
+/** True if a trap that doesn't float is aimed at a liquid tile. */
 export function sinksInLiquid(state: BattleState, kind: EntryHazardKind, tile: Position): boolean {
-  if (kind === EntryHazardKind.StealthRock) {
+  if (floatsOnLiquid(kind)) {
     return false;
   }
   const terrain = state.grid[tile.y]?.[tile.x]?.terrain;

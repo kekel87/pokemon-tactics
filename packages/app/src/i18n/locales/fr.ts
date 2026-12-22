@@ -826,6 +826,8 @@ const fr: Translations = {
   "moveTooltip.tag.healOverTime": "💧 Régénère des PV chaque tour",
   "moveTooltip.tag.wish": "✨ Soin différé (prochain tour)",
   "moveTooltip.tag.distortion": "🌀 Zone (r3) : inverse l'ordre (lents d'abord, 5 tours)",
+  "moveTooltip.tag.hazardSinks":
+    "🌊 Coule dans un liquide : échoue sur l'eau, le marécage ou la lave",
   "moveTooltip.tag.hazardSetter": "🪤 Piège : posé au sol, blesse/affecte à l'entrée (permanent)",
   "moveTooltip.tag.hazardRemover": "🧹 Balaie les pièges autour de soi",
   "moveTooltip.tag.imprison": "🔒 Scelle les capacités que vous partagez",

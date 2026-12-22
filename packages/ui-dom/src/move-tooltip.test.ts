@@ -1,5 +1,11 @@
 import type { MoveDefinition } from "@pokemon-tactic/core";
-import { Category, EffectKind, PokemonType, TargetingKind } from "@pokemon-tactic/core";
+import {
+  Category,
+  EffectKind,
+  EntryHazardKind,
+  PokemonType,
+  TargetingKind,
+} from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import type { UiDomConfig } from "./config.js";
 import { tagLines } from "./move-tooltip.js";
@@ -66,6 +72,16 @@ describe("tagLines — recoil", () => {
     );
 
     expect(lines).toContain("moveTooltip.tag.recoilFraction(25)");
+  });
+});
+
+describe("tagLines — entry hazards", () => {
+  const hazard = (hazardKind: EntryHazardKind) =>
+    tagLines(move({ effects: [{ kind: EffectKind.PostEntryHazard, hazardKind }] }), config);
+
+  it("warns that a trap sinks, except Piège de Roc", () => {
+    expect(hazard(EntryHazardKind.Spikes)).toContain("moveTooltip.tag.hazardSinks");
+    expect(hazard(EntryHazardKind.StealthRock)).not.toContain("moveTooltip.tag.hazardSinks");
   });
 });
 
