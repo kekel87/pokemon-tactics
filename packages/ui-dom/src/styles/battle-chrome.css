@@ -44,7 +44,7 @@
      * Portrait de l'écran de victoire (plan 197). Les crops sont natifs 40×40 : à `--ui-scale` 2 le
      * facteur reste entier, donc `image-rendering: pixelated` donne un ×2 propre.
      */
-    --bc-victory-portrait-size: calc(40px * var(--ui-scale));
+    --bc-victory-portrait-size: calc(40px * var(--ui-scale) + 2px);
   }
 
   /* Left column: turn timeline (top, shrinks + scrolls) over the info panel
@@ -156,7 +156,7 @@
     pointer-events: none;
     display: flex;
     flex-direction: column;
-    min-inline-size: calc(180px * var(--ui-scale));
+    min-inline-size: calc(216px * var(--ui-scale));
     padding: var(--bc-gap-xs) calc(18px * var(--ui-scale));
     border-radius: var(--bc-radius-md);
     background: color-mix(in oklch, var(--color-bg-surface) 80%, transparent);

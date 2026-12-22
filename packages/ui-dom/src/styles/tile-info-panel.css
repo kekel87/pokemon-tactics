@@ -17,7 +17,8 @@
 
     flex: 0 0 auto;
     align-self: stretch;
-    inline-size: calc(140 * var(--ip-px));
+    --ti-edge: max(1px, calc(1.5 * var(--ip-px)));
+    inline-size: calc(164 * var(--ip-px) + 2 * var(--ti-edge));
 
     display: flex;
     flex-direction: column;
@@ -25,7 +26,7 @@
     padding: calc(12 * var(--ip-px));
 
     background: color-mix(in srgb, var(--color-bg-surface) 88%, transparent);
-    border: max(1px, calc(1.5 * var(--ip-px))) solid var(--color-border-faint);
+    border: var(--ti-edge) solid var(--color-border-faint);
     border-radius: calc(9 * var(--ip-px));
     color: var(--color-text-primary);
     font-family: var(--font-family);
@@ -113,7 +114,7 @@
   /* Remaining-turns badge shown in place of a field/zone glyph (human 2026-07-25). */
   .ti-duration {
     flex: 0 0 auto;
-    min-inline-size: calc(18 * var(--ip-px));
+    min-inline-size: calc(26 * var(--ip-px));
     padding-inline: calc(4 * var(--ip-px));
     border-radius: calc(4 * var(--ip-px));
     background: color-mix(in srgb, var(--color-text-primary) 18%, transparent);
