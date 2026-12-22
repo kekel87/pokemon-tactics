@@ -42,7 +42,6 @@ import { handleCureTeamStatus } from "./handlers/handle-cure-team-status";
 import { handleDamage } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
 import { handleDisable } from "./handlers/handle-disable";
-import { handleDrain } from "./handlers/handle-drain";
 import { handleEatOwnBerry } from "./handlers/handle-eat-own-berry";
 import { handleEatTargetBerry } from "./handlers/handle-eat-target-berry";
 import { handleEncore } from "./handlers/handle-encore";
@@ -144,7 +143,6 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.Knockback, handleKnockback);
   registry.register(EffectKind.HealSelf, handleHealSelf);
   registry.register(EffectKind.Recoil, handleRecoil);
-  registry.register(EffectKind.Drain, handleDrain);
   registry.register(EffectKind.SetWeather, handleSetWeather);
   registry.register(EffectKind.TransferStatStages, handleTransferStatStages);
   registry.register(EffectKind.PostAura, handlePostAura);

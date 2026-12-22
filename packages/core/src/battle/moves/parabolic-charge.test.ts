@@ -41,10 +41,13 @@ describe("parabolic-charge", () => {
     expect(damageTo(result.events, "foe-5")).toBe(0);
   });
 
-  it("heals the caster for half of the total damage dealt", () => {
+  it("heals the caster for half of the damage dealt to each target", () => {
     const { result, state } = cast([3, 1]);
-    const dealt = damageTo(result.events, "foe-3") + damageTo(result.events, "foe-1");
+    const healed = ["foe-3", "foe-1"].reduce(
+      (sum, foe) => sum + Math.floor(damageTo(result.events, foe) / 2),
+      0,
+    );
     expect(result.events.map((e) => e.type)).toContain(BattleEventType.HpRestored);
-    expect(state.pokemon.get("caster")?.currentHp).toBe(100 + Math.floor(dealt / 2));
+    expect(state.pokemon.get("caster")?.currentHp).toBe(100 + healed);
   });
 });

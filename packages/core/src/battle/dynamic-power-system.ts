@@ -330,7 +330,8 @@ export function resolveDynamicPower(
   if (!resolver) {
     return move;
   }
-  const power = Math.max(1, resolver({ move, attacker, target, battleState, itemRegistry }));
+  const resolved = resolver({ move, attacker, target, battleState, itemRegistry });
+  const power = Math.max(1, Math.floor(resolved * (move.dynamicPowerMultiplier ?? 1)));
   return { ...move, power };
 }
 

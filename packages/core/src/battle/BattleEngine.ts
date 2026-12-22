@@ -1181,6 +1181,13 @@ export class BattleEngine {
       swapped.typeFromHeldPlate !== true &&
       this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true
     ) {
+      if (retargeted.dynamicPower !== undefined) {
+        return {
+          ...retargeted,
+          type: PokemonType.Normal,
+          dynamicPowerMultiplier: NORMALIZE_POWER_MULTIPLIER,
+        };
+      }
       return {
         ...retargeted,
         type: PokemonType.Normal,

@@ -22,6 +22,7 @@ import { effectConditionHolds } from "../condition-eval";
 import { calculateDamageWithCrit, getTypeEffectiveness } from "../damage-calculator";
 import { resolveDamageContext } from "../damage-context";
 import { checkDefense, checkWideGuardCover } from "../defense-check";
+import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
@@ -324,6 +325,7 @@ function dealSingleHit(
       });
     }
 
+    events.push(...drainFromHit(context, target, absorbed));
     return events;
   }
 
@@ -454,6 +456,8 @@ function dealSingleHit(
     });
   }
 
+  events.push(...drainFromHit(context, target, actualDamage));
+
   // Frénésie (rage): Attack +1 on every hit taken.
   if (
     actualDamage > 0 &&
@@ -465,7 +469,7 @@ function dealSingleHit(
     events.push(...applyStatStage(target, StatName.Attack, stages).events);
   }
 
-  if (defenseResult.reflectDamage > 0 && target.currentHp > 0) {
+  if (defenseResult.reflectDamage > 0 && target.currentHp > 0 && context.attacker.currentHp > 0) {
     const reflectedDamage = Math.min(defenseResult.reflectDamage, context.attacker.currentHp);
     context.attacker.currentHp = Math.max(0, context.attacker.currentHp - reflectedDamage);
 

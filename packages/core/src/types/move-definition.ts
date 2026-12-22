@@ -88,6 +88,8 @@ export interface MoveDefinition {
   targetsAllyOrSelf?: boolean;
   /** Recompute base power at hit time from battle state (facade, hex, electro-ball, ...). */
   dynamicPower?: DynamicPowerSpec;
+  /** Normalise (normalize): scales the power `dynamicPower` resolves to. */
+  dynamicPowerMultiplier?: number;
   /** Skip the burn physical-attack halving (facade). */
   ignoresBurnAttackDrop?: boolean;
   /** Override the offensive stat used in the damage formula (body-press, foul-play). */
