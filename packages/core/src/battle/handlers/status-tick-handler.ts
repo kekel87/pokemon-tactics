@@ -6,6 +6,7 @@ import type { PokemonInstance } from "../../types/pokemon-instance";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../../types/status-rules";
 import type { RandomFn } from "../../utils/prng";
 import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import { restoreHp } from "../restore-hp";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 const TOXIC_COUNTER_MAX = 15;
@@ -79,12 +80,8 @@ export function statusTickHandler(
     if (status.type === StatusType.BadlyPoisoned) {
       advanceToxicCounter(pokemon);
     }
-    const amount = Math.min(
-      pokemon.maxHp - pokemon.currentHp,
-      Math.max(1, Math.floor(pokemon.maxHp / POISON_HEAL_FRACTION)),
-    );
-    if (amount > 0) {
-      pokemon.currentHp += amount;
+    const healing = restoreHp(pokemon, pokemon.maxHp / POISON_HEAL_FRACTION);
+    if (healing.length > 0) {
       events.push(
         {
           type: BattleEventType.AbilityActivated,
@@ -92,7 +89,7 @@ export function statusTickHandler(
           abilityId: holderAbility.id,
           targetIds: [pokemonId],
         },
-        { type: BattleEventType.HpRestored, pokemonId, amount },
+        ...healing,
       );
     }
     return { events, skipAction: false, restrictActions: false, pokemonFainted: false };

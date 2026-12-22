@@ -88,6 +88,7 @@ export {
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
+export { isHealBlocked } from "./battle/heal-block-system";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
@@ -105,6 +106,7 @@ export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
+export { restoreHp } from "./battle/restore-hp";
 export { rollGender } from "./battle/roll-gender";
 export { rollNature } from "./battle/roll-nature";
 export { isSecondaryEffect, moveHasSecondaryEffect } from "./battle/secondary-effect";

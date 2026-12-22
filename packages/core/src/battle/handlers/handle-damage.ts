@@ -551,9 +551,10 @@ function dealSingleHit(
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =
     targetItem?.isBerry === true && areBerriesSuppressed(context.state, target);
+  const survivedHit = target.currentHp > 0;
   if (
     actualDamage > 0 &&
-    target.currentHp > 0 &&
+    (survivedHit || targetItem?.retaliatesWhenKnockedOut === true) &&
     targetItem?.onAfterDamageReceived &&
     !berrySuppressed
   ) {
@@ -571,7 +572,7 @@ function dealSingleHit(
     if (result.consumeItem) {
       consumeHeldItem(target, { isBerry: targetItem.isBerry });
     }
-    if (target.currentHp <= 0) {
+    if (survivedHit && target.currentHp <= 0) {
       events.push({
         type: BattleEventType.PokemonKo,
         pokemonId: target.id,

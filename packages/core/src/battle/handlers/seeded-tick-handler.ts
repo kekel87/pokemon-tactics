@@ -3,6 +3,7 @@ import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
 import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import { isHealBlocked } from "../heal-block-system";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 export function createSeededTickHandler(abilityRegistry?: AbilityHandlerRegistry): PhaseHandler {
@@ -52,7 +53,7 @@ export function seededTickHandler(
       ...(source && source.currentHp > 0 ? { drainedBy: source.id } : {}),
     });
 
-    if (source && source.currentHp > 0) {
+    if (source && source.currentHp > 0 && !isHealBlocked(source)) {
       const healAmount = Math.min(drainAmount, source.maxHp - source.currentHp);
       if (healAmount > 0) {
         source.currentHp += healAmount;

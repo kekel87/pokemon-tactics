@@ -3,6 +3,8 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveAbilityId } from "./effective-ability";
 
+export const MOLD_BREAKER_ABILITY_ID = "mold-breaker";
+
 /**
  * Resolves the defensive ability of `target` as seen by `attacker` during an attack.
  *
@@ -22,7 +24,7 @@ export function resolveDefensiveAbility(
   if (!ability) {
     return undefined;
   }
-  if (effectiveAbilityId(attacker) === "mold-breaker" && ability.breakable) {
+  if (effectiveAbilityId(attacker) === MOLD_BREAKER_ABILITY_ID && ability.breakable) {
     return undefined;
   }
   return ability;

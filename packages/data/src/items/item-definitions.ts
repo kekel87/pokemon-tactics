@@ -7,11 +7,13 @@ import {
   FieldTerrain,
   getNatureEffect,
   HeldItemId,
+  isHealBlocked,
   isOnFieldTerrain,
   metronomeDamageMultiplier,
   PokemonType,
   ProtectionReason,
   pendingMetronomeSteps,
+  restoreHp,
   StatName,
   StatusType,
   stealHeldItem,
@@ -128,6 +130,7 @@ function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
   return {
     id,
     isBerry: true,
+    retaliatesWhenKnockedOut: true,
     onAfterDamageReceived: ({
       target,
       attacker,
@@ -562,32 +565,22 @@ const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => Batt
 
 /**
  * A berry eaten at half HP or below that restores `healAmount(maxHp)` HP (Sitrus: a quarter, Oran: 10).
- * Also eaten on demand (Picore, Piqûre, Cataclysme…) through `onEaten`.
+ * Also eaten on demand (Picore, Piqûre, Cataclysme…) through `onEaten`. Under Anti-Soin the holder keeps it.
  */
 function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldItemHandler {
-  const heal = (pokemon: PokemonInstance): number => {
-    const before = pokemon.currentHp;
-    pokemon.currentHp = Math.min(pokemon.maxHp, pokemon.currentHp + healAmount(pokemon.maxHp));
-    return pokemon.currentHp - before;
-  };
+  const heal = (pokemon: PokemonInstance) => restoreHp(pokemon, healAmount(pokemon.maxHp));
   return {
     id,
     isBerry: true,
-    onEaten: (eater) => {
-      const restored = heal(eater);
-      return restored > 0
-        ? [{ type: BattleEventType.HpRestored, pokemonId: eater.id, amount: restored }]
-        : [];
-    },
+    onEaten: heal,
     onAfterDamageReceived: ({ target }) => {
-      if (target.currentHp / target.maxHp > HEAL_BERRY_THRESHOLD) {
+      if (target.currentHp / target.maxHp > HEAL_BERRY_THRESHOLD || isHealBlocked(target)) {
         return { events: [], consumeItem: false };
       }
-      const restored = heal(target);
       return {
         events: [
           emitItemActivated(target, id),
-          { type: BattleEventType.HpRestored, pokemonId: target.id, amount: restored },
+          ...heal(target),
           { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
         ],
         consumeItem: true,
@@ -602,16 +595,7 @@ function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldI
  */
 function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
   const eat = (pokemon: PokemonInstance): BattleEvent[] => {
-    const before = pokemon.currentHp;
-    pokemon.currentHp = Math.min(
-      pokemon.maxHp,
-      pokemon.currentHp + Math.max(1, Math.floor(pokemon.maxHp / FLAVOR_BERRY_HEAL_FRACTION)),
-    );
-    const events: BattleEvent[] = [];
-    const restored = pokemon.currentHp - before;
-    if (restored > 0) {
-      events.push({ type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: restored });
-    }
+    const events = restoreHp(pokemon, pokemon.maxHp / FLAVOR_BERRY_HEAL_FRACTION);
     const dislikes = getNatureEffect(pokemon.nature).lowered === dislikedStat;
     const alreadyConfused = pokemon.volatileStatuses.some((s) => s.type === StatusType.Confused);
     // Tempo Perso (own-tempo) can't be confused, not even by its own berry.
@@ -633,7 +617,7 @@ function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
     isBerry: true,
     onEaten: (eater) => eat(eater),
     onAfterDamageReceived: ({ target }) => {
-      if (!isInBerryPinch(target)) {
+      if (!isInBerryPinch(target) || isHealBlocked(target)) {
         return { events: [], consumeItem: false };
       }
       return {
@@ -650,15 +634,7 @@ function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
 
 /** Baie Enigma: restores a quarter of the eater's max HP. */
 function healEnigmaBerry(eater: PokemonInstance): BattleEvent[] {
-  const before = eater.currentHp;
-  eater.currentHp = Math.min(
-    eater.maxHp,
-    eater.currentHp + Math.max(1, Math.floor(eater.maxHp / ENIGMA_BERRY_HEAL_FRACTION)),
-  );
-  const restored = eater.currentHp - before;
-  return restored > 0
-    ? [{ type: BattleEventType.HpRestored, pokemonId: eater.id, amount: restored }]
-    : [];
+  return restoreHp(eater, eater.maxHp / ENIGMA_BERRY_HEAL_FRACTION);
 }
 
 /** Dent Océan / Écaille Océan: ×2 on Coquiperl's special attacks / on special attacks it takes. */
@@ -687,19 +663,10 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.Leftovers,
     onEndTurn: ({ pokemon }) => {
-      if (pokemon.currentHp >= pokemon.maxHp) {
-        return [];
-      }
-      const heal = Math.max(1, Math.floor(pokemon.maxHp / LEFTOVERS_HEAL_FRACTION));
-      pokemon.currentHp = Math.min(pokemon.maxHp, pokemon.currentHp + heal);
-      return [
-        emitItemActivated(pokemon, HeldItemId.Leftovers),
-        {
-          type: BattleEventType.HpRestored,
-          pokemonId: pokemon.id,
-          amount: heal,
-        },
-      ];
+      const healing = restoreHp(pokemon, pokemon.maxHp / LEFTOVERS_HEAL_FRACTION);
+      return healing.length === 0
+        ? []
+        : [emitItemActivated(pokemon, HeldItemId.Leftovers), ...healing];
     },
   },
 
@@ -765,6 +732,7 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.RockyHelmet,
+    retaliatesWhenKnockedOut: true,
     onAfterDamageReceived: ({
       target,
       attacker,
@@ -773,7 +741,12 @@ const baseItemHandlers: HeldItemHandler[] = [
       attackerIgnoresIndirectDamage,
     }) => {
       // isContact already accounts for Pare-Effet (protective-pads) on the attacker.
-      if (damageDealt <= 0 || !isContact || attackerIgnoresIndirectDamage) {
+      if (
+        damageDealt <= 0 ||
+        !isContact ||
+        attackerIgnoresIndirectDamage ||
+        attacker.currentHp <= 0
+      ) {
         return { events: [], consumeItem: false };
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / ROCKY_HELMET_FRACTION));
@@ -879,15 +852,10 @@ const baseItemHandlers: HeldItemHandler[] = [
     onEndTurn: ({ pokemon, selfTypes }) => {
       const isPoison = selfTypes.includes(PokemonType.Poison);
       if (isPoison) {
-        if (pokemon.currentHp >= pokemon.maxHp) {
-          return [];
-        }
-        const heal = Math.max(1, Math.floor(pokemon.maxHp / BLACK_SLUDGE_HEAL_FRACTION));
-        pokemon.currentHp = Math.min(pokemon.maxHp, pokemon.currentHp + heal);
-        return [
-          emitItemActivated(pokemon, HeldItemId.BlackSludge),
-          { type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: heal },
-        ];
+        const healing = restoreHp(pokemon, pokemon.maxHp / BLACK_SLUDGE_HEAL_FRACTION);
+        return healing.length === 0
+          ? []
+          : [emitItemActivated(pokemon, HeldItemId.BlackSludge), ...healing];
       }
       const damage = Math.max(1, Math.floor(pokemon.maxHp / BLACK_SLUDGE_DAMAGE_FRACTION));
       pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
@@ -1288,19 +1256,13 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.ShellBell,
     onAfterMoveDamageDealt: ({ attacker, damageDealt }) => {
-      if (damageDealt <= 0 || attacker.currentHp >= attacker.maxHp) {
+      if (damageDealt <= 0) {
         return [];
       }
-      const heal = Math.max(1, Math.floor(damageDealt / SHELL_BELL_HEAL_FRACTION));
-      attacker.currentHp = Math.min(attacker.maxHp, attacker.currentHp + heal);
-      return [
-        emitItemActivated(attacker, HeldItemId.ShellBell),
-        {
-          type: BattleEventType.HpRestored,
-          pokemonId: attacker.id,
-          amount: heal,
-        },
-      ];
+      const healing = restoreHp(attacker, damageDealt / SHELL_BELL_HEAL_FRACTION);
+      return healing.length === 0
+        ? []
+        : [emitItemActivated(attacker, HeldItemId.ShellBell), ...healing];
     },
   },
 

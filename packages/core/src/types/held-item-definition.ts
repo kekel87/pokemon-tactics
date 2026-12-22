@@ -105,6 +105,8 @@ export interface HeldItemHandler {
    */
   onAfterMoveDamageDealt?: (context: AfterMoveDamageDealtContext) => BattleEvent[];
   onAfterDamageReceived?: (context: AfterItemDamageContext) => ItemReactionResult;
+  /** `onAfterDamageReceived` also fires on the hit that knocks the holder out (Casque Brut, Baies Jaboca et Pommo). */
+  retaliatesWhenKnockedOut?: boolean;
   onEndTurn?: (context: ItemEndTurnContext) => BattleEvent[];
   onTerrainTick?: (context: ItemTerrainContext) => ItemBlockResult;
   onCtGainModify?: (context: ItemCtGainContext) => number;

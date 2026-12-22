@@ -112,8 +112,12 @@ function speedRatioInversePower(attacker: PokemonInstance, target: PokemonInstan
 }
 
 /** low-kick / grass-knot — power by the target's body weight in kilograms. */
-function targetWeightPower(target: PokemonInstance, state: BattleState | undefined): number {
-  const weight = effectiveWeight(target, state);
+function targetWeightPower(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  state: BattleState | undefined,
+): number {
+  const weight = effectiveWeight(target, state, attacker);
   if (weight >= 200) {
     return 120;
   }
@@ -143,7 +147,7 @@ function weightRatioPower(
   state: BattleState | undefined,
 ): number {
   const userWeight = effectiveWeight(attacker, state);
-  const targetWeight = effectiveWeight(target, state);
+  const targetWeight = effectiveWeight(target, state, attacker);
   if (userWeight >= targetWeight * 5) {
     return 120;
   }
@@ -237,7 +241,7 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   ],
   [
     DynamicPowerKind.TargetWeight,
-    ({ target, battleState }) => targetWeightPower(target, battleState),
+    ({ attacker, target, battleState }) => targetWeightPower(attacker, target, battleState),
   ],
   [
     DynamicPowerKind.WeightRatio,

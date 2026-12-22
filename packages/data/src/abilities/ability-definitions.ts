@@ -26,6 +26,7 @@ import {
   PokemonType,
   recycleConsumedItem,
   resolveBaseTypes,
+  restoreHp,
   StatName,
   StatusType,
   setVisualForm,
@@ -618,18 +619,7 @@ function typeAbsorbSpAttack(abilityId: string, absorbedType: PokemonType): Abili
           targetIds: [context.self.id],
         },
       ];
-      const healAmount = Math.min(
-        context.self.maxHp - context.self.currentHp,
-        Math.floor(context.self.maxHp * 0.25),
-      );
-      if (healAmount > 0) {
-        context.self.currentHp += healAmount;
-        events.push({
-          type: BattleEventType.HpRestored,
-          pokemonId: context.self.id,
-          amount: healAmount,
-        });
-      }
+      events.push(...restoreHp(context.self, context.self.maxHp / 4));
       const currentStage = context.self.statStages[StatName.SpAttack];
       const newStage = Math.min(6, currentStage + 1);
       if (newStage > currentStage) {
@@ -708,18 +698,7 @@ const waterAbsorb: AbilityHandler = {
         targetIds: [context.self.id],
       },
     ];
-    const healAmount = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.floor(context.self.maxHp * 0.25),
-    );
-    if (healAmount > 0) {
-      context.self.currentHp += healAmount;
-      events.push({
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: healAmount,
-      });
-    }
+    events.push(...restoreHp(context.self, context.self.maxHp / 4));
     return { blocked: true, events };
   },
 };
@@ -769,18 +748,7 @@ const voltAbsorb: AbilityHandler = {
         targetIds: [context.self.id],
       },
     ];
-    const healAmount = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.floor(context.self.maxHp * 0.25),
-    );
-    if (healAmount > 0) {
-      context.self.currentHp += healAmount;
-      events.push({
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: healAmount,
-      });
-    }
+    events.push(...restoreHp(context.self, context.self.maxHp / 4));
     return { blocked: true, events };
   },
 };
@@ -1257,14 +1225,10 @@ const regenerator: AbilityHandler = {
     if (context.self.currentHp <= 0) {
       return [];
     }
-    const healAmount = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.max(1, Math.floor(context.self.maxHp / 16)),
-    );
-    if (healAmount <= 0) {
+    const healing = restoreHp(context.self, context.self.maxHp / 16);
+    if (healing.length === 0) {
       return [];
     }
-    context.self.currentHp += healAmount;
     return [
       {
         type: BattleEventType.AbilityActivated,
@@ -1272,11 +1236,7 @@ const regenerator: AbilityHandler = {
         abilityId: "regenerator",
         targetIds: [context.self.id],
       },
-      {
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: healAmount,
-      },
+      ...healing,
     ];
   },
 };
@@ -1422,14 +1382,10 @@ function makeWeatherHeal(abilityId: string, weather: Weather): AbilityHandler {
       if (context.weather !== weather || context.self.currentHp <= 0) {
         return [];
       }
-      const healAmount = Math.min(
-        context.self.maxHp - context.self.currentHp,
-        Math.max(1, Math.floor(context.self.maxHp / 16)),
-      );
-      if (healAmount <= 0) {
+      const healing = restoreHp(context.self, context.self.maxHp / 16);
+      if (healing.length === 0) {
         return [];
       }
-      context.self.currentHp += healAmount;
       return [
         {
           type: BattleEventType.AbilityActivated,
@@ -1437,11 +1393,7 @@ function makeWeatherHeal(abilityId: string, weather: Weather): AbilityHandler {
           abilityId,
           targetIds: [context.self.id],
         },
-        {
-          type: BattleEventType.HpRestored,
-          pokemonId: context.self.id,
-          amount: healAmount,
-        },
+        ...healing,
       ];
     },
   };
@@ -1752,18 +1704,7 @@ const drySkin: AbilityHandler = {
         targetIds: [context.self.id],
       },
     ];
-    const heal = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.floor(context.self.maxHp * 0.25),
-    );
-    if (heal > 0) {
-      context.self.currentHp += heal;
-      events.push({
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: heal,
-      });
-    }
+    events.push(...restoreHp(context.self, context.self.maxHp / 4));
     return { blocked: true, events };
   },
   onDamageModify: (context) => {
@@ -1777,14 +1718,10 @@ const drySkin: AbilityHandler = {
       return [];
     }
     if (context.weather === Weather.Rain) {
-      const heal = Math.min(
-        context.self.maxHp - context.self.currentHp,
-        Math.max(1, Math.floor(context.self.maxHp / 8)),
-      );
-      if (heal <= 0) {
+      const healing = restoreHp(context.self, context.self.maxHp / 8);
+      if (healing.length === 0) {
         return [];
       }
-      context.self.currentHp += heal;
       return [
         {
           type: BattleEventType.AbilityActivated,
@@ -1792,7 +1729,7 @@ const drySkin: AbilityHandler = {
           abilityId: "dry-skin",
           targetIds: [context.self.id],
         },
-        { type: BattleEventType.HpRestored, pokemonId: context.self.id, amount: heal },
+        ...healing,
       ];
     }
     if (context.weather === Weather.Sun) {

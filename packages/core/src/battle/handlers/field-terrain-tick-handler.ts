@@ -9,6 +9,7 @@ import {
   GRASSY_HEAL_FRACTION,
   isOnFieldTerrain,
 } from "../field-terrain-system";
+import { restoreHp } from "../restore-hp";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 const EMPTY_RESULT: PhaseResult = {
@@ -34,16 +35,8 @@ export function createFieldTerrainHealHandler(
     if (!isOnFieldTerrain(state, pokemon, types, FieldTerrain.Grassy)) {
       return EMPTY_RESULT;
     }
-    if (pokemon.currentHp >= pokemon.maxHp) {
-      return EMPTY_RESULT;
-    }
-    const heal = Math.min(
-      pokemon.maxHp - pokemon.currentHp,
-      Math.max(1, Math.floor(pokemon.maxHp / GRASSY_HEAL_FRACTION)),
-    );
-    pokemon.currentHp += heal;
     return {
-      events: [{ type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: heal }],
+      events: restoreHp(pokemon, pokemon.maxHp / GRASSY_HEAL_FRACTION),
       skipAction: false,
       restrictActions: false,
       pokemonFainted: false,

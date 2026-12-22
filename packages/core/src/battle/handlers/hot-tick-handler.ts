@@ -2,34 +2,17 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
-import { isHealBlocked } from "../heal-block-system";
+import { restoreHp } from "../restore-hp";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 const AQUA_RING_FRACTION = 16;
 const INGRAIN_FRACTION = 8;
 
-function applyHeal(
-  pokemon: { currentHp: number; maxHp: number; id: string },
-  fraction: number,
-): BattleEvent | undefined {
-  if (pokemon.currentHp >= pokemon.maxHp) {
-    return undefined;
-  }
-  const heal = Math.min(
-    pokemon.maxHp - pokemon.currentHp,
-    Math.max(1, Math.floor(pokemon.maxHp / fraction)),
-  );
-  if (heal <= 0) {
-    return undefined;
-  }
-  pokemon.currentHp += heal;
-  return { type: BattleEventType.HpRestored, pokemonId: pokemon.id, amount: heal };
-}
-
 /**
  * Heal-over-time end-turn tick (B2 healing): Aqua Ring heals 1/16 unconditionally. Ingrain heals
  * 1/8 while the mon stays put — any displacement (own movement, knockback, ice slide) since the
  * last tick UPROOTS it: the Ingrain volatile is removed and no heal occurs that turn.
+ * Anti-Soin (heal-block) suspends both heals, the volatiles stay.
  * Runs after Leech Seed (200), before traps (300).
  */
 export const hotTickHandler: PhaseHandler = (
@@ -44,14 +27,9 @@ export const hotTickHandler: PhaseHandler = (
 
   const hasAquaRing = pokemon.volatileStatuses.some((v) => v.type === StatusType.AquaRing);
   const ingrainIndex = pokemon.volatileStatuses.findIndex((v) => v.type === StatusType.Ingrain);
-  // Anti-Soin (Heal Block): the HoT volatiles persist but their ticks are suspended.
-  const blocked = isHealBlocked(pokemon);
 
-  if (hasAquaRing && !blocked) {
-    const event = applyHeal(pokemon, AQUA_RING_FRACTION);
-    if (event) {
-      events.push(event);
-    }
+  if (hasAquaRing) {
+    events.push(...restoreHp(pokemon, pokemon.maxHp / AQUA_RING_FRACTION));
   }
 
   if (ingrainIndex !== -1) {
@@ -63,11 +41,8 @@ export const hotTickHandler: PhaseHandler = (
         targetId: pokemon.id,
         status: StatusType.Ingrain,
       });
-    } else if (!blocked) {
-      const event = applyHeal(pokemon, INGRAIN_FRACTION);
-      if (event) {
-        events.push(event);
-      }
+    } else {
+      events.push(...restoreHp(pokemon, pokemon.maxHp / INGRAIN_FRACTION));
     }
   }
 
