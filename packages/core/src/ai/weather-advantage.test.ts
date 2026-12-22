@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HeldItemId } from "../enums/held-item-id";
 import { Weather } from "../enums/weather";
 import { buildMoveRegistry, setupMove } from "../testing";
 import type { AiCapabilities } from "../types/ai-capabilities";
@@ -54,6 +55,14 @@ describe("weatherAdvantage", () => {
     const caster = { moveIds: ["ember", "water-gun"] };
     expect(advantage(caster, { moveIds: ["tackle"] })).toBeGreaterThan(0);
     expect(advantage(caster, { moveIds: ["tackle"] }, { standing: Weather.Rain })).toBe(0);
+  });
+
+  it("spares a holder of Lunettes Filtre the cost of a sandstorm", () => {
+    const tackle = { moveIds: ["tackle"] };
+    const goggles = { ...tackle, heldItemId: HeldItemId.SafetyGoggles };
+    // The sun ends a sandstorm that only hurts the side without the goggles.
+    expect(advantage(tackle, goggles, { standing: Weather.Sandstorm })).toBeGreaterThan(0);
+    expect(advantage(goggles, goggles, { standing: Weather.Sandstorm })).toBe(0);
   });
 
   it("is worth nothing under a foe's Ciel Gris", () => {

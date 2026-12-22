@@ -1204,6 +1204,17 @@ export class BattleEngine {
       ...move,
       type: PokemonType.Normal,
       power: move.power > 0 ? Math.floor(move.power * NORMALIZE_POWER_MULTIPLIER) : move.power,
+      // Triple Axel and Triple Pied carry one power per hit.
+      effects: move.effects.map((effect) =>
+        effect.kind === EffectKind.Damage && effect.escalatingHitPower !== undefined
+          ? {
+              ...effect,
+              escalatingHitPower: effect.escalatingHitPower.map((power) =>
+                Math.floor(power * NORMALIZE_POWER_MULTIPLIER),
+              ),
+            }
+          : effect,
+      ),
     };
   }
 

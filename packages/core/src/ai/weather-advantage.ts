@@ -10,13 +10,14 @@ import {
   weatherDealsDamage,
 } from "../battle/weather-system";
 import { Category } from "../enums/category";
+import { HeldItemId } from "../enums/held-item-id";
 import { StatName } from "../enums/stat-name";
 import { Weather } from "../enums/weather";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { knownAbilityId } from "./hidden-info";
+import { knownAbilityId, knownHeldItemId } from "./hidden-info";
 
 /** What a weather changes for the holder of these abilities. */
 const ABILITY_AFFINITY: ReadonlyMap<string, Partial<Record<Weather, number>>> = new Map([
@@ -44,6 +45,7 @@ const WEATHER_SUPPRESSORS: ReadonlySet<string> = new Set(["cloud-nine", "air-loc
 function weatherAffinity(
   pokemon: PokemonInstance,
   abilityId: string | undefined,
+  heldItemId: PokemonInstance["heldItemId"],
   weather: Weather,
   moveRegistry: ReadonlyMap<string, MoveDefinition>,
   engine: BattleEngine,
@@ -71,7 +73,11 @@ function weatherAffinity(
   ) {
     affinity += 0.5;
   }
-  if (weatherDealsDamage(weather) && !isWeatherDamageImmune(types, weather)) {
+  if (
+    weatherDealsDamage(weather) &&
+    heldItemId !== HeldItemId.SafetyGoggles &&
+    !isWeatherDamageImmune(types, weather)
+  ) {
     affinity -= 0.5;
   }
   return affinity;
@@ -99,12 +105,13 @@ export function weatherAdvantage(
     }
     const isAlly = pokemon.playerId === setter.playerId;
     const abilityId = isAlly ? effectiveAbilityId(pokemon) : knownAbilityId(pokemon, capabilities);
+    const heldItemId = isAlly ? pokemon.heldItemId : knownHeldItemId(pokemon, capabilities);
     if (abilityId !== undefined && WEATHER_SUPPRESSORS.has(abilityId)) {
       return 0;
     }
     const affinity =
-      weatherAffinity(pokemon, abilityId, weather, moveRegistry, engine) -
-      weatherAffinity(pokemon, abilityId, state.weather, moveRegistry, engine);
+      weatherAffinity(pokemon, abilityId, heldItemId, weather, moveRegistry, engine) -
+      weatherAffinity(pokemon, abilityId, heldItemId, state.weather, moveRegistry, engine);
     advantage += isAlly ? affinity : -affinity;
   }
   return advantage;
