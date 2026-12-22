@@ -783,6 +783,41 @@ export class BattleEngine {
     return isEffectivelyFlying(this.state, pokemon, this.effectiveTypesOf(pokemon));
   }
 
+  /**
+   * True if the target's ability makes the move pointless on it: bounced (Miroir Magik), absorbed
+   * (Herbivore, Absorbe-Eau…), ignored (Garde Mystik, Anti-Bruit, Télépathe on an ally's move).
+   * Read-only, for the AI: the hooks run on a copy, since some of them heal or boost their holder.
+   */
+  isMoveWastedByAbility(attackerId: string, moveId: string, targetId: string): boolean {
+    const attacker = this.state.pokemon.get(attackerId);
+    const target = this.state.pokemon.get(targetId);
+    const rawMove = this.moveRegistry.get(moveId);
+    if (!attacker || !target || !rawMove) {
+      return false;
+    }
+    const move = this.resolveEffectiveMove(attacker, rawMove);
+    if (this.screenTargetByAbility(attacker, target, move) !== null) {
+      return true;
+    }
+    const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
+    if (ability?.onMoveImmunity?.({ self: structuredClone(target), move }).blocked === true) {
+      return true;
+    }
+    if (!isOffensiveMove(move)) {
+      return false;
+    }
+    if (
+      ability?.onTypeImmunity?.({ self: structuredClone(target), moveType: move.type }).blocked ===
+      true
+    ) {
+      return true;
+    }
+    return (
+      ability?.blocksNonSuperEffective === true &&
+      getTypeEffectiveness(move.type, this.effectiveTypesOf(target), this.typeChart) <= 1
+    );
+  }
+
   /** True if the mon would float with no zone anywhere: the renderer's candidates for a landing. */
   isAirborneIgnoringZones(pokemonId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
@@ -4433,9 +4468,10 @@ export class BattleEngine {
 
   /**
    * The Charge Time cost of `move` for `pokemon`, before any Pression surcharge: the move's own cost,
-   * cut by Farceur (prankster) on a status move, raised by Frein (stall) on every move. Shared by the billing, its preview and the timeline.
+   * cut by Farceur (prankster) on a status move, raised by Frein (stall) on every move. Shared by the
+   * billing, its preview, the timeline and the AI.
    */
-  private moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
+  moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
     const base = computeMoveCost(move.pp, move.power, move.effectTier);
     if (pokemon === undefined) {
       return base;

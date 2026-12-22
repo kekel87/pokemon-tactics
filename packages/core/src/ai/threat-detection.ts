@@ -420,6 +420,26 @@ export function isImmuneToMoveType(
 }
 
 /**
+ * L'attaquant sait-il que le talent de `target` rendra la capacité inutile (renvoi, absorption, garde) ?
+ * Même règle que le joueur : le talent d'un adversaire ne compte qu'une fois révélé, sauf en Difficile ;
+ * celui d'un allié est toujours connu. Un palier qui n'estime pas ses dégâts ne le voit jamais.
+ */
+export function isWastedByKnownAbility(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  capabilities: AiCapabilities,
+): boolean {
+  if (!capabilities.readsDamage) {
+    return false;
+  }
+  const isKnown =
+    target.playerId === attacker.playerId || knownAbilityId(target, capabilities) !== undefined;
+  return isKnown && engine.isMoveWastedByAbility(attacker.id, move.id, target.id);
+}
+
+/**
  * Occupant d'une tuile — vivant prioritaire, sinon KO (miroir du handler Vœu Soin, seul cas où l'IA doit
  * « voir » un allié KO pour le ressusciter). O(N).
  */

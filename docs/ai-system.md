@@ -268,6 +268,11 @@ règle du panneau d'info du joueur (plan 176). Les PV exacts restent volontairem
 prévisualisation des dégâts affiche le verdict « K.O. » au joueur, donc l'aveugler là-dessus mettrait
 l'IA EN DESSOUS de lui.
 
+**Talents qui annulent un coup** : `isWastedByKnownAbility` demande au moteur (`isMoveWastedByAbility`) si le
+talent de la cible renvoie, absorbe ou ignore la capacité, seulement quand ce talent est connu du palier.
+Cible unique : l'action est rejetée ; zone : la cible ne compte plus, allié Télépathe compris. Le recul de Peau
+Dure et du Casque Brut se retranche du score d'une attaque de contact.
+
 Une IA qui ne prépare jamais une éjection se reconnaît **en jouant**. Une IA qui n'estime plus ses
 dégâts, aussi — elle envoie du Feu sur un Pokemon Eau au vu et au su du joueur.
 

@@ -1,6 +1,5 @@
 import { isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
-import { computeMoveCost } from "../battle/ct-costs";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveAbilityId } from "../battle/effective-ability";
@@ -61,6 +60,7 @@ import {
   highestThreatEnemy,
   isHealthyTarget,
   isImmuneToMoveType,
+  isWastedByKnownAbility,
   lastMoveIsLowValue,
   lastMoveIsThreat,
   occupantAt,
@@ -119,11 +119,10 @@ const CT_REFERENCE_COST = 500;
  * Applique le facteur tempo CT au score d'un move offensif générique. Les scores nuls/négatifs (friendly
  * fire, garde-fous) et les moves qui sécurisent un KO ne sont jamais re-scalés. Voir `CT_REFERENCE_COST`.
  */
-function applyCtWeight(score: number, securesKo: boolean, move: MoveDefinition): number {
+function applyCtWeight(score: number, securesKo: boolean, ctCost: number): number {
   if (securesKo || score <= 0) {
     return score;
   }
-  const ctCost = computeMoveCost(move.pp, move.power, move.effectTier);
   const ctFactor = Math.min(1, CT_REFERENCE_COST / ctCost);
   return score * ctFactor;
 }
@@ -232,6 +231,17 @@ function scoreUseMove(
   const weights = profile.scoringWeights;
   const capabilities = profile.capabilities;
   const isSelfTargeting = move.targeting.kind === TargetingKind.Self;
+  const isWastedOn = (target: PokemonInstance): boolean =>
+    isWastedByKnownAbility(currentPokemon, target, move, engine, capabilities);
+
+  // One aimed target whose known ability shrugs the move off: whatever the move is worth, it's lost.
+  if (move.targeting.kind === TargetingKind.Single) {
+    const aimedEnemy = findAt(enemies, action.targetPosition);
+    if (aimedEnemy !== undefined && isWastedOn(aimedEnemy)) {
+      return -1;
+    }
+  }
+
   const hasDamageFloor = getEffectivePowerFloor(move) > 0;
 
   // Cognobidon guard-rail (belly-drum, plan 154): value it only at high HP with a low Attack stage;
@@ -483,8 +493,12 @@ function scoreUseMove(
     currentPokemon.position,
     action.targetPosition,
   );
-  const targetsHit = enemies.filter((enemy) => isOnTiles(enemy.position, affectedTiles));
-  const alliesHit = allies.filter((ally) => isOnTiles(ally.position, affectedTiles));
+  const targetsHit = enemies.filter(
+    (enemy) => isOnTiles(enemy.position, affectedTiles) && !isWastedOn(enemy),
+  );
+  const alliesHit = allies.filter(
+    (ally) => isOnTiles(ally.position, affectedTiles) && !isWastedOn(ally),
+  );
 
   if (targetsHit.length === 0) {
     return -1;
@@ -756,7 +770,7 @@ function scoreUseMove(
     }
   }
 
-  return applyCtWeight(score, securesKo, move);
+  return applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
 }
 
 /**
@@ -2671,6 +2685,34 @@ function scorePhazing(
   return score;
 }
 
+/** Peau Dure (rough-skin) and Casque Brut (rocky-helmet), as shares of the attacker's max HP. */
+const ROUGH_SKIN_RECOIL = 1 / 8;
+const ROCKY_HELMET_RECOIL = 1 / 6;
+
+/** What touching `target` costs, in the currency of the damage it deals. A fatal touch costs a K.O. */
+function contactRecoilCost(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  if (
+    !capabilities.readsDamage ||
+    move.flags?.contact !== true ||
+    attacker.heldItemId === HeldItemId.ProtectivePads ||
+    effectiveAbilityId(attacker) === "magic-guard"
+  ) {
+    return 0;
+  }
+  const share =
+    (knownAbilityId(target, capabilities) === "rough-skin" ? ROUGH_SKIN_RECOIL : 0) +
+    (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
+  return share > 0 && share * attacker.maxHp >= attacker.currentHp
+    ? weights.killPotential
+    : share * weights.killPotential * 0.5;
+}
+
 function scoreDamagingMove(
   currentPokemon: PokemonInstance,
   targetsHit: PokemonInstance[],
@@ -2743,6 +2785,7 @@ function scoreDamagingMove(
      * donc score rigoureusement inchangé.
      */
     totalScore += targetScore * campFactorOf(campFactors, target.playerId);
+    totalScore -= contactRecoilCost(currentPokemon, target, move, weights, capabilities);
   }
 
   return { score: totalScore, securesKo };
@@ -3012,7 +3055,10 @@ function evaluateAttacksFromPosition(
 
       // L'immunité de type est une lecture de la table : un palier qui n'estime pas les dégâts ne la
       // voit pas, et ira donc frapper dans le vide — exprès (voir `readNaiveDamage`).
-      if (capabilities.readsDamage && isImmuneToMoveType(enemy, move, engine)) {
+      if (
+        (capabilities.readsDamage && isImmuneToMoveType(enemy, move, engine)) ||
+        isWastedByKnownAbility(pokemon, enemy, move, engine, capabilities)
+      ) {
         continue;
       }
 
