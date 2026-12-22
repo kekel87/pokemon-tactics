@@ -2728,8 +2728,9 @@ export class BattleEngine {
       }
       if (event.type === BattleEventType.PokemonKo) {
         this.handleKo(event.pokemonId, events);
+        // Keep going: another victim of the same hit may drag its killer down (Lien du Destin).
         if (this.battleOver && !this.selfKoPending) {
-          return { success: true, events };
+          continue;
         }
         const target = this.state.pokemon.get(event.pokemonId);
         const attackerAbility = this.abilityRegistry?.getForPokemon(pokemon);
@@ -2746,6 +2747,9 @@ export class BattleEngine {
           }
         }
       }
+    }
+    if (this.battleOver && !this.selfKoPending) {
+      return { success: true, events };
     }
 
     if (
@@ -3095,6 +3099,16 @@ export class BattleEngine {
       return this.executeUseMove(pokemon, moveId, targetPosition);
     }
 
+    // Resolve a call-move (Mimique) before anything is judged on it: its local player already did, and
+    // every peer must judge the same move.
+    if (move.callMove !== undefined && pokemon.pendingCalledMove?.sourceMoveId !== moveId) {
+      this.prepareCalledMove(
+        pokemon.id,
+        moveId,
+        this.grid.getOccupant(targetPosition) ?? undefined,
+      );
+    }
+
     // Off the map or behind a wall, the move would have no tile to hit and be refused.
     const effectiveMove = this.resolveEffectiveMove(pokemon, move);
     const allyIds = new Set(
@@ -3102,15 +3116,26 @@ export class BattleEngine {
         .filter((mate) => mate.playerId === pokemon.playerId && mate.id !== pokemon.id)
         .map((mate) => mate.id),
     );
-    const canAimAt = (position: Position): boolean =>
+    const tilesHitFrom = (aim: Position, pattern: TargetingPattern): Position[] =>
       resolveTargeting(
-        effectiveMove.targeting,
+        pattern,
         pokemon,
-        position,
+        aim,
         this.grid,
         { allyIds, canTraverseEnemies: false },
         { type: effectiveMove.type, flags: effectiveMove.flags },
-      ).length > 0;
+      );
+    const canReachAlly = ({ position }: PokemonInstance): boolean => {
+      const pattern = effectiveMove.targeting;
+      const tiles = tilesHitFrom(
+        position,
+        // A dash runs through allies: stop it at this one to see whether it gets that far.
+        pattern.kind === TargetingKind.Dash
+          ? { ...pattern, maxDistance: manhattanDistance(pokemon.position, position) }
+          : pattern,
+      );
+      return tiles.some((tile) => tile.x === position.x && tile.y === position.y);
+    };
 
     const isDirectional =
       targeting.kind === TargetingKind.Cone ||
@@ -3119,7 +3144,9 @@ export class BattleEngine {
 
     if (isDirectional || isSelfTargeting) {
       const directions = [Direction.North, Direction.South, Direction.East, Direction.West].filter(
-        (direction) => canAimAt(stepInDirection(pokemon.position, direction, 1)),
+        (direction) =>
+          tilesHitFrom(stepInDirection(pokemon.position, direction, 1), effectiveMove.targeting)
+            .length > 0,
       );
       const randomDirection =
         directions[Math.floor(this.random() * directions.length)] ?? Direction.North;
@@ -3169,7 +3196,7 @@ export class BattleEngine {
       }
     }
 
-    const reachableAllies = allies.filter((ally) => canAimAt(ally.position));
+    const reachableAllies = allies.filter(canReachAlly);
     if (reachableAllies.length === 0) {
       const events: BattleEvent[] = [];
       const failEvent: BattleEvent = {
@@ -3313,7 +3340,7 @@ export class BattleEngine {
     applyPsychicBarrier();
 
     const dashHeightDiff = originHeight - destHeight;
-    if (dashHeightDiff > 0) {
+    if (dashHeightDiff > 0 && pokemon.currentHp > 0) {
       if (!isFlying) {
         const fallDamage = calculateFallDamage(dashHeightDiff, pokemon.maxHp);
         if (fallDamage > 0) {
@@ -4100,14 +4127,7 @@ export class BattleEngine {
         events.push(event);
       }
       // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
-      for (const event of abilityEvents) {
-        if (event.type === BattleEventType.PokemonKo) {
-          this.handleKo(event.pokemonId, events);
-          if (this.battleOver) {
-            return;
-          }
-        }
-      }
+      this.handleEndTurnKos(abilityEvents, events);
     }
   }
 

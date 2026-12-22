@@ -90,7 +90,11 @@ const isCallMove = (action: Action): boolean =>
 const isStanding = (pokemon: PokemonInstance): boolean => pokemon.currentHp > 0;
 
 /** What is wrong with the board after an action, nothing when all is well. */
-function anomalies(state: BattleState, events: readonly BattleEvent[]): string[] {
+function anomalies(
+  state: BattleState,
+  events: readonly BattleEvent[],
+  fainted: Set<string>,
+): string[] {
   const found: string[] = [];
   const occupied = new Set<string>();
   for (const pokemon of state.pokemon.values()) {
@@ -110,6 +114,9 @@ function anomalies(state: BattleState, events: readonly BattleEvent[]): string[]
     }
     if (isStanding(pokemon)) {
       occupied.add(tile);
+      if (state.grid[pokemon.position.y]?.[pokemon.position.x]?.occupantId !== pokemon.id) {
+        found.push(`${pokemon.id} is not on the tile it stands on`);
+      }
     }
     const faints = events.filter(
       (event) => event.type === BattleEventType.PokemonKo && event.pokemonId === pokemon.id,
@@ -117,9 +124,21 @@ function anomalies(state: BattleState, events: readonly BattleEvent[]): string[]
     if (!isStanding(pokemon) && faints.length > 1) {
       found.push(`${pokemon.id} fainted twice`);
     }
+    if (isStanding(pokemon)) {
+      fainted.delete(pokemon.id);
+    } else if (!fainted.has(pokemon.id)) {
+      fainted.add(pokemon.id);
+      if (faints.length === 0) {
+        found.push(`${pokemon.id} fainted without a word`);
+      }
+    }
   }
   const camps = new Set([...state.pokemon.values()].filter(isStanding).map((mon) => mon.playerId));
-  const isOver = events.some((event) => event.type === BattleEventType.BattleEnded);
+  const end = events.find((event) => event.type === BattleEventType.BattleEnded);
+  const isOver = end !== undefined;
+  if (end?.type === BattleEventType.BattleEnded && end.winnerId !== ([...camps][0] ?? null)) {
+    found.push(`${end.winnerId} declared the winner`);
+  }
   if (isOver !== camps.size < 2) {
     found.push(`${camps.size} teams standing, battle ${isOver ? "over" : "still on"}`);
   }
@@ -134,6 +153,7 @@ describe("random battles", () => {
   it.each(SEEDS)("holds together from start to finish (seed %i)", (seed) => {
     const { engine, state, random, pick } = randomBattle(seed);
 
+    const fainted = new Set<string>();
     for (let played = 0; played < MAX_ACTIONS; played++) {
       const active = state.pokemon.get(state.activePokemonId);
       if (!active) {
@@ -153,7 +173,7 @@ describe("random battles", () => {
       }
       const context = `action ${played}: ${JSON.stringify(action)}`;
       expect(result.error, context).toBeUndefined();
-      expect(anomalies(state, result.events), context).toEqual([]);
+      expect(anomalies(state, result.events, fainted), context).toEqual([]);
       if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
         return;
       }

@@ -140,6 +140,7 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
       grid,
       targetTypes,
       targetIsFlying: isFlying,
+      state: context.state,
     });
 
     if (blockedReason !== null) {

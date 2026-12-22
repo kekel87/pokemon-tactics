@@ -50,8 +50,9 @@ export function resolveKnockbackDestination(params: {
   grid: Grid;
   targetTypes: PokemonType[];
   targetIsFlying: boolean;
+  state: BattleState;
 }): KnockbackDestination {
-  const { targetPosition, direction, distance, grid, targetTypes, targetIsFlying } = params;
+  const { targetPosition, direction, distance, grid, targetTypes, targetIsFlying, state } = params;
   let destination: Position | null = null;
 
   for (let step = 1; step <= distance; step++) {
@@ -68,6 +69,11 @@ export function resolveKnockbackDestination(params: {
     if (candidateTile && !isTerrainPassable(candidateTile.terrain)) {
       if (isTerrainImmune(candidateTile.terrain, targetTypes, targetIsFlying)) {
         return { destination, blockedReason: "terrain" };
+      }
+      // A mon that can stand there (swimmer, flyer) stops the push; a fainted one does not.
+      const occupantId = grid.getOccupant(candidate);
+      if (occupantId !== null && (state.pokemon.get(occupantId)?.currentHp ?? 0) > 0) {
+        return { destination, blockedReason: "occupied" };
       }
       return { destination: candidate, blockedReason: null };
     }
@@ -174,6 +180,7 @@ export function predictKnockbackOutcome(params: {
     grid,
     targetTypes,
     targetIsFlying,
+    state,
   });
   if (destination === null) {
     return null;

@@ -51,6 +51,65 @@ describe("a dash that knocks out its own user", () => {
   });
 });
 
+describe("a dash down a step and into a wall", () => {
+  it("announces the faint of its user once", () => {
+    const battle = setupMove("quick-attack", {
+      caster: { currentHp: 1 },
+      foe: { position: { x: 2, y: 4 } },
+    });
+    tileOf(battle, { x: 2, y: 2 }).height = 2;
+    tileOf(battle, { x: 4, y: 2 }).height = 3;
+
+    const { events } = useMove(battle, "quick-attack", { x: 4, y: 2 });
+
+    expect(events.filter((event) => event.type === BattleEventType.PokemonKo)).toHaveLength(1);
+  });
+});
+
+describe("Lien du Destin among several victims", () => {
+  it.each([
+    ["first", { x: 3, y: 2 }, { x: 2, y: 1 }],
+    ["last", { x: 2, y: 1 }, { x: 3, y: 2 }],
+  ])("is a draw when its holder falls %s", (_order, holderTile, otherTile) => {
+    const battle = setupMove("boomburst", {
+      foe: { position: holderTile, currentHp: 1, ...volatile(StatusType.DestinyBond) },
+      ally: { playerId: PlayerId.Player2, position: otherTile, currentHp: 1 },
+    });
+
+    const { events } = useMove(battle, "boomburst", { x: 2, y: 2 });
+
+    expect(events).toContainEqual({ type: BattleEventType.BattleEnded, winnerId: null });
+  });
+});
+
+describe("a push towards deep water", () => {
+  const pushed = (swimmerHp: number) => {
+    const battle = setupMove("dragon-tail", {
+      ally: {
+        playerId: PlayerId.Player2,
+        definitionId: "squirtle",
+        position: { x: 4, y: 2 },
+        currentHp: swimmerHp,
+      },
+    });
+    tileOf(battle, { x: 4, y: 2 }).terrain = TerrainType.DeepWater;
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    useMove(battle, "dragon-tail", { x: 3, y: 2 });
+    return battle;
+  };
+
+  it("is stopped by a mon swimming there", () => {
+    const battle = pushed(100);
+
+    expect(battle.state.pokemon.get("foe")?.position).toEqual({ x: 3, y: 2 });
+    expect(tileOf(battle, { x: 4, y: 2 }).occupantId).toBe("ally");
+  });
+
+  it("drowns its victim when only a fainted mon lies there", () => {
+    expect(pushed(0).state.pokemon.get("foe")?.currentHp).toBe(0);
+  });
+});
+
 describe("Vol Magnétik wearing off over lava", () => {
   it("passes the turn on when the fall is fatal", () => {
     const battle = setupMove("tackle", {
@@ -95,5 +154,21 @@ describe("a confused mon aiming at random", () => {
 
     expect(eventTypes(events)).toContain(BattleEventType.ConfusionRedirected);
     expect(success).toBe(true);
+  });
+
+  it("does not dash at an ally behind a wall", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const battle = setupMove("quick-attack", {
+      caster: { position: { x: 0, y: 2 }, ...volatile(StatusType.Confused, 3) },
+      foe: { position: { x: 0, y: 3 } },
+      ally: { position: { x: 2, y: 2 } },
+    });
+    tileOf(battle, { x: 1, y: 2 }).height = 0;
+    tileOf(battle, { x: 2, y: 2 }).height = 3;
+
+    const { events } = useMove(battle, "quick-attack", { x: 0, y: 3 });
+
+    expect(eventTypes(events)).toContain(BattleEventType.ConfusionFailed);
+    expect(battle.state.pokemon.get("caster")?.position).toEqual({ x: 0, y: 2 });
   });
 });
