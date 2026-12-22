@@ -784,11 +784,17 @@ export class BattleEngine {
   }
 
   /**
-   * True if the target's ability makes the move pointless on it: bounced (Miroir Magik), absorbed
+   * True if the move is pointless on that target: bounced (Reflet Magik, Miroir Magik), absorbed
    * (Herbivore, Absorbe-Eau…), ignored (Garde Mystik, Anti-Bruit, Télépathe on an ally's move).
+   * Without `knowsTargetAbility`, only what anyone can see on the board counts.
    * Read-only, for the AI: the hooks run on a copy, since some of them heal or boost their holder.
    */
-  isMoveWastedByAbility(attackerId: string, moveId: string, targetId: string): boolean {
+  isMoveWastedOn(
+    attackerId: string,
+    moveId: string,
+    targetId: string,
+    knowsTargetAbility: boolean,
+  ): boolean {
     const attacker = this.state.pokemon.get(attackerId);
     const target = this.state.pokemon.get(targetId);
     const rawMove = this.moveRegistry.get(moveId);
@@ -796,8 +802,11 @@ export class BattleEngine {
       return false;
     }
     const move = this.resolveEffectiveMove(attacker, rawMove);
-    if (this.screenTargetByAbility(attacker, target, move) !== null) {
+    if (this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null) {
       return true;
+    }
+    if (!knowsTargetAbility) {
+      return false;
     }
     const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
     if (ability?.onMoveImmunity?.({ self: structuredClone(target), move }).blocked === true) {
@@ -815,6 +824,23 @@ export class BattleEngine {
     return (
       ability?.blocksNonSuperEffective === true &&
       getTypeEffectiveness(move.type, this.effectiveTypesOf(target), this.typeChart) <= 1
+    );
+  }
+
+  /** True if touching a target exposes the attacker to Peau Dure, Casque Brut and the like. */
+  suffersContactRetaliation(attackerId: string, moveId: string): boolean {
+    const attacker = this.state.pokemon.get(attackerId);
+    const rawMove = this.moveRegistry.get(moveId);
+    if (!attacker || !rawMove) {
+      return false;
+    }
+    const move = this.resolveEffectiveMove(attacker, rawMove);
+    const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
+    return (
+      move.flags?.contact === true &&
+      item?.protectsFromContactEffects !== true &&
+      item?.nullifiesContactForMove?.(move) !== true &&
+      this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true
     );
   }
 
@@ -4766,8 +4792,12 @@ export class BattleEngine {
     caster: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
+    readsTargetAbility = true,
   ): { events: BattleEvent[]; bounces: boolean } | null {
     const registry = this.abilityRegistry ?? undefined;
+    const targetAbility = readsTargetAbility
+      ? resolveDefensiveAbility(registry, target, caster)
+      : undefined;
     const isEnemy = target.playerId !== caster.playerId;
 
     if (move.category === Category.Status) {
@@ -4789,7 +4819,6 @@ export class BattleEngine {
             bounces: true,
           };
         }
-        const targetAbility = resolveDefensiveAbility(registry, target, caster);
         if (targetAbility?.reflectsStatusMoves === true) {
           return { events: [abilityActivatedOn(target, caster, targetAbility.id)], bounces: true };
         }
@@ -4809,7 +4838,6 @@ export class BattleEngine {
     }
 
     if (!isEnemy) {
-      const targetAbility = resolveDefensiveAbility(registry, target, caster);
       if (targetAbility?.ignoresAllyMoves === true) {
         return { events: [abilityActivatedOn(target, caster, targetAbility.id)], bounces: false };
       }

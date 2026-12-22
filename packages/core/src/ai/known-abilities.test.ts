@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
-import { ALLY_TILE, FOE_TILE, setupMove } from "../testing";
+import { StatusType } from "../enums/status-type";
+import { ALLY_TILE, FOE_TILE, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
@@ -59,8 +60,38 @@ describe("the AI and abilities that waste a move", () => {
       foe: { abilityId: "water-absorb", currentHp: 100 },
     });
 
-    expect(engine.isMoveWastedByAbility("caster", "water-gun", "foe")).toBe(true);
+    expect(engine.isMoveWastedOn("caster", "water-gun", "foe", true)).toBe(true);
     expect(state.pokemon.get("foe")?.currentHp).toBe(100);
+  });
+});
+
+describe("the AI and what anyone can see", () => {
+  it.each([
+    [
+      "Farceur against a Dark type",
+      { abilityId: "prankster" },
+      { typeOverride: [PokemonType.Dark] },
+    ],
+    ["Reflet Magik", {}, volatile(StatusType.MagicCoat)],
+  ])("holds back on Moyenne too: %s", (_label, caster, foe) => {
+    expect(score("toxic", { caster, foe, profile: MEDIUM_PROFILE })).toBeLessThan(0);
+  });
+});
+
+describe("the AI and explosions", () => {
+  const doomed = { currentHp: 1, typeOverride: [PokemonType.Normal] };
+
+  it("doesn't blow itself up on Garde Mystik", () => {
+    const foe = { ...doomed, abilityId: "wonder-guard" };
+
+    expect(score("explosion", { foe })).toBeLessThan(score("explosion", { foe: doomed }));
+    expect(score("explosion", { foe })).toBeLessThan(0);
+  });
+
+  it("isn't held back by a Télépathe ally", () => {
+    const ally = { currentHp: 1, abilityId: "telepathy" };
+
+    expect(score("explosion", { foe: doomed, ally })).toBe(score("explosion", { foe: doomed }));
   });
 });
 
@@ -84,6 +115,23 @@ describe("the AI and the cost of contact", () => {
       score("tackle", { caster: { abilityId: "magic-guard" } }),
     );
     expect(score("water-gun", { foe })).toBe(score("water-gun"));
+  });
+});
+
+describe("the AI about to faint from the recoil", () => {
+  const helmet = { heldItemId: HeldItemId.RockyHelmet };
+
+  it("still trades one for one, but not for nothing", () => {
+    const caster = { currentHp: 1 };
+
+    expect(score("tackle", { caster, foe: { ...helmet, currentHp: 1 } })).toBeGreaterThan(0);
+    expect(score("tackle", { caster, foe: helmet })).toBeLessThan(0);
+  });
+
+  it("counts every hit of a multi-hit move", () => {
+    const cost = (moveId: string) => score(moveId) - score(moveId, { foe: helmet });
+
+    expect(cost("double-kick")).toBeGreaterThan(cost("tackle"));
   });
 });
 

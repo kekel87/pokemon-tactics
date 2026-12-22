@@ -420,11 +420,12 @@ export function isImmuneToMoveType(
 }
 
 /**
- * L'attaquant sait-il que le talent de `target` rendra la capacité inutile (renvoi, absorption, garde) ?
+ * L'attaquant sait-il que la capacité sera inutile sur `target` (renvoi, absorption, garde) ?
+ * Reflet Magik et Farceur contre un type Ténèbres se voient : ils comptent sans rien savoir du talent.
  * Même règle que le joueur : le talent d'un adversaire ne compte qu'une fois révélé, sauf en Difficile ;
  * celui d'un allié est toujours connu. Un palier qui n'estime pas ses dégâts ne le voit jamais.
  */
-export function isWastedByKnownAbility(
+export function isKnownToBeWasted(
   attacker: PokemonInstance,
   target: PokemonInstance,
   move: MoveDefinition,
@@ -434,9 +435,9 @@ export function isWastedByKnownAbility(
   if (!capabilities.readsDamage) {
     return false;
   }
-  const isKnown =
+  const knowsAbility =
     target.playerId === attacker.playerId || knownAbilityId(target, capabilities) !== undefined;
-  return isKnown && engine.isMoveWastedByAbility(attacker.id, move.id, target.id);
+  return engine.isMoveWastedOn(attacker.id, move.id, target.id, knowsAbility);
 }
 
 /**

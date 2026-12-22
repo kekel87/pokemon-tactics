@@ -60,7 +60,7 @@ import {
   highestThreatEnemy,
   isHealthyTarget,
   isImmuneToMoveType,
-  isWastedByKnownAbility,
+  isKnownToBeWasted,
   lastMoveIsLowValue,
   lastMoveIsThreat,
   occupantAt,
@@ -232,7 +232,7 @@ function scoreUseMove(
   const capabilities = profile.capabilities;
   const isSelfTargeting = move.targeting.kind === TargetingKind.Self;
   const isWastedOn = (target: PokemonInstance): boolean =>
-    isWastedByKnownAbility(currentPokemon, target, move, engine, capabilities);
+    isKnownToBeWasted(currentPokemon, target, move, engine, capabilities);
 
   // One aimed target whose known ability shrugs the move off: whatever the move is worth, it's lost.
   if (move.targeting.kind === TargetingKind.Single) {
@@ -2354,8 +2354,11 @@ function scoreExplosion(
   capabilities: AiProfile["capabilities"],
 ): number {
   const tiles = estimateAffectedTiles(move.targeting, caster.position, action.targetPosition);
-  const targetsHit = enemies.filter((enemy) => isOnTiles(enemy.position, tiles));
-  const alliesHit = allies.filter((ally) => isOnTiles(ally.position, tiles));
+  const isAffected = (pokemon: PokemonInstance): boolean =>
+    isOnTiles(pokemon.position, tiles) &&
+    !isKnownToBeWasted(caster, pokemon, move, engine, capabilities);
+  const targetsHit = enemies.filter(isAffected);
+  const alliesHit = allies.filter(isAffected);
 
   const threat = highestThreatEnemy(enemies, caster, engine);
   let koScore = 0;
@@ -2689,28 +2692,40 @@ function scorePhazing(
 const ROUGH_SKIN_RECOIL = 1 / 8;
 const ROCKY_HELMET_RECOIL = 1 / 6;
 
-/** What touching `target` costs, in the currency of the damage it deals. A fatal touch costs a K.O. */
+/** Average number of times the move touches one target. */
+function averageHits(move: MoveDefinition): number {
+  const damage = move.effects.find(
+    (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.Damage }> =>
+      effect.kind === EffectKind.Damage,
+  );
+  const hits = damage?.hits ?? 1;
+  return typeof hits === "number" ? hits : (hits.min + hits.max) / 2;
+}
+
+/**
+ * What touching `target` costs, in the currency of the damage it deals. A fatal touch costs a K.O.,
+ * half of one when it takes the target down too: trading one for one stays worth playing.
+ */
 function contactRecoilCost(
   attacker: PokemonInstance,
   target: PokemonInstance,
   move: MoveDefinition,
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
+  knocksOut: boolean,
 ): number {
-  if (
-    !capabilities.readsDamage ||
-    move.flags?.contact !== true ||
-    attacker.heldItemId === HeldItemId.ProtectivePads ||
-    effectiveAbilityId(attacker) === "magic-guard"
-  ) {
+  if (!capabilities.readsDamage || !engine.suffersContactRetaliation(attacker.id, move.id)) {
     return 0;
   }
-  const share =
+  const sharePerHit =
     (knownAbilityId(target, capabilities) === "rough-skin" ? ROUGH_SKIN_RECOIL : 0) +
     (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
-  return share > 0 && share * attacker.maxHp >= attacker.currentHp
-    ? weights.killPotential
-    : share * weights.killPotential * 0.5;
+  const share = sharePerHit * averageHits(move);
+  if (share > 0 && share * attacker.maxHp >= attacker.currentHp) {
+    return weights.killPotential * (knocksOut ? 0.5 : 1);
+  }
+  return share * weights.killPotential * 0.5;
 }
 
 function scoreDamagingMove(
@@ -2744,7 +2759,8 @@ function scoreDamagingMove(
     // (cannotKo) plafonne à 1 PV par conception. Ne pas créditer un KO plein (estimateDamage ignore ces
     // clamps) — dégât partiel plafonné à currentHp-1.
     const cannotKo = move.cannotKo === true || survivesLethalHit(target, capabilities);
-    if (estimate.min >= target.currentHp && !cannotKo) {
+    const knocksOut = estimate.min >= target.currentHp && !cannotKo;
+    if (knocksOut) {
       targetScore += weights.killPotential;
       securesKo = true;
     } else {
@@ -2785,7 +2801,15 @@ function scoreDamagingMove(
      * donc score rigoureusement inchangé.
      */
     totalScore += targetScore * campFactorOf(campFactors, target.playerId);
-    totalScore -= contactRecoilCost(currentPokemon, target, move, weights, capabilities);
+    totalScore -= contactRecoilCost(
+      currentPokemon,
+      target,
+      move,
+      engine,
+      weights,
+      capabilities,
+      knocksOut,
+    );
   }
 
   return { score: totalScore, securesKo };
@@ -3057,7 +3081,7 @@ function evaluateAttacksFromPosition(
       // voit pas, et ira donc frapper dans le vide — exprès (voir `readNaiveDamage`).
       if (
         (capabilities.readsDamage && isImmuneToMoveType(enemy, move, engine)) ||
-        isWastedByKnownAbility(pokemon, enemy, move, engine, capabilities)
+        isKnownToBeWasted(pokemon, enemy, move, engine, capabilities)
       ) {
         continue;
       }

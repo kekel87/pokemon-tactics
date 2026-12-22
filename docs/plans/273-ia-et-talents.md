@@ -15,8 +15,11 @@ Statut : codé, recette à faire. Branche `ia-talents`, partie de `ecarts-de-reg
 ## Choix par défaut
 
 - Le talent d'un adversaire suit la règle existante du brouillard (`ai/hidden-info.ts`) ; celui d'un allié est connu.
-- Le moteur répond (`BattleEngine.isMoveWastedByAbility`), l'IA ne recopie aucune liste de talents.
-- Le recul de contact pèse comme les dégâts qu'il coûte ; un contact qui mettrait l'IA K.O. annule la valeur d'un K.O.
+- Le moteur répond (`BattleEngine.isMoveWastedOn`), l'IA ne recopie aucune liste de talents.
+- Le recul de contact pèse comme les dégâts qu'il coûte ; un contact qui la mettrait K.O. coûte un K.O.,
+  la moitié s'il en vaut un en échange.
+
+- `NETWORK_VERSION` à monter à l'intégration : une décision d'IA change.
 
 ## Vérification
 
