@@ -29,7 +29,6 @@
   block-size: 16px;
   background: #222235;
   border: 2px solid rgb(255 255 255 / 60%);
-  box-sizing: border-box;
 }
 
 .loading-overlay__bar-fill {

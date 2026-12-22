@@ -26,7 +26,7 @@
     align-content: start;
     column-gap: calc(12 * var(--ip-px));
     row-gap: calc(6 * var(--ip-px));
-    inline-size: calc(300 * var(--ip-px));
+    inline-size: calc(324 * var(--ip-px) + 2 * var(--ip-edge));
     padding: calc(12 * var(--ip-px));
 
     --ip-bg: color-mix(in srgb, var(--ip-team) 85%, transparent);
@@ -198,9 +198,10 @@
 
   .ip-hpbar {
     position: relative;
-    block-size: calc(9 * var(--ip-px));
+    --ip-hpbar-edge: max(1px, calc(1 * var(--ip-px)));
+    block-size: calc(9 * var(--ip-px) + 2 * var(--ip-hpbar-edge));
     background: var(--blue-950);
-    border: max(1px, calc(1 * var(--ip-px))) solid var(--blue-1000);
+    border: var(--ip-hpbar-edge) solid var(--blue-1000);
     border-radius: calc(3 * var(--ip-px));
     overflow: hidden;
   }

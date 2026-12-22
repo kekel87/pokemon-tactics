@@ -124,7 +124,7 @@
 
     &::after {
       content: "";
-      inline-size: clamp(20px, 4vmin, 44px);
+      inline-size: calc(clamp(20px, 4vmin, 44px) + 6px);
       aspect-ratio: 1;
       border: 3px solid color-mix(in oklch, var(--color-accent) 30%, transparent);
       border-block-start-color: var(--color-accent);

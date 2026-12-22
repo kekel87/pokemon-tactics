@@ -190,7 +190,7 @@
     flex-direction: column;
     gap: 2px;
     /* Min so the panel keeps a readable body with few lines; max then scrolls. */
-    min-block-size: calc(112px * var(--ui-scale));
+    min-block-size: calc(112px * var(--ui-scale) + 2 * var(--spacing-xs));
     max-block-size: 30vh;
     overflow-y: auto;
     /* Scroll affordance: a visible coloured thumb + an inset top/bottom shadow so

@@ -180,8 +180,8 @@
   }
 
   .tt-portrait {
-    inline-size: var(--tt-size);
-    block-size: var(--tt-size);
+    inline-size: calc(var(--tt-size) + 4px);
+    block-size: calc(var(--tt-size) + 4px);
     border: 2px solid var(--tt-team, var(--color-border-surface));
     border-radius: var(--bc-radius-sm);
     image-rendering: pixelated;

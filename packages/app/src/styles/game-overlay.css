@@ -101,7 +101,7 @@
   }
 
   .world-healthbar-track {
-    height: calc(6px * var(--ui-scale));
+    height: calc(8px * var(--ui-scale));
     border: calc(1px * var(--ui-scale)) solid var(--blue-1000);
     background: var(--blue-950);
     border-radius: calc(2px * var(--ui-scale));
