@@ -1,0 +1,293 @@
+import { loadData } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { ActionKind } from "../enums/action-kind";
+import { Direction } from "../enums/direction";
+import { HeldItemId } from "../enums/held-item-id";
+import { StatName } from "../enums/stat-name";
+import { StatusType } from "../enums/status-type";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
+import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
+import { scoreAction } from "./action-scorer";
+import { HARD_PROFILE } from "./ai-profiles";
+
+type Mon = Partial<PokemonInstance>;
+
+interface Situation {
+  caster?: Mon;
+  foe?: Mon;
+  ally?: Mon;
+}
+
+interface Judgment {
+  moveId: string;
+  at?: Position;
+  /** The AI must want to play the move here... */
+  worthIt: Situation;
+  /** ...and must refuse it, or see nothing in it, here. */
+  pointless: Record<string, Situation>;
+}
+
+const registry = new Map(loadData().moves.map((move) => [move.id, move]));
+
+function score(moveId: string, situation: Situation, at: Position = FOE_TILE): number {
+  const { engine, state } = setupMove(moveId, situation);
+  return scoreAction(
+    { kind: ActionKind.UseMove, pokemonId: "caster", moveId, targetPosition: at },
+    state,
+    registry,
+    engine,
+    HARD_PROFILE,
+  );
+}
+
+const stages = (changes: Partial<PokemonInstance["statStages"]>): Mon => ({
+  statStages: { ...MockPokemon.base.statStages, ...changes },
+});
+const status = (type: StatusType): Mon => ({ statusEffects: [{ type, remainingTurns: null }] });
+
+const attacker: Mon = { moveIds: ["earthquake"] };
+const dying: Mon = { currentHp: 5 };
+const boosted = stages({ [StatName.Attack]: 4 });
+const lowered = stages({ [StatName.Attack]: -4 });
+
+const JUDGMENTS: Judgment[] = [
+  {
+    moveId: "endeavor",
+    worthIt: { caster: dying },
+    pointless: { "at equal health": {}, "on a weaker foe": { foe: dying } },
+  },
+  {
+    moveId: "transform",
+    worthIt: {
+      foe: { combatStats: { ...MockPokemon.base.combatStats, attack: 400, speed: 400 } },
+    },
+    pointless: { "into an equal": {} },
+  },
+  {
+    moveId: "belly-drum",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "without the HP to pay": { caster: { currentHp: 180 } },
+      "with Attack at its peak": { caster: stages({ [StatName.Attack]: 6 }) },
+    },
+  },
+  {
+    moveId: "heart-swap",
+    worthIt: { foe: boosted },
+    pointless: { "for lowered stats": { foe: lowered }, "with nothing to swap": {} },
+  },
+  {
+    moveId: "topsy-turvy",
+    worthIt: { foe: boosted },
+    pointless: { "on a weakened foe": { foe: lowered } },
+  },
+  {
+    moveId: "psych-up",
+    worthIt: { foe: boosted },
+    pointless: { "when better boosted": { caster: boosted } },
+  },
+  {
+    moveId: "haze",
+    at: CASTER_TILE,
+    worthIt: { foe: boosted },
+    pointless: { "against its own boosts": { caster: boosted }, "with nothing to erase": {} },
+  },
+  {
+    moveId: "disable",
+    worthIt: { foe: { lastUsedMoveId: "earthquake" } },
+    pointless: {
+      "before the foe has played": {},
+      twice: { foe: { lastUsedMoveId: "earthquake", ...volatile(StatusType.Disabled, 3) } },
+    },
+  },
+  {
+    moveId: "encore",
+    worthIt: { foe: { lastUsedMoveId: "growl" } },
+    pointless: { "before the foe has played": {} },
+  },
+  {
+    moveId: "taunt",
+    worthIt: { foe: { moveIds: ["growl", "leer"] } },
+    pointless: { twice: { foe: volatile(StatusType.Taunted, 3) } },
+  },
+  {
+    moveId: "wish",
+    at: ALLY_TILE,
+    worthIt: { ally: { currentHp: 100 } },
+    pointless: { "for a healthy ally": { ally: {} } },
+  },
+  {
+    moveId: "heal-pulse",
+    at: ALLY_TILE,
+    worthIt: { ally: { currentHp: 100 } },
+    pointless: { "for a healthy ally": { ally: {} } },
+  },
+  {
+    moveId: "baton-pass",
+    at: ALLY_TILE,
+    worthIt: { caster: boosted, ally: {} },
+    pointless: { "with no boost to pass": { ally: {} } },
+  },
+  {
+    moveId: "sleep-talk",
+    at: CASTER_TILE,
+    worthIt: { caster: status(StatusType.Asleep) },
+    pointless: { awake: {} },
+  },
+  {
+    moveId: "gastro-acid",
+    worthIt: { foe: { abilityId: "sturdy" } },
+    pointless: { "without an ability to erase": { foe: { abilityId: undefined } } },
+  },
+  {
+    moveId: "yawn",
+    worthIt: {},
+    pointless: {
+      "on a foe with a status": { foe: status(StatusType.Burned) },
+      "on a drowsy foe": { foe: { drowsyTurns: 1 } },
+    },
+  },
+  {
+    moveId: "after-you",
+    at: ALLY_TILE,
+    worthIt: { ally: { moveIds: ["earthquake"] } },
+    pointless: { "for an ally that cannot attack": { ally: { moveIds: ["growl"] } } },
+  },
+  {
+    moveId: "final-gambit",
+    worthIt: { caster: { currentHp: 30 }, foe: { ...attacker, currentHp: 20 } },
+    pointless: { "that does not finish the foe": { caster: { currentHp: 390 } } },
+  },
+  {
+    moveId: "healing-wish",
+    at: ALLY_TILE,
+    worthIt: { caster: dying, foe: attacker, ally: { currentHp: 50 } },
+    pointless: {
+      "by a healthy user": { ally: { currentHp: 200 } },
+      "for a healthy ally": { caster: dying, foe: attacker, ally: {} },
+    },
+  },
+  {
+    moveId: "memento",
+    worthIt: { caster: dying, foe: attacker },
+    pointless: {
+      "by a healthy user": { foe: attacker },
+      "on a foe already at its lowest": {
+        caster: dying,
+        foe: { ...attacker, ...stages({ [StatName.Attack]: -6, [StatName.SpAttack]: -6 }) },
+      },
+    },
+  },
+  {
+    moveId: "explosion",
+    at: CASTER_TILE,
+    worthIt: { caster: dying, foe: { ...attacker, currentHp: 20 } },
+    pointless: {
+      "without a K.O.": { caster: dying, foe: attacker },
+      "that kills an ally": {
+        caster: dying,
+        foe: { ...attacker, currentHp: 20 },
+        ally: { currentHp: 20 },
+      },
+    },
+  },
+  {
+    moveId: "magnet-rise",
+    at: CASTER_TILE,
+    worthIt: { foe: attacker },
+    pointless: { "against no Ground attack": { foe: { moveIds: ["tackle"] } } },
+  },
+  {
+    moveId: "destiny-bond",
+    at: CASTER_TILE,
+    worthIt: { caster: dying, foe: attacker },
+    pointless: { "out of danger": { foe: attacker } },
+  },
+  {
+    moveId: "follow-me",
+    at: CASTER_TILE,
+    worthIt: { ally: {} },
+    pointless: { "with nobody around": { ally: {}, foe: { position: { x: 5, y: 5 } } } },
+  },
+  {
+    moveId: "tailwind",
+    at: CASTER_TILE,
+    worthIt: { ally: {} },
+    pointless: {},
+  },
+  {
+    moveId: "horn-drill",
+    worthIt: {},
+    pointless: { "against Fermeté": { foe: { abilityId: "sturdy" } } },
+  },
+  {
+    moveId: "skill-swap",
+    worthIt: { foe: { abilityId: "huge-power" } },
+    pointless: {
+      "to give away its own": { caster: { abilityId: "huge-power" } },
+      "for a handicap": { foe: { abilityId: "truant" } },
+    },
+  },
+  {
+    moveId: "role-play",
+    worthIt: { foe: { abilityId: "speed-boost" } },
+    pointless: { "for a handicap": { foe: { abilityId: "truant" } } },
+  },
+  {
+    moveId: "ally-switch",
+    at: ALLY_TILE,
+    worthIt: { caster: dying, foe: attacker, ally: {} },
+    pointless: { "out of danger": { foe: attacker, ally: {} } },
+  },
+  {
+    moveId: "gravity",
+    at: CASTER_TILE,
+    worthIt: { foe: { abilityId: "levitate" } },
+    pointless: { "against a grounded foe": {} },
+  },
+  {
+    moveId: "magic-room",
+    at: CASTER_TILE,
+    worthIt: { foe: { heldItemId: HeldItemId.Leftovers } },
+    pointless: { "against a foe without an item": {} },
+  },
+  {
+    moveId: "rest",
+    at: CASTER_TILE,
+    worthIt: { caster: { currentHp: 60 } },
+    pointless: { "in good health": {} },
+  },
+];
+
+describe.each(JUDGMENTS)("the AI on $moveId", ({ moveId, at, worthIt, pointless }) => {
+  it("wants it when it helps", () => {
+    expect(score(moveId, worthIt, at)).toBeGreaterThan(0);
+  });
+
+  it.each(Object.entries(pointless))("refuses it %s", (_reason, situation) => {
+    expect(score(moveId, situation, at)).toBeLessThanOrEqual(0);
+  });
+});
+
+describe("the AI on attacks whose worth depends on the moment", () => {
+  it("strikes a foe in the back with Poursuite rather than in the face", () => {
+    const back = score("pursuit", { foe: { orientation: Direction.East } });
+    expect(back).toBeGreaterThan(score("pursuit", { foe: { orientation: Direction.West } }));
+  });
+
+  it("holds Mitra-Poing back while a foe can interrupt it", () => {
+    const harmless = score("focus-punch", { foe: { moveIds: ["growl"] } });
+    expect(score("focus-punch", { foe: attacker })).toBeLessThan(harmless);
+  });
+
+  it("grounds a flying foe with Anti-Air rather than a grounded one", () => {
+    const flying = score("smack-down", { foe: { abilityId: "levitate" } });
+    expect(flying).toBeGreaterThan(score("smack-down", {}));
+  });
+
+  it("drives away a boosted foe first", () => {
+    expect(score("roar", { foe: boosted })).toBeGreaterThan(score("roar", {}));
+  });
+});

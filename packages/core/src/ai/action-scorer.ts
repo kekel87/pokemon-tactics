@@ -343,7 +343,15 @@ function scoreUseMove(
       effect.kind === EffectKind.ReviveOrHeal,
   );
   if (reviveOrHeal !== undefined) {
-    return scoreReviveOrHeal(action, currentPokemon, state, reviveOrHeal.revivePercent, weights);
+    return scoreReviveOrHeal(
+      action,
+      currentPokemon,
+      enemies,
+      state,
+      engine,
+      reviveOrHeal.revivePercent,
+      weights,
+    );
   }
 
   // Souvenir (memento, plan 147) : self-KO + Atq/Atq Spé cible −2. Le générique ignore le coût de suicide.
@@ -2295,7 +2303,9 @@ function scoreFinalGambit(
 function scoreReviveOrHeal(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
   state: BattleState,
+  engine: BattleEngine,
   revivePercent: number,
   weights: AiProfile["scoringWeights"],
 ): number {
@@ -2303,15 +2313,16 @@ function scoreReviveOrHeal(
   if (!occupant || occupant.playerId !== caster.playerId || occupant.id === caster.id) {
     return -weights.killPotential;
   }
+  const cost = sacrificeCost(caster, enemies, engine, weights);
   if (occupant.currentHp <= 0) {
     // Allié KO ressuscité : un mon rendu au combat vaut presque un KO.
-    return weights.killPotential * revivePercent + weights.killPotential * 0.3;
+    return weights.killPotential * revivePercent + weights.killPotential * 0.3 - cost;
   }
   const missing = 1 - occupant.currentHp / occupant.maxHp;
   if (missing <= 0.1) {
     return -weights.killPotential;
   }
-  return missing * weights.killPotential * 0.8;
+  return missing * weights.killPotential * 0.8 - cost;
 }
 
 /**

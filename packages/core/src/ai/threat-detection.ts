@@ -229,6 +229,21 @@ const NEUTRALIZE_WORTHY_ABILITIES: ReadonlyMap<string, number> = new Map([
   ["levitate", 3],
   ["unaware", 3],
   ["regenerator", 3],
+  ["huge-power", 3],
+  ["pure-power", 3],
+  ["wonder-guard", 3],
+  ["multiscale", 3],
+  ["solid-rock", 3],
+  ["speed-boost", 3],
+  ["magic-guard", 2],
+  ["water-absorb", 2],
+  ["volt-absorb", 2],
+  ["flash-fire", 2],
+  ["motor-drive", 2],
+  ["sap-sipper", 2],
+  ["storm-drain", 2],
+  ["lightning-rod", 2],
+  ["heatproof", 2],
   ["marvel-scale", 2],
   ["dry-skin", 2],
   ["immunity", 2],
@@ -265,6 +280,9 @@ const NEUTRALIZE_WORTHY_ABILITIES: ReadonlyMap<string, number> = new Map([
  * ne se re-déclenchent pas mid-combat → valeur de copie nulle (absents de cette table = 0).
  */
 const OFFENSIVE_COPY_ABILITIES: ReadonlyMap<string, number> = new Map([
+  ["huge-power", 3],
+  ["pure-power", 3],
+  ["speed-boost", 3],
   ["adaptability", 3],
   ["technician", 3],
   ["sheer-force", 3],
@@ -285,7 +303,14 @@ const OFFENSIVE_COPY_ABILITIES: ReadonlyMap<string, number> = new Map([
   ["infiltrator", 2],
   ["mold-breaker", 2],
   ["compound-eyes", 2],
+  ["moxie", 2],
+  ["sharpness", 2],
+  ["no-guard", 2],
   ["rivalry", 1],
+  ["serene-grace", 1],
+  // Handicaps: never copied, and gladly handed over with Échange.
+  ["slow-start", -3],
+  ["truant", -3],
 ]);
 
 /** Valeur de neutralisation d'un talent (0 si inconnu / sans intérêt défensif). O(1). */
@@ -296,7 +321,7 @@ export function abilityNeutralizeValue(abilityId: string | undefined): number {
   return NEUTRALIZE_WORTHY_ABILITIES.get(abilityId) ?? 0;
 }
 
-/** Valeur de copie d'un talent sur un attaquant (0 si battle-start-only / inconnu). O(1). */
+/** Valeur de copie d'un talent sur un attaquant (0 si battle-start-only / inconnu, négative pour un handicap). O(1). */
 export function abilityCopyValue(abilityId: string | undefined): number {
   if (abilityId === undefined) {
     return 0;
