@@ -68,6 +68,8 @@ describe("Baie Figuy (figy-berry)", () => {
 
 describe("moves called by Métronome", () => {
   it.each(["belch", "fling"])("%s fizzles when its own condition isn't met", (calledMoveId) => {
+    // A roll that would miss: the fizzle comes first, so nothing is rolled.
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
     const { events, foe } = playMove("metronome", {
       caster: { pendingCalledMove: { sourceMoveId: "metronome", calledMoveId, reveal: true } },
     });
@@ -163,9 +165,17 @@ describe("abilities Imitation and Échange can't move", () => {
   it.each(["forecast", "flower-gift", "imposter", "trace"])(
     "Imitation can't take %s",
     (abilityId) => {
-      const { events } = playMove("role-play", {
-        caster: { abilityId: "torrent" },
-        foe: { abilityId },
+      // Set after the battle start, where Calque and Imposteur would already have copied the caster.
+      const { engine, state } = setupMove("role-play", { caster: { abilityId: "torrent" } });
+      const foe = state.pokemon.get("foe");
+      if (foe) {
+        foe.abilityId = abilityId;
+      }
+      const { events } = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "role-play",
+        targetPosition: FOE_TILE,
       });
 
       expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
