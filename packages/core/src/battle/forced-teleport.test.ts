@@ -15,6 +15,23 @@ function gridOf(state: BattleState): Grid {
   return new Grid(state.grid[0]?.length ?? 0, state.grid.length, state.grid);
 }
 
+/** A holder whose own spawn tile is taken, with one teammate per extra spawn tile. */
+function awayFromHome(tiles: { x: number; y: number }[]) {
+  const holder = MockPokemon.fresh(MockPokemon.squirtle, {
+    id: "holder",
+    position: { x: 3, y: 3 },
+  });
+  const teammates = tiles.map((spawnPosition, index) =>
+    MockPokemon.fresh(MockPokemon.squirtle, {
+      id: `ally-${index}`,
+      position: { x: 5, y: index },
+      spawnPosition,
+    }),
+  );
+  const state = MockBattle.stateFrom([holder, ...teammates]);
+  return { holder, state, grid: gridOf(state) };
+}
+
 describe("ejectToSpawn", () => {
   it("teleports the mon back to its own free spawn tile", () => {
     const holder = MockPokemon.fresh(MockPokemon.squirtle, {
@@ -104,5 +121,72 @@ describe("ejectToSpawn", () => {
 
     expect(event).toBeNull();
     expect(holder.position).toEqual({ x: 3, y: 3 });
+  });
+
+  it("picks the team spawn tile farthest from the threat", () => {
+    const { holder, state, grid } = awayFromHome([
+      { x: 3, y: 0 },
+      { x: 0, y: 0 },
+      { x: 2, y: 2 },
+    ]);
+
+    ejectToSpawn(state, grid, holder, NORMAL_TYPES, FAR_THREAT);
+
+    expect(holder.position).toEqual({ x: 0, y: 0 });
+  });
+
+  it.each([
+    [
+      "column",
+      [
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+      ],
+    ],
+    [
+      "row",
+      [
+        { x: 0, y: 1 },
+        { x: 1, y: 0 },
+      ],
+    ],
+  ])("breaks a distance tie by the lowest %s, whatever the team order", (_order, tiles) => {
+    const { holder, state, grid } = awayFromHome(tiles);
+
+    ejectToSpawn(state, grid, holder, NORMAL_TYPES, FAR_THREAT);
+
+    expect(holder.position).toEqual({ x: 0, y: 1 });
+  });
+
+  it("never sends a mon to the other team's spawn zone", () => {
+    const foe = MockPokemon.fresh(MockPokemon.squirtle, {
+      id: "foe",
+      playerId: PlayerId.Player2,
+      position: { x: 4, y: 4 },
+      spawnPosition: { x: 5, y: 5 },
+    });
+    const holder = MockPokemon.fresh(MockPokemon.squirtle, {
+      id: "holder",
+      position: { x: 3, y: 3 },
+    });
+    const state = MockBattle.stateFrom([holder, foe]);
+
+    const event = ejectToSpawn(state, gridOf(state), holder, NORMAL_TYPES, FAR_THREAT);
+
+    expect(event).toBeNull();
+  });
+
+  it("lets a flying mon come home over lava", () => {
+    const holder = MockPokemon.fresh(MockPokemon.pidgey, {
+      id: "holder",
+      position: { x: 3, y: 3 },
+      spawnPosition: { x: 0, y: 0 },
+    });
+    const state = MockBattle.stateFrom([holder]);
+    MockBattle.setTile(state, 0, 0, { terrain: TerrainType.Lava });
+
+    ejectToSpawn(state, gridOf(state), holder, [PokemonType.Flying], FAR_THREAT);
+
+    expect(holder.position).toEqual({ x: 0, y: 0 });
   });
 });
