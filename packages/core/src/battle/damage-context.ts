@@ -10,6 +10,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { computeBrickBreakInteraction, computeScreenMultiplier } from "./aura-system";
+import { areBerriesSuppressed } from "./berry-suppression";
 import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import { getEffectivePowerFloor } from "./dynamic-power-system";
@@ -309,6 +310,7 @@ export function resolveDamageContext(
       ),
       attackerItemSuppressed: isHeldItemSuppressed(state, attacker),
       defenderItemSuppressed: isHeldItemSuppressed(state, target),
+      defenderBerriesSuppressed: areBerriesSuppressed(state, target),
     },
     postRollMultiplier:
       helpingHand *

@@ -185,6 +185,8 @@ function typeResistBerry(id: HeldItemId, resistType: PokemonType): HeldItemHandl
   return {
     id,
     isBerry: true,
+    softensHit: (moveType, isSuperEffective) =>
+      typeResistBerryTriggers(moveType, resistType, isSuperEffective),
     onDamageModify: (context) => {
       if (context.isAttacker) {
         return 1.0;

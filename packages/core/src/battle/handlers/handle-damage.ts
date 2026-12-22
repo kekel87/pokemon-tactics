@@ -16,7 +16,6 @@ import { resolveDefensiveAbility } from "../ability-suppression";
 import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
-import { areBerriesSuppressed } from "../berry-suppression";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
 import { calculateDamageWithCrit, getTypeEffectiveness } from "../damage-calculator";
@@ -462,7 +461,13 @@ function dealSingleHit(
 
   events.push(...drainFromHit(context, target, hpLost));
   const heldBeforeTheft = target.heldItemId;
-  events.push(...eatBerryFromHit(context, target));
+  // A resist berry that softened this hit is already eaten by its holder: nothing left to steal.
+  const berryAlreadyEaten =
+    targetItem?.softensHit?.(context.move.type, isSuperEffective) === true &&
+    damageContext.fieldGlobal.defenderBerriesSuppressed !== true;
+  if (!berryAlreadyEaten) {
+    events.push(...eatBerryFromHit(context, target));
+  }
   // A berry just eaten by the attacker neither heals nor strikes back.
   const reactingItem = target.heldItemId === heldBeforeTheft ? targetItem : undefined;
 
@@ -555,7 +560,7 @@ function dealSingleHit(
 
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =
-    reactingItem?.isBerry === true && areBerriesSuppressed(context.state, target);
+    reactingItem?.isBerry === true && damageContext.fieldGlobal.defenderBerriesSuppressed === true;
   const survivedHit = target.currentHp > 0;
   if (
     actualDamage > 0 &&

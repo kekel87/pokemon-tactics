@@ -570,13 +570,11 @@ export class BattleEngine {
     if (powers.worst.length === 1 && powers.best.length === 1) {
       return first;
     }
-    // From the second hit on: Multiécaille is off, a resist berry is eaten unless Tension forbids it.
-    const losesBerry =
-      defenderItem?.isBerry === true && !areBerriesSuppressed(this.state, defender);
+    // From the second hit on: Multiécaille is off, a resist berry is eaten.
     const wounded = {
       ...defender,
       currentHp: Math.max(1, defender.currentHp - 1),
-      heldItemId: losesBerry ? undefined : defender.heldItemId,
+      heldItemId: defenderItem?.isBerry === true ? undefined : defender.heldItemId,
     };
     const total = (hits: readonly number[], bound: "min" | "max"): number =>
       hits.reduce(

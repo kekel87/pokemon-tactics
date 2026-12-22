@@ -9,7 +9,8 @@ import { removeHeldItem } from "./held-item-transfer";
 
 /**
  * Picore / Piqûre: the user eats the berry of the target it has just hit, before the target can use
- * it to heal or retaliate (Showdown order). Blocked by Glu.
+ * it to heal or retaliate (Showdown order), even when the hit knocks it out. Blocked by Glu while the
+ * target stands.
  */
 export function eatBerryFromHit(context: EffectContext, target: PokemonInstance): BattleEvent[] {
   if (
@@ -18,9 +19,11 @@ export function eatBerryFromHit(context: EffectContext, target: PokemonInstance)
   ) {
     return [];
   }
-  const guard = guardTargetItemManip(context.attacker, target, context.abilityRegistry);
-  if (guard.kind !== "ok") {
-    return guard.kind === "blocked" ? [guard.event] : [];
+  if (target.currentHp > 0) {
+    const guard = guardTargetItemManip(context.attacker, target, context.abilityRegistry);
+    if (guard.kind !== "ok") {
+      return guard.kind === "blocked" ? [guard.event] : [];
+    }
   }
   const berry = context.itemRegistry?.getForPokemon(target);
   if (berry?.isBerry !== true) {

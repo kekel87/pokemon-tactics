@@ -82,7 +82,7 @@ describe("forecast of moves whose hits set the power", () => {
     expect(berry.max).toBeGreaterThan(bare.max * 0.7);
   });
 
-  it("Baie Zalis softens every hit when Tension keeps it uneaten", () => {
+  it("Baie Zalis softens no hit when Tension keeps it uneaten", () => {
     const options = {
       caster: { abilityId: "unnerve" },
       foe: { heldItemId: HeldItemId.ChilanBerry },
@@ -94,6 +94,7 @@ describe("forecast of moves whose hits set the power", () => {
     const dealt = foe.maxHp - foe.currentHp;
 
     expect(foe.heldItemId).toBe(HeldItemId.ChilanBerry);
+    expect(damage).toEqual(forecast("double-hit", {}).damage);
     expect(dealt).toBeGreaterThanOrEqual(damage.min);
     expect(dealt).toBeLessThanOrEqual(damage.max);
   });

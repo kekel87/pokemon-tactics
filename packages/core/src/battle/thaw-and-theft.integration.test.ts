@@ -51,6 +51,27 @@ describe("Picore, before the target reacts", () => {
     expect(foe.heldItemId).toBeUndefined();
   });
 
+  it("eats it even when the hit knocks the target out", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const { caster, foe } = playMove("pluck", {
+      foe: { currentHp: 1, heldItemId: HeldItemId.JabocaBerry },
+    });
+
+    expect(foe.currentHp).toBe(0);
+    expect(caster.currentHp).toBe(caster.maxHp);
+    expect(caster.ateBerryThisBattle).toBe(true);
+  });
+
+  it("cannot steal the resist berry its holder has just eaten", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const { caster, foe } = playMove("pluck", {
+      foe: { definitionId: "bulbasaur", heldItemId: HeldItemId.CobaBerry },
+    });
+
+    expect(foe.consumedItemId).toBe(HeldItemId.CobaBerry);
+    expect(caster.ateBerryThisBattle).not.toBe(true);
+  });
+
   it("eats the Baie Sitrus the hit would have triggered", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const { caster, foe, events } = playMove("pluck", {

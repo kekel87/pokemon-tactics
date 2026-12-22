@@ -17,6 +17,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { ohkoAccuracy } from "../battle/ohko";
 import { clampStages } from "../battle/stat-modifier";
 import { isTerrainImmune } from "../battle/terrain-effects";
+import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
@@ -2716,6 +2717,9 @@ function scorePhazing(
 const ROUGH_SKIN_RECOIL = 1 / 8;
 const ROCKY_HELMET_RECOIL = 1 / 6;
 
+/** What an attack keeps of its value when it thaws a frozen foe without finishing it. */
+const THAWING_HIT_SHARE = 0.5;
+
 /** Average number of times the move touches one target. */
 function averageHits(move: MoveDefinition): number {
   const damage = move.effects.find(
@@ -2848,6 +2852,10 @@ function scoreDamagingMove(
      * plus haut. Carte vide — un seul camp adverse, ou tous à égalité — signifie facteur 1 partout,
      * donc score rigoureusement inchangé.
      */
+    // Freeing a frozen foe gives it its turns back.
+    if (!knocksOut && thawsWhatItWounds(move) && isFrozen(target)) {
+      targetScore *= THAWING_HIT_SHARE;
+    }
     totalScore += targetScore * campFactorOf(campFactors, target.playerId);
     totalScore -= contactRecoilCost(
       currentPokemon,

@@ -2,6 +2,7 @@ import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
+import { StatusType } from "../enums/status-type";
 import { FOE_TILE, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
@@ -28,6 +29,14 @@ function score(
     HARD_PROFILE,
   );
 }
+
+describe("a frozen foe, as the AI values it", () => {
+  it("makes a Fire attack that would thaw it less attractive", () => {
+    const frozen = { statusEffects: [{ type: StatusType.Frozen, remainingTurns: null }] };
+    expect(score("ember", {}, frozen)).toBeLessThan(score("ember", {}, {}));
+    expect(score("water-gun", {}, frozen)).toBe(score("water-gun", {}, {}));
+  });
+});
 
 describe("contact retaliation, as the AI values it", () => {
   it("counts the drain that keeps the user standing", () => {

@@ -97,6 +97,8 @@ export interface HeldItemHandler {
   /** Plates: the type Jugement (judgment) takes when the holder uses it. */
   plateType?: PokemonType;
   onDamageModify?: (context: DamageModifyContext) => number;
+  /** Baies de résistance: true when the holder eats the berry to soften this very hit. */
+  softensHit?: (moveType: PokemonType, isSuperEffective: boolean) => boolean;
   onCritStageBoost?: (context: CritStageContext) => number;
   /**
    * Fires ONCE per move on the total damage dealt across every hit and target (not per hit).

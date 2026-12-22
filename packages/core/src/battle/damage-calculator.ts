@@ -34,6 +34,8 @@ export interface FieldGlobalDamageContext {
   defenderDefensesSwapped?: boolean;
   attackerItemSuppressed?: boolean;
   defenderItemSuppressed?: boolean;
+  /** Tension: the defender cannot eat its berry, so a resist berry softens nothing. */
+  defenderBerriesSuppressed?: boolean;
 }
 
 /**
@@ -242,9 +244,12 @@ export function calculateDamageWithCrit(
       targetAlreadyActed,
     }) ?? 1.0;
 
-  const defenderItem = fieldGlobal.defenderItemSuppressed
-    ? undefined
-    : itemRegistry?.getForPokemon(defender);
+  const heldByDefender = itemRegistry?.getForPokemon(defender);
+  const defenderItem =
+    fieldGlobal.defenderItemSuppressed ||
+    (heldByDefender?.isBerry === true && fieldGlobal.defenderBerriesSuppressed)
+      ? undefined
+      : heldByDefender;
   const defenderItemMod =
     defenderItem?.onDamageModify?.({
       self: defender,

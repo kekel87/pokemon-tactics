@@ -4,10 +4,12 @@ Statut : codé, recette à faire. Branche `ecarts-de-regles-4`, partie de `ecart
 
 ## Ce que tu verras à l'écran
 
-- Une attaque Feu qui blesse un Pokémon gelé le dégèle, comme dans les jeux. Ébullition, Jet de Vapeur, Sable Ardent,
-  Hydrovapeur et Mortier Matcha aussi. Elle ne le brûle pas du même coup, et un Clone protège du dégel.
+- Une attaque Feu qui blesse un Pokémon gelé le dégèle, comme dans les jeux. Ébullition et Sable Ardent
+  aussi. Elle ne le brûle pas du même coup, et un Clone protège du dégel.
 - Picore et Piqûre mangent la baie de la cible avant qu'elle serve : plus de soin de Baie Sitrus ni de riposte de
-  Baie Jaboca ou Pommo.
+  Baie Jaboca ou Pommo, même si l'attaque met K.O. Une baie de résistance qui vient de servir n'est plus à voler.
+- Tension rend inutile la baie de résistance de l'adversaire : elle réduisait les dégâts sans jamais être mangée.
+- L'IA évite de dégeler un adversaire avec une attaque Feu qui ne le met pas K.O.
 - L'Herbe Mentale soigne l'Attraction donnée par Joli Sourire, et celle que Nœud Destin renvoie.
 
 ## Laissé de côté

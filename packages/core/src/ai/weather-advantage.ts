@@ -1,6 +1,7 @@
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
+import { activeHeldItemId } from "../battle/field-global-system";
 import { canImposeWeather } from "../battle/summon-weather";
 import {
   getWeatherAccuracyOverride,
@@ -105,7 +106,10 @@ export function weatherAdvantage(
     }
     const isAlly = pokemon.playerId === setter.playerId;
     const abilityId = isAlly ? effectiveAbilityId(pokemon) : knownAbilityId(pokemon, capabilities);
-    const heldItemId = isAlly ? pokemon.heldItemId : knownHeldItemId(pokemon, capabilities);
+    const heldItemId =
+      isAlly || knownHeldItemId(pokemon, capabilities) !== undefined
+        ? activeHeldItemId(state, pokemon)
+        : undefined;
     if (abilityId !== undefined && WEATHER_SUPPRESSORS.has(abilityId)) {
       return 0;
     }
