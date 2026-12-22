@@ -56,6 +56,7 @@ function afterContext(moveType: PokemonType, isSuperEffective: boolean): AfterIt
     wasAtMaxHp: true,
     isSuperEffective,
     isContact: true,
+    attackerIgnoresIndirectDamage: false,
   };
 }
 

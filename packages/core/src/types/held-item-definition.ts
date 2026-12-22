@@ -37,6 +37,8 @@ export interface AfterItemDamageContext {
   wasAtMaxHp: boolean;
   isSuperEffective: boolean;
   isContact: boolean;
+  /** Garde Magik (magic-guard): the attacker takes no retaliation damage. */
+  attackerIgnoresIndirectDamage: boolean;
 }
 
 export interface ItemEndTurnContext {

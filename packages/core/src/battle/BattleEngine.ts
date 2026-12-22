@@ -100,7 +100,12 @@ import {
 } from "./entry-hazard-system";
 import { FacingZone, getFacingModifier, getFacingZone } from "./facing-modifier";
 import { calculateFallDamage } from "./fall-damage";
-import { activeHeldItemId, isAirborneMove, isEffectivelyGrounded } from "./field-global-system";
+import {
+  activeHeldItemId,
+  isAirborneMove,
+  isEffectivelyGrounded,
+  preventsAirborneMoves,
+} from "./field-global-system";
 import {
   decrementFieldTerrainsTimer,
   isEnemyPsychicBarrierAt,
@@ -848,7 +853,7 @@ export class BattleEngine {
     return bypassesGhostImmunity(this.abilityRegistry?.getForPokemon(attacker)?.id, defender);
   }
 
-  /** Conditions a move puts on its user or the field: held berry, species, weather. */
+  /** Conditions a move puts on its user or the field: berry, flingable item, species, weather. */
   private meetsUsageConditions(pokemon: PokemonInstance, move: MoveDefinition): boolean {
     if (
       move.requiresHeldBerry === true &&
@@ -860,6 +865,13 @@ export class BattleEngine {
       move.requiresSpecies !== undefined &&
       (pokemon.transformState?.definitionId ?? pokemon.definitionId) !== move.requiresSpecies
     ) {
+      return false;
+    }
+    // Éructation (belch): only after the user has eaten a berry this battle.
+    if (move.requiresEatenBerry === true && pokemon.ateBerryThisBattle !== true) {
+      return false;
+    }
+    if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return false;
     }
     return (
@@ -1024,8 +1036,16 @@ export class BattleEngine {
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
-    // Normalise (normalize): every move turns Normal-type, damaging ones gain ×1.2 power.
-    if (this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true) {
+    // Normalise (normalize): moves turn Normal-type, damaging ones gain ×1.2 power. Ball'Météo, Pouls
+    // Terrain and Jugement keep the type they pick themselves.
+    const picksOwnType =
+      swapped.weatherBoostedType === true ||
+      swapped.fieldTerrainBoostedType === true ||
+      swapped.typeFromHeldPlate === true;
+    if (
+      !picksOwnType &&
+      this.abilityRegistry?.getForPokemon(pokemon)?.convertsMovesToNormal === true
+    ) {
       return {
         ...retargeted,
         type: PokemonType.Normal,
@@ -1203,7 +1223,7 @@ export class BattleEngine {
       const healBlocked = isHealBlocked(currentPokemon);
       // Gravité: a mon standing in a Gravity zone cannot launch airborne/jump moves (Vol, Rebond,
       // Pied Voltige…). Underground/underwater charge moves (Tunnel, Plongée) stay legal.
-      const groundedByGravity = isEffectivelyGrounded(this.state, currentPokemon);
+      const groundedByGravity = preventsAirborneMoves(this.state, currentPokemon);
 
       for (const moveId of effectiveMoveIds(currentPokemon)) {
         const move = this.moveRegistry.get(moveId);
@@ -1280,16 +1300,6 @@ export class BattleEngine {
           if (!allOthersUsed) {
             continue;
           }
-        }
-
-        // Éructation (belch): only usable after the user has eaten a berry this battle.
-        if (move.requiresEatenBerry === true && currentPokemon.ateBerryThisBattle !== true) {
-          continue;
-        }
-
-        // Dégommage (fling): only usable while the user holds a flingable item.
-        if (move.requiresFlingableItem === true && !this.canFlingHeldItem(currentPokemon)) {
-          continue;
         }
 
         // B4 morphs (Nature Power swap, Expanding Force targeting, Grassy Glide range) resolved from
@@ -1911,7 +1921,7 @@ export class BattleEngine {
 
     // Gravité: airborne/jump moves are illegal from within a Gravity zone — defensive guard
     // mirroring getLegalActions. Emits GravityMoveBlocked for log feedback.
-    if (isEffectivelyGrounded(this.state, pokemon) && isAirborneMove(move)) {
+    if (preventsAirborneMoves(this.state, pokemon) && isAirborneMove(move)) {
       const gravityBlockedEvent: BattleEvent = {
         type: BattleEventType.GravityMoveBlocked,
         pokemonId: pokemon.id,
@@ -2002,12 +2012,6 @@ export class BattleEngine {
       if (!allOthersUsed) {
         return { success: false, events: [], error: ActionError.InvalidAction };
       }
-    }
-    if (move.requiresEatenBerry === true && pokemon.ateBerryThisBattle !== true) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-    if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
     // Bluff / Escarmouche (plan 150): defensive guard mirroring getLegalActions — usable only on the

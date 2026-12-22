@@ -38,6 +38,8 @@ export interface AfterDamageContext {
   random: () => number;
   /** True when the attacker holds Pare-Effet: contact-triggered reactions must not fire. */
   contactNullified?: boolean;
+  /** Garde Magik (magic-guard): the attacker takes no retaliation damage. */
+  attackerIgnoresIndirectDamage: boolean;
 }
 
 export interface AfterDamageDealtContext {

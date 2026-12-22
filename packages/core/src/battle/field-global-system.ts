@@ -143,6 +143,14 @@ export function isEffectivelyGrounded(
   );
 }
 
+/** Gravité and Anti-Air forbid airborne moves; Balle Fer grounds its holder but lets it use them. */
+export function preventsAirborneMoves(state: BattleState, pokemon: PokemonInstance): boolean {
+  return (
+    isInFieldGlobalZone(state, pokemon.position, FieldGlobalKind.Gravity) ||
+    pokemon.smackedDown === true
+  );
+}
+
 /**
  * True if a move cannot be launched from within a Gravité zone: airborne charge moves (Vol / Rebond,
  * detected via their Flying semi-invulnerable state) and explicitly tagged jump/levitation moves

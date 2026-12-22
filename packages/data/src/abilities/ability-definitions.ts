@@ -1,5 +1,6 @@
 import type {
   AbilityHandler,
+  AfterDamageContext,
   AuraCheckContext,
   BattleEvent,
   BattleStartContext,
@@ -1993,53 +1994,52 @@ const liquidOoze: AbilityHandler = {
   }),
 };
 
+/** A contact attacker loses `1 / fraction` of its max HP, unless Garde Magik shields it. */
+function contactRetaliation(
+  context: AfterDamageContext,
+  abilityId: string,
+  fraction: number,
+): BattleEvent[] {
+  const { attacker } = context;
+  if (
+    context.move.flags?.contact !== true ||
+    context.contactNullified ||
+    context.attackerIgnoresIndirectDamage ||
+    attacker.currentHp <= 0
+  ) {
+    return [];
+  }
+  const loss = Math.min(attacker.currentHp, Math.max(1, Math.floor(attacker.maxHp / fraction)));
+  attacker.currentHp -= loss;
+  const events: BattleEvent[] = [
+    {
+      type: BattleEventType.AbilityActivated,
+      pokemonId: context.self.id,
+      abilityId,
+      targetIds: [attacker.id],
+    },
+    {
+      type: BattleEventType.DamageDealt,
+      targetId: attacker.id,
+      amount: loss,
+      effectiveness: 1,
+    },
+  ];
+  if (attacker.currentHp <= 0) {
+    events.push({ type: BattleEventType.PokemonKo, pokemonId: attacker.id, countdownStart: 0 });
+  }
+  return events;
+}
+
 // Boom Final (aftermath): KO'd by a contact move → the attacker loses 1/4 of its max HP.
 const aftermath: AbilityHandler = {
   id: "aftermath",
-  onAfterDamageReceived: (context) => {
-    if (
-      context.self.currentHp > 0 ||
-      context.move.flags?.contact !== true ||
-      context.contactNullified
-    ) {
-      return [];
-    }
-    if (context.attacker.currentHp <= 0) {
-      return [];
-    }
+  onAfterDamageReceived: (context) =>
     // Moiteur (damp) on the attacker cancels the Boom Final recoil it would otherwise take (Gen 4+,
-    // relational: the recoil recipient carries Moiteur — mirrors the explosion gate, not field-wide).
-    if (context.attacker.abilityId === "damp") {
-      return [];
-    }
-    const loss = Math.min(
-      context.attacker.currentHp,
-      Math.max(1, Math.floor(context.attacker.maxHp / 4)),
-    );
-    context.attacker.currentHp -= loss;
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "aftermath",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.DamageDealt,
-        targetId: context.attacker.id,
-        amount: loss,
-        effectiveness: 1,
-      },
-    ];
-    if (context.attacker.currentHp <= 0) {
-      events.push({
-        type: BattleEventType.PokemonKo,
-        pokemonId: context.attacker.id,
-        countdownStart: 0,
-      });
-    }
-    return events;
-  },
+    // relational: the recoil recipient carries Moiteur, mirrors the explosion gate, not field-wide).
+    context.self.currentHp > 0 || effectiveAbilityId(context.attacker) === "damp"
+      ? []
+      : contactRetaliation(context, "aftermath", 4),
 };
 
 // Infiltration (infiltrator): handled engine-side via `abilityId` checks (substitute / screens /
@@ -2459,42 +2459,7 @@ const whiteSmoke = statDropBlocker("white-smoke");
 // Peau Dure (rough-skin): a contact attacker loses 1/8 of its max HP, even when the hit KOs the holder.
 const roughSkin: AbilityHandler = {
   id: "rough-skin",
-  onAfterDamageReceived: (context) => {
-    if (
-      context.move.flags?.contact !== true ||
-      context.contactNullified ||
-      context.attacker.currentHp <= 0
-    ) {
-      return [];
-    }
-    const loss = Math.min(
-      context.attacker.currentHp,
-      Math.max(1, Math.floor(context.attacker.maxHp / 8)),
-    );
-    context.attacker.currentHp -= loss;
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "rough-skin",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.DamageDealt,
-        targetId: context.attacker.id,
-        amount: loss,
-        effectiveness: 1,
-      },
-    ];
-    if (context.attacker.currentHp <= 0) {
-      events.push({
-        type: BattleEventType.PokemonKo,
-        pokemonId: context.attacker.id,
-        countdownStart: 0,
-      });
-    }
-    return events;
-  },
+  onAfterDamageReceived: (context) => contactRetaliation(context, "rough-skin", 8),
 };
 
 // Absentéisme (truant): after each move, a loafing turn (move only), read by BattleEngine.

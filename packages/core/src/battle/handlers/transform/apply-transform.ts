@@ -7,7 +7,7 @@ import { effectiveBaseSpeed } from "../../effective-base-speed";
 import { effectiveCombatStats } from "../../effective-combat-stats";
 import { effectiveGender } from "../../effective-gender";
 import { effectiveMoveIds } from "../../effective-move-ids";
-import { effectiveWeight } from "../../effective-weight";
+import { bodyWeight } from "../../effective-weight";
 import { computeMovement } from "../../stat-modifier";
 
 /**
@@ -56,7 +56,7 @@ export function applyTransform(
     types: [...targetTypes],
     abilityId: targetAbilityId,
     moveIds,
-    weight: effectiveWeight(target),
+    weight: bodyWeight(target),
     gender: effectiveGender(target),
   };
 

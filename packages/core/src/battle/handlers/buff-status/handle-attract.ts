@@ -94,9 +94,12 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
     targetId: target.id,
     status: StatusType.Infatuated,
   });
-  events.push(...tryDestinyKnot(context.state, target, caster));
-  events.push(
-    ...tryMentalHerbCure(context.state, target, StatusType.Infatuated, context.itemRegistry),
-  );
+  const knotEvents = tryDestinyKnot(context.state, target, caster);
+  events.push(...knotEvents);
+  for (const infatuated of knotEvents.length > 0 ? [target, caster] : [target]) {
+    events.push(
+      ...tryMentalHerbCure(context.state, infatuated, StatusType.Infatuated, context.itemRegistry),
+    );
+  }
   return events;
 }

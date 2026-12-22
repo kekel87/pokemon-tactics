@@ -4,6 +4,7 @@ import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { effectiveAbilityId } from "./effective-ability";
 import { activeHeldItemId } from "./field-global-system";
 
 /**
@@ -18,6 +19,8 @@ export function tryDestinyKnot(
   if (
     activeHeldItemId(state, holder) !== HeldItemId.DestinyKnot ||
     source.currentHp <= 0 ||
+    // Benêt (oblivious) can't be infatuated.
+    effectiveAbilityId(source) === "oblivious" ||
     source.volatileStatuses.some((volatile) => volatile.type === StatusType.Infatuated)
   ) {
     return [];

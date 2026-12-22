@@ -3,6 +3,7 @@ import {
   BattleEventType,
   Category,
   consumeHeldItem,
+  effectiveAbilityId,
   FieldTerrain,
   getNatureEffect,
   HeldItemId,
@@ -127,8 +128,19 @@ function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
   return {
     id,
     isBerry: true,
-    onAfterDamageReceived: ({ target, attacker, move, damageDealt }) => {
-      if (damageDealt <= 0 || move.category !== category || attacker.currentHp <= 0) {
+    onAfterDamageReceived: ({
+      target,
+      attacker,
+      move,
+      damageDealt,
+      attackerIgnoresIndirectDamage,
+    }) => {
+      if (
+        damageDealt <= 0 ||
+        move.category !== category ||
+        attackerIgnoresIndirectDamage ||
+        attacker.currentHp <= 0
+      ) {
         return { events: [], consumeItem: false };
       }
       const damage = Math.min(
@@ -552,11 +564,7 @@ const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => Batt
  * A berry eaten at half HP or below that restores `healAmount(maxHp)` HP (Sitrus: a quarter, Oran: 10).
  * Also eaten on demand (Picore, Piqûre, Cataclysme…) through `onEaten`.
  */
-function healBerry(
-  id: HeldItemId,
-  healAmount: (maxHp: number) => number,
-  eatenAtExactlyHalf: boolean,
-): HeldItemHandler {
+function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldItemHandler {
   const heal = (pokemon: PokemonInstance): number => {
     const before = pokemon.currentHp;
     pokemon.currentHp = Math.min(pokemon.maxHp, pokemon.currentHp + healAmount(pokemon.maxHp));
@@ -572,8 +580,7 @@ function healBerry(
         : [];
     },
     onAfterDamageReceived: ({ target }) => {
-      const ratio = target.currentHp / target.maxHp;
-      if (eatenAtExactlyHalf ? ratio > HEAL_BERRY_THRESHOLD : ratio >= HEAL_BERRY_THRESHOLD) {
+      if (target.currentHp / target.maxHp > HEAL_BERRY_THRESHOLD) {
         return { events: [], consumeItem: false };
       }
       const restored = heal(target);
@@ -607,7 +614,8 @@ function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
     }
     const dislikes = getNatureEffect(pokemon.nature).lowered === dislikedStat;
     const alreadyConfused = pokemon.volatileStatuses.some((s) => s.type === StatusType.Confused);
-    if (dislikes && !alreadyConfused) {
+    // Tempo Perso (own-tempo) can't be confused, not even by its own berry.
+    if (dislikes && !alreadyConfused && effectiveAbilityId(pokemon) !== "own-tempo") {
       pokemon.volatileStatuses.push({
         type: StatusType.Confused,
         remainingTurns: FLAVOR_BERRY_CONFUSION_TURNS,
@@ -757,9 +765,15 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.RockyHelmet,
-    onAfterDamageReceived: ({ target, attacker, isContact, damageDealt }) => {
+    onAfterDamageReceived: ({
+      target,
+      attacker,
+      isContact,
+      damageDealt,
+      attackerIgnoresIndirectDamage,
+    }) => {
       // isContact already accounts for Pare-Effet (protective-pads) on the attacker.
-      if (damageDealt <= 0 || !isContact) {
+      if (damageDealt <= 0 || !isContact || attackerIgnoresIndirectDamage) {
         return { events: [], consumeItem: false };
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / ROCKY_HELMET_FRACTION));
@@ -817,10 +831,8 @@ const baseItemHandlers: HeldItemHandler[] = [
     onCritStageBoost: () => 1,
   },
 
-  healBerry(
-    HeldItemId.SitrusBerry,
-    (maxHp) => Math.max(1, Math.floor(maxHp / SITRUS_BERRY_HEAL_FRACTION)),
-    false,
+  healBerry(HeldItemId.SitrusBerry, (maxHp) =>
+    Math.max(1, Math.floor(maxHp / SITRUS_BERRY_HEAL_FRACTION)),
   ),
 
   {
@@ -1376,7 +1388,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   },
 
   // Baie Oran (plan 256) : 10 PV fixes à la moitié des PV ou moins.
-  healBerry(HeldItemId.OranBerry, () => ORAN_BERRY_HEAL, true),
+  healBerry(HeldItemId.OranBerry, () => ORAN_BERRY_HEAL),
 
   // Plan 257 : objets de la 3e génération.
   flavorBerry(HeldItemId.FigyBerry, StatName.Attack),

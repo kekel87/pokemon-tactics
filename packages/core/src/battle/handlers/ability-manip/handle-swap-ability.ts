@@ -4,11 +4,13 @@ import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
 import { moveFailed } from "../../move-failed";
 import { applyAbilityChange } from "./apply-ability-change";
+import { isAbilityUntransferable } from "./is-ability-untransferable";
 
 /**
  * Échange (skill-swap): swap the effective abilities of the caster and the target. A suppressed side
  * carries "no ability", which propagates through the swap (the receiver becomes suppressed). Fails
- * only if BOTH sides have no effective ability, or if the two effective abilities are already equal.
+ * if BOTH sides have no effective ability, if the two effective abilities are already equal, or if one
+ * of them can't be moved.
  */
 export function handleSwapAbility(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
@@ -21,7 +23,11 @@ export function handleSwapAbility(context: EffectContext): BattleEvent[] {
   if (casterAbility === undefined && targetAbility === undefined) {
     return moveFailed(caster.id, context.move);
   }
-  if (casterAbility === targetAbility) {
+  if (
+    casterAbility === targetAbility ||
+    isAbilityUntransferable(context.abilityRegistry, casterAbility) ||
+    isAbilityUntransferable(context.abilityRegistry, targetAbility)
+  ) {
     return moveFailed(caster.id, context.move);
   }
   return [

@@ -512,6 +512,8 @@ function dealSingleHit(
   // Called even when the hit KO'd the target: most reactive abilities self-guard on `self.currentHp
   // > 0` (a buff on a fainted holder is meaningless), but Boom Final (aftermath) needs the KO case
   // to backfire on the attacker, so the engine must not gate this on the holder surviving.
+  const attackerAbility = context.abilityRegistry?.getForPokemon(context.attacker);
+  const attackerIgnoresIndirectDamage = attackerAbility?.blocksIndirectDamage === true;
   if (actualDamage > 0 && targetAbility?.onAfterDamageReceived) {
     const attackerTypes = context.attackerTypes;
     const selfTypes = defenderTypes;
@@ -527,11 +529,11 @@ function dealSingleHit(
       attackerTypes,
       random: context.random,
       contactNullified,
+      attackerIgnoresIndirectDamage,
     });
     events.push(...abilityEvents);
   }
 
-  const attackerAbility = context.abilityRegistry?.getForPokemon(context.attacker);
   if (actualDamage > 0 && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
     const abilityEvents = attackerAbility.onAfterDamageDealt({
       self: context.attacker,
@@ -563,6 +565,7 @@ function dealSingleHit(
       wasAtMaxHp,
       isSuperEffective,
       isContact: isContact && !contactNullified,
+      attackerIgnoresIndirectDamage,
     });
     events.push(...result.events);
     if (result.consumeItem) {

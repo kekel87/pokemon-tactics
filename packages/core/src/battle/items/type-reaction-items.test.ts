@@ -27,6 +27,7 @@ function afterContext(target: PokemonInstance, moveType: PokemonType): AfterItem
     wasAtMaxHp: false,
     isSuperEffective: false,
     isContact: true,
+    attackerIgnoresIndirectDamage: false,
   };
 }
 
