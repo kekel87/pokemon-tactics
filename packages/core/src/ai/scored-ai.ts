@@ -7,6 +7,7 @@ import type { AiProfile } from "../types/ai-profile";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
 import type { RandomFn } from "../utils/prng";
 import { scoreAction } from "./action-scorer";
 import { pickAiHitAndRunRetreat } from "./pick-hit-and-run-retreat";
@@ -139,7 +140,7 @@ function enrichCalledMove(
 
   let selectedTargetId: string | undefined;
   if (move.callMove === CallMoveSourceKind.TargetLast) {
-    selectedTargetId = nearestEnemyWithLastMove(caster, state);
+    selectedTargetId = nearestEnemyWithLastMove(caster, state, engine.legalAimsOf(action.moveId));
     if (selectedTargetId === undefined) {
       return action;
     }
@@ -157,7 +158,7 @@ function enrichCalledMove(
         candidate.kind === ActionKind.UseMove && candidate.moveId === action.moveId,
     );
   if (candidates.length === 0) {
-    return action;
+    return engine.withCopiedMon(action);
   }
   const enemyTargeted = candidates.find((candidate) => {
     const occupantId = engine.getGrid().getOccupant(candidate.targetPosition);
@@ -171,15 +172,20 @@ function enrichCalledMove(
   return engine.withCopiedMon(chosen ?? action);
 }
 
-/** Nearest living enemy that has used a move (drives Mimique's target-last resolution). */
-function nearestEnemyWithLastMove(caster: PokemonInstance, state: BattleState): string | undefined {
+/** Nearest living enemy in reach that has used a move (drives Mimique's target-last resolution). */
+function nearestEnemyWithLastMove(
+  caster: PokemonInstance,
+  state: BattleState,
+  aims: readonly Position[],
+): string | undefined {
   let bestId: string | undefined;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const pokemon of state.pokemon.values()) {
     if (
       pokemon.playerId === caster.playerId ||
       pokemon.currentHp <= 0 ||
-      pokemon.lastUsedMoveId === undefined
+      pokemon.lastUsedMoveId === undefined ||
+      !aims.some((aim) => aim.x === pokemon.position.x && aim.y === pokemon.position.y)
     ) {
       continue;
     }

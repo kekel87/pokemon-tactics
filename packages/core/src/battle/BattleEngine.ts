@@ -385,6 +385,8 @@ export class BattleEngine {
     this.advanceTurn([]);
 
     this.triggerBattleStart();
+    // Imposteur may just have handed a call-move to the first actor, whose turn has already begun.
+    this.reserveCalledMoveRoll();
   }
 
   getGrid(): Grid {
@@ -780,15 +782,45 @@ export class BattleEngine {
 
   /**
    * Resolve the call-move of an action played on another peer, whose player saw the called move
-   * before aiming it. To be done before checking that the action is legal.
+   * before aiming it. To be done before checking that the action is legal: nothing is prepared for a
+   * move the active mon can't play now, nor for a copied mon out of its reach.
    */
   prepareReceivedAction(action: Action): void {
-    if (action.kind !== ActionKind.UseMove) {
+    const active = this.state.pokemon.get(this.state.activePokemonId);
+    if (action.kind !== ActionKind.UseMove || active?.id !== action.pokemonId) {
       return;
     }
-    const copiedMonId =
-      action.copiedMonId ?? this.grid.getOccupant(action.targetPosition) ?? undefined;
-    this.prepareCalledMove(action.pokemonId, action.moveId, copiedMonId);
+    // What a refused action left behind.
+    active.pendingCalledMove = undefined;
+    const source = this.moveRegistry.get(action.moveId)?.callMove;
+    const aims = this.legalAimsOf(action.moveId);
+    if (source === undefined || aims.length === 0) {
+      return;
+    }
+    if (source !== CallMoveSourceKind.TargetLast) {
+      this.prepareCalledMove(active.id, action.moveId);
+      return;
+    }
+    const copied = this.state.pokemon.get(
+      action.copiedMonId ?? this.grid.getOccupant(action.targetPosition) ?? "",
+    );
+    if (
+      copied !== undefined &&
+      aims.some((aim) => aim.x === copied.position.x && aim.y === copied.position.y)
+    ) {
+      this.prepareCalledMove(active.id, action.moveId, copied.id);
+    }
+  }
+
+  /** Every tile the active mon may aim `moveId` at right now. */
+  legalAimsOf(moveId: string): Position[] {
+    const active = this.state.pokemon.get(this.state.activePokemonId);
+    if (active === undefined) {
+      return [];
+    }
+    return this.getLegalActions(active.playerId).flatMap((legal) =>
+      legal.kind === ActionKind.UseMove && legal.moveId === moveId ? [legal.targetPosition] : [],
+    );
   }
 
   /** The action, naming the mon its prepared Mimique copies: peers and replays can't guess it. */
@@ -2305,6 +2337,10 @@ export class BattleEngine {
     // B4 morphs (Nature Power full swap, Expanding Force targeting override, Grassy Glide range)
     // resolved from the caster's current tile. PP is still spent on the original move id.
     const effectiveMove = this.resolveEffectiveMove(pokemon, move);
+    // A called dash is only known here: held in place, the mon can't play it.
+    if (this.restrictActions && effectiveMove.targeting.kind === TargetingKind.Dash) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
+    }
     // A zone posted by this move (Gravité, Zone Magique) may ground mons on the spot: remember who
     // was airborne before it lands.
     const airborneBeforeZone = effectiveMove.effects.some(
@@ -3203,6 +3239,9 @@ export class BattleEngine {
       events.push(redirectEvent);
 
       const result = this.executeUseMove(pokemon, moveId, redirectedTarget);
+      if (result.error === ActionError.InvalidTarget) {
+        return this.failConfusedMove(pokemon, events);
+      }
       return {
         success: result.success,
         events: [...events, ...result.events],
@@ -3238,17 +3277,7 @@ export class BattleEngine {
 
     const reachableAllies = allies.filter(canReachAlly);
     if (reachableAllies.length === 0) {
-      const events: BattleEvent[] = [];
-      const failEvent: BattleEvent = {
-        type: BattleEventType.ConfusionFailed,
-        pokemonId: pokemon.id,
-        reason: "no_ally_in_range",
-      };
-      this.emit(failEvent);
-      events.push(failEvent);
-      this.turnState.hasActed = true;
-      this.preMoveSnapshot = null;
-      return { success: true, events };
+      return this.failConfusedMove(pokemon, []);
     }
 
     const randomAlly = reachableAllies[Math.floor(this.random() * reachableAllies.length)];
@@ -3268,11 +3297,30 @@ export class BattleEngine {
     events.push(redirectEvent);
 
     const result = this.executeUseMove(pokemon, moveId, randomAlly.position);
+    if (result.error === ActionError.InvalidTarget) {
+      return this.failConfusedMove(pokemon, events);
+    }
     return {
       success: result.success,
       events: [...events, ...result.events],
       error: result.error,
     };
+  }
+
+  /**
+   * A confused move with nowhere to go still spends the action. Refusing it once the redirection has
+   * been rolled would leave the peers, who never hear of refused actions, one roll behind.
+   */
+  private failConfusedMove(pokemon: PokemonInstance, events: BattleEvent[]): ActionResult {
+    const failEvent: BattleEvent = {
+      type: BattleEventType.ConfusionFailed,
+      pokemonId: pokemon.id,
+      reason: "no_ally_in_range",
+    };
+    this.emit(failEvent);
+    this.turnState.hasActed = true;
+    this.preMoveSnapshot = null;
+    return { success: true, events: [...events, failEvent] };
   }
 
   private dashMoveCaster(
@@ -4005,6 +4053,12 @@ export class BattleEngine {
     return { success: true, events };
   }
 
+  private reserveCalledMoveRoll(actor = this.state.pokemon.get(this.state.activePokemonId)): void {
+    if (actor !== undefined && this.knowsRandomCallMove(actor)) {
+      this.calledMoveRoll ??= this.random();
+    }
+  }
+
   private knowsRandomCallMove(pokemon: PokemonInstance): boolean {
     return effectiveMoveIds(pokemon).some((id) => {
       const source = this.moveRegistry.get(id)?.callMove;
@@ -4026,10 +4080,8 @@ export class BattleEngine {
     if (startingPokemon !== undefined) {
       startingPokemon.hasFreshStatBoost = false;
     }
-    this.calledMoveRoll =
-      startingPokemon !== undefined && this.knowsRandomCallMove(startingPokemon)
-        ? this.random()
-        : undefined;
+    this.calledMoveRoll = undefined;
+    this.reserveCalledMoveRoll(startingPokemon);
     // Affilage: remember whether the crit was already armed before this action (see endCurrentTurn).
     this.critArmedAtActionStart = startingPokemon?.guaranteedCritArmed === true;
   }

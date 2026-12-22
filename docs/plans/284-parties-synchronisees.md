@@ -8,13 +8,16 @@ Statut : codé, recette à faire. Branche `parties-synchronisees`, partie de `co
   Avant, l'autre machine refusait la cible ou tirait une autre capacité, et la partie se désynchronisait. Regarder la
   capacité tirée puis changer d'avis suffisait.
 - Le replay et la reprise d'une partie qui les contient rejouent la même chose.
-- Hors ligne, rien ne change.
+- Une capacité appelée redirigée par la confusion vers une cible impossible échoue et dépense l'action. Avant, elle était
+  refusée et on pouvait rejouer.
+- Un Pokémon paralysé qui ne peut pas bouger ne charge plus au moyen de Mimique ; l'IA le pouvait.
 
 ## Comment
 
 - Le hasard de la capacité appelée se tire au début du tour, au même moment partout, et non quand le joueur la regarde.
 - L'action de Mimique nomme le Pokémon copié (`copiedMonId`), que la case visée ne suffit pas à retrouver.
-- Une action reçue prépare la capacité appelée avant d'être jugée légale (`prepareReceivedAction`).
+- Une action reçue prépare la capacité appelée avant d'être jugée légale (`prepareReceivedAction`), seulement si l'acteur
+  peut la jouer et si le Pokémon copié est à portée : une action refusée ne consomme aucun hasard.
 
 `NETWORK_VERSION` monte une seule fois, à l'intégration de la pile : l'action a un champ de plus et le hasard se tire à
 un autre moment.
@@ -22,7 +25,8 @@ un autre moment.
 ## Vérification
 
 `synced-battles.integration.test.ts` : 40 parties tirées au hasard, jouées par deux moteurs puis rejouées, dont l'état
-est comparé après chaque action. Les 40 divergeaient avant la correction ; 600 jouées une fois sans divergence détectée.
+est comparé après chaque action. Toutes divergeaient avant la correction ; 1 200 jouées une fois sans divergence
+détectée.
 
 ## À tester
 
