@@ -148,6 +148,20 @@ describe("Draco-Flèches (dragon-darts)", () => {
     expect(engine.previewMove("caster", MOVE, "ally", FOE_TILE)?.damage?.max).toBe(single?.max);
   });
 
+  it("knows it can reach a foe out of range through its neighbour", () => {
+    const far = { x: 5, y: 2 };
+    const { engine, state } = setupMove(MOVE, {
+      caster: { position: { x: 0, y: 2 } },
+      foe: { position: { x: 4, y: 2 } },
+      ally: { playerId: PlayerId.Player2, position: far },
+    });
+    const caster = state.pokemon.get("caster") ?? MockPokemon.base;
+    const second = state.pokemon.get("ally") ?? MockPokemon.base;
+    expect(engine.canHitFrom(caster, MOVE, second)).toBe(true);
+    // Once it has stepped away from its neighbour, no longer.
+    expect(engine.canHitFrom(caster, MOVE, { ...second, position: { x: 5, y: 3 } })).toBe(false);
+  });
+
   it("is worth playing on Abri for the AI only with somebody else next to it", () => {
     const moves = new Map(loadData().moves.map((move) => [move.id, move]));
     const score = (options: Parameters<typeof setupMove>[1]) => {

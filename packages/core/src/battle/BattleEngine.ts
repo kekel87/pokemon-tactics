@@ -227,7 +227,7 @@ import {
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
 import { chewAgain, spentItemReactions } from "./spent-items";
-import { splitPartner } from "./split-hits";
+import { foesBeside, splitPartner } from "./split-hits";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
 import { withStatOrigin } from "./stat-change-origin";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
@@ -820,7 +820,7 @@ export class BattleEngine {
     const aimedId = this.grid.getOccupant(aim);
     const other =
       aimedId === defender.id
-        ? splitPartner(this.state, attacker, aim)
+        ? splitPartner(this.state, this.occupantOf, attacker, aim)?.pokemon
         : this.state.pokemon.get(aimedId ?? "");
     if (
       other === undefined ||
@@ -1298,10 +1298,23 @@ export class BattleEngine {
     const isRestricted =
       move.targeting.kind === TargetingKind.Teleport ||
       move.targeting.kind === TargetingKind.HitAndRun;
-    return isRestricted
-      ? this.getValidTargetPositions(attacker, move)
-      : aimsToward(move.targeting, attacker.position, target);
+    if (isRestricted) {
+      return this.getValidTargetPositions(attacker, move);
+    }
+    // Draco-Flèches: aimed at a neighbour, one of the two darts flies to the target.
+    const aimedTiles =
+      move.splitsHits === true
+        ? [
+            target,
+            ...foesBeside(this.state, this.occupantOf, attacker, target).map(
+              ({ position }) => position,
+            ),
+          ]
+        : [target];
+    return aimedTiles.flatMap((tile) => aimsToward(move.targeting, attacker.position, tile));
   }
+
+  private readonly occupantOf = (tile: Position): string | null => this.grid.getOccupant(tile);
 
   /** Runs `read` with the grid showing `mons` on the tiles they name, then puts everyone back. */
   private withStandingAt<T>(mons: readonly PokemonInstance[], read: () => T): T {
@@ -1443,7 +1456,7 @@ export class BattleEngine {
     );
     const partner =
       effectiveMove.splitsHits === true && tiles.length > 0
-        ? splitPartner(this.state, pokemon, targetPosition)
+        ? splitPartner(this.state, this.occupantOf, pokemon, targetPosition)
         : undefined;
     return partner === undefined ? tiles : [...tiles, { ...partner.position }];
   }
