@@ -333,7 +333,7 @@ export function resolveDamageContext(
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
       // Paléosynthèse, Charge Quantique, Moteur à Hadrons, Fléaux, Général Suprême: one stat change read from the field.
-      paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
+      paradoxBoostMultiplier(state, attacker, target, resolvedMove, activeWeather) *
         hadronEngineMultiplier(state, attacker, resolvedMove) *
         ruinMultiplier(state, attacker, target, resolvedMove) *
         supremeOverlordMultiplier(state, attacker, resolvedMove),
