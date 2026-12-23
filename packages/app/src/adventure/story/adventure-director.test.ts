@@ -1,6 +1,7 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import {
   type AdventureBattleOutcome,
@@ -58,19 +59,6 @@ function harness() {
   return { director, dialogue, said, fights };
 }
 
-function outcomeOf(encounter: AdventureEncounter, won: boolean): AdventureBattleOutcome {
-  return {
-    encounter,
-    won,
-    fled: false,
-    quit: false,
-    playerHp: {},
-    defeated: [],
-    captured: [],
-    bag: { ...requireAdventure().bag },
-  };
-}
-
 async function runAction(director: AdventureDirector, nodeId: string, label: string) {
   const graph = new WorldMapGraph(await loadKantoWorldMap());
   const action = director
@@ -103,7 +91,7 @@ async function finish(
   if (encounter === undefined) {
     throw new Error("no fight started");
   }
-  const outcome = outcomeOf(encounter, won);
+  const outcome = adventureOutcome(encounter, { won });
   const afterBattle = new AfterBattle({
     dialogue,
     readOutcome: () => outcome,
@@ -288,14 +276,14 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     if (fight === undefined) {
       throw new Error("no fight started");
     }
-    settle({ ...outcomeOf(fight, false), quit: true });
+    settle(adventureOutcome(fight, { won: false, quit: true }));
     expect(requireAdventure().position).toBe("cerulean-city");
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
 
     await meetRival(director, "cerulean-city");
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")?.kind).toBe("rival");
 
-    settle(outcomeOf(fight, false));
+    settle(adventureOutcome(fight, { won: false }));
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
   });
 
@@ -309,7 +297,7 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     if (fight === undefined) {
       throw new Error("no fight started");
     }
-    settle(outcomeOf(fight, false));
+    settle(adventureOutcome(fight, { won: false }));
 
     expect(departureEvent(requireAdventure(), "route-22-1", "route-22-2")).toBeNull();
     expect(arrivalEvent(requireAdventure(), "route-22-1", null)).toMatchObject({

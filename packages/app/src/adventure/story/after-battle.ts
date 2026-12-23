@@ -7,6 +7,7 @@ import {
   type OutcomeLine,
   trainerById,
 } from "../campaign/adventure-combat";
+import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { addItem, requireAdventure, setFlag, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
@@ -87,11 +88,7 @@ export class AfterBattle {
       settled = this.settle();
       await this.tell(settled, false);
     }
-    for (const line of settled.lines) {
-      if (line.kind === "wantsToLearn") {
-        await this.chooseForgotten(line.uid, line.species, line.moveId);
-      }
-    }
+    await askPendingMoves(this.host.dialogue, settled.lines);
     this.host.dialogue.close();
     this.host.leave({ outcome: settled.outcome, lines: settled.lines });
   }
@@ -169,14 +166,36 @@ export class AfterBattle {
       await dialogue.say(narrationLine("league.lost"));
     }
   }
+}
 
-  /** Quatre capacités déjà connues : laquelle oublier, ou renoncer à la nouvelle. */
-  private async chooseForgotten(uid: string, species: string, moveId: string): Promise<void> {
-    const pokemon = requireAdventure().team.find((entry) => entry.uid === uid);
-    if (pokemon === undefined) {
-      return;
+/**
+ * Quatre capacités déjà connues : laquelle oublier, ou renoncer à la nouvelle. Chaque question vit dans
+ * la sauvegarde jusqu'à sa réponse : la carte la repose si la page s'est fermée avant. Un Pokémon au
+ * PC répond aussi ; un Pokémon parti, ou qui connaît déjà la capacité, n'a plus rien à répondre.
+ * `lines` : le combat qui vient de finir, où un Pokémon garde le nom d'avant son évolution.
+ */
+export async function askPendingMoves(
+  dialogue: Pick<DialogueBox, "say" | "choose">,
+  lines: readonly OutcomeLine[] = [],
+): Promise<void> {
+  for (const pending of [...requireAdventure().pendingMoves]) {
+    const { uid, moveId } = pending;
+    const settle = (forgotten?: string): void => {
+      updateAdventure((draft) => {
+        draft.pendingMoves = draft.pendingMoves.filter((entry) => entry !== pending);
+        const target = ownedByUid(draft, uid);
+        if (target !== undefined) {
+          target.moveIds = target.moveIds.map((id) => (id === forgotten ? moveId : id));
+        }
+      });
+    };
+    const pokemon = ownedByUid(requireAdventure(), uid);
+    if (pokemon === undefined || pokemon.moveIds.includes(moveId)) {
+      settle();
+      continue;
     }
-    const dialogue = this.host.dialogue;
+    const before = lines.find((line) => line.kind === "wantsToLearn" && line.uid === uid);
+    const species = before?.kind === "wantsToLearn" ? before.species : pokemon.species;
     const names = { pokemon: pokemonName(species), move: moveName(moveId) };
     const known = [...pokemon.moveIds];
     const choice = await dialogue.choose(narrationLine("outcome.wantsToLearn", names), [
@@ -184,18 +203,17 @@ export class AfterBattle {
       story("outcome.dontLearn"),
     ]);
     const old = known[choice];
-    if (old === undefined) {
-      await dialogue.say(narrationLine("outcome.didNotLearn", names));
-      return;
-    }
-    updateAdventure((draft) => {
-      const target = draft.team.find((entry) => entry.uid === uid);
-      if (target !== undefined) {
-        target.moveIds = target.moveIds.map((id) => (id === old ? moveId : id));
-      }
-    });
-    await dialogue.say(narrationLine("outcome.forgot", { ...names, old: moveName(old) }));
+    settle(old);
+    await dialogue.say(
+      old === undefined
+        ? narrationLine("outcome.didNotLearn", names)
+        : narrationLine("outcome.forgot", { ...names, old: moveName(old) }),
+    );
   }
+}
+
+function ownedByUid(save: AdventureSave, uid: string): OwnedPokemon | undefined {
+  return [...save.team, ...save.box].find((pokemon) => pokemon.uid === uid);
 }
 
 function outcomeText(line: ToldLine): string {

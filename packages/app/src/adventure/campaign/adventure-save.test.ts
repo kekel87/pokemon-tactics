@@ -81,6 +81,7 @@ describe("the import check", () => {
     ["a newer version", { version: 99 }],
     ["a missing version", {}],
     ["a broken list", { version: 1, flags: "all" }],
+    ["a broken pending move", { version: 1, pendingMoves: [null] }],
     ["a broken bag", { version: 1, bag: null }],
     ["an unknown species", { version: 1, team: [{ species: "missingno", level: 5, moveIds: [] }] }],
     ["a Pokémon without moves", { version: 1, box: [{ species: "bulbasaur", level: 5 }] }],
@@ -89,9 +90,10 @@ describe("the import check", () => {
   });
 
   it("fills in what an older save didn't have yet", () => {
-    const { seen, caught, ...older } = saveWithStarter();
+    const save = saveWithStarter();
+    const { seen, caught, pendingMoves, ...older } = save;
 
-    expect(migrateSave(older)).toMatchObject({ playerName: "Red", seen: [], caught: [] });
+    expect(migrateSave(older)).toEqual({ ...save, seen: [], caught: [], pendingMoves: [] });
   });
 
   it("gives the hand back when the file picker is cancelled", async () => {

@@ -34,6 +34,7 @@ import { createInfoPanel } from "./info-panel.js";
 import { createInfoTooltip, describedWithin } from "./info-tooltip.js";
 import { createInputPromptGlyph, INSTRUCTION_GLYPH } from "./input-prompt-glyph.js";
 import { createMoveTooltip } from "./move-tooltip.js";
+import { guardPress } from "./press-guard.js";
 import { createTailwindHud } from "./tailwind-hud.js";
 import { createTileInfoPanel } from "./tile-info-panel.js";
 import { createTurnClockHud } from "./turn-clock-hud.js";
@@ -349,6 +350,8 @@ export interface LocalizableBattleChrome extends BattleChrome {
    * — c'est lui qui le reconstruit (`BattleOrchestrator.relocalize`).
    */
   relocalize(): void;
+  /** Le combat est fini mais son écran reste (Aventure) : « À vous » n'est plus vrai. */
+  hideTurnBanner(): void;
   /**
    * Rend le focus à l'entrée de menu qui l'avait en dernier — après un `relocalize` fait sous une
    * modale, où le document est inerte et où aucun `focus()` ne prend.
@@ -848,6 +851,10 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
   }
 
   return {
+    hideTurnBanner: () => {
+      bannerBox.hidden = true;
+    },
+
     updateTurnInfo: (info: TurnInfoView) => {
       lastTurnInfo = info;
       renderTurnInfo(info);
@@ -1099,11 +1106,17 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
               onReplay();
             });
       // En Aventure, la sortie ramène sur la carte, pas au menu.
-      const exitLabel = summary.sides === undefined ? "battle.backToMenu" : "battle.continue";
+      const inAdventure = summary.sides !== undefined;
+      const exitLabel = inAdventure ? "battle.continue" : "battle.backToMenu";
       const exit = button(config.translate(exitLabel), () => {
+        if (pressIsAccepted?.() === false) {
+          return;
+        }
         dialog.close();
         onExit();
       });
+      // L'appui qui passe la dernière réplique ouvre ce panneau : martelé, il le fermerait aussitôt.
+      const pressIsAccepted = inAdventure ? guardPress(exit) : undefined;
       const actions = el("div", "bc-victory-actions");
       actions.append(...(replay ? [replay] : []), exit);
       /*

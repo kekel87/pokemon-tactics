@@ -477,6 +477,11 @@ export function applyAdventureOutcome(
         grow(pokemon, gained, lines);
       }
     }
+    for (const line of lines) {
+      if (line.kind === "wantsToLearn") {
+        save.pendingMoves.push({ uid: line.uid, moveId: line.moveId });
+      }
+    }
   }
 
   for (const captured of outcome.captured) {

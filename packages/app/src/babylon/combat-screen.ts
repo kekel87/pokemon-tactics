@@ -833,6 +833,11 @@ export function runBattle(options: {
       // (plan 202, étape 6). Sans effet en local, où `onResign` n'est pas fourni.
       onResign?.();
       onBattleClosed?.();
+      if (battle.state.adventure !== undefined) {
+        // L'écran reste pour les dialogues d'après combat : même fin qu'une défaite.
+        setMusicDim(MusicDim.BattleOver, true);
+        chrome.hideTurnBanner();
+      }
       onExit();
     },
     /*
@@ -854,7 +859,7 @@ export function runBattle(options: {
     // seulement quand une sauvegarde existe : `onBattleClosed` n'est passé que par le vrai combat
     // (`store.clear()`), pas par le studio sandbox. Là-bas, l'entrée ne s'affiche donc pas plutôt
     // que de promettre une reprise sans rien à reprendre.
-    // Pas en Aventure : le résultat part sur la carte à la sortie, une reprise l'appliquerait deux fois.
+    // Pas en Aventure : un combat ne s'y reprend pas (`persist`), quitter vaut abandon.
     onQuitKeepingSave:
       onBattleClosed === undefined || battle.state.adventure !== undefined
         ? undefined
@@ -1080,6 +1085,9 @@ export function runBattle(options: {
       } else {
         // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
         setMusicDim(MusicDim.BattleOver, true);
+      }
+      if (battle.state.adventure !== undefined) {
+        chrome.hideTurnBanner();
       }
       const showPanel = (rewards: BattleOutcomeRewards | undefined): void => {
         // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
@@ -1589,8 +1597,8 @@ function runResolvedBattle(options: {
     };
   };
   const persist = (): void => {
-    // Un combat d'Aventure ne se reprend pas depuis le menu : son résultat est écrit dans la sauvegarde
-    // de l'Aventure à la sortie, et une reprise l'y appliquerait une seconde fois.
+    // Un combat d'Aventure ne se reprend pas depuis le menu : son résultat s'écrit dans la sauvegarde
+    // de l'Aventure dès qu'il finit, et une reprise l'y appliquerait une seconde fois.
     if (inputs.setup.adventure !== undefined) {
       return;
     }

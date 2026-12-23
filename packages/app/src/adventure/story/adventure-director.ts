@@ -28,7 +28,7 @@ import {
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import { playEvolution } from "../world-map/evolution-scene";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
-import { giveSiteReward } from "./after-battle";
+import { askPendingMoves, giveSiteReward } from "./after-battle";
 import {
   blueLine,
   ITEM_JINGLE,
@@ -185,16 +185,13 @@ export class AdventureDirector {
     }
   }
 
-  private readonly oak = oakLine;
-  private readonly blue = blueLine;
-  private readonly narration = narrationLine;
-  private readonly obtained = obtainedLine;
-
-  /** À l'ouverture de la carte : l'intro si elle n'est pas finie. */
+  /** À l'ouverture de la carte : l'intro si elle n'est pas finie, puis les capacités sans réponse. */
   start(): void {
     const save = requireAdventure();
     if (!hasFlag(save, Flag.IntroDone)) {
       void this.scene(() => this.intro());
+    } else if (save.pendingMoves.length > 0) {
+      void this.scene(() => askPendingMoves(this.host.dialogue));
     }
   }
 
@@ -202,14 +199,14 @@ export class AdventureDirector {
     const dialogue = this.host.dialogue;
     let save = requireAdventure();
     if (starterOf(save) === null) {
-      await dialogue.sayAll([this.oak("oak.hello"), this.oak("oak.me"), this.oak("oak.world")]);
-      const name = await dialogue.ask(this.oak("oak.askName"), save.playerName);
+      await dialogue.sayAll([oakLine("oak.hello"), oakLine("oak.me"), oakLine("oak.world")]);
+      const name = await dialogue.ask(oakLine("oak.askName"), save.playerName);
       save = updateAdventure((draft) => {
         draft.playerName = name;
       });
-      await dialogue.sayAll([this.oak("oak.rival", { name }), this.blue("blue.hey")]);
+      await dialogue.sayAll([oakLine("oak.rival", { name }), blueLine("blue.hey")]);
       const index = await dialogue.chooseCard(
-        this.oak("oak.choose", { name }),
+        oakLine("oak.choose", { name }),
         STARTERS.map((starter) => starterCard(starter)),
       );
       const starter = STARTERS[index] ?? STARTERS[0];
@@ -217,17 +214,17 @@ export class AdventureDirector {
         draft.team.push(createOwnedPokemon(draft, starter, 5));
         setFlag(draft, starterFlag(starter));
       });
-      await dialogue.say(this.oak("oak.confirm", { pokemon: pokemonName(starter) }));
+      await dialogue.say(oakLine("oak.confirm", { pokemon: pokemonName(starter) }));
       const rival = rivalAt(save, "pallet-town");
       const rivalPokemon = rival?.team[0]?.species;
       if (rivalPokemon !== undefined) {
-        await dialogue.say(this.blue("blue.pick", { pokemon: pokemonName(rivalPokemon) }));
+        await dialogue.say(blueLine("blue.pick", { pokemon: pokemonName(rivalPokemon) }));
       }
     }
     const rival = rivalAt(save, "pallet-town");
     await dialogue.sayAll([
-      this.blue("blue.challenge", { name: save.playerName }),
-      this.oak("oak.trainer"),
+      blueLine("blue.challenge", { name: save.playerName }),
+      oakLine("oak.trainer"),
     ]);
     if (rival === null) {
       updateAdventure((draft) => setFlag(draft, Flag.IntroDone));
@@ -255,12 +252,12 @@ export class AdventureDirector {
 
   /** « Quoi ? … évolue ! », la séquence, puis les félicitations. */
   private async showEvolution(from: string, to: string): Promise<void> {
-    await this.host.dialogue.say(this.narration("outcome.evolving", { from: pokemonName(from) }));
+    await this.host.dialogue.say(narrationLine("outcome.evolving", { from: pokemonName(from) }));
     const stopMusic = await playSceneMusic(EVOLUTION_MUSIC);
     const close = await playEvolution(this.host.overlay, from, to);
     stopMusic();
     await this.host.dialogue.say({
-      ...this.narration("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
+      ...narrationLine("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
       jingle: EVOLUTION_FANFARE,
     });
     close();
@@ -303,7 +300,7 @@ export class AdventureDirector {
 
   /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
   private async keepGoing(): Promise<boolean> {
-    const choice = await this.host.dialogue.choose(this.narration("site.next"), [
+    const choice = await this.host.dialogue.choose(narrationLine("site.next"), [
       story("site.fight"),
       story("site.leave"),
     ]);
@@ -317,10 +314,10 @@ export class AdventureDirector {
       const save = requireAdventure();
       switch (event.kind) {
         case "lock":
-          await dialogue.say(this.narration(event.text));
+          await dialogue.say(narrationLine(event.text));
           return;
         case "snorlax":
-          await dialogue.say(this.narration("snorlax.wake"));
+          await dialogue.say(narrationLine("snorlax.wake"));
           await this.fightIfAble({
             kind: "wild",
             nodeId,
@@ -331,7 +328,7 @@ export class AdventureDirector {
         case "parcel":
           await dialogue.sayAll([
             { portrait: "clerk", name: story("menu.shop"), text: story("clerk.parcel") },
-            this.obtained("parcel.got"),
+            obtainedLine("parcel.got"),
           ]);
           updateAdventure((draft) => {
             draft.keyItems.push("parcel");
@@ -339,21 +336,21 @@ export class AdventureDirector {
           });
           return;
         case "deliver":
-          await dialogue.say(this.oak("oak.parcel", { name: save.playerName }));
+          await dialogue.say(oakLine("oak.parcel", { name: save.playerName }));
           updateAdventure((draft) => {
             draft.keyItems = draft.keyItems.filter((item) => item !== "parcel");
             draft.keyItems.push("pokedex");
             addItem(draft, "poke-ball", 5);
             setFlag(draft, Flag.ParcelDelivered);
           });
-          await dialogue.sayAll([this.obtained("parcel.reward"), this.oak("oak.go")]);
+          await dialogue.sayAll([obtainedLine("parcel.reward"), oakLine("oak.go")]);
           return;
         case "rival":
           updateAdventure((draft) => {
             draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
           });
           await this.host.alert();
-          await dialogue.say(this.blue(event.text, { name: save.playerName }));
+          await dialogue.say(blueLine(event.text, { name: save.playerName }));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
           return;
         case "trainer":
@@ -363,14 +360,14 @@ export class AdventureDirector {
           if (!canFight(save)) {
             return;
           }
-          const choice = await dialogue.choose(this.narration("wild.appears"), [
+          const choice = await dialogue.choose(narrationLine("wild.appears"), [
             story("wild.fight"),
             story("wild.flee"),
           ]);
           if (choice === 0) {
             this.host.fight({ kind: "wild", nodeId, foes: event.foes });
           } else {
-            await dialogue.say(this.narration("wild.fled"));
+            await dialogue.say(narrationLine("wild.fled"));
           }
           return;
         }
@@ -397,7 +394,7 @@ export class AdventureDirector {
     if (canFight(requireAdventure())) {
       this.host.fight(encounter);
     } else {
-      await this.host.dialogue.say(this.narration("team.fainted"));
+      await this.host.dialogue.say(narrationLine("team.fainted"));
     }
   }
 
@@ -530,7 +527,7 @@ export class AdventureDirector {
   ): Promise<void> {
     const lock = gymLock(requireAdventure(), nodeId);
     if (lock !== null) {
-      await this.host.dialogue.say(this.narration(lock));
+      await this.host.dialogue.say(narrationLine(lock));
       return;
     }
     if (opponent.kind === "gym-leader") {
@@ -546,7 +543,7 @@ export class AdventureDirector {
       return;
     }
     if (!chained) {
-      await this.host.dialogue.say(this.narration("gym.trainer"));
+      await this.host.dialogue.say(narrationLine("gym.trainer"));
     }
     await this.challenge(opponent, nodeId, "trainer.challenge");
   }
@@ -560,7 +557,7 @@ export class AdventureDirector {
     const save = requireAdventure();
     const lock = site.lock?.(save) ?? null;
     if (lock !== null) {
-      await this.host.dialogue.say(this.narration(lock));
+      await this.host.dialogue.say(narrationLine(lock));
       return;
     }
     const opponent = nextSiteOpponent(save, site.id);
@@ -588,7 +585,7 @@ export class AdventureDirector {
     void this.scene(async () => {
       const save = requireAdventure();
       if (pendingTrainers(save, "route-25-2").length > 0) {
-        await this.host.dialogue.say(this.narration("bill.busy"));
+        await this.host.dialogue.say(narrationLine("bill.busy"));
         return;
       }
       if (hasKeyItem(save, KeyItem.SsTicket)) {
@@ -617,7 +614,7 @@ export class AdventureDirector {
         }
         setFlag(draft, Flag.SafariExplored);
       });
-      await this.host.dialogue.say(this.obtained("safari.reward"));
+      await this.host.dialogue.say(obtainedLine("safari.reward"));
     });
   }
 
@@ -625,7 +622,7 @@ export class AdventureDirector {
   private gift(gift: Gift): void {
     void this.scene(async () => {
       const first = gift.choices[0] ?? "";
-      const line = this.narration(gift.text, { pokemon: pokemonName(first) });
+      const line = narrationLine(gift.text, { pokemon: pokemonName(first) });
       let species = first;
       if (gift.choices.length > 1) {
         const index = await this.host.dialogue.chooseCard(line, gift.choices.map(starterCard));
@@ -639,7 +636,7 @@ export class AdventureDirector {
         setFlag(draft, giftFlag(gift));
       });
       await this.host.dialogue.say(
-        this.obtained(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
+        obtainedLine(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
       );
     });
   }
@@ -648,11 +645,11 @@ export class AdventureDirector {
   private legend(legend: Legend, nodeId: string): void {
     void this.scene(async () => {
       if (!canFight(requireAdventure())) {
-        await this.host.dialogue.say(this.narration("team.fainted"));
+        await this.host.dialogue.say(narrationLine("team.fainted"));
         return;
       }
       await this.host.dialogue.say(
-        this.narration("legend.appears", { pokemon: pokemonName(legend.species) }),
+        narrationLine("legend.appears", { pokemon: pokemonName(legend.species) }),
       );
       this.host.fight({
         kind: "wild",
@@ -667,12 +664,12 @@ export class AdventureDirector {
     void this.scene(async () => {
       const save = requireAdventure();
       if (!canFight(save)) {
-        await this.host.dialogue.say(this.narration("team.fainted"));
+        await this.host.dialogue.say(narrationLine("team.fainted"));
         return;
       }
       const foes = rollWildFoes(save, nodeId);
       if (foes.length === 0) {
-        await this.host.dialogue.say(this.narration("wild.none"));
+        await this.host.dialogue.say(narrationLine("wild.none"));
         return;
       }
       this.host.fight({ kind: "wild", nodeId, foes });

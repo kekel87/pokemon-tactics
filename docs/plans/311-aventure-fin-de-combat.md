@@ -11,6 +11,9 @@ retour de recette du 2026-12-11 (combat contre Pierre).
 3. « Continuer » pose, toujours sur le combat, la question des capacités : « Laquelle oublier ? ».
 4. La carte ne revient qu'après. Elle ne raconte plus le combat.
 
+Page fermée avant d'avoir répondu : la carte repose la question à la prochaine ouverture de la partie. Le bandeau
+« À vous » disparaît dès la fin du combat.
+
 Souris, doigt, clavier et manette se comportent comme dans les dialogues de la carte : c'est la même boîte. Échap et B
 ne quittent rien au milieu d'une phrase.
 
@@ -31,6 +34,13 @@ ne quittent rien au milieu d'une phrase.
    s'écrivait au retour sur la carte : fermer la page sur le panneau annulait le combat, défaite comprise. Maintenant,
    il compte.
 7. Au doigt, les boutons de la boîte de dialogue font 30 px de haut au moins, sur la carte aussi (24 avant).
+8. Une capacité proposée attend dans la sauvegarde jusqu'à la réponse, et se redemande sur la carte autant de fois
+   que la page se ferme. Refuser est une réponse : elle ne revient plus.
+9. Le Pokémon rangé au PC entre-temps garde sa question ; elle tombe sans un mot s'il n'est plus là ou s'il connaît
+   déjà la capacité. Sur la carte, il porte son nom d'après l'évolution.
+10. « Continuer » est sourd 250 ms après l'ouverture du panneau, et ne répond jamais à une touche tenue ; les boutons
+    des dialogues non plus. Le mode Combat ne change pas.
+11. Un abandon contre un dresseur baisse la musique comme une défaite.
 
 ## Comment c'est fait
 
@@ -39,6 +49,9 @@ ne quittent rien au milieu d'une phrase.
 - `adventure/story/after-battle-layer.ts` pose la boîte de dialogue de la carte (`DialogueBox`) sur l'écran de combat.
   Il se charge sous le voile de chargement d'un combat d'Aventure : le mode Combat n'en paie pas le poids. S'il ne se
   charge pas, retour sur la carte, combat pas commencé.
+- `AdventureSave.pendingMoves` : écrit avec le résultat, vidé réponse par réponse par `askPendingMoves`, que l'écran de
+  combat et la carte partagent. Champ sans migration : une sauvegarde d'avant s'ouvre avec une liste vide.
+- `guardPress` (`ui-dom/src/press-guard.ts`) : la même protection pour « Continuer » et pour la boîte de dialogue.
 - `AdventureDirector.playReturn` ne garde que l'évolution et l'adversaire suivant.
 
 ## Vérification
@@ -47,15 +60,17 @@ ne quittent rien au milieu d'une phrase.
   carte), capacité apprise et refusée, défaites contre le rival et contre un champion, capture, fuite, abandon,
   récompense d'un lieu, résultat écrit une fois même si on redemande, page fermée sur la première ligne et sur le
   choix d'une capacité.
+- Le même fichier : question reposée sur la carte après deux fermetures, Pokémon au PC, parti, ou capacité déjà connue.
+- `ui-dom/src/victory-dialog.test.ts` : appui martelé, touche tenue, mode Combat inchangé, bandeau caché.
 - `adventure/story/adventure-director.test.ts` : l'enchaînement de l'Océane et de la Ligue passe par les deux écrans.
 - Navigateur sans fenêtre, combat contre Pierre fini par forfait de l'adversaire : clavier (1920 × 1080), doigt simulé
   (568 × 320), manette simulée (1280 × 800), souris (1024 × 768) avec page rechargée pendant le choix : victoire et
-  badge gardés, une seule fois ; abandon contre Pierre (1280 × 800). Capture et fuite ne sont vérifiées que par les
+  badge gardés, une seule fois ; abandon contre Pierre (1280 × 800). Entrée tenue deux secondes et trois clics en
+  160 ms sur le panneau : il reste ouvert ; question reposée après deux fermetures, puis plus après la réponse. Capture et fuite ne sont vérifiées que par les
   tests.
 
 ## Laissé de côté
 
-- Fermer la page pendant le choix d'une capacité la fait perdre, sans oublier d'ancienne : c'était déjà le cas.
 - Fermer la page pendant la réplique du dresseur qui te bat à la Ligue garde les victoires déjà acquises (la remise à
   zéro s'écrit après la réplique) : c'était déjà le cas, noté dans `.claude/deferred-findings.md`.
 - Pas de test e2e (consigne de l'Aventure) ; les pages e2e n'ont pas eu à changer.

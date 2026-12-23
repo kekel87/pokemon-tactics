@@ -1,5 +1,6 @@
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adventureOutcome as outcomeOf } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import type {
   AdventureBattleOutcome,
@@ -30,23 +31,6 @@ const trainer = (trainerId: string, nodeId: string): AdventureEncounter => ({
   nodeId,
   trainerId,
 });
-
-function outcomeOf(
-  encounter: AdventureEncounter,
-  changes: Partial<AdventureBattleOutcome> = {},
-): AdventureBattleOutcome {
-  return {
-    encounter,
-    won: true,
-    fled: false,
-    quit: false,
-    playerHp: {},
-    defeated: [],
-    captured: [],
-    bag: { ...requireAdventure().bag },
-    ...changes,
-  };
-}
 
 function harness(
   outcome: AdventureBattleOutcome,
@@ -95,6 +79,36 @@ const flush = async (): Promise<void> => {
     await Promise.resolve();
   }
 };
+
+function reopenSave(): void {
+  const stored = loadAdventureSave();
+  if (stored === null) {
+    throw new Error("the save is gone");
+  }
+  startAdventure(stored);
+}
+
+async function openMap(asked: string[], answer: Promise<number>): Promise<void> {
+  const silent = async (): Promise<void> => undefined;
+  const director = new AdventureDirector({
+    dialogue: {
+      say: silent,
+      sayAll: silent,
+      choose: (line) => {
+        asked.push(line.text);
+        return answer;
+      },
+      chooseCard: async () => 0,
+      ask: async (_line, fallback) => fallback,
+      close: () => undefined,
+    },
+    overlay: {} as HTMLElement,
+    fight: () => undefined,
+    alert: silent,
+  });
+  director.start();
+  await flush();
+}
 
 function start(name: TestSaveName): void {
   startAdventure(buildTestSave(name));
@@ -234,6 +248,67 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     expect(loadAdventureSave()?.team[0]?.moveIds).toEqual(KNOWN);
   });
 
+  it.each([
+    ["a line", story("outcome.won")],
+    ["the choice itself", asksFor("metal-claw")],
+  ])("asks again on the map for the moves left when the page closed on %s", async (_when, line) => {
+    start("argenta");
+    soloStarterKnowingFourMoves();
+    const { afterBattle, end } = harness(
+      outcomeOf(wild, { defeated: [...manyFoes, ...manyFoes] }),
+      {
+        closePageAt: line,
+      },
+    );
+    void end().then(() => afterBattle.leave());
+    await flush();
+    reopenSave();
+    const asked: string[] = [];
+
+    await openMap(asked, NEVER);
+    reopenSave();
+    expect(starterMoves()).toEqual(KNOWN);
+    await openMap(asked, Promise.resolve(1));
+
+    const asksOnMap = (moveId: string): string =>
+      story("outcome.wantsToLearn", {
+        pokemon: pokemonName("charmeleon"),
+        move: moveName(moveId),
+      });
+    expect(asked).toEqual([
+      asksOnMap("metal-claw"),
+      asksOnMap("metal-claw"),
+      asksOnMap("smokescreen"),
+    ]);
+    expect(starterMoves()).toEqual(["tackle", "smokescreen", "pound", "quick-attack"]);
+    reopenSave();
+    await openMap(asked, Promise.resolve(1));
+    expect(asked).toHaveLength(3);
+  });
+
+  it("still asks for a Pokemon moved to the PC, drops one that is gone or already knows the move", async () => {
+    start("argenta");
+    updateAdventure((save) => {
+      const boxed = { ...createOwnedPokemon(save, "charmander", 14), moveIds: [...KNOWN] };
+      const knowing = createOwnedPokemon(save, "charmander", 14);
+      knowing.moveIds = ["metal-claw", "tackle", "pound", "growl"];
+      save.box.push(boxed);
+      save.team.push(knowing);
+      save.pendingMoves = [
+        { uid: "gone", moveId: "metal-claw" },
+        { uid: knowing.uid, moveId: "metal-claw" },
+        { uid: boxed.uid, moveId: "metal-claw" },
+      ];
+    });
+    const asked: string[] = [];
+
+    await openMap(asked, Promise.resolve(0));
+
+    expect(asked).toEqual([asksFor("metal-claw")]);
+    expect(requireAdventure().box[0]?.moveIds[0]).toBe("metal-claw");
+    expect(requireAdventure().pendingMoves).toEqual([]);
+  });
+
   it("tells a defeat against the rival, then the panel, then the map", async () => {
     start("azuria");
     const rival = rivalAt(requireAdventure(), "cerulean-city");
@@ -314,19 +389,29 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
 
   it("tells what the missing panel would have shown when the player quits a trainer battle", async () => {
     start("argenta");
-    const { afterBattle, end, steps } = harness(
+    soloStarterKnowingFourMoves();
+    const { afterBattle, end, steps, returns } = harness(
       outcomeOf(trainer(BROCK, "pewter-city"), {
         won: false,
         quit: true,
-        defeated: [{ species: "geodude", level: 12 }],
+        defeated: manyFoes,
       }),
     );
 
     await afterBattle.leave();
     await end();
 
+    const lines = returns[0]?.lines ?? [];
+    const experience = lines.flatMap((line) => (line.kind === "experience" ? [line.amount] : []));
+    expect(experience).toHaveLength(1);
     expect(steps[0]).toBe(story("outcome.lost"));
-    expect(steps[1]).toMatch(/\d/);
+    expect(steps[1]).toBe(story("outcome.experience", { amount: experience[0] ?? 0 }));
+    expect(steps[2]).toBe(
+      story("outcome.level", {
+        pokemon: pokemonName("charmander"),
+        level: requireAdventure().team[0]?.level ?? 0,
+      }),
+    );
     expect(steps).not.toContain("panel");
     expect(steps.at(-1)).toBe("map");
   });
