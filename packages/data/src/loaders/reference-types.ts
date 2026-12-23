@@ -16,6 +16,8 @@ export interface ReferenceAbilities {
   ability1: string | null;
   ability2: string | null;
   hidden: string | null;
+  /** An ability of some individuals only (Synergie, Rassemblement, Tempo Perso de Rocabot). */
+  special?: string;
 }
 
 export interface ReferencePokemon {
@@ -34,13 +36,25 @@ export interface ReferencePokemon {
   forms?: ReferencePokemonForm[];
 }
 
-/** An alternate form nested under its species (`giratina-origin`, `arceus-fire`). */
+/**
+ * An alternate form nested under its species (`giratina-origin`, `rotom-wash`). The optional fields are
+ * written for a form chosen in the team builder; read them through `reference-index.ts`, which falls back
+ * to the species.
+ */
 export interface ReferencePokemonForm {
   id: string;
+  /** Showdown's `forme`: `Wash`, `Alola`. */
+  formName: string;
   types: string[];
   baseStats: ReferencePokemon["baseStats"];
   abilities: ReferenceAbilities;
+  height: number;
   weight: number;
+  names?: LocalizedText;
+  genderRatio?: ReferencePokemon["genderRatio"];
+  learnset?: ReferenceLearnset;
+  evolvesFrom?: string;
+  evolvesTo?: string[];
 }
 
 export interface ReferenceMove {

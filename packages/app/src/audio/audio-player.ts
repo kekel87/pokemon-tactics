@@ -1,3 +1,4 @@
+import { cryId } from "./cry-id";
 import { decodeSound } from "./sound-bank";
 
 /**
@@ -265,7 +266,7 @@ function playThrough(
 let lastMenuCry: PlayingSound | null = null;
 
 /** A Pokémon's cry outside combat (team builder): a new one cuts the previous, never piles up. */
-export function playMenuCry(speciesId: string): void {
+export function playMenuCry(pokemonId: string): void {
   lastMenuCry?.stop();
-  lastMenuCry = playSound(`cry:${speciesId}`);
+  lastMenuCry = playSound(cryId(pokemonId));
 }

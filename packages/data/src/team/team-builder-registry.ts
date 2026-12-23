@@ -10,18 +10,12 @@ import {
 import abilitiesReference from "../../reference/abilities.json" with { type: "json" };
 import itemsReference from "../../reference/items.json" with { type: "json" };
 import movesReference from "../../reference/moves.json" with { type: "json" };
-import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import { abilityHandlers } from "../abilities/ability-definitions";
 import { itemHandlers } from "../items/item-definitions";
-import type { ReferencePokemon } from "../loaders/reference-types";
+import { type IndexedPokemon, POKEMON_INDEX } from "../loaders/reference-index";
 import { tacticalOverrides } from "../overrides/tactical";
 import { playablePokemon } from "../playable/playable-pokemon";
-import {
-  getLegalAbilities,
-  getLegalMoves,
-  getSpeciesRoot,
-  initializeLearnsetResolver,
-} from "./learnset-resolver";
+import { getLegalAbilities, getLegalMoves, getSpeciesRoot } from "./learnset-resolver";
 
 interface ReferenceItem {
   id: string;
@@ -46,7 +40,7 @@ export interface TeamBuilderRegistry {
   importRegistry: ShowdownImportRegistry;
 }
 
-function deriveGenderConstraint(pokemon: ReferencePokemon): GenderConstraint {
+function deriveGenderConstraint(pokemon: IndexedPokemon): GenderConstraint {
   const ratio = pokemon.genderRatio;
   if (ratio === "genderless") {
     return GenderConstraint.Genderless;
@@ -65,9 +59,6 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
     return cachedRegistry;
   }
 
-  const pokemonRef = pokemonReference as unknown as ReferencePokemon[];
-  initializeLearnsetResolver(pokemonRef);
-
   const playableIds = new Set(
     playablePokemon.map((entry) => entry.id).filter((id) => id !== "dummy"),
   );
@@ -85,10 +76,6 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
     }
   }
 
-  const pokemonNameById = new Map<string, string>();
-  for (const pk of pokemonRef) {
-    pokemonNameById.set(pk.id, pk.names.en);
-  }
   const moveNameById = new Map<string, string>();
   const moveByShowdownNameId = new Map<string, string>();
   for (const move of movesReference as unknown as ReferenceMove[]) {
@@ -116,9 +103,9 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
     }
   }
   const pokemonByEnglishNameMap = new Map<string, string>();
-  for (const pk of pokemonRef) {
+  for (const pk of POKEMON_INDEX.values()) {
     if (playableIds.has(pk.id)) {
-      pokemonByEnglishNameMap.set(toShowdownId(pk.names.en), pk.id);
+      pokemonByEnglishNameMap.set(toShowdownId(pk.showdownName), pk.id);
       pokemonByEnglishNameMap.set(toShowdownId(pk.id), pk.id);
     }
   }
@@ -130,7 +117,7 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
   }
 
   const genderConstraintByPokemon = new Map<string, GenderConstraint>();
-  for (const pk of pokemonRef) {
+  for (const pk of POKEMON_INDEX.values()) {
     genderConstraintByPokemon.set(pk.id, deriveGenderConstraint(pk));
   }
 
@@ -146,7 +133,7 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
   };
 
   const exportRegistry: ShowdownExportRegistry = {
-    getPokemonName: (id) => pokemonNameById.get(id) ?? id,
+    getPokemonName: (id) => POKEMON_INDEX.get(id)?.showdownName ?? id,
     getAbilityName: (id) => abilityNameById.get(id) ?? id,
     getItemName: (id) => itemNameDisplay.get(id) ?? id,
     getMoveName: (id) => moveNameById.get(id) ?? id,

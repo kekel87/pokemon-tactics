@@ -10,6 +10,7 @@ export {
 export { itemHandlers } from "./items/item-definitions";
 export type { GameData } from "./load-data";
 export { loadAllPokemonTypes, loadData } from "./load-data";
+export { getSpeciesId } from "./loaders/reference-index";
 export { pocArena, sandboxArena } from "./maps/index";
 export type { OpSet } from "./op-sets/load-op-sets";
 export { getAllOpSets, getOpSetsForPokemon } from "./op-sets/load-op-sets";
@@ -44,7 +45,7 @@ export {
   isMoveImplemented,
   isPokemonImplemented,
 } from "./team/index";
-export { getLegalMoves, initializeLearnsetResolver } from "./team/learnset-resolver";
+export { getLegalAbilities, getLegalMoves } from "./team/learnset-resolver";
 export type {
   DecorationObject,
   ElevationLayer,
