@@ -17,7 +17,7 @@ export { CT_START, CT_THRESHOLD, CT_WAIT };
  * divergent au premier tour.
  *
  * 🔴 **Ce n'était pas un bug qui mordait.** Mesuré sur le domaine réel (vitesse de base max du
- * roster 200, ×2 Poudre Vive, ×2 Délestage → 1..800) : la valeur la plus proche d'un entier en est
+ * roster 200, ×2 Poudre Vite, ×2 Délestage → 1..800, avant les talents de météo) : la valeur la plus proche d'un entier en est
  * à 4,95 × 10⁻⁴, quand un écart de dernier bit vaut ~3 × 10⁻¹⁴. Dix ordres de grandeur de marge, le
  * basculement est inatteignable. Mais cette marge est une propriété du **roster**, pas du code :
  * personne ne surveillerait sa disparition si un Pokémon plus rapide arrivait. La table rend
@@ -163,8 +163,8 @@ const CT_LOG_FIRST_STEP = 13;
  * garantit et que `ct-costs.test.ts` vérifie.
  *
  * Replis, tous déterministes et aucun ne rappelle `Math.log` : une entrée non entière est ramenée à
- * son plancher (aucun chemin de production n'en produit — `effectiveBaseSpeed` part d'une vitesse
- * entière doublée, `invertedDistortionSpeed` d'une soustraction bornée à 1) ; en dessous du domaine
+ * son plancher (aucun chemin de production n'en produit : `getEffectiveSpeed` arrondit avant,
+ * `invertedDistortionSpeed` part d'une soustraction bornée à 1) ; en dessous du domaine
  * c'est le premier palier, au-dessus le dernier. Le dépassement par le haut sous-estimerait le gain,
  * d'où le test qui échoue avant qu'un roster puisse l'atteindre.
  */

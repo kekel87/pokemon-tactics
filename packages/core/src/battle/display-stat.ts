@@ -23,7 +23,7 @@ function hasMajorStatus(pokemon: PokemonInstance): boolean {
 
 /**
  * The stat value a mon actually fights with, for the InfoPanel readout (plan 174): base (EV/nature) →
- * stat-stage crans → the status modifiers the engine applies. Mirrors the damage-calc / initiative
+ * stat-stage crans → the status modifiers the engine applies. Mirrors the damage-calc / turn-order
  * paths so the panel never contradicts real combat:
  * - Attack: Brûlure (burn) halves physical Attack, unless Cran (guts) — which instead ×1.5s it while
  *   any major status is active.

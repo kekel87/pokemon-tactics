@@ -27,7 +27,7 @@ const BOOSTABLE_STATS = [
 /**
  * Paléosynthèse (protosynthesis, under sun) and Charge Quantique (quark-drive, standing on Electric
  * Terrain), or either one while holding Énergie Booster: the holder's highest stat ×1.3, or
- * its CT gain ×1.5 when that stat is Speed. The four battle stats are read after the roll, because the
+ * its Speed ×1.5 when that stat is Speed. The four battle stats are read after the roll, because the
  * damage calc has no `state`.
  */
 function paradoxBoostedStat(
@@ -57,7 +57,7 @@ function paradoxBoostedStat(
   return best;
 }
 
-export function paradoxCtMultiplier(
+export function paradoxSpeedMultiplier(
   state: BattleState,
   pokemon: PokemonInstance,
   activeWeather: Weather,
