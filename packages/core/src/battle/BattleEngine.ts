@@ -1024,6 +1024,15 @@ export class BattleEngine {
     return finalGambitDamage(attacker, effectiveness) >= defender.currentHp;
   }
 
+  /** Where a two-turn move could be aimed if it struck now: the turn it winds up, it aims at nobody. */
+  aimsOnceCharged(pokemonId: string, moveId: string): Position[] {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    return pokemon && move
+      ? this.getValidTargetPositions(pokemon, this.resolveEffectiveMove(pokemon, move))
+      : [];
+  }
+
   /** Could `attacker` touch `target` with `moveId`, each standing on the tile its instance names? */
   canHitFrom(attacker: PokemonInstance, moveId: string, target: PokemonInstance): boolean {
     const move = this.moveRegistry.get(moveId);

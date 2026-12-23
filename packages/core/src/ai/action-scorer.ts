@@ -86,6 +86,10 @@ const DANGEROUS_TERRAINS: ReadonlySet<TerrainType> = new Set([
   TerrainType.Swamp,
 ]);
 const DANGEROUS_TERRAIN_PENALTY = 8;
+/** What a two-turn attack keeps of its worth as it winds up: the foe in reach has a turn to step away. */
+const WIND_UP_WORTH = 0.5;
+/** The same out of reach in the air or underground, for a mon that would be knocked out otherwise. */
+const SHELTERED_WIND_UP_WORTH = 0.9;
 /** Passing face to the foe: worth less than any step towards it, even a single one into the swamp. */
 const FACING_THE_FOE = 0.4;
 /**
@@ -253,10 +257,34 @@ function scoreUseMove(
   engine: BattleEngine,
   profile: AiProfile,
   state: BattleState,
+  isStriking = !engine.isWindingUp(currentPokemon.id, action.moveId),
 ): number {
   const move = moveRegistry.get(action.moveId);
   if (!move) {
     return 0;
+  }
+  if (!isStriking) {
+    const strikes = engine
+      .aimsOnceCharged(currentPokemon.id, move.id)
+      .map((targetPosition) =>
+        scoreUseMove(
+          { ...action, targetPosition },
+          currentPokemon,
+          enemies,
+          allies,
+          moveRegistry,
+          engine,
+          profile,
+          state,
+          true,
+        ),
+      );
+    const best = Math.max(-1, ...strikes);
+    const isSheltered =
+      move.semiInvulnerableState !== undefined &&
+      anyEnemyCanStrike(enemies, currentPokemon, moveRegistry) &&
+      wouldKoUs(enemies, currentPokemon, engine);
+    return best <= 0 ? -1 : best * (isSheltered ? SHELTERED_WIND_UP_WORTH : WIND_UP_WORTH);
   }
 
   const weights = profile.scoringWeights;
