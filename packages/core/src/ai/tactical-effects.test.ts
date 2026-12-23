@@ -638,3 +638,60 @@ it("trusts its item against the swamp only where it works", () => {
   expect(stepInto(HeldItemId.HeavyDutyBoots, known)).toBeGreaterThan(plain);
   expect(stepInto(HeldItemId.PechaBerry, { abilityId: "unnerve" })).toBeGreaterThan(plain);
 });
+
+const bestPass = (
+  caster: Partial<PokemonInstance>,
+  foe: Partial<PokemonInstance>,
+  profile: AiProfile,
+) => {
+  const { engine, state } = setupMove("tackle", { caster, foe });
+  return Math.max(
+    ...Object.values(Direction).map((direction) =>
+      scoreAction(
+        { kind: ActionKind.EndTurn, pokemonId: "caster", direction },
+        state,
+        MOVES,
+        engine,
+        profile,
+      ),
+    ),
+  );
+};
+
+describe("an attack that the foe resists", () => {
+  const steel = { typeOverride: [PokemonType.Steel] };
+
+  it.each([
+    ["Difficile", HARD_PROFILE],
+    ["Moyenne", MEDIUM_PROFILE],
+  ])("beats passing, and keeps its rank among the attacks: %s", (_label, profile) => {
+    const play = (moveId: string) => score(moveId, FOE_TILE, { foe: steel }, profile);
+
+    expect(play("absorb")).toBeGreaterThan(bestPass({}, steel, profile));
+    expect(play("energy-ball")).toBeGreaterThan(play("absorb"));
+    expect(play("aura-sphere")).toBeGreaterThan(play("energy-ball"));
+  });
+
+  it("stays behind a better one that takes two turns", () => {
+    const play = (moveId: string) =>
+      score(moveId, FOE_TILE, { foe: { typeOverride: [PokemonType.Flying] } }, MEDIUM_PROFILE);
+
+    expect(play("razor-wind")).toBeGreaterThan(play("leech-life"));
+  });
+
+  it("isn't worth fainting for, nor hurting an ally", () => {
+    const pass = bestPass({}, steel, HARD_PROFILE);
+    const doubleEdge = (currentHp: number) =>
+      score("double-edge", FOE_TILE, { caster: { currentHp }, foe: steel });
+    const surfNextTo = (ally?: Partial<PokemonInstance>) =>
+      score("surf", CASTER_TILE, {
+        foe: { typeOverride: [PokemonType.Water, PokemonType.Dragon] },
+        ...(ally && { ally }),
+      });
+
+    expect(doubleEdge(400)).toBeGreaterThan(pass);
+    expect(doubleEdge(1)).toBeLessThan(pass);
+    expect(surfNextTo()).toBeGreaterThan(pass);
+    expect(surfNextTo({})).toBeLessThan(pass);
+  });
+});

@@ -282,7 +282,7 @@ dégâts, aussi — elle envoie du Feu sur un Pokemon Eau au vu et au su du joue
 
 ### Gardes structurelles, qui ne sont pas des poids
 
-Deux règles échappent au score et lui survivent :
+Trois règles échappent au score et lui survivent :
 
 1. **Aucun self-buff quand un K.O. est disponible** (`canSecureKoNow`). Née d'un retour de l'humain en
    jouant : « il cherche encore à se setup alors qu'il avait des ouvertures ». Un poids se recasse au
@@ -291,6 +291,9 @@ Deux règles échappent au score et lui survivent :
 2. **Un buff au plafond (+6) ou un malus au plancher (-6) vaut un score NÉGATIF**, donc n'est même
    plus candidat. C'est ce qui rendait des parties interminables : l'IA relançait indéfiniment des
    montées de Défense sans effet.
+3. **Une attaque qui blesse vaut toujours plus que finir son tour** (`ai/above-passing.ts`) : sous 0,5, la note est
+   resserrée entre 0,41 et 0,5 sans changer l'ordre des attaques. Exceptions : allié touché, K.O. possible du lanceur,
+   Dégommage, Mitra-Poing que l'adversaire peut interrompre. Sans elle, deux Pokémon qui se résistent passent sans fin.
 
 ### Coût d'opportunité du setup
 

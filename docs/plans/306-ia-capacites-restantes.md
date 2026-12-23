@@ -14,6 +14,7 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Elle ne contourne plus le marais avec Grosses Bottes, Baie Pêcha, Baie Prine, Soin Poison, Rage Poison, Garde Magik, Cran,
   Pied Véloce ou Écaille Spéciale.
 - Ces capacités restent rares : une bonne attaque passe devant.
+- Deux Pokémon qui se résistent se frappent au lieu de passer leur tour face à face.
 
 ## Comment
 
@@ -45,11 +46,29 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Nouvelle IA contre elle-même, sur 9 tirages suspects : un combat Difficile de plus se fige (tirage 85), Tranche et Détritus
   étant résistés des deux côtés.
 
+## Combats figés
+
+- Cause : une attaque résistée valait moins que finir son tour (Détricanon contre Grotadmorv : -0,6 contre 0,4).
+- Désormais, une attaque qui blesse un adversaire, ne touche aucun allié et ne risque pas de mettre le lanceur K.O. vaut
+  toujours un peu plus que finir son tour (`ai/above-passing.ts`). Les notes de 0,5 et plus ne bougent pas ; les autres sont
+  resserrées entre 0,41 et 0,5 sans changer d'ordre.
+- Exceptions : Dégommage, qui coûte l'objet, et Mitra-Poing quand un adversaire peut l'interrompre.
+- Une attaque en deux tours est notée de la même façon, un cran sous sa frappe.
+- Les 24 combats figés, rejoués avec la nouvelle IA des deux côtés : 4 restent figés. Contre l'IA d'avant ce plan : 6.
+- Ces 4 sont le même tirage (57), Pharamp contre Pharamp : Rayon Lune rend plus que leurs attaques n'enlèvent. Autre cause,
+  non corrigée.
+- Équipes normales (objets, talents et attaques des builds jouables), 4 contre 4, camps échangés, 240 combats par niveau
+  contre la version sans cette règle : 113 victoires à 112 en Difficile, 113 à 115 en Moyenne. En Facile,
+  720 combats : 347 à 359. Neutre partout.
+- Avec ces équipes, le nombre de combats sans vainqueur en 400 tours ne baisse pas : 14 sur 240 avant et après en Difficile,
+  8 puis 10 en Moyenne. Ce sont des duels de soins : Repos, Atterrissage ou Restes rendent plus que les attaques résistées
+  n'enlèvent.
+- Ordre des choix, sur 120 combats par niveau (Moyenne sans son tirage au sort) : 516 fois une attaque remplace la fin du
+  tour, 9 fois un déplacement. Aucun soin, aucun statut et aucune autre attaque n'est délaissé.
+
 ## Laissé de côté
 
-- Combats figés : une attaque résistée peut valoir moins que passer son tour (Détricanon contre Grotadmorv : -0,6). Défaut
-  d'avant ce plan, qui touche toutes les attaques ; noté dans les problèmes laissés pour plus tard.
 - Détrempage et Partage Force ne comptent que les coups du lanceur, pas ceux de ses alliés.
 - Ten-Danse, Partage Garde et Partage Force ne sont jamais lancées sur un allié.
 - Vaccin n'épargne pas le marais : le moteur empoisonne quand même son porteur, à trancher.
-- Mesure faite sans objets tenus.
+- La mesure des 13 capacités est faite sans objets tenus.
