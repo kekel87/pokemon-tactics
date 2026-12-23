@@ -95,6 +95,8 @@ export interface Translations {
   "move.ctCost.label": string;
   "placement.instruction": string;
   "placement.counter": string;
+  "placement.adventure.instruction": string;
+  "placement.auto": string;
   "placement.waiting.title": string;
   "placement.waiting.placing": string;
   "placement.waiting.ready": string;

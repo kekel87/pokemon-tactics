@@ -84,14 +84,8 @@ export interface PlacementFlowOptions {
   teams: TeamSelection[];
   /** Team-select option: place every Pokemon at random and skip the interactive phase. */
   autoPlacement: boolean;
-  /**
-   * Retouche le placement automatique avant qu'il ne s'affiche (Aventure : le dresseur passe sur son
-   * point arrière). Le placement à la main ne passe pas par ici.
-   */
-  arrangeAutoPlacements?: (
-    placements: readonly PlacementEntry[],
-    teamIndexOf: (pokemonId: string) => number,
-  ) => PlacementEntry[];
+  /** Le placement d'Aventure (plan 308) : absent en mode Combat, sans effet avec `autoPlacement`. */
+  assisted?: AssistedPlacement;
   /**
    * Seed du tirage de placement.
    *
@@ -119,6 +113,21 @@ export interface PlacementFlowOptions {
    * pouvait être en ligne, donc elle faisait poser les deux camps sur chaque machine.
    */
   online?: PlacementNetwork;
+}
+
+/**
+ * Le placement d'Aventure (plan 308) : le joueur ne pose que ses Pokémon. Les adversaires et les
+ * dresseurs prennent dès l'ouverture leur case du placement automatique, tiré une fois ; « Auto »
+ * donne aux Pokémon du joueur la leur, sans rien bouger d'autre.
+ */
+export interface AssistedPlacement {
+  /** Unités du joueur que le jeu pose lui-même : son dresseur. */
+  selfPlacedIds: readonly string[];
+  /** Retouche le tirage automatique : le dresseur passe sur son point arrière. */
+  arrange: (
+    placements: readonly PlacementEntry[],
+    teamIndexOf: (pokemonId: string) => number,
+  ) => PlacementEntry[];
 }
 
 /** Les poses d'un camp, telles qu'elles voyagent (plan 211). */
@@ -165,8 +174,8 @@ export interface PlacementNetwork {
 }
 
 export interface PlacementFlow {
-  /** Rend le focus à « Terminer » s'il est proposé — après une réécriture du roster (plan 221). */
-  focusFinish(): void;
+  /** Rend le focus à un bouton du roster s'il est proposé — après une réécriture (plan 221). */
+  focusAction(testId: string): void;
   dispose(): void;
 }
 
@@ -209,9 +218,21 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     ...(selection.aiDifficulty === undefined ? {} : { aiDifficulty: selection.aiDifficulty }),
   }));
   const online = options.online;
+  const assisted = options.autoPlacement ? undefined : options.assisted;
+  const gridCenter: Position = { x: Math.floor(map.width / 2), y: Math.floor(map.height / 2) };
+  /** Le placement automatique d'Aventure au complet ; vide en mode Combat. */
+  const autoDraw: readonly PlacementEntry[] =
+    assisted === undefined ? [] : drawAssistedPlacements(assisted);
+  /** Ce que le joueur ne pose pas : déjà sur le plateau, hors de `phase`. */
+  const fixedPlacements = autoDraw.filter((entry) => !isPlacedByPlayer(entry.pokemonId));
   const phase = new PlacementPhase(
     map,
-    placementTeams,
+    assisted === undefined
+      ? placementTeams
+      : placementTeams.map((team) => ({
+          ...team,
+          availablePokemonIds: team.availablePokemonIds.filter(isPlacedByPlayer),
+        })),
     format,
     online === undefined ? PlacementMode.Alternating : PlacementMode.Simultaneous,
     options.randomSeed,
@@ -254,7 +275,6 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   let windowDeadlineMs: number | null = null;
   let unsubscribeFromPlacements: (() => void) | null = null;
   let unsubscribeFromPeerAbsent: (() => void) | null = null;
-  const gridCenter: Position = { x: Math.floor(map.width / 2), y: Math.floor(map.height / 2) };
 
   const roster = new PlacementRoster(PLACEMENT_UI_CONFIG);
   host.appendChild(roster.element);
@@ -263,6 +283,44 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   let picker: DirectionPickerHandle | null = null;
   let selectedPokemonId: string | null = null;
   let placing = true;
+
+  /** Même graine et mêmes camps qu'un placement automatique : le tirage est donc le même. */
+  function drawAssistedPlacements(placement: AssistedPlacement): PlacementEntry[] {
+    const drawn = new PlacementPhase(
+      map,
+      placementTeams,
+      format,
+      PlacementMode.Alternating,
+      options.randomSeed,
+    ).autoPlaceAll(gridCenter);
+    return placement.arrange(drawn, (pokemonId) => ownerTeamNumberOf(pokemonId) - 1);
+  }
+
+  /** Le joueur choisit-il la case de cette unité ? Toujours vrai en mode Combat. */
+  function isPlacedByPlayer(pokemonId: string): boolean {
+    return (
+      assisted === undefined ||
+      (placementTeams[ownerTeamNumberOf(pokemonId) - 1]?.controller === PlayerController.Human &&
+        !assisted.selfPlacedIds.includes(pokemonId))
+    );
+  }
+
+  /** Tout ce qui est posé, dans l'ordre du tirage automatique en Aventure. */
+  function allPlacements(): PlacementEntry[] {
+    if (assisted === undefined) {
+      return phase.getPlacements();
+    }
+    const rank = (entry: PlacementEntry) =>
+      autoDraw.findIndex((drawn) => drawn.pokemonId === entry.pokemonId);
+    return [...fixedPlacements, ...phase.getPlacements()].sort((a, b) => rank(a) - rank(b));
+  }
+
+  function isOccupied(position: Position): boolean {
+    return [...fixedPlacements.map((entry) => entry.position), ...phase.getPlacedPositions()].some(
+      (taken) => taken.x === position.x && taken.y === position.y,
+    );
+  }
+
   /**
    * Étape courante du placement au clavier / à la manette (plan 184, retour humain 2026-08-21) :
    * on CHOISIT un Pokemon, puis on le PLACE, puis on l'oriente. Les mêmes flèches servent les deux
@@ -336,8 +394,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
      * Les zones elles-mêmes restent visibles — c'est de la géographie de carte, connue de tous avant
      * même le lancement.
      */
-    const visiblePlacements = phase
-      .getPlacements()
+    const visiblePlacements = allPlacements()
       .filter((entry) => {
         const owner = ownerPlayerIdOf(entry.pokemonId);
         return owner === null || isVisibleTeam(owner);
@@ -378,9 +435,8 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     if (getInputSystem()?.tracker.isFocusDriven() !== true || combat.cursorTile() !== null) {
       return;
     }
-    const occupied = new Set(phase.getPlacedPositions().map((p) => `${p.x},${p.y}`));
     const free = format.spawnZones[activeTeamIndex]?.positions.find(
-      (position) => !occupied.has(`${position.x},${position.y}`),
+      (position) => !isOccupied(position),
     );
     if (free) {
       combat.setCursor({ x: free.x, y: free.y });
@@ -482,13 +538,13 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     teamIndex: number,
     team: PlacementTeam | undefined,
   ): void {
-    const rosterEntries: PlacementRosterEntry[] = (team?.availablePokemonIds ?? []).map(
-      (pokemonId) => ({
+    const rosterEntries: PlacementRosterEntry[] = (team?.availablePokemonIds ?? [])
+      .filter(isPlacedByPlayer)
+      .map((pokemonId) => ({
         pokemonId,
         definitionId: definitionIdOf(pokemonId),
         placed: phase.getPlacements().some((entry) => entry.pokemonId === pokemonId),
-      }),
-    );
+      }));
     const canFinish = phase.canFinishPlayer(playerId);
     roster.show(
       {
@@ -497,13 +553,25 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
         roster: rosterEntries,
         selectedPokemonId,
         maxPokemon: format.maxPokemonPerTeam,
+        ...(assisted === undefined ? {} : { instruction: t("placement.adventure.instruction") }),
       },
       {
         onSelect: (pokemonId) => {
           selectedPokemonId = pokemonId;
           showRoster(playerId, teamIndex, team);
         },
-        ...(canFinish ? { onFinish: () => finishCurrentPlayer() } : {}),
+        ...(canFinish
+          ? {
+              onFinish: () => {
+                if (assisted !== undefined) {
+                  // Une orientation restée ouverte laisserait son Pokémon à l'écran, hors du combat.
+                  combat.cancelDirectionPicker();
+                }
+                finishCurrentPlayer();
+              },
+            }
+          : {}),
+        ...(assisted === undefined ? {} : { onAuto: () => finishWithAutoDraw() }),
       },
     );
   }
@@ -524,6 +592,26 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     enterPlacement();
   }
 
+  /** « Auto » : les Pokémon du joueur vont aux cases du tirage, et le combat part aussitôt. */
+  function finishWithAutoDraw(): void {
+    if (!placing) {
+      return;
+    }
+    combat.cancelDirectionPicker();
+    for (const { pokemonId } of phase.getPlacements()) {
+      const handle = handleByPokemonId.get(pokemonId);
+      if (handle) {
+        combat.removePokemon(handle);
+      }
+    }
+    for (const entry of autoDraw) {
+      if (isPlacedByPlayer(entry.pokemonId)) {
+        addBillboard(entry);
+      }
+    }
+    finish([...autoDraw]);
+  }
+
   function handleTileClick(x: number, y: number): void {
     if (!placing || picker !== null || selectedPokemonId === null) {
       return;
@@ -537,7 +625,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     if (!zone?.positions.some((p) => p.x === x && p.y === y)) {
       return;
     }
-    if (phase.getPlacedPositions().some((p) => p.x === x && p.y === y)) {
+    if (isOccupied({ x, y })) {
       return;
     }
     enterDirection(selectedPokemonId, { x, y });
@@ -944,7 +1032,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     }
   }
 
-  function finish(placements: PlacementEntry[] = phase.getPlacements()): void {
+  function finish(placements: PlacementEntry[] = allPlacements()): void {
     placing = false;
     stopWindowTimer();
     // Les écoutes réseau meurent avec la phase : sans ça elles survivaient tout le combat à côté de
@@ -980,9 +1068,13 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     context: () => (keyboardStep === "roster" ? "menu" : "board"),
     menu: {
       // Roster horizontal : ← → parcourent les Pokemon (les flèches suivent ce qu'on voit).
-      // ↓ descend sur « Terminer » quand il est proposé, ↑ le quitte.
+      // ↓ descend sur « Terminer » (ou « Auto ») quand il est proposé, ↑ le quitte ; ← → passent de
+      // l'un à l'autre quand les deux sont là.
       focusMove: (direction) => {
         if (direction === "left" || direction === "right") {
+          if (roster.moveActionFocus(direction)) {
+            return;
+          }
           const selectedBefore = selectedPokemonId;
           cycleRosterSelection(direction === "left" ? -1 : 1);
           // La sélection change sans que le focus bouge : le routeur seul ne l'entendrait pas. Rien
@@ -991,17 +1083,17 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
             playCursorSound();
           }
         } else if (direction === "down") {
-          roster.focusFinish();
+          roster.focusFirstAction();
         } else {
-          roster.blurFinish();
+          roster.blurAction();
         }
       },
       confirm: () => {
-        // « Terminer » focalisé : au clavier le navigateur l'active lui-même, à la manette il faut
+        // Un bouton du roster focalisé : au clavier le navigateur l'active lui-même, à la manette il faut
         // le cliquer nous-mêmes (un appui de pad n'est pas un événement clavier).
-        if (roster.isFinishFocused()) {
+        if (roster.isActionFocused()) {
           if (getInputSystem()?.tracker.current() === InputSource.Gamepad) {
-            roster.activateFinish();
+            roster.activateFocusedAction();
             return true;
           }
           return false;
@@ -1089,14 +1181,10 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
      * mêmes cases sans échanger un octet — c'est le chemin qui marchait déjà, et le défaut réparé ici
      * ne concernait que l'autre.
      */
-    const drawn = phase.autoPlaceAll(gridCenter);
-    const placements =
-      options.arrangeAutoPlacements?.(drawn, (pokemonId) => ownerTeamNumberOf(pokemonId) - 1) ??
-      drawn;
-    for (const entry of placements) {
+    for (const entry of phase.autoPlaceAll(gridCenter)) {
       addBillboard(entry);
     }
-    finish(placements);
+    finish();
   } else {
     if (online !== undefined) {
       placeOnlineAiSeats();
@@ -1131,6 +1219,9 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
         }
       }, 1000);
     }
+    for (const entry of fixedPlacements) {
+      addBillboard(entry);
+    }
     enterPlacement();
   }
 
@@ -1151,8 +1242,8 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   });
 
   return {
-    focusFinish: () => {
-      roster.focusFinish();
+    focusAction: (testId) => {
+      roster.focusAction(testId);
     },
     dispose: () => {
       placing = false;

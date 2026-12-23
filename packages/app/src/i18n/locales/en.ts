@@ -91,6 +91,8 @@ const en: Translations = {
   "move.ctCost.label": "CT",
   "placement.instruction": "Player {player} — Place a Pokemon",
   "placement.counter": "Placed: {placed}/{max}",
+  "placement.adventure.instruction": "Place your Pokémon",
+  "placement.auto": "Auto",
   "placement.waiting.title": "Waiting for the other players",
   "placement.waiting.placing": "is placing their Pokemon",
   "placement.waiting.ready": "Ready",

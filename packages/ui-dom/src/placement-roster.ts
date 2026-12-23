@@ -12,6 +12,8 @@ export interface PlacementRosterEntry {
 export interface PlacementRosterCallbacks {
   onSelect: (pokemonId: string) => void;
   onFinish?: () => void;
+  /** Propose « Auto » (Aventure, plan 308) ; absent, le bouton n'est pas dans la barre. */
+  onAuto?: () => void;
 }
 
 export interface PlacementRosterState {
@@ -20,6 +22,8 @@ export interface PlacementRosterState {
   roster: PlacementRosterEntry[];
   selectedPokemonId: string | null;
   maxPokemon: number;
+  /** Remplace « Joueur n — Placez un Pokemon » quand il n'y a qu'un joueur. */
+  instruction?: string;
 }
 
 /**
@@ -28,8 +32,8 @@ export interface PlacementRosterState {
  * placed/remaining counter, and the "Done" button. Minimal chrome — restyled 4b.
  */
 export class PlacementRoster {
-  /** Bouton « Terminer », pour que le clavier puisse l'atteindre (plan 184). */
-  private finishButton: HTMLButtonElement | null = null;
+  /** Boutons proposés, de gauche à droite, pour que le clavier puisse les atteindre (plan 184). */
+  private actions: HTMLButtonElement[] = [];
 
   readonly element: HTMLElement;
   private callbacks: PlacementRosterCallbacks | null = null;
@@ -53,9 +57,11 @@ export class PlacementRoster {
     const playerNumber = state.playerId.match(/player-(\d+)/)?.[1] ?? "1";
     const instruction = document.createElement("h2");
     instruction.className = "pl-roster-instruction";
-    instruction.textContent = this.config.translate("placement.instruction", {
-      player: playerNumber,
-    });
+    instruction.textContent =
+      state.instruction ??
+      this.config.translate("placement.instruction", {
+        player: playerNumber,
+      });
     const placedCount = state.roster.filter((entry) => entry.placed).length;
     const counter = document.createElement("span");
     counter.className = "pl-roster-counter";
@@ -79,45 +85,78 @@ export class PlacementRoster {
     finish.textContent = this.config.translate("placement.done");
     finish.hidden = callbacks.onFinish === undefined;
     finish.addEventListener("click", () => this.callbacks?.onFinish?.());
-    this.finishButton = finish;
 
-    this.element.replaceChildren(header, list, finish);
+    const auto = callbacks.onAuto === undefined ? null : this.buildAutoButton();
+    this.actions = [
+      ...(auto === null ? [] : [auto]),
+      ...(callbacks.onFinish === undefined ? [] : [finish]),
+    ];
+
+    this.element.replaceChildren(header, list, ...(auto === null ? [] : [auto]), finish);
+  }
+
+  private buildAutoButton(): HTMLButtonElement {
+    const auto = document.createElement("button");
+    auto.type = "button";
+    auto.className = "tb-btn pl-roster-auto";
+    auto.dataset.testid = "placement-auto";
+    auto.textContent = this.config.translate("placement.auto");
+    auto.addEventListener("click", () => this.callbacks?.onAuto?.());
+    return auto;
   }
 
   /**
-   * Donne le focus au bouton « Terminer » s'il est proposé (plan 184). Le placement se pilote au
-   * plateau, donc les flèches n'y déplacent aucun focus DOM : sans ce point d'entrée, « Terminer »
-   * était inatteignable au clavier et une équipe incomplète ne pouvait pas être validée.
+   * Donne le focus à « Terminer » s'il est proposé, sinon à « Auto » (plan 184). Le placement se
+   * pilote au plateau, donc les flèches n'y déplacent aucun focus DOM : sans ce point d'entrée, ces
+   * boutons étaient inatteignables au clavier et une équipe incomplète ne pouvait pas être validée.
    */
-  focusFinish(): boolean {
-    if (this.finishButton === null || this.finishButton.hidden) {
+  focusFirstAction(): void {
+    this.actions.at(-1)?.focus();
+  }
+
+  /** Rend le focus au bouton qui porte ce `data-testid`, s'il est proposé. */
+  focusAction(testId: string): void {
+    this.actions.find((action) => action.dataset.testid === testId)?.focus();
+  }
+
+  /** Un bouton du roster détient-il le focus ? (le navigateur l'activera lui-même à l'Espace) */
+  isActionFocused(): boolean {
+    return this.focusedActionIndex() >= 0;
+  }
+
+  /**
+   * Passe d'un bouton à l'autre. Faux quand il n'y a pas de quoi : la flèche parcourt alors les
+   * Pokémon.
+   */
+  moveActionFocus(direction: "left" | "right"): boolean {
+    const index = this.focusedActionIndex();
+    if (index < 0 || this.actions.length < 2) {
       return false;
     }
-    this.finishButton.focus();
+    this.actions[index + (direction === "left" ? -1 : 1)]?.focus();
     return true;
   }
 
-  /** Le bouton « Terminer » détient-il le focus ? (le navigateur l'activera lui-même à l'Espace) */
-  isFinishFocused(): boolean {
-    return this.finishButton !== null && document.activeElement === this.finishButton;
-  }
-
-  /** Clique « Terminer » (manette : aucune activation native ne suit un appui de pad). */
-  activateFinish(): void {
-    this.finishButton?.click();
+  /** Clique le bouton focalisé (manette : aucune activation native ne suit un appui de pad). */
+  activateFocusedAction(): void {
+    this.actions[this.focusedActionIndex()]?.click();
   }
 
   /** Rend le focus au plateau : plus aucun contrôle du roster ne le détient. */
-  blurFinish(): void {
-    if (this.isFinishFocused()) {
-      this.finishButton?.blur();
-    }
+  blurAction(): void {
+    this.actions[this.focusedActionIndex()]?.blur();
+  }
+
+  private focusedActionIndex(): number {
+    const focused = document.activeElement;
+    return focused instanceof HTMLButtonElement ? this.actions.indexOf(focused) : -1;
   }
 
   hide(): void {
     this.element.hidden = true;
     this.element.replaceChildren();
     this.callbacks = null;
+    this.actions = [];
   }
 
   destroy(): void {

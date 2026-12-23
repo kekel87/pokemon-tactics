@@ -310,7 +310,7 @@ export function buildAdventureCombat(
     setup: {
       teams,
       formatKey: "2v6",
-      autoPlacement: true,
+      autoPlacement: false,
       damagePreview: true,
       musicId: combatMusicFor(trainer, wild),
       adventure: context,

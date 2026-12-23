@@ -6,7 +6,7 @@ import type { CombatScene } from "./CombatScene";
  *
  * ⚠️ **Cette phase n'existe à l'écran que si « Placement auto » est DÉCOCHÉ** à la sélection
  * d'équipe : cochée par défaut, l'option pose toute l'équipe d'un coup puis enchaîne sur le combat,
- * si vite qu'aucun locator ne la voit passer. C'est le piège de tout test qui vise cette phase —
+ * si vite qu'aucun locator ne la voit passer. (En Aventure, elle s'ouvre toujours.) C'est le piège de tout test qui vise cette phase —
  * et la raison pour laquelle le trou du plan 187 (aucune sortie pendant le placement) a survécu si
  * longtemps sans être remarqué.
  *
@@ -22,11 +22,14 @@ export class PlacementPhase {
   readonly counter: Locator;
   /** « ✓ Terminer », proposé dès qu'au moins un Pokemon est posé. */
   readonly finish: Locator;
+  /** « Auto », proposé seulement avant un combat d'Aventure (plan 308). */
+  readonly auto: Locator;
 
   constructor(private readonly page: Page) {
     this.instruction = page.getByRole("heading", { name: /Placez un Pokemon/ });
     this.counter = page.getByText(/^Placés : /);
     this.finish = page.getByRole("button", { name: "✓ Terminer" });
+    this.auto = page.getByTestId("placement-auto");
   }
 
   /**
