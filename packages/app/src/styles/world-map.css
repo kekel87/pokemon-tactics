@@ -43,6 +43,11 @@
     visibility: hidden;
   }
 
+  /* Sur un petit écran, la légende passait par-dessus la liste du Pokédex. */
+  .wm-ui:has(.adv-pokedex) .wm-legend {
+    visibility: hidden;
+  }
+
   .wm-canvas {
     display: block;
     /* Le navigateur ne doit ni défiler ni zoomer la page : glissé et pincement sont à la carte. */
