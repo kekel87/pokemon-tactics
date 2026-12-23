@@ -1,6 +1,8 @@
+import { typeChart } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { ChargeReaction } from "../../enums/charge-reaction";
 import { DefensiveKind } from "../../enums/defensive-kind";
 import { MoveFailedReason } from "../../enums/move-failed-reason";
 import { PlayerId } from "../../enums/player-id";
@@ -15,8 +17,10 @@ import {
   type PlayedMove,
   playMove,
   setupMove,
+  ZERO_STAT_STAGES,
 } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { tickFutureSightStrikesForCaster } from "../future-sight-system";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -74,9 +78,12 @@ describe("Patience (bide)", () => {
   });
 
   it("strikes everyone alike, Ghosts included, whatever the stages", () => {
+    const stages = (stage: number) => ({
+      statStages: { ...ZERO_STAT_STAGES, attack: -stage, defense: stage, evasion: stage },
+    });
     const { events } = playMove("bide", {
-      caster: readyToStrike(),
-      foe: { typeOverride: [PokemonType.Ghost] },
+      caster: { ...readyToStrike(), ...stages(6) },
+      foe: { typeOverride: [PokemonType.Ghost], ...stages(6) },
     });
 
     expect(damageTo(events, "foe")).toBe(100);
@@ -135,12 +142,26 @@ describe("Patience (bide)", () => {
     expect(foe.chargingMove?.stored?.damage).toBe(0);
   });
 
-  it("is given up when its user falls asleep", () => {
+  it("is given up when its user falls asleep, before its turn is over", () => {
     const battle = playMove("bide", { at: CASTER_TILE });
+    const told: string[] = [];
+    for (const type of [BattleEventType.MoveCancelled, BattleEventType.TurnEnded] as const) {
+      battle.engine.on(type, (event) => {
+        if ("pokemonId" in event && event.pokemonId === "caster") {
+          told.push(event.type);
+        }
+      });
+    }
     battle.caster.statusEffects = [{ type: StatusType.Asleep, remainingTurns: 2 }];
     endTurnsUntil(battle, "caster");
 
     expect(battle.caster.chargingMove).toBeUndefined();
+    // The turn it used Patience, then the one it sleeps through.
+    expect(told.slice(0, 3)).toEqual([
+      BattleEventType.TurnEnded,
+      BattleEventType.MoveCancelled,
+      BattleEventType.TurnEnded,
+    ]);
   });
 
   it("is not hurried by Herbe Pouvoir", () => {
@@ -148,5 +169,55 @@ describe("Patience (bide)", () => {
 
     expect(caster.heldItemId).toBe("power-herb");
     expect(caster.chargingMove?.stored?.turnsLeft).toBe(1);
+  });
+
+  it("leaves the trap of Carapiège alone when struck", () => {
+    const { events, foe } = playMove("tackle", {
+      foe: {
+        chargingMove: {
+          moveId: "bide",
+          reaction: ChargeReaction.Bide,
+          stored: { turnsLeft: 1, damage: 0 },
+        },
+      },
+    });
+
+    expect(foe.chargingMove?.stored?.damage).toBeGreaterThan(0);
+    expect(eventTypes(events)).not.toContain(BattleEventType.ShellTrapArmed);
+    expect(foe.shellTrapArmed).toBeUndefined();
+  });
+
+  it("counts what Prescience took, for whoever sent it", () => {
+    const battle = setupMove("tackle", {
+      foe: { chargingMove: { moveId: "bide", stored: { turnsLeft: 1, damage: 0 } } },
+    });
+    const [landing] = tickFutureSightStrikesForCaster(
+      Object.assign(battle.state, {
+        pendingStrikes: [
+          {
+            casterId: "caster",
+            centerPosition: FOE_TILE,
+            radius: 0,
+            turnsRemaining: 1,
+            frozenOffense: {
+              level: 50,
+              specialAttack: 100,
+              power: 120,
+              moveType: PokemonType.Psychic,
+              stabMultiplier: 1,
+            },
+          },
+        ],
+      }),
+      "caster",
+      { typeChart: typeChart, pokemonTypesMap: new Map(), random: () => 0.3 },
+    );
+    const damage = landing?.hits[0]?.damage;
+
+    expect(damage).toBeGreaterThan(0);
+    expect(battle.state.pokemon.get("foe")?.chargingMove?.stored).toMatchObject({
+      damage,
+      attackerId: "caster",
+    });
   });
 });

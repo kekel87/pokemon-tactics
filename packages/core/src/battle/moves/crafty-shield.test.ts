@@ -100,4 +100,19 @@ describe("Vigilance (crafty-shield)", () => {
     expect(foe.statStages[StatName.Attack]).toBe(0);
     expect(eventTypes(events)).not.toContain(BattleEventType.DefenseTriggered);
   });
+
+  it("stops a move before Miroir Magik sends it back, as Abri does", () => {
+    for (const [kind, isStopped] of [
+      [DefensiveKind.CraftyShield, true],
+      [DefensiveKind.Protect, true],
+      [DefensiveKind.KingsShield, false],
+    ] as const) {
+      const { caster, events } = playMove("growl", {
+        foe: { abilityId: "magic-bounce", activeDefense: { kind, appliedAtAction: 0 } },
+      });
+
+      expect(caster.statStages.attack).toBe(isStopped ? 0 : -1);
+      expect(eventTypes(events).includes(BattleEventType.DefenseTriggered)).toBe(isStopped);
+    }
+  });
 });

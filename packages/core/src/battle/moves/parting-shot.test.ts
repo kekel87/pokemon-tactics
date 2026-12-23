@@ -86,4 +86,11 @@ describe("Dernier Mot (parting-shot)", () => {
     expect(casterStages).toMatchObject({ attack: -1, spAttack: -1 });
     expect(position).toEqual(CASTER_TILE);
   });
+
+  it("retreats from Contestation, whose stats rise instead", () => {
+    const { foeStages, position } = part({ abilityId: "contrary" });
+
+    expect(foeStages).toMatchObject({ attack: 1, spAttack: 1 });
+    expect(position).toEqual(RETREAT);
+  });
 });

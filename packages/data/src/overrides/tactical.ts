@@ -4435,6 +4435,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Status, status: StatusType.Telekinesis, chance: 100 }],
     disabledUnderGravity: true,
+    bypassAccuracy: true,
   },
   quash: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
@@ -5112,6 +5113,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage }],
     twoTurnCharge: true,
     chargeReaction: ChargeReaction.Bide,
+    bypassAccuracy: true,
   },
   geomancy: {
     targeting: { kind: TargetingKind.Self },
@@ -5145,6 +5147,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
     effects: [{ kind: EffectKind.BreakProtection }, { kind: EffectKind.Damage }],
     bypassProtect: true,
+    bypassAccuracy: true,
   },
   "thousand-waves": {
     targeting: { kind: TargetingKind.Zone, radius: 2 },
@@ -5205,6 +5208,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   electrify: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Status, status: StatusType.Electrified, chance: 100 }],
+    bypassAccuracy: true,
   },
   "parting-shot": {
     // Dernier Mot : le lanceur ne se replie que si une baisse a eu lieu.

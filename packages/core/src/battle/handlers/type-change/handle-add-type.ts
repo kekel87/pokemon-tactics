@@ -14,7 +14,7 @@ export function handleAddType(context: EffectContext): BattleEvent[] {
   const { attacker, effect, move } = context;
   const target = context.targets[0];
   if (target === undefined || effect.kind !== EffectKind.AddType) {
-    return moveFailed(attacker.id, move);
+    return [];
   }
   const types = context.targetTypesMap.get(target.id) ?? [];
   if (types.includes(effect.addedType) || shouldSubstituteBlock(attacker, target, move)) {

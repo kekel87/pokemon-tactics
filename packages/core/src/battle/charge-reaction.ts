@@ -69,10 +69,11 @@ export function applyChargeReaction(input: ChargeReactionInput): BattleEvent[] {
   }
 
   // Shell (Carapiège): a physical hit arms the trap; a special hit leaves it disarmed.
-  if (attackerMove.category === Category.Physical) {
-    if (victim.shellTrapArmed === true) {
-      return [];
-    }
+  if (
+    reaction === ChargeReaction.Shell &&
+    attackerMove.category === Category.Physical &&
+    victim.shellTrapArmed !== true
+  ) {
     victim.shellTrapArmed = true;
     return [{ type: BattleEventType.ShellTrapArmed, pokemonId: victim.id }];
   }

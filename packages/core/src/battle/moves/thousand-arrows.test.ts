@@ -42,6 +42,7 @@ describe("Myria-Flèches (thousand-arrows)", () => {
     const played = playMove("thousand-arrows", { foe });
     const damage = damageTo(played.events, "foe");
 
+    expect(forecast?.min).toBeGreaterThan(0);
     expect(damage).toBeGreaterThanOrEqual(forecast?.min ?? Number.POSITIVE_INFINITY);
     expect(damage).toBeLessThanOrEqual(forecast?.max ?? 0);
     expect(played.foe.smackedDown).toBe(true);

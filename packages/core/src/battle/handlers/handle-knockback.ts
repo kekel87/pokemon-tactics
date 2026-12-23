@@ -21,6 +21,7 @@ import {
   resolveIceSlide,
   resolveKnockbackDestination,
 } from "../knockback-prediction";
+import { isDamagingTrap } from "../pure-trap";
 
 function performIceSlide(
   slider: PokemonInstance,
@@ -211,11 +212,11 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
         events.push(...slideEvents);
       }
 
-      const hadTrapped = target.volatileStatuses.some((v) => v.type === StatusType.Trapped);
-      if (hadTrapped) {
-        target.volatileStatuses = target.volatileStatuses.filter(
-          (v) => v.type !== StatusType.Trapped,
-        );
+      // Torn from the grip of Étreinte or Siphon. A trap tied to a distance is let go by
+      // `checkPositionLinkedStatuses`, Verrou Enchanté by its last turn.
+      const held = target.volatileStatuses.filter((status) => !isDamagingTrap(status));
+      if (held.length < target.volatileStatuses.length) {
+        target.volatileStatuses = held;
         events.push({
           type: BattleEventType.StatusRemoved,
           targetId: target.id,

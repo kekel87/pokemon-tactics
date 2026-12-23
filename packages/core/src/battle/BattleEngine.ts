@@ -71,6 +71,7 @@ import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
+import { isContactNullified } from "./contact-nullified";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
@@ -91,8 +92,8 @@ import {
   checkDefense,
   checkWideGuardCover,
   getAttackOrigin,
-  isShieldedFrom,
   isUnderCraftyShield,
+  shieldAgainst,
 } from "./defense-check";
 import { disposableCopy, disposableState } from "./disposable-copy";
 import {
@@ -1069,7 +1070,7 @@ export class BattleEngine {
     const move = this.resolveEffectiveMove(attacker, rawMove);
     if (
       !move.effects.some((effect) => effect.kind === EffectKind.FinalGambit) ||
-      isShieldedFrom(attacker, defender, move, defender.position) ||
+      shieldAgainst(attacker, defender, move, defender.position, this.state) !== null ||
       this.isOutOfReach(attacker, defender, move)
     ) {
       return false;
@@ -1430,20 +1431,19 @@ export class BattleEngine {
         !this.leavesTargetUntouched(attacker, move) &&
         this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
       (!isOffensive &&
-        isShieldedFrom(
+        this.stopsStatusMove(
           attacker,
           target,
           move,
           this.impactOf(attacker, move, aim ?? target.position),
         )) ||
-      isUnderCraftyShield(
+      this.screenTargetByAbility(
         attacker,
         target,
         move,
         this.impactOf(attacker, move, aim ?? target.position),
-        this.state,
-      ) ||
-      this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
+        knowsTargetAbility,
+      ) !== null
     ) {
       return true;
     }
@@ -1668,22 +1668,19 @@ export class BattleEngine {
     const move = this.resolveEffectiveMove(attacker, rawMove);
     return (
       move.flags?.contact === true &&
-      !this.mutesContact(attacker, move) &&
+      !isContactNullified(this.contactOf(attacker, move)) &&
       this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true
     );
   }
 
-  /**
-   * Longue Portée and Pare-Effet on every move, Gant de Boxe on punches: touching the target sets
-   * nothing off.
-   */
-  private mutesContact(attacker: PokemonInstance, move: MoveDefinition): boolean {
-    const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
-    return (
-      this.abilityRegistry?.getForPokemon(attacker)?.movesAvoidContact === true ||
-      item?.protectsFromContactEffects === true ||
-      item?.nullifiesContactForMove?.(move) === true
-    );
+  private contactOf(attacker: PokemonInstance, move: MoveDefinition) {
+    return {
+      attacker,
+      move,
+      state: this.state,
+      abilityRegistry: this.abilityRegistry ?? undefined,
+      itemRegistry: this.itemRegistry ?? undefined,
+    };
   }
 
   /**
@@ -1719,7 +1716,7 @@ export class BattleEngine {
       selfTypes: this.effectiveTypesOf(target),
       attackerTypes: this.effectiveTypesOf(attacker),
       random: () => 0,
-      contactNullified: this.mutesContact(attacker, move),
+      contactNullified: isContactNullified(this.contactOf(attacker, move)),
       attackerIgnoresIndirectDamage: !this.suffersIndirectDamage(attacker),
     });
     const stagesOf = (mon: PokemonInstance) =>
@@ -2077,13 +2074,14 @@ export class BattleEngine {
    * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
    * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Hydrata-Son turns
    * sound moves Water without the bonus. Jugement, Techno-Buster, Don Naturel, Ball'Météo and Pouls
-   * Terrain keep the type they pick themselves. Électrisation overrules them all,
-   * bonus included.
+   * Terrain keep the type they pick themselves. Électrisation overrules the type of them all, and
+   * leaves the bonus.
    */
   private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
-    if (isElectrified(pokemon)) {
-      return withElectrifiedType(pokemon, move);
-    }
+    return withElectrifiedType(pokemon, this.convertedByAbility(pokemon, move));
+  }
+
+  private convertedByAbility(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
       move.typeFromHeldItem !== undefined ||
       move.weatherBoostedType === true ||
@@ -2094,7 +2092,7 @@ export class BattleEngine {
     const ability = this.abilityRegistry?.getForPokemon(pokemon);
     // Hydrata-Son (liquid-voice): sound moves take the ability's type, power unchanged.
     if (ability?.convertsSoundMovesTo !== undefined && move.flags?.sound === true) {
-      return { ...move, type: ability.convertsSoundMovesTo };
+      return isElectrified(pokemon) ? move : { ...move, type: ability.convertsSoundMovesTo };
     }
     const convertedNormal =
       move.type === PokemonType.Normal ? ability?.convertsNormalMovesTo : undefined;
@@ -2223,7 +2221,9 @@ export class BattleEngine {
       actions.push({ kind: ActionKind.EndTurn, pokemonId: currentPokemonId, direction });
     }
 
-    const isTrapped = currentPokemon.volatileStatuses.some((v) => v.type === StatusType.Trapped);
+    const isTrapped =
+      currentPokemon.volatileStatuses.some((v) => v.type === StatusType.Trapped) &&
+      !this.effectiveTypesOf(currentPokemon).includes(PokemonType.Ghost);
     const isCharging = currentPokemon.chargingMove !== undefined;
     const mustActFirst = isCharging && !this.turnState.hasActed;
     // Asleep (B3): the only thing a sleeping mon may do is use a requiresAsleep move (snore).
@@ -3126,6 +3126,7 @@ export class BattleEngine {
             : {}),
         };
         pokemon.lockedMoveId = moveId;
+        this.state.lastLandedMoveId = undefined;
         // Reactive-charge family (plan 150): start the wait window with clean reaction flags so a
         // prior charge can't leak state into this one.
         pokemon.focusInterrupted = undefined;
@@ -3169,6 +3170,7 @@ export class BattleEngine {
           moveId,
         };
         this.emit(failEvent);
+        this.state.lastLandedMoveId = undefined;
         this.turnState.hasActed = true;
         this.turnState.lastMoveId = moveId;
         this.preMoveSnapshot = null;
@@ -3323,7 +3325,12 @@ export class BattleEngine {
         continue;
       }
 
-      const screened = this.screenTargetByAbility(pokemon, target, effectiveMove);
+      const screened = this.screenTargetByAbility(
+        pokemon,
+        target,
+        effectiveMove,
+        this.impactOf(pokemon, effectiveMove, targetPosition),
+      );
       if (screened !== null) {
         for (const event of screened.events) {
           this.emit(event);
@@ -4506,8 +4513,8 @@ export class BattleEngine {
   }
 
   /**
-   * Demi-Tour needs someone to hit; Dernier Mot, a status move, needs a stat really lowered. Armure
-   * Miroir sends the drop back but lets the user go, as in the games.
+   * Demi-Tour needs someone to hit; Dernier Mot, a status move, needs a stat that really moved, up
+   * included (Contestation). Armure Miroir sends the drop back but lets the user go, as in the games.
    */
   private staysAfterHitAndRun(
     move: MoveDefinition,
@@ -4524,7 +4531,7 @@ export class BattleEngine {
     const hasWorked = effectEvents.some(
       (event) =>
         (event.type === BattleEventType.StatChanged &&
-          event.stages < 0 &&
+          event.stages !== 0 &&
           targetIds.has(event.targetId)) ||
         (event.type === BattleEventType.AbilityActivated &&
           event.abilityId === "mirror-armor" &&
@@ -5659,7 +5666,7 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    const converted = this.withAbilityType(pokemon, move);
+    const converted = this.convertedByAbility(pokemon, move);
     const context = resolveCasterMoveContext(
       this.state,
       pokemon,
@@ -5668,7 +5675,7 @@ export class BattleEngine {
       this.abilityRegistry ?? undefined,
     );
     const abilityId = effectiveAbilityId(pokemon);
-    return converted === move || abilityId === undefined || isElectrified(pokemon)
+    return converted === move || abilityId === undefined
       ? context
       : { ...context, causes: [{ kind: "ability", abilityId }, ...context.causes] };
   }
@@ -5919,6 +5926,12 @@ export class BattleEngine {
         (isLovestruck ||
           !(this.canActWhileAsleep(nextPokemonId) || this.canActWhileFrozen(nextPokemonId)))
       ) {
+        const skippedPokemon = this.state.pokemon.get(nextPokemonId);
+        // Patience does not survive a lost turn: its user falls asleep, freezes, is lovestruck.
+        if (skippedPokemon?.chargingMove?.stored !== undefined) {
+          this.abandonCharge(skippedPokemon, events);
+        }
+
         const skipEnded: BattleEvent = {
           type: BattleEventType.TurnEnded,
           pokemonId: nextPokemonId,
@@ -5929,12 +5942,7 @@ export class BattleEngine {
         // Action clock (B3): a skipped turn (sleep / freeze / infatuation) still consumes the
         // actor's turn, so stamp lastActedAtAction — otherwise its "since my last action" stamps
         // would stay stale and falsely trigger Avalanche / Revenge / Assurance later.
-        const skippedPokemon = this.state.pokemon.get(nextPokemonId);
         if (skippedPokemon !== undefined) {
-          // Patience does not survive a lost turn: its user falls asleep, freezes, is lovestruck.
-          if (skippedPokemon.chargingMove?.stored !== undefined) {
-            this.abandonCharge(skippedPokemon, events);
-          }
           skippedPokemon.lastActedAtAction = this.state.actionCounter ?? 0;
           skippedPokemon.previousTurnMoveId = undefined;
         }
@@ -5976,6 +5984,19 @@ export class BattleEngine {
     }
   }
 
+  /** Abri, Garde Large or Vigilance: this status move does nothing to `target`. */
+  private stopsStatusMove(
+    caster: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    impact: Position,
+  ): boolean {
+    return (
+      shieldAgainst(caster, target, move, impact, this.state) !== null ||
+      isUnderCraftyShield(caster, target, move, impact, this.state)
+    );
+  }
+
   /**
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
    * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
@@ -5986,6 +6007,7 @@ export class BattleEngine {
     caster: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
+    impact: Position,
     readsTargetAbility = true,
   ): { events: BattleEvent[]; bounces: boolean } | null {
     const registry = this.abilityRegistry ?? undefined;
@@ -5999,7 +6021,12 @@ export class BattleEngine {
         return null;
       }
       // A trap aimed at the ground lands on its tile: only a move aimed at a Pokemon bounces.
-      if (move.flags?.reflectable === true && move.targeting.kind !== TargetingKind.GroundTarget) {
+      // Abri and Vigilance stop it before it can bounce.
+      if (
+        move.flags?.reflectable === true &&
+        move.targeting.kind !== TargetingKind.GroundTarget &&
+        !this.stopsStatusMove(caster, target, move, impact)
+      ) {
         if (target.volatileStatuses.some((volatile) => volatile.type === StatusType.MagicCoat)) {
           return {
             events: [

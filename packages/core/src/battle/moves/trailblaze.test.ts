@@ -47,7 +47,7 @@ describe("trailblaze", () => {
     const target = MockPokemon.fresh(MockPokemon.base, {
       id: "target-1",
       playerId: PlayerId.Player2,
-      position: { x: 3, y: 0 },
+      position: { x: 2, y: 0 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);
@@ -56,7 +56,7 @@ describe("trailblaze", () => {
       kind: ActionKind.UseMove,
       pokemonId: caster.id,
       moveId: "trailblaze",
-      targetPosition: { x: 3, y: 0 },
+      targetPosition: { x: 2, y: 0 },
     });
 
     expect(result.success).toBe(true);

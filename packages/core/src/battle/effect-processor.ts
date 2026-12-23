@@ -16,7 +16,7 @@ import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
-import { blockedBy, checkDefense, isShieldedFrom, isUnderCraftyShield } from "./defense-check";
+import { blockedBy, type DefenseResult, isUnderCraftyShield, shieldAgainst } from "./defense-check";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
@@ -250,6 +250,15 @@ function firstInflictedStatus(move: MoveDefinition): StatusType | undefined {
   return undefined;
 }
 
+/** What an attack costs its user even when it reaches nobody (Métalaser, Relâche, Dégommage). */
+function isPaidRegardless(effect: Effect): boolean {
+  return (
+    effect.kind === EffectKind.ConsumeStockpile ||
+    effect.kind === EffectKind.FlingItem ||
+    (effect.kind === EffectKind.Recoil && effect.ofMaxHp === true)
+  );
+}
+
 export function processEffects(
   context: ProcessContext,
   registry?: EffectHandlerRegistry,
@@ -412,32 +421,38 @@ export function processEffects(
       )
       .map((target) => target.id),
   );
-  const shieldedIds = new Set(
-    nonImmuneTargets
-      .filter(
-        (target) =>
-          coveredIds.has(target.id) ||
-          isShieldedFrom(context.attacker, target, context.move, context.targetPosition),
-      )
-      .map((target) => target.id),
-  );
+  const shields = new Map<string, DefenseResult>();
+  for (const target of nonImmuneTargets) {
+    const shield = coveredIds.has(target.id)
+      ? blockedBy(DefensiveKind.CraftyShield, target)
+      : shieldAgainst(
+          context.attacker,
+          target,
+          context.move,
+          context.targetPosition,
+          context.state,
+        );
+    if (shield !== null) {
+      shields.set(target.id, shield);
+    }
+  }
   const shared: SharedEffectState = { lastDamageDealt: 0 };
   // A blow tells it was stopped by itself.
   if (!context.move.effects.some((effect) => effect.kind === EffectKind.Damage)) {
     for (const target of nonImmuneTargets) {
-      if (coveredIds.has(target.id)) {
-        events.push(...blockedBy(DefensiveKind.CraftyShield, target).events);
-      } else if (shieldedIds.has(target.id)) {
-        events.push(
-          ...checkDefense(context.attacker, target, context.move, 0, context.targetPosition).events,
-        );
-        events.push(...shieldContactCost({ ...context, shared }, target));
+      const shield = shields.get(target.id);
+      if (shield !== undefined) {
+        events.push(...shield.events);
+        if (!coveredIds.has(target.id)) {
+          events.push(...shieldContactCost({ ...context, shared }, target));
+        }
       }
     }
   }
-  const unshieldedTargets = nonImmuneTargets.filter((target) => !shieldedIds.has(target.id));
-  // Stopped by all it aimed at, the move does nothing to its user either (Nitrocharge, Verrouillage).
-  const isWhollyStopped = shieldedIds.size > 0 && unshieldedTargets.length === 0;
+  const unshieldedTargets = nonImmuneTargets.filter((target) => !shields.has(target.id));
+  // Stopped by all it aimed at, a move does nothing to its user either (Verrouillage). Nor does an
+  // attack that wounds nobody: missed, no effect, an empty zone (Surchauffe, Nitrocharge).
+  const doesNothing = unshieldedTargets.length === 0 && (shields.size > 0 || moveHasDamage);
 
   // Attacker-side abilities that bend secondary effects (mirror scrappy/shield-dust id-checks).
   const hasSheerForce = casterAbilityId === "sheer-force";
@@ -475,7 +490,7 @@ export function processEffects(
     if (hasSheerForce && isSecondaryEffect(effect, moveHasDamage)) {
       continue;
     }
-    if (isWhollyStopped && effect.kind !== EffectKind.Damage) {
+    if (doesNothing && effect.kind !== EffectKind.Damage && !isPaidRegardless(effect)) {
       continue;
     }
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { DefensiveKind } from "../../enums/defensive-kind";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockBattle, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, MockBattle, MockPokemon, playMove } from "../../testing";
 
 describe("wide-guard", () => {
   it("blocks an AoE attack (Cone)", () => {
@@ -287,5 +288,28 @@ describe("wide-guard", () => {
       BattleEventType.DefenseTriggered,
     );
     expect(state.pokemon.get(nearAlly.id)?.currentHp).toBeLessThan(nearHpBefore);
+  });
+
+  it("stops what an attack adds, and what it does to its user when nobody is reached", () => {
+    const activeDefense = { kind: DefensiveKind.WideGuard, appliedAtAction: 0 };
+    const { caster, events, foe } = playMove("clanging-scales", { foe: { activeDefense } });
+    expect(foe.currentHp).toBe(400);
+    expect(caster.statStages.defense).toBe(0);
+    expect(events.filter(({ type }) => type === BattleEventType.DefenseTriggered)).toHaveLength(1);
+
+    expect(playMove("bulldoze", { foe: { activeDefense } }).foe.statStages.speed).toBe(0);
+  });
+
+  it("stops the added effects on an ally it covers, not from behind", () => {
+    const activeDefense = { kind: DefensiveKind.WideGuard, appliedAtAction: 0 };
+    const play = (orientation: Direction) =>
+      playMove("bulldoze", {
+        caster: { speedStatOverride: 500 },
+        foe: { orientation },
+        ally: { playerId: PlayerId.Player2, position: { x: 4, y: 2 }, activeDefense },
+      }).foe.statStages.speed;
+
+    expect(play(Direction.West)).toBe(0);
+    expect(play(Direction.East)).toBe(-1);
   });
 });

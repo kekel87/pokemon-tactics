@@ -69,4 +69,32 @@ describe("Verrou Enchanté (fairy-lock)", () => {
     expect(foe.volatileStatuses).toEqual([]);
     expect(caster.volatileStatuses).toEqual([]);
   });
+
+  it("holds a target pushed away, as does Myria-Vagues within its reach", () => {
+    for (const trap of [
+      { type: StatusType.Trapped, remainingTurns: 1 },
+      { type: StatusType.Trapped, remainingTurns: -1, sourceId: "caster", linkRadius: 2 },
+    ]) {
+      const { foe } = playMove("dragon-tail", { foe: { volatileStatuses: [trap] } });
+
+      expect(foe.position).toEqual({ x: 4, y: 2 });
+      expect(foe.volatileStatuses).toContainEqual(trap);
+    }
+  });
+
+  it("lets go of a target pushed out of the grip of Étreinte", () => {
+    const { foe } = playMove("dragon-tail", {
+      foe: {
+        volatileStatuses: [
+          {
+            type: StatusType.Trapped,
+            remainingTurns: 4,
+            sourceId: "caster",
+            damagePerTurn: 1 / 8,
+          },
+        ],
+      },
+    });
+    expect(foe.volatileStatuses).toEqual([]);
+  });
 });

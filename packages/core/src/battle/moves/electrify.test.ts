@@ -42,12 +42,22 @@ describe("Électrisation (electrify)", () => {
     expect(isElectrified(battle.foe)).toBe(false);
   });
 
-  it("has the last word over Normalise, whose bonus is lost", () => {
+  it("has the last word over Normalise, whose bonus stays", () => {
     const estimate = (caster: Partial<PokemonInstance>) =>
       setupMove("flamethrower", { caster }).engine.estimateDamage("caster", "flamethrower", "foe");
 
     expect(estimate(electrified)?.resolvedMoveType).toBe(PokemonType.Electric);
-    expect(estimate({ ...electrified, abilityId: "normalize" })).toEqual(estimate(electrified));
+    const both = estimate({ ...electrified, abilityId: "normalize" });
+    expect(both?.resolvedMoveType).toBe(PokemonType.Electric);
+    expect(both?.max).toBeGreaterThan((estimate(electrified)?.max ?? 0) * 1.1);
+
+    const { engine } = setupMove("flamethrower", {
+      caster: { ...electrified, abilityId: "normalize" },
+    });
+    expect(engine.previewCasterMoveContext("caster", "flamethrower")).toMatchObject({
+      resolvedMove: { power: 108, type: PokemonType.Electric },
+      causes: [{ kind: "ability", abilityId: "normalize" }],
+    });
   });
 
   it("has the last word over the weather on Ball'Météo", () => {

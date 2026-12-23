@@ -42,8 +42,8 @@ describe("mystical-power", () => {
     expect(damageTo(fire(4).result.events, "foe")).toBe(0);
   });
 
-  it("raises the caster's Special Attack by 1, always", () => {
-    const { state } = fire(1, 0.99);
+  it("raises the caster's Special Attack by 1 when it lands", () => {
+    const { state } = fire(1, 0.89);
     expect(state.pokemon.get("attacker")?.statStages[StatName.SpAttack]).toBe(1);
   });
 });
