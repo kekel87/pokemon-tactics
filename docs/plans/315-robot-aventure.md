@@ -1,6 +1,6 @@
 # Plan 315 : un robot joue toute l'Aventure de Kanto
 
-**Statut : en cours** · Branche `aventure-robot`, partie d'`aventure-lots` · TACHE-45
+**Statut : dev fini, 9 parties jouées, recette à faire** · Branche `aventure-robot`, partie d'`aventure-lots` · TACHE-45
 
 ## Ce que la commande affiche
 
@@ -10,7 +10,7 @@
 - une ligne par étape de la trame : combats de dresseurs, sauvages, d'entraînement, captures, défaites, niveaux de
   l'équipe, argent, combat le plus long ;
 - contre qui elle a perdu, et combien de fois ;
-- ce qui n'a jamais été donné ni croisé : badges, objets clés, dons, légendaires, dresseurs ;
+- ce qui n'a jamais été donné ni croisé : badges, objets clés, objets ni vendus ni donnés, dons, légendaires, dresseurs ;
 - les constats : combat sans fin, action refusée à l'IA, sauvegarde qui se relit autrement, PV, argent ou capacités
   impossibles, texte vide, erreur en console.
 
@@ -50,3 +50,22 @@ adversaire, à 4 passages au même point sans changement, ou à la limite de com
 - Pas couverts : l'écran lui-même (clics, menus, animations), le placement à la main, la reprise d'un combat coupé, le
   PC, les revanches d'après la Ligue, l'import et l'export de fichier.
 - `scripts/adventure-robot.ts` n'est qu'un lanceur : le reste est typé avec le paquet `app`.
+
+## Résultats du 2026-12-23
+
+3 starters, graines 1 à 3 : 9 parties sur 9 vont jusqu'à Mewtwo, en 315 à 452 combats. Rien dans « jamais donné ni
+croisé », aucune action refusée, aucune erreur, aucune sauvegarde relue autrement.
+
+**Corrigé** : Fillette Crissy (niveau 31) barrait la Route 4 avant Azuria ; elle est à la Caverne Azurée, sur la berge
+qu'on n'atteint qu'avec Surf dans Rouge Feu.
+
+**Laissé** : un trajet s'arrête au verrou alors qu'un détour est ouvert (`.claude/deferred-findings.md`).
+
+**Équilibrage, à trancher** :
+
+- Topdresseur Alexa (Route Victoire) : 3 parties sur 9 ont un combat de 1000 tours contre sa Leveinard. Rejoué avec une
+  sonde (Carapuce, graine 1) : après Lilliput, Tortank rate 61 attaques sur 83, et E-Coque rend les 921 PV perdus.
+- La Ligue demande le plus d'entraînement : 28 à 159 combats, équipe de 49-60 à 63-83. Peter bat le robot dans
+  9 parties sur 9, 19 fois en tout.
+- L'argent s'accumule : 79 000 à 106 000 avant la Ligue quand aucun entraînement ne précède le Badge Terre.
+- La Ligue peut se quitter entre deux combats pour se soigner, sans perdre sa progression ; le robot en profite.
