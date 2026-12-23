@@ -3,6 +3,7 @@ import { ActionKind } from "../enums/action-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
+import { TerrainType } from "../enums/terrain-type";
 import { CASTER_TILE, setupMove } from "../testing";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -133,6 +134,22 @@ it("an ally still shields from a wall when a body lies in between", () => {
   });
 
   expect(landing).toEqual(at(0));
+  expect(types).not.toContain("wall_impact_dealt");
+});
+
+it.each([
+  ["stops before a low obstacle", "machop", 1],
+  ["flies over a low obstacle", "pidgeot", 3],
+])("a dash %s", (_label, definitionId, end) => {
+  const change = (state: BattleState): void => {
+    const tile = state.grid[CASTER_TILE.y]?.[2];
+    if (tile) {
+      tile.terrain = TerrainType.Obstacle;
+    }
+  };
+  const { landing, types } = dash({ foe: 5, caster: { definitionId }, change });
+
+  expect(landing).toEqual(at(end));
   expect(types).not.toContain("wall_impact_dealt");
 });
 

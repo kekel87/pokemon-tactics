@@ -14,6 +14,7 @@ import { MockBattle } from "./mock-battle";
 import { MockPokemon } from "./mock-pokemon";
 
 const GRID_SIZE = 7;
+const MON_COUNT = 6;
 /** Keeps the dice of the battle apart from the ones that drew its teams. */
 const ENGINE_SEED_OFFSET = 1_000_000;
 
@@ -29,24 +30,29 @@ function pickFrom<T>(list: readonly T[], random: RandomFn): T {
 }
 
 /**
- * Three against three, everything drawn from `seed`: species, talents, items, moves and reliefs.
- * The same seed always builds the same battle. `signatureMoves`: one of them goes to every mon.
+ * Six mons split evenly between `camps` (three against three by default), everything drawn from
+ * `seed`: species, talents, items, moves and reliefs. The same seed always builds the same battle.
+ * `signatureMoves`: one of them goes to every mon.
  */
-export function buildRandomBattle(seed: number, signatureMoves: readonly string[] = []) {
+export function buildRandomBattle(
+  seed: number,
+  signatureMoves: readonly string[] = [],
+  camps: 2 | 3 | 6 = 2,
+) {
   const random = createPrng(seed);
   const pick = <T>(list: readonly T[]): T => pickFrom(list, random);
-  const team = Array.from({ length: 6 }, (_, index) => {
+  const team = Array.from({ length: MON_COUNT }, (_, index) => {
     const maxHp = 60 + Math.floor(random() * 300);
-    const isFirstTeam = index < 3;
+    const camp = Math.floor((index * camps) / MON_COUNT);
     const moveIds = Array.from({ length: 4 }, () => pick(data.moves).id);
     return MockPokemon.fresh(MockPokemon.base, {
       id: `mon-${index}`,
-      playerId: isFirstTeam ? PlayerId.Player1 : PlayerId.Player2,
+      playerId: Object.values(PlayerId)[camp],
       definitionId: pick(data.pokemon).id,
       abilityId: pick(abilityHandlers).id,
       heldItemId: pick(Object.values(HeldItemId)),
       gender: pick(Object.values(PokemonGender)),
-      position: { x: 1 + (index % 3) * 2, y: isFirstTeam ? 2 : 4 },
+      position: { x: 1 + (index % 3) * 2, y: index < 3 ? 2 : 4 },
       currentHp: maxHp,
       maxHp,
       moveIds: signatureMoves.length === 0 ? moveIds : [pick(signatureMoves), ...moveIds.slice(1)],

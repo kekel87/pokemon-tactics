@@ -6,6 +6,7 @@ import {
 } from "../battle/height-modifier";
 import { PokemonType } from "../enums/pokemon-type";
 import { TargetingKind } from "../enums/targeting-kind";
+import { TerrainType } from "../enums/terrain-type";
 import type { MoveFlags } from "../types/move-flags";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -408,8 +409,10 @@ function runDash(
       break;
     }
     const heightDiff = getTileHeight(grid, position) - getTileHeight(grid, previous);
-    if (heightDiff > 0.5 && traversal.isFlying !== true) {
-      wallHeightDiff = isBehindAlly ? 0 : heightDiff;
+    const isObstacle = grid.getTile(position)?.terrain === TerrainType.Obstacle;
+    if ((heightDiff > 0.5 || isObstacle) && traversal.isFlying !== true) {
+      // An obstacle no higher than the ground stops the dash without hurting.
+      wallHeightDiff = isBehindAlly || heightDiff <= 0.5 ? 0 : heightDiff;
       break;
     }
     if (isBarrier(position) && !isBarrier(previous)) {

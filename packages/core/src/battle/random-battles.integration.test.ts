@@ -12,6 +12,9 @@ import { createPrng } from "../utils/prng";
  * seed: replay it alone by reducing `SEEDS` to it.
  */
 const SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
+const CASES = ([2, 3, 6] as const).flatMap((camps) =>
+  SEEDS.slice(0, camps === 2 ? undefined : 30).map((seed) => [camps, seed] as const),
+);
 const MAX_ACTIONS = 600;
 
 afterEach(() => {
@@ -124,10 +127,10 @@ function silentChanges(
 }
 
 describe("random battles", () => {
-  it.each(SEEDS)(
-    "holds together from start to finish (seed %i)",
-    (seed) => {
-      const { engine, state, moveRegistry } = buildRandomBattle(seed);
+  it.each(CASES)(
+    "holds together from start to finish (%i camps, seed %i)",
+    (camps, seed) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed, [], camps);
       const random = createPrng(seed);
       vi.spyOn(Math, "random").mockImplementation(random);
 
