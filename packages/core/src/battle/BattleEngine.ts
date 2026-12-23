@@ -92,7 +92,7 @@ import {
   getAttackOrigin,
   isShieldedFrom,
 } from "./defense-check";
-import { disposableCopy } from "./disposable-copy";
+import { disposableCopy, disposableState } from "./disposable-copy";
 import {
   decrementDistortionTimer,
   invertedDistortionSpeed,
@@ -135,6 +135,7 @@ import {
   postFieldTerrain,
   resolveEffectiveTargeting,
 } from "./field-terrain-system";
+import { firstHitShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
@@ -149,7 +150,7 @@ import {
   fieldTerrainDecrementHandler,
 } from "./handlers/field-terrain-tick-handler";
 import { finalGambitDamage } from "./handlers/handle-final-gambit";
-import { isImmuneToStatusByType } from "./handlers/handle-status";
+import { corrodesTypeImmunity, isImmuneToStatusByType } from "./handlers/handle-status";
 import { hotTickHandler } from "./handlers/hot-tick-handler";
 import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handler";
 import { magnetRiseTickHandler } from "./handlers/magnet-rise-tick-handler";
@@ -215,6 +216,7 @@ import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
+import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
@@ -237,7 +239,7 @@ interface MovementProfile {
   immuneTerrains: ReadonlySet<TerrainType>;
 }
 
-/** Normalise (normalize): power bonus of a damaging move turned Normal-type. */
+/** Normalise, Peau Gelée, Peau Féérique: power bonus of a damaging move whose type they change. */
 const ABILITY_TYPE_POWER_MULTIPLIER = 1.2;
 
 const UNKNOWN_MON_PROFILE: MovementProfile = {
@@ -588,8 +590,14 @@ export class BattleEngine {
     const attackOrigin = getAttackOrigin(attacker, move, impact, defender);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
-    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => ({
-      ...estimateDamage(
+    // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands in front of them.
+    const throughShell = (damage: number, target: PokemonInstance): number =>
+      shouldSubstituteBlock(attacker, target, move)
+        ? damage
+        : (firstHitShell(this.abilityRegistry ?? undefined, target, attacker, move, damage)
+            ?.damage ?? damage);
+    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => {
+      const estimate = estimateDamage(
         striker,
         target,
         { ...move, power },
@@ -615,18 +623,26 @@ export class BattleEngine {
           // bounds the same way or it under/over-reports whenever either is up.
           postRollMultipliers: damageContext.postRollMultipliers,
         },
-      ),
-      facingModifier: facingMod,
-    });
+      );
+      return {
+        ...estimate,
+        min: throughShell(estimate.min, target),
+        max: throughShell(estimate.max, target),
+        likely: throughShell(estimate.likely, target),
+        facingModifier: facingMod,
+      };
+    };
     const powers = hitPowerRange(move, striker, this.state, this.alwaysLandsMaxHits(striker));
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
     if (powers.worst.length === 1 && powers.best.length === 1) {
       return first;
     }
-    // From the second hit on: Multiécaille is off, a resist berry is eaten.
+    // From the second hit on: Multiécaille is off, a resist berry is eaten, the disguise is broken.
     const wounded = {
       ...defender,
+      disguiseBroken: true,
+      iceFaceBroken: true,
       currentHp: Math.max(1, defender.currentHp - 1),
       heldItemId: defenderItem?.isBerry === true ? undefined : defender.heldItemId,
     };
@@ -1447,7 +1463,8 @@ export class BattleEngine {
     if (
       shouldSubstituteBlock(attacker, target, move) ||
       this.shrugsOffPowder(attacker, target, move, types) ||
-      isImmuneToStatusByType(types, status) ||
+      (isImmuneToStatusByType(types, status) &&
+        !corrodesTypeImmunity(abilities, attacker, status)) ||
       (isSeed && types.includes(PokemonType.Grass)) ||
       (status === StatusType.Frozen && shouldBlockFreezeInSun(weather)) ||
       ((isMajor || status === StatusType.Confused) &&
@@ -1457,7 +1474,8 @@ export class BattleEngine {
       (status === StatusType.Telekinesis && isEffectivelyGrounded(this.state, target)) ||
       (status === StatusType.Trapped &&
         effectiveHeldItem(this.state, target, this.itemRegistry)?.immuneToTrapping === true) ||
-      isProtectedFromStatus(this.state, attacker, target, status).protected
+      isProtectedFromStatus(this.state, attacker, target, status).protected ||
+      statusVeilBlock(this.state, target, status, attacker) !== undefined
     ) {
       return false;
     }
@@ -1531,7 +1549,9 @@ export class BattleEngine {
         abilityRegistry,
         itemRegistry: this.itemRegistry ?? undefined,
         target: disposableCopy(target),
-        source: attacker,
+        targetTypes: this.effectiveTypesOf(target),
+        // Armure Miroir sends the drop back: onto a copy, nothing has been played yet.
+        source: disposableCopy(attacker),
         stat,
         stages: scaled,
       }).blocked
@@ -1599,11 +1619,16 @@ export class BattleEngine {
     );
   }
 
-  /** Pare-Effet on every move, Gant de Boxe on punches: touching the target sets nothing off. */
+  /**
+   * Longue Portée and Pare-Effet on every move, Gant de Boxe on punches: touching the target sets
+   * nothing off.
+   */
   private mutesContact(attacker: PokemonInstance, move: MoveDefinition): boolean {
     const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
     return (
-      item?.protectsFromContactEffects === true || item?.nullifiesContactForMove?.(move) === true
+      this.abilityRegistry?.getForPokemon(attacker)?.movesAvoidContact === true ||
+      item?.protectsFromContactEffects === true ||
+      item?.nullifiesContactForMove?.(move) === true
     );
   }
 
@@ -1624,14 +1649,19 @@ export class BattleEngine {
     }
     const striker = disposableCopy(attacker);
     const victim = disposableCopy(target);
+    const abilityRegistry = this.abilityRegistry ?? undefined;
     ability.onAfterDamageReceived({
       self: victim,
       attacker: striker,
       move,
       damageDealt: 1,
+      hpLost: 1,
+      abilityRegistry,
+      itemRegistry: this.itemRegistry ?? undefined,
+      typesOf: (pokemon) => this.effectiveTypesOf(pokemon),
       wasAtMaxHp: false,
       isCrit: false,
-      state: this.state,
+      state: disposableState(this.state, [striker, victim]),
       selfTypes: this.effectiveTypesOf(target),
       attackerTypes: this.effectiveTypesOf(attacker),
       random: () => 0,
@@ -2304,8 +2334,6 @@ export class BattleEngine {
     // Frontière de résolution (plan 191) : le verdict de fin, resté révisable pendant toute la
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
     // brancher — et les `handleKo` des effets de fin de tour vivent dans son arbre d'appel.
-    result.events.push(...cheekPouchHeals(this.state, result.events, this.itemRegistry));
-    result.events.push(...soulHeartBoosts(this.state, result.events));
     this.finalizeEliminations(result.events);
     this.finalizeBattleEnd(result.events);
     // Le drapeau est propre à une résolution : sans cette remise à zéro, un move à auto-K.O. rendrait
@@ -2392,7 +2420,7 @@ export class BattleEngine {
       };
       this.emit(koEvent);
       events.push(koEvent);
-      this.handleKo(pokemon.id, events);
+      this.handleKo(pokemon.id, events, true);
     }
 
     // Même garde-fou que l'auto-K.O. d'une action : le joueur suivant ne doit jamais hériter d'un
@@ -2681,7 +2709,10 @@ export class BattleEngine {
     // After the weather: Météo and Don Floral pick their form from it.
     for (const pokemon of this.state.pokemon.values()) {
       const ability = this.abilityRegistry.getForPokemon(pokemon);
-      if (ability?.onAuraCheck) {
+      if (!ability) {
+        continue;
+      }
+      if (ability.onAuraCheck) {
         this.startupEvents.push(...ability.onAuraCheck(this.auraCheckContext(pokemon)));
       }
       if (ability.terrainAutoSetter !== undefined && pokemon.currentHp > 0) {
@@ -3478,7 +3509,7 @@ export class BattleEngine {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
 
-    const effectEvents =
+    const effectEvents = this.withCheekPouch(
       // A dash can knock out its own user (wall, fall, hazard) before it reaches anyone.
       dampFizzled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
         ? []
@@ -3500,7 +3531,8 @@ export class BattleEngine {
             statusRules: this.statusRules,
             abilityRegistry: this.abilityRegistry ?? undefined,
             itemRegistry: this.itemRegistry ?? undefined,
-          });
+          }),
+    );
 
     // Écho (echoed-voice): the damage above was worked out at this very step.
     if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
@@ -4947,11 +4979,9 @@ export class BattleEngine {
     const berryBlocked = item?.isBerry === true && areBerriesSuppressed(this.state, activePokemon);
     if (item?.onEndTurn && !berryBlocked) {
       const selfTypes = this.effectiveTypesOf(activePokemon);
-      const itemEvents = item.onEndTurn({
-        pokemon: activePokemon,
-        state: this.state,
-        selfTypes,
-      });
+      const itemEvents = this.withCheekPouch(
+        item.onEndTurn({ pokemon: activePokemon, state: this.state, selfTypes }),
+      );
       for (const event of itemEvents) {
         this.emit(event);
         events.push(event);
@@ -5160,6 +5190,11 @@ export class BattleEngine {
     }
   }
 
+  /** Bajoues (cheek-pouch): the berries eaten in these events also heal their eater, told right after. */
+  private withCheekPouch(events: BattleEvent[]): BattleEvent[] {
+    return [...events, ...cheekPouchHeals(this.state, events, this.itemRegistry)];
+  }
+
   private missedMoveItemReaction(pokemon: PokemonInstance): BattleEvent[] {
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry ?? undefined);
     if (item?.onMoveMissed === undefined) {
@@ -5175,7 +5210,7 @@ export class BattleEngine {
     return result.events;
   }
 
-  private handleKo(pokemonId: string, events: BattleEvent[]): void {
+  private handleKo(pokemonId: string, events: BattleEvent[], isForfeit = false): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
       return;
@@ -5331,6 +5366,13 @@ export class BattleEngine {
     };
     this.emit(eliminatedEvent);
     events.push(eliminatedEvent);
+
+    if (!isForfeit) {
+      for (const event of soulHeartBoosts(this.state, pokemonId)) {
+        this.emit(event);
+        events.push(event);
+      }
+    }
 
     this.checkVictory();
   }
@@ -5932,7 +5974,7 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     });
-    for (const event of borrowed) {
+    for (const event of this.withCheekPouch(borrowed)) {
       this.emit(event);
       events.push(event);
       if (event.type === BattleEventType.PokemonKo) {
@@ -5975,7 +6017,7 @@ export class BattleEngine {
         },
         { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: item.id },
       ];
-      for (const event of custapEvents) {
+      for (const event of this.withCheekPouch(custapEvents)) {
         this.emit(event);
         events.push(event);
       }
@@ -6011,8 +6053,10 @@ export class BattleEngine {
         pokemonId: pokemon.id,
         itemId: item.id,
       };
-      this.emit(consumed);
-      events.push(consumed);
+      for (const event of this.withCheekPouch([consumed])) {
+        this.emit(event);
+        events.push(event);
+      }
     }
 
     // Dépit (spite): consume the one-shot CT tax on this mon's next completed action.

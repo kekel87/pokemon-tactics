@@ -88,6 +88,7 @@ export {
   postFieldTerrain,
 } from "./battle/field-terrain-system";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
+export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
@@ -130,6 +131,7 @@ export {
   checksumOf,
 } from "./battle/state-checksum";
 export { hasSubstitute } from "./battle/substitute-system";
+export { summonWeather } from "./battle/summon-weather";
 export {
   setTailwind,
   TAILWIND_DEFAULT_DURATION,

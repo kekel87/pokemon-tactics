@@ -9,7 +9,9 @@ import { StatusType as StatusTypeEnum } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { ProtectionReason } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
+import type { PokemonInstance } from "../../types/pokemon-instance";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../../types/status-rules";
+import type { AbilityHandlerRegistry } from "../ability-handler-registry";
 import { resolveDefensiveAbility } from "../ability-suppression";
 import { isProtectedFromStatus } from "../aura-system";
 import { effectConditionHolds } from "../condition-eval";
@@ -67,6 +69,18 @@ export function isImmuneToStatusByType(
   return targetTypes.some((type) => immuneTypes.includes(type));
 }
 
+/** Corrosion: the holder poisons Poison- and Steel-type Pokémon too. */
+export function corrodesTypeImmunity(
+  abilityRegistry: AbilityHandlerRegistry | undefined,
+  attacker: PokemonInstance,
+  status: StatusType,
+): boolean {
+  return (
+    (status === StatusTypeEnum.Poisoned || status === StatusTypeEnum.BadlyPoisoned) &&
+    abilityRegistry?.getForPokemon(attacker)?.poisonsAnyType === true
+  );
+}
+
 export function handleStatus(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Status }>;
@@ -120,11 +134,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       continue;
     }
 
-    // Corrosion: the holder poisons Poison- and Steel-type Pokémon too.
-    const corrodes =
-      (status === StatusTypeEnum.Poisoned || status === StatusTypeEnum.BadlyPoisoned) &&
-      context.abilityRegistry?.getForPokemon(context.attacker)?.poisonsAnyType === true;
-    if (!corrodes && isImmuneToStatusByType(targetTypes, status)) {
+    if (
+      isImmuneToStatusByType(targetTypes, status) &&
+      !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status)
+    ) {
       events.push({
         type: BattleEventType.StatusImmune,
         targetId: target.id,

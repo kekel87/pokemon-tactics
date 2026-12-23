@@ -1,7 +1,6 @@
 import type { BattleEvent, HeldItemHandler, PokemonInstance } from "@pokemon-tactic/core";
 import {
   applyStageWrite,
-  applyStatStage,
   BattleEventType,
   Category,
   consumeHeldItem,
@@ -426,24 +425,19 @@ function categoryReactionBerry(
     id,
     isBerry: true,
     // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
-    onEaten: (eater) => {
-      const applied = raiseStatStage(eater, stat);
-      return applied === 0
-        ? []
-        : [{ type: BattleEventType.StatChanged, targetId: eater.id, stat, stages: applied }];
-    },
+    onEaten: (eater) => raiseHolderStat(eater, stat),
     onAfterDamageReceived: ({ target, move, damageDealt }) => {
       if (damageDealt <= 0 || move.category !== category || target.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
-      const applied = raiseStatStage(target, stat);
-      if (applied === 0) {
+      const raised = raiseHolderStat(target, stat);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(target, id),
-          { type: BattleEventType.StatChanged, targetId: target.id, stat, stages: applied },
+          ...raised,
           { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: id },
         ],
         consumeItem: true,
@@ -1561,14 +1555,14 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.AdrenalineOrb,
     onIntimidated: (pokemon) => {
-      const raised = applyStatStage(pokemon, StatName.Speed, 1);
-      if (raised.actualChange === 0) {
+      const raised = raiseHolderStat(pokemon, StatName.Speed);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(pokemon, HeldItemId.AdrenalineOrb),
-          ...raised.events,
+          ...raised,
           {
             type: BattleEventType.HeldItemConsumed,
             pokemonId: pokemon.id,
@@ -1584,14 +1578,14 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.BlunderPolicy,
     onMoveMissed: (pokemon) => {
-      const raised = applyStatStage(pokemon, StatName.Speed, 2);
-      if (raised.actualChange === 0) {
+      const raised = raiseHolderStat(pokemon, StatName.Speed, 2);
+      if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
       return {
         events: [
           emitItemActivated(pokemon, HeldItemId.BlunderPolicy),
-          ...raised.events,
+          ...raised,
           {
             type: BattleEventType.HeldItemConsumed,
             pokemonId: pokemon.id,
