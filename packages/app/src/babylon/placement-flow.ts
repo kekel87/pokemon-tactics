@@ -1013,7 +1013,10 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
         // `Échap` défait d'abord ; quand il n'a rien à défaire il ouvre le menu (plan 189), exactement
         // comme `orchestrator.onEscape() || combatMenu.open()` en combat. Le chaînage est ICI et pas
         // dans le routeur : c'est le consommateur qui sait ce qu'il avait à annuler.
-        return undoLastPlacement() || (openCombatMenu?.() ?? false);
+        // Une orientation ouverte à la souris sans quitter le roster passe avant, comme au plateau.
+        return (
+          combat.cancelDirectionPicker() || undoLastPlacement() || (openCombatMenu?.() ?? false)
+        );
       },
     },
     board: {
