@@ -27,6 +27,7 @@ export type {
   PlayablePokemonEntry,
 } from "./playable/playable-pokemon-entry";
 export { strongestMoveId } from "./reveal/strongest-move";
+export { getBattleAbility } from "./team/battle-ability";
 export type {
   CatalogAbility,
   CatalogItem,
