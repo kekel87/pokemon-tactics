@@ -1,5 +1,10 @@
 import { type HeldItemId, Nature, PokemonGender, type TeamSlot } from "@pokemon-tactic/core";
-import { getTypeName } from "@pokemon-tactic/data";
+import {
+  getBattleAbility,
+  getPokemonAbilities,
+  getTypeName,
+  resolveHeldItemForm,
+} from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import type { TranslationKey } from "../../i18n";
 import { getLanguage, t } from "../../i18n";
@@ -269,7 +274,10 @@ export class EditLeftPanel {
     return wrapper;
   }
 
+  /** The abilities of the form the held item imposes, as in battle: the slot keeps the team's choice. */
   private renderAbilitySection(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement {
+    const abilityIds = getPokemonAbilities(resolveHeldItemForm(pokemon.id, slot.heldItemId)).all;
+    const battleAbility = getBattleAbility(pokemon.id, slot.heldItemId, slot.ability);
     const section = document.createElement("div");
     section.className = "tb-edit-section";
     const title = document.createElement("div");
@@ -279,7 +287,7 @@ export class EditLeftPanel {
     section.appendChild(title);
     const group = document.createElement("div");
     group.className = "tb-radio-group";
-    for (const abilityId of pokemon.abilities.all) {
+    for (const abilityId of abilityIds) {
       const info = getAbilityInfo(abilityId);
       const option = document.createElement("label");
       option.className = "tb-radio-option";
@@ -297,7 +305,7 @@ export class EditLeftPanel {
       input.type = "radio";
       input.name = `ability-${pokemon.id}`;
       input.value = abilityId;
-      input.checked = slot.ability === abilityId;
+      input.checked = battleAbility === abilityId;
       input.addEventListener("change", () => this.callbacks.onAbilityChange(abilityId));
       option.appendChild(input);
       const span = document.createElement("span");
@@ -305,16 +313,16 @@ export class EditLeftPanel {
       option.appendChild(span);
       group.appendChild(option);
     }
-    if (pokemon.abilities.all.length === 0) {
+    if (abilityIds.length === 0) {
       const placeholder = document.createElement("div");
       placeholder.className = "tb-ability-placeholder";
-      placeholder.textContent = slot.ability;
+      placeholder.textContent = battleAbility;
       group.appendChild(placeholder);
     }
     section.appendChild(group);
     appendDescription(
       section,
-      getAbilityInfo(slot.ability)?.shortDescription,
+      getAbilityInfo(battleAbility)?.shortDescription,
       "pokemon-edit-ability-description",
     );
     return section;
