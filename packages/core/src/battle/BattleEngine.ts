@@ -1197,15 +1197,7 @@ export class BattleEngine {
     const weather = this.getEffectiveWeather();
     if (
       shouldSubstituteBlock(attacker, target, move) ||
-      isImmuneToPowderMove(
-        this.state,
-        copy,
-        move,
-        types,
-        attacker,
-        abilities,
-        this.itemRegistry ?? undefined,
-      ) ||
+      this.shrugsOffPowder(attacker, target, move, types) ||
       isImmuneToStatusByType(types, status) ||
       (isSeed && types.includes(PokemonType.Grass)) ||
       (status === StatusType.Frozen && shouldBlockFreezeInSun(weather)) ||
@@ -1230,6 +1222,23 @@ export class BattleEngine {
     );
   }
 
+  private shrugsOffPowder(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    types: PokemonType[],
+  ): boolean {
+    return isImmuneToPowderMove(
+      this.state,
+      disposableCopy(target),
+      move,
+      types,
+      attacker,
+      this.abilityRegistry ?? undefined,
+      this.itemRegistry ?? undefined,
+    );
+  }
+
   /** True for Écran Poudre and Cape Obscure: the added effects of attacks don't reach the target. */
   blocksSecondaryEffects(attacker: PokemonInstance, target: PokemonInstance): boolean {
     return (
@@ -1246,12 +1255,19 @@ export class BattleEngine {
     move: MoveDefinition,
     stat: StatName,
     stages: number,
+    readsTypes: boolean,
   ): boolean {
     const abilityRegistry = this.abilityRegistry ?? undefined;
     const scaled = abilityScaledStages(abilityRegistry, target, attacker, stages);
     return (
       scaled < 0 &&
       !shouldSubstituteBlock(attacker, target, move) &&
+      !this.shrugsOffPowder(
+        attacker,
+        target,
+        move,
+        readsTypes ? this.effectiveTypesOf(target) : [],
+      ) &&
       !resolveOpponentStatDropBlock({
         state: this.state,
         abilityRegistry,

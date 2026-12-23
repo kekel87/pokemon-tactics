@@ -570,7 +570,7 @@ describe("scoreAction — grouped AI pass (plan 160)", () => {
 
   it("Tout ou Rien scores positively when it secures a KO", () => {
     expect(
-      scoreMoveOn("final-gambit", { currentHp: 200, maxHp: 200 }, { currentHp: 30, maxHp: 100 }),
+      scoreMoveOn("final-gambit", { currentHp: 40, maxHp: 200 }, { currentHp: 30, maxHp: 100 }),
     ).toBeGreaterThan(0);
   });
 

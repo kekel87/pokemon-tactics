@@ -15,6 +15,7 @@ import { FIELD_GLOBAL_RADIUS, isInFieldGlobalZone } from "../battle/field-global
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
+import { healByTargetStatAmount } from "../battle/handlers/handle-heal-by-target-stat";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
@@ -824,6 +825,14 @@ function scoreUseMove(
         score += statusOdds * weights.statChanges;
       }
     }
+  }
+
+  // Vole-Force : le soin compte même quand la baisse d'Attaque ne prend pas.
+  const siphon = move.effects.find((effect) => effect.kind === EffectKind.HealByTargetStat);
+  const [siphoned] = targetsHit;
+  if (siphon !== undefined && siphoned !== undefined && !isHealBlocked(currentPokemon)) {
+    const healed = healByTargetStatAmount(currentPokemon, siphoned, siphon.stat);
+    score += landing * (healed / currentPokemon.maxHp) * weights.killPotential * 0.9;
   }
 
   const onlyHinders = hasStatus || hasEnemyDebuff || isDisableApplication || isEncoreApplication;
@@ -1998,7 +2007,8 @@ function canTakeHold(
     );
   }
   return (
-    !isEnemyDrop(effect) || engine.canLowerStat(caster, target, move, effect.stat, effect.stages)
+    !isEnemyDrop(effect) ||
+    engine.canLowerStat(caster, target, move, effect.stat, effect.stages, capabilities.readsDamage)
   );
 }
 
@@ -2102,17 +2112,23 @@ function findAt(list: readonly PokemonInstance[], position: Position): PokemonIn
   return list.find((mon) => mon.position.x === position.x && mon.position.y === position.y);
 }
 
-/** True if the caster is the last of its team and some enemy outlives its sacrifice. */
-function losesByFainting(
+/** How the battle ends if the caster, last of its team, faints: undefined while a teammate stands. */
+function endByFainting(
   caster: PokemonInstance,
   knockedOut: number,
   engine: BattleEngine,
-): boolean {
+): "defeat" | "draw" | undefined {
   const others = [...engine.getGameState(caster.playerId).pokemon.values()].filter(
     (mon) => mon.id !== caster.id && mon.currentHp > 0,
   );
-  return !others.some((mon) => mon.playerId === caster.playerId) && knockedOut < others.length;
+  if (others.some((mon) => mon.playerId === caster.playerId)) {
+    return undefined;
+  }
+  return knockedOut < others.length ? "defeat" : "draw";
 }
+
+/** A draw beats losing, never a plain K.O. that would win. */
+const DRAW_WORTH = 0.5;
 
 /** Coût de sacrifice d'un self-KO : proportionnel à la valeur du lanceur, annulé s'il mourait de toute façon. */
 function sacrificeCost(
@@ -2446,14 +2462,15 @@ function scoreFinalGambit(
     return -1;
   }
   const predicted = Math.floor(caster.currentHp * effectiveness);
-  if (losesByFainting(caster, predicted >= target.currentHp ? 1 : 0, engine)) {
+  const end = endByFainting(caster, predicted >= target.currentHp ? 1 : 0, engine);
+  if (end === "defeat") {
     return -weights.killPotential;
   }
   const cost = sacrificeCost(caster, enemies, engine, weights);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
   const value =
     predicted >= target.currentHp
-      ? weights.killPotential * threatMult
+      ? weights.killPotential * (end === "draw" ? DRAW_WORTH : threatMult)
       : (predicted / target.maxHp) * weights.killPotential * 0.5;
   // A miss spares the caster.
   return expectedHitChance(caster, action.moveId, target, engine, capabilities) * (value - cost);
@@ -2506,7 +2523,7 @@ function scoreMemento(
   if (target.statStages[StatName.Attack] <= -6 && target.statStages[StatName.SpAttack] <= -6) {
     return -weights.killPotential;
   }
-  if (losesByFainting(caster, 0, engine)) {
+  if (endByFainting(caster, 0, engine) !== undefined) {
     return -weights.killPotential;
   }
   const threatFraction = bestEnemyDamageAgainst(target, caster, engine) / Math.max(1, caster.maxHp);
@@ -2561,17 +2578,25 @@ function scoreExplosion(
   const alliesHit = allies.filter(isAffected);
 
   const threat = highestThreatEnemy(enemies, caster, engine);
+  if (targetsHit.some((target) => knownAbilityId(target, capabilities) === "damp")) {
+    return -1;
+  }
   let koScore = 0;
   let koCount = 0;
+  let areKosCertain = true;
   for (const target of targetsHit) {
     const estimate = engine.estimateDamage(caster.id, move.id, target.id);
     if (
       estimate &&
       estimate.min >= target.currentHp &&
+      target.activeDefense === null &&
       !survivesLethalHit(target, capabilities, move)
     ) {
+      // The caster faints even when it misses.
+      const hitChance = engine.hitChance(caster, move.id, target);
+      areKosCertain &&= hitChance === 1;
       koCount += 1;
-      koScore += weights.killPotential * (threat?.id === target.id ? 1.5 : 1);
+      koScore += hitChance * weights.killPotential * (threat?.id === target.id ? 1.5 : 1);
     }
   }
   for (const ally of alliesHit) {
@@ -2580,10 +2605,12 @@ function scoreExplosion(
       return -weights.killPotential;
     }
   }
-  if (koCount === 0 || losesByFainting(caster, koCount, engine)) {
+  const end = endByFainting(caster, areKosCertain ? koCount : 0, engine);
+  if (koCount === 0 || end === "defeat") {
     return -weights.killPotential;
   }
-  return koScore - sacrificeCost(caster, enemies, engine, weights);
+  const value = end === "draw" ? weights.killPotential * DRAW_WORTH : koScore;
+  return value - sacrificeCost(caster, enemies, engine, weights);
 }
 
 /**

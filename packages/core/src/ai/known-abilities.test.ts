@@ -2,6 +2,7 @@ import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { postFieldTerrain } from "../battle/field-terrain-system";
 import { ActionKind } from "../enums/action-kind";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
@@ -94,7 +95,9 @@ describe("the AI and explosions", () => {
   it("isn't held back by a Télépathe ally", () => {
     const ally = { currentHp: 1, abilityId: "telepathy" };
 
-    expect(score("explosion", { foe: doomed, ally })).toBe(score("explosion", { foe: doomed }));
+    expect(score("explosion", { foe: doomed, ally })).toBe(
+      score("explosion", { foe: doomed, ally: { ...ally, position: { x: 0, y: 0 } } }),
+    );
   });
 });
 
@@ -449,5 +452,43 @@ describe("the AI and its last Pokémon", () => {
 
     expect(play(false)).toBeGreaterThan(0);
     expect(play(true)).toBeLessThan(0);
+  });
+
+  it.each([
+    ["dodges", { statStages: { ...MockPokemon.base.statStages, evasion: 6 } }],
+    ["is protected", { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } }],
+  ] satisfies [string, Partial<PokemonInstance>][])(
+    "refuses Explosion against a foe that %s",
+    (_label, foe) => {
+      const caster = { currentHp: 5 };
+
+      expect(score("explosion", { caster, foe: { ...dying, ...foe } })).toBeLessThan(0);
+    },
+  );
+
+  it.each(["explosion", "final-gambit"])("prefers a win to the draw of %s", (moveId) => {
+    const board = { caster: { currentHp: 5 }, foe: { ...dying, moveIds: ["earthquake"] } };
+
+    expect(score(moveId, board)).toBeGreaterThan(0);
+    expect(score(moveId, board)).toBeLessThan(score("tackle", board));
+  });
+
+  it("doesn't waste Explosion on Moiteur", () => {
+    expect(
+      score("explosion", {
+        caster: { currentHp: 5 },
+        foe: { ...dying, abilityId: "damp" },
+        ally: {},
+      }),
+    ).toBe(-1);
+  });
+});
+
+describe("the AI and Vole-Force", () => {
+  it("still heals with it when the Attack drop is blocked", () => {
+    const foe = { abilityId: "clear-body" };
+
+    expect(score("strength-sap", { caster: { currentHp: 50 }, foe })).toBeGreaterThan(0.4);
+    expect(score("strength-sap", { foe })).toBe(-1);
   });
 });

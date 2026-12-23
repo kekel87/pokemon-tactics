@@ -29,6 +29,6 @@ Statut : codé, recette à faire. Branche `couts-en-pv`, partie de `recul-et-bai
 
 - Sans Limite devrait aussi annuler le coût d'Orbe Vie quand il renforce l'attaque.
 - Explosion jouée par le dernier Pokémon.
-- Pied Voltige lancé dans un Abri : l'IA ne lit pas encore l'Abri (question TACHE-34).
+- Pied Voltige lancé dans un Abri : l'IA ne lit pas encore l'Abri en face.
 - La précision des capacités de statut (Hypnose, Spore) et des effets secondaires n'est pas comptée : fait au plan 291.
 - L'IA Moyenne et le panneau du joueur lisent tous deux l'effet d'une Poudre Claire pas encore révélée.

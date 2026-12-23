@@ -28,6 +28,15 @@ function effectiveStatValue(pokemon: PokemonInstance, stat: StatName): number {
   return getEffectiveStat(base, stage);
 }
 
+/** HP the caster would get back from the target's stat (Vole-Force), missing HP being the ceiling. */
+export function healByTargetStatAmount(
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  stat: StatName,
+): number {
+  return Math.min(caster.maxHp - caster.currentHp, effectiveStatValue(target, stat));
+}
+
 /**
  * Heals the caster by the target's effective stat value (stat stages included) — strength-sap
  * heals by the target's Attack. The accompanying Attack-drop is a separate StatChange effect.
@@ -43,7 +52,7 @@ export function handleHealByTargetStat(context: EffectContext): BattleEvent[] {
   if (isHealBlocked(caster)) {
     return [{ type: BattleEventType.HealPrevented, pokemonId: caster.id }];
   }
-  const healed = Math.min(caster.maxHp - caster.currentHp, effectiveStatValue(target, effect.stat));
+  const healed = healByTargetStatAmount(caster, target, effect.stat);
   if (healed <= 0) {
     return [];
   }

@@ -190,6 +190,7 @@ describe("canLowerStat agrees with the real move", () => {
       moveOf("leer"),
       StatName.Defense,
       -1,
+      true,
     );
     engine.submitAction(PlayerId.Player1, {
       kind: ActionKind.UseMove,
@@ -201,5 +202,25 @@ describe("canLowerStat agrees with the real move", () => {
     // Then both say the same
     expect(foeOf(state).statStages.defense < 0).toBe(expected);
     expect(announced).toBe(expected);
+  });
+
+  it("is false for Spore Coton on a Grass type", () => {
+    const { engine, state } = setupMove("cotton-spore", { foe: ofType(PokemonType.Grass) });
+    const caster = state.pokemon.get("caster");
+    if (!caster) {
+      throw new Error("no caster");
+    }
+    const ask = (readsTypes: boolean) =>
+      engine.canLowerStat(
+        caster,
+        foeOf(state),
+        moveOf("cotton-spore"),
+        StatName.Speed,
+        -2,
+        readsTypes,
+      );
+
+    expect(ask(true)).toBe(false);
+    expect(ask(false)).toBe(true);
   });
 });
