@@ -1,6 +1,7 @@
 import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
+import { canMoveHitSemiInvulnerable, NO_GUARD_ABILITY_ID } from "../battle/semi-invulnerable";
 import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
 import { surelyHitsTwice } from "../battle/surely-hits-twice";
 import { Category } from "../enums/category";
@@ -11,6 +12,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import type { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { knownAbilityId, knownHeldItemId } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
@@ -338,6 +340,24 @@ export function anyEnemyCanStrike(
   moveRegistry: Map<string, MoveDefinition>,
 ): boolean {
   return enemyStrikeExists(enemies, self, moveRegistry, undefined);
+}
+
+/** Un ennemi peut-il suivre un Pokémon caché : Séisme sous terre, Surf sous l'eau, Annule Garde partout ? */
+export function anyEnemyCanReachHidden(
+  enemies: readonly PokemonInstance[],
+  hiding: SemiInvulnerableState,
+  moveRegistry: Map<string, MoveDefinition>,
+  capabilities: AiCapabilities,
+): boolean {
+  return enemies.some(
+    (enemy) =>
+      enemy.currentHp > 0 &&
+      (knownAbilityId(enemy, capabilities) === NO_GUARD_ABILITY_ID ||
+        effectiveMoveIds(enemy).some((moveId) => {
+          const move = moveRegistry.get(moveId);
+          return move !== undefined && canMoveHitSemiInvulnerable(move, hiding);
+        })),
+  );
 }
 
 /** Idem `anyEnemyCanStrike` mais restreint aux moves PHYSIQUES (armement Carapiège). O(N×M). */

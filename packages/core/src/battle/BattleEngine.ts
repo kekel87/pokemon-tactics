@@ -243,7 +243,7 @@ const UNKNOWN_MON_PROFILE: MovementProfile = {
 };
 
 /** Saisie (snatch) reaches this far: the official one has no range. */
-const SNATCH_RADIUS = 3;
+export const SNATCH_RADIUS = 3;
 
 export class BattleEngine {
   private readonly state: BattleState;
@@ -936,7 +936,8 @@ export class BattleEngine {
   ): { struck: Position | null; isFatal: boolean } | null {
     const pokemon = this.state.pokemon.get(pokemonId);
     const move = this.moveRegistry.get(moveId);
-    if (!pokemon || !move || this.isWindingUp(pokemonId, moveId)) {
+    // Coud'Krâne aims at its own tile while it winds up: it goes nowhere yet.
+    if (!pokemon || !move || isSamePosition(aim, pokemon.position)) {
       return null;
     }
     const effectiveMove = this.resolveEffectiveMove(pokemon, move);
@@ -1240,7 +1241,7 @@ export class BattleEngine {
   /** Prescience, Verrouillage, the first turn of Lance-Soleil: nothing lands on the target yet. */
   private leavesTargetUntouched(attacker: PokemonInstance, move: MoveDefinition): boolean {
     return (
-      (move.twoTurnCharge === true && attacker.chargingMove === undefined) ||
+      this.isWindingUp(attacker.id, move.id) ||
       (!isOffensiveMove(move) &&
         move.effects.every(
           (effect) =>
@@ -1655,6 +1656,16 @@ export class BattleEngine {
     );
   }
 
+  /** Why a charged move fizzles as it strikes: Mitra-Poing was hit meanwhile, Carapiège was not. */
+  private brokenCharge(pokemon: PokemonInstance, move: MoveDefinition): MoveFailedReason | null {
+    if (move.chargeReaction === ChargeReaction.Focus && pokemon.focusInterrupted === true) {
+      return MoveFailedReason.Focus;
+    }
+    return move.chargeReaction === ChargeReaction.Shell && pokemon.shellTrapArmed !== true
+      ? MoveFailedReason.ShellTrap
+      : null;
+  }
+
   /** True when the move would fail whatever it aims at, for want of something its user lacks. */
   isBoundToFail(pokemonId: string, moveId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
@@ -1664,6 +1675,7 @@ export class BattleEngine {
       move !== undefined &&
       (!this.meetsUsageConditions(pokemon, this.resolveEffectiveMove(pokemon, move)) ||
         this.lacksStockpileFor(pokemon, move) ||
+        (pokemon.chargingMove !== undefined && this.brokenCharge(pokemon, move) !== null) ||
         // Protéen gives its holder the type just in time.
         !(this.hasRequiredType(pokemon, move) || this.isAboutToAdoptMoveType(pokemon)))
     );
@@ -3146,16 +3158,13 @@ export class BattleEngine {
     // a Carapiège that was never armed by a physical hit, fizzles on its strike turn (0 damage, CT
     // paid). Bec-Canon has no gate (it always fires; its burn was applied reactively at charge time).
     if (isFiringCharged && move.chargeReaction !== undefined) {
-      const focusLost =
-        move.chargeReaction === ChargeReaction.Focus && pokemon.focusInterrupted === true;
-      const trapUnarmed =
-        move.chargeReaction === ChargeReaction.Shell && pokemon.shellTrapArmed !== true;
-      if (focusLost || trapUnarmed) {
+      const brokenCharge = this.brokenCharge(pokemon, move);
+      if (brokenCharge !== null) {
         const failEvent: BattleEvent = {
           type: BattleEventType.MoveFailed,
           attackerId: pokemon.id,
           moveId,
-          reason: focusLost ? MoveFailedReason.Focus : MoveFailedReason.ShellTrap,
+          reason: brokenCharge,
         };
         this.emit(failEvent);
         events.push(failEvent);

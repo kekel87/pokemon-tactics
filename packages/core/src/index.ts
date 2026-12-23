@@ -29,7 +29,7 @@ export {
   postAura,
   removeAurasOfCaster,
 } from "./battle/aura-system";
-export { BattleEngine } from "./battle/BattleEngine";
+export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
 export {
   CT_TEMPO_MAX,
   CT_THRESHOLD,
