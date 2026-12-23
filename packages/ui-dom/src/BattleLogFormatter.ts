@@ -794,7 +794,10 @@ export function formatBattleEvent(
 
     case BattleEventType.BellyDrumUsed: {
       const name = context.getPokemonName(event.pokemonId);
-      const message = translate("battleLog.bellyDrumUsed", { hpLost: event.hpLost, name });
+      const message = translate(
+        event.stats.length === 1 ? "battleLog.bellyDrumUsed" : "battleLog.paidForStats",
+        { hpLost: event.hpLost, name },
+      );
       return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
     }
 

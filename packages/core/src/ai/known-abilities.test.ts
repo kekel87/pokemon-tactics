@@ -639,3 +639,21 @@ describe("the AI and a foe on its guard", () => {
     expect(score("explosion", { ...board, foe: { currentHp: 1, ...guard } })).toBeGreaterThan(0);
   });
 });
+
+describe("the AI and Caboche-Kaboum", () => {
+  const play = (situation: Parameters<typeof score>[1]) => score("mind-blown", situation);
+
+  it("plays it for a K.O., or on a foe its HP can afford", () => {
+    expect(play({ foe: { currentHp: 5 }, ally: { position: { x: 0, y: 5 } } })).toBeGreaterThan(0);
+  });
+
+  it("doesn't faint for a mere wound", () => {
+    const ally = { position: { x: 0, y: 5 } };
+    expect(play({ caster: { currentHp: 200 }, ally })).toBeLessThan(0);
+    expect(play({ caster: { currentHp: 200, abilityId: "magic-guard" }, ally })).toBeGreaterThan(0);
+  });
+
+  it("doesn't throw it at Moiteur", () => {
+    expect(play({ foe: { currentHp: 5, abilityId: "damp" } })).toBe(-1);
+  });
+});

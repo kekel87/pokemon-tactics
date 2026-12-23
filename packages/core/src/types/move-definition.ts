@@ -27,6 +27,8 @@ export interface MoveDefinition {
   recharge?: boolean;
   /** Explosion move (Destruction): fizzles entirely while a Pokémon with Moiteur (damp) is on the field. */
   isExplosion?: boolean;
+  /** Caboche-Kaboum: Moiteur stops it like an explosion, but its user doesn't faint. */
+  stoppedByDamp?: boolean;
   /**
    * Sacrifice / Self-KO family (plan 147): the user faints once the move resolves, unconditionally
    * (Souvenir, Vœu Soin). Unlike `isExplosion` this is NOT blocked by Moiteur (canon: Damp only stops

@@ -373,6 +373,10 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **Relecture, Patience.** Prescience compte dans les dégâts encaissés. Patience, TrouDimensionnel, Électrisation et Lévikinésie ne ratent jamais (précision absente de la référence).
 - **6f, Dernier Mot.** Contestation, dont les statistiques montent, laisse aussi le lanceur se replier.
 - **6f, Dernier Mot.** Armure Miroir renvoie la baisse et laisse le lanceur se replier (Showdown) ; renvoyé par Miroir Magik, il ne se replie pas. Comme les autres capacités à repli, Métronome ne le tire pas.
+- **7b, Métalaser.** Son coût suit la même règle que Caboche-Kaboum : arrondi au plus proche (la moitié d'un nombre impair monte), et Tête de Roc n'en protège pas (Showdown).
+- **7b, Aria de l'Écume.** La guérison est un effet secondaire : Sans Limite l'échange contre ×1,3 ; Écran Poudre et Cape Obscure la refusent, sauf quand la vague touche plusieurs cibles (Showdown). Elle guérit aussi à travers le Clone.
+- **7b, Purification.** Elle marche aussi sur un ennemi (cible officielle) ; l'IA ne la joue que sur un allié. Échec derrière un Clone.
+- **7b, bug voisin.** Les liens de distance (Intimidation, pièges, Attraction) se vérifiaient avant le départ de Téléport ou de Demi-Tour : ils sont maintenant lus une fois tout le monde en place.
 
 ## Recette
 

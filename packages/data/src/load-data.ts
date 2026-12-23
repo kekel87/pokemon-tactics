@@ -96,6 +96,7 @@ export function loadData(): GameData {
       effects: merged.effects,
       ...(merged.recharge ? { recharge: true } : {}),
       ...(merged.isExplosion ? { isExplosion: true } : {}),
+      ...(merged.stoppedByDamp ? { stoppedByDamp: true } : {}),
       ...(merged.selfKo ? { selfKo: true } : {}),
       ...(merged.selfKoOnConnect ? { selfKoOnConnect: true } : {}),
       ...(merged.hitsWholeField ? { hitsWholeField: true } : {}),

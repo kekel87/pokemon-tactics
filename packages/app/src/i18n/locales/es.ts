@@ -963,6 +963,12 @@ const es: Translations = {
     "⚡ Los movimientos del objetivo pasan a ser de tipo Eléctrico hasta el fin de su próximo turno",
   "moveTooltip.tag.addType": "➕ Añade el tipo {type} al objetivo",
   "moveTooltip.tag.retreatsIfLowered": "↩ Solo se retira si alguna característica ha bajado",
+  "moveTooltip.tag.paysForStats": "🎵 −33 % PS máx. → +1 a cinco características",
+  "moveTooltip.tag.curesBurn": "🔥 Cura las quemaduras de los objetivos",
+  "moveTooltip.tag.curesTarget":
+    "🌿 Cura al objetivo · si lo logra, el usuario recupera la mitad de sus PS",
+  "moveTooltip.tag.healsMoreInSand": "🏜️ Restaura 2/3 de los PS con tormenta de arena",
+  "moveTooltip.tag.stoppedByDamp": "💧 La anula Humedad, sin coste",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
@@ -1323,6 +1329,8 @@ const es: Translations = {
   "battleLog.status.snatching.removed": "{name} deja de esperar.",
   "battleLog.status.electrified.applied": "¡Los movimientos de {name} se han electrificado!",
   "battleLog.status.electrified.removed": "Los movimientos de {name} recuperan su tipo.",
+  "battleLog.paidForStats":
+    "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
   "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
   "battleLog.status.telekinesis.removed": "{name} vuelve al suelo.",
   "battleLog.status.trapped.removed": "{name} se ha liberado de la trampa",

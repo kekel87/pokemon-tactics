@@ -19,7 +19,11 @@ const HEAL_EFFECT_KINDS: ReadonlySet<EffectKind> = new Set<EffectKind>([
 
 /** True when the move restores HP — such moves are hidden from a Heal-Blocked mon's legal actions. */
 export function isHealingMove(move: MoveDefinition): boolean {
-  return move.effects.some((effect) => HEAL_EFFECT_KINDS.has(effect.kind));
+  return move.effects.some(
+    (effect) =>
+      HEAL_EFFECT_KINDS.has(effect.kind) ||
+      (effect.kind === EffectKind.CureTargetStatus && effect.healsUser !== undefined),
+  );
 }
 
 /** True while this mon carries the Heal Block ("Anti-Soin") volatile. */

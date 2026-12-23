@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { StatusType } from "../../enums/status-type";
+import { buildMoveTestEngine, FOE_TILE, MockPokemon, setupMove } from "../../testing";
 import { createPrng } from "../../utils/prng";
 
 describe("teleport", () => {
@@ -66,4 +67,37 @@ describe("teleport", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it.each(["teleport", "u-turn"])(
+    "%s gives back at once what Intimidation took nearby",
+    (moveId) => {
+      const away = { x: 0, y: 2 };
+      const { engine, state } = setupMove(moveId, {
+        caster: { abilityId: "intimidate" },
+        foe: {
+          statStages: { ...MockPokemon.base.statStages, attack: -1 },
+          volatileStatuses: [
+            {
+              type: StatusType.Intimidated,
+              remainingTurns: -1,
+              sourceId: "caster",
+              appliedStages: -1,
+            },
+          ],
+        },
+      });
+      const result = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId,
+        ...(moveId === "teleport"
+          ? { targetPosition: away }
+          : { targetPosition: FOE_TILE, retreatPosition: away }),
+      });
+
+      expect(result.success).toBe(true);
+      expect(state.pokemon.get("caster")?.position).toEqual(away);
+      expect(state.pokemon.get("foe")?.statStages.attack).toBe(0);
+    },
+  );
 });
