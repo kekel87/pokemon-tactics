@@ -374,6 +374,27 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { ally: { currentHp: 100 } },
     pointless: { "with everybody in good health": { ally: {} } },
   },
+  {
+    moveId: "no-retreat",
+    at: CASTER_TILE,
+    worthIt: { caster: { moveIds: ["no-retreat", "tackle"] } },
+    pointless: {
+      "far from any foe": {
+        caster: { moveIds: ["no-retreat", "tackle"] },
+        foe: { position: { x: 5, y: 5 } },
+      },
+      twice: { caster: { moveIds: ["no-retreat", "tackle"], hasMadeLastStand: true } },
+    },
+  },
+  {
+    moveId: "octolock",
+    worthIt: {},
+    pointless: {
+      "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } },
+      "on a foe already held": { foe: volatile(StatusType.Trapped) },
+      "on a Clone": { foe: { substituteHp: 100 } },
+    },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -529,6 +550,11 @@ const LOST_TURNS: Judgment[] = [
     moveId: "aura-wheel",
     worthIt: { caster: { definitionId: "morpeko" } },
     pointless: { "by anybody but Morpeko": {} },
+  },
+  {
+    moveId: "jaw-lock",
+    worthIt: {},
+    pointless: { "behind Abri": { foe: shielded } },
   },
 ];
 

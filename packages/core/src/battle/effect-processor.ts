@@ -55,6 +55,7 @@ import { handleHealTarget } from "./handlers/handle-heal-target";
 import { handleHelpingHand } from "./handlers/handle-helping-hand";
 import { handleKnockback } from "./handlers/handle-knockback";
 import { handleMarkDefenseCurl } from "./handlers/handle-mark-defense-curl";
+import { handleMarkLastStand } from "./handlers/handle-mark-last-stand";
 import { handleMarkMinimize } from "./handlers/handle-mark-minimize";
 import { handlePainSplit } from "./handlers/handle-pain-split";
 import { handlePerishSong } from "./handlers/handle-perish-song";
@@ -224,6 +225,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.PowerSplit, handlePowerSplit);
   registry.register(EffectKind.MarkDefenseCurl, handleMarkDefenseCurl);
   registry.register(EffectKind.MarkMinimize, handleMarkMinimize);
+  registry.register(EffectKind.MarkLastStand, handleMarkLastStand);
   registry.register(EffectKind.ReduceWeight, handleReduceWeight);
   registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
   registry.register(EffectKind.EatOwnBerry, handleEatOwnBerry);

@@ -163,7 +163,7 @@ import { createStatusTickHandler } from "./handlers/status-tick-handler";
 import { tailwindDecrementHandler } from "./handlers/tailwind-tick-handler";
 import { createTerrainTickHandler } from "./handlers/terrain-tick-handler";
 import { timedVolatileTickHandler } from "./handlers/timed-volatile-tick-handler";
-import { trappedTickHandler } from "./handlers/trapped-tick-handler";
+import { createTrappedTickHandler } from "./handlers/trapped-tick-handler";
 import { applyTypeOverride } from "./handlers/type-change/apply-type-override";
 import { untilNextTurnExpireHandler } from "./handlers/until-next-turn-expire-handler";
 import { createWeatherTickHandler } from "./handlers/weather-tick-handler";
@@ -389,7 +389,14 @@ export class BattleEngine {
     this.turnPipeline.registerEndTurn(fieldGlobalDecrementHandler, 269);
     this.turnPipeline.registerEndTurn(tailwindDecrementHandler, 152);
     this.turnPipeline.registerEndTurn(perishTickHandler, 280);
-    this.turnPipeline.registerEndTurn(trappedTickHandler, 300);
+    this.turnPipeline.registerEndTurn(
+      createTrappedTickHandler({
+        pokemonTypesMap: this.pokemonTypesMap,
+        abilityRegistry: this.abilityRegistry ?? undefined,
+        itemRegistry: this.itemRegistry ?? undefined,
+      }),
+      300,
+    );
     // Malédiction (plan 154): Cursed DoT ticks alongside the other damagePerTurn volatiles.
     this.turnPipeline.registerEndTurn(cursedTickHandler, 305);
     // Bâillement (plan 154): drowsiness → sleep, after the mon has acted this turn (respite window).
@@ -1836,6 +1843,12 @@ export class BattleEngine {
       return false;
     }
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
+      return false;
+    }
+    if (
+      pokemon.hasMadeLastStand === true &&
+      move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand)
+    ) {
       return false;
     }
     return (
@@ -5416,6 +5429,7 @@ export class BattleEngine {
     // Boul'Armure (defense-curl): a fresh corpse loses the Roulade / Ball'Glace power-doubling flag.
     pokemon.usedDefenseCurl = undefined;
     pokemon.usedMinimize = undefined;
+    pokemon.hasMadeLastStand = undefined;
     // Buff/statut family (plan 154): drowsiness + temporary levitation die with the mon.
     pokemon.drowsyTurns = undefined;
     pokemon.magnetRiseTurns = undefined;

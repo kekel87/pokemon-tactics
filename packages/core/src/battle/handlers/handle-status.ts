@@ -82,6 +82,13 @@ export function corrodesTypeImmunity(
   );
 }
 
+/** Croque Fort: its user is held by the target it bit, not by one that fell or hid behind a Clone. */
+function findBitten({ attacker, targets, move }: EffectContext): PokemonInstance | undefined {
+  return targets.find(
+    (target) => target.currentHp > 0 && !shouldSubstituteBlock(attacker, target, move),
+  );
+}
+
 export function handleStatus(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Status }>;
@@ -92,6 +99,15 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     effect.target === EffectTarget.Self ? [context.attacker] : context.targets;
 
   const appliesIf = "appliesIf" in effect ? effect.appliesIf : undefined;
+
+  const isPositionLinked = "positionLinked" in effect && effect.positionLinked === true;
+  const linkSource =
+    isPositionLinked && effect.target === EffectTarget.Self
+      ? findBitten(context)
+      : context.attacker;
+  if (linkSource === undefined) {
+    return events;
+  }
 
   for (const target of resolvedTargets) {
     if (random() * 100 >= effect.chance) {
@@ -293,10 +309,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       // Position-linked trap (mean-look, block): root the target with remainingTurns -1 while the
       // caster stays adjacent. position-linked-statuses.ts releases it when the source faints or
       // moves away. Same state Magnépik (magnet-pull) produces.
-      const isPositionLinkedTrap =
-        status === StatusTypeEnum.Trapped &&
-        "positionLinked" in effect &&
-        effect.positionLinked === true;
+      const isPositionLinkedTrap = status === StatusTypeEnum.Trapped && isPositionLinked;
 
       const attackerItem = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
 
@@ -339,10 +352,13 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         type: status,
         remainingTurns,
         ...(status === StatusTypeEnum.Seeded || isPositionLinkedTrap
-          ? { sourceId: context.attacker.id }
+          ? { sourceId: linkSource.id }
           : {}),
         ...(isPositionLinkedTrap && effect.linkRadius !== undefined
           ? { linkRadius: effect.linkRadius }
+          : {}),
+        ...(isPositionLinkedTrap && effect.dropsPerTurn !== undefined
+          ? { dropsPerTurn: effect.dropsPerTurn }
           : {}),
         ...(trapDamagePerTurn === undefined ? {} : { damagePerTurn: trapDamagePerTurn }),
       });

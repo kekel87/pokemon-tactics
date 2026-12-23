@@ -1009,6 +1009,21 @@ function scoreUseMove(
     }
   }
 
+  // Croque Fort : rester cloué à côté de sa proie ne vaut rien si l'ennemi peut nous mettre K.O.
+  if (
+    !securesKo &&
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Status &&
+        "positionLinked" in effect &&
+        effect.positionLinked === true &&
+        isSelfEffect(effect),
+    ) &&
+    wouldKoUs(enemies, currentPokemon, engine)
+  ) {
+    score -= landing * weights.statChanges * 2;
+  }
+
   // Vole-Force : le soin compte même quand la baisse d'Attaque ne prend pas.
   const siphon = move.effects.find((effect) => effect.kind === EffectKind.HealByTargetStat);
   const [siphoned] = targetsHit;
@@ -2198,6 +2213,10 @@ function scoreSelfMove(
   const hasOpening = hasOpeningToAttack(currentPokemon, enemies, moveRegistry);
   // Stockage se recharge après chaque Avale : à portée d'attaque, le cycle ne finirait jamais.
   if (isStockpile && hasOpening) {
+    return -1;
+  }
+  // Ultime Bastion cloue son lanceur : hors de portée d'un ennemi, il n'en bougerait plus.
+  if (!hasOpening && move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand)) {
     return -1;
   }
   const base = hasOpening
