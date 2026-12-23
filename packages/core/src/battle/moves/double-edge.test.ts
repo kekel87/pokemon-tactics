@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { PokemonType } from "../../enums/pokemon-type";
+import { buildMoveTestEngine, MockPokemon, playMove } from "../../testing";
 
 describe("double-edge", () => {
   it("deals damage to adjacent target", () => {
@@ -78,5 +79,14 @@ describe("double-edge", () => {
     const recoilEvent = damageEvents.find((e) => e.targetId === attacker.id);
     expect(recoilEvent).toBeDefined();
     vi.restoreAllMocks();
+  });
+
+  it("costs nothing against an immune target", () => {
+    const { caster } = playMove("double-edge", {
+      caster: { currentHp: 1 },
+      foe: { typeOverride: [PokemonType.Ghost] },
+    });
+
+    expect(caster.currentHp).toBe(1);
   });
 });

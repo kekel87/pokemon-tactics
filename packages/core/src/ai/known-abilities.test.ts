@@ -2,9 +2,10 @@ import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
+import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { ALLY_TILE, FOE_TILE, setupMove, volatile } from "../testing";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
@@ -128,12 +129,89 @@ describe("the AI about to faint from the recoil", () => {
     expect(score("tackle", { caster, foe: helmet })).toBeLessThan(0);
   });
 
-  it.each(["wood-hammer", "steel-beam"])("doesn't faint for nothing with %s", (moveId) => {
+  it.each([HARD_PROFILE, MEDIUM_PROFILE])("doesn't faint for nothing with Martobois", (profile) => {
     const caster = { currentHp: 5 };
+    const play = (board: Case) => score("wood-hammer", { profile, ...board });
 
-    expect(score(moveId, { caster })).toBeLessThan(0);
-    expect(score(moveId, { caster, foe: { currentHp: 1 } })).toBeGreaterThan(0);
-    expect(score(moveId, { caster: { ...caster, abilityId: "rock-head" } })).toBeGreaterThan(0);
+    expect(play({ caster })).toBeLessThan(0);
+    expect(play({ caster, foe: { currentHp: 20 }, ally: {} })).toBeGreaterThan(0);
+    expect(play({ caster: { ...caster, abilityId: "rock-head" } })).toBeGreaterThan(0);
+    expect(play({ caster: { ...caster, abilityId: "magic-guard" } })).toBeGreaterThan(0);
+  });
+
+  it("fears the worst roll of its own recoil", () => {
+    const { engine } = setupMove("wood-hammer");
+    const { min = 0, max = 0 } = engine.estimateDamage("caster", "wood-hammer", "foe") ?? {};
+    const [mildest, worst] = [min, max].map((damage) => Math.floor(damage / 3));
+
+    expect(worst).toBeGreaterThan(mildest ?? 0);
+    expect(score("wood-hammer", { caster: { currentHp: worst } })).toBeLessThan(0);
+    expect(score("wood-hammer", { caster: { currentHp: (worst ?? 0) + 1 } })).toBeGreaterThan(0);
+  });
+
+  it("values Métalaser more when it sweeps two foes", () => {
+    const attack = (secondFoe: boolean) => {
+      const { engine, state } = setupMove("steel-beam", { ally: {} });
+      const ally = state.pokemon.get("ally");
+      if (!ally) {
+        throw new Error("no ally");
+      }
+      engine.getGrid().setOccupant(ally.position, null);
+      ally.position = { x: FOE_TILE.x * 2 - CASTER_TILE.x, y: FOE_TILE.y * 2 - CASTER_TILE.y };
+      engine.getGrid().setOccupant(ally.position, ally.id);
+      ally.playerId = secondFoe ? PlayerId.Player2 : PlayerId.Player1;
+      ally.currentHp = secondFoe ? ally.currentHp : 0;
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "steel-beam",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        MOVES,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+
+    expect(attack(true)).toBeGreaterThan(attack(false));
+  });
+
+  it("loses no battle by trading its last Pokémon", () => {
+    const board = { caster: { currentHp: 5 }, foe: { currentHp: 20 }, ally: {} };
+    const { engine, state } = setupMove("wood-hammer", board);
+    const play = () =>
+      scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "wood-hammer",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        MOVES,
+        engine,
+        HARD_PROFILE,
+      );
+    const withAlly = play();
+    const ally = state.pokemon.get("ally");
+    if (!ally) {
+      throw new Error("no ally");
+    }
+    ally.playerId = PlayerId.Player2;
+
+    expect(withAlly).toBeGreaterThan(0);
+    expect(play()).toBeLessThan(0);
+  });
+
+  it("sees no K.O. through a Clone", () => {
+    const foe = { currentHp: 1, substituteHp: 100 };
+
+    expect(score("wood-hammer", { foe })).toBeLessThan(
+      score("wood-hammer", { foe: { currentHp: 1 } }),
+    );
+    expect(score("wood-hammer", { caster: { currentHp: 5 }, foe })).toBeLessThan(0);
   });
 
   it("counts every hit of a multi-hit move", () => {

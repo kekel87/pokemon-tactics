@@ -13,6 +13,11 @@ export function handleRecoil(context: EffectContext): BattleEvent[] {
     return [];
   }
 
+  // A miss or an immune target gives nothing to recoil from; Métalaser costs its HP all the same.
+  if (effect.ofMaxHp !== true && context.shared.lastDamageDealt <= 0) {
+    return [];
+  }
+
   // Métalaser (steel-beam): recoil is a fraction of the user's MAX HP, independent of damage dealt.
   const base = effect.ofMaxHp === true ? pokemon.maxHp : context.shared.lastDamageDealt;
   const damage = Math.max(1, Math.floor(base * effect.fraction));

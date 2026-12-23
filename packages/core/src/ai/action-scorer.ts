@@ -17,7 +17,11 @@ import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { ohkoAccuracy } from "../battle/ohko";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
-import { shouldSubstituteBlock } from "../battle/substitute-system";
+import {
+  bypassesSubstitute,
+  hasSubstitute,
+  shouldSubstituteBlock,
+} from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -40,6 +44,7 @@ import { TerrainType } from "../enums/terrain-type";
 import type { Action } from "../types/action";
 import type { AiProfile } from "../types/ai-profile";
 import type { BattleState } from "../types/battle-state";
+import type { DamageEstimate } from "../types/damage-estimate";
 import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -2777,21 +2782,34 @@ function drainedBy(
   return Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction);
 }
 
+/** A target an attack touches, with what the AI expects to happen to it. */
+interface ExpectedHit {
+  target: PokemonInstance;
+  estimate: Pick<DamageEstimate, "min" | "max" | "likely">;
+  knocksOut: boolean;
+}
+
 /** HP the move takes from its own user (Martobois, Métalaser), as a share of its max HP. */
 function moveRecoilShare(
   attacker: PokemonInstance,
-  target: PokemonInstance,
+  hits: readonly ExpectedHit[],
   move: MoveDefinition,
   engine: BattleEngine,
-  damageDealt: number,
+  roll: "likely" | "max",
 ): number {
   const recoil = move.effects.find((effect) => effect.kind === EffectKind.Recoil);
   if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id)) {
     return 0;
   }
-  return recoil.ofMaxHp === true
-    ? recoil.fraction
-    : (Math.min(target.currentHp, damageDealt) * recoil.fraction) / attacker.maxHp;
+  if (recoil.ofMaxHp === true) {
+    return recoil.fraction;
+  }
+  const dealt = hits.map(({ target, estimate }) => {
+    const absorber =
+      hasSubstitute(target) && !bypassesSubstitute(move) ? target.substituteHp : target.currentHp;
+    return Math.min(absorber ?? 0, estimate[roll]);
+  });
+  return (Math.max(0, ...dealt) * recoil.fraction) / attacker.maxHp;
 }
 
 /** What touching `target` takes from the attacker, as a share of its max HP. */
@@ -2811,33 +2829,55 @@ function contactRecoilShare(
   return sharePerHit * averageHits(move);
 }
 
-/**
- * What hitting `target` costs, in the currency of the damage it deals. A fatal recoil costs a K.O.,
- * half of one when it takes the target down too: trading one for one stays worth playing.
- */
+/** Share of a K.O. a non-fatal recoil of 100 % of one's HP costs: chosen by the attacker, or suffered. */
+const MOVE_RECOIL_WEIGHT = 0.25;
+const CONTACT_RECOIL_WEIGHT = 0.5;
+
+/** Fainting costs a K.O., half of one in a trade. The last of a team ends the battle with it. */
+function faintingCost(
+  attacker: PokemonInstance,
+  hits: readonly ExpectedHit[],
+  engine: BattleEngine,
+): number {
+  const knockedOut = hits.filter((hit) => hit.knocksOut).length;
+  const others = [...engine.getGameState(attacker.playerId).pokemon.values()].filter(
+    (mon) => mon.id !== attacker.id && mon.currentHp > 0,
+  );
+  if (others.some((mon) => mon.playerId === attacker.playerId)) {
+    return knockedOut > 0 ? 0.5 : 1;
+  }
+  return knockedOut >= others.length ? 1 : 2;
+}
+
+/** What an attack costs its user, in the currency of the damage it deals. */
 function recoilCost(
   attacker: PokemonInstance,
-  target: PokemonInstance,
+  hits: readonly ExpectedHit[],
   move: MoveDefinition,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
-  knocksOut: boolean,
-  damageDealt: number,
 ): number {
-  if (!capabilities.readsDamage) {
+  if (!capabilities.readsDamage || hits.length === 0) {
     return 0;
   }
-  const share =
-    contactRecoilShare(attacker, target, move, engine, capabilities) +
-    moveRecoilShare(attacker, target, move, engine, damageDealt);
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const contact = sum(
+    hits.map(({ target }) => contactRecoilShare(attacker, target, move, engine, capabilities)),
+  );
+  const atWorst = contact + moveRecoilShare(attacker, hits, move, engine, "max");
   // A drain heals before the target strikes back.
-  const drained = drainedBy(attacker, target, move, capabilities, damageDealt);
+  const drained = sum(
+    hits.map(({ target, estimate }) =>
+      drainedBy(attacker, target, move, capabilities, estimate.min),
+    ),
+  );
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
-  if (share > 0 && Math.max(1, Math.floor(share * attacker.maxHp)) >= hpAtRetaliation) {
-    return weights.killPotential * (knocksOut ? 0.5 : 1);
+  if (atWorst > 0 && Math.max(1, Math.floor(atWorst * attacker.maxHp)) >= hpAtRetaliation) {
+    return weights.killPotential * faintingCost(attacker, hits, engine);
   }
-  return share * weights.killPotential * 0.5;
+  const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");
+  return weights.killPotential * (contact * CONTACT_RECOIL_WEIGHT + chosen * MOVE_RECOIL_WEIGHT);
 }
 
 function scoreDamagingMove(
@@ -2851,6 +2891,7 @@ function scoreDamagingMove(
 ): { score: number; securesKo: boolean } {
   let totalScore = 0;
   let securesKo = false;
+  const hits: ExpectedHit[] = [];
 
   for (const target of targetsHit) {
     // Immunité de type non vue par estimateDamage (Sol vs aéroporté) → aucun crédit. Sautée pour un
@@ -2919,18 +2960,10 @@ function scoreDamagingMove(
       targetScore *= THAWING_HIT_SHARE;
     }
     totalScore += targetScore * campFactorOf(campFactors, target.playerId);
-    totalScore -= recoilCost(
-      currentPokemon,
-      target,
-      move,
-      engine,
-      weights,
-      capabilities,
-      knocksOut,
-      estimate.min,
-    );
+    hits.push({ target, estimate, knocksOut });
   }
 
+  totalScore -= recoilCost(currentPokemon, hits, move, engine, weights, capabilities);
   return { score: totalScore, securesKo };
 }
 
@@ -3129,8 +3162,9 @@ function evaluateAttacksFromPosition(
       }
 
       const cannotKo = move.cannotKo === true || survivesLethalHit(enemy, capabilities, move);
+      const knocksOut = estimate.min >= enemy.currentHp && !cannotKo;
       let attackScore = 0;
-      if (estimate.min >= enemy.currentHp && !cannotKo) {
+      if (knocksOut) {
         attackScore = weights.killPotential;
       } else {
         const cappedMax = cannotKo
@@ -3141,6 +3175,14 @@ function evaluateAttacksFromPosition(
       if (estimate.effectiveness > 1) {
         attackScore += weights.typeAdvantage;
       }
+      attackScore -= recoilCost(
+        attacker,
+        [{ target: enemy, estimate, knocksOut }],
+        move,
+        engine,
+        weights,
+        capabilities,
+      );
 
       // A3 : depuis cette case candidate, le recul éjecterait-il fatalement l'ennemi (chute / glissade /
       // terrain létal) ? La direction est calculée depuis `fromPosition` → bouger d'un côté ou de l'autre

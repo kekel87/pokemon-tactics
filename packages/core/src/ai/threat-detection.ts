@@ -1,6 +1,7 @@
 import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
+import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
 import { Category } from "../enums/category";
 import { EffectKind } from "../enums/effect-kind";
 import { PokemonType } from "../enums/pokemon-type";
@@ -426,6 +427,10 @@ export function survivesLethalHit(
   capabilities: AiCapabilities,
   move?: MoveDefinition,
 ): boolean {
+  // Le Clone encaisse tout le coup, dépassement compris. Il est visible de tous les paliers.
+  if (move !== undefined && hasSubstitute(target) && !bypassesSubstitute(move)) {
+    return true;
+  }
   // Ceinture Force et Fermeté ne tiennent que depuis des PV pleins : le second coup passe.
   const holdsFromFullHp =
     target.currentHp >= target.maxHp && !(move !== undefined && surelyHitsTwice(move));
