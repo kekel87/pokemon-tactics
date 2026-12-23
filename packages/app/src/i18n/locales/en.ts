@@ -820,6 +820,9 @@ const en: Translations = {
   "infoPanel.volatile.raging": "Rage",
   "infoPanel.volatile.magicCoat": "Magic Coat",
   "infoPanel.volatile.snatching": "Snatch",
+  "infoPanel.volatile.syrupCovered": "Syrupy {turns}t",
+  "infoPanel.volatile.salted": "Salted",
+  "infoPanel.volatile.exposed": "Exposed",
   "infoPanel.volatile.telekinesis": "Telekinesis {turns}t",
   "infoPanel.volatile.gasSuppressed": "Ability suppressed",
   "infoPanel.reveal.topMove": "Threat: {move}",
@@ -950,6 +953,10 @@ const en: Translations = {
     "🧬 Suppresses the Ability of whoever acted since your last action",
   "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
+  "moveTooltip.tag.exposesUser":
+    "⚠️ Until its next turn, everything hits the user for double damage",
+  "moveTooltip.tag.salt": "🧂 Loses 1/16 of its HP each turn (Water, Steel: 1/8)",
+  "moveTooltip.tag.syrup": "🍯 Speed -1 at the end of its next 3 turns",
   "moveTooltip.tag.revivesAlly": "✨ Revives a fainted ally with half its HP, once per battle",
   "moveTooltip.tag.orderUp": "🍣 Attack +1 if an ally with Commander is within 2 tiles",
   "moveTooltip.tag.cantUseTwice": "🔁 Can't be used twice in a row",
@@ -1133,6 +1140,7 @@ const en: Translations = {
   "battleLog.critStageRaised": "{name} is getting pumped for critical hits!",
   "battleLog.criticalHit": "Critical hit on {pokemonName}!",
   "battleLog.curseDamage": "{target} is afflicted by the curse! (-{amount} HP)",
+  "battleLog.saltDamage": "{target} is being hurt by the salt! (-{amount} HP)",
   "battleLog.cursed": "{caster} cut its own HP and laid a curse on {target}! (-{hpLost} HP)",
   "battleLog.damageDealt": "{name} lost {amount} HP!",
   "battleLog.dashBlockedByPsychicTerrain": "{name} is repelled by Psychic Terrain!",
@@ -1331,6 +1339,12 @@ const en: Translations = {
   "battleLog.status.magic-coat.removed": "{name}'s Magic Coat faded.",
   "battleLog.status.snatching.applied": "{name} waits for a move to steal!",
   "battleLog.status.snatching.removed": "{name} stops waiting.",
+  "battleLog.status.syrup-covered.applied": "{name} got covered in sticky syrup!",
+  "battleLog.status.syrup-covered.removed": "{name} is no longer covered in syrup.",
+  "battleLog.status.salted.applied": "{name} is being salt cured!",
+  "battleLog.status.salted.removed": "{name} is no longer salted.",
+  "battleLog.status.exposed.applied": "{name} dropped its guard!",
+  "battleLog.status.exposed.removed": "{name} is back on its guard.",
   "battleLog.status.telekinesis.applied": "{name} was hurled into the air!",
   "battleLog.status.telekinesis.removed": "{name} was freed from the telekinesis.",
   "battleLog.status.trapped.removed": "{name} broke free from the trap",
@@ -1478,6 +1492,12 @@ const en: Translations = {
     "Bounces status moves back to their user, until its next turn.",
   "describe.infoPanel.volatile.snatching":
     "Steals the next support move of an enemy within 3 tiles, until its next turn.",
+  "describe.infoPanel.volatile.syrupCovered":
+    "Its Speed drops by one stage at the end of each of its turns, as long as the user stands.",
+  "describe.infoPanel.volatile.salted":
+    "Loses 1/16 of its max HP at the end of each turn, 1/8 if it is a Water or Steel type, with no time limit.",
+  "describe.infoPanel.volatile.exposed":
+    "Every attack is sure to hit it and deals double damage, until its next turn.",
   "describe.infoPanel.volatile.telekinesis":
     "Floating: Ground moves miss it, but every other move is sure to hit, except one-hit KOs.",
   "describe.infoPanel.volatile.gasSuppressed":

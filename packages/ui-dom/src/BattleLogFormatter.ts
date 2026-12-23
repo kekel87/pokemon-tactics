@@ -174,6 +174,9 @@ const LOGGED_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Raging,
   StatusType.MagicCoat,
   StatusType.Snatching,
+  StatusType.SyrupCovered,
+  StatusType.Salted,
+  StatusType.Exposed,
 ]);
 
 const LOGGED_TERRAIN_STATUSES: ReadonlySet<TerrainType> = new Set([
@@ -787,6 +790,12 @@ export function formatBattleEvent(
     case BattleEventType.CurseDamage: {
       const target = context.getPokemonName(event.targetId);
       const message = translate("battleLog.curseDamage", { amount: event.amount, target });
+      return { message, color: BattleLogColors.damage, pokemonIds: [event.targetId] };
+    }
+
+    case BattleEventType.SaltDamage: {
+      const target = context.getPokemonName(event.targetId);
+      const message = translate("battleLog.saltDamage", { amount: event.amount, target });
       return { message, color: BattleLogColors.damage, pokemonIds: [event.targetId] };
     }
 

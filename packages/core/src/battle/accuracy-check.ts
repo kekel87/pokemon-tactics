@@ -10,6 +10,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { hasLivingAllyWithin } from "./ally-search";
 import { effectiveAbilityId } from "./effective-ability";
+import { isExposed } from "./exposed";
 import {
   GRAVITY_ACCURACY_MULTIPLIER,
   isHeldItemSuppressed,
@@ -67,7 +68,7 @@ export function computeEffectiveAccuracy(
     return null;
   }
 
-  if (crushesMinimized(move, defender)) {
+  if (crushesMinimized(move, defender) || isExposed(defender)) {
     return null;
   }
 

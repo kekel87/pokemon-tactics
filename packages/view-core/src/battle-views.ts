@@ -114,6 +114,8 @@ const VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "infoPanel.volatile.raging",
   [StatusType.MagicCoat]: "infoPanel.volatile.magicCoat",
   [StatusType.Snatching]: "infoPanel.volatile.snatching",
+  [StatusType.Salted]: "infoPanel.volatile.salted",
+  [StatusType.Exposed]: "infoPanel.volatile.exposed",
 };
 
 const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
@@ -122,6 +124,7 @@ const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Encored]: "infoPanel.volatile.encored",
   [StatusType.HealBlocked]: "infoPanel.volatile.healBlock",
   [StatusType.Telekinesis]: "infoPanel.volatile.telekinesis",
+  [StatusType.SyrupCovered]: "infoPanel.volatile.syrupCovered",
 };
 
 function formatMovementFactor(movementFactor: number): string {

@@ -122,6 +122,7 @@ import {
   spikesDamage,
   stealthRockDamage,
 } from "./entry-hazard-system";
+import { isExposed } from "./exposed";
 import { FacingZone, getFacingModifier, getFacingZone } from "./facing-modifier";
 import { faintedAllyAt } from "./fainted-ally-at";
 import { calculateFallDamage } from "./fall-damage";
@@ -160,8 +161,10 @@ import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handle
 import { magnetRiseTickHandler } from "./handlers/magnet-rise-tick-handler";
 import { perishTickHandler } from "./handlers/perish-tick-handler";
 import { roostedClearHandler } from "./handlers/roosted-clear-handler";
+import { createSaltedTickHandler } from "./handlers/salted-tick-handler";
 import { createSeededTickHandler } from "./handlers/seeded-tick-handler";
 import { createStatusTickHandler } from "./handlers/status-tick-handler";
+import { createSyrupTickHandler } from "./handlers/syrup-tick-handler";
 import { tailwindDecrementHandler } from "./handlers/tailwind-tick-handler";
 import { createTerrainTickHandler } from "./handlers/terrain-tick-handler";
 import { timedVolatileTickHandler } from "./handlers/timed-volatile-tick-handler";
@@ -394,16 +397,19 @@ export class BattleEngine {
     this.turnPipeline.registerEndTurn(fieldGlobalDecrementHandler, 269);
     this.turnPipeline.registerEndTurn(tailwindDecrementHandler, 152);
     this.turnPipeline.registerEndTurn(perishTickHandler, 280);
-    this.turnPipeline.registerEndTurn(
-      createTrappedTickHandler({
-        pokemonTypesMap: this.pokemonTypesMap,
-        abilityRegistry: this.abilityRegistry ?? undefined,
-        itemRegistry: this.itemRegistry ?? undefined,
-      }),
-      300,
-    );
+    const wearDownDependencies = {
+      pokemonTypesMap: this.pokemonTypesMap,
+      abilityRegistry: this.abilityRegistry ?? undefined,
+      itemRegistry: this.itemRegistry ?? undefined,
+    };
+    this.turnPipeline.registerEndTurn(createTrappedTickHandler(wearDownDependencies), 300);
     // Malédiction (plan 154): Cursed DoT ticks alongside the other damagePerTurn volatiles.
     this.turnPipeline.registerEndTurn(cursedTickHandler, 305);
+    this.turnPipeline.registerEndTurn(
+      createSaltedTickHandler(this.pokemonTypesMap, this.abilityRegistry ?? undefined),
+      306,
+    );
+    this.turnPipeline.registerEndTurn(createSyrupTickHandler(wearDownDependencies), 307);
     // Bâillement (plan 154): drowsiness → sleep, after the mon has acted this turn (respite window).
     this.turnPipeline.registerEndTurn(
       createDrowsyTickHandler({
@@ -842,7 +848,8 @@ export class BattleEngine {
       return null;
     }
     if (isOhkoMove(move)) {
-      return attacker.volatileStatuses.some((v) => v.type === StatusType.LockedOn)
+      return attacker.volatileStatuses.some((v) => v.type === StatusType.LockedOn) ||
+        isExposed(defender)
         ? null
         : ohkoAccuracy(move, this.effectiveTypesOf(this.asItWillStrike(attacker, move)));
     }
@@ -3552,6 +3559,7 @@ export class BattleEngine {
         const hits =
           forceHit ||
           consumeLockedOn(pokemon) ||
+          isExposed(target) ||
           this.random() * 100 < ohkoAccuracy(effectiveMove, this.effectiveTypesOf(pokemon));
         if (hits) {
           targets.push(target);
@@ -5622,15 +5630,20 @@ export class BattleEngine {
     pokemon.volatileStatuses = [];
 
     for (const other of this.state.pokemon.values()) {
-      const seededBefore = other.volatileStatuses.length;
-      other.volatileStatuses = other.volatileStatuses.filter(
-        (v) => !(v.type === StatusType.Seeded && v.sourceId === pokemonId),
+      const lifted = other.volatileStatuses.filter(
+        ({ type, sourceId }) =>
+          (type === StatusType.Seeded || type === StatusType.SyrupCovered) &&
+          sourceId === pokemonId,
       );
-      if (other.volatileStatuses.length < seededBefore) {
+      if (lifted.length === 0) {
+        continue;
+      }
+      other.volatileStatuses = other.volatileStatuses.filter((status) => !lifted.includes(status));
+      for (const { type } of lifted) {
         const removedEvent: BattleEvent = {
           type: BattleEventType.StatusRemoved,
           targetId: other.id,
-          status: StatusType.Seeded,
+          status: type,
         };
         this.emit(removedEvent);
         events.push(removedEvent);

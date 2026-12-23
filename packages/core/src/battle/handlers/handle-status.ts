@@ -51,6 +51,9 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Raging,
   StatusTypeEnum.MagicCoat,
   StatusTypeEnum.Snatching,
+  StatusTypeEnum.SyrupCovered,
+  StatusTypeEnum.Salted,
+  StatusTypeEnum.Exposed,
 ]);
 
 const STATUS_TYPE_IMMUNITIES: Partial<Record<StatusType, readonly PokemonType[]>> = {
@@ -90,8 +93,12 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
   const random = context.random;
   const statusRules = context.statusRules ?? DEFAULT_STATUS_RULES;
 
-  const resolvedTargets =
-    effect.target === EffectTarget.Self ? [context.attacker] : context.targets;
+  const isSelfInflicted = effect.target === EffectTarget.Self;
+  // An attack that reaches nobody leaves nothing on its user (Charge Glaive).
+  if (isSelfInflicted && context.targets.length === 0 && isOffensiveMove(context.move)) {
+    return events;
+  }
+  const resolvedTargets = isSelfInflicted ? [context.attacker] : context.targets;
 
   const appliesIf = "appliesIf" in effect ? effect.appliesIf : undefined;
 
@@ -346,7 +353,9 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       target.volatileStatuses.push({
         type: status,
         remainingTurns,
-        ...(status === StatusTypeEnum.Seeded || isPositionLinkedTrap
+        ...(status === StatusTypeEnum.Seeded ||
+        status === StatusTypeEnum.SyrupCovered ||
+        isPositionLinkedTrap
           ? { sourceId: context.attacker.id }
           : {}),
         ...(isPositionLinkedTrap && effect.linkRadius !== undefined
@@ -444,9 +453,11 @@ function getStatusDuration(
     case StatusTypeEnum.HealBlocked:
       return 2;
     case StatusTypeEnum.Telekinesis:
+    case StatusTypeEnum.SyrupCovered:
       return 3;
     case StatusTypeEnum.Tormented:
     case StatusTypeEnum.Identified:
+    case StatusTypeEnum.Salted:
       return -1;
     default:
       return null;

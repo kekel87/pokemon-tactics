@@ -347,6 +347,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 21. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
 | 22. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
 | 23. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
+| 24. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
 
 ## Écarts
 
@@ -389,6 +390,13 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **9b, Laser Hasard.** Le tirage est fait une fois pour toute la ligne, et annoncé avant les dégâts.
 - **8c, Draco-Flèches.** Dans les jeux, une immunité, un raté ou un bouclier renvoie les deux flèches sur l'autre sans rien annoncer. Ici seul le bouclier reste muet : le raté et l'immunité s'affichent, pour que le joueur comprenne. La prévision va d'une flèche à deux quand l'autre ennemi peut esquiver.
 - **8c, Force G.** C'est la zone Gravité de la cible qui compte, pas celle du lanceur.
+- **9c, Décharnement.** Même forme que Dracacophonie sur `c2-suite` (Cognobidon généralisé). Seule l'infobulle diffère : ici elle prend le coût, les statistiques et les crans en paramètres, à garder à la réunion.
+- **9d, boucliers.** La table reprend la forme de Blockhaus (`contactCost.status`) : la réunion n'ajoute que des lignes.
+- **9f, effets secondaires.** L'Englué et le Salé tombent à 100 % mais comptent comme effets secondaires (Showdown) : Écran Poudre et Cape Obscure les refusent, Sans Limite les échange contre ×1,3. Les autres effets à 100 % du jeu gardent leur règle.
+- **9f, Bombe au Sirop.** L'explosion englue aussi les alliés qu'elle touche. La baisse vient du lanceur, comme une attaque : Corps Sain, Écran Fumée et Brume l'arrêtent, Acharné y réagit, Herbe Blanche la rend. Le compteur de trois tours avance même quand la baisse est arrêtée.
+- **9f, Charge Glaive.** « Tout le touche » vaut aussi pour les K.O. en un coup (Showdown). Les dégâts fixés d'avance (Croc Fatal, Patience) ne doublent pas. Les coups d'un allié doublent aussi.
+- **9f, IA de Charge Glaive.** Elle retire à la note le surplus que l'ennemi le plus dangereux encore debout infligera, pas le double entier : il aurait frappé de toute façon. Si ce doublement la met K.O., elle compte la perte d'un Pokémon.
+- **9f, à la réunion.** `handleStatus` ne laisse rien au lanceur d'une attaque qui ne touche personne. `c2-suite` pose la règle générale dans `processEffects` (ad4ed41a) : ce garde devient inutile, à retirer.
 
 ## Recette
 

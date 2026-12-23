@@ -1,5 +1,12 @@
 import type { MoveDefinition } from "@pokemon-tactic/core";
-import { Category, EffectKind, PokemonType, TargetingKind } from "@pokemon-tactic/core";
+import {
+  Category,
+  EffectKind,
+  PokemonType,
+  StatName,
+  StatusType,
+  TargetingKind,
+} from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import type { UiDomConfig } from "./config.js";
 import { tagLines } from "./move-tooltip.js";
@@ -112,5 +119,36 @@ describe("tagLines — self-KO family", () => {
     const lines = tagLines(move({}), config);
 
     expect(lines).toEqual([]);
+  });
+});
+
+describe("tagLines — lots 9c and 9f", () => {
+  it("bills the HP of Décharnement and lists the stats it buys", () => {
+    const lines = tagLines(
+      move({
+        effects: [
+          {
+            kind: EffectKind.BellyDrum,
+            hpCostFraction: 0.5,
+            stats: [StatName.Attack, StatName.Speed],
+            stages: 2,
+          },
+        ],
+      }),
+      config,
+    );
+
+    expect(lines).toEqual([
+      "moveTooltip.tag.paysForStats(50,battleLog.stat.attack, battleLog.stat.speed,2)",
+    ]);
+  });
+
+  it("explains the states that last", () => {
+    const tagOf = (status: StatusType) =>
+      tagLines(move({ effects: [{ kind: EffectKind.Status, status, chance: 100 }] }), config);
+
+    expect(tagOf(StatusType.SyrupCovered)).toContain("moveTooltip.tag.syrup");
+    expect(tagOf(StatusType.Salted)).toContain("moveTooltip.tag.salt");
+    expect(tagOf(StatusType.Exposed)).toContain("moveTooltip.tag.exposesUser");
   });
 });

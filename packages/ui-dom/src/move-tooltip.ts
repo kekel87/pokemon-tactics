@@ -94,6 +94,9 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "moveTooltip.tag.rage",
   [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
   [StatusType.Snatching]: "moveTooltip.tag.snatch",
+  [StatusType.SyrupCovered]: "moveTooltip.tag.syrup",
+  [StatusType.Salted]: "moveTooltip.tag.salt",
+  [StatusType.Exposed]: "moveTooltip.tag.exposesUser",
 };
 
 const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {

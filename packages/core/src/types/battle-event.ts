@@ -638,6 +638,7 @@ export type BattleEvent =
       amount: number;
       sourceId?: string;
     }
+  | { type: typeof BattleEventType.SaltDamage; targetId: string; amount: number }
   | { type: typeof BattleEventType.Drowsy; targetId: string }
   | {
       type: typeof BattleEventType.BellyDrumUsed;

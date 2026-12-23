@@ -767,6 +767,7 @@ export function floatingTextsFor(
       ];
 
     case BattleEventType.CurseDamage:
+    case BattleEventType.SaltDamage:
       return [
         { pokemonId: event.targetId, text: `-${event.amount}`, color: BATTLE_TEXT_COLOR_DAMAGE },
       ];

@@ -817,6 +817,9 @@ export interface Translations {
   "infoPanel.volatile.raging": string;
   "infoPanel.volatile.magicCoat": string;
   "infoPanel.volatile.snatching": string;
+  "infoPanel.volatile.syrupCovered": string;
+  "infoPanel.volatile.salted": string;
+  "infoPanel.volatile.exposed": string;
   "infoPanel.volatile.telekinesis": string;
   "infoPanel.volatile.gasSuppressed": string;
   "infoPanel.reveal.topMove": string;
@@ -944,6 +947,9 @@ export interface Translations {
   "moveTooltip.tag.suppressAbilityIfActed": string;
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.exposesUser": string;
+  "moveTooltip.tag.salt": string;
+  "moveTooltip.tag.syrup": string;
   "moveTooltip.tag.revivesAlly": string;
   "moveTooltip.tag.orderUp": string;
   "moveTooltip.tag.cantUseTwice": string;
@@ -1123,6 +1129,7 @@ export interface Translations {
   "battleLog.critStageRaised": string;
   "battleLog.criticalHit": string;
   "battleLog.curseDamage": string;
+  "battleLog.saltDamage": string;
   "battleLog.cursed": string;
   "battleLog.damageDealt": string;
   "battleLog.dashBlockedByPsychicTerrain": string;
@@ -1318,6 +1325,12 @@ export interface Translations {
   "battleLog.status.magic-coat.removed": string;
   "battleLog.status.snatching.applied": string;
   "battleLog.status.snatching.removed": string;
+  "battleLog.status.syrup-covered.applied": string;
+  "battleLog.status.syrup-covered.removed": string;
+  "battleLog.status.salted.applied": string;
+  "battleLog.status.salted.removed": string;
+  "battleLog.status.exposed.applied": string;
+  "battleLog.status.exposed.removed": string;
   "battleLog.status.telekinesis.applied": string;
   "battleLog.status.telekinesis.removed": string;
   "battleLog.status.trapped.removed": string;
@@ -1427,6 +1440,9 @@ export interface Translations {
   "describe.infoPanel.volatile.raging": string;
   "describe.infoPanel.volatile.magicCoat": string;
   "describe.infoPanel.volatile.snatching": string;
+  "describe.infoPanel.volatile.syrupCovered": string;
+  "describe.infoPanel.volatile.salted": string;
+  "describe.infoPanel.volatile.exposed": string;
   "describe.infoPanel.volatile.telekinesis": string;
   "describe.infoPanel.volatile.gasSuppressed": string;
   "describe.infoPanel.reveal.topMove": string;
