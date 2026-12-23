@@ -37,12 +37,17 @@ export class SlotCardsRow {
       const clear = document.createElement("button");
       clear.type = "button";
       clear.className = "tb-slot-card-clear";
+      clear.dataset.testid = "team-slot-clear";
       clear.setAttribute("aria-label", t("teamBuilder.aria.clearSlot"));
       clear.textContent = "×";
       clear.hidden = true;
       clear.addEventListener("click", (event) => {
         event.stopPropagation();
         this.callbacks.onSlotClear(i);
+        if (clear.hidden) {
+          // The last Pokémon is gone with its cross: the focus stays on the emptied slot.
+          card.focus();
+        }
       });
       wrapper.appendChild(clear);
 
