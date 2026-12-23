@@ -40,7 +40,7 @@ interface ItemsUnderTest {
   target?: HeldItemId;
 }
 
-describe("species items held by a form", () => {
+describe("species items held by a form or a relative", () => {
   beforeEach(() => {
     // Above the base crit chance, below the Leek's.
     vi.spyOn(Math, "random").mockReturnValue(0.12);
@@ -51,7 +51,9 @@ describe("species items held by a form", () => {
 
   it.each([
     ["Masse Os works for Ossatueur d'Alola", "marowak-alola", HeldItemId.ThickClub],
+    ["Masse Os works for Osselait", "cubone", HeldItemId.ThickClub],
     ["Poireau works for Canarticho de Galar", "farfetch-d-galar", HeldItemId.Leek],
+    ["Poireau works for Palarticho", "sirfetch-d", HeldItemId.Leek],
   ])("%s", (_label, formId, heldItemId) => {
     const bare = damageDealt("slash", formId, "snorlax", {});
     const boosted = damageDealt("slash", formId, "snorlax", { attacker: heldItemId });
