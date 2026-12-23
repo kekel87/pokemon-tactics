@@ -737,7 +737,8 @@ function scoreUseMove(
   let securesKo = false;
 
   let damageScore = 0;
-  let isPlainHit = false;
+  let typeMalus = 0;
+  let isRaisable = false;
   if (getEffectivePowerFloor(move) > 0) {
     const damage = scoreDamagingMove(
       currentPokemon,
@@ -750,13 +751,9 @@ function scoreUseMove(
       profile.capabilities,
     );
     damageScore = damage.score;
+    typeMalus = damage.typeMalus;
     securesKo = damage.securesKo;
-    // Dégommage pays with its item: it may well be worth less than passing.
-    isPlainHit =
-      damage.hurts &&
-      !damage.isFatalToUser &&
-      alliesHit.length === 0 &&
-      !move.effects.some((effect) => effect.kind === EffectKind.FlingItem);
+    isRaisable = damage.hurts && !damage.servesFoe && alliesHit.length === 0;
   }
 
   // Charge-réaction (Mitra-Poing / Bec-Canon / Carapiège, plan 150) : le générique voyait la pleine
@@ -772,18 +769,9 @@ function scoreUseMove(
     return -1;
   }
   if (isWindUp && move.chargeReaction !== undefined) {
-    damageScore = scoreChargeReaction(
-      move,
-      currentPokemon,
-      enemies,
-      damageScore,
-      moveRegistry,
-      weights,
-    );
-    const isInterruptible =
-      move.chargeReaction === ChargeReaction.Focus &&
-      anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
-    isPlainHit = isPlainHit && !isInterruptible;
+    const isExposed = anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
+    damageScore = scoreChargeReaction(move, isExposed, damageScore, weights);
+    isRaisable = isRaisable && !(isExposed && move.chargeReaction === ChargeReaction.Focus);
   }
 
   score += damageScore;
@@ -1007,7 +995,9 @@ function scoreUseMove(
     return -1;
   }
   const worth = applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
-  return isPlainHit ? abovePassing(worth) : worth;
+  // Only what the type chart took down is raised, never what a cost did: without the malus, the attack
+  // must take more than it costs.
+  return isRaisable && score + typeMalus > 0 ? abovePassing(worth) : worth;
 }
 
 /**
@@ -2241,6 +2231,16 @@ function statChangesToward(
   );
 }
 
+/** Surchauffe costs a stat, Dégommage an item: the user comes out of it weaker. */
+function weakensUser(effect: Effect): boolean {
+  return (
+    effect.kind === EffectKind.FlingItem ||
+    (effect.kind === EffectKind.StatChange &&
+      effect.target === EffectTarget.Self &&
+      effect.stages < 0)
+  );
+}
+
 function isEnemyDrop(
   effect: Effect,
 ): effect is Extract<Effect, { kind: typeof EffectKind.StatChange }> {
@@ -3322,21 +3322,17 @@ function scoreDrawAttention(
  */
 function scoreChargeReaction(
   move: MoveDefinition,
-  caster: PokemonInstance,
-  enemies: readonly PokemonInstance[],
+  isExposed: boolean,
   damageScore: number,
-  moveRegistry: Map<string, MoveDefinition>,
   weights: AiProfile["scoringWeights"],
 ): number {
   switch (move.chargeReaction) {
     case ChargeReaction.Focus:
       // Mitra-Poing : annulé si on est frappé pendant la charge → forte décote.
-      return anyEnemyCanStrike(enemies, caster, moveRegistry) ? damageScore * 0.3 : damageScore;
+      return isExposed ? damageScore * 0.3 : damageScore;
     case ChargeReaction.Beak:
       // Bec-Canon : frappe garantie ; bonus brûlure si un attaquant au contact nous frappe.
-      return anyEnemyCanStrike(enemies, caster, moveRegistry)
-        ? damageScore + weights.statChanges
-        : damageScore;
+      return isExposed ? damageScore + weights.statChanges : damageScore;
     default:
       // Carapiège (Shell) : le gate dur est appliqué en amont ; ici l'armement est acquis.
       return damageScore;
@@ -3496,6 +3492,26 @@ function drainedBy(
   return Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction);
 }
 
+/** HP that a drain costs its user on a known Suintement holder, unless Garde Magik spares it. */
+function oozedBy(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+  damageDealt: number,
+): number {
+  const drain = move.effects.find((effect) => effect.kind === EffectKind.Drain);
+  if (
+    drain === undefined ||
+    knownAbilityId(target, capabilities) !== "liquid-ooze" ||
+    !engine.suffersIndirectDamage(attacker)
+  ) {
+    return 0;
+  }
+  return Math.max(1, Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction));
+}
+
 /** A target an attack touches, with what the AI expects to happen to it. */
 interface ExpectedHit {
   target: PokemonInstance;
@@ -3597,9 +3613,9 @@ function recoilCost(
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
-): { cost: number; isFatal: boolean } {
+): number {
   if (!capabilities.readsDamage || hits.length === 0) {
-    return { cost: 0, isFatal: false };
+    return 0;
   }
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const contact = sum(
@@ -3624,15 +3640,20 @@ function recoilCost(
           return engine.reflectedDamage(attacker, target, move, damage);
         }),
     ) / attacker.maxHp;
+  const oozeShare = (roll: "likely" | "max") =>
+    sum(
+      hits.map(({ target, estimate }) =>
+        oozedBy(attacker, target, move, engine, capabilities, estimate[roll]),
+      ),
+    ) / attacker.maxHp;
   const atWorst =
     contact +
     reflectedShare("max") +
+    oozeShare("max") +
     lifeOrb +
     moveRecoilShare(attacker, hits, move, engine, "max");
   const hitChance = Math.max(...hits.map((hit) => hit.hitChance));
   const missCost = (1 - hitChance) * crashCost(attacker, move, engine);
-  const crashShare = engine.suffersIndirectDamage(attacker) ? (move.crashOnMiss?.fraction ?? 0) : 0;
-  const isFatalMiss = hitChance < 1 && crashShare * attacker.maxHp >= attacker.currentHp;
   // A drain heals before the target strikes back.
   const drained = sum(
     hits.map(({ target, estimate }) =>
@@ -3641,18 +3662,12 @@ function recoilCost(
   );
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
   if (atWorst > 0 && Math.max(1, Math.floor(atWorst * attacker.maxHp)) >= hpAtRetaliation) {
-    return {
-      cost: weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost),
-      isFatal: true,
-    };
+    return weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost);
   }
   const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");
-  const suffered = contact + reflectedShare("likely");
+  const suffered = contact + reflectedShare("likely") + oozeShare("likely");
   const hitCost = suffered * CONTACT_RECOIL_WEIGHT + (chosen + lifeOrb) * MOVE_RECOIL_WEIGHT;
-  return {
-    cost: weights.killPotential * (hitChance * hitCost + missCost),
-    isFatal: isFatalMiss || hpAtRetaliation <= 0,
-  };
+  return weights.killPotential * (hitChance * hitCost + missCost);
 }
 
 function scoreDamagingMove(
@@ -3664,8 +3679,18 @@ function scoreDamagingMove(
   weights: AiProfile["scoringWeights"],
   campFactors: ReadonlyMap<string, number>,
   capabilities: AiProfile["capabilities"],
-): { score: number; securesKo: boolean; hurts: boolean; isFatalToUser: boolean } {
+): {
+  score: number;
+  /** What the foes' resistances took off `score`. */
+  typeMalus: number;
+  securesKo: boolean;
+  hurts: boolean;
+  /** Beyond its damage, the attack does the foe a favour: thaws it, boosts it, weakens the user. */
+  servesFoe: boolean;
+} {
   let totalScore = 0;
+  let typeMalus = 0;
+  let servesFoe = move.effects.some(weakensUser);
   let securesKo = false;
   const hits: ExpectedHit[] = [];
 
@@ -3683,6 +3708,7 @@ function scoreDamagingMove(
     }
 
     let targetScore = 0;
+    let resistance = 0;
 
     // Faux-KO : un porteur Ceinture Force / Bandeau / Baie Sitrus / Fermeté survit à 1 PV, et Faux-Chage
     // (cannotKo) plafonne à 1 PV par conception. Ne pas créditer un KO plein (estimateDamage ignore ces
@@ -3703,7 +3729,8 @@ function scoreDamagingMove(
     if (estimate.effectiveness > 1) {
       targetScore += weights.typeAdvantage;
     } else if (estimate.effectiveness < 1 && estimate.effectiveness > 0) {
-      targetScore -= weights.typeAdvantage * 0.5;
+      resistance = weights.typeAdvantage * 0.5;
+      targetScore -= resistance;
     }
 
     /*
@@ -3732,20 +3759,28 @@ function scoreDamagingMove(
      * donc score rigoureusement inchangé.
      */
     // Freeing a frozen foe gives it its turns back.
-    if (!knocksOut && thawsWhatItWounds(move) && isFrozen(target)) {
+    const isThawing = !knocksOut && thawsWhatItWounds(move) && isFrozen(target);
+    if (isThawing && targetScore > 0) {
       targetScore *= THAWING_HIT_SHARE;
     }
+    servesFoe ||=
+      isThawing ||
+      (!knocksOut &&
+        capabilities.readsDamage &&
+        engine.provokes(currentPokemon, asKnown(target, capabilities), move));
     const hitChance = expectedHitChance(currentPokemon, move.id, target, engine, capabilities);
-    totalScore += targetScore * hitChance * campFactorOf(campFactors, target.playerId);
+    const share = hitChance * campFactorOf(campFactors, target.playerId);
+    totalScore += targetScore * share;
+    typeMalus += resistance * share;
     hits.push({ target, estimate, knocksOut, hitChance });
   }
 
-  const recoil = recoilCost(currentPokemon, hits, move, engine, weights, capabilities);
   return {
-    score: totalScore - recoil.cost,
+    score: totalScore - recoilCost(currentPokemon, hits, move, engine, weights, capabilities),
+    typeMalus,
     securesKo,
     hurts: hits.some(({ estimate, hitChance }) => estimate.likely > 0 && hitChance > 0),
-    isFatalToUser: recoil.isFatal,
+    servesFoe,
   };
 }
 
@@ -4001,7 +4036,7 @@ function evaluateAttacksFromPosition(
         engine,
         weights,
         capabilities,
-      ).cost;
+      );
 
       // A3 : depuis cette case candidate, le recul éjecterait-il fatalement l'ennemi (chute / glissade /
       // terrain létal) ? La direction est calculée depuis `fromPosition` → bouger d'un côté ou de l'autre
