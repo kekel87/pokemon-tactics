@@ -406,6 +406,28 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "baneful-bunker",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["toxic"] } },
+    pointless: {
+      "with nothing to stop": { foe: { moveIds: ["splash"] } },
+      "two turns in a row": {
+        caster: { previousTurnMoveId: "baneful-bunker" },
+        foe: { moveIds: ["tackle"] },
+      },
+    },
+  },
+  {
+    moveId: "spectral-thief",
+    worthIt: { foe: stages({ attack: 2 }) },
+    pointless: {
+      "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } },
+      "on Blockhaus": {
+        foe: { activeDefense: { kind: DefensiveKind.BanefulBunker, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
     moveId: "bide",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },

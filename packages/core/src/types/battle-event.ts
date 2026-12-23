@@ -311,6 +311,11 @@ export type BattleEvent =
       casterId: string;
       targetId: string;
     }
+  | {
+      type: typeof BattleEventType.StatBoostsStolen;
+      casterId: string;
+      targetId: string;
+    }
   | { type: typeof BattleEventType.Flinched; pokemonId: string }
   | {
       type: typeof BattleEventType.AuraPosted;

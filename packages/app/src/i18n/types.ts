@@ -959,6 +959,8 @@ export interface Translations {
   "moveTooltip.tag.typeFromMemory": string;
   "moveTooltip.tag.typeFromUser": string;
   "moveTooltip.tag.ionDeluge": string;
+  "moveTooltip.tag.banefulBunker": string;
+  "moveTooltip.tag.stealStatBoosts": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
@@ -1106,6 +1108,7 @@ export interface Translations {
   "battleLog.auraBroken": string;
   "battleLog.auraDissipated": string;
   "battleLog.auraPosted": string;
+  "battleLog.statBoostsStolen": string;
   "battleLog.batonPassed": string;
   "battleLog.battleEnded.draw": string;
   "battleLog.battleEnded.winner": string;
@@ -1123,6 +1126,7 @@ export interface Translations {
   "battleLog.defense.crafty_shield": string;
   "battleLog.defense.detect": string;
   "battleLog.defense.endure": string;
+  "battleLog.defense.baneful_bunker": string;
   "battleLog.defense.kings_shield": string;
   "battleLog.defense.metal_burst": string;
   "battleLog.defense.mirror_coat": string;

@@ -155,6 +155,7 @@ import {
 } from "./handlers/field-terrain-tick-handler";
 import { finalGambitDamage } from "./handlers/handle-final-gambit";
 import { corrodesTypeImmunity, isImmuneToStatusByType } from "./handlers/handle-status";
+import { stealStatBoosts } from "./handlers/handle-steal-stat-boosts";
 import { hotTickHandler } from "./handlers/hot-tick-handler";
 import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handler";
 import { magnetRiseTickHandler } from "./handlers/magnet-rise-tick-handler";
@@ -526,9 +527,9 @@ export class BattleEngine {
     attackerPosition?: Position,
   ): DamageEstimate | null {
     const currentAttacker = this.state.pokemon.get(attackerId);
-    const defender = this.state.pokemon.get(defenderId);
+    const currentDefender = this.state.pokemon.get(defenderId);
     const rawMove = this.moveRegistry.get(moveId);
-    if (!currentAttacker || !defender || !rawMove) {
+    if (!currentAttacker || !currentDefender || !rawMove) {
       return null;
     }
     // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
@@ -547,13 +548,17 @@ export class BattleEngine {
       return null;
     }
     const attackerTypes = this.effectiveTypesOf(attacker);
-    const defenderTypes = this.effectiveTypesOf(defender);
+    const defenderTypes = this.effectiveTypesOf(currentDefender);
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
     // Lance-Flammes. `resolveEffectiveMove` already folds in Force Nature and Champlification.
     // Zones and allies count from where a dash ends; height, terrain and facing from where it starts.
-    const striker = this.strikerOf(attacker, effectiveMove, targetPosition ?? defender.position);
+    const { striker, defender } = this.onceBoostsAreStolen(
+      this.strikerOf(attacker, effectiveMove, targetPosition ?? currentDefender.position),
+      currentDefender,
+      effectiveMove,
+    );
     // Its own aura (Garde Amie, Don Floral) moves with it.
     const board: BattleState =
       striker === currentAttacker
@@ -680,6 +685,20 @@ export class BattleEngine {
       max,
       likely: Math.floor(max * powers.averageShare),
     };
+  }
+
+  /** Clepto-Mânes strikes with the stages it has just taken: both mons as they stand by then. */
+  private onceBoostsAreStolen(
+    striker: PokemonInstance,
+    defender: PokemonInstance,
+    move: MoveDefinition,
+  ): { striker: PokemonInstance; defender: PokemonInstance } {
+    if (!move.effects.some((effect) => effect.kind === EffectKind.StealStatBoosts)) {
+      return { striker, defender };
+    }
+    const stood = { striker: disposableCopy(striker), defender: disposableCopy(defender) };
+    stealStatBoosts(stood.striker, stood.defender, this.abilityRegistry ?? undefined);
+    return stood;
   }
 
   /** What the target's facing and state change to a hit: back or front, Poursuite, caught in mid-air. */

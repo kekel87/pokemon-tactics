@@ -1,20 +1,24 @@
 import { DefensiveKind } from "../enums/defensive-kind";
+import { EffectKind } from "../enums/effect-kind";
 import { StatName } from "../enums/stat-name";
+import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { abilityScaledStages } from "./ability-scaled-stages";
 import { applyStatStage } from "./apply-stat-stage";
 import { isContactNullified } from "./contact-nullified";
 import type { EffectContext } from "./effect-handler-registry";
+import { handleStatus } from "./handlers/handle-status";
 import { inflictRecoil } from "./inflict-recoil";
 import { notifyOpponentStatLowered, resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 
 interface Shield {
   readonly stopsStatusMoves: boolean;
-  /** What it costs to strike it with contact: a share of the attacker's HP, a drop of one of its stats. */
+  /** What it costs to strike it with contact: a share of the attacker's HP, a drop of one of its stats, a status. */
   readonly contactCost?: {
     readonly hpFraction?: number;
     readonly statDrop?: { readonly stat: StatName; readonly stages: number };
+    readonly status?: StatusType;
   };
 }
 
@@ -27,16 +31,17 @@ const SHIELDS: Partial<Record<DefensiveKind, Shield>> = {
     stopsStatusMoves: false,
     contactCost: { statDrop: { stat: StatName.Attack, stages: -1 } },
   },
+  [DefensiveKind.BanefulBunker]: {
+    stopsStatusMoves: true,
+    contactCost: { status: StatusType.Poisoned },
+  },
 };
 
 export function shieldOf(kind: DefensiveKind): Shield | undefined {
   return SHIELDS[kind];
 }
 
-type StruckContext = Pick<
-  EffectContext,
-  "attacker" | "attackerTypes" | "move" | "state" | "abilityRegistry" | "itemRegistry" | "shared"
->;
+type StruckContext = Omit<EffectContext, "effect" | "pokemonInRadius">;
 
 /** What a shield takes from whoever strikes it with contact: once a move, however many hits it has. */
 export function shieldContactCost(
@@ -68,7 +73,29 @@ export function shieldContactCost(
   if (cost.statDrop !== undefined) {
     events.push(...lowerAttackerStat(context, defender, cost.statDrop.stat, cost.statDrop.stages));
   }
+  if (cost.status !== undefined) {
+    events.push(...afflictAttacker(context, defender, cost.status));
+  }
   return events;
+}
+
+/** The holder of the shield gives the status, through every usual gate but the Clone of the striker. */
+function afflictAttacker(
+  context: StruckContext,
+  defender: PokemonInstance,
+  status: StatusType,
+): BattleEvent[] {
+  const { attacker, attackerTypes, move, targetTypesMap } = context;
+  return handleStatus({
+    ...context,
+    attacker: defender,
+    attackerTypes: targetTypesMap.get(defender.id) ?? [],
+    targets: [attacker],
+    targetTypesMap: new Map([[attacker.id, attackerTypes]]),
+    move: { ...move, flags: { ...move.flags, bypasssub: true } },
+    effect: { kind: EffectKind.Status, status, chance: 100 },
+    pokemonInRadius: () => [],
+  });
 }
 
 function lowerAttackerStat(

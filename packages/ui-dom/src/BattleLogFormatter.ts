@@ -1275,6 +1275,15 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.move, pokemonIds: [event.pokemonId] };
     }
 
+    case BattleEventType.StatBoostsStolen:
+      return {
+        message: translate("battleLog.statBoostsStolen", {
+          casterName: context.getPokemonName(event.casterId),
+          targetName: context.getPokemonName(event.targetId),
+        }),
+        color: BattleLogColors.move,
+        pokemonIds: [event.casterId, event.targetId],
+      };
     case BattleEventType.BatonPassed: {
       const casterName = context.getPokemonName(event.casterId);
       const targetName = context.getPokemonName(event.targetId);

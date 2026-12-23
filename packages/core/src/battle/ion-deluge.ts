@@ -24,12 +24,15 @@ export function withIonDelugeType(
   if (move.type !== PokemonType.Normal) {
     return move;
   }
-  const isInZone = [...state.pokemon.values()].some(
-    (source) =>
+  for (const source of state.pokemon.values()) {
+    if (
       isShroudedInPlasma(source) &&
       // Same id: a forecast evaluates the caster from a tile it hasn't reached yet.
       (source.id === pokemon.id ||
-        manhattanDistance(source.position, pokemon.position) <= ION_DELUGE_RADIUS),
-  );
-  return isInZone ? { ...move, type: PokemonType.Electric } : move;
+        manhattanDistance(source.position, pokemon.position) <= ION_DELUGE_RADIUS)
+    ) {
+      return { ...move, type: PokemonType.Electric };
+    }
+  }
+  return move;
 }

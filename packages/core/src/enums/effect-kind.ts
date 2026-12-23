@@ -81,6 +81,7 @@ export const EffectKind = {
   /** Set the single global directional wind (Vent Arrière / tailwind). */
   SetTailwind: "set_tailwind",
   /** Reset the stat stages of a target (Bain de Smog) or of every mon in a radius (Buée Noire). */
+  StealStatBoosts: "steal_stat_boosts",
   ResetStatStages: "reset_stat_stages",
   /** Copy the target's stat stages onto the caster (Boost / psych-up). */
   CopyStatStages: "copy_stat_stages",

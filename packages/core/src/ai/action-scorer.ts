@@ -1017,6 +1017,13 @@ function scoreUseMove(
     }
   }
 
+  // Clepto-Mânes : les crans perdus par la cible passent au lanceur, donc le double de Bain de Smog.
+  if (move.effects.some((effect) => effect.kind === EffectKind.StealStatBoosts)) {
+    for (const target of targetsHit) {
+      score += landing * positiveStatStageSum(target) * weights.statChanges * 0.6;
+    }
+  }
+
   // Attraction (attract, plan 154 ; heuristique fine plan 161) : le garde-fou de validité est passé plus
   // haut. Attract ne porte pas d'effet Status → aucun crédit générique ; on ne valorise que l'infatuation
   // de la menace n°1 (souvent un sweeper), les autres cibles restent à 0 (valorisation différée).
@@ -1892,14 +1899,35 @@ function scoreSelfMove(
     return enemyHasStatusMoveInRange(enemies, currentPokemon, 5) ? weights.statChanges : -1;
   }
 
-  // Bouclier Royal : n'arrête que les attaques, et punit le contact. Jamais deux tours de suite.
-  if (
-    move.effects.some(
-      (effect) =>
-        effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.KingsShield,
-    )
-  ) {
-    return scoreKingsShield(currentPokemon, enemies, move, moveRegistry, engine, weights);
+  // Bouclier Royal et Blockhaus punissent le contact. Jamais deux tours de suite.
+  const shield = move.effects.find((effect) => effect.kind === EffectKind.Defensive);
+  const isStruck = () => anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
+  if (shield?.defenseKind === DefensiveKind.KingsShield) {
+    return isStruck()
+      ? scorePunishingShield(currentPokemon, enemies, enemies, move, moveRegistry, engine, weights)
+      : -1;
+  }
+  if (shield?.defenseKind === DefensiveKind.BanefulBunker) {
+    const poisonable = enemies.filter((enemy) =>
+      engine.canReceiveStatus(
+        currentPokemon,
+        enemy,
+        move,
+        StatusType.Poisoned,
+        capabilities.readsDamage,
+      ),
+    );
+    return isStruck() || enemyHasStatusMoveInRange(enemies, currentPokemon, 5)
+      ? scorePunishingShield(
+          currentPokemon,
+          enemies,
+          poisonable,
+          move,
+          moveRegistry,
+          engine,
+          weights,
+        )
+      : -1;
   }
 
   const postFieldTerrainEffect = move.effects.find(
@@ -3978,22 +4006,21 @@ function scoreDamagingMove(
   };
 }
 
-function scoreKingsShield(
+/** `punishable`: the foes that would pay for touching it. */
+function scorePunishingShield(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
+  punishable: PokemonInstance[],
   move: MoveDefinition,
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
-  if (
-    currentPokemon.previousTurnMoveId === move.id ||
-    !anyEnemyCanStrike(enemies, currentPokemon, moveRegistry)
-  ) {
+  if (currentPokemon.previousTurnMoveId === move.id) {
     return -1;
   }
   const isInDanger = wouldKoUs(enemies, currentPokemon, engine);
-  const punishes = anyEnemyPhysicalStriker(enemies, currentPokemon, moveRegistry);
+  const punishes = anyEnemyPhysicalStriker(punishable, currentPokemon, moveRegistry);
   return weights.statChanges * ((isInDanger ? 1 : 0.4) + (punishes ? 0.3 : 0));
 }
 

@@ -213,7 +213,8 @@ export function checkDefense(
     case DefensiveKind.Protect:
     case DefensiveKind.Detect:
     case DefensiveKind.SpikyShield:
-    case DefensiveKind.KingsShield: {
+    case DefensiveKind.KingsShield:
+    case DefensiveKind.BanefulBunker: {
       if (
         move.bypassProtect ||
         (move.category === Category.Status && shieldOf(defense.kind)?.stopsStatusMoves !== true) ||
@@ -325,7 +326,7 @@ export function checkDefense(
 }
 
 /**
- * Abri, Détection, Pico-Défense, Bouclier Royal, and Garde Large against a zone: what stops the whole
+ * Abri, Détection, Pico-Défense, Bouclier Royal, Blockhaus, and Garde Large against a zone: what stops the whole
  * move there, its ailments, pushes and stat drops with it, or `null`. From behind it goes through, and
  * so do the moves Abri never stopped (Hurlement, Regard Noir, Prescience…), and an ally's healing.
  */
