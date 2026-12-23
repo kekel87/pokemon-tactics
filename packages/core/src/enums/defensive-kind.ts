@@ -7,6 +7,8 @@ export const DefensiveKind = {
   KingsShield: "kings_shield",
   /** Blockhaus (baneful-bunker): Abri that poisons whoever hits it with contact. */
   BanefulBunker: "baneful_bunker",
+  /** Blocage (obstruct): stops attacks alone, and lowers the Defense of whoever touches it. */
+  Obstruct: "obstruct",
   WideGuard: "wide_guard",
   /** Vigilance (crafty-shield): stops the status moves of the other camp, for its allies too. */
   CraftyShield: "crafty_shield",
