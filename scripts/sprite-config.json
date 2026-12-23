@@ -395,6 +395,21 @@
       "name": "tauros"
     },
     {
+      "number": "0128",
+      "name": "tauros-paldea-combat",
+      "form": "0001"
+    },
+    {
+      "number": "0128",
+      "name": "tauros-paldea-blaze",
+      "form": "0002"
+    },
+    {
+      "number": "0128",
+      "name": "tauros-paldea-aqua",
+      "form": "0003"
+    },
+    {
       "number": "0012",
       "name": "butterfree"
     },
@@ -860,6 +875,11 @@
     {
       "number": "0194",
       "name": "wooper"
+    },
+    {
+      "number": "0194",
+      "name": "wooper-paldea",
+      "form": "0002"
     },
     {
       "number": "0195",
