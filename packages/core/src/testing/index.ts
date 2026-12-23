@@ -21,6 +21,7 @@ export {
   endTurnsUntil,
   eventTypes,
   FOE_TILE,
+  foreseenDamage,
   type PlayedMove,
   playMove,
   selectableMoves,

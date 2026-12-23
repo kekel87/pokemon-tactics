@@ -91,6 +91,7 @@ export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-abilit
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
 export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
+export { resetStatStages } from "./battle/handlers/stat-manip/reset-stat-stages";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
 export { isHealBlocked } from "./battle/heal-block-system";

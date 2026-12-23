@@ -6,6 +6,7 @@ import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { buildItemTestEngine } from "./build-item-test-engine";
+import { damageTo } from "./damage-events";
 import { endActiveTurn } from "./end-active-turn";
 import { MockPokemon } from "./mock-pokemon";
 
@@ -59,11 +60,13 @@ export function setupMove(moveId: string, options: PlayMoveOptions = {}) {
 /** Play one move on the `setupMove` board and hand back everybody's state. */
 export function playMove(moveId: string, options: PlayMoveOptions = {}) {
   const { engine, state } = setupMove(moveId, options);
+  const aim = options.at ?? FOE_TILE;
+  const forecast = engine.previewMove("caster", moveId, "foe", aim)?.damage ?? null;
   const result = engine.submitAction(PlayerId.Player1, {
     kind: ActionKind.UseMove,
     pokemonId: "caster",
     moveId,
-    targetPosition: options.at ?? FOE_TILE,
+    targetPosition: aim,
   });
   if (!result.success) {
     throw new Error(`${moveId} was refused: ${result.error ?? "unknown"}`);
@@ -79,6 +82,8 @@ export function playMove(moveId: string, options: PlayMoveOptions = {}) {
     engine,
     state,
     events: result.events,
+    /** What the preview promised on the foe, just before the move. */
+    forecast,
     caster: get("caster"),
     foe: get("foe"),
     ally: () => get("ally"),
@@ -126,4 +131,13 @@ export function selectableMoves(
     }
   }
   return ids;
+}
+
+/** What the foe took, once checked against the forecast. */
+export function foreseenDamage({ events, forecast }: PlayedMove): number {
+  const dealt = damageTo(events, "foe");
+  if (forecast === null || dealt < forecast.min || dealt > forecast.max) {
+    throw new Error(`${dealt} is not the damage foreseen: ${forecast?.min} to ${forecast?.max}`);
+  }
+  return dealt;
 }

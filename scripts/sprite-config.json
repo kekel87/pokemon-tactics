@@ -201,6 +201,11 @@
       "name": "slowbro"
     },
     {
+      "number": "0080",
+      "name": "slowbro-galar",
+      "form": "0001"
+    },
+    {
       "number": "0094",
       "name": "gengar"
     },
@@ -379,6 +384,11 @@
       "name": "rapidash"
     },
     {
+      "number": "0078",
+      "name": "rapidash-galar",
+      "form": "0001"
+    },
+    {
       "number": "0085",
       "name": "dodrio"
     },
@@ -398,6 +408,11 @@
     {
       "number": "0110",
       "name": "weezing"
+    },
+    {
+      "number": "0110",
+      "name": "weezing-galar",
+      "form": "0001"
     },
     {
       "number": "0113",
@@ -490,12 +505,27 @@
       "name": "articuno"
     },
     {
+      "number": "0144",
+      "name": "articuno-galar",
+      "form": "0001"
+    },
+    {
       "number": "0145",
       "name": "zapdos"
     },
     {
+      "number": "0145",
+      "name": "zapdos-galar",
+      "form": "0001"
+    },
+    {
       "number": "0146",
       "name": "moltres"
+    },
+    {
+      "number": "0146",
+      "name": "moltres-galar",
+      "form": "0001"
     },
     {
       "number": "0150",
@@ -672,6 +702,11 @@
     {
       "number": "0077",
       "name": "ponyta"
+    },
+    {
+      "number": "0077",
+      "name": "ponyta-galar",
+      "form": "0001"
     },
     {
       "number": "0054",
@@ -945,6 +980,11 @@
     {
       "number": "0199",
       "name": "slowking"
+    },
+    {
+      "number": "0199",
+      "name": "slowking-galar",
+      "form": "0001"
     },
     {
       "number": "0200",
@@ -2550,6 +2590,11 @@
     {
       "number": "0555",
       "name": "darmanitan"
+    },
+    {
+      "number": "0555",
+      "name": "darmanitan-galar",
+      "form": "0002"
     },
     {
       "number": "0556",
