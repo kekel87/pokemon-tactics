@@ -181,6 +181,7 @@ import {
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
+import { surelyHitsTwice } from "./surely-hits-twice";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
   getImmuneTerrains,
@@ -1296,7 +1297,8 @@ export class BattleEngine {
     const defense =
       checkWideGuardCover(attacker, target, move, aim, allies, this.grid) ??
       checkDefense(attacker, target, move, 0, aim);
-    return defense.blocked;
+    // Prévention s'use au premier coup : les suivants passent.
+    return defense.blocked && !(defense.consumeDefense && surelyHitsTwice(move));
   }
 
   /** HP that Riposte, Voile Miroir or Fulmifer would send back for a hit of `damage`. */
@@ -1306,7 +1308,11 @@ export class BattleEngine {
     move: MoveDefinition,
     damage: number,
   ): number {
-    return checkDefense(attacker, target, move, damage, target.position).reflectDamage;
+    // Une ruée finit au contact, d'où qu'elle parte.
+    const position =
+      move.targeting.kind === TargetingKind.Dash ? target.position : attacker.position;
+    const striker = { ...attacker, position };
+    return checkDefense(striker, target, move, damage, target.position).reflectDamage;
   }
 
   /** True if touching a target exposes the attacker to Peau Dure, Casque Brut and the like. */

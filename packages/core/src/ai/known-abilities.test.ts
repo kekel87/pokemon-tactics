@@ -553,6 +553,69 @@ describe("the AI and a foe on its guard", () => {
       );
     const beyond = { x: 2 * FOE_TILE.x - CASTER_TILE.x, y: 2 * FOE_TILE.y - CASTER_TILE.y };
 
-    expect(go(beyond)).toBeGreaterThan(go({ x: FOE_TILE.x, y: FOE_TILE.y + 1 }));
+    expect(go(beyond)).toBeGreaterThan(0);
+    expect(go({ x: FOE_TILE.x, y: FOE_TILE.y + 1 })).toBeLessThanOrEqual(0);
+  });
+
+  it("fears Moiteur even under Abri", () => {
+    const foe = { ...on(DefensiveKind.Protect), abilityId: "damp" };
+
+    expect(score("explosion", { caster: { currentHp: 5 }, foe, ally: {} })).toBe(-1);
+  });
+
+  it("fears Riposte at the end of a rush", () => {
+    const { engine, state } = setupMove("quick-attack", { foe: on(DefensiveKind.Counter) });
+    const caster = state.pokemon.get("caster");
+    const foe = state.pokemon.get("foe");
+    const move = MOVES.get("quick-attack");
+    if (!caster || !foe || !move) {
+      throw new Error("incomplete board");
+    }
+    const far = { ...caster, position: { x: FOE_TILE.x + 2, y: FOE_TILE.y } };
+
+    expect(engine.reflectedDamage(far, foe, move, 10)).toBe(20);
+  });
+
+  it("doesn't fear Riposte behind a Clone", () => {
+    const caster = { currentHp: 5 };
+    const clone = { substituteHp: 50 };
+
+    expect(score("tackle", { caster, foe: { ...on(DefensiveKind.Counter), ...clone } })).toBe(
+      score("tackle", { caster, foe: { orientation: Direction.West, ...clone } }),
+    );
+  });
+
+  it("counts what Riposte sends back only when its holder is left standing", () => {
+    const { engine } = setupMove("tackle");
+    const range = engine.estimateDamage("caster", "tackle", "foe");
+    if (!range) {
+      throw new Error("no estimate");
+    }
+    const foe = { ...on(DefensiveKind.Counter), currentHp: range.max };
+    const caster = { currentHp: 2 * range.max - 1 };
+
+    expect(range.min).toBeLessThan(range.max);
+    expect(score("tackle", { caster, foe })).toBeGreaterThan(0);
+  });
+
+  it.each([DefensiveKind.Protect, DefensiveKind.Endure])("keeps Abîme for later: %s", (kind) => {
+    expect(score("fissure", { foe: on(kind) })).toBe(-1);
+    expect(score("fissure")).toBeGreaterThan(0);
+  });
+
+  it("wears Prévention out with Double Pied only", () => {
+    const foe = { ...on(DefensiveKind.QuickGuard), currentHp: 5 };
+
+    expect(score("double-kick", { foe })).toBeGreaterThan(0);
+    expect(score("tackle", { foe })).toBe(-1);
+  });
+
+  it.each([
+    ["Abri struck from behind", on(DefensiveKind.Protect, Direction.East)],
+    ["Riposte", on(DefensiveKind.Counter)],
+  ])("still blows up on %s", (_label, guard) => {
+    const board = { caster: { currentHp: 5 }, ally: {} };
+
+    expect(score("explosion", { ...board, foe: { currentHp: 1, ...guard } })).toBeGreaterThan(0);
   });
 });

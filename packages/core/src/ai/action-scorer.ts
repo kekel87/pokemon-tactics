@@ -27,6 +27,7 @@ import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
 import { ChargeReaction } from "../enums/charge-reaction";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
@@ -535,7 +536,7 @@ function scoreUseMove(
   // high-HP targets) and a hard negative on immune targets so the AI never plays into Fermeté / a type
   // or Ice immunity. Fine heuristics (setup denial, threat assessment) are deferred.
   if (move.isOhko === true) {
-    return scoreOhko(action, currentPokemon, enemies, allies, move, engine, weights);
+    return scoreOhko(action, currentPokemon, enemies, allies, move, engine, weights, capabilities);
   }
 
   // Morphing garde-fou (transform, plan 157, #657): the move carries no power floor and matches no
@@ -1039,9 +1040,16 @@ function scoreOhko(
   move: MoveDefinition,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const affectedTiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
-  const targetsHit = enemies.filter((enemy) => isOnTiles(enemy.position, affectedTiles));
+  const isStopped = (target: PokemonInstance): boolean =>
+    target.activeDefense !== null &&
+    (target.activeDefense.kind === DefensiveKind.Endure ||
+      isKnownToBeWasted(currentPokemon, target, move, engine, capabilities));
+  const targetsHit = enemies.filter(
+    (enemy) => isOnTiles(enemy.position, affectedTiles) && !isStopped(enemy),
+  );
   if (targetsHit.length === 0) {
     return -1;
   }
@@ -1928,6 +1936,7 @@ function canSecureKoNow(
       }
       if (
         survivesLethalHit(enemy, capabilities, candidate) ||
+        isKnownToBeWasted(caster, enemy, candidate, engine, capabilities) ||
         expectedHitChance(caster, moveId, enemy, engine, capabilities) <= 0.5
       ) {
         continue;
@@ -2594,7 +2603,10 @@ function scoreExplosion(
   const alliesHit = allies.filter(isAffected);
 
   const threat = highestThreatEnemy(enemies, caster, engine);
-  if (targetsHit.some((target) => knownAbilityId(target, capabilities) === "damp")) {
+  // Moiteur étouffe l'explosion même depuis un Abri.
+  const isKnownDamp = (pokemon: PokemonInstance): boolean =>
+    isOnTiles(pokemon.position, tiles) && knownAbilityId(pokemon, capabilities) === "damp";
+  if (enemies.some(isKnownDamp)) {
     return -1;
   }
   let koScore = 0;
@@ -2605,7 +2617,6 @@ function scoreExplosion(
     if (
       estimate &&
       estimate.min >= target.currentHp &&
-      target.activeDefense === null &&
       !survivesLethalHit(target, capabilities, move)
     ) {
       // The caster faints even when it misses.
@@ -3060,10 +3071,14 @@ function recoilCost(
   const reflectedShare = (roll: "likely" | "max") =>
     sum(
       hits
-        .filter((hit) => !hit.knocksOut)
-        .map(({ target, estimate }) =>
-          engine.reflectedDamage(attacker, target, move, estimate[roll]),
-        ),
+        .filter(({ target, knocksOut }) => !knocksOut && !isBehindClone(target, move))
+        .map(({ target, estimate }) => {
+          const ceiling = survivesLethalHit(target, capabilities, move)
+            ? estimate[roll]
+            : target.currentHp - 1;
+          const damage = Math.min(estimate[roll], ceiling);
+          return engine.reflectedDamage(attacker, target, move, damage);
+        }),
     ) / attacker.maxHp;
   const atWorst =
     contact +

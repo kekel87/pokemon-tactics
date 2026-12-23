@@ -2,9 +2,9 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
+import { surelyHitsTwice } from "../battle/surely-hits-twice";
 import { Category } from "../enums/category";
 import { DefensiveKind } from "../enums/defensive-kind";
-import { EffectKind } from "../enums/effect-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
@@ -406,15 +406,6 @@ export function bestGroundThreatFraction(
     }
   }
   return best;
-}
-
-function surelyHitsTwice(move: MoveDefinition): boolean {
-  const damage = move.effects.find((effect) => effect.kind === EffectKind.Damage);
-  if (damage?.teamBeatUp === true) {
-    return true;
-  }
-  const hits = damage?.hits ?? 1;
-  return (typeof hits === "number" ? hits : hits.min) > 1 && move.perHitAccuracy !== true;
 }
 
 /**
