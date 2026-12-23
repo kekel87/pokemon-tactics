@@ -170,8 +170,8 @@ function gemItem(id: HeldItemId, gemType: PokemonType): HeldItemHandler {
     isGem: true,
     onDamageModify: (context) =>
       context.isAttacker && context.move.type === gemType ? GEM_MOD : 1.0,
-    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
-      if (damageDealt <= 0 || move.type !== gemType) {
+    onAfterMoveDamageDealt: ({ attacker, move }) => {
+      if (move.type !== gemType) {
         return [];
       }
       consumeHeldItem(attacker);
@@ -729,8 +729,8 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.LifeOrb,
     onDamageModify: (context) => (context.isAttacker ? 1.3 : 1.0),
-    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
-      if (damageDealt <= 0 || attacker.currentHp <= 0 || !paysLifeOrb(attacker, move)) {
+    onAfterMoveDamageDealt: ({ attacker, move }) => {
+      if (attacker.currentHp <= 0 || !paysLifeOrb(attacker, move)) {
         return [];
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / LIFE_ORB_RECOIL_FRACTION));

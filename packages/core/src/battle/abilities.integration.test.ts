@@ -1731,7 +1731,7 @@ describe("ability system integration", () => {
       abilityId: "effect-spore",
     });
 
-    // random=0 → under 30% trigger → status roll 0 → Asleep (< 1/3)
+    // random=0 → under 30% trigger → the first eleven rolls put to sleep
     vi.spyOn(Math, "random").mockReturnValue(0);
 
     const { engine, state } = buildMoveTestEngine([attacker, vileplume]);
@@ -2091,7 +2091,7 @@ describe("ability system integration", () => {
 
   // Batch D abilities
 
-  it("poison-touch badly poisons the target on contact with 30% chance", () => {
+  it("poison-touch poisons the target on contact with 30% chance", () => {
     // Given a Muk with Poison Touch using a contact move
     const muk = MockPokemon.fresh(MockPokemon.base, {
       id: "muk",
@@ -2121,10 +2121,10 @@ describe("ability system integration", () => {
       targetPosition: { x: 1, y: 0 },
     });
 
-    // Then target is badly poisoned and AbilityActivated is emitted
+    // Then target is poisoned and AbilityActivated is emitted
     expect(result.success).toBe(true);
     expect(
-      state.pokemon.get("target")?.statusEffects.some((s) => s.type === StatusType.BadlyPoisoned),
+      state.pokemon.get("target")?.statusEffects.some((s) => s.type === StatusType.Poisoned),
     ).toBe(true);
     expect(
       result.events.some(

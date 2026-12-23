@@ -1472,14 +1472,14 @@
       "es": "Efecto Espora"
     },
     "shortDescription": {
-      "en": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
-      "fr": "Peut paralyser, empoisonner ou endormir l'attaquant lorsque le Pokémon subit une attaque directe.",
-      "es": "Puede dormir, envenenar o paralizar al Pokémon con el que entre en contacto al recibir un ataque."
+      "en": "On contact, has an 11% chance of putting the attacker to sleep, 10% of paralyzing it and 9% of poisoning it.",
+      "fr": "Sur un contact, a 11 % de chances d'endormir l'attaquant, 10 % de le paralyser et 9 % de l'empoisonner.",
+      "es": "Al contacto, tiene un 11 % de probabilidad de dormir al atacante, un 10 % de paralizarlo y un 9 % de envenenarlo."
     },
     "longDescription": {
-      "en": "Whenever a move makes contact with this Pokémon, the move's user has a 30% chance of being paralyzed, poisoned, or put to sleep, chosen at random.\n\nNothing is done to compensate if the move's user is immune to one of these ailments; there is simply a lower chance that the move's user will be affected.",
-      "fr": "Peut paralyser, empoisonner ou endormir l'attaquant lorsque le Pokémon subit une attaque directe.",
-      "es": "Puede dormir, envenenar o paralizar al Pokémon con el que entre en contacto al recibir un ataque."
+      "en": "On contact, has an 11% chance of putting the attacker to sleep, 10% of paralyzing it and 9% of poisoning it.",
+      "fr": "Sur un contact, a 11 % de chances d'endormir l'attaquant, 10 % de le paralyser et 9 % de l'empoisonner.",
+      "es": "Al contacto, tiene un 11 % de probabilidad de dormir al atacante, un 10 % de paralizarlo y un 9 % de envenenarlo."
     },
     "flags": {
       "breakable": false,
@@ -4232,14 +4232,14 @@
       "es": "Toque Tóxico"
     },
     "shortDescription": {
-      "en": "Has a 30% chance of poisoning target Pokémon upon contact.",
-      "fr": "Peut empoisonner l’ennemi par simple contact.",
-      "es": "Puede envenenar al objetivo con solo tocarlo."
+      "en": "Has a 30% chance of poisoning the target on contact.",
+      "fr": "A 30 % de chances d'empoisonner la cible par contact.",
+      "es": "Tiene un 30 % de probabilidad de envenenar al objetivo por contacto."
     },
     "longDescription": {
-      "en": "This Pokémon's contact moves have a 30% chance of poisoning the target with each hit.\n\nThis counts as an extra effect for the purposes of shield dust.  This ability takes effect before mummy.",
-      "fr": "Peut empoisonner l’ennemi par simple contact.",
-      "es": "Puede envenenar al objetivo con solo tocarlo."
+      "en": "Has a 30% chance of poisoning the target on contact.",
+      "fr": "A 30 % de chances d'empoisonner la cible par contact.",
+      "es": "Tiene un 30 % de probabilidad de envenenar al objetivo por contacto."
     },
     "flags": {
       "breakable": false,

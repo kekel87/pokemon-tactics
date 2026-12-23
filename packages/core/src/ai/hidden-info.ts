@@ -1,7 +1,9 @@
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import type { AiCapabilities } from "../types/ai-capabilities";
+import type { DamageEstimate } from "../types/damage-estimate";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
 
 /*
  * Ce que l'IA a le droit de SAVOIR d'un adversaire (plan 214, tranche « information cachée »).
@@ -67,6 +69,24 @@ export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): 
     ...(target.revealedItem === true && heldItemId !== undefined ? { heldItemId } : {}),
     ...(target.revealedAbility === true ? {} : { abilitySuppressed: true }),
   };
+}
+
+/**
+ * `estimateDamage` as this profile may read it: the Fantômasque or Tête de Gel of a foe takes the hit
+ * in the estimate only once it has been seen.
+ */
+export function estimateKnownDamage(
+  engine: BattleEngine,
+  attackerId: string,
+  moveId: string,
+  target: PokemonInstance,
+  capabilities: AiCapabilities,
+  targetPosition?: Position,
+  attackerPosition?: Position,
+): DamageEstimate | null {
+  const estimate = () =>
+    engine.estimateDamage(attackerId, moveId, target.id, targetPosition, attackerPosition);
+  return capabilities.seesHiddenInfo ? estimate() : engine.withoutUnseenShell(target, estimate);
 }
 
 /**

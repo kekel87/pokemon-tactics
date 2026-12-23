@@ -28,6 +28,7 @@ export interface CritStageContext {
 export interface AfterMoveDamageDealtContext {
   attacker: PokemonInstance;
   move: MoveDefinition;
+  /** 0 when every hit of the move broke on a shell (Fantômasque, Tête de Gel). */
   damageDealt: number;
 }
 
