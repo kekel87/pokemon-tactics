@@ -919,6 +919,7 @@ const es: Translations = {
   "moveTooltip.tag.tauntBlocked": "Bloqueado por Mofa",
   "moveTooltip.tag.disableBlocked": "Bloqueado por Anulación",
   "moveTooltip.tag.tormentBlocked": "⛔ Bloqueado por Tormento",
+  "moveTooltip.tag.frozenBlocked": "⛔ Congelado: solo sirve un movimiento que descongele",
   "moveTooltip.tag.reduceWeight": "🪶 Aligera al usuario 100 kg",
   "moveTooltip.tag.swapOwnAttackDefense": "🔄 Intercambia el Ataque y la Defensa del usuario",
   "moveTooltip.tag.eatOwnBerry": "🍓 Come la baya equipada, obligatoria",

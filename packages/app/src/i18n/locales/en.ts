@@ -913,6 +913,7 @@ const en: Translations = {
   "moveTooltip.tag.tauntBlocked": "Blocked by Taunt",
   "moveTooltip.tag.disableBlocked": "Blocked by Disable",
   "moveTooltip.tag.tormentBlocked": "⛔ Blocked by Torment",
+  "moveTooltip.tag.frozenBlocked": "⛔ Frozen: only a move that thaws can be used",
   "moveTooltip.tag.reduceWeight": "🪶 Makes the user 100 kg lighter",
   "moveTooltip.tag.swapOwnAttackDefense": "🔄 Swaps the user's Attack and Defense",
   "moveTooltip.tag.eatOwnBerry": "🍓 Eats the held Berry, which is required",

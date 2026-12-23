@@ -1,6 +1,7 @@
 import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 
-const MAX_CLIMB = 0.5;
+/** The highest step a mon on foot can climb: beyond, it is a wall. */
+export const MAX_CLIMB = 0.5;
 const MAX_DESCENT = 1.0;
 
 export interface TraversalOptions {

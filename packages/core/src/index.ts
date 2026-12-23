@@ -141,6 +141,7 @@ export {
   getTerrainImmuneTypes,
   getTerrainStatusOnStop,
 } from "./battle/terrain-effects";
+export { isFrozen, thawsItsUser } from "./battle/thaw";
 export { isTormentBlocked } from "./battle/torment-system";
 export type { PhaseHandler, PhaseResult } from "./battle/turn-pipeline";
 export { TurnPipeline } from "./battle/turn-pipeline";

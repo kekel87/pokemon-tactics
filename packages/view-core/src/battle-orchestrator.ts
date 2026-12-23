@@ -18,6 +18,7 @@ import {
   FieldTerrain,
   type ForfeitReason,
   isEffectivelyGrounded,
+  isFrozen,
   isMajorStatus,
   isTormentBlocked,
   isUproarLocked,
@@ -32,6 +33,7 @@ import {
   StatusType,
   stepInDirection,
   TargetingKind,
+  thawsItsUser,
 } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
@@ -1501,13 +1503,6 @@ export class BattleOrchestrator {
     // Show ALL of the actor's moves (greyed when out of PP or out of range),
     // with the Provoc/Entrave/Encore block tag.
     const targetableMoveIds = new Set(this.useMoveActions().map((action) => action.moveId));
-    const isTaunted = active.volatileStatuses.some((v) => v.type === StatusType.Taunted);
-    const disabledMoveId = active.volatileStatuses.find(
-      (v) => v.type === StatusType.Disabled,
-    )?.moveId;
-    const encoredMoveId = active.volatileStatuses.find(
-      (v) => v.type === StatusType.Encored,
-    )?.moveId;
 
     const moves: AttackSubmenuMoveView[] = [];
     for (const moveId of effectiveMoveIds(active)) {
@@ -1530,9 +1525,7 @@ export class BattleOrchestrator {
           this.engine.previewCasterMoveContext(active.id, moveId),
           definition,
         ),
-        blockedTag: isTormentBlocked(active, moveId)
-          ? "torment"
-          : resolveBlockedTag(definition, isTaunted, disabledMoveId, encoredMoveId),
+        blockedTag: resolveBlockedTag(active, definition),
       });
     }
     this.chrome.showAttackSubmenu({
@@ -3448,22 +3441,27 @@ export class BattleOrchestrator {
 }
 
 /** Resolve a move's blocked tag, semantic (no i18n key). */
+/** Why the caster cannot pick this move, when a status is to blame. */
 function resolveBlockedTag(
+  caster: PokemonInstance,
   move: MoveDefinition,
-  isCasterTaunted: boolean,
-  disabledMoveId: string | undefined,
-  encoredMoveId: string | undefined,
 ): BlockedMoveTag | undefined {
-  if (isCasterTaunted && move.category === Category.Status) {
+  if (isFrozen(caster) && !thawsItsUser(move)) {
+    return "frozen";
+  }
+  if (isTormentBlocked(caster, move.id)) {
+    return "torment";
+  }
+  const volatileOf = (type: StatusType) =>
+    caster.volatileStatuses.find((status) => status.type === type);
+  if (volatileOf(StatusType.Taunted) && move.category === Category.Status) {
     return "taunt";
   }
-  if (disabledMoveId !== undefined && move.id === disabledMoveId) {
+  if (volatileOf(StatusType.Disabled)?.moveId === move.id) {
     return "disable";
   }
-  if (encoredMoveId !== undefined && move.id !== encoredMoveId) {
-    return "encore";
-  }
-  return undefined;
+  const encoredMoveId = volatileOf(StatusType.Encored)?.moveId;
+  return encoredMoveId !== undefined && encoredMoveId !== move.id ? "encore" : undefined;
 }
 
 /** "12" when min===max, else "8-12" (port of GameController.showDamageText range). */

@@ -13,6 +13,11 @@ export function thawsWhatItWounds(move: MoveDefinition): boolean {
   return move.type === PokemonType.Fire || move.flags?.defrost === true;
 }
 
+/** Roue de Feu, Feu Sacré, Boutefeu, Ébullition…: a frozen mon may use them, and thaws as it does. */
+export function thawsItsUser(move: MoveDefinition): boolean {
+  return move.flags?.defrost === true;
+}
+
 /**
  * A Fire attack, or one of the few others that thaw (Ébullition, Sable Ardent…), frees the frozen
  * targets it wounded. Runs after the move's own effects: the burn it may inflict finds the target

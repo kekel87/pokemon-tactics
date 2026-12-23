@@ -359,7 +359,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "sleep-powder": {
     targeting: { kind: TargetingKind.Zone, radius: 1 },
-    effects: [{ kind: EffectKind.Status, status: StatusType.Asleep, chance: 75 }],
+    effects: [{ kind: EffectKind.Status, status: StatusType.Asleep, chance: 100 }],
     effectTier: EffectTier.MajorStatus,
   },
   "leech-seed": {

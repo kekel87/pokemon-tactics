@@ -133,7 +133,7 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
     const targetTypes = context.targetTypesMap.get(target.id) ?? [];
     const isFlying = isAirborneAt(context.state, target, targetTypes);
     const direction = getKnockbackDirection(context.attacker.position, target.position);
-    const { destination, blockedReason } = resolveKnockbackDestination({
+    const { destination, blockedReason, wallHeightDiff } = resolveKnockbackDestination({
       targetPosition: target.position,
       direction,
       distance: effect.distance,
@@ -219,6 +219,9 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
           status: StatusType.Trapped,
         });
       }
+    }
+    if (target.currentHp > 0) {
+      events.push(...applyImpactDamage(target, wallHeightDiff));
     }
   }
 

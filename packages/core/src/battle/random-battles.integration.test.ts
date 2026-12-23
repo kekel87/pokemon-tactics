@@ -84,11 +84,11 @@ function anomalies(
 }
 
 /** The events that may tell a change of stages, item, status or HP. */
-const STAGE_EVENTS = /stat_|baton_passed|transformed|entry_hazard|swapped/;
+const STAGE_EVENTS = /stat_|baton_passed|transformed|entry_hazard|swapped|move_cancelled/;
 const ITEM_EVENTS = /item|berry/;
 const STATUS_EVENTS = /status_|beak_blast|entry_hazard|revived|move_cancelled/;
 const HP_EVENTS =
-  /damage|dealt|hp_restored|wish_healed|revived|_ko|substitute_posted|cursed|belly_drum|pain_split|endeavor|super_fang|collision|entry_hazard|future_sight|final_gambit|destiny_bond|one_hit/;
+  /damage|dealt|hp_restored|wish_healed|revived|_ko|substitute_posted|cursed|belly_drum|pain_split|endeavor|super_fang|collision|entry_hazard|future_sight|final_gambit|destiny_bond|one_hit|move_cancelled/;
 
 type Seen = Record<"hp" | "stages" | "statuses" | "item", string>;
 

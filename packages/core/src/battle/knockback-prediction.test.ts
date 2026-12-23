@@ -109,6 +109,7 @@ describe("predictKnockbackOutcome", () => {
       { x: 1, y: 0 },
       [PokemonType.Normal],
       [
+        { x: 1, y: 0, height: 4.5 },
         { x: 2, y: 0, terrain: TerrainType.Ice, height: 4.5 },
         { x: 3, y: 0, terrain: TerrainType.Ice, height: 4.5 },
         { x: 4, y: 0, terrain: TerrainType.Normal, height: 0.5 },
@@ -124,6 +125,28 @@ describe("predictKnockbackOutcome", () => {
     });
     expect(outcome?.finalPosition).toEqual({ x: 4, y: 0 });
     expect(outcome?.lethal).toBe(true);
+  });
+
+  it.each([
+    ["a high wall", 3, 66],
+    ["a step too high to climb, too low to hurt", 1, null],
+  ])("crushes the target against %s", (_label, height, damage) => {
+    const { attackerPosition, target, grid, state, targetTypes } = setup(
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      [PokemonType.Normal],
+      [{ x: 2, y: 0, height }],
+    );
+    const outcome = predictKnockbackOutcome({
+      attackerPosition,
+      target,
+      distance: 1,
+      grid,
+      targetTypes,
+      state,
+    });
+    expect(outcome?.damage ?? null).toBe(damage);
+    expect(outcome?.finalPosition ?? { x: 1, y: 0 }).toEqual({ x: 1, y: 0 });
   });
 
   it("predicts no slide for an Ice-type target", () => {

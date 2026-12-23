@@ -280,3 +280,29 @@ export function checkDefense(
       return noEffect;
   }
 }
+
+const SHIELD_KINDS: ReadonlySet<string> = new Set([
+  DefensiveKind.Protect,
+  DefensiveKind.Detect,
+  DefensiveKind.SpikyShield,
+]);
+
+/**
+ * Abri, Détection, Pico-Défense: does the whole move stop there, its ailments, pushes and stat drops
+ * with it? From behind it goes through, and so do the moves Abri never stopped (Hurlement, Regard Noir,
+ * Prescience…).
+ */
+export function isShieldedFrom(
+  attacker: PokemonInstance,
+  defender: PokemonInstance,
+  move: MoveDefinition,
+  targetPosition: Position,
+): boolean {
+  return (
+    attacker.id !== defender.id &&
+    defender.activeDefense !== null &&
+    SHIELD_KINDS.has(defender.activeDefense.kind) &&
+    move.flags?.protect === true &&
+    checkDefense(attacker, defender, move, 0, targetPosition).blocked
+  );
+}

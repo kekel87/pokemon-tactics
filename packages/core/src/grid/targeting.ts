@@ -61,7 +61,7 @@ function heightReachAllows(guard: LosGuard, originHeight: number, targetHeight: 
   return withinHeightReach(originHeight, targetHeight);
 }
 
-function getTileHeight(grid: Grid, position: Position): number {
+export function getTileHeight(grid: Grid, position: Position): number {
   return grid.getTile(position)?.height ?? 0;
 }
 
