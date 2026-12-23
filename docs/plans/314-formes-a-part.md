@@ -389,13 +389,139 @@ Un lot = un commit relu et testé. E0 passe en premier. E1, E2 et E3 dépendent 
 
 | Lot | Contenu | Fichiers principaux |
 |---|---|---|
-| **E0** socle | Référence enrichie, chargement d'une forme, clause d'espèce, noms, import et export, talent imposé par la forme, objets d'espèce. Témoins : Motisma Lavage et Feunard d'Alola | `packages/data/scripts/build-reference.ts`, `reference/pokemon.json` (régénéré), `src/loaders/load-pokemon.ts`, `src/loaders/reference-types.ts`, `src/team/learnset-resolver.ts`, `team-builder-registry.ts`, `packages/core/src/team/team-validator.ts`, `src/playable/final-evolution-stage.ts`, `packages/app/src/team/team-builder-data.ts`, `team-generator.ts`, `gender-helpers.ts`, `packages/view-core/src/BattleSetup.ts` (`createPokemonInstance`), `item-definitions.ts` |
+| **E0** socle, **fait le 23/12** | Référence enrichie, chargement d'une forme, clause d'espèce, noms, import et export, talent imposé par la forme, objets d'espèce. Témoins : Motisma Lavage et Feunard d'Alola | `packages/data/scripts/build-reference.ts`, `reference/pokemon.json` (régénéré), `src/loaders/load-pokemon.ts`, `src/loaders/reference-types.ts`, `src/team/learnset-resolver.ts`, `team-builder-registry.ts`, `packages/core/src/team/team-validator.ts`, `src/playable/final-evolution-stage.ts`, `packages/app/src/team/team-builder-data.ts`, `team-generator.ts`, `gender-helpers.ts`, `packages/view-core/src/BattleSetup.ts` (`createPokemonInstance`), `item-definitions.ts` |
 | **E1** régionales | 56 formes, 8 talents, 16 capacités. Ordre : les ★ d'abord, puis Alola, Galar, Hisui, Paldea | `playable-pokemon.ts`, `sprite-config.json`, `sprites-gen-1` à `-7`, `pokemon-names.*.json`, `ability-definitions.ts`, `tactical.ts` |
 | **E2** constructeur | 38 formes, Œil Révélateur, 6 capacités. Wagomine, Cosmog, Cosmovum, Larvadar et Verpom : branche `contenu-especes` | les mêmes, `sprites-gen-3` à `-9` |
 | **E3** objets | 11 formes et Silvallié, 7 objets, 2 capacités, type de Massue Liane | `held-item-forms.ts`, `item-definitions.ts`, `held-item-id.ts`, `held-plate-type.ts`, `tactical.ts`, icônes d'objets |
 | **E4** mécanisme de combat | `battle-form.ts`, `BATTLE_FORMS`, K.O., annulation, reprise de partie. Témoins de fin de tour : Froussardine, Météno, Darumacho, Zygarde (avec la case `S`) | `packages/core/src/battle/battle-form.ts` (nouveau), `BattleEngine.ts`, `pokemon-instance.ts`, `ability-definitions.ts`, `packages/view-core/src/BattleSetup.ts`, `battle-orchestrator.ts`, `packages/app/src/babylon/combat-screen.ts` |
 | **E5** formes liées à un coup ou à une capacité | Exagide (accroche « avant une capacité »), Bekaglaçon, Mimiqui, Meloetta, Morpeko, Superdofin, Nigosier, Synergie | `BattleEngine.ts`, `handle-damage.ts`, `first-hit-shell.ts`, `ability-definitions.ts`, `ability-handler-registry.ts` |
 | **E6** IA et textes | Valeurs de la section 2, prévision d'Exagide, descriptions de talents (`description-overrides.ts` dit encore « pas encore dans le jeu »), `NETWORK_VERSION` | `packages/core/src/ai/action-scorer.ts`, `BattleEngine.ts` (prévision), `packages/data/scripts/description-overrides.ts` |
+
+### E0 : ce qui est posé (23/12)
+
+- **Référence.** `reference/pokemon.json` passe de 3 595 327 à 3 820 879 octets (+6,3 %), 425 996 à 453 914 une fois compressé. Le fichier principal livré au navigateur gagne 99 ko bruts, 10,3 ko compressés. Aucune donnée d'espèce n'a changé.
+- **Une forme est « complète » quand elle a un nom** dans `packages/data/scripts/form-names.ts` (régionales et formes choisies : 105). Les formes d'objet et de combat gardent le nom et les capacités de leur espèce.
+- **Tout ce qui compare une espèce passe par `getSpeciesId`** (`src/loaders/reference-index.ts`) : objets d'espèce, cris. La clause d'espèce passe par `getSpeciesRoot`, qui réunit toute la famille : Berserkatt, Miaouss de Galar et Persian s'excluent.
+- **Un talent de la case `special` n'est proposé qu'une fois codé** : Tempo Perso de Rocabot l'est dès maintenant, Synergie et Rassemblement apparaîtront avec E4 et E5.
+- **Une forme d'objet impose son talent** si celui de l'équipe n'est pas légal pour elle (Giratina, et plus tard Ogerpon).
+
+### Recette mécanique de E1 et E2, pas à pas
+
+Noms, talents, statistiques, capacités, sexe, évolution et texte Showdown viennent de la référence : rien à saisir. Pour un groupe de formes :
+
+1. **Sprites.** Ajouter `{ "number", "name", "form" }` (table ci-dessous) dans `scripts/sprite-config.json`, juste après l'espèce, puis `pnpm extract-sprites <ids>`. Critère : chaque id a son dossier dans `assets-src/sprites/pokemon`, avec `atlas.png`.
+2. **Cas particuliers.** Sans portrait chez PMDCollab : ne rien faire, l'empaquetage prend celui de l'espèce. Banshitrouye Mini et Maxi : même `number`, pas de `form`.
+3. **Talents et capacités manquants** (dernière colonne, règles en section 4), avec leurs tests. Un talent non codé fait échouer le test de l'étape 6 : le coder avant d'ajouter la forme.
+4. **Roster.** Une ligne `{ id }` dans `playable-pokemon.ts`, juste après l'espèce.
+5. **Empaqueter une fois par groupe** : `pnpm pack-sprites`, puis `./node_modules/.bin/biome format --write packages/app/public/assets/sprites/sprites-manifest.json` (le script l'écrit sur une ligne). Critère : seuls les `sprites-gen-<n>.bin` des espèces touchées changent.
+6. **Contrôles.** Le compte de `BattleEngine.integration.test.ts` monte d'autant de formes ; `roster-forms.test.ts` (noms, talents, capacités, équipe valide) et `roster-sprites.test.ts` parcourent le roster seuls ; `slot-state.test.ts` si une dernière évolution s'ajoute.
+7. **Vérifier en jeu** une forme par groupe : recherche dans le sélecteur, rechargement, combat.
+
+La référence n'est à régénérer que si un nom change dans `form-names.ts` : `pnpm data:update:skip-fetch`, puis remettre l'ancien `fetchedAt` de `champions-status.json`.
+
+**Option.** Le tirage au hasard de l'appli ne prend que les espèces qui ont un build tout prêt (1G) : une forme n'y entre qu'avec le sien.
+
+#### E1 : 55 formes, 28 sans rien à coder
+
+| Forme | `number` / `form` | À coder |
+|---|---|---|
+| Rattata d'Alola (`rattata-alola`) | 0019 / 0001 | rien |
+| Rattatac d'Alola (`raticate-alola`) | 0020 / 0001 | rien |
+| Raichu d'Alola (`raichu-alola`) | 0026 / 0001 | talent Surf Caudal |
+| Sabelette d'Alola (`sandshrew-alola`) | 0027 / 0001 | rien |
+| Sablaireau d'Alola (`sandslash-alola`) | 0028 / 0001 | rien |
+| Goupix d'Alola (`vulpix-alola`) | 0037 / 0001 | rien |
+| Taupiqueur d'Alola (`diglett-alola`) | 0050 / 0001 | talent Mèche Rebelle |
+| Triopikeur d'Alola (`dugtrio-alola`) | 0051 / 0001 | talent Mèche Rebelle |
+| Miaouss d'Alola (`meowth-alola`) | 0052 / 0001 | rien |
+| Miaouss de Galar (`meowth-galar`) | 0052 / 0002 | rien |
+| Persian d'Alola (`persian-alola`) | 0053 / 0001 | rien |
+| Caninos de Hisui (`growlithe-hisui`) | 0058 / 0001 | rien |
+| Arcanin de Hisui (`arcanine-hisui`) | 0059 / 0001 | rien |
+| Racaillou d'Alola (`geodude-alola`) | 0074 / 0001 | talent Peau Électrique |
+| Gravalanch d'Alola (`graveler-alola`) | 0075 / 0001 | talent Peau Électrique |
+| Grolem d'Alola (`golem-alola`) | 0076 / 0001 | talent Peau Électrique |
+| Ponyta de Galar (`ponyta-galar`) | 0077 / 0001 | talent Voile Pastel |
+| Galopa de Galar (`rapidash-galar`) | 0078 / 0001 | talent Voile Pastel |
+| Ramoloss de Galar (`slowpoke-galar`) | 0079 / 0001 | rien |
+| Flagadoss de Galar (`slowbro-galar`) | 0080 / 0001 | talent Tir Vif, Kokiyarme |
+| Canarticho de Galar (`farfetch-d-galar`) | 0083 / 0001 | rien |
+| Tadmorv d'Alola (`grimer-alola`) | 0088 / 0001 | talent Osmose |
+| Grotadmorv d'Alola (`muk-alola`) | 0089 / 0001 | talent Osmose |
+| Voltorbe de Hisui (`voltorb-hisui`) | 0100 / 0001 | rien |
+| Électrode de Hisui (`electrode-hisui`) | 0101 / 0001 | Herblast |
+| Noadkoko d'Alola (`exeggutor-alola`) | 0103 / 0001 | rien |
+| Ossatueur d'Alola (`marowak-alola`) | 0105 / 0001 | Os Ombre |
+| Smogogo de Galar (`weezing-galar`) | 0110 / 0001 | Vapeur Féérique |
+| M. Mime de Galar (`mr-mime-galar`) | 0122 / 0001 | rien |
+| Tauros de Paldea, Race Combative (`tauros-paldea-combat`) | 0128 / 0001 | rien |
+| Tauros de Paldea, Race Flamboyante (`tauros-paldea-blaze`) | 0128 / 0002 | rien |
+| Tauros de Paldea, Race Aquatique (`tauros-paldea-aqua`) | 0128 / 0003 | rien |
+| Artikodin de Galar (`articuno-galar`) | 0144 / 0001 | Regard Glaçant |
+| Électhor de Galar (`zapdos-galar`) | 0145 / 0001 | Coup Fulgurant |
+| Sulfura de Galar (`moltres-galar`) | 0146 / 0001 | Fureur Ardente |
+| Typhlosion de Hisui (`typhlosion-hisui`) | 0157 / 0001 | Cortège Funèbre |
+| Axoloto de Paldea (`wooper-paldea`) | 0194 / 0002 | rien |
+| Roigada de Galar (`slowking-galar`) | 0199 / 0001 | talent Breuvage Suspect, Sort Sinistre |
+| Qwilfish de Hisui (`qwilfish-hisui`) | 0211 / 0001 | rien |
+| Farfuret de Hisui (`sneasel-hisui`) | 0215 / 0001 | rien |
+| Corayon de Galar (`corsola-galar`) | 0222 / 0001 | rien |
+| Zigzaton de Galar (`zigzagoon-galar`) | 0263 / 0001 | rien |
+| Linéon de Galar (`linoone-galar`) | 0264 / 0001 | rien |
+| Clamiral de Hisui (`samurott-hisui`) | 0503 / 0001 | Vagues à Lames |
+| Fragilady de Hisui (`lilligant-hisui`) | 0549 / 0001 | Danse Victoire |
+| Darumarond de Galar (`darumaka-galar`) | 0554 / 0001 | rien |
+| Darumacho de Galar (`darmanitan-galar`) | 0555 / 0002 | talent Entêtement |
+| Tutafeh de Galar (`yamask-galar`) | 0562 / 0001 | rien |
+| Zorua de Hisui (`zorua-hisui`) | 0570 / 0001 | rien |
+| Zoroark de Hisui (`zoroark-hisui`) | 0571 / 0001 | Cœur de Rancœur |
+| Gueriaigle de Hisui (`braviary-hisui`) | 0628 / 0001 | Ailes Psycho |
+| Colimucus de Hisui (`sliggoo-hisui`) | 0705 / 0001 | rien |
+| Muplodocus de Hisui (`goodra-hisui`) | 0706 / 0001 | Mur Fumigène |
+| Séracrawl de Hisui (`avalugg-hisui`) | 0713 / 0001 | Bise Glaciaire |
+| Archéduc de Hisui (`decidueye-hisui`) | 0724 / 0001 | Triple Flèche |
+
+#### E2 : 37 formes, 30 sans rien à coder
+
+| Forme | `number` / `form` | À coder |
+|---|---|---|
+| Deoxys Forme Attaque (`deoxys-attack`) | 0386 / 0001 | rien |
+| Deoxys Forme Défense (`deoxys-defense`) | 0386 / 0002 | rien |
+| Deoxys Forme Vitesse (`deoxys-speed`) | 0386 / 0003 | rien |
+| Cheniselle Cape Sable (`wormadam-sandy`) | 0413 / 0001 | rien |
+| Cheniselle Cape Déchet (`wormadam-trash`) | 0413 / 0002 | rien |
+| Motisma Chaleur (`rotom-heat`) | 0479 / 0001 | rien |
+| Motisma Froid (`rotom-frost`) | 0479 / 0003 | rien |
+| Motisma Hélice (`rotom-fan`) | 0479 / 0004 | rien |
+| Motisma Tonte (`rotom-mow`) | 0479 / 0005 | rien |
+| Shaymin Forme Céleste (`shaymin-sky`) | 0492 / 0001 | rien |
+| Bargantua Motif Bleu (`basculin-blue-striped`) | 0550 / 0001 | rien |
+| Bargantua Motif Blanc (`basculin-white-striped`) | 0550 / 0002 | rien |
+| Démétéros Forme Totémique (`landorus-therian`) | 0645 / 0001 | rien |
+| Kyurem Noir (`kyurem-black`) | 0646 / 0001 | Éclair Gelé |
+| Kyurem Blanc (`kyurem-white`) | 0646 / 0002 | Feu Glacé |
+| Floette Fleur Éternelle (`floette-eternal`) | 0670 / 0005 | Lumière du Néant |
+| Mistigrix Femelle (`meowstic-f`) | 0678 / 0000/0000/0002 | rien |
+| Pitrouille Taille Mini (`pumpkaboo-small`) | 0710 / 0001, sans portrait | rien |
+| Pitrouille Taille Maxi (`pumpkaboo-large`) | 0710 / 0002, sans portrait | rien |
+| Pitrouille Taille Ultra (`pumpkaboo-super`) | 0710 / 0003, sans portrait | rien |
+| Banshitrouye Taille Mini (`gourgeist-small`) | 0711 / aucun | rien |
+| Banshitrouye Taille Maxi (`gourgeist-large`) | 0711 / aucun | rien |
+| Banshitrouye Taille Ultra (`gourgeist-super`) | 0711 / 0003, sans portrait | rien |
+| Zygarde Forme 10 % (`zygarde-10`) | 0718 / 0001 | talent Rassemblement (E4, absent du sélecteur d'ici là) |
+| Hoopa Déchaîné (`hoopa-unbound`) | 0720 / 0001 | Furie Dimension |
+| Plumeline Style Pom-Pom (`oricorio-pom-pom`) | 0741 / 0001 | rien |
+| Plumeline Style Hula (`oricorio-pau`) | 0741 / 0002 | rien |
+| Plumeline Style Buyō (`oricorio-sensu`) | 0741 / 0003 | rien |
+| Lougaroc Forme Nocturne (`lycanroc-midnight`) | 0745 / 0001 | rien |
+| Lougaroc Forme Crépusculaire (`lycanroc-dusk`) | 0745 / 0002 | rien |
+| Salarsen Forme Grave (`toxtricity-low-key`) | 0849 / 0001 | rien |
+| Wimessir Femelle (`indeedee-f`) | 0876 / 0000/0000/0002 | rien |
+| Shifours Style Mille Poings (`urshifu-rapid-strike`) | 0892 / 0001 | Torrent de Coups |
+| Ursaking Lune Vermeille (`ursaluna-bloodmoon`) | 0901 / 0001 | talent Œil Révélateur, Lune Rouge |
+| Paragruel Femelle (`basculegion-f`) | 0902 / 0000/0000/0002 | rien |
+| Amovénus Forme Totémique (`enamorus-therian`) | 0905 / 0001 | rien |
+| Mordudor Forme Marche (`gimmighoul-roaming`) | 0999 / 0001 | rien |
 
 ### Conflits prévisibles avec le plan 312
 
@@ -432,7 +558,7 @@ Un lot = un commit relu et testé. E0 passe en premier. E1, E2 et E3 dépendent 
 
 ## 7. Recette : 8 scénarios
 
-1. **Constructeur.** Chercher « Motisma » : six cases. Prendre Motisma Lavage, puis Motisma Froid : refusé, même espèce. Recharger la page : Motisma Lavage est toujours là.
+1. **Constructeur.** Chercher « Motisma » : six cases. Prendre Motisma Lavage, puis Motisma Froid : la règle les refuse, mais l'éditeur ne l'affiche pas encore (voir section 8). Recharger la page : Motisma Lavage est toujours là.
 2. **Régionale.** Feunard d'Alola (Alerte Neige) commence : la neige tombe, la fiche dit Glace/Fée. Une capacité Acier l'affiche x4.
 3. **Objet.** Zacian avec l'Épée Rouillée : sprite Épée Suprême, types Fée/Acier, Tête de Fer devenue Gladius Maximus. Sabotage ne lui retire pas l'épée.
 4. **Exagide.** Il attaque : « Déclic Tactique », sprite Assaut, dégâts égaux à l'aperçu. L'adversaire lui fait plus mal ensuite. Bouclier Royal : retour en Parade.
@@ -445,5 +571,5 @@ Un lot = un commit relu et testé. E0 passe en premier. E1, E2 et E3 dépendent 
 
 - Les règles viennent de Showdown. La remise à la forme de départ après un K.O. (règle 4) est un choix du projet, à relire pour Superdofin.
 - Les icônes des 7 objets nouveaux n'ont pas été cherchées.
-- Les noms espagnols des formes n'ont pas été relevés.
+- **Clause d'espèce invisible, défaut antérieur aux formes** : `validateTeamSet` n'est appelé par aucun écran. L'éditeur accepte deux Motisma comme deux Pikachu, sans message ; seul le tirage au hasard applique la clause. À trancher : bloquer dans le sélecteur ou au lancement.
 - La lisibilité des sprites en jeu : seule leur présence est vérifiée. Morpeko Affamé n'a ni Attack, ni Shoot, ni Charge ; le repli d'animation est à contrôler.
