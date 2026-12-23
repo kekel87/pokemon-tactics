@@ -293,6 +293,7 @@ export function processEffects(
       context.abilityRegistry,
       target,
       context.attacker,
+      context.move,
     )?.onMoveImmunity?.({
       self: target,
       move: context.move,

@@ -277,9 +277,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Sin efecto por ahora.",
   },
   stakeout: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Doubles damage to a target that has withdrawn or returned to its starting zone since its last turn.",
+    fr: "Double les dégâts sur une cible qui s'est repliée ou est revenue sur sa zone de placement depuis son dernier tour.",
+    es: "Duplica el daño a un objetivo que se ha retirado o ha vuelto a su zona inicial desde su último turno.",
   },
   dancer: {
     en: "No effect for now.",
@@ -292,9 +292,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Sin efecto por ahora.",
   },
   dazzling: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
   },
   // Plan 263: lot D grid readings.
   "long-reach": {
@@ -308,9 +308,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Los movimientos curativos del portador cuestan la mitad de tiempo de carga.",
   },
   "queenly-majesty": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
   },
   // Plan 264: grid readings of Gen 8 abilities, and the ones with no effect yet.
   "cotton-down": {
@@ -423,6 +423,16 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Sets Electric Terrain at the start of the battle.",
     fr: "Pose un Champ Électrifié au début du combat.",
     es: "Crea un Campo Eléctrico al inicio del combate.",
+  },
+  "armor-tail": {
+    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
+  },
+  "mycelium-might": {
+    en: "Status moves cost 25% more CT, but ignore the target's Ability.",
+    fr: "Les capacités de statut coûtent 25 % de CT en plus, mais ignorent le talent de la cible.",
+    es: "Los movimientos de estado cuestan un 25 % más de CT, pero ignoran la habilidad del objetivo.",
   },
 };
 

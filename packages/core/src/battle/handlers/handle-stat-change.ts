@@ -32,6 +32,7 @@ function statDrop(
     sourceTypes: context.attackerTypes,
     stat: effect.stat,
     stages,
+    move: context.move,
   };
 }
 
@@ -82,6 +83,7 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
       pokemon,
       context.attacker,
       effect.stages,
+      context.move,
     );
     const isEnemyDebuff = effect.target !== EffectTarget.Self && stages < 0;
     const drop = statDrop(context, pokemon, effect, stages);

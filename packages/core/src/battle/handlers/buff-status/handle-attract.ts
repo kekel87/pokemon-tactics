@@ -39,7 +39,7 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
 
   const events: BattleEvent[] = [];
 
-  const ability = resolveDefensiveAbility(context.abilityRegistry, target, caster);
+  const ability = resolveDefensiveAbility(context.abilityRegistry, target, caster, context.move);
   const abilityBlock = ability?.onStatusBlocked?.({
     self: target,
     status: StatusType.Infatuated,
@@ -61,7 +61,13 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
     return events;
   }
 
-  const veilBlock = statusVeilBlock(context.state, target, StatusType.Infatuated, caster);
+  const veilBlock = statusVeilBlock(
+    context.state,
+    target,
+    StatusType.Infatuated,
+    caster,
+    context.move,
+  );
   if (veilBlock !== undefined) {
     return veilBlock;
   }

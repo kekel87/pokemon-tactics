@@ -7,6 +7,7 @@ import type { PokemonGender } from "../enums/pokemon-gender";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { ActiveDefense } from "./active-defense";
+import type { Arrival } from "./arrival";
 import type { BaseStats } from "./base-stats";
 import type { DerivedStats } from "./derived-stats";
 import type { Position } from "./position";
@@ -265,6 +266,12 @@ export interface PokemonInstance {
    * Reset at the start of each turn. Gates the Ingrain heal-over-time tick (B2 healing).
    */
   movedThisTurn?: boolean;
+  /**
+   * Back on its spawn zone or withdrawn (Demi-Tour) since its last turn, the grid's reading of a
+   * switch-in: Filature hits it harder, and its own talents of arrival play once (`Settled`). Cleared
+   * when its turn starts.
+   */
+  arrival?: Arrival;
   /**
    * Pending Wish heal (B2 healing). `healAmount` is frozen at cast (50% of the caster's max HP);
    * `castAtAction` is `BattleState.actionCounter` at cast. Fires on the target's next turn when

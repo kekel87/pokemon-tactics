@@ -37,6 +37,7 @@ import {
 } from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext, BlockResult } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
+import { Arrival } from "../types/arrival";
 import type { BattleEvent } from "../types/battle-event";
 import { AuraDissipatedReason, StatChangeOrigin, TypeChangeReason } from "../types/battle-event";
 import type { BattleReplay } from "../types/battle-replay";
@@ -89,6 +90,7 @@ import {
   resolveDamageContext,
 } from "./damage-context";
 import { findDampInTargets } from "./damp-system";
+import { dashGuardOf } from "./dash-guard";
 import {
   checkDefense,
   checkWideGuardCover,
@@ -567,6 +569,13 @@ export class BattleEngine {
     }
     const attackerTypes = this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(defender);
+    const dashGuard = dashGuardOf(
+      this.state,
+      this.abilityRegistry ?? undefined,
+      attacker,
+      defender,
+      effectiveMove,
+    );
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
@@ -650,6 +659,9 @@ export class BattleEngine {
         estimate.max <= 0 || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
+      if (dashGuard?.revealedAbility === true) {
+        return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
+      }
       return {
         ...estimate,
         ...(shellLoss === null
@@ -1456,7 +1468,7 @@ export class BattleEngine {
           move,
           this.impactOf(attacker, move, aim ?? target.position),
         )) ||
-      this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
+      this.screenTargetByAbility(attacker, target, move, knowsTargetAbility, false) !== null
     ) {
       return true;
     }
@@ -1465,14 +1477,20 @@ export class BattleEngine {
       move.effects.some((effect) => effect.kind === EffectKind.PhazeToSpawn) &&
       (this.hasNowhereToBeSentTo(target, attacker) ||
         (knowsTargetAbility &&
-          resistsForcedDisplacement(this.abilityRegistry ?? undefined, target, attacker) !== null))
+          resistsForcedDisplacement(this.abilityRegistry ?? undefined, target, attacker, move) !==
+            null))
     ) {
       return true;
     }
     if (!knowsTargetAbility) {
       return false;
     }
-    const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
+    const ability = resolveDefensiveAbility(
+      this.abilityRegistry ?? undefined,
+      target,
+      attacker,
+      move,
+    );
     if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
@@ -1546,12 +1564,12 @@ export class BattleEngine {
       (status === StatusType.Trapped &&
         effectiveHeldItem(this.state, target, this.itemRegistry)?.immuneToTrapping === true) ||
       isProtectedFromStatus(this.state, attacker, target, status).protected ||
-      statusVeilBlock(this.state, target, status, attacker) !== undefined
+      statusVeilBlock(this.state, target, status, attacker, move) !== undefined
     ) {
       return false;
     }
     return (
-      resolveDefensiveAbility(abilities, target, attacker)?.onStatusBlocked?.({
+      resolveDefensiveAbility(abilities, target, attacker, move)?.onStatusBlocked?.({
         self: copy,
         status,
         source: attacker,
@@ -1605,7 +1623,7 @@ export class BattleEngine {
     readsTypes: boolean,
   ): boolean {
     const abilityRegistry = this.abilityRegistry ?? undefined;
-    const scaled = abilityScaledStages(abilityRegistry, target, attacker, stages);
+    const scaled = abilityScaledStages(abilityRegistry, target, attacker, stages, move);
     return (
       scaled < 0 &&
       !shouldSubstituteBlock(attacker, target, move) &&
@@ -1626,6 +1644,7 @@ export class BattleEngine {
         sourceTypes: this.effectiveTypesOf(attacker),
         stat,
         stages: scaled,
+        move,
       }).blocked
     );
   }
@@ -4593,6 +4612,7 @@ export class BattleEngine {
     this.grid.setOccupant(retreatPosition, pokemon.id);
     pokemon.position = { ...retreatPosition };
     pokemon.movedThisTurn = true;
+    pokemon.arrival = Arrival.Fresh;
 
     const retreatEvent: BattleEvent = {
       type: BattleEventType.HitAndRunRetreat,
@@ -5012,6 +5032,7 @@ export class BattleEngine {
     const startingPokemon = this.state.pokemon.get(pokemonId);
     if (startingPokemon !== undefined) {
       startingPokemon.hasFreshStatBoost = false;
+      startingPokemon.arrival = undefined;
     }
     this.calledMoveRoll = undefined;
     this.reserveCalledMoveRoll(startingPokemon);
@@ -5502,6 +5523,7 @@ export class BattleEngine {
     pokemon.quashedAtAction = undefined;
     pokemon.previousTurnMoveId = undefined;
     pokemon.weightReduction = undefined;
+    pokemon.arrival = undefined;
     pokemon.volatileStatuses = [];
 
     for (const other of this.state.pokemon.values()) {
@@ -6028,19 +6050,32 @@ export class BattleEngine {
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
    * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
    * (`bounces`), Farceur's status moves have no effect on a Dark-type enemy, Télépathe ignores an
-   * ally's damaging move.
+   * ally's damaging move, Corps Coloré and its likes keep dashes away from their holder's side.
    */
   private screenTargetByAbility(
     caster: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
     readsTargetAbility = true,
+    /** False for a dry run: what a teammate of the target hides stays hidden. */
+    readsHiddenGuards = true,
   ): { events: BattleEvent[]; bounces: boolean } | null {
     const registry = this.abilityRegistry ?? undefined;
     const targetAbility = readsTargetAbility
-      ? resolveDefensiveAbility(registry, target, caster)
+      ? resolveDefensiveAbility(registry, target, caster, move)
       : undefined;
     const isEnemy = target.playerId !== caster.playerId;
+    const guard = dashGuardOf(this.state, registry, caster, target, move);
+    if (
+      guard !== undefined &&
+      (readsHiddenGuards || (readsTargetAbility && guard.id === target.id) || guard.revealedAbility)
+    ) {
+      const abilityId = effectiveAbilityId(guard);
+      return {
+        events: abilityId === undefined ? [] : [abilityActivatedOn(guard, caster, abilityId)],
+        bounces: false,
+      };
+    }
 
     if (move.category === Category.Status) {
       if (!isEnemy) {

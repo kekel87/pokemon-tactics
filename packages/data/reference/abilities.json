@@ -224,14 +224,14 @@
       "es": "Cola Armadura"
     },
     "shortDescription": {
-      "en": "Prevents the opponent from using any moves that have priority, such as Quick Attack.",
-      "fr": "Une étrange queue recouvre la tête du Pokémon, ce qui empêche ce dernier et ses alliés d’être visés par une capacité prioritaire.",
-      "es": null
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "The mysterious tail covering the Pokémon’s head makes opponents unable to use priority moves against the Pokémon or its allies.",
-      "fr": "Une étrange queue recouvre la tête du Pokémon, ce qui empêche ce dernier et ses alliés d’être visés par une capacité prioritaire.",
-      "es": null
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
@@ -1136,14 +1136,14 @@
       "es": "Cuerpo Vívido"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
@@ -3680,14 +3680,14 @@
       "es": "Poder Fúngico"
     },
     "shortDescription": {
-      "en": "Status moves go last, but are not affected by the opponent's ability.",
-      "fr": "Le Pokémon agit toujours plus lentement quand il utilise une capacité de statut, mais il ignore les talents adverses.",
-      "es": null
+      "en": "Status moves cost 25% more CT, but ignore the target's Ability.",
+      "fr": "Les capacités de statut coûtent 25 % de CT en plus, mais ignorent le talent de la cible.",
+      "es": "Los movimientos de estado cuestan un 25 % más de CT, pero ignoran la habilidad del objetivo."
     },
     "longDescription": {
-      "en": "The Pokémon will always act more slowly when using status moves, but these moves will be unimpeded by the Ability of the target.",
-      "fr": "Le Pokémon agit toujours plus lentement quand il utilise une capacité de statut, mais il ignore les talents adverses.",
-      "es": null
+      "en": "Status moves cost 25% more CT, but ignore the target's Ability.",
+      "fr": "Les capacités de statut coûtent 25 % de CT en plus, mais ignorent le talent de la cible.",
+      "es": "Los movimientos de estado cuestan un 25 % más de CT, pero ignoran la habilidad del objetivo."
     },
     "flags": {
       "breakable": false,
@@ -4616,14 +4616,14 @@
       "es": "Regia Presencia"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
@@ -5768,14 +5768,14 @@
       "es": "Vigilante"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Doubles damage to a target that has withdrawn or returned to its starting zone since its last turn.",
+      "fr": "Double les dégâts sur une cible qui s'est repliée ou est revenue sur sa zone de placement depuis son dernier tour.",
+      "es": "Duplica el daño a un objetivo que se ha retirado o ha vuelto a su zona inicial desde su último turno."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Doubles damage to a target that has withdrawn or returned to its starting zone since its last turn.",
+      "fr": "Double les dégâts sur une cible qui s'est repliée ou est revenue sur sa zone de placement depuis son dernier tour.",
+      "es": "Duplica el daño a un objetivo que se ha retirado o ha vuelto a su zona inicial desde su último turno."
     },
     "flags": {
       "breakable": false,
