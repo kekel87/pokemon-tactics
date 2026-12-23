@@ -98,7 +98,8 @@ export class AdventureRobot {
   private readonly director: AdventureDirector;
   private readonly report: RunReport;
   private readonly random: () => number;
-  private readonly received = new Set<string>();
+  /** Objets vus en boutique ou au fond du sac. */
+  private readonly offered = new Set<string>();
   private readonly lossesByFoe = new Map<string, number>();
   private readonly map: WorldMap;
   private readonly options: RobotOptions;
@@ -169,7 +170,7 @@ export class AdventureRobot {
       .join(", ");
     if (this.report.stop === null) {
       const legends = this.map.nodes.flatMap((node) => legendAt(save, node.id)?.species ?? []);
-      this.report.missing = neverGiven(save, this.received, legends);
+      this.report.missing = neverGiven(save, this.offered, legends);
       const locked = lockedNodes(save, this.map.edges);
       if (locked.size > 0) {
         this.note(`lieux encore fermés à la fin : ${[...locked].join(", ")}`);
@@ -400,7 +401,7 @@ export class AdventureRobot {
   private checkSave(save: AdventureSave): void {
     for (const [item, count] of Object.entries(save.bag)) {
       if (count > 0) {
-        this.received.add(item);
+        this.offered.add(item);
       }
       if (!Number.isInteger(count) || count < 0) {
         this.note(`compte d'objet impossible : ${item} ${count}`);
@@ -570,6 +571,9 @@ export class AdventureRobot {
     })
       .find((action) => action.label === label)
       ?.run?.();
+    for (const item of stock) {
+      this.offered.add(item);
+    }
     const evolver = (itemId: AdventureItemId) =>
       requireAdventure().team.find((pokemon) => itemEvolutionOf(pokemon.species, itemId));
     for (;;) {
@@ -583,7 +587,6 @@ export class AdventureRobot {
         this.note(`achat sans effet : ${item}`);
         return;
       }
-      this.received.add(item);
       const pokemon = evolver(item);
       if (pokemon !== undefined) {
         const before = pokemon.species;

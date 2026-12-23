@@ -102,6 +102,9 @@ contre elle se termine : ni l'apercevoir sur la carte, ni quitter pendant le pla
 Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) sont réunis sur la branche
 `aventure-lots`, à passer en recette ensemble.
 
+**Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
+et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
+
 ## Lignes rouges
 
 - **Rester canon** : pas de Fakemon, pas d'évolutions inventées, pas de nouvelles capacités, pas de nouveaux types

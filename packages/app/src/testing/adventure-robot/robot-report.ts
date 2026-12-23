@@ -1,3 +1,4 @@
+import { AdventureItemId } from "@pokemon-tactic/core";
 import { getPokemonName, KANTO_TRAINERS } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
@@ -78,10 +79,10 @@ export function goalLabel(goal: QuestGoal): string {
   }
 }
 
-/** Récompenses, dons, légendaires et dresseurs que la partie n'a jamais croisés. */
+/** Récompenses, objets, dons, légendaires et dresseurs que la partie n'a jamais croisés. */
 export function neverGiven(
   save: AdventureSave,
-  received: ReadonlySet<string>,
+  offered: ReadonlySet<string>,
   legends: readonly string[],
 ): string[] {
   const missing: string[] = [];
@@ -99,8 +100,10 @@ export function neverGiven(
     if (!siteCleared(save, site)) {
       missing.push(`récompense de « ${site.id} »`);
     }
-    if (site.reward.item !== undefined && !received.has(site.reward.item)) {
-      missing.push(`${itemName(site.reward.item)} (${site.id})`);
+  }
+  for (const item of Object.values(AdventureItemId)) {
+    if (!offered.has(item)) {
+      missing.push(`${itemName(item)}, ni vendu ni donné`);
     }
   }
   for (const gift of GIFTS) {
