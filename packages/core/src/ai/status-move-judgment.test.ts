@@ -60,6 +60,9 @@ const dying: Mon = { currentHp: 5 };
 const awayFromHome: Mon = { spawnPosition: { x: 5, y: 5 } };
 const boosted = stages({ [StatName.Attack]: 4 });
 const lowered = stages({ [StatName.Attack]: -4 });
+const shielded: Mon = {
+  activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 },
+};
 
 const JUDGMENTS: Judgment[] = [
   {
@@ -465,6 +468,25 @@ const LOST_TURNS: Judgment[] = [
         foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
       },
     },
+  },
+  {
+    moveId: "anchor-shot",
+    worthIt: {},
+    pointless: {
+      "on a foe underground": {
+        foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
+      },
+    },
+  },
+  {
+    moveId: "double-iron-bash",
+    worthIt: {},
+    pointless: { "behind Abri": { foe: shielded } },
+  },
+  {
+    moveId: "spirit-shackle",
+    worthIt: {},
+    pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
   },
 ];
 

@@ -5194,4 +5194,32 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.SuppressAbility, ifTargetActed: true },
     ],
   },
+  "anchor-shot": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, positionLinked: true },
+    ],
+  },
+  "double-iron-bash": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage, hits: 2 },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
+  },
+  "spirit-shackle": {
+    // Tisse Ombre : le lien tient jusqu'à la portée de la capacité.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        positionLinked: true,
+        linkRadius: 3,
+      },
+    ],
+  },
 };
