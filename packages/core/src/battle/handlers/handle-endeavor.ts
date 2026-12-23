@@ -1,6 +1,6 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
-import type { EffectContext } from "../effect-handler-registry";
+import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { storeDamage } from "../stored-damage";
 
@@ -19,6 +19,7 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
+  markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
     return shellEvents;

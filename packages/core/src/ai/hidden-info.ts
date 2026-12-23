@@ -1,3 +1,4 @@
+import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -66,4 +67,26 @@ export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): 
     ...(target.revealedItem === true && heldItemId !== undefined ? { heldItemId } : {}),
     ...(target.revealedAbility === true ? {} : { abilitySuppressed: true }),
   };
+}
+
+/**
+ * Runs `read` with every foe of `reader` standing on the board as this profile knows it: a veil held
+ * by a teammate of the target counts only once it has been seen.
+ */
+export function withFoesAsKnown<T>(
+  reader: PokemonInstance,
+  engine: BattleEngine,
+  capabilities: AiCapabilities,
+  read: () => T,
+): T {
+  if (capabilities.seesHiddenInfo) {
+    return read();
+  }
+  const foes = [...engine.getGameState(reader.playerId).pokemon.values()].filter(
+    (mon) => mon.playerId !== reader.playerId,
+  );
+  return engine.withMonsAs(
+    foes.map((foe) => asKnown(foe, capabilities)),
+    read,
+  );
 }

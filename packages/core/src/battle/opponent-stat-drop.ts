@@ -28,6 +28,7 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
     stat: drop.stat,
     stages: drop.stages,
     source: drop.source,
+    ...(drop.isBounced === true ? {} : { bounceBack: () => bounceBack(drop) }),
   });
   if (abilityBlock?.blocked) {
     return abilityBlock;
@@ -82,6 +83,18 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
   }
 
   return { blocked: false, events: [] };
+}
+
+/** Armure Miroir: the drop returns to its source, which answers it like any other. */
+function bounceBack(drop: OpponentStatDrop): BattleEvent[] {
+  return applyOpponentStatDrop({
+    ...drop,
+    target: drop.source,
+    targetTypes: drop.sourceTypes,
+    source: drop.target,
+    sourceTypes: drop.targetTypes,
+    isBounced: true,
+  }).events;
 }
 
 /** Acharné / Battant (defiant / competitive): retaliation once an opponent's drop has landed. */
