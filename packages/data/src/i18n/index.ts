@@ -1,4 +1,4 @@
-import { baseSpeciesOfForm } from "../playable/held-item-forms";
+import { getSpeciesId } from "../loaders/reference-index";
 import locationsEn from "./locations.en.json";
 import locationsEs from "./locations.es.json";
 import locationsFr from "./locations.fr.json";
@@ -29,8 +29,8 @@ export function getMoveName(moveId: string, language: string): string {
 }
 
 export function getPokemonName(pokemonId: string, language: string): string {
-  // A held-item form (Giratina Originel, Arceus Feu) keeps its species' name.
-  const nameId = baseSpeciesOfForm(pokemonId) ?? pokemonId;
+  // A form outside the roster (Giratina Originel, Arceus Feu) keeps its species' name.
+  const nameId = pokemonId in pokemonNamesEn ? pokemonId : getSpeciesId(pokemonId);
   return pokemonNames[language]?.[nameId] ?? pokemonNamesEn[nameId] ?? nameId;
 }
 

@@ -8,8 +8,6 @@ export {
   getLegalAbilities,
   getLegalMoves,
   getSpeciesRoot,
-  initializeLearnsetResolver,
-  resetLearnsetResolverForTests,
 } from "./learnset-resolver";
 export type {
   CatalogAbility,

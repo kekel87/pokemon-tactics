@@ -1,54 +1,21 @@
-import type { ReferencePokemon } from "../loaders/reference-types";
+import { POKEMON_INDEX } from "../loaders/reference-index";
 import { getOpSetsForPokemon } from "../op-sets/load-op-sets";
 import { getExtraLearnsetMoves } from "./learnset-extensions";
 
-interface ResolverCaches {
-  legalMovesByPokemonId: Map<string, ReadonlySet<string>>;
-  speciesRootByPokemonId: Map<string, string>;
-}
-
-const caches: ResolverCaches = {
-  legalMovesByPokemonId: new Map(),
-  speciesRootByPokemonId: new Map(),
-};
-
-let referenceIndex: Map<string, ReferencePokemon> | null = null;
-
-function buildIndex(reference: readonly ReferencePokemon[]): Map<string, ReferencePokemon> {
-  const index = new Map<string, ReferencePokemon>();
-  for (const entry of reference) {
-    index.set(entry.id, entry);
-  }
-  return index;
-}
-
-export function initializeLearnsetResolver(reference: readonly ReferencePokemon[]): void {
-  referenceIndex = buildIndex(reference);
-  caches.legalMovesByPokemonId.clear();
-  caches.speciesRootByPokemonId.clear();
-}
-
-function ensureIndex(): Map<string, ReferencePokemon> {
-  if (referenceIndex === null) {
-    throw new Error(
-      "Learnset resolver not initialized. Call initializeLearnsetResolver(reference) first.",
-    );
-  }
-  return referenceIndex;
-}
+const legalMovesByPokemonId = new Map<string, ReadonlySet<string>>();
+const speciesRootByPokemonId = new Map<string, string>();
 
 export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
-  const cached = caches.legalMovesByPokemonId.get(pokemonId);
+  const cached = legalMovesByPokemonId.get(pokemonId);
   if (cached) {
     return cached;
   }
-  const index = ensureIndex();
   const result = new Set<string>();
   const visited = new Set<string>();
   let current: string | null = pokemonId;
   while (current !== null && !visited.has(current)) {
     visited.add(current);
-    const reference = index.get(current);
+    const reference = POKEMON_INDEX.get(current);
     if (reference === undefined) {
       break;
     }
@@ -71,56 +38,39 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   for (const moveId of getExtraLearnsetMoves(pokemonId)) {
     result.add(moveId);
   }
-  caches.legalMovesByPokemonId.set(pokemonId, result);
+  legalMovesByPokemonId.set(pokemonId, result);
   return result;
 }
 
+/**
+ * The first stage of the family `pokemonId` belongs to, shared by all its forms: Feunard d'Alola,
+ * Goupix d'Alola and Feunard all lead to Goupix, so a team takes only one of them.
+ */
 export function getSpeciesRoot(pokemonId: string): string {
-  const cached = caches.speciesRootByPokemonId.get(pokemonId);
+  const cached = speciesRootByPokemonId.get(pokemonId);
   if (cached !== undefined) {
     return cached;
   }
-  const index = ensureIndex();
   const visited = new Set<string>();
-  let current = pokemonId;
-  let last = pokemonId;
-  while (!visited.has(current)) {
-    visited.add(current);
-    const reference = index.get(current);
-    if (reference === undefined) {
-      break;
-    }
-    last = reference.id;
-    if (reference.evolvesFrom === null) {
-      break;
-    }
-    current = reference.evolvesFrom;
+  let root = pokemonId;
+  let reference = POKEMON_INDEX.get(root);
+  while (reference !== undefined && !visited.has(root)) {
+    visited.add(root);
+    // A form without its own pre-evolution (Goupix d'Alola, Motisma Lavage) goes through its species.
+    root = reference.evolvesFrom ?? reference.speciesId;
+    reference = POKEMON_INDEX.get(root);
   }
-  caches.speciesRootByPokemonId.set(pokemonId, last);
-  return last;
+  speciesRootByPokemonId.set(pokemonId, root);
+  return root;
 }
 
 export function getLegalAbilities(pokemonId: string): readonly string[] {
-  const index = ensureIndex();
-  const reference = index.get(pokemonId);
+  const reference = POKEMON_INDEX.get(pokemonId);
   if (reference === undefined) {
     return [];
   }
-  const abilities: string[] = [];
-  if (reference.abilities.ability1 !== null) {
-    abilities.push(reference.abilities.ability1);
-  }
-  if (reference.abilities.ability2 !== null) {
-    abilities.push(reference.abilities.ability2);
-  }
-  if (reference.abilities.hidden !== null) {
-    abilities.push(reference.abilities.hidden);
-  }
-  return abilities;
-}
-
-export function resetLearnsetResolverForTests(): void {
-  referenceIndex = null;
-  caches.legalMovesByPokemonId.clear();
-  caches.speciesRootByPokemonId.clear();
+  const { ability1, ability2, hidden, special } = reference.abilities;
+  return [ability1, ability2, hidden, special].filter(
+    (abilityId) => abilityId !== null && abilityId !== undefined,
+  );
 }
