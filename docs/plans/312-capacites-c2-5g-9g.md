@@ -378,6 +378,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **9a, Ruée d'Or.** Le malus tombe même si l'attaque rate, comme Surchauffe et les autres ici ; dans les jeux, non. Noté dans `.claude/deferred-findings.md` pour toutes ces attaques.
 - **9e, Tour Rapide et Toupie Éclat.** Ils ôtent Vampigraine et les entraves qui blessent, pas Regard Noir ni Croque Fort (Showdown).
 - **9e, Décalquage.** Il passe Abri mais pas un Clone (Showdown), et sert encore l'allié quand le lanceur a déjà le talent. Les talents impossibles à copier viennent de la référence (`uncopyable`, drapeau `failroleplay`), pour Imitation aussi.
+- **9c, Double Décharge.** Coup de poing depuis Pokémon Champions (Poing de Fer, Gant de Boxe). Elle ne coûte pas le type si elle ne touche personne ; Flamme Ultime non plus désormais.
+- **9c, Marteau Mastoc.** Un tour sans capacité suffit à le rendre, comme Tourmente. Le drapeau officiel `cantusetwice` porte la règle : Lune Rouge l'aura d'office le jour où elle sera jouée.
+- **9c, Plat du Jour.** Sans Limite le renforce sans lui ôter son cran (Showdown).
 - **9b, Fulgurayon.** Sans Limite le renforce sans lui ôter son cran, et un Parapluie Solide tenu par le lanceur le prive de la pluie (Showdown) ; même règle pour Lance-Soleil et le soleil. La prévision compte le cran de la charge avant même qu'elle commence, pour toutes les capacités à charge.
 - **9b, Prolifération.** Multi-Coups et Dé Pipé suppriment aussi les jets de Triple Axel et Triple Pied (Showdown). Les jets suivants utilisent la précision de la fiche, comme Triple Axel : les crans de précision et d'esquive ne jouent que sur le premier.
 - **9b, Hydrovapeur.** Un Parapluie Solide tenu par la cible n'enlève pas le bonus du soleil ; tenu par le lanceur, si (Showdown).

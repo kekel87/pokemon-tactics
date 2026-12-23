@@ -116,7 +116,7 @@ export const DASH_DIRECTIONAL = {
 export const PREVIEW_QUAKE = { ...DUEL, moves: ["earthquake"] } as const;
 
 /** Lance-Soleil sous Soleil (bug fix charge↔météo) — Florizarre (venusaur), seul move Lance-Soleil
- *  (`solar-beam`, Ligne longueur 5, `sunSkipsCharge`). SOUS Soleil le tour de charge est SAUTÉ : la
+ *  (`solar-beam`, Ligne longueur 5, `chargeSkippedIn`). SOUS Soleil le tour de charge est SAUTÉ : la
  *  sélection passe DIRECT en phase de ciblage (aucune preview de charge sur la propre case du
  *  lanceur), donc AUCUN mesh `highlight_preview_buff` n'est peint. Seed hérité de DUEL, Lance-Soleil
  *  100 % précision → tir déterministe. */

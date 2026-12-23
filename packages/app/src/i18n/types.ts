@@ -943,6 +943,8 @@ export interface Translations {
   "moveTooltip.tag.suppressAbilityIfActed": string;
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.orderUp": string;
+  "moveTooltip.tag.cantUseTwice": string;
   "moveTooltip.tag.eachHitCanMiss": string;
   "moveTooltip.tag.strongInSun": string;
   "moveTooltip.tag.superEffectiveBoost": string;
@@ -1349,6 +1351,7 @@ export interface Translations {
   "battleLog.playerEliminated": string;
   "battleLog.typeChanged.becomes": string;
   "battleLog.typeChanged.burnUp": string;
+  "battleLog.typeChanged.doubleShock": string;
   "battleLog.typeChanged.typeSeparator": string;
   "battleLog.typeChanged.typeless": string;
   "battleLog.weather.rainCleared": string;

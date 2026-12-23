@@ -1900,6 +1900,10 @@ export class BattleEngine {
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return false;
     }
+    // Marteau Mastoc: like Tourmente, a turn without a move is enough to lift it.
+    if (move.flags?.cantusetwice === true && pokemon.previousTurnMoveId === move.id) {
+      return false;
+    }
     if (
       pokemon.hasMadeLastStand === true &&
       move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand)

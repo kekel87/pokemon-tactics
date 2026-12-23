@@ -1,22 +1,24 @@
-import { EffectKind } from "../../../enums/effect-kind";
+import type { EffectKind } from "../../../enums/effect-kind";
 import { PokemonType } from "../../../enums/pokemon-type";
 import type { BattleEvent } from "../../../types/battle-event";
 import { TypeChangeReason } from "../../../types/battle-event";
+import type { Effect } from "../../../types/effect";
 import type { EffectContext } from "../../effect-handler-registry";
 import { applyTypeOverride } from "./apply-type-override";
 
 /**
- * Flamme Ultime (burn-up): after dealing damage, the caster loses its Fire type (becomes typeless if
- * mono-Fire). The "user must be Fire" precondition is gated at the engine before damage
- * (`requiresUserType`), so here the type is guaranteed present; the guard is a defensive no-op.
+ * Flamme Ultime (burn-up), Double Décharge (double-shock): after dealing damage, the caster loses the
+ * move's type (typeless if it had no other). It is sure to have it: the engine checks
+ * `requiresUserType` before the damage. A move that hits nobody costs nothing.
  */
 export function handleRemoveType(context: EffectContext): BattleEvent[] {
-  const caster = context.attacker;
-  const removedType =
-    context.effect.kind === EffectKind.RemoveType ? context.effect.removedType : PokemonType.Fire;
-  if (!context.attackerTypes.includes(removedType)) {
+  const { removedType } = context.effect as Extract<Effect, { kind: typeof EffectKind.RemoveType }>;
+  if (context.targets.length === 0 || !context.attackerTypes.includes(removedType)) {
     return [];
   }
-  const newTypes = context.attackerTypes.filter((type) => type !== removedType);
-  return applyTypeOverride(caster, newTypes, TypeChangeReason.BurnUp);
+  return applyTypeOverride(
+    context.attacker,
+    context.attackerTypes.filter((type) => type !== removedType),
+    removedType === PokemonType.Electric ? TypeChangeReason.DoubleShock : TypeChangeReason.BurnUp,
+  );
 }

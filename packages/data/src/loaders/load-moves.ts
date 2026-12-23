@@ -37,6 +37,7 @@ const RELEVANT_FLAGS: (keyof MoveFlags)[] = [
   "heal",
   "noassist",
   "defrost",
+  "cantusetwice",
   "minimize",
 ];
 

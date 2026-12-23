@@ -31,7 +31,7 @@ export function handleHealTarget(context: EffectContext): BattleEvent[] {
   for (const recipient of recipients) {
     if (
       effect.appliesIf !== undefined &&
-      !effectConditionHolds(effect.appliesIf, context.attacker, recipient)
+      !effectConditionHolds(effect.appliesIf, context.attacker, recipient, context.state)
     ) {
       continue;
     }

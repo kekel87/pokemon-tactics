@@ -3,6 +3,7 @@ import {
   AttackStatSource,
   CallMoveSourceKind,
   ChargeReaction,
+  ConditionKind,
   CT_TEMPO_MAX,
   DefensiveKind,
   EffectKind,
@@ -305,6 +306,16 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
   if (move.perHitAccuracy === true) {
     keys.push("moveTooltip.tag.eachHitCanMiss");
+  }
+  if (move.flags?.cantusetwice === true) {
+    keys.push("moveTooltip.tag.cantUseTwice");
+  }
+  if (
+    move.effects.some(
+      (effect) => "appliesIf" in effect && effect.appliesIf === ConditionKind.CommanderNearby,
+    )
+  ) {
+    keys.push("moveTooltip.tag.orderUp");
   }
   if (move.crashOnMiss !== undefined) {
     keys.push("moveTooltip.tag.crashOnMiss");

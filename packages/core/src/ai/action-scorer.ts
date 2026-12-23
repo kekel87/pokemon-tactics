@@ -845,7 +845,8 @@ function scoreUseMove(
     expectedHitChance(currentPokemon, move.id, target, engine, capabilities);
   const landing = Math.max(...targetsHit.map(landingOn));
   const oddsOn = (target: PokemonInstance, isWanted: (effect: Effect) => boolean) =>
-    landingOn(target) * effectOdds(currentPokemon, target, move, isWanted, engine, capabilities);
+    landingOn(target) *
+    effectOdds(currentPokemon, target, move, isWanted, state, engine, capabilities);
   const statusOdds = Math.max(
     ...targetsHit.map((target) =>
       oddsOn(target, (effect) => effect.kind === EffectKind.Status && !isSelfEffect(effect)),
@@ -2441,6 +2442,7 @@ function effectOdds(
   target: PokemonInstance,
   move: MoveDefinition,
   isWanted: (effect: Effect) => boolean,
+  state: BattleState,
   engine: BattleEngine,
   capabilities: AiProfile["capabilities"],
 ): number {
@@ -2461,7 +2463,7 @@ function effectOdds(
     const condition = "appliesIf" in effect ? effect.appliesIf : undefined;
     if (
       (isSecondary && (ability === "sheer-force" || (isShielded && !isSelfEffect(effect)))) ||
-      (condition !== undefined && !effectConditionHolds(condition, caster, target))
+      (condition !== undefined && !effectConditionHolds(condition, caster, target, state))
     ) {
       continue;
     }

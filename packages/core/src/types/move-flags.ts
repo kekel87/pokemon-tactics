@@ -25,4 +25,6 @@ export interface MoveFlags {
   minimize?: boolean;
   /** Thaws a frozen target it wounds, whatever its type (Ébullition, Sable Ardent). */
   defrost?: boolean;
+  /** Can't be picked two turns in a row (Marteau Mastoc). */
+  cantusetwice?: boolean;
 }

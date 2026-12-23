@@ -735,6 +735,8 @@ export function formatBattleEvent(
       let message: string;
       if (event.reason === TypeChangeReason.BurnUp) {
         message = translate("battleLog.typeChanged.burnUp", { name });
+      } else if (event.reason === TypeChangeReason.DoubleShock) {
+        message = translate("battleLog.typeChanged.doubleShock", { name });
       } else if (event.newTypes.length === 0) {
         message = translate("battleLog.typeChanged.typeless", { name });
       } else {
