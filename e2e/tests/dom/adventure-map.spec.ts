@@ -63,11 +63,11 @@ test("§6.2 Aventure après la Ligue : le menu ne propose plus la Ligue Pokémon
   await expect(adventureMap.placeEntry("Ligue Pokémon")).toHaveCount(0);
 });
 
-test("§6.2 Aventure Sac : la ligne Pokédex compte sur 151", async ({ adventureMap }) => {
+test("§6.2 Aventure Pokédex : le panneau compte sur 151", async ({ adventureMap }) => {
   await adventureMap.openSave("azuria");
-  await adventureMap.openMenuPanel("Sac");
+  await adventureMap.openMenuPanel("Pokédex");
 
-  await expect(adventureMap.panel).toContainText(/Pokédex : \d+ vus, \d+ capturés sur 151/);
+  await expect(adventureMap.panel).toContainText(/\d+ vus, \d+ capturés sur 151/);
 });
 
 test("§6.2 Aventure Céladopole : le Manoir Céladon donne Évoli puis disparaît du menu", async ({
