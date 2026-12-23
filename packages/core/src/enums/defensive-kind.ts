@@ -7,6 +7,10 @@ export const DefensiveKind = {
   KingsShield: "kings_shield",
   /** Blocage (obstruct): stops attacks alone, and lowers the Defense of whoever touches it. */
   Obstruct: "obstruct",
+  /** Piège de Fil (silk-trap): stops attacks alone, and slows whoever touches it. */
+  SilkTrap: "silk_trap",
+  /** Rempart Brûlant (burning-bulwark): stops attacks alone, and burns whoever touches it. */
+  BurningBulwark: "burning_bulwark",
   WideGuard: "wide_guard",
   /** Vigilance (crafty-shield): stops the status moves of the other camp, for its allies too. */
   CraftyShield: "crafty_shield",

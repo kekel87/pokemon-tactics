@@ -100,6 +100,8 @@ const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
   [DefensiveKind.SpikyShield]: "moveTooltip.tag.spikyShield",
   [DefensiveKind.KingsShield]: "moveTooltip.tag.kingsShield",
   [DefensiveKind.Obstruct]: "moveTooltip.tag.obstruct",
+  [DefensiveKind.SilkTrap]: "moveTooltip.tag.silkTrap",
+  [DefensiveKind.BurningBulwark]: "moveTooltip.tag.burningBulwark",
   [DefensiveKind.CraftyShield]: "moveTooltip.tag.craftyShield",
 };
 

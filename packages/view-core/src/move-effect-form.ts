@@ -81,6 +81,8 @@ const SCREEN_MOVES = new Set([
   "crafty-shield",
   "kings-shield",
   "obstruct",
+  "silk-trap",
+  "burning-bulwark",
   "magic-coat",
 ]);
 const TARGET_WAVE_MOVES = new Set([
