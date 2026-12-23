@@ -19,14 +19,10 @@ import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
+import { isContactNullified } from "../contact-nullified";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { type DamageContext, resolveDamageContext } from "../damage-context";
-import {
-  checkDefense,
-  checkWideGuardCover,
-  type DefenseResult,
-  SHIELD_KINDS,
-} from "../defense-check";
+import { checkDefense, checkWideGuardCover, type DefenseResult } from "../defense-check";
 import { disposableCopy } from "../disposable-copy";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
@@ -43,6 +39,7 @@ import { inflictRecoil } from "../inflict-recoil";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
+import { shieldContactCost, shieldOf } from "../shields";
 import { storeDamage } from "../stored-damage";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 
@@ -77,35 +74,6 @@ function getHitCount(
     return effect.hits.max;
   }
   return rollMultiHitCount(effect.hits.min, effect.hits.max, random);
-}
-
-function isContactNullified(
-  context: Pick<EffectContext, "attacker" | "move" | "state" | "abilityRegistry" | "itemRegistry">,
-): boolean {
-  const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
-  return (
-    // Longue Portée (long-reach): the holder strikes from afar, no contact reaction either.
-    context.abilityRegistry?.getForPokemon(context.attacker)?.movesAvoidContact === true ||
-    item?.protectsFromContactEffects === true ||
-    item?.nullifiesContactForMove?.(context.move) === true
-  );
-}
-
-/** Pico-Défense (spiky-shield): a blocked contact move costs its user this share of its max HP. */
-const SPIKY_SHIELD_FRACTION = 8;
-
-export function spikyShieldRecoil(
-  context: Pick<EffectContext, "attacker" | "move" | "state" | "abilityRegistry" | "itemRegistry">,
-): BattleEvent[] {
-  const attacker = context.attacker;
-  if (
-    context.move.flags?.contact !== true ||
-    isContactNullified(context) ||
-    context.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage === true
-  ) {
-    return [];
-  }
-  return inflictRecoil(attacker, Math.max(1, Math.floor(attacker.maxHp / SPIKY_SHIELD_FRACTION)));
 }
 
 /** What a target is struck with, as the board stood when the move began. */
@@ -722,15 +690,14 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       events.push(...hitEvents);
       actualHits++;
 
-      // Abri and the like stop the whole move: told once, and the spikes hurt once, for all its hits.
+      // Abri and the like stop the whole move: told once, and the contact paid once, for all its hits.
       const shield = hitEvents.find(
         (event) =>
-          event.type === BattleEventType.DefenseTriggered && SHIELD_KINDS.has(event.defenseKind),
+          event.type === BattleEventType.DefenseTriggered &&
+          shieldOf(event.defenseKind) !== undefined,
       );
       if (shield?.type === BattleEventType.DefenseTriggered) {
-        if (shield.defenseKind === DefensiveKind.SpikyShield) {
-          events.push(...spikyShieldRecoil(context));
-        }
+        events.push(...shieldContactCost(context, target));
         break;
       }
 

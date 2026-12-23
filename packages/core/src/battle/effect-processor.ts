@@ -37,9 +37,10 @@ import { handleActLast } from "./handlers/grid-targeting/handle-act-last";
 import { handleDrawAttention } from "./handlers/grid-targeting/handle-draw-attention";
 import { handleSwapAllyPositions } from "./handlers/grid-targeting/handle-swap-ally-positions";
 import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
+import { handleBreakProtection } from "./handlers/handle-break-protection";
 import { handleBurnTargetItem } from "./handlers/handle-burn-target-item";
 import { handleCureTeamStatus } from "./handlers/handle-cure-team-status";
-import { handleDamage, spikyShieldRecoil } from "./handlers/handle-damage";
+import { handleDamage } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
 import { handleDisable } from "./handlers/handle-disable";
 import { handleEatOwnBerry } from "./handlers/handle-eat-own-berry";
@@ -114,6 +115,7 @@ import { consumeHeldItem } from "./held-item-transfer";
 import { moveEffectiveness } from "./move-effectiveness";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
+import { shieldContactCost } from "./shields";
 import { thawWounded } from "./thaw";
 import { enumerateZoneTiles } from "./zone-tiles";
 
@@ -224,6 +226,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
   registry.register(EffectKind.EatOwnBerry, handleEatOwnBerry);
   registry.register(EffectKind.SplashDamage, handleSplashDamage);
+  registry.register(EffectKind.BreakProtection, handleBreakProtection);
   registry.register(EffectKind.TransferStatus, handleTransferStatus);
   registry.register(EffectKind.ImposeAbility, handleImposeAbility);
   registry.register(EffectKind.ConvertToTerrainType, handleConvertToTerrainType);
@@ -412,6 +415,7 @@ export function processEffects(
       )
       .map((target) => target.id),
   );
+  const shared: SharedEffectState = { lastDamageDealt: 0 };
   // A blow tells it was stopped by itself.
   if (!context.move.effects.some((effect) => effect.kind === EffectKind.Damage)) {
     for (const target of nonImmuneTargets) {
@@ -421,17 +425,13 @@ export function processEffects(
         events.push(
           ...checkDefense(context.attacker, target, context.move, 0, context.targetPosition).events,
         );
-        if (target.activeDefense?.kind === DefensiveKind.SpikyShield) {
-          events.push(...spikyShieldRecoil(context));
-        }
+        events.push(...shieldContactCost({ ...context, shared }, target));
       }
     }
   }
   const unshieldedTargets = nonImmuneTargets.filter((target) => !shieldedIds.has(target.id));
   // Stopped by all it aimed at, the move does nothing to its user either (Nitrocharge, Verrouillage).
   const isWhollyStopped = shieldedIds.size > 0 && unshieldedTargets.length === 0;
-
-  const shared: SharedEffectState = { lastDamageDealt: 0 };
 
   // Attacker-side abilities that bend secondary effects (mirror scrappy/shield-dust id-checks).
   const hasSheerForce = casterAbilityId === "sheer-force";

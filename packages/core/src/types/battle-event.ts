@@ -148,6 +148,12 @@ export type BattleEvent =
       pokemonId: string;
       defenseKind: DefensiveKind;
     }
+  | {
+      type: typeof BattleEventType.ShieldBroken;
+      attackerId: string;
+      targetId: string;
+      defenseKind: DefensiveKind;
+    }
   | { type: typeof BattleEventType.DefenseCleared; pokemonId: string; defenseKind: DefensiveKind }
   | {
       type: typeof BattleEventType.DefenseTriggered;

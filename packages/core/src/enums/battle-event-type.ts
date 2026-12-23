@@ -21,6 +21,8 @@ export const BattleEventType = {
   PokemonRevived: "pokemon_revived",
   MoveMissed: "move_missed",
   DefenseActivated: "defense_activated",
+  /** TrouDimensionnel brings a shield down. */
+  ShieldBroken: "shield_broken",
   DefenseCleared: "defense_cleared",
   DefenseTriggered: "defense_triggered",
   BattleEnded: "battle_ended",

@@ -5133,4 +5133,14 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  "kings-shield": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.KingsShield }],
+    effectTier: EffectTier.Reactive,
+  },
+  "hyperspace-hole": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.BreakProtection }, { kind: EffectKind.Damage }],
+    bypassProtect: true,
+  },
 };

@@ -197,6 +197,8 @@ export const EffectKind = {
   SwapOwnAttackDefense: "swap_own_attack_defense",
   /** Garde-à-Joues (stuff-cheeks): the user eats its own berry. */
   EatOwnBerry: "eat_own_berry",
+  /** Brings the target's shield down before the hit (TrouDimensionnel). */
+  BreakProtection: "break_protection",
   /** Embers off the target onto its teammates beside it (Rebondifeu). */
   SplashDamage: "splash_damage",
   /** Échange Psy (psycho-shift): hand the user's major status to the target. */

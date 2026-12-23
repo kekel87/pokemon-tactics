@@ -855,6 +855,7 @@ export interface Translations {
   "moveTooltip.tag.ignoresDefensiveStages": string;
   "moveTooltip.tag.cannotKo": string;
   "moveTooltip.tag.pursuitBackstab": string;
+  "moveTooltip.tag.breakProtection": string;
   "moveTooltip.tag.bypassProtect": string;
   "moveTooltip.tag.neverMiss": string;
   "moveTooltip.tag.superFang": string;
@@ -936,6 +937,7 @@ export interface Translations {
   "moveTooltip.tag.afterTwinMove": string;
   "moveTooltip.tag.craftyShield": string;
   "moveTooltip.tag.splashDamage": string;
+  "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
   "moveTooltip.tag.cureOwnStatus": string;
@@ -1099,6 +1101,7 @@ export interface Translations {
   "battleLog.defense.crafty_shield": string;
   "battleLog.defense.detect": string;
   "battleLog.defense.endure": string;
+  "battleLog.defense.kings_shield": string;
   "battleLog.defense.metal_burst": string;
   "battleLog.defense.mirror_coat": string;
   "battleLog.defense.protect": string;
@@ -1205,6 +1208,7 @@ export interface Translations {
   "battleLog.promotedToActNext": string;
   "battleLog.rechargeStarted": string;
   "battleLog.reviveOrHealFailed": string;
+  "battleLog.shieldBroken": string;
   "battleLog.shellTrapArmed": string;
   "battleLog.smackedDown": string;
   "battleLog.speedSwapped": string;

@@ -12,6 +12,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
+import { shieldOf } from "./shields";
 
 export interface DefenseResult {
   blocked: boolean;
@@ -68,6 +69,17 @@ export function blockedBy(kind: DefensiveKind, defender: PokemonInstance): Defen
     ],
     consumeDefense: false,
   };
+}
+
+const TEAM_DEFENSES: ReadonlySet<DefensiveKind> = new Set([
+  DefensiveKind.WideGuard,
+  DefensiveKind.QuickGuard,
+  DefensiveKind.CraftyShield,
+]);
+
+/** Garde Large, Prévention, Vigilance: a team's defense, not a shield of one's own. */
+export function isTeamDefense(kind: DefensiveKind): boolean {
+  return TEAM_DEFENSES.has(kind);
 }
 
 /** Garde Large and Vigilance also cover allies standing within this many tiles of the caster. */
@@ -163,6 +175,10 @@ export function isUnderCraftyShield(
   );
 }
 
+function breaksProtection(move: MoveDefinition): boolean {
+  return move.effects.some((effect) => effect.kind === EffectKind.BreakProtection);
+}
+
 export function checkDefense(
   attacker: PokemonInstance,
   defender: PokemonInstance,
@@ -187,32 +203,25 @@ export function checkDefense(
   }
 
   const defense = defender.activeDefense;
+  // TrouDimensionnel brings it down before it strikes.
+  if (isTeamDefense(defense.kind) && breaksProtection(move)) {
+    return noEffect;
+  }
   const attackOrigin = getAttackOrigin(attacker, move, targetPosition, defender);
 
   switch (defense.kind) {
     case DefensiveKind.Protect:
     case DefensiveKind.Detect:
-    case DefensiveKind.SpikyShield: {
-      if (move.bypassProtect) {
+    case DefensiveKind.SpikyShield:
+    case DefensiveKind.KingsShield: {
+      if (
+        move.bypassProtect ||
+        (move.category === Category.Status && shieldOf(defense.kind)?.stopsStatusMoves !== true) ||
+        !isAttackFromFront(attackOrigin, defender)
+      ) {
         return noEffect;
       }
-      if (!isAttackFromFront(attackOrigin, defender)) {
-        return noEffect;
-      }
-      return {
-        blocked: true,
-        reflectDamage: 0,
-        endureAtOne: false,
-        events: [
-          {
-            type: BattleEventType.DefenseTriggered,
-            defenderId: defender.id,
-            defenseKind: defense.kind,
-            blocked: true,
-          },
-        ],
-        consumeDefense: false,
-      };
+      return blockedBy(defense.kind, defender);
     }
 
     case DefensiveKind.WideGuard: {
@@ -223,22 +232,8 @@ export function checkDefense(
       return blockedBy(DefensiveKind.WideGuard, defender);
     }
 
-    case DefensiveKind.QuickGuard: {
-      return {
-        blocked: true,
-        reflectDamage: 0,
-        endureAtOne: false,
-        events: [
-          {
-            type: BattleEventType.DefenseTriggered,
-            defenderId: defender.id,
-            defenseKind: defense.kind,
-            blocked: true,
-          },
-        ],
-        consumeDefense: true,
-      };
-    }
+    case DefensiveKind.QuickGuard:
+      return { ...blockedBy(defense.kind, defender), consumeDefense: true };
 
     case DefensiveKind.Counter: {
       if (move.category !== Category.Physical) {
@@ -329,16 +324,9 @@ export function checkDefense(
   }
 }
 
-/** Abri, Détection, Pico-Défense: they stop a whole move, but from behind. */
-export const SHIELD_KINDS: ReadonlySet<string> = new Set([
-  DefensiveKind.Protect,
-  DefensiveKind.Detect,
-  DefensiveKind.SpikyShield,
-]);
-
 /**
- * Abri, Détection, Pico-Défense: does the whole move stop there, its ailments, pushes and stat drops
- * with it? From behind it goes through, and so do the moves Abri never stopped (Hurlement, Regard Noir,
+ * Abri, Détection, Pico-Défense, Bouclier Royal: does the whole move stop there, its ailments, pushes
+ * and stat drops with it? From behind it goes through, and so do the moves Abri never stopped (Hurlement, Regard Noir,
  * Prescience…), nor an ally's healing.
  */
 export function isShieldedFrom(
@@ -354,7 +342,7 @@ export function isShieldedFrom(
     attacker.id !== defender.id &&
     !isHealingAlly &&
     defender.activeDefense !== null &&
-    SHIELD_KINDS.has(defender.activeDefense.kind) &&
+    shieldOf(defender.activeDefense.kind) !== undefined &&
     move.flags?.protect === true &&
     checkDefense(attacker, defender, move, 0, targetPosition).blocked
   );

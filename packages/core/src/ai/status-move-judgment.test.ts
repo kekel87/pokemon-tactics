@@ -4,6 +4,7 @@ import { ActionKind } from "../enums/action-kind";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { Direction } from "../enums/direction";
 import { HeldItemId } from "../enums/held-item-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
@@ -304,6 +305,18 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "kings-shield",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["tackle"] } },
+    pointless: {
+      "against status moves alone": { foe: { moveIds: ["toxic"] } },
+      "two turns in a row": {
+        caster: { previousTurnMoveId: "kings-shield" },
+        foe: { moveIds: ["tackle"] },
+      },
+    },
+  },
+  {
     moveId: "bide",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },
@@ -380,6 +393,20 @@ const LOST_TURNS: Judgment[] = [
     moveId: "wildbolt-storm",
     worthIt: {},
     pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
+  },
+  {
+    moveId: "tackle",
+    worthIt: {},
+    pointless: {
+      "on Bouclier Royal": {
+        foe: { activeDefense: { kind: DefensiveKind.KingsShield, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
+    moveId: "hyperspace-hole",
+    worthIt: { foe: { activeDefense: { kind: DefensiveKind.QuickGuard, appliedAtAction: 0 } } },
+    pointless: { "against a Dark type": { foe: { typeOverride: [PokemonType.Dark] } } },
   },
   {
     moveId: "flame-burst",

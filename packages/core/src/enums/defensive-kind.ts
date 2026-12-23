@@ -3,6 +3,8 @@ export const DefensiveKind = {
   Detect: "detect",
   /** Pico-Défense (spiky-shield): Abri that hurts whoever hits it with contact. */
   SpikyShield: "spiky_shield",
+  /** Bouclier Royal (kings-shield): stops attacks alone, and lowers the Attack of whoever touches it. */
+  KingsShield: "kings_shield",
   WideGuard: "wide_guard",
   /** Vigilance (crafty-shield): stops the status moves of the other camp, for its allies too. */
   CraftyShield: "crafty_shield",
