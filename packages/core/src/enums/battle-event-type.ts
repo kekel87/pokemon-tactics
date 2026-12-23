@@ -73,6 +73,7 @@ export const BattleEventType = {
   HitAndRunRetreat: "hit_and_run_retreat",
   HitAndRunRetreatFallback: "hit_and_run_retreat_fallback",
   BatonPassed: "baton_passed",
+  StatBoostsStolen: "stat_boosts_stolen",
   Flinched: "flinched",
   AuraPosted: "aura_posted",
   AuraDissipated: "aura_dissipated",

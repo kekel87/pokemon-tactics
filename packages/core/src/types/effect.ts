@@ -97,6 +97,7 @@ export type Effect =
   | { kind: typeof EffectKind.Drain; fraction: number }
   | { kind: typeof EffectKind.SetWeather; weather: Weather; turns: number }
   | { kind: typeof EffectKind.TransferStatStages }
+  | { kind: typeof EffectKind.StealStatBoosts }
   | { kind: typeof EffectKind.PostAura; aura: AuraKind }
   | { kind: typeof EffectKind.PostSubstitute }
   | { kind: typeof EffectKind.Disable }

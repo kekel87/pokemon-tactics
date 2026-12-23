@@ -382,6 +382,8 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **7d, ROM.** Comme les Modules : pas d'icône au dépôt, case vide jusqu'au prochain `pnpm extract-item-icons` ; Silvallié les garde, on ne les lui retire pas. La forme de Silvallié (son type) viendra avec le lot des formes : ici, une ROM ne change que Coup Varia-Type.
 - **7d, Danse Éveil.** Puissance 100 (Champions), 90 dans la 9G. Normalise et les Peaux ne la changent pas, Électrisation si (Showdown). Sans type, elle reste Normal.
 - **7d, Déluge Plasmique.** La zone se voit par un anneau permanent au sol, comme toutes les auras depuis le plan 182, avec une pastille 🌩️ sur la barre de vie du porteur. Ball'Météo sans météo et Jugement sans Plaque deviennent Électrik. Le statut n'est pas un effet secondaire : Sans Limite et Écran Poudre n'y changent rien.
+- **7e, Blockhaus.** Le poison passe par les barrières habituelles (type, Vaccin, Rune Protect, statut déjà présent) ; Corrosion chez le porteur empoisonne aussi l'Acier ; le Clone de l'agresseur ne le protège pas (Showdown).
+- **7e, Clepto-Mânes.** Corps Sain et Brume ne retiennent pas les crans volés ; Contestation et Simple modifient ce que le voleur gagne (Showdown). La prévision compte déjà les crans volés, défense de la cible comprise.
 
 ## Recette
 
