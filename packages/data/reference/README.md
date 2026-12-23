@@ -52,7 +52,7 @@ Voir le graphe de mémoire (entités `maj-donnees`) pour le processus de MAJ.
 
 ### Items & Abilities (2)
 - `items-by-category.json` — berry, heldItem, mega-stone, etc.
-- `abilities-by-flag.json` — breakable, ignorable, unsuppressable
+- `abilities-by-flag.json` — breakable, ignorable, unsuppressable, uncopyable
 
 ## Exclusions
 

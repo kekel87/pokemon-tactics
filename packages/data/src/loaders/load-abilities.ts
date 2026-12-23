@@ -20,6 +20,7 @@ export function loadAbilitiesFromReference(
       ...handler,
       breakable: ref.flags.breakable,
       unsuppressable: ref.flags.unsuppressable,
+      uncopyable: ref.flags.uncopyable,
       name: { ...ref.names },
       shortDescription: completeLocalizedText(ref.shortDescription),
     };

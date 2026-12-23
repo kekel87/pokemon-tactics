@@ -11,17 +11,6 @@ export function directionFromTo(from: Position, to: Position): Direction {
   return deltaY >= 0 ? Direction.South : Direction.North;
 }
 
-const OPPOSITES: Record<Direction, Direction> = {
-  [Direction.North]: Direction.South,
-  [Direction.South]: Direction.North,
-  [Direction.East]: Direction.West,
-  [Direction.West]: Direction.East,
-};
-
-export function oppositeDirection(direction: Direction): Direction {
-  return OPPOSITES[direction];
-}
-
 export function stepInDirection(position: Position, direction: Direction, steps: number): Position {
   switch (direction) {
     case Direction.North:

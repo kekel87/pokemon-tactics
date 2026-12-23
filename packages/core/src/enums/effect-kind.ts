@@ -203,6 +203,8 @@ export const EffectKind = {
   MarkDefenseCurl: "mark_defense_curl",
   /** Lilliput (minimize): some moves now crush its user (`usedMinimize`). Goes with the Evasion +2. */
   MarkMinimize: "mark_minimize",
+  /** Croque Fort (jaw-lock): user and target hold each other while side by side. */
+  MutualTrap: "mutual_trap",
   /** Ultime Bastion (no-retreat): its user can't do it again (`hasMadeLastStand`). */
   MarkLastStand: "mark_last_stand",
   /** Allègement (autotomize): lower the user's weight for the rest of the battle. */

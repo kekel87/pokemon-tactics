@@ -240,6 +240,7 @@ import {
 } from "./terrain-effects";
 import { asThawedByItsMove, isFrozen, thawsItsUser } from "./thaw";
 import { isTormentBlocked } from "./torment-system";
+import { isAlreadyHeldBy } from "./trap-kind";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
@@ -1639,9 +1640,13 @@ export class BattleEngine {
     readsTypes: boolean,
   ): boolean {
     const isSeed = status === StatusType.Seeded;
-    const alreadyHas = target.volatileStatuses.some(
-      (volatile) => volatile.type === status && (!isSeed || volatile.sourceId === attacker.id),
-    );
+    const alreadyHas =
+      status === StatusType.Trapped
+        ? isAlreadyHeldBy(target, move)
+        : target.volatileStatuses.some(
+            (volatile) =>
+              volatile.type === status && (!isSeed || volatile.sourceId === attacker.id),
+          );
     const isMajor = isMajorStatus(status);
     if (alreadyHas || (isMajor && target.statusEffects.some(({ type }) => isMajorStatus(type)))) {
       return false;
@@ -1726,9 +1731,9 @@ export class BattleEngine {
 
   /**
    * What eating its berry right now would do for that mon (Thérémonie): the share of its HP it gets
-   * back, and whether it changes anything else. Null without a berry. Read-only, for the AI.
+   * back, and the sign of what else it changes (Contestation turns a boost into a drop). Null without a berry. Read-only, for the AI.
    */
-  previewOwnBerry(pokemonId: string): { hpShare: number; hasPerk: boolean } | null {
+  previewOwnBerry(pokemonId: string): { hpShare: number; perk: number } | null {
     const pokemon = this.state.pokemon.get(pokemonId);
     const berry =
       pokemon?.heldItemId === undefined ? undefined : this.itemRegistry?.get(pokemon.heldItemId);
@@ -1740,9 +1745,13 @@ export class BattleEngine {
     const events = eatHeldBerry(this.state, eater, types, berry);
     return {
       hpShare: (eater.currentHp - pokemon.currentHp) / pokemon.maxHp,
-      hasPerk: events.some(
-        ({ type }) =>
-          type === BattleEventType.StatChanged || type === BattleEventType.StatusRemoved,
+      perk: Math.sign(
+        events.reduce((total, event) => {
+          if (event.type === BattleEventType.StatChanged) {
+            return total + event.stages;
+          }
+          return event.type === BattleEventType.StatusRemoved ? total + 1 : total;
+        }, 0),
       ),
     };
   }

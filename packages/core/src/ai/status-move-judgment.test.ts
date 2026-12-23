@@ -4,6 +4,7 @@ import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { Direction } from "../enums/direction";
+import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
@@ -485,6 +486,8 @@ const JUDGMENTS: Judgment[] = [
         ally: stages({ [StatName.Attack]: 6, [StatName.SpAttack]: 6 }),
       },
       "on an ally with Contraire": { ally: { abilityId: "contrary" } },
+      "on an ally with Corps en Or": { ally: { abilityId: "good-as-gold" } },
+      "on an ally behind its Clone": { ally: { substituteHp: 100 } },
     },
   },
   {
@@ -510,7 +513,7 @@ const JUDGMENTS: Judgment[] = [
     worthIt: {},
     pointless: {
       "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } },
-      "on a foe already held": { foe: volatile(StatusType.Trapped) },
+      "on Contestation": { foe: { abilityId: "contrary" } },
       "on a Clone": { foe: { substituteHp: 100 } },
     },
   },
@@ -524,6 +527,9 @@ const JUDGMENTS: Judgment[] = [
         foe: { currentHp: 200, heldItemId: HeldItemId.SitrusBerry },
       },
       "in good health": { caster: { heldItemId: HeldItemId.SitrusBerry } },
+      "to turn its berry against itself": {
+        caster: { abilityId: "contrary", heldItemId: HeldItemId.LiechiBerry },
+      },
     },
   },
   {
@@ -889,6 +895,26 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     expect(score("jaw-lock", { caster: { currentHp: 5 }, foe })).toBeLessThan(
       score("jaw-lock", { caster: { currentHp: 400 }, foe }),
     );
+  });
+
+  it("goes to Grand Nettoyage for a trap three tiles away", () => {
+    const worthWith = (tile: Position) => {
+      const { engine, state } = setupMove("tidy-up");
+      state.entryHazards = [{ kind: EntryHazardKind.Spikes, tile, layers: 1 }];
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "tidy-up",
+          targetPosition: CASTER_TILE,
+        },
+        state,
+        registry,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+    expect(worthWith({ x: 2, y: 5 })).toBeGreaterThan(worthWith({ x: 5, y: 5 }));
   });
 
   it("plays Change-Côté to take the screens of a foe, never to give away its own", () => {

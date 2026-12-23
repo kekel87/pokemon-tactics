@@ -9,6 +9,8 @@ import type { AbilityHandlerRegistry } from "../ability-handler-registry";
 import { resolveBaseTypes } from "../effective-flying";
 import type { HeldItemHandlerRegistry } from "../held-item-handler-registry";
 import { applyOpponentStatDrop } from "../opponent-stat-drop";
+import { restoreLoweredStats } from "../restore-lowered-stats";
+import { trapReleaseEvents } from "../trap-kind";
 import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
 interface TrappedTickDependencies {
@@ -28,20 +30,24 @@ function wearDown(
   if (source === undefined) {
     return [];
   }
-  return (trapped.dropsPerTurn ?? []).flatMap(
-    ({ stat, stages }) =>
-      applyOpponentStatDrop({
-        state,
-        abilityRegistry,
-        itemRegistry,
-        target: pokemon,
-        targetTypes: resolveBaseTypes(pokemon, pokemonTypesMap),
-        source,
-        sourceTypes: resolveBaseTypes(source, pokemonTypesMap),
-        stat,
-        stages,
-      }).events,
+  const drops = (trapped.dropsPerTurn ?? []).map(({ stat, stages }) =>
+    applyOpponentStatDrop({
+      state,
+      abilityRegistry,
+      itemRegistry,
+      target: pokemon,
+      targetTypes: resolveBaseTypes(pokemon, pokemonTypesMap),
+      source,
+      sourceTypes: resolveBaseTypes(source, pokemonTypesMap),
+      stat,
+      stages,
+    }),
   );
+  const events = drops.flatMap((drop) => drop.events);
+  if (drops.some(({ actualChange }) => actualChange < 0)) {
+    events.push(...restoreLoweredStats(state, pokemon, itemRegistry));
+  }
+  return events;
 }
 
 export function createTrappedTickHandler(dependencies: TrappedTickDependencies): PhaseHandler {
@@ -69,11 +75,7 @@ function tickTrapped(
 
     if (trapped.remainingTurns === 0) {
       pokemon.volatileStatuses = pokemon.volatileStatuses.filter((v) => v !== trapped);
-      events.push({
-        type: BattleEventType.StatusRemoved,
-        targetId: pokemonId,
-        status: StatusType.Trapped,
-      });
+      events.push(...trapReleaseEvents(pokemon));
       continue;
     }
 
