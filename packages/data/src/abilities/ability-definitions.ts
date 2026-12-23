@@ -890,12 +890,16 @@ const effectSpore: AbilityHandler = {
       context.abilityRegistry,
       context.itemRegistry,
     );
-    if (!isTouched(context) || shrugsOffSpores || context.random() >= 0.3) {
+    if (!isTouched(context) || shrugsOffSpores) {
       return [];
     }
-    const roll = context.random();
+    // One roll out of 100: 11 sleep, 10 paralysis, 9 poison.
+    const roll = Math.floor(context.random() * 100);
+    if (roll >= 30) {
+      return [];
+    }
     const status =
-      roll < 1 / 3 ? StatusType.Asleep : roll < 2 / 3 ? StatusType.Poisoned : StatusType.Paralyzed;
+      roll < 11 ? StatusType.Asleep : roll < 21 ? StatusType.Paralyzed : StatusType.Poisoned;
     return giveStatus(context, "effect-spore", status);
   },
 };
@@ -1047,7 +1051,7 @@ const poisonTouch: AbilityHandler = {
     context.move.flags?.contact === true &&
     !shrugsOffPoisonousTouch(context) &&
     context.random() < 0.3
-      ? giveStatus(context, "poison-touch", StatusType.BadlyPoisoned)
+      ? giveStatus(context, "poison-touch", StatusType.Poisoned)
       : [],
 };
 
@@ -2999,11 +3003,11 @@ const stakeout: AbilityHandler = {
   onDamageModify: (context) =>
     context.isAttacker && context.opponent.arrival !== undefined ? 2 : 1,
 };
+// Danseuse, Receveur: markers read by `copied-talents`.
 const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
 // Corps Coloré: foes' dashes, the priority moves of the grid, have no effect on its side.
 const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromDashes: true };
-// Danseuse, Receveur: markers read by `copied-talents`.
 
 // ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
 
@@ -3651,10 +3655,10 @@ const myceliumMight: AbilityHandler = {
   id: "mycelium-might",
   statusMoveCtMultiplier: STALL_CT_MULTIPLIER,
 };
+// Emprise Toxique (poison-puppeteer): marker read by `puppeteerConfusions`.
 const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
 
 // ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
-// Emprise Toxique (poison-puppeteer): marker read by `puppeteerConfusions`.
 
 // Chien de Garde (guard-dog): Intimidation raises its Attack instead, and it cannot be pushed.
 const guardDog: AbilityHandler = {

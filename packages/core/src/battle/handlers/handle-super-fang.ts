@@ -3,6 +3,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { storeDamage } from "../stored-damage";
+import { strikeSubstituteInstead } from "../strike-substitute";
 
 /**
  * Croc Fatal (super-fang): deals fixed damage equal to half the target's current HP (min 1). Pure HP
@@ -17,12 +18,16 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
   if (!target || target.currentHp <= 0) {
     return [];
   }
+  const damage = Math.max(1, Math.floor(target.currentHp / 2));
+  const cloneEvents = strikeSubstituteInstead(context, target, damage);
+  if (cloneEvents !== null) {
+    return cloneEvents;
+  }
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
     return shellEvents;
   }
-  const damage = Math.max(1, Math.floor(target.currentHp / 2));
   target.currentHp = Math.max(0, target.currentHp - damage);
   storeDamage(target, caster.id, damage);
   return [

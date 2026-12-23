@@ -1,6 +1,6 @@
 # Plan 317 : les talents qui ne faisaient rien
 
-Statut : in-progress. Branche `contenu-especes`, partie de 5c6a63e3.
+Statut : codé, recette à faire. Branche `contenu-especes`, partie de 5c6a63e3.
 
 ## Ce que tu verras à l'écran
 
@@ -62,8 +62,8 @@ d'arriver » jusqu'au début de son prochain tour.
 
 - Anti-Air ne fait plus subir les pièges et le terrain à une cible déjà au sol.
 - Croc Fatal, Effort et Tout ou Rien frappent le Clone.
-- Orbe Vie coûte ses PV aussi quand Tête de Gel encaisse le coup.
-- Riposte ne renvoie que ce que la carapace a coûté.
+- Orbe Vie coûte ses PV aussi quand Tête de Gel encaisse le coup, et Grelot Coque ne soigne plus sur un coup encaissé par une carapace.
+- Riposte, Voile Miroir et Fulmifer ne renvoient qu'1 PV quand une carapace a encaissé le coup, le minimum des vrais jeux.
 
 ## Recette
 

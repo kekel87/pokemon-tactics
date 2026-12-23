@@ -1889,15 +1889,15 @@ export class BattleOrchestrator {
       ) {
         continue;
       }
-      if (this.engine.isFatalGambit(active.id, moveId, pokemon.id)) {
+      const fogged = pokemon.playerId !== this.viewerPlayerId() && this.context.isEnemyInfoHidden();
+      const asSeen = <T>(read: () => T): T =>
+        fogged ? this.engine.withoutUnseenShell(pokemon, read) : read();
+      if (asSeen(() => this.engine.isFatalGambit(active.id, moveId, pokemon.id))) {
         estimates.push(this.knockOutEstimate(pokemon));
         continue;
       }
-      const estimate = this.engine.estimateDamage(
-        active.id,
-        moveId,
-        pokemon.id,
-        action.targetPosition,
+      const estimate = asSeen(() =>
+        this.engine.estimateDamage(active.id, moveId, pokemon.id, action.targetPosition),
       );
       if (!estimate) {
         continue;
@@ -1910,7 +1910,6 @@ export class BattleOrchestrator {
       // Fog (plan 176): this overlay sits right above the target's head, beside a panel already
       // reading in percent — leaving it in absolute HP would both hand back the max HP the fog hides
       // and contradict the card on screen at the same instant.
-      const fogged = pokemon.playerId !== this.viewerPlayerId() && this.context.isEnemyInfoHidden();
       const label = immune
         ? this.context.translate("battle.immune")
         : `${

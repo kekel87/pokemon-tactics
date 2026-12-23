@@ -279,19 +279,20 @@ export function buildCombatPreviewView(
   if (!attacker || !target) {
     return null;
   }
-  const preview = engine.previewMove(attackerId, moveId, target.id, targetPosition);
+  const isAlly = target.playerId === attacker.playerId;
+  // Fog (plan 176): an enemy's max HP is hidden, so absolute damage bounds cannot be shown — printing
+  // "42–50 PV" next to "→ 51–56 % PV" would hand the max back in one subtraction. Bounds become a
+  // share of the target's max HP instead. An ally's readout is unchanged, exact figures and all.
+  const fogged = !isAlly && context.isEnemyInfoHidden();
+  const read = () => engine.previewMove(attackerId, moveId, target.id, targetPosition);
+  const preview = fogged ? engine.withoutUnseenShell(target, read) : read();
   if (!preview) {
     return null;
   }
 
   const language = context.getLanguage();
-  const isAlly = target.playerId === attacker.playerId;
   const damage = preview.damage;
   const hasDamage = damage !== null && damage.max > 0;
-  // Fog (plan 176): an enemy's max HP is hidden, so absolute damage bounds cannot be shown — printing
-  // "42–50 PV" next to "→ 51–56 % PV" would hand the max back in one subtraction. Bounds become a
-  // share of the target's max HP instead. An ally's readout is unchanged, exact figures and all.
-  const fogged = !isAlly && context.isEnemyInfoHidden();
   const itemKnown = !fogged || target.revealedItem === true;
   // Resolved once and shared by the verdict and the "HP left" line: masking the immunity in one but
   // not the other would print "K.O." over an empty forecast bar.
