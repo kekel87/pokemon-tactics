@@ -30,6 +30,7 @@ export {
   removeAurasOfCaster,
 } from "./battle/aura-system";
 export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
+export { berryPotency } from "./battle/berry-potency";
 export {
   CT_TEMPO_MAX,
   CT_THRESHOLD,

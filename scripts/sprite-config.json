@@ -3212,6 +3212,14 @@
       "name": "tapu-fini"
     },
     {
+      "number": "0789",
+      "name": "cosmog"
+    },
+    {
+      "number": "0790",
+      "name": "cosmoem"
+    },
+    {
       "number": "0791",
       "name": "solgaleo"
     },
@@ -3328,6 +3336,10 @@
       "name": "corviknight"
     },
     {
+      "number": "0824",
+      "name": "blipbug"
+    },
+    {
       "number": "0825",
       "name": "dottler"
     },
@@ -3378,6 +3390,14 @@
     {
       "number": "0837",
       "name": "rolycoly"
+    },
+    {
+      "number": "0838",
+      "name": "carkol"
+    },
+    {
+      "number": "0840",
+      "name": "applin"
     },
     {
       "number": "0841",

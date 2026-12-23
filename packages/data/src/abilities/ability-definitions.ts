@@ -3262,9 +3262,11 @@ const unseenFist: AbilityHandler = { id: "unseen-fist", contactBypassesProtect: 
 const powerSpot: AbilityHandler = { id: "power-spot" };
 const iceFace: AbilityHandler = { id: "ice-face" };
 
-// No effect yet (see plan 264, « À valider »): berries (Mûrissement), form changes (Déclic Fringale,
-// Dégobage), Poké Balls (Ramasse Ball).
+// Mûrissement (ripen): twice the effect of the berries it eats, read by `berryPotency`.
 const ripen: AbilityHandler = { id: "ripen" };
+
+// No effect yet (see plan 264, « À valider »): form changes (Déclic Fringale, Dégobage), Poké Balls
+// (Ramasse Ball).
 const hungerSwitch: AbilityHandler = { id: "hunger-switch" };
 const gulpMissile: AbilityHandler = { id: "gulp-missile" };
 const ballFetch: AbilityHandler = { id: "ball-fetch" };

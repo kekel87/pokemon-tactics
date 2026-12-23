@@ -2,6 +2,7 @@ import type { BattleEvent, HeldItemHandler, PokemonInstance } from "@pokemon-tac
 import {
   applyStageWrite,
   BattleEventType,
+  berryPotency,
   Category,
   consumeHeldItem,
   effectiveAbilityId,
@@ -151,7 +152,10 @@ function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
       }
       const damage = Math.min(
         attacker.currentHp,
-        Math.max(1, Math.floor(attacker.maxHp / RETALIATION_BERRY_FRACTION)),
+        Math.max(
+          1,
+          Math.floor((attacker.maxHp * berryPotency(target)) / RETALIATION_BERRY_FRACTION),
+        ),
       );
       attacker.currentHp -= damage;
       const events: BattleEvent[] = [
@@ -213,7 +217,7 @@ function typeResistBerry(id: HeldItemId, resistType: PokemonType): HeldItemHandl
         return 1.0;
       }
       return typeResistBerryTriggers(context.move.type, resistType, context.effectiveness > 1)
-        ? TYPE_RESIST_MOD
+        ? TYPE_RESIST_MOD / berryPotency(context.self)
         : 1.0;
     },
     onAfterDamageReceived: ({ target, move, isSuperEffective }) => {
@@ -307,7 +311,11 @@ function pickFristaStat(seed: number): StatName {
 function starfBerry(): HeldItemHandler {
   const id = HeldItemId.StarfBerry;
   const boost = (pokemon: PokemonInstance, seed: number) =>
-    raiseHolderStat(pokemon, pickFristaStat(seed), PINCH_BERRY_SPECIAL_STAGES);
+    raiseHolderStat(
+      pokemon,
+      pickFristaStat(seed),
+      PINCH_BERRY_SPECIAL_STAGES * berryPotency(pokemon),
+    );
   return {
     id,
     isBerry: true,
@@ -352,12 +360,12 @@ function pinchStatBerry(id: HeldItemId, stat: StatName): HeldItemHandler {
   return {
     id,
     isBerry: true,
-    onEaten: (eater) => raiseHolderStat(eater, stat, PINCH_BERRY_STAGES),
+    onEaten: (eater) => raiseHolderStat(eater, stat, PINCH_BERRY_STAGES * berryPotency(eater)),
     onAfterDamageReceived: ({ target }) => {
       if (!isInPinch(target)) {
         return { events: [], consumeItem: false };
       }
-      const raised = raiseHolderStat(target, stat, PINCH_BERRY_STAGES);
+      const raised = raiseHolderStat(target, stat, PINCH_BERRY_STAGES * berryPotency(target));
       if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
@@ -374,7 +382,7 @@ function pinchStatBerry(id: HeldItemId, stat: StatName): HeldItemHandler {
       if (!isInPinch(pokemon)) {
         return [];
       }
-      const raised = raiseHolderStat(pokemon, stat, PINCH_BERRY_STAGES);
+      const raised = raiseHolderStat(pokemon, stat, PINCH_BERRY_STAGES * berryPotency(pokemon));
       if (raised.length === 0) {
         return [];
       }
@@ -425,12 +433,12 @@ function categoryReactionBerry(
     id,
     isBerry: true,
     // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
-    onEaten: (eater) => raiseHolderStat(eater, stat),
+    onEaten: (eater) => raiseHolderStat(eater, stat, berryPotency(eater)),
     onAfterDamageReceived: ({ target, move, damageDealt }) => {
       if (damageDealt <= 0 || move.category !== category || target.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
-      const raised = raiseHolderStat(target, stat);
+      const raised = raiseHolderStat(target, stat, berryPotency(target));
       if (raised.length === 0) {
         return { events: [], consumeItem: false };
       }
@@ -648,7 +656,7 @@ function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldI
   return healingBerry(
     id,
     (pokemon) => pokemon.currentHp / pokemon.maxHp <= HEAL_BERRY_THRESHOLD,
-    (pokemon) => restoreHp(pokemon, healAmount(pokemon.maxHp)),
+    (pokemon) => restoreHp(pokemon, healAmount(pokemon.maxHp) * berryPotency(pokemon)),
   );
 }
 
@@ -658,7 +666,10 @@ function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldI
  */
 function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
   const eat = (pokemon: PokemonInstance, isOnMistyTerrain: boolean): BattleEvent[] => {
-    const events = restoreHp(pokemon, pokemon.maxHp / FLAVOR_BERRY_HEAL_FRACTION);
+    const events = restoreHp(
+      pokemon,
+      (pokemon.maxHp * berryPotency(pokemon)) / FLAVOR_BERRY_HEAL_FRACTION,
+    );
     const dislikes = getNatureEffect(pokemon.nature).lowered === dislikedStat;
     const alreadyConfused = pokemon.volatileStatuses.some((s) => s.type === StatusType.Confused);
     // Tempo Perso (own-tempo) can't be confused, not even by its own berry.
@@ -682,7 +693,7 @@ function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
 
 /** Baie Enigma: restores a quarter of the eater's max HP. */
 function healEnigmaBerry(eater: PokemonInstance): BattleEvent[] {
-  return restoreHp(eater, eater.maxHp / ENIGMA_BERRY_HEAL_FRACTION);
+  return restoreHp(eater, (eater.maxHp * berryPotency(eater)) / ENIGMA_BERRY_HEAL_FRACTION);
 }
 
 /** Dent Océan / Écaille Océan: ×2 on Coquiperl's special attacks / on special attacks it takes. */

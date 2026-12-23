@@ -66,6 +66,7 @@ import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accu
 import { applyImpactDamage } from "./apply-impact-damage";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import { beatUpPowers } from "./beat-up-powers";
+import { berryPotency } from "./berry-potency";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
@@ -6046,7 +6047,7 @@ export class BattleEngine {
       actionCost >= refund.minCost &&
       !(item.isBerry === true && areBerriesSuppressed(this.state, pokemon))
     ) {
-      actionCost -= refund.refund;
+      actionCost -= refund.refund * berryPotency(pokemon);
       consumeHeldItem(pokemon, { isBerry: item.isBerry });
       const consumed: BattleEvent = {
         type: BattleEventType.HeldItemConsumed,
