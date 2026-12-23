@@ -82,7 +82,12 @@ export type Effect =
       kind: typeof EffectKind.Knockback;
       distance: number;
     }
-  | { kind: typeof EffectKind.HealSelf; percent: number }
+  | {
+      kind: typeof EffectKind.HealSelf;
+      percent: number;
+      /** What it becomes under a weather (Synthèse, Amass'Sable). */
+      percentInWeather?: Partial<Record<Weather, number>>;
+    }
   | {
       kind: typeof EffectKind.Recoil;
       fraction: number;
@@ -106,6 +111,13 @@ export type Effect =
     }
   | { kind: typeof EffectKind.CureTeamStatus; radius: number }
   | { kind: typeof EffectKind.WakeTarget }
+  | {
+      kind: typeof EffectKind.CureTargetStatus;
+      /** This ailment alone (Aria de l'Écume), any major status otherwise. */
+      only?: StatusType;
+      /** Share of its max HP the user gets back when it did cure (Purification). */
+      healsUser?: number;
+    }
   | { kind: typeof EffectKind.HealByTargetStat; stat: StatName }
   | { kind: typeof EffectKind.PostHealOverTime; status: StatusType }
   | { kind: typeof EffectKind.PostWish; percent: number }
@@ -199,7 +211,12 @@ export type Effect =
       /** Non-Ghost branch: self stat changes applied instead (−1 Spe / +1 Atk / +1 Def). */
       nonGhostStats: { stat: StatName; stages: number }[];
     }
-  | { kind: typeof EffectKind.BellyDrum; hpCostFraction: number }
+  | {
+      kind: typeof EffectKind.BellyDrum;
+      hpCostFraction: number;
+      stats: readonly StatName[];
+      stages: number;
+    }
   | { kind: typeof EffectKind.Yawn }
   | { kind: typeof EffectKind.RaiseRandomStat; stages: number; target: EffectTarget }
   | { kind: typeof EffectKind.Attract }

@@ -347,8 +347,9 @@ function scoreUseMove(
   // Cognobidon guard-rail (belly-drum, plan 154): value it only at high HP with a low Attack stage;
   // hard negative when it would fail (HP ≤ 50% or Attack maxed) so the AI never suicides. Fine
   // valuation (win-condition behind a wall) deferred to the grouped AI pass.
-  if (move.effects.some((effect) => effect.kind === EffectKind.BellyDrum)) {
-    return scoreBellyDrum(currentPokemon, enemies, engine, weights);
+  const bellyDrum = move.effects.find((effect) => effect.kind === EffectKind.BellyDrum);
+  if (bellyDrum !== undefined) {
+    return scoreBellyDrum(currentPokemon, enemies, bellyDrum, engine, weights);
   }
 
   // Par Ici / Poudre Fureur (draw-attention, plan 155): guard-rail only — worthless with no enemy in
@@ -567,6 +568,13 @@ function scoreUseMove(
     );
   }
 
+  if (move.stoppedByDamp === true) {
+    const tiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
+    if (isStifledByDamp([...enemies, ...allies], tiles, capabilities)) {
+      return -1;
+    }
+  }
+
   // Explosion / Destruction / Explo-Brume (isExplosion, plan 147) : le générique compte les KO mais
   // jamais le suicide du lanceur.
   if (move.isExplosion === true) {
@@ -662,6 +670,18 @@ function scoreUseMove(
   );
   if (!hasDamageFloor && targetedHeal !== undefined) {
     return scoreTargetedHeal(action, allies, enemies, targetedHeal.percent, weights);
+  }
+
+  // Purification : guérit un allié, et rend des PV au lanceur ; jamais un ennemi.
+  const cure = move.effects.find((effect) => effect.kind === EffectKind.CureTargetStatus);
+  if (!hasDamageFloor && cure !== undefined) {
+    const ally = findAt(allies, action.targetPosition);
+    if (ally === undefined || engine.outcomeOf(currentPokemon, ally, move, () => 0).hasFailed) {
+      return -1;
+    }
+    const missing = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
+    const healed = Math.min(missing, cure.healsUser ?? 0);
+    return weights.statChanges * 1.5 + healed * weights.killPotential * 0.9;
   }
 
   const hazardSetter = move.effects.find(
@@ -1333,30 +1353,34 @@ function scoreTransformApplication(
 }
 
 /**
- * Cognobidon garde-fou (belly-drum, plan 154): the −50% HP cost makes it a potential blunder. Fail
- * cases (HP ≤ 50% or Attack already maxed) → hard negative; risky (HP ≤ 70%) → neutral; safe → value
- * the +6 Attack proportionally to the headroom actually gained.
+ * Cognobidon (belly-drum, plan 154), Dracacophonie: the HP cost makes it a potential blunder. Fail
+ * cases (too little HP, stats already maxed) → hard negative; risky → neutral; safe → value the stages
+ * really gained, a full bar of one stat being worth a K.O.
  */
 function scoreBellyDrum(
   currentPokemon: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  { hpCostFraction, stats, stages }: Extract<Effect, { kind: typeof EffectKind.BellyDrum }>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   const hpRatio = currentPokemon.currentHp / currentPokemon.maxHp;
-  if (hpRatio <= 0.5 || currentPokemon.statStages[StatName.Attack] >= 6) {
+  const gained = stats.reduce(
+    (total, stat) => total + Math.min(stages, 6 - currentPokemon.statStages[stat]),
+    0,
+  );
+  if (hpRatio <= hpCostFraction || gained <= 0) {
     return -1;
   }
-  // Cognobidon sacrifie 50% PV max pour +6 Attaque (plan 161) : ne le jouer que si l'on survit au tour
+  // Des PV contre des crans (plan 161) : ne le jouer que si l'on survit au tour
   // pour en profiter — sinon on meurt avant d'avoir frappé, le boost est gâché.
   if (wouldKoUs(enemies, currentPokemon, engine)) {
     return -1;
   }
-  if (hpRatio < 0.7) {
+  if (hpRatio < hpCostFraction + 0.2) {
     return 0;
   }
-  const headroom = (6 - currentPokemon.statStages[StatName.Attack]) / 6;
-  return weights.killPotential * headroom;
+  return weights.killPotential * (gained / 6);
 }
 
 function sumStatStages(pokemon: PokemonInstance, stats: readonly StatName[]): number {
@@ -3267,6 +3291,18 @@ function scoreHalveTargetHp(
   return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;
 }
 
+/** Moiteur étouffe une explosion, ou Caboche-Kaboum, même depuis un Abri. */
+function isStifledByDamp(
+  others: readonly PokemonInstance[],
+  tiles: Position[],
+  capabilities: AiProfile["capabilities"],
+): boolean {
+  return others.some(
+    (pokemon) =>
+      isOnTiles(pokemon.position, tiles) && knownAbilityId(pokemon, capabilities) === "damp",
+  );
+}
+
 /**
  * Explosion / Destruction / Explo-Brume (isExplosion, plan 147) : compter les KO réels dans la zone,
  * moins le coût de suicide du lanceur. Rejet net si aucun KO ou si un allié serait KO.
@@ -3297,10 +3333,7 @@ function scoreExplosion(
   const alliesHit = allies.filter(isAffected);
 
   const threat = highestThreatEnemy(enemies, caster, engine);
-  // Moiteur étouffe l'explosion même depuis un Abri.
-  const isKnownDamp = (pokemon: PokemonInstance): boolean =>
-    isOnTiles(pokemon.position, tiles) && knownAbilityId(pokemon, capabilities) === "damp";
-  if ([...enemies, ...allies].some(isKnownDamp)) {
+  if (isStifledByDamp([...enemies, ...allies], tiles, capabilities)) {
     return -1;
   }
   let koScore = 0;
@@ -3694,7 +3727,7 @@ function moveRecoilShare(
   roll: "likely" | "max",
 ): number {
   const recoil = move.effects.find((effect) => effect.kind === EffectKind.Recoil);
-  if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id)) {
+  if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id, recoil.ofMaxHp === true)) {
     return 0;
   }
   if (recoil.ofMaxHp === true) {
@@ -3813,7 +3846,7 @@ function recoilCost(
     ),
   );
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
-  if (atWorst > 0 && Math.max(1, Math.floor(atWorst * attacker.maxHp)) >= hpAtRetaliation) {
+  if (atWorst > 0 && Math.ceil(atWorst * attacker.maxHp) >= hpAtRetaliation) {
     return weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost);
   }
   const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");

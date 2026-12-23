@@ -201,7 +201,20 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     } else if (effect.kind === EffectKind.Curse) {
       keys.push("moveTooltip.tag.curse");
     } else if (effect.kind === EffectKind.BellyDrum) {
-      keys.push("moveTooltip.tag.bellyDrum");
+      keys.push(
+        effect.stats.length === 1 ? "moveTooltip.tag.bellyDrum" : "moveTooltip.tag.paysForStats",
+      );
+    } else if (effect.kind === EffectKind.CureTargetStatus) {
+      keys.push(
+        effect.only === StatusType.Burned
+          ? "moveTooltip.tag.curesBurn"
+          : "moveTooltip.tag.curesTarget",
+      );
+    } else if (
+      effect.kind === EffectKind.HealSelf &&
+      effect.percentInWeather?.[Weather.Sandstorm] === 2 / 3
+    ) {
+      keys.push("moveTooltip.tag.healsMoreInSand");
     } else if (effect.kind === EffectKind.Yawn) {
       keys.push("moveTooltip.tag.yawn");
     } else if (effect.kind === EffectKind.RaiseRandomStat) {
@@ -376,6 +389,8 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   // `isExplosion` is the only one Moiteur (damp) can cancel, so it gets its own wording.
   if (move.isExplosion === true) {
     keys.push("moveTooltip.tag.selfKoExplosion");
+  } else if (move.stoppedByDamp === true) {
+    keys.push("moveTooltip.tag.stoppedByDamp");
   } else if (move.selfKo === true) {
     keys.push("moveTooltip.tag.selfKo");
   } else if (move.selfKoOnConnect === true) {

@@ -37,6 +37,7 @@ export interface TacticalOverride {
   attackStatSource?: AttackStatSource;
   recharge?: boolean;
   isExplosion?: boolean;
+  stoppedByDamp?: boolean;
   selfKo?: boolean;
   selfKoOnConnect?: boolean;
   effectTier?: EffectTier;
@@ -119,6 +120,14 @@ function allStatsUpOnSharedRoll(chance: number): Effect[] {
     chanceGroup: 1,
   }));
 }
+
+/** Synthèse, Rayon Lune, Aurore: more in the sun, less under any other weather. */
+const SOLAR_HEAL: Partial<Record<Weather, number>> = {
+  [Weather.Sun]: 2 / 3,
+  [Weather.Rain]: 1 / 4,
+  [Weather.Sandstorm]: 1 / 4,
+  [Weather.Snow]: 1 / 4,
+};
 
 export const tacticalOverrides: Record<string, TacticalOverride> = {
   // Power conditionnel — plan 109 (moteur dynamicPower)
@@ -679,12 +688,12 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   moonlight: {
     // Rayon Lune (plan 162): soin météo-dépendant (résolu dans handle-heal-self par l'id du move).
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.HealSelf, percent: 0.5 }],
+    effects: [{ kind: EffectKind.HealSelf, percent: 0.5, percentInWeather: SOLAR_HEAL }],
   },
   "morning-sun": {
     // Aurore (plan 162): soin météo-dépendant (résolu dans handle-heal-self par l'id du move).
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.HealSelf, percent: 0.5 }],
+    effects: [{ kind: EffectKind.HealSelf, percent: 0.5, percentInWeather: SOLAR_HEAL }],
   },
   "guard-split": {
     // Partage Garde (plan 162): moyenne Déf+Déf.Spé effectives lanceur↔cible (override brut). Clone bloque.
@@ -969,7 +978,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   synthesis: {
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.HealSelf, percent: 0.5 }],
+    effects: [{ kind: EffectKind.HealSelf, percent: 0.5, percentInWeather: SOLAR_HEAL }],
   },
   growth: {
     targeting: { kind: TargetingKind.Self },
@@ -2167,7 +2176,9 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "belly-drum": {
     // Cognobidon: sacrifie 50% PV max, maximise l'Attaque (+6). Échoue si PV ≤ 50% ou Atq déjà +6.
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.BellyDrum, hpCostFraction: 0.5 }],
+    effects: [
+      { kind: EffectKind.BellyDrum, hpCostFraction: 0.5, stats: [StatName.Attack], stages: 12 },
+    ],
   },
   yawn: {
     // Bâillement: la cible ennemie r1 devient somnolente ; elle garde une action puis s'endort en
@@ -5229,6 +5240,55 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.SpAttack,
         stages: -1,
         target: EffectTarget.Targets,
+      },
+    ],
+  },
+  // Lot 7b : soins et PV payés.
+  "shore-up": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.HealSelf,
+        percent: 0.5,
+        percentInWeather: { [Weather.Sandstorm]: 2 / 3 },
+      },
+    ],
+  },
+  purify: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.CureTargetStatus, healsUser: 0.5 }],
+    bypassAccuracy: true,
+  },
+  "sparkling-aria": {
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.CureTargetStatus, only: StatusType.Burned },
+    ],
+  },
+  "mind-blown": {
+    // Caboche-Kaboum : la moitié des PV max, touché ou raté ; Moiteur l'annule sans coût.
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Recoil, fraction: 0.5, ofMaxHp: true },
+    ],
+    stoppedByDamp: true,
+  },
+  "clangorous-soul": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.BellyDrum,
+        hpCostFraction: 0.33,
+        stats: [
+          StatName.Attack,
+          StatName.Defense,
+          StatName.SpAttack,
+          StatName.SpDefense,
+          StatName.Speed,
+        ],
+        stages: 1,
       },
     ],
   },

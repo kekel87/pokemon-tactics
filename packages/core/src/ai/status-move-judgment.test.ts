@@ -353,6 +353,38 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "shore-up",
+    at: CASTER_TILE,
+    worthIt: { caster: { currentHp: 150 } },
+    pointless: { "at full health": {} },
+  },
+  {
+    moveId: "purify",
+    at: ALLY_TILE,
+    worthIt: { ally: status(StatusType.Burned), caster: { currentHp: 150 } },
+    pointless: {
+      "for a healthy ally": { ally: {}, caster: { currentHp: 150 } },
+      "for an ally behind its Clone": { ally: { ...status(StatusType.Burned), substituteHp: 100 } },
+    },
+  },
+  {
+    moveId: "clangorous-soul",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "without the HP to pay": { caster: { currentHp: 120 } },
+      "with every stat at its peak": {
+        caster: stages({
+          [StatName.Attack]: 6,
+          [StatName.Defense]: 6,
+          [StatName.SpAttack]: 6,
+          [StatName.SpDefense]: 6,
+          [StatName.Speed]: 6,
+        }),
+      },
+    },
+  },
+  {
     moveId: "fairy-lock",
     at: CASTER_TILE,
     worthIt: {},

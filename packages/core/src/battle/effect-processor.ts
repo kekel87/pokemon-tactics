@@ -39,6 +39,7 @@ import { handleSwapAllyPositions } from "./handlers/grid-targeting/handle-swap-a
 import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
 import { handleBreakProtection } from "./handlers/handle-break-protection";
 import { handleBurnTargetItem } from "./handlers/handle-burn-target-item";
+import { handleCureTargetStatus } from "./handlers/handle-cure-target-status";
 import { handleCureTeamStatus } from "./handlers/handle-cure-team-status";
 import { handleDamage } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
@@ -161,6 +162,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.HealTarget, handleHealTarget);
   registry.register(EffectKind.CureTeamStatus, handleCureTeamStatus);
   registry.register(EffectKind.WakeTarget, handleWakeTarget);
+  registry.register(EffectKind.CureTargetStatus, handleCureTargetStatus);
   registry.register(EffectKind.HealByTargetStat, handleHealByTargetStat);
   registry.register(EffectKind.PostHealOverTime, handlePostHealOverTime);
   registry.register(EffectKind.PostWish, handlePostWish);
@@ -673,7 +675,9 @@ function filterShieldDustTargets(
   events: BattleEvent[],
 ): PokemonInstance[] {
   const strikesTargets = !("target" in effect) || effect.target !== EffectTarget.Self;
-  if (!strikesTargets || !isSecondaryEffect(effect, moveHasDamage)) {
+  // Aria de l'Écume cures them all the same when it strikes several (Showdown).
+  const reachesAll = effect.kind === EffectKind.CureTargetStatus && targets.length > 1;
+  if (!strikesTargets || reachesAll || !isSecondaryEffect(effect, moveHasDamage)) {
     return targets;
   }
   const filtered: PokemonInstance[] = [];

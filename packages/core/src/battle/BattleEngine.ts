@@ -1726,11 +1726,14 @@ export class BattleEngine {
     return stagesOf(victim) > stagesOf(target) || statusesOf(striker) > statusesOf(attacker);
   }
 
-  /** False for Tête de Roc and Garde Magik: the recoil of their own moves never hurts them. */
-  suffersMoveRecoil(attackerId: string): boolean {
+  /**
+   * False for Garde Magik, and for Tête de Roc unless the HP is a price (Métalaser, Caboche-Kaboum):
+   * the recoil of their own moves never hurts them.
+   */
+  suffersMoveRecoil(attackerId: string, isPaid: boolean): boolean {
     const attacker = this.state.pokemon.get(attackerId);
     const ability = attacker && this.abilityRegistry?.getForPokemon(attacker);
-    return ability?.blocksRecoil !== true && ability?.blocksIndirectDamage !== true;
+    return (isPaid || ability?.blocksRecoil !== true) && ability?.blocksIndirectDamage !== true;
   }
 
   /** False for Garde Magik: only a direct hit hurts it. */
@@ -3505,7 +3508,7 @@ export class BattleEngine {
       move.isExplosion === true || move.selfKo === true || move.selfKoOnConnect === true;
 
     let dampFizzled = false;
-    if (move.isExplosion === true) {
+    if (move.isExplosion === true || move.stoppedByDamp === true) {
       const dampHolder = findDampInTargets(targets);
       if (dampHolder) {
         dampFizzled = true;
@@ -3842,8 +3845,6 @@ export class BattleEngine {
       }
     }
 
-    this.emitPositionLinkedChecks(events);
-
     if (effectiveMove.targeting.kind === TargetingKind.Teleport) {
       this.teleportMoveCaster(pokemon, targetPosition, events);
     }
@@ -3857,6 +3858,9 @@ export class BattleEngine {
         events,
       );
     }
+
+    // Once everyone is where the move leaves them.
+    this.emitPositionLinkedChecks(events);
 
     this.applyChoiceLock(pokemon, moveId);
 
