@@ -12,8 +12,8 @@ import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { HAZARD_REMOVAL_RADIUS, maxLayersFor } from "../battle/entry-hazard-system";
 import { FacingZone, getFacingZone } from "../battle/facing-modifier";
 import {
-  activeHeldItemId,
   FIELD_GLOBAL_RADIUS,
+  isHeldItemSuppressed,
   isInFieldGlobalZone,
 } from "../battle/field-global-system";
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
@@ -411,6 +411,7 @@ function scoreUseMove(
       action,
       currentPokemon,
       enemies,
+      allies,
       move,
       moveRegistry,
       engine,
@@ -438,6 +439,7 @@ function scoreUseMove(
       currentPokemon,
       enemies,
       move,
+      moveRegistry,
       engine,
       weights,
       capabilities,
@@ -2533,8 +2535,17 @@ const RESHAPING_EFFECTS: ReadonlySet<EffectKind> = new Set([
 const RESHAPING_MIN_GAIN = 0.05;
 /** The gain stops counting there, so that a decent attack always comes first. */
 const RESHAPING_MAX_GAIN = 0.5;
-/** Conversion 2 draws its type: evenly spread draws stand for the average outcome. */
-const DRAWN_TYPE_SAMPLES = [0.05, 0.25, 0.45, 0.65, 0.85];
+const TYPE_COUNT = Object.values(PokemonType).length;
+
+/** Conversion 2 draws among fewer types than there are: one draw per type reaches them all. */
+function everyDrawnType<T extends { user: PokemonInstance }>(outcomeOf: (draw: number) => T): T[] {
+  const byType = new Map<PokemonType | undefined, T>();
+  for (let index = 0; index < TYPE_COUNT; index++) {
+    const outcome = outcomeOf((index + 0.5) / TYPE_COUNT);
+    byType.set(outcome.user.typeOverride?.[0], outcome);
+  }
+  return [...byType.values()];
+}
 
 /**
  * Détrempage, Conversion, Conversion 2, Copie-Type, Camouflage, Partage Garde, Partage Force, Astuce
@@ -2545,30 +2556,34 @@ function scoreReshaping(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
   move: MoveDefinition,
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
 ): number {
-  // Facile reads neither types nor damage: it can't tell a good cast from a bad one.
-  if (!capabilities.readsDamage) {
-    return 0;
-  }
   const aimed =
     move.targeting.kind === TargetingKind.Self ? undefined : findAt(enemies, action.targetPosition);
   if (move.targeting.kind !== TargetingKind.Self && aimed === undefined) {
     return -1;
   }
+  // Facile reads neither types nor damage: it can't tell a good cast from a bad one.
+  if (!capabilities.readsDamage) {
+    return 0;
+  }
   if (canSecureKoNow(caster, enemies, moveRegistry, engine, capabilities)) {
     return -1;
   }
 
-  const target = asKnown(aimed ?? caster, capabilities);
+  const target = aimed === undefined ? caster : asKnown(aimed, capabilities);
   const isDrawn = move.effects.some((effect) => effect.kind === EffectKind.ConvertResistType);
-  const outcomes = (isDrawn ? DRAWN_TYPE_SAMPLES : [0]).map((draw) =>
-    engine.outcomeOf(caster, aimed === undefined ? caster : target, move, () => draw),
-  );
+  const outcomes = isDrawn
+    ? everyDrawnType((draw) => engine.outcomeOf(caster, target, move, () => draw))
+    : [engine.outcomeOf(caster, target, move, () => 0)];
+  if (outcomes.some(({ user }) => engine.isLethalLanding(user, caster.position))) {
+    return -1;
+  }
   const ownTypes = engine.getPokemonTypes(caster.id);
   const alreadyResists =
     isDrawn &&
@@ -2586,12 +2601,13 @@ function scoreReshaping(
   const foes = (onlyChangesTarget && aimed !== undefined ? [aimed] : around).map((foe) =>
     asKnown(foe, capabilities),
   );
+  const bystanders = [...allies, ...enemies.map((enemy) => asKnown(enemy, capabilities))];
   let gain = 0;
   for (const foe of foes) {
-    const before = exchangeBetween(caster, foe, moveRegistry, engine);
+    const before = exchangeBetween(caster, foe, bystanders, moveRegistry, engine);
     for (const outcome of outcomes) {
       const foeAfter = foe.id === aimed?.id ? outcome.target : foe;
-      const after = exchangeBetween(outcome.user, foeAfter, moveRegistry, engine);
+      const after = exchangeBetween(outcome.user, foeAfter, bystanders, moveRegistry, engine);
       if (after.isFatal) {
         return -1;
       }
@@ -2678,6 +2694,7 @@ function scoreTransferStatus(
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
   move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
@@ -2694,10 +2711,12 @@ function scoreTransferStatus(
     return -1;
   }
   const cureAndStatus = 2 + 1;
+  const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
   return (
     expectedHitChance(caster, move.id, target, engine, capabilities) *
     weights.statChanges *
-    cureAndStatus
+    cureAndStatus *
+    opportunity
   );
 }
 
@@ -3706,26 +3725,41 @@ function isOnTiles(position: Position, tiles: Position[]): boolean {
   return tiles.some((tile) => tile.x === position.x && tile.y === position.y);
 }
 
-/** They cancel the poison of the swamp, or cure it at once. */
-const ITEMS_AGAINST_SWAMP: ReadonlySet<HeldItemId> = new Set([
-  HeldItemId.HeavyDutyBoots,
+const BERRIES_AGAINST_POISON: ReadonlySet<HeldItemId | undefined> = new Set([
   HeldItemId.PechaBerry,
   HeldItemId.LumBerry,
 ]);
 
+/** Its item cancels the poison of the swamp, or cures it at once, as far as the profile knows. */
+function holdsSwampRemedy(
+  pokemon: PokemonInstance,
+  destination: Position,
+  enemies: readonly PokemonInstance[],
+  state: BattleState,
+  capabilities: AiProfile["capabilities"],
+): boolean {
+  if (isHeldItemSuppressed(state, pokemon, destination)) {
+    return false;
+  }
+  return (
+    pokemon.heldItemId === HeldItemId.HeavyDutyBoots ||
+    (BERRIES_AGAINST_POISON.has(pokemon.heldItemId) &&
+      !enemies.some((enemy) => knownAbilityId(enemy, capabilities) === "unnerve"))
+  );
+}
+
 function dangerOf(
   terrain: TerrainType,
   pokemon: PokemonInstance,
-  state: BattleState,
+  hasRemedy: boolean,
   weights: AiProfile["scoringWeights"],
 ): number {
   if (terrain !== TerrainType.Swamp) {
     return DANGEROUS_TERRAIN_PENALTY;
   }
-  const heldItemId = activeHeldItemId(state, pokemon);
   const isSpared =
+    hasRemedy ||
     pokemon.statusEffects.some((status) => isMajorStatus(status.type)) ||
-    (heldItemId !== undefined && ITEMS_AGAINST_SWAMP.has(heldItemId)) ||
     isAtEaseWith(StatusType.Poisoned, effectiveAbilityId(pokemon));
   return isSpared ? 0 : SWAMP_PENALTY_IN_STEPS * weights.positioning;
 }
@@ -3769,7 +3803,12 @@ function scoreMove(
       isFlying,
     )
   ) {
-    score -= dangerOf(destinationTile.terrain, currentPokemon, state, weights);
+    score -= dangerOf(
+      destinationTile.terrain,
+      currentPokemon,
+      holdsSwampRemedy(currentPokemon, destination, enemies, state, profile.capabilities),
+      weights,
+    );
   }
 
   const attackBonus = evaluateAttacksFromPosition(

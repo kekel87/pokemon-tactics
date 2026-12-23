@@ -10,7 +10,7 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Elle retarde un adversaire avec À la Queue quand un allié proche peut alors jouer avant lui.
 - Elle remplace un bon talent adverse avec Ten-Danse, ou donne Maladresse à un porteur d'objet.
 - Elle laisse un Clone avec Queulonage à un allié déjà renforcé, si elle-même n'a rien à frapper.
-- Elle ne relance plus Ten-Danse ou Conversion 2 en boucle pour rien (sauf Conversion 2 en Facile).
+- Elle ne relance plus Ten-Danse ou Conversion 2 en boucle pour rien.
 - Elle ne contourne plus le marais avec Grosses Bottes, Baie Pêcha, Baie Prine, Soin Poison, Rage Poison, Garde Magik, Cran,
   Pied Véloce ou Écaille Spéciale.
 - Ces capacités restent rares : une bonne attaque passe devant.
@@ -23,8 +23,15 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Jamais jouée si un K.O. est possible tout de suite, ni si l'adversaire peut mettre l'IA K.O. juste après.
 - Refaire ou défaire l'effet ne rapporte rien dans le même calcul : pas de boucle Astuce Force.
 - L'objet et le talent adverses pas encore révélés sont retirés du calcul, sauf en Difficile. Sans talent connu, Ten-Danse
-  n'est pas jouée.
-- Facile n'estime pas les dégâts : les neuf capacités de type, de stats et Copie y valent toujours 0, donc jouées au hasard.
+  n'est pas jouée. Même règle pour les adversaires voisins (Garde Amie, Ciel Gris).
+- Les attaques sans effet ne comptent pas : absorbées par un talent connu, ou Dévorêve sur une cible éveillée. Un Abri ou un
+  Vol en cours est ignoré, il sera fini au tour suivant.
+- Jamais jouée si le nouveau type rend mortelle la case du lanceur (eau profonde, lave, obstacle).
+- Conversion 2 est jugée sur la moyenne de tous les types qu'elle peut tirer.
+- Échange Psy vaut aussi 40 % de sa note si une attaque est à portée.
+- Marais : l'objet ne compte pas sous une Zone Magique posée sur la case visée, ni les baies face à une Tension connue.
+- Facile n'estime pas les dégâts : les neuf capacités de type, de stats et Copie y valent 0, moins que finir son tour. En
+  pratique elle ne les joue pas (0 fois sur 2000 choix pour quatre d'entre elles).
 
 ## Vérification
 

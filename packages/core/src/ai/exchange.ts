@@ -22,9 +22,19 @@ function bestBlow(
     ) {
       continue;
     }
-    best = Math.max(best, engine.estimateDamage(attacker.id, moveId, defender.id)?.likely ?? 0);
+    const blow = engine.estimateDamage(attacker.id, moveId, defender.id)?.likely ?? 0;
+    // Everything the reader may not know is already hidden from the defender.
+    if (blow > best && !engine.isMoveWastedOn(attacker.id, moveId, defender.id, true)) {
+      best = blow;
+    }
   }
   return Math.min(best, defender.currentHp);
+}
+
+/** Abri, Vol and the like are over by the next turn: they say nothing of the blows to come. */
+function withoutShelter(mon: PokemonInstance): PokemonInstance {
+  const { semiInvulnerableState, ...rest } = mon;
+  return { ...rest, activeDefense: null };
 }
 
 export interface Exchange {
@@ -34,14 +44,18 @@ export interface Exchange {
   isFatal: boolean;
 }
 
-/** One blow each way between two mons, read as the two instances given and not as the board has them. */
+/**
+ * One blow each way between two mons, read as the instances given and not as the board has them. The
+ * same goes for `bystanders`, everyone else whose ability weighs on the fight.
+ */
 export function exchangeBetween(
   caster: PokemonInstance,
   foe: PokemonInstance,
+  bystanders: readonly PokemonInstance[],
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
 ): Exchange {
-  return engine.withMonsAs([caster, foe], () => {
+  return engine.withMonsAs([...bystanders, caster, foe].map(withoutShelter), () => {
     const dealt = bestBlow(caster, foe, moveRegistry, engine);
     const taken = bestBlow(foe, caster, moveRegistry, engine);
     return {
