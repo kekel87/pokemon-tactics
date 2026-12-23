@@ -340,6 +340,10 @@ Aucune dépendance nouvelle.
 
 Le plan 312 compte les capacités des espèces jouables. **27 capacités n'ont qu'une forme pour porteur** : elles n'y sont pas, sauf Furie Dimension qu'il renvoie ici. 24 se codent avec leur forme, 3 attendent un sprite. Portées proposées selon le précédent le plus proche ; puissance et précision de la référence.
 
+**Codé le 23/12** : tout le tableau ci-dessous, sauf Gladius Maximus et Aegis Maxima (E3) et les trois qui attendent un sprite ; dans le tableau des talents, tout sauf Synergie et Rassemblement.
+
+**Écarts avec les jeux récents** : la puissance suit la référence du projet (Champions d'abord), donc Cortège Funèbre à 65 et Lune Rouge à 130, là où Showdown donne 60 et 140 pour la 9G.
+
 | Capacité | Porteur | Forme proposée et effet |
 |---|---|---|
 | Cœur de Rancœur (`bitter-malice`) | Zoroark de Hisui | cible unique 1-3 ; Attaque -1 |
@@ -416,61 +420,21 @@ Noms, talents, statistiques, capacités, sexe, évolution et texte Showdown vien
 2. **Cas particuliers.** Sans portrait chez PMDCollab : ne rien faire, l'empaquetage prend celui de l'espèce. Banshitrouye Mini et Maxi : même `number`, pas de `form`.
 3. **Talents et capacités manquants** (dernière colonne, règles en section 4), avec leurs tests. Un talent non codé fait échouer le test de l'étape 6 : le coder avant d'ajouter la forme.
 4. **Roster.** Une ligne `{ id }` dans `playable-pokemon.ts`, juste après l'espèce, puis `pnpm data:update:skip-fetch` (les fichiers de noms ne portent que le roster) et remettre l'ancien `fetchedAt` de `champions-status.json`.
-5. **Empaqueter une fois par groupe** : `pnpm pack-sprites`, puis `./node_modules/.bin/biome format --write packages/app/public/assets/sprites/sprites-manifest.json` (le script l'écrit sur une ligne). Critère : seuls les `sprites-gen-<n>.bin` des espèces touchées changent.
-6. **Contrôles.** Le compte de `BattleEngine.integration.test.ts` monte d'autant de formes ; `roster-forms.test.ts` (noms, types, statistiques, talents, au moins quatre capacités) et `roster-sprites.test.ts` (animations clés, portrait, cri) parcourent le roster seuls ; une animation que PMDCollab n'a pas se liste dans `MISSING_ANIMATIONS` (aujourd'hui Shoot pour Darumarond de Galar et Mistigrix Femelle) ; `slot-state.test.ts` si une dernière évolution s'ajoute.
+5. **Empaqueter une fois par groupe** : `pnpm extract-item-icons` si des icônes manquent, puis `pnpm pack-sprites`, puis `./node_modules/.bin/biome format --write packages/app/public/assets/sprites/sprites-manifest.json` (le script l'écrit sur une ligne). Critère : seuls les `sprites-gen-<n>.bin` des espèces touchées changent. `pack-sprites` empaquette tout `assets-src/sprites/pokemon` : un dossier extrait pour une forme pas encore au roster tombe dans `sprites-base.bin`, l'écarter avant.
+6. **Contrôles.** Le compte de `BattleEngine.integration.test.ts` monte d'autant de formes ; `roster-forms.test.ts` (noms, types, statistiques, talents, au moins quatre capacités) et `roster-sprites.test.ts` (animations clés, portrait, cri) parcourent le roster seuls ; une animation que PMDCollab n'a pas se liste dans `MISSING_ANIMATIONS` (aujourd'hui Shoot pour Darumarond de Galar, Hoopa Déchaîné, Mistigrix Femelle et Sulfura de Galar) ; `slot-state.test.ts` si une dernière évolution s'ajoute.
 7. **Vérifier en jeu** une forme par groupe : recherche dans le sélecteur, rechargement, combat.
 
 
 
 **Option.** Le tirage au hasard de l'appli ne prend que les espèces qui ont un build tout prêt (1G) : une forme n'y entre qu'avec le sien.
 
-#### E1 : 27 formes restantes, chacune attend un talent ou une capacité
+#### E1 : terminé le 23/12
 
-Jouables depuis le 23/12 : les 28 sans rien à coder (Alola 8, Galar 9, Hisui 7, Paldea 4), plus Feunard d'Alola.
+Les 56 formes régionales sont jouables : 29 sans rien à coder, puis Alola 9, Galar 9, Hisui 9 avec les talents et capacités de la section 4. Paldea n'attendait rien.
 
-| Forme | `number` / `form` | À coder |
-|---|---|---|
-| Raichu d'Alola (`raichu-alola`) | 0026 / 0001 | talent Surf Caudal |
-| Taupiqueur d'Alola (`diglett-alola`) | 0050 / 0001 | talent Mèche Rebelle |
-| Triopikeur d'Alola (`dugtrio-alola`) | 0051 / 0001 | talent Mèche Rebelle |
-| Racaillou d'Alola (`geodude-alola`) | 0074 / 0001 | talent Peau Électrique |
-| Gravalanch d'Alola (`graveler-alola`) | 0075 / 0001 | talent Peau Électrique |
-| Grolem d'Alola (`golem-alola`) | 0076 / 0001 | talent Peau Électrique |
-| Ponyta de Galar (`ponyta-galar`) | 0077 / 0001 | talent Voile Pastel |
-| Galopa de Galar (`rapidash-galar`) | 0078 / 0001 | talent Voile Pastel |
-| Flagadoss de Galar (`slowbro-galar`) | 0080 / 0001 | talent Tir Vif, Kokiyarme |
-| Tadmorv d'Alola (`grimer-alola`) | 0088 / 0001 | talent Osmose |
-| Grotadmorv d'Alola (`muk-alola`) | 0089 / 0001 | talent Osmose |
-| Électrode de Hisui (`electrode-hisui`) | 0101 / 0001 | Herblast |
-| Ossatueur d'Alola (`marowak-alola`) | 0105 / 0001 | Os Ombre |
-| Smogogo de Galar (`weezing-galar`) | 0110 / 0001 | Vapeur Féérique |
-| Artikodin de Galar (`articuno-galar`) | 0144 / 0001 | Regard Glaçant |
-| Électhor de Galar (`zapdos-galar`) | 0145 / 0001 | Coup Fulgurant |
-| Sulfura de Galar (`moltres-galar`) | 0146 / 0001 | Fureur Ardente |
-| Typhlosion de Hisui (`typhlosion-hisui`) | 0157 / 0001 | Cortège Funèbre |
-| Roigada de Galar (`slowking-galar`) | 0199 / 0001 | talent Breuvage Suspect, Sort Sinistre |
-| Clamiral de Hisui (`samurott-hisui`) | 0503 / 0001 | Vagues à Lames |
-| Fragilady de Hisui (`lilligant-hisui`) | 0549 / 0001 | Danse Victoire |
-| Darumacho de Galar (`darmanitan-galar`) | 0555 / 0002 | talent Entêtement |
-| Zoroark de Hisui (`zoroark-hisui`) | 0571 / 0001 | Cœur de Rancœur |
-| Gueriaigle de Hisui (`braviary-hisui`) | 0628 / 0001 | Ailes Psycho |
-| Muplodocus de Hisui (`goodra-hisui`) | 0706 / 0001 | Mur Fumigène |
-| Séracrawl de Hisui (`avalugg-hisui`) | 0713 / 0001 | Bise Glaciaire |
-| Archéduc de Hisui (`decidueye-hisui`) | 0724 / 0001 | Triple Flèche |
+#### E2 : terminé le 23/12, sauf Zygarde 10 %
 
-#### E2 : 7 formes restantes, chacune attend un talent ou une capacité
-
-Jouables depuis le 23/12 : les 30 sans rien à coder, plus Motisma Lavage. Mordudor y est par sa Forme Marche seule. Zygarde 10 % attend Rassemblement (E4), les 6 autres sont à coder ici.
-
-| Forme | `number` / `form` | À coder |
-|---|---|---|
-| Kyurem Noir (`kyurem-black`) | 0646 / 0001 | Éclair Gelé |
-| Kyurem Blanc (`kyurem-white`) | 0646 / 0002 | Feu Glacé |
-| Floette Fleur Éternelle (`floette-eternal`) | 0670 / 0005 | Lumière du Néant |
-| Zygarde Forme 10 % (`zygarde-10`) | 0718 / 0001 | talent Rassemblement (E4, absent du sélecteur d'ici là) |
-| Hoopa Déchaîné (`hoopa-unbound`) | 0720 / 0001 | Furie Dimension |
-| Shifours Style Mille Poings (`urshifu-rapid-strike`) | 0892 / 0001 | Torrent de Coups |
-| Ursaking Lune Vermeille (`ursaluna-bloodmoon`) | 0901 / 0001 | talent Œil Révélateur, Lune Rouge |
+31 formes sans rien à coder, puis les deux Kyurem, Floette Fleur Éternelle, Hoopa Déchaîné, Shifours Mille Poings et Ursaking Lune Vermeille. Mordudor y est par sa Forme Marche seule. Zygarde Forme 10 % (`zygarde-10`, 0718 / 0001) attend Rassemblement (E4), absent du sélecteur d'ici là.
 
 ### Conflits prévisibles avec le plan 312
 
@@ -504,6 +468,20 @@ Jouables depuis le 23/12 : les 30 sans rien à coder, plus Motisma Lavage. Mordu
 | 10. Zygarde : quel talent ? | Aura Inversée ou Rassemblement au choix | Les deux existent dans les jeux |
 | 11. Keldeo Aspect Décidé, Xerneas Paisible, Magearna Couleur du Passé ? | Une seule apparence | Rien ne change au combat |
 | 12. Shaymin Céleste redevient-il Terrestre s'il gèle ? | Non, la forme choisie reste | Le gel est rare et la perte de type serait mal lue. Écart assumé avec les jeux |
+| 13. Surf Caudal : où agit-il ? | Sur une case de Champ Électrifié, même en l'air | Le champ est local, et les jeux ne demandent pas d'être au sol |
+| 14. Osmose : quel allié ? | Un allié K.O. à 2 cases ou moins, avec le talent qu'il a au moment de tomber | Rayon habituel des talents d'équipe |
+| 15. Voile Pastel ? | 2 cases ; un allié empoisonné guérit dès qu'il y entre | Pas d'arrivée au combat ici |
+| 16. Breuvage Suspect ? | 2 cases, au début du combat seulement | Règle des jeux : presque sans effet ici |
+| 17. Tir Vif ? | 30 % de moitié moins de CT à la fin d'un tour où le porteur attaque, sans cumul avec Vive Griffe | Même équivalent que Vive Griffe |
+| 18. Kokiyarme à égalité ? | Spéciale | Les jeux tirent au sort : l'aperçu ne pourrait pas le dire |
+| 19. Sort Sinistre ? | Cône 1-3, retard entier de Dépit, passe le Clone | Capacité sonore ; les jeux retirent 3 PP contre 4 |
+| 20. Vapeur Féérique et Fureur Ardente ? | Zones de 1 et 2 cases autour du lanceur, alliés compris | Comme les autres zones |
+| 21. Vagues à Lames ? | Lame ; des Picots sous chaque cible touchée | Portée des autres capacités tranchantes |
+| 22. Herblast ? | Ligne de 5, coût payé une seule fois et seulement si un coup blesse | Règle des jeux |
+| 23. Éclair Gelé et Feu Glacé ? | Cible unique 1-4 | Précédent des capacités à charge |
+| 24. Lumière du Néant ? | Ligne de 5 | Précédent des rayons |
+| 25. Lune Rouge ? | Explosion de rayon 1 à 2-4 cases ; scellée le tour suivant, même si elle a raté | Règle des jeux |
+| 26. Œil Révélateur ? | Ignore les crans d'Esquive, à la hausse comme à la baisse ; hautes herbes et météo comptent encore | Les jeux n'ignorent que les crans |
 
 ## 7. Recette : 8 scénarios
 
@@ -520,6 +498,7 @@ Jouables depuis le 23/12 : les 30 sans rien à coder, plus Motisma Lavage. Mordu
 
 - Les règles viennent de Showdown. La remise à la forme de départ après un K.O. (règle 4) est un choix du projet, à relire pour Superdofin.
 - Les icônes des 7 objets nouveaux n'ont pas été cherchées.
+- Les 33 formes d'E1 et E2 finies le 23/12 n'ont pas été regardées en jeu.
 - **Clause d'espèce** (`decision-184`) : appliquée dans le sélecteur le 23/12, par famille entière comme `validateTeamSet` et le tirage au hasard : Pikachu grise aussi Raichu. Les jeux, eux, ne refusent que le même numéro. Le combat reste lançable avec un doublon ancien.
 - **Cris** : le paquet de sons n'a que les cris des 1G et 2G. Les 727 espèces des 3G à 9G, et donc leurs formes, sont muettes tant que `pnpm build-audio` n'est pas relancé.
 - La lisibilité des sprites en jeu : seule leur présence est vérifiée. Morpeko Affamé n'a ni Attack, ni Shoot, ni Charge ; le repli d'animation est à contrôler.
