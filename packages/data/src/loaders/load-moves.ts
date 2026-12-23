@@ -11,6 +11,8 @@ interface BaseMoveData {
   pp: number;
   bypassAccuracy?: boolean;
   hitsWholeField?: boolean;
+  /** Crit stages the move adds: one less than on the reference's scale. */
+  critRatio?: number;
   ignoresHeight?: boolean;
   flags?: MoveFlags;
 }
@@ -85,6 +87,7 @@ export function loadMovesFromReference(
       pp: ref.pp,
       ...(ref.accuracy === null ? { bypassAccuracy: true } : {}),
       ...(WHOLE_FIELD_TARGETS.has(ref.target) ? { hitsWholeField: true } : {}),
+      ...(ref.critRatio > 1 ? { critRatio: ref.critRatio - 1 } : {}),
       ...(flags ? { flags } : {}),
     });
   }

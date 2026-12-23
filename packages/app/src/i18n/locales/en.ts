@@ -860,6 +860,7 @@ const en: Translations = {
   "moveTooltip.tag.focusEnergy": "☆ Raises critical-hit rate (+2)",
   "moveTooltip.tag.laserFocus": "☆ Next hit: guaranteed critical",
   "moveTooltip.tag.dragonCheer": "☆ Ally: crit rate up (×2 if Dragon)",
+  "moveTooltip.tag.highCrit": "☆ High critical-hit rate",
   "moveTooltip.tag.alwaysCrit": "☆ Always a critical hit",
   "moveTooltip.tag.ignoresDefensiveStages": "⚔ Ignores the target's defense boosts",
   "moveTooltip.tag.cannotKo": "🛡 Never knocks out (leaves 1 HP)",
