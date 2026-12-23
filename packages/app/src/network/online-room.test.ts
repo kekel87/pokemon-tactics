@@ -2,6 +2,7 @@ import type { Room, RoomView } from "@pokemon-tactic/network";
 import { RoomRole } from "@pokemon-tactic/network";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryStub, type TelemetryStub } from "../testing/telemetry-stub";
+import "./online-room";
 
 vi.mock("../i18n", () => ({ getLanguage: () => "fr", t: (key: string) => key }));
 
