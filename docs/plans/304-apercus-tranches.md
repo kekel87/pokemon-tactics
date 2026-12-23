@@ -15,7 +15,10 @@ Statut : codé, recette à faire. Branche `apercus-tranches`, partie de `regles-
 
 - Le moteur refuse aussi un repli mortel (en ligne, un client modifié ne peut pas l'imposer) : le lanceur reste sur place.
 - L'avertissement suit la case d'arrivée. Une chute ou un choc mortel en bout de ruée n'est pas annoncé.
-- L'IA ne joue plus une ruée qui la laisse sur une case mortelle, même pour un K.O.
+- L'IA ne joue plus une ruée qui la laisse sur une case mortelle, même pour un K.O. ni quand elle pourrait encore en
+  ressortir en marchant. Une capacité appelée (Photocopie, Mimique, Métronome) vise ailleurs si elle peut.
+- Le K.O. n'arrive qu'à la fin du tour : l'avertissement le dit, un Pokémon qui n'a pas bougé peut encore ressortir.
+- Grosses Bottes : la ruée n'annonce rien, son porteur survit. Un repli sur la lave lui reste refusé.
 - La consigne s'affiche même si l'aperçu des dégâts est désactivé ; l'étiquette « K.O. » suit ce réglage.
 
 ## Vérification

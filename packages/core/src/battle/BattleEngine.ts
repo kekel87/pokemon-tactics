@@ -936,10 +936,11 @@ export class BattleEngine {
   ): { struck: Position | null; isFatal: boolean } | null {
     const pokemon = this.state.pokemon.get(pokemonId);
     const move = this.moveRegistry.get(moveId);
-    if (!pokemon || !move) {
+    if (!pokemon || !move || this.isWindingUp(pokemonId, moveId)) {
       return null;
     }
-    const { targeting } = this.resolveEffectiveMove(pokemon, move);
+    const effectiveMove = this.resolveEffectiveMove(pokemon, move);
+    const { targeting } = effectiveMove;
     if (targeting.kind !== TargetingKind.Dash) {
       return null;
     }
@@ -952,8 +953,28 @@ export class BattleEngine {
       (this.state.pokemon.get(occupantId)?.currentHp ?? 0) > 0;
     return {
       struck: isStruck && last !== undefined ? last : null,
-      isFatal: destination !== null && this.isLethalLanding(pokemon, destination),
+      isFatal:
+        destination !== null &&
+        this.isLethalLanding(this.asItWillStrike(pokemon, effectiveMove), destination) &&
+        !this.isSparedByItsItem(pokemon, destination),
     };
+  }
+
+  /** Protéen gives its holder the type of the move before it strikes. */
+  private asItWillStrike(pokemon: PokemonInstance, move: MoveDefinition): PokemonInstance {
+    if (!this.isAboutToAdoptMoveType(pokemon)) {
+      return pokemon;
+    }
+    const striker = { ...pokemon };
+    applyTypeOverride(striker, [move.type], TypeChangeReason.Ability);
+    return striker;
+  }
+
+  /** Grosses Bottes: the ground a dash ends on, which only hurts at the end of the turn, does nothing. */
+  private isSparedByItsItem(pokemon: PokemonInstance, position: Position): boolean {
+    const terrain = this.grid.getTile(position)?.terrain;
+    const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
+    return terrain !== undefined && item?.onTerrainTick?.({ pokemon, terrain }).blocked === true;
   }
 
   /** The tiles a mon may fall back to after Demi-Tour and the like: never one where it would faint. */
@@ -963,10 +984,12 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return [];
     }
-    const { targeting } = this.resolveEffectiveMove(pokemon, move);
+    const effectiveMove = this.resolveEffectiveMove(pokemon, move);
+    const { targeting } = effectiveMove;
+    const striker = this.asItWillStrike(pokemon, effectiveMove);
     return targeting.kind === TargetingKind.HitAndRun
       ? enumerateHitAndRunRetreatTiles(pokemon.position, targeting.retreatRange, this.grid).filter(
-          (tile) => !this.isLethalLanding(pokemon, tile),
+          (tile) => !this.isLethalLanding(striker, tile),
         )
       : [];
   }
@@ -983,7 +1006,11 @@ export class BattleEngine {
       return false;
     }
     const move = this.resolveEffectiveMove(attacker, rawMove);
-    if (!move.effects.some((effect) => effect.kind === EffectKind.FinalGambit)) {
+    if (
+      !move.effects.some((effect) => effect.kind === EffectKind.FinalGambit) ||
+      isShieldedFrom(attacker, defender, move, defender.position) ||
+      this.isOutOfReach(attacker, defender, move)
+    ) {
       return false;
     }
     const effectiveness = moveEffectiveness(

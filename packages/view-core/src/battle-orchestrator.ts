@@ -1741,6 +1741,7 @@ export class BattleOrchestrator {
         this.previewDirection = null;
         this.previewTiles = [];
         this.board.clearPreview();
+        this.chrome.updateInstruction("aimDirection");
         return;
       }
       const direction = directionFromTo(active.position, tile);
