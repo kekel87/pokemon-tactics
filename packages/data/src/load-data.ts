@@ -122,6 +122,8 @@ export function loadData(): GameData {
       ...(merged.dynamicPower ? { dynamicPower: merged.dynamicPower } : {}),
       ...(merged.ignoresBurnAttackDrop ? { ignoresBurnAttackDrop: true } : {}),
       ...(merged.attackStatSource ? { attackStatSource: merged.attackStatSource } : {}),
+      ...(merged.ignoresAbilities ? { ignoresAbilities: true } : {}),
+      ...(merged.physicalIfStronger ? { physicalIfStronger: true } : {}),
       ...(merged.hitsPhysicalDefense ? { hitsPhysicalDefense: true } : {}),
       ...(merged.typeEffectivenessOverride
         ? { typeEffectivenessOverride: merged.typeEffectivenessOverride }

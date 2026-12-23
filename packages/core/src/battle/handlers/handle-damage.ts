@@ -212,7 +212,12 @@ function dealSingleHit(
 
   // Brise Moule ignores the target's breakable abilities (Fermeté survival + breakable reactive
   // visuals like Isograisse). Non-breakable reactives (Statik, Corps Ardent) still resolve.
-  const targetAbility = resolveDefensiveAbility(context.abilityRegistry, target, context.attacker);
+  const targetAbility = resolveDefensiveAbility(
+    context.abilityRegistry,
+    target,
+    context.attacker,
+    context.move,
+  );
   let sturdyTriggered = false;
   if (
     targetAbility?.id === "sturdy" &&

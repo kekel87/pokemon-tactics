@@ -964,6 +964,8 @@ const fr: Translations = {
   "moveTooltip.tag.curesTarget": "🌿 Guérit la cible · si oui, rend la moitié des PV au lanceur",
   "moveTooltip.tag.healsMoreInSand": "🏜️ Rend 2/3 des PV sous une tempête de sable",
   "moveTooltip.tag.stoppedByDamp": "💧 Annulée par Moiteur, sans rien coûter",
+  "moveTooltip.tag.ignoresAbilities": "🎯 Ignore le talent de la cible",
+  "moveTooltip.tag.physicalIfStronger": "⚖️ Physique si l'Attaque dépasse l'Atq. Spé.",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",

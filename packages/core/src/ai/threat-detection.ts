@@ -464,7 +464,11 @@ export function survivesLethalHit(
   if (item === "sitrus-berry" && target.consumedItemId !== "sitrus-berry") {
     return true;
   }
-  return holdsFromFullHp && knownAbilityId(target, capabilities) === "sturdy";
+  return (
+    holdsFromFullHp &&
+    move?.ignoresAbilities !== true &&
+    knownAbilityId(target, capabilities) === "sturdy"
+  );
 }
 
 /**

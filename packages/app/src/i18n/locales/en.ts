@@ -959,6 +959,8 @@ const en: Translations = {
   "moveTooltip.tag.curesTarget": "🌿 Cures the target · if so, the user regains half its HP",
   "moveTooltip.tag.healsMoreInSand": "🏜️ Restores 2/3 of HP in a sandstorm",
   "moveTooltip.tag.stoppedByDamp": "💧 Cancelled by Damp, at no cost",
+  "moveTooltip.tag.ignoresAbilities": "🎯 Ignores the target's Ability",
+  "moveTooltip.tag.physicalIfStronger": "⚖️ Physical if Attack is above Sp. Atk",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",
