@@ -956,7 +956,7 @@ Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)*
 
 `PokemonSprite.setChargingIndicator(active: boolean)` — symbole ⚡ affiché au-dessus du sprite de T1 à T2. Retiré en T2 juste avant l'attaque.
 
-`isChargeT1(move, pokemon)` helper renderer : retourne `true` si `pokemon.chargingMove === move.id` ET le move n'est pas skippé (`!move.sunSkipsCharge || weather !== Sun`).
+`isChargeT1(move, pokemon)` helper renderer : retourne `true` si `pokemon.chargingMove === move.id` ET le move n'est pas skippé (`move.chargeSkippedIn !== weather`).
 
 ### InfoPanel et MoveTooltip
 

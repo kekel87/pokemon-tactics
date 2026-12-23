@@ -97,7 +97,7 @@ export function loadData(): GameData {
       ...(merged.weatherSetter ? { weatherSetter: merged.weatherSetter } : {}),
       ...(merged.weatherBoostedType ? { weatherBoostedType: true } : {}),
       ...(merged.twoTurnCharge ? { twoTurnCharge: true } : {}),
-      ...(merged.sunSkipsCharge ? { sunSkipsCharge: true } : {}),
+      ...(merged.chargeSkippedIn ? { chargeSkippedIn: merged.chargeSkippedIn } : {}),
       ...(merged.semiInvulnerableState
         ? { semiInvulnerableState: merged.semiInvulnerableState }
         : {}),
@@ -142,6 +142,10 @@ export function loadData(): GameData {
       ...(merged.fieldTerrainBoostedType ? { fieldTerrainBoostedType: true } : {}),
       ...(merged.naturePowerMorph ? { naturePowerMorph: true } : {}),
       ...(merged.callMove ? { callMove: merged.callMove } : {}),
+      ...(merged.superEffectiveMultiplier
+        ? { superEffectiveMultiplier: merged.superEffectiveMultiplier }
+        : {}),
+      ...(merged.sheerForceBoost ? { sheerForceBoost: true } : {}),
       ...(merged.knockOffBoost ? { knockOffBoost: true } : {}),
       ...(merged.typeFromUser ? { typeFromUser: true } : {}),
       ...(merged.typeFromHeldItem ? { typeFromHeldItem: merged.typeFromHeldItem } : {}),

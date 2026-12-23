@@ -19,6 +19,8 @@ export type Effect =
       escalatingHitPower?: number[];
       /** Multi-hit driven by the user's team: one hit per healthy ally, power from each ally's base Attack (beat-up). */
       teamBeatUp?: boolean;
+      /** Chance (0-100) that the move strikes with twice its power (fickle-beam). */
+      doublePowerChance?: number;
       /** Only deal damage when the predicate holds (pollen-puff: target_is_enemy). */
       appliesIf?: ConditionKind;
     }
