@@ -67,7 +67,9 @@ const FR = {
   "site.pokemon-mansion": "Explorer le Manoir",
   "site.elite-four": "Ligue Pokémon",
   "site.next": "Plus loin, un autre dresseur t'attend.",
+  "site.nextGroup": "Plus loin, d'autres dresseurs t'attendent.",
   "site.fight": "L'affronter",
+  "site.fightGroup": "Les affronter",
   "site.leave": "Sortir",
   "reward.cut": "Le Capitaine, remis de son mal de mer, te donne la CS Coupe !",
   "reward.silphScope": "Giovanni s'enfuit en laissant le Scope Sylphe. Tu le ramasses !",
@@ -155,6 +157,7 @@ const FR = {
   "leader.lance.won": "Tu m'as battu… Mais un dernier défi t'attend : le Maître de la Ligue.",
   "trainer.spotted": "{trainer} t'a repéré !",
   "trainer.challenge": "{trainer} veut se battre !",
+  "trainer.joins": "{trainer} se joint au combat !",
   "trainer.rematch": "{trainer} veut sa revanche, avec des Pokémon bien plus forts !",
   "wild.sighted": "Pokémon sauvage en vue : {pokemon}. Rien ne t'oblige à combattre.",
   "wild.fight": "Combattre",
@@ -331,7 +334,9 @@ const EN: Partial<Record<StoryKey, string>> = {
   "site.pokemon-mansion": "Explore the Mansion",
   "site.elite-four": "Pokémon League",
   "site.next": "Further in, another trainer is waiting.",
+  "site.nextGroup": "Further in, more trainers are waiting.",
   "site.fight": "Face them",
+  "site.fightGroup": "Face them all",
   "site.leave": "Leave",
   "reward.cut": "The Captain, over his seasickness, gives you HM Cut!",
   "reward.silphScope": "Giovanni flees, leaving the Silph Scope behind. You pick it up!",
@@ -412,6 +417,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "leader.lance.won": "You beat me… But one last challenge awaits: the League Champion.",
   "trainer.spotted": "{trainer} spotted you!",
   "trainer.challenge": "{trainer} wants to battle!",
+  "trainer.joins": "{trainer} joins the battle!",
   "trainer.rematch": "{trainer} has trained since your last battle. Rematch!",
   "wild.sighted": "Wild Pokémon in sight: {pokemon}. You don't have to battle.",
   "wild.fight": "Fight",
@@ -531,6 +537,17 @@ const EN: Partial<Record<StoryKey, string>> = {
 };
 
 const ES: Partial<Record<StoryKey, string>> = {
+  "site.next": "Más adelante te espera otro entrenador.",
+  "site.nextGroup": "Más adelante te esperan más entrenadores.",
+  "site.fight": "Aceptar el combate",
+  "site.fightGroup": "Luchar contra todos",
+  "site.leave": "Salir",
+  "trainer.spotted": "¡{trainer} te ha visto!",
+  "trainer.challenge": "¡{trainer} quiere luchar!",
+  "trainer.joins": "¡{trainer} se une al combate!",
+  "trainer.rematch": "¡{trainer} quiere la revancha, con Pokémon mucho más fuertes!",
+  "menu.challenge": "Desafiar a {trainer}",
+  "menu.rematch": "Revancha: {trainer}",
   "oak.hello": "¡Hola! ¡Bienvenido al mundo de los Pokémon!",
   "oak.me": "Me llamo Oak. La gente me llama el Profesor Pokémon.",
   "oak.askName": "Pero antes dime… ¿cómo te llamas?",
@@ -592,6 +609,11 @@ export function story(key: StoryKey, params: Record<string, string | number> = {
     const value = params[name];
     return value === undefined ? match : format(value);
   });
+}
+
+/** « Gamin Ben, Scout Colton et Fillette Janice », selon la langue. */
+export function nameList(names: readonly string[]): string {
+  return new Intl.ListFormat(getLanguage(), { type: "conjunction" }).format(names);
 }
 
 function isStoryKey(key: string): key is StoryKey {

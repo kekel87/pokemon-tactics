@@ -3,10 +3,27 @@ import {
   type MapDefinition,
   type MapFormat,
   type Position,
+  type TeamSelection,
 } from "@pokemon-tactic/core";
 
 /** Cases entre les fronts des deux camps en Aventure (plan 255 : 6 à 8). */
 const ADVENTURE_FRONT_GAP = 7;
+
+/**
+ * Le format d'un combat d'Aventure : deux camps rapprochés, et de la place pour chaque unité. Un combat
+ * groupé (plan 313) aligne jusqu'à quatre Pokémon et quatre dresseurs, plus que les formats des cartes.
+ */
+export function adventureFormat(
+  format: MapFormat,
+  map: MapDefinition,
+  teams: readonly TeamSelection[],
+): MapFormat {
+  const maxPokemonPerTeam = Math.max(
+    format.maxPokemonPerTeam,
+    ...teams.map((team) => team.pokemonDefinitionIds.length),
+  );
+  return closeSpawnZones({ ...format, maxPokemonPerTeam }, map);
+}
 
 /**
  * Rapproche les deux zones de départ d'un combat d'Aventure : chacune glisse vers l'autre sur l'axe

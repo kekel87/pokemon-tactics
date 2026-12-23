@@ -150,6 +150,7 @@ export type {
   BattleOutcomeRewards,
   BattleOutcomeSide,
   BattleOutcomeSummary,
+  BattleOutcomeTrainer,
   BlockedMoveTag,
   BoardAuraIndicator,
   BoardDamageEstimate,

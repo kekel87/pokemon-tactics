@@ -623,10 +623,22 @@
     color: var(--color-text-secondary);
   }
 
+  .bc-versus-busts {
+    display: flex;
+    justify-content: center;
+  }
+
   .bc-victory-bust {
-    width: calc(var(--bc-victory-portrait-size) * 2.5);
-    height: calc(var(--bc-victory-portrait-size) * 2.5);
+    --bust-size: calc(var(--bc-victory-portrait-size) * 2.5);
+
+    width: var(--bust-size);
+    height: var(--bust-size);
     image-rendering: pixelated;
+  }
+
+  /* Combat groupé (plan 313) : jusqu'à quatre bustes tiennent dans la largeur d'une équipe. */
+  .bc-versus-busts[data-group] .bc-victory-bust {
+    --bust-size: calc(var(--bc-victory-portrait-size) * 1.25);
   }
 
   /*

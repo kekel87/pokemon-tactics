@@ -11,6 +11,7 @@ import type {
   BattleOutcomeRewards,
   BattleOutcomeSide,
   BattleOutcomeSummary,
+  BattleOutcomeTrainer,
   ConnectionNoticeView,
   InfoPanelData,
   ItemSubmenuEntryView,
@@ -94,12 +95,9 @@ export function formatBattleDuration(
 }
 
 /** Le buste d'un dresseur de l'Aventure, son nom en texte alternatif. */
-function trainerBust(
-  trainer: { readonly definitionId: string; readonly name: string },
-  config: UiDomConfig,
-): HTMLElement {
+function trainerBust(trainer: BattleOutcomeTrainer, config: UiDomConfig): HTMLElement {
   const bust = el("img", "bc-victory-bust");
-  bust.src = config.getPortraitUrl(trainer.definitionId);
+  bust.src = config.getPortraitUrl(trainer.portraitId);
   bust.alt = trainer.name;
   bust.decoding = "async";
   return bust;
@@ -107,7 +105,7 @@ function trainerBust(
 
 /**
  * Aventure (plan 255) : les deux camps face à face, le joueur à gauche. Chaque camp porte le buste
- * et le nom de son dresseur (« Pokémon sauvages » sans dresseur) au-dessus de son équipe ; le camp
+ * et le nom de ses dresseurs (« Pokémon sauvages » sans dresseur) au-dessus de son équipe ; le camp
  * vainqueur est mis en avant, l'autre estompé.
  */
 function buildVersus(
@@ -132,14 +130,24 @@ function buildVersus(
     if (winnerId !== null) {
       column.dataset.outcome = side.playerId === winnerId ? "won" : "lost";
     }
-    const name = el("span", "bc-versus-name");
-    if (side.trainer === undefined) {
-      name.textContent = config.translate("battle.wildSide");
-    } else {
-      column.append(trainerBust(side.trainer, config));
-      name.textContent = side.trainer.name;
+    if (side.trainers.length > 0) {
+      const busts = el("div", "bc-versus-busts");
+      if (side.trainers.length > 1) {
+        busts.dataset.group = "true";
+      }
+      busts.append(...side.trainers.map((trainer) => trainerBust(trainer, config)));
+      column.append(busts);
     }
-    column.append(name, rosterOf(side.members));
+    const names =
+      side.trainers.length > 0
+        ? side.trainers.map((trainer) => trainer.name)
+        : [config.translate("battle.wildSide")];
+    for (const text of names) {
+      const name = el("span", "bc-versus-name");
+      name.textContent = text;
+      column.append(name);
+    }
+    column.append(rosterOf(side.members));
     versus.append(column);
   });
   return versus;

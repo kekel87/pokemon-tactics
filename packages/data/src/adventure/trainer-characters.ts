@@ -87,6 +87,8 @@ export function trainerCharacterFor(classId: string, trainerId: string): Trainer
 }
 
 export const TRAINER_DEFINITION_PREFIX = "trainer-";
+/** Le portrait propre d'un dresseur engagé (`portrait:koga`), quand son sprite est emprunté. */
+export const TRAINER_PORTRAIT_PREFIX = "portrait:";
 
 /**
  * Le dresseur sur la grille est un `PokemonInstance` (voie (b) de `idee-dresseur-unite-sur-le-terrain`),
