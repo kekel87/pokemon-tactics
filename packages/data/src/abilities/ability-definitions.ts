@@ -24,8 +24,8 @@ import {
   effectiveAbilityId,
   effectiveCombatStats,
   effectiveHeldItem,
-  effectiveWeatherTurns,
   FieldTerrain,
+  isAbilityUntransferable,
   isHeldItemLocked,
   isImmuneToStatusByType,
   isMajorStatus,
@@ -41,8 +41,8 @@ import {
   StatName,
   StatusType,
   setVisualForm,
-  setWeather,
   stealHeldItem,
+  summonWeather,
   TargetingKind,
   TypeChangeReason,
   tryDestinyKnot,
@@ -2657,6 +2657,11 @@ const defeatist: AbilityHandler = {
     context.isAttacker && context.self.currentHp * 2 <= context.self.maxHp ? 0.5 : 1,
 };
 
+/** Fantômasque, Mode Transe and the like: official abilities nothing takes from their holder. */
+function isUnsuppressable(context: AfterDamageContext, pokemon: PokemonInstance): boolean {
+  return context.abilityRegistry?.getForPokemon(pokemon)?.unsuppressable === true;
+}
+
 // Momie (mummy): a contact attacker's ability becomes Momie (as Soucigraine would set it).
 const mummy: AbilityHandler = {
   id: "mummy",
@@ -2667,7 +2672,8 @@ const mummy: AbilityHandler = {
       context.attacker.currentHp <= 0 ||
       // Suc Digestif keeps the attacker's ability suppressed: Momie does not revive it.
       context.attacker.abilitySuppressed === true ||
-      effectiveAbilityId(context.attacker) === "mummy"
+      effectiveAbilityId(context.attacker) === "mummy" ||
+      isUnsuppressable(context, context.attacker)
     ) {
       return [];
     }
@@ -2741,7 +2747,8 @@ const magician: AbilityHandler = {
       damageDealt <= 0 ||
       self.currentHp <= 0 ||
       target.id === self.id ||
-      effectiveAbilityId(target) === "sticky-hold"
+      effectiveAbilityId(target) === "sticky-hold" ||
+      isHeldItemLocked(target.heldItemId, target, self)
     ) {
       return [];
     }
@@ -2819,8 +2826,17 @@ const gooey: AbilityHandler = {
     ) {
       return [];
     }
-    const drop = applyStatStage(attacker, StatName.Speed, -1);
-    if (drop.actualChange === 0) {
+    const { events } = applyOpponentStatDrop({
+      state: context.state,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
+      target: attacker,
+      targetTypes: context.attackerTypes,
+      source: self,
+      stat: StatName.Speed,
+      stages: -1,
+    });
+    if (events.length === 0) {
       return [];
     }
     return [
@@ -2830,7 +2846,7 @@ const gooey: AbilityHandler = {
         abilityId: "gooey",
         targetIds: [attacker.id],
       },
-      ...drop.events,
+      ...events,
     ];
   },
 };
@@ -2947,19 +2963,7 @@ const waterCompaction: AbilityHandler = {
     ) {
       return [];
     }
-    const raised = applyStatStage(context.self, StatName.Defense, 2);
-    if (raised.actualChange === 0) {
-      return [];
-    }
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "water-compaction",
-        targetIds: [context.self.id],
-      },
-      ...raised.events,
-    ];
+    return raiseOwnStat(context.self, StatName.Defense, 2, "water-compaction");
   },
 };
 
@@ -2986,7 +2990,12 @@ const innardsOut: AbilityHandler = {
   id: "innards-out",
   onAfterDamageReceived: (context) => {
     const { self, attacker, hpLost } = context;
-    if (self.currentHp > 0 || attacker.id === self.id || attacker.currentHp <= 0) {
+    if (
+      self.currentHp > 0 ||
+      attacker.id === self.id ||
+      attacker.currentHp <= 0 ||
+      context.attackerIgnoresIndirectDamage
+    ) {
       return [];
     }
     const loss = Math.min(attacker.currentHp, hpLost);
@@ -3085,19 +3094,7 @@ const steamEngine: AbilityHandler = {
     ) {
       return [];
     }
-    const raised = applyStatStage(self, StatName.Speed, 6);
-    if (raised.actualChange === 0) {
-      return [];
-    }
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: self.id,
-        abilityId: "steam-engine",
-        targetIds: [self.id],
-      },
-      ...raised.events,
-    ];
+    return raiseOwnStat(self, StatName.Speed, 6, "steam-engine");
   },
 };
 
@@ -3159,6 +3156,14 @@ const sandSpit: AbilityHandler = {
     if (hpLost <= 0 || state.weather === Weather.Sandstorm) {
       return [];
     }
+    const summoned = summonWeather(state, {
+      setter: self,
+      weather: Weather.Sandstorm,
+      baseTurns: WEATHER_DEFAULT_DURATION,
+    });
+    if (summoned.length === 0) {
+      return [];
+    }
     return [
       {
         type: BattleEventType.AbilityActivated,
@@ -3166,12 +3171,7 @@ const sandSpit: AbilityHandler = {
         abilityId: "sand-spit",
         targetIds: [self.id],
       },
-      ...setWeather(
-        state,
-        Weather.Sandstorm,
-        effectiveWeatherTurns(self.heldItemId, Weather.Sandstorm, WEATHER_DEFAULT_DURATION),
-        self.id,
-      ),
+      ...summoned,
     ];
   },
 };
@@ -3190,7 +3190,11 @@ const wanderingSpirit: AbilityHandler = {
       return [];
     }
     const attackerAbility = effectiveAbilityId(attacker);
-    if (attackerAbility === undefined || attackerAbility === "wandering-spirit") {
+    if (
+      attackerAbility === undefined ||
+      attackerAbility === "wandering-spirit" ||
+      isAbilityUntransferable(context.abilityRegistry, attackerAbility)
+    ) {
       return [];
     }
     return [
@@ -3508,18 +3512,7 @@ const earthEater: AbilityHandler = {
       return { blocked: false, events: [] };
     }
     const events: BattleEvent[] = [abilityEvent(context.self, "earth-eater", [context.self.id])];
-    const healAmount = Math.min(
-      context.self.maxHp - context.self.currentHp,
-      Math.floor(context.self.maxHp * 0.25),
-    );
-    if (healAmount > 0) {
-      context.self.currentHp += healAmount;
-      events.push({
-        type: BattleEventType.HpRestored,
-        pokemonId: context.self.id,
-        amount: healAmount,
-      });
-    }
+    events.push(...restoreHp(context.self, context.self.maxHp / 4));
     return { blocked: true, events };
   },
 };
@@ -3565,14 +3558,13 @@ const angerShell: AbilityHandler = {
     ) {
       return [];
     }
-    const events: BattleEvent[] = [abilityEvent(self, "anger-shell", [self.id])];
-    for (const stat of [StatName.Defense, StatName.SpDefense]) {
-      events.push(...applyStatStage(self, stat, -1).events);
-    }
-    for (const stat of [StatName.Attack, StatName.SpAttack, StatName.Speed]) {
-      events.push(...applyStatStage(self, stat, 1).events);
-    }
-    return events;
+    return applyStatChanges(self, "anger-shell", [
+      { stat: StatName.Defense, delta: -1 },
+      { stat: StatName.SpDefense, delta: -1 },
+      { stat: StatName.Attack, delta: 1 },
+      { stat: StatName.SpAttack, delta: 1 },
+      { stat: StatName.Speed, delta: 1 },
+    ]);
   },
 };
 
@@ -3584,7 +3576,10 @@ const lingeringAroma: AbilityHandler = {
       context.move.flags?.contact !== true ||
       context.contactNullified ||
       context.attacker.currentHp <= 0 ||
-      effectiveAbilityId(context.attacker) === "lingering-aroma"
+      // Suc Digestif keeps the attacker's ability suppressed, as with Momie.
+      context.attacker.abilitySuppressed === true ||
+      effectiveAbilityId(context.attacker) === "lingering-aroma" ||
+      isUnsuppressable(context, context.attacker)
     ) {
       return [];
     }
