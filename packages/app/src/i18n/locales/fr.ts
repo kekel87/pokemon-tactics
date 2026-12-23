@@ -863,6 +863,7 @@ const fr: Translations = {
   "moveTooltip.tag.focusEnergy": "☆ Augmente le taux de critique (+2)",
   "moveTooltip.tag.laserFocus": "☆ Prochain coup : critique garanti",
   "moveTooltip.tag.dragonCheer": "☆ Allié : taux de critique + (×2 si Dragon)",
+  "moveTooltip.tag.highCrit": "☆ Taux de critique élevé",
   "moveTooltip.tag.alwaysCrit": "☆ Coup critique garanti",
   "moveTooltip.tag.ignoresDefensiveStages": "⚔ Ignore les hausses de défense de la cible",
   "moveTooltip.tag.cannotKo": "🛡 Ne met jamais K.O. (laisse 1 PV)",
