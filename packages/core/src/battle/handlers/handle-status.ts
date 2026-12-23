@@ -46,6 +46,7 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Tormented,
   StatusTypeEnum.Identified,
   StatusTypeEnum.Telekinesis,
+  StatusTypeEnum.Electrified,
   StatusTypeEnum.Raging,
   StatusTypeEnum.MagicCoat,
   StatusTypeEnum.Snatching,
@@ -422,6 +423,7 @@ function getStatusDuration(
     case StatusTypeEnum.Trapped:
       return Math.floor(random() * 2) + 4;
     case StatusTypeEnum.Flinch:
+    case StatusTypeEnum.Electrified:
       return 1;
     case StatusTypeEnum.Taunted:
       return 3;

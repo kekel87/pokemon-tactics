@@ -83,6 +83,7 @@ const LOADED_POKEMON = {
   magnetRiseTurns: 2,
   stockpileCount: 1,
   typeOverride: [],
+  addedType: "ghost",
   abilitySuppressed: true,
   arenaTrapped: true,
   revealedTopMove: true,

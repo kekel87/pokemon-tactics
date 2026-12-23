@@ -122,6 +122,7 @@ const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Encored]: "infoPanel.volatile.encored",
   [StatusType.HealBlocked]: "infoPanel.volatile.healBlock",
   [StatusType.Telekinesis]: "infoPanel.volatile.telekinesis",
+  [StatusType.Electrified]: "infoPanel.volatile.electrified",
 };
 
 function formatMovementFactor(movementFactor: number): string {
@@ -245,7 +246,7 @@ const INFO_PANEL_STAT_ROWS: ReadonlyArray<{ readonly stat: DisplayStat; readonly
   { stat: StatName.Speed, key: "stat.spd" },
 ];
 
-/** Effective types (override > transform > species), localised into chips. */
+/** Effective types (override > transform > species, plus an added one), localised into chips. */
 function buildTypeChips(
   context: PresentationContext,
   pokemon: PokemonInstance,
@@ -255,7 +256,8 @@ function buildTypeChips(
     pokemon.typeOverride ??
     pokemon.transformState?.types ??
     context.getPokemonTypes(pokemon.definitionId);
-  return typeIds.map((id) => ({
+  const allTypeIds = pokemon.addedType === undefined ? typeIds : [...typeIds, pokemon.addedType];
+  return allTypeIds.map((id) => ({
     id,
     label: getTypeName(id, language),
     iconUrl: context.getTypeIconUrl(id),
@@ -472,6 +474,14 @@ export function buildInfoPanelView(
         describedBadge(context, "infoPanel.volatile.typeChanged", "volatile", { types: typeLabel }),
       );
     }
+  }
+
+  if (pokemon.addedType !== undefined) {
+    badges.push(
+      describedBadge(context, "infoPanel.volatile.typeAdded", "volatile", {
+        type: getTypeName(pokemon.addedType, language),
+      }),
+    );
   }
 
   if (pokemon.abilitySuppressed === true) {

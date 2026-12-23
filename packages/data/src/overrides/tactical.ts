@@ -5194,4 +5194,16 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.SuppressAbility, ifTargetActed: true },
     ],
   },
+  "trick-or-treat": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.AddType, addedType: PokemonType.Ghost }],
+  },
+  "forests-curse": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.AddType, addedType: PokemonType.Grass }],
+  },
+  electrify: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Status, status: StatusType.Electrified, chance: 100 }],
+  },
 };

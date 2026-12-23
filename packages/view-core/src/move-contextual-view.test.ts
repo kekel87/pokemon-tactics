@@ -42,6 +42,13 @@ describe("buildMoveContextualView", () => {
     expect(view?.accuracy).toBeNull();
   });
 
+  it("dit le type que prend la capacité, même sans autre changement", () => {
+    const electric = { ...MOVE, type: "electric" } as MoveDefinition;
+    const view = buildMoveContextualView(context, caster({ resolvedMove: electric }), MOVE);
+
+    expect(view).toMatchObject({ type: "electric", power: null });
+  });
+
   it("cumule les multiplicateurs de puissance", () => {
     const view = buildMoveContextualView(
       context,

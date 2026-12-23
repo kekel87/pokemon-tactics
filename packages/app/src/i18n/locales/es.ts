@@ -808,6 +808,8 @@ const es: Translations = {
   "infoPanel.volatile.focusEnergy": "Foco +{stages}",
   "infoPanel.volatile.laserFocus": "Aguzar",
   "infoPanel.volatile.smackedDown": "En el suelo",
+  "infoPanel.volatile.typeAdded": "+ Tipo {type}",
+  "infoPanel.volatile.electrified": "Electrificado {turns}t",
   "infoPanel.volatile.typeChanged": "Tipo {types}",
   "infoPanel.volatile.noType": "Sin tipo",
   "infoPanel.volatile.abilityChanged": "Habilidad {ability}",
@@ -957,6 +959,9 @@ const es: Translations = {
   "moveTooltip.tag.hitsAirborne": "🏹 Alcanza a los Pokémon en el aire",
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
   "moveTooltip.tag.secondType": "➕ También cuenta como tipo {type}",
+  "moveTooltip.tag.electrify":
+    "⚡ Los movimientos del objetivo pasan a ser de tipo Eléctrico hasta el fin de su próximo turno",
+  "moveTooltip.tag.addType": "➕ Añade el tipo {type} al objetivo",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
@@ -1249,6 +1254,7 @@ const es: Translations = {
   "battleLog.stat.hp": "PS",
   "moveContext.charge": "Carga",
   "moveContext.helpingHand": "Refuerzo",
+  "moveContext.becomesType": "Pasa a ser de tipo {type}",
   "moveContext.burnHalves": "Quemadura: daño físico a la mitad",
   "battleLog.stat.spAttack": "At. Esp.",
   "battleLog.stat.spDefense": "Def. Esp.",
@@ -1314,6 +1320,8 @@ const es: Translations = {
   "battleLog.status.magic-coat.removed": "La Capa Mágica de {name} se ha disipado.",
   "battleLog.status.snatching.applied": "¡{name} espera un movimiento que robar!",
   "battleLog.status.snatching.removed": "{name} deja de esperar.",
+  "battleLog.status.electrified.applied": "¡Los movimientos de {name} se han electrificado!",
+  "battleLog.status.electrified.removed": "Los movimientos de {name} recuperan su tipo.",
   "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
   "battleLog.status.telekinesis.removed": "{name} vuelve al suelo.",
   "battleLog.status.trapped.removed": "{name} se ha liberado de la trampa",
@@ -1356,6 +1364,7 @@ const es: Translations = {
   "battleLog.playerForfeited.stateConflict":
     "El Jugador {player} ha abandonado el combate — las partidas ya no coinciden.",
   "battleLog.playerEliminated": "El Jugador {player} ha sido eliminado.",
+  "battleLog.typeChanged.added": "¡{name} gana el tipo {typeLabel}!",
   "battleLog.typeChanged.becomes": "¡{name} ahora es de tipo {typeLabel}!",
   "battleLog.typeChanged.burnUp": "¡{name} ha perdido su tipo Fuego!",
   "battleLog.typeChanged.typeSeparator": "/",
@@ -1445,6 +1454,10 @@ const es: Translations = {
     "{count} carga(s) acumulada(s), cada una da +1 nivel de Defensa y Defensa Especial. Escupir y Tragar las gastan.",
   "describe.infoPanel.volatile.noType":
     "Ya no tiene ningún tipo: ni debilidades ni resistencias de tipo.",
+  "describe.infoPanel.volatile.typeAdded":
+    "Tipo ganado además de los suyos, tanto para el daño recibido como para sus ataques. Un cambio completo de tipo lo elimina.",
+  "describe.infoPanel.volatile.electrified":
+    "Todos sus movimientos son de tipo Eléctrico hasta el fin de su próximo turno.",
   "describe.infoPanel.volatile.typeChanged":
     "Ahora es de tipo {types}: sus debilidades, resistencias y bonificación de tipo cambian con ello.",
   "describe.infoPanel.volatile.abilitySealed":

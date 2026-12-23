@@ -805,6 +805,8 @@ const en: Translations = {
   "infoPanel.volatile.focusEnergy": "Focus +{stages}",
   "infoPanel.volatile.laserFocus": "Laser Focus",
   "infoPanel.volatile.smackedDown": "Grounded",
+  "infoPanel.volatile.typeAdded": "+ {type} type",
+  "infoPanel.volatile.electrified": "Electrified {turns}t",
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "No type",
   "infoPanel.volatile.abilityChanged": "Ability {ability}",
@@ -949,6 +951,8 @@ const en: Translations = {
   "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
   "moveTooltip.tag.secondType": "➕ Also counts as {type} type",
+  "moveTooltip.tag.electrify": "⚡ The target's moves turn Electric until the end of its next turn",
+  "moveTooltip.tag.addType": "➕ Adds the {type} type to the target",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",
@@ -1238,6 +1242,7 @@ const en: Translations = {
   "battleLog.stat.hp": "HP",
   "moveContext.charge": "Charge",
   "moveContext.helpingHand": "Helping Hand",
+  "moveContext.becomesType": "Becomes {type} type",
   "moveContext.burnHalves": "Burn: physical damage halved",
   "battleLog.stat.spAttack": "Sp. Atk",
   "battleLog.stat.spDefense": "Sp. Def",
@@ -1302,6 +1307,8 @@ const en: Translations = {
   "battleLog.status.magic-coat.removed": "{name}'s Magic Coat faded.",
   "battleLog.status.snatching.applied": "{name} waits for a move to steal!",
   "battleLog.status.snatching.removed": "{name} stops waiting.",
+  "battleLog.status.electrified.applied": "{name}'s moves have been electrified!",
+  "battleLog.status.electrified.removed": "{name}'s moves are back to their own type.",
   "battleLog.status.telekinesis.applied": "{name} was hurled into the air!",
   "battleLog.status.telekinesis.removed": "{name} was freed from the telekinesis.",
   "battleLog.status.trapped.removed": "{name} broke free from the trap",
@@ -1344,6 +1351,7 @@ const en: Translations = {
   "battleLog.playerForfeited.stateConflict":
     "Player {player} left the battle — the games no longer agree.",
   "battleLog.playerEliminated": "Player {player} has been eliminated.",
+  "battleLog.typeChanged.added": "{name} gained the {typeLabel} type!",
   "battleLog.typeChanged.becomes": "{name} became {typeLabel}-type!",
   "battleLog.typeChanged.burnUp": "{name} burned out its Fire type!",
   "battleLog.typeChanged.typeSeparator": "/",
@@ -1432,6 +1440,10 @@ const en: Translations = {
   "describe.infoPanel.volatile.stockpile":
     "{count} charge(s) stored, each giving +1 stage of Defense and Special Defense. Spit Up and Swallow spend them.",
   "describe.infoPanel.volatile.noType": "Has no type at all: no type weakness or resistance.",
+  "describe.infoPanel.volatile.typeAdded":
+    "A type gained on top of its own, both for damage taken and for its own attacks. A full type change removes it.",
+  "describe.infoPanel.volatile.electrified":
+    "All its moves are Electric type until the end of its next turn.",
   "describe.infoPanel.volatile.typeChanged":
     "Its type is now {types}: its weaknesses, resistances and type bonus change with it.",
   "describe.infoPanel.volatile.abilitySealed":

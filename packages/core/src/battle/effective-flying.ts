@@ -21,18 +21,18 @@ export function isIngrained(pokemon: PokemonInstance): boolean {
  * family) wins over a Morphing/Imposteur copy (`transformState.types`, plan 157), which wins over the
  * species types from `pokemonTypesMap`. This is THE single point every type read must go through so a
  * mutated type (Conversion, Détrempage, Flamme Ultime, Morphing…) propagates to STAB, effectiveness,
- * terrain, hazards and status immunity. Roost filtering is layered separately via `getEffectiveTypes`.
+ * terrain, hazards and status immunity. `addedType` (Halloween) comes on top of all. Roost filtering is layered separately via `getEffectiveTypes`.
  */
 export function resolveBaseTypes(
   pokemon: PokemonInstance,
   pokemonTypesMap: ReadonlyMap<string, PokemonType[]>,
 ): PokemonType[] {
-  return (
+  const types =
     pokemon.typeOverride ??
     pokemon.transformState?.types ??
     pokemonTypesMap.get(pokemon.definitionId) ??
-    []
-  );
+    [];
+  return pokemon.addedType === undefined ? types : [...types, pokemon.addedType];
 }
 
 export function getEffectiveTypes(

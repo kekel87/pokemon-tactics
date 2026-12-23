@@ -17,6 +17,7 @@ import { areBerriesSuppressed } from "./berry-suppression";
 import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import { getEffectivePowerFloor } from "./dynamic-power-system";
+import { withElectrifiedType } from "./electrified";
 import {
   activeHeldItemId,
   isEffectivelyGrounded,
@@ -174,11 +175,14 @@ export function resolveCasterMoveContext(
     return abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
   });
 
-  let resolvedMove = resolveFieldTerrainPulseMove(
-    state,
+  let resolvedMove = withElectrifiedType(
     attacker,
-    attackerTypes,
-    resolveWeatherBallMove(move, activeWeather),
+    resolveFieldTerrainPulseMove(
+      state,
+      attacker,
+      attackerTypes,
+      resolveWeatherBallMove(move, activeWeather),
+    ),
   );
   // Charge (B3): the user's next Electric move is doubled while the Chargeur volatile is held.
   const chargeDoubled =

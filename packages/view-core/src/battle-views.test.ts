@@ -144,6 +144,15 @@ describe("buildInfoPanelView", () => {
     expect(view.types.map((t) => t.id)).toEqual(["fire"]);
   });
 
+  it("shows the type Halloween added after the others", () => {
+    const pokemon = makePokemon({
+      typeOverride: ["fire"],
+      addedType: "ghost",
+    } as unknown as Partial<PokemonInstance>);
+    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    expect(view.types.map((t) => t.id)).toEqual(["fire", "ghost"]);
+  });
+
   it("enriches an ally with ability, nature and battle stats", () => {
     const pokemon = makePokemon({
       abilityId: "static",
