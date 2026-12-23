@@ -574,6 +574,23 @@ describe("scoreAction — grouped AI pass (plan 160)", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("never dashes onto a tile where it would faint, even for a K.O.", () => {
+    const weakFoe = { position: { x: 3, y: 0 }, currentHp: 1 };
+    const { engine, moveRegistry } = buildEngine({}, weakFoe);
+    const state = engine.getGameState(PlayerId.Player1);
+    const dash = {
+      kind: ActionKind.UseMove,
+      pokemonId: "p1-charmander",
+      moveId: "wild-charge",
+      targetPosition: weakFoe.position,
+    } as const;
+    const onGround = scoreAction(dash, state, moveRegistry, engine, EASY_PROFILE);
+    MockBattle.setTile(state, 2, 0, { terrain: TerrainType.DeepWater });
+    const intoWater = scoreAction(dash, state, moveRegistry, engine, EASY_PROFILE);
+    expect(onGround).toBeGreaterThan(0);
+    expect(intoWater).toBeLessThan(0);
+  });
+
   it("Vent Arrière scores positively (was rejected by the generic path)", () => {
     const { engine, moveRegistry } = buildEngine();
     const state = engine.getGameState(PlayerId.Player1);
