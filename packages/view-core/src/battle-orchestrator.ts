@@ -363,6 +363,14 @@ const AFTER_ATTACK_EVENT_TYPES = new Set<string>([
   BattleEventType.PokemonRevived,
 ]);
 
+/** Events that take HP away, each emptying the bar of its victim as it plays. */
+const BLOW_EVENT_TYPES = new Set<string>([
+  BattleEventType.DamageDealt,
+  BattleEventType.TerrainDamageDealt,
+  BattleEventType.WallImpactDealt,
+  BattleEventType.FallDamageDealt,
+]);
+
 function semiInvulnerableDisplay(
   state: PokemonInstance["semiInvulnerableState"],
 ): SemiInvulnerableDisplay {
@@ -2511,7 +2519,7 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1) });
       } else if (
         event.type === BattleEventType.KnockbackApplied ||
         event.type === BattleEventType.IceSlideApplied
@@ -2534,7 +2542,7 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1) });
       } else if (event.type === BattleEventType.KnockbackBlocked) {
         await this.board.impactShake(event.pokemonId);
         if (this.disposed) {
@@ -2561,7 +2569,7 @@ export class BattleOrchestrator {
         // Morphing / Imposteur: swap the sprite to the copied species; syncBoard refreshes
         // the move menu + HUD from the core state (HP bar stays the morphed mon's own).
         this.board.setSpecies(event.pokemonId, event.intoDefinitionId);
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
       } else if (
         event.type === BattleEventType.WallImpactDealt ||
         event.type === BattleEventType.TerrainDamageDealt ||
@@ -2630,16 +2638,16 @@ export class BattleOrchestrator {
         // syncBoard plays the Faint pose (freeze on the last frame); wait its real
         // length so the fall plays out fully before the next beat, falling back
         // to the fixed step delay.
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
         await combatBeat(this.board.koAnimationDurationMs(event.pokemonId) || BATTLE_STEP_DELAY_MS);
         await combatBeat(KO_PAUSE_MS);
       } else if (event.type === BattleEventType.PokemonRevived) {
         this.faintsPlayed.delete(event.pokemonId);
         // Vœu Soin (healing-wish): bring the target back / top it off, then let the beat breathe.
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
         await combatBeat(BATTLE_STEP_DELAY_MS);
       } else if (BOARD_EVENT_TYPES.has(event.type)) {
-        this.syncBoard();
+        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
         await combatBeat(BATTLE_STEP_DELAY_MS);
       }
       // Keep the info panel HP/badges live as damage, status and KO events drain.
@@ -3043,9 +3051,28 @@ export class BattleOrchestrator {
   }
 
   /** Re-sync every billboard with engine state (positions, facing, KO, semi-invulnerable). */
-  private syncBoard(): void {
+  /**
+   * Lay the board out as the engine left it. The engine is a whole action ahead of the screen: in the
+   * middle of an animation, a mon that `upcoming` events still tell about keeps its place, HP and pose
+   * until they play, or it would fall before the blow. The ones `shown` names are laid out anyway,
+   * save for the HP a later blow takes.
+   */
+  private syncBoard(playback?: { upcoming: readonly BattleEvent[]; shown?: BattleEvent }): void {
+    const untold = new Set(playback?.upcoming.flatMap((event) => this.pokemonNamedBy(event)));
+    for (const id of playback?.shown ? this.pokemonNamedBy(playback.shown) : []) {
+      untold.delete(id);
+    }
+    const awaitingBlow = new Set(
+      playback?.upcoming
+        .filter((event) => BLOW_EVENT_TYPES.has(event.type))
+        .flatMap((event) => this.pokemonNamedBy(event)),
+    );
     for (const pokemon of this.state.pokemon.values()) {
-      if (pokemon.currentHp <= 0) {
+      if (untold.has(pokemon.id)) {
+        continue;
+      }
+      const isAwaitingBlow = awaitingBlow.has(pokemon.id);
+      if (pokemon.currentHp <= 0 && !isAwaitingBlow) {
         this.board.setKnockedOut(pokemon.id, true);
         continue;
       }
@@ -3054,7 +3081,9 @@ export class BattleOrchestrator {
       this.board.setKnockedOut(pokemon.id, false);
       this.board.moveTo(pokemon.id, pokemon.position);
       this.board.setFacing(pokemon.id, pokemon.orientation);
-      this.board.updateHp(pokemon.id, pokemon.currentHp, pokemon.maxHp);
+      if (!isAwaitingBlow) {
+        this.board.updateHp(pokemon.id, pokemon.currentHp, pokemon.maxHp);
+      }
       this.board.updateStatus(pokemon.id, pokemon.statusEffects[0]?.type ?? null);
       this.board.setConfusionWobble(
         pokemon.id,
@@ -3075,6 +3104,17 @@ export class BattleOrchestrator {
     this.refreshDistortionVisuals();
     this.refreshGroundingPose();
     this.refreshEntryHazardVisuals();
+  }
+
+  /** Ids of the mons an event is about, whatever fields it names them in. */
+  private pokemonNamedBy(event: BattleEvent): string[] {
+    const texts = (value: unknown): string[] => {
+      if (typeof value === "string") {
+        return [value];
+      }
+      return typeof value === "object" && value !== null ? Object.values(value).flatMap(texts) : [];
+    };
+    return texts(event).filter((text) => this.state.pokemon.has(text));
   }
 
   /**
