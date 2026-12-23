@@ -2,7 +2,7 @@ import type { PokemonDefinition, PokemonType } from "@pokemon-tactic/core";
 import type { HeldItemForm } from "../playable/held-item-form";
 import type { PlayablePokemonEntry } from "../playable/playable-pokemon-entry";
 import { getLegalMoves } from "../team/learnset-resolver";
-import type { ReferencePokemon } from "./reference-types";
+import type { IndexedPokemon, PokemonIndex } from "./reference-index";
 
 export interface LoadPokemonOptions {
   implementedMoveIds: ReadonlySet<string>;
@@ -10,15 +10,10 @@ export interface LoadPokemonOptions {
 }
 
 export function loadPokemonFromReference(
-  referenceData: ReferencePokemon[],
+  referenceById: PokemonIndex,
   entries: PlayablePokemonEntry[],
   options: LoadPokemonOptions,
 ): PokemonDefinition[] {
-  const referenceById = new Map<string, ReferencePokemon>();
-  for (const pokemon of referenceData) {
-    referenceById.set(pokemon.id, pokemon);
-  }
-
   return entries.map((entry) => {
     if (entry.custom) {
       return {
@@ -39,28 +34,35 @@ export function loadPokemonFromReference(
       throw new Error(`Pokemon "${entry.id}" not found in reference data`);
     }
 
-    const movepool = deriveMovepool(entry.id, options, entry.excludeMoves);
-    const ability1 = ref.abilities.ability1;
-
     return {
       id: entry.id,
       dexNumber: ref.dexNumber,
       name: ref.names.en,
-      types: ref.types as PokemonType[],
-      baseStats: {
-        hp: ref.baseStats.hp,
-        attack: ref.baseStats.atk,
-        defense: ref.baseStats.def,
-        spAttack: ref.baseStats.spa,
-        spDefense: ref.baseStats.spd,
-        speed: ref.baseStats.spe,
-      },
-      weight: ref.weight,
-      movepool,
+      ...combatProfile(ref),
+      movepool: deriveMovepool(entry.id, options, entry.excludeMoves),
       genderRatio: ref.genderRatio,
-      ...(ability1 ? { abilityId: ability1 } : {}),
     };
   });
+}
+
+/** What a form changes in battle: types, stats, weight and default ability. */
+function combatProfile(
+  reference: IndexedPokemon,
+): Pick<PokemonDefinition, "types" | "baseStats" | "weight" | "abilityId"> {
+  const { baseStats, abilities } = reference;
+  return {
+    types: reference.types as PokemonType[],
+    baseStats: {
+      hp: baseStats.hp,
+      attack: baseStats.atk,
+      defense: baseStats.def,
+      spAttack: baseStats.spa,
+      spDefense: baseStats.spd,
+      speed: baseStats.spe,
+    },
+    weight: reference.weight,
+    ...(abilities.ability1 ? { abilityId: abilities.ability1 } : {}),
+  };
 }
 
 function deriveMovepool(
@@ -96,7 +98,7 @@ function deriveMovepool(
  * the roster: no team builder or picker lists them, only battle setup resolves to them.
  */
 export function loadHeldItemFormDefinitions(
-  referenceData: ReferencePokemon[],
+  referenceById: PokemonIndex,
   baseDefinitions: readonly PokemonDefinition[],
   forms: readonly HeldItemForm[],
 ): PokemonDefinition[] {
@@ -106,28 +108,11 @@ export function loadHeldItemFormDefinitions(
       continue;
     }
     const base = baseDefinitions.find((definition) => definition.id === form.speciesId);
-    const reference = referenceData
-      .find((pokemon) => pokemon.id === form.speciesId)
-      ?.forms?.find((candidate) => candidate.id === form.formId);
-    if (!base || !reference) {
+    const reference = referenceById.get(form.formId);
+    if (!base || reference?.speciesId !== form.speciesId) {
       throw new Error(`Form "${form.formId}" of "${form.speciesId}" not found`);
     }
-    const ability1 = reference.abilities.ability1;
-    definitions.set(form.formId, {
-      ...base,
-      id: form.formId,
-      types: reference.types as PokemonType[],
-      baseStats: {
-        hp: reference.baseStats.hp,
-        attack: reference.baseStats.atk,
-        defense: reference.baseStats.def,
-        spAttack: reference.baseStats.spa,
-        spDefense: reference.baseStats.spd,
-        speed: reference.baseStats.spe,
-      },
-      weight: reference.weight,
-      ...(ability1 ? { abilityId: ability1 } : {}),
-    });
+    definitions.set(form.formId, { ...base, id: form.formId, ...combatProfile(reference) });
   }
   return [...definitions.values()];
 }

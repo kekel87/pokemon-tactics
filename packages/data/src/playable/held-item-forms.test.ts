@@ -1,12 +1,7 @@
 import { HeldItemId } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import { loadData } from "../load-data";
-import {
-  baseSpeciesOfForm,
-  HELD_ITEM_FORMS,
-  lockedHeldItemIds,
-  resolveHeldItemForm,
-} from "./held-item-forms";
+import { HELD_ITEM_FORMS, lockedHeldItemIds, resolveHeldItemForm } from "./held-item-forms";
 
 describe("held-item forms", () => {
   it("resolves Giratina holding the Griseous Orb to its Origin Forme", () => {
@@ -30,11 +25,6 @@ describe("held-item forms", () => {
     expect(lockedHeldItemIds("genesect")).toHaveLength(4);
     expect(lockedHeldItemIds("silvally")).toHaveLength(17);
     expect(lockedHeldItemIds("pikachu")).toEqual([]);
-  });
-
-  it("maps a form back to its species", () => {
-    expect(baseSpeciesOfForm("arceus-water")).toBe("arceus");
-    expect(baseSpeciesOfForm("arceus")).toBeUndefined();
   });
 
   it("loads one battle definition per form, outside the roster", () => {

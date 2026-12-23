@@ -4,6 +4,7 @@ import { combatClock, isInstantCombat } from "@pokemon-tactic/view-core";
 import { getSettings, TurnCries } from "../settings";
 import { isAudioSilent, prepareSound } from "./audio-player";
 import { createCombatVoices } from "./combat-voices";
+import { cryId } from "./cry-id";
 import { duckMusic } from "./music-player";
 import {
   effectSoundEvents,
@@ -133,7 +134,7 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
 
   const cryOf = (pokemonId: string): string | null => {
     const species = deps.speciesOf(pokemonId);
-    return species === undefined ? null : `cry:${species}`;
+    return species === undefined ? null : cryId(species);
   };
 
   const holdUntil = (at: number): void => {

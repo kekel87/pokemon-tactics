@@ -24,10 +24,7 @@ import { itemHandlers } from "../packages/data/src/items/item-definitions.js";
 import type { ReferencePokemon } from "../packages/data/src/loaders/reference-types.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
-import {
-  getLegalMoves,
-  initializeLearnsetResolver,
-} from "../packages/data/src/team/learnset-resolver.js";
+import { getLegalMoves } from "../packages/data/src/team/learnset-resolver.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const REFERENCE = join(ROOT, "packages/data/reference");
@@ -491,7 +488,6 @@ async function buildInventory(options: Options): Promise<Inventory> {
   const moves = readReference<RefMove>("moves.json");
   const abilities = readReference<RefAbility>("abilities.json");
   const items = readReference<RefItem>("items.json");
-  initializeLearnsetResolver(pokemon);
 
   const pokemonById = new Map(pokemon.map((entry) => [entry.id, entry]));
   const moveById = new Map(moves.map((entry) => [entry.id, entry]));

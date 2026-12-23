@@ -21,8 +21,7 @@ import {
   StatusType,
   stealHeldItem,
 } from "@pokemon-tactic/core";
-import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
-import type { ReferencePokemon } from "../loaders/reference-types";
+import { collectPreEvolutionIds, getSpeciesId } from "../loaders/reference-index";
 import { DRIVE_TYPES, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
 import { withNaturalGift } from "./natural-gift";
 
@@ -40,7 +39,7 @@ const EXPERT_BELT_MOD = 1.2;
 const ROCKY_HELMET_FRACTION = 6;
 const WEAKNESS_POLICY_STAGES = 2;
 const LIGHT_BALL_MOD = 2.0;
-const PIKACHU_DEFINITION_ID = "pikachu";
+const PIKACHU_SPECIES_ID = "pikachu";
 
 const CHOICE_SPECS_MOD = 1.5;
 const EVIOLITE_DEFENSE_MOD = 1 / 1.5;
@@ -63,7 +62,7 @@ const FLAVOR_BERRY_HEAL_FRACTION = 3;
 const FLAVOR_BERRY_CONFUSION_TURNS = 3;
 const ENIGMA_BERRY_HEAL_FRACTION = 4;
 const DEEP_SEA_MOD = 2;
-const CLAMPERL_DEFINITION_ID = "clamperl";
+const CLAMPERL_SPECIES_ID = "clamperl";
 const SOUL_DEW_MOD = 1.2;
 const SOUL_DEW_HOLDERS: ReadonlySet<string> = new Set(["latias", "latios"]);
 const ORB_MOD = 1.2;
@@ -81,21 +80,20 @@ const MAJOR_STATUSES: readonly StatusType[] = [
   StatusType.BadlyPoisoned,
   StatusType.Asleep,
 ];
-const FARFETCH_D_DEFINITION_ID = "farfetch-d";
-const MAROWAK_DEFINITION_ID = "marowak";
-const CHANSEY_DEFINITION_ID = "chansey";
-const DITTO_DEFINITION_ID = "ditto";
+const FARFETCH_D_SPECIES_ID = "farfetch-d";
+const MAROWAK_SPECIES_ID = "marowak";
+const CHANSEY_SPECIES_ID = "chansey";
+const DITTO_SPECIES_ID = "ditto";
 const RAZOR_CLAW_CRIT_STAGES = 1;
 const LUCKY_PUNCH_CRIT_STAGES = 2;
 const FOCUS_BAND_SURVIVE_CHANCE = 0.1;
 const METAL_POWDER_DEFENSE_MOD = 1 / 1.5;
 
-/** Évoluroc's holders, the official rule (plan 226): every species some other species evolves from. */
-const EVIOLITE_ELIGIBLE_SPECIES_IDS: ReadonlySet<string> = new Set(
-  (pokemonReference as unknown as readonly ReferencePokemon[]).flatMap((pokemon) =>
-    pokemon.evolvesFrom === null ? [] : [pokemon.evolvesFrom],
-  ),
-);
+/**
+ * Évoluroc's holders, the official rule (plan 226): everything that evolves. Compared to the form, not
+ * its species: Canarticho de Galar evolves, Canarticho does not.
+ */
+const EVIOLITE_HOLDERS: ReadonlySet<string> = collectPreEvolutionIds(() => true);
 
 const TYPE_BOOST_MOD = 1.2;
 const TYPE_RESIST_MOD = 0.5;
@@ -115,16 +113,12 @@ function typeBoostItem(id: HeldItemId, boostType: PokemonType): HeldItemHandler 
   };
 }
 
-function legendaryOrb(
-  id: HeldItemId,
-  holders: readonly string[],
-  secondType: PokemonType,
-): HeldItemHandler {
+function legendaryOrb(id: HeldItemId, speciesId: string, secondType: PokemonType): HeldItemHandler {
   return {
     id,
     onDamageModify: (context) =>
       context.isAttacker &&
-      holders.includes(context.self.definitionId) &&
+      getSpeciesId(context.self.definitionId) === speciesId &&
       (context.move.type === PokemonType.Dragon || context.move.type === secondType)
         ? ORB_MOD
         : 1.0,
@@ -693,7 +687,7 @@ function deepSeaItem(id: HeldItemId, appliesToAttacker: boolean): HeldItemHandle
   return {
     id,
     onDamageModify: (context) =>
-      context.self.definitionId === CLAMPERL_DEFINITION_ID &&
+      getSpeciesId(context.self.definitionId) === CLAMPERL_SPECIES_ID &&
       context.move.category === Category.Special &&
       context.isAttacker === appliesToAttacker
         ? multiplier
@@ -863,7 +857,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.LightBall,
     onDamageModify: (context) => {
-      if (!context.isAttacker || context.self.definitionId !== PIKACHU_DEFINITION_ID) {
+      if (!context.isAttacker || getSpeciesId(context.self.definitionId) !== PIKACHU_SPECIES_ID) {
         return 1.0;
       }
       return LIGHT_BALL_MOD;
@@ -887,7 +881,7 @@ const baseItemHandlers: HeldItemHandler[] = [
       if (context.isAttacker) {
         return 1.0;
       }
-      if (!EVIOLITE_ELIGIBLE_SPECIES_IDS.has(context.self.definitionId)) {
+      if (!EVIOLITE_HOLDERS.has(context.self.definitionId)) {
         return 1.0;
       }
       return EVIOLITE_DEFENSE_MOD;
@@ -922,7 +916,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.Leek,
     onCritStageBoost: ({ self }) => {
-      if (self.definitionId !== FARFETCH_D_DEFINITION_ID) {
+      if (getSpeciesId(self.definitionId) !== FARFETCH_D_SPECIES_ID) {
         return 0;
       }
       return LEEK_CRIT_STAGES;
@@ -932,7 +926,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.ThickClub,
     onDamageModify: (context) => {
-      if (!context.isAttacker || context.self.definitionId !== MAROWAK_DEFINITION_ID) {
+      if (!context.isAttacker || getSpeciesId(context.self.definitionId) !== MAROWAK_SPECIES_ID) {
         return 1.0;
       }
       if (context.move.category !== Category.Physical) {
@@ -1282,7 +1276,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.LuckyPunch,
     onCritStageBoost: ({ self }) =>
-      self.definitionId === CHANSEY_DEFINITION_ID ? LUCKY_PUNCH_CRIT_STAGES : 0,
+      getSpeciesId(self.definitionId) === CHANSEY_SPECIES_ID ? LUCKY_PUNCH_CRIT_STAGES : 0,
   },
 
   // Dé Pipé : moves multi-frappes toujours au max — flag lu dans handle-damage (miroir Multi-Coups).
@@ -1332,7 +1326,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     onDamageModify: (context) => {
       if (
         context.isAttacker ||
-        context.self.definitionId !== DITTO_DEFINITION_ID ||
+        getSpeciesId(context.self.definitionId) !== DITTO_SPECIES_ID ||
         context.self.transformState
       ) {
         return 1.0;
@@ -1404,7 +1398,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     id: HeldItemId.SoulDew,
     onDamageModify: (context) =>
       context.isAttacker &&
-      SOUL_DEW_HOLDERS.has(context.self.definitionId) &&
+      SOUL_DEW_HOLDERS.has(getSpeciesId(context.self.definitionId)) &&
       (context.move.type === PokemonType.Dragon || context.move.type === PokemonType.Psychic)
         ? SOUL_DEW_MOD
         : 1.0,
@@ -1433,9 +1427,9 @@ const baseItemHandlers: HeldItemHandler[] = [
   })),
 
   // Orbes Adamant, Perlé et Platiné : ×1,2 sur les capacités Dragon et du second type de leur légendaire.
-  legendaryOrb(HeldItemId.AdamantOrb, ["dialga"], PokemonType.Steel),
-  legendaryOrb(HeldItemId.LustrousOrb, ["palkia"], PokemonType.Water),
-  legendaryOrb(HeldItemId.GriseousOrb, ["giratina", "giratina-origin"], PokemonType.Ghost),
+  legendaryOrb(HeldItemId.AdamantOrb, "dialga", PokemonType.Steel),
+  legendaryOrb(HeldItemId.LustrousOrb, "palkia", PokemonType.Water),
+  legendaryOrb(HeldItemId.GriseousOrb, "giratina", PokemonType.Ghost),
 
   // Baies Jaboca et Pommo : touché par un coup physique (Jaboca) ou spécial (Pommo), l'attaquant perd 1/8
   // de ses PV max.
