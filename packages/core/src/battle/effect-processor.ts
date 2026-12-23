@@ -14,12 +14,9 @@ import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
-import { getTypeEffectiveness } from "./damage-calculator";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
-import { isEffectivelyGrounded } from "./field-global-system";
-import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import { handleCopyAbility } from "./handlers/ability-manip/handle-copy-ability";
 import { handleImposeAbility } from "./handlers/ability-manip/handle-impose-ability";
 import { handleSetAbility } from "./handlers/ability-manip/handle-set-ability";
@@ -110,6 +107,7 @@ import { handleRemoveType } from "./handlers/type-change/handle-remove-type";
 import { handleSoakType } from "./handlers/type-change/handle-soak-type";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
+import { moveEffectiveness } from "./move-effectiveness";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
 import { thawWounded } from "./thaw";
@@ -337,17 +335,15 @@ export function processEffects(
       }
       const abilityImmune = (immunityResult?.blocked ?? false) || (itemImmunity?.blocked ?? false);
 
-      // Gravité / Anti-Air: a grounded defender loses its Flying-type immunity to Ground moves.
-      const grounded = isEffectivelyGrounded(context.state, target);
       let effectiveness = abilityImmune
         ? 0
-        : getTypeEffectiveness(
-            context.move.type,
-            defenderTypes,
+        : moveEffectiveness(
+            context.state,
             context.typeChart,
-            undefined,
-            bypassesGhostImmunity(casterAbilityId, target),
-            grounded,
+            context.move,
+            casterAbilityId,
+            target,
+            defenderTypes,
           );
       if (
         isCircumstantiallyImmune(

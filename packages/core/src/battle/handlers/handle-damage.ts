@@ -19,7 +19,7 @@ import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
-import { applyPostRoll, calculateDamageWithCrit, getTypeEffectiveness } from "../damage-calculator";
+import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { resolveDamageContext } from "../damage-context";
 import { checkDefense, checkWideGuardCover } from "../defense-check";
 import { drainFromHit } from "../drain-from-hit";
@@ -31,10 +31,10 @@ import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
-import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
 import { consumeHeldItem } from "../held-item-transfer";
 import { inflictRecoil } from "../inflict-recoil";
 import { tryMentalHerbCure } from "../mental-herb";
+import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 
@@ -155,11 +155,13 @@ function dealSingleHit(
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
   let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
 
-  // Querelleur (scrappy): Normal/Fighting moves treat Ghost as neutral, so the reported
-  // effectiveness must match the damage calc (otherwise the hit shows "no effect" yet deals damage).
-  const scrappyGhostBypass = bypassesGhostImmunity(
+  const effectiveness = moveEffectiveness(
+    context.state,
+    context.typeChart,
+    context.move,
     context.abilityRegistry?.getForPokemon(context.attacker)?.id,
     target,
+    defenderTypes,
   );
 
   // OHKO family (K.O. en un coup): damage is fixed to the target's max HP, ignoring Helping Hand /
@@ -167,15 +169,7 @@ function dealSingleHit(
   // path is only reached for a non-immune target; the `=== 0 ? 0` is a defensive failsafe. Everything
   // downstream (Protection/Ténacité via checkDefense, Baie Ceinture, Clone) applies as usual.
   if (context.move.isOhko) {
-    const ohkoEffectiveness = getTypeEffectiveness(
-      context.move.type,
-      defenderTypes,
-      context.typeChart,
-      context.move.typeEffectivenessOverride,
-      scrappyGhostBypass,
-      damageContext.fieldGlobal.defenderGroundedByGravity === true,
-    );
-    damage = ohkoEffectiveness === 0 ? 0 : target.maxHp;
+    damage = effectiveness === 0 ? 0 : target.maxHp;
   }
 
   const defenseResult =
@@ -223,15 +217,7 @@ function dealSingleHit(
   const targetItem = damageContext.fieldGlobal.defenderItemSuppressed
     ? undefined
     : context.itemRegistry?.getForPokemon(target);
-  const isSuperEffective =
-    getTypeEffectiveness(
-      context.move.type,
-      defenderTypes,
-      context.typeChart,
-      context.move.typeEffectivenessOverride,
-      scrappyGhostBypass,
-      damageContext.fieldGlobal.defenderGroundedByGravity === true,
-    ) > 1;
+  const isSuperEffective = effectiveness > 1;
   const isContact = context.move.flags?.contact === true;
   // Pare-Effet (protective-pads) / Gant de Boxe (punching-glove): the holder's contact moves ignore
   // the target's contact-triggered reactions (Casque Brut recoil, Statik, Peau Dure, Boom Final…).
@@ -250,15 +236,6 @@ function dealSingleHit(
     actualDamage = target.currentHp - 1;
     focusSashTriggered = true;
   }
-
-  const effectiveness = getTypeEffectiveness(
-    context.move.type,
-    defenderTypes,
-    context.typeChart,
-    context.move.typeEffectivenessOverride,
-    scrappyGhostBypass,
-    damageContext.fieldGlobal.defenderGroundedByGravity === true,
-  );
 
   if (isCrit) {
     events.push({ type: BattleEventType.CriticalHit, targetId: target.id });

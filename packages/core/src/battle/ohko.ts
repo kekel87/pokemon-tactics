@@ -1,10 +1,11 @@
 import { PokemonType } from "../enums/pokemon-type";
+import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { TypeChart } from "../types/type-chart";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
-import { getTypeEffectiveness } from "./damage-calculator";
+import { moveEffectiveness } from "./move-effectiveness";
 
 /** Reason a target is immune to a one-hit-KO move (drives the log / no-effect message). */
 export type OhkoImmunity = "type" | "ice" | "sturdy";
@@ -43,17 +44,16 @@ export function ohkoImmunityReason(
     typeChart: TypeChart;
     targetTypes: PokemonType[];
     abilityRegistry?: AbilityHandlerRegistry;
-    scrappyGhostBypass?: boolean;
-    groundedByGravity?: boolean;
+    state: BattleState;
   },
 ): OhkoImmunity | null {
-  const effectiveness = getTypeEffectiveness(
-    move.type,
-    context.targetTypes,
+  const effectiveness = moveEffectiveness(
+    context.state,
     context.typeChart,
-    move.typeEffectivenessOverride,
-    context.scrappyGhostBypass ?? false,
-    context.groundedByGravity ?? false,
+    move,
+    context.abilityRegistry?.getForPokemon(attacker)?.id,
+    target,
+    context.targetTypes,
   );
   if (effectiveness === 0) {
     return "type";

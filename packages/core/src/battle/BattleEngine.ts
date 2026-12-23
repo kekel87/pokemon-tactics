@@ -121,7 +121,6 @@ import {
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
-import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
 import { defensiveClearHandler } from "./handlers/defensive-clear-handler";
@@ -164,6 +163,7 @@ import {
   isMetronomeCallable,
   isSleepTalkCallable,
 } from "./move-copy/callable-moves";
+import { moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
@@ -1181,7 +1181,14 @@ export class BattleEngine {
     }
     return (
       ability?.blocksNonSuperEffective === true &&
-      getTypeEffectiveness(move.type, this.effectiveTypesOf(target), this.typeChart) <= 1
+      moveEffectiveness(
+        this.state,
+        this.typeChart,
+        move,
+        this.abilityRegistry?.getForPokemon(attacker)?.id,
+        target,
+        this.effectiveTypesOf(target),
+      ) <= 1
     );
   }
 
@@ -1426,8 +1433,7 @@ export class BattleEngine {
       typeChart: this.typeChart,
       targetTypes,
       abilityRegistry: this.abilityRegistry ?? undefined,
-      scrappyGhostBypass: this.reachesGhost(attacker, target),
-      groundedByGravity: isEffectivelyGrounded(this.state, target),
+      state: this.state,
     });
   }
 
@@ -1438,10 +1444,6 @@ export class BattleEngine {
    */
   private effectiveTypesOf(pokemon: PokemonInstance): PokemonType[] {
     return resolveBaseTypes(pokemon, this.pokemonTypesMap);
-  }
-
-  private reachesGhost(attacker: PokemonInstance, defender: PokemonInstance): boolean {
-    return bypassesGhostImmunity(this.abilityRegistry?.getForPokemon(attacker)?.id, defender);
   }
 
   /** Conditions a move puts on its user or the field: berry, flingable item, species, weather. */
