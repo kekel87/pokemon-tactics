@@ -33,6 +33,12 @@ export const EffectKind = {
   PostEntryHazard: "post_entry_hazard",
   /** Clear entry-hazard traps within a radius of the user (Tour Rapide / Anti-Brume). */
   RemoveEntryHazards: "remove_entry_hazards",
+  /** Tour Rapide, Toupie Éclat: the user shakes off Vampigraine and the traps that hurt. */
+  BreakFree: "break_free",
+  /** Grand Nettoyage (tidy-up): every Clone around the user goes, on both sides. */
+  RemoveSubstitutes: "remove_substitutes",
+  /** Décalquage (doodle): the user and the allies around take the target's ability. */
+  ShareTargetAbility: "share_target_ability",
   /** Post the persistent Imprison ("Possessif") volatile on the caster. */
   PostImprison: "post_imprison",
   /** Apply a one-shot Charge-Time tax on the target's next action (Dépit / spite). */

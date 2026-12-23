@@ -24,6 +24,7 @@ import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockp
 import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
 import { happenedSinceLastAction } from "../battle/happened-since-last-action";
 import { isHealBlocked } from "../battle/heal-block-system";
+import { isBindingStatus } from "../battle/is-binding-status";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
@@ -402,6 +403,17 @@ function scoreUseMove(
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.EverybodyEatsBerry)) {
     return scoreTeatime(currentPokemon, enemies, allies, move, engine, weights, capabilities);
+  }
+
+  const sharedAbility = move.effects.find(
+    (effect): effect is Extract<Effect, { kind: typeof EffectKind.ShareTargetAbility }> =>
+      effect.kind === EffectKind.ShareTargetAbility,
+  );
+  if (sharedAbility !== undefined) {
+    const target = findAt(enemies, action.targetPosition);
+    return target === undefined
+      ? -1
+      : scoreDoodle(currentPokemon, target, allies, sharedAbility.radius, weights, capabilities);
   }
 
   // Manip talent (Soucigraine / Suc Digestif / Imitation / Échange, plan 153) : Statuts sans branche →
@@ -1030,6 +1042,14 @@ function scoreUseMove(
         score += statusOdds * weights.statChanges;
       }
     }
+  }
+
+  // Tour Rapide, Toupie Éclat : se libérer de Vampigraine ou d'une entrave vaut son prix.
+  if (
+    move.effects.some((effect) => effect.kind === EffectKind.BreakFree) &&
+    currentPokemon.volatileStatuses.some(isBindingStatus)
+  ) {
+    score += weights.statChanges * 1.5;
   }
 
   // Croque Fort : rester cloué à côté de sa proie ne vaut rien si l'ennemi peut nous mettre K.O.
@@ -1794,6 +1814,8 @@ function scoreSelfMove(
   const hasRemoveHazards = move.effects.some(
     (effect) => effect.kind === EffectKind.RemoveEntryHazards,
   );
+  // Grand Nettoyage : ce que le ménage rapporte en plus des crans.
+  let cleaningValue = 0;
   if (hasRemoveHazards) {
     if (!state) {
       return weights.statChanges;
@@ -1801,7 +1823,11 @@ function scoreSelfMove(
     const hazardNearby = state.entryHazards.some(
       (cell) => manhattanDistance(cell.tile, currentPokemon.position) <= HAZARD_REMOVAL_RADIUS,
     );
-    return hazardNearby ? weights.statChanges * 1.5 : -1;
+    const cleaning = hazardNearby ? weights.statChanges * 1.5 : 0;
+    if (!hasSelfBuff) {
+      return hazardNearby ? cleaning : -1;
+    }
+    cleaningValue = cleaning + scoreCloneRemoval(currentPokemon, move, state, weights);
   }
 
   // Requiem (perish-song): hits the caster too, so it is a desperation / mutual-KO tool. Value it only
@@ -2196,7 +2222,8 @@ function scoreSelfMove(
     ? stockpileHeadroom(currentPokemon)
     : buffHeadroom(currentPokemon, move, EffectTarget.Self);
   if (headroom <= 0 || isContrary) {
-    return curesItself ? cureValue : -1;
+    const leftover = cureValue + cleaningValue;
+    return leftover > 0 ? leftover : -1;
   }
 
   /*
@@ -2247,7 +2274,8 @@ function scoreSelfMove(
     : weights.statChanges * SETUP_FREE_TURN;
   // Le score suit le gain RÉEL : un move à +2 vaut moitié prix à +5, un move à +1 vaut plein tarif
   // jusqu'à +5 puis plus rien. Voir `buffHeadroom`.
-  return base * headroom + cureValue;
+  const total = base * headroom + cureValue + cleaningValue;
+  return total > 0 ? total : -1;
 }
 
 /**
@@ -2588,6 +2616,54 @@ function scoreCallMove(
  * direction. Valeur ∝ nb d'alliés vivants (self inclus), × durabilité du lanceur × bonus early ; −1 si
  * un vent est déjà actif (le recast ne fait que remplacer).
  */
+/** Chaque Clone ennemi que Grand Nettoyage retire, moins chacun des nôtres. */
+function scoreCloneRemoval(
+  caster: PokemonInstance,
+  move: MoveDefinition,
+  state: BattleState,
+  weights: AiProfile["scoringWeights"],
+): number {
+  const removal = move.effects.find(
+    (effect): effect is Extract<Effect, { kind: typeof EffectKind.RemoveSubstitutes }> =>
+      effect.kind === EffectKind.RemoveSubstitutes,
+  );
+  if (removal === undefined) {
+    return 0;
+  }
+  let score = 0;
+  for (const mon of state.pokemon.values()) {
+    if (
+      mon.currentHp > 0 &&
+      hasSubstitute(mon) &&
+      manhattanDistance(mon.position, caster.position) <= removal.radius
+    ) {
+      score += (mon.playerId === caster.playerId ? -1.5 : 1.5) * weights.statChanges;
+    }
+  }
+  return score;
+}
+
+/** Décalquage : ce que chacun gagne au change, le lanceur et ses alliés proches. */
+function scoreDoodle(
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  allies: readonly PokemonInstance[],
+  radius: number,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  if (hasSubstitute(target)) {
+    return -1;
+  }
+  const copied = abilityCopyValue(knownAbilityId(target, capabilities));
+  const gain = [caster, ...allies]
+    .filter(
+      (mon) => mon.currentHp > 0 && manhattanDistance(mon.position, caster.position) <= radius,
+    )
+    .reduce((total, mon) => total + copied - abilityCopyValue(effectiveAbilityId(mon)), 0);
+  return gain > 0 ? gain * weights.statChanges : -1;
+}
+
 function scoreCourtChange(
   caster: PokemonInstance,
   target: PokemonInstance,

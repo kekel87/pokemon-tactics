@@ -417,6 +417,34 @@ const JUDGMENTS: Judgment[] = [
       "behind Abri": { foe: shielded },
     },
   },
+  {
+    moveId: "tidy-up",
+    at: CASTER_TILE,
+    worthIt: { caster: { moveIds: ["tidy-up", "tackle"] } },
+    pointless: {
+      "with its stats at their peak": {
+        caster: {
+          statStages: {
+            ...MockPokemon.base.statStages,
+            [StatName.Attack]: 6,
+            [StatName.Speed]: 6,
+          },
+        },
+      },
+    },
+  },
+  {
+    moveId: "doodle",
+    worthIt: { foe: { abilityId: "speed-boost" } },
+    pointless: {
+      "for a handicap": { foe: { abilityId: "truant" } },
+      "when all have it already": {
+        caster: { abilityId: "speed-boost" },
+        foe: { abilityId: "speed-boost" },
+      },
+      "behind a Clone": { foe: { abilityId: "speed-boost", substituteHp: 100 } },
+    },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -584,6 +612,7 @@ const LOST_TURNS: Judgment[] = [
   { moveId: "mighty-cleave", worthIt: { foe: shielded }, pointless: {} },
   { moveId: "make-it-rain", worthIt: {}, pointless: { "behind Abri": { foe: shielded } } },
   { moveId: "ivy-cudgel", worthIt: {}, pointless: { "behind Abri": { foe: shielded } } },
+  { moveId: "mortal-spin", worthIt: {}, pointless: { "behind Abri": { foe: shielded } } },
 ];
 
 describe.each([...JUDGMENTS, ...LOST_TURNS])(

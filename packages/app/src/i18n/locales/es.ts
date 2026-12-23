@@ -956,6 +956,10 @@ const es: Translations = {
     "🧬 Anula la habilidad de quien haya actuado desde tu última acción",
   "moveTooltip.tag.hitsAirborne": "🏹 Alcanza a los Pokémon en el aire",
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
+  "moveTooltip.tag.shareTargetAbility":
+    "🧬 El usuario y sus aliados cercanos copian la habilidad del objetivo",
+  "moveTooltip.tag.removeSubstitutes": "🧹 Elimina todos los Sustitutos alrededor del usuario",
+  "moveTooltip.tag.breakFree": "🌀 Libera al usuario de Drenadoras y ataduras",
   "moveTooltip.tag.electricTerrainPower": "⚡ ×1.5 si el usuario está en Campo Eléctrico",
   "moveTooltip.tag.swapAuras":
     "🔄 Intercambia pantallas y velos con el objetivo · invierte Viento Afín",

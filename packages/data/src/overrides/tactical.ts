@@ -1734,7 +1734,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   // around itself (r1). Anti-Brume = a wider r2 gust that only clears hazards.
   "rapid-spin": {
     targeting: { kind: TargetingKind.Zone, radius: 1 },
-    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.RemoveEntryHazards, radius: 1 }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.RemoveEntryHazards, radius: 1 },
+      { kind: EffectKind.BreakFree },
+    ],
   },
   defog: {
     targeting: { kind: TargetingKind.Self },
@@ -5426,5 +5430,40 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
     effects: [{ kind: EffectKind.Damage }],
     critRatio: 1,
+  },
+  "mortal-spin": {
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Poisoned, chance: 100 },
+      { kind: EffectKind.RemoveEntryHazards, radius: 1 },
+      { kind: EffectKind.BreakFree },
+    ],
+  },
+  "tidy-up": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.RemoveSubstitutes, radius: 3 },
+      { kind: EffectKind.RemoveEntryHazards, radius: 3 },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  doodle: {
+    // Décalquage : sans drapeau `protect`, il passe Abri comme Imitation dans les jeux.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.ShareTargetAbility, radius: 2 }],
+    bypassProtect: true,
   },
 };

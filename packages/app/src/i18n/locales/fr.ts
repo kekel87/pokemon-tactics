@@ -952,6 +952,10 @@ const fr: Translations = {
     "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.shareTargetAbility":
+    "🧬 Le lanceur et ses alliés proches copient le talent de la cible",
+  "moveTooltip.tag.removeSubstitutes": "🧹 Retire tous les Clones autour de soi",
+  "moveTooltip.tag.breakFree": "🌀 Libère le lanceur de Vampigraine et des entraves",
   "moveTooltip.tag.electricTerrainPower": "⚡ ×1.5 si le lanceur est sur Champ Électrifié",
   "moveTooltip.tag.swapAuras": "🔄 Échange écrans et voiles avec la cible · retourne Vent Arrière",
   "moveTooltip.tag.everybodyEatsBerry": "🍓 Tout le monde mange sa Baie, lanceur compris",

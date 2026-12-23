@@ -341,6 +341,10 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 15. Danse Éveil : autour ou devant ? | Zone rayon 1 | Comme Danse du Feu |
 | 16. Capacités sans porteur | En écrire 5, reporter Goudronnage et Sommation | Les 5 ne coûtent aucun mécanisme propre |
 | 17. Tour Rapide doit-il aussi libérer de Vampigraine et des entraves ? | Oui, avec Toupie Éclat au lot 9e | Il ne retire aujourd'hui que les pièges au sol ; même effet dans les jeux |
+| 18. Ultime Bastion : combien de fois ? | Une seule par Pokémon, jusqu'à son K.O. | Dans les jeux, il échoue tant qu'on est cloué par lui ; un Spectre, jamais cloué ici, le relancerait sans fin |
+| 19. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
+| 20. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
+| 21. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
 
 ## Écarts
 
@@ -359,6 +363,16 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6d, Lilliput.** Le code n'avait rien sur l'écrasement d'un Pokémon sous Lilliput. Règle générale posée pour toutes les capacités concernées des vrais jeux : Plaquage, Écrasement, Draco-Charge, Tacle Lourd, Tacle Feu, Bulldoboule, Volt Assaut et Flying Press.
 - **6d, sol.** Anti-Air ne cloue plus une cible déjà au sol ou cachée derrière son Clone (rien ne change pour elle, plus de faux message).
 - **6d, Absorbe-Terre.** Ce talent absorbe aussi Myria-Flèches : seuls Lévitation, le Ballon, Vol Magnétik, Lévikinésie et le type Vol sont ignorés.
+- **8a, Hache de Pierre.** Le piège compte comme effet secondaire pour Sans Limite, qui l'échange contre ×1,3, mais il passe Écran Poudre et se pose aussi sous un Clone. Rien si l'attaque rate ou si le lanceur tombe (Showdown).
+- **8a, Griffes Funestes.** Tranchante dans Champions, pas dans la référence du dépôt : drapeau ajouté à la main.
+- **8b, Croque Fort.** Le lanceur n'est tenu que par une proie encore debout et sans Clone. Un Spectre ou un porteur de Carapace Mue n'est jamais tenu ; l'autre l'est quand même.
+- **8b, Octoprise.** La baisse vient du lanceur, comme une attaque : Corps Sain et Brume l'arrêtent, Acharné y réagit.
+- **8d, Thérémonie.** Elle passe Abri, le Clone, Tension, Maladresse et Zone Magique (Showdown).
+- **8d, Change-Côté.** Les écrans gardent leurs tours restants. Vent Arrière étant ici un vent unique, il se retourne sans changer de durée. Rune Protect et Brume suivent les écrans.
+- **9a, Habanerage.** Un Clone arrête maintenant aussi les hausses venues d'un ennemi : la règle corrige aussi Vantardise et Flatterie.
+- **9a, Ruée d'Or.** Le malus tombe même si l'attaque rate, comme Surchauffe et les autres ici ; dans les jeux, non. Noté dans `.claude/deferred-findings.md` pour toutes ces attaques.
+- **9e, Tour Rapide et Toupie Éclat.** Ils ôtent Vampigraine et les entraves qui blessent, pas Regard Noir ni Croque Fort (Showdown).
+- **9e, Décalquage.** Il passe Abri mais pas un Clone (Showdown), et sert encore l'allié quand le lanceur a déjà le talent.
 
 ## Recette
 

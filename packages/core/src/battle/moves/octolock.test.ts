@@ -57,6 +57,23 @@ describe("Octoprise (octolock)", () => {
     expect(defensesOf(battle.foe)).toEqual([0, 0]);
   });
 
+  it("holds again when its user takes that step back", () => {
+    const battle = playMove("octolock");
+    battle.engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [{ x: 1, y: 2 }],
+    });
+    const { success } = battle.engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UndoMove,
+      pokemonId: "caster",
+    });
+
+    expect(success).toBe(true);
+    const foe = battle.state.pokemon.get("foe");
+    expect(foe && isHeld(foe)).toBe(true);
+  });
+
   it("spares the stats of Corps Sain, and wakes Acharné", () => {
     const [clearBody, defiant] = ["clear-body", "defiant"].map((abilityId) => {
       const battle = playMove("octolock", { foe: { abilityId } });
