@@ -484,7 +484,15 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
           selectedPokemonId = pokemonId;
           showRoster(playerId, teamIndex, team);
         },
-        ...(canFinish ? { onFinish: () => finishCurrentPlayer() } : {}),
+        ...(canFinish
+          ? {
+              onFinish: () => {
+                // Une orientation restée ouverte laisserait son Pokémon à l'écran, hors du combat.
+                combat.cancelDirectionPicker();
+                finishCurrentPlayer();
+              },
+            }
+          : {}),
       },
     );
   }
@@ -746,6 +754,8 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
        * `turn-timed-out` pose pour les 60 s du tour. À lire rapporté au nombre de parties en ligne.
        */
       countAction(TelemetryAction.PlacementTimedOut);
+      // Avant le tirage : le Pokémon en cours d'orientation peut être reposé ailleurs.
+      combat.cancelDirectionPicker();
       for (const entry of phase.autoPlaceForPlayer(localPlayerId, gridCenter)) {
         addBillboard(entry);
       }

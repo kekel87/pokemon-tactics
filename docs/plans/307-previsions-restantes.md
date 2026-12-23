@@ -17,6 +17,8 @@ Statut : codé, recette à faire. Branche `previsions-restantes`, partie d'`ia-d
 ## Vérification
 
 - `forecast-accuracy.integration.test.ts` : la prévision comparée au coup joué.
+- Placement : « Terminer » et la fin du temps en ligne annulent l'orientation en cours, son Pokémon ne reste plus à
+  l'écran hors du combat (`placement-flow.integration.test.ts`).
 
 ## Laissé de côté
 
