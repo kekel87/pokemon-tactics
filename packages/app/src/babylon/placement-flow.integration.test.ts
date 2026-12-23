@@ -1,6 +1,7 @@
 import { Direction, type MapFormat, PlayerController, PlayerId } from "@pokemon-tactic/core";
 import { pocArena } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { InputRegistration } from "../input/input-system";
 import { createPlacementSceneDouble, PlacementRosterDouble } from "../testing/placement-doubles";
 import {
   type PlacementFlowOptions,
@@ -11,6 +12,18 @@ import {
 vi.mock("@pokemon-tactic/ui-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@pokemon-tactic/ui-dom")>()),
   PlacementRoster: (await import("../testing/placement-doubles")).PlacementRosterDouble,
+}));
+
+const input = vi.hoisted(() => ({ registration: null as InputRegistration | null }));
+
+vi.mock("../input/input-system", () => ({
+  getInputSystem: () => ({
+    tracker: { isFocusDriven: () => false },
+    register: (registration: InputRegistration) => {
+      input.registration = registration;
+      return () => undefined;
+    },
+  }),
 }));
 
 const SEED = 4242;
@@ -103,6 +116,34 @@ describe("startPlacementFlow with a facing picker left open", () => {
     expect(flow.billboards()).toHaveLength(3);
     expect(rosterIds()).toEqual(["p2-pikachu", "p2-geodude", "p2-zubat"]);
     flow.clickFreeTile(1, 2);
+  });
+
+  it("cancels the facing, not the previous placement, from the roster step", () => {
+    const flow = openPlacement(PlayerController.Human);
+    flow.clickFreeTile(0, 0);
+    flow.confirmFacing();
+    flow.clickFreeTile(1, 0);
+    flow.confirmFacing();
+    const validated = sortedKeys(flow.billboards());
+    flow.clickFreeTile(1, 1);
+
+    expect(input.registration?.context()).toBe("menu");
+    expect(input.registration?.menu?.cancel?.()).toBe(true);
+    expect(sortedKeys(flow.billboards())).toEqual(validated);
+    expect(rosterIds()).toEqual(["p2-pikachu", "p2-geodude", "p2-zubat"]);
+    flow.clickFreeTile(1, 1);
+  });
+
+  it("keeps a single pending Pokemon when another one is picked in the roster", () => {
+    const flow = openPlacement(PlayerController.Ai);
+    flow.clickFreeTile(0, 0);
+    PlacementRosterDouble.callbacks?.onSelect("p1-rattata");
+    flow.confirmFacing();
+    PlacementRosterDouble.callbacks?.onFinish?.();
+
+    const placements = flow.results[0]?.placements ?? [];
+    expect(placements.map((entry) => entry.pokemonId)).toContain("p1-bulbasaur");
+    expect(sortedKeys(flow.billboards())).toEqual(sortedKeys(placements));
   });
 
   it("offers no finish while the only Pokemon still waits for its facing", () => {
