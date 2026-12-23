@@ -948,6 +948,11 @@ export interface Translations {
   "moveTooltip.tag.electrify": string;
   "moveTooltip.tag.addType": string;
   "moveTooltip.tag.retreatsIfLowered": string;
+  "moveTooltip.tag.paysForStats": string;
+  "moveTooltip.tag.curesBurn": string;
+  "moveTooltip.tag.curesTarget": string;
+  "moveTooltip.tag.healsMoreInSand": string;
+  "moveTooltip.tag.stoppedByDamp": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
@@ -1298,6 +1303,7 @@ export interface Translations {
   "battleLog.status.snatching.removed": string;
   "battleLog.status.electrified.applied": string;
   "battleLog.status.electrified.removed": string;
+  "battleLog.paidForStats": string;
   "battleLog.status.telekinesis.applied": string;
   "battleLog.status.telekinesis.removed": string;
   "battleLog.status.trapped.removed": string;

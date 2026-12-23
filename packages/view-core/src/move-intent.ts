@@ -17,6 +17,7 @@ const HEAL_EFFECT_KINDS: ReadonlySet<EffectKind> = new Set([
   EffectKind.HealTarget,
   EffectKind.HealByTargetStat,
   EffectKind.CureTeamStatus,
+  EffectKind.CureTargetStatus,
   EffectKind.PostHealOverTime,
   EffectKind.PostWish,
   // Vœu Soin (healing-wish): revives / fully heals the targeted occupant.

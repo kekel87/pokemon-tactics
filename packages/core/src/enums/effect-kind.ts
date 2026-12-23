@@ -19,6 +19,7 @@ export const EffectKind = {
   CureTeamStatus: "cure_team_status",
   /** Wake the targets still standing after the hit (wake-up-slap). */
   WakeTarget: "wake_target",
+  CureTargetStatus: "cure_target_status",
   /** Heal the caster by the target's effective stat value, then a stat drop follows (strength-sap). */
   HealByTargetStat: "heal_by_target_stat",
   /** Post a persistent heal-over-time volatile on the caster (ingrain, aqua-ring). */
