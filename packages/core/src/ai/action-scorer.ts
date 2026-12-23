@@ -2024,12 +2024,28 @@ function scoreSelfMove(
     return enemyHasStatusMoveInRange(enemies, currentPokemon, 5) ? weights.statChanges : -1;
   }
 
-  // Bouclier Royal, Blocage : n'arrêtent que les attaques, et punissent le contact, comme Blockhaus.
+  // Bouclier Royal, Blocage, Piège de Fil, Rempart Brûlant : n'arrêtent que les attaques, et
+  // punissent le contact, comme Blockhaus.
   const shield = move.effects.find((effect) => effect.kind === EffectKind.Defensive);
   const isStruck = () => anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
   if (shield !== undefined && shieldOf(shield.defenseKind)?.stopsStatusMoves === false) {
+    const status = shieldOf(shield.defenseKind)?.contactCost?.status;
+    const punishable =
+      status === undefined
+        ? enemies
+        : enemies.filter((enemy) =>
+            engine.canReceiveStatus(currentPokemon, enemy, move, status, capabilities.readsDamage),
+          );
     return isStruck()
-      ? scorePunishingShield(currentPokemon, enemies, enemies, move, moveRegistry, engine, weights)
+      ? scorePunishingShield(
+          currentPokemon,
+          enemies,
+          punishable,
+          move,
+          moveRegistry,
+          engine,
+          weights,
+        )
       : -1;
   }
   if (shield?.defenseKind === DefensiveKind.BanefulBunker) {

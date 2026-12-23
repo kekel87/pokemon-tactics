@@ -983,6 +983,8 @@ export interface Translations {
   "moveTooltip.tag.strongerInGravity": string;
   "moveTooltip.tag.splitsHits": string;
   "moveTooltip.tag.obstruct": string;
+  "moveTooltip.tag.burningBulwark": string;
+  "moveTooltip.tag.silkTrap": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
   "moveTooltip.tag.cureOwnStatus": string;
@@ -1158,6 +1160,8 @@ export interface Translations {
   "battleLog.defense.obstruct": string;
   "battleLog.defense.protect": string;
   "battleLog.defense.quick_guard": string;
+  "battleLog.defense.burning_bulwark": string;
+  "battleLog.defense.silk_trap": string;
   "battleLog.defense.spiky_shield": string;
   "battleLog.defense.wide_guard": string;
   "battleLog.defenseActivated": string;

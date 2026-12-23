@@ -5893,4 +5893,15 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.Obstruct }],
     effectTier: EffectTier.Reactive,
   },
+  // Lot 9d : boucliers.
+  "silk-trap": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.SilkTrap }],
+    effectTier: EffectTier.Reactive,
+  },
+  "burning-bulwark": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.BurningBulwark }],
+    effectTier: EffectTier.Reactive,
+  },
 };

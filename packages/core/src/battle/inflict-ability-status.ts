@@ -17,7 +17,7 @@ export interface AbilityStatusInput extends StatusSuffering {
 
 /**
  * The one way a status goes from a reaction to a mon, without a status move: Statik, Pose Spore, Chaîne
- * Toxique, Synchro, Bec-Canon, Blockhaus. Everything that keeps a status away from `target` counts, and stops it
+ * Toxique, Synchro, Bec-Canon, Blockhaus, Rempart Brûlant. Everything that keeps a status away from `target` counts, and stops it
  * without a word (Showdown's `trySetStatus`). A Clone does not: the status is no part of the hit.
  * @returns the status event first, or nothing at all when the status did not take.
  */
