@@ -128,11 +128,11 @@ import {
  * d'autre ne calculent plus le même combat.
  */
 /**
- * 21 → 22 (2026-12-23, plans 269 à 302) : 35 capacités des générations 2 à 4, météos départagées à
- * l'entrée et une série de règles corrigées (ruées, protections de zone, dégel, recul, précision). Deux
- * builds ne calculent plus le même combat.
+ * 21 → 23 (2026-12-23) : les générations 5 à 9 ajoutent des Pokemon jouables, des talents, des
+ * capacités et des objets. La 22 est prise sur `main` par les capacités C2 des générations 2 à 4 et
+ * les règles corrigées avec elles. Deux builds ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 22;
+export const NETWORK_VERSION = 23;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).
