@@ -350,8 +350,9 @@ function scoreUseMove(
   // Cognobidon guard-rail (belly-drum, plan 154): value it only at high HP with a low Attack stage;
   // hard negative when it would fail (HP ≤ 50% or Attack maxed) so the AI never suicides. Fine
   // valuation (win-condition behind a wall) deferred to the grouped AI pass.
-  if (move.effects.some((effect) => effect.kind === EffectKind.BellyDrum)) {
-    return scoreBellyDrum(currentPokemon, enemies, engine, weights);
+  const bellyDrum = move.effects.find((effect) => effect.kind === EffectKind.BellyDrum);
+  if (bellyDrum !== undefined) {
+    return scoreBellyDrum(currentPokemon, enemies, bellyDrum, engine, weights);
   }
 
   // Par Ici / Poudre Fureur (draw-attention, plan 155): guard-rail only — worthless with no enemy in
@@ -1380,30 +1381,34 @@ function scoreTransformApplication(
 }
 
 /**
- * Cognobidon garde-fou (belly-drum, plan 154): the −50% HP cost makes it a potential blunder. Fail
- * cases (HP ≤ 50% or Attack already maxed) → hard negative; risky (HP ≤ 70%) → neutral; safe → value
- * the +6 Attack proportionally to the headroom actually gained.
+ * Cognobidon (belly-drum, plan 154), Décharnement: the HP cost makes it a potential blunder. Fail
+ * cases (too little HP, stats already maxed) → hard negative; risky → neutral; safe → value the stages
+ * really gained, a full bar of one stat being worth a K.O.
  */
 function scoreBellyDrum(
   currentPokemon: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  { hpCostFraction, stats, stages }: Extract<Effect, { kind: typeof EffectKind.BellyDrum }>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   const hpRatio = currentPokemon.currentHp / currentPokemon.maxHp;
-  if (hpRatio <= 0.5 || currentPokemon.statStages[StatName.Attack] >= 6) {
+  const gained = stats.reduce(
+    (total, stat) => total + Math.min(stages, 6 - currentPokemon.statStages[stat]),
+    0,
+  );
+  if (hpRatio <= hpCostFraction || gained <= 0) {
     return -1;
   }
-  // Cognobidon sacrifie 50% PV max pour +6 Attaque (plan 161) : ne le jouer que si l'on survit au tour
+  // Des PV contre des crans (plan 161) : ne le jouer que si l'on survit au tour
   // pour en profiter — sinon on meurt avant d'avoir frappé, le boost est gâché.
   if (wouldKoUs(enemies, currentPokemon, engine)) {
     return -1;
   }
-  if (hpRatio < 0.7) {
+  if (hpRatio < hpCostFraction + 0.2) {
     return 0;
   }
-  const headroom = (6 - currentPokemon.statStages[StatName.Attack]) / 6;
-  return weights.killPotential * headroom;
+  return weights.killPotential * (gained / 6);
 }
 
 function sumStatStages(pokemon: PokemonInstance, stats: readonly StatName[]): number {

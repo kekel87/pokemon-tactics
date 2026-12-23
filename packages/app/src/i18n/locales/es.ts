@@ -877,6 +877,7 @@ const es: Translations = {
   "moveTooltip.tag.swapAbility": "🧬 Intercambia las habilidades",
   "moveTooltip.tag.curse": "👻 El efecto depende del tipo del usuario",
   "moveTooltip.tag.bellyDrum": "🥁 −50 % PS → Ataque al máximo",
+  "moveTooltip.tag.paysForStats": "🩸 −{percent} % PS máx. → {stats} +{stages}",
   "moveTooltip.tag.yawn": "⏳ Duerme al objetivo en el turno siguiente",
   "moveTooltip.tag.acupressure": "🎲 +2 a una característica aleatoria",
   "moveTooltip.tag.attract": "💔 Enamoramiento (sexo opuesto)",
@@ -1185,6 +1186,8 @@ const es: Translations = {
   "battleLog.endeavorApplied": "Los PS de {target} se han igualado a los del atacante (-{damage}).",
   "battleLog.endeavorFailed": "¡Pero ha fallado ({name})!",
   "battleLog.entryHazard.spikes": "Púas",
+  "battleLog.paidForStats":
+    "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
   "battleLog.entryHazard.stealth-rock": "Trampa Rocas",
   "battleLog.entryHazard.sticky-web": "Red Viscosa",
   "battleLog.entryHazard.toxic-spikes": "Púas Tóxicas",

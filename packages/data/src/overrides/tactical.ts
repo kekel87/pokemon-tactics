@@ -2175,7 +2175,9 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "belly-drum": {
     // Cognobidon: sacrifie 50% PV max, maximise l'Attaque (+6). Échoue si PV ≤ 50% ou Atq déjà +6.
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.BellyDrum, hpCostFraction: 0.5 }],
+    effects: [
+      { kind: EffectKind.BellyDrum, hpCostFraction: 0.5, stats: [StatName.Attack], stages: 12 },
+    ],
   },
   yawn: {
     // Bâillement: la cible ennemie r1 devient somnolente ; elle garde une action puis s'endort en
@@ -5570,5 +5572,16 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Self },
     effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.BurningBulwark }],
     effectTier: EffectTier.Reactive,
+  },
+  "fillet-away": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.BellyDrum,
+        hpCostFraction: 0.5,
+        stats: [StatName.Attack, StatName.SpAttack, StatName.Speed],
+        stages: 2,
+      },
+    ],
   },
 };

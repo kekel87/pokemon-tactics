@@ -639,7 +639,12 @@ export type BattleEvent =
       sourceId?: string;
     }
   | { type: typeof BattleEventType.Drowsy; targetId: string }
-  | { type: typeof BattleEventType.BellyDrumUsed; pokemonId: string; hpLost: number }
+  | {
+      type: typeof BattleEventType.BellyDrumUsed;
+      pokemonId: string;
+      hpLost: number;
+      stats: readonly StatName[];
+    }
   | { type: typeof BattleEventType.MagnetRisePosted; pokemonId: string; turns: number }
   | { type: typeof BattleEventType.MagnetRiseEnded; pokemonId: string }
   | {

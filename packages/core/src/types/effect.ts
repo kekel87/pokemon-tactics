@@ -208,7 +208,12 @@ export type Effect =
       /** Non-Ghost branch: self stat changes applied instead (−1 Spe / +1 Atk / +1 Def). */
       nonGhostStats: { stat: StatName; stages: number }[];
     }
-  | { kind: typeof EffectKind.BellyDrum; hpCostFraction: number }
+  | {
+      kind: typeof EffectKind.BellyDrum;
+      hpCostFraction: number;
+      stats: readonly StatName[];
+      stages: number;
+    }
   | { kind: typeof EffectKind.Yawn }
   | { kind: typeof EffectKind.RaiseRandomStat; stages: number; target: EffectTarget }
   | { kind: typeof EffectKind.Attract }

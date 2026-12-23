@@ -867,6 +867,7 @@ export interface Translations {
   "moveTooltip.tag.swapAbility": string;
   "moveTooltip.tag.curse": string;
   "moveTooltip.tag.bellyDrum": string;
+  "moveTooltip.tag.paysForStats": string;
   "moveTooltip.tag.yawn": string;
   "moveTooltip.tag.acupressure": string;
   "moveTooltip.tag.attract": string;
@@ -1160,6 +1161,7 @@ export interface Translations {
   "battleLog.endeavorApplied": string;
   "battleLog.endeavorFailed": string;
   "battleLog.entryHazard.spikes": string;
+  "battleLog.paidForStats": string;
   "battleLog.entryHazard.stealth-rock": string;
   "battleLog.entryHazard.sticky-web": string;
   "battleLog.entryHazard.toxic-spikes": string;

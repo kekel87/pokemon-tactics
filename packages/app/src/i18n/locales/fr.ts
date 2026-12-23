@@ -875,6 +875,7 @@ const fr: Translations = {
   "moveTooltip.tag.swapAbility": "🧬 Échange les talents",
   "moveTooltip.tag.curse": "👻 Effet selon le type du lanceur",
   "moveTooltip.tag.bellyDrum": "🥁 −50% PV → Attaque au max",
+  "moveTooltip.tag.paysForStats": "🩸 −{percent} % PV max → {stats} +{stages}",
   "moveTooltip.tag.yawn": "⏳ Endort au tour suivant",
   "moveTooltip.tag.acupressure": "🎲 +2 à une stat aléatoire",
   "moveTooltip.tag.attract": "💔 Infatuation (sexe opposé)",
@@ -1179,6 +1180,8 @@ const fr: Translations = {
   "battleLog.endeavorApplied": "{target} voit ses PV ramenés au niveau de l'attaquant (-{damage}).",
   "battleLog.endeavorFailed": "Mais cela échoue ({name}) !",
   "battleLog.entryHazard.spikes": "Picots",
+  "battleLog.paidForStats":
+    "{name} sacrifie des PV pour augmenter ses statistiques ! (-{hpLost} PV)",
   "battleLog.entryHazard.stealth-rock": "Pièges de Roc",
   "battleLog.entryHazard.sticky-web": "Toile Gluante",
   "battleLog.entryHazard.toxic-spikes": "Pics Toxik",
