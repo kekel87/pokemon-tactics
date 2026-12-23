@@ -15,6 +15,8 @@ export const ConditionKind = {
   TargetIsEnemy: "target_is_enemy",
   /** Caster and target have opposite genders, neither genderless (captivate). */
   TargetOppositeGender: "target_opposite_gender",
+  /** A standing ally with Commandant (commander) is within two tiles of the caster (order-up). */
+  CommanderNearby: "commander_nearby",
 } as const;
 
 export type ConditionKind = (typeof ConditionKind)[keyof typeof ConditionKind];

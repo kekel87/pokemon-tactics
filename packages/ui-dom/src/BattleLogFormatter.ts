@@ -753,6 +753,8 @@ export function formatBattleEvent(
       } else if (event.reason === TypeChangeReason.Added) {
         const typeLabel = getTypeName(event.newTypes.at(-1) ?? "", lang);
         message = translate("battleLog.typeChanged.added", { name, typeLabel });
+      } else if (event.reason === TypeChangeReason.DoubleShock) {
+        message = translate("battleLog.typeChanged.doubleShock", { name });
       } else if (event.newTypes.length === 0) {
         message = translate("battleLog.typeChanged.typeless", { name });
       } else {

@@ -2106,6 +2106,9 @@ export class BattleEngine {
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return false;
     }
+    if (isRepeatBlocked(pokemon, move)) {
+      return false;
+    }
     if (
       pokemon.hasMadeLastStand === true &&
       move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand)
@@ -2627,7 +2630,6 @@ export class BattleEngine {
 
         if (
           isTormentBlocked(currentPokemon, moveId) ||
-          isRepeatBlocked(currentPokemon, move) ||
           !this.meetsUsageConditions(currentPokemon, move)
         ) {
           continue;
@@ -3516,11 +3518,7 @@ export class BattleEngine {
       return { success: false, events: [encoreBlockedEvent], error: ActionError.InvalidAction };
     }
 
-    if (
-      isTormentBlocked(pokemon, moveId) ||
-      isRepeatBlocked(pokemon, move) ||
-      !this.meetsUsageConditions(pokemon, move)
-    ) {
+    if (isTormentBlocked(pokemon, moveId) || !this.meetsUsageConditions(pokemon, move)) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 

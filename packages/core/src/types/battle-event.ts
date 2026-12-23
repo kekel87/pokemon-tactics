@@ -31,6 +31,7 @@ export const TypeChangeReason = {
   ReflectType: "reflect-type",
   Soak: "soak",
   BurnUp: "burn-up",
+  DoubleShock: "double-shock",
   /** A talent changed the holder's type (Homochromie, Météo). */
   Ability: "ability",
   Camouflage: "camouflage",

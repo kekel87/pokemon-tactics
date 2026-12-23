@@ -25,6 +25,6 @@ export interface MoveFlags {
   minimize?: boolean;
   /** Thaws a frozen target it wounds, whatever its type (Ébullition, Sable Ardent). */
   defrost?: boolean;
-  /** Sealed on the turn that follows its use (Lune Rouge). */
+  /** Sealed on the turn that follows its use (Lune Rouge, Marteau Mastoc). */
   cantusetwice?: boolean;
 }

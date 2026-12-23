@@ -678,7 +678,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     // target is an enemy). On an ally, the move's HealTarget branch applies instead.
     if (
       effect.appliesIf !== undefined &&
-      !effectConditionHolds(effect.appliesIf, context.attacker, target)
+      !effectConditionHolds(effect.appliesIf, context.attacker, target, context.state)
     ) {
       continue;
     }
