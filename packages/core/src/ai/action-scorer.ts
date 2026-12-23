@@ -621,6 +621,7 @@ function scoreUseMove(
       currentPokemon,
       targetsHit,
       move,
+      action.targetPosition,
       engine,
       weights,
       campBiasFactors(state.pokemon.values(), currentPokemon.playerId),
@@ -1474,7 +1475,7 @@ function scoreAllyTargetMove(
       effect.kind === EffectKind.HealTarget && effect.radius === undefined,
   );
   if (allyHeal !== undefined) {
-    const missing = 1 - target.currentHp / target.maxHp;
+    const missing = isHealBlocked(target) ? 0 : 1 - target.currentHp / target.maxHp;
     return missing <= 0.1 ? 0 : missing * weights.killPotential * 0.8;
   }
 
@@ -1485,11 +1486,10 @@ function scoreAllyTargetMove(
     if (isWasted) {
       return -1;
     }
-    // Renforcer un allié vaut mieux que finir son tour, jamais mieux que frapper soi-même.
-    const turnCost = hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
-      ? SETUP_WITH_OPENING
-      : ALLY_BUFF_FREE_TURN;
-    return weights.statChanges * turnCost * headroom;
+    // À portée d'attaque, juste de quoi passer devant la fin de tour : une vraie frappe l'emporte.
+    return hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+      ? FACING_THE_FOE + weights.statChanges * 0.1 * headroom
+      : weights.statChanges * ALLY_BUFF_FREE_TURN * headroom;
   }
 
   const hasTransfer = move.effects.some((effect) => effect.kind === EffectKind.TransferStatStages);
@@ -1537,7 +1537,7 @@ function scoreTargetedHeal(
       candidate.position.y === action.targetPosition.y,
   );
   if (ally !== undefined) {
-    const missing = 1 - ally.currentHp / ally.maxHp;
+    const missing = isHealBlocked(ally) ? 0 : 1 - ally.currentHp / ally.maxHp;
     return missing <= 0.1 ? 0 : Math.min(missing, percent) * weights.killPotential * 0.8;
   }
   // Healing an enemy (heal-pulse can reach foes) is always a mistake for the AI.
@@ -1808,7 +1808,7 @@ function scoreSelfMove(
       }
       const dx = Math.abs(candidate.position.x - currentPokemon.position.x);
       const dy = Math.abs(candidate.position.y - currentPokemon.position.y);
-      if (dx + dy <= radius) {
+      if (dx + dy <= radius && !isHealBlocked(candidate)) {
         missingSum += 1 - candidate.currentHp / candidate.maxHp;
       }
     }
@@ -1816,8 +1816,8 @@ function scoreSelfMove(
   }
 
   // Grondement / Magné-Contrôle (radius ally stat buff): value by the count of qualifying allies
-  // (incl. self) inside the radius. An ability-gated buff (magnetic-flux) scores 0 when nobody in
-  // range carries the gated ability — avoids a visible no-op blunder.
+  // (incl. self) inside the radius. The move scores -1 when nobody in
+  // range gains from it (gated ability missing, maxed stage, Contraire) — avoids a visible no-op.
   const radiusBuff = move.effects.find(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.StatChange }> =>
       effect.kind === EffectKind.StatChange && effect.radius !== undefined && effect.stages > 0,
@@ -1841,9 +1841,13 @@ function scoreSelfMove(
           continue;
         }
       }
-      beneficiaries += 1;
+      if (effectiveAbilityId(candidate) === "contrary") {
+        beneficiaries -= 1;
+        continue;
+      }
+      beneficiaries += buffHeadroom(candidate, move, radiusBuff.target);
     }
-    return beneficiaries === 0 ? 0 : beneficiaries * weights.statChanges;
+    return beneficiaries <= 0 ? -1 : beneficiaries * weights.statChanges;
   }
 
   // Aromatherapy (team status cure): value by allies carrying a major status in radius.
@@ -3210,6 +3214,7 @@ function scoreDamagingMove(
   currentPokemon: PokemonInstance,
   targetsHit: PokemonInstance[],
   move: MoveDefinition,
+  aim: Position,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   campFactors: ReadonlyMap<string, number>,
@@ -3226,7 +3231,7 @@ function scoreDamagingMove(
       continue;
     }
     const estimate = capabilities.readsDamage
-      ? engine.estimateDamage(currentPokemon.id, move.id, target.id)
+      ? engine.estimateDamage(currentPokemon.id, move.id, target.id, aim)
       : readNaiveDamage(move, currentPokemon.level);
     if (!estimate) {
       continue;

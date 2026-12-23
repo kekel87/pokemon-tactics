@@ -27,6 +27,7 @@ Statut : codé, recette à faire. Branche `ia-effets-tactiques`, partie de `ia-e
 
 - Si les deux camps ont Stockage et Avale sur chaque Pokémon, plus de parties s'éternisent : en Facile 28 puis 49 sur 300, en
   Difficile 53 puis 60. Cas artificiel, à revoir si une vraie partie traîne.
+- Stockage est refusé dès qu'une attaque est à portée, même si elle ne ferait rien (Charge contre un type Spectre).
 - Dégommage ne compte pas la brûlure ou le poison que donne l'objet lancé.
 
 - Reflet Magik et Saisie : des paris sur le coup adverse, comme Abri (TACHE-34).

@@ -2,6 +2,7 @@ import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
+import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
@@ -117,8 +118,12 @@ it("still cures itself with Extravaillance once its stages are maxed", () => {
   expect(score("take-heart", CASTER_TILE, { caster: maxed })).toBe(-1);
 });
 
-it("would rather boost an ally than end its turn", () => {
-  const { engine, state } = setupMove("coaching", { ally: {} });
+it.each([
+  ["no attack", []],
+  ["an attack within reach", ["tackle"]],
+])("would rather boost an ally than end its turn: %s", (_label, attacks) => {
+  const board = { caster: { moveIds: ["coaching", ...attacks] }, ally: {} };
+  const { engine, state } = setupMove("coaching", board);
   const endTurn = Math.max(
     ...Object.values(Direction).map((direction) =>
       scoreAction(
@@ -131,5 +136,45 @@ it("would rather boost an ally than end its turn", () => {
     ),
   );
 
-  expect(score("coaching", ALLY_TILE, { ally: {} })).toBeGreaterThan(endTurn);
+  expect(score("coaching", ALLY_TILE, board)).toBeGreaterThan(endTurn);
+});
+
+it("only howls for allies whose Attack can rise", () => {
+  expect(score("howl", CASTER_TILE)).toBeGreaterThan(0);
+  expect(score("howl", CASTER_TILE, { caster: stages({ attack: 6 }) })).toBe(-1);
+  expect(score("howl", CASTER_TILE, { caster: { abilityId: "contrary" } })).toBe(-1);
+});
+
+it("doesn't heal an ally under Anti-Soin", () => {
+  const hurt = { currentHp: 20, maxHp: 100 };
+
+  expect(score("heal-pulse", ALLY_TILE, { ally: hurt })).toBeGreaterThan(0);
+  expect(
+    score("heal-pulse", ALLY_TILE, { ally: { ...hurt, ...volatile(StatusType.HealBlocked) } }),
+  ).toBe(0);
+});
+
+it("aims a dash at the tile that boosts it", () => {
+  const far = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
+  const zone = { x: far.x - 1, y: far.y };
+  const { engine, state } = setupMove("volt-tackle", { foe: { position: far } });
+  state.fieldTerrains = [
+    {
+      kind: FieldTerrain.Electric,
+      casterId: "caster",
+      tiles: [zone],
+      anchor: zone,
+      remainingTurns: 5,
+    },
+  ];
+  const aimAt = (targetPosition: Position) =>
+    scoreAction(
+      { kind: ActionKind.UseMove, pokemonId: "caster", moveId: "volt-tackle", targetPosition },
+      state,
+      MOVES,
+      engine,
+      HARD_PROFILE,
+    );
+
+  expect(aimAt(far)).toBeGreaterThan(aimAt({ x: CASTER_TILE.x + 1, y: CASTER_TILE.y }));
 });

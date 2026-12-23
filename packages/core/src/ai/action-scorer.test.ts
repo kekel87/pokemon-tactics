@@ -292,7 +292,7 @@ describe("scoreAction", () => {
     expect(scores.some((s) => s > 0)).toBe(true);
   });
 
-  it("scores Grondement positively (allies in radius) and Magné-Contrôle 0 without Plus/Minus", () => {
+  it("scores Grondement positively (allies in radius) and Magné-Contrôle -1 without Plus/Minus", () => {
     const data = loadData();
     const moveRegistry = new Map<string, MoveDefinition>();
     for (const move of data.moves) {
@@ -354,7 +354,7 @@ describe("scoreAction", () => {
     );
 
     expect(howlScore).toBeGreaterThan(0);
-    expect(fluxScore).toBe(0);
+    expect(fluxScore).toBe(-1);
   });
 
   it("scores a knockback move higher when it rings a foe off a ledge (fall KO) than on flat ground", () => {

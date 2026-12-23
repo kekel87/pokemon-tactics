@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import { FieldTerrain } from "../enums/field-terrain";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
@@ -105,6 +107,57 @@ describe("a dash in or out of a field zone", () => {
     expect((announced?.max ?? 0) > plain).toBe(isBoosted);
     expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(announced?.min ?? 0);
     expect(damageTo(events, "foe")).toBeLessThanOrEqual(announced?.max ?? 0);
+  });
+});
+
+describe("a dash onto an ally by a Garde Amie holder", () => {
+  it("counts the holder's own aura where it lands", () => {
+    const far = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
+    const board = (abilityId?: string) =>
+      setupMove("take-down", {
+        caster: { abilityId },
+        foe: { position: { x: CASTER_TILE.x, y: CASTER_TILE.y + 2 } },
+        ally: { position: far },
+      });
+    const plain = board().engine.estimateDamage("caster", "take-down", "ally", far)?.max ?? 0;
+    const { engine } = board("friend-guard");
+    const forecast = engine.estimateDamage("caster", "take-down", "ally", far);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "take-down",
+      targetPosition: far,
+    });
+
+    expect(forecast?.max).toBeLessThan(plain);
+    expect(damageTo(events, "ally")).toBeGreaterThanOrEqual(forecast?.min ?? 0);
+    expect(damageTo(events, "ally")).toBeLessThanOrEqual(forecast?.max ?? 0);
+  });
+});
+
+describe("the crit chance shown for a dash", () => {
+  it.each([
+    { zone: "its start", tile: CASTER_TILE, isSuppressed: false },
+    { zone: "its landing", tile: { x: CASTER_TILE.x + 1, y: CASTER_TILE.y }, isSuppressed: true },
+  ])("reads Zone Magique where it lands: zone on $zone", ({ tile, isSuppressed }) => {
+    const far = { x: CASTER_TILE.x + 2, y: CASTER_TILE.y };
+    const { engine, state } = setupMove("quick-attack", {
+      caster: { heldItemId: HeldItemId.ScopeLens },
+      foe: { position: far },
+    });
+    const chance = () => engine.previewMove("caster", "quick-attack", "foe", far)?.critChance ?? 0;
+    const withLens = chance();
+    state.fieldGlobalZones = [
+      {
+        kind: FieldGlobalKind.MagicRoom,
+        casterId: "foe",
+        tiles: [tile],
+        anchor: tile,
+        remainingTurns: 5,
+      },
+    ];
+
+    expect(chance() < withLens).toBe(isSuppressed);
   });
 });
 

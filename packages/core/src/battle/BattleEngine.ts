@@ -518,13 +518,14 @@ export class BattleEngine {
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
     // Lance-Flammes. `resolveEffectiveMove` already folds in Force Nature and Champlification.
     // Zones and allies count from where a dash ends; height, terrain and facing from where it starts.
-    const landing =
-      effectiveMove.targeting.kind === TargetingKind.Dash
-        ? this.dashPath(attacker, targetPosition ?? defender.position).destination
-        : null;
-    const striker = landing === null ? attacker : { ...attacker, position: landing };
+    const striker = this.strikerOf(attacker, effectiveMove, targetPosition ?? defender.position);
+    // Its own aura (Garde Amie, Don Floral) moves with it.
+    const board: BattleState =
+      striker === currentAttacker
+        ? this.state
+        : { ...this.state, pokemon: new Map(this.state.pokemon).set(striker.id, striker) };
     const damageContext = resolveDamageContext(
-      this.state,
+      board,
       striker,
       defender,
       effectiveMove,
@@ -538,7 +539,7 @@ export class BattleEngine {
         damageContext.resolvedMove,
         striker,
         defender,
-        this.state,
+        board,
         this.itemRegistry ?? undefined,
       ),
       dynamicPower: undefined,
@@ -675,7 +676,8 @@ export class BattleEngine {
     const damage = this.estimateDamage(attackerId, moveId, defenderId, targetPosition);
     // Zone Magique: a holder inside the zone has its crit-stage item (Lentilscope, Croc Rasoir…)
     // suppressed, exactly as the damage path does.
-    const attackerItem = effectiveHeldItem(this.state, attacker, this.itemRegistry);
+    const striker = this.strikerOf(attacker, move, targetPosition ?? defender.position);
+    const attackerItem = effectiveHeldItem(this.state, striker, this.itemRegistry);
     // OHKO moves (Abîme, Guillotine, Empal'Korne, Glaciation) bypass the damage formula AND
     // `checkAccuracy`: they roll a flat `ohkoAccuracy`, and Fermeté makes the target outright immune
     // instead of surviving at 1 HP. Reporting them like a normal hit made the panel claim "survit".
@@ -3658,6 +3660,17 @@ export class BattleEngine {
     this.turnState.hasActed = true;
     this.preMoveSnapshot = null;
     return { success: true, events: [...events, failEvent] };
+  }
+
+  /** The attacker as it stands when its move lands: a dash strikes from its last tile. */
+  private strikerOf(
+    attacker: PokemonInstance,
+    move: MoveDefinition,
+    aim: Position,
+  ): PokemonInstance {
+    const landing =
+      move.targeting.kind === TargetingKind.Dash ? this.dashPath(attacker, aim).destination : null;
+    return landing === null ? attacker : { ...attacker, position: landing };
   }
 
   /** Where a dash ends (null when it can't leave its tile), and what stopped it. */
