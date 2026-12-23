@@ -1,10 +1,58 @@
 import { BattleEventType } from "../../enums/battle-event-type";
+import type { PokemonType } from "../../enums/pokemon-type";
 import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
-import type { PhaseResult } from "../turn-pipeline";
+import type { PokemonInstance } from "../../types/pokemon-instance";
+import type { VolatileStatus } from "../../types/volatile-status";
+import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import { resolveBaseTypes } from "../effective-flying";
+import type { HeldItemHandlerRegistry } from "../held-item-handler-registry";
+import { applyOpponentStatDrop } from "../opponent-stat-drop";
+import type { PhaseHandler, PhaseResult } from "../turn-pipeline";
 
-export function trappedTickHandler(pokemonId: string, state: BattleState): PhaseResult {
+interface TrappedTickDependencies {
+  pokemonTypesMap: Map<string, PokemonType[]>;
+  abilityRegistry?: AbilityHandlerRegistry;
+  itemRegistry?: HeldItemHandlerRegistry;
+}
+
+/** Octoprise: the stages its holder takes away, Corps Sain, Brume and the like permitting. */
+function wearDown(
+  pokemon: PokemonInstance,
+  trapped: VolatileStatus,
+  state: BattleState,
+  { pokemonTypesMap, abilityRegistry, itemRegistry }: TrappedTickDependencies,
+): BattleEvent[] {
+  const source = trapped.sourceId === undefined ? undefined : state.pokemon.get(trapped.sourceId);
+  if (source === undefined) {
+    return [];
+  }
+  return (trapped.dropsPerTurn ?? []).flatMap(
+    ({ stat, stages }) =>
+      applyOpponentStatDrop({
+        state,
+        abilityRegistry,
+        itemRegistry,
+        target: pokemon,
+        targetTypes: resolveBaseTypes(pokemon, pokemonTypesMap),
+        source,
+        sourceTypes: resolveBaseTypes(source, pokemonTypesMap),
+        stat,
+        stages,
+      }).events,
+  );
+}
+
+export function createTrappedTickHandler(dependencies: TrappedTickDependencies): PhaseHandler {
+  return (pokemonId, state) => tickTrapped(pokemonId, state, dependencies);
+}
+
+function tickTrapped(
+  pokemonId: string,
+  state: BattleState,
+  dependencies: TrappedTickDependencies,
+): PhaseResult {
   const pokemon = state.pokemon.get(pokemonId);
   const events: BattleEvent[] = [];
 
@@ -28,6 +76,8 @@ export function trappedTickHandler(pokemonId: string, state: BattleState): Phase
       });
       continue;
     }
+
+    events.push(...wearDown(pokemon, trapped, state, dependencies));
 
     if (trapped.damagePerTurn) {
       const damage = Math.max(1, Math.floor(pokemon.maxHp * trapped.damagePerTurn));
