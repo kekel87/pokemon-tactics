@@ -19,7 +19,7 @@ describe("BattleEngine integration", () => {
 
     expect(result.valid).toBe(true);
     expect(result.errors).toEqual([]);
-    expect(data.pokemon.length).toBe(977);
+    expect(data.pokemon.length).toBe(979);
     expect(data.moves.length).toBe(687);
   });
 

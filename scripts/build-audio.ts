@@ -24,6 +24,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
+import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
 
@@ -336,7 +337,9 @@ async function main(): Promise<void> {
     ).map((pokemon) => [pokemon.id, pokemon.dexNumber]),
   );
   const missingCries: string[] = [];
-  await inBatches(playablePokemon, async ({ id }) => {
+  // A form plays its species' cry (`cry-id.ts`).
+  const species = playablePokemon.filter(({ id }) => getSpeciesId(id) === id);
+  await inBatches(species, async ({ id }) => {
     const dexNumber = dexNumbers.get(id);
     const raw = join(RAW_DIR, "cries", `${id}.ogg`);
     if (dexNumber !== undefined && (await download(`${POKEAPI_CRIES_URL}/${dexNumber}.ogg`, raw))) {

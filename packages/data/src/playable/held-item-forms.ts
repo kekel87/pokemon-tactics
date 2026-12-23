@@ -61,8 +61,3 @@ export function lockedHeldItemIds(speciesId: string): HeldItemId[] {
     (form) => form.heldItemId,
   );
 }
-
-/** The base species of a held-item form, `undefined` for any other id. */
-export function baseSpeciesOfForm(formId: string): string | undefined {
-  return HELD_ITEM_FORMS.find((form) => form.formId === formId)?.speciesId;
-}

@@ -8,7 +8,6 @@ import { AbilityHandlerRegistry, type HeldItemHandlerRegistry } from "@pokemon-t
 import abilitiesReference from "../reference/abilities.json";
 import itemsReference from "../reference/items.json";
 import movesReference from "../reference/moves.json";
-import pokemonReference from "../reference/pokemon.json";
 import { abilityHandlers } from "./abilities/ability-definitions";
 import { deepFreeze } from "./deep-freeze";
 import type { ReferenceLocalizedText } from "./i18n/localized-text";
@@ -17,14 +16,14 @@ import { buildItemRegistry } from "./items/load-items";
 import { loadAbilitiesFromReference } from "./loaders/load-abilities";
 import { loadMovesFromReference } from "./loaders/load-moves";
 import { loadHeldItemFormDefinitions, loadPokemonFromReference } from "./loaders/load-pokemon";
-import type { ReferenceAbility, ReferenceMove, ReferencePokemon } from "./loaders/reference-types";
+import { POKEMON_INDEX } from "./loaders/reference-index";
+import type { ReferenceAbility, ReferenceMove } from "./loaders/reference-types";
 import { deepMerge } from "./merge";
 import { getOpSetsForPokemon } from "./op-sets/load-op-sets";
 import { balanceOverrides } from "./overrides/balance-v1";
 import { tacticalOverrides } from "./overrides/tactical";
 import { HELD_ITEM_FORMS } from "./playable/held-item-forms";
 import { playablePokemon } from "./playable/playable-pokemon";
-import { initializeLearnsetResolver } from "./team/learnset-resolver";
 
 export interface GameData {
   pokemon: PokemonDefinition[];
@@ -43,22 +42,12 @@ export function loadData(): GameData {
   }
   const allMoveIds = new Set<string>(Object.keys(tacticalOverrides));
 
-  initializeLearnsetResolver(pokemonReference as unknown as ReferencePokemon[]);
+  const pokemon: PokemonDefinition[] = loadPokemonFromReference(POKEMON_INDEX, playablePokemon, {
+    implementedMoveIds: allMoveIds,
+    getOpSetMoveIds: (pokemonId) => getOpSetsForPokemon(pokemonId).flatMap((set) => set.moveIds),
+  });
 
-  const pokemon: PokemonDefinition[] = loadPokemonFromReference(
-    pokemonReference as unknown as ReferencePokemon[],
-    playablePokemon,
-    {
-      implementedMoveIds: allMoveIds,
-      getOpSetMoveIds: (pokemonId) => getOpSetsForPokemon(pokemonId).flatMap((set) => set.moveIds),
-    },
-  );
-
-  const forms = loadHeldItemFormDefinitions(
-    pokemonReference as unknown as ReferencePokemon[],
-    pokemon,
-    HELD_ITEM_FORMS,
-  );
+  const forms = loadHeldItemFormDefinitions(POKEMON_INDEX, pokemon, HELD_ITEM_FORMS);
 
   const baseMoves = loadMovesFromReference(
     movesReference as unknown as ReferenceMove[],
@@ -196,15 +185,11 @@ export function loadData(): GameData {
 }
 
 export function loadAllPokemonTypes(): Map<string, PokemonType[]> {
-  const reference = pokemonReference as unknown as ReferencePokemon[];
   const result = new Map<string, PokemonType[]>();
-  for (const entry of reference) {
+  for (const entry of POKEMON_INDEX.values()) {
     // `entry.types` is a direct reference into the shared JSON — freeze it so a type read/copy can't
     // mutate the singleton in place and poison another test (same invariant as the frozen defs).
     result.set(entry.id, deepFreeze(entry.types as PokemonType[]));
-    for (const form of entry.forms ?? []) {
-      result.set(form.id, deepFreeze(form.types as PokemonType[]));
-    }
   }
   return result;
 }
