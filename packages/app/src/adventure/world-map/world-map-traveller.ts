@@ -93,6 +93,18 @@ export class WorldMapTraveller {
     }
   }
 
+  /**
+   * Prend le trajet demandé par le joueur (`null` : injoignable) ; rend faux s'il ne change rien. Vide pendant la
+   * marche, il désigne l'étape que Red rejoint : il s'y arrête.
+   */
+  redirect(path: readonly WorldMapStep[] | null): boolean {
+    if (path === null || (path.length === 0 && !this.moving)) {
+      return false;
+    }
+    this.follow(path);
+    return true;
+  }
+
   /** Avance de `deltaSeconds` secondes ; rend vrai quand Red atteint un nœud (le panneau change). */
   update(deltaSeconds: number): boolean {
     const segment = this.segment;

@@ -199,8 +199,11 @@ export const WORLD_MAP_MAGIKARP_JUMP_SECONDS = 1.1;
 export const WORLD_MAP_SNORLAX_SHIFT = 16;
 /** Un sauvage visible commence à droite du centre de son étape, en pixels de sprite : Red tient à côté. */
 export const WORLD_MAP_SIGHTING_GAP = 8;
-/** Une icône plus proche que ça à droite de l'étape, en pixels de carte : le sauvage passe à gauche. */
-export const WORLD_MAP_SIGHTING_CLEARANCE = { x: 80, y: 30 } as const;
+/**
+ * La place d'un sauvage visible à côté, au-dessus et au-dessous du centre de son étape, en pixels de carte : il se
+ * tient du côté où elle couvre le moins de ronds et d'icônes.
+ */
+export const WORLD_MAP_SIGHTING_CLEARANCE = { side: 80, above: 70, below: 30 } as const;
 /** Pixels CSS par pixel d'un sauvage visible, au moins (dès le zoom ×1) : l'espèce se reconnaît sans zoomer. */
 export const WORLD_MAP_SIGHTING_MIN_SCALE = 2;
 /** Au-delà de cette hauteur, en pixels de sprite, un sauvage visible est réduit (Onix). */
@@ -233,7 +236,7 @@ export const WORLD_MAP_WALK_FPS = 8;
 /** Appui long du tactile qui ouvre le menu d'actions. */
 export const WORLD_MAP_LONG_PRESS_MS = 500;
 /**
- * Rayon de saisie d'un nœud, en pixels CSS, testé après les icônes et les noms dessinés : une étape se vise
- * large sans jamais passer devant eux.
+ * Rayon de saisie d'un nœud, en pixels CSS, testé après les icônes et les noms dessinés, avant les
+ * sauvages visibles : une étape se vise large sans jamais passer devant eux.
  */
 export const WORLD_MAP_PICK_RADIUS_PX = { town: 16, place: 14, step: 16 } as const;

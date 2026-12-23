@@ -2,7 +2,13 @@ import { createPrng } from "@pokemon-tactic/core";
 import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
-import { arrivalEvent, rollWildFoes, type StoryEvent, sleepingSnorlaxes } from "./storyline";
+import {
+  arrivalEvent,
+  legendAt,
+  rollWildFoes,
+  type StoryEvent,
+  sleepingSnorlaxes,
+} from "./storyline";
 
 /**
  * Les rencontres sauvages visibles sur la carte (plan 310). Rien n'est tiré au moment où Red passe :
@@ -22,6 +28,7 @@ const PLACES_WITHOUT_SIGHTING: ReadonlySet<string> = new Set([
   "pokemon-tower",
   "safari-zone",
   "pokemon-mansion",
+  "route-25-2",
 ]);
 
 const SIGHTING_NODES: readonly string[] = Object.keys(KANTO_ENCOUNTERS).filter(
@@ -49,7 +56,7 @@ function renewalOf(save: AdventureSave, nodeId: string, wins: number): number {
   return Math.floor((wins + Math.floor(shift)) / WINS_PER_RENEWAL);
 }
 
-/** Les sauvages visibles sur cette étape, ou `null`. Un dresseur ou un Ronflex garde la place pour lui. */
+/** Les sauvages visibles sur cette étape, ou `null`. Un dresseur, un légendaire ou un Ronflex garde la place. */
 export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] | null {
   if (!SIGHTING_NODES.includes(nodeId)) {
     return null;
@@ -62,6 +69,7 @@ export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] |
   if (
     random() >= SIGHTING_CHANCE ||
     arrivalEvent(save, nodeId, null) !== null ||
+    legendAt(save, nodeId) !== null ||
     sleepingSnorlaxes(save).some((sleeper) => sleeper.node === nodeId)
   ) {
     return null;

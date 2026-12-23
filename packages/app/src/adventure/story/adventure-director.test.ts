@@ -1,8 +1,9 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { outcomeOf } from "../../testing/adventure-outcomes";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
-import type { AdventureBattleOutcome, AdventureEncounter } from "../campaign/adventure-combat";
+import type { AdventureEncounter } from "../campaign/adventure-combat";
 import { requireAdventure, startAdventure } from "../campaign/adventure-store";
 import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
@@ -43,19 +44,6 @@ function harness(choice = 0) {
   return { director, said, fights };
 }
 
-function outcomeOf(encounter: AdventureEncounter, won: boolean): AdventureBattleOutcome {
-  return {
-    encounter,
-    won,
-    fled: false,
-    quit: false,
-    playerHp: {},
-    defeated: [],
-    captured: [],
-    bag: { ...requireAdventure().bag },
-  };
-}
-
 async function runAction(director: AdventureDirector, nodeId: string, label: string) {
   const graph = new WorldMapGraph(await loadKantoWorldMap());
   const action = director
@@ -88,7 +76,7 @@ async function finish(
   if (encounter === undefined) {
     throw new Error("no fight started");
   }
-  const outcome = outcomeOf(encounter, won);
+  const outcome = outcomeOf(requireAdventure(), encounter, { won });
   director.playOutcome(outcome, AdventureDirector.applyOutcome(outcome));
   await flush();
 }

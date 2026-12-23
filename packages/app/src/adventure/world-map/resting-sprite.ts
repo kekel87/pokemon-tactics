@@ -16,7 +16,10 @@ export interface RestingSprite {
   frameAt(time: number): number;
 }
 
-/** `null` : en cours de chargement, ou espèce sans sprite. */
+/** Délai avant de retenter un chargement échoué : la carte redemande le sprite à chaque image. */
+const RETRY_MS = 5000;
+
+/** `null` : en cours de chargement, espèce sans sprite, ou échec récent. */
 const sprites = new Map<string, RestingSprite | null>();
 
 /** Rend le sprite s'il est prêt ; sinon lance son chargement et rend `null`. */
@@ -24,7 +27,13 @@ export function restingSprite(species: string): RestingSprite | null {
   const known = sprites.get(species);
   if (known === undefined) {
     sprites.set(species, null);
-    void loadRestingSprite(species).then((sprite) => sprites.set(species, sprite));
+    loadRestingSprite(species)
+      .then((sprite) => sprites.set(species, sprite))
+      .catch((error: unknown) => {
+        // biome-ignore lint/suspicious/noConsole: un sauvage invisible sur la carte doit laisser une trace
+        console.error(`world map: sprite of ${species} failed to load`, error);
+        setTimeout(() => sprites.delete(species), RETRY_MS);
+      });
   }
   return known ?? null;
 }
