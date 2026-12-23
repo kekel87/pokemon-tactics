@@ -90,6 +90,10 @@ export interface PokemonInstance {
    * Picore/Piqûre/Dégommage). Gates Éructation (belch). Never reset. Survives KO.
    */
   ateBerryThisBattle?: boolean;
+  /** Used its item up since its last turn started: Ramassage can still pick `consumedItemId` up. */
+  hasJustSpentItem?: boolean;
+  /** Ruminant: the berry to eat again as its next turn ends. */
+  chewedBerry?: { itemId: string; eatenAtAction: number };
   /**
    * Persistent crit-stage boost (Baie Lansat, future Puissance/Affilage). Added to the move's
    * `critRatio` + item crit boost in the damage calc. Cleared on KO.

@@ -37,6 +37,11 @@ export function applyRevealsFromEvents(state: BattleState, events: readonly Batt
         revealItem(state, event.victimId);
         break;
 
+      // Symbiose, Ramassage: the giver has nothing left to hide.
+      case BattleEventType.ItemPassedOn:
+        revealItem(state, event.toId);
+        break;
+
       // A swap (Tour de Magie / Passe-Passe) names no item in the journal, but it EXCHANGES them: the
       // one that lands on a fully-visible card is read there, and the one the other end receives is
       // the item the player already knew. Both sides end up known either way.

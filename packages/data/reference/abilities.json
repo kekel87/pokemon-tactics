@@ -944,14 +944,14 @@
       "es": "Rumia"
     },
     "shortDescription": {
-      "en": "Causes the Pokémon to reuse an already consumed Berry at the end of the next turn.",
-      "fr": "Quand le Pokémon mange une Baie, il la régurgite à la fin du tour suivant et la mange une nouvelle fois.",
-      "es": null
+      "en": "Eats its Berry a second time at the end of its next turn.",
+      "fr": "Mange sa baie une seconde fois à la fin de son tour suivant.",
+      "es": "Se come su baya una segunda vez al final de su siguiente turno."
     },
     "longDescription": {
-      "en": "When the Pokémon eats a Berry, it will regurgitate that Berry at the end of the next turn and eat it one more time.",
-      "fr": "Quand le Pokémon mange une Baie, il la régurgite à la fin du tour suivant et la mange une nouvelle fois.",
-      "es": null
+      "en": "Eats its Berry a second time at the end of its next turn.",
+      "fr": "Mange sa baie une seconde fois à la fin de son tour suivant.",
+      "es": "Se come su baya una segunda vez al final de su siguiente turno."
     },
     "flags": {
       "breakable": false,
@@ -3848,14 +3848,14 @@
       "es": "Oportunista"
     },
     "shortDescription": {
-      "en": "Copies stat boosts by the opponent.",
-      "fr": "Quand les stats de l’ennemi augmentent, le Pokémon en profite pour augmenter ses stats de la même manière.",
-      "es": null
+      "en": "Copies the stat boosts of enemies within 3 tiles.",
+      "fr": "Copie les hausses de stats des adversaires à 3 cases ou moins.",
+      "es": "Copia las subidas de características de los rivales a 3 casillas o menos."
     },
     "longDescription": {
-      "en": "If an opponent’s stat is boosted, the Pokémon seizes the opportunity to boost the same stat for itself.",
-      "fr": "Quand les stats de l’ennemi augmentent, le Pokémon en profite pour augmenter ses stats de la même manière.",
-      "es": null
+      "en": "Copies the stat boosts of enemies within 3 tiles.",
+      "fr": "Copie les hausses de stats des adversaires à 3 cases ou moins.",
+      "es": "Copia las subidas de características de los rivales a 3 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -4064,14 +4064,14 @@
       "es": "Recogida"
     },
     "shortDescription": {
-      "en": "No effect in this game.",
-      "fr": "Sans effet dans ce jeu.",
-      "es": "Sin efecto en este juego."
+      "en": "If it ends its turn without an item, the holder picks up the one an adjacent Pokémon has just used.",
+      "fr": "S'il finit son tour sans objet, le porteur ramasse celui qu'un Pokémon adjacent vient d'utiliser.",
+      "es": "Si termina su turno sin objeto, el portador recoge el que acaba de usar un Pokémon adyacente."
     },
     "longDescription": {
-      "en": "No effect in this game.",
-      "fr": "Sans effet dans ce jeu.",
-      "es": "Sin efecto en este juego."
+      "en": "If it ends its turn without an item, the holder picks up the one an adjacent Pokémon has just used.",
+      "fr": "S'il finit son tour sans objet, le porteur ramasse celui qu'un Pokémon adjacent vient d'utiliser.",
+      "es": "Si termina su turno sin objeto, el portador recoge el que acaba de usar un Pokémon adyacente."
     },
     "flags": {
       "breakable": false,
@@ -6344,14 +6344,14 @@
       "es": "Simbiosis"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Hands its held item to an ally within 2 tiles that has just used its own.",
+      "fr": "Donne son objet à un allié à 2 cases ou moins qui vient d'utiliser le sien.",
+      "es": "Entrega su objeto a un aliado a 2 casillas o menos que acaba de usar el suyo."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Hands its held item to an ally within 2 tiles that has just used its own.",
+      "fr": "Donne son objet à un allié à 2 cases ou moins qui vient d'utiliser le sien.",
+      "es": "Entrega su objeto a un aliado a 2 casillas o menos que acaba de usar el suyo."
     },
     "flags": {
       "breakable": false,

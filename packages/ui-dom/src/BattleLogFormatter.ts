@@ -489,6 +489,19 @@ export function formatBattleEvent(
       };
     }
 
+    case BattleEventType.ItemPassedOn: {
+      const message = translate("battleLog.itemPassedOn", {
+        itemName: context.getItemName(event.itemId) ?? event.itemId,
+        fromName: context.getPokemonName(event.fromId),
+        toName: context.getPokemonName(event.toId),
+      });
+      return {
+        message,
+        color: BattleLogColors.item,
+        pokemonIds: [event.toId, event.fromId],
+      };
+    }
+
     case BattleEventType.ItemsSwapped: {
       const pokemonName = context.getPokemonName(event.pokemonId);
       const otherName = context.getPokemonName(event.otherId);

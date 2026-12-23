@@ -35,6 +35,12 @@ describe("Don Naturel (natural-gift)", () => {
     expect(played.caster.ateBerryThisBattle).not.toBe(true);
   });
 
+  it("leaves Ruminant nothing to chew again: the berry was not eaten", () => {
+    const berry = { heldItemId: HeldItemId.SitrusBerry, abilityId: "cud-chew" };
+
+    expect(playMove("natural-gift", { caster: berry }).caster.chewedBerry).toBeUndefined();
+  });
+
   it("strikes harder with the rarest berries", () => {
     const strongest = (heldItemId: HeldItemId) =>
       setupMove("natural-gift", { caster: { heldItemId } }).engine.estimateDamage(

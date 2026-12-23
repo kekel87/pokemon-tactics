@@ -50,6 +50,7 @@ export const BattleEventType = {
   HeldItemConsumed: "held_item_consumed",
   ItemKnockedOff: "item_knocked_off",
   ItemStolen: "item_stolen",
+  ItemPassedOn: "item_passed_on",
   ItemsSwapped: "items_swapped",
   ItemBurned: "item_burned",
   BerryEaten: "berry_eaten",

@@ -28,7 +28,7 @@ d'arriver » jusqu'au début de son prochain tour.
 | Ruminant | Remange sa baie à la fin du tour suivant | Pareil, sur ses propres tours | Bajoues |
 | Symbiose | Donne son objet à l'allié qui vient d'utiliser le sien | Pareil, à un allié proche | Lecture des objets consommés |
 | Opportuniste | Copie les hausses de stats adverses | Pareil, pour les ennemis à 3 cases ou moins, sans limite d'usage | Feuille Copieuse |
-| Ramassage | En fin de tour, ramasse un objet utilisé ce tour-ci à côté | En fin de tour, ramasse l'objet utilisé depuis son tour précédent par un Pokémon adjacent | Récolte |
+| Ramassage | En fin de tour, ramasse un objet utilisé ce tour-ci à côté | En fin de tour, ramasse l'objet d'un Pokémon adjacent qui l'a utilisé depuis le début de son dernier tour | Récolte |
 | Receveur | Prend le talent d'un allié mis K.O. | Pareil, pour un allié proche | Imitation |
 | Danseuse | Rejoue aussitôt toute danse | Pareil, pour une danse lancée à 3 cases ou moins | Saisie |
 | Emprise Toxique | Ses capacités qui empoisonnent rendent aussi confus | Pareil | Statuts donnés par un talent |
