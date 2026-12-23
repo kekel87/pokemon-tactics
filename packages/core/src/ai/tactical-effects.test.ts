@@ -862,3 +862,11 @@ describe.each([
     expect(magnitude([PokemonType.Grass])).toBeGreaterThan(pass);
   });
 });
+
+describe("the AI and Soucigraine", () => {
+  it("never sows Insomnie twice on the same foe", () => {
+    const sow = (foe: Partial<PokemonInstance>) => score("worry-seed", FOE_TILE, { foe });
+    expect(sow({ abilityId: "marvel-scale" })).toBeGreaterThan(0);
+    expect(sow({ abilityId: "marvel-scale", abilityIdOverride: "insomnia" })).toBe(-1);
+  });
+});
