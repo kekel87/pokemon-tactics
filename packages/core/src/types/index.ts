@@ -17,6 +17,7 @@ export type * from "./entry-hazard-cell";
 export type * from "./field-global-zone";
 export type * from "./field-zone";
 export type * from "./gender-ratio";
+export type * from "./granted-move-type";
 export type * from "./held-item-definition";
 export type * from "./localized-text";
 export type * from "./map-definition";
