@@ -1805,7 +1805,7 @@ export function applyChampionsOverrides(
   const abilityById = new Map(abilities.map((a) => [toShowdownId(a.id), a]));
   const itemById = new Map(items.map((i) => [toShowdownId(i.id), i]));
   // A form is only listed when it is written complete (`names`): the others borrow their species'.
-  const learnersById = new Map<string, { learnset?: PokemonLearnset }>();
+  const learnersById = new Map<string, PokemonEntry | PokemonForm>();
   for (const pokemon of pokemonEntries) {
     learnersById.set(toShowdownId(pokemon.id), pokemon);
     for (const form of pokemon.forms.filter((candidate) => candidate.names)) {
@@ -1856,7 +1856,11 @@ export function applyChampionsOverrides(
       summary.skippedUnknownIds.push(`learnset:${id}`);
       continue;
     }
-    applyLearnsetOverride(entry, override, rawMoveIdToKebab);
+    if (Object.keys(override.learnset).length > 0) {
+      applyLearnsetOverride(entry, override, rawMoveIdToKebab);
+    } else if ("formName" in entry) {
+      delete entry.learnset;
+    }
     summary.learnsets++;
   }
 
