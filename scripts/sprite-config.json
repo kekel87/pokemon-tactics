@@ -1690,6 +1690,21 @@
       "name": "deoxys"
     },
     {
+      "number": "0386",
+      "name": "deoxys-attack",
+      "form": "0001"
+    },
+    {
+      "number": "0386",
+      "name": "deoxys-defense",
+      "form": "0002"
+    },
+    {
+      "number": "0386",
+      "name": "deoxys-speed",
+      "form": "0003"
+    },
+    {
       "number": "0387",
       "name": "turtwig"
     },
@@ -1796,6 +1811,16 @@
     {
       "number": "0413",
       "name": "wormadam"
+    },
+    {
+      "number": "0413",
+      "name": "wormadam-sandy",
+      "form": "0001"
+    },
+    {
+      "number": "0413",
+      "name": "wormadam-trash",
+      "form": "0002"
     },
     {
       "number": "0414",
@@ -2072,6 +2097,26 @@
       "form": "0002"
     },
     {
+      "number": "0479",
+      "name": "rotom-heat",
+      "form": "0001"
+    },
+    {
+      "number": "0479",
+      "name": "rotom-frost",
+      "form": "0003"
+    },
+    {
+      "number": "0479",
+      "name": "rotom-fan",
+      "form": "0004"
+    },
+    {
+      "number": "0479",
+      "name": "rotom-mow",
+      "form": "0005"
+    },
+    {
       "number": "0480",
       "name": "uxie"
     },
@@ -2127,6 +2172,11 @@
     {
       "number": "0492",
       "name": "shaymin"
+    },
+    {
+      "number": "0492",
+      "name": "shaymin-sky",
+      "form": "0001"
     },
     {
       "number": "0493",
@@ -2420,6 +2470,16 @@
     {
       "number": "0550",
       "name": "basculin"
+    },
+    {
+      "number": "0550",
+      "name": "basculin-blue-striped",
+      "form": "0001"
+    },
+    {
+      "number": "0550",
+      "name": "basculin-white-striped",
+      "form": "0002"
     },
     {
       "number": "0551",
@@ -2789,6 +2849,11 @@
       "name": "landorus"
     },
     {
+      "number": "0645",
+      "name": "landorus-therian",
+      "form": "0001"
+    },
+    {
       "number": "0646",
       "name": "kyurem"
     },
@@ -2915,6 +2980,11 @@
     {
       "number": "0678",
       "name": "meowstic"
+    },
+    {
+      "number": "0678",
+      "name": "meowstic-f",
+      "form": "0000/0000/0002"
     },
     {
       "number": "0679",
@@ -3050,8 +3120,36 @@
       "name": "pumpkaboo"
     },
     {
+      "number": "0710",
+      "name": "pumpkaboo-small",
+      "form": "0001"
+    },
+    {
+      "number": "0710",
+      "name": "pumpkaboo-large",
+      "form": "0002"
+    },
+    {
+      "number": "0710",
+      "name": "pumpkaboo-super",
+      "form": "0003"
+    },
+    {
       "number": "0711",
       "name": "gourgeist"
+    },
+    {
+      "number": "0711",
+      "name": "gourgeist-small"
+    },
+    {
+      "number": "0711",
+      "name": "gourgeist-large"
+    },
+    {
+      "number": "0711",
+      "name": "gourgeist-super",
+      "form": "0003"
     },
     {
       "number": "0712",
@@ -3170,6 +3268,16 @@
       "name": "lycanroc"
     },
     {
+      "number": "0745",
+      "name": "lycanroc-midnight",
+      "form": "0001"
+    },
+    {
+      "number": "0745",
+      "name": "lycanroc-dusk",
+      "form": "0002"
+    },
+    {
       "number": "0749",
       "name": "mudbray"
     },
@@ -3256,6 +3364,21 @@
     {
       "number": "0741",
       "name": "oricorio"
+    },
+    {
+      "number": "0741",
+      "name": "oricorio-pom-pom",
+      "form": "0001"
+    },
+    {
+      "number": "0741",
+      "name": "oricorio-pau",
+      "form": "0002"
+    },
+    {
+      "number": "0741",
+      "name": "oricorio-sensu",
+      "form": "0003"
     },
     {
       "number": "0746",
@@ -3566,6 +3689,11 @@
       "name": "toxtricity"
     },
     {
+      "number": "0849",
+      "name": "toxtricity-low-key",
+      "form": "0001"
+    },
+    {
       "number": "0850",
       "name": "sizzlipede"
     },
@@ -3664,6 +3792,11 @@
     {
       "number": "0876",
       "name": "indeedee"
+    },
+    {
+      "number": "0876",
+      "name": "indeedee-f",
+      "form": "0000/0000/0002"
     },
     {
       "number": "0877",
@@ -3766,6 +3899,11 @@
       "name": "basculegion"
     },
     {
+      "number": "0902",
+      "name": "basculegion-f",
+      "form": "0000/0000/0002"
+    },
+    {
       "number": "0903",
       "name": "sneasler"
     },
@@ -3776,6 +3914,11 @@
     {
       "number": "0905",
       "name": "enamorus"
+    },
+    {
+      "number": "0905",
+      "name": "enamorus-therian",
+      "form": "0001"
     },
     {
       "number": "0906",
@@ -4100,6 +4243,11 @@
     {
       "number": "0998",
       "name": "baxcalibur"
+    },
+    {
+      "number": "0999",
+      "name": "gimmighoul-roaming",
+      "form": "0001"
     },
     {
       "number": "1000",

@@ -19,6 +19,7 @@ const KEY_ANIMATIONS = ["Idle", "Walk", "Attack", "Charge", "Shoot", "Hop", "Hur
 /** Animations PMDCollab has not drawn: the renderer falls back on another one. */
 const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
   "darumaka-galar": ["Shoot"],
+  "meowstic-f": ["Shoot"],
 };
 
 type PackedAtlases = Record<string, { meta: { animations: Record<string, unknown> } }>;
