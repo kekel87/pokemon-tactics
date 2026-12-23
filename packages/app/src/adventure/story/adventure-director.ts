@@ -498,7 +498,7 @@ export class AdventureDirector {
           await dialogue.say(this.oak("oak.parcel", { name: save.playerName }));
           updateAdventure((draft) => {
             draft.keyItems = draft.keyItems.filter((item) => item !== "parcel");
-            draft.keyItems.push("pokedex");
+            draft.keyItems.push(KeyItem.Pokedex);
             addItem(draft, "poke-ball", 5);
             setFlag(draft, Flag.ParcelDelivered);
           });

@@ -34,6 +34,7 @@ export const KeyItem = {
   Surf: "hm-surf",
   Strength: "hm-strength",
   SecretKey: "secret-key",
+  Pokedex: "pokedex",
 } as const;
 
 export function hasKeyItem(save: AdventureSave, item: string): boolean {

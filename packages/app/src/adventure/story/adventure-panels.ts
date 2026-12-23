@@ -21,17 +21,13 @@ import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
-import {
-  ADVENTURE_TEAM_SIZE,
-  KANTO_POKEDEX_SIZE,
-  maxHpOf,
-  type OwnedPokemon,
-} from "../campaign/adventure-save";
+import { ADVENTURE_TEAM_SIZE, maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
+import { kantoPokedex, type PokedexEntry, PokedexStatus } from "../campaign/pokedex";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { badgeName, itemName, story } from "./story-text";
-import { BADGE_OF_LEADER } from "./storyline";
+import { BADGE_OF_LEADER, hasKeyItem, KeyItem } from "./storyline";
 
 /** Ce que le menu de la carte fait hors des panneaux. */
 interface MenuActions {
@@ -40,7 +36,7 @@ interface MenuActions {
 }
 
 /**
- * Les panneaux de l'Aventure (plan 255) par-dessus la carte : Équipe et PC, Sac, Boutique. Un seul
+ * Les panneaux de l'Aventure (plan 255) par-dessus la carte : Équipe et PC, Sac, Pokédex, Boutique. Un seul
  * ouvert à la fois ; chaque action réécrit la sauvegarde et redessine le panneau.
  */
 export class AdventurePanels {
@@ -65,13 +61,16 @@ export class AdventurePanels {
     this.redraw = null;
   }
 
-  /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, puis la sauvegarde. */
+  /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, Pokédex, sauvegarde. */
   main(actions: MenuActions): void {
     this.actions = actions;
     this.show(() => [
       this.title(story("menu.main")),
       this.button(story("menu.team"), () => this.team(), "adv-menu-team"),
       this.button(story("menu.bag"), () => this.bag(), "adv-menu-bag"),
+      ...(hasKeyItem(requireAdventure(), KeyItem.Pokedex)
+        ? [this.button(story("menu.pokedex"), () => this.pokedex(), "adv-menu-pokedex")]
+        : []),
       this.button(story("menu.export"), actions.exportSave, "adv-menu-export"),
     ]);
   }
@@ -144,19 +143,14 @@ export class AdventurePanels {
       const nodes: HTMLElement[] = [
         this.title(story("menu.bag")),
         this.note(story("panel.money", { amount: save.money })),
-        this.note(
-          story("panel.pokedex", {
-            seen: save.seen.length,
-            caught: save.caught.length,
-            total: KANTO_POKEDEX_SIZE,
-          }),
-        ),
       ];
       const owned = Object.entries(save.bag).filter(
         (entry): entry is [AdventureItemId, number] =>
           isAdventureItemId(entry[0]) && (entry[1] ?? 0) > 0,
       );
-      if (owned.length === 0 && save.keyItems.length === 0) {
+      // Le Pokédex a son entrée au menu : il n'est pas rangé au Sac.
+      const keyItems = save.keyItems.filter((key) => key !== KeyItem.Pokedex);
+      if (owned.length === 0 && keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
       const sections: readonly [string, AdventureItemEffectKind[]][] = [
@@ -179,9 +173,9 @@ export class AdventurePanels {
           }
         }
       }
-      if (save.keyItems.length > 0) {
+      if (keyItems.length > 0) {
         nodes.push(this.subtitle(story("panel.keyItems")));
-        for (const key of save.keyItems) {
+        for (const key of keyItems) {
           nodes.push(iconRow(keyItemIcon(key), itemName(key), "", []));
         }
       }
@@ -189,6 +183,31 @@ export class AdventurePanels {
       nodes.push(badgeCase(save.badges));
       return nodes;
     });
+  }
+
+  /** L'en-tête, avec les compteurs et « Fermer », reste en place ; seule la liste défile. */
+  pokedex(): void {
+    this.show(() => {
+      const entries = kantoPokedex(requireAdventure());
+      const caught = entries.filter((entry) => entry.status === PokedexStatus.Caught);
+      const known = entries.filter((entry) => entry.status !== PokedexStatus.Unknown);
+      const heading = el("div", "adv-grow");
+      heading.append(
+        this.title(story("menu.pokedex")),
+        this.note(
+          story("panel.pokedex", {
+            seen: known.length,
+            caught: caught.length,
+            total: entries.length,
+          }),
+        ),
+      );
+      const head = el("div", "adv-pokedex-head");
+      head.append(heading, this.closeButton());
+      const list = el("ul", "adv-pokedex", "adventure-pokedex");
+      list.append(...entries.map(pokedexTile));
+      return [head, list];
+    }, false);
   }
 
   /** Sur quel Pokémon de l'équipe donner l'objet d'évolution. */
@@ -245,13 +264,11 @@ export class AdventurePanels {
     });
   }
 
-  private show(render: () => HTMLElement[]): void {
+  /** `closeAtEnd` à faux : le panneau pose lui-même son « Fermer ». */
+  private show(render: () => HTMLElement[], closeAtEnd = true): void {
     this.redraw = () => {
       renderPreservingFocus(this.element, () => {
-        this.element.replaceChildren(
-          ...render(),
-          this.button(story("panel.close"), () => this.close(), "adv-panel-close"),
-        );
+        this.element.replaceChildren(...render(), ...(closeAtEnd ? [this.closeButton()] : []));
         this.element.hidden = false;
       });
       // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va au premier bouton actif.
@@ -260,6 +277,10 @@ export class AdventurePanels {
       }
     };
     this.redraw();
+  }
+
+  private closeButton(): HTMLButtonElement {
+    return this.button(story("panel.close"), () => this.close(), "adv-panel-close");
   }
 
   private change(edit: Parameters<typeof updateAdventure>[0]): void {
@@ -294,6 +315,35 @@ export class AdventurePanels {
     button.addEventListener("click", run);
     return button;
   }
+}
+
+/**
+ * Une case du Pokédex. Focalisable sans être un bouton : les flèches et la manette parcourent la
+ * liste et la font défiler.
+ */
+function pokedexTile({ dexNumber, species, status }: PokedexEntry): HTMLElement {
+  const tile = el("li", "adv-pokedex-tile", "adv-pokedex-entry");
+  tile.tabIndex = 0;
+  tile.dataset.status = status;
+  const number = el("small");
+  number.textContent = String(dexNumber).padStart(3, "0");
+  const known = status !== PokedexStatus.Unknown;
+  const name = el("strong");
+  name.textContent = known ? getPokemonName(species, getLanguage()) : "???";
+  tile.append(number, known ? portraitImage(species) : el("span", "adv-pokedex-portrait"), name);
+  if (status === PokedexStatus.Caught) {
+    const mark = el("span", "adv-pokedex-mark");
+    mark.textContent = `✓ ${story("panel.caught")}`;
+    tile.append(mark);
+  }
+  return tile;
+}
+
+function portraitImage(species: string): HTMLImageElement {
+  const portrait = el("img", "adv-pokedex-portrait");
+  portrait.src = getPortraitUrl(species);
+  portrait.alt = "";
+  return portrait;
 }
 
 function swap<T>(list: T[], a: number, b: number): void {

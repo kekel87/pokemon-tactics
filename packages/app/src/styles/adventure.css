@@ -448,6 +448,74 @@
     margin-block-start: var(--spacing-xxs);
   }
 
+  .adv-pokedex-head {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+
+    & .adv-grow {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-pokedex {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--spacing-xs);
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    padding: var(--spacing-xxs);
+    list-style: none;
+  }
+
+  .adv-pokedex-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    align-items: center;
+    min-inline-size: 0;
+    padding: var(--spacing-xs) var(--spacing-xxs);
+    text-align: center;
+    overflow-wrap: anywhere;
+    background: var(--color-adventure-card);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    &[data-status="unknown"] {
+      color: var(--color-text-secondary);
+    }
+
+    &[data-status="caught"] {
+      border-width: 2px;
+      border-color: var(--color-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-pokedex-portrait {
+    inline-size: 40px;
+    block-size: 40px;
+    image-rendering: pixelated;
+  }
+
+  .adv-pokedex-mark {
+    font-weight: bold;
+  }
+
   .adv-badges {
     display: flex;
     flex-wrap: wrap;

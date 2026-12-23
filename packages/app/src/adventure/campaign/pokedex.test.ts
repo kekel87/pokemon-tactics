@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { kantoPokedex, PokedexStatus } from "./pokedex";
+import { buildTestSave } from "./test-saves";
+
+describe("kantoPokedex", () => {
+  it("lists the 151 Kanto species in number order", () => {
+    const entries = kantoPokedex(buildTestSave("apres-labo"));
+
+    expect(entries.map((entry) => entry.dexNumber)).toEqual(
+      Array.from({ length: 151 }, (_, index) => index + 1),
+    );
+  });
+
+  it("tells unknown, seen and caught apart", () => {
+    const save = buildTestSave("apres-labo");
+    save.seen = ["pidgey"];
+    save.caught = ["bulbasaur"];
+
+    const entries = kantoPokedex(save);
+
+    expect([0, 15, 150].map((index) => entries[index])).toEqual([
+      { dexNumber: 1, species: "bulbasaur", status: PokedexStatus.Caught },
+      { dexNumber: 16, species: "pidgey", status: PokedexStatus.Seen },
+      { dexNumber: 151, species: "mew", status: PokedexStatus.Unknown },
+    ]);
+  });
+});

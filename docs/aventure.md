@@ -1,6 +1,6 @@
 # Mode Aventure : base de connaissances
 
-**Statut** : lots 1 et 2 livrés (menu, carte de Kanto derrière `?aventure=1`) ; le reste en cadrage. Dernière mise à jour : 2026-12-01.
+**Statut** : lots 1 et 2 livrés (menu, carte de Kanto derrière `?aventure=1`) ; le reste en cadrage. Dernière mise à jour : 2026-12-23.
 
 Ce document rassemble tout ce qui a été dit, décidé, refusé et cherché sur le solo. Le détail et l'historique de
 chaque point vivent dans le graphe de mémoire (`node scripts/memory/query.mjs --open <nom>`) ; ce fichier est le
@@ -86,6 +86,9 @@ Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord)
 (traverser tire faible, chercher tire fort), rival et méchants qui se déplacent sur la carte, légendaires sans
 mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres-volontaires-plutot-qu-aleatoires`,
 `idee-pnj-mobiles-rivaux-et-team-rocket`, `idee-legendaires-errants-sans-mecanisme-de-fuite`).
+
+**Pokédex** (plan 309, codé, recette à faire) : écran du Menu de la carte, offert une fois le Pokédex reçu du
+Prof. Chen ; 151 espèces de Kanto, vues et capturées. Il n'est plus rangé au Sac.
 
 ## Lignes rouges
 
