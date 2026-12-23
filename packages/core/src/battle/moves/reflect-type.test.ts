@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { PokemonType } from "../../enums/pokemon-type";
+import { buildMoveTestEngine, MockPokemon, playMove } from "../../testing";
 
 describe("reflect-type", () => {
   it("copies the target's types onto the caster", () => {
@@ -25,5 +26,15 @@ describe("reflect-type", () => {
     });
 
     expect(state.pokemon.get(user.id)?.typeOverride).toEqual(engine.getPokemonTypes(foe.id));
+  });
+
+  it("keeps apart the type added by Halloween", () => {
+    const { caster, engine } = playMove("reflect-type", {
+      foe: { typeOverride: [PokemonType.Fire], addedType: PokemonType.Ghost },
+    });
+
+    expect(caster.typeOverride).toEqual([PokemonType.Fire]);
+    expect(caster.addedType).toBe(PokemonType.Ghost);
+    expect(engine.getPokemonTypes("caster")).toEqual([PokemonType.Fire, PokemonType.Ghost]);
   });
 });

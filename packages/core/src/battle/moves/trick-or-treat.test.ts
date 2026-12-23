@@ -91,4 +91,27 @@ describe("Halloween (trick-or-treat)", () => {
     expect(foe.currentHp).toBe(0);
     expect(foe.addedType).toBeUndefined();
   });
+
+  it("frees a target already held in place: nothing holds a Ghost back", () => {
+    for (const trap of [
+      { type: StatusType.Trapped, remainingTurns: -1, sourceId: "caster", linkRadius: 2 },
+      { type: StatusType.Trapped, remainingTurns: 4, sourceId: "caster", damagePerTurn: 1 / 8 },
+    ]) {
+      const battle = playMove("trick-or-treat", { foe: { ...fire, volatileStatuses: [trap] } });
+      endTurnsUntil(battle, "foe");
+
+      expect(
+        battle.engine
+          .getLegalActions(PlayerId.Player2)
+          .some((action) => action.kind === ActionKind.Move),
+      ).toBe(true);
+    }
+  });
+
+  it("says nothing more when it comes back", () => {
+    const bounced = playMove("trick-or-treat", { foe: { abilityId: "magic-bounce" } });
+
+    expect(bounced.caster.addedType).toBe(PokemonType.Ghost);
+    expect(eventTypes(bounced.events)).not.toContain(BattleEventType.MoveFailed);
+  });
 });

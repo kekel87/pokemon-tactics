@@ -1,7 +1,6 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
-import { manhattanDistance } from "../../utils/manhattan-distance";
 import { isTeamDefense, WIDE_GUARD_ALLY_RADIUS } from "../defense-check";
 import type { EffectContext } from "../effect-handler-registry";
 import { shieldOf } from "../shields";
@@ -37,7 +36,6 @@ function isBroken(mon: PokemonInstance, target: PokemonInstance): boolean {
   const kind = mon.activeDefense?.kind;
   return (
     kind !== undefined &&
-    (isTeamDefense(kind) || (mon.id === target.id && shieldOf(kind) !== undefined)) &&
-    manhattanDistance(mon.position, target.position) <= WIDE_GUARD_ALLY_RADIUS
+    (isTeamDefense(kind) || (mon.id === target.id && shieldOf(kind) !== undefined))
   );
 }

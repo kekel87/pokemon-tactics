@@ -238,7 +238,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 **Électrisé** (6e : Électrisation)
 - État : volatil sur la cible, dans `TIMED_VOLATILES`, durée 1.
 - Début : à l'impact. Fin : à la fin du prochain tour de la cible, ou au K.O.
-- Interactions : le type est changé en dernier dans `resolveEffectiveMove`, après Normalise et Peau Céleste, sans leur bonus de puissance. Arrêté par Abri ; traverse le Clone seulement si la donnée de référence le dit (elle ne le dit pas). Motorisé, Absorbe-Volt et Paratonnerre réagissent au nouveau type. Garde Magik et météo : sans effet ; un Hydrocanon électrisé perd le bonus de la pluie.
+- Interactions : le type est changé en dernier dans `resolveEffectiveMove`, après Normalise et Peau Céleste, qui gardent leur bonus de puissance (Showdown). Arrêté par Abri ; traverse le Clone seulement si la donnée de référence le dit (elle ne le dit pas). Motorisé, Absorbe-Volt et Paratonnerre réagissent au nouveau type. Garde Magik et météo : sans effet ; un Hydrocanon électrisé perd le bonus de la pluie.
 - Annulation du déplacement : rien à faire, l'état est sur le Pokémon.
 - Affiché : « Les capacités de X deviennent Électrik » et étiquette d'état ; l'infobulle des capacités montre le type changé.
 - IA et prévision : la prévision passe déjà par `resolveEffectiveMove`. L'IA la note quand son équipe résiste mieux à l'Électrik qu'aux types de la cible.
@@ -365,6 +365,13 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6e, Lutte.** Le jeu n'a pas Lutte : l'exception d'Électrisation n'a rien à exclure.
 - **6e, Électrisation.** Dans les vrais jeux elle échoue si la cible a déjà joué ce tour-ci ; ici elle vaut toujours pour le prochain tour de la cible.
 - **6e, infobulle.** Le type changé s'affiche pour toute conversion au survol d'une capacité (Électrisation, mais aussi Normalise, Peau Céleste…).
+- **6e, Copie-Type.** Elle recopie le type ajouté par Halloween ou Maléfice Sylvain comme type ajouté : le suivant le remplace (Showdown).
+- **Relecture, pièges.** Le type se lit au moment de bouger : un Spectre piégé avant de l'être (Halloween) ou pris dans Danse Flammes se déplace, mais perd toujours ses PV. Une poussée arrache à l'étreinte d'un piège à dégâts (décision 174, sans distance de lien) ; les pièges à distance ne lâchent que si la distance est dépassée, et Verrou Enchanté tient.
+- **Relecture, effets sur le lanceur.** Une attaque qui ne touche personne (ratée, immunité, bouclier, zone vide) ne change plus rien chez son lanceur. Exceptions des vrais jeux : le contrecoup de Métalaser, les réserves de Relâche et l'objet de Dégommage partent quand même.
+- **Relecture, Garde Large.** Une cible couverte ne reçoit rien du coup de zone, ni dégâts ni effet ; les capacités de statut de zone qu'Abri arrête (Rugissement) s'y arrêtent aussi (Showdown).
+- **Relecture, renvoi.** Abri, Garde Large et Vigilance passent avant Miroir Magik et Reflet Magik : la capacité s'arrête au lieu de repartir (Showdown).
+- **Relecture, Patience.** Prescience compte dans les dégâts encaissés. Patience, TrouDimensionnel, Électrisation et Lévikinésie ne ratent jamais (précision absente de la référence).
+- **6f, Dernier Mot.** Contestation, dont les statistiques montent, laisse aussi le lanceur se replier.
 - **6f, Dernier Mot.** Armure Miroir renvoie la baisse et laisse le lanceur se replier (Showdown) ; renvoyé par Miroir Magik, il ne se replie pas. Comme les autres capacités à repli, Métronome ne le tire pas.
 
 ## Recette

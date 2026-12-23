@@ -325,25 +325,46 @@ export function checkDefense(
 }
 
 /**
- * Abri, Détection, Pico-Défense, Bouclier Royal: does the whole move stop there, its ailments, pushes
- * and stat drops with it? From behind it goes through, and so do the moves Abri never stopped (Hurlement, Regard Noir,
- * Prescience…), nor an ally's healing.
+ * Abri, Détection, Pico-Défense, Bouclier Royal, and Garde Large against a zone: what stops the whole
+ * move there, its ailments, pushes and stat drops with it, or `null`. From behind it goes through, and
+ * so do the moves Abri never stopped (Hurlement, Regard Noir, Prescience…), and an ally's healing.
  */
-export function isShieldedFrom(
+export function shieldAgainst(
   attacker: PokemonInstance,
   defender: PokemonInstance,
   move: MoveDefinition,
   targetPosition: Position,
-): boolean {
+  state: BattleState,
+): DefenseResult | null {
   const isHealingAlly =
     attacker.playerId === defender.playerId &&
     move.effects.some((effect) => effect.kind === EffectKind.HealTarget);
-  return (
-    attacker.id !== defender.id &&
-    !isHealingAlly &&
-    defender.activeDefense !== null &&
-    shieldOf(defender.activeDefense.kind) !== undefined &&
-    move.flags?.protect === true &&
-    checkDefense(attacker, defender, move, 0, targetPosition).blocked
-  );
+  if (attacker.id === defender.id || isHealingAlly) {
+    return null;
+  }
+  const isStoppable = move.flags?.protect === true;
+  const isStoppedInZone = isStoppable || move.category !== Category.Status;
+  if (isStoppedInZone) {
+    const cover = checkWideGuardCover(
+      attacker,
+      defender,
+      move,
+      targetPosition,
+      state.pokemon.values(),
+      new Grid(state.grid[0]?.length ?? 0, state.grid.length, state.grid),
+    );
+    if (cover !== null) {
+      return cover;
+    }
+  }
+  const kind = defender.activeDefense?.kind;
+  const isWholeShield =
+    kind === DefensiveKind.WideGuard
+      ? isStoppedInZone
+      : isStoppable && kind !== undefined && shieldOf(kind) !== undefined;
+  if (!isWholeShield) {
+    return null;
+  }
+  const defense = checkDefense(attacker, defender, move, 0, targetPosition);
+  return defense.blocked ? defense : null;
 }
