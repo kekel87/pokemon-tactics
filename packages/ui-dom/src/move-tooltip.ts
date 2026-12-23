@@ -80,6 +80,7 @@ const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
   [EffectKind.GiveSubstitute]: "moveTooltip.tag.giveSubstitute",
   [EffectKind.BreakProtection]: "moveTooltip.tag.breakProtection",
   [EffectKind.SplashDamage]: "moveTooltip.tag.splashDamage",
+  [EffectKind.MutualTrap]: "moveTooltip.tag.mutualTrap",
   [EffectKind.MarkLastStand]: "moveTooltip.tag.lastStand",
   [EffectKind.WakeTarget]: "moveTooltip.tag.wakeTarget",
 };
@@ -251,16 +252,6 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     )
   ) {
     keys.push("moveTooltip.tag.nobodyMoves");
-  }
-  if (
-    move.effects.some(
-      (effect) =>
-        effect.kind === EffectKind.Status &&
-        "positionLinked" in effect &&
-        effect.target === EffectTarget.Self,
-    )
-  ) {
-    keys.push("moveTooltip.tag.mutualTrap");
   }
   if (
     move.effects.some((effect) => effect.kind === EffectKind.Status && "dropsPerTurn" in effect)

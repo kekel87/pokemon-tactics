@@ -207,6 +207,8 @@ export interface AbilityHandler {
    * unsuppressable in practice, but the gate is honoured for correctness. Read by `handleSuppressAbility`.
    */
   unsuppressable?: boolean;
+  /** Imitation and Décalquage can't copy it (Showdown's `failroleplay`, injected from the reference). */
+  uncopyable?: boolean;
   blocksIndirectDamage?: boolean;
   blocksRecoil?: boolean;
   preventsCrit?: boolean;

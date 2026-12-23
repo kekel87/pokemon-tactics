@@ -345,6 +345,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 19. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
 | 20. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
 | 21. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
+| 22. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
 
 ## Écarts
 
@@ -365,14 +366,18 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6d, Absorbe-Terre.** Ce talent absorbe aussi Myria-Flèches : seuls Lévitation, le Ballon, Vol Magnétik, Lévikinésie et le type Vol sont ignorés.
 - **8a, Hache de Pierre.** Le piège compte comme effet secondaire pour Sans Limite, qui l'échange contre ×1,3, mais il passe Écran Poudre et se pose aussi sous un Clone. Rien si l'attaque rate ou si le lanceur tombe (Showdown).
 - **8a, Griffes Funestes.** Tranchante dans Champions, pas dans la référence du dépôt : drapeau ajouté à la main.
-- **8b, Croque Fort.** Le lanceur n'est tenu que par une proie encore debout et sans Clone. Un Spectre ou un porteur de Carapace Mue n'est jamais tenu ; l'autre l'est quand même.
-- **8b, Octoprise.** La baisse vient du lanceur, comme une attaque : Corps Sain et Brume l'arrêtent, Acharné y réagit.
-- **8d, Thérémonie.** Elle passe Abri, le Clone, Tension, Maladresse et Zone Magique (Showdown).
-- **8d, Change-Côté.** Les écrans gardent leurs tours restants. Vent Arrière étant ici un vent unique, il se retourne sans changer de durée. Rune Protect et Brume suivent les écrans.
-- **9a, Habanerage.** Un Clone arrête maintenant aussi les hausses venues d'un ennemi : la règle corrige aussi Vantardise et Flatterie.
+- **8b, Croque Fort.** Les deux sont tenus, ou aucun : un Spectre, un Clone, un K.O. ou une entrave déjà en place (Regard Noir, l'aura de Magnépiège comprise) libère les deux. Carapace Mue ne libère que son porteur (Showdown).
+- **8b, entraves.** Un piège qui blesse (Étreinte), l'usure d'Octoprise, un blocage bref (Verrou Enchanté) et une entrave durable se cumulent ; deux du même genre, non. « N'est plus piégé » n'est annoncé qu'au dernier parti.
+- **8b, poussée.** Une poussée libère de Regard Noir ou d'Étreinte, mais ne doit pas libérer d'Ultime Bastion, qui n'a pas de geôlier. `handle-knockback.ts` est repris sur `c2-suite` : à vérifier à la réunion.
+- **8b, déplacement par capacité.** Téléport et Demi-Tour rompent les liens de distance aussitôt, pas à l'action suivante.
+- **8b, Octoprise.** La baisse vient du lanceur, comme une attaque : Corps Sain et Brume l'arrêtent, Acharné y réagit, Herbe Blanche la rend.
+- **8d, Thérémonie.** Elle passe Abri, le Clone, Tension, Maladresse et Zone Magique, pas Corps en Or (Showdown).
+- **8d, Change-Côté.** Sans cible dans les jeux : jamais ratée, elle passe Abri, le Clone et Corps en Or. Les écrans gardent leurs tours restants. Vent Arrière étant ici un vent unique, il se retourne sans changer de durée. À trois camps, seuls le lanceur et la cible échangent.
+- **9a, Habanerage.** Un Clone arrête tout ce qui vise son porteur, hausses et baisses, même venues d'un allié (Vantardise, Flatterie, Nappage, Acupression). Coaching, Brume Capiteuse et Grondement passent, comme ce qui tombe sur tout le terrain (Showdown).
+- **9a, statut déjà présent.** Une capacité de statut seule qui n'ajoute rien annonce maintenant son échec. Un Pokémon mis K.O. par le coup ne reçoit plus de statut.
 - **9a, Ruée d'Or.** Le malus tombe même si l'attaque rate, comme Surchauffe et les autres ici ; dans les jeux, non. Noté dans `.claude/deferred-findings.md` pour toutes ces attaques.
 - **9e, Tour Rapide et Toupie Éclat.** Ils ôtent Vampigraine et les entraves qui blessent, pas Regard Noir ni Croque Fort (Showdown).
-- **9e, Décalquage.** Il passe Abri mais pas un Clone (Showdown), et sert encore l'allié quand le lanceur a déjà le talent.
+- **9e, Décalquage.** Il passe Abri mais pas un Clone (Showdown), et sert encore l'allié quand le lanceur a déjà le talent. Les talents impossibles à copier viennent de la référence (`uncopyable`, drapeau `failroleplay`), pour Imitation aussi.
 
 ## Recette
 

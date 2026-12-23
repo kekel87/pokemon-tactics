@@ -92,12 +92,10 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
         continue;
       }
     }
-    // Vantardise, Habanerage: a Clone stops what a foe gives as well as what it takes.
-    const isFromFoe = pokemon.playerId !== context.attacker.playerId;
-    if (
-      (isEnemyDebuff || isFromFoe) &&
-      shouldSubstituteBlock(context.attacker, pokemon, context.move)
-    ) {
+    // A Clone stops what the others give as well as what they take: Vantardise, or an ally's Nappage.
+    // Not what a cry or a field brings (Grondement, Fertilisation).
+    const isAimed = effect.target !== EffectTarget.Self && context.move.hitsWholeField !== true;
+    if (isAimed && shouldSubstituteBlock(context.attacker, pokemon, context.move)) {
       events.push({
         type: BattleEventType.StatChangeBlocked,
         pokemonId: pokemon.id,

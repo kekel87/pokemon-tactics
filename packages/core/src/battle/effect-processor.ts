@@ -60,6 +60,7 @@ import { handleKnockback } from "./handlers/handle-knockback";
 import { handleMarkDefenseCurl } from "./handlers/handle-mark-defense-curl";
 import { handleMarkLastStand } from "./handlers/handle-mark-last-stand";
 import { handleMarkMinimize } from "./handlers/handle-mark-minimize";
+import { handleMutualTrap } from "./handlers/handle-mutual-trap";
 import { handlePainSplit } from "./handlers/handle-pain-split";
 import { handlePerishSong } from "./handlers/handle-perish-song";
 import { handlePhaze } from "./handlers/handle-phaze";
@@ -121,6 +122,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
 import { moveEffectiveness } from "./move-effectiveness";
 import { isOffensiveMove } from "./pressure";
+import { restoreLoweredStats } from "./restore-lowered-stats";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
 import { thawWounded } from "./thaw";
@@ -230,6 +232,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.PowerSplit, handlePowerSplit);
   registry.register(EffectKind.MarkDefenseCurl, handleMarkDefenseCurl);
   registry.register(EffectKind.MarkMinimize, handleMarkMinimize);
+  registry.register(EffectKind.MutualTrap, handleMutualTrap);
   registry.register(EffectKind.MarkLastStand, handleMarkLastStand);
   registry.register(EffectKind.ReduceWeight, handleReduceWeight);
   registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
@@ -540,33 +543,7 @@ export function processEffects(
       if (!pokemon || pokemon.currentHp <= 0) {
         continue;
       }
-      const itemHandler = effectiveHeldItem(context.state, pokemon, context.itemRegistry);
-      if (!itemHandler?.onStatLowered) {
-        continue;
-      }
-      let chosenStat: keyof typeof pokemon.statStages | undefined;
-      let chosenStages = 0;
-      for (const [statName, stageValue] of Object.entries(pokemon.statStages) as [
-        keyof typeof pokemon.statStages,
-        number,
-      ][]) {
-        if (stageValue < chosenStages) {
-          chosenStat = statName;
-          chosenStages = stageValue;
-        }
-      }
-      if (chosenStat === undefined) {
-        continue;
-      }
-      const result = itemHandler.onStatLowered({
-        pokemon,
-        stat: chosenStat,
-        stages: chosenStages,
-      });
-      events.push(...result.events);
-      if (result.consumeItem) {
-        consumeHeldItem(pokemon, { isBerry: itemHandler.isBerry });
-      }
+      events.push(...restoreLoweredStats(context.state, pokemon, context.itemRegistry));
     }
   }
 

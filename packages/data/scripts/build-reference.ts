@@ -1112,7 +1112,7 @@ export interface AbilityEntry {
   names: { en: string; fr: string; es: string };
   shortDescription: { en: string | null; fr: string | null; es: string | null };
   longDescription: { en: string | null; fr: string | null; es: string | null };
-  flags: { breakable: boolean; ignorable: boolean; unsuppressable: boolean };
+  flags: { breakable: boolean; ignorable: boolean; unsuppressable: boolean; uncopyable: boolean };
 }
 
 function transformAbilities(
@@ -1185,6 +1185,7 @@ function transformAbilities(
           breakable: sdFlags?.breakable ?? false,
           ignorable: sdFlags?.breakable ?? false, // "breakable" = ignorable by Mold Breaker
           unsuppressable: sdFlags?.cantsuppress ?? false,
+          uncopyable: sdFlags?.failroleplay ?? false,
         };
       })(),
     });
@@ -1676,6 +1677,9 @@ function generateAbilityIndexes(abilities: AbilityEntry[]): Record<string, Index
     }
     if (ability.flags.unsuppressable) {
       addToIndex(byFlag, "unsuppressable", ability.id);
+    }
+    if (ability.flags.uncopyable) {
+      addToIndex(byFlag, "uncopyable", ability.id);
     }
   }
   return { "abilities-by-flag": byFlag };

@@ -1,7 +1,7 @@
 import type { Direction } from "../enums/direction";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { oppositeDirection } from "../utils/direction";
+import { getOppositeDirection } from "./facing-modifier";
 
 export const TAILWIND_DEFAULT_DURATION = 5;
 /**
@@ -29,7 +29,7 @@ export function turnTailwindAround(state: BattleState): BattleState["tailwind"] 
   if (state.tailwind !== undefined) {
     state.tailwind = {
       ...state.tailwind,
-      direction: oppositeDirection(state.tailwind.direction),
+      direction: getOppositeDirection(state.tailwind.direction),
     };
   }
   return state.tailwind;

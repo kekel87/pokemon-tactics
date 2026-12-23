@@ -5291,19 +5291,8 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
   },
   "jaw-lock": {
-    // Croque Fort : deux liens croisés, qui sautent ensemble dès qu'ils ne sont plus côte à côte.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [
-      { kind: EffectKind.Damage },
-      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, positionLinked: true },
-      {
-        kind: EffectKind.Status,
-        status: StatusType.Trapped,
-        chance: 100,
-        positionLinked: true,
-        target: EffectTarget.Self,
-      },
-    ],
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.MutualTrap }],
   },
   "no-retreat": {
     targeting: { kind: TargetingKind.Self },
@@ -5356,6 +5345,8 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     // Change-Côté : les écrans sont portés par un Pokémon, l'échange se fait donc à deux.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.SwapAuras }],
+    bypassAccuracy: true,
+    bypassProtect: true,
   },
   "spicy-extract": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },

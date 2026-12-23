@@ -226,7 +226,7 @@ export function checkDefense(
 
     case DefensiveKind.WideGuard: {
       const isAoe = AOE_TARGETING_KINDS.has(move.targeting.kind);
-      if (!isAoe || !isAttackFromFront(attackOrigin, defender)) {
+      if (!isAoe || move.bypassProtect || !isAttackFromFront(attackOrigin, defender)) {
         return noEffect;
       }
       return blockedBy(DefensiveKind.WideGuard, defender);

@@ -21,9 +21,11 @@ import { isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveFailed } from "../move-failed";
+import { isOffensiveMove } from "../pressure";
 import { slipsThroughTrap } from "../pure-trap";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
+import { isAlreadyTrappedBy } from "../trap-kind";
 import { isUnderNoSleepAura } from "../uproar-aura";
 import { statusVeilBlock } from "../veil-system";
 import { effectiveWeather, shouldBlockFreezeInSun } from "../weather-system";
@@ -82,13 +84,6 @@ export function corrodesTypeImmunity(
   );
 }
 
-/** Croque Fort: its user is held by the target it bit, not by one that fell or hid behind a Clone. */
-function findBitten({ attacker, targets, move }: EffectContext): PokemonInstance | undefined {
-  return targets.find(
-    (target) => target.currentHp > 0 && !shouldSubstituteBlock(attacker, target, move),
-  );
-}
-
 export function handleStatus(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Status }>;
@@ -101,16 +96,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
   const appliesIf = "appliesIf" in effect ? effect.appliesIf : undefined;
 
   const isPositionLinked = "positionLinked" in effect && effect.positionLinked === true;
-  const linkSource =
-    isPositionLinked && effect.target === EffectTarget.Self
-      ? findBitten(context)
-      : context.attacker;
-  if (linkSource === undefined) {
-    return events;
-  }
+  let isAlreadySo = false;
 
   for (const target of resolvedTargets) {
-    if (random() * 100 >= effect.chance) {
+    if (random() * 100 >= effect.chance || target.currentHp <= 0) {
       continue;
     }
 
@@ -284,12 +273,15 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
 
     if (isVolatileStatus(status)) {
       const alreadyHas =
-        status === StatusTypeEnum.Seeded
-          ? target.volatileStatuses.some(
-              (v) => v.type === status && v.sourceId === context.attacker.id,
-            )
-          : target.volatileStatuses.some((v) => v.type === status);
+        status === StatusTypeEnum.Trapped
+          ? isAlreadyTrappedBy(target, effect)
+          : target.volatileStatuses.some(
+              (volatile) =>
+                volatile.type === status &&
+                (status !== StatusTypeEnum.Seeded || volatile.sourceId === context.attacker.id),
+            );
       if (alreadyHas) {
+        isAlreadySo = true;
         continue;
       }
       // Carapace Mue (shed-shell): the holder is immune to every trapping status (partial or
@@ -352,7 +344,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         type: status,
         remainingTurns,
         ...(status === StatusTypeEnum.Seeded || isPositionLinkedTrap
-          ? { sourceId: linkSource.id }
+          ? { sourceId: context.attacker.id }
           : {}),
         ...(isPositionLinkedTrap && effect.linkRadius !== undefined
           ? { linkRadius: effect.linkRadius }
@@ -365,6 +357,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     } else {
       const targetHasMajor = target.statusEffects.some((s) => isMajorStatus(s.type));
       if (targetHasMajor && isMajorStatus(status)) {
+        isAlreadySo = true;
         continue;
       }
       const baseDuration = getStatusDuration(status, random, statusRules);
@@ -413,6 +406,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     }
   }
 
+  const isWholeMove = context.move.effects.length === 1 && !isOffensiveMove(context.move);
+  if (isAlreadySo && isWholeMove && events.length === 0) {
+    return moveFailed(context.attacker.id, context.move);
+  }
   return events;
 }
 

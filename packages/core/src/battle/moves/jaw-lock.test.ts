@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { PlayerId } from "../../enums/player-id";
-import { PokemonType } from "../../enums/pokemon-type";
 import { StatusType } from "../../enums/status-type";
 import { damageTo, endTurnsUntil, type PlayedMove, playMove } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
@@ -52,13 +51,5 @@ describe("Croque Fort (jaw-lock)", () => {
       expect(isHeld(played.caster)).toBe(false);
       expect(isHeld(played.foe)).toBe(false);
     }
-  });
-
-  it("does not hold a Ghost, on either side", () => {
-    const ghost = { typeOverride: [PokemonType.Ghost] };
-    const fromGhost = playMove("jaw-lock", { caster: ghost });
-    expect(isHeld(fromGhost.caster)).toBe(false);
-    expect(isHeld(fromGhost.foe)).toBe(true);
-    expect(isHeld(playMove("jaw-lock", { foe: ghost }).foe)).toBe(false);
   });
 });

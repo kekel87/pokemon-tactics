@@ -9,8 +9,8 @@ import { effectiveCombatStats } from "../battle/effective-combat-stats";
 import { isAirborneAt, terrainTypesAt } from "../battle/effective-flying";
 import { effectiveGender } from "../battle/effective-gender";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
-import { HAZARD_REMOVAL_RADIUS, maxLayersFor } from "../battle/entry-hazard-system";
-import { FacingZone, getFacingZone } from "../battle/facing-modifier";
+import { maxLayersFor } from "../battle/entry-hazard-system";
+import { FacingZone, getFacingZone, getOppositeDirection } from "../battle/facing-modifier";
 import {
   FIELD_GLOBAL_RADIUS,
   isHeldItemSuppressed,
@@ -58,7 +58,7 @@ import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
-import { directionFromTo, oppositeDirection } from "../utils/direction";
+import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from "./above-passing";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
@@ -644,6 +644,10 @@ function scoreUseMove(
   }
 
   if (move.targetsAlly === true || move.targetsAllyOrSelf === true) {
+    const ally = findAt(allies, action.targetPosition);
+    if (ally !== undefined && isWastedOn(ally)) {
+      return -1;
+    }
     return scoreAllyTargetMove(
       action,
       currentPokemon,
@@ -866,6 +870,14 @@ function scoreUseMove(
     const averageDrop = drops.reduce((total, drop) => total + drop, 0) / drops.length;
     score += averageDrop * weights.statChanges * 1.5;
   }
+  // Octoprise : sur Contestation, l'usure devient un renfort à chaque tour.
+  if (
+    !hasDamageFloor &&
+    move.effects.some((effect) => effect.kind === EffectKind.Status && "dropsPerTurn" in effect) &&
+    targetsHit.every((target) => knownAbilityId(target, capabilities) === "contrary")
+  ) {
+    return -1;
+  }
   // Habanerage : la Défense qui tombe ne paie pas l'Attaque offerte à qui frappe au physique.
   if (
     !hasStatus &&
@@ -1055,13 +1067,7 @@ function scoreUseMove(
   // Croque Fort : rester cloué à côté de sa proie ne vaut rien si l'ennemi peut nous mettre K.O.
   if (
     !securesKo &&
-    move.effects.some(
-      (effect) =>
-        effect.kind === EffectKind.Status &&
-        "positionLinked" in effect &&
-        effect.positionLinked === true &&
-        isSelfEffect(effect),
-    ) &&
+    move.effects.some((effect) => effect.kind === EffectKind.MutualTrap) &&
     wouldKoUs(enemies, currentPokemon, engine)
   ) {
     score -= landing * weights.statChanges * 2;
@@ -1721,7 +1727,10 @@ function scoreAllyTargetMove(
   // Coaching, Brume Capiteuse : un allié à Contraire y perdrait.
   if (statChangesToward(move, EffectTarget.Targets, "raise").length > 0) {
     const headroom = buffHeadroom(target, move, EffectTarget.Targets);
-    const isWasted = headroom <= 0 || effectiveAbilityId(target) === "contrary";
+    const isWasted =
+      headroom <= 0 ||
+      effectiveAbilityId(target) === "contrary" ||
+      shouldSubstituteBlock(currentPokemon, target, move);
     if (isWasted) {
       return -1;
     }
@@ -1811,17 +1820,18 @@ function scoreSelfMove(
     return currentPokemon.consumedItemId === undefined ? -1 : weights.statChanges;
   }
 
-  const hasRemoveHazards = move.effects.some(
-    (effect) => effect.kind === EffectKind.RemoveEntryHazards,
+  const hazardRemoval = move.effects.find(
+    (effect): effect is Extract<Effect, { kind: typeof EffectKind.RemoveEntryHazards }> =>
+      effect.kind === EffectKind.RemoveEntryHazards,
   );
   // Grand Nettoyage : ce que le ménage rapporte en plus des crans.
   let cleaningValue = 0;
-  if (hasRemoveHazards) {
+  if (hazardRemoval !== undefined) {
     if (!state) {
       return weights.statChanges;
     }
     const hazardNearby = state.entryHazards.some(
-      (cell) => manhattanDistance(cell.tile, currentPokemon.position) <= HAZARD_REMOVAL_RADIUS,
+      (cell) => manhattanDistance(cell.tile, currentPokemon.position) <= hazardRemoval.radius,
     );
     const cleaning = hazardNearby ? weights.statChanges * 1.5 : 0;
     if (!hasSelfBuff) {
@@ -2611,11 +2621,6 @@ function scoreCallMove(
   }
 }
 
-/**
- * Vent Arrière (tailwind, plan 145) : le vent global booste le tempo de l'équipe orientée dans sa
- * direction. Valeur ∝ nb d'alliés vivants (self inclus), × durabilité du lanceur × bonus early ; −1 si
- * un vent est déjà actif (le recast ne fait que remplacer).
- */
 /** Chaque Clone ennemi que Grand Nettoyage retire, moins chacun des nôtres. */
 function scoreCloneRemoval(
   caster: PokemonInstance,
@@ -2679,7 +2684,7 @@ function scoreCourtChange(
       if (mon.currentHp > 0) {
         const side = mon.playerId === caster.playerId ? 1 : -1;
         const isPushed = mon.orientation === direction;
-        const willBePushed = mon.orientation === oppositeDirection(direction);
+        const willBePushed = mon.orientation === getOppositeDirection(direction);
         windGained += side * (Number(willBePushed) - Number(isPushed));
       }
     }
@@ -2712,14 +2717,18 @@ function scoreTeatime(
         ? engine.previewOwnBerry(mon.id)
         : null;
     if (berry !== null) {
-      const eaten =
-        berry.hpShare * weights.killPotential * 0.8 + (berry.hasPerk ? weights.statChanges : 0);
+      const eaten = berry.hpShare * weights.killPotential * 0.8 + berry.perk * weights.statChanges;
       score += (isOurs ? 1 : -1) * (eaten - weights.statChanges * KEPT_BERRY_WORTH);
     }
   }
   return score > 0 ? score : -1;
 }
 
+/**
+ * Vent Arrière (tailwind, plan 145) : le vent global booste le tempo de l'équipe orientée dans sa
+ * direction. Valeur ∝ nb d'alliés vivants (self inclus), × durabilité du lanceur × bonus early ; −1 si
+ * un vent est déjà actif (le recast ne fait que remplacer).
+ */
 function scoreTailwind(
   caster: PokemonInstance,
   allies: readonly PokemonInstance[],

@@ -71,5 +71,6 @@ export interface ReferenceAbility {
     breakable: boolean;
     ignorable: boolean;
     unsuppressable: boolean;
+    uncopyable: boolean;
   };
 }
