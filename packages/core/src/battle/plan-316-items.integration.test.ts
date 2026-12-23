@@ -1,13 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
-import { CASTER_TILE, damageTo, endTurnsUntil, playMove, setupMove } from "../testing";
+import { StatusType } from "../enums/status-type";
+import {
+  CASTER_TILE,
+  damageTo,
+  endActiveTurn,
+  endTurnsUntil,
+  FOE_TILE,
+  MockPokemon,
+  playMove,
+  setupMove,
+} from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { effectiveAbilityId } from "./effective-ability";
 
+const NEUTRAL = MockPokemon.base.statStages;
 const HOME = { x: 5, y: 5 };
 const flying: Partial<PokemonInstance> = { typeOverride: [PokemonType.Flying] };
 
@@ -35,6 +48,21 @@ describe("Point de Mire (ring-target)", () => {
 
   it("leaves the immunity of an ability alone", () => {
     expect(damage("earthquake", { abilityId: "levitate", heldItemId })).toBe(0);
+  });
+
+  it("exposes a Dark type to Prescience", () => {
+    const hpAfterStrike = (item?: HeldItemId) => {
+      const battle = playMove("future-sight", {
+        foe: { typeOverride: [PokemonType.Dark], heldItemId: item },
+      });
+      for (let turn = 0; turn < 4; turn++) {
+        endTurnsUntil(battle, "caster");
+      }
+      expect(battle.state.pendingStrikes).toHaveLength(0);
+      return battle.foe.currentHp;
+    };
+    expect(hpAfterStrike()).toBe(400);
+    expect(hpAfterStrike(heldItemId)).toBeLessThan(400);
   });
 
   it("shows in the damage forecast", () => {
@@ -77,7 +105,7 @@ describe("Sac Fuite (eject-pack)", () => {
   });
 
   it("ignores rewritten stages (Buée Noire)", () => {
-    const raised = { ...holder, statStages: { ...setupStages(), attack: 2 } };
+    const raised = { ...holder, statStages: { ...NEUTRAL, attack: 2 } };
     const { foe } = playMove("haze", { at: CASTER_TILE, foe: raised });
     expect(foe.statStages.attack).toBe(0);
     expect(foe.heldItemId).toBe(HeldItemId.EjectPack);
@@ -106,14 +134,6 @@ describe("Sac Fuite (eject-pack)", () => {
     ).toBe(false);
   });
 });
-
-function setupStages(): PokemonInstance["statStages"] {
-  const caster = setupMove("tackle").state.pokemon.get("caster");
-  if (!caster) {
-    throw new Error("no caster");
-  }
-  return { ...caster.statStages };
-}
 
 describe("a step taken back", () => {
   it("tells the Attack given back to the foe it had intimidated", () => {
@@ -223,14 +243,46 @@ describe("Garde-Talent (ability-shield)", () => {
   it.each(["mummy", "lingering-aroma", "wandering-spirit"])(
     "holds against the touch of %s",
     (abilityId) => {
-      const { caster, foe } = playMove("tackle", {
-        caster: { abilityId: "guts", heldItemId },
-        foe: { abilityId },
-      });
-      expect(caster.abilityIdOverride).toBeUndefined();
-      expect(foe.abilityIdOverride).toBeUndefined();
+      const touch = (item?: HeldItemId) => {
+        const { caster, foe } = playMove("tackle", {
+          caster: { abilityId: "guts", heldItemId: item },
+          foe: { abilityId },
+        });
+        return [effectiveAbilityId(caster), effectiveAbilityId(foe)];
+      };
+      expect(touch()[0]).toBe(abilityId);
+      expect(touch(heldItemId)).toEqual(["guts", abilityId]);
     },
   );
+
+  it("stops Échange from its user's side too", () => {
+    const { caster, foe } = playMove("skill-swap", {
+      caster: { abilityId: "guts", heldItemId },
+      foe: { abilityId: "static" },
+    });
+    expect([effectiveAbilityId(caster), effectiveAbilityId(foe)]).toEqual(["guts", "static"]);
+  });
+
+  it("does nothing inside a Zone Magique", () => {
+    const suppressed = (zoneMove: string) => {
+      const battle = playMove(zoneMove, {
+        at: CASTER_TILE,
+        caster: { moveIds: [zoneMove, "gastro-acid"] },
+        foe: { abilityId: "static", heldItemId },
+      });
+      endTurnsUntil(battle, "caster");
+      const { success } = battle.engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "gastro-acid",
+        targetPosition: FOE_TILE,
+      });
+      expect(success).toBe(true);
+      return battle.foe.abilitySuppressed === true;
+    };
+    expect(suppressed("swords-dance")).toBe(false);
+    expect(suppressed("magic-room")).toBe(true);
+  });
 });
 
 describe("Feuille Copieuse (mirror-herb)", () => {
@@ -256,7 +308,7 @@ describe("Feuille Copieuse (mirror-herb)", () => {
   it("stays in hand when there is nothing left to gain", () => {
     const { foe } = playMove("swords-dance", {
       at: CASTER_TILE,
-      foe: { heldItemId, statStages: { ...setupStages(), attack: 6 } },
+      foe: { heldItemId, statStages: { ...NEUTRAL, attack: 6 } },
     });
     expect(foe.heldItemId).toBe(heldItemId);
   });
@@ -294,5 +346,182 @@ describe("Bracelet Macho and the Power items", () => {
     expect(
       damageTo(playMove("earthquake", { foe: { ...flying, heldItemId: item } }).events, "foe"),
     ).toBe(0);
+  });
+});
+
+describe("what the reactions to stat changes must see, or not", () => {
+  const herb = { heldItemId: HeldItemId.MirrorHerb };
+  const pack = { heldItemId: HeldItemId.EjectPack, spawnPosition: HOME };
+
+  it("copies no Attack given back by the end of Intimidation", () => {
+    const { caster, ally } = playMove("tackle", {
+      caster: {
+        statStages: { ...NEUTRAL, attack: -1 },
+        volatileStatuses: [
+          {
+            type: StatusType.Intimidated,
+            remainingTurns: -1,
+            sourceId: "foe",
+            statChangeApplied: true,
+            appliedStages: -1,
+            retaliation: [],
+          },
+        ],
+      },
+      foe: { abilityId: "intimidate", currentHp: 1 },
+      ally: { ...herb, playerId: PlayerId.Player2 },
+    });
+    expect(caster.statStages.attack).toBe(0);
+    expect(ally().heldItemId).toBe(HeldItemId.MirrorHerb);
+    expect(ally().statStages.attack).toBe(0);
+  });
+
+  it("copies no reset by Herbe Blanche", () => {
+    const { caster, foe } = playMove("close-combat", {
+      caster: { heldItemId: HeldItemId.WhiteHerb },
+      foe: herb,
+    });
+    expect(caster.heldItemId).toBeUndefined();
+    expect(foe.heldItemId).toBe(HeldItemId.MirrorHerb);
+  });
+
+  it("copies Exuviation before its user leaves with Sac Fuite", () => {
+    const { caster, foe } = playMove("shell-smash", { at: CASTER_TILE, caster: pack, foe: herb });
+    expect(caster.position).toEqual(HOME);
+    expect(foe.statStages).toMatchObject({ attack: 2, spAttack: 2, speed: 2, defense: 0 });
+  });
+
+  it.each([undefined, HeldItemId.PowerHerb])(
+    "copies the Defense of Coud'Krâne's charge (%s)",
+    (heldItemId) => {
+      const { foe } = playMove("skull-bash", { caster: { heldItemId }, foe: herb });
+      expect(foe.statStages.defense).toBe(1);
+    },
+  );
+
+  it("copies Assurance Échec after a miss", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    const { caster, foe } = playMove("thunder", {
+      caster: { heldItemId: HeldItemId.BlunderPolicy },
+      foe: herb,
+    });
+    expect(caster.statStages.speed).toBe(2);
+    expect(foe.statStages.speed).toBe(2);
+  });
+
+  it("copies the Speed that Chariot Distordu gives a Contestation holder", () => {
+    const { foe } = playMove("trick-room", {
+      at: CASTER_TILE,
+      caster: { heldItemId: HeldItemId.RoomService, abilityId: "contrary" },
+      foe: herb,
+    });
+    expect(foe.statStages.speed).toBe(1);
+  });
+
+  function retreat(caster: Partial<PokemonInstance>, foe: Partial<PokemonInstance>) {
+    const to = { x: 1, y: 2 };
+    const { engine, state } = setupMove("u-turn", { caster, foe });
+    state.entryHazards.push({
+      kind: EntryHazardKind.StickyWeb,
+      layers: 1,
+      tile: to,
+    });
+    const { success, events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "u-turn",
+      targetPosition: FOE_TILE,
+      retreatPosition: to,
+    });
+    expect(success).toBe(true);
+    return { events, caster: state.pokemon.get("caster") };
+  }
+
+  it("sends home the user of Demi-Tour that retreats onto a Toile Gluante", () => {
+    const { caster } = retreat(pack, {});
+    expect(caster?.statStages.speed).toBe(-1);
+    expect(caster?.position).toEqual(HOME);
+  });
+
+  it("replaces the retreat of Demi-Tour when Poisseux wakes Sac Fuite", () => {
+    const { caster, events } = retreat(
+      { ...pack, spawnPosition: { x: 0, y: 2 } },
+      { abilityId: "gooey" },
+    );
+    expect(caster?.position).toEqual({ x: 0, y: 2 });
+    expect(events.map(({ type }) => type)).not.toContain(BattleEventType.HitAndRunRetreat);
+  });
+
+  it("puts the holder under the Gaz Inhibiteur that covers its home", () => {
+    const { engine, state } = setupMove("tackle", {
+      caster: { abilityId: "intimidate", position: { x: 0, y: 2 } },
+      foe: { ...pack, abilityId: "static" },
+      ally: {
+        playerId: PlayerId.Player2,
+        abilityId: "neutralizing-gas",
+        position: { x: 5, y: 4 },
+      },
+    });
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [
+        { x: 1, y: 2 },
+        { x: 2, y: 2 },
+      ],
+    });
+    expect(state.pokemon.get("foe")?.position).toEqual(HOME);
+    expect(state.pokemon.get("foe")?.abilitySuppressedByGas).toBe(true);
+  });
+
+  it("lets a holder sent home in mid-Vol strike from there", () => {
+    const battle = playMove("fly", {
+      caster: pack,
+      foe: { abilityId: "intimidate", position: { x: 5, y: 2 } },
+    });
+    const { engine, state, caster } = battle;
+    expect(caster.chargingMove?.moveId).toBe("fly");
+    endActiveTurn(engine, caster.orientation);
+    const step = engine.submitAction(PlayerId.Player2, {
+      kind: ActionKind.Move,
+      pokemonId: "foe",
+      path: [{ x: 4, y: 2 }, FOE_TILE],
+    });
+    expect(step.success).toBe(true);
+    expect(caster.position).toEqual(HOME);
+    expect(state.grid[HOME.y]?.[HOME.x]?.occupantId).toBe("caster");
+    expect(caster.chargingMove?.moveId).toBe("fly");
+    endTurnsUntil(battle, "caster");
+    const strike = engine
+      .getLegalActions(PlayerId.Player1)
+      .find((action) => action.kind === ActionKind.UseMove && action.moveId === "fly");
+    expect(strike).toBeDefined();
+    expect(strike && engine.submitAction(PlayerId.Player1, strike).success).toBe(true);
+    expect(caster.chargingMove).toBeUndefined();
+  });
+});
+
+describe("status moves against a type that is immune", () => {
+  const ground = { typeOverride: [PokemonType.Ground] };
+  const effectiveness = (moveId: string, foe: Partial<PokemonInstance>) =>
+    setupMove(moveId, { foe }).engine.previewMove("caster", moveId, "foe")?.damage?.effectiveness;
+
+  it("Cage Éclair does nothing to a Ground type, unless it holds Point de Mire", () => {
+    const paralysed = (foe: Partial<PokemonInstance>) =>
+      playMove("thunder-wave", { foe }).foe.statusEffects.length;
+    expect(paralysed({})).toBe(1);
+    expect(paralysed(ground)).toBe(0);
+    expect(paralysed({ ...ground, heldItemId: HeldItemId.RingTarget })).toBe(1);
+    expect(effectiveness("thunder-wave", ground)).toBe(0);
+  });
+
+  it.each([
+    ["eerie-impulse", PokemonType.Ground],
+    ["growl", PokemonType.Ghost],
+  ])("%s goes through, and its preview says so", (moveId, type) => {
+    const foe = { typeOverride: [type] };
+    const { statStages } = playMove(moveId, { foe }).foe;
+    expect(statStages.attack + statStages.spAttack).toBeLessThan(0);
+    expect(effectiveness(moveId, foe)).toBe(1);
   });
 });

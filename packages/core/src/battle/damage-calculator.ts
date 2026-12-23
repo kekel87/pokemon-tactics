@@ -484,7 +484,7 @@ export function estimateDamage(
     postRollMultipliers = [],
   } = combat;
   const resolvedMove = resolveDynamicPower(move, attacker, defender);
-  const effectiveness = getMoveMatchup(
+  const matchup = getMoveMatchup(
     resolvedMove,
     defenderTypes,
     typeChart,
@@ -492,6 +492,11 @@ export function estimateDamage(
     fieldGlobal.defenderGroundedByGravity ?? false,
     fieldGlobal.defenderImmunitiesNegated ?? false,
   );
+  // The other status moves ignore the chart: Rugissement lowers a Ghost type.
+  const effectiveness =
+    matchup === 0 && move.category === Category.Status && move.respectsTypeImmunity !== true
+      ? 1
+      : matchup;
   const min = calculateDamage(
     attacker,
     defender,

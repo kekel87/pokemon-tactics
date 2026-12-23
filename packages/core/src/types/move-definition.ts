@@ -79,6 +79,11 @@ export interface MoveDefinition {
   ignoresDefensiveStages?: boolean;
   /** Faux-Chage (false-swipe): damage can never KO — the target keeps ≥1 HP. */
   cannotKo?: boolean;
+  /**
+   * A status move stopped by a type immunity. Only Cage Éclair is (Showdown: `ignoreImmunity: false`);
+   * the others go through (Ondes Étranges on a Ground type, Rugissement on a Ghost type).
+   */
+  respectsTypeImmunity?: boolean;
   /** Poursuite (pursuit): ×2 damage when the hit lands in the target's Back facing zone (grid reinterpretation of "×2 if the target flees"). */
   pursuitBackstab?: boolean;
   bypassAccuracy?: boolean;

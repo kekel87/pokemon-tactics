@@ -19,9 +19,11 @@ import {
   paysLifeOrb,
   pendingMetronomeSteps,
   restoreHp,
+  StatChangeOrigin,
   StatName,
   StatusType,
   stealHeldItem,
+  withStatOrigin,
 } from "@pokemon-tactic/core";
 import { collectPreEvolutionIds, getSpeciesId } from "../loaders/reference-index";
 import { DRIVE_TYPES, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
@@ -972,7 +974,11 @@ const baseItemHandlers: HeldItemHandler[] = [
       }
       const events: BattleEvent[] = [emitItemActivated(pokemon, HeldItemId.WhiteHerb)];
       for (const entry of negativeStages) {
-        events.push(...applyStageWrite(pokemon, entry.stat, 0));
+        events.push(
+          ...applyStageWrite(pokemon, entry.stat, 0).map((event) =>
+            withStatOrigin(event, StatChangeOrigin.GivenBack),
+          ),
+        );
       }
       events.push({
         type: BattleEventType.HeldItemConsumed,
