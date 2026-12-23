@@ -362,6 +362,11 @@ function dealSingleHit(
         attacker: context.attacker,
         attackerMove: context.move,
         attackerTypes: context.attackerTypes,
+        victimTypes: defenderTypes,
+        touches: isContact && !contactNullified,
+        state: context.state,
+        random: context.random,
+        abilityRegistry: context.abilityRegistry,
       })) {
         events.push(event);
       }
@@ -504,6 +509,7 @@ function dealSingleHit(
       random: context.random,
       contactNullified,
       attackerIgnoresIndirectDamage,
+      statusRules: context.statusRules,
     });
     events.push(...abilityEvents);
     // Joli Sourire, then Nœud Destin sending it back: each infatuated holder may use its Herbe Mentale.
@@ -535,6 +541,8 @@ function dealSingleHit(
       selfTypes: context.attackerTypes,
       targetTypes: defenderTypes,
       random: context.random,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
     });
     events.push(...abilityEvents);
   }
