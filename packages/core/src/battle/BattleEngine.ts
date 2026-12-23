@@ -55,6 +55,7 @@ import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
+import { beatUpPowers } from "./beat-up-powers";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
@@ -1298,7 +1299,16 @@ export class BattleEngine {
       checkWideGuardCover(attacker, target, move, aim, allies, this.grid) ??
       checkDefense(attacker, target, move, 0, aim);
     // Prévention s'use au premier coup : les suivants passent.
-    return defense.blocked && !(defense.consumeDefense && surelyHitsTwice(move));
+    const isWornOut = surelyHitsTwice(move) && !this.isLoneBeatUp(attacker, move);
+    return defense.blocked && !(defense.consumeDefense && isWornOut);
+  }
+
+  /** Baston strikes once per standing teammate: alone, a single time. */
+  private isLoneBeatUp(attacker: PokemonInstance, move: MoveDefinition): boolean {
+    const isBeatUp = move.effects.some(
+      (effect) => effect.kind === EffectKind.Damage && effect.teamBeatUp === true,
+    );
+    return isBeatUp && beatUpPowers(this.state, attacker).length < 2;
   }
 
   /** HP that Riposte, Voile Miroir or Fulmifer would send back for a hit of `damage`. */

@@ -610,6 +610,26 @@ describe("the AI and a foe on its guard", () => {
     expect(score("tackle", { foe })).toBe(-1);
   });
 
+  it("fears Riposte through a Clone with Infiltration", () => {
+    const foe = { ...on(DefensiveKind.Counter), substituteHp: 50 };
+    const caster = { currentHp: 5, abilityId: "infiltrator" };
+
+    expect(score("tackle", { caster, foe, ally: {} })).toBeLessThan(0);
+  });
+
+  it("knows Baston strikes only once when alone", () => {
+    const foe = on(DefensiveKind.QuickGuard);
+
+    expect(score("beat-up", { foe })).toBe(-1);
+    expect(score("beat-up", { foe, ally: {} })).toBeGreaterThan(0);
+  });
+
+  it("doesn't blow itself up beside an ally with Moiteur", () => {
+    const foe = { currentHp: 1 };
+
+    expect(score("explosion", { foe, ally: { abilityId: "damp" } })).toBe(-1);
+  });
+
   it.each([
     ["Abri struck from behind", on(DefensiveKind.Protect, Direction.East)],
     ["Riposte", on(DefensiveKind.Counter)],

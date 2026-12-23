@@ -4,7 +4,7 @@ Statut : codé, recette à faire. Branche `ia-effets-tactiques`, partie de `ia-e
 
 ## Ce que tu verras à l'écran
 
-- L'IA lance Stockage (trois fois au plus), puis Avale quand elle est blessée et qu'elle a des charges.
+- L'IA lance Stockage quand aucune attaque ne porte (trois fois au plus), puis Avale quand elle est blessée et qu'elle a des charges.
 - Elle lance Extravaillance, surtout si elle a un statut à soigner.
 - Elle renforce un allié voisin avec Coaching ou Brume Capiteuse.
 - Elle lance Piège de Venin sur une cible empoisonnée, jamais sur une autre.
@@ -17,10 +17,17 @@ Statut : codé, recette à faire. Branche `ia-effets-tactiques`, partie de `ia-e
 
 ## Vérification
 
-- `tactical-effects.test.ts` : 7 tests, tous en échec sur l'ancien code.
-- Duels de 500 combats contre `ia-et-abri` : 233 à 230 (Difficile), 236 à 234 (Moyenne), donc dans le bruit.
+- `tactical-effects.test.ts` et `known-abilities.test.ts` : Contraire, Anti-Soin, crans au plafond, Clone, Moiteur chez un allié,
+  Baston en solitaire.
+- Duels de 500 combats contre `ia-et-abri` : 233 à 230 (Difficile), 236 à 234 (Moyenne), 238 à 236 (Facile), dans le bruit.
+
+- Durée en Facile sur 300 combats : 159 actions en moyenne et 9 parties non finies, avant comme après.
 
 ## Laissé de côté
+
+- Si les deux camps ont Stockage et Avale sur chaque Pokémon, plus de parties s'éternisent : en Facile 28 puis 49 sur 300, en
+  Difficile 53 puis 60. Cas artificiel, à revoir si une vraie partie traîne.
+- Dégommage ne compte pas la brûlure ou le poison que donne l'objet lancé.
 
 - Reflet Magik et Saisie : des paris sur le coup adverse, comme Abri (TACHE-34).
 - À la Queue, Détrempage, Partage Garde, Partage Force, Conversion, Conversion 2, Copie, Copie-Type, Camouflage, Astuce Force,

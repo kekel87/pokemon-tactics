@@ -22,7 +22,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
-import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
+import { hasSubstitute, shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -167,6 +167,9 @@ const SETUP_WITH_OPENING = 0.4;
  * autant s'armer. C'est le cas où la préparation est gratuite.
  */
 const SETUP_FREE_TURN = 3;
+
+/** The same for a boost given to an ally: half of one's own. */
+const ALLY_BUFF_FREE_TURN = SETUP_FREE_TURN / 2;
 
 /**
  * Portée en cases au-delà de laquelle un ennemi n'est plus compté comme une menace pour la case visée.
@@ -494,7 +497,15 @@ function scoreUseMove(
   }
 
   if (move.targetsAlly === true || move.targetsAllyOrSelf === true) {
-    return scoreAllyTargetMove(action, currentPokemon, allies, move, weights);
+    return scoreAllyTargetMove(
+      action,
+      currentPokemon,
+      allies,
+      enemies,
+      move,
+      moveRegistry,
+      weights,
+    );
   }
 
   // Targeted heal (heal-pulse): heal a wounded ally; never waste it on a full ally or an enemy.
@@ -1055,9 +1066,8 @@ function scoreOhko(
 ): number {
   const affectedTiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
   const isStopped = (target: PokemonInstance): boolean =>
-    target.activeDefense !== null &&
-    (target.activeDefense.kind === DefensiveKind.Endure ||
-      isKnownToBeWasted(currentPokemon, target, move, engine, capabilities));
+    target.activeDefense?.kind === DefensiveKind.Endure ||
+    isKnownToBeWasted(currentPokemon, target, move, engine, capabilities);
   const targetsHit = enemies.filter(
     (enemy) => isOnTiles(enemy.position, affectedTiles) && !isStopped(enemy),
   );
@@ -1397,7 +1407,12 @@ function scoreVenomDrench(
   const isPoisoned = target?.statusEffects.some(
     (status) => status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned,
   );
-  if (target === undefined || isPoisoned !== true || hasSubstitute(target)) {
+  if (
+    target === undefined ||
+    isPoisoned !== true ||
+    hasSubstitute(target) ||
+    knownAbilityId(target, capabilities) === "contrary"
+  ) {
     return -1;
   }
   const lowerable = VENOM_DRENCHED_STATS.filter((stat) => target.statStages[stat] > -6);
@@ -1413,7 +1428,9 @@ function scoreAllyTargetMove(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   currentPokemon: PokemonInstance,
   allies: PokemonInstance[],
+  enemies: readonly PokemonInstance[],
   move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
   weights: AiProfile["scoringWeights"],
 ): number {
   const target = allies.find(
@@ -1465,7 +1482,14 @@ function scoreAllyTargetMove(
   if (statChangesToward(move, EffectTarget.Targets, "raise").length > 0) {
     const headroom = buffHeadroom(target, move, EffectTarget.Targets);
     const isWasted = headroom <= 0 || effectiveAbilityId(target) === "contrary";
-    return isWasted ? -1 : weights.statChanges * 0.8 * headroom;
+    if (isWasted) {
+      return -1;
+    }
+    // Renforcer un allié vaut mieux que finir son tour, jamais mieux que frapper soi-même.
+    const turnCost = hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+      ? SETUP_WITH_OPENING
+      : ALLY_BUFF_FREE_TURN;
+    return weights.statChanges * turnCost * headroom;
   }
 
   const hasTransfer = move.effects.some((effect) => effect.kind === EffectKind.TransferStatStages);
@@ -1748,7 +1772,7 @@ function scoreSelfMove(
   if (move.effects.some((effect) => effect.kind === EffectKind.SwallowHeal)) {
     const layers = currentPokemon.stockpileCount ?? 0;
     const missing = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
-    if (layers === 0 || missing <= 0.1) {
+    if (layers === 0 || missing <= 0.1 || isHealBlocked(currentPokemon)) {
       return -1;
     }
     return Math.min(missing, swallowHealPercent(layers)) * weights.killPotential * 0.9;
@@ -1917,9 +1941,15 @@ function scoreSelfMove(
    * `-1` et non `0` : le score doit être NÉGATIF pour que `pickScoredAction` écarte l'action de son
    * `topN` (il filtre sur `score >= 0`). À 0, elle restait candidate et pouvait être piochée.
    */
-  const headroom = buffHeadroom(currentPokemon, move, EffectTarget.Self);
-  if (headroom <= 0) {
-    return -1;
+  // Extravaillance soigne aussi le statut de son lanceur, même quand ses crans ne montent plus.
+  const curesItself = cureEffect !== undefined && currentPokemon.statusEffects.length > 0;
+  const cureValue = curesItself ? weights.statChanges * 2 : 0;
+  const isContrary = effectiveAbilityId(currentPokemon) === "contrary";
+  const headroom = isStockpile
+    ? stockpileHeadroom(currentPokemon)
+    : buffHeadroom(currentPokemon, move, EffectTarget.Self);
+  if (headroom <= 0 || isContrary) {
+    return curesItself ? cureValue : -1;
   }
 
   /*
@@ -1956,14 +1986,17 @@ function scoreSelfMove(
    * POUVAIT FRAPPER. On demande maintenant ce qui compte vraiment : ai-je une attaque qui porte, tout
    * de suite ?
    */
-  const base = hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+  const hasOpening = hasOpeningToAttack(currentPokemon, enemies, moveRegistry);
+  // Stockage se recharge après chaque Avale : à portée d'attaque, le cycle ne finirait jamais.
+  if (isStockpile && hasOpening) {
+    return -1;
+  }
+  const base = hasOpening
     ? weights.statChanges * SETUP_WITH_OPENING
     : weights.statChanges * SETUP_FREE_TURN;
   // Le score suit le gain RÉEL : un move à +2 vaut moitié prix à +5, un move à +1 vaut plein tarif
   // jusqu'à +5 puis plus rien. Voir `buffHeadroom`.
-  // Extravaillance soigne aussi le statut de son lanceur.
-  const curesItself = cureEffect !== undefined && currentPokemon.statusEffects.length > 0;
-  return base * headroom + (curesItself ? weights.statChanges * 2 : 0);
+  return base * headroom + cureValue;
 }
 
 /**
@@ -2158,6 +2191,12 @@ function enemyDebuffHeadroom(targets: readonly PokemonInstance[], move: MoveDefi
     }
   }
   return total / (drops.length * targets.length);
+}
+
+/** Stockage raises Defense and Sp. Def by one stage each. */
+function stockpileHeadroom(caster: PokemonInstance): number {
+  const { defense, spDefense } = caster.statStages;
+  return ((defense < 6 ? 1 : 0) + (spDefense < 6 ? 1 : 0)) / 2;
 }
 
 /**
@@ -2670,7 +2709,7 @@ function scoreExplosion(
   // Moiteur étouffe l'explosion même depuis un Abri.
   const isKnownDamp = (pokemon: PokemonInstance): boolean =>
     isOnTiles(pokemon.position, tiles) && knownAbilityId(pokemon, capabilities) === "damp";
-  if (enemies.some(isKnownDamp)) {
+  if ([...enemies, ...allies].some(isKnownDamp)) {
     return -1;
   }
   let koScore = 0;
@@ -3026,10 +3065,6 @@ interface ExpectedHit {
 
 const LIFE_ORB_RECOIL = 1 / 10;
 
-function isBehindClone(target: PokemonInstance, move: MoveDefinition): boolean {
-  return hasSubstitute(target) && !bypassesSubstitute(move);
-}
-
 /** Chance that a move touches its target. A profile that reads no damage trusts every move. */
 function expectedHitChance(
   attacker: PokemonInstance,
@@ -3057,7 +3092,9 @@ function moveRecoilShare(
     return recoil.fraction;
   }
   const dealt = hits.map(({ target, estimate }) => {
-    const absorber = isBehindClone(target, move) ? target.substituteHp : target.currentHp;
+    const absorber = shouldSubstituteBlock(attacker, target, move)
+      ? target.substituteHp
+      : target.currentHp;
     return Math.min(absorber ?? 0, estimate[roll]);
   });
   return (Math.max(0, ...dealt) * recoil.fraction) / attacker.maxHp;
@@ -3129,13 +3166,15 @@ function recoilCost(
   );
   const paysLifeOrb =
     engine.suffersLifeOrb(attacker, move) &&
-    hits.some(({ target }) => !isBehindClone(target, move));
+    hits.some(({ target }) => !shouldSubstituteBlock(attacker, target, move));
   const lifeOrb = paysLifeOrb ? LIFE_ORB_RECOIL : 0;
   // Riposte et ses pareils ne rendent le coup que si leur porteur tient debout.
   const reflectedShare = (roll: "likely" | "max") =>
     sum(
       hits
-        .filter(({ target, knocksOut }) => !knocksOut && !isBehindClone(target, move))
+        .filter(
+          ({ target, knocksOut }) => !knocksOut && !shouldSubstituteBlock(attacker, target, move),
+        )
         .map(({ target, estimate }) => {
           const ceiling = survivesLethalHit(target, capabilities, move)
             ? estimate[roll]

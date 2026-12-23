@@ -1,9 +1,10 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { Direction } from "../enums/direction";
 import { HeldItemId } from "../enums/held-item-id";
 import { StatusType } from "../enums/status-type";
-import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove } from "../testing";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
@@ -33,6 +34,12 @@ describe("the AI and Stockage", () => {
   it("stores up to three charges", () => {
     expect(score("stockpile", CASTER_TILE)).toBeGreaterThan(0);
     expect(score("stockpile", CASTER_TILE, { caster: { stockpileCount: 3 } })).toBe(-1);
+  });
+
+  it("strikes rather than stores when a foe is within reach", () => {
+    expect(score("stockpile", CASTER_TILE, { caster: { moveIds: ["stockpile", "tackle"] } })).toBe(
+      -1,
+    );
   });
 
   it("swallows them once hurt, all the better with more charges", () => {
@@ -80,4 +87,49 @@ it("throws an item with Dégommage only when it pays", () => {
   expect(play(HeldItemId.IronBall)).toBeGreaterThan(0);
   expect(play(HeldItemId.Leftovers)).toBeLessThan(0);
   expect(play(HeldItemId.Leftovers, { currentHp: 1 })).toBeGreaterThan(0);
+});
+
+it("lets go of a boost or a heal that would do nothing", () => {
+  const contrary = { abilityId: "contrary" };
+  const blocked = {
+    ...volatile(StatusType.HealBlocked),
+    currentHp: 20,
+    maxHp: 100,
+    stockpileCount: 3,
+  };
+
+  expect(score("swallow", CASTER_TILE, { caster: blocked })).toBe(-1);
+  expect(score("stockpile", CASTER_TILE, { caster: contrary })).toBe(-1);
+  expect(score("swords-dance", CASTER_TILE, { caster: contrary })).toBe(-1);
+  expect(score("stockpile", CASTER_TILE, { caster: stages({ defense: 6, spDefense: 6 }) })).toBe(
+    -1,
+  );
+  expect(
+    score("venom-drench", FOE_TILE, { foe: { ...withStatus(StatusType.Poisoned), ...contrary } }),
+  ).toBe(-1);
+});
+
+it("still cures itself with Extravaillance once its stages are maxed", () => {
+  const maxed = stages({ spAttack: 6, spDefense: 6 });
+  const burned = { ...maxed, ...withStatus(StatusType.Burned) };
+
+  expect(score("take-heart", CASTER_TILE, { caster: burned })).toBeGreaterThan(0);
+  expect(score("take-heart", CASTER_TILE, { caster: maxed })).toBe(-1);
+});
+
+it("would rather boost an ally than end its turn", () => {
+  const { engine, state } = setupMove("coaching", { ally: {} });
+  const endTurn = Math.max(
+    ...Object.values(Direction).map((direction) =>
+      scoreAction(
+        { kind: ActionKind.EndTurn, pokemonId: "caster", direction },
+        state,
+        MOVES,
+        engine,
+        HARD_PROFILE,
+      ),
+    ),
+  );
+
+  expect(score("coaching", ALLY_TILE, { ally: {} })).toBeGreaterThan(endTurn);
 });
