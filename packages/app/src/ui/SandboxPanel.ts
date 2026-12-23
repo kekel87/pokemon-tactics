@@ -7,11 +7,13 @@ import {
   Weather,
 } from "@pokemon-tactic/core";
 import {
+  getBattleAbility,
   getLegalMoves,
   getMoveName,
   getPokemonAbilities,
   getPokemonName,
   loadData,
+  resolveHeldItemForm,
 } from "@pokemon-tactic/data";
 import {
   createButton,
@@ -474,6 +476,12 @@ export class SandboxPanel {
 
     const initialPokemonId = member.pokemon;
     const initialHeldItem = member.heldItem ?? "";
+    const initialFormId = resolveHeldItemForm(initialPokemonId, member.heldItem);
+    const initialAbility = getBattleAbility(
+      initialPokemonId,
+      member.heldItem,
+      member.ability ?? this.getFirstAbility(initialFormId),
+    );
 
     // Forward-declared so the picker/HP callbacks can refresh the summary + dependents.
     const state: MemberUiState = {
@@ -530,8 +538,8 @@ export class SandboxPanel {
 
     const ability = createLabeledSelect({
       label: t("sandbox.ability"),
-      options: this.buildAbilityOptions(initialPokemonId, member.ability),
-      selected: member.ability ?? this.getFirstAbility(initialPokemonId),
+      options: this.buildAbilityOptions(initialFormId, initialAbility),
+      selected: initialAbility,
       onChange: () => this.emit(),
       signal: this.abort.signal,
     });
@@ -570,7 +578,11 @@ export class SandboxPanel {
         openItemPickerModal({
           onSelect: (item) => {
             const id = item?.id ?? "";
+            const previousFormId = this.battleFormId(state);
             state.heldItemId = id;
+            if (this.battleFormId(state) !== previousFormId) {
+              this.rebuildAbilityOptions(state);
+            }
             state.heldItemButton.textContent = this.itemName(id);
             this.emit();
           },
@@ -1077,11 +1089,18 @@ export class SandboxPanel {
   }
 
   private rebuildAbilityOptions(state: MemberUiState): void {
+    const formId = this.battleFormId(state);
     replaceSelectOptions(
       state.abilitySelect,
-      this.buildAbilityOptions(state.pokemonId),
-      this.getFirstAbility(state.pokemonId),
+      this.buildAbilityOptions(formId),
+      this.getFirstAbility(formId),
     );
+  }
+
+  /** The definition the member fights as: the form its item imposes, whose abilities are the ones shown. */
+  private battleFormId(state: MemberUiState): string {
+    const heldItemId = state.heldItemId === "" ? undefined : (state.heldItemId as HeldItemId);
+    return resolveHeldItemForm(state.pokemonId, heldItemId);
   }
 
   private static randomSeed(): number {
