@@ -1588,13 +1588,57 @@ export class BattleEngine {
       return false;
     }
     const move = this.resolveEffectiveMove(attacker, rawMove);
-    const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
     return (
       move.flags?.contact === true &&
-      item?.protectsFromContactEffects !== true &&
-      item?.nullifiesContactForMove?.(move) !== true &&
+      !this.mutesContact(attacker, move) &&
       this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true
     );
+  }
+
+  /** Pare-Effet on every move, Gant de Boxe on punches: touching the target sets nothing off. */
+  private mutesContact(attacker: PokemonInstance, move: MoveDefinition): boolean {
+    const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
+    return (
+      item?.protectsFromContactEffects === true || item?.nullifiesContactForMove?.(move) === true
+    );
+  }
+
+  /**
+   * True if hitting `target` may boost it or give the attacker a status: Cœur Noble, Corps Ardent, a mon
+   * in Frénésie. Tried out on copies: hide from `target` what the asker isn't supposed to know.
+   */
+  provokes(attacker: PokemonInstance, target: PokemonInstance, move: MoveDefinition): boolean {
+    if (target.volatileStatuses.some(({ type }) => type === StatusType.Raging)) {
+      return true;
+    }
+    const ability = this.abilityRegistry?.getForPokemon(target);
+    if (
+      ability?.onAfterDamageReceived === undefined ||
+      shouldSubstituteBlock(attacker, target, move)
+    ) {
+      return false;
+    }
+    const striker = disposableCopy(attacker);
+    const victim = disposableCopy(target);
+    ability.onAfterDamageReceived({
+      self: victim,
+      attacker: striker,
+      move,
+      damageDealt: 1,
+      wasAtMaxHp: false,
+      isCrit: false,
+      state: this.state,
+      selfTypes: this.effectiveTypesOf(target),
+      attackerTypes: this.effectiveTypesOf(attacker),
+      random: () => 0,
+      contactNullified: this.mutesContact(attacker, move),
+      attackerIgnoresIndirectDamage: !this.suffersIndirectDamage(attacker),
+    });
+    const stagesOf = (mon: PokemonInstance) =>
+      Object.values(mon.statStages).reduce((total, stage) => total + stage, 0);
+    const statusesOf = (mon: PokemonInstance) =>
+      mon.statusEffects.length + mon.volatileStatuses.length;
+    return stagesOf(victim) > stagesOf(target) || statusesOf(striker) > statusesOf(attacker);
   }
 
   /** False for Tête de Roc and Garde Magik: the recoil of their own moves never hurts them. */

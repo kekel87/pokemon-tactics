@@ -737,3 +737,102 @@ it("walks into the swamp when Vaccin protects it", () => {
   expect(stepInto("immunity")).toBeGreaterThan(stepInto());
   expect(stepInto("water-veil")).toBe(stepInto());
 });
+
+describe.each([
+  ["Difficile", HARD_PROFILE],
+  ["Moyenne", MEDIUM_PROFILE],
+])("a resisted attack that serves the foe: %s", (_label, profile) => {
+  const FIT = { currentHp: 200, maxHp: 200, moveIds: ["tackle"], revealedAbility: true };
+  const guard = (kind: DefensiveKind) => ({ activeDefense: { kind, appliedAtAction: 0 } });
+  const frozen = withStatus(StatusType.Frozen);
+  const play = (
+    moveId: string,
+    foe: Partial<PokemonInstance>,
+    caster: Partial<PokemonInstance> = {},
+  ) =>
+    score(
+      moveId,
+      FOE_TILE,
+      {
+        caster: { currentHp: 200, maxHp: 200, definitionId: "porygon2", ...caster },
+        foe: { ...FIT, revealedItem: true, ...foe },
+      },
+      profile,
+    );
+  const pass = bestPass({}, {}, profile);
+
+  it.each<[string, string, Partial<PokemonInstance>]>([
+    ["Riposte", "body-slam", { definitionId: "snorlax", ...guard(DefensiveKind.Counter) }],
+    [
+      "Voile Miroir",
+      "energy-ball",
+      { definitionId: "snorlax", ...guard(DefensiveKind.MirrorCoat) },
+    ],
+    ["Fulmifer", "tackle", { definitionId: "snorlax", ...guard(DefensiveKind.MetalBurst) }],
+    ["Casque Brut", "fury-attack", { definitionId: "steelix", heldItemId: HeldItemId.RockyHelmet }],
+    ["Peau Dure", "tackle", { definitionId: "steelix", abilityId: "rough-skin" }],
+    ["gel", "ember", { definitionId: "kingdra", ...frozen }],
+    ["Cœur Noble", "bite", { definitionId: "lucario", abilityId: "justified" }],
+    ["Phobique", "lick", { definitionId: "umbreon", abilityId: "rattled" }],
+    ["Corps Ardent", "tackle", { definitionId: "magcargo", abilityId: "flame-body" }],
+    ["Frénésie", "tackle", { definitionId: "steelix", ...volatile(StatusType.Raging) }],
+  ])("isn't worth more than passing against %s", (_name, moveId, foe) => {
+    expect(play(moveId, foe)).toBeLessThan(pass);
+  });
+
+  it("isn't worth weakening oneself, as with Surchauffe", () => {
+    const kingdra = { definitionId: "kingdra" };
+
+    expect(play("overheat", kingdra)).toBeLessThan(pass);
+    expect(play("flamethrower", kingdra)).toBeGreaterThan(pass);
+  });
+
+  it("isn't worth throwing its Restes away with Dégommage", () => {
+    const steelix = { definitionId: "steelix" };
+
+    expect(play("fling", steelix, { heldItemId: HeldItemId.Leftovers })).toBeLessThan(pass);
+  });
+
+  it("counts what Suintement takes back, except from Garde Magik", () => {
+    const ooze = { definitionId: "tentacruel", abilityId: "liquid-ooze" };
+    const drain = (currentHp: number, abilityId?: string) =>
+      play("leech-life", ooze, { currentHp, abilityId });
+
+    expect(drain(5)).toBeLessThan(pass);
+    expect(drain(200)).toBeLessThan(drain(200, "magic-guard"));
+    expect(drain(5, "magic-guard")).toBeGreaterThan(pass);
+  });
+
+  it("doesn't know a talent it hasn't seen", () => {
+    const secret = { definitionId: "lucario", abilityId: "justified", revealedAbility: false };
+
+    expect(play("bite", secret) > pass).toBe(!profile.capabilities.seesHiddenInfo);
+  });
+
+  it("thaws a foe no sooner than it hits another way", () => {
+    const kingdra = { definitionId: "kingdra", ...frozen };
+
+    expect(play("surf", kingdra)).toBeGreaterThan(play("scald", kingdra));
+  });
+
+  it("isn't worth the crash of Pied Voltige when that is fatal", () => {
+    const alakazam = { definitionId: "alakazam" };
+
+    expect(play("high-jump-kick", alakazam, { currentHp: 50 })).toBeLessThan(pass);
+    expect(play("high-jump-kick", alakazam)).toBeGreaterThan(pass);
+  });
+
+  it("isn't worth starting Mitra-Poing for a foe that can interrupt it", () => {
+    const start = (moveIds: string[]) => play("focus-punch", { definitionId: "alakazam", moveIds });
+
+    expect(start(["growl"])).toBeGreaterThan(pass);
+    expect(start(["tackle"])).toBeLessThanOrEqual(0.41);
+  });
+
+  it("isn't a hit at all on a foe in the air", () => {
+    const magnitude = (typeOverride: PokemonType[]) => play("earthquake", { typeOverride });
+
+    expect(magnitude([PokemonType.Flying, PokemonType.Grass])).toBeLessThan(pass);
+    expect(magnitude([PokemonType.Grass])).toBeGreaterThan(pass);
+  });
+});

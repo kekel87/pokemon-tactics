@@ -53,10 +53,17 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 ## Combats figés
 
 - Cause : une attaque résistée valait moins que finir son tour (Détricanon contre Grotadmorv : -0,6 contre 0,4).
-- Désormais, une attaque qui blesse un adversaire, ne touche aucun allié et ne risque pas de mettre le lanceur K.O. vaut
-  toujours un peu plus que finir son tour (`ai/above-passing.ts`). Les notes de 0,5 et plus ne bougent pas ; les autres sont
-  resserrées entre 0,41 et 0,5 sans changer d'ordre.
-- Exceptions : Dégommage, qui coûte l'objet, et Mitra-Poing quand un adversaire peut l'interrompre.
+- Désormais, une attaque résistée vaut un peu plus que finir son tour si elle prend plus de PV qu'elle n'en coûte : la note
+  sans le malus de type doit rester positive. Les notes de 0,5 et plus ne bougent pas ; les autres sont resserrées entre
+  0,41 et 0,5 (`ai/above-passing.ts`).
+- Pas relevée quand le coup dessert l'IA : Riposte, Voile Miroir, Fulmifer, Casque Brut, Peau Dure et Suintement connus
+  s'ils coûtent plus qu'ils ne rapportent ; allié touché ; cible dégelée sans K.O. ; cible renforcée ou lanceur affaibli
+  (Cœur Noble, Phobique, Corps Ardent connus, Frénésie, Surchauffe, Dégommage) ; Mitra-Poing interruptible.
+- Les PV perdus sur Suintement comptent dans toutes les notes, sauf avec Garde Magik. Dégeler une cible n'améliore plus une
+  note négative.
+- En Facile, les PV perdus et le K.O. du lanceur ne sont pas lus : l'exception n'y joue pas.
+- Colère, Mania, Ultralaser et Giga Impact restent relevés : 120 victoires à 120 par niveau, relevés ou non, avec des
+  équipes qui en ont toutes un.
 - Une attaque en deux tours est notée de la même façon, un cran sous sa frappe.
 - Les 24 combats figés, rejoués avec la nouvelle IA des deux côtés : 4 restent figés. Contre l'IA d'avant ce plan : 6.
 - Ces 4 sont le même tirage (57), Pharamp contre Pharamp : Rayon Lune rend plus que leurs attaques n'enlèvent. Autre cause,
