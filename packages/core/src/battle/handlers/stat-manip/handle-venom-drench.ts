@@ -34,7 +34,7 @@ export function handleVenomDrench(context: EffectContext): BattleEvent[] {
       ...applyStatStage(
         target,
         stat,
-        abilityScaledStages(context.abilityRegistry, target, context.attacker, -1),
+        abilityScaledStages(context.abilityRegistry, target, context.attacker, -1, context.move),
       ).events,
     );
   }

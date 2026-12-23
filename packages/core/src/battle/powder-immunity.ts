@@ -37,6 +37,7 @@ export function isImmuneToPowderMove(
     abilityRegistry,
     target,
     attacker,
+    move,
   )?.onMoveImmunity?.({ self: target, move })?.blocked;
   if (abilityBlocked === true) {
     return true;

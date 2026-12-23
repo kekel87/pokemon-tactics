@@ -1,5 +1,6 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import type { BattleEvent } from "../types/battle-event";
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
@@ -14,11 +15,12 @@ export function resistsForcedDisplacement(
   registry: AbilityHandlerRegistry | undefined,
   displaced: PokemonInstance,
   source: PokemonInstance,
+  move?: MoveDefinition,
 ): BattleEvent | null {
   if (displaced.playerId === source.playerId) {
     return null;
   }
-  const ability = resolveDefensiveAbility(registry, displaced, source);
+  const ability = resolveDefensiveAbility(registry, displaced, source, move);
   if (ability?.resistsForcedDisplacement !== true) {
     return null;
   }

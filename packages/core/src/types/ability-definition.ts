@@ -272,6 +272,11 @@ export interface AbilityHandler {
    * Read by the BattleEngine target loop.
    */
   ignoresAllyMoves?: boolean;
+  /**
+   * Foes' dashes have no effect on the holder nor on its teammates within 2 tiles (Corps Coloré,
+   * Prestance Royale, Armure Caudale). Read by `dashGuardOf`.
+   */
+  guardsSideFromDashes?: boolean;
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
   suppressesWeatherEffects?: boolean;
