@@ -119,6 +119,23 @@ it.each([
   expect(types).toContain(impact);
 });
 
+it("an ally still shields from a wall when a body lies in between", () => {
+  const { landing, types } = dash({
+    ally: 1,
+    foe: 2,
+    change: (state) => {
+      raise(3, 2)(state);
+      const foe = state.pokemon.get("foe");
+      if (foe) {
+        foe.currentHp = 0;
+      }
+    },
+  });
+
+  expect(landing).toEqual(at(0));
+  expect(types).not.toContain("wall_impact_dealt");
+});
+
 it("a dash closes in on the foe it strikes, however short its aim", () => {
   expect(dash({ foe: 3, aim: 1 })).toMatchObject({ landing: at(2), isFoeHurt: true });
 });

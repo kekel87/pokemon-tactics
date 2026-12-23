@@ -419,14 +419,12 @@ function runDash(
     last = position;
     previous = position;
     const occupant = grid.getOccupant(position);
-    isBehindAlly = occupant !== null && traversal.allyIds.has(occupant);
     if (occupant === null || occupant === caster.id) {
       destination = position;
-    } else if (
-      !isBehindAlly &&
-      traversal.bodyIds?.has(occupant) !== true &&
-      !traversal.canTraverseEnemies
-    ) {
+      isBehindAlly = false;
+    } else if (traversal.allyIds.has(occupant)) {
+      isBehindAlly = true;
+    } else if (traversal.bodyIds?.has(occupant) !== true && !traversal.canTraverseEnemies) {
       strikesFoe = true;
       break;
     }

@@ -4,6 +4,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
+import { ignoresBreakableAbilities } from "./ability-suppression";
 import { effectiveAbilityId } from "./effective-ability";
 
 const FLOWER_GIFT_MULTIPLIER = 1.5;
@@ -29,7 +30,7 @@ function isUnderFlowerGift(state: BattleState, pokemon: PokemonInstance): boolea
 /**
  * Don Floral (flower-gift): under sun, the holder and its allies within Manhattan r2 deal ×1.5 with
  * physical moves (canon Attack ×1.5) and take ×1/1.5 from special moves (canon Sp. Def ×1.5). Applied
- * after the roll like Garde Amie, the damage calc having no `state`. `weather` is the effective one.
+ * after the roll like Garde Amie, the damage calc having no `state`. Brise Moule ignores the cover. `weather` is the effective one.
  */
 export function flowerGiftMultiplier(
   state: BattleState,
@@ -45,7 +46,11 @@ export function flowerGiftMultiplier(
   if (move.category === Category.Physical && isUnderFlowerGift(state, attacker)) {
     multiplier *= FLOWER_GIFT_MULTIPLIER;
   }
-  if (move.category === Category.Special && isUnderFlowerGift(state, target)) {
+  if (
+    move.category === Category.Special &&
+    !ignoresBreakableAbilities(attacker) &&
+    isUnderFlowerGift(state, target)
+  ) {
     multiplier /= FLOWER_GIFT_MULTIPLIER;
   }
   return multiplier;

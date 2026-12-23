@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockPokemon } from "../testing";
 import type { AbilityDefinition } from "../types/ability-definition";
 import { AbilityHandlerRegistry } from "./ability-handler-registry";
-import { resolveDefensiveAbility } from "./ability-suppression";
+import { ignoresBreakableAbilities, resolveDefensiveAbility } from "./ability-suppression";
 
 const breakableAbility: AbilityDefinition = {
   id: "levitate",
@@ -48,4 +48,9 @@ describe("resolveDefensiveAbility", () => {
     const abilityless = MockPokemon.fresh(MockPokemon.base, { id: "target", abilityId: undefined });
     expect(resolveDefensiveAbility(registry, abilityless, moldBreaker)).toBeUndefined();
   });
+});
+
+it("ignoresBreakableAbilities holds for Brise Moule only", () => {
+  expect(ignoresBreakableAbilities(moldBreaker)).toBe(true);
+  expect(ignoresBreakableAbilities(plainAttacker)).toBe(false);
 });

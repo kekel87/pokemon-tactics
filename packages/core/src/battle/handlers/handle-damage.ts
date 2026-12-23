@@ -20,8 +20,9 @@ import { beatUpPowers } from "../beat-up-powers";
 import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
-import { resolveDamageContext } from "../damage-context";
+import { type DamageContext, resolveDamageContext } from "../damage-context";
 import { checkDefense, checkWideGuardCover, type DefenseResult } from "../defense-check";
+import { disposableCopy } from "../disposable-copy";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
 import { eatBerryFromHit } from "../eat-berry-from-hit";
@@ -94,25 +95,28 @@ function spikyShieldRecoil(context: EffectContext): BattleEvent[] {
   return inflictRecoil(attacker, Math.max(1, Math.floor(attacker.maxHp / SPIKY_SHIELD_FRACTION)));
 }
 
-/** What the mons around a target change to the hits it takes. */
-interface Surroundings {
-  readonly postRollMultipliers: readonly number[];
+/** What a target is struck with, as the board stood when the move began. */
+interface Strike {
+  readonly striker: PokemonInstance;
+  readonly damageContext: DamageContext;
   readonly wideGuard: DefenseResult | null;
 }
 
 /**
- * Read once for all targets, before the first hit: they are struck at the same time, so a Garde
- * Amie, Don Floral or Garde Large holder that falls to this very move still covers its allies,
- * whichever tile is resolved first.
+ * Read for every target before the first hit: they are struck at the same time. Whatever the hit on
+ * one of them changes (a Garde Amie holder or a Protection caster falls, Corps Ardent burns the
+ * attacker, Carton Rouge sends it away) must not weigh on the next, whichever tile comes first.
  */
-function readSurroundings(context: EffectContext): Map<string, Surroundings> {
+function prepareStrikes(context: EffectContext): Map<string, Strike> {
   const { state, attacker, move } = context;
   const grid = new Grid(state.grid[0]?.length ?? 0, state.grid.length, state.grid);
+  const striker = { ...disposableCopy(attacker), position: { ...attacker.position } };
   return new Map(
     context.targets.map((target) => [
       target.id,
       {
-        postRollMultipliers: resolveDamageContext(
+        striker,
+        damageContext: resolveDamageContext(
           state,
           attacker,
           target,
@@ -120,7 +124,7 @@ function readSurroundings(context: EffectContext): Map<string, Surroundings> {
           context.attackerTypes,
           context.targetTypesMap.get(target.id) ?? [],
           context.abilityRegistry,
-        ).postRollMultipliers,
+        ),
         wideGuard: checkWideGuardCover(
           attacker,
           target,
@@ -137,29 +141,17 @@ function readSurroundings(context: EffectContext): Map<string, Surroundings> {
 function dealSingleHit(
   context: EffectContext,
   target: PokemonInstance,
-  surroundings: Surroundings | undefined,
+  { striker, damageContext, wideGuard }: Strike,
   defenderTypes: PokemonType[],
   moveDamageAccumulator: { total: number },
   hitPowerOverride?: number,
 ): BattleEvent[] {
   const events: BattleEvent[] = [];
   const facingMod = context.facingModifierMap.get(target.id) ?? 1.0;
-  // Shared with the forecast (`BattleEngine.estimateDamage`) so the two can never drift again —
-  // Météore's weather morph, Lance-Soleil's rain penalty, the Chargeur doubling, screens, field and
-  // the post-roll Coup d'Main / Garde Amie all live in one place now.
-  const damageContext = resolveDamageContext(
-    context.state,
-    context.attacker,
-    target,
-    context.move,
-    context.attackerTypes,
-    defenderTypes,
-    context.abilityRegistry,
-  );
   const activeWeather = damageContext.activeWeather;
   let resolvedMove = resolveDynamicPower(
     damageContext.resolvedMove,
-    context.attacker,
+    striker,
     target,
     context.state,
     context.itemRegistry,
@@ -169,7 +161,7 @@ function dealSingleHit(
   }
 
   const { damage: baseDamage, isCrit } = calculateDamageWithCrit(
-    context.attacker,
+    striker,
     target,
     resolvedMove,
     context.typeChart,
@@ -194,10 +186,7 @@ function dealSingleHit(
   );
 
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
-  let damage = applyPostRoll(
-    baseDamage,
-    surroundings?.postRollMultipliers ?? damageContext.postRollMultipliers,
-  );
+  let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
 
   const effectiveness = moveEffectiveness(
     context.state,
@@ -217,8 +206,7 @@ function dealSingleHit(
   }
 
   const defenseResult =
-    surroundings?.wideGuard ??
-    checkDefense(context.attacker, target, context.move, damage, context.targetPosition);
+    wideGuard ?? checkDefense(striker, target, context.move, damage, context.targetPosition);
   events.push(...defenseResult.events);
 
   if (defenseResult.consumeDefense) {
@@ -643,7 +631,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, skillLink);
   const isMultiHit = hitCount > 1;
   const moveDamageAccumulator = { total: 0 };
-  const surroundings = readSurroundings(context);
+  const strikes = prepareStrikes(context);
 
   for (const target of context.targets) {
     // Conditional damage branch (pollen-puff): only damage when the predicate holds (e.g. the
@@ -655,6 +643,10 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       continue;
     }
 
+    const strike = strikes.get(target.id);
+    if (!strike) {
+      continue;
+    }
     const defenderTypes = context.targetTypesMap.get(target.id) ?? [];
     let actualHits = 0;
 
@@ -676,10 +668,13 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       }
 
       const hitPower = teamPowers?.[hit] ?? effect.escalatingHitPower?.[hit];
+      // A burn or a stat drop suffered on the first hit does weigh on the next ones.
+      const striker =
+        hit === 0 ? strike.striker : { ...context.attacker, position: strike.striker.position };
       const hitEvents = dealSingleHit(
         context,
         target,
-        surroundings.get(target.id),
+        { ...strike, striker },
         defenderTypes,
         moveDamageAccumulator,
         hitPower,

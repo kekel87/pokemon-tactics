@@ -15,6 +15,11 @@ export const MOLD_BREAKER_ABILITY_ID = "mold-breaker";
  * Mirrors the `scrappy` id-check pattern: call this instead of `registry.getForPokemon(target)`
  * at every defensive site where the target's ability is consulted during the attacker's move.
  */
+/** Does the attacker's Brise Moule see through the breakable abilities of the other side? */
+export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
+  return effectiveAbilityId(attacker) === MOLD_BREAKER_ABILITY_ID;
+}
+
 export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,
@@ -24,7 +29,7 @@ export function resolveDefensiveAbility(
   if (!ability) {
     return undefined;
   }
-  if (effectiveAbilityId(attacker) === MOLD_BREAKER_ABILITY_ID && ability.breakable) {
+  if (ability.breakable && ignoresBreakableAbilities(attacker)) {
     return undefined;
   }
   return ability;

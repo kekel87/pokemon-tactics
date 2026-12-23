@@ -312,7 +312,7 @@ export function resolveDamageContext(
     },
     postRollMultipliers: [
       caster.helpingHandMultiplier,
-      friendGuardMultiplier(state, target),
+      friendGuardMultiplier(state, attacker, target),
       plusMultiplier(state, attacker, resolvedMove),
       flowerGiftMultiplier(state, attacker, target, resolvedMove, activeWeather),
     ],
