@@ -158,6 +158,13 @@ describe("the AI about to faint from the recoil", () => {
     expect(play({ caster: { ...caster, abilityId: "magic-guard" } })).toBeGreaterThan(0);
   });
 
+  it("knows Tête de Roc spares it the recoil of Herblast, not the price of Métalaser", () => {
+    const caster = { currentHp: 5, abilityId: "rock-head" };
+
+    expect(score("chloroblast", { caster })).toBeGreaterThan(0);
+    expect(score("steel-beam", { caster })).toBeLessThan(0);
+  });
+
   it("fears the worst roll of its own recoil", () => {
     const { engine } = setupMove("wood-hammer");
     const { min = 0, max = 0 } = engine.estimateDamage("caster", "wood-hammer", "foe") ?? {};
