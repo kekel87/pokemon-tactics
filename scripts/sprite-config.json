@@ -2978,6 +2978,16 @@
       "name": "kyurem"
     },
     {
+      "number": "0646",
+      "name": "kyurem-black",
+      "form": "0001"
+    },
+    {
+      "number": "0646",
+      "name": "kyurem-white",
+      "form": "0002"
+    },
+    {
       "number": "0647",
       "name": "keldeo"
     },
@@ -3068,6 +3078,11 @@
     {
       "number": "0670",
       "name": "floette"
+    },
+    {
+      "number": "0670",
+      "name": "floette-eternal",
+      "form": "0005"
     },
     {
       "number": "0671",
@@ -3316,6 +3331,11 @@
     {
       "number": "0720",
       "name": "hoopa"
+    },
+    {
+      "number": "0720",
+      "name": "hoopa-unbound",
+      "form": "0001"
     },
     {
       "number": "0721",
@@ -3998,6 +4018,11 @@
       "name": "urshifu"
     },
     {
+      "number": "0892",
+      "name": "urshifu-rapid-strike",
+      "form": "0001"
+    },
+    {
       "number": "0894",
       "name": "regieleki"
     },
@@ -4028,6 +4053,11 @@
     {
       "number": "0901",
       "name": "ursaluna"
+    },
+    {
+      "number": "0901",
+      "name": "ursaluna-bloodmoon",
+      "form": "0001"
     },
     {
       "number": "0902",

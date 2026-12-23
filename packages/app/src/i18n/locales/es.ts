@@ -986,7 +986,8 @@ const es: Translations = {
   "moveTooltip.tag.requiresSharedType":
     "🧩 Solo alcanza a objetivos que comparten un tipo con el usuario",
   "moveTooltip.tag.requiresSnow": "❄️ Solo bajo la nieve",
-  "moveTooltip.tag.requiresDarkrai": "🌑 Solo para Darkrai",
+  "moveTooltip.tag.requiresSpecies": "🌑 Solo para {pokemon}",
+  "moveTooltip.tag.cannotRepeat": "🚫 Nunca dos turnos seguidos",
   "moveTooltip.tag.callMoveAlly": "🎲 Usa un movimiento al azar de un aliado",
   "moveTooltip.tag.encoreBlocked": "Bloqueado por Otra Vez",
   "battle.noEffect": "¡No afecta!",

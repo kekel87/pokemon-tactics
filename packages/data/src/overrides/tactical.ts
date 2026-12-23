@@ -5492,4 +5492,49 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
     critRatio: 1,
   },
+  "freeze-shock": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 30 },
+    ],
+    twoTurnCharge: true,
+  },
+  "ice-burn": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 30 },
+    ],
+    twoTurnCharge: true,
+  },
+  "light-of-ruin": {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.Recoil, fraction: 1 / 2 }],
+  },
+  "hyperspace-fury": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.BreakProtection },
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+    bypassAccuracy: true,
+    bypassProtect: true,
+    requiresSpecies: "hoopa-unbound",
+  },
+  "surging-strikes": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: 3 }],
+    alwaysCrit: true,
+  },
+  "blood-moon": {
+    targeting: { kind: TargetingKind.Blast, range: { min: 2, max: 4 }, radius: 1 },
+    effects: [{ kind: EffectKind.Damage }],
+  },
 };

@@ -77,10 +77,12 @@ export function computeEffectiveAccuracy(
   }
 
   const accuracyStages = attacker.statStages[StatName.Accuracy];
+  const attackerAbility = abilityRegistry?.getForPokemon(attacker);
   const ownEvasion = defender.statStages[StatName.Evasion];
   // Clairvoyance (foresight): the raised evasion of an identified target is ignored.
+  const countedEvasion = isIdentified(defender) ? Math.min(0, ownEvasion) : ownEvasion;
   let evasionStages =
-    (isIdentified(defender) ? Math.min(0, ownEvasion) : ownEvasion) + terrainEvasionBonus;
+    (attackerAbility?.ignoresEvasion === true ? 0 : countedEvasion) + terrainEvasionBonus;
 
   let activeWeather: Weather = Weather.None;
   if (state) {
@@ -104,7 +106,6 @@ export function computeEffectiveAccuracy(
 
   const accuracyMultiplier = getStatMultiplier(accuracyStages);
   const evasionMultiplier = getStatMultiplier(evasionStages);
-  const attackerAbility = abilityRegistry?.getForPokemon(attacker);
   const abilityAccBonus = attackerAbility?.accuracyMultiplier ?? 1;
   const abilityAccModifier =
     attackerAbility?.onAccuracyModify?.({ self: attacker, target: defender, move }) ?? 1;
