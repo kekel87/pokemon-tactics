@@ -438,7 +438,8 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`). |
 | **Cercle d'Énergie (Power Spot)** (plan 264) | Capacités des alliés adjacents ×1,3 (`ally-move-boost`). |
 | **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât, une fois par combat (`iceFaceBroken`) ; pas de reconstitution sous la neige. |
-| **Mûrissement, Déclic Fringale, Dégobage, Ramasse Ball** (plan 264) | Marqueurs sans effet (baies, formes, Poké Balls). |
+| **Mûrissement** (plan 316) | Double l'effet des baies mangées : PV rendus, crans gagnés, riposte de Jaboca et Pommo, dégâts divisés par 4 au lieu de 2, 500 CT rendus par la Baie Mepo. Sans effet sur les baies qui n'ont rien à doubler (soin de statut, Lansat, Micle, Chérim). Lu par `berryPotency`. |
+| **Déclic Fringale, Dégobage, Ramasse Ball** (plan 264) | Marqueurs sans effet (formes, Poké Balls). |
 | **Libéro (Libero)** (plan 264) | Comme Protéen : le porteur prend le type de la capacité lancée. |
 | **Écailles Glacées (Ice Scales)** (plan 264) | Dégâts spéciaux subis ×0,5. |
 | **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source. |
