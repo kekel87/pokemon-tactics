@@ -275,7 +275,7 @@ describe("Tête de Gel (ice-face)", () => {
 });
 
 describe("abilities with no effect yet", () => {
-  it.each(["ripen", "hunger-switch", "gulp-missile", "ball-fetch"])("%s is registered", (id) => {
+  it.each(["hunger-switch", "gulp-missile", "ball-fetch"])("%s is registered", (id) => {
     expect(loadData().abilityRegistry.get(id)).toBeDefined();
   });
 });
