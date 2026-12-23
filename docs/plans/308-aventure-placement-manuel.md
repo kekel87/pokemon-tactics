@@ -39,22 +39,31 @@ suite de `decision-1263`.
    Un Pokémon laissé de côté gagne quand même l'expérience, comme les autres de l'équipe.
 4. Le placement s'ouvre aussi pour le premier combat, au labo, et pour les Pokémon sauvages.
 5. Le choix n'est pas retenu d'un combat à l'autre, et le réglage « Placement auto » du mode Combat n'y change rien.
-6. « Quitter » pendant le placement ramène à la carte sans défaite ni perte (règle déjà écrite, mais presque
-   impossible à atteindre tant que le placement était automatique). Un dresseur qui barre la route la barre toujours.
+6. Quitter pendant le placement, c'est comme si le combat n'avait pas eu lieu : rien n'est gagné, perdu ni débloqué.
+   - Blue (Azuria, Route 22) te rattrape si tu veux repartir, comme un dresseur de route. Une fois battu, perdu ou
+     fui en plein combat, il te laisse partir ; une équipe toute K.O. passe aussi.
+   - Un légendaire et les Ronflex sont encore là. Leur rencontre est dépensée quand le combat commence, placement
+     fini : fuir en combat ou fermer la page garde l'effet d'avant.
+   - Au Pokédex, les adversaires aperçus pendant le placement ne comptent pas comme « vus ».
+7. Une défaite reste une défaite, même si des Pokémon laissés de côté sont encore debout.
 
 ## Vérification
 
 - `packages/app/src/babylon/placement-flow.integration.test.ts` : cases et orientations choisies retrouvées dans le
   combat, « Auto » identique à l'ancien placement (même après des poses à la main), un seul Pokémon, cinq Pokémon
-  et le dresseur, case du dresseur refusée, Pokémon laissés de côté, mode Combat sans « Auto ».
+  et le dresseur, case du dresseur refusée, mode Combat sans « Auto » ; Pokémon laissés de côté aux PV
+  inchangés, et défaite comptée quand les autres tombent.
+- `adventure/story/adventure-director.test.ts` : après « Quitter » au placement, Blue retient Red à Azuria et Route 22,
+  Mewtwo et le Ronflex de la Route 12 attendent toujours ; battu, perdu ou fui, Blue laisse partir.
+- `packages/ui-dom/src/placement-roster.test.ts` : « Auto » seul garde le focus sur ← et →.
 - Navigateur sans fenêtre : clavier (1280 × 800), manette simulée (1920 × 1080), doigt simulé (568 × 320, cinq
-  Pokémon, boutons de 30 px de haut au moins, rien ne se chevauche), souris (2560 × 1440), « Quitter » (1024 × 768).
+  Pokémon, boutons de 30 px de haut au moins, rien ne se chevauche), souris (2560 × 1440), « Quitter » (1024 × 768) devant un Ronflex et
+  devant Blue à Azuria.
 
 ## Laissé de côté
 
 - Le parcours e2e de l'Océane (`e2e/tests/dom/adventure-map.spec.ts`) passe maintenant par « Auto » ; il n'a pas été
   lancé (consigne de l'Aventure).
-- Un légendaire ne se rencontre qu'une fois : « Quitter » pendant le placement le fait perdre, comme fuir le combat.
 - En mode Combat, « Terminer » cliqué pendant le choix d'orientation laisse à l'écran un Pokémon qui n'est pas dans
   le combat (défaut ancien, noté dans `.claude/deferred-findings.md`). L'Aventure n'a pas ce défaut.
 
@@ -65,3 +74,5 @@ suite de `decision-1263`.
 2. Même départ, poser un Pokémon puis « Auto » : le combat part aussitôt, adversaires et dresseurs n'ont pas bougé.
 3. `?aventure=1&sauvegarde=ligue`, « Ligue Pokémon », au téléphone ou à la manette : placer trois des cinq Pokémon,
    en défaire un, puis « Terminer ». Seuls les Pokémon posés combattent.
+4. `?aventure=1&sauvegarde=azuria`, aller à Azuria : Blue te défie. « Quitter » pendant le placement, puis essayer de
+   repartir vers la Route 24 : Blue te rattrape. Perdre contre lui, puis repartir : la route est libre.

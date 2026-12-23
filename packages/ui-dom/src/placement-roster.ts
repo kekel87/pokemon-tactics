@@ -125,12 +125,12 @@ export class PlacementRoster {
   }
 
   /**
-   * Passe d'un bouton à l'autre. Faux quand il n'y a pas de quoi : la flèche parcourt alors les
-   * Pokémon.
+   * Passe d'un bouton à l'autre, et reste au bord s'il n'y en a pas d'autre. Faux si aucun n'a le
+   * focus, ou sans « Auto » (mode Combat) : la flèche parcourt alors les Pokémon.
    */
   moveActionFocus(direction: "left" | "right"): boolean {
     const index = this.focusedActionIndex();
-    if (index < 0 || this.actions.length < 2) {
+    if (index < 0 || this.callbacks?.onAuto === undefined) {
       return false;
     }
     this.actions[index + (direction === "left" ? -1 : 1)]?.focus();

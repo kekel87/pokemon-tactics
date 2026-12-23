@@ -10,6 +10,7 @@ import { loadKantoWorldMap, pocArena } from "@pokemon-tactic/data";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type AdventureEncounter,
+  applyAdventureOutcome,
   buildAdventureCombat,
   readAdventureOutcome,
 } from "../adventure/campaign/adventure-combat";
@@ -53,11 +54,21 @@ const key = (position: Position) => `${position.x},${position.y}`;
 const spotOf = (placements: readonly PlacementEntry[], pokemonId: string) =>
   placements.find((entry) => entry.pokemonId === pokemonId)?.position;
 
-async function openPlacement(teamSize: number, encounter: AdventureEncounter) {
+async function openPlacement(
+  teamSize: number,
+  encounter: AdventureEncounter,
+  hitPoints: readonly number[] = [],
+) {
   const graph = new WorldMapGraph(await loadKantoWorldMap());
   const save = newAdventureSave("Red");
   for (const species of TEAM.slice(0, teamSize)) {
     save.team.push(createOwnedPokemon(save, species, 12, () => 0));
+  }
+  for (const [index, currentHp] of hitPoints.entries()) {
+    const pokemon = save.team[index];
+    if (pokemon !== undefined) {
+      pokemon.currentHp = currentHp;
+    }
   }
   const { setup } = buildAdventureCombat(save, encounter, graph.node(encounter.nodeId), () => 0);
   const adventure = setup.adventure;
@@ -101,7 +112,7 @@ async function openPlacement(teamSize: number, encounter: AdventureEncounter) {
     );
   const taken = new Set(formerAuto.map((entry) => key(entry.position)));
   const freeTiles = (format.spawnZones[0]?.positions ?? []).filter((tile) => !taken.has(key(tile)));
-  return { ...flow, adventure, format, formerAuto, battleFrom, freeTiles };
+  return { ...flow, save, adventure, format, formerAuto, battleFrom, freeTiles };
 }
 
 type OpenedPlacement = Awaited<ReturnType<typeof openPlacement>>;
@@ -226,24 +237,51 @@ describe("startPlacementFlow in Adventure", () => {
     expect(flow.clickTile(foeSpot ?? { x: 0, y: 0 })).toBe(false);
   });
 
-  it("leaves out of the battle, unharmed, the Pokemon the player did not place", async () => {
-    const flow = await openPlacement(3, BROCK);
-    flow.clickTile(flow.freeTiles[0] ?? { x: 0, y: 0 });
-    flow.confirmFacing();
-    flow.clickTile(flow.freeTiles[1] ?? { x: 0, y: 0 });
-    PlacementRosterDouble.callbacks?.onFinish?.();
-    const [result] = flow.results;
-    if (result === undefined) {
-      throw new Error("placement not finished");
+  describe("with Pokemon the player did not place", () => {
+    async function placeOnlyTheFirst(encounter: AdventureEncounter) {
+      const flow = await openPlacement(3, encounter, [30, 7, 5]);
+      flow.clickTile(flow.freeTiles[0] ?? { x: 0, y: 0 });
+      flow.confirmFacing();
+      flow.clickTile(flow.freeTiles[1] ?? { x: 0, y: 0 });
+      PlacementRosterDouble.callbacks?.onFinish?.();
+      const [result] = flow.results;
+      if (result === undefined) {
+        throw new Error("placement not finished");
+      }
+      const { state } = flow.battleFrom(result);
+      const placed = state.pokemon.get("p1-bulbasaur");
+      if (placed === undefined) {
+        throw new Error("the placed Pokemon is not in the battle");
+      }
+      return { ...flow, state, placed };
     }
-    const { state } = flow.battleFrom(result);
-    const mine = [...state.pokemon.values()].filter(
-      (pokemon) => pokemon.playerId === PlayerId.Player1,
-    );
 
-    expect(mine.map((pokemon) => pokemon.id)).toEqual(["p1-bulbasaur", "p1-trainer-red"]);
-    expect(flow.billboards()).toHaveLength(state.pokemon.size);
-    expect(Object.keys(readAdventureOutcome(state, flow.adventure).playerHp)).toHaveLength(1);
+    it("leaves them out of the battle, and their HP as they were once the outcome is applied", async () => {
+      const { save, state, placed, adventure, billboards } = await placeOnlyTheFirst(FIVE_WILD);
+      placed.currentHp = 3;
+      const outcome = readAdventureOutcome(state, adventure);
+      applyAdventureOutcome(save, outcome);
+
+      expect(
+        [...state.pokemon.values()]
+          .filter((pokemon) => pokemon.playerId === PlayerId.Player1)
+          .map((pokemon) => pokemon.id),
+      ).toEqual(["p1-bulbasaur", "p1-trainer-red"]);
+      expect(billboards()).toHaveLength(state.pokemon.size);
+      expect(outcome.fled).toBe(true);
+      expect(save.team.map((pokemon) => pokemon.currentHp)).toEqual([3, 7, 5]);
+    });
+
+    it("loses the battle when the placed ones faint, the others still standing", async () => {
+      const { save, state, placed, adventure } = await placeOnlyTheFirst(BROCK);
+      const { money } = save;
+      placed.currentHp = 0;
+      const outcome = readAdventureOutcome(state, adventure);
+      const lines = applyAdventureOutcome(save, outcome);
+
+      expect(outcome).toMatchObject({ won: false, fled: false, quit: false });
+      expect(lines).toContainEqual({ kind: "defeat", lost: Math.floor(money / 2) });
+    });
   });
 });
 

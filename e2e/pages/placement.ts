@@ -16,7 +16,7 @@ import type { CombatScene } from "./CombatScene";
  * emprunte au clavier comme à la manette.
  */
 export class PlacementPhase {
-  /** Titre du roster (`placement.instruction`) — le signal « la phase interactive est montée ». */
+  /** Titre du roster (`placement.instruction`, ou `placement.adventure.instruction`) — le signal « la phase interactive est montée ». */
   readonly instruction: Locator;
   /** Compteur `Placés : n/max` — le seul témoin DOM qu'un placement a été fait ou défait. */
   readonly counter: Locator;
@@ -26,7 +26,7 @@ export class PlacementPhase {
   readonly auto: Locator;
 
   constructor(private readonly page: Page) {
-    this.instruction = page.getByRole("heading", { name: /Placez un Pokemon/ });
+    this.instruction = page.getByRole("heading", { name: /Placez un Pokemon|Place tes Pokémon/ });
     this.counter = page.getByText(/^Placés : /);
     this.finish = page.getByRole("button", { name: "✓ Terminer" });
     this.auto = page.getByTestId("placement-auto");

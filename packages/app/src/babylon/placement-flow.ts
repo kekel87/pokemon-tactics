@@ -1068,8 +1068,8 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     context: () => (keyboardStep === "roster" ? "menu" : "board"),
     menu: {
       // Roster horizontal : ← → parcourent les Pokemon (les flèches suivent ce qu'on voit).
-      // ↓ descend sur « Terminer » (ou « Auto ») quand il est proposé, ↑ le quitte ; ← → passent de
-      // l'un à l'autre quand les deux sont là.
+      // ↓ descend sur « Terminer » (ou « Auto ») quand il est proposé, ↑ le quitte ; en Aventure,
+      // ← → restent alors sur ces boutons.
       focusMove: (direction) => {
         if (direction === "left" || direction === "right") {
           if (roster.moveActionFocus(direction)) {

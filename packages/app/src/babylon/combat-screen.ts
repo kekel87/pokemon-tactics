@@ -63,6 +63,7 @@ import {
 } from "@pokemon-tactic/view-core";
 import {
   type AdventureCombatContext,
+  beginEncounter,
   readAdventureOutcome,
   TUTORIAL_AI_PROFILE,
   victoryMusicOf,
@@ -1489,6 +1490,9 @@ function startBattleLoop(
   signal: AbortSignal,
   onReplay: () => void,
 ): BattleOrchestrator {
+  if (setup.adventure !== undefined) {
+    beginEncounter(setup.adventure.encounter);
+  }
   const inputs: BattleInputs = {
     setup,
     placementTeams: result.placementTeams,
