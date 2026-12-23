@@ -126,7 +126,8 @@ export const KANTO_TRAINERS: readonly AdventureTrainer[] = [
     kind: "route",
     classId: "lass",
     name: "Fillette Crissy",
-    nodeId: "route-4-1",
+    // Sur la Route 4, mais sur la berge de la Caverne Azurée : on ne l'atteint qu'avec Surf.
+    nodeId: "cerulean-cave",
     team: [
       { species: "paras", level: 31 },
       { species: "paras", level: 31 },
