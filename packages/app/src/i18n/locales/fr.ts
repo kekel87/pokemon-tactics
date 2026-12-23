@@ -916,6 +916,7 @@ const fr: Translations = {
   "moveTooltip.tag.tauntBlocked": "Bloqué par Provoc",
   "moveTooltip.tag.disableBlocked": "Bloqué par Entrave",
   "moveTooltip.tag.tormentBlocked": "⛔ Bloquée par Tourmente",
+  "moveTooltip.tag.frozenBlocked": "⛔ Gelé : seule une attaque qui dégèle est possible",
   "moveTooltip.tag.reduceWeight": "🪶 Allège le lanceur de 100 kg",
   "moveTooltip.tag.swapOwnAttackDefense": "🔄 Échange l'Attaque et la Défense du lanceur",
   "moveTooltip.tag.eatOwnBerry": "🍓 Mange la Baie tenue, obligatoire",

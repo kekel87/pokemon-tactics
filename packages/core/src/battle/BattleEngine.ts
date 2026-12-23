@@ -81,7 +81,12 @@ import {
   resolveDamageContext,
 } from "./damage-context";
 import { findDampInTargets } from "./damp-system";
-import { checkDefense, checkWideGuardCover, getAttackOrigin } from "./defense-check";
+import {
+  checkDefense,
+  checkWideGuardCover,
+  getAttackOrigin,
+  isShieldedFrom,
+} from "./defense-check";
 import { disposableCopy } from "./disposable-copy";
 import {
   decrementDistortionTimer,
@@ -197,6 +202,7 @@ import {
   getTerrainTypeBonusFactor,
   isTerrainImmune,
 } from "./terrain-effects";
+import { isFrozen, thawsItsUser } from "./thaw";
 import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
@@ -257,11 +263,10 @@ export class BattleEngine {
     lastMoveId: null as string | null,
     lastTargetIds: [] as string[],
   };
+  /** The walker and the traps as they were: undoing a step gives back all it cost. */
   private preMoveSnapshot: {
-    position: Position;
-    orientation: Direction;
-    hadBurn: boolean;
-    movedThisTurn: boolean | undefined;
+    pokemon: PokemonInstance;
+    entryHazards: EntryHazardCell[];
   } | null = null;
   private restrictActions = false;
   private confusedThisTurn = false;
@@ -1190,6 +1195,13 @@ export class BattleEngine {
       (isOffensive &&
         !this.leavesTargetUntouched(attacker, move) &&
         this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
+      (!isOffensive &&
+        isShieldedFrom(
+          attacker,
+          target,
+          move,
+          this.impactOf(attacker, move, aim ?? target.position),
+        )) ||
       this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
     ) {
       return true;
@@ -1871,7 +1883,8 @@ export class BattleEngine {
       !currentPokemon.arenaTrapped &&
       !mustActFirst &&
       !this.flinchedThisTurn &&
-      !isAsleep
+      !isAsleep &&
+      !isFrozen(currentPokemon)
     ) {
       const reachableTiles = this.getReachableTiles(currentPokemon);
       for (const reachable of reachableTiles) {
@@ -1964,6 +1977,9 @@ export class BattleEngine {
           continue;
         }
         if (isAsleep && move.requiresAsleep !== true) {
+          continue;
+        }
+        if (isFrozen(currentPokemon) && !thawsItsUser(move)) {
           continue;
         }
 
@@ -2689,6 +2705,9 @@ export class BattleEngine {
     ) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
+    if (isFrozen(pokemon) && !thawsItsUser(move)) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
+    }
     if (move.requiresAllOtherMovesUsed === true) {
       const otherMoveIds = pokemon.moveIds.filter((id) => id !== moveId);
       const allOthersUsed =
@@ -2813,6 +2832,18 @@ export class BattleEngine {
     }
 
     const events: BattleEvent[] = [];
+    if (isFrozen(pokemon)) {
+      pokemon.statusEffects = pokemon.statusEffects.filter(
+        (status) => status.type !== StatusType.Frozen,
+      );
+      const thawed: BattleEvent = {
+        type: BattleEventType.StatusRemoved,
+        targetId: pokemon.id,
+        status: StatusType.Frozen,
+      };
+      this.emit(thawed);
+      events.push(thawed);
+    }
     if (skipDueToPowerHerb) {
       consumeHeldItem(pokemon);
       const herbActivated: BattleEvent = {
@@ -4212,18 +4243,14 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.AlreadyMoved };
     }
 
-    const origin = { ...pokemon.position };
     const validationError = this.validateMovePath(pokemon, path);
     if (validationError) {
       return { success: false, events: [], error: validationError };
     }
 
-    const hadBurn = pokemon.statusEffects.some((s) => s.type === StatusType.Burned);
     this.preMoveSnapshot = {
-      position: { ...origin },
-      orientation: pokemon.orientation,
-      hadBurn,
-      movedThisTurn: pokemon.movedThisTurn,
+      pokemon: disposableCopy(pokemon),
+      entryHazards: this.state.entryHazards.map((cell) => ({ ...cell })),
     };
     return this.walk(pokemon, path);
   }
@@ -4306,22 +4333,24 @@ export class BattleEngine {
     const events: BattleEvent[] = [];
     const currentPosition = { ...pokemon.position };
 
+    const { pokemon: before, entryHazards } = this.preMoveSnapshot;
     this.grid.setOccupant(currentPosition, null);
-    this.grid.setOccupant(this.preMoveSnapshot.position, pokemon.id);
-    pokemon.position = { ...this.preMoveSnapshot.position };
-    pokemon.orientation = this.preMoveSnapshot.orientation;
-    pokemon.movedThisTurn = this.preMoveSnapshot.movedThisTurn;
-
-    if (!this.preMoveSnapshot.hadBurn) {
-      pokemon.statusEffects = pokemon.statusEffects.filter((s) => s.type !== StatusType.Burned);
+    this.grid.setOccupant(before.position, pokemon.id);
+    // A field the step added is missing from the snapshot: it goes too.
+    for (const key of Object.keys(pokemon)) {
+      if (!(key in before)) {
+        Reflect.deleteProperty(pokemon, key);
+      }
     }
+    Object.assign(pokemon, before);
+    this.state.entryHazards = entryHazards;
 
     this.turnState.hasMoved = false;
 
     const cancelEvent: BattleEvent = {
       type: BattleEventType.MoveCancelled,
       pokemonId: pokemon.id,
-      position: this.preMoveSnapshot.position,
+      position: { ...before.position },
     };
     this.emit(cancelEvent);
     events.push(cancelEvent);
@@ -4488,6 +4517,21 @@ export class BattleEngine {
     return pokemon.moveIds.some((moveId) => {
       const move = this.moveRegistry.get(moveId);
       return move?.requiresAsleep === true;
+    });
+  }
+
+  /** A frozen mon keeps its turn for a move that thaws it, unless it is bound to another one. */
+  private canActWhileFrozen(pokemonId: string): boolean {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    if (pokemon === undefined || !isFrozen(pokemon) || pokemon.recharging) {
+      return false;
+    }
+    const boundTo = pokemon.lockedMoveId ?? pokemon.lockInMoveId;
+    return effectiveMoveIds(pokemon).some((moveId) => {
+      const move = this.moveRegistry.get(moveId);
+      return (
+        move !== undefined && thawsItsUser(move) && (boundTo === undefined || boundTo === moveId)
+      );
     });
   }
 
@@ -5364,7 +5408,14 @@ export class BattleEngine {
         continue;
       }
 
-      if (startTurnResult.skipAction && !this.canActWhileAsleep(nextPokemonId)) {
+      const isLovestruck = startTurnResult.events.some(
+        (event) => event.type === BattleEventType.InfatuationTriggered,
+      );
+      if (
+        startTurnResult.skipAction &&
+        (isLovestruck ||
+          !(this.canActWhileAsleep(nextPokemonId) || this.canActWhileFrozen(nextPokemonId)))
+      ) {
         const skipEnded: BattleEvent = {
           type: BattleEventType.TurnEnded,
           pokemonId: nextPokemonId,

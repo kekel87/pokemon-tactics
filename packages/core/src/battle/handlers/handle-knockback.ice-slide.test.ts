@@ -203,7 +203,10 @@ describe("handleKnockback — ice slide", () => {
   it("Given slide ends on lower tile, When height diff, Then FallDamageDealt emitted", () => {
     const { context } = buildContext(
       [PokemonType.Normal],
-      [{ x: 2, y: 0, terrain: TerrainType.Ice, height: 2 }],
+      [
+        { x: 1, y: 0, terrain: TerrainType.Normal, height: 2 },
+        { x: 2, y: 0, terrain: TerrainType.Ice, height: 2 },
+      ],
     );
 
     const events = handleKnockback(context);

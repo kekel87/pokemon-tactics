@@ -1,11 +1,13 @@
 import { PokemonType } from "../enums/pokemon-type";
 import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 import type { Grid } from "../grid/Grid";
+import { getTileHeight } from "../grid/targeting";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { isAirborneAt } from "./effective-flying";
 import { calculateFallDamage } from "./fall-damage";
+import { MAX_CLIMB } from "./height-traversal";
 import { isTerrainImmune } from "./terrain-effects";
 
 /** Fall-damage tier used when an ice slide slams the slider into another Pokemon. */
@@ -29,19 +31,27 @@ export function getKnockbackDirection(
   return { dx: 0, dy: dy >= 0 ? 1 : -1 };
 }
 
-export type KnockbackBlockReason = "edge" | "occupied" | "terrain";
+export type KnockbackBlockReason = "edge" | "occupied" | "terrain" | "wall";
 
 export interface KnockbackDestination {
   /** Where the pushed mon lands (a lethal tile is a valid destination), or null if it does not move. */
   readonly destination: Position | null;
   /** Why the push stopped short, or null if it ran the full distance onto passable ground. */
   readonly blockedReason: KnockbackBlockReason | null;
+  /** How high the wall that stopped the push rises above the mon: it takes the shock. 0 without one. */
+  readonly wallHeightDiff: number;
+}
+
+/** How high `to` rises above `from` when that is too much to climb, 0 otherwise. */
+function wallBetween(grid: Grid, from: Position, to: Position): number {
+  const rise = getTileHeight(grid, to) - getTileHeight(grid, from);
+  return rise > MAX_CLIMB ? rise : 0;
 }
 
 /**
  * Pure resolution of a knockback push (no mutation). Mirrors the step loop of `handle-knockback`:
  * accumulates the last passable tile, lands on a non-immune impassable tile (lethal), and reports why
- * the push stopped (edge / occupied / immune terrain). Shared by the handler and the AI predictor.
+ * the push stopped (edge / occupied / immune terrain / wall). Shared by the handler and the AI predictor.
  */
 export function resolveKnockbackDestination(params: {
   targetPosition: Position;
@@ -54,6 +64,11 @@ export function resolveKnockbackDestination(params: {
 }): KnockbackDestination {
   const { targetPosition, direction, distance, grid, targetTypes, targetIsFlying, state } = params;
   let destination: Position | null = null;
+  const stopped = (blockedReason: KnockbackBlockReason, wallHeightDiff = 0) => ({
+    destination,
+    blockedReason,
+    wallHeightDiff,
+  });
 
   for (let step = 1; step <= distance; step++) {
     const candidate: Position = {
@@ -62,30 +77,36 @@ export function resolveKnockbackDestination(params: {
     };
 
     if (!grid.isInBounds(candidate)) {
-      return { destination, blockedReason: "edge" };
+      return stopped("edge");
     }
 
     const candidateTile = grid.getTile(candidate);
+    if (!targetIsFlying) {
+      const wallHeightDiff = wallBetween(grid, destination ?? targetPosition, candidate);
+      if (wallHeightDiff > 0 || candidateTile?.terrain === TerrainType.Obstacle) {
+        return stopped("wall", wallHeightDiff);
+      }
+    }
     if (candidateTile && !isTerrainPassable(candidateTile.terrain)) {
       if (isTerrainImmune(candidateTile.terrain, targetTypes, targetIsFlying)) {
-        return { destination, blockedReason: "terrain" };
+        return stopped("terrain");
       }
       // A mon that can stand there (swimmer, flyer) stops the push; a fainted one does not.
       const occupantId = grid.getOccupant(candidate);
       if (occupantId !== null && (state.pokemon.get(occupantId)?.currentHp ?? 0) > 0) {
-        return { destination, blockedReason: "occupied" };
+        return stopped("occupied");
       }
-      return { destination: candidate, blockedReason: null };
+      return { destination: candidate, blockedReason: null, wallHeightDiff: 0 };
     }
 
     if (grid.getOccupant(candidate) !== null) {
-      return { destination, blockedReason: "occupied" };
+      return stopped("occupied");
     }
 
     destination = candidate;
   }
 
-  return { destination, blockedReason: null };
+  return { destination, blockedReason: null, wallHeightDiff: 0 };
 }
 
 export interface IceSlidePath {
@@ -121,7 +142,7 @@ export function resolveIceSlide(params: {
     if (!nextTile) {
       break;
     }
-    if (!isTerrainPassable(nextTile.terrain)) {
+    if (!isTerrainPassable(nextTile.terrain) || wallBetween(grid, current, next) > 0) {
       const wallImpactHeightDiff = Math.max(
         0,
         nextTile.height - (grid.getTile(current)?.height ?? 0),
@@ -160,7 +181,7 @@ export interface KnockbackOutcome {
  * Read-only prediction of a knockback's full outcome for a single target (no mutation). Composes the
  * pure resolvers above with the fall-damage formula so the AI can value a push by its actual result
  * — chiefly the ring-out on « Le Mur »: pushing a foe off the ice plateau is a fall KO. Returns null
- * when the push does not move the target at all (blocked at step 1 with no partial displacement).
+ * when the push does not move the target at all nor hurts it.
  */
 export function predictKnockbackOutcome(params: {
   attackerPosition: Position;
@@ -173,7 +194,7 @@ export function predictKnockbackOutcome(params: {
   const { attackerPosition, target, distance, grid, targetTypes, state } = params;
   const targetIsFlying = isAirborneAt(state, target, targetTypes);
   const direction = getKnockbackDirection(attackerPosition, target.position);
-  const { destination } = resolveKnockbackDestination({
+  const { destination, wallHeightDiff } = resolveKnockbackDestination({
     targetPosition: target.position,
     direction,
     distance,
@@ -182,8 +203,16 @@ export function predictKnockbackOutcome(params: {
     targetIsFlying,
     state,
   });
+  const wallDamage = calculateFallDamage(wallHeightDiff, target.maxHp);
   if (destination === null) {
-    return null;
+    return wallDamage === 0
+      ? null
+      : {
+          finalPosition: target.position,
+          damage: wallDamage,
+          lethal: wallDamage >= target.currentHp,
+          collisionId: null,
+        };
   }
 
   const destTile = grid.getTile(destination);
@@ -196,7 +225,7 @@ export function predictKnockbackOutcome(params: {
     };
   }
 
-  let damage = 0;
+  let damage = wallDamage;
   const fromHeight = grid.getTile(target.position)?.height ?? 0;
   const destHeight = destTile?.height ?? 0;
   if (fromHeight - destHeight > 0 && !targetIsFlying) {

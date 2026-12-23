@@ -14,6 +14,7 @@ import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
+import { checkDefense, isShieldedFrom } from "./defense-check";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
@@ -382,6 +383,26 @@ export function processEffects(
     nonImmuneTargets = context.targets.filter((target) => !moveImmuneIds.has(target.id));
   }
 
+  // Abri stops the whole move: judged before a push or a turn of the head changes the angle.
+  const shieldedIds = new Set(
+    nonImmuneTargets
+      .filter((target) =>
+        isShieldedFrom(context.attacker, target, context.move, context.targetPosition),
+      )
+      .map((target) => target.id),
+  );
+  // A blow tells it was stopped by itself.
+  if (!context.move.effects.some((effect) => effect.kind === EffectKind.Damage)) {
+    for (const target of nonImmuneTargets) {
+      if (shieldedIds.has(target.id)) {
+        events.push(
+          ...checkDefense(context.attacker, target, context.move, 0, context.targetPosition).events,
+        );
+      }
+    }
+  }
+  const unshieldedTargets = nonImmuneTargets.filter((target) => !shieldedIds.has(target.id));
+
   const shared: SharedEffectState = { lastDamageDealt: 0 };
 
   // Attacker-side abilities that bend secondary effects (mirror scrappy/shield-dust id-checks).
@@ -445,7 +466,7 @@ export function processEffects(
       context.state,
       processedEffect,
       moveHasDamage,
-      nonImmuneTargets,
+      processedEffect.kind === EffectKind.Damage ? nonImmuneTargets : unshieldedTargets,
       context.abilityRegistry,
       context.itemRegistry,
       context.attacker,
@@ -515,7 +536,7 @@ export function processEffects(
             ("statuses" in effect && effect.statuses.includes(StatusType.Flinch))),
       );
       if (!moveInflictsFlinch) {
-        for (const target of nonImmuneTargets) {
+        for (const target of unshieldedTargets) {
           if (target.currentHp <= 0) {
             continue;
           }

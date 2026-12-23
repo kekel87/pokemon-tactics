@@ -59,6 +59,7 @@ const BLOCKED_TAG_KEY: Record<BlockedMoveTag, string> = {
   disable: "moveTooltip.tag.disableBlocked",
   encore: "moveTooltip.tag.encoreBlocked",
   torment: "moveTooltip.tag.tormentBlocked",
+  frozen: "moveTooltip.tag.frozenBlocked",
 };
 
 const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
