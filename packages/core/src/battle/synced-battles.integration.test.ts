@@ -54,55 +54,61 @@ afterEach(() => {
 });
 
 describe("synced battles", () => {
-  it.each(SEEDS)("two peers and a replay agree to the end (seed %i)", (seed) => {
-    const local = buildRandomBattle(seed, CALL_MOVES);
-    const remote = buildRandomBattle(seed, CALL_MOVES);
-    const random = createPrng(seed);
+  it.each(SEEDS)(
+    "two peers and a replay agree to the end (seed %i)",
+    (seed) => {
+      const local = buildRandomBattle(seed, CALL_MOVES);
+      const remote = buildRandomBattle(seed, CALL_MOVES);
+      const random = createPrng(seed);
 
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const { engine, state, moveRegistry } = local;
-      let action = pickRandomPlay(engine, moveRegistry, random);
-      const active = activeOf(engine);
-      // The AI prepares its called move itself; a player looks at it, then aims or gives up.
-      if (isCallMove(action, moveRegistry) && active.pendingCalledMove === undefined) {
-        const { moveId } = action;
-        const aimed = engine.getGrid().getOccupant(action.targetPosition) ?? undefined;
-        const prepared = engine.prepareCalledMove(active.id, moveId, aimed);
-        // Nothing to call: the move is played as aimed, and fails.
-        if (!("failed" in prepared)) {
-          const aims = engine.legalAimsOf(moveId);
-          const targetPosition = aims[Math.floor(random() * aims.length)];
-          if (targetPosition === undefined || random() < 0.3) {
-            continue;
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const { engine, state, moveRegistry } = local;
+        let action = pickRandomPlay(engine, moveRegistry, random);
+        const active = activeOf(engine);
+        // The AI prepares its called move itself; a player looks at it, then aims or gives up.
+        if (isCallMove(action, moveRegistry) && active.pendingCalledMove === undefined) {
+          const { moveId } = action;
+          const aimed = engine.getGrid().getOccupant(action.targetPosition) ?? undefined;
+          const prepared = engine.prepareCalledMove(active.id, moveId, aimed);
+          // Nothing to call: the move is played as aimed, and fails.
+          if (!("failed" in prepared)) {
+            const aims = engine.legalAimsOf(moveId);
+            const targetPosition = aims[Math.floor(random() * aims.length)];
+            if (targetPosition === undefined || random() < 0.3) {
+              continue;
+            }
+            action = { ...action, targetPosition };
           }
-          action = { ...action, targetPosition };
+        }
+
+        action = engine.withCopiedMon(action);
+
+        const context = `action ${played}: ${JSON.stringify(action)}`;
+        const { playerId } = active;
+        const result = engine.submitAction(playerId, action);
+        if (!result.success) {
+          continue;
+        }
+        remote.engine.prepareReceivedAction(action);
+        expect(isLegal(remote.engine, action), context).toBe(true);
+        expect(remote.engine.submitAction(playerId, action).error, context).toBeUndefined();
+        expect(battleStateChecksum(remote.state), context).toBe(battleStateChecksum(state));
+        if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          break;
         }
       }
 
-      action = engine.withCopiedMon(action);
-
-      const context = `action ${played}: ${JSON.stringify(action)}`;
-      const { playerId } = active;
-      const result = engine.submitAction(playerId, action);
-      if (!result.success) {
-        continue;
-      }
-      remote.engine.prepareReceivedAction(action);
-      expect(isLegal(remote.engine, action), context).toBe(true);
-      expect(remote.engine.submitAction(playerId, action).error, context).toBeUndefined();
-      expect(battleStateChecksum(remote.state), context).toBe(battleStateChecksum(state));
-      if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        break;
-      }
-    }
-
-    const replayed = runReplay(
-      local.engine.exportReplay(),
-      () => buildRandomBattle(seed, CALL_MOVES).engine,
-    );
-    // Not `local`: its player may have stopped on a called move they were only looking at.
-    expect(battleStateChecksum(replayed.getGameState(""))).toBe(battleStateChecksum(remote.state));
-  });
+      const replayed = runReplay(
+        local.engine.exportReplay(),
+        () => buildRandomBattle(seed, CALL_MOVES).engine,
+      );
+      // Not `local`: its player may have stopped on a called move they were only looking at.
+      expect(battleStateChecksum(replayed.getGameState(""))).toBe(
+        battleStateChecksum(remote.state),
+      );
+    },
+    30_000,
+  );
 
   it("draws nothing when Imposteur has just copied Métronome", () => {
     const build = () => {

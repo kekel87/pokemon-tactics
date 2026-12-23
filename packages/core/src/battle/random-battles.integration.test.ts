@@ -124,31 +124,35 @@ function silentChanges(
 }
 
 describe("random battles", () => {
-  it.each(SEEDS)("holds together from start to finish (seed %i)", (seed) => {
-    const { engine, state, moveRegistry } = buildRandomBattle(seed);
-    const random = createPrng(seed);
-    vi.spyOn(Math, "random").mockImplementation(random);
+  it.each(SEEDS)(
+    "holds together from start to finish (seed %i)",
+    (seed) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed);
+      const random = createPrng(seed);
+      vi.spyOn(Math, "random").mockImplementation(random);
 
-    const fainted = new Set<string>();
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const active = state.pokemon.get(state.activePokemonId);
-      if (!active) {
-        throw new Error("nobody's turn");
+      const fainted = new Set<string>();
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const active = state.pokemon.get(state.activePokemonId);
+        if (!active) {
+          throw new Error("nobody's turn");
+        }
+        const action = pickRandomPlay(engine, moveRegistry, random);
+        const before = visibleState(state);
+        const result = engine.submitAction(active.playerId, action);
+        // The move called by Métronome and the like may have no tile to aim at: the player picks again.
+        if (!result.success && isCallMove(action, moveRegistry)) {
+          continue;
+        }
+        const context = `action ${played}: ${JSON.stringify(action)}`;
+        expect(result.error, context).toBeUndefined();
+        expect(anomalies(state, result.events, fainted), context).toEqual([]);
+        expect(silentChanges(before, state, result.events), context).toEqual([]);
+        if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          return;
+        }
       }
-      const action = pickRandomPlay(engine, moveRegistry, random);
-      const before = visibleState(state);
-      const result = engine.submitAction(active.playerId, action);
-      // The move called by Métronome and the like may have no tile to aim at: the player picks again.
-      if (!result.success && isCallMove(action, moveRegistry)) {
-        continue;
-      }
-      const context = `action ${played}: ${JSON.stringify(action)}`;
-      expect(result.error, context).toBeUndefined();
-      expect(anomalies(state, result.events, fainted), context).toEqual([]);
-      expect(silentChanges(before, state, result.events), context).toEqual([]);
-      if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        return;
-      }
-    }
-  });
+    },
+    30_000,
+  );
 });

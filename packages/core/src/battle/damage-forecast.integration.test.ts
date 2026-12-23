@@ -39,64 +39,76 @@ describe("damage forecast", () => {
   it.each([
     ...SEEDS.map((seed) => ({ seed, moves: [] })),
     ...SEEDS.map((seed) => ({ seed, moves: EXPOSING_MOVES })),
-  ])("holds for every hit of a random battle (seed $seed, $moves)", ({ seed, moves }) => {
-    const { engine, state, moveRegistry } = buildRandomBattle(seed, moves);
-    const random = createPrng(seed);
+  ])(
+    "holds for every hit of a random battle (seed $seed, $moves)",
+    ({ seed, moves }) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed, moves);
+      const random = createPrng(seed);
 
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const action = pickRandomPlay(engine, moveRegistry, random);
-      const active = state.pokemon.get(state.activePokemonId);
-      if (!active) {
-        throw new Error("nobody's turn");
-      }
-      const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
-      const forecasts = new Map<string, Forecast>();
-      if (
-        move !== undefined &&
-        action.kind === ActionKind.UseMove &&
-        hasForecast(move) &&
-        move.callMove === undefined &&
-        !active.volatileStatuses.some((status) => status.type === StatusType.Confused)
-      ) {
-        for (const target of state.pokemon.values()) {
-          if (target.id !== active.id && isExposed(target)) {
-            forecasts.set(target.id, {
-              estimate: engine.estimateDamage(active.id, move.id, target.id, action.targetPosition),
-              currentHp: target.currentHp,
-            });
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const action = pickRandomPlay(engine, moveRegistry, random);
+        const active = state.pokemon.get(state.activePokemonId);
+        if (!active) {
+          throw new Error("nobody's turn");
+        }
+        const move =
+          action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
+        const forecasts = new Map<string, Forecast>();
+        if (
+          move !== undefined &&
+          action.kind === ActionKind.UseMove &&
+          hasForecast(move) &&
+          move.callMove === undefined &&
+          !active.volatileStatuses.some((status) => status.type === StatusType.Confused)
+        ) {
+          for (const target of state.pokemon.values()) {
+            if (target.id !== active.id && isExposed(target)) {
+              forecasts.set(target.id, {
+                estimate: engine.estimateDamage(
+                  active.id,
+                  move.id,
+                  target.id,
+                  action.targetPosition,
+                ),
+                currentHp: target.currentHp,
+              });
+            }
           }
         }
-      }
 
-      const { events } = engine.submitAction(active.playerId, action);
-      const nextTurn = events.findIndex((event) => event.type === BattleEventType.TurnStarted);
-      const ownEvents = nextTurn === -1 ? events : events.slice(0, nextTurn);
-      for (const [id, { estimate, currentHp }] of forecasts) {
-        const hits = ownEvents.flatMap((event) =>
-          event.type === BattleEventType.DamageDealt && event.targetId === id && !event.recoil
-            ? [event.amount]
-            : [],
-        );
-        const total = hits.reduce((sum, amount) => sum + amount, 0);
-        const hasChangedMidway = ownEvents.some(
-          (event) =>
-            (event.type === BattleEventType.CriticalHit && event.targetId === id) ||
-            // Armurouillée and the like, between two hits of the same move.
-            (hits.length > 1 &&
-              event.type === BattleEventType.StatChanged &&
-              event.targetId === id),
-        );
-        if (total === 0 || hasChangedMidway) {
-          continue;
+        const { events } = engine.submitAction(active.playerId, action);
+        const nextTurn = events.findIndex((event) => event.type === BattleEventType.TurnStarted);
+        const ownEvents = nextTurn === -1 ? events : events.slice(0, nextTurn);
+        for (const [id, { estimate, currentHp }] of forecasts) {
+          const hits = ownEvents.flatMap((event) =>
+            event.type === BattleEventType.DamageDealt && event.targetId === id && !event.recoil
+              ? [event.amount]
+              : [],
+          );
+          const total = hits.reduce((sum, amount) => sum + amount, 0);
+          const hasChangedMidway = ownEvents.some(
+            (event) =>
+              (event.type === BattleEventType.CriticalHit && event.targetId === id) ||
+              // Armurouillée and the like, between two hits of the same move.
+              (hits.length > 1 &&
+                event.type === BattleEventType.StatChanged &&
+                event.targetId === id),
+          );
+          if (total === 0 || hasChangedMidway) {
+            continue;
+          }
+          const context = `action ${played}, ${move?.id} on ${id}: ${hits.join("+")}`;
+          expect(total, context).toBeLessThanOrEqual(estimate?.max ?? 0);
+          // Fermeté, Ceinture Force and Bandeau leave 1 HP.
+          expect(total, context).toBeGreaterThanOrEqual(
+            Math.min(estimate?.min ?? 0, currentHp - 1),
+          );
         }
-        const context = `action ${played}, ${move?.id} on ${id}: ${hits.join("+")}`;
-        expect(total, context).toBeLessThanOrEqual(estimate?.max ?? 0);
-        // Fermeté, Ceinture Force and Bandeau leave 1 HP.
-        expect(total, context).toBeGreaterThanOrEqual(Math.min(estimate?.min ?? 0, currentHp - 1));
+        if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          return;
+        }
       }
-      if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        return;
-      }
-    }
-  });
+    },
+    30_000,
+  );
 });

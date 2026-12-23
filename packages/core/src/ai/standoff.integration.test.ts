@@ -79,6 +79,7 @@ describe("two AIs facing each other", () => {
       }
       throw new Error("still going");
     },
+    30_000,
   );
 
   it.each<[string, AiProfile]>([

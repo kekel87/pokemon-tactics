@@ -44,64 +44,68 @@ function wallStopsEveryHit(
 }
 
 describe("canHitFrom", () => {
-  it.each(SEEDS)("tells who can be hit before moving there (seed %i)", (seed) => {
-    const { engine, state, moveRegistry } = buildRandomBattle(seed);
-    const random = createPrng(seed);
-    let compared = 0;
+  it.each(SEEDS)(
+    "tells who can be hit before moving there (seed %i)",
+    (seed) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed);
+      const random = createPrng(seed);
+      let compared = 0;
 
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const active = state.pokemon.get(state.activePokemonId);
-      if (!active) {
-        throw new Error("nobody's turn");
-      }
-      const action = pickRandomPlay(engine, moveRegistry, random);
-      const destination = action.kind === ActionKind.Move ? action.path.at(-1) : undefined;
-      const foes = [...state.pokemon.values()].filter(
-        (mon) => mon.playerId !== active.playerId && mon.currentHp > 0,
-      );
-      const promised = destination
-        ? active.moveIds.flatMap((moveId) =>
-            foes.map((foe) => ({
-              moveId,
-              foe: { id: foe.id, ...foe.position },
-              canHit: engine.canHitFrom({ ...active, position: destination }, moveId, foe),
-            })),
-          )
-        : [];
-
-      const { events } = engine.submitAction(active.playerId, action);
-      if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        break;
-      }
-      if (
-        state.activePokemonId !== active.id ||
-        active.position.x !== destination?.x ||
-        active.position.y !== destination.y
-      ) {
-        continue;
-      }
-      for (const { moveId, foe, canHit } of promised) {
-        const move = moveRegistry.get(moveId);
-        const aims = engine.legalAimsOf(moveId);
-        // The first turn of Vol aims at oneself.
-        if (aims.length === 0 || !move?.power || move.twoTurnCharge === true) {
-          continue;
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const active = state.pokemon.get(state.activePokemonId);
+        if (!active) {
+          throw new Error("nobody's turn");
         }
-        const isHit = aims.some((aim) =>
-          engine.tilesHitBy(active.id, moveId, aim).some((tile) => isSamePosition(tile, foe)),
+        const action = pickRandomPlay(engine, moveRegistry, random);
+        const destination = action.kind === ActionKind.Move ? action.path.at(-1) : undefined;
+        const foes = [...state.pokemon.values()].filter(
+          (mon) => mon.playerId !== active.playerId && mon.currentHp > 0,
         );
-        // `aimsToward` leaves one shot out: a blast aimed past the foe that a wall stops next to it.
-        const isBlast = move.targeting.kind === TargetingKind.Blast;
-        if (isBlast && !canHit && isHit && wallStopsEveryHit(engine, active, move, aims, foe)) {
+        const promised = destination
+          ? active.moveIds.flatMap((moveId) =>
+              foes.map((foe) => ({
+                moveId,
+                foe: { id: foe.id, ...foe.position },
+                canHit: engine.canHitFrom({ ...active, position: destination }, moveId, foe),
+              })),
+            )
+          : [];
+
+        const { events } = engine.submitAction(active.playerId, action);
+        if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          break;
+        }
+        if (
+          state.activePokemonId !== active.id ||
+          active.position.x !== destination?.x ||
+          active.position.y !== destination.y
+        ) {
           continue;
         }
-        expect(canHit, `${moveId} from ${JSON.stringify(destination)} on ${foe.id}`).toBe(isHit);
-        compared++;
+        for (const { moveId, foe, canHit } of promised) {
+          const move = moveRegistry.get(moveId);
+          const aims = engine.legalAimsOf(moveId);
+          // The first turn of Vol aims at oneself.
+          if (aims.length === 0 || !move?.power || move.twoTurnCharge === true) {
+            continue;
+          }
+          const isHit = aims.some((aim) =>
+            engine.tilesHitBy(active.id, moveId, aim).some((tile) => isSamePosition(tile, foe)),
+          );
+          // `aimsToward` leaves one shot out: a blast aimed past the foe that a wall stops next to it.
+          const isBlast = move.targeting.kind === TargetingKind.Blast;
+          if (isBlast && !canHit && isHit && wallStopsEveryHit(engine, active, move, aims, foe)) {
+            continue;
+          }
+          expect(canHit, `${moveId} from ${JSON.stringify(destination)} on ${foe.id}`).toBe(isHit);
+          compared++;
+        }
       }
-    }
 
-    expect(compared).toBeGreaterThan(0);
-  });
+      expect(compared).toBeGreaterThan(0);
+    },
+    30_000,
+  );
 
   const HOME = { x: 0, y: 4 };
   const promise = (

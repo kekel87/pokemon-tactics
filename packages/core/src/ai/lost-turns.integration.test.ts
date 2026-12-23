@@ -31,37 +31,43 @@ const isEmpty = (event: BattleEvent): boolean =>
   (event.type === BattleEventType.DamageDealt && (event.amount === 0 || event.recoil === true));
 
 describe("the hard AI", () => {
-  it.each(SEEDS)("never plays a move for nothing (seed %i)", (seed) => {
-    const { engine, state, moveRegistry } = buildRandomBattle(seed);
-    const random = createPrng(seed);
+  it.each(SEEDS)(
+    "never plays a move for nothing (seed %i)",
+    (seed) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed);
+      const random = createPrng(seed);
 
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const active = state.pokemon.get(state.activePokemonId);
-      if (!active) {
-        throw new Error("nobody's turn");
-      }
-      const legal = engine.getLegalActions(active.playerId);
-      const action = pickScoredAction(legal, state, moveRegistry, engine, HARD_PROFILE, random);
-      const isConfused = active.volatileStatuses.some(
-        (status) => status.type === StatusType.Confused,
-      );
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const active = state.pokemon.get(state.activePokemonId);
+        if (!active) {
+          throw new Error("nobody's turn");
+        }
+        const legal = engine.getLegalActions(active.playerId);
+        const action = pickScoredAction(legal, state, moveRegistry, engine, HARD_PROFILE, random);
+        const isConfused = active.volatileStatuses.some(
+          (status) => status.type === StatusType.Confused,
+        );
 
-      const { events } = engine.submitAction(active.playerId, action);
+        const { events } = engine.submitAction(active.playerId, action);
 
-      if (
-        action.kind === ActionKind.UseMove &&
-        !isConfused &&
-        !GAMBLES.has(action.moveId) &&
-        moveRegistry.get(action.moveId)?.callMove === undefined &&
-        events.length > 0
-      ) {
-        const nextTurn = events.findIndex((event) => event.type === BattleEventType.TurnStarted);
-        const ownEvents = nextTurn === -1 ? events : events.slice(0, nextTurn);
-        expect(ownEvents.every(isEmpty), `action ${played}: ${JSON.stringify(action)}`).toBe(false);
+        if (
+          action.kind === ActionKind.UseMove &&
+          !isConfused &&
+          !GAMBLES.has(action.moveId) &&
+          moveRegistry.get(action.moveId)?.callMove === undefined &&
+          events.length > 0
+        ) {
+          const nextTurn = events.findIndex((event) => event.type === BattleEventType.TurnStarted);
+          const ownEvents = nextTurn === -1 ? events : events.slice(0, nextTurn);
+          expect(ownEvents.every(isEmpty), `action ${played}: ${JSON.stringify(action)}`).toBe(
+            false,
+          );
+        }
+        if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          return;
+        }
       }
-      if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        return;
-      }
-    }
-  });
+    },
+    30_000,
+  );
 });

@@ -21,7 +21,7 @@ import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { resolveDamageContext } from "../damage-context";
-import { checkDefense, checkWideGuardCover } from "../defense-check";
+import { checkDefense, checkWideGuardCover, type DefenseResult } from "../defense-check";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
 import { eatBerryFromHit } from "../eat-berry-from-hit";
@@ -94,9 +94,50 @@ function spikyShieldRecoil(context: EffectContext): BattleEvent[] {
   return inflictRecoil(attacker, Math.max(1, Math.floor(attacker.maxHp / SPIKY_SHIELD_FRACTION)));
 }
 
+/** What the mons around a target change to the hits it takes. */
+interface Surroundings {
+  readonly postRollMultipliers: readonly number[];
+  readonly wideGuard: DefenseResult | null;
+}
+
+/**
+ * Read once for all targets, before the first hit: they are struck at the same time, so a Garde
+ * Amie, Don Floral or Garde Large holder that falls to this very move still covers its allies,
+ * whichever tile is resolved first.
+ */
+function readSurroundings(context: EffectContext): Map<string, Surroundings> {
+  const { state, attacker, move } = context;
+  const grid = new Grid(state.grid[0]?.length ?? 0, state.grid.length, state.grid);
+  return new Map(
+    context.targets.map((target) => [
+      target.id,
+      {
+        postRollMultipliers: resolveDamageContext(
+          state,
+          attacker,
+          target,
+          move,
+          context.attackerTypes,
+          context.targetTypesMap.get(target.id) ?? [],
+          context.abilityRegistry,
+        ).postRollMultipliers,
+        wideGuard: checkWideGuardCover(
+          attacker,
+          target,
+          move,
+          context.targetPosition,
+          state.pokemon.values(),
+          grid,
+        ),
+      },
+    ]),
+  );
+}
+
 function dealSingleHit(
   context: EffectContext,
   target: PokemonInstance,
+  surroundings: Surroundings | undefined,
   defenderTypes: PokemonType[],
   moveDamageAccumulator: { total: number },
   hitPowerOverride?: number,
@@ -153,7 +194,10 @@ function dealSingleHit(
   );
 
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
-  let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
+  let damage = applyPostRoll(
+    baseDamage,
+    surroundings?.postRollMultipliers ?? damageContext.postRollMultipliers,
+  );
 
   const effectiveness = moveEffectiveness(
     context.state,
@@ -173,14 +217,8 @@ function dealSingleHit(
   }
 
   const defenseResult =
-    checkWideGuardCover(
-      context.attacker,
-      target,
-      context.move,
-      context.targetPosition,
-      context.state.pokemon.values(),
-      new Grid(context.state.grid[0]?.length ?? 0, context.state.grid.length, context.state.grid),
-    ) ?? checkDefense(context.attacker, target, context.move, damage, context.targetPosition);
+    surroundings?.wideGuard ??
+    checkDefense(context.attacker, target, context.move, damage, context.targetPosition);
   events.push(...defenseResult.events);
 
   if (defenseResult.consumeDefense) {
@@ -605,6 +643,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, skillLink);
   const isMultiHit = hitCount > 1;
   const moveDamageAccumulator = { total: 0 };
+  const surroundings = readSurroundings(context);
 
   for (const target of context.targets) {
     // Conditional damage branch (pollen-puff): only damage when the predicate holds (e.g. the
@@ -640,6 +679,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       const hitEvents = dealSingleHit(
         context,
         target,
+        surroundings.get(target.id),
         defenderTypes,
         moveDamageAccumulator,
         hitPower,
