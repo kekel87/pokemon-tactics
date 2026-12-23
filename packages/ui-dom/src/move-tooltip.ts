@@ -171,7 +171,7 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.bypassProtect === true) {
     keys.push("moveTooltip.tag.bypassProtect");
   }
-  if (move.bypassAccuracy === true) {
+  if (move.bypassAccuracy === true && move.category !== Category.Status) {
     keys.push("moveTooltip.tag.neverMiss");
   }
   for (const effect of move.effects) {
