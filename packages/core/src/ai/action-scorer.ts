@@ -407,7 +407,7 @@ function scoreUseMove(
       action,
       currentPokemon,
       enemies,
-      abilityManip.kind,
+      abilityManip,
       engine,
       weights,
       capabilities,
@@ -2534,11 +2534,12 @@ function scoreAbilityManip(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
-  kind: (typeof EffectKind)[keyof typeof EffectKind],
+  effect: Effect,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
 ): number {
+  const { kind } = effect;
   const target = findAt(enemies, action.targetPosition);
   if (!target) {
     return -1;
@@ -2560,13 +2561,14 @@ function scoreAbilityManip(
 
   if (kind === EffectKind.SetAbility || kind === EffectKind.SuppressAbility) {
     // Neutraliser un talent défensif. Soucigraine (SetAbility → insomnia) réveille : ne pas gâcher
-    // notre propre sommeil adverse en cours.
+    // notre propre sommeil adverse en cours. Elle échoue sur qui a déjà Insomnie.
     if (targetAbility === undefined) {
       return -1;
     }
     if (
-      kind === EffectKind.SetAbility &&
-      target.statusEffects.some((status) => status.type === StatusType.Asleep)
+      effect.kind === EffectKind.SetAbility &&
+      (effect.abilityId === targetAbility ||
+        target.statusEffects.some((status) => status.type === StatusType.Asleep))
     ) {
       return -1;
     }
