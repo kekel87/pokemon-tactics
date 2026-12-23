@@ -63,6 +63,11 @@
       "form": "0001"
     },
     {
+      "number": "0052",
+      "name": "meowth-galar",
+      "form": "0002"
+    },
+    {
       "number": "0063",
       "name": "abra"
     },
@@ -371,6 +376,11 @@
       "name": "mr-mime"
     },
     {
+      "number": "0122",
+      "name": "mr-mime-galar",
+      "form": "0001"
+    },
+    {
       "number": "0128",
       "name": "tauros"
     },
@@ -410,6 +420,11 @@
     {
       "number": "0083",
       "name": "farfetch-d"
+    },
+    {
+      "number": "0083",
+      "name": "farfetch-d-galar",
+      "form": "0001"
     },
     {
       "number": "0119",
@@ -612,6 +627,11 @@
     {
       "number": "0079",
       "name": "slowpoke"
+    },
+    {
+      "number": "0079",
+      "name": "slowpoke-galar",
+      "form": "0001"
     },
     {
       "number": "0021",
@@ -939,6 +959,11 @@
       "name": "corsola"
     },
     {
+      "number": "0222",
+      "name": "corsola-galar",
+      "form": "0001"
+    },
+    {
       "number": "0223",
       "name": "remoraid"
     },
@@ -1103,8 +1128,18 @@
       "name": "zigzagoon"
     },
     {
+      "number": "0263",
+      "name": "zigzagoon-galar",
+      "form": "0001"
+    },
+    {
       "number": "0264",
       "name": "linoone"
+    },
+    {
+      "number": "0264",
+      "name": "linoone-galar",
+      "form": "0001"
     },
     {
       "number": "0265",
@@ -2358,6 +2393,11 @@
       "name": "darumaka"
     },
     {
+      "number": "0554",
+      "name": "darumaka-galar",
+      "form": "0001"
+    },
+    {
       "number": "0555",
       "name": "darmanitan"
     },
@@ -2384,6 +2424,11 @@
     {
       "number": "0562",
       "name": "yamask"
+    },
+    {
+      "number": "0562",
+      "name": "yamask-galar",
+      "form": "0001"
     },
     {
       "number": "0563",
