@@ -11,7 +11,11 @@ import { effectiveGender } from "../battle/effective-gender";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { HAZARD_REMOVAL_RADIUS, maxLayersFor } from "../battle/entry-hazard-system";
 import { FacingZone, getFacingZone } from "../battle/facing-modifier";
-import { FIELD_GLOBAL_RADIUS, isInFieldGlobalZone } from "../battle/field-global-system";
+import {
+  activeHeldItemId,
+  FIELD_GLOBAL_RADIUS,
+  isInFieldGlobalZone,
+} from "../battle/field-global-system";
 import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain-system";
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
@@ -54,6 +58,7 @@ import type { Position } from "../types/position";
 import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
+import { exchangeBetween } from "./exchange";
 import { asKnown, knownAbilityId, knownHeldItemId } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
@@ -398,6 +403,71 @@ function scoreUseMove(
       engine,
       weights,
       capabilities,
+    );
+  }
+
+  if (move.effects.some((effect) => RESHAPING_EFFECTS.has(effect.kind))) {
+    return scoreReshaping(
+      action,
+      currentPokemon,
+      enemies,
+      move,
+      moveRegistry,
+      engine,
+      weights,
+      capabilities,
+    );
+  }
+
+  if (move.effects.some((effect) => effect.kind === EffectKind.ImposeAbility)) {
+    return scoreImposeAbility(
+      action,
+      currentPokemon,
+      enemies,
+      move,
+      moveRegistry,
+      engine,
+      weights,
+      capabilities,
+    );
+  }
+
+  if (move.effects.some((effect) => effect.kind === EffectKind.TransferStatus)) {
+    return scoreTransferStatus(
+      action,
+      currentPokemon,
+      enemies,
+      move,
+      engine,
+      weights,
+      capabilities,
+    );
+  }
+
+  if (move.effects.some((effect) => effect.kind === EffectKind.ActLast)) {
+    return scoreActLast(
+      action,
+      currentPokemon,
+      enemies,
+      allies,
+      move,
+      moveRegistry,
+      engine,
+      weights,
+      capabilities,
+    );
+  }
+
+  if (move.effects.some((effect) => effect.kind === EffectKind.GiveSubstitute)) {
+    return scoreGiveSubstitute(
+      action,
+      currentPokemon,
+      enemies,
+      allies,
+      move,
+      moveRegistry,
+      engine,
+      weights,
     );
   }
 
@@ -2447,6 +2517,270 @@ function scoreAbilityManip(
   );
 }
 
+/** Moves that change a type, raw stats or a move slot for the rest of the battle. */
+const RESHAPING_EFFECTS: ReadonlySet<EffectKind> = new Set([
+  EffectKind.SoakType,
+  EffectKind.ConvertSelfType,
+  EffectKind.ConvertResistType,
+  EffectKind.CopyTargetType,
+  EffectKind.ConvertToTerrainType,
+  EffectKind.GuardSplit,
+  EffectKind.PowerSplit,
+  EffectKind.SwapOwnAttackDefense,
+  EffectKind.CopyMoveToSlot,
+]);
+/** Share of max HP one exchange of blows must gain: below, the turn is better spent otherwise. */
+const RESHAPING_MIN_GAIN = 0.05;
+/** The gain stops counting there, so that a decent attack always comes first. */
+const RESHAPING_MAX_GAIN = 0.5;
+/** Conversion 2 draws its type: evenly spread draws stand for the average outcome. */
+const DRAWN_TYPE_SAMPLES = [0.05, 0.25, 0.45, 0.65, 0.85];
+
+/**
+ * Détrempage, Conversion, Conversion 2, Copie-Type, Camouflage, Partage Garde, Partage Force, Astuce
+ * Force, Copie: worth what they add to one exchange of blows with the foes around. A second cast that
+ * would undo or repeat the first gains nothing by the same measure, so it is never played.
+ */
+function scoreReshaping(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  // Facile reads neither types nor damage: it can't tell a good cast from a bad one.
+  if (!capabilities.readsDamage) {
+    return 0;
+  }
+  const aimed =
+    move.targeting.kind === TargetingKind.Self ? undefined : findAt(enemies, action.targetPosition);
+  if (move.targeting.kind !== TargetingKind.Self && aimed === undefined) {
+    return -1;
+  }
+  if (canSecureKoNow(caster, enemies, moveRegistry, engine, capabilities)) {
+    return -1;
+  }
+
+  const target = asKnown(aimed ?? caster, capabilities);
+  const isDrawn = move.effects.some((effect) => effect.kind === EffectKind.ConvertResistType);
+  const outcomes = (isDrawn ? DRAWN_TYPE_SAMPLES : [0]).map((draw) =>
+    engine.outcomeOf(caster, aimed === undefined ? caster : target, move, () => draw),
+  );
+  const ownTypes = engine.getPokemonTypes(caster.id);
+  const alreadyResists =
+    isDrawn &&
+    ownTypes.length === 1 &&
+    outcomes.some(({ user }) => user.typeOverride?.[0] === ownTypes[0]);
+  if (alreadyResists) {
+    return -1;
+  }
+
+  const onlyChangesTarget = move.effects.some((effect) => effect.kind === EffectKind.SoakType);
+  const near = enemies.filter(
+    (enemy) => manhattanDistance(enemy.position, caster.position) <= EXPOSURE_REACH,
+  );
+  const around = near.length > 0 ? near : enemies;
+  const foes = (onlyChangesTarget && aimed !== undefined ? [aimed] : around).map((foe) =>
+    asKnown(foe, capabilities),
+  );
+  let gain = 0;
+  for (const foe of foes) {
+    const before = exchangeBetween(caster, foe, moveRegistry, engine);
+    for (const outcome of outcomes) {
+      const foeAfter = foe.id === aimed?.id ? outcome.target : foe;
+      const after = exchangeBetween(outcome.user, foeAfter, moveRegistry, engine);
+      if (after.isFatal) {
+        return -1;
+      }
+      gain += (after.balance - before.balance) / (foes.length * outcomes.length);
+    }
+  }
+  if (!(gain >= RESHAPING_MIN_GAIN)) {
+    return -1;
+  }
+  const hitChance =
+    aimed === undefined ? 1 : expectedHitChance(caster, move.id, aimed, engine, capabilities);
+  const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
+  return hitChance * Math.min(gain, RESHAPING_MAX_GAIN) * weights.killPotential * 0.5 * opportunity;
+}
+
+/** Ten-Danse: swaps a good ability of the foe for a lesser one of ours. */
+function scoreImposeAbility(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const target = findAt(enemies, action.targetPosition);
+  if (target === undefined) {
+    return -1;
+  }
+  const lost = knownAbilityId(target, capabilities);
+  const given = effectiveAbilityId(caster);
+  const outcome = engine.outcomeOf(caster, asKnown(target, capabilities), move, () => 0);
+  if (given === lost || effectiveAbilityId(outcome.target) !== given) {
+    return -1;
+  }
+  const worthOf = (abilityId: string | undefined): number =>
+    Math.max(abilityNeutralizeValue(abilityId), abilityCopyValue(abilityId));
+  const jamsItem = given === "klutz" && knownHeldItemId(target, capabilities) !== undefined;
+  const gain = worthOf(lost) - worthOf(given) + (jamsItem ? KLUTZ_ON_HOLDER_WORTH : 0);
+  if (gain <= 0) {
+    return -1;
+  }
+  const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
+  const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
+  return (
+    expectedHitChance(caster, move.id, target, engine, capabilities) *
+    gain *
+    weights.statChanges *
+    (isThreat ? 1.5 : 1) *
+    opportunity
+  );
+}
+
+/** Maladresse handed to a mon that holds an item, on the scale of `abilityNeutralizeValue`. */
+const KLUTZ_ON_HOLDER_WORTH = 2;
+
+const ABILITIES_FED_BY_ANY_STATUS: ReadonlySet<string> = new Set([
+  "guts",
+  "quick-feet",
+  "marvel-scale",
+]);
+const ABILITIES_AT_EASE_POISONED: ReadonlySet<string> = new Set([
+  "poison-heal",
+  "toxic-boost",
+  "magic-guard",
+]);
+
+/** True for a mon that the status serves, or at least doesn't hurt. */
+function isAtEaseWith(status: StatusType, abilityId: string | undefined): boolean {
+  if (abilityId === undefined) {
+    return false;
+  }
+  const isPoison = status === StatusType.Poisoned || status === StatusType.BadlyPoisoned;
+  return (
+    ABILITIES_FED_BY_ANY_STATUS.has(abilityId) ||
+    (isPoison && ABILITIES_AT_EASE_POISONED.has(abilityId))
+  );
+}
+
+/** Échange Psy: a cure and a status in one turn, only if the status takes hold. */
+function scoreTransferStatus(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const target = findAt(enemies, action.targetPosition);
+  const status = caster.statusEffects.find((entry) => isMajorStatus(entry.type))?.type;
+  if (
+    target === undefined ||
+    status === undefined ||
+    isAtEaseWith(status, effectiveAbilityId(caster)) ||
+    isAtEaseWith(status, knownAbilityId(target, capabilities)) ||
+    isStatusBlocked(caster, target, move, status, engine, capabilities)
+  ) {
+    return -1;
+  }
+  const cureAndStatus = 2 + 1;
+  return (
+    expectedHitChance(caster, move.id, target, engine, capabilities) *
+    weights.statChanges *
+    cureAndStatus
+  );
+}
+
+/**
+ * À la Queue: worth the allies it lets play before the foe. The caster itself gains nothing, the turn
+ * it wins back is the one it spends here.
+ */
+function scoreActLast(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const target = findAt(enemies, action.targetPosition);
+  if (
+    target === undefined ||
+    engine.outcomeOf(caster, target, move, () => 0).target.pendingCtDemotion !== true
+  ) {
+    return -1;
+  }
+  const order = engine
+    .predictCtTimeline(TIMELINE_LOOKAHEAD * (1 + allies.length + enemies.length), move.id)
+    .map((entry) => entry.pokemonId);
+  const targetTurn = order.indexOf(target.id);
+  const playBefore = new Set(targetTurn === -1 ? order : order.slice(0, targetTurn));
+  const overtaking = allies.filter(
+    (ally) =>
+      !playBefore.has(ally.id) &&
+      manhattanDistance(ally.position, target.position) <= EXPOSURE_REACH,
+  ).length;
+  if (overtaking === 0) {
+    return -1;
+  }
+  const helped = Math.min(2, overtaking);
+  const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
+  const worth = hasOpeningToAttack(caster, enemies, moveRegistry)
+    ? boostWithOpening(weights, helped)
+    : weights.statChanges * helped * (isThreat ? 1.5 : 1);
+  return worth * expectedHitChance(caster, move.id, target, engine, capabilities);
+}
+
+/** Turns looked ahead per mon to find when the foe plays next. */
+const TIMELINE_LOOKAHEAD = 3;
+
+/** Queulonage costs half the caster's HP: only for an ally with boosts to protect near the foes. */
+function scoreGiveSubstitute(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+): number {
+  const ally = findAt(allies, action.targetPosition);
+  if (ally === undefined || hasSubstitute(ally)) {
+    return -1;
+  }
+  const outcome = engine.outcomeOf(caster, ally, move, () => 0);
+  const boosts = positiveStatStageSum(ally);
+  const isNearFoe = enemies.some(
+    (enemy) => manhattanDistance(enemy.position, ally.position) <= EXPOSURE_REACH,
+  );
+  if (
+    !hasSubstitute(outcome.target) ||
+    boosts < BOOSTS_WORTH_A_SUBSTITUTE ||
+    !isNearFoe ||
+    hasOpeningToAttack(caster, enemies, moveRegistry) ||
+    wouldKoUs(enemies, outcome.user, engine)
+  ) {
+    return -1;
+  }
+  return (Math.min(4, boosts) / BOOSTS_WORTH_A_SUBSTITUTE) * weights.statChanges;
+}
+
+const BOOSTS_WORTH_A_SUBSTITUTE = 2;
+
 /** True when the profile knows that `move` cannot put `status` on the target. */
 function isStatusBlocked(
   caster: PokemonInstance,
@@ -3372,16 +3706,28 @@ function isOnTiles(position: Position, tiles: Position[]): boolean {
   return tiles.some((tile) => tile.x === position.x && tile.y === position.y);
 }
 
+/** They cancel the poison of the swamp, or cure it at once. */
+const ITEMS_AGAINST_SWAMP: ReadonlySet<HeldItemId> = new Set([
+  HeldItemId.HeavyDutyBoots,
+  HeldItemId.PechaBerry,
+  HeldItemId.LumBerry,
+]);
+
 function dangerOf(
   terrain: TerrainType,
   pokemon: PokemonInstance,
+  state: BattleState,
   weights: AiProfile["scoringWeights"],
 ): number {
   if (terrain !== TerrainType.Swamp) {
     return DANGEROUS_TERRAIN_PENALTY;
   }
-  const canBePoisoned = !pokemon.statusEffects.some((status) => isMajorStatus(status.type));
-  return canBePoisoned ? SWAMP_PENALTY_IN_STEPS * weights.positioning : 0;
+  const heldItemId = activeHeldItemId(state, pokemon);
+  const isSpared =
+    pokemon.statusEffects.some((status) => isMajorStatus(status.type)) ||
+    (heldItemId !== undefined && ITEMS_AGAINST_SWAMP.has(heldItemId)) ||
+    isAtEaseWith(StatusType.Poisoned, effectiveAbilityId(pokemon));
+  return isSpared ? 0 : SWAMP_PENALTY_IN_STEPS * weights.positioning;
 }
 
 function scoreMove(
@@ -3423,7 +3769,7 @@ function scoreMove(
       isFlying,
     )
   ) {
-    score -= dangerOf(destinationTile.terrain, currentPokemon, weights);
+    score -= dangerOf(destinationTile.terrain, currentPokemon, state, weights);
   }
 
   const attackBonus = evaluateAttacksFromPosition(
