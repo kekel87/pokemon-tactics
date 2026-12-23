@@ -72,6 +72,7 @@ const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
   [EffectKind.Present]: "moveTooltip.tag.present",
   [EffectKind.ActLast]: "moveTooltip.tag.actLast",
   [EffectKind.GiveSubstitute]: "moveTooltip.tag.giveSubstitute",
+  [EffectKind.BreakProtection]: "moveTooltip.tag.breakProtection",
   [EffectKind.SplashDamage]: "moveTooltip.tag.splashDamage",
   [EffectKind.WakeTarget]: "moveTooltip.tag.wakeTarget",
 };
@@ -87,6 +88,7 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
 
 const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
   [DefensiveKind.SpikyShield]: "moveTooltip.tag.spikyShield",
+  [DefensiveKind.KingsShield]: "moveTooltip.tag.kingsShield",
   [DefensiveKind.CraftyShield]: "moveTooltip.tag.craftyShield",
 };
 

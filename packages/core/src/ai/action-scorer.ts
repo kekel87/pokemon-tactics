@@ -1829,6 +1829,16 @@ function scoreSelfMove(
     return enemyHasStatusMoveInRange(enemies, currentPokemon, 5) ? weights.statChanges : -1;
   }
 
+  // Bouclier Royal : n'arrête que les attaques, et punit le contact. Jamais deux tours de suite.
+  if (
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.KingsShield,
+    )
+  ) {
+    return scoreKingsShield(currentPokemon, enemies, move, moveRegistry, engine, weights);
+  }
+
   const postFieldTerrainEffect = move.effects.find(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.PostFieldTerrain }> =>
       effect.kind === EffectKind.PostFieldTerrain,
@@ -3848,6 +3858,25 @@ function scoreDamagingMove(
     hurts: hits.some(({ estimate, hitChance }) => estimate.likely > 0 && hitChance > 0),
     servesFoe,
   };
+}
+
+function scoreKingsShield(
+  currentPokemon: PokemonInstance,
+  enemies: PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+): number {
+  if (
+    currentPokemon.previousTurnMoveId === move.id ||
+    !anyEnemyCanStrike(enemies, currentPokemon, moveRegistry)
+  ) {
+    return -1;
+  }
+  const isInDanger = wouldKoUs(enemies, currentPokemon, engine);
+  const punishes = anyEnemyPhysicalStriker(enemies, currentPokemon, moveRegistry);
+  return weights.statChanges * ((isInDanger ? 1 : 0.4) + (punishes ? 0.3 : 0));
 }
 
 /** Les coups reçus nourrissent Patience : il faut un ennemi à portée, et assez de PV pour attendre. */
