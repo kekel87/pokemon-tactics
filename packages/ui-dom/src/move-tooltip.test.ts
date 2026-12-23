@@ -140,3 +140,10 @@ describe("tagLines — self-KO family", () => {
     expect(lines).toEqual([]);
   });
 });
+
+describe("tagLines — critical hits", () => {
+  it("tells a high crit rate, and only that", () => {
+    expect(tagLines(move({ critRatio: 1 }), config)).toContain("moveTooltip.tag.highCrit");
+    expect(tagLines(move({}), config)).not.toContain("moveTooltip.tag.highCrit");
+  });
+});

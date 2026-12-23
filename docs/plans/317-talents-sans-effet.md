@@ -72,6 +72,13 @@ d'arriver » jusqu'au début de son prochain tour.
 - Orbe Vie coûte ses PV aussi quand Tête de Gel encaisse le coup, et Grelot Coque ne soigne plus sur un coup encaissé par une carapace.
 - Riposte, Voile Miroir et Fulmifer ne renvoient qu'1 PV quand une carapace a encaissé le coup, le minimum des vrais jeux.
 
+## Défauts anciens corrigés, à valider
+
+Présents dans la version publiée. Un commit chacun, pour pouvoir en retirer un seul.
+
+- **Taux de critique élevé.** Quinze capacités annonçaient un taux de critique élevé et n'en avaient pas : Tranch'Herbe, Poing Karaté, Tranche, Coup Croix, Pied Brûleur, Pince-Masse, Lame Feuille, Poison Croix, Queue-Poison, Lame de Roc, Tunnelier, Griffe Ombre, Tranch'Air, Coupe Psycho, Tranche-Nuit. Leur chance passe de 1 sur 24 à 1 sur 8. L'infobulle porte une ligne « Taux de critique élevé ».
+  Recette : un Pokémon avec Tranche et Charge face à une cible. L'aperçu de Tranche affiche « Crit. 13 % », celui de Charge « Crit. 4 % ».
+
 ## Recette
 
 1. Vive-Attaque sur un porteur de Prestance Royale, puis sur son allié à 2 cases : aucun dégât, le talent s'annonce.

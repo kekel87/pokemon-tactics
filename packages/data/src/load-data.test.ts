@@ -28,6 +28,16 @@ describe("loadData", () => {
     expect(getLegalMoves("hoopa").has("hyperspace-fury")).toBe(false);
   });
 
+  it("gives every move the crit stage of the reference", () => {
+    const referenceRatios = new Map(moveReference.map(({ id, critRatio }) => [id, critRatio]));
+    const { moves } = loadData();
+    const stages = moves.map(({ id, critRatio }) => [id, critRatio ?? 0]);
+    const expected = moves.map(({ id }) => [id, (referenceRatios.get(id) ?? 1) - 1]);
+
+    expect(stages).toEqual(expected);
+    expect(stages.filter(([, stage]) => stage !== 0).length).toBeGreaterThan(15);
+  });
+
   it("returns at least 4 pokemon", () => {
     const data = loadData();
     expect(data.pokemon.length).toBeGreaterThanOrEqual(4);

@@ -865,6 +865,7 @@ const es: Translations = {
   "moveTooltip.tag.focusEnergy": "☆ Aumenta el índice de golpe crítico (+2)",
   "moveTooltip.tag.laserFocus": "☆ Siguiente golpe: crítico asegurado",
   "moveTooltip.tag.dragonCheer": "☆ Aliado: sube el índice de crítico (×2 si es Dragón)",
+  "moveTooltip.tag.highCrit": "☆ Alta probabilidad de golpe crítico",
   "moveTooltip.tag.alwaysCrit": "☆ Siempre es golpe crítico",
   "moveTooltip.tag.ignoresDefensiveStages": "⚔ Ignora las subidas de defensa del objetivo",
   "moveTooltip.tag.cannotKo": "🛡 Nunca debilita (deja 1 PS)",

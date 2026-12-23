@@ -67,6 +67,8 @@ export interface ReferenceMove {
   pp: number;
   priority: number;
   target: string;
+  /** Showdown's scale: 1 is an ordinary move, 2 a high crit rate. */
+  critRatio: number;
   flags: Record<string, boolean>;
 }
 
