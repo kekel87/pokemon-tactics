@@ -59,14 +59,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "The holder's Ability can't be replaced, suppressed or ignored.",
+      "fr": "Le talent du porteur ne peut être ni remplacé, ni supprimé, ni ignoré.",
+      "es": "La habilidad del portador no se puede cambiar, anular ni ignorar."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "The holder's Ability can't be replaced, suppressed or ignored.",
+      "fr": "Le talent du porteur ne peut être ni remplacé, ni supprimé, ni ignoré.",
+      "es": "La habilidad del portador no se puede cambiar, anular ni ignorar."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -5834,14 +5834,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Si le porteur subit une baisse de stats, il revient vers son Dresseur et change de place avec un coéquipier.",
-      "es": "Si el portador ve reducidas sus características, será sustituido por otro Pokémon del equipo."
+      "en": "When one of the holder's stats is lowered, it is teleported to a free tile of its starting zone, then the item is consumed.",
+      "fr": "Quand une statistique du porteur baisse, il est téléporté sur une case libre de sa zone de placement, puis l'objet est consommé.",
+      "es": "Cuando baja una característica del portador, se teletransporta a una casilla libre de su zona de colocación y el objeto se consume."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Si le porteur subit une baisse de stats, il revient vers son Dresseur et change de place avec un coéquipier.",
-      "es": "Si el portador ve reducidas sus características, será sustituido por otro Pokémon del equipo."
+      "en": "When one of the holder's stats is lowered, it is teleported to a free tile of its starting zone, then the item is consumed.",
+      "fr": "Quand une statistique du porteur baisse, il est téléporté sur une case libre de sa zone de placement, puis l'objet est consommé.",
+      "es": "Cuando baja una característica del portador, se teletransporta a una casilla libre de su zona de colocación y el objeto se consume."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -12059,14 +12059,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains double effort values from battles, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Un bracelet dur et lourd qui rend le porteur plus fort, mais baisse sa Vitesse.",
-      "es": "Sólido y pesado brazal que potencia aún más las características del Pokémon que lo lleva al subir de nivel, pero que reduce la Velocidad en combate."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held\n:   When the holder would gain effort due to battle, it gains double that effort instead.\n\nHeld in battle\n:   Holder has half its Speed.",
-      "fr": "Objet à tenir. Un bracelet dur et lourd qui rend le porteur plus fort, mais baisse sa Vitesse.",
-      "es": "Sólido y pesado brazal que potencia aún más las características del Pokémon que lo lleva al subir de nivel, pero que reduce la Velocidad en combate."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 60,
     "flingEffect": null,
@@ -13309,14 +13309,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "When a foe within 3 tiles raises its stats, the holder gains the same boosts, then the item is consumed.",
+      "fr": "Quand un adversaire à 3 cases ou moins augmente ses statistiques, le porteur gagne les mêmes hausses, puis l'objet est consommé.",
+      "es": "Cuando un rival a 3 casillas o menos sube sus características, el portador obtiene las mismas subidas y el objeto se consume."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "When a foe within 3 tiles raises its stats, the holder gains the same boosts, then the item is consumed.",
+      "fr": "Quand un adversaire à 3 cases ou moins augmente ses statistiques, le porteur gagne les mêmes hausses, puis l'objet est consommé.",
+      "es": "Cuando un rival a 3 casillas o menos sube sus características, el portador obtiene las mismas subidas y el objeto se consume."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -15709,14 +15709,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 Speed effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet à la Vitesse de progresser plus vite, mais la réduit pendant le combat.",
-      "es": "Potencia la Velocidad de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains Speed effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet à la Vitesse de progresser plus vite, mais la réduit pendant le combat.",
-      "es": "Potencia la Velocidad de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -15734,14 +15734,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 Special Defense effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet à la Défense Spéciale de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia la Defensa Especial de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains Special Defense effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet à la Défense Spéciale de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia la Defensa Especial de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -15759,14 +15759,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 Defense effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet à la Défense de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia la Defensa de base, pero reduce la Velocidad en combate. Debe llevarlo un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains Defense effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet à la Défense de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia la Defensa de base, pero reduce la Velocidad en combate. Debe llevarlo un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -15784,14 +15784,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 Attack effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet à l’Attaque de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia el Ataque de base, pero reduce la Velocidad en combate. Debe llevarlo un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains Attack effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet à l’Attaque de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia el Ataque de base, pero reduce la Velocidad en combate. Debe llevarlo un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -15834,14 +15834,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 Special Attack effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet à l’Attaque Spéciale de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia el Ataque Especial de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains Special Attack effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet à l’Attaque Spéciale de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Potencia el Ataque Especial de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -15859,14 +15859,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Holder gains 4 HP effort values, but has halved Speed in battle.",
-      "fr": "Objet à tenir. Permet aux PV max de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Mejora los PS de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "longDescription": {
-      "en": "Held: Decreases the holder’s Speed by 50%.  Whenever the holder gains HP effort from battle, increases that effort by 4; this applies before the PokéRUS doubling effect.",
-      "fr": "Objet à tenir. Permet aux PV max de progresser plus vite, mais réduit la Vitesse pendant le combat.",
-      "es": "Mejora los PS de base, pero reduce la Velocidad en combate. Debe llevarla un Pokémon."
+      "en": "The holder gains Charge Time at half speed.",
+      "fr": "Le porteur gagne ses CT deux fois moins vite.",
+      "es": "El portador gana CT a la mitad de velocidad."
     },
     "flingPower": 70,
     "flingEffect": null,
@@ -17284,14 +17284,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": "Held: Negates the holder’s type immunities. Ability immunities are not removed.",
-      "fr": "Objet à tenir. Rend le porteur sensible aux capacités auxquelles il devrait être immunisé en raison de son type.",
-      "es": "El Pokémon que lo lleva es vulnerable frente a movimientos que normalmente no afectan a su tipo."
+      "en": "The holder's types no longer make it immune to anything: Ground moves hit a Flying type, Normal moves hit a Ghost type. Immunities from its Ability remain.",
+      "fr": "Les types du porteur ne l'immunisent plus contre rien : une capacité Sol touche un type Vol, une capacité Normal touche un type Spectre. Les immunités de son talent restent.",
+      "es": "Los tipos del portador ya no lo hacen inmune a nada: los movimientos de tipo Tierra alcanzan a un tipo Volador, los de tipo Normal a un tipo Fantasma. Las inmunidades de su habilidad se mantienen."
     },
     "longDescription": {
-      "en": "Held\n:   When one of the user’s types would render it immune to damage, that type is ignored for damage calculation.",
-      "fr": "Objet à tenir. Rend le porteur sensible aux capacités auxquelles il devrait être immunisé en raison de son type.",
-      "es": "El Pokémon que lo lleva es vulnerable frente a movimientos que normalmente no afectan a su tipo."
+      "en": "The holder's types no longer make it immune to anything: Ground moves hit a Flying type, Normal moves hit a Ghost type. Immunities from its Ability remain.",
+      "fr": "Les types du porteur ne l'immunisent plus contre rien : une capacité Sol touche un type Vol, une capacité Normal touche un type Spectre. Les immunités de son talent restent.",
+      "es": "Los tipos del portador ya no lo hacen inmune a nada: los movimientos de tipo Tierra alcanzan a un tipo Volador, los de tipo Normal a un tipo Fantasma. Las inmunidades de su habilidad se mantienen."
     },
     "flingPower": 10,
     "flingEffect": null,
@@ -17509,14 +17509,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Baisse la Vitesse du porteur lorsque la capacité Distorsion est active.",
-      "es": "Si lo lleva un Pokémon, reduce la Velocidad cuando se usa Espacio Raro."
+      "en": "When the holder stands in a Trick Room zone, its Speed drops by 1 stage, then the item is consumed.",
+      "fr": "Quand le porteur se trouve dans une zone de Distorsion, sa Vitesse baisse d'un cran, puis l'objet est consommé.",
+      "es": "Cuando el portador está en una zona de Espacio Raro, su Velocidad baja un nivel y el objeto se consume."
     },
     "longDescription": {
-      "en": null,
-      "fr": "Objet à tenir. Baisse la Vitesse du porteur lorsque la capacité Distorsion est active.",
-      "es": "Si lo lleva un Pokémon, reduce la Velocidad cuando se usa Espacio Raro."
+      "en": "When the holder stands in a Trick Room zone, its Speed drops by 1 stage, then the item is consumed.",
+      "fr": "Quand le porteur se trouve dans une zone de Distorsion, sa Vitesse baisse d'un cran, puis l'objet est consommé.",
+      "es": "Cuando el portador está en una zona de Espacio Raro, su Velocidad baja un nivel y el objeto se consume."
     },
     "flingPower": 100,
     "flingEffect": null,

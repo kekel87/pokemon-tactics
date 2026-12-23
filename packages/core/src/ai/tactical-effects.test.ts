@@ -103,6 +103,23 @@ it("keeps Piège de Venin for poisoned foes", () => {
   expect(play({ ...poisoned, substituteHp: 50 })).toBe(-1);
 });
 
+it("leaves the ability kept by a Garde-Talent alone", () => {
+  const levitating = { abilityId: "levitate" };
+  const play = (moveId: string, foe: Partial<PokemonInstance>, caster = {}) =>
+    score(moveId, FOE_TILE, { caster, foe: { ...levitating, ...foe } });
+  const shielded = { heldItemId: HeldItemId.AbilityShield };
+
+  expect(play("gastro-acid", {})).toBeGreaterThan(0);
+  expect(play("gastro-acid", shielded)).toBe(-1);
+  expect(play("role-play", {}, shielded)).toBe(-1);
+  expect(play("skill-swap", {}, shielded)).toBe(-1);
+});
+
+it("leaves Faux-Chage aside once a single HP is left", () => {
+  expect(score("false-swipe", FOE_TILE, { foe: { currentHp: 2 } })).toBeGreaterThan(0);
+  expect(score("false-swipe", FOE_TILE, { foe: { currentHp: 1 } })).toBeLessThanOrEqual(0);
+});
+
 it("throws an item with Dégommage only when it pays", () => {
   const play = (heldItemId: HeldItemId, foe: Partial<PokemonInstance> = {}) =>
     score("fling", FOE_TILE, { caster: { heldItemId }, foe });

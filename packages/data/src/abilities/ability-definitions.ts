@@ -10,6 +10,7 @@ import type {
 } from "@pokemon-tactic/core";
 import {
   AbilityChangeReason,
+  abilityShieldBlock,
   applyAbilityChange,
   applyOpponentStatDrop,
   applyStageWrite,
@@ -25,6 +26,7 @@ import {
   effectiveCombatStats,
   effectiveHeldItem,
   FieldTerrain,
+  holdsAbilityShield,
   isAbilityUntransferable,
   isHeldItemLocked,
   isImmuneToStatusByType,
@@ -1034,6 +1036,10 @@ const flameBody: AbilityHandler = {
 const trace: AbilityHandler = {
   id: "trace",
   onBattleStart: (context) => {
+    // Garde-Talent keeps Calque itself (canon).
+    if (holdsAbilityShield(context.self)) {
+      return [];
+    }
     const nearest = nearestLivingEnemy(context.self, context.state);
     if (!nearest) {
       return [];
@@ -3206,6 +3212,10 @@ const wanderingSpirit: AbilityHandler = {
       isAbilityUntransferable(context.abilityRegistry, attackerAbility)
     ) {
       return [];
+    }
+    const shielded = [attacker, self].find(holdsAbilityShield);
+    if (shielded !== undefined) {
+      return abilityShieldBlock(shielded);
     }
     return [
       {

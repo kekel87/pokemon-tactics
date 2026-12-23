@@ -52,6 +52,14 @@ describe("Choc Météore (sunsteel-strike)", () => {
     expect(strike({ ...frail, heldItemId: HeldItemId.FocusSash }).struck.currentHp).toBe(1);
   });
 
+  it("is stopped by a Garde-Talent, which keeps the talent of its holder", () => {
+    const heldItemId = HeldItemId.AbilityShield;
+    const plain = strike({});
+    const shielded = strike({ abilityId: "multiscale", heldItemId });
+    expect(shielded.dealt).toBeLessThan(plain.dealt);
+    expect(shielded.forecast?.max).toBeLessThan(plain.forecast?.max ?? 0);
+  });
+
   it("ignores Garde Amie beside its target", () => {
     const friend = (abilityId?: string) =>
       strike({}, { playerId: "player-2", position: { x: 3, y: 3 }, abilityId });

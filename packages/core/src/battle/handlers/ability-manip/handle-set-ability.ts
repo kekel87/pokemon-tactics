@@ -1,6 +1,7 @@
 import { EffectKind } from "../../../enums/effect-kind";
 import type { BattleEvent } from "../../../types/battle-event";
 import { AbilityChangeReason } from "../../../types/battle-event";
+import { holdsAbilityShield } from "../../ability-shield";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
 import { moveFailed } from "../../move-failed";
@@ -33,7 +34,7 @@ export function handleSetAbility(context: EffectContext): BattleEvent[] {
 
   const events = applyAbilityChange(target, newAbilityId, AbilityChangeReason.SetByMove);
 
-  if (newAbilityId === "insomnia") {
+  if (newAbilityId === "insomnia" && !holdsAbilityShield(target)) {
     events.push(...wakeUp(target));
   }
 

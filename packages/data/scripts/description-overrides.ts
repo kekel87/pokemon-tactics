@@ -806,4 +806,65 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "La première capacité offensive Fée du porteur inflige 30 % de dégâts en plus ; le joyau est alors consommé.",
     es: "El primer movimiento ofensivo de tipo Hada del portador causa un 30 % más de daño; la gema se gasta.",
   },
+  // Plan 316.
+  "ring-target": {
+    en: "The holder's types no longer make it immune to anything: Ground moves hit a Flying type, Normal moves hit a Ghost type. Immunities from its Ability remain.",
+    fr: "Les types du porteur ne l'immunisent plus contre rien : une capacité Sol touche un type Vol, une capacité Normal touche un type Spectre. Les immunités de son talent restent.",
+    es: "Los tipos del portador ya no lo hacen inmune a nada: los movimientos de tipo Tierra alcanzan a un tipo Volador, los de tipo Normal a un tipo Fantasma. Las inmunidades de su habilidad se mantienen.",
+  },
+  "eject-pack": {
+    en: "When one of the holder's stats is lowered, it is teleported to a free tile of its starting zone, then the item is consumed.",
+    fr: "Quand une statistique du porteur baisse, il est téléporté sur une case libre de sa zone de placement, puis l'objet est consommé.",
+    es: "Cuando baja una característica del portador, se teletransporta a una casilla libre de su zona de colocación y el objeto se consume.",
+  },
+  "room-service": {
+    en: "When the holder stands in a Trick Room zone, its Speed drops by 1 stage, then the item is consumed.",
+    fr: "Quand le porteur se trouve dans une zone de Distorsion, sa Vitesse baisse d'un cran, puis l'objet est consommé.",
+    es: "Cuando el portador está en una zona de Espacio Raro, su Velocidad baja un nivel y el objeto se consume.",
+  },
+  "ability-shield": {
+    en: "The holder's Ability can't be replaced, suppressed or ignored.",
+    fr: "Le talent du porteur ne peut être ni remplacé, ni supprimé, ni ignoré.",
+    es: "La habilidad del portador no se puede cambiar, anular ni ignorar.",
+  },
+  "mirror-herb": {
+    en: "When a foe within 3 tiles raises its stats, the holder gains the same boosts, then the item is consumed.",
+    fr: "Quand un adversaire à 3 cases ou moins augmente ses statistiques, le porteur gagne les mêmes hausses, puis l'objet est consommé.",
+    es: "Cuando un rival a 3 casillas o menos sube sus características, el portador obtiene las mismas subidas y el objeto se consume.",
+  },
+  "macho-brace": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-weight": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-bracer": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-belt": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-lens": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-band": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
+  "power-anklet": {
+    en: "The holder gains Charge Time at half speed.",
+    fr: "Le porteur gagne ses CT deux fois moins vite.",
+    es: "El portador gana CT a la mitad de velocidad.",
+  },
 };

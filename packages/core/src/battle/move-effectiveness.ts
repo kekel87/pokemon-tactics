@@ -4,12 +4,12 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { TypeChart } from "../types/type-chart";
 import { getMoveMatchup } from "./damage-calculator";
-import { isEffectivelyGrounded } from "./field-global-system";
+import { isEffectivelyGrounded, losesTypeImmunities } from "./field-global-system";
 import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 
 /**
  * The type matchup of a move against a target, with everything that bends the chart: the move's own
- * exception (Lyophilisation), Querelleur and Clairvoyance on a Ghost, a grounded Flying type.
+ * exception (Lyophilisation), Querelleur and Clairvoyance on a Ghost, a grounded Flying type, Point de Mire.
  * Patience strikes everyone alike. Abilities and items that grant an immunity are judged apart.
  */
 export function moveEffectiveness(
@@ -29,5 +29,6 @@ export function moveEffectiveness(
     typeChart,
     bypassesGhostImmunity(attackerAbilityId, defender),
     isEffectivelyGrounded(state, defender),
+    losesTypeImmunities(state, defender),
   );
 }

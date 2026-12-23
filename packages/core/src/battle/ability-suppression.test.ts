@@ -53,11 +53,11 @@ describe("resolveDefensiveAbility", () => {
 describe("ignoresBreakableAbilities", () => {
   it.each(["mold-breaker", "teravolt", "turboblaze"])("holds for %s", (abilityId) => {
     const attacker = MockPokemon.fresh(MockPokemon.base, { id: "attacker", abilityId });
-    expect(ignoresBreakableAbilities(attacker)).toBe(true);
+    expect(ignoresBreakableAbilities(attacker, levitator)).toBe(true);
   });
 
   it("does not hold for another attacker", () => {
-    expect(ignoresBreakableAbilities(plainAttacker)).toBe(false);
+    expect(ignoresBreakableAbilities(plainAttacker, levitator)).toBe(false);
   });
 
   it("lets a teravolt attacker ignore a breakable ability", () => {

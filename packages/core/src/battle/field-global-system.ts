@@ -143,6 +143,11 @@ export function isEffectivelyGrounded(
   );
 }
 
+/** Point de Mire (ring-target): the holder's types no longer make it immune to anything. */
+export function losesTypeImmunities(state: BattleState, pokemon: PokemonInstance): boolean {
+  return activeHeldItemId(state, pokemon) === HeldItemId.RingTarget;
+}
+
 /** Gravité and Anti-Air forbid airborne moves; Balle Fer grounds its holder but lets it use them. */
 export function preventsAirborneMoves(state: BattleState, pokemon: PokemonInstance): boolean {
   return (
