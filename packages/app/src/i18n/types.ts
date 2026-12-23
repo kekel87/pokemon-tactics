@@ -947,6 +947,9 @@ export interface Translations {
   "moveTooltip.tag.suppressAbilityIfActed": string;
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.shareTargetAbility": string;
+  "moveTooltip.tag.removeSubstitutes": string;
+  "moveTooltip.tag.breakFree": string;
   "moveTooltip.tag.electricTerrainPower": string;
   "moveTooltip.tag.swapAuras": string;
   "moveTooltip.tag.everybodyEatsBerry": string;

@@ -133,6 +133,9 @@ export type Effect =
   | { kind: typeof EffectKind.PostDistortion }
   | { kind: typeof EffectKind.PostEntryHazard; hazardKind: EntryHazardKind }
   | { kind: typeof EffectKind.RemoveEntryHazards; radius: number }
+  | { kind: typeof EffectKind.BreakFree }
+  | { kind: typeof EffectKind.RemoveSubstitutes; radius: number }
+  | { kind: typeof EffectKind.ShareTargetAbility; radius: number }
   | { kind: typeof EffectKind.PostImprison }
   | { kind: typeof EffectKind.SpiteCtTax }
   | {
