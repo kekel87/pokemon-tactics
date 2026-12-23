@@ -1091,6 +1091,60 @@ export class BattleEngine {
     }
   }
 
+  /** AI helper: runs `read` with these copies standing in for the mons they name. */
+  withMonsAs<T>(mons: readonly PokemonInstance[], read: () => T): T {
+    const before = mons.flatMap((mon) => this.state.pokemon.get(mon.id) ?? []);
+    for (const mon of mons) {
+      this.state.pokemon.set(mon.id, mon);
+    }
+    try {
+      return read();
+    } finally {
+      for (const mon of before) {
+        this.state.pokemon.set(mon.id, mon);
+      }
+    }
+  }
+
+  /**
+   * AI helper: the user and the target as a status move would leave them, worked out on copies. It
+   * judges the instances it is given: hide from them what the asker isn't supposed to know. Only for
+   * moves that change nothing but these two mons.
+   */
+  outcomeOf(
+    user: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    random: RandomFn,
+  ): { user: PokemonInstance; target: PokemonInstance } {
+    const copyOf = (mon: PokemonInstance) => ({
+      ...disposableCopy(mon),
+      moveIds: [...mon.moveIds],
+    });
+    const attacker = copyOf(user);
+    const receiver = user.id === target.id ? attacker : copyOf(target);
+    const attackerTypes = this.effectiveTypesOf(attacker);
+    processEffects({
+      attacker,
+      targets: [receiver],
+      move,
+      state: this.state,
+      typeChart: this.typeChart,
+      attackerTypes,
+      targetTypesMap: new Map([[receiver.id, this.effectiveTypesOf(receiver)]]),
+      moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
+      targetPosition: receiver.position,
+      random,
+      heightModifierMap: new Map(),
+      terrainModifier: 1,
+      facingModifierMap: new Map(),
+      statusRules: this.statusRules,
+      abilityRegistry: this.abilityRegistry ?? undefined,
+      itemRegistry: this.itemRegistry ?? undefined,
+    });
+    return { user: attacker, target: receiver };
+  }
+
   private dashTraversal(pokemon: PokemonInstance): TraversalContext {
     const allyIds = new Set<string>();
     const bodyIds = new Set<string>();

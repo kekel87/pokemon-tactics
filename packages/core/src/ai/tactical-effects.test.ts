@@ -6,7 +6,16 @@ import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
+import { TerrainType } from "../enums/terrain-type";
+import {
+  ALLY_TILE,
+  CASTER_TILE,
+  FOE_TILE,
+  MockBattle,
+  MockPokemon,
+  setupMove,
+  volatile,
+} from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -218,4 +227,243 @@ it.each(["acupressure", "helping-hand"])("settles for a small boost near a foe: 
 it("spares an ally with Contraire from Acupression", () => {
   expect(score("acupressure", ALLY_TILE, { ally: {} })).toBeGreaterThan(0);
   expect(score("acupressure", ALLY_TILE, { ally: { abilityId: "contrary" } })).toBe(-1);
+});
+
+const frail = { currentHp: 100, maxHp: 100 };
+const combatStats = (changes: Partial<PokemonInstance["combatStats"]>) => ({
+  combatStats: { ...MockPokemon.base.combatStats, ...changes },
+});
+const armed = (moveId: string, attack: string, more: Partial<PokemonInstance> = {}) => ({
+  ...frail,
+  moveIds: [moveId, attack],
+  ...more,
+});
+
+it("soaks a foe that resists its attacks, not one that already fears them", () => {
+  const play = (type: PokemonType) =>
+    score("soak", FOE_TILE, {
+      caster: armed("soak", "energy-ball"),
+      foe: { ...frail, typeOverride: [type] },
+    });
+
+  expect(play(PokemonType.Steel)).toBeGreaterThan(0);
+  expect(play(PokemonType.Ground)).toBe(-1);
+  expect(play(PokemonType.Water)).toBe(-1);
+});
+
+it("doesn't soak a foe behind a Clone or about to be knocked out", () => {
+  const caster = armed("soak", "energy-ball");
+  const steel = { ...frail, typeOverride: [PokemonType.Steel] };
+
+  expect(score("soak", FOE_TILE, { caster, foe: { ...steel, substituteHp: 50 } })).toBe(-1);
+  expect(score("soak", FOE_TILE, { caster, foe: { ...steel, currentHp: 1 } })).toBe(-1);
+});
+
+it("shares its defences with a sturdier foe only", () => {
+  const play = (own: number, others: number) =>
+    score("guard-split", FOE_TILE, {
+      caster: armed("guard-split", "toxic", combatStats({ defense: own })),
+      foe: { ...frail, moveIds: ["body-slam"], ...combatStats({ defense: others }) },
+    });
+
+  expect(play(30, 200)).toBeGreaterThan(0);
+  expect(play(200, 30)).toBe(-1);
+  expect(play(80, 80)).toBe(-1);
+});
+
+it("shares its strength with a stronger foe only", () => {
+  const play = (own: number, others: number) =>
+    score("power-split", FOE_TILE, {
+      caster: armed("power-split", "tackle", combatStats({ attack: own })),
+      foe: { ...frail, moveIds: ["tackle"], ...combatStats({ attack: others }) },
+    });
+
+  expect(play(30, 200)).toBeGreaterThan(0);
+  expect(play(200, 30)).toBe(-1);
+});
+
+it("swaps Attack and Defense with Astuce Force when that hits harder, and never back", () => {
+  const play = (attack: number, defense: number) =>
+    score("power-trick", CASTER_TILE, {
+      caster: armed("power-trick", "tackle", combatStats({ attack, defense })),
+      foe: frail,
+    });
+
+  expect(play(30, 200)).toBeGreaterThan(0);
+  expect(play(200, 30)).toBe(-1);
+});
+
+it("takes the type of its first move with Conversion for the damage it adds", () => {
+  const play = (typeOverride: PokemonType[], foe: Partial<PokemonInstance> = {}) =>
+    score("conversion", CASTER_TILE, {
+      caster: { ...frail, moveIds: ["thunderbolt", "conversion"], typeOverride },
+      foe: { ...frail, ...foe },
+    });
+
+  expect(play([PokemonType.Normal])).toBeGreaterThan(0);
+  expect(play([PokemonType.Electric])).toBe(-1);
+  expect(play([PokemonType.Normal], { moveIds: ["earthquake"] })).toBe(-1);
+});
+
+it("resists the last blow with Conversion 2, once", () => {
+  const play = (type: PokemonType, lastUsedMoveId?: string) =>
+    score("conversion-2", FOE_TILE, {
+      caster: { ...frail, typeOverride: [type] },
+      foe: { ...frail, moveIds: ["flamethrower"], ...(lastUsedMoveId && { lastUsedMoveId }) },
+    });
+
+  expect(play(PokemonType.Grass, "flamethrower")).toBeGreaterThan(0);
+  expect(play(PokemonType.Water, "flamethrower")).toBe(-1);
+  expect(play(PokemonType.Grass)).toBe(-1);
+});
+
+it("copies the types of a foe that resists itself with Copie-Type", () => {
+  const play = (typeOverride: PokemonType[]) =>
+    score("reflect-type", FOE_TILE, {
+      caster: { ...frail, typeOverride },
+      foe: { ...frail, moveIds: ["flamethrower"], typeOverride: [PokemonType.Fire] },
+    });
+
+  expect(play([PokemonType.Grass])).toBeGreaterThan(0);
+  expect(play([PokemonType.Water])).toBe(-1);
+  expect(play([PokemonType.Fire])).toBe(-1);
+});
+
+it("blends in with Camouflage to lose a weakness", () => {
+  const play = (typeOverride: PokemonType[]) =>
+    score("camouflage", CASTER_TILE, {
+      caster: { ...frail, typeOverride },
+      foe: { ...frail, moveIds: ["flamethrower"] },
+    });
+
+  expect(play([PokemonType.Grass])).toBeGreaterThan(0);
+  expect(play([PokemonType.Water])).toBe(-1);
+  expect(play([PokemonType.Normal])).toBe(-1);
+});
+
+it("copies a move with Copie only if it hits harder than its own", () => {
+  const play = (lastUsedMoveId: string | undefined, own: string) =>
+    score("mimic", FOE_TILE, {
+      caster: armed("mimic", own),
+      foe: { ...frail, ...(lastUsedMoveId && { lastUsedMoveId }) },
+    });
+
+  expect(play("flamethrower", "tackle")).toBeGreaterThan(0);
+  expect(play("tackle", "flamethrower")).toBe(-1);
+  expect(play("growl", "tackle")).toBe(-1);
+  expect(play(undefined, "tackle")).toBe(-1);
+});
+
+it("hands over its ability with Ten-Danse against a better one it knows of", () => {
+  const play = (own: string, foe: Partial<PokemonInstance>, profile = HARD_PROFILE) =>
+    score("entrainment", FOE_TILE, { caster: { abilityId: own }, foe }, profile);
+
+  expect(play("run-away", { abilityId: "huge-power" })).toBeGreaterThan(0);
+  expect(play("huge-power", { abilityId: "run-away" })).toBe(-1);
+  expect(play("truant", { abilityId: "huge-power" })).toBe(-1);
+  expect(play("klutz", { heldItemId: HeldItemId.Leftovers })).toBeGreaterThan(0);
+  expect(play("klutz", {})).toBe(-1);
+  expect(play("run-away", { abilityId: "huge-power" }, MEDIUM_PROFILE)).toBe(-1);
+  expect(
+    play("run-away", { abilityId: "huge-power", revealedAbility: true }, MEDIUM_PROFILE),
+  ).toBeGreaterThan(0);
+});
+
+it("passes its status on with Échange Psy to a foe that suffers from it", () => {
+  const poisoned = withStatus(StatusType.Poisoned);
+  const play = (caster: Partial<PokemonInstance>, foe: Partial<PokemonInstance> = {}) =>
+    score("psycho-shift", FOE_TILE, { caster, foe });
+
+  expect(play(poisoned)).toBeGreaterThan(0);
+  expect(play({})).toBe(-1);
+  expect(play(poisoned, withStatus(StatusType.Burned))).toBe(-1);
+  expect(play(poisoned, { typeOverride: [PokemonType.Steel] })).toBe(-1);
+  expect(play(poisoned, { abilityId: "poison-heal" })).toBe(-1);
+  expect(play({ ...poisoned, abilityId: "poison-heal" })).toBe(-1);
+});
+
+it("delays a foe with À la Queue when an ally can play first", () => {
+  const speed = (value: number) => ({
+    baseStats: { ...MockPokemon.base.baseStats, speed: value },
+    ...combatStats({ speed: value }),
+  });
+  const foe = speed(200);
+
+  expect(score("quash", FOE_TILE, { foe, ally: speed(20) })).toBeGreaterThan(0);
+  expect(score("quash", FOE_TILE, { foe: speed(20), ally: speed(200) })).toBe(-1);
+  expect(score("quash", FOE_TILE, { foe })).toBe(-1);
+  expect(
+    score("quash", FOE_TILE, {
+      foe: { ...foe, quashedAtAction: 5, lastActedAtAction: 4 },
+      ally: speed(20),
+    }),
+  ).toBe(-1);
+});
+
+it("leaves a Clone with Queulonage to a boosted ally only", () => {
+  const boosted = stages({ attack: 2 });
+  const play = (caster: Partial<PokemonInstance>, ally: Partial<PokemonInstance>) =>
+    score("shed-tail", ALLY_TILE, { caster, ally });
+
+  expect(play({}, boosted)).toBeGreaterThan(0);
+  expect(play({}, {})).toBe(-1);
+  expect(play({}, { ...boosted, substituteHp: 50 })).toBe(-1);
+  expect(play({ currentHp: 150 }, boosted)).toBe(-1);
+  expect(play({ moveIds: ["shed-tail", "tackle"] }, boosted)).toBe(-1);
+});
+
+it.each<[string, Partial<PokemonInstance>, Partial<PokemonInstance>]>([
+  ["soak", {}, { typeOverride: [PokemonType.Steel] }],
+  ["guard-split", combatStats({ defense: 20 }), combatStats({ defense: 300 })],
+  ["power-split", combatStats({ attack: 20 }), combatStats({ attack: 300 })],
+  ["mimic", {}, { lastUsedMoveId: "hyper-beam" }],
+])("prefers a good attack: %s", (moveId, caster, foe) => {
+  const board = {
+    caster: { ...frail, moveIds: [moveId, "aura-sphere"], ...caster },
+    foe: { currentHp: 120, maxHp: 120, moveIds: ["body-slam"], ...foe },
+  };
+
+  expect(score("aura-sphere", FOE_TILE, board)).toBeGreaterThan(score(moveId, FOE_TILE, board));
+});
+
+it("leaves the board as it found it", () => {
+  const { engine, state } = setupMove("mimic", { foe: { lastUsedMoveId: "flamethrower" } });
+  const before = structuredClone([...state.pokemon]);
+
+  scoreAction(
+    {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "mimic",
+      targetPosition: FOE_TILE,
+    },
+    state,
+    MOVES,
+    engine,
+    HARD_PROFILE,
+  );
+
+  expect([...state.pokemon]).toEqual(before);
+});
+
+it("minds the swamp only when it can suffer from it", () => {
+  const swamp = { x: CASTER_TILE.x, y: CASTER_TILE.y - 1 };
+  const stepInto = (caster: Partial<PokemonInstance>) => {
+    const { engine, state } = setupMove("tackle", { caster });
+    MockBattle.setTile(state, swamp.x, swamp.y, { terrain: TerrainType.Swamp });
+    return scoreAction(
+      { kind: ActionKind.Move, pokemonId: "caster", path: [swamp] },
+      state,
+      MOVES,
+      engine,
+      MEDIUM_PROFILE,
+    );
+  };
+  const plain = stepInto({});
+
+  expect(stepInto({ heldItemId: HeldItemId.HeavyDutyBoots })).toBeGreaterThan(plain);
+  expect(stepInto({ heldItemId: HeldItemId.PechaBerry })).toBeGreaterThan(plain);
+  expect(stepInto({ heldItemId: HeldItemId.Leftovers })).toBe(plain);
+  expect(stepInto({ abilityId: "poison-heal" })).toBeGreaterThan(plain);
+  expect(stepInto({ abilityId: "klutz", heldItemId: HeldItemId.PechaBerry })).toBe(plain);
 });

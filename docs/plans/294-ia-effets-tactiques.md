@@ -32,4 +32,4 @@ Statut : codé, recette à faire. Branche `ia-effets-tactiques`, partie de `ia-e
 
 - Reflet Magik et Saisie : des paris sur le coup adverse, comme Abri (TACHE-34).
 - À la Queue, Détrempage, Partage Garde, Partage Force, Conversion, Conversion 2, Copie, Copie-Type, Camouflage, Astuce Force,
-  Ten-Danse, Échange Psy et Queulonage valent encore 0.
+  Ten-Danse, Échange Psy et Queulonage valent encore 0 (repris au plan 306).
