@@ -128,6 +128,14 @@ describe("the AI about to faint from the recoil", () => {
     expect(score("tackle", { caster, foe: helmet })).toBeLessThan(0);
   });
 
+  it.each(["wood-hammer", "steel-beam"])("doesn't faint for nothing with %s", (moveId) => {
+    const caster = { currentHp: 5 };
+
+    expect(score(moveId, { caster })).toBeLessThan(0);
+    expect(score(moveId, { caster, foe: { currentHp: 1 } })).toBeGreaterThan(0);
+    expect(score(moveId, { caster: { ...caster, abilityId: "rock-head" } })).toBeGreaterThan(0);
+  });
+
   it("counts every hit of a multi-hit move", () => {
     const cost = (moveId: string) => score(moveId) - score(moveId, { foe: helmet });
 

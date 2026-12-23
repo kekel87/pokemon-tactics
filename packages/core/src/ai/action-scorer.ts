@@ -2777,11 +2777,45 @@ function drainedBy(
   return Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction);
 }
 
+/** HP the move takes from its own user (Martobois, Métalaser), as a share of its max HP. */
+function moveRecoilShare(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  damageDealt: number,
+): number {
+  const recoil = move.effects.find((effect) => effect.kind === EffectKind.Recoil);
+  if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id)) {
+    return 0;
+  }
+  return recoil.ofMaxHp === true
+    ? recoil.fraction
+    : (Math.min(target.currentHp, damageDealt) * recoil.fraction) / attacker.maxHp;
+}
+
+/** What touching `target` takes from the attacker, as a share of its max HP. */
+function contactRecoilShare(
+  attacker: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+): number {
+  if (!engine.suffersContactRetaliation(attacker.id, move.id)) {
+    return 0;
+  }
+  const sharePerHit =
+    (knownAbilityId(target, capabilities) === "rough-skin" ? ROUGH_SKIN_RECOIL : 0) +
+    (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
+  return sharePerHit * averageHits(move);
+}
+
 /**
- * What touching `target` costs, in the currency of the damage it deals. A fatal touch costs a K.O.,
+ * What hitting `target` costs, in the currency of the damage it deals. A fatal recoil costs a K.O.,
  * half of one when it takes the target down too: trading one for one stays worth playing.
  */
-function contactRecoilCost(
+function recoilCost(
   attacker: PokemonInstance,
   target: PokemonInstance,
   move: MoveDefinition,
@@ -2791,17 +2825,16 @@ function contactRecoilCost(
   knocksOut: boolean,
   damageDealt: number,
 ): number {
-  if (!capabilities.readsDamage || !engine.suffersContactRetaliation(attacker.id, move.id)) {
+  if (!capabilities.readsDamage) {
     return 0;
   }
-  const sharePerHit =
-    (knownAbilityId(target, capabilities) === "rough-skin" ? ROUGH_SKIN_RECOIL : 0) +
-    (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
-  const share = sharePerHit * averageHits(move);
+  const share =
+    contactRecoilShare(attacker, target, move, engine, capabilities) +
+    moveRecoilShare(attacker, target, move, engine, damageDealt);
   // A drain heals before the target strikes back.
   const drained = drainedBy(attacker, target, move, capabilities, damageDealt);
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
-  if (share > 0 && share * attacker.maxHp >= hpAtRetaliation) {
+  if (share > 0 && Math.max(1, Math.floor(share * attacker.maxHp)) >= hpAtRetaliation) {
     return weights.killPotential * (knocksOut ? 0.5 : 1);
   }
   return share * weights.killPotential * 0.5;
@@ -2886,7 +2919,7 @@ function scoreDamagingMove(
       targetScore *= THAWING_HIT_SHARE;
     }
     totalScore += targetScore * campFactorOf(campFactors, target.playerId);
-    totalScore -= contactRecoilCost(
+    totalScore -= recoilCost(
       currentPokemon,
       target,
       move,

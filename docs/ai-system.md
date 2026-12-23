@@ -275,7 +275,7 @@ l'IA EN DESSOUS de lui.
 **Talents qui annulent un coup** : `isKnownToBeWasted` demande au moteur (`isMoveWastedOn`) si la
 cible renvoie, absorbe ou ignore la capacité ; son talent ne compte que s'il est connu du palier.
 Cible unique : l'action est rejetée ; zone : la cible ne compte plus, allié Télépathe compris. Le recul de Peau
-Dure et du Casque Brut se retranche du score d'une attaque de contact.
+Dure et du Casque Brut se retranche du score d'une attaque de contact, avec le recul de l'attaque elle-même (Martobois, Métalaser).
 
 Une IA qui ne prépare jamais une éjection se reconnaît **en jouant**. Une IA qui n'estime plus ses
 dégâts, aussi — elle envoie du Feu sur un Pokemon Eau au vu et au su du joueur.

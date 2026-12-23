@@ -1150,6 +1150,13 @@ export class BattleEngine {
     );
   }
 
+  /** False for Tête de Roc and Garde Magik: the recoil of their own moves never hurts them. */
+  suffersMoveRecoil(attackerId: string): boolean {
+    const attacker = this.state.pokemon.get(attackerId);
+    const ability = attacker && this.abilityRegistry?.getForPokemon(attacker);
+    return ability?.blocksRecoil !== true && ability?.blocksIndirectDamage !== true;
+  }
+
   /** True if the mon would float with no zone anywhere: the renderer's candidates for a landing. */
   isAirborneIgnoringZones(pokemonId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
