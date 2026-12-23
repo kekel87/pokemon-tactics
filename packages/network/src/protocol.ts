@@ -127,7 +127,12 @@ import {
  * le coût en CT de Farceur, et Vive Griffe tire un aléa de plus en fin de tour : deux pairs de part et
  * d'autre ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 21;
+/**
+ * 21 → 23 (2026-12-23) : les générations 5 à 9 ajoutent des Pokemon jouables, des talents, des
+ * capacités et des objets. La 22 est prise sur `main` par les capacités C2 des générations 2 à 4 et
+ * les règles corrigées avec elles. Deux builds ne calculent plus le même combat.
+ */
+export const NETWORK_VERSION = 23;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).
