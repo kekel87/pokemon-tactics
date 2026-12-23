@@ -11,6 +11,7 @@ import type { Position } from "../types/position";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { abilityScaledStages } from "./ability-scaled-stages";
+import { effectiveAbilityId } from "./effective-ability";
 import { effectiveHeldItem } from "./effective-held-item";
 import { ejectToSpawn } from "./forced-teleport";
 import { applyStageWrite } from "./handlers/stat-manip/apply-stage-write";
@@ -100,10 +101,27 @@ function nearbyFoeRises(
   return rises;
 }
 
+/** Raise `holder` by what the foes nearby gained. No event when its stats are already maxed. */
+function copyRises(
+  holder: PokemonInstance,
+  rises: ReadonlyMap<StatName, number>,
+  abilityRegistry: AbilityHandlerRegistry | null,
+): BattleEvent[] {
+  return [...rises].flatMap(([stat, stages]) =>
+    applyStageWrite(
+      holder,
+      stat,
+      holder.statStages[stat] +
+        abilityScaledStages(abilityRegistry ?? undefined, holder, holder, stages),
+    ),
+  );
+}
+
 /**
- * The items that answer the stat changes of `events`, just resolved: Sac Fuite (eject-pack) sends its
- * lowered holder home, Feuille Copieuse (mirror-herb) copies what the foes nearby gained. An item that
- * can do nothing (no free tile, stats already maxed) is kept.
+ * What answers the stat changes of `events`, just resolved: Sac Fuite (eject-pack) sends its lowered
+ * holder home, Opportuniste (opportunist) and Feuille Copieuse (mirror-herb) copy what the foes nearby
+ * gained. An item that can do nothing (no free tile, stats already maxed) is kept. The reactions are
+ * never fed back in: neither copy wakes another one (canon).
  */
 export function statChangeItemReactions(
   context: StatChangeItemContext,
@@ -114,18 +132,34 @@ export function statChangeItemReactions(
   // Who stands near whom is read before anybody is sent home.
   const holders = [...state.pokemon.values()].flatMap((holder) => {
     const item = effectiveHeldItem(state, holder, itemRegistry);
-    if (holder.currentHp <= 0 || item === undefined) {
+    const isOpportunist = abilityRegistry?.getForPokemon(holder)?.copiesFoeStatRises === true;
+    if (holder.currentHp <= 0 || (item === undefined && !isOpportunist)) {
       return [];
     }
     const rises =
-      item.copiesFoeStatRises === true
+      isOpportunist || item?.copiesFoeStatRises === true
         ? nearbyFoeRises(state, holder, events)
         : new Map<StatName, number>();
-    return [{ holder, item, rises }];
+    return [{ holder, item, isOpportunist, rises }];
   });
   const reactions: BattleEvent[] = [];
-  for (const { holder, item, rises } of holders) {
-    if (item.ejectsHolderOnStatDrop === true && lowered.has(holder.id)) {
+  for (const { holder, item, isOpportunist, rises } of holders) {
+    if (isOpportunist) {
+      const raised = copyRises(holder, rises, abilityRegistry);
+      const abilityId = effectiveAbilityId(holder);
+      if (raised.length > 0 && abilityId !== undefined) {
+        reactions.push(
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: holder.id,
+            abilityId,
+            targetIds: [holder.id],
+          },
+          ...raised,
+        );
+      }
+    }
+    if (item?.ejectsHolderOnStatDrop === true && lowered.has(holder.id)) {
       const teleported = ejectToSpawn(
         state,
         context.grid,
@@ -136,15 +170,8 @@ export function statChangeItemReactions(
       if (teleported !== null) {
         reactions.push(...consumed(holder, item.id, [teleported]));
       }
-    } else if (rises.size > 0) {
-      const raised = [...rises].flatMap(([stat, stages]) =>
-        applyStageWrite(
-          holder,
-          stat,
-          holder.statStages[stat] +
-            abilityScaledStages(abilityRegistry ?? undefined, holder, holder, stages),
-        ),
-      );
+    } else if (item?.copiesFoeStatRises === true) {
+      const raised = copyRises(holder, rises, abilityRegistry);
       if (raised.length > 0) {
         reactions.push(...consumed(holder, item.id, raised));
       }

@@ -1228,6 +1228,7 @@ const fr: Translations = {
   "battleLog.itemFlung": "{pokemonName} dégomme son {itemName} !",
   "battleLog.itemKnockedOff": "{pokemonName} perd son {itemName} !",
   "battleLog.itemMoveFailed": "Mais cela échoue !",
+  "battleLog.itemPassedOn": "{toName} récupère l'objet de {fromName} : {itemName} !",
   "battleLog.itemRecycled": "{pokemonName} recycle son {itemName} !",
   "battleLog.itemStolen": "{thiefName} vole le {itemName} de {victimName} !",
   "battleLog.itemsSwapped": "{pokemonName} échange son objet avec {otherName} !",

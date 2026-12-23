@@ -647,6 +647,15 @@ export function floatingTextsFor(
         },
       ];
 
+    case BattleEventType.ItemPassedOn:
+      return [
+        {
+          pokemonId: event.toId,
+          text: context.translate("battle.itemGained"),
+          color: BATTLE_TEXT_COLOR_ITEM,
+        },
+      ];
+
     case BattleEventType.ItemsSwapped:
       return [
         {

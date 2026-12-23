@@ -279,6 +279,8 @@ export interface AbilityHandler {
   guardsSideFromDashes?: boolean;
   /** Falling to half its HP or less sends the holder home (Repli Tactique, Escampette). Read by the engine. */
   withdrawsAtHalfHp?: boolean;
+  /** The holder also gains what the foes within 3 tiles gain (Opportuniste). Read by `statChangeItemReactions`. */
+  copiesFoeStatRises?: boolean;
   /** Speed (CT) multiplier applied while the holder carries a major status (Pied Véloce). */
   statusSpeedBoost?: { multiplier: number };
   suppressesWeatherEffects?: boolean;

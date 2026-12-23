@@ -261,12 +261,25 @@ export type BattleEvent =
       itemId: string;
       targetIds: string[];
     }
-  | { type: typeof BattleEventType.HeldItemConsumed; pokemonId: string; itemId: string }
+  | {
+      type: typeof BattleEventType.HeldItemConsumed;
+      pokemonId: string;
+      itemId: string;
+      /** Don Naturel spends its berry without eating it: Ruminant has nothing to chew again. */
+      isUneaten?: true;
+    }
   | { type: typeof BattleEventType.ItemKnockedOff; pokemonId: string; itemId: string }
   | {
       type: typeof BattleEventType.ItemStolen;
       thiefId: string;
       victimId: string;
+      itemId: string;
+    }
+  | {
+      /** Handed over by Symbiose, or picked up by Ramassage once `fromId` had used it. */
+      type: typeof BattleEventType.ItemPassedOn;
+      fromId: string;
+      toId: string;
       itemId: string;
     }
   | {

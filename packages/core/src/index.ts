@@ -100,7 +100,12 @@ export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-over
 export { isHealBlocked } from "./battle/heal-block-system";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
-export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
+export {
+  consumeHeldItem,
+  pickUpSpentItem,
+  recycleConsumedItem,
+  stealHeldItem,
+} from "./battle/held-item-transfer";
 export { hitsDefense } from "./battle/hits-defense";
 export { inflictAbilityStatus } from "./battle/inflict-ability-status";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";

@@ -311,16 +311,12 @@ describe("Semencier (seed-sower)", () => {
 });
 
 describe("abilities with no effect yet", () => {
-  it.each([
-    "zero-to-hero",
-    "commander",
-    "cud-chew",
-    "opportunist",
-    "mycelium-might",
-    "poison-puppeteer",
-  ])("%s is registered", (abilityId) => {
-    expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
-  });
+  it.each(["zero-to-hero", "commander", "mycelium-might", "poison-puppeteer"])(
+    "%s is registered",
+    (abilityId) => {
+      expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
+    },
+  );
 });
 
 describe("Chien de Garde (guard-dog)", () => {

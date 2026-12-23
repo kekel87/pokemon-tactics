@@ -106,6 +106,21 @@ export function recycleConsumedItem(pokemon: PokemonInstance): HeldItemId | unde
   return itemId;
 }
 
+/** Ramassage (pickup): take the item `spender` has used up, which it can no longer recycle. */
+export function pickUpSpentItem(
+  picker: PokemonInstance,
+  spender: PokemonInstance,
+): HeldItemId | undefined {
+  const itemId = spender.consumedItemId;
+  if (picker.heldItemId !== undefined || itemId === undefined) {
+    return undefined;
+  }
+  picker.heldItemId = itemId;
+  spender.consumedItemId = undefined;
+  updateUnburdenState(picker);
+  return itemId;
+}
+
 /** True when an opponent cannot remove / steal / swap this mon's item (Glu). */
 export function isItemProtectedByStickyHold(
   pokemon: PokemonInstance,

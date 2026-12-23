@@ -218,6 +218,7 @@ import {
   NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
+import { chewAgain, spentItemReactions } from "./spent-items";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
 import { withStatOrigin } from "./stat-change-origin";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
@@ -317,6 +318,7 @@ export class BattleEngine {
     lastMoveBaseCost: 0,
     lastTargetIds: [] as string[],
   };
+  private readonly settledEvents = new WeakSet<BattleEvent>();
   private aboveHalfIds: ReadonlySet<string> = new Set();
   /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
   private preMoveSnapshot: {
@@ -3092,6 +3094,16 @@ export class BattleEngine {
     }
   }
 
+  /** What waits for a step to be over: the items it used up, then who it drove home. */
+  private settleStep(events: BattleEvent[]): void {
+    const fresh = events.filter((event) => !this.settledEvents.has(event));
+    this.report(spentItemReactions(this.state, fresh, this.itemRegistry), events);
+    for (const event of events) {
+      this.settledEvents.add(event);
+    }
+    this.settleWithdrawals(events);
+  }
+
   private report(news: readonly BattleEvent[], events: BattleEvent[]): void {
     for (const event of news) {
       this.emit(event);
@@ -3909,6 +3921,7 @@ export class BattleEngine {
           type: BattleEventType.HeldItemConsumed,
           pokemonId: pokemon.id,
           itemId: berryId,
+          isUneaten: true,
         };
         this.emit(berrySpent);
         events.push(berrySpent);
@@ -4172,7 +4185,7 @@ export class BattleEngine {
       );
     }
     this.settleStatChanges(repositionStart, events);
-    this.settleWithdrawals(events);
+    this.settleStep(events);
 
     // Once everyone is where the move leaves them.
     this.emitPositionLinkedChecks(events);
@@ -5105,7 +5118,7 @@ export class BattleEngine {
     this.turnState.hasMoved = true;
 
     this.emitPositionLinkedChecks(events);
-    this.settleWithdrawals(events);
+    this.settleStep(events);
     // Sac Fuite sent someone home, the walker or a foe it intimidated: the step can't be taken back.
     if (events.some((event) => event.type === BattleEventType.Teleported)) {
       this.preMoveSnapshot = null;
@@ -5317,6 +5330,7 @@ export class BattleEngine {
     if (startingPokemon !== undefined) {
       startingPokemon.hasFreshStatBoost = false;
       startingPokemon.arrival = undefined;
+      startingPokemon.hasJustSpentItem = undefined;
     }
     this.calledMoveRoll = undefined;
     this.reserveCalledMoveRoll(startingPokemon);
@@ -5410,8 +5424,9 @@ export class BattleEngine {
     this.handleEndTurnKos(endTurnResult.events, events);
     if (!this.battleOver) {
       this.settleStatChanges(endTurnStart, events);
-      this.settleWithdrawals(events);
+      this.settleStep(events);
       this.payCtActionCost(pokemonId, events);
+      this.settleStep(events);
       this.advanceTurn(events);
     }
   }
@@ -5479,6 +5494,10 @@ export class BattleEngine {
         this.handleKo(activePokemon.id, events);
       }
     }
+
+    const types = this.effectiveTypesOf(activePokemon);
+    const isOnMisty = isOnFieldTerrain(this.state, activePokemon, types, FieldTerrain.Misty);
+    this.report(chewAgain(this.state, activePokemon, this.itemRegistry, isOnMisty), events);
 
     const ability = this.abilityRegistry?.getForPokemon(activePokemon);
     if (ability?.onEndTurn && activePokemon.currentHp > 0) {
@@ -5815,6 +5834,8 @@ export class BattleEngine {
     pokemon.previousTurnMoveId = undefined;
     pokemon.weightReduction = undefined;
     pokemon.arrival = undefined;
+    pokemon.hasJustSpentItem = undefined;
+    pokemon.chewedBerry = undefined;
     pokemon.volatileStatuses = [];
 
     for (const other of this.state.pokemon.values()) {
@@ -6291,7 +6312,7 @@ export class BattleEngine {
         iterations++;
         continue;
       }
-      this.settleWithdrawals(events);
+      this.settleStep(events);
 
       const isLovestruck = startTurnResult.events.some(
         (event) => event.type === BattleEventType.InfatuationTriggered,
@@ -6339,7 +6360,7 @@ export class BattleEngine {
           return;
         }
         this.settleStatChanges(endTurnStart, events);
-        this.settleWithdrawals(events);
+        this.settleStep(events);
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();
