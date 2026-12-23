@@ -4832,14 +4832,14 @@
       "es": "Maduración"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Berries it eats have twice the effect: healing, stat stages, damage dealt, softened hits.",
+      "fr": "Les baies qu'il mange ont un effet doublé : soin, crans gagnés, dégâts renvoyés, coups adoucis.",
+      "es": "Las bayas que come tienen el doble de efecto: curación, niveles ganados, daño devuelto, golpes suavizados."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Berries it eats have twice the effect: healing, stat stages, damage dealt, softened hits.",
+      "fr": "Les baies qu'il mange ont un effet doublé : soin, crans gagnés, dégâts renvoyés, coups adoucis.",
+      "es": "Las bayas que come tienen el doble de efecto: curación, niveles ganados, daño devuelto, golpes suavizados."
     },
     "flags": {
       "breakable": false,
