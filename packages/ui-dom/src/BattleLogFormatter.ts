@@ -600,6 +600,13 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.status, pokemonIds: [event.targetId] };
     }
 
+    case BattleEventType.ShieldBroken: {
+      const name = context.getPokemonName(event.targetId);
+      const defense = translate(`battleLog.defense.${event.defenseKind}`);
+      const message = translate("battleLog.shieldBroken", { name, defense });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.targetId] };
+    }
+
     case BattleEventType.ShellTrapArmed: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.shellTrapArmed", { name });
