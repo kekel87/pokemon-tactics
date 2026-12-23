@@ -3,11 +3,11 @@ import {
   GenderConstraint,
   HeldItemId,
   importShowdownTeam,
-  Nature,
   TeamSetValidationErrorKind,
   type TeamSlot,
   validateTeamSet,
 } from "@pokemon-tactic/core";
+import { MockTeam } from "@pokemon-tactic/core/testing";
 import { describe, expect, it } from "vitest";
 import reference from "../../reference/pokemon.json" with { type: "json" };
 import { abilityHandlers } from "../abilities/ability-definitions";
@@ -15,10 +15,11 @@ import pokemonNamesEn from "../i18n/pokemon-names.en.json" with { type: "json" }
 import pokemonNamesEs from "../i18n/pokemon-names.es.json" with { type: "json" };
 import pokemonNamesFr from "../i18n/pokemon-names.fr.json" with { type: "json" };
 import { loadData } from "../load-data";
-import { getSpeciesId } from "../loaders/reference-index";
+import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
 import { getLegalAbilities, getSpeciesRoot } from "../team/learnset-resolver";
 import { getPokemonAbilities } from "../team/team-builder-catalog";
 import { buildTeamBuilderRegistry } from "../team/team-builder-registry";
+import { rosterSlot } from "../testing";
 import { isFinalEvolutionStage } from "./final-evolution-stage";
 import { playablePokemon } from "./playable-pokemon";
 
@@ -26,24 +27,47 @@ const ROSTER_FORM_IDS = playablePokemon
   .map((entry) => entry.id)
   .filter((id) => getSpeciesId(id) !== id);
 const MINIMUM_MOVES = 4;
+/** Besides the regional forms, those the games give a move list of their own. */
+const FORMS_WITH_OWN_MOVES = [
+  "wormadam-sandy",
+  "wormadam-trash",
+  "rotom-heat",
+  "rotom-wash",
+  "rotom-frost",
+  "rotom-fan",
+  "rotom-mow",
+  "basculin-white-striped",
+  "kyurem-black",
+  "kyurem-white",
+  "floette-eternal",
+  "meowstic-f",
+  "lycanroc-midnight",
+  "lycanroc-dusk",
+  "necrozma-dusk-mane",
+  "necrozma-dawn-wings",
+  "toxtricity-low-key",
+  "indeedee-f",
+  "urshifu-rapid-strike",
+  "calyrex-ice",
+  "calyrex-shadow",
+  "ursaluna-bloodmoon",
+];
+const REGIONAL_FORM = /-(alola|galar|hisui|paldea)(-|$)/;
 const NAME_MAPS: Record<string, string>[] = [pokemonNamesFr, pokemonNamesEn, pokemonNamesEs];
 
-function slot(pokemonId: string, overrides: Partial<TeamSlot> = {}): TeamSlot {
-  const definition = loadData().pokemon.find((pokemon) => pokemon.id === pokemonId);
-  return {
-    pokemonId,
-    ability: definition?.abilityId ?? "",
-    nature: Nature.Modest,
-    moveIds: definition?.movepool.slice(0, 2) ?? [],
-    statSpread: {},
-    ...overrides,
-  };
+function movesOf(pokemonId: string): string[] {
+  const learnset = POKEMON_INDEX.get(pokemonId)?.learnset;
+  const levelUpMoves = learnset?.levelUp.map(({ move }) => move) ?? [];
+  return [
+    ...new Set([...levelUpMoves, ...(learnset?.tm ?? []), ...(learnset?.tutor ?? [])]),
+  ].sort();
 }
 
 function errorKinds(...slots: TeamSlot[]) {
-  const team = { id: "team", name: "Team", slots, createdAt: 0, updatedAt: 0 };
   const { validator } = buildTeamBuilderRegistry();
-  return validateTeamSet(team, { registry: validator }).errors.map((error) => error.kind);
+  return validateTeamSet(MockTeam.of(...slots), { registry: validator }).errors.map(
+    (error) => error.kind,
+  );
 }
 
 describe("forms of the roster", () => {
@@ -57,7 +81,7 @@ describe("forms of the roster", () => {
     expect(names.some((name, index) => name === speciesNames[index])).toBe(false);
     expect(abilities.length).toBeGreaterThan(0);
     expect(abilities.filter((abilityId) => !coded.has(abilityId))).toEqual([]);
-    expect(errorKinds(slot(id))).toEqual([]);
+    expect(errorKinds(rosterSlot(id))).toEqual([]);
   });
 
   it.each(ROSTER_FORM_IDS)(
@@ -82,6 +106,16 @@ describe("forms of the roster", () => {
     },
   );
 
+  it.each(ROSTER_FORM_IDS)("%s learns its species' moves, unless it has its own list", (id) => {
+    const hasOwnMoves = REGIONAL_FORM.test(id) || FORMS_WITH_OWN_MOVES.includes(id);
+
+    if (hasOwnMoves) {
+      expect(movesOf(id)).not.toEqual(movesOf(getSpeciesId(id)));
+    } else {
+      expect(movesOf(id)).toEqual(movesOf(getSpeciesId(id)));
+    }
+  });
+
   it("loads the witnesses with their own types, stats and moves, under their species' number", () => {
     const byId = new Map(loadData().pokemon.map((pokemon) => [pokemon.id, pokemon]));
     const washRotom = byId.get("rotom-wash");
@@ -103,7 +137,7 @@ describe("species clause", () => {
     ["ninetales", "ninetales-alola"],
     ["vulpix", "ninetales-alola"],
   ])("refuses %s and %s in the same team", (first, second) => {
-    expect(errorKinds(slot(first), slot(second))).toEqual([
+    expect(errorKinds(rosterSlot(first), rosterSlot(second))).toEqual([
       TeamSetValidationErrorKind.DuplicatePokemon,
     ]);
   });
@@ -131,13 +165,14 @@ describe("what a form fixes", () => {
   });
 
   it("offers a special ability only once it is coded", () => {
-    const isCoded = (id: string) => abilityHandlers.some((handler) => handler.id === id);
-
-    expect(getPokemonAbilities("rockruff").all).toContain("own-tempo");
-    expect(getLegalAbilities("zygarde")).toContain("power-construct");
-    expect(getPokemonAbilities("zygarde").all.includes("power-construct")).toBe(
-      isCoded("power-construct"),
-    );
+    expect(getPokemonAbilities("rockruff").all).toEqual([
+      "keen-eye",
+      "vital-spirit",
+      "steadfast",
+      "own-tempo",
+    ]);
+    expect(getLegalAbilities("zygarde")).toEqual(["aura-break", "power-construct"]);
+    expect(getPokemonAbilities("zygarde").all).toEqual(["aura-break"]);
   });
 
   it("leaves the evolution stage of the other form alone", () => {
@@ -152,13 +187,10 @@ describe("Showdown text of a form", () => {
   it("exports the Showdown name and reads it back", () => {
     const { exportRegistry, importRegistry } = buildTeamBuilderRegistry();
     const slots = [
-      slot("rotom-wash", { heldItemId: HeldItemId.Leftovers }),
-      slot("ninetales-alola", { ability: "snow-warning" }),
+      rosterSlot("rotom-wash", { heldItemId: HeldItemId.Leftovers }),
+      rosterSlot("ninetales-alola", { ability: "snow-warning" }),
     ];
-    const text = exportTeamToShowdown(
-      { id: "team", name: "Team", slots, createdAt: 0, updatedAt: 0 },
-      exportRegistry,
-    );
+    const text = exportTeamToShowdown(MockTeam.of(...slots), exportRegistry);
     const { team, warnings } = importShowdownTeam(text, importRegistry);
 
     expect(text).toContain("Rotom-Wash @ Leftovers");
@@ -167,6 +199,34 @@ describe("Showdown text of a form", () => {
     expect(team?.slots.map(({ pokemonId, ability }) => [pokemonId, ability])).toEqual([
       ["rotom-wash", "levitate"],
       ["ninetales-alola", "snow-warning"],
+    ]);
+  });
+
+  it.each([
+    ["Giratina-Origin @ Griseous Orb", "Levitate", "giratina", "pressure"],
+    ["Arceus-Fire @ Flame Plate", "Multitype", "arceus", "multitype"],
+    ["Gastrodon-East", "Storm Drain", "gastrodon", "storm-drain"],
+    ["Rockruff-Dusk", "Own Tempo", "rockruff", "own-tempo"],
+    ["Papillon (Vivillon-Fancy) (F)", "Friend Guard", "vivillon", "friend-guard"],
+    ["Ho-Oh", "Pressure", "ho-oh", "pressure"],
+    ["Porygon-Z", "Download", "porygon-z", "download"],
+  ])("reads %s as a legal Pokémon of the roster", (header, abilityName, pokemonId, ability) => {
+    const { importRegistry } = buildTeamBuilderRegistry();
+    const { team, warnings } = importShowdownTeam(
+      `${header}\nAbility: ${abilityName}\n- Protect`,
+      importRegistry,
+    );
+
+    expect(warnings).toEqual([]);
+    expect(team?.slots).toMatchObject([{ pokemonId, ability }]);
+    expect(errorKinds(...(team?.slots ?? []))).toEqual([]);
+  });
+
+  it("still refuses a name that designates no Pokémon", () => {
+    const { importRegistry } = buildTeamBuilderRegistry();
+
+    expect(importShowdownTeam("Missingno-East", importRegistry).warnings).toMatchObject([
+      { kind: "unknown-pokemon" },
     ]);
   });
 });
