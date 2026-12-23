@@ -3764,11 +3764,7 @@ const gorillaTactics: AbilityHandler = {
   id: "gorilla-tactics",
   locksMove: true,
   onDamageModify: (context) =>
-    context.isAttacker &&
-    context.move.category === Category.Physical &&
-    context.move.attackStatSource === undefined
-      ? 1.5
-      : 1,
+    context.isAttacker && context.move.category === Category.Physical ? 1.5 : 1,
 };
 
 // Œil Révélateur (minds-eye): Regard Vif, blind to evasion, and Querelleur (`ghost-immunity-bypass`).

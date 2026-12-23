@@ -44,6 +44,7 @@ import type { BattleState } from "../types/battle-state";
 import type { CtTimelineEntry } from "../types/ct-timeline-entry";
 import type { DamageEstimate } from "../types/damage-estimate";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
+import type { HeldItemDefinition } from "../types/held-item-definition";
 import type { MoveDefinition } from "../types/move-definition";
 import type { MovePreview } from "../types/move-preview";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -1978,9 +1979,10 @@ export class BattleEngine {
 
   /**
    * Gaz Inhibiteur (neutralizing-gas, plan 163): recompute every living mon's `abilitySuppressedByGas`
-   * from proximity to a living gas holder (Manhattan r2, excluding itself). Called at battle start and
-   * before each turn/move so the positional aura tracks movement and KOs. `effectiveAbilityId` then
-   * neutralizes the flagged mon's ability (Gaz Inhibiteur itself excepted).
+   * from proximity to a living gas holder (Manhattan r2, excluding itself). Called at battle start,
+   * each turn, and whenever a step, a blow or a KO settles, so the aura tracks its holder. `effectiveAbilityId`
+   * then neutralizes the flagged mon's ability (Gaz Inhibiteur itself excepted).
+   * @returns who gets trapped or freed: Piège Sable depends on it.
    */
   private recomputeGasSuppression(): BattleEvent[] {
     if (!this.abilityRegistry) {
@@ -2004,9 +2006,14 @@ export class BattleEngine {
       }
       mon.abilitySuppressedByGas = suppressed ? true : undefined;
     }
-    // Piège Sable (plan 163): recompute the adjacency trap AFTER gas, so a gas-suppressed Arena Trap
-    // no longer traps. Drives the Move gate + the "piégé" badge, and emits a floating text on each
-    // trapped/released transition.
+    return this.refreshArenaTraps();
+  }
+
+  /**
+   * Piège Sable (plan 163): recompute the adjacency trap AFTER gas, so a gas-suppressed Arena Trap no
+   * longer traps. Drives the Move gate + the "piégé" badge, and tells each trapped/released transition.
+   */
+  private refreshArenaTraps(): BattleEvent[] {
     const events: BattleEvent[] = [];
     for (const mon of this.state.pokemon.values()) {
       const wasTrapped = mon.arenaTrapped === true;
@@ -2378,7 +2385,11 @@ export class BattleEngine {
           continue;
         }
 
-        if (currentPokemon.lockedMoveId !== undefined && moveId !== currentPokemon.lockedMoveId) {
+        if (
+          currentPokemon.lockedMoveId !== undefined &&
+          moveId !== currentPokemon.lockedMoveId &&
+          !this.isChoiceLockSuspended(currentPokemon)
+        ) {
           continue;
         }
 
@@ -2674,6 +2685,10 @@ export class BattleEngine {
       }
     }
 
+    if (result.success) {
+      this.dropLostChoiceLocks();
+    }
+
     return result;
   }
 
@@ -2869,9 +2884,12 @@ export class BattleEngine {
     }
   }
 
+  /** What a step, a blow or a KO changes for the talents and the traps that depend on who stands where. */
   private emitPositionLinkedChecks(events: BattleEvent[]): void {
-    const linkedEvents = checkPositionLinkedStatuses(this.state);
-    for (const event of linkedEvents) {
+    for (const event of [
+      ...this.recomputeGasSuppression(),
+      ...checkPositionLinkedStatuses(this.state),
+    ]) {
       this.emit(event);
       events.push(event);
     }
@@ -4850,13 +4868,6 @@ export class BattleEngine {
 
     this.turnState.hasMoved = true;
 
-    // Piège Sable / Gaz Inhibiteur (plan 163): refresh the positional flags the instant a mon moves,
-    // so the "piégé" badge and the r2 gas suppression track adjacency immediately (not next turn).
-    for (const trapEvent of this.recomputeGasSuppression()) {
-      this.emit(trapEvent);
-      events.push(trapEvent);
-    }
-
     this.emitPositionLinkedChecks(events);
 
     return { success: true, events };
@@ -4875,7 +4886,7 @@ export class BattleEngine {
     for (const before of team) {
       const mon = this.state.pokemon.get(before.id);
       if (mon) {
-        // Left as is for `recomputeGasSuppression` to tell who is trapped or freed again.
+        // Left as is for `refreshArenaTraps` to tell who is trapped or freed again.
         const { arenaTrapped } = mon;
         this.restoreMon(mon, before);
         mon.arenaTrapped = arenaTrapped;
@@ -4896,11 +4907,11 @@ export class BattleEngine {
 
     this.preMoveSnapshot = null;
 
-    for (const trapEvent of this.recomputeGasSuppression()) {
+    // Nothing else runs again: an aura or a veil would act a second time on what was just given back.
+    for (const trapEvent of this.refreshArenaTraps()) {
       this.emit(trapEvent);
       events.push(trapEvent);
     }
-    this.emitPositionLinkedChecks(events);
 
     return { success: true, events };
   }
@@ -5192,7 +5203,12 @@ export class BattleEngine {
     if (item?.onEndTurn && !berryBlocked) {
       const selfTypes = this.effectiveTypesOf(activePokemon);
       const itemEvents = this.withCheekPouch(
-        item.onEndTurn({ pokemon: activePokemon, state: this.state, selfTypes }),
+        item.onEndTurn({
+          pokemon: activePokemon,
+          state: this.state,
+          selfTypes,
+          abilityRegistry: this.abilityRegistry ?? undefined,
+        }),
       );
       for (const event of itemEvents) {
         this.emit(event);
@@ -5585,9 +5601,14 @@ export class BattleEngine {
         this.emit(event);
         events.push(event);
       }
-      for (const event of inheritTalent(this.state, pokemon, talentAtFall, this.abilityRegistry)) {
+      const inheritance = inheritTalent(this.state, pokemon, talentAtFall);
+      for (const event of inheritance) {
         this.emit(event);
         events.push(event);
+      }
+      // An aura works from the moment it is received, a KO by poison included.
+      if (inheritance.length > 0) {
+        this.emitPositionLinkedChecks(events);
       }
     }
 
@@ -6449,10 +6470,34 @@ export class BattleEngine {
       return;
     }
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
-    const ability = this.abilityRegistry?.getForPokemon(pokemon);
-    if (item?.onMoveLock?.() || ability?.locksMove === true) {
+    if (this.isLockedBy(pokemon, item)) {
       pokemon.lockedMoveId = moveId;
     }
+  }
+
+  private isLockedBy(pokemon: PokemonInstance, item: HeldItemDefinition | undefined): boolean {
+    return (
+      item?.onMoveLock?.() === true ||
+      this.abilityRegistry?.getForPokemon(pokemon)?.locksMove === true
+    );
+  }
+
+  /** The lock goes with the Choice item (Sabotage, Larcin) or the talent (Suc Digestif, Gaz Inhibiteur). */
+  private dropLostChoiceLocks(): void {
+    for (const mon of this.state.pokemon.values()) {
+      const isLocked = mon.lockedMoveId !== undefined && mon.chargingMove === undefined;
+      if (isLocked && !this.isLockedBy(mon, this.itemRegistry?.getForPokemon(mon))) {
+        mon.lockedMoveId = undefined;
+      }
+    }
+  }
+
+  /** Zone Magique, Maladresse: the Choice item is still held, its lock only waits. */
+  private isChoiceLockSuspended(pokemon: PokemonInstance): boolean {
+    return (
+      pokemon.chargingMove === undefined &&
+      !this.isLockedBy(pokemon, effectiveHeldItem(this.state, pokemon, this.itemRegistry))
+    );
   }
 }
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
@@ -77,7 +78,7 @@ describe("the turn of a frozen mon", () => {
   });
 
   it.each([
-    ["bound to another move", { lockedMoveId: "tackle" }],
+    ["bound to another move", { lockedMoveId: "tackle", heldItemId: HeldItemId.ChoiceBand }],
     ["recharging", { recharging: true }],
     ["in the middle of a rampage", { lockInMoveId: "tackle", lockInTurnsRemaining: 2 }],
     [

@@ -342,7 +342,7 @@ Le plan 312 compte les capacités des espèces jouables. **27 capacités n'ont q
 
 **Codé le 23/12** : tout le tableau ci-dessous, sauf Gladius Maximus et Aegis Maxima (E3) et les trois qui attendent un sprite ; dans le tableau des talents, tout sauf Synergie et Rassemblement.
 
-**Écarts avec les jeux récents** : la puissance suit la référence du projet (Champions d'abord), donc Cortège Funèbre à 65 et Lune Rouge à 130, là où Showdown donne 60 et 140 pour la 9G.
+**Écarts avec les jeux récents** : la puissance suit la référence du projet (Champions d'abord), donc Cortège Funèbre à 65, Lune Rouge à 130 et Bise Glaciaire à 120, là où Showdown donne 60, 140 et 100 pour la 9G.
 
 | Capacité | Porteur | Forme proposée et effet |
 |---|---|---|
@@ -482,6 +482,8 @@ Les 56 formes régionales sont jouables : 29 sans rien à coder, puis Alola 9, G
 | 24. Lumière du Néant ? | Ligne de 5 | Précédent des rayons |
 | 25. Lune Rouge ? | Explosion de rayon 1 à 2-4 cases ; scellée le tour suivant, même si elle a raté | Règle des jeux |
 | 26. Œil Révélateur ? | Ignore les crans d'Esquive, à la hausse comme à la baisse ; hautes herbes et météo comptent encore | Les jeux n'ignorent que les crans |
+| 27. Entêtement ou objet Choix perdu ? | Le verrou tombe aussitôt ; en Zone Magique, celui d'un objet attend, et reprend ensuite | Règle des jeux |
+| 28. Orbe Toxique, Orbe Flamme ? | Arrêtés sans message par le talent, le voile d'un allié, le type du porteur (sauf Corrosion) et le Champ Brumeux | Règle des jeux |
 
 ## 7. Recette : 8 scénarios
 

@@ -11,6 +11,7 @@ import {
   HeldItemTypeSource,
   isHealBlocked,
   isOnFieldTerrain,
+  isOrbStatusBlocked,
   metronomeDamageMultiplier,
   PokemonType,
   ProtectionReason,
@@ -487,8 +488,12 @@ function flinchItem(id: HeldItemId, chance: number): HeldItemHandler {
 function selfStatusOrb(id: HeldItemId, status: StatusType): HeldItemHandler {
   return {
     id,
-    onEndTurn: ({ pokemon }) => {
-      if (pokemon.statusEffects.some((s) => MAJOR_STATUSES.includes(s.type))) {
+    onEndTurn: (context) => {
+      const { pokemon } = context;
+      if (
+        pokemon.statusEffects.some((s) => MAJOR_STATUSES.includes(s.type)) ||
+        isOrbStatusBlocked(context, status)
+      ) {
         return [];
       }
       pokemon.statusEffects.push({ type: status, remainingTurns: null });
