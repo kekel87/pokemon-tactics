@@ -20,6 +20,7 @@ import { effectiveHeldItem } from "../effective-held-item";
 import { isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
+import { isStatusMoveImmune } from "../move-effectiveness";
 import { moveFailed } from "../move-failed";
 import { slipsThroughTrap } from "../pure-trap";
 import { isMajorStatus } from "../stat-modifier";
@@ -142,6 +143,14 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
 
     if (
       (status === StatusTypeEnum.Trapped && slipsThroughTrap(targetTypes, context.move)) ||
+      isStatusMoveImmune(
+        context.state,
+        context.typeChart,
+        context.move,
+        context.abilityRegistry?.getForPokemon(context.attacker)?.id,
+        target,
+        targetTypes,
+      ) ||
       (isImmuneToStatusByType(targetTypes, status) &&
         !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status))
     ) {

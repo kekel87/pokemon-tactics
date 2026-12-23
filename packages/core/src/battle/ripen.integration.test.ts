@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BattleEventType } from "../enums/battle-event-type";
 import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { damageTo, playMove } from "../testing";
@@ -59,6 +60,36 @@ describe("Mûrissement (ripen)", () => {
     expect(damageTo(hitHolder("tackle", HeldItemId.JabocaBerry, "ripen").events, "caster")).toBe(
       100,
     );
+  });
+
+  it("doubles the stages of Baie Frista", () => {
+    const raised = (abilityId?: string) => {
+      const { statStages } = hitHolder("tackle", HeldItemId.StarfBerry, abilityId, {
+        currentHp: 90,
+      }).foe;
+      return Object.values(statStages).reduce((sum, stages) => sum + stages, 0);
+    };
+    expect(raised()).toBe(2);
+    expect(raised("ripen")).toBe(4);
+  });
+
+  it("doubles the HP given back by Baie Enigma", () => {
+    const healed = (abilityId?: string) =>
+      hitHolder("water-gun", HeldItemId.EnigmaBerry, abilityId, {
+        currentHp: 150,
+        typeOverride: [PokemonType.Fire],
+      }).foe.currentHp;
+    expect(healed("ripen") - healed()).toBe(100);
+  });
+
+  it("doubles the HP given back by a flavour berry (Figuy)", () => {
+    const restored = (abilityId?: string) =>
+      hitHolder("tackle", HeldItemId.FigyBerry, abilityId, { currentHp: 90 }).events.flatMap(
+        (event) => (event.type === BattleEventType.HpRestored ? [event.amount] : []),
+      );
+    const [plain = 0] = restored();
+    expect(plain).toBeGreaterThan(0);
+    expect(restored("ripen")).toEqual([2 * plain]);
   });
 
   it("does nothing once suppressed", () => {

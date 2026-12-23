@@ -5,11 +5,10 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 
 /**
  * Garde-Talent (ability-shield): the holder's ability can't be replaced, suppressed or ignored. Works
- * under Maladresse (canon) and, unlike the canon, inside a Zone Magique: the places that ask (Brise
- * Moule, ability changes) have no board at hand.
+ * under Maladresse, not inside a Zone Magique (canon; `abilityShieldJammed`, set by the engine).
  */
 export function holdsAbilityShield(pokemon: PokemonInstance): boolean {
-  return pokemon.heldItemId === HeldItemId.AbilityShield;
+  return pokemon.heldItemId === HeldItemId.AbilityShield && pokemon.abilityShieldJammed !== true;
 }
 
 /** The shield speaks up in place of the change it stopped. */

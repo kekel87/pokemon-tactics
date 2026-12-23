@@ -115,6 +115,15 @@ it("leaves the ability kept by a Garde-Talent alone", () => {
   expect(play("skill-swap", {}, shielded)).toBe(-1);
 });
 
+it("keeps Cage Éclair off a Ground type", () => {
+  const ground = { typeOverride: [PokemonType.Ground] };
+  const holder = { ...ground, heldItemId: HeldItemId.RingTarget };
+
+  expect(score("thunder-wave", FOE_TILE, { foe: {} })).toBeGreaterThan(0);
+  expect(score("thunder-wave", FOE_TILE, { foe: ground })).toBeLessThanOrEqual(0);
+  expect(score("thunder-wave", FOE_TILE, { foe: holder })).toBeGreaterThan(0);
+});
+
 it("leaves Faux-Chage aside once a single HP is left", () => {
   expect(score("false-swipe", FOE_TILE, { foe: { currentHp: 2 } })).toBeGreaterThan(0);
   expect(score("false-swipe", FOE_TILE, { foe: { currentHp: 1 } })).toBeLessThanOrEqual(0);

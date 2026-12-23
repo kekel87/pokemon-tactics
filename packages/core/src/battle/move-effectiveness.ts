@@ -32,3 +32,18 @@ export function moveEffectiveness(
     losesTypeImmunities(state, defender),
   );
 }
+
+/** Cage Éclair on a Ground type: the one status move that the type chart stops. */
+export function isStatusMoveImmune(
+  state: BattleState,
+  typeChart: TypeChart,
+  move: MoveDefinition,
+  attackerAbilityId: string | undefined,
+  defender: PokemonInstance,
+  defenderTypes: PokemonType[],
+): boolean {
+  return (
+    move.respectsTypeImmunity === true &&
+    moveEffectiveness(state, typeChart, move, attackerAbilityId, defender, defenderTypes) === 0
+  );
+}
