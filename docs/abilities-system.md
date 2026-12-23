@@ -68,7 +68,7 @@ interface AbilityHandler {
   onDrainAttempt?: (ctx: DrainAttemptContext) => DrainRedirectResult;
 
   // Champ déclaratif plan 138 : bonus de vitesse CT quand statut majeur
-  // Miroir de weatherSpeedBoost. Câblé dans initiative-calculator.ts.
+  // Miroir de weatherSpeedBoost. Câblé dans BattleEngine.getEffectiveSpeed.
   statusSpeedBoost?: { multiplier: number };
 }
 ```
@@ -259,7 +259,7 @@ Soucigraine (`worry-seed`), Suc Digestif (`gastro-acid`), Imitation (`role-play`
 | `onAccuracyModify` | `accuracy-check.ts` (côté attaquant porteur) — **ajouté plan 138** pour Agitation (×0.8 phys). Câblé en parallèle du hook objet, multiplicatif |
 | `onEvasionModify` | `accuracy-check.ts` (côté défenseur porteur) — **ajouté plan 138** pour Pieds Confus + Peau Miracle. Miroir du hook objet |
 | `onDrainAttempt` | `handle-drain.ts` (côté défenseur drainé) — **ajouté plan 138** pour Suintement. Si `redirect=true`, l'attaquant subit les dégâts |
-| `statusSpeedBoost` | `initiative-calculator.ts` (champ déclaratif, miroir `weatherSpeedBoost`) — **ajouté plan 138** pour Pied Véloce (×1.5 si statut majeur, ignore malus paralysie) |
+| `statusSpeedBoost` | `BattleEngine.getEffectiveSpeed` (champ déclaratif, miroir `weatherSpeedBoost`) — **ajouté plan 138** pour Pied Véloce (×1.5 si statut majeur, ignore malus paralysie) |
 | `infiltratorBypass` | `substitute-system.ts` + `aura-system.ts` (flag `abilityId === "infiltrator"`) — **ajouté plan 138** : bypass Substitut, Mur Lumière, Protection, Voile Sacré, Brume |
 
 ## Sandbox
@@ -334,7 +334,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Envelocape (Overcoat)** (plan 138) | `onMoveImmunity` : bloque les moves avec flag `powder` (Poudre Dodo, Poudre Toxik, etc.). Immunité au chip sable/neige en fin de tour via `onEndTurn`. |
 | **Armurouillée (Weak Armor)** (plan 138) | `onAfterDamageReceived` : si move **physique** → Déf −1, Vitesse +2. Volontairement pénalisant défensivement, fort offensivement (gain CT). |
 | **Pieds Confus (Tangled Feet)** (plan 138) | `onEvasionModify` défenseur : ×0.5 précision entrante si le porteur est confus (`volatileStatuses` contient `Confusion`). Cumulatif avec stages d'évasion. |
-| **Pied Véloce (Quick Feet)** (plan 138) | Champ déclaratif `statusSpeedBoost: { multiplier: 1.5 }` : ×1.5 à l'initiative CT si statut majeur. Ignore le malus −50% de la paralysie (câblé dans `initiative-calculator.ts`). **Surveiller combo « statut auto-induit »** — décision #548. |
+| **Pied Véloce (Quick Feet)** (plan 138) | Champ déclaratif `statusSpeedBoost: { multiplier: 1.5 }` : Vitesse ×1.5 si statut majeur. Ignore le malus −50% de la paralysie (câblé dans `BattleEngine.getEffectiveSpeed`). **Surveiller combo « statut auto-induit »** — décision #548. |
 | **Anti-Bruit (Soundproof)** (plan 138) | `onMoveImmunity` : bloque les moves avec flag `sound` (Berceuse, Chant Canon, Dissonance Psy, Ronflement…). |
 | **Télécharge (Download)** (plan 138) | `onBattleStart` : compare Déf/DéfSpé de l'adversaire le plus proche — si Déf ≤ DéfSpé → +1 Atk, sinon → +1 AtqSpé. Pattern miroir `drought`/`onBattleStart`. |
 | **Peau Miracle (Wonder Skin)** (plan 138) | `onEvasionModify` défenseur : ×0.5 précision effective si le move est de catégorie Statut. Réduit à 50% la précision des moves de statut entrants. |
@@ -381,7 +381,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Motorisé (Motor Drive)** (plan 260) | Miroir d'Herbivore : toute capacité Électrik est sans effet sur le porteur et monte sa Vitesse d'un cran. |
 | **Mauvais Rêve (Bad Dreams)** (plan 260) | `onEndTurn` : à la fin du tour du porteur, chaque adversaire endormi à 2 cases ou moins perd 1/8 de ses PV max (Garde Magik protège). |
 | **Don Floral (Flower Gift)** (plan 260) | `flower-gift-system.ts`, après le jet comme Garde Amie : au soleil, le porteur et ses alliés à 2 cases ou moins font ×1,5 en physique et subissent ÷1,5 en spécial. Pas de forme Soleil. |
-| **Début Calme (Slow Start)** (plan 260) | Pendant les 5 premiers tours du porteur (`abilityTurnCounter`) : physique ×0,5 (`onDamageModify`) et Vitesse ×0,5 (`slowStartTurns`, calcul d'initiative). |
+| **Début Calme (Slow Start)** (plan 260) | Pendant les 5 premiers tours du porteur (`abilityTurnCounter`) : physique ×0,5 (`onDamageModify`) et Vitesse ×0,5 (`slowStartTurns`, `BattleEngine.getEffectiveSpeed`). |
 | **Multi-Type (Multitype)** (plan 260) | Le type du porteur suit sa Plaque. Imitation et Échange échouent dessus, dans les deux sens. |
 | **Ignifugé (Heatproof)** (plan 260) | Feu ×0,5 subi (`onDamageModify`) et brûlure à 1/32 au lieu de 1/16 (`halvesBurnDamage`). |
 | **Maladresse (Klutz)** (plan 260) | `isHeldItemSuppressed` vaut vrai pour le porteur : son objet ne fait rien, comme sous Zone Magique. |
@@ -449,7 +449,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source, dont les protections (Corps Sain, Brume, Talisman Sain) et réactions (Acharné) jouent ; jamais renvoyée deux fois. |
 | **Corps Condamné (Perish Body)** (plan 264) | Un coup de contact pose une aura Requiem de rayon 1 et 3 tours sur le porteur : l'attaquant tombe avec lui s'il ne s'éloigne pas. |
 | **Boost Acier (Steely Spirit)** (plan 264) | Capacités Acier du porteur et de ses alliés à 2 cases ou moins ×1,5 (`ally-move-boost`). |
-| **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse donne ×1,5 de gain de CT (plan 317). |
+| **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse donne Vitesse ×1,5 avant la courbe de CT (plan 317). |
 | **Bois, Urne, Épée et Perles du Fléau (Ruin)** (plan 265) | Atq., Atq. Spé., Déf. ou Déf. Spé. ×0,75 pour tous les autres Pokémon à 2 cases ou moins, alliés compris (`ruin-system`). |
 | **Chaîne Toxique (Toxic Chain)** (plan 265) | Tout coup empoisonne gravement 3 fois sur 10, à travers les protections habituelles des statuts (`inflict-ability-status`, voie commune des statuts posés par un talent). |
 | **Sel Purificateur, Thermodynamique (Purifying Salt, Thermal Exchange)** (plan 265) | Aucune altération et Spectre subi ×0,5 ; jamais brûlé, Atq. +1 touché par du Feu. |
@@ -480,7 +480,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Rage Poison (Toxic Boost)** (plan 257, lot D) | `onDamageModify` ×1,5 sur les capacités physiques si empoisonné. |
 | **Simple** (plan 257, lot D) | Champ `doublesStatChanges`, lu par `handleStatChange` (même limites que Contestation : pas Intimidation ni les écritures directes). |
 | **Solide Roc (Solid Rock)** (plan 257, lot D) | Même effet que Filtre. |
-| **Surf Caudal (Surge Surfer)** (plan 314) | Champ `terrainSpeedBoost`, lu par `getCtGainForPokemon` : gain de CT doublé sur une case de Champ Électrifié. |
+| **Surf Caudal (Surge Surfer)** (plan 314) | Champ `terrainSpeedBoost`, lu par `getEffectiveSpeed` : Vitesse doublée sur une case de Champ Électrifié. |
 | **Osmose (Power of Alchemy)** (plan 314) | `inheritTalent` (`inherited-talent.ts`) : prend le talent d'un allié K.O. à 2 cases, sauf la liste `noreceiver` des jeux ; une aura reçue agit aussitôt. |
 | **Voile Pastel (Pastel Veil)** (plan 314) | `STATUS_VEILS` (`veil-system.ts`) : pas de poison à 2 cases, guérison par `onAuraCheck`. |
 | **Breuvage Suspect (Curious Medicine)** (plan 314) | `onBattleStart` : efface les crans des alliés à 2 cases. |

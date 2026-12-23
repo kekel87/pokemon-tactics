@@ -10,7 +10,6 @@ import { Weather } from "../enums/weather";
 import { buildMoveTestEngine, damageTo, endTurnUntilActor, MockPokemon } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { getEffectiveInitiative } from "./initiative-calculator";
 
 function build(
   playerOverrides: Partial<PokemonInstance>,
@@ -215,13 +214,13 @@ describe("Début Calme (slow-start)", () => {
 
   it("halves Speed, then wakes up after five of the holder's turns", () => {
     const { engine, state } = build({ moveIds: ["tackle"], abilityId: "slow-start" }, {});
-    const registry = loadData().abilityRegistry;
     const holder = state.pokemon.get("player");
     if (!holder) {
       throw new Error("missing holder");
     }
 
-    expect(getEffectiveInitiative(holder, state, registry)).toBe(50);
+    const ownSpeed = holder.baseStats.speed;
+    expect(engine.getEffectiveSpeed(holder.id)).toBe(Math.floor(ownSpeed / 2));
 
     let woke = false;
     for (let turn = 0; turn < 5; turn++) {
@@ -231,7 +230,7 @@ describe("Début Calme (slow-start)", () => {
 
     expect(woke).toBe(true);
     expect(holder.abilityTurnCounter).toBe(5);
-    expect(getEffectiveInitiative(holder, state, registry)).toBe(100);
+    expect(engine.getEffectiveSpeed(holder.id)).toBe(ownSpeed);
   });
 });
 

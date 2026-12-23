@@ -447,7 +447,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 | Statut | Effet | Durée |
 |--------|-------|-------|
 | Brûlure | Dégâts 1/16 HP max/tour + -50% Attaque phys | Permanent |
-| Paralysie | -50% initiative + **12.5% proc** bloque Move et Dash | Permanent |
+| Paralysie | Vitesse ×0,5 avant la courbe de CT (11 à 13 % de tours en moins) + **12.5% proc** bloque Move et Dash | Permanent |
 | Poison | Dégâts 1/8 HP max/tour | Permanent |
 | **Poison grave** | Dégâts croissants : `toxicCounter/16` HP max/tour (1/16→15/16, cap 15) | Permanent |
 | Gel | Ne peut pas agir, sauf avec une attaque qui le dégèle (Roue de Feu, Feu Sacré, Boutefeu, Ébullition…) : il garde alors son tour, sans se déplacer, et dégèle en la lançant ; **25% chance de dégel/tour**, **max 3 tours** ; une attaque Feu qui le blesse, Ébullition ou Sable Ardent le dégèle | 1-3 tours |
@@ -886,7 +886,7 @@ La météo est un état global du combat (`BattleState.weather`) affectant dég�
 | Météo | ID | Setter moves | Durée (base / rocher) | Effets |
 |-------|----|-------------|--------------------------|--------|
 | **Soleil** | `Sun` | sunny-day | 5 / 8 tours | Feu ×1.5, Eau ×0.5, Gel bloqué, Synthèse soigne 2/3 HP, Solar-Beam skip charge, Thunder/Hurricane précision 50%, Chlorophylle ×2 vitesse |
-| **Pluie** | `Rain` | rain-dance | 5 / 8 tours | Eau ×1.5, Feu ×0.5, Thunder/Hurricane précision 100%, Blizzard précision normale, Nage Rapide ×2 vitesse |
+| **Pluie** | `Rain` | rain-dance | 5 / 8 tours | Eau ×1.5, Feu ×0.5, Thunder/Hurricane précision 100%, Blizzard précision normale, Glissade ×2 vitesse |
 | **Tempête de Sable** | `Sandstorm` | sandstorm | 5 / 8 tours | Roche +50% DéfSpé, dégâts 1/16 HP/tour (sauf Rock/Ground/Steel), Solar-Beam BP ÷2, Blizzard précision normale, Voile Sable +20% esquive |
 | **Neige** | `Snow` | snowscape | 5 / 8 tours | Glace +50% Déf, Blizzard précision 100%, Solar-Beam BP ÷2 |
 
@@ -973,8 +973,8 @@ Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)*
 
 | Talent | Déclencheur | Effet |
 |--------|-------------|-------|
-| **Chlorophylle** | Tour start sous Soleil | ×2 CT gain (double vitesse), `AbilityActivated` émis |
-| **Nage Rapide** | Tour start sous Pluie | ×2 CT gain, `AbilityActivated` émis |
+| **Chlorophylle** | Tour start sous Soleil | Vitesse ×2 avant la courbe de CT (`BattleEngine.getEffectiveSpeed`), soit 10 à 14 % de tours en plus ; `AbilityActivated` émis |
+| **Glissade** | Tour start sous Pluie | Comme Chlorophylle, sous la pluie |
 | **Voile Sable** | Tour start sous Sable | ×0.8 accuracy des moves ennemis (équivalent +20% esquive), `AbilityActivated` émis |
 | **Ciel Gris** | Passif | `effectiveWeather` retourne None si porteur actif |
 

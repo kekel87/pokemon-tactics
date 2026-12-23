@@ -37,7 +37,7 @@ describe("Moteur à Hadrons (hadron-engine)", () => {
 describe("Paléosynthèse, Charge Quantique: a Speed peak", () => {
   const FAST = { attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 200, hp: 100 };
 
-  it("gains half as much CT again", () => {
+  it("plays more often", () => {
     const rank = (caster: Partial<PokemonInstance>) => {
       const { engine } = setupMove("tackle", {
         caster: {
@@ -48,7 +48,7 @@ describe("Paléosynthèse, Charge Quantique: a Speed peak", () => {
         },
         foe: { baseStats: FAST, combatStats: FAST },
       });
-      return engine.predictCtTimeline(20).filter(({ pokemonId }) => pokemonId === "caster").length;
+      return engine.predictCtTimeline(100).filter(({ pokemonId }) => pokemonId === "caster").length;
     };
     expect(rank({ abilityId: "protosynthesis" })).toBeGreaterThan(rank({}));
     expect(rank({ abilityId: "quark-drive" })).toBeGreaterThan(rank({}));
