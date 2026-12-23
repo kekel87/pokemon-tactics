@@ -13,6 +13,7 @@ import {
   type MoveDefinition,
   Nature,
   type PokemonInstance,
+  PokemonType,
   type Position,
   TargetingKind,
   Weather,
@@ -2390,6 +2391,37 @@ describe("BattleOrchestrator — pose au sol sous Zone Magique (plan 249)", () =
     const grounded = await playGrounding({ floats: false, airborneAfterPost: false });
 
     expect(grounded).toEqual([]);
+  });
+});
+
+describe("BattleOrchestrator — le menu montre le type que la capacité prendra", () => {
+  it("shows Taurogne as Fire for the Blaze Breed", () => {
+    const ragingBull = {
+      id: "raging-bull",
+      type: PokemonType.Normal,
+      pp: 10,
+      targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const { engine: realEngine } = buildMoveTestEngine([
+      {
+        ...MockPokemon.base,
+        id: ACTIVE_ID,
+        definitionId: "tauros-paldea-blaze",
+        moveIds: ["raging-bull"],
+      },
+    ]);
+    const harness = setup([], ragingBull, {
+      engineOverrides: { getEffectiveMove: realEngine.getEffectiveMove.bind(realEngine) },
+    });
+    const active = harness.state.pokemon.get(ACTIVE_ID);
+    if (active) {
+      active.moveIds = ["raging-bull"];
+    }
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+
+    expect(harness.lastSubmenu().moves[0]?.definition.type).toBe(PokemonType.Fire);
   });
 });
 
