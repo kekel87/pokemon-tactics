@@ -1721,6 +1721,7 @@
     "espurr",
     "bergmite",
     "avalugg",
+    "rockruff",
     "rockruff-dusk",
     "mudbray",
     "mudsdale",
@@ -3008,6 +3009,7 @@
     "hoopa-unbound"
   ],
   "battle-bond": [
+    "greninja",
     "greninja-bond",
     "greninja-ash"
   ],
@@ -3093,6 +3095,8 @@
     "zygarde-mega"
   ],
   "power-construct": [
+    "zygarde",
+    "zygarde-10",
     "zygarde-complete"
   ],
   "long-reach": [
