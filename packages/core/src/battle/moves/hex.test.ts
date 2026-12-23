@@ -46,5 +46,6 @@ describe("hex", () => {
     );
     expect(onStatus).toBeGreaterThanOrEqual(base * 1.8);
     expect(onStatus).toBeLessThanOrEqual(base * 2.2);
+    expect(damageTo(fire(2, { abilityId: "comatose" }).events, "defender")).toBe(onStatus);
   });
 });

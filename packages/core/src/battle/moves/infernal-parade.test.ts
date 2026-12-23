@@ -19,6 +19,13 @@ describe("Cortège Funèbre (infernal-parade)", () => {
     expect(doubled / usual).toBeCloseTo(2, 0);
   });
 
+  it("takes Hypersommeil for a sleeper", () => {
+    const drowsing = playMove("infernal-parade", { foe: { abilityId: "comatose" } });
+    expect(foreseenDamage(drowsing)).toBe(
+      foreseenDamage(playMove("infernal-parade", { foe: asleep })),
+    );
+  });
+
   it("burns three times out of ten", () => {
     expect(playMove("infernal-parade").foe.statusEffects).toEqual([]);
     vi.spyOn(Math, "random").mockReturnValue(0.29);

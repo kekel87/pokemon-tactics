@@ -6,6 +6,7 @@ import { StatusType } from "../enums/status-type";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { effectiveAbilityId } from "./effective-ability";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveWeight } from "./effective-weight";
 import { happenedSinceLastAction } from "./happened-since-last-action";
@@ -199,7 +200,11 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   ],
   [
     DynamicPowerKind.TargetStatusDouble,
-    ({ move, target }) => (hasMajorStatus(target) ? move.power * 2 : move.power),
+    ({ move, target }) =>
+      // Hypersommeil counts as a status.
+      hasMajorStatus(target) || effectiveAbilityId(target) === "comatose"
+        ? move.power * 2
+        : move.power,
   ],
   [
     DynamicPowerKind.TargetAsleepDouble,
