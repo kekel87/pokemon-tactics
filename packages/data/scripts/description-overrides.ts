@@ -75,9 +75,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Inmune a Trampa Arena. Sin otro efecto en este juego.",
   },
   pickup: {
-    en: "No effect in this game.",
-    fr: "Sans effet dans ce jeu.",
-    es: "Sin efecto en este juego.",
+    en: "If it ends its turn without an item, the holder picks up the one an adjacent Pokémon has just used.",
+    fr: "S'il finit son tour sans objet, le porteur ramasse celui qu'un Pokémon adjacent vient d'utiliser.",
+    es: "Si termina su turno sin objeto, el portador recoge el que acaba de usar un Pokémon adyacente.",
   },
   // No priority on the grid (plan 256): the boost becomes a cheaper turn.
   prankster: {
@@ -247,9 +247,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
   },
   // Handing an item to an ally is not modelled yet (plan 262).
   symbiosis: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Hands its held item to an ally within 2 tiles that has just used its own.",
+    fr: "Donne son objet à un allié à 2 cases ou moins qui vient d'utiliser le sien.",
+    es: "Entrega su objeto a un aliado a 2 casillas o menos que acaba de usar el suyo.",
   },
   // Plan 263: grid readings of Gen 7 abilities, and the ones with no effect yet.
   battery: {
@@ -474,6 +474,16 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "When the holder withdraws or returns to its starting zone, it copies the stat changes of its nearest ally within 2 tiles.",
     fr: "Quand le porteur se replie ou revient sur sa zone de placement, il copie les changements de stats de son allié le plus proche, à 2 cases ou moins.",
     es: "Cuando el portador se retira o vuelve a su zona inicial, copia los cambios de características de su aliado más cercano, a 2 casillas o menos.",
+  },
+  "cud-chew": {
+    en: "Eats its Berry a second time at the end of its next turn.",
+    fr: "Mange sa baie une seconde fois à la fin de son tour suivant.",
+    es: "Se come su baya una segunda vez al final de su siguiente turno.",
+  },
+  opportunist: {
+    en: "Copies the stat boosts of enemies within 3 tiles.",
+    fr: "Copie les hausses de stats des adversaires à 3 cases ou moins.",
+    es: "Copia las subidas de características de los rivales a 3 casillas o menos.",
   },
 };
 

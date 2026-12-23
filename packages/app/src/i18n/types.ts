@@ -1207,6 +1207,7 @@ export interface Translations {
   "battleLog.itemFlung": string;
   "battleLog.itemKnockedOff": string;
   "battleLog.itemMoveFailed": string;
+  "battleLog.itemPassedOn": string;
   "battleLog.itemRecycled": string;
   "battleLog.itemStolen": string;
   "battleLog.itemsSwapped": string;

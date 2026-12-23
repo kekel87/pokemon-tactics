@@ -8,6 +8,20 @@ import { restoreHp } from "./restore-hp";
 const CHEEK_POUCH_HEAL_FRACTION = 1 / 3;
 
 /**
+ * Picore / Piqûre report the victim's berry as consumed, then the thief eating it: only the eater
+ * counts.
+ */
+export function isBerryEatenByAnother(events: readonly BattleEvent[], index: number): boolean {
+  const event = events[index];
+  const next = events[index + 1];
+  return (
+    event?.type === BattleEventType.HeldItemConsumed &&
+    next?.type === BattleEventType.BerryEaten &&
+    next.itemId === event.itemId
+  );
+}
+
+/**
  * Bajoues (cheek-pouch): each berry the holder eats also heals 1/3 of its max HP, on the spot. Berries
  * are eaten from many handlers, so this reads the events of the step just resolved (its own berry
  * consumed, or one fed or thrown to it) and returns the heals to append, once per berry. `mons` are
@@ -20,18 +34,11 @@ export function cheekPouchHeals(
 ): BattleEvent[] {
   const heals: BattleEvent[] = [];
   for (const [index, event] of events.entries()) {
-    const next = events[index + 1];
-    // Picore / Piqûre report the victim's berry as consumed, then the thief eating it: only the
-    // eater counts.
-    const eatenByAnother =
-      event.type === BattleEventType.HeldItemConsumed &&
-      next?.type === BattleEventType.BerryEaten &&
-      next.itemId === event.itemId;
     const eaterId =
       event.type === BattleEventType.BerryEaten
         ? event.eaterId
         : event.type === BattleEventType.HeldItemConsumed &&
-            !eatenByAnother &&
+            !isBerryEatenByAnother(events, index) &&
             itemRegistry?.get(event.itemId)?.isBerry === true
           ? event.pokemonId
           : undefined;
