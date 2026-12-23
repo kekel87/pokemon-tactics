@@ -1,13 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { Direction } from "../enums/direction";
+import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
-import { damageTo, endTurnsUntil, FOE_TILE, playMove, setupMove } from "../testing";
+import { StatusType } from "../enums/status-type";
+import {
+  endTurnsUntil,
+  foreseenDamage,
+  MockPokemon,
+  playMove,
+  selectableMoves,
+  setupMove,
+} from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { postEntryHazard } from "./entry-hazard-system";
 import { postFieldTerrain } from "./field-terrain-system";
 
 beforeEach(() => {
@@ -65,20 +76,8 @@ describe("Mèche Rebelle (tangling-hair)", () => {
 });
 
 describe("Peau Électrique (galvanize)", () => {
-  function strike(moveId: string, foe: Partial<PokemonInstance>) {
-    const { engine } = setupMove(moveId, { caster: { abilityId: "galvanize" }, foe });
-    const foreseen = engine.estimateDamage("caster", moveId, "foe", FOE_TILE);
-    const { events } = engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseMove,
-      pokemonId: "caster",
-      moveId,
-      targetPosition: FOE_TILE,
-    });
-    const dealt = damageTo(events, "foe");
-    expect(dealt).toBeGreaterThanOrEqual(foreseen?.min ?? Number.POSITIVE_INFINITY);
-    expect(dealt).toBeLessThanOrEqual(foreseen?.max ?? 0);
-    return dealt;
-  }
+  const strike = (moveId: string, foe: Partial<PokemonInstance>) =>
+    foreseenDamage(playMove(moveId, { caster: { abilityId: "galvanize" }, foe }));
 
   it("electrifies Normal moves, as foreseen", () => {
     expect(strike("tackle", { typeOverride: [PokemonType.Ghost] })).toBeGreaterThan(0);
@@ -125,5 +124,132 @@ describe("Osmose (power-of-alchemy)", () => {
     for (const abilityId of ["wonder-guard", "trace", "power-of-alchemy"]) {
       expect(fellTeammate({ abilityId }).holder.abilityIdOverride).toBeUndefined();
     }
+  });
+});
+
+describe("Voile Pastel (pastel-veil)", () => {
+  const poisoned = { statusEffects: [{ type: StatusType.Poisoned, remainingTurns: null }] };
+  const veiled = { playerId: PlayerId.Player2, position: { x: 4, y: 2 }, abilityId: "pastel-veil" };
+
+  it("keeps poison off its holder and the allies within two tiles", () => {
+    expect(playMove("toxic", { foe: { abilityId: "pastel-veil" } }).foe.statusEffects).toEqual([]);
+    const { foe, events } = playMove("toxic", { ally: veiled });
+    expect(foe.statusEffects).toEqual([]);
+    expect(activationsOf(events, "pastel-veil")).toHaveLength(1);
+  });
+
+  it("covers nobody further away, nor the other camp, nor against Brise Moule", () => {
+    const far = playMove("toxic", { ally: { ...veiled, position: { x: 5, y: 3 } } });
+    expect(far.foe.statusEffects).toHaveLength(1);
+    const across = playMove("toxic", { caster: { abilityId: "pastel-veil" } });
+    expect(across.foe.statusEffects).toHaveLength(1);
+    const pierced = playMove("toxic", {
+      caster: { abilityId: "mold-breaker" },
+      foe: { abilityId: "pastel-veil" },
+    });
+    expect(pierced.events).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.StatusApplied }),
+    );
+  });
+
+  it("cures the poison already there at the start of the battle", () => {
+    const { state } = setupMove("splash", {
+      caster: { abilityId: "pastel-veil", ...poisoned },
+      ally: poisoned,
+      foe: poisoned,
+    });
+    expect(state.pokemon.get("caster")?.statusEffects).toEqual([]);
+    expect(state.pokemon.get("ally")?.statusEffects).toEqual([]);
+    expect(state.pokemon.get("foe")?.statusEffects).toHaveLength(1);
+  });
+
+  it("leaves other statuses alone", () => {
+    const { foe } = playMove("thunder-wave", { foe: { abilityId: "pastel-veil" } });
+    expect(foe.statusEffects[0]?.type).toBe(StatusType.Paralyzed);
+  });
+
+  it("holds on Pics Toxik, like Vaccin", () => {
+    const stepOnSpikes = (abilityId: string) => {
+      const { engine, state } = setupMove("splash", { caster: { abilityId } });
+      postEntryHazard(state, EntryHazardKind.ToxicSpikes, { x: 2, y: 1 });
+      const result = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.Move,
+        pokemonId: "caster",
+        path: [{ x: 2, y: 1 }],
+      });
+      expect(result.success).toBe(true);
+      return state.pokemon.get("caster")?.statusEffects.length;
+    };
+    expect(stepOnSpikes("run-away")).toBe(1);
+    expect(stepOnSpikes("pastel-veil")).toBe(0);
+    expect(stepOnSpikes("immunity")).toBe(0);
+  });
+});
+
+describe("Tir Vif (quick-draw)", () => {
+  /** The CT the holder has left over its foe once its turn is paid. */
+  function turnWith(moveId: string, roll: number) {
+    const battle = playMove(moveId, { caster: { abilityId: "quick-draw" } });
+    vi.spyOn(Math, "random").mockReturnValue(roll);
+    const { events } = battle.engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.EndTurn,
+      pokemonId: "caster",
+      direction: Direction.East,
+    });
+    const snapshot = battle.state.ctSnapshot ?? {};
+    return {
+      gap: (snapshot.caster ?? 0) - (snapshot.foe ?? 0),
+      announced: activationsOf(events, "quick-draw").length,
+    };
+  }
+
+  it("halves the cost of a turn of attack three times out of ten", () => {
+    const lucky = turnWith("tackle", 0.29);
+    const unlucky = turnWith("tackle", 0.31);
+    expect(lucky.gap).toBeGreaterThan(unlucky.gap);
+    expect([lucky.announced, unlucky.announced]).toEqual([1, 0]);
+  });
+
+  it("never draws for a status move", () => {
+    expect(turnWith("growl", 0).announced).toBe(0);
+  });
+});
+
+describe("Breuvage Suspect (curious-medicine)", () => {
+  it("clears the stat stages of the allies around as the battle starts, and only theirs", () => {
+    const raised = () => ({
+      statStages: { ...MockPokemon.base.statStages, [StatName.Attack]: 2 },
+    });
+    const { engine, state } = setupMove("splash", {
+      caster: { abilityId: "curious-medicine", ...raised() },
+      ally: raised(),
+      foe: raised(),
+    });
+    const attackOf = (id: string) => state.pokemon.get(id)?.statStages[StatName.Attack];
+    expect([attackOf("caster"), attackOf("ally"), attackOf("foe")]).toEqual([2, 0, 2]);
+    expect(activationsOf(engine.consumeStartupEvents(), "curious-medicine")).toHaveLength(1);
+  });
+
+  it("says nothing when there is nothing to clear", () => {
+    const { engine } = setupMove("splash", { caster: { abilityId: "curious-medicine" }, ally: {} });
+    expect(activationsOf(engine.consumeStartupEvents(), "curious-medicine")).toHaveLength(0);
+  });
+});
+
+describe("Entêtement (gorilla-tactics)", () => {
+  const stubborn = { abilityId: "gorilla-tactics", moveIds: ["tackle", "ember"] };
+
+  it("strikes half as hard again at physical moves only, as foreseen", () => {
+    const gain = (moveId: string) =>
+      foreseenDamage(playMove(moveId, { caster: stubborn })) /
+      foreseenDamage(playMove(moveId, { caster: { ...stubborn, abilityId: "run-away" } }));
+    expect(gain("tackle")).toBeCloseTo(1.5, 0);
+    expect(gain("ember")).toBe(1);
+  });
+
+  it("leaves only the first move used", () => {
+    const battle = playMove("tackle", { caster: stubborn });
+    endTurnsUntil(battle, "caster");
+    expect(selectableMoves(battle)).toEqual(new Set(["tackle"]));
   });
 });

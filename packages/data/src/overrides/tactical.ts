@@ -58,6 +58,7 @@ export interface TacticalOverride {
   dynamicPower?: DynamicPowerSpec;
   ignoresBurnAttackDrop?: boolean;
   hitsPhysicalDefense?: boolean;
+  picksBestCategory?: boolean;
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
   secondType?: PokemonType;
   hitsAirborne?: boolean;
@@ -5246,5 +5247,52 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         chance: 20,
       },
     ],
+  },
+  "shell-side-arm": {
+    // Kokiyarme : physique au contact ou spéciale, selon ce qui blesse le plus la cible.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Poisoned, chance: 20 },
+    ],
+    picksBestCategory: true,
+  },
+  "strange-steam": {
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 20 },
+    ],
+  },
+  "freezing-glare": {
+    targeting: { kind: TargetingKind.Line, length: 4 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Frozen, chance: 10 },
+    ],
+  },
+  "thunderous-kick": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  "fiery-wrath": {
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 20 },
+    ],
+  },
+  "eerie-spell": {
+    // Sort Sinistre : les PP perdus deviennent la taxe de CT de Dépit.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.SpiteCtTax }],
   },
 };

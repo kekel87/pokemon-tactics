@@ -104,6 +104,8 @@ export interface MoveDefinition {
   attackStatSource?: AttackStatSource;
   /** Special move that hits the target's physical Defense instead of Sp. Def (psyshock, psystrike). */
   hitsPhysicalDefense?: boolean;
+  /** Physical with contact when that hurts the target more, special otherwise (Kokiyarme). */
+  picksBestCategory?: boolean;
   /** Force a type-effectiveness multiplier against one type (freeze-dry: x2 vs Water). */
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
   /** Flying Press: the matchup of this type multiplies that of the move's own; the STAB does not see it. */

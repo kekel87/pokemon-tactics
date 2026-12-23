@@ -828,6 +828,7 @@ export interface Translations {
   "moveTooltip.tag.statSourceDefense": string;
   "moveTooltip.tag.statSourceTargetAttack": string;
   "moveTooltip.tag.hitsPhysicalDefense": string;
+  "moveTooltip.tag.picksBestCategory": string;
   "moveTooltip.tag.typeEffectivenessOverride": string;
   "moveCategory.physical": string;
   "moveCategory.special": string;

@@ -834,6 +834,7 @@ const es: Translations = {
   "moveTooltip.tag.statSourceDefense": "🛡️ Daño basado en la Defensa",
   "moveTooltip.tag.statSourceTargetAttack": "🔄 Daño basado en el Ataque del objetivo",
   "moveTooltip.tag.hitsPhysicalDefense": "🛡️ Usa la Defensa física",
+  "moveTooltip.tag.picksBestCategory": "⚔️ Físico, con contacto, si el objetivo lo resiste menos",
   "moveTooltip.tag.typeEffectivenessOverride": "×{multiplier} contra tipos {type}",
   "moveCategory.physical": "Físico",
   "moveCategory.special": "Especial",

@@ -111,6 +111,7 @@ export function loadData(): GameData {
       ...(merged.ignoresBurnAttackDrop ? { ignoresBurnAttackDrop: true } : {}),
       ...(merged.attackStatSource ? { attackStatSource: merged.attackStatSource } : {}),
       ...(merged.hitsPhysicalDefense ? { hitsPhysicalDefense: true } : {}),
+      ...(merged.picksBestCategory ? { picksBestCategory: true } : {}),
       ...(merged.typeEffectivenessOverride
         ? { typeEffectivenessOverride: merged.typeEffectivenessOverride }
         : {}),

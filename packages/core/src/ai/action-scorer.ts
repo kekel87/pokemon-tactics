@@ -3724,7 +3724,7 @@ function contactRecoilShare(
   engine: BattleEngine,
   capabilities: AiProfile["capabilities"],
 ): number {
-  if (!engine.suffersContactRetaliation(attacker.id, move.id)) {
+  if (!engine.suffersContactRetaliation(attacker.id, move.id, target)) {
     return 0;
   }
   const sharePerHit =

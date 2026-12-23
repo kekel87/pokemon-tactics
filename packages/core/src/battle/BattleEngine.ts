@@ -68,6 +68,7 @@ import { applyImpactDamage } from "./apply-impact-damage";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import { beatUpPowers } from "./beat-up-powers";
 import { areBerriesSuppressed } from "./berry-suppression";
+import { withBestCategory } from "./best-category";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
@@ -540,7 +541,7 @@ export class BattleEngine {
         : { ...currentAttacker, position: attackerPosition },
       rawMove,
     );
-    const effectiveMove = this.resolveEffectiveMove(thawed, rawMove);
+    const effectiveMove = this.resolveMoveAgainst(thawed, rawMove, defender);
     const attacker = this.asItWillStrike(thawed, effectiveMove);
     // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
     if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
@@ -736,7 +737,7 @@ export class BattleEngine {
     if (!attacker || !defender || !rawMove) {
       return null;
     }
-    const move = this.resolveEffectiveMove(attacker, rawMove);
+    const move = this.resolveMoveAgainst(attacker, rawMove, defender);
     const damage = this.estimateDamage(attackerId, moveId, defenderId, targetPosition);
     // Zone Magique: a holder inside the zone has its crit-stage item (Lentilscope, Croc Rasoir…)
     // suppressed, exactly as the damage path does.
@@ -1658,17 +1659,18 @@ export class BattleEngine {
     const position =
       move.targeting.kind === TargetingKind.Dash ? target.position : attacker.position;
     const striker = { ...attacker, position };
-    return checkDefense(striker, target, move, damage, target.position).reflectDamage;
+    const struck = withBestCategory(move, attacker, target, this.state);
+    return checkDefense(striker, target, struck, damage, target.position).reflectDamage;
   }
 
   /** True if touching a target exposes the attacker to Peau Dure, Casque Brut and the like. */
-  suffersContactRetaliation(attackerId: string, moveId: string): boolean {
+  suffersContactRetaliation(attackerId: string, moveId: string, target: PokemonInstance): boolean {
     const attacker = this.state.pokemon.get(attackerId);
     const rawMove = this.moveRegistry.get(moveId);
     if (!attacker || !rawMove) {
       return false;
     }
-    const move = this.resolveEffectiveMove(attacker, rawMove);
+    const move = this.resolveMoveAgainst(attacker, rawMove, target);
     return (
       move.flags?.contact === true &&
       !this.mutesContact(attacker, move) &&
@@ -1693,7 +1695,8 @@ export class BattleEngine {
    * True if hitting `target` may boost it or give the attacker a status: Cœur Noble, Corps Ardent, a mon
    * in Frénésie. Tried out on copies: hide from `target` what the asker isn't supposed to know.
    */
-  provokes(attacker: PokemonInstance, target: PokemonInstance, move: MoveDefinition): boolean {
+  provokes(attacker: PokemonInstance, target: PokemonInstance, rawMove: MoveDefinition): boolean {
+    const move = withBestCategory(rawMove, attacker, target, this.state);
     if (target.volatileStatuses.some(({ type }) => type === StatusType.Raging)) {
       return true;
     }
@@ -2077,6 +2080,18 @@ export class BattleEngine {
       return { ...retargeted, type };
     }
     return this.withAbilityType(pokemon, retargeted);
+  }
+
+  /** The move as it strikes `target`: Kokiyarme only knows there whether it is physical or special. */
+  private resolveMoveAgainst(
+    pokemon: PokemonInstance,
+    move: MoveDefinition,
+    target: PokemonInstance | undefined,
+  ): MoveDefinition {
+    const resolved = this.resolveEffectiveMove(pokemon, move);
+    return target === undefined
+      ? resolved
+      : withBestCategory(resolved, pokemon, target, this.state);
   }
 
   /**
@@ -3185,7 +3200,9 @@ export class BattleEngine {
 
     // B4 morphs (Nature Power full swap, Expanding Force targeting override, Grassy Glide range)
     // resolved from the caster's current tile. PP is still spent on the original move id.
-    const resolvedMove = this.resolveEffectiveMove(pokemon, move);
+    const aimedId = this.grid.getOccupant(targetPosition);
+    const aimed = aimedId === null ? undefined : this.state.pokemon.get(aimedId);
+    const resolvedMove = this.resolveMoveAgainst(pokemon, move, aimed);
     const effectiveMove =
       dashReach !== undefined && resolvedMove.targeting.kind === TargetingKind.Dash
         ? { ...resolvedMove, targeting: { ...resolvedMove.targeting, maxDistance: dashReach } }
@@ -4454,6 +4471,14 @@ export class BattleEngine {
           return;
         }
         if (pokemon.statusEffects.some((s) => isMajorStatus(s.type))) {
+          return;
+        }
+        const abilityBlock = this.abilityBlockOf(pokemon, status);
+        if (abilityBlock.blocked) {
+          for (const event of abilityBlock.events) {
+            this.emit(event);
+            events.push(event);
+          }
           return;
         }
         pokemon.statusEffects.push({ type: status, remainingTurns: null });
@@ -6136,6 +6161,20 @@ export class BattleEngine {
     }
   }
 
+  /** Tir Vif (quick-draw): Vive Griffe as a talent, drawn only on a turn that ended on an attack. */
+  private drawsQuickly(pokemon: PokemonInstance): boolean {
+    const chance = this.abilityRegistry?.getForPokemon(pokemon)?.attackCtHalveChance;
+    const { hasActed, lastMoveId } = this.turnState;
+    const move = hasActed && lastMoveId ? this.moveRegistry.get(lastMoveId) : undefined;
+    return (
+      chance !== undefined &&
+      pokemon.currentHp > 0 &&
+      move !== undefined &&
+      move.category !== Category.Status &&
+      this.random() < chance
+    );
+  }
+
   /** Charge the acting mon's CT for the action it just completed (move / move-only / wait). */
   private payCtActionCost(pokemonId: string, events: BattleEvent[]): void {
     const moveCost = this.computeCurrentMoveCost();
@@ -6186,6 +6225,11 @@ export class BattleEngine {
         itemId: item.id,
         targetIds: [pokemon.id],
       };
+      this.emit(activated);
+      events.push(activated);
+    } else if (pokemon !== undefined && this.drawsQuickly(pokemon)) {
+      actionCost = Math.floor(actionCost / 2);
+      const activated = abilityActivatedOn(pokemon, pokemon, "quick-draw");
       this.emit(activated);
       events.push(activated);
     }
@@ -6333,7 +6377,8 @@ export class BattleEngine {
       return;
     }
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
-    if (item?.onMoveLock?.()) {
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    if (item?.onMoveLock?.() || ability?.locksMove === true) {
       pokemon.lockedMoveId = moveId;
     }
   }

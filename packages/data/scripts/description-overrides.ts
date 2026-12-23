@@ -203,6 +203,21 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Quand un allié à 2 cases ou moins tombe K.O., le porteur prend son talent.",
     es: "Cuando un aliado a 2 casillas o menos se debilita, el portador adopta su habilidad.",
   },
+  "pastel-veil": {
+    en: "The holder and its allies within 2 tiles can't be poisoned, and are cured of poison.",
+    fr: "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas être empoisonnés, et guérissent du poison.",
+    es: "El portador y sus aliados a 2 casillas o menos no pueden ser envenenados, y se curan del veneno.",
+  },
+  "quick-draw": {
+    en: "When the holder ends a turn in which it attacked, 30% chance that the CT cost of that turn is halved.",
+    fr: "Quand le porteur finit un tour où il a attaqué, 30 % de chances que le coût en CT de ce tour soit divisé par deux.",
+    es: "Cuando el portador termina un turno en el que ha atacado, 30 % de probabilidad de que el coste en CT de ese turno se reduzca a la mitad.",
+  },
+  "curious-medicine": {
+    en: "At the start of battle, the stat changes of the allies within 2 tiles are removed.",
+    fr: "Au début du combat, annule les changements de statistiques des alliés à 2 cases ou moins.",
+    es: "Al empezar el combate, anula los cambios de características de los aliados a 2 casillas o menos.",
+  },
   // The Blade form is not in the game yet (plan 262).
   "stance-change": {
     en: "No effect for now: Aegislash's Blade Forme is not in the game yet.",

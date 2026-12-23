@@ -283,6 +283,10 @@ export interface AbilityHandler {
   convertsSoundMovesTo?: PokemonType;
   /** The holder's moves never trigger the target's contact reactions (Longue Portée). Read by `handle-damage`. */
   movesAvoidContact?: boolean;
+  /** The first move the holder uses is the only one left to it, as with a Choice item (Entêtement). */
+  locksMove?: boolean;
+  /** Chance that a turn ended on an attack costs half its Charge Time (Tir Vif). */
+  attackCtHalveChance?: number;
   /** The holder's contact moves go through Abri and Détection (Poing Invisible). Read by `resolveEffectiveMove`. */
   contactBypassesProtect?: boolean;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
