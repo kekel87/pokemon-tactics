@@ -170,4 +170,24 @@ describe("directionalScore", () => {
     const sideColumn = { left: 400, right: 480, top: 40, bottom: 80 };
     expect(directionalScore(teamButton, sideColumn, "up")).toBe(20 + 100 * 2 + 290 * 1.5);
   });
+
+  describe("un contrôle posé dans un autre", () => {
+    const card = { left: 0, right: 180, top: 100, bottom: 250 };
+    const cross = { left: 148, right: 176, top: 104, bottom: 132 };
+    const nextCard = { left: 196, right: 376, top: 100, bottom: 250 };
+    const topBar = { left: 40, right: 140, top: 50, bottom: 90 };
+
+    it("s'atteint par ↑ avant la rangée du dessus, et ↓ ramène sur la carte", () => {
+      expect(directionalScore(card, cross, "up")).toBe(0);
+      expect(directionalScore(card, topBar, "up")).toBeGreaterThan(0);
+      expect(directionalScore(cross, card, "down")).toBe(0);
+      expect(directionalScore(cross, card, "up")).toBeNull();
+    });
+
+    it("ne s'interpose pas entre deux cartes voisines", () => {
+      expect(directionalScore(card, cross, "right")).toBeGreaterThan(
+        directionalScore(card, nextCard, "right") ?? Number.POSITIVE_INFINITY,
+      );
+    });
+  });
 });
