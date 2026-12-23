@@ -116,8 +116,10 @@ const WEATHER_ACCURACY_TABLE: Record<string, Partial<Record<Weather, number>>> =
   thunder: { [Weather.Sun]: 50, [Weather.Rain]: 100 },
   hurricane: { [Weather.Sun]: 50, [Weather.Rain]: 100 },
   blizzard: { [Weather.Snow]: 100 },
-  // Typhon Pyrosable (sandsear-storm, plan 261): never misses in rain, like Fatal-Foudre.
+  // Typhon Pyrosable, Fulgurant and Hivernal never miss in rain, like Fatal-Foudre.
   "sandsear-storm": { [Weather.Rain]: 100 },
+  "wildbolt-storm": { [Weather.Rain]: 100 },
+  "bleakwind-storm": { [Weather.Rain]: 100 },
 };
 
 export function getWeatherAccuracyOverride(moveId: string, weather: Weather): number | undefined {
