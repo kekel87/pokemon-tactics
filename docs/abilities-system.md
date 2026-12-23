@@ -471,6 +471,13 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Rage Poison (Toxic Boost)** (plan 257, lot D) | `onDamageModify` ×1,5 sur les capacités physiques si empoisonné. |
 | **Simple** (plan 257, lot D) | Champ `doublesStatChanges`, lu par `handleStatChange` (même limites que Contestation : pas Intimidation ni les écritures directes). |
 | **Solide Roc (Solid Rock)** (plan 257, lot D) | Même effet que Filtre. |
+| **Surf Caudal (Surge Surfer)** (plan 314) | Champ `terrainSpeedBoost`, lu par `getCtGainForPokemon` : gain de CT doublé sur une case de Champ Électrifié. |
+| **Osmose (Power of Alchemy)** (plan 314) | `inheritTalent` (`inherited-talent.ts`) : prend le talent d'un allié K.O. à 2 cases, sauf la liste `noreceiver` des jeux. |
+| **Voile Pastel (Pastel Veil)** (plan 314) | `STATUS_VEILS` (`veil-system.ts`) : pas de poison à 2 cases, guérison par `onAuraCheck`. |
+| **Breuvage Suspect (Curious Medicine)** (plan 314) | `onBattleStart` : efface les crans des alliés à 2 cases. |
+| **Tir Vif (Quick Draw)** (plan 314) | Champ `attackCtHalveChance`, lu par `payCtActionCost` après Vive Griffe, sans cumul : 30 % de moitié moins de CT sur un tour d'attaque. |
+| **Entêtement (Gorilla Tactics)** (plan 314) | Champ `locksMove`, lu par `applyChoiceLock`, et `onDamageModify` ×1,5 sur les capacités physiques. |
+| **Œil Révélateur (Mind's Eye)** (plan 314) | Garde de Précision de Regard Vif, champ `ignoresEvasion` (crans seulement), et `bypassesGhostImmunity` comme Querelleur. |
 
 ## Tests d'intégration existants
 
