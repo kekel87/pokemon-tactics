@@ -39,12 +39,14 @@ export function pickScoredAction(
    */
   repetitions = 0,
 ): Action {
-  const first = legalActions[0];
+  // Taking a step back is for a player who thinks aloud: the AI would step out again, forever.
+  const choices = legalActions.filter((action) => action.kind !== ActionKind.UndoMove);
+  const first = choices[0];
   if (!first) {
     throw new Error("No legal actions available");
   }
 
-  if (legalActions.length === 1) {
+  if (choices.length === 1) {
     return enrichHitAndRunRetreat(
       enrichCalledMove(first, state, moveRegistry, engine, random),
       state,
@@ -55,7 +57,7 @@ export function pickScoredAction(
   }
 
   const rank = (isAtStandstill: boolean) => {
-    const scored = legalActions
+    const scored = choices
       .map((action) => ({
         action,
         score: scoreAction(action, state, moveRegistry, engine, profile, isAtStandstill),

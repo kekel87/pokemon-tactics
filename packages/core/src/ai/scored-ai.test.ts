@@ -1,6 +1,7 @@
 import { loadData, typeChart } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { BattleEngine } from "../battle/BattleEngine";
+import { ActionKind } from "../enums/action-kind";
 import { PlayerId } from "../enums/player-id";
 import type { PokemonType } from "../enums/pokemon-type";
 import { MockBattle } from "../testing/mock-battle";
@@ -59,6 +60,33 @@ function buildEngine() {
 }
 
 describe("pickScoredAction", () => {
+  it("never takes a step back, even to break a standstill", () => {
+    const { engine, moveRegistry } = buildEngine();
+    const step = engine
+      .getLegalActions(PlayerId.Player1)
+      .find((action) => action.kind === ActionKind.Move);
+    if (!step) {
+      throw new Error("no step to take");
+    }
+    engine.submitAction(PlayerId.Player1, step);
+    const choices = engine
+      .getLegalActions(PlayerId.Player1)
+      .filter((action) => action.kind !== ActionKind.UseMove);
+    expect(choices.map((action) => action.kind)).toContain(ActionKind.UndoMove);
+
+    const picked = pickScoredAction(
+      choices,
+      engine.getGameState(PlayerId.Player1),
+      moveRegistry,
+      engine,
+      HARD_PROFILE,
+      createPrng(1),
+      MAX_REPETITION_SIGNAL,
+    );
+
+    expect(picked.kind).toBe(ActionKind.EndTurn);
+  });
+
   it("with randomWeight=0, always picks the best-scored action", () => {
     const { engine, moveRegistry } = buildEngine();
     const deterministicProfile: AiProfile = { ...EASY_PROFILE, randomWeight: 0, topN: 1 };
