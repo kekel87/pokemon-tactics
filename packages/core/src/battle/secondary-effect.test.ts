@@ -55,9 +55,9 @@ describe("isSecondaryEffect", () => {
     expect(isSecondaryEffect(statChangeSecondary, false)).toBe(false);
   });
 
-  it("does not flag a self-targeted effect", () => {
+  it("flags a boost of its user left to chance, not an ailment of its user", () => {
+    expect(isSecondaryEffect(statChangeSelf, true)).toBe(true);
     expect(isSecondaryEffect(statusSelf, true)).toBe(false);
-    expect(isSecondaryEffect(statChangeSelf, true)).toBe(false);
   });
 
   it("does not flag a guaranteed (100%) effect", () => {
@@ -90,8 +90,8 @@ describe("moveHasSecondaryEffect", () => {
     expect(moveHasSecondaryEffect(move)).toBe(false);
   });
 
-  it("is false when the only extra effect is a self boost", () => {
+  it("is true for a self boost left to chance", () => {
     const move = MockMove.fresh(MockMove.physical, { effects: [damage, statChangeSelf] });
-    expect(moveHasSecondaryEffect(move)).toBe(false);
+    expect(moveHasSecondaryEffect(move)).toBe(true);
   });
 });
