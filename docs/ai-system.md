@@ -115,8 +115,8 @@ Validé par un scénario de charge dédié 6v6 CT (`scenarios/ct-scoring-anti-dr
    **Fallback Manhattan** : quand `computePathDistance` retourne `Infinity` pour *tous* les ennemis (équipes séparées par un terrain infranchissable), `closestDistanceToEnemies` bascule sur la distance Manhattan. L'IA continue de se repositionner au lieu de rester figée.
 3. **Aversion terrain dangereux** : si la tile de destination est Magma, Lava ou Swamp, et que le Pokemon n'est pas immun (`isTerrainImmune`), la destination est pénalisée de `DANGEROUS_TERRAIN_PENALTY = 8`. Les Pokemon immuns (ex: Fire/Flying sur Lava, Water/Flying sur DeepWater, Steel sur Swamp) ne sont pas pénalisés — et peuvent physiquement traverser ces terrains (voir `getImmuneTerrains` dans `terrain-effects.ts`). Cette pénalité couvre l'aversion **défensive** (l'IA évite de s'exposer elle-même) ; le pendant **offensif** — pousser un ennemi vers un ring-out (chute du Mur, glissade sur glace, terrain létal) — est couvert séparément par le ring-out par recul (§ Attaques, point 7), pas par cette pénalité de déplacement.
 4. **Lookahead move+attack** : pour chaque move du Pokemon (avec PP) :
-   - Calcule la portée max (`getMoveMaxReach`)
-   - Vérifie si un ennemi serait à portée depuis la destination — hauteur/terrain/facing et ligne de vue calculés **depuis la position candidate** (`attackerPosition` sur `estimateDamage`, garde `hasLineOfSightFrom` dans `evaluateAttacksFromPosition` — élimine les positions « sniper fantôme » à travers un mur/relief)
+   - `engine.canHitFrom` dit si une visée depuis la destination toucherait l'ennemi : même calcul que l'exécution (alignement, portée minimale, hauteurs, murs)
+   - Dégâts estimés depuis la destination (`attackerPosition` sur `estimateDamage`)
    - Score le meilleur dégât possible × 0.8 (facteur d'estimation)
 5. Le lookahead fait que l'IA **se déplace vers des positions d'attaque**, pas juste vers l'ennemi — y compris **grimper un plateau pour tirer en surplomb** quand ça améliore l'estimation de dégâts
 

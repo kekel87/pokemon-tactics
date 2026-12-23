@@ -3043,17 +3043,10 @@ function evaluateAttacksFromPosition(
       continue;
     }
 
-    const reach = getMoveMaxReach(move.targeting);
     const knockback = findKnockbackEffect(move);
 
     for (const enemy of enemies) {
-      const dist = manhattanDistance(fromPosition, enemy.position);
-      if (dist > reach) {
-        continue;
-      }
-
-      // Reject « phantom sniper » spots the real targeting would deny (LoS blocked by the wall).
-      if (!engine.hasLineOfSightFrom(fromPosition, enemy.position)) {
+      if (!engine.canHitFrom(pokemon.id, moveId, enemy.position, fromPosition)) {
         continue;
       }
 

@@ -21,6 +21,7 @@ import { SurvivalGuardKind } from "../enums/survival-guard-kind";
 import { TargetingKind } from "../enums/targeting-kind";
 import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
+import { aimsToward } from "../grid/aims-toward";
 import { Grid } from "../grid/Grid";
 import { hasLineOfSight } from "../grid/line-of-sight";
 import { resolveTargeting } from "../grid/targeting";
@@ -841,6 +842,22 @@ export class BattleEngine {
     return pokemon && move
       ? this.affectedTilesOf(pokemon, this.resolveEffectiveMove(pokemon, move), targetPosition)
       : [];
+  }
+
+  /** Could `attackerId`, standing on `from`, touch `target` with `moveId`, wherever it has to aim? */
+  canHitFrom(attackerId: string, moveId: string, target: Position, from: Position): boolean {
+    const pokemon = this.state.pokemon.get(attackerId);
+    const move = this.moveRegistry.get(moveId);
+    if (pokemon === undefined || move === undefined) {
+      return false;
+    }
+    const attacker = { ...pokemon, position: from };
+    const effectiveMove = this.resolveEffectiveMove(attacker, move);
+    return aimsToward(effectiveMove.targeting, from, target).some((aim) =>
+      this.affectedTilesOf(attacker, effectiveMove, aim).some(
+        (tile) => tile.x === target.x && tile.y === target.y,
+      ),
+    );
   }
 
   private affectedTilesOf(

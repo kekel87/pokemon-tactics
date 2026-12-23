@@ -12,6 +12,7 @@ import { MockMove } from "../testing/mock-move";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
 import { createPrng } from "../utils/prng";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE } from "./ai-profiles";
@@ -450,6 +451,43 @@ describe("ring-out positioning (plan 172)", () => {
     }
 
     expect(scoreMoveToAlign(true)).toBeGreaterThan(scoreMoveToAlign(false));
+  });
+
+  it("prefers a tile its move can really hit from over one as close but out of line", () => {
+    const { moves } = loadData();
+    const moveRegistry = new Map(moves.map((move) => [move.id, move]));
+    const attacker = MockPokemon.fresh(MockPokemon.charmander, {
+      id: "p1",
+      playerId: PlayerId.Player1,
+      position: { x: 0, y: 0 },
+      moveIds: ["flamethrower"],
+    });
+    const defender = MockPokemon.fresh(MockPokemon.bulbasaur, {
+      id: "p2",
+      playerId: PlayerId.Player2,
+      position: { x: 2, y: 2 },
+    });
+    const state = MockBattle.stateFrom([attacker, defender], 6, 6);
+    const engine = new BattleEngine(state, moveRegistry, typeChart, loadAllPokemonTypes());
+    state.activePokemonId = "p1";
+    const scoreMoveTo = (path: Position[]) =>
+      scoreAction(
+        { kind: ActionKind.Move, pokemonId: "p1", path },
+        state,
+        moveRegistry,
+        engine,
+        EASY_PROFILE,
+      );
+
+    const aligned = scoreMoveTo([
+      { x: 1, y: 0 },
+      { x: 2, y: 0 },
+    ]);
+    const diagonal = scoreMoveTo([
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+    ]);
+    expect(aligned).toBeGreaterThan(diagonal);
   });
 
   it("A4: penalizes moving to a tile where an enemy knockback would ring us out fatally", () => {
