@@ -403,7 +403,10 @@ Un lot = un commit relu et testé. E0 passe en premier. E1, E2 et E3 dépendent 
 - **Une forme est « complète » quand elle a un nom** dans `packages/data/scripts/form-names.ts` (régionales et formes choisies : 105). Les formes d'objet et de combat gardent le nom et les capacités de leur espèce.
 - **Tout ce qui compare une espèce passe par `getSpeciesId`** (`src/loaders/reference-index.ts`) : objets d'espèce, cris. La clause d'espèce passe par `getSpeciesRoot`, qui réunit toute la famille : Berserkatt, Miaouss de Galar et Persian s'excluent.
 - **Un talent de la case `special` n'est proposé qu'une fois codé** : Tempo Perso de Rocabot l'est dès maintenant, Synergie et Rassemblement apparaîtront avec E4 et E5.
-- **Une forme d'objet impose son talent** si celui de l'équipe n'est pas légal pour elle (Giratina, et plus tard Ogerpon).
+- **Une forme d'objet impose son talent** si celui de l'équipe n'est pas légal pour elle (Giratina, et plus tard Ogerpon). `getBattleAbility` le dit au combat, au constructeur et au bac à sable ; l'équipe garde son choix, qui revient quand l'objet part.
+- **Type selon la forme** : `typeByUserForm` (Taurogne et les trois Tauros de Paldea), lu avec le reste par `resolveEffectiveMove` ; une Morphose le copie.
+- **Liste de capacités** : celle de l'espèce, sauf les régionales et `FORMS_WITH_OWN_MOVES` dans `roster-forms.test.ts` ; y ajouter une forme qui a sa propre liste. Une entrée vide de Champions veut dire « comme l'espèce ».
+- **Import Showdown** : une forme hors sélecteur (« Arceus-Fire », « Gastrodon-East ») redevient son espèce, avec un talent légal.
 
 ### Recette mécanique de E1 et E2, pas à pas
 
@@ -504,7 +507,7 @@ Jouables depuis le 23/12 : les 30 sans rien à coder, plus Motisma Lavage. Mordu
 
 ## 7. Recette : 8 scénarios
 
-1. **Constructeur.** Chercher « Motisma » : six cases. Prendre Motisma Lavage, puis rouvrir le sélecteur : les six Motisma sont grisés, « Déjà pris », avec la raison au-dessus. Retirer Motisma Lavage par sa croix : les six redeviennent libres, prendre Motisma Froid. Ouvrir une équipe sauvegardée avec deux Motisma : elle est intacte, un bandeau dit pourquoi elle est en double. Recharger la page : Motisma Froid est toujours là.
+1. **Constructeur.** Chercher « Motisma » : six cases. Prendre Motisma Lavage, puis rouvrir le sélecteur : les six Motisma sont grisés, « Déjà pris », avec la raison au-dessus. Retirer Motisma Lavage par sa croix (à la manette ou aux flèches : ↑ depuis la carte) : les six redeviennent libres, prendre Motisma Froid. Ouvrir une équipe sauvegardée avec deux Motisma : elle est intacte, un bandeau dit pourquoi elle est en double. Recharger la page : Motisma Froid est toujours là.
 2. **Régionale.** Feunard d'Alola (Alerte Neige) commence : la neige tombe, la fiche dit Glace/Fée. Une capacité Acier l'affiche x4.
 3. **Objet.** Zacian avec l'Épée Rouillée : sprite Épée Suprême, types Fée/Acier, Tête de Fer devenue Gladius Maximus. Sabotage ne lui retire pas l'épée.
 4. **Exagide.** Il attaque : « Déclic Tactique », sprite Assaut, dégâts égaux à l'aperçu. L'adversaire lui fait plus mal ensuite. Bouclier Royal : retour en Parade.
