@@ -41,6 +41,11 @@
       "name": "sandshrew"
     },
     {
+      "number": "0027",
+      "name": "sandshrew-alola",
+      "form": "0001"
+    },
+    {
       "number": "0032",
       "name": "nidoran-m"
     },
@@ -51,6 +56,11 @@
     {
       "number": "0052",
       "name": "meowth"
+    },
+    {
+      "number": "0052",
+      "name": "meowth-alola",
+      "form": "0001"
     },
     {
       "number": "0063",
@@ -173,6 +183,11 @@
       "name": "exeggutor"
     },
     {
+      "number": "0103",
+      "name": "exeggutor-alola",
+      "form": "0001"
+    },
+    {
       "number": "0105",
       "name": "marowak"
     },
@@ -211,6 +226,11 @@
     {
       "number": "0028",
       "name": "sandslash"
+    },
+    {
+      "number": "0028",
+      "name": "sandslash-alola",
+      "form": "0001"
     },
     {
       "number": "0038",
@@ -306,6 +326,11 @@
       "name": "persian"
     },
     {
+      "number": "0053",
+      "name": "persian-alola",
+      "form": "0001"
+    },
+    {
       "number": "0071",
       "name": "victreebel"
     },
@@ -364,6 +389,11 @@
     {
       "number": "0020",
       "name": "raticate"
+    },
+    {
+      "number": "0020",
+      "name": "raticate-alola",
+      "form": "0001"
     },
     {
       "number": "0022",
@@ -567,6 +597,11 @@
       "name": "rattata"
     },
     {
+      "number": "0019",
+      "name": "rattata-alola",
+      "form": "0001"
+    },
+    {
       "number": "0111",
       "name": "rhyhorn"
     },
@@ -597,6 +632,11 @@
     {
       "number": "0037",
       "name": "vulpix"
+    },
+    {
+      "number": "0037",
+      "name": "vulpix-alola",
+      "form": "0001"
     },
     {
       "number": "0008",

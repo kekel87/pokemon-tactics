@@ -1,13 +1,49 @@
-import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+import { getSpeciesId } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
   type: "json",
 };
+import { cryId } from "../audio/cry-id";
 import { getPlayablePokemon } from "./team-builder-data";
 
-it("every Pokémon and form of the picker has its sprite and its portrait", () => {
-  const ids = getPlayablePokemon().map((pokemon) => pokemon.id);
+const SPRITES_DIRECTORY = join(import.meta.dirname, "../../public/assets/sprites");
+const PLAYABLE_IDS = getPlayablePokemon().map((pokemon) => pokemon.id);
+const FORM_IDS = PLAYABLE_IDS.filter((id) => getSpeciesId(id) !== id);
 
-  expect(ids).toContain("rotom-wash");
-  expect(ids.filter((id) => !Object.hasOwn(spriteManifest.atlas, id))).toEqual([]);
-  expect(ids.filter((id) => !Object.hasOwn(spriteManifest.portraits, id))).toEqual([]);
+/** What a battle plays. `Faint` is left out: three species in four lack it, the KO then darkens Hurt. */
+const KEY_ANIMATIONS = ["Idle", "Walk", "Attack", "Charge", "Shoot", "Hop", "Hurt", "Sleep"];
+
+/** Animations PMDCollab has not drawn: the renderer falls back on another one. */
+const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {};
+
+type PackedAtlases = Record<string, { meta: { animations: Record<string, unknown> } }>;
+
+function readAtlases(file: string, [offset, length]: readonly number[]): PackedAtlases {
+  const bytes = readFileSync(join(SPRITES_DIRECTORY, `sprites-${file}.bin`));
+  const start = offset ?? 0;
+  return JSON.parse(gunzipSync(bytes.subarray(start, start + (length ?? 0))).toString("utf-8"));
+}
+
+const ATLASES: PackedAtlases = Object.assign(
+  {},
+  ...Object.entries(spriteManifest.files).map(([file, { json }]) => readAtlases(file, json)),
+);
+
+describe("sprites of the roster", () => {
+  it("every Pokémon and form of the picker has its sprite and its portrait", () => {
+    expect(PLAYABLE_IDS.filter((id) => !Object.hasOwn(spriteManifest.atlas, id))).toEqual([]);
+    expect(PLAYABLE_IDS.filter((id) => !Object.hasOwn(spriteManifest.portraits, id))).toEqual([]);
+  });
+
+  it.each(FORM_IDS)("%s has the animations a battle plays, and its species' cry", (id) => {
+    const animations = Object.keys(ATLASES[id]?.meta.animations ?? {});
+
+    expect(KEY_ANIMATIONS.filter((name) => !animations.includes(name))).toEqual(
+      MISSING_ANIMATIONS[id] ?? [],
+    );
+    expect(cryId(id)).toBe(`cry:${getSpeciesId(id)}`);
+  });
 });
