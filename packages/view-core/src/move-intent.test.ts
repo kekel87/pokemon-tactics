@@ -5,6 +5,7 @@ import {
   EffectTarget,
   FIELD_TERRAIN_RADIUS,
   FieldTerrain,
+  SNATCH_RADIUS,
   StatName,
   StatusType,
 } from "@pokemon-tactic/core";
@@ -111,6 +112,16 @@ describe("selfPreviewRadius", () => {
     expect(
       selfPreviewRadius(move([{ kind: EffectKind.HealTarget, percent: 0.25, radius: 2 }])),
     ).toBe(2);
+  });
+
+  it("returns how far Saisie steals", () => {
+    const snatch = {
+      kind: EffectKind.Status,
+      status: StatusType.Snatching,
+      chance: 100,
+      target: EffectTarget.Self,
+    } as const;
+    expect(selfPreviewRadius(move([snatch]))).toBe(SNATCH_RADIUS);
   });
 
   it("returns the cure radius", () => {

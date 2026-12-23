@@ -5,6 +5,8 @@ import {
   EffectTarget,
   FIELD_GLOBAL_RADIUS,
   FIELD_TERRAIN_RADIUS,
+  SNATCH_RADIUS,
+  StatusType,
 } from "@pokemon-tactic/core";
 
 /** Preview intent of a move, driving the target/AoE colour on both the ground and the tooltip grid. */
@@ -89,6 +91,14 @@ export function selfPreviewRadius(move: MoveDefinition): number | undefined {
     // Garde Large: the defense also covers allies within the radius around the caster.
     if (effect.kind === EffectKind.Defensive && effect.radius !== undefined) {
       return effect.radius;
+    }
+    // Saisie: how far it steals a support move from.
+    if (
+      effect.kind === EffectKind.Status &&
+      "status" in effect &&
+      effect.status === StatusType.Snatching
+    ) {
+      return SNATCH_RADIUS;
     }
     if (effect.kind === EffectKind.PostFieldTerrain) {
       return FIELD_TERRAIN_RADIUS;

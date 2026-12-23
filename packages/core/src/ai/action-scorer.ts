@@ -61,6 +61,7 @@ import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
 import {
   abilityCopyValue,
   abilityNeutralizeValue,
+  anyEnemyCanReachHidden,
   anyEnemyCanStrike,
   anyEnemyPhysicalStriker,
   bestEnemyDamageAgainst,
@@ -92,6 +93,7 @@ const WIND_UP_WORTH = 0.5;
 const SHELTERED_WIND_UP_WORTH = 0.9;
 /** Passing face to the foe: worth less than any step towards it, even a single one into the swamp. */
 const FACING_THE_FOE = 0.4;
+const WIND_UP_OVER_PASSING = FACING_THE_FOE + 0.01;
 /**
  * The swamp only slows and poisons: worth a detour, never a wait. Counted in steps towards the foe and
  * kept under one, or a belt of swamp between two teams (Tourbière) leaves both passing their turns.
@@ -264,27 +266,39 @@ function scoreUseMove(
     return 0;
   }
   if (!isStriking) {
-    const strikes = engine
-      .aimsOnceCharged(currentPokemon.id, move.id)
-      .map((targetPosition) =>
-        scoreUseMove(
-          { ...action, targetPosition },
-          currentPokemon,
-          enemies,
-          allies,
-          moveRegistry,
-          engine,
-          profile,
-          state,
-          true,
-        ),
-      );
+    const strikes = engine.aimsOnceCharged(currentPokemon.id, move.id).map((targetPosition) =>
+      scoreUseMove(
+        { ...action, targetPosition },
+        currentPokemon,
+        // One that hides now strikes and is back next turn: two mons in hiding would miss for ever.
+        enemies.filter((enemy) => enemy.semiInvulnerableState === undefined),
+        allies,
+        moveRegistry,
+        engine,
+        profile,
+        state,
+        true,
+      ),
+    );
     const best = Math.max(-1, ...strikes);
+    if (best <= 0) {
+      return -1;
+    }
     const isSheltered =
       move.semiInvulnerableState !== undefined &&
       anyEnemyCanStrike(enemies, currentPokemon, moveRegistry) &&
-      wouldKoUs(enemies, currentPokemon, engine);
-    return best <= 0 ? -1 : best * (isSheltered ? SHELTERED_WIND_UP_WORTH : WIND_UP_WORTH);
+      wouldKoUs(enemies, currentPokemon, engine) &&
+      !anyEnemyCanReachHidden(
+        enemies,
+        move.semiInvulnerableState,
+        moveRegistry,
+        profile.capabilities,
+      );
+    // A strike worth more than passing is worth winding up rather than passing.
+    return Math.max(
+      best * (isSheltered ? SHELTERED_WIND_UP_WORTH : WIND_UP_WORTH),
+      Math.min(best, WIND_UP_OVER_PASSING),
+    );
   }
 
   const weights = profile.scoringWeights;
@@ -669,13 +683,16 @@ function scoreUseMove(
   // Charge-réaction (Mitra-Poing / Bec-Canon / Carapiège, plan 150) : le générique voyait la pleine
   // puissance sans modéliser le risque d'interruption. Carapiège ne part QUE si un ennemi nous frappe
   // physiquement pendant la charge → tour gâché sinon (gate dur). Sinon décote/bonus selon l'agresseur.
+  // Au second tour, `isBoundToFail` a déjà écarté la frappe perdue : elle vaut sa pleine note.
+  const isWindUp = currentPokemon.chargingMove === undefined;
   if (
+    isWindUp &&
     move.chargeReaction === ChargeReaction.Shell &&
     !anyEnemyPhysicalStriker(enemies, currentPokemon, moveRegistry)
   ) {
     return -1;
   }
-  if (move.chargeReaction !== undefined) {
+  if (isWindUp && move.chargeReaction !== undefined) {
     damageScore = scoreChargeReaction(
       move,
       currentPokemon,
