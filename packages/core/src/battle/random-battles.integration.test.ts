@@ -80,6 +80,26 @@ function anomalies(
   return found;
 }
 
+/** What a player sees of a mon: any change must come with an event that names it. */
+const visibleState = (state: BattleState): Map<string, string> =>
+  new Map(
+    [...state.pokemon.values()].map((mon) => [
+      mon.id,
+      JSON.stringify([mon.currentHp, mon.statStages, mon.statusEffects, mon.heldItemId]),
+    ]),
+  );
+
+function silentChanges(
+  before: ReadonlyMap<string, string>,
+  state: BattleState,
+  events: readonly BattleEvent[],
+): string[] {
+  const said = JSON.stringify(events);
+  return [...visibleState(state)]
+    .filter(([id, now]) => now !== before.get(id) && !said.includes(`"${id}"`))
+    .map(([id, now]) => `${id} changed without a word: ${before.get(id)} to ${now}`);
+}
+
 describe("random battles", () => {
   it.each(SEEDS)("holds together from start to finish (seed %i)", (seed) => {
     const { engine, state, moveRegistry } = buildRandomBattle(seed);
@@ -93,6 +113,7 @@ describe("random battles", () => {
         throw new Error("nobody's turn");
       }
       const action = pickRandomPlay(engine, moveRegistry, random);
+      const before = visibleState(state);
       const result = engine.submitAction(active.playerId, action);
       // The move called by Métronome and the like may have no tile to aim at: the player picks again.
       if (!result.success && isCallMove(action, moveRegistry)) {
@@ -101,6 +122,7 @@ describe("random battles", () => {
       const context = `action ${played}: ${JSON.stringify(action)}`;
       expect(result.error, context).toBeUndefined();
       expect(anomalies(state, result.events, fainted), context).toEqual([]);
+      expect(silentChanges(before, state, result.events), context).toEqual([]);
       if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
         return;
       }

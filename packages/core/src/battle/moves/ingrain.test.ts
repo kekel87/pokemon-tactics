@@ -5,7 +5,7 @@ import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
 import { PokemonType } from "../../enums/pokemon-type";
 import { StatusType } from "../../enums/status-type";
-import { buildMoveTestEngine, MockBattle, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, CASTER_TILE, MockBattle, MockPokemon, playMove } from "../../testing";
 import { isEffectivelyFlying } from "../effective-flying";
 
 const NO_ZONE_STATE = MockBattle.stateFrom([]);
@@ -74,6 +74,33 @@ describe("ingrain", () => {
     expect(result.events.map((e) => e.type)).toContain(BattleEventType.HpRestored);
     // 1/8 of 160 = 20
     expect(state.pokemon.get(user.id)?.currentHp).toBe(100);
+  });
+
+  it("keeps its roots when the move is cancelled", () => {
+    const { engine, caster } = playMove("ingrain", {
+      caster: { currentHp: 200 },
+      at: CASTER_TILE,
+    });
+    const step = { x: CASTER_TILE.x, y: CASTER_TILE.y + 1 };
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [step],
+    });
+    const undone = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UndoMove,
+      pokemonId: "caster",
+    });
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.EndTurn,
+      pokemonId: "caster",
+      direction: Direction.South,
+    });
+
+    expect(undone.success).toBe(true);
+    expect(caster.currentHp).toBe(250);
+    expect(caster.volatileStatuses.some((v) => v.type === StatusType.Ingrain)).toBe(true);
   });
 
   it("does not tick when the mon moved this turn", () => {

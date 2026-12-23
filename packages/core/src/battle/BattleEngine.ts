@@ -251,8 +251,12 @@ export class BattleEngine {
     lastMoveId: null as string | null,
     lastTargetIds: [] as string[],
   };
-  private preMoveSnapshot: { position: Position; orientation: Direction; hadBurn: boolean } | null =
-    null;
+  private preMoveSnapshot: {
+    position: Position;
+    orientation: Direction;
+    hadBurn: boolean;
+    movedThisTurn: boolean | undefined;
+  } | null = null;
   private restrictActions = false;
   private confusedThisTurn = false;
   /**
@@ -4206,6 +4210,7 @@ export class BattleEngine {
       position: { ...origin },
       orientation: pokemon.orientation,
       hadBurn,
+      movedThisTurn: pokemon.movedThisTurn,
     };
 
     const events: BattleEvent[] = [];
@@ -4287,6 +4292,7 @@ export class BattleEngine {
     this.grid.setOccupant(this.preMoveSnapshot.position, pokemon.id);
     pokemon.position = { ...this.preMoveSnapshot.position };
     pokemon.orientation = this.preMoveSnapshot.orientation;
+    pokemon.movedThisTurn = this.preMoveSnapshot.movedThisTurn;
 
     if (!this.preMoveSnapshot.hadBurn) {
       pokemon.statusEffects = pokemon.statusEffects.filter((s) => s.type !== StatusType.Burned);
