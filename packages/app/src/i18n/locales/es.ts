@@ -1181,6 +1181,7 @@ const es: Translations = {
   "battleLog.itemFlung": "¡{pokemonName} ha lanzado su {itemName}!",
   "battleLog.itemKnockedOff": "¡{pokemonName} ha perdido su {itemName}!",
   "battleLog.itemMoveFailed": "¡Pero ha fallado!",
+  "battleLog.itemPassedOn": "¡{toName} recibe el objeto de {fromName}: {itemName}!",
   "battleLog.itemRecycled": "¡{pokemonName} ha reciclado su {itemName}!",
   "battleLog.itemStolen": "¡{thiefName} le ha robado {itemName} a {victimName}!",
   "battleLog.itemsSwapped": "¡{pokemonName} ha intercambiado su objeto con {otherName}!",

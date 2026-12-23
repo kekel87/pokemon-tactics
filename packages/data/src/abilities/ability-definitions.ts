@@ -41,6 +41,7 @@ import {
   PokemonGender,
   PokemonType,
   ProtectionReason,
+  pickUpSpentItem,
   postEntryHazard,
   postFieldTerrain,
   recycleConsumedItem,
@@ -1940,16 +1941,37 @@ const friendGuard: AbilityHandler = {
   id: "friend-guard",
 };
 
-// Fuite (run-away) / Ramassage (pickup): both are no-ops in a tactical fight — Fuite guarantees
-// escape from wild Pokémon (no wild battles here), Ramassage picks up items out of battle (no
-// out-of-battle loot). Marker handlers only, so their carriers (Rattata/Ponyta/Doduo/Évoli line for
-// Fuite, Miaouss for Ramassage) stop resolving to an undefined ability. Precedent: Magné-Contrôle.
+// Fuite (run-away): no-op in a tactical fight, it guarantees escape from wild Pokémon. Marker handler
+// only, so its carriers stop resolving to an undefined ability. Precedent: Magné-Contrôle.
 const runAway: AbilityHandler = {
   id: "run-away",
 };
 
+// Ramassage (pickup): as its turn ends empty-handed, the holder takes the item an adjacent Pokémon,
+// friend or foe, has used up since that Pokémon's last turn started.
 const pickup: AbilityHandler = {
   id: "pickup",
+  onEndTurn: ({ self, state, random }) => {
+    if (self.heldItemId !== undefined) {
+      return [];
+    }
+    const spenders = [...state.pokemon.values()].filter(
+      (mon) =>
+        mon.id !== self.id &&
+        mon.currentHp > 0 &&
+        mon.hasJustSpentItem === true &&
+        mon.consumedItemId !== undefined &&
+        chebyshev(mon.position, self.position) <= 1,
+    );
+    const spender = spenders[Math.floor(random() * spenders.length)];
+    const itemId = spender && pickUpSpentItem(self, spender);
+    return spender === undefined || itemId === undefined
+      ? []
+      : [
+          abilityEvent(self, "pickup", [spender.id]),
+          { type: BattleEventType.ItemPassedOn, fromId: spender.id, toId: self.id, itemId },
+        ];
+  },
 };
 
 // Récolte (harvest, plan 163): at end of turn, if the holder has no item but consumed a berry,
@@ -2767,8 +2789,8 @@ const gooey: AbilityHandler = {
 // Peau Féérique (pixilate): Normal moves turn Fairy-type with ×1.2 power (`resolveEffectiveMove`).
 const pixilate: AbilityHandler = { id: "pixilate", convertsNormalMovesTo: PokemonType.Fairy };
 
-// Markers: Aroma-Voile (`veil-system`, r2), Toison Herbue (`grass-pelt`). Symbiose has no effect yet
-// (handing its item to an ally that just used its own is not modelled).
+// Markers: Aroma-Voile (`veil-system`, r2), Toison Herbue (`grass-pelt`), Symbiose
+// (`spent-items`, r2).
 const aromaVeil: AbilityHandler = { id: "aroma-veil" };
 const grassPelt: AbilityHandler = { id: "grass-pelt" };
 const symbiosis: AbilityHandler = { id: "symbiosis" };
@@ -3595,8 +3617,7 @@ const seedSower: AbilityHandler = {
 };
 
 // No effect yet (see plan 265, « À valider »): no switch-in on the grid
-// (Supermutation), no Dondozo pairing (Commandant), berries (Ruminant), copying (Opportuniste),
-// confusion on poison (Emprise Toxique).
+// (Supermutation), no Dondozo pairing (Commandant), confusion on poison (Emprise Toxique).
 // Aux Petits Soins (hospitality): on arrival, each teammate nearby gets a quarter of its HP back.
 const hospitality: AbilityHandler = {
   id: "hospitality",
@@ -3611,8 +3632,10 @@ const hospitality: AbilityHandler = {
 };
 const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
 const commander: AbilityHandler = { id: "commander" };
+// Ruminant (cud-chew): marker read by `spent-items`.
 const cudChew: AbilityHandler = { id: "cud-chew" };
-const opportunist: AbilityHandler = { id: "opportunist" };
+// Opportuniste (opportunist): the stat rises of the foes nearby are its own too.
+const opportunist: AbilityHandler = { id: "opportunist", copiesFoeStatRises: true };
 // Force Fongique (mycelium-might): status moves cost 25% more CT, like Frein, and see through the
 // abilities of their targets (`ignoresBreakableAbilities`).
 const myceliumMight: AbilityHandler = {

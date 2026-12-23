@@ -262,6 +262,13 @@ export type BattleEvent =
       itemId: string;
     }
   | {
+      /** Handed over by Symbiose, or picked up by Ramassage once `fromId` had used it. */
+      type: typeof BattleEventType.ItemPassedOn;
+      fromId: string;
+      toId: string;
+      itemId: string;
+    }
+  | {
       type: typeof BattleEventType.ItemsSwapped;
       pokemonId: string;
       otherId: string;
