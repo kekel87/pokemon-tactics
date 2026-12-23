@@ -276,6 +276,20 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { caster: { currentHp: 60 } },
     pointless: { "in good health": {} },
   },
+  {
+    moveId: "shift-gear",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "at its peak": { caster: stages({ [StatName.Attack]: 6, [StatName.Speed]: 6 }) },
+    },
+  },
+  {
+    moveId: "gear-up",
+    at: CASTER_TILE,
+    worthIt: { caster: { abilityId: "plus" } },
+    pointless: { "with neither Plus nor Minus around": { ally: {} } },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -300,6 +314,35 @@ const LOST_TURNS: Judgment[] = [
     worthIt: {},
     pointless: {
       "on an immune foe": { foe: { definitionId: "metagross" } },
+      "on a foe underground": {
+        foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
+      },
+    },
+  },
+  {
+    moveId: "relic-song",
+    worthIt: {},
+    pointless: { "on a Ghost": { foe: { definitionId: "gengar" } } },
+  },
+  {
+    moveId: "v-create",
+    worthIt: {},
+    pointless: { "against Torche": { foe: { abilityId: "flash-fire" } } },
+  },
+  {
+    moveId: "water-shuriken",
+    worthIt: {},
+    pointless: { "against Absorb'Eau": { foe: { abilityId: "water-absorb" } } },
+  },
+  {
+    moveId: "wildbolt-storm",
+    worthIt: {},
+    pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
+  },
+  {
+    moveId: "bleakwind-storm",
+    worthIt: {},
+    pointless: {
       "on a foe underground": {
         foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
       },
