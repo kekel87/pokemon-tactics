@@ -1701,7 +1701,7 @@ export class BattleOrchestrator {
       return;
     }
     // Charge turn of a two-turn move: highlight the caster's own tile (the wind-up).
-    if (this.engine.isWindingUp(active, move)) {
+    if (this.engine.isWindingUp(active.id, moveId)) {
       this.previewTiles = [{ x: active.position.x, y: active.position.y }];
       this.board.showPreview("buff", this.previewTiles);
       // Outline the wind-up tile too; blue since it's the caster's own charge
@@ -1735,7 +1735,7 @@ export class BattleOrchestrator {
     }
     // Charge turn: the preview is fixed on the caster (set by showEntryPreview); a
     // hover must not move/clear it.
-    if (this.engine.isWindingUp(active, move)) {
+    if (this.engine.isWindingUp(active.id, moveId)) {
       return;
     }
     let affected: readonly Position[];
@@ -1769,7 +1769,11 @@ export class BattleOrchestrator {
       affected = this.engine.tilesHitBy(active.id, moveId, tile);
     }
 
-    this.previewTiles = affected;
+    // A dash thrown back on the spot names its own tile: nobody there is a target.
+    this.previewTiles =
+      move.targeting.kind === TargetingKind.Dash
+        ? affected.filter((position) => !positionEquals(position, active.position))
+        : affected;
     this.board.clearPreview();
     if (move.targeting.kind === TargetingKind.Dash) {
       // Dash trail in yellow + landing/impact tile in the move's intent colour, so the
@@ -1801,6 +1805,7 @@ export class BattleOrchestrator {
   ): void {
     const landing = footprint.find((position) => !positionEquals(position, casterPosition));
     if (!landing) {
+      this.board.showPreview("dash", footprint);
       return;
     }
     // Dash is axis-aligned by design; a diagonal landing would make the straight-line
@@ -3401,7 +3406,7 @@ export class BattleOrchestrator {
     // Charge turn of a two-turn move: the engine offers a single action centred on the
     // caster (the wind-up has no target yet), so it confirms on ANY click (the
     // charge-turn-1 case is handled first).
-    if (move && active && this.engine.isWindingUp(active, move)) {
+    if (move && active && this.engine.isWindingUp(active.id, moveId)) {
       return (
         actions.find((action) => positionEquals(action.targetPosition, active.position)) ??
         actions[0]

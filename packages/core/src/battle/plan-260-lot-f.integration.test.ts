@@ -366,16 +366,11 @@ describe("Herbe Pouvoir (power-herb)", () => {
 
   it("is known to the screen before the move is played", () => {
     const isWindingUp = (heldItemId?: HeldItemId): boolean => {
-      const { engine, state } = buildItemTestEngine([
+      const { engine } = buildItemTestEngine([
         player({ moveIds: ["solar-beam"], heldItemId }),
         foe({}),
       ]);
-      const holder = state.pokemon.get("player");
-      const move = engine.getEffectiveMove("player", "solar-beam");
-      if (!holder || !move) {
-        throw new Error("nobody to charge");
-      }
-      return engine.isWindingUp(holder, move);
+      return engine.isWindingUp("player", "solar-beam");
     };
 
     expect(isWindingUp(HeldItemId.PowerHerb)).toBe(false);

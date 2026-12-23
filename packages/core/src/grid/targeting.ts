@@ -395,6 +395,7 @@ function runDash(
   const direction = directionFromTo(caster.position, target);
   const isBarrier = (position: Position): boolean => traversal.isBarrier?.(position) === true;
   let last: Position | null = null;
+  let isBehindAlly = false;
   let destination: Position | null = null;
   let wallHeightDiff = 0;
   let barrierAt: Position | null = null;
@@ -406,22 +407,26 @@ function runDash(
     if (!grid.isInBounds(position)) {
       break;
     }
-    const isBehindAlly = last !== destination;
-    if (isBarrier(position) && !isBarrier(previous)) {
-      barrierAt = isBehindAlly ? null : position;
-      break;
-    }
     const heightDiff = getTileHeight(grid, position) - getTileHeight(grid, previous);
     if (heightDiff > 0.5 && traversal.isFlying !== true) {
       wallHeightDiff = isBehindAlly ? 0 : heightDiff;
       break;
     }
+    if (isBarrier(position) && !isBarrier(previous)) {
+      barrierAt = isBehindAlly ? null : position;
+      break;
+    }
     last = position;
     previous = position;
     const occupant = grid.getOccupant(position);
+    isBehindAlly = occupant !== null && traversal.allyIds.has(occupant);
     if (occupant === null || occupant === caster.id) {
       destination = position;
-    } else if (!traversal.allyIds.has(occupant) && !traversal.canTraverseEnemies) {
+    } else if (
+      !isBehindAlly &&
+      traversal.bodyIds?.has(occupant) !== true &&
+      !traversal.canTraverseEnemies
+    ) {
       strikesFoe = true;
       break;
     }

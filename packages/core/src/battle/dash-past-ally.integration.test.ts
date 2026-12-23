@@ -101,6 +101,24 @@ describe("a dash with an ally in the way", () => {
   });
 });
 
+it.each([
+  ["a wall", raise(2, 2), "wall_impact_dealt"],
+  ["Champ Psychique", psychicZone(2), "dash_blocked_by_psychic_terrain"],
+])("a body does not shield from %s behind it", (_label, change, impact) => {
+  const { types } = dash({
+    foe: 1,
+    change: (state) => {
+      change(state);
+      const foe = state.pokemon.get("foe");
+      if (foe) {
+        foe.currentHp = 0;
+      }
+    },
+  });
+
+  expect(types).toContain(impact);
+});
+
 it("a dash closes in on the foe it strikes, however short its aim", () => {
   expect(dash({ foe: 3, aim: 1 })).toMatchObject({ landing: at(2), isFoeHurt: true });
 });

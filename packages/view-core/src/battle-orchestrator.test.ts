@@ -447,16 +447,44 @@ describe("BattleOrchestrator", () => {
       effects: [],
     } as unknown as MoveDefinition;
     const harness = setup([useMoveAction("tackle", landing)], wildCharge, {
-      engineOverrides: { tilesHitBy: () => [landing], getGrid: () => gridWithAlly },
+      engineOverrides: {
+        tilesHitBy: (_pokemonId: string, _moveId: string, aim: Position) => [aim],
+        getGrid: () => gridWithAlly,
+      },
       board: { showPreview: (kind, tiles) => previews.push({ kind, tiles }) },
     });
 
     harness.orchestrator.start();
     harness.lastActionMenu().onAttack();
     harness.lastSubmenu().onSelect("tackle");
-    harness.orchestrator.onTileHover(landing);
+    harness.orchestrator.onTileHover({ x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y });
 
     expect(previews.at(-1)?.tiles.at(-1)).toEqual(landing);
+  });
+
+  it("aims at nobody when a dash is thrown back on the spot", () => {
+    const aim = { x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y };
+    const previews: { kind: string; tiles: readonly Position[] }[] = [];
+    const wildCharge = {
+      id: "tackle",
+      pp: 15,
+      targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const harness = setup([useMoveAction("tackle", aim)], wildCharge, {
+      confirmAttack: true,
+      engineOverrides: { tilesHitBy: () => [ACTIVE_POSITION] },
+      board: { showPreview: (kind, tiles) => previews.push({ kind, tiles }) },
+    });
+
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("tackle");
+    harness.orchestrator.onTileHover(aim);
+    harness.orchestrator.onTileClick(aim);
+
+    expect(previews.at(-1)).toEqual({ kind: "dash", tiles: [ACTIVE_POSITION] });
+    expect(harness.previewFlash.at(-1)).toEqual([]);
   });
 
   it("confirmAttack locks the target on first click and submits on the second", () => {

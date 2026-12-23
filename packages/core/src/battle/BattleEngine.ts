@@ -893,8 +893,16 @@ export class BattleEngine {
     }
   }
 
-  /** Would `move` spend this turn charging? Not on its second turn, nor when sun or Herbe Pouvoir skips it. */
-  isWindingUp(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+  /**
+   * Would `moveId` spend this turn charging? Not on its second turn, nor when sun or Herbe Pouvoir
+   * skips it, nor for a two-turn move called by another one (Photocopie…), which strikes at once.
+   */
+  isWindingUp(pokemonId: string, moveId: string): boolean {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    if (!pokemon || !move) {
+      return false;
+    }
     const skipsCharge =
       (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
       activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb;
@@ -967,16 +975,17 @@ export class BattleEngine {
 
   private dashTraversal(pokemon: PokemonInstance): TraversalContext {
     const allyIds = new Set<string>();
+    const bodyIds = new Set<string>();
     for (const other of this.state.pokemon.values()) {
-      if (
-        other.id !== pokemon.id &&
-        (other.playerId === pokemon.playerId || other.currentHp <= 0)
-      ) {
+      if (other.currentHp <= 0) {
+        bodyIds.add(other.id);
+      } else if (other.playerId === pokemon.playerId && other.id !== pokemon.id) {
         allyIds.add(other.id);
       }
     }
     return {
       allyIds,
+      bodyIds,
       canTraverseEnemies: false,
       isFlying: this.airborneAt(pokemon),
       isBarrier: this.buildDashBarrierPredicate(pokemon),
@@ -1984,7 +1993,7 @@ export class BattleEngine {
 
         // The charge turn is skipped ONLY for sun-skip moves under sun (e.g. Lance-Soleil); every
         // other two-turn move still winds up, so legality must mirror execution (l.1103-1106).
-        if (this.isWindingUp(currentPokemon, move)) {
+        if (this.isWindingUp(currentPokemonId, moveId)) {
           actions.push({
             kind: ActionKind.UseMove,
             pokemonId: currentPokemonId,
