@@ -41,6 +41,7 @@ import type { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { FieldGlobalKind } from "../enums/field-global-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
+import { HeldItemTypeSource } from "../enums/held-item-type-source";
 import { PokemonGender } from "../enums/pokemon-gender";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
@@ -985,8 +986,8 @@ function scoreUseMove(
     score += landing * (healed / currentPokemon.maxHp) * weights.killPotential * 0.9;
   }
 
-  // Dégommage perd l'objet pour de bon : jeter ses Restes pour 5 PV ne paie pas.
-  if (move.effects.some((effect) => effect.kind === EffectKind.FlingItem)) {
+  // Dégommage et Don Naturel perdent l'objet pour de bon : jeter ses Restes pour 5 PV ne paie pas.
+  if (spendsHeldItem(move)) {
     score -= weights.statChanges * FLUNG_ITEM_WORTH;
   }
 
@@ -2231,13 +2232,24 @@ function statChangesToward(
   );
 }
 
-/** Surchauffe costs a stat, Dégommage an item: the user comes out of it weaker. */
-function weakensUser(effect: Effect): boolean {
+/** Dégommage and Don Naturel cost the user its item. */
+function spendsHeldItem(move: MoveDefinition): boolean {
   return (
-    effect.kind === EffectKind.FlingItem ||
-    (effect.kind === EffectKind.StatChange &&
-      effect.target === EffectTarget.Self &&
-      effect.stages < 0)
+    move.typeFromHeldItem === HeldItemTypeSource.Berry ||
+    move.effects.some((effect) => effect.kind === EffectKind.FlingItem)
+  );
+}
+
+/** Surchauffe costs a stat, Dégommage an item: the user comes out of it weaker. */
+function weakensUser(move: MoveDefinition): boolean {
+  return (
+    spendsHeldItem(move) ||
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.StatChange &&
+        effect.target === EffectTarget.Self &&
+        effect.stages < 0,
+    )
   );
 }
 
@@ -3692,7 +3704,7 @@ function scoreDamagingMove(
 } {
   let totalScore = 0;
   let typeMalus = 0;
-  let servesFoe = move.effects.some(weakensUser);
+  let servesFoe = weakensUser(move);
   let securesKo = false;
   const hits: ExpectedHit[] = [];
 

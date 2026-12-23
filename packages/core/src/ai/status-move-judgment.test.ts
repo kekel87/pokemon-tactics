@@ -340,6 +340,26 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
   },
   {
+    moveId: "natural-gift",
+    worthIt: { caster: { heldItemId: HeldItemId.LiechiBerry } },
+    pointless: { "without a berry": {} },
+  },
+  {
+    moveId: "techno-blast",
+    worthIt: { caster: { heldItemId: HeldItemId.BurnDrive }, foe: { definitionId: "gengar" } },
+    pointless: { "on a Ghost without a Drive": { foe: { definitionId: "gengar" } } },
+  },
+  {
+    moveId: "fusion-bolt",
+    worthIt: {},
+    pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
+  },
+  {
+    moveId: "fusion-flare",
+    worthIt: {},
+    pointless: { "against Torche": { foe: { abilityId: "flash-fire" } } },
+  },
+  {
     moveId: "bleakwind-storm",
     worthIt: {},
     pointless: {

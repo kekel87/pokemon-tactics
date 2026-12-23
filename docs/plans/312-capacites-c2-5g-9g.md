@@ -342,6 +342,12 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 16. Capacités sans porteur | En écrire 5, reporter Goudronnage et Sommation | Les 5 ne coûtent aucun mécanisme propre |
 | 17. Tour Rapide doit-il aussi libérer de Vampigraine et des entraves ? | Oui, avec Toupie Éclat au lot 9e | Il ne retire aujourd'hui que les pièges au sol ; même effet dans les jeux |
 
+## Écarts
+
+- **5b, double puissance.** Showdown lit la dernière capacité *réussie* : un Flamme Croix raté ou arrêté ne double rien. D'où un état `lastLandedMoveId`, à côté de `lastMoveUsedGlobally` (Photocopie).
+- **5b, Don Naturel.** La Baie est dépensée avant le coup, donc aussi quand il rate ou qu'Abri l'arrête (Showdown). Elle n'est pas mangée : Recyclage la rend, Éructation ne s'ouvre pas.
+- **5b, Modules.** Le dépôt n'a pas leur icône : la case reste vide jusqu'au prochain `pnpm extract-item-icons`. Ils ne se retirent pas à Genesect, comme les Plaques à Arceus.
+
 ## Recette
 
 1. **Bouclier Royal.** Exagide se protège, un ennemi le frappe de face avec Morsure : aucun dégât, Attaque -1 à l'agresseur. Un ennemi lance Cage Éclair de face : Exagide est paralysé.

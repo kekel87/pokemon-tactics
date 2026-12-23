@@ -21,6 +21,7 @@ import {
   FieldGlobalKind,
   FieldTerrain,
   FieldTerrainBonusWho,
+  HeldItemTypeSource,
   PokemonType,
   SemiInvulnerableState,
   StatName,
@@ -78,7 +79,7 @@ export interface TacticalOverride {
   fieldTerrainBoostedType?: boolean;
   naturePowerMorph?: boolean;
   knockOffBoost?: boolean;
-  typeFromHeldPlate?: boolean;
+  typeFromHeldItem?: HeldItemTypeSource;
   requiresEatenBerry?: boolean;
   requiresFlingableItem?: boolean;
   callMove?: CallMoveSourceKind;
@@ -2503,7 +2504,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   judgment: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
     effects: [{ kind: EffectKind.Damage }],
-    typeFromHeldPlate: true,
+    typeFromHeldItem: HeldItemTypeSource.Plate,
   },
   "power-gem": {
     targeting: { kind: TargetingKind.Line, length: 3 },
@@ -5060,5 +5061,28 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         chance: 30,
       },
     ],
+  },
+  "fusion-bolt": {
+    // Éclair Croix : sphère qui éclate sur la cible ; double juste après une Flamme Croix réussie.
+    targeting: { kind: TargetingKind.Blast, range: { min: 1, max: 4 }, radius: 1 },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.AfterTwinMove, twinMoveId: "fusion-flare" },
+  },
+  "fusion-flare": {
+    targeting: { kind: TargetingKind.Blast, range: { min: 1, max: 4 }, radius: 1 },
+    effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.AfterTwinMove, twinMoveId: "fusion-bolt" },
+  },
+  "techno-blast": {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+    typeFromHeldItem: HeldItemTypeSource.Drive,
+  },
+  "natural-gift": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+    typeFromHeldItem: HeldItemTypeSource.Berry,
+    dynamicPower: { kind: DynamicPowerKind.HeldBerryGift },
+    requiresHeldBerry: true,
   },
 };

@@ -1,4 +1,4 @@
-import type { FieldTerrain, MoveDefinition } from "@pokemon-tactic/core";
+import type { FieldTerrain, HeldItemTypeSource, MoveDefinition } from "@pokemon-tactic/core";
 import {
   AttackStatSource,
   CallMoveSourceKind,
@@ -11,7 +11,7 @@ import {
   TargetingKind,
   Weather,
 } from "@pokemon-tactic/core";
-import { getTypeName } from "@pokemon-tactic/data";
+import { getMoveName, getTypeName } from "@pokemon-tactic/data";
 import type { AttackSubmenuMoveView, ContextualStat } from "@pokemon-tactic/render-ports";
 import {
   type BlockedMoveTag,
@@ -82,6 +82,12 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "moveTooltip.tag.rage",
   [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
   [StatusType.Snatching]: "moveTooltip.tag.snatch",
+};
+
+const ITEM_TYPE_TAG_KEY: Record<HeldItemTypeSource, string> = {
+  plate: "moveTooltip.tag.typeFromPlate",
+  drive: "moveTooltip.tag.typeFromDrive",
+  berry: "moveTooltip.tag.typeFromBerry",
 };
 
 export interface MoveTooltip {
@@ -283,6 +289,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.effects.some((effect) => effect.kind === EffectKind.RecycleItem)) {
     keys.push("moveTooltip.tag.recycleItem");
   }
+  if (move.typeFromHeldItem !== undefined) {
+    keys.push(ITEM_TYPE_TAG_KEY[move.typeFromHeldItem]);
+  }
   if (move.requiresEatenBerry === true) {
     keys.push("moveTooltip.tag.requiresBerry");
   }
@@ -394,6 +403,13 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
 
   const lines = keys.map((key) => config.translate(key));
+  if (move.dynamicPower?.twinMoveId !== undefined) {
+    lines.push(
+      config.translate("moveTooltip.tag.afterTwinMove", {
+        move: getMoveName(move.dynamicPower.twinMoveId, config.getLanguage()),
+      }),
+    );
+  }
   if (move.typeEffectivenessOverride !== undefined) {
     const { against, multiplier } = move.typeEffectivenessOverride;
     lines.push(
