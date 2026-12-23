@@ -127,6 +127,58 @@ describe("Osmose (power-of-alchemy)", () => {
   });
 });
 
+describe("what Osmose may take", () => {
+  const heirOf = (abilityId: string) =>
+    playMove("shadow-claw", {
+      // The first blow would only break Fantômasque and Tête de Gel.
+      foe: { currentHp: 1, abilityId, disguiseBroken: true, iceFaceBroken: true },
+      ally: {
+        playerId: PlayerId.Player2,
+        position: { x: 4, y: 2 },
+        abilityId: "power-of-alchemy",
+      },
+    }).ally().abilityIdOverride;
+
+  it("leaves the talents the games refuse", () => {
+    for (const abilityId of ["disguise", "ice-face", "hunger-switch", "wonder-guard", "trace"]) {
+      expect([abilityId, heirOf(abilityId)]).toEqual([abilityId, undefined]);
+    }
+  });
+
+  it("takes Dégobage", () => {
+    expect(heirOf("gulp-missile")).toBe("gulp-missile");
+  });
+
+  it("puts an aura to work at once, even when its former holder dies of poison", () => {
+    const battle = playMove("splash", {
+      at: { x: 2, y: 2 },
+      foe: {
+        position: { x: 4, y: 3 },
+        abilityId: "intimidate",
+        currentHp: 1,
+        statusEffects: [{ type: StatusType.Poisoned, remainingTurns: null }],
+      },
+      ally: {
+        playerId: PlayerId.Player2,
+        position: { x: 3, y: 2 },
+        abilityId: "power-of-alchemy",
+      },
+    });
+    expect(battle.caster.statStages[StatName.Attack]).toBe(0);
+    for (let turn = 0; turn < 4 && battle.foe.currentHp > 0; turn++) {
+      const active = battle.state.pokemon.get(battle.state.activePokemonId) as PokemonInstance;
+      battle.engine.submitAction(active.playerId as PlayerId, {
+        kind: ActionKind.EndTurn,
+        pokemonId: active.id,
+        direction: active.orientation,
+      });
+    }
+    expect(battle.foe.currentHp).toBe(0);
+    expect(battle.ally().abilityIdOverride).toBe("intimidate");
+    expect(battle.caster.statStages[StatName.Attack]).toBe(-1);
+  });
+});
+
 describe("Voile Pastel (pastel-veil)", () => {
   const poisoned = { statusEffects: [{ type: StatusType.Poisoned, remainingTurns: null }] };
   const veiled = { playerId: PlayerId.Player2, position: { x: 4, y: 2 }, abilityId: "pastel-veil" };
@@ -237,13 +289,16 @@ describe("Breuvage Suspect (curious-medicine)", () => {
 });
 
 describe("Entêtement (gorilla-tactics)", () => {
-  const stubborn = { abilityId: "gorilla-tactics", moveIds: ["tackle", "ember"] };
+  const stubborn = { abilityId: "gorilla-tactics", moveIds: ["tackle", "ember", "foul-play"] };
 
   it("strikes half as hard again at physical moves only, as foreseen", () => {
-    const gain = (moveId: string) =>
-      foreseenDamage(playMove(moveId, { caster: stubborn })) /
-      foreseenDamage(playMove(moveId, { caster: { ...stubborn, abilityId: "run-away" } }));
-    expect(gain("tackle")).toBeCloseTo(1.5, 0);
+    const combatStats = { ...MockPokemon.base.combatStats, attack: 400, spAttack: 400 };
+    const foe = { currentHp: 4000, maxHp: 4000, combatStats };
+    const dealt = (moveId: string, abilityId: string) =>
+      foreseenDamage(playMove(moveId, { caster: { ...stubborn, abilityId, combatStats }, foe }));
+    const gain = (moveId: string) => dealt(moveId, "gorilla-tactics") / dealt(moveId, "run-away");
+    expect(gain("tackle")).toBeCloseTo(1.5, 1);
+    expect(gain("foul-play")).toBeCloseTo(1.5, 1);
     expect(gain("ember")).toBe(1);
   });
 

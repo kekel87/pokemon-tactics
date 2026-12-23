@@ -14,16 +14,16 @@ afterEach(() => {
 
 const { combatStats, statStages } = MockPokemon.base;
 const strong = { combatStats: { ...combatStats, attack: 120, spAttack: 60 } };
+const gifted = { combatStats: { ...combatStats, attack: 60, spAttack: 120 } };
 const roughSkin = { abilityId: "rough-skin" };
 
 describe("Kokiyarme (shell-side-arm)", () => {
   it("touches its target when it is stronger as a physical move, as foreseen", () => {
-    const special = { combatStats: { ...combatStats, attack: 60, spAttack: 120 } };
     const physical = playMove("shell-side-arm", { caster: strong, foe: roughSkin });
     expect(foreseenDamage(physical)).toBeGreaterThan(0);
     expect(physical.caster.currentHp).toBeLessThan(400);
 
-    const ranged = playMove("shell-side-arm", { caster: special, foe: roughSkin });
+    const ranged = playMove("shell-side-arm", { caster: gifted, foe: roughSkin });
     expect(foreseenDamage(ranged)).toBeGreaterThan(0);
     expect(ranged.caster.currentHp).toBe(400);
   });
@@ -38,13 +38,15 @@ describe("Kokiyarme (shell-side-arm)", () => {
   });
 
   it("is sent back by Riposte when physical, by Voile Miroir when special", () => {
-    const against = (kind: DefensiveKind) =>
+    const against = (kind: DefensiveKind, caster = strong) =>
       playMove("shell-side-arm", {
-        caster: strong,
+        caster,
         foe: { activeDefense: { kind, appliedAtAction: 0 } },
       }).caster.currentHp;
     expect(against(DefensiveKind.Counter)).toBeLessThan(400);
     expect(against(DefensiveKind.MirrorCoat)).toBe(400);
+    expect(against(DefensiveKind.Counter, gifted)).toBe(400);
+    expect(against(DefensiveKind.MirrorCoat, gifted)).toBeLessThan(400);
   });
 
   it("poisons one time in five", () => {

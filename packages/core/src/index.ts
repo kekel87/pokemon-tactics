@@ -108,6 +108,7 @@ export {
 } from "./battle/nature-modifier";
 export type { OhkoImmunity } from "./battle/ohko";
 export { applyOpponentStatDrop } from "./battle/opponent-stat-drop";
+export { isOrbStatusBlocked } from "./battle/orb-status-block";
 export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export { paysLifeOrb } from "./battle/pays-life-orb";

@@ -1,3 +1,4 @@
+import type { AbilityHandlerRegistry } from "../battle/ability-handler-registry";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { TerrainType } from "../enums/terrain-type";
@@ -48,6 +49,7 @@ export interface ItemEndTurnContext {
   pokemon: PokemonInstance;
   state: BattleState;
   selfTypes: PokemonType[];
+  abilityRegistry?: AbilityHandlerRegistry;
 }
 
 export interface ItemTerrainContext {
