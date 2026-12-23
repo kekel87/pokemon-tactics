@@ -1425,6 +1425,11 @@ function scoreVenomDrench(
   return hitChance * share * weights.statChanges * 1.5;
 }
 
+/** An ally's boost with a foe within reach: just ahead of ending the turn, a real strike wins. */
+function boostWithOpening(weights: AiProfile["scoringWeights"], boosts: number): number {
+  return FACING_THE_FOE + weights.statChanges * 0.1 * boosts;
+}
+
 function scoreAllyTargetMove(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   currentPokemon: PokemonInstance,
@@ -1486,9 +1491,8 @@ function scoreAllyTargetMove(
     if (isWasted) {
       return -1;
     }
-    // À portée d'attaque, juste de quoi passer devant la fin de tour : une vraie frappe l'emporte.
     return hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
-      ? FACING_THE_FOE + weights.statChanges * 0.1 * headroom
+      ? boostWithOpening(weights, headroom)
       : weights.statChanges * ALLY_BUFF_FREE_TURN * headroom;
   }
 
@@ -1847,7 +1851,12 @@ function scoreSelfMove(
       }
       beneficiaries += buffHeadroom(candidate, move, radiusBuff.target);
     }
-    return beneficiaries <= 0 ? -1 : beneficiaries * weights.statChanges;
+    if (beneficiaries <= 0) {
+      return -1;
+    }
+    return hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+      ? boostWithOpening(weights, beneficiaries)
+      : beneficiaries * weights.statChanges;
   }
 
   // Aromatherapy (team status cure): value by allies carrying a major status in radius.
@@ -2453,7 +2462,7 @@ function scoreAcupressure(
     return -1;
   }
   const stages = sumStatStages(target, BATTLE_STAT_STAGE_NAMES);
-  if (stages >= 30) {
+  if (stages >= 30 || effectiveAbilityId(target) === "contrary") {
     return -1;
   }
   let score = weights.statChanges * 0.8 * Math.min(1, Math.max(0.2, 1 - stages / 20));

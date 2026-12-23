@@ -3670,8 +3670,12 @@ export class BattleEngine {
     move: MoveDefinition,
     aim: Position,
   ): PokemonInstance {
+    // A foe's threat is read without an aim: off its axes, a dash reaches nothing and stays put.
+    const isAligned = attacker.position.x === aim.x || attacker.position.y === aim.y;
     const landing =
-      move.targeting.kind === TargetingKind.Dash ? this.dashPath(attacker, aim).destination : null;
+      move.targeting.kind === TargetingKind.Dash && isAligned
+        ? this.dashPath(attacker, aim).destination
+        : null;
     return landing === null ? attacker : { ...attacker, position: landing };
   }
 

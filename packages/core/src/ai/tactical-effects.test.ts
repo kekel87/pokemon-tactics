@@ -4,25 +4,32 @@ import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
+import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
-import { HARD_PROFILE } from "./ai-profiles";
+import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 
 const MOVES = new Map(loadData().moves.map((move) => [move.id, move]));
 
 type Board = Partial<Record<"caster" | "foe" | "ally", Partial<PokemonInstance>>>;
 
-function score(moveId: string, targetPosition: Position, board: Board = {}): number {
+function score(
+  moveId: string,
+  targetPosition: Position,
+  board: Board = {},
+  profile: AiProfile = HARD_PROFILE,
+): number {
   const { engine, state } = setupMove(moveId, board);
   return scoreAction(
     { kind: ActionKind.UseMove, pokemonId: "caster", moveId, targetPosition },
     state,
     MOVES,
     engine,
-    HARD_PROFILE,
+    profile,
   );
 }
 
@@ -177,4 +184,21 @@ it("aims a dash at the tile that boosts it", () => {
     );
 
   expect(aimAt(far)).toBeGreaterThan(aimAt({ x: CASTER_TILE.x + 1, y: CASTER_TILE.y }));
+});
+
+it.each([HARD_PROFILE, MEDIUM_PROFILE, EASY_PROFILE])("strikes rather than howls", (profile) => {
+  const board = {
+    caster: { moveIds: ["howl", "thunderbolt"] },
+    foe: { typeOverride: [PokemonType.Water] },
+    ally: {},
+  };
+
+  expect(score("thunderbolt", FOE_TILE, board, profile)).toBeGreaterThan(
+    score("howl", CASTER_TILE, board, profile),
+  );
+});
+
+it("spares an ally with Contraire from Acupression", () => {
+  expect(score("acupressure", ALLY_TILE, { ally: {} })).toBeGreaterThan(0);
+  expect(score("acupressure", ALLY_TILE, { ally: { abilityId: "contrary" } })).toBe(-1);
 });

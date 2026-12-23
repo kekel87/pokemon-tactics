@@ -110,6 +110,26 @@ describe("a dash in or out of a field zone", () => {
   });
 });
 
+describe("a dash toward a foe off its axes", () => {
+  it("is judged from where it stands", () => {
+    const foe = { position: { x: CASTER_TILE.x + 2, y: CASTER_TILE.y + 1 } };
+    const { engine, state } = setupMove("wild-charge", { foe });
+    const plain = engine.estimateDamage("caster", "wild-charge", "foe");
+    const beyond = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
+    state.fieldTerrains = [
+      {
+        kind: FieldTerrain.Electric,
+        casterId: "caster",
+        tiles: [beyond],
+        anchor: beyond,
+        remainingTurns: 5,
+      },
+    ];
+
+    expect(engine.estimateDamage("caster", "wild-charge", "foe")).toEqual(plain);
+  });
+});
+
 describe("a dash onto an ally by a Garde Amie holder", () => {
   it("counts the holder's own aura where it lands", () => {
     const far = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
