@@ -31,6 +31,7 @@ const registry: ShowdownImportRegistry = {
     ["Adamant", Nature.Adamant],
     ["Careful", Nature.Careful],
   ]),
+  getLegalAbilities: () => ["blaze", "solar-power"],
 };
 
 describe("importShowdownTeam — basic parsing", () => {
