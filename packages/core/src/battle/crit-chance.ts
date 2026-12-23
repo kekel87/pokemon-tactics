@@ -3,7 +3,9 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
+import { intactShell } from "./first-hit-shell";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { shouldSubstituteBlock } from "./substitute-system";
 
 /** Crit rate per accumulated stage (Gen 6+ simplified): 1/24, 1/8, 1/2, always. */
 const CRIT_THRESHOLDS: number[] = [1 / 24, 1 / 8, 0.5, 1.0];
@@ -18,7 +20,8 @@ export function getCritChance(stage: number): number {
  * The odds this hit crits, as a 0-1 probability — the pure extraction of what `calculateDamage`
  * used to compute inline, so the combat preview (plan 175) can show it without rolling anything.
  *
- * Returns exactly `0` when the defender is crit-immune (Coque Armure / Muscle Coque) and exactly
+ * Returns exactly `0` when the defender is crit-immune (Coque Armure / Muscle Coque, a Fantômasque or
+ * Tête de Gel still whole) and exactly
  * `1` when the crit is forced (Yama Arashi's `alwaysCrit`, Affilage's `guaranteedCritArmed`);
  * callers render those two as "Impossible" / "Garanti" rather than as percentages.
  *
@@ -34,6 +37,12 @@ export function effectiveCritChance(
 ): number {
   // Brise Moule ignores the defender's breakable crit immunity, hence the same resolver as damage.
   if (resolveDefensiveAbility(abilityRegistry, defender, attacker)?.preventsCrit) {
+    return 0;
+  }
+  if (
+    intactShell(abilityRegistry, defender, attacker, move.category) !== null &&
+    !shouldSubstituteBlock(attacker, defender, move)
+  ) {
     return 0;
   }
   if (move.alwaysCrit === true || attacker.guaranteedCritArmed === true) {

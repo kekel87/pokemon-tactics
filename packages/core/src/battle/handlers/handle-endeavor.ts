@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { strikeShell } from "../first-hit-shell";
 
 /**
  * Effort (endeavor): sets the target's current HP to the caster's current HP, but only when the
@@ -16,6 +17,10 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   }
   if (target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
+  }
+  const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
+  if (shellEvents !== null) {
+    return shellEvents;
   }
   const damage = target.currentHp - caster.currentHp;
   target.currentHp = caster.currentHp;

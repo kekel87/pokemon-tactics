@@ -137,19 +137,8 @@ function retaliationBerry(id: HeldItemId, category: Category): HeldItemHandler {
     id,
     isBerry: true,
     retaliatesWhenKnockedOut: true,
-    onAfterDamageReceived: ({
-      target,
-      attacker,
-      move,
-      damageDealt,
-      attackerIgnoresIndirectDamage,
-    }) => {
-      if (
-        damageDealt <= 0 ||
-        move.category !== category ||
-        attackerIgnoresIndirectDamage ||
-        attacker.currentHp <= 0
-      ) {
+    onAfterDamageReceived: ({ target, attacker, move, attackerIgnoresIndirectDamage }) => {
+      if (move.category !== category || attackerIgnoresIndirectDamage || attacker.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
       const damage = Math.min(
@@ -436,8 +425,8 @@ function categoryReactionBerry(
     isBerry: true,
     // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
     onEaten: (eater) => raiseHolderStat(eater, stat, berryPotency(eater)),
-    onAfterDamageReceived: ({ target, move, damageDealt }) => {
-      if (damageDealt <= 0 || move.category !== category || target.currentHp <= 0) {
+    onAfterDamageReceived: ({ target, move }) => {
+      if (move.category !== category || target.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
       const raised = raiseHolderStat(target, stat, berryPotency(target));
@@ -794,20 +783,9 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.RockyHelmet,
     retaliatesWhenKnockedOut: true,
-    onAfterDamageReceived: ({
-      target,
-      attacker,
-      isContact,
-      damageDealt,
-      attackerIgnoresIndirectDamage,
-    }) => {
+    onAfterDamageReceived: ({ target, attacker, isContact, attackerIgnoresIndirectDamage }) => {
       // isContact already accounts for Pare-Effet (protective-pads) on the attacker.
-      if (
-        damageDealt <= 0 ||
-        !isContact ||
-        attackerIgnoresIndirectDamage ||
-        attacker.currentHp <= 0
-      ) {
+      if (!isContact || attackerIgnoresIndirectDamage || attacker.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / ROCKY_HELMET_FRACTION));
@@ -1523,8 +1501,8 @@ const baseItemHandlers: HeldItemHandler[] = [
         },
       ];
     },
-    onAfterDamageReceived: ({ target, attacker, isContact, damageDealt }) => {
-      if (damageDealt <= 0 || !isContact || attacker.currentHp <= 0) {
+    onAfterDamageReceived: ({ target, attacker, isContact }) => {
+      if (!isContact || attacker.currentHp <= 0) {
         return { events: [], consumeItem: false };
       }
       const moved = stealHeldItem(attacker, target);

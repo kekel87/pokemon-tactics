@@ -35,7 +35,7 @@ import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
-import { firstHitShell } from "../first-hit-shell";
+import { breakShell, intactShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem } from "../held-item-transfer";
@@ -200,7 +200,7 @@ function dealSingleHit(
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
   let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
 
-  const effectiveness = moveEffectiveness(
+  const typeEffectiveness = moveEffectiveness(
     context.state,
     context.typeChart,
     context.move,
@@ -214,7 +214,7 @@ function dealSingleHit(
   // path is only reached for a non-immune target; the `=== 0 ? 0` is a defensive failsafe. Everything
   // downstream (Protection/Ténacité via checkDefense, Baie Ceinture, Clone) applies as usual.
   if (context.move.isOhko) {
-    damage = effectiveness === 0 ? 0 : target.maxHp;
+    damage = typeEffectiveness === 0 ? 0 : target.maxHp;
   }
 
   const defenseResult =
@@ -231,9 +231,12 @@ function dealSingleHit(
 
   const subBlocks = shouldSubstituteBlock(context.attacker, target, context.move);
   // Before Fermeté and Ceinture Force: a hit the shell takes leaves them nothing to save.
-  const shell = subBlocks
-    ? null
-    : firstHitShell(context.abilityRegistry, target, context.attacker, resolvedMove, damage);
+  const shell =
+    subBlocks || damage <= 0
+      ? null
+      : intactShell(context.abilityRegistry, target, context.attacker, resolvedMove.category);
+  // A hit the shell takes is neither super effective nor resisted.
+  const effectiveness = shell === null ? typeEffectiveness : 1;
 
   let actualDamage = shell?.damage ?? damage;
   if (shell === null && defenseResult.endureAtOne) {
@@ -320,17 +323,7 @@ function dealSingleHit(
   }
 
   if (shell !== null) {
-    if (shell.abilityId === "ice-face") {
-      target.iceFaceBroken = true;
-    } else {
-      target.disguiseBroken = true;
-    }
-    events.push({
-      type: BattleEventType.AbilityActivated,
-      pokemonId: target.id,
-      abilityId: shell.abilityId,
-      targetIds: [target.id],
-    });
+    events.push(breakShell(target, shell));
   }
 
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed
@@ -345,6 +338,7 @@ function dealSingleHit(
   let focusBandTriggered = false;
   const focusBandChance = targetItem?.survivesLethalHitChance;
   if (
+    shell === null &&
     focusBandChance !== undefined &&
     !defenseResult.endureAtOne &&
     !sturdyTriggered &&
@@ -360,7 +354,11 @@ function dealSingleHit(
   // Drain and recoil count the HP really lost, not the overkill.
   const hpLost = Math.min(target.currentHp, actualDamage);
   target.currentHp -= hpLost;
-  context.shared.lastDamageDealt += hpLost;
+  // What a broken shell costs is not damage dealt: neither drain nor recoil comes from it.
+  const damageDealt = shell === null ? hpLost : 0;
+  context.shared.lastDamageDealt += damageDealt;
+  // A hit the shell takes has landed all the same: it sets off everything a hit does.
+  const hasLanded = actualDamage > 0 || shell !== null;
 
   if (actualDamage > 0) {
     context.shared.woundedPokemonIds ??= new Set<string>();
@@ -369,7 +367,6 @@ function dealSingleHit(
     // Assurance / Avalanche / Revenge / Rage Fist can read it on later turns.
     const clock = context.state.actionCounter ?? 0;
     target.lastDamagedAtAction = clock;
-    target.timesHit = (target.timesHit ?? 0) + 1;
     if (context.attacker.id !== target.id && context.attacker.playerId !== target.playerId) {
       target.lastDamagedByEnemyAtAction = clock;
     }
@@ -378,6 +375,10 @@ function dealSingleHit(
     if (context.attacker.id !== target.id) {
       target.lastHitBy = { attackerId: context.attacker.id, moveId: context.move.id };
     }
+  }
+
+  if (hasLanded) {
+    target.timesHit = (target.timesHit ?? 0) + 1;
     // Reactive-charge family (plan 150): a charging Mitra-Poing / Bec-Canon / Carapiège that is
     // struck during its wait window reacts here (interrupt focus / burn contact attacker / arm the
     // trap). Self-recoil never triggers it. Runs after the hit lands, before any KO resolution.
@@ -462,7 +463,7 @@ function dealSingleHit(
     });
   }
 
-  events.push(...drainFromHit(context, target, hpLost));
+  events.push(...drainFromHit(context, target, damageDealt));
   const heldBeforeTheft = target.heldItemId;
   // A resist berry that softened this hit is already eaten by its holder: nothing left to steal.
   const berryAlreadyEaten =
@@ -474,7 +475,7 @@ function dealSingleHit(
 
   // Frénésie (rage): Attack +1 on every hit taken.
   if (
-    actualDamage > 0 &&
+    hasLanded &&
     target.currentHp > 0 &&
     context.attacker.id !== target.id &&
     target.volatileStatuses.some((volatile) => volatile.type === StatusType.Raging)
@@ -549,7 +550,7 @@ function dealSingleHit(
     }
   }
 
-  if (actualDamage > 0 && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
+  if (hasLanded && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
     const abilityEvents = attackerAbility.onAfterDamageDealt({
       self: context.attacker,
       target,
@@ -571,7 +572,7 @@ function dealSingleHit(
     reactingItem?.isBerry === true && damageContext.fieldGlobal.defenderBerriesSuppressed === true;
   const survivedHit = target.currentHp > 0;
   if (
-    actualDamage > 0 &&
+    hasLanded &&
     (survivedHit || reactingItem?.retaliatesWhenKnockedOut === true) &&
     reactingItem?.onAfterDamageReceived &&
     !berrySuppressed
@@ -603,7 +604,7 @@ function dealSingleHit(
   // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
   // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
   // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  if (actualDamage > 0 && (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)) {
+  if (hasLanded && (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)) {
     const grid = new Grid(
       context.state.grid[0]?.length ?? 0,
       context.state.grid.length,
