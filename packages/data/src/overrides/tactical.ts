@@ -5234,4 +5234,17 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  "shadow-bone": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 20,
+      },
+    ],
+  },
 };

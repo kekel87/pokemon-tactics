@@ -132,6 +132,7 @@ import {
 } from "./field-global-system";
 import {
   decrementFieldTerrainsTimer,
+  getFieldTerrainAt,
   isEnemyPsychicBarrierAt,
   isOnFieldTerrain,
   PSYCHIC_BARRIER_IMPACT_HEIGHT,
@@ -178,6 +179,7 @@ import { consumeHeldItem } from "./held-item-transfer";
 import { withHeldItemType } from "./held-plate-type";
 import { hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
+import { inheritTalent } from "./inherited-talent";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
 import {
@@ -5286,22 +5288,20 @@ export class BattleEngine {
     });
   }
 
-  private emitWeatherAbilityActivation(pokemonId: string, events: BattleEvent[]): void {
+  private emitFieldAbilityActivation(pokemonId: string, events: BattleEvent[]): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon || pokemon.currentHp <= 0) {
-      return;
-    }
-    const activeWeather = this.getEffectiveWeather();
-    if (activeWeather === Weather.None) {
       return;
     }
     const handler = this.abilityRegistry?.getForPokemon(pokemon);
     if (!handler) {
       return;
     }
-    const matchesSpeed = handler.weatherSpeedBoost?.weather === activeWeather;
-    const matchesEvasion = handler.weatherEvasionBoost?.weather === activeWeather;
-    if (!matchesSpeed && !matchesEvasion) {
+    const activeWeather = this.getEffectiveWeather();
+    const hasWeather = activeWeather !== Weather.None;
+    const matchesSpeed = hasWeather && handler.weatherSpeedBoost?.weather === activeWeather;
+    const matchesEvasion = hasWeather && handler.weatherEvasionBoost?.weather === activeWeather;
+    if (!matchesSpeed && !matchesEvasion && this.terrainSpeedMultiplier(pokemon) === 1) {
       return;
     }
     const event: BattleEvent = {
@@ -5352,6 +5352,7 @@ export class BattleEngine {
     // Sacrifice family (plan 147): resolve Lien du Destin / Rancune while the KO'd mon still carries
     // its volatiles and `lastHitBy` (both cleared below). Read the killing-blow attribution once.
     const killedBy = pokemon.lastHitBy;
+    const talentAtFall = effectiveAbilityId(pokemon);
     const hasDestinyBond = pokemon.volatileStatuses.some((v) => v.type === StatusType.DestinyBond);
     const hasGrudge = pokemon.volatileStatuses.some((v) => v.type === StatusType.Grudge);
     if (killedBy) {
@@ -5507,6 +5508,10 @@ export class BattleEngine {
         this.emit(event);
         events.push(event);
       }
+      for (const event of inheritTalent(this.state, pokemon, talentAtFall, this.abilityRegistry)) {
+        this.emit(event);
+        events.push(event);
+      }
     }
 
     this.checkVictory();
@@ -5617,12 +5622,20 @@ export class BattleEngine {
     events.push(endEvent);
   }
 
+  /** Surf Caudal (surge-surfer): what the terrain under the holder does to its Speed. */
+  private terrainSpeedMultiplier(pokemon: PokemonInstance): number {
+    const boost = this.abilityRegistry?.getForPokemon(pokemon)?.terrainSpeedBoost;
+    return boost !== undefined && getFieldTerrainAt(this.state, pokemon.position) === boost.terrain
+      ? boost.multiplier
+      : 1;
+  }
+
   private getCtGainForPokemon(pokemonId: string): number {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
       return 0;
     }
-    const baseStat = effectiveBaseSpeed(pokemon);
+    const baseStat = effectiveBaseSpeed(pokemon) * this.terrainSpeedMultiplier(pokemon);
     const stages = pokemon.statStages[StatName.Speed] ?? 0;
     // Trick Room ("Distorsion"): inside a zone the tempo is reflected — feed an inverted base Speed
     // (and inverted Speed stages) through the usual curve so slow mons act first while the gain stays
@@ -5879,7 +5892,7 @@ export class BattleEngine {
       this.emit(turnStarted);
       events.push(turnStarted);
 
-      this.emitWeatherAbilityActivation(nextPokemonId, events);
+      this.emitFieldAbilityActivation(nextPokemonId, events);
 
       const startTurnResult = this.turnPipeline.executeStartTurn(nextPokemonId, this.state);
       for (const event of startTurnResult.events) {
