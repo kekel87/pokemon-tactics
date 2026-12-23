@@ -3586,7 +3586,7 @@ const orichalcumPulse: AbilityHandler = {
 };
 
 // Moteur à Hadrons (hadron-engine): Electric Terrain at the start of the battle. Its Sp. Atk boost on
-// the terrain is not read (see plan 265, « À valider »).
+// the terrain is read by `paradox-boost`.
 const hadronEngine: AbilityHandler = {
   id: "hadron-engine",
   terrainAutoSetter: FieldTerrain.Electric,

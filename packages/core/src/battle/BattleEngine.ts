@@ -195,6 +195,7 @@ import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
+import { paradoxCtMultiplier } from "./paradox-boost";
 import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
@@ -3966,12 +3967,12 @@ export class BattleEngine {
       }
     }
 
-    if (!rewritesStatStages(effectiveMove)) {
     this.playDancers(pokemon, effectiveMove, targets, effectEvents, events);
     if (this.battleOver) {
       return { success: true, events };
     }
 
+    if (!rewritesStatStages(effectiveMove)) {
       this.applyStatChangeItems([...events], events);
     }
     this.emitPositionLinkedChecks(events);
@@ -5495,8 +5496,8 @@ export class BattleEngine {
     // Sacrifice family (plan 147): resolve Lien du Destin / Rancune while the KO'd mon still carries
     // its volatiles and `lastHitBy` (both cleared below). Read the killing-blow attribution once.
     const killedBy = pokemon.lastHitBy;
-    const hasDestinyBond = pokemon.volatileStatuses.some((v) => v.type === StatusType.DestinyBond);
     const talentAtFall = effectiveAbilityId(pokemon);
+    const hasDestinyBond = pokemon.volatileStatuses.some((v) => v.type === StatusType.DestinyBond);
     const hasGrudge = pokemon.volatileStatuses.some((v) => v.type === StatusType.Grudge);
     if (killedBy) {
       const killer = this.state.pokemon.get(killedBy.attackerId);
@@ -5782,7 +5783,8 @@ export class BattleEngine {
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
-    return Math.round(base * windMultiplier * modifier);
+    const paradoxMultiplier = paradoxCtMultiplier(this.state, pokemon);
+    return Math.round(base * windMultiplier * paradoxMultiplier * modifier);
   }
 
   /**
@@ -6225,8 +6227,6 @@ export class BattleEngine {
     );
   }
 
-  private snatchMove(
-    snatcher: PokemonInstance,
   /** Danseuse: a holder aims at the performer, or at the same targets as its performing teammate. */
   private playDancers(
     performer: PokemonInstance,
@@ -6251,6 +6251,8 @@ export class BattleEngine {
     }
   }
 
+  private snatchMove(
+    snatcher: PokemonInstance,
     caster: PokemonInstance,
     move: MoveDefinition,
     targetPosition: Position,

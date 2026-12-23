@@ -395,14 +395,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Reduce un 25 % la Defensa Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
   },
   protosynthesis: {
-    en: "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
-    fr: "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
-    es: "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+    en: "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%, or by 50% if it is Speed.",
+    fr: "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur, ou de 50 % si c'est la Vitesse.",
+    es: "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador, o un 50 % si es la Velocidad.",
   },
   "quark-drive": {
-    en: "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
-    fr: "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
-    es: "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+    en: "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%, or by 50% if it is Speed.",
+    fr: "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur, ou de 50 % si c'est la Vitesse.",
+    es: "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador, o un 50 % si es la Velocidad.",
   },
   "toxic-debris": {
     en: "When hit by a physical move, scatters Toxic Spikes under the attacker.",
@@ -420,9 +420,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Al recibir un ataque, cubre el suelo alrededor del portador con Campo de Hierba.",
   },
   "hadron-engine": {
-    en: "Sets Electric Terrain at the start of the battle.",
-    fr: "Pose un Champ Électrifié au début du combat.",
-    es: "Crea un Campo Eléctrico al inicio del combate.",
+    en: "Sets Electric Terrain at the start of the battle. On this terrain, the holder's Special Attack is boosted by a third.",
+    fr: "Pose un Champ Électrifié au début du combat. Sur ce champ, l'Attaque Spéciale du porteur augmente d'un tiers.",
+    es: "Crea un Campo Eléctrico al inicio del combate. En este campo, el Ataque Especial del portador aumenta un tercio.",
   },
   "armor-tail": {
     en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
