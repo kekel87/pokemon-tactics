@@ -298,14 +298,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Sin efecto por ahora.",
   },
   "wimp-out": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "When its HP falls to half or less, the holder returns to its starting zone.",
+    fr: "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+    es: "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial.",
   },
   "emergency-exit": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "When its HP falls to half or less, the holder returns to its starting zone.",
+    fr: "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+    es: "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial.",
   },
   stakeout: {
     en: "Doubles damage to a target that has withdrawn or returned to its starting zone since its last turn.",
@@ -401,9 +401,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Sin efecto por ahora.",
   },
   "screen-cleaner": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",
+    fr: "Quand le porteur se replie ou revient sur sa zone de placement, il retire toutes les Protection, Mur Lumière et Voile Aurore.",
+    es: "Cuando el portador se retira o vuelve a su zona inicial, elimina todos los Reflejo, Pantalla de Luz y Velo Aurora.",
   },
   "tablets-of-ruin": {
     en: "Lowers the Attack of every other Pokémon within 2 tiles by 25%, allies included.",
@@ -464,6 +464,16 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Status moves cost 25% more CT, but ignore the target's Ability.",
     fr: "Les capacités de statut coûtent 25 % de CT en plus, mais ignorent le talent de la cible.",
     es: "Los movimientos de estado cuestan un 25 % más de CT, pero ignoran la habilidad del objetivo.",
+  },
+  hospitality: {
+    en: "When the holder withdraws or returns to its starting zone, restores 1/4 of the HP of its allies within 2 tiles.",
+    fr: "Quand le porteur se replie ou revient sur sa zone de placement, il rend 1/4 de leurs PV à ses alliés à 2 cases ou moins.",
+    es: "Cuando el portador se retira o vuelve a su zona inicial, restaura 1/4 de los PS de sus aliados a 2 casillas o menos.",
+  },
+  costar: {
+    en: "When the holder withdraws or returns to its starting zone, it copies the stat changes of its nearest ally within 2 tiles.",
+    fr: "Quand le porteur se replie ou revient sur sa zone de placement, il copie les changements de stats de son allié le plus proche, à 2 cases ou moins.",
+    es: "Cuando el portador se retira o vuelve a su zona inicial, copia los cambios de características de su aliado más cercano, a 2 casillas o menos.",
   },
 };
 
