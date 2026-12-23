@@ -3846,7 +3846,7 @@ export class BattleEngine {
         pokemon,
         effectiveMove.targeting.retreatRange,
         retreatPosition,
-        targets.length > 0,
+        this.staysAfterHitAndRun(effectiveMove, targets, effectEvents),
         events,
       );
     }
@@ -4505,15 +4505,43 @@ export class BattleEngine {
     events.push(event);
   }
 
+  /**
+   * Demi-Tour needs someone to hit; Dernier Mot, a status move, needs a stat really lowered. Armure
+   * Miroir sends the drop back but lets the user go, as in the games.
+   */
+  private staysAfterHitAndRun(
+    move: MoveDefinition,
+    targets: readonly PokemonInstance[],
+    effectEvents: readonly BattleEvent[],
+  ): HitAndRunRetreatFallbackReason | null {
+    if (targets.length === 0) {
+      return HitAndRunRetreatFallbackReason.Miss;
+    }
+    if (move.category !== Category.Status) {
+      return null;
+    }
+    const targetIds = new Set(targets.map((target) => target.id));
+    const hasWorked = effectEvents.some(
+      (event) =>
+        (event.type === BattleEventType.StatChanged &&
+          event.stages < 0 &&
+          targetIds.has(event.targetId)) ||
+        (event.type === BattleEventType.AbilityActivated &&
+          event.abilityId === "mirror-armor" &&
+          targetIds.has(event.pokemonId)),
+    );
+    return hasWorked ? null : HitAndRunRetreatFallbackReason.NoEffect;
+  }
+
   private hitAndRunMoveCaster(
     pokemon: PokemonInstance,
     retreatRange: RangeConfig,
     retreatPosition: Position | undefined,
-    hitLanded: boolean,
+    whyItStays: HitAndRunRetreatFallbackReason | null,
     events: BattleEvent[],
   ): void {
-    if (!hitLanded) {
-      this.emitHitAndRunFallback(pokemon, HitAndRunRetreatFallbackReason.Miss, events);
+    if (whyItStays !== null) {
+      this.emitHitAndRunFallback(pokemon, whyItStays, events);
       return;
     }
 

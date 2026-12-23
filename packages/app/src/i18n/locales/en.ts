@@ -953,6 +953,7 @@ const en: Translations = {
   "moveTooltip.tag.secondType": "➕ Also counts as {type} type",
   "moveTooltip.tag.electrify": "⚡ The target's moves turn Electric until the end of its next turn",
   "moveTooltip.tag.addType": "➕ Adds the {type} type to the target",
+  "moveTooltip.tag.retreatsIfLowered": "↩ Retreats only if a stat was lowered",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",

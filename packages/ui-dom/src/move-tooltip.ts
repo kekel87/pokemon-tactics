@@ -2,6 +2,7 @@ import type { FieldTerrain, HeldItemTypeSource, MoveDefinition } from "@pokemon-
 import {
   AttackStatSource,
   CallMoveSourceKind,
+  Category,
   ChargeReaction,
   CT_TEMPO_MAX,
   DefensiveKind,
@@ -244,6 +245,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     )
   ) {
     keys.push("moveTooltip.tag.nobodyMoves");
+  }
+  if (move.targeting.kind === TargetingKind.HitAndRun && move.category === Category.Status) {
+    keys.push("moveTooltip.tag.retreatsIfLowered");
   }
   if (move.hitsAirborne === true) {
     keys.push("moveTooltip.tag.hitsAirborne");

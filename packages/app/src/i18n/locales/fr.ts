@@ -958,6 +958,7 @@ const fr: Translations = {
   "moveTooltip.tag.electrify":
     "⚡ Les capacités de la cible deviennent Électrik jusqu'à la fin de son prochain tour",
   "moveTooltip.tag.addType": "➕ Ajoute le type {type} à la cible",
+  "moveTooltip.tag.retreatsIfLowered": "↩ Ne se replie que si une stat a baissé",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",
