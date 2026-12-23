@@ -6,7 +6,7 @@ import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
 
 /** Canon cap: Stockage can be used up to three times. */
-const MAX_STOCKPILE_LAYERS = 3;
+export const MAX_STOCKPILE_LAYERS = 3;
 
 /**
  * Stockage (stockpile, plan 162): add one stockpile layer (cap 3) and raise the caster's Defense and

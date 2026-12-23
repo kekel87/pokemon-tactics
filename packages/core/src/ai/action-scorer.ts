@@ -16,6 +16,8 @@ import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { healByTargetStatAmount } from "../battle/handlers/handle-heal-by-target-stat";
+import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockpile";
+import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
@@ -487,6 +489,10 @@ function scoreUseMove(
     );
   }
 
+  if (move.effects.some((effect) => effect.kind === EffectKind.VenomDrench)) {
+    return scoreVenomDrench(action, currentPokemon, enemies, engine, weights, capabilities);
+  }
+
   if (move.targetsAlly === true || move.targetsAllyOrSelf === true) {
     return scoreAllyTargetMove(action, currentPokemon, allies, move, weights);
   }
@@ -842,6 +848,11 @@ function scoreUseMove(
   if (siphon !== undefined && siphoned !== undefined && !isHealBlocked(currentPokemon)) {
     const healed = healByTargetStatAmount(currentPokemon, siphoned, siphon.stat);
     score += landing * (healed / currentPokemon.maxHp) * weights.killPotential * 0.9;
+  }
+
+  // Dégommage perd l'objet pour de bon : jeter ses Restes pour 5 PV ne paie pas.
+  if (move.effects.some((effect) => effect.kind === EffectKind.FlingItem)) {
+    score -= weights.statChanges * FLUNG_ITEM_WORTH;
   }
 
   const onlyHinders = hasStatus || hasEnemyDebuff || isDisableApplication || isEncoreApplication;
@@ -1373,6 +1384,31 @@ function scoreTauntApplication(
   return total;
 }
 
+/** Piège de Venin: three drops at once, but only on a poisoned target without a Clone. */
+function scoreVenomDrench(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const target = findAt(enemies, action.targetPosition);
+  const isPoisoned = target?.statusEffects.some(
+    (status) => status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned,
+  );
+  if (target === undefined || isPoisoned !== true || hasSubstitute(target)) {
+    return -1;
+  }
+  const lowerable = VENOM_DRENCHED_STATS.filter((stat) => target.statStages[stat] > -6);
+  if (lowerable.length === 0) {
+    return -1;
+  }
+  const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
+  const share = lowerable.length / VENOM_DRENCHED_STATS.length;
+  return hitChance * share * weights.statChanges * 1.5;
+}
+
 function scoreAllyTargetMove(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   currentPokemon: PokemonInstance,
@@ -1423,6 +1459,13 @@ function scoreAllyTargetMove(
   if (allyHeal !== undefined) {
     const missing = 1 - target.currentHp / target.maxHp;
     return missing <= 0.1 ? 0 : missing * weights.killPotential * 0.8;
+  }
+
+  // Coaching, Brume Capiteuse : un allié à Contraire y perdrait.
+  if (statChangesToward(move, EffectTarget.Targets, "raise").length > 0) {
+    const headroom = buffHeadroom(target, move, EffectTarget.Targets);
+    const isWasted = headroom <= 0 || effectiveAbilityId(target) === "contrary";
+    return isWasted ? -1 : weights.statChanges * 0.8 * headroom;
   }
 
   const hasTransfer = move.effects.some((effect) => effect.kind === EffectKind.TransferStatStages);
@@ -1701,6 +1744,16 @@ function scoreSelfMove(
     return missing <= 0.1 ? 0 : Math.min(missing, healSelf.percent) * weights.killPotential * 0.9;
   }
 
+  // Avale : le soin dépend des charges de Stockage, sans charge la capacité échoue.
+  if (move.effects.some((effect) => effect.kind === EffectKind.SwallowHeal)) {
+    const layers = currentPokemon.stockpileCount ?? 0;
+    const missing = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
+    if (layers === 0 || missing <= 0.1) {
+      return -1;
+    }
+    return Math.min(missing, swallowHealPercent(layers)) * weights.killPotential * 0.9;
+  }
+
   // Heal-over-time setup (ingrain, aqua-ring): worthwhile when hurt and not already active.
   const hotEffect = move.effects.find(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.PostHealOverTime }> =>
@@ -1774,7 +1827,7 @@ function scoreSelfMove(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.CureTeamStatus }> =>
       effect.kind === EffectKind.CureTeamStatus,
   );
-  if (cureEffect !== undefined) {
+  if (cureEffect !== undefined && !hasSelfBuff) {
     if (!state) {
       return weights.statChanges;
     }
@@ -1841,7 +1894,11 @@ function scoreSelfMove(
     return nearestEnemyDist > 2 ? weights.statChanges * 3 : weights.statChanges;
   }
 
-  if (!hasSelfBuff) {
+  const isStockpile = move.effects.some((effect) => effect.kind === EffectKind.Stockpile);
+  if (isStockpile && (currentPokemon.stockpileCount ?? 0) >= MAX_STOCKPILE_LAYERS) {
+    return -1;
+  }
+  if (!hasSelfBuff && !isStockpile) {
     return 0;
   }
 
@@ -1860,7 +1917,7 @@ function scoreSelfMove(
    * `-1` et non `0` : le score doit être NÉGATIF pour que `pickScoredAction` écarte l'action de son
    * `topN` (il filtre sur `score >= 0`). À 0, elle restait candidate et pouvait être piochée.
    */
-  const headroom = selfBuffHeadroom(currentPokemon, move);
+  const headroom = buffHeadroom(currentPokemon, move, EffectTarget.Self);
   if (headroom <= 0) {
     return -1;
   }
@@ -1903,8 +1960,10 @@ function scoreSelfMove(
     ? weights.statChanges * SETUP_WITH_OPENING
     : weights.statChanges * SETUP_FREE_TURN;
   // Le score suit le gain RÉEL : un move à +2 vaut moitié prix à +5, un move à +1 vaut plein tarif
-  // jusqu'à +5 puis plus rien. Voir `selfBuffHeadroom`.
-  return base * headroom;
+  // jusqu'à +5 puis plus rien. Voir `buffHeadroom`.
+  // Extravaillance soigne aussi le statut de son lanceur.
+  const curesItself = cureEffect !== undefined && currentPokemon.statusEffects.length > 0;
+  return base * headroom + (curesItself ? weights.statChanges * 2 : 0);
 }
 
 /**
@@ -2112,14 +2171,14 @@ function enemyDebuffHeadroom(targets: readonly PokemonInstance[], move: MoveDefi
  * code. Un move à +1 vaut plein tarif de 0 à +5 puis bascule à 0 : il n'y a pas de demi-cran à
  * gagner, donc rien à interpoler. La courbe n'est pas un lissage esthétique, c'est le gain réel.
  */
-function selfBuffHeadroom(caster: PokemonInstance, move: MoveDefinition): number {
-  const raises = statChangesToward(move, EffectTarget.Self, "raise");
+function buffHeadroom(receiver: PokemonInstance, move: MoveDefinition, side: EffectTarget): number {
+  const raises = statChangesToward(move, side, "raise");
   if (raises.length === 0) {
     return 1;
   }
   let total = 0;
   for (const raise of raises) {
-    const current = caster.statStages[raise.stat];
+    const current = receiver.statStages[raise.stat];
     total += (clampStages(current, raise.stages) - current) / raise.stages;
   }
   return total / raises.length;
@@ -2143,6 +2202,11 @@ function endByFainting(
   }
   return knockedOut < others.length ? "defeat" : "draw";
 }
+
+const VENOM_DRENCHED_STATS = [StatName.Attack, StatName.SpAttack, StatName.Speed] as const;
+
+/** What a held item is worth to its owner, on the scale of a stat boost. */
+const FLUNG_ITEM_WORTH = 0.3;
 
 /** A draw beats losing, never a plain K.O. that would win. */
 const DRAW_WORTH = 0.5;

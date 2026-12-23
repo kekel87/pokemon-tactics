@@ -4,7 +4,7 @@ import type { EffectContext } from "../../effect-handler-registry";
 import { isHealBlocked } from "../../heal-block-system";
 
 /** Heal fraction of max HP by stockpile layers: 1 → 25%, 2 → 50%, 3 → 100% (canon). */
-function swallowHealPercent(layers: number): number {
+export function swallowHealPercent(layers: number): number {
   if (layers >= 3) {
     return 1;
   }
