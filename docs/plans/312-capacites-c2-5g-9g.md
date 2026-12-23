@@ -215,6 +215,102 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 
 ---
 
+## État des 86 capacités
+
+Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présentes quand `c2-7g-9g` est partie de `c2-suite`. Les deux branches restent à réunir.
+
+| N° | Capacité | Lot | État | Branche |
+|---|---|---|---|---|
+| 1 | Chgt Vitesse | 5a | faite | tronc commun |
+| 2 | Engrenage | 5a | faite | tronc commun |
+| 3 | Chant Antique | 5a | faite | tronc commun |
+| 4 | Coup Victoire | 5a | faite | tronc commun |
+| 5 | Sheauriken | 5a | faite | tronc commun |
+| 6 | Typhon Fulgurant | 5a | faite | tronc commun |
+| 7 | Typhon Hivernal | 5a | faite | tronc commun |
+| 8 | Éclair Croix | 5b | faite | tronc commun |
+| 9 | Flamme Croix | 5b | faite | tronc commun |
+| 10 | Techno-Buster | 5b | faite | tronc commun |
+| 11 | Don Naturel | 5b | faite | tronc commun |
+| 12 | Rebondifeu | 5c | faite | tronc commun |
+| 13 | Vigilance | 5c | faite | tronc commun |
+| 14 | Patience | 5d | faite | tronc commun |
+| 15 | Géo-Contrôle | 6a | faite | tronc commun |
+| 16 | Orage Adamantin | 6a | faite | tronc commun |
+| 17 | Bouclier Royal | 6b | faite | tronc commun |
+| 18 | TrouDimensionnel | 6b | faite | tronc commun |
+| 19 | Myria-Vagues | 6c | faite | tronc commun |
+| 20 | Verrou Enchanté | 6c | faite | tronc commun |
+| 21 | Myria-Flèches | 6d | faite | tronc commun |
+| 22 | Flying Press | 6d | faite | tronc commun |
+| 23 | Sanction Suprême | 6d | faite | tronc commun |
+| 24 | Halloween | 6e | faite | `c2-suite` |
+| 25 | Maléfice Sylvain | 6e | faite | `c2-suite` |
+| 26 | Électrisation | 6e | faite | `c2-suite` |
+| 27 | Dernier Mot | 6f | faite | `c2-suite` |
+| 28 | Ancrage | 7a | faite | `c2-7g-9g` |
+| 29 | Écrous d'Poing | 7a | faite | `c2-7g-9g` |
+| 30 | Tisse Ombre | 7a | faite | `c2-7g-9g` |
+| 31 | Amass'Sable | 7b | faite | `c2-suite` |
+| 32 | Purification | 7b | faite | `c2-suite` |
+| 33 | Aria de l'Écume | 7b | faite | `c2-suite` |
+| 34 | Caboche-Kaboum | 7b | faite | `c2-suite` |
+| 35 | Dracacophonie | 7b | faite | `c2-suite` |
+| 36 | Choc Météore | 7c | faite | `c2-suite` |
+| 37 | Rayon Spectral | 7c | faite | `c2-suite` |
+| 38 | Photo-Geyser | 7c | faite | `c2-suite` |
+| 39 | Coup Varia-Type | 7d | faite | `c2-suite` |
+| 40 | Danse Éveil | 7d | faite | `c2-suite` |
+| 41 | Plasma Punch | 7d | faite | `c2-suite` |
+| 42 | Blockhaus | 7e | faite | `c2-suite` |
+| 43 | Clepto-Mânes | 7e | faite | `c2-suite` |
+| 44 | Griffes Funestes | 8a | faite | `c2-7g-9g` |
+| 45 | Hache de Pierre | 8a | faite | `c2-7g-9g` |
+| 46 | Nappage | 8a | faite | `c2-7g-9g` |
+| 47 | Overdrive | 8a | faite | `c2-7g-9g` |
+| 48 | Tir de Précision | 8a | faite | `c2-7g-9g` |
+| 49 | Roue Libre | 8a | faite | `c2-7g-9g` |
+| 50 | Selve Salvatrice | 8a | faite | `c2-7g-9g` |
+| 51 | Croque Fort | 8b | faite | `c2-7g-9g` |
+| 52 | Ultime Bastion | 8b | faite | `c2-7g-9g` |
+| 53 | Octoprise | 8b | faite | `c2-7g-9g` |
+| 54 | Draco-Flèches | 8c | faite | `c2-7g-9g` |
+| 55 | Force G | 8c | faite | `c2-7g-9g` |
+| 56 | Blocage | 8c | faite | `c2-7g-9g` |
+| 57 | Thérémonie | 8d | faite | `c2-7g-9g` |
+| 58 | Change-Côté | 8d | faite | `c2-7g-9g` |
+| 59 | Habanerage | 9a | faite | `c2-7g-9g` |
+| 60 | Lame Psychique | 9a | faite | `c2-7g-9g` |
+| 61 | Lame Puissante | 9a | faite | `c2-7g-9g` |
+| 62 | Lame Tachyonique | 9a | faite | `c2-7g-9g` |
+| 63 | Magie Florale | 9a | faite | `c2-7g-9g` |
+| 64 | Mortier Matcha | 9a | faite | `c2-7g-9g` |
+| 65 | Ruée d'Or | 9a | faite | `c2-7g-9g` |
+| 66 | Triple Plongeon | 9a | faite | `c2-7g-9g` |
+| 67 | Massue Liane | 9a | faite | `c2-7g-9g` |
+| 68 | Laser Hasard | 9b | faite | `c2-7g-9g` |
+| 69 | Hydrovapeur | 9b | faite | `c2-7g-9g` |
+| 70 | Fulgurayon | 9b | faite | `c2-7g-9g` |
+| 71 | Nitro Crash | 9b | faite | `c2-7g-9g` |
+| 72 | Turbo Volt | 9b | faite | `c2-7g-9g` |
+| 73 | Prolifération | 9b | faite | `c2-7g-9g` |
+| 74 | Double Décharge | 9c | faite | `c2-7g-9g` |
+| 75 | Marteau Mastoc | 9c | faite | `c2-7g-9g` |
+| 76 | Décharnement | 9c | faite | `c2-7g-9g` |
+| 77 | Plat du Jour | 9c | faite | `c2-7g-9g` |
+| 78 | Piège de Fil | 9d | faite | `c2-7g-9g` |
+| 79 | Rempart Brûlant | 9d | faite | `c2-7g-9g` |
+| 80 | Toupie Éclat | 9e | faite | `c2-7g-9g` |
+| 81 | Grand Nettoyage | 9e | faite | `c2-7g-9g` |
+| 82 | Décalquage | 9e | faite | `c2-7g-9g` |
+| 83 | Bombe au Sirop | 9f | faite | `c2-7g-9g` |
+| 84 | Salaison | 9f | faite | `c2-7g-9g` |
+| 85 | Charge Glaive | 9f | faite | `c2-7g-9g` |
+| 86 | Second Souffle | 9g | faite | `c2-7g-9g` |
+| - | Furie Dimension | E | reportée, avec la forme Déchaînée de Hoopa | - |
+| - | Sommation | - | reportée, sans porteur | - |
+| - | Goudronnage | - | reportée, sans porteur | - |
+
 ## Mécanismes nouveaux
 
 ### États nouveaux
