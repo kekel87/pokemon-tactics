@@ -33,6 +33,7 @@ const BOOSTABLE_STATS = [
 function paradoxBoostedStat(
   state: BattleState,
   pokemon: PokemonInstance,
+  activeWeather: Weather,
 ): (typeof BOOSTABLE_STATS)[number] | undefined {
   if (pokemon.currentHp <= 0) {
     return undefined;
@@ -40,7 +41,7 @@ function paradoxBoostedStat(
   const abilityId = effectiveAbilityId(pokemon);
   const boosterEnergy = activeHeldItemId(state, pokemon) === HeldItemId.BoosterEnergy;
   const active =
-    (abilityId === "protosynthesis" && (state.weather === Weather.Sun || boosterEnergy)) ||
+    (abilityId === "protosynthesis" && (activeWeather === Weather.Sun || boosterEnergy)) ||
     (abilityId === "quark-drive" &&
       (getFieldTerrainAt(state, pokemon.position) === FieldTerrain.Electric || boosterEnergy));
   if (!active) {
@@ -56,8 +57,14 @@ function paradoxBoostedStat(
   return best;
 }
 
-export function paradoxCtMultiplier(state: BattleState, pokemon: PokemonInstance): number {
-  return paradoxBoostedStat(state, pokemon) === StatName.Speed ? PARADOX_SPEED_MULTIPLIER : 1;
+export function paradoxCtMultiplier(
+  state: BattleState,
+  pokemon: PokemonInstance,
+  activeWeather: Weather,
+): number {
+  return paradoxBoostedStat(state, pokemon, activeWeather) === StatName.Speed
+    ? PARADOX_SPEED_MULTIPLIER
+    : 1;
 }
 
 /** Moteur à Hadrons (hadron-engine): Sp. Atk ×4/3 while the holder stands on Electric Terrain. */
@@ -78,17 +85,18 @@ export function paradoxBoostMultiplier(
   attacker: PokemonInstance,
   defender: PokemonInstance,
   move: MoveDefinition,
+  activeWeather: Weather,
 ): number {
   if (move.category === Category.Status) {
     return 1;
   }
   const physical = move.category === Category.Physical;
   let multiplier = 1;
-  const attackerStat = paradoxBoostedStat(state, attacker);
+  const attackerStat = paradoxBoostedStat(state, attacker, activeWeather);
   if (attackerStat === (physical ? StatName.Attack : StatName.SpAttack)) {
     multiplier *= PARADOX_STAT_MULTIPLIER;
   }
-  const defenderStat = paradoxBoostedStat(state, defender);
+  const defenderStat = paradoxBoostedStat(state, defender, activeWeather);
   if (defenderStat === (physical ? StatName.Defense : StatName.SpDefense)) {
     multiplier /= PARADOX_STAT_MULTIPLIER;
   }

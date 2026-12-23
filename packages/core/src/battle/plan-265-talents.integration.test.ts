@@ -101,6 +101,15 @@ describe("Paléosynthèse (protosynthesis)", () => {
     expect(attack(holder, {}, "tackle", { prepare: sunny }).damage).toBeCloseTo(plain * 1.3, -0.5);
   });
 
+  it("sleeps while Ciel Gris hides the sun", () => {
+    const holder = { abilityId: "protosynthesis", combatStats: STRONG_ATTACK };
+    const grey = { abilityId: "cloud-nine" };
+
+    expect(attack(holder, grey, "tackle", { prepare: sunny }).damage).toBe(
+      attack(holder, grey, "tackle").damage,
+    );
+  });
+
   it("also wakes with Énergie Booster", () => {
     const holder = { abilityId: "protosynthesis", combatStats: STRONG_ATTACK };
     const plain = attack(holder, {}, "tackle").damage;
