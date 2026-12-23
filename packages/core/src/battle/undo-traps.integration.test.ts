@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { BattleEventType } from "../enums/battle-event-type";
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { ALLY_TILE, CASTER_TILE, setupMove } from "../testing";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, setupMove } from "../testing";
 
 function stepAndBack(kind: EntryHazardKind, types?: PokemonType[]) {
   const { engine, state } = setupMove("tackle", {
@@ -113,5 +114,26 @@ describe("undoing a step into a trap", () => {
     engine.submitAction(PlayerId.Player1, { kind: ActionKind.UndoMove, pokemonId: "caster" });
     expect(isHeldFromAfar).toBe(false);
     expect(isHeld()).toBe(true);
+  });
+
+  it("finds its neighbours as free as they were once their trapper was thrown back", () => {
+    const { engine, state } = setupMove("dragon-tail", { foe: { abilityId: "arena-trap" } });
+    const caster = state.pokemon.get("caster");
+    expect(caster?.arenaTrapped).toBe(true);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "dragon-tail",
+      targetPosition: FOE_TILE,
+    });
+    expect(events).toContainEqual({ type: BattleEventType.ArenaReleased, pokemonId: "caster" });
+    const before = structuredClone(caster);
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [{ x: 1, y: 2 }],
+    });
+    engine.submitAction(PlayerId.Player1, { kind: ActionKind.UndoMove, pokemonId: "caster" });
+    expect(caster).toEqual(before);
   });
 });

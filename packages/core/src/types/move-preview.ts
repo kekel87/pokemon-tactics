@@ -16,6 +16,11 @@ export interface MovePreview {
    * nothing. Null only when the pair could not be estimated at all.
    */
   readonly damage: DamageEstimate | null;
+  /**
+   * The target's ability annuls the move (Absorbe-Eau…), which `damage` doesn't tell. The view decides
+   * whether the player is allowed to KNOW about it.
+   */
+  readonly isStoppedByAbility: boolean;
   /** Tout ou Rien would knock the target out. Its damage is never told, `damage` stays at zero. */
   readonly isFatalGambit: boolean;
   /** Effective hit chance in percent; `null` means the move cannot miss. */

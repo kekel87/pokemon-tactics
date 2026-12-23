@@ -399,7 +399,7 @@ function scoreUseMove(
   // Move-copy (Métronome / Blabla Dodo / Mimique / Photocopie, plan 144) : effects vides → scorés 0.
   // Valorisation minimale + garde-fous (Blabla Dodo hors sommeil, fizzle sans move-source).
   if (move.callMove !== undefined) {
-    return scoreCallMove(move, currentPokemon, enemies, weights);
+    return scoreCallMove(move, currentPokemon, enemies, engine, weights);
   }
 
   // Vent Arrière (tailwind, plan 145) : ciblage GroundTarget → le chemin générique le rejetait (-1).
@@ -2741,6 +2741,7 @@ function scoreCallMove(
   move: MoveDefinition,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   switch (move.callMove) {
@@ -2755,10 +2756,7 @@ function scoreCallMove(
         ? weights.typeAdvantage * 0.5
         : -1;
     case CallMoveSourceKind.GlobalLast:
-      // Photocopie : besoin d'un dernier move global joué (proxy : un ennemi a agi).
-      return enemies.some((enemy) => enemy.lastUsedMoveId !== undefined)
-        ? weights.typeAdvantage * 0.5
-        : -1;
+      return engine.canCopyLastMove(caster.id) ? weights.typeAdvantage * 0.5 : -1;
     default:
       // Métronome (RandomAll) : roll aléatoire d'espérance offensive.
       return weights.typeAdvantage * 0.5;
