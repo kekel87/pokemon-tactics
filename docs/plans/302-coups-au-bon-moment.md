@@ -8,19 +8,31 @@ Statut : codé, recette à faire. Branche `coups-au-bon-moment`, partie de `peti
   elle le faisait dès l'arrivée du lanceur, et la poussée de Draco-Charge n'était pas animée.
 - Une attaque de zone qui met K.O. un premier Pokémon ne vide plus la barre des suivants avant leur propre coup.
 - En fin de tour, les PV baissent au moment des dégâts (poison, terrain), pas à l'annonce du statut.
+- Au tour de l'IA, l'icône d'un statut, la barre d'un soin et la case du lanceur changent à leur moment, pas d'un bloc.
+- Un piège déclenché sans déplacement (Anti-Air, Interversion) montre ses dégâts.
+- Une IA ne reste plus bloquée à avancer puis annuler son déplacement sans fin. Ce blocage figeait le combat ; il est
+  aussi dans la version publiée.
+- Une ruée touche de nouveau un Pokémon volant posé sur un obstacle au ras du sol (régression du plan 301).
 
 ## Comment
 
-- Le moteur a une action d'avance sur l'écran. `syncBoard`, appelé en cours d'animation, laisse en place les Pokémon dont
-  des événements restent à montrer. Le recalage complet en fin d'action ne change pas.
+- Le moteur a une action d'avance sur l'écran, un tour entier quand l'IA joue. `event-playback.ts` dit ce que chaque
+  événement montre : `hpShownAfter` avance les barres de PV, `pendingDisplay` liste ce qu'il reste à montrer. `syncBoard`,
+  appelé en cours d'animation, n'y touche pas. Le recalage complet en fin d'action ne change pas.
+- L'IA ne choisit plus « annuler le déplacement » : le filet anti-boucle, qui lui fait jouer autre chose que son
+  habitude, tombait dessus à chaque fois.
 
 ## Vérification
 
-- `random-clicks.integration.test.ts` : des combats entiers joués par des clics au hasard, avec le vrai moteur. Aucun clic
-  refusé, aperçu égal aux cases touchées, rien de montré avant son coup. 8 combats sur 12 échouaient avant.
-- 250 combats de plus sans défaut.
+- `random-clicks.integration.test.ts` : des combats entiers joués par des clics au hasard sur le vrai moteur, à 2 et 3
+  camps, contre un second joueur ou l'IA. Aucun clic refusé, aperçu égal aux cases touchées, chaque PV, statut, chute et
+  case montré ni avant ni après son événement, aucun événement oublié.
+- Les montants des événements redonnent les PV du moteur sur 47 791 actions, hors K.O. et partage de PV, traités à part.
 
 ## Laissé de côté
 
 - L'aperçu des ruées n'est pas comparé (il montre le trajet, pas seulement la case frappée).
+- Un type Spectre s'arrête devant un obstacle en ruée, alors qu'il le traverse en marchant.
+- Rares : un corps K.O. affiché sur une autre case que la sienne (Tunnel ou Rebond, puis Lien du Destin) ; un Pokémon
+  sous terre mis K.O. par Requiem.
 - La caméra, les sons et les vraies durées ne sont pas couverts : à juger à l'œil.

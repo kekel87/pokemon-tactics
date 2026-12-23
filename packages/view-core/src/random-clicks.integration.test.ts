@@ -5,12 +5,15 @@ import {
   BattleEventType,
   createPrng,
   Direction,
+  HARD_PROFILE,
+  PlayerId,
   type Position,
   TargetingKind,
 } from "@pokemon-tactic/core";
 import { buildRandomBattle } from "@pokemon-tactic/core/testing";
 import { type PresentationContext, SETTLED_MOVE_EFFECT } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AiTeamController } from "./AiTeamController.js";
 import {
   type ActionMenuView,
   type AttackSubmenuView,
@@ -38,48 +41,87 @@ function silent<T extends object>(methods: Partial<T>): T {
   }) as T;
 }
 
-/** Events that move a sprite or empty a bar: nothing may show before the first of them is told. */
-const PUSHES = /knockback_applied|slide_applied/;
-const BLOWS = /damage_dealt|impact_dealt/;
+/** What each event brings to the screen, and the mon it brings it to. */
+const TELLS: Record<string, RegExp> = {
+  HP: /damage|hazard_triggered|dealt|collision|restored|healed|revived|struck|endeavor|super_fang|gambit|pain_split|cursed|belly_drum|substitute_posted|_ko$/,
+  tile: /moved|dashed|knockback_applied|slide_applied|teleported|retreat|swapped|move_cancelled/,
+  pose: /_ko$|eliminated|revived/,
+  status: /status_applied|status_removed|hazard_triggered/,
+};
+const names = (event: BattleEvent, id: string): boolean =>
+  JSON.stringify(event).includes(`"${id}"`);
 
-function setUp(seed: number) {
-  const { engine, state, moveRegistry } = buildRandomBattle(seed);
+function setUp(seed: number, camps: 2 | 3) {
+  const { engine, state, moveRegistry } = buildRandomBattle(seed, [], camps);
   const told = new Set<BattleEvent>();
   const faults: string[] = [];
-  const shown = new Map<string, string | number>();
+  const shown = new Map<string, string | number | null>();
   let played: { action: Action; events: readonly BattleEvent[] } | null = null;
   let menu: ActionMenuView | null = null;
   let submenu: AttackSubmenuView | null = null;
   let picker: DirectionPickerCallbacks | null = null;
   let preview: readonly Position[] = [];
 
-  const show = (what: string, kinds: RegExp, id: string, value: string | number): void => {
+  let isAiPlaying = false;
+  let batch: readonly BattleEvent[] = [];
+  let owed: { event: BattleEvent; what: string; id: string } | null = null;
+
+  /** A change on screen comes with the event that tells it: neither before it, nor after the next. */
+  const show = (what: string, id: string, value: string | number | null): void => {
     const before = shown.get(`${what} ${id}`);
     shown.set(`${what} ${id}`, value);
-    const causes = (played?.events ?? []).filter(
-      (event) =>
-        kinds.test(event.type) &&
-        (("pokemonId" in event && event.pokemonId === id) ||
-          ("targetId" in event && event.targetId === id)),
-    );
-    const isEarly = causes.length > 0 && !causes.some((event) => told.has(event));
-    if (before !== undefined && before !== value && isEarly) {
-      faults.push(`${what} of ${id} from ${before} to ${value} before ${causes[0]?.type}`);
+    if (owed?.what === what && owed.id === id) {
+      owed = null;
+    }
+    const causes = batch.filter((event) => TELLS[what]?.test(event.type) && names(event, id));
+    if (before !== undefined && before !== value && causes.length > 0) {
+      if (!causes.some((event) => told.has(event))) {
+        faults.push(
+          `${what} of ${id} from ${before} to ${value} before ${causes[0]?.type} [${batch.map((event) => (told.has(event) ? "+" : "") + event.type)}]`,
+        );
+      }
+    }
+  };
+  const report = (event: BattleEvent): void => {
+    if (owed) {
+      faults.push(`${owed.what} of ${owed.id} still not shown after ${owed.event.type}`);
+      owed = null;
+    }
+    told.add(event);
+    const isAlive = (id: string): boolean => shown.get(`HP ${id}`) !== 0;
+    if (
+      event.type === BattleEventType.DamageDealt ||
+      event.type === BattleEventType.StatusApplied ||
+      event.type === BattleEventType.StatusRemoved
+    ) {
+      const isBlow = event.type === BattleEventType.DamageDealt;
+      const isRetold = batch.some(
+        (other) => !told.has(other) && /status/.test(other.type) && names(other, event.targetId),
+      );
+      if (isAlive(event.targetId) && (isBlow ? event.amount > 0 : !isRetold)) {
+        owed = { event, what: isBlow ? "HP" : "status", id: event.targetId };
+      }
+    } else if (
+      event.type === BattleEventType.HpRestored ||
+      event.type === BattleEventType.WeatherDamage
+    ) {
+      owed = { event, what: "HP", id: event.pokemonId };
     }
   };
 
   const board = silent<BoardView>({
-    moveTo: (id, tile) => show("tile", PUSHES, id, key(tile)),
+    moveTo: (id, tile) => show("tile", id, key(tile)),
     moveAlongPath: async (id, path, options) => {
       for (const tile of path) {
-        show("tile", PUSHES, id, key(tile));
+        show("tile", id, key(tile));
         options.onTileReached?.(tile);
       }
     },
-    impactGlide: async (id, tile) => show("tile", PUSHES, id, key(tile)),
+    impactGlide: async (id, tile) => show("tile", id, key(tile)),
     impactShake: () => Promise.resolve(),
-    updateHp: (id, currentHp) => show("HP", BLOWS, id, currentHp),
-    setKnockedOut: (id, isDown) => show("pose", BLOWS, id, isDown ? "down" : "up"),
+    updateHp: (id, currentHp) => show("HP", id, currentHp),
+    updateStatus: (id, status) => show("status", id, status),
+    setKnockedOut: (id, isDown) => show("pose", id, isDown ? "down" : "up"),
     koAnimationDurationMs: () => 0,
     hurtAnimationDurationMs: () => 0,
     playAttack: () => SETTLED_MOVE_EFFECT,
@@ -107,10 +149,12 @@ function setUp(seed: number) {
   const submit = engine.submitAction.bind(engine);
   vi.spyOn(engine, "submitAction").mockImplementation((playerId, action) => {
     const result = submit(playerId, action);
-    if (!result.success) {
+    // The AI may be refused a Métronome that called a move without a target: it then plays another.
+    if (!result.success && !isAiPlaying) {
       faults.push(`refused: ${JSON.stringify(action)}`);
     }
     played = { action, events: result.events };
+    batch = result.events;
     return result;
   });
 
@@ -120,7 +164,7 @@ function setUp(seed: number) {
     moveRegistry,
     board,
     chrome,
-    { report: (event) => told.add(event) },
+    { report },
     { confirmAttack: false, getElapsedMs: () => 0 },
     silent<PresentationContext>({
       translate: (text) => text,
@@ -128,9 +172,29 @@ function setUp(seed: number) {
       getPokemonTypes: () => [],
     }),
   );
+  const ai = new AiTeamController(
+    engine,
+    PlayerId.Player2,
+    HARD_PROFILE,
+    createPrng(seed),
+    moveRegistry,
+  );
+  /** The second camp is the AI's: its whole turn comes to the screen in one batch. */
+  const letAiPlay = (): void => {
+    orchestrator.onTurnReady = () => {
+      if (!ai.isAiTurn()) {
+        return false;
+      }
+      isAiPlaying = true;
+      batch = ai.playTurn();
+      isAiPlaying = false;
+      return [...batch];
+    };
+  };
   return {
     engine,
     state,
+    letAiPlay,
     orchestrator,
     faults,
     menu: () => menu,
@@ -138,6 +202,7 @@ function setUp(seed: number) {
     picker: () => picker,
     preview: () => preview,
     played: () => played,
+    untold: () => batch.filter((event) => !told.has(event)).map(({ type }) => type),
   };
 }
 
@@ -152,14 +217,17 @@ afterEach(() => {
 
 describe("a battle clicked at random", () => {
   it.each(SEEDS)(
-    "never refuses a click nor shows a blow early (seed %i)",
+    "never refuses a click and shows each event in its time (seed %i)",
     async (seed) => {
       const random = createPrng(seed);
       vi.spyOn(Math, "random").mockImplementation(createPrng(seed + 1000));
       const pick = <T>(list: readonly T[]): T | undefined =>
         list[Math.floor(random() * list.length)];
-      const screen = setUp(seed);
+      const screen = setUp(seed, seed % 3 === 0 ? 3 : 2);
       const { engine, state, orchestrator } = screen;
+      if (seed % 2 === 0) {
+        screen.letAiPlay();
+      }
       orchestrator.start();
 
       for (let gesture = 0; gesture < MAX_GESTURES && !orchestrator.isBattleOver(); gesture++) {
@@ -229,6 +297,7 @@ describe("a battle clicked at random", () => {
           screen.faults,
           `gesture ${gesture}: ${JSON.stringify(action)} ${events?.map(({ type }) => type)}`,
         ).toEqual([]);
+        expect(screen.untold(), `gesture ${gesture}`).toEqual([]);
       }
     },
     30_000,

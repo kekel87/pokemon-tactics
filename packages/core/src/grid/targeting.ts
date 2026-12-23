@@ -395,6 +395,15 @@ function runDash(
 ): DashResolution {
   const direction = directionFromTo(caster.position, target);
   const isBarrier = (position: Position): boolean => traversal.isBarrier?.(position) === true;
+  const isFoe = (position: Position): boolean => {
+    const occupant = grid.getOccupant(position);
+    return (
+      occupant !== null &&
+      occupant !== caster.id &&
+      !traversal.allyIds.has(occupant) &&
+      traversal.bodyIds?.has(occupant) !== true
+    );
+  };
   let last: Position | null = null;
   let isBehindAlly = false;
   let destination: Position | null = null;
@@ -410,8 +419,8 @@ function runDash(
     }
     const heightDiff = getTileHeight(grid, position) - getTileHeight(grid, previous);
     const isObstacle = grid.getTile(position)?.terrain === TerrainType.Obstacle;
-    if ((heightDiff > 0.5 || isObstacle) && traversal.isFlying !== true) {
-      // An obstacle no higher than the ground stops the dash without hurting.
+    if ((heightDiff > 0.5 || (isObstacle && !isFoe(position))) && traversal.isFlying !== true) {
+      // An obstacle no higher than the ground stops the dash without hurting; a flyer resting on it is struck.
       wallHeightDiff = isBehindAlly || heightDiff <= 0.5 ? 0 : heightDiff;
       break;
     }
@@ -427,7 +436,7 @@ function runDash(
       isBehindAlly = false;
     } else if (traversal.allyIds.has(occupant)) {
       isBehindAlly = true;
-    } else if (traversal.bodyIds?.has(occupant) !== true && !traversal.canTraverseEnemies) {
+    } else if (isFoe(position) && !traversal.canTraverseEnemies) {
       strikesFoe = true;
       break;
     }

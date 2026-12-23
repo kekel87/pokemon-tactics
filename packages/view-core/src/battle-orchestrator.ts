@@ -79,6 +79,7 @@ import {
   PERISH_AURA_INDICATOR_SYMBOL,
   UPROAR_AURA_INDICATOR_SYMBOL,
 } from "./constants.js";
+import { hpShownAfter, pendingDisplay } from "./event-playback.js";
 import { buildMoveContextualView } from "./move-contextual-view.js";
 import {
   CastPose,
@@ -363,14 +364,6 @@ const AFTER_ATTACK_EVENT_TYPES = new Set<string>([
   BattleEventType.PokemonRevived,
 ]);
 
-/** Events that take HP away, each emptying the bar of its victim as it plays. */
-const BLOW_EVENT_TYPES = new Set<string>([
-  BattleEventType.DamageDealt,
-  BattleEventType.TerrainDamageDealt,
-  BattleEventType.WallImpactDealt,
-  BattleEventType.FallDamageDealt,
-]);
-
 function semiInvulnerableDisplay(
   state: PokemonInstance["semiInvulnerableState"],
 ): SemiInvulnerableDisplay {
@@ -470,6 +463,8 @@ export class BattleOrchestrator {
   private turnToAnnounce: string | null = null;
   /** The Pokémon whose K.O. fall has played, until a revival (plan 238). */
   private readonly faintsPlayed = new Set<string>();
+  /** HP on each bar right now: behind the engine's while an action is being played. */
+  private readonly shownHp = new Map<string, number>();
   /** Depuis quand l'animation en cours suspend le compte à rebours (`null` = pas suspendu). */
   private turnClockSuspendedAt: number | null = null;
 
@@ -2351,30 +2346,20 @@ export class BattleOrchestrator {
   }
 
   private async applyEvents(events: readonly BattleEvent[]): Promise<void> {
-    // Multi-hit pre-scan: the engine state is already final and DamageDealt carries
-    // only the per-hit amount, so a multi-hit move would otherwise snap the bar to
-    // the final HP on the first hit. Count hits + total damage per target so a
-    // target hit more than once can have its pre-action HP reconstructed (final +
-    // total) and the bar stepped down hit-by-hit, paced to the floating-number tick.
+    // A mon struck several times sees its bar step down hit by hit, paced to the floating numbers.
     const hitsByTarget = new Map<string, number>();
-    const totalDamageByTarget = new Map<string, number>();
     for (const event of events) {
-      if (event.type === BattleEventType.DamageDealt && "targetId" in event && event.amount > 0) {
+      if (event.type === BattleEventType.DamageDealt && event.amount > 0) {
         hitsByTarget.set(event.targetId, (hitsByTarget.get(event.targetId) ?? 0) + 1);
-        totalDamageByTarget.set(
-          event.targetId,
-          (totalDamageByTarget.get(event.targetId) ?? 0) + event.amount,
-        );
       }
     }
-    const steppedHpByTarget = new Map<string, number>();
 
     // Entry hazards (plan 131): the engine resolves every trapped tile up front, but the player
     // should see each tick AS the sprite steps onto that tile. Collect the triggers per mover so
     // the PokemonMoved handler can replay them through moveAlongPath's per-tile callback, and skip
-    // them in the main loop (they fire from the callback instead).
+    // those in the main loop. A trigger without a step (Anti-Air, Interversion…) plays there.
     const hazardTriggersByMover = new Map<string, BattleEvent[]>();
-    const consumedHazardEvents = new Set<BattleEvent>();
+    const hazardsTold = new Set<BattleEvent>();
     for (const event of events) {
       if (
         event.type === BattleEventType.EntryHazardTriggered ||
@@ -2383,7 +2368,6 @@ export class BattleOrchestrator {
         const list = hazardTriggersByMover.get(event.pokemonId) ?? [];
         list.push(event);
         hazardTriggersByMover.set(event.pokemonId, list);
-        consumedHazardEvents.add(event);
       }
     }
 
@@ -2395,7 +2379,7 @@ export class BattleOrchestrator {
       if (this.disposed) {
         return;
       }
-      if (consumedHazardEvents.has(event)) {
+      if (hazardsTold.has(event)) {
         continue;
       }
       if (attack && AFTER_ATTACK_EVENT_TYPES.has(event.type)) {
@@ -2431,6 +2415,7 @@ export class BattleOrchestrator {
         }
       }
       this.feedback.report(event);
+      this.showTold(event, events.slice(index + 1));
       if (
         (event.type === BattleEventType.FieldGlobalPosted &&
           (event.kind === FieldGlobalKind.Gravity || event.kind === FieldGlobalKind.MagicRoom)) ||
@@ -2443,31 +2428,14 @@ export class BattleOrchestrator {
       }
       if (event.type === BattleEventType.DamageDealt && "targetId" in event) {
         this.flashDamage(event.targetId);
-        const target = this.state.pokemon.get(event.targetId);
-        if (target && (hitsByTarget.get(event.targetId) ?? 0) > 1 && event.amount > 0) {
-          // Multi-hit: step the bar down one hit at a time, paced to the floating
-          // numbers (the loop await spaces the reports, so each tick the number +
-          // the bar drop together instead of the bar emptying in one go).
-          const preHp =
-            steppedHpByTarget.get(event.targetId) ??
-            target.currentHp + (totalDamageByTarget.get(event.targetId) ?? 0);
-          const running = Math.max(0, preHp - event.amount);
-          steppedHpByTarget.set(event.targetId, running);
-          this.board.updateHp(event.targetId, running, target.maxHp);
+        if ((hitsByTarget.get(event.targetId) ?? 0) > 1 && event.amount > 0) {
           await combatBeat(BATTLE_TEXT_QUEUE_DELAY_MS);
-        } else if (target) {
-          // Single hit: drain the world HP bar in step with the flash.
-          this.board.updateHp(event.targetId, target.currentHp, target.maxHp);
         }
       }
       if (event.type === BattleEventType.SuperFangApplied) {
         // Croc Fatal deals fixed HP damage without a Damage effect — mirror the single-hit reaction
-        // (red flash + bar drain) so it reads as an attack, not a passive HP tick.
+        // (red flash) so it reads as an attack, not a passive HP tick.
         this.flashDamage(event.targetId);
-        const target = this.state.pokemon.get(event.targetId);
-        if (target) {
-          this.board.updateHp(event.targetId, target.currentHp, target.maxHp);
-        }
       }
       if (event.type === BattleEventType.MoveCharging) {
         this.playChargeEffect(event.pokemonId, event.moveId);
@@ -2502,7 +2470,11 @@ export class BattleOrchestrator {
         await this.board.moveAlongPath(event.pokemonId, event.path, {
           isFlying: moverTypes.includes(PokemonType.Flying) && !moverGrounded,
           isGhost: moverTypes.includes(PokemonType.Ghost),
-          onTileReached: this.entryHazardTickFor(event.pokemonId, hazardTriggersByMover),
+          onTileReached: this.entryHazardTickFor(
+            event.pokemonId,
+            hazardTriggersByMover,
+            hazardsTold,
+          ),
           // A dash runs on its attack swing, set off at the swing's impact (playtest 2026-10-07). The
           // engine reports the run as an ordinary PokemonMoved: it is the attacker moving mid-attack,
           // before its blows land.
@@ -2519,7 +2491,7 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
-        this.syncBoard({ upcoming: events.slice(index + 1) });
+        this.syncBoard(events.slice(index + 1));
       } else if (
         event.type === BattleEventType.KnockbackApplied ||
         event.type === BattleEventType.IceSlideApplied
@@ -2542,7 +2514,7 @@ export class BattleOrchestrator {
         if (this.disposed) {
           return;
         }
-        this.syncBoard({ upcoming: events.slice(index + 1) });
+        this.syncBoard(events.slice(index + 1));
       } else if (event.type === BattleEventType.KnockbackBlocked) {
         await this.board.impactShake(event.pokemonId);
         if (this.disposed) {
@@ -2552,10 +2524,6 @@ export class BattleOrchestrator {
         // Clonage posted: swap the sprite to the dummy doll. The HP bar keeps
         // showing the holder's own HP.
         this.board.setSubstitute(event.pokemonId, true);
-        const holder = this.state.pokemon.get(event.pokemonId);
-        if (holder) {
-          this.board.updateHp(event.pokemonId, holder.currentHp, holder.maxHp);
-        }
       } else if (event.type === BattleEventType.SubstituteDamaged) {
         // The doll absorbs the hit: flash it (the floating "-N" comes from feedback).
         this.flashDamage(event.pokemonId);
@@ -2569,46 +2537,25 @@ export class BattleOrchestrator {
         // Morphing / Imposteur: swap the sprite to the copied species; syncBoard refreshes
         // the move menu + HUD from the core state (HP bar stays the morphed mon's own).
         this.board.setSpecies(event.pokemonId, event.intoDefinitionId);
-        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
+        this.syncBoard(events.slice(index + 1));
       } else if (
         event.type === BattleEventType.WallImpactDealt ||
         event.type === BattleEventType.TerrainDamageDealt ||
-        event.type === BattleEventType.FallDamageDealt
+        event.type === BattleEventType.FallDamageDealt ||
+        (event.type === BattleEventType.EntryHazardTriggered && event.damage !== undefined)
       ) {
         // Dash-into-wall recoil / psychic-barrier impact / terrain tick / fall (cliff
-        // or knockback into lava/deep water): drain the bar + flash the victim before
-        // any following PokemonKo, so a lethal terrain push visibly empties the bar to
-        // 0 instead of jumping straight to the hidden KO state (the
+        // or knockback into lava/deep water): flash the victim before any following PokemonKo (the
         // floating "-N" comes from feedback.report). Victim is `pokemonId`, not `targetId`.
-        const victim = this.state.pokemon.get(event.pokemonId);
-        if (victim) {
-          this.board.updateHp(event.pokemonId, victim.currentHp, victim.maxHp);
-          this.flashDamage(event.pokemonId);
-        }
+        this.flashDamage(event.pokemonId);
       } else if (event.type === BattleEventType.PainSplitApplied) {
-        // Balance: both mons settle at the pooled HP. Refresh both bars (one heals, one is chipped).
-        for (const id of [event.casterId, event.targetId]) {
-          const mon = this.state.pokemon.get(id);
-          if (mon) {
-            this.board.updateHp(id, mon.currentHp, mon.maxHp);
-          }
-        }
         this.flashDamage(event.targetId);
       } else if (event.type === BattleEventType.EndeavorApplied) {
-        // Effort: target HP set down to the caster's. Drain its bar + flash.
-        const target = this.state.pokemon.get(event.targetId);
-        if (target) {
-          this.board.updateHp(event.targetId, target.currentHp, target.maxHp);
-          this.flashDamage(event.targetId);
-        }
+        this.flashDamage(event.targetId);
       } else if (event.type === BattleEventType.FutureSightStruck) {
-        // Prescience landing: drain + flash every occupant of the AoE (KO handled separately).
+        // Prescience landing: flash every occupant of the AoE (KO handled separately).
         for (const hit of event.hits) {
-          const mon = this.state.pokemon.get(hit.pokemonId);
-          if (mon) {
-            this.board.updateHp(hit.pokemonId, mon.currentHp, mon.maxHp);
-            this.flashDamage(hit.pokemonId);
-          }
+          this.flashDamage(hit.pokemonId);
         }
       } else if (
         (event.type === BattleEventType.PokemonKo ||
@@ -2638,16 +2585,16 @@ export class BattleOrchestrator {
         // syncBoard plays the Faint pose (freeze on the last frame); wait its real
         // length so the fall plays out fully before the next beat, falling back
         // to the fixed step delay.
-        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
+        this.syncBoard(events.slice(index + 1));
         await combatBeat(this.board.koAnimationDurationMs(event.pokemonId) || BATTLE_STEP_DELAY_MS);
         await combatBeat(KO_PAUSE_MS);
       } else if (event.type === BattleEventType.PokemonRevived) {
         this.faintsPlayed.delete(event.pokemonId);
         // Vœu Soin (healing-wish): bring the target back / top it off, then let the beat breathe.
-        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
+        this.syncBoard(events.slice(index + 1));
         await combatBeat(BATTLE_STEP_DELAY_MS);
       } else if (BOARD_EVENT_TYPES.has(event.type)) {
-        this.syncBoard({ upcoming: events.slice(index + 1), shown: event });
+        this.syncBoard(events.slice(index + 1));
         await combatBeat(BATTLE_STEP_DELAY_MS);
       }
       // Keep the info panel HP/badges live as damage, status and KO events drain.
@@ -3050,49 +2997,63 @@ export class BattleOrchestrator {
     await this.config.presentationSettled?.();
   }
 
-  /** Re-sync every billboard with engine state (positions, facing, KO, semi-invulnerable). */
-  /**
-   * Lay the board out as the engine left it. The engine is a whole action ahead of the screen: in the
-   * middle of an animation, a mon that `upcoming` events still tell about keeps its place, HP and pose
-   * until they play, or it would fall before the blow. The ones `shown` names are laid out anyway,
-   * save for the HP a later blow takes.
-   */
-  private syncBoard(playback?: { upcoming: readonly BattleEvent[]; shown?: BattleEvent }): void {
-    const untold = new Set(playback?.upcoming.flatMap((event) => this.pokemonNamedBy(event)));
-    for (const id of playback?.shown ? this.pokemonNamedBy(playback.shown) : []) {
-      untold.delete(id);
-    }
-    const awaitingBlow = new Set(
-      playback?.upcoming
-        .filter((event) => BLOW_EVENT_TYPES.has(event.type))
-        .flatMap((event) => this.pokemonNamedBy(event)),
-    );
-    for (const pokemon of this.state.pokemon.values()) {
-      if (untold.has(pokemon.id)) {
-        continue;
+  /** Move the HP bars and the status icon an event has just told about. */
+  private showTold(event: BattleEvent, upcoming: readonly BattleEvent[]): void {
+    const shown = (id: string): number =>
+      this.shownHp.get(id) ?? this.state.pokemon.get(id)?.currentHp ?? 0;
+    for (const [id, hp] of hpShownAfter(event, shown)) {
+      const pokemon = this.state.pokemon.get(id);
+      if (pokemon) {
+        const shownHp = Math.min(hp, pokemon.maxHp);
+        this.shownHp.set(id, shownHp);
+        this.board.updateHp(id, shownHp, pokemon.maxHp);
       }
-      const isAwaitingBlow = awaitingBlow.has(pokemon.id);
-      if (pokemon.currentHp <= 0 && !isAwaitingBlow) {
-        this.board.setKnockedOut(pokemon.id, true);
+    }
+    const { statuses } = pendingDisplay(upcoming);
+    for (const id of pendingDisplay([event]).statuses) {
+      const pokemon = this.state.pokemon.get(id);
+      if (pokemon && !statuses.has(id)) {
+        this.showStatus(pokemon);
+      }
+    }
+  }
+
+  private showStatus(pokemon: PokemonInstance): void {
+    this.board.updateStatus(pokemon.id, pokemon.statusEffects[0]?.type ?? null);
+    this.board.setConfusionWobble(
+      pokemon.id,
+      pokemon.volatileStatuses.some((volatile) => volatile.type === StatusType.Confused),
+    );
+  }
+
+  /**
+   * Re-sync every billboard with engine state (positions, facing, KO, semi-invulnerable). In the
+   * middle of an action, what an `upcoming` event has yet to show is left as it stands.
+   */
+  private syncBoard(upcoming: readonly BattleEvent[] = []): void {
+    const pending = pendingDisplay(upcoming);
+    for (const pokemon of this.state.pokemon.values()) {
+      const { id, currentHp, maxHp } = pokemon;
+      const hp = upcoming.length > 0 ? (this.shownHp.get(id) ?? currentHp) : currentHp;
+      this.shownHp.set(id, hp);
+      if (hp <= 0 && (this.faintsPlayed.has(id) || !pending.faints.has(id))) {
+        this.board.setKnockedOut(id, true);
         continue;
       }
       // A living mon is never KO — clearing the pose unconditionally also brings back a mon revived by
       // Vœu Soin (healing-wish), which the KO branch above had collapsed.
-      this.board.setKnockedOut(pokemon.id, false);
-      this.board.moveTo(pokemon.id, pokemon.position);
-      this.board.setFacing(pokemon.id, pokemon.orientation);
-      if (!isAwaitingBlow) {
-        this.board.updateHp(pokemon.id, pokemon.currentHp, pokemon.maxHp);
+      this.board.setKnockedOut(id, false);
+      if (!pending.tiles.has(id)) {
+        this.board.moveTo(id, pokemon.position);
+        this.board.setSemiInvulnerable(id, semiInvulnerableDisplay(pokemon.semiInvulnerableState));
       }
-      this.board.updateStatus(pokemon.id, pokemon.statusEffects[0]?.type ?? null);
-      this.board.setConfusionWobble(
-        pokemon.id,
-        pokemon.volatileStatuses.some((volatile) => volatile.type === StatusType.Confused),
-      );
-      this.board.setSemiInvulnerable(
-        pokemon.id,
-        semiInvulnerableDisplay(pokemon.semiInvulnerableState),
-      );
+      if (!pending.facings.has(id)) {
+        this.board.setFacing(id, pokemon.orientation);
+      }
+      this.board.updateHp(id, hp, maxHp);
+      if (!pending.statuses.has(id)) {
+        this.showStatus(pokemon);
+      }
     }
     this.board.setActive(this.activePokemon()?.id ?? null);
     // A re-sync rebuilds every highlight layer, dropping the enemy-range fill too,
@@ -3106,17 +3067,6 @@ export class BattleOrchestrator {
     this.refreshEntryHazardVisuals();
   }
 
-  /** Ids of the mons an event is about, whatever fields it names them in. */
-  private pokemonNamedBy(event: BattleEvent): string[] {
-    const texts = (value: unknown): string[] => {
-      if (typeof value === "string") {
-        return [value];
-      }
-      return typeof value === "object" && value !== null ? Object.values(value).flatMap(texts) : [];
-    };
-    return texts(event).filter((text) => this.state.pokemon.has(text));
-  }
-
   /**
    * Build a per-tile callback that replays a mover's entry-hazard triggers (plan 131) as the sprite
    * steps onto each trapped tile: the floating text/log fires there, and damage drains the HP bar
@@ -3126,18 +3076,12 @@ export class BattleOrchestrator {
   private entryHazardTickFor(
     pokemonId: string,
     triggersByMover: Map<string, BattleEvent[]>,
+    told: Set<BattleEvent>,
   ): ((tile: Position) => void) | undefined {
     const triggers = triggersByMover.get(pokemonId);
     if (!triggers || triggers.length === 0) {
       return undefined;
     }
-    const mover = this.state.pokemon.get(pokemonId);
-    const totalDamage = triggers.reduce(
-      (sum, event) =>
-        sum + (event.type === BattleEventType.EntryHazardTriggered ? (event.damage ?? 0) : 0),
-      0,
-    );
-    let runningHp = mover ? mover.currentHp + totalDamage : 0;
     const queueByTile = new Map<string, BattleEvent[]>();
     for (const event of triggers) {
       if (!("tile" in event)) {
@@ -3160,15 +3104,11 @@ export class BattleOrchestrator {
         if (!event) {
           break;
         }
+        told.add(event);
         this.feedback.report(event);
-        if (
-          event.type === BattleEventType.EntryHazardTriggered &&
-          event.damage !== undefined &&
-          mover
-        ) {
-          runningHp = Math.max(0, runningHp - event.damage);
-          this.board.updateHp(mover.id, runningHp, mover.maxHp);
-          this.flashDamage(mover.id);
+        this.showTold(event, list);
+        if (event.type === BattleEventType.EntryHazardTriggered && event.damage !== undefined) {
+          this.flashDamage(event.pokemonId);
         }
       }
     };

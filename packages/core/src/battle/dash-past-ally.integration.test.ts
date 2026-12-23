@@ -192,3 +192,18 @@ it("a confused dash strikes the ally it is thrown at", () => {
   expect(isAllyHurt).toBe(true);
   expect(isFoeHurt).toBe(false);
 });
+
+it.each([1, 2])("a dash strikes a foe resting on a low obstacle (tile %i)", (foe) => {
+  const { landing, isFoeHurt } = dash({
+    foe,
+    change: (state) => {
+      const tile = state.grid[CASTER_TILE.y]?.[foe];
+      if (tile) {
+        tile.terrain = TerrainType.Obstacle;
+      }
+    },
+  });
+
+  expect(isFoeHurt).toBe(true);
+  expect(landing).toEqual(at(foe - 1));
+});

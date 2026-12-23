@@ -7,6 +7,7 @@ import {
   BattleEventType,
   type BattleState,
   Direction,
+  EntryHazardKind,
   FieldGlobalKind,
   Grid,
   type MoveDefinition,
@@ -1740,6 +1741,21 @@ describe("BattleOrchestrator — le coup tombe au bon moment (plan 233)", () => 
     vi.useRealTimers();
   });
 
+  it("shows a trap sprung without a step", async () => {
+    const { log } = stageEvents([
+      {
+        type: BattleEventType.EntryHazardTriggered,
+        pokemonId: TARGET_ID,
+        kind: EntryHazardKind.Spikes,
+        tile: { x: 4, y: 3 },
+        damage: 1,
+      },
+    ]);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(log.slice(0, 2)).toEqual([`updateHp:${TARGET_ID}`, `flashDamage:${TARGET_ID}`]);
+  });
+
   it("lands a single blow's damage after the impact and before the swing ends", async () => {
     const staging = stageEvents([moveStarted(), damageDealt(TARGET_ID)]);
     await vi.advanceTimersByTimeAsync(0);
@@ -1752,8 +1768,8 @@ describe("BattleOrchestrator — le coup tombe au bon moment (plan 233)", () => 
 
     expect(staging.log.slice(0, 4)).toEqual([
       "impact",
-      `flashDamage:${TARGET_ID}`,
       `updateHp:${TARGET_ID}`,
+      `flashDamage:${TARGET_ID}`,
       "done",
     ]);
   });
