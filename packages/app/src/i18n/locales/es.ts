@@ -962,6 +962,8 @@ const es: Translations = {
     "🧬 Anula la habilidad de quien haya actuado desde tu última acción",
   "moveTooltip.tag.hitsAirborne": "🏹 Alcanza a los Pokémon en el aire",
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
+  "moveTooltip.tag.revivesAlly":
+    "✨ Revive a un aliado debilitado con la mitad de sus PS, una vez por combate",
   "moveTooltip.tag.orderUp": "🍣 Ataque +1 si hay un aliado con Comandar a 2 casillas",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Cada golpe puede fallar y detener la serie",
   "moveTooltip.tag.strongInSun": "☀ El sol lo potencia en lugar de debilitarlo",

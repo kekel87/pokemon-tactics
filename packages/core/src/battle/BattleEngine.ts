@@ -134,6 +134,7 @@ import {
   stealthRockDamage,
 } from "./entry-hazard-system";
 import { FacingZone, getFacingModifier, getFacingZone } from "./facing-modifier";
+import { faintedAllyAt } from "./fainted-ally-at";
 import { calculateFallDamage } from "./fall-damage";
 import {
   activeHeldItemId,
@@ -2106,6 +2107,9 @@ export class BattleEngine {
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return false;
     }
+    if (move.targetsFaintedAlly === true && pokemon.hasRevivedAlly === true) {
+      return false;
+    }
     if (isRepeatBlocked(pokemon, move)) {
       return false;
     }
@@ -3337,6 +3341,9 @@ export class BattleEngine {
           const allyTiles = tiles.filter((position) => this.isAdjacentAllyTile(pokemon, position));
           return [{ ...pokemon.position }, ...allyTiles];
         }
+        if (move.targetsFaintedAlly === true) {
+          return tiles.filter((position) => this.canRaiseAllyAt(pokemon, position));
+        }
         return tiles;
       }
       case TargetingKind.Cone:
@@ -3406,6 +3413,12 @@ export class BattleEngine {
       return false;
     }
     return occupant.playerId === caster.playerId;
+  }
+
+  /** Second Souffle: a fainted ally lies there, on ground that would not kill it again. */
+  private canRaiseAllyAt(caster: PokemonInstance, position: Position): boolean {
+    const ally = faintedAllyAt(this.state, caster, position);
+    return ally !== undefined && !this.isLethalLanding(ally, position);
   }
 
   private isSelfTile(caster: PokemonInstance, position: Position): boolean {
@@ -3681,6 +3694,13 @@ export class BattleEngine {
     }
 
     if (effectiveMove.targetsAlly === true && !this.isAdjacentAllyTile(pokemon, targetPosition)) {
+      return { success: false, events: [], error: ActionError.InvalidTarget };
+    }
+
+    if (
+      effectiveMove.targetsFaintedAlly === true &&
+      !this.canRaiseAllyAt(pokemon, targetPosition)
+    ) {
       return { success: false, events: [], error: ActionError.InvalidTarget };
     }
 
@@ -4092,6 +4112,11 @@ export class BattleEngine {
       // (a merely-healed living occupant is already scheduled — no-op there).
       if (event.type === BattleEventType.PokemonRevived && event.revived) {
         this.chargeTimeTurnSystem.onPokemonRevived(event.pokemonId);
+        // Somebody may have crossed its tile meanwhile and left it empty.
+        const raised = this.state.pokemon.get(event.pokemonId);
+        if (raised) {
+          this.grid.setOccupant(raised.position, raised.id);
+        }
         continue;
       }
       if (event.type === BattleEventType.PokemonKo) {

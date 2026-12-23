@@ -480,6 +480,15 @@ const JUDGMENTS: Judgment[] = [
     pointless: { "with Defense at its peak": { caster: stages({ [StatName.Defense]: 6 }) } },
   },
   {
+    moveId: "revival-blessing",
+    at: ALLY_TILE,
+    worthIt: { ally: { currentHp: 0 } },
+    pointless: {
+      "on an ally still standing": { ally: { currentHp: 10 } },
+      "a second time": { caster: { hasRevivedAlly: true }, ally: { currentHp: 0 } },
+    },
+  },
+  {
     moveId: "decorate",
     at: ALLY_TILE,
     worthIt: { ally: {} },
