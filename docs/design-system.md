@@ -1296,6 +1296,7 @@ Le lift sert **à la fois** l'empilement et l'anti-z-fighting sur la surface cop
 | Brume | 🌫️ | `0xd8f2f7` cyan glacé | dérivée, saturée (le gris pur disparaîtrait sur neige/sable) |
 | Rune Protect | 🕊️ | `0xb5c46a` olive | dérivée du **rameau**, pas du corps blanc |
 | Requiem | 🎵 | `0x6b2d8f` violet sombre | **écart** : la note est bleu nuit — invisible sur terrain sombre, et trop proche du bleu acier |
+| Déluge Plasmique | 🌩️ | `0xd9ff2e` jaune acide | l'éclair, plus vert que Terrain Électrifié |
 | Brouhaha | 🔊 | `0xff8c42` orange chaud | **écart, aucune base émoji** : le haut-parleur est gris, teinte déjà prise 3 fois |
 
 Limite de la règle : les couleurs d'émoji dépendent de la police (Noto Color Emoji sous Linux, autre chose sur iOS/Android). C'est un guide de conception, pas un invariant testable.

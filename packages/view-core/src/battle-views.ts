@@ -114,6 +114,7 @@ const VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "infoPanel.volatile.raging",
   [StatusType.MagicCoat]: "infoPanel.volatile.magicCoat",
   [StatusType.Snatching]: "infoPanel.volatile.snatching",
+  [StatusType.IonDeluge]: "infoPanel.volatile.ionDeluge",
 };
 
 const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {

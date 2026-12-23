@@ -59,6 +59,8 @@ export interface MoveDefinition {
    * Plate for Jugement, Drive for Techno-Buster, berry for Don Naturel.
    */
   typeFromHeldItem?: HeldItemTypeSource;
+  /** Danse Éveil (revelation-dance): takes the first type of its user. */
+  typeFromUser?: boolean;
   /** Éructation (belch): the move fails unless the user has eaten a berry this battle. */
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */

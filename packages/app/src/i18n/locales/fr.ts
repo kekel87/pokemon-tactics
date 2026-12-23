@@ -809,6 +809,7 @@ const fr: Translations = {
   "infoPanel.volatile.smackedDown": "Au sol",
   "infoPanel.volatile.typeAdded": "+ Type {type}",
   "infoPanel.volatile.electrified": "Électrisé {turns}t",
+  "infoPanel.volatile.ionDeluge": "Déluge Plasmique",
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "Aucun type",
   "infoPanel.volatile.abilityChanged": "Talent {ability}",
@@ -966,6 +967,10 @@ const fr: Translations = {
   "moveTooltip.tag.stoppedByDamp": "💧 Annulée par Moiteur, sans rien coûter",
   "moveTooltip.tag.ignoresAbilities": "🎯 Ignore le talent de la cible",
   "moveTooltip.tag.physicalIfStronger": "⚖️ Physique si l'Attaque dépasse l'Atq. Spé.",
+  "moveTooltip.tag.typeFromMemory": "💿 Prend le type de la ROM tenue",
+  "moveTooltip.tag.typeFromUser": "🎭 Prend le premier type du lanceur",
+  "moveTooltip.tag.ionDeluge":
+    "🌩️ Les capacités Normal à 3 cases deviennent Électrik jusqu'à son prochain tour",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",
@@ -1327,6 +1332,8 @@ const fr: Translations = {
   "battleLog.status.electrified.removed": "Les capacités de {name} retrouvent leur type.",
   "battleLog.paidForStats":
     "{name} sacrifie des PV pour augmenter ses statistiques ! (-{hpLost} PV)",
+  "battleLog.status.ion-deluge.applied": "Un déluge de plasma entoure {name} !",
+  "battleLog.status.ion-deluge.removed": "Le déluge de plasma se dissipe autour de {name}.",
   "battleLog.status.telekinesis.applied": "{name} est soulevé dans les airs !",
   "battleLog.status.telekinesis.removed": "{name} redescend au sol.",
   "battleLog.status.trapped.removed": "{name} est libéré du piège",
@@ -1463,6 +1470,8 @@ const fr: Translations = {
     "Type gagné en plus des siens, pour les dégâts reçus comme pour ses propres attaques. Un changement complet de type l'efface.",
   "describe.infoPanel.volatile.electrified":
     "Toutes ses capacités sont de type Électrik jusqu'à la fin de son prochain tour.",
+  "describe.infoPanel.volatile.ionDeluge":
+    "Toute capacité Normal lancée à 3 cases ou moins devient Électrik, jusqu'au prochain tour de ce Pokémon.",
   "describe.infoPanel.volatile.typeChanged":
     "Son type est désormais {types} : ses faiblesses, résistances et bonus de type changent avec.",
   "describe.infoPanel.volatile.abilitySealed": "Son talent est désactivé jusqu'à la fin du combat.",

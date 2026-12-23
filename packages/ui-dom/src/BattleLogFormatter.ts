@@ -175,6 +175,7 @@ const LOGGED_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Raging,
   StatusType.MagicCoat,
   StatusType.Snatching,
+  StatusType.IonDeluge,
 ]);
 
 const LOGGED_TERRAIN_STATUSES: ReadonlySet<TerrainType> = new Set([

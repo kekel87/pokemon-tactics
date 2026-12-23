@@ -153,6 +153,7 @@ export function loadData(): GameData {
       ...(merged.naturePowerMorph ? { naturePowerMorph: true } : {}),
       ...(merged.callMove ? { callMove: merged.callMove } : {}),
       ...(merged.knockOffBoost ? { knockOffBoost: true } : {}),
+      ...(merged.typeFromUser ? { typeFromUser: true } : {}),
       ...(merged.typeFromHeldItem ? { typeFromHeldItem: merged.typeFromHeldItem } : {}),
       ...(merged.requiresEatenBerry ? { requiresEatenBerry: true } : {}),
       ...(merged.requiresFlingableItem ? { requiresFlingableItem: true } : {}),

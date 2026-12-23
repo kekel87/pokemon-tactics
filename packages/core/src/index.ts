@@ -98,6 +98,7 @@ export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";
+export { ION_DELUGE_RADIUS, isShroudedInPlasma } from "./battle/ion-deluge";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
 export {
   applyNatureModifier,

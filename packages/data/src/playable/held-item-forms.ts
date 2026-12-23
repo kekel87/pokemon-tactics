@@ -30,6 +30,33 @@ export const DRIVE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.ChillDrive, PokemonType.Ice],
 ]);
 
+/** Memories: the type each one gives to Coup Varia-Type. */
+export const MEMORY_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
+  [HeldItemId.BugMemory, PokemonType.Bug],
+  [HeldItemId.DarkMemory, PokemonType.Dark],
+  [HeldItemId.DragonMemory, PokemonType.Dragon],
+  [HeldItemId.ElectricMemory, PokemonType.Electric],
+  [HeldItemId.FairyMemory, PokemonType.Fairy],
+  [HeldItemId.FightingMemory, PokemonType.Fighting],
+  [HeldItemId.FireMemory, PokemonType.Fire],
+  [HeldItemId.FlyingMemory, PokemonType.Flying],
+  [HeldItemId.GhostMemory, PokemonType.Ghost],
+  [HeldItemId.GrassMemory, PokemonType.Grass],
+  [HeldItemId.GroundMemory, PokemonType.Ground],
+  [HeldItemId.IceMemory, PokemonType.Ice],
+  [HeldItemId.PoisonMemory, PokemonType.Poison],
+  [HeldItemId.PsychicMemory, PokemonType.Psychic],
+  [HeldItemId.RockMemory, PokemonType.Rock],
+  [HeldItemId.SteelMemory, PokemonType.Steel],
+  [HeldItemId.WaterMemory, PokemonType.Water],
+]);
+
+/** Species whose items change a move and not their form: they keep hold of them all the same. */
+const LOCKED_MOVE_ITEMS: ReadonlyMap<string, ReadonlyMap<HeldItemId, PokemonType>> = new Map([
+  ["genesect", DRIVE_TYPES],
+  ["silvally", MEMORY_TYPES],
+]);
+
 /**
  * Forms fixed at battle start by the held item (plan 260, « Formes »). The team builder shows the
  * base species; the placed instance takes the form's definition. Each item here is also locked to
@@ -52,10 +79,11 @@ export function resolveHeldItemForm(speciesId: string, heldItemId: HeldItemId | 
   );
 }
 
-/** Items `speciesId` keeps hold of (all its form items, Genesect's Drives), empty for most species. */
+/** Items `speciesId` keeps hold of (all its form items, Genesect's Drives, Silvally's Memories), empty for most species. */
 export function lockedHeldItemIds(speciesId: string): HeldItemId[] {
-  if (speciesId === "genesect") {
-    return [...DRIVE_TYPES.keys()];
+  const moveItems = LOCKED_MOVE_ITEMS.get(speciesId);
+  if (moveItems !== undefined) {
+    return [...moveItems.keys()];
   }
   return HELD_ITEM_FORMS.filter((form) => form.speciesId === speciesId).map(
     (form) => form.heldItemId,

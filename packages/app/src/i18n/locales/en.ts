@@ -807,6 +807,7 @@ const en: Translations = {
   "infoPanel.volatile.smackedDown": "Grounded",
   "infoPanel.volatile.typeAdded": "+ {type} type",
   "infoPanel.volatile.electrified": "Electrified {turns}t",
+  "infoPanel.volatile.ionDeluge": "Ion Deluge",
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "No type",
   "infoPanel.volatile.abilityChanged": "Ability {ability}",
@@ -961,6 +962,9 @@ const en: Translations = {
   "moveTooltip.tag.stoppedByDamp": "💧 Cancelled by Damp, at no cost",
   "moveTooltip.tag.ignoresAbilities": "🎯 Ignores the target's Ability",
   "moveTooltip.tag.physicalIfStronger": "⚖️ Physical if Attack is above Sp. Atk",
+  "moveTooltip.tag.typeFromMemory": "💿 Takes the type of the held Memory",
+  "moveTooltip.tag.typeFromUser": "🎭 Takes the user's first type",
+  "moveTooltip.tag.ionDeluge": "🌩️ Normal moves within 3 tiles turn Electric until its next turn",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",
@@ -1318,6 +1322,8 @@ const en: Translations = {
   "battleLog.status.electrified.applied": "{name}'s moves have been electrified!",
   "battleLog.status.electrified.removed": "{name}'s moves are back to their own type.",
   "battleLog.paidForStats": "{name} sacrificed HP to raise its stats! (-{hpLost} HP)",
+  "battleLog.status.ion-deluge.applied": "A deluge of ions surrounds {name}!",
+  "battleLog.status.ion-deluge.removed": "The deluge of ions around {name} fades.",
   "battleLog.status.telekinesis.applied": "{name} was hurled into the air!",
   "battleLog.status.telekinesis.removed": "{name} was freed from the telekinesis.",
   "battleLog.status.trapped.removed": "{name} broke free from the trap",
@@ -1453,6 +1459,8 @@ const en: Translations = {
     "A type gained on top of its own, both for damage taken and for its own attacks. A full type change removes it.",
   "describe.infoPanel.volatile.electrified":
     "All its moves are Electric type until the end of its next turn.",
+  "describe.infoPanel.volatile.ionDeluge":
+    "Any Normal move used within 3 tiles turns Electric, until this Pokémon's next turn.",
   "describe.infoPanel.volatile.typeChanged":
     "Its type is now {types}: its weaknesses, resistances and type bonus change with it.",
   "describe.infoPanel.volatile.abilitySealed":
