@@ -43,6 +43,7 @@
       background: var(--color-bg-elevated-hover);
       box-shadow: 0 0 0 1px var(--color-btn-bg);
     }
+    &[data-duplicate="true"] { border: 1px solid var(--color-feedback-warn-border); }
     .tb-slot-card-plus {
       font-size: var(--font-size-lg);
       color: var(--color-text-faint);
@@ -70,6 +71,16 @@
       flex-wrap: wrap;
       justify-content: center;
     }
+  }
+
+  .tb-duplicate-notice {
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm);
+    background: var(--color-feedback-warn-bg);
+    border: 1px solid var(--color-feedback-warn-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-feedback-warn-text);
+    &[hidden] { display: none; }
   }
 
   .tb-slot-card-clear {
