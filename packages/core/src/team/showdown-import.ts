@@ -12,6 +12,7 @@ export interface ShowdownImportRegistry {
   itemByShowdownId: ReadonlyMap<string, HeldItemId>;
   moveByShowdownId: ReadonlyMap<string, string>;
   natureByName: ReadonlyMap<string, Nature>;
+  getLegalAbilities(pokemonId: string): readonly string[];
 }
 
 export interface ShowdownImportWarning {
@@ -104,6 +105,23 @@ function parseEvs(line: string): EvSpread {
   return result;
 }
 
+/**
+ * The Pokémon a Showdown name designates. A form the roster lacks (`Arceus-Fire`, `Gastrodon-East`)
+ * falls back on what comes before its last hyphen, down to its species.
+ */
+function resolvePokemonId(
+  showdownName: string,
+  registry: ShowdownImportRegistry,
+): { pokemonId: string; isFallback: boolean } | null {
+  for (let end = showdownName.length; end > 0; end = showdownName.lastIndexOf("-", end - 1)) {
+    const pokemonId = registry.pokemonByShowdownId.get(toCompressed(showdownName.slice(0, end)));
+    if (pokemonId !== undefined) {
+      return { pokemonId, isFallback: end < showdownName.length };
+    }
+  }
+  return null;
+}
+
 function parseSlot(
   block: string,
   slotIndex: number,
@@ -119,8 +137,8 @@ function parseSlot(
   }
 
   const { speciesRaw, gender, itemRaw } = parseSpeciesLine(lines[0] ?? "");
-  const speciesId = registry.pokemonByShowdownId.get(toCompressed(speciesRaw));
-  if (speciesId === undefined) {
+  const resolved = resolvePokemonId(speciesRaw, registry);
+  if (resolved === null) {
     warnings.push({
       slotIndex,
       kind: "unknown-pokemon",
@@ -217,6 +235,14 @@ function parseSlot(
     });
   }
 
+  const { pokemonId, isFallback } = resolved;
+  if (isFallback && ability !== undefined) {
+    // The form's own ability (Lévitation on Giratina-Origin) comes back with its item: the team keeps
+    // one of the species'.
+    const legalAbilities = registry.getLegalAbilities(pokemonId);
+    ability = legalAbilities.includes(ability) ? ability : legalAbilities[0];
+  }
+
   let evTotal = 0;
   let overStat: string | undefined;
   for (const [key, value] of Object.entries(evSpread)) {
@@ -242,7 +268,7 @@ function parseSlot(
   }
 
   return {
-    pokemonId: speciesId,
+    pokemonId,
     ability: ability ?? "",
     heldItemId,
     nature: nature ?? Nature.Hardy,

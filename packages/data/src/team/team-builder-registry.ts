@@ -145,6 +145,7 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
     itemByShowdownId,
     moveByShowdownId: moveByShowdownNameId,
     natureByName,
+    getLegalAbilities: (id) => getLegalAbilities(id),
   };
 
   cachedRegistry = { validator, exportRegistry, importRegistry };
