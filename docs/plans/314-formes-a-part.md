@@ -1,0 +1,449 @@
+# Plan 314 : les formes à part et les espèces sous le seuil (lot E, générations 2 à 9)
+
+> **Statut** : in-progress
+> **Ouvert le** : 2026-12-23
+> **Bloque la release ?** non, tout reste sur une branche jusqu'à la recette
+> **Où** : carte TACHE-1, branche `formes-a-part` (générations 1 à 9 réunies avec les règles récentes), à côté du plan 312.
+> **Hors périmètre** : Méga-Évolutions (`decision-1281`), Primo-Résurgence, Gigamax, capacités Z (donc Ultra-Necrozma), Téracristal (donc Terapagos et les masques téracristallisés d'Ogerpon). Aucune image générée : seuls les sprites déjà présents chez PMDCollab entrent.
+
+## Ce que tu verras à l'écran
+
+- Dans le constructeur d'équipe, les formes régionales et les formes choisies sont des cases à part : Feunard d'Alola, Motisma Lavage, Lougaroc Nocturne, avec leur sprite, leurs types, leurs talents et leurs capacités.
+- Donner une ROM à Silvallié, un Module à Genesect, l'Épée Rouillée à Zacian ou un masque à Ogerpon le fait entrer en combat sous sa forme.
+- Exagide passe en Forme Assaut quand il attaque et revient en Parade avec Bouclier Royal ; Froussardine se disperse sous un quart de ses PV ; Bekaglaçon perd sa tête de glace et la retrouve sous la neige.
+- Chaque changement de forme se voit : le nom du talent s'affiche, le sprite change, la fiche montre les nouvelles statistiques.
+
+## 1. Les formes
+
+**185 formes** dans la référence, hors périmètre exclu, plus les variantes de couleur ou de motif qui n'y ont pas d'entrée.
+
+| Famille | Formes | Déjà en jeu | Entrent | Attendent un sprite | Autre |
+|---|---|---|---|---|---|
+| Régionale | 57 | 0 | 56 | 1 (Limonde de Galar) | |
+| Constructeur | 49 | 0 | 38 | 10 | 1 devient un talent (Amphinobi Synergie) |
+| Objet | 46 | 18 (Arceus, Giratina) | 28 | 0 | |
+| Combat | 19 | 4 (Morphéo, Ceriflor) | 13 | 0 | 2 écartées (Ultra-Necrozma, Amphinobi Forme Sacha) |
+| Visuelle | 14 | 0 | 0 | 1 (Zarude Papa) | 12 gardent une seule apparence, 1 devient un talent (Rocabot Tempo Perso) |
+| **Total** | **185** | **22** | **135** | **12** | **16** |
+
+Vingt n'ont pas de sprite chez PMDCollab : les 12 qui attendent, 5 qui entrent quand même avec l'apparence de leur espèce, et 3 sans conséquence.
+
+**Lecture du tableau.** La génération est celle où la forme apparaît. Le numéro de fichier de sprites, lui, suit l'espèce : Feunard d'Alola va dans `sprites-gen-1.bin`. Statistiques dans l'ordre PV/Attaque/Défense/Attaque Spéciale/Défense Spéciale/Vitesse. ★ = forme jouable dans Pokémon Champions, à servir en premier. « N capacités codées » : ce que la forme apprend parmi les capacités de la branche `generation-9`, avant le plan 312. Sprites sondés un par un chez PMDCollab le 23/12/2026.
+
+**Familles** : *constructeur* (on la choisit dans l'équipe), *objet* (l'objet tenu la fixe au début du combat), *combat* (elle change pendant le combat), *visuelle* (rien ne change au combat), *régionale* (choisie elle aussi dans le constructeur).
+
+### Génération 2
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Pichu Troizépi (`pichu-spiky-eared`) | oui, sans portrait | talent Statik | visuelle | une seule apparence |
+
+### Génération 3
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Morphéo Forme Solaire (`castform-sunny`) | oui | type Feu | combat | déjà en jeu |
+| Morphéo Forme Eau de Pluie (`castform-rainy`) | oui | type Eau | combat | déjà en jeu |
+| Morphéo Forme Blizzard (`castform-snowy`) | oui | type Glace | combat | déjà en jeu |
+| Deoxys Forme Attaque (`deoxys-attack`) | oui | stats 50/180/20/180/20/150 ; 119 capacités codées | constructeur | entre |
+| Deoxys Forme Défense (`deoxys-defense`) | oui | stats 50/70/160/70/160/90 ; 119 capacités codées | constructeur | entre |
+| Deoxys Forme Vitesse (`deoxys-speed`) | oui | stats 50/95/90/95/90/180 ; 119 capacités codées | constructeur | entre |
+
+### Génération 4
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Cheniselle Cape Sable (`wormadam-sandy`) | oui | type Insecte/Sol ; stats 60/79/105/59/85/36 ; 56 capacités codées | constructeur | entre |
+| Cheniselle Cape Déchet (`wormadam-trash`) | oui | type Insecte/Acier ; stats 60/69/95/69/95/36 ; 53 capacités codées | constructeur | entre |
+| Ceriflor Temps Ensoleillé (`cherrim-sunshine`) | oui | rien au combat | combat | déjà en jeu |
+| Motisma Chaleur (`rotom-heat`) ★ | oui | type Électrik/Feu ; stats 50/65/107/105/107/86 ; 43 capacités codées | constructeur | entre |
+| Motisma Lavage (`rotom-wash`) ★ | oui | type Électrik/Eau ; stats 50/65/107/105/107/86 ; 43 capacités codées | constructeur | entre |
+| Motisma Froid (`rotom-frost`) ★ | oui | type Électrik/Glace ; stats 50/65/107/105/107/86 ; 43 capacités codées | constructeur | entre |
+| Motisma Hélice (`rotom-fan`) ★ | oui | type Électrik/Vol ; stats 50/65/107/105/107/86 ; 43 capacités codées | constructeur | entre |
+| Motisma Tonte (`rotom-mow`) ★ | oui | type Électrik/Plante ; stats 50/65/107/105/107/86 ; 43 capacités codées | constructeur | entre |
+| Giratina Forme Originelle (`giratina-origin`) | oui | stats 150/120/100/120/100/90 ; talent Lévitation ; poids 650 kg ; 87 capacités codées | objet | déjà en jeu (Orbe Platiné) |
+| Shaymin Forme Céleste (`shaymin-sky`) | oui | type Plante/Vol ; stats 100/103/75/120/75/127 ; talent Sérénité ; poids 5,2 kg ; 64 capacités codées | constructeur | entre |
+| Arceus, 17 types (`arceus-*`) | oui | type seul | objet | déjà en jeu (Plaques) |
+
+### Génération 5
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Bargantua Motif Bleu (`basculin-blue-striped`) | oui | talent Tête de Roc, Adaptabilité, Brise Moule ; 69 capacités codées | constructeur | entre |
+| Darumacho Mode Transe (`darmanitan-zen`) | oui | type Feu/Psy ; stats 105/30/105/140/105/55 ; talent Mode Transe | combat | entre |
+| Boréas Forme Totémique (`tornadus-therian`) | non | stats 79/100/80/110/90/121 ; talent Régé-Force ; 74 capacités codées | constructeur | attend un sprite |
+| Fulguris Forme Totémique (`thundurus-therian`) | non | stats 79/105/70/145/80/101 ; talent Absorbe-Volt ; 81 capacités codées | constructeur | attend un sprite |
+| Démétéros Forme Totémique (`landorus-therian`) | oui | stats 89/145/90/105/80/91 ; talent Intimidation ; 74 capacités codées | constructeur | entre |
+| Kyurem Noir (`kyurem-black`) | oui | stats 125/170/100/120/90/95 ; talent Téra-Voltage ; 80 capacités codées | constructeur | entre |
+| Kyurem Blanc (`kyurem-white`) | oui | stats 125/120/90/170/100/95 ; talent Turbo Brasier ; 80 capacités codées | constructeur | entre |
+| Keldeo Aspect Décidé (`keldeo-resolute`) | non | rien au combat | visuelle | une seule apparence |
+| Meloetta Forme Danse (`meloetta-pirouette`) | oui | type Normal/Combat ; stats 100/128/90/77/77/128 | combat | entre |
+| Genesect Module Aqua (`genesect-douse`) | oui | 74 capacités codées | objet | entre |
+| Genesect Module Choc (`genesect-shock`) | oui | 74 capacités codées | objet | entre |
+| Genesect Module Pyro (`genesect-burn`) | oui | 74 capacités codées | objet | entre |
+| Genesect Module Cryo (`genesect-chill`) | oui | 74 capacités codées | objet | entre |
+
+### Génération 6
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Amphinobi Synergie (`greninja-bond`) | même apparence | talent Synergie ; 79 capacités codées | constructeur | entre comme talent d'Amphinobi |
+| Floette Fleur Éternelle (`floette-eternal`) ★ | oui | stats 74/65/67/125/128/92 ; 49 capacités codées | constructeur | entre |
+| Mistigrix Femelle (`meowstic-f`) | oui | talent Regard Vif, Infiltration, Battant ; 80 capacités codées | constructeur | entre |
+| Exagide Forme Assaut (`aegislash-blade`) | oui | stats 60/140/50/140/50/60 | combat | entre |
+| Pitrouille Taille Mini (`pumpkaboo-small`) | oui, sans portrait | stats 44/66/70/44/55/56 ; poids 3,5 kg ; 67 capacités codées | constructeur | entre |
+| Pitrouille Taille Maxi (`pumpkaboo-large`) | oui, sans portrait | stats 54/66/70/44/55/46 ; poids 7,5 kg ; 67 capacités codées | constructeur | entre |
+| Pitrouille Taille Ultra (`pumpkaboo-super`) | oui, sans portrait | stats 59/66/70/44/55/41 ; poids 15 kg ; 67 capacités codées | constructeur | entre |
+| Banshitrouye Taille Mini (`gourgeist-small`) ★ | non | stats 55/85/122/58/75/99 ; poids 9,5 kg ; 75 capacités codées | constructeur | entre, sprite de Banshitrouye |
+| Banshitrouye Taille Maxi (`gourgeist-large`) ★ | non | stats 75/95/122/58/75/69 ; poids 14 kg ; 75 capacités codées | constructeur | entre, sprite de Banshitrouye |
+| Banshitrouye Taille Ultra (`gourgeist-super`) ★ | oui, sans portrait | stats 85/100/122/58/75/54 ; poids 39 kg ; 75 capacités codées | constructeur | entre |
+| Xerneas Mode Paisible (`xerneas-neutral`) | oui | rien au combat | visuelle | une seule apparence |
+| Zygarde Forme 10 % (`zygarde-10`) | oui | stats 54/100/71/61/85/115 ; poids 33,5 kg ; 12 capacités codées | constructeur | entre |
+| Zygarde Forme Parfaite (`zygarde-complete`) | oui | stats 216/100/121/91/95/85 ; talent Rassemblement ; poids 610 kg | combat | entre |
+| Hoopa Déchaîné (`hoopa-unbound`) | oui | type Psy/Ténèbres ; stats 80/160/60/170/130/80 ; poids 490 kg ; 86 capacités codées | constructeur | entre |
+
+### Génération 7
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Rattata d'Alola (`rattata-alola`) | oui | type Ténèbres/Normal ; talent Gloutonnerie, Agitation, Isograisse ; poids 3,8 kg ; 57 capacités codées | régionale | entre |
+| Rattatac d'Alola (`raticate-alola`) | oui | type Ténèbres/Normal ; stats 75/71/70/40/80/77 ; talent Gloutonnerie, Agitation, Isograisse ; poids 25,5 kg ; 68 capacités codées | régionale | entre |
+| Raichu d'Alola (`raichu-alola`) ★ | oui | type Électrik/Psy ; stats 60/85/50/95/85/110 ; talent Surf Caudal ; poids 21 kg ; 107 capacités codées | régionale | entre |
+| Sabelette d'Alola (`sandshrew-alola`) | oui | type Glace/Acier ; stats 50/75/90/10/35/40 ; talent Rideau Neige, Chasse-Neige ; poids 40 kg ; 86 capacités codées | régionale | entre |
+| Sablaireau d'Alola (`sandslash-alola`) | oui | type Glace/Acier ; stats 75/100/120/25/65/65 ; talent Rideau Neige, Chasse-Neige ; poids 55 kg ; 95 capacités codées | régionale | entre |
+| Goupix d'Alola (`vulpix-alola`) | oui | type Glace ; talent Rideau Neige, Alerte Neige ; 80 capacités codées | régionale | entre |
+| Feunard d'Alola (`ninetales-alola`) ★ | oui | type Glace/Fée ; stats 73/67/75/81/100/109 ; talent Rideau Neige, Alerte Neige ; 87 capacités codées | régionale | entre |
+| Taupiqueur d'Alola (`diglett-alola`) | oui | type Sol/Acier ; stats 10/55/30/35/45/90 ; talent Voile Sable, Mèche Rebelle, Force Sable ; poids 1 kg ; 76 capacités codées | régionale | entre |
+| Triopikeur d'Alola (`dugtrio-alola`) | oui | type Sol/Acier ; stats 35/100/60/50/70/110 ; talent Voile Sable, Mèche Rebelle, Force Sable ; poids 66,6 kg ; 86 capacités codées | régionale | entre |
+| Miaouss d'Alola (`meowth-alola`) | oui | type Ténèbres ; stats 40/35/35/50/40/90 ; talent Ramassage, Technicien, Phobique ; 83 capacités codées | régionale | entre |
+| Persian d'Alola (`persian-alola`) ★ | oui | type Ténèbres ; stats 65/60/60/75/65/115 ; talent Toison Épaisse, Technicien, Phobique ; poids 33 kg ; 91 capacités codées | régionale | entre |
+| Racaillou d'Alola (`geodude-alola`) | oui | type Roche/Électrik ; talent Magnépiège, Fermeté, Peau Électrique ; poids 20,3 kg ; 74 capacités codées | régionale | entre |
+| Gravalanch d'Alola (`graveler-alola`) | oui | type Roche/Électrik ; talent Magnépiège, Fermeté, Peau Électrique ; poids 110 kg ; 82 capacités codées | régionale | entre |
+| Grolem d'Alola (`golem-alola`) | oui | type Roche/Électrik ; talent Magnépiège, Fermeté, Peau Électrique ; poids 316 kg ; 91 capacités codées | régionale | entre |
+| Tadmorv d'Alola (`grimer-alola`) | oui | type Poison/Ténèbres ; talent Toxitouche, Gloutonnerie, Osmose ; poids 42 kg ; 92 capacités codées | régionale | entre |
+| Grotadmorv d'Alola (`muk-alola`) | oui | type Poison/Ténèbres ; talent Toxitouche, Gloutonnerie, Osmose ; poids 52 kg ; 100 capacités codées | régionale | entre |
+| Noadkoko d'Alola (`exeggutor-alola`) | oui | type Plante/Dragon ; stats 95/105/85/125/75/45 ; talent Fouille, Récolte ; poids 415,6 kg ; 105 capacités codées | régionale | entre |
+| Ossatueur d'Alola (`marowak-alola`) | oui | type Feu/Spectre ; talent Corps Maudit, Paratonnerre, Tête de Roc ; poids 34 kg ; 113 capacités codées | régionale | entre |
+| Amphinobi Forme Sacha (`greninja-ash`) | non | stats 72/145/67/153/71/132 ; talent Synergie | combat | écartée : n'existe plus en 9G |
+| Plumeline Style Pom-Pom (`oricorio-pom-pom`) | oui | type Électrik/Vol ; 59 capacités codées | constructeur | entre |
+| Plumeline Style Hula (`oricorio-pau`) | oui | type Psy/Vol ; 59 capacités codées | constructeur | entre |
+| Plumeline Style Buyō (`oricorio-sensu`) | oui | type Spectre/Vol ; 59 capacités codées | constructeur | entre |
+| Rocabot Tempo Perso (`rockruff-dusk`) | même apparence | talent Tempo Perso | visuelle | entre comme talent de Rocabot |
+| Lougaroc Forme Nocturne (`lycanroc-midnight`) ★ | oui | stats 85/115/75/55/75/82 ; talent Regard Vif, Esprit Vital, Annule Garde ; 82 capacités codées | constructeur | entre |
+| Lougaroc Forme Crépusculaire (`lycanroc-dusk`) ★ | oui | stats 75/117/65/55/65/110 ; talent Griffe Dure ; 75 capacités codées | constructeur | entre |
+| Froussardine Forme Banc (`wishiwashi-school`) | oui | stats 45/140/130/140/135/30 ; poids 78,6 kg | combat | entre |
+| Silvallié, 17 types (`silvally-*`) | oui | type seul | objet | entre (17 ROM) |
+| Météno Forme Météore (`minior-meteor`) | oui | stats 60/60/100/60/100/60 ; poids 40 kg | combat | entre |
+| Mimiqui Forme Démasquée (`mimikyu-busted`) | oui | rien au combat | combat | entre |
+| Necrozma Crinière du Couchant (`necrozma-dusk-mane`) | non | type Psy/Acier ; stats 97/157/127/113/109/77 ; poids 460 kg | constructeur | attend un sprite |
+| Necrozma Ailes de l'Aurore (`necrozma-dawn-wings`) | non | type Psy/Spectre ; stats 97/113/109/157/127/77 ; poids 350 kg | constructeur | attend un sprite |
+| Ultra-Necrozma (`necrozma-ultra`) | oui | type Psy/Dragon ; stats 97/167/97/167/97/129 ; talent Cérébro-Force | combat | hors périmètre (capacité Z) |
+| Magearna Couleur du Passé (`magearna-original`) | oui | rien au combat | visuelle | une seule apparence |
+
+### Génération 8
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Miaouss de Galar (`meowth-galar`) | oui | type Acier ; stats 50/65/55/40/40/40 ; talent Ramassage, Griffe Dure, Tension ; poids 7,5 kg ; 74 capacités codées | régionale | entre |
+| Caninos de Hisui (`growlithe-hisui`) | oui | type Feu/Roche ; stats 60/75/45/65/50/55 ; talent Intimidation, Torche, Tête de Roc ; poids 22,7 kg ; 53 capacités codées | régionale | entre |
+| Arcanin de Hisui (`arcanine-hisui`) ★ | oui | type Feu/Roche ; stats 95/115/80/95/80/90 ; talent Intimidation, Torche, Tête de Roc ; poids 168 kg ; 70 capacités codées | régionale | entre |
+| Ponyta de Galar (`ponyta-galar`) | oui | type Psy ; talent Fuite, Voile Pastel, Anticipation ; poids 24 kg ; 45 capacités codées | régionale | entre |
+| Galopa de Galar (`rapidash-galar`) | oui | type Psy/Fée ; talent Fuite, Voile Pastel, Anticipation ; poids 80 kg ; 61 capacités codées | régionale | entre |
+| Ramoloss de Galar (`slowpoke-galar`) | oui | type Psy ; talent Gloutonnerie, Tempo Perso, Régé-Force ; 77 capacités codées | régionale | entre |
+| Flagadoss de Galar (`slowbro-galar`) ★ | oui | type Poison/Psy ; stats 95/100/95/100/70/30 ; talent Tir Vif, Tempo Perso, Régé-Force ; poids 70,5 kg ; 105 capacités codées | régionale | entre |
+| Canarticho de Galar (`farfetch-d-galar`) | oui | type Combat ; stats 52/95/55/58/62/55 ; talent Impassible, Querelleur ; poids 42 kg ; 49 capacités codées | régionale | entre |
+| Voltorbe de Hisui (`voltorb-hisui`) | oui | type Électrik/Plante ; poids 13 kg ; 46 capacités codées | régionale | entre |
+| Électrode de Hisui (`electrode-hisui`) | oui | type Électrik/Plante ; poids 71 kg ; 51 capacités codées | régionale | entre |
+| Smogogo de Galar (`weezing-galar`) | oui | type Poison/Fée ; talent Lévitation, Gaz Inhibiteur, Créa-Brume ; poids 16 kg ; 84 capacités codées | régionale | entre |
+| M. Mime de Galar (`mr-mime-galar`) | oui | type Glace/Psy ; stats 50/65/65/90/90/100 ; talent Esprit Vital, Brise-Barrière, Corps Gel ; poids 56,8 kg ; 108 capacités codées | régionale | entre |
+| Artikodin de Galar (`articuno-galar`) | oui | type Psy/Vol ; stats 90/85/85/125/100/95 ; talent Battant ; poids 50,9 kg ; 55 capacités codées | régionale | entre |
+| Électhor de Galar (`zapdos-galar`) | oui | type Combat/Vol ; stats 90/125/90/85/90/100 ; talent Acharné ; poids 58,2 kg ; 59 capacités codées | régionale | entre |
+| Sulfura de Galar (`moltres-galar`) | oui | type Ténèbres/Vol ; stats 90/85/90/100/125/90 ; talent Folle Furie ; poids 66 kg ; 51 capacités codées | régionale | entre |
+| Typhlosion de Hisui (`typhlosion-hisui`) ★ | oui | type Feu/Spectre ; stats 73/84/78/119/85/95 ; talent Brasier, Fouille ; poids 69,8 kg ; 99 capacités codées | régionale | entre |
+| Roigada de Galar (`slowking-galar`) ★ | oui | type Poison/Psy ; stats 95/65/80/110/110/30 ; talent Breuvage Suspect, Tempo Perso, Régé-Force ; 107 capacités codées | régionale | entre |
+| Qwilfish de Hisui (`qwilfish-hisui`) | oui | type Ténèbres/Poison ; 66 capacités codées | régionale | entre |
+| Farfuret de Hisui (`sneasel-hisui`) | oui | type Combat/Poison ; poids 27 kg ; 63 capacités codées | régionale | entre |
+| Corayon de Galar (`corsola-galar`) | oui | type Spectre ; stats 60/55/100/65/100/30 ; talent Armurouillée, Corps Maudit ; poids 0,5 kg ; 67 capacités codées | régionale | entre |
+| Zigzaton de Galar (`zigzagoon-galar`) | oui | type Ténèbres/Normal ; 54 capacités codées | régionale | entre |
+| Linéon de Galar (`linoone-galar`) | oui | type Ténèbres/Normal ; 64 capacités codées | régionale | entre |
+| Dialga Forme Originelle (`dialga-origin`) | oui | stats 100/100/120/150/120/90 ; poids 850 kg ; 87 capacités codées | objet | entre (Globe Adamant) |
+| Palkia Forme Originelle (`palkia-origin`) | oui | stats 90/100/100/150/120/120 ; poids 660 kg ; 93 capacités codées | objet | entre (Globe Perlé) |
+| Clamiral de Hisui (`samurott-hisui`) ★ | oui | type Eau/Ténèbres ; stats 90/108/80/100/65/85 ; talent Torrent, Incisif ; poids 58,2 kg ; 91 capacités codées | régionale | entre |
+| Fragilady de Hisui (`lilligant-hisui`) | oui | type Plante/Combat ; stats 70/105/75/50/75/105 ; talent Chlorophylle, Agitation, Feuille Garde ; poids 19,2 kg ; 81 capacités codées | régionale | entre |
+| Bargantua Motif Blanc (`basculin-white-striped`) | oui | talent Phobique, Adaptabilité, Brise Moule ; 45 capacités codées | constructeur | entre |
+| Darumarond de Galar (`darumaka-galar`) | oui | type Glace ; poids 40 kg ; 57 capacités codées | régionale | entre |
+| Darumacho de Galar (`darmanitan-galar`) | oui | type Glace ; talent Entêtement, Mode Transe ; poids 120 kg ; 73 capacités codées | régionale | entre |
+| Darumacho de Galar Mode Transe (`darmanitan-galar-zen`) | non | type Glace/Feu ; stats 105/160/55/30/55/135 ; talent Mode Transe ; poids 120 kg | combat | entre, apparence d'avant |
+| Tutafeh de Galar (`yamask-galar`) | oui | type Sol/Spectre ; stats 38/55/85/30/65/30 ; talent Âme Vagabonde ; 48 capacités codées | régionale | entre |
+| Zorua de Hisui (`zorua-hisui`) | oui | type Normal/Spectre ; stats 35/60/40/85/40/70 ; 53 capacités codées | régionale | entre |
+| Zoroark de Hisui (`zoroark-hisui`) ★ | oui | type Normal/Spectre ; stats 55/100/60/125/60/110 ; poids 73 kg ; 75 capacités codées | régionale | entre |
+| Limonde de Galar (`stunfisk-galar`) ★ | non | type Sol/Acier ; stats 109/81/99/66/84/32 ; talent Mimétisme ; poids 20,5 kg ; 50 capacités codées | régionale | attend un sprite |
+| Gueriaigle de Hisui (`braviary-hisui`) | oui | type Psy/Vol ; stats 110/83/70/112/70/65 ; talent Regard Vif, Sans Limite, Lentiteintée ; poids 43,4 kg ; 85 capacités codées | régionale | entre |
+| Colimucus de Hisui (`sliggoo-hisui`) | oui | type Acier/Dragon ; stats 58/75/83/83/113/40 ; talent Herbivore, Coque Armure, Poisseux ; poids 68,5 kg ; 57 capacités codées | régionale | entre |
+| Muplodocus de Hisui (`goodra-hisui`) ★ | oui | type Acier/Dragon ; stats 80/100/100/110/150/60 ; talent Herbivore, Coque Armure, Poisseux ; poids 334,1 kg ; 80 capacités codées | régionale | entre |
+| Séracrawl de Hisui (`avalugg-hisui`) ★ | oui | type Glace/Roche ; stats 95/127/184/34/36/38 ; talent Prognathe, Corps Gel, Fermeté ; poids 262,4 kg ; 74 capacités codées | régionale | entre |
+| Archéduc de Hisui (`decidueye-hisui`) ★ | oui | type Plante/Combat ; stats 88/112/80/95/95/60 ; talent Engrais, Querelleur ; poids 37 kg ; 91 capacités codées | régionale | entre |
+| Nigosier Forme Gobe-Tout (`cramorant-gulping`) | non | rien au combat | combat | entre, sprite de Nigosier |
+| Nigosier Forme Gobe-Chu (`cramorant-gorging`) | non | rien au combat | combat | entre, sprite de Nigosier |
+| Salarsen Forme Grave (`toxtricity-low-key`) | oui | talent Punk Rock, Moins, Technicien ; 70 capacités codées | constructeur | entre |
+| Théffroi Forme Authentique (`sinistea-antique`) | même apparence | rien au combat | visuelle | une seule apparence |
+| Polthégeist Forme Authentique (`polteageist-antique`) | même apparence | rien au combat | visuelle | une seule apparence |
+| Bekaglaçon Tête Dégel (`eiscue-noice`) | oui | stats 75/80/70/65/50/130 | combat | entre |
+| Wimessir Femelle (`indeedee-f`) ★ | oui | stats 70/55/65/95/105/85 ; talent Tempo Perso, Synchro, Créa-Psy ; 45 capacités codées | constructeur | entre |
+| Morpeko Mode Affamé (`morpeko-hangry`) | oui, sans Attack, Shoot ni Charge | rien au combat | combat | entre |
+| Zacian Épée Suprême (`zacian-crowned`) | oui | type Fée/Acier ; stats 92/150/115/80/115/148 ; poids 355 kg | objet | entre |
+| Zamazenta Bouclier Suprême (`zamazenta-crowned`) | oui | type Combat/Acier ; stats 92/120/140/80/140/128 ; poids 785 kg | objet | entre |
+| Shifours Style Mille Poings (`urshifu-rapid-strike`) | oui | type Combat/Eau ; 71 capacités codées | constructeur | entre |
+| Zarude Papa (`zarude-dada`) | non | rien au combat | visuelle | attend un sprite (Zarude aussi) |
+| Sylveroy Cavalier du Froid (`calyrex-ice`) | non | type Psy/Glace ; stats 100/165/150/85/130/50 ; talent Osmose Équine ; poids 809,1 kg ; 104 capacités codées | constructeur | attend un sprite |
+| Sylveroy Cavalier d'Effroi (`calyrex-shadow`) | non | type Psy/Spectre ; stats 100/85/80/165/100/150 ; talent Osmose Équine ; poids 53,6 kg ; 95 capacités codées | constructeur | attend un sprite |
+| Paragruel Femelle (`basculegion-f`) ★ | oui | stats 120/92/65/100/75/78 ; 55 capacités codées | constructeur | entre |
+| Amovénus Forme Totémique (`enamorus-therian`) | oui | stats 74/115/110/135/100/46 ; talent Envelocape ; 49 capacités codées | constructeur | entre |
+
+### Génération 9
+
+| Forme | Sprite | Ce qui change | Famille | Décision |
+|---|---|---|---|---|
+| Tauros de Paldea, Race Combative (`tauros-paldea-combat`) ★ | oui | type Combat ; stats 75/110/105/30/70/100 ; talent Intimidation, Colérique, Ruminant ; poids 115 kg ; 48 capacités codées | régionale | entre |
+| Tauros de Paldea, Race Flamboyante (`tauros-paldea-blaze`) ★ | oui | type Combat/Feu ; stats 75/110/105/30/70/100 ; talent Intimidation, Colérique, Ruminant ; poids 85 kg ; 53 capacités codées | régionale | entre |
+| Tauros de Paldea, Race Aquatique (`tauros-paldea-aqua`) ★ | oui | type Combat/Eau ; stats 75/110/105/30/70/100 ; talent Intimidation, Colérique, Ruminant ; poids 110 kg ; 52 capacités codées | régionale | entre |
+| Axoloto de Paldea (`wooper-paldea`) | oui | type Poison/Sol ; talent Point Poison, Absorbe-Eau, Inconscient ; poids 11 kg ; 58 capacités codées | régionale | entre |
+| Ursaking Lune Vermeille (`ursaluna-bloodmoon`) | oui | stats 113/70/120/135/65/52 ; talent Œil Révélateur ; poids 333 kg ; 66 capacités codées | constructeur | entre |
+| Fragroin Femelle (`oinkologne-f`) | non | stats 115/90/70/59/90/65 ; talent Aroma-Voile, Gloutonnerie, Isograisse ; 49 capacités codées | constructeur | attend un sprite |
+| Famignol Famille de Quatre (`maushold-four`) | oui | poids 2,8 kg | visuelle | une seule apparence |
+| Tapatoès Plumage Bleu (`squawkabilly-blue`) | non | 44 capacités codées | constructeur | attend un sprite (Tapatoès aussi) |
+| Tapatoès Plumage Jaune (`squawkabilly-yellow`) | non | talent Intimidation, Agitation, Sans Limite ; 44 capacités codées | constructeur | attend un sprite (Tapatoès aussi) |
+| Tapatoès Plumage Blanc (`squawkabilly-white`) | non | talent Intimidation, Agitation, Sans Limite ; 44 capacités codées | constructeur | attend un sprite (Tapatoès aussi) |
+| Superdofin Forme Super (`palafin-hero`) | oui | stats 100/160/97/106/87/100 ; poids 97,4 kg | combat | entre |
+| Nigirigon Forme Affalée (`tatsugiri-droopy`) | oui | rien au combat | visuelle | une seule apparence |
+| Nigirigon Forme Raide (`tatsugiri-stretchy`) | oui | rien au combat | visuelle | une seule apparence |
+| Deusolourdo Forme Triple (`dudunsparce-three-segment`) | non | poids 47,4 kg | visuelle | une seule apparence |
+| Mordudor Forme Marche (`gimmighoul-roaming`) | oui | stats 45/30/25/75/45/80 ; talent Fuite ; poids 0,1 kg ; 17 capacités codées | constructeur | entre |
+| Poltchageist Forme Onéreuse (`poltchageist-artisan`) | même apparence | rien au combat | visuelle | une seule apparence |
+| Théffroyable Forme Exceptionnelle (`sinistcha-masterpiece`) | même apparence | rien au combat | visuelle | une seule apparence |
+| Ogerpon Masque du Puits (`ogerpon-wellspring`) | oui | type Plante/Eau ; talent Absorbe-Eau ; 59 capacités codées | objet | entre |
+| Ogerpon Masque du Fourneau (`ogerpon-hearthflame`) | oui | type Plante/Feu ; talent Brise Moule ; 59 capacités codées | objet | entre |
+| Ogerpon Masque de la Pierre (`ogerpon-cornerstone`) | oui | type Plante/Roche ; talent Fermeté ; 59 capacités codées | objet | entre |
+
+### Différences seulement visuelles, absentes du tableau
+
+Défaut pour toutes : une seule apparence, celle de l'espèce déjà en jeu.
+
+| Espèce | Variantes | Sprites chez PMDCollab |
+|---|---|---|
+| Zarbi | 28 signes | tous |
+| Cheniti | Cape Sable, Cape Déchet | tous. Cheniselle, elle, change de type : voir le tableau |
+| Sancoki, Tritosor | Mer Orient | tous |
+| Vivaldaim, Haydaim | Été, Automne, Hiver | tous |
+| Prismillon | 20 motifs, dont Fantaisie et Poké Ball | 19 variantes trouvées |
+| Flabébé, Floette, Florges | Fleur Jaune, Orange, Bleue, Blanche | tous ; pas de portrait pour Flabébé ni Floette |
+| Couafarel | 9 coupes | la coupe Kabuki seulement |
+| Météno | 7 couleurs de Noyau | toutes |
+| Charmilly | 63 combinaisons crème et décor | toutes |
+| Pikachu | casquettes et costumes | Cosplay et Catcheur seulement |
+
+Pikachu et Évoli Partenaires (Let's Go) restent dehors : ils n'existent que dans ces jeux.
+
+### Espèces sous le seuil de capacités ou de sprites
+
+| Espèce | Ce qui bloquait | Décision |
+|---|---|---|
+| Cosmog (`cosmog`) | 2 capacités : Trempette, Téléport | fait à part, branche `contenu-especes` |
+| Cosmovum (`cosmoem`) | 3 capacités avec l'héritage : Force Cosmique, Trempette, Téléport | fait à part, branche `contenu-especes` |
+| Larvadar (`blipbug`) | 1 capacité : Survinsecte | fait à part, branche `contenu-especes` |
+| Verpom (`applin`) | 3 capacités : Étonnement, Repli, Bond | fait à part, branche `contenu-especes` |
+| Queulorior (`smeargle`) | 1 capacité : Gribouille, écartée par `decision-1265` et `decision-1272` | reste dehors |
+| Zarbi (`unown`) | 1 capacité : Puissance Cachée, écartée par `decision-1265` et `decision-1272` | reste dehors |
+| Wagomine (`carkol`) | sprite absent au cadrage de la 8G, **présent aujourd'hui** (13 animations) | fait à part, branche `contenu-especes` |
+| Mordudor (`gimmighoul`) | la Forme Coffre n'a pas de sprite, la Forme Marche oui | entre par la Forme Marche |
+| Autres espèces absentes du roster | aucun sprite d'animation chez PMDCollab | les 39 autres attendent ; `scripts/generation-inventory.ts` les liste |
+
+Le seuil de 4 capacités a déjà une exception : Métamorph, jouable avec Morphing seul (`decision-1212`).
+
+## 2. Les formes qui changent en combat
+
+### Règles communes
+
+1. Changer de forme remplace types, statistiques et poids, puis recalcule déplacement et initiative. Les crans, le statut, l'objet et les PV courants restent. Seul Zygarde change de PV.
+2. Le changement affiche le nom du talent (`AbilityActivated`), puis `FormChanged` : sprite, fiche et ordre des tours suivent.
+3. Aucun changement sur un Pokémon morphosé (`transformState`). Ces talents ne se copient pas, ne s'échangent pas et ne se suppriment pas.
+4. Un K.O. rend la forme de départ et recharge la protection. Un allié ranimé revient donc entier.
+5. Annuler un déplacement rend aussi la forme d'avant.
+6. Pas de sprite pour la forme : l'apparence d'avant reste, l'événement et la fiche disent le changement.
+7. « Fin de tour » = la fin du tour du porteur. « Entrer au combat » = le début du combat.
+
+### Forme par forme
+
+| Forme | Déclencheur et retour | PV et statistiques | IA et prévision | Déjà dans le code |
+|---|---|---|---|---|
+| **Exagide**, Déclic Tactique | Avant une attaque : Assaut. Avant Bouclier Royal : Parade. Une autre capacité de statut ne change rien | Assaut 60/140/50/140/50/60, Parade 60/50/140/50/140/60 | La prévision de ses attaques lit la Forme Assaut, même depuis Parade. L'IA compte qu'il finit son tour fragile, et la valeur de Bouclier Royal | Talent marqueur sans effet. **Aucune accroche « avant une capacité »** : à créer. Bouclier Royal : plan 312, lot 6b |
+| **Froussardine**, Banc | Début du combat et chaque fin de tour : Banc au-dessus de 1/4 des PV, Solitaire sinon. Niveau 20 au moins | Banc 45/140/130/140/135/30, 78,6 kg ; Solitaire 45/20/20/25/25/40, 0,3 kg | L'IA gagne à la faire passer sous 1/4, et à soigner la sienne. La prévision reste juste : la forme ne bouge qu'en fin de tour | Talent marqueur |
+| **Météno**, Bouclier-Carcan | Début du combat et chaque fin de tour : Météore au-dessus de la moitié des PV, Noyau sinon | Météore 60/60/100/60/100/60, 40 kg, aucun statut majeur ni Bâillement ; Noyau 60/100/60/100/60/120, 0,3 kg | Ne pas gaspiller un statut sur Météore (déjà bloqué). Descendre sous la moitié le rend rapide et fragile | Immunité codée, sans changement de forme |
+| **Bekaglaçon**, Tête de Gel | Premier coup physique : 0 dégât, Tête Dégel. La tête revient quand la neige se lève | Tête de Gel 75/80/110/65/90/50, Tête Dégel 75/80/70/65/50/130 | 0 dégât déjà prévu par `firstHitShell`. Reste à valoir : casser la tête avec un petit coup, frapper en spécial, poser la neige | Coup annulé, une fois par combat. Manquent les statistiques, le sprite et le retour |
+| **Mimiqui**, Fantômasque | Premier coup : le déguisement casse. Pas de retour | Identiques ; coûte 1/8 des PV max | Déjà prévu par `firstHitShell`. Reste à valoir : casser le déguisement avec un petit coup | Fait, sauf le sprite Démasqué |
+| **Darumacho**, Mode Transe (talent caché) | Chaque fin de tour : Transe à la moitié des PV ou moins, retour au-dessus | Transe Feu/Psy 105/30/105/140/105/55 ; Transe de Galar Glace/Feu 105/160/55/30/55/135 | L'IA adverse évite de le laisser juste sous la moitié. Ses types changent : résistances à relire | Talent marqueur. Sprite de Galar absent : règle 6 |
+| **Zygarde**, Rassemblement | Fin de tour à la moitié des PV ou moins : Forme Parfaite, une fois, sans retour | 216/100/121/91/95/85, 610 kg. PV max recalculés, PV courants augmentés de la différence | Le mettre K.O. d'un coup plutôt que le laisser à moitié. La jauge change de maximum | Talent non codé et absent de la référence : Showdown le range à part (`S`), l'import ne lit pas cette case |
+| **Morpeko**, Déclic Fringale | Chaque fin de tour : alterne Rassasié et Affamé | Identiques. Roue Libre passe d'Électrik à Ténèbres | La prévision lit le type du mode courant | Talent marqueur. Roue Libre : plan 312, lot 8a |
+| **Superdofin**, Supermutation | Après un repli réussi (Eau Revoir) : Forme Super, sans retour | 100/160/97/106/87/100 | L'IA doit jouer Eau Revoir tôt, même pour peu de dégâts | Talent marqueur. Le repli est codé |
+| **Meloetta** | Chant Antique réussi : alterne Chant et Danse | Danse Normal/Combat 100/128/90/77/77/128 | L'IA ajoute la valeur de la forme la plus adaptée à ses autres capacités | Chant Antique : plan 312, lot 5a |
+| **Nigosier**, Dégobage | Surf ou Plongée : Gobe-Tout au-dessus de la moitié des PV, Gobe-Chu sinon. Le coup suivant reçu le fait recracher | Identiques. L'agresseur perd 1/4 de ses PV max, plus Défense -1 (Gobe-Tout) ou paralysie (Gobe-Chu) | L'IA compte la riposte avant de le frapper ; la sienne vaut Surf un peu plus cher | Talent marqueur. Deux sprites absents : règle 6 |
+| **Amphinobi**, Synergie | Après un K.O. : Attaque, Attaque Spéciale et Vitesse +1, une fois par combat | Pas de forme depuis la 9G | Même valeur qu'Impudence, une fois | Non codé, rangé à part (`S`) comme Rassemblement |
+| **Morphéo, Ceriflor** | Météo | Types de Morphéo ; sprite seul pour Ceriflor | Fait | Fait (`setVisualForm`) |
+
+Deux points à ne pas manquer :
+
+- **Exagide et l'aperçu.** Une prévision ne doit pas modifier l'état : elle calcule sur une copie en Forme Assaut.
+- **Nigosier et Zygarde se croisent avec les coups multiples.** Dégobage part au premier coup qui touche ; Rassemblement attend la fin du tour.
+
+## 3. Modèle proposé
+
+### Une forme choisie est une entrée du roster
+
+`pokemonId: "rotom-wash"`, comme une espèce. Raison : le moteur, les sprites, les équipes et le réseau lisent déjà un identifiant. Une couche « espèce plus forme » toucherait chacun d'eux.
+
+| Endroit | Ce qui change |
+|---|---|
+| Roster | `playable-pokemon.ts` reçoit `{ id: "rotom-wash" }`. `load-pokemon.ts` cherche aussi dans les `forms` de la référence |
+| Constructeur | Le sélecteur trie par numéro : la forme se place à côté de son espèce. Le filtre de génération suit le numéro d'espèce |
+| Clause d'espèce | Deux Motisma dans une équipe = refus. `getSpeciesRoot`, `team-validator.ts` et le tirage au hasard ramènent la forme à son espèce |
+| Capacités | Liste propre de la forme quand elle en a une. Sinon, celle de l'espèce (Necrozma, Zacian, Zamazenta). Zygarde 10 % : les deux réunies |
+| Sexe | Mistigrix, Wimessir et Paragruel Femelle sont des formes : le sexe est fixé par l'identifiant |
+| Objets d'espèce | Masse Os, Poireau, Évoluroc et les autres comparent l'espèce de base : Ossatueur d'Alola garde Masse Os, Canarticho de Galar garde Poireau |
+| Sprites | `scripts/sprite-config.json` accepte déjà `form` (`"0001"`, ou `"0000/0000/0002"` pour une femelle). Sans portrait : celui de l'espèce |
+| Noms | Une entrée par forme dans `pokemon-names.fr.json`, `.en.json`, `.es.json` |
+| Sauvegarde | **Aucune migration** : `TeamSlot.pokemonId` porte déjà l'identifiant et `SCHEMA_VERSION` reste à 1. La monter effacerait les équipes |
+| Import et export Showdown | Noms anglais de forme (`Rotom-Wash`, `Ninetales-Alola`) |
+
+### Une forme portée par un objet réutilise `HELD_ITEM_FORMS`
+
+Le mécanisme de Giratina et d'Arceus (`decision-1281`) suffit : une ligne par couple objet et forme, objet verrouillé, constructeur sur l'espèce de base. Objets à créer ici : Épée Rouillée, Bouclier Rouillé, Masque du Puits, Masque du Fourneau, Masque de la Pierre, Globe Adamant, Globe Perlé. Les 4 Modules et 17 ROM viennent du plan 312 (lots 5b et 7d). Le type de Jugement lu sur la Plaque sert aussi à Massue Liane.
+
+**Défaut à corriger au passage, reproduit le 23/12 sur `c2-suite`** : Giratina avec Orbe Platiné et le talent Pression choisi dans l'équipe entre bien en Forme Originelle, mais garde Pression au lieu de Lévitation. Le talent de l'équipe passe devant celui de la forme (`createPokemonInstance`). La forme doit imposer le sien ; Ogerpon en dépend.
+
+### Une forme de combat est une définition préparée à l'avance
+
+- Une table `BATTLE_FORMS` dans `packages/data/src/playable/`, jumelle de `HELD_ITEM_FORMS` : espèce, forme, talent ou capacité qui la déclenche.
+- Au début du combat, chaque porteur reçoit ses formes déjà calculées avec son niveau, sa nature et sa répartition. Le core ne lit donc jamais les données.
+- Un seul point d'entrée, `packages/core/src/battle/battle-form.ts` (`changeBattleForm`), applique les règles communes de la section 2. `setVisualForm` reste pour Ceriflor et Mimiqui.
+- L'identifiant de départ est gardé, pour le K.O. et la clause d'espèce.
+- État de combat nouveau : `NETWORK_VERSION` monte une fois, à l'intégration (22 sur main, 21 sur `c2-suite`).
+
+### Changements de structure à valider avant de coder
+
+1. **`reference/pokemon.json`** : chaque forme gagne `names`, `learnset`, `evolvesFrom` et son sexe. Aujourd'hui elle n'a que types, statistiques, talents, taille et poids. Le script `packages/data/scripts/build-reference.ts` lit déjà ces sources. Le fichier pèse 3,6 Mo et recevra jusqu'à 185 listes de capacités : poids à mesurer.
+2. **Même fichier** : ajouter la case de talent `S` (Rassemblement, Synergie, Tempo Perso de Rocabot).
+3. **Paquets de sprites** : environ 0,03 Mo par forme, donc environ 4 Mo pour 135 entrées, réparties dans les fichiers de génération existants.
+
+Aucune dépendance nouvelle.
+
+## 4. Capacités et talents apportés par les formes
+
+Le plan 312 compte les capacités des espèces jouables. **27 capacités n'ont qu'une forme pour porteur** : elles n'y sont pas, sauf Furie Dimension qu'il renvoie ici. 24 se codent avec leur forme, 3 attendent un sprite. Portées proposées selon le précédent le plus proche ; puissance et précision de la référence.
+
+| Capacité | Porteur | Forme proposée et effet |
+|---|---|---|
+| Cœur de Rancœur (`bitter-malice`) | Zoroark de Hisui | cible unique 1-3 ; Attaque -1 |
+| Vagues à Lames (`ceaseless-edge`) | Clamiral de Hisui | lame, contact ; pose des Picots, comme Hache de Pierre (plan 312) |
+| Herblast (`chloroblast`) | Électrode de Hisui | ligne ; coûte la moitié des PV max |
+| Sort Sinistre (`eerie-spell`) | Roigada de Galar | cône, son ; le palier CT de la dernière capacité monte (équivalent des PP) |
+| Ailes Psycho (`esper-wing`) | Gueriaigle de Hisui | cible unique 1-3 ; critique fréquent, Vitesse +1 |
+| Fureur Ardente (`fiery-wrath`) | Sulfura de Galar | zone ; 20 % d'apeurer |
+| Regard Glaçant (`freezing-glare`) | Artikodin de Galar | ligne ; 10 % de geler |
+| Coup Fulgurant (`thunderous-kick`) | Électhor de Galar | 1 case, contact ; Défense -1 |
+| Cortège Funèbre (`infernal-parade`) | Typhlosion de Hisui | cible unique 1-3 ; 30 % de brûler, double sur une cible à statut |
+| Bise Glaciaire (`mountain-gale`) | Séracrawl de Hisui | cible unique 1-3 ; 30 % d'apeurer |
+| Os Ombre (`shadow-bone`) | Ossatueur d'Alola | 1 case ; 20 % de Défense -1 |
+| Kokiyarme (`shell-side-arm`) | Flagadoss de Galar | cible unique 1-3 ; physique ou spécial selon le meilleur, 20 % d'empoisonner |
+| Mur Fumigène (`shelter`) | Muplodocus de Hisui | soi ; Défense +2 |
+| Vapeur Féérique (`strange-steam`) | Smogogo de Galar | zone ; 20 % de confusion |
+| Triple Flèche (`triple-arrows`) | Archéduc de Hisui | cible unique 1-4 ; critique fréquent, 50 % de Défense -1, 30 % d'apeurer |
+| Danse Victoire (`victory-dance`) | Fragilady de Hisui | soi ; Attaque, Défense et Vitesse +1 |
+| Lune Rouge (`blood-moon`) | Ursaking Lune Vermeille | explosion ; interdite deux fois de suite |
+| Éclair Gelé (`freeze-shock`), Feu Glacé (`ice-burn`) | Kyurem Noir, Kyurem Blanc | charge puis frappe ; 30 % de paralyser, 30 % de brûler |
+| Lumière du Néant (`light-of-ruin`) | Floette Fleur Éternelle | ligne ; recul de la moitié des dégâts |
+| Torrent de Coups (`surging-strikes`) | Shifours Mille Poings | 1 case, contact ; 3 coups toujours critiques |
+| Furie Dimension (`hyperspace-fury`) | Hoopa Déchaîné | cible unique 1-4, traverse Abri ; Défense -1 au lanceur |
+| Gladius Maximus (`behemoth-blade`), Aegis Maxima (`behemoth-bash`) | Zacian et Zamazenta suprêmes | 1 case, contact ; remplacent Tête de Fer, comme dans les jeux |
+| Lance de Glace (`glacial-lance`), Éclat Spectral (`astral-barrage`), Troquenard (`snap-trap`) | Sylveroy, Limonde de Galar | attendent leur sprite |
+
+Restent aussi non codées des capacités anciennes, sorties des jeux récents (Massd'Os, Pilonnage, Bombe Œuf, Escalade, Bulldoboule, Force Cachée…). Défaut : les laisser dehors.
+
+| Talent à coder | Porteur | Équivalent proposé |
+|---|---|---|
+| Surf Caudal (`surge-surfer`) | Raichu d'Alola | Vitesse doublée sur Champ Électrifié, comme Glissade sous la pluie |
+| Mèche Rebelle (`tangling-hair`) | Taupiqueur, Triopikeur d'Alola | contact reçu : Vitesse -1, comme Poisseux |
+| Peau Électrique (`galvanize`) | Racaillou, Gravalanch, Grolem d'Alola | comme Peau Féérique, en Électrik |
+| Entêtement (`gorilla-tactics`) | Darumacho de Galar | Attaque x1,5 et verrou, comme Bandeau Choix |
+| Voile Pastel (`pastel-veil`) | Ponyta, Galopa de Galar | pas de poison pour soi et les alliés proches |
+| Breuvage Suspect (`curious-medicine`) | Roigada de Galar | au début du combat, efface les crans des alliés proches : presque sans effet ici |
+| Tir Vif (`quick-draw`) | Flagadoss de Galar | 30 % d'avancer le tour suivant, comme Vive Griffe (`ctHalveChance`) |
+| Osmose (`power-of-alchemy`) | Tadmorv, Grotadmorv d'Alola | prend le talent d'un allié K.O. ; à faire avec Receveur, aujourd'hui sans effet |
+| Œil Révélateur (`minds-eye`) | Ursaking Lune Vermeille | Regard Vif et Querelleur réunis |
+| Synergie, Rassemblement | Amphinobi, Zygarde | section 2 |
+
+Attendent leur porteur : Mimétisme (Limonde de Galar), Osmose Équine (Sylveroy). Hors périmètre : Cérébro-Force (Ultra-Necrozma).
+
+## 5. Lots de code
+
+Un lot = un commit relu et testé. E0 passe en premier. E1, E2 et E3 dépendent de lui seul ; E4 aussi, puis E5 et E6 suivent E4.
+
+| Lot | Contenu | Fichiers principaux |
+|---|---|---|
+| **E0** socle | Référence enrichie, chargement d'une forme, clause d'espèce, noms, import et export, talent imposé par la forme, objets d'espèce. Témoins : Motisma Lavage et Feunard d'Alola | `packages/data/scripts/build-reference.ts`, `reference/pokemon.json` (régénéré), `src/loaders/load-pokemon.ts`, `src/loaders/reference-types.ts`, `src/team/learnset-resolver.ts`, `team-builder-registry.ts`, `packages/core/src/team/team-validator.ts`, `src/playable/final-evolution-stage.ts`, `packages/app/src/team/team-builder-data.ts`, `team-generator.ts`, `gender-helpers.ts`, `packages/view-core/src/BattleSetup.ts` (`createPokemonInstance`), `item-definitions.ts` |
+| **E1** régionales | 56 formes, 8 talents, 16 capacités. Ordre : les ★ d'abord, puis Alola, Galar, Hisui, Paldea | `playable-pokemon.ts`, `sprite-config.json`, `sprites-gen-1` à `-7`, `pokemon-names.*.json`, `ability-definitions.ts`, `tactical.ts` |
+| **E2** constructeur | 38 formes, Œil Révélateur, 6 capacités. Wagomine, Cosmog, Cosmovum, Larvadar et Verpom : branche `contenu-especes` | les mêmes, `sprites-gen-3` à `-9` |
+| **E3** objets | 11 formes et Silvallié, 7 objets, 2 capacités, type de Massue Liane | `held-item-forms.ts`, `item-definitions.ts`, `held-item-id.ts`, `held-plate-type.ts`, `tactical.ts`, icônes d'objets |
+| **E4** mécanisme de combat | `battle-form.ts`, `BATTLE_FORMS`, K.O., annulation, reprise de partie. Témoins de fin de tour : Froussardine, Météno, Darumacho, Zygarde (avec la case `S`) | `packages/core/src/battle/battle-form.ts` (nouveau), `BattleEngine.ts`, `pokemon-instance.ts`, `ability-definitions.ts`, `packages/view-core/src/BattleSetup.ts`, `battle-orchestrator.ts`, `packages/app/src/babylon/combat-screen.ts` |
+| **E5** formes liées à un coup ou à une capacité | Exagide (accroche « avant une capacité »), Bekaglaçon, Mimiqui, Meloetta, Morpeko, Superdofin, Nigosier, Synergie | `BattleEngine.ts`, `handle-damage.ts`, `first-hit-shell.ts`, `ability-definitions.ts`, `ability-handler-registry.ts` |
+| **E6** IA et textes | Valeurs de la section 2, prévision d'Exagide, descriptions de talents (`description-overrides.ts` dit encore « pas encore dans le jeu »), `NETWORK_VERSION` | `packages/core/src/ai/action-scorer.ts`, `BattleEngine.ts` (prévision), `packages/data/scripts/description-overrides.ts` |
+
+### Conflits prévisibles avec le plan 312
+
+| Fichier | Lots E | Lots du plan 312 | Règle |
+|---|---|---|---|
+| `packages/data/src/overrides/tactical.ts` et compteurs de capacités des tests | E1, E2, E3 | tous | Ajouts en fin de section de génération. Recompter à l'intégration |
+| `BattleEngine.ts` | E4, E5, E6 | 5b, 5d, 6e, 6f, 7b, 7c, 7d, 9b, 9c, 9g | **Pas en parallèle** |
+| `handle-damage.ts`, `first-hit-shell.ts` | E5 | 5b, 5c, 6d, 7c, 7e, 8c, 9b, 9f | **Pas en parallèle** |
+| `held-plate-type.ts` et les objets | E3 | 5b, 7d | E3 passe après 5b et 7d |
+| `action-scorer.ts`, orchestrateur, journal | E4, E6 | 5d, 6e, 7d, 9f | Un seul lot à la fois |
+| `reference/*.json` | E0 | ajout des Modules et ROM | Jamais de fusion à la main : relancer le script |
+| `pokemon-instance.ts` | E4 | 5d, 6e, 9f | Champs ajoutés de part et d'autre, conflit simple |
+
+**Ordre conseillé** : E0, E1 et E2 tout de suite, à côté du plan 312 (seul `tactical.ts` se croise). E3 après 7d. E4 à E6 une fois le plan 312 fini. Exagide attend 6b, Meloetta 5a, Morpeko 8a, Ogerpon 9a.
+
+**Tests.** E0, E4 et E5 : tests du core pendant le code (seuils exacts, retour, K.O., annulation, prévision égale au coup réel). Les combats au hasard doivent tirer des formes. E1 à E3 : chaque entrée a un sprite, un nom dans trois langues, un talent codé et au moins une capacité.
+
+## 6. Choix par défaut à valider
+
+| Question | Défaut | Raison |
+|---|---|---|
+| 1. Une forme choisie est-elle une case à part du sélecteur ? | Oui | Rien à migrer, tout le code lit déjà un identifiant |
+| 2. Quand Superdofin devient-il Super ? | Après un repli réussi (Eau Revoir) | Le projet dit déjà « changer de Pokémon = se replier » |
+| 3. Espèces à une, deux ou trois capacités ? | Jouables, sauf Zarbi et Queulorior | Métamorph fait déjà exception ; Zarbi et Queulorior restent dehors par décision (`decision-1265`, `decision-1272`) |
+| 4. Combat sans sprite de la forme (Nigosier, Darumacho de Galar) ? | Mécanique complète, apparence d'avant, talent affiché | Aucune image nouvelle sans ton accord |
+| 5. Banshitrouye Mini et Maxi, sans sprite ? | Entrent avec le sprite de Banshitrouye | Même dessin dans les jeux, seule la taille change ; toutes deux sont dans Champions |
+| 6. Formes choisies sans sprite (Boréas, Fulguris, Sylveroy, Necrozma, Fragroin, Tapatoès, Limonde de Galar) ? | Attendent | Un mauvais sprite tromperait sur les types ou les statistiques |
+| 7. Variantes seulement visuelles ? | Une seule apparence | Prismillon et Charmilly rempliraient à eux seuls 83 cases |
+| 8. Dialga et Palkia : Orbe ou Globe ? | Globe Adamant et Globe Perlé ; les Orbes gardent leur simple bonus | C'est la règle des jeux. Giratina garde l'Orbe Platiné, déjà en place |
+| 9. Synergie d'Amphinobi ? | Bonus de la 9G, sans Forme Sacha | Le dernier jeu fait foi, et le sprite manque |
+| 10. Zygarde : quel talent ? | Aura Inversée ou Rassemblement au choix | Les deux existent dans les jeux |
+| 11. Keldeo Aspect Décidé, Xerneas Paisible, Magearna Couleur du Passé ? | Une seule apparence | Rien ne change au combat |
+| 12. Shaymin Céleste redevient-il Terrestre s'il gèle ? | Non, la forme choisie reste | Le gel est rare et la perte de type serait mal lue. Écart assumé avec les jeux |
+
+## 7. Recette : 8 scénarios
+
+1. **Constructeur.** Chercher « Motisma » : six cases. Prendre Motisma Lavage, puis Motisma Froid : refusé, même espèce. Recharger la page : Motisma Lavage est toujours là.
+2. **Régionale.** Feunard d'Alola (Alerte Neige) commence : la neige tombe, la fiche dit Glace/Fée. Une capacité Acier l'affiche x4.
+3. **Objet.** Zacian avec l'Épée Rouillée : sprite Épée Suprême, types Fée/Acier, Tête de Fer devenue Gladius Maximus. Sabotage ne lui retire pas l'épée.
+4. **Exagide.** Il attaque : « Déclic Tactique », sprite Assaut, dégâts égaux à l'aperçu. L'adversaire lui fait plus mal ensuite. Bouclier Royal : retour en Parade.
+5. **Froussardine.** Elle commence en Banc. Sous un quart de ses PV, elle devient Solitaire à la fin de son tour. Soignée au-dessus, le Banc se reforme.
+6. **Bekaglaçon.** Aperçu d'une attaque physique : 0. Elle casse la tête, sa Vitesse monte. La neige se lève : la tête revient et bloque de nouveau.
+7. **Zygarde.** Descendu à la moitié, il finit son tour : Forme Parfaite, la jauge gagne les PV en plus. Il ne revient pas en arrière.
+8. **Superdofin contre l'IA.** Il joue Eau Revoir, se replie, devient Super ; son Poing Sonique fait nettement plus mal qu'avant. Dans l'autre camp, l'IA fait de même.
+
+## 8. Non vérifié
+
+- Les règles viennent de Showdown. La remise à la forme de départ après un K.O. (règle 4) est un choix du projet, à relire pour Superdofin.
+- Les icônes des 7 objets nouveaux n'ont pas été cherchées.
+- Les noms espagnols des formes n'ont pas été relevés.
+- La lisibilité des sprites en jeu : seule leur présence est vérifiée. Morpeko Affamé n'a ni Attack, ni Shoot, ni Charge ; le repli d'animation est à contrôler.
