@@ -408,6 +408,15 @@ const JUDGMENTS: Judgment[] = [
       "in good health": { caster: { heldItemId: HeldItemId.SitrusBerry } },
     },
   },
+  {
+    moveId: "spicy-extract",
+    worthIt: { foe: { moveIds: ["ember"] } },
+    pointless: {
+      "to arm a physical attacker": { foe: { moveIds: ["earthquake"] } },
+      "on a Clone": { foe: { substituteHp: 100 } },
+      "behind Abri": { foe: shielded },
+    },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -569,6 +578,12 @@ const LOST_TURNS: Judgment[] = [
     worthIt: {},
     pointless: { "behind Abri": { foe: shielded } },
   },
+  ...["psyblade", "tachyon-cutter", "flower-trick", "matcha-gotcha", "triple-dive"].map(
+    (moveId) => ({ moveId, worthIt: {}, pointless: { "behind Abri": { foe: shielded } } }),
+  ),
+  { moveId: "mighty-cleave", worthIt: { foe: shielded }, pointless: {} },
+  { moveId: "make-it-rain", worthIt: {}, pointless: { "behind Abri": { foe: shielded } } },
+  { moveId: "ivy-cudgel", worthIt: {}, pointless: { "behind Abri": { foe: shielded } } },
 ];
 
 describe.each([...JUDGMENTS, ...LOST_TURNS])(

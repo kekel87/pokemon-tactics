@@ -952,6 +952,7 @@ const fr: Translations = {
     "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.electricTerrainPower": "⚡ ×1.5 si le lanceur est sur Champ Électrifié",
   "moveTooltip.tag.swapAuras": "🔄 Échange écrans et voiles avec la cible · retourne Vent Arrière",
   "moveTooltip.tag.everybodyEatsBerry": "🍓 Tout le monde mange sa Baie, lanceur compris",
   "moveTooltip.tag.wearingTrap": "🐙 Cloue la cible : Défense et Déf. Spé. -1 à chaque fin de tour",

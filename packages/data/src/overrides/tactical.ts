@@ -5353,4 +5353,78 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.SwapAuras }],
   },
+  "spicy-extract": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 2,
+        target: EffectTarget.Targets,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -2,
+        target: EffectTarget.Targets,
+      },
+    ],
+    bypassAccuracy: true,
+  },
+  psyblade: {
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage }],
+    fieldTerrainPowerBonus: {
+      who: FieldTerrainBonusWho.Caster,
+      terrain: FieldTerrain.Electric,
+      multiplier: 1.5,
+    },
+  },
+  "mighty-cleave": {
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage }],
+    bypassProtect: true,
+  },
+  "tachyon-cutter": {
+    targeting: { kind: TargetingKind.Slash },
+    effects: [{ kind: EffectKind.Damage, hits: 2 }],
+    bypassAccuracy: true,
+  },
+  "flower-trick": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+    alwaysCrit: true,
+    bypassAccuracy: true,
+  },
+  "matcha-gotcha": {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Drain, fraction: 0.5 },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 20 },
+    ],
+  },
+  "make-it-rain": {
+    // Ruée d'Or : -2 comme dans Pokémon Champions (-1 en Écarlate et Violet).
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -2,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "triple-dive": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: 3 }],
+  },
+  "ivy-cudgel": {
+    // Massue Liane : le type des masques viendra avec les formes d'Ogerpon.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    critRatio: 1,
+  },
 };

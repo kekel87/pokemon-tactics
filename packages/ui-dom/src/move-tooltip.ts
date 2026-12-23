@@ -1,4 +1,4 @@
-import type { FieldTerrain, HeldItemTypeSource, MoveDefinition } from "@pokemon-tactic/core";
+import type { HeldItemTypeSource, MoveDefinition } from "@pokemon-tactic/core";
 import {
   AttackStatSource,
   CallMoveSourceKind,
@@ -7,6 +7,7 @@ import {
   DefensiveKind,
   EffectKind,
   EffectTarget,
+  FieldTerrain,
   StatusType,
   TargetingKind,
   Weather,
@@ -379,6 +380,12 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
   if (move.fieldTerrainPowerBonus?.who === "target") {
     keys.push("moveTooltip.tag.risingVoltageTerrain");
+  }
+  if (
+    move.fieldTerrainPowerBonus?.who === "caster" &&
+    move.fieldTerrainPowerBonus.terrain === FieldTerrain.Electric
+  ) {
+    keys.push("moveTooltip.tag.electricTerrainPower");
   }
   if (move.fieldTerrainTargetingOverride !== undefined) {
     keys.push("moveTooltip.tag.expandingForceTerrain");
