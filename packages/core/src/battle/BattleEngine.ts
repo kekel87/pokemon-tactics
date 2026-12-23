@@ -113,6 +113,7 @@ import {
 } from "./effective-flying";
 import { effectiveHeldItem } from "./effective-held-item";
 import { effectiveMoveIds } from "./effective-move-ids";
+import { isElectrified, withElectrifiedType } from "./electrified";
 import {
   absorbsToxicSpikes,
   getEntryHazardsAt,
@@ -2076,9 +2077,13 @@ export class BattleEngine {
    * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
    * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Hydrata-Son turns
    * sound moves Water without the bonus. Jugement, Techno-Buster, Don Naturel, Ball'Météo and Pouls
-   * Terrain keep the type they pick themselves.
+   * Terrain keep the type they pick themselves. Électrisation overrules them all,
+   * bonus included.
    */
   private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
+    if (isElectrified(pokemon)) {
+      return withElectrifiedType(pokemon, move);
+    }
     if (
       move.typeFromHeldItem !== undefined ||
       move.weatherBoostedType === true ||
@@ -5389,6 +5394,7 @@ export class BattleEngine {
     pokemon.critStageBoost = undefined;
     pokemon.guaranteedCritArmed = undefined;
     pokemon.typeOverride = undefined;
+    pokemon.addedType = undefined;
     pokemon.speedStatOverride = undefined;
     // Partage Garde / Stockage family (plan 162): a fresh corpse reverts to its species defenses.
     pokemon.defenseStatOverride = undefined;
@@ -5634,7 +5640,7 @@ export class BattleEngine {
       this.abilityRegistry ?? undefined,
     );
     const abilityId = effectiveAbilityId(pokemon);
-    return converted === move || abilityId === undefined
+    return converted === move || abilityId === undefined || isElectrified(pokemon)
       ? context
       : { ...context, causes: [{ kind: "ability", abilityId }, ...context.causes] };
   }

@@ -69,6 +69,8 @@ export const EffectKind = {
   CopyTargetType: "copy_target_type",
   /** Set the target's type to a single pure type (Détrempage → Water). */
   SoakType: "soak_type",
+  /** Halloween, Maléfice Sylvain: one more type for the target (`addedType`), over the previous one. */
+  AddType: "add_type",
   /** Remove a type from the caster after dealing damage (Flamme Ultime → drop Fire). */
   RemoveType: "remove_type",
   /** Replace the source move's slot with the target's last used move (Copie / Gribouille). */

@@ -305,6 +305,45 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    // Its Dark moves are twice as strong on a Ghost.
+    moveId: "trick-or-treat",
+    worthIt: { caster: { moveIds: ["trick-or-treat", "crunch"] } },
+    pointless: {
+      "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } },
+      "without a move that gains by it": {},
+      "behind a Clone": {
+        caster: { moveIds: ["trick-or-treat", "crunch"] },
+        foe: { substituteHp: 100 },
+      },
+    },
+  },
+  {
+    moveId: "forests-curse",
+    worthIt: { caster: { moveIds: ["forests-curse", "flamethrower"] } },
+    pointless: {
+      "on a Grass type": {
+        caster: { moveIds: ["forests-curse", "flamethrower"] },
+        foe: { typeOverride: [PokemonType.Grass] },
+      },
+      "without a move that gains by it": {},
+    },
+  },
+  {
+    moveId: "electrify",
+    worthIt: { caster: { typeOverride: [PokemonType.Ground] }, foe: attacker },
+    pointless: {
+      "on a foe it would arm": { caster: { typeOverride: [PokemonType.Water] }, foe: attacker },
+      "on a foe that never strikes": {
+        caster: { typeOverride: [PokemonType.Ground] },
+        foe: { moveIds: ["growl"] },
+      },
+      "twice on the same foe": {
+        caster: { typeOverride: [PokemonType.Ground] },
+        foe: { ...attacker, ...volatile(StatusType.Electrified, 1) },
+      },
+    },
+  },
+  {
     moveId: "fairy-lock",
     at: CASTER_TILE,
     worthIt: {},

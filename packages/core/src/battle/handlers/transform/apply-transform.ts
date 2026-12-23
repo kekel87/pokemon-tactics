@@ -33,6 +33,7 @@ export function applyTransform(
 
   // #656: drop the caster's own overrides so transformState is the active identity layer.
   caster.typeOverride = undefined;
+  caster.addedType = undefined;
   caster.abilityIdOverride = undefined;
   caster.abilitySuppressed = undefined;
   caster.speedStatOverride = undefined;

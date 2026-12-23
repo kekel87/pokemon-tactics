@@ -32,6 +32,8 @@ export const TypeChangeReason = {
   /** A talent changed the holder's type (Homochromie, Météo). */
   Ability: "ability",
   Camouflage: "camouflage",
+  /** Halloween, Maléfice Sylvain: the last of `newTypes` is the one gained. */
+  Added: "added",
 } as const;
 export type TypeChangeReason = (typeof TypeChangeReason)[keyof typeof TypeChangeReason];
 

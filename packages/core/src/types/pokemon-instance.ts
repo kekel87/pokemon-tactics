@@ -161,6 +161,11 @@ export interface PokemonInstance {
    */
   typeOverride?: PokemonType[];
   /**
+   * One more type on top of the others (Halloween, Maléfice Sylvain). Gone as soon as the types are
+   * replaced as a whole (Détrempage, Morphing, Protéen), and on KO.
+   */
+  addedType?: PokemonType;
+  /**
    * Runtime override of the raw Speed stat (Permuvitesse / speed-swap, plan 146). When set, replaces
    * `baseStats.speed` on the movement + turn-order (ctGain) paths via `effectiveBaseSpeed` — never on
    * the InfoPanel base-stat display, which keeps showing the species value (decision #597). Mirrors

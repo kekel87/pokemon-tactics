@@ -105,6 +105,7 @@ import { handleConsumeStockpile } from "./handlers/stockpile/handle-consume-stoc
 import { handleStockpile } from "./handlers/stockpile/handle-stockpile";
 import { handleSwallowHeal } from "./handlers/stockpile/handle-swallow-heal";
 import { handleTransform } from "./handlers/transform/handle-transform";
+import { handleAddType } from "./handlers/type-change/handle-add-type";
 import { handleConvertResistType } from "./handlers/type-change/handle-convert-resist-type";
 import { handleConvertSelfType } from "./handlers/type-change/handle-convert-self-type";
 import { handleConvertToTerrainType } from "./handlers/type-change/handle-convert-to-terrain-type";
@@ -209,6 +210,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.ConvertResistType, handleConvertResistType);
   registry.register(EffectKind.CopyTargetType, handleCopyTargetType);
   registry.register(EffectKind.SoakType, handleSoakType);
+  registry.register(EffectKind.AddType, handleAddType);
   registry.register(EffectKind.RemoveType, handleRemoveType);
   registry.register(EffectKind.CopyMoveToSlot, handleCopyMoveToSlot);
   registry.register(EffectKind.ResetStatStages, handleResetStatStages);

@@ -359,6 +359,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6d, Lilliput.** Le code n'avait rien sur l'écrasement d'un Pokémon sous Lilliput. Règle générale posée pour toutes les capacités concernées des vrais jeux : Plaquage, Écrasement, Draco-Charge, Tacle Lourd, Tacle Feu, Bulldoboule, Volt Assaut et Flying Press.
 - **6d, sol.** Anti-Air ne cloue plus une cible déjà au sol ou cachée derrière son Clone (rien ne change pour elle, plus de faux message).
 - **6d, Absorbe-Terre.** Ce talent absorbe aussi Myria-Flèches : seuls Lévitation, le Ballon, Vol Magnétik, Lévikinésie et le type Vol sont ignorés.
+- **6e, Lutte.** Le jeu n'a pas Lutte : l'exception d'Électrisation n'a rien à exclure.
+- **6e, Électrisation.** Dans les vrais jeux elle échoue si la cible a déjà joué ce tour-ci ; ici elle vaut toujours pour le prochain tour de la cible.
+- **6e, infobulle.** Le type changé s'affiche pour toute conversion au survol d'une capacité (Électrisation, mais aussi Normalise, Peau Céleste…).
 
 ## Recette
 

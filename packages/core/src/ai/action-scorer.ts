@@ -432,6 +432,27 @@ function scoreUseMove(
     );
   }
 
+  if (
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Status &&
+        "status" in effect &&
+        effect.status === StatusType.Electrified,
+    )
+  ) {
+    return scoreElectrify(
+      action,
+      currentPokemon,
+      enemies,
+      allies,
+      move,
+      moveRegistry,
+      engine,
+      weights,
+      capabilities,
+    );
+  }
+
   if (move.effects.some((effect) => effect.kind === EffectKind.ImposeAbility)) {
     return scoreImposeAbility(
       action,
@@ -2617,6 +2638,7 @@ function scoreAbilityManip(
 /** Moves that change a type, raw stats or a move slot for the rest of the battle. */
 const RESHAPING_EFFECTS: ReadonlySet<EffectKind> = new Set([
   EffectKind.SoakType,
+  EffectKind.AddType,
   EffectKind.ConvertSelfType,
   EffectKind.ConvertResistType,
   EffectKind.CopyTargetType,
@@ -2643,7 +2665,7 @@ function everyDrawnType<T extends { user: PokemonInstance }>(outcomeOf: (draw: n
 }
 
 /**
- * Détrempage, Conversion, Conversion 2, Copie-Type, Camouflage, Partage Garde, Partage Force, Astuce
+ * Détrempage, Halloween, Maléfice Sylvain, Conversion, Conversion 2, Copie-Type, Camouflage, Partage Garde, Partage Force, Astuce
  * Force, Copie: worth what they add to one exchange of blows with the foes around. A second cast that
  * would undo or repeat the first gains nothing by the same measure, so it is never played.
  */
@@ -2691,7 +2713,9 @@ function scoreReshaping(
     return -1;
   }
 
-  const onlyChangesTarget = move.effects.some((effect) => effect.kind === EffectKind.SoakType);
+  const onlyChangesTarget = move.effects.some(
+    ({ kind }) => kind === EffectKind.SoakType || kind === EffectKind.AddType,
+  );
   const near = enemies.filter(
     (enemy) => manhattanDistance(enemy.position, caster.position) <= EXPOSURE_REACH,
   );
@@ -2719,6 +2743,49 @@ function scoreReshaping(
     aimed === undefined ? 1 : expectedHitChance(caster, move.id, aimed, engine, capabilities);
   const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
   return hitChance * Math.min(gain, RESHAPING_MAX_GAIN) * weights.killPotential * 0.5 * opportunity;
+}
+
+/** Électrisation: worth what the team around the foe is spared if its next blow is Electric. */
+function scoreElectrify(
+  action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const aimed = findAt(enemies, action.targetPosition);
+  if (aimed === undefined) {
+    return -1;
+  }
+  // Facile reads neither types nor damage: it can't tell a good cast from a bad one.
+  if (!capabilities.readsDamage) {
+    return 0;
+  }
+  const foe = asKnown(aimed, capabilities);
+  const { target: electrified } = engine.outcomeOf(caster, foe, move, () => 0);
+  if (electrified.volatileStatuses.length === foe.volatileStatuses.length) {
+    return -1;
+  }
+  const team = [caster, ...allies].filter(
+    (mate) =>
+      mate.currentHp > 0 && manhattanDistance(mate.position, foe.position) <= EXPOSURE_REACH,
+  );
+  const bystanders = [...allies, ...enemies.map((enemy) => asKnown(enemy, capabilities))];
+  let spared = 0;
+  for (const mate of team) {
+    const before = exchangeBetween(mate, foe, bystanders, moveRegistry, engine);
+    const after = exchangeBetween(mate, electrified, bystanders, moveRegistry, engine);
+    spared += (after.balance - before.balance) / team.length;
+  }
+  if (spared < RESHAPING_MIN_GAIN) {
+    return -1;
+  }
+  const opportunity = hasOpeningToAttack(caster, enemies, moveRegistry) ? SETUP_WITH_OPENING : 1;
+  return Math.min(spared, RESHAPING_MAX_GAIN) * weights.killPotential * 0.5 * opportunity;
 }
 
 /** Ten-Danse: swaps a good ability of the foe for a lesser one of ours. */

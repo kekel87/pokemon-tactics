@@ -368,6 +368,8 @@ export interface MoveContextualView {
   readonly power: ContextualStat | null;
   /** Présent seulement si la météo impose une précision différente. */
   readonly accuracy: ContextualStat | null;
+  /** Type que prend la capacité entre les mains du lanceur (Normalise, Électrisation), sinon null. */
+  readonly type: string | null;
   /**
    * La brûlure divise les dégâts physiques par deux. Elle n'est PAS pliée dans `power` : elle réduit
    * la statistique d'Attaque du lanceur, pas la puissance du move — annoncer « Puis 100 → 50 »

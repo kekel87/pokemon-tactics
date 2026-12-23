@@ -2349,7 +2349,8 @@ const colorChange: AbilityHandler = {
       context.self.currentHp <= 0 ||
       context.move.category === Category.Status ||
       // The override, not selfTypes: selfTypes is read once before a multi-hit move's hits.
-      (context.self.typeOverride ?? context.selfTypes).includes(context.move.type)
+      (context.self.typeOverride ?? context.selfTypes).includes(context.move.type) ||
+      context.self.addedType === context.move.type
     ) {
       return [];
     }
@@ -2405,7 +2406,11 @@ const forecast: AbilityHandler = {
       weatherType === undefined
         ? (context.pokemonTypesMap.get(context.self.definitionId) ?? [])
         : [weatherType];
-    const current = resolveBaseTypes(context.self, context.pokemonTypesMap);
+    // Halloween's extra type stays until the weather really changes the others.
+    const current = resolveBaseTypes(
+      { ...context.self, addedType: undefined },
+      context.pokemonTypesMap,
+    );
     const typeEvents =
       current.length === wanted.length && current.every((type, index) => type === wanted[index])
         ? []

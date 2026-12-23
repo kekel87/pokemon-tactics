@@ -159,6 +159,7 @@ export type Effect =
   | { kind: typeof EffectKind.ConvertResistType }
   | { kind: typeof EffectKind.CopyTargetType }
   | { kind: typeof EffectKind.SoakType; pureType: PokemonType }
+  | { kind: typeof EffectKind.AddType; addedType: PokemonType }
   | { kind: typeof EffectKind.RemoveType; removedType: PokemonType }
   | { kind: typeof EffectKind.CopyMoveToSlot }
   | { kind: typeof EffectKind.PostFieldGlobal; fieldGlobalKind: FieldGlobalKind }

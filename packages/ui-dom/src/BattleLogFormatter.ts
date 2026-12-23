@@ -171,6 +171,7 @@ const LOGGED_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Tormented,
   StatusType.Identified,
   StatusType.Telekinesis,
+  StatusType.Electrified,
   StatusType.Raging,
   StatusType.MagicCoat,
   StatusType.Snatching,
@@ -729,6 +730,9 @@ export function formatBattleEvent(
       let message: string;
       if (event.reason === TypeChangeReason.BurnUp) {
         message = translate("battleLog.typeChanged.burnUp", { name });
+      } else if (event.reason === TypeChangeReason.Added) {
+        const typeLabel = getTypeName(event.newTypes.at(-1) ?? "", lang);
+        message = translate("battleLog.typeChanged.added", { name, typeLabel });
       } else if (event.newTypes.length === 0) {
         message = translate("battleLog.typeChanged.typeless", { name });
       } else {
