@@ -348,6 +348,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **5b, Don Naturel.** La Baie est dépensée avant le coup, donc aussi quand il rate ou qu'Abri l'arrête (Showdown). Elle n'est pas mangée : Recyclage la rend, Éructation ne s'ouvre pas.
 - **5b, Modules.** Le dépôt n'a pas leur icône : la case reste vide jusqu'au prochain `pnpm extract-item-icons`. Ils ne se retirent pas à Genesect, comme les Plaques à Arceus.
 
+- **5c, Vigilance.** Elle arrête aussi les statuts qu'Abri laisse passer (Regard Noir, Hurlement), comme dans Showdown, mais pas ce qui tombe sur tout le terrain : `hitsWholeField` est tiré de la cible officielle (`all`, `foeSide`).
+- **5c, Rebondifeu.** « À côté de la cible » se lit à 1 case (Manhattan). Les flammèches partent aussi quand le Clone a pris le coup ; seule Garde Magik les évite.
+
 ## Recette
 
 1. **Bouclier Royal.** Exagide se protège, un ennemi le frappe de face avec Morsure : aucun dégât, Attaque -1 à l'agresseur. Un ennemi lance Cage Éclair de face : Exagide est paralysé.

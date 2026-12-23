@@ -933,6 +933,8 @@ export interface Translations {
   "moveTooltip.tag.typeFromDrive": string;
   "moveTooltip.tag.typeFromBerry": string;
   "moveTooltip.tag.afterTwinMove": string;
+  "moveTooltip.tag.craftyShield": string;
+  "moveTooltip.tag.splashDamage": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
   "moveTooltip.tag.cureOwnStatus": string;
@@ -1092,6 +1094,7 @@ export interface Translations {
   "battleLog.damageDealt": string;
   "battleLog.dashBlockedByPsychicTerrain": string;
   "battleLog.defense.counter": string;
+  "battleLog.defense.crafty_shield": string;
   "battleLog.defense.detect": string;
   "battleLog.defense.endure": string;
   "battleLog.defense.metal_burst": string;

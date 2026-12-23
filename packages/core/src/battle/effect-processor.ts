@@ -15,7 +15,7 @@ import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
-import { checkDefense, isShieldedFrom } from "./defense-check";
+import { blockedBy, checkDefense, isShieldedFrom, isUnderCraftyShield } from "./defense-check";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
@@ -79,6 +79,7 @@ import { handleSetTailwind } from "./handlers/handle-set-tailwind";
 import { handleSetWeather } from "./handlers/handle-set-weather";
 import { handleSmackDown } from "./handlers/handle-smack-down";
 import { handleSpiteCtTax } from "./handlers/handle-spite-ct-tax";
+import { handleSplashDamage } from "./handlers/handle-splash-damage";
 import { handleStatChange } from "./handlers/handle-stat-change";
 import { handleStatus } from "./handlers/handle-status";
 import { handleStealItem } from "./handlers/handle-steal-item";
@@ -221,6 +222,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.ReduceWeight, handleReduceWeight);
   registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
   registry.register(EffectKind.EatOwnBerry, handleEatOwnBerry);
+  registry.register(EffectKind.SplashDamage, handleSplashDamage);
   registry.register(EffectKind.TransferStatus, handleTransferStatus);
   registry.register(EffectKind.ImposeAbility, handleImposeAbility);
   registry.register(EffectKind.ConvertToTerrainType, handleConvertToTerrainType);
@@ -387,17 +389,34 @@ export function processEffects(
   }
 
   // Abri stops the whole move: judged before a push or a turn of the head changes the angle.
-  const shieldedIds = new Set(
+  const coveredIds = new Set(
     nonImmuneTargets
       .filter((target) =>
-        isShieldedFrom(context.attacker, target, context.move, context.targetPosition),
+        isUnderCraftyShield(
+          context.attacker,
+          target,
+          context.move,
+          context.targetPosition,
+          context.state,
+        ),
+      )
+      .map((target) => target.id),
+  );
+  const shieldedIds = new Set(
+    nonImmuneTargets
+      .filter(
+        (target) =>
+          coveredIds.has(target.id) ||
+          isShieldedFrom(context.attacker, target, context.move, context.targetPosition),
       )
       .map((target) => target.id),
   );
   // A blow tells it was stopped by itself.
   if (!context.move.effects.some((effect) => effect.kind === EffectKind.Damage)) {
     for (const target of nonImmuneTargets) {
-      if (shieldedIds.has(target.id)) {
+      if (coveredIds.has(target.id)) {
+        events.push(...blockedBy(DefensiveKind.CraftyShield, target).events);
+      } else if (shieldedIds.has(target.id)) {
         events.push(
           ...checkDefense(context.attacker, target, context.move, 0, context.targetPosition).events,
         );

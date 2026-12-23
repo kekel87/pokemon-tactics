@@ -940,6 +940,9 @@ const fr: Translations = {
   "moveTooltip.tag.typeFromDrive": "🔌 Prend le type du Module tenu",
   "moveTooltip.tag.typeFromBerry": "🍓 Type et puissance selon la Baie tenue, consommée",
   "moveTooltip.tag.afterTwinMove": "✖️ Dégâts doublés juste après {move}",
+  "moveTooltip.tag.craftyShield":
+    "🧿 Arrête les attaques de statut ennemies jusqu'au prochain tour",
+  "moveTooltip.tag.splashDamage": "🔥 Les alliés de la cible à 1 case perdent 1/16 de leurs PV",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",
   "moveTooltip.tag.cureOwnStatus": "🌿 Soigne le statut du lanceur",
@@ -1106,6 +1109,7 @@ const fr: Translations = {
   "battleLog.damageDealt": "{name} perd {amount} PV !",
   "battleLog.dashBlockedByPsychicTerrain": "{name} est repoussé par le Champ Psychique !",
   "battleLog.defense.counter": "Riposte",
+  "battleLog.defense.crafty_shield": "Vigilance",
   "battleLog.defense.detect": "Détection",
   "battleLog.defense.endure": "Ténacité",
   "battleLog.defense.metal_burst": "Fulmifer",
