@@ -3700,9 +3700,15 @@ export class BattleEngine {
       const occupant = this.grid.getOccupant(position);
       if (occupant !== null && occupant !== pokemon.id) {
         const occupantPokemon = this.state.pokemon.get(occupant);
-        if (occupantPokemon && occupantPokemon.currentHp > 0) {
+        if (
+          occupantPokemon &&
+          occupantPokemon.currentHp > 0 &&
+          occupantPokemon.playerId !== pokemon.playerId
+        ) {
           break;
         }
+        // Allies are run past, never stopped on.
+        previousHeight = tileHeight;
         continue;
       }
       destination = position;

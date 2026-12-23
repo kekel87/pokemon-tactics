@@ -1763,8 +1763,6 @@ export class BattleOrchestrator {
     if (this.isChargingThisTurn(move, active)) {
       return;
     }
-    const grid = this.engine.getGrid();
-    const moveContext = { type: move.type, flags: move.flags };
     let affected: readonly Position[];
 
     // Cone/Line/Slash/Dash all preview directionally (the fan/trail toward the cursor).
@@ -1782,7 +1780,7 @@ export class BattleOrchestrator {
       this.previewDirection = direction;
       this.previewDirectionIsDefault = false;
       const target = stepInDirection(active.position, direction, 1);
-      affected = resolveTargeting(move.targeting, active, target, grid, undefined, moveContext);
+      affected = this.engine.tilesHitBy(active.id, moveId, target);
     } else {
       const isValidTarget =
         tile !== null &&
@@ -1792,11 +1790,7 @@ export class BattleOrchestrator {
         this.board.clearPreview();
         return;
       }
-      // Self-cast of an ally/self move on the caster's own tile only lights that tile.
-      affected =
-        move.targetsAllyOrSelf === true && positionEquals(active.position, tile)
-          ? [{ x: active.position.x, y: active.position.y }]
-          : resolveTargeting(move.targeting, active, tile, grid, undefined, moveContext);
+      affected = this.engine.tilesHitBy(active.id, moveId, tile);
     }
 
     this.previewTiles = affected;
@@ -1809,7 +1803,8 @@ export class BattleOrchestrator {
       this.board.showPreview(moveIntent(move), affected);
     }
     if (move.targeting.kind === TargetingKind.Blast && tile) {
-      const impact = resolveBlastImpactTile(active.position, tile, grid, moveContext);
+      const grid = this.engine.getGrid();
+      const impact = resolveBlastImpactTile(active.position, tile, grid, move);
       if (impact) {
         this.board.showPreview("blast", [impact]);
       }

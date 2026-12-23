@@ -433,6 +433,30 @@ describe("BattleOrchestrator", () => {
     expect(harness.submitted).toEqual([useMoveAction("tackle", target)]);
   });
 
+  it("previews a dash as the engine will play it, past the allies", () => {
+    const landing = { x: ACTIVE_POSITION.x + 3, y: ACTIVE_POSITION.y };
+    const gridWithAlly = Grid.createFlat(9, 9);
+    gridWithAlly.setOccupant({ x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y }, "p1-ally");
+    const previews: { kind: string; tiles: readonly Position[] }[] = [];
+    const wildCharge = {
+      id: "tackle",
+      pp: 15,
+      targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const harness = setup([useMoveAction("tackle", landing)], wildCharge, {
+      engineOverrides: { tilesHitBy: () => [landing], getGrid: () => gridWithAlly },
+      board: { showPreview: (kind, tiles) => previews.push({ kind, tiles }) },
+    });
+
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("tackle");
+    harness.orchestrator.onTileHover(landing);
+
+    expect(previews.at(-1)?.tiles.at(-1)).toEqual(landing);
+  });
+
   it("confirmAttack locks the target on first click and submits on the second", () => {
     const target = { x: 4, y: 3 };
     const tackle = {
