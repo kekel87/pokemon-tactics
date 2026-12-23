@@ -13,9 +13,12 @@ import {
   WorldMapNodeKind,
   type WorldMapPoint,
 } from "@pokemon-tactic/core";
+import { getPokemonName } from "@pokemon-tactic/data";
 import { FONT_FAMILY } from "@pokemon-tactic/view-core";
+import { getLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
+import type { WildSighting } from "../story/wild-sightings";
 import {
   DEPTH_WORLD_MAP_BIRDS,
   DEPTH_WORLD_MAP_BUBBLES,
@@ -80,6 +83,10 @@ import {
   WORLD_MAP_SEA_ROUTE_COLOR,
   WORLD_MAP_SEA_ROUTE_SHADOW_COLOR,
   WORLD_MAP_SHIP_SWAY,
+  WORLD_MAP_SIGHTING_CLEARANCE,
+  WORLD_MAP_SIGHTING_GAP,
+  WORLD_MAP_SIGHTING_MAX_HEIGHT,
+  WORLD_MAP_SIGHTING_MIN_SCALE,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
   WORLD_MAP_SITE_LABEL,
@@ -100,6 +107,7 @@ import {
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
+import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
@@ -127,6 +135,8 @@ interface WorldMapFrame {
   readonly alerted: boolean;
   /** Les Ronflex qui dorment : chacun couché sur son étape, en travers du passage qu'il ferme. */
   readonly sleepers: readonly SleepingSnorlax[];
+  /** Les rencontres sauvages visibles, chacune à côté du rond de son étape (plan 310). */
+  readonly sightings: readonly WildSighting[];
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -381,6 +391,8 @@ export class WorldMapRenderer {
   /** Icônes et cartouches de l'image précédente, dans l'ordre du dessin : le dernier est au premier plan. */
   private hitBoxes: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
+  /** Les sauvages visibles de cette image : aucun nom ne les couvre. */
+  private sightingBoxes: Box[] = [];
   private readonly tintCanvas = document.createElement("canvas");
   /** Copies grisées des icônes et des ronds verrouillés, faites une fois : un filtre par image coûte cher. */
   private readonly grayCache = new Map<CanvasImageSource | string, HTMLCanvasElement>();
@@ -453,6 +465,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_TREES, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
+      { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawSightings(frame) },
       { depth: DEPTH_WORLD_MAP_GROUND_SHADOWS, draw: () => this.drawGroundShadows() },
       { depth: DEPTH_WORLD_MAP_SEAM_MIST, draw: (frame) => this.drawSeamMist(frame.time) },
       { depth: DEPTH_WORLD_MAP_DAYLIGHT, draw: (frame) => this.drawDaylight(frame.time) },
@@ -480,6 +493,7 @@ export class WorldMapRenderer {
     context.fillStyle = WORLD_MAP_ABYSS_COLOR;
     context.fillRect(0, 0, context.canvas.width, context.canvas.height);
     this.drawnBoxes = [];
+    this.sightingBoxes = [];
     for (const pass of this.passes) {
       pass.draw(frame);
     }
@@ -1096,6 +1110,63 @@ export class WorldMapRenderer {
     }
   }
 
+  /** Un sauvage visible, au repos à côté du rond de son étape ; le viser, c'est viser l'étape. */
+  private drawSightings(frame: WorldMapFrame): void {
+    const context = this.context;
+    const unit = Math.max(
+      1,
+      Math.min(
+        Math.round(this.origin.scale * WORLD_MAP_SIGHTING_MIN_SCALE),
+        Math.max(WORLD_MAP_SIGHTING_MIN_SCALE * this.devicePixelRatio, this.spriteScale),
+      ),
+    );
+    for (const sighting of frame.sightings) {
+      const node = this.graph.node(sighting.node);
+      const sprite = this.inView(node.x, node.y, 60) ? restingSprite(sighting.species) : null;
+      if (sprite === null) {
+        continue;
+      }
+      const shrink = Math.min(1, WORLD_MAP_SIGHTING_MAX_HEIGHT / sprite.height);
+      const scale = Math.max(1, Math.round(unit * shrink));
+      const [screenX, screenY] = this.screen(node.x, node.y);
+      const width = sprite.width * scale;
+      const height = sprite.height * scale;
+      const gap = WORLD_MAP_SIGHTING_GAP * this.spriteScale;
+      const left = Math.round(this.iconOnRight(node) ? screenX - gap - width : screenX + gap);
+      const foot = Math.round(screenY + 2 * scale);
+      const top = foot - height;
+      context.fillStyle = WORLD_MAP_RED_SHADOW_COLOR;
+      context.beginPath();
+      context.ellipse(left + width / 2, foot, width / 2, 2.5 * scale, 0, 0, Math.PI * 2);
+      context.fill();
+      context.drawImage(
+        sprite.strip,
+        sprite.frameAt(frame.time) * sprite.width,
+        0,
+        sprite.width,
+        sprite.height,
+        left,
+        top,
+        width,
+        height,
+      );
+      const box: Box = [left, top, left + width, foot];
+      this.sightingBoxes.push(box);
+      // Derrière les icônes : un sauvage qui déborde sur un lieu voisin ne prend pas son clic.
+      this.drawnBoxes.unshift({ id: node.id, box });
+    }
+  }
+
+  /** L'icône d'un autre lieu occupe-t-elle la place à droite de ce nœud ? */
+  private iconOnRight(node: WorldMapNode): boolean {
+    return this.sites.some(
+      ({ node: other }) =>
+        other.x > node.x &&
+        other.x - node.x < WORLD_MAP_SIGHTING_CLEARANCE.x &&
+        Math.abs(other.y - node.y) < WORLD_MAP_SIGHTING_CLEARANCE.y,
+    );
+  }
+
   /** Un saut : les images du bond, et une gerbe d'écume au départ et à l'arrivée. */
   private drawMagikarp(critter: Critter, screenX: number, screenY: number, scale: number): void {
     const context = this.context;
@@ -1651,7 +1722,7 @@ export class WorldMapRenderer {
    */
   private drawLabels(frame: WorldMapFrame): void {
     const red = this.redBox(frame.traveller);
-    const taken: Box[] = [red];
+    const taken: Box[] = [red, ...this.sightingBoxes];
     // Un nom évite aussi les icônes voisines (la Grotte Taupiqueur sous le nom d'Argenta), pas la sienne.
     const icons = this.siteBoxes();
     const free = (box: Box, node: WorldMapNode): boolean =>
@@ -1671,7 +1742,13 @@ export class WorldMapRenderer {
     };
     const place = (node: WorldMapNode, always: boolean): void => {
       const size = fontSize(node);
-      const text = labelled(node) ? siteLabel(node) : nodeLabel(node);
+      const sighting = frame.sightings.find((entry) => entry.node === node.id);
+      // Le nom d'une étape n'apparaît qu'au survol ou au curseur : il dit aussi qui s'y trouve.
+      const text = labelled(node)
+        ? siteLabel(node)
+        : sighting === undefined
+          ? nodeLabel(node)
+          : `${nodeLabel(node)} · ${getPokemonName(sighting.species, getLanguage())}`;
       const { width, height, baseline } = this.labelSize(text, size);
       const options = this.labelOptions(node, width, height);
       const chosen = options.find((box) => free(box, node)) ?? (always ? options[0] : undefined);

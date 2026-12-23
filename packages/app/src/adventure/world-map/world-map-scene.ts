@@ -8,6 +8,7 @@ import {
 } from "@pokemon-tactic/core";
 import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
+import type { WildSighting } from "../story/wild-sightings";
 import { WORLD_MAP_PICK_RADIUS_PX } from "./constants";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
 import { WorldMapCamera } from "./world-map-camera";
@@ -61,6 +62,8 @@ export class WorldMapScene {
   alerted = false;
   /** Les Ronflex qui dorment : ils se dessinent sur leur étape. */
   sleepers: readonly SleepingSnorlax[] = [];
+  /** Les rencontres sauvages visibles, chacune sur son étape (plan 310). */
+  sightings: readonly WildSighting[] = [];
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
   lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
@@ -121,6 +124,7 @@ export class WorldMapScene {
         quest: this.questNode,
         alerted: this.alerted,
         sleepers: this.sleepers,
+        sightings: this.sightings,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);

@@ -4,14 +4,21 @@ import { loadImage } from "./load-world-map-atlas";
 /** Les animations de repos essayées dans l'ordre, face au joueur. */
 const RESTING = ["Idle", "FlyingIdle", "Hover", "Walk"] as const;
 
-function firstRestingFrame(frames: Readonly<Record<string, AtlasFrame>>): AtlasFrame | undefined {
-  for (const animation of RESTING) {
-    const frame = frames[`${animation}-South-0`];
-    if (frame !== undefined) {
-      return frame;
-    }
+/** Les images de repos d'une espèce, de face, dans l'ordre, et le nom de leur animation. */
+export function restingAnimation(frames: Readonly<Record<string, AtlasFrame>>): {
+  readonly name: string;
+  readonly frames: readonly AtlasFrame[];
+} {
+  const name = RESTING.find((animation) => frames[`${animation}-South-0`] !== undefined) ?? "Idle";
+  const resting: AtlasFrame[] = [];
+  for (
+    let frame = frames[`${name}-South-0`];
+    frame !== undefined;
+    frame = frames[`${name}-South-${resting.length}`]
+  ) {
+    resting.push(frame);
   }
-  return undefined;
+  return { name, frames: resting };
 }
 
 /**
@@ -26,7 +33,7 @@ export async function pokemonStills(species: readonly string[]): Promise<string[
   const sources = await Promise.all(
     species.map(async (id) => {
       const atlas = getResolvedAtlas(id);
-      const frame = firstRestingFrame(atlas.atlasJson.frames)?.frame;
+      const frame = restingAnimation(atlas.atlasJson.frames).frames[0]?.frame;
       return frame === undefined ? null : { image: await loadImage(atlas.atlasBlobUrl), frame };
     }),
   );
