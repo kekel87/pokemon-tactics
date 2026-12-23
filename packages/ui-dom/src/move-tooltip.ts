@@ -68,6 +68,8 @@ const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
   [EffectKind.ReduceWeight]: "moveTooltip.tag.reduceWeight",
   [EffectKind.SwapOwnAttackDefense]: "moveTooltip.tag.swapOwnAttackDefense",
   [EffectKind.EatOwnBerry]: "moveTooltip.tag.eatOwnBerry",
+  [EffectKind.EverybodyEatsBerry]: "moveTooltip.tag.everybodyEatsBerry",
+  [EffectKind.SwapAuras]: "moveTooltip.tag.swapAuras",
   [EffectKind.TransferStatus]: "moveTooltip.tag.transferStatus",
   [EffectKind.ImposeAbility]: "moveTooltip.tag.imposeAbility",
   [EffectKind.ConvertToTerrainType]: "moveTooltip.tag.convertToTerrainType",

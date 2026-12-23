@@ -1,6 +1,7 @@
 import type { Direction } from "../enums/direction";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { oppositeDirection } from "../utils/direction";
 
 export const TAILWIND_DEFAULT_DURATION = 5;
 /**
@@ -21,6 +22,17 @@ export function setTailwind(
     remainingTurns: TAILWIND_DEFAULT_DURATION,
     setterPokemonId: caster.id,
   };
+}
+
+/** Change-Côté: the wind blows the other way, for the turns it had left. */
+export function turnTailwindAround(state: BattleState): BattleState["tailwind"] {
+  if (state.tailwind !== undefined) {
+    state.tailwind = {
+      ...state.tailwind,
+      direction: oppositeDirection(state.tailwind.direction),
+    };
+  }
+  return state.tailwind;
 }
 
 /**

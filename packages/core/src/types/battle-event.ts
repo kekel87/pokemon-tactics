@@ -19,6 +19,8 @@ import type { Position } from "./position";
 export const AuraDissipatedReason = {
   Expired: "expired",
   CasterKo: "casterKo",
+  /** Change-Côté (court-change) handed it to somebody else. */
+  Swapped: "swapped",
 } as const;
 export type AuraDissipatedReason = (typeof AuraDissipatedReason)[keyof typeof AuraDissipatedReason];
 

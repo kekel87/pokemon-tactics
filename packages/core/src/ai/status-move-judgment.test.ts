@@ -1,6 +1,7 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { AuraKind } from "../enums/aura-kind";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { Direction } from "../enums/direction";
 import { HeldItemId } from "../enums/held-item-id";
@@ -513,6 +514,18 @@ const JUDGMENTS: Judgment[] = [
       "on a Clone": { foe: { substituteHp: 100 } },
     },
   },
+  {
+    moveId: "teatime",
+    at: CASTER_TILE,
+    worthIt: { caster: { currentHp: 200, heldItemId: HeldItemId.SitrusBerry } },
+    pointless: {
+      "with no berry around": {},
+      "for the sake of a wounded foe": {
+        foe: { currentHp: 200, heldItemId: HeldItemId.SitrusBerry },
+      },
+      "in good health": { caster: { heldItemId: HeldItemId.SitrusBerry } },
+    },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -827,6 +840,39 @@ describe.each([...JUDGMENTS, ...LOST_TURNS])(
 );
 
 describe("the AI on attacks whose worth depends on the moment", () => {
+  it("plays Change-Côté to take the screens of a foe, never to give away its own", () => {
+    const worth = (casterPokemonId: string | undefined, direction?: Direction) => {
+      const { engine, state } = setupMove("court-change");
+      if (casterPokemonId !== undefined) {
+        state.auras = [
+          { kind: AuraKind.Reflect, casterPokemonId, remainingRounds: 3, postedAtAction: 0 },
+        ];
+      }
+      if (direction !== undefined) {
+        state.tailwind = { direction, remainingTurns: 3, setterPokemonId: "foe" };
+      }
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "court-change",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        registry,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+
+    expect(worth("foe")).toBeGreaterThan(0);
+    expect(worth("caster")).toBeLessThanOrEqual(0);
+    expect(worth(undefined)).toBeLessThanOrEqual(0);
+    // The foe looks West, the caster East.
+    expect(worth(undefined, Direction.West)).toBeGreaterThan(0);
+    expect(worth(undefined, Direction.East)).toBeLessThanOrEqual(0);
+  });
+
   it("prefers Sanction Suprême on a foe that has just acted, for the ability it loses", () => {
     const sleeper = { abilityId: "levitate", lastActedAtAction: 3 };
     const caster = { lastActedAtAction: 5 };
