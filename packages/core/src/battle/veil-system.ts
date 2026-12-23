@@ -2,6 +2,7 @@ import { BattleEventType } from "../enums/battle-event-type";
 import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { ignoresBreakableAbilities } from "./ability-suppression";
@@ -19,6 +20,7 @@ export function veilHolderCovering(
   target: PokemonInstance,
   abilityId: string,
   source: PokemonInstance | null,
+  move?: MoveDefinition,
 ): PokemonInstance | undefined {
   for (const mon of state.pokemon.values()) {
     // The target may be a copy telling less, or more, than the board.
@@ -28,7 +30,7 @@ export function veilHolderCovering(
       holder.currentHp > 0 &&
       manhattanDistance(holder.position, target.position) <= VEIL_RADIUS &&
       effectiveAbilityId(holder) === abilityId &&
-      !(source !== null && ignoresBreakableAbilities(source, holder))
+      !(source !== null && ignoresBreakableAbilities(source, holder, move))
     ) {
       return holder;
     }
@@ -59,10 +61,13 @@ export function statusVeilBlock(
   target: PokemonInstance,
   status: StatusType,
   source: PokemonInstance | null,
+  move?: MoveDefinition,
 ): BattleEvent[] | undefined {
   const abilityId = STATUS_VEILS[status];
   const holder =
-    abilityId === undefined ? undefined : veilHolderCovering(state, target, abilityId, source);
+    abilityId === undefined
+      ? undefined
+      : veilHolderCovering(state, target, abilityId, source, move);
   if (abilityId === undefined || holder === undefined) {
     return undefined;
   }

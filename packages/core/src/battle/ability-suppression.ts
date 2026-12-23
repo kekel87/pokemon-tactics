@@ -1,3 +1,4 @@
+import { Category } from "../enums/category";
 import type { AbilityDefinition } from "../types/ability-definition";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -12,14 +13,18 @@ const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
   "turboblaze",
 ]);
 
+/** Force Fongique: only the status moves of its holder see through abilities. */
+const STATUS_MOLD_BREAKER_ABILITY = "mycelium-might";
+
 /**
  * Does the attacker's Brise Moule see through a breakable ability of `holder`, or the move itself
- * (Choc Météore, Rayon Spectral, Photo-Geyser)? Garde-Talent stops them both.
+ * (Choc Météore, Rayon Spectral, Photo-Geyser)? Garde-Talent stops them all. `move` is what the
+ * attacker plays: without it, Force Fongique is not at work.
  */
 export function ignoresBreakableAbilities(
   attacker: PokemonInstance,
   holder: PokemonInstance,
-  move?: Pick<MoveDefinition, "ignoresAbilities">,
+  move?: Pick<MoveDefinition, "category" | "ignoresAbilities">,
 ): boolean {
   if (holdsAbilityShield(holder)) {
     return false;
@@ -28,7 +33,11 @@ export function ignoresBreakableAbilities(
     return true;
   }
   const abilityId = effectiveAbilityId(attacker);
-  return abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId);
+  return (
+    abilityId !== undefined &&
+    (MOLD_BREAKER_ABILITIES.has(abilityId) ||
+      (abilityId === STATUS_MOLD_BREAKER_ABILITY && move?.category === Category.Status))
+  );
 }
 
 /**
@@ -46,7 +55,7 @@ export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,
   attacker: PokemonInstance,
-  move?: Pick<MoveDefinition, "ignoresAbilities">,
+  move?: Pick<MoveDefinition, "category" | "ignoresAbilities">,
 ): AbilityDefinition | undefined {
   const ability = registry?.getForPokemon(target);
   if (!ability) {

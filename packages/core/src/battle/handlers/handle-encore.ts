@@ -25,7 +25,13 @@ export function handleEncore(context: EffectContext): BattleEvent[] {
     }
 
     // Aroma-Voile: a veil holder within r2 keeps it off its side.
-    const veilBlock = statusVeilBlock(context.state, target, StatusType.Encored, attacker);
+    const veilBlock = statusVeilBlock(
+      context.state,
+      target,
+      StatusType.Encored,
+      attacker,
+      context.move,
+    );
     if (veilBlock !== undefined) {
       events.push(...veilBlock);
       continue;
