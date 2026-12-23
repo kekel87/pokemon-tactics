@@ -884,6 +884,13 @@ describe.each([...JUDGMENTS, ...LOST_TURNS])(
 );
 
 describe("the AI on attacks whose worth depends on the moment", () => {
+  it("thinks twice before Croque Fort pins it beside a foe that can knock it out", () => {
+    const foe: Mon = { moveIds: ["earthquake"] };
+    expect(score("jaw-lock", { caster: { currentHp: 5 }, foe })).toBeLessThan(
+      score("jaw-lock", { caster: { currentHp: 400 }, foe }),
+    );
+  });
+
   it("plays Change-Côté to take the screens of a foe, never to give away its own", () => {
     const worth = (casterPokemonId: string | undefined, direction?: Direction) => {
       const { engine, state } = setupMove("court-change");
