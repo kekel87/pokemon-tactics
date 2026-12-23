@@ -923,6 +923,20 @@ function scoreUseMove(
     const averageDrop = drops.reduce((total, drop) => total + drop, 0) / drops.length;
     score += averageDrop * weights.statChanges * 1.5;
   }
+  // Habanerage : la Défense qui tombe ne paie pas l'Attaque offerte à qui frappe au physique.
+  if (
+    !hasStatus &&
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.StatChange &&
+        effect.target === EffectTarget.Targets &&
+        effect.stat === StatName.Attack &&
+        effect.stages > 0,
+    ) &&
+    anyEnemyPhysicalStriker(targetsHit, currentPokemon, moveRegistry)
+  ) {
+    return -1;
+  }
   if (isDisableApplication) {
     score += landing * scoreDisableApplication(targetsHit, moveRegistry, weights);
   } else if (isEncoreApplication) {

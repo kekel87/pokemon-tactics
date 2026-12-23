@@ -94,16 +94,20 @@ export function handleStatChange(context: EffectContext): BattleEvent[] {
         events.push(...dropBlock.events);
         continue;
       }
-
-      if (shouldSubstituteBlock(context.attacker, pokemon, context.move)) {
-        events.push({
-          type: BattleEventType.StatChangeBlocked,
-          pokemonId: pokemon.id,
-          stat: effect.stat,
-          reason: ProtectionReason.Substitute,
-        });
-        continue;
-      }
+    }
+    // Vantardise, Habanerage: a Clone stops what a foe gives as well as what it takes.
+    const isFromFoe = pokemon.playerId !== context.attacker.playerId;
+    if (
+      (isEnemyDebuff || isFromFoe) &&
+      shouldSubstituteBlock(context.attacker, pokemon, context.move)
+    ) {
+      events.push({
+        type: BattleEventType.StatChangeBlocked,
+        pokemonId: pokemon.id,
+        stat: effect.stat,
+        reason: ProtectionReason.Substitute,
+      });
+      continue;
     }
 
     const { events: statEvents, actualChange } = applyStatStage(pokemon, effect.stat, stages);

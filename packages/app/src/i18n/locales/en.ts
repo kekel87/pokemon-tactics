@@ -953,6 +953,7 @@ const en: Translations = {
     "🧬 Suppresses the Ability of whoever acted since your last action",
   "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
+  "moveTooltip.tag.electricTerrainPower": "⚡ ×1.5 if the user is on Electric Terrain",
   "moveTooltip.tag.swapAuras": "🔄 Swaps screens and veils with the target · turns Tailwind around",
   "moveTooltip.tag.everybodyEatsBerry": "🍓 Everybody eats their Berry, the user included",
   "moveTooltip.tag.wearingTrap":
