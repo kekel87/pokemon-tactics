@@ -35,6 +35,12 @@ describe("weatherAdvantage", () => {
     );
   });
 
+  it("values the sun for Hydrovapeur, not for another Water move", () => {
+    const foe = { moveIds: ["tackle"] };
+    expect(advantage({ moveIds: ["hydro-steam"] }, foe)).toBeGreaterThan(0);
+    expect(advantage({ moveIds: ["water-gun"] }, foe)).toBeLessThan(0);
+  });
+
   it("refuses a weather that serves the foe as much as us, or more", () => {
     expect(advantage({ moveIds: ["ember"] }, { moveIds: ["ember"] })).toBe(0);
     expect(advantage({ moveIds: ["tackle"] }, { moveIds: ["ember"] })).toBeLessThan(0);

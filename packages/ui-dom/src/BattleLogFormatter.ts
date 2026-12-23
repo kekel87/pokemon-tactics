@@ -603,6 +603,12 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.miss, pokemonIds: [event.attackerId] };
     }
 
+    case BattleEventType.AllOutAttack: {
+      const name = context.getPokemonName(event.attackerId);
+      const message = translate("battleLog.allOutAttack", { name });
+      return { message, color: BattleLogColors.move, pokemonIds: [event.attackerId] };
+    }
+
     case BattleEventType.FocusInterrupted: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.focusInterrupted", { name });

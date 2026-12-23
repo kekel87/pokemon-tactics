@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, MockPokemon, playMove } from "../../testing";
 
 describe("triple-axel", () => {
   it("lands all 3 hits when all accuracy checks succeed", () => {
@@ -182,5 +183,17 @@ describe("triple-axel", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it.each([
+    ["Multi-Coups", { abilityId: "skill-link" }],
+    ["Dé Pipé", { heldItemId: HeldItemId.LoadedDice }],
+  ])("only rolls its accuracy once with %s", (_name, caster) => {
+    let calls = 0;
+    vi.spyOn(Math, "random").mockImplementation(() => (calls++ < 1 ? 0.3 : 0.95));
+    const { events } = playMove("triple-axel", { caster });
+    const total = events.find((event) => event.type === BattleEventType.MultiHitComplete);
+    expect(total).toMatchObject({ totalHits: 3 });
+    vi.restoreAllMocks();
   });
 });

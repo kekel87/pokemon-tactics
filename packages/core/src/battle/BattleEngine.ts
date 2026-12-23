@@ -203,6 +203,7 @@ import {
 } from "./move-copy/callable-moves";
 import { isStatusMoveImmune, moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
+import { type MultiHitLuck, multiHitLuck } from "./multi-hit-luck";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
@@ -587,10 +588,13 @@ export class BattleEngine {
     // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
     // destination), so zones / height / terrain / facing reflect where it would actually fire from.
     const originPosition = attackerPosition ?? currentAttacker.position;
-    const thawed = asThawedByItsMove(
-      attackerPosition === undefined
-        ? currentAttacker
-        : { ...currentAttacker, position: attackerPosition },
+    const thawed = this.asOnceCharged(
+      asThawedByItsMove(
+        attackerPosition === undefined
+          ? currentAttacker
+          : { ...currentAttacker, position: attackerPosition },
+        rawMove,
+      ),
       rawMove,
     );
     const effectiveMove = this.resolveMoveAgainst(thawed, rawMove, currentDefender);
@@ -720,10 +724,10 @@ export class BattleEngine {
         facingModifier: facingMod,
       };
     };
-    const powers = hitPowerRange(move, striker, this.state, this.alwaysLandsMaxHits(striker));
+    const powers = hitPowerRange(move, striker, this.state, this.multiHitLuckOf(striker));
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
-    if (powers.worst.length === 1 && powers.best.length === 1) {
+    if (powers.best.length === 1 && powers.worst[0] === powers.best[0]) {
       return first;
     }
     // From the second hit on: Multiécaille is off, a resist berry is eaten, the disguise is broken.
@@ -783,11 +787,12 @@ export class BattleEngine {
     return modifier;
   }
 
-  /** Multi-Coups (skill-link) and Dé Pipé (loaded-dice). */
-  private alwaysLandsMaxHits(attacker: PokemonInstance): boolean {
-    return (
-      this.abilityRegistry?.getForPokemon(attacker)?.id === "skill-link" ||
-      effectiveHeldItem(this.state, attacker, this.itemRegistry)?.maximizesMultiHit === true
+  private multiHitLuckOf(attacker: PokemonInstance): MultiHitLuck {
+    return multiHitLuck(
+      this.state,
+      attacker,
+      this.abilityRegistry ?? undefined,
+      this.itemRegistry ?? undefined,
     );
   }
 
@@ -935,7 +940,7 @@ export class BattleEngine {
       return SurvivalGuardKind.Endure;
     }
     // The first hit takes the defender off full HP, the next one goes through.
-    const certainHits = hitPowerRange(move, attacker, this.state, this.alwaysLandsMaxHits(attacker))
+    const certainHits = hitPowerRange(move, attacker, this.state, this.multiHitLuckOf(attacker))
       .worst.length;
     if (defender.currentHp < defender.maxHp || certainHits > 1) {
       return null;
@@ -1059,16 +1064,33 @@ export class BattleEngine {
     if (pokemon.chargingMove !== undefined) {
       return this.isStillBiding(pokemon, moveId);
     }
-    const skipsCharge =
-      (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
-      this.isSpedUpByHerb(pokemon, move);
+    const skipsCharge = this.isSpedUpByWeather(pokemon, move) || this.isSpedUpByHerb(pokemon, move);
     return move.twoTurnCharge === true && !skipsCharge;
+  }
+
+  /** The user as its two-turn move will find it: with the stages its charge gives, yet to come. */
+  private asOnceCharged(pokemon: PokemonInstance, move: MoveDefinition): PokemonInstance {
+    if (move.chargeEffects === undefined || pokemon.chargingMove?.moveId === move.id) {
+      return pokemon;
+    }
+    const charged = disposableCopy(pokemon);
+    this.applyChargeEffects(charged, move);
+    return charged;
   }
 
   /** Patience waits a second turn before it strikes back. */
   private isStillBiding(pokemon: PokemonInstance, moveId: string): boolean {
     return (
       pokemon.chargingMove?.moveId === moveId && (pokemon.chargingMove.stored?.turnsLeft ?? 0) > 0
+    );
+  }
+
+  /** Lance-Soleil under the sun, Fulgurayon under the rain; not under a Parapluie Solide. */
+  private isSpedUpByWeather(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return (
+      move.chargeSkippedIn !== undefined &&
+      move.chargeSkippedIn === this.getEffectiveWeather() &&
+      activeHeldItemId(this.state, pokemon) !== HeldItemId.UtilityUmbrella
     );
   }
 
@@ -3556,9 +3578,9 @@ export class BattleEngine {
     // Herbe Pouvoir (power-herb): the charge turn is skipped once; the herb is spent below, once the
     // target is validated, so an illegal target does not waste it.
     let skipDueToPowerHerb = false;
+    let skipDueToWeather = false;
     if (move.twoTurnCharge && !isFiringCharged) {
-      const activeWeather = this.getEffectiveWeather();
-      const skipDueToWeather = move.sunSkipsCharge === true && activeWeather === Weather.Sun;
+      skipDueToWeather = this.isSpedUpByWeather(pokemon, move);
       skipDueToPowerHerb = !skipDueToWeather && this.isSpedUpByHerb(pokemon, move);
       if (!skipDueToWeather && !skipDueToPowerHerb) {
         const stored = pokemon.chargingMove?.stored;
@@ -3705,12 +3727,14 @@ export class BattleEngine {
         pokemonId: pokemon.id,
         itemId: HeldItemId.PowerHerb,
       };
+      for (const event of [herbActivated, herbConsumed]) {
+        this.emit(event);
+        events.push(event);
+      }
+    }
+    if (skipDueToPowerHerb || skipDueToWeather) {
       // The skipped charge turn still grants its effects (Coud'Krâne's Defense boost).
-      for (const event of [
-        herbActivated,
-        herbConsumed,
-        ...this.applyChargeEffects(pokemon, move),
-      ]) {
+      for (const event of this.applyChargeEffects(pokemon, move)) {
         this.emit(event);
         events.push(event);
       }

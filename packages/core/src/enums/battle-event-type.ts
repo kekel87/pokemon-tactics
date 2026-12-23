@@ -34,6 +34,8 @@ export const BattleEventType = {
   InfatuationResisted: "infatuation_resisted",
   KnockbackApplied: "knockback_applied",
   KnockbackBlocked: "knockback_blocked",
+  /** Laser Hasard (fickle-beam) drew its double power. */
+  AllOutAttack: "all_out_attack",
   MultiHitComplete: "multi_hit_complete",
   RechargeStarted: "recharge_started",
   RechargeEnded: "recharge_ended",
