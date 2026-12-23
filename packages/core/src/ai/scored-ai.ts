@@ -160,19 +160,27 @@ function enrichCalledMove(
   if (candidates.length === 0) {
     return engine.withCopiedMon(action);
   }
-  const foesHitBy = (candidate: (typeof candidates)[number]): number =>
-    engine
+  const isStanding = (mon: PokemonInstance | undefined): mon is PokemonInstance =>
+    mon !== undefined && mon.id !== caster.id && mon.currentHp > 0;
+  const occupantOf = (tile: Position) =>
+    state.pokemon.get(engine.getGrid().getOccupant(tile) ?? "");
+  // The most foes, then the fewest allies, then right on a foe.
+  const aims = candidates.map((candidate) => {
+    const hit = engine
       .tilesHitBy(caster.id, action.moveId, candidate.targetPosition)
-      .map((tile) => state.pokemon.get(engine.getGrid().getOccupant(tile) ?? ""))
-      .filter((mon) => mon !== undefined && mon.playerId !== caster.playerId && mon.currentHp > 0)
-      .length;
-  const enemyTargeted = candidates.reduce<{ action?: Action; foes: number }>(
-    (best, candidate) => {
-      const foes = foesHitBy(candidate);
-      return foes > best.foes ? { action: candidate, foes } : best;
-    },
-    { foes: 0 },
-  ).action;
+      .map(occupantOf)
+      .filter(isStanding);
+    const foes = hit.filter((mon) => mon.playerId !== caster.playerId).length;
+    const aimed = occupantOf(candidate.targetPosition);
+    const isOnFoe = isStanding(aimed) && aimed.playerId !== caster.playerId;
+    return { candidate, foes, allies: hit.length - foes, isOnFoe };
+  });
+  const [best] = aims
+    .filter(({ foes }) => foes > 0)
+    .sort(
+      (a, b) => b.foes - a.foes || a.allies - b.allies || Number(b.isOnFoe) - Number(a.isOnFoe),
+    );
+  const enemyTargeted = best?.candidate;
   const chosen =
     enemyTargeted ?? candidates[Math.floor(random() * candidates.length)] ?? candidates[0];
   return engine.withCopiedMon(chosen ?? action);

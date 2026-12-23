@@ -44,4 +44,36 @@ describe("call-move AI", () => {
     expect(state.pokemon.get(user.id)?.pendingCalledMove?.calledMoveId).toBe("tackle");
     expect(action.targetPosition).toEqual({ x: 2, y: 1 });
   });
+
+  it("spares its ally when a rolled zone can reach the foe without it", () => {
+    const mon = (id: string, playerId: PlayerId, x: number, y: number) =>
+      MockPokemon.fresh(MockPokemon.pidgey, {
+        id,
+        playerId,
+        position: { x, y },
+        moveIds: ["metronome"],
+      });
+    const user = mon("user", PlayerId.Player1, 1, 2);
+    const foe = mon("foe", PlayerId.Player2, 4, 2);
+    const ally = mon("ally", PlayerId.Player1, 3, 1);
+    const { engine, state } = buildMoveTestEngine([user, foe, ally], {
+      random: () => rollOf("sludge-bomb"),
+    });
+    const action = pickScoredAction(
+      engine.getLegalActions(PlayerId.Player1).filter((legal) => legal.kind === ActionKind.UseMove),
+      state,
+      buildMoveRegistry(),
+      engine,
+      { ...EASY_PROFILE, randomWeight: 0, topN: 1 },
+      () => 0,
+    );
+    if (action.kind !== ActionKind.UseMove) {
+      throw new Error("no move played");
+    }
+
+    expect(state.pokemon.get("user")?.pendingCalledMove?.calledMoveId).toBe("sludge-bomb");
+    const tiles = engine.tilesHitBy("user", "metronome", action.targetPosition);
+    expect(tiles).toContainEqual(foe.position);
+    expect(tiles).not.toContainEqual(ally.position);
+  });
 });

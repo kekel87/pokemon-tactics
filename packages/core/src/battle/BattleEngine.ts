@@ -968,13 +968,27 @@ export class BattleEngine {
     attacker: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
+    knowsTargetAbility = true,
   ): boolean {
     return (
       target.semiInvulnerableState !== undefined &&
       // Annule Garde, on either side: no attack misses, not even one out of reach.
       effectiveAbilityId(attacker) !== NO_GUARD_ABILITY_ID &&
-      effectiveAbilityId(target) !== NO_GUARD_ABILITY_ID &&
+      !(knowsTargetAbility && effectiveAbilityId(target) === NO_GUARD_ABILITY_ID) &&
       !canMoveHitSemiInvulnerable(move, target.semiInvulnerableState)
+    );
+  }
+
+  /** Prescience, Verrouillage, the first turn of Lance-Soleil: nothing lands on the target yet. */
+  private leavesTargetUntouched(attacker: PokemonInstance, move: MoveDefinition): boolean {
+    return (
+      (move.twoTurnCharge === true && attacker.chargingMove === undefined) ||
+      (!isOffensiveMove(move) &&
+        move.effects.every(
+          (effect) =>
+            effect.kind === EffectKind.PostFutureSight ||
+            (effect.kind === EffectKind.Status && effect.target === EffectTarget.Self),
+        ))
     );
   }
 
@@ -1024,7 +1038,8 @@ export class BattleEngine {
     const isAwake = !target.statusEffects.some((status) => status.type === StatusType.Asleep);
     const isOffensive = isOffensiveMove(move);
     if (
-      this.isOutOfReach(attacker, target, move) ||
+      (!this.leavesTargetUntouched(attacker, move) &&
+        this.isOutOfReach(attacker, target, move, knowsTargetAbility)) ||
       (move.requiresTargetAsleep === true && isAwake) ||
       (isOffensive && this.isImmuneByType(attacker, target, moveId)) ||
       this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
@@ -1202,7 +1217,8 @@ export class BattleEngine {
       move !== undefined &&
       (!this.meetsUsageConditions(pokemon, this.resolveEffectiveMove(pokemon, move)) ||
         this.lacksStockpileFor(pokemon, move) ||
-        !this.hasRequiredType(pokemon, move))
+        // Protéen gives its holder the type just in time.
+        !(this.hasRequiredType(pokemon, move) || this.isAboutToAdoptMoveType(pokemon)))
     );
   }
 

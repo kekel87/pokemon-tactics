@@ -11,7 +11,8 @@ Statut : codé, recette à faire. Branche `ia-coups-perdus`, partie de `previsio
   sans Stockage, Hurlement ou Cyclone sur une cible déjà chez elle.
 - À tous les niveaux : plus d'Effort sur une cible qui a moins de PV qu'elle, ni de deuxième Prescience ou Vœu Destructeur
   sur la même case.
-- Une capacité tirée par Métronome, Mimique ou Photocopie vise la case qui touche le plus d'adversaires.
+- Une capacité tirée par Métronome, Mimique ou Photocopie vise la case qui touche le plus d'adversaires, puis le
+  moins d'alliés.
 
 ## Comment
 
@@ -30,5 +31,4 @@ Statut : codé, recette à faire. Branche `ia-coups-perdus`, partie de `previsio
 
 ## À tester
 
-Un combat contre l'IA sur une carte à fort relief : elle se déplace pour atteindre sa cible au lieu de frapper dans le
-vide.
+Un combat contre l'IA sur une carte à fort relief : elle ne frappe plus dans le vide.

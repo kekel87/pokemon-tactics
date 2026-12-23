@@ -6,11 +6,12 @@ import { HeldItemId } from "../enums/held-item-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
+import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { scoreAction } from "./action-scorer";
-import { HARD_PROFILE } from "./ai-profiles";
+import { HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 
 type Mon = Partial<PokemonInstance>;
 
@@ -31,14 +32,19 @@ interface Judgment {
 
 const registry = new Map(loadData().moves.map((move) => [move.id, move]));
 
-function score(moveId: string, situation: Situation, at: Position = FOE_TILE): number {
+function score(
+  moveId: string,
+  situation: Situation,
+  at: Position = FOE_TILE,
+  profile: AiProfile = HARD_PROFILE,
+): number {
   const { engine, state } = setupMove(moveId, situation);
   return scoreAction(
     { kind: ActionKind.UseMove, pokemonId: "caster", moveId, targetPosition: at },
     state,
     registry,
     engine,
-    HARD_PROFILE,
+    profile,
   );
 }
 
@@ -341,6 +347,25 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     expect(score("roar", { foe: { ...boosted, ...awayFromHome } })).toBeGreaterThan(
       score("roar", { foe: awayFromHome }),
     );
+  });
+
+  it("plays Flamme Ultime when Protéen is about to give it the Fire type", () => {
+    const caster = { definitionId: "squirtle", abilityId: "protean" };
+    expect(score("burn-up", { caster })).toBeGreaterThan(0);
+  });
+
+  it("sets Prescience on the tile of a foe underground", () => {
+    const foe = { semiInvulnerableState: SemiInvulnerableState.Burrowing };
+    expect(score("future-sight", { foe })).toBeGreaterThan(0);
+  });
+
+  it("only counts on an unseen Annule Garde in Difficile", () => {
+    const foe = {
+      semiInvulnerableState: SemiInvulnerableState.Flying,
+      abilityId: "no-guard",
+    };
+    expect(score("night-slash", { foe }, FOE_TILE, MEDIUM_PROFILE)).toBeLessThanOrEqual(0);
+    expect(score("night-slash", { foe })).toBeGreaterThan(0);
   });
 
   it("doesn't slash at a foe standing out of reach above it", () => {
