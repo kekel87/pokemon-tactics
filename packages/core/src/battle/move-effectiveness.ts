@@ -3,7 +3,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { TypeChart } from "../types/type-chart";
-import { getTypeEffectiveness } from "./damage-calculator";
+import { getMoveMatchup } from "./damage-calculator";
 import { isEffectivelyGrounded } from "./field-global-system";
 import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 
@@ -23,11 +23,10 @@ export function moveEffectiveness(
   if (move.fixedDamage !== undefined) {
     return 1;
   }
-  return getTypeEffectiveness(
-    move.type,
+  return getMoveMatchup(
+    move,
     defenderTypes,
     typeChart,
-    move.typeEffectivenessOverride,
     bypassesGhostImmunity(attackerAbilityId, defender),
     isEffectivelyGrounded(state, defender),
   );

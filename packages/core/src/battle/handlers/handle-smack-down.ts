@@ -2,27 +2,32 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { SemiInvulnerableState } from "../../types/semi-invulnerable-state";
 import type { EffectContext } from "../effect-handler-registry";
+import { isAirborneAt } from "../effective-flying";
 
 /**
- * Anti-Air (smack-down) grounding effect. Sets the persistent `smackedDown` flag on the target: a
- * Flying-type mon then loses its Ground-move immunity and becomes vulnerable to grounded-only entry
- * hazards (both routed through `isEffectivelyGrounded`). If the target is mid-air in a Flying semi-
- * invulnerable state (Vol / Rebond), the airborne charge is cancelled — it is forced back down.
- * Underground / underwater charges (Tunnel / Plongée) are not affected. On a non-Flying target the
- * flag is inert but still set (no failure). Damage is dealt by the move's separate Damage effect.
+ * Anti-Air (smack-down), Myria-Flèches: brings every wounded target that floats down for good
+ * (`smackedDown`, read by `isEffectivelyGrounded`), breaking off Vol and Rebond on the way. A target
+ * already on the ground, or behind its Clone, is left alone.
  */
 export function handleSmackDown(context: EffectContext): BattleEvent[] {
-  const target = context.targets[0];
-  if (!target || target.currentHp <= 0) {
-    return [];
+  const events: BattleEvent[] = [];
+  for (const target of context.targets) {
+    if (target.currentHp <= 0 || context.shared.woundedPokemonIds?.has(target.id) !== true) {
+      continue;
+    }
+    const isInFlight = target.semiInvulnerableState === SemiInvulnerableState.Flying;
+    const types = context.targetTypesMap.get(target.id) ?? [];
+    if (!isInFlight && !isAirborneAt(context.state, target, types)) {
+      continue;
+    }
+    target.smackedDown = true;
+    if (isInFlight) {
+      // The whole charge goes, or the mon would stay locked into it with nowhere to go.
+      target.semiInvulnerableState = undefined;
+      target.chargingMove = undefined;
+      target.lockedMoveId = undefined;
+    }
+    events.push({ type: BattleEventType.SmackedDown, targetId: target.id });
   }
-  target.smackedDown = true;
-  if (target.semiInvulnerableState === SemiInvulnerableState.Flying) {
-    // Abort the whole airborne charge (Vol / Rebond): clearing only the semi-invulnerable state would
-    // leave the mon stuck "charging" (locked move + "Charge" badge) with nowhere to go. Drop it fully.
-    target.semiInvulnerableState = undefined;
-    target.chargingMove = undefined;
-    target.lockedMoveId = undefined;
-  }
-  return [{ type: BattleEventType.SmackedDown, targetId: target.id }];
+  return events;
 }

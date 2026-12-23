@@ -944,6 +944,11 @@ const en: Translations = {
   "moveTooltip.tag.splashDamage": "🔥 The target's allies 1 tile away lose 1/16 of their HP",
   "moveTooltip.tag.linkedTrap": "⛓ Roots the target while the user stays within {radius} tiles",
   "moveTooltip.tag.nobodyMoves": "🔒 Nobody moves on their next turn, the user included",
+  "moveTooltip.tag.suppressAbilityIfActed":
+    "🧬 Suppresses the Ability of whoever acted since your last action",
+  "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
+  "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
+  "moveTooltip.tag.secondType": "➕ Also counts as {type} type",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",

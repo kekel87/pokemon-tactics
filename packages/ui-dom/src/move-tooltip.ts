@@ -187,7 +187,11 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
           : "moveTooltip.tag.setAbility",
       );
     } else if (effect.kind === EffectKind.SuppressAbility) {
-      keys.push("moveTooltip.tag.suppressAbility");
+      keys.push(
+        effect.ifTargetActed === true
+          ? "moveTooltip.tag.suppressAbilityIfActed"
+          : "moveTooltip.tag.suppressAbility",
+      );
     } else if (effect.kind === EffectKind.CopyAbility) {
       keys.push("moveTooltip.tag.copyAbility");
     } else if (effect.kind === EffectKind.SwapAbility) {
@@ -239,6 +243,12 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     )
   ) {
     keys.push("moveTooltip.tag.nobodyMoves");
+  }
+  if (move.hitsAirborne === true) {
+    keys.push("moveTooltip.tag.hitsAirborne");
+  }
+  if (move.flags?.minimize === true) {
+    keys.push("moveTooltip.tag.crushesMinimized");
   }
   if (move.alwaysCrit === true) {
     keys.push("moveTooltip.tag.alwaysCrit");
@@ -441,6 +451,13 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (heldFromAfar !== undefined && "linkRadius" in heldFromAfar) {
     lines.push(
       config.translate("moveTooltip.tag.linkedTrap", { radius: String(heldFromAfar.linkRadius) }),
+    );
+  }
+  if (move.secondType !== undefined) {
+    lines.push(
+      config.translate("moveTooltip.tag.secondType", {
+        type: getTypeName(move.secondType, config.getLanguage()),
+      }),
     );
   }
   if (move.typeEffectivenessOverride !== undefined) {

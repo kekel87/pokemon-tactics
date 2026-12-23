@@ -17,6 +17,7 @@ import {
 } from "./field-global-system";
 import { isIdentified } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { crushesMinimized } from "./minimize-system";
 import { getStatMultiplier } from "./stat-modifier";
 import { effectiveWeather, getWeatherAccuracyOverride } from "./weather-system";
 
@@ -63,6 +64,10 @@ export function computeEffectiveAccuracy(
   }
 
   if (move.bypassAccuracy) {
+    return null;
+  }
+
+  if (crushesMinimized(move, defender)) {
     return null;
   }
 

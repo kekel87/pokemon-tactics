@@ -22,6 +22,7 @@ import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { healByTargetStatAmount } from "../battle/handlers/handle-heal-by-target-stat";
 import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockpile";
 import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
+import { happenedSinceLastAction } from "../battle/happened-since-last-action";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
@@ -396,13 +397,15 @@ function scoreUseMove(
 
   // Manip talent (Soucigraine / Suc Digestif / Imitation / Échange, plan 153) : Statuts sans branche →
   // scorés 0. Valoriser selon le talent effectif de la cible.
-  const abilityManip = move.effects.find(
-    (effect) =>
-      effect.kind === EffectKind.SetAbility ||
-      effect.kind === EffectKind.SuppressAbility ||
-      effect.kind === EffectKind.CopyAbility ||
-      effect.kind === EffectKind.SwapAbility,
-  );
+  const abilityManip = isOffensiveMove(move)
+    ? undefined
+    : move.effects.find(
+        (effect) =>
+          effect.kind === EffectKind.SetAbility ||
+          effect.kind === EffectKind.SuppressAbility ||
+          effect.kind === EffectKind.CopyAbility ||
+          effect.kind === EffectKind.SwapAbility,
+      );
   if (abilityManip !== undefined) {
     return scoreAbilityManip(
       action,
@@ -887,6 +890,19 @@ function scoreUseMove(
   // une esquive en cours) — non valorisé par le seul calcul de dégâts.
   if (move.effects.some((effect) => effect.kind === EffectKind.SmackDown)) {
     score += scoreSmackDown(targetsHit, engine, weights);
+  }
+
+  // Sanction Suprême : le talent tombe chez qui a agi depuis notre dernière action.
+  if (
+    move.effects.some(
+      (effect) => effect.kind === EffectKind.SuppressAbility && effect.ifTargetActed === true,
+    )
+  ) {
+    for (const target of targetsHit) {
+      if (happenedSinceLastAction(target.lastActedAtAction, currentPokemon.lastActedAtAction)) {
+        score += abilityNeutralizeValue(knownAbilityId(target, capabilities)) * weights.statChanges;
+      }
+    }
   }
 
   // Lock-in multi-tour (plan 149) : le verrou retire la flexibilité (+ auto-confusion sauf Brouhaha).
