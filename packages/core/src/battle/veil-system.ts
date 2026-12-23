@@ -44,11 +44,13 @@ const STATUS_VEILS: Partial<Record<StatusType, string>> = {
   [StatusType.Disabled]: "aroma-veil",
   [StatusType.HealBlocked]: "aroma-veil",
   [StatusType.Infatuated]: "aroma-veil",
+  [StatusType.Tormented]: "aroma-veil",
 };
 
 /**
  * Gluco-Voile (sleep), Voile Pastel (poison) and Aroma-Voile (Provoc, Encore, Entrave, Anti-Soin,
- * Attraction): when a veil holder covers `target`, the events that announce the block; undefined when nothing stops `status`.
+ * Attraction, Tourmente): when a veil holder covers `target`, the events that announce the block; undefined
+ * when nothing stops `status`.
  */
 export function statusVeilBlock(
   state: BattleState,

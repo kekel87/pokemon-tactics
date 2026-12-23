@@ -28,6 +28,18 @@ describe("Kokiyarme (shell-side-arm)", () => {
     expect(ranged.caster.currentHp).toBe(400);
   });
 
+  it("touches nobody with Longue Portée, goes through Abri with Poing Invisible", () => {
+    const caster = { ...strong, abilityId: "long-reach" };
+    expect(playMove("shell-side-arm", { caster, foe: roughSkin }).caster.currentHp).toBe(400);
+
+    const activeDefense = { kind: DefensiveKind.Protect, appliedAtAction: 0 };
+    const throughProtect = (abilityId?: string) =>
+      playMove("shell-side-arm", { caster: { ...strong, abilityId }, foe: { activeDefense } }).foe
+        .currentHp;
+    expect(throughProtect("unseen-fist")).toBeLessThan(400);
+    expect(throughProtect()).toBe(400);
+  });
+
   it("counts the stat stages of both sides", () => {
     const hardened = { statStages: { ...statStages, [StatName.Defense]: 6 } };
     const { caster } = playMove("shell-side-arm", {

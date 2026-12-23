@@ -32,6 +32,7 @@ export {
 } from "./battle/aura-system";
 export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
 export { berryPotency } from "./battle/berry-potency";
+export { canSufferStatus } from "./battle/can-suffer-status";
 export {
   CT_TEMPO_MAX,
   CT_THRESHOLD,
@@ -91,7 +92,6 @@ export {
 } from "./battle/field-terrain-system";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
-export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
 export { resetStatStages } from "./battle/handlers/stat-manip/reset-stat-stages";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
@@ -100,6 +100,8 @@ export { isHealBlocked } from "./battle/heal-block-system";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
+export { hitsDefense } from "./battle/hits-defense";
+export { inflictAbilityStatus } from "./battle/inflict-ability-status";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";
 export { ION_DELUGE_RADIUS, isShroudedInPlasma } from "./battle/ion-deluge";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
@@ -111,10 +113,10 @@ export {
 } from "./battle/nature-modifier";
 export type { OhkoImmunity } from "./battle/ohko";
 export { applyOpponentStatDrop } from "./battle/opponent-stat-drop";
-export { isOrbStatusBlocked } from "./battle/orb-status-block";
 export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export { paysLifeOrb } from "./battle/pays-life-orb";
+export { isImmuneToPowderMove } from "./battle/powder-immunity";
 export { isRepeatBlocked } from "./battle/repeat-block";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
