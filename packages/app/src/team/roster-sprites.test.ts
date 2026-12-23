@@ -17,7 +17,9 @@ const FORM_IDS = PLAYABLE_IDS.filter((id) => getSpeciesId(id) !== id);
 const KEY_ANIMATIONS = ["Idle", "Walk", "Attack", "Charge", "Shoot", "Hop", "Hurt", "Sleep"];
 
 /** Animations PMDCollab has not drawn: the renderer falls back on another one. */
-const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {};
+const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
+  "darumaka-galar": ["Shoot"],
+};
 
 type PackedAtlases = Record<string, { meta: { animations: Record<string, unknown> } }>;
 
