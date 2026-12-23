@@ -15,7 +15,10 @@ import type { StatusRules } from "../types/status-rules";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
+import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
+import { cureMajorStatus } from "./cure-major-status";
+import { currentSpeed } from "./current-speed";
 import { blockedBy, type DefenseResult, isUnderCraftyShield, shieldAgainst } from "./defense-check";
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
@@ -117,10 +120,12 @@ import { handleSoakType } from "./handlers/type-change/handle-soak-type";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
 import { moveEffectiveness } from "./move-effectiveness";
+import { moveFailed } from "./move-failed";
 import { isPaidRecoil } from "./paid-recoil";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
+import { canRest, isRest } from "./sleep-eligibility";
 import { thawWounded } from "./thaw";
 import { enumerateZoneTiles } from "./zone-tiles";
 
@@ -271,6 +276,16 @@ export function processEffects(
   const effectRegistry = registry ?? createDefaultEffectRegistry();
   const events: BattleEvent[] = [];
 
+  const { attacker } = context;
+  if (isRest(context.move)) {
+    if (!canRest(context.state, attacker, context.attackerTypes, context.abilityRegistry)) {
+      return moveFailed(attacker.id, context.move);
+    }
+    // The sleep to come takes the place of the status it had.
+    events.push(...cureMajorStatus(attacker));
+  }
+
+  const heldItemAtStart = attacker.heldItemId !== undefined;
   const moveHasDamage = isOffensiveMove(context.move);
 
   // Move-property immunity (Anti-Bruit vs sound, Envelocape vs powder) — applies whatever the move
@@ -541,7 +556,13 @@ export function processEffects(
       shared,
       pokemonInRadius: (center, radius) => pokemonInRadius(context.state, center, radius),
     };
-    events.push(...effectRegistry.process(effectContext));
+    const effectEvents = effectRegistry.process(effectContext);
+    events.push(...effectEvents);
+    // Bajoues heals as soon as the berry is eaten; a blow settles its own, hit by hit.
+    if (processedEffect.kind !== EffectKind.Damage) {
+      const fighters = [attacker, ...context.targets];
+      events.push(...cheekPouchHeals(fighters, effectEvents, context.itemRegistry));
+    }
   }
 
   events.push(...thawWounded(context.move, nonImmuneTargets, shared.woundedPokemonIds));
@@ -636,6 +657,17 @@ export function processEffects(
         consumeHeldItem(context.attacker, { isBerry: attackerItem.isBerry });
       }
     }
+  }
+
+  const { struckPokemonIds } = shared;
+  if (struckPokemonIds !== undefined && attacker.currentHp > 0) {
+    const struck = context.targets
+      .filter((target) => struckPokemonIds.has(target.id))
+      .sort((first, second) => currentSpeed(second) - currentSpeed(first));
+    const reaction = context.abilityRegistry
+      ?.getForPokemon(attacker)
+      ?.onAfterAttack?.({ self: attacker, struck, heldItemAtStart });
+    events.push(...(reaction ?? []));
   }
 
   return events;

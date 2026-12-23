@@ -1,21 +1,15 @@
-import { StatName } from "../enums/stat-name";
 import { Weather } from "../enums/weather";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { effectiveCombatStats } from "./effective-combat-stats";
+import { currentSpeed } from "./current-speed";
 import { activeHeldItemId } from "./field-global-system";
-import { getEffectiveStat } from "./stat-modifier";
 import { applyWeatherWar, effectiveWeatherTurns, setWeather } from "./weather-system";
 
 export interface WeatherSummon {
   setter: PokemonInstance;
   weather: Weather;
   baseTurns: number;
-}
-
-function setterSpeed(setter: PokemonInstance): number {
-  return getEffectiveStat(effectiveCombatStats(setter).speed, setter.statStages[StatName.Speed]);
 }
 
 /** A standing weather only gives way to a setter at most as fast as the one who brought it. */
@@ -26,7 +20,7 @@ export function canImposeWeather(state: BattleState, setter: PokemonInstance): b
   return (
     state.weather === Weather.None ||
     currentSetter === undefined ||
-    setterSpeed(setter) <= setterSpeed(currentSetter)
+    currentSpeed(setter) <= currentSpeed(currentSetter)
   );
 }
 
@@ -44,8 +38,8 @@ export function summonWeather(
   return applyWeatherWar(
     state,
     weather,
-    setterSpeed(setter),
-    currentSetter ? setterSpeed(currentSetter) : Number.POSITIVE_INFINITY,
+    currentSpeed(setter),
+    currentSetter ? currentSpeed(currentSetter) : Number.POSITIVE_INFINITY,
     setter.id,
     turns,
   ).events;
@@ -57,6 +51,6 @@ export function summonWeathersBySpeed(
   summons: readonly WeatherSummon[],
 ): BattleEvent[] {
   return [...summons]
-    .sort((first, second) => setterSpeed(second.setter) - setterSpeed(first.setter))
+    .sort((first, second) => currentSpeed(second.setter) - currentSpeed(first.setter))
     .flatMap((summon) => summonWeather(state, summon));
 }

@@ -14,6 +14,9 @@ export interface OpponentStatDrop {
   /** The target's current types (Flora-Voile only covers Grass-type Pokémon). */
   targetTypes: readonly PokemonType[];
   source: PokemonInstance;
+  sourceTypes: readonly PokemonType[];
   stat: StatName;
   stages: number;
+  /** Sent back by Armure Miroir: another one does not return it a second time. */
+  isBounced?: boolean;
 }
