@@ -11,7 +11,6 @@ import type { Position } from "../types/position";
 import type { RandomFn } from "../utils/prng";
 import { scoreAction } from "./action-scorer";
 import { pickAiHitAndRunRetreat } from "./pick-hit-and-run-retreat";
-import { MAX_REPETITION_SIGNAL } from "./repetition-guard";
 
 /**
  * Nombre de passages par la MÊME position toléré avant que le filet ne dévie le choix.
@@ -35,9 +34,8 @@ export function pickScoredAction(
   random: RandomFn,
   /**
    * Signal du filet anti-boucle (`RepetitionGuard.observe`), déjà plafonné à
-   * `MAX_REPETITION_SIGNAL`. Au-delà de `TOLERATED_REPEATS`, le choix se décale dans le classement :
-   * l'IA joue autre chose au lieu de rejouer l'optimum qui l'a ramenée ici. Omis : aucun filet,
-   * comportement d'avant le plan 214.
+   * `MAX_REPETITION_SIGNAL`. Au-delà de `TOLERATED_REPEATS`, l'IA joue autre chose au lieu de rejouer
+   * l'optimum qui l'a ramenée ici. Omis : aucun filet, comportement d'avant le plan 214.
    */
   repetitions = 0,
 ): Action {
@@ -56,43 +54,34 @@ export function pickScoredAction(
     );
   }
 
-  const scored = legalActions
-    .map((action) => ({
-      action,
-      score: scoreAction(action, state, moveRegistry, engine, profile),
-    }))
-    .sort((a, b) => b.score - a.score);
-
-  const viable = scored.filter((entry) => entry.score >= 0);
-  const topN = (viable.length > 0 ? viable : scored).slice(0, Math.max(1, profile.topN));
+  const rank = (isAtStandstill: boolean) => {
+    const scored = legalActions
+      .map((action) => ({
+        action,
+        score: scoreAction(action, state, moveRegistry, engine, profile, isAtStandstill),
+      }))
+      .sort((a, b) => b.score - a.score);
+    const viable = scored.filter((entry) => entry.score >= 0);
+    return viable.length > 0 ? viable : scored;
+  };
+  const ranking = rank(false);
+  const topN = ranking.slice(0, Math.max(1, profile.topN));
 
   let picked: Action;
   if (repetitions > TOLERATED_REPEATS) {
     /*
-     * 🔴 On tourne en rond : on DÉVIE, au lieu de rejouer l'optimum qui nous a ramenés ici.
+     * 🔴 On tourne en rond : on DÉVIE, au lieu de rejouer l'optimum qui nous a ramenés ici. L'IA prend la
+     * meilleure AUTRE action, notée sans la peur d'être exposée : c'est souvent elle qui fige le combat.
      *
-     * Le décalage se prend sur le classement COMPLET et non sur `topN` : à Difficile `topN` vaut 1,
-     * donc dévier à l'intérieur n'aurait aucun effet — or c'est justement Difficile contre Difficile
-     * qui bouclait le plus.
+     * L'habituelle s'écarte par identité et non par rang : noté sans la peur, le classement change, et le
+     * deuxième rang peut être justement l'action qu'on veut éviter. Et une seule action est écartée, quel
+     * que soit le compteur : une IA qui joue de plus en plus mal ALLONGE les parties (plan 214).
      *
-     * 🔴 **Il est BORNÉ**, parce que la première version ne l'était pas : le signal brut montait à 10
-     * et poussait le choix jusqu'à 8 rangs plus bas, sur 341 actions d'une même partie — sans la
-     * débloquer. Une IA qui joue de plus en plus mal ALLONGE les parties. Le plafond vit sur
-     * `MAX_REPETITION_SIGNAL`, du côté du filet, donc un seul endroit le fixe.
-     *
-     * Déterministe de bout en bout : aucun appel à `random`, un simple index dans une liste triée.
-     * Les deux pairs d'une partie en ligne dévient donc au même tour, vers la même action.
+     * Déterministe de bout en bout : aucun appel à `random`. Les deux pairs d'une partie en ligne dévient
+     * donc au même tour, vers la même action.
      */
-    const ranking = viable.length > 0 ? viable : scored;
-    /*
-     * Re-plafonné ICI et pas seulement dans le filet, et ce n'est pas de la redondance : la signature
-     * accepte n'importe quel entier, donc un appelant qui passerait un compteur brut contournerait la
-     * borne. Le contrat « on ne descend jamais de plus de N rangs » doit tenir depuis cette fonction,
-     * seule responsable du choix.
-     */
-    const signal = Math.min(repetitions, MAX_REPETITION_SIGNAL);
-    const shift = Math.min(signal - TOLERATED_REPEATS, ranking.length - 1);
-    picked = ranking[shift]?.action ?? first;
+    const usual = ranking[0]?.action;
+    picked = rank(true).find((entry) => entry.action !== usual)?.action ?? usual ?? first;
   } else if (profile.randomWeight <= 0) {
     picked = topN[0]?.action ?? first;
   } else if (random() < profile.randomWeight) {

@@ -533,11 +533,9 @@ describe("ring-out positioning (plan 172)", () => {
     }
 
     expect(scoreMoveNearEnemy(true)).toBeLessThan(scoreMoveNearEnemy(false));
-    // Out of line, a charge can't reach the ledge: nothing to fear.
     expect(scoreMoveNearEnemy(true, "dragon-rush", { x: 2, y: 1 })).toBe(
       scoreMoveNearEnemy(false, "dragon-rush", { x: 2, y: 1 }),
     );
-    // Draco-Queue sweeps the tiles beside its front.
     expect(scoreMoveNearEnemy(true, "dragon-tail", { x: 2, y: 1 })).toBeLessThan(
       scoreMoveNearEnemy(false, "dragon-tail", { x: 2, y: 1 }),
     );

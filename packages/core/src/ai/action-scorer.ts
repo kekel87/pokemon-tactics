@@ -16,7 +16,7 @@ import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
 import { ohkoAccuracy } from "../battle/ohko";
-import { clampStages } from "../battle/stat-modifier";
+import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import { shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
@@ -79,6 +79,11 @@ const DANGEROUS_TERRAINS: ReadonlySet<TerrainType> = new Set([
   TerrainType.Swamp,
 ]);
 const DANGEROUS_TERRAIN_PENALTY = 8;
+/**
+ * The swamp only slows and poisons: worth a detour, never a wait. Counted in steps towards the foe and
+ * kept under one, or a belt of swamp between two teams (Tourbière) leaves both passing their turns.
+ */
+const SWAMP_PENALTY_IN_STEPS = 0.5;
 
 /**
  * Objets à fort impact tactique dont la manipulation (Sabotage / Tour de Magie / Passe-Passe / Gaz
@@ -186,6 +191,8 @@ export function scoreAction(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   profile: AiProfile,
+  /** The battle keeps coming back to this position: someone has to take the first risk. */
+  isAtStandstill = false,
 ): number {
   const currentPokemonId = state.activePokemonId;
   const currentPokemon = currentPokemonId ? state.pokemon.get(currentPokemonId) : undefined;
@@ -209,7 +216,15 @@ export function scoreAction(
         state,
       );
     case ActionKind.Move:
-      return scoreMove(action, currentPokemon, enemies, moveRegistry, engine, profile);
+      return scoreMove(
+        action,
+        currentPokemon,
+        enemies,
+        moveRegistry,
+        engine,
+        profile,
+        isAtStandstill,
+      );
     case ActionKind.EndTurn:
       return scoreEndTurn(action, currentPokemon, enemies);
     case ActionKind.UndoMove:
@@ -2888,6 +2903,18 @@ function isOnTiles(position: Position, tiles: Position[]): boolean {
   return tiles.some((tile) => tile.x === position.x && tile.y === position.y);
 }
 
+function dangerOf(
+  terrain: TerrainType,
+  pokemon: PokemonInstance,
+  weights: AiProfile["scoringWeights"],
+): number {
+  if (terrain !== TerrainType.Swamp) {
+    return DANGEROUS_TERRAIN_PENALTY;
+  }
+  const canBePoisoned = !pokemon.statusEffects.some((status) => isMajorStatus(status.type));
+  return canBePoisoned ? SWAMP_PENALTY_IN_STEPS * weights.positioning : 0;
+}
+
 function scoreMove(
   action: Extract<Action, { kind: typeof ActionKind.Move }>,
   currentPokemon: PokemonInstance,
@@ -2895,6 +2922,7 @@ function scoreMove(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   profile: AiProfile,
+  isAtStandstill: boolean,
 ): number {
   if (enemies.length === 0) {
     return 0;
@@ -2926,7 +2954,7 @@ function scoreMove(
       isFlying,
     )
   ) {
-    score -= DANGEROUS_TERRAIN_PENALTY;
+    score -= dangerOf(destinationTile.terrain, currentPokemon, weights);
   }
 
   const attackBonus = evaluateAttacksFromPosition(
@@ -2974,7 +3002,7 @@ function scoreMove(
    * coup est un coût ordinaire ; à 20 % de PV, la même case est mortelle. Un facteur linéaire
    * sous-pondérerait la panique quand elle est justifiée.
    */
-  if (profile.capabilities.riskAwareness) {
+  if (profile.capabilities.riskAwareness && !isAtStandstill) {
     score -= exposurePenalty(currentPokemon, destination, enemies, engine, weights);
   }
 

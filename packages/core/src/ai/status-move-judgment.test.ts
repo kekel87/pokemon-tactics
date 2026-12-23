@@ -273,7 +273,6 @@ const JUDGMENTS: Judgment[] = [
   },
 ];
 
-/** Moves that would do nothing at all: lost turns the AI used to play. */
 const LOST_TURNS: Judgment[] = [
   { moveId: "roar", worthIt: { foe: awayFromHome }, pointless: { "on a foe already home": {} } },
   {
