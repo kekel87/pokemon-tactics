@@ -949,6 +949,9 @@ const es: Translations = {
   "moveTooltip.tag.craftyShield":
     "🧿 Detiene los movimientos de estado rivales hasta el próximo turno",
   "moveTooltip.tag.splashDamage": "🔥 Los aliados del objetivo a 1 casilla pierden 1/16 de sus PS",
+  "moveTooltip.tag.linkedTrap":
+    "⛓ Inmoviliza al objetivo mientras el usuario esté a {radius} casillas",
+  "moveTooltip.tag.nobodyMoves": "🔒 Nadie se mueve en su próximo turno, tampoco el usuario",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",

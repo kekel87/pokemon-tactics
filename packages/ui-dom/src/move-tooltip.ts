@@ -230,6 +230,16 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       keys.push(defenseTag);
     }
   }
+  if (
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Status &&
+        "turns" in effect &&
+        effect.status === StatusType.Trapped,
+    )
+  ) {
+    keys.push("moveTooltip.tag.nobodyMoves");
+  }
   if (move.alwaysCrit === true) {
     keys.push("moveTooltip.tag.alwaysCrit");
   }
@@ -420,6 +430,17 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       config.translate("moveTooltip.tag.afterTwinMove", {
         move: getMoveName(move.dynamicPower.twinMoveId, config.getLanguage()),
       }),
+    );
+  }
+  const heldFromAfar = move.effects.find(
+    (effect) =>
+      effect.kind === EffectKind.Status &&
+      "linkRadius" in effect &&
+      effect.linkRadius !== undefined,
+  );
+  if (heldFromAfar !== undefined && "linkRadius" in heldFromAfar) {
+    lines.push(
+      config.translate("moveTooltip.tag.linkedTrap", { radius: String(heldFromAfar.linkRadius) }),
     );
   }
   if (move.typeEffectivenessOverride !== undefined) {
