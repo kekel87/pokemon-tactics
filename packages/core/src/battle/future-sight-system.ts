@@ -10,6 +10,7 @@ import type { RandomFn } from "../utils/prng";
 import { getStab, getTypeEffectiveness } from "./damage-calculator";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { resolveBaseTypes } from "./effective-flying";
+import { losesTypeImmunities } from "./field-global-system";
 import { getEffectiveStat } from "./stat-modifier";
 import { storeDamage } from "./stored-damage";
 
@@ -60,8 +61,17 @@ export function computeStrikeDamage(
   defenderTypes: PokemonType[],
   typeChart: TypeChart,
   roll: number,
+  negatesImmunities = false,
 ): number {
-  const effectiveness = getTypeEffectiveness(frozenOffense.moveType, defenderTypes, typeChart);
+  const effectiveness = getTypeEffectiveness(
+    frozenOffense.moveType,
+    defenderTypes,
+    typeChart,
+    undefined,
+    false,
+    false,
+    negatesImmunities,
+  );
   if (effectiveness === 0) {
     return 0;
   }
@@ -144,6 +154,7 @@ function resolveLanding(
       defenderTypes,
       deps.typeChart,
       roll,
+      losesTypeImmunities(state, pokemon),
     );
     if (damage <= 0) {
       continue;

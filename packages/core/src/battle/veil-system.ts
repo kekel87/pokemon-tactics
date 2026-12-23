@@ -20,15 +20,13 @@ export function veilHolderCovering(
   abilityId: string,
   source: PokemonInstance | null,
 ): PokemonInstance | undefined {
-  if (source !== null && ignoresBreakableAbilities(source)) {
-    return undefined;
-  }
   for (const holder of state.pokemon.values()) {
     if (
       holder.playerId === target.playerId &&
       holder.currentHp > 0 &&
       manhattanDistance(holder.position, target.position) <= VEIL_RADIUS &&
-      effectiveAbilityId(holder) === abilityId
+      effectiveAbilityId(holder) === abilityId &&
+      !(source !== null && ignoresBreakableAbilities(source, holder))
     ) {
       return holder;
     }

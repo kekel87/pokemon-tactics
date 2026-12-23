@@ -23,7 +23,7 @@ export function grassPeltMultiplier(
   if (
     !hitsDefense ||
     effectiveAbilityId(defender) !== "grass-pelt" ||
-    ignoresBreakableAbilities(attacker, move) ||
+    ignoresBreakableAbilities(attacker, defender, move) ||
     getFieldTerrainAt(state, defender.position) !== FieldTerrain.Grassy
   ) {
     return 1;

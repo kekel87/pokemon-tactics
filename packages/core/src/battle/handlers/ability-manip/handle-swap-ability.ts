@@ -1,5 +1,6 @@
 import type { BattleEvent } from "../../../types/battle-event";
 import { AbilityChangeReason } from "../../../types/battle-event";
+import { abilityShieldBlock, holdsAbilityShield } from "../../ability-shield";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
 import { moveFailed } from "../../move-failed";
@@ -29,6 +30,10 @@ export function handleSwapAbility(context: EffectContext): BattleEvent[] {
     isAbilityUntransferable(context.abilityRegistry, targetAbility)
   ) {
     return moveFailed(caster.id, context.move);
+  }
+  const shielded = [caster, target].find(holdsAbilityShield);
+  if (shielded !== undefined) {
+    return abilityShieldBlock(shielded);
   }
   return [
     ...applyAbilityChange(caster, targetAbility, AbilityChangeReason.SkillSwap),

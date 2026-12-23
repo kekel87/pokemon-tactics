@@ -11,6 +11,7 @@ export { pickAggressiveAction, pickRandomAction } from "./ai/index";
 export { createRepetitionGuard, type RepetitionGuard } from "./ai/repetition-guard";
 export { isSamePlay, pickScoredAction } from "./ai/scored-ai";
 export { AbilityHandlerRegistry } from "./battle/ability-handler-registry";
+export { abilityShieldBlock, holdsAbilityShield } from "./battle/ability-shield";
 export { applyStatStage } from "./battle/apply-stat-stage";
 export {
   AURA_DEFAULT_DURATION,

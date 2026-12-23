@@ -470,7 +470,7 @@ export function survivesLethalHit(
   }
   return (
     holdsFromFullHp &&
-    move?.ignoresAbilities !== true &&
+    (move?.ignoresAbilities !== true || item === "ability-shield") &&
     knownAbilityId(target, capabilities) === "sturdy"
   );
 }
@@ -489,7 +489,7 @@ export function isImmuneToMoveType(
   return (
     move.type === PokemonType.Ground &&
     move.hitsAirborne !== true &&
-    engine.isAirborneIgnoringGravity(target.id)
+    engine.isImmuneToGround(target.id)
   );
 }
 
