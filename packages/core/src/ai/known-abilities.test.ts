@@ -406,3 +406,48 @@ describe("the AI and unlikely effects", () => {
     expect(play(true)).toBe(-1);
   });
 });
+
+describe("the AI and its last Pokémon", () => {
+  const dying = { currentHp: 1 };
+
+  it.each(["explosion", "final-gambit"])(
+    "still trades it with %s when another one remains",
+    (moveId) => {
+      const currentHp = 60;
+
+      expect(
+        score(moveId, { caster: { currentHp }, foe: dying, ally: { position: { x: 0, y: 0 } } }),
+      ).toBeGreaterThan(0);
+    },
+  );
+
+  it("refuses Explosion when one of two foes survives", () => {
+    const play = (secondFoe: boolean) => {
+      const { engine, state } = setupMove("explosion", {
+        caster: { currentHp: 60 },
+        foe: dying,
+        ally: { position: { x: 0, y: 0 } },
+      });
+      const ally = state.pokemon.get("ally");
+      if (!ally) {
+        throw new Error("no ally");
+      }
+      ally.playerId = secondFoe ? PlayerId.Player2 : PlayerId.Player1;
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "explosion",
+          targetPosition: CASTER_TILE,
+        },
+        state,
+        MOVES,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+
+    expect(play(false)).toBeGreaterThan(0);
+    expect(play(true)).toBeLessThan(0);
+  });
+});

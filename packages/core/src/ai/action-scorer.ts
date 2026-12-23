@@ -2102,6 +2102,18 @@ function findAt(list: readonly PokemonInstance[], position: Position): PokemonIn
   return list.find((mon) => mon.position.x === position.x && mon.position.y === position.y);
 }
 
+/** True if the caster is the last of its team and some enemy outlives its sacrifice. */
+function losesByFainting(
+  caster: PokemonInstance,
+  knockedOut: number,
+  engine: BattleEngine,
+): boolean {
+  const others = [...engine.getGameState(caster.playerId).pokemon.values()].filter(
+    (mon) => mon.id !== caster.id && mon.currentHp > 0,
+  );
+  return !others.some((mon) => mon.playerId === caster.playerId) && knockedOut < others.length;
+}
+
 /** Coût de sacrifice d'un self-KO : proportionnel à la valeur du lanceur, annulé s'il mourait de toute façon. */
 function sacrificeCost(
   caster: PokemonInstance,
@@ -2434,6 +2446,9 @@ function scoreFinalGambit(
     return -1;
   }
   const predicted = Math.floor(caster.currentHp * effectiveness);
+  if (losesByFainting(caster, predicted >= target.currentHp ? 1 : 0, engine)) {
+    return -weights.killPotential;
+  }
   const cost = sacrificeCost(caster, enemies, engine, weights);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
   const value =
@@ -2489,6 +2504,9 @@ function scoreMemento(
     return -1;
   }
   if (target.statStages[StatName.Attack] <= -6 && target.statStages[StatName.SpAttack] <= -6) {
+    return -weights.killPotential;
+  }
+  if (losesByFainting(caster, 0, engine)) {
     return -weights.killPotential;
   }
   const threatFraction = bestEnemyDamageAgainst(target, caster, engine) / Math.max(1, caster.maxHp);
@@ -2562,7 +2580,7 @@ function scoreExplosion(
       return -weights.killPotential;
     }
   }
-  if (koCount === 0) {
+  if (koCount === 0 || losesByFainting(caster, koCount, engine)) {
     return -weights.killPotential;
   }
   return koScore - sacrificeCost(caster, enemies, engine, weights);
@@ -2992,7 +3010,8 @@ function recoilCost(
     hits.map(({ target }) => contactRecoilShare(attacker, target, move, engine, capabilities)),
   );
   const paysLifeOrb =
-    engine.suffersLifeOrb(attacker) && hits.some(({ target }) => !isBehindClone(target, move));
+    engine.suffersLifeOrb(attacker, move) &&
+    hits.some(({ target }) => !isBehindClone(target, move));
   const lifeOrb = paysLifeOrb ? LIFE_ORB_RECOIL : 0;
   const atWorst = contact + lifeOrb + moveRecoilShare(attacker, hits, move, engine, "max");
   const hitChance = Math.max(...hits.map((hit) => hit.hitChance));

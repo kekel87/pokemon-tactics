@@ -167,6 +167,7 @@ import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
+import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
@@ -1292,11 +1293,10 @@ export class BattleEngine {
     return this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true;
   }
 
-  /** True if the mon, standing on its `position`, pays Orbe Vie with its HP when it deals damage. */
-  suffersLifeOrb(attacker: PokemonInstance): boolean {
+  /** True if the mon, standing on its `position`, pays Orbe Vie with its HP when `move` deals damage. */
+  suffersLifeOrb(attacker: PokemonInstance, move: MoveDefinition): boolean {
     return (
-      activeHeldItemId(this.state, attacker) === HeldItemId.LifeOrb &&
-      this.suffersIndirectDamage(attacker)
+      activeHeldItemId(this.state, attacker) === HeldItemId.LifeOrb && paysLifeOrb(attacker, move)
     );
   }
 

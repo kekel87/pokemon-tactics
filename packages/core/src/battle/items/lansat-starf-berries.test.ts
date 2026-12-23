@@ -25,6 +25,7 @@ function afterContext(target: PokemonInstance): AfterItemDamageContext {
     isSuperEffective: false,
     isContact: false,
     attackerIgnoresIndirectDamage: false,
+    isOnMistyTerrain: false,
   };
 }
 
@@ -55,7 +56,7 @@ describe("Baie Lansat", () => {
 
   it("raises the crit stage when force-eaten (Picore/Dégommage)", () => {
     const eater = MockPokemon.fresh(MockPokemon.base, { currentHp: 100, maxHp: 100 });
-    handler?.onEaten?.(eater);
+    handler?.onEaten?.(eater, false);
     expect(eater.critStageBoost).toBe(2);
   });
 });
@@ -73,7 +74,7 @@ describe("Baie Frista", () => {
 
   it("raises one stat by 2 when force-eaten", () => {
     const eater = MockPokemon.fresh(MockPokemon.base, { currentHp: 40, maxHp: 100 });
-    const events = handler?.onEaten?.(eater) ?? [];
+    const events = handler?.onEaten?.(eater, false) ?? [];
     expect(events.some((e) => e.type === BattleEventType.StatChanged)).toBe(true);
   });
 });

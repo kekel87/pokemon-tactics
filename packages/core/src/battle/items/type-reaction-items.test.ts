@@ -28,6 +28,7 @@ function afterContext(target: PokemonInstance, moveType: PokemonType): AfterItem
     isSuperEffective: false,
     isContact: true,
     attackerIgnoresIndirectDamage: false,
+    isOnMistyTerrain: false,
   };
 }
 

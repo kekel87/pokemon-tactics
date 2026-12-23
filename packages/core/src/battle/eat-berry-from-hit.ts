@@ -1,9 +1,11 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import { EffectKind } from "../enums/effect-kind";
+import { FieldTerrain } from "../enums/field-terrain";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { eatBerry } from "./eat-berry";
 import type { EffectContext } from "./effect-handler-registry";
+import { isOnFieldTerrain } from "./field-terrain-system";
 import { guardTargetItemManip } from "./handlers/item-manip-guard";
 import { removeHeldItem } from "./held-item-transfer";
 
@@ -32,6 +34,10 @@ export function eatBerryFromHit(context: EffectContext, target: PokemonInstance)
   removeHeldItem(target);
   return [
     { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: berry.id },
-    ...eatBerry(context.attacker, berry),
+    ...eatBerry(
+      context.attacker,
+      berry,
+      isOnFieldTerrain(context.state, context.attacker, context.attackerTypes, FieldTerrain.Misty),
+    ),
   ];
 }

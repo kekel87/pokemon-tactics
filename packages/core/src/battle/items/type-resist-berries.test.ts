@@ -57,6 +57,7 @@ function afterContext(moveType: PokemonType, isSuperEffective: boolean): AfterIt
     isSuperEffective,
     isContact: true,
     attackerIgnoresIndirectDamage: false,
+    isOnMistyTerrain: false,
   };
 }
 

@@ -2,6 +2,7 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import { Category } from "../../enums/category";
 import { DefensiveKind } from "../../enums/defensive-kind";
 import type { EffectKind } from "../../enums/effect-kind";
+import { FieldTerrain } from "../../enums/field-terrain";
 import { HeldItemId } from "../../enums/held-item-id";
 import type { PokemonType } from "../../enums/pokemon-type";
 import { StatName } from "../../enums/stat-name";
@@ -27,6 +28,7 @@ import { eatBerryFromHit } from "../eat-berry-from-hit";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
+import { isOnFieldTerrain } from "../field-terrain-system";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { bypassesGhostImmunity } from "../ghost-immunity-bypass";
@@ -544,6 +546,7 @@ function dealSingleHit(
       isSuperEffective,
       isContact: isContact && !contactNullified,
       attackerIgnoresIndirectDamage,
+      isOnMistyTerrain: isOnFieldTerrain(context.state, target, defenderTypes, FieldTerrain.Misty),
     });
     events.push(...result.events);
     if (result.consumeItem) {

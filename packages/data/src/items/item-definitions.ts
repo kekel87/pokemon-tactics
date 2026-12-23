@@ -13,6 +13,7 @@ import {
   metronomeDamageMultiplier,
   PokemonType,
   ProtectionReason,
+  paysLifeOrb,
   pendingMetronomeSteps,
   restoreHp,
   StatName,
@@ -560,28 +561,31 @@ const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => Batt
 function healingBerry(
   id: HeldItemId,
   isHungry: (pokemon: PokemonInstance) => boolean,
-  eat: (pokemon: PokemonInstance) => BattleEvent[],
+  eat: (pokemon: PokemonInstance, isOnMistyTerrain: boolean) => BattleEvent[],
 ): HeldItemHandler {
   const canEat = (pokemon: PokemonInstance) =>
     pokemon.currentHp > 0 && isHungry(pokemon) && !isHealBlocked(pokemon);
-  const eatHeldBerry = (pokemon: PokemonInstance): BattleEvent[] => [
+  const eatHeldBerry = (pokemon: PokemonInstance, isOnMistyTerrain: boolean): BattleEvent[] => [
     emitItemActivated(pokemon, id),
-    ...eat(pokemon),
+    ...eat(pokemon, isOnMistyTerrain),
     { type: BattleEventType.HeldItemConsumed, pokemonId: pokemon.id, itemId: id },
   ];
   return {
     id,
     isBerry: true,
     onEaten: eat,
-    onAfterDamageReceived: ({ target }) =>
+    onAfterDamageReceived: ({ target, isOnMistyTerrain }) =>
       canEat(target)
-        ? { events: eatHeldBerry(target), consumeItem: true }
+        ? { events: eatHeldBerry(target, isOnMistyTerrain), consumeItem: true }
         : { events: [], consumeItem: false },
-    onEndTurn: ({ pokemon }) => {
+    onEndTurn: ({ pokemon, state, selfTypes }) => {
       if (!canEat(pokemon)) {
         return [];
       }
-      const events = eatHeldBerry(pokemon);
+      const events = eatHeldBerry(
+        pokemon,
+        isOnFieldTerrain(state, pokemon, selfTypes, FieldTerrain.Misty),
+      );
       consumeHeldItem(pokemon, { isBerry: true });
       return events;
     },
@@ -602,12 +606,14 @@ function healBerry(id: HeldItemId, healAmount: (maxHp: number) => number): HeldI
  * Gloutonnerie), restore a third of max HP, and confuse a holder whose nature lowers `dislikedStat`.
  */
 function flavorBerry(id: HeldItemId, dislikedStat: StatName): HeldItemHandler {
-  const eat = (pokemon: PokemonInstance): BattleEvent[] => {
+  const eat = (pokemon: PokemonInstance, isOnMistyTerrain: boolean): BattleEvent[] => {
     const events = restoreHp(pokemon, pokemon.maxHp / FLAVOR_BERRY_HEAL_FRACTION);
     const dislikes = getNatureEffect(pokemon.nature).lowered === dislikedStat;
     const alreadyConfused = pokemon.volatileStatuses.some((s) => s.type === StatusType.Confused);
     // Tempo Perso (own-tempo) can't be confused, not even by its own berry.
-    if (dislikes && !alreadyConfused && effectiveAbilityId(pokemon) !== "own-tempo") {
+    const canBeConfused =
+      !alreadyConfused && !isOnMistyTerrain && effectiveAbilityId(pokemon) !== "own-tempo";
+    if (dislikes && canBeConfused) {
       pokemon.volatileStatuses.push({
         type: StatusType.Confused,
         remainingTurns: FLAVOR_BERRY_CONFUSION_TURNS,
@@ -664,9 +670,8 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.LifeOrb,
     onDamageModify: (context) => (context.isAttacker ? 1.3 : 1.0),
-    onAfterMoveDamageDealt: ({ attacker, damageDealt }) => {
-      const isImmune = effectiveAbilityId(attacker) === "magic-guard";
-      if (damageDealt <= 0 || attacker.currentHp <= 0 || isImmune) {
+    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
+      if (damageDealt <= 0 || attacker.currentHp <= 0 || !paysLifeOrb(attacker, move)) {
         return [];
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / LIFE_ORB_RECOIL_FRACTION));

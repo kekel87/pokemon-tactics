@@ -167,7 +167,10 @@ const JUDGMENTS: Judgment[] = [
   {
     moveId: "final-gambit",
     worthIt: { caster: { currentHp: 30 }, foe: { ...attacker, currentHp: 20 } },
-    pointless: { "that does not finish the foe": { caster: { currentHp: 390 } } },
+    pointless: {
+      "that does not finish the foe": { caster: { currentHp: 390 }, ally: {} },
+      "by the last of the team": { caster: dying, foe: attacker },
+    },
   },
   {
     moveId: "healing-wish",
@@ -186,11 +189,13 @@ const JUDGMENTS: Judgment[] = [
   },
   {
     moveId: "memento",
-    worthIt: { caster: dying, foe: attacker },
+    worthIt: { caster: dying, foe: attacker, ally: {} },
     pointless: {
-      "by a healthy user": { foe: attacker },
+      "by a healthy user": { foe: attacker, ally: {} },
+      "by the last of the team": { caster: dying, foe: attacker },
       "on a foe already at its lowest": {
         caster: dying,
+        ally: {},
         foe: { ...attacker, ...stages({ [StatName.Attack]: -6, [StatName.SpAttack]: -6 }) },
       },
     },

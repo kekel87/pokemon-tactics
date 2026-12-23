@@ -105,6 +105,7 @@ export type { OhkoImmunity } from "./battle/ohko";
 export { applyOpponentStatDrop } from "./battle/opponent-stat-drop";
 export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
+export { paysLifeOrb } from "./battle/pays-life-orb";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
 export { restoreHp } from "./battle/restore-hp";

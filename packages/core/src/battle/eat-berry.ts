@@ -10,12 +10,16 @@ import type { PokemonInstance } from "../types/pokemon-instance";
  * none → no effect), flags `ateBerryThisBattle` (gates Éructation), and records it as the eater's
  * consumed item so it can Recyclage it (canon). Emits the events to append.
  */
-export function eatBerry(eater: PokemonInstance, berry: HeldItemHandler): BattleEvent[] {
+export function eatBerry(
+  eater: PokemonInstance,
+  berry: HeldItemHandler,
+  isOnMistyTerrain: boolean,
+): BattleEvent[] {
   const events: BattleEvent[] = [
     { type: BattleEventType.BerryEaten, eaterId: eater.id, itemId: berry.id },
   ];
   if (berry.onEaten) {
-    events.push(...berry.onEaten(eater));
+    events.push(...berry.onEaten(eater, isOnMistyTerrain));
   }
   eater.ateBerryThisBattle = true;
   // A berry handler's id is always a HeldItemId at runtime (the registry is keyed by it).

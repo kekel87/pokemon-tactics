@@ -1,8 +1,10 @@
 import { BattleEventType } from "../../enums/battle-event-type";
+import { FieldTerrain } from "../../enums/field-terrain";
 import type { BattleEvent } from "../../types/battle-event";
 import { eatBerry } from "../eat-berry";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
+import { isOnFieldTerrain } from "../field-terrain-system";
 import { isHeldItemLocked } from "../held-item-lock";
 import { removeHeldItem } from "../held-item-transfer";
 
@@ -28,7 +30,9 @@ export function handleFlingItem(context: EffectContext): BattleEvent[] {
       continue;
     }
     if (item.isBerry === true) {
-      events.push(...eatBerry(target, item));
+      const types = context.targetTypesMap.get(target.id) ?? [];
+      const isOnMistyTerrain = isOnFieldTerrain(context.state, target, types, FieldTerrain.Misty);
+      events.push(...eatBerry(target, item, isOnMistyTerrain));
     } else if (item.onFling) {
       events.push(...item.onFling(target));
     }

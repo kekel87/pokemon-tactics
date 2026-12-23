@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { Direction } from "../enums/direction";
+import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { Nature } from "../enums/nature";
 import { PlayerId } from "../enums/player-id";
@@ -11,6 +13,7 @@ import { Weather } from "../enums/weather";
 import { damageTo, eventTypes, FOE_TILE, playMove, selectableMoves, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveWeight } from "./effective-weight";
+import { postFieldTerrain } from "./field-terrain-system";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -64,6 +67,42 @@ describe("Baie Figuy (figy-berry)", () => {
     expect(eat()).toContain(StatusType.Confused);
     expect(eat("own-tempo")).not.toContain(StatusType.Confused);
   });
+
+  it.each(["the holder hit", "the holder at the end of its turn", "Piqûre"])(
+    "doesn't confuse on Champ Brumeux: %s",
+    (way) => {
+      const berry = { heldItemId: HeldItemId.FigyBerry };
+      const eat = (terrain: FieldTerrain) => {
+        const isHit = way === "the holder hit";
+        const isStolen = way === "Piqûre";
+        const { engine, state } = setupMove(isStolen ? "bug-bite" : "tackle", {
+          caster: { currentHp: 60, nature: Nature.Modest, ...(isHit || isStolen ? {} : berry) },
+          foe: { currentHp: 60, nature: Nature.Modest, ...(isHit || isStolen ? berry : {}) },
+        });
+        const eater = state.pokemon.get(isHit ? "foe" : "caster");
+        if (!eater) {
+          throw new Error("no eater");
+        }
+        postFieldTerrain(state, eater, terrain);
+        const turn =
+          isHit || isStolen
+            ? {
+                kind: ActionKind.UseMove,
+                moveId: isStolen ? "bug-bite" : "tackle",
+                targetPosition: FOE_TILE,
+              }
+            : { kind: ActionKind.EndTurn, direction: Direction.East };
+        const { events } = engine.submitAction(PlayerId.Player1, { ...turn, pokemonId: "caster" });
+        return events.some(
+          (event) =>
+            event.type === BattleEventType.StatusApplied && event.status === StatusType.Confused,
+        );
+      };
+
+      expect(eat(FieldTerrain.Grassy)).toBe(true);
+      expect(eat(FieldTerrain.Misty)).toBe(false);
+    },
+  );
 });
 
 describe("moves called by Métronome", () => {

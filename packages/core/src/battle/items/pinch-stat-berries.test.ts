@@ -43,6 +43,7 @@ function afterContext(target: PokemonInstance): AfterItemDamageContext {
     isSuperEffective: false,
     isContact: false,
     attackerIgnoresIndirectDamage: false,
+    isOnMistyTerrain: false,
   };
 }
 

@@ -39,6 +39,8 @@ export interface AfterItemDamageContext {
   isContact: boolean;
   /** Garde Magik (magic-guard): the attacker takes no retaliation damage. */
   attackerIgnoresIndirectDamage: boolean;
+  /** The holder stands on Champ Brumeux: it can't be confused, not even by its own berry. */
+  isOnMistyTerrain: boolean;
 }
 
 export interface ItemEndTurnContext {
@@ -147,7 +149,7 @@ export interface HeldItemHandler {
    * trigger gate (no HP threshold). Berries with a purely defensive effect (anti-type) leave this
    * unset → eating them does nothing. Returns the events to emit; mutates `eater` in place.
    */
-  onEaten?: (eater: PokemonInstance) => BattleEvent[];
+  onEaten?: (eater: PokemonInstance, isOnMistyTerrain: boolean) => BattleEvent[];
   /** When true, a trapping status (Étreinte/Danse Flammes…) can never be applied to the holder (Carapace Mue). */
   immuneToTrapping?: boolean;
   /** When true, partial-trap statuses the holder inflicts last the maximum number of turns (Accro Griffe). */
