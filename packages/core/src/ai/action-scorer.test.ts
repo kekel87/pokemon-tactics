@@ -14,6 +14,7 @@ import { MockPokemon } from "../testing/mock-pokemon";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { createPrng } from "../utils/prng";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE } from "./ai-profiles";
@@ -609,7 +610,57 @@ describe("scoreAction — grouped AI pass (plan 160)", () => {
     const healthy = windUp("fly", { currentHp: 300, maxHp: 300 }, foe);
     const cornered = windUp("fly", { currentHp: 1, maxHp: 300 }, foe);
     expect(healthy).toBeGreaterThan(0);
-    expect(cornered).toBeGreaterThan(healthy);
+    expect(cornered / healthy).toBeCloseTo(1.8);
+  });
+
+  it.each<[string, string, Partial<PokemonInstance>]>([
+    ["hides nobody", "solar-beam", {}],
+    ["can be followed underground", "dig", {}],
+    ["faces a foe too weak to knock it out", "fly", { moveIds: ["false-swipe"] }],
+    ["faces a foe that never misses", "fly", { abilityId: "no-guard" }],
+  ])("finds no shelter in a move that %s", (_why, moveId, foe) => {
+    const defender = {
+      position: { x: 1, y: 0 },
+      moveIds: ["earthquake"],
+      typeOverride: [PokemonType.Normal],
+      ...foe,
+    };
+    const hp = foe.moveIds ? 300 : 1;
+    const healthy = windUp(moveId, { currentHp: 300, maxHp: 300 }, defender);
+    expect(healthy).toBeGreaterThan(0);
+    expect(windUp(moveId, { currentHp: hp, maxHp: 300 }, defender)).toBeCloseTo(healthy);
+  });
+
+  it("winds nothing up against a foe already in hiding", () => {
+    const foe = { position: { x: 1, y: 0 }, typeOverride: [PokemonType.Normal] };
+    const semiInvulnerableState = SemiInvulnerableState.Burrowing;
+    expect(windUp("dig", {}, foe)).toBeGreaterThan(0);
+    expect(windUp("dig", {}, { ...foe, semiInvulnerableState })).toBeLessThan(0);
+  });
+
+  it.each<[string, Partial<PokemonInstance>, boolean]>([
+    ["focus-punch", {}, true],
+    ["focus-punch", { focusInterrupted: true }, false],
+    ["shell-trap", { shellTrapArmed: true }, true],
+    ["shell-trap", {}, false],
+  ])("strikes with %s only if its charge held (%o)", (moveId, state, strikes) => {
+    const { engine, moveRegistry } = buildEngine(
+      { chargingMove: { moveId }, ...state },
+      { position: { x: 1, y: 0 }, typeOverride: [PokemonType.Normal], moveIds: ["ember"] },
+    );
+    const score = scoreAction(
+      {
+        kind: ActionKind.UseMove,
+        pokemonId: "p1-charmander",
+        moveId,
+        targetPosition: { x: 1, y: 0 },
+      },
+      engine.getGameState(PlayerId.Player1),
+      moveRegistry,
+      engine,
+      HARD_PROFILE,
+    );
+    expect(score > 0).toBe(strikes);
   });
 
   it("never dashes onto a tile where it would faint, even for a K.O.", () => {
