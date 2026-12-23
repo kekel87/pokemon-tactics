@@ -1,4 +1,5 @@
 import type { AbilityDefinition } from "../types/ability-definition";
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveAbilityId } from "./effective-ability";
@@ -10,8 +11,17 @@ const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
   "turboblaze",
 ]);
 
-/** Does the attacker's Brise Moule see through the breakable abilities of the other side? */
-export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
+/**
+ * Does the attacker's Brise Moule see through the breakable abilities of the other side, or the move
+ * itself (Choc Météore, Rayon Spectral, Photo-Geyser)?
+ */
+export function ignoresBreakableAbilities(
+  attacker: PokemonInstance,
+  move?: MoveDefinition,
+): boolean {
+  if (move?.ignoresAbilities === true) {
+    return true;
+  }
   const abilityId = effectiveAbilityId(attacker);
   return abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId);
 }
@@ -24,18 +34,20 @@ export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
  * breakable (Statik, Corps Ardent, …) still resolve normally and keep triggering.
  *
  * Mirrors the `scrappy` id-check pattern: call this instead of `registry.getForPokemon(target)`
- * at every defensive site where the target's ability is consulted during the attacker's move.
+ * at every defensive site where the target's ability is consulted during the attacker's move, with that
+ * `move` whenever it is a blow.
  */
 export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,
   attacker: PokemonInstance,
+  move?: MoveDefinition,
 ): AbilityDefinition | undefined {
   const ability = registry?.getForPokemon(target);
   if (!ability) {
     return undefined;
   }
-  if (ability.breakable && ignoresBreakableAbilities(attacker)) {
+  if (ability.breakable && ignoresBreakableAbilities(attacker, move)) {
     return undefined;
   }
   return ability;

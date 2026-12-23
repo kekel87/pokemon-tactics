@@ -48,7 +48,7 @@ export function flowerGiftMultiplier(
   }
   if (
     move.category === Category.Special &&
-    !ignoresBreakableAbilities(attacker) &&
+    !ignoresBreakableAbilities(attacker, move) &&
     isUnderFlowerGift(state, target)
   ) {
     multiplier /= FLOWER_GIFT_MULTIPLIER;

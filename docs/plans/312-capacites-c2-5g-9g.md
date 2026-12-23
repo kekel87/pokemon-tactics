@@ -377,6 +377,8 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **7b, Aria de l'Écume.** La guérison est un effet secondaire : Sans Limite l'échange contre ×1,3 ; Écran Poudre et Cape Obscure la refusent, sauf quand la vague touche plusieurs cibles (Showdown). Elle guérit aussi à travers le Clone.
 - **7b, Purification.** Elle marche aussi sur un ennemi (cible officielle) ; l'IA ne la joue que sur un allié. Échec derrière un Clone.
 - **7b, bug voisin.** Les liens de distance (Intimidation, pièges, Attraction) se vérifiaient avant le départ de Téléport ou de Demi-Tour : ils sont maintenant lus une fois tout le monde en place.
+- **7c, ce qui est ignoré.** Les mêmes talents que Brise Moule, lus sur la capacité : Garde Amie, Don Floral, Toison Herbue et le poids compris. Les talents qui répondent au contact (Peau Dure) jouent toujours.
+- **7c, Photo-Geyser.** Les deux attaques se comparent avec leurs crans, sans talent ni objet ; à égalité, la capacité reste spéciale (Showdown).
 
 ## Recette
 

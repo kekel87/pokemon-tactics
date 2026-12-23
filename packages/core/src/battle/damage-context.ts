@@ -334,7 +334,7 @@ export function resolveDamageContext(
     },
     postRollMultipliers: [
       caster.helpingHandMultiplier,
-      friendGuardMultiplier(state, attacker, target),
+      friendGuardMultiplier(state, attacker, target, resolvedMove),
       crushesMinimized(resolvedMove, target) ? 2 : 1,
       // Paléosynthèse, Charge Quantique, Fléaux, Général Suprême: one stat change read from the field.
       paradoxBoostMultiplier(state, attacker, target, resolvedMove) *

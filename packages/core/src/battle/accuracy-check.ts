@@ -92,7 +92,7 @@ export function computeEffectiveAccuracy(
       return handler?.suppressesWeatherEffects === true;
     });
     // Brise Moule ignores the defender's breakable weather evasion (Voile Sable, Rideau Neige).
-    const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker);
+    const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker, move);
     if (
       defenderAbility?.weatherEvasionBoost &&
       defenderAbility.weatherEvasionBoost.weather === activeWeather &&
@@ -110,7 +110,7 @@ export function computeEffectiveAccuracy(
     attackerAbility?.onAccuracyModify?.({ self: attacker, target: defender, move }) ?? 1;
   // Brise Moule ignores the defender's breakable evasion modifiers (Pieds Confus, Peau Miracle).
   const abilityEvasionModifier =
-    resolveDefensiveAbility(abilityRegistry, defender, attacker)?.onEvasionModify?.({
+    resolveDefensiveAbility(abilityRegistry, defender, attacker, move)?.onEvasionModify?.({
       self: defender,
       target: attacker,
       move,
