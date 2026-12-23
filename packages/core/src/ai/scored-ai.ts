@@ -103,11 +103,16 @@ export function pickScoredAction(
 }
 
 /** Passing whichever way it faces, the same move wherever it aims, the same step. */
-function isSamePlay(action: Action, usual: Action): boolean {
+export function isSamePlay(action: Action, usual: Action): boolean {
   if (action.kind === ActionKind.UseMove && usual.kind === ActionKind.UseMove) {
     return action.moveId === usual.moveId;
   }
-  return action.kind === ActionKind.EndTurn ? usual.kind === ActionKind.EndTurn : action === usual;
+  if (action.kind === ActionKind.Move && usual.kind === ActionKind.Move) {
+    const end = action.path.at(-1);
+    const usualEnd = usual.path.at(-1);
+    return end?.x === usualEnd?.x && end?.y === usualEnd?.y;
+  }
+  return action.kind === usual.kind;
 }
 
 /**

@@ -2,17 +2,19 @@ import { loadData, typeChart } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { BattleEngine } from "../battle/BattleEngine";
 import { ActionKind } from "../enums/action-kind";
+import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import type { PokemonType } from "../enums/pokemon-type";
 import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
+import type { Action } from "../types/action";
 import type { AiProfile } from "../types/ai-profile";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { createPrng } from "../utils/prng";
 import { EASY_PROFILE, HARD_PROFILE } from "./ai-profiles";
 import { MAX_REPETITION_SIGNAL } from "./repetition-guard";
-import { pickScoredAction } from "./scored-ai";
+import { isSamePlay, pickScoredAction } from "./scored-ai";
 
 function fresh(base: PokemonInstance, overrides: Partial<PokemonInstance>): PokemonInstance {
   return {
@@ -270,5 +272,35 @@ describe("pickScoredAction", () => {
 
     expect(legalActions).toContainEqual(sighted);
     expect(HARD_PROFILE.capabilities.readsDamage).toBe(true);
+  });
+});
+
+describe("isSamePlay", () => {
+  const move = (...path: { x: number; y: number }[]): Action => ({
+    kind: ActionKind.Move,
+    pokemonId: "mon",
+    path,
+  });
+  const use = (moveId: string, x: number): Action => ({
+    kind: ActionKind.UseMove,
+    pokemonId: "mon",
+    moveId,
+    targetPosition: { x, y: 0 },
+  });
+  const pass = (direction: Direction): Action => ({
+    kind: ActionKind.EndTurn,
+    pokemonId: "mon",
+    direction,
+  });
+
+  it.each([
+    ["two ways to the same tile", move({ x: 1, y: 0 }, { x: 1, y: 1 }), move({ x: 1, y: 1 }), true],
+    ["two steps to different tiles", move({ x: 1, y: 0 }), move({ x: 0, y: 1 }), false],
+    ["a move aimed elsewhere", use("ember", 1), use("ember", 2), true],
+    ["two moves", use("ember", 1), use("scratch", 1), false],
+    ["passing either way", pass(Direction.North), pass(Direction.South), true],
+    ["a step and a pass", move({ x: 1, y: 0 }), pass(Direction.North), false],
+  ])("%s", (_label, action, usual, isSame) => {
+    expect(isSamePlay(action, usual)).toBe(isSame);
   });
 });

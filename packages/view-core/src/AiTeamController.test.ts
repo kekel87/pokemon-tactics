@@ -1,14 +1,21 @@
-import { ActionKind, createPrng, EASY_PROFILE, PlayerId } from "@pokemon-tactic/core";
-import { describe, expect, it } from "vitest";
+import {
+  ActionKind,
+  BattleEventType,
+  createPrng,
+  EASY_PROFILE,
+  HARD_PROFILE,
+  PlayerId,
+} from "@pokemon-tactic/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AiTeamController } from "./AiTeamController";
 import { createBattle } from "./BattleSetup";
 
-function buildAiController() {
+function buildAiController(profile = EASY_PROFILE) {
   const battleSetup = createBattle();
   const aiController = new AiTeamController(
     battleSetup.engine,
     PlayerId.Player2,
-    EASY_PROFILE,
+    profile,
     createPrng(42),
     battleSetup.moveDefinitions,
   );
@@ -32,6 +39,8 @@ function skipToAiTurn(engine: ReturnType<typeof createBattle>["engine"]) {
   }
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("AiTeamController", () => {
   it("returns empty events when it is not the AI's turn", () => {
     const { battleSetup, aiController } = buildAiController();
@@ -52,5 +61,25 @@ describe("AiTeamController", () => {
     expect(aiController.isAiTurn()).toBe(true);
     const events = aiController.playTurn();
     expect(events.length).toBeGreaterThan(0);
+  });
+
+  it("gives up a play the engine refuses, and still ends its turn", () => {
+    const { battleSetup, aiController } = buildAiController(HARD_PROFILE);
+    const { engine } = battleSetup;
+    skipToAiTurn(engine);
+    const submit = engine.submitAction.bind(engine);
+    const refusals: string[] = [];
+    vi.spyOn(engine, "submitAction").mockImplementation((playerId, action) => {
+      if (action.kind === ActionKind.EndTurn) {
+        return submit(playerId, action);
+      }
+      refusals.push(action.kind === ActionKind.UseMove ? action.moveId : JSON.stringify(action));
+      return { success: false, events: [] };
+    });
+    const events = aiController.playTurn();
+
+    expect(refusals.length).toBeGreaterThan(0);
+    expect(new Set(refusals).size).toBe(refusals.length);
+    expect(events.map((event) => event.type)).toContain(BattleEventType.TurnEnded);
   });
 });

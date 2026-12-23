@@ -1,9 +1,11 @@
 import {
+  type Action,
   ActionKind,
   type AiProfile,
   type BattleEngine,
   type BattleEvent,
   createRepetitionGuard,
+  isSamePlay,
   type MoveDefinition,
   type PlayerId,
   pickScoredAction,
@@ -58,9 +60,19 @@ export class AiTeamController {
     }
 
     let actionsPlayed = 0;
+    // The engine may refuse a play it listed (a confused Mimique aimed astray): it would be the best
+    // one again, forever.
+    const refused: Action[] = [];
 
     while (actionsPlayed < MAX_ACTIONS_PER_TURN) {
-      const legalActions = this.engine.getLegalActions(this.playerId);
+      const isLastPlay = actionsPlayed === MAX_ACTIONS_PER_TURN - 1;
+      const legalActions = this.engine
+        .getLegalActions(this.playerId)
+        .filter(
+          (action) =>
+            !refused.some((other) => isSamePlay(action, other)) &&
+            (!isLastPlay || action.kind === ActionKind.EndTurn),
+        );
       if (legalActions.length === 0) {
         break;
       }
@@ -81,6 +93,8 @@ export class AiTeamController {
 
       if (result.success) {
         allEvents.push(...result.events);
+      } else {
+        refused.push(action);
       }
 
       if (action.kind === ActionKind.EndTurn) {
