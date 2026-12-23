@@ -3389,17 +3389,17 @@
     "names": {
       "en": "Mind’s Eye",
       "fr": "Œil Révélateur",
-      "es": "Ojo Mental "
+      "es": "Ojo Mental"
     },
     "shortDescription": {
-      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the evasion of its targets, and its Accuracy can't be lowered.",
-      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore l'Esquive de ses cibles et sa Précision ne peut pas baisser.",
-      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora la Evasión de sus objetivos y su Precisión no puede bajar."
+      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the changes to its targets' evasion, and its Accuracy can't be lowered.",
+      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore les changements d'Esquive de ses cibles et sa Précision ne peut pas baisser.",
+      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora los cambios de Evasión de sus objetivos y su Precisión no puede bajar."
     },
     "longDescription": {
-      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the evasion of its targets, and its Accuracy can't be lowered.",
-      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore l'Esquive de ses cibles et sa Précision ne peut pas baisser.",
-      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora la Evasión de sus objetivos y su Precisión no puede bajar."
+      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the changes to its targets' evasion, and its Accuracy can't be lowered.",
+      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore les changements d'Esquive de ses cibles et sa Précision ne peut pas baisser.",
+      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora los cambios de Evasión de sus objetivos y su Precisión no puede bajar."
     },
     "flags": {
       "breakable": true,

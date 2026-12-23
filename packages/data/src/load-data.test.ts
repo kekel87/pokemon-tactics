@@ -1,9 +1,33 @@
 import { TargetingKind } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
+import moveReference from "../reference/moves.json" with { type: "json" };
 import { loadData } from "./load-data";
 import { deepMerge } from "./merge";
+import { getLegalMoves } from "./team/learnset-resolver";
 
 describe("loadData", () => {
+  it("makes sure of every move the reference gives no accuracy", () => {
+    const withoutAccuracy = new Set(
+      moveReference.filter(({ accuracy }) => accuracy === null).map(({ id }) => id),
+    );
+    const { moves } = loadData();
+    const unsure = moves.filter(
+      ({ id, bypassAccuracy }) => withoutAccuracy.has(id) && bypassAccuracy !== true,
+    );
+    expect(unsure.map(({ id }) => id)).toEqual([]);
+  });
+
+  it("offers a move bound to a Pokémon to nobody else", () => {
+    const { moves, pokemon } = loadData();
+    const boundMoves = moves.filter(({ requiresSpecies }) => requiresSpecies !== undefined);
+    const learners = boundMoves.map(({ id }) => [
+      id,
+      pokemon.filter(({ movepool }) => movepool.includes(id)).map((entry) => entry.id),
+    ]);
+    expect(learners).toEqual(boundMoves.map(({ id, requiresSpecies }) => [id, [requiresSpecies]]));
+    expect(getLegalMoves("hoopa").has("hyperspace-fury")).toBe(false);
+  });
+
   it("returns at least 4 pokemon", () => {
     const data = loadData();
     expect(data.pokemon.length).toBeGreaterThanOrEqual(4);
