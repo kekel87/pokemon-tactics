@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { postFieldTerrain } from "../battle/field-terrain-system";
 import { ActionKind } from "../enums/action-kind";
 import { DefensiveKind } from "../enums/defensive-kind";
+import { Direction } from "../enums/direction";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
@@ -11,6 +12,7 @@ import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 
@@ -490,5 +492,67 @@ describe("the AI and Vole-Force", () => {
 
     expect(score("strength-sap", { caster: { currentHp: 50 }, foe })).toBeGreaterThan(0.4);
     expect(score("strength-sap", { foe })).toBe(-1);
+  });
+});
+
+describe("the AI and a foe on its guard", () => {
+  const on = (kind: DefensiveKind, orientation: Direction = Direction.West) => ({
+    activeDefense: { kind, appliedAtAction: 0 },
+    orientation,
+  });
+
+  it.each([HARD_PROFILE, MEDIUM_PROFILE])("only strikes Abri from behind", (profile) => {
+    const play = (orientation: Direction) =>
+      score("tackle", { profile, foe: on(DefensiveKind.Protect, orientation) });
+
+    expect(play(Direction.West)).toBeLessThan(0);
+    expect(play(Direction.North)).toBeLessThan(0);
+    expect(play(Direction.East)).toBe(
+      score("tackle", { profile, foe: { orientation: Direction.East } }),
+    );
+  });
+
+  it("still falls for Abri on Facile", () => {
+    const foe = on(DefensiveKind.Protect);
+
+    expect(score("tackle", { profile: EASY_PROFILE, foe })).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ["Ruse", "feint", DefensiveKind.Protect],
+    ["Charge into Garde Large", "tackle", DefensiveKind.WideGuard],
+    ["Prescience", "future-sight", DefensiveKind.Protect],
+  ])("goes on with %s", (_label, moveId, kind) => {
+    expect(score(moveId, { foe: on(kind) })).toBeGreaterThan(0);
+  });
+
+  it("fears Riposte for a physical hit only", () => {
+    const caster = { currentHp: 5 };
+    const foe = on(DefensiveKind.Counter);
+
+    expect(score("tackle", { caster, foe, ally: {} })).toBeLessThan(0);
+    expect(score("tackle", { caster, foe: { ...foe, currentHp: 1 }, ally: {} })).toBeGreaterThan(0);
+    expect(score("water-gun", { caster, foe, ally: {} })).toBeGreaterThan(0);
+  });
+
+  it("sees no K.O. through Ténacité", () => {
+    expect(score("tackle", { foe: { ...on(DefensiveKind.Endure), currentHp: 5 } })).toBeLessThan(
+      score("tackle", { foe: { currentHp: 5 } }),
+    );
+  });
+
+  it("walks around Abri to strike its back", () => {
+    const { engine, state } = setupMove("tackle", { foe: on(DefensiveKind.Protect) });
+    const go = (destination: Position) =>
+      scoreAction(
+        { kind: ActionKind.Move, pokemonId: "caster", path: [destination] },
+        state,
+        MOVES,
+        engine,
+        HARD_PROFILE,
+      );
+    const beyond = { x: 2 * FOE_TILE.x - CASTER_TILE.x, y: 2 * FOE_TILE.y - CASTER_TILE.y };
+
+    expect(go(beyond)).toBeGreaterThan(go({ x: FOE_TILE.x, y: FOE_TILE.y + 1 }));
   });
 });

@@ -257,7 +257,15 @@ function scoreUseMove(
   const capabilities = profile.capabilities;
   const isSelfTargeting = move.targeting.kind === TargetingKind.Self;
   const isWastedOn = (target: PokemonInstance): boolean =>
-    isKnownToBeWasted(currentPokemon, target, move, engine, capabilities);
+    isKnownToBeWasted(
+      currentPokemon,
+      target,
+      move,
+      engine,
+      capabilities,
+      undefined,
+      action.targetPosition,
+    );
 
   if (capabilities.readsDamage && engine.isBoundToFail(currentPokemon.id, action.moveId)) {
     return -1;
@@ -2573,7 +2581,15 @@ function scoreExplosion(
   const tiles = engine.tilesHitBy(caster.id, action.moveId, action.targetPosition);
   const isAffected = (pokemon: PokemonInstance): boolean =>
     isOnTiles(pokemon.position, tiles) &&
-    !isKnownToBeWasted(caster, pokemon, move, engine, capabilities);
+    !isKnownToBeWasted(
+      caster,
+      pokemon,
+      move,
+      engine,
+      capabilities,
+      undefined,
+      action.targetPosition,
+    );
   const targetsHit = enemies.filter(isAffected);
   const alliesHit = allies.filter(isAffected);
 
@@ -3040,7 +3056,20 @@ function recoilCost(
     engine.suffersLifeOrb(attacker, move) &&
     hits.some(({ target }) => !isBehindClone(target, move));
   const lifeOrb = paysLifeOrb ? LIFE_ORB_RECOIL : 0;
-  const atWorst = contact + lifeOrb + moveRecoilShare(attacker, hits, move, engine, "max");
+  // Riposte et ses pareils ne rendent le coup que si leur porteur tient debout.
+  const reflectedShare = (roll: "likely" | "max") =>
+    sum(
+      hits
+        .filter((hit) => !hit.knocksOut)
+        .map(({ target, estimate }) =>
+          engine.reflectedDamage(attacker, target, move, estimate[roll]),
+        ),
+    ) / attacker.maxHp;
+  const atWorst =
+    contact +
+    reflectedShare("max") +
+    lifeOrb +
+    moveRecoilShare(attacker, hits, move, engine, "max");
   const hitChance = Math.max(...hits.map((hit) => hit.hitChance));
   const missCost = (1 - hitChance) * crashCost(attacker, move, engine);
   // A drain heals before the target strikes back.
@@ -3054,7 +3083,8 @@ function recoilCost(
     return weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost);
   }
   const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");
-  const hitCost = contact * CONTACT_RECOIL_WEIGHT + (chosen + lifeOrb) * MOVE_RECOIL_WEIGHT;
+  const suffered = contact + reflectedShare("likely");
+  const hitCost = suffered * CONTACT_RECOIL_WEIGHT + (chosen + lifeOrb) * MOVE_RECOIL_WEIGHT;
   return weights.killPotential * (hitChance * hitCost + missCost);
 }
 

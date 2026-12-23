@@ -74,7 +74,7 @@ import {
   resolveDamageContext,
 } from "./damage-context";
 import { findDampInTargets } from "./damp-system";
-import { getAttackOrigin } from "./defense-check";
+import { checkDefense, checkWideGuardCover, getAttackOrigin } from "./defense-check";
 import { disposableCopy } from "./disposable-copy";
 import {
   decrementDistortionTimer,
@@ -1109,7 +1109,8 @@ export class BattleEngine {
   /**
    * True if the move is pointless on that target: bounced (Reflet Magik, Miroir Magik), absorbed
    * (Herbivore, Absorbe-Eau…), ignored (Garde Mystik, Anti-Bruit, Télépathe on an ally's move), out
-   * of reach, immune, awake for Dévorêve, or already home for Cyclone.
+   * of reach, immune, awake for Dévorêve, already home for Cyclone, or stopped by Abri
+   * and the like (`aim` is where a blast bursts: the target's own tile unless told otherwise).
    * Without `knowsTargetAbility`, only what anyone can see on the board counts.
    * Read-only, for the AI: the hooks run on a copy, since some of them heal or boost their holder.
    */
@@ -1119,6 +1120,7 @@ export class BattleEngine {
     targetId: string,
     knowsTargetAbility: boolean,
     attackerPosition?: Position,
+    aim?: Position,
   ): boolean {
     const currentAttacker = this.state.pokemon.get(attackerId);
     const target = this.state.pokemon.get(targetId);
@@ -1135,6 +1137,9 @@ export class BattleEngine {
         this.isOutOfReach(attacker, target, move, knowsTargetAbility)) ||
       (move.requiresTargetAsleep === true && isAwake) ||
       (isOffensive && this.isImmuneByType(attacker, target, moveId)) ||
+      (isOffensive &&
+        !this.leavesTargetUntouched(attacker, move) &&
+        this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
       this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
     ) {
       return true;
@@ -1278,6 +1283,30 @@ export class BattleEngine {
         stages: scaled,
       }).blocked
     );
+  }
+
+  /** Abri and the like, or an ally's Garde Large, between this attack and its target. */
+  private isStoppedByDefense(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    aim: Position,
+  ): boolean {
+    const allies = this.state.pokemon.values();
+    const defense =
+      checkWideGuardCover(attacker, target, move, aim, allies, this.grid) ??
+      checkDefense(attacker, target, move, 0, aim);
+    return defense.blocked;
+  }
+
+  /** HP that Riposte, Voile Miroir or Fulmifer would send back for a hit of `damage`. */
+  reflectedDamage(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    damage: number,
+  ): number {
+    return checkDefense(attacker, target, move, damage, target.position).reflectDamage;
   }
 
   /** True if touching a target exposes the attacker to Peau Dure, Casque Brut and the like. */

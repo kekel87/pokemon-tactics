@@ -3,6 +3,7 @@ import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
 import { Category } from "../enums/category";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import type { AiCapabilities } from "../types/ai-capabilities";
@@ -431,6 +432,10 @@ export function survivesLethalHit(
   if (move !== undefined && hasSubstitute(target) && !bypassesSubstitute(move)) {
     return true;
   }
+  // Ténacité se voit sur le plateau et tient tous les coups du tour.
+  if (target.activeDefense?.kind === DefensiveKind.Endure) {
+    return true;
+  }
   // Ceinture Force et Fermeté ne tiennent que depuis des PV pleins : le second coup passe.
   const holdsFromFullHp =
     target.currentHp >= target.maxHp && !(move !== undefined && surelyHitsTwice(move));
@@ -476,13 +481,14 @@ export function isKnownToBeWasted(
   engine: BattleEngine,
   capabilities: AiCapabilities,
   fromPosition?: Position,
+  aim?: Position,
 ): boolean {
   if (!capabilities.readsDamage) {
     return false;
   }
   const knowsAbility =
     target.playerId === attacker.playerId || knownAbilityId(target, capabilities) !== undefined;
-  return engine.isMoveWastedOn(attacker.id, move.id, target.id, knowsAbility, fromPosition);
+  return engine.isMoveWastedOn(attacker.id, move.id, target.id, knowsAbility, fromPosition, aim);
 }
 
 /**
