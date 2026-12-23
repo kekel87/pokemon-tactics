@@ -215,7 +215,9 @@ export function checkDefense(
     case DefensiveKind.SpikyShield:
     case DefensiveKind.KingsShield:
     case DefensiveKind.BanefulBunker:
-    case DefensiveKind.Obstruct: {
+    case DefensiveKind.Obstruct:
+    case DefensiveKind.SilkTrap:
+    case DefensiveKind.BurningBulwark: {
       if (
         move.bypassProtect ||
         (move.category === Category.Status && shieldOf(defense.kind)?.stopsStatusMoves !== true) ||
