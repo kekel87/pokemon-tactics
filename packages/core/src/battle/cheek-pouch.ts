@@ -1,6 +1,6 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import type { BattleEvent } from "../types/battle-event";
-import type { BattleState } from "../types/battle-state";
+import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveAbilityId } from "./effective-ability";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { restoreHp } from "./restore-hp";
@@ -8,12 +8,13 @@ import { restoreHp } from "./restore-hp";
 const CHEEK_POUCH_HEAL_FRACTION = 1 / 3;
 
 /**
- * Bajoues (cheek-pouch): each berry the holder eats also heals 1/3 of its max HP. Berries are eaten
- * from many handlers, so this reads the events of the step just resolved (its own berry consumed, or
- * one fed or thrown to it) and returns the heals to append, once per berry.
+ * Bajoues (cheek-pouch): each berry the holder eats also heals 1/3 of its max HP, on the spot. Berries
+ * are eaten from many handlers, so this reads the events of the step just resolved (its own berry
+ * consumed, or one fed or thrown to it) and returns the heals to append, once per berry. `mons` are
+ * those the step played with, copies included.
  */
 export function cheekPouchHeals(
-  state: BattleState,
+  mons: readonly PokemonInstance[],
   events: readonly BattleEvent[],
   itemRegistry: HeldItemHandlerRegistry | null | undefined,
 ): BattleEvent[] {
@@ -34,7 +35,7 @@ export function cheekPouchHeals(
             itemRegistry?.get(event.itemId)?.isBerry === true
           ? event.pokemonId
           : undefined;
-    const eater = eaterId === undefined ? undefined : state.pokemon.get(eaterId);
+    const eater = eaterId === undefined ? undefined : mons.find((mon) => mon.id === eaterId);
     if (
       eater === undefined ||
       eater.currentHp <= 0 ||

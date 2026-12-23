@@ -390,24 +390,24 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Épine de Fer (Iron Barbs)** (plan 261) | Même effet que Peau Dure (`contactRecoilAbility`). |
 | **Téra-Voltage, TurboBrasier (Teravolt, Turboblaze)** (plan 261) | Même effet que Brise Moule (`isMoldBreakerAbility`). |
 | **Défaitiste (Defeatist)** (plan 261) | À la moitié des PV ou moins, dégâts infligés ×0,5. |
-| **Momie (Mummy)** (plan 261) | Au contact, le talent de l'attaquant devient Momie (`applyAbilityChange`), jusqu'à la fin du combat. |
+| **Momie (Mummy)** (plan 261) | Au contact, le talent de l'attaquant devient Momie (`applyAbilityChange`), jusqu'à la fin du combat. Les pièges et le terrain de sa case ne jouent que s'il était en l'air et retombe (pareil pour tout talent changé). |
 | **Victorieux (Victory Star)** (plan 261) | Précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins (`accuracy-check`). |
 | **Illusion** (plan 261) | Marqueur sans effet : pas de banc auquel emprunter une apparence. |
 | **Chasse-Neige (Slush Rush)** (plan 261) | Vitesse ×2 sous la neige (`weatherSpeedBoost`). |
 | **Mode Transe (Zen Mode)** (plan 261) | Marqueur sans effet tant que la forme Transe n'existe pas. |
 | **Griffe Dure, Méga Blaster, Prognathe (Tough Claws, Mega Launcher, Strong Jaw)** (plan 262) | Contact ×1,3, Pulsation ×1,5, Morsure ×1,5 (drapeaux de capacité). |
-| **Toison Épaisse (Fur Coat)** (plan 262) | Dégâts physiques subis ×0,5. |
+| **Toison Épaisse (Fur Coat)** (plan 262) | Défense ×2, donc aussi contre Choc Psy, pas contre ce qui lit une autre stat (`hits-defense`). |
 | **Peau Gelée (Refrigerate)** (plan 262) | Capacités Normal converties en Glace, puissance ×1,2 (`convertsNormalMovesTo`). |
-| **Magicien (Magician)** (plan 262) | Les mains vides, vole l'objet du Pokémon qu'il blesse (Glu protège). |
-| **Bajoues (Cheek Pouch)** (plan 262) | Chaque baie mangée soigne aussi 1/3 des PV, en fin d'action (`cheek-pouch`). |
+| **Magicien (Magician)** (plan 262) | Les mains vides, vole l'objet d'un Pokémon touché, le plus rapide d'abord, une fois l'attaque finie (`onAfterAttack`) : Casque Brut et baies ont déjà réagi. Glu et Clone protègent. |
+| **Bajoues (Cheek Pouch)** (plan 262) | Chaque baie mangée soigne aussi 1/3 des PV, aussitôt la baie mangée (`cheek-pouch`). |
 | **Aura Féérique, Aura Ténébreuse, Aura Inversée** (plan 262) | Sur tout le terrain : Fée ou Ténèbres ×4/3, ×3/4 avec Aura Inversée (`type-aura-system`). |
 | **Flora-Voile, Gluco-Voile (Flower Veil, Sweet Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : pas de baisse de stat (Plante) ni de sommeil (`veil-system`). |
 | **Déclic Tactique (Stance Change)** (plan 262) | Marqueur sans effet tant que la forme Assaut n'existe pas. |
-| **Ailes Bourrasque (Gale Wings)** (plan 262) | PV au maximum : capacités Vol à temps de charge ×0,75 (`moveCtMultiplierFor`). |
+| **Ailes Bourrasque (Gale Wings)** (plan 262) | PV au maximum : capacités Vol à temps de charge ×0,75 (`moveCtMultiplierFor`), coût figé au lancement. |
 | **Pare-Balles (Bulletproof)** (plan 262) | Immunisé contre les balles et bombes (drapeau `bullet`). |
 | **Poisseux (Gooey)** (plan 262) | Au contact, l'attaquant perd un niveau de Vitesse. |
 | **Peau Féérique (Pixilate)** (plan 262) | Capacités Normal converties en Fée, puissance ×1,2. |
-| **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Anti-Soin, Attraction. |
+| **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Tourmente, Anti-Soin, Attraction. |
 | **Toison Herbue (Grass Pelt)** (plan 262) | Sur une case de Champ Herbu, dégâts physiques subis ÷1,5 (`grass-pelt`). |
 | **Symbiose (Symbiosis)** (plan 262) | Marqueur sans effet. |
 | **Aquabulle, Boule de Poils, Expert Acier (Water Bubble, Fluffy, Steelworker)** (plan 263) | Multiplicateurs de dégâts ; Aquabulle bloque aussi la brûlure. |
@@ -421,10 +421,10 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Hypersommeil, Bouclier-Carcan (Comatose, Shields Down)** (plan 263) | Aucune altération de statut ; pour Bouclier-Carcan, seulement au-dessus de la moitié des PV. |
 | **Batterie (Battery)** (plan 263) | Capacités spéciales des alliés à 2 cases ou moins ×1,3 (`battery-system`). |
 | **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
-| **Fantômasque (Disguise)** (plan 263) | Le premier coup ne coûte que 1/8 des PV max (règle 8G), une fois par combat (`disguiseBroken`). |
+| **Fantômasque (Disguise)** (plan 263) | Le premier coup coûte 1/8 des PV max (règle 8G), PV fixes et Prescience compris, une fois par combat (`disguiseBroken`, `first-hit-shell`). Brise Moule le traverse. |
 | **Banc, Système Alpha, Escampette, Repli Tactique, Filature, Danseuse, Receveur, Corps Coloré** (plan 263) | Marqueurs sans effet (formes, changement de Pokémon, copie, priorité). |
 | **Hydrata-Son (Liquid Voice)** (plan 263) | Les capacités sonores passent en type Eau, puissance inchangée (`convertsSoundMovesTo`). |
-| **Longue Portée (Long Reach)** (plan 263) | Les capacités du porteur ne déclenchent aucune réaction de contact (`movesAvoidContact`). |
+| **Longue Portée (Long Reach)** (plan 263) | Les capacités du porteur perdent leur drapeau contact (`movesAvoidContact`). |
 | **Endurance (Stamina)** (plan 263) | Déf. +1 à chaque coup reçu. |
 | **Prioguérison (Triage)** (plan 263) | La priorité +3 des soins devient un temps de charge ×0,5 (`moveCtMultiplierFor`). |
 | **Prestance Royale (Queenly Majesty)** (plan 263) | Marqueur sans effet (le jeu n'a pas de priorité). |
@@ -437,20 +437,20 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Lame Indomptable, Égide Inflexible (Intrepid Sword, Dauntless Shield)** (plan 264) | Atq. ou Déf. +1 au début du combat. |
 | **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`). |
 | **Cercle d'Énergie (Power Spot)** (plan 264) | Capacités des alliés adjacents ×1,3 (`ally-move-boost`). |
-| **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât, une fois par combat (`iceFaceBroken`) ; pas de reconstitution sous la neige. |
+| **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât, une fois par combat (`iceFaceBroken`, `first-hit-shell`), sauf sous Brise Moule ; pas de reconstitution sous la neige. |
 | **Mûrissement** (plan 316) | Double l'effet des baies mangées : PV rendus, crans gagnés, riposte de Jaboca et Pommo, dégâts divisés par 4 au lieu de 2, 500 CT rendus par la Baie Mepo. Sans effet sur les baies qui n'ont rien à doubler (soin de statut, Lansat, Micle, Chérim). Lu par `berryPotency`. |
 | **Déclic Fringale, Dégobage, Ramasse Ball** (plan 264) | Marqueurs sans effet (formes, Poké Balls). |
 | **Libéro (Libero)** (plan 264) | Comme Protéen : le porteur prend le type de la capacité lancée. |
 | **Écailles Glacées (Ice Scales)** (plan 264) | Dégâts spéciaux subis ×0,5. |
-| **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source. |
+| **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source, dont les protections (Corps Sain, Brume, Talisman Sain) et réactions (Acharné) jouent ; jamais renvoyée deux fois. |
 | **Corps Condamné (Perish Body)** (plan 264) | Un coup de contact pose une aura Requiem de rayon 1 et 3 tours sur le porteur : l'attaquant tombe avec lui s'il ne s'éloigne pas. |
 | **Boost Acier (Steely Spirit)** (plan 264) | Capacités Acier du porteur et de ses alliés à 2 cases ou moins ×1,5 (`ally-move-boost`). |
 | **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse ne donne rien. |
 | **Bois, Urne, Épée et Perles du Fléau (Ruin)** (plan 265) | Atq., Atq. Spé., Déf. ou Déf. Spé. ×0,75 pour tous les autres Pokémon à 2 cases ou moins, alliés compris (`ruin-system`). |
-| **Chaîne Toxique (Toxic Chain)** (plan 265) | Tout coup empoisonne gravement 3 fois sur 10. |
+| **Chaîne Toxique (Toxic Chain)** (plan 265) | Tout coup empoisonne gravement 3 fois sur 10, à travers les protections habituelles des statuts (`inflict-ability-status`, voie commune des statuts posés par un talent). |
 | **Sel Purificateur, Thermodynamique (Purifying Salt, Thermal Exchange)** (plan 265) | Aucune altération et Spectre subi ×0,5 ; jamais brûlé, Atq. +1 touché par du Feu. |
 | **Dépôt Toxique (Toxic Debris)** (plan 265) | Touché par une capacité physique, pose des Pics Toxik sous l'attaquant. |
-| **Nectar Mielleux (Supersweet Syrup)** (plan 265) | Une fois par combat, esquive −1 aux adversaires adjacents, à la première passe d'aura où il y en a. |
+| **Nectar Mielleux (Supersweet Syrup)** (plan 265) | Une fois par combat, esquive −1 aux adversaires adjacents, à la première passe d'aura où il y en a. Un Clone l'arrête, comme Intimidation. |
 | **Turbine Éolienne, Grecharge (Wind Power, Electromorphosis)** (plan 265) | Touché par une capacité de vent, ou par tout coup : volatil Chargé (prochaine capacité Électrik ×2). |
 | **Absorbe-Terre, Bien Cuit, Corps en Or** (plan 265) | Sol absorbé (+1/4 PV) ; Feu sans effet et Déf. +2 ; capacités de statut visant le porteur sans effet. |
 | **Courroupace, Odeur Tenace (Anger Shell, Lingering Aroma)** (plan 265) | Passé sous la moitié des PV : Déf. et Déf. Spé. −1, Atq., Atq. Spé. et Vit. +1 ; contact : l'attaquant prend le talent, comme Momie. |

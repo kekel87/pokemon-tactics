@@ -1,7 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
-import type { EffectContext } from "../effect-handler-registry";
+import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { moveEffectiveness } from "../move-effectiveness";
 
@@ -44,6 +44,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     ];
   }
 
+  markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
     return shellEvents;

@@ -27,6 +27,7 @@ import {
   effectiveCombatStats,
   effectiveHeldItem,
   FieldTerrain,
+  hasSubstitute,
   hitsDefense,
   holdsAbilityShield,
   inflictAbilityStatus,
@@ -38,6 +39,7 @@ import {
   moveHasSecondaryEffect,
   PokemonGender,
   PokemonType,
+  ProtectionReason,
   postEntryHazard,
   postFieldTerrain,
   recycleConsumedItem,
@@ -294,11 +296,21 @@ function blocksStatuses(
       : { blocked: false, events: [] };
 }
 
+/** Intimidation and Nectar Mielleux stop at the Clone standing in front of `target`. */
+function stoppedBySubstitute(target: PokemonInstance, stat: StatName): BattleEvent {
+  return {
+    type: BattleEventType.StatChangeBlocked,
+    pokemonId: target.id,
+    stat,
+    reason: ProtectionReason.Substitute,
+  };
+}
+
 /**
  * One Intimidation hit on `target`, pushing its events; says whether Attack actually moved and
  * which Acharné / Battant boost it woke, both kept on the status so the aura can undo them.
  *
- * Canon order (plan 227): an ability immune to Intimidation itself (Tempo Perso, Attention, Benêt,
+ * Canon order (plan 227): a Clone stops everything, then an ability immune to Intimidation itself (Tempo Perso, Attention, Benêt,
  * Querelleur — via `onStatusBlocked` on the Intimidated status), then the blockers of any
  * opponent stat drop (Corps Sain, Hyper Cutter, Talisman Sain, Brume), then the drop, then
  * Acharné / Battant. A blocked target still receives the status (with `statChangeApplied: false`)
@@ -309,6 +321,10 @@ function intimidateTarget(
   target: PokemonInstance,
   events: BattleEvent[],
 ): Pick<VolatileStatus, "statChangeApplied" | "appliedStages" | "retaliation"> {
+  if (hasSubstitute(target)) {
+    events.push(stoppedBySubstitute(target, StatName.Attack));
+    return { statChangeApplied: false };
+  }
   const immunity = context.abilityRegistry?.getForPokemon(target)?.onStatusBlocked?.({
     self: target,
     status: StatusType.Intimidated,
@@ -331,6 +347,7 @@ function intimidateTarget(
     target,
     targetTypes: resolveBaseTypes(target, context.pokemonTypesMap),
     source: context.self,
+    sourceTypes: resolveBaseTypes(context.self, context.pokemonTypesMap),
     stat: StatName.Attack,
     stages: -1,
   });
@@ -2636,32 +2653,27 @@ const furCoat: AbilityHandler = {
 // Peau Gelée (refrigerate): Normal moves turn Ice-type with ×1.2 power (`resolveEffectiveMove`).
 const refrigerate: AbilityHandler = { id: "refrigerate", convertsNormalMovesTo: PokemonType.Ice };
 
-// Magicien (magician): an empty-handed holder steals the item of the Pokémon its move damages
-// (Glu protects it, like Larcin).
+// Magicien (magician): an empty-handed holder ends its attack with the item of a Pokémon it struck, the
+// fastest first. The item has had its say (Casque Brut, a berry eaten). Glu protects it, like Larcin.
 const magician: AbilityHandler = {
   id: "magician",
-  onAfterDamageDealt: ({ self, target, damageDealt }) => {
-    if (
-      damageDealt <= 0 ||
-      self.currentHp <= 0 ||
-      target.id === self.id ||
-      effectiveAbilityId(target) === "sticky-hold" ||
-      isHeldItemLocked(target.heldItemId, target, self)
-    ) {
-      return [];
-    }
-    const itemId = stealHeldItem(self, target);
-    if (itemId === undefined) {
+  onAfterAttack: ({ self, struck, heldItemAtStart }) => {
+    const victim = struck.find(
+      (target) =>
+        target.id !== self.id &&
+        target.currentHp > 0 &&
+        target.heldItemId !== undefined &&
+        effectiveAbilityId(target) !== "sticky-hold" &&
+        !isHeldItemLocked(target.heldItemId, target, self),
+    );
+    const itemId =
+      victim === undefined || heldItemAtStart ? undefined : stealHeldItem(self, victim);
+    if (victim === undefined || itemId === undefined) {
       return [];
     }
     return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: self.id,
-        abilityId: "magician",
-        targetIds: [target.id],
-      },
-      { type: BattleEventType.ItemStolen, thiefId: self.id, victimId: target.id, itemId },
+      abilityEvent(self, "magician", [victim.id]),
+      { type: BattleEventType.ItemStolen, thiefId: self.id, victimId: victim.id, itemId },
     ];
   },
 };
@@ -2731,6 +2743,7 @@ const gooey: AbilityHandler = {
       target: attacker,
       targetTypes: context.attackerTypes,
       source: self,
+      sourceTypes: context.selfTypes,
       stat: StatName.Speed,
       stages: -1,
     });
@@ -3026,6 +3039,7 @@ const cottonDown: AbilityHandler = {
           target,
           targetTypes: context.typesOf?.(target) ?? [],
           source: self,
+          sourceTypes: context.selfTypes,
           stat: StatName.Speed,
           stages: -1,
         }).events,
@@ -3185,26 +3199,27 @@ const iceScales: AbilityHandler = {
     !context.isAttacker && context.move.category === Category.Special ? 0.5 : 1,
 };
 
-// Armure Miroir (mirror-armor): an opponent's stat drop bounces back onto its source.
+// Armure Miroir (mirror-armor): an opponent's stat drop bounces back onto its source, which its own
+// protections (Corps Sain, Brume…) still cover.
 const mirrorArmor: AbilityHandler = {
   id: "mirror-armor",
-  onStatChangeBlocked: (context) => {
-    const { self, source, stat, stages } = context;
-    if (stages >= 0 || source === null || source.id === self.id) {
+  onStatChangeBlocked: ({ self, source, stat, stages, bounceBack }) => {
+    if (
+      stages >= 0 ||
+      source === null ||
+      source.id === self.id ||
+      bounceBack === undefined ||
+      self.statStages[stat] <= -6
+    ) {
       return { blocked: false, events: [] };
     }
-    const events: BattleEvent[] = [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: self.id,
-        abilityId: "mirror-armor",
-        targetIds: [source.id],
-      },
-    ];
-    if (source.currentHp > 0) {
-      events.push(...applyStatStage(source, stat, stages).events);
-    }
-    return { blocked: true, events };
+    return {
+      blocked: true,
+      events:
+        source.currentHp > 0
+          ? [abilityEvent(self, "mirror-armor", [source.id]), ...bounceBack()]
+          : [],
+    };
   },
 };
 
@@ -3337,6 +3352,10 @@ const supersweetSyrup: AbilityHandler = {
     self.abilityFirstTriggered = true;
     const events: BattleEvent[] = [];
     for (const foe of foes) {
+      if (hasSubstitute(foe)) {
+        events.push(stoppedBySubstitute(foe, StatName.Evasion));
+        continue;
+      }
       events.push(
         ...applyOpponentStatDrop({
           state,
@@ -3345,6 +3364,7 @@ const supersweetSyrup: AbilityHandler = {
           target: foe,
           targetTypes: resolveBaseTypes(foe, context.pokemonTypesMap),
           source: self,
+          sourceTypes: resolveBaseTypes(self, context.pokemonTypesMap),
           stat: StatName.Evasion,
           stages: -1,
         }).events,

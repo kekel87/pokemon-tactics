@@ -296,6 +296,8 @@ export class BattleEngine {
     hasMoved: false,
     hasActed: false,
     lastMoveId: null as string | null,
+    /** CT cost of that move as announced: what it does to its user afterwards does not change it. */
+    lastMoveBaseCost: 0,
     lastTargetIds: [] as string[],
   };
   /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
@@ -1621,6 +1623,7 @@ export class BattleEngine {
         targetTypes: this.effectiveTypesOf(target),
         // Armure Miroir sends the drop back: onto a copy, nothing has been played yet.
         source: disposableCopy(attacker),
+        sourceTypes: this.effectiveTypesOf(attacker),
         stat,
         stages: scaled,
       }).blocked
@@ -3169,6 +3172,8 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
+    this.turnState.lastMoveBaseCost = this.moveCtBaseCost(pokemon, move);
+
     const isFiringCharged = pokemon.chargingMove?.moveId === moveId;
     // Herbe Pouvoir (power-herb): the charge turn is skipped once; the herb is spent below, once the
     // target is validated, so an illegal target does not waste it.
@@ -3248,13 +3253,9 @@ export class BattleEngine {
     if (this.restrictActions && effectiveMove.targeting.kind === TargetingKind.Dash) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
-    // A zone posted by this move (Gravité, Zone Magique) may ground mons on the spot: remember who
-    // was airborne before it lands.
-    const airborneBeforeZone = effectiveMove.effects.some(
-      (effect) => effect.kind === EffectKind.PostFieldGlobal,
-    )
-      ? this.airborneMonIds()
-      : null;
+    // A zone (Gravité, Zone Magique) or a changed talent may ground mons on the spot: remember who was
+    // airborne before the move lands.
+    const airborneBefore = this.airborneMonIds();
 
     const affectedTiles = this.affectedTilesOf(pokemon, effectiveMove, targetPosition);
     if (affectedTiles.length === 0) {
@@ -3650,7 +3651,7 @@ export class BattleEngine {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
 
-    const effectEvents = this.withCheekPouch(
+    const effectEvents =
       // A dash can knock out its own user (wall, fall, hazard) before it reaches anyone.
       dampFizzled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
         ? []
@@ -3672,8 +3673,7 @@ export class BattleEngine {
             statusRules: this.statusRules,
             abilityRegistry: this.abilityRegistry ?? undefined,
             itemRegistry: this.itemRegistry ?? undefined,
-          }),
-    );
+          });
 
     // Écho (echoed-voice): the damage above was worked out at this very step.
     if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
@@ -3738,8 +3738,8 @@ export class BattleEngine {
     // Gravité / Zone Magique: the instant the zone is posted, mons it grounds are grounded NOW — apply
     // their tile's entry-hazards + terrain immediately (a flyer over lava melts at once instead of
     // escaping on its next turn). Only mons that were airborne (and are now grounded) are re-evaluated.
-    if (airborneBeforeZone !== null) {
-      this.applyZoneGroundingOnCast(airborneBeforeZone, events);
+    if (effectiveMove.effects.some((effect) => effect.kind === EffectKind.PostFieldGlobal)) {
+      this.applyZoneGroundingOnCast(airborneBefore, events);
       if (this.battleOver && !this.selfKoPending) {
         return { success: true, events };
       }
@@ -3765,11 +3765,12 @@ export class BattleEngine {
 
     // Ability manip (plan 153): suppressing/replacing/swapping away Lévitation grounds a floating mon
     // NOW (mirror of Anti-Air above) — a de-levitated mon standing over lava/deep water drowns/burns
-    // this instant instead of escaping until its next terrain tick.
-    const abilityChangedIds: string[] = [];
+    // this instant instead of escaping until its next terrain tick. A mon already on the ground is left
+    // alone, whatever its talent becomes.
+    const abilityChangedIds = new Set<string>();
     for (const event of events) {
-      if (event.type === BattleEventType.AbilityChanged) {
-        abilityChangedIds.push(event.pokemonId);
+      if (event.type === BattleEventType.AbilityChanged && airborneBefore.has(event.pokemonId)) {
+        abilityChangedIds.add(event.pokemonId);
       }
     }
     for (const changedId of abilityChangedIds) {
@@ -5362,7 +5363,10 @@ export class BattleEngine {
 
   /** Bajoues (cheek-pouch): the berries eaten in these events also heal their eater, told right after. */
   private withCheekPouch(events: BattleEvent[]): BattleEvent[] {
-    return [...events, ...cheekPouchHeals(this.state, events, this.itemRegistry)];
+    return [
+      ...events,
+      ...cheekPouchHeals([...this.state.pokemon.values()], events, this.itemRegistry),
+    ];
   }
 
   private missedMoveItemReaction(pokemon: PokemonInstance): BattleEvent[] {
@@ -5718,21 +5722,24 @@ export class BattleEngine {
   ): { base: number; pressureBonus: number; total: number } {
     const move = this.moveRegistry.get(moveId);
     if (!move) {
-      // Same fallback as the retrospective path below: one unknown-move behaviour, not two.
       return { base: CT_START, pressureBonus: 0, total: CT_START };
     }
     const base = this.moveCtBaseCost(this.state.pokemon.get(this.state.activePokemonId), move);
-    const pressureBonus =
-      targetIds.length === 0
-        ? 0
-        : computePressureBonus(
-            this.state.activePokemonId,
-            move,
-            targetIds,
-            this.state,
-            this.abilityRegistry,
-          );
+    const pressureBonus = this.pressureBonusOf(move, targetIds);
     return { base, pressureBonus, total: base + pressureBonus };
+  }
+
+  /** Pression (pressure): what the targets add to the cost of the active mon's move. */
+  private pressureBonusOf(move: MoveDefinition, targetIds: readonly string[]): number {
+    return targetIds.length === 0
+      ? 0
+      : computePressureBonus(
+          this.state.activePokemonId,
+          move,
+          targetIds,
+          this.state,
+          this.abilityRegistry,
+        );
   }
 
   /**
@@ -5759,8 +5766,11 @@ export class BattleEngine {
     if (!this.turnState.hasActed || !this.turnState.lastMoveId) {
       return 0;
     }
-    // Delegates so the prospective preview and this retrospective billing share one calculation.
-    return this.previewMoveCtCost(this.turnState.lastMoveId, this.turnState.lastTargetIds).total;
+    const move = this.moveRegistry.get(this.turnState.lastMoveId);
+    return (
+      this.turnState.lastMoveBaseCost +
+      (move === undefined ? 0 : this.pressureBonusOf(move, this.turnState.lastTargetIds))
+    );
   }
 
   private syncCtSnapshot(): void {
@@ -5893,6 +5903,7 @@ export class BattleEngine {
         hasMoved: false,
         hasActed: false,
         lastMoveId: null,
+        lastMoveBaseCost: 0,
         lastTargetIds: [],
       };
       this.preMoveSnapshot = null;
@@ -6146,7 +6157,7 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     });
-    for (const event of this.withCheekPouch(borrowed)) {
+    for (const event of borrowed) {
       this.emit(event);
       events.push(event);
       if (event.type === BattleEventType.PokemonKo) {

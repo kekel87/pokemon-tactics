@@ -18,6 +18,7 @@ import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
 import { applyChargeReaction } from "../charge-reaction";
+import { cheekPouchHeals } from "../cheek-pouch";
 import { effectConditionHolds } from "../condition-eval";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { type DamageContext, resolveDamageContext } from "../damage-context";
@@ -31,7 +32,7 @@ import { disposableCopy } from "../disposable-copy";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
 import { eatBerryFromHit } from "../eat-berry-from-hit";
-import type { EffectContext } from "../effect-handler-registry";
+import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
@@ -103,6 +104,12 @@ export function spikyShieldRecoil(
     return [];
   }
   return inflictRecoil(attacker, Math.max(1, Math.floor(attacker.maxHp / SPIKY_SHIELD_FRACTION)));
+}
+
+/** Bajoues heals the moment the berry is eaten, in the middle of the attack. */
+function withCheekPouch(context: EffectContext, events: BattleEvent[]): BattleEvent[] {
+  const fighters = [context.attacker, ...context.targets];
+  return [...events, ...cheekPouchHeals(fighters, events, context.itemRegistry)];
 }
 
 /** What a target is struck with, as the board stood when the move began. */
@@ -376,6 +383,7 @@ function dealSingleHit(
   }
 
   if (hasLanded) {
+    markStruck(context.shared, target);
     target.timesHit = (target.timesHit ?? 0) + 1;
     // Reactive-charge family (plan 150): a charging Mitra-Poing / Bec-Canon / Carapiège that is
     // struck during its wait window reacts here (interrupt focus / burn contact attacker / arm the
@@ -467,13 +475,13 @@ function dealSingleHit(
   }
 
   events.push(...drainFromHit(context, target, damageDealt));
-  const heldBeforeTheft = target.heldItemId;
+  const heldBeforeHit = target.heldItemId;
   // A resist berry that softened this hit is already eaten by its holder: nothing left to steal.
   const berryAlreadyEaten =
     targetItem?.softensHit?.(context.move.type, isSuperEffective) === true &&
     damageContext.fieldGlobal.defenderBerriesSuppressed !== true;
   if (!berryAlreadyEaten) {
-    events.push(...eatBerryFromHit(context, target));
+    events.push(...withCheekPouch(context, eatBerryFromHit(context, target)));
   }
 
   // Frénésie (rage): Attack +1 on every hit taken.
@@ -570,8 +578,8 @@ function dealSingleHit(
     events.push(...abilityEvents);
   }
 
-  // An item the attacker just ate (Picore) or stole (Magicien) neither heals nor strikes back.
-  const reactingItem = target.heldItemId === heldBeforeTheft ? targetItem : undefined;
+  // A berry the attacker just ate (Picore) neither heals nor strikes back.
+  const reactingItem = target.heldItemId === heldBeforeHit ? targetItem : undefined;
 
   // Tension (unnerve): a living enemy with Tension keeps the target from eating its berry.
   const berrySuppressed =
@@ -594,7 +602,7 @@ function dealSingleHit(
       attackerIgnoresIndirectDamage,
       isOnMistyTerrain: isOnFieldTerrain(context.state, target, defenderTypes, FieldTerrain.Misty),
     });
-    events.push(...result.events);
+    events.push(...withCheekPouch(context, result.events));
     if (result.consumeItem) {
       consumeHeldItem(target, { isBerry: reactingItem.isBerry });
     }
