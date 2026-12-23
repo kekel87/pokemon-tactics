@@ -37,6 +37,7 @@ export function handlePostSubstitute(context: EffectContext): BattleEvent[] {
       type: BattleEventType.SubstitutePosted,
       pokemonId: caster.id,
       hp: cost,
+      hpLost: cost,
     },
   ];
 }

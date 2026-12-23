@@ -422,6 +422,8 @@ export type BattleEvent =
       type: typeof BattleEventType.SubstitutePosted;
       pokemonId: string;
       hp: number;
+      /** What the holder paid for it: nothing for the ally Queulonage shelters. */
+      hpLost: number;
     }
   | {
       type: typeof BattleEventType.SubstituteDamaged;

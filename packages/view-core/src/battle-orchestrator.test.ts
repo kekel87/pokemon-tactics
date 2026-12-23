@@ -1741,6 +1741,38 @@ describe("BattleOrchestrator — le coup tombe au bon moment (plan 233)", () => 
     vi.useRealTimers();
   });
 
+  it("springs a trap crossed twice in one turn once per crossing", async () => {
+    const trapped = { x: 4, y: 3 };
+    const step: BattleEvent = {
+      type: BattleEventType.PokemonMoved,
+      pokemonId: TARGET_ID,
+      path: [trapped],
+    };
+    const trap = (damage: number): BattleEvent => ({
+      type: BattleEventType.EntryHazardTriggered,
+      pokemonId: TARGET_ID,
+      kind: EntryHazardKind.Spikes,
+      tile: trapped,
+      damage,
+    });
+    const flashes: string[] = [];
+    stageEvents([step, trap(1), step, trap(2)], {
+      board: {
+        moveAlongPath: (_id, path, options) => {
+          flashes.push("step");
+          for (const tile of path) {
+            options.onTileReached?.(tile);
+          }
+          return Promise.resolve();
+        },
+        flashDamage: () => flashes.push("trap"),
+      },
+    });
+    await vi.advanceTimersByTimeAsync(3000);
+
+    expect(flashes).toEqual(["step", "trap", "step", "trap"]);
+  });
+
   it("shows a trap sprung without a step", async () => {
     const { log } = stageEvents([
       {

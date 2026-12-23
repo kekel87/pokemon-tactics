@@ -2355,21 +2355,10 @@ export class BattleOrchestrator {
     }
 
     // Entry hazards (plan 131): the engine resolves every trapped tile up front, but the player
-    // should see each tick AS the sprite steps onto that tile. Collect the triggers per mover so
-    // the PokemonMoved handler can replay them through moveAlongPath's per-tile callback, and skip
-    // those in the main loop. A trigger without a step (Anti-Air, Interversion…) plays there.
-    const hazardTriggersByMover = new Map<string, BattleEvent[]>();
+    // should see each tick AS the sprite steps onto that tile: the
+    // PokemonMoved handler replays them through moveAlongPath's per-tile callback, and the main loop
+    // skips those. A trigger without a step (Anti-Air, Interversion…) plays there.
     const hazardsTold = new Set<BattleEvent>();
-    for (const event of events) {
-      if (
-        event.type === BattleEventType.EntryHazardTriggered ||
-        event.type === BattleEventType.EntryHazardAbsorbed
-      ) {
-        const list = hazardTriggersByMover.get(event.pokemonId) ?? [];
-        list.push(event);
-        hazardTriggersByMover.set(event.pokemonId, list);
-      }
-    }
 
     let attack: AttackStaging | null = null;
     // One stat effect per Pokémon and direction per batch: a move raising two stats reads as one rise.
@@ -2472,7 +2461,7 @@ export class BattleOrchestrator {
           isGhost: moverTypes.includes(PokemonType.Ghost),
           onTileReached: this.entryHazardTickFor(
             event.pokemonId,
-            hazardTriggersByMover,
+            events.slice(index + 1),
             hazardsTold,
           ),
           // A dash runs on its attack swing, set off at the swing's impact (playtest 2026-10-07). The
@@ -3014,6 +3003,17 @@ export class BattleOrchestrator {
       const pokemon = this.state.pokemon.get(id);
       if (pokemon && !statuses.has(id)) {
         this.showStatus(pokemon);
+      } else if (
+        event.type !== BattleEventType.StatusRemoved &&
+        "status" in event &&
+        event.status !== undefined
+      ) {
+        // Cured or fallen since: the engine no longer holds this ailment.
+        if (isMajorStatus(event.status)) {
+          this.board.updateStatus(id, event.status);
+        } else if (event.status === StatusType.Confused) {
+          this.board.setConfusionWobble(id, true);
+        }
       }
     }
   }
@@ -3037,6 +3037,7 @@ export class BattleOrchestrator {
       const hp = upcoming.length > 0 ? (this.shownHp.get(id) ?? currentHp) : currentHp;
       this.shownHp.set(id, hp);
       if (hp <= 0 && (this.faintsPlayed.has(id) || !pending.faints.has(id))) {
+        this.board.setSemiInvulnerable(id, null);
         this.board.setKnockedOut(id, true);
         continue;
       }
@@ -3045,6 +3046,8 @@ export class BattleOrchestrator {
       this.board.setKnockedOut(id, false);
       if (!pending.tiles.has(id)) {
         this.board.moveTo(id, pokemon.position);
+      }
+      if (!pending.poses.has(id)) {
         this.board.setSemiInvulnerable(id, semiInvulnerableDisplay(pokemon.semiInvulnerableState));
       }
       if (!pending.facings.has(id)) {
@@ -3070,16 +3073,30 @@ export class BattleOrchestrator {
   /**
    * Build a per-tile callback that replays a mover's entry-hazard triggers (plan 131) as the sprite
    * steps onto each trapped tile: the floating text/log fires there, and damage drains the HP bar
-   * tick-by-tick (reconstructed from the already-final HP + total hazard damage). Returns undefined
+   * tick by tick. Returns undefined
    * when this mover hit no hazards.
    */
   private entryHazardTickFor(
     pokemonId: string,
-    triggersByMover: Map<string, BattleEvent[]>,
+    upcoming: readonly BattleEvent[],
     told: Set<BattleEvent>,
   ): ((tile: Position) => void) | undefined {
-    const triggers = triggersByMover.get(pokemonId);
-    if (!triggers || triggers.length === 0) {
+    // Those of this very step: the AI may cross the same trap twice in one turn.
+    const nextStep = upcoming.findIndex(
+      (event) =>
+        (event.type === BattleEventType.PokemonMoved ||
+          event.type === BattleEventType.PokemonDashed) &&
+        event.pokemonId === pokemonId,
+    );
+    const triggers = upcoming
+      .slice(0, nextStep === -1 ? undefined : nextStep)
+      .filter(
+        (event) =>
+          (event.type === BattleEventType.EntryHazardTriggered ||
+            event.type === BattleEventType.EntryHazardAbsorbed) &&
+          event.pokemonId === pokemonId,
+      );
+    if (triggers.length === 0) {
       return undefined;
     }
     const queueByTile = new Map<string, BattleEvent[]>();

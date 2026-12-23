@@ -41,6 +41,21 @@ describe("hpShownAfter", () => {
       ],
     ],
     [
+      "charges a substitute to the one who pays for it",
+      { type: BattleEventType.SubstitutePosted, pokemonId: "caster", hp: 15, hpLost: 15 },
+      [["caster", 35]],
+    ],
+    [
+      "gives an ally its substitute for free",
+      { type: BattleEventType.SubstitutePosted, pokemonId: "ally", hp: 15, hpLost: 0 },
+      [["ally", 50]],
+    ],
+    [
+      "counts Tout ou Rien once, with its blow",
+      { type: BattleEventType.FinalGambitApplied, attackerId: "a", targetId: "b", damage: 20 },
+      [],
+    ],
+    [
       "empties the bar of a fallen mon",
       { type: BattleEventType.PokemonKo, pokemonId: "foe", countdownStart: 0 },
       [["foe", 0]],
@@ -62,7 +77,19 @@ describe("pendingDisplay", () => {
 
     expect([...pending.tiles]).toEqual(["walker"]);
     expect([...pending.facings]).toEqual(["walker"]);
-    expect([...pending.statuses]).toEqual(["burned"]);
+    expect([...pending.statuses]).toEqual(["burned", "fallen"]);
     expect([...pending.faints]).toEqual(["fallen"]);
+  });
+
+  it("holds a take-off, a landing and a turned head until they are told", () => {
+    const pending = pendingDisplay([
+      { type: BattleEventType.MoveCharging, pokemonId: "flyer", moveId: "fly" },
+      { type: BattleEventType.SmackedDown, targetId: "grounded" },
+      { type: BattleEventType.DrewAttention, casterId: "lure", affectedIds: ["lured"] },
+      { type: BattleEventType.TurnEnded, pokemonId: "ended" },
+    ]);
+
+    expect([...pending.poses]).toEqual(["flyer", "grounded"]);
+    expect([...pending.facings]).toEqual(["lured", "ended"]);
   });
 });

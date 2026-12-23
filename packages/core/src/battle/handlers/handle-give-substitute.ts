@@ -45,6 +45,11 @@ export function handleGiveSubstitute(context: EffectContext): BattleEvent[] {
       effectiveness: 1,
       recoil: true,
     },
-    { type: BattleEventType.SubstitutePosted, pokemonId: ally.id, hp: ally.substituteHp },
+    {
+      type: BattleEventType.SubstitutePosted,
+      pokemonId: ally.id,
+      hp: ally.substituteHp,
+      hpLost: 0,
+    },
   ];
 }

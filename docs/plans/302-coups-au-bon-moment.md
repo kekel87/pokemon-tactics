@@ -10,8 +10,10 @@ Statut : codé, recette à faire. Branche `coups-au-bon-moment`, partie de `peti
 - En fin de tour, les PV baissent au moment des dégâts (poison, terrain), pas à l'annonce du statut.
 - Au tour de l'IA, l'icône d'un statut, la barre d'un soin et la case du lanceur changent à leur moment, pas d'un bloc.
 - Un piège déclenché sans déplacement (Anti-Air, Interversion) montre ses dégâts.
-- Une IA ne reste plus bloquée à avancer puis annuler son déplacement sans fin. Ce blocage figeait le combat ; il est
-  aussi dans la version publiée.
+- Une IA ne reste plus bloquée à avancer puis annuler son déplacement sans fin. Ce blocage figeait le combat ; il
+  venait d'`ia-marais`, pas de `main`.
+- Une IA à qui le jeu refuse une action ne la retente pas, et finit toujours son tour. Dans `main`, une IA confuse qui
+  joue Mimique peut encore se bloquer ainsi (1 combat simulé sur 299 en Difficile).
 - Une ruée touche de nouveau un Pokémon volant posé sur un obstacle au ras du sol (régression du plan 301).
 
 ## Comment
@@ -26,13 +28,14 @@ Statut : codé, recette à faire. Branche `coups-au-bon-moment`, partie de `peti
 
 - `random-clicks.integration.test.ts` : des combats entiers joués par des clics au hasard sur le vrai moteur, à 2 et 3
   camps, contre un second joueur ou l'IA. Aucun clic refusé, aperçu égal aux cases touchées, chaque PV, statut, chute et
-  case montré ni avant ni après son événement, aucun événement oublié.
+  case montré ni avant ni après son événement, aucun événement oublié ni répété. La moitié des combats force les capacités
+  les plus délicates à montrer (Tout ou Rien, Queulonage, Vol, Tunnel, Anti-Air, Picots…).
+- IA contre IA : 6 combats figés sur 150 en Moyenne avant, 0 sur 449 après.
 - Les montants des événements redonnent les PV du moteur sur 47 791 actions, hors K.O. et partage de PV, traités à part.
 
 ## Laissé de côté
 
 - L'aperçu des ruées n'est pas comparé (il montre le trajet, pas seulement la case frappée).
 - Un type Spectre s'arrête devant un obstacle en ruée, alors qu'il le traverse en marchant.
-- Rares : un corps K.O. affiché sur une autre case que la sienne (Tunnel ou Rebond, puis Lien du Destin) ; un Pokémon
-  sous terre mis K.O. par Requiem.
+- Rares : un corps K.O. affiché sur une autre case que la sienne (Tunnel ou Rebond, puis Lien du Destin).
 - La caméra, les sons et les vraies durées ne sont pas couverts : à juger à l'œil.

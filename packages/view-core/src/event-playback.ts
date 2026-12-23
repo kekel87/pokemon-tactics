@@ -36,10 +36,9 @@ export function hpShownAfter(
     case BattleEventType.BellyDrumUsed:
       return [change(event.pokemonId, -event.hpLost)];
     case BattleEventType.SubstitutePosted:
-      return [change(event.pokemonId, -event.hp)];
+      return [change(event.pokemonId, -event.hpLost)];
     case BattleEventType.EndeavorApplied:
     case BattleEventType.SuperFangApplied:
-    case BattleEventType.FinalGambitApplied:
       return [change(event.targetId, -event.damage)];
     case BattleEventType.FutureSightStruck:
       return event.hits.map((hit) => change(hit.pokemonId, -hit.damage));
@@ -57,10 +56,11 @@ export function hpShownAfter(
   }
 }
 
-/** The mons whose tile, facing, status or fall a coming event has yet to show. */
+/** The mons whose tile, facing, pose (in the air, underground), status or fall is yet to be told. */
 export interface PendingDisplay {
   tiles: ReadonlySet<string>;
   facings: ReadonlySet<string>;
+  poses: ReadonlySet<string>;
   statuses: ReadonlySet<string>;
   faints: ReadonlySet<string>;
 }
@@ -68,6 +68,7 @@ export interface PendingDisplay {
 export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay {
   const tiles = new Set<string>();
   const facings = new Set<string>();
+  const poses = new Set<string>();
   const statuses = new Set<string>();
   const faints = new Set<string>();
   for (const event of upcoming) {
@@ -81,15 +82,32 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
       case BattleEventType.MoveCancelled:
         tiles.add(event.pokemonId);
         facings.add(event.pokemonId);
+        poses.add(event.pokemonId);
         break;
       case BattleEventType.AlliesSwapped:
         tiles.add(event.casterId).add(event.allyId);
         break;
       case BattleEventType.MoveStarted:
         facings.add(event.attackerId);
+        poses.add(event.attackerId);
+        break;
+      case BattleEventType.DrewAttention:
+        for (const id of event.affectedIds) {
+          facings.add(id);
+        }
+        break;
+      case BattleEventType.TurnEnded:
+        facings.add(event.pokemonId);
+        break;
+      case BattleEventType.MoveCharging:
+        poses.add(event.pokemonId);
+        break;
+      case BattleEventType.SmackedDown:
+        poses.add(event.targetId);
         break;
       case BattleEventType.StatusApplied:
       case BattleEventType.StatusRemoved:
+      case BattleEventType.BeakBlastBurn:
         statuses.add(event.targetId);
         break;
       case BattleEventType.TerrainStatusApplied:
@@ -101,6 +119,11 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
         }
         break;
       case BattleEventType.PokemonKo:
+        // The engine wipes the ailments of a fallen mon.
+        statuses.add(event.pokemonId);
+        poses.add(event.pokemonId);
+        faints.add(event.pokemonId);
+        break;
       case BattleEventType.PokemonEliminated:
         faints.add(event.pokemonId);
         break;
@@ -108,5 +131,5 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
         break;
     }
   }
-  return { tiles, facings, statuses, faints };
+  return { tiles, facings, poses, statuses, faints };
 }

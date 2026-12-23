@@ -25,6 +25,24 @@ import {
 
 /** Whole battles played by a hand that clicks at random on the real screen logic and the real engine. */
 const SEEDS = Array.from({ length: 12 }, (_, index) => index + 1);
+/** Moves whose events are the hardest to show in order: half of the battles give one to each mon. */
+const SIGNATURE_MOVES = [
+  "final-gambit",
+  "shed-tail",
+  "substitute",
+  "fly",
+  "dig",
+  "smack-down",
+  "thunder",
+  "confuse-ray",
+  "flare-blitz",
+  "aqua-jet",
+  "spikes",
+  "stealth-rock",
+  "beak-blast",
+  "follow-me",
+  "mirror-move",
+];
 const MAX_GESTURES = 250;
 const DIRECTIONS = Object.values(Direction);
 
@@ -43,16 +61,22 @@ function silent<T extends object>(methods: Partial<T>): T {
 
 /** What each event brings to the screen, and the mon it brings it to. */
 const TELLS: Record<string, RegExp> = {
-  HP: /damage|hazard_triggered|dealt|collision|restored|healed|revived|struck|endeavor|super_fang|gambit|pain_split|cursed|belly_drum|substitute_posted|_ko$/,
+  HP: /damage|hazard_triggered|dealt|collision|restored|healed|revived|struck|endeavor|super_fang|pain_split|cursed|belly_drum|substitute_posted|_ko$/,
   tile: /moved|dashed|knockback_applied|slide_applied|teleported|retreat|swapped|move_cancelled/,
-  pose: /_ko$|eliminated|revived/,
-  status: /status_applied|status_removed|hazard_triggered/,
+  fall: /_ko$|eliminated|revived/,
+  status: /status_applied|status_removed|hazard_triggered|burn$|_ko$/,
+  confusion: /status_applied|status_removed|_ko$/,
+  pose: /move_charging|smacked_down|teleported|move_cancelled|move_started|_ko$/,
 };
 const names = (event: BattleEvent, id: string): boolean =>
   JSON.stringify(event).includes(`"${id}"`);
 
 function setUp(seed: number, camps: 2 | 3) {
-  const { engine, state, moveRegistry } = buildRandomBattle(seed, [], camps);
+  const { engine, state, moveRegistry } = buildRandomBattle(
+    seed,
+    seed % 4 < 2 ? SIGNATURE_MOVES : [],
+    camps,
+  );
   const told = new Set<BattleEvent>();
   const faults: string[] = [];
   const shown = new Map<string, string | number | null>();
@@ -66,6 +90,12 @@ function setUp(seed: number, camps: 2 | 3) {
   let batch: readonly BattleEvent[] = [];
   let owed: { event: BattleEvent; what: string; id: string } | null = null;
 
+  /** Is the last event told one that moves the HP of this mon? */
+  const isJustTold = (id: string): boolean => {
+    const last = [...told].at(-1);
+    return last !== undefined && TELLS.HP?.test(last.type) === true && names(last, id);
+  };
+
   /** A change on screen comes with the event that tells it: neither before it, nor after the next. */
   const show = (what: string, id: string, value: string | number | null): void => {
     const before = shown.get(`${what} ${id}`);
@@ -74,6 +104,9 @@ function setUp(seed: number, camps: 2 | 3) {
       owed = null;
     }
     const causes = batch.filter((event) => TELLS[what]?.test(event.type) && names(event, id));
+    if (before !== undefined && before !== value && what === "HP" && !isJustTold(id)) {
+      faults.push(`HP of ${id} from ${before} to ${value} out of the blue`);
+    }
     if (before !== undefined && before !== value && causes.length > 0) {
       if (!causes.some((event) => told.has(event))) {
         faults.push(
@@ -87,6 +120,9 @@ function setUp(seed: number, camps: 2 | 3) {
       faults.push(`${owed.what} of ${owed.id} still not shown after ${owed.event.type}`);
       owed = null;
     }
+    if (told.has(event)) {
+      faults.push(`${event.type} told twice`);
+    }
     told.add(event);
     const isAlive = (id: string): boolean => shown.get(`HP ${id}`) !== 0;
     if (
@@ -96,7 +132,8 @@ function setUp(seed: number, camps: 2 | 3) {
     ) {
       const isBlow = event.type === BattleEventType.DamageDealt;
       const isRetold = batch.some(
-        (other) => !told.has(other) && /status/.test(other.type) && names(other, event.targetId),
+        (other) =>
+          !told.has(other) && /status|_ko$/.test(other.type) && names(other, event.targetId),
       );
       if (isAlive(event.targetId) && (isBlow ? event.amount > 0 : !isRetold)) {
         owed = { event, what: isBlow ? "HP" : "status", id: event.targetId };
@@ -121,7 +158,9 @@ function setUp(seed: number, camps: 2 | 3) {
     impactShake: () => Promise.resolve(),
     updateHp: (id, currentHp) => show("HP", id, currentHp),
     updateStatus: (id, status) => show("status", id, status),
-    setKnockedOut: (id, isDown) => show("pose", id, isDown ? "down" : "up"),
+    setConfusionWobble: (id, isConfused) => show("confusion", id, Number(isConfused)),
+    setSemiInvulnerable: (id, pose) => show("pose", id, pose),
+    setKnockedOut: (id, isDown) => show("fall", id, isDown ? "down" : "up"),
     koAnimationDurationMs: () => 0,
     hurtAnimationDurationMs: () => 0,
     playAttack: () => SETTLED_MOVE_EFFECT,
@@ -202,6 +241,8 @@ function setUp(seed: number, camps: 2 | 3) {
     picker: () => picker,
     preview: () => preview,
     played: () => played,
+    /** Mimique first picks the mon to copy, then aims the copied move. */
+    isAimedOnce: (moveId: string) => moveRegistry.get(moveId)?.callMove === undefined,
     untold: () => batch.filter((event) => !told.has(event)).map(({ type }) => type),
   };
 }
@@ -254,6 +295,7 @@ describe("a battle clicked at random", () => {
           const isConfused = active.volatileStatuses.some(({ type }) => type === "confused");
           const isShownWhole =
             move !== null &&
+            screen.isAimedOnce(aim.moveId) &&
             move.targeting.kind !== TargetingKind.Self &&
             move.targeting.kind !== TargetingKind.Dash &&
             !isConfused &&
