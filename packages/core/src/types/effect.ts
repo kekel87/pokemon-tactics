@@ -246,6 +246,8 @@ export type Effect =
   | { kind: typeof EffectKind.ReduceWeight; kilograms: number }
   | { kind: typeof EffectKind.SwapOwnAttackDefense }
   | { kind: typeof EffectKind.EatOwnBerry }
+  | { kind: typeof EffectKind.EverybodyEatsBerry }
+  | { kind: typeof EffectKind.SwapAuras }
   | { kind: typeof EffectKind.BreakProtection }
   /** Teammates of the target within `radius` lose `fraction` of their max HP (Rebondifeu). */
   | { kind: typeof EffectKind.SplashDamage; fraction: number; radius: number }

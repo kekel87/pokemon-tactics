@@ -111,6 +111,7 @@ import {
   isInDistortionZone,
 } from "./distortion-system";
 import { nextEchoStreak, resolveDynamicPower } from "./dynamic-power-system";
+import { eatHeldBerry } from "./eat-held-berry";
 import { processEffects } from "./effect-processor";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveBaseSpeed } from "./effective-base-speed";
@@ -1721,6 +1722,29 @@ export class BattleEngine {
         "shield-dust" ||
       effectiveHeldItem(this.state, target, this.itemRegistry)?.suppressesIncomingSecondary === true
     );
+  }
+
+  /**
+   * What eating its berry right now would do for that mon (Thérémonie): the share of its HP it gets
+   * back, and whether it changes anything else. Null without a berry. Read-only, for the AI.
+   */
+  previewOwnBerry(pokemonId: string): { hpShare: number; hasPerk: boolean } | null {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const berry =
+      pokemon?.heldItemId === undefined ? undefined : this.itemRegistry?.get(pokemon.heldItemId);
+    if (pokemon === undefined || berry?.isBerry !== true) {
+      return null;
+    }
+    const eater = disposableCopy(pokemon);
+    const types = this.effectiveTypesOf(pokemon);
+    const events = eatHeldBerry(this.state, eater, types, berry);
+    return {
+      hpShare: (eater.currentHp - pokemon.currentHp) / pokemon.maxHp,
+      hasPerk: events.some(
+        ({ type }) =>
+          type === BattleEventType.StatChanged || type === BattleEventType.StatusRemoved,
+      ),
+    };
   }
 
   /** True if `move` can lower this stat of the target: the dry run of `handleStatChange`. */

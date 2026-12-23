@@ -205,6 +205,10 @@ export const EffectKind = {
   SwapOwnAttackDefense: "swap_own_attack_defense",
   /** Garde-à-Joues (stuff-cheeks): the user eats its own berry. */
   EatOwnBerry: "eat_own_berry",
+  /** Thérémonie (teatime): the user and everybody it reaches eat the berry they hold. */
+  EverybodyEatsBerry: "everybody_eats_berry",
+  /** Change-Côté (court-change): trade screens and veils with the target, turn Vent Arrière around. */
+  SwapAuras: "swap_auras",
   /** Brings the target's shield down before the hit (TrouDimensionnel). */
   BreakProtection: "break_protection",
   /** Embers off the target onto its teammates beside it (Rebondifeu). */
