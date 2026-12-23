@@ -82,7 +82,7 @@ function extractName(
   names: Array<{ language: { name: string }; name: string }>,
   language: string,
 ): string | null {
-  return names.find((entry) => entry.language.name === language)?.name ?? null;
+  return names.find((entry) => entry.language.name === language)?.name.trim() ?? null;
 }
 
 function extractFrGenus(

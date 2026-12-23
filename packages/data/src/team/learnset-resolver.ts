@@ -1,5 +1,6 @@
 import { POKEMON_INDEX } from "../loaders/reference-index";
 import { getOpSetsForPokemon } from "../op-sets/load-op-sets";
+import { tacticalOverrides } from "../overrides/tactical";
 import { getExtraLearnsetMoves } from "./learnset-extensions";
 
 const legalMovesByPokemonId = new Map<string, ReadonlySet<string>>();
@@ -37,6 +38,13 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   }
   for (const moveId of getExtraLearnsetMoves(pokemonId)) {
     result.add(moveId);
+  }
+  // Furie Dimension: in Hoopa's list, but only Hoopa Déchaîné can use it.
+  for (const moveId of result) {
+    const { requiresSpecies } = tacticalOverrides[moveId] ?? {};
+    if (requiresSpecies !== undefined && requiresSpecies !== pokemonId) {
+      result.delete(moveId);
+    }
   }
   legalMovesByPokemonId.set(pokemonId, result);
   return result;

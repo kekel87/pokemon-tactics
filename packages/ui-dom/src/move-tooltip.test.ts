@@ -30,6 +30,32 @@ function move(overrides: Partial<MoveDefinition>): MoveDefinition {
   };
 }
 
+describe("tagLines, what binds or bends a move", () => {
+  it("names the only Pokémon that may use it", () => {
+    expect(tagLines(move({ requiresSpecies: "hoopa-unbound" }), config)).toContain(
+      "moveTooltip.tag.requiresSpecies(Hoopa Déchaîné)",
+    );
+  });
+
+  it("says a move can't be used two turns in a row", () => {
+    expect(tagLines(move({ flags: { cantusetwice: true } }), config)).toContain(
+      "moveTooltip.tag.cannotRepeat",
+    );
+  });
+
+  it("says a move picks its best category", () => {
+    expect(tagLines(move({ picksBestCategory: true }), config)).toContain(
+      "moveTooltip.tag.picksBestCategory",
+    );
+  });
+
+  it("says an attack never misses, and keeps quiet for a status move", () => {
+    const sure = move({ bypassAccuracy: true });
+    expect(tagLines(sure, config)).toContain("moveTooltip.tag.neverMiss");
+    expect(tagLines({ ...sure, category: Category.Status }, config)).toEqual([]);
+  });
+});
+
 describe("tagLines — recoil", () => {
   it("bills a fraction of the damage dealt", () => {
     const lines = tagLines(

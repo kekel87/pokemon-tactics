@@ -5524,7 +5524,6 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         target: EffectTarget.Self,
       },
     ],
-    bypassAccuracy: true,
     bypassProtect: true,
     requiresSpecies: "hoopa-unbound",
   },

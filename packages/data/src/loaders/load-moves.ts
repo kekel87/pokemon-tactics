@@ -9,6 +9,7 @@ interface BaseMoveData {
   power: number;
   accuracy: number;
   pp: number;
+  bypassAccuracy?: boolean;
   hitsWholeField?: boolean;
   ignoresHeight?: boolean;
   flags?: MoveFlags;
@@ -82,6 +83,7 @@ export function loadMovesFromReference(
       power: ref.power ?? 0,
       accuracy: ref.accuracy ?? 100,
       pp: ref.pp,
+      ...(ref.accuracy === null ? { bypassAccuracy: true } : {}),
       ...(WHOLE_FIELD_TARGETS.has(ref.target) ? { hitsWholeField: true } : {}),
       ...(flags ? { flags } : {}),
     });
