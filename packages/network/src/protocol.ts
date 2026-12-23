@@ -127,7 +127,12 @@ import {
  * le coût en CT de Farceur, et Vive Griffe tire un aléa de plus en fin de tour : deux pairs de part et
  * d'autre ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 21;
+/**
+ * 21 → 22 (2026-12-23, plans 269 à 302) : 35 capacités des générations 2 à 4, météos départagées à
+ * l'entrée et une série de règles corrigées (ruées, protections de zone, dégel, recul, précision). Deux
+ * builds ne calculent plus le même combat.
+ */
+export const NETWORK_VERSION = 22;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).
