@@ -86,6 +86,11 @@ const EDGE_GAP = {
  * loin qu'un bouton de la rangée du dessus dont le centre tombait juste à côté du sien. Sur la carte
  * de camp, → depuis l'équipe remontait sur « Facile » au lieu d'atteindre l'icône ✏️ qui la touche,
  * et ← depuis l'icône partait sur « Moyenne ». Bord à bord, le voisin collé est à distance nulle.
+ *
+ * Un contrôle posé DANS un autre (la croix d'une carte du constructeur) et celui qui le porte passent
+ * devant tous les autres à la verticale : leur décalage les faisait perdre contre la rangée voisine, et
+ * rien d'autre que `Tab` n'atteignait la croix. À l'horizontale ils gardent leur score, pour que ← →
+ * aillent de carte en carte.
  */
 export function directionalScore(
   from: NavigationBox,
@@ -103,6 +108,9 @@ export function directionalScore(
   if (forward ? centreGap <= 0 : centreGap >= 0) {
     return null;
   }
+  if (vertical && (isInside(to, from) || isInside(from, to))) {
+    return 0;
+  }
   const edgeGap = EDGE_GAP[direction](from, to);
   // Deux contrôles qui se chevauchent sur l'axe sont au contact : pas de distance négative.
   const along = Math.max(0, edgeGap);
@@ -115,6 +123,15 @@ export function directionalScore(
   const gap = Math.max(0, crossStart(to) - crossEnd(from), crossStart(from) - crossEnd(to));
   const offset = Math.abs(crossCentre(to) - crossCentre(from));
   return along + gap * CROSS_AXIS_PENALTY + offset * CENTRE_OFFSET_WEIGHT;
+}
+
+function isInside(inner: NavigationBox, outer: NavigationBox): boolean {
+  return (
+    inner.left >= outer.left &&
+    inner.right <= outer.right &&
+    inner.top >= outer.top &&
+    inner.bottom <= outer.bottom
+  );
 }
 
 /**
