@@ -2,6 +2,7 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { EffectContext } from "../effect-handler-registry";
+import { strikeShell } from "../first-hit-shell";
 import { moveEffectiveness } from "../move-effectiveness";
 import { storeDamage } from "../stored-damage";
 
@@ -42,6 +43,11 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     return [
       { type: BattleEventType.DamageDealt, targetId: target.id, amount: 0, effectiveness: 0 },
     ];
+  }
+
+  const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
+  if (shellEvents !== null) {
+    return shellEvents;
   }
 
   const damage = finalGambitDamage(caster, effectiveness);
