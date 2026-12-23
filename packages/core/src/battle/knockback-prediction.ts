@@ -225,7 +225,10 @@ export function predictKnockbackOutcome(params: {
     };
   }
 
-  let damage = wallDamage;
+  const isIceImmune = targetTypes.includes(PokemonType.Ice) || targetIsFlying;
+  const isSliding = destTile?.terrain === TerrainType.Ice && !isIceImmune;
+  // On ice, the slide runs into that wall itself.
+  let damage = isSliding ? 0 : wallDamage;
   const fromHeight = grid.getTile(target.position)?.height ?? 0;
   const destHeight = destTile?.height ?? 0;
   if (fromHeight - destHeight > 0 && !targetIsFlying) {
@@ -234,8 +237,7 @@ export function predictKnockbackOutcome(params: {
 
   let finalPosition = destination;
   let collisionId: string | null = null;
-  const isIceImmune = targetTypes.includes(PokemonType.Ice) || targetIsFlying;
-  if (destTile?.terrain === TerrainType.Ice && !isIceImmune) {
+  if (isSliding) {
     const slide = resolveIceSlide({ slideStart: destination, direction, grid, state });
     finalPosition = slide.slideEnd;
     if (slide.wallImpactHeightDiff !== null) {

@@ -1,6 +1,7 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import { Category } from "../enums/category";
 import { DefensiveKind } from "../enums/defensive-kind";
+import { EffectKind } from "../enums/effect-kind";
 import { TargetingKind } from "../enums/targeting-kind";
 import type { Grid } from "../grid/Grid";
 import { hasLineOfSight } from "../grid/line-of-sight";
@@ -281,7 +282,8 @@ export function checkDefense(
   }
 }
 
-const SHIELD_KINDS: ReadonlySet<string> = new Set([
+/** Abri, Détection, Pico-Défense: they stop a whole move, but from behind. */
+export const SHIELD_KINDS: ReadonlySet<string> = new Set([
   DefensiveKind.Protect,
   DefensiveKind.Detect,
   DefensiveKind.SpikyShield,
@@ -290,7 +292,7 @@ const SHIELD_KINDS: ReadonlySet<string> = new Set([
 /**
  * Abri, Détection, Pico-Défense: does the whole move stop there, its ailments, pushes and stat drops
  * with it? From behind it goes through, and so do the moves Abri never stopped (Hurlement, Regard Noir,
- * Prescience…).
+ * Prescience…), nor an ally's healing.
  */
 export function isShieldedFrom(
   attacker: PokemonInstance,
@@ -298,8 +300,12 @@ export function isShieldedFrom(
   move: MoveDefinition,
   targetPosition: Position,
 ): boolean {
+  const isHealingAlly =
+    attacker.playerId === defender.playerId &&
+    move.effects.some((effect) => effect.kind === EffectKind.HealTarget);
   return (
     attacker.id !== defender.id &&
+    !isHealingAlly &&
     defender.activeDefense !== null &&
     SHIELD_KINDS.has(defender.activeDefense.kind) &&
     move.flags?.protect === true &&

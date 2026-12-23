@@ -143,6 +143,11 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
       state: context.state,
     });
 
+    const slidesOn = (tile: Position): boolean =>
+      grid.getTile(tile)?.terrain === TerrainType.Ice &&
+      !targetTypes.includes(PokemonType.Ice) &&
+      !isFlying;
+
     if (blockedReason !== null) {
       events.push({
         type: BattleEventType.KnockbackBlocked,
@@ -201,9 +206,7 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
         }
       }
 
-      const isIceImmune = targetTypes.includes(PokemonType.Ice) || isFlying;
-
-      if (destTile?.terrain === TerrainType.Ice && !isIceImmune) {
+      if (slidesOn(destination)) {
         const slideEvents = performIceSlide(target, destination, direction, grid, context.state);
         events.push(...slideEvents);
       }
@@ -220,7 +223,9 @@ export function handleKnockback(context: EffectContext): BattleEvent[] {
         });
       }
     }
-    if (target.currentHp > 0) {
+    // On ice, the slide has already run into that wall.
+    const hasSlid = destination !== null && slidesOn(destination);
+    if (target.currentHp > 0 && !hasSlid) {
       events.push(...applyImpactDamage(target, wallHeightDiff));
     }
   }
