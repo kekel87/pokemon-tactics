@@ -160,6 +160,7 @@ export function loadData(): GameData {
       ...(merged.failsWithoutStockpile ? { failsWithoutStockpile: true } : {}),
       ...(merged.chargeReaction ? { chargeReaction: merged.chargeReaction } : {}),
       ...(merged.cannotKo ? { cannotKo: true } : {}),
+      ...(merged.respectsTypeImmunity ? { respectsTypeImmunity: true } : {}),
       ...(merged.pursuitBackstab ? { pursuitBackstab: true } : {}),
       ...(merged.targetingByCasterType
         ? { targetingByCasterType: merged.targetingByCasterType }

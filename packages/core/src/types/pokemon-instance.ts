@@ -199,6 +199,8 @@ export interface PokemonInstance {
    * neutralized (`effectiveAbilityId` → undefined), except Gaz Inhibiteur itself.
    */
   abilitySuppressedByGas?: boolean;
+  /** Recomputed with the gas: the held Garde-Talent does nothing, its holder stands in a Zone Magique. */
+  abilityShieldJammed?: boolean;
   /**
    * Piège Sable (arena-trap, plan 163): recomputed each turn — true when a living enemy with an
    * effective Arena Trap ability stands adjacent (Chebyshev r1) and this grounded mon isn't exempt.

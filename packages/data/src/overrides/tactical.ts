@@ -92,6 +92,7 @@ export interface TacticalOverride {
   failsWithoutStockpile?: boolean;
   chargeReaction?: ChargeReaction;
   cannotKo?: boolean;
+  respectsTypeImmunity?: boolean;
   pursuitBackstab?: boolean;
   targetingByCasterType?: { whenType: PokemonType; targeting: TargetingPattern };
 }
@@ -465,6 +466,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
   },
   "thunder-wave": {
+    respectsTypeImmunity: true,
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 100 }],
     effectTier: EffectTier.MajorStatus,

@@ -3,7 +3,7 @@ import { EffectKind } from "../enums/effect-kind";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { Grid } from "../grid/Grid";
-import type { BattleEvent } from "../types/battle-event";
+import { type BattleEvent, StatChangeOrigin } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -46,7 +46,11 @@ export interface StatChangeItemContext {
 function loweredIds(events: readonly BattleEvent[]): Set<string> {
   const ids = new Set<string>();
   for (const event of events) {
-    if (event.type === BattleEventType.StatChanged && event.stages < 0) {
+    if (
+      event.type === BattleEventType.StatChanged &&
+      event.stages < 0 &&
+      event.origin !== StatChangeOrigin.GivenBack
+    ) {
       ids.add(event.targetId);
     } else if (event.type === BattleEventType.EntryHazardTriggered && event.speedStages) {
       ids.add(event.pokemonId);
@@ -77,7 +81,11 @@ function nearbyFoeRises(
 ): Map<StatName, number> {
   const rises = new Map<StatName, number>();
   for (const event of events) {
-    if (event.type !== BattleEventType.StatChanged || event.stages <= 0) {
+    if (
+      event.type !== BattleEventType.StatChanged ||
+      event.stages <= 0 ||
+      event.origin !== undefined
+    ) {
       continue;
     }
     const foe = state.pokemon.get(event.targetId);
@@ -103,13 +111,21 @@ export function statChangeItemReactions(
 ): BattleEvent[] {
   const { state, itemRegistry, abilityRegistry } = context;
   const lowered = loweredIds(events);
-  const reactions: BattleEvent[] = [];
-  for (const holder of state.pokemon.values()) {
-    if (holder.currentHp <= 0) {
-      continue;
-    }
+  // Who stands near whom is read before anybody is sent home.
+  const holders = [...state.pokemon.values()].flatMap((holder) => {
     const item = effectiveHeldItem(state, holder, itemRegistry);
-    if (item?.ejectsHolderOnStatDrop === true && lowered.has(holder.id)) {
+    if (holder.currentHp <= 0 || item === undefined) {
+      return [];
+    }
+    const rises =
+      item.copiesFoeStatRises === true
+        ? nearbyFoeRises(state, holder, events)
+        : new Map<StatName, number>();
+    return [{ holder, item, rises }];
+  });
+  const reactions: BattleEvent[] = [];
+  for (const { holder, item, rises } of holders) {
+    if (item.ejectsHolderOnStatDrop === true && lowered.has(holder.id)) {
       const teleported = ejectToSpawn(
         state,
         context.grid,
@@ -120,8 +136,8 @@ export function statChangeItemReactions(
       if (teleported !== null) {
         reactions.push(...consumed(holder, item.id, [teleported]));
       }
-    } else if (item?.copiesFoeStatRises === true) {
-      const raised = [...nearbyFoeRises(state, holder, events)].flatMap(([stat, stages]) =>
+    } else if (rises.size > 0) {
+      const raised = [...rises].flatMap(([stat, stages]) =>
         applyStageWrite(
           holder,
           stat,

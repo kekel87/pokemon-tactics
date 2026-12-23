@@ -20,6 +20,7 @@ import { effectiveHeldItem } from "../effective-held-item";
 import { isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
+import { isStatusMoveImmune } from "../move-effectiveness";
 import { moveFailed } from "../move-failed";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
@@ -135,8 +136,16 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     }
 
     if (
-      isImmuneToStatusByType(targetTypes, status) &&
-      !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status)
+      isStatusMoveImmune(
+        context.state,
+        context.typeChart,
+        context.move,
+        context.abilityRegistry?.getForPokemon(context.attacker)?.id,
+        target,
+        targetTypes,
+      ) ||
+      (isImmuneToStatusByType(targetTypes, status) &&
+        !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status))
     ) {
       events.push({
         type: BattleEventType.StatusImmune,

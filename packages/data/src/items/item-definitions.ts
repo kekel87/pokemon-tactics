@@ -17,9 +17,11 @@ import {
   paysLifeOrb,
   pendingMetronomeSteps,
   restoreHp,
+  StatChangeOrigin,
   StatName,
   StatusType,
   stealHeldItem,
+  withStatOrigin,
 } from "@pokemon-tactic/core";
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import type { ReferencePokemon } from "../loaders/reference-types";
@@ -971,7 +973,11 @@ const baseItemHandlers: HeldItemHandler[] = [
       }
       const events: BattleEvent[] = [emitItemActivated(pokemon, HeldItemId.WhiteHerb)];
       for (const entry of negativeStages) {
-        events.push(...applyStageWrite(pokemon, entry.stat, 0));
+        events.push(
+          ...applyStageWrite(pokemon, entry.stat, 0).map((event) =>
+            withStatOrigin(event, StatChangeOrigin.GivenBack),
+          ),
+        );
       }
       events.push({
         type: BattleEventType.HeldItemConsumed,

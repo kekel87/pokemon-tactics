@@ -10,6 +10,7 @@ import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import type { ForfeitReason } from "../enums/forfeit-reason";
 import { HeldItemId } from "../enums/held-item-id";
@@ -37,7 +38,7 @@ import {
 import type { AuraCheckContext, BlockResult } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
-import { AuraDissipatedReason, TypeChangeReason } from "../types/battle-event";
+import { AuraDissipatedReason, StatChangeOrigin, TypeChangeReason } from "../types/battle-event";
 import type { BattleReplay } from "../types/battle-replay";
 import type { BattleState } from "../types/battle-state";
 import type { CtTimelineEntry } from "../types/ct-timeline-entry";
@@ -127,6 +128,7 @@ import {
   activeHeldItemId,
   isAirborneMove,
   isEffectivelyGrounded,
+  isInFieldGlobalZone,
   losesTypeImmunities,
   preventsAirborneMoves,
 } from "./field-global-system";
@@ -185,7 +187,7 @@ import {
   isMetronomeCallable,
   isSleepTalkCallable,
 } from "./move-copy/callable-moves";
-import { moveEffectiveness } from "./move-effectiveness";
+import { isStatusMoveImmune, moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
@@ -203,6 +205,7 @@ import {
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
+import { withStatOrigin } from "./stat-change-origin";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
@@ -231,7 +234,15 @@ function stageChanges(from: PokemonInstance, to: PokemonInstance): BattleEvent[]
     const stages = to.statStages[stat] - from.statStages[stat];
     return stages === 0
       ? []
-      : [{ type: BattleEventType.StatChanged, targetId: from.id, stat, stages }];
+      : [
+          {
+            type: BattleEventType.StatChanged,
+            targetId: from.id,
+            stat,
+            stages,
+            origin: StatChangeOrigin.GivenBack,
+          },
+        ];
   });
 }
 
@@ -1414,7 +1425,8 @@ export class BattleEngine {
       (move.requiresTargetAsleep === true && isAwake) ||
       // Faux-Chage has nothing left to take.
       (move.cannotKo === true && target.currentHp === 1 && target.substituteHp === undefined) ||
-      (isOffensive && this.isImmuneByType(attacker, target, moveId)) ||
+      ((isOffensive || move.respectsTypeImmunity === true) &&
+        this.isImmuneByType(attacker, target, moveId)) ||
       (isOffensive &&
         !this.leavesTargetUntouched(attacker, move) &&
         this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
@@ -1495,6 +1507,14 @@ export class BattleEngine {
     if (
       shouldSubstituteBlock(attacker, target, move) ||
       this.shrugsOffPowder(attacker, target, move, types) ||
+      isStatusMoveImmune(
+        this.state,
+        this.typeChart,
+        move,
+        abilities?.getForPokemon(attacker)?.id,
+        target,
+        types,
+      ) ||
       (isImmuneToStatusByType(types, status) &&
         !corrodesTypeImmunity(abilities, attacker, status)) ||
       (isSeed && types.includes(PokemonType.Grass)) ||
@@ -1926,6 +1946,11 @@ export class BattleEngine {
     }
     const gasHolders: PokemonInstance[] = [];
     for (const mon of this.state.pokemon.values()) {
+      mon.abilityShieldJammed =
+        mon.heldItemId === HeldItemId.AbilityShield &&
+        isInFieldGlobalZone(this.state, mon.position, FieldGlobalKind.MagicRoom)
+          ? true
+          : undefined;
       if (mon.currentHp > 0 && effectiveAbilityId(mon) === "neutralizing-gas") {
         gasHolders.push(mon);
       }
@@ -2784,16 +2809,14 @@ export class BattleEngine {
         if (!ability?.onAuraCheck) {
           continue;
         }
-        const auraEvents = ability.onAuraCheck(this.auraCheckContext(pokemon));
+        const auraEvents = ability
+          .onAuraCheck(this.auraCheckContext(pokemon))
+          .map((event) => withStatOrigin(event, StatChangeOrigin.Aura));
         for (const event of auraEvents) {
           this.emit(event);
           events.push(event);
         }
-        // The rises of an aura (Contestation, Battant) last as long as it does: nothing to copy.
-        const drops = auraEvents.filter(
-          (event) => event.type === BattleEventType.StatChanged && event.stages < 0,
-        );
-        if (this.applyStatChangeItems(drops, events)) {
+        if (this.applyStatChangeItems(auraEvents, events)) {
           // Sac Fuite took someone out of the aura: every link is worth another look.
           this.emitPositionLinkedChecks(events);
           return;
@@ -2817,11 +2840,22 @@ export class BattleEngine {
       },
       resolved,
     );
-    for (const event of reactions) {
+    const isSomeoneSentHome = reactions.some((event) => event.type === BattleEventType.Teleported);
+    for (const event of [
+      ...reactions,
+      ...(isSomeoneSentHome ? this.recomputeGasSuppression() : []),
+    ]) {
       this.emit(event);
       events.push(event);
     }
     return reactions.length > 0;
+  }
+
+  /** `applyStatChangeItems` on what `events` holds from `start` on, then the links it may have moved. */
+  private settleStatChanges(start: number, events: BattleEvent[]): void {
+    if (this.applyStatChangeItems(events.slice(start), events)) {
+      this.emitPositionLinkedChecks(events);
+    }
   }
 
   /** Chariot Distordu: spent as soon as its holder stands in a Distorsion zone. */
@@ -2843,6 +2877,8 @@ export class BattleEngine {
       if (result.consumeItem) {
         consumeHeldItem(pokemon);
       }
+      // Contestation turns the drop into a rise, which Feuille Copieuse may copy.
+      this.applyStatChangeItems(result.events, events);
     }
   }
 
@@ -3149,6 +3185,7 @@ export class BattleEngine {
           this.emit(event);
           chargeEventsAccumulator.push(event);
         }
+        this.settleStatChanges(0, chargeEventsAccumulator);
 
         this.turnState.hasActed = true;
         this.turnState.hasMoved = true;
@@ -3590,7 +3627,6 @@ export class BattleEngine {
       facingModifierMap.set(target.id, modifier);
     }
 
-    const resolutionStart = events.length;
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
@@ -3826,15 +3862,24 @@ export class BattleEngine {
     }
 
     if (!rewritesStatStages(effectiveMove)) {
-      this.applyStatChangeItems(events.slice(resolutionStart), events);
+      this.applyStatChangeItems([...events], events);
     }
     this.emitPositionLinkedChecks(events);
 
+    const repositionStart = events.length;
     if (effectiveMove.targeting.kind === TargetingKind.Teleport) {
       this.teleportMoveCaster(pokemon, targetPosition, events);
     }
 
-    if (effectiveMove.targeting.kind === TargetingKind.HitAndRun && pokemon.currentHp > 0) {
+    // Sent home by an item, the user of Demi-Tour has already left.
+    const isSentHome = events.some(
+      (event) => event.type === BattleEventType.Teleported && event.pokemonId === pokemon.id,
+    );
+    if (
+      effectiveMove.targeting.kind === TargetingKind.HitAndRun &&
+      pokemon.currentHp > 0 &&
+      !isSentHome
+    ) {
       this.hitAndRunMoveCaster(
         pokemon,
         effectiveMove.targeting.retreatRange,
@@ -3843,6 +3888,7 @@ export class BattleEngine {
         events,
       );
     }
+    this.settleStatChanges(repositionStart, events);
 
     this.applyChoiceLock(pokemon, moveId);
 
@@ -5023,6 +5069,7 @@ export class BattleEngine {
     this.emit(turnEnded);
     events.push(turnEnded);
 
+    const endTurnStart = events.length;
     const endTurnResult = this.turnPipeline.executeEndTurn(pokemonId, this.state);
     for (const event of endTurnResult.events) {
       this.emit(event);
@@ -5037,6 +5084,7 @@ export class BattleEngine {
 
     this.handleEndTurnKos(endTurnResult.events, events);
     if (!this.battleOver) {
+      this.settleStatChanges(endTurnStart, events);
       this.payCtActionCost(pokemonId, events);
       this.advanceTurn(events);
     }
@@ -5075,7 +5123,6 @@ export class BattleEngine {
     if (activePokemon === undefined || activePokemon.currentHp <= 0) {
       return;
     }
-    const hooksStart = events.length;
     // Zone Magique (magic-room): a holder inside the zone has its end-of-turn item effects (Restes
     // regen, terrain seeds…) suppressed while it stands inside.
     const item = effectiveHeldItem(this.state, activePokemon, this.itemRegistry);
@@ -5116,9 +5163,6 @@ export class BattleEngine {
       }
       // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
       this.handleEndTurnKos(abilityEvents, events);
-    }
-    if (this.applyStatChangeItems(events.slice(hooksStart), events)) {
-      this.emitPositionLinkedChecks(events);
     }
   }
 
@@ -5911,6 +5955,7 @@ export class BattleEngine {
           skippedPokemon.previousTurnMoveId = undefined;
         }
 
+        const endTurnStart = events.length;
         const endTurnResult = this.turnPipeline.executeEndTurn(nextPokemonId, this.state);
         for (const event of endTurnResult.events) {
           this.emit(event);
@@ -5926,6 +5971,7 @@ export class BattleEngine {
         if (this.battleOver) {
           return;
         }
+        this.settleStatChanges(endTurnStart, events);
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();

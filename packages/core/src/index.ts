@@ -123,6 +123,7 @@ export {
   computeStatAtLevel,
   DEFAULT_BATTLE_LEVEL,
 } from "./battle/stat-calculator";
+export { withStatOrigin } from "./battle/stat-change-origin";
 export { computeMovement, isMajorStatus } from "./battle/stat-modifier";
 export { validateStatSpread } from "./battle/stat-spread-validator";
 export {
@@ -200,6 +201,7 @@ export {
   AbilityChangeReason,
   AuraDissipatedReason,
   ProtectionReason,
+  StatChangeOrigin,
   SubstituteFailedReason,
   TypeChangeReason,
 } from "./types/battle-event";
