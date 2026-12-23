@@ -600,7 +600,8 @@ Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.
   (`0 6px 24px`, noir à 45 %) ; fond d'une carte de l'Équipe `--color-adventure-card` (noir à 18 %) ;
   rail des jauges PV et XP `--color-adventure-meter-track` (noir à 35 %) ; badge obtenu
   `--color-adventure-badge-owned` (blanc à 6 %) ; voile de la carte pendant un dialogue
-  `--color-dialogue-dim` (noir à 40 %).
+  `--color-dialogue-dim` (noir à 40 %), le même sur l'écran de combat après un combat (calque `adv-after-battle`,
+  z-index 20, échelle `--ui-scale`, jamais sous 1).
 - **Entrée en combat** : flash des sauvages `--color-encounter-flash` (`--gray-100`), volet noir
   `--color-encounter-wipe` (`--gray-1000`).
 - **XP** : barre `--color-xp-fill` (`--blue-400`), remplie en `--duration-xp-fill` (0,9 s) au panneau de fin ; la

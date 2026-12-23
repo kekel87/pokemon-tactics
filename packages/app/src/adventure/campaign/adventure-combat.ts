@@ -93,7 +93,7 @@ interface CapturedPokemon {
   nature: Nature;
 }
 
-/** Ce que le combat rend à la carte (plan 255). */
+/** Le résultat d'un combat, lu à sa fin (plan 255). */
 export interface AdventureBattleOutcome {
   encounter: AdventureEncounter;
   won: boolean;
@@ -343,12 +343,18 @@ export type OutcomeLine =
   | { kind: "experience"; amount: number }
   | { kind: "level"; uid: string; species: string; level: number }
   | { kind: "learned"; species: string; moveId: string }
-  /** Quatre capacités déjà connues : le bilan demande laquelle oublier. */
+  /** Quatre capacités déjà connues : l'après-combat demande laquelle oublier. */
   | { kind: "wantsToLearn"; uid: string; species: string; moveId: string }
   | { kind: "evolved"; from: string; to: string }
   | { kind: "captured"; species: string; toBox: boolean }
   | { kind: "money"; amount: number }
   | { kind: "defeat"; lost: number };
+
+/** Ce que l'écran de combat rend à la carte : un résultat déjà écrit dans la sauvegarde (plan 311). */
+export interface AdventureReturn {
+  readonly outcome: AdventureBattleOutcome;
+  readonly lines: readonly OutcomeLine[];
+}
 
 function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
   return foes.reduce(

@@ -4,29 +4,18 @@ import {
   type WorldMapNode,
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
-import {
-  type AdventureTrainer,
-  getMoveName,
-  getPokemonName,
-  getTypeName,
-  loadData,
-  trainerCharacterFor,
-} from "@pokemon-tactic/data";
+import { type AdventureTrainer, getTypeName, loadData } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { playSceneMusic } from "../../audio/music-player";
 import { getLanguage } from "../../i18n";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import {
-  type AdventureBattleOutcome,
   type AdventureEncounter,
-  applyAdventureOutcome,
+  type AdventureReturn,
   canFight,
   evolveWithItem,
   healTeam,
-  isTutorialTrainer,
-  type OutcomeLine,
-  trainerById,
 } from "../campaign/adventure-combat";
 import { createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
 import {
@@ -36,12 +25,21 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
-import type { ChoiceCard, DialogueBox, DialogueLine } from "../dialogue/dialogue-box";
+import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import { playEvolution } from "../world-map/evolution-scene";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
-import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
+import { giveSiteReward } from "./after-battle";
 import {
-  BADGE_OF_LEADER,
+  blueLine,
+  ITEM_JINGLE,
+  narrationLine,
+  oakLine,
+  obtainedLine,
+  pokemonName,
+  portraitOf,
+} from "./story-lines";
+import { leaderLine, type StoryKey, story } from "./story-text";
+import {
   Flag,
   type Gift,
   giftFlag,
@@ -67,7 +65,6 @@ import {
   type StoryEvent,
   type StorySite,
   siteCleared,
-  siteLineup,
   siteMeetsGoal,
   siteOfTrainer,
   sitesAt,
@@ -76,9 +73,8 @@ import {
   starterOf,
 } from "./storyline";
 
-/** Les jingles des jeux (paquet de sons, `scripts/build-audio.ts`). */
+/** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
 const HEAL_JINGLE = "jingle:heal";
-const ITEM_JINGLE = "jingle:item";
 /** La musique d'évolution de Noir et Blanc pendant la séquence, sa fanfare sur les félicitations. */
 const EVOLUTION_MUSIC = "jingle:evolution";
 const EVOLUTION_FANFARE = "jingle:evolution-fanfare";
@@ -149,24 +145,6 @@ interface DirectorHost {
   alert(): Promise<void>;
 }
 
-const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
-
-/**
- * Ce que le panneau de fin du combat a déjà montré (plan 258) : l'XP, les niveaux, les capacités
- * apprises et l'argent. Un combat fui ou quitté n'a pas eu de panneau, la carte raconte tout.
- */
-function shownOnPanel(outcome: AdventureBattleOutcome, line: OutcomeLine): boolean {
-  if (outcome.fled || outcome.quit) {
-    return false;
-  }
-  return (
-    line.kind === "experience" ||
-    line.kind === "level" ||
-    line.kind === "learned" ||
-    line.kind === "money"
-  );
-}
-
 /** La carte d'un starter : son portrait, son nom et ses types. */
 function starterCard(species: string): ChoiceCard {
   const types = document.createElement("span");
@@ -178,16 +156,10 @@ function starterCard(species: string): ChoiceCard {
   }
   return { label: pokemonName(species), imageUrl: getPortraitUrl(species), detail: types };
 }
-const moveName = (id: string): string => getMoveName(id, getLanguage());
-
-function portraitOf(trainer: AdventureTrainer): string {
-  return trainerCharacterFor(trainer.classId, trainer.id).portrait;
-}
-
 /**
  * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
- * Arènes, bilans d'après-combat. Il parle par la boîte de dialogue et écrit la sauvegarde ; la carte
- * l'appelle à l'arrivée de Red et à la sortie d'un combat.
+ * Arènes, évolutions au retour d'un combat. Il parle par la boîte de dialogue et écrit la sauvegarde ;
+ * la carte l'appelle à l'arrivée de Red et à la sortie d'un combat, raconté par `AfterBattle`.
  */
 export class AdventureDirector {
   private running = false;
@@ -213,22 +185,10 @@ export class AdventureDirector {
     }
   }
 
-  private oak(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
-    return { portrait: "oak", name: "Prof. Chen", text: story(key, params) };
-  }
-
-  private blue(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
-    return { portrait: "blue", name: "Blue", text: story(key, params) };
-  }
-
-  private narration(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
-    return { text: story(key, params) };
-  }
-
-  /** Une narration d'objet ou de Pokémon obtenu, sur le jingle des jeux. */
-  private obtained(key: StoryKey, params: Record<string, string | number> = {}): DialogueLine {
-    return { text: story(key, params), jingle: ITEM_JINGLE };
-  }
+  private readonly oak = oakLine;
+  private readonly blue = blueLine;
+  private readonly narration = narrationLine;
+  private readonly obtained = obtainedLine;
 
   /** À l'ouverture de la carte : l'intro si elle n'est pas finie. */
   start(): void {
@@ -277,39 +237,18 @@ export class AdventureDirector {
   }
 
   /**
-   * Écrit le résultat d'un combat dans la sauvegarde, d'un seul coup, dès le retour sur la carte et
-   * avant tout chargement : rien ne doit se perdre si la carte ne s'ouvre pas ou si le joueur part
-   * pendant le bilan. Rend le bilan à jouer avec `playOutcome`.
+   * Le retour d'un combat déjà raconté et écrit sur l'écran de combat (plan 311) : il reste les
+   * évolutions, puis l'adversaire suivant de l'Arène ou du lieu.
    */
-  static applyOutcome(outcome: AdventureBattleOutcome): OutcomeLine[] {
-    let lines: OutcomeLine[] = [];
-    updateAdventure((draft) => {
-      lines = applyAdventureOutcome(draft, outcome);
-    });
-    return lines;
-  }
-
-  /** Joue le bilan d'un combat déjà appliqué, puis la suite de la trame. */
-  playOutcome(outcome: AdventureBattleOutcome, lines: readonly OutcomeLine[]): void {
+  playReturn({ outcome, lines }: AdventureReturn): void {
     void this.scene(async () => {
-      const dialogue = this.host.dialogue;
-      if (!outcome.fled) {
-        await dialogue.say(this.narration(outcome.won ? "outcome.won" : "outcome.lost"));
-      }
       for (const line of lines) {
-        if (shownOnPanel(outcome, line)) {
-          continue;
-        }
-        if (line.kind === "wantsToLearn") {
-          await this.chooseForgotten(line.uid, line.species, line.moveId);
-        } else if (line.kind === "evolved") {
+        if (line.kind === "evolved") {
           await this.showEvolution(line.from, line.to);
-        } else {
-          await dialogue.say({ text: this.outcomeText(line) });
         }
       }
-      if (outcome.encounter.kind === "trainer" && !outcome.fled) {
-        await this.afterTrainer(outcome.encounter.trainerId, outcome.won, outcome.encounter.nodeId);
+      if (outcome.encounter.kind === "trainer" && outcome.won) {
+        await this.offerNext(outcome.encounter.trainerId, outcome.encounter.nodeId);
       }
     });
   }
@@ -341,119 +280,23 @@ export class AdventureDirector {
     });
   }
 
-  /** Quatre capacités déjà connues : laquelle oublier, ou renoncer à la nouvelle. */
-  private async chooseForgotten(uid: string, species: string, moveId: string): Promise<void> {
-    const pokemon = requireAdventure().team.find((entry) => entry.uid === uid);
-    if (pokemon === undefined) {
-      return;
-    }
-    const known = [...pokemon.moveIds];
-    const choice = await this.host.dialogue.choose(
-      this.narration("outcome.wantsToLearn", {
-        pokemon: pokemonName(species),
-        move: moveName(moveId),
-      }),
-      [...known.map(moveName), story("outcome.dontLearn")],
-    );
-    const old = known[choice];
-    if (old === undefined) {
-      await this.host.dialogue.say(
-        this.narration("outcome.didNotLearn", {
-          pokemon: pokemonName(species),
-          move: moveName(moveId),
-        }),
-      );
-      return;
-    }
-    updateAdventure((draft) => {
-      const target = draft.team.find((entry) => entry.uid === uid);
-      if (target !== undefined) {
-        target.moveIds = target.moveIds.map((id) => (id === old ? moveId : id));
-      }
-    });
-    await this.host.dialogue.say(
-      this.narration("outcome.forgot", {
-        pokemon: pokemonName(species),
-        old: moveName(old),
-        move: moveName(moveId),
-      }),
-    );
-  }
-
-  private outcomeText(line: Exclude<OutcomeLine, { kind: "wantsToLearn" | "evolved" }>): string {
-    switch (line.kind) {
-      case "experience":
-        return story("outcome.experience", { amount: line.amount });
-      case "level":
-        return story("outcome.level", { pokemon: pokemonName(line.species), level: line.level });
-      case "learned":
-        return story("outcome.learned", {
-          pokemon: pokemonName(line.species),
-          move: moveName(line.moveId),
-        });
-      case "captured":
-        return story(line.toBox ? "outcome.capturedBox" : "outcome.captured", {
-          pokemon: pokemonName(line.species),
-        });
-      case "money":
-        return story("outcome.money", { amount: line.amount });
-      case "defeat":
-        return line.lost > 0
-          ? story("outcome.defeat", { amount: line.lost })
-          : story("outcome.defeatRival");
-    }
-  }
-
-  private async afterTrainer(trainerId: string, won: boolean, nodeId: string): Promise<void> {
-    const dialogue = this.host.dialogue;
-    if (isTutorialTrainer(trainerById(trainerId))) {
-      await dialogue.sayAll([
-        this.blue(won ? "blue.wonLab" : "blue.lostLab"),
-        this.oak("oak.afterLab"),
-      ]);
-      return;
-    }
-    const trainer = trainerById(trainerId);
-    if (trainer.kind === "champion") {
-      await dialogue.say(this.blue(won ? "champion.won" : "rival.lost"));
-    } else if (trainer.kind === "rival") {
-      await dialogue.say(this.blue(won ? "rival.won" : "rival.lost"));
-    } else if (won) {
-      const line = leaderLine(trainerId, "won");
-      if (line !== null) {
-        await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
-      }
-      const badge = BADGE_OF_LEADER[trainerId];
-      if (badge !== undefined) {
-        await dialogue.say(this.obtained("badge.got", { badge: badgeName(badge) }));
-      }
-      // Un élève d'Arène battu : le suivant s'affronte sans repasser par la ville.
-      const nextInGym = gymLineup(nodeId).some((entry) => entry.id === trainerId)
-        ? nextGymOpponent(requireAdventure(), nodeId)
-        : null;
-      if (nextInGym !== null && (await this.keepGoing())) {
+  /** Un élève d'Arène ou un dresseur de lieu battu : le suivant s'affronte sans repasser par la ville. */
+  private async offerNext(trainerId: string, nodeId: string): Promise<void> {
+    const nextInGym = gymLineup(nodeId).some((entry) => entry.id === trainerId)
+      ? nextGymOpponent(requireAdventure(), nodeId)
+      : null;
+    if (nextInGym !== null) {
+      if (await this.keepGoing()) {
         await this.gymStep(nextInGym, nodeId, true);
-        return;
       }
+      return;
     }
     const site = siteOfTrainer(trainerId);
-    if (site === undefined) {
-      return;
-    }
-    if (!won) {
-      if (site.id === "elite-four") {
-        // Comme le jeu : une défaite à la Ligue fait tout recommencer.
-        const league = new Set(siteLineup(requireAdventure(), site.id).map((entry) => entry.id));
-        updateAdventure((draft) => {
-          draft.defeatedTrainers = draft.defeatedTrainers.filter((id) => !league.has(id));
-        });
-        await dialogue.say(this.narration("league.lost"));
-      }
-      return;
-    }
-    if (nextSiteOpponent(requireAdventure(), site.id) === null) {
-      await this.giveSiteReward(site);
-    } else if (await this.keepGoing()) {
+    if (
+      site !== undefined &&
+      nextSiteOpponent(requireAdventure(), site.id) !== null &&
+      (await this.keepGoing())
+    ) {
       await this.siteStep(site, nodeId);
     }
   }
@@ -722,7 +565,7 @@ export class AdventureDirector {
     }
     const opponent = nextSiteOpponent(save, site.id);
     if (opponent === null) {
-      await this.giveSiteReward(site);
+      await giveSiteReward(this.host.dialogue, site);
       return;
     }
     await this.host.alert();
@@ -739,28 +582,6 @@ export class AdventureDirector {
       text: intro,
     });
     await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
-  }
-
-  private async giveSiteReward(site: StorySite): Promise<void> {
-    const save = updateAdventure((draft) => {
-      if (site.reward.keyItem !== undefined && !draft.keyItems.includes(site.reward.keyItem)) {
-        draft.keyItems.push(site.reward.keyItem);
-      }
-      setFlag(draft, site.reward.flag ?? site.id);
-      if (site.reward.item !== undefined) {
-        addItem(draft, site.reward.item);
-      }
-    });
-    if (site.reward.flag === Flag.HallOfFame) {
-      await this.host.dialogue.sayAll([
-        this.oak("oak.hallOfFame", { name: save.playerName }),
-        this.narration("reward.hallOfFame", {
-          team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
-        }),
-      ]);
-      return;
-    }
-    await this.host.dialogue.say(this.obtained(site.reward.text));
   }
 
   private bill(): void {

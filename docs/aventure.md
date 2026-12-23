@@ -42,6 +42,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Premier combat | Contre Blue au labo, raccourci (une attaque de dégâts et une de statut par camp, IA sans hasard) avec des bulles d'aide ; départ avec 2 Potions | `decision-1262` |
 | Capacités | Learnsets de Rouge Feu / Vert Feuille | `decision-1259` |
 | Combat perdu | Ni reprise ni Recommencer en Aventure | `decision-1261` |
+| Après le combat | Tout se passe sur l'écran de combat : répliques, badge ou objet remis, puis le bilan, puis les capacités à apprendre ; la carte ne garde que l'évolution et « Plus loin, un autre dresseur t'attend » (plan 311, recette à faire) | recette du 2026-12-11 |
 | Bustes des dresseurs | 40×40, à l'échelle d'origine | `decision-1260` |
 | Capture | Le dresseur lance la Poké Ball en combat. Il est sur la grille pour ça : lancer les balls et soigner | `decision-1215` |
 | Dresseur dès le début | Le dresseur sur la grille fait partie de la première version jouable | `decision-1216` |

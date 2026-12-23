@@ -62,16 +62,13 @@ import {
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
 import {
-  type AdventureCombatContext,
   beginEncounter,
   readAdventureOutcome,
   TUTORIAL_AI_PROFILE,
   victoryMusicOf,
 } from "../adventure/campaign/adventure-combat";
-import { currentAdventure } from "../adventure/campaign/adventure-store";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
-import { buildOutcomeRewards } from "../adventure/campaign/outcome-rewards";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
@@ -405,23 +402,8 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
     : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
 }
 
-/** Aventure (plan 258) : le thème de la victoire et les gains montrés sur le panneau de fin. */
-function adventureVictory(
-  adventure: AdventureCombatContext,
-  state: BattleState,
-): { victoryMusicId: string; adventureRewards: () => BattleOutcomeRewards | undefined } {
-  return {
-    victoryMusicId: victoryMusicOf(adventure),
-    adventureRewards: () => {
-      const save = currentAdventure();
-      return save === null
-        ? undefined
-        : buildOutcomeRewards(save, readAdventureOutcome(state, adventure), (moveId) =>
-            getMoveName(moveId, getLanguage()),
-          );
-    },
-  };
-}
+/** L'après-combat de l'Aventure (plan 311) : chargé avec le combat, le Stade n'en paie pas le poids. */
+type AfterBattleLayer = typeof import("../adventure/story/after-battle-layer.js");
 
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
@@ -634,8 +616,8 @@ export function runBattle(options: {
   onLocalAction?: BattleOrchestratorConfig["onLocalAction"];
   /** Aventure : le thème qui part quand le joueur gagne, au lieu de la musique tamisée (plan 258). */
   victoryMusicId?: string;
-  /** Aventure : ce que le combat rapporte, montré sur le panneau de fin (plan 258). */
-  adventureRewards?: () => BattleOutcomeRewards | undefined;
+  /** Aventure : ce qui se joue entre la fin du combat et le panneau, qu'il ouvre avec ses gains (plan 311). */
+  beforeVictoryPanel?: (showPanel: (rewards: BattleOutcomeRewards | undefined) => void) => void;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -730,7 +712,7 @@ export function runBattle(options: {
     getElapsedMs,
     onPresentationCue,
     victoryMusicId,
-    adventureRewards,
+    beforeVictoryPanel,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -1099,13 +1081,19 @@ export function runBattle(options: {
         // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
         setMusicDim(MusicDim.BattleOver, true);
       }
-      const rewards = adventureRewards?.();
-      // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
-      // donc le DIRE, sinon on tape trois fois dessus en croyant à un bug (décision 18). Le contexte
-      // `battle_over` valant `menu` et non `locked`, la bascule ci-dessous ne l'aurait pas couvert.
-      chrome.showVictory(winnerId, rewards === undefined ? summary : { ...summary, rewards });
-      // Après l'ouverture, pour que la règle voie la modale qui vient d'apparaître.
-      refreshCombatMenuButton();
+      const showPanel = (rewards: BattleOutcomeRewards | undefined): void => {
+        // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
+        // donc le DIRE, sinon on tape trois fois dessus en croyant à un bug (décision 18). Le contexte
+        // `battle_over` valant `menu` et non `locked`, la bascule ci-dessous ne l'aurait pas couvert.
+        chrome.showVictory(winnerId, rewards === undefined ? summary : { ...summary, rewards });
+        // Après l'ouverture, pour que la règle voie la modale qui vient d'apparaître.
+        refreshCombatMenuButton();
+      };
+      if (beforeVictoryPanel === undefined) {
+        showPanel(undefined);
+      } else {
+        beforeVictoryPanel(showPanel);
+      }
     },
     showEliminated: () => {
       // Un menu ouvert par-dessous resterait accessible derrière la modale.
@@ -1489,6 +1477,7 @@ function startBattleLoop(
   navigate: Navigate,
   signal: AbortSignal,
   onReplay: () => void,
+  afterBattleLayer: AfterBattleLayer | null,
 ): BattleOrchestrator {
   if (setup.adventure !== undefined) {
     beginEncounter(setup.adventure.encounter);
@@ -1522,6 +1511,7 @@ function startBattleLoop(
     navigate,
     signal,
     onReplay,
+    afterBattleLayer,
   });
 }
 
@@ -1558,6 +1548,8 @@ function runResolvedBattle(options: {
    * jouées pendant l'absence. Absent au démarrage normal, où les deux pairs sont au même index.
    */
   resuming?: boolean;
+  /** Présent en Aventure seulement. */
+  afterBattleLayer?: AfterBattleLayer | null;
 }): BattleOrchestrator {
   const {
     backend,
@@ -1644,6 +1636,16 @@ function runResolvedBattle(options: {
       onNotice: (notice) => publishNotice?.(notice),
     },
   );
+  const adventure = inputs.setup.adventure;
+  const afterBattle =
+    adventure === undefined || !options.afterBattleLayer
+      ? null
+      : options.afterBattleLayer.mountAfterBattle({
+          host: stage.screenLayer,
+          signal,
+          readOutcome: () => readAdventureOutcome(battle.state, adventure),
+          leave: (result) => navigate("world-map", result),
+        });
   const orchestrator = runBattle({
     backend,
     combat,
@@ -1654,16 +1656,18 @@ function runResolvedBattle(options: {
     signal,
     onReplay,
     initialLogEvents: options.initialLogEvents,
-    ...(inputs.setup.adventure === undefined
+    ...(adventure === undefined ? {} : { victoryMusicId: victoryMusicOf(adventure) }),
+    ...(afterBattle === null
       ? {}
-      : adventureVictory(inputs.setup.adventure, battle.state)),
+      : { beforeVictoryPanel: (showPanel) => void afterBattle.end(showPanel) }),
     onExit: () => {
-      const adventure = inputs.setup.adventure;
-      if (adventure === undefined) {
+      if (afterBattle === null) {
         navigate("main-menu", undefined);
         return;
       }
-      navigate("world-map", { outcome: readAdventureOutcome(battle.state, adventure) });
+      // Quitté en plein combat : plus rien ne se joue derrière les dialogues.
+      orchestrator.dispose();
+      void afterBattle.leave();
     },
     ...(inputs.setup.adventure?.tutorial === true
       ? { onBattleEvent: mountTutorialHints(stage.screenLayer, battle.state, signal) }
@@ -2390,6 +2394,23 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       return;
     }
     overlay.setProgress(0.6);
+    let afterBattleLayer: AfterBattleLayer | null = null;
+    if (setup.adventure !== undefined) {
+      try {
+        afterBattleLayer = await import("../adventure/story/after-battle-layer.js");
+      } catch (error) {
+        // Sans lui le résultat ne s'écrirait pas : retour sur la carte, comme un combat pas commencé.
+        // biome-ignore lint/suspicious/noConsole: seule trace de la cause, le joueur retombe sur la carte
+        console.warn("[aventure] après-combat introuvable, retour à la carte :", error);
+        overlay.cancel();
+        navigate("world-map", undefined);
+        return;
+      }
+      if (localAbort.signal.aborted) {
+        overlay.cancel();
+        return;
+      }
+    }
     // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
     await Promise.all([
       preloadCombatSprites(setup.teams.flatMap((team) => team.pokemonDefinitionIds)),
@@ -2468,6 +2489,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
             navigate,
             abort.signal,
             replay,
+            afterBattleLayer,
           );
         },
         // Le flux route `Start` et `Échap` vers le menu que le chrome ci-dessus possède. Lu à l'appel et
