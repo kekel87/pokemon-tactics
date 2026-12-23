@@ -608,6 +608,36 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } } },
   },
   {
+    moveId: "light-of-ruin",
+    worthIt: {},
+    pointless: {
+      "behind Abri": {
+        foe: { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
+    moveId: "hyperspace-fury",
+    worthIt: {
+      caster: { definitionId: "hoopa-unbound" },
+      foe: { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+    },
+    pointless: { "in the hands of another": {} },
+  },
+  {
+    moveId: "surging-strikes",
+    worthIt: {},
+    pointless: { "against Absorb'Eau": { foe: { abilityId: "water-absorb" } } },
+  },
+  {
+    moveId: "blood-moon",
+    at: { x: 4, y: 2 },
+    worthIt: { foe: { position: { x: 4, y: 2 } } },
+    pointless: {
+      "on a Ghost": { foe: { position: { x: 4, y: 2 }, typeOverride: [PokemonType.Ghost] } },
+    },
+  },
+  {
     moveId: "bleakwind-storm",
     worthIt: {},
     pointless: {

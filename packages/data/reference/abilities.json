@@ -3392,14 +3392,14 @@
       "es": "Ojo Mental "
     },
     "shortDescription": {
-      "en": "The Pokémon ignores changes to opponents' evasiveness, its accuracy can't be lowered, and it can hit Ghost types with Normal- and Fighting-type moves.",
-      "fr": "Le Pokémon ignore les changements d’Esquive des cibles et peut toucher les Pokémon Spectre avec des capacités Normal ou Combat. Sa Précision ne peut pas baisser.",
-      "es": null
+      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the evasion of its targets, and its Accuracy can't be lowered.",
+      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore l'Esquive de ses cibles et sa Précision ne peut pas baisser.",
+      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora la Evasión de sus objetivos y su Precisión no puede bajar."
     },
     "longDescription": {
-      "en": "Mind's Eye enables the Pokémon with this Ability to hit Ghost-type Pokémon with damage-dealing Normal- and Fighting-type moves. It also prevents other Pokémon from lowering the Pokémon's accuracy and ignores changes to the opponents' evasion.",
-      "fr": "Le Pokémon ignore les changements d’Esquive des cibles et peut toucher les Pokémon Spectre avec des capacités Normal ou Combat. Sa Précision ne peut pas baisser.",
-      "es": null
+      "en": "The holder's Normal and Fighting moves hit Ghosts, it ignores the evasion of its targets, and its Accuracy can't be lowered.",
+      "fr": "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore l'Esquive de ses cibles et sa Précision ne peut pas baisser.",
+      "es": "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora la Evasión de sus objetivos y su Precisión no puede bajar."
     },
     "flags": {
       "breakable": true,

@@ -130,8 +130,9 @@ const overgrow = pinchBooster("overgrow", PokemonType.Grass);
 const blaze = pinchBooster("blaze", PokemonType.Fire);
 const torrent = pinchBooster("torrent", PokemonType.Water);
 
-const keenEye: AbilityHandler = {
-  id: "keen-eye",
+/** Regard Vif, Œil Révélateur: nobody lowers the Accuracy of the holder. */
+const accuracyGuard = (id: string): AbilityHandler => ({
+  id,
   onStatChangeBlocked: (context) => {
     if (context.stat !== StatName.Accuracy || context.stages >= 0) {
       return { blocked: false, events: [] };
@@ -142,13 +143,14 @@ const keenEye: AbilityHandler = {
         {
           type: BattleEventType.AbilityActivated,
           pokemonId: context.self.id,
-          abilityId: "keen-eye",
+          abilityId: id,
           targetIds: [context.self.id],
         },
       ],
     };
   },
-};
+});
+const keenEye = accuracyGuard("keen-eye");
 
 const staticAbility: AbilityHandler = {
   id: "static",
@@ -3769,6 +3771,9 @@ const gorillaTactics: AbilityHandler = {
       : 1,
 };
 
+// Œil Révélateur (minds-eye): Regard Vif, blind to evasion, and Querelleur (`ghost-immunity-bypass`).
+const mindsEye: AbilityHandler = { ...accuracyGuard("minds-eye"), ignoresEvasion: true };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -4061,4 +4066,5 @@ export const abilityHandlers: AbilityHandler[] = [
   quickDraw,
   curiousMedicine,
   gorillaTactics,
+  mindsEye,
 ];

@@ -955,7 +955,8 @@ export interface Translations {
   "moveTooltip.tag.cureOwnStatus": string;
   "moveTooltip.tag.requiresSharedType": string;
   "moveTooltip.tag.requiresSnow": string;
-  "moveTooltip.tag.requiresDarkrai": string;
+  "moveTooltip.tag.requiresSpecies": string;
+  "moveTooltip.tag.cannotRepeat": string;
   "moveTooltip.tag.callMoveAlly": string;
   "moveTooltip.tag.encoreBlocked": string;
   "battle.noEffect": string;

@@ -213,6 +213,11 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Quand le porteur finit un tour où il a attaqué, 30 % de chances que le coût en CT de ce tour soit divisé par deux.",
     es: "Cuando el portador termina un turno en el que ha atacado, 30 % de probabilidad de que el coste en CT de ese turno se reduzca a la mitad.",
   },
+  "minds-eye": {
+    en: "The holder's Normal and Fighting moves hit Ghosts, it ignores the evasion of its targets, and its Accuracy can't be lowered.",
+    fr: "Les capacités Normal et Combat du porteur touchent les Spectre, il ignore l'Esquive de ses cibles et sa Précision ne peut pas baisser.",
+    es: "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora la Evasión de sus objetivos y su Precisión no puede bajar.",
+  },
   "curious-medicine": {
     en: "At the start of battle, the stat changes of the allies within 2 tiles are removed.",
     fr: "Au début du combat, annule les changements de statistiques des alliés à 2 cases ou moins.",
