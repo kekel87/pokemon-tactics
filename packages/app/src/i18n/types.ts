@@ -953,6 +953,8 @@ export interface Translations {
   "moveTooltip.tag.curesTarget": string;
   "moveTooltip.tag.healsMoreInSand": string;
   "moveTooltip.tag.stoppedByDamp": string;
+  "moveTooltip.tag.ignoresAbilities": string;
+  "moveTooltip.tag.physicalIfStronger": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;

@@ -1,4 +1,5 @@
 import type { BattleState } from "../types/battle-state";
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { ignoresBreakableAbilities } from "./ability-suppression";
 import { hasLivingAllyWithin } from "./ally-search";
@@ -16,8 +17,9 @@ export function friendGuardMultiplier(
   state: BattleState,
   attacker: PokemonInstance,
   defender: PokemonInstance,
+  move: MoveDefinition,
 ): number {
-  if (ignoresBreakableAbilities(attacker)) {
+  if (ignoresBreakableAbilities(attacker, move)) {
     return 1;
   }
   return hasLivingAllyWithin(

@@ -28,7 +28,7 @@ export function firstHitShell(
   if (damage <= 0) {
     return null;
   }
-  const abilityId = resolveDefensiveAbility(abilityRegistry, target, attacker)?.id;
+  const abilityId = resolveDefensiveAbility(abilityRegistry, target, attacker, move)?.id;
   if (
     abilityId === "ice-face" &&
     target.iceFaceBroken !== true &&

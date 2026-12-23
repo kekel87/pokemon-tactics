@@ -284,6 +284,12 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
         : "moveTooltip.tag.statSourceTargetAttack",
     );
   }
+  if (move.ignoresAbilities === true) {
+    keys.push("moveTooltip.tag.ignoresAbilities");
+  }
+  if (move.physicalIfStronger === true) {
+    keys.push("moveTooltip.tag.physicalIfStronger");
+  }
   if (move.hitsPhysicalDefense === true) {
     keys.push("moveTooltip.tag.hitsPhysicalDefense");
   }

@@ -33,7 +33,7 @@ export function effectiveCritChance(
   abilityRegistry?: AbilityHandlerRegistry,
 ): number {
   // Brise Moule ignores the defender's breakable crit immunity, hence the same resolver as damage.
-  if (resolveDefensiveAbility(abilityRegistry, defender, attacker)?.preventsCrit) {
+  if (resolveDefensiveAbility(abilityRegistry, defender, attacker, move)?.preventsCrit) {
     return 0;
   }
   if (move.alwaysCrit === true || attacker.guaranteedCritArmed === true) {

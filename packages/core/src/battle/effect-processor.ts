@@ -296,6 +296,7 @@ export function processEffects(
       context.abilityRegistry,
       target,
       context.attacker,
+      context.move,
     )?.onMoveImmunity?.({
       self: target,
       move: context.move,
@@ -338,6 +339,7 @@ export function processEffects(
         context.abilityRegistry,
         target,
         context.attacker,
+        context.move,
       );
       const immunityResult = defensiveAbility?.onTypeImmunity?.({
         self: target,

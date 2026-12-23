@@ -206,6 +206,7 @@ import {
 import { soulHeartBoosts } from "./soul-heart";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
+import { withStrongerCategory } from "./stronger-category";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
 import { surelyHitsTwice } from "./surely-hits-twice";
@@ -841,7 +842,7 @@ export class BattleEngine {
     }
     // Brise Moule ignores Fermeté, so resolve it through the same breakable-ability path as damage.
     if (
-      resolveDefensiveAbility(this.abilityRegistry ?? undefined, defender, attacker)?.id ===
+      resolveDefensiveAbility(this.abilityRegistry ?? undefined, defender, attacker, move)?.id ===
       "sturdy"
     ) {
       return SurvivalGuardKind.Sturdy;
@@ -1459,7 +1460,12 @@ export class BattleEngine {
     if (!knowsTargetAbility) {
       return false;
     }
-    const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
+    const ability = resolveDefensiveAbility(
+      this.abilityRegistry ?? undefined,
+      target,
+      attacker,
+      move,
+    );
     if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
@@ -2048,9 +2054,9 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
-    const plated = withHeldItemType(
+    const plated = this.shapedByCaster(
+      pokemon,
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
-      effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
     // Poing Invisible (unseen-fist): contact moves go through Abri and Détection.
     const retargeted =
@@ -2071,6 +2077,12 @@ export class BattleEngine {
       return { ...retargeted, type };
     }
     return this.withAbilityType(pokemon, retargeted);
+  }
+
+  /** What the caster itself makes of the move: the type its item gives, its stronger attack stat. */
+  private shapedByCaster(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
+    const typed = withHeldItemType(move, effectiveHeldItem(this.state, pokemon, this.itemRegistry));
+    return withStrongerCategory(pokemon, typed);
   }
 
   /**
@@ -5670,7 +5682,8 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    const converted = this.convertedByAbility(pokemon, move);
+    const shaped = this.shapedByCaster(pokemon, move);
+    const converted = this.convertedByAbility(pokemon, shaped);
     const context = resolveCasterMoveContext(
       this.state,
       pokemon,
@@ -5679,7 +5692,7 @@ export class BattleEngine {
       this.abilityRegistry ?? undefined,
     );
     const abilityId = effectiveAbilityId(pokemon);
-    return converted === move || abilityId === undefined
+    return converted === shaped || abilityId === undefined
       ? context
       : { ...context, causes: [{ kind: "ability", abilityId }, ...context.causes] };
   }
@@ -6016,7 +6029,7 @@ export class BattleEngine {
   ): { events: BattleEvent[]; bounces: boolean } | null {
     const registry = this.abilityRegistry ?? undefined;
     const targetAbility = readsTargetAbility
-      ? resolveDefensiveAbility(registry, target, caster)
+      ? resolveDefensiveAbility(registry, target, caster, move)
       : undefined;
     const isEnemy = target.playerId !== caster.playerId;
 

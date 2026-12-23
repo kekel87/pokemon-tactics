@@ -71,6 +71,18 @@ describe("the AI and abilities that waste a move", () => {
   });
 });
 
+describe("the AI and moves that go through talents", () => {
+  it("plays Choc Météore into Garde Mystik, and counts on the K.O. through Fermeté", () => {
+    expect(score("sunsteel-strike", { foe: { abilityId: "wonder-guard" } })).toBe(
+      score("sunsteel-strike"),
+    );
+    const frail = { currentHp: 5, maxHp: 5 };
+    expect(score("sunsteel-strike", { foe: { ...frail, abilityId: "sturdy" } })).toBe(
+      score("sunsteel-strike", { foe: frail }),
+    );
+  });
+});
+
 describe("the AI and what anyone can see", () => {
   it.each([
     [

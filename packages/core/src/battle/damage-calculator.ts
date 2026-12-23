@@ -117,7 +117,7 @@ export function calculateDamageWithCrit(
   const attackerAbility = abilityRegistry?.getForPokemon(attacker);
   // Brise Moule (attacker) ignores the defender's breakable abilities (Isograisse, Filtre,
   // Multiécaille, Armurbaston/Coque Armure crit-block, …) during this hit.
-  const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker);
+  const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker, move);
 
   const scrappyGhostBypass = bypassesGhostImmunity(attackerAbility?.id, defender);
 

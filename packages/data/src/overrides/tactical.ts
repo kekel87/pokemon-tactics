@@ -59,6 +59,8 @@ export interface TacticalOverride {
   dynamicPower?: DynamicPowerSpec;
   ignoresBurnAttackDrop?: boolean;
   hitsPhysicalDefense?: boolean;
+  ignoresAbilities?: boolean;
+  physicalIfStronger?: boolean;
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
   secondType?: PokemonType;
   hitsAirborne?: boolean;
@@ -5291,5 +5293,22 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stages: 1,
       },
     ],
+  },
+  // Lot 7c : ignorer les talents.
+  "sunsteel-strike": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }],
+    ignoresAbilities: true,
+  },
+  "moongeist-beam": {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+    ignoresAbilities: true,
+  },
+  "photon-geyser": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }],
+    ignoresAbilities: true,
+    physicalIfStronger: true,
   },
 };

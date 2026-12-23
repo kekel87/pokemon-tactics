@@ -104,6 +104,10 @@ export interface MoveDefinition {
   attackStatSource?: AttackStatSource;
   /** Special move that hits the target's physical Defense instead of Sp. Def (psyshock, psystrike). */
   hitsPhysicalDefense?: boolean;
+  /** Choc Météore, Rayon Spectral, Photo-Geyser: goes through talents like Brise Moule. */
+  ignoresAbilities?: boolean;
+  /** Photo-Geyser: physical when the user's Attack beats its Sp. Atk. */
+  physicalIfStronger?: boolean;
   /** Force a type-effectiveness multiplier against one type (freeze-dry: x2 vs Water). */
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
   /** Flying Press: the matchup of this type multiplies that of the move's own; the STAB does not see it. */

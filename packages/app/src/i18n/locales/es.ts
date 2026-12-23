@@ -969,6 +969,8 @@ const es: Translations = {
     "🌿 Cura al objetivo · si lo logra, el usuario recupera la mitad de sus PS",
   "moveTooltip.tag.healsMoreInSand": "🏜️ Restaura 2/3 de los PS con tormenta de arena",
   "moveTooltip.tag.stoppedByDamp": "💧 La anula Humedad, sin coste",
+  "moveTooltip.tag.ignoresAbilities": "🎯 Ignora la habilidad del objetivo",
+  "moveTooltip.tag.physicalIfStronger": "⚖️ Físico si el Ataque supera al At. Esp.",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
