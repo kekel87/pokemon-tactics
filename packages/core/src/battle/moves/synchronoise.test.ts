@@ -28,5 +28,7 @@ describe("Synchropeine (synchronoise)", () => {
     expect(damageTo(stranger.events, "foe")).toBe(0);
     expect(shared.engine.estimateDamage("caster", "synchronoise", "foe")?.max).toBeGreaterThan(0);
     expect(stranger.engine.estimateDamage("caster", "synchronoise", "foe")?.max).toBe(0);
+    expect(shared.engine.isMoveWastedOn("caster", "synchronoise", "foe", true)).toBe(false);
+    expect(stranger.engine.isMoveWastedOn("caster", "synchronoise", "foe", true)).toBe(true);
   });
 });

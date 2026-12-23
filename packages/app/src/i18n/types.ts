@@ -980,6 +980,9 @@ export interface Translations {
   "moveTooltip.tag.banefulBunker": string;
   "moveTooltip.tag.stealStatBoosts": string;
   "moveTooltip.tag.kingsShield": string;
+  "moveTooltip.tag.strongerInGravity": string;
+  "moveTooltip.tag.splitsHits": string;
+  "moveTooltip.tag.obstruct": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
   "moveTooltip.tag.cureOwnStatus": string;
@@ -1152,6 +1155,7 @@ export interface Translations {
   "battleLog.defense.kings_shield": string;
   "battleLog.defense.metal_burst": string;
   "battleLog.defense.mirror_coat": string;
+  "battleLog.defense.obstruct": string;
   "battleLog.defense.protect": string;
   "battleLog.defense.quick_guard": string;
   "battleLog.defense.spiky_shield": string;

@@ -55,6 +55,8 @@ export const DynamicPowerKind = {
   StockpileLayers: "stockpile_layers",
   /** ×2 if the last move played on the field was `twinMoveId`, and it landed (fusion-bolt, fusion-flare). */
   AfterTwinMove: "after_twin_move",
+  /** ×1.5 if the target stands in a Gravité zone (grav-apple). */
+  TargetInGravity: "target_in_gravity",
   /** Power = the held berry's, already read with its type by `withHeldItemType` (natural-gift). */
   HeldBerryGift: "held_berry_gift",
 } as const;

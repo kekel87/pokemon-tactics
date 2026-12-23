@@ -110,6 +110,8 @@ export interface MoveDefinition {
   targetsAllyOrSelf?: boolean;
   /** Only aims at the tile of a fainted ally (Second Souffle). */
   targetsFaintedAlly?: boolean;
+  /** Draco-Flèches: its hits are shared with a second foe standing next to the target. */
+  splitsHits?: boolean;
   /** Recompute base power at hit time from battle state (facade, hex, electro-ball, ...). */
   dynamicPower?: DynamicPowerSpec;
   /** Normalise (normalize): scales the power `dynamicPower` resolves to. */
