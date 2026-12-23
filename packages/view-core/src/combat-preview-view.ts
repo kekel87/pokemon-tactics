@@ -85,6 +85,16 @@ function visibleOhkoImmunity(preview: MovePreview, abilityKnown: boolean): OhkoI
   return preview.ohkoImmunity;
 }
 
+/**
+ * Absorbe-Eau, Anti-Bruit and the like, once known: the strike reads as an immunity. Unrevealed, they
+ * stay a surprise and the forecast keeps its damage.
+ */
+function withoutAbsorbedDamage(preview: MovePreview): MovePreview {
+  return preview.isStoppedByAbility && preview.damage !== null
+    ? { ...preview, damage: { ...preview.damage, min: 0, max: 0, likely: 0, effectiveness: 0 } }
+    : preview;
+}
+
 /** A move that can actually deal damage — the only kind type immunity fully blocks. */
 function isDamagingMove(move: MoveDefinition): boolean {
   return move.category !== Category.Status && getEffectivePowerFloor(move) > 0;
@@ -285,18 +295,19 @@ export function buildCombatPreviewView(
   // share of the target's max HP instead. An ally's readout is unchanged, exact figures and all.
   const fogged = !isAlly && context.isEnemyInfoHidden();
   const read = () => engine.previewMove(attackerId, moveId, target.id, targetPosition);
-  const preview = fogged ? engine.withoutUnseenShell(target, read) : read();
-  if (!preview) {
+  const forecast = fogged ? engine.withoutUnseenShell(target, read) : read();
+  if (!forecast) {
     return null;
   }
 
   const language = context.getLanguage();
-  const damage = preview.damage;
-  const hasDamage = damage !== null && damage.max > 0;
   const itemKnown = !fogged || target.revealedItem === true;
   // Resolved once and shared by the verdict and the "HP left" line: masking the immunity in one but
   // not the other would print "K.O." over an empty forecast bar.
   const abilityKnown = isAbilityKnownToPlayer(target, fogged);
+  const preview = abilityKnown ? withoutAbsorbedDamage(forecast) : forecast;
+  const damage = preview.damage;
+  const hasDamage = damage !== null && damage.max > 0;
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
   const { outcome, verdictLabel } = buildVerdict(
     context,
