@@ -5143,4 +5143,32 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.BreakProtection }, { kind: EffectKind.Damage }],
     bypassProtect: true,
   },
+  "thousand-waves": {
+    targeting: { kind: TargetingKind.Zone, radius: 2 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        positionLinked: true,
+        linkRadius: 2,
+      },
+    ],
+  },
+  "fairy-lock": {
+    // Verrou Enchanté : personne ne se déplace à son prochain tour, le lanceur non plus.
+    targeting: { kind: TargetingKind.Zone, radius: 3 },
+    effects: [
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, turns: 1 },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        turns: 2,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.MajorStatus,
+  },
 };

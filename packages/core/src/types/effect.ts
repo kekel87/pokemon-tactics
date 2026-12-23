@@ -33,6 +33,10 @@ export type Effect =
        * Mirrors the Magnépik (magnet-pull) ability state. Mutually exclusive with damagePerTurn.
        */
       positionLinked?: boolean;
+      /** The position-linked trap holds as long as the caster stays within this many tiles, not just beside. */
+      linkRadius?: number;
+      /** Lasts exactly this many ends of the target's turns, instead of the status' own duration. */
+      turns?: number;
       target?: typeof EffectTarget.Self;
       /** Only apply this effect when the predicate holds (alluring-voice, burning-jealousy). */
       appliesIf?: ConditionKind;

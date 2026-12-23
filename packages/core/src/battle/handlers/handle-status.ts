@@ -21,6 +21,7 @@ import { isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveFailed } from "../move-failed";
+import { slipsThroughTrap } from "../pure-trap";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
 import { isUnderNoSleepAura } from "../uproar-aura";
@@ -108,7 +109,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         ? (effect.statuses[Math.floor(random() * effect.statuses.length)] ?? effect.statuses[0])
         : effect.status;
 
-    const targetTypes = context.targetTypesMap.get(target.id) ?? [];
+    const targetTypes =
+      target.id === context.attacker.id
+        ? context.attackerTypes
+        : (context.targetTypesMap.get(target.id) ?? []);
     // Brise Moule ignores the target's breakable status-blockers (Vaccin, Échauffement, Feuille
     // Garde, …). Non-breakable hooks (Matinal duration, Synchro reaction) still resolve.
     const targetAbility = resolveDefensiveAbility(
@@ -135,8 +139,9 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     }
 
     if (
-      isImmuneToStatusByType(targetTypes, status) &&
-      !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status)
+      (status === StatusTypeEnum.Trapped && slipsThroughTrap(targetTypes, context.move)) ||
+      (isImmuneToStatusByType(targetTypes, status) &&
+        !corrodesTypeImmunity(context.abilityRegistry, context.attacker, status))
     ) {
       events.push({
         type: BattleEventType.StatusImmune,
@@ -297,10 +302,15 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
 
       let remainingTurns = -1;
       if (!isPositionLinkedTrap) {
-        const baseDuration = getStatusDuration(status, random, statusRules) ?? 1;
+        const fixedTurns = "turns" in effect ? effect.turns : undefined;
+        const baseDuration = fixedTurns ?? getStatusDuration(status, random, statusRules) ?? 1;
         remainingTurns = baseDuration;
         // Accro Griffe (grip-claw): the attacker forces a partial trap to its maximum duration.
-        if (status === StatusTypeEnum.Trapped && attackerItem?.maximizesTrapDuration === true) {
+        if (
+          fixedTurns === undefined &&
+          status === StatusTypeEnum.Trapped &&
+          attackerItem?.maximizesTrapDuration === true
+        ) {
           remainingTurns = TRAPPED_MAX_DURATION;
         }
         if (targetAbility?.onStatusDurationModify) {
@@ -330,6 +340,9 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         remainingTurns,
         ...(status === StatusTypeEnum.Seeded || isPositionLinkedTrap
           ? { sourceId: context.attacker.id }
+          : {}),
+        ...(isPositionLinkedTrap && effect.linkRadius !== undefined
+          ? { linkRadius: effect.linkRadius }
           : {}),
         ...(trapDamagePerTurn === undefined ? {} : { damagePerTurn: trapDamagePerTurn }),
       });

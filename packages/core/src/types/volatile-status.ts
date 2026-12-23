@@ -5,6 +5,8 @@ export interface VolatileStatus {
   type: StatusType;
   remainingTurns: number;
   sourceId?: string;
+  /** Trapped only: the trap holds while its source stays within this many tiles, beside it by default. */
+  linkRadius?: number;
   damagePerTurn?: number;
   statChangeApplied?: boolean;
   /** Intimidated only: the Attack stages it really moved, given back when the aura lifts. */

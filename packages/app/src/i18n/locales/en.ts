@@ -942,6 +942,8 @@ const en: Translations = {
   "moveTooltip.tag.afterTwinMove": "✖️ Double damage right after {move}",
   "moveTooltip.tag.craftyShield": "🧿 Blocks enemy status moves until the next turn",
   "moveTooltip.tag.splashDamage": "🔥 The target's allies 1 tile away lose 1/16 of their HP",
+  "moveTooltip.tag.linkedTrap": "⛓ Roots the target while the user stays within {radius} tiles",
+  "moveTooltip.tag.nobodyMoves": "🔒 Nobody moves on their next turn, the user included",
   "moveTooltip.tag.kingsShield": "👑 Stops attacks only · contact: Attack -1",
   "moveTooltip.tag.spikyShield": "🌵 Hurts contact attackers (1/8 of their HP)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Changes the target's Ability to Simple",
