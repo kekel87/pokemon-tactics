@@ -101,6 +101,13 @@ export function removeAurasOfCaster(state: BattleState, casterId: string): TeamA
   return removed;
 }
 
+/** Brise-Barrière (screen-cleaner): Protection, Mur Lumière and Voile Aurore, whoever cast them. */
+export function removeDamageScreens(state: BattleState): TeamAura[] {
+  const screens = state.auras.filter((aura) => DAMAGE_SCREENS.has(aura.kind));
+  state.auras = state.auras.filter((aura) => !DAMAGE_SCREENS.has(aura.kind));
+  return screens;
+}
+
 export interface ExpiredAuraEntry {
   casterId: string;
   kind: AuraKind;
