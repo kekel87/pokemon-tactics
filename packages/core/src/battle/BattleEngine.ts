@@ -206,7 +206,7 @@ import {
   getTerrainTypeBonusFactor,
   isTerrainImmune,
 } from "./terrain-effects";
-import { isFrozen, thawsItsUser } from "./thaw";
+import { asThawedByItsMove, isFrozen, thawsItsUser } from "./thaw";
 import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
@@ -519,10 +519,12 @@ export class BattleEngine {
     // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
     // destination), so zones / height / terrain / facing reflect where it would actually fire from.
     const originPosition = attackerPosition ?? currentAttacker.position;
-    const attacker =
+    const attacker = asThawedByItsMove(
       attackerPosition === undefined
         ? currentAttacker
-        : { ...currentAttacker, position: attackerPosition };
+        : { ...currentAttacker, position: attackerPosition },
+      rawMove,
+    );
     const effectiveMove = this.resolveEffectiveMove(attacker, rawMove);
     // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
     if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
@@ -740,7 +742,7 @@ export class BattleEngine {
     if (isOhkoMove(move)) {
       return attacker.volatileStatuses.some((v) => v.type === StatusType.LockedOn)
         ? null
-        : ohkoAccuracy(move, this.effectiveTypesOf(attacker));
+        : ohkoAccuracy(move, this.effectiveTypesOf(this.asItWillStrike(attacker, move)));
     }
     return computeEffectiveAccuracy(
       move,

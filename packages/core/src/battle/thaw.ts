@@ -18,6 +18,15 @@ export function thawsItsUser(move: MoveDefinition): boolean {
   return move.flags?.defrost === true;
 }
 
+/** The mon as it strikes with `move`: the thaw comes before the hit, so the forecast reads it thawed. */
+export function asThawedByItsMove(pokemon: PokemonInstance, move: MoveDefinition): PokemonInstance {
+  if (!(isFrozen(pokemon) && thawsItsUser(move))) {
+    return pokemon;
+  }
+  const statusEffects = pokemon.statusEffects.filter((status) => status.type !== StatusType.Frozen);
+  return { ...pokemon, statusEffects };
+}
+
 /**
  * A Fire attack, or one of the few others that thaw (Ébullition, Sable Ardent…), frees the frozen
  * targets it wounded. Runs after the move's own effects: the burn it may inflict finds the target
