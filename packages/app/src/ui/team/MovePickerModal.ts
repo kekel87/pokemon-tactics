@@ -71,12 +71,12 @@ export function openMovePickerModal(options: MovePickerOptions): void {
   const entries: MoveEntry[] = options.allMoves
     ? getAllMoveInfos().map((info) => ({
         id: info.id,
-        info,
+        info: getMoveInfo(info.id, options.pokemonId),
         implemented: true,
         searchText: info.searchText,
       }))
     : getLearnsetForPokemon(options.pokemonId).map((id) => {
-        const info = getMoveInfo(id);
+        const info = getMoveInfo(id, options.pokemonId);
         return {
           id,
           info,

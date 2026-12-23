@@ -225,6 +225,7 @@ import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
+import { withUserFormType } from "./user-form-type";
 import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
@@ -2041,12 +2042,15 @@ export class BattleEngine {
         source = called;
       }
     }
-    const morphed = resolveNaturePowerMove(
-      (id) => this.moveRegistry.get(id),
-      this.state,
-      this.grid,
+    const morphed = withUserFormType(
+      resolveNaturePowerMove(
+        (id) => this.moveRegistry.get(id),
+        this.state,
+        this.grid,
+        pokemon,
+        source,
+      ),
       pokemon,
-      source,
     );
     const swapped = withStoredDamage(
       pokemon,
@@ -5705,7 +5709,7 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    const shaped = this.shapedByCaster(pokemon, move);
+    const shaped = this.shapedByCaster(pokemon, withUserFormType(move, pokemon));
     const converted = this.convertedByAbility(pokemon, shaped);
     const context = resolveCasterMoveContext(
       this.state,
