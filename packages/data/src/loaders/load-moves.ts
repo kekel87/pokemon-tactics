@@ -9,6 +9,8 @@ interface BaseMoveData {
   power: number;
   accuracy: number;
   pp: number;
+  /** Crit stages the move adds: one less than on the reference's scale. */
+  critRatio?: number;
   ignoresHeight?: boolean;
   flags?: MoveFlags;
 }
@@ -77,6 +79,7 @@ export function loadMovesFromReference(
       power: ref.power ?? 0,
       accuracy: ref.accuracy ?? 100,
       pp: ref.pp,
+      ...(ref.critRatio > 1 ? { critRatio: ref.critRatio - 1 } : {}),
       ...(flags ? { flags } : {}),
     });
   }

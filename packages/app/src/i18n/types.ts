@@ -850,6 +850,7 @@ export interface Translations {
   "moveTooltip.tag.focusEnergy": string;
   "moveTooltip.tag.laserFocus": string;
   "moveTooltip.tag.dragonCheer": string;
+  "moveTooltip.tag.highCrit": string;
   "moveTooltip.tag.alwaysCrit": string;
   "moveTooltip.tag.ignoresDefensiveStages": string;
   "moveTooltip.tag.cannotKo": string;

@@ -212,6 +212,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       keys.push("moveTooltip.tag.spikyShield");
     }
   }
+  if ((move.critRatio ?? 0) > 0) {
+    keys.push("moveTooltip.tag.highCrit");
+  }
   if (move.alwaysCrit === true) {
     keys.push("moveTooltip.tag.alwaysCrit");
   }

@@ -51,7 +51,6 @@ export interface TacticalOverride {
   semiInvulnerableState?: SemiInvulnerableStateType;
   disabledUnderGravity?: boolean;
   chargeEffects?: Effect[];
-  critRatio?: number;
   targetsAlly?: boolean;
   targetsAllyOrSelf?: boolean;
   dynamicPower?: DynamicPowerSpec;
@@ -1885,13 +1884,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
     ],
     twoTurnCharge: true,
-    critRatio: 1,
   },
   "razor-wind": {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }],
     twoTurnCharge: true,
-    critRatio: 1,
   },
   // ── Famille Priorité / timing conditionnel (plan 150) ──
   // Pas de notion de priorité dans le CT : le coût (dérivé de la puissance) ordonne déjà (Bluff léger,
@@ -3850,7 +3847,6 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     // Aéroblast : une seule cible à distance (canon « any »), taux de critique élevé.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
     effects: [{ kind: EffectKind.Damage }],
-    critRatio: 1,
   },
   "hone-claws": {
     targeting: { kind: TargetingKind.Self },
@@ -4146,7 +4142,6 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     // Appel Attaque : l'essaim fond sur une cible proche (canon « normal »), taux de critique élevé.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
     effects: [{ kind: EffectKind.Damage }],
-    critRatio: 1,
   },
   "defend-order": {
     targeting: { kind: TargetingKind.Self },
@@ -4238,13 +4233,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     // Spatio-Rift : déchirure de l'espace devant le lanceur (canon « normal »), taux de critique élevé.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
     effects: [{ kind: EffectKind.Damage }],
-    critRatio: 1,
   },
   "aqua-cutter": {
     // Tranch'Aqua : lame d'eau (règle Lame → slash), taux de critique élevé.
     targeting: { kind: TargetingKind.Slash },
     effects: [{ kind: EffectKind.Damage }],
-    critRatio: 1,
   },
   "magma-storm": {
     // Vortex Magma : tourbillon de magma lancé plus loin que Danse Flammes, piège 1/8 par tour.

@@ -1,9 +1,20 @@
 import { TargetingKind } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
+import movesReference from "../reference/moves.json";
 import { loadData } from "./load-data";
 import { deepMerge } from "./merge";
 
 describe("loadData", () => {
+  it("gives every move the crit stage of the reference", () => {
+    const referenceRatios = new Map(movesReference.map(({ id, critRatio }) => [id, critRatio]));
+    const { moves } = loadData();
+    const stages = moves.map(({ id, critRatio }) => [id, critRatio ?? 0]);
+    const expected = moves.map(({ id }) => [id, (referenceRatios.get(id) ?? 1) - 1]);
+
+    expect(stages).toEqual(expected);
+    expect(stages.filter(([, stage]) => stage !== 0).length).toBeGreaterThan(15);
+  });
+
   it("returns at least 4 pokemon", () => {
     const data = loadData();
     expect(data.pokemon.length).toBeGreaterThanOrEqual(4);
