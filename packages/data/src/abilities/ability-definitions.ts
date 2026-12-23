@@ -11,6 +11,7 @@ import type {
 } from "@pokemon-tactic/core";
 import {
   AbilityChangeReason,
+  Arrival,
   abilityShieldBlock,
   applyAbilityChange,
   applyOpponentStatDrop,
@@ -43,6 +44,7 @@ import {
   postEntryHazard,
   postFieldTerrain,
   recycleConsumedItem,
+  removeDamageScreens,
   resolveBaseTypes,
   restoreHp,
   StatName,
@@ -2953,12 +2955,13 @@ const battery: AbilityHandler = { id: "battery" };
 const soulHeart: AbilityHandler = { id: "soul-heart" };
 const disguise: AbilityHandler = { id: "disguise" };
 
-// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), switching out
-// (Escampette, Repli Tactique), copying (Danseuse, Receveur).
+// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), copying
+// (Danseuse, Receveur).
 const schooling: AbilityHandler = { id: "schooling" };
 const rksSystem: AbilityHandler = { id: "rks-system" };
-const wimpOut: AbilityHandler = { id: "wimp-out" };
-const emergencyExit: AbilityHandler = { id: "emergency-exit" };
+// Escampette, Repli Tactique: home as soon as the action leaves the holder at half its HP or less.
+const wimpOut: AbilityHandler = { id: "wimp-out", withdrawsAtHalfHp: true };
+const emergencyExit: AbilityHandler = { id: "emergency-exit", withdrawsAtHalfHp: true };
 // Filature (stakeout): twice the damage on a foe that has just come back or withdrawn.
 const stakeout: AbilityHandler = {
   id: "stakeout",
@@ -3267,10 +3270,59 @@ const perishBody: AbilityHandler = {
 const steelySpirit: AbilityHandler = { id: "steely-spirit" };
 
 // No effect yet (see plan 264, « À valider »): no move redirection on the grid (Propulseur, Nerfs
-// d'Acier), no screen standing at battle start (Brise-Barrière).
+// d'Acier).
 const propellerTail: AbilityHandler = { id: "propeller-tail" };
 const stalwart: AbilityHandler = { id: "stalwart" };
-const screenCleaner: AbilityHandler = { id: "screen-cleaner" };
+
+/**
+ * The talents of arrival play once each time their holder comes home or withdraws, the grid's reading
+ * of a switch-in (`PokemonInstance.arrival`). Nothing at battle start: nobody is hurt, boosted or
+ * screened yet.
+ */
+function onArrival(
+  act: (context: AuraCheckContext) => BattleEvent[],
+): NonNullable<AbilityHandler["onAuraCheck"]> {
+  return (context) => {
+    if (context.self.arrival !== Arrival.Fresh) {
+      return [];
+    }
+    context.self.arrival = Arrival.Settled;
+    return act(context);
+  };
+}
+
+/** Living teammates within 2 tiles, the nearest first. */
+function teammatesNearby({ self, state }: AuraCheckContext): PokemonInstance[] {
+  const distance = (mon: PokemonInstance) => manhattanDistance(mon.position, self.position);
+  return [...state.pokemon.values()]
+    .filter(
+      (mon) =>
+        mon.id !== self.id &&
+        mon.playerId === self.playerId &&
+        mon.currentHp > 0 &&
+        distance(mon) <= 2,
+    )
+    .sort((a, b) => distance(a) - distance(b));
+}
+
+// Brise-Barrière (screen-cleaner): on arrival, no damage screen is left on either side.
+const screenCleaner: AbilityHandler = {
+  id: "screen-cleaner",
+  onAuraCheck: onArrival(({ self, state }) => {
+    const screens = removeDamageScreens(state);
+    return screens.length === 0
+      ? []
+      : [
+          abilityEvent(self, "screen-cleaner", [self.id]),
+          ...screens.map((screen) => ({
+            type: BattleEventType.AuraBroken,
+            casterId: screen.casterPokemonId,
+            kind: screen.kind,
+            breakerId: self.id,
+          })),
+        ];
+  }),
+};
 
 // ===== Plan 265: Gen 9 base abilities (lot B) =====
 
@@ -3542,10 +3594,21 @@ const seedSower: AbilityHandler = {
   },
 };
 
-// No effect yet (see plan 265, « À valider »): no switch-in on the grid (Aux Petits Soins,
-// Supermutation), no Dondozo pairing (Commandant), berries (Ruminant), copying (Opportuniste),
+// No effect yet (see plan 265, « À valider »): no switch-in on the grid
+// (Supermutation), no Dondozo pairing (Commandant), berries (Ruminant), copying (Opportuniste),
 // confusion on poison (Emprise Toxique).
-const hospitality: AbilityHandler = { id: "hospitality" };
+// Aux Petits Soins (hospitality): on arrival, each teammate nearby gets a quarter of its HP back.
+const hospitality: AbilityHandler = {
+  id: "hospitality",
+  onAuraCheck: onArrival((context) =>
+    teammatesNearby(context).flatMap((ally) => {
+      const healing = restoreHp(ally, ally.maxHp / 4);
+      return healing.length === 0
+        ? []
+        : [abilityEvent(context.self, "hospitality", [ally.id]), ...healing];
+    }),
+  ),
+};
 const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
 const commander: AbilityHandler = { id: "commander" };
 const cudChew: AbilityHandler = { id: "cud-chew" };
@@ -3589,8 +3652,25 @@ const supremeOverlord: AbilityHandler = { id: "supreme-overlord" };
 // Armure Caudale (armor-tail): same effect as Corps Coloré.
 const armorTail: AbilityHandler = { id: "armor-tail", guardsSideFromDashes: true };
 
-// No effect yet (see plan 265, « À valider »): stat stages are all zero when the battle starts (Collab).
-const costar: AbilityHandler = { id: "costar" };
+// Collab (costar): on arrival, the holder takes the stat stages and the focus of its nearest teammate.
+const costar: AbilityHandler = {
+  id: "costar",
+  onAuraCheck: onArrival((context) => {
+    const { self } = context;
+    const [ally] = teammatesNearby(context);
+    if (ally === undefined) {
+      return [];
+    }
+    const changes = Object.values(StatName).flatMap((stat) =>
+      applyStageWrite(self, stat, ally.statStages[stat]),
+    );
+    const takesFocus = self.critStageBoost !== ally.critStageBoost;
+    self.critStageBoost = ally.critStageBoost;
+    return changes.length === 0 && !takesFocus
+      ? []
+      : [abilityEvent(self, "costar", [ally.id]), ...changes];
+  }),
+};
 
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,

@@ -144,7 +144,7 @@ import {
 } from "./field-terrain-system";
 import { intactShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
-import { ejectionTile } from "./forced-teleport";
+import { ejectionTile, ejectToSpawn } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
@@ -303,6 +303,7 @@ export class BattleEngine {
     lastTargetIds: [] as string[],
   };
   /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
+  private aboveHalfIds: ReadonlySet<string> = new Set();
   private preMoveSnapshot: {
     team: PokemonInstance[];
     entryHazards: EntryHazardCell[];
@@ -2428,6 +2429,7 @@ export class BattleEngine {
    * events, so this is exactly the set the player watched.
    */
   submitAction(playerId: string, action: Action): ActionResult {
+    this.noteWhoIsAboveHalf();
     const result = this.applyAction(playerId, action);
     // Frontière de résolution (plan 191) : le verdict de fin, resté révisable pendant toute la
     // résolution, est émis ici. `applyAction` est son unique appelant, donc c'est le seul endroit à
@@ -2890,6 +2892,57 @@ export class BattleEngine {
       events.push(event);
     }
     return reactions.length > 0;
+  }
+
+  /** Repli Tactique and Escampette look at who was above half its HP before the step being played. */
+  private noteWhoIsAboveHalf(): void {
+    this.aboveHalfIds = new Set(
+      [...this.state.pokemon.values()].filter(isAboveHalf).map((mon) => mon.id),
+    );
+  }
+
+  /** Repli Tactique, Escampette: the step just played took the holder to half its HP, it goes home. */
+  private settleWithdrawals(events: BattleEvent[]): void {
+    const leaving = [...this.state.pokemon.values()].filter(
+      (mon) =>
+        mon.currentHp > 0 &&
+        this.aboveHalfIds.has(mon.id) &&
+        !isAboveHalf(mon) &&
+        this.abilityRegistry?.getForPokemon(mon)?.withdrawsAtHalfHp === true,
+    );
+    this.noteWhoIsAboveHalf();
+    if (this.battleOver) {
+      return;
+    }
+    const threat = this.state.pokemon.get(this.state.activePokemonId)?.position ?? { x: 0, y: 0 };
+    let hasLeft = false;
+    for (const mon of leaving) {
+      const abilityId = effectiveAbilityId(mon);
+      // Bouton Fuite, Sac Fuite… already sent it home.
+      const isSentHome = events.some(
+        (event) => event.type === BattleEventType.Teleported && event.pokemonId === mon.id,
+      );
+      if (abilityId === undefined || isSentHome) {
+        continue;
+      }
+      const types = this.effectiveTypesOf(mon);
+      const teleported = ejectToSpawn(this.state, this.grid, mon, types, threat);
+      if (teleported !== null) {
+        hasLeft = true;
+        this.report([abilityActivatedOn(mon, mon, abilityId), teleported], events);
+      }
+    }
+    if (hasLeft) {
+      this.report(this.recomputeGasSuppression(), events);
+      this.emitPositionLinkedChecks(events);
+    }
+  }
+
+  private report(news: readonly BattleEvent[], events: BattleEvent[]): void {
+    for (const event of news) {
+      this.emit(event);
+      events.push(event);
+    }
   }
 
   /** `applyStatChangeItems` on what `events` holds from `start` on, then the links it may have moved. */
@@ -3928,6 +3981,7 @@ export class BattleEngine {
       );
     }
     this.settleStatChanges(repositionStart, events);
+    this.settleWithdrawals(events);
 
     this.applyChoiceLock(pokemon, moveId);
 
@@ -4624,6 +4678,7 @@ export class BattleEngine {
     events.push(retreatEvent);
 
     this.applyEntryHazardsOnPath(pokemon, [{ ...retreatPosition }], events);
+    this.emitPositionLinkedChecks(events);
   }
 
   private emitHitAndRunFallback(
@@ -4826,6 +4881,7 @@ export class BattleEngine {
     }
 
     this.emitPositionLinkedChecks(events);
+    this.settleWithdrawals(events);
     // Sac Fuite sent someone home, the walker or a foe it intimidated: the step can't be taken back.
     if (events.some((event) => event.type === BattleEventType.Teleported)) {
       this.preMoveSnapshot = null;
@@ -5126,6 +5182,7 @@ export class BattleEngine {
     this.handleEndTurnKos(endTurnResult.events, events);
     if (!this.battleOver) {
       this.settleStatChanges(endTurnStart, events);
+      this.settleWithdrawals(events);
       this.payCtActionCost(pokemonId, events);
       this.advanceTurn(events);
     }
@@ -5982,6 +6039,7 @@ export class BattleEngine {
         iterations++;
         continue;
       }
+      this.settleWithdrawals(events);
 
       const isLovestruck = startTurnResult.events.some(
         (event) => event.type === BattleEventType.InfatuationTriggered,
@@ -6024,6 +6082,7 @@ export class BattleEngine {
           return;
         }
         this.settleStatChanges(endTurnStart, events);
+        this.settleWithdrawals(events);
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();
@@ -6407,6 +6466,10 @@ export class BattleEngine {
       pokemon.lockedMoveId = moveId;
     }
   }
+}
+
+function isAboveHalf(pokemon: PokemonInstance): boolean {
+  return pokemon.currentHp > pokemon.maxHp / 2;
 }
 
 function abilityActivatedOn(

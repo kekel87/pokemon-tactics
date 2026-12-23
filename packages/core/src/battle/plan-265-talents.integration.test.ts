@@ -312,7 +312,6 @@ describe("Semencier (seed-sower)", () => {
 
 describe("abilities with no effect yet", () => {
   it.each([
-    "hospitality",
     "zero-to-hero",
     "commander",
     "cud-chew",

@@ -29,6 +29,7 @@ export {
   manhattanDistance,
   postAura,
   removeAurasOfCaster,
+  removeDamageScreens,
 } from "./battle/aura-system";
 export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
 export { berryPotency } from "./battle/berry-potency";
@@ -199,6 +200,7 @@ export {
   isValidHitAndRunRetreat,
 } from "./grid/validate-hit-and-run-retreat";
 export * from "./team/index";
+export { Arrival } from "./types/arrival";
 export {
   AbilityChangeReason,
   AuraDissipatedReason,

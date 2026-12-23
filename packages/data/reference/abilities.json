@@ -896,14 +896,14 @@
       "es": "Unísono"
     },
     "shortDescription": {
-      "en": "Copies ally's stat changes on entering battle.",
-      "fr": "Quand le Pokémon entre sur le terrain, il copie les changements de stats de son allié.",
-      "es": null
+      "en": "When the holder withdraws or returns to its starting zone, it copies the stat changes of its nearest ally within 2 tiles.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il copie les changements de stats de son allié le plus proche, à 2 cases ou moins.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, copia los cambios de características de su aliado más cercano, a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, it copies an ally’s stat changes.",
-      "fr": "Quand le Pokémon entre sur le terrain, il copie les changements de stats de son allié.",
-      "es": null
+      "en": "When the holder withdraws or returns to its starting zone, it copies the stat changes of its nearest ally within 2 tiles.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il copie les changements de stats de son allié le plus proche, à 2 cases ou moins.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, copia los cambios de características de su aliado más cercano, a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -1544,14 +1544,14 @@
       "es": "Retirada"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
+      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
+      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "flags": {
       "breakable": false,
@@ -2336,14 +2336,14 @@
       "es": "Hospitalidad"
     },
     "shortDescription": {
-      "en": "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
-      "fr": "Quand il rejoint le combat, ce Pokémon est aux petits soins avec son allié et restaure quelques PV.",
-      "es": null
+      "en": "When the holder withdraws or returns to its starting zone, restores 1/4 of the HP of its allies within 2 tiles.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il rend 1/4 de leurs PV à ses alliés à 2 cases ou moins.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, restaura 1/4 de los PS de sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, it showers its ally with hospitality, restoring a small amount of the ally's HP.",
-      "fr": "Quand il rejoint le combat, ce Pokémon est aux petits soins avec son allié et restaure quelques PV.",
-      "es": null
+      "en": "When the holder withdraws or returns to its starting zone, restores 1/4 of the HP of its allies within 2 tiles.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il rend 1/4 de leurs PV à ses alliés à 2 cases ou moins.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, restaura 1/4 de los PS de sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -5192,14 +5192,14 @@
       "es": "Antibarrera"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il retire toutes les Protection, Mur Lumière et Voile Aurore.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, elimina todos los Reflejo, Pantalla de Luz y Velo Aurora."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",
+      "fr": "Quand le porteur se replie ou revient sur sa zone de placement, il retire toutes les Protection, Mur Lumière et Voile Aurore.",
+      "es": "Cuando el portador se retira o vuelve a su zona inicial, elimina todos los Reflejo, Pantalla de Luz y Velo Aurora."
     },
     "flags": {
       "breakable": false,
@@ -7304,14 +7304,14 @@
       "es": "Huida"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
+      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
+      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "flags": {
       "breakable": false,

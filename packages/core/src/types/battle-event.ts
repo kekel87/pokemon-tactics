@@ -336,7 +336,8 @@ export type BattleEvent =
       casterId: string;
       kind: AuraKind;
       breakerId: string;
-      breakerMoveId: string;
+      /** Absent when a talent did it (Brise-Barrière). */
+      breakerMoveId?: string;
     }
   | {
       type: typeof BattleEventType.FieldTerrainPosted;
