@@ -11,7 +11,8 @@ import { preloadSoundBundle } from "../../audio/sound-bank";
 import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { resolveSlotGender } from "../../team/gender-helpers";
-import { getOpSetsByPokemonId } from "../../team/team-builder-data";
+import { duplicateFamilies, familyTakenIn } from "../../team/species-clause";
+import { getOpSetsByPokemonId, getPlayablePokemonById } from "../../team/team-builder-data";
 import { SaveDebouncer, slotFromOpSet, touchTeam } from "../../team/team-helpers";
 import { loadTeam, saveTeam } from "../../team/team-storage";
 import { renderPreservingFocus } from "../dom/preserve-focus";
@@ -37,6 +38,7 @@ export class TeamEditView {
   private team: TeamSet | null;
   private activeSlotIndex: number;
   private readonly slotsRow: SlotCardsRow;
+  private readonly duplicateNotice: HTMLDivElement;
   private readonly leftPanel: EditLeftPanel;
   private readonly rightPanel: EditRightPanel;
   private readonly editGrid: HTMLDivElement;
@@ -127,6 +129,12 @@ export class TeamEditView {
     });
     content.appendChild(this.slotsRow.element);
 
+    this.duplicateNotice = document.createElement("div");
+    this.duplicateNotice.className = "tb-duplicate-notice";
+    this.duplicateNotice.dataset.testid = "team-duplicate-notice";
+    this.duplicateNotice.setAttribute("role", "status");
+    content.appendChild(this.duplicateNotice);
+
     this.leftPanel = new EditLeftPanel({
       onAbilityChange: (id) => this.handleAbilityChange(id),
       onItemChange: (id) => this.handleItemChange(id),
@@ -176,7 +184,9 @@ export class TeamEditView {
     for (let i = 0; i < 6; i++) {
       slots.push(this.team.slots[i]);
     }
-    this.slotsRow.render(slots, this.activeSlotIndex);
+    const duplicates = duplicateFamilies(this.team);
+    this.slotsRow.render(slots, this.activeSlotIndex, new Set(duplicates.flat()));
+    this.renderDuplicateNotice(duplicates);
     this.countLabel.textContent = t("teamBuilder.slotCount").replace(
       "{count}",
       String(this.team.slots.length),
@@ -191,6 +201,20 @@ export class TeamEditView {
       this.leftPanel.render(activeSlot);
       this.rightPanel.render(activeSlot);
     }
+  }
+
+  /** A team saved or imported with two of a family stays as it is: the editor says what is wrong. */
+  private renderDuplicateNotice(duplicates: readonly [number, number][]): void {
+    const nameOf = (index: number): string => {
+      const pokemonId = this.team?.slots[index]?.pokemonId ?? "";
+      return getPlayablePokemonById(pokemonId)?.name ?? pokemonId;
+    };
+    this.duplicateNotice.hidden = duplicates.length === 0;
+    this.duplicateNotice.textContent = duplicates
+      .map(([first, second]) =>
+        t("teamBuilder.duplicateFamily", { first: nameOf(first), second: nameOf(second) }),
+      )
+      .join(" ");
   }
 
   private renderEmptyEdit(): void {
@@ -267,7 +291,7 @@ export class TeamEditView {
       // The first cry would otherwise wait on the whole sound bundle.
       preloadSoundBundle();
       openPokemonPickerModal({
-        excludePokemonIds: this.team.slots.map((s) => s.pokemonId),
+        isTaken: familyTakenIn(this.team),
         onSelect: (pokemon) => {
           if (this.team === null) {
             return;
