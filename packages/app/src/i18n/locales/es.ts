@@ -810,6 +810,7 @@ const es: Translations = {
   "infoPanel.volatile.smackedDown": "En el suelo",
   "infoPanel.volatile.typeAdded": "+ Tipo {type}",
   "infoPanel.volatile.electrified": "Electrificado {turns}t",
+  "infoPanel.volatile.ionDeluge": "Cortina Plasma",
   "infoPanel.volatile.typeChanged": "Tipo {types}",
   "infoPanel.volatile.noType": "Sin tipo",
   "infoPanel.volatile.abilityChanged": "Habilidad {ability}",
@@ -971,6 +972,10 @@ const es: Translations = {
   "moveTooltip.tag.stoppedByDamp": "💧 La anula Humedad, sin coste",
   "moveTooltip.tag.ignoresAbilities": "🎯 Ignora la habilidad del objetivo",
   "moveTooltip.tag.physicalIfStronger": "⚖️ Físico si el Ataque supera al At. Esp.",
+  "moveTooltip.tag.typeFromMemory": "💿 Toma el tipo del disco que lleva",
+  "moveTooltip.tag.typeFromUser": "🎭 Toma el primer tipo del usuario",
+  "moveTooltip.tag.ionDeluge":
+    "🌩️ Los movimientos Normal a 3 casillas pasan a Eléctrico hasta su próximo turno",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
@@ -1333,6 +1338,8 @@ const es: Translations = {
   "battleLog.status.electrified.removed": "Los movimientos de {name} recuperan su tipo.",
   "battleLog.paidForStats":
     "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
+  "battleLog.status.ion-deluge.applied": "¡Una cortina de plasma rodea a {name}!",
+  "battleLog.status.ion-deluge.removed": "La cortina de plasma se disipa alrededor de {name}.",
   "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
   "battleLog.status.telekinesis.removed": "{name} vuelve al suelo.",
   "battleLog.status.trapped.removed": "{name} se ha liberado de la trampa",
@@ -1469,6 +1476,8 @@ const es: Translations = {
     "Tipo ganado además de los suyos, tanto para el daño recibido como para sus ataques. Un cambio completo de tipo lo elimina.",
   "describe.infoPanel.volatile.electrified":
     "Todos sus movimientos son de tipo Eléctrico hasta el fin de su próximo turno.",
+  "describe.infoPanel.volatile.ionDeluge":
+    "Todo movimiento Normal usado a 3 casillas o menos pasa a ser Eléctrico, hasta el próximo turno de este Pokémon.",
   "describe.infoPanel.volatile.typeChanged":
     "Ahora es de tipo {types}: sus debilidades, resistencias y bonificación de tipo cambian con ello.",
   "describe.infoPanel.volatile.abilitySealed":

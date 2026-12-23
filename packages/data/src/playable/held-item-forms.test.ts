@@ -28,6 +28,7 @@ describe("held-item forms", () => {
     expect(lockedHeldItemIds("giratina")).toEqual([HeldItemId.GriseousOrb]);
     expect(lockedHeldItemIds("arceus")).toHaveLength(17);
     expect(lockedHeldItemIds("genesect")).toHaveLength(4);
+    expect(lockedHeldItemIds("silvally")).toHaveLength(17);
     expect(lockedHeldItemIds("pikachu")).toEqual([]);
   });
 

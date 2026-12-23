@@ -4,6 +4,8 @@ export const HeldItemTypeSource = {
   Plate: "plate",
   /** Techno-Buster (techno-blast). */
   Drive: "drive",
+  /** Coup Varia-Type (multi-attack). */
+  Memory: "memory",
   /** Don Naturel (natural-gift): the berry gives the power too, and is spent. */
   Berry: "berry",
 } as const;

@@ -23,7 +23,7 @@ import {
 } from "@pokemon-tactic/core";
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import type { ReferencePokemon } from "../loaders/reference-types";
-import { DRIVE_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
+import { DRIVE_TYPES, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
 import { withNaturalGift } from "./natural-gift";
 
 const LIFE_ORB_RECOIL_FRACTION = 10;
@@ -1425,6 +1425,11 @@ const baseItemHandlers: HeldItemHandler[] = [
   ...[...DRIVE_TYPES].map(([id, type]) => ({
     id,
     grantedMoveType: { source: HeldItemTypeSource.Drive, type },
+  })),
+  // ROM de Silvallié : seulement le type de Coup Varia-Type.
+  ...[...MEMORY_TYPES].map(([id, type]) => ({
+    id,
+    grantedMoveType: { source: HeldItemTypeSource.Memory, type },
   })),
 
   // Orbes Adamant, Perlé et Platiné : ×1,2 sur les capacités Dragon et du second type de leur légendaire.

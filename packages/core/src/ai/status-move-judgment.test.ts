@@ -528,6 +528,27 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "on a Ghost without a Drive": { foe: { definitionId: "gengar" } } },
   },
   {
+    moveId: "multi-attack",
+    worthIt: { caster: { heldItemId: HeldItemId.FireMemory }, foe: { definitionId: "gengar" } },
+    pointless: { "on a Ghost without a Memory": { foe: { definitionId: "gengar" } } },
+  },
+  {
+    moveId: "revelation-dance",
+    at: CASTER_TILE,
+    worthIt: { caster: { typeOverride: [PokemonType.Fire] }, foe: { definitionId: "gengar" } },
+    pointless: {
+      "on a foe its type can't hurt": {
+        caster: { typeOverride: [PokemonType.Normal] },
+        foe: { definitionId: "gengar" },
+      },
+    },
+  },
+  {
+    moveId: "plasma-fists",
+    worthIt: {},
+    pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
+  },
+  {
     moveId: "fusion-bolt",
     worthIt: {},
     pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },

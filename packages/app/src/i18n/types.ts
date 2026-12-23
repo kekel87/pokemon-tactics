@@ -804,6 +804,7 @@ export interface Translations {
   "infoPanel.volatile.smackedDown": string;
   "infoPanel.volatile.typeAdded": string;
   "infoPanel.volatile.electrified": string;
+  "infoPanel.volatile.ionDeluge": string;
   "infoPanel.volatile.typeChanged": string;
   "infoPanel.volatile.noType": string;
   "infoPanel.volatile.abilityChanged": string;
@@ -955,6 +956,9 @@ export interface Translations {
   "moveTooltip.tag.stoppedByDamp": string;
   "moveTooltip.tag.ignoresAbilities": string;
   "moveTooltip.tag.physicalIfStronger": string;
+  "moveTooltip.tag.typeFromMemory": string;
+  "moveTooltip.tag.typeFromUser": string;
+  "moveTooltip.tag.ionDeluge": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
@@ -1306,6 +1310,8 @@ export interface Translations {
   "battleLog.status.electrified.applied": string;
   "battleLog.status.electrified.removed": string;
   "battleLog.paidForStats": string;
+  "battleLog.status.ion-deluge.applied": string;
+  "battleLog.status.ion-deluge.removed": string;
   "battleLog.status.telekinesis.applied": string;
   "battleLog.status.telekinesis.removed": string;
   "battleLog.status.trapped.removed": string;
@@ -1409,6 +1415,7 @@ export interface Translations {
   "describe.infoPanel.volatile.noType": string;
   "describe.infoPanel.volatile.typeAdded": string;
   "describe.infoPanel.volatile.electrified": string;
+  "describe.infoPanel.volatile.ionDeluge": string;
   "describe.infoPanel.volatile.typeChanged": string;
   "describe.infoPanel.volatile.abilitySealed": string;
   "describe.infoPanel.volatile.abilityChanged": string;
