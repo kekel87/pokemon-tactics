@@ -212,8 +212,12 @@ export function getPlayablePokemonById(id: string): PlayablePokemon | null {
   return getCache().pokemonById.get(id) ?? null;
 }
 
-export function getMoveInfo(id: string): AvailableMove | null {
-  return getCache().moveById.get(id) ?? null;
+/** `userId`: the Pokémon that would use the move, whose form may set its type (Taurogne). */
+export function getMoveInfo(id: string, userId?: string): AvailableMove | null {
+  const { moveById, moveDefById } = getCache();
+  const info = moveById.get(id) ?? null;
+  const type = userId === undefined ? undefined : moveDefById.get(id)?.typeByUserForm?.[userId];
+  return info === null || type === undefined ? info : { ...info, type };
 }
 
 export function getAllMoveInfos(): readonly AvailableMove[] {
