@@ -1,3 +1,4 @@
+import { loadData } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
@@ -18,6 +19,11 @@ import {
   setupMove,
 } from "../../testing";
 import type { Position } from "../../types/position";
+import {
+  isAssistCallable,
+  isMetronomeCallable,
+  isSleepTalkCallable,
+} from "../move-copy/callable-moves";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -128,6 +134,14 @@ describe("Second Souffle (revival-blessing)", () => {
     expect(battle.caster.hasRevivedAlly).toBe(true);
     expect(battle.ally().hasRevivedAlly).toBeUndefined();
   });
+
+  it.each([isMetronomeCallable, isAssistCallable, isSleepTalkCallable])(
+    "is never drawn by a move that calls another (%o)",
+    (isCallable) => {
+      const move = loadData().moves.find(({ id }) => id === MOVE);
+      expect(move && isCallable(move)).toBe(false);
+    },
+  );
 
   it("ignores the guard of a foe nearby", () => {
     const battle = playMove(MOVE, {

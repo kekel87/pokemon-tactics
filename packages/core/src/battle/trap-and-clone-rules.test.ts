@@ -289,3 +289,12 @@ describe("Hache de Pierre (stone-axe) where the ground is odd", () => {
     },
   );
 });
+
+describe("a target the hit knocks out", () => {
+  it("is not told to lose a stage as well", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const { events, foe } = playMove("chilling-water", { foe: { currentHp: 1 } });
+    expect(foe.currentHp).toBe(0);
+    expect(eventTypes(events)).not.toContain(BattleEventType.StatChanged);
+  });
+});
