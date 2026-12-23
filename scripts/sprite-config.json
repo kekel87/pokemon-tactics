@@ -96,6 +96,11 @@
       "name": "growlithe"
     },
     {
+      "number": "0058",
+      "name": "growlithe-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0081",
       "name": "magnemite"
     },
@@ -162,6 +167,11 @@
     {
       "number": "0059",
       "name": "arcanine"
+    },
+    {
+      "number": "0059",
+      "name": "arcanine-hisui",
+      "form": "0001"
     },
     {
       "number": "0062",
@@ -650,6 +660,11 @@
       "name": "voltorb"
     },
     {
+      "number": "0100",
+      "name": "voltorb-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0037",
       "name": "vulpix"
     },
@@ -915,6 +930,11 @@
       "name": "qwilfish"
     },
     {
+      "number": "0211",
+      "name": "qwilfish-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0212",
       "name": "scizor"
     },
@@ -929,6 +949,11 @@
     {
       "number": "0215",
       "name": "sneasel"
+    },
+    {
+      "number": "0215",
+      "name": "sneasel-hisui",
+      "form": "0001"
     },
     {
       "number": "0216",
@@ -2455,6 +2480,11 @@
       "name": "zorua"
     },
     {
+      "number": "0570",
+      "name": "zorua-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0571",
       "name": "zoroark"
     },
@@ -2973,6 +3003,11 @@
     {
       "number": "0705",
       "name": "sliggoo"
+    },
+    {
+      "number": "0705",
+      "name": "sliggoo-hisui",
+      "form": "0001"
     },
     {
       "number": "0706",
