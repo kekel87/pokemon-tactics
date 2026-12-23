@@ -28,7 +28,6 @@ import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
 import { eatBerryFromHit } from "../eat-berry-from-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
-import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { breakShell, intactShell } from "../first-hit-shell";
@@ -37,6 +36,7 @@ import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
+import { loadedDiceDraw, type MultiHitLuck, multiHitLuck } from "../multi-hit-luck";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
 import { moveHasSecondaryEffect } from "../secondary-effect";
 import { shieldContactCost, shieldOf } from "../shields";
@@ -59,7 +59,7 @@ function rollMultiHitCount(min: number, max: number, random: RandomFn): number {
 function getHitCount(
   effect: Extract<Effect, { kind: typeof EffectKind.Damage }>,
   random: RandomFn,
-  skillLink: boolean,
+  luck: MultiHitLuck,
 ): number {
   if (effect.escalatingHitPower !== undefined) {
     return effect.escalatingHitPower.length;
@@ -68,10 +68,13 @@ function getHitCount(
     return 1;
   }
   if (typeof effect.hits === "number") {
-    return effect.hits;
+    const draw = loadedDiceDraw(effect.hits, luck);
+    return draw === undefined
+      ? effect.hits
+      : draw.min + Math.floor(random() * (draw.max - draw.min + 1));
   }
   // Multi-Coups (skill-link): variable-hit moves always land the maximum number of hits.
-  if (skillLink) {
+  if (luck.landsEveryHit) {
     return effect.hits.max;
   }
   return rollMultiHitCount(effect.hits.min, effect.hits.max, random);
@@ -133,6 +136,7 @@ function dealSingleHit(
   defenderTypes: PokemonType[],
   moveDamageAccumulator: { total: number; hasLanded: boolean },
   hitPowerOverride?: number,
+  powerFactor = 1,
 ): BattleEvent[] {
   const events: BattleEvent[] = [];
   const facingMod = context.facingModifierMap.get(target.id) ?? 1.0;
@@ -147,6 +151,7 @@ function dealSingleHit(
   if (hitPowerOverride !== undefined) {
     resolvedMove = { ...resolvedMove, power: hitPowerOverride };
   }
+  resolvedMove = { ...resolvedMove, power: resolvedMove.power * powerFactor };
 
   const { damage: baseDamage, isCrit } = calculateDamageWithCrit(
     striker,
@@ -645,15 +650,28 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.Damage }>;
   const teamPowers =
     effect.teamBeatUp === true ? beatUpPowers(context.state, context.attacker) : undefined;
-  // Multi-Coups (skill-link) OR Dé Pipé (loaded-dice, maximizesMultiHit): variable-hit moves land max hits.
-  const skillLink =
-    context.abilityRegistry?.getForPokemon(context.attacker)?.id === "skill-link" ||
-    effectiveHeldItem(context.state, context.attacker, context.itemRegistry)?.maximizesMultiHit ===
-      true;
-  const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, skillLink);
+  const luck = multiHitLuck(
+    context.state,
+    context.attacker,
+    context.abilityRegistry,
+    context.itemRegistry,
+  );
+  const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, luck);
   const isMultiHit = hitCount > 1;
   const moveDamageAccumulator = { total: 0, hasLanded: false };
   const strikes = prepareStrikes(context);
+  // Laser Hasard: one draw for the whole move.
+  const powerFactor =
+    effect.doublePowerChance !== undefined && context.random() * 100 < effect.doublePowerChance
+      ? 2
+      : 1;
+  if (powerFactor > 1 && context.targets.length > 0) {
+    events.push({
+      type: BattleEventType.AllOutAttack,
+      attackerId: context.attacker.id,
+      moveId: context.move.id,
+    });
+  }
 
   for (const target of context.targets) {
     // Conditional damage branch (pollen-puff): only damage when the predicate holds (e.g. the
@@ -683,7 +701,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         break;
       }
 
-      if (hit > 0 && context.move.perHitAccuracy === true) {
+      if (hit > 0 && context.move.perHitAccuracy === true && !luck.landsEveryHit) {
         if (context.random() * 100 >= context.move.accuracy) {
           break;
         }
@@ -700,6 +718,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         defenderTypes,
         moveDamageAccumulator,
         hitPower,
+        powerFactor,
       );
       events.push(...hitEvents);
       actualHits++;

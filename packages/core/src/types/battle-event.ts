@@ -207,6 +207,7 @@ export type BattleEvent =
       pokemonId: string;
       reason: string;
     }
+  | { type: typeof BattleEventType.AllOutAttack; attackerId: string; moveId: string }
   | {
       type: typeof BattleEventType.MultiHitComplete;
       attackerId: string;

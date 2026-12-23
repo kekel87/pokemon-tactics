@@ -157,7 +157,11 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       keys.push("moveTooltip.tag.chargeReactionBide");
     } else {
       keys.push(
-        move.sunSkipsCharge ? "move.tooltip.twoTurnChargeSunSkip" : "move.tooltip.twoTurnCharge",
+        move.chargeSkippedIn === undefined
+          ? "move.tooltip.twoTurnCharge"
+          : move.chargeSkippedIn === Weather.Rain
+            ? "move.tooltip.twoTurnChargeRainSkip"
+            : "move.tooltip.twoTurnChargeSunSkip",
       );
     }
   }
@@ -324,6 +328,18 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     )
   ) {
     keys.push("moveTooltip.tag.escalatingHits");
+  }
+  if (move.effects.some((effect) => "doublePowerChance" in effect)) {
+    keys.push("moveTooltip.tag.fickleBeam");
+  }
+  if (move.superEffectiveMultiplier !== undefined) {
+    keys.push("moveTooltip.tag.superEffectiveBoost");
+  }
+  if (move.id === "hydro-steam") {
+    keys.push("moveTooltip.tag.strongInSun");
+  }
+  if (move.perHitAccuracy === true) {
+    keys.push("moveTooltip.tag.eachHitCanMiss");
   }
   if (move.crashOnMiss !== undefined) {
     keys.push("moveTooltip.tag.crashOnMiss");
