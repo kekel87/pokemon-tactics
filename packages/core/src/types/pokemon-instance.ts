@@ -116,7 +116,13 @@ export interface PokemonInstance {
    */
   lockInMoveId?: string;
   lockInTurnsRemaining?: number;
-  chargingMove?: { moveId: string; targetPosition?: Position; reaction?: ChargeReaction };
+  chargingMove?: {
+    moveId: string;
+    targetPosition?: Position;
+    reaction?: ChargeReaction;
+    /** Patience (bide): turns left to wait, HP lost to moves meanwhile, and who struck last. */
+    stored?: { turnsLeft: number; damage: number; attackerId?: string };
+  };
   /**
    * Reactive-charge state (plan 150). `focusInterrupted` is set when a Mitra-Poing (`focus`) user
    * takes any direct damage while charging → its T2 strike fails. `shellTrapArmed` is set when a

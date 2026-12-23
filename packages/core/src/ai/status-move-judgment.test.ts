@@ -304,6 +304,15 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "bide",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["tackle"] } },
+    pointless: {
+      "against a foe that cannot strike": { foe: { moveIds: ["growl"] } },
+      "when too frail to wait": { foe: { moveIds: ["tackle"] }, caster: { currentHp: 100 } },
+    },
+  },
+  {
     moveId: "gear-up",
     at: CASTER_TILE,
     worthIt: { caster: { abilityId: "plus" } },

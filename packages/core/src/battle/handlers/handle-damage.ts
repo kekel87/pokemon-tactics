@@ -43,6 +43,7 @@ import { inflictRecoil } from "../inflict-recoil";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
+import { storeDamage } from "../stored-damage";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
 
 function rollMultiHitCount(min: number, max: number, random: RandomFn): number {
@@ -216,6 +217,7 @@ function dealSingleHit(
   if (context.move.isOhko) {
     damage = effectiveness === 0 ? 0 : target.maxHp;
   }
+  damage = context.move.fixedDamage ?? damage;
 
   const defenseResult =
     wideGuard ?? checkDefense(striker, target, context.move, damage, context.targetPosition);
@@ -281,7 +283,7 @@ function dealSingleHit(
     focusSashTriggered = true;
   }
 
-  if (isCrit) {
+  if (isCrit && context.move.fixedDamage === undefined) {
     events.push({ type: BattleEventType.CriticalHit, targetId: target.id });
   }
 
@@ -361,6 +363,7 @@ function dealSingleHit(
   const hpLost = Math.min(target.currentHp, actualDamage);
   target.currentHp -= hpLost;
   context.shared.lastDamageDealt += hpLost;
+  storeDamage(target, context.attacker.id, hpLost);
 
   if (actualDamage > 0) {
     context.shared.woundedPokemonIds ??= new Set<string>();
@@ -466,6 +469,7 @@ function dealSingleHit(
   const heldBeforeTheft = target.heldItemId;
   // A resist berry that softened this hit is already eaten by its holder: nothing left to steal.
   const berryAlreadyEaten =
+    context.move.fixedDamage === undefined &&
     targetItem?.softensHit?.(context.move.type, isSuperEffective) === true &&
     damageContext.fieldGlobal.defenderBerriesSuppressed !== true;
   if (!berryAlreadyEaten) {

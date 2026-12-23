@@ -202,6 +202,7 @@ import {
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
+import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
 import { surelyHitsTwice } from "./surely-hits-twice";
@@ -626,6 +627,20 @@ export class BattleEngine {
           postRollMultipliers: damageContext.postRollMultipliers,
         },
       );
+      if (move.fixedDamage !== undefined) {
+        const taken = throughShell(move.fixedDamage, target);
+        return {
+          ...estimate,
+          min: taken,
+          max: taken,
+          likely: taken,
+          facingModifier: 1,
+          heightModifier: 1,
+          terrainModifier: 1,
+          weatherModifier: 1,
+          screenModifier: 1,
+        };
+      }
       return {
         ...estimate,
         min: throughShell(estimate.min, target),
@@ -937,10 +952,28 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return false;
     }
+    if (pokemon.chargingMove !== undefined) {
+      return this.isStillBiding(pokemon, moveId);
+    }
     const skipsCharge =
       (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
-      activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb;
-    return move.twoTurnCharge === true && pokemon.chargingMove === undefined && !skipsCharge;
+      this.isSpedUpByHerb(pokemon, move);
+    return move.twoTurnCharge === true && !skipsCharge;
+  }
+
+  /** Patience waits a second turn before it strikes back. */
+  private isStillBiding(pokemon: PokemonInstance, moveId: string): boolean {
+    return (
+      pokemon.chargingMove?.moveId === moveId && (pokemon.chargingMove.stored?.turnsLeft ?? 0) > 0
+    );
+  }
+
+  /** Herbe Pouvoir (power-herb) skips a charge, not the wait of Patience: it needs the blows. */
+  private isSpedUpByHerb(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return (
+      move.chargeReaction !== ChargeReaction.Bide &&
+      activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb
+    );
   }
 
   /** The tiles `moveId` really touches when `pokemonId` aims it there: walls and heights cut some off. */
@@ -1198,6 +1231,12 @@ export class BattleEngine {
     // Self-cast of an ally-or-self move (wish on oneself): the Single range excludes distance 0.
     if (effectiveMove.targetsAllyOrSelf === true && this.isSelfTile(pokemon, targetPosition)) {
       return [{ ...pokemon.position }];
+    }
+    if (
+      effectiveMove.onlyTargetId !== undefined &&
+      this.grid.getOccupant(targetPosition) !== effectiveMove.onlyTargetId
+    ) {
+      return [];
     }
     return resolveTargeting(
       effectiveMove.targeting,
@@ -1812,10 +1851,17 @@ export class BattleEngine {
     );
   }
 
-  /** Why a charged move fizzles as it strikes: Mitra-Poing was hit meanwhile, Carapiège was not. */
+  /** Why a charged move fizzles as it strikes: Mitra-Poing was hit meanwhile, Carapiège or Patience was not. */
   private brokenCharge(pokemon: PokemonInstance, move: MoveDefinition): MoveFailedReason | null {
     if (move.chargeReaction === ChargeReaction.Focus && pokemon.focusInterrupted === true) {
       return MoveFailedReason.Focus;
+    }
+    if (
+      move.chargeReaction === ChargeReaction.Bide &&
+      !this.isStillBiding(pokemon, move.id) &&
+      this.resolveEffectiveMove(pokemon, move).onlyTargetId === undefined
+    ) {
+      return MoveFailedReason.Bide;
     }
     return move.chargeReaction === ChargeReaction.Shell && pokemon.shellTrapArmed !== true
       ? MoveFailedReason.ShellTrap
@@ -1963,12 +2009,18 @@ export class BattleEngine {
         source = called;
       }
     }
-    const swapped = resolveNaturePowerMove(
+    const morphed = resolveNaturePowerMove(
       (id) => this.moveRegistry.get(id),
       this.state,
       this.grid,
       pokemon,
       source,
+    );
+    const swapped = withStoredDamage(
+      pokemon,
+      morphed,
+      this.state,
+      (aggressor) => this.affectedTilesOf(pokemon, morphed, aggressor.position).length > 0,
     );
     const casterTypes = this.effectiveTypesOf(pokemon);
     let targeting = resolveEffectiveTargeting(swapped, pokemon, casterTypes, this.state);
@@ -3038,20 +3090,30 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
-    const isFiringCharged = pokemon.chargingMove?.moveId === moveId;
+    const isFiringCharged =
+      pokemon.chargingMove?.moveId === moveId && !this.isStillBiding(pokemon, moveId);
     // Herbe Pouvoir (power-herb): the charge turn is skipped once; the herb is spent below, once the
     // target is validated, so an illegal target does not waste it.
     let skipDueToPowerHerb = false;
     if (move.twoTurnCharge && !isFiringCharged) {
       const activeWeather = this.getEffectiveWeather();
       const skipDueToWeather = move.sunSkipsCharge === true && activeWeather === Weather.Sun;
-      skipDueToPowerHerb =
-        !skipDueToWeather && activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb;
+      skipDueToPowerHerb = !skipDueToWeather && this.isSpedUpByHerb(pokemon, move);
       if (!skipDueToWeather && !skipDueToPowerHerb) {
+        const stored = pokemon.chargingMove?.stored;
         pokemon.chargingMove = {
           moveId,
           targetPosition: pokemon.position,
           ...(move.chargeReaction === undefined ? {} : { reaction: move.chargeReaction }),
+          ...(move.chargeReaction === ChargeReaction.Bide
+            ? {
+                stored: {
+                  damage: 0,
+                  ...stored,
+                  turnsLeft: (stored?.turnsLeft ?? BIDE_WAIT_TURNS) - 1,
+                },
+              }
+            : {}),
         };
         pokemon.lockedMoveId = moveId;
         // Reactive-charge family (plan 150): start the wait window with clean reaction flags so a
@@ -3141,6 +3203,7 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.InvalidTarget };
     }
 
+    const brokenCharge = isFiringCharged ? this.brokenCharge(pokemon, move) : null;
     if (isFiringCharged) {
       pokemon.chargingMove = undefined;
       pokemon.lockedMoveId = undefined;
@@ -3353,7 +3416,6 @@ export class BattleEngine {
       events.push(...this.missedMoveItemReaction(pokemon));
     }
 
-      const brokenCharge = this.brokenCharge(pokemon, move);
     // Moiteur (damp): relational, not field-wide. An explosion move (Destruction) fizzles entirely
     // when a living Moiteur holder is among its targets. The move still counts as used (CT paid) but
     // ALL its effects are skipped — including the self-KO Recoil (a self-effect that would otherwise
@@ -4817,19 +4879,7 @@ export class BattleEngine {
     }
 
     if (pokemon && pokemon.chargingMove !== undefined && !this.turnState.hasActed) {
-      pokemon.chargingMove = undefined;
-      pokemon.lockedMoveId = undefined;
-      pokemon.semiInvulnerableState = undefined;
-      // Reactive-charge family (plan 150): drop the reaction flags with the abandoned charge.
-      pokemon.focusInterrupted = undefined;
-      pokemon.shellTrapArmed = undefined;
-      const cancelEvent: BattleEvent = {
-        type: BattleEventType.MoveCancelled,
-        pokemonId,
-        position: { ...pokemon.position },
-      };
-      this.emit(cancelEvent);
-      events.push(cancelEvent);
+      this.abandonCharge(pokemon, events);
     }
 
     // Move-copy (plan 144): a call-move resolution prepared but never fired (player ended the turn
@@ -4840,6 +4890,22 @@ export class BattleEngine {
 
     this.endCurrentTurn(pokemonId, events);
     return { success: true, events };
+  }
+
+  private abandonCharge(pokemon: PokemonInstance, events: BattleEvent[]): void {
+    pokemon.chargingMove = undefined;
+    pokemon.lockedMoveId = undefined;
+    pokemon.semiInvulnerableState = undefined;
+    // Reactive-charge family (plan 150): drop the reaction flags with the abandoned charge.
+    pokemon.focusInterrupted = undefined;
+    pokemon.shellTrapArmed = undefined;
+    const cancelEvent: BattleEvent = {
+      type: BattleEventType.MoveCancelled,
+      pokemonId: pokemon.id,
+      position: { ...pokemon.position },
+    };
+    this.emit(cancelEvent);
+    events.push(cancelEvent);
   }
 
   private reserveCalledMoveRoll(actor = this.state.pokemon.get(this.state.activePokemonId)): void {
@@ -5825,6 +5891,10 @@ export class BattleEngine {
         // would stay stale and falsely trigger Avalanche / Revenge / Assurance later.
         const skippedPokemon = this.state.pokemon.get(nextPokemonId);
         if (skippedPokemon !== undefined) {
+          // Patience does not survive a lost turn: its user falls asleep, freezes, is lovestruck.
+          if (skippedPokemon.chargingMove?.stored !== undefined) {
+            this.abandonCharge(skippedPokemon, events);
+          }
           skippedPokemon.lastActedAtAction = this.state.actionCounter ?? 0;
           skippedPokemon.previousTurnMoveId = undefined;
         }

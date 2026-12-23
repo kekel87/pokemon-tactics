@@ -143,6 +143,11 @@ function isHighValueManipTarget(itemId: HeldItemId): boolean {
  */
 const CT_REFERENCE_COST = 500;
 
+/** Portée à laquelle Patience rend ses coups. */
+const BIDE_REACH = 3;
+/** Ce que vaut l'attente de Patience, en part d'un K.O. : moins qu'une bonne attaque. */
+const BIDE_WAIT_SHARE = 0.15;
+
 /**
  * Applique le facteur tempo CT au score d'un move offensif générique. Les scores nuls/négatifs (friendly
  * fire, garde-fous) et les moves qui sécurisent un KO ne sont jamais re-scalés. Voir `CT_REFERENCE_COST`.
@@ -268,6 +273,9 @@ function scoreUseMove(
   const move = moveRegistry.get(action.moveId);
   if (!move) {
     return 0;
+  }
+  if (!isStriking && move.chargeReaction === ChargeReaction.Bide) {
+    return scoreBide(currentPokemon, enemies, moveRegistry, engine, profile.scoringWeights);
   }
   if (!isStriking) {
     const strikes = engine.aimsOnceCharged(currentPokemon.id, move.id).map((targetPosition) =>
@@ -698,6 +706,11 @@ function scoreUseMove(
 
   if (targetsHit.length === 0) {
     return -1;
+  }
+
+  // Patience rend ses coups : rien d'autre à jouer ce tour, et sa cible est imposée.
+  if (move.chargeReaction === ChargeReaction.Bide) {
+    return weights.killPotential;
   }
 
   // Coup Bas guard-rail (sucker-punch, plan 150): the move fizzles (0 damage, CT paid) unless a hit
@@ -3764,6 +3777,15 @@ function scoreDamagingMove(
         : estimate.likely;
       const damageRatio = Math.max(0, cappedMax) / target.maxHp;
       targetScore += damageRatio * weights.killPotential * 0.5;
+      // Frapper un Pokémon en Patience sans l'achever, c'est se préparer le double en retour.
+      if (
+        target.chargingMove?.stored !== undefined &&
+        manhattanDistance(currentPokemon.position, target.position) <= BIDE_REACH
+      ) {
+        targetScore -=
+          Math.min(1, (2 * Math.max(0, cappedMax)) / Math.max(1, currentPokemon.currentHp)) *
+          weights.killPotential;
+      }
     }
 
     if (estimate.effectiveness > 1) {
@@ -3822,6 +3844,25 @@ function scoreDamagingMove(
     hurts: hits.some(({ estimate, hitChance }) => estimate.likely > 0 && hitChance > 0),
     servesFoe,
   };
+}
+
+/** Les coups reçus nourrissent Patience : il faut un ennemi à portée, et assez de PV pour attendre. */
+function scoreBide(
+  currentPokemon: PokemonInstance,
+  enemies: PokemonInstance[],
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+): number {
+  const alreadyStored = currentPokemon.chargingMove?.stored?.damage ?? 0;
+  if (alreadyStored > 0) {
+    return weights.killPotential * 0.5;
+  }
+  const isWorthWaiting =
+    currentPokemon.currentHp > currentPokemon.maxHp / 2 &&
+    anyEnemyCanStrike(enemies, currentPokemon, moveRegistry) &&
+    !wouldKoUs(enemies, currentPokemon, engine);
+  return isWorthWaiting ? weights.killPotential * BIDE_WAIT_SHARE : -1;
 }
 
 function isOnTiles(position: Position, tiles: Position[]): boolean {

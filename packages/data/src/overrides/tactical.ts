@@ -5103,4 +5103,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
     effectTier: EffectTier.Reactive,
   },
+  bide: {
+    // Patience : deux tours d'attente, puis le double des dégâts encaissés, au dernier agresseur.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+    twoTurnCharge: true,
+    chargeReaction: ChargeReaction.Bide,
+  },
 };

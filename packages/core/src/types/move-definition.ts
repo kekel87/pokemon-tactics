@@ -198,6 +198,10 @@ export interface MoveDefinition {
    * (`battle/charge-reaction.ts`) and the T2 fire gate. The three values are mutually exclusive.
    */
   chargeReaction?: ChargeReaction;
+  /** Patience (bide), resolved as it strikes: this many HP, whatever the types, stats and stages. */
+  fixedDamage?: number;
+  /** Patience (bide), resolved as it strikes: it can only aim at this mon. */
+  onlyTargetId?: string;
   /**
    * Malédiction (curse, plan 154): the move's effective targeting depends on the CASTER's effective
    * type. When the caster's types include `whenType`, `targeting` overrides the base

@@ -846,6 +846,7 @@ export interface Translations {
   "moveTooltip.tag.suckerPunch": string;
   "moveTooltip.tag.chargeReactionFocus": string;
   "moveTooltip.tag.chargeReactionBeak": string;
+  "moveTooltip.tag.chargeReactionBide": string;
   "moveTooltip.tag.chargeReactionShell": string;
   "moveTooltip.tag.focusEnergy": string;
   "moveTooltip.tag.laserFocus": string;
@@ -944,6 +945,7 @@ export interface Translations {
   "moveTooltip.tag.callMoveAlly": string;
   "moveTooltip.tag.encoreBlocked": string;
   "battle.noEffect": string;
+  "move.charging.bide": string;
   "move.charging.solar-beam": string;
   "sandbox.weather": string;
   "sandbox.weatherTurns": string;
@@ -1178,6 +1180,7 @@ export interface Translations {
   "battleLog.lockInStarted": string;
   "battleLog.magnetRiseEnded": string;
   "battleLog.magnetRisePosted": string;
+  "battleLog.bide.waiting": string;
   "battleLog.moveCharging": string;
   "battleLog.moveCopied": string;
   "battleLog.moveCopyFailed": string;
@@ -1185,9 +1188,11 @@ export interface Translations {
   "battleLog.moveEncored": string;
   "battleLog.moveFailed.focusLost": string;
   "battleLog.moveFailed.generic": string;
+  "battleLog.moveFailed.nothingToGiveBack": string;
   "battleLog.moveFailed.trapNotTriggered": string;
   "battleLog.moveMissed": string;
   "battleLog.moveStarted.morphType": string;
+  "battleLog.bide.unleashed": string;
   "battleLog.moveStarted.used": string;
   "battleLog.multiHitComplete": string;
   "battleLog.oneHitKo": string;

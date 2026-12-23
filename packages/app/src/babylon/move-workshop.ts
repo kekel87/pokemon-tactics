@@ -3,6 +3,8 @@ import {
   type Action,
   ActionKind,
   type BattleEvent,
+  BIDE_WAIT_TURNS,
+  ChargeReaction,
   Direction,
   type MoveDefinition,
   type MoveFlags,
@@ -418,9 +420,11 @@ export function mountMoveWorkshop(
       wireTurnReady: (built) => {
         // Speed stages don't decide the first turn: a slower attacker would leave a target to act
         // first, and the workshop would wait for it forever. The targets pass until the attacker
-        // has struck — twice for a two-turn move (charge, then release) — then the run stops on a
+        // has struck — twice for a two-turn move (charge, then release), once more for Patience — then the run stops on a
         // target's turn.
-        const turnsNeeded = row.move.twoTurnCharge === true ? 2 : 1;
+        const strikeTurn = row.move.twoTurnCharge === true ? 2 : 1;
+        const turnsNeeded =
+          row.move.chargeReaction === ChargeReaction.Bide ? BIDE_WAIT_TURNS + 1 : strikeTurn;
         let attackerTurns = 0;
         return (activePokemonId) => {
           if (activePokemonId === attackerInstanceId(attacker) && attackerTurns < turnsNeeded) {

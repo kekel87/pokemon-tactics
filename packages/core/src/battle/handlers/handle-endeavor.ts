@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { storeDamage } from "../stored-damage";
 
 /**
  * Effort (endeavor): sets the target's current HP to the caster's current HP, but only when the
@@ -19,6 +20,7 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   }
   const damage = target.currentHp - caster.currentHp;
   target.currentHp = caster.currentHp;
+  storeDamage(target, caster.id, damage);
   return [
     {
       type: BattleEventType.EndeavorApplied,

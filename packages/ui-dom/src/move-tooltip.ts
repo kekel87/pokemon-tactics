@@ -136,6 +136,8 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       keys.push("moveTooltip.tag.chargeReactionBeak");
     } else if (move.chargeReaction === ChargeReaction.Shell) {
       keys.push("moveTooltip.tag.chargeReactionShell");
+    } else if (move.chargeReaction === ChargeReaction.Bide) {
+      keys.push("moveTooltip.tag.chargeReactionBide");
     } else {
       keys.push(
         move.sunSkipsCharge ? "move.tooltip.twoTurnChargeSunSkip" : "move.tooltip.twoTurnCharge",
