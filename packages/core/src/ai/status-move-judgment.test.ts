@@ -384,6 +384,21 @@ const LOST_TURNS: Judgment[] = [
     },
   },
   {
+    moveId: "thousand-arrows",
+    worthIt: { foe: { definitionId: "gengar", abilityId: "levitate" } },
+    pointless: { "against Absorbe-Terre": { foe: { abilityId: "earth-eater" } } },
+  },
+  {
+    moveId: "flying-press",
+    worthIt: {},
+    pointless: { "on a Ghost": { foe: { definitionId: "gengar" } } },
+  },
+  {
+    moveId: "core-enforcer",
+    worthIt: {},
+    pointless: { "on a Fairy": { foe: { definitionId: "clefairy" } } },
+  },
+  {
     moveId: "relic-song",
     worthIt: {},
     pointless: { "on a Ghost": { foe: { definitionId: "gengar" } } },
@@ -467,6 +482,14 @@ describe.each([...JUDGMENTS, ...LOST_TURNS])(
 );
 
 describe("the AI on attacks whose worth depends on the moment", () => {
+  it("prefers Sanction Suprême on a foe that has just acted, for the ability it loses", () => {
+    const sleeper = { abilityId: "levitate", lastActedAtAction: 3 };
+    const caster = { lastActedAtAction: 5 };
+    expect(
+      score("core-enforcer", { caster, foe: { ...sleeper, lastActedAtAction: 8 } }),
+    ).toBeGreaterThan(score("core-enforcer", { caster, foe: sleeper }));
+  });
+
   it("strikes a foe in the back with Poursuite rather than in the face", () => {
     const back = score("pursuit", { foe: { orientation: Direction.East } });
     expect(back).toBeGreaterThan(score("pursuit", { foe: { orientation: Direction.West } }));

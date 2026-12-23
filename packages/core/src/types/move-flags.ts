@@ -21,6 +21,8 @@ export interface MoveFlags {
   heal?: boolean;
   /** Never picked by Assistance (assist). */
   noassist?: boolean;
+  /** Never misses and hits twice as hard someone who used Lilliput (minimize). */
+  minimize?: boolean;
   /** Thaws a frozen target it wounds, whatever its type (Ébullition, Sable Ardent). */
   defrost?: boolean;
 }

@@ -59,6 +59,8 @@ export interface TacticalOverride {
   ignoresBurnAttackDrop?: boolean;
   hitsPhysicalDefense?: boolean;
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
+  secondType?: PokemonType;
+  hitsAirborne?: boolean;
   perHitAccuracy?: boolean;
   crashOnMiss?: { fraction: number };
   requiresAsleep?: boolean;
@@ -568,6 +570,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Self },
     effects: [
       { kind: EffectKind.StatChange, stat: StatName.Evasion, stages: 2, target: EffectTarget.Self },
+      { kind: EffectKind.MarkMinimize },
     ],
     effectTier: EffectTier.MajorBuff,
   },
@@ -5170,5 +5173,25 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
     effectTier: EffectTier.MajorStatus,
+  },
+  "thousand-arrows": {
+    // Myria-Flèches : atteint aussi ceux qui volent, puis les cloue au sol.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.SmackDown }],
+    hitsAirborne: true,
+  },
+  "flying-press": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }],
+    secondType: PokemonType.Flying,
+    disabledUnderGravity: true,
+  },
+  "core-enforcer": {
+    // Sanction Suprême : le talent tombe si la cible a agi depuis la dernière action du lanceur.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.SuppressAbility, ifTargetActed: true },
+    ],
   },
 };

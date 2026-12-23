@@ -182,7 +182,11 @@ export type Effect =
   | { kind: typeof EffectKind.HalveTargetHp }
   | { kind: typeof EffectKind.SmackDown }
   | { kind: typeof EffectKind.SetAbility; abilityId: string }
-  | { kind: typeof EffectKind.SuppressAbility }
+  | {
+      kind: typeof EffectKind.SuppressAbility;
+      /** Sanction Suprême: only on a target that has acted since the user's last action. */
+      ifTargetActed?: boolean;
+    }
   | { kind: typeof EffectKind.CopyAbility }
   | { kind: typeof EffectKind.SwapAbility }
   | {
@@ -225,4 +229,5 @@ export type Effect =
   | { kind: typeof EffectKind.Present }
   | { kind: typeof EffectKind.ActLast }
   | { kind: typeof EffectKind.GiveSubstitute }
-  | { kind: typeof EffectKind.MarkDefenseCurl };
+  | { kind: typeof EffectKind.MarkDefenseCurl }
+  | { kind: typeof EffectKind.MarkMinimize };

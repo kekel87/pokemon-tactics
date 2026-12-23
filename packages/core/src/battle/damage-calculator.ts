@@ -121,11 +121,10 @@ export function calculateDamageWithCrit(
 
   const scrappyGhostBypass = bypassesGhostImmunity(attackerAbility?.id, defender);
 
-  const effectiveness = getTypeEffectiveness(
-    move.type,
+  const effectiveness = getMoveMatchup(
+    move,
     defenderTypes,
     typeChart,
-    move.typeEffectivenessOverride,
     scrappyGhostBypass,
     fieldGlobal.defenderGroundedByGravity === true,
   );
@@ -390,6 +389,34 @@ export function getTypeEffectiveness(
   return multiplier;
 }
 
+/** The chart as `move` bends it: its own exception, its second type, its reach into the air. */
+export function getMoveMatchup(
+  move: MoveDefinition,
+  defenderTypes: PokemonType[],
+  typeChart: TypeChart,
+  bypassesGhost: boolean,
+  isDefenderGrounded: boolean,
+): number {
+  const reachesFlier =
+    move.hitsAirborne === true &&
+    move.type === PokemonType.Ground &&
+    defenderTypes.includes(PokemonType.Flying);
+  if (reachesFlier && !isDefenderGrounded) {
+    return 1;
+  }
+  const own = getTypeEffectiveness(
+    move.type,
+    defenderTypes,
+    typeChart,
+    move.typeEffectivenessOverride,
+    bypassesGhost,
+    isDefenderGrounded,
+  );
+  return move.secondType === undefined
+    ? own
+    : own * getTypeEffectiveness(move.secondType, defenderTypes, typeChart);
+}
+
 export function getStab(
   moveType: PokemonType,
   attackerTypes: PokemonType[],
@@ -441,11 +468,10 @@ export function estimateDamage(
     postRollMultipliers = [],
   } = combat;
   const resolvedMove = resolveDynamicPower(move, attacker, defender);
-  const effectiveness = getTypeEffectiveness(
-    resolvedMove.type,
+  const effectiveness = getMoveMatchup(
+    resolvedMove,
     defenderTypes,
     typeChart,
-    resolvedMove.typeEffectivenessOverride,
     bypassesGhostImmunity(abilityRegistry?.getForPokemon(attacker)?.id, defender),
     fieldGlobal.defenderGroundedByGravity ?? false,
   );

@@ -191,6 +191,8 @@ export const EffectKind = {
    * deal double power for the rest of the battle (`usedDefenseCurl`). Applied alongside the Defense +1.
    */
   MarkDefenseCurl: "mark_defense_curl",
+  /** Lilliput (minimize): some moves now crush its user (`usedMinimize`). Goes with the Evasion +2. */
+  MarkMinimize: "mark_minimize",
   /** Allègement (autotomize): lower the user's weight for the rest of the battle. */
   ReduceWeight: "reduce_weight",
   /** Astuce Force (power-trick): swap the user's raw Attack and Defense. */

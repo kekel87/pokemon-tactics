@@ -21,7 +21,11 @@ export function isCircumstantiallyImmune(
   ) {
     return true;
   }
-  return move.type === PokemonType.Ground && isLevitatedByMove(state, defender);
+  return (
+    move.type === PokemonType.Ground &&
+    move.hitsAirborne !== true &&
+    isLevitatedByMove(state, defender)
+  );
 }
 
 /** The same immunities, as the damage forecast reads them. */

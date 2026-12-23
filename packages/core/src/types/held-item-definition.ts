@@ -79,6 +79,8 @@ export interface ItemMoveImmunityContext {
 export interface ItemTypeImmunityContext {
   self: PokemonInstance;
   moveType: PokemonType;
+  /** Myria-Flèches: floating is no shelter. */
+  hitsAirborne?: boolean;
 }
 
 export interface ItemStatChangeBlockContext {

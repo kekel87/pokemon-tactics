@@ -125,6 +125,8 @@ export function loadData(): GameData {
       ...(merged.typeEffectivenessOverride
         ? { typeEffectivenessOverride: merged.typeEffectivenessOverride }
         : {}),
+      ...(merged.secondType ? { secondType: merged.secondType } : {}),
+      ...(merged.hitsAirborne ? { hitsAirborne: true } : {}),
       ...(merged.perHitAccuracy ? { perHitAccuracy: true } : {}),
       ...(merged.crashOnMiss ? { crashOnMiss: merged.crashOnMiss } : {}),
       ...(merged.requiresAsleep ? { requiresAsleep: true } : {}),

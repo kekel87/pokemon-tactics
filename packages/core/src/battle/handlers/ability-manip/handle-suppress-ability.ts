@@ -1,26 +1,37 @@
+import { Category } from "../../../enums/category";
+import { EffectKind } from "../../../enums/effect-kind";
 import type { BattleEvent } from "../../../types/battle-event";
 import { AbilityChangeReason } from "../../../types/battle-event";
+import type { PokemonInstance } from "../../../types/pokemon-instance";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
+import { happenedSinceLastAction } from "../../happened-since-last-action";
 import { moveFailed } from "../../move-failed";
 import { applyAbilityChange } from "./apply-ability-change";
 
 /**
- * Suc Digestif (gastro-acid): suppress the target's ability for the rest of the battle. Fails if the
- * target already has no effective ability (already suppressed) or holds an `unsuppressable` ability
- * (no Gen 1 roster ability is, but the gate is honoured for correctness).
+ * Suc Digestif (gastro-acid): suppresses the target's ability for the rest of the battle; fails
+ * without one to suppress. Sanction Suprême (core-enforcer) does it to each target its blow reaches,
+ * even through a Clone, if it has acted since the user's last action.
  */
 export function handleSuppressAbility(context: EffectContext): BattleEvent[] {
-  const target = context.targets[0];
-  if (!target || target.currentHp <= 0) {
-    return moveFailed(context.attacker.id, context.move);
-  }
+  const events = context.targets.flatMap((target) => suppressAbility(context, target));
+  const isBlow = context.move.category !== Category.Status;
+  return events.length === 0 && !isBlow ? moveFailed(context.attacker.id, context.move) : events;
+}
+
+function suppressAbility(context: EffectContext, target: PokemonInstance): BattleEvent[] {
+  const { attacker, effect, abilityRegistry } = context;
   const current = effectiveAbilityId(target);
-  if (current === undefined) {
-    return moveFailed(context.attacker.id, context.move);
-  }
-  if (context.abilityRegistry?.get(current)?.unsuppressable === true) {
-    return moveFailed(context.attacker.id, context.move);
+  if (
+    target.currentHp <= 0 ||
+    current === undefined ||
+    abilityRegistry?.get(current)?.unsuppressable === true ||
+    (effect.kind === EffectKind.SuppressAbility &&
+      effect.ifTargetActed === true &&
+      !happenedSinceLastAction(target.lastActedAtAction, attacker.lastActedAtAction))
+  ) {
+    return [];
   }
   return applyAbilityChange(target, undefined, AbilityChangeReason.GastroAcid);
 }

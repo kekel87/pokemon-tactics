@@ -952,6 +952,11 @@ const es: Translations = {
   "moveTooltip.tag.linkedTrap":
     "⛓ Inmoviliza al objetivo mientras el usuario esté a {radius} casillas",
   "moveTooltip.tag.nobodyMoves": "🔒 Nadie se mueve en su próximo turno, tampoco el usuario",
+  "moveTooltip.tag.suppressAbilityIfActed":
+    "🧬 Anula la habilidad de quien haya actuado desde tu última acción",
+  "moveTooltip.tag.hitsAirborne": "🏹 Alcanza a los Pokémon en el aire",
+  "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
+  "moveTooltip.tag.secondType": "➕ También cuenta como tipo {type}",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",

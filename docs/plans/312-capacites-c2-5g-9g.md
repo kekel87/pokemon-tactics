@@ -356,6 +356,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6b, TrouDimensionnel.** Il fait tomber le bouclier de la cible et les défenses d'équipe qui la couvrent (Garde Large, Prévention, Vigilance, 2 cases), pas Ténacité ni Riposte (Showdown). Ruse, Revenant et Hantise traversent toujours Abri sans le faire tomber : non repris ici.
 - **6c, Spectre.** Un type Spectre échappe aux pièges sans dégâts (Myria-Vagues, Verrou Enchanté), règle des jeux depuis la 6G. Regard Noir et Barrage la suivent désormais aussi ; Étreinte et les autres le blessent toujours.
 - **6c, distance.** Un piège à distance se compte en cases (Manhattan), comme la zone qui le pose ; Regard Noir garde sa règle « côte à côte », diagonales comprises.
+- **6d, Lilliput.** Le code n'avait rien sur l'écrasement d'un Pokémon sous Lilliput. Règle générale posée pour toutes les capacités concernées des vrais jeux : Plaquage, Écrasement, Draco-Charge, Tacle Lourd, Tacle Feu, Bulldoboule, Volt Assaut et Flying Press.
+- **6d, sol.** Anti-Air ne cloue plus une cible déjà au sol ou cachée derrière son Clone (rien ne change pour elle, plus de faux message).
+- **6d, Absorbe-Terre.** Ce talent absorbe aussi Myria-Flèches : seuls Lévitation, le Ballon, Vol Magnétik, Lévikinésie et le type Vol sont ignorés.
 
 ## Recette
 

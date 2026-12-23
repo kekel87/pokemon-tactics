@@ -135,6 +135,8 @@ export interface AbilityStatLoweredContext {
 export interface TypeImmunityContext {
   self: PokemonInstance;
   moveType: PokemonType;
+  /** Myria-Flèches: floating is no shelter. */
+  hitsAirborne?: boolean;
 }
 
 export interface AfterKOContext {

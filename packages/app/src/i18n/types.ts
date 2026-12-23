@@ -939,6 +939,10 @@ export interface Translations {
   "moveTooltip.tag.splashDamage": string;
   "moveTooltip.tag.linkedTrap": string;
   "moveTooltip.tag.nobodyMoves": string;
+  "moveTooltip.tag.suppressAbilityIfActed": string;
+  "moveTooltip.tag.hitsAirborne": string;
+  "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.secondType": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;

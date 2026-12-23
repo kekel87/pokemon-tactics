@@ -55,6 +55,7 @@ import { handleHealTarget } from "./handlers/handle-heal-target";
 import { handleHelpingHand } from "./handlers/handle-helping-hand";
 import { handleKnockback } from "./handlers/handle-knockback";
 import { handleMarkDefenseCurl } from "./handlers/handle-mark-defense-curl";
+import { handleMarkMinimize } from "./handlers/handle-mark-minimize";
 import { handlePainSplit } from "./handlers/handle-pain-split";
 import { handlePerishSong } from "./handlers/handle-perish-song";
 import { handlePhaze } from "./handlers/handle-phaze";
@@ -222,6 +223,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.GuardSplit, handleGuardSplit);
   registry.register(EffectKind.PowerSplit, handlePowerSplit);
   registry.register(EffectKind.MarkDefenseCurl, handleMarkDefenseCurl);
+  registry.register(EffectKind.MarkMinimize, handleMarkMinimize);
   registry.register(EffectKind.ReduceWeight, handleReduceWeight);
   registry.register(EffectKind.SwapOwnAttackDefense, handleSwapOwnAttackDefense);
   registry.register(EffectKind.EatOwnBerry, handleEatOwnBerry);
@@ -327,6 +329,7 @@ export function processEffects(
       const immunityResult = defensiveAbility?.onTypeImmunity?.({
         self: target,
         moveType: context.move.type,
+        hitsAirborne: context.move.hitsAirborne,
       });
       if (immunityResult?.events) {
         events.push(...immunityResult.events);
@@ -339,6 +342,7 @@ export function processEffects(
       )?.onTypeImmunity?.({
         self: target,
         moveType: context.move.type,
+        hitsAirborne: context.move.hitsAirborne,
       });
       if (itemImmunity?.events) {
         events.push(...itemImmunity.events);

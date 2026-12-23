@@ -37,6 +37,7 @@ const RELEVANT_FLAGS: (keyof MoveFlags)[] = [
   "heal",
   "noassist",
   "defrost",
+  "minimize",
 ];
 
 const WHOLE_FIELD_TARGETS: ReadonlySet<string> = new Set(["all", "foeSide"]);

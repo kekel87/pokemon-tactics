@@ -1466,8 +1466,11 @@ export class BattleEngine {
       return false;
     }
     if (
-      ability?.onTypeImmunity?.({ self: disposableCopy(target), moveType: move.type }).blocked ===
-      true
+      ability?.onTypeImmunity?.({
+        self: disposableCopy(target),
+        moveType: move.type,
+        hitsAirborne: move.hitsAirborne,
+      }).blocked === true
     ) {
       return true;
     }
@@ -5412,6 +5415,7 @@ export class BattleEngine {
     pokemon.smackedDown = undefined;
     // Boul'Armure (defense-curl): a fresh corpse loses the Roulade / Ball'Glace power-doubling flag.
     pokemon.usedDefenseCurl = undefined;
+    pokemon.usedMinimize = undefined;
     // Buff/statut family (plan 154): drowsiness + temporary levitation die with the mon.
     pokemon.drowsyTurns = undefined;
     pokemon.magnetRiseTurns = undefined;

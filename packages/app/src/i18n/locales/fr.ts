@@ -948,6 +948,11 @@ const fr: Translations = {
   "moveTooltip.tag.splashDamage": "🔥 Les alliés de la cible à 1 case perdent 1/16 de leurs PV",
   "moveTooltip.tag.linkedTrap": "⛓ Cloue la cible tant que le lanceur reste à {radius} cases",
   "moveTooltip.tag.nobodyMoves": "🔒 Nul ne se déplace à son prochain tour, lanceur compris",
+  "moveTooltip.tag.suppressAbilityIfActed":
+    "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
+  "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
+  "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.secondType": "➕ Compte aussi comme type {type}",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",

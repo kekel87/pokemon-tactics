@@ -478,7 +478,11 @@ export function isImmuneToMoveType(
   move: MoveDefinition,
   engine: BattleEngine,
 ): boolean {
-  return move.type === PokemonType.Ground && engine.isAirborneIgnoringGravity(target.id);
+  return (
+    move.type === PokemonType.Ground &&
+    move.hitsAirborne !== true &&
+    engine.isAirborneIgnoringGravity(target.id)
+  );
 }
 
 /**
