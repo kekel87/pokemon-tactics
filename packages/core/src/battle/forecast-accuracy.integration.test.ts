@@ -110,12 +110,16 @@ describe("a dash in or out of a field zone", () => {
   });
 });
 
-describe("a dash toward a foe off its axes", () => {
-  it("is judged from where it stands", () => {
-    const foe = { position: { x: CASTER_TILE.x + 2, y: CASTER_TILE.y + 1 } };
-    const { engine, state } = setupMove("wild-charge", { foe });
+describe("a dash that can't reach its foe", () => {
+  it.each([
+    ["off its axes", { x: 2, y: 1 }, 3],
+    ["too far", { x: 5, y: 0 }, 4],
+  ])("is judged from where it stands: %s", (_label, offset, zone) => {
+    const start = { x: 0, y: CASTER_TILE.y };
+    const foe = { position: { x: offset.x, y: start.y + offset.y } };
+    const { engine, state } = setupMove("wild-charge", { caster: { position: start }, foe });
     const plain = engine.estimateDamage("caster", "wild-charge", "foe");
-    const beyond = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
+    const beyond = { x: zone, y: start.y };
     state.fieldTerrains = [
       {
         kind: FieldTerrain.Electric,

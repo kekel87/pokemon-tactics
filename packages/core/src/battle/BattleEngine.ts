@@ -3670,12 +3670,13 @@ export class BattleEngine {
     move: MoveDefinition,
     aim: Position,
   ): PokemonInstance {
-    // A foe's threat is read without an aim: off its axes, a dash reaches nothing and stays put.
+    if (move.targeting.kind !== TargetingKind.Dash) {
+      return attacker;
+    }
+    // A foe's threat is read without an aim: off its axes or too far, a dash reaches nothing.
     const isAligned = attacker.position.x === aim.x || attacker.position.y === aim.y;
-    const landing =
-      move.targeting.kind === TargetingKind.Dash && isAligned
-        ? this.dashPath(attacker, aim).destination
-        : null;
+    const isWithinReach = manhattanDistance(attacker.position, aim) <= move.targeting.maxDistance;
+    const landing = isAligned && isWithinReach ? this.dashPath(attacker, aim).destination : null;
     return landing === null ? attacker : { ...attacker, position: landing };
   }
 

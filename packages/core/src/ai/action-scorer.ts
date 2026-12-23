@@ -367,7 +367,7 @@ function scoreUseMove(
   // Acupression (acupressure, plan 154) : +2 stat aléatoire self/allié — intercepter AVANT le routage
   // targetsAllyOrSelf (le self-cast y était mal scoré -1).
   if (move.effects.some((effect) => effect.kind === EffectKind.RaiseRandomStat)) {
-    return scoreAcupressure(action, currentPokemon, allies, state, weights);
+    return scoreAcupressure(action, currentPokemon, allies, enemies, state, moveRegistry, weights);
   }
 
   // Après Vous / Interversion (after-you / ally-switch, plan 155) : moves alliés sans branche → scorés 0.
@@ -1451,7 +1451,9 @@ function scoreAllyTargetMove(
   // ally landing an offensive move next, which the scorer cannot foresee, so keep it conservative.
   const hasHelpingHand = move.effects.some((effect) => effect.kind === EffectKind.HelpingHand);
   if (hasHelpingHand) {
-    return weights.statChanges * 0.8;
+    return hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+      ? boostWithOpening(weights, 1)
+      : weights.statChanges * 0.8;
   }
 
   // Cri Draconique (dragon-cheer): buff an ally's crit rate. Same conservative flat value as Coup
@@ -2451,7 +2453,9 @@ function scoreAcupressure(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   allies: readonly PokemonInstance[],
+  enemies: readonly PokemonInstance[],
   state: BattleState | undefined,
+  moveRegistry: Map<string, MoveDefinition>,
   weights: AiProfile["scoringWeights"],
 ): number {
   const target =
@@ -2465,7 +2469,11 @@ function scoreAcupressure(
   if (stages >= 30 || effectiveAbilityId(target) === "contrary") {
     return -1;
   }
-  let score = weights.statChanges * 0.8 * Math.min(1, Math.max(0.2, 1 - stages / 20));
+  const headroom = Math.min(1, Math.max(0.2, 1 - stages / 20));
+  if (hasOpeningToAttack(caster, enemies, moveRegistry)) {
+    return boostWithOpening(weights, headroom);
+  }
+  let score = weights.statChanges * 0.8 * headroom;
   if (state && (state.actionCounter ?? 0) <= 6) {
     score *= 1.2;
   }

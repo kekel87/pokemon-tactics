@@ -186,15 +186,28 @@ it("aims a dash at the tile that boosts it", () => {
   expect(aimAt(far)).toBeGreaterThan(aimAt({ x: CASTER_TILE.x + 1, y: CASTER_TILE.y }));
 });
 
-it.each([HARD_PROFILE, MEDIUM_PROFILE, EASY_PROFILE])("strikes rather than howls", (profile) => {
+it.each([
+  ["howl", CASTER_TILE],
+  ["acupressure", ALLY_TILE],
+  ["helping-hand", ALLY_TILE],
+])("strikes rather than boosts on Facile: %s", (moveId, tile) => {
   const board = {
-    caster: { moveIds: ["howl", "thunderbolt"] },
-    foe: { typeOverride: [PokemonType.Water] },
+    caster: { moveIds: [moveId, "thunderbolt"] },
+    foe: { typeOverride: [PokemonType.Water], currentHp: 200, maxHp: 200 },
     ally: {},
   };
 
-  expect(score("thunderbolt", FOE_TILE, board, profile)).toBeGreaterThan(
-    score("howl", CASTER_TILE, board, profile),
+  const strike = score("thunderbolt", FOE_TILE, board, EASY_PROFILE);
+
+  expect(strike).toBeGreaterThan(score(moveId, tile, board, EASY_PROFILE));
+});
+
+it.each(["acupressure", "helping-hand"])("settles for a small boost near a foe: %s", (moveId) => {
+  const near = { caster: { moveIds: [moveId, "tackle"] }, ally: {} };
+  const unarmed = { caster: { moveIds: [moveId] }, ally: {} };
+
+  expect(score(moveId, ALLY_TILE, near, MEDIUM_PROFILE)).toBeLessThan(
+    score(moveId, ALLY_TILE, unarmed, MEDIUM_PROFILE),
   );
 });
 

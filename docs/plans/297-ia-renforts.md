@@ -4,14 +4,14 @@ Statut : codé, recette à faire. Branche `ia-renforts`, partie de `efficacite-u
 
 ## Ce que tu verras à l'écran
 
-- Avec une bonne attaque à portée, l'IA frappe au lieu de lancer Grondement encore et encore.
+- Avec une bonne attaque à portée, l'IA frappe bien plus souvent au lieu de répéter Grondement, Acupression ou Coup d'Main.
 - Elle ne lance plus Acupression sur un allié à Contraire, qui y perdrait des crans.
-- Elle ne craint plus à tort une ruée ennemie qui ne peut pas l'atteindre en diagonale.
+- Elle ne craint plus à tort une ruée ennemie qui ne peut pas l'atteindre, en diagonale ou trop loin.
 
 ## Comment
 
-- `boostWithOpening` sert à Grondement et à Coaching : juste au-dessus de la fin de tour, sous une vraie frappe.
-- `strikerOf` laisse le lanceur sur sa case quand la cible n'est pas alignée avec lui.
+- `boostWithOpening` sert à Grondement, Coaching, Acupression et Coup d'Main : juste au-dessus de la fin de tour, sous une vraie frappe.
+- `strikerOf` laisse le lanceur sur sa case quand la cible n'est pas alignée avec lui ou dépasse la portée de la ruée.
 
 ## Vérification
 
@@ -19,8 +19,15 @@ Statut : codé, recette à faire. Branche `ia-renforts`, partie de `efficacite-u
 
 | Niveau | Avant | Après |
 |---|---|---|
+| Facile | 619 | 244 |
 | Moyenne | 392 | 73 |
 | Difficile | 107 | 67 |
 
-- Duels de 500 combats contre `efficacite-unique` : 237 à 237, 235 à 235, 230 à 230.
-- Trois tests, en échec sur l'ancien code.
+- Duels de 500 combats contre `efficacite-unique` : 236 à 237 (Facile), 234 à 237 (Moyenne), 230 à 230
+  (Difficile), dans le bruit.
+- Tests de Grondement et d'Acupression, du petit renfort près d'un ennemi et de la ruée hors d'atteinte, en échec sur l'ancien code.
+
+## Laissé de côté
+
+- En Moyenne, une attaque faible (moins de 8 % des PV environ) passe encore après Grondement : l'IA peut monter à +6 avant de frapper.
+- En Facile, l'IA finit un peu plus de tours alors que Grondement servirait (202 puis 289 sur 60 combats).
