@@ -1,3 +1,4 @@
+import { holdsAbilityShield } from "../battle/ability-shield";
 import { isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectConditionHolds } from "../battle/condition-eval";
@@ -2661,6 +2662,15 @@ function scoreAbilityManip(
   // Aveuglé, le palier ne sait pas quel talent il neutraliserait ou copierait : les branches
   // `SetAbility` / `CopyAbility` retombent alors sur leur cas « rien à y gagner ».
   const targetAbility = knownAbilityId(target, capabilities);
+  // Garde-Talent: the ability it covers stays what it is.
+  const changesTarget = kind !== EffectKind.CopyAbility;
+  const changesCaster = kind === EffectKind.CopyAbility || kind === EffectKind.SwapAbility;
+  if (
+    (changesTarget && knownHeldItemId(target, capabilities) === HeldItemId.AbilityShield) ||
+    (changesCaster && holdsAbilityShield(caster))
+  ) {
+    return -1;
+  }
   const isThreat = highestThreatEnemy(enemies, caster, engine)?.id === target.id;
   const threatMult = isThreat ? 1.5 : 1;
 

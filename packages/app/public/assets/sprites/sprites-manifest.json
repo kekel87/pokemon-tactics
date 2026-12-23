@@ -42178,6 +42178,18 @@
     "adrenaline-orb": 187,
     "blunder-policy": 188,
     "utility-umbrella": 189,
-    "booster-energy": 190
+    "booster-energy": 190,
+    "ring-target": 191,
+    "eject-pack": 192,
+    "room-service": 193,
+    "ability-shield": 194,
+    "mirror-herb": 195,
+    "macho-brace": 196,
+    "power-weight": 197,
+    "power-bracer": 198,
+    "power-belt": 199,
+    "power-lens": 200,
+    "power-band": 201,
+    "power-anklet": 202
   }
 }

@@ -31,6 +31,8 @@ export interface DamageResult {
  */
 export interface FieldGlobalDamageContext {
   defenderGroundedByGravity?: boolean;
+  /** Point de Mire: the defender's types grant no immunity. */
+  defenderImmunitiesNegated?: boolean;
   defenderDefensesSwapped?: boolean;
   attackerItemSuppressed?: boolean;
   defenderItemSuppressed?: boolean;
@@ -127,6 +129,7 @@ export function calculateDamageWithCrit(
     typeChart,
     scrappyGhostBypass,
     fieldGlobal.defenderGroundedByGravity === true,
+    fieldGlobal.defenderImmunitiesNegated === true,
   );
   if (effectiveness === 0) {
     return { damage: 0, isCrit: false };
@@ -358,6 +361,7 @@ export function getTypeEffectiveness(
   override?: { against: PokemonType; multiplier: number },
   scrappyGhostBypass = false,
   gravityGroundBypass = false,
+  negatesImmunities = false,
 ): number {
   let multiplier = 1;
   const attackerRow = typeChart[moveType];
@@ -382,7 +386,8 @@ export function getTypeEffectiveness(
       continue;
     }
     const value = attackerRow[defType];
-    if (value !== undefined) {
+    // Point de Mire: a type that would grant an immunity counts as neutral.
+    if (value !== undefined && !(negatesImmunities && value === 0)) {
       multiplier *= value;
     }
   }
@@ -396,6 +401,7 @@ export function getMoveMatchup(
   typeChart: TypeChart,
   bypassesGhost: boolean,
   isDefenderGrounded: boolean,
+  losesImmunities = false,
 ): number {
   const reachesFlier =
     move.hitsAirborne === true &&
@@ -411,10 +417,20 @@ export function getMoveMatchup(
     move.typeEffectivenessOverride,
     bypassesGhost,
     isDefenderGrounded,
+    losesImmunities,
   );
   return move.secondType === undefined
     ? own
-    : own * getTypeEffectiveness(move.secondType, defenderTypes, typeChart);
+    : own *
+        getTypeEffectiveness(
+          move.secondType,
+          defenderTypes,
+          typeChart,
+          undefined,
+          false,
+          false,
+          losesImmunities,
+        );
 }
 
 export function getStab(
@@ -474,6 +490,7 @@ export function estimateDamage(
     typeChart,
     bypassesGhostImmunity(abilityRegistry?.getForPokemon(attacker)?.id, defender),
     fieldGlobal.defenderGroundedByGravity ?? false,
+    fieldGlobal.defenderImmunitiesNegated ?? false,
   );
   const min = calculateDamage(
     attacker,
