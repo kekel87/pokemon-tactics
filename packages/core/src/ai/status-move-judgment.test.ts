@@ -471,6 +471,21 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "fillet-away",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "without the HP to pay": { caster: { currentHp: 200 } },
+      "with every stat at its peak": {
+        caster: stages({
+          [StatName.Attack]: 6,
+          [StatName.SpAttack]: 6,
+          [StatName.Speed]: 6,
+        }),
+      },
+    },
+  },
+  {
     moveId: "bide",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },

@@ -880,6 +880,7 @@ const fr: Translations = {
   "moveTooltip.tag.swapAbility": "🧬 Échange les talents",
   "moveTooltip.tag.curse": "👻 Effet selon le type du lanceur",
   "moveTooltip.tag.bellyDrum": "🥁 −50% PV → Attaque au max",
+  "moveTooltip.tag.paysForStats": "🩸 −{percent} % PV max → {stats} +{stages}",
   "moveTooltip.tag.yawn": "⏳ Endort au tour suivant",
   "moveTooltip.tag.acupressure": "🎲 +2 à une stat aléatoire",
   "moveTooltip.tag.attract": "💔 Infatuation (sexe opposé)",
@@ -980,7 +981,6 @@ const fr: Translations = {
     "⚡ Les capacités de la cible deviennent Électrik jusqu'à la fin de son prochain tour",
   "moveTooltip.tag.addType": "➕ Ajoute le type {type} à la cible",
   "moveTooltip.tag.retreatsIfLowered": "↩ Ne se replie que si une stat a baissé",
-  "moveTooltip.tag.paysForStats": "🎵 −33 % PV max → +1 à cinq statistiques",
   "moveTooltip.tag.curesBurn": "🔥 Guérit la brûlure des cibles touchées",
   "moveTooltip.tag.curesTarget": "🌿 Guérit la cible · si oui, rend la moitié des PV au lanceur",
   "moveTooltip.tag.healsMoreInSand": "🏜️ Rend 2/3 des PV sous une tempête de sable",
@@ -1208,6 +1208,8 @@ const fr: Translations = {
   "battleLog.endeavorApplied": "{target} voit ses PV ramenés au niveau de l'attaquant (-{damage}).",
   "battleLog.endeavorFailed": "Mais cela échoue ({name}) !",
   "battleLog.entryHazard.spikes": "Picots",
+  "battleLog.paidForStats":
+    "{name} sacrifie des PV pour augmenter ses statistiques ! (-{hpLost} PV)",
   "battleLog.entryHazard.stealth-rock": "Pièges de Roc",
   "battleLog.entryHazard.sticky-web": "Toile Gluante",
   "battleLog.entryHazard.toxic-spikes": "Pics Toxik",
@@ -1370,8 +1372,6 @@ const fr: Translations = {
   "battleLog.status.snatching.removed": "{name} cesse de guetter.",
   "battleLog.status.electrified.applied": "Les capacités de {name} deviennent Électrik !",
   "battleLog.status.electrified.removed": "Les capacités de {name} retrouvent leur type.",
-  "battleLog.paidForStats":
-    "{name} sacrifie des PV pour augmenter ses statistiques ! (-{hpLost} PV)",
   "battleLog.status.ion-deluge.applied": "Un déluge de plasma entoure {name} !",
   "battleLog.status.ion-deluge.removed": "Le déluge de plasma se dissipe autour de {name}.",
   "battleLog.status.telekinesis.applied": "{name} est soulevé dans les airs !",

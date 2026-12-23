@@ -872,6 +872,7 @@ export interface Translations {
   "moveTooltip.tag.swapAbility": string;
   "moveTooltip.tag.curse": string;
   "moveTooltip.tag.bellyDrum": string;
+  "moveTooltip.tag.paysForStats": string;
   "moveTooltip.tag.yawn": string;
   "moveTooltip.tag.acupressure": string;
   "moveTooltip.tag.attract": string;
@@ -967,7 +968,6 @@ export interface Translations {
   "moveTooltip.tag.electrify": string;
   "moveTooltip.tag.addType": string;
   "moveTooltip.tag.retreatsIfLowered": string;
-  "moveTooltip.tag.paysForStats": string;
   "moveTooltip.tag.curesBurn": string;
   "moveTooltip.tag.curesTarget": string;
   "moveTooltip.tag.healsMoreInSand": string;
@@ -1185,6 +1185,7 @@ export interface Translations {
   "battleLog.endeavorApplied": string;
   "battleLog.endeavorFailed": string;
   "battleLog.entryHazard.spikes": string;
+  "battleLog.paidForStats": string;
   "battleLog.entryHazard.stealth-rock": string;
   "battleLog.entryHazard.sticky-web": string;
   "battleLog.entryHazard.toxic-spikes": string;
@@ -1345,7 +1346,6 @@ export interface Translations {
   "battleLog.status.snatching.removed": string;
   "battleLog.status.electrified.applied": string;
   "battleLog.status.electrified.removed": string;
-  "battleLog.paidForStats": string;
   "battleLog.status.ion-deluge.applied": string;
   "battleLog.status.ion-deluge.removed": string;
   "battleLog.status.telekinesis.applied": string;

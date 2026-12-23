@@ -1475,7 +1475,7 @@ function scoreTransformApplication(
 }
 
 /**
- * Cognobidon (belly-drum, plan 154), Dracacophonie: the HP cost makes it a potential blunder. Fail
+ * Cognobidon (belly-drum, plan 154), Dracacophonie, Décharnement: the HP cost makes it a potential blunder. Fail
  * cases (too little HP, stats already maxed) → hard negative; risky → neutral; safe → value the stages
  * really gained, a full bar of one stat being worth a K.O.
  */

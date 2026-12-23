@@ -882,6 +882,7 @@ const es: Translations = {
   "moveTooltip.tag.swapAbility": "🧬 Intercambia las habilidades",
   "moveTooltip.tag.curse": "👻 El efecto depende del tipo del usuario",
   "moveTooltip.tag.bellyDrum": "🥁 −50 % PS → Ataque al máximo",
+  "moveTooltip.tag.paysForStats": "🩸 −{percent} % PS máx. → {stats} +{stages}",
   "moveTooltip.tag.yawn": "⏳ Duerme al objetivo en el turno siguiente",
   "moveTooltip.tag.acupressure": "🎲 +2 a una característica aleatoria",
   "moveTooltip.tag.attract": "💔 Enamoramiento (sexo opuesto)",
@@ -986,7 +987,6 @@ const es: Translations = {
     "⚡ Los movimientos del objetivo pasan a ser de tipo Eléctrico hasta el fin de su próximo turno",
   "moveTooltip.tag.addType": "➕ Añade el tipo {type} al objetivo",
   "moveTooltip.tag.retreatsIfLowered": "↩ Solo se retira si alguna característica ha bajado",
-  "moveTooltip.tag.paysForStats": "🎵 −33 % PS máx. → +1 a cinco características",
   "moveTooltip.tag.curesBurn": "🔥 Cura las quemaduras de los objetivos",
   "moveTooltip.tag.curesTarget":
     "🌿 Cura al objetivo · si lo logra, el usuario recupera la mitad de sus PS",
@@ -1216,6 +1216,8 @@ const es: Translations = {
   "battleLog.endeavorApplied": "Los PS de {target} se han igualado a los del atacante (-{damage}).",
   "battleLog.endeavorFailed": "¡Pero ha fallado ({name})!",
   "battleLog.entryHazard.spikes": "Púas",
+  "battleLog.paidForStats":
+    "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
   "battleLog.entryHazard.stealth-rock": "Trampa Rocas",
   "battleLog.entryHazard.sticky-web": "Red Viscosa",
   "battleLog.entryHazard.toxic-spikes": "Púas Tóxicas",
@@ -1379,8 +1381,6 @@ const es: Translations = {
   "battleLog.status.snatching.removed": "{name} deja de esperar.",
   "battleLog.status.electrified.applied": "¡Los movimientos de {name} se han electrificado!",
   "battleLog.status.electrified.removed": "Los movimientos de {name} recuperan su tipo.",
-  "battleLog.paidForStats":
-    "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
   "battleLog.status.ion-deluge.applied": "¡Una cortina de plasma rodea a {name}!",
   "battleLog.status.ion-deluge.removed": "La cortina de plasma se disipa alrededor de {name}.",
   "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
