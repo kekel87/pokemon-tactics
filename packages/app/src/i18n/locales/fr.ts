@@ -825,6 +825,9 @@ const fr: Translations = {
   "infoPanel.volatile.raging": "Frénésie",
   "infoPanel.volatile.magicCoat": "Reflet Magik",
   "infoPanel.volatile.snatching": "Saisie",
+  "infoPanel.volatile.syrupCovered": "Englué {turns}t",
+  "infoPanel.volatile.salted": "Salé",
+  "infoPanel.volatile.exposed": "Exposé",
   "infoPanel.volatile.telekinesis": "Lévikinésie {turns}t",
   "infoPanel.volatile.gasSuppressed": "Talent neutralisé",
   "infoPanel.reveal.topMove": "Menace : {move}",
@@ -959,6 +962,10 @@ const fr: Translations = {
     "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.exposesUser":
+    "⚠️ Jusqu'à son prochain tour, tout touche le lanceur, dégâts doublés",
+  "moveTooltip.tag.salt": "🧂 Perd 1/16 de ses PV à chaque tour (Eau, Acier : 1/8)",
+  "moveTooltip.tag.syrup": "🍯 Vitesse -1 à la fin de ses 3 prochains tours",
   "moveTooltip.tag.revivesAlly":
     "✨ Ranime un allié K.O. à la moitié de ses PV, une fois par combat",
   "moveTooltip.tag.orderUp": "🍣 Attaque +1 si un allié avec Commandant est à 2 cases",
@@ -1169,6 +1176,7 @@ const fr: Translations = {
   "battleLog.critStageRaised": "{name} est plus enclin aux coups critiques !",
   "battleLog.criticalHit": "Coup critique sur {pokemonName} !",
   "battleLog.curseDamage": "{target} souffre de la malédiction ! (-{amount} PV)",
+  "battleLog.saltDamage": "Le sel ronge {target} ! (-{amount} PV)",
   "battleLog.cursed": "{caster} se maudit et jette une malédiction sur {target} ! (-{hpLost} PV)",
   "battleLog.damageDealt": "{name} perd {amount} PV !",
   "battleLog.dashBlockedByPsychicTerrain": "{name} est repoussé par le Champ Psychique !",
@@ -1374,6 +1382,12 @@ const fr: Translations = {
   "battleLog.status.electrified.removed": "Les capacités de {name} retrouvent leur type.",
   "battleLog.status.ion-deluge.applied": "Un déluge de plasma entoure {name} !",
   "battleLog.status.ion-deluge.removed": "Le déluge de plasma se dissipe autour de {name}.",
+  "battleLog.status.syrup-covered.applied": "{name} est couvert de sirop !",
+  "battleLog.status.syrup-covered.removed": "{name} n'est plus couvert de sirop.",
+  "battleLog.status.salted.applied": "{name} est salé !",
+  "battleLog.status.salted.removed": "{name} n'est plus salé.",
+  "battleLog.status.exposed.applied": "{name} baisse sa garde !",
+  "battleLog.status.exposed.removed": "{name} se remet en garde.",
   "battleLog.status.telekinesis.applied": "{name} est soulevé dans les airs !",
   "battleLog.status.telekinesis.removed": "{name} redescend au sol.",
   "battleLog.status.trapped.removed": "{name} est libéré du piège",
@@ -1528,6 +1542,12 @@ const fr: Translations = {
     "Renvoie les attaques de statut à leur lanceur, jusqu'à son prochain tour.",
   "describe.infoPanel.volatile.snatching":
     "Vole la prochaine attaque de soutien d'un ennemi à 3 cases ou moins, jusqu'à son prochain tour.",
+  "describe.infoPanel.volatile.syrupCovered":
+    "Sa Vitesse baisse d'un cran à la fin de chacun de ses tours, tant que le lanceur est debout.",
+  "describe.infoPanel.volatile.salted":
+    "Perd 1/16 de ses PV max à chaque fin de tour, 1/8 s'il est de type Eau ou Acier, sans limite de durée.",
+  "describe.infoPanel.volatile.exposed":
+    "Toutes les attaques le touchent à coup sûr et lui infligent le double, jusqu'à son prochain tour.",
   "describe.infoPanel.volatile.telekinesis":
     "Flotte : les attaques Sol ne le touchent pas, mais toutes les autres le touchent à coup sûr, sauf les K.O. en un coup.",
   "describe.infoPanel.volatile.gasSuppressed":

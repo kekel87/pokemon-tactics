@@ -11,13 +11,15 @@ const UNTIL_NEXT_TURN_VOLATILES = [
   StatusType.MagicCoat,
   StatusType.Snatching,
   StatusType.IonDeluge,
+  StatusType.Exposed,
 ] as const;
 
 /**
- * Lien du Destin, Rancune, Frénésie, Reflet Magik, Saisie and Déluge Plasmique are self-cast volatiles that last
- * "until the caster's next turn". Unlike the enemy-cast timed volatiles (ticked at end of turn), these are cleared at the START of the
- * caster's own next turn — the honest "1 turn of the caster" window. If the caster is KO'd before then,
- * `handleKo` fires the effect while the volatile still holds.
+ * Lien du Destin, Rancune, Frénésie, Reflet Magik, Saisie, Déluge Plasmique and the opening left by
+ * Charge Glaive are self-cast volatiles that last "until the caster's next turn". Unlike the enemy-cast
+ * timed volatiles (ticked at end of turn), these are cleared at the START of the caster's own next turn —
+ * the honest "1 turn of the caster" window. If the caster is KO'd before then, `handleKo` fires the
+ * effect while the volatile still holds.
  */
 export const untilNextTurnExpireHandler: PhaseHandler = (
   pokemonId: string,

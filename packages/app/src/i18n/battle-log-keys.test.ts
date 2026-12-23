@@ -102,7 +102,7 @@ describe("clés i18n composées du journal de combat", () => {
   });
 
   it("chaque valeur d'enum est classée, journalisée ou non", () => {
-    expect(Object.values(StatusType)).toHaveLength(33);
+    expect(Object.values(StatusType)).toHaveLength(36);
     expect(NOT_LOGGED_STATUSES).toHaveLength(5);
     expect(Object.values(TerrainType)).toHaveLength(11);
     expect(NOT_LOGGED_TERRAINS).toHaveLength(9);

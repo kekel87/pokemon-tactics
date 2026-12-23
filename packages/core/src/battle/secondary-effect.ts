@@ -1,8 +1,15 @@
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
+import { StatusType } from "../enums/status-type";
 import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
 import { isOffensiveMove } from "./pressure";
+
+/** Secondary even though they never fail to take: Écran Poudre and Cape Obscure keep them off. */
+const SURE_SECONDARY_STATUSES: ReadonlySet<StatusType> = new Set([
+  StatusType.SyrupCovered,
+  StatusType.Salted,
+]);
 
 /**
  * A "secondary" effect is a chance-based ({@link Effect.chance} < 100) status or stat change
@@ -13,7 +20,8 @@ import { isOffensiveMove } from "./pressure";
  * This is the runtime notion the engine already uses for Écran Poudre (shield-dust) target
  * filtering, and the lever for Sans Limite (sheer-force) / Sérénité (serene-grace).
  *
- * Divergence from Showdown (assumed): Showdown also treats 100%-chance secondaries as secondaries.
+ * Divergence from Showdown (assumed): Showdown also treats 100%-chance secondaries as secondaries,
+ * here only the {@link SURE_SECONDARY_STATUSES}.
  */
 export function isSecondaryEffect(effect: Effect, moveHasDamage: boolean): boolean {
   if (!moveHasDamage) {
@@ -23,7 +31,9 @@ export function isSecondaryEffect(effect: Effect, moveHasDamage: boolean): boole
     if ("target" in effect && effect.target === EffectTarget.Self) {
       return false;
     }
-    return effect.chance < 100;
+    return (
+      effect.chance < 100 || ("status" in effect && SURE_SECONDARY_STATUSES.has(effect.status))
+    );
   }
   // Hache de Pierre: Sans Limite trades the trap it lays too.
   if (effect.kind === EffectKind.PostEntryHazard) {
