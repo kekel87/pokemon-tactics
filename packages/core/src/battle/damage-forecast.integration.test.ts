@@ -89,6 +89,8 @@ describe("damage forecast", () => {
           const hasChangedMidway = ownEvents.some(
             (event) =>
               (event.type === BattleEventType.CriticalHit && event.targetId === id) ||
+              // Peau Dure and the like can fell the user before its last hits.
+              (event.type === BattleEventType.PokemonKo && event.pokemonId === active.id) ||
               // Armurouillée and the like, between two hits of the same move.
               (hits.length > 1 &&
                 event.type === BattleEventType.StatChanged &&
