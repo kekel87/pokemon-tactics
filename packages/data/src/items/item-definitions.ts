@@ -665,7 +665,8 @@ const baseItemHandlers: HeldItemHandler[] = [
     id: HeldItemId.LifeOrb,
     onDamageModify: (context) => (context.isAttacker ? 1.3 : 1.0),
     onAfterMoveDamageDealt: ({ attacker, damageDealt }) => {
-      if (damageDealt <= 0 || attacker.currentHp <= 0) {
+      const isImmune = effectiveAbilityId(attacker) === "magic-guard";
+      if (damageDealt <= 0 || attacker.currentHp <= 0 || isImmune) {
         return [];
       }
       const recoil = Math.max(1, Math.floor(attacker.maxHp / LIFE_ORB_RECOIL_FRACTION));

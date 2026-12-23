@@ -673,15 +673,7 @@ export class BattleEngine {
       ohkoImmunity,
       accuracy: ohko
         ? ohkoAccuracy(move, attackerTypes)
-        : computeEffectiveAccuracy(
-            move,
-            attacker,
-            defender,
-            this.terrainEvasionBonusFor(defender),
-            this.abilityRegistry ?? undefined,
-            this.state,
-            this.itemRegistry ?? undefined,
-          ),
+        : this.effectiveAccuracyOf(attacker, move, defender),
       critChance: effectiveCritChance(
         attacker,
         defender,
@@ -693,6 +685,38 @@ export class BattleEngine {
       // immunity, already reported via `ohkoImmunity`.
       survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
     };
+  }
+
+  private effectiveAccuracyOf(
+    attacker: PokemonInstance,
+    move: MoveDefinition,
+    defender: PokemonInstance,
+  ): number | null {
+    return computeEffectiveAccuracy(
+      move,
+      attacker,
+      defender,
+      this.terrainEvasionBonusFor(defender),
+      this.abilityRegistry ?? undefined,
+      this.state,
+      this.itemRegistry ?? undefined,
+    );
+  }
+
+  /** Chance from 0 to 1 that `moveId` touches the defender. */
+  hitChance(attackerId: string, moveId: string, defenderId: string): number {
+    const attacker = this.state.pokemon.get(attackerId);
+    const defender = this.state.pokemon.get(defenderId);
+    const move = this.moveRegistry.get(moveId);
+    if (!attacker || !defender || !move) {
+      return 0;
+    }
+    const accuracy = this.effectiveAccuracyOf(
+      attacker,
+      this.resolveEffectiveMove(attacker, move),
+      defender,
+    );
+    return Math.min(1, (accuracy ?? 100) / 100);
   }
 
   /** Evasion stages a defender owes to its tile (Herbe Haute +1, unless immune to it). */
@@ -1155,6 +1179,16 @@ export class BattleEngine {
     const attacker = this.state.pokemon.get(attackerId);
     const ability = attacker && this.abilityRegistry?.getForPokemon(attacker);
     return ability?.blocksRecoil !== true && ability?.blocksIndirectDamage !== true;
+  }
+
+  /** True if the mon pays Orbe Vie with its HP each time it deals damage. */
+  suffersLifeOrb(attackerId: string): boolean {
+    const attacker = this.state.pokemon.get(attackerId);
+    return (
+      attacker !== undefined &&
+      activeHeldItemId(this.state, attacker) === HeldItemId.LifeOrb &&
+      this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true
+    );
   }
 
   /** True if the mon would float with no zone anywhere: the renderer's candidates for a landing. */

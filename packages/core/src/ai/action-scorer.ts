@@ -2787,7 +2787,10 @@ interface ExpectedHit {
   target: PokemonInstance;
   estimate: Pick<DamageEstimate, "min" | "max" | "likely">;
   knocksOut: boolean;
+  hitChance: number;
 }
+
+const LIFE_ORB_RECOIL = 1 / 10;
 
 /** HP the move takes from its own user (Martobois, Métalaser), as a share of its max HP. */
 function moveRecoilShare(
@@ -2849,6 +2852,17 @@ function faintingCost(
   return knockedOut >= others.length ? 1 : 2;
 }
 
+/** What missing Pied Voltige costs, in shares of a K.O. */
+function crashCost(attacker: PokemonInstance, move: MoveDefinition, engine: BattleEngine): number {
+  if (move.crashOnMiss === undefined) {
+    return 0;
+  }
+  const { fraction } = move.crashOnMiss;
+  return fraction * attacker.maxHp >= attacker.currentHp
+    ? faintingCost(attacker, [], engine)
+    : fraction * MOVE_RECOIL_WEIGHT;
+}
+
 /** What an attack costs its user, in the currency of the damage it deals. */
 function recoilCost(
   attacker: PokemonInstance,
@@ -2865,7 +2879,10 @@ function recoilCost(
   const contact = sum(
     hits.map(({ target }) => contactRecoilShare(attacker, target, move, engine, capabilities)),
   );
-  const atWorst = contact + moveRecoilShare(attacker, hits, move, engine, "max");
+  const lifeOrb = engine.suffersLifeOrb(attacker.id) ? LIFE_ORB_RECOIL : 0;
+  const atWorst = contact + lifeOrb + moveRecoilShare(attacker, hits, move, engine, "max");
+  const hitChance = Math.max(...hits.map((hit) => hit.hitChance));
+  const missCost = (1 - hitChance) * crashCost(attacker, move, engine);
   // A drain heals before the target strikes back.
   const drained = sum(
     hits.map(({ target, estimate }) =>
@@ -2874,10 +2891,11 @@ function recoilCost(
   );
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
   if (atWorst > 0 && Math.max(1, Math.floor(atWorst * attacker.maxHp)) >= hpAtRetaliation) {
-    return weights.killPotential * faintingCost(attacker, hits, engine);
+    return weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost);
   }
   const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");
-  return weights.killPotential * (contact * CONTACT_RECOIL_WEIGHT + chosen * MOVE_RECOIL_WEIGHT);
+  const hitCost = contact * CONTACT_RECOIL_WEIGHT + (chosen + lifeOrb) * MOVE_RECOIL_WEIGHT;
+  return weights.killPotential * (hitChance * hitCost + missCost);
 }
 
 function scoreDamagingMove(
@@ -2959,8 +2977,11 @@ function scoreDamagingMove(
     if (!knocksOut && thawsWhatItWounds(move) && isFrozen(target)) {
       targetScore *= THAWING_HIT_SHARE;
     }
-    totalScore += targetScore * campFactorOf(campFactors, target.playerId);
-    hits.push({ target, estimate, knocksOut });
+    const hitChance = capabilities.readsDamage
+      ? engine.hitChance(currentPokemon.id, move.id, target.id)
+      : 1;
+    totalScore += targetScore * hitChance * campFactorOf(campFactors, target.playerId);
+    hits.push({ target, estimate, knocksOut, hitChance });
   }
 
   totalScore -= recoilCost(currentPokemon, hits, move, engine, weights, capabilities);
@@ -3175,9 +3196,13 @@ function evaluateAttacksFromPosition(
       if (estimate.effectiveness > 1) {
         attackScore += weights.typeAdvantage;
       }
+      const hitChance = capabilities.readsDamage
+        ? engine.hitChance(pokemon.id, moveId, enemy.id)
+        : 1;
+      attackScore *= hitChance;
       attackScore -= recoilCost(
         attacker,
-        [{ target: enemy, estimate, knocksOut }],
+        [{ target: enemy, estimate, knocksOut, hitChance }],
         move,
         engine,
         weights,

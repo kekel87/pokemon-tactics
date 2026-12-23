@@ -5,11 +5,11 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { ALLY_TILE, CASTER_TILE, FOE_TILE, setupMove, volatile } from "../testing";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
-import { HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
+import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 
 const MOVES = new Map(loadData().moves.map((move) => [move.id, move]));
 
@@ -214,6 +214,18 @@ describe("the AI about to faint from the recoil", () => {
     expect(score("wood-hammer", { caster: { currentHp: 5 }, foe })).toBeLessThan(0);
   });
 
+  it.each([
+    ["Orbe Vie", "body-slam", { heldItemId: HeldItemId.LifeOrb }],
+    ["a missed Pied Voltige", "high-jump-kick", {}],
+  ])("counts %s", (_label, moveId, item) => {
+    const dying = { ...item, currentHp: 5 };
+
+    expect(score(moveId, { caster: item, ally: {} })).toBeGreaterThan(0);
+    expect(score(moveId, { caster: dying, ally: {} })).toBeLessThan(
+      score(moveId, { caster: item, ally: {} }),
+    );
+  });
+
   it("counts every hit of a multi-hit move", () => {
     const cost = (moveId: string) => score(moveId) - score(moveId, { foe: helmet });
 
@@ -224,5 +236,22 @@ describe("the AI about to faint from the recoil", () => {
 describe("the AI and Farceur", () => {
   it("counts the cheaper status move", () => {
     expect(score("toxic", { caster: { abilityId: "prankster" } })).toBeGreaterThan(score("toxic"));
+  });
+});
+
+describe("the AI and accuracy", () => {
+  it.each([HARD_PROFILE, MEDIUM_PROFILE])("trusts a shaky hit less", (profile) => {
+    const dodgy = { statStages: { ...MockPokemon.base.statStages, evasion: 6 } };
+
+    expect(score("tackle", { profile, foe: dodgy })).toBeLessThan(score("tackle", { profile }));
+    expect(score("aerial-ace", { profile, foe: dodgy })).toBe(score("aerial-ace", { profile }));
+  });
+
+  it("stays blind to it on Facile", () => {
+    const dodgy = { statStages: { ...MockPokemon.base.statStages, evasion: 6 } };
+
+    expect(score("tackle", { profile: EASY_PROFILE, foe: dodgy })).toBe(
+      score("tackle", { profile: EASY_PROFILE }),
+    );
   });
 });

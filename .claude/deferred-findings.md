@@ -18,4 +18,5 @@ retirer la ligne une fois le problème réglé.
 `packages/core/src/battle/BattleEngine.ts` | la prévision d'une charge compte les auras d'allié (Don Floral, Plus, Garde Amie) depuis la case de départ, le coup depuis la case d'arrivée | écart rare, demande de prévoir la case d'arrivée | 2026-12-22
 `packages/core/src/ai/scored-ai.ts` | le repli de l'IA est jugé avec les types d'avant Protéen : il peut finir sur une case mortelle | aucun porteur n'apprend Demi-Tour, Change Éclair ni Eau Revoir, il faut un talent acquis en combat | 2026-12-23
 `packages/core/src/ai/action-scorer.ts` | la gêne du marais ignore objets et talents (Grosses Bottes, Baie Pêcha, Soin Poison, Cran, Rage Poison) : l'IA l'évite d'un demi-pas pour rien | effet mesuré faible | 2026-12-23
-`packages/core/src/ai/action-scorer.ts` | l'IA ignore d'autres coûts en PV : Orbe Vie, raté de Pied Voltige, Explosion jouée par le dernier Pokémon | hors du plan 289, même fonction (`recoilCost`) à étendre | 2026-12-23
+`packages/core/src/ai/action-scorer.ts` | l'IA joue Explosion avec son dernier Pokémon même si elle perd ou annule ainsi le combat | hors des plans 289 et 290 | 2026-12-23
+`packages/data/src/items/item-definitions.ts` | Orbe Vie blesse son porteur même quand Sans Limite renforce l'attaque (canon : non) | le crochet d'objet ne sait pas si le talent a joué | 2026-12-23
