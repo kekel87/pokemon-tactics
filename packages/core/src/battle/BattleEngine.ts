@@ -6083,7 +6083,7 @@ export class BattleEngine {
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
-    const paradoxMultiplier = paradoxCtMultiplier(this.state, pokemon);
+    const paradoxMultiplier = paradoxCtMultiplier(this.state, pokemon, this.getEffectiveWeather());
     return Math.round(base * windMultiplier * paradoxMultiplier * modifier);
   }
 
