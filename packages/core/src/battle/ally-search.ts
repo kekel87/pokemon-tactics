@@ -11,7 +11,7 @@ export function hasLivingAllyWithin(
   state: BattleState,
   pokemon: PokemonInstance,
   radius: number,
-  hasAbility: (abilityId: string) => boolean,
+  hasAbility: (abilityId: string, ally: PokemonInstance) => boolean,
 ): boolean {
   for (const ally of state.pokemon.values()) {
     if (
@@ -19,7 +19,7 @@ export function hasLivingAllyWithin(
       ally.playerId === pokemon.playerId &&
       ally.currentHp > 0 &&
       manhattanDistance(ally.position, pokemon.position) <= radius &&
-      hasAbility(effectiveAbilityId(ally) ?? "")
+      hasAbility(effectiveAbilityId(ally) ?? "", ally)
     ) {
       return true;
     }

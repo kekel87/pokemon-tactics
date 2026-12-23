@@ -35,7 +35,7 @@ export function effectiveWeight(
   attacker?: PokemonInstance,
 ): number {
   const body = bodyWeight(pokemon);
-  const abilityIgnored = attacker !== undefined && ignoresBreakableAbilities(attacker);
+  const abilityIgnored = attacker !== undefined && ignoresBreakableAbilities(attacker, pokemon);
   const abilityId = abilityIgnored ? undefined : effectiveAbilityId(pokemon);
   const base =
     abilityId === "light-metal"

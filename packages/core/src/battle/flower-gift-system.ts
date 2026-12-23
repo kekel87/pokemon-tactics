@@ -11,12 +11,17 @@ const FLOWER_GIFT_MULTIPLIER = 1.5;
 const FLOWER_GIFT_RADIUS = 2;
 
 /** True if `pokemon` is the holder of Don Floral, or one of its living allies within Manhattan r2. */
-function isUnderFlowerGift(state: BattleState, pokemon: PokemonInstance): boolean {
+function isUnderFlowerGift(
+  state: BattleState,
+  pokemon: PokemonInstance,
+  isIgnored: (holder: PokemonInstance) => boolean = () => false,
+): boolean {
   for (const holder of state.pokemon.values()) {
     if (
       holder.playerId === pokemon.playerId &&
       holder.currentHp > 0 &&
       effectiveAbilityId(holder) === "flower-gift" &&
+      !isIgnored(holder) &&
       // Same id: a forecast evaluates the holder from a tile it hasn't reached yet.
       (holder.id === pokemon.id ||
         manhattanDistance(holder.position, pokemon.position) <= FLOWER_GIFT_RADIUS)
@@ -48,8 +53,7 @@ export function flowerGiftMultiplier(
   }
   if (
     move.category === Category.Special &&
-    !ignoresBreakableAbilities(attacker) &&
-    isUnderFlowerGift(state, target)
+    isUnderFlowerGift(state, target, (holder) => ignoresBreakableAbilities(attacker, holder))
   ) {
     multiplier /= FLOWER_GIFT_MULTIPLIER;
   }

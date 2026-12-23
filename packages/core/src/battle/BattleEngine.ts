@@ -60,6 +60,7 @@ import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { abilityScaledStages } from "./ability-scaled-stages";
+import { holdsAbilityShield } from "./ability-shield";
 import { abilityStatusBlock } from "./ability-status-block";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
@@ -126,6 +127,7 @@ import {
   activeHeldItemId,
   isAirborneMove,
   isEffectivelyGrounded,
+  losesTypeImmunities,
   preventsAirborneMoves,
 } from "./field-global-system";
 import {
@@ -200,6 +202,7 @@ import {
   NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
+import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
@@ -221,6 +224,16 @@ import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
+
+/** The events that tell how the stages of `from` become those of `to`. */
+function stageChanges(from: PokemonInstance, to: PokemonInstance): BattleEvent[] {
+  return Object.values(StatName).flatMap((stat) => {
+    const stages = to.statStages[stat] - from.statStages[stat];
+    return stages === 0
+      ? []
+      : [{ type: BattleEventType.StatChanged, targetId: from.id, stat, stages }];
+  });
+}
 
 interface ReachableTile {
   position: Position;
@@ -1293,7 +1306,7 @@ export class BattleEngine {
   /**
    * True if the mon is airborne by its own nature (Flying type / Lévitation / Ballon / Vol Magnétik)
    * on its tile, ignoring Gravité and Anti-Air. A Zone Magique on its tile does suppress the Ballon.
-   * The AI reads it for Ground immunity and for the value of grounding a foe.
+   * The AI reads it for the value of grounding a foe.
    */
   isAirborneIgnoringGravity(pokemonId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
@@ -1301,6 +1314,22 @@ export class BattleEngine {
       return false;
     }
     return isEffectivelyFlying(this.state, pokemon, this.effectiveTypesOf(pokemon));
+  }
+
+  /** Lévitation, Ballon, Vol Magnétik, or a Flying type that no Point de Mire gives away. */
+  isImmuneToGround(pokemonId: string): boolean {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    if (!pokemon) {
+      return false;
+    }
+    const types = this.effectiveTypesOf(pokemon);
+    return isEffectivelyFlying(
+      this.state,
+      pokemon,
+      losesTypeImmunities(this.state, pokemon)
+        ? types.filter((type) => type !== PokemonType.Flying)
+        : types,
+    );
   }
 
   /** Hidden by the first half of Vol, Tunnel, Plongée… from a move that can't follow it there. */
@@ -1383,6 +1412,8 @@ export class BattleEngine {
       (!this.leavesTargetUntouched(attacker, move) &&
         this.isOutOfReach(attacker, target, move, knowsTargetAbility)) ||
       (move.requiresTargetAsleep === true && isAwake) ||
+      // Faux-Chage has nothing left to take.
+      (move.cannotKo === true && target.currentHp === 1 && target.substituteHp === undefined) ||
       (isOffensive && this.isImmuneByType(attacker, target, moveId)) ||
       (isOffensive &&
         !this.leavesTargetUntouched(attacker, move) &&
@@ -1901,7 +1932,7 @@ export class BattleEngine {
     }
     for (const mon of this.state.pokemon.values()) {
       let suppressed = false;
-      if (mon.currentHp > 0) {
+      if (mon.currentHp > 0 && !holdsAbilityShield(mon)) {
         for (const gas of gasHolders) {
           if (gas.id !== mon.id && manhattanDistance(mon.position, gas.position) <= 2) {
             suppressed = true;
@@ -2758,6 +2789,59 @@ export class BattleEngine {
           this.emit(event);
           events.push(event);
         }
+        // The rises of an aura (Contestation, Battant) last as long as it does: nothing to copy.
+        const drops = auraEvents.filter(
+          (event) => event.type === BattleEventType.StatChanged && event.stages < 0,
+        );
+        if (this.applyStatChangeItems(drops, events)) {
+          // Sac Fuite took someone out of the aura: every link is worth another look.
+          this.emitPositionLinkedChecks(events);
+          return;
+        }
+      }
+    }
+    this.applyDistortionItems(events);
+  }
+
+  /** Sac Fuite and Feuille Copieuse answer the stat changes just resolved. True if one did. */
+  private applyStatChangeItems(resolved: readonly BattleEvent[], events: BattleEvent[]): boolean {
+    const actor = this.state.pokemon.get(this.state.activePokemonId);
+    const reactions = statChangeItemReactions(
+      {
+        state: this.state,
+        grid: this.grid,
+        itemRegistry: this.itemRegistry,
+        abilityRegistry: this.abilityRegistry,
+        typesOf: (pokemon) => this.effectiveTypesOf(pokemon),
+        threat: actor?.position ?? { x: 0, y: 0 },
+      },
+      resolved,
+    );
+    for (const event of reactions) {
+      this.emit(event);
+      events.push(event);
+    }
+    return reactions.length > 0;
+  }
+
+  /** Chariot Distordu: spent as soon as its holder stands in a Distorsion zone. */
+  private applyDistortionItems(events: BattleEvent[]): void {
+    for (const pokemon of this.state.pokemon.values()) {
+      const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
+      if (
+        item?.onDistortion === undefined ||
+        pokemon.currentHp <= 0 ||
+        !isInDistortionZone(this.state, pokemon.position)
+      ) {
+        continue;
+      }
+      const result = item.onDistortion(pokemon);
+      for (const event of result.events) {
+        this.emit(event);
+        events.push(event);
+      }
+      if (result.consumeItem) {
+        consumeHeldItem(pokemon);
       }
     }
   }
@@ -3506,6 +3590,7 @@ export class BattleEngine {
       facingModifierMap.set(target.id, modifier);
     }
 
+    const resolutionStart = events.length;
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
@@ -3740,6 +3825,9 @@ export class BattleEngine {
       }
     }
 
+    if (!rewritesStatStages(effectiveMove)) {
+      this.applyStatChangeItems(events.slice(resolutionStart), events);
+    }
     this.emitPositionLinkedChecks(events);
 
     if (effectiveMove.targeting.kind === TargetingKind.Teleport) {
@@ -4640,6 +4728,7 @@ export class BattleEngine {
     }
 
     this.applyEntryHazardsOnPath(pokemon, path, events);
+    this.applyStatChangeItems([...events], events);
 
     this.turnState.hasMoved = true;
 
@@ -4651,6 +4740,10 @@ export class BattleEngine {
     }
 
     this.emitPositionLinkedChecks(events);
+    // Sac Fuite sent someone home, the walker or a foe it intimidated: the step can't be taken back.
+    if (events.some((event) => event.type === BattleEventType.Teleported)) {
+      this.preMoveSnapshot = null;
+    }
 
     return { success: true, events };
   }
@@ -4665,9 +4758,13 @@ export class BattleEngine {
 
     const { team, entryHazards } = this.preMoveSnapshot;
     this.grid.setOccupant(currentPosition, null);
+    const stagesGivenBack: BattleEvent[] = [];
     for (const before of team) {
       const mon = this.state.pokemon.get(before.id);
       if (mon) {
+        if (mon.id !== pokemon.id) {
+          stagesGivenBack.push(...stageChanges(mon, before));
+        }
         // Left as is for `recomputeGasSuppression` to tell who is trapped or freed again.
         const { arenaTrapped } = mon;
         this.restoreMon(mon, before);
@@ -4686,6 +4783,11 @@ export class BattleEngine {
     };
     this.emit(cancelEvent);
     events.push(cancelEvent);
+    // The foes the step had intimidated: the cancelled move only speaks for its walker.
+    for (const event of stagesGivenBack) {
+      this.emit(event);
+      events.push(event);
+    }
 
     this.preMoveSnapshot = null;
 
@@ -4973,6 +5075,7 @@ export class BattleEngine {
     if (activePokemon === undefined || activePokemon.currentHp <= 0) {
       return;
     }
+    const hooksStart = events.length;
     // Zone Magique (magic-room): a holder inside the zone has its end-of-turn item effects (Restes
     // regen, terrain seeds…) suppressed while it stands inside.
     const item = effectiveHeldItem(this.state, activePokemon, this.itemRegistry);
@@ -5013,6 +5116,9 @@ export class BattleEngine {
       }
       // A KO from an end-of-turn ability (Mauvais Rêve on a foe, Force Soleil on itself).
       this.handleEndTurnKos(abilityEvents, events);
+    }
+    if (this.applyStatChangeItems(events.slice(hooksStart), events)) {
+      this.emitPositionLinkedChecks(events);
     }
   }
 

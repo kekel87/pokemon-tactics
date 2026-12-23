@@ -66,7 +66,7 @@ const CLAMPERL_DEFINITION_ID = "clamperl";
 const SOUL_DEW_MOD = 1.2;
 const SOUL_DEW_HOLDERS: ReadonlySet<string> = new Set(["latias", "latios"]);
 const ORB_MOD = 1.2;
-const IRON_BALL_CT_MOD = 0.5;
+const HALVED_CT_MOD = 0.5;
 /** Encens Plein, Ralentiqueue: "moves last" becomes a slower Charge Time gain (mirror of Frein ×1,25). */
 const LAGGING_CT_MOD = 0.8;
 const RETALIATION_BERRY_FRACTION = 8;
@@ -1485,7 +1485,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   },
 
   // Balle Fer : Vitesse ÷2 (gain de CT) et porteur au sol (`isEffectivelyGrounded`, core).
-  { id: HeldItemId.IronBall, onCtGainModify: () => IRON_BALL_CT_MOD },
+  { id: HeldItemId.IronBall, onCtGainModify: () => HALVED_CT_MOD },
 
   // Encens Plein et Ralentiqueue : pas de priorité sur la grille, « agit en dernier » ralentit le gain de CT.
   { id: HeldItemId.FullIncense, onCtGainModify: () => LAGGING_CT_MOD },
@@ -1614,6 +1614,50 @@ const baseItemHandlers: HeldItemHandler[] = [
   // Énergie Booster (booster-energy): wakes Paléosynthèse and Charge Quantique while held, read by
   // `paradox-boost` (canon: consumed on activation).
   { id: HeldItemId.BoosterEnergy },
+
+  // Point de Mire: the holder's types grant no immunity (`losesTypeImmunities`, core).
+  { id: HeldItemId.RingTarget },
+
+  // Sac Fuite, Feuille Copieuse: resolved by the engine once a move, a step or a turn is over
+  // (`stat-change-items`, core).
+  { id: HeldItemId.EjectPack, ejectsHolderOnStatDrop: true },
+  { id: HeldItemId.MirrorHerb, copiesFoeStatRises: true },
+
+  // Garde-Talent: read by id (`ability-shield`, core).
+  { id: HeldItemId.AbilityShield },
+
+  {
+    id: HeldItemId.RoomService,
+    onDistortion: (pokemon) => {
+      const slowed = raiseHolderStat(pokemon, StatName.Speed, -1);
+      if (slowed.length === 0) {
+        return { events: [], consumeItem: false };
+      }
+      return {
+        events: [
+          emitItemActivated(pokemon, HeldItemId.RoomService),
+          ...slowed,
+          {
+            type: BattleEventType.HeldItemConsumed,
+            pokemonId: pokemon.id,
+            itemId: HeldItemId.RoomService,
+          },
+        ],
+        consumeItem: true,
+      };
+    },
+  },
+
+  // Bracelet Macho and the Power items: only the halved Speed means something in a battle.
+  ...[
+    HeldItemId.MachoBrace,
+    HeldItemId.PowerWeight,
+    HeldItemId.PowerBracer,
+    HeldItemId.PowerBelt,
+    HeldItemId.PowerLens,
+    HeldItemId.PowerBand,
+    HeldItemId.PowerAnklet,
+  ].map((id): HeldItemHandler => ({ id, onCtGainModify: () => HALVED_CT_MOD })),
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);

@@ -31,6 +31,8 @@ export interface DamageResult {
  */
 export interface FieldGlobalDamageContext {
   defenderGroundedByGravity?: boolean;
+  /** Point de Mire: the defender's types grant no immunity. */
+  defenderImmunitiesNegated?: boolean;
   defenderDefensesSwapped?: boolean;
   attackerItemSuppressed?: boolean;
   defenderItemSuppressed?: boolean;
@@ -128,6 +130,7 @@ export function calculateDamageWithCrit(
     move.typeEffectivenessOverride,
     scrappyGhostBypass,
     fieldGlobal.defenderGroundedByGravity === true,
+    fieldGlobal.defenderImmunitiesNegated === true,
   );
   if (effectiveness === 0) {
     return { damage: 0, isCrit: false };
@@ -359,6 +362,7 @@ export function getTypeEffectiveness(
   override?: { against: PokemonType; multiplier: number },
   scrappyGhostBypass = false,
   gravityGroundBypass = false,
+  negatesImmunities = false,
 ): number {
   let multiplier = 1;
   const attackerRow = typeChart[moveType];
@@ -383,7 +387,8 @@ export function getTypeEffectiveness(
       continue;
     }
     const value = attackerRow[defType];
-    if (value !== undefined) {
+    // Point de Mire: a type that would grant an immunity counts as neutral.
+    if (value !== undefined && !(negatesImmunities && value === 0)) {
       multiplier *= value;
     }
   }
@@ -448,6 +453,7 @@ export function estimateDamage(
     resolvedMove.typeEffectivenessOverride,
     bypassesGhostImmunity(abilityRegistry?.getForPokemon(attacker)?.id, defender),
     fieldGlobal.defenderGroundedByGravity ?? false,
+    fieldGlobal.defenderImmunitiesNegated ?? false,
   );
   const min = calculateDamage(
     attacker,

@@ -1,12 +1,14 @@
 import { BattleEventType } from "../../../enums/battle-event-type";
 import type { AbilityChangeReason, BattleEvent } from "../../../types/battle-event";
 import type { PokemonInstance } from "../../../types/pokemon-instance";
+import { abilityShieldBlock, holdsAbilityShield } from "../../ability-shield";
 
 /**
  * Apply a runtime ability change (ability-manip family, plan 153) and emit `AbilityChanged`.
  * `newAbilityId === undefined` means suppression (Suc Digestif) — the mon behaves as if it had no
  * ability. A concrete id sets the override (Soucigraine / Imitation / Échange), clearing any prior
  * suppression. Mirrors `applyTypeOverride`: a single override at a time, overwriting the previous.
+ * Garde-Talent (ability-shield) keeps its holder's ability as it is.
  *
  * Aura re-evaluation (Intimidation / Magnépiège gained or lost) and the grounding/terrain
  * interactions (Lévitation) are NOT triggered here: they are read through `effectiveAbilityId` at
@@ -17,6 +19,9 @@ export function applyAbilityChange(
   newAbilityId: string | undefined,
   reason: AbilityChangeReason,
 ): BattleEvent[] {
+  if (holdsAbilityShield(pokemon)) {
+    return abilityShieldBlock(pokemon);
+  }
   if (newAbilityId === undefined) {
     pokemon.abilitySuppressed = true;
     pokemon.abilityIdOverride = undefined;

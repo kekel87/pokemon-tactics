@@ -17,14 +17,11 @@ export function friendGuardMultiplier(
   attacker: PokemonInstance,
   defender: PokemonInstance,
 ): number {
-  if (ignoresBreakableAbilities(attacker)) {
-    return 1;
-  }
   return hasLivingAllyWithin(
     state,
     defender,
     FRIEND_GUARD_RADIUS,
-    (abilityId) => abilityId === "friend-guard",
+    (abilityId, ally) => abilityId === "friend-guard" && !ignoresBreakableAbilities(attacker, ally),
   )
     ? FRIEND_GUARD_MULTIPLIER
     : 1;

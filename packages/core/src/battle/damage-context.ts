@@ -22,6 +22,7 @@ import {
   isEffectivelyGrounded,
   isHeldItemSuppressed,
   isInFieldGlobalZone,
+  losesTypeImmunities,
   waterSportMultiplier,
 } from "./field-global-system";
 import {
@@ -318,6 +319,7 @@ export function resolveDamageContext(
     targetAlreadyActed: (target.lastActedAtAction ?? -1) > (attacker.lastActedAtAction ?? -1),
     fieldGlobal: {
       defenderGroundedByGravity: isEffectivelyGrounded(state, target),
+      defenderImmunitiesNegated: losesTypeImmunities(state, target),
       defenderDefensesSwapped: isInFieldGlobalZone(
         state,
         target.position,

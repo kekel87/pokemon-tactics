@@ -149,6 +149,12 @@ export interface HeldItemHandler {
   ejectsHolderOnHit?: boolean;
   /** On taking a damaging hit, teleport the ATTACKER back to its spawn zone, then consume (Carton Rouge). */
   ejectsAttackerOnHit?: boolean;
+  /** On losing a stat stage, whoever is behind it, the holder goes back to its spawn zone; then consumed (Sac Fuite). */
+  ejectsHolderOnStatDrop?: boolean;
+  /** The holder copies the stages a foe nearby gains, then the item is consumed (Feuille Copieuse). */
+  copiesFoeStatRises?: boolean;
+  /** The holder stands in a Distorsion zone (Chariot Distordu). */
+  onDistortion?: (pokemon: PokemonInstance) => ItemReactionResult;
   /**
    * Unconditional "eat now" effect, applied to whoever eats this berry — the holder when fed via
    * Picore/Piqûre, or the target hit by a thrown berry (Dégommage). Bypasses the berry's normal

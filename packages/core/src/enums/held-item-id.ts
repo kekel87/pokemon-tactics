@@ -189,6 +189,19 @@ export const HeldItemId = {
   BlunderPolicy: "blunder-policy",
   UtilityUmbrella: "utility-umbrella",
   BoosterEnergy: "booster-energy",
+  // Plan 316: the items left aside by plans 256 to 265.
+  RingTarget: "ring-target",
+  EjectPack: "eject-pack",
+  RoomService: "room-service",
+  AbilityShield: "ability-shield",
+  MirrorHerb: "mirror-herb",
+  MachoBrace: "macho-brace",
+  PowerWeight: "power-weight",
+  PowerBracer: "power-bracer",
+  PowerBelt: "power-belt",
+  PowerLens: "power-lens",
+  PowerBand: "power-band",
+  PowerAnklet: "power-anklet",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];

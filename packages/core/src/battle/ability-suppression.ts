@@ -1,6 +1,7 @@
 import type { AbilityDefinition } from "../types/ability-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { holdsAbilityShield } from "./ability-shield";
 import { effectiveAbilityId } from "./effective-ability";
 
 /** Brise Moule and its Gen 5 twins Téra-Voltage and TurboBrasier: same effect, different names. */
@@ -10,10 +11,15 @@ const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
   "turboblaze",
 ]);
 
-/** Does the attacker's Brise Moule see through the breakable abilities of the other side? */
-export function ignoresBreakableAbilities(attacker: PokemonInstance): boolean {
+/** Does the attacker's Brise Moule see through a breakable ability of `holder`? Garde-Talent stops it. */
+export function ignoresBreakableAbilities(
+  attacker: PokemonInstance,
+  holder: PokemonInstance,
+): boolean {
   const abilityId = effectiveAbilityId(attacker);
-  return abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId);
+  return (
+    abilityId !== undefined && MOLD_BREAKER_ABILITIES.has(abilityId) && !holdsAbilityShield(holder)
+  );
 }
 
 /**
@@ -35,7 +41,7 @@ export function resolveDefensiveAbility(
   if (!ability) {
     return undefined;
   }
-  if (ability.breakable && ignoresBreakableAbilities(attacker)) {
+  if (ability.breakable && ignoresBreakableAbilities(attacker, target)) {
     return undefined;
   }
   return ability;
