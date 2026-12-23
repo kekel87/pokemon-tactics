@@ -37,6 +37,11 @@
       "name": "raichu"
     },
     {
+      "number": "0026",
+      "name": "raichu-alola",
+      "form": "0001"
+    },
+    {
       "number": "0027",
       "name": "sandshrew"
     },
@@ -90,6 +95,11 @@
     {
       "number": "0074",
       "name": "geodude"
+    },
+    {
+      "number": "0074",
+      "name": "geodude-alola",
+      "form": "0001"
     },
     {
       "number": "0058",
@@ -182,6 +192,11 @@
       "name": "golem"
     },
     {
+      "number": "0076",
+      "name": "golem-alola",
+      "form": "0001"
+    },
+    {
       "number": "0080",
       "name": "slowbro"
     },
@@ -205,6 +220,11 @@
     {
       "number": "0105",
       "name": "marowak"
+    },
+    {
+      "number": "0105",
+      "name": "marowak-alola",
+      "form": "0001"
     },
     {
       "number": "0106",
@@ -337,6 +357,11 @@
       "name": "dugtrio"
     },
     {
+      "number": "0051",
+      "name": "dugtrio-alola",
+      "form": "0001"
+    },
+    {
       "number": "0053",
       "name": "persian"
     },
@@ -360,6 +385,11 @@
     {
       "number": "0089",
       "name": "muk"
+    },
+    {
+      "number": "0089",
+      "name": "muk-alola",
+      "form": "0001"
     },
     {
       "number": "0095",
@@ -505,6 +535,11 @@
       "name": "diglett"
     },
     {
+      "number": "0050",
+      "name": "diglett-alola",
+      "form": "0001"
+    },
+    {
       "number": "0084",
       "name": "doduo"
     },
@@ -541,8 +576,18 @@
       "name": "graveler"
     },
     {
+      "number": "0075",
+      "name": "graveler-alola",
+      "form": "0001"
+    },
+    {
       "number": "0088",
       "name": "grimer"
+    },
+    {
+      "number": "0088",
+      "name": "grimer-alola",
+      "form": "0001"
     },
     {
       "number": "0116",

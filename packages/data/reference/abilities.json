@@ -4280,14 +4280,14 @@
       "es": "Reacción Química"
     },
     "shortDescription": {
-      "en": "When an ally faints, this Pokémon gains its Ability.",
-      "fr": "Le Pokémon acquiert le talent d’un allié mis K.O.",
-      "es": "Reacciona copiando la habilidad de un aliado debilitado."
+      "en": "When an ally within 2 tiles faints, the holder takes its Ability.",
+      "fr": "Quand un allié à 2 cases ou moins tombe K.O., le porteur prend son talent.",
+      "es": "Cuando un aliado a 2 casillas o menos se debilita, el portador adopta su habilidad."
     },
     "longDescription": {
-      "en": "When an ally faints, this Pokémon gains its Ability.",
-      "fr": "Le Pokémon acquiert le talent d’un allié mis K.O.",
-      "es": "Reacciona copiando la habilidad de un aliado debilitado."
+      "en": "When an ally within 2 tiles faints, the holder takes its Ability.",
+      "fr": "Quand un allié à 2 cases ou moins tombe K.O., le porteur prend son talent.",
+      "es": "Cuando un aliado a 2 casillas o menos se debilita, el portador adopta su habilidad."
     },
     "flags": {
       "breakable": false,
@@ -6224,14 +6224,14 @@
       "es": "Cola Surf"
     },
     "shortDescription": {
-      "en": "Doubles this Pokémon's Speed on Electric Terrain.",
-      "fr": "La Vitesse du Pokémon est doublée sur un champ électrifié.",
-      "es": "Duplica su Velocidad si hay un campo eléctrico en el terreno de combate."
+      "en": "The holder's Speed is doubled while it stands on Electric Terrain.",
+      "fr": "La Vitesse du porteur est doublée tant qu'il se tient sur un Champ Électrifié.",
+      "es": "La Velocidad del portador se duplica mientras esté sobre un Campo Eléctrico."
     },
     "longDescription": {
-      "en": "Doubles this Pokémon's Speed on Electric Terrain.",
-      "fr": "La Vitesse du Pokémon est doublée sur un champ électrifié.",
-      "es": "Duplica su Velocidad si hay un campo eléctrico en el terreno de combate."
+      "en": "The holder's Speed is doubled while it stands on Electric Terrain.",
+      "fr": "La Vitesse du porteur est doublée tant qu'il se tient sur un Champ Électrifié.",
+      "es": "La Velocidad del portador se duplica mientras esté sobre un Campo Eléctrico."
     },
     "flags": {
       "breakable": false,

@@ -1951,6 +1951,13 @@ function scoreSelfMove(
       const dy = Math.abs(candidate.position.y - currentPokemon.position.y);
       if (dx + dy <= FIELD_TERRAIN_RADIUS) {
         groundedAlliesInRadius += 1;
+        // Surf Caudal: a terrain that doubles its Speed is worth one more ally.
+        if (
+          postFieldTerrainEffect.terrain === FieldTerrain.Electric &&
+          effectiveAbilityId(candidate) === "surge-surfer"
+        ) {
+          groundedAlliesInRadius += 1;
+        }
       }
     }
     const earlyMultiplier = setterDurabilityMultiplier(currentPokemon);

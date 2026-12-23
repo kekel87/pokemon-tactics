@@ -192,6 +192,17 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas s'endormir.",
     es: "El portador y sus aliados a 2 casillas o menos no pueden dormirse.",
   },
+  // Plan 314: the canon has the whole field under the terrain, ours is a zone.
+  "surge-surfer": {
+    en: "The holder's Speed is doubled while it stands on Electric Terrain.",
+    fr: "La Vitesse du porteur est doublée tant qu'il se tient sur un Champ Électrifié.",
+    es: "La Velocidad del portador se duplica mientras esté sobre un Campo Eléctrico.",
+  },
+  "power-of-alchemy": {
+    en: "When an ally within 2 tiles faints, the holder takes its Ability.",
+    fr: "Quand un allié à 2 cases ou moins tombe K.O., le porteur prend son talent.",
+    es: "Cuando un aliado a 2 casillas o menos se debilita, el portador adopta su habilidad.",
+  },
   // The Blade form is not in the game yet (plan 262).
   "stance-change": {
     en: "No effect for now: Aegislash's Blade Forme is not in the game yet.",

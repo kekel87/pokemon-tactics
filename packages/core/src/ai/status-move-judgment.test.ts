@@ -581,6 +581,11 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "against Torche": { foe: { abilityId: "flash-fire" } } },
   },
   {
+    moveId: "shadow-bone",
+    worthIt: {},
+    pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
+  },
+  {
     moveId: "bleakwind-storm",
     worthIt: {},
     pointless: {
