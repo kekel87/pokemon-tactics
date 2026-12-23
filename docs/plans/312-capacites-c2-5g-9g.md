@@ -341,6 +341,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 15. Danse Éveil : autour ou devant ? | Zone rayon 1 | Comme Danse du Feu |
 | 16. Capacités sans porteur | En écrire 5, reporter Goudronnage et Sommation | Les 5 ne coûtent aucun mécanisme propre |
 | 17. Tour Rapide doit-il aussi libérer de Vampigraine et des entraves ? | Oui, avec Toupie Éclat au lot 9e | Il ne retire aujourd'hui que les pièges au sol ; même effet dans les jeux |
+| 18. Un type Spectre échappe à Regard Noir et Barrage ? | Oui, comme à Verrou Enchanté et Myria-Vagues | Règle des jeux depuis la 6G |
+| 19. Lilliput rend vulnérable à Plaquage, Écrasement, Tacle Lourd… ? | Oui, touché à coup sûr et dégâts doublés, jusqu'au K.O. | Règle officielle ; Flying Press seul aurait été une exception |
+| 20. Électrisation : quand agit-elle ? | Jusqu'à la fin du prochain tour de la cible, même si elle vient de jouer | L'échec « a déjà joué » n'a pas de sens sans tours communs |
 
 ## Écarts
 
@@ -362,6 +365,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **6e, Lutte.** Le jeu n'a pas Lutte : l'exception d'Électrisation n'a rien à exclure.
 - **6e, Électrisation.** Dans les vrais jeux elle échoue si la cible a déjà joué ce tour-ci ; ici elle vaut toujours pour le prochain tour de la cible.
 - **6e, infobulle.** Le type changé s'affiche pour toute conversion au survol d'une capacité (Électrisation, mais aussi Normalise, Peau Céleste…).
+- **6f, Dernier Mot.** Armure Miroir renvoie la baisse et laisse le lanceur se replier (Showdown) ; renvoyé par Miroir Magik, il ne se replie pas. Comme les autres capacités à repli, Métronome ne le tire pas.
 
 ## Recette
 

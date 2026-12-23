@@ -344,6 +344,15 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "parting-shot",
+    worthIt: { foe: attacker },
+    pointless: {
+      "on a foe already at the lowest": { foe: stages({ attack: -6, spAttack: -6 }) },
+      "against Corps Sain": { foe: { abilityId: "clear-body" } },
+      "against Anti-Bruit": { foe: { abilityId: "soundproof" } },
+    },
+  },
+  {
     moveId: "fairy-lock",
     at: CASTER_TILE,
     worthIt: {},

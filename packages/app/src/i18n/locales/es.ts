@@ -962,6 +962,7 @@ const es: Translations = {
   "moveTooltip.tag.electrify":
     "⚡ Los movimientos del objetivo pasan a ser de tipo Eléctrico hasta el fin de su próximo turno",
   "moveTooltip.tag.addType": "➕ Añade el tipo {type} al objetivo",
+  "moveTooltip.tag.retreatsIfLowered": "↩ Solo se retira si alguna característica ha bajado",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
