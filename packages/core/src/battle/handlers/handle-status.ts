@@ -108,7 +108,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
 
     // Conditional secondary (B3): gate the effect on a battle-state predicate (alluring-voice,
     // burning-jealousy only apply if the target holds a fresh, un-cashed stat boost).
-    if (appliesIf !== undefined && !effectConditionHolds(appliesIf, context.attacker, target)) {
+    if (
+      appliesIf !== undefined &&
+      !effectConditionHolds(appliesIf, context.attacker, target, context.state)
+    ) {
       continue;
     }
 

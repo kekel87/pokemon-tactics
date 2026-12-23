@@ -586,6 +586,16 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "without the Fire type": { caster: { definitionId: "squirtle" } } },
   },
   {
+    moveId: "double-shock",
+    worthIt: { caster: { definitionId: "pikachu" } },
+    pointless: { "without the Electric type": { caster: { definitionId: "squirtle" } } },
+  },
+  {
+    moveId: "gigaton-hammer",
+    worthIt: { caster: { previousTurnMoveId: "tackle" } },
+    pointless: { "twice in a row": { caster: { previousTurnMoveId: "gigaton-hammer" } } },
+  },
+  {
     moveId: "spit-up",
     worthIt: { caster: { stockpileCount: 2 } },
     pointless: { "with nothing stored": {} },

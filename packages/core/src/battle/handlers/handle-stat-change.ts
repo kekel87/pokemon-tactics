@@ -43,7 +43,7 @@ function isEligible(
 ): boolean {
   if (
     effect.appliesIf !== undefined &&
-    !effectConditionHolds(effect.appliesIf, context.attacker, pokemon)
+    !effectConditionHolds(effect.appliesIf, context.attacker, pokemon, context.state)
   ) {
     return false;
   }
