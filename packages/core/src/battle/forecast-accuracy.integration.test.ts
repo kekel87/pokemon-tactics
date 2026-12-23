@@ -50,6 +50,64 @@ describe("Don Floral (flower-gift)", () => {
   });
 });
 
+describe("a dash that ends next to a Don Floral ally", () => {
+  it("has the boost in its forecast, as in the hit", () => {
+    const far = { x: CASTER_TILE.x + 2, y: CASTER_TILE.y };
+    const { engine, state } = setupMove("quick-attack", {
+      foe: { position: far },
+      ally: { abilityId: "flower-gift", position: { x: far.x, y: far.y + 1 } },
+    });
+    const plain = engine.estimateDamage("caster", "quick-attack", "foe", far);
+    state.weather = Weather.Sun;
+    state.weatherTurnsRemaining = 5;
+    const forecast = engine.estimateDamage("caster", "quick-attack", "foe", far);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "quick-attack",
+      targetPosition: far,
+    });
+
+    expect(forecast?.max).toBeGreaterThan((plain?.max ?? 0) * 1.4);
+    expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(forecast?.min ?? 0);
+    expect(damageTo(events, "foe")).toBeLessThanOrEqual(forecast?.max ?? 0);
+  });
+});
+
+describe("a dash in or out of a field zone", () => {
+  const landing = { x: CASTER_TILE.x + 1, y: CASTER_TILE.y };
+  const far = { x: CASTER_TILE.x + 2, y: CASTER_TILE.y };
+
+  it.each([
+    { zone: "its start", tile: CASTER_TILE, isBoosted: false },
+    { zone: "its landing", tile: landing, isBoosted: true },
+  ])("is forecast from where it lands: zone on $zone", ({ tile, isBoosted }) => {
+    const { engine, state } = setupMove("wild-charge", { foe: { position: far } });
+    const forecast = () => engine.estimateDamage("caster", "wild-charge", "foe", far);
+    const plain = forecast()?.max ?? 0;
+    state.fieldTerrains = [
+      {
+        kind: FieldTerrain.Electric,
+        casterId: "caster",
+        tiles: [tile],
+        anchor: tile,
+        remainingTurns: 5,
+      },
+    ];
+    const announced = forecast();
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "wild-charge",
+      targetPosition: far,
+    });
+
+    expect((announced?.max ?? 0) > plain).toBe(isBoosted);
+    expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(announced?.min ?? 0);
+    expect(damageTo(events, "foe")).toBeLessThanOrEqual(announced?.max ?? 0);
+  });
+});
+
 describe("Ball'Météo (weather-ball) under sun", () => {
   it("hits a Ghost type, as announced", () => {
     const { engine, state } = setupMove("weather-ball", {

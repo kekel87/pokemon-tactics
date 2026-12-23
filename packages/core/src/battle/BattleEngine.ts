@@ -517,9 +517,15 @@ export class BattleEngine {
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
     // Lance-Flammes. `resolveEffectiveMove` already folds in Force Nature and Champlification.
+    // Zones and allies count from where a dash ends; height, terrain and facing from where it starts.
+    const landing =
+      effectiveMove.targeting.kind === TargetingKind.Dash
+        ? this.dashPath(attacker, targetPosition ?? defender.position).destination
+        : null;
+    const striker = landing === null ? attacker : { ...attacker, position: landing };
     const damageContext = resolveDamageContext(
       this.state,
-      attacker,
+      striker,
       defender,
       effectiveMove,
       attackerTypes,
@@ -530,7 +536,7 @@ export class BattleEngine {
     const move: MoveDefinition = {
       ...resolveDynamicPower(
         damageContext.resolvedMove,
-        attacker,
+        striker,
         defender,
         this.state,
         this.itemRegistry ?? undefined,
@@ -557,7 +563,7 @@ export class BattleEngine {
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => ({
       ...estimateDamage(
-        attacker,
+        striker,
         target,
         { ...move, power },
         this.typeChart,
@@ -585,7 +591,7 @@ export class BattleEngine {
       ),
       facingModifier: facingMod,
     });
-    const powers = hitPowerRange(move, attacker, this.state, this.alwaysLandsMaxHits(attacker));
+    const powers = hitPowerRange(move, striker, this.state, this.alwaysLandsMaxHits(striker));
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
     if (powers.worst.length === 1 && powers.best.length === 1) {
@@ -3654,38 +3660,34 @@ export class BattleEngine {
     return { success: true, events: [...events, failEvent] };
   }
 
-  private dashMoveCaster(
+  /** Where a dash ends (null when it can't leave its tile), and what stopped it. */
+  private dashPath(
     pokemon: PokemonInstance,
     targetPosition: Position,
-    events: BattleEvent[],
-  ): void {
+  ): { destination: Position | null; wallHeightDiff: number; psychicBarrierAt: Position | null } {
     const direction = directionFromTo(pokemon.position, targetPosition);
-    let destination: Position | null = null;
-    let wallHeightDiff = 0;
     const distance = manhattanDistance(pokemon.position, targetPosition);
     const isFlying = this.airborneAt(pokemon);
-    let previousHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
     const isBarrierTile = this.buildDashBarrierPredicate(pokemon);
+    let destination: Position | null = null;
+    let previousHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
     let previousIsBarrier = isBarrierTile(pokemon.position);
-    let psychicBarrierAt: Position | null = null;
 
     for (let step = 1; step <= distance; step++) {
       const position = stepInDirection(pokemon.position, direction, step);
       if (!this.grid.isInBounds(position)) {
         break;
       }
-      // Psychic-terrain barrier (B4): stop at the edge when crossing into an enemy zone. Block +
-      // wall-impact damage are applied after the partial move, mirroring the height-wall path below.
+      // Psychic-terrain barrier (B4): stop at the edge when crossing into an enemy zone.
       const isBarrier = isBarrierTile(position);
       if (isBarrier && !previousIsBarrier) {
-        psychicBarrierAt = { ...position };
-        break;
+        return { destination, wallHeightDiff: 0, psychicBarrierAt: { ...position } };
       }
       previousIsBarrier = isBarrier;
       const tileHeight = this.grid.getTile(position)?.height ?? 0;
       if (!isFlying && tileHeight - previousHeight > 0.5) {
-        wallHeightDiff = tileHeight - previousHeight;
-        break;
+        const wallHeightDiff = tileHeight - previousHeight;
+        return { destination, wallHeightDiff, psychicBarrierAt: null };
       }
       const occupant = this.grid.getOccupant(position);
       if (occupant !== null && occupant !== pokemon.id) {
@@ -3698,6 +3700,20 @@ export class BattleEngine {
       destination = position;
       previousHeight = tileHeight;
     }
+    return { destination, wallHeightDiff: 0, psychicBarrierAt: null };
+  }
+
+  private dashMoveCaster(
+    pokemon: PokemonInstance,
+    targetPosition: Position,
+    events: BattleEvent[],
+  ): void {
+    const direction = directionFromTo(pokemon.position, targetPosition);
+    const isFlying = this.airborneAt(pokemon);
+    const { destination, wallHeightDiff, psychicBarrierAt } = this.dashPath(
+      pokemon,
+      targetPosition,
+    );
 
     // Psychic barrier: announce the repel and deal wall-impact damage via the SAME resolver as a
     // height wall (applyImpactDamage → calculateFallDamage), with a synthetic impact height.
