@@ -655,7 +655,9 @@ function filterShieldDustTargets(
   attacker: PokemonInstance,
   events: BattleEvent[],
 ): PokemonInstance[] {
-  const strikesTargets = !("target" in effect) || effect.target !== EffectTarget.Self;
+  const strikesTargets =
+    effect.kind !== EffectKind.PostEntryHazard &&
+    (!("target" in effect) || effect.target !== EffectTarget.Self);
   if (!strikesTargets || !isSecondaryEffect(effect, moveHasDamage)) {
     return targets;
   }

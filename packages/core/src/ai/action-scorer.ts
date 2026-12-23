@@ -647,7 +647,7 @@ function scoreUseMove(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.PostEntryHazard }> =>
       effect.kind === EffectKind.PostEntryHazard,
   );
-  if (hazardSetter !== undefined) {
+  if (!hasDamageFloor && hazardSetter !== undefined) {
     return scoreEntryHazardSetter(action, enemies, allies, hazardSetter.hazardKind, weights, state);
   }
 

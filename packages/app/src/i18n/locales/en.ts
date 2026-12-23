@@ -955,7 +955,7 @@ const en: Translations = {
   "moveTooltip.tag.cureOwnStatus": "🌿 Cures the user's status condition",
   "moveTooltip.tag.requiresSharedType": "🧩 Only hits targets sharing a type with the user",
   "moveTooltip.tag.requiresSnow": "❄️ Only under snow",
-  "moveTooltip.tag.requiresDarkrai": "🌑 Only usable by Darkrai",
+  "moveTooltip.tag.requiresSpecies": "🌑 Only usable by {pokemon}",
   "moveTooltip.tag.callMoveAlly": "🎲 Uses a random move of an ally",
   "moveTooltip.tag.encoreBlocked": "Blocked by Encore",
   "battle.noEffect": "No effect!",

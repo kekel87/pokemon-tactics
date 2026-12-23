@@ -960,7 +960,7 @@ const fr: Translations = {
   "moveTooltip.tag.requiresSharedType":
     "🧩 Ne touche que les cibles partageant un type avec le lanceur",
   "moveTooltip.tag.requiresSnow": "❄️ Seulement sous la neige",
-  "moveTooltip.tag.requiresDarkrai": "🌑 Réservée à Darkrai",
+  "moveTooltip.tag.requiresSpecies": "🌑 Réservée à {pokemon}",
   "moveTooltip.tag.callMoveAlly": "🎲 Lance au hasard une attaque d'un allié",
   "moveTooltip.tag.encoreBlocked": "Bloqué par Encore",
   "battle.noEffect": "Aucun effet !",

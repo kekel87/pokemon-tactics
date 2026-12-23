@@ -37,7 +37,11 @@ describe("Ancrage (anchor-shot)", () => {
   });
 
   it("wounds a Ghost and the bearer of Carapace Mue without holding them", () => {
-    for (const foe of [{ typeOverride: [PokemonType.Ghost] }, { heldItemId: "shed-shell" }]) {
+    const foes: Partial<PokemonInstance>[] = [
+      { typeOverride: [PokemonType.Ghost] },
+      { heldItemId: "shed-shell" },
+    ];
+    for (const foe of foes) {
       const played = playMove("anchor-shot", { foe });
       expect(played.foe.currentHp).toBeLessThan(400);
       expect(isHeld(played.foe)).toBe(false);

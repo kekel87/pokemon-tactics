@@ -11,7 +11,7 @@ import {
   TargetingKind,
   Weather,
 } from "@pokemon-tactic/core";
-import { getMoveName, getTypeName } from "@pokemon-tactic/data";
+import { getMoveName, getPokemonName, getTypeName } from "@pokemon-tactic/data";
 import type { AttackSubmenuMoveView, ContextualStat } from "@pokemon-tactic/render-ports";
 import {
   type BlockedMoveTag,
@@ -349,9 +349,6 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.requiresWeather === Weather.Snow) {
     keys.push("moveTooltip.tag.requiresSnow");
   }
-  if (move.requiresSpecies !== undefined) {
-    keys.push("moveTooltip.tag.requiresDarkrai");
-  }
   if (move.effects.some((effect) => effect.kind === EffectKind.HealByTargetStat)) {
     keys.push("moveTooltip.tag.healByTargetAttack");
   }
@@ -435,6 +432,13 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
 
   const lines = keys.map((key) => config.translate(key));
+  if (move.requiresSpecies !== undefined) {
+    lines.push(
+      config.translate("moveTooltip.tag.requiresSpecies", {
+        pokemon: getPokemonName(move.requiresSpecies, config.getLanguage()),
+      }),
+    );
+  }
   if (move.dynamicPower?.twinMoveId !== undefined) {
     lines.push(
       config.translate("moveTooltip.tag.afterTwinMove", {
