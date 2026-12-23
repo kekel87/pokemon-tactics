@@ -111,6 +111,9 @@ const FORFEIT_REASON_LOG_KEY: Record<ForfeitReason, string> = {
   [ForfeitReason.StateConflict]: "battleLog.playerForfeited.stateConflict",
 };
 
+/** Patience waits in silence, then gives the blows back: its own words for both. */
+const BIDE_MOVE_ID = "bide";
+
 export const BattleLogColors = {
   turn: BATTLE_LOG_COLOR_TURN,
   move: BATTLE_LOG_COLOR_MOVE,
@@ -233,7 +236,10 @@ export function formatBattleEvent(
     case BattleEventType.MoveStarted: {
       const name = context.getPokemonName(event.attackerId);
       const moveName = context.getMoveName(event.moveId);
-      const message = translate("battleLog.moveStarted.used", { moveName, name });
+      const message = translate(
+        event.moveId === BIDE_MOVE_ID ? "battleLog.bide.unleashed" : "battleLog.moveStarted.used",
+        { moveName, name },
+      );
       const usedEntry: BattleLogEntry = {
         message,
         color: BattleLogColors.move,
@@ -574,6 +580,8 @@ export function formatBattleEvent(
         message = translate("battleLog.moveFailed.focusLost", { name });
       } else if (event.reason === MoveFailedReason.ShellTrap) {
         message = translate("battleLog.moveFailed.trapNotTriggered", { name });
+      } else if (event.reason === MoveFailedReason.Bide) {
+        message = translate("battleLog.moveFailed.nothingToGiveBack", { name });
       } else {
         message = translate("battleLog.moveFailed.generic", { name });
       }
@@ -941,7 +949,10 @@ export function formatBattleEvent(
     case BattleEventType.MoveCharging: {
       const name = context.getPokemonName(event.pokemonId);
       const moveName = context.getMoveName(event.moveId);
-      const message = translate("battleLog.moveCharging", { moveName, name });
+      const message = translate(
+        event.moveId === BIDE_MOVE_ID ? "battleLog.bide.waiting" : "battleLog.moveCharging",
+        { moveName, name },
+      );
       return { message, color: BattleLogColors.move, pokemonIds: [event.pokemonId] };
     }
 

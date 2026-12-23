@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
+import { storeDamage } from "../stored-damage";
 
 /**
  * Croc Fatal (super-fang): deals fixed damage equal to half the target's current HP (min 1). Pure HP
@@ -17,6 +18,7 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
   }
   const damage = Math.max(1, Math.floor(target.currentHp / 2));
   target.currentHp = Math.max(0, target.currentHp - damage);
+  storeDamage(target, caster.id, damage);
   return [
     {
       type: BattleEventType.SuperFangApplied,

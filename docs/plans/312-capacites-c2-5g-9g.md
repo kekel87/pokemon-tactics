@@ -350,6 +350,8 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 
 - **5c, Vigilance.** Elle arrête aussi les statuts qu'Abri laisse passer (Regard Noir, Hurlement), comme dans Showdown, mais pas ce qui tombe sur tout le terrain : `hitsWholeField` est tiré de la cible officielle (`all`, `foeSide`).
 - **5c, Rebondifeu.** « À côté de la cible » se lit à 1 case (Manhattan). Les flammèches partent aussi quand le Clone a pris le coup ; seule Garde Magik les évite.
+- **5d, Patience.** Le code raisonne par charge : l'attente se rejoue à chaque tour, et finir son tour l'annule, comme Lance-Soleil. Un tour perdu (sommeil, gel, attraction) y met fin aussi. Showdown la rend appelable par Métronome ; ici les capacités à charge ne le sont pas. Herbe Pouvoir ne l'accélère pas.
+- **5d, Patience.** Un coup d'allié compte comme les autres, et Patience le lui rend (Showdown).
 
 ## Recette
 
