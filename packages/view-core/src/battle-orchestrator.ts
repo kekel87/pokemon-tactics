@@ -1511,7 +1511,8 @@ export class BattleOrchestrator {
       }
       const ctCost = this.engine.previewMoveCtCost(moveId).base;
       moves.push({
-        definition,
+        // The type shown is the one the move will strike with (Taurogne, Jugement, Ball'Météo).
+        definition: { ...definition, type: this.effectiveMove(moveId)?.type ?? definition.type },
         hasTargets: targetableMoveIds.has(moveId),
         // Base cost only: no target is picked at submenu time, so the per-target Pression surcharge
         // is unknowable here (it is folded into the confirm-phase forecast instead, plan 178).

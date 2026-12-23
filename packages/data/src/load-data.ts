@@ -140,6 +140,7 @@ export function loadData(): GameData {
       ...(merged.callMove ? { callMove: merged.callMove } : {}),
       ...(merged.knockOffBoost ? { knockOffBoost: true } : {}),
       ...(merged.typeFromHeldItem ? { typeFromHeldItem: merged.typeFromHeldItem } : {}),
+      ...(merged.typeByUserForm ? { typeByUserForm: merged.typeByUserForm } : {}),
       ...(merged.requiresEatenBerry ? { requiresEatenBerry: true } : {}),
       ...(merged.requiresFlingableItem ? { requiresFlingableItem: true } : {}),
       ...(merged.isOhko ? { isOhko: true } : {}),

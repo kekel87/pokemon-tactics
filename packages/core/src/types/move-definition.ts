@@ -57,6 +57,8 @@ export interface MoveDefinition {
    * Plate for Jugement, Drive for Techno-Buster, berry for Don Naturel.
    */
   typeFromHeldItem?: HeldItemTypeSource;
+  /** Taurogne (raging-bull): the type the move takes from its user's form, by definition id. */
+  typeByUserForm?: Readonly<Record<string, PokemonType>>;
   /** Éructation (belch): the move fails unless the user has eaten a berry this battle. */
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */

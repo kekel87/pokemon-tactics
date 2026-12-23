@@ -221,6 +221,7 @@ import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
+import { withUserFormType } from "./user-form-type";
 import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
@@ -2015,12 +2016,15 @@ export class BattleEngine {
         source = called;
       }
     }
-    const morphed = resolveNaturePowerMove(
-      (id) => this.moveRegistry.get(id),
-      this.state,
-      this.grid,
+    const morphed = withUserFormType(
+      resolveNaturePowerMove(
+        (id) => this.moveRegistry.get(id),
+        this.state,
+        this.grid,
+        pokemon,
+        source,
+      ),
       pokemon,
-      source,
     );
     const swapped = withStoredDamage(
       pokemon,
@@ -5659,7 +5663,8 @@ export class BattleEngine {
     if (!pokemon || !move) {
       return null;
     }
-    const converted = this.withAbilityType(pokemon, move);
+    const formed = withUserFormType(move, pokemon);
+    const converted = this.withAbilityType(pokemon, formed);
     const context = resolveCasterMoveContext(
       this.state,
       pokemon,
@@ -5668,7 +5673,7 @@ export class BattleEngine {
       this.abilityRegistry ?? undefined,
     );
     const abilityId = effectiveAbilityId(pokemon);
-    return converted === move || abilityId === undefined || isElectrified(pokemon)
+    return converted === formed || abilityId === undefined || isElectrified(pokemon)
       ? context
       : { ...context, causes: [{ kind: "ability", abilityId }, ...context.causes] };
   }
