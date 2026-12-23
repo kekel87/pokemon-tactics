@@ -362,6 +362,15 @@ const JUDGMENTS: Judgment[] = [
     pointless: { "with neither Plus nor Minus around": { ally: {} } },
   },
   {
+    moveId: "revival-blessing",
+    at: ALLY_TILE,
+    worthIt: { ally: { currentHp: 0 } },
+    pointless: {
+      "on an ally still standing": { ally: { currentHp: 10 } },
+      "a second time": { caster: { hasRevivedAlly: true }, ally: { currentHp: 0 } },
+    },
+  },
+  {
     moveId: "decorate",
     at: ALLY_TILE,
     worthIt: { ally: {} },

@@ -953,6 +953,8 @@ const fr: Translations = {
     "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.revivesAlly":
+    "✨ Ranime un allié K.O. à la moitié de ses PV, une fois par combat",
   "moveTooltip.tag.orderUp": "🍣 Attaque +1 si un allié avec Commandant est à 2 cases",
   "moveTooltip.tag.cantUseTwice": "🔁 Impossible deux tours de suite",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Chaque coup peut rater et arrête la série",

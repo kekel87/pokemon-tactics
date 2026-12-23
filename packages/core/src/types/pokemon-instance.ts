@@ -233,6 +233,8 @@ export interface PokemonInstance {
   usedMinimize?: boolean;
   /** Set once Ultime Bastion (no-retreat) is used, until it faints: it can't be used again. */
   hasMadeLastStand?: boolean;
+  /** Second Souffle (revival-blessing): done once, for the whole battle, even if its user is raised in turn. */
+  hasRevivedAlly?: boolean;
   /**
    * Consecutive successful uses of the same move (Métronome objet) — 0..METRONOME_MAX_STEPS.
    * Drives the cumulative damage boost. Reset to 0 when the move changes or the previous use failed.

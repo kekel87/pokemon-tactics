@@ -55,6 +55,7 @@ export interface TacticalOverride {
   critRatio?: number;
   targetsAlly?: boolean;
   targetsAllyOrSelf?: boolean;
+  targetsFaintedAlly?: boolean;
   dynamicPower?: DynamicPowerSpec;
   ignoresBurnAttackDrop?: boolean;
   hitsPhysicalDefense?: boolean;
@@ -3735,7 +3736,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     selfKoOnConnect: true,
   },
   "healing-wish": {
-    // Vœu Soin (« Second Souffle ») : self-KO + revive un allié KO à 50% / soigne un vivant à 100% +
+    // Vœu Soin : self-KO + revive un allié KO à 50% / soigne un vivant à 100% +
     // nettoie les statuts. Cible une tuile r3 (allié/ennemi, mort/vivant). Échoue sur tuile vide,
     // mais le lanceur meurt quand même (selfKo).
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
@@ -5349,6 +5350,14 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
     sheerForceBoost: true,
+  },
+  "revival-blessing": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    targetsFaintedAlly: true,
+    // Never read on a living mon: the only targets are fainted allies.
+    effects: [{ kind: EffectKind.ReviveOrHeal, revivePercent: 0.5, healPercent: 0 }],
+    bypassAccuracy: true,
+    bypassProtect: true,
   },
   "jungle-healing": {
     // Selve Salvatrice : soi et alliés dans le rayon 2, comme Prière Lunaire.

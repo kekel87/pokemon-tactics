@@ -307,6 +307,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.perHitAccuracy === true) {
     keys.push("moveTooltip.tag.eachHitCanMiss");
   }
+  if (move.targetsFaintedAlly === true) {
+    keys.push("moveTooltip.tag.revivesAlly");
+  }
   if (move.flags?.cantusetwice === true) {
     keys.push("moveTooltip.tag.cantUseTwice");
   }

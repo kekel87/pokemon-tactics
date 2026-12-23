@@ -545,6 +545,7 @@ function scoreUseMove(
       state,
       engine,
       reviveOrHeal.revivePercent,
+      move,
       weights,
     );
   }
@@ -3307,7 +3308,7 @@ function scoreFinalGambit(
 
 /**
  * Vœu Soin (healing-wish → ReviveOrHeal, plan 147) : cible une tuile (allié KO → revive, allié blessé →
- * soin), self-KO. Jamais sur une tuile vide / un ennemi / un allié déjà plein.
+ * soin), self-KO. Second Souffle passe ici aussi, sans sacrifice. Jamais sur une tuile vide / un ennemi / un allié déjà plein.
  */
 function scoreReviveOrHeal(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
@@ -3316,19 +3317,20 @@ function scoreReviveOrHeal(
   state: BattleState,
   engine: BattleEngine,
   revivePercent: number,
+  move: MoveDefinition,
   weights: AiProfile["scoringWeights"],
 ): number {
   const occupant = occupantAt(state, action.targetPosition);
   if (!occupant || occupant.playerId !== caster.playerId || occupant.id === caster.id) {
     return -weights.killPotential;
   }
-  const cost = sacrificeCost(caster, enemies, engine, weights);
+  const cost = move.selfKo === true ? sacrificeCost(caster, enemies, engine, weights) : 0;
   if (occupant.currentHp <= 0) {
     // Allié KO ressuscité : un mon rendu au combat vaut presque un KO.
     return weights.killPotential * revivePercent + weights.killPotential * 0.3 - cost;
   }
   const missing = 1 - occupant.currentHp / occupant.maxHp;
-  if (missing <= 0.1) {
+  if (missing <= 0.1 || move.targetsFaintedAlly === true) {
     return -weights.killPotential;
   }
   return missing * weights.killPotential * 0.8 - cost;

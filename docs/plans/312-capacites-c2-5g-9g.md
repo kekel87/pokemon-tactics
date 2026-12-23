@@ -381,6 +381,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **9c, Double Décharge.** Coup de poing depuis Pokémon Champions (Poing de Fer, Gant de Boxe). Elle ne coûte pas le type si elle ne touche personne ; Flamme Ultime non plus désormais.
 - **9c, Marteau Mastoc.** Un tour sans capacité suffit à le rendre, comme Tourmente. Le drapeau officiel `cantusetwice` porte la règle : Lune Rouge l'aura d'office le jour où elle sera jouée.
 - **9c, Plat du Jour.** Sans Limite le renforce sans lui ôter son cran (Showdown).
+- **9g, Second Souffle.** Seule la case d'un allié K.O. libre et praticable peut être visée : tombé dans l'eau profonde ou le vide, il n'est pas ranimable. Il revient avec ses crans à zéro, comme avec Vœu Soin et Danse Lune désormais.
 - **9b, Fulgurayon.** Sans Limite le renforce sans lui ôter son cran, et un Parapluie Solide tenu par le lanceur le prive de la pluie (Showdown) ; même règle pour Lance-Soleil et le soleil. La prévision compte le cran de la charge avant même qu'elle commence, pour toutes les capacités à charge.
 - **9b, Prolifération.** Multi-Coups et Dé Pipé suppriment aussi les jets de Triple Axel et Triple Pied (Showdown). Les jets suivants utilisent la précision de la fiche, comme Triple Axel : les crans de précision et d'esquive ne jouent que sur le premier.
 - **9b, Hydrovapeur.** Un Parapluie Solide tenu par la cible n'enlève pas le bonus du soleil ; tenu par le lanceur, si (Showdown).

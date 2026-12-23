@@ -943,6 +943,7 @@ export interface Translations {
   "moveTooltip.tag.suppressAbilityIfActed": string;
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.revivesAlly": string;
   "moveTooltip.tag.orderUp": string;
   "moveTooltip.tag.cantUseTwice": string;
   "moveTooltip.tag.eachHitCanMiss": string;
