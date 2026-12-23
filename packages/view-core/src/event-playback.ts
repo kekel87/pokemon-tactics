@@ -30,6 +30,7 @@ export function hpShownAfter(
     case BattleEventType.IceSlideCollision:
       return [change(event.sliderId, -event.damage), change(event.targetId, -event.damage)];
     case BattleEventType.CurseDamage:
+    case BattleEventType.SaltDamage:
       return [change(event.targetId, -event.amount)];
     case BattleEventType.Cursed:
       return [change(event.casterId, -event.hpLost)];

@@ -61,6 +61,12 @@ export const StatusType = {
   MagicCoat: "magic-coat",
   /** Saisie (snatch): steals the next snatchable move of a close enemy, until the user's next turn. */
   Snatching: "snatching",
+  /** Bombe au Sirop (syrup-bomb): Speed -1 at the end of each of the holder's 3 next turns. Dies with its source. */
+  SyrupCovered: "syrup-covered",
+  /** Salaison (salt-cure): loses HP at the end of each turn, twice as much for Water and Steel. Persistent. */
+  Salted: "salted",
+  /** Charge Glaive (glaive-rush): hit for sure and for double damage, until the user's next turn. */
+  Exposed: "exposed",
 } as const;
 
 export type StatusType = (typeof StatusType)[keyof typeof StatusType];

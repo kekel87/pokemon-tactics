@@ -54,6 +54,9 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.MagicCoat,
   StatusTypeEnum.Snatching,
   StatusTypeEnum.IonDeluge,
+  StatusTypeEnum.SyrupCovered,
+  StatusTypeEnum.Salted,
+  StatusTypeEnum.Exposed,
 ]);
 
 const STATUS_TYPE_IMMUNITIES: Partial<Record<StatusType, readonly PokemonType[]>> = {
@@ -364,7 +367,9 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       target.volatileStatuses.push({
         type: status,
         remainingTurns,
-        ...(status === StatusTypeEnum.Seeded || isPositionLinkedTrap
+        ...(status === StatusTypeEnum.Seeded ||
+        status === StatusTypeEnum.SyrupCovered ||
+        isPositionLinkedTrap
           ? { sourceId: context.attacker.id }
           : {}),
         ...(isPositionLinkedTrap && effect.linkRadius !== undefined
@@ -465,9 +470,11 @@ export function getStatusDuration(
     case StatusTypeEnum.HealBlocked:
       return 2;
     case StatusTypeEnum.Telekinesis:
+    case StatusTypeEnum.SyrupCovered:
       return 3;
     case StatusTypeEnum.Tormented:
     case StatusTypeEnum.Identified:
+    case StatusTypeEnum.Salted:
       return -1;
     default:
       return null;
