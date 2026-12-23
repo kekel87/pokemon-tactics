@@ -322,6 +322,11 @@
       "name": "electrode"
     },
     {
+      "number": "0101",
+      "name": "electrode-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0124",
       "name": "jynx"
     },
@@ -807,6 +812,11 @@
     {
       "number": "0157",
       "name": "typhlosion"
+    },
+    {
+      "number": "0157",
+      "name": "typhlosion-hisui",
+      "form": "0001"
     },
     {
       "number": "0158",
@@ -2393,6 +2403,11 @@
       "name": "samurott"
     },
     {
+      "number": "0503",
+      "name": "samurott-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0504",
       "name": "patrat"
     },
@@ -2553,6 +2568,11 @@
       "name": "lilligant"
     },
     {
+      "number": "0549",
+      "name": "lilligant-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0550",
       "name": "basculin"
     },
@@ -2657,6 +2677,11 @@
     {
       "number": "0571",
       "name": "zoroark"
+    },
+    {
+      "number": "0571",
+      "name": "zoroark-hisui",
+      "form": "0001"
     },
     {
       "number": "0572",
@@ -2869,6 +2894,11 @@
     {
       "number": "0628",
       "name": "braviary"
+    },
+    {
+      "number": "0628",
+      "name": "braviary-hisui",
+      "form": "0001"
     },
     {
       "number": "0629",
@@ -3194,6 +3224,11 @@
       "name": "goodra"
     },
     {
+      "number": "0706",
+      "name": "goodra-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0707",
       "name": "klefki"
     },
@@ -3250,6 +3285,11 @@
       "name": "avalugg"
     },
     {
+      "number": "0713",
+      "name": "avalugg-hisui",
+      "form": "0001"
+    },
+    {
       "number": "0714",
       "name": "noibat"
     },
@@ -3292,6 +3332,11 @@
     {
       "number": "0724",
       "name": "decidueye"
+    },
+    {
+      "number": "0724",
+      "name": "decidueye-hisui",
+      "form": "0001"
     },
     {
       "number": "0725",

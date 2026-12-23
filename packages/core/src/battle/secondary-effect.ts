@@ -7,7 +7,8 @@ import { isOffensiveMove } from "./pressure";
 /**
  * A "secondary" effect is a chance-based ({@link Effect.chance} < 100) status or stat change
  * applied by a damaging move, to its targets or, for a stat (Griffe Acier, Orage Adamantin), to its
- * user, and the cure of Aria de l'Écume. Guaranteed (100%) effects are *primary*, as are any effect on a non-damaging move.
+ * user, the trap it lays, and the cure of Aria de l'Écume. Guaranteed (100%) effects are *primary*, as
+ * are any effect on a non-damaging move.
  *
  * This is the runtime notion the engine already uses for Écran Poudre (shield-dust) target
  * filtering, and the lever for Sans Limite (sheer-force) / Sérénité (serene-grace).
@@ -23,6 +24,10 @@ export function isSecondaryEffect(effect: Effect, moveHasDamage: boolean): boole
       return false;
     }
     return effect.chance < 100;
+  }
+  // Hache de Pierre: Sans Limite trades the trap it lays too.
+  if (effect.kind === EffectKind.PostEntryHazard) {
+    return true;
   }
   if (effect.kind === EffectKind.StatChange) {
     return (effect.chance ?? 100) < 100;

@@ -24,6 +24,7 @@ import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockp
 import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
 import { happenedSinceLastAction } from "../battle/happened-since-last-action";
 import { isHealBlocked } from "../battle/heal-block-system";
+import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
@@ -688,7 +689,7 @@ function scoreUseMove(
     (effect): effect is Extract<typeof effect, { kind: typeof EffectKind.PostEntryHazard }> =>
       effect.kind === EffectKind.PostEntryHazard,
   );
-  if (hazardSetter !== undefined) {
+  if (!hasDamageFloor && hazardSetter !== undefined) {
     return scoreEntryHazardSetter(action, enemies, allies, hazardSetter.hazardKind, weights, state);
   }
 
@@ -3762,7 +3763,7 @@ function moveRecoilShare(
   roll: "likely" | "max",
 ): number {
   const recoil = move.effects.find((effect) => effect.kind === EffectKind.Recoil);
-  if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id, recoil.ofMaxHp === true)) {
+  if (recoil === undefined || !engine.suffersMoveRecoil(attacker.id, isPaidRecoil(recoil))) {
     return 0;
   }
   if (recoil.ofMaxHp === true) {
