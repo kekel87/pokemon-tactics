@@ -2593,7 +2593,10 @@ function scoreReshaping(
   const outcomes = isDrawn
     ? everyDrawnType((draw) => engine.outcomeOf(caster, target, move, () => draw))
     : [engine.outcomeOf(caster, target, move, () => 0)];
-  if (outcomes.some(({ user }) => engine.isLethalLanding(user, caster.position))) {
+  if (
+    outcomes.every(({ hasFailed }) => hasFailed) ||
+    outcomes.some(({ user }) => engine.isLethalLanding(user, caster.position))
+  ) {
     return -1;
   }
   const ownTypes = engine.getPokemonTypes(caster.id);
@@ -3777,6 +3780,7 @@ function dangerOf(
   terrain: TerrainType,
   pokemon: PokemonInstance,
   hasRemedy: boolean,
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   if (terrain !== TerrainType.Swamp) {
@@ -3785,7 +3789,8 @@ function dangerOf(
   const isSpared =
     hasRemedy ||
     pokemon.statusEffects.some((status) => isMajorStatus(status.type)) ||
-    isAtEaseWith(StatusType.Poisoned, effectiveAbilityId(pokemon));
+    isAtEaseWith(StatusType.Poisoned, effectiveAbilityId(pokemon)) ||
+    engine.isShieldedByAbility(pokemon, StatusType.Poisoned);
   return isSpared ? 0 : SWAMP_PENALTY_IN_STEPS * weights.positioning;
 }
 
@@ -3832,6 +3837,7 @@ function scoreMove(
       destinationTile.terrain,
       currentPokemon,
       holdsSwampRemedy(currentPokemon, destination, enemies, state, profile.capabilities),
+      engine,
       weights,
     );
   }

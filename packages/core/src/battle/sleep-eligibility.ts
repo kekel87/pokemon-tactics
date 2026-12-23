@@ -8,10 +8,10 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { abilityStatusBlock } from "./ability-status-block";
 import { isOnFieldTerrain } from "./field-terrain-system";
 import { isMajorStatus } from "./stat-modifier";
 import { isUnderNoSleepAura } from "./uproar-aura";
-import { effectiveWeather } from "./weather-system";
 
 /**
  * Shared sleep gate for Bâillement (yawn, plan 154): the target can fall asleep only if it has no
@@ -39,25 +39,7 @@ export function canReceiveSleep(
   if (isUnderNoSleepAura(state, target.position)) {
     return false;
   }
-  const ability = abilityRegistry?.getForPokemon(target);
-  if (ability?.onStatusBlocked) {
-    const weather = effectiveWeather(state, (pokemon) => {
-      if (pokemon.currentHp <= 0) {
-        return false;
-      }
-      return abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
-    });
-    const blocked = ability.onStatusBlocked({
-      self: target,
-      status: StatusType.Asleep,
-      source: target,
-      weather,
-    });
-    if (blocked?.blocked) {
-      return false;
-    }
-  }
-  return true;
+  return !abilityStatusBlock(state, target, StatusType.Asleep, abilityRegistry).blocked;
 }
 
 /**

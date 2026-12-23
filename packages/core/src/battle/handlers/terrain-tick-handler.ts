@@ -4,6 +4,8 @@ import type { TerrainType } from "../../enums/terrain-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { BattleState } from "../../types/battle-state";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import type { AbilityHandlerRegistry } from "../ability-handler-registry";
+import { abilityStatusBlock } from "../ability-status-block";
 import {
   getEffectiveTypes,
   isAirborneAt,
@@ -31,6 +33,7 @@ function applyTerrainStatus(
   isFlying: boolean,
   events: BattleEvent[],
   itemRegistry?: HeldItemHandlerRegistry,
+  abilityRegistry?: AbilityHandlerRegistry,
 ): void {
   const status = getTerrainStatusOnStop(terrain, types, isFlying);
   if (!status) {
@@ -45,6 +48,12 @@ function applyTerrainStatus(
   const itemBlock = item?.onTerrainTick?.({ pokemon, terrain });
   if (itemBlock?.blocked) {
     events.push(...itemBlock.events);
+    return;
+  }
+
+  const abilityBlock = abilityStatusBlock(state, pokemon, status, abilityRegistry);
+  if (abilityBlock.blocked) {
+    events.push(...abilityBlock.events);
     return;
   }
 
@@ -101,6 +110,7 @@ function applyTerrainDot(
 export function createTerrainTickHandler(
   pokemonTypesMap: Map<string, PokemonType[]>,
   itemRegistry?: HeldItemHandlerRegistry,
+  abilityRegistry?: AbilityHandlerRegistry,
 ): PhaseHandler {
   return (pokemonId: string, state: BattleState): PhaseResult => {
     const pokemon = state.pokemon.get(pokemonId);
@@ -122,7 +132,16 @@ export function createTerrainTickHandler(
     const terrainTypes = terrainTypesAt(state, pokemon, types);
     const events: BattleEvent[] = [];
 
-    applyTerrainStatus(state, pokemon, terrain, terrainTypes, isFlying, events, itemRegistry);
+    applyTerrainStatus(
+      state,
+      pokemon,
+      terrain,
+      terrainTypes,
+      isFlying,
+      events,
+      itemRegistry,
+      abilityRegistry,
+    );
     if (pokemon.currentHp <= 0) {
       return { events, skipAction: false, restrictActions: false, pokemonFainted: true };
     }
