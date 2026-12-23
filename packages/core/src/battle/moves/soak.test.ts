@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
 import { PokemonType } from "../../enums/pokemon-type";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, eventTypes, MockPokemon, playMove } from "../../testing";
 
 describe("soak", () => {
   it("turns the target into pure Water", () => {
@@ -26,5 +27,12 @@ describe("soak", () => {
     });
 
     expect(state.pokemon.get(foe.id)?.typeOverride).toEqual([PokemonType.Water]);
+  });
+
+  it("says nothing more when it comes back", () => {
+    const { caster, events } = playMove("soak", { foe: { abilityId: "magic-bounce" } });
+
+    expect(caster.typeOverride).toEqual([PokemonType.Water]);
+    expect(eventTypes(events)).not.toContain(BattleEventType.MoveFailed);
   });
 });

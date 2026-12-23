@@ -15,7 +15,7 @@ export function handleSoakType(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
   const target = context.targets[0];
   if (!target) {
-    return moveFailed(caster.id, context.move);
+    return [];
   }
   if (shouldSubstituteBlock(caster, target, context.move)) {
     return moveFailed(caster.id, context.move);

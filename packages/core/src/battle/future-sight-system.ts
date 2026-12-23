@@ -11,6 +11,7 @@ import { getStab, getTypeEffectiveness } from "./damage-calculator";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { resolveBaseTypes } from "./effective-flying";
 import { getEffectiveStat } from "./stat-modifier";
+import { storeDamage } from "./stored-damage";
 
 export interface FutureSightOffenseSnapshot {
   attacker: PokemonInstance;
@@ -147,7 +148,9 @@ function resolveLanding(
     if (damage <= 0) {
       continue;
     }
-    pokemon.currentHp = Math.max(0, pokemon.currentHp - damage);
+    const hpLost = Math.min(pokemon.currentHp, damage);
+    pokemon.currentHp -= hpLost;
+    storeDamage(pokemon, strike.casterId, hpLost);
     hits.push({ pokemonId: pokemon.id, damage, fainted: pokemon.currentHp <= 0 });
   }
   return { strike, hits };
