@@ -64,15 +64,24 @@ export function registerSeen(save: AdventureSave, species: readonly string[]): v
   }
 }
 
+/** Les espèces possédées ; possédé vaut aussi vu. */
+export function registerCaught(save: AdventureSave, species: readonly string[]): void {
+  for (const entry of species) {
+    addSpecies(save.caught, entry);
+  }
+  registerSeen(save, species);
+}
+
 /**
- * Inscrit au Pokédex tout ce que le joueur possède : appelé à chaque écriture de la partie, il suit
- * captures, dons et évolutions sans qu'aucun d'eux ait à y penser. Possédé vaut aussi vu.
+ * Inscrit au Pokédex tout ce que le joueur possède, sans que captures, dons et évolutions par objet
+ * aient à y penser. Il ne voit que l'espèce du moment : une évolution en chaîne inscrit elle-même
+ * les formes traversées.
  */
 export function syncPokedex(save: AdventureSave): void {
-  for (const pokemon of [...save.team, ...save.box]) {
-    addSpecies(save.caught, pokemon.species);
-    addSpecies(save.seen, pokemon.species);
-  }
+  registerCaught(
+    save,
+    [...save.team, ...save.box].map((pokemon) => pokemon.species),
+  );
 }
 
 const ADVENTURE_SAVE_VERSION = 1;

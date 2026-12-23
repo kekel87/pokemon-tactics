@@ -37,6 +37,7 @@ import {
   type WorldMapActionItem,
   WorldMapActionMenu,
 } from "../../../adventure/world-map/world-map-action-menu";
+import { createWorldMapCommands } from "../../../adventure/world-map/world-map-commands";
 import {
   exploreLabel,
   linkLabel,
@@ -51,7 +52,7 @@ import type { Navigate, Screen } from "../../../app/screen-manager";
 import { continueBattleMusic } from "../../../audio/music-player";
 import { preloadSoundBundle } from "../../../audio/sound-bank";
 import { t } from "../../../i18n";
-import { activateFocusedControl, focusInDirection } from "../../../input/focus-navigation";
+import { activateFocusedControl } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 import { el, screenHeader, screenHeaderTitle } from "./elements";
@@ -179,14 +180,12 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         });
         return button;
       };
-      hud.append(
-        hudButton(story("menu.main"), () =>
-          panels.main({
-            exportSave: () => exportAdventureSave(requireAdventure()),
-            evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
-          }),
-        ),
-      );
+      const openMainMenu = (): void =>
+        panels.main({
+          exportSave: () => exportAdventureSave(requireAdventure()),
+          evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
+        });
+      hud.append(hudButton(story("menu.main"), openMainMenu));
       if (params !== undefined && outcomeLines !== null) {
         director.playOutcome(params.outcome, outcomeLines);
       }
@@ -398,6 +397,13 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }),
       );
 
+      const commands = createWorldMapCommands({
+        menu,
+        panels,
+        busy: () => entering || director.busy,
+        openMainMenu,
+        openPlaceActions: openActionsAtCursor,
+      });
       const system = getInputSystem();
       if (system) {
         cleanups.push(
@@ -422,8 +428,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
                 goBack();
                 return true;
               },
-              cycleTarget: (delta) => delta === 1 && openActionsAtCursor(),
-              openCombatMenu: () => openActionsAtCursor(),
+              cycleTarget: commands.cycleTarget,
+              openCombatMenu: commands.openCombatMenu,
               rotateCamera: () => undefined,
               panCamera: (dx, dy) => current.panBy(dx, dy),
               zoomCamera: (step) => {
@@ -439,8 +445,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               scrollTimeline: () => undefined,
             },
             menu: {
-              focusMove: (direction) =>
-                menu.isOpen ? menu.focusMove(direction) : focusInDirection(direction),
+              focusMove: commands.focusMove,
               confirm: () =>
                 system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
               cancel: () => {

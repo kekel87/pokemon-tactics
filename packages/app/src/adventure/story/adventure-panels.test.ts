@@ -1,6 +1,7 @@
 import { getPokemonName } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLanguage } from "../../i18n";
+import { ScreenDirection } from "../../input/input-router";
 import { createDocumentStub, ElementStub } from "../../testing/dom-stub";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { startAdventure } from "../campaign/adventure-store";
@@ -93,6 +94,43 @@ describe("adventure panels and the Pokédex", () => {
     });
     expect(read(151)).toEqual({ text: "151  ???", portrait: false });
     expect(root.textContent).toContain(story("panel.pokedex", { seen: 2, caught: 1, total: 151 }));
+  });
+
+  it("keeps the arrows inside the open panel", () => {
+    const { panels, root, click } = openPanels(givePokedex);
+    const retour = new ElementStub("button", { activeElement: null });
+    retour.box = { left: 0, right: 80, top: 0, bottom: 30 };
+    const screen = new ElementStub("div", { activeElement: null });
+    screen.append(retour, root);
+    vi.stubGlobal(
+      "document",
+      createDocumentStub(() => screen),
+    );
+    click("adv-menu-pokedex");
+    const close = root.byTestId("adv-panel-close")[0] as ElementStub;
+    close.box = { left: 500, right: 550, top: 80, bottom: 110 };
+    const tiles = root.byTestId("adv-pokedex-entry");
+    const first = tiles[0] as ElementStub;
+    for (const tile of tiles.slice(1)) {
+      tile.box = { left: 100, right: 200, top: 900, bottom: 1010 };
+    }
+    first.box = { left: 100, right: 200, top: 120, bottom: 230 };
+    retour.dataset.testid = "screen-back";
+    const focused: (string | undefined)[] = [];
+    for (const control of [retour, close, first]) {
+      control.focus = () => {
+        focused.push(control.dataset.testid);
+      };
+    }
+    vi.stubGlobal("document", {
+      ...createDocumentStub(() => screen),
+      activeElement: first,
+    });
+
+    panels.focusMove(ScreenDirection.Left);
+    panels.focusMove(ScreenDirection.Up);
+
+    expect(focused).toEqual(["adv-panel-close"]);
   });
 
   it("closes the Pokédex with its header button", () => {
