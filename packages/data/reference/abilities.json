@@ -1064,14 +1064,14 @@
       "es": "Pareja de Baile"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When a Pokémon within 3 tiles uses a dance move, the holder uses it right after.",
+      "fr": "Quand un Pokémon à 3 cases ou moins utilise une capacité de danse, le porteur la lance juste après.",
+      "es": "Cuando un Pokémon a 3 casillas o menos usa un movimiento de baile, el portador lo usa justo después."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "When a Pokémon within 3 tiles uses a dance move, the holder uses it right after.",
+      "fr": "Quand un Pokémon à 3 cases ou moins utilise une capacité de danse, le porteur la lance juste après.",
+      "es": "Cuando un Pokémon a 3 casillas o menos usa un movimiento de baile, el portador lo usa justo después."
     },
     "flags": {
       "breakable": false,
@@ -4208,14 +4208,14 @@
       "es": "Títere Tóxico"
     },
     "shortDescription": {
-      "en": "Pokémon poisoned by Pecharunt's moves will also become confused.",
-      "fr": "Lorsque Pêchaminus empoisonne un Pokémon grâce à l’une de ses capacités, ce dernier devient également confus.",
-      "es": null
+      "en": "Pokémon poisoned by the holder's moves are also confused.",
+      "fr": "Les Pokémon empoisonnés par les capacités du porteur sont aussi rendus confus.",
+      "es": "Los Pokémon envenenados por los movimientos del portador también quedan confusos."
     },
     "longDescription": {
-      "en": "When a Pokémon is poisoned by any of Pecharunt's moves, it will also become confused.",
-      "fr": "Lorsque Pêchaminus empoisonne un Pokémon grâce à l’une de ses capacités, ce dernier devient également confus.",
-      "es": null
+      "en": "Pokémon poisoned by the holder's moves are also confused.",
+      "fr": "Les Pokémon empoisonnés par les capacités du porteur sont aussi rendus confus.",
+      "es": "Los Pokémon envenenados por los movimientos del portador también quedan confusos."
     },
     "flags": {
       "breakable": false,
@@ -4736,14 +4736,14 @@
       "es": "Receptor"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Takes the Ability of an ally within 2 tiles when it faints.",
+      "fr": "Prend le talent d'un allié à 2 cases ou moins quand il tombe K.O.",
+      "es": "Adquiere la habilidad de un aliado a 2 casillas o menos cuando se debilita."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "Takes the Ability of an ally within 2 tiles when it faints.",
+      "fr": "Prend le talent d'un allié à 2 cases ou moins quand il tombe K.O.",
+      "es": "Adquiere la habilidad de un aliado a 2 casillas o menos cuando se debilita."
     },
     "flags": {
       "breakable": false,

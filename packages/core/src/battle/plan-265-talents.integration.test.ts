@@ -311,12 +311,9 @@ describe("Semencier (seed-sower)", () => {
 });
 
 describe("abilities with no effect yet", () => {
-  it.each(["zero-to-hero", "commander", "mycelium-might", "poison-puppeteer"])(
-    "%s is registered",
-    (abilityId) => {
-      expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
-    },
-  );
+  it.each(["zero-to-hero", "commander"])("%s is registered", (abilityId) => {
+    expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
+  });
 });
 
 describe("Chien de Garde (guard-dog)", () => {
@@ -354,11 +351,5 @@ describe("Général Suprême (supreme-overlord)", () => {
     }).damage;
 
     expect(boosted).toBeCloseTo(plain * 1.2, -0.5);
-  });
-});
-
-describe("Armure Caudale, Collab", () => {
-  it.each(["armor-tail", "costar"])("%s is registered", (abilityId) => {
-    expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
   });
 });

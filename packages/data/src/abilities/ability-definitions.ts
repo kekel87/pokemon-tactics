@@ -2977,8 +2977,7 @@ const battery: AbilityHandler = { id: "battery" };
 const soulHeart: AbilityHandler = { id: "soul-heart" };
 const disguise: AbilityHandler = { id: "disguise" };
 
-// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), copying
-// (Danseuse, Receveur).
+// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha).
 const schooling: AbilityHandler = { id: "schooling" };
 const rksSystem: AbilityHandler = { id: "rks-system" };
 // Escampette, Repli Tactique: home as soon as the action leaves the holder at half its HP or less.
@@ -2994,6 +2993,7 @@ const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
 // Corps Coloré: foes' dashes, the priority moves of the grid, have no effect on its side.
 const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromDashes: true };
+// Danseuse, Receveur: markers read by `copied-talents`.
 
 // ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
 
@@ -3645,6 +3645,7 @@ const myceliumMight: AbilityHandler = {
 const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
 
 // ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
+// Emprise Toxique (poison-puppeteer): marker read by `puppeteerConfusions`.
 
 // Chien de Garde (guard-dog): Intimidation raises its Attack instead, and it cannot be pushed.
 const guardDog: AbilityHandler = {

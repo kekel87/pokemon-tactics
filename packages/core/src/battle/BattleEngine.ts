@@ -74,6 +74,7 @@ import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
+import { dancersAnswering, receiveTalent } from "./copied-talents";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
@@ -3966,6 +3967,11 @@ export class BattleEngine {
     }
 
     if (!rewritesStatStages(effectiveMove)) {
+    this.playDancers(pokemon, effectiveMove, targets, effectEvents, events);
+    if (this.battleOver) {
+      return { success: true, events };
+    }
+
       this.applyStatChangeItems([...events], events);
     }
     this.emitPositionLinkedChecks(events);
@@ -5490,6 +5496,7 @@ export class BattleEngine {
     // its volatiles and `lastHitBy` (both cleared below). Read the killing-blow attribution once.
     const killedBy = pokemon.lastHitBy;
     const hasDestinyBond = pokemon.volatileStatuses.some((v) => v.type === StatusType.DestinyBond);
+    const talentAtFall = effectiveAbilityId(pokemon);
     const hasGrudge = pokemon.volatileStatuses.some((v) => v.type === StatusType.Grudge);
     if (killedBy) {
       const killer = this.state.pokemon.get(killedBy.attackerId);
@@ -5641,10 +5648,9 @@ export class BattleEngine {
     events.push(eliminatedEvent);
 
     if (!isForfeit) {
-      for (const event of soulHeartBoosts(this.state, pokemonId)) {
-        this.emit(event);
-        events.push(event);
-      }
+      const registry = this.abilityRegistry ?? undefined;
+      this.report(soulHeartBoosts(this.state, pokemonId), events);
+      this.report(receiveTalent(this.state, pokemon, talentAtFall, registry), events);
     }
 
     this.checkVictory();
@@ -6221,6 +6227,30 @@ export class BattleEngine {
 
   private snatchMove(
     snatcher: PokemonInstance,
+  /** Danseuse: a holder aims at the performer, or at the same targets as its performing teammate. */
+  private playDancers(
+    performer: PokemonInstance,
+    dance: MoveDefinition,
+    danceTargets: readonly PokemonInstance[],
+    danceEvents: readonly BattleEvent[],
+    events: BattleEvent[],
+  ): void {
+    for (const dancer of dancersAnswering(this.state, performer, dance, danceEvents)) {
+      const isSelfDance = dance.targeting.kind === TargetingKind.Self;
+      const isTeammate = dancer.playerId === performer.playerId;
+      const aimed = isTeammate ? danceTargets : [performer];
+      const targets = isSelfDance
+        ? []
+        : aimed.filter((mon) => mon.currentHp > 0 && mon.id !== dancer.id);
+      const [first] = targets;
+      if (this.battleOver || dancer.currentHp <= 0 || (!isSelfDance && first === undefined)) {
+        continue;
+      }
+      this.report([abilityActivatedOn(dancer, first ?? dancer, "dancer")], events);
+      this.useBorrowedMove(dancer, targets, dance, (first ?? dancer).position, events);
+    }
+  }
+
     caster: PokemonInstance,
     move: MoveDefinition,
     targetPosition: Position,

@@ -282,14 +282,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Duplica el daño a un objetivo que se ha retirado o ha vuelto a su zona inicial desde su último turno.",
   },
   dancer: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "When a Pokémon within 3 tiles uses a dance move, the holder uses it right after.",
+    fr: "Quand un Pokémon à 3 cases ou moins utilise une capacité de danse, le porteur la lance juste après.",
+    es: "Cuando un Pokémon a 3 casillas o menos usa un movimiento de baile, el portador lo usa justo después.",
   },
   receiver: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Takes the Ability of an ally within 2 tiles when it faints.",
+    fr: "Prend le talent d'un allié à 2 cases ou moins quand il tombe K.O.",
+    es: "Adquiere la habilidad de un aliado a 2 casillas o menos cuando se debilita.",
   },
   dazzling: {
     en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
@@ -453,6 +453,11 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Copies the stat boosts of enemies within 3 tiles.",
     fr: "Copie les hausses de stats des adversaires à 3 cases ou moins.",
     es: "Copia las subidas de características de los rivales a 3 casillas o menos.",
+  },
+  "poison-puppeteer": {
+    en: "Pokémon poisoned by the holder's moves are also confused.",
+    fr: "Les Pokémon empoisonnés par les capacités du porteur sont aussi rendus confus.",
+    es: "Los Pokémon envenenados por los movimientos del portador también quedan confusos.",
   },
 };
 
