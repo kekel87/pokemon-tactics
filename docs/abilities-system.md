@@ -163,6 +163,7 @@ Champ `breakable?: boolean` ajouté à `AbilityHandler`/`AbilityDefinition`. Inj
 | `handle-damage.ts` `targetAbility` | Fermeté, Multiécaille (survie à un coup fatal à 1 PV) |
 | `battle/ohko.ts` `ohkoImmunityReason` | Fermeté — immunité totale face aux moves `isOhko` (Abîme/Guillotine/Empal'Korne/Glaciation), site distinct du précédent (plan 148, décision #609) |
 | `handle-status.ts` `targetAbility` | Vaccin, Échauffement, Ignifu-Voile, Esprit Vital, Insomnia, Feuille Garde, Benêt |
+| `ability-status-block.ts` (statut sans adversaire : marais, magma, somnolence) | Vaccin, Ignifu-Voile, Feuille Garde, Insomnia |
 | `handle-stat-change.ts` `onStatChangeBlocked` | Corps Sain, Regard Vif, Hyper Cutter, Cœur de Coq, Tempo Perso |
 | `accuracy-check.ts` `onEvasionModify` déf + weatherEvasionBoost | Voile Sable, Rideau Neige, Pieds Confus, Peau Miracle |
 

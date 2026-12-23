@@ -22,4 +22,5 @@ Statut : codé, recette à faire. Branche `previsions-restantes`, partie d'`ia-d
 
 ## Laissé de côté
 
-- Protéen et le vol dans la prévision de dégâts : voir `.claude/deferred-findings.md`.
+- Rien : un type Vol que Protéen ramène au sol a maintenant le bonus de sa case (magma pour une attaque Feu) dans la
+  prévision, comme dans le coup joué.
