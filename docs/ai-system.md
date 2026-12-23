@@ -291,9 +291,13 @@ Trois règles échappent au score et lui survivent :
 2. **Un buff au plafond (+6) ou un malus au plancher (-6) vaut un score NÉGATIF**, donc n'est même
    plus candidat. C'est ce qui rendait des parties interminables : l'IA relançait indéfiniment des
    montées de Défense sans effet.
-3. **Une attaque qui blesse vaut toujours plus que finir son tour** (`ai/above-passing.ts`) : sous 0,5, la note est
-   resserrée entre 0,41 et 0,5 sans changer l'ordre des attaques. Exceptions : allié touché, K.O. possible du lanceur,
-   Dégommage, Mitra-Poing que l'adversaire peut interrompre. Sans elle, deux Pokémon qui se résistent passent sans fin.
+3. **Une attaque résistée qui rapporte vaut plus que finir son tour** (`ai/above-passing.ts`). On ne relève que ce que la
+   table des types a fait descendre, jamais ce qu'un coût a fait descendre : sans le malus de type, la note doit rester
+   positive (le coup prend plus de PV qu'il n'en coûte : recul, Riposte, Casque Brut, Suintement connu, K.O. du lanceur).
+   Sous 0,5, elle est alors resserrée entre 0,41 et 0,5. Jamais relevé non plus : un allié touché, un coup qui dégèle,
+   renforce la cible ou affaiblit le lanceur (Cœur Noble ou Corps Ardent connus, Frénésie, Surchauffe, Dégommage),
+   Mitra-Poing que l'adversaire peut interrompre. Facile n'estime pas les dégâts : ni les coûts en PV, ni le K.O. du
+   lanceur, ni le talent adverse n'y comptent.
 
 ### Coût d'opportunité du setup
 
