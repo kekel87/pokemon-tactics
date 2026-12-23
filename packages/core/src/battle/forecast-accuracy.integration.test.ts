@@ -266,3 +266,53 @@ describe("Météo (forecast) when the weather runs out", () => {
     expect(state.pokemon.get("caster")?.typeOverride).not.toEqual([PokemonType.Water]);
   });
 });
+
+describe("a frozen mon that thaws itself with its move", () => {
+  it.each<[string, Partial<PokemonInstance>]>([
+    ["no talent", {}],
+    ["Cran", { abilityId: "guts" }],
+  ])("is forecast thawed, as the hit lands, with %s", (_talent, caster) => {
+    const { engine, state } = setupMove("flame-wheel", {
+      caster: { ...caster, statusEffects: [{ type: StatusType.Frozen, remainingTurns: null }] },
+    });
+    const forecast = engine.estimateDamage("caster", "flame-wheel", "foe");
+    expect(state.pokemon.get("caster")?.statusEffects).toHaveLength(1);
+
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "flame-wheel",
+      targetPosition: FOE_TILE,
+    });
+
+    expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(forecast?.min ?? 0);
+    expect(damageTo(events, "foe")).toBeLessThanOrEqual(forecast?.max ?? 0);
+  });
+});
+
+describe("Glaciation from a mon Protéen is about to turn to Ice", () => {
+  it("shows the odds the move is rolled against", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.25);
+    const { engine, state } = setupMove("sheer-cold", {
+      caster: { abilityId: "protean", typeOverride: [PokemonType.Water] },
+    });
+    const forecast = engine.previewMove("caster", "sheer-cold", "foe");
+    const caster = state.pokemon.get("caster");
+    const foe = state.pokemon.get("foe");
+    if (!caster || !foe) {
+      throw new Error("missing mon");
+    }
+    const hitChance = engine.hitChance(caster, "sheer-cold", foe);
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "sheer-cold",
+      targetPosition: FOE_TILE,
+    });
+
+    expect(state.pokemon.get("foe")?.currentHp).toBe(0);
+    expect(forecast?.accuracy).toBe(30);
+    expect(hitChance).toBe(0.3);
+  });
+});
