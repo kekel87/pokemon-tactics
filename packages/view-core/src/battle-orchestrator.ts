@@ -19,6 +19,7 @@ import {
   isEffectivelyGrounded,
   isFrozen,
   isMajorStatus,
+  isRepeatBlocked,
   isShroudedInPlasma,
   isTormentBlocked,
   isUproarLocked,
@@ -3471,6 +3472,9 @@ function resolveBlockedTag(
   }
   if (isTormentBlocked(caster, move.id)) {
     return "torment";
+  }
+  if (isRepeatBlocked(caster, move)) {
+    return "repeat";
   }
   const volatileOf = (type: StatusType) =>
     caster.volatileStatuses.find((status) => status.type === type);

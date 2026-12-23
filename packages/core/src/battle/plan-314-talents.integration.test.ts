@@ -253,3 +253,32 @@ describe("Entêtement (gorilla-tactics)", () => {
     expect(selectableMoves(battle)).toEqual(new Set(["tackle"]));
   });
 });
+
+describe("Œil Révélateur (minds-eye)", () => {
+  const seer = { abilityId: "minds-eye" };
+  const ghost = { typeOverride: [PokemonType.Ghost] };
+
+  it("reaches Ghosts with Normal and Fighting moves, as foreseen", () => {
+    expect(foreseenDamage(playMove("tackle", { caster: seer, foe: ghost }))).toBeGreaterThan(0);
+    expect(foreseenDamage(playMove("karate-chop", { caster: seer, foe: ghost }))).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("pays no heed to evasion, up or down", () => {
+    const accuracyAgainst = (evasion: number) =>
+      setupMove("stone-edge", {
+        caster: seer,
+        foe: { statStages: { ...MockPokemon.base.statStages, [StatName.Evasion]: evasion } },
+      }).engine.previewMove("caster", "stone-edge", "foe")?.accuracy;
+    expect(accuracyAgainst(6)).toBe(80);
+    expect(accuracyAgainst(-6)).toBe(80);
+  });
+
+  it("keeps its Accuracy, but not its Attack", () => {
+    const { foe, events } = playMove("sand-attack", { foe: seer });
+    expect(foe.statStages[StatName.Accuracy]).toBe(0);
+    expect(activationsOf(events, "minds-eye")).toHaveLength(1);
+    expect(playMove("growl", { foe: seer }).foe.statStages[StatName.Attack]).toBe(-1);
+  });
+});

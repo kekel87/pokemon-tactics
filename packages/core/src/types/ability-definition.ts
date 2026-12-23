@@ -211,6 +211,8 @@ export interface AbilityHandler {
   blocksRecoil?: boolean;
   preventsCrit?: boolean;
   accuracyMultiplier?: number;
+  /** The holder's moves pay no heed to the target's evasion stages (Œil Révélateur). */
+  ignoresEvasion?: boolean;
   targetedCtBonus?: number;
   weatherSpeedBoost?: { weather: Weather; multiplier: number };
   /** Speed (CT) multiplier while the holder's tile bears this terrain, even off the ground (Surf Caudal). */
