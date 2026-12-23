@@ -3,13 +3,14 @@ import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import { effectiveAbilityId } from "./effective-ability";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { restoreHp } from "./restore-hp";
 
 const CHEEK_POUCH_HEAL_FRACTION = 1 / 3;
 
 /**
  * Bajoues (cheek-pouch): each berry the holder eats also heals 1/3 of its max HP. Berries are eaten
- * from many handlers, so this reads the action's events (its own berry consumed, or one fed or thrown
- * to it) and returns the heals to append, once per berry.
+ * from many handlers, so this reads the events of the step just resolved (its own berry consumed, or
+ * one fed or thrown to it) and returns the heals to append, once per berry.
  */
 export function cheekPouchHeals(
   state: BattleState,
@@ -41,14 +42,10 @@ export function cheekPouchHeals(
     ) {
       continue;
     }
-    const amount = Math.min(
-      Math.floor(eater.maxHp * CHEEK_POUCH_HEAL_FRACTION),
-      eater.maxHp - eater.currentHp,
-    );
-    if (amount <= 0) {
+    const healing = restoreHp(eater, eater.maxHp * CHEEK_POUCH_HEAL_FRACTION);
+    if (healing.length === 0) {
       continue;
     }
-    eater.currentHp += amount;
     heals.push(
       {
         type: BattleEventType.AbilityActivated,
@@ -56,7 +53,7 @@ export function cheekPouchHeals(
         abilityId: "cheek-pouch",
         targetIds: [eater.id],
       },
-      { type: BattleEventType.HpRestored, pokemonId: eater.id, amount },
+      ...healing,
     );
   }
   return heals;

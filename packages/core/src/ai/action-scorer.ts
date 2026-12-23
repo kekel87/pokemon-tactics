@@ -3459,6 +3459,8 @@ function scorePhazing(
 
 /** Peau Dure (rough-skin) and Casque Brut (rocky-helmet), as shares of the attacker's max HP. */
 const ROUGH_SKIN_RECOIL = 1 / 8;
+/** Peau Dure and Épine de Fer. */
+const ROUGH_SKIN_ABILITIES: ReadonlySet<string> = new Set(["rough-skin", "iron-barbs"]);
 const ROCKY_HELMET_RECOIL = 1 / 6;
 
 /** What an attack keeps of its value when it thaws a frozen foe without finishing it. */
@@ -3569,7 +3571,7 @@ function contactRecoilShare(
     return 0;
   }
   const sharePerHit =
-    (knownAbilityId(target, capabilities) === "rough-skin" ? ROUGH_SKIN_RECOIL : 0) +
+    (ROUGH_SKIN_ABILITIES.has(knownAbilityId(target, capabilities) ?? "") ? ROUGH_SKIN_RECOIL : 0) +
     (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
   return sharePerHit * averageHits(move);
 }

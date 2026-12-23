@@ -35,6 +35,7 @@ import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
 import { isHeldItemSuppressed } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
+import { firstHitShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem } from "../held-item-transfer";
@@ -228,8 +229,14 @@ function dealSingleHit(
     return events;
   }
 
-  let actualDamage = damage;
-  if (defenseResult.endureAtOne) {
+  const subBlocks = shouldSubstituteBlock(context.attacker, target, context.move);
+  // Before Fermeté and Ceinture Force: a hit the shell takes leaves them nothing to save.
+  const shell = subBlocks
+    ? null
+    : firstHitShell(context.abilityRegistry, target, context.attacker, resolvedMove, damage);
+
+  let actualDamage = shell?.damage ?? damage;
+  if (shell === null && defenseResult.endureAtOne) {
     actualDamage = target.currentHp - 1;
   }
 
@@ -278,7 +285,6 @@ function dealSingleHit(
     events.push({ type: BattleEventType.CriticalHit, targetId: target.id });
   }
 
-  const subBlocks = shouldSubstituteBlock(context.attacker, target, context.move);
   if (subBlocks) {
     const { absorbed, broken } = applySubstituteAbsorption(target, actualDamage);
     context.shared.lastDamageDealt += absorbed;
@@ -313,37 +319,16 @@ function dealSingleHit(
     return events;
   }
 
-  // Tête de Gel (ice-face): the first physical hit breaks the ice head and deals no damage.
-  // Breakable by Brise Moule like the canon.
-  if (
-    actualDamage > 0 &&
-    resolvedMove.category === Category.Physical &&
-    target.iceFaceBroken !== true &&
-    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "ice-face"
-  ) {
-    target.iceFaceBroken = true;
-    actualDamage = 0;
+  if (shell !== null) {
+    if (shell.abilityId === "ice-face") {
+      target.iceFaceBroken = true;
+    } else {
+      target.disguiseBroken = true;
+    }
     events.push({
       type: BattleEventType.AbilityActivated,
       pokemonId: target.id,
-      abilityId: "ice-face",
-      targetIds: [target.id],
-    });
-  }
-
-  // Fantômasque (disguise): the first damaging hit only breaks the disguise and costs 1/8 of max HP
-  // (Gen 8+ rule). Breakable by Brise Moule like the canon.
-  if (
-    actualDamage > 0 &&
-    target.disguiseBroken !== true &&
-    resolveDefensiveAbility(context.abilityRegistry, target, context.attacker)?.id === "disguise"
-  ) {
-    target.disguiseBroken = true;
-    actualDamage = Math.min(actualDamage, Math.max(1, Math.floor(target.maxHp / 8)));
-    events.push({
-      type: BattleEventType.AbilityActivated,
-      pokemonId: target.id,
-      abilityId: "disguise",
+      abilityId: shell.abilityId,
       targetIds: [target.id],
     });
   }
