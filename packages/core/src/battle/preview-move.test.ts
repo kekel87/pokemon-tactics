@@ -183,4 +183,11 @@ describe("BattleEngine.previewMove", () => {
     const { engine } = battle({ heldItemId: HeldItemId.FocusBand });
     expect(engine.previewMove("attacker", TACKLE, "defender")?.survivalGuard).toBeNull();
   });
+
+  it("reports null accuracy as soon as one side has Annule Garde", () => {
+    const { engine } = battle({ abilityId: "no-guard" });
+
+    expect(engine.previewMove("attacker", SLAM, "defender")?.accuracy).toBeNull();
+    expect(engine.previewMove("attacker", GUILLOTINE, "defender")?.accuracy).toBeNull();
+  });
 });

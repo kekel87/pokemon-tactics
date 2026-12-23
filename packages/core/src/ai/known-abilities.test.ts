@@ -226,6 +226,23 @@ describe("the AI about to faint from the recoil", () => {
     );
   });
 
+  it("pays no Orbe Vie on a Clone", () => {
+    const dying = { currentHp: 30 };
+    const foe = { substituteHp: 100 };
+
+    expect(
+      score("aerial-ace", { caster: { ...dying, heldItemId: HeldItemId.LifeOrb }, foe, ally: {} }),
+    ).toBeGreaterThan(0);
+  });
+
+  it("fears no fall with Garde Magik", () => {
+    const caster = { currentHp: 100 };
+
+    expect(
+      score("high-jump-kick", { caster: { ...caster, abilityId: "magic-guard" }, ally: {} }),
+    ).toBeGreaterThan(score("high-jump-kick", { caster, ally: {} }));
+  });
+
   it("counts every hit of a multi-hit move", () => {
     const cost = (moveId: string) => score(moveId) - score(moveId, { foe: helmet });
 
@@ -240,6 +257,30 @@ describe("the AI and Farceur", () => {
 });
 
 describe("the AI and accuracy", () => {
+  const dodgyFoe = { statStages: { ...MockPokemon.base.statStages, evasion: 6 } };
+
+  it.each(["caster", "foe"])("knows nothing misses when the %s has Annule Garde", (holder) => {
+    const guard = { [holder]: { abilityId: "no-guard" } };
+
+    expect(score("dynamic-punch", guard)).toBeGreaterThan(score("dynamic-punch"));
+  });
+
+  it.each(["super-fang", "final-gambit"])("counts the dodging of %s", (moveId) => {
+    const board = { ally: {}, caster: { currentHp: 100 }, foe: { currentHp: 90 } };
+
+    expect(score(moveId, board)).toBeGreaterThan(0);
+    expect(score(moveId, { ...board, foe: { ...board.foe, ...dodgyFoe } })).toBeLessThan(
+      score(moveId, board),
+    );
+  });
+
+  it("keeps boosting when its only K.O. would likely miss", () => {
+    const boost = (foe: Partial<PokemonInstance>) =>
+      score("swords-dance", { caster: { moveIds: ["swords-dance", "tackle"] }, foe });
+
+    expect(boost({ currentHp: 5, ...dodgyFoe })).toBeGreaterThan(boost({ currentHp: 5 }));
+  });
+
   it.each([HARD_PROFILE, MEDIUM_PROFILE])("trusts a shaky hit less", (profile) => {
     const dodgy = { statStages: { ...MockPokemon.base.statStages, evasion: 6 } };
 

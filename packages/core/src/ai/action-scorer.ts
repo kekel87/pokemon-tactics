@@ -15,7 +15,6 @@ import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
-import { ohkoAccuracy } from "../battle/ohko";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import {
   bypassesSubstitute,
@@ -397,7 +396,14 @@ function scoreUseMove(
 
   // Croc Fatal (super-fang → HalveTargetHp, plan 152) : dégâts fixes ⌊PV/2⌋, pas de power floor → 0.
   if (move.effects.some((effect) => effect.kind === EffectKind.HalveTargetHp)) {
-    return scoreHalveTargetHp(action, currentPokemon, enemies, engine, weights);
+    return scoreHalveTargetHp(
+      action,
+      currentPokemon,
+      enemies,
+      engine,
+      weights,
+      profile.capabilities,
+    );
   }
 
   // Explosion / Destruction / Explo-Brume (isExplosion, plan 147) : le générique compte les KO mais
@@ -734,6 +740,7 @@ function scoreUseMove(
       enemies,
       engine,
       weights,
+      profile.capabilities,
     );
     score += ringOut.score;
     securesKo = securesKo || ringOut.securesLethalKo;
@@ -856,6 +863,7 @@ function scoreKnockbackRingOut(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): { score: number; securesLethalKo: boolean } {
   let score = 0;
   let securesLethalKo = false;
@@ -869,11 +877,12 @@ function scoreKnockbackRingOut(
     if (direct && direct.min >= target.currentHp) {
       continue;
     }
+    const hitChance = expectedHitChance(caster, moveId, target, engine, capabilities);
     if (outcome.lethal) {
-      score += weights.killPotential * (threat?.id === target.id ? 1.5 : 1);
+      score += hitChance * weights.killPotential * (threat?.id === target.id ? 1.5 : 1);
       securesLethalKo = true;
     } else {
-      score += (outcome.damage / target.maxHp) * weights.killPotential * 0.5;
+      score += hitChance * (outcome.damage / target.maxHp) * weights.killPotential * 0.5;
     }
   }
   for (const ally of alliesHit) {
@@ -1001,7 +1010,6 @@ function scoreOhko(
     return -1;
   }
 
-  const accuracy = ohkoAccuracy(move, engine.getPokemonTypes(currentPokemon.id)) / 100;
   // Déni de menace (plan 159) : tuer d'un coup la menace n°1 vaut plus que le PV brut ; encore plus si
   // cette menace peut nous mettre KO.
   const threat = highestThreatEnemy(enemies, currentPokemon, engine);
@@ -1014,11 +1022,14 @@ function scoreOhko(
     }
     const hpFraction = target.currentHp / target.maxHp;
     const denialMultiplier = target.id === threat?.id ? (threatCanKoUs ? 2 : 1.5) : 1;
-    score += accuracy * weights.killPotential * (0.5 + hpFraction) * denialMultiplier;
+    const hitChance = engine.hitChance(currentPokemon, move.id, target);
+    score += hitChance * weights.killPotential * (0.5 + hpFraction) * denialMultiplier;
   }
 
   const alliesHit = allies.filter((ally) => isOnTiles(ally.position, affectedTiles));
-  score -= alliesHit.length * accuracy * weights.killPotential;
+  for (const ally of alliesHit) {
+    score -= engine.hitChance(currentPokemon, move.id, ally) * weights.killPotential;
+  }
   return score;
 }
 
@@ -1855,8 +1866,8 @@ function scoreSelfMove(
 /**
  * Peut-on mettre un ennemi K.O. dès ce tour, depuis là où on est ?
  *
- * `estimate.min` et non `max` : on ne renonce à se renforcer que pour un K.O. GARANTI, jamais pour un
- * coup qui pourrait passer. Le même seuil que `scoreDamagingMove` emploie pour créditer un K.O., donc
+ * `estimate.min` et non `max` : on ne renonce à se renforcer que pour un coup qui tue s'il touche, et
+ * qui a plus de chances de toucher que de rater. Le même seuil que `scoreDamagingMove` emploie pour créditer un K.O., donc
  * la garde et le score parlent de la même chose.
  */
 function canSecureKoNow(
@@ -1879,7 +1890,10 @@ function canSecureKoNow(
       if (manhattanDistance(caster.position, enemy.position) > reach) {
         continue;
       }
-      if (survivesLethalHit(enemy, capabilities, candidate)) {
+      if (
+        survivesLethalHit(enemy, capabilities, candidate) ||
+        expectedHitChance(caster, moveId, enemy, engine, capabilities) <= 0.5
+      ) {
         continue;
       }
       const estimate = capabilities.readsDamage
@@ -2342,10 +2356,12 @@ function scoreFinalGambit(
   const predicted = Math.floor(caster.currentHp * effectiveness);
   const cost = sacrificeCost(caster, enemies, engine, weights);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
-  if (predicted >= target.currentHp) {
-    return weights.killPotential * threatMult - cost;
-  }
-  return (predicted / target.maxHp) * weights.killPotential * 0.5 - cost;
+  const value =
+    predicted >= target.currentHp
+      ? weights.killPotential * threatMult
+      : (predicted / target.maxHp) * weights.killPotential * 0.5;
+  // A miss spares the caster.
+  return expectedHitChance(caster, action.moveId, target, engine, capabilities) * (value - cost);
 }
 
 /**
@@ -2413,6 +2429,7 @@ function scoreHalveTargetHp(
   enemies: readonly PokemonInstance[],
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = findAt(enemies, action.targetPosition);
   if (!target) {
@@ -2420,7 +2437,8 @@ function scoreHalveTargetHp(
   }
   const predicted = Math.floor(target.currentHp / 2);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
-  return (predicted / target.maxHp) * weights.killPotential * threatMult;
+  const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
+  return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;
 }
 
 /**
@@ -2792,6 +2810,21 @@ interface ExpectedHit {
 
 const LIFE_ORB_RECOIL = 1 / 10;
 
+function isBehindClone(target: PokemonInstance, move: MoveDefinition): boolean {
+  return hasSubstitute(target) && !bypassesSubstitute(move);
+}
+
+/** Chance that a move touches its target. A profile that reads no damage trusts every move. */
+function expectedHitChance(
+  attacker: PokemonInstance,
+  moveId: string,
+  target: PokemonInstance,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+): number {
+  return capabilities.readsDamage ? engine.hitChance(attacker, moveId, target) : 1;
+}
+
 /** HP the move takes from its own user (Martobois, Métalaser), as a share of its max HP. */
 function moveRecoilShare(
   attacker: PokemonInstance,
@@ -2808,8 +2841,7 @@ function moveRecoilShare(
     return recoil.fraction;
   }
   const dealt = hits.map(({ target, estimate }) => {
-    const absorber =
-      hasSubstitute(target) && !bypassesSubstitute(move) ? target.substituteHp : target.currentHp;
+    const absorber = isBehindClone(target, move) ? target.substituteHp : target.currentHp;
     return Math.min(absorber ?? 0, estimate[roll]);
   });
   return (Math.max(0, ...dealt) * recoil.fraction) / attacker.maxHp;
@@ -2854,7 +2886,7 @@ function faintingCost(
 
 /** What missing Pied Voltige costs, in shares of a K.O. */
 function crashCost(attacker: PokemonInstance, move: MoveDefinition, engine: BattleEngine): number {
-  if (move.crashOnMiss === undefined) {
+  if (move.crashOnMiss === undefined || !engine.suffersIndirectDamage(attacker)) {
     return 0;
   }
   const { fraction } = move.crashOnMiss;
@@ -2879,7 +2911,9 @@ function recoilCost(
   const contact = sum(
     hits.map(({ target }) => contactRecoilShare(attacker, target, move, engine, capabilities)),
   );
-  const lifeOrb = engine.suffersLifeOrb(attacker.id) ? LIFE_ORB_RECOIL : 0;
+  const paysLifeOrb =
+    engine.suffersLifeOrb(attacker) && hits.some(({ target }) => !isBehindClone(target, move));
+  const lifeOrb = paysLifeOrb ? LIFE_ORB_RECOIL : 0;
   const atWorst = contact + lifeOrb + moveRecoilShare(attacker, hits, move, engine, "max");
   const hitChance = Math.max(...hits.map((hit) => hit.hitChance));
   const missCost = (1 - hitChance) * crashCost(attacker, move, engine);
@@ -2977,9 +3011,7 @@ function scoreDamagingMove(
     if (!knocksOut && thawsWhatItWounds(move) && isFrozen(target)) {
       targetScore *= THAWING_HIT_SHARE;
     }
-    const hitChance = capabilities.readsDamage
-      ? engine.hitChance(currentPokemon.id, move.id, target.id)
-      : 1;
+    const hitChance = expectedHitChance(currentPokemon, move.id, target, engine, capabilities);
     totalScore += targetScore * hitChance * campFactorOf(campFactors, target.playerId);
     hits.push({ target, estimate, knocksOut, hitChance });
   }
@@ -3196,9 +3228,7 @@ function evaluateAttacksFromPosition(
       if (estimate.effectiveness > 1) {
         attackScore += weights.typeAdvantage;
       }
-      const hitChance = capabilities.readsDamage
-        ? engine.hitChance(pokemon.id, moveId, enemy.id)
-        : 1;
+      const hitChance = expectedHitChance(attacker, moveId, enemy, engine, capabilities);
       attackScore *= hitChance;
       attackScore -= recoilCost(
         attacker,
@@ -3222,7 +3252,7 @@ function evaluateAttacksFromPosition(
         );
         if (outcome?.lethal) {
           const ringOutScore = weights.killPotential * (enemy.id === ringOutThreat?.id ? 1.5 : 1);
-          attackScore = Math.max(attackScore, ringOutScore);
+          attackScore = Math.max(attackScore, ringOutScore * hitChance);
         }
       }
 

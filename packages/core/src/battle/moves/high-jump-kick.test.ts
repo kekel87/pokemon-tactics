@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { PokemonType } from "../../enums/pokemon-type";
+import { buildMoveTestEngine, MockPokemon, playMove } from "../../testing";
 
 describe("high-jump-kick", () => {
   it("deals damage to an adjacent target when the move connects", () => {
@@ -149,5 +150,14 @@ describe("high-jump-kick", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("costs a Garde Magik holder nothing when it fails", () => {
+    const { caster } = playMove("high-jump-kick", {
+      caster: { abilityId: "magic-guard" },
+      foe: { typeOverride: [PokemonType.Ghost] },
+    });
+
+    expect(caster.currentHp).toBe(caster.maxHp);
   });
 });

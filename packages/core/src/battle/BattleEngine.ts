@@ -664,16 +664,13 @@ export class BattleEngine {
     // OHKO moves (Abîme, Guillotine, Empal'Korne, Glaciation) bypass the damage formula AND
     // `checkAccuracy`: they roll a flat `ohkoAccuracy`, and Fermeté makes the target outright immune
     // instead of surviving at 1 HP. Reporting them like a normal hit made the panel claim "survit".
-    const attackerTypes = this.effectiveTypesOf(attacker);
     const ohko = isOhkoMove(move);
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,
       isOhko: ohko,
       ohkoImmunity,
-      accuracy: ohko
-        ? ohkoAccuracy(move, attackerTypes)
-        : this.effectiveAccuracyOf(attacker, move, defender),
+      accuracy: this.effectiveAccuracyOf(attacker, move, defender),
       critChance: effectiveCritChance(
         attacker,
         defender,
@@ -687,11 +684,26 @@ export class BattleEngine {
     };
   }
 
+  /** Annule Garde, on either side: nothing misses. */
+  private neverMisses(attacker: PokemonInstance, defender: PokemonInstance): boolean {
+    return [attacker, defender].some(
+      (mon) => this.abilityRegistry?.getForPokemon(mon)?.onAccuracyOverride?.() === true,
+    );
+  }
+
   private effectiveAccuracyOf(
     attacker: PokemonInstance,
     move: MoveDefinition,
     defender: PokemonInstance,
   ): number | null {
+    if (this.neverMisses(attacker, defender)) {
+      return null;
+    }
+    if (isOhkoMove(move)) {
+      return attacker.volatileStatuses.some((v) => v.type === StatusType.LockedOn)
+        ? null
+        : ohkoAccuracy(move, this.effectiveTypesOf(attacker));
+    }
     return computeEffectiveAccuracy(
       move,
       attacker,
@@ -703,20 +715,14 @@ export class BattleEngine {
     );
   }
 
-  /** Chance from 0 to 1 that `moveId` touches the defender. */
-  hitChance(attackerId: string, moveId: string, defenderId: string): number {
-    const attacker = this.state.pokemon.get(attackerId);
-    const defender = this.state.pokemon.get(defenderId);
+  /** Chance from 0 to 1 that `moveId` touches the target, the attacker standing on its `position`. */
+  hitChance(attacker: PokemonInstance, moveId: string, target: PokemonInstance): number {
     const move = this.moveRegistry.get(moveId);
-    if (!attacker || !defender || !move) {
+    if (!move) {
       return 0;
     }
-    const accuracy = this.effectiveAccuracyOf(
-      attacker,
-      this.resolveEffectiveMove(attacker, move),
-      defender,
-    );
-    return Math.min(1, (accuracy ?? 100) / 100);
+    const effectiveMove = this.resolveEffectiveMove(attacker, move);
+    return Math.min(1, (this.effectiveAccuracyOf(attacker, effectiveMove, target) ?? 100) / 100);
   }
 
   /** Evasion stages a defender owes to its tile (Herbe Haute +1, unless immune to it). */
@@ -1181,13 +1187,16 @@ export class BattleEngine {
     return ability?.blocksRecoil !== true && ability?.blocksIndirectDamage !== true;
   }
 
-  /** True if the mon pays Orbe Vie with its HP each time it deals damage. */
-  suffersLifeOrb(attackerId: string): boolean {
-    const attacker = this.state.pokemon.get(attackerId);
+  /** False for Garde Magik: only a direct hit hurts it. */
+  suffersIndirectDamage(attacker: PokemonInstance): boolean {
+    return this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true;
+  }
+
+  /** True if the mon, standing on its `position`, pays Orbe Vie with its HP when it deals damage. */
+  suffersLifeOrb(attacker: PokemonInstance): boolean {
     return (
-      attacker !== undefined &&
       activeHeldItemId(this.state, attacker) === HeldItemId.LifeOrb &&
-      this.abilityRegistry?.getForPokemon(attacker)?.blocksIndirectDamage !== true
+      this.suffersIndirectDamage(attacker)
     );
   }
 
@@ -2692,9 +2701,7 @@ export class BattleEngine {
         !isTerrainImmune(TerrainType.TallGrass, defenderTypes, this.airborneAt(target))
           ? 1
           : 0;
-      const forceHit =
-        (this.abilityRegistry?.getForPokemon(pokemon)?.onAccuracyOverride?.() ?? false) ||
-        (this.abilityRegistry?.getForPokemon(target)?.onAccuracyOverride?.() ?? false);
+      const forceHit = this.neverMisses(pokemon, target);
 
       // OHKO family (K.O. en un coup): special immunities are resolved BEFORE the accuracy roll so an
       // immune target reports "no effect" / Fermeté (not a random "missed"). On hit, damage = max HP
@@ -3125,7 +3132,7 @@ export class BattleEngine {
       }
     }
 
-    if (effectiveMove.crashOnMiss && pokemon.currentHp > 0) {
+    if (effectiveMove.crashOnMiss && pokemon.currentHp > 0 && this.suffersIndirectDamage(pokemon)) {
       if (!moveConnected) {
         const crashDamage = Math.max(
           1,
