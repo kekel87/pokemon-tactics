@@ -191,6 +191,10 @@ function buildVerdict(
         };
   }
 
+  if (preview.isFatalGambit) {
+    return { outcome: CombatPreviewOutcome.GuaranteedKo, verdictLabel: "" };
+  }
+
   const damage = preview.damage;
   // Type immunity only blocks a DAMAGING move: `effect-processor.ts` lets a status move through
   // regardless (a Normal-type debuff still lands on a Ghost). Reading `effectiveness === 0` alone
@@ -305,20 +309,22 @@ export function buildCombatPreviewView(
 
   // Predicted HP left, expressed as the share of max HP — the worst case first, mirroring how the
   // damage range reads. A lethal hit collapses to a flat 0 %.
-  const remainingLabel = preview.isOhko
-    ? shownImmunity === null
-      ? context.translate("combatPreview.remaining", { percent: "0" })
-      : ""
-    : hasDamage
-      ? damage.max >= target.currentHp
+  const remainingLabel = preview.isFatalGambit
+    ? context.translate("combatPreview.remaining", { percent: "0" })
+    : preview.isOhko
+      ? shownImmunity === null
         ? context.translate("combatPreview.remaining", { percent: "0" })
-        : context.translate("combatPreview.remaining", {
-            percent: `${hpPercent(target.currentHp - damage.max, target.maxHp)}–${hpPercent(
-              target.currentHp - damage.min,
-              target.maxHp,
-            )}`,
-          })
-      : "";
+        : ""
+      : hasDamage
+        ? damage.max >= target.currentHp
+          ? context.translate("combatPreview.remaining", { percent: "0" })
+          : context.translate("combatPreview.remaining", {
+              percent: `${hpPercent(target.currentHp - damage.max, target.maxHp)}–${hpPercent(
+                target.currentHp - damage.min,
+                target.maxHp,
+              )}`,
+            })
+        : "";
 
   return {
     attack: {
@@ -338,13 +344,14 @@ export function buildCombatPreviewView(
             value: critValueOf(context, preview.critChance),
           })
         : "",
-      damageValue: preview.isOhko
-        ? context.translate("combatPreview.ohko.headline")
-        : hasDamage
-          ? fogged
-            ? `${hpPercent(damage.min, target.maxHp)}–${hpPercent(damage.max, target.maxHp)}`
-            : `${damage.min}–${damage.max}`
-          : "—",
+      damageValue:
+        preview.isOhko || preview.isFatalGambit
+          ? context.translate("combatPreview.ohko.headline")
+          : hasDamage
+            ? fogged
+              ? `${hpPercent(damage.min, target.maxHp)}–${hpPercent(damage.max, target.maxHp)}`
+              : `${damage.min}–${damage.max}`
+            : "—",
       damageUnitLabel:
         hasDamage && !preview.isOhko
           ? context.translate(

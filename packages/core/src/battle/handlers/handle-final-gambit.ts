@@ -1,7 +1,13 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
+import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { EffectContext } from "../effect-handler-registry";
 import { moveEffectiveness } from "../move-effectiveness";
+
+/** What Tout ou Rien takes off its target, 0 against an immune one. */
+export function finalGambitDamage(caster: PokemonInstance, effectiveness: number): number {
+  return effectiveness === 0 ? 0 : Math.max(1, Math.floor(caster.currentHp * effectiveness));
+}
 
 /**
  * Tout ou Rien (final-gambit): deals fixed damage equal to the caster's CURRENT HP to a single
@@ -37,7 +43,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     ];
   }
 
-  const damage = Math.max(1, Math.floor(caster.currentHp * effectiveness));
+  const damage = finalGambitDamage(caster, effectiveness);
   const applied = Math.min(damage, target.currentHp);
   target.currentHp -= applied;
   context.shared.lastDamageDealt += applied;

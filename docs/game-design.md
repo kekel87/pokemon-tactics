@@ -428,7 +428,7 @@ Les moves Dash se confirment comme Cône/Ligne/Tranche : la direction est déter
 
 ### Couleurs preview (décision #519)
 
-La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rouge dégâts, vert soin…) n'apparaît **que sous une tuile occupée par un Pokemon** (allié ou ennemi) sur le trajet. Dash dans le vide = tout jaune, aucune fausse tuile rouge d'impact.
+La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rouge dégâts, vert soin…) n'apparaît **que sous le Pokemon vraiment frappé** : les alliés traversés restent jaunes. Si la ruée s'arrête sur une case mortelle (lave, eau profonde, non immunisé), la consigne prévient du K.O. pendant la visée et à la confirmation, et « K.O. » s'affiche sur le lanceur ; l'IA ne la joue pas. Dash dans le vide = tout jaune, aucune fausse tuile rouge d'impact.
 
 ### Barème de portées (décision #520)
 

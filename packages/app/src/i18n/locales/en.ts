@@ -30,6 +30,8 @@ const en: Translations = {
   "attack.selectTarget": "Select a target",
   "attack.aimDirection": "Pick a direction",
   "attack.confirm": "Confirm?",
+  "attack.aimFatalDash": "⚠ KO: your Pokémon will stop on a deadly tile",
+  "attack.confirmFatalDash": "⚠ KO: your Pokémon will stop on a deadly tile. Confirm?",
   "attack.selectRetreat": "Pick a retreat tile",
   "move.selectDestination": "Where to move?",
   "move.selectDirection": "Pick a facing",

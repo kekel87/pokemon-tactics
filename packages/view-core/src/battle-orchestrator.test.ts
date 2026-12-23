@@ -162,6 +162,7 @@ function setup(
     turnClock?: BattleOrchestratorConfig["turnClock"];
     submittedEvents?: readonly BattleEvent[];
     board?: Partial<BoardView>;
+    chrome?: Partial<BattleChrome>;
     engineOverrides?: Record<string, unknown>;
     onPresentationCue?: BattleOrchestratorConfig["onPresentationCue"];
     presentationSettled?: BattleOrchestratorConfig["presentationSettled"];
@@ -214,6 +215,9 @@ function setup(
     getGrid: () => Grid.createFlat(9, 9),
     getReachableTilesForPokemon: () => REACHABLE_TILES,
     estimateDamage: () => null,
+    previewDash: () => null,
+    retreatTilesOf: () => [{ x: ACTIVE_POSITION.x - 1, y: ACTIVE_POSITION.y }],
+    isFatalGambit: () => false,
     getPokemonTypes: () => [],
     isAirborneIgnoringZones: () => false,
     isAirborne: () => false,
@@ -299,6 +303,7 @@ function setup(
       verdicts.push({ winnerId, kind: summary.kind });
     },
     showEliminated: () => undefined,
+    ...options?.chrome,
   };
 
   const orchestrator = new BattleOrchestrator(
@@ -461,6 +466,71 @@ describe("BattleOrchestrator", () => {
     harness.orchestrator.onTileHover({ x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y });
 
     expect(previews.at(-1)?.tiles.at(-1)).toEqual(landing);
+  });
+
+  it.each([
+    { label: "an ally run past stays yellow", struck: null },
+    {
+      label: "the mon it strikes turns red",
+      struck: { x: ACTIVE_POSITION.x + 3, y: ACTIVE_POSITION.y },
+    },
+  ])("paints a dash as it plays: $label", ({ struck }) => {
+    const landing = { x: ACTIVE_POSITION.x + 3, y: ACTIVE_POSITION.y };
+    const previews: { kind: string; tiles: readonly Position[] }[] = [];
+    const wildCharge = {
+      id: "tackle",
+      pp: 15,
+      targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const harness = setup([useMoveAction("tackle", landing)], wildCharge, {
+      engineOverrides: {
+        tilesHitBy: () => [landing],
+        previewDash: () => ({ struck, isFatal: false }),
+      },
+      board: { showPreview: (kind, tiles) => previews.push({ kind, tiles }) },
+    });
+
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("tackle");
+    previews.length = 0;
+    harness.orchestrator.onTileHover({ x: ACTIVE_POSITION.x, y: ACTIVE_POSITION.y + 1 });
+    harness.orchestrator.onTileHover({ x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y });
+
+    const run = previews.filter(({ kind }) => kind === "dash").at(-1)?.tiles;
+    const red = previews.filter(({ kind }) => kind !== "dash").flatMap(({ tiles }) => tiles);
+    expect(run).toHaveLength(struck ? 2 : 3);
+    expect(red.at(-1)).toEqual(struck ?? undefined);
+  });
+
+  it("warns that a dash will end on a deadly tile, before and at the confirmation", () => {
+    const landing = { x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y };
+    const instructions: string[] = [];
+    const estimates: string[] = [];
+    const wildCharge = {
+      id: "tackle",
+      pp: 15,
+      targeting: { kind: TargetingKind.Dash, maxDistance: 1 },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const harness = setup([useMoveAction("tackle", landing)], wildCharge, {
+      confirmAttack: true,
+      engineOverrides: { previewDash: () => ({ struck: null, isFatal: true }) },
+      board: {
+        setDamageEstimates: (shown) => estimates.push(...shown.map(({ pokemonId }) => pokemonId)),
+      },
+      chrome: { updateInstruction: (instruction) => instructions.push(instruction) },
+    });
+
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("tackle");
+    harness.orchestrator.onTileHover(landing);
+    expect(instructions.at(-1)).toBe("aimFatalDash");
+    harness.orchestrator.onTileClick(landing);
+    expect(instructions.at(-1)).toBe("confirmFatalDash");
+    expect(estimates).toHaveLength(1);
   });
 
   it("aims at nobody when a dash is thrown back on the spot", () => {
