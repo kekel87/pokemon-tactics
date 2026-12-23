@@ -12,8 +12,8 @@ import { pickScoredAction } from "./scored-ai";
 const SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
 const MAX_ACTIONS = 300;
 
-/** Only known once played: Cadeau draws its effect, Carapiège needs a hit during its charge. */
-const GAMBLES = new Set(["present", "shell-trap"]);
+/** Only known once played: Cadeau draws its effect, a hit during the charge arms Carapiège and breaks Mitra-Poing. */
+const GAMBLES = new Set(["present", "shell-trap", "focus-punch"]);
 
 /** What a move that does nothing leaves behind. */
 const EMPTY_EVENTS: ReadonlySet<BattleEvent["type"]> = new Set([
