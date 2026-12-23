@@ -57,6 +57,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
+import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from "./above-passing";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
 import { exchangeBetween } from "./exchange";
 import { asKnown, knownAbilityId, knownHeldItemId } from "./hidden-info";
@@ -96,9 +97,6 @@ const DANGEROUS_TERRAIN_PENALTY = 8;
 const WIND_UP_WORTH = 0.5;
 /** The same out of reach in the air or underground, for a mon that would be knocked out otherwise. */
 const SHELTERED_WIND_UP_WORTH = 0.9;
-/** Passing face to the foe: worth less than any step towards it, even a single one into the swamp. */
-const FACING_THE_FOE = 0.4;
-const WIND_UP_OVER_PASSING = FACING_THE_FOE + 0.01;
 /**
  * The swamp only slows and poisons: worth a detour, never a wait. Counted in steps towards the foe and
  * kept under one, or a belt of swamp between two teams (Tourbière) leaves both passing their turns.
@@ -299,11 +297,13 @@ function scoreUseMove(
         moveRegistry,
         profile.capabilities,
       );
+    if (best <= JUST_ABOVE_PASSING) {
+      return best;
+    }
     // A strike worth more than passing is worth winding up rather than passing.
-    return Math.max(
-      best * (isSheltered ? SHELTERED_WIND_UP_WORTH : WIND_UP_WORTH),
-      Math.min(best, WIND_UP_OVER_PASSING),
-    );
+    const share = isSheltered ? SHELTERED_WIND_UP_WORTH : WIND_UP_WORTH;
+    const margin = Math.min(best, UNTOUCHED_FROM) - JUST_ABOVE_PASSING;
+    return Math.max(best * share, JUST_ABOVE_PASSING + margin * share);
   }
 
   const weights = profile.scoringWeights;
@@ -737,6 +737,7 @@ function scoreUseMove(
   let securesKo = false;
 
   let damageScore = 0;
+  let isPlainHit = false;
   if (getEffectivePowerFloor(move) > 0) {
     const damage = scoreDamagingMove(
       currentPokemon,
@@ -750,6 +751,12 @@ function scoreUseMove(
     );
     damageScore = damage.score;
     securesKo = damage.securesKo;
+    // Dégommage pays with its item: it may well be worth less than passing.
+    isPlainHit =
+      damage.hurts &&
+      !damage.isFatalToUser &&
+      alliesHit.length === 0 &&
+      !move.effects.some((effect) => effect.kind === EffectKind.FlingItem);
   }
 
   // Charge-réaction (Mitra-Poing / Bec-Canon / Carapiège, plan 150) : le générique voyait la pleine
@@ -773,6 +780,10 @@ function scoreUseMove(
       moveRegistry,
       weights,
     );
+    const isInterruptible =
+      move.chargeReaction === ChargeReaction.Focus &&
+      anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
+    isPlainHit = isPlainHit && !isInterruptible;
   }
 
   score += damageScore;
@@ -995,7 +1006,8 @@ function scoreUseMove(
   if (score === 0 && onlyHinders && getEffectivePowerFloor(move) === 0) {
     return -1;
   }
-  return applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
+  const worth = applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
+  return isPlainHit ? abovePassing(worth) : worth;
 }
 
 /**
@@ -3582,9 +3594,9 @@ function recoilCost(
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
-): number {
+): { cost: number; isFatal: boolean } {
   if (!capabilities.readsDamage || hits.length === 0) {
-    return 0;
+    return { cost: 0, isFatal: false };
   }
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const contact = sum(
@@ -3616,6 +3628,8 @@ function recoilCost(
     moveRecoilShare(attacker, hits, move, engine, "max");
   const hitChance = Math.max(...hits.map((hit) => hit.hitChance));
   const missCost = (1 - hitChance) * crashCost(attacker, move, engine);
+  const crashShare = engine.suffersIndirectDamage(attacker) ? (move.crashOnMiss?.fraction ?? 0) : 0;
+  const isFatalMiss = hitChance < 1 && crashShare * attacker.maxHp >= attacker.currentHp;
   // A drain heals before the target strikes back.
   const drained = sum(
     hits.map(({ target, estimate }) =>
@@ -3624,12 +3638,18 @@ function recoilCost(
   );
   const hpAtRetaliation = Math.min(attacker.maxHp, attacker.currentHp + drained);
   if (atWorst > 0 && Math.max(1, Math.floor(atWorst * attacker.maxHp)) >= hpAtRetaliation) {
-    return weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost);
+    return {
+      cost: weights.killPotential * (hitChance * faintingCost(attacker, hits, engine) + missCost),
+      isFatal: true,
+    };
   }
   const chosen = moveRecoilShare(attacker, hits, move, engine, "likely");
   const suffered = contact + reflectedShare("likely");
   const hitCost = suffered * CONTACT_RECOIL_WEIGHT + (chosen + lifeOrb) * MOVE_RECOIL_WEIGHT;
-  return weights.killPotential * (hitChance * hitCost + missCost);
+  return {
+    cost: weights.killPotential * (hitChance * hitCost + missCost),
+    isFatal: isFatalMiss || hpAtRetaliation <= 0,
+  };
 }
 
 function scoreDamagingMove(
@@ -3641,7 +3661,7 @@ function scoreDamagingMove(
   weights: AiProfile["scoringWeights"],
   campFactors: ReadonlyMap<string, number>,
   capabilities: AiProfile["capabilities"],
-): { score: number; securesKo: boolean } {
+): { score: number; securesKo: boolean; hurts: boolean; isFatalToUser: boolean } {
   let totalScore = 0;
   let securesKo = false;
   const hits: ExpectedHit[] = [];
@@ -3717,8 +3737,13 @@ function scoreDamagingMove(
     hits.push({ target, estimate, knocksOut, hitChance });
   }
 
-  totalScore -= recoilCost(currentPokemon, hits, move, engine, weights, capabilities);
-  return { score: totalScore, securesKo };
+  const recoil = recoilCost(currentPokemon, hits, move, engine, weights, capabilities);
+  return {
+    score: totalScore - recoil.cost,
+    securesKo,
+    hurts: hits.some(({ estimate, hitChance }) => estimate.likely > 0 && hitChance > 0),
+    isFatalToUser: recoil.isFatal,
+  };
 }
 
 function isOnTiles(position: Position, tiles: Position[]): boolean {
@@ -3970,7 +3995,7 @@ function evaluateAttacksFromPosition(
         engine,
         weights,
         capabilities,
-      );
+      ).cost;
 
       // A3 : depuis cette case candidate, le recul éjecterait-il fatalement l'ennemi (chute / glissade /
       // terrain létal) ? La direction est calculée depuis `fromPosition` → bouger d'un côté ou de l'autre
