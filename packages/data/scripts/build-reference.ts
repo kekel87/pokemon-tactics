@@ -230,36 +230,19 @@ function withMoveTexts(
   return moves;
 }
 
-function parseShowdownAbilityFlags(tsSource: string): Map<string, Record<string, boolean>> {
+/** The flags of each ability, written on one line (`flags: { breakable: 1 },`) or several. */
+export function parseShowdownAbilityFlags(tsSource: string): Map<string, Record<string, boolean>> {
   const result = new Map<string, Record<string, boolean>>();
-  const lines = tsSource.split("\n");
-  let currentAbility: string | null = null;
-
-  for (const line of lines) {
-    // Ability key: single-tab indented word followed by `: {`
-    const abilityMatch = line.match(/^\t(\w+):\s*\{/);
-    if (abilityMatch) {
-      currentAbility = abilityMatch[1];
+  let currentAbility: string | undefined;
+  for (const match of tsSource.matchAll(/^\t(\w+):\s*\{|^\t\tflags:\s*\{([^}]*)\}/gm)) {
+    const [, abilityKey, flagList] = match;
+    if (abilityKey !== undefined) {
+      currentAbility = abilityKey;
       continue;
     }
-    // Flags line: `flags: { key: 1, key: 1 },` or `flags: {},`
-    if (currentAbility) {
-      const flagsMatch = line.match(/flags:\s*\{([^}]*)\}/);
-      if (flagsMatch) {
-        const content = flagsMatch[1].trim();
-        if (content) {
-          const flags: Record<string, boolean> = {};
-          for (const pair of content.split(",")) {
-            const key = pair.split(":")[0].trim();
-            if (key) {
-              flags[key] = true;
-            }
-          }
-          if (Object.keys(flags).length > 0) {
-            result.set(currentAbility, flags);
-          }
-        }
-      }
+    const keys = [...(flagList ?? "").matchAll(/(\w+):/g)].map((pair) => pair[1]);
+    if (currentAbility !== undefined && keys.length > 0) {
+      result.set(currentAbility, Object.fromEntries(keys.map((key) => [key, true])));
     }
   }
   return result;

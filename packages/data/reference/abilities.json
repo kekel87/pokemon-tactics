@@ -1266,9 +1266,9 @@
       "es": "El primer golpe solo rompe el disfraz y le cuesta al portador 1/8 de sus PS máximos."
     },
     "flags": {
-      "breakable": false,
-      "ignorable": false,
-      "unsuppressable": false
+      "breakable": true,
+      "ignorable": true,
+      "unsuppressable": true
     }
   },
   {
@@ -2514,9 +2514,9 @@
       "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate."
     },
     "flags": {
-      "breakable": false,
-      "ignorable": false,
-      "unsuppressable": false
+      "breakable": true,
+      "ignorable": true,
+      "unsuppressable": true
     }
   },
   {
