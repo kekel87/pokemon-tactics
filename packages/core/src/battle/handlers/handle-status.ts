@@ -403,6 +403,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         selfTypes: targetTypes,
         sourceTypes: context.attackerTypes,
         random,
+        abilityRegistry: context.abilityRegistry,
       });
       events.push(...abilityEvents);
     }
@@ -411,11 +412,12 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
   return events;
 }
 
-function isVolatileStatus(status: StatusType): boolean {
+export function isVolatileStatus(status: StatusType): boolean {
   return VOLATILE_STATUSES.has(status);
 }
 
-function getStatusDuration(
+/** Turns a freshly inflicted status lasts, null for those with no end of their own. */
+export function getStatusDuration(
   status: StatusType,
   random: () => number,
   rules: StatusRules = DEFAULT_STATUS_RULES,

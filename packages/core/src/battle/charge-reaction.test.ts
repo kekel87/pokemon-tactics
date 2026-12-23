@@ -5,8 +5,8 @@ import { ChargeReaction } from "../enums/charge-reaction";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { MockMove, MockPokemon } from "../testing";
-import { applyChargeReaction } from "./charge-reaction";
+import { MockBattle, MockMove, MockPokemon } from "../testing";
+import { applyChargeReaction, type ChargeReactionInput } from "./charge-reaction";
 
 function charging(reaction: ChargeReaction) {
   return MockPokemon.fresh(MockPokemon.base, {
@@ -23,10 +23,23 @@ function attacker() {
 const contactMove = MockMove.fresh(MockMove.physical, { flags: { contact: true } });
 const rangedPhysical = MockMove.fresh(MockMove.physical, { flags: { contact: false } });
 
+type Blow = Pick<ChargeReactionInput, "victim" | "attacker" | "attackerMove" | "attackerTypes">;
+
+function react(blow: Blow) {
+  return applyChargeReaction({
+    ...blow,
+    victimTypes: [PokemonType.Normal],
+    touches: blow.attackerMove.flags?.contact === true,
+    state: MockBattle.stateFrom([blow.victim, blow.attacker]),
+    random: () => 0,
+    abilityRegistry: undefined,
+  });
+}
+
 describe("applyChargeReaction", () => {
   it("returns nothing when the victim is not charging a reactive move", () => {
     const victim = MockPokemon.fresh(MockPokemon.base, { id: "victim" });
-    const events = applyChargeReaction({
+    const events = react({
       victim,
       attacker: attacker(),
       attackerMove: contactMove,
@@ -38,7 +51,7 @@ describe("applyChargeReaction", () => {
 
   it("focus: any direct hit interrupts the charge once", () => {
     const victim = charging(ChargeReaction.Focus);
-    const first = applyChargeReaction({
+    const first = react({
       victim,
       attacker: attacker(),
       attackerMove: rangedPhysical,
@@ -47,7 +60,7 @@ describe("applyChargeReaction", () => {
     expect(victim.focusInterrupted).toBe(true);
     expect(first.map((event) => event.type)).toContain(BattleEventType.FocusInterrupted);
 
-    const second = applyChargeReaction({
+    const second = react({
       victim,
       attacker: attacker(),
       attackerMove: rangedPhysical,
@@ -59,7 +72,7 @@ describe("applyChargeReaction", () => {
   it("beak: burns a contact attacker without interrupting the charge", () => {
     const victim = charging(ChargeReaction.Beak);
     const striker = attacker();
-    const events = applyChargeReaction({
+    const events = react({
       victim,
       attacker: striker,
       attackerMove: contactMove,
@@ -75,7 +88,7 @@ describe("applyChargeReaction", () => {
   it("beak: a non-contact attacker is not burned", () => {
     const victim = charging(ChargeReaction.Beak);
     const striker = attacker();
-    const events = applyChargeReaction({
+    const events = react({
       victim,
       attacker: striker,
       attackerMove: rangedPhysical,
@@ -88,7 +101,7 @@ describe("applyChargeReaction", () => {
   it("beak: a Fire-type contact attacker is immune to the burn", () => {
     const victim = charging(ChargeReaction.Beak);
     const striker = attacker();
-    const events = applyChargeReaction({
+    const events = react({
       victim,
       attacker: striker,
       attackerMove: contactMove,
@@ -100,7 +113,7 @@ describe("applyChargeReaction", () => {
 
   it("shell: arms on a physical hit, stays disarmed on a special hit", () => {
     const physicalVictim = charging(ChargeReaction.Shell);
-    const armed = applyChargeReaction({
+    const armed = react({
       victim: physicalVictim,
       attacker: attacker(),
       attackerMove: rangedPhysical,
@@ -110,7 +123,7 @@ describe("applyChargeReaction", () => {
     expect(armed.map((event) => event.type)).toContain(BattleEventType.ShellTrapArmed);
 
     const specialVictim = charging(ChargeReaction.Shell);
-    const notArmed = applyChargeReaction({
+    const notArmed = react({
       victim: specialVictim,
       attacker: attacker(),
       attackerMove: MockMove.fresh(MockMove.special, { category: Category.Special }),

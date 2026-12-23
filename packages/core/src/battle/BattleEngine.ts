@@ -1780,7 +1780,6 @@ export class BattleEngine {
       attacker,
       move,
       state: this.state,
-      abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     };
   }
@@ -1790,7 +1789,7 @@ export class BattleEngine {
    * in Frénésie. Tried out on copies: hide from `target` what the asker isn't supposed to know.
    */
   provokes(attacker: PokemonInstance, target: PokemonInstance, rawMove: MoveDefinition): boolean {
-    const move = withBestCategory(rawMove, attacker, target, this.state);
+    const move = this.resolveMoveAgainst(attacker, rawMove, target);
     if (target.volatileStatuses.some(({ type }) => type === StatusType.Raging)) {
       return true;
     }
@@ -1821,6 +1820,7 @@ export class BattleEngine {
       random: () => 0,
       contactNullified: isContactNullified(this.contactOf(attacker, move)),
       attackerIgnoresIndirectDamage: !this.suffersIndirectDamage(attacker),
+      statusRules: this.statusRules,
     });
     const stagesOf = (mon: PokemonInstance) =>
       Object.values(mon.statStages).reduce((total, stage) => total + stage, 0);
@@ -2169,12 +2169,7 @@ export class BattleEngine {
       pokemon,
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
     );
-    // Poing Invisible (unseen-fist): contact moves go through Abri and Détection.
-    const retargeted =
-      plated.flags?.contact === true &&
-      this.abilityRegistry?.getForPokemon(pokemon)?.contactBypassesProtect === true
-        ? { ...plated, bypassProtect: true }
-        : plated;
+    const retargeted = this.withContactTalent(pokemon, plated);
     // Ball'Météo and Pouls Terrain: the type counts from here on (immunities, talents, tile bonus).
     // Their power is still raised at hit time, with the rest of the caster's context.
     if (swapped.weatherBoostedType === true || swapped.fieldTerrainBoostedType === true) {
@@ -2197,6 +2192,21 @@ export class BattleEngine {
     return withStrongerCategory(pokemon, own === undefined ? typed : { ...typed, type: own });
   }
 
+  /**
+   * Longue Portée (long-reach) strikes from afar, whoever reads the move; the contact moves of Poing
+   * Invisible (unseen-fist) go through Abri and Détection.
+   */
+  private withContactTalent(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
+    if (move.flags?.contact !== true) {
+      return move;
+    }
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    if (ability?.movesAvoidContact === true) {
+      return { ...move, flags: { ...move.flags, contact: false } };
+    }
+    return ability?.contactBypassesProtect === true ? { ...move, bypassProtect: true } : move;
+  }
+
   /** The move as it strikes `target`: Kokiyarme only knows there whether it is physical or special. */
   private resolveMoveAgainst(
     pokemon: PokemonInstance,
@@ -2206,7 +2216,7 @@ export class BattleEngine {
     const resolved = this.resolveEffectiveMove(pokemon, move);
     return target === undefined
       ? resolved
-      : withBestCategory(resolved, pokemon, target, this.state);
+      : this.withContactTalent(pokemon, withBestCategory(resolved, pokemon, target, this.state));
   }
 
   /**

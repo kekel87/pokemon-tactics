@@ -1,22 +1,30 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import { Category } from "../enums/category";
 import { ChargeReaction } from "../enums/charge-reaction";
-import { PokemonType } from "../enums/pokemon-type";
+import type { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
+import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { isMajorStatus } from "./stat-modifier";
+import type { RandomFn } from "../utils/prng";
+import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { inflictAbilityStatus } from "./inflict-ability-status";
 
 export interface ChargeReactionInput {
   /** The mon currently charging a reactive move that just took a hit (`damage > 0`). */
   victim: PokemonInstance;
   /** The mon that struck the victim. */
   attacker: PokemonInstance;
-  /** The move the attacker used (drives the contact / physical checks). */
+  /** The move the attacker used (a physical one arms Carapiège). */
   attackerMove: MoveDefinition;
-  /** The attacker's effective types (burn immunity for Bec-Canon). */
-  attackerTypes: readonly PokemonType[];
+  attackerTypes: PokemonType[];
+  victimTypes: PokemonType[];
+  /** The blow made contact, and nothing (Longue Portée, Pare-Effet) hides it from the victim. */
+  touches: boolean;
+  state: BattleState;
+  random: RandomFn;
+  abilityRegistry: AbilityHandlerRegistry | undefined;
 }
 
 /**
@@ -27,12 +35,12 @@ export interface ChargeReactionInput {
  *
  * - `Focus` (Mitra-Poing): any direct damage cancels the T2 strike (`focusInterrupted`). Idempotent
  *   across a multi-hit move (only the first hit emits the event).
- * - `Beak` (Bec-Canon): a contact attacker with no major status and no Fire-type immunity is burned.
+ * - `Beak` (Bec-Canon): a contact attacker is burned, if nothing keeps a burn away from it.
  *   The charge is NOT interrupted — the strike still fires on T2.
  * - `Shell` (Carapiège): a physical hit arms the trap (`shellTrapArmed`), enabling the T2 strike.
  */
 export function applyChargeReaction(input: ChargeReactionInput): BattleEvent[] {
-  const { victim, attacker, attackerMove, attackerTypes } = input;
+  const { victim, attacker, attackerMove } = input;
   const reaction = victim.chargingMove?.reaction;
   if (reaction === undefined) {
     return [];
@@ -53,19 +61,25 @@ export function applyChargeReaction(input: ChargeReactionInput): BattleEvent[] {
   }
 
   if (reaction === ChargeReaction.Beak) {
-    if (attackerMove.flags?.contact !== true) {
+    const [burned, ...reactions] = input.touches
+      ? inflictAbilityStatus({
+          state: input.state,
+          source: victim,
+          sourceTypes: input.victimTypes,
+          target: attacker,
+          targetTypes: input.attackerTypes,
+          status: StatusType.Burned,
+          random: input.random,
+          abilityRegistry: input.abilityRegistry,
+        })
+      : [];
+    if (burned === undefined) {
       return [];
     }
-    // Same burn immunity as a standard burn: Fire-types are immune, and a mon that already carries a
-    // major status can't be burned on top.
-    if (attackerTypes.includes(PokemonType.Fire)) {
-      return [];
-    }
-    if (attacker.statusEffects.some((status) => isMajorStatus(status.type))) {
-      return [];
-    }
-    attacker.statusEffects.push({ type: StatusType.Burned, remainingTurns: null });
-    return [{ type: BattleEventType.BeakBlastBurn, pokemonId: victim.id, targetId: attacker.id }];
+    return [
+      { type: BattleEventType.BeakBlastBurn, pokemonId: victim.id, targetId: attacker.id },
+      ...reactions,
+    ];
   }
 
   // Shell (Carapiège): a physical hit arms the trap; a special hit leaves it disarmed.

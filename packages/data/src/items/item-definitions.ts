@@ -4,6 +4,7 @@ import {
   BattleEventType,
   berryPotency,
   Category,
+  canSufferStatus,
   consumeHeldItem,
   effectiveAbilityId,
   FieldTerrain,
@@ -12,7 +13,6 @@ import {
   HeldItemTypeSource,
   isHealBlocked,
   isOnFieldTerrain,
-  isOrbStatusBlocked,
   metronomeDamageMultiplier,
   PokemonType,
   ProtectionReason,
@@ -487,11 +487,16 @@ function flinchItem(id: HeldItemId, chance: number): HeldItemHandler {
 function selfStatusOrb(id: HeldItemId, status: StatusType): HeldItemHandler {
   return {
     id,
-    onEndTurn: (context) => {
-      const { pokemon } = context;
+    onEndTurn: ({ pokemon, state, selfTypes, abilityRegistry }) => {
       if (
-        pokemon.statusEffects.some((s) => MAJOR_STATUSES.includes(s.type)) ||
-        isOrbStatusBlocked(context, status)
+        !canSufferStatus({
+          state,
+          source: pokemon,
+          target: pokemon,
+          targetTypes: selfTypes,
+          status,
+          abilityRegistry,
+        })
       ) {
         return [];
       }
