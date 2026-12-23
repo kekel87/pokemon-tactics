@@ -322,7 +322,7 @@ export class AdventureDirector {
     return choice === 0;
   }
 
-  /** Joue l'évènement d'arrivée décidé par `arrivalEvent`. */
+  /** Joue l'évènement d'arrivée décidé par `travelEvent`. */
   play(event: StoryEvent, nodeId: string): void {
     void this.scene(async () => {
       const dialogue = this.host.dialogue;
