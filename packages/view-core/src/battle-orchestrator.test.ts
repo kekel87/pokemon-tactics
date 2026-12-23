@@ -528,6 +528,9 @@ describe("BattleOrchestrator", () => {
     harness.lastSubmenu().onSelect("tackle");
     harness.orchestrator.onTileHover(landing);
     expect(instructions.at(-1)).toBe("aimFatalDash");
+    harness.orchestrator.onTileHover(null);
+    expect(instructions.at(-1)).toBe("aimDirection");
+    harness.orchestrator.onTileHover(landing);
     harness.orchestrator.onTileClick(landing);
     expect(instructions.at(-1)).toBe("confirmFatalDash");
     expect(estimates).toHaveLength(1);

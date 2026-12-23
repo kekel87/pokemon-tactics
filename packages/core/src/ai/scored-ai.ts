@@ -177,16 +177,21 @@ function enrichCalledMove(
     const foes = hit.filter((mon) => mon.playerId !== caster.playerId).length;
     const aimed = occupantOf(candidate.targetPosition);
     const isOnFoe = isStanding(aimed) && aimed.playerId !== caster.playerId;
-    return { candidate, foes, allies: hit.length - foes, isOnFoe };
+    const isFatal =
+      engine.previewDash(caster.id, action.moveId, candidate.targetPosition)?.isFatal === true;
+    return { candidate, foes, allies: hit.length - foes, isOnFoe, isFatal };
   });
-  const [best] = aims
+  // The called move is fixed by now: only its aim can keep a dash out of the lava.
+  const survivable = aims.filter(({ isFatal }) => !isFatal);
+  const choices = survivable.length > 0 ? survivable : aims;
+  const [best] = choices
     .filter(({ foes }) => foes > 0)
     .sort(
       (a, b) => b.foes - a.foes || a.allies - b.allies || Number(b.isOnFoe) - Number(a.isOnFoe),
     );
   const enemyTargeted = best?.candidate;
   const chosen =
-    enemyTargeted ?? candidates[Math.floor(random() * candidates.length)] ?? candidates[0];
+    enemyTargeted ?? choices[Math.floor(random() * choices.length)]?.candidate ?? candidates[0];
   return engine.withCopiedMon(chosen ?? action);
 }
 
@@ -242,13 +247,14 @@ function enrichHitAndRunRetreat(
       enemies.push(pokemon);
     }
   }
+  const retreats = engine.retreatTilesOf(caster.id, action.moveId);
   const retreatPosition = pickAiHitAndRunRetreat(
     caster.position,
     move.targeting.retreatRange,
     engine.getGrid(),
     enemies,
     random,
-    (position) => engine.isLethalLanding(caster, position),
+    (position) => !retreats.some((tile) => tile.x === position.x && tile.y === position.y),
   );
   if (retreatPosition === null) {
     return action;

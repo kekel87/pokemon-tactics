@@ -5,6 +5,8 @@ import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import type { PokemonType } from "../enums/pokemon-type";
+import { TerrainType } from "../enums/terrain-type";
+import { setupMove } from "../testing";
 import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
 import type { Action } from "../types/action";
@@ -302,5 +304,31 @@ describe("isSamePlay", () => {
     ["a step and a pass", move({ x: 1, y: 0 }), pass(Direction.North), false],
   ])("%s", (_label, action, usual, isSame) => {
     expect(isSamePlay(action, usual)).toBe(isSame);
+  });
+});
+
+describe("a move that calls another", () => {
+  it.each([
+    [TerrainType.Normal, true],
+    [TerrainType.Lava, false],
+  ])("aims a copied dash at the foe, unless it ends in lava (%s)", (terrain, strikes) => {
+    const foePosition = { x: 5, y: 2 };
+    const { engine, state } = setupMove("copycat", { foe: { position: foePosition } });
+    state.lastMoveUsedGlobally = "wild-charge";
+    MockBattle.setTile(state, 4, 2, { terrain });
+    const moveRegistry = new Map(loadData().moves.map((move) => [move.id, move]));
+    const copies = engine
+      .getLegalActions(PlayerId.Player1)
+      .filter((action) => action.kind === ActionKind.UseMove);
+
+    const picked = pickScoredAction(copies, state, moveRegistry, engine, HARD_PROFILE, () => 0);
+
+    if (picked.kind !== ActionKind.UseMove) {
+      throw new Error("no move picked");
+    }
+    expect(engine.previewDash("caster", "copycat", picked.targetPosition)).toEqual({
+      struck: strikes ? foePosition : null,
+      isFatal: false,
+    });
   });
 });
