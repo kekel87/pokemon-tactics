@@ -35,6 +35,7 @@ import { flowerGiftMultiplier } from "./flower-gift-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { grassPeltMultiplier } from "./grass-pelt";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
+import { crushesMinimized } from "./minimize-system";
 import { paradoxBoostMultiplier } from "./paradox-boost";
 import { plusMultiplier } from "./plus-system";
 import { ruinMultiplier } from "./ruin-system";
@@ -330,6 +331,7 @@ export function resolveDamageContext(
     postRollMultipliers: [
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
+      crushesMinimized(resolvedMove, target) ? 2 : 1,
       // Paléosynthèse, Charge Quantique, Fléaux, Général Suprême: one stat change read from the field.
       paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
         ruinMultiplier(state, attacker, target, resolvedMove) *

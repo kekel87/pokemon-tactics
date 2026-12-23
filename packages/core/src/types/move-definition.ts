@@ -104,6 +104,10 @@ export interface MoveDefinition {
   hitsPhysicalDefense?: boolean;
   /** Force a type-effectiveness multiplier against one type (freeze-dry: x2 vs Water). */
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
+  /** Flying Press: the matchup of this type multiplies that of the move's own; the STAB does not see it. */
+  secondType?: PokemonType;
+  /** Myria-Flèches: a Ground move that reaches whoever floats, neutral on a Flying type still in the air. */
+  hitsAirborne?: boolean;
   /** Re-roll accuracy before each hit after the first; a miss stops the move (triple-axel). */
   perHitAccuracy?: boolean;
   /** Self-damage (fraction of max HP) when the move fails to connect (high-jump-kick, axe-kick). */

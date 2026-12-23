@@ -243,7 +243,7 @@ const synchronize: AbilityHandler = {
 const levitate: AbilityHandler = {
   id: "levitate",
   onTypeImmunity: (context) => {
-    if (context.moveType !== PokemonType.Ground) {
+    if (context.moveType !== PokemonType.Ground || context.hitsAirborne === true) {
       return { blocked: false, events: [] };
     }
     return {
