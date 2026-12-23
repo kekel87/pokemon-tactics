@@ -1,17 +1,9 @@
-import { Nature, type TeamSet } from "@pokemon-tactic/core";
+import { MockTeam } from "@pokemon-tactic/core/testing";
 import { describe, expect, it } from "vitest";
 import { duplicateFamilies, familyTakenIn } from "./species-clause";
 
-function team(...pokemonIds: string[]): TeamSet {
-  const slots = pokemonIds.map((pokemonId) => ({
-    pokemonId,
-    ability: "",
-    nature: Nature.Hardy,
-    moveIds: [],
-    statSpread: {},
-  }));
-  return { id: "team", name: "Team", slots, createdAt: 0, updatedAt: 0 };
-}
+const team = (...pokemonIds: string[]) =>
+  MockTeam.of(...pokemonIds.map((pokemonId) => ({ pokemonId })));
 
 describe("species clause of the team builder", () => {
   it("takes the whole family with a Pokémon, and gives it back with it", () => {
