@@ -209,8 +209,8 @@ const EXPOSURE_SHARE = 0.6;
  * so a slower setter makes its effect last longer in wall-clock — its setup is worth more. Maps base
  * Speed (~30..130) to a multiplier of 2.0 (very slow) .. 1.0 (very fast), clamped at the ends.
  */
-function setterDurabilityMultiplier(setter: PokemonInstance): number {
-  const t = Math.max(0, Math.min(1, (setter.baseStats.speed - 30) / 100));
+function setterDurabilityMultiplier(setter: PokemonInstance, engine: BattleEngine): number {
+  const t = Math.max(0, Math.min(1, (engine.getEffectiveSpeed(setter.id) - 30) / 100));
   return 2 - t;
 }
 
@@ -390,7 +390,7 @@ function scoreUseMove(
 
   // Vent Arrière (tailwind, plan 145) : ciblage GroundTarget → le chemin générique le rejetait (-1).
   if (move.effects.some((effect) => effect.kind === EffectKind.SetTailwind)) {
-    return scoreTailwind(currentPokemon, allies, state, weights);
+    return scoreTailwind(currentPokemon, allies, state, engine, weights);
   }
 
   // Manip talent (Soucigraine / Suc Digestif / Imitation / Échange, plan 153) : Statuts sans branche →
@@ -1790,7 +1790,7 @@ function scoreSelfMove(
     );
     return advantage <= 0
       ? -1
-      : weights.statChanges * setterDurabilityMultiplier(currentPokemon) * advantage;
+      : weights.statChanges * setterDurabilityMultiplier(currentPokemon, engine) * advantage;
   }
 
   const postAuraEffect = move.effects.find(
@@ -1819,7 +1819,7 @@ function scoreSelfMove(
         alliesInRadius += 1;
       }
     }
-    const earlyMultiplier = setterDurabilityMultiplier(currentPokemon);
+    const earlyMultiplier = setterDurabilityMultiplier(currentPokemon, engine);
 
     let threatBonus = 1.0;
     if (postAuraEffect.aura === AuraKind.Mist) {
@@ -1854,7 +1854,7 @@ function scoreSelfMove(
         groundedAlliesInRadius += 1;
       }
     }
-    const earlyMultiplier = setterDurabilityMultiplier(currentPokemon);
+    const earlyMultiplier = setterDurabilityMultiplier(currentPokemon, engine);
     let threatBonus = 1.0;
     if (
       postFieldTerrainEffect.terrain === FieldTerrain.Electric ||
@@ -1880,10 +1880,12 @@ function scoreSelfMove(
     // Distorsion pays off when our SLOW mons share the zone with faster enemies. Estimate the
     // benefit as the count of allies (incl. self) inside the zone radius that are slower than the
     // median enemy speed; no slow beneficiaries → no value.
-    const enemySpeeds = enemies
-      .filter((enemy) => enemy.currentHp > 0)
-      .map((enemy) => enemy.baseStats.speed)
-      .sort((a, b) => a - b);
+    const enemySpeeds = withFoesAsKnown(currentPokemon, engine, capabilities, () =>
+      enemies
+        .filter((enemy) => enemy.currentHp > 0)
+        .map((enemy) => engine.getEffectiveSpeed(enemy.id))
+        .sort((a, b) => a - b),
+    );
     if (enemySpeeds.length === 0) {
       return 0;
     }
@@ -1895,14 +1897,19 @@ function scoreSelfMove(
       }
       const dx = Math.abs(candidate.position.x - currentPokemon.position.x);
       const dy = Math.abs(candidate.position.y - currentPokemon.position.y);
-      if (dx + dy <= DISTORTION_RADIUS && candidate.baseStats.speed < medianEnemySpeed) {
+      if (
+        dx + dy <= DISTORTION_RADIUS &&
+        engine.getEffectiveSpeed(candidate.id) < medianEnemySpeed
+      ) {
         slowBeneficiaries += 1;
       }
     }
     if (slowBeneficiaries === 0) {
       return 0;
     }
-    return weights.statChanges * setterDurabilityMultiplier(currentPokemon) * slowBeneficiaries;
+    return (
+      weights.statChanges * setterDurabilityMultiplier(currentPokemon, engine) * slowBeneficiaries
+    );
   }
 
   const hasPostSubstitute = move.effects.some(
@@ -2516,6 +2523,7 @@ function scoreTailwind(
   caster: PokemonInstance,
   allies: readonly PokemonInstance[],
   state: BattleState | undefined,
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   if (state?.tailwind !== undefined) {
@@ -2523,7 +2531,7 @@ function scoreTailwind(
   }
   const beneficiaries = 1 + allies.filter((ally) => ally.currentHp > 0).length;
   const early = state && (state.actionCounter ?? 0) <= 6 ? 1.3 : 1;
-  return beneficiaries * weights.positioning * setterDurabilityMultiplier(caster) * early;
+  return beneficiaries * weights.positioning * setterDurabilityMultiplier(caster, engine) * early;
 }
 
 /**
@@ -3343,7 +3351,7 @@ function scorePostFieldGlobal(
   }
   return beneficiaries === 0
     ? 0
-    : beneficiaries * weights.statChanges * setterDurabilityMultiplier(caster);
+    : beneficiaries * weights.statChanges * setterDurabilityMultiplier(caster, engine);
 }
 
 /**

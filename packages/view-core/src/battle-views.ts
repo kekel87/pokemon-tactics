@@ -264,7 +264,7 @@ function buildTypeChips(
 
 /**
  * Battle stats for the ally panel: base (EV/nature) + crans + stat-modifying statuses, via the core
- * `effectiveDisplayStat` (mirrors the damage-calc / initiative math, incl. burn/paralysis + Cran/Pied
+ * `effectiveDisplayStat` (mirrors the damage-calc / turn-order math, incl. burn/paralysis + Cran/Pied
  * Véloce). The nature's boosted/lowered stat colours its label.
  */
 function buildStatRows(context: PresentationContext, pokemon: PokemonInstance): InfoPanelStat[] {

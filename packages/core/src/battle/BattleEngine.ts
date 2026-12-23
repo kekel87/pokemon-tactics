@@ -196,7 +196,7 @@ import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
-import { paradoxCtMultiplier } from "./paradox-boost";
+import { paradoxSpeedMultiplier } from "./paradox-boost";
 import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
@@ -272,6 +272,8 @@ interface MovementProfile {
 
 /** Normalise, Peau Gelée, Peau Féérique: power bonus of a damaging move whose type they change. */
 const ABILITY_TYPE_POWER_MULTIPLIER = 1.2;
+
+const SLOW_START_SPEED_MULTIPLIER = 0.5;
 
 const UNKNOWN_MON_PROFILE: MovementProfile = {
   isFlying: false,
@@ -5817,12 +5819,56 @@ export class BattleEngine {
     events.push(endEvent);
   }
 
+  /**
+   * The base Speed behind a mon's turn order: what its status, its talent and the field do to it, but
+   * not its stages. The scheduler, the timeline forecast and the AI all read it here.
+   */
+  getEffectiveSpeed(pokemonId: string): number {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    if (!pokemon) {
+      return 0;
+    }
+    return Math.floor(
+      effectiveBaseSpeed(pokemon) *
+        this.statusSpeedMultiplier(pokemon) *
+        this.abilitySpeedMultiplier(pokemon),
+    );
+  }
+
+  /** Paralysis halves the Speed; Pied Véloce (quick-feet) turns any major status into a boost. */
+  private statusSpeedMultiplier(pokemon: PokemonInstance): number {
+    const boost = this.abilityRegistry?.getForPokemon(pokemon)?.statusSpeedBoost;
+    if (boost && pokemon.statusEffects.some((status) => isMajorStatus(status.type))) {
+      return boost.multiplier;
+    }
+    return pokemon.statusEffects.some((status) => status.type === StatusType.Paralyzed)
+      ? this.statusRules.paralysis.speedMult
+      : 1;
+  }
+
+  /** Glissade and the like under their weather, Début Calme, Paléosynthèse and Charge Quantique. */
+  private abilitySpeedMultiplier(pokemon: PokemonInstance): number {
+    const handler = this.abilityRegistry?.getForPokemon(pokemon);
+    if (!handler || pokemon.currentHp <= 0) {
+      return 1;
+    }
+    const weather = this.getEffectiveWeather();
+    const { weatherSpeedBoost, slowStartTurns = 0 } = handler;
+    const weatherMultiplier =
+      weatherSpeedBoost?.weather === weather ? weatherSpeedBoost.multiplier : 1;
+    const slowStartMultiplier =
+      (pokemon.abilityTurnCounter ?? 0) < slowStartTurns ? SLOW_START_SPEED_MULTIPLIER : 1;
+    return (
+      weatherMultiplier * slowStartMultiplier * paradoxSpeedMultiplier(this.state, pokemon, weather)
+    );
+  }
+
   private getCtGainForPokemon(pokemonId: string): number {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
       return 0;
     }
-    const baseStat = effectiveBaseSpeed(pokemon);
+    const baseStat = this.getEffectiveSpeed(pokemonId);
     const stages = pokemon.statStages[StatName.Speed] ?? 0;
     // Trick Room ("Distorsion"): inside a zone the tempo is reflected — feed an inverted base Speed
     // (and inverted Speed stages) through the usual curve so slow mons act first while the gain stays
@@ -5838,8 +5884,7 @@ export class BattleEngine {
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
-    const paradoxMultiplier = paradoxCtMultiplier(this.state, pokemon, this.getEffectiveWeather());
-    return Math.round(base * windMultiplier * paradoxMultiplier * modifier);
+    return Math.round(base * windMultiplier * modifier);
   }
 
   /**

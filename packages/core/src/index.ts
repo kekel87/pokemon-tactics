@@ -106,7 +106,6 @@ export {
 } from "./battle/held-item-transfer";
 export { hitsDefense } from "./battle/hits-defense";
 export { inflictAbilityStatus } from "./battle/inflict-ability-status";
-export { getEffectiveInitiative } from "./battle/initiative-calculator";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
 export {
   applyNatureModifier,

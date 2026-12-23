@@ -12,7 +12,6 @@ import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import { Weather } from "../enums/weather";
 import { buildMoveTestEngine, MockPokemon } from "../testing";
-import { getEffectiveInitiative } from "./initiative-calculator";
 import { setWeather } from "./weather-system";
 
 const { abilityRegistry } = loadData();
@@ -39,12 +38,8 @@ describe("chlorophyll ability", () => {
       position: { x: 4, y: 4 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
-    const { state: noWeatherState } = buildMoveTestEngine([venusaurBase, foe]);
-    const baseInitiative = getEffectiveInitiative(
-      noWeatherState.pokemon.get("venusaur")!,
-      noWeatherState,
-      abilityRegistry,
-    );
+    const { engine: noWeatherEngine } = buildMoveTestEngine([venusaurBase, foe]);
+    const baseSpeed = noWeatherEngine.getEffectiveSpeed("venusaur");
 
     // Given Venusaur with chlorophyll in Sun
     const venusaurSun = MockPokemon.fresh(MockPokemon.base, {
@@ -79,13 +74,9 @@ describe("chlorophyll ability", () => {
       direction: Direction.South,
     });
 
-    const sunInitiative = getEffectiveInitiative(
-      sunState.pokemon.get("venusaur")!,
-      sunState,
-      abilityRegistry,
-    );
-    expect(sunInitiative).toBeGreaterThan(baseInitiative);
-    expect(sunInitiative).toBeCloseTo(baseInitiative * 2, -1);
+    const sunSpeed = sunEngine.getEffectiveSpeed("venusaur");
+    expect(sunSpeed).toBeGreaterThan(baseSpeed);
+    expect(sunSpeed).toBeCloseTo(baseSpeed * 2, -1);
     expect(abilityEvents.length).toBeGreaterThan(0);
   });
 
@@ -105,15 +96,11 @@ describe("chlorophyll ability", () => {
       position: { x: 4, y: 4 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
-    const { state } = buildMoveTestEngine([venusaur, foe]);
+    const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Rain, 5);
 
-    const initiative = getEffectiveInitiative(
-      state.pokemon.get("venusaur")!,
-      state,
-      abilityRegistry,
-    );
-    expect(initiative).toBe(80);
+    const speed = engine.getEffectiveSpeed("venusaur");
+    expect(speed).toBe(50);
   });
 });
 
@@ -139,12 +126,8 @@ describe("swift-swim ability", () => {
       position: { x: 4, y: 4 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
-    const { state: noRainState } = buildMoveTestEngine([omastarBase, foe]);
-    const baseInitiative = getEffectiveInitiative(
-      noRainState.pokemon.get("omastar")!,
-      noRainState,
-      abilityRegistry,
-    );
+    const { engine: noRainEngine } = buildMoveTestEngine([omastarBase, foe]);
+    const baseSpeed = noRainEngine.getEffectiveSpeed("omastar");
 
     // Given Omastar with swift-swim in Rain
     const omastarRain = MockPokemon.fresh(MockPokemon.base, {
@@ -179,13 +162,9 @@ describe("swift-swim ability", () => {
       direction: Direction.South,
     });
 
-    const rainInitiative = getEffectiveInitiative(
-      rainState.pokemon.get("omastar")!,
-      rainState,
-      abilityRegistry,
-    );
-    expect(rainInitiative).toBeGreaterThan(baseInitiative);
-    expect(rainInitiative).toBeCloseTo(baseInitiative * 2, -1);
+    const rainSpeed = rainEngine.getEffectiveSpeed("omastar");
+    expect(rainSpeed).toBeGreaterThan(baseSpeed);
+    expect(rainSpeed).toBeCloseTo(baseSpeed * 2, -1);
     expect(abilityEvents.length).toBeGreaterThan(0);
   });
 
@@ -205,15 +184,11 @@ describe("swift-swim ability", () => {
       position: { x: 4, y: 4 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
-    const { state } = buildMoveTestEngine([omastar, foe]);
+    const { engine, state } = buildMoveTestEngine([omastar, foe]);
     setWeather(state, Weather.Sun, 5);
 
-    const initiative = getEffectiveInitiative(
-      state.pokemon.get("omastar")!,
-      state,
-      abilityRegistry,
-    );
-    expect(initiative).toBe(55);
+    const speed = engine.getEffectiveSpeed("omastar");
+    expect(speed).toBe(50);
   });
 });
 

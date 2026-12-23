@@ -2517,7 +2517,7 @@ const flowerGift: AbilityHandler = {
 };
 
 // Début Calme (slow-start): for the holder's first 5 turns, its physical moves deal half damage
-// (canon Attack ×0.5) and its Speed is halved (`slowStartTurns`, initiative calculator).
+// (canon Attack ×0.5) and its Speed is halved (`slowStartTurns`, read by `BattleEngine.getEffectiveSpeed`).
 const SLOW_START_TURNS = 5;
 const slowStart: AbilityHandler = {
   id: "slow-start",
