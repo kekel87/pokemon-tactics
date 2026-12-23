@@ -213,6 +213,102 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 
 ---
 
+## État des 86 capacités
+
+Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présentes quand `c2-7g-9g` est partie de `c2-suite`. Les deux branches restent à réunir.
+
+| N° | Capacité | Lot | État | Branche |
+|---|---|---|---|---|
+| 1 | Chgt Vitesse | 5a | faite | tronc commun |
+| 2 | Engrenage | 5a | faite | tronc commun |
+| 3 | Chant Antique | 5a | faite | tronc commun |
+| 4 | Coup Victoire | 5a | faite | tronc commun |
+| 5 | Sheauriken | 5a | faite | tronc commun |
+| 6 | Typhon Fulgurant | 5a | faite | tronc commun |
+| 7 | Typhon Hivernal | 5a | faite | tronc commun |
+| 8 | Éclair Croix | 5b | faite | tronc commun |
+| 9 | Flamme Croix | 5b | faite | tronc commun |
+| 10 | Techno-Buster | 5b | faite | tronc commun |
+| 11 | Don Naturel | 5b | faite | tronc commun |
+| 12 | Rebondifeu | 5c | faite | tronc commun |
+| 13 | Vigilance | 5c | faite | tronc commun |
+| 14 | Patience | 5d | faite | tronc commun |
+| 15 | Géo-Contrôle | 6a | faite | tronc commun |
+| 16 | Orage Adamantin | 6a | faite | tronc commun |
+| 17 | Bouclier Royal | 6b | faite | tronc commun |
+| 18 | TrouDimensionnel | 6b | faite | tronc commun |
+| 19 | Myria-Vagues | 6c | faite | tronc commun |
+| 20 | Verrou Enchanté | 6c | faite | tronc commun |
+| 21 | Myria-Flèches | 6d | faite | tronc commun |
+| 22 | Flying Press | 6d | faite | tronc commun |
+| 23 | Sanction Suprême | 6d | faite | tronc commun |
+| 24 | Halloween | 6e | faite | `c2-suite` |
+| 25 | Maléfice Sylvain | 6e | faite | `c2-suite` |
+| 26 | Électrisation | 6e | faite | `c2-suite` |
+| 27 | Dernier Mot | 6f | faite | `c2-suite` |
+| 28 | Ancrage | 7a | faite | `c2-7g-9g` |
+| 29 | Écrous d'Poing | 7a | faite | `c2-7g-9g` |
+| 30 | Tisse Ombre | 7a | faite | `c2-7g-9g` |
+| 31 | Amass'Sable | 7b | faite | `c2-suite` |
+| 32 | Purification | 7b | faite | `c2-suite` |
+| 33 | Aria de l'Écume | 7b | faite | `c2-suite` |
+| 34 | Caboche-Kaboum | 7b | faite | `c2-suite` |
+| 35 | Dracacophonie | 7b | faite | `c2-suite` |
+| 36 | Choc Météore | 7c | faite | `c2-suite` |
+| 37 | Rayon Spectral | 7c | faite | `c2-suite` |
+| 38 | Photo-Geyser | 7c | faite | `c2-suite` |
+| 39 | Coup Varia-Type | 7d | faite | `c2-suite` |
+| 40 | Danse Éveil | 7d | faite | `c2-suite` |
+| 41 | Plasma Punch | 7d | faite | `c2-suite` |
+| 42 | Blockhaus | 7e | faite | `c2-suite` |
+| 43 | Clepto-Mânes | 7e | faite | `c2-suite` |
+| 44 | Griffes Funestes | 8a | faite | `c2-7g-9g` |
+| 45 | Hache de Pierre | 8a | faite | `c2-7g-9g` |
+| 46 | Nappage | 8a | faite | `c2-7g-9g` |
+| 47 | Overdrive | 8a | faite | `c2-7g-9g` |
+| 48 | Tir de Précision | 8a | faite | `c2-7g-9g` |
+| 49 | Roue Libre | 8a | faite | `c2-7g-9g` |
+| 50 | Selve Salvatrice | 8a | faite | `c2-7g-9g` |
+| 51 | Croque Fort | 8b | faite | `c2-7g-9g` |
+| 52 | Ultime Bastion | 8b | faite | `c2-7g-9g` |
+| 53 | Octoprise | 8b | faite | `c2-7g-9g` |
+| 54 | Draco-Flèches | 8c | faite | `c2-7g-9g` |
+| 55 | Force G | 8c | faite | `c2-7g-9g` |
+| 56 | Blocage | 8c | faite | `c2-7g-9g` |
+| 57 | Thérémonie | 8d | faite | `c2-7g-9g` |
+| 58 | Change-Côté | 8d | faite | `c2-7g-9g` |
+| 59 | Habanerage | 9a | faite | `c2-7g-9g` |
+| 60 | Lame Psychique | 9a | faite | `c2-7g-9g` |
+| 61 | Lame Puissante | 9a | faite | `c2-7g-9g` |
+| 62 | Lame Tachyonique | 9a | faite | `c2-7g-9g` |
+| 63 | Magie Florale | 9a | faite | `c2-7g-9g` |
+| 64 | Mortier Matcha | 9a | faite | `c2-7g-9g` |
+| 65 | Ruée d'Or | 9a | faite | `c2-7g-9g` |
+| 66 | Triple Plongeon | 9a | faite | `c2-7g-9g` |
+| 67 | Massue Liane | 9a | faite | `c2-7g-9g` |
+| 68 | Laser Hasard | 9b | faite | `c2-7g-9g` |
+| 69 | Hydrovapeur | 9b | faite | `c2-7g-9g` |
+| 70 | Fulgurayon | 9b | faite | `c2-7g-9g` |
+| 71 | Nitro Crash | 9b | faite | `c2-7g-9g` |
+| 72 | Turbo Volt | 9b | faite | `c2-7g-9g` |
+| 73 | Prolifération | 9b | faite | `c2-7g-9g` |
+| 74 | Double Décharge | 9c | faite | `c2-7g-9g` |
+| 75 | Marteau Mastoc | 9c | faite | `c2-7g-9g` |
+| 76 | Décharnement | 9c | faite | `c2-7g-9g` |
+| 77 | Plat du Jour | 9c | faite | `c2-7g-9g` |
+| 78 | Piège de Fil | 9d | faite | `c2-7g-9g` |
+| 79 | Rempart Brûlant | 9d | faite | `c2-7g-9g` |
+| 80 | Toupie Éclat | 9e | faite | `c2-7g-9g` |
+| 81 | Grand Nettoyage | 9e | faite | `c2-7g-9g` |
+| 82 | Décalquage | 9e | faite | `c2-7g-9g` |
+| 83 | Bombe au Sirop | 9f | faite | `c2-7g-9g` |
+| 84 | Salaison | 9f | faite | `c2-7g-9g` |
+| 85 | Charge Glaive | 9f | faite | `c2-7g-9g` |
+| 86 | Second Souffle | 9g | faite | `c2-7g-9g` |
+| - | Furie Dimension | E | reportée, avec la forme Déchaînée de Hoopa | - |
+| - | Sommation | - | reportée, sans porteur | - |
+| - | Goudronnage | - | reportée, sans porteur | - |
+
 ## Mécanismes nouveaux
 
 ### États nouveaux
@@ -238,7 +334,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 **Électrisé** (6e : Électrisation)
 - État : volatil sur la cible, dans `TIMED_VOLATILES`, durée 1.
 - Début : à l'impact. Fin : à la fin du prochain tour de la cible, ou au K.O.
-- Interactions : le type est changé en dernier dans `resolveEffectiveMove`, après Normalise et Peau Céleste, sans leur bonus de puissance. Arrêté par Abri ; traverse le Clone seulement si la donnée de référence le dit (elle ne le dit pas). Motorisé, Absorbe-Volt et Paratonnerre réagissent au nouveau type. Garde Magik et météo : sans effet ; un Hydrocanon électrisé perd le bonus de la pluie.
+- Interactions : le type est changé en dernier dans `resolveEffectiveMove`, après Normalise et Peau Céleste, qui gardent leur bonus de puissance (Showdown). Arrêté par Abri ; traverse le Clone seulement si la donnée de référence le dit (elle ne le dit pas). Motorisé, Absorbe-Volt et Paratonnerre réagissent au nouveau type. Garde Magik et météo : sans effet ; un Hydrocanon électrisé perd le bonus de la pluie.
 - Annulation du déplacement : rien à faire, l'état est sur le Pokémon.
 - Affiché : « Les capacités de X deviennent Électrik » et étiquette d'état ; l'infobulle des capacités montre le type changé.
 - IA et prévision : la prévision passe déjà par `resolveEffectiveMove`. L'IA la note quand son équipe résiste mieux à l'Électrik qu'aux types de la cible.
@@ -341,13 +437,16 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 15. Danse Éveil : autour ou devant ? | Zone rayon 1 | Comme Danse du Feu |
 | 16. Capacités sans porteur | En écrire 5, reporter Goudronnage et Sommation | Les 5 ne coûtent aucun mécanisme propre |
 | 17. Tour Rapide doit-il aussi libérer de Vampigraine et des entraves ? | Oui, avec Toupie Éclat au lot 9e | Il ne retire aujourd'hui que les pièges au sol ; même effet dans les jeux |
-| 18. Ultime Bastion : combien de fois ? | Une seule par Pokémon, jusqu'à son K.O. | Dans les jeux, il échoue tant qu'on est cloué par lui ; un Spectre, jamais cloué ici, le relancerait sans fin |
-| 19. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
-| 20. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
-| 21. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
-| 22. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
-| 23. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
-| 24. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
+| 18. Un type Spectre échappe à Regard Noir et Barrage ? | Oui, comme à Verrou Enchanté et Myria-Vagues | Règle des jeux depuis la 6G |
+| 19. Lilliput rend vulnérable à Plaquage, Écrasement, Tacle Lourd… ? | Oui, touché à coup sûr et dégâts doublés, jusqu'au K.O. | Règle officielle ; Flying Press seul aurait été une exception |
+| 20. Électrisation : quand agit-elle ? | Jusqu'à la fin du prochain tour de la cible, même si elle vient de jouer | L'échec « a déjà joué » n'a pas de sens sans tours communs |
+| 21. Ultime Bastion : combien de fois ? | Une seule par Pokémon, jusqu'à son K.O. | Dans les jeux, il échoue tant qu'on est cloué par lui ; un Spectre, jamais cloué ici, le relancerait sans fin |
+| 22. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
+| 23. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
+| 24. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
+| 25. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
+| 26. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
+| 27. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
 
 ## Écarts
 
@@ -397,6 +496,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **9f, Charge Glaive.** « Tout le touche » vaut aussi pour les K.O. en un coup (Showdown). Les dégâts fixés d'avance (Croc Fatal, Patience) ne doublent pas. Les coups d'un allié doublent aussi.
 - **9f, IA de Charge Glaive.** Elle retire à la note le surplus que l'ennemi le plus dangereux encore debout infligera, pas le double entier : il aurait frappé de toute façon. Si ce doublement la met K.O., elle compte la perte d'un Pokémon.
 - **9f, à la réunion.** `handleStatus` ne laisse rien au lanceur d'une attaque qui ne touche personne. `c2-suite` pose la règle générale dans `processEffects` (ad4ed41a) : ce garde devient inutile, à retirer.
+- **Réunion, Toupie Éclat et Tour Rapide.** La règle de `c2-suite` (une attaque qui ne touche personne ne change rien chez son lanceur) contredit le choix 23 : sans ennemi à côté, elles ne nettoieraient plus. À trancher à la réunion : garder le choix 23 demande une exception, comme pour l'objet de Dégommage.
 
 ## Recette
 
