@@ -1,4 +1,4 @@
-import { isProtectedFromStatus, isWithinAuraRadius } from "../battle/aura-system";
+import { isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
@@ -15,6 +15,8 @@ import { FIELD_TERRAIN_RADIUS, getFieldTerrainAt } from "../battle/field-terrain
 import { hasStrikeOnTile } from "../battle/future-sight-system";
 import { TRANSFERABLE_STATS } from "../battle/handlers/baton-pass-stats";
 import { isHealBlocked } from "../battle/heal-block-system";
+import { isOffensiveMove } from "../battle/pressure";
+import { isSecondaryEffect } from "../battle/secondary-effect";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import {
   bypassesSubstitute,
@@ -347,7 +349,7 @@ function scoreUseMove(
 
   // Bâillement (yawn, plan 154) : sommeil différé sur un ennemi.
   if (move.effects.some((effect) => effect.kind === EffectKind.Yawn)) {
-    return scoreYawn(action, currentPokemon, enemies, move, state, engine, weights);
+    return scoreYawn(action, currentPokemon, enemies, move, engine, weights, capabilities);
   }
 
   // Acupression (acupressure, plan 154) : +2 stat aléatoire self/allié — intercepter AVANT le routage
@@ -583,6 +585,18 @@ function scoreUseMove(
     }
   }
 
+  const onlyInflictsStatus =
+    getEffectivePowerFloor(move) === 0 &&
+    move.effects.every((effect) => effect.kind === EffectKind.Status);
+  if (
+    onlyInflictsStatus &&
+    targetsHit.every((target) =>
+      isStatusBlocked(currentPokemon, target, move, engine, capabilities),
+    )
+  ) {
+    return -1;
+  }
+
   let score = 0;
 
   // CT-aware (plan 165) : un move qui sécurise un KO (dégât direct OU ring-out létal) garde sa pleine
@@ -653,6 +667,16 @@ function scoreUseMove(
   const isEncoreApplication = move.effects.some((effect) => effect.kind === EffectKind.Encore);
   const isSpiteApplication = move.effects.some((effect) => effect.kind === EffectKind.SpiteCtTax);
 
+  // Tout ce qui suit ne vaut que si l'attaque touche.
+  const landing = Math.max(
+    ...targetsHit.map((target) =>
+      expectedHitChance(currentPokemon, move.id, target, engine, capabilities),
+    ),
+  );
+  const oddsOf = (isWanted: (effect: Effect) => boolean) =>
+    landing * (capabilities.readsDamage ? effectOdds(currentPokemon, move, isWanted) : 1);
+  const statusOdds = oddsOf((effect) => effect.kind === EffectKind.Status);
+
   if (hasEnemyDebuff) {
     /*
      * 🔴 Symétrique du buff au plafond : un MALUS AU PLANCHER ne fait rien non plus.
@@ -665,25 +689,39 @@ function scoreUseMove(
      * La marge est prise sur les cibles réellement touchées : baisser la Défense d'un ennemi déjà à
      * -6 vaut zéro, mais la baisser chez son voisin intact vaut plein tarif.
      */
-    score += weights.statChanges * 1.5 * enemyDebuffHeadroom(targetsHit, move);
+    const debuffOdds = oddsOf(
+      (effect) =>
+        effect.kind === EffectKind.StatChange &&
+        effect.target === EffectTarget.Targets &&
+        effect.stages < 0,
+    );
+    score += debuffOdds * weights.statChanges * 1.5 * enemyDebuffHeadroom(targetsHit, move);
   }
   if (isDisableApplication) {
-    score += scoreDisableApplication(targetsHit, moveRegistry, weights);
+    score += landing * scoreDisableApplication(targetsHit, moveRegistry, weights);
   } else if (isEncoreApplication) {
-    score += scoreEncoreApplication(targetsHit, moveRegistry, weights);
+    score += landing * scoreEncoreApplication(targetsHit, moveRegistry, weights);
   } else if (isTauntApplication) {
-    score += scoreTauntApplication(targetsHit, moveRegistry, weights);
+    score += statusOdds * scoreTauntApplication(targetsHit, moveRegistry, weights);
   } else if (isSpiteApplication) {
-    score += scoreSpiteApplication(targetsHit, weights, state);
+    score += landing * scoreSpiteApplication(targetsHit, weights, state);
   } else if (isFlinchApplication) {
     // Bluff (fake-out, plan 150) : le flinch ne vaut que s'il prive la menace n°1 de son tour.
-    score += scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
+    const flinchOdds = oddsOf(
+      (effect) =>
+        effect.kind === EffectKind.Status &&
+        "status" in effect &&
+        effect.status === StatusType.Flinch,
+    );
+    score += flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
   } else if (
     hasStatus &&
     (targetsHit.length === 0 ||
-      targetsHit.some((target) => !isStatusBlocked(currentPokemon, target, move, state)))
+      targetsHit.some(
+        (target) => !isStatusBlocked(currentPokemon, target, move, engine, capabilities),
+      ))
   ) {
-    score += weights.statChanges;
+    score += statusOdds * weights.statChanges;
   }
 
   // Coup Bas (sucker-punch, plan 150) : après le garde-fou de fraîcheur, frapper préemptivement la
@@ -764,7 +802,7 @@ function scoreUseMove(
         // Heuristique fine (plan 142) : priver l'ennemi d'un objet à fort impact (survie / Choix /
         // Orbe Vie / Restes / baie réactive) vaut davantage que virer un stat-stick passif.
         const multiplier = isHighValueManipTarget(heldItemId) ? HIGH_VALUE_MANIP_MULTIPLIER : 1;
-        score += weights.statChanges * multiplier;
+        score += landing * weights.statChanges * multiplier;
       }
     }
   }
@@ -774,7 +812,7 @@ function scoreUseMove(
   // est routée en amont.)
   if (move.effects.some((effect) => effect.kind === EffectKind.ResetStatStages)) {
     for (const target of targetsHit) {
-      score += positiveStatStageSum(target) * weights.statChanges * 0.3;
+      score += landing * positiveStatStageSum(target) * weights.statChanges * 0.3;
     }
   }
 
@@ -784,7 +822,7 @@ function scoreUseMove(
   if (move.effects.some((effect) => effect.kind === EffectKind.Attract)) {
     const threat = highestThreatEnemy(enemies, currentPokemon, engine);
     if (targetsHit.some((target) => target.id === threat?.id)) {
-      score += weights.statChanges * 0.8;
+      score += landing * weights.statChanges * 0.8;
     }
   }
 
@@ -806,7 +844,7 @@ function scoreUseMove(
         continue;
       }
       if (target.id === threat?.id) {
-        score += weights.statChanges;
+        score += landing * weights.statChanges;
       }
     }
   }
@@ -1953,6 +1991,35 @@ function statChangesToward(
   );
 }
 
+/** Chance that at least one of the wanted effects goes off once the move has hit. */
+function effectOdds(
+  caster: PokemonInstance,
+  move: MoveDefinition,
+  isWanted: (effect: Effect) => boolean,
+): number {
+  const ability = effectiveAbilityId(caster);
+  const dealsDamage = isOffensiveMove(move);
+  const groups = new Set<number>();
+  let noneGoesOff = 1;
+  for (const effect of move.effects.filter(isWanted)) {
+    if (ability === "sheer-force" && isSecondaryEffect(effect, dealsDamage)) {
+      continue;
+    }
+    // Effects of one group share a single roll.
+    const group = "chanceGroup" in effect ? effect.chanceGroup : undefined;
+    if (group !== undefined) {
+      if (groups.has(group)) {
+        continue;
+      }
+      groups.add(group);
+    }
+    const chance = ("chance" in effect ? effect.chance : undefined) ?? 100;
+    const boosted = ability === "serene-grace" ? chance * 2 : chance;
+    noneGoesOff *= 1 - Math.min(100, boosted) / 100;
+  }
+  return 1 - noneGoesOff;
+}
+
 /**
  * Part des crans encore PERDABLES par les cibles, entre 0 et 1.
  *
@@ -2143,26 +2210,28 @@ function isStatusBlocked(
   caster: PokemonInstance,
   target: PokemonInstance,
   move: MoveDefinition,
-  state: BattleState | undefined,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
 ): boolean {
   if (shouldSubstituteBlock(caster, target, move)) {
     return true;
-  }
-  if (state === undefined) {
-    return false;
   }
   const statuses = move.effects.flatMap((effect) => {
     if (effect.kind === EffectKind.Yawn) {
       return [StatusType.Asleep];
     }
-    if (effect.kind !== EffectKind.Status) {
+    if (effect.kind !== EffectKind.Status || effect.target === EffectTarget.Self) {
       return [];
     }
     return "statuses" in effect ? effect.statuses : [effect.status];
   });
+  const knows = {
+    types: capabilities.readsDamage,
+    ability: knownAbilityId(target, capabilities) !== undefined,
+  };
   return (
     statuses.length > 0 &&
-    statuses.every((status) => isProtectedFromStatus(state, caster, target, status).protected)
+    statuses.every((status) => !engine.canReceiveStatus(caster, target, status, knows))
   );
 }
 
@@ -2175,9 +2244,9 @@ function scoreYawn(
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
   move: MoveDefinition,
-  state: BattleState | undefined,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = findAt(enemies, action.targetPosition);
   if (!target) {
@@ -2186,13 +2255,14 @@ function scoreYawn(
   if (target.drowsyTurns !== undefined && target.drowsyTurns > 0) {
     return -1;
   }
-  if (isStatusBlocked(caster, target, move, state)) {
+  if (isStatusBlocked(caster, target, move, engine, capabilities)) {
     return -1;
   }
   if (target.statusEffects.length > 0) {
     return -1;
   }
-  let score = weights.statChanges;
+  let score =
+    expectedHitChance(caster, move.id, target, engine, capabilities) * weights.statChanges;
   if (highestThreatEnemy(enemies, caster, engine)?.id === target.id) {
     score *= 1.8;
   }

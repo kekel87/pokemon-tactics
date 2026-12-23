@@ -20,5 +20,4 @@ retirer la ligne une fois le problème réglé.
 `packages/core/src/ai/action-scorer.ts` | la gêne du marais ignore objets et talents (Grosses Bottes, Baie Pêcha, Soin Poison, Cran, Rage Poison) : l'IA l'évite d'un demi-pas pour rien | effet mesuré faible | 2026-12-23
 `packages/core/src/ai/action-scorer.ts` | l'IA joue Explosion avec son dernier Pokémon même si elle perd ou annule ainsi le combat | hors des plans 289 et 290 | 2026-12-23
 `packages/data/src/items/item-definitions.ts` | Orbe Vie blesse son porteur même quand Sans Limite renforce l'attaque (canon : non) | le crochet d'objet ne sait pas si le talent a joué | 2026-12-23
-`packages/core/src/ai/action-scorer.ts` | la précision des capacités de statut et des effets secondaires n'est pas comptée : Hypnose vaut autant que Spore, même contre une Esquive au plafond | hors du plan 290 | 2026-12-23
 `packages/core/src/battle/BattleEngine.ts` | `previewMove` révèle par la précision affichée une Poudre Claire ou un talent d'esquive pas encore révélés, au joueur comme à l'IA Moyenne | demande un choix sur l'information cachée | 2026-12-23

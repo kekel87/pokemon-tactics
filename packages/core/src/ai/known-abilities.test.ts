@@ -296,3 +296,46 @@ describe("the AI and accuracy", () => {
     );
   });
 });
+
+describe("the AI and unlikely effects", () => {
+  const dodgyFoe = { statStages: { ...MockPokemon.base.statStages, evasion: 6 } };
+
+  it.each(["hypnosis", "growl"])("counts the dodging of %s", (moveId) => {
+    expect(score(moveId)).toBeGreaterThan(0);
+    expect(score(moveId, { foe: dodgyFoe })).toBeLessThan(score(moveId));
+  });
+
+  it("prefers Spore to Hypnose", () => {
+    expect(score("spore")).toBeGreaterThan(score("hypnosis"));
+  });
+
+  it("values the burn of Lance-Flammes by its chance", () => {
+    const burnt = { statusEffects: [{ type: StatusType.Burned, remainingTurns: null }] };
+    const worth = (caster: Partial<PokemonInstance>) =>
+      score("flamethrower", { caster }) - score("flamethrower", { caster, foe: burnt });
+
+    expect(worth({})).toBeGreaterThan(0);
+    expect(worth({ abilityId: "serene-grace" })).toBeCloseTo(worth({}) * 2);
+    expect(worth({ abilityId: "sheer-force" })).toBeCloseTo(0);
+  });
+
+  it("doesn't inflict a status that cannot take hold", () => {
+    const burnt = { statusEffects: [{ type: StatusType.Burned, remainingTurns: null }] };
+    const fire = { typeOverride: [PokemonType.Fire] };
+
+    expect(score("will-o-wisp", { foe: burnt })).toBe(-1);
+    expect(score("will-o-wisp", { foe: burnt, profile: EASY_PROFILE })).toBe(-1);
+    expect(score("will-o-wisp", { foe: fire })).toBe(-1);
+    expect(score("will-o-wisp", { foe: fire, profile: EASY_PROFILE })).toBeGreaterThan(0);
+  });
+
+  it("only knows an unrevealed immunity to sleep on Difficile", () => {
+    const foe = { abilityId: "insomnia" };
+
+    expect(score("spore", { foe })).toBe(-1);
+    expect(score("spore", { foe, profile: MEDIUM_PROFILE })).toBeGreaterThan(0);
+    expect(
+      score("spore", { foe: { ...foe, revealedAbility: true }, profile: MEDIUM_PROFILE }),
+    ).toBe(-1);
+  });
+});

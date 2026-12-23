@@ -10,6 +10,7 @@ import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { EffectTarget } from "../enums/effect-target";
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
+import { FieldTerrain } from "../enums/field-terrain";
 import type { ForfeitReason } from "../enums/forfeit-reason";
 import { HeldItemId } from "../enums/held-item-id";
 import { HitAndRunRetreatFallbackReason } from "../enums/hit-and-run-retreat-fallback-reason";
@@ -52,7 +53,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
-import { removeAurasOfCaster } from "./aura-system";
+import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import { areBerriesSuppressed } from "./berry-suppression";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
@@ -186,7 +187,8 @@ import {
 import { isTormentBlocked } from "./torment-system";
 import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
-import { decrementWeatherTimer, effectiveWeather } from "./weather-system";
+import { isUnderNoSleepAura } from "./uproar-aura";
+import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
 
@@ -1160,6 +1162,57 @@ export class BattleEngine {
     return (
       ability?.blocksNonSuperEffective === true &&
       getTypeEffectiveness(move.type, this.effectiveTypesOf(target), this.typeChart) <= 1
+    );
+  }
+
+  /**
+   * True if `status` can take hold of the target right now: the dry run of `handleStatus`. What the
+   * caller isn't supposed to know (type chart, unrevealed ability) is left out of the answer.
+   */
+  canReceiveStatus(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    status: StatusType,
+    knows: { types: boolean; ability: boolean },
+  ): boolean {
+    const isSeed = status === StatusType.Seeded;
+    const alreadyHas = target.volatileStatuses.some(
+      (volatile) => volatile.type === status && (!isSeed || volatile.sourceId === attacker.id),
+    );
+    const isMajor = isMajorStatus(status);
+    if (alreadyHas || (isMajor && target.statusEffects.some(({ type }) => isMajorStatus(type)))) {
+      return false;
+    }
+    const types = this.effectiveTypesOf(target);
+    if (
+      knows.types &&
+      (isImmuneToStatusByType(types, status) || (isSeed && types.includes(PokemonType.Grass)))
+    ) {
+      return false;
+    }
+    const isAsleep = status === StatusType.Asleep;
+    const weather = this.getEffectiveWeather();
+    if (
+      (status === StatusType.Frozen && shouldBlockFreezeInSun(weather)) ||
+      ((isMajor || status === StatusType.Confused) &&
+        isOnFieldTerrain(this.state, target, types, FieldTerrain.Misty)) ||
+      (isAsleep && isOnFieldTerrain(this.state, target, types, FieldTerrain.Electric)) ||
+      (isAsleep && isUnderNoSleepAura(this.state, target.position)) ||
+      (status === StatusType.Telekinesis && isEffectivelyGrounded(this.state, target)) ||
+      isProtectedFromStatus(this.state, attacker, target, status).protected
+    ) {
+      return false;
+    }
+    const ability = knows.ability
+      ? resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker)
+      : undefined;
+    return (
+      ability?.onStatusBlocked?.({
+        self: disposableCopy(target),
+        status,
+        source: attacker,
+        weather,
+      }).blocked !== true
     );
   }
 
