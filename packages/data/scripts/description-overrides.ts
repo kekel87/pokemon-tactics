@@ -360,14 +360,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Al recibir un movimiento de contacto, el portador y los Pokémon a su lado se debilitan en 3 turnos, salvo si se alejan.",
   },
   "propeller-tail": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "The holder is not turned around by Follow Me or Rage Powder.",
+    fr: "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+    es: "Señuelo y Polvo Ira no hacen girarse al portador.",
   },
   stalwart: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "The holder is not turned around by Follow Me or Rage Powder.",
+    fr: "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+    es: "Señuelo y Polvo Ira no hacen girarse al portador.",
   },
   "screen-cleaner": {
     en: "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",

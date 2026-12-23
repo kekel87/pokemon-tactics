@@ -4424,14 +4424,14 @@
       "es": "Hélice Caudal"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "The holder is not turned around by Follow Me or Rage Powder.",
+      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "The holder is not turned around by Follow Me or Rage Powder.",
+      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
     },
     "flags": {
       "breakable": false,
@@ -5816,14 +5816,14 @@
       "es": "Acérrimo"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "The holder is not turned around by Follow Me or Rage Powder.",
+      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "The holder is not turned around by Follow Me or Rage Powder.",
+      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
     },
     "flags": {
       "breakable": false,

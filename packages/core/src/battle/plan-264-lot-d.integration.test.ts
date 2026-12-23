@@ -95,10 +95,7 @@ describe("Corps Condamné (perish-body)", () => {
 });
 
 describe("abilities with no effect yet", () => {
-  it.each(["propeller-tail", "stalwart", "screen-cleaner", "steely-spirit"])(
-    "%s is registered",
-    (abilityId) => {
-      expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
-    },
-  );
+  it.each(["steely-spirit"])("%s is registered", (abilityId) => {
+    expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
+  });
 });

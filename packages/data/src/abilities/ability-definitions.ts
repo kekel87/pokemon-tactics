@@ -3291,10 +3291,9 @@ const perishBody: AbilityHandler = {
 // Boost Acier (steely-spirit): marker read by `ally-move-boost`.
 const steelySpirit: AbilityHandler = { id: "steely-spirit" };
 
-// No effect yet (see plan 264, « À valider »): no move redirection on the grid (Propulseur, Nerfs
-// d'Acier).
-const propellerTail: AbilityHandler = { id: "propeller-tail" };
-const stalwart: AbilityHandler = { id: "stalwart" };
+// Propulseur, Nerfs d'Acier: Par Ici and Poudre Fureur, the grid's redirection, don't sway the holder.
+const propellerTail: AbilityHandler = { id: "propeller-tail", ignoresRedirection: true };
+const stalwart: AbilityHandler = { id: "stalwart", ignoresRedirection: true };
 
 /**
  * The talents of arrival play once each time their holder comes home or withdraws, the grid's reading
