@@ -87,6 +87,7 @@ import { handleSplashDamage } from "./handlers/handle-splash-damage";
 import { handleStatChange } from "./handlers/handle-stat-change";
 import { handleStatus } from "./handlers/handle-status";
 import { handleStealItem } from "./handlers/handle-steal-item";
+import { handleStealStatBoosts } from "./handlers/handle-steal-stat-boosts";
 import { handleSuperFang } from "./handlers/handle-super-fang";
 import { handleSwapItems } from "./handlers/handle-swap-items";
 import { handleTransferStatStages } from "./handlers/handle-transfer-stat-stages";
@@ -155,6 +156,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.Recoil, handleRecoil);
   registry.register(EffectKind.SetWeather, handleSetWeather);
   registry.register(EffectKind.TransferStatStages, handleTransferStatStages);
+  registry.register(EffectKind.StealStatBoosts, handleStealStatBoosts);
   registry.register(EffectKind.PostAura, handlePostAura);
   registry.register(EffectKind.PostSubstitute, handlePostSubstitute);
   registry.register(EffectKind.Disable, handleDisable);

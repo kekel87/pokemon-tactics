@@ -5335,4 +5335,14 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  // Lot 7e : contact.
+  "baneful-bunker": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.BanefulBunker }],
+    effectTier: EffectTier.Reactive,
+  },
+  "spectral-thief": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.StealStatBoosts }, { kind: EffectKind.Damage }],
+  },
 };

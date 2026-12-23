@@ -976,6 +976,8 @@ const es: Translations = {
   "moveTooltip.tag.typeFromUser": "🎭 Toma el primer tipo del usuario",
   "moveTooltip.tag.ionDeluge":
     "🌩️ Los movimientos Normal a 3 casillas pasan a Eléctrico hasta su próximo turno",
+  "moveTooltip.tag.banefulBunker": "☠️ Envenena al contacto",
+  "moveTooltip.tag.stealStatBoosts": "👻 Roba primero las mejoras de características del objetivo",
   "moveTooltip.tag.kingsShield": "👑 Solo detiene ataques · contacto: Ataque -1",
   "moveTooltip.tag.spikyShield": "🌵 Hiere a quien ataca con contacto (1/8 de sus PS)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Cambia la habilidad del objetivo a Simple",
@@ -1128,6 +1130,8 @@ const es: Translations = {
   "battleLog.auraBroken": "¡{breakerName} ha roto el aura {auraLabel} de {casterName}!",
   "battleLog.auraDissipated": "El aura {auraLabel} de {name} se ha disipado",
   "battleLog.auraPosted": "{name} crea {auraLabel} ({durationRounds} turnos)",
+  "battleLog.statBoostsStolen":
+    "¡{casterName} ha robado las mejoras de características de {targetName}!",
   "battleLog.batonPassed": "¡{casterName} le pasa el relevo a {targetName}!",
   "battleLog.battleEnded.draw": "Doble K.O. — ¡empate!",
   "battleLog.battleEnded.winner": "¡{winnerId} gana el combate!",
@@ -1145,6 +1149,7 @@ const es: Translations = {
   "battleLog.defense.crafty_shield": "Truco Defensa",
   "battleLog.defense.detect": "Detección",
   "battleLog.defense.endure": "Aguante",
+  "battleLog.defense.baneful_bunker": "Búnker",
   "battleLog.defense.kings_shield": "Escudo Real",
   "battleLog.defense.metal_burst": "Represión Metal",
   "battleLog.defense.mirror_coat": "Manto Espejo",
