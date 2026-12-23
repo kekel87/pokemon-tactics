@@ -197,6 +197,8 @@ export const EffectKind = {
   MarkDefenseCurl: "mark_defense_curl",
   /** Lilliput (minimize): some moves now crush its user (`usedMinimize`). Goes with the Evasion +2. */
   MarkMinimize: "mark_minimize",
+  /** Ultime Bastion (no-retreat): its user can't do it again (`hasMadeLastStand`). */
+  MarkLastStand: "mark_last_stand",
   /** Allègement (autotomize): lower the user's weight for the rest of the battle. */
   ReduceWeight: "reduce_weight",
   /** Astuce Force (power-trick): swap the user's raw Attack and Defense. */

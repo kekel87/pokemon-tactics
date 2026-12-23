@@ -8,6 +8,8 @@ export interface VolatileStatus {
   /** Trapped only: the trap holds while its source stays within this many tiles, beside it by default. */
   linkRadius?: number;
   damagePerTurn?: number;
+  /** Trapped only: stages lost at the end of each turn, by the hand of its source (Octoprise). */
+  dropsPerTurn?: { stat: StatName; stages: number }[];
   statChangeApplied?: boolean;
   /** Intimidated only: the Attack stages it really moved, given back when the aura lifts. */
   appliedStages?: number;

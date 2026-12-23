@@ -5620,4 +5620,61 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.CureTeamStatus, radius: 2 },
     ],
   },
+  "jaw-lock": {
+    // Croque Fort : deux liens croisés, qui sautent ensemble dès qu'ils ne sont plus côte à côte.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, positionLinked: true },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        positionLinked: true,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
+  "no-retreat": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      ...[
+        StatName.Attack,
+        StatName.Defense,
+        StatName.SpAttack,
+        StatName.SpDefense,
+        StatName.Speed,
+      ].map((stat) => ({
+        kind: EffectKind.StatChange,
+        stat,
+        stages: 1,
+        target: EffectTarget.Self,
+      })),
+      { kind: EffectKind.MarkLastStand },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        turns: -1,
+        target: EffectTarget.Self,
+      },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  octolock: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        positionLinked: true,
+        dropsPerTurn: [
+          { stat: StatName.Defense, stages: -1 },
+          { stat: StatName.SpDefense, stages: -1 },
+        ],
+      },
+    ],
+    effectTier: EffectTier.MajorStatus,
+  },
 };

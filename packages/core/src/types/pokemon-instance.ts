@@ -246,6 +246,8 @@ export interface PokemonInstance {
   usedDefenseCurl?: boolean;
   /** Set once Lilliput (minimize) is used, until it faints: Plaquage and the like crush it. */
   usedMinimize?: boolean;
+  /** Set once Ultime Bastion (no-retreat) is used, until it faints: it can't be used again. */
+  hasMadeLastStand?: boolean;
   /**
    * Consecutive successful uses of the same move (Métronome objet) — 0..METRONOME_MAX_STEPS.
    * Drives the cumulative damage boost. Reset to 0 when the move changes or the previous use failed.
