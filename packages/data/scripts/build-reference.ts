@@ -21,6 +21,7 @@ import {
 } from "./description-overrides";
 import { fetchChampionsData } from "./fetch-champions";
 import { CACHE_DIR, cachedFetch, cachedFetchText, ensureDir } from "./fetch-utils";
+import { type FormNames, resolveFormNames } from "./form-names";
 import {
   SPANISH_ABILITY_NAMES,
   SPANISH_ITEM_NAMES,
@@ -524,15 +525,38 @@ async function fetchAllPokeApiData(showdown: ShowdownData): Promise<{
 
 // --- Pokemon ---
 
+interface PokemonAbilities {
+  ability1: string;
+  ability2: string | null;
+  hidden: string | null;
+  /** Showdown's `S` slot: an ability of some individuals only (Synergie, Rassemblement). */
+  special?: string;
+}
+
+interface PokemonLearnset {
+  levelUp: Array<{ level: number; move: string }>;
+  tm: string[];
+  tutor: string[];
+}
+
+type PokemonGenderRatio = { male: number; female: number } | "genderless";
+
 interface PokemonForm {
   id: string;
   formName: string;
   formType: "mega" | "regional" | "paradox" | "other";
   types: string[];
   baseStats: Record<string, number>;
-  abilities: { ability1: string; ability2: string | null; hidden: string | null };
+  abilities: PokemonAbilities;
   height: number;
   weight: number;
+  /** Only on a form chosen in the team builder (`form-names.ts`), like the fields below. */
+  names?: FormNames;
+  genderRatio?: PokemonGenderRatio;
+  /** Whole learnset of the form; absent when it learns exactly what its species does. */
+  learnset?: PokemonLearnset;
+  evolvesFrom?: string;
+  evolvesTo?: string[];
 }
 
 export interface PokemonEntry {
@@ -547,19 +571,15 @@ export interface PokemonEntry {
   color: string;
   shape: string | null;
   habitat: string | null;
-  genderRatio: { male: number; female: number } | "genderless";
+  genderRatio: PokemonGenderRatio;
   catchRate: number | null;
   baseFriendship: number | null;
   baseExperience: number | null;
   growthRate: string | null;
   evYields: Record<string, number>;
   baseStats: Record<string, number>;
-  abilities: { ability1: string; ability2: string | null; hidden: string | null };
-  learnset: {
-    levelUp: Array<{ level: number; move: string }>;
-    tm: string[];
-    tutor: string[];
-  };
+  abilities: PokemonAbilities;
+  learnset: PokemonLearnset;
   evolvesFrom: string | null;
   evolutions: Array<{ toId: string; method: string; condition: string | null }>;
   pokedexEntries: Record<string, { en: string | null; fr: string | null }>;
@@ -622,8 +642,8 @@ function deriveFormType(
 function parseLearnset(
   learnsetData: Record<string, string[]> | undefined,
   rawMoveIdToKebab: ReadonlyMap<string, string>,
-): PokemonEntry["learnset"] {
-  const result: PokemonEntry["learnset"] = { levelUp: [], tm: [], tutor: [] };
+): PokemonLearnset {
+  const result: PokemonLearnset = { levelUp: [], tm: [], tutor: [] };
   if (!learnsetData) {
     return result;
   }
@@ -684,9 +704,47 @@ function parseLearnset(
   return result;
 }
 
+/**
+ * What a form learns: its own list, or its species' list plus the moves the form change teaches
+ * (Showdown source `R`: Necrozma). `undefined` when it adds nothing to its species.
+ */
+function parseFormLearnset(
+  learnsetData: Record<string, string[]> | undefined,
+  speciesLearnset: PokemonLearnset,
+  rawMoveIdToKebab: ReadonlyMap<string, string>,
+): PokemonLearnset | undefined {
+  const own = parseLearnset(learnsetData, rawMoveIdToKebab);
+  if (own.levelUp.length + own.tm.length + own.tutor.length > 0) {
+    return own;
+  }
+  const taughtByFormChange = Object.entries(learnsetData ?? {}).flatMap(([moveId, sources]) =>
+    sources.some((source) => source[1] === "R")
+      ? [rawMoveIdToKebab.get(moveId) ?? toKebabCase(moveId)]
+      : [],
+  );
+  if (taughtByFormChange.length === 0) {
+    return undefined;
+  }
+  return { ...speciesLearnset, tutor: [...speciesLearnset.tutor, ...taughtByFormChange].sort() };
+}
+
+function parseGenderRatio(entry: Record<string, unknown>): PokemonGenderRatio {
+  const ratio = entry.genderRatio as { M: number; F: number } | undefined;
+  switch (entry.gender) {
+    case "N":
+      return "genderless";
+    case "F":
+      return { male: 0, female: 100 };
+    case "M":
+      return { male: 100, female: 0 };
+    default:
+      return ratio ? { male: ratio.M * 100, female: ratio.F * 100 } : { male: 50, female: 50 };
+  }
+}
+
 function transformShowdownAbilities(
   abilities: Record<string, string> | undefined,
-): PokemonEntry["abilities"] {
+): PokemonAbilities {
   if (!abilities) {
     return { ability1: "unknown", ability2: null, hidden: null };
   }
@@ -694,6 +752,7 @@ function transformShowdownAbilities(
     ability1: toKebabCase(abilities["0"] ?? "unknown"),
     ability2: abilities["1"] ? toKebabCase(abilities["1"]) : null,
     hidden: abilities.H ? toKebabCase(abilities.H) : null,
+    ...(abilities.S ? { special: toKebabCase(abilities.S) } : {}),
   };
 }
 
@@ -750,29 +809,16 @@ function transformPokemon(
 
     const speciesNames =
       (speciesData?.names as Array<{ language: { name: string }; name: string }> | undefined) ?? [];
-    const frName = extractName(speciesNames, "fr");
-    const esName = extractName(speciesNames, "es");
+    const names: PokemonEntry["names"] = {
+      en: enName,
+      fr: extractName(speciesNames, "fr") ?? enName,
+      es: extractName(speciesNames, "es") ?? enName,
+    };
 
     // Genus
     const genera = speciesData?.genera as
       | Array<{ language: { name: string }; genus: string }>
       | undefined;
-
-    // Gender ratio
-    const genderRatioRaw = sdEntry.genderRatio as { M: number; F: number } | undefined;
-    const genderField = sdEntry.gender as string | undefined;
-    let genderRatio: PokemonEntry["genderRatio"];
-    if (genderField === "N") {
-      genderRatio = "genderless";
-    } else if (genderField === "F") {
-      genderRatio = { male: 0, female: 100 };
-    } else if (genderField === "M") {
-      genderRatio = { male: 100, female: 0 };
-    } else if (genderRatioRaw) {
-      genderRatio = { male: genderRatioRaw.M * 100, female: genderRatioRaw.F * 100 };
-    } else {
-      genderRatio = { male: 50, female: 50 };
-    }
 
     // EV yields from PokeAPI
     const evYields: Record<string, number> = {};
@@ -869,7 +915,7 @@ function transformPokemon(
     // Forms (excluding Gmax, Totem, Z-forms)
     const forms: PokemonForm[] = [];
     const formEntries = formsByBase.get(showdownKey) ?? [];
-    for (const [, formEntry] of formEntries) {
+    for (const [formKey, formEntry] of formEntries) {
       const forme = formEntry.forme as string;
       if (!forme) {
         continue;
@@ -897,7 +943,7 @@ function transformPokemon(
         formEntry.abilities as Record<string, string>,
       );
 
-      forms.push({
+      const form: PokemonForm = {
         id: formId,
         formName: forme,
         formType: deriveFormType(forme, formEntry),
@@ -906,7 +952,27 @@ function transformPokemon(
         abilities: formAbilities,
         height: formEntry.heightm as number,
         weight: formEntry.weightkg as number,
-      });
+      };
+      const formNames = resolveFormNames(formId, forme, names);
+      if (formNames) {
+        const formLearnset = parseFormLearnset(
+          showdown.learnsets[formKey]?.learnset,
+          learnset,
+          rawMoveIdToKebab,
+        );
+        form.names = formNames;
+        form.genderRatio = parseGenderRatio(formEntry);
+        if (formLearnset) {
+          form.learnset = formLearnset;
+        }
+        if (formEntry.prevo) {
+          form.evolvesFrom = toKebabCase(formEntry.prevo as string);
+        }
+        if (formEntry.evos) {
+          form.evolvesTo = (formEntry.evos as string[]).map(toKebabCase);
+        }
+      }
+      forms.push(form);
     }
 
     // Species metadata from PokeAPI
@@ -920,7 +986,7 @@ function transformPokemon(
       dexNumber: dexNum,
       id: toKebabCase(enName),
       generation: deriveGeneration(dexNum),
-      names: { en: enName, fr: frName ?? enName, es: esName ?? enName },
+      names,
       genus: {
         en: genera ? extractEnGenus(genera) : null,
         fr: genera ? extractFrGenus(genera) : null,
@@ -931,7 +997,7 @@ function transformPokemon(
       color: ((sdEntry.color as string) ?? "").toLowerCase(),
       shape,
       habitat,
-      genderRatio,
+      genderRatio: parseGenderRatio(sdEntry),
       catchRate: (speciesData?.capture_rate as number) ?? null,
       baseFriendship: (speciesData?.base_happiness as number) ?? null,
       baseExperience: (pokemonData?.base_experience as number) ?? null,
@@ -1569,14 +1635,24 @@ function generatePokemonIndexes(pokemon: PokemonEntry[]): Record<string, Index |
     }
 
     // by-ability (base + forms)
-    const abilities = [pkmn.abilities.ability1, pkmn.abilities.ability2, pkmn.abilities.hidden];
+    const abilities = [
+      pkmn.abilities.ability1,
+      pkmn.abilities.ability2,
+      pkmn.abilities.hidden,
+      pkmn.abilities.special,
+    ];
     for (const ability of abilities) {
       if (ability) {
         addToIndex(byAbility, ability, pkmn.id);
       }
     }
     for (const form of pkmn.forms) {
-      const fAbilities = [form.abilities.ability1, form.abilities.ability2, form.abilities.hidden];
+      const fAbilities = [
+        form.abilities.ability1,
+        form.abilities.ability2,
+        form.abilities.hidden,
+        form.abilities.special,
+      ];
       for (const ability of fAbilities) {
         if (ability) {
           addToIndex(byAbility, ability, form.id);
@@ -1584,14 +1660,14 @@ function generatePokemonIndexes(pokemon: PokemonEntry[]): Record<string, Index |
       }
     }
 
-    // by-move (learnset inversé)
-    const allMoves = [
-      ...pkmn.learnset.levelUp.map((e) => e.move),
-      ...pkmn.learnset.tm,
-      ...pkmn.learnset.tutor,
-    ];
-    for (const move of allMoves) {
-      addToIndex(byMove, move, pkmn.id);
+    // by-move (learnset inversé ; une forme n'y figure que si elle a sa propre liste)
+    for (const { id, learnset } of [pkmn, ...pkmn.forms]) {
+      const moves = learnset
+        ? [...learnset.levelUp.map((entry) => entry.move), ...learnset.tm, ...learnset.tutor]
+        : [];
+      for (const move of moves) {
+        addToIndex(byMove, move, id);
+      }
     }
 
     // by-generation
@@ -1728,7 +1804,14 @@ export function applyChampionsOverrides(
   const moveById = new Map(moves.map((m) => [toShowdownId(m.id), m]));
   const abilityById = new Map(abilities.map((a) => [toShowdownId(a.id), a]));
   const itemById = new Map(items.map((i) => [toShowdownId(i.id), i]));
-  const pokemonById = new Map(pokemonEntries.map((p) => [toShowdownId(p.id), p]));
+  // A form is only listed when it is written complete (`names`): the others borrow their species'.
+  const learnersById = new Map<string, { learnset?: PokemonLearnset }>();
+  for (const pokemon of pokemonEntries) {
+    learnersById.set(toShowdownId(pokemon.id), pokemon);
+    for (const form of pokemon.forms.filter((candidate) => candidate.names)) {
+      learnersById.set(toShowdownId(form.id), form);
+    }
+  }
 
   // Moves
   for (const [id, override] of Object.entries(overrides.moves)) {
@@ -1768,7 +1851,7 @@ export function applyChampionsOverrides(
 
   // Learnsets — remplacement total pour les Pokemon présents dans l'override
   for (const [id, override] of Object.entries(overrides.learnsets)) {
-    const entry = pokemonById.get(id);
+    const entry = learnersById.get(id);
     if (entry === undefined) {
       summary.skippedUnknownIds.push(`learnset:${id}`);
       continue;
@@ -1886,7 +1969,7 @@ function applyItemOverride(
  * { levelUp, tm, tutor }.
  */
 function applyLearnsetOverride(
-  entry: PokemonEntry,
+  entry: { learnset?: PokemonLearnset },
   override: ChampionsOverride["learnsets"][string],
   rawMoveIdToKebab: ReadonlyMap<string, string>,
 ): void {
@@ -1972,7 +2055,11 @@ export function buildI18nMaps(
   const movesEn = sortedNameMap(moveEntries.map((move) => [move.id, move.names.en]));
   const movesEs = sortedNameMap(moveEntries.map((move) => [move.id, move.names.es]));
 
-  const referenceNamesById = new Map(pokemonEntries.map((pokemon) => [pokemon.id, pokemon.names]));
+  const referenceNamesById = new Map(
+    pokemonEntries.flatMap((pokemon) =>
+      [pokemon, ...pokemon.forms].map((entry) => [entry.id, entry.names] as const),
+    ),
+  );
   const frPairs: [string, string][] = [];
   const enPairs: [string, string][] = [];
   const esPairs: [string, string][] = [];
