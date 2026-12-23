@@ -29,6 +29,7 @@ function statDrop(
     target,
     targetTypes: context.targetTypesMap.get(target.id) ?? [],
     source: context.attacker,
+    sourceTypes: context.attackerTypes,
     stat: effect.stat,
     stages,
   };

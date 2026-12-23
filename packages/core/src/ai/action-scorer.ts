@@ -28,6 +28,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
+import { isRest } from "../battle/sleep-eligibility";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import { hasSubstitute, shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
@@ -64,7 +65,7 @@ import { manhattanDistance } from "../utils/manhattan-distance";
 import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from "./above-passing";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
 import { exchangeBetween } from "./exchange";
-import { asKnown, knownAbilityId, knownHeldItemId } from "./hidden-info";
+import { asKnown, knownAbilityId, knownHeldItemId, withFoesAsKnown } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
 import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
@@ -2063,6 +2064,10 @@ function scoreSelfMove(
       effect.kind === EffectKind.HealSelf,
   );
   if (healSelf !== undefined) {
+    // Repos fails, healing included, when the user can't fall asleep.
+    if (isRest(move) && engine.outcomeOf(currentPokemon, currentPokemon, move, () => 0).hasFailed) {
+      return -1;
+    }
     const missing = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
     return missing <= 0.1 ? 0 : Math.min(missing, healSelf.percent) * weights.killPotential * 0.9;
   }
@@ -2464,8 +2469,11 @@ function effectOdds(
   capabilities: AiProfile["capabilities"],
 ): number {
   const known = asKnown(target, capabilities);
-  const effects = move.effects.filter(
-    (effect) => isWanted(effect) && canTakeHold(effect, caster, known, move, engine, capabilities),
+  const effects = withFoesAsKnown(caster, engine, capabilities, () =>
+    move.effects.filter(
+      (effect) =>
+        isWanted(effect) && canTakeHold(effect, caster, known, move, engine, capabilities),
+    ),
   );
   if (!capabilities.readsDamage) {
     return effects.length > 0 ? 1 : 0;
@@ -3062,7 +3070,12 @@ function isStatusBlocked(
   capabilities: AiProfile["capabilities"],
 ): boolean {
   const known = asKnown(target, capabilities);
-  return !engine.canReceiveStatus(caster, known, move, status, capabilities.readsDamage);
+  return withFoesAsKnown(
+    caster,
+    engine,
+    capabilities,
+    () => !engine.canReceiveStatus(caster, known, move, status, capabilities.readsDamage),
+  );
 }
 
 /**

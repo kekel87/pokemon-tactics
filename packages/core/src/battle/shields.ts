@@ -105,6 +105,7 @@ function lowerAttackerStat(
     target: attacker,
     targetTypes: context.attackerTypes,
     source: defender,
+    sourceTypes: context.targetTypesMap.get(defender.id) ?? [],
     stat,
     stages,
   };

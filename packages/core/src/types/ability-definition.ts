@@ -66,6 +66,14 @@ export interface AfterDamageDealtContext {
   itemRegistry?: HeldItemHandlerRegistry;
 }
 
+export interface AfterAttackContext {
+  self: PokemonInstance;
+  /** The mons the attack reached themselves (no Clone in between), fastest first. */
+  struck: readonly PokemonInstance[];
+  /** The holder had an item in hand when it attacked, even spent since (Joyau, Dégommage). */
+  heldItemAtStart: boolean;
+}
+
 export interface AfterStatusContext {
   self: PokemonInstance;
   source: PokemonInstance | null;
@@ -129,6 +137,8 @@ export interface StatChangeBlockContext {
   stat: StatName;
   stages: number;
   source: PokemonInstance | null;
+  /** Lowers the source's stat in place of the holder's (Armure Miroir); absent on a drop sent back. */
+  bounceBack?: () => BattleEvent[];
 }
 
 export interface AbilityStatLoweredContext {
@@ -319,6 +329,8 @@ export interface AbilityHandler {
   onDamageModify?: (context: DamageModifyContext) => number;
   onAfterDamageReceived?: (context: AfterDamageContext) => BattleEvent[];
   onAfterDamageDealt?: (context: AfterDamageDealtContext) => BattleEvent[];
+  /** Once per attack, when the move and all it set off are over (Magicien). */
+  onAfterAttack?: (context: AfterAttackContext) => BattleEvent[];
   onAfterStatusReceived?: (context: AfterStatusContext) => BattleEvent[];
   onStatusBlocked?: (context: StatusBlockContext) => BlockResult;
   onStatusDurationModify?: (context: StatusDurationContext) => DurationModifyResult;

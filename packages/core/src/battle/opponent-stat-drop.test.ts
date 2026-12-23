@@ -27,6 +27,7 @@ function dropOn(attackStage: number) {
       target,
       targetTypes: [],
       source,
+      sourceTypes: [],
       stat: StatName.Attack,
       stages: -1,
     }),
