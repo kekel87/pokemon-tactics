@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { buildRandomBattle, isCallMove, pickRandomPlay } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
@@ -135,6 +136,7 @@ describe("random battles", () => {
       vi.spyOn(Math, "random").mockImplementation(random);
 
       const fainted = new Set<string>();
+      let beforeStep = visibleState(state);
       for (let played = 0; played < MAX_ACTIONS; played++) {
         const active = state.pokemon.get(state.activePokemonId);
         if (!active) {
@@ -150,7 +152,15 @@ describe("random battles", () => {
         const context = `action ${played}: ${JSON.stringify(action)}`;
         expect(result.error, context).toBeUndefined();
         expect(anomalies(state, result.events, fainted), context).toEqual([]);
-        expect(silentChanges(before, state, result.events), context).toEqual([]);
+        if (action.kind === ActionKind.UndoMove) {
+          // Its one event stands for the whole board: everybody gets back what the step cost them.
+          expect(visibleState(state), context).toEqual(beforeStep);
+        } else {
+          expect(silentChanges(before, state, result.events), context).toEqual([]);
+        }
+        if (action.kind === ActionKind.Move) {
+          beforeStep = before;
+        }
         if (result.events.some((event) => event.type === BattleEventType.BattleEnded)) {
           return;
         }
