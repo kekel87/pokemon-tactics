@@ -957,6 +957,9 @@ const fr: Translations = {
     "🧬 Neutralise le talent de qui a agi depuis votre dernière action",
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
+  "moveTooltip.tag.wearingTrap": "🐙 Cloue la cible : Défense et Déf. Spé. -1 à chaque fin de tour",
+  "moveTooltip.tag.mutualTrap": "⛓ Cloue la cible et le lanceur tant qu'ils sont côte à côte",
+  "moveTooltip.tag.lastStand": "🛡️ Une seule fois : le lanceur ne peut plus se déplacer",
   "moveTooltip.tag.secondType": "➕ Compte aussi comme type {type}",
   "moveTooltip.tag.electrify":
     "⚡ Les capacités de la cible deviennent Électrik jusqu'à la fin de son prochain tour",

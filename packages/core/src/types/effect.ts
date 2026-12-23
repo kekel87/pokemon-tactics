@@ -35,7 +35,12 @@ export type Effect =
       positionLinked?: boolean;
       /** The position-linked trap holds as long as the caster stays within this many tiles, not just beside. */
       linkRadius?: number;
-      /** Lasts exactly this many ends of the target's turns, instead of the status' own duration. */
+      /** Trapped only: what the trap takes from its target at the end of each of its turns (Octoprise). */
+      dropsPerTurn?: { stat: StatName; stages: number }[];
+      /**
+       * Lasts exactly this many ends of the target's turns, instead of the status' own duration.
+       * -1: until it faints (Ultime Bastion).
+       */
       turns?: number;
       target?: typeof EffectTarget.Self;
       /** Only apply this effect when the predicate holds (alluring-voice, burning-jealousy). */
@@ -251,4 +256,5 @@ export type Effect =
   | { kind: typeof EffectKind.ActLast }
   | { kind: typeof EffectKind.GiveSubstitute }
   | { kind: typeof EffectKind.MarkDefenseCurl }
-  | { kind: typeof EffectKind.MarkMinimize };
+  | { kind: typeof EffectKind.MarkMinimize }
+  | { kind: typeof EffectKind.MarkLastStand };

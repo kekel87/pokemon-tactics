@@ -953,6 +953,10 @@ const en: Translations = {
     "🧬 Suppresses the Ability of whoever acted since your last action",
   "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
+  "moveTooltip.tag.wearingTrap":
+    "🐙 Roots the target: Defense and Sp. Def -1 at the end of each turn",
+  "moveTooltip.tag.mutualTrap": "⛓ Roots the target and the user while side by side",
+  "moveTooltip.tag.lastStand": "🛡️ Once only: the user can no longer move",
   "moveTooltip.tag.secondType": "➕ Also counts as {type} type",
   "moveTooltip.tag.electrify": "⚡ The target's moves turn Electric until the end of its next turn",
   "moveTooltip.tag.addType": "➕ Adds the {type} type to the target",
