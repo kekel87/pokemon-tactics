@@ -11,6 +11,7 @@ export { MockBattle } from "./mock-battle";
 export { MockMap } from "./mock-map";
 export { MockMove } from "./mock-move";
 export { MockPokemon, ZERO_STAT_STAGES } from "./mock-pokemon";
+export { MockTeam } from "./mock-team";
 export { MockTeamSelection } from "./mock-team-selection";
 export { MockValidation } from "./mock-validation";
 export { MockWorldMap } from "./mock-world-map";
