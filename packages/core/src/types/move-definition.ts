@@ -108,6 +108,8 @@ export interface MoveDefinition {
   targetsAlly?: boolean;
   /** Single-target move that may target an ally or the caster itself, within range (wish). */
   targetsAllyOrSelf?: boolean;
+  /** Only aims at the tile of a fainted ally (Second Souffle). */
+  targetsFaintedAlly?: boolean;
   /** Recompute base power at hit time from battle state (facade, hex, electro-ball, ...). */
   dynamicPower?: DynamicPowerSpec;
   /** Normalise (normalize): scales the power `dynamicPower` resolves to. */

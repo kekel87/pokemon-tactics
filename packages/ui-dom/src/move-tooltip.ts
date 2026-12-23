@@ -342,6 +342,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.perHitAccuracy === true) {
     keys.push("moveTooltip.tag.eachHitCanMiss");
   }
+  if (move.targetsFaintedAlly === true) {
+    keys.push("moveTooltip.tag.revivesAlly");
+  }
   if (
     move.effects.some(
       (effect) => "appliesIf" in effect && effect.appliesIf === ConditionKind.CommanderNearby,

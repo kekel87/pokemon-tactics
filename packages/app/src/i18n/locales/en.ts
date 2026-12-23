@@ -954,6 +954,7 @@ const en: Translations = {
     "🧬 Suppresses the Ability of whoever acted since your last action",
   "moveTooltip.tag.hitsAirborne": "🏹 Reaches airborne Pokémon",
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
+  "moveTooltip.tag.revivesAlly": "✨ Revives a fainted ally with half its HP, once per battle",
   "moveTooltip.tag.orderUp": "🍣 Attack +1 if an ally with Commander is within 2 tiles",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Each hit can miss, which ends the series",
   "moveTooltip.tag.strongInSun": "☀ Boosted by sun instead of weakened",
