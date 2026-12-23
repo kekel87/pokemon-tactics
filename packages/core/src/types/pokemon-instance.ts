@@ -90,8 +90,11 @@ export interface PokemonInstance {
    * Picore/Piqûre/Dégommage). Gates Éructation (belch). Never reset. Survives KO.
    */
   ateBerryThisBattle?: boolean;
-  /** Used its item up since its last turn started: Ramassage can still pick `consumedItemId` up. */
-  hasJustSpentItem?: boolean;
+  /**
+   * Item it used up or threw since its last turn started, which Ramassage can still pick up. Unlike
+   * `consumedItemId`, it covers Dégommage.
+   */
+  justSpentItemId?: HeldItemId;
   /** Ruminant: the berry to eat again as its next turn ends. */
   chewedBerry?: { itemId: string; eatenAtAction: number };
   /**

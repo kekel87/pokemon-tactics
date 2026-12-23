@@ -1966,8 +1966,7 @@ const pickup: AbilityHandler = {
       (mon) =>
         mon.id !== self.id &&
         mon.currentHp > 0 &&
-        mon.hasJustSpentItem === true &&
-        mon.consumedItemId !== undefined &&
+        mon.justSpentItemId !== undefined &&
         chebyshev(mon.position, self.position) <= 1,
     );
     const spender = spenders[Math.floor(random() * spenders.length)];
@@ -3629,8 +3628,6 @@ const seedSower: AbilityHandler = {
   },
 };
 
-// No effect yet (see plan 265, « À valider »): no switch-in on the grid
-// (Supermutation), no Dondozo pairing (Commandant), confusion on poison (Emprise Toxique).
 // Aux Petits Soins (hospitality): on arrival, each teammate nearby gets a quarter of its HP back.
 const hospitality: AbilityHandler = {
   id: "hospitality",
@@ -3643,6 +3640,8 @@ const hospitality: AbilityHandler = {
     }),
   ),
 };
+// No effect yet (see plan 265, « À valider »): no switch-in on the grid (Supermutation), no Dondozo
+// pairing (Commandant).
 const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
 const commander: AbilityHandler = { id: "commander" };
 // Ruminant (cud-chew): marker read by `spent-items`.
