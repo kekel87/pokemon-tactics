@@ -34,7 +34,7 @@ d'arriver » jusqu'au début de son prochain tour.
 | Emprise Toxique | Ses capacités qui empoisonnent rendent aussi confus | Pareil | Statuts donnés par un talent |
 | Propulseur, Nerfs d'Acier | Ignorent les redirections | Ne se tournent pas vers le lanceur de Par Ici ou de Poudre Fureur | Decision-639 |
 | Moteur à Hadrons | Atq. Spé. ×4/3 sous Champ Électrifié | Pareil, si le porteur est dans la zone | Pouls Orichalque |
-| Paléosynthèse, Charge Quantique | Meilleure stat ×1,3, Vitesse ×1,5 | Un pic de Vitesse donne ×1,5 de gain de CT | Vent Arrière |
+| Paléosynthèse, Charge Quantique | Meilleure stat ×1,3, Vitesse ×1,5 | Un pic de Vitesse multiplie la Vitesse par 1,5 avant la courbe de CT | Vent Arrière |
 | Toxitouche | Poison simple, 30 % au contact | Pareil (c'était un poison grave) | |
 | Pose Spore | 11 % sommeil, 10 % paralysie, 9 % poison | Pareil (c'était 10 % chacun) | |
 
@@ -78,6 +78,8 @@ Présents dans la version publiée. Un commit chacun, pour pouvoir en retirer un
 
 - **Taux de critique élevé.** Quinze capacités annonçaient un taux de critique élevé et n'en avaient pas : Tranch'Herbe, Poing Karaté, Tranche, Coup Croix, Pied Brûleur, Pince-Masse, Lame Feuille, Poison Croix, Queue-Poison, Lame de Roc, Tunnelier, Griffe Ombre, Tranch'Air, Coupe Psycho, Tranche-Nuit. Leur chance passe de 1 sur 24 à 1 sur 8. L'infobulle porte une ligne « Taux de critique élevé ».
   Recette : un Pokémon avec Tranche et Charge face à une cible. L'aperçu de Tranche affiche « Crit. 13 % », celui de Charge « Crit. 4 % ».
+- **Vitesse et ordre des tours.** Glissade, Chlorophylle, Baigne Sable et Chasse-Neige (×2 sous leur météo), Pied Véloce (×1,5 avec un statut majeur, paralysie comprise), Début Calme (×0,5 pendant cinq tours) et la paralysie (×0,5) ne changeaient pas l'ordre des tours. Ils changent la Vitesse avant la courbe de CT, comme Délestage. La courbe est douce : Vitesse doublée, 10 à 14 % de tours en plus ; paralysie, 11 à 13 % en moins. Le pic de Vitesse de Paléosynthèse et de Charge Quantique suit la même règle : Flotte-Mèche passe de 50 % à 6 % de tours en plus.
+  Recette : Hastacuda (Glissade) face à un Pokémon de même Vitesse, pluie posée. La frise lui donne plus de tours que sans pluie ; un Ciel Gris sur le terrain annule le gain. Puis Cage Éclair sur la cible : elle recule dans la frise dès que la paralysie est posée.
 
 ## Recette
 

@@ -10,6 +10,7 @@ import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { TerrainType } from "../enums/terrain-type";
+import { Weather } from "../enums/weather";
 import {
   ALLY_TILE,
   CASTER_TILE,
@@ -868,5 +869,27 @@ describe("the AI and Soucigraine", () => {
     const sow = (foe: Partial<PokemonInstance>) => score("worry-seed", FOE_TILE, { foe });
     expect(sow({ abilityId: "marvel-scale" })).toBeGreaterThan(0);
     expect(sow({ abilityId: "marvel-scale", abilityIdOverride: "insomnia" })).toBe(-1);
+  });
+});
+
+describe("the AI and Distorsion", () => {
+  const twist = (board: Board, profile = HARD_PROFILE, weather: Weather = Weather.None) =>
+    score("trick-room", CASTER_TILE, board, profile, (state) => {
+      state.weather = weather;
+      state.weatherTurnsRemaining = 5;
+    });
+
+  it("counts a paralyzed mon among the slow ones", () => {
+    expect(twist({})).toBe(0);
+    expect(twist({ caster: withStatus(StatusType.Paralyzed) })).toBeGreaterThan(0);
+  });
+
+  it("only fears a rain runner it knows about", () => {
+    const foe = { abilityId: "swift-swim" };
+    expect(twist({ foe }, HARD_PROFILE, Weather.Rain)).toBeGreaterThan(0);
+    expect(twist({ foe }, MEDIUM_PROFILE, Weather.Rain)).toBe(0);
+    expect(
+      twist({ foe: { ...foe, revealedAbility: true } }, MEDIUM_PROFILE, Weather.Rain),
+    ).toBeGreaterThan(0);
   });
 });

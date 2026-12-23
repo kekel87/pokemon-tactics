@@ -124,7 +124,8 @@ describe("computeCtGain — table de paliers figée (plan 203, Lot B4)", () => {
 
   it("keeps the roster inside the tabulated domain", () => {
     const fastestBaseSpeed = 200; // Regieleki
-    expect(fastestBaseSpeed * 4).toBeLessThanOrEqual(CT_LOG_DOMAIN_MAX);
+    // Délestage, a talent and Poudre Vite: ×2 each at most.
+    expect(fastestBaseSpeed * 8).toBeLessThanOrEqual(CT_LOG_DOMAIN_MAX);
   });
 
   it("falls back deterministically outside the domain, never back to Math.log", () => {

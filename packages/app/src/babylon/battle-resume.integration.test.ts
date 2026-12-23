@@ -180,8 +180,9 @@ describe("replay fingerprint (plan 250)", () => {
   });
 
   it("differs when the same actions are replayed with another seed", () => {
-    // Given a log that stays replayable under a different seed (status moves and turn ends only)
-    const log = playedLog(INPUTS, 6);
+    // Given a log short enough to stay replayable under a different seed: a paralysis that lands with
+    // only one of the two would change whose turn it is
+    const log = playedLog(INPUTS, 3);
     const otherInputs = { ...INPUTS, seed: INPUTS.seed + 1 };
 
     // When the same actions run on another PRNG sequence
