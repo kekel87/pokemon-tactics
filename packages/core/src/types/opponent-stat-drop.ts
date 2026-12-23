@@ -3,6 +3,7 @@ import type { HeldItemHandlerRegistry } from "../battle/held-item-handler-regist
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
 import type { BattleState } from "./battle-state";
+import type { MoveDefinition } from "./move-definition";
 import type { PokemonInstance } from "./pokemon-instance";
 
 /** A stat drop inflicted on `target` by an opponent (`source`): by a move, or by Intimidation. */
@@ -17,6 +18,8 @@ export interface OpponentStatDrop {
   sourceTypes: readonly PokemonType[];
   stat: StatName;
   stages: number;
+  /** The move behind the drop, when there is one: Force Fongique only acts through it. */
+  move?: MoveDefinition;
   /** Sent back by Armure Miroir: another one does not return it a second time. */
   isBounced?: boolean;
 }

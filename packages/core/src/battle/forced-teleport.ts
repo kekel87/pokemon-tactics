@@ -2,6 +2,7 @@ import { BattleEventType } from "../enums/battle-event-type";
 import type { PokemonType } from "../enums/pokemon-type";
 import { isTerrainPassable } from "../enums/terrain-type";
 import type { Grid } from "../grid/Grid";
+import { Arrival } from "../types/arrival";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -138,6 +139,7 @@ export function ejectToSpawn(
   grid.setOccupant(destination, teleportee.id);
   teleportee.position = { ...destination };
   teleportee.movedThisTurn = true;
+  teleportee.arrival = Arrival.Fresh;
 
   return {
     type: BattleEventType.Teleported,

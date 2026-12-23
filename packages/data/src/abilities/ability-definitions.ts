@@ -2964,15 +2964,21 @@ const soulHeart: AbilityHandler = { id: "soul-heart" };
 const disguise: AbilityHandler = { id: "disguise" };
 
 // No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), switching out
-// (Escampette, Repli Tactique, Filature), copying (Danseuse, Receveur), priority (Corps Coloré).
+// (Escampette, Repli Tactique), copying (Danseuse, Receveur).
 const schooling: AbilityHandler = { id: "schooling" };
 const rksSystem: AbilityHandler = { id: "rks-system" };
 const wimpOut: AbilityHandler = { id: "wimp-out" };
 const emergencyExit: AbilityHandler = { id: "emergency-exit" };
-const stakeout: AbilityHandler = { id: "stakeout" };
+// Filature (stakeout): twice the damage on a foe that has just come back or withdrawn.
+const stakeout: AbilityHandler = {
+  id: "stakeout",
+  onDamageModify: (context) =>
+    context.isAttacker && context.opponent.arrival !== undefined ? 2 : 1,
+};
 const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
-const dazzling: AbilityHandler = { id: "dazzling" };
+// Corps Coloré: foes' dashes, the priority moves of the grid, have no effect on its side.
+const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromDashes: true };
 
 // ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
 
@@ -2998,8 +3004,8 @@ const triage: AbilityHandler = {
   moveCtMultiplierFor: (_holder, move) => (move.flags?.heal === true ? TRIAGE_CT_MULTIPLIER : 1),
 };
 
-// Prestance Royale (queenly-majesty): no priority on the grid, no effect yet (like Corps Coloré).
-const queenlyMajesty: AbilityHandler = { id: "queenly-majesty" };
+// Prestance Royale (queenly-majesty): same effect as Corps Coloré.
+const queenlyMajesty: AbilityHandler = { id: "queenly-majesty", guardsSideFromDashes: true };
 
 // ===== Plan 264: Gen 8 base abilities (lot B) =====
 
@@ -3548,13 +3554,18 @@ const seedSower: AbilityHandler = {
 
 // No effect yet (see plan 265, « À valider »): no switch-in on the grid (Aux Petits Soins,
 // Supermutation), no Dondozo pairing (Commandant), berries (Ruminant), copying (Opportuniste),
-// status move priority (Force Fongique), confusion on poison (Emprise Toxique).
+// confusion on poison (Emprise Toxique).
 const hospitality: AbilityHandler = { id: "hospitality" };
 const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
 const commander: AbilityHandler = { id: "commander" };
 const cudChew: AbilityHandler = { id: "cud-chew" };
 const opportunist: AbilityHandler = { id: "opportunist" };
-const myceliumMight: AbilityHandler = { id: "mycelium-might" };
+// Force Fongique (mycelium-might): status moves cost 25% more CT, like Frein, and see through the
+// abilities of their targets (`ignoresBreakableAbilities`).
+const myceliumMight: AbilityHandler = {
+  id: "mycelium-might",
+  statusMoveCtMultiplier: STALL_CT_MULTIPLIER,
+};
 const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
 
 // ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
@@ -3585,9 +3596,10 @@ const rockyPayload: AbilityHandler = {
 // Général Suprême (supreme-overlord): marker read by `supreme-overlord` in the core.
 const supremeOverlord: AbilityHandler = { id: "supreme-overlord" };
 
-// No effect yet (see plan 265, « À valider »): no priority on the grid (Armure Caudale), and stat
-// stages are all zero when the battle starts (Collab).
-const armorTail: AbilityHandler = { id: "armor-tail" };
+// Armure Caudale (armor-tail): same effect as Corps Coloré.
+const armorTail: AbilityHandler = { id: "armor-tail", guardsSideFromDashes: true };
+
+// No effect yet (see plan 265, « À valider »): stat stages are all zero when the battle starts (Collab).
 const costar: AbilityHandler = { id: "costar" };
 
 // Peau Électrique (galvanize): Normal moves turn Electric with ×1.2 power, like Peau Féérique.

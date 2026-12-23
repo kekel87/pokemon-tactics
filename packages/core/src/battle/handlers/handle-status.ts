@@ -122,6 +122,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       context.abilityRegistry,
       target,
       context.attacker,
+      context.move,
     );
 
     if (status === StatusTypeEnum.Seeded) {
@@ -205,7 +206,13 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
     }
 
     // Gluco-Voile / Aroma-Voile: a veil holder within r2 keeps the status off its side.
-    const veilBlock = statusVeilBlock(context.state, target, status, context.attacker);
+    const veilBlock = statusVeilBlock(
+      context.state,
+      target,
+      status,
+      context.attacker,
+      context.move,
+    );
     if (veilBlock !== undefined) {
       events.push(...veilBlock);
       continue;

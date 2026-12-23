@@ -26,7 +26,12 @@ export function handlePhaze(context: EffectContext): BattleEvent[] {
     if (target.currentHp <= 0 || target.playerId === context.attacker.playerId) {
       continue;
     }
-    const resisted = resistsForcedDisplacement(context.abilityRegistry, target, context.attacker);
+    const resisted = resistsForcedDisplacement(
+      context.abilityRegistry,
+      target,
+      context.attacker,
+      context.move,
+    );
     if (resisted !== null) {
       events.push(resisted);
       continue;

@@ -1,3 +1,4 @@
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
@@ -12,11 +13,12 @@ export function abilityScaledStages(
   pokemon: PokemonInstance,
   source: PokemonInstance,
   stages: number,
+  move?: MoveDefinition,
 ): number {
   const ability =
     pokemon.id === source.id
       ? registry?.getForPokemon(pokemon)
-      : resolveDefensiveAbility(registry, pokemon, source);
+      : resolveDefensiveAbility(registry, pokemon, source, move);
   const scaled = ability?.doublesStatChanges === true ? stages * 2 : stages;
   return ability?.invertsStatChanges === true ? -scaled : scaled;
 }

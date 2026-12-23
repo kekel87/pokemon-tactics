@@ -23,6 +23,7 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
     drop.abilityRegistry,
     drop.target,
     drop.source,
+    drop.move,
   )?.onStatChangeBlocked?.({
     self: drop.target,
     stat: drop.stat,
@@ -36,7 +37,7 @@ export function resolveOpponentStatDropBlock(drop: OpponentStatDrop): BlockResul
 
   // Flora-Voile (flower-veil): a holder within r2 shields the Grass-type Pokémon of its side.
   if (drop.targetTypes.includes(PokemonType.Grass)) {
-    const veil = veilHolderCovering(drop.state, drop.target, "flower-veil", drop.source);
+    const veil = veilHolderCovering(drop.state, drop.target, "flower-veil", drop.source, drop.move);
     if (veil !== undefined) {
       return {
         blocked: true,
@@ -125,7 +126,13 @@ export function applyOpponentStatDrop(drop: OpponentStatDrop): {
   /** The target's own stat boosts woken by the drop (Acharné / Battant), for an aura to undo. */
   retaliation: { stat: StatName; stages: number }[];
 } {
-  const stages = abilityScaledStages(drop.abilityRegistry, drop.target, drop.source, drop.stages);
+  const stages = abilityScaledStages(
+    drop.abilityRegistry,
+    drop.target,
+    drop.source,
+    drop.stages,
+    drop.move,
+  );
   const block =
     stages < 0 ? resolveOpponentStatDropBlock({ ...drop, stages }) : { blocked: false, events: [] };
   if (block.blocked) {
