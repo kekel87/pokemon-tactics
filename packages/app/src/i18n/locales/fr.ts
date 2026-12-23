@@ -996,6 +996,8 @@ const fr: Translations = {
   "teamBuilder.editTitle": "Constructeur d'équipe",
   "teamBuilder.teamName": "Nom de l'équipe",
   "teamBuilder.slotCount": "{count}/6 Pokémon",
+  "teamBuilder.duplicateFamily":
+    "{first} et {second} sont de la même famille : une seule place par famille dans une équipe, évolutions et formes comprises.",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Tout vider",
   "teamBuilder.clearAllConfirmTitle": "Vider l'équipe",
@@ -1044,6 +1046,9 @@ const fr: Translations = {
   "teamBuilder.picker.itemOther": "Autres",
   "teamBuilder.picker.notImplemented": "Non implémenté",
   "teamBuilder.picker.reset": "Reset",
+  "teamBuilder.picker.taken": "Déjà pris",
+  "teamBuilder.picker.takenReason":
+    "En gris : famille déjà dans l'équipe, évolutions et formes comprises.",
   "teamBuilder.showdownImport": "Importer",
   "teamBuilder.showdownExport": "Exporter",
   "teamBuilder.showdownImportButton": "Analyser et charger",

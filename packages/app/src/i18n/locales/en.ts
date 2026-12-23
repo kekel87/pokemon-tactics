@@ -990,6 +990,8 @@ const en: Translations = {
   "teamBuilder.editTitle": "Team Builder",
   "teamBuilder.teamName": "Team name",
   "teamBuilder.slotCount": "{count}/6 Pokémon",
+  "teamBuilder.duplicateFamily":
+    "{first} and {second} are from the same family: one spot per family on a team, evolutions and forms included.",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Clear All",
   "teamBuilder.clearAllConfirmTitle": "Clear team",
@@ -1038,6 +1040,9 @@ const en: Translations = {
   "teamBuilder.picker.itemOther": "Other",
   "teamBuilder.picker.notImplemented": "Not implemented",
   "teamBuilder.picker.reset": "Reset",
+  "teamBuilder.picker.taken": "Taken",
+  "teamBuilder.picker.takenReason":
+    "Greyed out: this family is already on the team, evolutions and forms included.",
   "teamBuilder.showdownImport": "Import",
   "teamBuilder.showdownExport": "Export",
   "teamBuilder.showdownImportButton": "Parse and load",

@@ -984,6 +984,7 @@ export interface Translations {
   "teamBuilder.editTitle": string;
   "teamBuilder.teamName": string;
   "teamBuilder.slotCount": string;
+  "teamBuilder.duplicateFamily": string;
   "teamBuilder.showdown": string;
   "teamBuilder.clearAll": string;
   "teamBuilder.clearAllConfirmTitle": string;
@@ -1032,6 +1033,8 @@ export interface Translations {
   "teamBuilder.picker.itemOther": string;
   "teamBuilder.picker.notImplemented": string;
   "teamBuilder.picker.reset": string;
+  "teamBuilder.picker.taken": string;
+  "teamBuilder.picker.takenReason": string;
   "teamBuilder.showdownImport": string;
   "teamBuilder.showdownExport": string;
   "teamBuilder.showdownImportButton": string;
