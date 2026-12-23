@@ -5,6 +5,7 @@ import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { moveEffectiveness } from "../move-effectiveness";
 import { storeDamage } from "../stored-damage";
+import { strikeSubstituteInstead } from "../strike-substitute";
 
 /** What Tout ou Rien takes off its target, 0 against an immune one. */
 export function finalGambitDamage(caster: PokemonInstance, effectiveness: number): number {
@@ -45,13 +46,18 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     ];
   }
 
+  const damage = finalGambitDamage(caster, effectiveness);
+  const cloneEvents = strikeSubstituteInstead(context, target, damage, effectiveness);
+  if (cloneEvents !== null) {
+    return cloneEvents;
+  }
+
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
     return shellEvents;
   }
 
-  const damage = finalGambitDamage(caster, effectiveness);
   const applied = Math.min(damage, target.currentHp);
   target.currentHp -= applied;
   storeDamage(target, caster.id, applied);

@@ -40,7 +40,8 @@ import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
 import { shieldContactCost, shieldOf } from "../shields";
 import { storeDamage } from "../stored-damage";
-import { applySubstituteAbsorption, shouldSubstituteBlock } from "../substitute-system";
+import { strikeSubstitute } from "../strike-substitute";
+import { shouldSubstituteBlock } from "../substitute-system";
 
 function rollMultiHitCount(min: number, max: number, random: RandomFn): number {
   const roll = random();
@@ -129,7 +130,7 @@ function dealSingleHit(
   target: PokemonInstance,
   { striker, damageContext, wideGuard }: Strike,
   defenderTypes: PokemonType[],
-  moveDamageAccumulator: { total: number },
+  moveDamageAccumulator: { total: number; hasLanded: boolean },
   hitPowerOverride?: number,
 ): BattleEvent[] {
   const events: BattleEvent[] = [];
@@ -269,35 +270,13 @@ function dealSingleHit(
   }
 
   if (subBlocks) {
-    const { absorbed, broken } = applySubstituteAbsorption(target, actualDamage);
-    context.shared.lastDamageDealt += absorbed;
-
-    events.push({
-      type: BattleEventType.DamageDealt,
-      targetId: target.id,
-      amount: absorbed,
+    const { absorbed, events: cloneEvents } = strikeSubstitute(
+      context,
+      target,
+      actualDamage,
       effectiveness,
-      absorbedBySubstitute: absorbed,
-    });
-
-    if (absorbed > 0) {
-      events.push({
-        type: BattleEventType.SubstituteDamaged,
-        pokemonId: target.id,
-        damage: absorbed,
-        remaining: target.substituteHp ?? 0,
-      });
-    }
-
-    if (broken) {
-      events.push({
-        type: BattleEventType.SubstituteBroken,
-        pokemonId: target.id,
-        breakerId: context.attacker.id,
-        breakerMoveId: context.move.id,
-      });
-    }
-
+    );
+    events.push(...cloneEvents);
     events.push(...drainFromHit(context, target, absorbed));
     return events;
   }
@@ -473,7 +452,9 @@ function dealSingleHit(
   }
 
   if (defenseResult.reflectDamage > 0 && target.currentHp > 0 && context.attacker.currentHp > 0) {
-    const reflectedDamage = Math.min(defenseResult.reflectDamage, context.attacker.currentHp);
+    // Riposte and the like count what the blow dealt: nothing on a shell, so their minimum of 1 HP.
+    const reflectDamage = shell === null ? defenseResult.reflectDamage : 1;
+    const reflectedDamage = Math.min(reflectDamage, context.attacker.currentHp);
     context.attacker.currentHp = Math.max(0, context.attacker.currentHp - reflectedDamage);
 
     events.push({
@@ -634,8 +615,10 @@ function dealSingleHit(
   }
 
   // Accumulate this hit's damage; the attacker's post-move item hook fires once in handleDamage.
-  if (actualDamage > 0) {
-    moveDamageAccumulator.total += actualDamage;
+  if (hasLanded) {
+    moveDamageAccumulator.hasLanded = true;
+    // What a broken shell costs is not damage dealt.
+    moveDamageAccumulator.total += shell === null ? actualDamage : 0;
   }
 
   return events;
@@ -658,7 +641,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       true;
   const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, skillLink);
   const isMultiHit = hitCount > 1;
-  const moveDamageAccumulator = { total: 0 };
+  const moveDamageAccumulator = { total: 0, hasLanded: false };
   const strikes = prepareStrikes(context);
 
   for (const target of context.targets) {
@@ -741,7 +724,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const attackerItem = isHeldItemSuppressed(context.state, context.attacker)
     ? undefined
     : context.itemRegistry?.getForPokemon(context.attacker);
-  if (moveDamageAccumulator.total > 0 && attackerItem?.onAfterMoveDamageDealt) {
+  if (moveDamageAccumulator.hasLanded && attackerItem?.onAfterMoveDamageDealt) {
     events.push(
       ...attackerItem.onAfterMoveDamageDealt({
         attacker: context.attacker,

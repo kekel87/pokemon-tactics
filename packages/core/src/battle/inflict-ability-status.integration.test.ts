@@ -145,9 +145,12 @@ describe("a talent that answers contact with a status", () => {
 });
 
 describe("Chaîne Toxique and Toxitouche", () => {
-  describe.each(["toxic-chain", "poison-touch"])("%s", (abilityId) => {
+  describe.each([
+    ["toxic-chain", StatusType.BadlyPoisoned],
+    ["poison-touch", StatusType.Poisoned],
+  ])("%s", (abilityId, poison) => {
     const poisoned = (foe: Mon, prepare: Prepare = nothing) =>
-      strike({ abilityId }, foe, "foe", prepare).includes(StatusType.BadlyPoisoned);
+      strike({ abilityId }, foe, "foe", prepare).includes(poison);
 
     it("poisons a plain target", () => {
       expect(poisoned({})).toBe(true);
