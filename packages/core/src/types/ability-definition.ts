@@ -213,6 +213,8 @@ export interface AbilityHandler {
   accuracyMultiplier?: number;
   targetedCtBonus?: number;
   weatherSpeedBoost?: { weather: Weather; multiplier: number };
+  /** Speed (CT) multiplier while the holder's tile bears this terrain, even off the ground (Surf Caudal). */
+  terrainSpeedBoost?: { terrain: FieldTerrain; multiplier: number };
   weatherEvasionBoost?: { weather: Weather; stages: number };
   weatherAutoSetter?: { weather: Weather; turns: number };
   /** Field terrain posted around the holder at battle start (Créa-Élec, Créa-Psy, Créa-Herbe, Créa-Brume). */

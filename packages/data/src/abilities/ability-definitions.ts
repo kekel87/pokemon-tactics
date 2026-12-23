@@ -2818,9 +2818,9 @@ const bulletproof: AbilityHandler = {
   },
 };
 
-// Poisseux (gooey): a contact attacker loses one Speed stage.
-const gooey: AbilityHandler = {
-  id: "gooey",
+// Poisseux and Mèche Rebelle (gooey, tangling-hair): a contact attacker loses one Speed stage.
+const slowsOnContact = (id: string): AbilityHandler => ({
+  id,
   onAfterDamageReceived: (context) => {
     const { self, attacker } = context;
     if (
@@ -2848,13 +2848,15 @@ const gooey: AbilityHandler = {
       {
         type: BattleEventType.AbilityActivated,
         pokemonId: self.id,
-        abilityId: "gooey",
+        abilityId: id,
         targetIds: [attacker.id],
       },
       ...events,
     ];
   },
-};
+});
+const gooey = slowsOnContact("gooey");
+const tanglingHair = slowsOnContact("tangling-hair");
 
 // Peau Féérique (pixilate): Normal moves turn Fairy-type with ×1.2 power (`resolveEffectiveMove`).
 const pixilate: AbilityHandler = { id: "pixilate", convertsNormalMovesTo: PokemonType.Fairy };
@@ -3681,6 +3683,18 @@ const supremeOverlord: AbilityHandler = { id: "supreme-overlord" };
 const armorTail: AbilityHandler = { id: "armor-tail" };
 const costar: AbilityHandler = { id: "costar" };
 
+// Peau Électrique (galvanize): Normal moves turn Electric with ×1.2 power, like Peau Féérique.
+const galvanize: AbilityHandler = { id: "galvanize", convertsNormalMovesTo: PokemonType.Electric };
+
+// Surf Caudal (surge-surfer): twice as fast on Champ Électrifié, on the ground or not.
+const surgeSurfer: AbilityHandler = {
+  id: "surge-surfer",
+  terrainSpeedBoost: { terrain: FieldTerrain.Electric, multiplier: 2 },
+};
+
+// Osmose (power-of-alchemy): marker, read by `inheritTalent` when a teammate faints.
+const powerOfAlchemy: AbilityHandler = { id: "power-of-alchemy" };
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3965,4 +3979,8 @@ export const abilityHandlers: AbilityHandler[] = [
   supremeOverlord,
   armorTail,
   costar,
+  tanglingHair,
+  galvanize,
+  surgeSurfer,
+  powerOfAlchemy,
 ];
