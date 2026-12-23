@@ -14,7 +14,8 @@ import { focusPickerEntry } from "./picker-focus";
 
 export interface PokemonPickerOptions {
   onSelect: (pokemon: PlayablePokemon) => void;
-  excludePokemonIds?: readonly string[];
+  /** A Pokémon the team cannot take twice: greyed, with the reason. */
+  isTaken?: (pokemonId: string) => boolean;
 }
 
 const TYPE_FILTERS = [
@@ -51,7 +52,6 @@ const GEN_FILTERS = [
 ];
 
 export function openPokemonPickerModal(options: PokemonPickerOptions): void {
-  const excluded = new Set(options.excludePokemonIds ?? []);
   const modal = new Modal({
     title: t("teamBuilder.picker.pokemonTitle"),
     closeAriaLabel: t("teamBuilder.aria.close"),
@@ -76,6 +76,12 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
   const genRow = document.createElement("div");
   genRow.className = "tb-picker-filter-row";
   body.appendChild(genRow);
+
+  const takenNote = document.createElement("p");
+  takenNote.className = "tb-picker-taken-note";
+  takenNote.dataset.testid = "pokemon-taken-note";
+  takenNote.textContent = t("teamBuilder.picker.takenReason");
+  body.appendChild(takenNote);
 
   const grid = document.createElement("div");
   grid.className = "tb-pokemon-grid";
@@ -194,13 +200,14 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
       }
       return true;
     });
+    takenNote.hidden = true;
     for (const pokemon of pool) {
       const cell = document.createElement("button");
-      const isExcluded = excluded.has(pokemon.id);
+      const isTaken = options.isTaken?.(pokemon.id) ?? false;
       cell.type = "button";
       cell.className = "tb-pokemon-cell";
       cell.dataset.testid = "pokemon-cell";
-      cell.disabled = isExcluded;
+      cell.disabled = isTaken;
       const portrait = document.createElement("div");
       portrait.className = "tb-pokemon-cell-portrait";
       portrait.style.backgroundImage = `url(${getPortraitUrl(pokemon.id)})`;
@@ -209,6 +216,13 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
       name.className = "tb-pokemon-cell-name";
       name.textContent = pokemon.name;
       cell.appendChild(name);
+      if (isTaken) {
+        takenNote.hidden = false;
+        const badge = document.createElement("div");
+        badge.className = "tb-pokemon-cell-taken";
+        badge.textContent = t("teamBuilder.picker.taken");
+        cell.appendChild(badge);
+      }
       cell.addEventListener("click", () => {
         options.onSelect(pokemon);
         modal.close();
