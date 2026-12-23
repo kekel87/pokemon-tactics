@@ -36,6 +36,7 @@ import {
   Weather,
 } from "@pokemon-tactic/core";
 import {
+  getLegalAbilities,
   loadData,
   lockedHeldItemIds,
   pocArena,
@@ -277,7 +278,13 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
       overrides.moveIds = moveIds;
     }
     const abilityId = config.abilityOverrides?.[placement.pokemonId];
-    if (abilityId !== undefined) {
+    // The team chose among the species' abilities: a form that lacks the chosen one imposes its own
+    // (Giratina's Pression gives way to Lévitation under the Griseous Orb).
+    const formRefusesAbility =
+      abilityId !== undefined &&
+      definitionId !== speciesId &&
+      !getLegalAbilities(definitionId).includes(abilityId);
+    if (abilityId !== undefined && !formRefusesAbility) {
       overrides.abilityId = abilityId;
     }
     const instance = createPokemonInstance(
