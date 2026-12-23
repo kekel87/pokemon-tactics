@@ -409,7 +409,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Peau Féérique (Pixilate)** (plan 262) | Capacités Normal converties en Fée, puissance ×1,2. |
 | **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Tourmente, Anti-Soin, Attraction. |
 | **Toison Herbue (Grass Pelt)** (plan 262) | Sur une case de Champ Herbu, dégâts physiques subis ÷1,5 (`grass-pelt`). |
-| **Symbiose (Symbiosis)** (plan 317) | Dès qu'un allié à 2 cases ou moins a utilisé son objet, le porteur lui donne le sien (`spent-items`, événement `ItemPassedOn`). Une baie volée ou un objet arraché ne compte pas. |
+| **Symbiose (Symbiosis)** (plan 317) | Dès qu'un allié à 2 cases ou moins a utilisé son objet, le porteur lui donne le sien (`spent-items`, événement `ItemPassedOn`). Un objet lancé par Dégommage compte, une baie volée ou un objet arraché non. |
 | **Aquabulle, Boule de Poils, Expert Acier (Water Bubble, Fluffy, Steelworker)** (plan 263) | Multiplicateurs de dégâts ; Aquabulle bloque aussi la brûlure. |
 | **Prisme-Armure, Spectro-Bouclier, Métallo-Garde** (plan 263) | Filtre, Multiécaille, Corps Sain, non cassables (drapeau `breakable` de la référence). |
 | **Cruauté (Merciless)** (plan 263) | Critique garanti sur une cible empoisonnée (`critsAgainstPoisoned`). |
@@ -423,9 +423,9 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
 | **Fantômasque (Disguise)** (plan 263) | Le premier coup coûte 1/8 des PV max (règle 8G), PV fixes et Prescience compris, une fois par combat (`disguiseBroken`, `first-hit-shell`). Brise Moule le traverse. |
 | **Banc, Système Alpha** (plan 263) | Marqueurs sans effet (formes). |
-| **Repli Tactique, Escampette (Emergency Exit, Wimp Out)** (plan 317) | Champ `withdrawsAtHalfHp` : passer à la moitié des PV ou moins renvoie sur la zone de placement, quelle que soit la cause (`settleWithdrawals`, une fois l'action finie). Sans case libre, le porteur reste. |
+| **Repli Tactique, Escampette (Emergency Exit, Wimp Out)** (plan 317) | Champ `withdrawsAtHalfHp` : passer à la moitié des PV ou moins renvoie sur la zone de placement, par des dégâts (`settleWithdrawals`, une fois l'action finie), pas par des PV donnés (Clonage, Balance) ni sous Sans Limite (`monIdsSparedWithdrawal`). Sans case libre, le porteur reste. |
 | **Filature (Stakeout)** (plan 317) | Dégâts ×2 sur une cible qui vient de se replier ou de rentrer sur sa zone (`PokemonInstance.arrival`, effacé au début de son tour). |
-| **Danseuse (Dancer)** (plan 317) | Rejoue aussitôt une danse (`flags.dance`) réussie à 3 cases ou moins, sur son lanceur, ou sur les mêmes cibles qu'un allié danseur. Une danse copiée ne se recopie pas ; Danse Lune est exclue (`dancersAnswering`, `useBorrowedMove`). |
+| **Danseuse (Dancer)** (plan 317) | Rejoue aussitôt une danse (`flags.dance`) réussie à 3 cases ou moins, sur son lanceur ennemi, ou sur les mêmes ennemis qu'un allié danseur ; Danse-Folle balaie autour du porteur (`danceTargetsOf`). Provoc, recharge, peur… l'en empêchent (`isKeptFromDancing`). Une danse copiée ne se recopie pas ; Danse Lune est exclue (`dancersAnswering`, `useBorrowedMove`). |
 | **Receveur (Receiver)** (plan 317) | Prend le talent d'un allié mis K.O. à 2 cases ou moins, sauf la liste `noreceiver` de Showdown (`receiveTalent`). |
 | **Corps Coloré, Prestance Royale, Armure Caudale (Dazzling, Queenly Majesty, Armor Tail)** (plan 317) | Champ `guardsSideFromDashes` : une ruée ennemie, la priorité de la grille, est sans effet sur le porteur et ses alliés à 2 cases ou moins (`dash-guard`). Cassable. La prévision et l'IA ne l'annoncent qu'une fois le talent révélé. |
 | **Hydrata-Son (Liquid Voice)** (plan 263) | Les capacités sonores passent en type Eau, puissance inchangée (`convertsSoundMovesTo`). |

@@ -306,9 +306,10 @@ export class BattleEngine {
     lastMoveBaseCost: 0,
     lastTargetIds: [] as string[],
   };
-  /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
+  /** What `settleStep` has already answered: a turn settles several times over one list of events. */
   private readonly settledEvents = new WeakSet<BattleEvent>();
   private aboveHalfIds: ReadonlySet<string> = new Set();
+  /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
   private preMoveSnapshot: {
     team: PokemonInstance[];
     entryHazards: EntryHazardCell[];
@@ -696,11 +697,13 @@ export class BattleEngine {
         0,
       );
     const max = total(powers.best, "max");
+    const min = total(powers.worst, "min");
     return {
       ...first,
-      min: total(powers.worst, "min"),
+      min,
       max,
-      likely: Math.floor(max * powers.averageShare),
+      // A first hit lost on a shell leaves little between the bounds.
+      likely: Math.max(min, Math.floor(max * powers.averageShare)),
     };
   }
 
@@ -1663,6 +1666,69 @@ export class BattleEngine {
         stages: scaled,
         move,
       }).blocked
+    );
+  }
+
+  /** What the board makes of a hit: heights, facing of each target, tile under the attacker. */
+  private placementModifiers(
+    attacker: PokemonInstance,
+    targets: readonly PokemonInstance[],
+    move: MoveDefinition,
+    impact: Position,
+  ): {
+    heightModifierMap: Map<string, number>;
+    terrainModifier: number;
+    facingModifierMap: Map<string, number>;
+  } {
+    const attackerTile = this.grid.getTile(attacker.position);
+    const facingModifierMap = new Map<string, number>();
+    const heightModifierMap = new Map<string, number>();
+    for (const target of targets) {
+      heightModifierMap.set(
+        target.id,
+        getHeightModifier(
+          attackerTile?.height ?? 0,
+          this.grid.getTile(target.position)?.height ?? 0,
+          move.ignoresHeight ?? false,
+        ),
+      );
+      const attackOrigin = getAttackOrigin(attacker, move, impact, target);
+      facingModifierMap.set(target.id, this.exposureModifier(move, attackOrigin, target));
+    }
+    return {
+      heightModifierMap,
+      terrainModifier: attackerTile
+        ? getTerrainTypeBonusFactor(attackerTile.terrain, move.type, this.airborneAt(attacker))
+        : 1,
+      facingModifierMap,
+    };
+  }
+
+  /** The accuracy roll, tall grass included. */
+  private landsOn(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): boolean {
+    const isHiddenByGrass =
+      this.grid.getTile(target.position)?.terrain === TerrainType.TallGrass &&
+      !isTerrainImmune(
+        TerrainType.TallGrass,
+        this.effectiveTypesOf(target),
+        this.airborneAt(target),
+      );
+    return (
+      this.neverMisses(attacker, target) ||
+      checkAccuracy(
+        move,
+        attacker,
+        target,
+        this.random,
+        isHiddenByGrass ? 1 : 0,
+        this.abilityRegistry ?? undefined,
+        this.state,
+        this.itemRegistry ?? undefined,
+      )
     );
   }
 
@@ -2917,11 +2983,16 @@ export class BattleEngine {
     );
   }
 
-  /** Repli Tactique, Escampette: the step just played took the holder to half its HP, it goes home. */
-  private settleWithdrawals(events: BattleEvent[]): void {
+  /**
+   * Repli Tactique, Escampette: the damage of the step just played (`fresh`) took the holder to half
+   * its HP, it goes home. HP it paid or shared (Clonage, Balance…) don't count.
+   */
+  private settleWithdrawals(fresh: readonly BattleEvent[], events: BattleEvent[]): void {
+    const sparedIds = monIdsSparedWithdrawal(fresh);
     const leaving = [...this.state.pokemon.values()].filter(
       (mon) =>
         mon.currentHp > 0 &&
+        !sparedIds.has(mon.id) &&
         this.aboveHalfIds.has(mon.id) &&
         !isAboveHalf(mon) &&
         this.abilityRegistry?.getForPokemon(mon)?.withdrawsAtHalfHp === true,
@@ -2961,7 +3032,7 @@ export class BattleEngine {
     for (const event of events) {
       this.settledEvents.add(event);
     }
-    this.settleWithdrawals(events);
+    this.settleWithdrawals(fresh, events);
   }
 
   private report(news: readonly BattleEvent[], events: BattleEvent[]): void {
@@ -3360,6 +3431,8 @@ export class BattleEngine {
         .map((mon) => mon.id),
     );
 
+    const startingItemId = pokemon.heldItemId;
+
     const affectedTiles = this.affectedTilesOf(pokemon, effectiveMove, targetPosition);
     if (affectedTiles.length === 0) {
       return { success: false, events: [], error: ActionError.InvalidTarget };
@@ -3498,21 +3571,17 @@ export class BattleEngine {
         continue;
       }
 
-      const defenderTile = this.grid.getTile(target.position);
-      const defenderTypes = this.effectiveTypesOf(target);
-      const tallGrassBonus =
-        defenderTile?.terrain === TerrainType.TallGrass &&
-        !isTerrainImmune(TerrainType.TallGrass, defenderTypes, this.airborneAt(target))
-          ? 1
-          : 0;
-      const forceHit = this.neverMisses(pokemon, target);
-
       // OHKO family (K.O. en un coup): special immunities are resolved BEFORE the accuracy roll so an
       // immune target reports "no effect" / Fermeté (not a random "missed"). On hit, damage = max HP
       // is injected in handle-damage; everything else (Protection/Ténacité/Baie Ceinture/Clone) flows
       // through the normal damage path.
       if (effectiveMove.isOhko) {
-        const immunity = this.ohkoImmunityAgainst(pokemon, effectiveMove, target, defenderTypes);
+        const immunity = this.ohkoImmunityAgainst(
+          pokemon,
+          effectiveMove,
+          target,
+          this.effectiveTypesOf(target),
+        );
         if (immunity === "sturdy") {
           const sturdyEvent: BattleEvent = {
             type: BattleEventType.AbilityActivated,
@@ -3536,7 +3605,7 @@ export class BattleEngine {
           continue;
         }
         const hits =
-          forceHit ||
+          this.neverMisses(pokemon, target) ||
           consumeLockedOn(pokemon) ||
           this.random() * 100 < ohkoAccuracy(effectiveMove, this.effectiveTypesOf(pokemon));
         if (hits) {
@@ -3553,19 +3622,7 @@ export class BattleEngine {
         continue;
       }
 
-      if (
-        forceHit ||
-        checkAccuracy(
-          effectiveMove,
-          pokemon,
-          target,
-          this.random,
-          tallGrassBonus,
-          this.abilityRegistry ?? undefined,
-          this.state,
-          this.itemRegistry ?? undefined,
-        )
-      ) {
+      if (this.landsOn(pokemon, target, effectiveMove)) {
         targets.push(target);
       } else {
         const missEvent: BattleEvent = {
@@ -3723,32 +3780,8 @@ export class BattleEngine {
       targetTypesMap.set(target.id, this.effectiveTypesOf(target));
     }
 
-    const attackerHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
-    const attackerTile = this.grid.getTile(pokemon.position);
-    const terrainMod = attackerTile
-      ? getTerrainTypeBonusFactor(
-          attackerTile.terrain,
-          effectiveMove.type,
-          this.airborneAt(pokemon),
-        )
-      : 1.0;
-
     const impact = this.impactOf(pokemon, effectiveMove, targetPosition);
-    const facingModifierMap = new Map<string, number>();
-    const heightModifierMap = new Map<string, number>();
-    for (const target of targets) {
-      heightModifierMap.set(
-        target.id,
-        getHeightModifier(
-          attackerHeight,
-          this.grid.getTile(target.position)?.height ?? 0,
-          effectiveMove.ignoresHeight ?? false,
-        ),
-      );
-      const attackOrigin = getAttackOrigin(pokemon, effectiveMove, impact, target);
-      const modifier = this.exposureModifier(effectiveMove, attackOrigin, target);
-      facingModifierMap.set(target.id, modifier);
-    }
+    const placement = this.placementModifiers(pokemon, targets, effectiveMove, impact);
 
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
@@ -3770,9 +3803,7 @@ export class BattleEngine {
             moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
             targetPosition: impact,
             random: this.random,
-            heightModifierMap,
-            terrainModifier: terrainMod,
-            facingModifierMap,
+            ...placement,
             statusRules: this.statusRules,
             abilityRegistry: this.abilityRegistry ?? undefined,
             itemRegistry: this.itemRegistry ?? undefined,
@@ -4023,7 +4054,10 @@ export class BattleEngine {
     this.settleStatChanges(repositionStart, events);
     this.settleStep(events);
 
-    this.applyChoiceLock(pokemon, moveId);
+    // A Choice item received on the way (Symbiose, Larcin…) only locks the next move.
+    if (pokemon.heldItemId === startingItemId) {
+      this.applyChoiceLock(pokemon, moveId);
+    }
 
     // Charge (B3): a Charge'd Electric move consumes the volatile after dealing its boosted hit.
     if (effectiveMove.type === PokemonType.Electric && moveId !== "charge") {
@@ -5129,7 +5163,7 @@ export class BattleEngine {
     if (startingPokemon !== undefined) {
       startingPokemon.hasFreshStatBoost = false;
       startingPokemon.arrival = undefined;
-      startingPokemon.hasJustSpentItem = undefined;
+      startingPokemon.justSpentItemId = undefined;
     }
     this.calledMoveRoll = undefined;
     this.reserveCalledMoveRoll(startingPokemon);
@@ -5628,7 +5662,7 @@ export class BattleEngine {
     pokemon.previousTurnMoveId = undefined;
     pokemon.weightReduction = undefined;
     pokemon.arrival = undefined;
-    pokemon.hasJustSpentItem = undefined;
+    pokemon.justSpentItemId = undefined;
     pokemon.chewedBerry = undefined;
     pokemon.volatileStatuses = [];
 
@@ -6248,7 +6282,7 @@ export class BattleEngine {
     );
   }
 
-  /** Danseuse: a holder aims at the performer, or at the same targets as its performing teammate. */
+  /** Danseuse: each holder around repeats the dance, aimed by `danceTargetsOf`. */
   private playDancers(
     performer: PokemonInstance,
     dance: MoveDefinition,
@@ -6258,18 +6292,100 @@ export class BattleEngine {
   ): void {
     for (const dancer of dancersAnswering(this.state, performer, dance, danceEvents)) {
       const isSelfDance = dance.targeting.kind === TargetingKind.Self;
-      const isTeammate = dancer.playerId === performer.playerId;
-      const aimed = isTeammate ? danceTargets : [performer];
-      const targets = isSelfDance
-        ? []
-        : aimed.filter((mon) => mon.currentHp > 0 && mon.id !== dancer.id);
-      const [first] = targets;
-      if (this.battleOver || dancer.currentHp <= 0 || (!isSelfDance && first === undefined)) {
+      const aimed = isSelfDance ? [] : this.danceTargetsOf(dancer, performer, dance, danceTargets);
+      const [first] = aimed;
+      if (
+        this.battleOver ||
+        dancer.currentHp <= 0 ||
+        (!isSelfDance && first === undefined) ||
+        this.isKeptFromDancing(dancer, dance, events)
+      ) {
         continue;
       }
       this.report([abilityActivatedOn(dancer, first ?? dancer, "dancer")], events);
-      this.useBorrowedMove(dancer, targets, dance, (first ?? dancer).position, events);
+      const reached = aimed.filter((target) => this.landsOn(dancer, target, dance));
+      const missed = aimed.filter((target) => !reached.includes(target));
+      this.report(
+        missed.map((target) => ({
+          type: BattleEventType.MoveMissed,
+          attackerId: dancer.id,
+          targetId: target.id,
+        })),
+        events,
+      );
+      if (isSelfDance || reached.length > 0) {
+        this.useBorrowedMove(dancer, reached, dance, (first ?? dancer).position, events);
+      }
     }
+  }
+
+  /**
+   * A status dance that sweeps (Danse-Folle) sweeps around the dancer, friends included. Any other is
+   * aimed at the performer, or at the foes its performing teammate aimed at.
+   */
+  private danceTargetsOf(
+    dancer: PokemonInstance,
+    performer: PokemonInstance,
+    dance: MoveDefinition,
+    danceTargets: readonly PokemonInstance[],
+  ): PokemonInstance[] {
+    if (dance.category === Category.Status && dance.targeting.kind === TargetingKind.Zone) {
+      return this.affectedTilesOf(dancer, dance, dancer.position).flatMap((tile) => {
+        const mon = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
+        return mon === undefined || mon.id === dancer.id || mon.currentHp <= 0 ? [] : [mon];
+      });
+    }
+    const aimed = dancer.playerId === performer.playerId ? danceTargets : [performer];
+    return aimed.filter((mon) => mon.currentHp > 0 && mon.playerId !== dancer.playerId);
+  }
+
+  /**
+   * What stops a move stops a repeated dance. Dancing out of its turn, the holder uses up none of it:
+   * neither its fear, nor a turn of recharge, Provoc or confusion.
+   */
+  private isKeptFromDancing(
+    dancer: PokemonInstance,
+    dance: MoveDefinition,
+    events: BattleEvent[],
+  ): boolean {
+    const volatileOf = (type: StatusType) =>
+      dancer.volatileStatuses.find((status) => status.type === type);
+    const isLockedElsewhere =
+      dancer.chargingMove === undefined &&
+      dancer.lockedMoveId !== undefined &&
+      dancer.lockedMoveId !== dance.id;
+    if (
+      dancer.recharging === true ||
+      isLockedElsewhere ||
+      volatileOf(StatusType.Flinch) !== undefined ||
+      volatileOf(StatusType.Disabled)?.moveId === dance.id ||
+      (dance.category === Category.Status && volatileOf(StatusType.Taunted) !== undefined) ||
+      collectImprisonedMoveIds(this.state, dancer.playerId).has(dance.id)
+    ) {
+      return true;
+    }
+    // As on its own turn, confusion only leads astray a dance aimed at somebody.
+    const isAimed =
+      dance.targeting.kind !== TargetingKind.Self && dance.targeting.kind !== TargetingKind.Zone;
+    if (isAimed && volatileOf(StatusType.Confused) !== undefined && this.random() < 0.5) {
+      this.report([{ type: BattleEventType.ConfusionTriggered, pokemonId: dancer.id }], events);
+      return true;
+    }
+    const sourceId = volatileOf(StatusType.Infatuated)?.sourceId;
+    const isInLove = sourceId !== undefined && this.state.pokemon.get(sourceId)?.currentHp !== 0;
+    if (isInLove && this.random() < 0.5) {
+      this.report(
+        [{ type: BattleEventType.InfatuationTriggered, pokemonId: dancer.id, sourceId }],
+        events,
+      );
+      return true;
+    }
+    // On the grid, paralysis stops the legs: only a dance that dashes (Danse Aquatique) needs them.
+    return (
+      dance.targeting.kind === TargetingKind.Dash &&
+      dancer.statusEffects.some(({ type }) => type === StatusType.Paralyzed) &&
+      this.random() < this.statusRules.paralysis.skipRate
+    );
   }
 
   private snatchMove(
@@ -6296,7 +6412,8 @@ export class BattleEngine {
 
   /**
    * `user` plays a move somebody else launched: bounced by Miroir Magik or Reflet Magik at its caster
-   * alone, or stolen by Saisie. No accuracy roll, and it can't be bounced or stolen again.
+   * alone, stolen by Saisie, or repeated by Danseuse, which rolls its accuracy first. It can't be
+   * bounced or stolen again.
    */
   private useBorrowedMove(
     user: PokemonInstance,
@@ -6317,9 +6434,7 @@ export class BattleEngine {
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
       targetPosition: { ...targetPosition },
       random: this.random,
-      heightModifierMap: new Map(),
-      terrainModifier: 1,
-      facingModifierMap: new Map(),
+      ...this.placementModifiers(user, targets, move, targetPosition),
       statusRules: this.statusRules,
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
@@ -6539,6 +6654,47 @@ export class BattleEngine {
       pokemon.lockedMoveId = moveId;
     }
   }
+}
+
+/**
+ * Whose lost HP don't count for Repli Tactique: those who gave them away (Clonage, Balance…), and the
+ * targets of a hit Sans Limite strengthens, which sets nothing off.
+ */
+function monIdsSparedWithdrawal(events: readonly BattleEvent[]): Set<string> {
+  const sparedIds = new Set<string>();
+  let sheerForceUserId: string | undefined;
+  for (const event of events) {
+    switch (event.type) {
+      case BattleEventType.SubstitutePosted:
+      case BattleEventType.BellyDrumUsed:
+        sparedIds.add(event.pokemonId);
+        break;
+      case BattleEventType.Cursed:
+        sparedIds.add(event.casterId);
+        break;
+      case BattleEventType.PainSplitApplied:
+        sparedIds.add(event.casterId).add(event.targetId);
+        break;
+      case BattleEventType.AbilityActivated:
+        if (event.abilityId === "sheer-force") {
+          sheerForceUserId = event.pokemonId;
+        } else if (event.abilityId === "dancer") {
+          sheerForceUserId = undefined;
+        }
+        break;
+      case BattleEventType.DamageDealt:
+        if (
+          event.isPaid === true ||
+          (sheerForceUserId !== undefined && event.targetId !== sheerForceUserId)
+        ) {
+          sparedIds.add(event.targetId);
+        }
+        break;
+      default:
+        break;
+    }
+  }
+  return sparedIds;
 }
 
 function isAboveHalf(pokemon: PokemonInstance): boolean {

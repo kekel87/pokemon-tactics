@@ -103,6 +103,8 @@ export type BattleEvent =
       amount: number;
       effectiveness: number;
       recoil?: boolean;
+      /** HP given away for an effect (Queulonage), not damage: Repli Tactique ignores them. */
+      isPaid?: true;
       /** Vampigraine's tick: the sower these HP go to (absent when it is no longer there to take them). */
       drainedBy?: string;
       absorbedBySubstitute?: number;

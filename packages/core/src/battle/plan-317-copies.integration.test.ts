@@ -120,12 +120,26 @@ describe("Danseuse (dancer)", () => {
     expect(foe.statStages.attack).toBe(4);
   });
 
-  it("does not dance asleep in mid-air nor knocked out", () => {
-    const { foe } = playMove("swords-dance", {
-      foe: { ...dancer, semiInvulnerableState: "flying" },
+  it.each<[string, Partial<PokemonInstance>]>([
+    ["in mid-air", { semiInvulnerableState: "flying" }],
+    ["asleep", { statusEffects: [{ type: StatusType.Asleep, remainingTurns: 2 }] }],
+    ["frozen", { statusEffects: [{ type: StatusType.Frozen, remainingTurns: null }] }],
+  ])("does not dance %s", (_, state) => {
+    const { foe, events } = playMove("swords-dance", {
+      foe: { ...dancer, ...state },
       at: CASTER_TILE,
     });
     expect(foe.statStages).toEqual(NEUTRAL);
+    expect(announced(events, "dancer")).toBe(0);
+  });
+
+  it("does not dance once the dance has knocked it out", () => {
+    const { foe, events } = playMove("fiery-dance", {
+      foe: { ...dancer, currentHp: 1 },
+      ally: { playerId: PlayerId.Player2, position: { x: 5, y: 5 } },
+    });
+    expect(foe.currentHp).toBe(0);
+    expect(announced(events, "dancer")).toBe(0);
   });
 });
 

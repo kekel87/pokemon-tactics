@@ -21,7 +21,7 @@ d'arriver » jusqu'au début de son prochain tour.
 | Corps Coloré, Prestance Royale, Armure Caudale | L'ennemi ne peut pas viser le porteur ni ses alliés avec une capacité prioritaire | Les ruées ennemies n'ont aucun effet sur le porteur ni sur ses alliés proches ; l'attaquant s'arrête devant | Ruée = priorité (Champ Psychique) ; tri des cibles de Miroir Magik |
 | Force Fongique | Ses capacités de statut partent en dernier et ignorent le talent adverse | Elles coûtent 25 % de CT en plus et ignorent le talent adverse | Frein, Brise Moule |
 | Filature | Dégâts ×2 sur une cible qui vient d'entrer | Dégâts ×2 sur une cible qui vient d'arriver | Bonus de dégâts des talents |
-| Repli Tactique, Escampette | Sort du combat en passant sous la moitié des PV | Revient sur sa zone de placement, quelle que soit la cause des dégâts | Sac Fuite |
+| Repli Tactique, Escampette | Sort du combat en passant sous la moitié des PV | Revient sur sa zone de placement, après une attaque, un recul, un piège ou les dégâts de fin de tour | Sac Fuite |
 | Aux Petits Soins | En entrant, soigne l'allié de 1/4 | En arrivant, soigne ses alliés proches de 1/4 | Passe des auras |
 | Collab | En entrant, copie les changements de stats de l'allié | En arrivant, copie ceux de l'allié proche le plus près | Boost |
 | Brise-Barrière | En entrant, retire les écrans des deux camps | En arrivant, retire tous les écrans du terrain | Casse-Brique |
@@ -51,12 +51,19 @@ d'arriver » jusqu'au début de son prochain tour.
 3. **Aux Petits Soins, Collab, Brise-Barrière** : rien au début du combat (personne n'est blessé, monté ni protégé). Ils ne
    servent donc qu'après un repli.
 4. **Repli Tactique, Escampette** : sans case libre et sûre, le porteur reste. Un déplacement qui a déclenché le repli
-   ne s'annule plus. Un seul repli par action : un objet qui a déjà renvoyé le porteur suffit.
+   ne s'annule plus. Un seul repli par action : un objet qui a déjà renvoyé le porteur suffit. Les PV donnés ou partagés
+   (Clonage, Cognobidon, Malédiction, Queulonage, Balance) ne comptent pas. Une attaque renforcée par Sans Limite ne
+   déclenche ni le repli, ni Carton Rouge, ni Bouton Fuite.
 5. **Portées** : 2 cases pour les alliés, 3 pour Opportuniste (comme Feuille Copieuse) et Danseuse (comme Saisie).
 6. **Danseuse** : ne copie ni une danse déjà copiée, ni Danse Lune, qui mettrait le porteur K.O. Elle ne la bloque pas
-   sur Danse Fleurs.
+   sur Danse Fleurs. Une danse offensive ne vise que des ennemis ; Danse-Folle balaie autour de la danseuse, alliés compris.
+   Ce qui empêche une capacité empêche la danse (recharge, peur, Provoc, Entrave, Possessif, objet Choix, Attraction,
+   confusion), sans rien user de leur durée. La paralysie n'arrête que Danse Aquatique, une ruée, comme sur la grille.
+   La danse copiée tire sa précision et compte l'orientation, la hauteur et le terrain.
 7. **Fantômasque et Tête de Gel** : la prévision n'en tient compte qu'une fois le talent révélé, pour toi comme pour l'IA
    (la Difficile voit tout).
+8. **Objets** : un Ballon éclaté ne se ramasse ni ne se recycle, mais appelle Symbiose. Un objet lancé par Dégommage se
+   ramasse et appelle Symbiose ; il reste non recyclable (décision 566, alors que Showdown le permet).
 
 ## Défauts corrigés au passage
 

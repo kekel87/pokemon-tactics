@@ -267,14 +267,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Sin efecto por ahora.",
   },
   "wimp-out": {
-    en: "When its HP falls to half or less, the holder returns to its starting zone.",
-    fr: "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-    es: "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial.",
+    en: "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+    fr: "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+    es: "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial.",
   },
   "emergency-exit": {
-    en: "When its HP falls to half or less, the holder returns to its starting zone.",
-    fr: "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-    es: "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial.",
+    en: "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+    fr: "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+    es: "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial.",
   },
   stakeout: {
     en: "Doubles damage to a target that has withdrawn or returned to its starting zone since its last turn.",

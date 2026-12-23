@@ -1113,6 +1113,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     // Ballon (air-balloon): immune to Sol moves while held; pops (consumed) on the first
     // damaging hit, after which the holder is grounded again.
     id: HeldItemId.AirBalloon,
+    leavesNothing: true,
     onTypeImmunity: ({ moveType }) => ({
       blocked: moveType === PokemonType.Ground,
       events: [],

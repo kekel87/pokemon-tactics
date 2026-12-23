@@ -44,6 +44,7 @@ export function handleGiveSubstitute(context: EffectContext): BattleEvent[] {
       amount: cost,
       effectiveness: 1,
       recoil: true,
+      isPaid: true,
     },
     {
       type: BattleEventType.SubstitutePosted,

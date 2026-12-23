@@ -1,4 +1,5 @@
 import { BattleEventType } from "../enums/battle-event-type";
+import type { HeldItemId } from "../enums/held-item-id";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -14,7 +15,8 @@ const SYMBIOSIS_RADIUS = 2;
 
 /**
  * What the items just used up in `events` set off: Ramassage may pick them up, Ruminant keeps its
- * berry in mind, Symbiose hands its own item over. An item stolen or knocked off was not used.
+ * berry in mind, Symbiose hands its own item over. An item thrown by Dégommage was used; one stolen or
+ * knocked off was not.
  */
 export function spentItemReactions(
   state: BattleState,
@@ -22,7 +24,8 @@ export function spentItemReactions(
   itemRegistry: HeldItemHandlerRegistry | null,
 ): BattleEvent[] {
   return events.flatMap((event, index) => {
-    const isUsed = event.type === BattleEventType.HeldItemConsumed;
+    const isUsed =
+      event.type === BattleEventType.HeldItemConsumed || event.type === BattleEventType.ItemFlung;
     if (!isUsed || isBerryEatenByAnother(events, index)) {
       return [];
     }
@@ -30,9 +33,16 @@ export function spentItemReactions(
     if (spender === undefined || spender.currentHp <= 0) {
       return [];
     }
-    spender.hasJustSpentItem = true;
     const item = itemRegistry?.get(event.itemId);
-    if (effectiveAbilityId(spender) === "cud-chew" && item?.isBerry === true && item.onEaten) {
+    // The registry is keyed by HeldItemId.
+    spender.justSpentItemId =
+      item?.leavesNothing === true ? undefined : (event.itemId as HeldItemId);
+    if (
+      event.type === BattleEventType.HeldItemConsumed &&
+      effectiveAbilityId(spender) === "cud-chew" &&
+      item?.isBerry === true &&
+      item.onEaten
+    ) {
       spender.chewedBerry = { itemId: event.itemId, eatenAtAction: state.actionCounter ?? 0 };
     }
     return handOver(state, spender);
