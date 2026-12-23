@@ -179,6 +179,7 @@ import { consumeHeldItem } from "./held-item-transfer";
 import { withHeldItemType } from "./held-plate-type";
 import { hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
+import { withIonDelugeType } from "./ion-deluge";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
 import {
@@ -2074,31 +2075,34 @@ export class BattleEngine {
         casterTypes,
         this.abilityRegistry ?? undefined,
       ).resolvedMove;
-      return { ...retargeted, type };
+      return withIonDelugeType(this.state, pokemon, { ...retargeted, type });
     }
     return this.withAbilityType(pokemon, retargeted);
   }
 
-  /** What the caster itself makes of the move: the type its item gives, its stronger attack stat. */
+  /** What the caster itself makes of the move: the type of its item or its own, its stronger attack. */
   private shapedByCaster(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     const typed = withHeldItemType(move, effectiveHeldItem(this.state, pokemon, this.itemRegistry));
-    return withStrongerCategory(pokemon, typed);
+    const own = typed.typeFromUser === true ? this.effectiveTypesOf(pokemon)[0] : undefined;
+    return withStrongerCategory(pokemon, own === undefined ? typed : { ...typed, type: own });
   }
 
   /**
    * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
    * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Hydrata-Son turns
-   * sound moves Water without the bonus. Jugement, Techno-Buster, Don Naturel, Ball'Météo and Pouls
-   * Terrain keep the type they pick themselves. Électrisation overrules the type of them all, and
-   * leaves the bonus.
+   * sound moves Water without the bonus. Jugement, Techno-Buster, Coup Varia-Type, Danse Éveil,
+   * Don Naturel, Ball'Météo and Pouls Terrain keep the type they pick themselves. Déluge Plasmique then
+   * turns what is Normal Electric, and Électrisation overrules them all; both leave the bonus.
    */
   private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
-    return withElectrifiedType(pokemon, this.convertedByAbility(pokemon, move));
+    const converted = this.convertedByAbility(pokemon, move);
+    return withElectrifiedType(pokemon, withIonDelugeType(this.state, pokemon, converted));
   }
 
   private convertedByAbility(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
       move.typeFromHeldItem !== undefined ||
+      move.typeFromUser === true ||
       move.weatherBoostedType === true ||
       move.fieldTerrainBoostedType === true
     ) {
@@ -5687,7 +5691,7 @@ export class BattleEngine {
     const context = resolveCasterMoveContext(
       this.state,
       pokemon,
-      converted,
+      withIonDelugeType(this.state, pokemon, converted),
       this.effectiveTypesOf(pokemon),
       this.abilityRegistry ?? undefined,
     );

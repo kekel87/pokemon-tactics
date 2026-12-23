@@ -5,7 +5,7 @@
  *
  * The three sources have nothing in common structurally — team auras live in
  * `state.auras` keyed by `AuraKind`, Requiem lives on `pokemon.perishAura` with its
- * own radius, and Brouhaha is inferred from a lock-in move id — so this module is
+ * own radius, Brouhaha is inferred from a lock-in move id, Déluge Plasmique from a volatile — so this module is
  * where they are normalised. Every aura is anchored on its caster's LIVE position:
  * they all move when the caster moves, there is no "static aura" case.
  */
@@ -13,6 +13,8 @@
 import {
   AURA_RADIUS,
   type BattleState,
+  ION_DELUGE_RADIUS,
+  isShroudedInPlasma,
   isUproarLocked,
   type PokemonInstance,
   type Position,
@@ -29,7 +31,7 @@ interface PendingRing {
   readonly kind: AuraRingKind;
   readonly caster: PokemonInstance;
   readonly radius: number;
-  /** `actionCounter` at post time for team auras; undefined for Requiem / Brouhaha. */
+  /** `actionCounter` at post time for team auras; undefined for Requiem, Brouhaha and Déluge Plasmique. */
   readonly postedAtAction: number | undefined;
 }
 
@@ -93,6 +95,14 @@ export function buildAuraRingSpecs(
         kind: AuraRingKind.Uproar,
         caster: pokemon,
         radius: UPROAR_AURA_RADIUS,
+        postedAtAction: undefined,
+      });
+    }
+    if (isShroudedInPlasma(pokemon)) {
+      pending.push({
+        kind: AuraRingKind.IonDeluge,
+        caster: pokemon,
+        radius: ION_DELUGE_RADIUS,
         postedAtAction: undefined,
       });
     }

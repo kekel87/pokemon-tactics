@@ -379,6 +379,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **7b, bug voisin.** Les liens de distance (Intimidation, pièges, Attraction) se vérifiaient avant le départ de Téléport ou de Demi-Tour : ils sont maintenant lus une fois tout le monde en place.
 - **7c, ce qui est ignoré.** Les mêmes talents que Brise Moule, lus sur la capacité : Garde Amie, Don Floral, Toison Herbue et le poids compris. Les talents qui répondent au contact (Peau Dure) jouent toujours.
 - **7c, Photo-Geyser.** Les deux attaques se comparent avec leurs crans, sans talent ni objet ; à égalité, la capacité reste spéciale (Showdown).
+- **7d, ROM.** Comme les Modules : pas d'icône au dépôt, case vide jusqu'au prochain `pnpm extract-item-icons` ; Silvallié les garde, on ne les lui retire pas. La forme de Silvallié (son type) viendra avec le lot des formes : ici, une ROM ne change que Coup Varia-Type.
+- **7d, Danse Éveil.** Puissance 100 (Champions), 90 dans la 9G. Normalise et les Peaux ne la changent pas, Électrisation si (Showdown). Sans type, elle reste Normal.
+- **7d, Déluge Plasmique.** La zone se voit par un anneau permanent au sol, comme toutes les auras depuis le plan 182, avec une pastille 🌩️ sur la barre de vie du porteur. Ball'Météo sans météo et Jugement sans Plaque deviennent Électrik. Le statut n'est pas un effet secondaire : Sans Limite et Écran Poudre n'y changent rien.
 
 ## Recette
 

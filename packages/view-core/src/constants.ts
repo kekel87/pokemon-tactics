@@ -231,6 +231,9 @@ export const AURA_INDICATOR_SYMBOL: Record<AuraKindType, string> = {
 /** Brouhaha (uproar) no-sleep aura indicator (left of the HP bar + ground ring). */
 export const UPROAR_AURA_INDICATOR_SYMBOL = "🔊";
 
+/** Déluge Plasmique (plasma-fists) indicator (left of the HP bar + ground ring). */
+export const ION_DELUGE_INDICATOR_SYMBOL = "🌩️";
+
 // --- Ground aura rings (plan 182) -------------------------------------------
 
 /**
@@ -282,6 +285,8 @@ export const AURA_RING_COLOR_BY_KIND: Record<AuraRingKind, number> = {
   [AuraRingKind.PerishAura]: 0x6b2d8f,
   /** 🔊 warm orange — no emoji basis, and the rose/pink space is already taken. */
   [AuraRingKind.Uproar]: 0xff8c42,
+  /** 🌩️ acid yellow, greener than Terrain Électrifié and far from the pale gold of Mur Lumière. */
+  [AuraRingKind.IonDeluge]: 0xd9ff2e,
 };
 
 // --- Battle floating-text: timing ------------------------------------------

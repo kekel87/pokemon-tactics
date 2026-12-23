@@ -53,6 +53,8 @@ export const StatusType = {
   Telekinesis: "telekinesis",
   /** Électrisation (electrify): every move of the holder is Electric until the end of its next turn. */
   Electrified: "electrified",
+  /** Plasma Punch (plasma-fists): Normal moves cast within 3 tiles of the holder turn Electric. */
+  IonDeluge: "ion-deluge",
   /** Frénésie (rage): Attack +1 on every hit taken, until the user's next turn. */
   Raging: "raging",
   /** Reflet Magik (magic-coat): reflectable status moves bounce, until the user's next turn. */

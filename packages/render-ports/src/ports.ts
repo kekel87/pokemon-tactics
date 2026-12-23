@@ -181,6 +181,7 @@ export const AuraRingKind = {
   ...AuraKind,
   PerishAura: "perish-aura",
   Uproar: "uproar",
+  IonDeluge: "ion-deluge",
 } as const;
 
 export type AuraRingKind = (typeof AuraRingKind)[keyof typeof AuraRingKind];

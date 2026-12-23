@@ -85,6 +85,7 @@ export interface TacticalOverride {
   naturePowerMorph?: boolean;
   knockOffBoost?: boolean;
   typeFromHeldItem?: HeldItemTypeSource;
+  typeFromUser?: boolean;
   requiresEatenBerry?: boolean;
   requiresFlingableItem?: boolean;
   callMove?: CallMoveSourceKind;
@@ -5310,5 +5311,28 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage }],
     ignoresAbilities: true,
     physicalIfStronger: true,
+  },
+  // Lot 7d : types variables.
+  "multi-attack": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+    typeFromHeldItem: HeldItemTypeSource.Memory,
+  },
+  "revelation-dance": {
+    targeting: { kind: TargetingKind.Zone, radius: 1 },
+    effects: [{ kind: EffectKind.Damage }],
+    typeFromUser: true,
+  },
+  "plasma-fists": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.IonDeluge,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
   },
 };

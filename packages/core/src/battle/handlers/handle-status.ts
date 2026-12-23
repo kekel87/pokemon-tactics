@@ -50,6 +50,7 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Raging,
   StatusTypeEnum.MagicCoat,
   StatusTypeEnum.Snatching,
+  StatusTypeEnum.IonDeluge,
 ]);
 
 const STATUS_TYPE_IMMUNITIES: Partial<Record<StatusType, readonly PokemonType[]>> = {

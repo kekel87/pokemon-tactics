@@ -1,4 +1,4 @@
-import { AuraKind, Grid, type Position } from "@pokemon-tactic/core";
+import { AuraKind, Grid, type Position, StatusType } from "@pokemon-tactic/core";
 import { MockBattle, MockPokemon } from "@pokemon-tactic/core/testing";
 import { describe, expect, it } from "vitest";
 import { buildAuraRingSpecs } from "./aura-ring-view.js";
@@ -112,6 +112,18 @@ describe("buildAuraRingSpecs", () => {
     expect(buildAuraRingSpecs(stateWith([caster]), zoneTiles).map((spec) => spec.kind)).toEqual([
       "uproar",
     ]);
+  });
+
+  it("draws Déluge Plasmique from its volatile, three tiles around", () => {
+    const caster = MockPokemon.fresh(MockPokemon.base, {
+      id: "a",
+      position: { x: 4, y: 4 },
+      volatileStatuses: [{ type: StatusType.IonDeluge, remainingTurns: -1 }],
+    });
+    const specs = buildAuraRingSpecs(stateWith([caster]), zoneTiles);
+
+    expect(specs.map((spec) => spec.kind)).toEqual(["ion-deluge"]);
+    expect(specs[0]?.tiles).toHaveLength(25);
   });
 
   it("ignores a lock-in on another move", () => {

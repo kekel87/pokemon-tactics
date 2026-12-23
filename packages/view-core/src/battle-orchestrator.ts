@@ -19,6 +19,7 @@ import {
   isEffectivelyGrounded,
   isFrozen,
   isMajorStatus,
+  isShroudedInPlasma,
   isTormentBlocked,
   isUproarLocked,
   isWithinAuraRadius,
@@ -77,6 +78,7 @@ import {
   FIELD_TERRAIN_COLOR_GRASSY,
   FIELD_TERRAIN_COLOR_MISTY,
   FIELD_TERRAIN_COLOR_PSYCHIC,
+  ION_DELUGE_INDICATOR_SYMBOL,
   PERISH_AURA_INDICATOR_SYMBOL,
   UPROAR_AURA_INDICATOR_SYMBOL,
 } from "./constants.js";
@@ -3258,6 +3260,13 @@ export class BattleOrchestrator {
         pushSpec(pokemon.id, {
           id: "uproar",
           symbol: UPROAR_AURA_INDICATOR_SYMBOL,
+          alpha: 1,
+        });
+      }
+      if (isShroudedInPlasma(pokemon)) {
+        pushSpec(pokemon.id, {
+          id: "ion-deluge",
+          symbol: ION_DELUGE_INDICATOR_SYMBOL,
           alpha: 1,
         });
       }

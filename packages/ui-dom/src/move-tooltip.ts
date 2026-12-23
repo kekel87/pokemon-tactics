@@ -86,6 +86,7 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "moveTooltip.tag.rage",
   [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
   [StatusType.Snatching]: "moveTooltip.tag.snatch",
+  [StatusType.IonDeluge]: "moveTooltip.tag.ionDeluge",
 };
 
 const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
@@ -97,6 +98,7 @@ const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
 const ITEM_TYPE_TAG_KEY: Record<HeldItemTypeSource, string> = {
   plate: "moveTooltip.tag.typeFromPlate",
   drive: "moveTooltip.tag.typeFromDrive",
+  memory: "moveTooltip.tag.typeFromMemory",
   berry: "moveTooltip.tag.typeFromBerry",
 };
 
@@ -347,6 +349,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
   if (move.typeFromHeldItem !== undefined) {
     keys.push(ITEM_TYPE_TAG_KEY[move.typeFromHeldItem]);
+  }
+  if (move.typeFromUser === true) {
+    keys.push("moveTooltip.tag.typeFromUser");
   }
   if (move.requiresEatenBerry === true) {
     keys.push("moveTooltip.tag.requiresBerry");

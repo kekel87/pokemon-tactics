@@ -87,9 +87,11 @@ function resolveWeatherBallMove(move: MoveDefinition, activeWeather: Weather): M
   if (!move.weatherBoostedType) {
     return move;
   }
+  const type = getWeatherBallType(activeWeather);
   return {
     ...move,
-    type: getWeatherBallType(activeWeather),
+    // A clear sky leaves it the type it came with (Déluge Plasmique).
+    type: type === PokemonType.Normal ? move.type : type,
     power: getWeatherBallBp(activeWeather, move.power),
   };
 }
