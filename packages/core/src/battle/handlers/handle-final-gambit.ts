@@ -3,6 +3,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { EffectContext } from "../effect-handler-registry";
 import { moveEffectiveness } from "../move-effectiveness";
+import { storeDamage } from "../stored-damage";
 
 /** What Tout ou Rien takes off its target, 0 against an immune one. */
 export function finalGambitDamage(caster: PokemonInstance, effectiveness: number): number {
@@ -46,6 +47,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   const damage = finalGambitDamage(caster, effectiveness);
   const applied = Math.min(damage, target.currentHp);
   target.currentHp -= applied;
+  storeDamage(target, caster.id, applied);
   context.shared.lastDamageDealt += applied;
 
   const clock = context.state.actionCounter ?? 0;

@@ -20,6 +20,7 @@ export {
   endTurnsUntil,
   eventTypes,
   FOE_TILE,
+  type PlayedMove,
   playMove,
   selectableMoves,
   setupMove,

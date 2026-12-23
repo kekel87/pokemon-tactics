@@ -37,6 +37,7 @@ import {
 /** Moves whose charge turn shows a flavour label instead of the bare move name. */
 const CHARGING_FLOAT_LABEL_KEYS: Record<string, string> = {
   "solar-beam": "move.charging.solar-beam",
+  bide: "move.charging.bide",
 };
 
 /**
