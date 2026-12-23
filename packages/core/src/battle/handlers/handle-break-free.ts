@@ -3,8 +3,7 @@ import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
 import { isBindingStatus } from "../is-binding-status";
-
-const BREAKABLE_STATUSES = [StatusType.Seeded, StatusType.Trapped];
+import { trapReleaseEvents } from "../trap-kind";
 
 /**
  * Tour Rapide, Toupie Éclat: a user still standing shakes off Vampigraine and the traps that hurt
@@ -18,7 +17,16 @@ export function handleBreakFree({ attacker }: EffectContext): BattleEvent[] {
   attacker.volatileStatuses = attacker.volatileStatuses.filter(
     (status) => !isBindingStatus(status),
   );
-  return BREAKABLE_STATUSES.filter((status) => shakenOff.some(({ type }) => type === status)).map(
-    (status) => ({ type: BattleEventType.StatusRemoved, targetId: attacker.id, status }),
-  );
+  const events: BattleEvent[] = [];
+  if (shakenOff.some(({ type }) => type === StatusType.Seeded)) {
+    events.push({
+      type: BattleEventType.StatusRemoved,
+      targetId: attacker.id,
+      status: StatusType.Seeded,
+    });
+  }
+  if (shakenOff.some(({ type }) => type === StatusType.Trapped)) {
+    events.push(...trapReleaseEvents(attacker));
+  }
+  return events;
 }

@@ -45,6 +45,8 @@ describe("sludge-bomb", () => {
       id: "target-1",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
+      currentHp: 500,
+      maxHp: 500,
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine, state } = buildMoveTestEngine([caster, target]);

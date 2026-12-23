@@ -3530,11 +3530,14 @@ const wellBakedBody: AbilityHandler = {
   },
 };
 
-// Corps en Or (good-as-gold): status moves aimed at the holder have no effect.
+// Corps en Or (good-as-gold): status moves aimed at the holder have no effect. What falls on the whole
+// field ignores it (Change-Côté, Buée Noire), but for the tea of Thérémonie, served to each.
 const goodAsGold: AbilityHandler = {
   id: "good-as-gold",
   onMoveImmunity: (context) =>
-    context.move.category === Category.Status && context.move.targeting.kind !== TargetingKind.Self
+    context.move.category === Category.Status &&
+    context.move.targeting.kind !== TargetingKind.Self &&
+    (context.move.hitsWholeField !== true || context.move.id === "teatime")
       ? { blocked: true, events: [abilityEvent(context.self, "good-as-gold", [context.self.id])] }
       : { blocked: false, events: [] },
 };
