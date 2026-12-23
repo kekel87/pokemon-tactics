@@ -5,6 +5,7 @@ import { ActionKind } from "../enums/action-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { PlayerId } from "../enums/player-id";
 import { PokemonGender } from "../enums/pokemon-gender";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { TerrainType } from "../enums/terrain-type";
 import { MockBattle } from "../testing/mock-battle";
@@ -572,6 +573,43 @@ describe("scoreAction — grouped AI pass (plan 160)", () => {
     expect(
       scoreMoveOn("final-gambit", { currentHp: 40, maxHp: 200 }, { currentHp: 30, maxHp: 100 }),
     ).toBeGreaterThan(0);
+  });
+
+  const windUp = (
+    moveId: string,
+    attacker: Partial<PokemonInstance>,
+    defender: Partial<PokemonInstance>,
+  ) => {
+    const { engine, moveRegistry } = buildEngine(attacker, defender);
+    return scoreAction(
+      {
+        kind: ActionKind.UseMove,
+        pokemonId: "p1-charmander",
+        moveId,
+        targetPosition: { x: 0, y: 0 },
+      },
+      engine.getGameState(PlayerId.Player1),
+      moveRegistry,
+      engine,
+      HARD_PROFILE,
+    );
+  };
+
+  it.each(["fly", "dig", "bounce", "phantom-force", "sky-attack", "solar-beam"])(
+    "winds %s up with a foe in reach, not without one",
+    (moveId) => {
+      const types = { typeOverride: [PokemonType.Water] };
+      expect(windUp(moveId, {}, { ...types, position: { x: 2, y: 0 } })).toBeGreaterThan(0);
+      expect(windUp(moveId, {}, { ...types, position: { x: 5, y: 5 } })).toBeLessThan(0);
+    },
+  );
+
+  it("winds up more gladly when it hides the mon from a K.O.", () => {
+    const foe = { position: { x: 1, y: 0 }, moveIds: ["earthquake"], currentHp: 300, maxHp: 300 };
+    const healthy = windUp("fly", { currentHp: 300, maxHp: 300 }, foe);
+    const cornered = windUp("fly", { currentHp: 1, maxHp: 300 }, foe);
+    expect(healthy).toBeGreaterThan(0);
+    expect(cornered).toBeGreaterThan(healthy);
   });
 
   it("never dashes onto a tile where it would faint, even for a K.O.", () => {
