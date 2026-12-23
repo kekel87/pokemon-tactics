@@ -2,15 +2,17 @@ import type { HeldItemDefinition } from "../types/held-item-definition";
 import type { MoveDefinition } from "../types/move-definition";
 
 /**
- * Jugement (judgment): a `typeFromHeldPlate` move takes the type of the caster's active Plate, and
- * stays Normal without one (no Plate, or the item suppressed by Zone Magique / Maladresse).
+ * A `typeFromHeldItem` move (Jugement, Techno-Buster, Don Naturel) takes the type of the item its
+ * user holds, when it is of the right family. It stays Normal otherwise, or with the item suppressed
+ * (Zone Magique, Maladresse).
  */
-export function withHeldPlateType(
+export function withHeldItemType(
   move: MoveDefinition,
   heldItem: HeldItemDefinition | undefined,
 ): MoveDefinition {
-  if (move.typeFromHeldPlate !== true || heldItem?.plateType === undefined) {
+  const granted = heldItem?.grantedMoveType;
+  if (granted === undefined || move.typeFromHeldItem !== granted.source) {
     return move;
   }
-  return { ...move, type: heldItem.plateType };
+  return { ...move, type: granted.type, power: granted.power ?? move.power };
 }

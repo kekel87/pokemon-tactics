@@ -321,6 +321,15 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
     ({ attacker, itemRegistry }) => itemRegistry?.get(attacker.heldItemId ?? "")?.flingPower ?? 0,
   ],
   [DynamicPowerKind.StockpileLayers, ({ attacker }) => 100 * (attacker.stockpileCount ?? 0)],
+  [
+    DynamicPowerKind.AfterTwinMove,
+    ({ move, battleState }) =>
+      move.dynamicPower?.twinMoveId !== undefined &&
+      battleState?.lastLandedMoveId === move.dynamicPower.twinMoveId
+        ? move.power * 2
+        : move.power,
+  ],
+  [DynamicPowerKind.HeldBerryGift, ({ move }) => move.power],
 ]);
 
 /**

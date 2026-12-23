@@ -66,4 +66,9 @@ export interface BattleState {
    * Records the move actually executed — never a metamove (a call-move source is filtered out).
    */
   lastMoveUsedGlobally?: string;
+  /**
+   * The same move when it landed, `undefined` after one that missed or was stopped (Éclair Croix and
+   * Flamme Croix double after one another).
+   */
+  lastLandedMoveId?: string;
 }

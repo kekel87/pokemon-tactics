@@ -4,6 +4,7 @@ import type { TerrainType } from "../enums/terrain-type";
 import type { DamageModifyContext } from "./ability-definition";
 import type { BattleEvent } from "./battle-event";
 import type { BattleState } from "./battle-state";
+import type { GrantedMoveType } from "./granted-move-type";
 import type { LocalizedText } from "./localized-text";
 import type { MoveDefinition } from "./move-definition";
 import type { PokemonInstance } from "./pokemon-instance";
@@ -96,8 +97,8 @@ export interface HeldItemHandler {
   id: string;
   /** True for berries. Tension (unnerve) suppresses berry consumption while a living enemy carries it. */
   isBerry?: boolean;
-  /** Plates: the type Jugement (judgment) takes when the holder uses it. */
-  plateType?: PokemonType;
+  /** Plates, Drives, berries: the type that Jugement, Techno-Buster or Don Naturel takes from it. */
+  grantedMoveType?: GrantedMoveType;
   /** A Gem (Joyau): spent on its first damaging move of its type; Calcination burns it like a berry. */
   isGem?: boolean;
   onDamageModify?: (context: DamageModifyContext) => number;

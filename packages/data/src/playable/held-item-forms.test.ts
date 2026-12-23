@@ -27,6 +27,7 @@ describe("held-item forms", () => {
   it("locks every form item to its species only", () => {
     expect(lockedHeldItemIds("giratina")).toEqual([HeldItemId.GriseousOrb]);
     expect(lockedHeldItemIds("arceus")).toHaveLength(17);
+    expect(lockedHeldItemIds("genesect")).toHaveLength(4);
     expect(lockedHeldItemIds("pikachu")).toEqual([]);
   });
 

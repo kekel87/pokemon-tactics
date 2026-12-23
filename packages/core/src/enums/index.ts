@@ -20,6 +20,7 @@ export { FieldTerrain } from "./field-terrain";
 export { FieldTerrainBonusWho } from "./field-terrain-bonus-who";
 export { ForfeitReason } from "./forfeit-reason";
 export { HeldItemId } from "./held-item-id";
+export { HeldItemTypeSource } from "./held-item-type-source";
 export { HitAndRunRetreatFallbackReason } from "./hit-and-run-retreat-fallback-reason";
 export { MoveFailedReason } from "./move-failed-reason";
 export { Nature } from "./nature";

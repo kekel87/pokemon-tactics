@@ -181,6 +181,11 @@ export const HeldItemId = {
   IceGem: "ice-gem",
   DragonGem: "dragon-gem",
   DarkGem: "dark-gem",
+  // Plan 312: Genesect's Drives.
+  DouseDrive: "douse-drive",
+  ShockDrive: "shock-drive",
+  BurnDrive: "burn-drive",
+  ChillDrive: "chill-drive",
   // Plan 262: Gen 6 items.
   FairyGem: "fairy-gem",
   KeeBerry: "kee-berry",

@@ -929,6 +929,10 @@ export interface Translations {
   "moveTooltip.tag.rage": string;
   "moveTooltip.tag.magicCoat": string;
   "moveTooltip.tag.snatch": string;
+  "moveTooltip.tag.typeFromPlate": string;
+  "moveTooltip.tag.typeFromDrive": string;
+  "moveTooltip.tag.typeFromBerry": string;
+  "moveTooltip.tag.afterTwinMove": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
   "moveTooltip.tag.cureOwnStatus": string;

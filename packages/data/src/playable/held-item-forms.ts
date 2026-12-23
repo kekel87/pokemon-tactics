@@ -22,6 +22,14 @@ export const PLATE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.PixiePlate, PokemonType.Fairy],
 ]);
 
+/** Drives: the type each one gives to Techno-Buster. */
+export const DRIVE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
+  [HeldItemId.DouseDrive, PokemonType.Water],
+  [HeldItemId.ShockDrive, PokemonType.Electric],
+  [HeldItemId.BurnDrive, PokemonType.Fire],
+  [HeldItemId.ChillDrive, PokemonType.Ice],
+]);
+
 /**
  * Forms fixed at battle start by the held item (plan 260, « Formes »). The team builder shows the
  * base species; the placed instance takes the form's definition. Each item here is also locked to
@@ -44,8 +52,11 @@ export function resolveHeldItemForm(speciesId: string, heldItemId: HeldItemId | 
   );
 }
 
-/** Items `speciesId` keeps hold of (all its form items), empty for most species. */
+/** Items `speciesId` keeps hold of (all its form items, Genesect's Drives), empty for most species. */
 export function lockedHeldItemIds(speciesId: string): HeldItemId[] {
+  if (speciesId === "genesect") {
+    return [...DRIVE_TYPES.keys()];
+  }
   return HELD_ITEM_FORMS.filter((form) => form.speciesId === speciesId).map(
     (form) => form.heldItemId,
   );

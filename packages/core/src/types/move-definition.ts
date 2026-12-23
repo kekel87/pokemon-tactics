@@ -5,6 +5,7 @@ import type { ChargeReaction } from "../enums/charge-reaction";
 import type { EffectTier } from "../enums/effect-tier";
 import type { FieldTerrain } from "../enums/field-terrain";
 import type { FieldTerrainBonusWho } from "../enums/field-terrain-bonus-who";
+import type { HeldItemTypeSource } from "../enums/held-item-type-source";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { Weather } from "../enums/weather";
 import type { DynamicPowerSpec } from "./dynamic-power-spec";
@@ -51,8 +52,11 @@ export interface MoveDefinition {
   ohkoIceImmunity?: boolean;
   /** Sabotage (knock-off): ×1.5 damage when the target carries a removable item. */
   knockOffBoost?: boolean;
-  /** Jugement (judgment): the move takes the type of the caster's held Plate (`plateType`), Normal otherwise. */
-  typeFromHeldPlate?: boolean;
+  /**
+   * The move takes its type from the caster's held item when it is of this family, Normal otherwise:
+   * Plate for Jugement, Drive for Techno-Buster, berry for Don Naturel.
+   */
+  typeFromHeldItem?: HeldItemTypeSource;
   /** Éructation (belch): the move fails unless the user has eaten a berry this battle. */
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */

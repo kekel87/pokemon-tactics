@@ -8,6 +8,7 @@ import {
   FieldTerrain,
   getNatureEffect,
   HeldItemId,
+  HeldItemTypeSource,
   isHealBlocked,
   isOnFieldTerrain,
   metronomeDamageMultiplier,
@@ -22,7 +23,8 @@ import {
 } from "@pokemon-tactic/core";
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import type { ReferencePokemon } from "../loaders/reference-types";
-import { PLATE_TYPES } from "../playable/held-item-forms";
+import { DRIVE_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
+import { withNaturalGift } from "./natural-gift";
 
 const LIFE_ORB_RECOIL_FRACTION = 10;
 const LEFTOVERS_HEAL_FRACTION = 16;
@@ -1414,8 +1416,16 @@ const baseItemHandlers: HeldItemHandler[] = [
   typeBoostItem(HeldItemId.RockIncense, PokemonType.Rock),
   typeBoostItem(HeldItemId.WaveIncense, PokemonType.Water),
   // Plaques : ×1,2 sur leur type ; elles donnent aussi leur type à Arceus (forme, `HELD_ITEM_FORMS`)
-  // et à Jugement (`plateType`).
-  ...[...PLATE_TYPES].map(([id, type]) => ({ ...typeBoostItem(id, type), plateType: type })),
+  // et à Jugement (`grantedMoveType`).
+  ...[...PLATE_TYPES].map(([id, type]) => ({
+    ...typeBoostItem(id, type),
+    grantedMoveType: { source: HeldItemTypeSource.Plate, type },
+  })),
+  // Modules de Genesect : aucun bonus, seulement le type de Techno-Buster.
+  ...[...DRIVE_TYPES].map(([id, type]) => ({
+    id,
+    grantedMoveType: { source: HeldItemTypeSource.Drive, type },
+  })),
 
   // Orbes Adamant, Perlé et Platiné : ×1,2 sur les capacités Dragon et du second type de leur légendaire.
   legendaryOrb(HeldItemId.AdamantOrb, ["dialga"], PokemonType.Steel),
@@ -1605,4 +1615,6 @@ const baseItemHandlers: HeldItemHandler[] = [
   { id: HeldItemId.BoosterEnergy },
 ];
 
-export const itemHandlers: HeldItemHandler[] = baseItemHandlers.map(withFlingMetadata);
+export const itemHandlers: HeldItemHandler[] = baseItemHandlers
+  .map(withFlingMetadata)
+  .map(withNaturalGift);

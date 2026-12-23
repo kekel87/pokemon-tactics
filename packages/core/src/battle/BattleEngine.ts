@@ -13,6 +13,7 @@ import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import type { ForfeitReason } from "../enums/forfeit-reason";
 import { HeldItemId } from "../enums/held-item-id";
+import { HeldItemTypeSource } from "../enums/held-item-type-source";
 import { HitAndRunRetreatFallbackReason } from "../enums/hit-and-run-retreat-fallback-reason";
 import { MoveFailedReason } from "../enums/move-failed-reason";
 import { PokemonType } from "../enums/pokemon-type";
@@ -172,7 +173,7 @@ import { canEnterTerrain, canStopOn, canTraverse } from "./height-traversal";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
 import { consumeHeldItem } from "./held-item-transfer";
-import { withHeldPlateType } from "./held-plate-type";
+import { withHeldItemType } from "./held-plate-type";
 import { hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
@@ -1981,7 +1982,7 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
-    const plated = withHeldPlateType(
+    const plated = withHeldItemType(
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
@@ -2009,12 +2010,12 @@ export class BattleEngine {
   /**
    * The type a talent gives the move, damaging ones gaining ×1.2 power: Normalise (normalize) turns
    * every move Normal, Peau Gelée and Peau Féérique turn Normal moves Ice or Fairy. Hydrata-Son turns
-   * sound moves Water without the bonus. Jugement, Ball'Météo and Pouls Terrain keep the type they
-   * pick themselves.
+   * sound moves Water without the bonus. Jugement, Techno-Buster, Don Naturel, Ball'Météo and Pouls
+   * Terrain keep the type they pick themselves.
    */
   private withAbilityType(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (
-      move.typeFromHeldPlate === true ||
+      move.typeFromHeldItem !== undefined ||
       move.weatherBoostedType === true ||
       move.fieldTerrainBoostedType === true
     ) {
@@ -3509,6 +3510,21 @@ export class BattleEngine {
       this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
 
+    // Don Naturel (natural-gift) spends the berry before it strikes: even stopped or dodged.
+    if (conditionsMet && effectiveMove.typeFromHeldItem === HeldItemTypeSource.Berry) {
+      const berryId = pokemon.heldItemId;
+      consumeHeldItem(pokemon);
+      if (berryId !== undefined) {
+        const berrySpent: BattleEvent = {
+          type: BattleEventType.HeldItemConsumed,
+          pokemonId: pokemon.id,
+          itemId: berryId,
+        };
+        this.emit(berrySpent);
+        events.push(berrySpent);
+      }
+    }
+
     const effectEvents = this.withCheekPouch(
       // A dash can knock out its own user (wall, fall, hazard) before it reaches anyone.
       dampFizzled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
@@ -3810,6 +3826,7 @@ export class BattleEngine {
     } else {
       pokemon.lastMoveFailed = false;
     }
+    this.state.lastLandedMoveId = pokemon.lastMoveFailed ? undefined : effectiveMove.id;
     this.turnState.lastTargetIds = targets.map((t) => t.id);
     this.preMoveSnapshot = null;
 

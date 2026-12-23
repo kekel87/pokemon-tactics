@@ -53,6 +53,10 @@ export const DynamicPowerKind = {
   HeldItemFling: "held_item_fling",
   /** 100 × the caster's stockpile layers (Relâche / spit-up). 0 layers → 0 (the move fizzles first). */
   StockpileLayers: "stockpile_layers",
+  /** ×2 if the last move played on the field was `twinMoveId`, and it landed (fusion-bolt, fusion-flare). */
+  AfterTwinMove: "after_twin_move",
+  /** Power = the held berry's, already read with its type by `withHeldItemType` (natural-gift). */
+  HeldBerryGift: "held_berry_gift",
 } as const;
 
 export type DynamicPowerKind = (typeof DynamicPowerKind)[keyof typeof DynamicPowerKind];
