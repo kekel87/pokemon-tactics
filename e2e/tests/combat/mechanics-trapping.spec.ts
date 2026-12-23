@@ -26,8 +26,9 @@ test("§5.24 piège partiel : le chip 1/8 entame la cible piégée en fin de tou
   await scene.castFirstMove(2, 2);
   await expect(log(page, /Ronflex est piégé/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /Ronflex perd \d+ PV/)).toHaveCount(1); // dégâts directs du cast
-  await scene.endTurn(); // fin de tour → tick du piège → 2e ligne de dégâts
-  await expect(log(page, /Ronflex perd \d+ PV/)).toHaveCount(2, { timeout: 10_000 });
+  // Ronflex joue deux tours avant Florizarre : le piège le blesse à chacun, on attend le premier.
+  await scene.endTurn();
+  await expect(log(page, /Ronflex perd \d+ PV/).nth(1)).toBeAttached({ timeout: 10_000 });
 });
 
 // §5.24 piège PUR (position-linked) : Barrage verrouille la cible SANS dégâts ; la rupture survient
