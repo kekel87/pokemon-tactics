@@ -910,6 +910,7 @@ export interface Translations {
   "moveTooltip.tag.tauntBlocked": string;
   "moveTooltip.tag.disableBlocked": string;
   "moveTooltip.tag.tormentBlocked": string;
+  "moveTooltip.tag.frozenBlocked": string;
   "moveTooltip.tag.reduceWeight": string;
   "moveTooltip.tag.swapOwnAttackDefense": string;
   "moveTooltip.tag.eatOwnBerry": string;

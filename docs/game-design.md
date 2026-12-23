@@ -450,7 +450,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 | Paralysie | -50% initiative + **12.5% proc** bloque Move et Dash | Permanent |
 | Poison | Dégâts 1/8 HP max/tour | Permanent |
 | **Poison grave** | Dégâts croissants : `toxicCounter/16` HP max/tour (1/16→15/16, cap 15) | Permanent |
-| Gel | Ne peut pas agir, **25% chance de dégel/tour**, **max 3 tours** ; une attaque Feu qui le blesse, Ébullition ou Sable Ardent le dégèle | 1-3 tours |
+| Gel | Ne peut pas agir, sauf avec une attaque qui le dégèle (Roue de Feu, Feu Sacré, Boutefeu, Ébullition…) : il garde alors son tour, sans se déplacer, et dégèle en la lançant ; **25% chance de dégel/tour**, **max 3 tours** ; une attaque Feu qui le blesse, Ébullition ou Sable Ardent le dégèle | 1-3 tours |
 | Sommeil | Ne peut pas agir, se réveille après **sample([2, 3, 3])** (≈ 2-3 tours) | 2-3 tours |
 
 > Valeurs **Pokemon Champions** (décisions #263–264). `StatusRules` injecté dans `BattleEngine` ; `DEFAULT_STATUS_RULES` = Champions.
@@ -477,7 +477,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 
 | Move | Effet | Notes d'adaptation |
 |------|-------|-------------------|
-| **Abri** / Protect | Bloque attaques de face et de côtés. | Directionnel (dos vulnérable). Pas de spam penalty. |
+| **Abri** / Protect | Bloque de face et de côtés toute la capacité : dégâts, statuts, baisses de stats, poussée. Passent quand même celles qu'Abri n'arrête pas au canon (Hurlement, Regard Noir, Buée Noire, pièges…). | Directionnel (dos vulnérable). Pas de spam penalty. |
 | **Détection** / Detect | Clone d'Abri. | Distribution roster différente. |
 | **Garde Large** / Wide Guard | Bloque les attaques de zone sur le lanceur et ses alliés à 2 tiles ou moins, sauf celles venant de derrière chacun (comme Abri). Protégé = dans le rayon au moment du coup (entrer protège, sortir non). Un allié n'est couvert que s'il est en ligne de vue du lanceur (un mur entre les deux casse la couverture). | Portée localisée, directionnel. |
 | **Prévention** / Quick Guard | Bloque prochaine attaque reçue (toute direction). Consommé en 1 coup. | Omnidirectionnel mais 1 usage. |
@@ -534,7 +534,7 @@ Conséquence : cibler une tile **derrière** un Pokemon qui utilise Abri contour
 **Comportement :**
 - S'exécute **après** les dégâts
 - Pousse chaque cible individuellement selon position relative au lanceur
-- **Bloqué si** : bord grille, tile occupée
+- **Bloqué si** : bord grille, tile occupée, obstacle, ou mur (plus de 0,5 au-dessus de la case du Pokémon, sauf s'il vole). Contre un mur, il subit les dégâts de choc du barème de chute ci-dessus ; la glissade sur glace s'arrête de la même façon
 - Avec pattern slash : chaque cible poussée dans sa direction
 
 ---
@@ -732,7 +732,7 @@ Après déplacement, joueur peut **annuler** (avant ou après attaque).
 - **Move → Attack** : verrouille le déplacement (snapshot vidé), undo impossible
 - **Attack → Move** : undo reste disponible
 - **Action core** : `undo_move` — restaure position d'origine, remet `hasMoved` à `false`
-- **Effets annulés** : brûlure magma acquise pendant déplacement retirée si elle n'existait pas avant
+- **Effets annulés** : tout ce que le déplacement a coûté (PV des Picots et du Piège de Roc, statut des Pics Toxik ou du magma, Vitesse de la Toile Gluante, objet consommé) ; les Pics Toxik absorbés reviennent
 
 ---
 
