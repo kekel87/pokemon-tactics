@@ -760,6 +760,7 @@ export class BattleEngine {
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,
+      isStoppedByAbility: this.isStoppedByAbility(attacker, defender, move),
       isOhko: ohko,
       ohkoImmunity,
       accuracy: this.effectiveAccuracyOf(attacker, move, defender),
@@ -1348,19 +1349,36 @@ export class BattleEngine {
         const target =
           selectedTargetId === undefined ? undefined : this.state.pokemon.get(selectedTargetId);
         const lastId = target?.lastUsedMoveId;
-        if (lastId === undefined || this.moveRegistry.get(lastId) === undefined) {
+        if (lastId === undefined || !this.canCopyMove(caster, lastId)) {
           return null;
         }
         return { calledMoveId: lastId, reveal: true, copiedMonId: selectedTargetId };
       }
       case CallMoveSourceKind.GlobalLast: {
         const lastId = this.state.lastMoveUsedGlobally;
-        if (lastId === undefined || this.moveRegistry.get(lastId) === undefined) {
+        if (lastId === undefined || !this.canCopyMove(caster, lastId)) {
           return null;
         }
         return { calledMoveId: lastId, reveal: true };
       }
     }
+  }
+
+  /** Photocopie and Mimique fail on Second Souffle with nobody to raise, rather than leave no aim. */
+  private canCopyMove(caster: PokemonInstance, moveId: string): boolean {
+    const move = this.moveRegistry.get(moveId);
+    return (
+      move !== undefined &&
+      (move.targetsFaintedAlly !== true ||
+        (caster.hasRevivedAlly !== true && this.getValidTargetPositions(caster, move).length > 0))
+    );
+  }
+
+  /** Photocopie has something to copy. Read-only, for the AI. */
+  canCopyLastMove(casterId: string): boolean {
+    const caster = this.state.pokemon.get(casterId);
+    const lastId = this.state.lastMoveUsedGlobally;
+    return caster !== undefined && lastId !== undefined && this.canCopyMove(caster, lastId);
   }
 
   /**
@@ -1487,14 +1505,20 @@ export class BattleEngine {
     ) {
       return true;
     }
-    if (!knowsTargetAbility) {
-      return false;
-    }
+    return knowsTargetAbility && this.isStoppedByAbility(attacker, target, move);
+  }
+
+  /** The ability of the target takes the whole move for itself: Absorbe-Eau, Anti-Bruit, Garde Mystik… */
+  private isStoppedByAbility(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): boolean {
     const ability = resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker);
     if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
-    if (!isOffensive) {
+    if (!isOffensiveMove(move)) {
       return false;
     }
     if (
@@ -2046,9 +2070,18 @@ export class BattleEngine {
       }
       mon.abilitySuppressedByGas = suppressed ? true : undefined;
     }
-    // Piège Sable (plan 163): recompute the adjacency trap AFTER gas, so a gas-suppressed Arena Trap
-    // no longer traps. Drives the Move gate + the "piégé" badge, and emits a floating text on each
-    // trapped/released transition.
+    // AFTER gas, so a gas-suppressed Arena Trap no longer traps.
+    return this.recomputeArenaTraps();
+  }
+
+  /**
+   * Piège Sable, Marque Ombre (plan 163): who is trapped by a neighbour. Drives the Move gate + the
+   * "piégé" badge, and tells each transition for its floating text.
+   */
+  private recomputeArenaTraps(): BattleEvent[] {
+    if (!this.abilityRegistry) {
+      return [];
+    }
     const events: BattleEvent[] = [];
     for (const mon of this.state.pokemon.values()) {
       const wasTrapped = mon.arenaTrapped === true;
@@ -3945,6 +3978,11 @@ export class BattleEngine {
 
     // Once everybody stands where the move leaves them, Téléport and Demi-Tour included.
     this.emitPositionLinkedChecks(events);
+    // A trapper that fell, moved or lost its ability frees its neighbours now, not at the next step.
+    for (const trapEvent of this.recomputeArenaTraps()) {
+      this.emit(trapEvent);
+      events.push(trapEvent);
+    }
 
     this.applyChoiceLock(pokemon, moveId);
 
