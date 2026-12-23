@@ -1,6 +1,8 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { postFieldTerrain } from "../battle/field-terrain-system";
 import { ActionKind } from "../enums/action-kind";
+import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
@@ -337,5 +339,70 @@ describe("the AI and unlikely effects", () => {
     expect(
       score("spore", { foe: { ...foe, revealedAbility: true }, profile: MEDIUM_PROFILE }),
     ).toBe(-1);
+  });
+
+  it("prefers Lance-Flammes to Envieflamme while the target has no fresh boost", () => {
+    const boosted = { hasFreshStatBoost: true };
+
+    expect(score("flamethrower", { profile: MEDIUM_PROFILE })).toBeGreaterThan(
+      score("burning-jealousy", { profile: MEDIUM_PROFILE }),
+    );
+    expect(score("burning-jealousy", { foe: boosted })).toBeGreaterThan(score("burning-jealousy"));
+  });
+
+  it.each([
+    ["Spore", "spore", { typeOverride: [PokemonType.Grass] }],
+    ["Rugissement", "growl", { abilityId: "clear-body" }],
+    [
+      "Rugissement at the floor",
+      "growl",
+      { statStages: { ...MockPokemon.base.statStages, attack: -6 } },
+    ],
+    ["Toile Toxique", "toxic-thread", { substituteHp: 50 }],
+  ])("doesn't play %s for nothing", (_label, moveId, foe) => {
+    expect(score(moveId, { foe })).toBe(-1);
+  });
+
+  it("ignores the added effects of attacks on Écran Poudre", () => {
+    const burnt = { statusEffects: [{ type: StatusType.Burned, remainingTurns: null }] };
+    const dusty = { abilityId: "shield-dust" };
+
+    expect(score("flamethrower", { foe: dusty })).toBe(
+      score("flamethrower", { foe: { ...dusty, ...burnt } }),
+    );
+  });
+
+  it("keeps the odds of Poudre Dodo with Sérénité", () => {
+    expect(score("sleep-powder", { caster: { abilityId: "serene-grace" } })).toBe(
+      score("sleep-powder"),
+    );
+  });
+
+  it("doesn't guess a hidden Balle Fer on Champ Électrifié", () => {
+    const play = (revealedItem: boolean) => {
+      const { engine, state } = setupMove("spore", {
+        foe: { typeOverride: [PokemonType.Flying], heldItemId: HeldItemId.IronBall, revealedItem },
+      });
+      const foe = state.pokemon.get("foe");
+      if (!foe) {
+        throw new Error("no foe");
+      }
+      postFieldTerrain(state, foe, FieldTerrain.Electric);
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "spore",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        MOVES,
+        engine,
+        MEDIUM_PROFILE,
+      );
+    };
+
+    expect(play(false)).toBeGreaterThan(0);
+    expect(play(true)).toBe(-1);
   });
 });

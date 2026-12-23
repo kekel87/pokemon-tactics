@@ -1,5 +1,6 @@
 import { isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
+import { effectConditionHolds } from "../battle/condition-eval";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveAbilityId } from "../battle/effective-ability";
@@ -18,11 +19,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
-import {
-  bypassesSubstitute,
-  hasSubstitute,
-  shouldSubstituteBlock,
-} from "../battle/substitute-system";
+import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -53,7 +50,7 @@ import type { Position } from "../types/position";
 import { directionFromTo } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
-import { knownAbilityId, knownHeldItemId } from "./hidden-info";
+import { asKnown, knownAbilityId, knownHeldItemId } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
 import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
@@ -578,23 +575,11 @@ function scoreUseMove(
         casterGender !== PokemonGender.Genderless &&
         effectiveGender(target) !== PokemonGender.Genderless &&
         effectiveGender(target) !== casterGender &&
-        !target.volatileStatuses.some((volatile) => volatile.type === StatusType.Infatuated),
+        !isStatusBlocked(currentPokemon, target, move, StatusType.Infatuated, engine, capabilities),
     );
     if (!anyValid) {
       return -1;
     }
-  }
-
-  const onlyInflictsStatus =
-    getEffectivePowerFloor(move) === 0 &&
-    move.effects.every((effect) => effect.kind === EffectKind.Status);
-  if (
-    onlyInflictsStatus &&
-    targetsHit.every((target) =>
-      isStatusBlocked(currentPokemon, target, move, engine, capabilities),
-    )
-  ) {
-    return -1;
   }
 
   let score = 0;
@@ -644,12 +629,7 @@ function scoreUseMove(
     score -= weights.killPotential * 0.3 * alliesHit.length;
   }
 
-  const hasEnemyDebuff = move.effects.some(
-    (effect) =>
-      effect.kind === EffectKind.StatChange &&
-      effect.target === EffectTarget.Targets &&
-      effect.stages < 0,
-  );
+  const hasEnemyDebuff = move.effects.some(isEnemyDrop);
   const hasStatus = move.effects.some((effect) => effect.kind === EffectKind.Status);
   const isFlinchApplication = move.effects.some(
     (effect) =>
@@ -668,14 +648,14 @@ function scoreUseMove(
   const isSpiteApplication = move.effects.some((effect) => effect.kind === EffectKind.SpiteCtTax);
 
   // Tout ce qui suit ne vaut que si l'attaque touche.
-  const landing = Math.max(
-    ...targetsHit.map((target) =>
-      expectedHitChance(currentPokemon, move.id, target, engine, capabilities),
-    ),
+  const landingOn = (target: PokemonInstance) =>
+    expectedHitChance(currentPokemon, move.id, target, engine, capabilities);
+  const landing = Math.max(...targetsHit.map(landingOn));
+  const oddsOn = (target: PokemonInstance, isWanted: (effect: Effect) => boolean) =>
+    landingOn(target) * effectOdds(currentPokemon, target, move, isWanted, engine, capabilities);
+  const statusOdds = Math.max(
+    ...targetsHit.map((target) => oddsOn(target, (effect) => effect.kind === EffectKind.Status)),
   );
-  const oddsOf = (isWanted: (effect: Effect) => boolean) =>
-    landing * (capabilities.readsDamage ? effectOdds(currentPokemon, move, isWanted) : 1);
-  const statusOdds = oddsOf((effect) => effect.kind === EffectKind.Status);
 
   if (hasEnemyDebuff) {
     /*
@@ -689,13 +669,11 @@ function scoreUseMove(
      * La marge est prise sur les cibles réellement touchées : baisser la Défense d'un ennemi déjà à
      * -6 vaut zéro, mais la baisser chez son voisin intact vaut plein tarif.
      */
-    const debuffOdds = oddsOf(
-      (effect) =>
-        effect.kind === EffectKind.StatChange &&
-        effect.target === EffectTarget.Targets &&
-        effect.stages < 0,
+    const drops = targetsHit.map(
+      (target) => oddsOn(target, isEnemyDrop) * enemyDebuffHeadroom([target], move),
     );
-    score += debuffOdds * weights.statChanges * 1.5 * enemyDebuffHeadroom(targetsHit, move);
+    const averageDrop = drops.reduce((total, drop) => total + drop, 0) / drops.length;
+    score += averageDrop * weights.statChanges * 1.5;
   }
   if (isDisableApplication) {
     score += landing * scoreDisableApplication(targetsHit, moveRegistry, weights);
@@ -707,20 +685,19 @@ function scoreUseMove(
     score += landing * scoreSpiteApplication(targetsHit, weights, state);
   } else if (isFlinchApplication) {
     // Bluff (fake-out, plan 150) : le flinch ne vaut que s'il prive la menace n°1 de son tour.
-    const flinchOdds = oddsOf(
-      (effect) =>
-        effect.kind === EffectKind.Status &&
-        "status" in effect &&
-        effect.status === StatusType.Flinch,
+    const flinchOdds = Math.max(
+      ...targetsHit.map((target) =>
+        oddsOn(
+          target,
+          (effect) =>
+            effect.kind === EffectKind.Status &&
+            "status" in effect &&
+            effect.status === StatusType.Flinch,
+        ),
+      ),
     );
     score += flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
-  } else if (
-    hasStatus &&
-    (targetsHit.length === 0 ||
-      targetsHit.some(
-        (target) => !isStatusBlocked(currentPokemon, target, move, engine, capabilities),
-      ))
-  ) {
+  } else if (hasStatus) {
     score += statusOdds * weights.statChanges;
   }
 
@@ -844,11 +821,15 @@ function scoreUseMove(
         continue;
       }
       if (target.id === threat?.id) {
-        score += landing * weights.statChanges;
+        score += statusOdds * weights.statChanges;
       }
     }
   }
 
+  const onlyHinders = hasStatus || hasEnemyDebuff || isDisableApplication || isEncoreApplication;
+  if (score === 0 && onlyHinders && getEffectivePowerFloor(move) === 0) {
+    return -1;
+  }
   return applyCtWeight(score, securesKo, engine.moveCtBaseCost(currentPokemon, move));
 }
 
@@ -1991,18 +1972,64 @@ function statChangesToward(
   );
 }
 
-/** Chance that at least one of the wanted effects goes off once the move has hit. */
+function isEnemyDrop(
+  effect: Effect,
+): effect is Extract<Effect, { kind: typeof EffectKind.StatChange }> {
+  return (
+    effect.kind === EffectKind.StatChange &&
+    effect.target === EffectTarget.Targets &&
+    effect.stages < 0
+  );
+}
+
+/** False when the profile knows that this effect of the move does nothing to the target. */
+function canTakeHold(
+  effect: Effect,
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+): boolean {
+  if (effect.kind === EffectKind.Status && effect.target !== EffectTarget.Self) {
+    const statuses = "statuses" in effect ? effect.statuses : [effect.status];
+    return statuses.some((status) =>
+      engine.canReceiveStatus(caster, target, move, status, capabilities.readsDamage),
+    );
+  }
+  return (
+    !isEnemyDrop(effect) || engine.canLowerStat(caster, target, move, effect.stat, effect.stages)
+  );
+}
+
+/** Chance that at least one of the wanted effects works on the target once the move has hit. */
 function effectOdds(
   caster: PokemonInstance,
+  target: PokemonInstance,
   move: MoveDefinition,
   isWanted: (effect: Effect) => boolean,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
 ): number {
+  const known = asKnown(target, capabilities);
+  const effects = move.effects.filter(
+    (effect) => isWanted(effect) && canTakeHold(effect, caster, known, move, engine, capabilities),
+  );
+  if (!capabilities.readsDamage) {
+    return effects.length > 0 ? 1 : 0;
+  }
   const ability = effectiveAbilityId(caster);
   const dealsDamage = isOffensiveMove(move);
+  const isShielded = engine.blocksSecondaryEffects(caster, known);
   const groups = new Set<number>();
   let noneGoesOff = 1;
-  for (const effect of move.effects.filter(isWanted)) {
-    if (ability === "sheer-force" && isSecondaryEffect(effect, dealsDamage)) {
+  for (const effect of effects) {
+    const isSecondary = isSecondaryEffect(effect, dealsDamage);
+    const condition = "appliesIf" in effect ? effect.appliesIf : undefined;
+    if (
+      (isSecondary && (ability === "sheer-force" || isShielded)) ||
+      (condition !== undefined && !effectConditionHolds(condition, caster, target))
+    ) {
       continue;
     }
     // Effects of one group share a single roll.
@@ -2014,7 +2041,7 @@ function effectOdds(
       groups.add(group);
     }
     const chance = ("chance" in effect ? effect.chance : undefined) ?? 100;
-    const boosted = ability === "serene-grace" ? chance * 2 : chance;
+    const boosted = isSecondary && ability === "serene-grace" ? chance * 2 : chance;
     noneGoesOff *= 1 - Math.min(100, boosted) / 100;
   }
   return 1 - noneGoesOff;
@@ -2205,34 +2232,17 @@ function scoreAbilityManip(
   );
 }
 
-/** A Clone or Rune Protect, both in plain sight, stops every status `move` would inflict. */
+/** True when the profile knows that `move` cannot put `status` on the target. */
 function isStatusBlocked(
   caster: PokemonInstance,
   target: PokemonInstance,
   move: MoveDefinition,
+  status: StatusType,
   engine: BattleEngine,
   capabilities: AiProfile["capabilities"],
 ): boolean {
-  if (shouldSubstituteBlock(caster, target, move)) {
-    return true;
-  }
-  const statuses = move.effects.flatMap((effect) => {
-    if (effect.kind === EffectKind.Yawn) {
-      return [StatusType.Asleep];
-    }
-    if (effect.kind !== EffectKind.Status || effect.target === EffectTarget.Self) {
-      return [];
-    }
-    return "statuses" in effect ? effect.statuses : [effect.status];
-  });
-  const knows = {
-    types: capabilities.readsDamage,
-    ability: knownAbilityId(target, capabilities) !== undefined,
-  };
-  return (
-    statuses.length > 0 &&
-    statuses.every((status) => !engine.canReceiveStatus(caster, target, status, knows))
-  );
+  const known = asKnown(target, capabilities);
+  return !engine.canReceiveStatus(caster, known, move, status, capabilities.readsDamage);
 }
 
 /**
@@ -2255,7 +2265,7 @@ function scoreYawn(
   if (target.drowsyTurns !== undefined && target.drowsyTurns > 0) {
     return -1;
   }
-  if (isStatusBlocked(caster, target, move, engine, capabilities)) {
+  if (isStatusBlocked(caster, target, move, StatusType.Asleep, engine, capabilities)) {
     return -1;
   }
   if (target.statusEffects.length > 0) {

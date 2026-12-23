@@ -51,3 +51,19 @@ export function knownAbilityId(
   }
   return undefined;
 }
+
+/**
+ * `target` tel que ce palier le connaît : l'objet et le talent qu'il n'a pas le droit de lire sont
+ * retirés. À passer au moteur quand la réponse dépend de l'un ou de l'autre.
+ */
+export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): PokemonInstance {
+  if (capabilities.seesHiddenInfo) {
+    return target;
+  }
+  const { heldItemId, ...rest } = target;
+  return {
+    ...rest,
+    ...(target.revealedItem === true && heldItemId !== undefined ? { heldItemId } : {}),
+    ...(target.revealedAbility === true ? {} : { abilitySuppressed: true }),
+  };
+}

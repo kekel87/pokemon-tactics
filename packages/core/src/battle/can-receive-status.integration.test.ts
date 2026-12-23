@@ -1,16 +1,28 @@
+import { loadData } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { AuraKind } from "../enums/aura-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { FieldTerrain } from "../enums/field-terrain";
+import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
+import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { eventTypes, FOE_TILE, setupMove, volatile } from "../testing";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { postAura } from "./aura-system";
 import { postFieldTerrain } from "./field-terrain-system";
+
+const MOVES = new Map(loadData().moves.map((move) => [move.id, move]));
+const moveOf = (moveId: string) => {
+  const move = MOVES.get(moveId);
+  if (!move) {
+    throw new Error(`no ${moveId}`);
+  }
+  return move;
+};
 
 type Foe = Partial<PokemonInstance>;
 type Setup = (state: BattleState) => unknown;
@@ -111,6 +123,25 @@ describe("canReceiveStatus agrees with the real move", () => {
       false,
     ],
     ["Feu Follet under Rune Protect", "will-o-wisp", StatusType.Burned, {}, underSafeguard, false],
+    ["Spore, plain target", "spore", StatusType.Asleep, {}, nothing, true],
+    ["Spore, Grass type", "spore", StatusType.Asleep, ofType(PokemonType.Grass), nothing, false],
+    [
+      "Spore, Lunettes Filtre",
+      "spore",
+      StatusType.Asleep,
+      { heldItemId: HeldItemId.SafetyGoggles },
+      nothing,
+      false,
+    ],
+    ["Feu Follet, Clone", "will-o-wisp", StatusType.Burned, { substituteHp: 50 }, nothing, false],
+    [
+      "Regard Noir, Carapace Mue",
+      "mean-look",
+      StatusType.Trapped,
+      { heldItemId: HeldItemId.ShedShell },
+      nothing,
+      false,
+    ],
   ])("%s", (_label, moveId, status, foe, prepare, expected) => {
     // Given a target in some situation
     const { engine, state } = setupMove(moveId, { foe });
@@ -122,10 +153,7 @@ describe("canReceiveStatus agrees with the real move", () => {
     }
 
     // When the engine is asked, then the move is really played
-    const announced = engine.canReceiveStatus(caster, target, status, {
-      types: true,
-      ability: true,
-    });
+    const announced = engine.canReceiveStatus(caster, target, moveOf(moveId), status, true);
     const { events } = engine.submitAction(PlayerId.Player1, {
       kind: ActionKind.UseMove,
       pokemonId: "caster",
@@ -135,6 +163,43 @@ describe("canReceiveStatus agrees with the real move", () => {
 
     // Then both say the same
     expect(eventTypes(events).includes(BattleEventType.StatusApplied)).toBe(expected);
+    expect(announced).toBe(expected);
+  });
+});
+
+describe("canLowerStat agrees with the real move", () => {
+  it.each<[string, Foe, Setup, boolean]>([
+    ["plain target", {}, nothing, true],
+    ["Corps Sain", { abilityId: "clear-body" }, nothing, false],
+    ["Contestation", { abilityId: "contrary" }, nothing, false],
+    ["Clone", { substituteHp: 50 }, nothing, false],
+    ["Brume", {}, (state) => postAura(state, foeOf(state), AuraKind.Mist), false],
+  ])("%s", (_label, foe, prepare, expected) => {
+    // Given a target in some situation
+    const { engine, state } = setupMove("leer", { foe });
+    prepare(state);
+    const caster = state.pokemon.get("caster");
+    if (!caster) {
+      throw new Error("no caster");
+    }
+
+    // When the engine is asked, then Groz'Yeux is really played
+    const announced = engine.canLowerStat(
+      caster,
+      foeOf(state),
+      moveOf("leer"),
+      StatName.Defense,
+      -1,
+    );
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "leer",
+      targetPosition: FOE_TILE,
+    });
+
+    // Then both say the same
+    expect(foeOf(state).statStages.defense < 0).toBe(expected);
     expect(announced).toBe(expected);
   });
 });

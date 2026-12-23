@@ -50,6 +50,7 @@ import { isSamePosition } from "../utils/is-same-position";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { abilityScaledStages } from "./ability-scaled-stages";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
@@ -165,7 +166,9 @@ import {
 import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
+import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
+import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
@@ -175,6 +178,7 @@ import {
   NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
+import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
@@ -1166,14 +1170,16 @@ export class BattleEngine {
   }
 
   /**
-   * True if `status` can take hold of the target right now: the dry run of `handleStatus`. What the
-   * caller isn't supposed to know (type chart, unrevealed ability) is left out of the answer.
+   * True if `move` can put `status` on the target right now: the dry run of `handleStatus`. It judges
+   * the instance it is given: hide from it what the asker isn't supposed to know. `readsTypes` false
+   * leaves the type chart out of the answer.
    */
   canReceiveStatus(
     attacker: PokemonInstance,
     target: PokemonInstance,
+    move: MoveDefinition,
     status: StatusType,
-    knows: { types: boolean; ability: boolean },
+    readsTypes: boolean,
   ): boolean {
     const isSeed = status === StatusType.Seeded;
     const alreadyHas = target.volatileStatuses.some(
@@ -1183,36 +1189,77 @@ export class BattleEngine {
     if (alreadyHas || (isMajor && target.statusEffects.some(({ type }) => isMajorStatus(type)))) {
       return false;
     }
-    const types = this.effectiveTypesOf(target);
-    if (
-      knows.types &&
-      (isImmuneToStatusByType(types, status) || (isSeed && types.includes(PokemonType.Grass)))
-    ) {
-      return false;
-    }
+    const copy = disposableCopy(target);
+    const types = readsTypes ? this.effectiveTypesOf(target) : [];
+    const abilities = this.abilityRegistry ?? undefined;
     const isAsleep = status === StatusType.Asleep;
     const weather = this.getEffectiveWeather();
     if (
+      shouldSubstituteBlock(attacker, target, move) ||
+      isImmuneToPowderMove(
+        this.state,
+        copy,
+        move,
+        types,
+        attacker,
+        abilities,
+        this.itemRegistry ?? undefined,
+      ) ||
+      isImmuneToStatusByType(types, status) ||
+      (isSeed && types.includes(PokemonType.Grass)) ||
       (status === StatusType.Frozen && shouldBlockFreezeInSun(weather)) ||
       ((isMajor || status === StatusType.Confused) &&
         isOnFieldTerrain(this.state, target, types, FieldTerrain.Misty)) ||
       (isAsleep && isOnFieldTerrain(this.state, target, types, FieldTerrain.Electric)) ||
       (isAsleep && isUnderNoSleepAura(this.state, target.position)) ||
       (status === StatusType.Telekinesis && isEffectivelyGrounded(this.state, target)) ||
+      (status === StatusType.Trapped &&
+        effectiveHeldItem(this.state, target, this.itemRegistry)?.immuneToTrapping === true) ||
       isProtectedFromStatus(this.state, attacker, target, status).protected
     ) {
       return false;
     }
-    const ability = knows.ability
-      ? resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker)
-      : undefined;
     return (
-      ability?.onStatusBlocked?.({
-        self: disposableCopy(target),
+      resolveDefensiveAbility(abilities, target, attacker)?.onStatusBlocked?.({
+        self: copy,
         status,
         source: attacker,
         weather,
       }).blocked !== true
+    );
+  }
+
+  /** True for Écran Poudre and Cape Obscure: the added effects of attacks don't reach the target. */
+  blocksSecondaryEffects(attacker: PokemonInstance, target: PokemonInstance): boolean {
+    return (
+      resolveDefensiveAbility(this.abilityRegistry ?? undefined, target, attacker)?.id ===
+        "shield-dust" ||
+      effectiveHeldItem(this.state, target, this.itemRegistry)?.suppressesIncomingSecondary === true
+    );
+  }
+
+  /** True if `move` can lower this stat of the target: the dry run of `handleStatChange`. */
+  canLowerStat(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    stat: StatName,
+    stages: number,
+  ): boolean {
+    const abilityRegistry = this.abilityRegistry ?? undefined;
+    const scaled = abilityScaledStages(abilityRegistry, target, attacker, stages);
+    return (
+      scaled < 0 &&
+      !shouldSubstituteBlock(attacker, target, move) &&
+      !resolveOpponentStatDropBlock({
+        state: this.state,
+        abilityRegistry,
+        itemRegistry: this.itemRegistry ?? undefined,
+        target: disposableCopy(target),
+        source: attacker,
+        stat,
+        stages: scaled,
+      }).blocked
     );
   }
 
