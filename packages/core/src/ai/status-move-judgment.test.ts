@@ -313,6 +313,20 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "geomancy",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "at the ceiling": {
+        caster: stages({
+          [StatName.SpAttack]: 6,
+          [StatName.SpDefense]: 6,
+          [StatName.Speed]: 6,
+        }),
+      },
+    },
+  },
+  {
     moveId: "gear-up",
     at: CASTER_TILE,
     worthIt: { caster: { abilityId: "plus" } },
