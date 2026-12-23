@@ -148,6 +148,8 @@ function magicRoomItemScenario(config: {
     id: "defender",
     playerId: PlayerId.Player2,
     position: { x: 6, y: 5 },
+    currentHp: 400,
+    maxHp: 400,
     combatStats: { hp: 400, attack: 50, defense: 50, spAttack: 50, spDefense: 50, speed: 40 },
     ...(config.defenderWeight === undefined ? {} : { weight: config.defenderWeight }),
     ...(config.defenderItem ? { heldItemId: config.defenderItem } : {}),

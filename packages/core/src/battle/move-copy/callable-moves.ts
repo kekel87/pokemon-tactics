@@ -13,6 +13,7 @@ function isMetamove(move: MoveDefinition): boolean {
  * Whether Métronome (random-all) may roll this move. Excludes:
  *  - metamoves (anti-recursion);
  *  - two-turn charge moves (un-resolvable in the single placement of the called move);
+ *  - Second Souffle (nobody to aim at most of the time; official exclusion);
  *  - Hit & Run (would need a retreat tile, outside the call-move flow);
  *  - sleep-gated (`requiresAsleep`, e.g. Ronflement) and Last-Resort-gated moves whose precondition
  *    the random caller cannot satisfy.
@@ -26,7 +27,7 @@ export function isMetronomeCallable(move: MoveDefinition): boolean {
   if (move.twoTurnCharge === true) {
     return false;
   }
-  if (move.targeting.kind === TargetingKind.HitAndRun) {
+  if (move.targetsFaintedAlly === true || move.targeting.kind === TargetingKind.HitAndRun) {
     return false;
   }
   if (move.requiresAsleep === true) {
