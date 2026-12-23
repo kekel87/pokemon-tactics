@@ -72,6 +72,7 @@ const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
   [EffectKind.Present]: "moveTooltip.tag.present",
   [EffectKind.ActLast]: "moveTooltip.tag.actLast",
   [EffectKind.GiveSubstitute]: "moveTooltip.tag.giveSubstitute",
+  [EffectKind.SplashDamage]: "moveTooltip.tag.splashDamage",
   [EffectKind.WakeTarget]: "moveTooltip.tag.wakeTarget",
 };
 
@@ -82,6 +83,11 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Raging]: "moveTooltip.tag.rage",
   [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
   [StatusType.Snatching]: "moveTooltip.tag.snatch",
+};
+
+const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
+  [DefensiveKind.SpikyShield]: "moveTooltip.tag.spikyShield",
+  [DefensiveKind.CraftyShield]: "moveTooltip.tag.craftyShield",
 };
 
 const ITEM_TYPE_TAG_KEY: Record<HeldItemTypeSource, string> = {
@@ -214,8 +220,10 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     if (effectTag !== undefined) {
       keys.push(effectTag);
     }
-    if (effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.SpikyShield) {
-      keys.push("moveTooltip.tag.spikyShield");
+    const defenseTag =
+      effect.kind === EffectKind.Defensive ? DEFENSE_TAG_KEY[effect.defenseKind] : undefined;
+    if (defenseTag !== undefined) {
+      keys.push(defenseTag);
     }
   }
   if (move.alwaysCrit === true) {

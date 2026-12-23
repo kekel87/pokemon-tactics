@@ -986,6 +986,22 @@ function scoreUseMove(
     score += landing * (healed / currentPokemon.maxHp) * weights.killPotential * 0.9;
   }
 
+  // Rebondifeu : les flammèches comptent aussi sur les coéquipiers de la cible, les nôtres compris.
+  const splash = move.effects.find((effect) => effect.kind === EffectKind.SplashDamage);
+  if (splash !== undefined) {
+    for (const target of targetsHit) {
+      const singed = [...enemies, ...allies, currentPokemon].filter(
+        (mon) =>
+          mon.id !== target.id &&
+          mon.playerId === target.playerId &&
+          mon.currentHp > 0 &&
+          manhattanDistance(mon.position, target.position) <= splash.radius,
+      ).length;
+      const side = target.playerId === currentPokemon.playerId ? -1 : 1;
+      score += landing * side * singed * splash.fraction * weights.killPotential;
+    }
+  }
+
   // Dégommage et Don Naturel perdent l'objet pour de bon : jeter ses Restes pour 5 PV ne paie pas.
   if (spendsHeldItem(move)) {
     score -= weights.statChanges * FLUNG_ITEM_WORTH;
@@ -1788,6 +1804,16 @@ function scoreSelfMove(
     }
 
     return weights.statChanges * earlyMultiplier * (1 + alliesInRadius) * threatBonus;
+  }
+
+  // Vigilance : n'arrête que les capacités de statut, inutile si aucun ennemi proche n'en a.
+  if (
+    move.effects.some(
+      (effect) =>
+        effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.CraftyShield,
+    )
+  ) {
+    return enemyHasStatusMoveInRange(enemies, currentPokemon, 5) ? weights.statChanges : -1;
   }
 
   const postFieldTerrainEffect = move.effects.find(

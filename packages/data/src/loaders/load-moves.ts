@@ -9,6 +9,7 @@ interface BaseMoveData {
   power: number;
   accuracy: number;
   pp: number;
+  hitsWholeField?: boolean;
   ignoresHeight?: boolean;
   flags?: MoveFlags;
 }
@@ -37,6 +38,8 @@ const RELEVANT_FLAGS: (keyof MoveFlags)[] = [
   "noassist",
   "defrost",
 ];
+
+const WHOLE_FIELD_TARGETS: ReadonlySet<string> = new Set(["all", "foeSide"]);
 
 function extractFlags(refFlags: Record<string, boolean>): MoveFlags | undefined {
   const flags: MoveFlags = {};
@@ -77,6 +80,7 @@ export function loadMovesFromReference(
       power: ref.power ?? 0,
       accuracy: ref.accuracy ?? 100,
       pp: ref.pp,
+      ...(WHOLE_FIELD_TARGETS.has(ref.target) ? { hitsWholeField: true } : {}),
       ...(flags ? { flags } : {}),
     });
   }

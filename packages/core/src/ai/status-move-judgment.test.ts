@@ -1,6 +1,7 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { Direction } from "../enums/direction";
 import { HeldItemId } from "../enums/held-item-id";
 import { StatName } from "../enums/stat-name";
@@ -285,6 +286,24 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "crafty-shield",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["toxic"] } },
+    pointless: { "against attacks alone": { foe: { moveIds: ["tackle"] } } },
+  },
+  {
+    moveId: "growl",
+    worthIt: { foe: attacker },
+    pointless: {
+      "behind Vigilance": {
+        foe: {
+          ...attacker,
+          activeDefense: { kind: DefensiveKind.CraftyShield, appliedAtAction: 0 },
+        },
+      },
+    },
+  },
+  {
     moveId: "gear-up",
     at: CASTER_TILE,
     worthIt: { caster: { abilityId: "plus" } },
@@ -338,6 +357,11 @@ const LOST_TURNS: Judgment[] = [
     moveId: "wildbolt-storm",
     worthIt: {},
     pointless: { "on a Ground type": { foe: { definitionId: "sandslash" } } },
+  },
+  {
+    moveId: "flame-burst",
+    worthIt: {},
+    pointless: { "against Torche": { foe: { abilityId: "flash-fire" } } },
   },
   {
     moveId: "natural-gift",

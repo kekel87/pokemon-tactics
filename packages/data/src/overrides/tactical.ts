@@ -5085,4 +5085,22 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     dynamicPower: { kind: DynamicPowerKind.HeldBerryGift },
     requiresHeldBerry: true,
   },
+  "flame-burst": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.SplashDamage, fraction: 1 / 16, radius: 1 },
+    ],
+  },
+  "crafty-shield": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.Defensive,
+        defenseKind: DefensiveKind.CraftyShield,
+        radius: WIDE_GUARD_ALLY_RADIUS,
+      },
+    ],
+    effectTier: EffectTier.Reactive,
+  },
 };

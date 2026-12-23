@@ -212,6 +212,8 @@ export type Effect =
   | { kind: typeof EffectKind.ReduceWeight; kilograms: number }
   | { kind: typeof EffectKind.SwapOwnAttackDefense }
   | { kind: typeof EffectKind.EatOwnBerry }
+  /** Teammates of the target within `radius` lose `fraction` of their max HP (Rebondifeu). */
+  | { kind: typeof EffectKind.SplashDamage; fraction: number; radius: number }
   | { kind: typeof EffectKind.TransferStatus }
   | { kind: typeof EffectKind.ImposeAbility }
   | { kind: typeof EffectKind.ConvertToTerrainType }

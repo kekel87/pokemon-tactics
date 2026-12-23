@@ -52,6 +52,7 @@ export interface ReferenceMove {
   accuracy: number | null;
   pp: number;
   priority: number;
+  target: string;
   flags: Record<string, boolean>;
 }
 

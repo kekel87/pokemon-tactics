@@ -78,6 +78,8 @@ const SCREEN_MOVES = new Set([
   "mirror-coat",
   "aurora-veil",
   "spiky-shield",
+  "crafty-shield",
+  "kings-shield",
   "magic-coat",
 ]);
 const TARGET_WAVE_MOVES = new Set([
@@ -87,7 +89,7 @@ const TARGET_WAVE_MOVES = new Set([
   "heal-pulse",
   "screech",
 ]);
-const SONG_MOVES = new Set(["sing", "perish-song", "round", "snore"]);
+const SONG_MOVES = new Set(["sing", "relic-song", "perish-song", "round", "snore"]);
 const CRY_MOVES = new Set(["growl", "roar", "snarl", "howl", "uproar"]);
 /** Line moves PMD Origins draws as a jet of particles rather than a ray. */
 const STREAM_MOVES = new Set(["flamethrower", "hydro-pump", "psybeam"]);
