@@ -6,6 +6,7 @@ import {
   type PokemonEntry,
 } from "./build-reference";
 import type { ChampionsOverride } from "./champions-override.types";
+import { parseChampionsLearnsets } from "./fetch-champions";
 
 function makeMove(overrides: Partial<MoveEntry> = {}): MoveEntry {
   return {
@@ -233,5 +234,24 @@ describe("applyChampionsOverrides", () => {
     expect(pokemon.learnset.tm).toEqual(["earthquake"]);
     expect(pokemon.learnset.levelUp).toEqual([{ level: 1, move: "tackle" }]);
     expect(pokemon.learnset.tutor).toEqual(["body-slam"]);
+  });
+
+  it("reads an empty entry as the species' own list for a form", () => {
+    const form = { id: "gourgeist-super", formName: "Super", names: { en: "x" } };
+    const own = { levelUp: [], tm: ["trick-or-treat"], tutor: [] };
+    const pokemon = {
+      id: "gourgeist",
+      learnset: { levelUp: [], tm: ["old-move"], tutor: [] },
+      forms: [{ ...form, learnset: own }],
+    } as unknown as PokemonEntry;
+    const learnsets = parseChampionsLearnsets(
+      '\tgourgeist: {\n\t\tlearnset: {\n\t\t\ttackle: ["9M"],\n\t\t},\n\t},\n\tgourgeistsuper: {},\n',
+    );
+
+    applyChampionsOverrides([], [], [], [pokemon], emptyOverride({ learnsets }));
+
+    expect(Object.keys(learnsets)).toEqual(["gourgeist", "gourgeistsuper"]);
+    expect(pokemon.learnset.tm).toEqual(["tackle"]);
+    expect(pokemon.forms[0]).toEqual(form);
   });
 });

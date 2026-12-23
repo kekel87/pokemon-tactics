@@ -80,6 +80,7 @@ export interface ItemOverride {
 /**
  * Learnset Champions — remplace entièrement celui de Showdown pour ce Pokemon.
  * Les codes ("9M", "9L15", "9T") encodent la source : M = TM, L = level-up, T = tutor.
+ * Liste vide : la forme apprend la même chose que son espèce.
  */
 export interface LearnsetOverride {
   learnset: Record<string, string[]>;
