@@ -40,38 +40,65 @@ function setup(foe: Partial<PokemonInstance>, self: Partial<PokemonInstance>, sw
 }
 
 describe("two AIs facing each other", () => {
+  it.each<[string, AiProfile, number]>([
+    ["Facile", EASY_PROFILE, 4],
+    ["Facile", EASY_PROFILE, 2],
+    ["Moyenne", MEDIUM_PROFILE, 4],
+    ["Moyenne", MEDIUM_PROFILE, 2],
+    ["Difficile", HARD_PROFILE, 4],
+    ["Difficile", HARD_PROFILE, 2],
+  ])(
+    "cross the swamp between them and finish the battle (%s, movement %i)",
+    (_, profile, movement) => {
+      const derivedStats = { ...MockPokemon.base.derivedStats, movement };
+      const { engine, state } = setup(
+        { position: { x: 2, y: 10 }, moveIds: ["tackle"], derivedStats },
+        { position: { x: 2, y: 0 }, moveIds: ["tackle"], derivedStats },
+        [2, 3, 4, 5, 6, 7, 8],
+      );
+      const guards = new Map(
+        [PlayerId.Player1, PlayerId.Player2].map((id) => [id as string, createRepetitionGuard()]),
+      );
+      const random = createPrng(1);
+
+      for (let played = 0; played < MAX_ACTIONS; played++) {
+        const playerId = state.pokemon.get(state.activePokemonId)?.playerId ?? "";
+        const action = pickScoredAction(
+          engine.getLegalActions(playerId),
+          state,
+          moveRegistry,
+          engine,
+          profile,
+          random,
+          guards.get(playerId)?.observe(state),
+        );
+        const { events } = engine.submitAction(playerId, action);
+        if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
+          return;
+        }
+      }
+      throw new Error("still going");
+    },
+  );
+
   it.each<[string, AiProfile]>([
     ["Facile", EASY_PROFILE],
     ["Moyenne", MEDIUM_PROFILE],
     ["Difficile", HARD_PROFILE],
-  ])("cross the swamp between them and finish the battle (%s)", (_, profile) => {
+  ])("step into the swamp even when slow (%s)", (_, profile) => {
+    const slow = { ...MockPokemon.base.derivedStats, movement: 2 };
     const { engine, state } = setup(
       { position: { x: 2, y: 10 }, moveIds: ["tackle"] },
-      { position: { x: 2, y: 0 }, moveIds: ["tackle"] },
+      { position: { x: 2, y: 1 }, moveIds: ["tackle"], derivedStats: slow },
       [2, 3, 4, 5, 6, 7, 8],
     );
-    const guards = new Map(
-      [PlayerId.Player1, PlayerId.Player2].map((id) => [id as string, createRepetitionGuard()]),
-    );
-    const random = createPrng(1);
+    state.activePokemonId = "p1";
+    const legal = engine.getLegalActions(PlayerId.Player1);
 
-    for (let played = 0; played < MAX_ACTIONS; played++) {
-      const playerId = state.pokemon.get(state.activePokemonId)?.playerId ?? "";
-      const action = pickScoredAction(
-        engine.getLegalActions(playerId),
-        state,
-        moveRegistry,
-        engine,
-        profile,
-        random,
-        guards.get(playerId)?.observe(state),
-      );
-      const { events } = engine.submitAction(playerId, action);
-      if (events.some((event) => event.type === BattleEventType.BattleEnded)) {
-        return;
-      }
-    }
-    throw new Error("still going");
+    expect(pickScoredAction(legal, state, moveRegistry, engine, profile, () => 0)).toMatchObject({
+      kind: ActionKind.Move,
+      path: [{ x: 2, y: 2 }],
+    });
   });
 
   it("dare the first step once the battle repeats itself", () => {
@@ -94,5 +121,30 @@ describe("two AIs facing each other", () => {
 
     expect(play(0).kind).toBe(ActionKind.EndTurn);
     expect(play(3).kind).toBe(ActionKind.Move);
+  });
+
+  it("never turn their back to break a loop", () => {
+    const { engine, state } = setup(
+      { position: { x: 1, y: 0 }, definitionId: "gastly", moveIds: ["ember"] },
+      { position: { x: 0, y: 0 }, moveIds: ["tackle"] },
+      [],
+    );
+    state.activePokemonId = "p1";
+    const play = (repetitions: number) => {
+      const legal = engine
+        .getLegalActions(PlayerId.Player1)
+        .filter((action) => action.kind !== ActionKind.Move);
+      return pickScoredAction(
+        legal,
+        state,
+        moveRegistry,
+        engine,
+        HARD_PROFILE,
+        () => 0,
+        repetitions,
+      );
+    };
+    expect(play(0).kind).toBe(ActionKind.EndTurn);
+    expect(play(3)).toEqual(play(0));
   });
 });

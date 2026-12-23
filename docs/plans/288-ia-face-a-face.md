@@ -9,15 +9,21 @@ Statut : codé, recette à faire. Branche `ia-marais`, partie de `ia-deplacement
 
 ## Comment
 
-- Le marais coûte un demi-pas dans la note d'un déplacement, contre 8 points avant, comme la lave.
-- Position répétée (filet anti-boucle existant) : la peur d'être exposé ne compte plus pour les déplacements, et
-  l'IA prend la meilleure action autre que son habituelle.
+- Le marais coûte un demi-pas dans la note d'un déplacement, contre 8 points avant, comme la lave. Passer son tour face à
+  l'ennemi vaut moins qu'un pas, sinon les Pokémon lents attendaient encore en Facile et en Moyenne.
+- Position répétée (filet anti-boucle existant) : la peur d'être exposé ne compte plus pour les déplacements, et l'IA
+  écarte tout son jeu habituel. Se retourner ou viser la case voisine avec la même capacité ne compte pas comme un autre
+  jeu.
+- Le filet compte par Pokémon : trois alliés qui passent ne font plus lâcher un K.O. au quatrième.
 
 ## Vérification
 
-- Combats de 6 contre 6 entre IA Difficiles, arrêtés à 1 000 actions : Tourbière, 11 bloqués sur 20 avant, 1 sur 40 après ;
-  Toundra, 2 sur 20 avant, aucun après. Reste un duel où Porygon se soigne sans fin.
-- `standoff.integration.test.ts` : ses 4 tests échouent avec l'ancienne IA.
+- Combats de 6 contre 6, arrêtés à 1 000 actions, blocages avant puis après : Tourbière en Difficile 11 sur 20 puis 0 sur
+  20, en Facile 8 sur 10 puis 0 sur 10 ; Toundra 2 sur 20 puis 0 sur 15.
+- Restent de rares duels de fin de partie sans vainqueur, souvent avec un Pokémon qui se soigne (2 sur 60 combats en
+  Difficile, nouvelle IA contre ancienne).
+- Force sur Arène Simple et Forêt Dense contre l'ancienne IA : 35 victoires sur 60 en Facile, 32 sur 58 en Difficile.
+- `standoff.integration.test.ts` et `repetition-guard.test.ts` échouent sans la correction.
 
 ## Contrepartie
 

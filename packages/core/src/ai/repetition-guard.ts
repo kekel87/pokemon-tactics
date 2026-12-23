@@ -31,7 +31,7 @@ import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
 export interface RepetitionGuard {
   /**
    * Enregistre la position courante et rend de quelle FORCE le filet veut écarter le choix habituel —
-   * 0 = rien à signaler. `pickScoredAction` le traduit en décalage dans son classement.
+   * 0 = rien à signaler. Au-delà d'un seuil, `pickScoredAction` écarte son action habituelle.
    *
    * Plafonné à {@link MAX_REPETITION_SIGNAL} : il s'agit de casser une symétrie, jamais de faire jouer
    * l'IA n'importe comment.
@@ -40,16 +40,14 @@ export interface RepetitionGuard {
 }
 
 /**
- * Plafond du signal, donc du nombre de rangs dont l'IA peut être poussée vers le bas.
- *
- * 🔴 **Mesuré, pas choisi**, et né d'un vrai défaut : sans plafond, le compteur brut atteignait 10 sur
- * une partie bloquée, ce qui décalait le choix de **8 rangs sur 341 actions** — et ne débloquait
- * toujours pas la partie. Jouer PLUS MAL ne casse pas une boucle ; jouer AUTREMENT, si.
+ * Plafond du signal : au-delà de la tolérance, l'IA écarte une seule action, quel que soit le compteur.
+ * Jouer PLUS MAL ne casse pas une boucle ; jouer AUTREMENT, si (mesuré au plan 214).
  */
 export const MAX_REPETITION_SIGNAL = 3;
 
 /**
- * Signature d'une position : qui est où, à combien de PV, avec quels crans de stats.
+ * Signature d'une position : à qui de jouer, qui est où, à combien de PV, avec quels crans de stats.
+ * Sans « à qui », trois alliés qui passent feraient dévier le quatrième, qui n'a encore rien répété.
  *
  * Triée par identifiant, et non dans l'ordre de la `Map` : deux pairs qui auraient inséré les mêmes
  * Pokemon dans un ordre différent doivent produire la même chaîne, sans quoi le filet se déclenche
@@ -61,7 +59,7 @@ export const MAX_REPETITION_SIGNAL = 3;
  * déterminisme ne doit pas reposer sur un invariant maintenu ailleurs.
  */
 function signature(state: BattleState): string {
-  const parts: string[] = [];
+  const parts: string[] = [state.activePokemonId];
   const sorted = [...state.pokemon.values()].sort((left, right) => {
     if (left.id < right.id) {
       return -1;

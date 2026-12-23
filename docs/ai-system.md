@@ -300,9 +300,9 @@ de portée 4 posté à 3 cases touchait le bonus de préparation **alors qu'il p
 
 ### Filet anti-boucle (`repetition-guard.ts`)
 
-Une signature de position (qui est où, à combien de PV, avec quels crans) et un compteur. À la
-troisième occurrence — le seuil des échecs — l'IA **dévie dans son classement**, décalage **borné à
-3**. Elle ne met jamais fin à la partie : aucun verdict n'est prononcé par une horloge.
+Une signature de position (à qui de jouer, qui est où, à combien de PV, avec quels crans) et un compteur. À la
+troisième occurrence — le seuil des échecs — l'IA écarte son action habituelle et prend la meilleure autre,
+notée sans la peur d'être exposée. Elle ne met jamais fin à la partie : aucun verdict n'est prononcé par une horloge.
 
 Déterminisme obligatoire : aucun appel au hasard, les deux pairs d'une partie en ligne dévient au même
 tour vers la même action.

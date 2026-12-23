@@ -79,6 +79,8 @@ const DANGEROUS_TERRAINS: ReadonlySet<TerrainType> = new Set([
   TerrainType.Swamp,
 ]);
 const DANGEROUS_TERRAIN_PENALTY = 8;
+/** Passing face to the foe: worth less than any step towards it, even a single one into the swamp. */
+const FACING_THE_FOE = 0.4;
 /**
  * The swamp only slows and poisons: worth a detour, never a wait. Counted in steps towards the foe and
  * kept under one, or a belt of swamp between two teams (Tourbière) leaves both passing their turns.
@@ -3145,7 +3147,7 @@ function scoreEndTurn(
   const closestEnemy = findClosestEnemy(currentPokemon.position, enemies);
   const desiredDirection = directionFromTo(currentPokemon.position, closestEnemy);
 
-  return action.direction === desiredDirection ? 1 : 0;
+  return action.direction === desiredDirection ? FACING_THE_FOE : 0;
 }
 
 function getAliveEnemies(state: BattleState, currentPokemon: PokemonInstance): PokemonInstance[] {

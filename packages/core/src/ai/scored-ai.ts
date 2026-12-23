@@ -73,15 +73,15 @@ export function pickScoredAction(
      * 🔴 On tourne en rond : on DÉVIE, au lieu de rejouer l'optimum qui nous a ramenés ici. L'IA prend la
      * meilleure AUTRE action, notée sans la peur d'être exposée : c'est souvent elle qui fige le combat.
      *
-     * L'habituelle s'écarte par identité et non par rang : noté sans la peur, le classement change, et le
-     * deuxième rang peut être justement l'action qu'on veut éviter. Et une seule action est écartée, quel
-     * que soit le compteur : une IA qui joue de plus en plus mal ALLONGE les parties (plan 214).
+     * On écarte tout le jeu habituel (`isSamePlay`) : passer en tournant le dos ou viser la case d'à côté ne
+     * débloque rien. Une seule habitude est écartée, quel que soit le compteur : une IA qui joue de plus en
+     * plus mal ALLONGE les parties (plan 214).
      *
      * Déterministe de bout en bout : aucun appel à `random`. Les deux pairs d'une partie en ligne dévient
      * donc au même tour, vers la même action.
      */
-    const usual = ranking[0]?.action;
-    picked = rank(true).find((entry) => entry.action !== usual)?.action ?? usual ?? first;
+    const usual = ranking[0]?.action ?? first;
+    picked = rank(true).find((entry) => !isSamePlay(entry.action, usual))?.action ?? usual;
   } else if (profile.randomWeight <= 0) {
     picked = topN[0]?.action ?? first;
   } else if (random() < profile.randomWeight) {
@@ -98,6 +98,14 @@ export function pickScoredAction(
     engine,
     random,
   );
+}
+
+/** Passing whichever way it faces, the same move wherever it aims, the same step. */
+function isSamePlay(action: Action, usual: Action): boolean {
+  if (action.kind === ActionKind.UseMove && usual.kind === ActionKind.UseMove) {
+    return action.moveId === usual.moveId;
+  }
+  return action.kind === ActionKind.EndTurn ? usual.kind === ActionKind.EndTurn : action === usual;
 }
 
 /**

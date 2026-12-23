@@ -39,6 +39,19 @@ describe("createRepetitionGuard", () => {
     expect(guard.observe(here)).toBe(1);
   });
 
+  it("counts each Pokemon's own turns", () => {
+    const guard = createRepetitionGuard();
+    const state = MockBattle.stateFrom([
+      MockPokemon.fresh(MockPokemon.base, { id: "a" }),
+      MockPokemon.fresh(MockPokemon.base, { id: "b", position: { x: 1, y: 0 } }),
+    ]);
+    state.activePokemonId = "a";
+    guard.observe(state);
+    state.activePokemonId = "b";
+
+    expect(guard.observe(state)).toBe(0);
+  });
+
   it("sees a health change", () => {
     const guard = createRepetitionGuard();
     const full = MockBattle.stateFrom([MockPokemon.fresh(MockPokemon.base, { currentHp: 100 })]);
