@@ -1,9 +1,12 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { Direction } from "../enums/direction";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
+import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { TerrainType } from "../enums/terrain-type";
@@ -17,6 +20,7 @@ import {
   volatile,
 } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
+import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
@@ -31,8 +35,10 @@ function score(
   targetPosition: Position,
   board: Board = {},
   profile: AiProfile = HARD_PROFILE,
+  prepare: (state: BattleState) => void = () => undefined,
 ): number {
   const { engine, state } = setupMove(moveId, board);
+  prepare(state);
   return scoreAction(
     { kind: ActionKind.UseMove, pokemonId: "caster", moveId, targetPosition },
     state,
@@ -466,4 +472,169 @@ it("minds the swamp only when it can suffer from it", () => {
   expect(stepInto({ heldItemId: HeldItemId.Leftovers })).toBe(plain);
   expect(stepInto({ abilityId: "poison-heal" })).toBeGreaterThan(plain);
   expect(stepInto({ abilityId: "klutz", heldItemId: HeldItemId.PechaBerry })).toBe(plain);
+});
+
+const standingOn = (terrain: TerrainType) => (state: BattleState) =>
+  MockBattle.setTile(state, CASTER_TILE.x, CASTER_TILE.y, { terrain });
+
+it("keeps the type that keeps it alive on its tile", () => {
+  const tentacruel = {
+    caster: { ...frail, definitionId: "tentacruel", moveIds: ["reflect-type", "toxic"] },
+    foe: { ...frail, definitionId: "alakazam", moveIds: ["psychic"] },
+  };
+  const copyOn = (terrain: TerrainType) =>
+    score("reflect-type", FOE_TILE, tentacruel, HARD_PROFILE, standingOn(terrain));
+
+  expect(copyOn(TerrainType.Normal)).toBeGreaterThan(0);
+  expect(copyOn(TerrainType.DeepWater)).toBe(-1);
+
+  const mothim = {
+    caster: { ...frail, definitionId: "mothim", moveIds: ["camouflage", "toxic"] },
+    foe: { definitionId: "golem", moveIds: ["rock-slide"] },
+  };
+  const blendOn = (terrain: TerrainType) =>
+    score("camouflage", CASTER_TILE, mothim, HARD_PROFILE, standingOn(terrain));
+
+  expect(blendOn(TerrainType.Normal)).toBeGreaterThan(0);
+  expect(blendOn(TerrainType.DeepWater)).toBeGreaterThan(0);
+  expect(blendOn(TerrainType.Obstacle)).toBe(-1);
+});
+
+it("counts only the blows that hurt", () => {
+  const soakRaichu = (abilityId: string) =>
+    score("soak", FOE_TILE, {
+      caster: { currentHp: 200, maxHp: 200, definitionId: "seaking", abilityId },
+      foe: { definitionId: "raichu", moveIds: ["thunderbolt"] },
+    });
+  const soakHypno = (moveId: string) =>
+    score("soak", FOE_TILE, {
+      caster: { ...frail, definitionId: "slowbro" },
+      foe: { definitionId: "hypno", moveIds: [moveId] },
+    });
+
+  expect(soakRaichu("swift-swim")).toBeGreaterThan(0);
+  expect(soakRaichu("lightning-rod")).toBe(-1);
+  expect(soakHypno("psychic")).toBeGreaterThan(0);
+  expect(soakHypno("dream-eater")).toBe(-1);
+});
+
+it("doesn't copy an attack that its target absorbs", () => {
+  const copy = (abilityId: string, profile = HARD_PROFILE) =>
+    score(
+      "mimic",
+      FOE_TILE,
+      { caster: armed("mimic", "toxic"), foe: { abilityId, lastUsedMoveId: "surf" } },
+      profile,
+    );
+
+  expect(copy("run-away")).toBeGreaterThan(0);
+  expect(copy("water-absorb")).toBe(-1);
+  expect(copy("water-absorb", MEDIUM_PROFILE)).toBe(copy("run-away", MEDIUM_PROFILE));
+});
+
+it.each<[string, Partial<PokemonInstance>]>([
+  ["Abri", { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } }],
+  ["Tunnel", { semiInvulnerableState: "burrowing" }],
+])("looks past %s, gone by the next turn", (_label, passing) => {
+  const trick = (foe: Partial<PokemonInstance>) =>
+    score("power-trick", CASTER_TILE, {
+      caster: armed("power-trick", "tackle", combatStats({ attack: 30, defense: 200 })),
+      foe,
+    });
+
+  expect(trick({})).toBeGreaterThan(0);
+  expect(trick(passing)).toBe(trick({}));
+});
+
+it("ignores the hidden ability of a foe standing by", () => {
+  const board = {
+    caster: { ...frail, moveIds: ["soak", "energy-ball"] },
+    foe: { ...frail, typeOverride: [PokemonType.Steel] },
+  };
+  const beside = (abilityId: string, revealedAbility: boolean, profile: AiProfile) =>
+    score("soak", FOE_TILE, board, profile, (state) => {
+      const guard = MockPokemon.fresh(MockPokemon.base, {
+        id: "guard",
+        playerId: PlayerId.Player2,
+        position: { x: FOE_TILE.x + 1, y: FOE_TILE.y },
+        abilityId,
+        revealedAbility,
+      });
+      state.pokemon.set(guard.id, guard);
+    });
+
+  expect(beside("friend-guard", false, MEDIUM_PROFILE)).toBe(
+    beside("run-away", false, MEDIUM_PROFILE),
+  );
+  expect(beside("friend-guard", true, MEDIUM_PROFILE)).toBeLessThan(
+    beside("run-away", true, MEDIUM_PROFILE),
+  );
+});
+
+it.each(["soak", "guard-split", "power-split", "mimic", "reflect-type", "conversion-2"])(
+  "never aims %s at an ally or an empty tile, not even on Facile",
+  (moveId) => {
+    const empty = { x: CASTER_TILE.x - 1, y: CASTER_TILE.y };
+
+    expect(score(moveId, ALLY_TILE, { ally: {} }, EASY_PROFILE)).toBe(-1);
+    expect(score(moveId, empty, {}, EASY_PROFILE)).toBe(-1);
+  },
+);
+
+it("puts a good attack before Échange Psy", () => {
+  const board = {
+    caster: {
+      definitionId: "xatu",
+      moveIds: ["psycho-shift", "psychic"],
+      ...withStatus(StatusType.Poisoned),
+    },
+    foe: { currentHp: 80, maxHp: 80 },
+  };
+  const compare = (profile: AiProfile) =>
+    score("psychic", FOE_TILE, board, profile) - score("psycho-shift", FOE_TILE, board, profile);
+
+  expect(compare(HARD_PROFILE)).toBeGreaterThan(0);
+  expect(compare(MEDIUM_PROFILE)).toBeGreaterThan(0);
+});
+
+it("trusts its item against the swamp only where it works", () => {
+  const swamp = { x: CASTER_TILE.x, y: CASTER_TILE.y - 1 };
+  const stepInto = (
+    heldItemId: HeldItemId | undefined,
+    foe: Partial<PokemonInstance> = {},
+    hasMagicRoom = false,
+  ) => {
+    const { engine, state } = setupMove("tackle", {
+      caster: heldItemId === undefined ? {} : { heldItemId },
+      foe,
+    });
+    MockBattle.setTile(state, swamp.x, swamp.y, { terrain: TerrainType.Swamp });
+    if (hasMagicRoom) {
+      state.fieldGlobalZones = [
+        {
+          kind: FieldGlobalKind.MagicRoom,
+          casterId: "foe",
+          tiles: [swamp],
+          anchor: swamp,
+          remainingTurns: 5,
+        },
+      ];
+    }
+    return scoreAction(
+      { kind: ActionKind.Move, pokemonId: "caster", path: [swamp] },
+      state,
+      MOVES,
+      engine,
+      MEDIUM_PROFILE,
+    );
+  };
+  const plain = stepInto(undefined);
+  const known = { abilityId: "unnerve", revealedAbility: true };
+
+  expect(stepInto(HeldItemId.HeavyDutyBoots)).toBeGreaterThan(plain);
+  expect(stepInto(HeldItemId.HeavyDutyBoots, {}, true)).toBe(plain);
+  expect(stepInto(HeldItemId.PechaBerry, known)).toBe(plain);
+  expect(stepInto(HeldItemId.LumBerry, known)).toBe(plain);
+  expect(stepInto(HeldItemId.HeavyDutyBoots, known)).toBeGreaterThan(plain);
+  expect(stepInto(HeldItemId.PechaBerry, { abilityId: "unnerve" })).toBeGreaterThan(plain);
 });
