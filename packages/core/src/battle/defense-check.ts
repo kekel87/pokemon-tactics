@@ -33,15 +33,21 @@ function isAttackFromFront(attackOrigin: Position, defender: PokemonInstance): b
   return attackDirection !== facingDirection;
 }
 
+/**
+ * Where a hit comes from, for facing and Abri: a blast spreads from its centre, except on the mon
+ * standing right there, who takes the projectile from the side of the attacker.
+ */
 export function getAttackOrigin(
   attacker: PokemonInstance,
   move: MoveDefinition,
   targetPosition: Position,
+  defender: PokemonInstance,
 ): Position {
-  if (move.targeting.kind === TargetingKind.Blast) {
-    return targetPosition;
-  }
-  return attacker.position;
+  const isAtCentre =
+    defender.position.x === targetPosition.x && defender.position.y === targetPosition.y;
+  return move.targeting.kind === TargetingKind.Blast && !isAtCentre
+    ? targetPosition
+    : attacker.position;
 }
 
 function wideGuardBlock(defender: PokemonInstance): DefenseResult {
@@ -102,7 +108,7 @@ export function checkWideGuardCover(
         ),
       )
     ) {
-      const attackOrigin = getAttackOrigin(attacker, move, targetPosition);
+      const attackOrigin = getAttackOrigin(attacker, move, targetPosition, defender);
       return isAttackFromFront(attackOrigin, defender) ? wideGuardBlock(defender) : null;
     }
   }
@@ -133,7 +139,7 @@ export function checkDefense(
   }
 
   const defense = defender.activeDefense;
-  const attackOrigin = getAttackOrigin(attacker, move, targetPosition);
+  const attackOrigin = getAttackOrigin(attacker, move, targetPosition, defender);
 
   switch (defense.kind) {
     case DefensiveKind.Protect:

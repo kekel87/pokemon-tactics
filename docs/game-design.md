@@ -692,7 +692,7 @@ Statut volatil. Dure 1-4 tours (tirage `floor(random × 4) + 1`, `handle-status.
 | Attaque zone self | Exécutée normalement |
 | Buff self | Fonctionne normalement |
 | Aucun allié à portée | Tour perdu |
-| Déplacement | Direction aléatoire, 1-2 cases |
+| Déplacement | Direction aléatoire, 1-2 cases, avec les règles d'un déplacement normal (hauteur, magma, pièges) |
 
 ---
 
@@ -718,7 +718,8 @@ Modificateur sur **dégâts uniquement** (pas évasion, pas statuts). Calculé d
 | **Face** | -15% (×0.85) | Attaque arrive en direction opposée |
 
 - `packages/core/src/battle/facing-modifier.ts` : `FacingZone`, `getFacingZone(attackOrigin, defender)`, `getFacingModifier(zone)`
-- Pour **Blast** : origine = **épicentre** (position d'impact), pas la position du lanceur
+- Pour **Blast** : origine = **épicentre** (position d'impact), pas la position du lanceur ; un Pokémon posé sur l'épicentre
+  prend le coup du côté du lanceur (vaut aussi pour Abri)
 - **Preview renderer** : suffixe `(+15%)` ou `(-15%)`, aucun si neutre
 
 ---

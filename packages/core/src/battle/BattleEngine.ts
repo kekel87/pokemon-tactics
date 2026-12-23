@@ -563,7 +563,12 @@ export class BattleEngine {
           this.airborneAt(attacker, originPosition),
         )
       : 1.0;
-    const attackOrigin = getAttackOrigin(attacker, move, targetPosition ?? defender.position);
+    const attackOrigin = getAttackOrigin(
+      attacker,
+      move,
+      targetPosition ?? defender.position,
+      defender,
+    );
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => ({
@@ -3096,7 +3101,6 @@ export class BattleEngine {
         )
       : 1.0;
 
-    const attackOrigin = getAttackOrigin(pokemon, effectiveMove, targetPosition);
     const facingModifierMap = new Map<string, number>();
     const heightModifierMap = new Map<string, number>();
     for (const target of targets) {
@@ -3108,6 +3112,7 @@ export class BattleEngine {
           effectiveMove.ignoresHeight ?? false,
         ),
       );
+      const attackOrigin = getAttackOrigin(pokemon, effectiveMove, targetPosition, target);
       const modifier = this.exposureModifier(effectiveMove, attackOrigin, target);
       facingModifierMap.set(target.id, modifier);
     }
@@ -3439,71 +3444,44 @@ export class BattleEngine {
     return { success: true, events };
   }
 
+  /** A stagger of one or two tiles at random, cut short by whatever would stop a normal move. */
   private executeConfusedMove(pokemon: PokemonInstance): ActionResult {
     if (this.turnState.hasMoved) {
       return { success: false, events: [], error: ActionError.AlreadyMoved };
     }
 
-    const events: BattleEvent[] = [];
     const directions = [Direction.North, Direction.South, Direction.East, Direction.West];
-    const randomDirection =
-      directions[Math.floor(this.random() * directions.length)] ?? Direction.North;
+    const direction = directions[Math.floor(this.random() * directions.length)] ?? Direction.North;
     const steps = Math.floor(this.random() * 2) + 1;
+    const isGhost = this.effectiveTypesOf(pokemon).includes(PokemonType.Ghost);
+    const profileAt = this.movementProfiles(pokemon);
 
     const path: Position[] = [];
-    let currentPos = pokemon.position;
-    for (let i = 0; i < steps; i++) {
-      const next = stepInDirection(currentPos, randomDirection, 1);
-      if (!this.grid.isInBounds(next)) {
-        break;
-      }
+    let reached = 0;
+    let from = pokemon.position;
+    for (let step = 1; step <= steps; step++) {
+      const next = stepInDirection(from, direction, 1);
       const tile = this.grid.getTile(next);
-      if (!tile || !isTerrainPassable(tile.terrain)) {
+      const there = profileAt(next);
+      if (
+        !tile ||
+        this.grid.getOccupant(next) !== null ||
+        !this.canStep(profileAt(from), there, from, tile, isGhost)
+      ) {
         break;
-      }
-      const occupant = tile.occupantId;
-      if (occupant !== null && occupant !== pokemon.id) {
-        const occupantPokemon = this.state.pokemon.get(occupant);
-        if (occupantPokemon && occupantPokemon.currentHp > 0) {
-          break;
-        }
       }
       path.push(next);
-      currentPos = next;
+      if (canStopOn(tile.terrain, there.isFlying, there.immuneTerrains)) {
+        reached = path.length;
+      }
+      from = next;
     }
 
-    if (path.length === 0) {
+    if (reached === 0) {
       this.turnState.hasMoved = true;
-      return { success: true, events };
+      return { success: true, events: [] };
     }
-
-    const origin = { ...pokemon.position };
-    this.grid.setOccupant(origin, null);
-    const destination = path[path.length - 1] as Position;
-    this.grid.setOccupant(destination, pokemon.id);
-    pokemon.position = destination;
-    pokemon.movedThisTurn = true;
-    pokemon.orientation = randomDirection;
-
-    const moveEvent: BattleEvent = {
-      type: BattleEventType.PokemonMoved,
-      pokemonId: pokemon.id,
-      path,
-    };
-    this.emit(moveEvent);
-    events.push(moveEvent);
-
-    this.turnState.hasMoved = true;
-
-    // Piège Sable / Gaz Inhibiteur (plan 163): keep the positional flags fresh after a confused move.
-    for (const trapEvent of this.recomputeGasSuppression()) {
-      this.emit(trapEvent);
-      events.push(trapEvent);
-    }
-
-    this.emitPositionLinkedChecks(events);
-
-    return { success: true, events };
+    return this.walk(pokemon, path.slice(0, reached));
   }
 
   private executeConfusedUseMove(
@@ -4212,7 +4190,12 @@ export class BattleEngine {
       hadBurn,
       movedThisTurn: pokemon.movedThisTurn,
     };
+    return this.walk(pokemon, path);
+  }
 
+  /** Walk a path already known to be free, with what its tiles do to the walker. */
+  private walk(pokemon: PokemonInstance, path: Position[]): ActionResult {
+    const origin = { ...pokemon.position };
     const events: BattleEvent[] = [];
     const profileAt = this.movementProfiles(pokemon);
 
