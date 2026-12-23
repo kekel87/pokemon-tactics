@@ -4976,4 +4976,89 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  "shift-gear": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 2, target: EffectTarget.Self },
+      { kind: EffectKind.StatChange, stat: StatName.Attack, stages: 1, target: EffectTarget.Self },
+    ],
+    effectTier: EffectTier.DoubleBuff,
+  },
+  "gear-up": {
+    // Engrenage : lanceur et alliés à 2 cases ayant Plus ou Minus, comme Magné-Contrôle.
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 1,
+        target: EffectTarget.Self,
+        radius: 2,
+        abilityGate: ["plus", "minus"],
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+        radius: 2,
+        abilityGate: ["plus", "minus"],
+      },
+    ],
+    effectTier: EffectTier.DoubleBuff,
+  },
+  "relic-song": {
+    // Chant Antique : chant (règle Voix → cone). Le changement de forme de Meloetta n'est pas joué.
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Asleep, chance: 10 },
+    ],
+  },
+  "v-create": {
+    // Coup Victoire : le lanceur se jette sur l'ennemi, puis Déf., Déf. Spé. et Vit. -1.
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Self,
+      },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: -1, target: EffectTarget.Self },
+    ],
+  },
+  "water-shuriken": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage, hits: { min: 2, max: 5 } }],
+  },
+  "wildbolt-storm": {
+    // Typhon Fulgurant : vent (règle Vent → cone) ; ne rate pas sous la pluie (`weather-system`).
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 20 },
+    ],
+  },
+  "bleakwind-storm": {
+    // Typhon Hivernal : vent (règle Vent → cone) ; ne rate pas sous la pluie (`weather-system`).
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 30,
+      },
+    ],
+  },
 };
