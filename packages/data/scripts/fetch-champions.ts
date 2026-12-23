@@ -406,12 +406,13 @@ export function parseChampionsPokemon(_tsSource: string): Record<string, Pokemon
  * Format : `{ pokemonId: { learnset: { moveId: ["9M"], ... } } }`
  * Le bloc `learnset` est la seule donnée qui nous intéresse ici.
  */
-function parseChampionsLearnsets(tsSource: string): Record<string, LearnsetOverride> {
+export function parseChampionsLearnsets(tsSource: string): Record<string, LearnsetOverride> {
   const result: Record<string, LearnsetOverride> = {};
   const entries = extractEntries(tsSource);
 
   for (const [id, body] of entries) {
-    const learnset = parseLearnsetBlock(body);
+    // An empty entry (`gourgeistsuper: {}`) is kept: the form learns what its species does.
+    const learnset = body.trim() === "" ? {} : parseLearnsetBlock(body);
     if (learnset !== undefined) {
       result[id] = { learnset };
     }
