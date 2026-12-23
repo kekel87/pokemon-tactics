@@ -4,6 +4,7 @@ import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { manhattanDistance } from "../utils/manhattan-distance";
 import { applyStatStage } from "./apply-stat-stage";
 import { effectiveAbilityId } from "./effective-ability";
 import { clampStages } from "./stat-modifier";
@@ -41,6 +42,20 @@ function isSourceNoLongerAdjacent(
     return true;
   }
   return chebyshevDistance(pokemon.position, source.position) > 1;
+}
+
+/** Beside it unless the trap reaches further (Myria-Vagues), then in steps like every other radius. */
+function isSourceTooFar(
+  pokemon: PokemonInstance,
+  sourceId: string,
+  linkRadius: number | undefined,
+  state: BattleState,
+): boolean {
+  const source = state.pokemon.get(sourceId);
+  if (linkRadius === undefined || source === undefined) {
+    return isSourceNoLongerAdjacent(pokemon, sourceId, state);
+  }
+  return manhattanDistance(pokemon.position, source.position) > linkRadius;
 }
 
 function processIntimidated(pokemon: PokemonInstance, state: BattleState): BattleEvent[] {
@@ -126,7 +141,7 @@ function processPositionLinkedTrapped(pokemon: PokemonInstance, state: BattleSta
 
     if (
       !isSourceGone(status.sourceId, state) &&
-      !isSourceNoLongerAdjacent(pokemon, status.sourceId, state)
+      !isSourceTooFar(pokemon, status.sourceId, status.linkRadius, state)
     ) {
       continue;
     }

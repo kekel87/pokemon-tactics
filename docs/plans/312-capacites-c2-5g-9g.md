@@ -354,6 +354,8 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **5d, Patience.** Un coup d'allié compte comme les autres, et Patience le lui rend (Showdown).
 - **6a, Orage Adamantin.** Le bonus au lanceur tiré au sort devient un effet secondaire, comme dans les jeux : Sans Limite l'échange contre ×1,3 et Sérénité double sa chance. La règle vaut donc aussi pour Griffe Acier, Rayon Chargé, Pouvoir Antique et les autres. Écran Poudre et Cape Obscure ne l'arrêtent pas.
 - **6b, TrouDimensionnel.** Il fait tomber le bouclier de la cible et les défenses d'équipe qui la couvrent (Garde Large, Prévention, Vigilance, 2 cases), pas Ténacité ni Riposte (Showdown). Ruse, Revenant et Hantise traversent toujours Abri sans le faire tomber : non repris ici.
+- **6c, Spectre.** Un type Spectre échappe aux pièges sans dégâts (Myria-Vagues, Verrou Enchanté), règle des jeux depuis la 6G. Regard Noir et Barrage la suivent désormais aussi ; Étreinte et les autres le blessent toujours.
+- **6c, distance.** Un piège à distance se compte en cases (Manhattan), comme la zone qui le pose ; Regard Noir garde sa règle « côte à côte », diagonales comprises.
 
 ## Recette
 

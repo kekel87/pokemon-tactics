@@ -946,6 +946,8 @@ const fr: Translations = {
   "moveTooltip.tag.craftyShield":
     "🧿 Arrête les attaques de statut ennemies jusqu'au prochain tour",
   "moveTooltip.tag.splashDamage": "🔥 Les alliés de la cible à 1 case perdent 1/16 de leurs PV",
+  "moveTooltip.tag.linkedTrap": "⛓ Cloue la cible tant que le lanceur reste à {radius} cases",
+  "moveTooltip.tag.nobodyMoves": "🔒 Nul ne se déplace à son prochain tour, lanceur compris",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",

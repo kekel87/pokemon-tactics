@@ -193,6 +193,7 @@ import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
+import { slipsThroughTrap } from "./pure-trap";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
 import {
@@ -1520,6 +1521,7 @@ export class BattleEngine {
       (isAsleep && isOnFieldTerrain(this.state, target, types, FieldTerrain.Electric)) ||
       (isAsleep && isUnderNoSleepAura(this.state, target.position)) ||
       (status === StatusType.Telekinesis && isEffectivelyGrounded(this.state, target)) ||
+      (status === StatusType.Trapped && slipsThroughTrap(types, move)) ||
       (status === StatusType.Trapped &&
         effectiveHeldItem(this.state, target, this.itemRegistry)?.immuneToTrapping === true) ||
       isProtectedFromStatus(this.state, attacker, target, status).protected ||

@@ -819,7 +819,9 @@ function scoreUseMove(
   const oddsOn = (target: PokemonInstance, isWanted: (effect: Effect) => boolean) =>
     landingOn(target) * effectOdds(currentPokemon, target, move, isWanted, engine, capabilities);
   const statusOdds = Math.max(
-    ...targetsHit.map((target) => oddsOn(target, (effect) => effect.kind === EffectKind.Status)),
+    ...targetsHit.map((target) =>
+      oddsOn(target, (effect) => effect.kind === EffectKind.Status && !isSelfEffect(effect)),
+    ),
   );
 
   if (hasEnemyDebuff) {

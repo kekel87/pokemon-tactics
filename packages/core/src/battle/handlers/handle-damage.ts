@@ -1,6 +1,5 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Category } from "../../enums/category";
-import { DefensiveKind } from "../../enums/defensive-kind";
 import type { EffectKind } from "../../enums/effect-kind";
 import { FieldTerrain } from "../../enums/field-terrain";
 import { HeldItemId } from "../../enums/held-item-id";
@@ -35,7 +34,6 @@ import { firstHitShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem } from "../held-item-transfer";
-import { inflictRecoil } from "../inflict-recoil";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";

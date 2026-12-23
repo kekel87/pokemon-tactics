@@ -305,6 +305,15 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "fairy-lock",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "against a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } },
+      "on a foe already held": { foe: volatile(StatusType.Trapped) },
+    },
+  },
+  {
     moveId: "kings-shield",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },
