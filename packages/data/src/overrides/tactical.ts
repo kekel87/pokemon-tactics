@@ -5904,4 +5904,15 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.BurningBulwark }],
     effectTier: EffectTier.Reactive,
   },
+  "fillet-away": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      {
+        kind: EffectKind.BellyDrum,
+        hpCostFraction: 0.5,
+        stats: [StatName.Attack, StatName.SpAttack, StatName.Speed],
+        stages: 2,
+      },
+    ],
+  },
 };

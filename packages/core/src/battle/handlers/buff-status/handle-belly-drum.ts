@@ -9,13 +9,14 @@ import type { EffectContext } from "../../effect-handler-registry";
 const MAX_STAGE = 6;
 
 /**
- * Cognobidon (belly-drum, plan 154), Dracacophonie (clangorous-soul): the caster pays `hpCostFraction`
- * of its max HP to raise its stats. Fails if the cost would down it, or if no stat can move any more.
+ * Cognobidon (belly-drum, plan 154), Dracacophonie (clangorous-soul), Décharnement (fillet-away): the
+ * caster pays `hpCostFraction` of its max HP to raise its stats. Fails if the cost would down it, or if
+ * no stat can move any more.
  */
 export function handleBellyDrum(context: EffectContext): BattleEvent[] {
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.BellyDrum }>;
   const caster = context.attacker;
-  const cost = Math.floor(caster.maxHp * effect.hpCostFraction);
+  const cost = Math.max(1, Math.floor(caster.maxHp * effect.hpCostFraction));
   // Contestation sends them down instead.
   const stages = abilityScaledStages(context.abilityRegistry, caster, caster, effect.stages);
   const limit = Math.sign(stages) * MAX_STAGE;

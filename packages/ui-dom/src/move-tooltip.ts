@@ -223,9 +223,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
     } else if (effect.kind === EffectKind.Curse) {
       keys.push("moveTooltip.tag.curse");
     } else if (effect.kind === EffectKind.BellyDrum) {
-      keys.push(
-        effect.stats.length === 1 ? "moveTooltip.tag.bellyDrum" : "moveTooltip.tag.paysForStats",
-      );
+      if (effect.stats.length === 1) {
+        keys.push("moveTooltip.tag.bellyDrum");
+      }
     } else if (effect.kind === EffectKind.CureTargetStatus) {
       keys.push(
         effect.only === StatusType.Burned
@@ -585,7 +585,15 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   // "Contrecoup" deliberately, not "recul": that word already means the knockback ejection, and
   // `crashOnMiss` ("Recul si échec") can show on the same move (plan 178).
   for (const effect of move.effects) {
-    if (effect.kind === EffectKind.Recoil) {
+    if (effect.kind === EffectKind.BellyDrum && effect.stats.length > 1) {
+      lines.push(
+        config.translate("moveTooltip.tag.paysForStats", {
+          percent: toPercent(effect.hpCostFraction),
+          stats: effect.stats.map((stat) => config.translate(`battleLog.stat.${stat}`)).join(", "),
+          stages: effect.stages,
+        }),
+      );
+    } else if (effect.kind === EffectKind.Recoil) {
       lines.push(
         config.translate(
           effect.ofMaxHp === true
