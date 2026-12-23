@@ -80,8 +80,8 @@ const MAJOR_STATUSES: readonly StatusType[] = [
   StatusType.BadlyPoisoned,
   StatusType.Asleep,
 ];
-const FARFETCH_D_SPECIES_ID = "farfetch-d";
-const MAROWAK_SPECIES_ID = "marowak";
+const LEEK_HOLDERS: ReadonlySet<string> = new Set(["farfetch-d", "sirfetch-d"]);
+const THICK_CLUB_HOLDERS: ReadonlySet<string> = new Set(["cubone", "marowak"]);
 const CHANSEY_SPECIES_ID = "chansey";
 const DITTO_SPECIES_ID = "ditto";
 const RAZOR_CLAW_CRIT_STAGES = 1;
@@ -916,7 +916,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.Leek,
     onCritStageBoost: ({ self }) => {
-      if (getSpeciesId(self.definitionId) !== FARFETCH_D_SPECIES_ID) {
+      if (!LEEK_HOLDERS.has(getSpeciesId(self.definitionId))) {
         return 0;
       }
       return LEEK_CRIT_STAGES;
@@ -926,7 +926,7 @@ const baseItemHandlers: HeldItemHandler[] = [
   {
     id: HeldItemId.ThickClub,
     onDamageModify: (context) => {
-      if (!context.isAttacker || getSpeciesId(context.self.definitionId) !== MAROWAK_SPECIES_ID) {
+      if (!context.isAttacker || !THICK_CLUB_HOLDERS.has(getSpeciesId(context.self.definitionId))) {
         return 1.0;
       }
       if (context.move.category !== Category.Physical) {
