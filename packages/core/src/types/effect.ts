@@ -262,4 +262,5 @@ export type Effect =
   | { kind: typeof EffectKind.GiveSubstitute }
   | { kind: typeof EffectKind.MarkDefenseCurl }
   | { kind: typeof EffectKind.MarkMinimize }
+  | { kind: typeof EffectKind.MutualTrap }
   | { kind: typeof EffectKind.MarkLastStand };

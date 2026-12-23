@@ -7,6 +7,8 @@ import type { Effect } from "../../../types/effect";
 import { abilityScaledStages } from "../../ability-scaled-stages";
 import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
+import { moveFailed } from "../../move-failed";
+import { shouldSubstituteBlock } from "../../substitute-system";
 
 /** Battle stats eligible for the random boost — Accuracy/Evasion excluded (plan 154 §D3). */
 const BATTLE_STATS: StatName[] = [
@@ -29,6 +31,10 @@ export function handleAcupressure(context: EffectContext): BattleEvent[] {
     effect.target === EffectTarget.Self
       ? context.attacker
       : (context.targets[0] ?? context.attacker);
+
+  if (shouldSubstituteBlock(context.attacker, target, context.move)) {
+    return moveFailed(context.attacker.id, context.move);
+  }
 
   const eligible = BATTLE_STATS.filter((stat) => target.statStages[stat] < 6);
   if (eligible.length === 0) {

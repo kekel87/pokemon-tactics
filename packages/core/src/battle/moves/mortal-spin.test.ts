@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { EntryHazardKind } from "../../enums/entry-hazard-kind";
 import { PlayerId } from "../../enums/player-id";
 import { StatusType } from "../../enums/status-type";
-import { CASTER_TILE, setupMove } from "../../testing";
+import { CASTER_TILE, eventTypes, setupMove } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
 beforeEach(() => {
@@ -30,7 +31,7 @@ function spin(
     foe,
   });
   state.entryHazards = [{ kind: EntryHazardKind.Spikes, tile: { x: 2, y: 1 }, layers: 1 }];
-  engine.submitAction(PlayerId.Player1, {
+  const { events } = engine.submitAction(PlayerId.Player1, {
     kind: ActionKind.UseMove,
     pokemonId: "caster",
     moveId,
@@ -39,6 +40,7 @@ function spin(
   const mon = state.pokemon.get("caster");
   return {
     state,
+    events,
     held: mon?.volatileStatuses.map(({ type }) => type),
     foe: state.pokemon.get("foe"),
   };
@@ -56,11 +58,12 @@ describe.each(["mortal-spin", "rapid-spin"])("freeing oneself with %s", (moveId)
   });
 
   it("does nothing for a user that falls on Peau Dure", () => {
-    const { held, state } = spin(moveId, {
+    const { events, state } = spin(moveId, {
       caster: { currentHp: 5 },
       foe: { abilityId: "rough-skin" },
     });
-    expect(held).not.toEqual([StatusType.Confused]);
+    expect(state.pokemon.get("caster")?.currentHp).toBe(0);
+    expect(eventTypes(events)).not.toContain(BattleEventType.StatusRemoved);
     expect(state.entryHazards).toHaveLength(1);
   });
 

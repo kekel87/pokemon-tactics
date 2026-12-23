@@ -9,6 +9,7 @@ import { applyStatStage } from "./apply-stat-stage";
 import { effectiveAbilityId } from "./effective-ability";
 import { withStatOrigin } from "./stat-change-origin";
 import { clampStages } from "./stat-modifier";
+import { trapReleaseEvents } from "./trap-kind";
 
 function chebyshevDistance(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
@@ -149,11 +150,7 @@ function processPositionLinkedTrapped(pokemon: PokemonInstance, state: BattleSta
     }
 
     pokemon.volatileStatuses.splice(i, 1);
-    events.push({
-      type: BattleEventType.StatusRemoved,
-      targetId: pokemon.id,
-      status: StatusType.Trapped,
-    });
+    events.push(...trapReleaseEvents(pokemon));
   }
 
   return events;

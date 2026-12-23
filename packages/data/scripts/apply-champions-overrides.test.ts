@@ -41,7 +41,7 @@ function makeAbility(overrides: Partial<AbilityEntry> = {}): AbilityEntry {
     names: { en: "Blaze", fr: "Brasier" },
     shortDescription: { en: "Fire boost at low HP.", fr: null },
     longDescription: { en: null, fr: null },
-    flags: { breakable: false, ignorable: false, unsuppressable: false },
+    flags: { breakable: false, ignorable: false, unsuppressable: false, uncopyable: false },
     ...overrides,
   } as AbilityEntry;
 }
