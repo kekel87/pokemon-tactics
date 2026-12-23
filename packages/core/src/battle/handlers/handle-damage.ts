@@ -21,7 +21,12 @@ import { applyChargeReaction } from "../charge-reaction";
 import { effectConditionHolds } from "../condition-eval";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { type DamageContext, resolveDamageContext } from "../damage-context";
-import { checkDefense, checkWideGuardCover, type DefenseResult } from "../defense-check";
+import {
+  checkDefense,
+  checkWideGuardCover,
+  type DefenseResult,
+  SHIELD_KINDS,
+} from "../defense-check";
 import { disposableCopy } from "../disposable-copy";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
@@ -72,7 +77,9 @@ function getHitCount(
   return rollMultiHitCount(effect.hits.min, effect.hits.max, random);
 }
 
-function isContactNullified(context: EffectContext): boolean {
+function isContactNullified(
+  context: Pick<EffectContext, "attacker" | "move" | "state" | "itemRegistry">,
+): boolean {
   const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
   return (
     item?.protectsFromContactEffects === true ||
@@ -83,7 +90,9 @@ function isContactNullified(context: EffectContext): boolean {
 /** Pico-Défense (spiky-shield): a blocked contact move costs its user this share of its max HP. */
 const SPIKY_SHIELD_FRACTION = 8;
 
-function spikyShieldRecoil(context: EffectContext): BattleEvent[] {
+export function spikyShieldRecoil(
+  context: Pick<EffectContext, "attacker" | "move" | "state" | "abilityRegistry" | "itemRegistry">,
+): BattleEvent[] {
   const attacker = context.attacker;
   if (
     context.move.flags?.contact !== true ||
@@ -682,15 +691,15 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       events.push(...hitEvents);
       actualHits++;
 
-      // The shield stops the whole move, so its spikes hurt once however many hits it has.
-      if (
-        hitEvents.some(
-          (event) =>
-            event.type === BattleEventType.DefenseTriggered &&
-            event.defenseKind === DefensiveKind.SpikyShield,
-        )
-      ) {
-        events.push(...spikyShieldRecoil(context));
+      // Abri and the like stop the whole move: told once, and the spikes hurt once, for all its hits.
+      const shield = hitEvents.find(
+        (event) =>
+          event.type === BattleEventType.DefenseTriggered && SHIELD_KINDS.has(event.defenseKind),
+      );
+      if (shield?.type === BattleEventType.DefenseTriggered) {
+        if (shield.defenseKind === DefensiveKind.SpikyShield) {
+          events.push(...spikyShieldRecoil(context));
+        }
         break;
       }
 

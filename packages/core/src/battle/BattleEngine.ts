@@ -263,9 +263,9 @@ export class BattleEngine {
     lastMoveId: null as string | null,
     lastTargetIds: [] as string[],
   };
-  /** The walker and the traps as they were: undoing a step gives back all it cost. */
+  /** Every mon and trap as they were: undoing a step gives back all it cost, to anybody. */
   private preMoveSnapshot: {
-    pokemon: PokemonInstance;
+    team: PokemonInstance[];
     entryHazards: EntryHazardCell[];
   } | null = null;
   private restrictActions = false;
@@ -1979,7 +1979,7 @@ export class BattleEngine {
         if (isAsleep && move.requiresAsleep !== true) {
           continue;
         }
-        if (isFrozen(currentPokemon) && !thawsItsUser(move)) {
+        if (isFrozen(currentPokemon) && !this.canThawWith(currentPokemon, move)) {
           continue;
         }
 
@@ -2705,7 +2705,7 @@ export class BattleEngine {
     ) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
-    if (isFrozen(pokemon) && !thawsItsUser(move)) {
+    if (isFrozen(pokemon) && !this.canThawWith(pokemon, move)) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
     if (move.requiresAllOtherMovesUsed === true) {
@@ -2763,6 +2763,7 @@ export class BattleEngine {
         this.turnState.hasActed = true;
         this.turnState.hasMoved = true;
         this.turnState.lastMoveId = moveId;
+        this.preMoveSnapshot = null;
         recordLastUsedMove(pokemon, move);
         return { success: true, events: chargeEventsAccumulator };
       }
@@ -2784,6 +2785,7 @@ export class BattleEngine {
         this.emit(failEvent);
         this.turnState.hasActed = true;
         this.turnState.lastMoveId = moveId;
+        this.preMoveSnapshot = null;
         recordLastUsedMove(pokemon, move);
         return { success: true, events: [failEvent] };
       }
@@ -3359,7 +3361,11 @@ export class BattleEngine {
     //  - Conditional self-KO (Tout ou Rien): faints only if the move connected on a non-self target.
     // Emit the self-damage (recoil) first so the renderer animates the HP bar down before the KO.
     const explosionSelfKo = move.isExplosion === true && !dampFizzled;
-    const plainSelfKo = move.selfKo === true;
+    // Souvenir stopped by Abri spares its user.
+    const isShielded = effectEvents.some(
+      (event) => event.type === BattleEventType.DefenseTriggered && event.blocked,
+    );
+    const plainSelfKo = move.selfKo === true && !isShielded;
     const connectSelfKo = move.selfKoOnConnect === true && moveConnected;
     if ((explosionSelfKo || plainSelfKo || connectSelfKo) && pokemon.currentHp > 0) {
       const selfDamage = pokemon.currentHp;
@@ -4249,7 +4255,7 @@ export class BattleEngine {
     }
 
     this.preMoveSnapshot = {
-      pokemon: disposableCopy(pokemon),
+      team: [...this.state.pokemon.values()].map(disposableCopy),
       entryHazards: this.state.entryHazards.map((cell) => ({ ...cell })),
     };
     return this.walk(pokemon, path);
@@ -4333,16 +4339,18 @@ export class BattleEngine {
     const events: BattleEvent[] = [];
     const currentPosition = { ...pokemon.position };
 
-    const { pokemon: before, entryHazards } = this.preMoveSnapshot;
+    const { team, entryHazards } = this.preMoveSnapshot;
     this.grid.setOccupant(currentPosition, null);
-    this.grid.setOccupant(before.position, pokemon.id);
-    // A field the step added is missing from the snapshot: it goes too.
-    for (const key of Object.keys(pokemon)) {
-      if (!(key in before)) {
-        Reflect.deleteProperty(pokemon, key);
+    for (const before of team) {
+      const mon = this.state.pokemon.get(before.id);
+      if (mon) {
+        // Left as is for `recomputeGasSuppression` to tell who is trapped or freed again.
+        const { arenaTrapped } = mon;
+        this.restoreMon(mon, before);
+        mon.arenaTrapped = arenaTrapped;
       }
     }
-    Object.assign(pokemon, before);
+    this.grid.setOccupant(pokemon.position, pokemon.id);
     this.state.entryHazards = entryHazards;
 
     this.turnState.hasMoved = false;
@@ -4350,16 +4358,30 @@ export class BattleEngine {
     const cancelEvent: BattleEvent = {
       type: BattleEventType.MoveCancelled,
       pokemonId: pokemon.id,
-      position: { ...before.position },
+      position: { ...pokemon.position },
     };
     this.emit(cancelEvent);
     events.push(cancelEvent);
 
     this.preMoveSnapshot = null;
 
+    for (const trapEvent of this.recomputeGasSuppression()) {
+      this.emit(trapEvent);
+      events.push(trapEvent);
+    }
     this.emitPositionLinkedChecks(events);
 
     return { success: true, events };
+  }
+
+  private restoreMon(pokemon: PokemonInstance, before: PokemonInstance): void {
+    // A field added since is missing from the copy: it goes too.
+    for (const key of Object.keys(pokemon)) {
+      if (!(key in before)) {
+        Reflect.deleteProperty(pokemon, key);
+      }
+    }
+    Object.assign(pokemon, before);
   }
 
   private validateMovePath(pokemon: PokemonInstance, path: Position[]): ActionError | null {
@@ -4520,19 +4542,19 @@ export class BattleEngine {
     });
   }
 
-  /** A frozen mon keeps its turn for a move that thaws it, unless it is bound to another one. */
+  /** Flamme Ultime thaws nobody but a Fire type: it fails for the others. */
+  private canThawWith(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return thawsItsUser(move) && this.hasRequiredType(pokemon, move);
+  }
+
+  /** The active mon, frozen, keeps its turn for a move that thaws it, as long as it may use one. */
   private canActWhileFrozen(pokemonId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
-    if (pokemon === undefined || !isFrozen(pokemon) || pokemon.recharging) {
-      return false;
-    }
-    const boundTo = pokemon.lockedMoveId ?? pokemon.lockInMoveId;
-    return effectiveMoveIds(pokemon).some((moveId) => {
-      const move = this.moveRegistry.get(moveId);
-      return (
-        move !== undefined && thawsItsUser(move) && (boundTo === undefined || boundTo === moveId)
-      );
-    });
+    return (
+      pokemon !== undefined &&
+      isFrozen(pokemon) &&
+      this.getLegalActions(pokemon.playerId).some((action) => action.kind === ActionKind.UseMove)
+    );
   }
 
   /** Remove the Charge volatile after the user fires an Electric move (B3). */

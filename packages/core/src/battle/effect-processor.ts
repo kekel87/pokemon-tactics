@@ -1,4 +1,5 @@
 import { BattleEventType } from "../enums/battle-event-type";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusImmuneReason } from "../enums/status-immune-reason";
@@ -37,7 +38,7 @@ import { handleSwapAllyPositions } from "./handlers/grid-targeting/handle-swap-a
 import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
 import { handleBurnTargetItem } from "./handlers/handle-burn-target-item";
 import { handleCureTeamStatus } from "./handlers/handle-cure-team-status";
-import { handleDamage } from "./handlers/handle-damage";
+import { handleDamage, spikyShieldRecoil } from "./handlers/handle-damage";
 import { handleDefensive } from "./handlers/handle-defensive";
 import { handleDisable } from "./handlers/handle-disable";
 import { handleEatOwnBerry } from "./handlers/handle-eat-own-berry";
@@ -398,10 +399,15 @@ export function processEffects(
         events.push(
           ...checkDefense(context.attacker, target, context.move, 0, context.targetPosition).events,
         );
+        if (target.activeDefense?.kind === DefensiveKind.SpikyShield) {
+          events.push(...spikyShieldRecoil(context));
+        }
       }
     }
   }
   const unshieldedTargets = nonImmuneTargets.filter((target) => !shieldedIds.has(target.id));
+  // Stopped by all it aimed at, the move does nothing to its user either (Nitrocharge, Verrouillage).
+  const isWhollyStopped = shieldedIds.size > 0 && unshieldedTargets.length === 0;
 
   const shared: SharedEffectState = { lastDamageDealt: 0 };
 
@@ -439,6 +445,9 @@ export function processEffects(
 
   for (const effect of context.move.effects) {
     if (hasSheerForce && isSecondaryEffect(effect, moveHasDamage)) {
+      continue;
+    }
+    if (isWhollyStopped && effect.kind !== EffectKind.Damage) {
       continue;
     }
 
