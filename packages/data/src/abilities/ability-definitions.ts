@@ -36,6 +36,7 @@ import {
   postEntryHazard,
   postFieldTerrain,
   recycleConsumedItem,
+  resetStatStages,
   resolveBaseTypes,
   restoreHp,
   StatName,
@@ -3695,6 +3696,79 @@ const surgeSurfer: AbilityHandler = {
 // Osmose (power-of-alchemy): marker, read by `inheritTalent` when a teammate faints.
 const powerOfAlchemy: AbilityHandler = { id: "power-of-alchemy" };
 
+const ALLY_CARE_RADIUS = 2;
+
+// Voile Pastel (pastel-veil): the poison side of `veil-system` (r2). Poison already there goes away as
+// soon as the veil covers it, where the games wait for its holder or the ally to come in.
+const pastelVeil: AbilityHandler = {
+  id: "pastel-veil",
+  onAuraCheck: ({ self, state }) => {
+    const events: BattleEvent[] = [];
+    for (const mon of state.pokemon.values()) {
+      if (
+        mon.playerId !== self.playerId ||
+        mon.currentHp <= 0 ||
+        manhattanDistance(self.position, mon.position) > ALLY_CARE_RADIUS
+      ) {
+        continue;
+      }
+      const poison = mon.statusEffects.find(
+        ({ type }) => type === StatusType.Poisoned || type === StatusType.BadlyPoisoned,
+      );
+      if (poison === undefined) {
+        continue;
+      }
+      mon.statusEffects = mon.statusEffects.filter((status) => status !== poison);
+      events.push(abilityEvent(self, "pastel-veil", [mon.id]), {
+        type: BattleEventType.StatusRemoved,
+        targetId: mon.id,
+        status: poison.type,
+      });
+    }
+    return events;
+  },
+};
+
+// Tir Vif (quick-draw): no priority on the grid, so Vive Griffe's half-priced turn at 30%.
+const quickDraw: AbilityHandler = { id: "quick-draw", attackCtHalveChance: 0.3 };
+
+// Breuvage Suspect (curious-medicine): clears the stat stages of the allies around when it comes in.
+const curiousMedicine: AbilityHandler = {
+  id: "curious-medicine",
+  onBattleStart: ({ self, state }) => {
+    const changed = [...state.pokemon.values()].filter(
+      (mon) =>
+        mon.id !== self.id &&
+        mon.playerId === self.playerId &&
+        mon.currentHp > 0 &&
+        manhattanDistance(self.position, mon.position) <= ALLY_CARE_RADIUS &&
+        Object.values(mon.statStages).some((stage) => stage !== 0),
+    );
+    return changed.length === 0
+      ? []
+      : [
+          abilityEvent(
+            self,
+            "curious-medicine",
+            changed.map(({ id }) => id),
+          ),
+          ...resetStatStages(changed),
+        ];
+  },
+};
+
+// Entêtement (gorilla-tactics): Bandeau Choix as a talent, Attack ×1.5 and a single move.
+const gorillaTactics: AbilityHandler = {
+  id: "gorilla-tactics",
+  locksMove: true,
+  onDamageModify: (context) =>
+    context.isAttacker &&
+    context.move.category === Category.Physical &&
+    context.move.attackStatSource === undefined
+      ? 1.5
+      : 1,
+};
+
 export const abilityHandlers: AbilityHandler[] = [
   overgrow,
   blaze,
@@ -3983,4 +4057,8 @@ export const abilityHandlers: AbilityHandler[] = [
   galvanize,
   surgeSurfer,
   powerOfAlchemy,
+  pastelVeil,
+  quickDraw,
+  curiousMedicine,
+  gorillaTactics,
 ];

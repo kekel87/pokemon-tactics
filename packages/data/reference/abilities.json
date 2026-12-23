@@ -968,14 +968,14 @@
       "es": "Medicina Extraña"
     },
     "shortDescription": {
-      "en": "Resets all stat changes upon entering battlefield.",
-      "fr": "Quand il entre au combat, le Pokémon répand une substance qui annule les changements de stats de ses alliés.",
-      "es": "Al entrar en combate, rezuma una substancia medicinal por la caracola que revierte los cambios en las características de los aliados."
+      "en": "At the start of battle, the stat changes of the allies within 2 tiles are removed.",
+      "fr": "Au début du combat, annule les changements de statistiques des alliés à 2 cases ou moins.",
+      "es": "Al empezar el combate, anula los cambios de características de los aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "When the Pokémon enters a battle, it scatters medicine from its shell, which removes all stat changes from allies.",
-      "fr": "Quand il entre au combat, le Pokémon répand une substance qui annule les changements de stats de ses alliés.",
-      "es": "Al entrar en combate, rezuma una substancia medicinal por la caracola que revierte los cambios en las características de los aliados."
+      "en": "At the start of battle, the stat changes of the allies within 2 tiles are removed.",
+      "fr": "Au début du combat, annule les changements de statistiques des alliés à 2 cases ou moins.",
+      "es": "Al empezar el combate, anula los cambios de características de los aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": false,
@@ -3992,14 +3992,14 @@
       "es": "Velo Pastel"
     },
     "shortDescription": {
-      "en": "Prevents the Pokémon and its allies from being poisoned.",
-      "fr": "Protège le Pokémon et ses alliés contre toutes les altérations de statut liées à l’empoisonnement.",
-      "es": "Se protege a sí mismo y a sus aliados del envenenamiento."
+      "en": "The holder and its allies within 2 tiles can't be poisoned, and are cured of poison.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas être empoisonnés, et guérissent du poison.",
+      "es": "El portador y sus aliados a 2 casillas o menos no pueden ser envenenados, y se curan del veneno."
     },
     "longDescription": {
-      "en": "Prevents the Pokémon and its teammates from being poisoned. It also cures teammates of poisoning when it enters the battlefield.",
-      "fr": "Protège le Pokémon et ses alliés contre toutes les altérations de statut liées à l’empoisonnement.",
-      "es": "Se protege a sí mismo y a sus aliados del envenenamiento."
+      "en": "The holder and its allies within 2 tiles can't be poisoned, and are cured of poison.",
+      "fr": "Le porteur et ses alliés à 2 cases ou moins ne peuvent pas être empoisonnés, et guérissent du poison.",
+      "es": "El portador y sus aliados a 2 casillas o menos no pueden ser envenenados, y se curan del veneno."
     },
     "flags": {
       "breakable": true,
@@ -4640,14 +4640,14 @@
       "es": "Mano Rápida"
     },
     "shortDescription": {
-      "en": "Enables the Pokémon to move first occasionally.",
-      "fr": "Permet parfois au Pokémon d’agir en premier.",
-      "es": "A veces, puede atacar el primero."
+      "en": "When the holder ends a turn in which it attacked, 30% chance that the CT cost of that turn is halved.",
+      "fr": "Quand le porteur finit un tour où il a attaqué, 30 % de chances que le coût en CT de ce tour soit divisé par deux.",
+      "es": "Cuando el portador termina un turno en el que ha atacado, 30 % de probabilidad de que el coste en CT de ese turno se reduzca a la mitad."
     },
     "longDescription": {
-      "en": "If a Pokémon with this Ability selects a damaging move, it has a 30% chance of going first in its priority bracket.",
-      "fr": "Permet parfois au Pokémon d’agir en premier.",
-      "es": "A veces, puede atacar el primero."
+      "en": "When the holder ends a turn in which it attacked, 30% chance that the CT cost of that turn is halved.",
+      "fr": "Quand le porteur finit un tour où il a attaqué, 30 % de chances que le coût en CT de ce tour soit divisé par deux.",
+      "es": "Cuando el portador termina un turno en el que ha atacado, 30 % de probabilidad de que el coste en CT de ese turno se reduzca a la mitad."
     },
     "flags": {
       "breakable": false,

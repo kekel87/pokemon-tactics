@@ -114,6 +114,7 @@ export function loadData(): GameData {
       ...(merged.ignoresAbilities ? { ignoresAbilities: true } : {}),
       ...(merged.physicalIfStronger ? { physicalIfStronger: true } : {}),
       ...(merged.hitsPhysicalDefense ? { hitsPhysicalDefense: true } : {}),
+      ...(merged.picksBestCategory ? { picksBestCategory: true } : {}),
       ...(merged.typeEffectivenessOverride
         ? { typeEffectivenessOverride: merged.typeEffectivenessOverride }
         : {}),
