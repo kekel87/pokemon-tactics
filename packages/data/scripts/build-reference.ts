@@ -1859,7 +1859,7 @@ export function applyChampionsOverrides(
     if (Object.keys(override.learnset).length > 0) {
       applyLearnsetOverride(entry, override, rawMoveIdToKebab);
     } else if ("formName" in entry) {
-      delete entry.learnset;
+      entry.learnset = undefined;
     }
     summary.learnsets++;
   }
