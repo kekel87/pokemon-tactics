@@ -1,4 +1,4 @@
-import { isWithinAuraRadius } from "../battle/aura-system";
+import { findAurasByCaster, isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectConditionHolds } from "../battle/condition-eval";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
@@ -57,7 +57,7 @@ import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
-import { directionFromTo } from "../utils/direction";
+import { directionFromTo, oppositeDirection } from "../utils/direction";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from "./above-passing";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
@@ -393,6 +393,15 @@ function scoreUseMove(
   // Vent Arrière (tailwind, plan 145) : ciblage GroundTarget → le chemin générique le rejetait (-1).
   if (move.effects.some((effect) => effect.kind === EffectKind.SetTailwind)) {
     return scoreTailwind(currentPokemon, allies, state, weights);
+  }
+
+  // Change-Côté et Thérémonie : ce qu'on y gagne moins ce que l'adversaire y gagne.
+  if (move.effects.some((effect) => effect.kind === EffectKind.SwapAuras)) {
+    const target = findAt(enemies, action.targetPosition);
+    return target === undefined ? -1 : scoreCourtChange(currentPokemon, target, state, weights);
+  }
+  if (move.effects.some((effect) => effect.kind === EffectKind.EverybodyEatsBerry)) {
+    return scoreTeatime(currentPokemon, enemies, allies, move, engine, weights, capabilities);
   }
 
   // Manip talent (Soucigraine / Suc Digestif / Imitation / Échange, plan 153) : Statuts sans branche →
@@ -2565,6 +2574,62 @@ function scoreCallMove(
  * direction. Valeur ∝ nb d'alliés vivants (self inclus), × durabilité du lanceur × bonus early ; −1 si
  * un vent est déjà actif (le recast ne fait que remplacer).
  */
+function scoreCourtChange(
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  state: BattleState,
+  weights: AiProfile["scoringWeights"],
+): number {
+  const aurasGained =
+    findAurasByCaster(state, target.id).length - findAurasByCaster(state, caster.id).length;
+  let windGained = 0;
+  if (state.tailwind !== undefined) {
+    const { direction } = state.tailwind;
+    for (const mon of state.pokemon.values()) {
+      if (mon.currentHp > 0) {
+        const side = mon.playerId === caster.playerId ? 1 : -1;
+        const isPushed = mon.orientation === direction;
+        const willBePushed = mon.orientation === oppositeDirection(direction);
+        windGained += side * (Number(willBePushed) - Number(isPushed));
+      }
+    }
+  }
+  const score = aurasGained * weights.statChanges * 1.5 + windGained * weights.positioning;
+  return score > 0 ? score : -1;
+}
+
+/** Ce que vaut une Baie qu'on garde pour plus tard, en part de `statChanges`. */
+const KEPT_BERRY_WORTH = 0.4;
+
+function scoreTeatime(
+  caster: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  const radius = move.targeting.kind === TargetingKind.Zone ? move.targeting.radius : 0;
+  let score = 0;
+  for (const mon of [caster, ...allies, ...enemies]) {
+    const isOurs = mon.playerId === caster.playerId;
+    const berry =
+      mon.currentHp > 0 &&
+      mon.semiInvulnerableState === undefined &&
+      manhattanDistance(mon.position, caster.position) <= radius &&
+      (isOurs || knownHeldItemId(mon, capabilities) !== undefined)
+        ? engine.previewOwnBerry(mon.id)
+        : null;
+    if (berry !== null) {
+      const eaten =
+        berry.hpShare * weights.killPotential * 0.8 + (berry.hasPerk ? weights.statChanges : 0);
+      score += (isOurs ? 1 : -1) * (eaten - weights.statChanges * KEPT_BERRY_WORTH);
+    }
+  }
+  return score > 0 ? score : -1;
+}
+
 function scoreTailwind(
   caster: PokemonInstance,
   allies: readonly PokemonInstance[],

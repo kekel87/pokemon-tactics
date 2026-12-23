@@ -101,6 +101,23 @@ export function removeAurasOfCaster(state: BattleState, casterId: string): TeamA
   return removed;
 }
 
+/** Change-Côté: the auras of each of the two pass to the other, their timers untouched. */
+export function swapAuras(
+  state: BattleState,
+  firstId: string,
+  secondId: string,
+): { aura: TeamAura; formerCasterId: string }[] {
+  const traded: { aura: TeamAura; formerCasterId: string }[] = [];
+  for (const aura of state.auras) {
+    const formerCasterId = aura.casterPokemonId;
+    if (formerCasterId === firstId || formerCasterId === secondId) {
+      aura.casterPokemonId = formerCasterId === firstId ? secondId : firstId;
+      traded.push({ aura, formerCasterId });
+    }
+  }
+  return traded;
+}
+
 export interface ExpiredAuraEntry {
   casterId: string;
   kind: AuraKind;

@@ -5343,4 +5343,14 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     ],
     effectTier: EffectTier.MajorStatus,
   },
+  teatime: {
+    targeting: { kind: TargetingKind.Zone, radius: 3 },
+    effects: [{ kind: EffectKind.EverybodyEatsBerry }],
+    bypassAccuracy: true,
+  },
+  "court-change": {
+    // Change-Côté : les écrans sont portés par un Pokémon, l'échange se fait donc à deux.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.SwapAuras }],
+  },
 };
