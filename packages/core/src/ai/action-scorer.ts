@@ -531,7 +531,7 @@ function scoreUseMove(
 
   // Tout ou Rien (final-gambit, plan 147) : dégâts = PV du lanceur × efficacité, self-KO à la connexion.
   if (move.effects.some((effect) => effect.kind === EffectKind.FinalGambit)) {
-    return scoreFinalGambit(action, currentPokemon, enemies, engine, weights, capabilities);
+    return scoreFinalGambit(action, currentPokemon, enemies, move, engine, weights, capabilities);
   }
 
   // Vœu Soin (healing-wish → ReviveOrHeal, plan 147) : cible une tuile alliée (KO → revive, blessé →
@@ -564,6 +564,7 @@ function scoreUseMove(
       action,
       currentPokemon,
       enemies,
+      move,
       engine,
       weights,
       profile.capabilities,
@@ -700,7 +701,15 @@ function scoreUseMove(
     (effect) => effect.kind === EffectKind.PainSplit || effect.kind === EffectKind.Endeavor,
   );
   if (isHpManipulation) {
-    return scoreHpManipulation(action, currentPokemon, enemies, move, weights);
+    return scoreHpManipulation(
+      action,
+      currentPokemon,
+      enemies,
+      move,
+      engine,
+      weights,
+      capabilities,
+    );
   }
 
   // Stat-manip (plan 146 ; heuristique fine plan 161) : Boost copie / Renversement inverse / Permu*
@@ -1254,7 +1263,9 @@ function scoreHpManipulation(
   currentPokemon: PokemonInstance,
   enemies: readonly PokemonInstance[],
   move: MoveDefinition,
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const target = enemies.find(
     (enemy) =>
@@ -1264,6 +1275,12 @@ function scoreHpManipulation(
   const isEndeavor = move.effects.some((effect) => effect.kind === EffectKind.Endeavor);
   if (!target || (isEndeavor && target.currentHp <= currentPokemon.currentHp)) {
     return -1;
+  }
+  const shellLoss = isEndeavor
+    ? engine.shellLossOf(currentPokemon, asKnown(target, capabilities), move)
+    : null;
+  if (shellLoss !== null) {
+    return (shellLoss / target.maxHp) * weights.killPotential;
   }
   const gap = target.currentHp / target.maxHp - currentPokemon.currentHp / currentPokemon.maxHp;
   if (gap <= 0.1) {
@@ -3225,6 +3242,7 @@ function scoreFinalGambit(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
@@ -3242,7 +3260,9 @@ function scoreFinalGambit(
   if (capabilities.readsDamage && effectiveness === 0) {
     return -1;
   }
-  const predicted = Math.floor(caster.currentHp * effectiveness);
+  const predicted =
+    engine.shellLossOf(caster, asKnown(target, capabilities), move) ??
+    Math.floor(caster.currentHp * effectiveness);
   const end = endByFainting(caster, predicted >= target.currentHp ? 1 : 0, engine);
   if (end === "defeat") {
     return -weights.killPotential;
@@ -3323,6 +3343,7 @@ function scoreHalveTargetHp(
   action: Extract<Action, { kind: typeof ActionKind.UseMove }>,
   caster: PokemonInstance,
   enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
   capabilities: AiProfile["capabilities"],
@@ -3331,7 +3352,9 @@ function scoreHalveTargetHp(
   if (!target) {
     return -1;
   }
-  const predicted = Math.floor(target.currentHp / 2);
+  const predicted =
+    engine.shellLossOf(caster, asKnown(target, capabilities), move) ??
+    Math.floor(target.currentHp / 2);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
   const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
   return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;

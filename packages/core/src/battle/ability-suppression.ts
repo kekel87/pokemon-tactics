@@ -19,7 +19,7 @@ const MOLD_BREAKER_ABILITIES: ReadonlySet<string> = new Set([
 export function ignoresBreakableAbilities(
   attacker: PokemonInstance,
   holder: PokemonInstance,
-  move?: MoveDefinition,
+  move?: Pick<MoveDefinition, "ignoresAbilities">,
 ): boolean {
   if (holdsAbilityShield(holder)) {
     return false;
@@ -46,7 +46,7 @@ export function resolveDefensiveAbility(
   registry: AbilityHandlerRegistry | undefined,
   target: PokemonInstance,
   attacker: PokemonInstance,
-  move?: MoveDefinition,
+  move?: Pick<MoveDefinition, "ignoresAbilities">,
 ): AbilityDefinition | undefined {
   const ability = registry?.getForPokemon(target);
   if (!ability) {

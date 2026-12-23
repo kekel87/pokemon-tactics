@@ -1,5 +1,7 @@
+import { Category } from "../enums/category";
 import type { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
+import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PendingStrike } from "../types/pending-strike";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -7,10 +9,12 @@ import type { Position } from "../types/position";
 import type { TypeChart } from "../types/type-chart";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
+import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { getStab, getTypeEffectiveness } from "./damage-calculator";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { resolveBaseTypes } from "./effective-flying";
 import { losesTypeImmunities } from "./field-global-system";
+import { breakShell, intactShell } from "./first-hit-shell";
 import { getEffectiveStat } from "./stat-modifier";
 import { storeDamage } from "./stored-damage";
 
@@ -93,12 +97,15 @@ export function computeStrikeDamage(
 export interface StrikeLanding {
   strike: PendingStrike;
   hits: { pokemonId: string; damage: number; fainted: boolean }[];
+  /** Fantômasque broken in place of the strike. */
+  shellEvents: BattleEvent[];
 }
 
 export interface FutureSightTickDeps {
   typeChart: TypeChart;
   pokemonTypesMap: Map<string, PokemonType[]>;
   random: RandomFn;
+  abilityRegistry?: AbilityHandlerRegistry;
 }
 
 /**
@@ -139,6 +146,7 @@ function resolveLanding(
   deps: FutureSightTickDeps,
 ): StrikeLanding {
   const hits: StrikeLanding["hits"] = [];
+  const shellEvents: BattleEvent[] = [];
   for (const pokemon of state.pokemon.values()) {
     if (pokemon.currentHp <= 0) {
       continue;
@@ -148,7 +156,7 @@ function resolveLanding(
     }
     const defenderTypes = resolveBaseTypes(pokemon, deps.pokemonTypesMap);
     const roll = deps.random() * 0.15 + 0.85;
-    const damage = computeStrikeDamage(
+    const strikeDamage = computeStrikeDamage(
       strike.frozenOffense,
       pokemon,
       defenderTypes,
@@ -156,13 +164,21 @@ function resolveLanding(
       roll,
       losesTypeImmunities(state, pokemon),
     );
-    if (damage <= 0) {
+    if (strikeDamage <= 0) {
       continue;
     }
+    const shell = intactShell(deps.abilityRegistry, pokemon, null, { category: Category.Special });
+    if (shell !== null) {
+      shellEvents.push(breakShell(pokemon, shell));
+    }
+    const damage = shell?.damage ?? strikeDamage;
     const hpLost = Math.min(pokemon.currentHp, damage);
     pokemon.currentHp -= hpLost;
-    storeDamage(pokemon, strike.casterId, hpLost);
+    // What a broken shell costs is not a blow Patience gives back.
+    if (shell === null) {
+      storeDamage(pokemon, strike.casterId, hpLost);
+    }
     hits.push({ pokemonId: pokemon.id, damage, fainted: pokemon.currentHp <= 0 });
   }
-  return { strike, hits };
+  return { strike, hits, shellEvents };
 }
