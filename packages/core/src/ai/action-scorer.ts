@@ -912,10 +912,7 @@ function evaluateKnockbackVulnerability(
       if (knockback === undefined) {
         continue;
       }
-      if (manhattanDistance(enemy.position, fromPosition) > getMoveMaxReach(move.targeting)) {
-        continue;
-      }
-      if (!engine.hasLineOfSightFrom(enemy.position, fromPosition)) {
+      if (!engine.canHitFrom(enemy, moveId, selfAtDestination)) {
         continue;
       }
       const outcome = engine.predictKnockback(
@@ -3029,6 +3026,7 @@ function evaluateAttacksFromPosition(
   capabilities: AiProfile["capabilities"],
 ): number {
   let bestAttackScore = 0;
+  const attacker = { ...pokemon, position: fromPosition };
 
   // Ring-out offensif (plan 172, volet A3) : si le mon a un move à recul, on identifie la menace n°1
   // pour surpondérer l'éjection fatale de cette cible. Gate coût : `highestThreatEnemy` (O(N×M)) n'est
@@ -3046,7 +3044,7 @@ function evaluateAttacksFromPosition(
     const knockback = findKnockbackEffect(move);
 
     for (const enemy of enemies) {
-      if (!engine.canHitFrom(pokemon.id, moveId, enemy.position, fromPosition)) {
+      if (!engine.canHitFrom(attacker, moveId, enemy)) {
         continue;
       }
 

@@ -392,7 +392,7 @@ tour vers la même action.
 - **Abri, Détection, Ténacité et les ripostes ne sont jamais joués** : essai mesuré au plan 278, 124 à 114 sur 240 parties, aucun gain démontré.
 - **Pas de mémoire** : l'IA n'apprend pas des tours précédents (pas de tracking des moves adverses)
 - **Pas de prédiction** : ne prédit pas les actions du joueur au tour suivant
-- ~~estimateDamage approximatif~~ **résolu (plan 159, 2026-07-14)** : `attackerPosition?` sur `estimateDamage` calcule hauteur/terrain/facing depuis la position candidate (plus depuis `attacker.position`), et `evaluateAttacksFromPosition` vérifie la ligne de vue (`hasLineOfSightFrom`) — plus de « sniper fantôme » à travers un mur. Reste une approximation résiduelle : le lookahead utilise toujours la **portée max** (`getMoveMaxReach`), pas la forme exacte du targeting (cône/ligne/zone).
+- ~~estimateDamage approximatif~~ **résolu (plan 159, 2026-07-14)** : `attackerPosition?` sur `estimateDamage` calcule hauteur/terrain/facing depuis la position candidate (plus depuis `attacker.position`). La forme exacte du ciblage est lue par `canHitFrom` (plan 287) ; la **portée max** (`getMoveMaxReach`) ne sert plus qu'à la détection de menace et aux capacités de préparation.
 - **Pas de coordination d'équipe** : chaque Pokemon joue indépendamment. ⚠️ Nuance mesurée au plan
   214 : l'état étant **séquentiel et mutable**, une cible blessée par un allié a réellement moins de
   PV quand l'unité suivante calcule — la concentration du feu émerge donc en partie sans coordination,
@@ -428,5 +428,5 @@ tour vers la même action.
 | `scripts/ai-bench.ts` | **Banc de mesure** — `pnpm ai:bench [N]`, hors suite de tests (des minutes) |
 | `core/src/enums/ai-difficulty.ts` | Enum `AiDifficulty` |
 | `core/src/battle/knockback-prediction.ts` | Prédicteur pur du recul (déplacement/glissade/chute/terrain létal), source unique partagée avec `handle-knockback.ts` |
-| `core/src/battle/BattleEngine.ts` | `getTileAt`, `getPokemonTypes`, `computePathDistance`, `estimateDamage` (param `attackerPosition?`), `hasLineOfSightFrom`, `predictKnockback` (API publique pour le scorer) |
+| `core/src/battle/BattleEngine.ts` | `getTileAt`, `getPokemonTypes`, `computePathDistance`, `estimateDamage` (param `attackerPosition?`), `canHitFrom`, `predictKnockback` (API publique pour le scorer) |
 | `renderer/src/game/AiTeamController.ts` | Orchestration du tour IA |

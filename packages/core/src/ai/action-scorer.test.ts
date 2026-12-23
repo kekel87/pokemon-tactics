@@ -498,7 +498,11 @@ describe("ring-out positioning (plan 172)", () => {
     }
     const pokemonTypesMap = loadAllPokemonTypes();
 
-    function scoreMoveNearEnemy(exposed: boolean): number {
+    function scoreMoveNearEnemy(
+      exposed: boolean,
+      moveId = "dragon-tail",
+      enemyPosition: Position = { x: 2, y: 0 },
+    ): number {
       const self = MockPokemon.fresh(MockPokemon.charmander, {
         id: "p1",
         playerId: PlayerId.Player1,
@@ -508,13 +512,14 @@ describe("ring-out positioning (plan 172)", () => {
       const enemy = MockPokemon.fresh(MockPokemon.bulbasaur, {
         id: "p2",
         playerId: PlayerId.Player2,
-        position: { x: 2, y: 0 },
-        moveIds: ["dragon-tail"],
+        position: enemyPosition,
+        moveIds: [moveId],
       });
       const state = MockBattle.stateFrom([self, enemy], 6, 3);
       MockBattle.setTile(state, 0, 0, { height: exposed ? 0.5 : 4.5 });
       MockBattle.setTile(state, 1, 0, { height: 4.5 });
       MockBattle.setTile(state, 2, 0, { height: 4.5 });
+      MockBattle.setTile(state, 2, 1, { height: 4.5 });
       const engine = new BattleEngine(state, moveRegistry, typeChart, pokemonTypesMap);
       state.activePokemonId = "p1";
       const gameState = engine.getGameState(PlayerId.Player1);
@@ -528,6 +533,14 @@ describe("ring-out positioning (plan 172)", () => {
     }
 
     expect(scoreMoveNearEnemy(true)).toBeLessThan(scoreMoveNearEnemy(false));
+    // Out of line, a charge can't reach the ledge: nothing to fear.
+    expect(scoreMoveNearEnemy(true, "dragon-rush", { x: 2, y: 1 })).toBe(
+      scoreMoveNearEnemy(false, "dragon-rush", { x: 2, y: 1 }),
+    );
+    // Draco-Queue sweeps the tiles beside its front.
+    expect(scoreMoveNearEnemy(true, "dragon-tail", { x: 2, y: 1 })).toBeLessThan(
+      scoreMoveNearEnemy(false, "dragon-tail", { x: 2, y: 1 }),
+    );
   });
 });
 

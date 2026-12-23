@@ -12,8 +12,10 @@ Statut : codé, recette à faire. Branche `ia-deplacements`, partie de `ia-coups
 
 - `canHitFrom` (moteur) dit si une visée depuis une case toucherait la cible, avec le calcul de l'exécution. La note d'un
   déplacement l'utilise à la place d'une distance et d'une ligne de vue.
-- Laissé de côté : l'explosion arrêtée par un mur qui éclabousse une cible non visée, et la case
-  d'arrivée praticable que demandent Demi-Tour et Draco-Ascension.
+- `canHitFrom` pose les Pokémon sur la grille le temps du calcul, puis les remet : l'ancienne case du lanceur redevient libre,
+  et une charge s'arrête bien sur la cible déplacée.
+- La peur d'être éjecté lit le même calcul : Draco-Queue compte en diagonale, une charge non alignée ne compte plus.
+- Laissé de côté : l'explosion arrêtée par un mur qui éclabousse une cible non visée.
 
 ## Vérification
 
@@ -22,7 +24,7 @@ Statut : codé, recette à faire. Branche `ia-deplacements`, partie de `ia-coups
 - `can-hit-from.integration.test.ts` compare la prévision aux visées permises une fois sur place.
 - Duel ancienne IA contre nouvelle sur 800 combats accidentés : 370 victoires à 360 en Difficile, 387 à 370 en Facile. Pas
   de gain de force démontré, seulement moins de placements absurdes.
-- Coût : 2,2 ms par décision contre 1,7.
+- Coût : 1,9 ms par décision contre 1,7, sans changement sur les pires décisions (150 ms sur Le Mur).
 
 ## À tester
 

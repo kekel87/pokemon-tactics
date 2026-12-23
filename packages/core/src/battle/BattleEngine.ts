@@ -23,7 +23,6 @@ import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import { aimsToward } from "../grid/aims-toward";
 import { Grid } from "../grid/Grid";
-import { hasLineOfSight } from "../grid/line-of-sight";
 import { resolveTargeting } from "../grid/targeting";
 import { isValidHitAndRunRetreat } from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext } from "../types/ability-definition";
@@ -46,6 +45,7 @@ import type { TargetingPattern } from "../types/targeting-pattern";
 import type { TileState } from "../types/tile-state";
 import type { TypeChart } from "../types/type-chart";
 import { directionFromTo, stepInDirection } from "../utils/direction";
+import { isSamePosition } from "../utils/is-same-position";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
@@ -844,20 +844,59 @@ export class BattleEngine {
       : [];
   }
 
-  /** Could `attackerId`, standing on `from`, touch `target` with `moveId`, wherever it has to aim? */
-  canHitFrom(attackerId: string, moveId: string, target: Position, from: Position): boolean {
-    const pokemon = this.state.pokemon.get(attackerId);
+  /** Could `attacker` touch `target` with `moveId`, each standing on the tile its instance names? */
+  canHitFrom(attacker: PokemonInstance, moveId: string, target: PokemonInstance): boolean {
     const move = this.moveRegistry.get(moveId);
-    if (pokemon === undefined || move === undefined) {
+    if (move === undefined) {
       return false;
     }
-    const attacker = { ...pokemon, position: from };
-    const effectiveMove = this.resolveEffectiveMove(attacker, move);
-    return aimsToward(effectiveMove.targeting, from, target).some((aim) =>
-      this.affectedTilesOf(attacker, effectiveMove, aim).some(
-        (tile) => tile.x === target.x && tile.y === target.y,
-      ),
-    );
+    return this.withStandingAt([attacker, target], () => {
+      const effectiveMove = this.resolveEffectiveMove(attacker, move);
+      return this.aimsAt(attacker, effectiveMove, target.position).some((aim) =>
+        this.affectedTilesOf(attacker, effectiveMove, aim).some((tile) =>
+          isSamePosition(tile, target.position),
+        ),
+      );
+    });
+  }
+
+  private aimsAt(attacker: PokemonInstance, move: MoveDefinition, target: Position): Position[] {
+    // These two also depend on where the attacker may land, or reach less than their tiles say.
+    const isRestricted =
+      move.targeting.kind === TargetingKind.Teleport ||
+      move.targeting.kind === TargetingKind.HitAndRun;
+    return isRestricted
+      ? this.getValidTargetPositions(attacker, move)
+      : aimsToward(move.targeting, attacker.position, target);
+  }
+
+  /** Runs `read` with the grid showing `mons` on the tiles they name, then puts everyone back. */
+  private withStandingAt<T>(mons: readonly PokemonInstance[], read: () => T): T {
+    const moved = mons.flatMap((mon) => {
+      const current = this.state.pokemon.get(mon.id)?.position;
+      return current && !isSamePosition(current, mon.position)
+        ? [{ id: mon.id, from: { ...current }, to: mon.position }]
+        : [];
+    });
+    if (moved.length === 0) {
+      return read();
+    }
+    const before = moved
+      .flatMap(({ from, to }) => [from, to])
+      .map((tile) => ({ tile, occupant: this.grid.getOccupant(tile) }));
+    for (const { from } of moved) {
+      this.grid.setOccupant(from, null);
+    }
+    for (const { id, to } of moved) {
+      this.grid.setOccupant(to, id);
+    }
+    try {
+      return read();
+    } finally {
+      for (const { tile, occupant } of before) {
+        this.grid.setOccupant(tile, occupant);
+      }
+    }
   }
 
   private affectedTilesOf(
@@ -1521,17 +1560,6 @@ export class BattleEngine {
       targetTypes: this.effectiveTypesOf(target),
       state: this.state,
     });
-  }
-
-  /**
-   * Height-aware line of sight between two tiles (single-target convention: reference = the lower of
-   * the two heights). Used by the AI lookahead to reject « phantom sniper » positions that could not
-   * actually fire over the wall.
-   */
-  hasLineOfSightFrom(from: Position, to: Position): boolean {
-    const fromHeight = this.grid.getTile(from)?.height ?? 0;
-    const toHeight = this.grid.getTile(to)?.height ?? 0;
-    return hasLineOfSight(this.grid, from, to, Math.min(fromHeight, toHeight));
   }
 
   private getCurrentActorId(): string {
@@ -2255,7 +2283,7 @@ export class BattleEngine {
   }
 
   private isSelfTile(caster: PokemonInstance, position: Position): boolean {
-    return caster.position.x === position.x && caster.position.y === position.y;
+    return isSamePosition(caster.position, position);
   }
 
   private getFourDirectionPositions(origin: Position): Position[] {
