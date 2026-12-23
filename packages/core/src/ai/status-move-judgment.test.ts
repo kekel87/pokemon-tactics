@@ -9,6 +9,7 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
+import { Weather } from "../enums/weather";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -23,6 +24,7 @@ interface Situation {
   caster?: Mon;
   foe?: Mon;
   ally?: Mon;
+  weather?: Weather;
 }
 
 interface Judgment {
@@ -639,6 +641,19 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     const foe: Mon = { moveIds: ["earthquake"] };
     expect(score("jaw-lock", { caster: { currentHp: 5 }, foe })).toBeLessThan(
       score("jaw-lock", { caster: { currentHp: 400 }, foe }),
+    );
+  });
+
+  it("prefers Fulgurayon when the rain lets it strike at once", () => {
+    const inClear = score("electro-shot", {}, CASTER_TILE);
+    expect(inClear).toBeGreaterThan(0);
+    expect(score("electro-shot", { weather: Weather.Rain })).toBeGreaterThan(inClear);
+  });
+
+  it("likes Hydrovapeur better under the sun", () => {
+    const foe = { currentHp: 4000, maxHp: 4000 };
+    expect(score("hydro-steam", { foe, weather: Weather.Sun })).toBeGreaterThan(
+      score("hydro-steam", { foe }),
     );
   });
 

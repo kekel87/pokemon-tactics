@@ -48,7 +48,7 @@ export interface TacticalOverride {
   weatherSetter?: { type: WeatherType; turns: number };
   weatherBoostedType?: boolean;
   twoTurnCharge?: boolean;
-  sunSkipsCharge?: boolean;
+  chargeSkippedIn?: WeatherType;
   semiInvulnerableState?: SemiInvulnerableStateType;
   disabledUnderGravity?: boolean;
   chargeEffects?: Effect[];
@@ -81,6 +81,8 @@ export interface TacticalOverride {
   fieldTerrainBoostedType?: boolean;
   naturePowerMorph?: boolean;
   knockOffBoost?: boolean;
+  superEffectiveMultiplier?: number;
+  sheerForceBoost?: boolean;
   typeFromHeldItem?: HeldItemTypeSource;
   requiresEatenBerry?: boolean;
   requiresFlingableItem?: boolean;
@@ -1824,7 +1826,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Line, length: 5 },
     effects: [{ kind: EffectKind.Damage }],
     twoTurnCharge: true,
-    sunSkipsCharge: true,
+    chargeSkippedIn: Weather.Sun,
   },
   teleport: {
     targeting: { kind: TargetingKind.Teleport, range: { min: 1, max: 6 } },
@@ -3500,7 +3502,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
     twoTurnCharge: true,
-    sunSkipsCharge: true,
+    chargeSkippedIn: Weather.Sun,
   },
   "meteor-beam": {
     targeting: { kind: TargetingKind.Line, length: 5 },
@@ -5281,6 +5283,44 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
     ],
     requiresSpecies: "morpeko",
+  },
+  "fickle-beam": {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage, doublePowerChance: 30 }],
+  },
+  "hydro-steam": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "electro-shot": {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [{ kind: EffectKind.Damage }],
+    twoTurnCharge: true,
+    chargeSkippedIn: Weather.Rain,
+    chargeEffects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 1,
+        target: EffectTarget.Self,
+      },
+    ],
+    sheerForceBoost: true,
+  },
+  "collision-course": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }],
+    superEffectiveMultiplier: 5461 / 4096,
+  },
+  "electro-drift": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [{ kind: EffectKind.Damage }],
+    superEffectiveMultiplier: 5461 / 4096,
+  },
+  "population-bomb": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage, hits: 10 }],
+    perHitAccuracy: true,
   },
   "jungle-healing": {
     // Selve Salvatrice : soi et alliés dans le rayon 2, comme Prière Lunaire.

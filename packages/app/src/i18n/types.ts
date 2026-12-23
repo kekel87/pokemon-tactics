@@ -238,6 +238,7 @@ export interface Translations {
   "status.flinched": string;
   "move.tooltip.twoTurnCharge": string;
   "move.tooltip.twoTurnChargeSunSkip": string;
+  "move.tooltip.twoTurnChargeRainSkip": string;
   "battle.ko": string;
   "direction.north": string;
   "direction.east": string;
@@ -942,6 +943,10 @@ export interface Translations {
   "moveTooltip.tag.suppressAbilityIfActed": string;
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
+  "moveTooltip.tag.eachHitCanMiss": string;
+  "moveTooltip.tag.strongInSun": string;
+  "moveTooltip.tag.superEffectiveBoost": string;
+  "moveTooltip.tag.fickleBeam": string;
   "moveTooltip.tag.shareTargetAbility": string;
   "moveTooltip.tag.removeSubstitutes": string;
   "moveTooltip.tag.breakFree": string;
@@ -1206,6 +1211,7 @@ export interface Translations {
   "battleLog.moveEncored": string;
   "battleLog.moveFailed.focusLost": string;
   "battleLog.moveFailed.generic": string;
+  "battleLog.allOutAttack": string;
   "battleLog.moveFailed.nothingToGiveBack": string;
   "battleLog.moveFailed.trapNotTriggered": string;
   "battleLog.moveMissed": string;

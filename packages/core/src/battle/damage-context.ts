@@ -48,6 +48,7 @@ import {
   getWeatherBallType,
   getWeatherBpModifier,
   getWeatherDefenseStatBoost,
+  thrivesInSun,
 } from "./weather-system";
 
 /**
@@ -99,8 +100,22 @@ const SOLAR_BEAM_WEAKENING_WEATHER: ReadonlySet<Weather> = new Set<Weather>([
   Weather.Snow,
 ]);
 
-/** Lance-Soleil (solar-beam) is halved by any weather that hides the sun. */
-function weatherBpFor(move: MoveDefinition, activeWeather: Weather): number {
+/**
+ * Lance-Soleil (solar-beam) is halved by any weather that hides the sun. Hydrovapeur (hydro-steam)
+ * gains from the sun, unless its user stands under a Parapluie Solide.
+ */
+function weatherBpFor(
+  state: BattleState,
+  attacker: PokemonInstance,
+  move: MoveDefinition,
+  activeWeather: Weather,
+): number {
+  if (
+    thrivesInSun(move, activeWeather) &&
+    activeHeldItemId(state, attacker) !== HeldItemId.UtilityUmbrella
+  ) {
+    return 1.5;
+  }
   const base = getWeatherBpModifier(move.type, activeWeather);
   return move.id === "solar-beam" && SOLAR_BEAM_WEAKENING_WEATHER.has(activeWeather)
     ? base * 0.5
@@ -195,7 +210,7 @@ export function resolveCasterMoveContext(
   if (chargeDoubled) {
     causes.push({ kind: "charge" });
   }
-  const weatherBp = weatherBpFor(resolvedMove, activeWeather);
+  const weatherBp = weatherBpFor(state, attacker, resolvedMove, activeWeather);
   const weatherAccuracy = getWeatherAccuracyOverride(resolvedMove.id, activeWeather);
   if (weatherBp !== 1 || weatherAccuracy !== undefined) {
     causes.push({ kind: "weather", weather: activeWeather });
@@ -224,7 +239,7 @@ export function resolveCasterMoveContext(
   return {
     resolvedMove,
     activeWeather,
-    weatherBpMultiplier: weatherBpFor(resolvedMove, activeWeather),
+    weatherBpMultiplier: weatherBp,
     fieldTerrainBpMultiplier: getFieldTerrainBpMultiplier(
       state,
       attacker,
@@ -277,9 +292,11 @@ export function resolveDamageContext(
   return {
     resolvedMove,
     activeWeather,
-    // Parapluie Solide (utility-umbrella): sun and rain do not change the damage the holder takes.
+    // Parapluie Solide (utility-umbrella): sun and rain do not change the damage the holder takes,
+    // but for the gain of Hydrovapeur, which comes from its user.
     weatherBpMultiplier:
       activeHeldItemId(state, target) === HeldItemId.UtilityUmbrella &&
+      !(thrivesInSun(resolvedMove, activeWeather) && caster.weatherBpMultiplier > 1) &&
       (caster.activeWeather === Weather.Sun || caster.activeWeather === Weather.Rain)
         ? 1
         : caster.weatherBpMultiplier,

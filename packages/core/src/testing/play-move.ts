@@ -2,6 +2,7 @@ import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import type { StatusType } from "../enums/status-type";
+import type { Weather } from "../enums/weather";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -22,6 +23,7 @@ interface PlayMoveOptions {
   ally?: Partial<PokemonInstance>;
   /** Target tile, the foe's by default. */
   at?: Position;
+  weather?: Weather;
 }
 
 function sturdyMon(
@@ -53,7 +55,12 @@ export function setupMove(moveId: string, options: PlayMoveOptions = {}) {
       ? [sturdyMon("ally", PlayerId.Player1, { position: ALLY_TILE, ...options.ally })]
       : []),
   ];
-  return buildItemTestEngine(team);
+  const built = buildItemTestEngine(team);
+  if (options.weather !== undefined) {
+    built.state.weather = options.weather;
+    built.state.weatherTurnsRemaining = 5;
+  }
+  return built;
 }
 
 /** Play one move on the `setupMove` board and hand back everybody's state. */

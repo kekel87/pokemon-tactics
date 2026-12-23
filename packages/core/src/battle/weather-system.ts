@@ -5,6 +5,7 @@ import { StatName } from "../enums/stat-name";
 import { Weather } from "../enums/weather";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
+import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 export const WEATHER_DEFAULT_DURATION = 5;
@@ -110,6 +111,11 @@ export function getWeatherBpModifier(moveType: PokemonType, weather: Weather): n
     }
   }
   return 1.0;
+}
+
+/** Hydrovapeur (hydro-steam) gains from the sun what other Water moves lose to it. */
+export function thrivesInSun(move: MoveDefinition, weather: Weather): boolean {
+  return move.id === "hydro-steam" && weather === Weather.Sun;
 }
 
 const WEATHER_ACCURACY_TABLE: Record<string, Partial<Record<Weather, number>>> = {

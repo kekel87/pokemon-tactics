@@ -52,6 +52,10 @@ export interface MoveDefinition {
   ohkoIceImmunity?: boolean;
   /** Sabotage (knock-off): ×1.5 damage when the target carries a removable item. */
   knockOffBoost?: boolean;
+  /** Sans Limite strengthens it without taking anything away (Fulgurayon, Plat du Jour). */
+  sheerForceBoost?: boolean;
+  /** Damage factor when super effective (Nitro Crash, Turbo Volt). */
+  superEffectiveMultiplier?: number;
   /**
    * The move takes its type from the caster's held item when it is of this family, Normal otherwise:
    * Plate for Jugement, Drive for Techno-Buster, berry for Don Naturel.
@@ -80,7 +84,8 @@ export interface MoveDefinition {
   weatherSetter?: { type: Weather; turns: number };
   weatherBoostedType?: boolean;
   twoTurnCharge?: boolean;
-  sunSkipsCharge?: boolean;
+  /** The weather under which `twoTurnCharge` strikes at once (sun for Lance-Soleil, rain for Fulgurayon). */
+  chargeSkippedIn?: Weather;
   semiInvulnerableState?: SemiInvulnerableState;
   /**
    * Jump/levitation move that cannot be launched from within a Gravité zone (Pied Voltige; future

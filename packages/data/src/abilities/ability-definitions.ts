@@ -1934,7 +1934,10 @@ const sereneGrace: AbilityHandler = {
 const sheerForce: AbilityHandler = {
   id: "sheer-force",
   onDamageModify: (context) => {
-    if (context.isAttacker && moveHasSecondaryEffect(context.move)) {
+    if (
+      context.isAttacker &&
+      (context.move.sheerForceBoost === true || moveHasSecondaryEffect(context.move))
+    ) {
       return 1.3;
     }
     return 1.0;

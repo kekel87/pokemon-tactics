@@ -8,6 +8,7 @@ import {
   getWeatherBpModifier,
   getWeatherDefenseStatBoost,
   isWeatherDamageImmune,
+  thrivesInSun,
   weatherDealsDamage,
 } from "../battle/weather-system";
 import { Category } from "../enums/category";
@@ -59,9 +60,11 @@ function weatherAffinity(
     );
 
   let affinity = 0;
-  if (attacks.some((move) => getWeatherBpModifier(move.type, weather) > 1)) {
+  const powerOf = (move: MoveDefinition) =>
+    thrivesInSun(move, weather) ? 1.5 : getWeatherBpModifier(move.type, weather);
+  if (attacks.some((move) => powerOf(move) > 1)) {
     affinity += 1;
-  } else if (attacks.some((move) => getWeatherBpModifier(move.type, weather) < 1)) {
+  } else if (attacks.some((move) => powerOf(move) < 1)) {
     affinity -= 0.5;
   }
   if (attacks.some((move) => getWeatherAccuracyOverride(move.id, weather) === 100)) {

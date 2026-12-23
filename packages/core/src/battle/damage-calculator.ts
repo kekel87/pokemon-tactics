@@ -275,6 +275,8 @@ export function calculateDamageWithCrit(
       ? 1.5
       : 1.0;
 
+  const superEffectiveMod = effectiveness > 1 ? (move.superEffectiveMultiplier ?? 1.0) : 1.0;
+
   const damage = Math.max(
     1,
     Math.floor(
@@ -293,6 +295,7 @@ export function calculateDamageWithCrit(
         effectiveScreenMultiplier *
         brickBreakMultiplier *
         knockOffMod *
+        superEffectiveMod *
         fieldTerrainDamageMultiplier,
     ),
   );
