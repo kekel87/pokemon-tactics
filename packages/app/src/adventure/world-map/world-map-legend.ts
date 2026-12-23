@@ -52,6 +52,8 @@ function panKeys(): string {
 function row(keys: LegendKeys | null, labelKey: TranslationKey): HTMLElement {
   const line = el("div", "wm-legend-row");
   if (keys) {
+    // Sans touche liée, la ligne ne dit rien à un joueur au clavier : le CSS la range.
+    line.dataset.unboundKeyboard = String(keys.keyboard === "");
     for (const [device, text] of [
       ["keyboard", keys.keyboard],
       ["gamepad", keys.gamepad],
@@ -121,6 +123,13 @@ export function createWorldMapLegend(): HTMLElement {
           gamepad: gamepadOf(LogicalAction.CycleTargetNext),
         },
         "worldMap.legend.actions",
+      ),
+      row(
+        {
+          keyboard: keyboardOf(LogicalAction.OpenCombatMenu),
+          gamepad: gamepadOf(LogicalAction.OpenCombatMenu),
+        },
+        "worldMap.legend.menu",
       ),
       row({ keyboard: panKeys(), gamepad: t("controls.padStick") }, "worldMap.legend.camera"),
       row(

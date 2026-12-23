@@ -1,8 +1,25 @@
 /**
  * Stand-in DOM for the app's unit tests: the suites run on the `node` environment (no jsdom in this
  * repo). It only covers what a panel built with `el()` needs: a tree, text, `dataset`, clicks and
- * focus. No layout and no CSS selectors beyond the first enabled button.
+ * focus. No layout: a test sets `box` by hand. It only evaluates the selectors the code under test
+ * asks for, and throws on any other: a selector that changes must fail the test, not pass silently.
  */
+const isEnabledButton = (node: ElementStub): boolean => node.tagName === "button" && !node.disabled;
+
+const ELEMENT_SELECTORS: Readonly<Record<string, (node: ElementStub) => boolean>> = {
+  "button:not(:disabled)": isEnabledButton,
+  "button:not(:disabled), input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex='0']":
+    (node) => isEnabledButton(node) || node.tabIndex === 0,
+};
+
+function matcherOf<T>(selectors: Readonly<Record<string, T>>, selector: string): T {
+  const matcher = selectors[selector];
+  if (matcher === undefined) {
+    throw new Error(`the DOM stub cannot evaluate the selector "${selector}"`);
+  }
+  return matcher;
+}
+
 export class ElementStub {
   readonly children: ElementStub[] = [];
   readonly dataset: Record<string, string> = {};
@@ -15,6 +32,7 @@ export class ElementStub {
   tabIndex = -1;
   hidden = false;
   disabled = false;
+  box = { left: 0, right: 0, top: 0, bottom: 0 };
   private text = "";
   private readonly clickListeners: (() => void)[] = [];
 
@@ -57,6 +75,10 @@ export class ElementStub {
     this.focusState.activeElement = this;
   }
 
+  getBoundingClientRect() {
+    return this.box;
+  }
+
   getClientRects(): readonly ElementStub[] {
     return [this];
   }
@@ -73,21 +95,22 @@ export class ElementStub {
     return this.descendants().filter((node) => node.dataset.testid === testId);
   }
 
-  querySelector(): ElementStub | null {
-    return this.descendants().find((node) => node.tagName === "button" && !node.disabled) ?? null;
+  querySelector(selector: string): ElementStub | null {
+    return this.querySelectorAll(selector)[0] ?? null;
   }
 
-  querySelectorAll(): ElementStub[] {
-    return this.descendants().filter(
-      (node) => (node.tagName === "button" && !node.disabled) || node.tabIndex === 0,
-    );
+  querySelectorAll(selector: string): ElementStub[] {
+    return this.descendants().filter(matcherOf(ELEMENT_SELECTORS, selector));
   }
 }
 
-export function createDocumentStub() {
+/** `root` stands for `#game-root`, the host of the focus navigation outside a dialog. */
+export function createDocumentStub(root: () => ElementStub | null = () => null) {
   const state: { activeElement: ElementStub | null } = { activeElement: null };
   return {
     documentElement: { dataset: {} as Record<string, string> },
+    querySelector: (selector: string) => matcherOf({ "#game-root": root }, selector)(),
+    querySelectorAll: (selector: string) => matcherOf({ "dialog[open]": [] }, selector),
     get activeElement() {
       return state.activeElement;
     },

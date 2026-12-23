@@ -17,6 +17,8 @@ import {
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
+import { focusInDirection } from "../../input/focus-navigation";
+import type { ScreenDirection } from "../../input/input-router";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
@@ -59,6 +61,10 @@ export class AdventurePanels {
     this.element.hidden = true;
     this.element.replaceChildren();
     this.redraw = null;
+  }
+
+  focusMove(direction: ScreenDirection): void {
+    focusInDirection(direction, this.element);
   }
 
   /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, Pokédex, sauvegarde. */
