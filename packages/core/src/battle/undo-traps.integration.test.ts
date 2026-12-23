@@ -3,6 +3,7 @@ import { ActionKind } from "../enums/action-kind";
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
+import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, setupMove } from "../testing";
 
 function stepAndBack(kind: EntryHazardKind, types?: PokemonType[]) {
@@ -66,5 +67,51 @@ describe("undoing a step into a trap", () => {
       path: [ALLY_TILE],
     });
     expect(caster.currentHp).toBe(during.currentHp);
+  });
+
+  it.each(["skull-bash", "solar-beam", "dig"])("is over once %s winds up", (moveId) => {
+    const { engine, state } = setupMove(moveId);
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [ALLY_TILE],
+    });
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId,
+      targetPosition: ALLY_TILE,
+    });
+    const undone = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UndoMove,
+      pokemonId: "caster",
+    });
+    expect(undone.success).toBe(false);
+    expect(state.pokemon.get("caster")?.chargingMove?.moveId).toBe(moveId);
+  });
+
+  it("holds again the foe the step had let go", () => {
+    const { engine, state } = setupMove("tackle", {
+      foe: {
+        volatileStatuses: [
+          {
+            type: StatusType.Trapped,
+            remainingTurns: -1,
+            sourceId: "caster",
+          },
+        ],
+      },
+    });
+    const isHeld = () =>
+      state.pokemon.get("foe")?.volatileStatuses.some(({ type }) => type === StatusType.Trapped);
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [{ x: 1, y: 2 }],
+    });
+    const isHeldFromAfar = isHeld();
+    engine.submitAction(PlayerId.Player1, { kind: ActionKind.UndoMove, pokemonId: "caster" });
+    expect(isHeldFromAfar).toBe(false);
+    expect(isHeld()).toBe(true);
   });
 });

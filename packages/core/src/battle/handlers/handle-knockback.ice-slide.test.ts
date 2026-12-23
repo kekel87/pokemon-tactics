@@ -235,6 +235,21 @@ describe("handleKnockback — ice slide", () => {
     expect(target.position).toEqual({ x: 6, y: 0 });
   });
 
+  it("Given a slide toward higher ground, When slide, Then it stops at the wall and hurts", () => {
+    const { context, target } = buildContext(
+      [PokemonType.Normal],
+      [
+        { x: 2, y: 0, terrain: TerrainType.Ice },
+        { x: 3, y: 0, terrain: TerrainType.Ice, height: 2 },
+      ],
+    );
+
+    const events = handleKnockback(context);
+
+    expect(target.position).toEqual({ x: 2, y: 0 });
+    expect(events.filter(({ type }) => type === BattleEventType.WallImpactDealt)).toHaveLength(1);
+  });
+
   it("Given target knocked onto non-ice tile, When knockback, Then no slide", () => {
     const { context, target } = buildContext(
       [PokemonType.Normal],

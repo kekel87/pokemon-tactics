@@ -3440,7 +3440,6 @@ export class BattleOrchestrator {
   }
 }
 
-/** Resolve a move's blocked tag, semantic (no i18n key). */
 /** Why the caster cannot pick this move, when a status is to blame. */
 function resolveBlockedTag(
   caster: PokemonInstance,

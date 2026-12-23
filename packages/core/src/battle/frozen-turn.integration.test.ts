@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { FOE_TILE, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -78,9 +79,22 @@ describe("the turn of a frozen mon", () => {
   it.each([
     ["bound to another move", { lockedMoveId: "tackle" }],
     ["recharging", { recharging: true }],
+    ["in the middle of a rampage", { lockInMoveId: "tackle", lockInTurnsRemaining: 2 }],
+    [
+      "kept from its only way out",
+      {
+        volatileStatuses: [{ type: StatusType.Disabled, remainingTurns: 3, moveId: "flame-wheel" }],
+      },
+    ],
   ])("is lost when %s", (_label, overrides) => {
     const { state } = nextTurnFrozen(["flame-wheel", "tackle"], overrides);
     expect(state.activePokemonId).toBe("caster");
+  });
+
+  it("is lost to a Flamme Ultime its user is no Fire type for", () => {
+    expect(nextTurnFrozen(["burn-up"]).state.activePokemonId).toBe("caster");
+    const fire = { typeOverride: [PokemonType.Fire] };
+    expect(nextTurnFrozen(["burn-up"], fire).state.activePokemonId).toBe("foe");
   });
 
   it("is lost to love all the same", () => {

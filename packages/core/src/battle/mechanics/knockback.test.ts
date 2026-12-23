@@ -3,7 +3,9 @@ import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { PokemonType } from "../../enums/pokemon-type";
+import { TerrainType } from "../../enums/terrain-type";
+import { buildMoveTestEngine, MockBattle, MockPokemon } from "../../testing";
 
 describe("knockback", () => {
   function makeAttacker(overrides?: Partial<Parameters<typeof MockPokemon.fresh>[1]>) {
@@ -136,6 +138,46 @@ describe("knockback", () => {
 
     expect(state.pokemon.get(foeFront.id)?.position).toEqual({ x: 4, y: 2 });
     expect(state.pokemon.get(foeDiag.id)?.position).toEqual({ x: 4, y: 1 });
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    {
+      label: "crashes into a high wall",
+      tile: { height: 3 },
+      types: [PokemonType.Normal],
+      moves: false,
+      isHurt: true,
+    },
+    {
+      label: "stops at an obstacle",
+      tile: { terrain: TerrainType.Obstacle },
+      types: [PokemonType.Normal],
+      moves: false,
+      isHurt: false,
+    },
+    {
+      label: "flies over the wall",
+      tile: { height: 3 },
+      types: [PokemonType.Flying],
+      moves: true,
+      isHurt: false,
+    },
+  ])("$label", ({ tile, types, moves, isHurt }) => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const { engine, state } = buildMoveTestEngine([
+      makeAttacker(),
+      makeFoe({ typeOverride: types }),
+    ]);
+    MockBattle.setTile(state, 4, 2, tile);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "attacker",
+      moveId: "dragon-tail",
+      targetPosition: { x: 3, y: 2 },
+    });
+    expect(state.pokemon.get("foe")?.position).toEqual({ x: moves ? 4 : 3, y: 2 });
+    expect(events.some(({ type }) => type === BattleEventType.WallImpactDealt)).toBe(isHurt);
     vi.restoreAllMocks();
   });
 });
