@@ -88,6 +88,8 @@ export type Effect =
       fraction: number;
       /** When true, recoil = ⌊maxHp × fraction⌋ (Métalaser / steel-beam), not a fraction of damage dealt. */
       ofMaxHp?: boolean;
+      /** The cost in max HP is only paid once somebody was hurt (Herblast); Métalaser pays even on a miss. */
+      onlyOnHit?: boolean;
     }
   | { kind: typeof EffectKind.Drain; fraction: number }
   | { kind: typeof EffectKind.SetWeather; weather: Weather; turns: number }

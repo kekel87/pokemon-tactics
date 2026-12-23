@@ -14,7 +14,8 @@ export function handleRecoil(context: EffectContext): BattleEvent[] {
   }
 
   // A miss or an immune target gives nothing to recoil from; Métalaser costs its HP all the same.
-  if (effect.ofMaxHp !== true && context.shared.lastDamageDealt <= 0) {
+  const isPaidAnyway = effect.ofMaxHp === true && effect.onlyOnHit !== true;
+  if (!isPaidAnyway && context.shared.lastDamageDealt <= 0) {
     return [];
   }
 

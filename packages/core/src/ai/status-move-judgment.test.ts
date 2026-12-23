@@ -402,6 +402,22 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { caster: { abilityId: "plus" } },
     pointless: { "with neither Plus nor Minus around": { ally: {} } },
   },
+  {
+    moveId: "victory-dance",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "with everything at its peak": {
+        caster: stages({ [StatName.Attack]: 6, [StatName.Defense]: 6, [StatName.Speed]: 6 }),
+      },
+    },
+  },
+  {
+    moveId: "shelter",
+    at: CASTER_TILE,
+    worthIt: { foe: attacker },
+    pointless: { "with Defense at its peak": { caster: stages({ [StatName.Defense]: 6 }) } },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -547,6 +563,49 @@ const LOST_TURNS: Judgment[] = [
     moveId: "eerie-spell",
     worthIt: {},
     pointless: { "against Anti-Bruit": { foe: { abilityId: "soundproof" } } },
+  },
+  {
+    moveId: "chloroblast",
+    worthIt: { foe: { definitionId: "blastoise" } },
+    pointless: { "against Herbivore": { foe: { abilityId: "sap-sipper" } } },
+  },
+  {
+    moveId: "infernal-parade",
+    worthIt: {},
+    pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
+  },
+  {
+    moveId: "ceaseless-edge",
+    worthIt: {},
+    pointless: {
+      "behind Abri": {
+        foe: { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
+    moveId: "bitter-malice",
+    worthIt: {},
+    pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
+  },
+  {
+    moveId: "esper-wing",
+    worthIt: {},
+    pointless: { "on a Dark type": { foe: { typeOverride: [PokemonType.Dark] } } },
+  },
+  {
+    moveId: "mountain-gale",
+    worthIt: {},
+    pointless: {
+      "behind Abri": {
+        foe: { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
+    moveId: "triple-arrows",
+    worthIt: {},
+    pointless: { "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } } },
   },
   {
     moveId: "bleakwind-storm",
