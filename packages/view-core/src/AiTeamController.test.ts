@@ -81,5 +81,5 @@ describe("AiTeamController", () => {
     expect(refusals.length).toBeGreaterThan(0);
     expect(new Set(refusals).size).toBe(refusals.length);
     expect(events.map((event) => event.type)).toContain(BattleEventType.TurnEnded);
-  }, 30_000);
+  });
 });
