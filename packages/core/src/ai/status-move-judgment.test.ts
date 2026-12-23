@@ -447,6 +447,30 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "silk-trap",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["tackle"] } },
+    pointless: {
+      "against status moves alone": { foe: { moveIds: ["toxic"] } },
+      "two turns in a row": {
+        caster: { previousTurnMoveId: "silk-trap" },
+        foe: { moveIds: ["tackle"] },
+      },
+    },
+  },
+  {
+    moveId: "burning-bulwark",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["tackle"] } },
+    pointless: {
+      "against status moves alone": { foe: { moveIds: ["toxic"] } },
+      "two turns in a row": {
+        caster: { previousTurnMoveId: "burning-bulwark" },
+        foe: { moveIds: ["tackle"] },
+      },
+    },
+  },
+  {
     moveId: "bide",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },

@@ -38,6 +38,14 @@ const SHIELDS: Partial<Record<DefensiveKind, Shield>> = {
     stopsStatusMoves: false,
     contactCost: { statDrop: { stat: StatName.Defense, stages: -2 } },
   },
+  [DefensiveKind.SilkTrap]: {
+    stopsStatusMoves: false,
+    contactCost: { statDrop: { stat: StatName.Speed, stages: -1 } },
+  },
+  [DefensiveKind.BurningBulwark]: {
+    stopsStatusMoves: false,
+    contactCost: { status: StatusType.Burned },
+  },
 };
 
 export function shieldOf(kind: DefensiveKind): Shield | undefined {
