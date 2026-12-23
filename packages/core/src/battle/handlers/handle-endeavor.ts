@@ -2,6 +2,7 @@ import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
+import { strikeSubstituteInstead } from "../strike-substitute";
 
 /**
  * Effort (endeavor): sets the target's current HP to the caster's current HP, but only when the
@@ -18,12 +19,16 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
+  const damage = target.currentHp - caster.currentHp;
+  const cloneEvents = strikeSubstituteInstead(context, target, damage);
+  if (cloneEvents !== null) {
+    return cloneEvents;
+  }
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
     return shellEvents;
   }
-  const damage = target.currentHp - caster.currentHp;
   target.currentHp = caster.currentHp;
   return [
     {

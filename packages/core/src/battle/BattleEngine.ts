@@ -51,6 +51,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import type { RangeConfig } from "../types/range-config";
 import type { ReplayForfeit } from "../types/replay-forfeit";
+import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
 import type { TargetingPattern } from "../types/targeting-pattern";
 import type { TileState } from "../types/tile-state";
@@ -1093,6 +1094,7 @@ export class BattleEngine {
     if (
       !move.effects.some((effect) => effect.kind === EffectKind.FinalGambit) ||
       isShieldedFrom(attacker, defender, move, defender.position) ||
+      shouldSubstituteBlock(attacker, defender, move) ||
       this.isOutOfReach(attacker, defender, move)
     ) {
       return false;
@@ -1186,6 +1188,16 @@ export class BattleEngine {
         this.state.pokemon.set(mon.id, mon);
       }
     }
+  }
+
+  /**
+   * Runs `read` for somebody who has not seen the talent of `target` yet: a Fantômasque or Tête de Gel
+   * they don't know of must not show in a forecast.
+   */
+  withoutUnseenShell<T>(target: PokemonInstance, read: () => T): T {
+    return target.revealedAbility === true
+      ? read()
+      : this.withMonsAs([{ ...target, disguiseBroken: true, iceFaceBroken: true }], read);
   }
 
   /**
@@ -3342,6 +3354,11 @@ export class BattleEngine {
     // A zone (Gravité, Zone Magique) or a changed talent may ground mons on the spot: remember who was
     // airborne before the move lands.
     const airborneBefore = this.airborneMonIds();
+    const inMidAirBefore = new Set(
+      [...this.state.pokemon.values()]
+        .filter((mon) => mon.semiInvulnerableState === SemiInvulnerableState.Flying)
+        .map((mon) => mon.id),
+    );
 
     const affectedTiles = this.affectedTilesOf(pokemon, effectiveMove, targetPosition);
     if (affectedTiles.length === 0) {
@@ -3833,9 +3850,13 @@ export class BattleEngine {
 
     // Anti-Air (smack-down): the target it just grounded takes its tile's hazards + terrain NOW
     // (mirror of the Gravité on-cast tick), so it can't escape the tick by acting on its own turn.
+    // One that already stood on the ground has nothing to suffer.
     const smackedTargetIds: string[] = [];
     for (const event of events) {
-      if (event.type === BattleEventType.SmackedDown) {
+      if (
+        event.type === BattleEventType.SmackedDown &&
+        (airborneBefore.has(event.targetId) || inMidAirBefore.has(event.targetId))
+      ) {
         smackedTargetIds.push(event.targetId);
       }
     }

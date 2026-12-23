@@ -218,6 +218,7 @@ function setup(
     previewDash: () => null,
     retreatTilesOf: () => [{ x: ACTIVE_POSITION.x - 1, y: ACTIVE_POSITION.y }],
     isFatalGambit: () => false,
+    withoutUnseenShell: (_target: PokemonInstance, read: () => unknown) => read(),
     getPokemonTypes: () => [],
     isAirborneIgnoringZones: () => false,
     isAirborne: () => false,

@@ -459,6 +459,16 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Les Pokémon empoisonnés par les capacités du porteur sont aussi rendus confus.",
     es: "Los Pokémon envenenados por los movimientos del portador también quedan confusos.",
   },
+  "poison-touch": {
+    en: "Has a 30% chance of poisoning the target on contact.",
+    fr: "A 30 % de chances d'empoisonner la cible par contact.",
+    es: "Tiene un 30 % de probabilidad de envenenar al objetivo por contacto.",
+  },
+  "effect-spore": {
+    en: "On contact, has an 11% chance of putting the attacker to sleep, 10% of paralyzing it and 9% of poisoning it.",
+    fr: "Sur un contact, a 11 % de chances d'endormir l'attaquant, 10 % de le paralyser et 9 % de l'empoisonner.",
+    es: "Al contacto, tiene un 11 % de probabilidad de dormir al atacante, un 10 % de paralizarlo y un 9 % de envenenarlo.",
+  },
 };
 
 /**

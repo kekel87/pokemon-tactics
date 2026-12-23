@@ -409,7 +409,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Peau Féérique (Pixilate)** (plan 262) | Capacités Normal converties en Fée, puissance ×1,2. |
 | **Aroma-Voile (Aroma Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : protégés de Provoc, Encore, Entrave, Tourmente, Anti-Soin, Attraction. |
 | **Toison Herbue (Grass Pelt)** (plan 262) | Sur une case de Champ Herbu, dégâts physiques subis ÷1,5 (`grass-pelt`). |
-| **Symbiose (Symbiosis)** (plan 262) | Marqueur sans effet. |
+| **Symbiose (Symbiosis)** (plan 317) | Dès qu'un allié à 2 cases ou moins a utilisé son objet, le porteur lui donne le sien (`spent-items`, événement `ItemPassedOn`). Une baie volée ou un objet arraché ne compte pas. |
 | **Aquabulle, Boule de Poils, Expert Acier (Water Bubble, Fluffy, Steelworker)** (plan 263) | Multiplicateurs de dégâts ; Aquabulle bloque aussi la brûlure. |
 | **Prisme-Armure, Spectro-Bouclier, Métallo-Garde** (plan 263) | Filtre, Multiécaille, Corps Sain, non cassables (drapeau `breakable` de la référence). |
 | **Cruauté (Merciless)** (plan 263) | Critique garanti sur une cible empoisonnée (`critsAgainstPoisoned`). |
@@ -422,12 +422,16 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Batterie (Battery)** (plan 263) | Capacités spéciales des alliés à 2 cases ou moins ×1,3 (`battery-system`). |
 | **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
 | **Fantômasque (Disguise)** (plan 263) | Le premier coup coûte 1/8 des PV max (règle 8G), PV fixes et Prescience compris, une fois par combat (`disguiseBroken`, `first-hit-shell`). Brise Moule le traverse. |
-| **Banc, Système Alpha, Escampette, Repli Tactique, Filature, Danseuse, Receveur, Corps Coloré** (plan 263) | Marqueurs sans effet (formes, changement de Pokémon, copie, priorité). |
+| **Banc, Système Alpha** (plan 263) | Marqueurs sans effet (formes). |
+| **Repli Tactique, Escampette (Emergency Exit, Wimp Out)** (plan 317) | Champ `withdrawsAtHalfHp` : passer à la moitié des PV ou moins renvoie sur la zone de placement, quelle que soit la cause (`settleWithdrawals`, une fois l'action finie). Sans case libre, le porteur reste. |
+| **Filature (Stakeout)** (plan 317) | Dégâts ×2 sur une cible qui vient de se replier ou de rentrer sur sa zone (`PokemonInstance.arrival`, effacé au début de son tour). |
+| **Danseuse (Dancer)** (plan 317) | Rejoue aussitôt une danse (`flags.dance`) réussie à 3 cases ou moins, sur son lanceur, ou sur les mêmes cibles qu'un allié danseur. Une danse copiée ne se recopie pas ; Danse Lune est exclue (`dancersAnswering`, `useBorrowedMove`). |
+| **Receveur (Receiver)** (plan 317) | Prend le talent d'un allié mis K.O. à 2 cases ou moins, sauf la liste `noreceiver` de Showdown (`receiveTalent`). |
+| **Corps Coloré, Prestance Royale, Armure Caudale (Dazzling, Queenly Majesty, Armor Tail)** (plan 317) | Champ `guardsSideFromDashes` : une ruée ennemie, la priorité de la grille, est sans effet sur le porteur et ses alliés à 2 cases ou moins (`dash-guard`). Cassable. La prévision et l'IA ne l'annoncent qu'une fois le talent révélé. |
 | **Hydrata-Son (Liquid Voice)** (plan 263) | Les capacités sonores passent en type Eau, puissance inchangée (`convertsSoundMovesTo`). |
 | **Longue Portée (Long Reach)** (plan 263) | Les capacités du porteur perdent leur drapeau contact (`movesAvoidContact`). |
 | **Endurance (Stamina)** (plan 263) | Déf. +1 à chaque coup reçu. |
 | **Prioguérison (Triage)** (plan 263) | La priorité +3 des soins devient un temps de charge ×0,5 (`moveCtMultiplierFor`). |
-| **Prestance Royale (Queenly Majesty)** (plan 263) | Marqueur sans effet (le jeu n'a pas de priorité). |
 | **Turbine (Steam Engine)** (plan 264) | Touché par une capacité Feu ou Eau, Vit. +6. |
 | **Effilochage (Cotton Down)** (plan 264) | Touché, baisse la Vitesse de tous les autres Pokémon à 2 cases ou moins, alliés compris, à travers les bloqueurs habituels. |
 | **Expul'Sable (Sand Spit)** (plan 264) | Touché, déclenche une tempête de sable. |
@@ -445,7 +449,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source, dont les protections (Corps Sain, Brume, Talisman Sain) et réactions (Acharné) jouent ; jamais renvoyée deux fois. |
 | **Corps Condamné (Perish Body)** (plan 264) | Un coup de contact pose une aura Requiem de rayon 1 et 3 tours sur le porteur : l'attaquant tombe avec lui s'il ne s'éloigne pas. |
 | **Boost Acier (Steely Spirit)** (plan 264) | Capacités Acier du porteur et de ses alliés à 2 cases ou moins ×1,5 (`ally-move-boost`). |
-| **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse ne donne rien. |
+| **Paléosynthèse, Charge Quantique (Protosynthesis, Quark Drive)** (plan 265) | Sous le soleil, ou sur le Champ Électrifié, ou avec l'Énergie Booster tenue : stat la plus haute ×1,3, lue après le jet (`paradox-boost`) ; un pic de Vitesse donne ×1,5 de gain de CT (plan 317). |
 | **Bois, Urne, Épée et Perles du Fléau (Ruin)** (plan 265) | Atq., Atq. Spé., Déf. ou Déf. Spé. ×0,75 pour tous les autres Pokémon à 2 cases ou moins, alliés compris (`ruin-system`). |
 | **Chaîne Toxique (Toxic Chain)** (plan 265) | Tout coup empoisonne gravement 3 fois sur 10, à travers les protections habituelles des statuts (`inflict-ability-status`, voie commune des statuts posés par un talent). |
 | **Sel Purificateur, Thermodynamique (Purifying Salt, Thermal Exchange)** (plan 265) | Aucune altération et Spectre subi ×0,5 ; jamais brûlé, Atq. +1 touché par du Feu. |
@@ -454,14 +458,18 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Turbine Éolienne, Grecharge (Wind Power, Electromorphosis)** (plan 265) | Touché par une capacité de vent, ou par tout coup : volatil Chargé (prochaine capacité Électrik ×2). |
 | **Absorbe-Terre, Bien Cuit, Corps en Or** (plan 265) | Sol absorbé (+1/4 PV) ; Feu sans effet et Déf. +2 ; capacités de statut visant le porteur sans effet. |
 | **Courroupace, Odeur Tenace (Anger Shell, Lingering Aroma)** (plan 265) | Passé sous la moitié des PV : Déf. et Déf. Spé. −1, Atq., Atq. Spé. et Vit. +1 ; contact : l'attaquant prend le talent, comme Momie. |
-| **Pouls Orichalque, Moteur à Hadrons (Orichalcum Pulse, Hadron Engine)** (plan 265) | Soleil ou Champ Électrifié au début du combat ; Pouls Orichalque : physique ×4/3 sous le soleil. Le bonus d'Atq. Spé. de Moteur à Hadrons n'est pas lu. |
+| **Pouls Orichalque, Moteur à Hadrons (Orichalcum Pulse, Hadron Engine)** (plan 265) | Soleil ou Champ Électrifié au début du combat ; Pouls Orichalque : physique ×4/3 sous le soleil. Moteur à Hadrons : spécial ×4/3 si le porteur est sur le Champ Électrifié (`hadronEngineMultiplier`, plan 317). |
 | **Semencier (Seed Sower)** (plan 265) | Touché, pose un Champ Herbu autour du porteur. |
-| **Aux Petits Soins, Supermutation, Commandant, Ruminant, Opportuniste, Force Fongique, Emprise Toxique** (plan 265) | Marqueurs sans effet (changement de Pokémon, Dondozo, baies, copie, priorité, confusion). |
+| **Supermutation, Commandant** (plan 265) | Marqueurs sans effet (forme, Oyacata). |
+| **Aux Petits Soins, Collab, Brise-Barrière (Hospitality, Costar, Screen Cleaner)** (plan 317) | Talents d'arrivée (`onArrival`) : une fois à chaque repli ou retour sur la zone de placement, jamais au début du combat. Soin d'1/4 des PV des alliés à 2 cases ou moins ; copie des crans de l'allié le plus proche ; retrait de toutes les Protection, Mur Lumière et Voile Aurore. |
+| **Ruminant (Cud Chew)** (plan 317) | Remange sa baie à la fin de son tour suivant, une fois (`chewedBerry`, `chewAgain`). |
+| **Opportuniste (Opportunist)** (plan 317) | Champ `copiesFoeStatRises`, lu avec Feuille Copieuse dans `statChangeItemReactions` : copie les hausses des ennemis à 3 cases ou moins. Une copie n'en réveille pas une autre. |
+| **Force Fongique (Mycelium Might)** (plan 317) | Capacités de statut : 25 % de CT en plus, talents cassables ignorés. |
+| **Emprise Toxique (Poison Puppeteer)** (plan 317) | Une cible empoisonnée par une capacité du porteur devient aussi confuse (`puppeteerConfusions`). |
 | **Chien de Garde (Guard Dog)** (plan 265) | L'Intimidation donne Atq. +1 au lieu de la baisser ; impossible à repousser (`resistsForcedDisplacement`). |
 | **Porte-Roche (Rocky Payload)** (plan 265) | Capacités Roche ×1,5. |
 | **Général Suprême (Supreme Overlord)** (plan 265) | Capacités ×1,1 par allié K.O., 5 au plus, comptés à chaque coup (`supreme-overlord`). |
-| **Armure Caudale, Collab (Armor Tail, Costar)** (plan 265) | Marqueurs sans effet (pas de priorité ; stats nulles au début du combat). |
-| **Propulseur, Nerfs d'Acier, Brise-Barrière** (plan 264) | Marqueurs sans effet (pas de redirection ni d'écran posé au début du combat). |
+| **Propulseur, Nerfs d'Acier (Propeller Tail, Stalwart)** (plan 317) | Champ `ignoresRedirection` : Par Ici et Poudre Fureur ne tournent pas le porteur. |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). Exceptions : Ball'Météo, Pouls Terrain et Jugement gardent le type qu'elles choisissent, sans bonus. |

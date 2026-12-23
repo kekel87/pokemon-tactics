@@ -62,7 +62,13 @@ import { manhattanDistance } from "../utils/manhattan-distance";
 import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from "./above-passing";
 import { campBiasFactors, campFactorOf } from "./camp-bias";
 import { exchangeBetween } from "./exchange";
-import { asKnown, knownAbilityId, knownHeldItemId, withFoesAsKnown } from "./hidden-info";
+import {
+  asKnown,
+  estimateKnownDamage,
+  knownAbilityId,
+  knownHeldItemId,
+  withFoesAsKnown,
+} from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
 import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
@@ -489,7 +495,16 @@ function scoreUseMove(
   // Après Vous / Interversion (after-you / ally-switch, plan 155) : moves alliés sans branche → scorés 0.
   // Intercepter AVANT le routage targetsAlly générique.
   if (move.effects.some((effect) => effect.kind === EffectKind.ActAfterUser)) {
-    return scoreAfterYou(action, currentPokemon, allies, enemies, moveRegistry, engine, weights);
+    return scoreAfterYou(
+      action,
+      currentPokemon,
+      allies,
+      enemies,
+      moveRegistry,
+      engine,
+      weights,
+      capabilities,
+    );
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.SwapAllyPositions)) {
     return scoreAllySwitch(action, currentPokemon, allies, enemies, engine, weights);
@@ -1070,7 +1085,7 @@ function scoreKnockbackRingOut(
     if (!outcome) {
       continue;
     }
-    const direct = engine.estimateDamage(caster.id, moveId, target.id);
+    const direct = estimateKnownDamage(engine, caster.id, moveId, target, capabilities);
     if (direct && direct.min >= target.currentHp) {
       continue;
     }
@@ -1180,11 +1195,19 @@ function scoreHpManipulation(
   if (!target || (isEndeavor && target.currentHp <= currentPokemon.currentHp)) {
     return -1;
   }
-  const shellLoss = isEndeavor
-    ? engine.shellLossOf(currentPokemon, asKnown(target, capabilities), move)
-    : null;
+  const shellLoss =
+    isEndeavor && !shouldSubstituteBlock(currentPokemon, target, move)
+      ? engine.shellLossOf(currentPokemon, asKnown(target, capabilities), move)
+      : null;
   if (shellLoss !== null) {
     return (shellLoss / target.maxHp) * weights.killPotential;
+  }
+  if (isEndeavor && shouldSubstituteBlock(currentPokemon, target, move)) {
+    const absorbed = Math.min(
+      target.currentHp - currentPokemon.currentHp,
+      target.substituteHp ?? 0,
+    );
+    return (absorbed / target.maxHp) * weights.killPotential;
   }
   const gap = target.currentHp / target.maxHp - currentPokemon.currentHp / currentPokemon.maxHp;
   if (gap <= 0.1) {
@@ -2198,7 +2221,7 @@ function canSecureKoNow(
         continue;
       }
       const estimate = capabilities.readsDamage
-        ? engine.estimateDamage(caster.id, moveId, enemy.id)
+        ? estimateKnownDamage(engine, caster.id, moveId, enemy, capabilities)
         : readNaiveDamage(candidate, caster.level);
       if (estimate && estimate.min >= enemy.currentHp) {
         return true;
@@ -2952,12 +2975,13 @@ function scoreAfterYou(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   const ally = findAt(allies, action.targetPosition);
   if (!ally || ally.id === caster.id) {
     return -1;
   }
-  const strike = bestAllyStrikeValue(ally, enemies, moveRegistry, engine, weights);
+  const strike = bestAllyStrikeValue(ally, enemies, moveRegistry, engine, weights, capabilities);
   return strike <= 0 ? -1 : strike;
 }
 
@@ -2968,6 +2992,7 @@ function bestAllyStrikeValue(
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
 ): number {
   let best = 0;
   for (const moveId of effectiveMoveIds(ally)) {
@@ -2983,7 +3008,7 @@ function bestAllyStrikeValue(
       if (isImmuneToMoveType(enemy, move, engine)) {
         continue;
       }
-      const estimate = engine.estimateDamage(ally.id, moveId, enemy.id);
+      const estimate = estimateKnownDamage(engine, ally.id, moveId, enemy, capabilities);
       if (!estimate) {
         continue;
       }
@@ -3057,25 +3082,27 @@ function scoreFinalGambit(
   // Un palier qui n'estime pas les dégâts ne lit aucune efficacité : il jouera Tout ou Rien sur un
   // Spectre. Garder la garde ici aurait trahi, sur ce move précis, qu'il sait lire la table des types.
   const estimate = capabilities.readsDamage
-    ? engine.estimateDamage(caster.id, action.moveId, target.id)
+    ? estimateKnownDamage(engine, caster.id, action.moveId, target, capabilities)
     : undefined;
   const effectiveness = estimate?.effectiveness ?? 1;
   if (capabilities.readsDamage && effectiveness === 0) {
     return -1;
   }
-  const predicted =
-    engine.shellLossOf(caster, asKnown(target, capabilities), move) ??
-    Math.floor(caster.currentHp * effectiveness);
-  const end = endByFainting(caster, predicted >= target.currentHp ? 1 : 0, engine);
+  const dealt = Math.floor(caster.currentHp * effectiveness);
+  const isOnClone = shouldSubstituteBlock(caster, target, move);
+  const predicted = isOnClone
+    ? Math.min(dealt, target.substituteHp ?? 0)
+    : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? dealt);
+  const isFatal = !isOnClone && predicted >= target.currentHp;
+  const end = endByFainting(caster, isFatal ? 1 : 0, engine);
   if (end === "defeat") {
     return -weights.killPotential;
   }
   const cost = sacrificeCost(caster, enemies, engine, weights);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
-  const value =
-    predicted >= target.currentHp
-      ? weights.killPotential * (end === "draw" ? DRAW_WORTH : threatMult)
-      : (predicted / target.maxHp) * weights.killPotential * 0.5;
+  const value = isFatal
+    ? weights.killPotential * (end === "draw" ? DRAW_WORTH : threatMult)
+    : (predicted / target.maxHp) * weights.killPotential * 0.5;
   // A miss spares the caster.
   return expectedHitChance(caster, action.moveId, target, engine, capabilities) * (value - cost);
 }
@@ -3155,9 +3182,10 @@ function scoreHalveTargetHp(
   if (!target) {
     return -1;
   }
-  const predicted =
-    engine.shellLossOf(caster, asKnown(target, capabilities), move) ??
-    Math.floor(target.currentHp / 2);
+  const half = Math.floor(target.currentHp / 2);
+  const predicted = shouldSubstituteBlock(caster, target, move)
+    ? Math.min(half, target.substituteHp ?? 0)
+    : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? half);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
   const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
   return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;
@@ -3203,7 +3231,7 @@ function scoreExplosion(
   let koCount = 0;
   let areKosCertain = true;
   for (const target of targetsHit) {
-    const estimate = engine.estimateDamage(caster.id, move.id, target.id);
+    const estimate = estimateKnownDamage(engine, caster.id, move.id, target, capabilities);
     if (
       estimate &&
       estimate.min >= target.currentHp &&
@@ -3749,7 +3777,7 @@ function scoreDamagingMove(
       continue;
     }
     const estimate = capabilities.readsDamage
-      ? engine.estimateDamage(currentPokemon.id, move.id, target.id, aim)
+      ? estimateKnownDamage(engine, currentPokemon.id, move.id, target, capabilities, aim)
       : readNaiveDamage(move, currentPokemon.level);
     if (!estimate) {
       continue;
@@ -4055,7 +4083,15 @@ function evaluateAttacksFromPosition(
 
       // Estimate damage AS IF the mon stood on `fromPosition` (height / terrain from the destination).
       const estimate = capabilities.readsDamage
-        ? engine.estimateDamage(pokemon.id, moveId, enemy.id, undefined, fromPosition)
+        ? estimateKnownDamage(
+            engine,
+            pokemon.id,
+            moveId,
+            enemy,
+            capabilities,
+            undefined,
+            fromPosition,
+          )
         : readNaiveDamage(move, pokemon.level);
       if (!estimate) {
         continue;
