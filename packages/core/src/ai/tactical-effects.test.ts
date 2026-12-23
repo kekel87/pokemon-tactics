@@ -695,3 +695,45 @@ describe("an attack that the foe resists", () => {
     expect(surfNextTo({})).toBeLessThan(pass);
   });
 });
+
+describe("a Protéen holder that takes the type of its move first", () => {
+  it.each(["camouflage", "conversion"])("doesn't play %s, bound to fail", (moveId) => {
+    const play = (abilityId: string) =>
+      score(moveId, CASTER_TILE, {
+        caster: { ...armed(moveId, "toxic"), abilityId, typeOverride: [PokemonType.Grass] },
+        foe: { ...frail, moveIds: ["flamethrower"] },
+      });
+
+    expect(play("overgrow")).toBeGreaterThan(0);
+    expect(play("protean")).toBe(-1);
+  });
+
+  it("counts the type that Détrempage gives it", () => {
+    const play = (abilityId: string) =>
+      score("soak", FOE_TILE, {
+        caster: { ...armed("soak", "energy-ball"), abilityId, typeOverride: [PokemonType.Grass] },
+        foe: { ...frail, moveIds: ["giga-drain"], typeOverride: [PokemonType.Steel] },
+      });
+
+    expect(play("overgrow")).toBeGreaterThan(0);
+    expect(play("protean")).toBeLessThan(play("overgrow"));
+  });
+});
+
+it("walks into the swamp when Vaccin protects it", () => {
+  const swamp = { x: CASTER_TILE.x, y: CASTER_TILE.y - 1 };
+  const stepInto = (abilityId?: string) => {
+    const { engine, state } = setupMove("tackle", { caster: { abilityId } });
+    MockBattle.setTile(state, swamp.x, swamp.y, { terrain: TerrainType.Swamp });
+    return scoreAction(
+      { kind: ActionKind.Move, pokemonId: "caster", path: [swamp] },
+      state,
+      MOVES,
+      engine,
+      MEDIUM_PROFILE,
+    );
+  };
+
+  expect(stepInto("immunity")).toBeGreaterThan(stepInto());
+  expect(stepInto("water-veil")).toBe(stepInto());
+});

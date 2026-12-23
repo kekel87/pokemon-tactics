@@ -34,7 +34,7 @@ import {
   enumerateHitAndRunRetreatTiles,
   isValidHitAndRunRetreat,
 } from "../grid/validate-hit-and-run-retreat";
-import type { AuraCheckContext } from "../types/ability-definition";
+import type { AuraCheckContext, BlockResult } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
 import { AuraDissipatedReason, TypeChangeReason } from "../types/battle-event";
@@ -60,6 +60,7 @@ import { manhattanDistance } from "../utils/manhattan-distance";
 import type { RandomFn } from "../utils/prng";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { abilityScaledStages } from "./ability-scaled-stages";
+import { abilityStatusBlock } from "./ability-status-block";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
@@ -396,6 +397,7 @@ export class BattleEngine {
     this.terrainTickHandler = createTerrainTickHandler(
       this.pokemonTypesMap,
       this.itemRegistry ?? undefined,
+      this.abilityRegistry ?? undefined,
     );
     this.turnPipeline.registerEndTurn(this.terrainTickHandler, 400);
     this.turnPipeline.registerEndTurn(roostedClearHandler, 500);
@@ -519,20 +521,19 @@ export class BattleEngine {
     // Lookahead: evaluate the hit as if the attacker stood on `attackerPosition` (a candidate move
     // destination), so zones / height / terrain / facing reflect where it would actually fire from.
     const originPosition = attackerPosition ?? currentAttacker.position;
-    const attacker = asThawedByItsMove(
+    const thawed = asThawedByItsMove(
       attackerPosition === undefined
         ? currentAttacker
         : { ...currentAttacker, position: attackerPosition },
       rawMove,
     );
-    const effectiveMove = this.resolveEffectiveMove(attacker, rawMove);
+    const effectiveMove = this.resolveEffectiveMove(thawed, rawMove);
+    const attacker = this.asItWillStrike(thawed, effectiveMove);
     // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
     if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
       return null;
     }
-    const attackerTypes = this.isAboutToAdoptMoveType(attacker)
-      ? [effectiveMove.type]
-      : this.effectiveTypesOf(attacker);
+    const attackerTypes = this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(defender);
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
@@ -965,10 +966,11 @@ export class BattleEngine {
 
   /** Protéen gives its holder the type of the move before it strikes. */
   private asItWillStrike(pokemon: PokemonInstance, move: MoveDefinition): PokemonInstance {
-    if (!this.isAboutToAdoptMoveType(pokemon)) {
+    const types = this.effectiveTypesOf(pokemon);
+    if (!this.isAboutToAdoptMoveType(pokemon) || (types.length === 1 && types[0] === move.type)) {
       return pokemon;
     }
-    const striker = { ...pokemon };
+    const striker = { ...pokemon, abilityFirstTriggered: true };
     applyTypeOverride(striker, [move.type], TypeChangeReason.Ability);
     return striker;
   }
@@ -1110,21 +1112,22 @@ export class BattleEngine {
    * AI helper: the user and the target as a status move would leave them, worked out on copies. It
    * judges the instances it is given: hide from them what the asker isn't supposed to know. Only for
    * moves that change nothing but these two mons.
+   * @returns `hasFailed` when the move does nothing of its own; Protéen may have changed the user.
    */
   outcomeOf(
     user: PokemonInstance,
     target: PokemonInstance,
     move: MoveDefinition,
     random: RandomFn,
-  ): { user: PokemonInstance; target: PokemonInstance } {
+  ): { user: PokemonInstance; target: PokemonInstance; hasFailed: boolean } {
     const copyOf = (mon: PokemonInstance) => ({
       ...disposableCopy(mon),
       moveIds: [...mon.moveIds],
     });
-    const attacker = copyOf(user);
+    const attacker = copyOf(this.asItWillStrike(user, this.resolveEffectiveMove(user, move)));
     const receiver = user.id === target.id ? attacker : copyOf(target);
     const attackerTypes = this.effectiveTypesOf(attacker);
-    processEffects({
+    const events = processEffects({
       attacker,
       targets: [receiver],
       move,
@@ -1142,7 +1145,8 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     });
-    return { user: attacker, target: receiver };
+    const hasFailed = events.some((event) => event.type === BattleEventType.MoveFailed);
+    return { user: attacker, target: receiver, hasFailed };
   }
 
   private dashTraversal(pokemon: PokemonInstance): TraversalContext {
@@ -1461,6 +1465,15 @@ export class BattleEngine {
         weather,
       }).blocked !== true
     );
+  }
+
+  /** True if its own ability keeps this status away from it, whoever or whatever inflicts it. */
+  isShieldedByAbility(pokemon: PokemonInstance, status: StatusType): boolean {
+    return this.abilityBlockOf(disposableCopy(pokemon), status).blocked;
+  }
+
+  private abilityBlockOf(pokemon: PokemonInstance, status: StatusType): BlockResult {
+    return abilityStatusBlock(this.state, pokemon, status, this.abilityRegistry ?? undefined);
   }
 
   private shrugsOffPowder(
@@ -4475,6 +4488,14 @@ export class BattleEngine {
         const terrainResult = item?.onTerrainTick?.({ pokemon, terrain: TerrainType.Magma });
         if (terrainResult?.blocked) {
           events.push(...terrainResult.events);
+          break;
+        }
+        const abilityBlock = this.abilityBlockOf(pokemon, StatusType.Burned);
+        if (abilityBlock.blocked) {
+          for (const event of abilityBlock.events) {
+            this.emit(event);
+            events.push(event);
+          }
           break;
         }
         pokemon.statusEffects.push({ type: StatusType.Burned, remainingTurns: null });

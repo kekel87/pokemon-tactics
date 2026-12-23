@@ -6,8 +6,9 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
+import { TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
-import { CASTER_TILE, damageTo, endActiveTurn, FOE_TILE, setupMove } from "../testing";
+import { CASTER_TILE, damageTo, endActiveTurn, FOE_TILE, MockBattle, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 beforeEach(() => {
@@ -314,5 +315,49 @@ describe("Glaciation from a mon Protéen is about to turn to Ice", () => {
     expect(state.pokemon.get("foe")?.currentHp).toBe(0);
     expect(forecast?.accuracy).toBe(30);
     expect(hitChance).toBe(0.3);
+  });
+});
+
+describe("a Flying type Protéen brings to the ground", () => {
+  it.each([
+    ["the tile", "ember", TerrainType.Magma, undefined],
+    ["the field", "thunder-shock", TerrainType.Normal, FieldTerrain.Electric],
+  ])("is forecast with the bonus of %s, as the hit lands", (_label, moveId, terrain, kind) => {
+    const board = (hasBonus: boolean) => {
+      const battle = setupMove(moveId, {
+        caster: { abilityId: "protean", typeOverride: [PokemonType.Flying] },
+      });
+      if (hasBonus) {
+        MockBattle.setTile(battle.state, CASTER_TILE.x, CASTER_TILE.y, { terrain });
+        battle.state.fieldTerrains =
+          kind === undefined
+            ? []
+            : [
+                {
+                  kind,
+                  casterId: "caster",
+                  tiles: [CASTER_TILE],
+                  anchor: CASTER_TILE,
+                  remainingTurns: 5,
+                },
+              ];
+      }
+      return battle;
+    };
+    const plain = board(false).engine.estimateDamage("caster", moveId, "foe");
+    const { engine, state } = board(true);
+    const forecast = engine.estimateDamage("caster", moveId, "foe");
+    expect(state.pokemon.get("caster")?.typeOverride).toEqual([PokemonType.Flying]);
+
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId,
+      targetPosition: FOE_TILE,
+    });
+
+    expect(forecast?.max).toBeGreaterThan(plain?.max ?? 0);
+    expect(damageTo(events, "foe")).toBeGreaterThanOrEqual(forecast?.min ?? 0);
+    expect(damageTo(events, "foe")).toBeLessThanOrEqual(forecast?.max ?? 0);
   });
 });

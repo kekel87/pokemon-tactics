@@ -30,6 +30,10 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Jamais jouée si le nouveau type rend mortelle la case du lanceur (eau profonde, lave, obstacle).
 - Conversion 2 est jugée sur la moyenne de tous les types qu'elle peut tirer.
 - Échange Psy vaut aussi 40 % de sa note si une attaque est à portée.
+- Protéen prend le type de la capacité avant qu'elle agisse : l'essai sur copies le compte, et une capacité qui échouerait
+  à cause de lui (Camouflage, Conversion) n'est pas jouée.
+- Vaccin (marais), Ignifu-Voile (magma) et Feuille Garde au soleil protègent du statut du sol, en s'y arrêtant comme en
+  traversant le magma. Les dégâts du magma restent. L'IA pose la même question au moteur, sans liste.
 - Marais : l'objet ne compte pas sous une Zone Magique posée sur la case visée, ni les baies face à une Tension connue.
 - Facile n'estime pas les dégâts : les neuf capacités de type, de stats et Copie y valent 0, moins que finir son tour. En
   pratique elle ne les joue pas (0 fois sur 2000 choix pour quatre d'entre elles).
@@ -70,5 +74,4 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 
 - Détrempage et Partage Force ne comptent que les coups du lanceur, pas ceux de ses alliés.
 - Ten-Danse, Partage Garde et Partage Force ne sont jamais lancées sur un allié.
-- Vaccin n'épargne pas le marais : le moteur empoisonne quand même son porteur, à trancher.
 - La mesure des 13 capacités est faite sans objets tenus.
