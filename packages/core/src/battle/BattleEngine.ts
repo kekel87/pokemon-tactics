@@ -147,7 +147,7 @@ import {
   postFieldTerrain,
   resolveEffectiveTargeting,
 } from "./field-terrain-system";
-import { firstHitShell } from "./first-hit-shell";
+import { intactShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
@@ -634,12 +634,6 @@ export class BattleEngine {
     const attackOrigin = getAttackOrigin(attacker, move, impact, defender);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
-    // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands in front of them.
-    const throughShell = (damage: number, target: PokemonInstance): number =>
-      shouldSubstituteBlock(attacker, target, move)
-        ? damage
-        : (firstHitShell(this.abilityRegistry ?? undefined, target, attacker, move, damage)
-            ?.damage ?? damage);
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => {
       const estimate = estimateDamage(
         striker,
@@ -668,8 +662,13 @@ export class BattleEngine {
           postRollMultipliers: damageContext.postRollMultipliers,
         },
       );
+      // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands before them.
+      const shellLoss =
+        (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
+          ? null
+          : this.shellLossOf(attacker, target, move);
       if (move.fixedDamage !== undefined) {
-        const taken = throughShell(move.fixedDamage, target);
+        const taken = shellLoss ?? move.fixedDamage;
         return {
           ...estimate,
           min: taken,
@@ -684,9 +683,9 @@ export class BattleEngine {
       }
       return {
         ...estimate,
-        min: throughShell(estimate.min, target),
-        max: throughShell(estimate.max, target),
-        likely: throughShell(estimate.likely, target),
+        ...(shellLoss === null
+          ? {}
+          : { min: shellLoss, max: shellLoss, likely: shellLoss, effectiveness: 1 }),
         facingModifier: facingMod,
       };
     };
@@ -816,6 +815,19 @@ export class BattleEngine {
     };
   }
 
+  /**
+   * What Fantômasque or Tête de Gel makes `target` lose in place of the next hit of `move`, null when
+   * neither stands in the way. Judges the instances given: hide what the asker isn't supposed to know.
+   */
+  shellLossOf(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): number | null {
+    const shell = intactShell(this.abilityRegistry ?? undefined, target, attacker, move);
+    return shell?.damage ?? null;
+  }
+
   /** Annule Garde, on either side: nothing misses. */
   private neverMisses(attacker: PokemonInstance, defender: PokemonInstance): boolean {
     return [attacker, defender].some(
@@ -882,6 +894,10 @@ export class BattleEngine {
     attacker: PokemonInstance,
     move: MoveDefinition,
   ): SurvivalGuardKind | null {
+    // A hit the shell takes leaves nothing to survive.
+    if (this.shellLossOf(attacker, defender, move) !== null) {
+      return null;
+    }
     if (defender.activeDefense?.kind === DefensiveKind.Endure) {
       return SurvivalGuardKind.Endure;
     }
@@ -1135,7 +1151,8 @@ export class BattleEngine {
       defender,
       this.effectiveTypesOf(defender),
     );
-    return finalGambitDamage(attacker, effectiveness) >= defender.currentHp;
+    const dealt = finalGambitDamage(attacker, effectiveness);
+    return dealt > 0 && (this.shellLossOf(attacker, defender, move) ?? dealt) >= defender.currentHp;
   }
 
   /** Where a two-turn move could be aimed if it struck now: the turn it winds up, it aims at nobody. */
@@ -6547,8 +6564,13 @@ export class BattleEngine {
       typeChart: this.typeChart,
       pokemonTypesMap: this.pokemonTypesMap,
       random: this.random,
+      abilityRegistry: this.abilityRegistry ?? undefined,
     });
     for (const landing of landings) {
+      for (const shellEvent of landing.shellEvents) {
+        this.emit(shellEvent);
+        events.push(shellEvent);
+      }
       const struck: BattleEvent = {
         type: BattleEventType.FutureSightStruck,
         casterId: landing.strike.casterId,
