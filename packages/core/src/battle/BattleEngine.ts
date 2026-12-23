@@ -30,7 +30,10 @@ import {
   resolveDash,
   resolveTargeting,
 } from "../grid/targeting";
-import { isValidHitAndRunRetreat } from "../grid/validate-hit-and-run-retreat";
+import {
+  enumerateHitAndRunRetreatTiles,
+  isValidHitAndRunRetreat,
+} from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
 import type { BattleEvent } from "../types/battle-event";
@@ -142,6 +145,7 @@ import {
   createFieldTerrainHealHandler,
   fieldTerrainDecrementHandler,
 } from "./handlers/field-terrain-tick-handler";
+import { finalGambitDamage } from "./handlers/handle-final-gambit";
 import { isImmuneToStatusByType } from "./handlers/handle-status";
 import { hotTickHandler } from "./handlers/hot-tick-handler";
 import { createInfatuationTickHandler } from "./handlers/infatuation-tick-handler";
@@ -713,6 +717,7 @@ export class BattleEngine {
       ),
       // A survive-at-1-HP guard is meaningless against an OHKO move — Fermeté there is a full
       // immunity, already reported via `ohkoImmunity`.
+      isFatalGambit: this.isFatalGambit(attackerId, moveId, defenderId),
       survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
     };
   }
@@ -921,6 +926,75 @@ export class BattleEngine {
     return pokemon && move
       ? this.affectedTilesOf(pokemon, this.resolveEffectiveMove(pokemon, move), targetPosition)
       : [];
+  }
+
+  /** What a dash aimed there does: the tile it strikes, if any, and whether it ends where its user faints. */
+  previewDash(
+    pokemonId: string,
+    moveId: string,
+    aim: Position,
+  ): { struck: Position | null; isFatal: boolean } | null {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    if (!pokemon || !move) {
+      return null;
+    }
+    const { targeting } = this.resolveEffectiveMove(pokemon, move);
+    if (targeting.kind !== TargetingKind.Dash) {
+      return null;
+    }
+    const { positions, destination } = this.dashRun(pokemon, aim, targeting.maxDistance);
+    const [last] = positions;
+    const occupantId = last === undefined ? null : this.grid.getOccupant(last);
+    const isStruck =
+      occupantId !== null &&
+      occupantId !== pokemonId &&
+      (this.state.pokemon.get(occupantId)?.currentHp ?? 0) > 0;
+    return {
+      struck: isStruck && last !== undefined ? last : null,
+      isFatal: destination !== null && this.isLethalLanding(pokemon, destination),
+    };
+  }
+
+  /** The tiles a mon may fall back to after Demi-Tour and the like: never one where it would faint. */
+  retreatTilesOf(pokemonId: string, moveId: string): Position[] {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    if (!pokemon || !move) {
+      return [];
+    }
+    const { targeting } = this.resolveEffectiveMove(pokemon, move);
+    return targeting.kind === TargetingKind.HitAndRun
+      ? enumerateHitAndRunRetreatTiles(pokemon.position, targeting.retreatRange, this.grid).filter(
+          (tile) => !this.isLethalLanding(pokemon, tile),
+        )
+      : [];
+  }
+
+  /**
+   * Would Tout ou Rien knock its target out? All the forecast may say: its damage is exact, and a
+   * share of the target's HP would give away the maximum the game hides.
+   */
+  isFatalGambit(attackerId: string, moveId: string, defenderId: string): boolean {
+    const attacker = this.state.pokemon.get(attackerId);
+    const defender = this.state.pokemon.get(defenderId);
+    const rawMove = this.moveRegistry.get(moveId);
+    if (!attacker || !defender || !rawMove) {
+      return false;
+    }
+    const move = this.resolveEffectiveMove(attacker, rawMove);
+    if (!move.effects.some((effect) => effect.kind === EffectKind.FinalGambit)) {
+      return false;
+    }
+    const effectiveness = moveEffectiveness(
+      this.state,
+      this.typeChart,
+      move,
+      this.abilityRegistry?.getForPokemon(attacker)?.id,
+      defender,
+      this.effectiveTypesOf(defender),
+    );
+    return finalGambitDamage(attacker, effectiveness) >= defender.currentHp;
   }
 
   /** Could `attacker` touch `target` with `moveId`, each standing on the tile its instance names? */
@@ -4110,7 +4184,10 @@ export class BattleEngine {
       return;
     }
 
-    if (!isValidHitAndRunRetreat(pokemon.position, retreatPosition, retreatRange, this.grid)) {
+    if (
+      !isValidHitAndRunRetreat(pokemon.position, retreatPosition, retreatRange, this.grid) ||
+      this.isLethalLanding(pokemon, retreatPosition)
+    ) {
       this.emitHitAndRunFallback(pokemon, HitAndRunRetreatFallbackReason.Invalid, events);
       return;
     }
@@ -4130,10 +4207,7 @@ export class BattleEngine {
     this.emit(retreatEvent);
     events.push(retreatEvent);
 
-    this.applyLandingTerrainEffects(pokemon, retreatPosition, events);
-    if (pokemon.currentHp > 0) {
-      this.applyEntryHazardsOnPath(pokemon, [{ ...retreatPosition }], events);
-    }
+    this.applyEntryHazardsOnPath(pokemon, [{ ...retreatPosition }], events);
   }
 
   private emitHitAndRunFallback(

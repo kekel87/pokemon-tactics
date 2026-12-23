@@ -158,7 +158,7 @@ describe("HitAndRun engine integration — u-turn", () => {
     }
   });
 
-  it("Given retreat lands on lava and caster not immune, Then LethalTerrainKo emitted", () => {
+  it("Given a retreat onto lava and a caster not immune, Then it is refused and the caster stays", () => {
     const caster = MockPokemon.fresh(MockPokemon.squirtle, {
       playerId: PlayerId.Player1,
       position: { x: 2, y: 2 },
@@ -186,10 +186,9 @@ describe("HitAndRun engine integration — u-turn", () => {
     });
 
     expect(result.success).toBe(true);
-    const lethal = result.events.find((e) => e.type === BattleEventType.LethalTerrainKo);
-    expect(lethal).toBeDefined();
-    const ko = result.events.find((e) => e.type === BattleEventType.PokemonKo);
-    expect(ko).toBeDefined();
+    const fallback = result.events.find((e) => e.type === BattleEventType.HitAndRunRetreatFallback);
+    expect(fallback).toBeDefined();
+    expect(caster.position).toEqual({ x: 2, y: 2 });
   });
 });
 

@@ -566,6 +566,13 @@ function scoreUseMove(
     return scoreTransformApplication(action, currentPokemon, enemies, engine, weights);
   }
 
+  // Dash into lava or deep water: the engine allows it, the dasher faints at the end of its turn.
+  if (
+    engine.previewDash(currentPokemon.id, action.moveId, action.targetPosition)?.isFatal === true
+  ) {
+    return -1;
+  }
+
   const affectedTiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
   const targetsHit = enemies.filter(
     (enemy) => isOnTiles(enemy.position, affectedTiles) && !isWastedOn(enemy),

@@ -13,7 +13,6 @@ import {
   directionFromTo,
   EffectKind,
   effectiveMoveIds,
-  enumerateHitAndRunRetreatTiles,
   FieldGlobalKind,
   FieldTerrain,
   type ForfeitReason,
@@ -1774,7 +1773,7 @@ export class BattleOrchestrator {
     if (move.targeting.kind === TargetingKind.Dash) {
       // Dash trail in yellow + landing/impact tile in the move's intent colour, so the
       // run-up reads apart from the hit (mirrors the tooltip's yellow dash cells).
-      this.showDashPreview(move, active.position, affected);
+      this.showDashPreview(moveId, move, active, affected);
     } else {
       this.board.showPreview(moveIntent(move), affected);
     }
@@ -1788,43 +1787,35 @@ export class BattleOrchestrator {
   }
 
   /**
-   * Paint a dash footprint: the whole run-up is movement (yellow), and ONLY the tiles a
-   * living Pokémon stands on (ally or enemy, anywhere along the path) get the move's intent
-   * colour. Dashing into the void stays fully yellow — no misleading red "impact".
-   * `resolveDash` only returns the landing tile, so the straight run-up between the caster
-   * and the landing is reconstructed here (step by step in the dash direction).
+   * Paint a dash: its run in yellow, and only the tile it really strikes in the move's colour. The
+   * allies it runs past stay yellow, nothing happens to them. `resolveDash` names the last tile alone,
+   * so the straight run-up is rebuilt here.
    */
   private showDashPreview(
+    moveId: string,
     move: MoveDefinition,
-    casterPosition: Position,
+    caster: PokemonInstance,
     footprint: readonly Position[],
   ): void {
-    const landing = footprint.find((position) => !positionEquals(position, casterPosition));
+    const landing = footprint.find((position) => !positionEquals(position, caster.position));
     if (!landing) {
       this.board.showPreview("dash", footprint);
+      this.chrome.updateInstruction("aimDirection");
       return;
     }
-    // Dash is axis-aligned by design; a diagonal landing would make the straight-line
-    // reconstruction wrong, so fail safe to the landing tile only.
-    if (casterPosition.x !== landing.x && casterPosition.y !== landing.y) {
-      this.board.showPreview(this.pokemonAt(landing) === null ? "dash" : moveIntent(move), [
-        landing,
-      ]);
-      return;
+    const outcome = this.engine.previewDash(caster.id, moveId, landing);
+    this.chrome.updateInstruction(outcome?.isFatal ? "aimFatalDash" : "aimDirection");
+    const struck = outcome?.struck ?? null;
+    const direction = directionFromTo(caster.position, landing);
+    const steps = manhattanDistance(caster.position, landing);
+    const run = Array.from({ length: steps }, (_, index) =>
+      stepInDirection(caster.position, direction, index + 1),
+    ).filter((tile) => struck === null || !positionEquals(tile, struck));
+    if (run.length > 0) {
+      this.board.showPreview("dash", run);
     }
-    const direction = directionFromTo(casterPosition, landing);
-    const steps = Math.abs(landing.x - casterPosition.x) + Math.abs(landing.y - casterPosition.y);
-    const movementTiles: Position[] = [];
-    const impactTiles: Position[] = [];
-    for (let step = 1; step <= steps; step++) {
-      const tile = stepInDirection(casterPosition, direction, step);
-      (this.pokemonAt(tile) === null ? movementTiles : impactTiles).push(tile);
-    }
-    if (movementTiles.length > 0) {
-      this.board.showPreview("dash", movementTiles);
-    }
-    if (impactTiles.length > 0) {
-      this.board.showPreview(moveIntent(move), impactTiles);
+    if (struck) {
+      this.board.showPreview(moveIntent(move), [struck]);
     }
   }
 
@@ -1837,7 +1828,13 @@ export class BattleOrchestrator {
       // Keep the buff/attack-coloured footprint preview from updateAttackPreview —
       // do NOT repaint the tile red (the confirm step only adds the flash +
       // damage estimates), so a buff/heal move stays blue through confirmation.
-      this.chrome.updateInstruction("confirm");
+      const active = this.activePokemon();
+      const isFatalDash =
+        active !== null &&
+        active !== undefined &&
+        action.kind === ActionKind.UseMove &&
+        this.engine.previewDash(active.id, moveId, action.targetPosition)?.isFatal === true;
+      this.chrome.updateInstruction(isFatalDash ? "confirmFatalDash" : "confirm");
       this.setInputState({ phase: "confirm_attack", moveId, action });
       // Flash the living occupants of the locked footprint (parity, plan 123 4d-3).
       this.board.setPreviewFlash(this.previewOccupantIds());
@@ -1876,12 +1873,19 @@ export class BattleOrchestrator {
       return [];
     }
     const estimates: BoardDamageEstimate[] = [];
+    if (this.engine.previewDash(active.id, moveId, action.targetPosition)?.isFatal) {
+      estimates.push(this.knockOutEstimate(active));
+    }
     for (const pokemon of this.state.pokemon.values()) {
       if (
         pokemon.currentHp <= 0 ||
         pokemon.id === active.id ||
         !this.previewTiles.some((tile) => positionEquals(pokemon.position, tile))
       ) {
+        continue;
+      }
+      if (this.engine.isFatalGambit(active.id, moveId, pokemon.id)) {
+        estimates.push(this.knockOutEstimate(pokemon));
         continue;
       }
       const estimate = this.engine.estimateDamage(
@@ -1918,6 +1922,16 @@ export class BattleOrchestrator {
       });
     }
     return estimates;
+  }
+
+  private knockOutEstimate(pokemon: PokemonInstance): BoardDamageEstimate {
+    return {
+      pokemonId: pokemon.id,
+      min: pokemon.currentHp,
+      max: pokemon.currentHp,
+      label: this.context.translate("combatPreview.ohko.headline"),
+      immune: false,
+    };
   }
 
   /**
@@ -1989,11 +2003,7 @@ export class BattleOrchestrator {
     const move = active ? this.engine.getEffectiveMove(active.id, moveId) : null;
     const targeting = (move ?? this.moveDefinitions.get(moveId))?.targeting;
     if (active && targeting?.kind === TargetingKind.HitAndRun) {
-      const retreatTiles = enumerateHitAndRunRetreatTiles(
-        active.position,
-        targeting.retreatRange,
-        this.engine.getGrid(),
-      );
+      const retreatTiles = this.engine.retreatTilesOf(active.id, moveId);
       if (retreatTiles.length > 0) {
         this.board.setHighlights("retreat", retreatTiles);
         this.chrome.updateInstruction("selectRetreat");

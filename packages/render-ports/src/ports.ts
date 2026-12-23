@@ -450,6 +450,9 @@ export type BattleInstruction =
   /** Cône/ligne/fauche/charge : on vise une DIRECTION, pas une case — dire « cible » induisait en erreur. */
   | "aimDirection"
   | "confirm"
+  /** A dash that ends in lava or deep water: its user will faint there. */
+  | "aimFatalDash"
+  | "confirmFatalDash"
   | "selectRetreat"
   | "selectMoveDestination"
   | "selectDirection";

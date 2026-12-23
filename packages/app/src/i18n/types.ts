@@ -34,6 +34,8 @@ export interface Translations {
   "attack.selectTarget": string;
   "attack.aimDirection": string;
   "attack.confirm": string;
+  "attack.aimFatalDash": string;
+  "attack.confirmFatalDash": string;
   "attack.selectRetreat": string;
   "move.selectDestination": string;
   "move.selectDirection": string;

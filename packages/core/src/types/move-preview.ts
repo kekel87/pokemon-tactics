@@ -16,6 +16,8 @@ export interface MovePreview {
    * nothing. Null only when the pair could not be estimated at all.
    */
   readonly damage: DamageEstimate | null;
+  /** Tout ou Rien would knock the target out. Its damage is never told, `damage` stays at zero. */
+  readonly isFatalGambit: boolean;
   /** Effective hit chance in percent; `null` means the move cannot miss. */
   readonly accuracy: number | null;
   /** Crit probability 0-1. Exactly 0 = crit-immune target, exactly 1 = forced crit. */

@@ -38,6 +38,8 @@ const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
   selectTarget: "attack.selectTarget",
   aimDirection: "attack.aimDirection",
   confirm: "attack.confirm",
+  aimFatalDash: "attack.aimFatalDash",
+  confirmFatalDash: "attack.confirmFatalDash",
   selectRetreat: "attack.selectRetreat",
   selectMoveDestination: "move.selectDestination",
   selectDirection: "move.selectDirection",

@@ -350,3 +350,41 @@ describe("buildCombatPreviewView", () => {
     ).toContain("combatPreview.guard.focusSash");
   });
 });
+
+describe("Tout ou Rien", () => {
+  const FINAL_GAMBIT = "final-gambit";
+
+  function forecast(casterHp: number, context: PresentationContext) {
+    const scene = scenario({ currentHp: 50, maxHp: 100 });
+    const caster = pokemonOf(scene, "attacker");
+    caster.moveIds = [FINAL_GAMBIT];
+    caster.currentHp = casterHp;
+    const move = scene.engine.getEffectiveMove("attacker", FINAL_GAMBIT);
+    if (!move) {
+      throw new Error("no such move");
+    }
+    return buildCombatPreviewView(
+      context,
+      scene.engine,
+      scene.state,
+      "attacker",
+      FINAL_GAMBIT,
+      move,
+      ["defender"],
+      0,
+    );
+  }
+
+  it.each([testContext, foggedContext])("announces a K.O. and no figure", (context) => {
+    const view = forecast(60, context);
+    expect(view?.attack.damageValue).toBe("combatPreview.ohko.headline");
+    expect(view?.attack.outcome).toBe("guaranteed-ko");
+    expect(view?.target.preview?.damage).toBeNull();
+  });
+
+  it("says nothing when the target would survive", () => {
+    const view = forecast(10, testContext);
+    expect(view?.attack.damageValue).toBe("—");
+    expect(view?.target.preview?.remainingLabel).toBe("");
+  });
+});

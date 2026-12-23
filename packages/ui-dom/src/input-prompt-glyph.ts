@@ -68,6 +68,8 @@ export const INSTRUCTION_GLYPH: Readonly<Record<BattleInstruction, InputPromptKi
   selectTarget: InputPromptKind.Act,
   aimDirection: InputPromptKind.ActTwice,
   confirm: InputPromptKind.Act,
+  aimFatalDash: InputPromptKind.ActTwice,
+  confirmFatalDash: InputPromptKind.Act,
   selectRetreat: InputPromptKind.Act,
   selectMoveDestination: InputPromptKind.Act,
   selectDirection: InputPromptKind.ActTwice,
