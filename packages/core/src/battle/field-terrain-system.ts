@@ -236,7 +236,7 @@ export function getFieldTerrainDamageMultiplier(
 /**
  * Psychic-terrain barrier (decision #428): a dash by an enemy of the zone's caster is blocked when
  * its path enters a Psychic zone tile. The dasher must be grounded (flyers pass). Used as the
- * `isDashBarrierTile` predicate fed into resolveDash through the traversal context.
+ * `isBarrier` predicate fed into resolveDash through the traversal context.
  */
 export function isEnemyPsychicBarrierAt(
   state: BattleState,

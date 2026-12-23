@@ -364,6 +364,24 @@ describe("Herbe Pouvoir (power-herb)", () => {
     expect(state.pokemon.get("player")?.chargingMove).toBeUndefined();
   });
 
+  it("is known to the screen before the move is played", () => {
+    const isWindingUp = (heldItemId?: HeldItemId): boolean => {
+      const { engine, state } = buildItemTestEngine([
+        player({ moveIds: ["solar-beam"], heldItemId }),
+        foe({}),
+      ]);
+      const holder = state.pokemon.get("player");
+      const move = engine.getEffectiveMove("player", "solar-beam");
+      if (!holder || !move) {
+        throw new Error("nobody to charge");
+      }
+      return engine.isWindingUp(holder, move);
+    };
+
+    expect(isWindingUp(HeldItemId.PowerHerb)).toBe(false);
+    expect(isWindingUp()).toBe(true);
+  });
+
   it("also skips the charge of Sky Attack", () => {
     const { events } = hit({ heldItemId: HeldItemId.PowerHerb }, {}, "sky-attack");
 

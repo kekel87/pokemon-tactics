@@ -1,8 +1,13 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CASTER_TILE, playMove } from "../testing";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ActionKind } from "../enums/action-kind";
+import { FieldTerrain } from "../enums/field-terrain";
+import { PlayerId } from "../enums/player-id";
+import { StatusType } from "../enums/status-type";
+import { CASTER_TILE, setupMove } from "../testing";
+import type { BattleState } from "../types/battle-state";
+import type { PokemonInstance } from "../types/pokemon-instance";
 
-const START = { x: 0, y: CASTER_TILE.y };
-const at = (x: number) => ({ x, y: START.y });
+const at = (x: number) => ({ x, y: CASTER_TILE.y });
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.5);
@@ -12,29 +17,126 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Éclair Fou along a row: the caster on its first tile, aiming as far as it can. */
-function dash(allyX: number, foeX: number) {
-  const { caster, foe, ally } = playMove("wild-charge", {
-    caster: { position: START },
-    ally: { position: at(allyX) },
-    foe: { position: at(foeX) },
-    at: at(3),
-  });
-  return { caster, foe, ally: ally() };
+interface DashBoard {
+  ally?: number;
+  foe: number;
+  aim?: number;
+  caster?: Partial<PokemonInstance>;
+  change?: (state: BattleState) => void;
 }
 
-it("runs past an ally and stops against the foe", () => {
-  const { caster, foe, ally } = dash(1, 3);
+/** Éclair Fou (reach 3) along a row, the caster on its first tile. What each one lost, and where it ended. */
+function dash({ ally, foe, aim = 3, caster, change }: DashBoard) {
+  const { engine, state } = setupMove("wild-charge", {
+    caster: { position: at(0), ...caster },
+    foe: { position: at(foe) },
+    ...(ally === undefined ? {} : { ally: { position: at(ally) } }),
+  });
+  change?.(state);
+  const tiles = engine.tilesHitBy("caster", "wild-charge", at(aim));
+  const { success, events } = engine.submitAction(PlayerId.Player1, {
+    kind: ActionKind.UseMove,
+    pokemonId: "caster",
+    moveId: "wild-charge",
+    targetPosition: at(aim),
+  });
+  expect(success).toBe(true);
+  const isHurt = (id: string): boolean => {
+    const mon = state.pokemon.get(id);
+    return mon !== undefined && mon.currentHp < mon.maxHp;
+  };
+  return {
+    tiles,
+    landing: state.pokemon.get("caster")?.position,
+    isFoeHurt: isHurt("foe"),
+    isAllyHurt: isHurt("ally"),
+    types: events.map((event) => event.type),
+  };
+}
 
-  expect(caster.position).toEqual(at(2));
-  expect(foe.currentHp).toBeLessThan(foe.maxHp);
-  expect(ally.currentHp).toBe(ally.maxHp);
+const raise = (x: number, height: number) => (state: BattleState) => {
+  const tile = state.grid[CASTER_TILE.y]?.[x];
+  if (tile) {
+    tile.height = height;
+  }
+};
+
+const psychicZone = (x: number) => (state: BattleState) => {
+  state.fieldTerrains = [
+    {
+      kind: FieldTerrain.Psychic,
+      casterId: "foe",
+      tiles: [at(x)],
+      anchor: at(x),
+      remainingTurns: 5,
+    },
+  ];
+};
+
+describe("a dash with an ally in the way", () => {
+  it("runs past it and stops against the foe", () => {
+    expect(dash({ ally: 1, foe: 3 })).toMatchObject({
+      landing: at(2),
+      isFoeHurt: true,
+      isAllyHurt: false,
+    });
+  });
+
+  it("runs past it to the end of its reach", () => {
+    expect(dash({ ally: 1, foe: 5 }).landing).toEqual(at(3));
+  });
+
+  it("strikes it on the last tile, without stopping on it", () => {
+    expect(dash({ ally: 3, foe: 5 })).toMatchObject({ landing: at(2), isAllyHurt: true });
+  });
+
+  it.each([
+    ["a wall", raise(2, 2)],
+    ["Champ Psychique", psychicZone(2)],
+  ])("does not crash into %s behind it", (_label, change) => {
+    const { landing, types } = dash({ ally: 1, foe: 5, change });
+
+    expect(landing).toEqual(at(0));
+    expect(types).not.toContain("wall_impact_dealt");
+  });
 });
 
-it("runs past an ally to the end of its reach", () => {
-  expect(dash(1, 5).caster.position).toEqual(at(3));
+it("a dash closes in on the foe it strikes, however short its aim", () => {
+  expect(dash({ foe: 3, aim: 1 })).toMatchObject({ landing: at(2), isFoeHurt: true });
 });
 
-it("never stops on an ally", () => {
-  expect(dash(3, 5).caster.position).toEqual(at(2));
+it("a dash into the void stops on the aimed tile", () => {
+  expect(dash({ foe: 5, aim: 1 }).landing).toEqual(at(1));
+});
+
+it("a dash thrown back by Champ Psychique strikes nobody", () => {
+  const { landing, isFoeHurt, types } = dash({ foe: 3, change: psychicZone(2) });
+
+  expect(landing).toEqual(at(1));
+  expect(types).toContain("dash_blocked_by_psychic_terrain");
+  expect(isFoeHurt).toBe(false);
+});
+
+it("a flyer strikes the foe on top of the wall it flies over", () => {
+  const change = (state: BattleState): void => {
+    raise(2, 2)(state);
+    raise(3, 2)(state);
+  };
+  const caster = { definitionId: "pidgeot" };
+
+  expect(dash({ foe: 3, caster, change })).toMatchObject({
+    tiles: [at(3)],
+    landing: at(2),
+    isFoeHurt: true,
+  });
+});
+
+it("a confused dash strikes the ally it is thrown at", () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  const caster = { volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 3 }] };
+  const { landing, isAllyHurt, isFoeHurt } = dash({ ally: 2, foe: 3, caster });
+
+  expect(landing).toEqual(at(1));
+  expect(isAllyHurt).toBe(true);
+  expect(isFoeHurt).toBe(false);
 });

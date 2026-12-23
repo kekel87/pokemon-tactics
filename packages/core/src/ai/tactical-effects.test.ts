@@ -161,19 +161,10 @@ it("doesn't heal an ally under Anti-Soin", () => {
   ).toBe(0);
 });
 
-it("aims a dash at the tile that boosts it", () => {
+it("reads the zone a dash strikes from, however short its aim", () => {
   const far = { x: CASTER_TILE.x + 3, y: CASTER_TILE.y };
   const zone = { x: far.x - 1, y: far.y };
   const { engine, state } = setupMove("volt-tackle", { foe: { position: far } });
-  state.fieldTerrains = [
-    {
-      kind: FieldTerrain.Electric,
-      casterId: "caster",
-      tiles: [zone],
-      anchor: zone,
-      remainingTurns: 5,
-    },
-  ];
   const aimAt = (targetPosition: Position) =>
     scoreAction(
       { kind: ActionKind.UseMove, pokemonId: "caster", moveId: "volt-tackle", targetPosition },
@@ -183,7 +174,20 @@ it("aims a dash at the tile that boosts it", () => {
       HARD_PROFILE,
     );
 
-  expect(aimAt(far)).toBeGreaterThan(aimAt({ x: CASTER_TILE.x + 1, y: CASTER_TILE.y }));
+  const near = { x: CASTER_TILE.x + 1, y: CASTER_TILE.y };
+  const withoutZone = aimAt(far);
+  state.fieldTerrains = [
+    {
+      kind: FieldTerrain.Electric,
+      casterId: "caster",
+      tiles: [zone],
+      anchor: zone,
+      remainingTurns: 5,
+    },
+  ];
+
+  expect(aimAt(far)).toBeGreaterThan(withoutZone);
+  expect(aimAt(near)).toBe(aimAt(far));
 });
 
 it.each([

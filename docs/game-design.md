@@ -419,7 +419,8 @@ Le Pokemon **se déplace en ligne droite** sur X tiles et frappe le premier enne
 - Frappe **premier ennemi** rencontré — s'arrête **à côté** après impact
 - **Dash dans le vide** : aucun ennemi sur chemin → déplacement jusqu'à case ciblée sans frapper. Consomme Act, pas Move.
 - Ne consomme **pas** `hasMoved` — peut encore se déplacer après
-- **Traverse les alliés**, bloqué par ennemis et obstacles
+- **Ennemi sur le chemin** : le lanceur va jusqu'à lui, même si la case ciblée est plus proche
+- **Traverse les alliés**, bloqué par ennemis et obstacles ; ne finit jamais sur un allié
 
 ### Input — confirmation par direction survolée (décision #518)
 

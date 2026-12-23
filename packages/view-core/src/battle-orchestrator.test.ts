@@ -190,6 +190,8 @@ function setup(
     getLegalActions: () => legalActions,
     prepareReceivedAction: () => undefined,
     withCopiedMon: (action: Action) => action,
+    isWindingUp: () => false,
+    tilesHitBy: (_pokemonId: string, _moveId: string, tile: Position) => [tile],
     submitAction: (_playerId: string, action: Action) => {
       if (options?.engineRefuses === true) {
         return { success: false, events: [], error: ActionError.InvalidAction };

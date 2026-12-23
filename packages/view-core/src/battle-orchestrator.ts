@@ -28,12 +28,10 @@ import {
   PokemonType,
   type Position,
   resolveBlastImpactTile,
-  resolveTargeting,
   SemiInvulnerableState,
   StatusType,
   stepInDirection,
   TargetingKind,
-  Weather,
 } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
@@ -1674,20 +1672,6 @@ export class BattleOrchestrator {
     return this.engine.getEffectiveMove(active.id, moveId) ?? staticDefinition;
   }
 
-  /**
-   * Is this move actually winding up THIS turn? A two-turn move charges on turn 1, EXCEPT a
-   * sun-skip move (Lance-Soleil) under sun, which fires immediately. Mirrors the engine
-   * (BattleEngine getLegalActions / execution), so the preview matches what the click does.
-   */
-  private isChargingThisTurn(move: MoveDefinition, active: PokemonInstance): boolean {
-    if (move.twoTurnCharge !== true || active.chargingMove !== undefined) {
-      return false;
-    }
-    const skipsChargeThisTurn =
-      move.sunSkipsCharge === true && this.engine.getEffectiveWeather() === Weather.Sun;
-    return !skipsChargeThisTurn;
-  }
-
   private isStaticPattern(kind: TargetingKind): boolean {
     return (
       kind === TargetingKind.Self || kind === TargetingKind.Cross || kind === TargetingKind.Zone
@@ -1717,7 +1701,7 @@ export class BattleOrchestrator {
       return;
     }
     // Charge turn of a two-turn move: highlight the caster's own tile (the wind-up).
-    if (this.isChargingThisTurn(move, active)) {
+    if (this.engine.isWindingUp(active, move)) {
       this.previewTiles = [{ x: active.position.x, y: active.position.y }];
       this.board.showPreview("buff", this.previewTiles);
       // Outline the wind-up tile too; blue since it's the caster's own charge
@@ -1728,25 +1712,16 @@ export class BattleOrchestrator {
     if (!this.isStaticPattern(move.targeting.kind)) {
       return;
     }
-    const grid = this.engine.getGrid();
-    const selfRadius = selfPreviewRadius(move);
-    let tiles: readonly Position[];
-    if (selfRadius === undefined) {
-      const resolved = resolveTargeting(move.targeting, active, active.position, grid, undefined, {
-        type: move.type,
-        flags: move.flags,
-      });
-      // Zone/Cross radiate damage from the caster and do NOT hit its own tile (e.g. Séisme):
-      // drop the caster tile so the preview matches the tooltip (centre = croix, not coloured).
-      // A bare Self move (no radius) keeps its single caster tile (self buff).
-      tiles =
-        move.targeting.kind === TargetingKind.Self
-          ? resolved
-          : resolved.filter((position) => !positionEquals(position, active.position));
-    } else {
-      // Self-centred AoE (heal / cure / field "champ"): the caster's own tile IS affected.
-      tiles = grid.getTilesInRange(active.position, 0, selfRadius);
-    }
+    // Zone/Cross radiate from the caster and do NOT hit its own tile (e.g. Séisme): drop it, so the
+    // preview matches the tooltip. A Self move lights the caster, or the whole radius of its effect.
+    const isSelf = move.targeting.kind === TargetingKind.Self;
+    const selfRadius = isSelf ? selfPreviewRadius(move) : undefined;
+    const tiles =
+      selfRadius === undefined
+        ? this.engine
+            .tilesHitBy(active.id, moveId, active.position)
+            .filter((position) => isSelf || !positionEquals(position, active.position))
+        : this.engine.getGrid().getTilesInRange(active.position, 0, selfRadius);
     this.previewTiles = tiles;
     this.board.showPreview(moveIntent(move), tiles);
   }
@@ -1760,7 +1735,7 @@ export class BattleOrchestrator {
     }
     // Charge turn: the preview is fixed on the caster (set by showEntryPreview); a
     // hover must not move/clear it.
-    if (this.isChargingThisTurn(move, active)) {
+    if (this.engine.isWindingUp(active, move)) {
       return;
     }
     let affected: readonly Position[];
@@ -1779,7 +1754,8 @@ export class BattleOrchestrator {
       }
       this.previewDirection = direction;
       this.previewDirectionIsDefault = false;
-      const target = stepInDirection(active.position, direction, 1);
+      const reach = move.targeting.kind === TargetingKind.Dash ? move.targeting.maxDistance : 1;
+      const target = stepInDirection(active.position, direction, reach);
       affected = this.engine.tilesHitBy(active.id, moveId, target);
     } else {
       const isValidTarget =
@@ -3425,7 +3401,7 @@ export class BattleOrchestrator {
     // Charge turn of a two-turn move: the engine offers a single action centred on the
     // caster (the wind-up has no target yet), so it confirms on ANY click (the
     // charge-turn-1 case is handled first).
-    if (move && active && this.isChargingThisTurn(move, active)) {
+    if (move && active && this.engine.isWindingUp(active, move)) {
       return (
         actions.find((action) => positionEquals(action.targetPosition, active.position)) ??
         actions[0]

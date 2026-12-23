@@ -24,13 +24,16 @@ export interface TargetingMoveContext {
   readonly flags?: MoveFlags;
 }
 
-export interface DashBlockInfo {
-  readonly wallHeightDiff: number;
-}
-
 export interface DashResolution {
+  /** The tile the dash strikes, or its last one. Empty when it can't even start. */
   readonly positions: Position[];
-  readonly block: DashBlockInfo | null;
+  /** Where the dasher ends up, `null` if it does not move. */
+  readonly destination: Position | null;
+  /** Height of the wall it crashes into, 0 for none. */
+  readonly wallHeightDiff: number;
+  /** The barrier tile that throws it back, `null` for none. */
+  readonly barrierAt: Position | null;
+  readonly strikesFoe: boolean;
 }
 
 interface LosGuard {
@@ -157,17 +160,6 @@ export function resolveTargeting(
         targetingPattern.radius,
       );
   }
-}
-
-export function resolveDashWithBlock(
-  caster: PokemonInstance,
-  target: Position,
-  maxDistance: number,
-  grid: Grid,
-  traversalContext?: TraversalContext,
-): DashResolution {
-  const traversal = traversalContext ?? { allyIds: new Set<string>(), canTraverseEnemies: false };
-  return resolveDash(caster, target, maxDistance, grid, traversal);
 }
 
 export function resolveBlastEpicenter(
@@ -370,7 +362,30 @@ function resolveLine(origin: Position, target: Position, length: number, grid: G
   return result;
 }
 
-function resolveDash(
+/**
+ * The run of a dash toward `target`: up to the first foe within `maxDistance`, or to the aimed tile
+ * when nobody is in the way.
+ */
+export function resolveDash(
+  caster: PokemonInstance,
+  target: Position,
+  maxDistance: number,
+  grid: Grid,
+  traversal: TraversalContext,
+): DashResolution {
+  const run = runDash(caster, target, maxDistance, grid, traversal);
+  const aimed = manhattanDistance(caster.position, target);
+  return run.strikesFoe || aimed === 0 || aimed >= maxDistance
+    ? run
+    : runDash(caster, target, aimed, grid, traversal);
+}
+
+/**
+ * As far as a dash can go in `maxDistance` tiles: past allies without ever stopping on one,
+ * up to the first foe, wall or barrier. An ally on its very last tile is struck, and shields the
+ * dasher from what lies behind.
+ */
+function runDash(
   caster: PokemonInstance,
   target: Position,
   maxDistance: number,
@@ -378,42 +393,51 @@ function resolveDash(
   traversal: TraversalContext,
 ): DashResolution {
   const direction = directionFromTo(caster.position, target);
-  let lastReachable: Position | null = null;
-  let previousHeight = getTileHeight(grid, caster.position);
-  let block: DashBlockInfo | null = null;
+  const isBarrier = (position: Position): boolean => traversal.isBarrier?.(position) === true;
+  let last: Position | null = null;
+  let destination: Position | null = null;
+  let wallHeightDiff = 0;
+  let barrierAt: Position | null = null;
+  let previous = caster.position;
+  let strikesFoe = false;
 
   for (let step = 1; step <= maxDistance; step++) {
     const position = stepInDirection(caster.position, direction, step);
     if (!grid.isInBounds(position)) {
       break;
     }
-
-    const nextHeight = getTileHeight(grid, position);
-    const heightDiff = nextHeight - previousHeight;
-    if (heightDiff > 0.5) {
-      block = { wallHeightDiff: heightDiff };
+    const isBehindAlly = last !== destination;
+    if (isBarrier(position) && !isBarrier(previous)) {
+      barrierAt = isBehindAlly ? null : position;
       break;
     }
-
-    const occupant = grid.getOccupant(position);
-    if (occupant !== null && occupant !== caster.id) {
-      const isAlly = traversal.allyIds.has(occupant);
-      if (isAlly || traversal.canTraverseEnemies) {
-        lastReachable = position;
-        previousHeight = nextHeight;
-        continue;
-      }
-      return { positions: [position], block: null };
+    const heightDiff = getTileHeight(grid, position) - getTileHeight(grid, previous);
+    if (heightDiff > 0.5 && traversal.isFlying !== true) {
+      wallHeightDiff = isBehindAlly ? 0 : heightDiff;
+      break;
     }
-
-    lastReachable = position;
-    previousHeight = nextHeight;
+    last = position;
+    previous = position;
+    const occupant = grid.getOccupant(position);
+    if (occupant === null || occupant === caster.id) {
+      destination = position;
+    } else if (!traversal.allyIds.has(occupant) && !traversal.canTraverseEnemies) {
+      strikesFoe = true;
+      break;
+    }
   }
 
-  if (lastReachable === null) {
-    return { positions: [], block };
+  if (last === null) {
+    // Thrown back at once: the dash is spent on the spot.
+    return {
+      positions: barrierAt === null ? [] : [{ ...caster.position }],
+      destination,
+      wallHeightDiff,
+      barrierAt,
+      strikesFoe,
+    };
   }
-  return { positions: [lastReachable], block };
+  return { positions: [last], destination, wallHeightDiff, barrierAt, strikesFoe };
 }
 
 function resolveZone(center: Position, radius: number, grid: Grid, guard: LosGuard): Position[] {

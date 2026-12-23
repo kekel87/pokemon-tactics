@@ -24,7 +24,12 @@ import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import { aimsToward } from "../grid/aims-toward";
 import { Grid } from "../grid/Grid";
-import { resolveBlastEpicenter, resolveTargeting } from "../grid/targeting";
+import {
+  type DashResolution,
+  resolveBlastEpicenter,
+  resolveDash,
+  resolveTargeting,
+} from "../grid/targeting";
 import { isValidHitAndRunRetreat } from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
@@ -44,6 +49,7 @@ import type { ReplayForfeit } from "../types/replay-forfeit";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
 import type { TargetingPattern } from "../types/targeting-pattern";
 import type { TileState } from "../types/tile-state";
+import type { TraversalContext } from "../types/traversal-context";
 import type { TypeChart } from "../types/type-chart";
 import { directionFromTo, stepInDirection } from "../utils/direction";
 import { isSamePosition } from "../utils/is-same-position";
@@ -887,6 +893,14 @@ export class BattleEngine {
     }
   }
 
+  /** Would `move` spend this turn charging? Not on its second turn, nor when sun or Herbe Pouvoir skips it. */
+  isWindingUp(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    const skipsCharge =
+      (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
+      activeHeldItemId(this.state, pokemon) === HeldItemId.PowerHerb;
+    return move.twoTurnCharge === true && pokemon.chargingMove === undefined && !skipsCharge;
+  }
+
   /** The tiles `moveId` really touches when `pokemonId` aims it there: walls and heights cut some off. */
   tilesHitBy(pokemonId: string, moveId: string, targetPosition: Position): Position[] {
     const pokemon = this.state.pokemon.get(pokemonId);
@@ -951,6 +965,24 @@ export class BattleEngine {
     }
   }
 
+  private dashTraversal(pokemon: PokemonInstance): TraversalContext {
+    const allyIds = new Set<string>();
+    for (const other of this.state.pokemon.values()) {
+      if (
+        other.id !== pokemon.id &&
+        (other.playerId === pokemon.playerId || other.currentHp <= 0)
+      ) {
+        allyIds.add(other.id);
+      }
+    }
+    return {
+      allyIds,
+      canTraverseEnemies: false,
+      isFlying: this.airborneAt(pokemon),
+      isBarrier: this.buildDashBarrierPredicate(pokemon),
+    };
+  }
+
   private affectedTilesOf(
     pokemon: PokemonInstance,
     effectiveMove: MoveDefinition,
@@ -960,18 +992,12 @@ export class BattleEngine {
     if (effectiveMove.targetsAllyOrSelf === true && this.isSelfTile(pokemon, targetPosition)) {
       return [{ ...pokemon.position }];
     }
-    const allyIds = new Set<string>();
-    for (const other of this.state.pokemon.values()) {
-      if (other.playerId === pokemon.playerId && other.id !== pokemon.id) {
-        allyIds.add(other.id);
-      }
-    }
     return resolveTargeting(
       effectiveMove.targeting,
       pokemon,
       targetPosition,
       this.grid,
-      { allyIds, canTraverseEnemies: false },
+      this.dashTraversal(pokemon),
       { type: effectiveMove.type, flags: effectiveMove.flags },
     );
   }
@@ -1958,11 +1984,7 @@ export class BattleEngine {
 
         // The charge turn is skipped ONLY for sun-skip moves under sun (e.g. Lance-Soleil); every
         // other two-turn move still winds up, so legality must mirror execution (l.1103-1106).
-        const isChargeT1 = move.twoTurnCharge && currentPokemon.chargingMove === undefined;
-        const skipsChargeThisTurn =
-          (move.sunSkipsCharge === true && this.getEffectiveWeather() === Weather.Sun) ||
-          activeHeldItemId(this.state, currentPokemon) === HeldItemId.PowerHerb;
-        if (isChargeT1 && !skipsChargeThisTurn) {
+        if (this.isWindingUp(currentPokemon, move)) {
           actions.push({
             kind: ActionKind.UseMove,
             pokemonId: currentPokemonId,
@@ -2548,6 +2570,8 @@ export class BattleEngine {
     moveId: string,
     targetPosition: Position,
     retreatPosition?: Position,
+    /** A confused dash goes no further than the ally it is thrown at. */
+    dashReach?: number,
   ): ActionResult {
     if (this.turnState.hasActed) {
       return { success: false, events: [], error: ActionError.AlreadyActed };
@@ -2739,7 +2763,11 @@ export class BattleEngine {
 
     // B4 morphs (Nature Power full swap, Expanding Force targeting override, Grassy Glide range)
     // resolved from the caster's current tile. PP is still spent on the original move id.
-    const effectiveMove = this.resolveEffectiveMove(pokemon, move);
+    const resolvedMove = this.resolveEffectiveMove(pokemon, move);
+    const effectiveMove =
+      dashReach !== undefined && resolvedMove.targeting.kind === TargetingKind.Dash
+        ? { ...resolvedMove, targeting: { ...resolvedMove.targeting, maxDistance: dashReach } }
+        : resolvedMove;
     // A called dash is only known here: held in place, the mon can't play it.
     if (this.restrictActions && effectiveMove.targeting.kind === TargetingKind.Dash) {
       return { success: false, events: [], error: ActionError.InvalidAction };
@@ -3123,7 +3151,7 @@ export class BattleEngine {
     }
 
     if (effectiveMove.targeting.kind === TargetingKind.Dash) {
-      this.dashMoveCaster(pokemon, targetPosition, events);
+      this.dashMoveCaster(pokemon, targetPosition, effectiveMove.targeting.maxDistance, events);
     }
 
     const effectEvents =
@@ -3625,7 +3653,13 @@ export class BattleEngine {
     this.emit(redirectEvent);
     events.push(redirectEvent);
 
-    const result = this.executeUseMove(pokemon, moveId, randomAlly.position);
+    const result = this.executeUseMove(
+      pokemon,
+      moveId,
+      randomAlly.position,
+      undefined,
+      manhattanDistance(pokemon.position, randomAlly.position),
+    );
     if (result.error === ActionError.InvalidTarget) {
       return this.failConfusedMove(pokemon, events);
     }
@@ -3663,82 +3697,42 @@ export class BattleEngine {
     }
     // A foe's threat is read without an aim: off its axes or too far, a dash reaches nothing.
     const isAligned = attacker.position.x === aim.x || attacker.position.y === aim.y;
-    const isWithinReach = manhattanDistance(attacker.position, aim) <= move.targeting.maxDistance;
-    const landing = isAligned && isWithinReach ? this.dashPath(attacker, aim).destination : null;
+    const { maxDistance } = move.targeting;
+    const isWithinReach = manhattanDistance(attacker.position, aim) <= maxDistance;
+    const landing =
+      isAligned && isWithinReach ? this.dashRun(attacker, aim, maxDistance).destination : null;
     return landing === null ? attacker : { ...attacker, position: landing };
   }
 
   /** Where a dash ends (null when it can't leave its tile), and what stopped it. */
-  private dashPath(
-    pokemon: PokemonInstance,
-    targetPosition: Position,
-  ): { destination: Position | null; wallHeightDiff: number; psychicBarrierAt: Position | null } {
-    const direction = directionFromTo(pokemon.position, targetPosition);
-    const distance = manhattanDistance(pokemon.position, targetPosition);
-    const isFlying = this.airborneAt(pokemon);
-    const isBarrierTile = this.buildDashBarrierPredicate(pokemon);
-    let destination: Position | null = null;
-    let previousHeight = this.grid.getTile(pokemon.position)?.height ?? 0;
-    let previousIsBarrier = isBarrierTile(pokemon.position);
-
-    for (let step = 1; step <= distance; step++) {
-      const position = stepInDirection(pokemon.position, direction, step);
-      if (!this.grid.isInBounds(position)) {
-        break;
-      }
-      // Psychic-terrain barrier (B4): stop at the edge when crossing into an enemy zone.
-      const isBarrier = isBarrierTile(position);
-      if (isBarrier && !previousIsBarrier) {
-        return { destination, wallHeightDiff: 0, psychicBarrierAt: { ...position } };
-      }
-      previousIsBarrier = isBarrier;
-      const tileHeight = this.grid.getTile(position)?.height ?? 0;
-      if (!isFlying && tileHeight - previousHeight > 0.5) {
-        const wallHeightDiff = tileHeight - previousHeight;
-        return { destination, wallHeightDiff, psychicBarrierAt: null };
-      }
-      const occupant = this.grid.getOccupant(position);
-      if (occupant !== null && occupant !== pokemon.id) {
-        const occupantPokemon = this.state.pokemon.get(occupant);
-        if (
-          occupantPokemon &&
-          occupantPokemon.currentHp > 0 &&
-          occupantPokemon.playerId !== pokemon.playerId
-        ) {
-          break;
-        }
-        // Allies are run past, never stopped on.
-        previousHeight = tileHeight;
-        continue;
-      }
-      destination = position;
-      previousHeight = tileHeight;
-    }
-    return { destination, wallHeightDiff: 0, psychicBarrierAt: null };
+  private dashRun(pokemon: PokemonInstance, aim: Position, maxDistance: number): DashResolution {
+    return resolveDash(pokemon, aim, maxDistance, this.grid, this.dashTraversal(pokemon));
   }
 
   private dashMoveCaster(
     pokemon: PokemonInstance,
     targetPosition: Position,
+    maxDistance: number,
     events: BattleEvent[],
   ): void {
     const direction = directionFromTo(pokemon.position, targetPosition);
     const isFlying = this.airborneAt(pokemon);
-    const { destination, wallHeightDiff, psychicBarrierAt } = this.dashPath(
+    const { destination, wallHeightDiff, barrierAt } = this.dashRun(
       pokemon,
       targetPosition,
+      maxDistance,
     );
 
     // Psychic barrier: announce the repel and deal wall-impact damage via the SAME resolver as a
     // height wall (applyImpactDamage → calculateFallDamage), with a synthetic impact height.
     const applyPsychicBarrier = (): void => {
-      if (!psychicBarrierAt) {
+      if (!barrierAt) {
         return;
       }
       const blockEvent: BattleEvent = {
         type: BattleEventType.DashBlockedByPsychicTerrain,
         pokemonId: pokemon.id,
-        blockedAt: psychicBarrierAt,
+        blockedAt: barrierAt,
       };
       this.emit(blockEvent);
       events.push(blockEvent);
