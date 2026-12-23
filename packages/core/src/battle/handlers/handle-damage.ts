@@ -34,10 +34,11 @@ import { isOnFieldTerrain } from "../field-terrain-system";
 import { breakShell, intactShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
-import { consumeHeldItem } from "../held-item-transfer";
+import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
+import { moveHasSecondaryEffect } from "../secondary-effect";
 import { shieldContactCost, shieldOf } from "../shields";
 import { storeDamage } from "../stored-damage";
 import { strikeSubstitute } from "../strike-substitute";
@@ -561,7 +562,9 @@ function dealSingleHit(
       isOnMistyTerrain: isOnFieldTerrain(context.state, target, defenderTypes, FieldTerrain.Misty),
     });
     events.push(...withCheekPouch(context, result.events));
-    if (result.consumeItem) {
+    if (result.consumeItem && reactingItem.leavesNothing === true) {
+      removeHeldItem(target);
+    } else if (result.consumeItem) {
       consumeHeldItem(target, { isBerry: reactingItem.isBerry });
     }
     if (survivedHit && target.currentHp <= 0) {
@@ -576,7 +579,15 @@ function dealSingleHit(
   // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
   // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
   // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  if (hasLanded && (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)) {
+  // Sans Limite silences them along with the secondary effects it trades for power.
+  const isSilenced =
+    context.abilityRegistry?.getForPokemon(context.attacker)?.id === "sheer-force" &&
+    moveHasSecondaryEffect(context.move);
+  if (
+    hasLanded &&
+    !isSilenced &&
+    (reactingItem?.ejectsHolderOnHit || reactingItem?.ejectsAttackerOnHit)
+  ) {
     const grid = new Grid(
       context.state.grid[0]?.length ?? 0,
       context.state.grid.length,

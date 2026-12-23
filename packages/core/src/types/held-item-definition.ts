@@ -133,6 +133,8 @@ export interface HeldItemHandler {
   onFlinchChance?: (context: ItemAccuracyContext) => number;
   /** Multiplier applied to HP recovered by the holder's draining moves (Big Root). */
   onDrainHealModify?: () => number;
+  /** When true, a spent item is gone for good: nothing to recycle nor to pick up (Ballon). */
+  leavesNothing?: boolean;
   /** When true, the holder cannot select status-category moves (Assault Vest). */
   forbidsStatusMoves?: boolean;
   /** When true, a move-restricting volatile inflicted on the holder is cured at once (Mental Herb). */

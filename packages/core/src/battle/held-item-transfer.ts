@@ -111,12 +111,15 @@ export function pickUpSpentItem(
   picker: PokemonInstance,
   spender: PokemonInstance,
 ): HeldItemId | undefined {
-  const itemId = spender.consumedItemId;
+  const itemId = spender.justSpentItemId;
   if (picker.heldItemId !== undefined || itemId === undefined) {
     return undefined;
   }
   picker.heldItemId = itemId;
-  spender.consumedItemId = undefined;
+  spender.justSpentItemId = undefined;
+  if (spender.consumedItemId === itemId) {
+    spender.consumedItemId = undefined;
+  }
   updateUnburdenState(picker);
   return itemId;
 }

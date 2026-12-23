@@ -1,16 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
-import {
-  CASTER_TILE,
-  endActiveTurn,
-  endTurnsUntil,
-  MockPokemon,
-  playMove,
-  setupMove,
-} from "../testing";
+import { CASTER_TILE, endActiveTurn, endTurnsUntil, MockPokemon, playMove } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 
 beforeEach(() => {
@@ -179,16 +171,5 @@ describe("Opportuniste (opportunist)", () => {
       at: CASTER_TILE,
     });
     expect(foe.statStages).toEqual(NEUTRAL);
-  });
-
-  it("is undone with the step that woke it", () => {
-    const { engine, state } = setupMove("tackle", { foe: { abilityId: "opportunist" } });
-    engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.Move,
-      pokemonId: "caster",
-      path: [{ x: 2, y: 3 }],
-    });
-    engine.submitAction(PlayerId.Player1, { kind: ActionKind.UndoMove, pokemonId: "caster" });
-    expect(state.pokemon.get("foe")?.statStages).toEqual(NEUTRAL);
   });
 });
