@@ -2323,6 +2323,10 @@ function canTakeHold(
   );
 }
 
+function isSelfEffect(effect: Effect): boolean {
+  return "target" in effect && effect.target === EffectTarget.Self;
+}
+
 /** Chance that at least one of the wanted effects works on the target once the move has hit. */
 function effectOdds(
   caster: PokemonInstance,
@@ -2348,7 +2352,7 @@ function effectOdds(
     const isSecondary = isSecondaryEffect(effect, dealsDamage);
     const condition = "appliesIf" in effect ? effect.appliesIf : undefined;
     if (
-      (isSecondary && (ability === "sheer-force" || isShielded)) ||
+      (isSecondary && (ability === "sheer-force" || (isShielded && !isSelfEffect(effect)))) ||
       (condition !== undefined && !effectConditionHolds(condition, caster, target))
     ) {
       continue;

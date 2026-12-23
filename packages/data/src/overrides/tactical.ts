@@ -5110,4 +5110,27 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     twoTurnCharge: true,
     chargeReaction: ChargeReaction.Bide,
   },
+  geomancy: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [StatName.SpAttack, StatName.SpDefense, StatName.Speed].map((stat) => ({
+      kind: EffectKind.StatChange,
+      stat,
+      stages: 2,
+      target: EffectTarget.Self,
+    })),
+    twoTurnCharge: true,
+  },
+  "diamond-storm": {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: 2,
+        target: EffectTarget.Self,
+        chance: 50,
+      },
+    ],
+  },
 };

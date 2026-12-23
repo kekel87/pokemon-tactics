@@ -1,6 +1,7 @@
 import { BattleEventType } from "../enums/battle-event-type";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { EffectKind } from "../enums/effect-kind";
+import { EffectTarget } from "../enums/effect-target";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusImmuneReason } from "../enums/status-immune-reason";
 import { StatusType } from "../enums/status-type";
@@ -650,7 +651,8 @@ function filterShieldDustTargets(
   attacker: PokemonInstance,
   events: BattleEvent[],
 ): PokemonInstance[] {
-  if (!isSecondaryEffect(effect, moveHasDamage)) {
+  const strikesTargets = !("target" in effect) || effect.target !== EffectTarget.Self;
+  if (!strikesTargets || !isSecondaryEffect(effect, moveHasDamage)) {
     return targets;
   }
   const filtered: PokemonInstance[] = [];
