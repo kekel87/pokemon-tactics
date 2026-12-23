@@ -171,6 +171,8 @@ export const BattleEventType = {
   Cursed: "cursed",
   /** Malédiction (curse, plan 154): the Cursed DoT ticked on the target at end-turn. */
   CurseDamage: "curse_damage",
+  /** Salaison (salt-cure): end-of-turn loss of a salted mon. */
+  SaltDamage: "salt_damage",
   /** Bâillement (yawn, plan 154): the target became drowsy and will fall asleep at the end of its next turn. */
   Drowsy: "drowsy",
   /** Cognobidon (belly-drum, plan 154): the caster sacrificed HP to maximise its Attack. */

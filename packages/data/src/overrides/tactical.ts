@@ -5915,4 +5915,31 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
   },
+  // Lot 9f : états qui durent.
+  "syrup-bomb": {
+    targeting: { kind: TargetingKind.Blast, range: { min: 2, max: 4 }, radius: 1 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.SyrupCovered, chance: 100 },
+    ],
+  },
+  "salt-cure": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Salted, chance: 100 },
+    ],
+  },
+  "glaive-rush": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Exposed,
+        chance: 100,
+        target: EffectTarget.Self,
+      },
+    ],
+  },
 };

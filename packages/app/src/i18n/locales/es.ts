@@ -826,6 +826,9 @@ const es: Translations = {
   "infoPanel.volatile.raging": "Furia",
   "infoPanel.volatile.magicCoat": "Capa Mágica",
   "infoPanel.volatile.snatching": "Robo",
+  "infoPanel.volatile.syrupCovered": "Acaramelado {turns}t",
+  "infoPanel.volatile.salted": "En salazón",
+  "infoPanel.volatile.exposed": "Expuesto",
   "infoPanel.volatile.telekinesis": "Telequinesis {turns}t",
   "infoPanel.volatile.gasSuppressed": "Habilidad anulada",
   "infoPanel.reveal.topMove": "Amenaza: {move}",
@@ -963,6 +966,10 @@ const es: Translations = {
     "🧬 Anula la habilidad de quien haya actuado desde tu última acción",
   "moveTooltip.tag.hitsAirborne": "🏹 Alcanza a los Pokémon en el aire",
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
+  "moveTooltip.tag.exposesUser":
+    "⚠️ Hasta su próximo turno, todo acierta al usuario con el doble de daño",
+  "moveTooltip.tag.salt": "🧂 Pierde 1/16 de sus PS cada turno (Agua, Acero: 1/8)",
+  "moveTooltip.tag.syrup": "🍯 Velocidad -1 al final de sus 3 próximos turnos",
   "moveTooltip.tag.revivesAlly":
     "✨ Revive a un aliado debilitado con la mitad de sus PS, una vez por combate",
   "moveTooltip.tag.orderUp": "🍣 Ataque +1 si hay un aliado con Comandar a 2 casillas",
@@ -1175,6 +1182,7 @@ const es: Translations = {
   "battleLog.critStageRaised": "¡{name} se está preparando para asestar golpes críticos!",
   "battleLog.criticalHit": "¡Golpe crítico a {pokemonName}!",
   "battleLog.curseDamage": "¡{target} sufre los efectos de la maldición! (-{amount} PS)",
+  "battleLog.saltDamage": "¡La sal daña a {target}! (-{amount} PS)",
   "battleLog.cursed": "¡{caster} ha sacrificado PS y ha maldecido a {target}! (-{hpLost} PS)",
   "battleLog.damageDealt": "¡{name} ha perdido {amount} PS!",
   "battleLog.dashBlockedByPsychicTerrain": "¡El Campo Psíquico repele a {name}!",
@@ -1383,6 +1391,12 @@ const es: Translations = {
   "battleLog.status.electrified.removed": "Los movimientos de {name} recuperan su tipo.",
   "battleLog.status.ion-deluge.applied": "¡Una cortina de plasma rodea a {name}!",
   "battleLog.status.ion-deluge.removed": "La cortina de plasma se disipa alrededor de {name}.",
+  "battleLog.status.syrup-covered.applied": "¡{name} ha quedado cubierto de caramelo!",
+  "battleLog.status.syrup-covered.removed": "{name} ya no está cubierto de caramelo.",
+  "battleLog.status.salted.applied": "¡{name} está en salazón!",
+  "battleLog.status.salted.removed": "{name} ya no está en salazón.",
+  "battleLog.status.exposed.applied": "¡{name} baja la guardia!",
+  "battleLog.status.exposed.removed": "{name} vuelve a ponerse en guardia.",
   "battleLog.status.telekinesis.applied": "¡{name} se eleva en el aire!",
   "battleLog.status.telekinesis.removed": "{name} vuelve al suelo.",
   "battleLog.status.trapped.removed": "{name} se ha liberado de la trampa",
@@ -1538,6 +1552,12 @@ const es: Translations = {
     "Devuelve los movimientos de estado a su usuario, hasta su próximo turno.",
   "describe.infoPanel.volatile.snatching":
     "Roba el próximo movimiento de apoyo de un enemigo a 3 casillas o menos, hasta su próximo turno.",
+  "describe.infoPanel.volatile.syrupCovered":
+    "Su Velocidad baja un nivel al final de cada uno de sus turnos, mientras el usuario siga en pie.",
+  "describe.infoPanel.volatile.salted":
+    "Pierde 1/16 de sus PS máximos al final de cada turno, 1/8 si es de tipo Agua o Acero, sin límite de tiempo.",
+  "describe.infoPanel.volatile.exposed":
+    "Todos los ataques le aciertan y le hacen el doble de daño, hasta su próximo turno.",
   "describe.infoPanel.volatile.telekinesis":
     "Flota: los movimientos de Tierra no lo alcanzan, pero todos los demás aciertan siempre, salvo los que debilitan de un golpe.",
   "describe.infoPanel.volatile.gasSuppressed":

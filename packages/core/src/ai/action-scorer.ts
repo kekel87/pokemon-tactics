@@ -29,6 +29,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isBindingStatus } from "../battle/is-binding-status";
 import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
+import { saltShare } from "../battle/salt-share";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { shieldOf } from "../battle/shields";
 import { isRest } from "../battle/sleep-eligibility";
@@ -987,6 +988,20 @@ function scoreUseMove(
       ),
     );
     score += flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
+  } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.Salted))) {
+    for (const target of targetsHit) {
+      score +=
+        oddsOn(target, (effect) => appliesStatus(effect, StatusType.Salted)) *
+        saltValue(target, engine, weights, capabilities);
+    }
+  } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.SyrupCovered))) {
+    const slowed = targetsHit.map(
+      (target) =>
+        oddsOn(target, (effect) => appliesStatus(effect, StatusType.SyrupCovered)) *
+        syrupHeadroom(currentPokemon, asKnown(target, capabilities), move, engine, capabilities),
+    );
+    const averageSlowed = slowed.reduce((total, share) => total + share, 0) / slowed.length;
+    score += averageSlowed * weights.statChanges * 1.5;
   } else if (hasStatus) {
     score += statusOdds * weights.statChanges;
   }
@@ -1023,6 +1038,12 @@ function scoreUseMove(
         score += abilityNeutralizeValue(knownAbilityId(target, capabilities)) * weights.statChanges;
       }
     }
+  }
+
+  if (capabilities.readsDamage && exposesUser(move)) {
+    score -=
+      landing *
+      exposureCost(currentPokemon, targetsHit, enemies, move, moveRegistry, engine, profile);
   }
 
   // Lock-in multi-tour (plan 149) : le verrou retire la flexibilité (+ auto-confusion sauf Brouhaha).
@@ -1192,6 +1213,79 @@ function scoreUseMove(
   return isRaisable && score + typeMalus > 0 ? abovePassing(worth) : worth;
 }
 
+/** What the end-of-turn loss of Malédiction is worth: a quarter of the max HP each time. */
+const CURSE_WORTH = 0.8;
+const CURSE_SHARE = 1 / 4;
+
+/** Salaison: like Malédiction, in proportion to what it takes. */
+function saltValue(
+  target: PokemonInstance,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+  capabilities: AiProfile["capabilities"],
+): number {
+  if (knownAbilityId(target, capabilities) === "magic-guard") {
+    return 0;
+  }
+  const share = saltShare(engine.getPokemonTypes(target.id)) / CURSE_SHARE;
+  return (target.currentHp / target.maxHp) * weights.killPotential * CURSE_WORTH * share;
+}
+
+/** Bombe au Sirop is judged as Speed -2: the share of it the target can still lose. */
+const SYRUP_STAGES = -2;
+
+function syrupHeadroom(
+  caster: PokemonInstance,
+  target: PokemonInstance,
+  move: MoveDefinition,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+): number {
+  if (
+    !engine.canLowerStat(
+      caster,
+      target,
+      move,
+      StatName.Speed,
+      SYRUP_STAGES,
+      capabilities.readsDamage,
+    )
+  ) {
+    return 0;
+  }
+  const { speed } = target.statStages;
+  return (clampStages(speed, SYRUP_STAGES) - speed) / SYRUP_STAGES;
+}
+
+/** Charge Glaive: what the doubled blow of the worst foe left standing takes on top of its usual damage. */
+function exposureCost(
+  caster: PokemonInstance,
+  targetsHit: readonly PokemonInstance[],
+  enemies: readonly PokemonInstance[],
+  move: MoveDefinition,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  { scoringWeights, capabilities }: AiProfile,
+): number {
+  const threats = enemies.filter((enemy) => {
+    if (!targetsHit.includes(enemy)) {
+      return anyEnemyCanStrike([enemy], caster, moveRegistry);
+    }
+    // The rush ends beside its target, which can strike back unless it falls.
+    const estimate = engine.estimateDamage(caster.id, move.id, enemy.id);
+    return (estimate?.min ?? 0) < enemy.currentHp || survivesLethalHit(enemy, capabilities, move);
+  });
+  const usual = Math.max(
+    0,
+    ...threats.map((enemy) => bestEnemyDamageAgainst(enemy, caster, engine, "likely")),
+  );
+  if (usual < caster.currentHp && usual * 2 >= caster.currentHp) {
+    return scoringWeights.killPotential * faintingCost(caster, [], engine);
+  }
+  const surplus = Math.min(usual * 2, caster.currentHp) - Math.min(usual, caster.currentHp);
+  return (surplus / caster.maxHp) * scoringWeights.killPotential * 0.5;
+}
+
 /**
  * Malédiction (curse) — heuristique fine (plan 159). Lanceur Spectre : DoT 25%/tour illimité contre un
  * ennemi, rentable sur une cible en forme (PV élevés), dangereux quand nous sommes bas (sacrifice 50%
@@ -1226,7 +1320,7 @@ function scoreCurse(
   if (!isHealthyTarget(target)) {
     return 0;
   }
-  return (target.currentHp / target.maxHp) * weights.killPotential * 0.8;
+  return (target.currentHp / target.maxHp) * weights.killPotential * CURSE_WORTH;
 }
 
 /**
@@ -2545,7 +2639,7 @@ function spendsHeldItem(move: MoveDefinition): boolean {
   );
 }
 
-/** Surchauffe costs a stat, Dégommage an item: the user comes out of it weaker. */
+/** Surchauffe costs a stat, Dégommage an item, Charge Glaive its guard: the user comes out of it weaker. */
 function weakensUser(move: MoveDefinition): boolean {
   return (
     spendsHeldItem(move) ||
@@ -2554,8 +2648,18 @@ function weakensUser(move: MoveDefinition): boolean {
         effect.kind === EffectKind.StatChange &&
         effect.target === EffectTarget.Self &&
         effect.stages < 0,
-    )
+    ) ||
+    exposesUser(move)
   );
+}
+
+function appliesStatus(effect: Effect, status: StatusType): boolean {
+  return effect.kind === EffectKind.Status && "status" in effect && effect.status === status;
+}
+
+/** Charge Glaive. */
+function exposesUser(move: MoveDefinition): boolean {
+  return move.effects.some((effect) => appliesStatus(effect, StatusType.Exposed));
 }
 
 function isEnemyDrop(
