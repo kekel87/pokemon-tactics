@@ -20,7 +20,9 @@ export function veilHolderCovering(
   abilityId: string,
   source: PokemonInstance | null,
 ): PokemonInstance | undefined {
-  for (const holder of state.pokemon.values()) {
+  for (const mon of state.pokemon.values()) {
+    // The target may be a copy telling less, or more, than the board.
+    const holder = mon.id === target.id ? target : mon;
     if (
       holder.playerId === target.playerId &&
       holder.currentHp > 0 &&
