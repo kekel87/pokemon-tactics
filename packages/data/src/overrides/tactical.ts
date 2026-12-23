@@ -5656,6 +5656,34 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage, hits: 10 }],
     perHitAccuracy: true,
   },
+  "double-shock": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.RemoveType, removedType: PokemonType.Electric },
+    ],
+    requiresUserType: PokemonType.Electric,
+    // Pokémon Champions makes it a punch.
+    flags: { punch: true },
+  },
+  "gigaton-hammer": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "order-up": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 1,
+        target: EffectTarget.Self,
+        appliesIf: ConditionKind.CommanderNearby,
+      },
+    ],
+    sheerForceBoost: true,
+  },
   "jungle-healing": {
     // Selve Salvatrice : soi et alliés dans le rayon 2, comme Prière Lunaire.
     targeting: { kind: TargetingKind.Self },
