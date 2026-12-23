@@ -117,6 +117,7 @@ import { handleSoakType } from "./handlers/type-change/handle-soak-type";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
 import { moveEffectiveness } from "./move-effectiveness";
+import { isPaidRecoil } from "./paid-recoil";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
@@ -259,7 +260,7 @@ function isPaidRegardless(effect: Effect): boolean {
   return (
     effect.kind === EffectKind.ConsumeStockpile ||
     effect.kind === EffectKind.FlingItem ||
-    (effect.kind === EffectKind.Recoil && effect.ofMaxHp === true)
+    isPaidRecoil(effect)
   );
 }
 
@@ -678,7 +679,9 @@ function filterShieldDustTargets(
   attacker: PokemonInstance,
   events: BattleEvent[],
 ): PokemonInstance[] {
-  const strikesTargets = !("target" in effect) || effect.target !== EffectTarget.Self;
+  const strikesTargets =
+    effect.kind !== EffectKind.PostEntryHazard &&
+    (!("target" in effect) || effect.target !== EffectTarget.Self);
   // Aria de l'Écume cures them all the same when it strikes several (Showdown).
   const reachesAll = effect.kind === EffectKind.CureTargetStatus && targets.length > 1;
   if (!strikesTargets || reachesAll || !isSecondaryEffect(effect, moveHasDamage)) {

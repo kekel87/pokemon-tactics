@@ -5412,4 +5412,84 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.SpiteCtTax }],
   },
+  chloroblast: {
+    targeting: { kind: TargetingKind.Line, length: 5 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Recoil, fraction: 0.5, ofMaxHp: true, onlyOnHit: true },
+    ],
+  },
+  "infernal-parade": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Burned, chance: 30 },
+    ],
+    dynamicPower: { kind: DynamicPowerKind.TargetStatusDouble },
+  },
+  "ceaseless-edge": {
+    targeting: { kind: TargetingKind.Slash },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.PostEntryHazard, hazardKind: EntryHazardKind.Spikes },
+    ],
+  },
+  "victory-dance": {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Attack, stages: 1, target: EffectTarget.Self },
+      { kind: EffectKind.StatChange, stat: StatName.Defense, stages: 1, target: EffectTarget.Self },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "bitter-malice": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
+  "esper-wing": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
+    ],
+    critRatio: 1,
+  },
+  shelter: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.StatChange, stat: StatName.Defense, stages: 2, target: EffectTarget.Self },
+    ],
+    effectTier: EffectTier.MajorBuff,
+  },
+  "mountain-gale": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
+  },
+  "triple-arrows": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 50,
+      },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
+    critRatio: 1,
+  },
 };
