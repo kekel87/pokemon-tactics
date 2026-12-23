@@ -6,7 +6,7 @@ d'`aventure-lots`) · TACHE-27. Mis de côté pour laisser passer le contenu des
 ## Ce que tu verras à l'écran
 
 - Sur une route, dans un bâtiment ou avant un champion, plusieurs dresseurs se présentent l'un après l'autre
-  (« Fillette Kay veut se battre ! », puis « … se joint au combat ! »), et un seul combat s'ouvre.
+  (« Fillette Lisa veut se battre ! », puis « … se joint au combat ! »), et un seul combat s'ouvre.
 - Leurs Pokémon forment une seule équipe ; tous les dresseurs du groupe sont à l'arrière du terrain.
 - Le menu du lieu propose une ligne par groupe : « Défier A et B ».
 - Au panneau de fin, un petit buste et un nom par dresseur, et l'argent de tous additionné.
