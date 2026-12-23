@@ -66,6 +66,15 @@ export const SubstituteFailedReason = {
 export type SubstituteFailedReason =
   (typeof SubstituteFailedReason)[keyof typeof SubstituteFailedReason];
 
+/** Stat changes that are no boost of their own (Feuille Copieuse, Sac Fuite). */
+export const StatChangeOrigin = {
+  /** Lent by an aura (Intimidation), taken back once it ends. */
+  Aura: "aura",
+  /** A former change undone: end of an aura, Herbe Blanche, cancelled step. */
+  GivenBack: "given_back",
+} as const;
+export type StatChangeOrigin = (typeof StatChangeOrigin)[keyof typeof StatChangeOrigin];
+
 export type BattleEvent =
   | { type: typeof BattleEventType.TurnStarted; pokemonId: string }
   | { type: typeof BattleEventType.TurnEnded; pokemonId: string }
@@ -110,7 +119,13 @@ export type BattleEvent =
       status: StatusType;
       reason?: StatusImmuneReason;
     }
-  | { type: typeof BattleEventType.StatChanged; targetId: string; stat: StatName; stages: number }
+  | {
+      type: typeof BattleEventType.StatChanged;
+      targetId: string;
+      stat: StatName;
+      stages: number;
+      origin?: StatChangeOrigin;
+    }
   | { type: typeof BattleEventType.PokemonKo; pokemonId: string; countdownStart: number }
   | { type: typeof BattleEventType.PokemonEliminated; pokemonId: string }
   /**

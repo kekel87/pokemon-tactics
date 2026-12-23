@@ -172,11 +172,12 @@ describe("Flavor berries (Figuy, Wiki, Mago, Gowav, Papaya)", () => {
 
 describe("Baie Mepo (leppa-berry)", () => {
   // Same Speed for both mons: the gap between their CT after the turn measures what the holder paid.
-  function ctGapAfter(moveId: string, heldItemId?: HeldItemId) {
+  function ctGapAfter(moveId: string, heldItemId?: HeldItemId, abilityId?: string) {
     const { engine, state } = buildItemTestEngine([
       player({
         moveIds: [moveId],
         heldItemId,
+        abilityId,
         derivedStats: { movement: 4, jump: 1, initiative: 10 },
       }),
       foe({}),
@@ -215,6 +216,11 @@ describe("Baie Mepo (leppa-berry)", () => {
           event.type === BattleEventType.HeldItemConsumed && event.itemId === HeldItemId.LeppaBerry,
       ),
     ).toBe(true);
+  });
+
+  it("gives back twice as much to a Mûrissement holder", () => {
+    const plain = ctGapAfter("close-combat", undefined, "ripen");
+    expect(ctGapAfter("close-combat", HeldItemId.LeppaBerry, "ripen").gap - plain.gap).toBe(500);
   });
 
   it("stays held after a cheap turn", () => {
