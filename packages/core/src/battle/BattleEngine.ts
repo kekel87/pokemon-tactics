@@ -92,6 +92,7 @@ import {
   checkWideGuardCover,
   getAttackOrigin,
   isShieldedFrom,
+  isUnderCraftyShield,
 } from "./defense-check";
 import { disposableCopy, disposableState } from "./disposable-copy";
 import {
@@ -1394,6 +1395,13 @@ export class BattleEngine {
           move,
           this.impactOf(attacker, move, aim ?? target.position),
         )) ||
+      isUnderCraftyShield(
+        attacker,
+        target,
+        move,
+        this.impactOf(attacker, move, aim ?? target.position),
+        this.state,
+      ) ||
       this.screenTargetByAbility(attacker, target, move, knowsTargetAbility) !== null
     ) {
       return true;
@@ -3345,6 +3353,7 @@ export class BattleEngine {
       events.push(...this.missedMoveItemReaction(pokemon));
     }
 
+      const brokenCharge = this.brokenCharge(pokemon, move);
     // Moiteur (damp): relational, not field-wide. An explosion move (Destruction) fizzles entirely
     // when a living Moiteur holder is among its targets. The move still counts as used (CT paid) but
     // ALL its effects are skipped — including the self-KO Recoil (a self-effect that would otherwise
@@ -3353,7 +3362,6 @@ export class BattleEngine {
     // a Carapiège that was never armed by a physical hit, fizzles on its strike turn (0 damage, CT
     // paid). Bec-Canon has no gate (it always fires; its burn was applied reactively at charge time).
     if (isFiringCharged && move.chargeReaction !== undefined) {
-      const brokenCharge = this.brokenCharge(pokemon, move);
       if (brokenCharge !== null) {
         const failEvent: BattleEvent = {
           type: BattleEventType.MoveFailed,

@@ -3,9 +3,10 @@ import { Category } from "../enums/category";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { EffectKind } from "../enums/effect-kind";
 import { TargetingKind } from "../enums/targeting-kind";
-import type { Grid } from "../grid/Grid";
+import { Grid } from "../grid/Grid";
 import { hasLineOfSight } from "../grid/line-of-sight";
 import type { BattleEvent } from "../types/battle-event";
+import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -51,7 +52,8 @@ export function getAttackOrigin(
     : attacker.position;
 }
 
-function wideGuardBlock(defender: PokemonInstance): DefenseResult {
+/** The defense of this kind stops the move dead. */
+export function blockedBy(kind: DefensiveKind, defender: PokemonInstance): DefenseResult {
   return {
     blocked: true,
     reflectDamage: 0,
@@ -60,7 +62,7 @@ function wideGuardBlock(defender: PokemonInstance): DefenseResult {
       {
         type: BattleEventType.DefenseTriggered,
         defenderId: defender.id,
-        defenseKind: DefensiveKind.WideGuard,
+        defenseKind: kind,
         blocked: true,
       },
     ],
@@ -68,15 +70,47 @@ function wideGuardBlock(defender: PokemonInstance): DefenseResult {
   };
 }
 
-/** Wide Guard (Garde Large) also covers allies standing within this many tiles of the caster. */
+/** Garde Large and Vigilance also cover allies standing within this many tiles of the caster. */
 export const WIDE_GUARD_ALLY_RADIUS = 2;
+
+/**
+ * True when a living teammate of `defender` holds this team defense within its radius. The cover does
+ * not reach through terrain: a wall (height difference) between the two breaks it, using the same
+ * height-aware line of sight as single-target moves.
+ */
+function isCoveredByAlly(
+  kind: DefensiveKind,
+  defender: PokemonInstance,
+  candidates: Iterable<PokemonInstance>,
+  grid: Grid,
+): boolean {
+  for (const ally of candidates) {
+    if (
+      ally.id !== defender.id &&
+      ally.playerId === defender.playerId &&
+      ally.currentHp > 0 &&
+      ally.activeDefense?.kind === kind &&
+      manhattanDistance(ally.position, defender.position) <= WIDE_GUARD_ALLY_RADIUS &&
+      hasLineOfSight(
+        grid,
+        ally.position,
+        defender.position,
+        Math.min(
+          grid.getTile(ally.position)?.height ?? 0,
+          grid.getTile(defender.position)?.height ?? 0,
+        ),
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * Garde Large: an AoE move hitting `defender` is blocked when a living ally (not `defender` itself,
  * whose own defense goes through `checkDefense`) holds an active Wide Guard within its radius.
  * Like Abri, it only stops hits that do not come from behind the protected mon (its own facing).
- * The cover does not reach through terrain: a wall (height difference) between the caster and the
- * ally breaks it, using the same height-aware line of sight as single-target moves.
  */
 export function checkWideGuardCover(
   attacker: PokemonInstance,
@@ -92,28 +126,41 @@ export function checkWideGuardCover(
   if (!AOE_TARGETING_KINDS.has(move.targeting.kind)) {
     return null;
   }
-  for (const ally of candidates) {
-    if (
-      ally.id !== defender.id &&
-      ally.playerId === defender.playerId &&
-      ally.currentHp > 0 &&
-      ally.activeDefense?.kind === DefensiveKind.WideGuard &&
-      manhattanDistance(ally.position, defender.position) <= WIDE_GUARD_ALLY_RADIUS &&
-      hasLineOfSight(
-        grid,
-        ally.position,
-        defender.position,
-        Math.min(
-          grid.getTile(ally.position)?.height ?? 0,
-          grid.getTile(defender.position)?.height ?? 0,
-        ),
-      )
-    ) {
-      const attackOrigin = getAttackOrigin(attacker, move, targetPosition, defender);
-      return isAttackFromFront(attackOrigin, defender) ? wideGuardBlock(defender) : null;
-    }
+  return isCoveredByAlly(DefensiveKind.WideGuard, defender, candidates, grid) &&
+    isAttackFromFront(getAttackOrigin(attacker, move, targetPosition, defender), defender)
+    ? blockedBy(DefensiveKind.WideGuard, defender)
+    : null;
+}
+
+/**
+ * Vigilance (crafty-shield), its caster's or an ally's: the status moves of the other camp stop there,
+ * even those Abri lets through (Regard Noir, Hurlement), but from behind. What falls on the whole
+ * field goes on: weather, terrains, zones, traps, Requiem.
+ */
+export function isUnderCraftyShield(
+  attacker: PokemonInstance,
+  defender: PokemonInstance,
+  move: MoveDefinition,
+  targetPosition: Position,
+  state: BattleState,
+): boolean {
+  if (
+    move.category !== Category.Status ||
+    move.hitsWholeField === true ||
+    attacker.playerId === defender.playerId ||
+    !isAttackFromFront(getAttackOrigin(attacker, move, targetPosition, defender), defender)
+  ) {
+    return false;
   }
-  return null;
+  return (
+    defender.activeDefense?.kind === DefensiveKind.CraftyShield ||
+    isCoveredByAlly(
+      DefensiveKind.CraftyShield,
+      defender,
+      state.pokemon.values(),
+      new Grid(state.grid[0]?.length ?? 0, state.grid.length, state.grid),
+    )
+  );
 }
 
 export function checkDefense(
@@ -173,7 +220,7 @@ export function checkDefense(
       if (!isAoe || !isAttackFromFront(attackOrigin, defender)) {
         return noEffect;
       }
-      return wideGuardBlock(defender);
+      return blockedBy(DefensiveKind.WideGuard, defender);
     }
 
     case DefensiveKind.QuickGuard: {

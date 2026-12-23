@@ -61,6 +61,8 @@ export interface MoveDefinition {
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */
   requiresFlingableItem?: boolean;
+  /** Official target « all » or « foe side »: weather, terrains, traps, Requiem… Vigilance lets it by. */
+  hitsWholeField?: boolean;
   ignoresHeight?: boolean;
   flags?: MoveFlags;
   effectTier?: EffectTier;
