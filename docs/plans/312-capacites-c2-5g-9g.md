@@ -346,6 +346,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 | 20. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
 | 21. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
 | 22. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
+| 23. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
 
 ## Écarts
 
@@ -386,6 +387,8 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **9b, Prolifération.** Multi-Coups et Dé Pipé suppriment aussi les jets de Triple Axel et Triple Pied (Showdown). Les jets suivants utilisent la précision de la fiche, comme Triple Axel : les crans de précision et d'esquive ne jouent que sur le premier.
 - **9b, Hydrovapeur.** Un Parapluie Solide tenu par la cible n'enlève pas le bonus du soleil ; tenu par le lanceur, si (Showdown).
 - **9b, Laser Hasard.** Le tirage est fait une fois pour toute la ligne, et annoncé avant les dégâts.
+- **8c, Draco-Flèches.** Dans les jeux, une immunité, un raté ou un bouclier renvoie les deux flèches sur l'autre sans rien annoncer. Ici seul le bouclier reste muet : le raté et l'immunité s'affichent, pour que le joueur comprenne. La prévision va d'une flèche à deux quand l'autre ennemi peut esquiver.
+- **8c, Force G.** C'est la zone Gravité de la cible qui compte, pas celle du lanceur.
 
 ## Recette
 

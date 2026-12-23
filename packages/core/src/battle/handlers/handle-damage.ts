@@ -21,7 +21,12 @@ import { effectConditionHolds } from "../condition-eval";
 import { isContactNullified } from "../contact-nullified";
 import { applyPostRoll, calculateDamageWithCrit } from "../damage-calculator";
 import { type DamageContext, resolveDamageContext } from "../damage-context";
-import { checkDefense, checkWideGuardCover, type DefenseResult } from "../defense-check";
+import {
+  checkDefense,
+  checkWideGuardCover,
+  type DefenseResult,
+  isShieldedFrom,
+} from "../defense-check";
 import { disposableCopy } from "../disposable-copy";
 import { drainFromHit } from "../drain-from-hit";
 import { resolveDynamicPower } from "../dynamic-power-system";
@@ -641,7 +646,6 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     context.itemRegistry,
   );
   const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, luck);
-  const isMultiHit = hitCount > 1;
   const moveDamageAccumulator = { total: 0 };
   const strikes = prepareStrikes(context);
   // Laser Hasard: one draw for the whole move.
@@ -657,6 +661,14 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     });
   }
 
+  const isBehindShield = (target: PokemonInstance): boolean =>
+    isShieldedFrom(context.attacker, target, context.move, context.targetPosition);
+  const strikable =
+    context.move.splitsHits === true
+      ? context.targets.filter((target) => !isBehindShield(target))
+      : [];
+  const isSplit = strikable.length > 0;
+
   for (const target of context.targets) {
     // Conditional damage branch (pollen-puff): only damage when the predicate holds (e.g. the
     // target is an enemy). On an ally, the move's HealTarget branch applies instead.
@@ -671,10 +683,15 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     if (!strike) {
       continue;
     }
+    // Draco-Flèches: one hit each, or all of them on the only one it can touch.
+    if (isSplit && isBehindShield(target)) {
+      continue;
+    }
+    const hitsHere = isSplit && strikable.length > 1 ? 1 : hitCount;
     const defenderTypes = context.targetTypesMap.get(target.id) ?? [];
     let actualHits = 0;
 
-    for (let hit = 0; hit < hitCount; hit++) {
+    for (let hit = 0; hit < hitsHere; hit++) {
       if (target.currentHp <= 0) {
         break;
       }
@@ -723,7 +740,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       }
     }
 
-    if (isMultiHit && actualHits > 0) {
+    if (hitsHere > 1 && actualHits > 0) {
       events.push({
         type: BattleEventType.MultiHitComplete,
         attackerId: context.attacker.id,

@@ -6,6 +6,7 @@ import {
   ConditionKind,
   CT_TEMPO_MAX,
   DefensiveKind,
+  DynamicPowerKind,
   EffectKind,
   EffectTarget,
   FieldTerrain,
@@ -98,6 +99,7 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
 const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
   [DefensiveKind.SpikyShield]: "moveTooltip.tag.spikyShield",
   [DefensiveKind.KingsShield]: "moveTooltip.tag.kingsShield",
+  [DefensiveKind.Obstruct]: "moveTooltip.tag.obstruct",
   [DefensiveKind.CraftyShield]: "moveTooltip.tag.craftyShield",
 };
 
@@ -367,6 +369,12 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   }
   if (move.typeFromHeldItem !== undefined) {
     keys.push(ITEM_TYPE_TAG_KEY[move.typeFromHeldItem]);
+  }
+  if (move.splitsHits === true) {
+    keys.push("moveTooltip.tag.splitsHits");
+  }
+  if (move.dynamicPower?.kind === DynamicPowerKind.TargetInGravity) {
+    keys.push("moveTooltip.tag.strongerInGravity");
   }
   if (move.requiresEatenBerry === true) {
     keys.push("moveTooltip.tag.requiresBerry");

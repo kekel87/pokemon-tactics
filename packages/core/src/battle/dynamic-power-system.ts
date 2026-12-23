@@ -1,5 +1,6 @@
 import { DynamicPowerKind } from "../enums/dynamic-power-kind";
 import { EffectKind } from "../enums/effect-kind";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import type { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
@@ -8,6 +9,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveWeight } from "./effective-weight";
+import { isInFieldGlobalZone } from "./field-global-system";
 import { happenedSinceLastAction } from "./happened-since-last-action";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { rolloutEffectivePower } from "./rollout-streak";
@@ -321,6 +323,14 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
     ({ attacker, itemRegistry }) => itemRegistry?.get(attacker.heldItemId ?? "")?.flingPower ?? 0,
   ],
   [DynamicPowerKind.StockpileLayers, ({ attacker }) => 100 * (attacker.stockpileCount ?? 0)],
+  [
+    DynamicPowerKind.TargetInGravity,
+    ({ move, target, battleState }) =>
+      battleState !== undefined &&
+      isInFieldGlobalZone(battleState, target.position, FieldGlobalKind.Gravity)
+        ? move.power * 1.5
+        : move.power,
+  ],
   [
     DynamicPowerKind.AfterTwinMove,
     ({ move, battleState }) =>

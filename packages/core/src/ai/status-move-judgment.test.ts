@@ -333,6 +333,18 @@ const JUDGMENTS: Judgment[] = [
     },
   },
   {
+    moveId: "obstruct",
+    at: CASTER_TILE,
+    worthIt: { foe: { moveIds: ["tackle"] } },
+    pointless: {
+      "against status moves alone": { foe: { moveIds: ["toxic"] } },
+      "two turns in a row": {
+        caster: { previousTurnMoveId: "obstruct" },
+        foe: { moveIds: ["tackle"] },
+      },
+    },
+  },
+  {
     moveId: "bide",
     at: CASTER_TILE,
     worthIt: { foe: { moveIds: ["tackle"] } },

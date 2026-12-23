@@ -27,6 +27,10 @@ const SHIELDS: Partial<Record<DefensiveKind, Shield>> = {
     stopsStatusMoves: false,
     contactCost: { statDrop: { stat: StatName.Attack, stages: -1 } },
   },
+  [DefensiveKind.Obstruct]: {
+    stopsStatusMoves: false,
+    contactCost: { statDrop: { stat: StatName.Defense, stages: -2 } },
+  },
 };
 
 export function shieldOf(kind: DefensiveKind): Shield | undefined {

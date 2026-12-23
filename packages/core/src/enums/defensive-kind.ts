@@ -5,6 +5,8 @@ export const DefensiveKind = {
   SpikyShield: "spiky_shield",
   /** Bouclier Royal (kings-shield): stops attacks alone, and lowers the Attack of whoever touches it. */
   KingsShield: "kings_shield",
+  /** Blocage (obstruct): stops attacks alone, and lowers the Defense of whoever touches it. */
+  Obstruct: "obstruct",
   WideGuard: "wide_guard",
   /** Vigilance (crafty-shield): stops the status moves of the other camp, for its allies too. */
   CraftyShield: "crafty_shield",

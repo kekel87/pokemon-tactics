@@ -27,6 +27,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isBindingStatus } from "../battle/is-binding-status";
 import { isOffensiveMove } from "../battle/pressure";
 import { isSecondaryEffect } from "../battle/secondary-effect";
+import { shieldOf } from "../battle/shields";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import { hasSubstitute, shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
@@ -336,7 +337,8 @@ function scoreUseMove(
   }
 
   // One aimed target whose known ability shrugs the move off: whatever the move is worth, it's lost.
-  if (move.targeting.kind === TargetingKind.Single) {
+  // Not Draco-Flèches, which then goes for its neighbour.
+  if (move.targeting.kind === TargetingKind.Single && move.splitsHits !== true) {
     const aimedEnemy = findAt(enemies, action.targetPosition);
     if (aimedEnemy !== undefined && isWastedOn(aimedEnemy)) {
       return -1;
@@ -1923,14 +1925,13 @@ function scoreSelfMove(
     return enemyHasStatusMoveInRange(enemies, currentPokemon, 5) ? weights.statChanges : -1;
   }
 
-  // Bouclier Royal : n'arrête que les attaques, et punit le contact. Jamais deux tours de suite.
-  if (
-    move.effects.some(
-      (effect) =>
-        effect.kind === EffectKind.Defensive && effect.defenseKind === DefensiveKind.KingsShield,
-    )
-  ) {
-    return scoreKingsShield(currentPokemon, enemies, move, moveRegistry, engine, weights);
+  // Bouclier Royal, Blocage : n'arrêtent que les attaques, et punissent le contact.
+  const shield = move.effects.find((effect) => effect.kind === EffectKind.Defensive);
+  const isStruck = () => anyEnemyCanStrike(enemies, currentPokemon, moveRegistry);
+  if (shield !== undefined && shieldOf(shield.defenseKind)?.stopsStatusMoves === false) {
+    return isStruck()
+      ? scorePunishingShield(currentPokemon, enemies, enemies, move, moveRegistry, engine, weights)
+      : -1;
   }
 
   const postFieldTerrainEffect = move.effects.find(
@@ -4063,22 +4064,21 @@ function scoreDamagingMove(
   };
 }
 
-function scoreKingsShield(
+/** Jamais deux tours de suite ; `punishable` : ceux que son contact atteint. */
+function scorePunishingShield(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
+  punishable: PokemonInstance[],
   move: MoveDefinition,
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
-  if (
-    currentPokemon.previousTurnMoveId === move.id ||
-    !anyEnemyCanStrike(enemies, currentPokemon, moveRegistry)
-  ) {
+  if (currentPokemon.previousTurnMoveId === move.id) {
     return -1;
   }
   const isInDanger = wouldKoUs(enemies, currentPokemon, engine);
-  const punishes = anyEnemyPhysicalStriker(enemies, currentPokemon, moveRegistry);
+  const punishes = anyEnemyPhysicalStriker(punishable, currentPokemon, moveRegistry);
   return weights.statChanges * ((isInDanger ? 1 : 0.4) + (punishes ? 0.3 : 0));
 }
 
