@@ -1544,14 +1544,14 @@
       "es": "Retirada"
     },
     "shortDescription": {
-      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
-      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
+      "en": "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+      "fr": "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "longDescription": {
-      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
-      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
+      "en": "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+      "fr": "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "flags": {
       "breakable": false,
@@ -7304,14 +7304,14 @@
       "es": "Huida"
     },
     "shortDescription": {
-      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
-      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
+      "en": "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+      "fr": "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "longDescription": {
-      "en": "When its HP falls to half or less, the holder returns to its starting zone.",
-      "fr": "Quand ses PV tombent à la moitié ou moins, le porteur revient sur sa zone de placement.",
-      "es": "Cuando sus PS bajan a la mitad o menos, el portador vuelve a su zona inicial."
+      "en": "When damage takes it to half its HP or less, the holder returns to its starting zone.",
+      "fr": "Quand des dégâts le font tomber à la moitié de ses PV ou moins, le porteur revient sur sa zone de placement.",
+      "es": "Cuando el daño baja sus PS a la mitad o menos, el portador vuelve a su zona inicial."
     },
     "flags": {
       "breakable": false,

@@ -32,7 +32,10 @@ export function handleFlingItem(context: EffectContext): BattleEvent[] {
     if (item.isBerry === true) {
       const types = context.targetTypesMap.get(target.id) ?? [];
       const isOnMistyTerrain = isOnFieldTerrain(context.state, target, types, FieldTerrain.Misty);
+      const { consumedItemId } = target;
       events.push(...eatBerry(target, item, isOnMistyTerrain));
+      // The berry stays its thrower's: nothing for the target to recycle.
+      target.consumedItemId = consumedItemId;
     } else if (item.onFling) {
       events.push(...item.onFling(target));
     }
