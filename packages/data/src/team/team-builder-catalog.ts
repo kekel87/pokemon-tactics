@@ -2,18 +2,17 @@ import { type HeldItemId, type LocalizedText, moveCtTempo } from "@pokemon-tacti
 import abilitiesReference from "../../reference/abilities.json" with { type: "json" };
 import itemsReference from "../../reference/items.json" with { type: "json" };
 import movesReference from "../../reference/moves.json" with { type: "json" };
-import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import { abilityHandlers } from "../abilities/ability-definitions";
 import { completeLocalizedText, type ReferenceLocalizedText } from "../i18n/localized-text";
 import { itemHandlers } from "../items/item-definitions";
+import { POKEMON_INDEX } from "../loaders/reference-index";
 import { tacticalOverrides } from "../overrides/tactical";
 import { isAbilityImplemented, isItemImplemented, isMoveImplemented } from "./implementation-flags";
+import { getLegalAbilities } from "./learnset-resolver";
 
 export interface CatalogPokemonAbilities {
   id: string;
   primary?: string;
-  secondary?: string;
-  hidden?: string;
   all: readonly string[];
 }
 
@@ -45,18 +44,6 @@ export interface CatalogItem {
   shortDescription: LocalizedText;
 }
 
-interface ReferencePokemonRaw {
-  id: string;
-  abilityId?: string;
-  hiddenAbilityId?: string;
-  abilities?: {
-    abilities?: string[];
-    ability1?: string | null;
-    ability2?: string | null;
-    hidden?: string | null;
-  };
-}
-
 interface ReferenceMoveRaw {
   id: string;
   type: string;
@@ -86,7 +73,6 @@ const EMPTY_DESCRIPTION: ReferenceLocalizedText = { en: null, fr: null, es: null
 let cachedAbilities: CatalogAbility[] | null = null;
 let cachedItems: CatalogItem[] | null = null;
 let cachedMoves: CatalogMove[] | null = null;
-let cachedPokemonAbilities: Map<string, CatalogPokemonAbilities> | null = null;
 
 export function getCatalogAbilities(): readonly CatalogAbility[] {
   if (cachedAbilities !== null) {
@@ -149,67 +135,21 @@ export function getCatalogMoves(): readonly CatalogMove[] {
   return result;
 }
 
+/** The abilities the team builder offers: a `special` one only appears once it is coded. */
 export function getPokemonAbilities(pokemonId: string): CatalogPokemonAbilities {
-  if (cachedPokemonAbilities === null) {
-    cachedPokemonAbilities = new Map();
-    for (const raw of pokemonReference as unknown as ReferencePokemonRaw[]) {
-      const entry: CatalogPokemonAbilities = build(raw);
-      cachedPokemonAbilities.set(raw.id, entry);
-    }
-  }
-  return (
-    cachedPokemonAbilities.get(pokemonId) ?? {
-      id: pokemonId,
-      all: [],
-    }
-  );
-}
-
-function build(raw: ReferencePokemonRaw): CatalogPokemonAbilities {
-  const seen = new Set<string>();
-  const all: string[] = [];
-  const toMaybe = (value: string | null | undefined): string | undefined => {
-    if (value === null || value === undefined || value === "") {
-      return undefined;
-    }
-    return value;
+  const abilities = POKEMON_INDEX.get(pokemonId)?.abilities;
+  return {
+    id: pokemonId,
+    ...(abilities?.ability1 ? { primary: abilities.ability1 } : {}),
+    all: getLegalAbilities(pokemonId).filter(
+      (abilityId) =>
+        abilityId !== abilities?.special || isAbilityImplemented(abilityId, abilityHandlers),
+    ),
   };
-  const push = (id: string | undefined): void => {
-    if (id === undefined || seen.has(id)) {
-      return;
-    }
-    seen.add(id);
-    all.push(id);
-  };
-  let primary: string | undefined;
-  let secondary: string | undefined;
-  let hidden: string | undefined;
-  const refAbilities = raw.abilities;
-  const arr = refAbilities?.abilities ?? [];
-  if (arr.length > 0) {
-    primary = arr[0];
-    if (arr.length > 1) {
-      secondary = arr[1];
-    }
-  }
-  primary = primary ?? toMaybe(refAbilities?.ability1);
-  secondary = secondary ?? toMaybe(refAbilities?.ability2);
-  hidden = toMaybe(refAbilities?.hidden);
-  if (primary === undefined && raw.abilityId !== undefined) {
-    primary = raw.abilityId;
-  }
-  if (hidden === undefined && raw.hiddenAbilityId !== undefined) {
-    hidden = raw.hiddenAbilityId;
-  }
-  push(primary);
-  push(secondary);
-  push(hidden);
-  return { id: raw.id, primary, secondary, hidden, all };
 }
 
 export function resetTeamBuilderCatalogForTests(): void {
   cachedAbilities = null;
   cachedItems = null;
   cachedMoves = null;
-  cachedPokemonAbilities = null;
 }

@@ -217,6 +217,11 @@
       "name": "ninetales"
     },
     {
+      "number": "0038",
+      "name": "ninetales-alola",
+      "form": "0001"
+    },
+    {
       "number": "0040",
       "name": "wigglytuff"
     },
@@ -1940,6 +1945,11 @@
     {
       "number": "0479",
       "name": "rotom"
+    },
+    {
+      "number": "0479",
+      "name": "rotom-wash",
+      "form": "0002"
     },
     {
       "number": "0480",

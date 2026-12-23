@@ -31,7 +31,7 @@ import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
 
 interface SpriteConfig {
-  pokedexEntries: { name: string; number: string }[];
+  pokedexEntries: { name: string; number: string; form?: string }[];
   outputDir: string;
   itemIconsDir: string;
 }
@@ -289,6 +289,14 @@ async function main(): Promise<void> {
       });
       portraits[name] = portraitIndex;
       portraitIndex += 1;
+    }
+  }
+  // A form PMDCollab draws without a portrait shows its species'.
+  for (const { name, number, form } of config.pokedexEntries) {
+    const species = config.pokedexEntries.find((entry) => entry.number === number && !entry.form);
+    const speciesPortrait = species && portraits[species.name];
+    if (form && atlas[name] && portraits[name] === undefined && speciesPortrait !== undefined) {
+      portraits[name] = speciesPortrait;
     }
   }
 
