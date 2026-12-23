@@ -51,6 +51,8 @@ export const StatusType = {
   Identified: "identified",
   /** Lévikinésie (telekinesis): floats and gets hit by everything but one-hit KOs. 3 turns. */
   Telekinesis: "telekinesis",
+  /** Électrisation (electrify): every move of the holder is Electric until the end of its next turn. */
+  Electrified: "electrified",
   /** Frénésie (rage): Attack +1 on every hit taken, until the user's next turn. */
   Raging: "raging",
   /** Reflet Magik (magic-coat): reflectable status moves bounce, until the user's next turn. */

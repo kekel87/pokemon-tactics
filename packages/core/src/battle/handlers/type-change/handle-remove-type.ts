@@ -17,6 +17,8 @@ export function handleRemoveType(context: EffectContext): BattleEvent[] {
   if (!context.attackerTypes.includes(removedType)) {
     return [];
   }
-  const newTypes = context.attackerTypes.filter((type) => type !== removedType);
+  const newTypes = context.attackerTypes.filter(
+    (type) => type !== removedType && type !== caster.addedType,
+  );
   return applyTypeOverride(caster, newTypes, TypeChangeReason.BurnUp);
 }

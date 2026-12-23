@@ -81,6 +81,7 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Tormented]: "moveTooltip.tag.torment",
   [StatusType.Identified]: "moveTooltip.tag.foresight",
   [StatusType.Telekinesis]: "moveTooltip.tag.telekinesis",
+  [StatusType.Electrified]: "moveTooltip.tag.electrify",
   [StatusType.Raging]: "moveTooltip.tag.rage",
   [StatusType.MagicCoat]: "moveTooltip.tag.magicCoat",
   [StatusType.Snatching]: "moveTooltip.tag.snatch",
@@ -453,6 +454,14 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
       config.translate("moveTooltip.tag.linkedTrap", { radius: String(heldFromAfar.linkRadius) }),
     );
   }
+  const addedType = move.effects.find((effect) => effect.kind === EffectKind.AddType);
+  if (addedType?.kind === EffectKind.AddType) {
+    lines.push(
+      config.translate("moveTooltip.tag.addType", {
+        type: getTypeName(addedType.addedType, config.getLanguage()),
+      }),
+    );
+  }
   if (move.secondType !== undefined) {
     lines.push(
       config.translate("moveTooltip.tag.secondType", {
@@ -627,6 +636,13 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
        * change le classement entre un move physique et un move spécial.
        */
       if (contextual !== null) {
+        if (contextual.type !== null) {
+          const context = el("div", "mt-context", "move-tooltip-type-change");
+          context.textContent = config.translate("moveContext.becomesType", {
+            type: getTypeName(contextual.type, config.getLanguage()),
+          });
+          main.append(context);
+        }
         if (contextual.burnHalvesDamage) {
           const context = el("div", "mt-context");
           context.textContent = config.translate("moveContext.burnHalves");

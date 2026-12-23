@@ -63,15 +63,18 @@ export function buildMoveContextualView(
         }
       : null;
 
-  // Rien à dire : ni chiffre corrigé, ni brûlure. Null plutôt qu'une vue vide, pour que le chrome
+  const type = caster.resolvedMove.type === definition.type ? null : caster.resolvedMove.type;
+
+  // Rien à dire : ni chiffre corrigé, ni type changé, ni brûlure. Null plutôt qu'une vue vide, pour que le chrome
   // n'ait aucune ligne à décider de masquer.
-  if (power === null && accuracy === null && !caster.burnHalvesDamage) {
+  if (power === null && accuracy === null && type === null && !caster.burnHalvesDamage) {
     return null;
   }
 
   return {
     power,
     accuracy,
+    type,
     burnHalvesDamage: caster.burnHalvesDamage,
   };
 }

@@ -807,6 +807,8 @@ const fr: Translations = {
   "infoPanel.volatile.focusEnergy": "Puissance +{stages}",
   "infoPanel.volatile.laserFocus": "Affilage",
   "infoPanel.volatile.smackedDown": "Au sol",
+  "infoPanel.volatile.typeAdded": "+ Type {type}",
+  "infoPanel.volatile.electrified": "Électrisé {turns}t",
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "Aucun type",
   "infoPanel.volatile.abilityChanged": "Talent {ability}",
@@ -953,6 +955,9 @@ const fr: Translations = {
   "moveTooltip.tag.hitsAirborne": "🏹 Atteint les Pokémon en l'air",
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
   "moveTooltip.tag.secondType": "➕ Compte aussi comme type {type}",
+  "moveTooltip.tag.electrify":
+    "⚡ Les capacités de la cible deviennent Électrik jusqu'à la fin de son prochain tour",
+  "moveTooltip.tag.addType": "➕ Ajoute le type {type} à la cible",
   "moveTooltip.tag.kingsShield": "👑 N'arrête que les attaques · contact : Attaque -1",
   "moveTooltip.tag.spikyShield": "🌵 Blesse qui la frappe au contact (1/8 des PV)",
   "moveTooltip.tag.setAbilitySimple": "🧬 Remplace le talent de la cible par Simple",
@@ -1245,6 +1250,7 @@ const fr: Translations = {
   "battleLog.stat.hp": "PV",
   "moveContext.charge": "Chargeur",
   "moveContext.helpingHand": "Coup d'Main",
+  "moveContext.becomesType": "Devient de type {type}",
   "moveContext.burnHalves": "Brûlure : dégâts physiques ÷2",
   "battleLog.stat.spAttack": "Atq. Spé.",
   "battleLog.stat.spDefense": "Déf. Spé.",
@@ -1309,6 +1315,8 @@ const fr: Translations = {
   "battleLog.status.magic-coat.removed": "Le Reflet Magik de {name} se dissipe.",
   "battleLog.status.snatching.applied": "{name} guette une attaque à voler !",
   "battleLog.status.snatching.removed": "{name} cesse de guetter.",
+  "battleLog.status.electrified.applied": "Les capacités de {name} deviennent Électrik !",
+  "battleLog.status.electrified.removed": "Les capacités de {name} retrouvent leur type.",
   "battleLog.status.telekinesis.applied": "{name} est soulevé dans les airs !",
   "battleLog.status.telekinesis.removed": "{name} redescend au sol.",
   "battleLog.status.trapped.removed": "{name} est libéré du piège",
@@ -1350,6 +1358,7 @@ const fr: Translations = {
   "battleLog.playerForfeited.stateConflict":
     "Le Joueur {player} quitte la partie — les parties ne concordent plus.",
   "battleLog.playerEliminated": "Le Joueur {player} est éliminé.",
+  "battleLog.typeChanged.added": "{name} gagne le type {typeLabel} !",
   "battleLog.typeChanged.becomes": "{name} devient de type {typeLabel} !",
   "battleLog.typeChanged.burnUp": "{name} perd son type Feu !",
   "battleLog.typeChanged.typeSeparator": " / ",
@@ -1440,6 +1449,10 @@ const fr: Translations = {
   "describe.infoPanel.volatile.stockpile":
     "{count} charge(s) en réserve, chacune donnant +1 cran en Défense et en Défense Spéciale. Relâche et Avale les dépensent.",
   "describe.infoPanel.volatile.noType": "N'a plus aucun type : ni faiblesse ni résistance de type.",
+  "describe.infoPanel.volatile.typeAdded":
+    "Type gagné en plus des siens, pour les dégâts reçus comme pour ses propres attaques. Un changement complet de type l'efface.",
+  "describe.infoPanel.volatile.electrified":
+    "Toutes ses capacités sont de type Électrik jusqu'à la fin de son prochain tour.",
   "describe.infoPanel.volatile.typeChanged":
     "Son type est désormais {types} : ses faiblesses, résistances et bonus de type changent avec.",
   "describe.infoPanel.volatile.abilitySealed": "Son talent est désactivé jusqu'à la fin du combat.",

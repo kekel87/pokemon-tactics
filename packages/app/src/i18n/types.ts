@@ -802,6 +802,8 @@ export interface Translations {
   "infoPanel.volatile.focusEnergy": string;
   "infoPanel.volatile.laserFocus": string;
   "infoPanel.volatile.smackedDown": string;
+  "infoPanel.volatile.typeAdded": string;
+  "infoPanel.volatile.electrified": string;
   "infoPanel.volatile.typeChanged": string;
   "infoPanel.volatile.noType": string;
   "infoPanel.volatile.abilityChanged": string;
@@ -943,6 +945,8 @@ export interface Translations {
   "moveTooltip.tag.hitsAirborne": string;
   "moveTooltip.tag.crushesMinimized": string;
   "moveTooltip.tag.secondType": string;
+  "moveTooltip.tag.electrify": string;
+  "moveTooltip.tag.addType": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
@@ -1227,6 +1231,7 @@ export interface Translations {
   "battleLog.stat.hp": string;
   "moveContext.charge": string;
   "moveContext.helpingHand": string;
+  "moveContext.becomesType": string;
   "moveContext.burnHalves": string;
   "battleLog.stat.spAttack": string;
   "battleLog.stat.spDefense": string;
@@ -1290,6 +1295,8 @@ export interface Translations {
   "battleLog.status.magic-coat.removed": string;
   "battleLog.status.snatching.applied": string;
   "battleLog.status.snatching.removed": string;
+  "battleLog.status.electrified.applied": string;
+  "battleLog.status.electrified.removed": string;
   "battleLog.status.telekinesis.applied": string;
   "battleLog.status.telekinesis.removed": string;
   "battleLog.status.trapped.removed": string;
@@ -1332,6 +1339,7 @@ export interface Translations {
   "battleLog.playerForfeited.disconnected": string;
   "battleLog.playerForfeited.stateConflict": string;
   "battleLog.playerEliminated": string;
+  "battleLog.typeChanged.added": string;
   "battleLog.typeChanged.becomes": string;
   "battleLog.typeChanged.burnUp": string;
   "battleLog.typeChanged.typeSeparator": string;
@@ -1390,6 +1398,8 @@ export interface Translations {
   "describe.infoPanel.volatile.magnetRise": string;
   "describe.infoPanel.volatile.stockpile": string;
   "describe.infoPanel.volatile.noType": string;
+  "describe.infoPanel.volatile.typeAdded": string;
+  "describe.infoPanel.volatile.electrified": string;
   "describe.infoPanel.volatile.typeChanged": string;
   "describe.infoPanel.volatile.abilitySealed": string;
   "describe.infoPanel.volatile.abilityChanged": string;
