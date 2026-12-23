@@ -2,9 +2,78 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
+import { PokemonType } from "../../enums/pokemon-type";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import type { PokemonInstance } from "../../types/pokemon-instance";
+
+function chargeFrom(definitionId: string, copiedFormId?: string) {
+  const caster = MockPokemon.fresh(MockPokemon.base, {
+    id: "caster",
+    definitionId,
+    playerId: PlayerId.Player1,
+    position: { x: 0, y: 0 },
+    moveIds: ["raging-bull"],
+    derivedStats: { movement: 3, jump: 1, initiative: 100 },
+  });
+  const ghost = MockPokemon.fresh(MockPokemon.base, {
+    id: "ghost",
+    playerId: PlayerId.Player2,
+    position: { x: 2, y: 0 },
+    derivedStats: { movement: 3, jump: 1, initiative: 10 },
+    typeOverride: [PokemonType.Ghost],
+  });
+  const { engine, state } = buildMoveTestEngine([caster, ghost]);
+  const placed = state.pokemon.get("caster");
+  if (placed && copiedFormId !== undefined) {
+    placed.transformState = {
+      definitionId: copiedFormId,
+      types: [PokemonType.Normal],
+      movePp: { "raging-bull": 5 },
+      moveIds: ["raging-bull"],
+    } as unknown as NonNullable<PokemonInstance["transformState"]>;
+  }
+  const shownType = engine.getEffectiveMove("caster", "raging-bull")?.type;
+  const tooltipType = engine.previewCasterMoveContext("caster", "raging-bull")?.resolvedMove.type;
+  const forecast = engine.estimateDamage("caster", "raging-bull", "ghost");
+  const strike = () => {
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "raging-bull",
+      targetPosition: { x: 2, y: 0 },
+    });
+    return ghost.maxHp - (state.pokemon.get("ghost")?.currentHp ?? 0);
+  };
+  return { strike, shownType, tooltipType, forecast };
+}
 
 describe("raging-bull", () => {
+  it.each([
+    ["tauros-paldea-combat", PokemonType.Fighting],
+    ["tauros-paldea-blaze", PokemonType.Fire],
+    ["tauros-paldea-aqua", PokemonType.Water],
+    ["tauros", PokemonType.Normal],
+  ])("%s strikes with type %s", (definitionId, type) => {
+    const { shownType, tooltipType } = chargeFrom(definitionId);
+
+    expect(shownType).toBe(type);
+    expect(tooltipType).toBe(type);
+  });
+
+  it("forecasts and deals damage to a Ghost with the Blaze Breed's Fire type only", () => {
+    const blaze = chargeFrom("tauros-paldea-blaze");
+    const combat = chargeFrom("tauros-paldea-combat");
+
+    expect(blaze.forecast?.max).toBeGreaterThan(0);
+    expect(combat.forecast?.max).toBe(0);
+    expect(blaze.strike()).toBeGreaterThan(0);
+    expect(combat.strike()).toBe(0);
+  });
+
+  it("takes the type of the breed its user has copied", () => {
+    expect(chargeFrom("ditto", "tauros-paldea-aqua").shownType).toBe(PokemonType.Water);
+  });
+
   it("hits enemy at distance 2 and repositions caster adjacent to target", () => {
     const caster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",

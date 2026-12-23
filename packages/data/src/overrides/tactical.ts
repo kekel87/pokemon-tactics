@@ -79,6 +79,7 @@ export interface TacticalOverride {
   naturePowerMorph?: boolean;
   knockOffBoost?: boolean;
   typeFromHeldPlate?: boolean;
+  typeByUserForm?: Readonly<Record<string, PokemonType>>;
   requiresEatenBerry?: boolean;
   requiresFlingableItem?: boolean;
   callMove?: CallMoveSourceKind;
@@ -2421,6 +2422,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "raging-bull": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
     effects: [{ kind: EffectKind.Damage }],
+    typeByUserForm: {
+      "tauros-paldea-combat": PokemonType.Fighting,
+      "tauros-paldea-blaze": PokemonType.Fire,
+      "tauros-paldea-aqua": PokemonType.Water,
+    },
   },
   "meteor-mash": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },

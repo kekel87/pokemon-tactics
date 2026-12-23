@@ -53,6 +53,8 @@ export interface MoveDefinition {
   knockOffBoost?: boolean;
   /** Jugement (judgment): the move takes the type of the caster's held Plate (`plateType`), Normal otherwise. */
   typeFromHeldPlate?: boolean;
+  /** Taurogne (raging-bull): the type the move takes from its user's form, by definition id. */
+  typeByUserForm?: Readonly<Record<string, PokemonType>>;
   /** Éructation (belch): the move fails unless the user has eaten a berry this battle. */
   requiresEatenBerry?: boolean;
   /** Dégommage (fling): the move requires the user to hold a flingable item (has a fling power). */

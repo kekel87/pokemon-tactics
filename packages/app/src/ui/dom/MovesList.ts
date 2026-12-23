@@ -37,7 +37,8 @@ export function createMovesList(options: CreateMovesListOptions): MovesList {
     }
     row.replaceChildren();
     const moveId = currentMoves[index];
-    const meta = moveId === undefined || moveId === "" ? null : getMoveInfo(moveId);
+    const meta =
+      moveId === undefined || moveId === "" ? null : getMoveInfo(moveId, currentPokemonId);
 
     if (meta === null) {
       row.dataset.state = "empty";
