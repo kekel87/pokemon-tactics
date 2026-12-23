@@ -13,7 +13,7 @@ import { readHp } from "../../pages/combat-queries";
 // `sandbox-flat` : swamp (2,2)/(2,3), magma (5,2)/(5,3), lava (0,5), eau profonde (5,5).
 //
 // IMPORTANT : l'immunité de type compte (logique core) — Florizarre (Plante/Poison) est immunisé
-// au poison du marécage → on prend un Pokémon au sol non-Poison (Ronflex) pour le marécage.
+// au poison du marécage, et Ronflex par son talent Vaccin → on prend Pikachu pour le marécage.
 //
 // Les dégâts de terrain (DoT, bonus de puissance) ne sont PAS journalisés → on les lit par les PV
 // (barre de vie InfoPanel `role="progressbar"` → `aria-valuenow`).
@@ -41,9 +41,16 @@ test("§5.20 Marais : empoisonne le Pokémon au sol (non-Poison) en fin de tour"
   page,
   bootSandbox,
 }) => {
-  const scene = await bootSandbox(baseAt("snorlax", 2, 2));
+  const scene = await bootSandbox(baseAt("pikachu", 2, 2));
   await scene.endTurn();
   await expect(log(page, /marécage/)).toBeAttached({ timeout: 10_000 });
+});
+
+test("§5.20 Marais : Vaccin protège Ronflex du poison", async ({ page, bootSandbox }) => {
+  const scene = await bootSandbox(baseAt("snorlax", 2, 2));
+  await scene.endTurn();
+  await expect(log(page, /Vaccin de Ronflex s'active/).first()).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /Ronflex est empoisonné/)).toHaveCount(0);
 });
 
 test("§5.20 terrain létal : la lave met K.O. le Pokémon au sol", async ({ page, bootSandbox }) => {
