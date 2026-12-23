@@ -1688,16 +1688,11 @@ export class BattleEngine {
     );
   }
 
-  /**
-   * Longue Portée and Pare-Effet on every move, Gant de Boxe on punches: touching the target sets
-   * nothing off.
-   */
+  /** Pare-Effet on every move, Gant de Boxe on punches: touching the target sets nothing off. */
   private mutesContact(attacker: PokemonInstance, move: MoveDefinition): boolean {
     const item = effectiveHeldItem(this.state, attacker, this.itemRegistry);
     return (
-      this.abilityRegistry?.getForPokemon(attacker)?.movesAvoidContact === true ||
-      item?.protectsFromContactEffects === true ||
-      item?.nullifiesContactForMove?.(move) === true
+      item?.protectsFromContactEffects === true || item?.nullifiesContactForMove?.(move) === true
     );
   }
 
@@ -1705,7 +1700,8 @@ export class BattleEngine {
    * True if hitting `target` may boost it or give the attacker a status: Cœur Noble, Corps Ardent, a mon
    * in Frénésie. Tried out on copies: hide from `target` what the asker isn't supposed to know.
    */
-  provokes(attacker: PokemonInstance, target: PokemonInstance, move: MoveDefinition): boolean {
+  provokes(attacker: PokemonInstance, target: PokemonInstance, rawMove: MoveDefinition): boolean {
+    const move = this.resolveEffectiveMove(attacker, rawMove);
     if (target.volatileStatuses.some(({ type }) => type === StatusType.Raging)) {
       return true;
     }
@@ -1736,6 +1732,7 @@ export class BattleEngine {
       random: () => 0,
       contactNullified: this.mutesContact(attacker, move),
       attackerIgnoresIndirectDamage: !this.suffersIndirectDamage(attacker),
+      statusRules: this.statusRules,
     });
     const stagesOf = (mon: PokemonInstance) =>
       Object.values(mon.statStages).reduce((total, stage) => total + stage, 0);
@@ -2055,16 +2052,21 @@ export class BattleEngine {
       const maxDistance = rolloutRangeForIndex(pendingRolloutIndex(pokemon, swapped.id));
       targeting = { ...targeting, maxDistance };
     }
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
     const plated = withHeldPlateType(
       targeting === swapped.targeting ? swapped : { ...swapped, targeting },
       effectiveHeldItem(this.state, pokemon, this.itemRegistry),
     );
+    // Longue Portée (long-reach): the holder strikes from afar, whoever reads the move.
+    const reaching =
+      plated.flags?.contact === true && ability?.movesAvoidContact === true
+        ? { ...plated, flags: { ...plated.flags, contact: false } }
+        : plated;
     // Poing Invisible (unseen-fist): contact moves go through Abri and Détection.
     const retargeted =
-      plated.flags?.contact === true &&
-      this.abilityRegistry?.getForPokemon(pokemon)?.contactBypassesProtect === true
-        ? { ...plated, bypassProtect: true }
-        : plated;
+      reaching.flags?.contact === true && ability?.contactBypassesProtect === true
+        ? { ...reaching, bypassProtect: true }
+        : reaching;
     // Ball'Météo and Pouls Terrain: the type counts from here on (immunities, talents, tile bonus).
     // Their power is still raised at hit time, with the rest of the caster's context.
     if (swapped.weatherBoostedType === true || swapped.fieldTerrainBoostedType === true) {

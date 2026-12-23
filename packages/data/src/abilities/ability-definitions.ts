@@ -1,6 +1,7 @@
 import type {
   AbilityHandler,
   AfterDamageContext,
+  AfterDamageDealtContext,
   AuraCheckContext,
   BattleEvent,
   BattleStartContext,
@@ -26,10 +27,12 @@ import {
   effectiveCombatStats,
   effectiveHeldItem,
   FieldTerrain,
+  hitsDefense,
   holdsAbilityShield,
+  inflictAbilityStatus,
   isAbilityUntransferable,
   isHeldItemLocked,
-  isImmuneToStatusByType,
+  isImmuneToPowderMove,
   isMajorStatus,
   manhattanDistance,
   moveHasSecondaryEffect,
@@ -151,34 +154,48 @@ const keenEye: AbilityHandler = {
   },
 };
 
-const staticAbility: AbilityHandler = {
-  id: "static",
-  onAfterDamageReceived: (context) => {
-    if (!context.move.flags?.contact || context.contactNullified) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
-      return [];
-    }
-    if (hasMajorStatus(context.attacker)) {
-      return [];
-    }
-    context.attacker.statusEffects.push({ type: StatusType.Paralyzed, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "static",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.attacker.id,
-        status: StatusType.Paralyzed,
-      },
-    ];
-  },
-};
+function abilityEvent(self: PokemonInstance, abilityId: string, targetIds: string[]): BattleEvent {
+  return { type: BattleEventType.AbilityActivated, pokemonId: self.id, abilityId, targetIds };
+}
+
+/** The status a reactive talent gives, announced when it takes (Statik, Synchro, Chaîne Toxique). */
+function giveStatus(
+  context: AfterDamageContext | AfterDamageDealtContext,
+  abilityId: string,
+  status: StatusTypeAlias,
+): BattleEvent[] {
+  const [target, targetTypes] =
+    "attacker" in context
+      ? [context.attacker, context.attackerTypes]
+      : [context.target, context.targetTypes];
+  const events = inflictAbilityStatus({
+    state: context.state,
+    source: context.self,
+    sourceTypes: context.selfTypes,
+    target,
+    targetTypes,
+    status,
+    random: context.random,
+    abilityRegistry: context.abilityRegistry,
+    ...("attacker" in context ? { statusRules: context.statusRules } : {}),
+  });
+  return events.length === 0 ? [] : [abilityEvent(context.self, abilityId, [target.id]), ...events];
+}
+
+function isTouched(context: AfterDamageContext): boolean {
+  return context.move.flags?.contact === true && context.contactNullified !== true;
+}
+
+/** Statik, Point Poison, Corps Ardent: three times out of ten, touching the holder gives a status. */
+function contactStatus(abilityId: string, status: StatusTypeAlias): AbilityHandler {
+  return {
+    id: abilityId,
+    onAfterDamageReceived: (context) =>
+      isTouched(context) && context.random() < 0.3 ? giveStatus(context, abilityId, status) : [],
+  };
+}
+
+const staticAbility = contactStatus("static", StatusType.Paralyzed);
 
 const guts: AbilityHandler = {
   id: "guts",
@@ -213,32 +230,22 @@ const guts: AbilityHandler = {
 const synchronize: AbilityHandler = {
   id: "synchronize",
   onAfterStatusReceived: (context) => {
-    if (!SYNC_STATUSES.has(context.status)) {
+    if (!SYNC_STATUSES.has(context.status) || !context.source) {
       return [];
     }
-    if (!context.source) {
-      return [];
-    }
-    if (hasMajorStatus(context.source)) {
-      return [];
-    }
-    if (isImmuneToStatusByType(context.sourceTypes, context.status)) {
-      return [];
-    }
-    context.source.statusEffects.push({ type: context.status, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "synchronize",
-        targetIds: [context.source.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.source.id,
-        status: context.status,
-      },
-    ];
+    const events = inflictAbilityStatus({
+      state: context.state,
+      source: context.self,
+      sourceTypes: context.selfTypes,
+      target: context.source,
+      targetTypes: context.sourceTypes,
+      status: context.status,
+      random: context.random,
+      abilityRegistry: context.abilityRegistry,
+    });
+    return events.length === 0
+      ? []
+      : [abilityEvent(context.self, "synchronize", [context.source.id]), ...events];
   },
 };
 
@@ -411,7 +418,7 @@ const intimidate: AbilityHandler = {
 const cuteCharm: AbilityHandler = {
   id: "cute-charm",
   onAfterDamageReceived: (context) => {
-    if (!context.move.flags?.contact || context.contactNullified) {
+    if (!isTouched(context)) {
       return [];
     }
     if (
@@ -424,31 +431,10 @@ const cuteCharm: AbilityHandler = {
     if (context.random() >= 0.3) {
       return [];
     }
-    const alreadyInfatuated = context.attacker.volatileStatuses.some(
-      (v) => v.type === StatusType.Infatuated,
-    );
-    if (alreadyInfatuated) {
-      return [];
-    }
-    context.attacker.volatileStatuses.push({
-      type: StatusType.Infatuated,
-      remainingTurns: -1,
-      sourceId: context.self.id,
-    });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "cute-charm",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.attacker.id,
-        status: StatusType.Infatuated,
-      },
-      ...tryDestinyKnot(context.state, context.attacker, context.self),
-    ];
+    const events = giveStatus(context, "cute-charm", StatusType.Infatuated);
+    return events.length === 0
+      ? []
+      : [...events, ...tryDestinyKnot(context.state, context.attacker, context.self)];
   },
 };
 
@@ -513,34 +499,7 @@ function statDropBlocker(abilityId: string): AbilityHandler {
 
 const clearBody = statDropBlocker("clear-body");
 
-const poisonPoint: AbilityHandler = {
-  id: "poison-point",
-  onAfterDamageReceived: (context) => {
-    if (!context.move.flags?.contact || context.contactNullified) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
-      return [];
-    }
-    if (hasMajorStatus(context.attacker)) {
-      return [];
-    }
-    context.attacker.statusEffects.push({ type: StatusType.Poisoned, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "poison-point",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.attacker.id,
-        status: StatusType.Poisoned,
-      },
-    ];
-  },
-};
+const poisonPoint = contactStatus("poison-point", StatusType.Poisoned);
 
 const technician: AbilityHandler = {
   id: "technician",
@@ -811,38 +770,10 @@ const insomnia: AbilityHandler = {
 
 const cursedBody: AbilityHandler = {
   id: "cursed-body",
-  onAfterDamageReceived: (context) => {
-    if (context.self.currentHp <= 0) {
-      return [];
-    }
-    if (!context.move.flags?.contact || context.contactNullified) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
-      return [];
-    }
-    const alreadyConfused = context.attacker.volatileStatuses.some(
-      (s) => s.type === StatusType.Confused,
-    );
-    if (alreadyConfused) {
-      return [];
-    }
-    const duration = Math.floor(context.random() * 4) + 1;
-    context.attacker.volatileStatuses.push({ type: StatusType.Confused, remainingTurns: duration });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "cursed-body",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.attacker.id,
-        status: StatusType.Confused,
-      },
-    ];
-  },
+  onAfterDamageReceived: (context) =>
+    context.self.currentHp > 0 && isTouched(context) && context.random() < 0.3
+      ? giveStatus(context, "cursed-body", StatusType.Confused)
+      : [],
 };
 
 const rockHead: AbilityHandler = {
@@ -922,31 +853,27 @@ const battleArmor: AbilityHandler = {
 
 // Batch C abilities
 
+// Pose Spore (effect-spore): the spores are a powder, Envelocape and Plante mons breathe them safely.
 const effectSpore: AbilityHandler = {
   id: "effect-spore",
   onAfterDamageReceived: (context) => {
-    if (!context.move.flags?.contact || context.contactNullified) {
-      return [];
-    }
-    if (hasMajorStatus(context.attacker)) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
+    const { self, attacker, move, state } = context;
+    const shrugsOffSpores = isImmuneToPowderMove(
+      state,
+      attacker,
+      { ...move, flags: { powder: true } },
+      context.attackerTypes,
+      self,
+      context.abilityRegistry,
+      context.itemRegistry,
+    );
+    if (!isTouched(context) || shrugsOffSpores || context.random() >= 0.3) {
       return [];
     }
     const roll = context.random();
     const status =
       roll < 1 / 3 ? StatusType.Asleep : roll < 2 / 3 ? StatusType.Poisoned : StatusType.Paralyzed;
-    context.attacker.statusEffects.push({ type: status, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "effect-spore",
-        targetIds: [context.attacker.id],
-      },
-      { type: BattleEventType.StatusApplied, targetId: context.attacker.id, status },
-    ];
+    return giveStatus(context, "effect-spore", status);
   },
 };
 
@@ -1001,34 +928,7 @@ const oblivious: AbilityHandler = {
   },
 };
 
-const flameBody: AbilityHandler = {
-  id: "flame-body",
-  onAfterDamageReceived: (context) => {
-    if (!context.move.flags?.contact || context.contactNullified) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
-      return [];
-    }
-    if (hasMajorStatus(context.attacker)) {
-      return [];
-    }
-    context.attacker.statusEffects.push({ type: StatusType.Burned, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "flame-body",
-        targetIds: [context.attacker.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.attacker.id,
-        status: StatusType.Burned,
-      },
-    ];
-  },
-};
+const flameBody = contactStatus("flame-body", StatusType.Burned);
 
 const trace: AbilityHandler = {
   id: "trace",
@@ -1106,33 +1006,26 @@ const swiftSwim: AbilityHandler = {
 
 // Batch D abilities
 
+/** Écran Poudre and Cape Obscure stop Chaîne Toxique and Toxitouche, though neither is an added effect. */
+function shrugsOffPoisonousTouch({
+  state,
+  target,
+  itemRegistry,
+}: AfterDamageDealtContext): boolean {
+  return (
+    effectiveAbilityId(target) === "shield-dust" ||
+    effectiveHeldItem(state, target, itemRegistry)?.suppressesIncomingSecondary === true
+  );
+}
+
 const poisonTouch: AbilityHandler = {
   id: "poison-touch",
-  onAfterDamageDealt: (context) => {
-    if (!context.move.flags?.contact) {
-      return [];
-    }
-    if (hasMajorStatus(context.target)) {
-      return [];
-    }
-    if (context.random() >= 0.3) {
-      return [];
-    }
-    context.target.statusEffects.push({ type: StatusType.BadlyPoisoned, remainingTurns: null });
-    return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "poison-touch",
-        targetIds: [context.target.id],
-      },
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: context.target.id,
-        status: StatusType.BadlyPoisoned,
-      },
-    ];
-  },
+  onAfterDamageDealt: (context) =>
+    context.move.flags?.contact === true &&
+    !shrugsOffPoisonousTouch(context) &&
+    context.random() < 0.3
+      ? giveStatus(context, "poison-touch", StatusType.BadlyPoisoned)
+      : [],
 };
 
 const filter: AbilityHandler = {
@@ -2734,11 +2627,10 @@ const strongJaw: AbilityHandler = {
   onDamageModify: (context) => (context.isAttacker && context.move.flags?.bite ? 1.5 : 1),
 };
 
-// Toison Épaisse (fur-coat): physical damage taken ×0.5.
+// Toison Épaisse (fur-coat): Defense ×2, so half the damage of every move that hits Defense.
 const furCoat: AbilityHandler = {
   id: "fur-coat",
-  onDamageModify: (context) =>
-    !context.isAttacker && context.move.category === Category.Physical ? 0.5 : 1,
+  onDamageModify: (context) => (!context.isAttacker && hitsDefense(context.move) ? 0.5 : 1),
 };
 
 // Peau Gelée (refrigerate): Normal moves turn Ice-type with ×1.2 power (`resolveEffectiveMove`).
@@ -3361,10 +3253,6 @@ const screenCleaner: AbilityHandler = { id: "screen-cleaner" };
 
 // ===== Plan 265: Gen 9 base abilities (lot B) =====
 
-function abilityEvent(self: PokemonInstance, abilityId: string, targetIds: string[]): BattleEvent {
-  return { type: BattleEventType.AbilityActivated, pokemonId: self.id, abilityId, targetIds };
-}
-
 // Paléosynthèse, Charge Quantique: markers read by `paradox-boost` (sun, Electric Terrain, Énergie
 // Booster).
 const protosynthesis: AbilityHandler = { id: "protosynthesis" };
@@ -3379,26 +3267,10 @@ const beadsOfRuin: AbilityHandler = { id: "beads-of-ruin" };
 // Chaîne Toxique (toxic-chain): any hit badly poisons the target three times out of ten.
 const toxicChain: AbilityHandler = {
   id: "toxic-chain",
-  onAfterDamageDealt: (context) => {
-    const { target } = context;
-    if (
-      target.currentHp <= 0 ||
-      hasMajorStatus(target) ||
-      isImmuneToStatusByType(context.targetTypes, StatusType.BadlyPoisoned) ||
-      context.random() >= 0.3
-    ) {
-      return [];
-    }
-    target.statusEffects.push({ type: StatusType.BadlyPoisoned, remainingTurns: null });
-    return [
-      abilityEvent(context.self, "toxic-chain", [target.id]),
-      {
-        type: BattleEventType.StatusApplied,
-        targetId: target.id,
-        status: StatusType.BadlyPoisoned,
-      },
-    ];
-  },
+  onAfterDamageDealt: (context) =>
+    !shrugsOffPoisonousTouch(context) && context.random() < 0.3
+      ? giveStatus(context, "toxic-chain", StatusType.BadlyPoisoned)
+      : [],
 };
 
 // Sel Purificateur (purifying-salt): no major status, Ghost damage taken ×0.5.

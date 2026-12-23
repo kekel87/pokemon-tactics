@@ -91,7 +91,6 @@ export {
 } from "./battle/field-terrain-system";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
-export { isImmuneToStatusByType } from "./battle/handlers/handle-status";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
 export { applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
@@ -99,6 +98,8 @@ export { isHealBlocked } from "./battle/heal-block-system";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";
 export { isHeldItemLocked } from "./battle/held-item-lock";
 export { consumeHeldItem, recycleConsumedItem, stealHeldItem } from "./battle/held-item-transfer";
+export { hitsDefense } from "./battle/hits-defense";
+export { inflictAbilityStatus } from "./battle/inflict-ability-status";
 export { getEffectiveInitiative } from "./battle/initiative-calculator";
 export { metronomeDamageMultiplier, pendingMetronomeSteps } from "./battle/metronome-streak";
 export {
@@ -112,6 +113,7 @@ export { applyOpponentStatDrop } from "./battle/opponent-stat-drop";
 export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export { paysLifeOrb } from "./battle/pays-life-orb";
+export { isImmuneToPowderMove } from "./battle/powder-immunity";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
 export { restoreHp } from "./battle/restore-hp";

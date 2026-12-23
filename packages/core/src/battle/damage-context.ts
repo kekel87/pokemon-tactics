@@ -36,6 +36,7 @@ import { flowerGiftMultiplier } from "./flower-gift-system";
 import { friendGuardMultiplier } from "./friend-guard-system";
 import { grassPeltMultiplier } from "./grass-pelt";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
+import { hitsDefense } from "./hits-defense";
 import { paradoxBoostMultiplier } from "./paradox-boost";
 import { plusMultiplier } from "./plus-system";
 import { ruinMultiplier } from "./ruin-system";
@@ -270,8 +271,7 @@ export function resolveDamageContext(
     defenderTypes,
   );
 
-  const usesPhysicalDefense =
-    resolvedMove.category === Category.Physical || resolvedMove.hitsPhysicalDefense === true;
+  const usesPhysicalDefense = hitsDefense(resolvedMove);
   const brickBreak = computeBrickBreakInteraction(state, target, resolvedMove);
 
   return {

@@ -10,6 +10,7 @@ import type { BattleState } from "./battle-state";
 import type { LocalizedText } from "./localized-text";
 import type { MoveDefinition } from "./move-definition";
 import type { PokemonInstance } from "./pokemon-instance";
+import type { StatusRules } from "./status-rules";
 
 export interface DamageModifyContext {
   self: PokemonInstance;
@@ -48,6 +49,8 @@ export interface AfterDamageContext {
   contactNullified?: boolean;
   /** Garde Magik (magic-guard): the attacker takes no retaliation damage. */
   attackerIgnoresIndirectDamage: boolean;
+  /** How long a sleep lasts (Pose Spore). */
+  statusRules?: StatusRules;
 }
 
 export interface AfterDamageDealtContext {
@@ -59,6 +62,8 @@ export interface AfterDamageDealtContext {
   selfTypes: PokemonType[];
   targetTypes: PokemonType[];
   random: () => number;
+  abilityRegistry?: AbilityHandlerRegistry;
+  itemRegistry?: HeldItemHandlerRegistry;
 }
 
 export interface AfterStatusContext {
@@ -69,6 +74,7 @@ export interface AfterStatusContext {
   selfTypes: PokemonType[];
   sourceTypes: PokemonType[];
   random: () => number;
+  abilityRegistry?: AbilityHandlerRegistry;
 }
 
 export interface StatusBlockContext {
@@ -277,7 +283,7 @@ export interface AbilityHandler {
   convertsNormalMovesTo?: PokemonType;
   /** The holder's sound moves take this type, power unchanged (Hydrata-Son). Read like `convertsNormalMovesTo`. */
   convertsSoundMovesTo?: PokemonType;
-  /** The holder's moves never trigger the target's contact reactions (Longue Portée). Read by `handle-damage`. */
+  /** The holder's moves are no contact at all (Longue Portée). Read like `convertsNormalMovesTo`. */
   movesAvoidContact?: boolean;
   /** The holder's contact moves go through Abri and Détection (Poing Invisible). Read by `resolveEffectiveMove`. */
   contactBypassesProtect?: boolean;

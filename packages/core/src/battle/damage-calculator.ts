@@ -15,6 +15,7 @@ import { effectiveCombatStats } from "./effective-combat-stats";
 import { bypassesGhostImmunity } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
+import { hitsDefense } from "./hits-defense";
 import { getEffectiveStat } from "./stat-modifier";
 
 type TypeChart = Record<PokemonType, Record<PokemonType, number>>;
@@ -146,7 +147,7 @@ export function calculateDamageWithCrit(
   // Zone Étrange (wonder-room): a defender inside the zone swaps its Def ↔ Sp.Def bases. The stat
   // STAGE stays attached to its original slot (Gen 6+), so we flip which base the chosen stage reads
   // — i.e. flip the physical/special selection for the defensive stat only.
-  const usesPhysicalDefense = isPhysical || move.hitsPhysicalDefense === true;
+  const usesPhysicalDefense = hitsDefense(move);
   const readsPhysicalDefenseBase =
     fieldGlobal.defenderDefensesSwapped === true ? !usesPhysicalDefense : usesPhysicalDefense;
   const defenderStats = effectiveCombatStats(defender);

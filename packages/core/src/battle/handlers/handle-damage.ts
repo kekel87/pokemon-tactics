@@ -79,12 +79,10 @@ function getHitCount(
 }
 
 function isContactNullified(
-  context: Pick<EffectContext, "attacker" | "move" | "state" | "abilityRegistry" | "itemRegistry">,
+  context: Pick<EffectContext, "attacker" | "move" | "state" | "itemRegistry">,
 ): boolean {
   const item = effectiveHeldItem(context.state, context.attacker, context.itemRegistry);
   return (
-    // Longue Portée (long-reach): the holder strikes from afar, no contact reaction either.
-    context.abilityRegistry?.getForPokemon(context.attacker)?.movesAvoidContact === true ||
     item?.protectsFromContactEffects === true ||
     item?.nullifiesContactForMove?.(context.move) === true
   );
@@ -388,6 +386,11 @@ function dealSingleHit(
         attacker: context.attacker,
         attackerMove: context.move,
         attackerTypes: context.attackerTypes,
+        victimTypes: defenderTypes,
+        touches: isContact && !contactNullified,
+        state: context.state,
+        random: context.random,
+        abilityRegistry: context.abilityRegistry,
       })) {
         events.push(event);
       }
@@ -529,6 +532,7 @@ function dealSingleHit(
       random: context.random,
       contactNullified,
       attackerIgnoresIndirectDamage,
+      statusRules: context.statusRules,
     });
     events.push(...abilityEvents);
     // Joli Sourire, then Nœud Destin sending it back: each infatuated holder may use its Herbe Mentale.
@@ -560,6 +564,8 @@ function dealSingleHit(
       selfTypes: context.attackerTypes,
       targetTypes: defenderTypes,
       random: context.random,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
     });
     events.push(...abilityEvents);
   }
