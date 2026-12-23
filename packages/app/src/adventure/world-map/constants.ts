@@ -31,6 +31,7 @@ export const DEPTH_WORLD_MAP_TREES = 7;
 export const DEPTH_WORLD_MAP_DECOR = 8;
 /** Icônes des villes et des lieux, toujours visibles, par-dessus les tracés, les ronds et les arbres. */
 export const DEPTH_WORLD_MAP_SITES = 9;
+/** Repères au sol, puis les sauvages visibles sur leur étape, par-dessus les arbres et les icônes. */
 export const DEPTH_WORLD_MAP_MARKERS = 10;
 export const DEPTH_WORLD_MAP_GROUND_SHADOWS = 11;
 /** Brume des coutures : sous la teinte du jour, pour qu'elle s'assombrisse la nuit. */
@@ -196,6 +197,14 @@ export const WORLD_MAP_DIGLETT_TIMES = { dig: 0.7, show: 2.6, hide: 0.7 } as con
 export const WORLD_MAP_MAGIKARP_JUMP_SECONDS = 1.1;
 /** Décalage d'un Ronflex endormi depuis son étape, vers le passage qu'il ferme, en pixels de carte. */
 export const WORLD_MAP_SNORLAX_SHIFT = 16;
+/** Un sauvage visible commence à droite du centre de son étape, en pixels de sprite : Red tient à côté. */
+export const WORLD_MAP_SIGHTING_GAP = 8;
+/** Une icône plus proche que ça à droite de l'étape, en pixels de carte : le sauvage passe à gauche. */
+export const WORLD_MAP_SIGHTING_CLEARANCE = { x: 80, y: 30 } as const;
+/** Pixels CSS par pixel d'un sauvage visible, au moins (dès le zoom ×1) : l'espèce se reconnaît sans zoomer. */
+export const WORLD_MAP_SIGHTING_MIN_SCALE = 2;
+/** Au-delà de cette hauteur, en pixels de sprite, un sauvage visible est réduit (Onix). */
+export const WORLD_MAP_SIGHTING_MAX_HEIGHT = 36;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */
 export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
 /**

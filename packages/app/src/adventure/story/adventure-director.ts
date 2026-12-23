@@ -27,6 +27,7 @@ import {
   isTutorialTrainer,
   type OutcomeLine,
   trainerById,
+  type WildFoe,
 } from "../campaign/adventure-combat";
 import { createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
 import {
@@ -74,6 +75,7 @@ import {
   starterFlag,
   starterOf,
 } from "./storyline";
+import { wildSightingAt } from "./wild-sightings";
 
 /** Les jingles des jeux (paquet de sons, `scripts/build-audio.ts`). */
 const HEAL_JINGLE = "jingle:heal";
@@ -149,6 +151,19 @@ interface DirectorHost {
 }
 
 const pokemonName = (id: string): string => getPokemonName(id, getLanguage());
+
+/** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2, Rattata ». */
+function foesLabel(foes: readonly WildFoe[]): string {
+  const counts = new Map<string, number>();
+  for (const foe of foes) {
+    counts.set(foe.species, (counts.get(foe.species) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([species, count]) =>
+      count > 1 ? `${pokemonName(species)} ×${count}` : pokemonName(species),
+    )
+    .join(", ");
+}
 
 /**
  * Ce que le panneau de fin du combat a déjà montré (plan 258) : l'XP, les niveaux, les capacités
@@ -516,14 +531,12 @@ export class AdventureDirector {
           if (!canFight(save)) {
             return;
           }
-          const choice = await dialogue.choose(this.narration("wild.appears"), [
-            story("wild.fight"),
-            story("wild.flee"),
-          ]);
+          const choice = await dialogue.choose(
+            this.narration("wild.sighted", { pokemon: foesLabel(event.foes) }),
+            [story("wild.fight"), story("wild.pass")],
+          );
           if (choice === 0) {
-            this.host.fight({ kind: "wild", nodeId, foes: event.foes });
-          } else {
-            await dialogue.say(this.narration("wild.fled"));
+            this.host.fight({ kind: "wild", nodeId, foes: event.foes, sighted: true });
           }
           return;
         }
@@ -634,6 +647,16 @@ export class AdventureDirector {
       items.push({
         label: story("snorlax.action"),
         run: () => this.play({ kind: "snorlax", flag: snorlax }, node.id),
+      });
+    }
+    const sighted = wildSightingAt(save, node.id);
+    if (sighted !== null) {
+      items.push({
+        label: story("menu.fightWild", { pokemon: foesLabel(sighted) }),
+        run: () =>
+          void this.scene(() =>
+            this.fightIfAble({ kind: "wild", nodeId: node.id, foes: sighted, sighted: true }),
+          ),
       });
     }
     if (hasWildPokemon(node.id)) {
