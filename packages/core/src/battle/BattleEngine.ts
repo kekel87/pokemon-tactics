@@ -201,6 +201,7 @@ import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
 import { slipsThroughTrap } from "./pure-trap";
+import { isRepeatBlocked } from "./repeat-block";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
 import {
@@ -2362,6 +2363,7 @@ export class BattleEngine {
 
         if (
           isTormentBlocked(currentPokemon, moveId) ||
+          isRepeatBlocked(currentPokemon, move) ||
           !this.meetsUsageConditions(currentPokemon, move)
         ) {
           continue;
@@ -3108,7 +3110,11 @@ export class BattleEngine {
       return { success: false, events: [encoreBlockedEvent], error: ActionError.InvalidAction };
     }
 
-    if (isTormentBlocked(pokemon, moveId) || !this.meetsUsageConditions(pokemon, move)) {
+    if (
+      isTormentBlocked(pokemon, moveId) ||
+      isRepeatBlocked(pokemon, move) ||
+      !this.meetsUsageConditions(pokemon, move)
+    ) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 

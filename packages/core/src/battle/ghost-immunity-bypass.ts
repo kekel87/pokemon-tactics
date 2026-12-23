@@ -6,10 +6,12 @@ export function isIdentified(pokemon: PokemonInstance): boolean {
   return pokemon.volatileStatuses.some((volatile) => volatile.type === StatusType.Identified);
 }
 
-/** Normal and Fighting moves reach a Ghost: Querelleur (scrappy) on the attacker, or an identified target. */
+const GHOST_REACHING_ABILITIES: ReadonlySet<string> = new Set(["scrappy", "minds-eye"]);
+
+/** Normal and Fighting moves reach a Ghost: Querelleur or Œil Révélateur on the attacker, or an identified target. */
 export function bypassesGhostImmunity(
   attackerAbilityId: string | undefined,
   defender: PokemonInstance,
 ): boolean {
-  return attackerAbilityId === "scrappy" || isIdentified(defender);
+  return GHOST_REACHING_ABILITIES.has(attackerAbilityId ?? "") || isIdentified(defender);
 }
