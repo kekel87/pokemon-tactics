@@ -108,6 +108,7 @@ export function loadData(): GameData {
       ...(merged.ignoresDefensiveStages ? { ignoresDefensiveStages: true } : {}),
       ...(merged.targetsAlly ? { targetsAlly: true } : {}),
       ...(merged.targetsAllyOrSelf ? { targetsAllyOrSelf: true } : {}),
+      ...(merged.targetsFaintedAlly ? { targetsFaintedAlly: true } : {}),
       ...(merged.dynamicPower ? { dynamicPower: merged.dynamicPower } : {}),
       ...(merged.ignoresBurnAttackDrop ? { ignoresBurnAttackDrop: true } : {}),
       ...(merged.attackStatSource ? { attackStatSource: merged.attackStatSource } : {}),

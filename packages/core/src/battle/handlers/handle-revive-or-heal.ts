@@ -1,17 +1,22 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
+import { StatName } from "../../enums/stat-name";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { EffectContext } from "../effect-handler-registry";
+import { faintedAllyAt } from "../fainted-ally-at";
 
 /**
- * Vœu Soin (healing-wish), reinvented as « Second Souffle » for the grid (no switch-in to heal). The
+ * Vœu Soin (healing-wish), reinvented for the grid (no switch-in to heal). The
  * caster sacrifices itself (self-KO handled engine-side via `selfKo`) and, in exchange, acts on the
  * occupant of the targeted tile:
  *  - a KO'd occupant is REVIVED to `revivePercent` of its max HP (50%), status cleared;
  *  - a living occupant is HEALED to `healPercent` of its max HP (100%), status cleared;
  *  - an empty tile / no occupant → the move whiffs (the caster still faints).
+ *
+ * Second Souffle (revival-blessing) shares the raising, for a fainted ally only, once per battle and at
+ * no cost to its user.
  *
  * Any occupant is a valid target — ally or enemy, alive or KO (the player's choice, even a poor one).
  * A living occupant is preferred over a buried KO'd one (a corpse whose tile was re-taken cannot be
@@ -26,7 +31,9 @@ export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
   );
   // A living occupant wins over a buried KO'd one sharing the tile.
   const target: PokemonInstance | undefined =
-    occupants.find((pokemon) => pokemon.currentHp > 0) ?? occupants[0];
+    context.move.targetsFaintedAlly === true
+      ? faintedAllyAt(context.state, context.attacker, context.targetPosition)
+      : (occupants.find((pokemon) => pokemon.currentHp > 0) ?? occupants[0]);
 
   if (!target) {
     return [{ type: BattleEventType.ReviveOrHealFailed, casterId: context.attacker.id }];
@@ -62,6 +69,14 @@ export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
   target.statusEffects = [];
   target.volatileStatuses = [];
   target.toxicCounter = 0;
+  if (revived) {
+    for (const stat of Object.values(StatName)) {
+      target.statStages[stat] = 0;
+    }
+  }
+  if (context.move.targetsFaintedAlly === true) {
+    context.attacker.hasRevivedAlly = true;
+  }
 
   return [
     {
