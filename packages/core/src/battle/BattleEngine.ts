@@ -24,7 +24,7 @@ import { isTerrainPassable, TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import { aimsToward } from "../grid/aims-toward";
 import { Grid } from "../grid/Grid";
-import { resolveTargeting } from "../grid/targeting";
+import { resolveBlastEpicenter, resolveTargeting } from "../grid/targeting";
 import { isValidHitAndRunRetreat } from "../grid/validate-hit-and-run-retreat";
 import type { AuraCheckContext } from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
@@ -563,12 +563,8 @@ export class BattleEngine {
           this.airborneAt(attacker, originPosition),
         )
       : 1.0;
-    const attackOrigin = getAttackOrigin(
-      attacker,
-      move,
-      targetPosition ?? defender.position,
-      defender,
-    );
+    const impact = this.impactOf(attacker, move, targetPosition ?? defender.position);
+    const attackOrigin = getAttackOrigin(attacker, move, impact, defender);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => ({
@@ -1311,6 +1307,13 @@ export class BattleEngine {
     );
   }
 
+  /** Where a move really lands: a wall in the way sets a blast off in front of it. */
+  private impactOf(attacker: PokemonInstance, move: MoveDefinition, aim: Position): Position {
+    return move.targeting.kind === TargetingKind.Blast
+      ? resolveBlastEpicenter(attacker.position, aim, this.grid, move)
+      : aim;
+  }
+
   /** Abri and the like, or an ally's Garde Large, between this attack and its target. */
   private isStoppedByDefense(
     attacker: PokemonInstance,
@@ -1319,9 +1322,10 @@ export class BattleEngine {
     aim: Position,
   ): boolean {
     const allies = this.state.pokemon.values();
+    const impact = this.impactOf(attacker, move, aim);
     const defense =
-      checkWideGuardCover(attacker, target, move, aim, allies, this.grid) ??
-      checkDefense(attacker, target, move, 0, aim);
+      checkWideGuardCover(attacker, target, move, impact, allies, this.grid) ??
+      checkDefense(attacker, target, move, 0, impact);
     // Prévention s'use au premier coup : les suivants passent.
     const isWornOut = surelyHitsTwice(move) && !this.isLoneBeatUp(attacker, move);
     return defense.blocked && !(defense.consumeDefense && isWornOut);
@@ -3101,6 +3105,7 @@ export class BattleEngine {
         )
       : 1.0;
 
+    const impact = this.impactOf(pokemon, effectiveMove, targetPosition);
     const facingModifierMap = new Map<string, number>();
     const heightModifierMap = new Map<string, number>();
     for (const target of targets) {
@@ -3112,7 +3117,7 @@ export class BattleEngine {
           effectiveMove.ignoresHeight ?? false,
         ),
       );
-      const attackOrigin = getAttackOrigin(pokemon, effectiveMove, targetPosition, target);
+      const attackOrigin = getAttackOrigin(pokemon, effectiveMove, impact, target);
       const modifier = this.exposureModifier(effectiveMove, attackOrigin, target);
       facingModifierMap.set(target.id, modifier);
     }
@@ -3134,7 +3139,7 @@ export class BattleEngine {
             attackerTypes,
             targetTypesMap,
             moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
-            targetPosition,
+            targetPosition: impact,
             random: this.random,
             heightModifierMap,
             terrainModifier: terrainMod,
@@ -3186,6 +3191,7 @@ export class BattleEngine {
         }
       }
     }
+    this.applyLandingHazards(effectEvents, events);
     if (this.battleOver && !this.selfKoPending) {
       return { success: true, events };
     }
@@ -3892,6 +3898,26 @@ export class BattleEngine {
    * (Pics Toxik) is idempotent. Team-agnostic — any mon entering a trapped tile is affected. KO
    * mid-path stops the traversal (mirror of the Magma loop).
    */
+  /** A mon pushed, slid or sent away sets off the traps of the tile it lands on, not of its way. */
+  private applyLandingHazards(effectEvents: readonly BattleEvent[], events: BattleEvent[]): void {
+    const landed = new Set<string>();
+    for (const event of effectEvents) {
+      if (
+        event.type === BattleEventType.KnockbackApplied ||
+        event.type === BattleEventType.IceSlideApplied ||
+        event.type === BattleEventType.Teleported
+      ) {
+        landed.add(event.pokemonId);
+      }
+    }
+    for (const id of landed) {
+      const pokemon = this.state.pokemon.get(id);
+      if (pokemon && !this.battleOver) {
+        this.applyEntryHazardsOnPath(pokemon, [{ ...pokemon.position }], events);
+      }
+    }
+  }
+
   private applyEntryHazardsOnPath(
     pokemon: PokemonInstance,
     path: Position[],

@@ -80,24 +80,47 @@ function anomalies(
   return found;
 }
 
-/** What a player sees of a mon: any change must come with an event that names it. */
-const visibleState = (state: BattleState): Map<string, string> =>
+/** The events that may tell a change of stages, item, status or HP. */
+const STAGE_EVENTS = /stat_|baton_passed|transformed|entry_hazard|swapped/;
+const ITEM_EVENTS = /item|berry/;
+const STATUS_EVENTS = /status_|beak_blast|entry_hazard|revived|move_cancelled/;
+const HP_EVENTS =
+  /damage|dealt|hp_restored|wish_healed|revived|_ko|substitute_posted|cursed|belly_drum|pain_split|endeavor|super_fang|collision|entry_hazard|future_sight|final_gambit|destiny_bond|one_hit/;
+
+type Seen = Record<"hp" | "stages" | "statuses" | "item", string>;
+
+const visibleState = (state: BattleState): Map<string, Seen> =>
   new Map(
     [...state.pokemon.values()].map((mon) => [
       mon.id,
-      JSON.stringify([mon.currentHp, mon.statStages, mon.statusEffects, mon.heldItemId]),
+      {
+        hp: String(mon.currentHp),
+        stages: JSON.stringify(mon.statStages),
+        statuses: JSON.stringify(mon.statusEffects.map((status) => status.type)),
+        item: String(mon.heldItemId),
+      },
     ]),
   );
 
+/** What changed on a mon without any event of the right kind that names it. */
 function silentChanges(
-  before: ReadonlyMap<string, string>,
+  before: ReadonlyMap<string, Seen>,
   state: BattleState,
   events: readonly BattleEvent[],
 ): string[] {
-  const said = JSON.stringify(events);
-  return [...visibleState(state)]
-    .filter(([id, now]) => now !== before.get(id) && !said.includes(`"${id}"`))
-    .map(([id, now]) => `${id} changed without a word: ${before.get(id)} to ${now}`);
+  const kinds = { hp: HP_EVENTS, stages: STAGE_EVENTS, statuses: STATUS_EVENTS, item: ITEM_EVENTS };
+  return [...visibleState(state)].flatMap(([id, now]) => {
+    const said = events
+      .filter((event) => JSON.stringify(event).includes(`"${id}"`))
+      .map((event) => event.type);
+    return (["hp", "stages", "statuses", "item"] as const)
+      .filter((key) => {
+        const isFainted = state.pokemon.get(id)?.currentHp === 0 && key !== "hp";
+        const hasChanged = now[key] !== before.get(id)?.[key];
+        return hasChanged && !isFainted && !said.some((type) => kinds[key].test(type));
+      })
+      .map((key) => `${id}: ${key} ${before.get(id)?.[key]} to ${now[key]}, told ${said}`);
+  });
 }
 
 describe("random battles", () => {
