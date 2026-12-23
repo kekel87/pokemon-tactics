@@ -1,9 +1,4 @@
-import {
-  ADVENTURE_ITEMS,
-  AdventureItemEffectKind,
-  AdventureItemId,
-  type AdventureItemId as ItemId,
-} from "@pokemon-tactic/core";
+import { ADVENTURE_ITEMS, AdventureItemEffectKind, AdventureItemId } from "@pokemon-tactic/core";
 import { KANTO_ENCOUNTERS, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
 import {
   ADVENTURE_TEAM_SIZE,
@@ -82,10 +77,10 @@ export function wantsSpecies(save: AdventureSave, species: string): boolean {
 }
 
 function bestAffordable(
-  stock: readonly ItemId[],
+  stock: readonly AdventureItemId[],
   money: number,
   kind: AdventureItemEffectKind,
-): ItemId | null {
+): AdventureItemId | null {
   return (
     stock
       .filter(
@@ -101,15 +96,20 @@ function countOf(save: AdventureSave, kind: AdventureItemEffectKind): number {
     .reduce((sum, id) => sum + (save.bag[id] ?? 0), 0);
 }
 
+/** Une ball à lancer sur un sauvage ordinaire : la Master Ball attend un légendaire. */
+export function hasSpareBall(save: AdventureSave): boolean {
+  return countOf(save, AdventureItemEffectKind.Ball) > (save.bag[AdventureItemId.MasterBall] ?? 0);
+}
+
 /**
  * Le prochain achat, ou `null` : des balls tant que l'équipe n'est pas complète, puis des soins, au
  * plus un dixième de la bourse par objet ; enfin l'objet d'évolution dont l'équipe a l'usage.
  */
 export function nextPurchase(
   save: AdventureSave,
-  stock: readonly ItemId[],
-  evolvesWith: (itemId: ItemId) => boolean,
-): ItemId | null {
+  stock: readonly AdventureItemId[],
+  evolvesWith: (itemId: AdventureItemId) => boolean,
+): AdventureItemId | null {
   const { Ball, Heal } = AdventureItemEffectKind;
   if (save.team.length < ADVENTURE_TEAM_SIZE && countOf(save, Ball) < WANTED_BALLS) {
     const ball = bestAffordable(stock, Math.max(200, save.money / 10), Ball);

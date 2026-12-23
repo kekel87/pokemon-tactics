@@ -8,7 +8,10 @@ import {
   Flag,
   GIFTS,
   giftFlag,
+  isOwnRival,
   KeyItem,
+  LEGENDS,
+  legendFlag,
   type QuestGoal,
   STORY_SITES,
   siteCleared,
@@ -35,7 +38,9 @@ export interface RunReport {
   readonly starter: string;
   readonly seed: number;
   readonly stages: StageRecord[];
-  /** Pourquoi la partie s'arrête avant la fin ; `null` : Mewtwo rencontré. */
+  /** La trame est finie : Mewtwo rencontré. */
+  finished: boolean;
+  /** Pourquoi la partie s'arrête avant d'avoir tout ramassé, ou `null`. */
   stop: string | null;
   /** Constat → nombre de fois. */
   readonly findings: Map<string, number>;
@@ -80,11 +85,7 @@ export function goalLabel(goal: QuestGoal): string {
 }
 
 /** Récompenses, objets, dons, légendaires et dresseurs que la partie n'a jamais croisés. */
-export function neverGiven(
-  save: AdventureSave,
-  offered: ReadonlySet<string>,
-  legends: readonly string[],
-): string[] {
+export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): string[] {
   const missing: string[] = [];
   for (const [leader, badge] of Object.entries(BADGE_OF_LEADER)) {
     if (!save.badges.includes(badge)) {
@@ -111,16 +112,19 @@ export function neverGiven(
       missing.push(`don « ${gift.id} » (${gift.nodeId})`);
     }
   }
-  missing.push(...legends.map((species) => `rencontre de ${getPokemonName(species, "fr")}`));
+  for (const { species } of LEGENDS) {
+    if (!hasFlag(save, legendFlag(species))) {
+      missing.push(`rencontre de ${getPokemonName(species, "fr")}`);
+    }
+  }
   const standing = KANTO_TRAINERS.filter(
     (trainer) =>
-      trainer.kind !== "rival" &&
-      trainer.kind !== "champion" &&
-      !save.defeatedTrainers.includes(trainer.id),
+      !save.defeatedTrainers.includes(trainer.id) &&
+      ((trainer.kind !== "rival" && trainer.kind !== "champion") || isOwnRival(save, trainer)),
   );
   if (standing.length > 0) {
-    const where = [...new Set(standing.map((trainer) => trainer.site ?? trainer.nodeId))];
-    missing.push(`${standing.length} dresseurs jamais battus (${where.join(", ")})`);
+    const who = standing.map((trainer) => `${trainer.name}, ${trainer.site ?? trainer.nodeId}`);
+    missing.push(`${standing.length} dresseur(s) jamais battu(s) (${who.join(" ; ")})`);
   }
   return missing;
 }
@@ -130,11 +134,11 @@ const pad = (value: string | number, width: number): string => String(value).pad
 export function formatRun(run: RunReport): string {
   const lines = [
     `=== ${getPokemonName(run.starter, "fr")}, graine ${run.seed} : ${
-      run.stop === null ? "Kanto terminé" : "ARRÊTÉ"
+      run.finished ? "Kanto terminé" : "ARRÊTÉ"
     }, ${run.battles} combats ===`,
   ];
   if (run.stop !== null) {
-    lines.push(`Arrêt : ${run.stop}`);
+    lines.push(`Arrêt${run.finished ? " après Mewtwo" : ""} : ${run.stop}`);
   }
   lines.push(
     `${"Étape".padEnd(20)} dress. sauv. entr. capt. défaites niveaux       argent  tours max`,

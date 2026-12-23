@@ -3,7 +3,9 @@ import {
   ActionKind,
   ADVENTURE_ITEMS,
   AdventureItemEffectKind,
+  AdventureItemId,
   BALL_RANGE,
+  BattleEventType,
   type BattleState,
   ballCaptureChance,
   countsForSide,
@@ -42,6 +44,8 @@ export interface RobotBattle {
   readonly turns: number;
   /** Arrêté par la borne de tours, ou par un tour où plus rien ne se joue. */
   readonly stalled: boolean;
+  /** Le moteur a annoncé la fin : sans elle, l'écran de combat attendrait toujours. */
+  readonly ended: boolean;
   /** Actions que le moteur a refusées à l'IA. */
   readonly refused: readonly string[];
 }
@@ -81,6 +85,10 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
   battle.engine.consumeStartupEvents();
 
   const refused = watchRefusals(battle);
+  let ended = false;
+  battle.engine.on(BattleEventType.BattleEnded, () => {
+    ended = true;
+  });
   const player = new RobotSide(battle, options, createPrng(seed + 1));
   const foe = new AiTeamController(
     battle.engine,
@@ -100,7 +108,7 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
     idleTurns = played || state.activePokemonId !== active ? 0 : idleTurns + 1;
     turns++;
   }
-  return { state, context, turns, stalled: bothStanding(state), refused };
+  return { state, context, turns, stalled: bothStanding(state), ended, refused };
 }
 
 function bothStanding(state: BattleState): boolean {
@@ -182,13 +190,13 @@ class RobotSide {
     const owned = Object.keys(bag)
       .filter(isAdventureItemId)
       .filter((id) => (bag[id] ?? 0) > 0 && ADVENTURE_ITEMS[id].effect.kind === kind);
-    const masterBall = owned.find((id) => id === "master-ball");
+    const masterBall = owned.find((id) => id === AdventureItemId.MasterBall);
     if (masterBall !== undefined && unique) {
       return masterBall;
     }
     return (
       owned
-        .filter((id) => id !== "master-ball")
+        .filter((id) => id !== AdventureItemId.MasterBall)
         .sort((a, b) => ADVENTURE_ITEMS[b].price - ADVENTURE_ITEMS[a].price)[0] ?? null
     );
   }

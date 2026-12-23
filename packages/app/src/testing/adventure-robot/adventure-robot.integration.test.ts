@@ -1,8 +1,10 @@
-import { createPrng } from "@pokemon-tactic/core";
+import { BattleEngine, BattleEventType, createPrng } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, expect, it, vi } from "vitest";
+import { AdventureDirector } from "../../adventure/story/adventure-director";
+import { story } from "../../adventure/story/story-text";
 import { createLocalStorageStub } from "../local-storage-stub";
-import { AdventureRobot } from "./adventure-robot";
+import { AdventureRobot, type RobotOptions } from "./adventure-robot";
 import { formatRun } from "./robot-report";
 import { fetchPublicFile } from "./run-adventure-robot";
 
@@ -11,24 +13,67 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function playFirstBattle(seed: number): Promise<string> {
+async function play(options: Partial<RobotOptions> = {}, random = createPrng(1)): Promise<string> {
   vi.stubGlobal("localStorage", createLocalStorageStub().storage);
   vi.stubGlobal("fetch", fetchPublicFile);
-  vi.spyOn(Math, "random").mockImplementation(createPrng(seed));
+  vi.spyOn(Math, "random").mockImplementation(random);
   const robot = new AdventureRobot(await loadKantoWorldMap(), {
     starter: "squirtle",
-    seed,
+    seed: 1,
     maxBattles: 1,
     log: () => undefined,
+    ...options,
   });
   return formatRun(await robot.play());
 }
 
 it("plays the first battle and the parcel errand, the same way for the same seed", async () => {
-  const report = await playFirstBattle(1);
+  const report = await play();
 
   expect(report).toContain("Arrêt : limite de 1 combats atteinte");
   expect(report).toContain("Badge Roche");
   expect(report).toContain("Constats : aucun");
-  expect(await playFirstBattle(1)).toBe(report);
+  expect(await play()).toBe(report);
+});
+
+it("stops the run and reports the error when a scene throws", async () => {
+  const report = await play({}, () => {
+    throw new Error("broken scene");
+  });
+
+  expect(report).toContain("Arrêt : erreur : Error: broken scene");
+});
+
+it("stops when training never leads to a battle", async () => {
+  const actionsAt = AdventureDirector.prototype.actionsAt;
+  vi.spyOn(AdventureDirector.prototype, "actionsAt").mockImplementation(function (
+    this: AdventureDirector,
+    ...args
+  ) {
+    return actionsAt
+      .apply(this, args)
+      .map((action) =>
+        action.label === story("menu.search") ? { ...action, run: () => undefined } : action,
+      );
+  });
+
+  // Cette partie perd son premier combat, donc s'entraîne aussitôt.
+  const report = await play({ starter: "bulbasaur", seed: 2, maxBattles: 20 }, createPrng(2));
+
+  expect(report).toContain("n'avance plus");
+});
+
+it("reports a battle that never announces its end", async () => {
+  const on = BattleEngine.prototype.on;
+  vi.spyOn(BattleEngine.prototype, "on").mockImplementation(function (
+    this: BattleEngine,
+    type,
+    handler,
+  ) {
+    if (type !== BattleEventType.BattleEnded) {
+      on.call(this, type, handler);
+    }
+  });
+
+  expect(await play()).toContain("combat fini sans BattleEnded");
 });

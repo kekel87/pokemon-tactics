@@ -66,6 +66,6 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       }
     }
   }
-  const finished = runs.filter((run) => run.stop === null).length;
+  const finished = runs.filter((run) => run.finished).length;
   print(`${finished} partie(s) sur ${runs.length} jusqu'à Mewtwo.`);
 }

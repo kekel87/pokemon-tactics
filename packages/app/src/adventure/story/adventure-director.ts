@@ -195,7 +195,7 @@ export class AdventureDirector {
   }
 
   /** Joue une scène ; une seule à la fois, la suivante est ignorée. */
-  private async scene(play: () => Promise<void>): Promise<void> {
+  protected async scene(play: () => Promise<void>): Promise<void> {
     if (this.running) {
       return;
     }

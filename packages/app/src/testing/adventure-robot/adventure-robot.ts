@@ -12,6 +12,7 @@ import {
 } from "@pokemon-tactic/core";
 import { adventureSpecies, getPokemonName, itemEvolutionOf } from "@pokemon-tactic/data";
 import {
+  type AdventureBattleOutcome,
   type AdventureEncounter,
   readAdventureOutcome,
   trainerById,
@@ -52,8 +53,9 @@ import {
 } from "../../adventure/story/storyline";
 import type { WorldMapActionItem } from "../../adventure/world-map/world-map-action-menu";
 import { WorldMapTraveller } from "../../adventure/world-map/world-map-traveller";
-import { playRobotBattle } from "./robot-battle";
+import { playRobotBattle, type RobotBattle } from "./robot-battle";
 import {
+  hasSpareBall,
   isFit,
   moveToForget,
   nextPurchase,
@@ -72,12 +74,14 @@ export interface RobotOptions {
   readonly log: (line: string) => void;
 }
 
-/** Défaites de suite contre le même adversaire avant de déclarer la partie bloquée. */
+/** Défaites contre le même adversaire avant de déclarer la partie bloquée. */
 const MAX_LOSSES_PER_FOE = 12;
 /** Niveaux gagnés à l'entraînement après une défaite. */
 const LEVELS_PER_LOSS = 2;
-/** Passages au même point de la trame sans que rien ne change. */
-const MAX_IDLE_STEPS = 4;
+/** Pas de suite sans combat ni rien de neuf dans la partie, trajets non compris. */
+const MAX_IDLE_STEPS = 20;
+/** Passages au même lieu, une fois la trame finie, avant de le laisser. */
+const MAX_VISITS = 4;
 /** Tours de boucle d'événements laissés à une scène pour finir. */
 const MAX_SCENE_TICKS = 5000;
 /** Recherches de renforts par étape : l'équipe se remplit sans y passer la partie. */
@@ -88,6 +92,19 @@ const ONE_HOP_SECONDS = 1e6;
 /** La partie ne peut plus avancer : le motif va au rapport. */
 class RobotStop extends Error {}
 
+/** Le jeu lance ses scènes sans les attendre : leur erreur est gardée pour le joueur simulé. */
+class WatchedDirector extends AdventureDirector {
+  failure: { readonly error: unknown } | null = null;
+
+  protected override async scene(play: () => Promise<void>): Promise<void> {
+    try {
+      await super.scene(play);
+    } catch (error) {
+      this.failure ??= { error };
+    }
+  }
+}
+
 /**
  * Le joueur simulé de l'Aventure (plan 315). Il ne touche la partie que par ce que l'écran de carte
  * appelle : le directeur, ses actions de lieu, les trajets et leurs verrous, l'après-combat. Il ne
@@ -95,7 +112,7 @@ class RobotStop extends Error {}
  */
 export class AdventureRobot {
   private readonly graph: WorldMapGraph;
-  private readonly director: AdventureDirector;
+  private readonly director: WatchedDirector;
   private readonly report: RunReport;
   private readonly random: () => number;
   /** Objets vus en boutique ou au fond du sac. */
@@ -107,7 +124,6 @@ export class AdventureRobot {
   private lastLines: string[] = [];
   private stageKey = "";
   private targetLevel = 0;
-  private idleSteps = 0;
   private recruitSearches = 0;
   private training = false;
 
@@ -120,13 +136,14 @@ export class AdventureRobot {
       starter: options.starter,
       seed: options.seed,
       stages: [newStage("Labo")],
+      finished: false,
       stop: null,
       findings: new Map(),
       missing: [],
       team: "",
       battles: 0,
     };
-    this.director = new AdventureDirector({
+    this.director = new WatchedDirector({
       dialogue: this.dialogue,
       evolve: async () => () => undefined,
       alert: async () => undefined,
@@ -148,9 +165,8 @@ export class AdventureRobot {
       if (!hasFlag(requireAdventure(), Flag.IntroDone)) {
         throw new RobotStop("l'introduction ne se termine pas");
       }
-      while (await this.step()) {
-        this.reload();
-      }
+      await this.repeat(() => this.step());
+      this.report.finished = true;
       await this.sweep();
     } catch (error) {
       this.report.stop =
@@ -162,15 +178,33 @@ export class AdventureRobot {
     return this.report;
   }
 
+  /** Enchaîne les pas jusqu'au dernier ; s'arrête si plus rien ne bouge, où que Red se promène. */
+  private async repeat(step: () => Promise<boolean>): Promise<void> {
+    const progress = () =>
+      `${this.report.battles} ${JSON.stringify({ ...requireAdventure(), position: "" })}`;
+    let before = progress();
+    let idleSteps = 0;
+    while (await step()) {
+      this.reload();
+      const after = progress();
+      idleSteps = after === before ? idleSteps + 1 : 0;
+      before = after;
+      if (idleSteps >= MAX_IDLE_STEPS) {
+        throw new RobotStop(
+          `« ${this.stage.label} » n'avance plus à ${requireAdventure().position} ; dernier texte : ${this.lastLines.join(" / ")}`,
+        );
+      }
+    }
+  }
+
   private closeReport(): void {
     const save = requireAdventure();
     this.closeStage(save);
     this.report.team = save.team
       .map((pokemon) => `${getPokemonName(pokemon.species, "fr")} ${pokemon.level}`)
       .join(", ");
-    if (this.report.stop === null) {
-      const legends = this.map.nodes.flatMap((node) => legendAt(save, node.id)?.species ?? []);
-      this.report.missing = neverGiven(save, this.offered, legends);
+    if (this.report.finished) {
+      this.report.missing = neverGiven(save, this.offered);
       const locked = lockedNodes(save, this.map.edges);
       if (locked.size > 0) {
         this.note(`lieux encore fermés à la fin : ${[...locked].join(", ")}`);
@@ -203,7 +237,8 @@ export class AdventureRobot {
       return false;
     }
     this.followStage(save, target);
-    if (!isFit(save) && (await this.heal())) {
+    if (!isFit(save)) {
+      await this.heal();
       return true;
     }
     await this.useTown();
@@ -231,28 +266,15 @@ export class AdventureRobot {
     this.closeStage(save);
     this.report.stages.push(newStage(goalLabel(goal)));
     this.stageKey = key;
-    this.idleSteps = 0;
     this.recruitSearches = 0;
   }
 
   /** Va au lieu de la prochaine étape et fait l'action marquée d'un « ! ». */
   private async advance(target: string): Promise<void> {
-    const before = JSON.stringify(requireAdventure());
-    const battles = this.report.battles;
     if (requireAdventure().position === target) {
       await this.playQuest(target);
     } else {
       await this.travel(target);
-    }
-    if (JSON.stringify(requireAdventure()) !== before || this.report.battles > battles) {
-      this.idleSteps = 0;
-      return;
-    }
-    this.idleSteps++;
-    if (this.idleSteps >= MAX_IDLE_STEPS) {
-      throw new RobotStop(
-        `« ${this.stage.label} » n'avance plus à ${requireAdventure().position} ; dernier texte : ${this.lastLines.join(" / ")}`,
-      );
     }
   }
 
@@ -297,11 +319,15 @@ export class AdventureRobot {
   /** Attend la fin de la scène, et joue les combats qu'elle lance. */
   private async settle(): Promise<void> {
     for (;;) {
-      for (let tick = 0; this.director.busy; tick++) {
-        if (tick >= MAX_SCENE_TICKS) {
+      let ticks = 0;
+      do {
+        if (ticks++ >= MAX_SCENE_TICKS) {
           throw new RobotStop(`une scène ne finit pas ; dernier texte : ${this.lastLines.at(-1)}`);
         }
         await new Promise((resolve) => setImmediate(resolve));
+      } while (this.director.busy);
+      if (this.director.failure !== null) {
+        throw this.director.failure.error;
       }
       const encounter = this.pendingFight;
       if (encounter === null) {
@@ -338,13 +364,16 @@ export class AdventureRobot {
       this.note(`combat sans fin contre ${foe} (${battle.turns} tours), quitté`);
       this.options.log(`    sans fin contre ${foe} : ${standingUnits(battle.state)}`);
     }
+    if (!battle.stalled && !battle.ended) {
+      this.note(`combat fini sans BattleEnded contre ${foe}`);
+    }
     const outcome = readAdventureOutcome(battle.state, battle.context);
     const afterBattle = new AfterBattle({
       dialogue: this.dialogue,
       readOutcome: () => outcome,
       leave: (result) => this.director.playReturn(result),
     });
-    this.countBattle(encounter, foe, outcome.won, outcome.captured.length, battle.turns);
+    this.countBattle(encounter, foe, battle, outcome);
     if (!battle.stalled) {
       await afterBattle.end(() => undefined);
     }
@@ -355,9 +384,8 @@ export class AdventureRobot {
   private countBattle(
     encounter: AdventureEncounter,
     foe: string,
-    won: boolean,
-    captured: number,
-    turns: number,
+    battle: RobotBattle,
+    outcome: AdventureBattleOutcome,
   ): void {
     const stage = this.stage;
     if (encounter.kind === "trainer") {
@@ -367,9 +395,9 @@ export class AdventureRobot {
     } else {
       stage.wildBattles++;
     }
-    stage.captures += captured;
-    stage.longestBattle = Math.max(stage.longestBattle, turns);
-    if (won) {
+    stage.captures += outcome.captured.length;
+    stage.longestBattle = Math.max(stage.longestBattle, battle.turns);
+    if (outcome.won || outcome.fled) {
       return;
     }
     stage.losses[foe] = (stage.losses[foe] ?? 0) + 1;
@@ -447,7 +475,7 @@ export class AdventureRobot {
       this.note(
         `trajet direct arrêté par un verrou alors qu'un détour est ouvert : ${save.position} → ${target} (${lock})`,
       );
-      path = this.openPath(save, target) ?? [];
+      path = this.openPaths(save).get(target) ?? [];
     }
     const first = path[0];
     if (first === undefined) {
@@ -496,11 +524,7 @@ export class AdventureRobot {
     }
   }
 
-  /** Le plus court chemin, en nombre d'étapes, qui ne passe aucun verrou. */
-  private openPath(save: AdventureSave, target: string): WorldMapStep[] | null {
-    return this.openPaths(save).get(target) ?? null;
-  }
-
+  /** Chaque lieu atteint sans passer un verrou, par son plus court chemin en nombre d'étapes. */
   private openPaths(save: AdventureSave): Map<string, WorldMapStep[]> {
     const paths = new Map<string, WorldMapStep[]>([[save.position, []]]);
     const queue = [save.position];
@@ -517,8 +541,8 @@ export class AdventureRobot {
 
   // --- Se préparer ---
 
-  /** Au Centre le plus proche ; faux si l'équipe y est déjà et n'a plus rien à soigner. */
-  private async heal(): Promise<boolean> {
+  /** Va à la ville la plus proche, ou s'y soigne si Red y est déjà. */
+  private async heal(): Promise<void> {
     const save = requireAdventure();
     const here = this.graph.node(save.position);
     if (here.kind !== WorldMapNodeKind.Town) {
@@ -529,13 +553,12 @@ export class AdventureRobot {
         throw new RobotStop(`aucune ville à portée depuis ${save.position}`);
       }
       await this.travel(town);
-      return true;
+      return;
     }
     const healed = (await this.act("menu.center")) || (await this.act("menu.home"));
     if (!healed || !isFit(requireAdventure())) {
       throw new RobotStop(`l'équipe ne se soigne pas à ${here.id}`);
     }
-    return true;
   }
 
   /** Une ville : soins, achats, objets d'évolution, dons, et les plus forts en tête d'équipe. */
@@ -591,7 +614,10 @@ export class AdventureRobot {
       if (pokemon !== undefined) {
         const before = pokemon.species;
         await this.perform(() => this.director.useEvolutionItem(pokemon.uid, item));
-        if (requireAdventure().team.some((e) => e.uid === pokemon.uid && e.species === before)) {
+        const unchanged = requireAdventure().team.some(
+          ({ uid, species }) => uid === pokemon.uid && species === before,
+        );
+        if (unchanged) {
           this.note(`évolution sans effet : ${item} sur ${before}`);
           return;
         }
@@ -619,8 +645,11 @@ export class AdventureRobot {
       return;
     }
     this.training = true;
-    await this.act("menu.search");
+    const searched = await this.act("menu.search");
     this.training = false;
+    if (!searched) {
+      throw new RobotStop(`aucun sauvage à chercher à ${node}`);
+    }
   }
 
   /** Cherche un renfort là où il se trouve, quelques fois par étape. */
@@ -628,7 +657,7 @@ export class AdventureRobot {
     const save = requireAdventure();
     if (
       !wantsRecruit(save) ||
-      (save.bag["poke-ball"] ?? 0) + (save.bag["great-ball"] ?? 0) === 0 ||
+      !hasSpareBall(save) ||
       this.recruitSearches >= MAX_RECRUIT_SEARCHES ||
       !hasWildPokemon(save.position)
     ) {
@@ -646,34 +675,33 @@ export class AdventureRobot {
     this.report.stages.push(newStage("Après la trame"));
     this.targetLevel = 0;
     const visits = new Map<string, number>();
-    for (;;) {
-      this.reload();
+    await this.repeat(async () => {
       const save = requireAdventure();
       if (!isFit(save)) {
         await this.heal();
-        continue;
+        return true;
       }
       await this.useTown();
       if (teamLevel(save.team) < this.targetLevel) {
         await this.train();
-        continue;
+        return true;
       }
       this.targetLevel = 0;
       const place = [...this.openPaths(save)]
         .filter(
           ([node]) =>
-            (visits.get(node) ?? 0) < MAX_IDLE_STEPS &&
+            (visits.get(node) ?? 0) < MAX_VISITS &&
             (pendingTrainers(save, node).length > 0 ||
               giftsAt(save, node).length > 0 ||
               legendAt(save, node) !== null),
         )
         .sort(([, a], [, b]) => a.length - b.length)[0]?.[0];
       if (place === undefined) {
-        return;
+        return false;
       }
       if (save.position !== place) {
         await this.travel(place);
-        continue;
+        return true;
       }
       visits.set(place, (visits.get(place) ?? 0) + 1);
       const [trainer] = pendingTrainers(save, place);
@@ -683,7 +711,8 @@ export class AdventureRobot {
       } else if (legend !== null) {
         await this.act("legend.action", { pokemon: pokemonName(legend.species) });
       }
-    }
+      return true;
+    });
   }
 
   // --- Répondre aux dialogues ---

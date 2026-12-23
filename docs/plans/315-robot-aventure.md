@@ -10,9 +10,10 @@
 - une ligne par étape de la trame : combats de dresseurs, sauvages, d'entraînement, captures, défaites, niveaux de
   l'équipe, argent, combat le plus long ;
 - contre qui elle a perdu, et combien de fois ;
-- ce qui n'a jamais été donné ni croisé : badges, objets clés, objets ni vendus ni donnés, dons, légendaires, dresseurs ;
-- les constats : combat sans fin, action refusée à l'IA, sauvegarde qui se relit autrement, PV, argent ou capacités
-  impossibles, texte vide, erreur en console.
+- ce qui n'a jamais été donné ni croisé : badges, objets clés, objets ni vendus ni donnés, dons,
+  légendaires, dresseurs (dont le rival du starter choisi) ;
+- les constats : combat sans fin, combat fini sans que le moteur l'annonce, action refusée à l'IA,
+  sauvegarde qui se relit autrement, PV, argent ou capacités impossibles, texte vide, erreur en console.
 
 Options : `--starters bulbasaur,squirtle`, `--seeds 1,2,3` (une partie par starter et par graine), `--max-battles`,
 `--verbose` (journal des étapes et des défaites). La même graine rejoue la même partie.
@@ -40,8 +41,11 @@ Les règles qui vivaient dans un écran en sont sorties, sans rien changer au je
 
 ## Bornes
 
-Un combat s'arrête à 1000 tours ou quand plus rien ne se joue ; une partie s'arrête à 12 défaites contre le même
-adversaire, à 4 passages au même point sans changement, ou à la limite de combats (2500 par défaut).
+Un combat s'arrête à 1000 tours ou quand plus rien ne se joue : le robot le quitte, ce qui compte comme une défaite
+contre un dresseur, pas contre un sauvage. Une partie s'arrête à 12 défaites contre le même adversaire, à 20 pas de
+suite sans combat ni changement de la partie (les trajets ne comptent pas), à une scène qui ne finit pas ou qui lève une
+erreur, ou à la limite de combats (2500 par défaut). Une partie arrêtée après Mewtwo reste « Kanto terminé », et ce qui
+manque est listé ; les parties suivantes sont jouées.
 
 ## Limites connues
 
