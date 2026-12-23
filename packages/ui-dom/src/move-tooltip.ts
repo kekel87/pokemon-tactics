@@ -297,6 +297,9 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.hitsPhysicalDefense === true) {
     keys.push("moveTooltip.tag.hitsPhysicalDefense");
   }
+  if (move.picksBestCategory === true) {
+    keys.push("moveTooltip.tag.picksBestCategory");
+  }
   if (
     move.effects.some(
       (effect) => effect.kind === EffectKind.Damage && effect.escalatingHitPower !== undefined,

@@ -12,7 +12,6 @@ import { abilityStatusBlock } from "./ability-status-block";
 import { isOnFieldTerrain } from "./field-terrain-system";
 import { isMajorStatus } from "./stat-modifier";
 import { isUnderNoSleepAura } from "./uproar-aura";
-import { veilHolderCovering } from "./veil-system";
 
 /**
  * Shared sleep gate for Bâillement (yawn, plan 154): the target can fall asleep only if it has no
@@ -38,10 +37,6 @@ export function canReceiveSleep(
     return false;
   }
   if (isUnderNoSleepAura(state, target.position)) {
-    return false;
-  }
-  // Gluco-Voile (sweet-veil): a holder within r2 keeps its side awake.
-  if (veilHolderCovering(state, target, "sweet-veil", null) !== undefined) {
     return false;
   }
   return !abilityStatusBlock(state, target, StatusType.Asleep, abilityRegistry).blocked;

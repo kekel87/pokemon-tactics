@@ -112,6 +112,8 @@ export interface MoveDefinition {
   ignoresAbilities?: boolean;
   /** Photo-Geyser: physical when the user's Attack beats its Sp. Atk. */
   physicalIfStronger?: boolean;
+  /** Physical with contact when that hurts the target more, special otherwise (Kokiyarme). */
+  picksBestCategory?: boolean;
   /** Force a type-effectiveness multiplier against one type (freeze-dry: x2 vs Water). */
   typeEffectivenessOverride?: { against: PokemonType; multiplier: number };
   /** Flying Press: the matchup of this type multiplies that of the move's own; the STAB does not see it. */

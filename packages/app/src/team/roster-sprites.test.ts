@@ -24,6 +24,7 @@ const KEY_ANIMATIONS = ["Idle", "Walk", "Attack", "Charge", "Shoot", "Hop", "Hur
 const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
   "darumaka-galar": ["Shoot"],
   "meowstic-f": ["Shoot"],
+  "moltres-galar": ["Shoot"],
 };
 
 type PackedAtlases = Record<string, { meta: { animations: Record<string, unknown> } }>;

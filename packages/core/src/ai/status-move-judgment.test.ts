@@ -586,6 +586,44 @@ const LOST_TURNS: Judgment[] = [
     pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
   },
   {
+    moveId: "shell-side-arm",
+    worthIt: {},
+    pointless: { "on a Steel type": { foe: { typeOverride: [PokemonType.Steel] } } },
+  },
+  {
+    moveId: "strange-steam",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "behind Abri": {
+        foe: { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+      },
+    },
+  },
+  {
+    moveId: "freezing-glare",
+    worthIt: {},
+    pointless: { "on a Dark type": { foe: { typeOverride: [PokemonType.Dark] } } },
+  },
+  {
+    moveId: "thunderous-kick",
+    worthIt: {},
+    pointless: { "on a Ghost": { foe: { typeOverride: [PokemonType.Ghost] } } },
+  },
+  {
+    moveId: "fiery-wrath",
+    at: CASTER_TILE,
+    worthIt: {},
+    pointless: {
+      "on a foe underground": { foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing } },
+    },
+  },
+  {
+    moveId: "eerie-spell",
+    worthIt: {},
+    pointless: { "against Anti-Bruit": { foe: { abilityId: "soundproof" } } },
+  },
+  {
     moveId: "bleakwind-storm",
     worthIt: {},
     pointless: {

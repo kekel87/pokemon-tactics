@@ -11,15 +11,21 @@ export const SPITE_CT_PENALTY = 350;
 
 /**
  * Dépit ("spite"): posts a one-shot CT penalty on the target, consumed on its next completed action
- * (payCtActionCost) to delay its following turn. Blocked by Substitute (no damage, pure manipulation).
+ * (payCtActionCost) to delay its following turn. Blocked by Substitute (no damage, pure manipulation),
+ * but not when a sound move carries it (Sort Sinistre).
  * Re-casting overwrites the pending penalty (no stack).
  */
 export function handleSpiteCtTax(context: EffectContext): BattleEvent[] {
   const events: BattleEvent[] = [];
   const attacker = context.attacker;
 
+  const isSound = context.move.flags?.sound === true;
+
   for (const target of context.targets) {
-    if (hasSubstitute(target) && attacker.id !== target.id) {
+    if (target.currentHp <= 0) {
+      continue;
+    }
+    if (hasSubstitute(target) && attacker.id !== target.id && !isSound) {
       events.push({ type: BattleEventType.SpiteFailed, pokemonId: target.id });
       continue;
     }
