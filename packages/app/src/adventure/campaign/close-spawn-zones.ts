@@ -8,6 +8,23 @@ import {
 /** Cases entre les fronts des deux camps en Aventure (plan 255 : 6 à 8). */
 const ADVENTURE_FRONT_GAP = 7;
 
+/** Le format joué : celui demandé, sinon le premier de la carte ; en Aventure, les camps se rapprochent. */
+export function battleFormat(
+  map: MapDefinition,
+  formatKey: string,
+  adventure: boolean,
+): MapFormat | undefined {
+  const format = findMapFormat(map, formatKey) ?? map.formats[0];
+  return format !== undefined && adventure ? closeSpawnZones(format, map) : format;
+}
+
+/** Le format « camps v Pokémon par camp » d'une carte. */
+export function findMapFormat(map: MapDefinition, formatKey: string): MapFormat | undefined {
+  return map.formats.find(
+    (candidate) => `${candidate.teamCount}v${candidate.maxPokemonPerTeam}` === formatKey,
+  );
+}
+
 /**
  * Rapproche les deux zones de départ d'un combat d'Aventure : chacune glisse vers l'autre sur l'axe
  * qui les sépare, jusqu'à `ADVENTURE_FRONT_GAP` cases entre les fronts. Une case hors carte,
