@@ -33,6 +33,7 @@ const foggedContext: PresentationContext = { ...testContext, isEnemyInfoHidden: 
 const TACKLE = "tackle";
 const SHADOW_BALL = "shadow-ball";
 const GROWL = "growl";
+const WATER_GUN = "water-gun";
 const GUILLOTINE = "guillotine";
 
 interface Scenario {
@@ -199,6 +200,19 @@ describe("buildCombatPreviewView", () => {
     expect(view?.attack.outcome).toBe("no-effect");
     expect(view?.target.preview?.verdictLabel).toBe("combatPreview.ohko.sturdyImmune");
     expect(view?.target.preview?.remainingLabel).toBe("");
+  });
+
+  it("keeps Absorbe-Eau a surprise, and announces no damage once it is revealed", () => {
+    const scene = scenario({ abilityId: "water-absorb" });
+    const surprise = build(scene, ["defender"], 0, WATER_GUN, foggedContext);
+    expect(surprise?.target.preview?.damage?.max).toBeGreaterThan(0);
+
+    pokemonOf(scene, "defender").revealedAbility = true;
+    const known = build(scene, ["defender"], 0, WATER_GUN, foggedContext);
+    expect(known?.attack.outcome).toBe("no-effect");
+    expect(known?.target.preview?.damage).toBeNull();
+    expect(known?.target.preview?.verdictLabel).toBe("combatPreview.noEffect");
+    expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
   });
 
   it("blames Fermeté for a survival at 1 HP only once revealed", () => {
