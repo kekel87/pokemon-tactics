@@ -5206,4 +5206,26 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Status, status: StatusType.Electrified, chance: 100 }],
   },
+  "parting-shot": {
+    // Dernier Mot : le lanceur ne se replie que si une baisse a eu lieu.
+    targeting: {
+      kind: TargetingKind.HitAndRun,
+      hitRange: { min: 1, max: 2 },
+      retreatRange: { min: 1, max: 4 },
+    },
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: -1,
+        target: EffectTarget.Targets,
+      },
+    ],
+  },
 };

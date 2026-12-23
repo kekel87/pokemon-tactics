@@ -947,6 +947,7 @@ export interface Translations {
   "moveTooltip.tag.secondType": string;
   "moveTooltip.tag.electrify": string;
   "moveTooltip.tag.addType": string;
+  "moveTooltip.tag.retreatsIfLowered": string;
   "moveTooltip.tag.kingsShield": string;
   "moveTooltip.tag.spikyShield": string;
   "moveTooltip.tag.setAbilitySimple": string;
