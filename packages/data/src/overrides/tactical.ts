@@ -55,6 +55,7 @@ export interface TacticalOverride {
   chargeEffects?: Effect[];
   targetsAlly?: boolean;
   targetsAllyOrSelf?: boolean;
+  splitsHits?: boolean;
   targetsFaintedAlly?: boolean;
   dynamicPower?: DynamicPowerSpec;
   ignoresBurnAttackDrop?: boolean;
@@ -5866,5 +5867,30 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.ShareTargetAbility, radius: 2 }],
     bypassProtect: true,
+  },
+  // Lot 8c : partage des coups, Gravité, bouclier.
+  "dragon-darts": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage, hits: 2 }],
+    splitsHits: true,
+  },
+  "grav-apple": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Defense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 100,
+      },
+    ],
+    dynamicPower: { kind: DynamicPowerKind.TargetInGravity },
+  },
+  obstruct: {
+    targeting: { kind: TargetingKind.Self },
+    effects: [{ kind: EffectKind.Defensive, defenseKind: DefensiveKind.Obstruct }],
+    effectTier: EffectTier.Reactive,
   },
 };

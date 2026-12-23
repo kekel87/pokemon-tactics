@@ -192,7 +192,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
 import { consumeHeldItem } from "./held-item-transfer";
 import { withHeldItemType } from "./held-plate-type";
-import { hitPowerRange } from "./hit-power-range";
+import { type HitPowerRange, hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { withIonDelugeType } from "./ion-deluge";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
@@ -224,6 +224,7 @@ import {
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
 import { chewAgain, spentItemReactions } from "./spent-items";
+import { splitPartner } from "./split-hits";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
 import { withStatOrigin } from "./stat-change-origin";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
@@ -725,7 +726,14 @@ export class BattleEngine {
         facingModifier: facingMod,
       };
     };
-    const powers = hitPowerRange(move, striker, this.state, this.multiHitLuckOf(striker));
+    const powers = this.shareOfHits(
+      hitPowerRange(move, striker, this.state, this.multiHitLuckOf(striker)),
+      striker,
+      effectiveMove,
+      moveId,
+      targetPosition ?? defender.position,
+      defender,
+    );
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
     if (powers.best.length === 1 && powers.worst[0] === powers.best[0]) {
@@ -786,6 +794,46 @@ export class BattleEngine {
       modifier *= getSemiInvulnerableDamageMultiplier(move, target.semiInvulnerableState);
     }
     return modifier;
+  }
+
+  /**
+   * Draco-Flèches: one hit for this foe and one for the other, or both for it when the other can't be
+   * touched, or dodges.
+   */
+  private shareOfHits(
+    powers: HitPowerRange,
+    attacker: PokemonInstance,
+    move: MoveDefinition,
+    moveId: string,
+    aim: Position,
+    defender: PokemonInstance,
+  ): HitPowerRange {
+    if (move.splitsHits !== true) {
+      return powers;
+    }
+    const aimedId = this.grid.getOccupant(aim);
+    const other =
+      aimedId === defender.id
+        ? splitPartner(this.state, attacker, aim)
+        : this.state.pokemon.get(aimedId ?? "");
+    if (
+      other === undefined ||
+      this.isMoveWastedOn(
+        attacker.id,
+        moveId,
+        other.id,
+        other.revealedAbility === true,
+        attacker.position,
+        aim,
+      )
+    ) {
+      return powers;
+    }
+    const accuracy = this.effectiveAccuracyOf(attacker, move, other);
+    const single = powers.best.slice(0, 1);
+    return accuracy === null
+      ? { worst: single, best: single, averageShare: 1 }
+      : { worst: single, best: powers.best, averageShare: 1 - accuracy / 200 };
   }
 
   private multiHitLuckOf(attacker: PokemonInstance): MultiHitLuck {
@@ -1378,7 +1426,7 @@ export class BattleEngine {
     ) {
       return [];
     }
-    return resolveTargeting(
+    const tiles = resolveTargeting(
       effectiveMove.targeting,
       pokemon,
       targetPosition,
@@ -1386,6 +1434,11 @@ export class BattleEngine {
       this.dashTraversal(pokemon),
       { type: effectiveMove.type, flags: effectiveMove.flags },
     );
+    const partner =
+      effectiveMove.splitsHits === true && tiles.length > 0
+        ? splitPartner(this.state, pokemon, targetPosition)
+        : undefined;
+    return partner === undefined ? tiles : [...tiles, { ...partner.position }];
   }
 
   /** Every tile the active mon may aim `moveId` at right now. */
@@ -1548,16 +1601,20 @@ export class BattleEngine {
   private isImmuneByType(
     attacker: PokemonInstance,
     target: PokemonInstance,
-    moveId: string,
+    move: MoveDefinition,
   ): boolean {
-    const estimate = this.estimateDamage(
-      attacker.id,
-      moveId,
-      target.id,
-      undefined,
-      attacker.position,
+    const types = this.effectiveTypesOf(target);
+    return (
+      isCircumstantiallyImmune(this.state, move, this.effectiveTypesOf(attacker), target, types) ||
+      moveEffectiveness(
+        this.state,
+        this.typeChart,
+        move,
+        this.abilityRegistry?.getForPokemon(attacker)?.id,
+        target,
+        types,
+      ) === 0
     );
-    return estimate?.effectiveness === 0;
   }
 
   /** Cyclone, Hurlement: a mon with no free safe tile to go back to stays where it is. */
@@ -1599,7 +1656,7 @@ export class BattleEngine {
       // Faux-Chage has nothing left to take.
       (move.cannotKo === true && target.currentHp === 1 && target.substituteHp === undefined) ||
       ((isOffensive || move.respectsTypeImmunity === true) &&
-        this.isImmuneByType(attacker, target, moveId)) ||
+        this.isImmuneByType(attacker, target, move)) ||
       (isOffensive &&
         !this.leavesTargetUntouched(attacker, move) &&
         this.isStoppedByDefense(attacker, target, move, aim ?? target.position)) ||
