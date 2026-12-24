@@ -9,6 +9,11 @@
       "name": "venusaur"
     },
     {
+      "name": "venusaur-mega",
+      "number": "0003",
+      "form": "0001"
+    },
+    {
       "number": "0004",
       "name": "charmander"
     },
@@ -35,6 +40,11 @@
       "name": "blastoise"
     },
     {
+      "name": "blastoise-mega",
+      "number": "0009",
+      "form": "0001"
+    },
+    {
       "number": "0016",
       "name": "pidgey"
     },
@@ -50,6 +60,16 @@
       "number": "0026",
       "name": "raichu-alola",
       "form": "0001"
+    },
+    {
+      "name": "raichu-mega-x",
+      "number": "0026",
+      "form": "0002"
+    },
+    {
+      "name": "raichu-mega-y",
+      "number": "0026",
+      "form": "0003"
     },
     {
       "number": "0027",
@@ -89,6 +109,11 @@
     {
       "number": "0065",
       "name": "alakazam"
+    },
+    {
+      "name": "alakazam-mega",
+      "number": "0065",
+      "form": "0001"
     },
     {
       "number": "0066",
@@ -150,6 +175,11 @@
       "name": "gyarados"
     },
     {
+      "name": "gyarados-mega",
+      "number": "0130",
+      "form": "0001"
+    },
+    {
       "number": "0132",
       "name": "ditto"
     },
@@ -176,6 +206,11 @@
     {
       "number": "0149",
       "name": "dragonite"
+    },
+    {
+      "name": "dragonite-mega",
+      "number": "0149",
+      "form": "0001"
     },
     {
       "number": "0031",
@@ -221,8 +256,19 @@
       "form": "0001"
     },
     {
+      "name": "slowbro-mega",
+      "number": "0080",
+      "form": "0002",
+      "portraitOnly": true
+    },
+    {
       "number": "0094",
       "name": "gengar"
+    },
+    {
+      "name": "gengar-mega",
+      "number": "0094",
+      "form": "0001"
     },
     {
       "number": "0097",
@@ -263,6 +309,11 @@
       "name": "starmie"
     },
     {
+      "name": "starmie-mega",
+      "number": "0121",
+      "form": "0001"
+    },
+    {
       "number": "0123",
       "name": "scyther"
     },
@@ -271,12 +322,22 @@
       "name": "pinsir"
     },
     {
+      "name": "pinsir-mega",
+      "number": "0127",
+      "form": "0001"
+    },
+    {
       "number": "0141",
       "name": "kabutops"
     },
     {
       "number": "0142",
       "name": "aerodactyl"
+    },
+    {
+      "name": "aerodactyl-mega",
+      "number": "0142",
+      "form": "0001"
     },
     {
       "number": "0028",
@@ -374,6 +435,11 @@
       "name": "clefable"
     },
     {
+      "name": "clefable-mega",
+      "number": "0036",
+      "form": "0001"
+    },
+    {
       "number": "0047",
       "name": "parasect"
     },
@@ -398,6 +464,11 @@
     {
       "number": "0071",
       "name": "victreebel"
+    },
+    {
+      "name": "victreebel-mega",
+      "number": "0071",
+      "form": "0001"
     },
     {
       "number": "0078",
@@ -483,8 +554,18 @@
       "name": "beedrill"
     },
     {
+      "name": "beedrill-mega",
+      "number": "0015",
+      "form": "0001"
+    },
+    {
       "number": "0018",
       "name": "pidgeot"
+    },
+    {
+      "name": "pidgeot-mega",
+      "number": "0018",
+      "form": "0001"
     },
     {
       "number": "0020",
@@ -550,6 +631,16 @@
     {
       "number": "0150",
       "name": "mewtwo"
+    },
+    {
+      "name": "mewtwo-mega-x",
+      "number": "0150",
+      "form": "0001"
+    },
+    {
+      "name": "mewtwo-mega-y",
+      "number": "0150",
+      "form": "0002"
     },
     {
       "number": "0151",
@@ -817,6 +908,11 @@
       "name": "meganium"
     },
     {
+      "name": "meganium-mega",
+      "number": "0154",
+      "form": "0001"
+    },
+    {
       "number": "0155",
       "name": "cyndaquil"
     },
@@ -844,6 +940,11 @@
     {
       "number": "0160",
       "name": "feraligatr"
+    },
+    {
+      "name": "feraligatr-mega",
+      "number": "0160",
+      "form": "0001"
     },
     {
       "number": "0161",
@@ -928,6 +1029,11 @@
     {
       "number": "0181",
       "name": "ampharos"
+    },
+    {
+      "name": "ampharos-mega",
+      "number": "0181",
+      "form": "0001"
     },
     {
       "number": "0182",
@@ -1048,6 +1154,11 @@
       "name": "steelix"
     },
     {
+      "name": "steelix-mega",
+      "number": "0208",
+      "form": "0001"
+    },
+    {
       "number": "0209",
       "name": "snubbull"
     },
@@ -1069,12 +1180,22 @@
       "name": "scizor"
     },
     {
+      "name": "scizor-mega",
+      "number": "0212",
+      "form": "0001"
+    },
+    {
       "number": "0213",
       "name": "shuckle"
     },
     {
       "number": "0214",
       "name": "heracross"
+    },
+    {
+      "name": "heracross-mega",
+      "number": "0214",
+      "form": "0001"
     },
     {
       "number": "0215",
@@ -1139,12 +1260,22 @@
       "name": "skarmory"
     },
     {
+      "name": "skarmory-mega",
+      "number": "0227",
+      "form": "0001"
+    },
+    {
       "number": "0228",
       "name": "houndour"
     },
     {
       "number": "0229",
       "name": "houndoom"
+    },
+    {
+      "name": "houndoom-mega",
+      "number": "0229",
+      "form": "0001"
     },
     {
       "number": "0230",
@@ -1223,6 +1354,11 @@
       "name": "tyranitar"
     },
     {
+      "name": "tyranitar-mega",
+      "number": "0248",
+      "form": "0001"
+    },
+    {
       "number": "0249",
       "name": "lugia"
     },
@@ -1247,6 +1383,12 @@
       "name": "sceptile"
     },
     {
+      "name": "sceptile-mega",
+      "number": "0254",
+      "form": "0001",
+      "portraitOnly": true
+    },
+    {
       "number": "0255",
       "name": "torchic"
     },
@@ -1259,6 +1401,11 @@
       "name": "blaziken"
     },
     {
+      "name": "blaziken-mega",
+      "number": "0257",
+      "form": "0001"
+    },
+    {
       "number": "0258",
       "name": "mudkip"
     },
@@ -1269,6 +1416,11 @@
     {
       "number": "0260",
       "name": "swampert"
+    },
+    {
+      "name": "swampert-mega",
+      "number": "0260",
+      "form": "0001"
     },
     {
       "number": "0261",
@@ -1369,6 +1521,11 @@
       "name": "gardevoir"
     },
     {
+      "name": "gardevoir-mega",
+      "number": "0282",
+      "form": "0001"
+    },
+    {
       "number": "0283",
       "name": "surskit"
     },
@@ -1449,6 +1606,11 @@
       "name": "sableye"
     },
     {
+      "name": "sableye-mega",
+      "number": "0302",
+      "form": "0001"
+    },
+    {
       "number": "0303",
       "name": "mawile"
     },
@@ -1470,6 +1632,11 @@
       "name": "aggron"
     },
     {
+      "name": "aggron-mega",
+      "number": "0306",
+      "form": "0001"
+    },
+    {
       "number": "0307",
       "name": "meditite"
     },
@@ -1478,12 +1645,22 @@
       "name": "medicham"
     },
     {
+      "name": "medicham-mega",
+      "number": "0308",
+      "form": "0001"
+    },
+    {
       "number": "0309",
       "name": "electrike"
     },
     {
       "number": "0310",
       "name": "manectric"
+    },
+    {
+      "name": "manectric-mega",
+      "number": "0310",
+      "form": "0001"
     },
     {
       "number": "0311",
@@ -1522,6 +1699,12 @@
       "name": "sharpedo"
     },
     {
+      "name": "sharpedo-mega",
+      "number": "0319",
+      "form": "0001",
+      "portraitOnly": true
+    },
+    {
       "number": "0320",
       "name": "wailmer"
     },
@@ -1536,6 +1719,11 @@
     {
       "number": "0323",
       "name": "camerupt"
+    },
+    {
+      "name": "camerupt-mega",
+      "number": "0323",
+      "form": "0001"
     },
     {
       "number": "0324",
@@ -1580,6 +1768,11 @@
     {
       "number": "0334",
       "name": "altaria"
+    },
+    {
+      "name": "altaria-mega",
+      "number": "0334",
+      "form": "0001"
     },
     {
       "number": "0335",
@@ -1677,6 +1870,11 @@
       "name": "banette"
     },
     {
+      "name": "banette-mega",
+      "number": "0354",
+      "form": "0001"
+    },
+    {
       "number": "0355",
       "name": "duskull"
     },
@@ -1693,8 +1891,24 @@
       "name": "chimecho"
     },
     {
+      "name": "chimecho-mega",
+      "number": "0358",
+      "form": "0001",
+      "portraitOnly": true
+    },
+    {
       "number": "0359",
       "name": "absol"
+    },
+    {
+      "name": "absol-mega",
+      "number": "0359",
+      "form": "0001"
+    },
+    {
+      "name": "absol-mega-z",
+      "number": "0359",
+      "form": "0002"
     },
     {
       "number": "0360",
@@ -1707,6 +1921,11 @@
     {
       "number": "0362",
       "name": "glalie"
+    },
+    {
+      "name": "glalie-mega",
+      "number": "0362",
+      "form": "0001"
     },
     {
       "number": "0363",
@@ -1753,6 +1972,11 @@
       "name": "salamence"
     },
     {
+      "name": "salamence-mega",
+      "number": "0373",
+      "form": "0001"
+    },
+    {
       "number": "0374",
       "name": "beldum"
     },
@@ -1763,6 +1987,11 @@
     {
       "number": "0376",
       "name": "metagross"
+    },
+    {
+      "name": "metagross-mega",
+      "number": "0376",
+      "form": "0001"
     },
     {
       "number": "0377",
@@ -1781,8 +2010,18 @@
       "name": "latias"
     },
     {
+      "name": "latias-mega",
+      "number": "0380",
+      "form": "0001"
+    },
+    {
       "number": "0381",
       "name": "latios"
+    },
+    {
+      "name": "latios-mega",
+      "number": "0381",
+      "form": "0001"
     },
     {
       "number": "0382",
@@ -1795,6 +2034,11 @@
     {
       "number": "0384",
       "name": "rayquaza"
+    },
+    {
+      "name": "rayquaza-mega",
+      "number": "0384",
+      "form": "0001"
     },
     {
       "number": "0385",
@@ -1866,6 +2110,11 @@
     {
       "number": "0398",
       "name": "staraptor"
+    },
+    {
+      "name": "staraptor-mega",
+      "number": "0398",
+      "form": "0001"
     },
     {
       "number": "0399",
@@ -2003,6 +2252,11 @@
       "name": "lopunny"
     },
     {
+      "name": "lopunny-mega",
+      "number": "0428",
+      "form": "0001"
+    },
+    {
       "number": "0429",
       "name": "mismagius"
     },
@@ -2071,6 +2325,16 @@
       "name": "garchomp"
     },
     {
+      "name": "garchomp-mega",
+      "number": "0445",
+      "form": "0001"
+    },
+    {
+      "name": "garchomp-mega-z",
+      "number": "0445",
+      "form": "0002"
+    },
+    {
       "number": "0446",
       "name": "munchlax"
     },
@@ -2081,6 +2345,16 @@
     {
       "number": "0448",
       "name": "lucario"
+    },
+    {
+      "name": "lucario-mega",
+      "number": "0448",
+      "form": "0001"
+    },
+    {
+      "name": "lucario-mega-z",
+      "number": "0448",
+      "form": "0002"
     },
     {
       "number": "0449",
@@ -2129,6 +2403,11 @@
     {
       "number": "0460",
       "name": "abomasnow"
+    },
+    {
+      "name": "abomasnow-mega",
+      "number": "0460",
+      "form": "0001"
     },
     {
       "number": "0461",
@@ -2191,6 +2470,11 @@
       "name": "gallade"
     },
     {
+      "name": "gallade-mega",
+      "number": "0475",
+      "form": "0001"
+    },
+    {
       "number": "0476",
       "name": "probopass"
     },
@@ -2201,6 +2485,11 @@
     {
       "number": "0478",
       "name": "froslass"
+    },
+    {
+      "name": "froslass-mega",
+      "number": "0478",
+      "form": "0001"
     },
     {
       "number": "0479",
@@ -2266,6 +2555,11 @@
       "name": "heatran"
     },
     {
+      "name": "heatran-mega",
+      "number": "0485",
+      "form": "0001"
+    },
+    {
       "number": "0486",
       "name": "regigigas"
     },
@@ -2293,6 +2587,11 @@
     {
       "number": "0491",
       "name": "darkrai"
+    },
+    {
+      "name": "darkrai-mega",
+      "number": "0491",
+      "form": "0002"
     },
     {
       "number": "0492",
@@ -2421,6 +2720,11 @@
       "name": "emboar"
     },
     {
+      "name": "emboar-mega",
+      "number": "0500",
+      "form": "0001"
+    },
+    {
       "number": "0501",
       "name": "oshawott"
     },
@@ -2526,8 +2830,18 @@
       "name": "excadrill"
     },
     {
+      "name": "excadrill-mega",
+      "number": "0530",
+      "form": "0001"
+    },
+    {
       "number": "0531",
       "name": "audino"
+    },
+    {
+      "name": "audino-mega",
+      "number": "0531",
+      "form": "0001"
     },
     {
       "number": "0532",
@@ -2580,6 +2894,11 @@
     {
       "number": "0545",
       "name": "scolipede"
+    },
+    {
+      "name": "scolipede-mega",
+      "number": "0545",
+      "form": "0001"
     },
     {
       "number": "0546",
@@ -2671,6 +2990,12 @@
     {
       "number": "0560",
       "name": "scrafty"
+    },
+    {
+      "name": "scrafty-mega",
+      "number": "0560",
+      "form": "0001",
+      "portraitOnly": true
     },
     {
       "number": "0561",
@@ -2848,6 +3173,11 @@
       "name": "eelektross"
     },
     {
+      "name": "eelektross-mega",
+      "number": "0604",
+      "form": "0001"
+    },
+    {
       "number": "0605",
       "name": "elgyem"
     },
@@ -2866,6 +3196,11 @@
     {
       "number": "0609",
       "name": "chandelure"
+    },
+    {
+      "name": "chandelure-mega",
+      "number": "0609",
+      "form": "0001"
     },
     {
       "number": "0610",
@@ -2918,6 +3253,11 @@
     {
       "number": "0623",
       "name": "golurk"
+    },
+    {
+      "name": "golurk-mega",
+      "number": "0623",
+      "form": "0001"
     },
     {
       "number": "0624",
@@ -3077,6 +3417,11 @@
       "name": "chesnaught"
     },
     {
+      "name": "chesnaught-mega",
+      "number": "0652",
+      "form": "0001"
+    },
+    {
       "number": "0653",
       "name": "fennekin"
     },
@@ -3089,6 +3434,11 @@
       "name": "delphox"
     },
     {
+      "name": "delphox-mega",
+      "number": "0655",
+      "form": "0001"
+    },
+    {
       "number": "0656",
       "name": "froakie"
     },
@@ -3099,6 +3449,11 @@
     {
       "number": "0658",
       "name": "greninja"
+    },
+    {
+      "name": "greninja-mega",
+      "number": "0658",
+      "form": "0002"
     },
     {
       "number": "0659",
@@ -3150,6 +3505,11 @@
       "form": "0005"
     },
     {
+      "name": "floette-mega",
+      "number": "0670",
+      "form": "0006"
+    },
+    {
       "number": "0671",
       "name": "florges"
     },
@@ -3185,6 +3545,16 @@
       "number": "0678",
       "name": "meowstic-f",
       "form": "0000/0000/0002"
+    },
+    {
+      "name": "meowstic-m-mega",
+      "number": "0678",
+      "form": "0001"
+    },
+    {
+      "name": "meowstic-f-mega",
+      "number": "0678",
+      "form": "0001"
     },
     {
       "number": "0679",
@@ -3228,6 +3598,11 @@
       "name": "malamar"
     },
     {
+      "name": "malamar-mega",
+      "number": "0687",
+      "form": "0001"
+    },
+    {
       "number": "0688",
       "name": "binacle"
     },
@@ -3236,12 +3611,22 @@
       "name": "barbaracle"
     },
     {
+      "name": "barbaracle-mega",
+      "number": "0689",
+      "form": "0001"
+    },
+    {
       "number": "0690",
       "name": "skrelp"
     },
     {
       "number": "0691",
       "name": "dragalge"
+    },
+    {
+      "name": "dragalge-mega",
+      "number": "0691",
+      "form": "0001"
     },
     {
       "number": "0692",
@@ -3282,6 +3667,12 @@
     {
       "number": "0701",
       "name": "hawlucha"
+    },
+    {
+      "name": "hawlucha-mega",
+      "number": "0701",
+      "form": "0001",
+      "portraitOnly": true
     },
     {
       "number": "0702",
@@ -3405,8 +3796,18 @@
       "form": "0002"
     },
     {
+      "name": "zygarde-mega",
+      "number": "0718",
+      "form": "0005"
+    },
+    {
       "number": "0719",
       "name": "diancie"
+    },
+    {
+      "name": "diancie-mega",
+      "number": "0719",
+      "form": "0001"
     },
     {
       "number": "0720",
@@ -3485,6 +3886,11 @@
     {
       "number": "0740",
       "name": "crabominable"
+    },
+    {
+      "name": "crabominable-mega",
+      "number": "0740",
+      "form": "0001"
     },
     {
       "number": "0742",
@@ -3581,6 +3987,11 @@
       "name": "zeraora"
     },
     {
+      "name": "zeraora-mega",
+      "number": "0807",
+      "form": "0001"
+    },
+    {
       "number": "0808",
       "name": "meltan"
     },
@@ -3667,6 +4078,11 @@
     {
       "number": "0768",
       "name": "golisopod"
+    },
+    {
+      "name": "golisopod-mega",
+      "number": "0768",
+      "form": "0001"
     },
     {
       "number": "0769",
@@ -3800,6 +4216,11 @@
       "name": "drampa"
     },
     {
+      "name": "drampa-mega",
+      "number": "0780",
+      "form": "0001"
+    },
+    {
       "number": "0781",
       "name": "dhelmise"
     },
@@ -3870,6 +4291,11 @@
     {
       "number": "0801",
       "name": "magearna"
+    },
+    {
+      "name": "magearna-mega",
+      "number": "0801",
+      "form": "0002"
     },
     {
       "number": "0803",
@@ -4474,6 +4900,11 @@
       "name": "scovillain"
     },
     {
+      "name": "scovillain-mega",
+      "number": "0952",
+      "form": "0001"
+    },
+    {
       "number": "0953",
       "name": "rellor"
     },
@@ -4543,6 +4974,11 @@
       "name": "glimmora"
     },
     {
+      "name": "glimmora-mega",
+      "number": "0970",
+      "form": "0001"
+    },
+    {
       "number": "0971",
       "name": "greavard"
     },
@@ -4569,6 +5005,11 @@
     {
       "number": "0978",
       "name": "tatsugiri"
+    },
+    {
+      "name": "tatsugiri-curly-mega",
+      "number": "0978",
+      "form": "0003"
     },
     {
       "number": "0979",
@@ -4641,6 +5082,11 @@
     {
       "number": "0998",
       "name": "baxcalibur"
+    },
+    {
+      "name": "baxcalibur-mega",
+      "number": "0998",
+      "form": "0001"
     },
     {
       "number": "0999",

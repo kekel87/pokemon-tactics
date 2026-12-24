@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { BATTLE_FORMS, getSpeciesId, MEGA_DEFINITIONS } from "@pokemon-tactic/data";
+import {
+  BATTLE_FORMS,
+  getMegaHolderId,
+  getSpeciesId,
+  MEGA_DEFINITIONS,
+} from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
@@ -23,6 +28,13 @@ const MISSING_ANIMATIONS: Readonly<Record<string, readonly string[]>> = {
   "hoopa-unbound": ["Shoot"],
   "meowstic-f": ["Shoot"],
   "moltres-galar": ["Shoot"],
+  "absol-mega": ["Shoot"],
+  "clefable-mega": ["Shoot"],
+  "lucario-mega": ["Shoot"],
+  "lucario-mega-z": ["Shoot"],
+  "meowstic-m-mega": ["Shoot"],
+  "meowstic-f-mega": ["Shoot"],
+  "zeraora-mega": ["Shoot"],
 };
 
 type PackedAtlases = Record<string, { meta: { animations: Record<string, unknown> } }>;
@@ -62,13 +74,16 @@ describe("sprites of the roster", () => {
     expect(cryId(id)).toBe(sound);
   });
 
-  it("every Mega has a portrait, its own or its species', and a sprite that plays what a battle asks", () => {
+  it("every Mega has a portrait, its own or its holder's, and a sprite that plays what a battle asks", () => {
     for (const { formId: definitionId } of MEGA_DEFINITIONS) {
-      const shown = [definitionId, getSpeciesId(definitionId)];
+      const shown = [definitionId, getMegaHolderId(definitionId) ?? ""];
       const drawn = shown.find((id) => Object.hasOwn(spriteManifest.atlas, id));
       expect(shown.some((id) => Object.hasOwn(spriteManifest.portraits, id))).toBe(true);
       const animations = Object.keys(ATLASES[drawn ?? ""]?.meta.animations ?? {});
-      expect(KEY_ANIMATIONS.filter((name) => !animations.includes(name))).toEqual([]);
+      expect([
+        definitionId,
+        ...KEY_ANIMATIONS.filter((name) => !animations.includes(name)),
+      ]).toEqual([definitionId, ...(MISSING_ANIMATIONS[definitionId] ?? [])]);
     }
   });
 

@@ -25,6 +25,8 @@ interface PokedexEntry {
   number: string;
   name: string;
   form?: string;
+  /** The sprite is only half drawn (no hurt or no attack yet): the portrait alone is taken. */
+  portraitOnly?: boolean;
 }
 
 interface ParsedAnimation {
@@ -468,6 +470,9 @@ async function extractPokemon(entry: PokedexEntry, config: SpriteConfig): Promis
   const spriteBaseUrl = `${config.baseUrl}/sprite/${spritePath}`;
   const outputPath = join(ROOT_DIR, config.outputDir, entry.name);
   await extractPortraits(entry, config);
+  if (entry.portraitOnly === true) {
+    return;
+  }
   const animDataXml = await fetchText(`${spriteBaseUrl}/AnimData.xml`);
   const allAnimations = parseAnimData(animDataXml);
 
