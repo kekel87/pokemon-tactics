@@ -269,8 +269,8 @@ export const BABYLON_MEGA_STAND_IN_SCALE = 1.25;
 export const BABYLON_MEGA_AURA = {
   /** How far the glow reaches past the sprite, as a share of its size. */
   spread: 0.16,
-  minAlpha: 0.35,
-  maxAlpha: 0.75,
+  minAlpha: 0.65,
+  maxAlpha: 1,
   pulsePeriodMs: 1800,
   /** Behind the sprite it surrounds, by this much window depth. */
   depthPush: 0.0005,

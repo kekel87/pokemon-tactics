@@ -627,10 +627,10 @@ export function layoutMoveEffect(
           ),
           ...risers(
             context,
-            "sparkle",
+            "heal-sparkle",
             origin,
             BABYLON_MEGA_WAVE_SPARKLES,
-            MEGA_LIGHT_TINT,
+            UNTINTED,
             BABYLON_MOVE_EFFECT_STAT_LIFE_MS,
           ),
         ],

@@ -4,6 +4,7 @@ import "./styles/layers.css";
 // index.css @import chain silently unloaded every ui-dom style in dev.
 import "@pokemon-tactic/ui-dom/styles/modal.css";
 import "@pokemon-tactic/ui-dom/styles/type-chip.css";
+import "@pokemon-tactic/ui-dom/styles/mega-sign.css";
 import "@pokemon-tactic/ui-dom/styles/status-chip.css";
 import "@pokemon-tactic/ui-dom/styles/info-panel.css";
 import "@pokemon-tactic/ui-dom/styles/tile-info-panel.css";
