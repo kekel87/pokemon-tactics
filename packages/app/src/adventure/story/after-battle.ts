@@ -1,5 +1,6 @@
 import type { AdventureTrainer } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
+import { getLanguage, t } from "../../i18n";
 import {
   type AdventureBattleOutcome,
   type AdventureReturn,
@@ -117,6 +118,10 @@ export class AfterBattle {
         !(panelFollows && PANEL_LINES.has(line.kind))
       ) {
         await dialogue.say({ text: outcomeText(line) });
+      }
+      if (line.kind === "defeat" && !panelFollows) {
+        const amount = requireAdventure().money.toLocaleString(getLanguage());
+        await dialogue.say({ text: t("battle.moneyLeft", { amount }) });
       }
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.

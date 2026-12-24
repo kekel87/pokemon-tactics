@@ -17,7 +17,8 @@ export function experienceProgress(species: string, level: number, experience: n
 
 /**
  * Ce que le combat rapporte (plan 258), pour le panneau de fin : le bilan est appliqué à une copie de
- * la sauvegarde, la vraie s'écrit juste après (`AfterBattle`). Rien à montrer quand rien n'est gagné.
+ * la sauvegarde, la vraie s'écrit juste après (`AfterBattle`). Rien à montrer après une fuite ou une
+ * victoire sans gain.
  */
 export function buildOutcomeRewards(
   save: AdventureSave,
@@ -28,7 +29,8 @@ export function buildOutcomeRewards(
   const lines = applyAdventureOutcome(after, outcome);
   const experience = lines.find((line) => line.kind === "experience")?.amount ?? 0;
   const money = lines.find((line) => line.kind === "money")?.amount ?? 0;
-  if (experience === 0 && money === 0) {
+  const moneyLost = lines.find((line) => line.kind === "defeat")?.lost;
+  if (experience === 0 && money === 0 && moneyLost === undefined) {
     return undefined;
   }
   const before = new Map(save.team.map((pokemon) => [pokemon.uid, pokemon]));
@@ -50,5 +52,11 @@ export function buildOutcomeRewards(
       ),
     });
   }
-  return { experience, money, pokemon };
+  return {
+    experience,
+    money,
+    ...(moneyLost === undefined ? {} : { moneyLost }),
+    balance: after.money,
+    pokemon,
+  };
 }

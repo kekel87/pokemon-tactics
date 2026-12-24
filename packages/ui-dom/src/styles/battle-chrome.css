@@ -751,6 +751,11 @@
   .bc-rewards-note {
     margin: 0;
     color: var(--color-text-secondary);
+
+    /* Sans liste dessous (défaite), la ligne d'argent se centre comme le reste du panneau. */
+    .bc-rewards > &:last-child {
+      text-align: center;
+    }
   }
 
   .bc-victory-stats {

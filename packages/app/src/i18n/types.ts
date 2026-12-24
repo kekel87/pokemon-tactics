@@ -283,6 +283,9 @@ export interface Translations {
   "battle.captureChance": string;
   "battle.rewardExperience": string;
   "battle.rewardMoney": string;
+  "battle.moneyNow": string;
+  "battle.moneyLost": string;
+  "battle.moneyLeft": string;
   "battle.rewardLevel": string;
   "battle.rewardLevelUp": string;
   "battle.rewardLearned": string;

@@ -232,19 +232,35 @@ function markHiddenRest(dialog: HTMLElement): void {
 }
 
 /**
- * Les gains d'un combat de l'Aventure (plan 258) : l'XP, l'argent, puis une ligne par Pokémon avec sa
- * barre d'XP qui se remplit, ses niveaux pris et ses nouvelles capacités.
+ * Les gains d'un combat de l'Aventure (plan 258) : l'XP, l'argent gagné ou perdu et le solde, puis une
+ * ligne par Pokémon avec sa barre d'XP qui se remplit, ses niveaux pris et ses nouvelles capacités.
  */
 function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLElement {
   const language = config.getLanguage();
   const section = el("section", "bc-rewards", "victory-rewards");
-  const title = el("h3", "bc-rewards-title");
-  title.textContent = config.translate("battle.rewardExperience", { amount: rewards.experience });
-  section.append(title);
-  if (rewards.money > 0) {
-    const money = el("p", "bc-rewards-note");
-    money.textContent = config.translate("battle.rewardMoney", { amount: rewards.money });
-    section.append(money);
+  if (rewards.experience > 0) {
+    const title = el("h3", "bc-rewards-title");
+    title.textContent = config.translate("battle.rewardExperience", { amount: rewards.experience });
+    section.append(title);
+  }
+  const { money, moneyLost, balance } = rewards;
+  const sentences: string[] = [];
+  const say = (key: string, amount: number): void => {
+    sentences.push(config.translate(key, { amount: amount.toLocaleString(language) }));
+  };
+  if (money > 0) {
+    say("battle.rewardMoney", money);
+    say("battle.moneyNow", balance);
+  } else if (moneyLost !== undefined) {
+    if (moneyLost > 0) {
+      say("battle.moneyLost", moneyLost);
+    }
+    say("battle.moneyLeft", balance);
+  }
+  if (sentences.length > 0) {
+    const note = el("p", "bc-rewards-note", "victory-money");
+    note.textContent = sentences.join(" ");
+    section.append(note);
   }
   const list = el("ul", "bc-rewards-list");
   for (const growth of rewards.pokemon) {
@@ -293,7 +309,9 @@ function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLE
     row.append(portrait, body);
     list.append(row);
   }
-  section.append(list);
+  if (rewards.pokemon.length > 0) {
+    section.append(list);
+  }
   return section;
 }
 
