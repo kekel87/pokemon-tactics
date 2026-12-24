@@ -219,6 +219,7 @@ function setup(
     getGrid: () => Grid.createFlat(9, 9),
     getReachableTilesForPokemon: () => REACHABLE_TILES,
     previewMove: () => null,
+    getDisplaySpeed: () => 100,
     previewDash: () => null,
     retreatTilesOf: () => [{ x: ACTIVE_POSITION.x - 1, y: ACTIVE_POSITION.y }],
     withMonsAs: (_mons: readonly PokemonInstance[], read: () => unknown) => read(),
