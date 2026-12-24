@@ -15,6 +15,7 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
+import { highestThreatEnemy, wouldKoUs } from "./threat-detection";
 
 const MOVES = new Map(loadData().moves.map((move) => [move.id, move]));
 
@@ -236,6 +237,49 @@ describe("the AI about to faint from the recoil", () => {
 
     expect(against(1)).toBeLessThan(against(20));
     expect(against(1)).toBeLessThan(score("body-slam", {}));
+  });
+
+  describe("a Clone", () => {
+    it("is worth to Guillotine only what it can lose", () => {
+      const onClone = score("guillotine", { foe: { substituteHp: 100 } });
+      expect(onClone).toBeGreaterThan(0);
+      expect(onClone).toBeLessThan(score("body-slam", { foe: { substituteHp: 100 } }) + 1);
+      expect(onClone).toBeLessThan(score("guillotine", {}) / 4);
+    });
+
+    it.each(["body-slam", "double-kick", "guillotine", "endeavor", "final-gambit", "super-fang"])(
+      "keeps how worn it is from the Medium level: %s",
+      (moveId) => {
+        const against = (substituteHp: number, profile: AiProfile) =>
+          score(moveId, { caster: { currentHp: 90 }, foe: { substituteHp }, ally: {}, profile });
+        expect(against(1, MEDIUM_PROFILE)).toBe(against(100, MEDIUM_PROFILE));
+        expect(against(1, HARD_PROFILE)).toBeLessThan(against(100, HARD_PROFILE));
+      },
+    );
+
+    it("does not save its holder from the hit that surely follows", () => {
+      const against = (substituteHp: number) =>
+        score("double-kick", { foe: { currentHp: 5, substituteHp } });
+      expect(against(1)).toBeCloseTo(score("double-kick", { foe: { currentHp: 5 } }));
+      expect(against(100)).toBeLessThan(against(1) / 2);
+    });
+
+    it("shelters the AI's own mon from the threat, not from its ranking", () => {
+      const threat = (substituteHp?: number) => {
+        const { engine, state } = setupMove("tackle", {
+          caster: { currentHp: 5, substituteHp },
+          foe: { moveIds: ["tackle"] },
+        });
+        const self = state.pokemon.get("caster");
+        const foe = state.pokemon.get("foe");
+        if (!self || !foe) {
+          throw new Error("missing mon");
+        }
+        return [wouldKoUs([foe], self, engine), highestThreatEnemy([foe], self, engine)?.id];
+      };
+      expect(threat()).toEqual([true, "foe"]);
+      expect(threat(100)).toEqual([false, "foe"]);
+    });
   });
 
   it("sees no K.O. through a Clone", () => {

@@ -1,3 +1,4 @@
+import type { BattleState } from "../types/battle-state";
 import type { DamageBounds, DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -41,6 +42,29 @@ export function ownLossOf(
   estimate: DamageBounds & Pick<DamageEstimate, "pastClone">,
 ): DamageBounds {
   return estimate.pastClone ?? estimate;
+}
+
+/** The most HP a Clone of `target` can stand on: a teammate may have given it (Queulonage). */
+export function freshCloneHp(state: BattleState, target: PokemonInstance): number {
+  const team = [...state.pokemon.values()].filter(({ playerId }) => playerId === target.playerId);
+  return Math.max(...team.map(({ maxHp }) => computeSubstituteHp(maxHp)));
+}
+
+/**
+ * The estimate against a Clone whose wear isn't known: from the one on a fresh Clone to the one on a
+ * Clone about to break.
+ */
+export function acrossCloneWear(
+  fresh: DamageEstimate,
+  worn: DamageEstimate | null,
+): DamageEstimate {
+  const least = fresh.pastClone;
+  const most = worn?.pastClone;
+  if (least === undefined || most === undefined) {
+    return fresh;
+  }
+  const likely = Math.floor((least.likely + most.likely) / 2);
+  return { ...fresh, pastClone: { min: least.min, max: most.max, likely } };
 }
 
 /**
