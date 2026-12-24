@@ -108,7 +108,10 @@ export function eventTypes(events: readonly BattleEvent[]): string[] {
 }
 
 /** End turns until `pokemonId` plays again, and list who played in between. */
-export function endTurnsUntil(battle: PlayedMove, pokemonId: string): string[] {
+export function endTurnsUntil(
+  battle: Pick<PlayedMove, "engine" | "state">,
+  pokemonId: string,
+): string[] {
   const actors: string[] = [];
   for (let turn = 0; turn < 30; turn++) {
     const activeId = battle.state.activePokemonId;

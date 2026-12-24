@@ -1,9 +1,9 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
-import { StatName } from "../../enums/stat-name";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { clearVolatileState } from "../clear-volatile-state";
 import type { EffectContext } from "../effect-handler-registry";
 import { faintedAllyAt } from "../fainted-ally-at";
 
@@ -66,13 +66,12 @@ export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
   const newHp = Math.min(target.maxHp, Math.max(1, Math.floor(target.maxHp * percent)));
 
   target.currentHp = newHp;
-  target.statusEffects = [];
-  target.volatileStatuses = [];
-  target.toxicCounter = 0;
   if (revived) {
-    for (const stat of Object.values(StatName)) {
-      target.statStages[stat] = 0;
-    }
+    clearVolatileState(target);
+  } else {
+    target.statusEffects = [];
+    target.volatileStatuses = [];
+    target.toxicCounter = 0;
   }
   if (context.move.targetsFaintedAlly === true) {
     context.attacker.hasRevivedAlly = true;
