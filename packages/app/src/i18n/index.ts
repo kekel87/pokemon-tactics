@@ -1,3 +1,4 @@
+import { elideBeforeParam } from "./french-elision";
 import { LOCALES } from "./locales";
 import { LANGUAGE_STORAGE_KEY } from "./storage-key";
 import type { TranslationKey, Translations } from "./types";
@@ -98,6 +99,9 @@ export function translateIn(
   let text = own ?? LOCALES.en[key] ?? key;
   if (params) {
     for (const [paramKey, value] of Object.entries(params)) {
+      if (language === Language.French) {
+        text = elideBeforeParam(text, paramKey, String(value));
+      }
       text = text.replaceAll(`{${paramKey}}`, String(value));
     }
   }
