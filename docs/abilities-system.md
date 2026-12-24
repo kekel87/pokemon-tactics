@@ -383,7 +383,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Multi-Type (Multitype)** (plan 260) | Le type du porteur suit sa Plaque. Imitation et Échange échouent dessus, dans les deux sens. |
 | **Ignifugé (Heatproof)** (plan 260) | Feu ×0,5 subi (`onDamageModify`) et brûlure à 1/32 au lieu de 1/16 (`halvesBurnDamage`). |
 | **Maladresse (Klutz)** (plan 260) | `isHeldItemSuppressed` vaut vrai pour le porteur : son objet ne fait rien, comme sous Zone Magique. |
-| **Rage Brûlure (Flare Boost)** (plan 260) | Miroir de Rage Poison : ×1,5 en spécial tant que le porteur est brûlé. |
+| **Rage Brûlure (Flare Boost)** (plan 260) | ×1,5 en spécial tant que le porteur est brûlé. |
 | **Incisif (Sharpness)** (plan 260) | ×1,5 sur les capacités tranchantes (`flags.slicing`). |
 | **Épine de Fer (Iron Barbs)** (plan 261) | Même effet que Peau Dure (`contactRecoilAbility`). |
 | **Téra-Voltage, TurboBrasier (Teravolt, Turboblaze)** (plan 261) | Même effet que Brise Moule (`isMoldBreakerAbility`). |
@@ -473,7 +473,8 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Chien de Garde (Guard Dog)** (plan 265) | L'Intimidation donne Atq. +1 au lieu de la baisser ; impossible à repousser (`resistsForcedDisplacement`). |
 | **Porte-Roche (Rocky Payload)** (plan 265) | Capacités Roche ×1,5. |
 | **Général Suprême (Supreme Overlord)** (plan 265) | Capacités ×1,1 par allié K.O., 5 au plus, comptés à chaque coup (`supreme-overlord`). |
-| **Propulseur, Nerfs d'Acier (Propeller Tail, Stalwart)** (plan 317) | Champ `ignoresRedirection` : Par Ici et Poudre Fureur ne tournent pas le porteur. |
+| **Propulseur, Nerfs d'Acier (Propeller Tail, Stalwart)** (plan 317) | Champ `ignoresRedirection` : Par Ici et Poudre Fureur ne tournent pas le porteur. Les capacités du porteur de Nerfs d'Acier passent aussi à travers Clonage, pas à travers les écrans (Champions, plan 325, `ABILITIES_PAST_SUBSTITUTE` dans `substitute-system.ts`). |
+| **Torche (Flash Fire)** (plan 325) | Une capacité Feu reçue pose `hasAbsorbedFire` : ×1,5 sur les capacités Feu jusqu'au K.O., même talent perdu, remplacé ou changé par la Méga-Évolution (Champions). Le bonus est donc appliqué par `damage-calculator.ts`, pas par un hook du talent. |
 | **Heavy Metal** (plan 257, lot D) | Poids ×2 dans `effectiveWeight`, lu par id comme Light Metal (non cassable). |
 | **Lavabo (Storm Drain)** (plan 257, lot D) | Fabrique `typeAbsorbSpAttack` partagée avec Paratonnerre : capacité Eau sans effet, soin 1/4, Atq. Spé. +1. Pas de redirection. |
 | **Normalise (Normalize)** (plan 257, lot D) | Champ `convertsMovesToNormal`, lu par `BattleEngine.resolveEffectiveMove` : toutes les capacités deviennent Normal, ×1,2 de puissance pour les offensives (Gen 7+). Exceptions : Ball'Météo, Pouls Terrain et Jugement gardent le type qu'elles choisissent, sans bonus. |
@@ -481,7 +482,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Aéroporté (Wind Rider)** (plan 257, lot D) | `onMoveImmunity` sur le drapeau `wind` : sans effet, Attaque +1. Pas de déclenchement par Vent Arrière. |
 | **Frein (Stall)** (plan 257, lot D) | Pas de tranche de priorité sur la grille : champ `moveCtMultiplier: 1.25`, lu par `moveCtBaseCost`, chaque capacité coûte 25 % de CT en plus (miroir de Farceur). À valider par l'humain. |
 | **Protéen (Protean)** (plan 257, lot D) | Champ `adoptsMoveType`, lu par `executeUseMove` juste après `MoveStarted` : le porteur prend le type de sa première capacité, une fois par combat (règle Gen 9 « une fois par entrée », sans banc sur la grille ; drapeau `abilityFirstTriggered`). |
-| **Rage Poison (Toxic Boost)** (plan 257, lot D) | `onDamageModify` ×1,5 sur les capacités physiques si empoisonné. |
+| **Rage Poison (Toxic Boost)** (plan 257, lot D) | `onDamageModify` ×2 sur les capacités physiques si empoisonné (valeur Champions, plan 325 ; ×1,5 dans les autres jeux). |
 | **Simple** (plan 257, lot D) | Champ `doublesStatChanges`, lu par `handleStatChange` (même limites que Contestation : pas Intimidation ni les écritures directes). |
 | **Solide Roc (Solid Rock)** (plan 257, lot D) | Même effet que Filtre. |
 | **Surf Caudal (Surge Surfer)** (plan 314) | Champ `terrainSpeedBoost`, lu par `current-speed.ts` : Vitesse doublée sur une case de Champ Électrifié, gain de CT ×1,5. |
