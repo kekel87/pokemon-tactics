@@ -17,6 +17,7 @@ import type { PresentationContext } from "@pokemon-tactic/render-ports";
 import { describe, expect, it } from "vitest";
 import {
   buildInfoPanelView,
+  buildMegaPreview,
   buildTileInfoView,
   buildTimelineView,
   buildWeatherView,
@@ -450,6 +451,52 @@ describe("buildWeatherView", () => {
       } as unknown as Partial<BattleState>),
     );
     expect(view).toEqual({ kind: "sun", turnsRemaining: 5 });
+  });
+});
+
+describe("Mega Evolution", () => {
+  const mega = makePokemon({ id: "p1-a", definitionId: "charizard-mega-x" });
+
+  it("names the Mega on the panel, under its sign and without a form line", () => {
+    const view = panelOf(testContext, mega, makeState([mega]));
+    expect(view.name).toBe("Mega Charizard X");
+    expect(view.megaLabel).toBe("action.megaEvolve");
+    expect(view.form).toBeUndefined();
+  });
+
+  it("marks the Mega alone in the turn order", () => {
+    const other = makePokemon({ id: "p2-b", playerId: "player-2", position: { x: 1, y: 0 } });
+    const state = makeState([mega, other], {
+      activePokemonId: "p1-a",
+      ctSnapshot: { "p1-a": 1200, "p2-b": 500 },
+    } as unknown as Partial<BattleState>);
+    const { entries } = buildTimelineView(state, [{ pokemonId: "p2-b", ct: 9999 }]);
+    expect(entries.map(({ isMega }) => isMega)).toEqual([true, false]);
+  });
+
+  it("previews the types, the talent and the stats before and after", () => {
+    const holder = makePokemon({ definitionId: "charizard" });
+    const combatStats = { ...holder.combatStats, attack: holder.combatStats.attack + 40 };
+    holder.battleForms = [
+      {
+        definitionId: "charizard-mega-x",
+        baseStats: holder.baseStats,
+        combatStats,
+        weight: 110.5,
+        abilityId: "tough-claws",
+      },
+    ];
+    const offer = { definitionId: "charizard-mega-x", blockedBy: null, isFatal: true };
+
+    expect(buildMegaPreview(testContext, holder, offer)).toMatchObject({
+      name: "Mega Charizard X",
+      types: [{ id: "electric" }],
+      ability: "ability:tough-claws",
+      isFatal: true,
+      stats: expect.arrayContaining([
+        { label: "stat.atk", before: combatStats.attack - 40, after: combatStats.attack },
+      ]),
+    });
   });
 });
 

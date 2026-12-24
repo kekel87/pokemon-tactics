@@ -491,6 +491,10 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Tir Vif (Quick Draw)** (plan 314) | Champ `attackCtHalveChance`, lu par `payCtActionCost` après Vive Griffe, sans cumul : 30 % de moitié moins de CT sur un tour d'attaque. |
 | **Entêtement (Gorilla Tactics)** (plan 314) | Champ `locksMove`, lu par `applyChoiceLock`, et `onDamageModify` ×1,5 sur les capacités physiques, Tricherie comprise. Le verrou tombe avec le talent (`dropLostChoiceLocks`). |
 | **Œil Révélateur (Mind's Eye)** (plan 314) | Garde de Précision de Regard Vif, champ `ignoresEvasion` (crans seulement), et `bypassesGhostImmunity` comme Querelleur. |
+| **Amour Filial (Parental Bond)** (plan 318) | Second coup à 25 % des dégâts, quand la capacité offensive ne touche qu'une cible et ne frappe pas déjà plusieurs fois. Effets secondaires une seule fois ; Croc Fatal reste à un coup. |
+
+**Méga-Évolution** (plan 318) : le talent de la Méga remplace l'actuel (même reçu par Échange) et passe par l'arrivée
+en combat. Une suppression en cours (Suc Digestif) continue de le couper.
 
 ## Tests d'intégration existants
 

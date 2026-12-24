@@ -4298,14 +4298,14 @@
       "es": "Amor Filial"
     },
     "shortDescription": {
-      "en": "Lets the bearer hit twice with damaging moves.  The second hit has half power.",
-      "fr": "La mère et son petit unissent leurs forces pour attaquer deux fois d’affilée.",
-      "es": "Une fuerzas con su cría y ataca dos veces."
+      "en": "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
+      "fr": "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+      "es": "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
     },
     "longDescription": {
-      "en": "Lets the bearer hit twice with damaging moves.  The second hit has half power.",
-      "fr": "La mère et son petit unissent leurs forces pour attaquer deux fois d’affilée.",
-      "es": "Une fuerzas con su cría y ataca dos veces."
+      "en": "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
+      "fr": "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+      "es": "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
     },
     "flags": {
       "breakable": false,
