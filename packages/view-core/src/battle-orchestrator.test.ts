@@ -413,6 +413,29 @@ describe("BattleOrchestrator", () => {
     expect(menu.canUndoMove).toBe(false);
   });
 
+  it("opens the attack list on a lone move barred this turn, to say why", () => {
+    const bloodMoon = {
+      id: "tackle",
+      targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+      effects: [],
+      flags: { cantusetwice: true },
+    } as unknown as MoveDefinition;
+    const harness = setup([moveAction({ x: 5, y: 4 })], bloodMoon);
+    const active = harness.state.pokemon.get(ACTIVE_ID);
+    harness.orchestrator.start();
+    expect(harness.lastActionMenu().canAct).toBe(false);
+
+    if (active) {
+      active.previousTurnMoveId = "tackle";
+    }
+    harness.orchestrator.start();
+    expect(harness.lastActionMenu().canAct).toBe(true);
+    harness.lastActionMenu().onAttack();
+    expect(harness.lastSubmenu().moves).toMatchObject([
+      { hasTargets: false, blockedTag: "repeat" },
+    ]);
+  });
+
   it("highlights move destinations and submits the matching Move action", () => {
     const destination = { x: 5, y: 4 };
     const harness = setup([moveAction(destination)]);
