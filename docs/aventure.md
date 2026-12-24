@@ -38,6 +38,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Badges | Comme le canon : ils font obéir les Pokémon de haut niveau ; ils ouvrent aussi les routes | `decision-1212` |
 | Dresseur K.O. | Le dresseur sur la grille est vulnérable ; son K.O. ne fait pas perdre le combat ; il revient avec ses 3 coups, sur sa case ou la plus proche libre, quand chaque adversaire vivant a joué 3 tours ; K.O., il ne rapporte ni XP ni argent | `decision-1214`, `decision-1258` |
 | Dresseur en combat | Un `PokemonInstance` marqué `isTrainer`, sans PV ni stats : 3 coups le sonnent. Il joue une fois par tour complet, après ses Pokémon. Il se pose seul sur le point arrière de son camp ; un coup sur lui pèse 0,3 d'un coup sur un Pokémon pour l'IA | `decision-1257`, `decision-1262` à `decision-1264` |
+| Placement | Avant chaque combat, le joueur place ses Pokémon sur l'écran du mode Combat ; « Auto » les place et lance le combat. Dresseurs et adversaires sont déjà posés (plan 308, recette à faire) | `decision-1263` |
 | Premier combat | Contre Blue au labo, raccourci (une attaque de dégâts et une de statut par camp, IA sans hasard) avec des bulles d'aide ; départ avec 2 Potions | `decision-1262` |
 | Capacités | Learnsets de Rouge Feu / Vert Feuille | `decision-1259` |
 | Combat perdu | Ni reprise ni Recommencer en Aventure | `decision-1261` |
@@ -149,7 +150,6 @@ mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres
   dresseurs et champions, où l'adversaire soigne aussi ; jamais dans le Stade de Combat. Penchant du 2026-11-11, pas
   arrêté : à condition de savoir produire les sprites iso animés de tous les dresseurs et champions
   (`idee-dresseur-unite-sur-le-terrain`).
-- **Placement manuel des Pokémon** en Aventure, avec un bouton « auto » : prévu au plan suivant (`decision-1263`).
 - **Combats multiples en solo** (2026-12-08) : surtout du 2 contre 1, mais aussi un bot allié, du 2 contre 2 ou du
   3 contre 3 ; en mode difficile, le Conseil des 4 affronté d'un coup, comme un défi.
 - **Icônes d'aide sur la carte du monde** : événement ici, revenir ici, prochaine étape là
