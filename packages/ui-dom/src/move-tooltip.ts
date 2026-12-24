@@ -26,6 +26,7 @@ import {
 import { createChip } from "./chip.js";
 import type { UiDomConfig } from "./config.js";
 import { el } from "./dom-helpers.js";
+import { effectLines, toPercent } from "./move-effect-lines.js";
 import { buildPatternPreview, type PatternCell } from "./pattern-preview.js";
 import { createTypeChip } from "./type-chip.js";
 
@@ -101,6 +102,10 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.IonDeluge]: "moveTooltip.tag.ionDeluge",
   [StatusType.SyrupCovered]: "moveTooltip.tag.syrup",
   [StatusType.Salted]: "moveTooltip.tag.salt",
+  [StatusType.Charged]: "moveTooltip.tag.charged",
+  [StatusType.LockedOn]: "moveTooltip.tag.lockedOn",
+  [StatusType.Roosted]: "moveTooltip.tag.roosted",
+  [StatusType.Taunted]: "moveTooltip.tag.taunted",
   [StatusType.Exposed]: "moveTooltip.tag.exposesUser",
 };
 
@@ -619,11 +624,6 @@ export function tagLines(
   return lines;
 }
 
-/** A `0..1` effect fraction as a whole percentage (1/3 → 33), for the recoil / drain tags. */
-function toPercent(fraction: number): number {
-  return Math.round(fraction * 100);
-}
-
 function renderGrid(cells: PatternCell[][], intent: MoveIntent): HTMLElement {
   const grid = el("div", "mt-grid", "move-tooltip-grid");
   grid.dataset.intent = intent;
@@ -799,7 +799,7 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
         root.append(effect);
       }
 
-      for (const line of tagLines(move, config, blockedTag)) {
+      for (const line of [...effectLines(move, config), ...tagLines(move, config, blockedTag)]) {
         const node = el("div", "mt-line");
         node.textContent = line;
         root.append(node);
