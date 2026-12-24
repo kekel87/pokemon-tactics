@@ -101,11 +101,6 @@ function playerNumberOf(playerId: string): string {
   return /^player-(\d+)$/.exec(playerId)?.[1] ?? playerId;
 }
 
-/**
- * Une clé PAR raison, en table exhaustive plutôt qu'une clé fabriquée par concaténation (correctif
- * de revue) : ajouter une valeur à `ForfeitReason` fait alors échouer la compilation ici, au lieu de
- * produire silencieusement une clé inconnue que `translate` afficherait telle quelle à l'écran.
- */
 /** Le journal d'une ball lancée, par issue (plan 259). */
 const BALL_LOG_KEY: Record<BallOutcome, string> = {
   [BallOutcome.Captured]: "battleLog.ballThrown.captured",
@@ -114,6 +109,11 @@ const BALL_LOG_KEY: Record<BallOutcome, string> = {
   [BallOutcome.Blocked]: "battleLog.ballThrown.blocked",
 };
 
+/**
+ * Une clé PAR raison, en table exhaustive plutôt qu'une clé fabriquée par concaténation (correctif
+ * de revue) : ajouter une valeur à `ForfeitReason` fait alors échouer la compilation ici, au lieu de
+ * produire silencieusement une clé inconnue que `translate` afficherait telle quelle à l'écran.
+ */
 const FORFEIT_REASON_LOG_KEY: Record<ForfeitReason, string> = {
   [ForfeitReason.Resigned]: "battleLog.playerForfeited.resigned",
   [ForfeitReason.Disconnected]: "battleLog.playerForfeited.disconnected",

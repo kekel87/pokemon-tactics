@@ -35,7 +35,6 @@ import {
   BATTLE_TEXT_COLOR_TAUNT,
 } from "./constants.js";
 
-/** Moves whose charge turn shows a flavour label instead of the bare move name. */
 /** Le mot au-dessus du Pokémon visé par une ball, par issue (plan 259) ; une case vide n'en a pas. */
 const BALL_FLOATING_KEY: Record<BallOutcome, string> = {
   [BallOutcome.Captured]: "battle.captured",
@@ -44,6 +43,7 @@ const BALL_FLOATING_KEY: Record<BallOutcome, string> = {
   [BallOutcome.Blocked]: "battle.ballBlocked",
 };
 
+/** Moves whose charge turn shows a flavour label instead of the bare move name. */
 const CHARGING_FLOAT_LABEL_KEYS: Record<string, string> = {
   "solar-beam": "move.charging.solar-beam",
   bide: "move.charging.bide",
