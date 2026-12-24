@@ -266,6 +266,11 @@ export class AdventureDirector {
     this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerIds: [rival.id] });
   }
 
+  /** Une phrase du jeu, hors de la trame. */
+  tell(text: string): void {
+    void this.scene(() => this.host.dialogue.say({ text }));
+  }
+
   /**
    * Le retour d'un combat déjà raconté et écrit sur l'écran de combat (plan 311) : il reste les
    * évolutions, puis l'adversaire suivant de l'Arène ou du lieu.
