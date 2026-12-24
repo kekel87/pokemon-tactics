@@ -6,6 +6,7 @@ import type { Position } from "../types/position";
 import type { RaisedMon } from "../types/raised-mon";
 import { isSamePosition } from "../utils/is-same-position";
 import { faintedAllyAt } from "./fainted-ally-at";
+import { isFallen } from "./fighters";
 
 /** Whom Vœu Soin or Second Souffle raises or heals on that tile, null when the move finds nobody there. */
 export function raisedMon(
@@ -25,7 +26,8 @@ export function raisedMon(
   const target =
     move.targetsFaintedAlly === true
       ? faintedAllyAt(state, caster, tile)
-      : (occupants.find((pokemon) => pokemon.currentHp > 0) ?? occupants[0]);
+      : (occupants.find((pokemon) => pokemon.currentHp > 0) ??
+        occupants.find((pokemon) => isFallen(state, pokemon)));
   if (target === undefined) {
     return null;
   }
