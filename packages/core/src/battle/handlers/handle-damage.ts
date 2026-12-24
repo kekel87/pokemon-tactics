@@ -674,9 +674,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     context.abilityRegistry,
     context.itemRegistry,
   );
-  // Amour Filial strikes a single target twice, never several.
-  const isSpread = effect.laterHitShare !== undefined && context.targets.length > 1;
-  const hitCount = isSpread ? 1 : (teamPowers?.length ?? getHitCount(effect, context.random, luck));
+  const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, luck);
   const moveDamageAccumulator: MoveDamage = { total: 0, hasLanded: false, hasStruckClone: false };
   const strikes = prepareStrikes(context);
   // Laser Hasard: one draw for the whole move.

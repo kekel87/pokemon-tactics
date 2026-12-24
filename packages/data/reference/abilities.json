@@ -4298,14 +4298,14 @@
       "es": "Amor Filial"
     },
     "shortDescription": {
-      "en": "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
-      "fr": "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
-      "es": "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
+      "en": "Damaging moves aimed at a single target strike a second time, for a quarter of the damage.",
+      "fr": "Les capacités offensives qui ne visent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+      "es": "Los movimientos de daño que apuntan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
     },
     "longDescription": {
-      "en": "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
-      "fr": "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
-      "es": "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
+      "en": "Damaging moves aimed at a single target strike a second time, for a quarter of the damage.",
+      "fr": "Les capacités offensives qui ne visent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+      "es": "Los movimientos de daño que apuntan a un solo objetivo golpean una segunda vez, con un cuarto del daño."
     },
     "flags": {
       "breakable": false,
