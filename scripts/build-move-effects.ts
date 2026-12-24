@@ -150,6 +150,20 @@ const SOURCES: Readonly<Record<string, string>> = {
   "weather-ball": "Particle/Weather_Ball.None.png",
   "weather-water": "Particle/Weather_Ball_Water.None.png",
   "weather-fire": "Particle/Weather_Ball_Fire.None.png",
+  // Fifth lot.
+  "bird-flare": "Particle/Brave_Bird.Dir8.png",
+  "star-burst": "Particle/Brave_Bird_Hit.None.png",
+  hearts: "Particle/Captivate_Hearts.None.png",
+  "crush-hit": "Particle/Crush_Grip_Hit.None.png",
+  "dark-ring": "Particle/Dark_Pulse_Ranger.None.png",
+  "dark-drops": "Particle/Dark_Pulse_Front.None.png",
+  "energy-ball": "Particle/Energy_Ball.None.png",
+  "energy-hit": "Particle/Energy_Ball_Hit.None.png",
+  "flare-hit": "Particle/Flare_Blitz_Hit_Front.None.png",
+  "iron-hit": "Particle/Iron_Head.None.png",
+  "meteor-blast": "Particle/Draco_Meteor_Explosion.None.png",
+  moon: "Particle/Moonlight_Moon.None.png",
+  "turn-hit": "Particle/U_Turn_Hit.None.png",
 };
 
 /**
@@ -169,7 +183,12 @@ const GREYED = new Set([
   "shell",
   "caltrop",
   "stone-spikes",
+  "bird-flare",
+  "moon",
 ]);
+
+/** Greyed strips pale enough as drawn: brightened like the others, the moon would lose its craters. */
+const KEPT_DARK = new Set(["moon"]);
 
 /** Direction rows of a strip, from its RawAsset name: `.None` / `.Dir1` = 1, `.DirN` = N. */
 function rowsOf(path: string): number {
@@ -247,7 +266,10 @@ async function main(): Promise<void> {
       await Promise.all(
         placed.map(async ({ entry, x, y }) => ({
           input: GREYED.has(entry.key)
-            ? await sharp(entry.file).modulate({ saturation: 0, brightness: 1.6 }).png().toBuffer()
+            ? await sharp(entry.file)
+                .modulate({ saturation: 0, brightness: KEPT_DARK.has(entry.key) ? 1 : 1.6 })
+                .png()
+                .toBuffer()
             : entry.file,
           left: x,
           top: y,
