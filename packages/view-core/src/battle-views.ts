@@ -273,10 +273,13 @@ function buildTypeChips(
 
 /**
  * Battle stats for the ally panel: base (EV/nature) + crans + stat-modifying statuses, via the core
- * `effectiveDisplayStat` (mirrors the damage-calc / turn-order math, incl. burn/paralysis + Cran/Pied
- * Véloce). The nature's boosted/lowered stat colours its label.
+ * `effectiveDisplayStat` (mirrors the damage-calc math, incl. burn + Cran) and `speed`, read on the board. The nature's boosted/lowered stat colours its label.
  */
-function buildStatRows(context: PresentationContext, pokemon: PokemonInstance): InfoPanelStat[] {
+function buildStatRows(
+  context: PresentationContext,
+  pokemon: PokemonInstance,
+  speed: number,
+): InfoPanelStat[] {
   const combat = effectiveCombatStats(pokemon);
   const natureEffect = getNatureEffect(pokemon.nature);
   return INFO_PANEL_STAT_ROWS.map(({ stat, key }) => {
@@ -284,7 +287,7 @@ function buildStatRows(context: PresentationContext, pokemon: PokemonInstance): 
       label: context.translate(key),
       value: combat[stat],
       stage: pokemon.statStages[stat] ?? 0,
-      modified: effectiveDisplayStat(pokemon, stat),
+      modified: stat === StatName.Speed ? speed : effectiveDisplayStat(pokemon, stat),
       ...(natureEffect.boost === stat
         ? { natureEffect: "boost" as const }
         : natureEffect.lowered === stat
@@ -306,12 +309,15 @@ function buildStatRows(context: PresentationContext, pokemon: PokemonInstance): 
  *   (Fouille / Anticipation) or watched in action, Substitute HP withheld. Types stay public.
  * - enemy, no fog → same full readout as an ally (studio only: a real battle always fogs). The point
  *   of switching the fog off is to inspect everything (human 2026-08-05).
+ *
+ * `speed` is `BattleEngine.getDisplaySpeed`: weather, terrain and talents weigh on it.
  */
 export function buildInfoPanelView(
   context: PresentationContext,
   pokemon: PokemonInstance,
   state: BattleState,
   isAlly = false,
+  speed = effectiveDisplayStat(pokemon, StatName.Speed),
 ): InfoPanelData {
   const language = context.getLanguage();
   // Fog (plan 176): an enemy withholds its exact HP, its held item until a reveal effect scouts it,
@@ -607,7 +613,7 @@ export function buildInfoPanelView(
           abilityUnknown: true,
           abilityDescription: describedText(context, "infoPanel.unknown"),
         }),
-    ...(fogged ? {} : { stats: buildStatRows(context, pokemon) }),
+    ...(fogged ? {} : { stats: buildStatRows(context, pokemon, speed) }),
     badges,
     ...itemFields,
   };

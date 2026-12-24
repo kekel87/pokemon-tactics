@@ -1053,6 +1053,7 @@ export class BattleOrchestrator {
           active,
           this.state,
           active.playerId === this.viewerPlayerId(),
+          this.engine.getDisplaySpeed(active),
         )
       : null;
     // While a confirm is open the panel keeps its attack extension and the cursor card stays locked
@@ -1113,7 +1114,15 @@ export class BattleOrchestrator {
     // acting player only while a human is acting — see `viewerPlayerId`.
     const isAlly = shown != null && shown.playerId === this.viewerPlayerId();
     this.chrome.updateCursorPanel(
-      shown ? buildInfoPanelView(this.context, shown, this.state, isAlly) : null,
+      shown
+        ? buildInfoPanelView(
+            this.context,
+            shown,
+            this.state,
+            isAlly,
+            this.engine.getDisplaySpeed(shown),
+          )
+        : null,
     );
   }
 
