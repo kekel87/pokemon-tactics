@@ -260,7 +260,9 @@ function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLE
   const { money, moneyLost, balance } = rewards;
   const sentences: string[] = [];
   const say = (key: string, amount: number): void => {
-    sentences.push(config.translate(key, { amount: amount.toLocaleString(language) }));
+    // L'espace fine des milliers se voit à peine dans la police du jeu.
+    const readable = amount.toLocaleString(language).replaceAll("\u202f", "\u00a0");
+    sentences.push(config.translate(key, { amount: readable }));
   };
   if (money > 0) {
     say("battle.rewardMoney", money);
