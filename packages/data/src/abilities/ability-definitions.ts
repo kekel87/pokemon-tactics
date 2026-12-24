@@ -21,6 +21,7 @@ import {
   applyTypeOverride,
   BattleEventType,
   Category,
+  carriedAbilityId,
   consumeHeldItem,
   EffectKind,
   EntryHazardKind,
@@ -2070,7 +2071,7 @@ const suctionCups: AbilityHandler = { id: "suction-cups", resistsForcedDisplacem
 
 // Gaz Inhibiteur (neutralizing-gas, plan 163): marker. The r2 ability suppression is applied by
 // `recomputeGasSuppression` (BattleEngine) via the `abilitySuppressedByGas` flag + `effectiveAbilityId`.
-const neutralizingGas: AbilityHandler = { id: "neutralizing-gas" };
+const neutralizingGas: AbilityHandler = { id: "neutralizing-gas", unswappable: true };
 
 // ===== Plan 256: Gen 2 abilities from the other slots (lot D) =====
 
@@ -2288,7 +2289,11 @@ const roughSkin: AbilityHandler = {
 const truant: AbilityHandler = { id: "truant", loafsAfterMove: true };
 
 // Garde Mystik (wonder-guard): only super-effective damaging moves hit (effect-processor). Breakable.
-const wonderGuard: AbilityHandler = { id: "wonder-guard", blocksNonSuperEffective: true };
+const wonderGuard: AbilityHandler = {
+  id: "wonder-guard",
+  blocksNonSuperEffective: true,
+  unswappable: true,
+};
 
 // Homochromie (color-change): hit by a damaging move of a type it lacks, the holder takes that type.
 const colorChange: AbilityHandler = {
@@ -2649,7 +2654,7 @@ const victoryStar: AbilityHandler = { id: "victory-star" };
 
 // Illusion: marker. There is no bench to borrow an appearance from (no switching on the grid); the
 // disguise waits for a team-aware design (plan 261).
-const illusion: AbilityHandler = { id: "illusion" };
+const illusion: AbilityHandler = { id: "illusion", unswappable: true };
 
 // ===== Plan 261: Gen 5 abilities from the other slots (lot D) =====
 
@@ -3148,7 +3153,7 @@ const wanderingSpirit: AbilityHandler = {
     ) {
       return [];
     }
-    const attackerAbility = effectiveAbilityId(attacker);
+    const attackerAbility = carriedAbilityId(attacker);
     if (
       attackerAbility === undefined ||
       attackerAbility === "wandering-spirit" ||
@@ -3230,7 +3235,7 @@ const ripen: AbilityHandler = { id: "ripen" };
 
 // No effect yet (see plan 264, « À valider »): form changes (Déclic Fringale, Dégobage), Poké Balls
 // (Ramasse Ball).
-const hungerSwitch: AbilityHandler = { id: "hunger-switch" };
+const hungerSwitch: AbilityHandler = { id: "hunger-switch", unswappable: true };
 const gulpMissile: AbilityHandler = { id: "gulp-missile" };
 const ballFetch: AbilityHandler = { id: "ball-fetch" };
 
@@ -3365,8 +3370,8 @@ const screenCleaner: AbilityHandler = {
 
 // Paléosynthèse, Charge Quantique: markers read by `paradox-boost` (sun, Electric Terrain, Énergie
 // Booster).
-const protosynthesis: AbilityHandler = { id: "protosynthesis" };
-const quarkDrive: AbilityHandler = { id: "quark-drive" };
+const protosynthesis: AbilityHandler = { id: "protosynthesis", unswappable: true };
+const quarkDrive: AbilityHandler = { id: "quark-drive", unswappable: true };
 
 // Fléaux: markers read by `ruin-system` (×0.75 on one stat of every Pokémon within 2 tiles).
 const tabletsOfRuin: AbilityHandler = { id: "tablets-of-ruin" };
@@ -3649,7 +3654,7 @@ const hospitality: AbilityHandler = {
 // No effect yet (see plan 265, « À valider »): no switch-in on the grid (Supermutation), no Dondozo
 // pairing (Commandant).
 const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
-const commander: AbilityHandler = { id: "commander" };
+const commander: AbilityHandler = { id: "commander", unswappable: true };
 // Ruminant (cud-chew): marker read by `spent-items`.
 const cudChew: AbilityHandler = { id: "cud-chew" };
 // Opportuniste (opportunist): the stat rises of the foes nearby are its own too.
@@ -3661,7 +3666,7 @@ const myceliumMight: AbilityHandler = {
   statusMoveCtMultiplier: STALL_CT_MULTIPLIER,
 };
 // Emprise Toxique (poison-puppeteer): marker read by `puppeteerConfusions`.
-const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
+const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer", unswappable: true };
 
 // ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
 

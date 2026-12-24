@@ -225,6 +225,8 @@ export interface AbilityHandler {
   unsuppressable?: boolean;
   /** Imitation and Décalquage can't copy it (Showdown's `failroleplay`, injected from the reference). */
   uncopyable?: boolean;
+  /** Échange and Âme Vagabonde can't move it (Showdown's `failskillswap`), though it can be suppressed. */
+  unswappable?: boolean;
   blocksIndirectDamage?: boolean;
   blocksRecoil?: boolean;
   preventsCrit?: boolean;

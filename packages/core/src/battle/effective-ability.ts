@@ -16,21 +16,22 @@ import type { PokemonInstance } from "../types/pokemon-instance";
  * Tension, Brise Moule).
  */
 export function effectiveAbilityId(pokemon: PokemonInstance): string | undefined {
+  const carriedId = carriedAbilityId(pokemon);
+  // Gaz Inhibiteur (neutralizing-gas, plan 163): within its r2 aura every ability is neutralized —
+  // except Gaz Inhibiteur itself (a holder never suppresses its own gas).
+  return pokemon.abilitySuppressedByGas && carriedId !== "neutralizing-gas" ? undefined : carriedId;
+}
+
+/**
+ * The ability this mon carries even where Gaz Inhibiteur silences it, for what moves abilities around
+ * (Échange, Âme Vagabonde): the gas mutes an ability, it doesn't take it away.
+ */
+export function carriedAbilityId(pokemon: PokemonInstance): string | undefined {
   if (pokemon.abilitySuppressed) {
     return undefined;
   }
-  let baseId: string | undefined;
   if (pokemon.abilityIdOverride) {
-    baseId = pokemon.abilityIdOverride;
-  } else if (pokemon.transformState) {
-    baseId = pokemon.transformState.abilityId;
-  } else {
-    baseId = pokemon.abilityId;
+    return pokemon.abilityIdOverride;
   }
-  // Gaz Inhibiteur (neutralizing-gas, plan 163): within its r2 aura every ability is neutralized —
-  // except Gaz Inhibiteur itself (a holder never suppresses its own gas).
-  if (pokemon.abilitySuppressedByGas && baseId !== "neutralizing-gas") {
-    return undefined;
-  }
-  return baseId;
+  return pokemon.transformState ? pokemon.transformState.abilityId : pokemon.abilityId;
 }
