@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { DefensiveKind } from "../enums/defensive-kind";
+import { EntryHazardKind } from "../enums/entry-hazard-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { MegaBlockReason } from "../enums/mega-block-reason";
 import { PlayerId } from "../enums/player-id";
@@ -260,6 +261,42 @@ describe("rule 3: what changes and what stays", () => {
     megaEvolve(battle);
 
     expect(monOf(battle, "caster").currentHp).toBe(0);
+  });
+});
+
+describe("rule 3: the ground under Méga-Dracaufeu X", () => {
+  const over = (currentHp: number, layers: number, terrain?: TerrainType) => {
+    const battle = setupMove("tackle", { caster: { ...CHARIZARD_X, currentHp } });
+    const { state } = battle;
+    state.entryHazards.push({ kind: EntryHazardKind.Spikes, tile: { x: 2, y: 2 }, layers });
+    const tile = state.grid[2]?.[2];
+    if (tile !== undefined && terrain !== undefined) {
+      tile.terrain = terrain;
+    }
+    const isFatal = battle.engine.megaOfferOf("caster")?.isFatal;
+    megaEvolve(battle);
+    return { isFatal, currentHp: monOf(battle, "caster").currentHp };
+  };
+  const maxHp = CHARIZARD_X.maxHp ?? 0;
+
+  it("foresees the traps that finish it", () => {
+    const loss = Math.floor(maxHp / 4);
+    expect(over(loss, 3)).toEqual({ isFatal: true, currentHp: 0 });
+    expect(over(loss + 1, 3)).toEqual({ isFatal: false, currentHp: 1 });
+  });
+
+  it("adds what the ground itself takes", () => {
+    const survivor = over(maxHp, 1, TerrainType.Swamp);
+    expect(survivor.isFatal).toBe(false);
+    const loss = maxHp - survivor.currentHp;
+    expect(over(loss, 1, TerrainType.Swamp).isFatal).toBe(true);
+    expect(over(loss + 1, 1, TerrainType.Swamp).isFatal).toBe(false);
+  });
+
+  it("says nothing of a trap that Méga-Dracaufeu Y keeps flying over", () => {
+    const { engine, state } = setupMove("tackle", { caster: { ...CHARIZARD_Y, currentHp: 1 } });
+    state.entryHazards.push({ kind: EntryHazardKind.Spikes, tile: { x: 2, y: 2 }, layers: 3 });
+    expect(engine.megaOfferOf("caster")?.isFatal).toBe(false);
   });
 });
 
