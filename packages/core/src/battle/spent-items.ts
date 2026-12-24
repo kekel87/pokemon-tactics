@@ -4,7 +4,6 @@ import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
-import { isBerryEatenByAnother } from "./cheek-pouch";
 import { eatBerry } from "./eat-berry";
 import { effectiveAbilityId } from "./effective-ability";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
@@ -23,10 +22,10 @@ export function spentItemReactions(
   events: readonly BattleEvent[],
   itemRegistry: HeldItemHandlerRegistry | null,
 ): BattleEvent[] {
-  return events.flatMap((event, index) => {
+  return events.flatMap((event) => {
     const isUsed =
       event.type === BattleEventType.HeldItemConsumed || event.type === BattleEventType.ItemFlung;
-    if (!isUsed || isBerryEatenByAnother(events, index)) {
+    if (!isUsed || ("eatenById" in event && event.eatenById !== undefined)) {
       return [];
     }
     const spender = state.pokemon.get(event.pokemonId);

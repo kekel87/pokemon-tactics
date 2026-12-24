@@ -33,7 +33,12 @@ export function eatBerryFromHit(context: EffectContext, target: PokemonInstance)
   }
   removeHeldItem(target);
   return [
-    { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: berry.id },
+    {
+      type: BattleEventType.HeldItemConsumed,
+      pokemonId: target.id,
+      itemId: berry.id,
+      eatenById: context.attacker.id,
+    },
     ...eatBerry(
       context.attacker,
       berry,
