@@ -453,6 +453,7 @@ const fr: Translations = {
   "worldMap.legend.choose": "Choisir un lieu",
   "worldMap.legend.go": "Y aller",
   "worldMap.legend.actions": "Actions",
+  "worldMap.legend.menu": "Menu",
   "worldMap.legend.camera": "Caméra",
   "worldMap.legend.zoom": "Zoom",
   "worldMap.legend.back": "Retour",
