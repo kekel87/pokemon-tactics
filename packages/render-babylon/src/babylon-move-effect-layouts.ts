@@ -72,7 +72,7 @@ export interface LayoutContext {
   screenAngle(from: Vector3, to: Vector3): number;
 }
 
-interface EffectLayout {
+export interface EffectLayout {
   particles: Particle[];
   /** When the effect reaches its target (a shot's arrival); 0 for effects that do not travel. */
   impactMs: number;
@@ -164,18 +164,18 @@ const AROUND_OFFSETS: readonly (readonly [number, number])[] = [
 ];
 
 /** A fixed spread of values in [0, 1) by index: varied, yet the same at every replay (scrub). */
-function scatter(index: number): number {
+export function scatter(index: number): number {
   const value = Math.sin(index * 12.9898 + 78.233) * 43758.5453;
   return value - Math.floor(value);
 }
 
 /** Straight-line distance, in tiles: how long a shot flies, how long a ray is. */
-function tileDistance(a: Position, b: Position): number {
+export function tileDistance(a: Position, b: Position): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
 /** Flight time over a distance (tiles) at PMD Origins' pace, never shorter than a glimpse. */
-function flightMs(distance: number): number {
+export function flightMs(distance: number): number {
   return Math.max(
     BABYLON_MOVE_EFFECT_MIN_FLIGHT_MS,
     (distance / BABYLON_MOVE_EFFECT_PROJECTILE_TILES_PER_SECOND) * 1000,
