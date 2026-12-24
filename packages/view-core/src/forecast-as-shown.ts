@@ -1,7 +1,8 @@
 import {
+  acrossCloneWear,
   type BattleEngine,
   type BattleState,
-  computeSubstituteHp,
+  freshCloneHp,
   hasSubstitute,
   type MovePreview,
   type PokemonInstance,
@@ -40,7 +41,7 @@ function readAsShown<T>(
 
 /**
  * The fog hides how worn the Clone of a foe is: the forecast spans from a fresh one to one about to
- * break, or the hits it lets through would tell. A teammate may have given it (Queulonage).
+ * break, or the hits it lets through would tell.
  */
 function throughUnknownClone(
   engine: Pick<BattleEngine, "withMonsAs">,
@@ -52,16 +53,10 @@ function throughUnknownClone(
     const guessed = { ...target, substituteHp };
     return engine.withMonsAs([guessed], () => read(guessed));
   };
-  const cloneHps = [...state.pokemon.values()]
-    .filter(({ playerId }) => playerId === target.playerId)
-    .map(({ maxHp }) => computeSubstituteHp(maxHp));
-  const fresh = against(Math.max(...cloneHps));
-  const most = against(1)?.damage?.pastClone;
-  if (!fresh?.damage?.pastClone || most === undefined) {
-    return fresh;
-  }
-  const pastClone = { ...fresh.damage.pastClone, max: most.max };
-  return { ...fresh, damage: { ...fresh.damage, pastClone } };
+  const fresh = against(freshCloneHp(state, target));
+  return fresh?.damage
+    ? { ...fresh, damage: acrossCloneWear(fresh.damage, against(1)?.damage ?? null) }
+    : fresh;
 }
 
 /**
