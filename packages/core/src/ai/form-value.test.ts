@@ -1,7 +1,7 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
-import { battleFormTraits, CASTER_TILE, FOE_TILE, setupMove } from "../testing";
+import { battleFormMon, battleFormTraits, CASTER_TILE, FOE_TILE, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import { scoreAction } from "./action-scorer";
@@ -128,6 +128,37 @@ describe("the worth of what a hit does to the form of a foe", () => {
     expect(against(eiscue, "close-combat")).toBeGreaterThan(against(frail, "close-combat"));
     expect(against(eiscue, "swift")).toBe(0);
     expect(against(eiscue, "quick-attack", MEDIUM_PROFILE.capabilities)).toBe(0);
+  });
+
+  it("a blow spent on a shell is weighed against the defences of the bare head", () => {
+    const eiscue = battleFormTraits("eiscue", { maxHp: 60, currentHp: 60 });
+    const { engine, state, user, target, move, readerWith } = board(
+      "close-combat",
+      { moveIds: ["close-combat"] },
+      eiscue,
+    );
+    const worth = foeFormWorth(user, target, move, readerWith());
+    state.pokemon.set(
+      "foe",
+      battleFormMon("eiscue", {
+        id: "foe",
+        position: target.position,
+        orientation: target.orientation,
+        playerId: target.playerId,
+        form: "eiscue-noice",
+        iceFaceBroken: true,
+        maxHp: 60,
+        currentHp: 60,
+      }),
+    );
+    const spent = engine.estimateDamage("caster", "close-combat", "foe")?.likely ?? 0;
+    expect(spent).toBeGreaterThan(0);
+    expect(worth).toBeCloseTo(Math.min(0.15 * Math.max(0, 1 - spent / 60), (0.4 * spent) / 60));
+  });
+
+  it("Meloetta alone finds something in Chant Antique", () => {
+    const { user, move, readerWith } = board("relic-song", battleFormTraits("aegislash"), attacker);
+    expect(ownFormWorth(user, move, readerWith())).toBe(0);
   });
 
   it("a full beak makes the hit dearer", () => {

@@ -217,5 +217,16 @@
     "wonder-guard",
     "zen-mode",
     "zero-to-hero"
+  ],
+  "inertOnCopy": [
+    "disguise",
+    "gulp-missile",
+    "hunger-switch",
+    "ice-face",
+    "neutralizing-gas",
+    "protosynthesis",
+    "quark-drive",
+    "tera-shift",
+    "zero-to-hero"
   ]
 }

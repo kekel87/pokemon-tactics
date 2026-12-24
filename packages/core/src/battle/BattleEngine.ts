@@ -588,6 +588,7 @@ export class BattleEngine {
         self: pokemon,
         state: this.state,
         pokemonTypesMap: this.pokemonTypesMap,
+        abilityRegistry: this.abilityRegistry ?? undefined,
       });
       this.startupEvents.push(...events);
     }
@@ -3524,13 +3525,15 @@ export class BattleEngine {
 
   private takeEntryForms(): void {
     for (const pokemon of this.state.pokemon.values()) {
-      const ability = this.abilityRegistry?.getForPokemon(pokemon);
-      if (ability?.entryForm !== undefined && pokemon.currentHp > 0) {
-        this.startupEvents.push(
-          ...changeBattleForm(pokemon, ability.entryForm(pokemon), ability.id),
-        );
+      if (pokemon.currentHp > 0) {
+        this.startupEvents.push(...this.takeEntryForm(pokemon));
       }
     }
+  }
+
+  private takeEntryForm(pokemon: PokemonInstance): BattleEvent[] {
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    return changeBattleForm(pokemon, ability?.entryForm?.(pokemon), ability?.id);
   }
 
   private triggerBattleStart(): void {
@@ -3548,6 +3551,7 @@ export class BattleEngine {
           self: pokemon,
           state: this.state,
           pokemonTypesMap: this.pokemonTypesMap,
+          abilityRegistry: this.abilityRegistry ?? undefined,
         });
         this.startupEvents.push(...events);
       }
@@ -4563,6 +4567,7 @@ export class BattleEngine {
         const raised = this.state.pokemon.get(event.pokemonId);
         if (raised) {
           this.grid.setOccupant(raised.position, raised.id);
+          this.report(this.takeEntryForm(raised), events);
         }
         continue;
       }
@@ -4744,7 +4749,7 @@ export class BattleEngine {
     }
 
     if (effectiveMove.turnsUserForm === true && moveConnected && pokemon.currentHp > 0) {
-      this.report(turnBattleForm(pokemon), events);
+      this.report(turnBattleForm(pokemon, effectiveMove.id), events);
     }
 
     this.playDancers(pokemon, effectiveMove, targets, effectEvents, events);
@@ -4774,7 +4779,10 @@ export class BattleEngine {
         pokemon,
         effectiveMove.targeting.retreatRange,
         retreatPosition,
-        this.staysAfterHitAndRun(effectiveMove, targets, effectEvents),
+        this.staysAfterHitAndRun(effectiveMove, targets, effectEvents, moveConnected),
+        targets.every((target) => target.playerId === pokemon.playerId)
+          ? Arrival.OffTeammate
+          : Arrival.Fresh,
         events,
       );
     }
@@ -5456,19 +5464,24 @@ export class BattleEngine {
   }
 
   /**
-   * Demi-Tour needs someone to hit; Dernier Mot, a status move, needs a stat that really moved, up
+   * Demi-Tour needs a hit that lands, on a Clone too: Abri, an immunity or Absorbe-Eau keep its user in
+   * place, as in the games; Dernier Mot, a status move, needs a stat that really moved, up
    * included (Contestation). Armure Miroir sends the drop back but lets the user go, as in the games.
    */
   private staysAfterHitAndRun(
     move: MoveDefinition,
     targets: readonly PokemonInstance[],
     effectEvents: readonly BattleEvent[],
+    hasConnected: boolean,
   ): HitAndRunRetreatFallbackReason | null {
     if (targets.length === 0) {
       return HitAndRunRetreatFallbackReason.Miss;
     }
     if (move.category !== Category.Status) {
-      return null;
+      const hasStruck =
+        hasConnected ||
+        effectEvents.some((event) => event.type === BattleEventType.SubstituteDamaged);
+      return hasStruck ? null : HitAndRunRetreatFallbackReason.NoEffect;
     }
     const targetIds = new Set(targets.map((target) => target.id));
     const hasWorked = effectEvents.some(
@@ -5488,6 +5501,7 @@ export class BattleEngine {
     retreatRange: RangeConfig,
     retreatPosition: Position | undefined,
     whyItStays: HitAndRunRetreatFallbackReason | null,
+    arrival: Arrival,
     events: BattleEvent[],
   ): void {
     if (whyItStays !== null) {
@@ -5513,7 +5527,7 @@ export class BattleEngine {
     this.grid.setOccupant(retreatPosition, pokemon.id);
     pokemon.position = { ...retreatPosition };
     pokemon.movedThisTurn = true;
-    pokemon.arrival = Arrival.Fresh;
+    pokemon.arrival = arrival;
 
     const retreatEvent: BattleEvent = {
       type: BattleEventType.HitAndRunRetreat,

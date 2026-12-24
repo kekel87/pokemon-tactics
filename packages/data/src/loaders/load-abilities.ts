@@ -21,6 +21,7 @@ export function loadAbilitiesFromReference(
       breakable: ref.flags.breakable,
       unsuppressable: ref.flags.unsuppressable,
       uncopyable: ref.flags.uncopyable,
+      inertOnCopy: ref.flags.inertOnCopy,
       name: { ...ref.names },
       shortDescription: completeLocalizedText(ref.shortDescription),
     };

@@ -1,5 +1,5 @@
 import type { BattleEngine } from "../battle/BattleEngine";
-import { changeBattleForm } from "../battle/battle-form";
+import { changeBattleForm, formsTurnedBy } from "../battle/battle-form";
 import { disposableCopy } from "../battle/disposable-copy";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import { shouldSubstituteBlock } from "../battle/substitute-system";
@@ -65,7 +65,8 @@ export function ownFormWorth(
   move: MoveDefinition,
   reader: FormReader,
 ): number {
-  const [first, second] = user.battleForms ?? [];
+  const cause = move.turnsUserForm === true ? move.id : effectiveAbilityId(user);
+  const [first, second] = cause === undefined ? [] : formsTurnedBy(cause, user);
   if (first === undefined || second === undefined || user.transformState !== undefined) {
     return 0;
   }
@@ -74,7 +75,7 @@ export function ownFormWorth(
   if (move.turnsUserForm === true) {
     return gainBetween(user, inForm(user, other), reader);
   }
-  switch (effectiveAbilityId(user)) {
+  switch (cause) {
     case "zero-to-hero":
       return isInFirst && move.targeting.kind === TargetingKind.HitAndRun
         ? gainBetween(user, inForm(user, other), reader)
@@ -134,7 +135,9 @@ export function foeFormWorth(
   }
   const known = asKnown(target, capabilities);
   if (engine.shellLossOf(user, known, move) !== null) {
-    const bare = { ...known, disguiseBroken: true, iceFaceBroken: true };
+    const shell = effectiveAbilityId(known);
+    const bareForm = shell === undefined ? undefined : formsTurnedBy(shell, known)[1]?.definitionId;
+    const bare = { ...inForm(known, bareForm), disguiseBroken: true, iceFaceBroken: true };
     const spent = engine.withMonsAs(
       [bare],
       () => engine.estimateDamage(user.id, move.id, target.id)?.likely ?? 0,

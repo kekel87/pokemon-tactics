@@ -167,6 +167,7 @@ export interface BattleStartContext {
   self: PokemonInstance;
   state: BattleState;
   pokemonTypesMap: Map<string, PokemonType[]>;
+  abilityRegistry: AbilityHandlerRegistry | undefined;
 }
 
 export interface AuraCheckContext {
@@ -228,6 +229,8 @@ export interface AbilityHandler {
   uncopyable?: boolean;
   /** Échange and Âme Vagabonde can't move it (Showdown's `failskillswap`), though it can be suppressed. */
   unswappable?: boolean;
+  /** A Morphing copy gets it but it does nothing (Showdown's `notransform`, injected from the reference). */
+  inertOnCopy?: boolean;
   blocksIndirectDamage?: boolean;
   blocksRecoil?: boolean;
   preventsCrit?: boolean;
