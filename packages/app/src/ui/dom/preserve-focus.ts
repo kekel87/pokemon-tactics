@@ -67,8 +67,17 @@ function restore(host: HTMLElement, address: FocusAddress): void {
   // Dans une famille, se rabattre sur le dernier est sûr et utile : activer le dernier chip d'une
   // rangée qui raccourcit garde le focus sur un chip, au lieu de le renvoyer au `<body>`.
   const target = candidates[address.ordinal] ?? candidates.at(-1);
-  // À la souris et au doigt, la page ne bouge pas sous le pointeur pour un focus que rien ne dessine.
-  target?.focus({ preventScroll: getInputSystem()?.tracker.isFocusDriven() === false });
+  if (target !== undefined) {
+    focusFromScript(target);
+  }
+}
+
+/**
+ * Pose le focus par script. À la souris et au doigt, la page ne bouge pas sous le pointeur pour un
+ * focus que rien ne dessine ; au clavier et à la manette, le contrôle focalisé doit rester à l'écran.
+ */
+export function focusFromScript(control: HTMLElement): void {
+  control.focus({ preventScroll: getInputSystem()?.tracker.isFocusDriven() === false });
 }
 
 /**
