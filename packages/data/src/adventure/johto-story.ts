@@ -85,8 +85,14 @@ export const JOHTO_STORY = {
       { by: ELM, text: "johto.elm.go" },
     ],
   },
-  // Pas de combat au labo dans ce jeu : le premier dresseur de la Route 30, qu'on ne contourne pas.
-  tutorialTrainer: "johto-youngster-joey",
+  // Pas de combat au labo dans ce jeu : le rival, à Ville Griotte, est le premier dresseur affronté.
+  tutorialTrainer: "johto-rival-cherrygrove",
+  // Comme dans HeartGold : Joey et Mikey s'affrontent entre eux jusqu'au retour de l'œuf.
+  trainersWaitFor: {
+    "route-30-1": { flag: JohtoFlag.EggDelivered },
+    "route-30-2": { flag: JohtoFlag.EggDelivered },
+    "route-30-3": { flag: JohtoFlag.EggDelivered },
+  },
   starters: ["chikorita", "cyndaquil", "totodile"],
   rivalStarters: {
     chikorita: ["cyndaquil", "quilava", "typhlosion"],
