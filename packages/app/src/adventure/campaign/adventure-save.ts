@@ -181,6 +181,17 @@ function attackingMoves(): ReadonlySet<string> {
   return attackingMoveIds;
 }
 
+/** Met une question en attente ; la même capacité ne se demande qu'une fois à un Pokémon. */
+export function addPendingMove(
+  save: Pick<AdventureSave, "pendingMoves">,
+  added: PendingMove,
+): void {
+  const { uid, moveId } = added;
+  if (!save.pendingMoves.some((entry) => entry.uid === uid && entry.moveId === moveId)) {
+    save.pendingMoves.push({ uid, moveId });
+  }
+}
+
 /** Une équipe d'Aventure : six Pokémon, les autres vont au PC. */
 export const ADVENTURE_TEAM_SIZE = 6;
 
@@ -276,7 +287,12 @@ export function migrateSave(raw: unknown): AdventureSave {
   const defaults = newAdventureSave("");
   const merged = { ...defaults, ...(save as Partial<AdventureSave>) } as AdventureSave;
   assertSaveShape(merged);
-  return merged;
+  // Une partie d'avant la règle peut garder deux fois la même question.
+  const unique: Pick<AdventureSave, "pendingMoves"> = { pendingMoves: [] };
+  for (const pending of merged.pendingMoves) {
+    addPendingMove(unique, pending);
+  }
+  return { ...merged, ...unique };
 }
 
 /** Une sauvegarde importée à la main peut être n'importe quoi : la forme se vérifie avant d'ouvrir la carte. */
