@@ -293,7 +293,12 @@ describe("Johto story", () => {
       ...story.visits,
     ].map((entry) => entry.nodeId);
 
-    expect(story.edgeLocks.filter(({ between }) => !links.has(between.join(">")))).toEqual([]);
+    const closed = [
+      ...story.edgeLocks.map(({ between }) => between),
+      ...(story.unfinished?.between ?? []),
+    ];
+
+    expect(closed.filter((between) => !links.has(between.join(">")))).toEqual([]);
     expect(
       [
         ...places,

@@ -2,6 +2,7 @@ import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   arrivalEvent,
+  gymLock,
   legendAt,
   lockBetween,
   lockedNodes,
@@ -80,6 +81,26 @@ describe("test saves", () => {
     expect(save.keyItems).toEqual(["pokedex"]);
     save.defeatedTrainers = [];
     expect(pendingTrainers(save, "route-30-1").map(({ name }) => name)).toEqual(["Gamin Joey"]);
+  });
+
+  it.each([
+    ["johto-blanche", "goldenrod-city", "leader-whitney"],
+    ["johto-mortimer", "ecruteak-city", "leader-morty"],
+    ["johto-jasmine", "olivine-city", "leader-jasmine"],
+  ] as const)("%s: in %s, only %s is left in an open gym", async (name, town, leader) => {
+    const save = buildTestSave(name);
+
+    expect(save.position).toBe(town);
+    expect(nextQuestNode(save)).toBe(town);
+    expect(gymLock(save, town)).toBeNull();
+    expect(nextGymOpponents(save, town).map(({ id }) => id)).toEqual([leader]);
+  });
+
+  it("Johto saves keep the levels and the moves of a played game", () => {
+    const [starter] = buildTestSave("johto-albert").team;
+
+    expect(starter?.level).toBe(13);
+    expect(starter?.moveIds).toContain("smokescreen");
   });
 
   it("builds the same save twice", () => {

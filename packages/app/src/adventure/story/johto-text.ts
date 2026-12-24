@@ -41,8 +41,10 @@ export const JOHTO_FR = {
   "johto.rival.victoryRoad":
     "Encore toi ? Tu vas à la Ligue ? Pas la peine : c'est moi qui deviendrai le meilleur dresseur du monde !",
   "johto.rival.site": "… Toi ? Je cherche des Pokémon forts, pas des faibles. Écarte-toi !",
-  "johto.rival.won": "Humpf ! Tu as gagné contre un Pokémon qui débute. Ne t'emballe pas.",
+  "johto.rival.won": "Humpf ! Tu as eu de la chance, voilà tout. Ne t'emballe pas.",
   "johto.rival.lost": "Humpf ! Je savais bien que tu ne valais rien.",
+  "johto.lock.unfinished":
+    "Les travaux barrent la route : la suite de Johto arrive dans une prochaine version du jeu.",
   "johto.lock.egg": "Tu as un œuf à rapporter au Prof. Orme avant d'aller plus loin.",
   "johto.lock.zephyr":
     "Un homme t'arrête : « La route est longue vers le sud. Va d'abord gagner le Badge Zéphyr à l'Arène de Mauville ! »",
@@ -142,6 +144,26 @@ export const JOHTO_FR = {
     "Je suis Albert, champion de l'Arène de Mauville. On dit qu'un peu d'électricité suffit contre les Pokémon Vol… Je vais te montrer la vraie puissance des oiseaux !",
   "leader.falkner.won":
     "Zut… Les oiseaux de mon père ! Bon, tu l'as mérité : voici le Badge Zéphyr.",
+  "leader.bugsy.intro":
+    "Moi, c'est Hector ! Les Pokémon Insecte n'ont pas de secret pour moi : mes recherches feront de moi le meilleur spécialiste. Regarde ce que j'ai appris !",
+  "leader.bugsy.won":
+    "Incroyable… Tu t'y connais en Pokémon ! Mes recherches ne sont pas finies. Tiens, le Badge Essaim !",
+  "leader.whitney.intro":
+    "Salut, moi c'est Blanche ! Tout le monde aimait les Pokémon, alors je m'y suis mise aussi. Ils sont trop mignons ! Tu veux te battre ? Je te préviens, je suis forte !",
+  "leader.whitney.won":
+    "Snif… Ouiiin ! C'est vraiment trop méchant ! … Snif… Bon, d'accord. Voilà le Badge Plaine.",
+  "leader.morty.intro":
+    "Je suis Mortimer. À Rosalia, on vénère les Pokémon légendaires, et je m'entraîne pour voir un jour celui aux ailes arc-en-ciel. Tu m'aideras à atteindre ce niveau !",
+  "leader.morty.won":
+    "Je ne suis pas encore prêt… Ton potentiel dépasse le mien. Le Badge Brume est à toi.",
+  "leader.chuck.intro":
+    "Wahaha ! Moi, c'est Chuck ! Je m'entraîne chaque jour sous une cascade ! Quel rapport avec les Pokémon ? Euh… aucun. Mais en garde !",
+  "leader.chuck.won":
+    "Wahaha ! Quelle belle défaite ! Prends le Badge Choc. Et voici le médicament de la pharmacie, pour le Pharamp de Jasmine !",
+  "leader.jasmine.intro":
+    "Merci… Grâce au médicament, Pharamp va mieux. Je suis Jasmine, la championne d'Oliville. J'utilise le type Acier. Tu connais ? C'est froid, dur, tranchant… Euh… je plaisante. En garde !",
+  "leader.jasmine.won":
+    "Tu te bats mieux que moi, et tu as bon cœur. Comme le veut la Ligue, je te remets le Badge Minéral.",
   "item.mystery-egg": "Œuf Mystère",
   "badge.zephyr-badge": "Badge Zéphyr",
   "badge.hive-badge": "Badge Essaim",
@@ -195,8 +217,10 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.rival.victoryRoad":
     "You again? Going to the League? Don't bother: I'm the one who will be the world's greatest Trainer!",
   "johto.rival.site": "… You? I'm looking for strong Pokémon, not weak ones. Out of my way!",
-  "johto.rival.won": "Humph! You beat a Pokémon that's just starting out. Don't get excited.",
+  "johto.rival.won": "Humph! You got lucky, that's all. Don't get excited.",
   "johto.rival.lost": "Humph! I knew you were worthless.",
+  "johto.lock.unfinished":
+    "The road is closed for works: the rest of Johto is coming in a future version of the game.",
   "johto.lock.egg": "You have an egg to take back to Prof. Elm before going further.",
   "johto.lock.zephyr":
     'A man stops you: "It\'s a long road south. Win the Zephyr Badge at the Violet City Gym first!"',
@@ -294,6 +318,26 @@ export const JOHTO_EN: JohtoTexts = {
     "I'm Falkner, the Violet City Gym Leader. People say a jolt of electricity is enough against Flying-type Pokémon… I'll show you the real power of birds!",
   "leader.falkner.won":
     "Darn… My dad's cherished birds! All right, you've earned it: here is the Zephyr Badge.",
+  "leader.bugsy.intro":
+    "I'm Bugsy! I know everything about Bug-type Pokémon, and my research will make me the authority on them. Let me show you what I've learned!",
+  "leader.bugsy.won":
+    "Amazing… You really know Pokémon! My research isn't over yet. Here, take the Hive Badge!",
+  "leader.whitney.intro":
+    "Hi, I'm Whitney! Everyone was into Pokémon, so I got into it too. They're super cute! You want to battle? I'm warning you, I'm good!",
+  "leader.whitney.won":
+    "Sob… Waaah! You're such a meanie! … Sniff… Oh, all right. Here's the Plain Badge.",
+  "leader.morty.intro":
+    "I'm Morty. Here in Ecruteak we revere the legendary Pokémon, and I train to see the rainbow-winged one someday. You will help me reach that level!",
+  "leader.morty.won":
+    "I'm not good enough yet… Your potential goes beyond mine. The Fog Badge is yours.",
+  "leader.chuck.intro":
+    "Wahaha! I'm Chuck! I train under a waterfall every day! What does that have to do with Pokémon? Um… nothing. But on guard!",
+  "leader.chuck.won":
+    "Wahaha! What a fine loss! Take the Storm Badge. And here's the pharmacy's medicine, for Jasmine's Ampharos!",
+  "leader.jasmine.intro":
+    "Thank you… With the medicine, Ampharos is feeling better. I'm Jasmine, the Olivine Gym Leader. I use the Steel type. Do you know it? It's cold, hard, sharp… Um… I'm joking. On guard!",
+  "leader.jasmine.won":
+    "You're a better Trainer than me, in skill and in kindness. By the League's rules, I give you the Mineral Badge.",
   "item.mystery-egg": "Mystery Egg",
   "badge.zephyr-badge": "Zephyr Badge",
   "badge.hive-badge": "Hive Badge",
@@ -347,6 +391,8 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.rival.site": "… ¿Tú? Busco Pokémon fuertes, no débiles. ¡Aparta!",
   "johto.rival.won": "¡Bah! Has ganado a un Pokémon que acaba de empezar. No te emociones.",
   "johto.rival.lost": "¡Bah! Ya sabía yo que no valías nada.",
+  "johto.lock.unfinished":
+    "La carretera está en obras: el resto de Johto llegará en una próxima versión del juego.",
   "johto.lock.egg": "Tienes que llevar un huevo al Prof. Elm antes de ir más lejos.",
   "johto.lock.zephyr":
     "Un hombre te detiene: «El camino al sur es largo. ¡Gana antes la Medalla Céfiro en el Gimnasio de Ciudad Malva!».",
@@ -447,6 +493,26 @@ export const JOHTO_ES: JohtoTexts = {
     "Soy Pegaso, líder del Gimnasio de Ciudad Malva. Dicen que basta un poco de electricidad contra los Pokémon de tipo Volador… ¡Te enseñaré el verdadero poder de las aves!",
   "leader.falkner.won":
     "Vaya… ¡Las aves de mi padre! Está bien, te la has ganado: aquí tienes la Medalla Céfiro.",
+  "leader.bugsy.intro":
+    "¡Soy Antón! Los Pokémon de tipo Bicho no tienen secretos para mí, y mis estudios me harán el mayor experto. ¡Mira lo que he aprendido!",
+  "leader.bugsy.won":
+    "Increíble… ¡Sabes mucho de Pokémon! Mis estudios aún no han acabado. ¡Toma, la Medalla Colmena!",
+  "leader.whitney.intro":
+    "¡Hola, soy Blanca! A todo el mundo le gustaban los Pokémon, así que yo también me animé. ¡Son monísimos! ¿Quieres combatir? ¡Te aviso, soy buena!",
+  "leader.whitney.won":
+    "Snif… ¡Buaaa! ¡Qué malas pulgas! … Snif… Está bien. Aquí tienes la Medalla Planicie.",
+  "leader.morty.intro":
+    "Soy Morti. En Ciudad Iris veneramos a los Pokémon legendarios, y entreno para ver algún día al de las alas de arcoíris. ¡Tú me ayudarás a alcanzar ese nivel!",
+  "leader.morty.won":
+    "Aún no estoy preparado… Tu potencial supera al mío. La Medalla Niebla es tuya.",
+  "leader.chuck.intro":
+    "¡Uajaja! ¡Soy Aníbal! ¡Entreno cada día bajo una cascada! ¿Qué tiene que ver con los Pokémon? Eh… nada. ¡Pero en guardia!",
+  "leader.chuck.won":
+    "¡Uajaja! ¡Qué buena derrota! Toma la Medalla Tormenta. ¡Y aquí tienes la medicina de la farmacia, para el Ampharos de Yasmina!",
+  "leader.jasmine.intro":
+    "Gracias… Con la medicina, Ampharos está mejor. Soy Yasmina, la líder de Ciudad Olivo. Uso el tipo Acero. ¿Lo conoces? Es frío, duro, afilado… Eh… es broma. ¡En guardia!",
+  "leader.jasmine.won":
+    "Combates mejor que yo, y tienes buen corazón. Según las reglas de la Liga, te entrego la Medalla Mineral.",
   "item.mystery-egg": "Huevo Misterioso",
   "badge.zephyr-badge": "Medalla Céfiro",
   "badge.hive-badge": "Medalla Colmena",

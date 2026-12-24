@@ -76,6 +76,7 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [Flag.HallOfFame]: "Ligue Pokémon",
   [JohtoFlag.EggReceived]: "Œuf Mystère reçu",
   [JohtoFlag.EggDelivered]: "Œuf Mystère livré",
+  [JohtoFlag.Surf]: "CS Surf",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
