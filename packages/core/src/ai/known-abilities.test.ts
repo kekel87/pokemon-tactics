@@ -795,15 +795,57 @@ describe("the AI and moves that serve once", () => {
     }
   });
 
+  it("reads the item and the ability behind the blow only once it may know them", () => {
+    const foe = { moveIds: ["double-edge"] };
+    const armed = [{ heldItemId: HeldItemId.ChoiceBand }, { abilityId: "huge-power" }];
+    const bluff = (profile: AiProfile, hidden: Partial<PokemonInstance> = {}) =>
+      score("fake-out", { caster: { currentHp: 200 }, foe: { ...foe, ...hidden }, profile });
+    for (const hidden of armed) {
+      expect(bluff(EASY_PROFILE, hidden)).toBe(bluff(EASY_PROFILE));
+      expect(bluff(MEDIUM_PROFILE, hidden)).toBe(bluff(MEDIUM_PROFILE));
+      expect(bluff(HARD_PROFILE, hidden)).toBeGreaterThan(bluff(HARD_PROFILE));
+    }
+  });
+
+  it.each([
+    ["recharges", { recharging: true }],
+    ["falls to the hit", { currentHp: 1 }],
+  ])("counts no turn denied by Bluff to a foe that %s", (_label, foe) => {
+    for (const profile of [EASY_PROFILE, MEDIUM_PROFILE, HARD_PROFILE]) {
+      const against = (moveId: string) =>
+        score("fake-out", {
+          caster: { currentHp: 60 },
+          foe: { ...foe, moveIds: [moveId] },
+          profile,
+        });
+      expect(against("double-edge")).toBeCloseTo(against("splash"));
+    }
+  });
+
+  it("denies no turn to a holder of Attention, once it knows of it", () => {
+    const foe = { moveIds: ["double-edge"], abilityId: "inner-focus" };
+    const bluff = (against: Partial<PokemonInstance>, profile: AiProfile) =>
+      score("fake-out", { caster: { currentHp: 60 }, foe: against, profile });
+    const scared = { ...foe, abilityId: undefined };
+
+    expect(bluff(foe, MEDIUM_PROFILE)).toBe(bluff(scared, MEDIUM_PROFILE));
+    expect(bluff({ ...foe, revealedAbility: true }, MEDIUM_PROFILE)).toBeLessThan(
+      bluff(scared, MEDIUM_PROFILE),
+    );
+    expect(bluff(foe, HARD_PROFILE)).toBeLessThan(bluff(scared, HARD_PROFILE));
+  });
+
   it("cries for a Dragon rather than pass, at every level, until its crit is sure", () => {
     const cheer = (
       critStageBoost: number,
       profile: AiProfile,
       type: PokemonType = PokemonType.Dragon,
+      foe: Partial<PokemonInstance> = { position: { x: 5, y: 5 } },
     ) => {
       const { engine, state } = setupMove("dragon-cheer", {
+        caster: { moveIds: ["dragon-cheer", "tackle"] },
         ally: { critStageBoost, typeOverride: [type] },
-        foe: { position: { x: 5, y: 5 } },
+        foe,
       });
       return scoreAction(
         {
@@ -821,7 +863,11 @@ describe("the AI and moves that serve once", () => {
     for (const profile of [EASY_PROFILE, MEDIUM_PROFILE, HARD_PROFILE]) {
       expect(cheer(0, profile)).toBeGreaterThan(FACING_THE_FOE);
       expect(cheer(3, profile)).toBeLessThan(0);
-      expect(cheer(0, profile, PokemonType.Normal)).toBeLessThan(cheer(0, profile));
+      for (const foe of [{ position: { x: 5, y: 5 } }, { position: FOE_TILE }]) {
+        const first = cheer(0, profile, PokemonType.Normal, foe);
+        expect(first).toBeLessThan(cheer(0, profile, PokemonType.Dragon, foe));
+        expect(first).toBeLessThanOrEqual(cheer(1, profile, PokemonType.Normal, foe));
+      }
     }
   });
 });
