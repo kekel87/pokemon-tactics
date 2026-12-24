@@ -106,7 +106,6 @@ Noms français à relire dans `packages/data/reference/items.json` et `abilities
 4. Rayquaza garde son objet libre, règle des jeux. Son build déjà au tirage « Aléatoire » connaît Draco-Ascension :
    il peut donc méga-évoluer sans qu'aucune gemme n'y soit tirée.
 5. Zygarde doit prendre sa Forme Parfaite (sous la moitié des PV) avant de méga-évoluer : rare en combat.
-6. Transperceuse traverse les protections à 1/4 des dégâts. Poing Invisible reste à pleine puissance (jeux
-   principaux) ; Champions le met aussi à 1/4.
+6. Transperceuse traverse les protections à 1/4 des dégâts, et Poing Invisible aussi désormais, comme dans Champions.
 7. Le choix d'objet cache les gemmes des autres espèces.
 8. Textes espagnols des talents de Champions, et texte de Saveur Spéciale : écrits par nous, sans source officielle.

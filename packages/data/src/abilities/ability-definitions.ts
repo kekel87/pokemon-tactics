@@ -3346,8 +3346,8 @@ const dauntlessShield: AbilityHandler = {
   onBattleStart: (context) => raiseOwnStat(context.self, StatName.Defense, 1, "dauntless-shield"),
 };
 
-// Poing Invisible (unseen-fist): contact moves go through Abri and Détection (`resolveEffectiveMove`).
-const unseenFist: AbilityHandler = { id: "unseen-fist", contactBypassesProtect: true };
+// Poing Invisible (unseen-fist): the same, as Pokémon Champions has it.
+const unseenFist: AbilityHandler = { ...piercingDrill, id: "unseen-fist" };
 
 // Marker read by a core system: Cercle d'Énergie (`ally-move-boost`).
 const powerSpot: AbilityHandler = { id: "power-spot" };
