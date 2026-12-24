@@ -6888,11 +6888,11 @@
       "ability": "overcoat",
       "heldItemId": "charti-berry",
       "nature": "impish",
-      "moveIds": ["foul-play", "brave-bird", "knock-off", "roost"],
+      "moveIds": ["foul-play", "brave-bird", "knock-off", "u-turn"],
       "statSpread": { "hp": 32, "defense": 32, "spDefense": 2 },
       "gender": "female",
       "source": "custom",
-      "notes": "Tricherie retourne contre l'adversaire sa propre Attaque. Atterrissage la soigne, la Baie Charti amortit un coup Roche."
+      "notes": "Tricherie retourne contre l'adversaire sa propre Attaque. Demi-Tour la dégage, la Baie Charti amortit un coup Roche."
     },
     {
       "id": "durant-hustle",
