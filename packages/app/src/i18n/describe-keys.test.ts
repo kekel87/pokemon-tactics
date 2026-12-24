@@ -139,14 +139,14 @@ const TILE_STATE = {
 } as unknown as BattleState;
 
 for (const pokemon of [LOADED_POKEMON, SWAPPED_POKEMON, SLOW_STARTER, SCHOOLED]) {
-  buildInfoPanelView(recordingContext, pokemon, AURA_STATE, false);
+  buildInfoPanelView(recordingContext, pokemon, AURA_STATE, 100);
 }
 for (const type of Object.values(StatusType)) {
   buildInfoPanelView(
     recordingContext,
     { ...LOADED_POKEMON, statusEffects: [{ type, remainingTurns: null }] } as PokemonInstance,
     AURA_STATE,
-    false,
+    100,
   );
 }
 buildTileInfoView(recordingContext, TILE_STATE, ORIGIN);

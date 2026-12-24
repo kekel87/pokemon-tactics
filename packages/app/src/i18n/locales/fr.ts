@@ -1080,7 +1080,7 @@ const fr: Translations = {
   "moveTooltip.tag.powerSplit": "⚖️ Partage à égalité Attaque et Atq. Spé. avec la cible",
   "moveTooltip.tag.batonPass": "🤝 Donne à l'allié ses changements de stats",
   "moveTooltip.tag.helpingHand": "🤝 Prochaine attaque de l'allié ×1,5",
-  "moveTooltip.tag.beatUp": "👥 Un coup par membre de l'équipe debout et sans statut",
+  "moveTooltip.tag.beatUp": "👥 Un coup pour lui, un de plus par coéquipier debout et sans statut",
   "moveTooltip.tag.venomDrench": "☠️ Cible empoisonnée : Attaque, Atq. Spé. et Vitesse -1",
   "moveTooltip.tag.transform": "🎭 Copie la cible : forme, stats, types, talent et attaques",
   "moveTooltip.tag.minimized":

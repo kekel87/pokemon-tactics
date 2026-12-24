@@ -978,8 +978,8 @@ export class BattleOrchestrator {
           this.context,
           active,
           this.state,
-          active.playerId === this.viewerPlayerId(),
           this.engine.getDisplaySpeed(active),
+          active.playerId === this.viewerPlayerId(),
         )
       : null;
     // While a confirm is open the panel keeps its attack extension and the cursor card stays locked
@@ -1045,8 +1045,8 @@ export class BattleOrchestrator {
             this.context,
             shown,
             this.state,
-            isAlly,
             this.engine.getDisplaySpeed(shown),
+            isAlly,
           )
         : null,
     );

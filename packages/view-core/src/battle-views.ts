@@ -315,8 +315,8 @@ export function buildInfoPanelView(
   context: PresentationContext,
   pokemon: PokemonInstance,
   state: BattleState,
+  speed: number,
   isAlly = false,
-  speed = effectiveDisplayStat(pokemon, StatName.Speed),
 ): InfoPanelData {
   const language = context.getLanguage();
   // Fog (plan 176): an enemy withholds its exact HP, its held item until a reveal effect scouts it,
