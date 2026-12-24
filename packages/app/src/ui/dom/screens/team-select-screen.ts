@@ -19,6 +19,7 @@ import {
   type StartMessage,
 } from "@pokemon-tactic/network";
 import { Modal } from "@pokemon-tactic/ui-dom";
+import { loadSprites } from "@pokemon-tactic/view-core";
 import { buildOnlineTelemetryTeams, buildTelemetryTeams } from "../../../analytics/team-telemetry";
 import {
   countAction,
@@ -30,6 +31,7 @@ import {
 } from "../../../analytics/telemetry";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import type { NetworkIntent } from "../../../app/screens";
+import { cryId } from "../../../audio/cry-id";
 import { musicDisplayName } from "../../../audio/music-names";
 import { resolveMusicId } from "../../../audio/music-tracks";
 import { preloadSoundBundle } from "../../../audio/sound-bank";
@@ -1346,10 +1348,31 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   const isSelfReady = (): boolean =>
     roomView?.seats.find((seat) => seat.seat === room?.seat)?.ready === true;
 
+  /**
+   * Fetches the chosen teams' sprites while the player is still on this screen, then the battle's
+   * sounds — once every team is known only: a sound file still downloading at launch would slow down
+   * the sprites of a team drawn or picked last.
+   */
+  const warmChosenTeams = async (): Promise<void> => {
+    const pokemonIds = slots.flatMap(
+      (slot) => slot.assignedTeam?.slots.map(({ pokemonId }) => pokemonId) ?? [],
+    );
+    try {
+      await loadSprites(pokemonIds);
+    } catch {
+      // Only a head start: the battle asks again, and reports a download that fails.
+      return;
+    }
+    if (slots.every((slot) => slot.assignedTeam !== null)) {
+      preloadSoundBundle(pokemonIds.map(cryId));
+    }
+  };
+
   const render = (): void => {
     if (!root) {
       return;
     }
+    void warmChosenTeams();
     // Le re-rendu reconstruit tout le sous-arbre, ce qui éjecterait le focus vers `<body>` à chaque
     // appui sur un segment (`.claude/rules/html.md`). Le helper partagé retrouve le contrôle par son
     // adresse logique — il a d'abord été écrit ici, puis extrait quand le retour humain a montré que
@@ -1362,9 +1385,6 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   return {
     async mount(host, params) {
-      // What every battle plays, fetched while the teams are being chosen: at launch, only the
-      // fighters' cries are left to compete with their sprites.
-      preloadSoundBundle();
       countScreen(TelemetryScreen.TeamSelect);
       networkIntent = params.network;
 
