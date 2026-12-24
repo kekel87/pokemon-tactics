@@ -119,7 +119,7 @@ describe("buildTeamSelections — la frontière entre état local et contrat sé
   });
 });
 
-const GRAINE_4242 = ["camerupt", "azelf", "sableye", "xatu", "blissey", "granbull"];
+const GRAINE_4242 = ["bronzong", "entei", "sylveon", "bastiodon", "arceus", "lugia"];
 
 describe("buildTeamSelections — le tirage différé au lancement", () => {
   it("tire six Pokemon pour un camp aléatoire, depuis la graine de son index", () => {
