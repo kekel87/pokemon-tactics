@@ -425,6 +425,6 @@ export interface BattleOutcomeGrowth {
   readonly progressBefore: number;
   readonly progressAfter: number;
   readonly learnedMoves: readonly string[];
-  /** Capacités à placer sur quatre déjà connues : le choix se fait ensuite, sur la carte. */
+  /** Capacités à placer sur quatre déjà connues : le choix se fait en quittant le panneau. */
   readonly wantsToLearn: readonly string[];
 }

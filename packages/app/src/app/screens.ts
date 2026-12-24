@@ -1,8 +1,8 @@
 import type { TeamSelection } from "@pokemon-tactic/core";
 import type { NetworkErrorCode, NetworkSeeds, RoomRole } from "@pokemon-tactic/network";
 import type {
-  AdventureBattleOutcome,
   AdventureCombatContext,
+  AdventureReturn,
 } from "../adventure/campaign/adventure-combat";
 import type { TelemetryTeam } from "../analytics/telemetry";
 import type { BattleResumeSave } from "./battle-persistence";
@@ -134,7 +134,7 @@ export interface ScreenParamsById {
   /** L'écran Aventure (plan 251), atteint seulement derrière le verrou `adventure-unlock.ts`. */
   adventure: undefined;
   /** La carte du monde (plan 253), ouverte par « Nouvelle aventure » ; pas de sauvegarde avant le lot 3. */
-  "world-map": { readonly outcome: AdventureBattleOutcome } | undefined;
+  "world-map": AdventureReturn | undefined;
   /**
    * Une cause, quand on revient d'un replay qui n'a pas pu être lu (plan 246) : « Revoir un combat »
    * vit ici depuis le plan 251, le message s'affiche donc sous le bouton qui l'a lancé.
