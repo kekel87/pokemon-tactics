@@ -851,7 +851,7 @@ const en: Translations = {
   "moveTooltip.tag.hazardRemover": "🧹 Clears hazards around the user",
   "moveTooltip.tag.imprison": "🔒 Seals the moves you both know",
   "moveTooltip.tag.ohko": "☠ One-hit KO if it lands (low accuracy)",
-  "moveTooltip.tag.lockIn": "🔁 Locked in 2-3 turns (forced repeat)",
+  "moveTooltip.tag.lockIn": "🔁 Locked in 3 turns (forced repeat)",
   "moveTooltip.tag.lockInConfuse": "🔁 Locked in 2-3 turns, then Confusion",
   "moveTooltip.tag.uproarAura": "🔊 Prevents sleep nearby (radius 3)",
   "moveTooltip.tag.firstActionOnly": "⏱ Usable only on your first turn of the battle",

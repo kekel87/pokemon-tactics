@@ -855,7 +855,7 @@ const es: Translations = {
   "moveTooltip.tag.hazardRemover": "🧹 Elimina las trampas alrededor del usuario",
   "moveTooltip.tag.imprison": "🔒 Sella los movimientos que conocéis ambos",
   "moveTooltip.tag.ohko": "☠ K.O. de un golpe si acierta (precisión baja)",
-  "moveTooltip.tag.lockIn": "🔁 Bloqueado 2-3 turnos (repetición forzada)",
+  "moveTooltip.tag.lockIn": "🔁 Bloqueado 3 turnos (repetición forzada)",
   "moveTooltip.tag.lockInConfuse": "🔁 Bloqueado 2-3 turnos, luego Confusión",
   "moveTooltip.tag.uproarAura": "🔊 Impide dormir alrededor (radio 3)",
   "moveTooltip.tag.firstActionOnly": "⏱ Solo se puede usar en tu primer turno del combate",
