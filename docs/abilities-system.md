@@ -401,7 +401,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Magicien (Magician)** (plan 262) | Les mains vides, vole l'objet d'un Pokémon touché, le plus rapide d'abord, une fois l'attaque finie (`onAfterAttack`) : Casque Brut et baies ont déjà réagi. Glu et Clone protègent. |
 | **Bajoues (Cheek Pouch)** (plan 262) | Chaque baie mangée soigne aussi 1/3 des PV, aussitôt la baie mangée (`cheek-pouch`). |
 | **Aura Féérique, Aura Ténébreuse, Aura Inversée** (plan 262) | Sur tout le terrain : Fée ou Ténèbres ×4/3, ×3/4 avec Aura Inversée (`type-aura-system`). |
-| **Flora-Voile, Gluco-Voile (Flower Veil, Sweet Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : pas de baisse de stat (Plante) ni de sommeil (`veil-system`). |
+| **Flora-Voile, Gluco-Voile (Flower Veil, Sweet Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : pas de baisse de stat ni de statut majeur venus d'un autre pour un Plante (Flora-Voile), pas de sommeil (Gluco-Voile) (`veil-system`). |
 | **Déclic Tactique (Stance Change)** (plan 314) | `formForMove` : Forme Assaut avant toute attaque, Forme Parade avant Bouclier Royal. La prévision lit la même accroche sur une copie. |
 | **Ailes Bourrasque (Gale Wings)** (plan 262) | PV au maximum : capacités Vol à temps de charge ×0,75 (`moveCtMultiplierFor`), coût figé au lancement. |
 | **Pare-Balles (Bulletproof)** (plan 262) | Immunisé contre les balles et bombes (drapeau `bullet`). |

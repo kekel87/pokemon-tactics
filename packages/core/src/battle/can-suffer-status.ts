@@ -10,6 +10,7 @@ import { isOnFieldTerrain } from "./field-terrain-system";
 import { corrodesTypeImmunity, isImmuneToStatusByType } from "./handlers/handle-status";
 import { canReceiveSleep } from "./sleep-eligibility";
 import { isMajorStatus } from "./stat-modifier";
+import { flowerVeilBlock } from "./veil-system";
 
 export interface StatusSuffering {
   state: BattleState;
@@ -44,6 +45,7 @@ export function canSufferStatus({
     (isImmuneToStatusByType(targetTypes, status) &&
       !corrodesTypeImmunity(abilityRegistry, source, status)) ||
     isProtectedFromStatus(state, source, target, status).protected ||
+    flowerVeilBlock({ state, target, targetTypes, source }, status) !== undefined ||
     ((isMajor || status === StatusType.Confused) &&
       isOnFieldTerrain(state, target, targetTypes, FieldTerrain.Misty))
   ) {

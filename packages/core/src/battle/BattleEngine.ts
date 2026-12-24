@@ -268,7 +268,7 @@ import { isUnderNoSleepAura } from "./uproar-aura";
 import { withUserFormType } from "./user-form-type";
 import { hpPaidByUser } from "./user-hp-loss";
 import { hasStruckSomeone, sacrificesItsUser } from "./user-sacrifice";
-import { statusVeilBlock } from "./veil-system";
+import { flowerVeilBlock, statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
@@ -2096,7 +2096,11 @@ export class BattleEngine {
       (status === StatusType.Trapped &&
         effectiveHeldItem(this.state, target, this.itemRegistry)?.immuneToTrapping === true) ||
       isProtectedFromStatus(this.state, attacker, target, status).protected ||
-      statusVeilBlock(this.state, target, status, attacker, move) !== undefined
+      statusVeilBlock(this.state, target, status, attacker, move) !== undefined ||
+      flowerVeilBlock(
+        { state: this.state, target, targetTypes: types, source: attacker, move },
+        status,
+      ) !== undefined
     ) {
       return false;
     }
@@ -5395,11 +5399,14 @@ export class BattleEngine {
           return;
         }
         const abilityBlock = this.abilityBlockOf(pokemon, status);
-        if (abilityBlock.blocked) {
-          for (const event of abilityBlock.events) {
-            this.emit(event);
-            events.push(event);
-          }
+        const blockEvents = abilityBlock.blocked
+          ? abilityBlock.events
+          : flowerVeilBlock(
+              { state: this.state, target: pokemon, targetTypes: types, source: null },
+              status,
+            );
+        if (blockEvents !== undefined) {
+          this.report(blockEvents, events);
           return;
         }
         pokemon.statusEffects.push({ type: status, remainingTurns: null });
