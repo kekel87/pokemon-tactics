@@ -1,0 +1,161 @@
+# Plan 322 : Aventure, Johto en solo
+
+**Statut : plan et données écrits, à relire avant de coder les tranches** · Branche `aventure-johto`, partie de
+`reponses-aventure` · Suite des plans 255, 259, 310, 313 et 315 · Décisions relues : `decision-1211`, `1212`, `1228`,
+`1234`, `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
+
+## Ce que tu verras à l'écran
+
+- « Nouvelle partie » demande la région : Kanto ou Johto. À Johto, le Prof. Orme donne Germignon, Héricendre ou
+  Kaiminus, et tu pars de Bourg Geon.
+- Une partie qui a gagné la Ligue de Kanto propose « Partir pour Johto » au Plateau Indigo : tu gardes tes Pokémon,
+  ton sac et ton argent, et tu reçois un starter de Johto.
+- La carte de Johto a le même style que celle de Kanto : dix villes, vingt routes, onze lieux où entrer et sept
+  à traverser (Caves Jumelles, Bois aux Chênes, Parc Naturel, Antre Noir, Route de Glace, Chutes Tohjo, Route
+  Victoire).
+- L'histoire est celle de HeartGold, réduite à ses verrous : l'œuf de M. Pokémon, la Tour Chétiflor, le Puits
+  Ramoloss, le drôle d'arbre de la Route 36, la Tour Cendrée, le Phare, le Léviator du Lac Colère, le Repaire Rocket
+  d'Acajou, la Tour Radio, Ho-Oh, puis la Ligue avec Clément, Koga, Aldo, Marion et Peter.
+- Tes parties de Kanto s'ouvrent comme avant, au même endroit.
+
+## Ce qui est écrit
+
+| Donnée | Nombre | Fichier (`packages/data/src/adventure/`) |
+|---|---|---|
+| Étapes, villes et lieux de la carte | 107, reliés par 109 liaisons | `johto-map.ts` (généré) |
+| Étapes avec des sauvages | 93 | `johto-encounters.ts` (généré) |
+| Dresseurs | 250 : 185 de route, d'Arène ou de lieu, 37 Rocket, 15 combats du rival (5 rencontres), 8 Champions, 5 de la Ligue | `johto-trainers.ts` (généré) |
+| Lieux à étapes, verrous de la carte, étapes de quête | 16, 19, 25 | `johto-story.ts` |
+| Pokémon uniques et dons | 5 et 4 | `johto-story.ts` |
+| Évolutions par niveau en plus | 33 | `johto-evolutions.ts` |
+
+`johto-region.test.ts` vérifie que tout se tient : lieux atteignables, noms en trois langues, dresseurs et sauvages sur
+des lieux qui existent, espèces qui ont une fiche de combat et une attaque jouable, identifiants uniques entre les
+deux régions, et chaque étape de quête ouverte par les précédentes, verrous compris.
+
+Rien de Johto n'est encore branché au jeu : pas de textes, pas de menu, pas d'image de carte empaquetée.
+
+## Une région est une donnée
+
+Le premier commit de la branche (`d5272f0b`) sépare le moteur de Kanto, sans rien changer au jeu. Le robot rend le
+même rapport avant et après, ligne pour ligne, pour les trois starters et les graines 1 et 2.
+
+**Communs, à un seul endroit** (une correction de la recette de Kanto y sert aussi Johto) : moteur de trame
+(`story/storyline.ts`), dresseurs groupés (`story/trainer-groups.ts`), sauvages visibles et surprises
+(`story/wild-sightings.ts`), défaite et après-combat (`story/after-battle.ts`), capture, boutiques, sauvegarde,
+robot.
+
+**Propre à une région** : sa carte, ses sauvages, ses dresseurs et sa trame (`RegionStory` dans `region-story.ts`),
+réunis dans un `AdventureRegion` (`adventure-region.ts`) que le jeu lit par `regionOf(save)` (`story/regions.ts`).
+
+**La sauvegarde** gagne un champ facultatif `region`. Absent, la partie est à Kanto : pas de changement de version.
+
+**Encore écrit pour Kanto dans le code**, à passer en données dans la tranche 1 :
+
+| Fichier | Ce qui reste |
+|---|---|
+| `story/adventure-director.ts` | intro du Prof. Chen, maison et labo de Bourg Palette, Léo, Parc Safari, listes des boutiques |
+| `story/story-lines.ts`, `story/story-text.ts` | répliques de Chen et Blue, « 8 badges de Kanto » |
+| `campaign/adventure-combat.ts` | musiques de combat, combat d'initiation au labo, reprise de la Ligue (`elite-four`) |
+| `campaign/adventure-save.ts`, `campaign/pokedex.ts` | départ à `pallet-town`, Pokédex de 151 |
+| `world-map/world-map-screen.ts`, `load-world-map-atlas.ts`, `constants.ts` | une seule carte et un seul atlas |
+| `scripts/pack-world-map.ts`, `world-map-relief.ts` | cadre et retouches de Kanto |
+| `testing/adventure-robot/` | nom des étapes, « Kanto terminé » |
+
+`kanto-evolutions.ts` garde son nom et sert aux deux régions.
+
+## La carte, sans image générée par IA
+
+Le prototype P10 (`assets-src/references/aventure/poc-carte/iterations/p10-kanto/`, hors git) couvre déjà Johto, avec
+le relief, l'eau et les forêts : Johto sort donc de la même chaîne que Kanto.
+
+1. `pnpm build-world-map johto --sources <dossier P10>` écrit le graphe. Fait. Kanto régénéré par la même commande
+   garde les mêmes données.
+2. `scripts/world-map-johto.ts` dit ce que le prototype ne sait pas : le numéro des routes (d'après les repères de
+   Cristal), les salles, et le tracé des Routes 26 et 27.
+3. Reste à faire dans la tranche 1 : `pack-world-map.ts` empaquette les calques P10 recadrés sur Johto dans un second
+   atlas, chargé seulement à Johto. Dix icônes de villes et une icône de lac se dessinent par code, comme celles de
+   Kanto (`scripts/world-map-sprites/`).
+
+## Sources
+
+| Source | Version | Sert à |
+|---|---|---|
+| `pret/pokeheartgold` | commit `da82c9d3` | sauvages, dresseurs, équipes, primes, places des dresseurs, combats des scripts |
+| `pret/pokecrystal` | commit `d3fbbe80` | position des routes et des villes, badge demandé par chaque CS |
+| PokeAPI (CSV) | relevé du 2026-12-24 | évolutions, noms anglais et espagnols des lieux |
+| Bulbapedia | relevé du 2026-12-24 | noms français, obstacles des Routes 27 et 42 et de l'Antre Noir |
+
+`pnpm build-johto-data --sources <clone de pokeheartgold>` réécrit les sauvages et les dresseurs. Le script s'arrête
+sur une espèce, une classe ou un plan de Johto qu'il ne sait pas placer, et sur un combat absent du script nommé.
+La trame, elle, est écrite à la main d'après ces sources. Les capacités suivent la règle en place (génération la plus
+récente).
+
+## Tranches
+
+Chacune se joue seule et se vérifie par le robot, graines 1 et 2, trois starters. Kanto repasse à chaque tranche et
+doit rendre le même rapport.
+
+1. **De Bourg Geon au badge Zéphyr.** Choix de la région, starters, œuf, rival à Ville Griotte, Tour Chétiflor,
+   Albert. Le gros du travail commun est là : tableau ci-dessus, atlas de Johto, textes, Pokédex.
+   *Robot : badge Zéphyr gagné.*
+2. **Jusqu'au badge Plaine.** Caves Jumelles, Puits Ramoloss, Hector, rival, Bois aux Chênes, Souterrain, Blanche.
+   *Robot : trois badges.*
+3. **Jusqu'au badge Minéral.** L'arbre bizarre, Tour Cendrée, Surf, Mortimer, Phare, Irisia, Chuck, Jasmine.
+   *Robot : six badges.*
+4. **La Team Rocket.** Léviator, Repaire, Frédo, Tour Radio et entrepôt, Route de Glace, Sandra.
+   *Robot : huit badges.*
+5. **La Ligue.** Antre du Dragon, Kimonos, Ho-Oh, Routes 26 et 27, rival, Conseil des 4, Peter, Lugia.
+   *Robot : « Johto terminé ».*
+6. **Enchaîner les régions.** Kanto puis Johto, et l'inverse, avec un nouveau starter et sans rien perdre.
+   *Robot : une partie de Kanto finie repart pour Johto ; une ancienne sauvegarde se rouvre à l'identique.*
+
+Dresseurs de Johto : les sprites et portraits sont empruntés à des personnages proches (`trainer-characters.ts`).
+Les vrais se font par `/dresseur`, à part.
+
+## Choix pris par défaut, à relire en recette
+
+**Le jeu**
+
+- Histoire et niveaux de **HeartGold**. Les sauvages mélangent les deux versions et les trois moments de la journée à
+  parts égales : l'Aventure n'a pas d'horloge.
+- **Ho-Oh** au niveau 45 avant la Ligue, **Lugia** au niveau 70 après, comme dans HeartGold.
+- **Simularbre** ne bloque plus la route dès le badge de Blanche ; il reste à combattre sur place.
+- **Coupe, Cascade et Siphon** ne demandent que leur badge. Seul le Surf se gagne en plus (Théâtre de Danse).
+- **Le médicament de Pharamp** n'est pas un objet : l'Arène d'Oliville s'ouvre après Chuck.
+- **Le badge de Sandra** vient à la victoire ; l'Antre du Dragon s'ouvre ensuite. La **Master Ball** du Prof. Orme y
+  est remise.
+- **Rebords** : on ne remonte pas les Routes 45 et 46 vers Ébènelle avant d'avoir libéré la Tour Radio.
+- **Ruines d'Alpha** : fermées jusqu'au Surf, car ses sauvages et son dresseur ont de 18 à 26. Sans Zarbi, retiré du jeu
+  (`decision-1272`).
+- **Togepi** se reçoit au niveau 5, déjà éclos, et évolue au niveau 40 comme Nosferalto. **Debugant** devient toujours
+  Kapoera.
+
+**Pas repris dans cette première version**
+
+- Raikou, Entei et Suicune (prévus « pour plus tard »), Eusine avec eux, Celebi.
+- Routes 47 et 48, Grotte Falaise, Parc Safari de Johto, Tour de Combat, Mont Argenté, Route 28, Aquaria et Train
+  Magnétique : 30 dresseurs écartés, tous sur la Route 47 ou l'Aquaria.
+- Queulorior, qui ne sait que Gribouille. Mentali, Noctali, Héliatronc et Joliflor par évolution : il leur faut un
+  objet que le sac n'a pas.
+
+## Questions encore ouvertes
+
+Rien n'est tranché ici ; en attendant, le plan prend la colonne de droite.
+
+| Carte | Question | En attendant |
+|---|---|---|
+| TACHE-4 | Déplacement rapide | rien de plus qu'à Kanto |
+| TACHE-5 | Cartes de combat du solo | les cartes actuelles, par type de lieu |
+| TACHE-6 | Courbe de niveaux sur plusieurs régions | niveaux du jeu d'origine : une équipe venue de Kanto sera bien trop forte |
+| TACHE-32 | Trame du solo | le canon, réduit à ses verrous, et les starters de la région |
+
+TACHE-6 est à trancher avant la tranche 6. Les cinq premières n'en dépendent pas.
+Une équipe de Kanto garde aussi la question de l'obéissance (`decision-1212`) : badges de la région en cours, ou total.
+
+## Pas vérifié
+
+- L'équilibre : aucun combat de Johto n'a été joué, ni par le robot ni à la main.
+- Le rendu de la carte dans le jeu : seul le graphe a été contrôlé, posé sur les calques du prototype.
+- Les noms français de quelques classes de dresseurs (Surfer, Élève, Admin Team Rocket) viennent de Bulbapedia, pas du
+  texte du jeu.
