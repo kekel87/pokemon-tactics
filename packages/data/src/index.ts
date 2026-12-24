@@ -20,6 +20,7 @@ export {
   HELD_ITEM_FORMS,
   lockedHeldItemIds,
   resolveHeldItemForm,
+  resolveHeldItemFormMoves,
 } from "./playable/held-item-forms";
 export { playablePokemon } from "./playable/playable-pokemon";
 export type {

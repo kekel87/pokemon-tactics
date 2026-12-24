@@ -26,7 +26,7 @@ import {
   withStatOrigin,
 } from "@pokemon-tactic/core";
 import { collectPreEvolutionIds, getSpeciesId } from "../loaders/reference-index";
-import { DRIVE_TYPES, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
+import { DRIVE_TYPES, MASK_FORMS, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
 import { withNaturalGift } from "./natural-gift";
 
 const LIFE_ORB_RECOIL_FRACTION = 10;
@@ -70,6 +70,7 @@ const CLAMPERL_SPECIES_ID = "clamperl";
 const SOUL_DEW_MOD = 1.2;
 const SOUL_DEW_HOLDERS: ReadonlySet<string> = new Set(["latias", "latios"]);
 const ORB_MOD = 1.2;
+const MASK_MOD = 1.2;
 const HALVED_CT_MOD = 0.5;
 /** Encens Plein, Ralentiqueue: "moves last" becomes a slower Charge Time gain (mirror of Frein ×1,25). */
 const LAGGING_CT_MOD = 0.8;
@@ -126,6 +127,14 @@ function legendaryOrb(id: HeldItemId, speciesId: string, secondType: PokemonType
       (context.move.type === PokemonType.Dragon || context.move.type === secondType)
         ? ORB_MOD
         : 1.0,
+  };
+}
+
+function ogerponMask(id: HeldItemId, formId: string): HeldItemHandler {
+  return {
+    id,
+    onDamageModify: (context) =>
+      context.isAttacker && context.self.definitionId === formId ? MASK_MOD : 1.0,
   };
 }
 
@@ -1436,6 +1445,14 @@ const baseItemHandlers: HeldItemHandler[] = [
   legendaryOrb(HeldItemId.AdamantOrb, "dialga", PokemonType.Steel),
   legendaryOrb(HeldItemId.LustrousOrb, "palkia", PokemonType.Water),
   legendaryOrb(HeldItemId.GriseousOrb, "giratina", PokemonType.Ghost),
+
+  // Plan 314 : objets qui fixent une forme (`HELD_ITEM_FORMS`). Les Globes gardent le bonus des Orbes, un
+  // masque renforce toutes les capacités d'Ogerpon, l'Épée et le Bouclier Rouillés ne font que la forme.
+  legendaryOrb(HeldItemId.AdamantCrystal, "dialga", PokemonType.Steel),
+  legendaryOrb(HeldItemId.LustrousGlobe, "palkia", PokemonType.Water),
+  { id: HeldItemId.RustedSword },
+  { id: HeldItemId.RustedShield },
+  ...[...MASK_FORMS].map(([id, formId]) => ogerponMask(id, formId)),
 
   // Baies Jaboca et Pommo : touché par un coup physique (Jaboca) ou spécial (Pommo), l'attaquant perd 1/8
   // de ses PV max.
