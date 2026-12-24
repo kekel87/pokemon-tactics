@@ -110,6 +110,12 @@ ctGain = floor((30 + floor(20 × ln(baseStat + 1))) × softMult(speedStages × 0
 - 1 seul acteur par tick (le plus haut CT parmi ceux ≥ 1000)
 - Ratio fréquence Pikachu/Geodude (neutre) ≈ 1.50×, plafonné à 1.5×
 
+**Effets de Vitesse des jeux** : ils multiplient le gain lui-même, après la courbe, sinon ils ne se verraient presque pas (`speedTempoMultiplier`). Une hausse ×1,5 ou ×2 donne un gain ×1,5, comme Vent Arrière et Mouchoir Choix ; une baisse ÷2 donne l'inverse, ×2/3. Les effets se cumulent, une hausse et une baisse s'annulent.
+- Hausses : Glissade, Chlorophylle, Baigne Sable, Chasse-Neige, Surf Caudal, Délestage, Pied Véloce, pic de Vitesse de Paléosynthèse et Charge Quantique.
+- Baisses : paralysie, Début Calme.
+- Dans une Distorsion, ces effets s'inversent aussi : le paralysé y joue plus souvent.
+- La Vitesse du panneau, et ce qui compare deux Vitesses (météo la plus lente, départage, Gyroballe, Boule Élek), gardent les vrais ×2, ×1,5 et ÷2.
+
 **Coût CT par action (`computeMoveCost`) :**
 
 | Source | Coût |
@@ -447,7 +453,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 | Statut | Effet | Durée |
 |--------|-------|-------|
 | Brûlure | Dégâts 1/16 HP max/tour + -50% Attaque phys | Permanent |
-| Paralysie | Vitesse ×0,5 avant la courbe de CT (11 à 13 % de tours en moins) + **12.5% proc** bloque Move et Dash | Permanent |
+| Paralysie | Vitesse ×0,5, gain de CT ×2/3 (un tour sur trois en moins) + **12.5% proc** bloque Move et Dash | Permanent |
 | Poison | Dégâts 1/8 HP max/tour | Permanent |
 | **Poison grave** | Dégâts croissants : `toxicCounter/16` HP max/tour (1/16→15/16, cap 15) | Permanent |
 | Gel | Ne peut pas agir, sauf avec une attaque qui le dégèle (Roue de Feu, Feu Sacré, Boutefeu, Ébullition…) : il garde alors son tour, sans se déplacer, et dégèle en la lançant ; **25% chance de dégel/tour**, **max 3 tours** ; une attaque Feu qui le blesse, Ébullition ou Sable Ardent le dégèle | 1-3 tours |
@@ -977,7 +983,7 @@ Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)*
 
 | Talent | Déclencheur | Effet |
 |--------|-------------|-------|
-| **Chlorophylle** | Tour start sous Soleil | Vitesse ×2 avant la courbe de CT (`BattleEngine.getEffectiveSpeed`), soit 10 à 14 % de tours en plus ; `AbilityActivated` émis |
+| **Chlorophylle** | Tour start sous Soleil | Vitesse ×2, gain de CT ×1,5 (`speedTempoStages`), soit moitié plus de tours ; `AbilityActivated` émis |
 | **Glissade** | Tour start sous Pluie | Comme Chlorophylle, sous la pluie |
 | **Voile Sable** | Tour start sous Sable | ×0.8 accuracy des moves ennemis (équivalent +20% esquive), `AbilityActivated` émis |
 | **Ciel Gris** | Passif | `effectiveWeather` retourne None si porteur actif |

@@ -39,7 +39,7 @@ describe("chlorophyll ability", () => {
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine: noWeatherEngine } = buildMoveTestEngine([venusaurBase, foe]);
-    const baseSpeed = noWeatherEngine.getEffectiveSpeed("venusaur");
+    const baseSpeed = noWeatherEngine.getDisplaySpeed(venusaurBase);
 
     // Given Venusaur with chlorophyll in Sun
     const venusaurSun = MockPokemon.fresh(MockPokemon.base, {
@@ -74,7 +74,7 @@ describe("chlorophyll ability", () => {
       direction: Direction.South,
     });
 
-    const sunSpeed = sunEngine.getEffectiveSpeed("venusaur");
+    const sunSpeed = sunEngine.getDisplaySpeed(venusaurSun);
     expect(sunSpeed).toBeGreaterThan(baseSpeed);
     expect(sunSpeed).toBeCloseTo(baseSpeed * 2, -1);
     expect(abilityEvents.length).toBeGreaterThan(0);
@@ -99,8 +99,8 @@ describe("chlorophyll ability", () => {
     const { engine, state } = buildMoveTestEngine([venusaur, foe]);
     setWeather(state, Weather.Rain, 5);
 
-    const speed = engine.getEffectiveSpeed("venusaur");
-    expect(speed).toBe(50);
+    const speed = engine.getDisplaySpeed(venusaur);
+    expect(speed).toBe(venusaur.combatStats.speed);
   });
 });
 
@@ -127,7 +127,7 @@ describe("swift-swim ability", () => {
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine: noRainEngine } = buildMoveTestEngine([omastarBase, foe]);
-    const baseSpeed = noRainEngine.getEffectiveSpeed("omastar");
+    const baseSpeed = noRainEngine.getDisplaySpeed(omastarBase);
 
     // Given Omastar with swift-swim in Rain
     const omastarRain = MockPokemon.fresh(MockPokemon.base, {
@@ -162,7 +162,7 @@ describe("swift-swim ability", () => {
       direction: Direction.South,
     });
 
-    const rainSpeed = rainEngine.getEffectiveSpeed("omastar");
+    const rainSpeed = rainEngine.getDisplaySpeed(omastarRain);
     expect(rainSpeed).toBeGreaterThan(baseSpeed);
     expect(rainSpeed).toBeCloseTo(baseSpeed * 2, -1);
     expect(abilityEvents.length).toBeGreaterThan(0);
@@ -187,8 +187,8 @@ describe("swift-swim ability", () => {
     const { engine, state } = buildMoveTestEngine([omastar, foe]);
     setWeather(state, Weather.Sun, 5);
 
-    const speed = engine.getEffectiveSpeed("omastar");
-    expect(speed).toBe(50);
+    const speed = engine.getDisplaySpeed(omastar);
+    expect(speed).toBe(omastar.combatStats.speed);
   });
 });
 

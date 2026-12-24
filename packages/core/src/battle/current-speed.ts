@@ -29,8 +29,23 @@ export interface SpeedContext {
 }
 
 /** What its status, its talent and the field do to a mon's Speed; its stages and its item are apart. */
-export function conditionSpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance): number {
-  return statusSpeedMultiplier(context, pokemon) * abilitySpeedMultiplier(context, pokemon);
+function conditionSpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance): number {
+  return conditionSpeedMultipliers(context, pokemon).reduce((total, each) => total * each, 1);
+}
+
+function conditionSpeedMultipliers(context: SpeedContext, pokemon: PokemonInstance): number[] {
+  return [statusSpeedMultiplier(context, pokemon), ...abilitySpeedMultipliers(context, pokemon)];
+}
+
+/**
+ * What the same effects, Délestage included, weigh in the turn order: +1 for each that raises the Speed,
+ * whether ×1.5 or ×2, -1 for each that lowers it. See `speedTempoMultiplier`.
+ */
+export function speedTempoStages(context: SpeedContext, pokemon: PokemonInstance): number {
+  return conditionSpeedMultipliers(context, pokemon).reduce(
+    (stages, multiplier) => stages + Math.sign(multiplier - 1),
+    pokemon.unburdenActive ? 1 : 0,
+  );
 }
 
 /** Paralysis halves the Speed; Pied Véloce (quick-feet) turns any major status into a boost. */
@@ -73,11 +88,11 @@ export function weatherSpeedMultiplier(
  * Glissade and the like under their weather, Surf Caudal on its terrain, Début Calme, Paléosynthèse
  * and Charge Quantique.
  */
-function abilitySpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance): number {
+function abilitySpeedMultipliers(context: SpeedContext, pokemon: PokemonInstance): number[] {
   const { state, abilityRegistry } = context;
   const handler = abilityRegistry?.getForPokemon(pokemon);
   if (!handler || pokemon.currentHp <= 0) {
-    return 1;
+    return [];
   }
   const weather = effectiveWeather(
     state,
@@ -87,12 +102,12 @@ function abilitySpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance)
   const { slowStartTurns = 0 } = handler;
   const slowStartMultiplier =
     (pokemon.abilityTurnCounter ?? 0) < slowStartTurns ? SLOW_START_SPEED_MULTIPLIER : 1;
-  return (
-    weatherSpeedMultiplier(context, pokemon, weather) *
-    terrainSpeedMultiplier(context, pokemon) *
-    slowStartMultiplier *
-    paradoxSpeedMultiplier(state, pokemon, weather)
-  );
+  return [
+    weatherSpeedMultiplier(context, pokemon, weather),
+    terrainSpeedMultiplier(context, pokemon),
+    slowStartMultiplier,
+    paradoxSpeedMultiplier(state, pokemon, weather),
+  ];
 }
 
 /** The Speed the panel shows: everything but the item, which the player may not have seen. */

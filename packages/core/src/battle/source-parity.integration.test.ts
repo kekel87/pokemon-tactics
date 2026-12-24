@@ -20,6 +20,7 @@ import {
   setupMove,
 } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { SPEED_BOOST_TEMPO } from "./ct-costs";
 import { setTailwind } from "./tailwind-system";
 import { setWeather } from "./weather-system";
 
@@ -424,14 +425,14 @@ describe("Parapluie Solide on Glissade and Chlorophylle", () => {
       const mon = state.pokemon.get("caster");
       return {
         shown: mon && engine.getDisplaySpeed(mon),
-        tempo: engine.getEffectiveSpeed("caster"),
+        tempo: mon && engine.getTurnOrderSpeed(mon).tempo,
         power: engine.previewMove("caster", "electro-ball", "foe", FOE_TILE)?.damage?.max,
       };
     };
     const heldItemId = HeldItemId.UtilityUmbrella;
     const sheltered = speeds({ abilityId, heldItemId });
     expect(sheltered).toEqual(speeds(factor === 1 ? { heldItemId } : { abilityId }));
-    expect(speeds({ abilityId }).tempo).toBe(speeds({}).tempo * 2);
+    expect(speeds({ abilityId }).tempo).toBe(SPEED_BOOST_TEMPO);
   });
 });
 

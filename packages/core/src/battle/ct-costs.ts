@@ -17,7 +17,7 @@ export { CT_START, CT_THRESHOLD, CT_WAIT };
  * divergent au premier tour.
  *
  * 🔴 **Ce n'était pas un bug qui mordait.** Mesuré sur le domaine réel (vitesse de base max du
- * roster 200, ×2 Poudre Vite, ×2 Délestage → 1..800, avant les talents de météo) : la valeur la plus proche d'un entier en est
+ * roster 200, ×2 Poudre Vite, ×2 Délestage copié par Morphing → 1..800) : la valeur la plus proche d'un entier en est
  * à 4,95 × 10⁻⁴, quand un écart de dernier bit vaut ~3 × 10⁻¹⁴. Dix ordres de grandeur de marge, le
  * basculement est inatteignable. Mais cette marge est une propriété du **roster**, pas du code :
  * personne ne surveillerait sa disparition si un Pokémon plus rapide arrivait. La table rend
@@ -163,7 +163,7 @@ const CT_LOG_FIRST_STEP = 13;
  * garantit et que `ct-costs.test.ts` vérifie.
  *
  * Replis, tous déterministes et aucun ne rappelle `Math.log` : une entrée non entière est ramenée à
- * son plancher (aucun chemin de production n'en produit : `getEffectiveSpeed` arrondit avant,
+ * son plancher (aucun chemin de production n'en produit : les Vitesses de base sont entières,
  * `invertedDistortionSpeed` part d'une soustraction bornée à 1) ; en dessous du domaine
  * c'est le premier palier, au-dessus le dernier. Le dépassement par le haut sous-estimerait le gain,
  * d'où le test qui échoue avant qu'un roster puisse l'atteindre.
@@ -185,6 +185,21 @@ export function computeCtGain(baseStat: number, speedStages: number): number {
   const s = speedStages * 0.7;
   const softMult = s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
   return Math.floor(base * softMult);
+}
+
+/**
+ * What an effect that raises the Speed (×1.5 or ×2 in the games) adds to the CT gain. It multiplies the
+ * gain itself, past the logarithmic curve, or it would hardly show in the turn order.
+ */
+export const SPEED_BOOST_TEMPO = 1.5;
+
+/** The CT gain multiplier of `stages` raises, or as many drops when negative: the exact inverse. */
+export function speedTempoMultiplier(stages: number): number {
+  let multiplier = 1;
+  for (let step = 0; step < Math.abs(stages); step++) {
+    multiplier *= SPEED_BOOST_TEMPO;
+  }
+  return stages < 0 ? 1 / multiplier : multiplier;
 }
 
 export function ppCost(pp: number): number {

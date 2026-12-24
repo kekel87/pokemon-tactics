@@ -2043,7 +2043,7 @@ const harvest: AbilityHandler = {
   },
 };
 
-// Délestage (unburden, plan 163): marker. The Speed×2 is applied in `effectiveBaseSpeed` off the
+// Délestage (unburden, plan 163): marker. The Speed×2 (`effectiveBaseSpeed`) and the tempo (`speedTempoStages`) read the
 // `unburdenActive` flag, which the held-item mutation helpers flip when the holder loses/regains an item.
 const unburden: AbilityHandler = { id: "unburden" };
 
@@ -2564,7 +2564,7 @@ const flowerGift: AbilityHandler = {
 };
 
 // Début Calme (slow-start): for the holder's first 5 turns, its physical moves deal half damage
-// (canon Attack ×0.5) and its Speed is halved (`slowStartTurns`, read by `BattleEngine.getEffectiveSpeed`).
+// (canon Attack ×0.5) and its Speed is halved (`slowStartTurns`, read in `current-speed`).
 const SLOW_START_TURNS = 5;
 const slowStart: AbilityHandler = {
   id: "slow-start",

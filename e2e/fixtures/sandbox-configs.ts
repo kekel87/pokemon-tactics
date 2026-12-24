@@ -2012,9 +2012,8 @@ export const STOCKPILE_THIRD_TIER = {
  *  le flag Délestage diffère (équipe 2). Harness hot-seat (les 2 équipes `player` → aucun auto-tour,
  *  cadence CT pilotée). ⚠️ Le mon actif au boot est FIGÉ à la création (avant l'application du flag) →
  *  l'équipe 1 (`p1-…`, gagnante des égalités d'id) ouvre le combat dans les 2 configs ; le ×2 se lit
- *  donc sur la CADENCE (qui rejoue en 3ᵉ après deux « Attendre »), pas sur l'actif du boot. La Vitesse
- *  alimente une courbe log → le ×2 n'est pas un doublement de gain mais rend le porteur strictement
- *  plus rapide → l'équipe 2 reprend la main en 3ᵉ. Aucun jet → déterministe (seed fixe). */
+ *  donc sur la CADENCE (qui rejoue en 3ᵉ après deux « Attendre »), pas sur l'actif du boot. Le ×2
+ *  donne un gain de CT ×1,5 → l'équipe 2 reprend la main en 3ᵉ. Aucun jet → déterministe (seed fixe). */
 export const UNBURDEN_ACTS_FIRST = {
   seed: 12345,
   teams: [

@@ -3,9 +3,10 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 
 const DITTO_DEFINITION_ID = "ditto";
 const QUICK_POWDER_SPEED_MOD = 2;
+const UNBURDEN_SPEED_MOD = 2;
 
 /**
- * The raw Speed stat that drives movement + turn order (ctGain). Priority (#656):
+ * The raw Speed stat behind the turn order (ctGain curve). Priority (#656):
  * `speedStatOverride` (Permuvitesse / speed-swap) > `transformState.baseSpeed` (Morphing/Imposteur,
  * plan 157) > species `baseStats.speed`. Poudre Vite (`quick-powder`) then doubles it for an
  * untransformed Métamorph (species-locked, read directly from `heldItemId` — no registry on this
@@ -19,20 +20,24 @@ const QUICK_POWDER_SPEED_MOD = 2;
  * Zone Magique, which is practically unreachable (Métamorph transforms turn 1). Registry-driven items
  * ARE suppressed, via `effectiveHeldItem`; Pierrallégée is suppressed via `effectiveWeight(_, state)`.
  */
-export function effectiveBaseSpeed(pokemon: PokemonInstance): number {
+export function turnOrderBaseSpeed(pokemon: PokemonInstance): number {
   const base =
     pokemon.speedStatOverride ?? pokemon.transformState?.baseSpeed ?? pokemon.baseStats.speed;
-  let speed = base;
   if (
     pokemon.heldItemId === HeldItemId.QuickPowder &&
     pokemon.definitionId === DITTO_DEFINITION_ID &&
     !pokemon.transformState
   ) {
-    speed = base * QUICK_POWDER_SPEED_MOD;
+    return base * QUICK_POWDER_SPEED_MOD;
   }
-  // Délestage (unburden, plan 163): doubles Speed once the holder has lost/consumed its item.
-  if (pokemon.unburdenActive) {
-    speed *= 2;
-  }
-  return speed;
+  return base;
+}
+
+/**
+ * The raw Speed stat behind movement and whatever compares base Speeds: Délestage (unburden, plan 163)
+ * doubles it once its holder has lost or eaten its item. In the turn order it weighs like the other
+ * Speed talents instead (`speedTempoStages`).
+ */
+export function effectiveBaseSpeed(pokemon: PokemonInstance): number {
+  return turnOrderBaseSpeed(pokemon) * (pokemon.unburdenActive ? UNBURDEN_SPEED_MOD : 1);
 }

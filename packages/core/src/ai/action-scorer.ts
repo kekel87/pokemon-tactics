@@ -228,11 +228,21 @@ const EXPOSURE_SHARE = 0.6;
 /**
  * CT "tours du lanceur": weather / field / barrier durations count down on the setter's OWN turns,
  * so a slower setter makes its effect last longer in wall-clock — its setup is worth more. Maps base
- * Speed (~30..130) to a multiplier of 2.0 (very slow) .. 1.0 (very fast), clamped at the ends.
+ * Speed (~30..130) to a multiplier of 2.0 (very slow) .. 1.0 (very fast), clamped at the ends, then
+ * stretches it as much as paralysis or Glissade spaces out or brings closer the setter's turns.
  */
 function setterDurabilityMultiplier(setter: PokemonInstance, engine: BattleEngine): number {
-  const t = Math.max(0, Math.min(1, (engine.getEffectiveSpeed(setter.id) - 30) / 100));
-  return 2 - t;
+  const { baseSpeed, tempo } = engine.getTurnOrderSpeed(setter);
+  const t = Math.max(0, Math.min(1, (baseSpeed - 30) / 100));
+  return (2 - t) / tempo;
+}
+
+/** Negative when `a` acts less often than `b`: what weighs on the tempo outweighs the base Speed. */
+function compareTurnOrder(
+  a: { baseSpeed: number; tempo: number },
+  b: { baseSpeed: number; tempo: number },
+): number {
+  return a.tempo - b.tempo || a.baseSpeed - b.baseSpeed;
 }
 
 export function scoreAction(
@@ -2294,13 +2304,13 @@ function scoreSelfMove(
     const enemySpeeds = withFoesAsKnown(currentPokemon, engine, capabilities, () =>
       enemies
         .filter((enemy) => enemy.currentHp > 0)
-        .map((enemy) => engine.getEffectiveSpeed(enemy.id))
-        .sort((a, b) => a - b),
+        .map((enemy) => engine.getTurnOrderSpeed(asKnown(enemy, capabilities)))
+        .sort(compareTurnOrder),
     );
-    if (enemySpeeds.length === 0) {
+    const medianEnemySpeed = enemySpeeds[Math.floor(enemySpeeds.length / 2)];
+    if (medianEnemySpeed === undefined) {
       return 0;
     }
-    const medianEnemySpeed = enemySpeeds[Math.floor(enemySpeeds.length / 2)] ?? 0;
     let slowBeneficiaries = 0;
     for (const candidate of state.pokemon.values()) {
       if (candidate.currentHp <= 0 || candidate.playerId !== currentPokemon.playerId) {
@@ -2310,7 +2320,7 @@ function scoreSelfMove(
       const dy = Math.abs(candidate.position.y - currentPokemon.position.y);
       if (
         dx + dy <= DISTORTION_RADIUS &&
-        engine.getEffectiveSpeed(candidate.id) < medianEnemySpeed
+        compareTurnOrder(engine.getTurnOrderSpeed(candidate), medianEnemySpeed) < 0
       ) {
         slowBeneficiaries += 1;
       }
