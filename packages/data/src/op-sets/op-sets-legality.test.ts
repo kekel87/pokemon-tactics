@@ -1,6 +1,8 @@
 import { type TeamSlot, validateSlot } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import { playablePokemon } from "../playable/playable-pokemon";
+import { ONCE_OFFERED_MOVES } from "../team/learnset-extensions";
+import { getLegalMoves } from "../team/learnset-resolver";
 import { buildTeamBuilderRegistry } from "../team/team-builder-registry";
 import { getAllOpSets } from "./load-op-sets";
 
@@ -27,5 +29,26 @@ describe("builds of playable species", () => {
 
     expect(playableOpSets.length).toBeGreaterThan(0);
     expect(illegalOpSetIds).toEqual([]);
+  });
+
+  it("no longer use a move their species never learnt", () => {
+    const misused = getAllOpSets().filter((opSet) =>
+      opSet.moveIds.some((moveId) => ONCE_OFFERED_MOVES[opSet.pokemonId]?.includes(moveId)),
+    );
+    expect(misused).toEqual([]);
+  });
+
+  it("leave legal the moves that saved teams may have copied from them", () => {
+    for (const [pokemonId, moveId] of [
+      ["beedrill", "leech-life"],
+      ["beedrill", "quiver-dance"],
+      ["beedrill", "twineedle"],
+      ["fearow", "quick-attack"],
+      ["parasect", "razor-leaf"],
+      ["starmie", "taunt"],
+      ["vaporeon", "toxic"],
+    ] as const) {
+      expect(getLegalMoves(pokemonId), pokemonId).toContain(moveId);
+    }
   });
 });
