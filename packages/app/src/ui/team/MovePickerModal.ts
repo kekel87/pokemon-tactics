@@ -283,8 +283,8 @@ export function openMovePickerModal(options: MovePickerOptions): void {
 
       row.addEventListener("click", () => {
         if (entry.info !== null) {
-          options.onSelect(entry.info);
           modal.close();
+          options.onSelect(entry.info);
         }
       });
 
