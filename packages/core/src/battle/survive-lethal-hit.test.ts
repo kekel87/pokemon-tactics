@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DefensiveKind } from "../../enums/defensive-kind";
-import { HeldItemId } from "../../enums/held-item-id";
-import { damageTo, playMove } from "../../testing";
-import type { PokemonInstance } from "../../types/pokemon-instance";
+import { DefensiveKind } from "../enums/defensive-kind";
+import { HeldItemId } from "../enums/held-item-id";
+import { damageTo, playMove } from "../testing";
+import type { PokemonInstance } from "../types/pokemon-instance";
 
 describe("Tout ou Rien against what leaves 1 HP", () => {
   afterEach(() => {
