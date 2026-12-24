@@ -16,6 +16,7 @@ import {
   canFight,
   evolveWithItem,
   healTeam,
+  type WildFoe,
 } from "../campaign/adventure-combat";
 import { createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
 import {
@@ -72,6 +73,7 @@ import {
   starterFlag,
   starterOf,
 } from "./storyline";
+import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
 const HEAL_JINGLE = "jingle:heal";
@@ -143,6 +145,19 @@ interface DirectorHost {
   fight(encounter: AdventureEncounter): void;
   /** Un dresseur a vu Red : le « ! » au-dessus de lui, avant sa réplique. */
   alert(): Promise<void>;
+}
+
+/** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2, Rattata ». */
+function foesLabel(foes: readonly WildFoe[]): string {
+  const counts = new Map<string, number>();
+  for (const foe of foes) {
+    counts.set(foe.species, (counts.get(foe.species) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([species, count]) =>
+      count > 1 ? `${pokemonName(species)} ×${count}` : pokemonName(species),
+    )
+    .join(", ");
 }
 
 /** La carte d'un starter : son portrait, son nom et ses types. */
@@ -307,7 +322,7 @@ export class AdventureDirector {
     return choice === 0;
   }
 
-  /** Joue l'évènement d'arrivée décidé par `arrivalEvent`. */
+  /** Joue l'évènement d'arrivée décidé par `travelEvent`. */
   play(event: StoryEvent, nodeId: string): void {
     void this.scene(async () => {
       const dialogue = this.host.dialogue;
@@ -360,14 +375,12 @@ export class AdventureDirector {
           if (!canFight(save)) {
             return;
           }
-          const choice = await dialogue.choose(narrationLine("wild.appears"), [
-            story("wild.fight"),
-            story("wild.flee"),
-          ]);
+          const choice = await dialogue.choose(
+            narrationLine("wild.sighted", { pokemon: foesLabel(event.foes) }),
+            [story("wild.fight"), story("wild.pass")],
+          );
           if (choice === 0) {
-            this.host.fight({ kind: "wild", nodeId, foes: event.foes });
-          } else {
-            await dialogue.say(narrationLine("wild.fled"));
+            this.host.fight({ kind: "wild", nodeId, foes: event.foes, sighted: true });
           }
           return;
         }
@@ -478,6 +491,16 @@ export class AdventureDirector {
       items.push({
         label: story("snorlax.action"),
         run: () => this.play({ kind: "snorlax", flag: snorlax }, node.id),
+      });
+    }
+    const sighted = wildSightingAt(save, node.id);
+    if (sighted !== null) {
+      items.push({
+        label: story("menu.fightWild", { pokemon: foesLabel(sighted) }),
+        run: () =>
+          void this.scene(() =>
+            this.fightIfAble({ kind: "wild", nodeId: node.id, foes: sighted, sighted: true }),
+          ),
       });
     }
     if (hasWildPokemon(node.id)) {
