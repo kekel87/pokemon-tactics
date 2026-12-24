@@ -2973,6 +2973,7 @@ export class BattleOrchestrator {
       affectedTiles: [],
       effectiveness: 1,
       targetPokemonId: strike.targetId,
+      moveId: attack.resolvedMoveId,
     });
     attack.effectsDone.push(playback.done);
     this.cueEffect(MoveEffectForm.Drain, playback);
@@ -3018,6 +3019,7 @@ export class BattleOrchestrator {
         affectedTiles: [target.position],
         effectiveness: strike.effectiveness,
         targetPokemonId: strike.targetId,
+        moveId: attack.resolvedMoveId,
       });
       this.cueEffect(attack.form, playback);
       return;

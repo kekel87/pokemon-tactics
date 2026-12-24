@@ -35,6 +35,7 @@ const PADDING = 1;
 const BEAM_FRAMES: Readonly<Record<string, number>> = {
   "beam-body": 14,
   "beam-head": 14,
+  crack: 5,
   "lightning-body": 6,
   "lightning-head": 6,
 };
@@ -84,16 +85,45 @@ const SOURCES: Readonly<Record<string, string>> = {
   "projectile-steel": "Particle/Metal_Ball_Ranger.None.png",
   "projectile-dragon": "Particle/Dragon_Pulse_Ball.None.png",
   "projectile-rock": "Particle/Rock_Pieces.None.png",
-  // The dedicated effects' own pictures (plan 319): Lance-Flammes, Tonnerre, Surf, Séisme.
+  // The dedicated effects' own pictures (plan 319): Lance-Flammes, Tonnerre, Surf.
   "flame-jet": "Particle/Flamethrower_2.None.png",
-  "flame-burst": "Particle/Flamethrower.None.png",
   "lightning-body": "Beam/Lightning/Body.png",
   "lightning-head": "Beam/Lightning/Head.png",
   "shock-ball": "Particle/Shock_Wave.None.png",
   "shock-hit": "Particle/Charge_Beam_Hit.None.png",
   "water-column": "Particle/Water_Column_Ranger.None.png",
   "water-drop": "Particle/Hydro_Cannon.None.png",
-  "quake-ring": "Particle/Earthquake_Ranger.None.png",
+  // Plan 323, first lot, with Lance-Flammes and Séisme done again.
+  "fire-column": "Particle/Fire_Column_Ranger.None.png",
+  "flame-lick": "Particle/Blast_Burn.None.png",
+  crack: "Beam/Lightning_RSE/Body.png",
+  boulder: "Particle/Rock_Wrecker_Boulder.None.png",
+  "dust-cloud": "Particle/Wood_Hammer_Smoke.None.png",
+  "ice-sparkle": "Particle/Ice_Shard_Hit_Sparkle.None.png",
+  sword: "Particle/Swords_Dance.None.png",
+  "psychic-crush": "Particle/Psycho_Shift_Hit.None.png",
+  slap: "Particle/Knock_Off.Flip.png",
+  "poison-ball": "Particle/Poison_Ball_Ranger.None.png",
+  "poison-blob": "Particle/Acid_Purple.None.png",
+  "shadow-puff": "Particle/Dark_Pulse_Particle.None.png",
+  "shadow-burst": "Particle/Shadow_Force_Hit_Dark.None.png",
+  "ring-in": "Particle/Circle_Thick_Red_In.None.png",
+  plot: "Particle/Nasty_Plot.None.png",
+  jaws: "Particle/Crunch.Dir8.png",
+  "stone-shard": "Particle/Stone_Edge_Rock.None.png",
+  "stealth-rock-back": "Particle/Stealth_Rock_Back.None.png",
+  "stealth-rock-front": "Particle/Stealth_Rock_Front.None.png",
+  "fist-barrage": "Particle/Close_Combat.None.png",
+  // Second lot.
+  "sucker-hit": "Particle/Sucker_Punch_Hit.None.png",
+  "blast-flame": "Particle/Fire_Blast.None.png",
+  "heal-mote": "Particle/Circle_Tiny_Yellow.None.png",
+  "absorb-mote": "Particle/Absorb.None.png",
+  "water-jet": "Particle/Hydro_Pump_RSE.Dir1.png",
+  splash: "Particle/Dive.None.png",
+  "air-cut": "Particle/Air_Slash_Slash.None.png",
+  crescent: "Particle/Slash_Ranger.Dir1.png",
+  "shock-star": "Particle/Rock_Climb_Hit.None.png",
 };
 
 /**
@@ -108,6 +138,8 @@ const GREYED = new Set([
   "mark-kick",
   "mark-chop",
   "wide-slash",
+  "ring-in",
+  "boulder",
 ]);
 
 /** Direction rows of a strip, from its RawAsset name: `.None` / `.Dir1` = 1, `.DirN` = N. */

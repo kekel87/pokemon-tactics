@@ -70,6 +70,8 @@ export interface LayoutContext {
   groundAt(tile: Position): Vector3;
   /** On-screen angle (radians, counter-clockwise, 0 = right) of the way from one point to another. */
   screenAngle(from: Vector3, to: Vector3): number;
+  /** The world step that moves a picture by `right` and `up` units on screen. */
+  screenOffset(right: number, up: number): Vector3;
 }
 
 export interface EffectLayout {
@@ -115,7 +117,7 @@ function fixedTint(hex: number): Color4 {
 }
 
 /** Type tints, shared read-only by the sprites. */
-const EFFECT_TINTS = tintsWithWhite(MOVE_EFFECT_TINT_WHITE_MIX);
+export const EFFECT_TINTS = tintsWithWhite(MOVE_EFFECT_TINT_WHITE_MIX);
 const SPARK_TINTS = tintsWithWhite(MOVE_EFFECT_SPARK_WHITE_MIX);
 const UNTINTED = new Color4(1, 1, 1, 1);
 const STAT_UP_TINT = fixedTint(MOVE_EFFECT_STAT_UP_COLOR);
@@ -147,6 +149,11 @@ const MARK_STRIPS: Partial<Record<MoveEffectForm, MoveEffectStripKey>> = {
   [MoveEffectForm.Kick]: "mark-kick",
   [MoveEffectForm.Chop]: "mark-chop",
 };
+
+/** A melee family's blow: played from the caster, on `targetPosition`. */
+export function isMarkForm(form: MoveEffectForm): boolean {
+  return MARK_STRIPS[form] !== undefined;
+}
 
 /** Where a mark lands between the caster's mouth (0) and the target (1): a bite at the mouth itself. */
 const MARK_REACHES: Partial<Record<MoveEffectForm, number>> = {
@@ -183,17 +190,17 @@ export function flightMs(distance: number): number {
 }
 
 /** PMD's Dir8 row (Down, DownLeft, Left, UpLeft, Up, UpRight, Right, DownRight) for a screen angle. */
-function directionRowForAngle(angle: number): number {
+export function directionRowForAngle(angle: number): number {
   const octant = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
   // Octant 0 = right, counter-clockwise (screen Y up).
   return [6, 5, 4, 3, 2, 1, 0, 7][octant] ?? 0;
 }
 
 /** The orb is a growing ball: a moving one loops on its middle frames. */
-const ORB_MIDDLE_FRAMES = [5, 7] as const;
+export const ORB_MIDDLE_FRAMES = [5, 7] as const;
 
 /** The rotation that turns a picture drawn pointing down into one pointing along `angle`. */
-function pointAlong(angle: number): number {
+export function pointAlong(angle: number): number {
   return angle + Math.PI / 2;
 }
 

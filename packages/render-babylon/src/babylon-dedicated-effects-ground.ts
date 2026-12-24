@@ -1,0 +1,213 @@
+import { Color4 } from "@babylonjs/core/Maths/math.color";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import type { Position } from "@pokemon-tactic/core";
+import {
+  type DedicatedScene,
+  fall,
+  looped,
+  picture,
+  raised,
+  splash,
+  stray,
+  tileDelayMs,
+  UNTINTED,
+  untilSound,
+} from "./babylon-effect-bricks.js";
+import {
+  type EffectLayout,
+  flightMs,
+  pointAlong,
+  scatter,
+  tileDistance,
+} from "./babylon-move-effect-layouts.js";
+import { type Particle, particle } from "./babylon-move-effect-particle.js";
+
+/* Dedicated effects that play out on the tiles themselves: cracks, boulders, dust (plan 323). */
+
+const EARTH_TINT = new Color4(0.78, 0.6, 0.4, 1);
+const BOULDER_TINT = new Color4(0.74, 0.66, 0.58, 1);
+const DUST_TINT = new Color4(0.86, 0.76, 0.62, 1);
+
+/** Séisme: its three shocks' sounds, after the attack starts. */
+const QUAKE_SHOCKS_AT_MS = [450, 850, 1250] as const;
+
+/** A jagged bolt's outline, darkened: its thin picture, then its wide branching one. */
+const CRACK_TINT = new Color4(0.2, 0.12, 0.08, 1);
+const CRACK_THIN_FRAME = 0;
+const CRACK_WIDE_FRAME = 2;
+
+/** The neighbour a shock comes through on its way from the caster to a tile. */
+function towardsCaster(origin: Position, tile: Position): Position {
+  const awayX = tile.x - origin.x;
+  const awayY = tile.y - origin.y;
+  return Math.abs(awayX) >= Math.abs(awayY)
+    ? { x: tile.x - Math.sign(awayX), y: tile.y }
+    : { x: tile.x, y: tile.y - Math.sign(awayY) };
+}
+
+/**
+ * Séisme: the ground splits. Cracks run out from the caster tile by tile on the first shock, gape on
+ * the next ones, and every shock throws clods and dust off the zone. Each crack joins two tiles'
+ * tops, so the whole follows the relief and stops at the map's edge.
+ */
+export function earthquakeCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, tiles } = scene;
+  // A swing slower than the first sound pushes the three shocks back together.
+  const leadMs = Math.min(scene.sinceAttackStartMs, QUAKE_SHOCKS_AT_MS[0]);
+  const [firstMs, secondMs, thirdMs] = QUAKE_SHOCKS_AT_MS.map((atMs) => atMs - leadMs) as [
+    number,
+    number,
+    number,
+  ];
+  const closedMs = thirdMs + 450;
+  const particles = tiles.flatMap((tile, index) => {
+    const ground = context.groundAt(tile);
+    const from = context.groundAt(towardsCaster(origin, tile));
+    const to = ground.add(ground.subtract(from).scaleInPlace(0.3));
+    const angle = pointAlong(context.screenAngle(from, to));
+    const delayMs = tileDelayMs(scene, tile);
+    const crack = (
+      startMs: number,
+      endMs: number,
+      travelMs: number,
+      heldFrame: number,
+      scale: number,
+    ): Particle =>
+      particle("crack", from, to, startMs, endMs - startMs, CRACK_TINT, {
+        travelMs,
+        stretched: true,
+        angle,
+        heldFrame,
+        scale,
+        mirrored: index % 2 === 0,
+      });
+    const throws = [firstMs, secondMs, thirdMs].flatMap((shockMs, shock) => {
+      const seed = (shock * tiles.length + index) * 5;
+      return [
+        picture("dust-cloud", raised(ground, 0.1), shockMs + delayMs, {
+          scale: 0.4,
+          frameMs: 55,
+          tint: DUST_TINT,
+        }),
+        ...splash("projectile-rock", ground, {
+          count: 2,
+          reach: 0.4,
+          start: 0.15,
+          lifeMs: 340,
+          startMs: shockMs + delayMs,
+          arc: 0.5 + 0.5 * scatter(seed),
+          variants: true,
+          tint: EARTH_TINT,
+          scale: 0.65,
+          seed,
+        }),
+      ];
+    });
+    return [
+      crack(firstMs + delayMs, secondMs + delayMs, 90, CRACK_THIN_FRAME, 0.8),
+      crack(secondMs + delayMs, closedMs, 0, CRACK_WIDE_FRAME, 1),
+      ...throws,
+    ];
+  });
+  return { particles, impactMs: firstMs + 120 };
+}
+
+export function earthquakeStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return [
+    picture("dust-cloud", raised(context.groundAt(origin), 0.3), 0, {
+      scale: 0.6 * strength,
+      tint: DUST_TINT,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Piège de Roc: stones thrown out, that take root and hover around the chosen tile. */
+export function stealthRockCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target } = scene;
+  const ground = context.groundAt(target);
+  const landMs = Math.max(untilSound(scene, 300, 0), flightMs(tileDistance(origin, target)) + 80);
+  const stones = Array.from({ length: 5 }, (_, stone) => {
+    const angle = (stone / 5) * Math.PI * 2;
+    const spot = ground.add(new Vector3(Math.cos(angle) * 0.4, 0.1, Math.sin(angle) * 0.4));
+    return particle("stone-shard", launch, spot, stone * 25, landMs, UNTINTED, {
+      heldFrame: 7,
+      arc: 0.9 + stone * 0.12,
+      scale: 1.2,
+    });
+  });
+  const settledMs = landMs + 100;
+  const hovering = raised(ground, 0.35);
+  return {
+    particles: [
+      ...stones,
+      ...splash("dust-cloud", ground, {
+        count: 5,
+        reach: 0.55,
+        start: 0.25,
+        lifeMs: 325,
+        frameMs: 65,
+        startMs: landMs,
+        scale: 0.45,
+        tint: DUST_TINT,
+      }),
+      picture("stealth-rock-back", hovering, settledMs, {
+        scale: 1.5,
+        frameMs: 55,
+        embedded: true,
+      }),
+      picture("stealth-rock-front", hovering, settledMs, {
+        scale: 1.5,
+        frameMs: 55,
+        inFront: true,
+      }),
+    ],
+    impactMs: landMs,
+  };
+}
+
+/** Éboulement: its three rumbles' sounds. */
+const SLIDE_WAVES_AT_MS = [350, 650, 950] as const;
+
+/** Éboulement: boulders dropping on the cone in three waves, bursting where they hit. */
+export function rockSlideCast(scene: DedicatedScene): EffectLayout {
+  const { context, tiles } = scene;
+  const fallMs = 260;
+  const leadMs = Math.min(scene.sinceAttackStartMs, SLIDE_WAVES_AT_MS[0] - fallMs);
+  const particles = tiles.flatMap((tile, index) =>
+    SLIDE_WAVES_AT_MS.flatMap((atMs, wave) => {
+      const seed = index * SLIDE_WAVES_AT_MS.length + wave;
+      const spot = context
+        .groundAt(tile)
+        .add(new Vector3(stray(seed) * 0.28, 0.2, stray(seed + 50) * 0.28));
+      const landsAtMs = atMs - leadMs + (index % 3) * 45;
+      const boulder = {
+        scale: 0.55 + 0.35 * scatter(seed + 9),
+        tint: BOULDER_TINT,
+        loop: looped("boulder"),
+        frameMs: 70,
+      };
+      const bounce = spot.add(new Vector3(stray(seed + 20) * 0.45, 0, stray(seed + 30) * 0.45));
+      return [
+        fall("boulder", spot, { ...boulder, landsAtMs, fallMs, height: 3.2 }),
+        particle("boulder", spot, bounce, landsAtMs, 230, BOULDER_TINT, { ...boulder, arc: 0.35 }),
+        picture("dust-cloud", spot, landsAtMs, { scale: 0.6, tint: DUST_TINT }),
+      ];
+    }),
+  );
+  return { particles, impactMs: SLIDE_WAVES_AT_MS[0] - leadMs };
+}
+
+export function rockSlideStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return splash("projectile-rock", context.worldAt(origin), {
+    count: 8,
+    reach: 0.8,
+    start: 0.2,
+    lifeMs: 360,
+    arc: 0.5,
+    variants: true,
+    tint: EARTH_TINT,
+    scale: strength,
+    inFront: true,
+  });
+}

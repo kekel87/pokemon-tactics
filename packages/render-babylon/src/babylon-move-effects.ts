@@ -146,6 +146,10 @@ export function createMoveEffects(
       to.subtractToRef(from, segment);
       return Math.atan2(Vector3.Dot(segment, cameraUp), Vector3.Dot(segment, cameraRight));
     },
+    screenOffset: (right, up) => {
+      refreshCamera();
+      return cameraRight.scale(right).addInPlace(cameraUp.scale(up));
+    },
   };
 
   /** A segment's length as seen on screen (its depth along the view does not show). */
@@ -176,6 +180,7 @@ export function createMoveEffects(
     sprite.isPickable = false;
     sprite.isVisible = true;
     sprite.invertV = item.flipped;
+    sprite.invertU = item.mirrored;
     return sprite;
   };
 
@@ -203,7 +208,20 @@ export function createMoveEffects(
       Vector3.LerpToRef(item.from, position, 0.5, position);
     }
     position.y += item.arc * 4 * progress * (1 - progress);
-    position.subtractInPlace(cameraPull);
+    if (item.track) {
+      item.to.addToRef(item.track(progress), position);
+    }
+    if (item.scaleTo !== null) {
+      const strip = MOVE_EFFECT_STRIPS[item.strip];
+      const scale = item.scale + (item.scaleTo - item.scale) * (ageMs / item.lifeMs);
+      sprite.width = (strip.frameWidth / BABYLON_SPRITE_PIXELS_PER_UNIT) * scale;
+      if (!item.stretched) {
+        sprite.height = (strip.frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT) * scale * item.squash;
+      }
+    }
+    if (!item.embedded) {
+      position.subtractInPlace(cameraPull);
+    }
     if (item.inFront) {
       // Pulled further towards the camera, past the struck Pokémon's sprite.
       position.subtractInPlace(cameraPull.scale(BABYLON_MOVE_EFFECT_IN_FRONT_PULL));
