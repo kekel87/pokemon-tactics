@@ -3,6 +3,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveAbilityId } from "./effective-ability";
+import { isFallen } from "./fighters";
 
 const BOOST_PER_FALLEN_ALLY = 0.1;
 const MAX_FALLEN_ALLIES = 5;
@@ -24,8 +25,7 @@ export function supremeOverlordMultiplier(
     if (
       pokemon.id !== attacker.id &&
       pokemon.playerId === attacker.playerId &&
-      pokemon.isTrainer !== true &&
-      pokemon.currentHp <= 0
+      isFallen(state, pokemon)
     ) {
       fallen += 1;
     }
