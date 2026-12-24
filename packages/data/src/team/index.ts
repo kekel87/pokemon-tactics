@@ -7,7 +7,6 @@ export {
 export {
   getLegalAbilities,
   getLegalMoves,
-  getSpeciesRoot,
 } from "./learnset-resolver";
 export type {
   CatalogAbility,

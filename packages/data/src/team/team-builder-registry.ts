@@ -15,7 +15,7 @@ import { itemHandlers } from "../items/item-definitions";
 import { type IndexedPokemon, POKEMON_INDEX } from "../loaders/reference-index";
 import { tacticalOverrides } from "../overrides/tactical";
 import { playablePokemon } from "../playable/playable-pokemon";
-import { getLegalAbilities, getLegalMoves, getSpeciesRoot } from "./learnset-resolver";
+import { getLegalAbilities, getLegalMoves } from "./learnset-resolver";
 
 interface ReferenceItem {
   id: string;
@@ -128,7 +128,7 @@ export function buildTeamBuilderRegistry(): TeamBuilderRegistry {
     itemIds,
     getLegalAbilities: (id) => getLegalAbilities(id),
     getLegalMoves: (id) => getLegalMoves(id),
-    getSpeciesRoot: (id) => getSpeciesRoot(id),
+    getDexNumber: (id) => POKEMON_INDEX.get(id)?.dexNumber ?? null,
     getGenderConstraint: (id) => genderConstraintByPokemon.get(id) ?? GenderConstraint.Any,
   };
 
