@@ -17,7 +17,7 @@
 | Degats incorrects | `battle/damage-calculator.ts`, `battle/effect-processor.ts`, donnees move dans `packages/data/` |
 | Portee/ciblage | `grid/targeting.ts`, `grid/Grid.ts`, `battle/BattleEngine.ts` (getReachableTiles, getValidTargetPositions) |
 | Statuts | `battle/handlers/status-tick-handler.ts`, `battle/handlers/seeded-tick-handler.ts`, `battle/handlers/trapped-tick-handler.ts` |
-| Ordre des tours | `battle/ChargeTimeTurnSystem.ts`, `BattleEngine.getEffectiveSpeed` |
+| Ordre des tours | `battle/ChargeTimeTurnSystem.ts`, `BattleEngine.getCtGainForPokemon`, `battle/current-speed.ts` (`speedTempoStages`) |
 | Pathfinding | `grid/Grid.ts` (getNeighbors), `battle/BattleEngine.ts` (getReachableTiles BFS) |
 | Fin de combat | `battle/BattleEngine.ts` (checkVictory, handleKo) |
 | Moves defensifs | `battle/handlers/defensive-clear-handler.ts`, `battle/effect-processor.ts` (activeDefense) |
