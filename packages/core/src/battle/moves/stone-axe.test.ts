@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EntryHazardKind } from "../../enums/entry-hazard-kind";
+import { HeldItemId } from "../../enums/held-item-id";
 import { damageTo, FOE_TILE, playMove } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
@@ -40,6 +41,16 @@ describe("Hache de Pierre (stone-axe)", () => {
       const played = playMove("stone-axe", { caster, foe });
       expect(played.foe.currentHp).toBeLessThan(400);
       expect(played.state.entryHazards).toEqual([]);
+    }
+  });
+
+  it("lays it where it struck a foe that Bouton Fuite sends home", () => {
+    for (const moveId of ["stone-axe", "ceaseless-edge"]) {
+      const { state, foe } = playMove(moveId, {
+        foe: { heldItemId: HeldItemId.EjectButton, spawnPosition: { x: 5, y: 5 } },
+      });
+      expect(foe.position).toEqual({ x: 5, y: 5 });
+      expect(state.entryHazards?.map(({ tile }) => tile)).toEqual([FOE_TILE]);
     }
   });
 

@@ -481,7 +481,10 @@ export function processEffects(
       shields.set(target.id, shield);
     }
   }
-  const shared: SharedEffectState = { lastDamageDealt: 0 };
+  const shared: SharedEffectState = {
+    lastDamageDealt: 0,
+    tilesAtImpact: new Map(context.targets.map(({ id, position }) => [id, { ...position }])),
+  };
   // A blow tells it was stopped by itself.
   if (!context.move.effects.some((effect) => effect.kind === EffectKind.Damage)) {
     for (const target of nonImmuneTargets) {
