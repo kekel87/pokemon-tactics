@@ -274,11 +274,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
         pokemon: pokemonName("charmeleon"),
         move: moveName(moveId),
       });
-    expect(asked).toEqual([
-      asksOnMap("fire-fang"),
-      asksOnMap("fire-fang"),
-      asksOnMap("slash"),
-    ]);
+    expect(asked).toEqual([asksOnMap("fire-fang"), asksOnMap("fire-fang"), asksOnMap("slash")]);
     expect(starterMoves()).toEqual(["tackle", "slash", "pound", "quick-attack"]);
     reopenSave();
     await openMap(asked, Promise.resolve(1));

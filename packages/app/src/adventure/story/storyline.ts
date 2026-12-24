@@ -706,7 +706,10 @@ export type StoryEvent =
   | { kind: "deliver" }
   | { kind: "rival"; trainer: AdventureTrainer; text: StoryKey }
   | { kind: "trainers"; trainers: readonly AdventureTrainer[] }
-  | { kind: "wild"; foes: WildFoe[] };
+  /** Un sauvage visible, là où Red s'arrête. */
+  | { kind: "wild"; foes: WildFoe[] }
+  /** Des sauvages surprennent Red en chemin. */
+  | { kind: "ambush"; foes: WildFoe[] };
 
 /**
  * Ce qui arrête Red en arrivant sur `nodeId` (`next` : le nœud suivant de son trajet). L'ordre compte :
