@@ -123,6 +123,10 @@ export function floatingTextsFor(
       if (event.absorbedBySubstitute !== undefined && event.absorbedBySubstitute > 0) {
         return [];
       }
+      // Tête de Gel breaking costs nothing: its own line says it.
+      if (event.amount === 0 && event.effectiveness !== 0) {
+        return [];
+      }
       if (event.amount < 0) {
         return [
           {

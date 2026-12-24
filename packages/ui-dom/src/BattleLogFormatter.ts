@@ -275,7 +275,8 @@ export function formatBattleEvent(
     }
 
     case BattleEventType.DamageDealt: {
-      if (event.effectiveness === 0) {
+      // Nothing lost: an immune target, or a broken Tête de Gel, which has a line of its own.
+      if (event.effectiveness === 0 || event.amount === 0) {
         return null;
       }
       const name = context.getPokemonName(event.targetId);
