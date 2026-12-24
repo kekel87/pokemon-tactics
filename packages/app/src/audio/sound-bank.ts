@@ -7,7 +7,8 @@
  * generations as it mounts — its loading veil waits for them, the splash screen never does — and any
  * other cry brings its file in when asked for. Then each sound is decoded on demand and kept.
  *
- * Sound ids: `move:<PokeRogue sound name>`, `hit:normal|strong|weak`, `cry:<species id>`.
+ * Sound ids: `move:<PokeRogue sound name>`, `hit:normal|strong|weak`, `cry:<species id>`,
+ * `jingle:heal|item` (the Adventure's jingles).
  *
  * The interface sounds (`ui:move|open|error`, plan 240) are not in the bundle: a file each, a few
  * kB, so that a click in a menu never fetches what only a battle needs.

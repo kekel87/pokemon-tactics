@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { answerLastHit } from "../answer-last-hit";
@@ -18,10 +19,11 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (!target) {
     return [];
   }
-  if (target.currentHp <= caster.currentHp) {
+  // Les PV d'un dresseur comptent ses coups, pas des PV : Effort lui retire un coup comme une attaque.
+  if (target.isTrainer !== true && target.currentHp <= caster.currentHp) {
     return [{ type: BattleEventType.EndeavorFailed, attackerId: caster.id }];
   }
-  const damage = target.currentHp - caster.currentHp;
+  const damage = trainerDamage(target, Math.max(1, target.currentHp - caster.currentHp));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
     return cloneEvents;
@@ -31,7 +33,7 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
   if (shellEvents !== null) {
     return shellEvents;
   }
-  target.currentHp = caster.currentHp;
+  target.currentHp -= damage;
   storeDamage(target, caster.id, damage);
   return [
     {

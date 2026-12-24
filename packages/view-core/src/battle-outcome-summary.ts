@@ -1,10 +1,40 @@
-import type { BattleState } from "@pokemon-tactic/core";
-import { startingDefinitionId } from "@pokemon-tactic/core";
+import { type BattleState, type PokemonInstance, startingDefinitionId } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
   type BattleOutcomeMember,
+  type BattleOutcomeSide,
   type BattleOutcomeSummary,
 } from "@pokemon-tactic/render-ports";
+
+const memberOf = (pokemon: PokemonInstance): BattleOutcomeMember => ({
+  definitionId: startingDefinitionId(pokemon),
+  ko: pokemon.currentHp <= 0,
+});
+
+/** Les camps avec leur dresseur, quand il y en a un sur la grille (Aventure) ; sinon rien. */
+function sidesOf(state: BattleState): BattleOutcomeSide[] | undefined {
+  const units = [...state.pokemon.values()];
+  if (!units.some((pokemon) => pokemon.isTrainer === true)) {
+    return undefined;
+  }
+  const playerIds = [...new Set(units.map((pokemon) => pokemon.playerId))];
+  return playerIds.map((playerId) => {
+    const own = units.filter((pokemon) => pokemon.playerId === playerId);
+    const trainer = own.find((pokemon) => pokemon.isTrainer === true);
+    return {
+      playerId,
+      ...(trainer === undefined
+        ? {}
+        : {
+            trainer: {
+              definitionId: trainer.definitionId,
+              name: trainer.displayName ?? trainer.definitionId,
+            },
+          }),
+      members: own.filter((pokemon) => pokemon.isTrainer !== true).map(memberOf),
+    };
+  });
+}
 
 /**
  * Récapitulatif de fin de partie (plan 197) — tout se dérive de l'état, rien n'est collecté en cours
@@ -40,16 +70,15 @@ export function buildOutcomeSummary(input: {
     input.winnerId === null
       ? []
       : [...input.state.pokemon.values()]
-          .filter((pokemon) => pokemon.playerId === input.winnerId)
-          .map((pokemon) => ({
-            definitionId: startingDefinitionId(pokemon),
-            ko: pokemon.currentHp <= 0,
-          }));
+          .filter((pokemon) => pokemon.playerId === input.winnerId && pokemon.isTrainer !== true)
+          .map(memberOf);
+  const sides = sidesOf(input.state);
 
   return {
     kind:
       input.kind ?? (input.winnerId === null ? BattleOutcomeKind.Draw : BattleOutcomeKind.Decided),
     winnerTeam,
+    ...(sides === undefined ? {} : { sides }),
     /*
      * L'horloge d'actions du moteur. Elle s'incrémente juste avant chaque `TurnStarted` (même bloc,
      * aucune branche entre les deux), donc elle compte exactement ce que la télémétrie compte de son

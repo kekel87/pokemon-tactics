@@ -65,4 +65,20 @@ describe("convertSpriteKilnAtlas", () => {
       durations: [4, 5],
     });
   });
+
+  it("takes the frame of a release or use event as the hit frame", () => {
+    const withEvents: SpriteKilnAtlas = {
+      frames: { throw_s_0: southFirst, throw_s_1: southFirst, idle_s_0: southFirst },
+      meta: { size: { w: 56, h: 56 } },
+      spritekiln: {
+        animations: {
+          throw: { directions: { s: { events: { "0": ["windup"], "1": ["release"] } } } },
+          idle: { directions: { s: { events: {} } } },
+        },
+      },
+    };
+    const animations = convertSpriteKilnAtlas(withEvents).meta.animations;
+    expect(animations.Throw?.hitFrame).toBe(1);
+    expect(animations.Idle).not.toHaveProperty("hitFrame");
+  });
 });

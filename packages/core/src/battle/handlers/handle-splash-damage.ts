@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import type { EffectKind } from "../../enums/effect-kind";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
@@ -22,6 +23,11 @@ export function handleSplashDamage(context: EffectContext): BattleEvent[] {
           mon.playerId === target.playerId &&
           context.abilityRegistry?.getForPokemon(mon)?.blocksIndirectDamage !== true,
       )
-      .flatMap((mon) => inflictRecoil(mon, Math.max(1, Math.floor(mon.maxHp * effect.fraction)))),
+      .flatMap((mon) =>
+        inflictRecoil(
+          mon,
+          trainerDamage(mon, Math.max(1, Math.floor(mon.maxHp * effect.fraction))),
+        ),
+      ),
   );
 }

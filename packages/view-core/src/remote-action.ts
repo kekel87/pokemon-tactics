@@ -37,6 +37,14 @@ export function canonicalActionKey(action: Action): string {
       return [ActionKind.UndoMove, action.pokemonId].join("|");
     case ActionKind.MegaEvolve:
       return [ActionKind.MegaEvolve, action.pokemonId].join("|");
+    case ActionKind.UseItem:
+    case ActionKind.ThrowBall:
+      return [
+        action.kind,
+        action.pokemonId,
+        action.itemId,
+        `${action.targetPosition.x},${action.targetPosition.y}`,
+      ].join("|");
   }
 }
 

@@ -3,6 +3,7 @@ export { ActionKind } from "./action-kind";
 export { AiDifficulty } from "./ai-difficulty";
 export { AttackStatSource } from "./attack-stat-source";
 export { AuraKind } from "./aura-kind";
+export { BallOutcome } from "./ball-outcome";
 export { BattleEventType } from "./battle-event-type";
 export { CallMoveSourceKind } from "./call-move-source-kind";
 export { Category } from "./category";

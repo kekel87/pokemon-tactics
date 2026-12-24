@@ -35,20 +35,45 @@ export interface SpriteKilnFrame {
   duration: number;
 }
 
+/** What SpriteKiln says of an animation: its named moments (`release`, `use`) by frame index. */
+interface SpriteKilnAnimation {
+  directions?: Record<string, { events?: Record<string, string[]> }>;
+}
+
 export interface SpriteKilnAtlas {
   frames: Record<string, SpriteKilnFrame>;
   meta: { size: { w: number; h: number } };
+  spritekiln?: { animations?: Record<string, SpriteKilnAnimation> };
 }
 
 export interface PmdAtlasAnimation {
   frameWidth: number;
   frameHeight: number;
   durations: number[];
+  /** The frame where the gesture acts (the ball leaves the hand, the item is given). */
+  hitFrame?: number;
 }
 
 export interface PmdAtlas {
   frames: Record<string, Omit<SpriteKilnFrame, "duration">>;
   meta: { size: { w: number; h: number }; animations: Record<string, PmdAtlasAnimation> };
+}
+
+/**
+ * The SpriteKiln events that mark a trainer gesture's moment: the ball leaving the hand, the item
+ * given, the order called. Without them the moment fell on the gesture's last frame, after it.
+ */
+const IMPACT_EVENTS: ReadonlySet<string> = new Set(["release", "use", "order"]);
+
+/** The South frame carrying an impact event of this SpriteKiln animation, if any. */
+function impactFrame(animation: SpriteKilnAnimation | undefined): number | undefined {
+  const events = animation?.directions?.s?.events ?? {};
+  for (const [frame, names] of Object.entries(events)) {
+    if (names.some((name) => IMPACT_EVENTS.has(name))) {
+      return Number(frame);
+    }
+  }
+  return undefined;
 }
 
 function capitalize(word: string): string {
@@ -97,10 +122,12 @@ export function convertSpriteKilnAtlas(source: SpriteKilnAtlas): PmdAtlas {
     if (!first) {
       continue;
     }
+    const hitFrame = impactFrame(source.spritekiln?.animations?.[animation.toLowerCase()]);
     animations[animation] = {
       frameWidth: first.sourceSize.w,
       frameHeight: first.sourceSize.h,
       durations: entries.map((entry) => millisecondsToTicks(entry.frame.duration)),
+      ...(hitFrame === undefined ? {} : { hitFrame }),
     };
   }
   return { frames, meta: { size: source.meta.size, animations } };

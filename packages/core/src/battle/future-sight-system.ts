@@ -1,3 +1,4 @@
+import { trainerDamage } from "../adventure/battle/adventure-battle-state";
 import { Category } from "../enums/category";
 import type { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
@@ -177,7 +178,7 @@ function resolveLanding(
     if (shell !== null) {
       shellEvents.push(...breakShell(pokemon, shell));
     }
-    const damage = shell?.damage ?? strikeDamage;
+    const damage = trainerDamage(pokemon, shell?.damage ?? strikeDamage);
     const hpLost = Math.min(pokemon.currentHp, damage);
     pokemon.currentHp -= hpLost;
     // What a broken shell costs is not a blow Patience gives back.

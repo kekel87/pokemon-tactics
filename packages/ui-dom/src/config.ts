@@ -44,4 +44,9 @@ export interface UiDomConfig extends I18nContext {
    * names a key code, which also means the future remapping screen has a single table to rewrite.
    */
   getCameraKeyLabels(): CameraKeyLabels;
+  /**
+   * Icône d'un objet du sac de l'Aventure (plan 255), `null` tant que la planche n'est pas chargée.
+   * Absent hors Aventure : le sac ne s'y affiche jamais.
+   */
+  getAdventureItemIconUrl?(itemId: string): string | null;
 }

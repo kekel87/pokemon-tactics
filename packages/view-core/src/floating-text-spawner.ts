@@ -1,4 +1,4 @@
-import type { BattleEvent, BattleState } from "@pokemon-tactic/core";
+import { type BattleEvent, BattleEventType, type BattleState } from "@pokemon-tactic/core";
 import { combatClock } from "./combat-pacing.js";
 import { BATTLE_TEXT_QUEUE_DELAY_MS } from "./constants.js";
 import { type FloatingTextContext, floatingTextsFor } from "./floating-text-content.js";
@@ -15,6 +15,12 @@ export interface FloatingTextSink {
     color: string,
     options?: { delayMs?: number; secondary?: boolean },
   ): void;
+  /** Absent d'une scène qui ne sait pas afficher d'icône : l'objet garde alors son seul texte. */
+  spawnFloatingIcon?(
+    tile: { x: number; y: number },
+    url: string,
+    options?: { delayMs?: number },
+  ): void;
 }
 
 /**
@@ -30,6 +36,7 @@ export function createFloatingTextSpawner(
   combat: FloatingTextSink,
   state: BattleState,
   context: FloatingTextContext,
+  itemIconUrl?: (itemId: string) => string | null,
 ): (event: BattleEvent) => void {
   const nextSpawnAt = new Map<string, number>();
 
@@ -64,6 +71,16 @@ export function createFloatingTextSpawner(
         delayMs,
         secondary: spec.secondary,
       });
+    }
+    // L'objet d'un dresseur de l'Aventure (plans 255 et 259) : son icône monte au-dessus de la case
+    // visée, qu'il y serve ou s'y perde.
+    if (event.type === BattleEventType.AdventureItemUsed && itemIconUrl !== undefined) {
+      const url = itemIconUrl(event.itemId);
+      if (url !== null) {
+        combat.spawnFloatingIcon?.(event.targetPosition, url, {
+          delayMs: primaryDelay,
+        });
+      }
     }
   };
 }

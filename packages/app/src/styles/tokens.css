@@ -23,6 +23,7 @@
   --blue-700: #2a2a45;
   --blue-600: #335577;
   --blue-500: #446688;
+  --blue-400: #48a8f0;
   --yellow-400: #ffdd44;
   --green-700: #225522;
   --green-600: #44aa44;
@@ -38,6 +39,7 @@
   --gray-600: #666;
   --gray-700: #444;
   --gray-800: #333344;
+  --gray-1000: #000000;
 
   /* Couleurs types Pokemon (alignées sur pixel dominant des icons assets/ui/types/*.png). */
   --type-normal: #98a098;
@@ -141,6 +143,24 @@
   --color-preview-buff: #4488cc;
   --color-preview-heal: #44dd44;
 
+  /* Entrée en combat de l'Aventure (plan 258) : flash des sauvages, volet noir. */
+  --color-encounter-flash: var(--gray-100);
+  --color-encounter-wipe: var(--gray-1000);
+  /* Barre d'XP du panneau de fin de l'Aventure (plan 258). */
+  --color-xp-fill: var(--blue-400);
+  /* Panneaux, dialogue et cartes de l'Aventure (plans 255 à 259). */
+  --shadow-adventure-panel: 0 6px 24px rgb(0 0 0 / 45%);
+  --color-adventure-card: rgb(0 0 0 / 18%);
+  --color-adventure-meter-track: rgb(0 0 0 / 35%);
+  --color-adventure-badge-owned: rgb(255 255 255 / 6%);
+  /* Voile de la carte du monde pendant un dialogue (l'ancien `brightness(0.6)`). */
+  --color-dialogue-dim: rgb(0 0 0 / 40%);
+  --color-evolution-backdrop: rgb(8 12 32 / 92%);
+  --color-evolution-glow: var(--blue-400);
+  --color-hp-high: var(--green-600);
+  --color-hp-mid: var(--yellow-400);
+  --color-hp-low: var(--red-400);
+
   /* Sémantiques — boutons */
   --color-btn-bg: var(--blue-600);
   --color-btn-border: color-mix(in srgb, var(--blue-600) 70%, white);
@@ -236,6 +256,9 @@
      tout : elle doit obstruer le jeu même pendant le splash ou un écran de chargement. */
   --z-overlay: 100;
   --z-dropdown: 150;
+  /* L'entrée en combat de l'Aventure : au-dessus du voile de chargement du combat (5000,
+     `loading-overlay.css`), sous l'écran de démarrage (6000). */
+  --z-encounter: 5500;
   --z-orientation-prompt: 7000;
 
   /* Modales */
@@ -246,6 +269,7 @@
   /* Durées animation */
   --duration-fast: 0.15s;
   --duration-base: 0.3s;
+  --duration-xp-fill: 0.9s;
 }
 
 /*

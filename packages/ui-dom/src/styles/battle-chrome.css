@@ -568,6 +568,48 @@
     }
   }
 
+  /* Objets du sac de l'Aventure (plans 255 et 259) : icône lisible, nom et, dessous, l'effet ou la
+     raison qui le grise. La raison reste lisible sur une ligne grisée. */
+  .bc-item-icon {
+    inline-size: calc(28px * var(--ui-scale));
+    block-size: calc(28px * var(--ui-scale));
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+  }
+
+  .bc-item-label {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    text-align: start;
+  }
+
+  .bc-item-hint {
+    color: var(--color-text-secondary);
+    font-size: 0.8em;
+  }
+
+  .bc-move-item[data-enabled="false"]:has(.bc-item-hint) {
+    opacity: 1;
+    & .bc-item-icon,
+    & .bc-move-name,
+    & .bc-item-count {
+      opacity: 0.45;
+    }
+  }
+
+  /* Quantité d'un objet du sac de l'Aventure (plan 255), à la place du tempo d'une attaque. */
+  .bc-item-count {
+    flex: 0 0 auto;
+    color: var(--color-text-secondary);
+  }
+
+  .bc-item-empty {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
   .bc-selected-move {
     background: color-mix(in oklch, var(--color-accent) 18%, transparent);
   }
@@ -608,6 +650,57 @@
     margin-block: var(--bc-pad-md);
   }
 
+  /* Aventure (plan 255) : les deux camps face à face, buste et nom au-dessus de l'équipe. */
+  .bc-versus {
+    display: flex;
+    gap: var(--bc-pad-lg);
+    align-items: center;
+    justify-content: center;
+    margin-block: var(--bc-pad-md);
+  }
+
+  .bc-versus-side {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    align-items: center;
+    min-inline-size: calc(var(--bc-victory-portrait-size) * 4);
+    padding: var(--bc-pad-md);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--bc-radius-md);
+    background: var(--color-bg-elevated);
+
+    & .bc-victory-roster {
+      margin-block: 0;
+    }
+
+    &[data-outcome="won"] {
+      border-color: var(--color-accent);
+    }
+
+    &[data-outcome="lost"] {
+      opacity: 0.65;
+    }
+  }
+
+  .bc-versus-name {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .bc-versus-vs {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: var(--color-text-secondary);
+  }
+
+  .bc-victory-bust {
+    width: calc(var(--bc-victory-portrait-size) * 2.5);
+    height: calc(var(--bc-victory-portrait-size) * 2.5);
+    image-rendering: pixelated;
+  }
+
   /*
    * Récapitulatif de fin de partie (plan 197) : l'équipe du vainqueur, K.O. grisés, puis les tours
    * et la durée. La rangée raconte à quel prix la victoire est venue — un 6-0 et un 6-5 ne se
@@ -641,6 +734,75 @@
   .bc-victory-portrait[data-ko="true"] {
     opacity: 0.4;
     filter: grayscale(1);
+  }
+
+  /* Gains d'un combat de l'Aventure (plan 258). */
+  .bc-rewards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    margin-block: 0 var(--bc-pad-md);
+    text-align: start;
+  }
+
+  .bc-rewards-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    text-align: center;
+  }
+
+  .bc-rewards-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-pad-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bc-rewards-row {
+    display: flex;
+    gap: var(--bc-pad-sm);
+    align-items: center;
+  }
+
+  .bc-rewards-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bc-rewards-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--bc-pad-sm);
+    margin: 0;
+  }
+
+  .bc-rewards-level[data-leveled="true"] {
+    color: var(--color-accent);
+  }
+
+  .bc-rewards-bar {
+    block-size: 6px;
+    overflow: hidden;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--bc-radius-sm);
+  }
+
+  .bc-rewards-fill {
+    --progress: 0;
+    inline-size: calc(var(--progress) * 100%);
+    block-size: 100%;
+    background: var(--color-xp-fill);
+    transition: inline-size var(--duration-xp-fill) ease-out;
+  }
+
+  .bc-rewards-note {
+    margin: 0;
+    color: var(--color-text-secondary);
   }
 
   .bc-victory-stats {

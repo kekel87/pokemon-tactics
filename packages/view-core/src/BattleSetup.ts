@@ -1,4 +1,5 @@
 import type {
+  AdventureBattleState,
   BattleFormatRules,
   Direction,
   HeldItemId,
@@ -39,6 +40,7 @@ import {
   Weather,
 } from "@pokemon-tactic/core";
 import {
+  allTrainerDefinitions,
   BATTLE_FORMS,
   getBattleAbility,
   loadData,
@@ -210,6 +212,21 @@ export interface BattleSetupConfig {
    * parité 50 qui était jusqu'ici une constante recopiée.
    */
   formatRules?: BattleFormatRules;
+  /** Mode Aventure (plan 255) : état propre au combat et ce qui persiste d'un combat à l'autre. */
+  adventure?: AdventureBattleSetup;
+}
+
+/** Ce que l'Aventure pose sur les instances créées, par identifiant d'emplacement (plan 255). */
+export interface AdventureBattleSetup {
+  battle: AdventureBattleState;
+  /** PV au début du combat (ils persistent jusqu'au soin, decision-1221). */
+  currentHp: Record<string, number>;
+  /** Emplacements tenus par un dresseur sur la grille. */
+  trainerIds: readonly string[];
+  /** Nom affiché de chaque dresseur, par emplacement. */
+  trainerNames: Record<string, string>;
+  /** Taux de capture des sauvages. */
+  catchRates: Record<string, number>;
 }
 
 function loadGameData() {
@@ -225,6 +242,11 @@ function loadGameData() {
   for (const definition of battleDefinitions) {
     pokemonDefinitions.set(definition.id, definition);
   }
+  // Les dresseurs de l'Aventure (plan 255) sont des unités de la grille : leur définition entre au
+  // registre, sans rien changer pour le Stade de Combat qui n'en place jamais.
+  for (const definition of allTrainerDefinitions()) {
+    pokemonDefinitions.set(definition.id, definition);
+  }
 
   const moveDefinitions = new Map<string, MoveDefinition>();
   for (const move of gameData.moves) {
@@ -232,7 +254,7 @@ function loadGameData() {
   }
 
   const pokemonTypesMap = new Map<string, PokemonType[]>();
-  for (const definition of battleDefinitions) {
+  for (const definition of pokemonDefinitions.values()) {
     pokemonTypesMap.set(definition.id, definition.types);
   }
 
@@ -348,6 +370,26 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
       overrides,
     );
 
+    const adventure = config.adventure;
+    if (adventure !== undefined) {
+      if (adventure.trainerIds.includes(instance.id)) {
+        instance.isTrainer = true;
+        const name = adventure.trainerNames[instance.id];
+        if (name !== undefined) {
+          instance.displayName = name;
+        }
+        instance.moveIds = [];
+        instance.abilityId = undefined;
+      }
+      const hp = adventure.currentHp[instance.id];
+      if (hp !== undefined) {
+        instance.currentHp = Math.max(0, Math.min(instance.maxHp, hp));
+      }
+      const catchRate = adventure.catchRates[instance.id];
+      if (catchRate !== undefined) {
+        instance.catchRate = catchRate;
+      }
+    }
     pokemonMap.set(instance.id, instance);
     const row = grid[placement.position.y];
     if (row) {
@@ -371,6 +413,9 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     entryHazards: [],
     pendingStrikes: [],
     reviveDefeatedCamps: config.reviveDefeatedCamps ?? true,
+    ...(config.adventure === undefined
+      ? {}
+      : { adventure: structuredClone(config.adventure.battle) }),
   };
 
   const turnPipeline = new TurnPipeline();

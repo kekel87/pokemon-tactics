@@ -1,10 +1,14 @@
 import {
   type Action,
   ActionKind,
+  ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
+  BallOutcome,
   type BattleEngine,
   type BattleEvent,
   BattleEventType,
   type BattleState,
+  ballCaptureChance,
   battleStateChecksum,
   CallMoveSourceKind,
   ctTempoOfCost,
@@ -15,6 +19,7 @@ import {
   FieldGlobalKind,
   FieldTerrain,
   type ForfeitReason,
+  isAdventureItemId,
   isEffectivelyGrounded,
   isMajorStatus,
   isShroudedInPlasma,
@@ -35,6 +40,8 @@ import {
 } from "@pokemon-tactic/core";
 import { isMegaForm } from "@pokemon-tactic/data";
 import {
+  BALL_SHAKE_MS,
+  BallCue,
   BattleOutcomeKind,
   CombatPreviewOutcome,
   getTeamColorByPlayerId,
@@ -95,6 +102,7 @@ import {
   targetRelation,
 } from "./move-effect-form.js";
 import { moveIntent, selfPreviewRadius } from "./move-intent.js";
+import { blowsBeforeFalls } from "./presentation-order.js";
 import { isLegalRemoteAction } from "./remote-action.js";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
@@ -112,6 +120,7 @@ import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
  */
 
 import type {
+  AttackPlayback,
   AttackSubmenuMoveView,
   BattleChrome,
   BattleFeedback,
@@ -120,11 +129,14 @@ import type {
   BoardDamageEstimate,
   BoardView,
   DirectionPickerHandle,
+  ItemSubmenuEntryView,
   PresentationContext,
   RemoteActionEnvelope,
   RemoteActionOutcome,
   RemoteActionRejectionCause,
   SemiInvulnerableDisplay,
+  TrainerActionMenuView,
+  TrainerItemFamily,
   TurnOwner,
 } from "@pokemon-tactic/render-ports";
 import { buildOutcomeSummary } from "./battle-outcome-summary.js";
@@ -140,6 +152,8 @@ export type {
   BattleInstruction,
   BattleOrchestratorConfig,
   BattleOutcomeMember,
+  BattleOutcomeRewards,
+  BattleOutcomeSide,
   BattleOutcomeSummary,
   BoardAuraIndicator,
   BoardDamageEstimate,
@@ -149,14 +163,19 @@ export type {
   ConnectionNoticeView,
   DirectionPickerCallbacks,
   DirectionPickerHandle,
+  ItemSubmenuEntryView,
+  ItemSubmenuView,
   MegaPreviewView,
   RemoteActionEnvelope,
   RemoteActionOutcome,
   RemoteActionRejection,
   RemoteActionRejectionCause,
+  SelectedItemView,
   SelectedMoveView,
   SemiInvulnerableDisplay,
   StateChecksumDeps,
+  TrainerActionMenuView,
+  TrainerItemFamily,
   TurnClockDeps,
   TurnClockView,
   TurnInfoView,
@@ -223,6 +242,10 @@ type InputState =
   | { phase: "select_attack_target"; moveId: string }
   | { phase: "confirm_attack"; moveId: string; action: Action }
   | { phase: "select_retreat_target"; moveId: string; action: Action; retreatTiles: Position[] }
+  /** Aventure (plan 255) : le sac du dresseur, puis la cible de l'objet choisi, puis la confirmation. */
+  | { phase: "item_submenu"; family: TrainerItemFamily }
+  | { phase: "select_item_target"; family: TrainerItemFamily; itemId: string }
+  | { phase: "confirm_item"; family: TrainerItemFamily; itemId: string; action: TrainerItemAction }
   | { phase: "select_direction" }
   | { phase: "animating" }
   /**
@@ -276,6 +299,9 @@ const INPUT_CONTEXT_BY_PHASE: Readonly<Record<InputState["phase"], InputContext>
   confirm_attack: "board",
   select_retreat_target: "board",
   select_direction: "board",
+  item_submenu: "menu",
+  select_item_target: "board",
+  confirm_item: "board",
   animating: "locked",
   waiting_remote: "watching",
   // Le dialogue de victoire EST un menu (Rejouer / Retour au menu) : le classer `locked` le rendait
@@ -296,6 +322,32 @@ const DISPLACEMENT_EVENT_TYPES = new Set<string>([
  * ~200 ms real at the ×4 Instantanée clock.
  */
 const INSTANT_ATTACKER_HIGHLIGHT_MS = 800;
+
+/** Objet de soin ou lancer de ball : les deux actions du dresseur (plan 255). */
+type TrainerItemAction = Extract<
+  Action,
+  { kind: typeof ActionKind.UseItem | typeof ActionKind.ThrowBall }
+>;
+
+function isTrainerItemAction(action: Action): action is TrainerItemAction {
+  return action.kind === ActionKind.UseItem || action.kind === ActionKind.ThrowBall;
+}
+
+/** La famille d'un objet du sac : une ball se lance, le reste se donne à un allié. */
+function itemFamily(itemId: string): TrainerItemFamily | null {
+  if (!isAdventureItemId(itemId)) {
+    return null;
+  }
+  const kind = ADVENTURE_ITEMS[itemId].effect.kind;
+  // Une pierre ou le Fil de Liaison ne servent pas en combat.
+  if (kind === AdventureItemEffectKind.Evolve) {
+    return null;
+  }
+  return kind === AdventureItemEffectKind.Ball ? "ball" : "item";
+}
+
+/** Le temps entre deux secousses de la ball posée (plan 258). */
+const BALL_SHAKE_PAUSE_MS = 280;
 
 type DamageDealtEvent = Extract<BattleEvent, { type: typeof BattleEventType.DamageDealt }>;
 type MoveStartedEvent = Extract<BattleEvent, { type: typeof BattleEventType.MoveStarted }>;
@@ -372,6 +424,8 @@ const AFTER_ATTACK_EVENT_TYPES = new Set<string>([
   BattleEventType.PokemonKo,
   BattleEventType.PokemonEliminated,
   BattleEventType.PokemonRevived,
+  BattleEventType.TrainerReturned,
+  BattleEventType.BallThrown,
 ]);
 
 function semiInvulnerableDisplay(
@@ -536,6 +590,12 @@ export class BattleOrchestrator {
       case "select_retreat_target":
         this.tryPickRetreat(phase, tile);
         break;
+      case "select_item_target":
+        this.tryPickItemTarget(phase.family, phase.itemId, tile);
+        break;
+      case "confirm_item":
+        this.submitItemAction(phase.action);
+        break;
       default:
         break;
     }
@@ -608,6 +668,9 @@ export class BattleOrchestrator {
     switch (this.inputState.phase) {
       case "confirm_attack":
         this.resolveAttack(this.inputState.moveId, this.inputState.action);
+        return true;
+      case "confirm_item":
+        this.submitItemAction(this.inputState.action);
         return true;
       case "select_attack_target":
         if (this.confirmDirectionalPattern()) {
@@ -748,11 +811,18 @@ export class BattleOrchestrator {
       case "select_move_destination":
       case "attack_submenu":
       case "confirm_mega_evolution":
+      case "item_submenu":
       case "select_direction":
         this.enterActionMenu();
         return true;
       case "select_attack_target":
         this.enterAttackSubmenu();
+        return true;
+      case "select_item_target":
+        this.enterItemSubmenu(phase.family);
+        return true;
+      case "confirm_item":
+        this.enterItemTarget(phase.family, phase.itemId);
         return true;
       case "confirm_attack":
       case "select_retreat_target": {
@@ -817,6 +887,9 @@ export class BattleOrchestrator {
     this.updateEnemyRangeHover(hovered);
     if (this.inputState.phase === "select_attack_target") {
       this.updateAttackPreview(this.inputState.moveId, tile);
+    }
+    if (this.inputState.phase === "select_item_target") {
+      this.updateItemPreview(this.inputState.family, this.inputState.itemId, tile);
     }
   }
 
@@ -1345,6 +1418,9 @@ export class BattleOrchestrator {
     } else if (this.inputState.phase === "confirm_mega_evolution") {
       this.showMegaPreview();
     }
+    if (this.inputState.phase === "item_submenu") {
+      this.showItemSubmenu(this.inputState.family);
+    }
     this.refreshInfoPanel();
     this.refreshTileInfo();
   }
@@ -1478,6 +1554,7 @@ export class BattleOrchestrator {
       onAttack: () => this.enterAttackSubmenu(),
       onWait: () => this.enterDirection(),
       onUndoMove: () => this.submitUndoMove(),
+      ...(active?.isTrainer === true ? { trainer: this.trainerMenu() } : {}),
     });
   }
 
@@ -1503,6 +1580,191 @@ export class BattleOrchestrator {
       onCancel: () => this.onEscape(),
     });
     return true;
+  }
+
+  // --- Trainer items (Aventure, plan 255) ---
+
+  /**
+   * Les entrées « Objet » et « Poké Ball » du menu d'un dresseur. « Objet » s'ouvre dès que le sac en
+   * contient, pour qu'on voie ses Potions même grisées faute de blessé ; « Poké Ball » reste grisée
+   * sans cible légale (un combat de dresseur n'en a jamais).
+   */
+  private trainerMenu(): TrainerActionMenuView {
+    return {
+      canUseItem: this.bagHolds("item"),
+      canThrowBall: this.itemActions("ball").length > 0,
+      onItem: () => this.enterItemSubmenu("item"),
+      onBall: () => this.enterItemSubmenu("ball"),
+    };
+  }
+
+  /** Le sac du joueur actif contient-il au moins un objet de la famille ? */
+  private bagHolds(family: TrainerItemFamily): boolean {
+    const active = this.activePokemon();
+    const bag = active === null ? {} : (this.state.adventure?.bags[active.playerId] ?? {});
+    return Object.entries(bag).some(
+      ([itemId, count]) => (count ?? 0) > 0 && itemFamily(itemId) === family,
+    );
+  }
+
+  /** Les actions légales de la famille, pour un objet donné si `itemId` est fourni. */
+  private itemActions(family: TrainerItemFamily, itemId?: string): TrainerItemAction[] {
+    return this.legalActions
+      .filter(isTrainerItemAction)
+      .filter(
+        (action) =>
+          itemFamily(action.itemId) === family &&
+          (itemId === undefined || action.itemId === itemId),
+      );
+  }
+
+  private enterItemSubmenu(family: TrainerItemFamily): void {
+    this.board.clearPreview();
+    this.board.clearHighlights();
+    this.board.setPreviewFlash([]);
+    if (!this.showItemSubmenu(family)) {
+      return;
+    }
+    this.setInputState({ phase: "item_submenu", family });
+  }
+
+  /** Les objets du sac de cette famille, avec leur quantité ; false sans dresseur actif. */
+  private showItemSubmenu(family: TrainerItemFamily): boolean {
+    const active = this.activePokemon();
+    if (!active) {
+      return false;
+    }
+    const bag = this.state.adventure?.bags[active.playerId] ?? {};
+    const items: ItemSubmenuEntryView[] = [];
+    for (const [itemId, count] of Object.entries(bag)) {
+      if ((count ?? 0) <= 0 || itemFamily(itemId) !== family) {
+        continue;
+      }
+      if (!isAdventureItemId(itemId)) {
+        continue;
+      }
+      const usable = this.itemActions(family, itemId).length > 0;
+      items.push({
+        itemId,
+        count: count ?? 0,
+        effect: ADVENTURE_ITEMS[itemId].effect,
+        usable,
+      });
+    }
+    this.chrome.showItemSubmenu({
+      family,
+      items,
+      onSelect: (itemId) => this.enterItemTarget(family, itemId),
+      onCancel: () => this.enterActionMenu(),
+    });
+    return true;
+  }
+
+  /** Les cases des cibles légales de l'objet, entourées ; le clic sur l'une passe à la confirmation. */
+  private enterItemTarget(family: TrainerItemFamily, itemId: string): void {
+    this.board.clearPreview();
+    this.board.setPreviewFlash([]);
+    this.board.setDamageEstimates([]);
+    const targets = this.itemTargetTiles(family, itemId);
+    this.board.setOutline(targets, family === "item");
+    this.chrome.showSelectedItem(
+      { itemId, onCancel: () => this.onEscape() },
+      family === "item" ? "selectItemTarget" : "selectBallTarget",
+    );
+    this.setInputState({ phase: "select_item_target", family, itemId });
+  }
+
+  private itemTargetTiles(family: TrainerItemFamily, itemId: string): Position[] {
+    return this.itemActions(family, itemId).map((action) => action.targetPosition);
+  }
+
+  /** L'action légale qui vise cette case, s'il y en a une. */
+  private itemActionAt(
+    family: TrainerItemFamily,
+    itemId: string,
+    tile: Position | null,
+  ): TrainerItemAction | undefined {
+    if (!tile) {
+      return undefined;
+    }
+    return this.itemActions(family, itemId).find((action) =>
+      positionEquals(action.targetPosition, tile),
+    );
+  }
+
+  /** Le sauvage de cette case, seul à montrer une chance de capture. */
+  private wildAt(tile: Position | null): PokemonInstance | undefined {
+    const pokemon = this.pokemonAt(tile);
+    const wildPlayerIds = this.state.adventure?.wildPlayerIds ?? [];
+    return pokemon !== null &&
+      pokemon.isTrainer !== true &&
+      wildPlayerIds.includes(pokemon.playerId)
+      ? pokemon
+      : undefined;
+  }
+
+  private updateItemPreview(
+    family: TrainerItemFamily,
+    itemId: string,
+    tile: Position | null,
+  ): void {
+    const action = this.itemActionAt(family, itemId, tile);
+    this.board.clearPreview();
+    if (action) {
+      this.board.showPreview(family === "item" ? "heal" : "attack", [action.targetPosition]);
+    }
+    this.showCaptureChance(family, itemId, action ? this.wildAt(tile) : undefined);
+  }
+
+  /** En visant avec une ball, la chance de capture au-dessus du sauvage (plan 258). */
+  private showCaptureChance(
+    family: TrainerItemFamily,
+    itemId: string,
+    target: PokemonInstance | undefined,
+  ): void {
+    if (family !== "ball" || target === undefined) {
+      this.board.setDamageEstimates([]);
+      return;
+    }
+    const percent = Math.round(ballCaptureChance(target, itemId) * 100);
+    this.board.setDamageEstimates([
+      {
+        pokemonId: target.id,
+        min: 0,
+        max: 0,
+        label: this.context.translate("battle.captureChance", { percent }),
+        immune: false,
+      },
+    ]);
+  }
+
+  private submitItemAction(action: TrainerItemAction): void {
+    this.board.setPreviewFlash([]);
+    this.board.setDamageEstimates([]);
+    this.board.clearPreview();
+    this.executeAction(action);
+  }
+
+  private tryPickItemTarget(family: TrainerItemFamily, itemId: string, tile: Position): void {
+    const action = this.itemActionAt(family, itemId, tile);
+    if (!action) {
+      // Une ball sur un allié : la réplique du Prof. Chen, et rien n'est dépensé.
+      if (family === "ball" && this.pokemonAt(tile)?.playerId === this.activePokemon()?.playerId) {
+        this.chrome.updateInstruction("ballNotNow");
+      }
+      return;
+    }
+    if (!this.config.confirmAttack) {
+      this.submitItemAction(action);
+      return;
+    }
+    const target = this.pokemonAt(tile);
+    this.board.clearPreview();
+    this.board.showPreview(family === "item" ? "heal" : "attack", [tile]);
+    this.board.setPreviewFlash(target ? [target.id] : []);
+    this.showCaptureChance(family, itemId, this.wildAt(tile));
+    this.chrome.updateInstruction("confirm");
+    this.setInputState({ phase: "confirm_item", family, itemId, action });
   }
 
   /** Every move is barred for a reason the attack list spells out (Lune Rouge alone, last turn's move). */
@@ -2472,7 +2734,8 @@ export class BattleOrchestrator {
     });
   }
 
-  private async applyEvents(events: readonly BattleEvent[]): Promise<void> {
+  private async applyEvents(engineEvents: readonly BattleEvent[]): Promise<void> {
+    const events = blowsBeforeFalls(engineEvents);
     // A mon struck several times sees its bar step down hit by hit, paced to the floating numbers.
     const hitsByTarget = new Map<string, number>();
     for (const event of events) {
@@ -2530,8 +2793,15 @@ export class BattleOrchestrator {
           this.playStrike(attack, strike);
         }
       }
-      this.feedback.report(event);
-      this.showTold(event, events.slice(index + 1));
+      // Le verdict d'une ball (« Capturé ! ») s'annonce une fois la ball retombée, pas avant le lancer ;
+      // l'icône d'un objet monte une fois le geste du dresseur fini.
+      if (
+        event.type !== BattleEventType.BallThrown &&
+        event.type !== BattleEventType.AdventureItemUsed
+      ) {
+        this.feedback.report(event);
+        this.showTold(event, events.slice(index + 1));
+      }
       if (
         (event.type === BattleEventType.FieldGlobalPosted &&
           (event.kind === FieldGlobalKind.Gravity || event.kind === FieldGlobalKind.MagicRoom)) ||
@@ -2717,6 +2987,34 @@ export class BattleOrchestrator {
         this.syncBoard(events.slice(index + 1));
         await combatBeat(this.board.koAnimationDurationMs(event.pokemonId) || BATTLE_STEP_DELAY_MS);
         await combatBeat(KO_PAUSE_MS);
+      } else if (event.type === BattleEventType.AdventureItemUsed) {
+        // Le soin brille sur le Pokémon au moment où le dresseur donne l'objet (image « use » du
+        // geste) ; un objet perdu (case vide, sans effet) ne brille sur personne.
+        const gesture = this.startTrainerGesture(event.userId, "Item");
+        await gesture.impact;
+        if (this.disposed) {
+          return;
+        }
+        const targetId = event.targetId;
+        const helped = event.hpRestored > 0 || event.curedStatus !== undefined;
+        if (targetId !== undefined && helped) {
+          this.playEffectOn(targetId, MoveEffectForm.Heal);
+        }
+        this.feedback.report(event);
+        this.showTold(event, events.slice(index + 1));
+        await gesture.done;
+        await combatBeat(BATTLE_STEP_DELAY_MS);
+      } else if (event.type === BattleEventType.BallThrown) {
+        await this.playBallThrow(event);
+        if (this.disposed) {
+          return;
+        }
+        this.feedback.report(event);
+      } else if (event.type === BattleEventType.TrainerReturned) {
+        // Le dresseur à terre revient (plan 255) : comme une renaissance, à sa nouvelle case.
+        this.faintsPlayed.delete(event.pokemonId);
+        this.syncBoard(events.slice(index + 1));
+        await combatBeat(BATTLE_STEP_DELAY_MS);
       } else if (event.type === BattleEventType.PokemonRevived) {
         this.faintsPlayed.delete(event.pokemonId);
         // Vœu Soin (healing-wish): bring the target back / top it off, then let the beat breathe.
@@ -3147,6 +3445,112 @@ export class BattleOrchestrator {
     await this.config.presentationSettled?.();
   }
 
+  /**
+   * Lancer de ball (plan 258) : la ball vole de la main du dresseur au sauvage, l'avale en se posant,
+   * tremble une fois par secousse, puis le relâche ou le garde. Sans icône de ball, le sauvage
+   * clignote à chaque secousse (plan 255). La chute de K.O. du capturé ne joue pas : le
+   * `PokemonEliminated` qui suit la capture la sauterait.
+   */
+  private async playBallThrow(
+    event: Extract<BattleEvent, { type: typeof BattleEventType.BallThrown }>,
+  ): Promise<void> {
+    // La ball quitte la main au moment fort du geste, pas à sa fin : elle suit le mouvement.
+    const gesture = this.startTrainerGesture(event.throwerId, "Throw");
+    await gesture.impact;
+    if (this.disposed) {
+      return;
+    }
+    const wild =
+      event.outcome === BallOutcome.Captured || event.outcome === BallOutcome.BrokeFree
+        ? event.targetId
+        : undefined;
+    const url = this.context.getAdventureItemIconUrl?.(event.itemId) ?? null;
+    if (url === null) {
+      if (wild !== undefined) {
+        await this.flashBallShakes(wild, event.shakes);
+      }
+      if (this.disposed) {
+        return;
+      }
+    } else {
+      this.ballCue(BallCue.Throw);
+      const ball = this.board.throwBall(event.throwerId, event.targetPosition, url);
+      await ball.landed;
+      this.ballCue(BallCue.Bounce);
+      if (wild === undefined) {
+        // Case vide ou dresseur qui bloque : la ball s'ouvre sur rien et se perd.
+        this.ballCue(BallCue.Release);
+        await ball.open();
+        ball.dispose();
+        await combatBeat(BATTLE_STEP_DELAY_MS);
+        return;
+      }
+      // L'éclair de l'ouverture couvre le sauvage au moment où il disparaît.
+      this.board.setRemoved(wild, true);
+      this.ballCue(BallCue.Release);
+      await ball.open();
+      for (let shake = 0; shake < event.shakes && !this.disposed; shake++) {
+        await combatBeat(BALL_SHAKE_PAUSE_MS);
+        this.ballCue(BallCue.Shake);
+        await ball.shake();
+      }
+      await combatBeat(BALL_SHAKE_PAUSE_MS);
+      if (this.disposed) {
+        ball.dispose();
+        return;
+      }
+      if (event.outcome === BallOutcome.Captured) {
+        this.ballCue(BallCue.Lock);
+        await ball.capture();
+        this.ballCue(BallCue.Catch);
+      } else {
+        this.ballCue(BallCue.Release);
+        this.board.setRemoved(wild, false);
+        this.board.flashWhite(wild, BALL_SHAKE_MS);
+        await ball.breakOut();
+      }
+      ball.dispose();
+      if (this.disposed) {
+        return;
+      }
+    }
+    if (event.outcome === BallOutcome.Captured && wild !== undefined) {
+      this.faintsPlayed.add(wild);
+      this.board.setRemoved(wild, true);
+    }
+    await combatBeat(BATTLE_STEP_DELAY_MS);
+  }
+
+  /** Un moment de la ball, pour son son (plan 259). */
+  private ballCue(moment: BallCue): void {
+    this.config.onPresentationCue?.({ kind: PresentationCueKind.Ball, moment });
+  }
+
+  private async flashBallShakes(targetId: string, shakeCount: number): Promise<void> {
+    const shakes = Math.max(1, shakeCount);
+    for (let shake = 0; shake < shakes && !this.disposed; shake++) {
+      this.board.flashWhite(targetId, BALL_SHAKE_MS / 2);
+      await combatBeat(BALL_SHAKE_MS);
+    }
+  }
+
+  /**
+   * Le geste du dresseur (plan 255), tourné vers sa cible : le moteur l'a déjà orienté. Son `impact`
+   * tombe sur l'image où SpriteKiln marque le lâcher de la ball ou le don de l'objet.
+   */
+  private startTrainerGesture(trainerId: string, animation: "Item" | "Throw"): AttackPlayback {
+    const trainer = this.state.pokemon.get(trainerId);
+    if (trainer === undefined) {
+      return { impact: Promise.resolve(), done: Promise.resolve() };
+    }
+    this.board.setFacing(trainerId, trainer.orientation);
+    return this.board.playAttack(trainerId, trainer.orientation, animation);
+  }
+
+  private isCaptured(pokemonId: string): boolean {
+    return this.state.adventure?.capturedIds.includes(pokemonId) === true;
+  }
+
   /** Move the HP bars and the status icon an event has just told about. */
   private showTold(event: BattleEvent, upcoming: readonly BattleEvent[]): void {
     const shown = (id: string): number =>
@@ -3198,6 +3602,10 @@ export class BattleOrchestrator {
   private syncBoard(upcoming: readonly BattleEvent[] = []): void {
     const pending = pendingDisplay(upcoming);
     for (const pokemon of this.state.pokemon.values()) {
+      if (this.isCaptured(pokemon.id)) {
+        this.board.setRemoved(pokemon.id, true);
+        continue;
+      }
       const { id, currentHp } = pokemon;
       const isBehind = upcoming.length > 0;
       const hp = isBehind ? (this.shownHp.get(id) ?? currentHp) : currentHp;

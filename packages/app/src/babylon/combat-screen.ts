@@ -1,4 +1,5 @@
 import {
+  type AiProfile,
   type BattleEvent,
   BattleEventType,
   type BattleState,
@@ -8,12 +9,11 @@ import {
   type MapDefinition,
   type PlacementTeam,
   PlayerController,
-  type PlayerId,
+  PlayerId,
   profileForDifficulty,
   resolveAiDifficulty,
-  startingDefinitionId,
 } from "@pokemon-tactic/core";
-import { getMoveName, getPokemonName, localizedText } from "@pokemon-tactic/data";
+import { getMoveName, getUnitName, localizedText } from "@pokemon-tactic/data";
 import {
   deriveAiSeedsBySeat,
   ONLINE_PLACEMENT_WINDOW_MS,
@@ -21,6 +21,7 @@ import {
 } from "@pokemon-tactic/network";
 import type {
   BattleChrome,
+  BattleOutcomeRewards,
   CombatPokemonHandle,
   CombatScene,
   FieldTerrainSpec,
@@ -61,6 +62,18 @@ import {
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
 import {
+  type AdventureCombatContext,
+  readAdventureOutcome,
+  TUTORIAL_AI_PROFILE,
+  victoryMusicOf,
+} from "../adventure/campaign/adventure-combat";
+import { currentAdventure } from "../adventure/campaign/adventure-store";
+import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { buildOutcomeRewards } from "../adventure/campaign/outcome-rewards";
+import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
+import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
+import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
+import {
   abandonBattleTelemetry,
   attachBattleRuntime,
   beginBattleTelemetry,
@@ -70,6 +83,7 @@ import {
 import { healthRatiosBySide, soleLocalSide } from "../analytics/team-telemetry.js";
 import { AbandonSource, countAction, TelemetryAction } from "../analytics/telemetry.js";
 import { type BattleResumeSave, battleResumeStore } from "../app/battle-persistence.js";
+import { downloadTextFile } from "../app/download-file";
 import { LoadFailure, loadFailureOf } from "../app/load-failure.js";
 import {
   encodeReplayCode,
@@ -83,6 +97,7 @@ import type { CombatSetup, ScreenParamsById } from "../app/screens.js";
 import { battleAudioReady } from "../audio/audio-preload";
 import { createBattleAudio } from "../audio/battle-audio";
 import {
+  continueBattleMusic,
   MusicDim,
   playBattleMusic,
   setMusicDim,
@@ -128,6 +143,7 @@ import {
   getTypeIconUrl,
   getWeatherIconUrl,
 } from "../team/asset-paths.js";
+import { setTrainerPortraits } from "../team/portrait-sheet.js";
 import { getItemIconUrl, getPortraitUrl } from "../team/team-builder-data.js";
 import { CombatMenuVariant, createCombatMenu } from "../ui/dom/combat-menu.js";
 import { mountReplayBar, type ReplayBar } from "../ui/dom/replay-bar.js";
@@ -389,6 +405,24 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
     : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
 }
 
+/** Aventure (plan 258) : le thème de la victoire et les gains montrés sur le panneau de fin. */
+function adventureVictory(
+  adventure: AdventureCombatContext,
+  state: BattleState,
+): { victoryMusicId: string; adventureRewards: () => BattleOutcomeRewards | undefined } {
+  return {
+    victoryMusicId: victoryMusicOf(adventure),
+    adventureRewards: () => {
+      const save = currentAdventure();
+      return save === null
+        ? undefined
+        : buildOutcomeRewards(save, readAdventureOutcome(state, adventure), (moveId) =>
+            getMoveName(moveId, getLanguage()),
+          );
+    },
+  };
+}
+
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
 
@@ -399,6 +433,11 @@ const MEDLEY_SEED_SALT = 0x4d45444c;
 function startBattleMusic(setup: CombatSetup | undefined): void {
   if (setup?.musicId === undefined) {
     stopMusic();
+    return;
+  }
+  // En Aventure, le thème a démarré sur la carte, à l'entrée en combat : il continue (plan 258).
+  if (setup.adventure !== undefined) {
+    continueBattleMusic(setup.musicId);
     return;
   }
   // The medley's order comes from a generator of its own, seeded like the battle: online, every
@@ -438,10 +477,13 @@ async function mountPlacement(
       `format "${setup.formatKey}" introuvable sur la carte "${mapUrl}" : les pairs ne jouent pas la même chose`,
     );
   }
-  const format = requestedFormat ?? loaded.map.formats[0];
-  if (!format) {
+  const mapFormat = requestedFormat ?? loaded.map.formats[0];
+  if (!mapFormat) {
     throw new Error(`Map "${mapUrl}" has no formats`);
   }
+  const adventure = setup.adventure;
+  setTrainerPortraits(adventure?.trainerPortraits ?? {});
+  const format = adventure === undefined ? mapFormat : closeSpawnZones(mapFormat, loaded.map);
   /*
    * `battle_started` part ICI, au même endroit que le seed (plan 196, décision #857).
    *
@@ -459,6 +501,12 @@ async function mountPlacement(
     format,
     teams: setup.teams,
     autoPlacement: setup.autoPlacement,
+    ...(adventure === undefined
+      ? {}
+      : {
+          arrangeAutoPlacements: (placements, teamIndexOf) =>
+            placeTrainersAtRear(placements, adventure.trainerIds, format, loaded.map, teamIndexOf),
+        }),
     /*
      * Le seed est tiré ICI, avant le placement, et le combat reprendra celui-là.
      *
@@ -585,6 +633,10 @@ export function runBattle(options: {
   localPlayerIds?: readonly string[];
   /** Une action du joueur local, à diffuser aux pairs (plan 201). */
   onLocalAction?: BattleOrchestratorConfig["onLocalAction"];
+  /** Aventure : le thème qui part quand le joueur gagne, au lieu de la musique tamisée (plan 258). */
+  victoryMusicId?: string;
+  /** Aventure : ce que le combat rapporte, montré sur le panneau de fin (plan 258). */
+  adventureRewards?: () => BattleOutcomeRewards | undefined;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -678,6 +730,8 @@ export function runBattle(options: {
     onBattleEvent,
     getElapsedMs,
     onPresentationCue,
+    victoryMusicId,
+    adventureRewards,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -702,7 +756,13 @@ export function runBattle(options: {
     getCameraKeyLabels: cameraKeyLabels,
     getPortraitUrl,
     getItemIconUrl,
+    getAdventureItemIconUrl: (itemId) => adventureItemIcons.url(itemId),
   };
+  if (battle.state.adventure !== undefined) {
+    // Le sac du dresseur (plan 255) : chargée dès l'entrée en combat, la planche est prête bien
+    // avant que le joueur ouvre « Objet » ; sans elle, les lignes s'affichent sans icône.
+    void adventureItemIcons.load().catch(() => undefined);
+  }
   const chrome = createBattleChrome({
     host: stage.screenLayer,
     insets,
@@ -718,7 +778,8 @@ export function runBattle(options: {
       onBattleClosed?.();
       onReplay();
     },
-    ...(options.replayExport === undefined
+    // Pas de replay à partager en Aventure : le combat appartient à la partie, pas au Stade.
+    ...(options.replayExport === undefined || battle.state.adventure !== undefined
       ? {}
       : {
           onCopyReplay: options.replayExport.copy,
@@ -726,7 +787,9 @@ export function runBattle(options: {
         }),
     // Jamais en ligne : le salon est libéré à la fin de la partie, donc remonter le même setup
     // rendrait la main sur les deux camps (plan 201, revue de code). La revanche est hors V1.
-    canReplay: localPlayerIds === undefined,
+    // Ni en ligne ni en Aventure, où rejouer effacerait une défaite et rembourserait les balls.
+    canReplay: localPlayerIds === undefined && battle.state.adventure === undefined,
+    ...(battle.state.adventure === undefined ? {} : { perspectivePlayerId: PlayerId.Player1 }),
     config: uiConfig,
     signal,
     inspectKeyHint: createKeyHint(
@@ -799,7 +862,7 @@ export function runBattle(options: {
      * local sur les deux camps avec le salon toujours tenu et l'adversaire en attente d'un tour qui
      * ne viendrait jamais (revue du plan 204).
      */
-    ...(localPlayerIds === undefined
+    ...(localPlayerIds === undefined && battle.state.adventure === undefined
       ? {
           onRestart: () => {
             onBattleClosed?.();
@@ -811,8 +874,9 @@ export function runBattle(options: {
     // seulement quand une sauvegarde existe : `onBattleClosed` n'est passé que par le vrai combat
     // (`store.clear()`), pas par le studio sandbox. Là-bas, l'entrée ne s'affiche donc pas plutôt
     // que de promettre une reprise sans rien à reprendre.
+    // Pas en Aventure : le résultat part sur la carte à la sortie, une reprise l'appliquerait deux fois.
     onQuitKeepingSave:
-      onBattleClosed === undefined
+      onBattleClosed === undefined || battle.state.adventure !== undefined
         ? undefined
         : () => {
             // Un départ délibéré, à distinguer d'une coupure subie (plan 212, Lot F) : ce sont deux
@@ -836,7 +900,7 @@ export function runBattle(options: {
   // is read at each call, never captured: it can change mid-combat (plan 221).
   const pokemonNameOf = (id: string): string => {
     const pokemon = battle.state.pokemon.get(id);
-    return pokemon ? getPokemonName(startingDefinitionId(pokemon), getLanguage()) : id;
+    return pokemon ? getUnitName(pokemon, getLanguage()) : id;
   };
   const abilityNameOf = (id: string): string | null =>
     battle.abilityRegistry.get(id)?.name[getLanguage()] ?? null;
@@ -963,17 +1027,23 @@ export function runBattle(options: {
     getTypeIconUrl,
     getStatusIconUrl,
     getStatusLabelUrl,
+    getAdventureItemIconUrl: (itemId) => adventureItemIcons.url(itemId),
     isDamagePreviewEnabled: () => damagePreview,
     isEnemyInfoHidden: () => enemyInfoHidden,
   };
-  const spawnFloatingText = createFloatingTextSpawner(combat, battle.state, {
-    getPokemonName: pokemonNameOf,
-    getAbilityName: abilityNameOf,
-    getItemName: itemNameOf,
-    getCurrentHp: (id) => battle.state.pokemon.get(id)?.currentHp ?? 0,
-    translate: presentationContext.translate,
-    getLanguage: presentationContext.getLanguage,
-  });
+  const spawnFloatingText = createFloatingTextSpawner(
+    combat,
+    battle.state,
+    {
+      getPokemonName: pokemonNameOf,
+      getAbilityName: abilityNameOf,
+      getItemName: itemNameOf,
+      getCurrentHp: (id) => battle.state.pokemon.get(id)?.currentHp ?? 0,
+      translate: presentationContext.translate,
+      getLanguage: presentationContext.getLanguage,
+    },
+    (itemId) => adventureItemIcons.url(itemId),
+  );
   /*
    * Ce que la télémétrie ne peut pas atteindre seule (plan 212, Lots E et F) : la liste des Pokemon
    * en lice, et de quoi lire les PV par camp au moment où le joueur s'en va.
@@ -1025,12 +1095,17 @@ export function runBattle(options: {
     ...chrome,
     showVictory: (winnerId, summary) => {
       combatMenu.close();
-      // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
-      setMusicDim(MusicDim.BattleOver, true);
+      if (victoryMusicId !== undefined && winnerId === PlayerId.Player1) {
+        continueBattleMusic(victoryMusicId);
+      } else {
+        // La musique se retire derrière l'écran de résultat sans s'arrêter (plan 239).
+        setMusicDim(MusicDim.BattleOver, true);
+      }
+      const rewards = adventureRewards?.();
       // Le menu refuse de s'ouvrir tant que la victoire est à l'écran (décision 15) : le bouton doit
       // donc le DIRE, sinon on tape trois fois dessus en croyant à un bug (décision 18). Le contexte
       // `battle_over` valant `menu` et non `locked`, la bascule ci-dessous ne l'aurait pas couvert.
-      chrome.showVictory(winnerId, summary);
+      chrome.showVictory(winnerId, rewards === undefined ? summary : { ...summary, rewards });
       // Après l'ouverture, pour que la règle voie la modale qui vient d'apparaître.
       refreshCombatMenuButton();
     },
@@ -1349,6 +1424,7 @@ function wireScoredAi(
   aiTeams: readonly PlacementTeam[],
   allPlayerIds: readonly PlayerId[],
   aiRootSeed: number | undefined,
+  profileOverride?: AiProfile,
 ): BattleOrchestrator["onTurnReady"] {
   if (aiTeams.length === 0) {
     return null;
@@ -1389,7 +1465,7 @@ function wireScoredAi(
       new AiTeamController(
         battle.engine,
         playerId,
-        profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
+        profileOverride ?? profileForDifficulty(resolveAiDifficulty(team.aiDifficulty)),
         createPrng(seed ?? Date.now()),
         battle.moveDefinitions,
       ),
@@ -1527,6 +1603,11 @@ function runResolvedBattle(options: {
     };
   };
   const persist = (): void => {
+    // Un combat d'Aventure ne se reprend pas depuis le menu : son résultat est écrit dans la sauvegarde
+    // de l'Aventure à la sortie, et une reprise l'y appliquerait une seconde fois.
+    if (inputs.setup.adventure !== undefined) {
+      return;
+    }
     store.save({ ...currentReplayData(), elapsedMs: getElapsedMs() });
   };
   // Saved before the first action too: a reload right after placement should resume the battle that was
@@ -1579,9 +1660,28 @@ function runResolvedBattle(options: {
     signal,
     onReplay,
     initialLogEvents: options.initialLogEvents,
-    onExit: () => navigate("main-menu", undefined),
+    ...(inputs.setup.adventure === undefined
+      ? {}
+      : adventureVictory(inputs.setup.adventure, battle.state)),
+    onExit: () => {
+      const adventure = inputs.setup.adventure;
+      if (adventure === undefined) {
+        navigate("main-menu", undefined);
+        return;
+      }
+      navigate("world-map", { outcome: readAdventureOutcome(battle.state, adventure) });
+    },
+    ...(inputs.setup.adventure?.tutorial === true
+      ? { onBattleEvent: mountTutorialHints(stage.screenLayer, battle.state, signal) }
+      : {}),
     wireTurnReady: (built) => {
-      const ai = wireScoredAi(built, aiTeams, allPlayerIds, inputs.setup.seeds?.ai);
+      const ai = wireScoredAi(
+        built,
+        aiTeams,
+        allPlayerIds,
+        inputs.setup.seeds?.ai,
+        inputs.setup.adventure?.tutorial === true ? TUTORIAL_AI_PROFILE : undefined,
+      );
       if (online === null) {
         return ai;
       }
@@ -1735,16 +1835,7 @@ function replayExportOf(currentBattle: () => SharedReplay): {
     download: () => {
       void currentCode()
         .then((code) => {
-          const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "pokemon-tactics-replay.txt";
-          // Attaché au document et URL révoquée plus tard : certains navigateurs (Firefox, Safari)
-          // démarrent le téléchargement après le clic, et une URL déjà révoquée donne un fichier vide.
-          document.body.append(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          downloadTextFile("pokemon-tactics-replay.txt", code, "text/plain");
         })
         .catch((error: unknown) => {
           // biome-ignore lint/suspicious/noConsole: seule trace d'un code qui n'a pas pu être produit
@@ -2357,10 +2448,17 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       stage: activeStage,
       // Même garde qu'en combat, et elle vaut dès le placement : en ligne les deux camps posent
       // leurs Pokemon, donc `replay` y remonterait le setup en local sous le salon vivant.
-      ...(setup.localSeat === undefined ? { onRestart: replay } : {}),
+      ...(setup.localSeat === undefined && setup.adventure === undefined
+        ? { onRestart: replay }
+        : {}),
       onQuit: () => {
         teardown();
-        navigate("main-menu", undefined);
+        // En Aventure, rien ne s'est encore joué : retour sur la carte, sans résultat à appliquer.
+        if (setup.adventure === undefined) {
+          navigate("main-menu", undefined);
+        } else {
+          navigate("world-map", undefined);
+        }
       },
       // Chronométré seulement en ligne ET en placement à la main : le placement automatique ne dure
       // pas, et hors ligne personne n'attend personne.

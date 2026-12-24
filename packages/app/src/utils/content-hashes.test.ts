@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MOVE_EFFECT_SHEET_URL } from "../../../render-babylon/src/move-effect-atlas";
 import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
+import adventureItems from "../../public/assets/sprites/adventure-items.json" with { type: "json" };
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
+  type: "json",
+};
+import trainerPortraits from "../../public/assets/sprites/trainer-portraits.json" with {
   type: "json",
 };
 import worldMapManifest from "../../public/assets/world-map/world-map.json" with { type: "json" };
@@ -22,6 +26,8 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ...Object.entries(soundManifest.files).map(
     ([key, hash]) => [`assets/audio/sounds-${key}.bin`, hash] as const,
   ),
+  ["assets/sprites/trainer-portraits.png", trainerPortraits.imageHash],
+  ["assets/sprites/adventure-items.png", adventureItems.imageHash],
   ["assets/world-map/world-map.png", worldMapManifest.imageHash],
   [moveEffectSheet, moveEffectHash],
 ];
