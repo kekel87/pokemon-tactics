@@ -144,12 +144,12 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       expect(result[1]?.message).toContain("Barely effective");
     });
 
-    it("returns null for immune (effectiveness === 0)", () => {
+    it("tells an immune target in one line", () => {
       const result = formatBattleEvent(
         { type: BattleEventType.DamageDealt, targetId: "bulba", amount: 0, effectiveness: 0 },
         frContext,
-      );
-      expect(result).toBeNull();
+      ) as BattleLogEntry;
+      expect(result.message).toBe("Ça n'affecte pas Bulbizarre...");
     });
 
     it("says nothing of a hit that cost no HP (Tête de Gel)", () => {
