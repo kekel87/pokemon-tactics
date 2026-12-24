@@ -37,3 +37,4 @@ retirer la ligne une fois le problème réglé.
 `packages/ui-dom/src/turn-timeline.ts` | entre le lancement d'une capacité et « Attendre », la frise oublie le coût de cette capacité et place le Pokémon actif trop tôt | vu à la recette du plan 318, d'avant ce plan | 2026-12-24
 `packages/ui-dom/src/battle-log.ts` | en 1280×720 au bac à sable, le journal recouvre « Attaque » dans le menu d'actions | fenêtre étroite du studio, vu à la recette du plan 318 | 2026-12-24
 `packages/ui-dom/src/info-panel.ts` | pas de pastille pour l'état « apeuré » dans la fiche du Pokémon | vu à la recette du plan 318, d'avant ce plan | 2026-12-24
+`packages/data/reference/champions-status.json` | données Pokémon Champions relevées le 2026-10-04 : l'équilibrage 1.3.0 de décembre 2026 (attaques, talents, listes de capacités) n'est pas repris | change l'équilibre et la légalité des équipes : lot à part, choix de Michaël | 2026-12-24

@@ -440,7 +440,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Blanche Ruade, Sombre Ruade (Chilling Neigh, Grim Neigh)** (plan 264) | Après un K.O., Atq. ou Atq. Spé. +1. |
 | **Dent de Dragon, Transistor, Punk Rock** (plan 264) | Dragon ×1,5 ; Électrik ×1,3 (valeur 9G) ; sons infligés ×1,3, subis ×0,5. |
 | **Lame Indomptable, Égide Inflexible (Intrepid Sword, Dauntless Shield)** (plan 264) | Atq. ou Déf. +1 au début du combat. |
-| **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`). |
+| **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`), à 1/4 des dégâts comme dans Champions (`guardedDamageShare`). |
 | **Cercle d'Énergie (Power Spot)** (plan 264) | Capacités des alliés adjacents ×1,3 (`ally-move-boost`). |
 | **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât (`iceFaceBroken`, `first-hit-shell`), sauf sous Brise Moule, et découvre la Tête Dégel. La glace revient quand la neige se met à tomber (`awaitsSnow`), pas sous celle qui tombait déjà. |
 | **Mûrissement** (plan 316) | Double l'effet des baies mangées : PV rendus, crans gagnés, riposte de Jaboca et Pommo, dégâts divisés par 4 au lieu de 2, 500 CT rendus par la Baie Mepo. Sans effet sur les baies qui n'ont rien à doubler (soin de statut, Lansat, Micle, Chérim). Lu par `berryPotency`. |
