@@ -482,14 +482,8 @@ export class AdventureRobot {
       await this.openTheWay(target);
       return;
     }
-    let path = findWorldMapPath(this.graph, save.position, target, TRAVEL_UNLOCKS) ?? [];
-    const lock = firstLock(save, save.position, path);
-    if (lock !== null) {
-      this.note(
-        `trajet direct arrêté par un verrou alors qu'un détour est ouvert : ${save.position} → ${target} (${lock})`,
-      );
-      path = this.openPaths(save).get(target) ?? [];
-    }
+    const isOpen = (from: string, to: string): boolean => lockBetween(save, from, to) === null;
+    const path = findWorldMapPath(this.graph, save.position, target, TRAVEL_UNLOCKS, isOpen) ?? [];
     const first = path[0];
     if (first === undefined) {
       return;
