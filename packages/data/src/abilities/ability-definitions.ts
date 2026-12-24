@@ -60,6 +60,7 @@ import {
   StatusType,
   settleParadoxStat,
   setVisualForm,
+  shrugsOffAddedFlinch,
   stealHeldItem,
   summonWeather,
   TargetingKind,
@@ -1124,10 +1125,10 @@ const shieldDust: AbilityHandler = {
   id: "shield-dust",
 };
 
-// Attention (inner-focus): immune to Intimidation (Gen 8+).
+// Attention (inner-focus): never flinches, immune to Intimidation (Gen 8+).
 const innerFocus: AbilityHandler = {
   id: "inner-focus",
-  onStatusBlocked: blocksStatuses("inner-focus", [StatusType.Intimidated]),
+  onStatusBlocked: blocksStatuses("inner-focus", [StatusType.Flinch, StatusType.Intimidated]),
 };
 
 const chlorophyll: AbilityHandler = {
@@ -1779,20 +1780,24 @@ const stench: AbilityHandler = {
     if (context.damageDealt <= 0 || context.random() >= 0.1) {
       return [];
     }
-    if (context.target.volatileStatuses.some((v) => v.type === StatusType.Flinch)) {
+    const { state, self, target, move, abilityRegistry, itemRegistry } = context;
+    if (
+      target.volatileStatuses.some((v) => v.type === StatusType.Flinch) ||
+      shrugsOffAddedFlinch(state, self, target, move, abilityRegistry, itemRegistry)
+    ) {
       return [];
     }
-    context.target.volatileStatuses.push({ type: StatusType.Flinch, remainingTurns: 1 });
+    target.volatileStatuses.push({ type: StatusType.Flinch, remainingTurns: 1 });
     return [
       {
         type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
+        pokemonId: self.id,
         abilityId: "stench",
-        targetIds: [context.target.id],
+        targetIds: [target.id],
       },
       {
         type: BattleEventType.StatusApplied,
-        targetId: context.target.id,
+        targetId: target.id,
         status: StatusType.Flinch,
       },
     ];
