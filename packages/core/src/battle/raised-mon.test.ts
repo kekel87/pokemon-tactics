@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { occupantAt } from "../ai/threat-detection";
+import { PlayerId } from "../enums/player-id";
 import { ALLY_TILE, FOE_TILE, setupMove } from "../testing";
 
 const DOWN = { currentHp: 0 };
@@ -28,4 +30,29 @@ describe("BattleEngine.previewRaisedMon", () => {
 
     expect(engine.previewRaisedMon("caster", moveId, tile)).toBeNull();
   });
+
+  it.each(["healing-wish", "revival-blessing"])(
+    "leaves a captured Pokémon where it is for %s, and raises the one knocked out on its tile",
+    (moveId) => {
+      const { engine, state } = setupMove(moveId, { ally: DOWN });
+      state.adventure = {
+        bags: {},
+        wildPlayerIds: [PlayerId.Player1],
+        trainerKoCountdown: {},
+        capturedIds: ["ally"],
+        healedIds: [],
+      };
+      expect(engine.previewRaisedMon("caster", moveId, ALLY_TILE)).toBeNull();
+      expect(occupantAt(state, ALLY_TILE)).toBeUndefined();
+
+      const ally = state.pokemon.get("ally");
+      if (ally === undefined) {
+        throw new Error("the ally is missing");
+      }
+      state.pokemon.set("fallen", { ...ally, id: "fallen" });
+
+      expect(engine.previewRaisedMon("caster", moveId, ALLY_TILE)?.pokemon.id).toBe("fallen");
+      expect(occupantAt(state, ALLY_TILE)?.id).toBe("fallen");
+    },
+  );
 });
