@@ -1,6 +1,7 @@
 import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
+import { isFallen } from "../battle/fighters";
 import { canMoveHitSemiInvulnerable, NO_GUARD_ABILITY_ID } from "../battle/semi-invulnerable";
 import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
 import { surelyHitsTwice } from "../battle/surely-hits-twice";
@@ -529,7 +530,9 @@ export function occupantAt(state: BattleState, position: Position): PokemonInsta
     if (pokemon.currentHp > 0) {
       return pokemon;
     }
-    knockedOut = pokemon;
+    if (isFallen(state, pokemon)) {
+      knockedOut = pokemon;
+    }
   }
   return knockedOut;
 }
