@@ -303,6 +303,8 @@ export interface InfoPanelAttack {
    * invisible among the other figures (human 2026-08-03).
    */
   readonly ctSurchargeText: string;
+  /** What the move takes from its own user (`−64 PV`), null when it costs nothing. */
+  readonly userLoss: { readonly text: string; readonly outcome: CombatPreviewOutcome } | null;
   /** Modifier chips (type effectiveness, back attack, height, terrain) — only those ≠ 1. */
   readonly modifierChips: readonly TileInfoChip[];
   /** Secondary-effect chip (icon + affected stat + chance), when the move carries one. */

@@ -153,9 +153,19 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
   const attackCtSurcharge = el("span", "ip-attack-ct-surcharge");
   attackCt.append(attackCtValue, attackCtSurcharge);
 
+  const attackUserLoss = el("div", "ip-attack-user-loss", "combat-preview-user-loss");
+  attackUserLoss.hidden = true;
+
   const attackModifiers = el("div", "ip-attack-chips", "combat-preview-modifiers");
   const attackEffect = el("div", "ip-attack-chips", "combat-preview-effect");
-  attackEl.append(attackMove, attackDamageRow, attackCt, attackModifiers, attackEffect);
+  attackEl.append(
+    attackMove,
+    attackDamageRow,
+    attackUserLoss,
+    attackCt,
+    attackModifiers,
+    attackEffect,
+  );
 
   const content = el("div", "ip-content");
   content.append(hpBar, hpRow, remainingEl, verdictEl, itemEl, statsEl);
@@ -222,6 +232,9 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
       attackCrit.textContent = attack.critText;
       attackCtValue.textContent = attack.ctText;
       attackCtSurcharge.textContent = attack.ctSurchargeText;
+      attackUserLoss.textContent = attack.userLoss?.text ?? "";
+      attackUserLoss.dataset.outcome = attack.userLoss?.outcome ?? "";
+      attackUserLoss.hidden = attack.userLoss === null;
       attackModifiers.replaceChildren(...attack.modifierChips.map((c) => createChip(c, "ip")));
       attackModifiers.hidden = attack.modifierChips.length === 0;
       if (attack.effectChip) {

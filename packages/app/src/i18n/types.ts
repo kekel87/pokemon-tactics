@@ -759,6 +759,9 @@ export interface Translations {
   "combatPreview.accuracy.guaranteed": string;
   "combatPreview.damageUnit": string;
   "combatPreview.damageUnitPercent": string;
+  "combatPreview.userLoss": string;
+  "combatPreview.userLoss.ko": string;
+  "combatPreview.userLoss.possibleKo": string;
   "combatPreview.remaining": string;
   "combatPreview.facing.back": string;
   "combatPreview.facing.front": string;
