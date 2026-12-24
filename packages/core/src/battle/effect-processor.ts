@@ -704,7 +704,7 @@ export function processEffects(
   if (struckPokemonIds !== undefined && attacker.currentHp > 0) {
     const struck = context.targets
       .filter((target) => struckPokemonIds.has(target.id))
-      .sort((first, second) => currentSpeed(second) - currentSpeed(first));
+      .sort((first, second) => currentSpeed(context, second) - currentSpeed(context, first));
     const reaction = context.abilityRegistry
       ?.getForPokemon(attacker)
       ?.onAfterAttack?.({ self: attacker, move: context.move, struck, heldItemAtStart });

@@ -2,7 +2,6 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { activeHeldItemId } from "../battle/field-global-system";
-import { canImposeWeather } from "../battle/summon-weather";
 import {
   getWeatherAccuracyOverride,
   getWeatherBpModifier,
@@ -19,7 +18,7 @@ import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { knownAbilityId, knownHeldItemId } from "./hidden-info";
+import { asKnown, knownAbilityId, knownHeldItemId } from "./hidden-info";
 
 /** What a weather changes for the holder of these abilities. */
 const ABILITY_AFFINITY: ReadonlyMap<string, Partial<Record<Weather, number>>> = new Map([
@@ -103,7 +102,10 @@ export function weatherAdvantage(
   engine: BattleEngine,
   capabilities: AiCapabilities,
 ): number {
-  if (state.weather === weather || !canImposeWeather(state, setter)) {
+  if (
+    state.weather === weather ||
+    !engine.canImposeWeather(setter, (rival) => asKnown(rival, capabilities))
+  ) {
     return 0;
   }
   let advantage = 0;

@@ -3186,7 +3186,7 @@ const sandSpit: AbilityHandler = {
     if (hpLost <= 0 || state.weather === Weather.Sandstorm) {
       return [];
     }
-    const summoned = summonWeather(state, {
+    const summoned = summonWeather(context, {
       setter: self,
       weather: Weather.Sandstorm,
       baseTurns: WEATHER_DEFAULT_DURATION,
