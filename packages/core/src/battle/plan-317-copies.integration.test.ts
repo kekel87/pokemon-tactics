@@ -54,6 +54,7 @@ describe("Receveur (receiver)", () => {
         );
 
       expect(talentAfter("moxie")).toBe("moxie");
+      expect(talentAfter("gulp-missile")).toBe("gulp-missile");
       expect(talentAfter("disguise")).toBe(heir);
       expect(talentAfter("wonder-guard")).toBe(heir);
     }

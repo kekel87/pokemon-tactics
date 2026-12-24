@@ -5,9 +5,11 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
+import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveBaseSpeed } from "./effective-base-speed";
 import { applyAbilityChange } from "./handlers/ability-manip/apply-ability-change";
+import { isAbilityUncopyable } from "./handlers/ability-manip/is-ability-uncopyable";
 
 const RECEIVER_RADIUS = 2;
 const DANCER_RADIUS = 3;
@@ -15,48 +17,14 @@ const DANCER_RADIUS = 3;
 /** Receveur and Osmose do the same thing. */
 const RECEIVING_TALENTS: ReadonlySet<string> = new Set(["receiver", "power-of-alchemy"]);
 
-/** Every talent of the reference that Showdown flags `noreceiver` (the reference does not carry the flag). */
-const NOT_RECEIVED: ReadonlySet<string> = new Set([
-  "as-one-glastrier",
-  "as-one-spectrier",
-  "battle-bond",
-  "comatose",
-  "commander",
-  "disguise",
-  "flower-gift",
-  "forecast",
-  "hunger-switch",
-  "ice-face",
-  "illusion",
-  "imposter",
-  "multitype",
-  "neutralizing-gas",
-  "poison-puppeteer",
-  "power-construct",
-  "power-of-alchemy",
-  "protosynthesis",
-  "quark-drive",
-  "receiver",
-  "rks-system",
-  "schooling",
-  "shields-down",
-  "stance-change",
-  "tera-shell",
-  "tera-shift",
-  "teraform-zero",
-  "trace",
-  "wonder-guard",
-  "zen-mode",
-  "zero-to-hero",
-]);
-
 /** Receveur (receiver), Osmose (power-of-alchemy): the teammates of `fallen` nearby take the talent it had when it fell. */
 export function receiveTalent(
   state: BattleState,
   fallen: PokemonInstance,
   talentId: string | undefined,
+  abilityRegistry: AbilityHandlerRegistry | undefined,
 ): BattleEvent[] {
-  if (talentId === undefined || NOT_RECEIVED.has(talentId)) {
+  if (talentId === undefined || isAbilityUncopyable(abilityRegistry, talentId)) {
     return [];
   }
   return [...state.pokemon.values()].flatMap((mon) => {
