@@ -266,9 +266,21 @@ export class AdventureDirector {
     this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerIds: [rival.id] });
   }
 
-  /** Une phrase du jeu, hors de la trame. */
-  tell(text: string): void {
-    void this.scene(() => this.host.dialogue.say({ text }));
+  /**
+   * Un combat qui n'a pas pu se charger : `text` le dit, puis l'histoire reprend là où elle en était.
+   * L'intro relance aussitôt son combat : elle demande d'abord, sinon un joueur sans réseau n'aurait
+   * au clavier et à la manette que cette boucle, la boîte de dialogue gardant Échap et B.
+   */
+  resumeAfterLoadFailure(text: string, leave: () => void): void {
+    let resume = true;
+    void this.scene(async () => {
+      if (hasFlag(requireAdventure(), Flag.IntroDone)) {
+        await this.host.dialogue.say({ text });
+        return;
+      }
+      const options = [story("loadFailure.retry"), story("loadFailure.leave")];
+      resume = (await this.host.dialogue.choose({ text }, options)) === 0;
+    }).then(() => (resume ? this.start() : leave()));
   }
 
   /**
