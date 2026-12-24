@@ -1,6 +1,6 @@
 # Plan 322 : Aventure, Johto en solo
 
-**Statut : tranches 1 à 3 codées et vérifiées par le robot, recette à faire ; tranches 4 à 6 à coder** · Branche `aventure-johto`, partie de
+**Statut : tranches 1 à 5 codées et vérifiées par le robot, recette à faire ; tranche 6 à coder** · Branche `aventure-johto`, partie de
 `reponses-aventure` · Suite des plans 255, 259, 310, 313 et 315 · Décisions relues : `decision-1211`, `1212`, `1228`,
 `1234`, `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
 
@@ -33,8 +33,7 @@
 des lieux qui existent, espèces qui ont une fiche de combat et une attaque jouable, identifiants uniques entre les
 deux régions, et chaque étape de quête ouverte par les précédentes, verrous compris.
 
-La tranche 1 branche Johto au jeu : choix de la région, textes en trois langues (`story/johto-text.ts`, y compris ceux
-des tranches suivantes, hors répliques de Frédo, de Sandra et de la Ligue), atlas `world-map-johto`, Pokédex jusqu'au n° 251 (249 espèces : ni Zarbi
+La tranche 1 branche Johto au jeu : choix de la région, textes en trois langues (`story/johto-text.ts`), atlas `world-map-johto`, Pokédex jusqu'au n° 251 (249 espèces : ni Zarbi
 ni Queulorior dans le jeu).
 
 ## Une région est une donnée
@@ -59,7 +58,6 @@ réunis dans un `AdventureRegion` (`adventure-region.ts`) que le jeu lit par `re
 | Ville de départ, intro du professeur, tutoriel, rival, boutiques | `RegionStory` (`home`, `intro`, `tutorialTrainer`, `rival`, `shops`) |
 | Colis, Léo, Parc Safari, M. Pokémon, labo d'Orme : un seul mécanisme, la visite | `RegionStory.visits` |
 | Ligue à refaire en cas de défaite, dresseurs qui attendent une étape | `restartsOnDefeat` d'un lieu, `trainersWaitFor` |
-| Là où la région s'arrête tant que la suite n'est pas codée : passages fermés et phrase dite au joueur | `RegionStory.unfinished` |
 | Taille du Pokédex, musiques de combat | `AdventureRegion` |
 | Atlas, noms des lieux traversés, coutures, bateau, volcan | `world-map/region-map-look.ts` |
 | Cadre, retouches du relief et décor de l'atlas | `scripts/pack-world-map.ts` |
@@ -108,12 +106,13 @@ doit rendre le même rapport.
 3. **Jusqu'au badge Minéral.** L'arbre bizarre, Tour Cendrée, Surf, Mortimer, Phare, Irisia, Chuck, Jasmine.
    *Fait. Robot : badge Minéral gagné par les six parties, en 83 à 108 combats ; ce qui reste ouvert (Souterrain, fond des
    Caves Jumelles, Ruines d'Alpha, Simularbre, Lokhlass) se joue aussi, avec `--sweep`.* Sauvegardes de test
-   `johto-mortimer` et `johto-jasmine`. `unfinished` ferme la Route 42 après sa première étape, l'est de l'Antre Noir et
-   la Route 27 : la tranche 4 rouvre les deux premiers, la tranche 5 le dernier, puis le champ disparaît.
+   `johto-mortimer` et `johto-jasmine`.
 4. **La Team Rocket.** Léviator, Repaire, Frédo, Tour Radio et entrepôt, Route de Glace, Sandra.
-   *Robot : huit badges.*
+   *Fait. Robot : badge Lever gagné par les six parties, en 125 à 150 combats.* Sauvegardes de test `johto-fredo` et
+   `johto-sandra`.
 5. **La Ligue.** Antre du Dragon, Kimonos, Ho-Oh, Routes 26 et 27, rival, Conseil des 4, Peter, Lugia.
-   *Robot : « Johto terminé ».*
+   *Fait. Robot : « Johto terminé » pour les six parties, en 167 à 187 combats, dresseurs et dons restants compris.*
+   Sauvegardes de test `johto-ligue` et `johto-lugia`. Plus aucun passage fermé faute de suite.
 6. **Enchaîner les régions.** Kanto puis Johto, et l'inverse, avec un nouveau starter et sans rien perdre.
    *Robot : une partie de Kanto finie repart pour Johto ; une ancienne sauvegarde se rouvre à l'identique.*
 
@@ -127,14 +126,28 @@ doit rendre le même rapport.
 | Mortimer | 21 à 25 | 29 à 35 | 0 | 0 |
 | Chuck | 29, 31 | 36 à 43 | 0 | 0 |
 | Jasmine | 30, 30, 35 | 37 à 44 | 0 | 0 |
+| Frédo | 30, 32, 34 | 43 à 49 | 0 | 0 |
+| Sandra | 38, 38, 38, 41 | 50 à 58 | 0 | 0 |
+
+La Ligue, niveaux de l'équipe à l'entrée de chaque combat (premier passage) :
+
+| Membre | Ses niveaux | Équipe | Défaites | Entraînement |
+|---|---|---|---|---|
+| Clément | 40 à 42 | 55 à 64 | 0 | 0 |
+| Koga | 40 à 44 | 56 à 65 | 0 | 0 |
+| Aldo | 42 à 46 | 57 à 66 | 0 | 0 |
+| Marion | 42 à 47 | 57 à 66 | 0 | 0 |
+| Peter | 46 à 50 | 58 à 67 | 1 dans 2 parties | 15 et 21 dans ces 2 parties |
+
+`--verbose` écrit ces niveaux à chaque combat de Champion, de rival et de la Ligue.
 
 Aucun mur : jamais plus de deux défaites de suite au même endroit. À l'inverse, dès Mortimer le plus fort de l'équipe
-finit 7 à 12 niveaux au-dessus de celui du Champion, et l'écart ne se referme pas : à trancher avec TACHE-6.
+finit 7 à 17 niveaux au-dessus de celui du Champion, et l'écart ne se referme pas : à trancher avec TACHE-6.
 
 Dresseurs de Johto : portraits officiels de Pokémon Showdown pour Orme (par kyledove), Silver, les huit Champions, les
-Sages et les Kimonos ; le reste est emprunté à des personnages proches, comme tous les sprites de grille
-(`trainer-characters.ts`). Showdown a aussi Clément, Marion, les quatre admins Rocket et les classes de route, mais pas
-M. Pokémon. Les vrais sprites de grille se font par `/dresseur`, à part.
+Sages, les Kimonos, Clément, Marion, les quatre admins Rocket et les classes de route de Johto (Jumelles, Surfer,
+Skieuse, Pokéfan, Policier, Élève, Crache-Feu). Showdown n'a pas M. Pokémon : il garde le portrait du Gentleman. Les
+sprites de grille restent empruntés à des personnages proches (`trainer-characters.ts`). Les vrais sprites de grille se font par `/dresseur`, à part.
 
 ## Choix pris par défaut, à relire en recette
 
@@ -148,6 +161,11 @@ M. Pokémon. Les vrais sprites de grille se font par `/dresseur`, à part.
 - **Le médicament de Pharamp** n'est pas un objet : l'Arène d'Oliville s'ouvre après Chuck.
 - **Le badge de Sandra** vient à la victoire ; l'Antre du Dragon s'ouvre ensuite. La **Master Ball** du Prof. Orme y
   est remise.
+- **Admins Rocket** : ils se battent seuls, comme Giovanni ; les sbires et les Kimonos se groupent, selon la règle commune.
+- **Léviator du Lac Colère** : de couleur normale. Le jeu ne sait montrer aucun Pokémon chromatique, ni sprite ni portrait.
+- **La Ligue** : Peter en est le Maître, avec la musique du Conseil. La fin est celle de Kanto : le Prof. Chen, puis le
+  Hall d'Honneur. Koga, Aldo et Peter ont leurs répliques de Johto et leur portrait de Kanto.
+- **Lugia et Ho-Oh** : une seule chance, comme Mewtwo ; une défaite les fait partir.
 - **Rebords** : on ne remonte pas les Routes 45 et 46 vers Ébènelle avant d'avoir libéré la Tour Radio.
 - **Ruines d'Alpha** : fermées jusqu'au Surf, car ses sauvages et son dresseur ont de 18 à 26. Sans Zarbi, retiré du jeu
   (`decision-1272`).
@@ -190,6 +208,6 @@ Une équipe de Kanto garde aussi la question de l'obéissance (`decision-1212`) 
 ## Pas vérifié
 
 - L'équilibre à la main : seul le robot a joué des parties entières.
-- Au-delà du badge Minéral : fermé par `unfinished`.
+- À l'écran, le combat contre Lugia, la Route de Glace et l'Antre du Dragon : joués par le robot seulement.
 - Les noms français de quelques classes de dresseurs (Surfer, Élève, Admin Team Rocket) viennent de Bulbapedia, pas du
   texte du jeu.
