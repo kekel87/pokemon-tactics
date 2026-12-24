@@ -37,3 +37,25 @@ describe("computePathDistances", () => {
     );
   });
 });
+
+describe("firstStopTowards", () => {
+  const isAt = (x: number, y: number) => (tile: { x: number; y: number }) =>
+    tile.x === x && tile.y === y;
+
+  it("gives the first of the stops round the wall", () => {
+    const engine = walledEngine();
+    const stop = engine.firstStopTowards("mover", isAt(2, 0));
+
+    expect(engine.getReachableTilesForPokemon("mover")).toContainEqual(stop);
+    expect(engine.computePathDistances(stop ?? { x: 0, y: 0 }, [{ x: 2, y: 0 }], "mover")).toEqual([
+      6,
+    ]);
+  });
+
+  it("gives null when already there or when no walk leads there", () => {
+    const engine = walledEngine();
+
+    expect(engine.firstStopTowards("mover", isAt(0, 0))).toBeNull();
+    expect(engine.firstStopTowards("mover", isAt(4, 0))).toBeNull();
+  });
+});

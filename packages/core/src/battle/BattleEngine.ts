@@ -3129,6 +3129,56 @@ export class BattleEngine {
   }
 
   /**
+   * Where to stop this turn on the walk that takes the fewest turns to a tile `isGoal` accepts, or null
+   * if there is none or the mon already stands on one. Unlike `computePathDistances`, it counts the
+   * stops: a fallen mon can be walked over, never stopped on, and the swamp halves the steps. Magma is
+   * walked through only when there is no other way.
+   */
+  firstStopTowards(pokemonId: string, isGoal: (position: Position) => boolean): Position | null {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    if (!pokemon || isGoal(pokemon.position)) {
+      return null;
+    }
+    return (
+      this.searchFirstStop(pokemon, isGoal, false) ?? this.searchFirstStop(pokemon, isGoal, true)
+    );
+  }
+
+  private searchFirstStop(
+    pokemon: PokemonInstance,
+    isGoal: (position: Position) => boolean,
+    crossesMagma: boolean,
+  ): Position | null {
+    const profileAt = this.movementProfiles(pokemon);
+    const isBurning = (step: Position): boolean => {
+      const there = profileAt(step);
+      return (
+        this.grid.getTile(step)?.terrain === TerrainType.Magma &&
+        !isTerrainImmune(TerrainType.Magma, there.terrainTypes, there.isFlying)
+      );
+    };
+    const posKey = (p: Position): string => `${p.x},${p.y}`;
+    const seen = new Set([posKey(pokemon.position)]);
+    const queue: { position: Position; firstStop: Position | null }[] = [
+      { position: pokemon.position, firstStop: null },
+    ];
+    for (const { position, firstStop } of queue) {
+      // Farthest first: of two walks as short in turns, the one with the longer strides.
+      for (const { position: stop, path } of this.getReachableTiles(pokemon, position).reverse()) {
+        if (seen.has(posKey(stop)) || (!crossesMagma && path.some(isBurning))) {
+          continue;
+        }
+        if (isGoal(stop)) {
+          return firstStop ?? stop;
+        }
+        seen.add(posKey(stop));
+        queue.push({ position: stop, firstStop: firstStop ?? stop });
+      }
+    }
+    return null;
+  }
+
+  /**
    * Read-only prediction of a knockback's outcome on `target` if `attackerId` pushed it now (no
    * mutation). Used by the AI to value ring-out plays (pushing a foe off a ledge / into lethal
    * terrain). Returns null when the push would not move the target.
@@ -5864,7 +5914,10 @@ export class BattleEngine {
     events.push(fallbackEvent);
   }
 
-  private getReachableTiles(pokemon: PokemonInstance): ReachableTile[] {
+  private getReachableTiles(
+    pokemon: PokemonInstance,
+    from: Position = pokemon.position,
+  ): ReachableTile[] {
     // Stop tiles by key (null = examined, cannot stop there). Among equally short paths, the one
     // through the mildest terrain is kept, so a mon walks around a puddle when it costs no extra step.
     const stops = new Map<string, { reachable: ReachableTile; movementFactor: number } | null>();
@@ -5875,8 +5928,8 @@ export class BattleEngine {
     const isGhost = this.effectiveTypesOf(pokemon).includes(PokemonType.Ghost);
     const profileAt = this.movementProfiles(pokemon);
 
-    const queue: BfsNode[] = [{ position: pokemon.position, path: [], movementFactor: 1 }];
-    bestFactor.set(posKey(pokemon.position), 1);
+    const queue: BfsNode[] = [{ position: from, path: [], movementFactor: 1 }];
+    bestFactor.set(posKey(from), 1);
 
     while (queue.length > 0) {
       const current = queue.shift();
