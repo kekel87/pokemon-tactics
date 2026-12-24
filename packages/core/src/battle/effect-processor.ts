@@ -421,6 +421,7 @@ export function processEffects(
       if (itemImmunity?.events) {
         events.push(...itemImmunity.events);
       }
+      let isToldByAbility = immunityResult?.blocked === true && immunityResult.events.length > 0;
       const abilityImmune = (immunityResult?.blocked ?? false) || (itemImmunity?.blocked ?? false);
 
       let effectiveness = abilityImmune
@@ -447,6 +448,7 @@ export function processEffects(
       // Garde Mystik (wonder-guard): only a super-effective hit gets through.
       if (effectiveness > 0 && effectiveness <= 1 && defensiveAbility?.blocksNonSuperEffective) {
         effectiveness = 0;
+        isToldByAbility = true;
         events.push({
           type: BattleEventType.AbilityActivated,
           pokemonId: target.id,
@@ -461,6 +463,7 @@ export function processEffects(
           targetId: target.id,
           amount: 0,
           effectiveness: 0,
+          ...(isToldByAbility ? { isToldByAbility } : {}),
         });
       } else {
         nonImmuneTargets.push(target);
