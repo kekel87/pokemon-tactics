@@ -1025,7 +1025,7 @@ Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
 
 | Constante | Valeur | Rôle |
 |-----------|--------|------|
-| `BABYLON_SPRITE_DEPTH_BIAS` | `0.0025` | Biais depth appliqué par `SpriteDepthPlugin` pour positionner le `gl_FragDepth` du sprite légèrement devant sa tile d'ancrage, évitant le z-fighting avec le terrain tout en permettant l'occlusion par le relief plus haut. Décision #473. |
+| `BABYLON_SPRITE_DEPTH_BIAS` | `0.0025` | Biais depth appliqué par `SpriteDepthPlugin` pour positionner le `gl_FragDepth` du sprite légèrement devant sa tile d'ancrage, évitant le z-fighting avec le terrain tout en permettant l'occlusion par le relief plus haut. Décision #473. Sous le point de pied, la profondeur suit le plan horizontal du sol (pente tirée de la caméra) au lieu de rester constante : les pattes larges d'un grand sprite ne s'enfoncent plus dans une case de même hauteur, un relief plus haut les cache toujours. |
 | `BABYLON_SILHOUETTE_ALPHA` | `1` | Opacité de la silhouette X-ray (couleur d'équipe pleine). La silhouette est un 2e plane avec `depthFunction=GREATER` + pas d'écriture depth, rendu en `renderingGroupId 1`. `setRenderingAutoClearDepthStencil(1, false)` préserve le depth buffer du groupe 0. Décision #474. |
 
 #### États sprite intrinsèques (Jalon 3d)
