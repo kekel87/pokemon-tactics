@@ -219,9 +219,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Los movimientos de tipo Normal y Lucha del portador alcanzan a los Fantasma, ignora los cambios de Evasión de sus objetivos y su Precisión no puede bajar.",
   },
   "curious-medicine": {
-    en: "At the start of battle, the stat changes of the allies within 2 tiles are removed.",
-    fr: "Au début du combat, annule les changements de statistiques des alliés à 2 cases ou moins.",
-    es: "Al empezar el combate, anula los cambios de características de los aliados a 2 casillas o menos.",
+    en: "When the holder withdraws or returns to its starting zone, the stat changes of its allies within 2 tiles are removed.",
+    fr: "Quand le porteur se replie ou revient sur sa zone de placement, il annule les changements de statistiques de ses alliés à 2 cases ou moins.",
+    es: "Cuando el portador se retira o vuelve a su zona inicial, anula los cambios de características de sus aliados a 2 casillas o menos.",
   },
   // The Blade form is not in the game yet (plan 262).
   "stance-change": {

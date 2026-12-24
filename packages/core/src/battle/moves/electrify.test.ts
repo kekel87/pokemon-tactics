@@ -60,6 +60,25 @@ describe("Électrisation (electrify)", () => {
     });
   });
 
+  it.each([
+    ["liquid-voice", "hyper-voice", PokemonType.Water],
+    ["galvanize", "tackle", PokemonType.Electric],
+    ["normalize", "flamethrower", PokemonType.Normal],
+  ])(
+    "has the last word over %s on %s, in the forecast and on the blow",
+    (abilityId, moveId, own) => {
+      const typeOf = (caster: Partial<PokemonInstance>) =>
+        setupMove(moveId, { caster }).engine.estimateDamage("caster", moveId, "foe")
+          ?.resolvedMoveType;
+      const ground = { typeOverride: [PokemonType.Ground] };
+
+      expect(typeOf({ abilityId })).toBe(own);
+      expect(typeOf({ abilityId, ...electrified })).toBe(PokemonType.Electric);
+      const { events } = playMove(moveId, { caster: { abilityId, ...electrified }, foe: ground });
+      expect(damageTo(events, "foe")).toBe(0);
+    },
+  );
+
   it("has the last word over the weather on Ball'Météo", () => {
     const { engine, state } = setupMove("weather-ball", { caster: electrified });
     state.weather = Weather.Rain;

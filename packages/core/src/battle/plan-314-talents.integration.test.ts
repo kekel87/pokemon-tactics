@@ -267,27 +267,6 @@ describe("Tir Vif (quick-draw)", () => {
   });
 });
 
-describe("Breuvage Suspect (curious-medicine)", () => {
-  it("clears the stat stages of the allies around as the battle starts, and only theirs", () => {
-    const raised = () => ({
-      statStages: { ...MockPokemon.base.statStages, [StatName.Attack]: 2 },
-    });
-    const { engine, state } = setupMove("splash", {
-      caster: { abilityId: "curious-medicine", ...raised() },
-      ally: raised(),
-      foe: raised(),
-    });
-    const attackOf = (id: string) => state.pokemon.get(id)?.statStages[StatName.Attack];
-    expect([attackOf("caster"), attackOf("ally"), attackOf("foe")]).toEqual([2, 0, 2]);
-    expect(activationsOf(engine.consumeStartupEvents(), "curious-medicine")).toHaveLength(1);
-  });
-
-  it("says nothing when there is nothing to clear", () => {
-    const { engine } = setupMove("splash", { caster: { abilityId: "curious-medicine" }, ally: {} });
-    expect(activationsOf(engine.consumeStartupEvents(), "curious-medicine")).toHaveLength(0);
-  });
-});
-
 describe("Entêtement (gorilla-tactics)", () => {
   const stubborn = { abilityId: "gorilla-tactics", moveIds: ["tackle", "ember", "foul-play"] };
 

@@ -14,6 +14,7 @@ import {
   MockPokemon,
   playMove,
   setupMove,
+  ZERO_STAT_STAGES,
 } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -204,6 +205,34 @@ describe("Aux Petits Soins (hospitality)", () => {
 
     expect(state.pokemon.get("caster")?.position).toEqual({ x: 1, y: 1 });
     expect(state.pokemon.get("ally")?.currentHp).toBe(200);
+  });
+});
+
+describe("Breuvage Suspect (curious-medicine)", () => {
+  const raised = { statStages: { ...ZERO_STAT_STAGES, attack: 2, speed: -1 } };
+
+  it("clears the stat changes of the teammates nearby when it comes back, not its own", () => {
+    const { roar, mon } = roarHome({ abilityId: "curious-medicine", ...raised }, raised);
+    const events = roar();
+
+    expect(mon("ally").statStages).toEqual(ZERO_STAT_STAGES);
+    expect(mon("foe").statStages).toEqual(raised.statStages);
+    expect(announced(events, "curious-medicine")).toBe(1);
+  });
+
+  it("says nothing when there is nothing to clear", () => {
+    const { roar } = roarHome({ abilityId: "curious-medicine" });
+    expect(announced(roar(), "curious-medicine")).toBe(0);
+  });
+
+  it("leaves a teammate out of reach alone, and does nothing as the battle starts", () => {
+    const { engine, roar, mon } = roarHome(
+      { abilityId: "curious-medicine" },
+      { ...raised, position: { x: 5, y: 5 } },
+    );
+    expect(announced(engine.consumeStartupEvents(), "curious-medicine")).toBe(0);
+    roar();
+    expect(mon("ally").statStages).toEqual(raised.statStages);
   });
 });
 
