@@ -10,7 +10,7 @@ Statut : en cours (2026-12-24). Branche `effets-attaques`, à part, jetable.
 | Lance-Flammes | des petites boules de feu espacées, toutes de la même taille | un vrai jet continu qui sort de la gueule et s'élargit ; chaque Pokémon touché prend feu un instant |
 | Tonnerre | un rayon jaune, le même que Laser Glace en jaune | l'électricité crépite sur la tête du lanceur, puis un éclair tombe du ciel sur chaque case de la ligne |
 | Surf | un anneau et de la fumée bleue par case | une vague de colonnes d'eau qui part du lanceur et passe sur toute la zone ; des gouttes giclent des touchés |
-| Séisme | un anneau et de la fumée par case | trois secousses : à chacune une onde s'ouvre dans le sol, des cailloux sautent et la poussière se lève |
+| Séisme | un anneau et de la fumée par case | trois secousses : à chacune une onde couleur terre s'ouvre autour du lanceur et des cailloux sautent sur chaque case |
 
 Rien d'autre ne change : ni les sons, ni les dégâts, ni les autres attaques.
 
@@ -21,9 +21,9 @@ Particules de PMD Origins (PMDCollab/RawAsset, decision-1138 et 1146), choisies 
 | Attaque | Fiche PMDO | Ce qu'on en garde |
 |---|---|---|
 | Lance-Flammes | 8 tirs `Flamethrower_2`, `Flamethrower` sur le touché | les deux |
-| Tonnerre | colonnes `Lightning` tombant au passage du tir | les colonnes ; la charge (`Shock_Wave`) est un ajout, elle remplit l'attente du son |
+| Tonnerre | colonnes `Lightning` tombant au passage du tir | les colonnes, et `Charge_Beam_Hit` sur le touché ; la charge (`Shock_Wave`) est un ajout, elle remplit l'attente du son |
 | Surf | `Water_Column_Ranger` par case, gouttes `Hydro_Cannon` sur le touché | les deux, en cercle : notre Surf est une zone, celui de PMDO une ruée |
-| Séisme | tremblement de l'écran, `Circle_Green_Out` sur le touché | ni l'un ni l'autre (voir plus bas) ; `Earthquake_Ranger`, `Rock_Pieces`, `Puff_Brown` à la place |
+| Séisme | tremblement de l'écran, `Circle_Green_Out` sur le touché | ni l'un ni l'autre (voir plus bas) ; `Earthquake_Ranger` et `Rock_Pieces` à la place |
 
 ## Étapes
 
@@ -40,6 +40,7 @@ Particules de PMD Origins (PMDCollab/RawAsset, decision-1138 et 1146), choisies 
 - Attaque dont le type a changé (Électrisation) : effet de famille, un jet de flammes électrique mentirait.
 - Pas de tremblement de l'écran : Michaël a retiré la secousse et le flash du lot 1 (decision-1139). Le Séisme se lit au sol.
 - Fatal-Foudre a été jugé moche (decision-1282) avec sa boule lancée en cloche ; il n'est pas touché ici.
+- Durée d'une attaque, son activé : rien de plus, le combat attendait déjà la fin du bruit (2 s pour Tonnerre, Surf et Séisme). Son coupé : Tonnerre +480 ms, Séisme +830 ms, les deux autres inchangées. Le coup porte plus tard : Tonnerre +234 ms, Surf +233 ms, Séisme +383 ms, Lance-Flammes pareil.
 - Aucun changement dans `packages/core`, `NETWORK_VERSION` inchangé.
 
 ## Pour l'enlever
