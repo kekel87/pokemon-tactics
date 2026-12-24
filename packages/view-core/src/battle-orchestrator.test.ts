@@ -10,6 +10,7 @@ import {
   EntryHazardKind,
   FieldGlobalKind,
   Grid,
+  MoveBlockReason,
   type MoveDefinition,
   Nature,
   type PokemonInstance,
@@ -226,6 +227,7 @@ function setup(
     predictCtTimeline: () => [],
     previewMoveCtCost: () => ({ base: 600, pressureBonus: 0, total: 600 }),
     previewCasterMoveContext: () => null,
+    moveBlockReason: () => null,
     ...options?.engineOverrides,
   } as unknown as BattleEngine;
 
@@ -418,21 +420,34 @@ describe("BattleOrchestrator", () => {
       id: "tackle",
       targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
       effects: [],
-      flags: { cantusetwice: true },
     } as unknown as MoveDefinition;
-    const harness = setup([moveAction({ x: 5, y: 4 })], bloodMoon);
-    const active = harness.state.pokemon.get(ACTIVE_ID);
+    let blockReason: MoveBlockReason | null = null;
+    const harness = setup([moveAction({ x: 5, y: 4 })], bloodMoon, {
+      engineOverrides: { moveBlockReason: () => blockReason },
+    });
     harness.orchestrator.start();
     expect(harness.lastActionMenu().canAct).toBe(false);
 
-    if (active) {
-      active.previousTurnMoveId = "tackle";
-    }
+    blockReason = MoveBlockReason.Repeat;
     harness.orchestrator.start();
     expect(harness.lastActionMenu().canAct).toBe(true);
     harness.lastActionMenu().onAttack();
     expect(harness.lastSubmenu().moves).toMatchObject([
-      { hasTargets: false, blockedTag: "repeat" },
+      { hasTargets: false, blockReason: "repeat" },
+    ]);
+  });
+
+  it("tells that a move finds no target, and why the others are greyed", () => {
+    const harness = setup([useMoveAction("other", { x: 4, y: 3 })], {
+      id: "tackle",
+      targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+      effects: [],
+    } as unknown as MoveDefinition);
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+
+    expect(harness.lastSubmenu().moves).toMatchObject([
+      { hasTargets: false, blockReason: MoveBlockReason.NoTarget },
     ]);
   });
 

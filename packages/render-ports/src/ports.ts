@@ -3,6 +3,7 @@ import type {
   ActionError,
   BattleEvent,
   Direction,
+  MoveBlockReason,
   MoveDefinition,
   Position,
   SemiInvulnerableDisplay,
@@ -317,9 +318,6 @@ export interface ActionMenuView {
   onUndoMove: () => void;
 }
 
-/** Why a move can't be picked this turn (semantic — the chrome localises it). */
-export type BlockedMoveTag = "taunt" | "disable" | "encore" | "torment" | "repeat" | "frozen";
-
 /** One move row in the attack submenu (all of the actor's moves, greyed when unusable). */
 export interface AttackSubmenuMoveView {
   definition: MoveDefinition;
@@ -349,7 +347,8 @@ export interface AttackSubmenuMoveView {
    * orientation) reste dans la prévision de la phase de confirmation.
    */
   contextual: MoveContextualView | null;
-  blockedTag?: BlockedMoveTag;
+  /** Why the move can't be picked, set exactly when `hasTargets` is false: the chrome words it. */
+  blockReason?: MoveBlockReason;
 }
 
 /** Une valeur de fiche corrigée par le contexte, avec de quoi nommer la cause. */
