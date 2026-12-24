@@ -34,7 +34,7 @@ const TEAM = ["bulbasaur", "pidgey", "rattata", "pikachu", "geodude", "zubat"];
 const BROCK: AdventureEncounter = {
   kind: "trainer",
   nodeId: "pewter-city",
-  trainerId: "leader-brock",
+  trainerIds: ["leader-brock"],
 };
 const FIVE_WILD: AdventureEncounter = {
   kind: "wild",

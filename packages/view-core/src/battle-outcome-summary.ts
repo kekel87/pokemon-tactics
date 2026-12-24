@@ -11,7 +11,7 @@ const memberOf = (pokemon: PokemonInstance): BattleOutcomeMember => ({
   ko: pokemon.currentHp <= 0,
 });
 
-/** Les camps avec leur dresseur, quand il y en a un sur la grille (Aventure) ; sinon rien. */
+/** Les camps avec leurs dresseurs, quand il y en a sur la grille (Aventure) ; sinon rien. */
 function sidesOf(state: BattleState): BattleOutcomeSide[] | undefined {
   const units = [...state.pokemon.values()];
   if (!units.some((pokemon) => pokemon.isTrainer === true)) {
@@ -20,17 +20,14 @@ function sidesOf(state: BattleState): BattleOutcomeSide[] | undefined {
   const playerIds = [...new Set(units.map((pokemon) => pokemon.playerId))];
   return playerIds.map((playerId) => {
     const own = units.filter((pokemon) => pokemon.playerId === playerId);
-    const trainer = own.find((pokemon) => pokemon.isTrainer === true);
     return {
       playerId,
-      ...(trainer === undefined
-        ? {}
-        : {
-            trainer: {
-              definitionId: trainer.definitionId,
-              name: trainer.displayName ?? trainer.definitionId,
-            },
-          }),
+      trainers: own
+        .filter((pokemon) => pokemon.isTrainer === true)
+        .map((trainer) => ({
+          portraitId: trainer.portraitId ?? trainer.definitionId,
+          name: trainer.displayName ?? trainer.definitionId,
+        })),
       members: own.filter((pokemon) => pokemon.isTrainer !== true).map(memberOf),
     };
   });

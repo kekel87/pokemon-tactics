@@ -29,6 +29,8 @@ export interface PokemonInstance {
   isTrainer?: boolean;
   /** Nom propre affiché à la place de l'espèce (dresseur de l'Aventure : le joueur, Blue, Pierre). */
   displayName?: string;
+  /** Portrait affiché à la place de celui de sa définition (dresseur au sprite emprunté). */
+  portraitId?: string;
   /** Taux de capture de l'espèce (Aventure, sauvages seulement). */
   catchRate?: number;
   level: number;

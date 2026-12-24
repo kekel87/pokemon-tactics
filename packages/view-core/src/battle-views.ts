@@ -628,7 +628,7 @@ export function buildInfoPanelView(
       hpMax: pokemon.maxHp,
       trainerHits: true,
       team: teamNumberOf(pokemon.playerId),
-      portraitUrl: context.getPortraitUrl(pokemon.definitionId),
+      portraitUrl: context.getPortraitUrl(pokemon.portraitId ?? pokemon.definitionId),
       isAlly,
       types: [],
       badges: [],
@@ -897,6 +897,7 @@ function timelineEntry(
   const ct = opts.ct ?? null;
   return {
     definitionId: pokemon.definitionId,
+    ...(pokemon.portraitId === undefined ? {} : { portraitId: pokemon.portraitId }),
     team: teamNumberOf(pokemon.playerId),
     isActive: opts.isActive ?? false,
     isSelf: opts.isSelf ?? false,

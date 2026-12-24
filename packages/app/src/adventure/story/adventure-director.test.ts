@@ -20,9 +20,11 @@ import {
   arrivalEvent,
   departureEvent,
   Flag,
+  gymLineup,
   KeyItem,
   legendAt,
   lockBetween,
+  pendingTrainers,
   rematchTrainers,
   siteLineup,
   snorlaxAt,
@@ -133,7 +135,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
       await finish({ director, dialogue }, fights.at(-1), true);
     }
 
-    expect(fights.map((fight) => (fight.kind === "trainer" ? fight.trainerId : ""))).toEqual(
+    expect(fights.flatMap((fight) => (fight.kind === "trainer" ? fight.trainerIds : []))).toEqual(
       lineup.map((trainer) => trainer.id),
     );
     expect(requireAdventure().keyItems).toContain(KeyItem.Cut);
@@ -210,8 +212,73 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     await runAction(director, "route-24-1", story("menu.rematch", { trainer: trainer.name }));
     await finish({ director, dialogue }, fights.at(-1), true);
 
-    expect(fights.at(-1)).toMatchObject({ kind: "trainer", trainerId: trainer.id, rematch: true });
+    expect(fights.at(-1)).toMatchObject({
+      kind: "trainer",
+      trainerIds: [trainer.id],
+      rematch: true,
+    });
     expect(requireAdventure().money).toBe(money + trainer.reward);
+  });
+});
+
+describe("AdventureDirector, several trainers in one battle (plan 313)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const idsOf = (fights: readonly AdventureEncounter[]) =>
+    fights.map((fight) => (fight.kind === "trainer" ? fight.trainerIds : []));
+
+  it("groups Celadon's pupils, lets each one speak, and leaves Erika alone", async () => {
+    start("celadopole");
+    const { director, dialogue, said, fights } = harness();
+    const [lass, picnicker, beauty, erika] = gymLineup("celadon-city");
+    if (lass === undefined || picnicker === undefined) {
+      throw new Error("Celadon Gym has no pupils");
+    }
+
+    await runAction(director, "celadon-city", story("menu.gym"));
+    expect(said).toEqual([
+      story("gym.trainer"),
+      story("trainer.challenge", { trainer: lass.name }),
+      story("trainer.joins", { trainer: picnicker.name }),
+    ]);
+    await finish({ director, dialogue }, fights.at(-1), true);
+    await finish({ director, dialogue }, fights.at(-1), true);
+
+    expect(idsOf(fights)).toEqual([[lass.id, picnicker.id], [beauty?.id], [erika?.id]]);
+  });
+
+  it("keeps the whole group waiting after a defeat", async () => {
+    start("celadopole");
+    const { director, dialogue, fights } = harness();
+
+    await runAction(director, "celadon-city", story("menu.gym"));
+    await finish({ director, dialogue }, fights.at(-1), false);
+    await runAction(director, "celadon-city", story("menu.gym"));
+
+    expect(idsOf(fights)[0]).toHaveLength(2);
+    expect(idsOf(fights)[1]).toEqual(idsOf(fights)[0]);
+  });
+
+  it("offers one entry per group in the menu of the place", async () => {
+    start("carmin");
+    const { director } = harness();
+    const graph = new WorldMapGraph(await loadKantoWorldMap());
+    const [first, second, third] = pendingTrainers(requireAdventure(), "route-11-1");
+
+    const labels = director
+      .actionsAt(graph.node("route-11-1"), () => undefined)
+      .map((item) => item.label);
+
+    expect(labels).toContain(
+      story("menu.challenge", { trainer: `${first?.name} et ${second?.name}` }),
+    );
+    expect(labels).toContain(story("menu.challenge", { trainer: third?.name ?? "" }));
   });
 });
 

@@ -21,6 +21,7 @@ export {
   personIdOf,
   TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
+  TRAINER_PORTRAIT_PREFIX,
   type TrainerCharacter,
   trainerCharacterFor,
   trainerDefinition,

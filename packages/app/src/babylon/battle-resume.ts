@@ -103,6 +103,7 @@ function adventureOverrides(adventure: AdventureCombatContext) {
       currentHp: adventure.currentHp,
       trainerIds: adventure.trainerIds,
       trainerNames: adventure.trainerNames,
+      trainerPortraits: adventure.trainerPortraits,
       catchRates: adventure.catchRates,
     },
   };
