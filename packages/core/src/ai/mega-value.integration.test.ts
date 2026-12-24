@@ -4,7 +4,7 @@ import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { TerrainType } from "../enums/terrain-type";
-import { megaHolderTraits, setupMove } from "../testing";
+import { FOE_TILE, megaHolderTraits, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
@@ -85,6 +85,28 @@ describe("an AI holding a Mega Stone", () => {
     expect(scoreOfMega(mawile({ moveIds: ["splash"] }), mawile({ currentHp: 1 }))).toBeGreaterThan(
       0,
     );
+  });
+});
+
+describe("an AI with Amour Filial", () => {
+  const scoreOf = (abilityId: string) => {
+    const moveId = "tackle";
+    const { engine, state } = setupMove(moveId, {
+      caster: { abilityId, currentHp: 100 },
+      foe: { heldItemId: HeldItemId.RockyHelmet, revealedItem: true },
+    });
+    const targetPosition = FOE_TILE;
+    return scoreAction(
+      { kind: ActionKind.UseMove, pokemonId: "caster", moveId, targetPosition },
+      state,
+      registry,
+      engine,
+      HARD_PROFILE,
+    );
+  };
+
+  it("counts the Casque Brut twice when it strikes twice", () => {
+    expect(scoreOf("parental-bond")).toBeLessThan(scoreOf("early-bird"));
   });
 });
 

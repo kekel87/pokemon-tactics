@@ -14,9 +14,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
   },
   // PokeAPI still gives the 6th generation's half power, and nothing says that a zone hits once.
   "parental-bond": {
-    en: "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
-    fr: "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
-    es: "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño.",
+    en: "Damaging moves aimed at a single target strike a second time, for a quarter of the damage.",
+    fr: "Les capacités offensives qui ne visent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+    es: "Los movimientos de daño que apuntan a un solo objetivo golpean una segunda vez, con un cuarto del daño.",
   },
   // Permanent positional aura (Chebyshev r1), restored when the enemy leaves or the holder faints.
   intimidate: {

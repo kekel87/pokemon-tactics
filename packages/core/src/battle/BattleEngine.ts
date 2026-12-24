@@ -251,7 +251,7 @@ import { raisedMon } from "./raised-mon";
 import { isRepeatBlocked } from "./repeat-block";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
-import { withoutSecondStrike, withSecondStrike } from "./second-strike";
+import { hasSecondStrike, withoutSecondStrike, withSecondStrike } from "./second-strike";
 import {
   canMoveHitSemiInvulnerable,
   getSemiInvulnerableDamageMultiplier,
@@ -667,7 +667,11 @@ export class BattleEngine {
       ),
       rawMove,
     );
-    const effectiveMove = this.resolveMoveAgainst(thawed, rawMove, currentDefender);
+    const effectiveMove = this.withStrikesAt(
+      thawed,
+      this.resolveMoveAgainst(thawed, rawMove, currentDefender),
+      targetPosition ?? currentDefender.position,
+    );
     const attacker = this.asItWillStrike(thawed, effectiveMove);
     // A called move whose own condition isn't met (Éructation without a berry eaten) will fizzle.
     if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
@@ -961,15 +965,6 @@ export class BattleEngine {
       this.multiHitLuckOf(attacker),
       this.isSureToTouch(attacker, defender),
     );
-    if (powers.laterHitShare !== undefined && this.countStruck(attacker, moveId, aim) > 1) {
-      return hitPowerRange(
-        withoutSecondStrike(move),
-        attacker,
-        this.state,
-        this.multiHitLuckOf(attacker),
-        true,
-      );
-    }
     if (move.splitsHits !== true) {
       return powers;
     }
@@ -998,12 +993,23 @@ export class BattleEngine {
       : { worst: single, best: powers.best, averageShare: 1 - accuracy / 200 };
   }
 
-  /** How many mons a move aimed there would reach, its user aside. */
-  private countStruck(attacker: PokemonInstance, moveId: string, aim: Position): number {
-    return this.tilesHitBy(attacker.id, moveId, aim).filter((tile) => {
+  /**
+   * Amour Filial strikes a second time only when the move aims at a single mon. Those it aims at count
+   * even if they dodge, float or stand behind Abri, as in the games: what anybody can see on the board.
+   */
+  private withStrikesAt(
+    attacker: PokemonInstance,
+    move: MoveDefinition,
+    aim: Position,
+  ): MoveDefinition {
+    if (!hasSecondStrike(move)) {
+      return move;
+    }
+    const aimedAt = this.affectedTilesOf(attacker, move, aim).filter((tile) => {
       const occupant = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
       return occupant !== undefined && occupant.id !== attacker.id && occupant.currentHp > 0;
-    }).length;
+    });
+    return aimedAt.length > 1 ? withoutSecondStrike(move) : move;
   }
 
   private multiHitLuckOf(attacker: PokemonInstance): MultiHitLuck {
@@ -1042,7 +1048,11 @@ export class BattleEngine {
     if (!attacker || !defender || !rawMove) {
       return null;
     }
-    const move = this.resolveMoveAgainst(attacker, rawMove, defender);
+    const move = this.withStrikesAt(
+      attacker,
+      this.resolveMoveAgainst(attacker, rawMove, defender),
+      targetPosition ?? defender.position,
+    );
     const damage = this.estimateDamage(attackerId, moveId, defenderId, targetPosition);
     // Zone Magique: a holder inside the zone has its crit-stage item (Lentilscope, Croc Rasoir…)
     // suppressed, exactly as the damage path does.
@@ -1101,7 +1111,7 @@ export class BattleEngine {
       return null;
     }
     const aimed = this.state.pokemon.get(this.grid.getOccupant(aim) ?? "");
-    const move = this.resolveMoveAgainst(user, rawMove, aimed);
+    const move = this.withStrikesAt(user, this.resolveMoveAgainst(user, rawMove, aimed), aim);
     const damageRecoil = move.effects.find(isDamageRecoil);
     const { effectEvents, struck, isStifled } = this.rehearse(
       user,
@@ -2090,7 +2100,11 @@ export class BattleEngine {
       return false;
     }
     const attacker = { ...currentAttacker, position: attackerPosition ?? currentAttacker.position };
-    const move = this.resolveEffectiveMove(attacker, rawMove);
+    const move = this.withStrikesAt(
+      attacker,
+      this.resolveEffectiveMove(attacker, rawMove),
+      aim ?? target.position,
+    );
     const isAwake = !target.statusEffects.some((status) => status.type === StatusType.Asleep);
     const isOffensive = isOffensiveMove(move);
     if (
@@ -4333,10 +4347,13 @@ export class BattleEngine {
     const aimedId = this.grid.getOccupant(targetPosition);
     const aimed = aimedId === null ? undefined : this.state.pokemon.get(aimedId);
     const resolvedMove = this.resolveMoveAgainst(pokemon, move, aimed);
-    const effectiveMove =
+    const effectiveMove = this.withStrikesAt(
+      pokemon,
       dashReach !== undefined && resolvedMove.targeting.kind === TargetingKind.Dash
         ? { ...resolvedMove, targeting: { ...resolvedMove.targeting, maxDistance: dashReach } }
-        : resolvedMove;
+        : resolvedMove,
+      targetPosition,
+    );
     // A called dash is only known here: held in place, the mon can't play it.
     if (this.restrictActions && effectiveMove.targeting.kind === TargetingKind.Dash) {
       return { success: false, events: [], error: ActionError.InvalidAction };
@@ -7542,7 +7559,13 @@ export class BattleEngine {
         events,
       );
       if (isSelfDance || reached.length > 0) {
-        this.useBorrowedMove(dancer, reached, own, (first ?? dancer).position, events);
+        this.useBorrowedMove(
+          dancer,
+          reached,
+          aimed.length > 1 ? withoutSecondStrike(own) : own,
+          (first ?? dancer).position,
+          events,
+        );
       }
     }
   }

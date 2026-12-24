@@ -4309,7 +4309,7 @@ function cloneLossOf(
 /** A target an attack touches, with what the AI expects to happen to it. */
 interface ExpectedHit {
   target: PokemonInstance;
-  estimate: Pick<DamageEstimate, "min" | "max" | "likely">;
+  estimate: Pick<DamageEstimate, "min" | "max" | "likely" | "isStruckTwice">;
   knocksOut: boolean;
   hitChance: number;
 }
@@ -4359,6 +4359,7 @@ function contactRecoilShare(
   move: MoveDefinition,
   engine: BattleEngine,
   capabilities: AiProfile["capabilities"],
+  isStruckTwice: boolean,
 ): number {
   if (!engine.suffersContactRetaliation(attacker.id, move.id, target)) {
     return 0;
@@ -4366,7 +4367,7 @@ function contactRecoilShare(
   const sharePerHit =
     (ROUGH_SKIN_ABILITIES.has(knownAbilityId(target, capabilities) ?? "") ? ROUGH_SKIN_RECOIL : 0) +
     (knownHeldItemId(target, capabilities) === HeldItemId.RockyHelmet ? ROCKY_HELMET_RECOIL : 0);
-  return sharePerHit * averageHits(move);
+  return sharePerHit * (isStruckTwice ? 2 : averageHits(move));
 }
 
 /** Share of a K.O. a non-fatal recoil of 100 % of one's HP costs: chosen by the attacker, or suffered. */
@@ -4415,9 +4416,15 @@ function recoilCost(
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const contact = sum(
     hits.map(
-      ({ target }) =>
-        contactRecoilShare(attacker, target, move, engine, capabilities) +
-        spitShare(attacker, target, move, engine),
+      ({ target, estimate }) =>
+        contactRecoilShare(
+          attacker,
+          target,
+          move,
+          engine,
+          capabilities,
+          estimate.isStruckTwice === true,
+        ) + spitShare(attacker, target, move, engine),
     ),
   );
   const lifeOrb = engine.suffersLifeOrb(attacker, move) ? LIFE_ORB_RECOIL : 0;
