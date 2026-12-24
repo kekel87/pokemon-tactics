@@ -33,7 +33,7 @@ Statut : codé, recette à faire. Branche `defauts-reportes`, partie d'`ia-deux-
 - Protéen prend le type de la capacité avant qu'elle agisse : l'essai sur copies le compte, et une capacité qui échouerait
   à cause de lui (Camouflage, Conversion) n'est pas jouée.
 - Vaccin (marais), Ignifu-Voile (magma) et Feuille Garde au soleil protègent du statut du sol, en s'y arrêtant comme en
-  traversant le magma. Les dégâts du magma restent. L'IA pose la même question au moteur, sans liste.
+  traversant le magma, et ne sont annoncés qu'une fois par arrêt. Les dégâts du magma restent. L'IA pose la même question au moteur, sans liste.
 - Marais : l'objet ne compte pas sous une Zone Magique posée sur la case visée, ni les baies face à une Tension connue.
 - Facile n'estime pas les dégâts : les neuf capacités de type, de stats et Copie y valent 0, moins que finir son tour. En
   pratique elle ne les joue pas (0 fois sur 2000 choix pour quatre d'entre elles).
