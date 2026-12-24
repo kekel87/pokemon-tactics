@@ -62,8 +62,10 @@ puis la notoriété à égalité. Les 28 attaques traitées tiennent 794 places,
 ## Choix faits sans réponse
 
 - Déflagration prend le 大 des jeux principaux, pas les trois tirs de PMD Origins.
-- Bombe Beurk, Ball'Ombre, Hydrocanon et Séisme portent leur coup avec leur bruit d'impact, donc plus tard qu'avant ;
-  le combat attendait déjà la fin de ces sons. Psyko et Giga-Sangsue le portent à la fin de leur geste.
+- Bombe Beurk, Ball'Ombre, Hydrocanon et Séisme portent leur coup avec leur bruit d'impact, donc plus tard qu'avant.
+  Psyko et Giga-Sangsue le portent à la fin de leur geste.
+- Durée d'une attaque, mesurée dans l'atelier : Machination +569 ms, Ball'Ombre +417, Cage Éclair +383, Psyko +367,
+  Soin +216, Plénitude +179, Hâte +151 ; les autres à 50 ms près. Non mesuré en combat avec le son.
 - Pas de tremblement ni de flash d'écran (decision-1139).
 - Attaque dont le type a changé : effet de famille, comme au plan 319.
 
