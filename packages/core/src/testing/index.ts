@@ -1,10 +1,13 @@
 export { battleFormMon, battleFormTraits } from "./battle-form-mon";
+export { buildAdventure } from "./build-adventure";
 export { buildChargeTimeSystem } from "./build-charge-time-system";
 export { buildCtTestEngine } from "./build-ct-test-engine";
 export { buildItemTestEngine } from "./build-item-test-engine";
 export { buildMoveRegistry } from "./build-move-registry";
 export { buildMoveTestEngine } from "./build-move-test-engine";
 export { buildThreeCampEngine } from "./build-three-camp-engine";
+export { buildTrainerTarget } from "./build-trainer-target";
+export { buildTrainerTurn } from "./build-trainer-turn";
 export { damageTo } from "./damage-events";
 export { endActiveTurn } from "./end-active-turn";
 export { endTurnUntilActor } from "./end-turn-until-actor";
