@@ -82,6 +82,29 @@ test("§6.13 à la manette, on remonte de la grille aux filtres, puis on choisit
   await expect(edit.slot(2)).toBeVisible();
 });
 
+test("§6.13 à la manette, ← → passent par-dessus les cases grisées de la rangée", async ({
+  page,
+}) => {
+  await withFakeGamepad(page);
+  const edit = await openTeamEditWithPad(page);
+  const picker = await openPickerWithPad(page, edit);
+  await picker.search.fill("Raichu");
+  await picker.cells.first().click();
+  await expect(picker.dialog).toBeHidden();
+
+  // Raichu pris grise aussi sa forme d'Alola : deux cases de trou entre Pikachu et Pichu.
+  await edit.slot(2).click();
+  await picker.search.fill("chu");
+  await expect(picker.cell("Raichu").first()).toBeDisabled();
+  await expect(picker.cell("Raichu").last()).toBeDisabled();
+  await picker.cell("Pikachu").focus();
+
+  await tapPadButton(page, PadButton.DpadRight);
+  await expect(picker.cell("Pichu")).toBeFocused();
+  await tapPadButton(page, PadButton.DpadLeft);
+  await expect(picker.cell("Pikachu")).toBeFocused();
+});
+
 test("§6.13 B referme le sélecteur, là où Échap n'existe pas sur une manette", async ({ page }) => {
   await withFakeGamepad(page);
   const edit = await openTeamEditWithPad(page);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { selectDouble, sliderDouble } from "../testing/focusable-control-doubles";
-import { applyToControl, directionalScore } from "./focus-navigation.js";
+import { applyToControl, directionalScore, nearestInDirection } from "./focus-navigation.js";
 import { LogicalAction } from "./logical-action.js";
 
 describe("applyToControl — slider", () => {
@@ -189,5 +189,62 @@ describe("directionalScore", () => {
         directionalScore(card, nextCard, "right") ?? Number.POSITIVE_INFINITY,
       );
     });
+  });
+});
+
+describe("nearestInDirection — une grille dont des cases sont grisées", () => {
+  // Le choix d'un Pokemon : une rangée de cases, les filtres juste au-dessus. Les cases grisées ne
+  // sont pas candidates, d'où un trou de deux cases entre `first` et `afterGap`.
+  const cell = (column: number, row = 0) => ({
+    left: column * 104,
+    right: column * 104 + 96,
+    top: 100 + row * 124,
+    bottom: 216 + row * 124,
+  });
+  const inGrid = (name: string, column: number, row = 0) => ({
+    name,
+    box: cell(column, row),
+    sharesGrid: true,
+  });
+  const filter = (name: string, left: number) => ({
+    name,
+    box: { left, right: left + 60, top: 60, bottom: 92 },
+    sharesGrid: false,
+  });
+  const first = inGrid("first", 0);
+  const afterGap = inGrid("afterGap", 3);
+  const last = inGrid("last", 4);
+  const nextRow = inGrid("nextRow", 1, 1);
+  const filters = [
+    filter("filterLeft", 68),
+    filter("filterMiddle", 200),
+    filter("filterRight", 480),
+  ];
+  const everything = [first, afterGap, last, nextRow, ...filters];
+  const target = (from: (typeof everything)[number], direction: "up" | "down" | "left" | "right") =>
+    nearestInDirection(
+      from.box,
+      everything.filter((candidate) => candidate !== from),
+      direction,
+    )?.name;
+
+  it("passe par-dessus les cases grisées, à gauche comme à droite", () => {
+    expect(target(afterGap, "left")).toBe("first");
+    expect(target(first, "right")).toBe("afterGap");
+  });
+
+  it("va de proche en proche quand la case voisine est libre", () => {
+    expect(target(afterGap, "right")).toBe("last");
+    expect(target(last, "left")).toBe("afterGap");
+  });
+
+  it("quitte la grille quand la rangée n'a plus de case libre de ce côté", () => {
+    expect(target(last, "right")).toBe("filterRight");
+  });
+
+  it("laisse la verticale et les contrôles hors grille au plus proche", () => {
+    expect(target(afterGap, "up")).toBe("filterMiddle");
+    const outside = everything.map((candidate) => ({ ...candidate, sharesGrid: false }));
+    expect(nearestInDirection(afterGap.box, outside.slice(2), "left")?.name).toBe("filterMiddle");
   });
 });
