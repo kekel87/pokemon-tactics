@@ -4,7 +4,7 @@ import { Modal } from "@pokemon-tactic/ui-dom";
 import { getLanguage, Language, t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { getCategoryIconUrl, getTypeIconUrl } from "../../team/asset-paths";
-import { buildSearchText, normalizeSearchText } from "../../team/search-index";
+import { buildSearchText, matchesSearch } from "../../team/search-index";
 import {
   type AvailableMove,
   getAllMoveInfos,
@@ -193,12 +193,11 @@ export function openMovePickerModal(options: MovePickerOptions): void {
   const renderNow = (): void => {
     renderFilters();
     list.innerHTML = "";
-    const normalizedQuery = normalizeSearchText(query);
     const filtered = entries.filter((e) => {
       if (excluded.has(e.id)) {
         return false;
       }
-      if (normalizedQuery !== "" && !e.searchText.includes(normalizedQuery)) {
+      if (!matchesSearch(e.searchText, query)) {
         return false;
       }
       if (e.info === null) {

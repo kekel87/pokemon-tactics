@@ -1,7 +1,7 @@
 import { Modal } from "@pokemon-tactic/ui-dom";
 import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
-import { normalizeSearchText } from "../../team/search-index";
+import { matchesSearch } from "../../team/search-index";
 import {
   type AvailableItem,
   getAllAvailableItems,
@@ -103,12 +103,11 @@ export function openItemPickerModal(options: ItemPickerOptions): void {
     });
     list.appendChild(clearRow);
 
-    const normalizedQuery = normalizeSearchText(query);
     const filtered = getAllAvailableItems().filter((i) => {
       if (category !== "all" && classifyCategory(i.category) !== category) {
         return false;
       }
-      if (normalizedQuery !== "" && !i.searchText.includes(normalizedQuery)) {
+      if (!matchesSearch(i.searchText, query)) {
         return false;
       }
       return true;
