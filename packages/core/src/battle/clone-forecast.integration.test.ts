@@ -39,6 +39,7 @@ describe("the forecast on a Clone", () => {
   it.each([
     ["a sound", "hyper-voice", {}],
     ["Infiltration", "tackle", { abilityId: "infiltrator" }],
+    ["Nerfs d'Acier", "tackle", { abilityId: "stalwart" }],
   ])("is not in the way of %s", (_name, moveId, caster) => {
     const foe = { substituteHp: 100 };
     expect(playMove(moveId, { caster, foe }).forecast?.pastClone).toBeUndefined();
