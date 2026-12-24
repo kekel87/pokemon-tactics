@@ -192,7 +192,13 @@ describe("Smoke test: Aggressive AI vs Easy AI (6v6)", () => {
 
       let action: Action;
       if (playerId === PlayerId.Player1) {
-        action = pickAggressiveAction(legalActions, gameState, moveRegistry, aggressiveRandom);
+        action = pickAggressiveAction(
+          legalActions,
+          gameState,
+          moveRegistry,
+          aggressiveRandom,
+          engine,
+        );
       } else {
         action = pickScoredAction(
           legalActions,
