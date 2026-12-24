@@ -100,15 +100,17 @@ function resolveWeatherBallMove(move: MoveDefinition, activeWeather: Weather): M
   };
 }
 
-const SOLAR_BEAM_WEAKENING_WEATHER: ReadonlySet<Weather> = new Set<Weather>([
+const SOLAR_MOVE_IDS: ReadonlySet<string> = new Set(["solar-beam", "solar-blade"]);
+
+const SOLAR_WEAKENING_WEATHER: ReadonlySet<Weather> = new Set<Weather>([
   Weather.Rain,
   Weather.Sandstorm,
   Weather.Snow,
 ]);
 
 /**
- * Lance-Soleil (solar-beam) is halved by any weather that hides the sun. Hydrovapeur (hydro-steam)
- * gains from the sun, unless its user stands under a Parapluie Solide.
+ * Lance-Soleil (solar-beam) and Lame Solaire (solar-blade) are halved by any weather that hides the
+ * sun. Hydrovapeur (hydro-steam) gains from the sun, unless its user stands under a Parapluie Solide.
  */
 function weatherBpFor(
   state: BattleState,
@@ -123,7 +125,7 @@ function weatherBpFor(
     return 1.5;
   }
   const base = getWeatherBpModifier(move.type, activeWeather);
-  return move.id === "solar-beam" && SOLAR_BEAM_WEAKENING_WEATHER.has(activeWeather)
+  return SOLAR_MOVE_IDS.has(move.id) && SOLAR_WEAKENING_WEATHER.has(activeWeather)
     ? base * 0.5
     : base;
 }

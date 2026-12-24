@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { Weather } from "../../enums/weather";
+import { buildMoveTestEngine, FOE_TILE, MockPokemon, setupMove } from "../../testing";
 
 describe("solar-blade", () => {
   it("T1 charge locks caster on solar-blade without dealing damage", () => {
@@ -66,5 +67,25 @@ describe("solar-blade", () => {
     const casterAfter = state.pokemon.get(attacker.id);
     expect(casterAfter?.chargingMove).toBeUndefined();
     expect(casterAfter?.lockedMoveId).toBeUndefined();
+  });
+
+  it("loses half its power whenever the weather hides the sun, like Lance-Soleil", () => {
+    const foreseen = (moveId: string, weather: Weather) =>
+      setupMove(moveId, { weather, foe: { currentHp: 9999, maxHp: 9999 } }).engine.estimateDamage(
+        "caster",
+        moveId,
+        "foe",
+        FOE_TILE,
+      )?.max ?? 0;
+
+    for (const moveId of ["solar-beam", "solar-blade"]) {
+      const usual = foreseen(moveId, Weather.None);
+      for (const weather of [Weather.Rain, Weather.Sandstorm, Weather.Snow]) {
+        const ratio = foreseen(moveId, weather) / usual;
+        expect(ratio, `${moveId} ${weather}`).toBeGreaterThan(0.45);
+        expect(ratio, `${moveId} ${weather}`).toBeLessThan(0.55);
+      }
+      expect(foreseen(moveId, Weather.Sun)).toBe(usual);
+    }
   });
 });
