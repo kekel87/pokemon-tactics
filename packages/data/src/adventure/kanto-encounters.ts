@@ -1,12 +1,7 @@
 // Rencontres sauvages de Kanto (herbe, grottes et eau), version Rouge Feu.
 // Source : pret/pokefirered, src/data/wild_encounters.json. Le poids est la part des 12 créneaux (en %).
 
-export interface WildEncounterSlot {
-  readonly species: string;
-  readonly minLevel: number;
-  readonly maxLevel: number;
-  readonly weight: number;
-}
+import type { WildEncounterSlot } from "./wild-encounter";
 
 export const KANTO_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = {
   "route-1-1": [

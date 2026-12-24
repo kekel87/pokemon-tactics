@@ -1,4 +1,4 @@
-import type { AdventureTrainer } from "@pokemon-tactic/data";
+import type { AdventureTrainer, StorySite } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import { getLanguage, t } from "../../i18n";
 import {
@@ -13,6 +13,7 @@ import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { addItem, requireAdventure, setFlag, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
+import { badgeOfLeader } from "./regions";
 import {
   blueLine,
   moveName,
@@ -22,14 +23,8 @@ import {
   pokemonName,
   portraitOf,
 } from "./story-lines";
-import { badgeName, leaderLine, story } from "./story-text";
-import {
-  BADGE_OF_LEADER,
-  Flag,
-  nextSiteOpponents,
-  type StorySite,
-  siteOfTrainer,
-} from "./storyline";
+import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
+import { Flag, nextSiteOpponents, siteOfTrainer } from "./storyline";
 
 type AfterBattleDialogue = Pick<DialogueBox, "say" | "sayAll" | "choose" | "close">;
 
@@ -150,7 +145,7 @@ export class AfterBattle {
       if (line !== null) {
         await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
       }
-      const badge = BADGE_OF_LEADER[trainer.id];
+      const badge = badgeOfLeader(trainer.id);
       if (badge !== undefined) {
         await dialogue.say(obtainedLine("badge.got", { badge: badgeName(badge) }));
       }
@@ -249,7 +244,7 @@ function outcomeText(line: ToldLine): string {
 /** Tous les dresseurs d'un lieu sont battus : sa récompense, écrite avant d'être annoncée. */
 export async function giveSiteReward(
   dialogue: Pick<DialogueBox, "say" | "sayAll">,
-  site: StorySite,
+  site: StorySite<StoryKey>,
 ): Promise<void> {
   const save = updateAdventure((draft) => {
     if (site.reward.keyItem !== undefined && !draft.keyItems.includes(site.reward.keyItem)) {
