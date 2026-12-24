@@ -413,12 +413,16 @@ export interface BattleOutcomeSummary {
   readonly rewards?: BattleOutcomeRewards;
 }
 
-/** Les gains d'un combat de l'Aventure (plan 258), noms déjà traduits par l'hôte. */
+/** Les gains et la perte d'un combat de l'Aventure (plan 258), noms déjà traduits par l'hôte. */
 export interface BattleOutcomeRewards {
   /** XP gagnée par chaque Pokémon debout de l'équipe. */
   readonly experience: number;
   /** Argent gagné contre un dresseur ; 0 sinon. */
   readonly money: number;
+  /** Argent perdu à la défaite, 0 compris ; absent si le combat n'est pas perdu. */
+  readonly moneyLost?: number;
+  /** Argent du joueur une fois le combat compté. */
+  readonly balance: number;
   readonly pokemon: readonly BattleOutcomeGrowth[];
 }
 
