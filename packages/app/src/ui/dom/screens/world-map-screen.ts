@@ -137,6 +137,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           playTrainerAlert((alerted) => {
             current.alerted = alerted;
           }),
+        openRegion: () => {
+          entering = true;
+          navigate("world-map", undefined);
+        },
         fight: (encounter) => {
           const combat = enterCombat(encounter, current.graph);
           entering = true;
@@ -155,7 +159,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           });
         },
       });
-      /** L'entrée en combat joue : plus rien ne répond jusqu'au combat. */
+      /** L'entrée en combat ou le départ pour une autre région : plus rien ne répond jusqu'à l'écran suivant. */
       let entering = false;
       /** Une scène, un panneau ou le menu est ouvert : la carte ne réagit plus. */
       const overlayOpen = (): boolean => entering || director.busy || panels.isOpen || menu.isOpen;
@@ -221,6 +225,10 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       // voie ouverte ne change rien, et la partie s'écrit à chaque nœud traversé.
       let lockStamp = "";
       const refreshLocks = (save = requireAdventure()): void => {
+        // Red part pour une autre région : cette carte ne connaît pas ses lieux.
+        if (save.region !== region.id) {
+          return;
+        }
         const stamp = [save.flags.length, save.badges.length, save.keyItems.length].join("|");
         if (stamp !== lockStamp || current.locked.has(save.position)) {
           lockStamp = stamp;

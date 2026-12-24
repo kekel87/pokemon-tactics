@@ -175,7 +175,7 @@ export function encounterTrainers(encounter: AdventureEncounter): AdventureTrain
   return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
 }
 
-/** Le combat qui sert de tutoriel : le premier que la région impose. */
+/** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */
 export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolean {
   return ALL_REGIONS.some(({ story }) => trainer?.id.startsWith(story.tutorialTrainer) === true);
 }
@@ -248,7 +248,7 @@ export function buildAdventureCombat(
           })),
         );
   const deployed = deployedTeam(save, foes.length, wild);
-  const tutorial = isTutorialTrainer(lead);
+  const tutorial = isTutorialTrainer(lead) && save.leftRegions === undefined;
   const movesFor = (moveIds: readonly string[]): string[] =>
     tutorial ? tutorialMoves(moveIds) : [...moveIds];
 
@@ -333,7 +333,8 @@ export function buildAdventureCombat(
   if (lead !== undefined) {
     // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
     // labo de Kanto, rien ailleurs.
-    const armed = MAJOR_TRAINER_KINDS.has(lead.kind) || (lead.kind === "rival" && !tutorial);
+    const armed =
+      MAJOR_TRAINER_KINDS.has(lead.kind) || (lead.kind === "rival" && !isTutorialTrainer(lead));
     if (armed) {
       context.battle.bags[PlayerId.Player2] = { potion: 2 };
     }

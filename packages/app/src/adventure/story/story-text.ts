@@ -10,6 +10,14 @@ import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
 const FR = {
   ...JOHTO_FR,
   "region.choose": "Dans quelle région commence ton aventure ?",
+  "menu.travel": "Partir pour {region}",
+  "travel.first":
+    "Partir pour {region} ? Tes Pokémon, ton sac, ton argent et tes badges te suivent, et un nouveau starter t'attend là-bas. Tu pourras revenir.",
+  "travel.back": "Partir pour {region} ? Tu y reprendras ton aventure là où tu l'as laissée.",
+  "travel.go": "Partir",
+  "travel.stay": "Rester",
+  "travel.open": "Depuis le Plateau Indigo, tu peux maintenant partir pour une autre région.",
+  "starter.toBox": "Ton équipe est au complet : {pokemon} t'attend au PC.",
   "region.kanto": "Kanto",
   "region.johto": "Johto",
   "person.oak": "Prof. Chen",
@@ -302,6 +310,14 @@ export type StoryKey = keyof typeof FR;
 const EN: Partial<Record<StoryKey, string>> = {
   ...JOHTO_EN,
   "region.choose": "In which region does your adventure begin?",
+  "menu.travel": "Leave for {region}",
+  "travel.first":
+    "Leave for {region}? Your Pokémon, bag, money and Badges come with you, and a new starter awaits you there. You can come back.",
+  "travel.back": "Leave for {region}? You will pick up your adventure where you left it.",
+  "travel.go": "Leave",
+  "travel.stay": "Stay",
+  "travel.open": "From the Indigo Plateau, you can now leave for another region.",
+  "starter.toBox": "Your team is full: {pokemon} is waiting for you in the PC.",
   "person.oak": "Prof. Oak",
   "person.bill": "Bill",
   "oak.hello": "Hello there! Welcome to the world of Pokémon!",
@@ -574,6 +590,14 @@ const EN: Partial<Record<StoryKey, string>> = {
 const ES: Partial<Record<StoryKey, string>> = {
   ...JOHTO_ES,
   "region.choose": "¿En qué región empieza tu aventura?",
+  "menu.travel": "Partir hacia {region}",
+  "travel.first":
+    "¿Partir hacia {region}? Tus Pokémon, tu bolsa, tu dinero y tus medallas te acompañan, y allí te espera un nuevo inicial. Podrás volver.",
+  "travel.back": "¿Partir hacia {region}? Retomarás tu aventura donde la dejaste.",
+  "travel.go": "Partir",
+  "travel.stay": "Quedarse",
+  "travel.open": "Desde la Meseta Añil, ahora puedes partir hacia otra región.",
+  "starter.toBox": "Tu equipo está completo: {pokemon} te espera en el PC.",
   "person.oak": "Prof. Oak",
   "person.bill": "Bill",
   "site.next": "Más adelante te espera otro entrenador.",

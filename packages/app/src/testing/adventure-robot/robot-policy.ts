@@ -6,6 +6,7 @@ import {
   maxHpOf,
   type OwnedPokemon,
 } from "../../adventure/campaign/adventure-save";
+import { regionBadgeCount } from "../../adventure/story/regions";
 
 /** Les choix du joueur simulé (plan 315) : pas des règles du jeu, seulement une façon d'y jouer. */
 
@@ -60,7 +61,7 @@ export function isFit(save: AdventureSave): boolean {
 
 /** Une équipe complète au fil des badges ; une seule fois chaque famille. */
 export function wantsRecruit(save: AdventureSave): boolean {
-  return save.team.length < Math.min(ADVENTURE_TEAM_SIZE, 3 + save.badges.length);
+  return save.team.length < Math.min(ADVENTURE_TEAM_SIZE, 3 + regionBadgeCount(save));
 }
 
 /** La première forme d'une espèce : deux Papilusion ne font pas une équipe. */
