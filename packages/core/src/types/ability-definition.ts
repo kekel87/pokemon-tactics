@@ -167,6 +167,7 @@ export interface BattleStartContext {
   self: PokemonInstance;
   state: BattleState;
   pokemonTypesMap: Map<string, PokemonType[]>;
+  abilityRegistry: AbilityHandlerRegistry | undefined;
 }
 
 export interface AuraCheckContext {
@@ -226,6 +227,8 @@ export interface AbilityHandler {
   unsuppressable?: boolean;
   /** Imitation and Décalquage can't copy it (Showdown's `failroleplay`, injected from the reference). */
   uncopyable?: boolean;
+  /** A Morphing copy gets it but it does nothing (Showdown's `notransform`, injected from the reference). */
+  inertOnCopy?: boolean;
   blocksIndirectDamage?: boolean;
   blocksRecoil?: boolean;
   preventsCrit?: boolean;

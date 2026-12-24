@@ -2038,14 +2038,14 @@
     "priority": 0,
     "target": "normal",
     "shortDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur se transforme en un immense bouclier et charge son adversaire. Inflige le double de dégâts aux Pokémon Dynamax.",
-      "es": "El usuario se convierte en un escudo gigante para golpear al objetivo. Si este ha alcanzado el estado Dinamax, se duplica el daño infligido."
+      "en": "The user becomes a gigantic shield and slams into the target.",
+      "fr": "Le lanceur se transforme en un immense bouclier et charge son adversaire.",
+      "es": "El usuario se convierte en un escudo gigante para golpear al objetivo."
     },
     "longDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur se transforme en un immense bouclier et charge son adversaire. Inflige le double de dégâts aux Pokémon Dynamax.",
-      "es": "El usuario se convierte en un escudo gigante para golpear al objetivo. Si este ha alcanzado el estado Dinamax, se duplica el daño infligido."
+      "en": "The user becomes a gigantic shield and slams into the target.",
+      "fr": "Le lanceur se transforme en un immense bouclier et charge son adversaire.",
+      "es": "El usuario se convierte en un escudo gigante para golpear al objetivo."
     },
     "secondary": null,
     "drain": null,
@@ -2078,14 +2078,14 @@
     "priority": 0,
     "target": "normal",
     "shortDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur se transforme en une immense épée et pourfend son adversaire. Inflige le double de dégâts aux Pokémon Dynamax.",
-      "es": "El usuario se convierte en una espada gigante para rebanar al objetivo. Si este ha alcanzado el estado Dinamax, se duplica el daño infligido."
+      "en": "The user becomes a gigantic sword and cuts the target.",
+      "fr": "Le lanceur se transforme en une immense épée et pourfend son adversaire.",
+      "es": "El usuario se convierte en una espada gigante para rebanar al objetivo."
     },
     "longDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur se transforme en une immense épée et pourfend son adversaire. Inflige le double de dégâts aux Pokémon Dynamax.",
-      "es": "El usuario se convierte en una espada gigante para rebanar al objetivo. Si este ha alcanzado el estado Dinamax, se duplica el daño infligido."
+      "en": "The user becomes a gigantic sword and cuts the target.",
+      "fr": "Le lanceur se transforme en une immense épée et pourfend son adversaire.",
+      "es": "El usuario se convierte en una espada gigante para rebanar al objetivo."
     },
     "secondary": null,
     "drain": null,
@@ -7919,14 +7919,14 @@
     "priority": 0,
     "target": "normal",
     "shortDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur attaque en émettant un laser depuis son noyau. Cette capacité inflige deux fois plus de dégâts si l’adversaire est un Pokémon Dynamax.",
-      "es": "El usuario ataca emitiendo un rayo desde su núcleo. El daño infligido se duplica si el objetivo ha alcanzado el estado Dinamax."
+      "en": "The user unleashes a strong beam from its core.",
+      "fr": "Le lanceur attaque en émettant un laser depuis son noyau.",
+      "es": "El usuario ataca emitiendo un rayo desde su núcleo."
     },
     "longDescription": {
-      "en": "No additional effect.",
-      "fr": "Le lanceur attaque en émettant un laser depuis son noyau. Cette capacité inflige deux fois plus de dégâts si l’adversaire est un Pokémon Dynamax.",
-      "es": "El usuario ataca emitiendo un rayo desde su núcleo. El daño infligido se duplica si el objetivo ha alcanzado el estado Dinamax."
+      "en": "The user unleashes a strong beam from its core.",
+      "fr": "Le lanceur attaque en émettant un laser depuis son noyau.",
+      "es": "El usuario ataca emitiendo un rayo desde su núcleo."
     },
     "secondary": null,
     "drain": null,

@@ -35,6 +35,7 @@ export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
 export {
   buildBattleForms,
   changeBattleForm,
+  formsTurnedBy,
   startingDefinitionId,
   turnBattleForm,
 } from "./battle/battle-form";
@@ -102,7 +103,7 @@ export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-abilit
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
 export { resetStatStages } from "./battle/handlers/stat-manip/reset-stat-stages";
-export { applyTransform } from "./battle/handlers/transform/apply-transform";
+export { abilityLeftByCopy, applyTransform } from "./battle/handlers/transform/apply-transform";
 export { applyTypeOverride } from "./battle/handlers/type-change/apply-type-override";
 export { isHealBlocked } from "./battle/heal-block-system";
 export { HeldItemHandlerRegistry } from "./battle/held-item-handler-registry";

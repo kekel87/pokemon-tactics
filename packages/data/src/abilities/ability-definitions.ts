@@ -12,6 +12,7 @@ import type {
 import {
   AbilityChangeReason,
   Arrival,
+  abilityLeftByCopy,
   abilityShieldBlock,
   applyAbilityChange,
   applyOpponentStatDrop,
@@ -29,6 +30,7 @@ import {
   effectiveCombatStats,
   effectiveHeldItem,
   FieldTerrain,
+  formsTurnedBy,
   hasSubstitute,
   hitsDefense,
   holdsAbilityShield,
@@ -1024,7 +1026,12 @@ const imposter: AbilityHandler = {
         abilityId: "imposter",
         targetIds: [nearest.id],
       },
-      ...applyTransform(context.self, nearest, targetTypes, targetAbilityId),
+      ...applyTransform(
+        context.self,
+        nearest,
+        targetTypes,
+        abilityLeftByCopy(context.abilityRegistry, targetAbilityId),
+      ),
     ];
   },
 };
@@ -2665,16 +2672,16 @@ const slushRush: AbilityHandler = {
 // ===== Plan 314: forms taken in battle (`BATTLE_FORMS`) =====
 // Read at the end of each of the holder's turns, the last thing the turn does.
 
-/** The form `self` joined the battle in, or the other one it has. */
-function formOf(self: PokemonInstance, isStarting: boolean): string | undefined {
-  return self.battleForms?.[isStarting ? 0 : 1]?.definitionId;
+/** The form `self` joined the battle in, or the other one `abilityId` gives it. */
+function formOf(self: PokemonInstance, abilityId: string, isStarting: boolean): string | undefined {
+  return formsTurnedBy(abilityId, self)[isStarting ? 0 : 1]?.definitionId;
 }
 
 // Mode Transe (zen-mode): Zen Mode at half HP or less, back above.
 const zenMode: AbilityHandler = {
   id: "zen-mode",
   onEndTurn: ({ self }) =>
-    changeBattleForm(self, formOf(self, self.currentHp > self.maxHp / 2), "zen-mode"),
+    changeBattleForm(self, formOf(self, "zen-mode", self.currentHp > self.maxHp / 2), "zen-mode"),
 };
 
 // Rassemblement (power-construct): Zygarde Complete at half HP or less, for good.
@@ -2682,7 +2689,7 @@ const powerConstruct: AbilityHandler = {
   id: "power-construct",
   onEndTurn: ({ self }) =>
     self.currentHp <= self.maxHp / 2
-      ? changeBattleForm(self, formOf(self, false), "power-construct")
+      ? changeBattleForm(self, formOf(self, "power-construct", false), "power-construct")
       : [],
 };
 
@@ -2753,9 +2760,9 @@ const stanceChange: AbilityHandler = {
   id: "stance-change",
   formForMove: (self, move) => {
     if (move.id === "kings-shield") {
-      return formOf(self, true);
+      return formOf(self, "stance-change", true);
     }
-    return move.category === Category.Status ? undefined : formOf(self, false);
+    return move.category === Category.Status ? undefined : formOf(self, "stance-change", false);
   },
 };
 
@@ -3013,7 +3020,7 @@ const comatose: AbilityHandler = {
 const METEOR_FORM = "minior-meteor";
 const shieldsDownImmunity = blocksStatuses("shields-down", [...MAJOR_STATUSES_FOR_CURE]);
 const shieldsDownForm = (self: PokemonInstance): string | undefined =>
-  formOf(self, self.currentHp <= self.maxHp / 2);
+  formOf(self, "shields-down", self.currentHp <= self.maxHp / 2);
 const shieldsDown: AbilityHandler = {
   id: "shields-down",
   entryForm: shieldsDownForm,
@@ -3033,7 +3040,7 @@ const disguise: AbilityHandler = { id: "disguise" };
 // Banc (schooling): School Form above a quarter of its HP, Solo Form otherwise; level 20 at least.
 const SCHOOLING_LEVEL = 20;
 const schoolingForm = (self: PokemonInstance): string | undefined =>
-  formOf(self, self.level < SCHOOLING_LEVEL || self.currentHp <= self.maxHp / 4);
+  formOf(self, "schooling", self.level < SCHOOLING_LEVEL || self.currentHp <= self.maxHp / 4);
 const schooling: AbilityHandler = {
   id: "schooling",
   entryForm: schoolingForm,
@@ -3269,23 +3276,25 @@ const unseenFist: AbilityHandler = { id: "unseen-fist", contactBypassesProtect: 
 const powerSpot: AbilityHandler = { id: "power-spot" };
 
 // Tête de Gel (ice-face): the ice head takes one physical hit (`first-hit-shell`), and comes back when
-// snow starts to fall. Snow that already fell when it broke does nothing.
+// snow starts to fall. Snow that already fell when it broke does nothing, nor does snow that Ciel Gris hid as
+// it started.
 const iceFace: AbilityHandler = {
   id: "ice-face",
-  onAuraCheck: ({ self, readWeather }) => {
+  onAuraCheck: ({ self, state, readWeather }) => {
     if (self.iceFaceBroken !== true || self.transformState !== undefined) {
       return [];
     }
-    if (readWeather() !== Weather.Snow) {
+    if (state.weather !== Weather.Snow) {
       self.awaitsSnow = true;
       return [];
     }
-    if (self.awaitsSnow !== true) {
+    const startsToFall = self.awaitsSnow === true;
+    self.awaitsSnow = undefined;
+    if (!startsToFall || readWeather() !== Weather.Snow) {
       return [];
     }
     self.iceFaceBroken = undefined;
-    self.awaitsSnow = undefined;
-    return changeBattleForm(self, formOf(self, true), "ice-face");
+    return changeBattleForm(self, formOf(self, "ice-face", true), "ice-face");
   },
 };
 
@@ -3296,7 +3305,7 @@ const ripen: AbilityHandler = { id: "ripen" };
 // in the games. Only Roue Libre reads the mode (`typeByUserForm`).
 const hungerSwitch: AbilityHandler = {
   id: "hunger-switch",
-  onEndTurn: ({ self }) => turnBattleForm(self),
+  onEndTurn: ({ self }) => turnBattleForm(self, "hunger-switch"),
 };
 
 // Dégobage (gulp-missile): Surf that touches somebody, or Plongée as it dives, fills the holder's beak;
@@ -3304,7 +3313,7 @@ const hungerSwitch: AbilityHandler = {
 // half HP) or paralysis (Pikachu).
 const GULP_LOSS_FRACTION = 4;
 function gulpForm(self: PokemonInstance): string | undefined {
-  const [empty, gulping, gorging] = self.battleForms ?? [];
+  const [empty, gulping, gorging] = formsTurnedBy("gulp-missile", self);
   if (self.definitionId !== empty?.definitionId) {
     return undefined;
   }
@@ -3319,7 +3328,7 @@ const gulpMissile: AbilityHandler = {
       : [],
   onAfterDamageReceived: (context) => {
     const { self, attacker } = context;
-    const [empty, gulping] = self.battleForms ?? [];
+    const [empty, gulping] = formsTurnedBy("gulp-missile", self);
     if (
       empty === undefined ||
       self.definitionId === empty.definitionId ||
@@ -3480,14 +3489,15 @@ const stalwart: AbilityHandler = { id: "stalwart", ignoresRedirection: true };
  * screened yet.
  */
 function onArrival(
-  act: (context: AuraCheckContext) => BattleEvent[],
+  act: (context: AuraCheckContext, arrival: Arrival) => BattleEvent[],
 ): NonNullable<AbilityHandler["onAuraCheck"]> {
   return (context) => {
-    if (context.self.arrival !== Arrival.Fresh) {
+    const { arrival } = context.self;
+    if (arrival === undefined || arrival === Arrival.Settled) {
       return [];
     }
     context.self.arrival = Arrival.Settled;
-    return act(context);
+    return act(context, arrival);
   };
 }
 
@@ -3809,19 +3819,18 @@ const hospitality: AbilityHandler = {
     }),
   ),
 };
-// No effect yet (see plan 265, « À valider »): no switch-in on the grid (Supermutation), no Dondozo
-// pairing (Commandant).
-
 /**
  * Supermutation (zero-to-hero): Hero Form for good once the holder has switched out. On the grid: it
  * withdrew (Eau Revoir), was sent home, or ends a turn on a starting tile of its team after a turn away.
  */
 const becomeHero = (self: PokemonInstance): BattleEvent[] =>
-  changeBattleForm(self, formOf(self, false), "zero-to-hero");
+  changeBattleForm(self, formOf(self, "zero-to-hero", false), "zero-to-hero");
 const zeroToHero: AbilityHandler = {
   id: "zero-to-hero",
   // A mon raised from a K.O. arrives too, but it has not moved.
-  onAuraCheck: onArrival(({ self }) => (self.movedThisTurn === true ? becomeHero(self) : [])),
+  onAuraCheck: onArrival(({ self }, arrival) =>
+    self.movedThisTurn === true && arrival !== Arrival.OffTeammate ? becomeHero(self) : [],
+  ),
   onEndTurn: ({ self, state }) => {
     if (!isHome(state, self)) {
       self.hasLeftHome = true;
@@ -3830,6 +3839,7 @@ const zeroToHero: AbilityHandler = {
     return self.hasLeftHome === true ? becomeHero(self) : [];
   },
 };
+// Commandant (commander): no effect yet, there is no Dondozo pairing.
 const commander: AbilityHandler = { id: "commander" };
 // Ruminant (cud-chew): marker read by `spent-items`.
 const cudChew: AbilityHandler = { id: "cud-chew" };
