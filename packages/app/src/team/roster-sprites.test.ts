@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { getSpeciesId } from "@pokemon-tactic/data";
+import { BATTLE_FORMS, getSpeciesId } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
@@ -62,9 +62,8 @@ describe("sprites of the roster", () => {
     expect(cryId(id)).toBe(sound);
   });
 
-  it("has a recorded cry for every Pokémon and form of the picker", () => {
-    expect(PLAYABLE_IDS.filter((id) => !Object.hasOwn(soundManifest.sounds, cryId(id)))).toEqual(
-      [],
-    );
+  it("has a recorded cry for every Pokémon and form of the picker or of a battle", () => {
+    const ids = [...PLAYABLE_IDS, ...Object.values(BATTLE_FORMS).flat()];
+    expect(ids.filter((id) => !Object.hasOwn(soundManifest.sounds, cryId(id)))).toEqual([]);
   });
 });
