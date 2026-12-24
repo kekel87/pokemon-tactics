@@ -757,6 +757,7 @@ function isAction(value: unknown): value is Action {
     case ActionKind.EndTurn:
       return isDirection(value.direction);
     case ActionKind.UndoMove:
+    case ActionKind.MegaEvolve:
       return true;
     default:
       return false;

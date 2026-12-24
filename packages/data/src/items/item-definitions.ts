@@ -28,6 +28,7 @@ import {
 } from "@pokemon-tactic/core";
 import { collectPreEvolutionIds, getSpeciesId } from "../loaders/reference-index";
 import { DRIVE_TYPES, MASK_FORMS, MEMORY_TYPES, PLATE_TYPES } from "../playable/held-item-forms";
+import { MEGA_STONES } from "../playable/mega-stones";
 import { withNaturalGift } from "./natural-gift";
 
 const LIFE_ORB_RECOIL_FRACTION = 10;
@@ -1652,6 +1653,9 @@ const baseItemHandlers: HeldItemHandler[] = [
     HeldItemId.PowerBand,
     HeldItemId.PowerAnklet,
   ].map((id): HeldItemHandler => ({ id, onCtGainModify: () => HALVED_CT_MOD })),
+
+  // Méga-Gemmes: nothing by themselves, the engine reads them when their holder Mega Evolves.
+  ...[...MEGA_STONES.keys()].map((id): HeldItemHandler => ({ id })),
 ];
 
 export const itemHandlers: HeldItemHandler[] = baseItemHandlers

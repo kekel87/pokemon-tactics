@@ -16,6 +16,7 @@ import type { ForfeitReason } from "../enums/forfeit-reason";
 import { HeldItemId } from "../enums/held-item-id";
 import { HeldItemTypeSource } from "../enums/held-item-type-source";
 import { HitAndRunRetreatFallbackReason } from "../enums/hit-and-run-retreat-fallback-reason";
+import { MegaBlockReason } from "../enums/mega-block-reason";
 import { MoveBlockReason } from "../enums/move-block-reason";
 import { MoveFailedReason } from "../enums/move-failed-reason";
 import { PokemonType } from "../enums/pokemon-type";
@@ -39,6 +40,7 @@ import {
 } from "../grid/validate-hit-and-run-retreat";
 import type {
   AbilityEndTurnContext,
+  AbilityHandler,
   AuraCheckContext,
   BlockResult,
 } from "../types/ability-definition";
@@ -53,6 +55,7 @@ import type { DamageEstimate } from "../types/damage-estimate";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
 import type { HeldItemDefinition } from "../types/held-item-definition";
 import type { HpLoss } from "../types/hp-loss";
+import type { MegaOffer } from "../types/mega-offer";
 import type { MoveDefinition } from "../types/move-definition";
 import type { MovePreview } from "../types/move-preview";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -248,6 +251,7 @@ import { raisedMon } from "./raised-mon";
 import { isRepeatBlocked } from "./repeat-block";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
+import { withoutSecondStrike, withSecondStrike } from "./second-strike";
 import {
   canMoveHitSemiInvulnerable,
   getSemiInvulnerableDamageMultiplier,
@@ -264,6 +268,7 @@ import { withStrongerCategory } from "./stronger-category";
 import { ownLossOf, shouldSubstituteBlock } from "./substitute-system";
 import {
   canImposeWeather,
+  summonWeather,
   summonWeathersBySpeed,
   type WeatherSummon,
   weatherSetter,
@@ -749,7 +754,7 @@ export class BattleEngine {
       moveId,
       targetPosition ?? currentDefender.position,
     );
-    const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => {
+    const estimateHit = (power: number, target: PokemonInstance, share = 1): DamageEstimate => {
       const estimate = estimateDamage(
         striker,
         target,
@@ -774,7 +779,7 @@ export class BattleEngine {
           fieldGlobal: damageContext.fieldGlobal,
           // Coup d'Main / Garde Amie land after the roll in the real hit; the estimate must scale its
           // bounds the same way or it under/over-reports whenever either is up.
-          postRollMultipliers: damageContext.postRollMultipliers,
+          postRollMultipliers: [...damageContext.postRollMultipliers, share],
         },
       );
       // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands before them.
@@ -849,13 +854,14 @@ export class BattleEngine {
       let onClone = 0;
       let past = 0;
       let taken = 0;
-      for (const power of hits) {
+      for (const [hit, power] of hits.entries()) {
+        const share = hit === 0 ? 1 : (powers.laterHitShare ?? 1);
         if (cloneLeft > 0) {
-          const absorbed = estimateHit(power, defender)[bound];
+          const absorbed = estimateHit(power, defender, share)[bound];
           onClone += absorbed;
           cloneLeft -= absorbed;
         } else {
-          past += estimateHit(power, takers[taken] ?? wounded)[bound];
+          past += estimateHit(power, takers[taken] ?? wounded, share)[bound];
           taken += 1;
         }
       }
@@ -871,6 +877,7 @@ export class BattleEngine {
       min: worst.dealt,
       max: best.dealt,
       likely,
+      ...(powers.laterHitShare === undefined ? {} : { isStruckTwice: true }),
       ...(cloneHp === null
         ? {}
         : { pastClone: { min: worst.past, max: best.past, likely: likelyPast } }),
@@ -954,6 +961,15 @@ export class BattleEngine {
       this.multiHitLuckOf(attacker),
       this.isSureToTouch(attacker, defender),
     );
+    if (powers.laterHitShare !== undefined && this.countStruck(attacker, moveId, aim) > 1) {
+      return hitPowerRange(
+        withoutSecondStrike(move),
+        attacker,
+        this.state,
+        this.multiHitLuckOf(attacker),
+        true,
+      );
+    }
     if (move.splitsHits !== true) {
       return powers;
     }
@@ -980,6 +996,14 @@ export class BattleEngine {
     return accuracy === null
       ? { worst: single, best: single, averageShare: 1 }
       : { worst: single, best: powers.best, averageShare: 1 - accuracy / 200 };
+  }
+
+  /** How many mons a move aimed there would reach, its user aside. */
+  private countStruck(attacker: PokemonInstance, moveId: string, aim: Position): number {
+    return this.tilesHitBy(attacker.id, moveId, aim).filter((tile) => {
+      const occupant = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
+      return occupant !== undefined && occupant.id !== attacker.id && occupant.currentHp > 0;
+    }).length;
   }
 
   private multiHitLuckOf(attacker: PokemonInstance): MultiHitLuck {
@@ -1674,6 +1698,27 @@ export class BattleEngine {
         this.state.pokemon.set(mon.id, mon);
       }
     }
+  }
+
+  /** AI helper: runs `read` as if `pokemon` had just Mega Evolved, weather of its new talent included. */
+  withMegaEvolved<T>(pokemon: PokemonInstance, read: (mega: PokemonInstance) => T): T {
+    const mega = disposableCopy(pokemon);
+    changeBattleForm(mega, pokemon.megaEvolution?.definitionId);
+    const { weather } = this.state;
+    return this.withMonsAs([mega], () => {
+      const summoned = this.abilityRegistry?.getForPokemon(mega)?.weatherAutoSetter?.weather;
+      if (
+        summoned !== undefined &&
+        canImposeWeather(this.speedContext(), mega, weatherSetter(this.state))
+      ) {
+        this.state.weather = summoned;
+      }
+      try {
+        return read(mega);
+      } finally {
+        this.state.weather = weather;
+      }
+    });
   }
 
   /**
@@ -2885,9 +2930,15 @@ export class BattleEngine {
         casterTypes,
         this.abilityRegistry ?? undefined,
       ).resolvedMove;
-      return withIonDelugeType(this.state, pokemon, { ...retargeted, type });
+      return withSecondStrike(
+        withIonDelugeType(this.state, pokemon, { ...retargeted, type }),
+        this.abilityRegistry?.getForPokemon(pokemon)?.secondStrikeShare,
+      );
     }
-    return this.withAbilityType(pokemon, retargeted);
+    return withSecondStrike(
+      this.withAbilityType(pokemon, retargeted),
+      this.abilityRegistry?.getForPokemon(pokemon)?.secondStrikeShare,
+    );
   }
 
   /** What the caster itself makes of the move: the type of its item or its own, its stronger attack. */
@@ -3101,6 +3152,10 @@ export class BattleEngine {
 
     if (this.turnState.hasMoved && this.preMoveSnapshot !== null && !this.flinchedThisTurn) {
       actions.push({ kind: ActionKind.UndoMove, pokemonId: currentPokemonId });
+    }
+
+    if (this.megaOfferOf(currentPokemonId)?.blockedBy === null) {
+      actions.push({ kind: ActionKind.MegaEvolve, pokemonId: currentPokemonId });
     }
 
     if (!this.turnState.hasActed && !currentPokemon.recharging && !this.flinchedThisTurn) {
@@ -3398,7 +3453,8 @@ export class BattleEngine {
     }
 
     const confusionEvents: BattleEvent[] = [];
-    if (!this.confusionChecked) {
+    // A Mega Evolution comes before everything the turn may hold: neither fear nor confusion stops it.
+    if (!this.confusionChecked && action.kind !== ActionKind.MegaEvolve) {
       this.confusionChecked = true;
       this.processFlinch(currentPokemon, confusionEvents);
       this.processConfusion(currentPokemon, confusionEvents);
@@ -3454,6 +3510,9 @@ export class BattleEngine {
       }
       case ActionKind.UndoMove:
         result = this.executeUndoMove(currentPokemon);
+        break;
+      case ActionKind.MegaEvolve:
+        result = this.executeMegaEvolve(currentPokemon);
         break;
     }
 
@@ -3692,27 +3751,55 @@ export class BattleEngine {
       if (ability.onAuraCheck) {
         this.startupEvents.push(...ability.onAuraCheck(this.auraCheckContext(pokemon)));
       }
-      if (ability.terrainAutoSetter !== undefined && pokemon.currentHp > 0) {
-        const zone = postFieldTerrain(this.state, pokemon, ability.terrainAutoSetter);
-        this.startupEvents.push(
-          {
-            type: BattleEventType.AbilityActivated,
-            pokemonId: pokemon.id,
-            abilityId: ability.id,
-            targetIds: [pokemon.id],
-          },
-          {
-            type: BattleEventType.FieldTerrainPosted,
-            casterId: zone.casterId,
-            kind: zone.kind,
-            anchor: { ...zone.anchor },
-            tiles: zone.tiles.map((tile) => ({ ...tile })),
-            durationTurns: zone.remainingTurns,
-          },
-        );
-      }
+      this.startupEvents.push(...this.postOwnTerrain(pokemon, ability));
     }
     this.settleParadoxStats();
+  }
+
+  private postOwnTerrain(pokemon: PokemonInstance, ability: AbilityHandler): BattleEvent[] {
+    if (ability.terrainAutoSetter === undefined || pokemon.currentHp <= 0) {
+      return [];
+    }
+    const zone = postFieldTerrain(this.state, pokemon, ability.terrainAutoSetter);
+    return [
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: pokemon.id,
+        abilityId: ability.id,
+        targetIds: [pokemon.id],
+      },
+      {
+        type: BattleEventType.FieldTerrainPosted,
+        casterId: zone.casterId,
+        kind: zone.kind,
+        anchor: { ...zone.anchor },
+        tiles: zone.tiles.map((tile) => ({ ...tile })),
+        durationTurns: zone.remainingTurns,
+      },
+    ];
+  }
+
+  /** A talent that comes up in the middle of the battle acts as it does on entry; the auras follow. */
+  private playEntryTalent(pokemon: PokemonInstance): BattleEvent[] {
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    if (ability === undefined) {
+      return [];
+    }
+    const events =
+      ability.onBattleStart?.({
+        self: pokemon,
+        state: this.state,
+        pokemonTypesMap: this.pokemonTypesMap,
+        abilityRegistry: this.abilityRegistry ?? undefined,
+      }) ?? [];
+    if (ability.weatherAutoSetter !== undefined) {
+      const { weather, turns } = ability.weatherAutoSetter;
+      events.push(
+        ...summonWeather(this.speedContext(), { setter: pokemon, weather, baseTurns: turns }),
+      );
+    }
+    events.push(...this.postOwnTerrain(pokemon, ability));
+    return events;
   }
 
   /** Paléosynthèse and Charge Quantique wake last, once every other talent has had its say. */
@@ -5879,6 +5966,78 @@ export class BattleEngine {
       this.preMoveSnapshot = null;
     }
 
+    return { success: true, events };
+  }
+
+  /**
+   * The Mega Evolution that mon can go for, or could if something didn't stand in its way. Null for
+   * whoever holds no stone of its species, and for a Mega.
+   */
+  megaOfferOf(pokemonId: string): MegaOffer | null {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const mega = pokemon?.megaEvolution;
+    if (
+      pokemon === undefined ||
+      mega === undefined ||
+      pokemon.heldItemId !== mega.heldItemId ||
+      pokemon.definitionId === mega.definitionId ||
+      pokemon.currentHp <= 0
+    ) {
+      return null;
+    }
+    const evolved = disposableCopy(pokemon);
+    changeBattleForm(evolved, mega.definitionId);
+    return {
+      definitionId: mega.definitionId,
+      blockedBy: this.megaBlockReason(pokemon),
+      isFatal: this.isLethalLanding(evolved, pokemon.position),
+    };
+  }
+
+  private megaBlockReason(pokemon: PokemonInstance): MegaBlockReason | null {
+    if (this.state.megaEvolvedPlayerIds?.includes(pokemon.playerId) === true) {
+      return MegaBlockReason.TeamSpent;
+    }
+    if (pokemon.transformState !== undefined) {
+      return MegaBlockReason.Transformed;
+    }
+    return this.turnState.hasActed || pokemon.id !== this.state.activePokemonId
+      ? MegaBlockReason.TooLate
+      : null;
+  }
+
+  private executeMegaEvolve(pokemon: PokemonInstance): ActionResult {
+    const mega = pokemon.megaEvolution;
+    if (mega === undefined || this.megaOfferOf(pokemon.id)?.blockedBy !== null) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
+    }
+    // The step made before it can't be taken back any more.
+    this.preMoveSnapshot = null;
+    this.state.megaEvolvedPlayerIds = [
+      ...(this.state.megaEvolvedPlayerIds ?? []),
+      pokemon.playerId,
+    ];
+    // Méga-Dracaufeu X no longer flies: it takes the tile it hovered over.
+    const airborneBefore = this.airborneMonIds();
+    const events: BattleEvent[] = [];
+    this.report(
+      [
+        {
+          type: BattleEventType.MegaEvolved,
+          pokemonId: pokemon.id,
+          definitionId: mega.definitionId,
+          heldItemId: mega.heldItemId,
+        },
+        ...changeBattleForm(pokemon, mega.definitionId),
+      ],
+      events,
+    );
+    this.report(this.recomputeGasSuppression(), events);
+    this.report(this.playEntryTalent(pokemon), events);
+    this.settleStatChanges(0, events);
+    this.emitPositionLinkedChecks(events);
+    this.applyZoneGroundingOnCast(airborneBefore, events);
+    this.settleStep(events);
     return { success: true, events };
   }
 

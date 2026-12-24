@@ -131,6 +131,8 @@ export const BattleEventType = {
   HelpingHandConsumed: "helping_hand_consumed",
   TypeChanged: "type_changed",
   FormChanged: "form_changed",
+  /** Followed by the `FormChanged` that shows the Mega. */
+  MegaEvolved: "mega_evolved",
   /** Copie / Gribouille (mimic / sketch): the caster's slot move was replaced by a copied move. */
   MoveCopied: "move_copied",
   /** Copie / Gribouille / Mimique / Photocopie: the move-copy failed (no move to copy). */

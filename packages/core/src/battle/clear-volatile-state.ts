@@ -17,6 +17,7 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   lockedHeldItemIds: true,
   formId: true,
   battleForms: true,
+  megaEvolution: true,
   consumedItemId: true,
   ateBerryThisBattle: true,
   hasRevivedAlly: true,

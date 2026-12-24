@@ -153,6 +153,7 @@ function dealSingleHit(
   moveDamageAccumulator: MoveDamage,
   hitPowerOverride?: number,
   powerFactor = 1,
+  damageShare = 1,
 ): BattleEvent[] {
   const events: BattleEvent[] = [];
   const facingMod = context.facingModifierMap.get(target.id) ?? 1.0;
@@ -189,7 +190,7 @@ function dealSingleHit(
   );
 
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
-  let damage = applyPostRoll(baseDamage, damageContext.postRollMultipliers);
+  let damage = applyPostRoll(baseDamage, [...damageContext.postRollMultipliers, damageShare]);
 
   const typeEffectiveness = moveEffectiveness(
     context.state,
@@ -673,7 +674,9 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     context.abilityRegistry,
     context.itemRegistry,
   );
-  const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, luck);
+  // Amour Filial strikes a single target twice, never several.
+  const isSpread = effect.laterHitShare !== undefined && context.targets.length > 1;
+  const hitCount = isSpread ? 1 : (teamPowers?.length ?? getHitCount(effect, context.random, luck));
   const moveDamageAccumulator: MoveDamage = { total: 0, hasLanded: false, hasStruckClone: false };
   const strikes = prepareStrikes(context);
   // Laser Hasard: one draw for the whole move.
@@ -754,6 +757,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         moveDamageAccumulator,
         hitPower,
         powerFactor,
+        hit === 0 ? 1 : effect.laterHitShare,
       );
       events.push(...hitEvents);
       hpLost += moveDamageAccumulator.total - totalBefore;

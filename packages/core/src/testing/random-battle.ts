@@ -3,6 +3,7 @@ import {
   BATTLE_FORMS,
   loadAllPokemonTypes,
   loadData,
+  MEGA_STONES,
   typeChart,
 } from "@pokemon-tactic/data";
 import { HARD_PROFILE } from "../ai/ai-profiles";
@@ -40,6 +41,9 @@ export const FORM_MOVES: readonly string[] = [
   "transform",
   "skill-swap",
 ];
+
+/** A Mega Stone means something in the hands of its own species only: drawn at random, it is a blank. */
+const ORDINARY_ITEMS = Object.values(HeldItemId).filter((itemId) => !MEGA_STONES.has(itemId));
 
 const data = loadData();
 const pokemonTypes = loadAllPokemonTypes();
@@ -86,7 +90,7 @@ export function buildRandomBattle(
       ...(definitionId in BATTLE_FORMS
         ? battleFormTraits(definitionId, formTalent(definitionId))
         : { definitionId, abilityId }),
-      heldItemId: pick(Object.values(HeldItemId)),
+      heldItemId: pick(ORDINARY_ITEMS),
       gender: pick(Object.values(PokemonGender)),
       position: { x: 1 + (index % 3) * 2, y: index < 3 ? 2 : 4 },
       currentHp: maxHp,

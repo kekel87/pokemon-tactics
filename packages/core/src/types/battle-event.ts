@@ -6,6 +6,7 @@ import type { EntryHazardKind } from "../enums/entry-hazard-kind";
 import type { FieldGlobalKind } from "../enums/field-global-kind";
 import type { FieldTerrain } from "../enums/field-terrain";
 import type { ForfeitReason } from "../enums/forfeit-reason";
+import type { HeldItemId } from "../enums/held-item-id";
 import type { HitAndRunRetreatFallbackReason } from "../enums/hit-and-run-retreat-fallback-reason";
 import type { MoveFailedReason } from "../enums/move-failed-reason";
 import type { PokemonType } from "../enums/pokemon-type";
@@ -619,6 +620,13 @@ export type BattleEvent =
       hp?: { current: number; max: number };
       /** The starting form given back by a K.O.: nothing to announce. */
       isAfterKo?: true;
+    }
+  | {
+      type: typeof BattleEventType.MegaEvolved;
+      pokemonId: string;
+      /** The Mega it becomes. */
+      definitionId: string;
+      heldItemId: HeldItemId;
     }
   | {
       type: typeof BattleEventType.TypeChanged;

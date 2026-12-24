@@ -24,6 +24,8 @@ export type * from "./hp-loss";
 export type * from "./localized-text";
 export type * from "./map-definition";
 export type * from "./map-format";
+export type * from "./mega-evolution";
+export type * from "./mega-offer";
 export type * from "./move-definition";
 export type * from "./move-flags";
 export type * from "./move-preview";

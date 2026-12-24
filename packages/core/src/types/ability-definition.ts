@@ -337,6 +337,8 @@ export interface AbilityHandler {
   attackCtHalveChance?: number;
   /** The holder's contact moves go through Abri and Détection (Poing Invisible). Read by `resolveEffectiveMove`. */
   contactBypassesProtect?: boolean;
+  /** Share of the damage a second strike deals after the holder's single-target attacks (Amour Filial). Read by `resolveEffectiveMove`. */
+  secondStrikeShare?: number;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */
   adoptsMoveType?: boolean;
   /** Poison heals 1/8 max HP per tick instead of hurting (Soin Poison). Read by the status tick. */

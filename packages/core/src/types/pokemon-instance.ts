@@ -11,6 +11,7 @@ import type { Arrival } from "./arrival";
 import type { BaseStats } from "./base-stats";
 import type { BattleForm } from "./battle-form";
 import type { DerivedStats } from "./derived-stats";
+import type { MegaEvolution } from "./mega-evolution";
 import type { Position } from "./position";
 import type { SemiInvulnerableState } from "./semi-invulnerable-state";
 import type { StatSpread } from "./stat-spread";
@@ -85,6 +86,8 @@ export interface PokemonInstance {
    * (`changeBattleForm`) makes `definitionId`, the stats and the weight those of another entry.
    */
   battleForms?: readonly BattleForm[];
+  /** The one of its `battleForms` its own Mega Stone gives it. Absent for whoever holds no stone of its species. */
+  megaEvolution?: MegaEvolution;
   /**
    * Last item this mon consumed by its own effect (berry eaten, gem spent, White Herb…). Set by
    * `consumeHeldItem`; restored by Recyclage (recycle). NOT set when an item is knocked off, stolen,

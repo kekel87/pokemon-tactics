@@ -27,6 +27,11 @@ export function applyRevealsFromEvents(state: BattleState, events: readonly Batt
         revealItem(state, event.pokemonId);
         break;
 
+      case BattleEventType.MegaEvolved:
+        revealItem(state, event.pokemonId);
+        revealAbility(state, event.pokemonId);
+        break;
+
       case BattleEventType.BerryEaten:
         revealItem(state, event.eaterId);
         break;

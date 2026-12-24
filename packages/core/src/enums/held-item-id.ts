@@ -233,6 +233,10 @@ export const HeldItemId = {
   PowerLens: "power-lens",
   PowerBand: "power-band",
   PowerAnklet: "power-anklet",
+  Mawilite: "mawilite",
+  CharizarditeX: "charizardite-x",
+  CharizarditeY: "charizardite-y",
+  Kangaskhanite: "kangaskhanite",
 } as const;
 
 export type HeldItemId = (typeof HeldItemId)[keyof typeof HeldItemId];
