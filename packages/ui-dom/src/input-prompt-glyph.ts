@@ -1,6 +1,6 @@
 import type { BattleInstruction } from "@pokemon-tactic/view-core";
 import type { UiDomConfig } from "./config.js";
-import { el } from "./dom-helpers.js";
+import { cssUrl, el } from "./dom-helpers.js";
 
 /**
  * Input-prompt glyph (chantier « aide visuelle des gestes attendus », ouvert en fin du Lot 1 du
@@ -43,8 +43,8 @@ export function createInputPromptGlyph(config: UiDomConfig): InputPromptGlyph {
   // 2026-08-24: one tap glyph everywhere) while the key and pad prompts stay on input-prompts. The
   // CSS picks one — hence two distinct names rather than one inline URL, which would beat every
   // stylesheet rule.
-  element.style.setProperty("--bc-prompt-sheet", `url("${config.getInputPromptSheetUrl()}")`);
-  element.style.setProperty("--bc-cursor-sheet", `url("${config.getCursorSheetUrl()}")`);
+  element.style.setProperty("--bc-prompt-sheet", cssUrl(config.getInputPromptSheetUrl()));
+  element.style.setProperty("--bc-cursor-sheet", cssUrl(config.getCursorSheetUrl()));
   element.dataset.glyph = InputPromptKind.Act;
   // The drawing lives in a child: a `mask` clips its own element's pseudo-elements too, so the
   // "×2" suffix of the two-tap prompt has to sit outside the masked box.

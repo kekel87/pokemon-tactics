@@ -23,7 +23,7 @@ import type { ChromeInsetProbe } from "./chrome-insets.js";
 import type { UiDomConfig } from "./config.js";
 import { createConnectionNotice } from "./connection-notice.js";
 import { createControlLegend } from "./control-legend.js";
-import { el } from "./dom-helpers.js";
+import { cssUrl, el } from "./dom-helpers.js";
 import { createInfoPanel } from "./info-panel.js";
 import { createInfoTooltip, describedWithin } from "./info-tooltip.js";
 import { createInputPromptGlyph, INSTRUCTION_GLYPH } from "./input-prompt-glyph.js";
@@ -468,7 +468,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     const node = button(config.translate("action.cancel"), onClick);
     const glyph = el("span", "bc-btn-key");
     glyph.setAttribute("aria-hidden", "true");
-    glyph.style.setProperty("--bc-glyph-sheet", `url("${config.getInputPromptSheetUrl()}")`);
+    glyph.style.setProperty("--bc-glyph-sheet", cssUrl(config.getInputPromptSheetUrl()));
     node.prepend(glyph);
     return node;
   }
