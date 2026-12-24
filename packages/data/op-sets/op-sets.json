@@ -2701,7 +2701,7 @@
       "statSpread": { "attack": 31, "spDefense": 0, "speed": 4 },
       "gender": null,
       "source": "custom",
-      "notes": "Plan 148 — Cœur EdgeQuake (Séisme + Éboulement + Poursuite Malsaine) identique au set Bandeau Choix, viable sans l'OHKO. Empal'Korne répond aux Vol/Lévitation immunisés au Séisme. Ceinture Force garantit une action pour tenter le pari 30 %."
+      "notes": "Plan 148 — Cœur EdgeQuake (Séisme + Éboulement + Poursuite Malsaine) identique à l'autre set, viable sans l'OHKO. Empal'Korne répond aux Vol/Lévitation immunisés au Séisme. Ceinture Force garantit une action pour tenter le pari 30 %."
     },
     {
       "id": "arbok-gastro-acid-disruptor",
@@ -3879,7 +3879,7 @@
       "gender": null,
       "source": "smogon",
       "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen8.json",
-      "notes": "Quatre types à distance. Lentilscope donne plus de coups critiques, Sniper les rend dévastateurs. Elle remplace l'Orbe Vie."
+      "notes": "Quatre types à distance. Lentilscope donne plus de coups critiques, Sniper les rend dévastateurs. Lentilscope à la place de l'Orbe Vie."
     },
     {
       "id": "delibird-hustle-lead",
