@@ -1,5 +1,5 @@
 import { ADVENTURE_ITEMS, AdventureItemEffectKind, AdventureItemId } from "@pokemon-tactic/core";
-import { KANTO_ENCOUNTERS, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
+import { LEVEL_EVOLUTIONS, loadData, type WildEncounterSlot } from "@pokemon-tactic/data";
 import {
   ADVENTURE_TEAM_SIZE,
   type AdventureSave,
@@ -136,11 +136,12 @@ export function nextPurchase(
 
 /** Le lieu d'entraînement : les sauvages les plus forts sans dépasser l'équipe, puis le plus proche. */
 export function trainingNode(
+  encounters: Readonly<Record<string, readonly WildEncounterSlot[]>>,
   candidates: readonly { readonly node: string; readonly distance: number }[],
   level: number,
 ): string | null {
   const rated = candidates.flatMap(({ node, distance }) => {
-    const table = KANTO_ENCOUNTERS[node] ?? [];
+    const table = encounters[node] ?? [];
     const weight = table.reduce((sum, slot) => sum + slot.weight, 0);
     if (weight === 0) {
       return [];

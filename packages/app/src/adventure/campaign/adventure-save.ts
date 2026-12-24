@@ -9,7 +9,7 @@ import {
   Nature,
   trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
-import { adventureSpecies, loadData } from "@pokemon-tactic/data";
+import { type AdventureRegionId, adventureSpecies, loadData } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
 
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
@@ -35,6 +35,8 @@ export interface PendingMove {
 export interface AdventureSave {
   version: number;
   playerName: string;
+  /** Région en cours (plan 322) ; absente d'une partie d'avant les régions, qui est à Kanto. */
+  region?: AdventureRegionId;
   team: OwnedPokemon[];
   box: OwnedPokemon[];
   bag: Partial<Record<AdventureItemId, number>>;

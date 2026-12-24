@@ -27,7 +27,6 @@ import {
   type AdventureTrainer,
   adventureSpecies,
   itemEvolutionOf,
-  KANTO_TRAINERS,
   LEVEL_EVOLUTIONS,
   loadData,
   TRAINER_CHARACTERS,
@@ -38,8 +37,8 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
+import { badgeOfLeader, findTrainer } from "../story/regions";
 import {
-  BADGE_OF_LEADER,
   Flag,
   pendingRival,
   rematchLevel,
@@ -154,7 +153,7 @@ function spriteId(sprite: string): string {
 const portraitId = (portrait: string): string => `${TRAINER_PORTRAIT_PREFIX}${portrait}`;
 
 function trainerById(trainerId: string): AdventureTrainer {
-  const trainer = KANTO_TRAINERS.find((entry) => entry.id === trainerId);
+  const trainer = findTrainer(trainerId);
   if (trainer === undefined) {
     throw new Error(`Unknown trainer: ${trainerId}`);
   }
@@ -553,7 +552,7 @@ function collectVictory(
       money += trainer.reward;
     }
     // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
-    const badge = BADGE_OF_LEADER[trainer.id];
+    const badge = badgeOfLeader(trainer.id);
     if (badge !== undefined && !save.badges.includes(badge)) {
       save.badges.push(badge);
     }

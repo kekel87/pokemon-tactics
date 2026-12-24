@@ -1,4 +1,4 @@
-import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
+import { KANTO_ENCOUNTERS, legendFlag } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -14,7 +14,6 @@ import {
 import { buildTestSave } from "../campaign/test-saves";
 import {
   departureEvent,
-  legendFlag,
   pendingRival,
   pendingTrainers,
   rivalFacedFlag,

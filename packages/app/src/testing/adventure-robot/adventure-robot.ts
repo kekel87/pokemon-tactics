@@ -38,6 +38,7 @@ import {
 } from "../../adventure/story/adventure-director";
 import { AfterBattle } from "../../adventure/story/after-battle";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../adventure/story/journey";
+import { regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
 import {
@@ -638,12 +639,12 @@ export class AdventureRobot {
     const candidates = [...this.openPaths(save)]
       .filter(
         ([node, path]) =>
-          hasWildPokemon(node) &&
+          hasWildPokemon(save, node) &&
           legendAt(save, node) === null &&
           path.every((step) => pendingTrainers(save, step.to).length === 0),
       )
       .map(([node, path]) => ({ node, distance: path.length }));
-    const node = trainingNode(candidates, teamLevel(save.team));
+    const node = trainingNode(regionOf(save).encounters, candidates, teamLevel(save.team));
     if (node === null) {
       throw new RobotStop(`aucun lieu d'entraînement ouvert depuis ${save.position}`);
     }
@@ -666,7 +667,7 @@ export class AdventureRobot {
       !wantsRecruit(save) ||
       !hasSpareBall(save) ||
       this.recruitSearches >= MAX_RECRUIT_SEARCHES ||
-      !hasWildPokemon(save.position)
+      !hasWildPokemon(save, save.position)
     ) {
       return false;
     }

@@ -1,19 +1,16 @@
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { KANTO_REGION, legendFlag, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../campaign/adventure-save";
 import { buildTestSave } from "../campaign/test-saves";
 import {
   arrivalEvent,
-  BADGE_OF_LEADER,
   departureEvent,
   Flag,
-  GIFTS,
   giftFlag,
   giftsAt,
   gymLock,
   KeyItem,
   legendAt,
-  legendFlag,
   lockBetween,
   lockedNodes,
   nextGymOpponents,
@@ -25,8 +22,9 @@ import {
   rivalAt,
   rollWildFoes,
   STARTERS,
-  STORY_SITES,
+  siteById,
   siteLineup,
+  siteLock,
   snorlaxAt,
   starterFlag,
 } from "./storyline";
@@ -94,7 +92,7 @@ describe("storyline", () => {
   it("ends the quest marker once Mewtwo has been met", () => {
     const save = saveWith([Flag.ParcelReceived, Flag.ParcelDelivered, Flag.SafariExplored]);
     save.flags.push(Flag.SilphFreed, Flag.HallOfFame, legendFlag("mewtwo"));
-    save.badges.push(...Object.values(BADGE_OF_LEADER));
+    save.badges.push(...Object.values(KANTO_REGION.story.badgeOfLeader));
     save.keyItems.push(...Object.values(KeyItem));
     expect(nextQuestNode(save)).toBeNull();
   });
@@ -123,13 +121,15 @@ describe("storyline", () => {
 
   it("the S.S. Anne waits for the ticket, Silph Co. for the Poké Flute", () => {
     const save = saveWith();
-    const ssAnne = STORY_SITES.find((site) => site.id === "ss-anne");
-    const silph = STORY_SITES.find((site) => site.id === "silph-co");
-    expect(ssAnne?.lock?.(save)).toBe("lock.ssTicket");
-    expect(silph?.lock?.(save)).toBe("lock.silph");
+    const lockOf = (siteId: string) => {
+      const site = siteById(siteId);
+      return site === undefined ? undefined : siteLock(save, site);
+    };
+    expect(lockOf("ss-anne")).toBe("lock.ssTicket");
+    expect(lockOf("silph-co")).toBe("lock.silph");
     save.keyItems.push(KeyItem.SsTicket, KeyItem.PokeFlute);
-    expect(ssAnne?.lock?.(save)).toBeNull();
-    expect(silph?.lock?.(save)).toBeNull();
+    expect(lockOf("ss-anne")).toBeNull();
+    expect(lockOf("silph-co")).toBeNull();
   });
 
   it("closes gyms until their condition is met", () => {
@@ -137,7 +137,7 @@ describe("storyline", () => {
     expect(gymLock(save, "vermilion-city")).toBe("lock.gymTree");
     expect(gymLock(save, "viridian-city")).toBe("lock.gymAway");
     save.keyItems.push(KeyItem.Cut);
-    save.badges.push("a", "b", "c", "d", "e", "f", "g");
+    save.badges.push(...Object.values(KANTO_REGION.story.badgeOfLeader).slice(0, 7));
     expect(gymLock(save, "vermilion-city")).toBeNull();
     expect(gymLock(save, "viridian-city")).toBeNull();
   });
@@ -170,7 +170,7 @@ describe("storyline", () => {
       "fighting-dojo",
       "lapras",
     ]);
-    const lapras = GIFTS.find((gift) => gift.id === "lapras");
+    const lapras = KANTO_REGION.story.gifts.find((gift) => gift.id === "lapras");
     if (lapras !== undefined) {
       save.flags.push(giftFlag(lapras));
     }

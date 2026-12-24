@@ -4,7 +4,15 @@ import {
   type WorldMapNode,
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
-import { type AdventureTrainer, getTypeName, loadData } from "@pokemon-tactic/data";
+import {
+  type AdventureTrainer,
+  type Gift,
+  getTypeName,
+  type Legend,
+  legendFlag,
+  loadData,
+  type StorySite,
+} from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { playSceneMusic } from "../../audio/music-player";
 import { getLanguage } from "../../i18n";
@@ -44,7 +52,6 @@ import {
 import { leaderLine, nameList, type StoryKey, story } from "./story-text";
 import {
   Flag,
-  type Gift,
   giftFlag,
   giftsAt,
   gymLineup,
@@ -52,9 +59,7 @@ import {
   hasKeyItem,
   hasWildPokemon,
   KeyItem,
-  type Legend,
   legendAt,
-  legendFlag,
   nextGymOpponents,
   nextSiteOpponents,
   pendingTrainers,
@@ -66,8 +71,8 @@ import {
   rollWildFoes,
   STARTERS,
   type StoryEvent,
-  type StorySite,
   siteCleared,
+  siteLock,
   siteMeetsGoal,
   siteOfTrainer,
   sitesAt,
@@ -523,7 +528,7 @@ export class AdventureDirector {
         });
       }
     }
-    for (const site of sitesAt(node.id)) {
+    for (const site of sitesAt(save, node.id)) {
       if (!siteCleared(save, site)) {
         items.push({
           label: story(site.label),
@@ -574,7 +579,7 @@ export class AdventureDirector {
           ),
       });
     }
-    if (hasWildPokemon(node.id)) {
+    if (hasWildPokemon(save, node.id)) {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
     for (const trainers of trainerGroups(save, pendingTrainers(save, node.id))) {
@@ -644,13 +649,13 @@ export class AdventureDirector {
   }
 
   /** Un lieu à étapes : le prochain combat de la file, ou la récompense si tous sont battus. */
-  private site(site: StorySite, nodeId: string): void {
+  private site(site: StorySite<StoryKey>, nodeId: string): void {
     void this.scene(() => this.siteStep(site, nodeId));
   }
 
-  private async siteStep(site: StorySite, nodeId: string): Promise<void> {
+  private async siteStep(site: StorySite<StoryKey>, nodeId: string): Promise<void> {
     const save = requireAdventure();
-    const lock = site.lock?.(save) ?? null;
+    const lock = siteLock(save, site);
     if (lock !== null) {
       await this.host.dialogue.say(narrationLine(lock));
       return;
@@ -719,7 +724,7 @@ export class AdventureDirector {
   }
 
   /** Un don : choisi parmi ses cartes s'il y en a plusieurs, rangé au PC si l'équipe est pleine. */
-  private gift(gift: Gift): void {
+  private gift(gift: Gift<StoryKey>): void {
     void this.scene(async () => {
       const first = gift.choices[0] ?? "";
       const line = narrationLine(gift.text, { pokemon: pokemonName(first) });

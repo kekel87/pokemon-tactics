@@ -1,21 +1,10 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { getPokemonName, KANTO_TRAINERS } from "@pokemon-tactic/data";
+import { getPokemonName, legendFlag, type QuestGoal } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
+import { badgeOfLeader, regionOf } from "../../adventure/story/regions";
 import { badgeName, itemName } from "../../adventure/story/story-text";
-import {
-  BADGE_OF_LEADER,
-  Flag,
-  GIFTS,
-  giftFlag,
-  isOwnRival,
-  KeyItem,
-  LEGENDS,
-  legendFlag,
-  type QuestGoal,
-  STORY_SITES,
-  siteCleared,
-} from "../../adventure/story/storyline";
+import { Flag, giftFlag, isOwnRival, KeyItem, siteCleared } from "../../adventure/story/storyline";
 
 /** Ce que coûte une étape de la trame. */
 export interface StageRecord {
@@ -76,7 +65,7 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
 export function goalLabel(goal: QuestGoal): string {
   switch (goal.kind) {
     case "badge":
-      return badgeName(BADGE_OF_LEADER[goal.leaderId] ?? goal.leaderId);
+      return badgeName(badgeOfLeader(goal.leaderId) ?? goal.leaderId);
     case "key":
       return itemName(goal.item);
     case "flag":
@@ -86,8 +75,9 @@ export function goalLabel(goal: QuestGoal): string {
 
 /** Récompenses, objets, dons, légendaires et dresseurs que la partie n'a jamais croisés. */
 export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): string[] {
+  const { trainers, story } = regionOf(save);
   const missing: string[] = [];
-  for (const [leader, badge] of Object.entries(BADGE_OF_LEADER)) {
+  for (const [leader, badge] of Object.entries(story.badgeOfLeader)) {
     if (!save.badges.includes(badge)) {
       missing.push(`${badgeName(badge)} (${leader})`);
     }
@@ -97,7 +87,7 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
       missing.push(itemName(item));
     }
   }
-  for (const site of STORY_SITES) {
+  for (const site of story.sites) {
     if (!siteCleared(save, site)) {
       missing.push(`récompense de « ${site.id} »`);
     }
@@ -107,17 +97,17 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
       missing.push(`${itemName(item)}, ni vendu ni donné`);
     }
   }
-  for (const gift of GIFTS) {
+  for (const gift of story.gifts) {
     if (!hasFlag(save, giftFlag(gift))) {
       missing.push(`don « ${gift.id} » (${gift.nodeId})`);
     }
   }
-  for (const { species } of LEGENDS) {
+  for (const { species } of story.legends) {
     if (!hasFlag(save, legendFlag(species))) {
       missing.push(`rencontre de ${getPokemonName(species, "fr")}`);
     }
   }
-  const standing = KANTO_TRAINERS.filter(
+  const standing = trainers.filter(
     (trainer) =>
       !save.defeatedTrainers.includes(trainer.id) &&
       ((trainer.kind !== "rival" && trainer.kind !== "champion") || isOwnRival(save, trainer)),
