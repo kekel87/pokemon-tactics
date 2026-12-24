@@ -762,6 +762,7 @@ const en: Translations = {
   "combatPreview.accuracy.guaranteed": "100%",
   "combatPreview.damageUnit": "HP",
   "combatPreview.damageUnitPercent": "%",
+  "combatPreview.restores": "+{amount} HP",
   "combatPreview.userLoss": "User: −{amount} HP",
   "combatPreview.userLoss.ko": "User: −{amount} HP, K.O.",
   "combatPreview.userLoss.possibleKo": "User: −{amount} HP, possible K.O.",

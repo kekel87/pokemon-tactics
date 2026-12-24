@@ -765,6 +765,7 @@ const es: Translations = {
   "combatPreview.accuracy.guaranteed": "100 %",
   "combatPreview.damageUnit": "PS",
   "combatPreview.damageUnitPercent": "%",
+  "combatPreview.restores": "+{amount} PS",
   "combatPreview.userLoss": "Usuario: −{amount} PS",
   "combatPreview.userLoss.ko": "Usuario: −{amount} PS, K.O.",
   "combatPreview.userLoss.possibleKo": "Usuario: −{amount} PS, K.O. posible",

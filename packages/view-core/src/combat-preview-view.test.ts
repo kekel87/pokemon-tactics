@@ -6,6 +6,7 @@ import {
   PlayerId,
   type PokemonInstance,
   PokemonType,
+  type Position,
   StatName,
 } from "@pokemon-tactic/core";
 import { buildItemTestEngine, MockPokemon } from "@pokemon-tactic/core/testing";
@@ -84,6 +85,7 @@ function build(
   focusIndex = 0,
   moveId = TACKLE,
   context: PresentationContext = testContext,
+  targetPosition?: Position,
 ) {
   const move = scene.engine.getEffectiveMove("attacker", moveId);
   if (!move) {
@@ -98,6 +100,7 @@ function build(
     move,
     targetIds,
     focusIndex,
+    targetPosition,
   );
 }
 
@@ -436,6 +439,18 @@ describe("Tout ou Rien", () => {
         ?.verdictLabel;
     expect(verdict(testContext)).toContain("combatPreview.guard.focusSash");
     expect(verdict(foggedContext)).toBe("");
+  });
+
+  it("tells the HP a fallen ally comes back with", () => {
+    const scene = scenario({}, true);
+    Object.assign(pokemonOf(scene, "ally"), { currentHp: 0, maxHp: 100 });
+    const view = build(scene, ["ally"], 0, "revival-blessing", testContext, { x: 2, y: 3 });
+
+    expect(view?.target).toMatchObject({ hpCurrent: 0, hpMax: 100 });
+    expect(view?.target.preview).toMatchObject({
+      remainingLabel: "combatPreview.remaining(50)",
+      verdictLabel: "combatPreview.restores(50)",
+    });
   });
 
   describe("what the move costs its user", () => {
