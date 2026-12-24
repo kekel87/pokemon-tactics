@@ -1,6 +1,6 @@
 # Plan 319 : un effet propre à quatre attaques
 
-Statut : en cours (2026-12-24). Branche `effets-attaques`, à part, jetable.
+Statut : codé, à montrer (2026-12-24). Branche `effets-attaques`, à part, jetable.
 **Choisi par Calcifer dans le mandat du 23/12, pas validé par Michaël.** Quatre exemples à regarder avant d'en faire d'autres.
 
 ## Ce que tu verras à l'écran
@@ -40,7 +40,7 @@ Particules de PMD Origins (PMDCollab/RawAsset, decision-1138 et 1146), choisies 
 - Attaque dont le type a changé (Électrisation) : effet de famille, un jet de flammes électrique mentirait.
 - Pas de tremblement de l'écran : Michaël a retiré la secousse et le flash du lot 1 (decision-1139). Le Séisme se lit au sol.
 - Fatal-Foudre a été jugé moche (decision-1282) avec sa boule lancée en cloche ; il n'est pas touché ici.
-- Durée d'une attaque, son activé : rien de plus, le combat attendait déjà la fin du bruit (2 s pour Tonnerre, Surf et Séisme). Son coupé : Tonnerre +480 ms, Séisme +830 ms, les deux autres inchangées. Le coup porte plus tard : Tonnerre +234 ms, Surf +233 ms, Séisme +383 ms, Lance-Flammes pareil.
+- Durée d'une attaque, son activé : rien de plus, le combat attendait déjà la fin du bruit (2 s pour Tonnerre, Surf et Séisme). Son coupé : Séisme +720 ms (mesuré), Tonnerre +480 ms sans K.O. (calculé), les deux autres inchangées. Le coup porte plus tard : Tonnerre +234 ms, Surf +233 ms, Séisme +383 ms, Lance-Flammes pareil.
 - Aucun changement dans `packages/core`, `NETWORK_VERSION` inchangé.
 
 ## Pour l'enlever
