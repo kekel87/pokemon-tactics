@@ -57,9 +57,10 @@ test("§5.42 Cognobidon : le lanceur se tape le bidon et maximise son Attaque (j
 }) => {
   const scene = await bootSandbox(BUFF_STATUS_BELLY_DRUM);
   await scene.castFirstMove(2, 4); // Self → propre case
-  await expect(log(page, /Florizarre se tape le bidon et maximise son Attaque/)).toBeAttached({
+  await expect(log(page, /Florizarre se tape le bidon ! \(-\d+ PV\)/)).toBeAttached({
     timeout: 10_000,
   });
+  await expect(log(page, /Attaque de Florizarre augmente/)).toBeAttached();
 });
 
 // §5.42 Acupression : +2 à une stat de combat aléatoire (seedée) du lanceur → une hausse sur le lanceur.

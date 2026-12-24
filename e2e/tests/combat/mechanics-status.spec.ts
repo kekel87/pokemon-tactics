@@ -46,7 +46,7 @@ test("§5.4 stat − : Rugissement baisse l'Attaque de l'ennemi", async ({ page,
 test("§5.4 Grondement : le lanceur gagne Attaque +1 (journal)", async ({ page, bootSandbox }) => {
   const scene = await bootSandbox(GRONDEMENT);
   await scene.castFirstMove(2, 3); // self
-  await expect(log(page, /Attaque de .* augmente/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /Attaque d'Arcanin.* augmente/)).toBeAttached({ timeout: 10_000 });
 });
 
 // §5.5 — volatiles : confusion, provoc (100% précision, déterministes).

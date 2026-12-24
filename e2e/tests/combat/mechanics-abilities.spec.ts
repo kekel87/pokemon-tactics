@@ -38,7 +38,7 @@ test("§5.14 talent : Intimidation bloquée par le Talisman Sain — pas de badg
   const scene = await bootSandbox(INTIMIDATE_BLOCKED);
   await expect(log(page, /Intimidation de .* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /Talisman Sain/)).toBeAttached();
-  await expect(log(page, /Attaque de .* baisse/)).toHaveCount(0);
+  await expect(log(page, /Attaque (?:de |d').* baisse/)).toHaveCount(0);
   await intimidatedBadges(scene, page).toBe(0);
 });
 
@@ -90,7 +90,7 @@ test("§5.14 baie anti-type : Baie Pocpoc résiste au coup Eau super-efficace (j
     dummyHeldItem: "passho-berry",
   });
   await scene.castFirstMove(2, 2); // l'Onix adjacent au nord
-  await expect(log(page, /Baie Pocpoc de .* s'active/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /Baie Pocpoc d'Onix.* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /a utilisé son Baie Pocpoc/)).toBeAttached();
 });
 
@@ -174,13 +174,14 @@ test("§5.14 objet de réaction : Bulbe monte l'Atq. Spé. quand touché par un 
 });
 
 // Orbe Toxique (toxic-orb) : empoisonne gravement le porteur en fin de tour s'il n'a aucun statut
-// majeur. Le porteur Florizarre démarre sans statut → la fin de tour applique le Poison Grave et
-// journalise « Orbe Toxique de <X> s'active » + « <X> est gravement empoisonné ! » (aucun jet).
+// majeur. Le porteur Dracaufeu (un type Poison serait immunisé) démarre sans statut → la fin de tour
+// applique le Poison Grave et journalise « Orbe Toxique de <X> s'active » + « <X> est gravement
+// empoisonné ! » (aucun jet).
 test("§5.14 objet tenu : Orbe Toxique empoisonne gravement en fin de tour (journal)", async ({
   page,
   bootSandbox,
 }) => {
-  const scene = await bootSandbox({ ...DUEL, heldItem: "toxic-orb" });
+  const scene = await bootSandbox({ ...DUEL, pokemon: "charizard", heldItem: "toxic-orb" });
   await scene.endTurn();
   await expect(log(page, /Orbe Toxique de .* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /est gravement empoisonné/)).toBeAttached();
