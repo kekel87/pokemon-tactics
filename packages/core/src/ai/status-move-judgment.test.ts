@@ -172,7 +172,15 @@ const JUDGMENTS: Judgment[] = [
     moveId: "after-you",
     at: ALLY_TILE,
     worthIt: { ally: { moveIds: ["earthquake"] } },
-    pointless: { "for an ally that cannot attack": { ally: { moveIds: ["growl"] } } },
+    pointless: {
+      "for an ally that cannot attack": { ally: { moveIds: ["growl"] } },
+      "for an ally underground": {
+        ally: {
+          moveIds: ["earthquake"],
+          semiInvulnerableState: SemiInvulnerableState.Burrowing,
+        },
+      },
+    },
   },
   {
     moveId: "final-gambit",

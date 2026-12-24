@@ -32,6 +32,8 @@ const DROPPED_GUARD_COST = 0.25;
 const FULL_BEAK_WORTH = 0.06;
 /** Without its shell, a foe takes every hit to come. */
 const BROKEN_SHELL_WORTH = 0.15;
+/** Never as good as the same hit on a bare foe. */
+const SHELL_HIT_CEILING = 0.4;
 /** Dégobage: what the spit takes from the one who hits. */
 const SPIT_SHARE = 1 / 4;
 
@@ -137,7 +139,8 @@ export function foeFormWorth(
       [bare],
       () => engine.estimateDamage(user.id, move.id, target.id)?.likely ?? 0,
     );
-    return BROKEN_SHELL_WORTH * Math.max(0, 1 - spent / target.maxHp);
+    const share = Math.min(1, spent / target.maxHp);
+    return Math.min(BROKEN_SHELL_WORTH * (1 - share), share * SHELL_HIT_CEILING);
   }
   if (target.battleForms === undefined) {
     return 0;
