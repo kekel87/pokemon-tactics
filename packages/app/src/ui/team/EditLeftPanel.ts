@@ -20,6 +20,7 @@ import {
   type PlayablePokemon,
 } from "../../team/team-builder-data";
 import { createMovesList } from "../dom/MovesList";
+import { registerMenuInput } from "../dom/screens/elements";
 import { openItemPickerModal } from "./ItemPickerModal";
 import { appendNatureLabel, openNaturePickerModal } from "./NaturePickerModal";
 
@@ -108,6 +109,7 @@ export class EditLeftPanel {
   readonly element: HTMLDivElement;
   private documentClickHandler: ((event: MouseEvent) => void) | null = null;
   private openDropdown: HTMLDivElement | null = null;
+  private unregisterDropdownInput: (() => void) | null = null;
 
   constructor(private readonly callbacks: EditLeftPanelCallbacks) {
     this.element = document.createElement("div");
@@ -118,11 +120,28 @@ export class EditLeftPanel {
       document.removeEventListener("click", this.documentClickHandler);
       this.documentClickHandler = null;
     }
-    this.openDropdown = null;
+    this.closeDropdown();
+  }
+
+  /** The nth move row, for the editor to put the focus on. */
+  moveRow(index: number): HTMLElement | null {
+    return (
+      this.element.querySelectorAll<HTMLElement>('[data-testid="pokemon-edit-move-row"]')[index] ??
+      null
+    );
+  }
+
+  private closeDropdown(): void {
+    if (this.openDropdown !== null) {
+      delete this.openDropdown.dataset.state;
+      this.openDropdown = null;
+    }
+    this.unregisterDropdownInput?.();
+    this.unregisterDropdownInput = null;
   }
 
   render(slot: TeamSlot): void {
-    this.openDropdown = null;
+    this.closeDropdown();
     this.element.innerHTML = "";
     const pokemon = getPlayablePokemonById(slot.pokemonId);
     if (pokemon === null) {
@@ -190,6 +209,7 @@ export class EditLeftPanel {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tb-gender-toggle";
+    button.dataset.testid = "pokemon-edit-gender";
 
     const current = slot.gender ?? (femaleOnly ? PokemonGender.Female : PokemonGender.Male);
     const isFemale = current === PokemonGender.Female;
@@ -214,6 +234,7 @@ export class EditLeftPanel {
     const button = document.createElement("button");
     button.className = "tb-btn";
     button.type = "button";
+    button.dataset.testid = "pokemon-edit-build";
     button.textContent = t("teamBuilder.setOp");
     const sets = getOpSetsByPokemonId(pokemonId);
     if (sets.length === 0) {
@@ -229,6 +250,7 @@ export class EditLeftPanel {
       const row = document.createElement("button");
       row.type = "button";
       row.className = "tb-set-op-row";
+      row.dataset.testid = "pokemon-edit-build-row";
       const nameEl = document.createElement("div");
       nameEl.className = "name";
       nameEl.textContent = set.name;
@@ -238,34 +260,31 @@ export class EditLeftPanel {
       roleEl.textContent = set.role;
       row.appendChild(roleEl);
       row.addEventListener("click", () => {
+        // La ligne disparaît avec le menu : le focus passe au bouton, que le re-rendu sait retrouver.
+        this.closeDropdown();
+        button.focus();
         this.callbacks.onSetOpApply(set.id);
-        delete dropdown.dataset.state;
       });
       dropdown.appendChild(row);
     }
 
     button.addEventListener("click", (event) => {
       event.stopPropagation();
-      const willOpen = dropdown.dataset.state !== "open";
-      if (this.openDropdown !== null && this.openDropdown !== dropdown) {
-        delete this.openDropdown.dataset.state;
-      }
+      const willOpen = this.openDropdown !== dropdown;
+      this.closeDropdown();
       if (willOpen) {
         dropdown.dataset.state = "open";
         this.openDropdown = dropdown;
-      } else {
-        delete dropdown.dataset.state;
-        this.openDropdown = null;
+        this.unregisterDropdownInput = registerMenuInput(() => {
+          this.closeDropdown();
+          button.focus();
+          return true;
+        });
       }
     });
 
     if (this.documentClickHandler === null) {
-      this.documentClickHandler = (): void => {
-        if (this.openDropdown !== null) {
-          delete this.openDropdown.dataset.state;
-          this.openDropdown = null;
-        }
-      };
+      this.documentClickHandler = (): void => this.closeDropdown();
       document.addEventListener("click", this.documentClickHandler);
     }
 
@@ -303,6 +322,7 @@ export class EditLeftPanel {
       }
       const input = document.createElement("input");
       input.type = "radio";
+      input.dataset.testid = "pokemon-edit-ability";
       input.name = `ability-${pokemon.id}`;
       input.value = abilityId;
       input.checked = battleAbility === abilityId;

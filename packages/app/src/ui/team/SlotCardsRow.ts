@@ -56,6 +56,10 @@ export class SlotCardsRow {
     }
   }
 
+  focusCard(index: number): void {
+    this.slots[index]?.card.focus();
+  }
+
   render(
     slots: ReadonlyArray<TeamSlot | undefined>,
     activeIndex: number,

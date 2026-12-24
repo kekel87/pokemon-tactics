@@ -2,6 +2,7 @@
 // divergé (revue de code 2026-08-26), la restauration reposant le focus sur un champ de recherche que
 // la navigation manette saute par ailleurs.
 import { focusableWithin } from "../../input/focus-navigation";
+import { getInputSystem } from "../../input/input-system";
 
 /**
  * Garder le focus DOM au travers d'un re-rendu (plan 188, retours humains 2026-08-25 et 2026-08-26).
@@ -66,7 +67,8 @@ function restore(host: HTMLElement, address: FocusAddress): void {
   // Dans une famille, se rabattre sur le dernier est sûr et utile : activer le dernier chip d'une
   // rangée qui raccourcit garde le focus sur un chip, au lieu de le renvoyer au `<body>`.
   const target = candidates[address.ordinal] ?? candidates.at(-1);
-  target?.focus();
+  // À la souris et au doigt, la page ne bouge pas sous le pointeur pour un focus que rien ne dessine.
+  target?.focus({ preventScroll: getInputSystem()?.tracker.isFocusDriven() === false });
 }
 
 /**

@@ -172,7 +172,8 @@ export class Modal {
     // et seulement s'il est encore là — refermer une modale peut avoir démonté l'écran qui la
     // portait, auquel cas il n'y a plus rien à viser (même garde que `combat-menu.ts`).
     if (this.previousFocus?.isConnected === true) {
-      this.previousFocus.focus();
+      // Sans défilement, comme la fermeture native : la page n'a pas bougé derrière la modale.
+      this.previousFocus.focus({ preventScroll: true });
     }
     this.onClose?.();
   }
