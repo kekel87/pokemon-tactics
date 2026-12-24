@@ -4,6 +4,7 @@ import { expect, test } from "../../fixtures";
 
 test("§6.2 Aventure Carmin : le menu du lieu, Arène (arbre, sans combat) et Océane (combat)", async ({
   adventureMap,
+  placement,
 }) => {
   await adventureMap.openSave("carmin");
   await adventureMap.openPlaceMenu();
@@ -21,11 +22,13 @@ test("§6.2 Aventure Carmin : le menu du lieu, Arène (arbre, sans combat) et Oc
   await adventureMap.openPlaceMenu();
   await adventureMap.placeEntry("Monter à bord de l'Océane").click();
   await expect(adventureMap.dialogue).toContainText("veut se battre");
-  // Entrée tant que la boîte est ouverte, jusqu'à l'écran de combat.
+  // Entrée tant que la boîte est ouverte, jusqu'au placement ; « Auto » lance le combat.
   await expect(async () => {
     await adventureMap.pressEnter();
-    await expect(adventureMap.combatTimeline.first()).toBeAttached({ timeout: 500 });
+    await expect(placement.auto).toBeVisible({ timeout: 500 });
   }).toPass({ timeout: 20_000 });
+  await placement.auto.click();
+  await expect(adventureMap.combatTimeline.first()).toBeAttached();
 });
 
 test("§6.2 Aventure Céladopole : la Boutique propose pierre, Fil de Liaison et Hyper Ball", async ({

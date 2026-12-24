@@ -99,6 +99,8 @@ const es: Translations = {
   "move.ctCost.label": "CT",
   "placement.instruction": "Jugador {player} — Coloca un Pokémon",
   "placement.counter": "Colocados: {placed}/{max}",
+  "placement.adventure.instruction": "Coloca a tus Pokémon",
+  "placement.auto": "Auto",
   "placement.waiting.title": "Esperando a los demás jugadores",
   "placement.waiting.placing": "está colocando sus Pokémon",
   "placement.waiting.ready": "Listo",

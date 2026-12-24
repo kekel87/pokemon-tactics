@@ -101,6 +101,33 @@ export function rivalAt(save: AdventureSave, nodeId: string): AdventureTrainer |
   return rivals.find((trainer) => !defeated(save, trainer.id)) ?? rivals.at(-1) ?? null;
 }
 
+/** Un résultat de combat vient d'être rendu contre le rival de ce nœud : il laisse repartir Red. */
+export function rivalFacedFlag(nodeId: string): string {
+  return `rival-faced:${nodeId}`;
+}
+
+/** Le rival qui attend Red à ce nœud (Azuria, Route 22), avec sa réplique ; `null` s'il n'y est pas. */
+export function pendingRival(
+  save: AdventureSave,
+  nodeId: string,
+): Extract<StoryEvent, { kind: "rival" }> | null {
+  const rival = rivalAt(save, nodeId);
+  if (rival === null || defeated(save, rival.id)) {
+    return null;
+  }
+  if (nodeId === "cerulean-city") {
+    return { kind: "rival", trainer: rival, text: "rival.cerulean" };
+  }
+  if (nodeId !== "route-22-1" || !hasFlag(save, Flag.ParcelDelivered)) {
+    return null;
+  }
+  const late = isLateRouteRival(rival);
+  if (late && save.badges.length < BADGE_COUNT_FOR_LEAGUE) {
+    return null;
+  }
+  return { kind: "rival", trainer: rival, text: late ? "rival.route22Late" : "rival.route22" };
+}
+
 /** Le second combat de la Route 22, juste avant la Ligue. */
 function isLateRouteRival(trainer: AdventureTrainer): boolean {
   return trainer.id.startsWith("rival-route-22-late");
@@ -649,14 +676,21 @@ export function lockedNodes(
 }
 
 /**
- * Ce qui retient Red au départ de `from` vers `to` : un dresseur encore debout sur l'étape (le second
- * d'une étape ne se contourne pas), sinon un verrou de la trame.
+ * Ce qui retient Red au départ de `from` vers `to` : le rival dont il a quitté le combat dès le
+ * placement (plan 308), un dresseur encore debout sur l'étape (le second d'une étape ne se contourne
+ * pas), sinon un verrou de la trame.
  */
 export function departureEvent(save: AdventureSave, from: string, to: string): StoryEvent | null {
   // Une équipe toute K.O. passe : elle doit pouvoir rejoindre un Centre.
-  const trainer = pendingTrainers(save, from)[0];
-  if (trainer !== undefined && save.team.some((pokemon) => pokemon.currentHp > 0)) {
-    return { kind: "trainer", trainer };
+  if (save.team.some((pokemon) => pokemon.currentHp > 0)) {
+    const rival = hasFlag(save, rivalFacedFlag(from)) ? null : pendingRival(save, from);
+    if (rival !== null) {
+      return rival;
+    }
+    const trainer = pendingTrainers(save, from)[0];
+    if (trainer !== undefined) {
+      return { kind: "trainer", trainer };
+    }
   }
   const lock = lockBetween(save, from, to);
   return lock === null ? null : { kind: "lock", text: lock };
@@ -681,22 +715,9 @@ export function arrivalEvent(
   next: string | null,
   random: () => number = Math.random,
 ): StoryEvent | null {
-  if (nodeId === "route-22-1" && hasFlag(save, Flag.ParcelDelivered)) {
-    const rival = rivalAt(save, nodeId);
-    const late = rival !== null && isLateRouteRival(rival);
-    if (
-      rival !== null &&
-      !defeated(save, rival.id) &&
-      (!late || save.badges.length >= BADGE_COUNT_FOR_LEAGUE)
-    ) {
-      return { kind: "rival", trainer: rival, text: late ? "rival.route22Late" : "rival.route22" };
-    }
-  }
-  if (nodeId === "cerulean-city") {
-    const rival = rivalAt(save, nodeId);
-    if (rival !== null && !defeated(save, rival.id)) {
-      return { kind: "rival", trainer: rival, text: "rival.cerulean" };
-    }
+  const rival = pendingRival(save, nodeId);
+  if (rival !== null) {
+    return rival;
   }
   const trainer = pendingTrainers(save, nodeId)[0];
   if (trainer !== undefined) {
