@@ -576,6 +576,7 @@ export class SandboxPanel {
       text: this.itemName(initialHeldItem),
       onClick: () => {
         openItemPickerModal({
+          pokemonId: state.pokemonId,
           onSelect: (item) => {
             const id = item?.id ?? "";
             const previousFormId = this.battleFormId(state);
