@@ -1162,6 +1162,8 @@ const fr: Translations = {
   "teamBuilder.slotCount": "{count}/6 Pokémon",
   "teamBuilder.duplicateSpecies":
     "{first} et {second} portent le même numéro de Pokédex : une seule place par espèce dans une équipe, formes comprises.",
+  "teamBuilder.lostMove": "Cette espèce n'apprend plus cette capacité",
+  "teamBuilder.lostMoves": "{pokemon} n'apprend plus : {moves}.",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Tout vider",
   "teamBuilder.clearAllConfirmTitle": "Vider l'équipe",
