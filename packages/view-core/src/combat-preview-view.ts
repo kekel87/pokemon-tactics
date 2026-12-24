@@ -357,24 +357,35 @@ export function buildCombatPreviewView(
     itemKnown,
   );
 
+  const raised =
+    targetPosition === undefined
+      ? null
+      : engine.previewRaisedMon(attackerId, moveId, targetPosition);
+  const raisedHp = raised?.pokemon.id === target.id ? raised.hp : null;
+
   // Predicted HP left, expressed as the share of max HP — the worst case first, mirroring how the
   // damage range reads. A lethal hit collapses to a flat 0 %.
-  const remainingLabel = preview.isFatalGambit
-    ? context.translate("combatPreview.remaining", { percent: "0" })
-    : preview.isOhko
-      ? shownImmunity === null
+  const remainingLabel =
+    raisedHp === null
+      ? preview.isFatalGambit
         ? context.translate("combatPreview.remaining", { percent: "0" })
-        : ""
-      : hasDamage
-        ? damage.max >= target.currentHp
-          ? context.translate("combatPreview.remaining", { percent: "0" })
-          : context.translate("combatPreview.remaining", {
-              percent: `${hpPercent(target.currentHp - damage.max, target.maxHp)}–${hpPercent(
-                target.currentHp - damage.min,
-                target.maxHp,
-              )}`,
-            })
-        : "";
+        : preview.isOhko
+          ? shownImmunity === null
+            ? context.translate("combatPreview.remaining", { percent: "0" })
+            : ""
+          : hasDamage
+            ? damage.max >= target.currentHp
+              ? context.translate("combatPreview.remaining", { percent: "0" })
+              : context.translate("combatPreview.remaining", {
+                  percent: `${hpPercent(target.currentHp - damage.max, target.maxHp)}–${hpPercent(
+                    target.currentHp - damage.min,
+                    target.maxHp,
+                  )}`,
+                })
+            : ""
+      : context.translate("combatPreview.remaining", {
+          percent: `${hpPercent(raisedHp, target.maxHp)}`,
+        });
 
   return {
     attack: {
@@ -435,7 +446,10 @@ export function buildCombatPreviewView(
         damage: hasDamage ? { min: damage.min, max: damage.max } : null,
         remainingLabel,
         outcome,
-        verdictLabel,
+        verdictLabel:
+          raisedHp !== null && !fogged
+            ? context.translate("combatPreview.restores", { amount: raisedHp - target.currentHp })
+            : verdictLabel,
         focusIndex,
         totalTargets: targetIds.length,
       },
