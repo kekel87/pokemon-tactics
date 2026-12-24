@@ -60,6 +60,9 @@ const dying: Mon = { currentHp: 5 };
 const awayFromHome: Mon = { spawnPosition: { x: 5, y: 5 } };
 const boosted = stages({ [StatName.Attack]: 4 });
 const lowered = stages({ [StatName.Attack]: -4 });
+const shielded: Mon = {
+  activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 },
+};
 
 const JUDGMENTS: Judgment[] = [
   {
@@ -472,6 +475,23 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { foe: attacker },
     pointless: { "with Defense at its peak": { caster: stages({ [StatName.Defense]: 6 }) } },
   },
+  {
+    moveId: "decorate",
+    at: ALLY_TILE,
+    worthIt: { ally: {} },
+    pointless: {
+      "on an ally at its peak": {
+        ally: stages({ [StatName.Attack]: 6, [StatName.SpAttack]: 6 }),
+      },
+      "on an ally with Contraire": { ally: { abilityId: "contrary" } },
+    },
+  },
+  {
+    moveId: "jungle-healing",
+    at: CASTER_TILE,
+    worthIt: { ally: { currentHp: 100 } },
+    pointless: { "with everybody in good health": { ally: {} } },
+  },
 ];
 
 const LOST_TURNS: Judgment[] = [
@@ -720,6 +740,50 @@ const LOST_TURNS: Judgment[] = [
         foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
       },
     },
+  },
+  {
+    moveId: "anchor-shot",
+    worthIt: {},
+    pointless: {
+      "on a foe underground": {
+        foe: { semiInvulnerableState: SemiInvulnerableState.Burrowing },
+      },
+    },
+  },
+  {
+    moveId: "double-iron-bash",
+    worthIt: {},
+    pointless: { "behind Abri": { foe: shielded } },
+  },
+  {
+    moveId: "spirit-shackle",
+    worthIt: {},
+    pointless: { "on a Normal type": { foe: { typeOverride: [PokemonType.Normal] } } },
+  },
+  {
+    moveId: "dire-claw",
+    worthIt: {},
+    pointless: { "on a Steel type": { foe: { typeOverride: [PokemonType.Steel] } } },
+  },
+  {
+    moveId: "stone-axe",
+    worthIt: {},
+    pointless: { "behind Abri": { foe: shielded } },
+  },
+  {
+    moveId: "overdrive",
+    worthIt: {},
+    pointless: { "against Anti-Bruit": { foe: { abilityId: "soundproof" } } },
+  },
+  {
+    moveId: "snipe-shot",
+    worthIt: {},
+    pointless: { "against Absorb'Eau": { foe: { abilityId: "water-absorb" } } },
+  },
+  {
+    moveId: "aura-wheel",
+    worthIt: { caster: { definitionId: "morpeko" } },
+    pointless: { "by anybody but Morpeko": {} },
   },
 ];
 
