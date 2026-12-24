@@ -68,6 +68,15 @@ describe("findWorldMapPath", () => {
     expect(route(findWorldMapPath(graph, "home", "bay", ON_FOOT))).toEqual(["east", "bay"]);
   });
 
+  it("walks around a passage the story keeps closed, and finds nothing when it is the only way", () => {
+    const closed = (blocked: string) => (from: string, to: string) => `${from}>${to}` !== blocked;
+    expect(route(findWorldMapPath(graph, "home", "bay", ALL, closed("home>island")))).toEqual([
+      "east",
+      "bay",
+    ]);
+    expect(findWorldMapPath(graph, "home", "north", ALL, closed("home>north"))).toBeNull();
+  });
+
   it("is null when the target is only reachable by a closed link", () => {
     expect(findWorldMapPath(graph, "home", "island", ON_FOOT)).toBeNull();
   });
