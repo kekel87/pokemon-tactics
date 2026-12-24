@@ -2,10 +2,12 @@ import {
   AURA_RADIUS,
   type BattleState,
   EntryHazardKind,
+  effectiveDisplayStat,
   FieldGlobalKind,
   PokemonGender,
   type PokemonInstance,
   type Position,
+  StatName,
   StatusType,
   type TerrainType,
   type TileState,
@@ -19,6 +21,21 @@ import {
   buildTimelineView,
   buildWeatherView,
 } from "./battle-views.js";
+
+/** The panel, with the Speed of the mon before the field and the talents weigh on it. */
+const panelOf = (
+  context: PresentationContext,
+  pokemon: PokemonInstance,
+  state: BattleState,
+  isAlly?: boolean,
+) =>
+  buildInfoPanelView(
+    context,
+    pokemon,
+    state,
+    effectiveDisplayStat(pokemon, StatName.Speed),
+    isAlly,
+  );
 
 const testContext: PresentationContext = {
   translate: (key) => key,
@@ -71,7 +88,7 @@ function makeState(pokemon: PokemonInstance[], overrides: Partial<BattleState> =
 describe("buildInfoPanelView", () => {
   it("exposes identity, hp and team from the player id", () => {
     const pokemon = makePokemon();
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]));
+    const view = panelOf(testContext, pokemon, makeState([pokemon]));
     expect(view.name.length).toBeGreaterThan(0);
     expect(view.level).toBe(50);
     expect(view.hpCurrent).toBe(30);
@@ -85,7 +102,7 @@ describe("buildInfoPanelView", () => {
     const pokemon = makePokemon({
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]));
+    const view = panelOf(testContext, pokemon, makeState([pokemon]));
     const debuffs = view.badges.filter((b) => b.variant === "debuff");
     expect(debuffs).toHaveLength(1);
   });
@@ -94,7 +111,7 @@ describe("buildInfoPanelView", () => {
     const pokemon = makePokemon({
       statStages: { attack: 1, defense: -2 },
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]));
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]));
     const buff = view.badges.find((b) => b.variant === "buff");
     const debuff = view.badges.find((b) => b.variant === "debuff");
     expect(buff?.label.endsWith("+1")).toBe(true);
@@ -105,7 +122,7 @@ describe("buildInfoPanelView", () => {
     const pokemon = makePokemon({
       volatileStatuses: [{ type: StatusType.Confused, remainingTurns: 3 }],
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]));
+    const view = panelOf(testContext, pokemon, makeState([pokemon]));
     expect(view.badges.filter((b) => b.variant === "volatile")).toHaveLength(1);
   });
 
@@ -125,14 +142,14 @@ describe("buildInfoPanelView", () => {
           },
         ],
       } as unknown as Partial<PokemonInstance>);
-      const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]));
+      const view = panelOf(testContext, pokemon, makeState([pokemon]));
       expect(view.badges.some((b) => b.label.includes("status.intimidated"))).toBe(shown);
     },
   );
 
   it("exposes public type chips for either side", () => {
     const pokemon = makePokemon();
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(view.types).toEqual([
       { id: "electric", label: "Electric", iconUrl: "assets/ui/types/electric.png" },
     ]);
@@ -140,7 +157,7 @@ describe("buildInfoPanelView", () => {
 
   it("prefers a type override over the species types", () => {
     const pokemon = makePokemon({ typeOverride: ["fire"] } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(view.types.map((t) => t.id)).toEqual(["fire"]);
   });
 
@@ -149,7 +166,7 @@ describe("buildInfoPanelView", () => {
       typeOverride: ["fire"],
       addedType: "ghost",
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(view.types.map((t) => t.id)).toEqual(["fire", "ghost"]);
   });
 
@@ -160,7 +177,7 @@ describe("buildInfoPanelView", () => {
       combatStats: { hp: 60, attack: 80, defense: 50, spAttack: 120, spDefense: 55, speed: 110 },
       statStages: { attack: 2, spAttack: -1 },
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), true);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), true);
     expect(view.isAlly).toBe(true);
     expect(view.ability).toBe("ability:static");
     expect(view.stats).toHaveLength(5);
@@ -180,7 +197,7 @@ describe("buildInfoPanelView", () => {
       nature: "modest",
       combatStats: { hp: 60, attack: 80, defense: 50, spAttack: 120, spDefense: 55, speed: 110 },
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(view.isAlly).toBe(false);
     expect(view.stats).toHaveLength(5);
     expect(view.ability).toBe("ability:static");
@@ -189,13 +206,13 @@ describe("buildInfoPanelView", () => {
 
   it("omits stats for a fogged enemy", () => {
     const pokemon = makePokemon({ abilityId: "static" } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]), false);
     expect(view.stats).toBeUndefined();
   });
 
   it("shows an enemy's exact hp and held item when the fog is off", () => {
     const pokemon = makePokemon({ heldItemId: "leftovers" } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(view.hideExactHp).toBeUndefined();
     expect(view.heldItem).toBe("leftovers");
     expect(view.itemIconUrl).toContain("leftovers");
@@ -203,7 +220,7 @@ describe("buildInfoPanelView", () => {
 
   it("hides an enemy's exact hp and held item under fog", () => {
     const pokemon = makePokemon({ heldItemId: "leftovers" } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]), false);
     expect(view.hideExactHp).toBe(true);
     expect(view.hpCurrent).toBe(30);
     expect(view.heldItem).toBe("infoPanel.unknown");
@@ -213,7 +230,7 @@ describe("buildInfoPanelView", () => {
 
   it("keeps a placeholder item slot for an enemy holding nothing", () => {
     const pokemon = makePokemon();
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]), false);
     expect(view.heldItem).toBe("infoPanel.unknown");
     expect(view.itemUnknown).toBe(true);
   });
@@ -223,7 +240,7 @@ describe("buildInfoPanelView", () => {
       heldItemId: "leftovers",
       revealedItem: true,
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), false);
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]), false);
     expect(view.heldItem).toBe("leftovers");
     expect(view.itemUnknown).toBeUndefined();
     expect(view.itemIconUrl).toContain("leftovers");
@@ -231,7 +248,7 @@ describe("buildInfoPanelView", () => {
 
   it("placeholders an enemy ability under fog until it is known", () => {
     const hidden = makePokemon({ abilityId: "static" } as unknown as Partial<PokemonInstance>);
-    const hiddenView = buildInfoPanelView(foggedContext, hidden, makeState([hidden]), false);
+    const hiddenView = panelOf(foggedContext, hidden, makeState([hidden]), false);
     expect(hiddenView.ability).toBe("infoPanel.unknown");
     expect(hiddenView.abilityUnknown).toBe(true);
 
@@ -239,7 +256,7 @@ describe("buildInfoPanelView", () => {
       abilityId: "static",
       revealedAbility: true,
     } as unknown as Partial<PokemonInstance>);
-    const knownView = buildInfoPanelView(foggedContext, known, makeState([known]), false);
+    const knownView = panelOf(foggedContext, known, makeState([known]), false);
     expect(knownView.ability).toBe("ability:static");
     expect(knownView.abilityUnknown).toBeUndefined();
     expect(knownView.badges.some((b) => b.label.includes("static"))).toBe(false);
@@ -251,16 +268,16 @@ describe("buildInfoPanelView", () => {
       nature: "modest",
       combatStats: { hp: 60, attack: 80, defense: 50, spAttack: 120, spDefense: 55, speed: 110 },
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), true);
+    const view = panelOf(foggedContext, pokemon, makeState([pokemon]), true);
     expect(view.hideExactHp).toBeUndefined();
     expect(view.heldItem).toBe("leftovers");
   });
 
   it("drops the substitute hp figure under fog", () => {
     const pokemon = makePokemon({ substituteHp: 45 } as unknown as Partial<PokemonInstance>);
-    const clear = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), false);
+    const clear = panelOf(testContext, pokemon, makeState([pokemon]), false);
     expect(clear.badges[0]?.label).toBe("infoPanel.volatile.substitute");
-    const fogged = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon]), false);
+    const fogged = panelOf(foggedContext, pokemon, makeState([pokemon]), false);
     expect(fogged.badges[0]?.label).toBe("infoPanel.volatile.substituteHidden");
   });
 
@@ -270,9 +287,7 @@ describe("buildInfoPanelView", () => {
       auras: [{ casterPokemonId: pokemon.id, kind: "reflect", remainingRounds: 4 }],
     } as unknown as Partial<BattleState>);
     expect(
-      buildInfoPanelView(testContext, pokemon, state).badges.filter(
-        (b) => b.variant === "volatile",
-      ),
+      panelOf(testContext, pokemon, state).badges.filter((b) => b.variant === "volatile"),
     ).toHaveLength(1);
   });
 
@@ -282,13 +297,13 @@ describe("buildInfoPanelView", () => {
     const within = makeState([protectedMon, nearCaster], {
       auras: [{ casterPokemonId: nearCaster.id, kind: "light-screen", remainingRounds: 3 }],
     } as unknown as Partial<BattleState>);
-    expect(buildInfoPanelView(testContext, protectedMon, within).badges).toHaveLength(1);
+    expect(panelOf(testContext, protectedMon, within).badges).toHaveLength(1);
 
     const farCaster = makePokemon({ id: "p1-onix", position: { x: AURA_RADIUS + 5, y: 0 } });
     const outside = makeState([protectedMon, farCaster], {
       auras: [{ casterPokemonId: farCaster.id, kind: "light-screen", remainingRounds: 3 }],
     } as unknown as Partial<BattleState>);
-    expect(buildInfoPanelView(testContext, protectedMon, outside).badges).toHaveLength(0);
+    expect(panelOf(testContext, protectedMon, outside).badges).toHaveLength(0);
   });
 });
 
@@ -297,7 +312,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
     const pokemon = makePokemon({
       statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
     } as unknown as Partial<PokemonInstance>);
-    const [badge] = buildInfoPanelView(testContext, pokemon, makeState([pokemon])).badges;
+    const [badge] = panelOf(testContext, pokemon, makeState([pokemon])).badges;
     expect(badge).toMatchObject({
       label: "status.burned",
       description: "describe.status.burned",
@@ -318,7 +333,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
     const pokemon = makePokemon({
       volatileStatuses: [{ type: StatusType.Taunted, remainingTurns: 2 }],
     } as unknown as Partial<PokemonInstance>);
-    const [badge] = buildInfoPanelView(context, pokemon, makeState([pokemon])).badges;
+    const [badge] = panelOf(context, pokemon, makeState([pokemon])).badges;
     expect(badge?.description).toBe("describe.infoPanel.volatile.taunted");
     expect(params).toEqual([{ turns: "2" }]);
   });
@@ -327,7 +342,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
     const pokemon = makePokemon({
       statStages: { evasion: -1 },
     } as unknown as Partial<PokemonInstance>);
-    const [badge] = buildInfoPanelView(testContext, pokemon, makeState([pokemon])).badges;
+    const [badge] = panelOf(testContext, pokemon, makeState([pokemon])).badges;
     expect(badge?.description).toBe("describe.stat.eva");
   });
 
@@ -340,15 +355,13 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
         { casterPokemonId: caster.id, kind: "mist", remainingRounds: 2 },
       ],
     } as unknown as Partial<BattleState>);
-    const descriptions = buildInfoPanelView(testContext, protectedMon, state).badges.map(
-      (b) => b.description,
-    );
+    const descriptions = panelOf(testContext, protectedMon, state).badges.map((b) => b.description);
     expect(descriptions).toEqual(["describe.aura.kind.reflect", "describe.aura.kind.mist"]);
   });
 
   it("keeps the substitute explanation under fog, where its hp figure is hidden", () => {
     const pokemon = makePokemon({ substituteHp: 45 } as unknown as Partial<PokemonInstance>);
-    const [badge] = buildInfoPanelView(foggedContext, pokemon, makeState([pokemon])).badges;
+    const [badge] = panelOf(foggedContext, pokemon, makeState([pokemon])).badges;
     expect(badge?.description).toBe("describe.infoPanel.volatile.substitute");
   });
 
@@ -364,7 +377,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
       smackedDown: true,
       abilitySuppressed: true,
     } as unknown as Partial<PokemonInstance>);
-    const badges = buildInfoPanelView(testContext, pokemon, makeState([pokemon])).badges;
+    const badges = panelOf(testContext, pokemon, makeState([pokemon])).badges;
     expect(badges.length).toBeGreaterThan(5);
     expect(badges.every((b) => b.description?.startsWith("describe.") === true)).toBe(true);
   });
@@ -379,7 +392,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
       abilityId: "static",
       heldItemId: "leftovers",
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(context, pokemon, makeState([pokemon]), true);
+    const view = panelOf(context, pokemon, makeState([pokemon]), true);
     expect(view.abilityDescription).toBe("ability-text:static");
     expect(view.heldItemDescription).toBe("item-text:leftovers");
   });
@@ -389,7 +402,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
       abilityId: "static",
       heldItemId: "leftovers",
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(testContext, pokemon, makeState([pokemon]), true);
+    const view = panelOf(testContext, pokemon, makeState([pokemon]), true);
     expect(view.abilityDescription).toBeUndefined();
     expect(view.heldItemDescription).toBeUndefined();
   });
@@ -404,7 +417,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
       abilityId: "static",
       heldItemId: "leftovers",
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(context, pokemon, makeState([pokemon]), false);
+    const view = panelOf(context, pokemon, makeState([pokemon]), false);
     expect(view.abilityDescription).toBe("describe.infoPanel.unknown");
     expect(view.heldItemDescription).toBe("describe.infoPanel.unknown");
   });
@@ -418,7 +431,7 @@ describe("buildInfoPanelView — descriptions des infobulles (plan 225)", () => 
       heldItemId: "leftovers",
       revealedItem: true,
     } as unknown as Partial<PokemonInstance>);
-    const view = buildInfoPanelView(context, pokemon, makeState([pokemon]), false);
+    const view = panelOf(context, pokemon, makeState([pokemon]), false);
     expect(view.heldItemDescription).toBe("item-text:leftovers");
     expect(view.abilityDescription).toBe("describe.infoPanel.unknown");
   });
