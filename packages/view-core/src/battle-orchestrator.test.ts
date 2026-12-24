@@ -1237,6 +1237,34 @@ describe("BattleOrchestrator — tour distant", () => {
     expect(harness.highlights.at(-1)).toEqual({ kind: "enemy", tiles: REACHABLE_TILES });
   });
 
+  it("peint la portée d'un adversaire survolé pendant l'aperçu d'une Méga-Évolution", () => {
+    const offer = { definitionId: "charizard-mega-y", blockedBy: null, isFatal: false };
+    const harness = setup([endTurnAction()], undefined, {
+      engineOverrides: { megaOfferOf: () => offer },
+    });
+    const active = harness.state.pokemon.get(ACTIVE_ID);
+    if (!active) {
+      throw new Error("no active mon");
+    }
+    const { baseStats, combatStats } = active;
+    active.battleForms = [
+      { definitionId: offer.definitionId, baseStats, combatStats, weight: 1, abilityId: "drought" },
+    ];
+    const opponentPosition: Position = { x: 6, y: 6 };
+    harness.state.pokemon.set("p2-bulbasaur", {
+      ...activePokemon(),
+      id: "p2-bulbasaur",
+      playerId: "player-2",
+      position: opponentPosition,
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().mega?.onSelect();
+
+    harness.orchestrator.onTileHover(opponentPosition);
+
+    expect(harness.highlights.at(-1)).toEqual({ kind: "enemy", tiles: REACHABLE_TILES });
+  });
+
   it("ne peint jamais la portée de son PROPRE Pokemon actif", () => {
     const harness = setup([endTurnAction()], undefined, {
       humanPlayerIds: ["player-1"],
