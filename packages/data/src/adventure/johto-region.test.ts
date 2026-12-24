@@ -299,6 +299,7 @@ describe("Johto story", () => {
         ...places,
         story.home,
         ...Object.keys(story.gymLocks),
+        ...Object.keys(story.trainersWaitFor ?? {}),
         ...Object.keys(story.shops.inTown),
         ...story.placesWithoutSighting,
       ].filter((id) => !nodeIds.has(id)),
