@@ -1319,7 +1319,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "rock-slide": {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 20 },
+    ],
   },
   "confuse-ray": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },

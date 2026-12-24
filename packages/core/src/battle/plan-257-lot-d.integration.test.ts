@@ -307,12 +307,12 @@ describe("Protéen (protean)", () => {
 describe("Rage Poison (toxic-boost)", () => {
   const poisoned = { statusEffects: [{ type: StatusType.Poisoned, remainingTurns: null }] };
 
-  it("boosts physical moves x1.5 while poisoned", () => {
+  it("doubles physical moves while poisoned", () => {
     const boosted = damageOf({ abilityId: "toxic-boost", ...poisoned }, {}, "tackle");
     const plain = damageOf({ abilityId: "run-away", ...poisoned }, {}, "tackle");
 
-    expect(boosted / plain).toBeGreaterThan(1.4);
-    expect(boosted / plain).toBeLessThan(1.6);
+    expect(boosted / plain).toBeGreaterThan(1.9);
+    expect(boosted / plain).toBeLessThan(2.1);
   });
 
   it("does not boost when not poisoned", () => {

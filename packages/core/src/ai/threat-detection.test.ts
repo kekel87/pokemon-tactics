@@ -268,6 +268,19 @@ describe("threat-detection — survivesLethalHit", () => {
     expect(survivesLethalHit(target, HARD_PROFILE.capabilities)).toBe(false);
   });
 
+  it("a Clone saves its holder, unless the attacker strikes past it", () => {
+    const target = MockPokemon.fresh(MockPokemon.base, { id: "target", substituteHp: 25 });
+    const move = MockMove.fresh(MockMove.physical);
+    const isSavedFrom = (abilityId: string) =>
+      survivesLethalHit(target, HARD_PROFILE.capabilities, {
+        attacker: MockPokemon.fresh(MockPokemon.base, { id: "attacker", abilityId }),
+        move,
+      });
+    expect(isSavedFrom("overgrow")).toBe(true);
+    expect(isSavedFrom("infiltrator")).toBe(false);
+    expect(isSavedFrom("stalwart")).toBe(false);
+  });
+
   it("misses an unrevealed Ceinture Force for a palier blinded by the fog", () => {
     const target = MockPokemon.fresh(MockPokemon.base, {
       currentHp: 100,

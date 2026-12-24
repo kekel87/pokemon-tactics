@@ -8,7 +8,13 @@ export function hasSubstitute(pokemon: PokemonInstance): boolean {
   return pokemon.substituteHp !== undefined && pokemon.substituteHp > 0;
 }
 
-export function bypassesSubstitute(move: MoveDefinition): boolean {
+/** Infiltration, Nerfs d'Acier: all the moves of the holder go past a Clone. */
+const ABILITIES_PAST_SUBSTITUTE: ReadonlySet<string | undefined> = new Set([
+  "infiltrator",
+  "stalwart",
+]);
+
+function bypassesSubstitute(move: MoveDefinition): boolean {
   return move.flags?.sound === true || move.flags?.bypasssub === true;
 }
 
@@ -91,12 +97,5 @@ export function shouldSubstituteBlock(
   if (attacker.id === target.id) {
     return false;
   }
-  if (bypassesSubstitute(move)) {
-    return false;
-  }
-  // Infiltration (infiltrator): the holder's moves bypass the target's substitute.
-  if (effectiveAbilityId(attacker) === "infiltrator") {
-    return false;
-  }
-  return true;
+  return !bypassesSubstitute(move) && !ABILITIES_PAST_SUBSTITUTE.has(effectiveAbilityId(attacker));
 }

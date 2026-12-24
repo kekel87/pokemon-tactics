@@ -718,13 +718,14 @@ const waterAbsorb: AbilityHandler = {
   },
 };
 
+// Torche (flash-fire): the boost outlives the ability (Champions), so the damage calculator applies it.
 const flashFire: AbilityHandler = {
   id: "flash-fire",
   onTypeImmunity: (context) => {
     if (context.moveType !== PokemonType.Fire) {
       return { blocked: false, events: [] };
     }
-    context.self.abilityFirstTriggered = true;
+    context.self.hasAbsorbedFire = true;
     return {
       blocked: true,
       events: [
@@ -736,16 +737,6 @@ const flashFire: AbilityHandler = {
         },
       ],
     };
-  },
-  onDamageModify: (context) => {
-    if (
-      context.isAttacker &&
-      context.move.type === PokemonType.Fire &&
-      context.self.abilityFirstTriggered
-    ) {
-      return 1.5;
-    }
-    return 1.0;
   },
 };
 
@@ -2464,7 +2455,7 @@ const stall: AbilityHandler = { id: "stall", moveCtMultiplier: STALL_CT_MULTIPLI
 // (BattleEngine).
 const protean: AbilityHandler = { id: "protean", adoptsMoveType: true };
 
-// Rage Poison (toxic-boost): ×1.5 on physical moves while poisoned.
+// Rage Poison (toxic-boost): ×2 (Champions, ×1.5 in the other games) on physical moves while poisoned.
 const toxicBoost: AbilityHandler = {
   id: "toxic-boost",
   onDamageModify: (context) =>
@@ -2473,7 +2464,7 @@ const toxicBoost: AbilityHandler = {
     context.self.statusEffects.some(
       (status) => status.type === StatusType.Poisoned || status.type === StatusType.BadlyPoisoned,
     )
-      ? 1.5
+      ? 2
       : 1,
 };
 
@@ -3559,6 +3550,7 @@ const steelySpirit: AbilityHandler = { id: "steely-spirit" };
 
 // Propulseur, Nerfs d'Acier: Par Ici and Poudre Fureur, the grid's redirection, don't sway the holder.
 const propellerTail: AbilityHandler = { id: "propeller-tail", ignoresRedirection: true };
+// Nerfs d'Acier also strikes past a Clone (Champions), read by id in `shouldSubstituteBlock`.
 const stalwart: AbilityHandler = { id: "stalwart", ignoresRedirection: true };
 
 /**
