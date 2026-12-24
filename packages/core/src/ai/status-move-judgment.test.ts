@@ -88,6 +88,7 @@ const JUDGMENTS: Judgment[] = [
     pointless: {
       "without the HP to pay": { caster: { currentHp: 180 } },
       "with Attack at its peak": { caster: stages({ [StatName.Attack]: 6 }) },
+      "with Contestation": { caster: { abilityId: "contrary" } },
     },
   },
   {
@@ -476,6 +477,7 @@ const JUDGMENTS: Judgment[] = [
     worthIt: {},
     pointless: {
       "without the HP to pay": { caster: { currentHp: 200 } },
+      "with Contestation": { caster: { abilityId: "contrary" } },
       "with every stat at its peak": {
         caster: stages({
           [StatName.Attack]: 6,

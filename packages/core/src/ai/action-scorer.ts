@@ -1585,7 +1585,9 @@ function scoreBellyDrum(
     (total, stat) => total + Math.min(stages, 6 - currentPokemon.statStages[stat]),
     0,
   );
-  if (hpRatio <= hpCostFraction || gained <= 0) {
+  // Contestation would send them down.
+  const isContrary = effectiveAbilityId(currentPokemon) === "contrary";
+  if (hpRatio <= hpCostFraction || gained <= 0 || isContrary) {
     return -1;
   }
   // Des PV contre des crans (plan 161) : ne le jouer que si l'on survit au tour
@@ -2128,7 +2130,13 @@ function scoreSelfMove(
       status === undefined
         ? enemies
         : enemies.filter((enemy) =>
-            engine.canReceiveStatus(currentPokemon, enemy, move, status, capabilities.readsDamage),
+            engine.canReceiveStatus(
+              currentPokemon,
+              asKnown(enemy, capabilities),
+              move,
+              status,
+              capabilities.readsDamage,
+            ),
           );
     return isStruck()
       ? scorePunishingShield(
