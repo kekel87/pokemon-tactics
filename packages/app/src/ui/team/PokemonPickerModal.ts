@@ -9,16 +9,20 @@ import {
   getPortraitUrl,
   type PlayablePokemon,
 } from "../../team/team-builder-data";
+import { createDwell } from "../../utils/dwell";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { focusPickerEntry } from "./picker-focus";
 
 export interface PokemonPickerOptions {
   onSelect: (pokemon: PlayablePokemon) => void;
-  /** A Pokémon is under the pointer or holds the focus: it may be picked next. */
+  /** The pointer or the focus has stopped on a Pokémon: it may be picked next. */
   onPointed?: (pokemon: PlayablePokemon) => void;
   /** A Pokémon the team cannot take twice: greyed, with the reason. */
   isTaken?: (pokemonId: string) => boolean;
 }
+
+/** Pointing at a cell brings in its generation's cries: a cell merely crossed must not. */
+const POINTED_AFTER_MS = 150;
 
 const TYPE_FILTERS = [
   "normal",
@@ -54,8 +58,10 @@ const GEN_FILTERS = [
 ];
 
 export function openPokemonPickerModal(options: PokemonPickerOptions): void {
+  const pointed = createDwell(POINTED_AFTER_MS);
   const modal = new Modal({
     title: t("teamBuilder.picker.pokemonTitle"),
+    onClose: pointed.cancel,
     closeAriaLabel: t("teamBuilder.aria.close"),
     size: "picker",
   });
@@ -224,9 +230,11 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
         badge.textContent = t("teamBuilder.picker.taken");
         cell.appendChild(badge);
       }
-      const point = (): void => options.onPointed?.(pokemon);
+      const point = (): void => pointed.start(() => options.onPointed?.(pokemon));
       cell.addEventListener("pointerenter", point);
       cell.addEventListener("focus", point);
+      cell.addEventListener("pointerleave", pointed.cancel);
+      cell.addEventListener("blur", pointed.cancel);
       cell.addEventListener("click", () => {
         options.onSelect(pokemon);
         modal.close();

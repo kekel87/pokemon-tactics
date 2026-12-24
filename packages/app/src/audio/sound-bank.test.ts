@@ -6,10 +6,11 @@ const BASE_URL = "assets/audio/sounds-base.bin?v=aaaa1111";
 const GEN_1_URL = "assets/audio/sounds-gen-1.bin?v=bbbb2222";
 const GEN_4_URL = "assets/audio/sounds-gen-4.bin?v=cccc3333";
 const BUNDLE_SOUND = "hit:normal";
-const BUNDLE_BYTES = 64;
 const HIT_OFFSET = 16;
 const HIT_LENGTH = 24;
 const CRY_LENGTH = 12;
+/** Each file ends with its last sound. */
+const FILE_BYTES: Readonly<Record<string, number>> = { base: 40, "gen-1": 12, "gen-4": 20 };
 
 const MANIFEST = {
   files: { base: "aaaa1111", "gen-1": "bbbb2222", "gen-4": "cccc3333" },
@@ -22,6 +23,15 @@ const MANIFEST = {
   effects: {},
 };
 
+const NEW_CRY_LENGTH = 30;
+const NEW_GEN_1_URL = "assets/audio/sounds-gen-1.bin?v=dddd4444";
+/** The next release: the cry of Pikachu has moved in a file of another size. */
+const NEW_MANIFEST = {
+  ...MANIFEST,
+  files: { ...MANIFEST.files, "gen-1": "dddd4444" },
+  sounds: { ...MANIFEST.sounds, "cry:pikachu": [5, NEW_CRY_LENGTH, 800, "gen-1"] },
+};
+
 const FAILURES = ["missing", "offline", "undecodable"] as const;
 
 describe("sound bank", () => {
@@ -30,6 +40,8 @@ describe("sound bank", () => {
   let failure: (typeof FAILURES)[number] | null;
   let missingUrls: string[];
   let decodedLengths: number[];
+  let fileBytes: Record<string, number>;
+  let servedManifest: typeof MANIFEST;
 
   const context = {
     decodeAudioData: async (encoded: ArrayBuffer): Promise<{ byteLength: number }> => {
@@ -46,6 +58,8 @@ describe("sound bank", () => {
     failure = null;
     missingUrls = [];
     decodedLengths = [];
+    fileBytes = { ...FILE_BYTES };
+    servedManifest = MANIFEST;
     vi.stubGlobal("__APP_VERSION__", "v2026.9.1");
     vi.stubGlobal("fetch", async (url: string) => {
       fetched.push(url);
@@ -56,8 +70,9 @@ describe("sound bank", () => {
       return {
         ok: !isMissing,
         status: isMissing ? 404 : 200,
-        arrayBuffer: async () => new ArrayBuffer(url.includes(".bin") ? BUNDLE_BYTES : 8),
-        json: async () => MANIFEST,
+        arrayBuffer: async () =>
+          new ArrayBuffer(fileBytes[/sounds-(.+)\.bin/.exec(url)?.[1] ?? ""] ?? 8),
+        json: async () => servedManifest,
       };
     });
     vi.resetModules();
@@ -165,6 +180,70 @@ describe("sound bank", () => {
       expect(await bank.soundDurationMs("cry:pikachu")).toBe(0);
       expect(bank.isSoundLoaded("cry:pikachu")).toBe(false);
       expect(await bank.soundDurationMs(BUNDLE_SOUND)).toBe(300);
+    });
+
+    it.each([
+      ["the manifest", MANIFEST_URL],
+      ["the base file", BASE_URL],
+      ["a generation's file", GEN_1_URL],
+    ])("brings back, at the next battle, the sounds that %s had failed", async (_name, url) => {
+      const sounds = [BUNDLE_SOUND, "cry:pikachu"];
+      missingUrls = [url];
+      await bank.soundBundleReady(["cry:pikachu"]);
+      await Promise.all(sounds.map((sound) => bank.decodeSound(context, sound)));
+      missingUrls = [];
+
+      bank.forgetFailedSounds();
+      await bank.soundBundleReady(["cry:pikachu"]);
+
+      expect(sounds.map(bank.isSoundLoaded)).toEqual([true, true]);
+      expect(await bank.decodeSound(context, BUNDLE_SOUND)).not.toBeNull();
+      expect(await bank.decodeSound(context, "cry:pikachu")).not.toBeNull();
+    });
+
+    it("sends no request for a failed file while the battle lasts", async () => {
+      failure = "offline";
+      await bank.soundBundleReady(["cry:pikachu"]);
+      const requests = fetched.length;
+
+      await bank.decodeSound(context, BUNDLE_SOUND);
+      await bank.decodeSound(context, BUNDLE_SOUND);
+      await bank.moveSoundEvents("tackle");
+      await bank.soundBundleReady(["cry:pikachu"]);
+
+      expect(fetched).toHaveLength(requests);
+    });
+
+    it("downloads nothing again when nothing failed", async () => {
+      await bank.soundBundleReady(["cry:pikachu"]);
+      const requests = fetched.length;
+
+      bank.forgetFailedSounds();
+      await bank.soundBundleReady(["cry:pikachu"]);
+
+      expect(fetched).toHaveLength(requests);
+    });
+
+    it("reads the manifest again when a release has replaced a file under the open page", async () => {
+      await bank.soundBundleReady();
+      fileBytes["gen-1"] = 35;
+      servedManifest = NEW_MANIFEST;
+
+      await bank.decodeSound(context, "cry:pikachu");
+      await bank.decodeSound(context, BUNDLE_SOUND);
+
+      expect(fetched).toEqual([MANIFEST_URL, BASE_URL, GEN_1_URL, MANIFEST_URL, NEW_GEN_1_URL]);
+      expect(decodedLengths).toEqual([NEW_CRY_LENGTH, HIT_LENGTH]);
+      expect(await bank.soundDurationMs("cry:pikachu")).toBe(800);
+    });
+
+    it("stays silent, without looping, when the file never matches its manifest", async () => {
+      fileBytes["gen-1"] = 99;
+
+      expect(await bank.decodeSound(context, "cry:pikachu")).toBeNull();
+
+      expect(fetched).toEqual([MANIFEST_URL, GEN_1_URL, MANIFEST_URL, GEN_1_URL]);
+      expect(decodedLengths).toEqual([]);
     });
   });
 });

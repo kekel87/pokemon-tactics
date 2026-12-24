@@ -35,12 +35,23 @@ interface SoundManifest {
   effects: Record<string, readonly MoveSoundEvent[]>;
 }
 
+/** A downloaded file, with the ranges of the manifest that describes it. */
+interface SoundFile {
+  bytes: ArrayBuffer;
+  sounds: SoundManifest["sounds"];
+}
+
+/** One download for the session; null when it failed, until `forgetFailedSounds`. */
 let manifest: Promise<SoundManifest | null> | null = null;
-/** One download per file for the session; null when it failed. */
-const files = new Map<string, Promise<ArrayBuffer | null>>();
-/** The files in memory and the manifest, for `isSoundLoaded`, which cannot wait. */
-const loadedFiles = new Set<string>();
+const files = new Map<string, Promise<SoundFile | null>>();
+let manifestFailed = false;
+const failedFiles = new Set<string>();
+/** What is in memory, for `isSoundLoaded`, which cannot wait. */
+const loadedFiles = new Map<string, SoundFile>();
 let loadedManifest: SoundManifest | null = null;
+/** The manifest read again after a release (see `fetchFile`), for the files still to come. */
+let latestManifest: SoundManifest | null = null;
+let refreshing: Promise<SoundManifest> | null = null;
 const decoded = new Map<string, Promise<AudioBuffer | null>>();
 
 /**
@@ -67,7 +78,22 @@ export async function soundBundleReady(soundIds: Iterable<string> = []): Promise
  */
 export function isSoundLoaded(soundId: string): boolean {
   const file = loadedManifest?.sounds[soundId]?.[3];
-  return file !== undefined && loadedFiles.has(file);
+  return file !== undefined && loadedFiles.get(file)?.sounds[soundId] !== undefined;
+}
+
+/**
+ * Lets what failed to download be asked for again. Called as a battle loads, and only then: a failure
+ * is otherwise kept, or a battle played offline would send a request with every sound.
+ */
+export function forgetFailedSounds(): void {
+  if (manifestFailed) {
+    manifest = null;
+    manifestFailed = false;
+  }
+  for (const key of failedFiles) {
+    files.delete(key);
+  }
+  failedFiles.clear();
 }
 
 async function fetchOk(url: string, init?: RequestInit): Promise<Response> {
@@ -78,39 +104,81 @@ async function fetchOk(url: string, init?: RequestInit): Promise<Response> {
   return response;
 }
 
+async function fetchManifest(init?: RequestInit): Promise<SoundManifest> {
+  const response = await fetchOk(manifestUrl(`${BUNDLE_PATH}/sounds-manifest.json`), init);
+  return (await response.json()) as SoundManifest;
+}
+
 function loadManifest(): Promise<SoundManifest | null> {
-  manifest ??= fetchOk(manifestUrl(`${BUNDLE_PATH}/sounds-manifest.json`))
-    .then((response) => response.json() as Promise<SoundManifest>)
+  manifest ??= fetchManifest()
     .then((loaded) => {
       loadedManifest = loaded;
       return loaded;
     })
     // No sound is not worth a broken game: the bundle failing to load just leaves it silent.
-    .catch(() => null);
+    .catch(() => {
+      manifestFailed = true;
+      return null;
+    });
   return manifest;
 }
 
-async function fetchFile(key: string): Promise<ArrayBuffer | null> {
-  const hash = (await loadManifest())?.files[key];
-  if (hash === undefined) {
-    return null;
+/** The file as `described` by a manifest, or null when the server holds another version of it. */
+async function fetchDescribedFile(
+  key: string,
+  described: SoundManifest,
+  init?: RequestInit,
+): Promise<SoundFile | null> {
+  // The hash makes a rebuilt file a new URL: its former bytes, still in the browser's cache, would
+  // not match this manifest's ranges.
+  // Low priority: a battle opens without its sounds, never without its sprites.
+  const url = `${BUNDLE_PATH}/sounds-${key}.bin?v=${described.files[key]}`;
+  const response = await fetchOk(url, { priority: "low", ...init });
+  const bytes = await response.arrayBuffer();
+  // The sounds fill the file: its last one ends where the bytes do.
+  const ends = Object.values(described.sounds).map(([offset, length, , file]) =>
+    file === key ? offset + length : 0,
+  );
+  return bytes.byteLength === Math.max(...ends) ? { bytes, sounds: described.sounds } : null;
+}
+
+/** The manifest that replaced `stale` on the server, read once past the browser's cache. */
+async function refreshManifest(stale: SoundManifest): Promise<SoundManifest> {
+  if (latestManifest !== null && latestManifest !== stale) {
+    return latestManifest;
   }
+  refreshing ??= fetchManifest({ cache: "no-cache" }).finally(() => {
+    refreshing = null;
+  });
+  latestManifest = await refreshing;
+  return latestManifest;
+}
+
+async function fetchFile(key: string): Promise<SoundFile | null> {
+  const known = await loadManifest();
   try {
-    // The hash makes a rebuilt file a new URL: its former bytes, still in the browser's cache, would
-    // not match this manifest's ranges.
-    // Low priority: a battle opens without its sounds, never without its sprites.
-    const response = await fetchOk(`${BUNDLE_PATH}/sounds-${key}.bin?v=${hash}`, {
-      priority: "low",
-    });
-    const bytes = await response.arrayBuffer();
-    loadedFiles.add(key);
-    return bytes;
+    if (known?.files[key] === undefined) {
+      throw new Error(`no sound file ${key}`);
+    }
+    const current = latestManifest ?? known;
+    let file = await fetchDescribedFile(key, current);
+    if (file === null) {
+      // A release went out while this tab was open: the server has the new file, this manifest the
+      // former ranges.
+      file = await fetchDescribedFile(key, await refreshManifest(current), { cache: "reload" });
+    }
+    if (file === null) {
+      throw new Error(`sound file ${key} does not match its manifest`);
+    }
+    loadedFiles.set(key, file);
+    return file;
   } catch {
+    failedFiles.add(key);
     return null;
   }
 }
 
-function loadFile(key: string): Promise<ArrayBuffer | null> {
+function loadFile(key: string): Promise<SoundFile | null> {
   let file = files.get(key);
   if (file === undefined) {
     file = fetchFile(key);
@@ -129,17 +197,22 @@ export async function effectSoundEvents(effect: string): Promise<readonly MoveSo
   return (await loadManifest())?.effects[effect] ?? [];
 }
 
+/** A sound's file and its place in it, null when the bundle lacks it or its file failed to load. */
+async function loadSound(
+  soundId: string,
+): Promise<{ bytes: ArrayBuffer; entry: SoundEntry } | null> {
+  const key = (await loadManifest())?.sounds[soundId]?.[3];
+  const file = key === undefined ? null : await loadFile(key);
+  const entry = file?.sounds[soundId];
+  return file && entry ? { bytes: file.bytes, entry } : null;
+}
+
 /**
  * How long a sound lasts at its recorded rate, in ms, once its file is in — 0 when the bundle has no
  * such sound, or its file failed to load.
  */
 export async function soundDurationMs(soundId: string): Promise<number> {
-  const entry = (await loadManifest())?.sounds[soundId];
-  if (entry === undefined) {
-    return 0;
-  }
-  const [, , durationMs, file] = entry;
-  return (await loadFile(file)) === null ? 0 : durationMs;
+  return (await loadSound(soundId))?.entry[2] ?? 0;
 }
 
 /** The decoded sound, or null when the bundle has no such sound (a species without a cry). */
@@ -170,15 +243,14 @@ async function decodeFromBundle(
   context: BaseAudioContext,
   soundId: string,
 ): Promise<AudioBuffer | null> {
-  const entry = (await loadManifest())?.sounds[soundId];
-  if (entry === undefined) {
+  const sound = await loadSound(soundId);
+  if (sound === null) {
+    // Not kept: once its file is in, the sound is there. Until then this costs no request.
+    decoded.delete(soundId);
     return null;
   }
-  const [offset, length, , file] = entry;
-  const bytes = await loadFile(file);
-  if (bytes === null) {
-    return null;
-  }
+  const { bytes, entry } = sound;
+  const [offset, length] = entry;
   try {
     // `decodeAudioData` detaches the buffer it is handed: decode a copy of the slice.
     return await context.decodeAudioData(bytes.slice(offset, offset + length));

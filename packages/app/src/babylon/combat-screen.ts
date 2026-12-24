@@ -70,6 +70,7 @@ import {
 import { healthRatiosBySide, soleLocalSide } from "../analytics/team-telemetry.js";
 import { AbandonSource, countAction, TelemetryAction } from "../analytics/telemetry.js";
 import { type BattleResumeSave, battleResumeStore } from "../app/battle-persistence.js";
+import { LoadFailure, loadFailureOf } from "../app/load-failure.js";
 import {
   encodeReplayCode,
   type ReplayData,
@@ -2147,8 +2148,8 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     const battleSetup = setup ?? resume?.setup ?? replayData?.setup;
     const fighters = battleSetup?.teams.flatMap((team) => team.pokemonDefinitionIds) ?? [];
     startBattleMusic(battleSetup);
-    // One wait for the three ways into a battle. The sounds follow the sprites, and hold the veil
-    // for the cap of `battleAudioReady` at most: a slow line opens the battle without them.
+    // One wait for the three ways into a battle. The veil waits for the sprites as long as they take,
+    // and for the sounds, asked for once the sprites are in, up to the cap of `battleAudioReady`.
     const spritesReady = preloadCombatSprites(fighters);
     const assetsReady = Promise.all([
       spritesReady,
@@ -2156,6 +2157,17 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     ]);
     // Awaited further down, where a failed download is handled: until then it is not a crash.
     assetsReady.catch(() => undefined);
+    // A battle whose files do not come in goes back to the menu, which says why: under the veil, the
+    // player would have only a page reload to get out.
+    const backToMenu = (error: unknown): void => {
+      if (localAbort.signal.aborted) {
+        return;
+      }
+      // biome-ignore lint/suspicious/noConsole: seule trace de la cause — le joueur, lui, retourne au menu
+      console.warn("[combat] chargement impossible, retour au menu :", error);
+      teardown();
+      navigate("main-menu", { loadFailure: loadFailureOf(error) });
+    };
     // A resumed battle carries the map it was played on; `params.mapUrl` and `resume.mapUrl` agree
     // today, but the saved one is the authority — the engine is rebuilt from it. Same for a replay.
     const mapUrl = replayData?.mapUrl ?? resume?.mapUrl ?? params.mapUrl;
@@ -2232,7 +2244,12 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
           signal: abort.signal,
         });
       } catch (error) {
-        backToBattleStadium(ReplayFailure.LoadFailed, error);
+        backToBattleStadium(
+          loadFailureOf(error) === LoadFailure.Outdated
+            ? ReplayFailure.Outdated
+            : ReplayFailure.LoadFailed,
+          error,
+        );
         return;
       }
       overlay.setProgress(1);
@@ -2240,23 +2257,24 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       return;
     }
     if (resume) {
-      // Everything that can fail sits inside the try: a map fetch that dies on a flaky mobile network
-      // — the very situation this feature serves — would otherwise strand the player under a loading
-      // veil forever, save intact, failing again at every attempt.
+      // A download that dies on a flaky mobile network — the very situation this feature serves — says
+      // nothing against the save: it is kept for the next try.
+      let loaded: Awaited<ReturnType<typeof loadTiledMap>>;
       try {
-        const [loaded] = await Promise.all([loadTiledMap(mapUrl), activeCombat.ready]);
-        if (localAbort.signal.aborted) {
-          overlay.cancel();
-          return;
-        }
+        [loaded] = await Promise.all([loadTiledMap(mapUrl), activeCombat.ready]);
         overlay.setProgress(0.6);
         // Only the sprite atlases and the sounds have to be warm before the billboards appear, exactly
         // as on the placement path — the battle itself already has its position.
         await assetsReady;
-        if (localAbort.signal.aborted) {
-          overlay.cancel();
-          return;
-        }
+      } catch (error) {
+        backToMenu(error);
+        return;
+      }
+      if (localAbort.signal.aborted) {
+        overlay.cancel();
+        return;
+      }
+      try {
         orchestrator = startResumedBattle(
           backend,
           activeCombat,
@@ -2277,9 +2295,9 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
           },
         );
       } catch (error) {
-        // Nothing restorable: a log the engine rejects (changed data), a battle that turned out to be
-        // already won, or a map/sprite fetch that failed. Drop the save and go back to the menu rather
-        // than leave the player in a half-built battle or under an endless loading veil.
+        // Nothing restorable: a log the engine rejects (changed data), or a battle that turned out to
+        // be already won. Drop the save and go back to the menu rather than leave the player in a
+        // half-built battle or under an endless loading veil.
         // biome-ignore lint/suspicious/noConsole: diagnostic-only — a replay that fails is silent to the player (they land on the menu), and this is the only trace of why
         console.warn("[resume] battle replay failed, dropping the save:", error);
         battleResumeStore().clear();
@@ -2305,14 +2323,15 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     // Placement is interactive, so the overlay fades once the map is paintable (not after the
     // player finishes placing) — but first warm the team sprite atlases so placed Pokémon appear
     // textured with no white-plane flash.
-    await activeCombat.ready;
-    if (localAbort.signal.aborted) {
-      overlay.cancel();
+    try {
+      await activeCombat.ready;
+      overlay.setProgress(0.6);
+      // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
+      await assetsReady;
+    } catch (error) {
+      backToMenu(error);
       return;
     }
-    overlay.setProgress(0.6);
-    // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
-    await assetsReady;
     if (localAbort.signal.aborted) {
       overlay.cancel();
       return;

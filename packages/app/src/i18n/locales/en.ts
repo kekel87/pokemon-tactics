@@ -426,6 +426,8 @@ const en: Translations = {
   "replay.error.diverged":
     "This replay cannot be played: this battle plays out differently in this version of the game.",
   "replay.error.loadFailed": "The replay could not load. Check your connection and try again.",
+  "battle.error.loadFailed": "The battle could not load. Check your connection and try again.",
+  "battle.error.outdated": "The game has just been updated. Reload the page to continue.",
   "replay.bar.restart": "Start",
   "replay.bar.stepBack": "Previous action",
   "replay.bar.play": "Play",

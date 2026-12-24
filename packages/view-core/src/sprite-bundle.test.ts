@@ -12,6 +12,7 @@ import {
   loadSpriteBundle,
   loadSprites,
   resetSpriteBundleForTest,
+  SpriteFilesOutdatedError,
 } from "./sprite-bundle.js";
 
 const WEBP_BYTES = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4]);
@@ -113,6 +114,24 @@ describe("sprite-bundle boot", () => {
     expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
   });
 
+  it("downloads the base file alongside the manifest when the build knows its hash", async () => {
+    const { fetchMock } = await stubNetwork();
+
+    const loading = loadSpriteBundle({
+      version: "v1",
+      baseHash: "cccc3333",
+      basePath: "assets/sprites",
+    });
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "assets/sprites/sprites-base.bin?v=cccc3333",
+      "assets/sprites/sprites-manifest.json?v=v1",
+    ]);
+    await loading;
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
+  });
+
   it("refuses a sprite whose generation is not loaded yet", async () => {
     await stubNetwork();
     await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
@@ -131,6 +150,90 @@ describe("sprite-bundle boot", () => {
     expect(getItemIconCell("life-orb")).toEqual({ col: 2, row: 1, cols: 16, cell: 24 });
     expect(getItemIconCell("nonexistent-item")).toBeNull();
     expect(getItemIconSheetUrl()).toBe("assets/sprites/item-icons.png?v=bbbb2222");
+  });
+});
+
+describe("a release under an open page", () => {
+  const RAICHU_JSON = { frames: {}, meta: { size: { w: 48, h: 48 } } };
+  const NEW_IMAGE_BYTES = 6;
+
+  /** The server moves on to a generation file of another size, with the manifest that describes it. */
+  async function release(options: { version?: number } = {}) {
+    const { files, manifest } = await buildBundle();
+    const block = await gzip(JSON.stringify({ pikachu: RAICHU_JSON }));
+    const bytes = new Uint8Array(NEW_IMAGE_BYTES + block.length);
+    bytes.set(block, NEW_IMAGE_BYTES);
+    const released = {
+      ...manifest,
+      version: options.version ?? manifest.version,
+      files: {
+        ...manifest.files,
+        "gen-1": { json: [NEW_IMAGE_BYTES, block.length], hash: "eeee5555" },
+      },
+      atlas: { ...manifest.atlas, pikachu: { file: "gen-1", image: [0, NEW_IMAGE_BYTES] } },
+      offsets: { pikachu: { footOffsetY: 9, headOffsetY: -9, shadowSize: 1 } },
+      portraits: { pikachu: 1 },
+    };
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url.includes("sprites-gen-1.bin")) {
+        return plainResponse(bytes);
+      }
+      return url.includes(".bin")
+        ? plainResponse(files.base)
+        : ({ ok: true, json: async () => released } as unknown as Response);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return { fetchMock };
+  }
+
+  it("reads the manifest again, past the cache, and shows the new sprites", async () => {
+    const { createObjectURL } = await stubNetwork();
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    const { fetchMock } = await release();
+
+    await loadSprites(["pikachu"]);
+
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.cache])).toEqual([
+      ["assets/sprites/sprites-gen-1.bin?v=dddd4444", undefined],
+      ["assets/sprites/sprites-manifest.json?v=v1", "no-cache"],
+      ["assets/sprites/sprites-gen-1.bin?v=eeee5555", "reload"],
+    ]);
+    expect(getAtlasJson("pikachu")).toEqual(RAICHU_JSON);
+    expect(getOffsets("pikachu").footOffsetY).toBe(9);
+    getAtlasBlobUrl("pikachu");
+    expect(createObjectURL.mock.calls[0]?.[0].size).toBe(NEW_IMAGE_BYTES);
+  });
+
+  it("keeps what was in memory: the atlases already there and the portrait sheet", async () => {
+    await stubNetwork();
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    await release();
+    await loadSprites(["pikachu"]);
+
+    expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
+    expect(getPortraitCell("pikachu")).toEqual({ col: 3, row: 1, cols: 32, cell: 40 });
+  });
+
+  it("asks for a page reload when the manifest has changed format", async () => {
+    await stubNetwork();
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    await release({ version: 5 });
+
+    await expect(loadSprites(["pikachu"])).rejects.toBeInstanceOf(SpriteFilesOutdatedError);
+  });
+
+  it("asks for a page reload, without looping, when the file never matches", async () => {
+    const { manifest } = await stubNetwork();
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    const fetchMock = vi.fn(async (url: string) =>
+      url.includes(".bin")
+        ? plainResponse(new Uint8Array(3))
+        : ({ ok: true, json: async () => manifest } as unknown as Response),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(loadSprites(["pikachu"])).rejects.toBeInstanceOf(SpriteFilesOutdatedError);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
 
