@@ -13,7 +13,11 @@ Accord de Michaël pour un lot à part, le 24/12/2026.
 - Torche : une fois allumé, le bonus Feu reste jusqu'au K.O., même après une Méga-Évolution (Démolosse, Heatran, Lugulabre) ou un
   talent perdu.
 - Dans l'éditeur d'équipe, 56 Pokémon changent de capacités proposées, dont 20 en perdent.
-- Une équipe sauvegardée qui a une capacité perdue s'ouvre et se joue comme avant ; l'éditeur ne la propose plus.
+- Une équipe sauvegardée qui a une capacité perdue s'ouvre et se joue comme avant, et le jeu le dit : « Kecleon
+  n'apprend plus : Toxik. » dans la liste des équipes, au choix d'équipe et dans l'éditeur, où la capacité porte
+  « ⚠ Cette espèce n'apprend plus cette capacité ».
+- Pouvoir Lunaire baisse l'Attaque Spéciale moins souvent (10 %), Lyophilisation ne gèle plus, Fil Toxique baisse la
+  Vitesse de 2 crans, et Incisif renforce Draco-Griffe, Griffe Ombre, Griffe Acier et Éclate Griffe.
 
 ## Source
 
@@ -48,10 +52,28 @@ Comparé au commit `9fb3a5b99f` (relevé du 4 octobre) : mêmes fichiers Champio
   notre jeu n'applique pas.
 - Commandant : les coups qui visent Nigirigon vont sur Oyacata. Règle de combat double, sans équivalent sur la grille.
 
-## Écarts plus anciens, pas touchés
+## Écarts plus anciens, alignés aussi
 
-Trouvés en comparant, déjà dans Champions avant octobre, sans décision au graphe. À trancher à part :
-voir `.claude/deferred-findings.md`.
+Déjà dans Champions avant octobre, sans décision au graphe pour les justifier. Commit à part, retirable seul.
+
+| Quoi | Avant | Après |
+|---|---|---|
+| Pouvoir Lunaire : baisse d'Attaque Spéciale | 30 % | 10 % |
+| Lyophilisation : gel | 10 % | jamais |
+| Fil Toxique : Vitesse | 1 cran | 2 crans |
+| Draco-Griffe, Griffe Ombre, Griffe Acier, Éclate Griffe | pas renforcées par Incisif | ×1,5 avec Incisif |
+
+La génération lit maintenant les textes anglais propres à Champions (`champions: { … }` dans `text-moves.ts`) : Tête de
+Fer, Griffes Funestes et Ruée d'Or disent enfin la bonne valeur. Lyophilisation et Fil Toxique ont leur texte dans les
+trois langues (`description-overrides.ts`).
+
+## Le signalement d'une capacité perdue
+
+- `packages/app/src/team/lost-moves.ts` ne garde que les erreurs `IllegalMove` de `validateTeamSet`, donc la légalité
+  réelle : lignée et `learnset-extensions` comprises.
+- L'avis reprend le style de celui des doublons d'espèce, sans bloquer « Lancer ».
+- Aucun set du dépôt n'est signalé (test).
+- Un import Showdown avec une capacité jamais apprise reçoit la même phrase : le jeu ne garde pas les anciennes listes.
 
 ## Aventure
 
