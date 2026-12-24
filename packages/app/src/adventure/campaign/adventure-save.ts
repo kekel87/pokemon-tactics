@@ -101,7 +101,7 @@ export function syncPokedex(save: AdventureSave): void {
 
 const ADVENTURE_SAVE_VERSION = 1;
 const STORAGE_KEY = "pt-adventure-save";
-/** Copie d'une sauvegarde illisible : la partie suivante écrase l'originale, pas elle. */
+/** Copies des sauvegardes illisibles (`…`, puis `…-2`, `…-3`) : la partie suivante écrase l'originale, pas elles. */
 const UNREADABLE_STORAGE_KEY = "pt-adventure-save-unreadable";
 
 const NATURES: readonly Nature[] = Object.values(Nature);
@@ -306,6 +306,28 @@ function writeStored(key: string, text: string): void {
   }
 }
 
+function unreadableKey(index: number): string {
+  return index === 0 ? UNREADABLE_STORAGE_KEY : `${UNREADABLE_STORAGE_KEY}-${index + 1}`;
+}
+
+/** Les sauvegardes que le jeu n'a pas pu ouvrir, telles quelles, de la plus ancienne à la plus récente. */
+export function unreadableSaves(): string[] {
+  const texts: string[] = [];
+  for (let text = readStored(unreadableKey(0)); text !== null; ) {
+    texts.push(text);
+    text = readStored(unreadableKey(texts.length));
+  }
+  return texts;
+}
+
+/** Une copie n'en remplace jamais une autre ; la même partie relue n'est gardée qu'une fois. */
+function keepUnreadable(text: string): void {
+  const kept = unreadableSaves();
+  if (!kept.includes(text)) {
+    writeStored(unreadableKey(kept.length), text);
+  }
+}
+
 export function loadAdventureSave(): AdventureSave | null {
   const text = readStored(STORAGE_KEY);
   if (text === null) {
@@ -316,7 +338,7 @@ export function loadAdventureSave(): AdventureSave | null {
   } catch (error) {
     // biome-ignore lint/suspicious/noConsole: une sauvegarde illisible doit laisser une trace
     console.error("adventure save unreadable", error);
-    writeStored(UNREADABLE_STORAGE_KEY, text);
+    keepUnreadable(text);
     return null;
   }
 }
@@ -330,6 +352,15 @@ export function exportAdventureSave(save: AdventureSave): void {
   downloadTextFile(
     `pokemon-tactics-aventure-${save.playerName || "partie"}.json`,
     JSON.stringify(save, null, 2),
+    "application/json",
+  );
+}
+
+/** Télécharge une sauvegarde illisible sans y toucher ; `index` : son rang dans `unreadableSaves`. */
+export function exportUnreadableSave(text: string, index: number): void {
+  downloadTextFile(
+    `pokemon-tactics-aventure-illisible-${index + 1}.json`,
+    text,
     "application/json",
   );
 }

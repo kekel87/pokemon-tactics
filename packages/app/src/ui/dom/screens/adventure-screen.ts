@@ -1,8 +1,10 @@
 import {
   type AdventureSave,
   exportAdventureSave,
+  exportUnreadableSave,
   importAdventureSave,
   newAdventureSave,
+  unreadableSaves,
 } from "../../../adventure/campaign/adventure-save";
 import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
 import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
@@ -16,7 +18,8 @@ import { bindScreenInput, el, menuButton } from "./elements";
 /**
  * L'entrée du mode Aventure (plan 251), atteinte seulement derrière le verrou (`adventure-unlock.ts`).
  * Continuer reprend la sauvegarde ; Nouvelle partie l'écrase (le bouton le dit) ; la sauvegarde
- * s'exporte et s'importe en fichier JSON (plan 255).
+ * s'exporte et s'importe en fichier JSON (plan 255). Une partie que le jeu n'a pas pu ouvrir est dite,
+ * et sa copie s'exporte.
  */
 export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   let root: HTMLElement | null = null;
@@ -94,10 +97,28 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       if (save !== null) {
         buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
       }
+      // Après `currentAdventure`, qui met de côté une partie illisible.
+      const unreadable = unreadableSaves();
+      unreadable.forEach((text, index) => {
+        const label =
+          unreadable.length === 1
+            ? story("adventure.exportUnreadable")
+            : story("adventure.exportUnreadableNumbered", { number: index + 1 });
+        buttons.append(menuButton(label, () => exportUnreadableSave(text, index)));
+      });
       buttons.append(menuButton(t("battleMode.back"), goBack));
 
       status = el("p", "mn-status", "adventure-status");
-      root.append(title, buttons, status);
+      root.append(title);
+      if (unreadable.length > 0) {
+        const notice = el("p", "mn-error", "adventure-unreadable");
+        notice.textContent =
+          unreadable.length === 1
+            ? story("adventure.unreadable")
+            : story("adventure.unreadableSeveral", { count: unreadable.length });
+        root.append(notice);
+      }
+      root.append(buttons, status);
       host.append(root);
       unbindScreenInput = bindScreenInput(goBack);
     },
