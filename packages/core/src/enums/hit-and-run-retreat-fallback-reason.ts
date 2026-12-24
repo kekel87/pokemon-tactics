@@ -1,6 +1,6 @@
 export const HitAndRunRetreatFallbackReason = {
   Miss: "miss",
-  /** Dernier Mot lowered nothing: its user stays. */
+  /** The hit was blocked, or Dernier Mot lowered nothing: its user stays. */
   NoEffect: "no-effect",
   Invalid: "invalid",
   Missing: "missing",

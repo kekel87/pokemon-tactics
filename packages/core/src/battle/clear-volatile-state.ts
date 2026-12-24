@@ -100,8 +100,11 @@ const FIELDS_LOST = (Object.keys(OUTLIVES_KO) as OptionalField[]).filter(
   (field) => !OUTLIVES_KO[field],
 );
 
-/** Nectar Mielleux works once per battle, a K.O. in between included. */
-const ONCE_PER_BATTLE_ABILITY_ID = "supersweet-syrup";
+/** Nectar Mielleux and Synergie work once per battle, a K.O. in between included. */
+const ONCE_PER_BATTLE_ABILITY_IDS: ReadonlySet<string | undefined> = new Set([
+  "supersweet-syrup",
+  "battle-bond",
+]);
 
 /**
  * Wipe all that a K.O. ends: statuses, stages, locks, streaks, overrides. Called when a mon falls, and
@@ -112,7 +115,7 @@ export function clearVolatileState(pokemon: PokemonInstance): void {
   for (const field of FIELDS_LOST) {
     pokemon[field] = undefined;
   }
-  if (pokemon.abilityId === ONCE_PER_BATTLE_ABILITY_ID) {
+  if (ONCE_PER_BATTLE_ABILITY_IDS.has(pokemon.abilityId)) {
     pokemon.abilityFirstTriggered = abilityFirstTriggered;
   }
   pokemon.activeDefense = null;

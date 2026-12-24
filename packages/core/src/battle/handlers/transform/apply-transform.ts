@@ -3,6 +3,7 @@ import type { PokemonType } from "../../../enums/pokemon-type";
 import { StatName } from "../../../enums/stat-name";
 import type { BattleEvent } from "../../../types/battle-event";
 import type { PokemonInstance } from "../../../types/pokemon-instance";
+import type { AbilityHandlerRegistry } from "../../ability-handler-registry";
 import { startingDefinitionId } from "../../battle-form";
 import { effectiveBaseSpeed } from "../../effective-base-speed";
 import { effectiveCombatStats } from "../../effective-combat-stats";
@@ -10,6 +11,19 @@ import { effectiveGender } from "../../effective-gender";
 import { effectiveMoveIds } from "../../effective-move-ids";
 import { bodyWeight } from "../../effective-weight";
 import { computeMovement } from "../../stat-modifier";
+
+/**
+ * The talent a copy ends up with: none when the copied one does not work on a copy (Fantômasque, Tête de
+ * Gel, Gaz Inhibiteur…).
+ */
+export function abilityLeftByCopy(
+  abilityRegistry: AbilityHandlerRegistry | undefined,
+  abilityId: string | undefined,
+): string | undefined {
+  return abilityId !== undefined && abilityRegistry?.get(abilityId)?.inertOnCopy === true
+    ? undefined
+    : abilityId;
+}
 
 /**
  * Shared Morphing routine (plan 157), used by both the `transform` move and the Imposteur ability.

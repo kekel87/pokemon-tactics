@@ -1049,3 +1049,22 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     es: "El portador gana CT a la mitad de velocidad.",
   },
 };
+
+/** Same contract, for moves: the official text tells of a mechanic the game does not have. */
+export const MOVE_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOverride>> = {
+  "behemoth-blade": {
+    en: "The user becomes a gigantic sword and cuts the target.",
+    fr: "Le lanceur se transforme en une immense épée et pourfend son adversaire.",
+    es: "El usuario se convierte en una espada gigante para rebanar al objetivo.",
+  },
+  "behemoth-bash": {
+    en: "The user becomes a gigantic shield and slams into the target.",
+    fr: "Le lanceur se transforme en un immense bouclier et charge son adversaire.",
+    es: "El usuario se convierte en un escudo gigante para golpear al objetivo.",
+  },
+  "dynamax-cannon": {
+    en: "The user unleashes a strong beam from its core.",
+    fr: "Le lanceur attaque en émettant un laser depuis son noyau.",
+    es: "El usuario ataca emitiendo un rayo desde su núcleo.",
+  },
+};

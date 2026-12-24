@@ -479,6 +479,17 @@ Les valeurs de l'IA sont dans `packages/core/src/ai/form-value.ts` : ce qu'une f
 - **Synergie** : rien à valoriser, l'IA cherche déjà le K.O. ; ce talent ne se copie pas.
 - **Facile** n'estime pas les dégâts : elle ignore tout cela.
 
+#### Relecture du 24/12
+
+- **Barrière d'espèce** : un talent ou une capacité de forme ne transforme que son espèce (`TURNED_SPECIES`), quelle que soit la façon dont le porteur l'a reçu. Chant Antique lancé par Photocopie ne change plus personne d'autre que Meloetta.
+- **Ranimé** : il revient avec sa forme d'entrée. Froussardine, à la moitié de ses PV, revient en Banc ; Météno, à la moitié tout juste, en Noyau.
+- **Repli après un coup bloqué** : Demi-Tour, Eau Revoir et Change Éclair ne font plus reculer leur lanceur si Abri, une immunité ou un talent comme Absorbe-Eau arrête le coup, comme dans les jeux. Rien au graphe ne disait le contraire : `decision-349` (plan 092) visait déjà cette règle, mais seulement pour un coup raté. Un Clone ou un déguisement laisse partir.
+- **Superdofin** : un repli obtenu en frappant un allié ne le transforme pas.
+- **Bekaglaçon** : une neige commencée sous Ciel Gris ne rend pas la glace quand Ciel Gris s'en va.
+- **Synergie** : une fois par combat, K.O. et réanimation compris.
+- **Morphing et Imposteur** : une copie n'a aucun effet de Fantômasque, Tête de Gel, Dégobage, Déclic Fringale, Supermutation, Gaz Inhibiteur, Paléosynthèse ni Charge Quantique (drapeau `notransform` de la source, `inertOnCopy` chez nous).
+- **Dégommage** : les trois masques d'Ogerpon ont une puissance de 60.
+
 #### En attente d'un sprite
 
 Pas jouables (12) : Boréas et Fulguris Formes Totémiques, Necrozma Crinière du Couchant et Ailes de l'Aurore, Limonde de Galar, Zarude Papa, Sylveroy Cavalier du Froid et Cavalier d'Effroi, Fragroin Femelle, Tapatoès Plumages Bleu, Jaune et Blanc. Jouables avec l'apparence d'avant : Darumacho de Galar en Mode Transe, Nigosier Gobe-Tout et Gobe-Chu.

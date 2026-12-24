@@ -394,7 +394,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Victorieux (Victory Star)** (plan 261) | Précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins (`accuracy-check`). |
 | **Illusion** (plan 261) | Marqueur sans effet : pas de banc auquel emprunter une apparence. |
 | **Chasse-Neige (Slush Rush)** (plan 261) | Vitesse ×2 sous la neige (`weatherSpeedBoost`). |
-| **Mode Transe (Zen Mode)** (plan 314) | `onEndTurn` : Transe à la moitié des PV ou moins, retour au-dessus. Formes prises en combat : `BATTLE_FORMS` (data) et `changeBattleForm` (core), seul point d'entrée. |
+| **Mode Transe (Zen Mode)** (plan 314) | `onEndTurn` : Transe à la moitié des PV ou moins, retour au-dessus. Formes prises en combat : `BATTLE_FORMS` (data), `changeBattleForm` (core), seul point d'entrée, et `formsTurnedBy`, qui réserve chaque talent à son espèce. |
 | **Griffe Dure, Méga Blaster, Prognathe (Tough Claws, Mega Launcher, Strong Jaw)** (plan 262) | Contact ×1,3, Pulsation ×1,5, Morsure ×1,5 (drapeaux de capacité). |
 | **Toison Épaisse (Fur Coat)** (plan 262) | Défense ×2, donc aussi contre Choc Psy, pas contre ce qui lit une autre stat (`hits-defense`). |
 | **Peau Gelée (Refrigerate)** (plan 262) | Capacités Normal converties en Glace, puissance ×1,2 (`convertsNormalMovesTo`). |

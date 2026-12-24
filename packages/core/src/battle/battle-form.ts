@@ -93,9 +93,31 @@ export function changeBattleForm(
   ];
 }
 
+/** The species each talent or move turns: on anybody else it changes no form, however it got there. */
+const TURNED_SPECIES: Readonly<Record<string, readonly string[]>> = {
+  "zen-mode": ["darmanitan", "darmanitan-galar"],
+  "power-construct": ["zygarde", "zygarde-10"],
+  schooling: ["wishiwashi"],
+  "shields-down": ["minior"],
+  "stance-change": ["aegislash"],
+  disguise: ["mimikyu"],
+  "gulp-missile": ["cramorant"],
+  "ice-face": ["eiscue"],
+  "hunger-switch": ["morpeko"],
+  "zero-to-hero": ["palafin"],
+  "relic-song": ["meloetta"],
+};
+
+/** The forms `cause`, a talent or a move, may give `pokemon`, the starting one first; none to the wrong species. */
+export function formsTurnedBy(cause: string, pokemon: PokemonInstance): readonly BattleForm[] {
+  return TURNED_SPECIES[cause]?.includes(startingDefinitionId(pokemon)) === true
+    ? (pokemon.battleForms ?? [])
+    : [];
+}
+
 /** From its first form to its second, and back (Déclic Fringale, Chant Antique). */
-export function turnBattleForm(pokemon: PokemonInstance): BattleEvent[] {
-  const [first, second] = pokemon.battleForms ?? [];
+export function turnBattleForm(pokemon: PokemonInstance, cause: string): BattleEvent[] {
+  const [first, second] = formsTurnedBy(cause, pokemon);
   const next = pokemon.definitionId === first?.definitionId ? second : first;
   return changeBattleForm(pokemon, next?.definitionId);
 }
