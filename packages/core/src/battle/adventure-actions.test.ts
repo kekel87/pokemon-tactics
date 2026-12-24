@@ -7,10 +7,14 @@ import { Direction } from "../enums/direction";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
 import { buildAdventure } from "../testing/build-adventure";
+import { MockBattle } from "../testing/mock-battle";
 import { MockPokemon } from "../testing/mock-pokemon";
+import type { BattleState } from "../types/battle-state";
+import type { PokemonInstance } from "../types/pokemon-instance";
 import { directionFromTo } from "../utils/direction";
 import { ballCaptureChance, countsForSide } from "./adventure-actions";
 import type { BattleEngine } from "./BattleEngine";
+import { isFallen } from "./fighters";
 
 describe("trainer on the grid (plan 255)", () => {
   it("offers balls on wild mons in range and items on hurt allies, no attacks", () => {
@@ -327,5 +331,63 @@ describe("ballCaptureChance (plan 258)", () => {
     expect(weak).toBeGreaterThan(healthy);
     expect(weak).toBeLessThanOrEqual(1);
     expect(ballCaptureChance(wild, AdventureItemId.Potion)).toBe(0);
+  });
+});
+
+describe("a capture is no K.O. (plan 313)", () => {
+  function captureWild(
+    prepare: (state: BattleState, wild: PokemonInstance, ally: PokemonInstance) => void,
+  ) {
+    const { engine, state } = buildAdventure(1);
+    const wild = state.pokemon.get("wild");
+    const ally = state.pokemon.get("ally");
+    if (!wild || !ally) {
+      throw new Error("a mon is missing");
+    }
+    wild.lastHitBy = { attackerId: ally.id, moveId: "tackle" };
+    prepare(state, wild, ally);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.ThrowBall,
+      pokemonId: "trainer",
+      itemId: AdventureItemId.PokeBall,
+      targetPosition: wild.position,
+    });
+    expect(state.adventure?.capturedIds).toEqual([wild.id]);
+    return { state, wild, ally, types: events.map(({ type }) => type) };
+  }
+
+  it("does not drag its hunter down under Destiny Bond", () => {
+    const { ally, types } = captureWild((_, wild) => {
+      wild.volatileStatuses.push({ type: StatusType.DestinyBond, remainingTurns: 1 });
+    });
+    expect(ally.currentHp).toBeGreaterThan(0);
+    expect(types).not.toContain(BattleEventType.DestinyBondTriggered);
+  });
+
+  it("seals no move under Grudge", () => {
+    const { ally, types } = captureWild((_, wild) => {
+      wild.volatileStatuses.push({ type: StatusType.Grudge, remainingTurns: 1 });
+    });
+    expect(ally.grudgeLockedMoveIds).toBeUndefined();
+    expect(types).not.toContain(BattleEventType.GrudgeTriggered);
+  });
+
+  it("wakes neither Soul-Heart nor Receiver, and is no fallen ally", () => {
+    const { state, wild, ally } = captureWild((prepared, captured, hunter) => {
+      hunter.abilityId = "soul-heart";
+      captured.abilityId = "moxie";
+      prepared.pokemon.set(
+        "receiver",
+        MockPokemon.fresh(MockBattle.player2Slow, {
+          id: "receiver",
+          abilityId: "receiver",
+          position: { x: 4, y: 0 },
+        }),
+      );
+    });
+    expect(ally.statStages.spAttack).toBe(0);
+    expect(state.pokemon.get("receiver")?.abilityIdOverride).toBeUndefined();
+    expect(state.lastAllyFaintAtAction?.[wild.playerId]).toBeUndefined();
+    expect(isFallen(state, wild)).toBe(false);
   });
 });

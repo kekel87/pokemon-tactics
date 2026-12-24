@@ -289,6 +289,10 @@ import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from 
 
 type EventHandler = (event: BattleEvent) => void;
 
+/** Why a Pokémon leaves the battle. */
+const Departure = { Ko: "ko", Forfeit: "forfeit", Capture: "capture" } as const;
+type Departure = (typeof Departure)[keyof typeof Departure];
+
 /** The events that tell how the stages of `from` become those of `to`. */
 function stageChanges(from: PokemonInstance, to: PokemonInstance): BattleEvent[] {
   return Object.values(StatName).flatMap((stat) => {
@@ -3353,7 +3357,7 @@ export class BattleEngine {
       };
       this.emit(koEvent);
       events.push(koEvent);
-      this.handleKo(pokemon.id, events, true);
+      this.handleKo(pokemon.id, events, Departure.Forfeit);
     }
 
     // Même garde-fou que l'auto-K.O. d'une action : le joueur suivant ne doit jamais hériter d'un
@@ -6521,7 +6525,7 @@ export class BattleEngine {
       this.emit(event);
     }
     if (captured !== null) {
-      this.handleKo(captured.id, events);
+      this.handleKo(captured.id, events, Departure.Capture);
     }
     this.turnState.hasActed = true;
     // Un objet ou une ball engage le tour : le déplacement d'avant ne s'annule plus.
@@ -6602,7 +6606,15 @@ export class BattleEngine {
     return null;
   }
 
-  private handleKo(pokemonId: string, events: BattleEvent[], isForfeit = false): void {
+  /**
+   * A Pokémon leaves the battle: what it carried and what held on to it goes. Only a real K.O. wakes
+   * what answers one; a captured Pokémon was not knocked out.
+   */
+  private handleKo(
+    pokemonId: string,
+    events: BattleEvent[],
+    departure: Departure = Departure.Ko,
+  ): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
       return;
@@ -6610,7 +6622,7 @@ export class BattleEngine {
 
     // Sacrifice family (plan 147): resolve Lien du Destin / Rancune while the KO'd mon still carries
     // its volatiles and `lastHitBy` (both cleared below). Read the killing-blow attribution once.
-    const killedBy = pokemon.lastHitBy;
+    const killedBy = departure === Departure.Capture ? undefined : pokemon.lastHitBy;
     const talentAtFall = effectiveAbilityId(pokemon);
     const hasDestinyBond = pokemon.volatileStatuses.some((v) => v.type === StatusType.DestinyBond);
     const hasGrudge = pokemon.volatileStatuses.some((v) => v.type === StatusType.Grudge);
@@ -6661,10 +6673,10 @@ export class BattleEngine {
     }
 
     // Action clock (B3): record the faint for Retaliate ("ally fainted since my last action").
-    if (this.state.lastAllyFaintAtAction === undefined) {
-      this.state.lastAllyFaintAtAction = {};
+    if (departure !== Departure.Capture && pokemon.isTrainer !== true) {
+      this.state.lastAllyFaintAtAction ??= {};
+      this.state.lastAllyFaintAtAction[pokemon.playerId] = this.state.actionCounter ?? 0;
     }
-    this.state.lastAllyFaintAtAction[pokemon.playerId] = this.state.actionCounter ?? 0;
 
     this.report(returnToStartingForm(pokemon), events);
     clearVolatileState(pokemon);
@@ -6711,7 +6723,7 @@ export class BattleEngine {
     this.emit(eliminatedEvent);
     events.push(eliminatedEvent);
 
-    if (!isForfeit) {
+    if (departure === Departure.Ko) {
       if (pokemon.isTrainer !== true) {
         this.report(soulHeartBoosts(this.state, pokemonId), events);
       }
