@@ -27,4 +27,21 @@ describe("wording of the move tags", () => {
       expect(tags).not.toContain("+1");
     }
   });
+
+  it("tells how many turns a move locks its user in, as its data says", () => {
+    for (const { id, lockIn } of moves.values()) {
+      if (lockIn === undefined) {
+        continue;
+      }
+      const { minTurns, maxTurns } = lockIn;
+      const span = minTurns === maxTurns ? `${minTurns}` : `${minTurns}-${maxTurns}`;
+      for (const tags of tagsOf(id)) {
+        expect(tags, id).toMatch(new RegExp(`🔁 \\D+ ${span} (tours|turns|turnos)`));
+      }
+    }
+  });
+
+  it("names Abri by its official French name", () => {
+    expect(LOCALES.fr["moveTooltip.tag.bypassProtect"]).toBe("🚫 Ignore Abri / Détection");
+  });
 });
