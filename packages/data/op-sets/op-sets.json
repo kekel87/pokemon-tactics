@@ -8786,7 +8786,7 @@
       "gender": null,
       "source": "smogon",
       "sourceUrl": "https://pkmn.github.io/smogon/data/sets/champions.json",
-      "notes": "Libéro lui donne le type de sa première attaque. Ballon Brûlant part à quatre cases. S'il rate, l'Assurance Échec monte sa Vitesse. Objet du set d'origine : Loupe."
+      "notes": "Libéro lui donne le type de sa première attaque. Son attaque Feu part à quatre cases. S'il rate, l'Assurance Échec monte sa Vitesse. Objet du set d'origine : Loupe."
     },
     {
       "id": "inteleon-sniper",
