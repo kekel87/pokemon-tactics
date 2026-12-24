@@ -2733,6 +2733,9 @@ const megaLauncher: AbilityHandler = {
   onDamageModify: (context) => (context.isAttacker && context.move.flags?.pulse ? 1.5 : 1),
 };
 
+// Amour Filial (parental-bond): a single-target move strikes a second time for a quarter of the damage.
+const parentalBond: AbilityHandler = { id: "parental-bond", secondStrikeShare: 0.25 };
+
 // Prognathe (strong-jaw): bite moves ×1.5.
 const strongJaw: AbilityHandler = {
   id: "strong-jaw",
@@ -4189,6 +4192,7 @@ export const abilityHandlers: AbilityHandler[] = [
   zenMode,
   powerConstruct,
   toughClaws,
+  parentalBond,
   megaLauncher,
   strongJaw,
   furCoat,

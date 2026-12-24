@@ -17,6 +17,8 @@ export type Effect =
       hits?: number | { min: number; max: number };
       /** Per-hit base power for escalating multi-hit moves (triple-axel: [20, 40, 60]). Length = hit count. */
       escalatingHitPower?: number[];
+      /** Share of the damage every hit after the first one deals (Amour Filial). */
+      laterHitShare?: number;
       /** Multi-hit driven by the user's team: one hit per healthy ally, power from each ally's base Attack (beat-up). */
       teamBeatUp?: boolean;
       /** Chance (0-100) that the move strikes with twice its power (fickle-beam). */

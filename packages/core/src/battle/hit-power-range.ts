@@ -13,6 +13,8 @@ export interface HitPowerRange {
   best: readonly number[];
   /** Average draw as a share of the best one, for whoever weighs the move instead of showing it. */
   averageShare: number;
+  /** Share of the damage every hit after the first one deals, when it isn't all of it. */
+  laterHitShare?: number;
 }
 
 function sum(values: readonly number[]): number {
@@ -89,7 +91,12 @@ export function hitPowerRange(
     };
   }
   if (typeof hits === "number" || luck.landsEveryHit) {
-    return { worst: best, best, averageShare: 1 };
+    return {
+      worst: best,
+      best,
+      averageShare: 1,
+      ...(damage?.laterHitShare === undefined ? {} : { laterHitShare: damage.laterHitShare }),
+    };
   }
   const averageHits = sum(
     MULTI_HIT_PROBABILITIES.map((chance, index) => chance * (hits.min + index)),

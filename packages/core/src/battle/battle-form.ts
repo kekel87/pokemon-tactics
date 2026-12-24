@@ -10,18 +10,24 @@ import { effectiveBaseSpeed } from "./effective-base-speed";
 import { computeCombatStats } from "./stat-calculator";
 import { computeMovement } from "./stat-modifier";
 
+/** `ownAbilityId`: the talent that comes with the form, for the ones that change it. */
+type FormTraits = Pick<PokemonDefinition, "id" | "baseStats" | "weight"> & {
+  ownAbilityId?: string | undefined;
+};
+
 /** The forms of a combatant, the one it joins the battle in first. */
 export function buildBattleForms(
-  definitions: readonly Pick<PokemonDefinition, "id" | "baseStats" | "weight">[],
+  definitions: readonly FormTraits[],
   level: number,
   nature?: Nature,
   statSpread?: StatSpread,
 ): BattleForm[] {
-  return definitions.map(({ id, baseStats, weight }) => ({
+  return definitions.map(({ id, baseStats, weight, ownAbilityId }) => ({
     definitionId: id,
     baseStats: { ...baseStats },
     combatStats: computeCombatStats(baseStats, level, nature, statSpread),
     weight,
+    ...(ownAbilityId === undefined ? {} : { abilityId: ownAbilityId }),
   }));
 }
 
@@ -34,7 +40,8 @@ export function startingDefinitionId(pokemon: PokemonInstance): string {
  * The only way a combatant changes form: types, stats and weight become those of `definitionId`, its
  * stages, ailment and item stay, and so does its HP unless the form has a different maximum (Zygarde:
  * the difference is added). As in the games, what a move had done to its types and stats goes
- * (Détrempage, Permuvitesse, Allègement).
+ * (Détrempage, Permuvitesse, Allègement). A form with a talent of its own (Mega Evolution) brings it,
+ * whatever it had been given instead (Échange); Suc Digestif keeps weighing on the new one.
  *
  * Nothing happens to a Morphing copy, nor to a mon that does not have the form or is already in it.
  */
@@ -56,6 +63,12 @@ export function changeBattleForm(
   pokemon.baseStats = form.baseStats;
   pokemon.combatStats = form.combatStats;
   pokemon.weight = form.weight;
+  if (form.abilityId !== undefined) {
+    pokemon.abilityId = form.abilityId;
+    pokemon.abilityIdOverride = undefined;
+    pokemon.abilityFirstTriggered = undefined;
+    pokemon.abilityTurnCounter = undefined;
+  }
   pokemon.typeOverride = undefined;
   pokemon.addedType = undefined;
   pokemon.attackStatOverride = undefined;

@@ -16,7 +16,8 @@ export type Action =
       copiedMonId?: string;
     }
   | { kind: typeof ActionKind.EndTurn; pokemonId: string; direction: Direction }
-  | { kind: typeof ActionKind.UndoMove; pokemonId: string };
+  | { kind: typeof ActionKind.UndoMove; pokemonId: string }
+  | { kind: typeof ActionKind.MegaEvolve; pokemonId: string };
 
 export interface ActionResult {
   success: boolean;

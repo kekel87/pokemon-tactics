@@ -6,4 +6,6 @@ export interface BattleForm {
   baseStats: BaseStats;
   combatStats: BaseStats;
   weight: number;
+  /** The talent that comes with the form, once and for all (Mega Evolution); absent when the holder keeps its own. */
+  abilityId?: string;
 }

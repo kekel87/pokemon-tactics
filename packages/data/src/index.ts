@@ -24,6 +24,14 @@ export {
   resolveHeldItemForm,
   resolveHeldItemFormMoves,
 } from "./playable/held-item-forms";
+export type { MegaStone } from "./playable/mega-stones";
+export {
+  getMegaName,
+  isMegaForm,
+  lockedMegaStones,
+  MEGA_STONES,
+  megaEvolutionWith,
+} from "./playable/mega-stones";
 export { playablePokemon } from "./playable/playable-pokemon";
 export type {
   PlayablePokemonCustom,

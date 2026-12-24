@@ -15,6 +15,8 @@ export interface DamageEstimate extends DamageBounds {
    * what is thrown at both. Absent when no Clone stands in the way.
    */
   readonly pastClone?: DamageBounds;
+  /** Two blows at least, for a reason the move itself does not tell (Amour Filial). */
+  readonly isStruckTwice?: true;
   readonly effectiveness: number;
   readonly facingModifier: number;
   /** Height differential multiplier (uphill/downhill); 1 when flat or the move ignores height. */

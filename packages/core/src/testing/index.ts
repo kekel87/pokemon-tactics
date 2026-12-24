@@ -8,6 +8,7 @@ export { buildThreeCampEngine } from "./build-three-camp-engine";
 export { damageTo } from "./damage-events";
 export { endActiveTurn } from "./end-active-turn";
 export { endTurnUntilActor } from "./end-turn-until-actor";
+export { megaHolderTraits } from "./mega-holder";
 export { MockBattle } from "./mock-battle";
 export { MockMap } from "./mock-map";
 export { MockMove } from "./mock-move";
