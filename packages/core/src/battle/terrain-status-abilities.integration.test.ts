@@ -69,3 +69,35 @@ it("lets Ignifu-Voile walk across magma unburned", () => {
   expect(cross("water-veil").statuses).toHaveLength(0);
   expect(cross("water-veil").events).toContain(BattleEventType.AbilityActivated);
 });
+
+it.each([
+  ["Ignifu-Voile", "water-veil", TerrainType.Magma, Weather.None],
+  ["Feuille Garde", "leaf-guard", TerrainType.Magma, Weather.Sun],
+  ["Vaccin", "immunity", TerrainType.Swamp, Weather.None],
+  ["Feuille Garde", "leaf-guard", TerrainType.Swamp, Weather.Sun],
+])(
+  "announces %s once for one stop on the ground (%s, %s)",
+  (_name, abilityId, terrain, weather) => {
+    const { engine, state } = setupMove("tackle", { caster: { abilityId } });
+    const stop = { x: CASTER_TILE.x, y: CASTER_TILE.y - 1 };
+    MockBattle.setTile(state, stop.x, stop.y, { terrain });
+    state.weather = weather;
+    state.weatherTurnsRemaining = weather === Weather.None ? 0 : 5;
+    const announced: string[] = [];
+    engine.on(BattleEventType.AbilityActivated, (event) => {
+      if (event.type === BattleEventType.AbilityActivated) {
+        announced.push(event.abilityId);
+      }
+    });
+
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [stop],
+    });
+    endActiveTurn(engine);
+
+    expect(announced).toEqual([abilityId]);
+    expect(state.pokemon.get("caster")?.statusEffects).toEqual([]);
+  },
+);
