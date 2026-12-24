@@ -12,6 +12,7 @@ import { effectiveAbilityId } from "./effective-ability";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveWeight } from "./effective-weight";
 import { isInFieldGlobalZone } from "./field-global-system";
+import { isFallen } from "./fighters";
 import { happenedSinceLastAction } from "./happened-since-last-action";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { rolloutEffectivePower } from "./rollout-streak";
@@ -184,8 +185,7 @@ function faintedAllyCount(attacker: PokemonInstance, battleState?: BattleState):
     if (
       pokemon.id !== attacker.id &&
       pokemon.playerId === attacker.playerId &&
-      pokemon.isTrainer !== true &&
-      pokemon.currentHp <= 0
+      isFallen(battleState, pokemon)
     ) {
       count += 1;
     }
