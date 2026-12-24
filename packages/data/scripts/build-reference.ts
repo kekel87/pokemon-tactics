@@ -1275,6 +1275,9 @@ const EXCLUDED_ITEM_CATEGORIES = new Set([
   "picnic",
 ]);
 
+// Items PokeAPI files under an excluded category and that a form needs (plan 314).
+const KEPT_ITEMS = new Set(["adamant-crystal", "lustrous-globe"]);
+
 // Z-crystal and Tera-related item name patterns
 const EXCLUDED_ITEM_PATTERNS = [
   /z$/i, // Z-crystals end with "z"
@@ -1292,7 +1295,7 @@ function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): Ite
     const category = (data.category as { name: string })?.name ?? "unknown";
 
     // Filter by category
-    if (EXCLUDED_ITEM_CATEGORIES.has(category)) {
+    if (EXCLUDED_ITEM_CATEGORIES.has(category) && !KEPT_ITEMS.has(id)) {
       continue;
     }
 

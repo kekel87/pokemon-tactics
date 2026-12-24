@@ -2228,8 +2228,18 @@
       "name": "dialga"
     },
     {
+      "number": "0483",
+      "name": "dialga-origin",
+      "form": "0001"
+    },
+    {
       "number": "0484",
       "name": "palkia"
+    },
+    {
+      "number": "0484",
+      "name": "palkia-origin",
+      "form": "0001"
     },
     {
       "number": "0485",
@@ -3000,6 +3010,26 @@
       "name": "genesect"
     },
     {
+      "number": "0649",
+      "name": "genesect-douse",
+      "form": "0001"
+    },
+    {
+      "number": "0649",
+      "name": "genesect-shock",
+      "form": "0002"
+    },
+    {
+      "number": "0649",
+      "name": "genesect-burn",
+      "form": "0003"
+    },
+    {
+      "number": "0649",
+      "name": "genesect-chill",
+      "form": "0004"
+    },
+    {
       "number": "0650",
       "name": "chespin"
     },
@@ -3600,6 +3630,91 @@
       "name": "silvally"
     },
     {
+      "number": "0773",
+      "name": "silvally-fighting",
+      "form": "0001"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-flying",
+      "form": "0002"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-poison",
+      "form": "0003"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-ground",
+      "form": "0004"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-rock",
+      "form": "0005"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-bug",
+      "form": "0006"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-ghost",
+      "form": "0007"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-steel",
+      "form": "0008"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-fire",
+      "form": "0009"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-water",
+      "form": "0010"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-grass",
+      "form": "0011"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-electric",
+      "form": "0012"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-psychic",
+      "form": "0013"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-ice",
+      "form": "0014"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-dragon",
+      "form": "0015"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-dark",
+      "form": "0016"
+    },
+    {
+      "number": "0773",
+      "name": "silvally-fairy",
+      "form": "0017"
+    },
+    {
       "number": "0774",
       "name": "minior"
     },
@@ -4022,8 +4137,18 @@
       "name": "zacian"
     },
     {
+      "number": "0888",
+      "name": "zacian-crowned",
+      "form": "0001"
+    },
+    {
       "number": "0889",
       "name": "zamazenta"
+    },
+    {
+      "number": "0889",
+      "name": "zamazenta-crowned",
+      "form": "0001"
     },
     {
       "number": "0890",
@@ -4491,6 +4616,21 @@
       "name": "ogerpon"
     },
     {
+      "number": "1017",
+      "name": "ogerpon-wellspring",
+      "form": "0001"
+    },
+    {
+      "number": "1017",
+      "name": "ogerpon-hearthflame",
+      "form": "0002"
+    },
+    {
+      "number": "1017",
+      "name": "ogerpon-cornerstone",
+      "form": "0003"
+    },
+    {
       "number": "1018",
       "name": "archaludon"
     },
@@ -4526,7 +4666,9 @@
     "Special0",
     "Special10"
   ],
-  "portraits": ["Normal"],
+  "portraits": [
+    "Normal"
+  ],
   "directions": [
     "South",
     "SouthEast",

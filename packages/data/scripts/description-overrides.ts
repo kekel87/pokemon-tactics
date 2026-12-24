@@ -741,6 +741,127 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "Giratina qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Spectre.",
     es: "Si Giratina lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Fantasma.",
   },
+  // Plan 314: the items that fix a form at battle start and never leave their Pokémon.
+  "adamant-crystal": {
+    en: "Dialga holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Steel-type moves.",
+    fr: "Dialga qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Acier.",
+    es: "Si Dialga lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Acero.",
+  },
+  "lustrous-globe": {
+    en: "Palkia holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Water-type moves.",
+    fr: "Palkia qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Eau.",
+    es: "Si Palkia lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Agua.",
+  },
+  "rusted-sword": {
+    en: "Zacian holding it fights as Crowned Sword, Fairy and Steel type; its Iron Head becomes Behemoth Blade.",
+    fr: "Zacian qui la tient combat sous sa forme Épée Suprême, de types Fée et Acier ; sa Tête de Fer devient Gladius Maximus.",
+    es: "Si Zacian la lleva, combate como Espada Suprema, de tipo Hada y Acero; su Cabeza de Hierro pasa a ser Tajo Supremo.",
+  },
+  "rusted-shield": {
+    en: "Zamazenta holding it fights as Crowned Shield, Fighting and Steel type; its Iron Head becomes Behemoth Bash.",
+    fr: "Zamazenta qui le tient combat sous sa forme Bouclier Suprême, de types Combat et Acier ; sa Tête de Fer devient Aegis Maxima.",
+    es: "Si Zamazenta lo lleva, combate como Escudo Supremo, de tipo Lucha y Acero; su Cabeza de Hierro pasa a ser Embate Supremo.",
+  },
+  "wellspring-mask": {
+    en: "Ogerpon wearing it gains the Water type and the Water Absorb Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+    fr: "Ogerpon qui le porte gagne le type Eau et le talent Absorbe-Eau. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+    es: "Si Ogerpon la lleva, gana el tipo Agua y la habilidad Absorbe Agua. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo.",
+  },
+  "hearthflame-mask": {
+    en: "Ogerpon wearing it gains the Fire type and the Mold Breaker Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+    fr: "Ogerpon qui le porte gagne le type Feu et le talent Brise Moule. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+    es: "Si Ogerpon la lleva, gana el tipo Fuego y la habilidad Rompemoldes. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo.",
+  },
+  "cornerstone-mask": {
+    en: "Ogerpon wearing it gains the Rock type and the Sturdy Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+    fr: "Ogerpon qui le porte gagne le type Roche et le talent Fermeté. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+    es: "Si Ogerpon la lleva, gana el tipo Roca y la habilidad Robustez. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo.",
+  },
+  "bug-memory": {
+    en: "Silvally holding it becomes Bug type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Insecte, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Bicho, y también su Multiataque.",
+  },
+  "dark-memory": {
+    en: "Silvally holding it becomes Dark type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Ténèbres, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Siniestro, y también su Multiataque.",
+  },
+  "dragon-memory": {
+    en: "Silvally holding it becomes Dragon type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Dragon, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Dragón, y también su Multiataque.",
+  },
+  "electric-memory": {
+    en: "Silvally holding it becomes Electric type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Électrik, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Eléctrico, y también su Multiataque.",
+  },
+  "fairy-memory": {
+    en: "Silvally holding it becomes Fairy type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Fée, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Hada, y también su Multiataque.",
+  },
+  "fighting-memory": {
+    en: "Silvally holding it becomes Fighting type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Combat, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Lucha, y también su Multiataque.",
+  },
+  "fire-memory": {
+    en: "Silvally holding it becomes Fire type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Feu, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Fuego, y también su Multiataque.",
+  },
+  "flying-memory": {
+    en: "Silvally holding it becomes Flying type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Vol, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Volador, y también su Multiataque.",
+  },
+  "ghost-memory": {
+    en: "Silvally holding it becomes Ghost type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Spectre, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Fantasma, y también su Multiataque.",
+  },
+  "grass-memory": {
+    en: "Silvally holding it becomes Grass type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Plante, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Planta, y también su Multiataque.",
+  },
+  "ground-memory": {
+    en: "Silvally holding it becomes Ground type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Sol, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Tierra, y también su Multiataque.",
+  },
+  "ice-memory": {
+    en: "Silvally holding it becomes Ice type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Glace, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Hielo, y también su Multiataque.",
+  },
+  "poison-memory": {
+    en: "Silvally holding it becomes Poison type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Poison, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Veneno, y también su Multiataque.",
+  },
+  "psychic-memory": {
+    en: "Silvally holding it becomes Psychic type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Psy, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Psíquico, y también su Multiataque.",
+  },
+  "rock-memory": {
+    en: "Silvally holding it becomes Rock type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Roche, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Roca, y también su Multiataque.",
+  },
+  "steel-memory": {
+    en: "Silvally holding it becomes Steel type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Acier, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Acero, y también su Multiataque.",
+  },
+  "water-memory": {
+    en: "Silvally holding it becomes Water type, and so does its Multi-Attack.",
+    fr: "Silvallié qui la tient devient de type Eau, son Coup Varia-Type aussi.",
+    es: "Si Silvally lo lleva, pasa a ser de tipo Agua, y también su Multiataque.",
+  },
   // Plan 260: Speed becomes the Charge Time gain on the grid.
   "iron-ball": {
     en: "The holder gains Charge Time at half speed and is grounded: Ground moves hit it, entry hazards affect it.",

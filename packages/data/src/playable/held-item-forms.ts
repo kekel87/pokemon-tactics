@@ -22,7 +22,7 @@ export const PLATE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.PixiePlate, PokemonType.Fairy],
 ]);
 
-/** Drives: the type each one gives to Techno-Buster. */
+/** Drives: the type each one gives to Techno-Buster. Genesect only changes its look. */
 export const DRIVE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.DouseDrive, PokemonType.Water],
   [HeldItemId.ShockDrive, PokemonType.Electric],
@@ -30,7 +30,7 @@ export const DRIVE_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.ChillDrive, PokemonType.Ice],
 ]);
 
-/** Memories: the type each one gives to Coup Varia-Type. */
+/** Memories: the type each one gives to Silvally (RKS System) and to Coup Varia-Type. */
 export const MEMORY_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.BugMemory, PokemonType.Bug],
   [HeldItemId.DarkMemory, PokemonType.Dark],
@@ -51,10 +51,11 @@ export const MEMORY_TYPES: ReadonlyMap<HeldItemId, PokemonType> = new Map([
   [HeldItemId.WaterMemory, PokemonType.Water],
 ]);
 
-/** Species whose items change a move and not their form: they keep hold of them all the same. */
-const LOCKED_MOVE_ITEMS: ReadonlyMap<string, ReadonlyMap<HeldItemId, PokemonType>> = new Map([
-  ["genesect", DRIVE_TYPES],
-  ["silvally", MEMORY_TYPES],
+/** Masks: Ogerpon's form under each one. Massue Liane takes its type from that form. */
+export const MASK_FORMS: ReadonlyMap<HeldItemId, string> = new Map([
+  [HeldItemId.WellspringMask, "ogerpon-wellspring"],
+  [HeldItemId.HearthflameMask, "ogerpon-hearthflame"],
+  [HeldItemId.CornerstoneMask, "ogerpon-cornerstone"],
 ]);
 
 /**
@@ -69,22 +70,58 @@ export const HELD_ITEM_FORMS: readonly HeldItemForm[] = [
     heldItemId,
     formId: `arceus-${type}`,
   })),
+  { speciesId: "genesect", heldItemId: HeldItemId.DouseDrive, formId: "genesect-douse" },
+  { speciesId: "genesect", heldItemId: HeldItemId.ShockDrive, formId: "genesect-shock" },
+  { speciesId: "genesect", heldItemId: HeldItemId.BurnDrive, formId: "genesect-burn" },
+  { speciesId: "genesect", heldItemId: HeldItemId.ChillDrive, formId: "genesect-chill" },
+  ...[...MEMORY_TYPES].map(([heldItemId, type]) => ({
+    speciesId: "silvally",
+    heldItemId,
+    formId: `silvally-${type}`,
+  })),
+  { speciesId: "dialga", heldItemId: HeldItemId.AdamantCrystal, formId: "dialga-origin" },
+  { speciesId: "palkia", heldItemId: HeldItemId.LustrousGlobe, formId: "palkia-origin" },
+  {
+    speciesId: "zacian",
+    heldItemId: HeldItemId.RustedSword,
+    formId: "zacian-crowned",
+    tradedMove: { from: "iron-head", to: "behemoth-blade" },
+  },
+  {
+    speciesId: "zamazenta",
+    heldItemId: HeldItemId.RustedShield,
+    formId: "zamazenta-crowned",
+    tradedMove: { from: "iron-head", to: "behemoth-bash" },
+  },
+  ...[...MASK_FORMS].map(([heldItemId, formId]) => ({ speciesId: "ogerpon", heldItemId, formId })),
 ];
 
 /** The definition a `speciesId` holding `heldItemId` fights as: its form, or the species itself. */
 export function resolveHeldItemForm(speciesId: string, heldItemId: HeldItemId | undefined): string {
-  return (
-    HELD_ITEM_FORMS.find((form) => form.speciesId === speciesId && form.heldItemId === heldItemId)
-      ?.formId ?? speciesId
+  return findHeldItemForm(speciesId, heldItemId)?.formId ?? speciesId;
+}
+
+/** The moves `speciesId` fights with: its form may trade one of those the team chose. */
+export function resolveHeldItemFormMoves(
+  speciesId: string,
+  heldItemId: HeldItemId | undefined,
+  moveIds: readonly string[],
+): string[] {
+  const traded = findHeldItemForm(speciesId, heldItemId)?.tradedMove;
+  return moveIds.map((moveId) => (moveId === traded?.from ? traded.to : moveId));
+}
+
+function findHeldItemForm(
+  speciesId: string,
+  heldItemId: HeldItemId | undefined,
+): HeldItemForm | undefined {
+  return HELD_ITEM_FORMS.find(
+    (form) => form.speciesId === speciesId && form.heldItemId === heldItemId,
   );
 }
 
-/** Items `speciesId` keeps hold of (all its form items, Genesect's Drives, Silvally's Memories), empty for most species. */
+/** Items `speciesId` keeps hold of (all its form items), empty for most species. */
 export function lockedHeldItemIds(speciesId: string): HeldItemId[] {
-  const moveItems = LOCKED_MOVE_ITEMS.get(speciesId);
-  if (moveItems !== undefined) {
-    return [...moveItems.keys()];
-  }
   return HELD_ITEM_FORMS.filter((form) => form.speciesId === speciesId).map(
     (form) => form.heldItemId,
   );
