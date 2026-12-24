@@ -277,6 +277,11 @@ export interface AbilityHandler {
    * holder (Ailes Bourrasque: Flying moves at full HP). Read by `BattleEngine.moveCtBaseCost`.
    */
   moveCtMultiplierFor?: (holder: PokemonInstance, move: MoveDefinition) => number;
+  /**
+   * Priority the talent adds to one move in the games (Farceur, Ailes Bourrasque, Prioguérison): for
+   * `priorityGuardOf` alone, the grid pays it in Charge Time.
+   */
+  movePriorityBonusFor?: (holder: PokemonInstance, move: MoveDefinition) => number;
   /** The holder's status moves have no effect on Dark-type enemies (Farceur's canon counter). */
   statusMovesFailOnDark?: boolean;
   /**
