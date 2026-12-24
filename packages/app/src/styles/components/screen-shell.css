@@ -32,11 +32,21 @@
     font-size: var(--font-size-md);
     line-height: var(--line-height-base);
 
-    /*
-     * Petits écrans (plan 179). Ces écrans vivaient sur les tokens `:root` fixes, d'où le « on
-     * dirait qu'il ne scale pas comme le reste » (humain, 2026-08-06, sur téléphone réel).
-     */
     @media (height < 500px), (width < 900px) {
+      /* Ancré aux bords, donc soumis à l'encoche et à la barre de gestes en paysage. */
+      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      padding-block-end: env(safe-area-inset-bottom);
+    }
+  }
+
+  /*
+   * Petits écrans (plan 179). Ces écrans vivaient sur les tokens `:root` fixes, d'où le « on
+   * dirait qu'il ne scale pas comme le reste » (humain, 2026-08-06, sur téléphone réel).
+   * L'après-combat de l'Aventure les partage : sa boîte de dialogue est la même que sur la carte.
+   */
+  @media (height < 500px), (width < 900px) {
+    .scr-root,
+    .adv-after-battle {
       --font-size-xs: 12px;
       --font-size-sm: 13px;
       --font-size-md: 15px;
@@ -47,10 +57,6 @@
       --spacing-xl: 10px;
       --pad-control-y: 5px;
       --pad-control-x: 9px;
-
-      /* Ancré aux bords, donc soumis à l'encoche et à la barre de gestes en paysage. */
-      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-      padding-block-end: env(safe-area-inset-bottom);
     }
   }
 
@@ -59,6 +65,7 @@
   .scr-root input,
   .scr-root select,
   .scr-root button,
+  .adv-after-battle button,
   .scr-root textarea {
     font-size: inherit;
     line-height: var(--line-height-tight);

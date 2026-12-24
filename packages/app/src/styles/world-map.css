@@ -83,9 +83,6 @@
   }
 
   .wm-zoom {
-    position: absolute;
-    inset-block-start: var(--spacing-md);
-    inset-inline-end: var(--spacing-md);
     padding: var(--spacing-xxs) var(--spacing-sm);
     background: var(--color-bg-surface);
     border: 1px solid var(--color-border-surface);

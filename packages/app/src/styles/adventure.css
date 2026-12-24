@@ -38,6 +38,8 @@
     display: none;
     inline-size: calc(100% / var(--after-battle-scale));
     block-size: calc(100% / var(--after-battle-scale));
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-base);
     background: var(--color-dialogue-dim);
     transform: scale(var(--after-battle-scale));
     transform-origin: 0 0;
@@ -217,16 +219,18 @@
     font: inherit;
   }
 
+  /* Au coin, avec le zoom : au milieu, il couvrait le nom du lieu au nord de Red. */
   .adv-hud {
     position: absolute;
     inset-block-start: var(--spacing-md);
-    inset-inline-start: 50%;
-    translate: -50% 0;
+    inset-inline-end: var(--spacing-md);
     display: flex;
     gap: var(--spacing-xs);
+    align-items: center;
   }
 
   .adv-hud button {
+    min-block-size: var(--target-min);
     padding: var(--spacing-xxs) var(--spacing-sm);
     font: inherit;
     font-weight: bold;
