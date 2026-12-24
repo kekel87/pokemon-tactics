@@ -33,6 +33,7 @@ import {
   effectiveCombatStats,
   effectiveHeldItem,
   FieldTerrain,
+  fightersOf,
   formsTurnedBy,
   getFieldTerrainAt,
   hasSubstitute,
@@ -92,9 +93,7 @@ function nearestLivingEnemy(
   self: PokemonInstance,
   state: { pokemon: Map<string, PokemonInstance> },
 ): PokemonInstance | undefined {
-  const enemies = [...state.pokemon.values()].filter(
-    (p) => p.playerId !== self.playerId && p.currentHp > 0,
-  );
+  const enemies = fightersOf(state).filter((p) => p.playerId !== self.playerId && p.currentHp > 0);
   if (enemies.length === 0) {
     return undefined;
   }
@@ -408,7 +407,7 @@ const intimidate: AbilityHandler = {
     const events: BattleEvent[] = [];
     const targetIds: string[] = [];
 
-    for (const pokemon of context.state.pokemon.values()) {
+    for (const pokemon of fightersOf(context.state)) {
       if (pokemon.playerId === context.self.playerId) {
         continue;
       }
@@ -564,7 +563,7 @@ const magnetPull: AbilityHandler = {
     const events: BattleEvent[] = [];
     const targetIds: string[] = [];
 
-    for (const pokemon of context.state.pokemon.values()) {
+    for (const pokemon of fightersOf(context.state)) {
       if (pokemon.playerId === context.self.playerId) {
         continue;
       }
@@ -1720,7 +1719,7 @@ const download: AbilityHandler = {
   onBattleStart: (context) => {
     let nearest: PokemonInstance | undefined;
     let nearestDistance = Number.POSITIVE_INFINITY;
-    for (const pokemon of context.state.pokemon.values()) {
+    for (const pokemon of fightersOf(context.state)) {
       if (pokemon.playerId === context.self.playerId || pokemon.currentHp <= 0) {
         continue;
       }
@@ -1934,7 +1933,7 @@ const healer: AbilityHandler = {
       return [];
     }
     const events: BattleEvent[] = [];
-    for (const ally of context.state.pokemon.values()) {
+    for (const ally of fightersOf(context.state)) {
       if (
         ally.id === context.self.id ||
         ally.currentHp <= 0 ||
@@ -1986,7 +1985,7 @@ const pickup: AbilityHandler = {
     if (self.heldItemId !== undefined) {
       return [];
     }
-    const spenders = [...state.pokemon.values()].filter(
+    const spenders = fightersOf(state).filter(
       (mon) =>
         mon.id !== self.id &&
         mon.currentHp > 0 &&
@@ -2258,7 +2257,7 @@ function revealEnemyInfo(
   context: BattleStartContext,
   reveal: (pokemon: PokemonInstance) => void,
 ): BattleEvent[] {
-  for (const pokemon of context.state.pokemon.values()) {
+  for (const pokemon of fightersOf(context.state)) {
     if (pokemon.playerId !== context.self.playerId && pokemon.currentHp > 0) {
       reveal(pokemon);
     }
@@ -2515,7 +2514,7 @@ const badDreams: AbilityHandler = {
       return [];
     }
     const events: BattleEvent[] = [];
-    for (const foe of context.state.pokemon.values()) {
+    for (const foe of fightersOf(context.state)) {
       if (
         foe.playerId === context.self.playerId ||
         foe.currentHp <= 0 ||
@@ -3189,7 +3188,7 @@ const cottonDown: AbilityHandler = {
     }
     const events: BattleEvent[] = [];
     const targetIds: string[] = [];
-    for (const target of state.pokemon.values()) {
+    for (const target of fightersOf(state)) {
       if (
         target.id === self.id ||
         target.currentHp <= 0 ||
@@ -3574,7 +3573,7 @@ function onArrival(
 /** Living teammates within 2 tiles, the nearest first. */
 function teammatesNearby({ self, state }: AuraCheckContext): PokemonInstance[] {
   const distance = (mon: PokemonInstance) => manhattanDistance(mon.position, self.position);
-  return [...state.pokemon.values()]
+  return fightersOf(state)
     .filter(
       (mon) =>
         mon.id !== self.id &&
@@ -3690,7 +3689,7 @@ const supersweetSyrup: AbilityHandler = {
     if (self.abilityFirstTriggered === true || self.currentHp <= 0) {
       return [];
     }
-    const foes = [...state.pokemon.values()].filter(
+    const foes = fightersOf(state).filter(
       (pokemon) =>
         pokemon.playerId !== self.playerId &&
         pokemon.currentHp > 0 &&
@@ -4002,7 +4001,7 @@ const pastelVeil: AbilityHandler = {
   id: "pastel-veil",
   onAuraCheck: ({ self, state }) => {
     const events: BattleEvent[] = [];
-    for (const mon of state.pokemon.values()) {
+    for (const mon of fightersOf(state)) {
       if (
         mon.playerId !== self.playerId ||
         mon.currentHp <= 0 ||
