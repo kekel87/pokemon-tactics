@@ -19,6 +19,8 @@ import {
   getPokemonName,
   loadData,
   localizedText,
+  MEGA_STONES,
+  megaEvolutionWith,
   type OpSet,
   playablePokemon,
   type TeamBuilderRegistry,
@@ -232,8 +234,13 @@ export function getItemInfo(id: HeldItemId): AvailableItem | null {
   return getCache().itemById.get(id) ?? null;
 }
 
-export function getAllAvailableItems(): readonly AvailableItem[] {
-  return getCache().allItems;
+/** What the picker offers `pokemonId`: its Mega Stones first, then every item but the stones of others. */
+export function getItemsFor(pokemonId: string): readonly AvailableItem[] {
+  const { allItems } = getCache();
+  return [
+    ...allItems.filter(({ id }) => megaEvolutionWith(pokemonId, id) !== undefined),
+    ...allItems.filter(({ id }) => !MEGA_STONES.has(id)),
+  ];
 }
 
 export function getMoveDefinition(id: string): MoveDefinition | null {

@@ -402,6 +402,7 @@ export class EditLeftPanel {
     }
     input.addEventListener("click", () => {
       openItemPickerModal({
+        pokemonId: slot.pokemonId,
         onSelect: (item) => this.callbacks.onItemChange(item === null ? null : item.id),
       });
     });
