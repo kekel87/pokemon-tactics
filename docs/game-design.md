@@ -691,12 +691,12 @@ K.O. rend la forme de départ, annuler un déplacement aussi, et une copie de Mo
   prochain remplissage de jauge, le déplacement restant suit.
 - Fin : au K.O. Un Pokémon ranimé revient dans sa forme de base et ne peut plus méga-évoluer.
 - Une météo posée par la Méga suit notre règle de la météo rivale : la plus lente garde la main.
-- Une Méga qui ne vole plus (Méga-Dracaufeu X) au-dessus d'une case mortelle tombe K.O. ; l'aperçu l'annonce.
+- Une Méga qui ne vole plus (Méga-Dracaufeu X) au-dessus d'une case mortelle tombe K.O., pièges de la case compris (Picots, Pièges de Roc) ; l'aperçu l'annonce.
 - La gemme ne quitte jamais son porteur. Tenue par une autre espèce, c'est un objet ordinaire et sans effet.
 - L'adversaire ne voit la gemme qu'après la transformation ; aucun palier d'IA ne la lit avant.
 
 **Objet verrouillé** (règle officielle) : la Plaque d'Arceus et l'Orbe Platiné de Giratina ne quittent
-jamais leur porteur. Sabotage touche sans retirer l'objet ni prendre son bonus ; Larcin, Implore, Tour de
+jamais leur porteur. Sabotage touche sans retirer l'objet ni prendre son bonus (tant que l'objet est caché, sa prévision va du coup sans bonus au coup avec bonus, quel que soit l'objet) ; Larcin, Implore, Tour de
 Magie et Passe-Passe échouent.
 
 ---
