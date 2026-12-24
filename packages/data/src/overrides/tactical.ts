@@ -5529,4 +5529,95 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     targeting: { kind: TargetingKind.Blast, range: { min: 2, max: 4 }, radius: 1 },
     effects: [{ kind: EffectKind.Damage }],
   },
+  "anchor-shot": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Trapped, chance: 100, positionLinked: true },
+    ],
+  },
+  "double-iron-bash": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage, hits: 2 },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
+  },
+  "spirit-shackle": {
+    // Tisse Ombre : le lien tient jusqu'à la portée de la capacité.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        status: StatusType.Trapped,
+        chance: 100,
+        positionLinked: true,
+        linkRadius: 3,
+      },
+    ],
+  },
+  "dire-claw": {
+    // Griffes Funestes : 30 % et tranchante, valeurs de Champions.
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.Status,
+        statuses: [StatusType.Poisoned, StatusType.Paralyzed, StatusType.Asleep],
+        chance: 30,
+      },
+    ],
+    flags: { slicing: true },
+  },
+  "stone-axe": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.PostEntryHazard, hazardKind: EntryHazardKind.StealthRock },
+    ],
+  },
+  decorate: {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    targetsAlly: true,
+    effects: [
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 2,
+        target: EffectTarget.Targets,
+      },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpAttack,
+        stages: 2,
+        target: EffectTarget.Targets,
+      },
+    ],
+    effectTier: EffectTier.DoubleBuff,
+  },
+  overdrive: {
+    targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "snipe-shot": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "aura-wheel": {
+    targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
+    ],
+    requiresSpecies: "morpeko",
+  },
+  "jungle-healing": {
+    // Selve Salvatrice : soi et alliés dans le rayon 2, comme Prière Lunaire.
+    targeting: { kind: TargetingKind.Self },
+    effects: [
+      { kind: EffectKind.HealTarget, percent: 0.25, radius: 2 },
+      { kind: EffectKind.CureTeamStatus, radius: 2 },
+    ],
+  },
 };
