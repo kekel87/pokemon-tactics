@@ -19,6 +19,7 @@ import {
   sandboxInstanceId,
 } from "@pokemon-tactic/view-core";
 import type { Navigate } from "../app/screen-manager.js";
+import { battleAudioReady } from "../audio/audio-preload.js";
 import type { PointerSource } from "../input/pointer-source.js";
 import type { RendererBackend } from "../renderer-backend.js";
 import { initSandboxStudioDom, teardownSandboxStudioDom } from "../sandbox-studio-dom.js";
@@ -277,12 +278,12 @@ export function mountSandboxStudio(
     pointerSource = attachPointerSourceForScene(activeStage.canvas, activeCombat);
     overlay.setProgress(0.2);
     // The teams' generations download behind the veil: the billboards read their atlases at spawn.
+    const fighters = config.teams.flatMap((team) => team.members.map((member) => member.pokemon));
     const [loaded] = await Promise.all([
       loadTiledMap(mapUrl),
       activeCombat.ready,
-      preloadCombatSprites(
-        config.teams.flatMap((team) => team.members.map((member) => member.pokemon)),
-      ),
+      preloadCombatSprites(fighters),
+      battleAudioReady(undefined, fighters),
     ]);
     if (localAbort.signal.aborted) {
       overlay.cancel();

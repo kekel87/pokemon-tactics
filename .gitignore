@@ -122,7 +122,7 @@ assets-src/effects/
 
 # Sound sources (plan 238): PokeRogue move animations + sounds (mostly Pokémon Reborn rips) and
 # PokeAPI cries, regeneratable via `pnpm build-audio`. Only the packed bundle
-# (packages/app/public/assets/audio/sounds.bin + sounds-manifest.json) ships.
+# (packages/app/public/assets/audio/sounds-*.bin + sounds-manifest.json) ships.
 assets-src/audio/
 
 # Références visuelles non libres du mode Aventure (cartes de fans, captures) : jamais commitées.

@@ -19,6 +19,8 @@ vi.mock("./sound-bank", () => ({ soundBundleReady: vi.fn() }));
 
 const MENU_THEME = "rs-center";
 const BATTLE_TRACK = "bw-trainer";
+const FIGHTERS = ["pikachu", "ninetales-alola"];
+const CRIES = ["cry:pikachu", "cry:ninetales"];
 
 const NEVER = new Promise<void>(() => undefined);
 
@@ -80,34 +82,34 @@ describe("audio preload", () => {
   });
 
   describe("battleAudioReady", () => {
-    it("asks for the sound bundle and the battle's music, and resolves once they are in", async () => {
-      watch(battleAudioReady(BATTLE_TRACK));
+    it("asks for the sounds with the fighters' cries and the battle's music, and resolves once they are in", async () => {
+      watch(battleAudioReady(BATTLE_TRACK, FIGHTERS));
 
       expect(await elapse(0)).toBe(true);
-      expect(soundBundleReady).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(soundBundleReady).mock.calls).toEqual([[CRIES]]);
       expect(vi.mocked(preloadMusic).mock.calls).toEqual([[MusicBus.Battle, BATTLE_TRACK]]);
       expect(soundReady).not.toHaveBeenCalled();
     });
 
     it("asks for the bundle alone for a setup without a music choice", async () => {
-      watch(battleAudioReady(undefined));
+      watch(battleAudioReady(undefined, FIGHTERS));
 
       expect(await elapse(0)).toBe(true);
-      expect(soundBundleReady).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(soundBundleReady).mock.calls).toEqual([[CRIES]]);
       expect(preloadMusic).not.toHaveBeenCalled();
     });
 
     it("resolves at once when a load fails", async () => {
       vi.mocked(soundBundleReady).mockRejectedValue(new Error("offline"));
       vi.mocked(preloadMusic).mockRejectedValue(new Error("offline"));
-      watch(battleAudioReady(BATTLE_TRACK));
+      watch(battleAudioReady(BATTLE_TRACK, FIGHTERS));
 
       expect(await elapse(0)).toBe(true);
     });
 
     it("gives up at the cap when the bundle never comes, and not before", async () => {
       vi.mocked(soundBundleReady).mockReturnValue(NEVER);
-      watch(battleAudioReady(BATTLE_TRACK));
+      watch(battleAudioReady(BATTLE_TRACK, FIGHTERS));
 
       expect(await elapse(AUDIO_LOAD_CAP_MS - 1)).toBe(false);
       expect(await elapse(1)).toBe(true);

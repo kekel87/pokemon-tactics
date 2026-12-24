@@ -82,7 +82,7 @@ They are downloaded and re-encoded by `pnpm build-music`; one file per track shi
 
 None of them carries a license of its own. The sounds are downloaded by `pnpm build-audio`, which keeps only
 the sound names and timings of PokeRogue's (AGPL) animation files, never the files themselves; only
-the packed bundle `sounds.bin`, its index `sounds-manifest.json` and the three interface sounds
+the packed files `sounds-*.bin`, their index `sounds-manifest.json` and the three interface sounds
 (`audio/ui/`) ship with the game.
 
 ## Type, category and status icons

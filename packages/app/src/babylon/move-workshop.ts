@@ -46,6 +46,7 @@ import {
   targetRelation,
 } from "@pokemon-tactic/view-core";
 import type { AtelierConfig } from "../atelier-boot.js";
+import { battleAudioReady } from "../audio/audio-preload.js";
 import { getLanguage, t } from "../i18n/index.js";
 import type { TranslationKey } from "../i18n/types.js";
 import type { RendererBackend } from "../renderer-backend.js";
@@ -363,8 +364,13 @@ export function mountMoveWorkshop(
     // Nor its effects still in flight (a projectile half-way, a fading puff).
     combat.clearMoveEffects();
 
-    // The two species' generations download before their billboards and animation timings read them.
-    const [map] = await Promise.all([mapReady, loadSprites([attacker, target])]);
+    // The two species' generations download before their billboards and animation timings read them,
+    // and the sounds before the attack plays them.
+    const [map] = await Promise.all([
+      mapReady,
+      loadSprites([attacker, target]),
+      battleAudioReady(undefined, [attacker, target]),
+    ]);
     if (battleSignal.aborted) {
       return;
     }

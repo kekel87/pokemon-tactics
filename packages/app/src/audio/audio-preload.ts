@@ -1,5 +1,6 @@
 import { getSettings } from "../settings";
 import { MusicBus, soundReady } from "./audio-player";
+import { cryId } from "./cry-id";
 import { INTERFACE_SOUNDS } from "./interface-sounds";
 import { preloadMusic } from "./music-player";
 import { soundBundleReady } from "./sound-bank";
@@ -7,7 +8,7 @@ import { soundBundleReady } from "./sound-bank";
 /**
  * What the loading bars wait on for the sound (plan 240, playtest on a phone): heard late, a sound
  * fetched on demand reads as a bug. The splash bar waits for what the menus play at once — the
- * interface sounds and the menus' theme — and a battle's loading veil for its sound bundle and its
+ * interface sounds and the menus' theme — and a battle's loading veil for its sound files and its
  * music.
  *
  * Never longer than `AUDIO_LOAD_CAP_MS`, and never a failure: on a slow network the game opens
@@ -33,10 +34,16 @@ export function menuAudioReady(): Promise<void> {
   ]);
 }
 
-/** A battle's sound bundle and its music (none for a setup without a music choice). */
-export function battleAudioReady(musicId: string | undefined): Promise<void> {
+/**
+ * A battle's sounds, the cries of `pokemonIds` among them, and its music (none for a setup without a
+ * music choice).
+ */
+export function battleAudioReady(
+  musicId: string | undefined,
+  pokemonIds: readonly string[],
+): Promise<void> {
   return settledWithinCap([
-    soundBundleReady(),
+    soundBundleReady(pokemonIds.map(cryId)),
     musicId === undefined ? Promise.resolve() : preloadMusic(MusicBus.Battle, musicId),
   ]);
 }
