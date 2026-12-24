@@ -2987,8 +2987,7 @@ const battery: AbilityHandler = { id: "battery" };
 const soulHeart: AbilityHandler = { id: "soul-heart" };
 const disguise: AbilityHandler = { id: "disguise" };
 
-// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha), copying
-// (Danseuse, Receveur).
+// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha).
 const schooling: AbilityHandler = { id: "schooling" };
 const rksSystem: AbilityHandler = { id: "rks-system" };
 // Escampette, Repli Tactique: home as soon as the action leaves the holder at half its HP or less.
@@ -3004,6 +3003,7 @@ const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
 // Corps Coloré: foes' dashes, the priority moves of the grid, have no effect on its side.
 const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromDashes: true };
+// Danseuse, Receveur: markers read by `copied-talents`.
 
 // ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
 
@@ -3301,10 +3301,9 @@ const perishBody: AbilityHandler = {
 // Boost Acier (steely-spirit): marker read by `ally-move-boost`.
 const steelySpirit: AbilityHandler = { id: "steely-spirit" };
 
-// No effect yet (see plan 264, « À valider »): no move redirection on the grid (Propulseur, Nerfs
-// d'Acier).
-const propellerTail: AbilityHandler = { id: "propeller-tail" };
-const stalwart: AbilityHandler = { id: "stalwart" };
+// Propulseur, Nerfs d'Acier: Par Ici and Poudre Fureur, the grid's redirection, don't sway the holder.
+const propellerTail: AbilityHandler = { id: "propeller-tail", ignoresRedirection: true };
+const stalwart: AbilityHandler = { id: "stalwart", ignoresRedirection: true };
 
 /**
  * The talents of arrival play once each time their holder comes home or withdraws, the grid's reading
@@ -3597,7 +3596,7 @@ const orichalcumPulse: AbilityHandler = {
 };
 
 // Moteur à Hadrons (hadron-engine): Electric Terrain at the start of the battle. Its Sp. Atk boost on
-// the terrain is not read (see plan 265, « À valider »).
+// the terrain is read by `paradox-boost`.
 const hadronEngine: AbilityHandler = {
   id: "hadron-engine",
   terrainAutoSetter: FieldTerrain.Electric,
@@ -3655,6 +3654,7 @@ const myceliumMight: AbilityHandler = {
 const poisonPuppeteer: AbilityHandler = { id: "poison-puppeteer" };
 
 // ===== Plan 265: Gen 9 abilities of other slots (lot D) =====
+// Emprise Toxique (poison-puppeteer): marker read by `puppeteerConfusions`.
 
 // Chien de Garde (guard-dog): Intimidation raises its Attack instead, and it cannot be pushed.
 const guardDog: AbilityHandler = {
@@ -3714,7 +3714,7 @@ const surgeSurfer: AbilityHandler = {
   terrainSpeedBoost: { terrain: FieldTerrain.Electric, multiplier: 2 },
 };
 
-// Osmose (power-of-alchemy): marker, read by `inheritTalent` when a teammate faints.
+// Osmose (power-of-alchemy): marker, read by `receiveTalent` when a teammate faints.
 const powerOfAlchemy: AbilityHandler = { id: "power-of-alchemy" };
 
 const ALLY_CARE_RADIUS = 2;

@@ -11,7 +11,10 @@ import { effectiveCombatStats } from "./effective-combat-stats";
 import { activeHeldItemId } from "./field-global-system";
 import { getFieldTerrainAt } from "./field-terrain-system";
 
+const HADRON_ENGINE_MULTIPLIER = 5461 / 4096;
 const PARADOX_STAT_MULTIPLIER = 1.3;
+
+const PARADOX_SPEED_MULTIPLIER = 1.5;
 
 const BOOSTABLE_STATS = [
   StatName.Attack,
@@ -23,9 +26,9 @@ const BOOSTABLE_STATS = [
 
 /**
  * Paléosynthèse (protosynthesis, under sun) and Charge Quantique (quark-drive, standing on Electric
- * Terrain), or either one while holding Énergie Booster: the holder's highest stat ×1.3. Only the four
- * battle stats are read here, after the roll, because the damage calc has no `state`; a Speed peak
- * gives nothing.
+ * Terrain), or either one while holding Énergie Booster: the holder's highest stat ×1.3, or
+ * its CT gain ×1.5 when that stat is Speed. The four battle stats are read after the roll, because the
+ * damage calc has no `state`.
  */
 function paradoxBoostedStat(
   state: BattleState,
@@ -51,6 +54,23 @@ function paradoxBoostedStat(
     }
   }
   return best;
+}
+
+export function paradoxCtMultiplier(state: BattleState, pokemon: PokemonInstance): number {
+  return paradoxBoostedStat(state, pokemon) === StatName.Speed ? PARADOX_SPEED_MULTIPLIER : 1;
+}
+
+/** Moteur à Hadrons (hadron-engine): Sp. Atk ×4/3 while the holder stands on Electric Terrain. */
+export function hadronEngineMultiplier(
+  state: BattleState,
+  attacker: PokemonInstance,
+  move: MoveDefinition,
+): number {
+  return move.category === Category.Special &&
+    effectiveAbilityId(attacker) === "hadron-engine" &&
+    getFieldTerrainAt(state, attacker.position) === FieldTerrain.Electric
+    ? HADRON_ENGINE_MULTIPLIER
+    : 1;
 }
 
 export function paradoxBoostMultiplier(

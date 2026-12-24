@@ -39,7 +39,7 @@ import { grassPeltMultiplier } from "./grass-pelt";
 import { HELPING_HAND_MULTIPLIER } from "./handlers/handle-helping-hand";
 import { hitsDefense } from "./hits-defense";
 import { crushesMinimized } from "./minimize-system";
-import { paradoxBoostMultiplier } from "./paradox-boost";
+import { hadronEngineMultiplier, paradoxBoostMultiplier } from "./paradox-boost";
 import { plusMultiplier } from "./plus-system";
 import { ruinMultiplier } from "./ruin-system";
 import { supremeOverlordMultiplier } from "./supreme-overlord";
@@ -340,8 +340,10 @@ export function resolveDamageContext(
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target, resolvedMove),
       crushesMinimized(resolvedMove, target) ? 2 : 1,
-      // Paléosynthèse, Charge Quantique, Fléaux, Général Suprême: one stat change read from the field.
+      // Paléosynthèse, Charge Quantique, Moteur à Hadrons, Fléaux, Général Suprême: one stat change
+      // read from the field.
       paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
+        hadronEngineMultiplier(state, attacker, resolvedMove) *
         ruinMultiplier(state, attacker, target, resolvedMove) *
         supremeOverlordMultiplier(state, attacker, resolvedMove),
       allyMoveBoostMultiplier(state, attacker, resolvedMove),

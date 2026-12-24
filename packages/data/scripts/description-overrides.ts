@@ -313,14 +313,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Duplica el daño a un objetivo que se ha retirado o ha vuelto a su zona inicial desde su último turno.",
   },
   dancer: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "When a Pokémon within 3 tiles uses a dance move, the holder uses it right after.",
+    fr: "Quand un Pokémon à 3 cases ou moins utilise une capacité de danse, le porteur la lance juste après.",
+    es: "Cuando un Pokémon a 3 casillas o menos usa un movimiento de baile, el portador lo usa justo después.",
   },
   receiver: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "Takes the Ability of an ally within 2 tiles when it faints.",
+    fr: "Prend le talent d'un allié à 2 cases ou moins quand il tombe K.O.",
+    es: "Adquiere la habilidad de un aliado a 2 casillas o menos cuando se debilita.",
   },
   dazzling: {
     en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
@@ -391,14 +391,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Al recibir un movimiento de contacto, el portador y los Pokémon a su lado se debilitan en 3 turnos, salvo si se alejan.",
   },
   "propeller-tail": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "The holder is not turned around by Follow Me or Rage Powder.",
+    fr: "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+    es: "Señuelo y Polvo Ira no hacen girarse al portador.",
   },
   stalwart: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "The holder is not turned around by Follow Me or Rage Powder.",
+    fr: "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
+    es: "Señuelo y Polvo Ira no hacen girarse al portador.",
   },
   "screen-cleaner": {
     en: "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",
@@ -426,14 +426,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Reduce un 25 % la Defensa Especial de los demás Pokémon a 2 casillas o menos, aliados incluidos.",
   },
   protosynthesis: {
-    en: "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
-    fr: "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
-    es: "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+    en: "Under sun, or while holding Booster Energy, boosts the holder's highest stat by 30%, or by 50% if it is Speed.",
+    fr: "Sous le soleil, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur, ou de 50 % si c'est la Vitesse.",
+    es: "Con sol, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador, o un 50 % si es la Velocidad.",
   },
   "quark-drive": {
-    en: "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%.",
-    fr: "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur.",
-    es: "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador.",
+    en: "On Electric Terrain, or while holding Booster Energy, boosts the holder's highest stat by 30%, or by 50% if it is Speed.",
+    fr: "Sur le Champ Électrifié, ou en tenant l'Énergie Booster, augmente de 30 % la stat la plus haute du porteur, ou de 50 % si c'est la Vitesse.",
+    es: "En Campo Eléctrico, o llevando Energía potenciadora, aumenta un 30 % la característica más alta del portador, o un 50 % si es la Velocidad.",
   },
   "toxic-debris": {
     en: "When hit by a physical move, scatters Toxic Spikes under the attacker.",
@@ -451,9 +451,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Al recibir un ataque, cubre el suelo alrededor del portador con Campo de Hierba.",
   },
   "hadron-engine": {
-    en: "Sets Electric Terrain at the start of the battle.",
-    fr: "Pose un Champ Électrifié au début du combat.",
-    es: "Crea un Campo Eléctrico al inicio del combate.",
+    en: "Sets Electric Terrain at the start of the battle. On this terrain, the holder's Special Attack is boosted by a third.",
+    fr: "Pose un Champ Électrifié au début du combat. Sur ce champ, l'Attaque Spéciale du porteur augmente d'un tiers.",
+    es: "Crea un Campo Eléctrico al inicio del combate. En este campo, el Ataque Especial del portador aumenta un tercio.",
   },
   "armor-tail": {
     en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
@@ -484,6 +484,11 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "Copies the stat boosts of enemies within 3 tiles.",
     fr: "Copie les hausses de stats des adversaires à 3 cases ou moins.",
     es: "Copia las subidas de características de los rivales a 3 casillas o menos.",
+  },
+  "poison-puppeteer": {
+    en: "Pokémon poisoned by the holder's moves are also confused.",
+    fr: "Les Pokémon empoisonnés par les capacités du porteur sont aussi rendus confus.",
+    es: "Los Pokémon envenenados por los movimientos del portador también quedan confusos.",
   },
 };
 
