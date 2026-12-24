@@ -5,6 +5,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
+import { changeBattleForm } from "./battle-form";
 
 /** Fantômasque: what the broken disguise costs its holder. */
 const DISGUISE_LOSS_FRACTION = 1 / 8;
@@ -47,19 +48,25 @@ export function intactShell(
   return null;
 }
 
-/** The shell is gone for the rest of the battle. */
-export function breakShell(target: PokemonInstance, shell: FirstHitShell): BattleEvent {
+/**
+ * The shell is gone, and it shows (Bekaglaçon's bare head, Mimiqui's torn rag): for the rest of the battle,
+ * or until it snows again for Tête de Gel.
+ */
+export function breakShell(target: PokemonInstance, shell: FirstHitShell): BattleEvent[] {
   if (shell.abilityId === "ice-face") {
     target.iceFaceBroken = true;
   } else {
     target.disguiseBroken = true;
   }
-  return {
-    type: BattleEventType.AbilityActivated,
-    pokemonId: target.id,
-    abilityId: shell.abilityId,
-    targetIds: [target.id],
-  };
+  return [
+    {
+      type: BattleEventType.AbilityActivated,
+      pokemonId: target.id,
+      abilityId: shell.abilityId,
+      targetIds: [target.id],
+    },
+    ...changeBattleForm(target, target.battleForms?.[1]?.definitionId),
+  ];
 }
 
 /**
@@ -80,7 +87,7 @@ export function strikeShell(
   target.currentHp -= lost;
   target.lastHitBy = { attackerId: attacker.id, moveId: move.id };
   const events: BattleEvent[] = [
-    breakShell(target, shell),
+    ...breakShell(target, shell),
     { type: BattleEventType.DamageDealt, targetId: target.id, amount: lost, effectiveness: 1 },
   ];
   if (target.currentHp <= 0) {

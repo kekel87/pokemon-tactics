@@ -75,6 +75,7 @@ export interface TacticalOverride {
   requiresSharedType?: boolean;
   requiresWeather?: WeatherType;
   requiresSpecies?: string;
+  turnsUserForm?: boolean;
   requiresHeldBerry?: boolean;
   fieldTerrainPowerBonus?: {
     who: FieldTerrainBonusWho;
@@ -5037,8 +5038,9 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effectTier: EffectTier.DoubleBuff,
   },
   "relic-song": {
-    // Chant Antique : chant (règle Voix → cone). Le changement de forme de Meloetta n'est pas joué.
+    // Chant Antique : chant (règle Voix → cone). Meloetta change de forme dès qu'il touche quelqu'un.
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
+    turnsUserForm: true,
     effects: [
       { kind: EffectKind.Damage },
       { kind: EffectKind.Status, status: StatusType.Asleep, chance: 10 },
@@ -5619,6 +5621,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
     ],
     requiresSpecies: "morpeko",
+    typeByUserForm: { "morpeko-hangry": PokemonType.Dark },
   },
   "fickle-beam": {
     targeting: { kind: TargetingKind.Line, length: 5 },

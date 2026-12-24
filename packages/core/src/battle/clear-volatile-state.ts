@@ -36,6 +36,8 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   // Back in its starting form, shell included (plan 314).
   disguiseBroken: false,
   iceFaceBroken: false,
+  awaitsSnow: false,
+  hasLeftHome: false,
   attackStatOverride: false,
   chargingMove: false,
   chewedBerry: false,
