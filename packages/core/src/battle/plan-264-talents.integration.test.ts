@@ -219,8 +219,11 @@ describe("Poing Invisible (unseen-fist)", () => {
     return damageTo(result.events, "foe");
   }
 
-  it("hits through Abri with a contact move", () => {
-    expect(hitProtected("unseen-fist", "tackle")).toBeGreaterThan(0);
+  it("hits through Abri with a contact move, for a quarter of the damage", () => {
+    const whole = attack({ abilityId: "unseen-fist" }, {}, "tackle").damage;
+    const share = hitProtected("unseen-fist", "tackle");
+    expect(share).toBeGreaterThan(0);
+    expect(Math.abs(share - whole / 4)).toBeLessThanOrEqual(1);
     expect(hitProtected("run-away", "tackle")).toBe(0);
   });
 

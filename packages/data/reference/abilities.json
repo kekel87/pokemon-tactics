@@ -7678,14 +7678,14 @@
       "es": "Puño Invisible"
     },
     "shortDescription": {
-      "en": "Contact moves can strike through Protect/Detect.",
-      "fr": "Si le Pokémon utilise une attaque directe, celle-ci pourra toucher la cible même si elle se protège.",
-      "es": "Si usa un movimiento de contacto, puede infligir daño al objetivo aunque este se proteja."
+      "en": "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+      "fr": "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+      "es": "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño."
     },
     "longDescription": {
-      "en": "If the Pokémon uses moves that make direct contact, it can attack the target even if the target protects itself.",
-      "fr": "Si le Pokémon utilise une attaque directe, celle-ci pourra toucher la cible même si elle se protège.",
-      "es": "Si usa un movimiento de contacto, puede infligir daño al objetivo aunque este se proteja."
+      "en": "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+      "fr": "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+      "es": "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño."
     },
     "flags": {
       "breakable": false,
