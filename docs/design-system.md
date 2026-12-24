@@ -1406,6 +1406,8 @@ Réglages de mouvement, dans `babylon-constants.ts`, en **temps de combat** (sui
 
 Côté `packages/view-core/src/constants.ts` : `HURT_TREMBLE_PX` (1) et `HURT_TREMBLE_STEP_MS` (33) — le sprite touché tremble d'un pixel de jeu de part et d'autre pendant le clignotement de dégât (d'après `CharAnimHurt` de PMDO).
 
+**Effets propres à une attaque (plan 319, essai pas encore validé)** : Lance-Flammes, Tonnerre, Surf et Séisme ont leur disposition dans `babylon-dedicated-move-effects.ts`, table `DEDICATED_MOVE_EFFECTS`, lue avant l'effet de famille. Leurs réglages restent dans ce fichier, pour que vider la table suffise à les enlever. Leurs particules gardent leurs couleurs PMDO, sauf l'onde du Séisme, teintée en terre. Elles se calent sur les sons du manifeste, comptés depuis le début de l'attaque : changer l'instant d'un son demande de changer la constante `*_AT_MS` correspondante.
+
 Profondeur : `renderingGroupId = 0` comme tout le reste ; un effet posé sur la case d'un Pokemon est tiré vers la caméra (`_CAMERA_PULL`) pour passer devant son sprite.
 
 ---
