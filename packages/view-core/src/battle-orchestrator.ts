@@ -80,6 +80,7 @@ import {
   UPROAR_AURA_INDICATOR_SYMBOL,
 } from "./constants.js";
 import { hpShownAfter, pendingDisplay } from "./event-playback.js";
+import { forecastAsShown } from "./forecast-as-shown.js";
 import { buildMoveContextualView } from "./move-contextual-view.js";
 import {
   CastPose,
@@ -1914,15 +1915,17 @@ export class BattleOrchestrator {
         continue;
       }
       const fogged = pokemon.playerId !== this.viewerPlayerId() && this.context.isEnemyInfoHidden();
-      const asSeen = <T>(read: () => T): T =>
-        fogged ? this.engine.withoutUnseenShell(pokemon, read) : read();
-      if (asSeen(() => this.engine.isFatalGambit(active.id, moveId, pokemon.id))) {
+      const forecast = forecastAsShown(this.context, this.engine, this.state, {
+        attacker: active,
+        moveId,
+        target: pokemon,
+        targetPosition: action.targetPosition,
+      });
+      if (forecast?.isFatalGambit) {
         estimates.push(this.knockOutEstimate(pokemon));
         continue;
       }
-      const estimate = asSeen(() =>
-        this.engine.estimateDamage(active.id, moveId, pokemon.id, action.targetPosition),
-      );
+      const estimate = forecast?.damage;
       if (!estimate) {
         continue;
       }

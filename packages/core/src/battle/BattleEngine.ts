@@ -705,6 +705,12 @@ export class BattleEngine {
         moveType: move.type,
         hitsAirborne: move.hitsAirborne,
       }).blocked === true;
+    const isKnownToFizzle = this.isKnownToFizzle(
+      attacker,
+      effectiveMove,
+      moveId,
+      targetPosition ?? currentDefender.position,
+    );
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => {
       const estimate = estimateDamage(
         striker,
@@ -738,7 +744,7 @@ export class BattleEngine {
         (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
-      if (dashGuard?.revealedAbility === true || isKnownToFloat) {
+      if (dashGuard?.revealedAbility === true || isKnownToFloat || isKnownToFizzle) {
         return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
       }
       if (move.fixedDamage !== undefined) {
@@ -806,6 +812,32 @@ export class BattleEngine {
       // A first hit lost on a shell leaves little between the bounds.
       likely: Math.max(min, Math.floor(max * powers.averageShare)),
     };
+  }
+
+  /** The talent of `other` holds no surprise for `asker`: a teammate's, or one seen at work. */
+  private isAbilitySeenBy(asker: PokemonInstance, other: PokemonInstance): boolean {
+    return other.playerId === asker.playerId || other.revealedAbility === true;
+  }
+
+  /** An explosion that a Moiteur already seen among those it would reach will put out. */
+  private isKnownToFizzle(
+    attacker: PokemonInstance,
+    move: MoveDefinition,
+    moveId: string,
+    aim: Position,
+  ): boolean {
+    if (move.isExplosion !== true && move.stoppedByDamp !== true) {
+      return false;
+    }
+    const seen = this.tilesHitBy(attacker.id, moveId, aim).flatMap((tile) => {
+      const other = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
+      return other !== undefined &&
+        other.id !== attacker.id &&
+        this.isAbilitySeenBy(attacker, other)
+        ? [other]
+        : [];
+    });
+    return findDampInTargets(attacker, seen, move) !== undefined;
   }
 
   /** Clepto-Mânes strikes with the stages it has just taken: both mons as they stand by then. */
@@ -968,6 +1000,9 @@ export class BattleEngine {
       return null;
     }
     const move = this.resolveEffectiveMove(user, rawMove);
+    if (this.isKnownToFizzle(user, move, moveId, targetPosition ?? user.position)) {
+      return null;
+    }
     const dealt = { min: 0, max: 0 };
     let connects = false;
     for (const targetId of targetIds) {
@@ -978,7 +1013,9 @@ export class BattleEngine {
       }
       connects ||= estimate.effectiveness > 0;
       const isBehindClone = shouldSubstituteBlock(user, target, move);
-      if (!isBehindClone && this.shellLossOf(user, target, move) !== null) {
+      const isKnownToAbsorb =
+        this.isAbilitySeenBy(user, target) && this.isStoppedByAbility(user, target, move);
+      if (isKnownToAbsorb || (!isBehindClone && this.shellLossOf(user, target, move) !== null)) {
         continue;
       }
       const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp;
