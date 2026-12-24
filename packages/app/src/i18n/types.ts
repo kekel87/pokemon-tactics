@@ -443,6 +443,7 @@ export interface Translations {
   "worldMap.explore.tower": string;
   "worldMap.explore.plant": string;
   "worldMap.explore.ruins": string;
+  "worldMap.explore.lake": string;
   "worldMap.legend.click": string;
   "worldMap.legend.rightClick": string;
   "worldMap.legend.wheel": string;
