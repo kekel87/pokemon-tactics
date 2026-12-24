@@ -230,7 +230,7 @@ import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from 
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 import { isDamageRecoil } from "./paid-recoil";
 import { paradoxSpeedMultiplier } from "./paradox-boost";
-import { paysLifeOrb } from "./pays-life-orb";
+import { paysLifeOrb, silencesAfterEffects } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
@@ -2382,6 +2382,7 @@ export class BattleEngine {
     const ability = this.abilityRegistry?.getForPokemon(target);
     if (
       ability?.onAfterDamageReceived === undefined ||
+      (ability.isSilencedBySheerForce === true && silencesAfterEffects(attacker, move)) ||
       shouldSubstituteBlock(attacker, target, move)
     ) {
       return false;

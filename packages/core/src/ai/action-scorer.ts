@@ -4367,10 +4367,7 @@ function recoilCost(
         spitShare(attacker, target, move, engine),
     ),
   );
-  const paysLifeOrb =
-    engine.suffersLifeOrb(attacker, move) &&
-    hits.some(({ target }) => !shouldSubstituteBlock(attacker, target, move));
-  const lifeOrb = paysLifeOrb ? LIFE_ORB_RECOIL : 0;
+  const lifeOrb = engine.suffersLifeOrb(attacker, move) ? LIFE_ORB_RECOIL : 0;
   // Riposte et ses pareils ne rendent le coup que si leur porteur tient debout.
   const reflectedShare = (roll: "likely" | "max") =>
     sum(

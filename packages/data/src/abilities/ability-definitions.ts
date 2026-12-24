@@ -56,6 +56,7 @@ import {
   restoreHp,
   StatName,
   StatusType,
+  settleParadoxStat,
   setVisualForm,
   stealHeldItem,
   summonWeather,
@@ -2204,6 +2205,7 @@ const lightMetal: AbilityHandler = { id: "light-metal" };
 // (Glu protects it, Pare-Effet mutes the contact like any contact reaction).
 const pickpocket: AbilityHandler = {
   id: "pickpocket",
+  isSilencedBySheerForce: true,
   onAfterDamageReceived: (context) => {
     const { self, attacker } = context;
     if (
@@ -2308,6 +2310,7 @@ const wonderGuard: AbilityHandler = {
 // Homochromie (color-change): hit by a damaging move of a type it lacks, the holder takes that type.
 const colorChange: AbilityHandler = {
   id: "color-change",
+  isSilencedBySheerForce: true,
   onAfterDamageReceived: (context) => {
     if (
       context.self.currentHp <= 0 ||
@@ -2966,6 +2969,7 @@ const waterCompaction: AbilityHandler = {
 // its Sp. Atk one stage.
 const berserk: AbilityHandler = {
   id: "berserk",
+  isSilencedBySheerForce: true,
   onAfterDamageReceived: (context) => {
     const { self, hpLost } = context;
     const half = self.maxHp / 2;
@@ -3544,8 +3548,20 @@ const screenCleaner: AbilityHandler = {
 
 // Paléosynthèse, Charge Quantique: markers read by `paradox-boost` (sun, Electric Terrain, Énergie
 // Booster).
-const protosynthesis: AbilityHandler = { id: "protosynthesis", unswappable: true };
-const quarkDrive: AbilityHandler = { id: "quark-drive", unswappable: true };
+const pickParadoxStat: AbilityHandler["onAuraCheck"] = ({ self, state, readWeather }) => {
+  settleParadoxStat(state, self, readWeather());
+  return [];
+};
+const protosynthesis: AbilityHandler = {
+  id: "protosynthesis",
+  unswappable: true,
+  onAuraCheck: pickParadoxStat,
+};
+const quarkDrive: AbilityHandler = {
+  id: "quark-drive",
+  unswappable: true,
+  onAuraCheck: pickParadoxStat,
+};
 
 // Fléaux: markers read by `ruin-system` (×0.75 on one stat of every Pokémon within 2 tiles).
 const tabletsOfRuin: AbilityHandler = { id: "tablets-of-ruin" };
@@ -3728,6 +3744,7 @@ const goodAsGold: AbilityHandler = {
 // one stage and raises Attack, Sp. Atk and Speed one stage.
 const angerShell: AbilityHandler = {
   id: "anger-shell",
+  isSilencedBySheerForce: true,
   onAfterDamageReceived: (context) => {
     const { self, hpLost } = context;
     const half = self.maxHp / 2;
