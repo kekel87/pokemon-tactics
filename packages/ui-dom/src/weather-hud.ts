@@ -14,7 +14,7 @@ const WEATHER_LABEL_KEY: Record<WeatherView["kind"], string> = {
   rain: "weather.rain",
   sandstorm: "weather.sandstorm",
   snow: "weather.snow",
-  "strong-winds": "weather.strongWinds",
+  "strong-winds": "weather.strong-winds",
 };
 
 export interface WeatherHud {

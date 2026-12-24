@@ -681,7 +681,7 @@ const en: Translations = {
   "weather.rain": "Rain",
   "weather.sandstorm": "Sandstorm",
   "weather.snow": "Snow",
-  "weather.strongWinds": "Strong Winds",
+  "weather.strong-winds": "Strong Winds",
   "weather.none": "Clear weather",
   "weather.set.sun": "The sunlight turned harsh!",
   "weather.set.rain": "It started to rain!",
@@ -1701,7 +1701,7 @@ const en: Translations = {
     "Deals 1/16 of max HP at the end of each turn, except to Rock-, Ground- and Steel-type Pokémon. Rock-type Pokémon gain +50% Special Defense. Lasts a number of turns of the Pokémon that started it.",
   "describe.weather.snow":
     "Ice-type Pokémon gain +50% Defense, and Blizzard never misses. Lasts a number of turns of the Pokémon that started it.",
-  "describe.weather.strongWinds":
+  "describe.weather.strong-winds":
     "Electric-, Ice- and Rock-type attacks are no longer super effective against the Flying type. No other weather can replace it. Lasts as long as the Pokémon with Delta Stream is in the battle.",
   "describe.tailwind.label":
     "Pokémon facing the way the wind blows fill their CT gauge 50% faster. Lasts a number of the user's turns.",

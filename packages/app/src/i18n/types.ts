@@ -677,7 +677,7 @@ export interface Translations {
   "weather.rain": string;
   "weather.sandstorm": string;
   "weather.snow": string;
-  "weather.strongWinds": string;
+  "weather.strong-winds": string;
   "weather.none": string;
   "weather.set.sun": string;
   "weather.set.rain": string;
@@ -1615,7 +1615,7 @@ export interface Translations {
   "describe.weather.rain": string;
   "describe.weather.sandstorm": string;
   "describe.weather.snow": string;
-  "describe.weather.strongWinds": string;
+  "describe.weather.strong-winds": string;
   "describe.tailwind.label": string;
   "describe.tileInfo.hazard.spikes": string;
   "describe.tileInfo.hazard.stealthRock": string;
