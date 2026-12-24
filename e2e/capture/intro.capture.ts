@@ -282,7 +282,7 @@ test("séquence d'intro", async ({ page }) => {
    * montre un Pokemon complet. Ball'Ombre reste en premier, c'est l'attaque que le combat retient.
    */
   for (const moveName of COMPLETING_MOVES) {
-    // Le premier emplacement vide ; le focus, lui, repart du haut de l'écran après chaque choix.
+    // Le premier emplacement vide, sous la capacité qu'on vient de poser : le focus y est resté.
     await padMoveTo(page, "down", "(no move)");
     await padActivate(page, () => ui.dialog.isVisible());
     await ui.dialogSearch.pressSequentially(moveName);
