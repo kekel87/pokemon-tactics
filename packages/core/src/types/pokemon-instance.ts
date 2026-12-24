@@ -291,8 +291,8 @@ export interface PokemonInstance {
    */
   movedThisTurn?: boolean;
   /**
-   * Back on its spawn zone or withdrawn (Demi-Tour) since its last turn, the grid's reading of a
-   * switch-in: Filature hits it harder, and its own talents of arrival play once (`Settled`). Cleared
+   * Back on its spawn zone, withdrawn (Demi-Tour) or raised since its last turn, the grid's reading of
+   * a switch-in: Filature hits it harder, and its own talents of arrival play once (`Settled`). Cleared
    * when its turn starts.
    */
   arrival?: Arrival;

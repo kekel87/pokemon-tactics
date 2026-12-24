@@ -20,6 +20,7 @@ import {
   selectableMoves,
   setupMove,
 } from "../../testing";
+import { Arrival } from "../../types/arrival";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { Position } from "../../types/position";
 import {
@@ -132,6 +133,7 @@ describe("Second Souffle (revival-blessing)", () => {
     expect(raised).toEqual({
       ...expected,
       timesHit: 4,
+      arrival: Arrival.Fresh,
       hasFreshStatBoost: undefined,
       derivedStats: { ...expected?.derivedStats, movement: raised?.derivedStats.movement },
     });
