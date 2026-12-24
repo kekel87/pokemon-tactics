@@ -138,7 +138,8 @@ function buildModifierChips(
 ): TileInfoChip[] {
   const chips: TileInfoChip[] = [];
   const damage = preview.damage;
-  if (!damage) {
+  // The estimate multiplies whatever it is given: nothing it says bears on a status move.
+  if (!damage || move.category === Category.Status) {
     return chips;
   }
   // Tout ou Rien takes the caster's HP as they are: of all the multipliers, only immunity counts.
