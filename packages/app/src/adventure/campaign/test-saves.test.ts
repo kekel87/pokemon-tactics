@@ -1,4 +1,4 @@
-import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { AdventureRegionId, loadJohtoWorldMap, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   arrivalEvent,
@@ -87,6 +87,8 @@ describe("test saves", () => {
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],
+    ["johto-fredo", "mahogany-town", "leader-pryce"],
+    ["johto-sandra", "blackthorn-city", "leader-clair"],
   ] as const)("%s: in %s, only %s is left in an open gym", async (name, town, leader) => {
     const save = buildTestSave(name);
 
@@ -94,6 +96,19 @@ describe("test saves", () => {
     expect(nextQuestNode(save)).toBe(town);
     expect(gymLock(save, town)).toBeNull();
     expect(nextGymOpponents(save, town).map(({ id }) => id)).toEqual([leader]);
+  });
+
+  it.each([
+    ["johto-ligue", "indigo-plateau"],
+    ["johto-lugia", "whirl-islands"],
+  ] as const)("%s: the quest marker points at %s, reachable from there", async (name, quest) => {
+    const save = buildTestSave(name);
+    expect(nextQuestNode(save)).toBe(quest);
+    expect(lockedNodes(save, (await loadJohtoWorldMap()).edges).has(quest)).toBe(false);
+  });
+
+  it("before Lugia: the League of Johto is won, Lugia waits", () => {
+    expect(legendAt(buildTestSave("johto-lugia"), "whirl-islands")?.species).toBe("lugia");
   });
 
   it("Johto saves keep the levels and the moves of a played game", () => {

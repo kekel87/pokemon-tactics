@@ -262,7 +262,7 @@ export async function giveSiteReward(
         { by: { portrait: "oak", name: "person.oak" }, text: "oak.hallOfFame" },
         { name: save.playerName },
       ),
-      narrationLine("reward.hallOfFame", {
+      narrationLine(site.reward.text, {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),
     ]);
