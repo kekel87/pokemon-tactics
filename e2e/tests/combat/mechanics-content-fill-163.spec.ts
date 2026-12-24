@@ -31,7 +31,7 @@ test("§5.37 Récolte : recrée la baie de pincement consommée en fin de tour (
   const scene = await bootSandbox(HARVEST_SUN_RESTORE);
   await scene.endTurn(); // « Attendre » → fin de tour : la baie se mange puis Récolte la recrée.
   await expect(log(page, /Récolte de Ronflex s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /Ronflex recycle son Baie Lichii/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /Ronflex recycle l'objet Baie Lichii/)).toBeAttached({ timeout: 10_000 });
 });
 
 // ── Piège Sable (arena-trap) — immobilise l'ennemi au sol adjacent (r1 Chebyshev) ─────────────────
