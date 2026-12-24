@@ -434,11 +434,12 @@ export const JOHTO_STORY = {
       reason: "johto.lock.badges",
     },
   ],
-  // Tranche 2 du plan 322 : la suite, vers Rosalia, vient avec la tranche 3.
+  // Tranche 3 du plan 322 : Acajou et le Lac Colère, l'autre côté de l'Antre Noir et la Route 27 viennent ensuite.
   unfinished: {
     between: [
-      ["route-36-2", "route-36-3"],
-      ["route-36-2", "route-37-1"],
+      ["route-42-1", "route-42-2"],
+      ["dark-cave-2", "dark-cave-east"],
+      ["new-bark-town", "route-27-1"],
     ],
     reason: "johto.lock.unfinished",
   },

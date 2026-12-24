@@ -106,6 +106,7 @@ Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) 
 
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
+Johto (plan 322) : `--region johto --until <badge>`, `--sweep` pour ramasser aussi le facultatif.
 
 ## Lignes rouges
 
