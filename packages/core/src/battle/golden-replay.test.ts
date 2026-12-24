@@ -184,7 +184,7 @@ function generateGoldenReplay(seed: number): BattleReplay {
     if (legalActions.length === 0) {
       break;
     }
-    const action = pickAggressiveAction(legalActions, state, moveRegistry, freshRandom);
+    const action = pickAggressiveAction(legalActions, state, moveRegistry, freshRandom, engine);
     const result = engine.submitAction(currentPokemon.playerId, action);
     if (result.success) {
       actions.push(action);
@@ -254,7 +254,13 @@ describe("golden replay", () => {
         break;
       }
 
-      const action = pickAggressiveAction(legalActions, state, moveRegistry, freshRandom);
+      const action = pickAggressiveAction(
+        legalActions,
+        state,
+        moveRegistry,
+        freshRandom,
+        freshEngine,
+      );
       const result = freshEngine.submitAction(currentPokemon.playerId, action);
       if (result.success) {
         generatedActions.push(action);

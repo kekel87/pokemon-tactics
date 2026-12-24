@@ -61,7 +61,7 @@ describe("pickAggressiveAction", () => {
     const { engine, moveRegistry, random } = buildEngine();
     const legalActions = engine.getLegalActions(PlayerId.Player1);
     const state = engine.getGameState(PlayerId.Player1);
-    const action = pickAggressiveAction(legalActions, state, moveRegistry, random);
+    const action = pickAggressiveAction(legalActions, state, moveRegistry, random, engine);
     expect(action.kind).toBe(ActionKind.UseMove);
   });
 
@@ -106,7 +106,7 @@ describe("pickAggressiveAction", () => {
     );
 
     if (!hasAttackInRange) {
-      const action = pickAggressiveAction(legalActions, gameState, moveRegistry, random);
+      const action = pickAggressiveAction(legalActions, gameState, moveRegistry, random, engine);
       expect(action.kind).toBe(ActionKind.Move);
     }
   });
@@ -115,7 +115,7 @@ describe("pickAggressiveAction", () => {
     const { engine, moveRegistry, random } = buildEngine();
     const legalActions = engine.getLegalActions(PlayerId.Player1);
     const state = engine.getGameState(PlayerId.Player1);
-    const action = pickAggressiveAction(legalActions, state, moveRegistry, random);
+    const action = pickAggressiveAction(legalActions, state, moveRegistry, random, engine);
     expect(legalActions).toContainEqual(action);
   });
 
@@ -123,6 +123,8 @@ describe("pickAggressiveAction", () => {
     const state = MockBattle.stateFrom([]);
     const moveRegistry = new Map<string, MoveDefinition>();
     const random = createPrng(1);
-    expect(() => pickAggressiveAction([], state, moveRegistry, random)).toThrow("No legal actions");
+    expect(() =>
+      pickAggressiveAction([], state, moveRegistry, random, buildEngine().engine),
+    ).toThrow("No legal actions");
   });
 });

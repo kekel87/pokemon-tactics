@@ -1,3 +1,4 @@
+import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { ActionKind } from "../enums/action-kind";
 import type { Action } from "../types/action";
@@ -13,13 +14,18 @@ export function pickAggressiveAction(
   state: BattleState,
   moveRegistry: Map<string, MoveDefinition>,
   random: RandomFn,
+  engine: Pick<BattleEngine, "megaOfferOf">,
 ): Action {
   const first = legalActions[0];
   if (!first) {
     throw new Error("No legal actions available");
   }
 
-  const megaEvolution = legalActions.find((action) => action.kind === ActionKind.MegaEvolve);
+  const megaEvolution = legalActions.find(
+    (action) =>
+      action.kind === ActionKind.MegaEvolve &&
+      engine.megaOfferOf(action.pokemonId)?.isFatal === false,
+  );
   if (megaEvolution) {
     return megaEvolution;
   }

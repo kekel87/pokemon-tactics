@@ -156,7 +156,7 @@ quand la géométrie fonctionne déjà depuis sa case, elle **manœuvre exprès*
 
 `ai/mega-value.ts` compare l'échange de coups avec les ennemis proches avant et après la transformation, météo posée
 comprise (`engine.withMegaEvolved`). L'IA méga-évolue dès que ça ne lui coûte rien, et attend seulement si un allié
-capable de tenir y gagne nettement plus. Elle s'en abstient si la case tuerait la Méga. La Méga-Gemme adverse n'est
+capable de tenir y gagne nettement plus. Elle s'en abstient si la case tuerait la Méga (terrain ou pièges), et ne la garde pas pour un allié dans ce cas. L'IA agressive suit la même règle. La Méga-Gemme adverse n'est
 jamais lue avant sa révélation, même par le palier qui voit les objets et talents cachés.
 
 ### 3. Scores négatifs

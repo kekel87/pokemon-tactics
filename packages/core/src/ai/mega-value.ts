@@ -34,7 +34,7 @@ export function isWorthMegaEvolving(
     (ally) =>
       ally.currentHp >= ally.maxHp * LIKELY_TO_LAST &&
       ally.transformState === undefined &&
-      reader.engine.megaOfferOf(ally.id) !== null &&
+      reader.engine.megaOfferOf(ally.id)?.isFatal === false &&
       megaWorth(ally, reader) > worth + WORTH_WAITING,
   );
 }
