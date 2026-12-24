@@ -10,7 +10,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 import type { RandomFn } from "../utils/prng";
-import { scoreAction } from "./action-scorer";
+import { firstStopTowardsAnAttack, scoreAction } from "./action-scorer";
 import { pickAiHitAndRunRetreat } from "./pick-hit-and-run-retreat";
 
 /**
@@ -39,14 +39,13 @@ export function pickScoredAction(
    * l'optimum qui l'a ramenée ici. Omis : aucun filet, comportement d'avant le plan 214.
    */
   repetitions = 0,
-  /** Verdict of `HealingGuard.observe`: healing only postpones the end, so do anything else. */
-  isHealingPointless = false,
+  /** Verdict of `HealingGuard.observe`: nobody weakens any more, so stop healing and walk to the foe. */
+  isGoingNowhere = false,
 ): Action {
   // Taking a step back is for a player who thinks aloud: the AI would step out again, forever.
   const choices = legalActions.filter(
     (action) =>
-      action.kind !== ActionKind.UndoMove &&
-      !(isHealingPointless && isHealing(action, moveRegistry)),
+      action.kind !== ActionKind.UndoMove && !(isGoingNowhere && isHealing(action, moveRegistry)),
   );
   const first = choices[0];
   if (!first) {
@@ -100,6 +99,11 @@ export function pickScoredAction(
     picked = topN[0]?.action ?? first;
   }
 
+  const isIdle = picked.kind === ActionKind.EndTurn || picked.kind === ActionKind.Move;
+  if (isGoingNowhere && isIdle) {
+    picked = stepTowardsTheFoe(choices, state, moveRegistry, engine, profile) ?? picked;
+  }
+
   return enrichHitAndRunRetreat(
     enrichCalledMove(picked, state, moveRegistry, engine, random),
     state,
@@ -107,6 +111,25 @@ export function pickScoredAction(
     engine,
     random,
   );
+}
+
+/** The way round may lead away from the foe for a while: the scores, which want each step closer, miss it. */
+function stepTowardsTheFoe(
+  choices: Action[],
+  state: BattleState,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  profile: AiProfile,
+): Action | undefined {
+  const mon = state.pokemon.get(state.activePokemonId);
+  if (!mon || !choices.some(({ kind }) => kind === ActionKind.Move)) {
+    return undefined;
+  }
+  const stop = firstStopTowardsAnAttack(mon, state, moveRegistry, engine, profile);
+  return choices.find((action) => {
+    const end = action.kind === ActionKind.Move ? action.path.at(-1) : undefined;
+    return end !== undefined && end.x === stop?.x && end.y === stop.y;
+  });
 }
 
 function isHealing(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {

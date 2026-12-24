@@ -4820,6 +4820,30 @@ function exposurePenalty(
   return partSubie * partSubie * weights.killPotential * EXPOSURE_SHARE;
 }
 
+/** Where to stop on the shortest walk to a tile an attack would hurt a foe from, null if none or already there. */
+export function firstStopTowardsAnAttack(
+  pokemon: PokemonInstance,
+  state: BattleState,
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  profile: AiProfile,
+): Position | null {
+  const enemies = getAliveEnemies(state, pokemon);
+  return engine.firstStopTowards(
+    pokemon.id,
+    (position) =>
+      evaluateAttacksFromPosition(
+        pokemon,
+        position,
+        enemies,
+        moveRegistry,
+        engine,
+        profile.scoringWeights,
+        profile.capabilities,
+      ) > 0,
+  );
+}
+
 function evaluateAttacksFromPosition(
   pokemon: PokemonInstance,
   fromPosition: Position,
