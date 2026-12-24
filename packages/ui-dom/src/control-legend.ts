@@ -1,6 +1,6 @@
 import type { ChromeInsetProbe } from "./chrome-insets.js";
 import type { UiDomConfig } from "./config.js";
-import { el } from "./dom-helpers.js";
+import { cssUrl, el } from "./dom-helpers.js";
 
 /**
  * Camera control legend, pinned around the compass (plan 185).
@@ -277,7 +277,7 @@ export function createKeyHint(
   const hint = el("span", "cl-hint", testId);
   // Décoratif : le bouton qu'il annote porte déjà son nom accessible.
   hint.setAttribute("aria-hidden", "true");
-  hint.style.setProperty("--cl-prompt-sheet", `url("${promptSheetUrl}")`);
+  hint.style.setProperty("--cl-prompt-sheet", cssUrl(promptSheetUrl));
   if (spec.key !== "") {
     if (spec.shift === true) {
       hint.append(
@@ -387,8 +387,8 @@ export function createControlLegend(config: UiDomConfig, insets: ChromeInsetProb
   const element = el("div", "cl-root", "control-legend");
   // Decorative: the board is a canvas and screen-reader support is out of scope (décision #752).
   element.setAttribute("aria-hidden", "true");
-  element.style.setProperty("--cl-prompt-sheet", `url("${config.getInputPromptSheetUrl()}")`);
-  element.style.setProperty("--cl-cursor-sheet", `url("${config.getCursorSheetUrl()}")`);
+  element.style.setProperty("--cl-prompt-sheet", cssUrl(config.getInputPromptSheetUrl()));
+  element.style.setProperty("--cl-cursor-sheet", cssUrl(config.getCursorSheetUrl()));
 
   /*
    * The compass' own box, in stage pixels. `rightPx` already includes the clearance the renderer
@@ -479,8 +479,8 @@ export function createControlLegend(config: UiDomConfig, insets: ChromeInsetProb
    */
   rows.classList.add("cl-rows-inline");
   rows.setAttribute("aria-hidden", "true");
-  rows.style.setProperty("--cl-prompt-sheet", `url("${config.getInputPromptSheetUrl()}")`);
-  rows.style.setProperty("--cl-cursor-sheet", `url("${config.getCursorSheetUrl()}")`);
+  rows.style.setProperty("--cl-prompt-sheet", cssUrl(config.getInputPromptSheetUrl()));
+  rows.style.setProperty("--cl-cursor-sheet", cssUrl(config.getCursorSheetUrl()));
   element.append(compassBox);
   return { element, rows };
 }
