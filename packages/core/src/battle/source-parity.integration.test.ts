@@ -306,3 +306,44 @@ describe("Parapluie Solide (utility-umbrella)", () => {
     );
   });
 });
+
+describe("Assistance (assist)", () => {
+  it("can play every aim offered for the move it draws", () => {
+    const build = () =>
+      setupMove("assist", {
+        foe: { position: { x: 5, y: 5 } },
+        ally: { position: { x: 0, y: 5 }, moveIds: ["conversion-2"] },
+      }).engine;
+    const looking = build();
+    looking.prepareCalledMove("caster", "assist");
+    for (const targetPosition of looking.legalAimsOf("assist")) {
+      const engine = build();
+      engine.prepareCalledMove("caster", "assist");
+      const { error } = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "assist",
+        targetPosition,
+      });
+      expect(error).toBeUndefined();
+    }
+  });
+
+  it("fails and spends the turn when the move it draws has nobody to aim at", () => {
+    const { engine, state } = setupMove("assist", {
+      foe: { position: { x: 5, y: 5 } },
+      ally: { position: { x: 0, y: 5 }, moveIds: ["helping-hand"] },
+    });
+    expect(engine.prepareCalledMove("caster", "assist")).toEqual({ failed: true });
+    expect(engine.legalAimsOf("assist")).toEqual([{ x: 2, y: 2 }]);
+    const result = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId: "assist",
+      targetPosition: { x: 2, y: 2 },
+    });
+    expect(result.success).toBe(true);
+    expect(result.events.map(({ type }) => type)).toContain(BattleEventType.MoveCopyFailed);
+    expect(state.pokemon.get("caster")?.pendingCalledMove).toBeUndefined();
+  });
+});

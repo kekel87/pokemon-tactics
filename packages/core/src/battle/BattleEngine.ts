@@ -1244,7 +1244,7 @@ export class BattleEngine {
    * read the roll reserved at the start of the turn (`calledMoveRoll`), so cancelling the placement and re-selecting the source returns the SAME
    * called move (anti-reroll). `selectedTargetId` feeds the `target-last` source (Mimique).
    * Returns `{ failed: true }` when there is no move to call (Mimique/Photocopie before any move was
-   * used, or an empty pool).
+   * used, or an empty pool), or no tile to aim it at.
    */
   prepareCalledMove(
     casterId: string,
@@ -1272,6 +1272,15 @@ export class BattleEngine {
       return { failed: true };
     }
     caster.pendingCalledMove = pending;
+    // Nowhere to play it (Conversion 2 with nobody around): the move fails and spends the turn.
+    if (
+      caster.id === this.state.activePokemonId &&
+      !this.turnState.hasActed &&
+      this.legalAimsOf(sourceMoveId).length === 0
+    ) {
+      caster.pendingCalledMove = undefined;
+      return { failed: true };
+    }
 
     const effectiveMove = this.resolveEffectiveMove(caster, sourceMove);
     return {
