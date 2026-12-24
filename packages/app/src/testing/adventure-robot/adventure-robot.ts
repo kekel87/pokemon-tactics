@@ -56,6 +56,9 @@ import {
   nextQuestNode,
   pendingTrainers,
   questGoalAt,
+  siteCleared,
+  siteLock,
+  sitesAt,
   snorlaxAt,
   visitsAt,
 } from "../../adventure/story/storyline";
@@ -80,6 +83,8 @@ export interface RobotOptions {
   readonly starter: string;
   /** Badge ou drapeau où la partie s'arrête ; sans lui, elle va au bout de la trame et ramasse le reste. */
   readonly until?: string;
+  /** Avec `until` : le but atteint, ramasser aussi ce qui reste sur la partie ouverte de la carte. */
+  readonly sweep?: boolean;
   readonly seed: number;
   /** Au-delà, la partie s'arrête et le rapport le dit. */
   readonly maxBattles: number;
@@ -181,7 +186,7 @@ export class AdventureRobot {
       }
       await this.repeat(() => this.step());
       this.report.finished = true;
-      if (this.options.until === undefined) {
+      if (this.options.until === undefined || this.options.sweep === true) {
         await this.sweep();
       }
     } catch (error) {
@@ -712,6 +717,7 @@ export class AdventureRobot {
           ([node]) =>
             (visits.get(node) ?? 0) < MAX_VISITS &&
             (pendingTrainers(save, node).length > 0 ||
+              openSites(save, node).length > 0 ||
               giftsAt(save, node).length > 0 ||
               legendAt(save, node) !== null),
         )
@@ -724,6 +730,11 @@ export class AdventureRobot {
         return true;
       }
       visits.set(place, (visits.get(place) ?? 0) + 1);
+      const [site] = openSites(save, place);
+      if (site !== undefined) {
+        await this.act(site.label);
+        return true;
+      }
       const legend = legendAt(save, place);
       if (!(await this.challenge(place)) && legend !== null) {
         await this.act("legend.action", { pokemon: pokemonName(legend.species) });
@@ -796,6 +807,13 @@ function standingUnits(state: BattleState): string {
         `${id} N.${level} ${currentHp}/${maxHp} (${position.x},${position.y}) [${moveIds.join(" ")}] ${statusEffects.map((status) => status.type).join(" ")}`,
     )
     .join(" | ");
+}
+
+/** Les lieux à étapes ouverts de ce nœud, pas encore vidés. */
+function openSites(save: AdventureSave, nodeId: string) {
+  return sitesAt(save, nodeId).filter(
+    (site) => !siteCleared(save, site) && siteLock(save, site) === null,
+  );
 }
 
 /** Le premier verrou de la trame sur ce trajet, ou `null`. */

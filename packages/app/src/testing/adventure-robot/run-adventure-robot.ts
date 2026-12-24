@@ -23,6 +23,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       region: { type: "string", default: AdventureRegionId.Kanto },
       starters: { type: "string" },
       until: { type: "string" },
+      sweep: { type: "boolean", default: false },
       seeds: { type: "string", default: "1" },
       "max-battles": { type: "string", default: "2500" },
       verbose: { type: "boolean", default: false },
@@ -69,6 +70,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
         const robot = new AdventureRobot(map, {
           region: region.id,
           ...(until === undefined ? {} : { until }),
+          sweep: values.sweep,
           starter,
           seed,
           maxBattles,

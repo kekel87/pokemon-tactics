@@ -37,6 +37,9 @@ export const TEST_SAVE_NAMES = [
   "apres-ligue",
   "johto-depart",
   "johto-albert",
+  "johto-blanche",
+  "johto-mortimer",
+  "johto-jasmine",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -47,6 +50,8 @@ export function isTestSaveName(name: string): name is TestSaveName {
 interface Checkpoint {
   /** Sans elle, Kanto. */
   region?: AdventureRegionId;
+  /** L'équipe d'une partie vraiment jouée : ni niveaux en plus, ni attaques choisies. */
+  asPlayed?: true;
   position: string;
   lastCenter: string;
   /** Niveaux de l'équipe, le starter en tête. */
@@ -112,6 +117,25 @@ const UNTIL_CINNABAR = [
   "route-21-",
 ];
 const UNTIL_LEAGUE = [...UNTIL_CINNABAR, "route-23-", "victory-road-"];
+
+const MYSTERY_EGG_VISITS = ["mystery-egg", "mystery-egg-delivery"];
+
+const UNTIL_GOLDENROD = [
+  "route-30-",
+  "route-31-",
+  "route-32-",
+  "union-cave-",
+  "route-33-",
+  "route-34-",
+];
+const UNTIL_ECRUTEAK = [
+  ...UNTIL_GOLDENROD,
+  "route-35-",
+  "national-park-",
+  "route-36-",
+  "route-37-",
+];
+const UNTIL_CIANWOOD = [...UNTIL_ECRUTEAK, "route-38-", "route-39-", "route-40-", "route-41-"];
 
 const STORY_CHECKPOINTS = {
   "apres-labo": {
@@ -357,6 +381,7 @@ const STORY_CHECKPOINTS = {
   // Le starter en main, avant la Route 29.
   "johto-depart": {
     region: AdventureRegionId.Johto,
+    asPlayed: true,
     position: "new-bark-town",
     lastCenter: "new-bark-town",
     team: [{ species: "starter", level: 5 }],
@@ -367,9 +392,11 @@ const STORY_CHECKPOINTS = {
     money: 3000,
     potions: 2,
   },
+  // Les niveaux du robot (plan 322) à chaque Arène de Johto.
   // Devant Albert : la Tour Chétiflor et les deux Oiseleurs de l'Arène sont faits.
   "johto-albert": {
     region: AdventureRegionId.Johto,
+    asPlayed: true,
     position: "violet-city",
     lastCenter: "violet-city",
     team: [
@@ -380,11 +407,81 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: ["route-30-", "route-31-"],
     gyms: [],
     rivals: ["cherrygrove-city"],
-    visits: ["mystery-egg", "mystery-egg-delivery"],
+    visits: MYSTERY_EGG_VISITS,
     money: 4200,
     potions: 4,
     sites: ["sprout-tower"],
     gymBeforeLeader: "violet-city",
+  },
+  "johto-blanche": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "goldenrod-city",
+    lastCenter: "goldenrod-city",
+    team: [
+      { species: "starter", level: 23 },
+      { species: "togepi", level: 22 },
+      { species: "hoothoot", level: 22 },
+      { species: "nidoran-f", level: 21 },
+      { species: "rattata", level: 20 },
+    ],
+    clearedPrefixes: UNTIL_GOLDENROD,
+    gyms: ["violet-city", "azalea-town"],
+    rivals: ["cherrygrove-city", "azalea-town"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 8000,
+    potions: 6,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: ["sprout-tower", "slowpoke-well"],
+    flags: ["gift-togepi"],
+    gymBeforeLeader: "goldenrod-city",
+  },
+  "johto-mortimer": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "ecruteak-city",
+    lastCenter: "ecruteak-city",
+    team: [
+      { species: "starter", level: 32 },
+      { species: "togepi", level: 32 },
+      { species: "hoothoot", level: 30 },
+      { species: "nidoran-f", level: 30 },
+      { species: "rattata", level: 29 },
+    ],
+    clearedPrefixes: UNTIL_ECRUTEAK,
+    gyms: ["violet-city", "azalea-town", "goldenrod-city"],
+    rivals: ["cherrygrove-city", "azalea-town"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 20000,
+    potions: 10,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: ["sprout-tower", "slowpoke-well", "burned-tower", "dance-theater"],
+    flags: ["gift-togepi"],
+    gymBeforeLeader: "ecruteak-city",
+  },
+  "johto-jasmine": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "olivine-city",
+    lastCenter: "olivine-city",
+    team: [
+      { species: "starter", level: 41 },
+      { species: "togepi", level: 42 },
+      { species: "hoothoot", level: 40 },
+      { species: "nidoran-f", level: 39 },
+      { species: "rattata", level: 38 },
+      { species: "gastly", level: 38 },
+    ],
+    clearedPrefixes: UNTIL_CIANWOOD,
+    gyms: ["violet-city", "azalea-town", "goldenrod-city", "ecruteak-city", "cianwood-city"],
+    rivals: ["cherrygrove-city", "azalea-town"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 54000,
+    potions: 12,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: ["sprout-tower", "slowpoke-well", "burned-tower", "dance-theater", "lighthouse"],
+    flags: ["gift-togepi"],
+    gymBeforeLeader: "olivine-city",
   },
 } satisfies Record<string, Checkpoint>;
 
@@ -480,10 +577,11 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   const fixedNature = (): number => 0.5;
   for (const member of checkpoint.team) {
     const species = member.species === "starter" ? starter : member.species;
-    const level = Math.min(100, member.level + TEST_LEVEL_BONUS);
+    const bonus = checkpoint.asPlayed === true ? 0 : TEST_LEVEL_BONUS;
+    const level = Math.min(100, member.level + bonus);
     const owned = createOwnedPokemon(save, evolvedAt(species, level), level, fixedNature);
     const best = strongestMoves(owned.species);
-    if (best.length > 0) {
+    if (checkpoint.asPlayed !== true && best.length > 0) {
       owned.moveIds = best;
     }
     save.team.push(owned);
