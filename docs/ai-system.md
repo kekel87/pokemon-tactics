@@ -152,6 +152,13 @@ quand la géométrie fonctionne déjà depuis sa case, elle **manœuvre exprès*
 - Score = 1 si face à l'ennemi le plus proche, 0 sinon
 - L'IA se tourne toujours vers la menace
 
+#### Méga-Évolution (plan 318)
+
+`ai/mega-value.ts` compare l'échange de coups avec les ennemis proches avant et après la transformation, météo posée
+comprise (`engine.withMegaEvolved`). L'IA méga-évolue dès que ça ne lui coûte rien, et attend seulement si un allié
+capable de tenir y gagne nettement plus. Elle s'en abstient si la case tuerait la Méga. La Méga-Gemme adverse n'est
+jamais lue avant sa révélation, même par le palier qui voit les objets et talents cachés.
+
 ### 3. Scores négatifs
 
 Les actions à score < 0 (attaques sans cible) sont **filtrées** du pool de sélection.

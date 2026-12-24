@@ -395,6 +395,11 @@ boussole (`chrome-insets.ts`, doté d'un `subscribe`) — une mesure, deux conso
 | Texte normal | `#ffffff` | Options actives |
 | Texte disabled | `#aaaaaa` | Options désactivées (alpha 0.4) |
 
+**Méga-Évolution** (plan 318) : l'entrée vient après « Attaque », jamais en premier, pour qu'un appui répété ne la lance
+pas. Impossible, elle reste atteignable et écrit sa raison sous son libellé : rien à survoler au doigt. Elle ouvre un
+aperçu (types, talent, statistiques avant → après, alerte si la case tue la Méga) avec « Méga-évoluer » et « Annuler ».
+Le signe Méga (`.mega-sign`, sphère irisée et double hélice, tracé en CSS) marque l'entrée, la fiche et la frise.
+
 ### Écran de sélection de carte (plan 067)
 
 | Élément | Hex | Constante |
@@ -440,6 +445,23 @@ Plan 071. Caractères Unicode `♂` / `♀` rendus dans le panneau info (DOM, `u
 | Gris unplaced | `#aaaaaa` / `0xaaaaaa` | Portrait placement disponible (fallback) |
 | Noir ombre | `#000000` | Ombre ellipse sous sprites (alpha 0.35) |
 | Blanc bordure | `#ffffff` | Bordure cercle sprite (alpha 0.6) |
+
+### Méga sans sprite et transformation (plan 318)
+
+Une Méga prend son atlas s'il est dans le paquet, sinon le sprite de l'espèce agrandi et entouré d'une aura : l'aura
+marque un sprite provisoire. Ajouter l'atlas suffit à les faire disparaître, sans ligne de code. La case, la zone de clic
+et l'ombre ne changent pas.
+
+| Constante (`render-babylon`) | Valeur | Usage |
+|---|---|---|
+| `BABYLON_MEGA_STAND_IN_SCALE` | 1,25 | Agrandissement du sprite de l'espèce |
+| `BABYLON_MEGA_AURA` | 16 % autour, alpha 0,35 à 0,75, 1,8 s | Aura, en couleur unie derrière le sprite |
+| `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 900 / 700 ms | Le sprite devient lumière, change dedans, en ressort |
+| `BABYLON_MEGA_GATHER_*`, `BABYLON_MEGA_WAVE_*` | 3 salves ; 3 anneaux, 8 étincelles | Lumière qui se rassemble, puis onde |
+| `MEGA_LIGHT_COLOR` | `0xff9ce8` | Lumière, aura, étincelles |
+| `MEGA_WAVE_COLOR` | `0x8fe9ff` | Onde (un anneau sur deux) |
+
+Tout suit la vitesse de combat. Sons empruntés à Puissance (rassemblement) et Éclat Magique (onde).
 
 ### Impact d'un coup (plan 233)
 
@@ -995,6 +1017,8 @@ Source : `packages/renderer/src/styles/sandbox-studio.css` + tokens `tokens.css`
 Une forme s'écrit sur deux lignes : l'espèce (23 px au lieu de 33), puis ce qui la distingue (`.ip-form`, 16 px,
 couleur secondaire), coupées par `getPokemonNameParts`. Espèce, forme et types tiennent dans la hauteur du portrait
 (60 px) : la carte garde la même taille que pour une espèce de base.
+
+Une Méga porte son nom complet sur une seule ligne, à la même taille réduite (23 px), derrière le signe Méga.
 
 ### Constantes Babylon — caméra, depth, silhouette (Jalon 3a)
 

@@ -12,6 +12,12 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "En fin de tour, 50 % de chances de soigner le statut majeur de chaque allié à 2 cases ou moins.",
     es: "Al final de cada turno, 50 % de probabilidad de curar el problema de estado de cada aliado a 2 casillas o menos.",
   },
+  // PokeAPI still gives the 6th generation's half power, and nothing says that a zone hits once.
+  "parental-bond": {
+    en: "Damaging moves that hit a single target strike a second time, for a quarter of the damage.",
+    fr: "Les capacités offensives qui ne touchent qu'une cible frappent une seconde fois, avec un quart des dégâts.",
+    es: "Los movimientos de daño que alcanzan a un solo objetivo golpean una segunda vez, con un cuarto del daño.",
+  },
   // Permanent positional aura (Chebyshev r1), restored when the enemy leaves or the holder faints.
   intimidate: {
     en: "Adjacent enemies have their Attack lowered by one stage while they stay next to the holder; it comes back as soon as they move away or the holder faints.",

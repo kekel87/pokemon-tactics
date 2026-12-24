@@ -12,6 +12,7 @@ import {
   EntryHazardKind,
   FieldGlobalKind,
   Grid,
+  MegaBlockReason,
   MoveBlockReason,
   type MoveDefinition,
   Nature,
@@ -24,6 +25,7 @@ import {
 import { buildMoveTestEngine, MockPokemon } from "@pokemon-tactic/core/testing";
 import { loadData } from "@pokemon-tactic/data";
 import {
+  type MegaPreviewView,
   MoveEffectForm,
   type PresentationCue,
   PresentationCueKind,
@@ -420,6 +422,57 @@ describe("BattleOrchestrator", () => {
     expect(menu.canMove).toBe(true);
     expect(menu.canAct).toBe(true);
     expect(menu.canUndoMove).toBe(false);
+  });
+
+  describe("Mega Evolution", () => {
+    const offer = { definitionId: "charizard-mega-y", blockedBy: null, isFatal: false };
+    const withStone = (state: BattleState): void => {
+      const mon = state.pokemon.get(ACTIVE_ID);
+      if (mon) {
+        const { baseStats, combatStats } = mon;
+        const { definitionId } = offer;
+        mon.battleForms = [
+          { definitionId, baseStats, combatStats, weight: 1, abilityId: "drought" },
+        ];
+      }
+    };
+
+    it("is not on the menu of a mon without its stone", () => {
+      const harness = setup([moveAction({ x: 5, y: 4 })]);
+      harness.orchestrator.start();
+      expect(harness.lastActionMenu().mega).toBeNull();
+    });
+
+    it("hands the menu what bars it", () => {
+      const harness = setup([moveAction({ x: 5, y: 4 })], undefined, {
+        engineOverrides: {
+          megaOfferOf: () => ({ ...offer, blockedBy: MegaBlockReason.TeamSpent }),
+        },
+      });
+      harness.orchestrator.start();
+      expect(harness.lastActionMenu().mega?.blockedBy).toBe(MegaBlockReason.TeamSpent);
+    });
+
+    it("plays only once its preview is confirmed; cancelling goes back to the menu", () => {
+      const previews: MegaPreviewView[] = [];
+      const harness = setup([moveAction({ x: 5, y: 4 })], undefined, {
+        engineOverrides: { megaOfferOf: () => offer },
+        chrome: { showMegaPreview: (view) => previews.push(view) },
+      });
+      withStone(harness.state);
+      harness.orchestrator.start();
+
+      harness.lastActionMenu().mega?.onSelect();
+      expect(harness.submitted).toEqual([]);
+      const shownBefore = harness.actionMenuShownCount;
+      previews.at(-1)?.onCancel();
+      expect(harness.actionMenuShownCount).toBe(shownBefore + 1);
+      expect(harness.submitted).toEqual([]);
+
+      harness.lastActionMenu().mega?.onSelect();
+      previews.at(-1)?.onConfirm();
+      expect(harness.submitted).toEqual([{ kind: ActionKind.MegaEvolve, pokemonId: ACTIVE_ID }]);
+    });
   });
 
   it("opens the attack list on a lone move barred this turn, to say why", () => {
