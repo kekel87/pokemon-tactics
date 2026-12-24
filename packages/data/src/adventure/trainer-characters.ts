@@ -52,7 +52,7 @@ export const TRAINER_CHARACTERS = {
   fisherman: { id: "fisherman", sprite: "montagnard", portrait: "fisherman" },
   "cue-ball": { id: "cue-ball", sprite: "montagnard", portrait: "cue-ball" },
   cooltrainer: { id: "cooltrainer", sprite: "gamin", portrait: "cooltrainer" },
-  gamer: { id: "gamer", sprite: "gamin", portrait: "gamer" },
+  gamer: { id: "gamer", sprite: "montagnard", portrait: "gamer" },
   juggler: { id: "juggler", sprite: "gamin", portrait: "juggler" },
   beauty: { id: "beauty", sprite: "fillette", portrait: "beauty" },
   tamer: { id: "tamer", sprite: "montagnard", portrait: "tamer" },
