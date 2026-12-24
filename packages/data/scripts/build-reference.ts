@@ -186,8 +186,9 @@ const SHOWDOWN_GH_RAW = "https://raw.githubusercontent.com/smogon/pokemon-showdo
 
 /**
  * Move descriptions from Showdown's `data/text/moves.ts`. Since mid-2026 the client `moves.json` no longer
- * carries `desc` / `shortDesc` (plan 223), so they are read here. Only the top-level texts (two-tab indent)
- * are kept: nested `gen4: { desc }` blocks describe older generations.
+ * carries `desc` / `shortDesc` (plan 223), so they are read here: the top-level texts (two-tab indent), then
+ * those of the nested `champions: { … }` block over them. The other blocks (`gen4`, `championsregmb`)
+ * describe older rules.
  */
 interface MoveTexts {
   desc?: string;
@@ -197,14 +198,19 @@ interface MoveTexts {
 export function parseShowdownMoveTexts(tsSource: string): Map<string, MoveTexts> {
   const texts = new Map<string, MoveTexts>();
   let currentMove: string | null = null;
+  let isInChampionsBlock = false;
   for (const line of tsSource.split("\n")) {
     const moveStart = line.match(/^\t"?([a-z0-9]+)"?: \{$/);
     if (moveStart) {
       currentMove = moveStart[1] ?? null;
       continue;
     }
-    const text = line.match(/^\t\t(?<field>desc|shortDesc): (?<value>".*"),$/);
-    if (currentMove !== null && text?.groups) {
+    if (/^\t\t\S/.test(line)) {
+      isInChampionsBlock = line === "\t\tchampions: {";
+    }
+    const text = line.match(/^\t\t(?<nesting>\t?)(?<field>desc|shortDesc): (?<value>".*"),$/);
+    const isNested = text?.groups?.nesting !== "";
+    if (currentMove !== null && text?.groups && isNested === isInChampionsBlock) {
       const entry = texts.get(currentMove) ?? {};
       const value = JSON.parse(text.groups.value ?? '""') as string;
       if (text.groups.field === "desc") {

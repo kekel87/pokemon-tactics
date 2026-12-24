@@ -17,13 +17,13 @@ describe("Fil Toxique (toxic-thread)", () => {
     const { foe } = playMove("toxic-thread");
 
     expect(foe.statusEffects.map((status) => status.type)).toEqual([StatusType.Poisoned]);
-    expect(foe.statStages[StatName.Speed]).toBe(-1);
+    expect(foe.statStages[StatName.Speed]).toBe(-2);
   });
 
   it("still slows a target immune to poison", () => {
     const { foe } = playMove("toxic-thread", { foe: { typeOverride: [PokemonType.Steel] } });
 
     expect(foe.statusEffects).toEqual([]);
-    expect(foe.statStages[StatName.Speed]).toBe(-1);
+    expect(foe.statStages[StatName.Speed]).toBe(-2);
   });
 });

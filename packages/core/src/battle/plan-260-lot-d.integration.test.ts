@@ -154,6 +154,14 @@ describe("Incisif (sharpness)", () => {
     expect(hit({ abilityId: "sharpness" }, {}, "night-slash")).toBeCloseTo(plain * 1.5, -0.5);
   });
 
+  it.each(["dragon-claw", "shadow-claw", "metal-claw", "crush-claw"])(
+    "boosts %s, a slicing move as in Champions",
+    (moveId) => {
+      const plain = hit({ abilityId: "run-away" }, {}, moveId);
+      expect(hit({ abilityId: "sharpness" }, {}, moveId)).toBeCloseTo(plain * 1.5, -0.5);
+    },
+  );
+
   it("leaves a non-slicing move untouched", () => {
     expect(hit({ abilityId: "sharpness" }, {}, "tackle")).toBe(
       hit({ abilityId: "run-away" }, {}, "tackle"),
