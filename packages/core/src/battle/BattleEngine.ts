@@ -6851,14 +6851,16 @@ export class BattleEngine {
 
   /**
    * The Charge Time cost of `move` for `pokemon`, before any Pression surcharge: the move's own cost,
-   * cut by Farceur (prankster) on a status move, raised by Frein (stall) on every move. Shared by the
-   * billing, its preview, the timeline and the AI.
+   * cut by Farceur (prankster) on a status move, raised by Frein (stall) on every move. Calling a move
+   * that sets its own cost (Second Souffle) costs at least as much. Shared by the billing, its preview,
+   * the timeline and the AI.
    */
   moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
-    const base = move.ctCost ?? computeMoveCost(move.pp, move.power, move.effectTier);
+    const own = move.ctCost ?? computeMoveCost(move.pp, move.power, move.effectTier);
     if (pokemon === undefined) {
-      return base;
+      return own;
     }
+    const base = Math.max(own, this.calledMoveOf(pokemon, move)?.ctCost ?? 0);
     const ability = this.abilityRegistry?.getForPokemon(pokemon);
     // Frein (stall): no priority bracket on the grid, so every move costs more CT.
     const allMoves = ability?.moveCtMultiplier ?? 1;
@@ -6867,6 +6869,20 @@ export class BattleEngine {
     const conditional = ability?.moveCtMultiplierFor?.(pokemon, move) ?? 1;
     const multiplier = allMoves * statusOnly * conditional;
     return multiplier === 1 ? base : Math.floor(base * multiplier);
+  }
+
+  /**
+   * The move `move` calls: the prepared one, or the one Photocopie is about to copy. Mimique's is
+   * unknown until its target is picked.
+   */
+  private calledMoveOf(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition | undefined {
+    const pending = pokemon.pendingCalledMove;
+    if (pending?.sourceMoveId === move.id) {
+      return this.moveRegistry.get(pending.calledMoveId);
+    }
+    return move.callMove === CallMoveSourceKind.GlobalLast && this.canCopyLastMove(pokemon.id)
+      ? this.moveRegistry.get(this.state.lastMoveUsedGlobally ?? "")
+      : undefined;
   }
 
   private computeCurrentMoveCost(): number {

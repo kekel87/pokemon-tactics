@@ -130,7 +130,7 @@ ctGain = floor((30 + floor(20 × ln(baseStat + 1))) × softMult(speedStages × 0
 | `effectTier: major-buff` | floor 600 |
 | `effectTier: double-buff` | floor 550 |
 
-Coût final = `max(ppCost(pp), powerFloor(power), effectFloor(effectTier))`, sauf si la capacité fixe le sien (`ctCost`) : Second Souffle, 1800.
+Coût final = `max(ppCost(pp), powerFloor(power), effectFloor(effectTier))`, sauf si la capacité fixe le sien (`ctCost`) : Second Souffle, 1800. Une capacité qui en appelle une autre (Photocopie, Mimique…) paie au moins ce coût fixé ; Photocopie l'annonce dès le menu, Mimique une fois sa cible choisie.
 
 Modificateurs du porteur (plan 256) : Farceur ×0,75 sur ses capacités de statut (prévu par la timeline) ; Vive Griffe 3 chances sur 16 de diviser par deux le coût du tour à sa fin (tirage du `random` du moteur, jamais prévu par la timeline).
 
