@@ -3630,7 +3630,8 @@ function scoreFinalGambit(
   const predicted = isOnClone
     ? Math.min(dealt, target.substituteHp ?? 0)
     : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? dealt);
-  const isFatal = !isOnClone && predicted >= target.currentHp;
+  const isFatal =
+    !isOnClone && predicted >= target.currentHp && !survivesLethalHit(target, capabilities, move);
   const end = endByFainting(caster, isFatal ? 1 : 0, engine);
   if (end === "defeat") {
     return -weights.killPotential;
