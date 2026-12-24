@@ -4,48 +4,9 @@ import { ActionKind } from "../enums/action-kind";
 import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
-import { buildMoveTestEngine } from "../testing/build-move-test-engine";
-import { MockPokemon } from "../testing/mock-pokemon";
+import { buildTrainerTarget } from "../testing/build-trainer-target";
 import { canSufferStatus } from "./can-suffer-status";
 import { faintedAllyAt } from "./fainted-ally-at";
-
-function buildTrainerTarget(moveIds: string[], allyPosition = { x: 5, y: 5 }) {
-  const attacker = MockPokemon.fresh(MockPokemon.base, {
-    id: "attacker",
-    playerId: PlayerId.Player2,
-    position: { x: 2, y: 2 },
-    moveIds,
-    baseStats: { hp: 100, attack: 200, defense: 50, spAttack: 200, spDefense: 50, speed: 100 },
-  });
-  const trainer = MockPokemon.fresh(MockPokemon.base, {
-    id: "trainer",
-    playerId: PlayerId.Player1,
-    isTrainer: true,
-    moveIds: [],
-    maxHp: 60,
-    currentHp: 60,
-    position: { x: 2, y: 3 },
-  });
-  const ally = MockPokemon.fresh(MockPokemon.base, {
-    id: "ally",
-    playerId: PlayerId.Player1,
-    position: allyPosition,
-  });
-  const { engine, state } = buildMoveTestEngine([attacker, trainer, ally], {
-    activePokemonId: attacker.id,
-    random: () => 0.5,
-    prepareState: (prepared) => {
-      prepared.adventure = {
-        bags: {},
-        wildPlayerIds: [],
-        trainerKoCountdown: {},
-        capturedIds: [],
-        healedIds: [],
-      };
-    },
-  });
-  return { engine, state, attacker, trainer };
-}
 
 function useMove(moveIds: string[], moveId: string, trainerHp?: number) {
   const setup = buildTrainerTarget(moveIds);
