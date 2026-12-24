@@ -495,7 +495,8 @@ export function survivesLethalHit(
   // Ceinture Force et Fermeté ne tiennent que depuis des PV pleins : le second coup passe.
   const holdsFromFullHp =
     target.currentHp >= target.maxHp &&
-    (isBehindClone || !(move !== undefined && surelyHitsTwice(move)));
+    (isBehindClone ||
+      !(estimate?.isStruckTwice === true || (move !== undefined && surelyHitsTwice(move))));
   // Objet et talent passent par le filtre du brouillard : un palier qui ne les connaît pas « croit
   // tuer » et gâche son meilleur move sur une Ceinture Force — exactement ce qui arrive au joueur.
   const item = knownHeldItemId(target, capabilities);
