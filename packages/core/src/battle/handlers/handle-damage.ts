@@ -27,6 +27,7 @@ import {
   checkDefense,
   checkWideGuardCover,
   type DefenseResult,
+  shareThroughGuard,
   shieldAgainst,
 } from "../defense-check";
 import { disposableCopy } from "../disposable-copy";
@@ -105,6 +106,8 @@ interface Strike {
   readonly striker: PokemonInstance;
   readonly damageContext: DamageContext;
   readonly wideGuard: DefenseResult | null;
+  /** What Transperceuse leaves of the damage behind a protection. */
+  readonly guardShare: number;
   /** One hit of several: what waits for the last one does not answer yet. */
   readonly isInSeries?: boolean;
 }
@@ -140,6 +143,14 @@ function prepareStrikes(context: EffectContext): Map<string, Strike> {
           state.pokemon.values(),
           grid,
         ),
+        guardShare: shareThroughGuard(
+          attacker,
+          target,
+          move,
+          context.targetPosition,
+          state.pokemon.values(),
+          grid,
+        ),
       },
     ]),
   );
@@ -148,7 +159,7 @@ function prepareStrikes(context: EffectContext): Map<string, Strike> {
 function dealSingleHit(
   context: EffectContext,
   target: PokemonInstance,
-  { striker, damageContext, wideGuard, isInSeries = false }: Strike,
+  { striker, damageContext, wideGuard, guardShare, isInSeries = false }: Strike,
   defenderTypes: PokemonType[],
   moveDamageAccumulator: MoveDamage,
   hitPowerOverride?: number,
@@ -190,7 +201,11 @@ function dealSingleHit(
   );
 
   // The Coup d'Main flag is consumed at the end of the buffed mon's turn (engine), not here.
-  let damage = applyPostRoll(baseDamage, [...damageContext.postRollMultipliers, damageShare]);
+  let damage = applyPostRoll(baseDamage, [
+    ...damageContext.postRollMultipliers,
+    damageShare,
+    guardShare,
+  ]);
 
   const typeEffectiveness = moveEffectiveness(
     context.state,

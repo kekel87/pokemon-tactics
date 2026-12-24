@@ -14,6 +14,7 @@ const WEATHER_LABEL_KEY: Record<WeatherView["kind"], string> = {
   rain: "weather.rain",
   sandstorm: "weather.sandstorm",
   snow: "weather.snow",
+  "strong-winds": "weather.strongWinds",
 };
 
 export interface WeatherHud {
@@ -50,7 +51,10 @@ export function createWeatherHud(config: UiDomConfig): WeatherHud {
         label.textContent,
         config.translate(`describe.${WEATHER_LABEL_KEY[view.kind]}`),
       );
-      turns.textContent = config.translate("weather.turnsLeft", { turns: view.turnsRemaining });
+      turns.textContent =
+        view.turnsRemaining > 0
+          ? config.translate("weather.turnsLeft", { turns: view.turnsRemaining })
+          : config.translate("weather.whileHolderStands");
       root.hidden = false;
     },
     destroy: () => root.remove(),

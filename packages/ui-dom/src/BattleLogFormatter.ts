@@ -1486,6 +1486,8 @@ function formatWeatherSet(weather: Weather, translate: Translate): string | null
       return translate("battleLog.weather.sandstormSet");
     case Weather.Snow:
       return translate("battleLog.weather.snowSet");
+    case Weather.StrongWinds:
+      return translate("battleLog.weather.strongWindsSet");
     default:
       return null;
   }
@@ -1501,6 +1503,8 @@ function formatWeatherCleared(weather: Weather, translate: Translate): string | 
       return translate("battleLog.weather.sandstormCleared");
     case Weather.Snow:
       return translate("battleLog.weather.snowCleared");
+    case Weather.StrongWinds:
+      return translate("battleLog.weather.strongWindsCleared");
     default:
       return null;
   }

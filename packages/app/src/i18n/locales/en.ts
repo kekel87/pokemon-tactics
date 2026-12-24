@@ -681,6 +681,7 @@ const en: Translations = {
   "weather.rain": "Rain",
   "weather.sandstorm": "Sandstorm",
   "weather.snow": "Snow",
+  "weather.strongWinds": "Strong Winds",
   "weather.none": "Clear weather",
   "weather.set.sun": "The sunlight turned harsh!",
   "weather.set.rain": "It started to rain!",
@@ -694,6 +695,7 @@ const en: Translations = {
   "weather.war": "The new weather overrides the previous one.",
   "weather.charging": "{name} absorbed light!",
   "weather.turnsLeft": "{turns} turn(s) left",
+  "weather.whileHolderStands": "While Delta Stream lasts",
   "weather.float.freezePrevented": "Can't freeze!",
   "tailwind.label": "Tailwind",
   "tailwind.direction.north": "North",
@@ -1553,6 +1555,8 @@ const en: Translations = {
   "battleLog.weather.sandstormSet": "A sandstorm kicked up!",
   "battleLog.weather.snowCleared": "The snow stopped.",
   "battleLog.weather.snowSet": "It started to snow!",
+  "battleLog.weather.strongWindsCleared": "The mysterious strong winds have dissipated!",
+  "battleLog.weather.strongWindsSet": "Mysterious strong winds are protecting Flying-type Pokémon!",
   "battleLog.weather.sunCleared": "The sunlight faded.",
   "battleLog.weather.sunSet": "The sunlight turned harsh!",
   "battleLog.weatherDamage": "{name} is buffeted by the sandstorm! (-{amount} HP)",
@@ -1697,6 +1701,8 @@ const en: Translations = {
     "Deals 1/16 of max HP at the end of each turn, except to Rock-, Ground- and Steel-type Pokémon. Rock-type Pokémon gain +50% Special Defense. Lasts a number of turns of the Pokémon that started it.",
   "describe.weather.snow":
     "Ice-type Pokémon gain +50% Defense, and Blizzard never misses. Lasts a number of turns of the Pokémon that started it.",
+  "describe.weather.strongWinds":
+    "Electric-, Ice- and Rock-type attacks are no longer super effective against the Flying type. No other weather can replace it. Lasts as long as the Pokémon with Delta Stream is in the battle.",
   "describe.tailwind.label":
     "Pokémon facing the way the wind blows fill their CT gauge 50% faster. Lasts a number of the user's turns.",
   "describe.tileInfo.hazard.spikes":

@@ -268,8 +268,9 @@ const synchronize: AbilityHandler = {
   },
 };
 
-const levitate: AbilityHandler = {
-  id: "levitate",
+/** Lévitation, Lévitaboost: Ground moves pass under the holder (`effective-flying` does the rest). */
+const floats = (abilityId: string): AbilityHandler => ({
+  id: abilityId,
   onTypeImmunity: (context) => {
     if (context.moveType !== PokemonType.Ground || context.hitsAirborne === true) {
       return { blocked: false, events: [] };
@@ -280,13 +281,14 @@ const levitate: AbilityHandler = {
         {
           type: BattleEventType.AbilityActivated,
           pokemonId: context.self.id,
-          abilityId: "levitate",
+          abilityId,
           targetIds: [context.self.id],
         },
       ],
     };
   },
-};
+});
+const levitate = floats("levitate");
 
 const sturdy: AbilityHandler = {
   id: "sturdy",
@@ -2876,6 +2878,46 @@ const tanglingHair = slowsOnContact("tangling-hair");
 // Peau Féérique (pixilate): Normal moves turn Fairy-type with ×1.2 power (`resolveEffectiveMove`).
 const pixilate: AbilityHandler = { id: "pixilate", convertsNormalMovesTo: PokemonType.Fairy };
 
+// Peau Céleste (aerilate), Peau Draconique (dragonize): the same, Flying- or Dragon-type.
+const aerilate: AbilityHandler = { id: "aerilate", convertsNormalMovesTo: PokemonType.Flying };
+const dragonize: AbilityHandler = { id: "dragonize", convertsNormalMovesTo: PokemonType.Dragon };
+
+// Aura Protectrice (aura-guard): contact moves deal half as much to the holder.
+const auraGuard: AbilityHandler = {
+  id: "aura-guard",
+  onDamageModify: (context) =>
+    !context.isAttacker && context.move.flags?.contact === true ? 0.5 : 1,
+};
+
+// Habanéruption (spicy-spray): whatever hits the holder, from near or far, burns.
+const spicySpray: AbilityHandler = {
+  id: "spicy-spray",
+  onAfterDamageReceived: (context) =>
+    context.hpLost > 0 ? giveStatus(context, "spicy-spray", StatusType.Burned) : [],
+};
+
+// Transperceuse (piercing-drill): contact moves go through protections, for a quarter of the damage.
+const piercingDrill: AbilityHandler = {
+  id: "piercing-drill",
+  contactBypassesProtect: true,
+  guardedDamageShare: 0.25,
+};
+
+// Méga-Soleil (mega-sol): the holder's own moves always find the sun (`weatherOfMoves`).
+const megaSol: AbilityHandler = { id: "mega-sol", movesFeelSun: true };
+
+// Souffle Delta (delta-stream): Vent mystérieux, for as long as a holder stands (`settleStrongWinds`).
+const deltaStream: AbilityHandler = {
+  id: "delta-stream",
+  weatherAutoSetter: { weather: Weather.StrongWinds, turns: 0 },
+};
+
+// Saveur Spéciale (special-order): Sp. Atk +1 on entry, hence on Mega Evolving.
+const specialOrder: AbilityHandler = {
+  id: "special-order",
+  onBattleStart: (context) => raiseOwnStat(context.self, StatName.SpAttack, 1, "special-order"),
+};
+
 // Markers: Aroma-Voile (`veil-system`, r2), Toison Herbue (`grass-pelt`), Symbiose
 // (`spent-items`, r2).
 const aromaVeil: AbilityHandler = { id: "aroma-veil" };
@@ -2960,8 +3002,8 @@ const BEAST_BOOST_STATS = [
   StatName.SpDefense,
   StatName.Speed,
 ] as const;
-const beastBoost: AbilityHandler = {
-  id: "beast-boost",
+const feastsOnKo = (abilityId: string): AbilityHandler => ({
+  id: abilityId,
   onAfterKO: (context) => {
     const stats = effectiveCombatStats(context.self);
     let best: (typeof BEAST_BOOST_STATS)[number] = StatName.Attack;
@@ -2970,9 +3012,13 @@ const beastBoost: AbilityHandler = {
         best = stat;
       }
     }
-    return raiseOwnStat(context.self, best, 1, "beast-boost");
+    return raiseOwnStat(context.self, best, 1, abilityId);
   },
-};
+});
+const beastBoost = feastsOnKo("beast-boost");
+
+// Lévitaboost (eelevate): Lévitation and Boost Chimère in one.
+const eelevate: AbilityHandler = { ...feastsOnKo("eelevate"), ...floats("eelevate") };
 
 // Sable Humide (water-compaction): hit by a Water move, Defense +2.
 const waterCompaction: AbilityHandler = {
@@ -4213,6 +4259,15 @@ export const abilityHandlers: AbilityHandler[] = [
   bulletproof,
   gooey,
   pixilate,
+  aerilate,
+  dragonize,
+  auraGuard,
+  spicySpray,
+  piercingDrill,
+  megaSol,
+  deltaStream,
+  specialOrder,
+  eelevate,
   aromaVeil,
   grassPelt,
   symbiosis,

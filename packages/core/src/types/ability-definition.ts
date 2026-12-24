@@ -253,6 +253,7 @@ export interface AbilityHandler {
   /** Speed (CT) multiplier while the holder's tile bears this terrain, even off the ground (Surf Caudal). */
   terrainSpeedBoost?: { terrain: FieldTerrain; multiplier: number };
   weatherEvasionBoost?: { weather: Weather; stages: number };
+  /** `turns` 0: the weather stands as long as a holder of the talent does (Souffle Delta). */
   weatherAutoSetter?: { weather: Weather; turns: number };
   /** Field terrain posted around the holder at battle start (Créa-Élec, Créa-Psy, Créa-Herbe, Créa-Brume). */
   terrainAutoSetter?: FieldTerrain;
@@ -342,6 +343,10 @@ export interface AbilityHandler {
   attackCtHalveChance?: number;
   /** The holder's contact moves go through Abri and Détection (Poing Invisible). Read by `resolveEffectiveMove`. */
   contactBypassesProtect?: boolean;
+  /** Share of the damage left to those moves on a protected target, all of it by default (Transperceuse). */
+  guardedDamageShare?: number;
+  /** The holder uses its moves as under the sun, whatever the weather (Méga-Soleil). Read by `weatherOfMoves`. */
+  movesFeelSun?: boolean;
   /** Share of the damage a second strike deals after the holder's single-target attacks (Amour Filial). Read by `resolveEffectiveMove`. */
   secondStrikeShare?: number;
   /** Before each move, the holder takes that move's type (Protéen). Read by `BattleEngine.executeUseMove`. */

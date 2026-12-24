@@ -328,6 +328,28 @@ export function checkDefense(
   }
 }
 
+/**
+ * Share of its damage `move` keeps on `defender`: all of it, unless a talent only half gets it through
+ * the protection it stands behind (Transperceuse).
+ */
+export function shareThroughGuard(
+  attacker: PokemonInstance,
+  defender: PokemonInstance,
+  move: MoveDefinition,
+  targetPosition: Position,
+  candidates: Iterable<PokemonInstance>,
+  grid: Grid,
+): number {
+  if (move.guardedDamageShare === undefined) {
+    return 1;
+  }
+  const stoppable = { ...move, bypassProtect: false };
+  const guard =
+    checkWideGuardCover(attacker, defender, stoppable, targetPosition, candidates, grid) ??
+    checkDefense(attacker, defender, stoppable, 0, targetPosition);
+  return guard.blocked ? move.guardedDamageShare : 1;
+}
+
 /** Prévention wears out on the first blow: it stops an attack whole only when there is no second one. */
 function isSingleBlow(move: MoveDefinition): boolean {
   const damage = move.effects.find((effect) => effect.kind === EffectKind.Damage);

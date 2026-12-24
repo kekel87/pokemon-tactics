@@ -267,6 +267,7 @@ const NEUTRALIZE_WORTHY_ABILITIES: ReadonlyMap<string, number> = new Map([
   ["filter", 3],
   ["thick-fat", 3],
   ["levitate", 3],
+  ["eelevate", 3],
   ["unaware", 3],
   ["regenerator", 3],
   ["huge-power", 3],

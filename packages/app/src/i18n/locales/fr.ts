@@ -683,6 +683,7 @@ const fr: Translations = {
   "weather.rain": "Pluie",
   "weather.sandstorm": "Tempête de sable",
   "weather.snow": "Neige",
+  "weather.strongWinds": "Vent mystérieux",
   "weather.none": "Aucune météo",
   "weather.set.sun": "Le soleil brille intensément !",
   "weather.set.rain": "Il commence à pleuvoir !",
@@ -696,6 +697,7 @@ const fr: Translations = {
   "weather.war": "La nouvelle météo écrase la précédente.",
   "weather.charging": "{name} concentre l'énergie solaire !",
   "weather.turnsLeft": "{turns} tour(s)",
+  "weather.whileHolderStands": "Tant que Souffle Delta est là",
   "weather.float.freezePrevented": "Pas de gel !",
   "tailwind.label": "Vent Arrière",
   "tailwind.direction.north": "Nord",
@@ -1563,6 +1565,8 @@ const fr: Translations = {
   "battleLog.weather.sandstormSet": "Une tempête de sable se lève !",
   "battleLog.weather.snowCleared": "Il cesse de neiger.",
   "battleLog.weather.snowSet": "Il commence à neiger !",
+  "battleLog.weather.strongWindsCleared": "Le vent mystérieux se dissipe.",
+  "battleLog.weather.strongWindsSet": "Un vent mystérieux protège les Pokémon de type Vol !",
   "battleLog.weather.sunCleared": "Le soleil s'estompe.",
   "battleLog.weather.sunSet": "Le soleil brille intensément !",
   "battleLog.weatherDamage": "{name} est blessé par la tempête de sable ! (-{amount} PV)",
@@ -1710,6 +1714,8 @@ const fr: Translations = {
     "Inflige 1/16 des PV max à chaque fin de tour, sauf aux Pokémon Roche, Sol et Acier. Les Pokémon Roche gagnent +50 % en Défense Spéciale. Durée en tours du Pokémon qui l'a déclenchée.",
   "describe.weather.snow":
     "Les Pokémon Glace gagnent +50 % en Défense, et Blizzard ne rate jamais. Durée en tours du Pokémon qui l'a déclenchée.",
+  "describe.weather.strongWinds":
+    "Les attaques Électrik, Glace et Roche ne sont plus super efficaces contre le type Vol. Aucune autre météo ne peut la remplacer. Dure tant que le Pokémon qui a Souffle Delta est au combat.",
   "describe.tailwind.label":
     "Les Pokémon tournés dans le sens du vent remplissent leur jauge de CT 50 % plus vite. Durée en tours du lanceur.",
   "describe.tileInfo.hazard.spikes":
