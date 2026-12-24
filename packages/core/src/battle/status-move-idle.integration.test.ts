@@ -7,9 +7,10 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
-import { FOE_TILE, setupMove, volatile, ZERO_STAT_STAGES } from "../testing";
+import { ALLY_TILE, FOE_TILE, setupMove, volatile, ZERO_STAT_STAGES } from "../testing";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0);
@@ -39,6 +40,7 @@ const FOES: Record<string, Partial<PokemonInstance>> = {
   taunted: volatile(StatusType.Taunted, 3),
   wounded: { currentHp: 100 },
   holder: { heldItemId: HeldItemId.SitrusBerry },
+  flying: { semiInvulnerableState: SemiInvulnerableState.Flying },
   active: { lastUsedMoveId: "tackle", moveIds: ["tackle", "ember"] },
 };
 
@@ -46,9 +48,22 @@ function isIdle(moveId: string, foe: Partial<PokemonInstance>): boolean {
   return setupMove(moveId, { foe }).engine.isStatusMoveIdleOn("caster", moveId, "foe", FOE_TILE);
 }
 
-function foeAndBoard({ pokemon, auras, fieldTerrains, entryHazards }: BattleState): string {
-  const { orientation, ...foe } = pokemon.get("foe") ?? {};
-  return JSON.stringify({ foe, auras, fieldTerrains, entryHazards });
+/** Everything a move can leave behind, but the turn it takes and the way its user faces. */
+function boardOf(state: BattleState): string {
+  const { auras, fieldTerrains, entryHazards, distortionZones, fieldGlobalZones } = state;
+  const mons = ["caster", "foe"].map((id) => {
+    const { currentHp, statStages, statusEffects, volatileStatuses, heldItemId, substituteHp } =
+      state.pokemon.get(id) ?? {};
+    const { abilityId, abilityIdOverride, typeOverride, position } = state.pokemon.get(id) ?? {};
+    return {
+      ...{ currentHp, statStages, statusEffects, volatileStatuses, heldItemId, substituteHp },
+      ...{ abilityId, abilityIdOverride, typeOverride, position },
+    };
+  });
+  return JSON.stringify({
+    ...{ mons, auras, fieldTerrains, entryHazards, distortionZones, fieldGlobalZones },
+    ...{ weather: state.weather, tailwind: state.tailwind, strikes: state.pendingStrikes },
+  });
 }
 
 describe("BattleEngine.isStatusMoveIdleOn", () => {
@@ -70,17 +85,22 @@ describe("BattleEngine.isStatusMoveIdleOn", () => {
         if (action === undefined) {
           continue;
         }
-        const before = foeAndBoard(state);
+        const before = boardOf(state);
         const isCalledIdle = engine.isStatusMoveIdleOn("caster", moveId, "foe", FOE_TILE);
-        if (foeAndBoard(state) !== before) {
+        if (boardOf(state) !== before) {
           mistaken.push(`${moveId} on ${name}: the forecast wrote on the board`);
         }
         if (!isCalledIdle) {
           continue;
         }
         idleCount++;
+        const cost = engine.previewUserHpLoss("caster", moveId, FOE_TILE)?.min ?? 0;
         engine.submitAction(PlayerId.Player1, action);
-        if (foeAndBoard(state) !== before) {
+        const caster = state.pokemon.get("caster");
+        if (caster !== undefined) {
+          caster.currentHp += cost;
+        }
+        if (boardOf(state) !== before) {
           mistaken.push(`${moveId} on ${name}: it does something`);
         }
       }
@@ -100,6 +120,18 @@ describe("BattleEngine.isStatusMoveIdleOn", () => {
     ],
   ])("tells %s", (_name, moveId, foe) => {
     expect(isIdle(moveId, foe ?? {})).toBe(true);
+  });
+
+  it.each(["spikes", "stealth-rock", "toxic-spikes", "sticky-web", "tailwind"])(
+    "leaves out %s, laid around a foe in flight",
+    (moveId) => {
+      expect(isIdle(moveId, FOES.flying ?? {})).toBe(false);
+    },
+  );
+
+  it("tells Vœu Soin on an unhurt ally", () => {
+    const { engine } = setupMove("healing-wish", { ally: {} });
+    expect(engine.isStatusMoveIdleOn("caster", "healing-wish", "ally", ALLY_TILE)).toBe(true);
   });
 
   it.each([

@@ -19,7 +19,7 @@ export interface ForecastSubject {
  * Runs `read` on the board as the screen shows it to the attacker's side. Without fog the panels name
  * every item and talent: the engine then takes them as seen, and none is left out as a surprise.
  */
-export function readAsShown<T>(
+function readAsShown<T>(
   context: Pick<PresentationContext, "isEnemyInfoHidden">,
   engine: Pick<BattleEngine, "withMonsAs" | "withoutUnseenShell">,
   state: BattleState,
