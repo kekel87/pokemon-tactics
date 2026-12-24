@@ -16,6 +16,8 @@ export type { TypeChart };
 
 export interface SharedEffectState {
   lastDamageDealt: number;
+  /** Where each target stood as the move reached it: Bouton Fuite may send it away meanwhile. */
+  tilesAtImpact?: ReadonlyMap<string, Position>;
   loweredPokemonIds?: Set<string>;
   /** Targets that lost HP themselves (their Clone didn't take the hit). */
   woundedPokemonIds?: Set<string>;
