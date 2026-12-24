@@ -1,5 +1,5 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { JohtoFlag, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -185,6 +185,22 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
 
     expect(requireAdventure().flags).toContain(Flag.HallOfFame);
     expect(league.at(-1)?.kind).toBe("champion");
+  });
+
+  it("ends the League of Johto with Lance, who speaks as its Champion", async () => {
+    start("johto-ligue");
+    const { director, dialogue, said, fights } = harness();
+    const league = siteLineup(requireAdventure(), "johto-elite-four");
+
+    for (const _trainer of league) {
+      await runAction(director, "indigo-plateau", story("johto.site.eliteFour"));
+      await finish({ director, dialogue }, fights.at(-1), true);
+    }
+
+    expect(said).toContain(story("leader.johto-elite-four-lance.intro"));
+    expect(said).not.toContain(story("leader.lance.intro"));
+    expect(said).toContain(story("oak.hallOfFame", { name: "Red" }));
+    expect(requireAdventure().flags).toContain(JohtoFlag.HallOfFame);
   });
 
   it("gives Eevee once, to the box when the team is full", async () => {

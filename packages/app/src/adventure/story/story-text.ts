@@ -698,10 +698,13 @@ export function badgeName(badgeId: string): string {
   return isStoryKey(key) ? story(key) : badgeId;
 }
 
-/** Champions et Conseil des 4 : la personne se lit dans l'id (`leader-misty`, `elite-four-lance`). */
-/** La réplique d'un champion ou d'un membre du Conseil, avant (`intro`) ou après sa défaite (`won`). */
+/**
+ * La réplique d'un champion ou d'un membre du Conseil, avant (`intro`) ou après sa défaite (`won`) : celle
+ * de ce combat (`leader.johto-elite-four-koga`), sinon celle de la personne (`leader.koga`).
+ */
 export function leaderLine(trainerId: string, part: "intro" | "won"): string | null {
-  const person = personIdOf(trainerId);
-  const key = person === null ? "" : `leader.${person}.${part}`;
-  return isStoryKey(key) ? story(key) : null;
+  const key = [trainerId, personIdOf(trainerId)]
+    .map((speaker) => `leader.${speaker}.${part}`)
+    .find(isStoryKey);
+  return key === undefined ? null : story(key);
 }

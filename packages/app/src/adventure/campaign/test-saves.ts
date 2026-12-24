@@ -3,6 +3,7 @@ import {
   AdventureRegionId,
   adventureSpecies,
   LEVEL_EVOLUTIONS,
+  legendFlag,
   loadData,
 } from "@pokemon-tactic/data";
 import { badgeOfLeader, REGIONS } from "../story/regions";
@@ -40,6 +41,10 @@ export const TEST_SAVE_NAMES = [
   "johto-blanche",
   "johto-mortimer",
   "johto-jasmine",
+  "johto-fredo",
+  "johto-sandra",
+  "johto-ligue",
+  "johto-lugia",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -136,6 +141,42 @@ const UNTIL_ECRUTEAK = [
   "route-37-",
 ];
 const UNTIL_CIANWOOD = [...UNTIL_ECRUTEAK, "route-38-", "route-39-", "route-40-", "route-41-"];
+const UNTIL_MAHOGANY = [...UNTIL_CIANWOOD, "route-42-", "route-43-", "lake-of-rage"];
+const UNTIL_BLACKTHORN = [...UNTIL_MAHOGANY, "route-44-"];
+const UNTIL_JOHTO_LEAGUE = [
+  ...UNTIL_BLACKTHORN,
+  "route-45-",
+  "route-46-",
+  "route-27-",
+  "route-26-",
+];
+
+const JOHTO_GYMS = [
+  "violet-city",
+  "azalea-town",
+  "goldenrod-city",
+  "ecruteak-city",
+  "cianwood-city",
+  "olivine-city",
+  "mahogany-town",
+  "blackthorn-city",
+];
+
+const SITES_UNTIL_MAHOGANY = [
+  "sprout-tower",
+  "slowpoke-well",
+  "burned-tower",
+  "dance-theater",
+  "lighthouse",
+  "mahogany-hideout",
+];
+const SITES_UNTIL_BLACKTHORN = [
+  ...SITES_UNTIL_MAHOGANY,
+  "radio-tower",
+  "goldenrod-warehouse",
+  "radio-tower-top",
+];
+const SITES_UNTIL_JOHTO_LEAGUE = [...SITES_UNTIL_BLACKTHORN, "dragons-den", "kimono-girls"];
 
 const STORY_CHECKPOINTS = {
   "apres-labo": {
@@ -482,6 +523,116 @@ const STORY_CHECKPOINTS = {
     sites: ["sprout-tower", "slowpoke-well", "burned-tower", "dance-theater", "lighthouse"],
     flags: ["gift-togepi"],
     gymBeforeLeader: "olivine-city",
+  },
+  "johto-fredo": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "mahogany-town",
+    lastCenter: "mahogany-town",
+    team: [
+      { species: "starter", level: 46 },
+      { species: "togepi", level: 49 },
+      { species: "hoothoot", level: 46 },
+      { species: "nidoran-f", level: 45 },
+      { species: "rattata", level: 44 },
+      { species: "gastly", level: 44 },
+    ],
+    clearedPrefixes: UNTIL_MAHOGANY,
+    gyms: [
+      "violet-city",
+      "azalea-town",
+      "goldenrod-city",
+      "ecruteak-city",
+      "cianwood-city",
+      "olivine-city",
+    ],
+    rivals: ["cherrygrove-city", "azalea-town"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 86000,
+    potions: 12,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: SITES_UNTIL_MAHOGANY,
+    flags: ["gift-togepi", legendFlag("gyarados")],
+    gymBeforeLeader: "mahogany-town",
+  },
+  "johto-sandra": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "blackthorn-city",
+    lastCenter: "blackthorn-city",
+    team: [
+      { species: "starter", level: 54 },
+      { species: "togepi", level: 57 },
+      { species: "hoothoot", level: 54 },
+      { species: "nidoran-f", level: 53 },
+      { species: "rattata", level: 52 },
+      { species: "gastly", level: 52 },
+    ],
+    clearedPrefixes: UNTIL_BLACKTHORN,
+    gyms: [
+      "violet-city",
+      "azalea-town",
+      "goldenrod-city",
+      "ecruteak-city",
+      "cianwood-city",
+      "olivine-city",
+      "mahogany-town",
+    ],
+    rivals: ["cherrygrove-city", "azalea-town"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 136000,
+    potions: 12,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: SITES_UNTIL_BLACKTHORN,
+    flags: ["gift-togepi", legendFlag("gyarados")],
+    gymBeforeLeader: "blackthorn-city",
+  },
+  "johto-ligue": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "indigo-plateau",
+    lastCenter: "indigo-plateau",
+    team: [
+      { species: "starter", level: 60 },
+      { species: "togepi", level: 65 },
+      { species: "hoothoot", level: 60 },
+      { species: "nidoran-f", level: 59 },
+      { species: "rattata", level: 58 },
+      { species: "gastly", level: 58 },
+    ],
+    clearedPrefixes: UNTIL_JOHTO_LEAGUE,
+    gyms: JOHTO_GYMS,
+    rivals: ["cherrygrove-city", "azalea-town", "victory-road-2"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 200000,
+    potions: 12,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: SITES_UNTIL_JOHTO_LEAGUE,
+    flags: ["gift-togepi", legendFlag("gyarados"), legendFlag("ho-oh")],
+  },
+  // La Ligue gagnée : Lugia attend aux Tourb'Îles.
+  "johto-lugia": {
+    region: AdventureRegionId.Johto,
+    asPlayed: true,
+    position: "cianwood-city",
+    lastCenter: "cianwood-city",
+    team: [
+      { species: "starter", level: 64 },
+      { species: "togepi", level: 68 },
+      { species: "hoothoot", level: 63 },
+      { species: "nidoran-f", level: 62 },
+      { species: "rattata", level: 61 },
+      { species: "gastly", level: 61 },
+    ],
+    clearedPrefixes: UNTIL_JOHTO_LEAGUE,
+    gyms: JOHTO_GYMS,
+    rivals: ["cherrygrove-city", "azalea-town", "victory-road-2"],
+    visits: MYSTERY_EGG_VISITS,
+    money: 230000,
+    potions: 12,
+    items: { [AdventureItemId.PokeBall]: 5 },
+    sites: [...SITES_UNTIL_JOHTO_LEAGUE, "johto-elite-four"],
+    flags: ["gift-togepi", legendFlag("gyarados"), legendFlag("ho-oh")],
   },
 } satisfies Record<string, Checkpoint>;
 
