@@ -61,7 +61,7 @@ export { getEffectivePowerFloor, resolveDynamicPower } from "./battle/dynamic-po
 export type { EffectContext, EffectHandler, TypeChart } from "./battle/effect-handler-registry";
 export { EffectHandlerRegistry } from "./battle/effect-handler-registry";
 export { createDefaultEffectRegistry } from "./battle/effect-processor";
-export { effectiveAbilityId } from "./battle/effective-ability";
+export { carriedAbilityId, effectiveAbilityId } from "./battle/effective-ability";
 export { effectiveCombatStats } from "./battle/effective-combat-stats";
 export { isEffectivelyFlying, resolveBaseTypes } from "./battle/effective-flying";
 export { effectiveHeldItem } from "./battle/effective-held-item";

@@ -2,15 +2,15 @@ import type { BattleEvent } from "../../../types/battle-event";
 import { AbilityChangeReason } from "../../../types/battle-event";
 import { abilityShieldBlock, holdsAbilityShield } from "../../ability-shield";
 import type { EffectContext } from "../../effect-handler-registry";
-import { effectiveAbilityId } from "../../effective-ability";
+import { carriedAbilityId } from "../../effective-ability";
 import { moveFailed } from "../../move-failed";
 import { applyAbilityChange } from "./apply-ability-change";
 import { isAbilityUntransferable } from "./is-ability-untransferable";
 
 /**
- * Échange (skill-swap): swap the effective abilities of the caster and the target. A suppressed side
- * carries "no ability", which propagates through the swap (the receiver becomes suppressed). Fails
- * if BOTH sides have no effective ability, if the two effective abilities are already equal, or if one
+ * Échange (skill-swap): swap the abilities of the caster and the target, even muted by Gaz Inhibiteur. A
+ * side under Suc Digestif carries "no ability", which propagates through the swap (the receiver becomes suppressed). Fails
+ * if BOTH sides have no ability, if the two abilities are already equal, or if one
  * of them can't be moved.
  */
 export function handleSwapAbility(context: EffectContext): BattleEvent[] {
@@ -19,8 +19,8 @@ export function handleSwapAbility(context: EffectContext): BattleEvent[] {
   if (!target || target.currentHp <= 0) {
     return moveFailed(caster.id, context.move);
   }
-  const casterAbility = effectiveAbilityId(caster);
-  const targetAbility = effectiveAbilityId(target);
+  const casterAbility = carriedAbilityId(caster);
+  const targetAbility = carriedAbilityId(target);
   if (casterAbility === undefined && targetAbility === undefined) {
     return moveFailed(caster.id, context.move);
   }
