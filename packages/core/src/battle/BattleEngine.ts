@@ -76,6 +76,7 @@ import {
   formChanged,
   returnToStartingForm,
   startingDefinitionId,
+  turnBattleForm,
 } from "./battle-form";
 import { beatUpPowers } from "./beat-up-powers";
 import { berryPotency } from "./berry-potency";
@@ -161,7 +162,7 @@ import {
   postFieldTerrain,
   resolveEffectiveTargeting,
 } from "./field-terrain-system";
-import { intactShell } from "./first-hit-shell";
+import { breakShell, intactShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile, ejectToSpawn } from "./forced-teleport";
 import { tickFutureSightStrikesForCaster } from "./future-sight-system";
@@ -772,11 +773,13 @@ export class BattleEngine {
     // From the second hit on: Multiécaille is off, a resist berry is eaten, the disguise is broken.
     const wounded = {
       ...defender,
-      disguiseBroken: true,
-      iceFaceBroken: true,
       currentHp: Math.max(1, defender.currentHp - 1),
       heldItemId: defenderItem?.isBerry === true ? undefined : defender.heldItemId,
     };
+    const shell = intactShell(this.abilityRegistry ?? undefined, wounded, attacker, move);
+    if (shell !== null) {
+      breakShell(wounded, shell);
+    }
     const total = (hits: readonly number[], bound: "min" | "max"): number =>
       hits.reduce(
         (sum, power, index) => sum + estimateHit(power, index === 0 ? defender : wounded)[bound],
@@ -1231,8 +1234,14 @@ export class BattleEngine {
     };
   }
 
-  /** Protéen gives its holder the type of the move before it strikes. */
+  /** Before it strikes, Déclic Tactique changes its holder's form and Protéen gives it the type of the move. */
   private asItWillStrike(pokemon: PokemonInstance, move: MoveDefinition): PokemonInstance {
+    const form = this.abilityRegistry?.getForPokemon(pokemon)?.formForMove?.(pokemon, move);
+    if (form !== undefined) {
+      const posed = { ...pokemon };
+      changeBattleForm(posed, form);
+      return posed;
+    }
     const types = this.effectiveTypesOf(pokemon);
     if (!this.isAboutToAdoptMoveType(pokemon) || (types.length === 1 && types[0] === move.type)) {
       return pokemon;
@@ -1240,6 +1249,18 @@ export class BattleEngine {
     const striker = { ...pokemon, abilityFirstTriggered: true };
     applyTypeOverride(striker, [move.type], TypeChangeReason.Ability);
     return striker;
+  }
+
+  private takeMoveForm(
+    pokemon: PokemonInstance,
+    move: MoveDefinition,
+    events: BattleEvent[],
+  ): void {
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    this.report(
+      changeBattleForm(pokemon, ability?.formForMove?.(pokemon, move), ability?.id),
+      events,
+    );
   }
 
   /** Grosses Bottes: the ground a dash ends on, which only hurts at the end of the turn, does nothing. */
@@ -3781,8 +3802,9 @@ export class BattleEngine {
           pokemonId: pokemon.id,
           moveId,
         };
-        this.emit(chargingEvent);
-        const chargeEventsAccumulator: BattleEvent[] = [chargingEvent];
+        const chargeEventsAccumulator: BattleEvent[] = [];
+        this.takeMoveForm(pokemon, move, chargeEventsAccumulator);
+        this.report([chargingEvent], chargeEventsAccumulator);
 
         for (const event of this.applyChargeEffects(pokemon, move)) {
           this.emit(event);
@@ -3922,6 +3944,7 @@ export class BattleEngine {
       pokemon.orientation = directionFromTo(pokemon.position, targetPosition);
     }
 
+    this.takeMoveForm(pokemon, effectiveMove, events);
     const didMorph = effectiveMove.id !== move.id;
     const moveStarted: BattleEvent = {
       type: BattleEventType.MoveStarted,
@@ -4470,6 +4493,10 @@ export class BattleEngine {
           }
         }
       }
+    }
+
+    if (effectiveMove.turnsUserForm === true && moveConnected && pokemon.currentHp > 0) {
+      this.report(turnBattleForm(pokemon), events);
     }
 
     this.playDancers(pokemon, effectiveMove, targets, effectEvents, events);

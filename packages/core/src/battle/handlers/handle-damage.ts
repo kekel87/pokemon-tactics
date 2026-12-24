@@ -294,7 +294,7 @@ function dealSingleHit(
   }
 
   if (shell !== null) {
-    events.push(breakShell(target, shell));
+    events.push(...breakShell(target, shell));
   }
 
   // Faux-Chage (false-swipe): the damage can never KO — cap it so the target keeps ≥1 HP. Placed

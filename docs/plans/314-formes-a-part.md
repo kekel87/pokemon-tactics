@@ -457,6 +457,18 @@ Les 56 formes régionales sont jouables : 29 sans rien à coder, puis Alola 9, G
 - **Météno** montre un Noyau rouge ; les six autres couleurs ne sont pas en jeu.
 - **À l'écran** : journal (« change de forme : Forme Banc »), pastille sur la fiche, frise. Le K.O. rend la forme sans ligne de journal.
 
+#### E5 : terminé le 24/12
+
+Choix par défaut :
+
+- **Exagide** : la forme change avant l'annonce de la capacité, dès le tour de charge s'il y en a un. La prévision calcule sur une copie en Forme Assaut.
+- **Bekaglaçon** : la tête revient quand la neige se met à tomber (action, talent). Une neige qui tombait déjà au moment du coup ne la rend pas, comme dans les jeux.
+- **Superdofin** : le projet lit déjà un repli (Eau Revoir, Bouton Fuite, Carton Rouge…) comme un changement de Pokémon ; il devient donc Super sur-le-champ. Il le devient aussi en finissant un tour sur une case de départ de son équipe, après avoir fini un tour ailleurs : c'est le retour sur la zone de placement. Un K.O. lui rend la Forme Ordinaire, et la réanimation ne compte pas comme un repli.
+- **Morpeko** : ni bandeau de talent ni clause particulière, le mode alterne à chaque fin de tour, même passé à dormir. Seule Roue Libre lit le mode.
+- **Meloetta** : Chant Antique doit toucher quelqu'un. La forme garde ses autres capacités.
+- **Nigosier** : Surf doit toucher quelqu'un, Plongée suffit à plonger. Sous l'eau, il ne recrache rien. K.O., il recrache quand même. Garde Magik épargne les PV, pas la baisse de Défense ni la paralysie.
+- **Synergie** : +1 en Attaque, Attaque Spéciale et Vitesse au premier K.O., tant qu'il reste un adversaire.
+
 ### Conflits prévisibles avec le plan 312
 
 | Fichier | Lots E | Lots du plan 312 | Règle |

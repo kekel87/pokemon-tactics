@@ -152,6 +152,8 @@ export interface MoveDefinition {
   requiresWeather?: Weather;
   /** Only usable by this species, or by a mon transformed into it (dark-void). */
   requiresSpecies?: string;
+  /** Chant Antique: once it has touched somebody, its user turns to its other form, and back the next time. */
+  turnsUserForm?: boolean;
   /** Only usable while holding a berry (stuff-cheeks). */
   requiresHeldBerry?: boolean;
   /**
