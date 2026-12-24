@@ -143,7 +143,7 @@ describe("the forecast and a shell nobody has seen", () => {
         throw new Error("no foe");
       }
       const read = () => engine.previewMove("caster", "tackle", "foe")?.damage?.max;
-      const max = isBlind ? engine.withoutUnseenShell(target, read) : read();
+      const max = isBlind ? engine.withoutUnseen(target, read) : read();
       expect(state.pokemon.get("foe")).toBe(target);
       expect(target.iceFaceBroken).toBeUndefined();
       return max;

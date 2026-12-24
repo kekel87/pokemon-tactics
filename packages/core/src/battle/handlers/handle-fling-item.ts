@@ -1,4 +1,5 @@
 import { BattleEventType } from "../../enums/battle-event-type";
+import { EffectKind } from "../../enums/effect-kind";
 import { FieldTerrain } from "../../enums/field-terrain";
 import type { BattleEvent } from "../../types/battle-event";
 import { eatBerry } from "../eat-berry";
@@ -7,6 +8,7 @@ import { effectiveHeldItem } from "../effective-held-item";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { isHeldItemLocked } from "../held-item-lock";
 import { removeHeldItem } from "../held-item-transfer";
+import { handleStatus } from "./handle-status";
 
 /**
  * Throw the user's held item at the target (Dégommage). Damage was already dealt by the preceding
@@ -36,8 +38,14 @@ export function handleFlingItem(context: EffectContext): BattleEvent[] {
       events.push(...eatBerry(target, item, isOnMistyTerrain));
       // The berry stays its thrower's: nothing for the target to recycle.
       target.consumedItemId = consumedItemId;
-    } else if (item.onFling) {
-      events.push(...item.onFling(target));
+    } else if (item.flingStatus !== undefined) {
+      events.push(
+        ...handleStatus({
+          ...context,
+          targets: [target],
+          effect: { kind: EffectKind.Status, status: item.flingStatus, chance: 100 },
+        }),
+      );
     }
   }
   const itemId = removeHeldItem(context.attacker);

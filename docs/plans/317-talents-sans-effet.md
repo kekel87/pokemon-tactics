@@ -67,6 +67,8 @@ d'arriver » jusqu'au début de son prochain tour.
 9. **Finitions, comme dans les jeux** : Gyroballe et Boule Élek suivent la vraie Vitesse (paralysie, météo, objet, Vent
    Arrière et Permuvitesse compris), Orbe Vie coûte aussi ses PV sur un Clone, et une capacité appelée par Assistance ou
    Métronome qui n'a aucune cible possible échoue en dépensant le tour.
+   Courroupace et Folle Furie attendent le dernier coup d'une capacité à plusieurs coups. Parapluie Solide annule Glissade
+   et Chlorophylle. La prévision tait un objet ou un talent caché qui change la Vitesse.
 
 ## Défauts corrigés au passage
 

@@ -74,6 +74,7 @@ import { abilityStatusBlock } from "./ability-status-block";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
+import { asRevealed } from "./as-revealed";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import {
   changeBattleForm,
@@ -106,6 +107,7 @@ import {
   type SpeedContext,
   speedWithoutItem,
   terrainSpeedMultiplier,
+  weatherSpeedMultiplier,
 } from "./current-speed";
 import { estimateDamage, getTypeEffectiveness } from "./damage-calculator";
 import {
@@ -230,6 +232,7 @@ import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 import { isDamageRecoil } from "./paid-recoil";
+import { settleParadoxStat } from "./paradox-boost";
 import { paysLifeOrb, silencesAfterEffects } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
@@ -395,6 +398,8 @@ export class BattleEngine {
   private readonly announcedEliminations = new Set<string>();
   /** Garde-fou de l'invariant « au plus un `BattleEnded` par combat » (plan 191). */
   private battleEndEmitted = false;
+  /** The foe a forecast is about, while its asker may not have seen its item or talent. */
+  private foeGuessedAt: string | undefined;
   /** Le move en cours de résolution porte un auto-K.O. → les court-circuits le laissent passer. */
   private selfKoPending = false;
 
@@ -599,6 +604,7 @@ export class BattleEngine {
       });
       this.startupEvents.push(...events);
     }
+    this.settleParadoxStats();
   }
 
   getGameState(_playerId: string): BattleState {
@@ -677,11 +683,18 @@ export class BattleEngine {
       defenderTypes,
       this.abilityRegistry ?? undefined,
     );
+    // The user turns to its aim before it strikes: Vent Arrière counts from there.
+    const aim = targetPosition ?? currentDefender.position;
+    const isAimedAtSelf = aim.x === originPosition.x && aim.y === originPosition.y;
+    const turned = isAimedAtSelf
+      ? striker
+      : { ...striker, orientation: directionFromTo(originPosition, aim) };
     // Resolved here, where the state and the held items are known (Dégommage, Hommage Posthume…).
     const move: MoveDefinition = {
-      ...resolveDynamicPower(damageContext.resolvedMove, striker, defender, {
+      ...resolveDynamicPower(damageContext.resolvedMove, turned, defender, {
         ...this.speedContext(),
         state: board,
+        asSeen: (mon) => (mon.id === this.foeGuessedAt ? asRevealed(mon) : mon),
       }),
       dynamicPower: undefined,
     };
@@ -1622,13 +1635,19 @@ export class BattleEngine {
   }
 
   /**
-   * Runs `read` for somebody who has not seen the talent of `target` yet: a Fantômasque or Tête de Gel
-   * they don't know of must not show in a forecast.
+   * Runs `read` for somebody who may not have seen the talent or the item of `target` yet: neither a
+   * Fantômasque or Tête de Gel they don't know of nor what weighs on its Speed must show in a forecast.
    */
-  withoutUnseenShell<T>(target: PokemonInstance, read: () => T): T {
-    return target.revealedAbility === true
-      ? read()
-      : this.withMonsAs([{ ...target, disguiseBroken: true, iceFaceBroken: true }], read);
+  withoutUnseen<T>(target: PokemonInstance, read: () => T): T {
+    const before = this.foeGuessedAt;
+    this.foeGuessedAt = target.id;
+    try {
+      return target.revealedAbility === true
+        ? read()
+        : this.withMonsAs([{ ...target, disguiseBroken: true, iceFaceBroken: true }], read);
+    } finally {
+      this.foeGuessedAt = before;
+    }
   }
 
   /**
@@ -3647,6 +3666,16 @@ export class BattleEngine {
           },
         );
       }
+    }
+    this.settleParadoxStats();
+  }
+
+  /** Paléosynthèse and Charge Quantique wake last, once every other talent has had its say. */
+  private settleParadoxStats(): void {
+    const weather = this.getEffectiveWeather();
+    for (const pokemon of this.state.pokemon.values()) {
+      pokemon.paradoxStat = undefined;
+      settleParadoxStat(this.state, pokemon, weather);
     }
   }
 
@@ -6350,7 +6379,8 @@ export class BattleEngine {
     }
     const activeWeather = this.getEffectiveWeather();
     const hasWeather = activeWeather !== Weather.None;
-    const matchesSpeed = hasWeather && handler.weatherSpeedBoost?.weather === activeWeather;
+    const matchesSpeed =
+      hasWeather && weatherSpeedMultiplier(this.speedContext(), pokemon, activeWeather) !== 1;
     const matchesEvasion = hasWeather && handler.weatherEvasionBoost?.weather === activeWeather;
     if (
       !matchesSpeed &&
