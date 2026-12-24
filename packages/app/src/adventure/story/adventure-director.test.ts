@@ -26,6 +26,7 @@ import {
   siteLineup,
   snorlaxAt,
 } from "./storyline";
+import { travelEvent, wildSightingAt, wildSightings } from "./wild-sightings";
 
 const flush = async (): Promise<void> => {
   for (let index = 0; index < 20; index++) {
@@ -33,7 +34,7 @@ const flush = async (): Promise<void> => {
   }
 };
 
-function harness() {
+function harness(choice = 0) {
   const said: string[] = [];
   const fights: AdventureEncounter[] = [];
   const dialogue: DirectorDialogue = {
@@ -43,7 +44,7 @@ function harness() {
     sayAll: async (lines: readonly DialogueLine[]) => {
       said.push(...lines.map((line) => line.text));
     },
-    choose: async () => 0,
+    choose: async () => choice,
     chooseCard: async () => 0,
     ask: async (_line: DialogueLine, fallback: string) => fallback,
     close: () => undefined,
@@ -332,5 +333,69 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     beginWith(fights);
     expect(snorlaxAt(requireAdventure(), "route-12-1")).toBeNull();
     expect(lockBetween(requireAdventure(), "route-12-1", "route-12-4")).toBeNull();
+  });
+});
+
+describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+    start("azuria");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function sightedNode(): string {
+    const node = wildSightings(requireAdventure())[0]?.node;
+    if (node === undefined) {
+      throw new Error("no wild Pokémon in sight");
+    }
+    return node;
+  }
+
+  async function stopAt(director: AdventureDirector, node: string): Promise<void> {
+    const event = travelEvent(requireAdventure(), node, null, false);
+    if (event === null) {
+      throw new Error(`nothing happens at ${node}`);
+    }
+    director.play(event, node);
+    await flush();
+  }
+
+  it("fights the very group in sight when Red stops there and accepts", async () => {
+    const { director, fights } = harness();
+    const node = sightedNode();
+    const foes = wildSightingAt(requireAdventure(), node);
+
+    await stopAt(director, node);
+
+    expect(fights).toEqual([{ kind: "wild", nodeId: node, foes, sighted: true }]);
+  });
+
+  it("lets Red walk on by, and keeps the wild Pokémon for later", async () => {
+    const { director, fights } = harness(1);
+    const node = sightedNode();
+
+    await stopAt(director, node);
+
+    expect(fights).toEqual([]);
+    expect(wildSightingAt(requireAdventure(), node)).not.toBeNull();
+  });
+
+  it("offers it in the step's menu, next to the usual search, until it is beaten", async () => {
+    const { director, dialogue, fights } = harness();
+    const node = sightedNode();
+    const graph = new WorldMapGraph(await loadKantoWorldMap());
+    const labels = () =>
+      director.actionsAt(graph.node(node), () => undefined).map((item) => item.label);
+    const [fight, search] = labels();
+    expect(search).toBe(story("menu.search"));
+
+    await runAction(director, node, fight ?? "");
+    expect(fights.at(-1)).toMatchObject({ kind: "wild", nodeId: node, sighted: true });
+    await finish({ director, dialogue }, fights.at(-1), true);
+
+    expect(labels()).toEqual([story("menu.search")]);
   });
 });

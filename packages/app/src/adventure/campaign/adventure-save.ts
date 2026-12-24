@@ -54,6 +54,13 @@ export interface AdventureSave {
   caught: string[];
   /** Écrites avec le résultat du combat, retirées une à une à la réponse (plan 311). */
   pendingMoves: PendingMove[];
+  /** Rencontres visibles (plan 310) ; absent d'une partie d'avant elles, et tant qu'aucun combat n'est fini. */
+  wilds?: {
+    /** Combats gagnés : ce qui fait se renouveler les rencontres. */
+    wins: number;
+    /** Étape quittée par son sauvage → rang du tirage où il en est parti. */
+    gone: Record<string, number>;
+  };
 }
 
 /** Le Pokédex de Kanto compte les 151 premières espèces. */
@@ -250,6 +257,13 @@ function assertSaveShape(save: AdventureSave): void {
     if (typeof pending?.uid !== "string" || typeof pending.moveId !== "string") {
       throw new Error("save pending move is malformed");
     }
+  }
+  const wilds = save.wilds;
+  if (
+    wilds !== undefined &&
+    (typeof wilds?.wins !== "number" || typeof wilds.gone !== "object" || wilds.gone === null)
+  ) {
+    throw new Error("save wild sightings are malformed");
   }
   for (const pokemon of [...save.team, ...save.box]) {
     if (

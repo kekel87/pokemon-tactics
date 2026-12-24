@@ -1,0 +1,214 @@
+import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { firstSighting, outcomeOf } from "../../testing/adventure-outcomes";
+import { createLocalStorageStub } from "../../testing/local-storage-stub";
+import { applyAdventureOutcome } from "../campaign/adventure-combat";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  loadAdventureSave,
+  migrateSave,
+  newAdventureSave,
+  writeAdventureSave,
+} from "../campaign/adventure-save";
+import { buildTestSave } from "../campaign/test-saves";
+import { legendFlag, pendingTrainers, sleepingSnorlaxes } from "./storyline";
+import { travelEvent, wildSightingAt, wildSightings } from "./wild-sightings";
+
+const VICTORY = { won: true };
+const FLIGHT = { fled: true, quit: true };
+
+function winElsewhere(save: AdventureSave): void {
+  applyAdventureOutcome(
+    save,
+    outcomeOf(save, { kind: "wild", nodeId: "route-1-1", foes: [] }, VICTORY),
+  );
+}
+
+describe("wild Pokémon in sight on the map", () => {
+  it("draws the same ones for the same game, from the table of their step", () => {
+    const save = buildTestSave("azuria");
+    const sightings = wildSightings(save);
+
+    expect(sightings.length).toBeGreaterThan(0);
+    expect(wildSightings(buildTestSave("azuria"))).toEqual(sightings);
+    for (const { node, species } of sightings) {
+      expect(KANTO_ENCOUNTERS[node]?.map((slot) => slot.species)).toContain(species);
+    }
+  });
+
+  it("stands on about one step in ten", () => {
+    const steps = Object.keys(KANTO_ENCOUNTERS).length;
+    const save = buildTestSave("apres-ligue");
+    let seen = 0;
+    for (let game = 0; game < 200; game++) {
+      save.createdAt = `game-${game}`;
+      seen += wildSightings(save).length;
+    }
+
+    expect(seen / 200 / steps).toBeGreaterThan(0.07);
+    expect(seen / 200 / steps).toBeLessThan(0.12);
+  });
+
+  it("leaves the steps held by a trainer or a sleeping Snorlax", () => {
+    const save = buildTestSave("carmin");
+    const sleepers = sleepingSnorlaxes(save).map((sleeper) => sleeper.node);
+    for (let game = 0; game < 100; game++) {
+      save.createdAt = `game-${game}`;
+      for (const { node } of wildSightings(save)) {
+        expect(pendingTrainers(save, node)).toEqual([]);
+        expect(sleepers).not.toContain(node);
+      }
+    }
+  });
+
+  it("never stops Red on his way, and stays there once he has gone by", () => {
+    const save = buildTestSave("azuria");
+    const { node } = firstSighting(save);
+    const before = wildSightings(save);
+
+    expect(travelEvent(save, node, node, false)).toBeNull();
+    expect(wildSightings(save)).toEqual(before);
+  });
+
+  it("offers the battle when Red stops there, unless he came for something else", () => {
+    const save = buildTestSave("azuria");
+    const { node, foes } = firstSighting(save);
+
+    expect(travelEvent(save, node, null, false)).toEqual({ kind: "wild", foes });
+    expect(travelEvent(save, node, null, true)).toBeNull();
+  });
+
+  it.each([
+    ["beaten", VICTORY],
+    [
+      "caught",
+      {
+        ...VICTORY,
+        captured: [
+          { ...createOwnedPokemon({ nextUid: 1 }, "pidgey", 3, () => 0), species: "pidgey" },
+        ],
+      },
+    ],
+    ["fled from", FLIGHT],
+  ])("leaves once %s", (_label, result) => {
+    const save = buildTestSave("azuria");
+    const { node, encounter } = firstSighting(save);
+    applyAdventureOutcome(save, outcomeOf(save, encounter, result));
+
+    expect(wildSightingAt(save, node)).toBeNull();
+  });
+
+  it("stays after a defeat, or after another wild battle on its step", () => {
+    const save = buildTestSave("azuria");
+    const { node, species, foes, encounter } = firstSighting(save);
+    applyAdventureOutcome(save, outcomeOf(save, encounter, {}));
+    applyAdventureOutcome(save, outcomeOf(save, { kind: "wild", nodeId: node, foes }, FLIGHT));
+
+    expect(wildSightingAt(save, node)?.[0]?.species).toBe(species);
+  });
+
+  it("does not draw again when walking, fleeing or healing", () => {
+    const save = buildTestSave("azuria");
+    const before = wildSightings(save);
+    save.position = "route-4-1";
+    for (const pokemon of save.team.slice(1)) {
+      pokemon.currentHp = 0;
+    }
+    applyAdventureOutcome(
+      save,
+      outcomeOf(save, { kind: "wild", nodeId: "route-1-1", foes: [] }, FLIGHT),
+    );
+
+    expect(wildSightings(save)).toEqual(before);
+  });
+
+  it("renews every step once within five victories, a few at a time", () => {
+    const steps = Object.keys(KANTO_ENCOUNTERS);
+    const save = buildTestSave("apres-ligue");
+    const before = wildSightings(save);
+    const draws: Record<string, number>[] = [];
+    for (let win = 0; win <= 5; win++) {
+      const seen = structuredClone(save);
+      for (const nodeId of steps) {
+        applyAdventureOutcome(
+          seen,
+          outcomeOf(seen, { kind: "wild", nodeId, foes: [], sighted: true }, FLIGHT),
+        );
+      }
+      draws.push({ ...seen.wilds?.gone });
+      winElsewhere(save);
+    }
+
+    for (const nodeId of steps) {
+      expect(new Set(draws.map((draw) => draw[nodeId])).size, nodeId).toBe(2);
+    }
+    for (let win = 1; win <= 5; win++) {
+      const renewed = steps.filter((nodeId) => draws[win]?.[nodeId] !== draws[win - 1]?.[nodeId]);
+      expect(renewed.length).toBeGreaterThan(0);
+      expect(renewed.length).toBeLessThan(steps.length / 2);
+    }
+    expect(wildSightings(save)).not.toEqual(before);
+  });
+
+  it("leaves the dead ends, and the place of a legendary Pokémon until it is gone", () => {
+    const save = buildTestSave("apres-ligue");
+    const met = structuredClone(save);
+    met.flags.push(legendFlag("articuno"));
+    const seen = new Set<string>();
+    const seenOnceMet = new Set<string>();
+    for (let game = 0; game < 200; game++) {
+      save.createdAt = `game-${game}`;
+      met.createdAt = save.createdAt;
+      for (const { node } of wildSightings(save)) {
+        seen.add(node);
+      }
+      for (const { node } of wildSightings(met)) {
+        seenOnceMet.add(node);
+      }
+    }
+
+    expect(seen).not.toContain("route-25-2");
+    expect(seen).not.toContain("seafoam-islands-4");
+    expect(seenOnceMet).toContain("seafoam-islands-4");
+  });
+});
+
+describe("wild Pokémon in sight and the save", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("finds the same ones after a reload, the one that left included", () => {
+    const save = buildTestSave("azuria");
+    const { node, encounter } = firstSighting(save);
+    applyAdventureOutcome(save, outcomeOf(save, encounter, FLIGHT));
+    writeAdventureSave(save);
+    const reloaded = loadAdventureSave();
+
+    expect(reloaded).toEqual(save);
+    expect(reloaded === null ? [] : wildSightings(reloaded)).toEqual(wildSightings(save));
+    expect(reloaded === null ? [] : wildSightingAt(reloaded, node)).toBeNull();
+  });
+
+  it("opens a save from before them without losing or adding anything", () => {
+    const older = JSON.parse(JSON.stringify(buildTestSave("azuria")));
+    expect(older).not.toHaveProperty("wilds");
+    const save = migrateSave(older);
+
+    expect(save).toEqual(older);
+    expect(wildSightings(save)).toEqual(wildSightings(migrateSave(older)));
+    expect(wildSightings(save).length).toBeGreaterThan(0);
+  });
+
+  it.each([null, {}, { wins: 1, gone: null }])(
+    "refuses an import with broken ones: %j",
+    (wilds) => {
+      expect(() => migrateSave({ ...newAdventureSave("Red"), wilds })).toThrow();
+    },
+  );
+});
