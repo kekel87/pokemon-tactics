@@ -151,7 +151,11 @@ function rangeLabel(move: MoveDefinition): string | null {
  * (which mechanical facts a move advertises), and it is pure — no DOM, so it runs in the node test
  * environment while the rendered result is covered e2e.
  */
-export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
+export function tagLines(
+  move: MoveDefinition,
+  config: UiDomConfig,
+  blockedTag?: BlockedMoveTag,
+): string[] {
   const keys: string[] = [];
 
   if (move.twoTurnCharge) {
@@ -441,7 +445,8 @@ export function tagLines(move: MoveDefinition, config: UiDomConfig): string[] {
   if (move.requiresWeather === Weather.Snow) {
     keys.push("moveTooltip.tag.requiresSnow");
   }
-  if (move.flags?.cantusetwice === true) {
+  // Blocked for that very reason, the red line says it already.
+  if (move.flags?.cantusetwice === true && blockedTag !== "repeat") {
     keys.push("moveTooltip.tag.cannotRepeat");
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.HealByTargetStat)) {
@@ -794,7 +799,7 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
         root.append(effect);
       }
 
-      for (const line of tagLines(move, config)) {
+      for (const line of tagLines(move, config, blockedTag)) {
         const node = el("div", "mt-line");
         node.textContent = line;
         root.append(node);
