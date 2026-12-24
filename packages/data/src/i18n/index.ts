@@ -1,4 +1,5 @@
-import { getSpeciesId } from "../loaders/reference-index";
+import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
+import { localizedText } from "./localized-text";
 import locationsEn from "./locations.en.json";
 import locationsEs from "./locations.es.json";
 import locationsFr from "./locations.fr.json";
@@ -32,6 +33,24 @@ export function getPokemonName(pokemonId: string, language: string): string {
   // A form outside the roster (Giratina Originel, Arceus Feu) keeps its species' name.
   const nameId = pokemonId in pokemonNamesEn ? pokemonId : getSpeciesId(pokemonId);
   return pokemonNames[language]?.[nameId] ?? pokemonNamesEn[nameId] ?? nameId;
+}
+
+export interface PokemonNameParts {
+  readonly species: string;
+  /** What the full name adds to the species' (`de Paldea, Race Combative`); omitted for a species. */
+  readonly form?: string;
+}
+
+/** A form's name in two pieces, for the narrow places its full name does not fit in. */
+export function getPokemonNameParts(pokemonId: string, language: string): PokemonNameParts {
+  const fullName = getPokemonName(pokemonId, language);
+  const speciesNames = POKEMON_INDEX.get(getSpeciesId(pokemonId))?.names;
+  const species = speciesNames ? localizedText(speciesNames, language) : fullName;
+  if (species === fullName || !fullName.includes(species)) {
+    return { species: fullName };
+  }
+  // English puts the form before the species (`Alolan Raichu`), French and Spanish after it.
+  return { species, form: fullName.replace(species, "").replace(/\s+/g, " ").trim() };
 }
 
 const locationNames: Record<string, Record<string, string>> = {

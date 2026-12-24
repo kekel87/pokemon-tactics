@@ -32,7 +32,7 @@ import {
 import {
   abilityHandlers,
   getMoveName,
-  getPokemonName,
+  getPokemonNameParts,
   getTypeName,
   strongestMoveId,
 } from "@pokemon-tactic/data";
@@ -558,8 +558,11 @@ export function buildInfoPanelView(
         heldItemDescription: describedText(context, "infoPanel.unknown"),
       };
 
+  const { species, form } = getPokemonNameParts(pokemon.definitionId, language);
+
   return {
-    name: getPokemonName(pokemon.definitionId, language),
+    name: species,
+    ...(form ? { form } : {}),
     level: pokemon.level,
     gender: genderOf(pokemon.gender),
     hpCurrent: pokemon.currentHp,
