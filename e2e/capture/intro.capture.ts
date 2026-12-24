@@ -83,19 +83,18 @@ const SWAPPED_IN = "Mewtwo";
 const FIRST_SLOT_LABEL = "CharizardFireFlying";
 const SWAPPED_ITEM = "Expert Belt";
 /*
- * Attaque vérifiée APPRENABLE PAR MEWTWO et implémentée. « Dragon Pulse » valait pour Dracaufeu :
- * sur Mewtwo la recherche ne renvoyait rien, la liste était vide, et la navigation butait sur le
- * dernier filtre sans candidat en dessous — c'est ce qui bloquait, pas la navigation elle-même.
+ * Attaque apprenable par Mewtwo et implémentée. Ball'Ombre et pas Aurasphère : au seed choisi,
+ * l'adversaire à portée du tour filmé est Ectoplasma, que le type Combat ne touche pas.
  */
-const SWAPPED_MOVE = "Aura Sphere";
+const SWAPPED_MOVE = "Shadow Ball";
 
 /*
  * Les formats défilent avant de revenir au 2J × 6 : c'est ce qui dit « ça ne joue pas qu'en duel ».
- * Libellés produits par `formatLabel()` — `${teamCount}J × ${maxPokemonPerTeam}`.
+ * Libellés de la clé `teamSelect.format.option` en anglais.
  */
 /** Libellés des deux formats montrés — servent à VÉRIFIER lequel est actif, pas à viser un segment. */
-const MAX_FORMAT_LABEL = "12J × 1";
-const BATTLE_FORMAT_LABEL = "2J × 6";
+const MAX_FORMAT_LABEL = "12P × 1";
+const BATTLE_FORMAT_LABEL = "2P × 6";
 
 test("séquence d'intro", async ({ page }) => {
   await resetCaptureDir();
@@ -153,7 +152,7 @@ test("séquence d'intro", async ({ page }) => {
    * Stade de Combat depuis le plan 251 : on y entre, puis on descend jusqu'à lui. Cette trace est
    * écrite à chaque run : si une entrée est ajoutée, elle dira immédiatement où le focus atterrit.
    */
-  await padMoveTo(page, "down", "Battle");
+  await padMoveTo(page, "down", "Battle Stadium");
   await recorder.holdForPacing(600);
   await recorder.capture("focus-combat", "Play with a controller");
   await padActivate(page, () => ui.local.isVisible());
@@ -191,7 +190,7 @@ test("séquence d'intro", async ({ page }) => {
   /*
    * 1. On CHOISIT un Pokemon : le 6ᵉ slot est vide (l'équipe est semée à cinq), on le remplit.
    *
-   * Ouvrir un slot vide donne directement la grille des 151 Pokemon — plus lisible que « vider puis
+   * Ouvrir un slot vide donne directement la grille des Pokemon — plus lisible que « vider puis
    * remettre », et ça évite le bouton « × », qui ne s'active pas au dpad.
    *
    * D'abord le choisir, ENSUITE l'équiper — l'ordre dans lequel on construit vraiment un Pokemon.
@@ -201,7 +200,7 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.capture("focus-empty-slot", "Complete your team");
   await padActivate(page, () => ui.pokemonCells.first().isVisible());
   await recorder.holdForPacing(1300);
-  await recorder.capture("pokemon-picker", "151 first-generation Pokémon");
+  await recorder.capture("pokemon-picker", "Nine generations of Pokémon");
 
   await ui.dialogSearch.pressSequentially(SWAPPED_IN, { delay: 90 });
   await recorder.holdForPacing(900);
@@ -266,7 +265,7 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.holdForPacing(1400);
   await recorder.capture("choix-attaque", "Four moves to pick");
 
-  await ui.dialogSearch.pressSequentially("Aura", { delay: 90 });
+  await ui.dialogSearch.pressSequentially(SWAPPED_MOVE, { delay: 90 });
   await recorder.holdForPacing(700);
   await recorder.capture("recherche-attaque");
 
@@ -346,7 +345,10 @@ test("séquence d'intro", async ({ page }) => {
    */
   await padActivate(page, () => ui.launch.isVisible());
   await recorder.holdForPacing(700);
-  await padMoveTo(page, "up", "room-change-map");
+  // L'écran s'ouvre sur « Back », en haut à gauche. « droite » passe par le bouton en ligne puis la
+  // carte du camp 1 et ressort sur la musique, dans le bandeau ; la carte est juste au-dessus.
+  await padMoveTo(page, "right", "room-change-music");
+  await padMoveTo(page, "up", "room-change-map", 2);
   await padActivate(page, () => ui.confirmMap.isVisible());
   await recorder.holdForPacing(900);
   await recorder.capture("choix-carte", "Nine arenas, each with its own terrain");
@@ -384,8 +386,8 @@ test("séquence d'intro", async ({ page }) => {
    * donc un bouton est toujours focalisé et il fallait que `A` y réponde.
    */
   await recorder.holdForPacing(600);
-  await padActivate(page, () => ui.launch.isVisible());
-  await expect(ui.launch).toBeVisible();
+  // On guette la fermeture de la modale : « Start » reste visible derrière elle.
+  await padActivate(page, async () => !(await ui.confirmMap.isVisible()));
   await recorder.holdForPacing(900);
   await recorder.capture("selection-equipe", "Set up both sides");
 
@@ -414,13 +416,11 @@ test("séquence d'intro", async ({ page }) => {
    * de liste de formats.
    */
   const segments = ui.formatSegments.locator('[data-testid="format-segment"]');
-  await padMoveUntil(
-    page,
+  // Le focus revient sur le bouton de carte, posé sous la rangée des formats.
+  await padReach(page, "la rangée des formats", focusedAttributes({ testid: "format-segment" }), [
+    "up",
     "right",
-    "la rangée des formats",
-    focusedAttributes({ testid: "format-segment" }),
-    6,
-  );
+  ]);
   const focusedFormatIndex = (): Promise<number> =>
     page.evaluate(() => {
       const row = document.querySelector('[data-testid="format-segments"]');
@@ -444,18 +444,22 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.capture("format-retenu", "Six versus six");
 
   // La modale de choix d'équipe, tenue assez longtemps pour être lue.
-  /*
-   * Depuis la rangée des formats, on descend vers la carte du camp 1.
-   *
-   * `padReach` essaie plusieurs directions parce que le chemin a changé : tant que le sélecteur de
-   * format perdait le focus, on y arrivait par la droite depuis « ◀ Retour ». Le focus restant
-   * désormais dans la rangée, « droite » n'en sort plus du tout.
-   */
-  await padReach(
+  // Depuis la rangée des formats, « bas » suit le bord droit jusqu'au pied de page : c'est « gauche »
+  // qui entre dans la carte du camp 1. On va jusqu'à « Medium », presque au-dessus du centre du bouton
+  // d'équipe : depuis « Hard », « bas » sauterait au « Hard » du camp 2.
+  await padMoveUntil(
     page,
-    "carte du camp 1",
+    "left",
+    "player-controller:slot 0 medium",
+    focusedAttributes({ testid: "player-controller", slotIndex: "0", aiDifficulty: "medium" }),
+    4,
+  );
+  await padMoveUntil(
+    page,
+    "down",
+    "player-team-button:slot 0",
     focusedAttributes({ testid: "player-team-button", slotIndex: "0" }),
-    ["down", "left", "right"],
+    2,
   );
   await recorder.holdForPacing(500);
   await recorder.capture("focus-camp");
@@ -527,11 +531,10 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.holdForPacing(600);
   await recorder.capture("joueur2-humain");
 
-  // « droite » et non « bas » : depuis un segment de contrôle, le bouton d'équipe de la même carte
-  // est à droite dans l'ordre spatial — « bas » sortirait de la carte.
+  // Le bouton d'équipe est sous la rangée des contrôleurs.
   await padMoveUntil(
     page,
-    "right",
+    "down",
     "player-team-button:slot 1",
     focusedAttributes({ testid: "player-team-button", slotIndex: "1" }),
     4,
@@ -554,7 +557,13 @@ test("séquence d'intro", async ({ page }) => {
   await recorder.capture("camps-prets", "Blaze & Psy versus Fangs & Fists");
 
   // ---------------------------------------------------------------- 4. Le combat
-  await padMoveTo(page, "down", "Start ▶", 10);
+  // « bas » tombe sur les cases à cocher du pied de page, « droite » rejoint le lancement.
+  await padReach(
+    page,
+    "Start",
+    () => ui.launch.evaluate((button) => button === document.activeElement),
+    ["down", "right"],
+  );
   await recorder.holdForPacing(700);
   await recorder.capture("focus-lancer");
   /*
