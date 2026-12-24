@@ -258,7 +258,7 @@ Pikachu et Évoli Partenaires (Let's Go) restent dehors : ils n'existent que dan
 | Mordudor (`gimmighoul`) | la Forme Coffre n'a pas de sprite, la Forme Marche oui | entre par la Forme Marche |
 | Autres espèces absentes du roster | aucun sprite d'animation chez PMDCollab | les 39 autres attendent ; `scripts/generation-inventory.ts` les liste |
 
-Le seuil de 4 capacités a déjà une exception : Métamorph, jouable avec Morphing seul (`decision-1212`).
+Le seuil de 4 capacités a déjà une exception : Métamorph, jouable avec Morphing seul (`decision-654`).
 
 ## 2. Les formes qui changent en combat
 
@@ -554,11 +554,29 @@ Pas jouables (12) : Boréas et Fulguris Formes Totémiques, Necrozma Crinière d
 7. **Zygarde.** Descendu à la moitié, il finit son tour : Forme Parfaite, la jauge gagne les PV en plus. Il ne revient pas en arrière.
 8. **Superdofin contre l'IA.** Il joue Eau Revoir, se replie, devient Super ; son Poing Sonique fait nettement plus mal qu'avant. Dans l'autre camp, l'IA fait de même.
 
+## 7 bis. Recette des formes de combat : 5 scénarios
+
+Choix pris par défaut, à confirmer, du plus important au moins important :
+
+1. **Superdofin** devient Super quand il se replie (Eau Revoir, renvoi forcé), ou quand il finit un tour sur une case de départ de son équipe après un tour ailleurs. Pas en frappant un allié.
+2. **Eau Revoir, Demi-Tour et Change Éclair** ne font plus reculer si le coup est bloqué (Abri, immunité, Absorbe-Eau). Cela vaut pour tous les Pokémon.
+3. **K.O.** : la forme de départ revient, déguisement et tête de glace compris. Un Pokémon ranimé reprend sa forme d'entrée.
+4. **Zygarde** garde sa Forme Parfaite jusqu'au K.O. et gagne la différence de PV.
+5. **Bekaglaçon** : seule une neige qui commence rend la glace.
+
+Les deux équipes se jouent à la main. Remplacer 5173 par le port du worktree. Configurations validées par `pnpm sandbox:check`, étapes rejouées dans le moteur.
+
+1. **Superdofin** ([lancer](http://localhost:5173/?config=%7B%22seed%22%3A7%2C%22teams%22%3A%5B%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22palafin%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A4%7D%2C%22direction%22%3A%22north%22%2C%22moves%22%3A%5B%22flip-turn%22%2C%22jet-punch%22%5D%7D%5D%7D%2C%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22vaporeon%22%2C%22position%22%3A%7B%22x%22%3A3%2C%22y%22%3A4%7D%2C%22direction%22%3A%22west%22%2C%22moves%22%3A%5B%22tackle%22%5D%2C%22ability%22%3A%22water-absorb%22%7D%2C%7B%22pokemon%22%3A%22snorlax%22%2C%22position%22%3A%7B%22x%22%3A1%2C%22y%22%3A4%7D%2C%22direction%22%3A%22east%22%2C%22moves%22%3A%5B%22tackle%22%5D%7D%5D%7D%5D%7D)). Eau Revoir sur Aquali : Absorbe-Eau, Superdofin ne recule pas et reste en Forme Ordinaire. Au tour suivant, Eau Revoir sur Ronflex : il recule et devient Super.
+2. **Exagide** ([lancer](http://localhost:5173/?config=%7B%22seed%22%3A7%2C%22teams%22%3A%5B%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22aegislash%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A1%7D%2C%22direction%22%3A%22south%22%2C%22moves%22%3A%5B%22iron-head%22%2C%22kings-shield%22%5D%7D%5D%7D%2C%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22snorlax%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A0%7D%2C%22direction%22%3A%22south%22%2C%22moves%22%3A%5B%22crunch%22%5D%7D%5D%7D%5D%7D)). Tête de Fer sur Ronflex : Forme Assaut avant le coup, dégâts dans la fourchette de l'aperçu. Au tour suivant, Bouclier Royal : retour en Parade.
+3. **Bekaglaçon** ([lancer](http://localhost:5173/?config=%7B%22seed%22%3A7%2C%22teams%22%3A%5B%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22eiscue%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A0%7D%2C%22direction%22%3A%22south%22%2C%22moves%22%3A%5B%22snowscape%22%2C%22tackle%22%5D%7D%5D%7D%2C%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22machamp%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A1%7D%2C%22direction%22%3A%22north%22%2C%22moves%22%3A%5B%22mach-punch%22%5D%7D%5D%7D%5D%7D)). Mach Punch de Mackogneur : 0 dégât, Tête Dégel. Bekaglaçon joue Chute de Neige : la glace revient. Nouveau Mach Punch : encore 0 dégât.
+4. **Froussardine** ([lancer](http://localhost:5173/?config=%7B%22seed%22%3A7%2C%22teams%22%3A%5B%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22wishiwashi%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A1%7D%2C%22direction%22%3A%22south%22%2C%22hp%22%3A20%2C%22moves%22%3A%5B%22surf%22%5D%7D%2C%7B%22pokemon%22%3A%22pawmot%22%2C%22position%22%3A%7B%22x%22%3A1%2C%22y%22%3A1%7D%2C%22direction%22%3A%22east%22%2C%22moves%22%3A%5B%22revival-blessing%22%5D%7D%5D%7D%2C%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22snorlax%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A0%7D%2C%22direction%22%3A%22south%22%2C%22moves%22%3A%5B%22body-slam%22%5D%7D%5D%7D%5D%7D)). Elle commence en Forme Solitaire, sous le quart de ses PV. Plaquage de Ronflex : K.O. Second Souffle de Pohmarmotte : elle revient à la moitié de ses PV, en Banc.
+5. **Zygarde et Mimiqui** ([lancer](http://localhost:5173/?config=%7B%22seed%22%3A7%2C%22teams%22%3A%5B%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22zygarde%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A1%7D%2C%22direction%22%3A%22south%22%2C%22hp%22%3A45%2C%22ability%22%3A%22power-construct%22%2C%22moves%22%3A%5B%22earthquake%22%5D%7D%5D%7D%2C%7B%22control%22%3A%22player%22%2C%22members%22%3A%5B%7B%22pokemon%22%3A%22mimikyu%22%2C%22position%22%3A%7B%22x%22%3A2%2C%22y%22%3A0%7D%2C%22direction%22%3A%22south%22%2C%22moves%22%3A%5B%22shadow-claw%22%5D%7D%5D%7D%5D%7D)). Zygarde attend : Forme Parfaite à la fin de son tour, la jauge gagne les PV en plus. Séisme sur Mimiqui : le déguisement casse pour 1/8 de ses PV. Second Séisme : dégâts normaux.
+
 ## 8. Non vérifié
 
 - Les règles viennent de Showdown. La remise à la forme de départ après un K.O. (règle 4) est un choix du projet, à relire pour Superdofin.
 - Les icônes des 7 objets nouveaux n'ont pas été cherchées.
 - Les 33 formes d'E1 et E2 finies le 23/12 n'ont pas été regardées en jeu.
-- **Clause d'espèce** (`decision-184`) : appliquée dans le sélecteur le 23/12, par famille entière comme `validateTeamSet` et le tirage au hasard : Pikachu grise aussi Raichu. Les jeux, eux, ne refusent que le même numéro. Le combat reste lançable avec un doublon ancien.
+- **Clause d'espèce** (`decision-1307`) : appliquée dans le sélecteur le 23/12, par famille entière comme `validateTeamSet` et le tirage au hasard : Pikachu grise aussi Raichu. Les jeux, eux, ne refusent que le même numéro. Le combat reste lançable avec un doublon ancien.
 - **Cris** : le paquet de sons n'a que les cris des 1G et 2G. Les 727 espèces des 3G à 9G, et donc leurs formes, sont muettes tant que `pnpm build-audio` n'est pas relancé.
 - La lisibilité des sprites en jeu : seule leur présence est vérifiée. Morpeko Affamé n'a ni Attack, ni Shoot, ni Charge ; le repli d'animation est à contrôler.
