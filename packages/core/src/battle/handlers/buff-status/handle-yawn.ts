@@ -6,6 +6,7 @@ import { isProtectedFromStatus } from "../../aura-system";
 import type { EffectContext } from "../../effect-handler-registry";
 import { canReceiveSleep } from "../../sleep-eligibility";
 import { shouldSubstituteBlock } from "../../substitute-system";
+import { flowerVeilBlock } from "../../veil-system";
 
 /**
  * Bâillement (yawn, plan 154): make the target drowsy. It keeps one normal action next turn, then
@@ -44,6 +45,14 @@ export function handleYawn(context: EffectContext): BattleEvent[] {
     !canReceiveSleep(context.state, target, targetTypes, context.abilityRegistry)
   ) {
     return [{ type: BattleEventType.MoveFailed, attackerId: caster.id, moveId: context.move.id }];
+  }
+
+  const flowerVeil = flowerVeilBlock(
+    { state: context.state, target, targetTypes, source: caster, move: context.move },
+    StatusType.Asleep,
+  );
+  if (flowerVeil !== undefined) {
+    return flowerVeil;
   }
 
   target.drowsyTurns = 1;
