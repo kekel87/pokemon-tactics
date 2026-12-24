@@ -18,7 +18,7 @@ import {
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
 import { focusInDirection } from "../../input/focus-navigation";
-import type { ScreenDirection } from "../../input/input-router";
+import { ScreenDirection } from "../../input/input-router";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
@@ -49,6 +49,7 @@ interface MenuActions {
 export class AdventurePanels {
   readonly element: HTMLElement;
   private redraw: (() => void) | null = null;
+  private pokedexGrid: HTMLElement | null = null;
   private actions: MenuActions | null = null;
 
   constructor(host: HTMLElement) {
@@ -69,7 +70,13 @@ export class AdventurePanels {
   }
 
   focusMove(direction: ScreenDirection): void {
-    focusInDirection(direction, this.element);
+    // ← → suivent la rangée du Pokédex : au bout, rien, plutôt qu'un saut sur « Fermer » dans l'en-tête.
+    const sideways = direction === ScreenDirection.Left || direction === ScreenDirection.Right;
+    const grid = this.pokedexGrid;
+    focusInDirection(
+      direction,
+      sideways && grid?.contains(document.activeElement) ? grid : this.element,
+    );
   }
 
   /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, Pokédex, sauvegarde. */
@@ -217,6 +224,7 @@ export class AdventurePanels {
       head.append(heading, this.closeButton());
       const list = el("ul", "adv-pokedex", "adventure-pokedex");
       list.append(...entries.map(pokedexTile));
+      this.pokedexGrid = list;
       return [head, list];
     }, false);
   }
