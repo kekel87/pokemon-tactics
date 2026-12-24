@@ -35,6 +35,7 @@ import {
   inflictAbilityStatus,
   isAbilityUntransferable,
   isHeldItemLocked,
+  isHome,
   isImmuneToPowderMove,
   isMajorStatus,
   manhattanDistance,
@@ -58,6 +59,7 @@ import {
   TargetingKind,
   TypeChangeReason,
   tryDestinyKnot,
+  turnBattleForm,
   WEATHER_DEFAULT_DURATION,
   Weather,
 } from "@pokemon-tactic/core";
@@ -2739,15 +2741,23 @@ const magician: AbilityHandler = {
 };
 
 // Markers read by core systems: Flora-Voile and Gluco-Voile (`veil-system`, r2 around the holder),
-// Bajoues (`cheek-pouch`), the auras (`type-aura-system`, field-wide). Déclic Tactique has no effect
-// while Aegislash's Blade form is not in the game (lot E).
+// Bajoues (`cheek-pouch`), the auras (`type-aura-system`, field-wide).
 const flowerVeil: AbilityHandler = { id: "flower-veil" };
 const sweetVeil: AbilityHandler = { id: "sweet-veil" };
 const cheekPouch: AbilityHandler = { id: "cheek-pouch" };
 const fairyAura: AbilityHandler = { id: "fairy-aura" };
 const darkAura: AbilityHandler = { id: "dark-aura" };
 const auraBreak: AbilityHandler = { id: "aura-break" };
-const stanceChange: AbilityHandler = { id: "stance-change" };
+// Déclic Tactique (stance-change): Blade Forme before any attack, Shield Forme before Bouclier Royal.
+const stanceChange: AbilityHandler = {
+  id: "stance-change",
+  formForMove: (self, move) => {
+    if (move.id === "kings-shield") {
+      return formOf(self, true);
+    }
+    return move.category === Category.Status ? undefined : formOf(self, false);
+  },
+};
 
 // ===== Plan 262: Gen 6 abilities from the other slots (lot D) =====
 
@@ -3255,18 +3265,136 @@ const dauntlessShield: AbilityHandler = {
 // Poing Invisible (unseen-fist): contact moves go through Abri and Détection (`resolveEffectiveMove`).
 const unseenFist: AbilityHandler = { id: "unseen-fist", contactBypassesProtect: true };
 
-// Markers read by core systems: Cercle d'Énergie (`ally-move-boost`), Tête de Gel (`handle-damage`,
-// one physical hit per battle).
+// Marker read by a core system: Cercle d'Énergie (`ally-move-boost`).
 const powerSpot: AbilityHandler = { id: "power-spot" };
-const iceFace: AbilityHandler = { id: "ice-face" };
+
+// Tête de Gel (ice-face): the ice head takes one physical hit (`first-hit-shell`), and comes back when
+// snow starts to fall. Snow that already fell when it broke does nothing.
+const iceFace: AbilityHandler = {
+  id: "ice-face",
+  onAuraCheck: ({ self, readWeather }) => {
+    if (self.iceFaceBroken !== true || self.transformState !== undefined) {
+      return [];
+    }
+    if (readWeather() !== Weather.Snow) {
+      self.awaitsSnow = true;
+      return [];
+    }
+    if (self.awaitsSnow !== true) {
+      return [];
+    }
+    self.iceFaceBroken = undefined;
+    self.awaitsSnow = undefined;
+    return changeBattleForm(self, formOf(self, true), "ice-face");
+  },
+};
 
 // Mûrissement (ripen): twice the effect of the berries it eats, read by `berryPotency`.
 const ripen: AbilityHandler = { id: "ripen" };
 
-// No effect yet (see plan 264, « À valider »): form changes (Déclic Fringale, Dégobage), Poké Balls
-// (Ramasse Ball).
-const hungerSwitch: AbilityHandler = { id: "hunger-switch" };
-const gulpMissile: AbilityHandler = { id: "gulp-missile" };
+// Déclic Fringale (hunger-switch): from one mode to the other at the end of each turn, without a word, as
+// in the games. Only Roue Libre reads the mode (`typeByUserForm`).
+const hungerSwitch: AbilityHandler = {
+  id: "hunger-switch",
+  onEndTurn: ({ self }) => turnBattleForm(self),
+};
+
+// Dégobage (gulp-missile): Surf that touches somebody, or Plongée as it dives, fills the holder's beak;
+// the next hit it takes makes it spit. 1/4 of the attacker's max HP, then Defense -1 (Arrozard, above
+// half HP) or paralysis (Pikachu).
+const GULP_LOSS_FRACTION = 4;
+function gulpForm(self: PokemonInstance): string | undefined {
+  const [empty, gulping, gorging] = self.battleForms ?? [];
+  if (self.definitionId !== empty?.definitionId) {
+    return undefined;
+  }
+  return (self.currentHp > self.maxHp / 2 ? gulping : gorging)?.definitionId;
+}
+const gulpMissile: AbilityHandler = {
+  id: "gulp-missile",
+  formForMove: (self, move) => (move.id === "dive" ? gulpForm(self) : undefined),
+  onAfterAttack: ({ self, move, struck }) =>
+    move.id === "surf" && struck.length > 0
+      ? changeBattleForm(self, gulpForm(self), "gulp-missile")
+      : [],
+  onAfterDamageReceived: (context) => {
+    const { self, attacker } = context;
+    const [empty, gulping] = self.battleForms ?? [];
+    if (
+      empty === undefined ||
+      self.definitionId === empty.definitionId ||
+      self.transformState !== undefined ||
+      self.semiInvulnerableState !== undefined ||
+      attacker.id === self.id ||
+      attacker.currentHp <= 0
+    ) {
+      return [];
+    }
+    const lowersDefense = self.definitionId === gulping?.definitionId;
+    const events = [
+      abilityEvent(self, "gulp-missile", [attacker.id]),
+      ...changeBattleForm(self, empty.definitionId),
+    ];
+    if (!context.attackerIgnoresIndirectDamage) {
+      const loss = Math.min(
+        attacker.currentHp,
+        Math.max(1, Math.floor(attacker.maxHp / GULP_LOSS_FRACTION)),
+      );
+      attacker.currentHp -= loss;
+      events.push({
+        type: BattleEventType.DamageDealt,
+        targetId: attacker.id,
+        amount: loss,
+        effectiveness: 1,
+      });
+      if (attacker.currentHp <= 0) {
+        events.push({
+          type: BattleEventType.PokemonKo,
+          pokemonId: attacker.id,
+          countdownStart: 0,
+        });
+        return events;
+      }
+    }
+    if (lowersDefense) {
+      events.push(
+        ...applyOpponentStatDrop({
+          state: context.state,
+          abilityRegistry: context.abilityRegistry,
+          itemRegistry: context.itemRegistry,
+          target: attacker,
+          targetTypes: context.attackerTypes,
+          source: self,
+          sourceTypes: context.selfTypes,
+          stat: StatName.Defense,
+          stages: -1,
+        }).events,
+      );
+    } else {
+      // The talent is already announced.
+      events.push(...giveStatus(context, "gulp-missile", StatusType.Paralyzed).slice(1));
+    }
+    return events;
+  },
+};
+
+// Synergie (battle-bond), Gen 9 rule: its first K.O. raises Attack, Special Attack and Speed one stage.
+const battleBond: AbilityHandler = {
+  id: "battle-bond",
+  onAfterKO: ({ self }) => {
+    if (self.abilityFirstTriggered === true || self.transformState !== undefined) {
+      return [];
+    }
+    self.abilityFirstTriggered = true;
+    return applyStatChanges(self, "battle-bond", [
+      { stat: StatName.Attack, delta: 1 },
+      { stat: StatName.SpAttack, delta: 1 },
+      { stat: StatName.Speed, delta: 1 },
+    ]);
+  },
+};
+
+// No effect: there are no Poké Balls in a battle.
 const ballFetch: AbilityHandler = { id: "ball-fetch" };
 
 // ===== Plan 264: Gen 8 abilities from the other slots (lot D) =====
@@ -3683,7 +3811,25 @@ const hospitality: AbilityHandler = {
 };
 // No effect yet (see plan 265, « À valider »): no switch-in on the grid (Supermutation), no Dondozo
 // pairing (Commandant).
-const zeroToHero: AbilityHandler = { id: "zero-to-hero" };
+
+/**
+ * Supermutation (zero-to-hero): Hero Form for good once the holder has switched out. On the grid: it
+ * withdrew (Eau Revoir), was sent home, or ends a turn on a starting tile of its team after a turn away.
+ */
+const becomeHero = (self: PokemonInstance): BattleEvent[] =>
+  changeBattleForm(self, formOf(self, false), "zero-to-hero");
+const zeroToHero: AbilityHandler = {
+  id: "zero-to-hero",
+  // A mon raised from a K.O. arrives too, but it has not moved.
+  onAuraCheck: onArrival(({ self }) => (self.movedThisTurn === true ? becomeHero(self) : [])),
+  onEndTurn: ({ self, state }) => {
+    if (!isHome(state, self)) {
+      self.hasLeftHome = true;
+      return [];
+    }
+    return self.hasLeftHome === true ? becomeHero(self) : [];
+  },
+};
 const commander: AbilityHandler = { id: "commander" };
 // Ruminant (cud-chew): marker read by `spent-items`.
 const cudChew: AbilityHandler = { id: "cud-chew" };
@@ -4071,6 +4217,7 @@ export const abilityHandlers: AbilityHandler[] = [
   ripen,
   hungerSwitch,
   gulpMissile,
+  battleBond,
   ballFetch,
   libero,
   iceScales,

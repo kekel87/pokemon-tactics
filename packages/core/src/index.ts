@@ -32,7 +32,12 @@ export {
   removeDamageScreens,
 } from "./battle/aura-system";
 export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
-export { buildBattleForms, changeBattleForm, startingDefinitionId } from "./battle/battle-form";
+export {
+  buildBattleForms,
+  changeBattleForm,
+  startingDefinitionId,
+  turnBattleForm,
+} from "./battle/battle-form";
 export { berryPotency } from "./battle/berry-potency";
 export { canSufferStatus } from "./battle/can-suffer-status";
 export {
@@ -92,6 +97,7 @@ export {
   isOnFieldTerrain,
   postFieldTerrain,
 } from "./battle/field-terrain-system";
+export { isHome } from "./battle/forced-teleport";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";

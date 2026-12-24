@@ -175,7 +175,7 @@ function resolveLanding(
     }
     const shell = intactShell(deps.abilityRegistry, pokemon, null, { category: Category.Special });
     if (shell !== null) {
-      shellEvents.push(breakShell(pokemon, shell));
+      shellEvents.push(...breakShell(pokemon, shell));
     }
     const damage = shell?.damage ?? strikeDamage;
     const hpLost = Math.min(pokemon.currentHp, damage);

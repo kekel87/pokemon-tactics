@@ -93,6 +93,13 @@ export function changeBattleForm(
   ];
 }
 
+/** From its first form to its second, and back (Déclic Fringale, Chant Antique). */
+export function turnBattleForm(pokemon: PokemonInstance): BattleEvent[] {
+  const [first, second] = pokemon.battleForms ?? [];
+  const next = pokemon.definitionId === first?.definitionId ? second : first;
+  return changeBattleForm(pokemon, next?.definitionId);
+}
+
 /** A K.O. gives the mon back the form it joined the battle in. */
 export function returnToStartingForm(pokemon: PokemonInstance): BattleEvent[] {
   return changeBattleForm(pokemon, pokemon.battleForms?.[0]?.definitionId).map((event) => ({
