@@ -8471,15 +8471,16 @@
       "id": "mudsdale-stamina",
       "pokemonId": "mudsdale",
       "name": "Stamina",
-      "role": "tank",
+      "role": "wallbreaker",
       "ability": "stamina",
       "heldItemId": "passho-berry",
-      "nature": "impish",
-      "moveIds": ["stealth-rock", "earthquake", "body-press", "heavy-slam"],
-      "statSpread": { "hp": 32, "defense": 32, "spDefense": 2 },
+      "nature": "adamant",
+      "moveIds": ["earthquake", "heavy-slam", "rock-slide", "close-combat"],
+      "statSpread": { "hp": 32, "attack": 32, "spDefense": 2 },
       "gender": null,
-      "source": "custom",
-      "notes": "Endurance monte sa Défense à chaque coup reçu, et Big Splash frappe avec elle. La Baie Pocpoc amortit un coup Eau."
+      "source": "smogon",
+      "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen7.json",
+      "notes": "Endurance monte sa Défense à chaque coup reçu. Séisme dans la mêlée, Éboulement en cône contre les Vol. La Baie Pocpoc amortit un coup Eau. Objet du set d'origine : Bandeau Choix."
     },
     {
       "id": "araquanid-water-bubble",
@@ -8744,19 +8745,18 @@
       "notes": "Expert Acier et le Joyau Acier renforcent Ancrage, qui retient sa cible. Esprit Frappeur part à trois cases."
     },
     {
-      "id": "stakataka-stealth-rock",
+      "id": "stakataka-bulky-attacker",
       "pokemonId": "stakataka",
-      "name": "Stealth Rock",
-      "role": "tank",
+      "name": "Bulky Attacker",
+      "role": "wallbreaker",
       "ability": "beast-boost",
       "heldItemId": "chople-berry",
       "nature": "relaxed",
-      "moveIds": ["stealth-rock", "gyro-ball", "body-press", "rock-blast"],
-      "statSpread": { "hp": 32, "defense": 32, "spDefense": 2 },
+      "moveIds": ["gyro-ball", "stone-edge", "body-press", "earthquake"],
+      "statSpread": { "hp": 32, "attack": 32, "spDefense": 2 },
       "gender": "genderless",
-      "source": "smogon",
-      "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen8.json",
-      "notes": "Si lent que Gyroballe frappe à pleine force. Big Splash utilise sa Défense immense, Boule Roc touche à trois cases. Objet du set d'origine : Restes."
+      "source": "custom",
+      "notes": "Si lent que Gyroballe frappe à pleine force. Lame de Roc touche à deux cases, Séisme tout autour, et Big Splash utilise sa Défense immense."
     },
     {
       "id": "rillaboom-grassy-surge",
@@ -9336,12 +9336,12 @@
       "ability": "propeller-tail",
       "heldItemId": "wave-incense",
       "nature": "jolly",
-      "moveIds": ["liquidation", "close-combat", "flip-turn", "psychic-fangs"],
+      "moveIds": ["liquidation", "flip-turn", "aqua-jet", "close-combat"],
       "statSpread": { "hp": 2, "attack": 32, "speed": 32 },
       "gender": null,
       "source": "smogon",
       "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen9.json",
-      "notes": "Très rapide : Aqua-Brèche au contact avec l'Encens Vague, puis Eau Revoir le sort de la mêlée. Objet du set d'origine : Bandeau Choix."
+      "notes": "Très rapide : Aqua-Jet fonce à deux cases, Aqua-Brèche frappe au contact avec l'Encens Vague, puis Eau Revoir le sort de la mêlée. Objet du set d'origine : Bandeau Choix."
     },
     {
       "id": "centiskorch-coil",
@@ -10296,11 +10296,11 @@
       "ability": "gooey",
       "heldItemId": "kings-rock",
       "nature": "jolly",
-      "moveIds": ["triple-dive", "throat-chop", "stomping-tantrum", "sucker-punch"],
+      "moveIds": ["triple-dive", "aqua-jet", "throat-chop", "stomping-tantrum"],
       "statSpread": { "hp": 2, "attack": 32, "speed": 32 },
       "gender": null,
       "source": "custom",
-      "notes": "Triple Plongeon frappe trois fois, autant de chances d'apeurer avec la Roche Royale. Très rapide, mais très fragile."
+      "notes": "Triple Plongeon frappe trois fois, autant de chances d'apeurer avec la Roche Royale. Très fragile : Aqua-Jet fonce à deux cases pour achever."
     },
     {
       "id": "bombirdier-rocky-payload",
@@ -10677,12 +10677,12 @@
       "role": "special-sweeper",
       "ability": "fur-coat",
       "heldItemId": "dread-plate",
-      "nature": "timid",
-      "moveIds": ["nasty-plot", "dark-pulse", "thunderbolt", "power-gem"],
-      "statSpread": { "hp": 2, "spAttack": 32, "speed": 32 },
+      "nature": "modest",
+      "moveIds": ["nasty-plot", "foul-play", "thunderbolt", "power-gem"],
+      "statSpread": { "hp": 32, "spAttack": 32, "spDefense": 2 },
       "gender": null,
       "source": "custom",
-      "notes": "Toison Épaisse divise par deux les coups physiques. Machination, puis Vibrobscur autour de lui avec la Plaque Ombre."
+      "notes": "Toison Épaisse divise par deux les coups physiques. Machination, puis Tonnerre et Rayon Gemme percent en ligne. Tricherie, avec la Plaque Ombre, retourne la force de sa cible."
     },
     {
       "id": "arcanine-hisui-rock-head",
@@ -10721,11 +10721,11 @@
       "ability": "pastel-veil",
       "heldItemId": "razor-claw",
       "nature": "jolly",
-      "moveIds": ["swords-dance", "psycho-cut", "play-rough", "high-horsepower"],
+      "moveIds": ["swords-dance", "psycho-cut", "wild-charge", "play-rough"],
       "statSpread": { "hp": 2, "attack": 32, "speed": 32 },
       "gender": null,
       "source": "custom",
-      "notes": "Danse Lames, puis Coupe Psycho tranche trois cases devant, souvent en coup critique avec la Griffe Rasoir."
+      "notes": "Danse Lames, puis Éclair Fou fonce à trois cases. Coupe Psycho tranche trois cases devant, souvent en coup critique avec la Griffe Rasoir."
     },
     {
       "id": "slowbro-galar-calm-mind",
@@ -10754,7 +10754,7 @@
       "statSpread": { "hp": 32, "spAttack": 32, "spDefense": 2 },
       "gender": null,
       "source": "custom",
-      "notes": "Malédiction monte Attaque et Défense. Toitouche empoisonne au contact, Vampi-Poing et la Boue Noire le soignent."
+      "notes": "Malédiction monte Attaque et Défense. Toxitouche empoisonne au contact, Vampi-Poing et la Boue Noire le soignent."
     },
     {
       "id": "electrode-hisui-offensive-pivot",
