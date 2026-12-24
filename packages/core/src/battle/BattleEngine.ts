@@ -676,6 +676,14 @@ export class BattleEngine {
     const attackOrigin = getAttackOrigin(attacker, move, impact, defender);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
+    // A foe's Ballon stays a surprise until it has been seen.
+    const isKnownToFloat =
+      (defender.revealedItem === true || defender.playerId === attacker.playerId) &&
+      effectiveHeldItem(this.state, defender, this.itemRegistry)?.onTypeImmunity?.({
+        self: defender,
+        moveType: move.type,
+        hitsAirborne: move.hitsAirborne,
+      }).blocked === true;
     const estimateHit = (power: number, target: PokemonInstance): DamageEstimate => {
       const estimate = estimateDamage(
         striker,
@@ -709,7 +717,7 @@ export class BattleEngine {
         (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
-      if (dashGuard?.revealedAbility === true) {
+      if (dashGuard?.revealedAbility === true || isKnownToFloat) {
         return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
       }
       if (move.fixedDamage !== undefined) {

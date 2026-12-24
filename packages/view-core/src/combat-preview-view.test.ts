@@ -36,6 +36,7 @@ const TACKLE = "tackle";
 const SHADOW_BALL = "shadow-ball";
 const GROWL = "growl";
 const WATER_GUN = "water-gun";
+const BULLDOZE = "bulldoze";
 const GUILLOTINE = "guillotine";
 
 interface Scenario {
@@ -214,6 +215,18 @@ describe("buildCombatPreviewView", () => {
     expect(known?.attack.outcome).toBe("no-effect");
     expect(known?.target.preview?.damage).toBeNull();
     expect(known?.target.preview?.verdictLabel).toBe("combatPreview.noEffect");
+    expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
+  });
+
+  it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
+    const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
+    const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
+    expect(surprise?.target.preview?.damage?.max).toBeGreaterThan(0);
+
+    pokemonOf(scene, "defender").revealedItem = true;
+    const known = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
+    expect(known?.attack.outcome).toBe("no-effect");
+    expect(known?.target.preview?.damage).toBeNull();
     expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
   });
 
