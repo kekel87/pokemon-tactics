@@ -51,6 +51,7 @@ import { battleNames } from "../story/trainer-groups";
 import { recordWildSighting } from "../story/wild-sightings";
 import {
   type AdventureSave,
+  addPendingMove,
   createOwnedPokemon,
   isPlayableMove,
   maxHpOf,
@@ -424,18 +425,21 @@ function grow(
     return;
   }
   pokemon.level = after;
+  const grown = pokemon.species;
+  const wantsToLearn: string[] = [];
   lines.push({ kind: "level", uid: pokemon.uid, species: pokemon.species, level: after });
   for (const moveId of movesLearnedBetween(species.learnset, before, after, isPlayableMove)) {
     if (pokemon.moveIds.includes(moveId)) {
       continue;
     }
     if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
-      lines.push({ kind: "wantsToLearn", uid: pokemon.uid, species: pokemon.species, moveId });
+      wantsToLearn.push(moveId);
     } else {
       pokemon.moveIds.push(moveId);
       lines.push({ kind: "learned", species: pokemon.species, moveId });
     }
   }
+  const evolutions: EvolvedLine[] = [];
   // En chaîne : Chenipan qui passe du niveau 6 au 10 devient Chrysacier puis Papilusion.
   for (
     let evolution = evolutionAt(pokemon.species, after);
@@ -443,8 +447,16 @@ function grow(
     evolution = evolutionAt(pokemon.species, after)
   ) {
     registerCaught(save, [pokemon.species, evolution.to]);
-    lines.push(evolveInto(save, pokemon, evolution.to));
+    evolutions.push(evolveInto(save, pokemon, evolution.to));
   }
+  // Ce que l'évolution propose aussi se demande une seule fois, après elle, sur la carte.
+  for (const moveId of wantsToLearn) {
+    if (!evolutions.some((line) => line.wantsToLearn.includes(moveId))) {
+      addPendingMove(save, { uid: pokemon.uid, moveId });
+      lines.push({ kind: "wantsToLearn", uid: pokemon.uid, species: grown, moveId });
+    }
+  }
+  lines.push(...evolutions);
   // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
   pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
 }
@@ -468,7 +480,7 @@ function evolveInto(save: AdventureSave, pokemon: OwnedPokemon, to: string): Evo
       continue;
     }
     if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
-      save.pendingMoves.push({ uid: pokemon.uid, moveId });
+      addPendingMove(save, { uid: pokemon.uid, moveId });
       wantsToLearn.push(moveId);
     } else {
       pokemon.moveIds.push(moveId);
@@ -586,11 +598,6 @@ export function applyAdventureOutcome(
     for (const pokemon of save.team) {
       if (pokemon.currentHp > 0) {
         grow(save, pokemon, gained, lines);
-      }
-    }
-    for (const line of lines) {
-      if (line.kind === "wantsToLearn") {
-        save.pendingMoves.push({ uid: line.uid, moveId: line.moveId });
       }
     }
   }
