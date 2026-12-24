@@ -1130,7 +1130,7 @@ export interface Translations {
   "teamBuilder.editTitle": string;
   "teamBuilder.teamName": string;
   "teamBuilder.slotCount": string;
-  "teamBuilder.duplicateFamily": string;
+  "teamBuilder.duplicateSpecies": string;
   "teamBuilder.showdown": string;
   "teamBuilder.clearAll": string;
   "teamBuilder.clearAllConfirmTitle": string;

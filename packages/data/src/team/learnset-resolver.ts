@@ -3,7 +3,6 @@ import { tacticalOverrides } from "../overrides/tactical";
 import { getExtraLearnsetMoves } from "./learnset-extensions";
 
 const legalMovesByPokemonId = new Map<string, ReadonlySet<string>>();
-const speciesRootByPokemonId = new Map<string, string>();
 
 export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   const cached = legalMovesByPokemonId.get(pokemonId);
@@ -42,28 +41,6 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
   }
   legalMovesByPokemonId.set(pokemonId, result);
   return result;
-}
-
-/**
- * The first stage of the family `pokemonId` belongs to, shared by all its forms: Feunard d'Alola,
- * Goupix d'Alola and Feunard all lead to Goupix, so a team takes only one of them.
- */
-export function getSpeciesRoot(pokemonId: string): string {
-  const cached = speciesRootByPokemonId.get(pokemonId);
-  if (cached !== undefined) {
-    return cached;
-  }
-  const visited = new Set<string>();
-  let root = pokemonId;
-  let reference = POKEMON_INDEX.get(root);
-  while (reference !== undefined && !visited.has(root)) {
-    visited.add(root);
-    // A form without its own pre-evolution (Goupix d'Alola, Motisma Lavage) goes through its species.
-    root = reference.evolvesFrom ?? reference.speciesId;
-    reference = POKEMON_INDEX.get(root);
-  }
-  speciesRootByPokemonId.set(pokemonId, root);
-  return root;
 }
 
 export function getLegalAbilities(pokemonId: string): readonly string[] {
