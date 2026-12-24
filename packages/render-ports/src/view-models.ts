@@ -110,7 +110,10 @@ export interface InfoPanelStat {
 }
 
 export interface InfoPanelData {
+  /** Species name; what sets a form apart goes in `form`, on a line of its own. */
   readonly name: string;
+  /** `de Paldea, Race Combative`, `Lune Vermeille`…; omitted for a species in its base form. */
+  readonly form?: string;
   readonly level: number;
   /** Omit for genderless species. */
   readonly gender?: "male" | "female";

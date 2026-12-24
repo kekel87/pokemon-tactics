@@ -990,6 +990,12 @@ Source : `packages/renderer/src/styles/sandbox-studio.css` + tokens `tokens.css`
 - ~~**Adapter Team Builder prod-safe** (décisions #470-471) : overrides cqw cloisonnés dans `@container stage`, raw px wrappés `var(--tb-*, <px-original>)` → l'app prod (hors stage) garde son rendu d'origine.~~ **PURGÉ (2026-08-27, plan 190, décision #850)** : cet adaptateur était **toujours inerte en production** (`.tb-root` monté sur `#game-root`, pas `#game-stage` — reconfirmé 2026-08-06) depuis la suppression de `team-edit-harness.ts` (2026-07-20), et il n'a jamais été ressuscité — l'humain a préféré purger le code mort plutôt que rescaler l'écran en effet de bord (`team-builder-overlay.css` 216 → 78 lignes). Le Team Builder mobile passe par une media query classique scopée `.tb-root` (`@media (height < 500px), (width < 900px)`, plan 179), qui reste en place et n'est pas affectée. Le retour « l'app est trop petite en 4K » reste non traité pour cet écran — c'est le chantier à ouvrir si besoin (consigné dans le graphe, entités `agenda`).
 - **Pistes différées best-practices** (validées agent, marché 2026) : ~~plancher font-size `max(calc(N·--px), Xpx)` pour 480-767px~~ **écarté sciemment (2026-07-23)** — au refacto CSS chrome rem→`px × --ui-scale`, l'humain a tranché « tout scaler sans plancher » (le plancher de **hit-area tactile**, lui, est retenu — 24-30px, décision #735) ; `--stage-scale` sur `:root` pour les modales `<dialog>` top-layer (qui échappent au container) ; cap ultrawide `min(100cqw/1920, 100cqh/1080)` ; `--ui-scale` barres PV monde pour 4K. ~~(2 éléments — indicateur de tour, pastille d'instruction — et la dialog de victoire scalent leur texte sans leur padding en 4K, point ouvert non tranché)~~ **RÉSOLU le 2026-08-27, décision #849** : voir § Garniture et arrondis mis à l'échelle ci-dessous. L'indicateur de tour n'était en réalité **pas** concerné (ses marges étaient déjà mises à l'échelle depuis le plan 179).
 
+### Nom d'une forme dans la carte de combat
+
+Une forme s'écrit sur deux lignes : l'espèce (23 px au lieu de 33), puis ce qui la distingue (`.ip-form`, 16 px,
+couleur secondaire), coupées par `getPokemonNameParts`. Espèce, forme et types tiennent dans la hauteur du portrait
+(60 px) : la carte garde la même taille que pour une espèce de base.
+
 ### Constantes Babylon — caméra, depth, silhouette (Jalon 3a)
 
 Source canonique : `packages/renderer/src/babylon/babylon-constants.ts`.
