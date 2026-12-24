@@ -24,11 +24,12 @@ import { balanceOverrides } from "./overrides/balance-v1";
 import { tacticalOverrides } from "./overrides/tactical";
 import { BATTLE_FORMS } from "./playable/battle-forms";
 import { HELD_ITEM_FORMS } from "./playable/held-item-forms";
+import { MEGA_STONES } from "./playable/mega-stones";
 import { playablePokemon } from "./playable/playable-pokemon";
 
 export interface GameData {
   pokemon: PokemonDefinition[];
-  /** Held-item and battle forms (`giratina-origin`, `aegislash-blade`): battle definitions, not roster entries. */
+  /** Held-item, battle and Mega forms (`giratina-origin`, `aegislash-blade`, `mawile-mega`): battle definitions, not roster entries. */
   forms: PokemonDefinition[];
   moves: MoveDefinition[];
   abilityRegistry: AbilityHandlerRegistry;
@@ -53,6 +54,10 @@ export function loadData(): GameData {
     ...Object.entries(BATTLE_FORMS).flatMap(([baseId, formIds]) =>
       formIds.map((formId) => ({ baseId, formId })),
     ),
+    ...[...MEGA_STONES.values()].map(({ speciesId, definitionId }) => ({
+      baseId: speciesId,
+      formId: definitionId,
+    })),
   ]);
 
   const baseMoves = loadMovesFromReference(

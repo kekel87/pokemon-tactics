@@ -24,6 +24,7 @@ import {
   createPrng,
   DEFAULT_BATTLE_LEVEL,
   type HeldItemHandlerRegistry,
+  type MegaEvolution,
   PlacementMode,
   PlacementPhase,
   PlayerController,
@@ -42,6 +43,8 @@ import {
   getBattleAbility,
   loadData,
   lockedHeldItemIds,
+  lockedMegaStones,
+  megaEvolutionWith,
   pocArena,
   resolveHeldItemForm,
   resolveHeldItemFormMoves,
@@ -70,6 +73,8 @@ interface CreateInstanceOverrides {
   lockedHeldItemIds?: HeldItemId[];
   /** What it may turn into during the battle (`BATTLE_FORMS`). */
   battleFormDefinitions?: readonly PokemonDefinition[];
+  /** What the stone it holds may turn it into, and that Mega. */
+  mega?: { evolution: MegaEvolution; definition: PokemonDefinition };
 }
 
 function createPokemonInstance(
@@ -97,14 +102,23 @@ function createPokemonInstance(
   }
   const combatStats = computeCombatStats(definition.baseStats, level, nature, overrides.statSpread);
   const abilityId = overrides.abilityId ?? definition.abilityId;
-  const battleForms: BattleForm[] = overrides.battleFormDefinitions
-    ? buildBattleForms(
-        [definition, ...overrides.battleFormDefinitions],
-        level,
-        nature,
-        overrides.statSpread,
-      )
-    : [];
+  // Only the Mega brings a talent of its own; its holder takes back the one it came with at its K.O.
+  const formDefinitions = [
+    { ...definition, ownAbilityId: overrides.mega ? abilityId : undefined },
+    ...(overrides.battleFormDefinitions ?? []),
+    ...(overrides.mega
+      ? [
+          {
+            ...overrides.mega.definition,
+            ownAbilityId: overrides.mega.definition.abilityId,
+          },
+        ]
+      : []),
+  ];
+  const battleForms: BattleForm[] =
+    formDefinitions.length > 1
+      ? buildBattleForms(formDefinitions, level, nature, overrides.statSpread)
+      : [];
   return {
     id: instanceId,
     definitionId: definition.id,
@@ -139,6 +153,7 @@ function createPokemonInstance(
       ? { lockedHeldItemIds: overrides.lockedHeldItemIds }
       : {}),
     ...(battleForms.length > 0 ? { battleForms } : {}),
+    ...(overrides.mega ? { megaEvolution: overrides.mega.evolution } : {}),
   };
 }
 
@@ -246,6 +261,9 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
 
   const pokemonMap = new Map<string, PokemonInstance>();
   const creationRng = config.creationRng ?? Math.random;
+  const heldItemIds = config.placements.flatMap(
+    ({ pokemonId }) => config.heldItemOverrides?.[pokemonId] ?? [],
+  );
 
   for (const placement of config.placements) {
     const team = config.teams.find((t) => t.availablePokemonIds.includes(placement.pokemonId));
@@ -265,7 +283,17 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
       throw new Error(`Unknown Pokemon definition: ${definitionId}`);
     }
 
-    const overrides: CreateInstanceOverrides = { lockedHeldItemIds: lockedHeldItemIds(speciesId) };
+    const overrides: CreateInstanceOverrides = {
+      lockedHeldItemIds: [
+        ...lockedHeldItemIds(speciesId),
+        ...lockedMegaStones(definitionId, heldItemIds),
+      ],
+    };
+    const evolution = megaEvolutionWith(definitionId, heldItemId);
+    const mega = evolution && pokemonDefinitions.get(evolution.definitionId);
+    if (evolution && mega) {
+      overrides.mega = { evolution, definition: mega };
+    }
     const battleFormIds = BATTLE_FORMS[definitionId];
     if (battleFormIds !== undefined) {
       overrides.battleFormDefinitions = battleFormIds.map((formId) => {

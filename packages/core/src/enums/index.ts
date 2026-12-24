@@ -22,6 +22,7 @@ export { ForfeitReason } from "./forfeit-reason";
 export { HeldItemId } from "./held-item-id";
 export { HeldItemTypeSource } from "./held-item-type-source";
 export { HitAndRunRetreatFallbackReason } from "./hit-and-run-retreat-fallback-reason";
+export { MegaBlockReason } from "./mega-block-reason";
 export { MoveBlockReason } from "./move-block-reason";
 export { MoveFailedReason } from "./move-failed-reason";
 export { Nature } from "./nature";

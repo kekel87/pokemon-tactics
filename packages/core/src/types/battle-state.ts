@@ -71,4 +71,6 @@ export interface BattleState {
    * Flamme Croix double after one another).
    */
   lastLandedMoveId?: string;
+  /** The teams that have had their Mega Evolution of the battle. Absent until the first one. */
+  megaEvolvedPlayerIds?: PlayerId[];
 }
