@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
 import { HeldItemId } from "../enums/held-item-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } from "../testing";
@@ -169,6 +170,11 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { caster: { currentHp: 30 }, foe: { ...attacker, currentHp: 20 } },
     pointless: {
       "that does not finish the foe": { caster: { currentHp: 390 }, ally: {} },
+      "that only a type weakness would finish": {
+        caster: { currentHp: 150 },
+        foe: { typeOverride: [PokemonType.Normal], currentHp: 200 },
+        ally: {},
+      },
       "by the last of the team": { caster: dying, foe: attacker },
     },
   },

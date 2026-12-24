@@ -2,6 +2,7 @@ import {
   type BattleEngine,
   type BattleState,
   Category,
+  EffectKind,
   getEffectivePowerFloor,
   type MoveDefinition,
   type MovePreview,
@@ -106,19 +107,28 @@ function hpPercent(amount: number, maxHp: number): number {
   return maxHp <= 0 ? 0 : Math.round((amount / maxHp) * 100);
 }
 
-function buildModifierChips(context: PresentationContext, preview: MovePreview): TileInfoChip[] {
+function buildModifierChips(
+  context: PresentationContext,
+  preview: MovePreview,
+  move: MoveDefinition,
+): TileInfoChip[] {
   const chips: TileInfoChip[] = [];
   const damage = preview.damage;
   if (!damage) {
     return chips;
   }
-  if (damage.effectiveness !== 1) {
+  // Tout ou Rien takes the caster's HP as they are: of all the multipliers, only immunity counts.
+  const isFixedDamage = move.effects.some((effect) => effect.kind === EffectKind.FinalGambit);
+  if (isFixedDamage ? damage.effectiveness === 0 : damage.effectiveness !== 1) {
     chips.push({
       iconUrls: [context.getTypeIconUrl(damage.resolvedMoveType)],
       text: `×${damage.effectiveness}`,
       title: context.translate("combatPreview.modifier.type"),
       tone: damage.effectiveness > 1 ? "buff" : "danger",
     });
+  }
+  if (isFixedDamage) {
+    return chips;
   }
   // Named rather than pictogrammed: a bare 🎯 ×0.85 told the player nothing (human 2026-07-25).
   if (damage.facingModifier !== 1) {
@@ -363,7 +373,7 @@ export function buildCombatPreviewView(
       // are locked in. Pression is billed per target and stacks on an AoE (`computePressureBonus`),
       // so the submenu tooltip can only show the base cost.
       ...buildCtTexts(context, engine, moveId, targetIds),
-      modifierChips: buildModifierChips(context, preview),
+      modifierChips: buildModifierChips(context, preview, displayMove),
       effectChip: buildSecondaryEffectChip(context, displayMove),
     },
     // The victim's readout is a normal InfoPanel view with the forecast layered on, so the cursor

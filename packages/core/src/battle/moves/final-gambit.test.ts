@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { PokemonType } from "../../enums/pokemon-type";
+import { buildMoveTestEngine, MockPokemon, playMove } from "../../testing";
 
 describe("final-gambit", () => {
   it("deals fixed damage equal to the user's current HP, then KOs the user", () => {
@@ -72,5 +74,24 @@ describe("final-gambit", () => {
     expect(state.pokemon.get("foe")?.currentHp).toBe(300);
     expect(state.pokemon.get("user")?.currentHp).toBe(120);
     vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["weak", PokemonType.Normal],
+    ["resistant", PokemonType.Psychic],
+  ])("takes the user's HP from a %s target, whatever its type", (_name, type) => {
+    const { events, foe, caster } = playMove("final-gambit", {
+      caster: { currentHp: 60 },
+      foe: { typeOverride: [type], currentHp: 300, maxHp: 300 },
+    });
+
+    expect(foe.currentHp).toBe(240);
+    expect(caster.currentHp).toBe(0);
+    expect(events).toContainEqual({
+      type: BattleEventType.DamageDealt,
+      targetId: "foe",
+      amount: 60,
+      effectiveness: 1,
+    });
   });
 });

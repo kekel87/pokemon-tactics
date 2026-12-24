@@ -4,6 +4,8 @@ import {
   DefensiveKind,
   HeldItemId,
   PlayerId,
+  type PokemonInstance,
+  PokemonType,
   StatName,
 } from "@pokemon-tactic/core";
 import { buildItemTestEngine, MockPokemon } from "@pokemon-tactic/core/testing";
@@ -354,8 +356,12 @@ describe("buildCombatPreviewView", () => {
 describe("Tout ou Rien", () => {
   const FINAL_GAMBIT = "final-gambit";
 
-  function forecast(casterHp: number, context: PresentationContext) {
-    const scene = scenario({ currentHp: 50, maxHp: 100 });
+  function forecast(
+    casterHp: number,
+    context: PresentationContext,
+    foe: Partial<PokemonInstance> = {},
+  ) {
+    const scene = scenario({ currentHp: 50, maxHp: 100, ...foe });
     const caster = pokemonOf(scene, "attacker");
     caster.moveIds = [FINAL_GAMBIT];
     caster.currentHp = casterHp;
@@ -380,6 +386,15 @@ describe("Tout ou Rien", () => {
     expect(view?.attack.damageValue).toBe("combatPreview.ohko.headline");
     expect(view?.attack.outcome).toBe("guaranteed-ko");
     expect(view?.target.preview?.damage).toBeNull();
+  });
+
+  it.each([
+    ["weak", PokemonType.Normal, []],
+    ["resistant", PokemonType.Psychic, []],
+    ["immune", PokemonType.Ghost, ["×0"]],
+  ])("shows no multiplier but immunity against a %s target", (_name, type, chips) => {
+    const view = forecast(10, testContext, { typeOverride: [type] });
+    expect(view?.attack.modifierChips.map(({ text }) => text)).toEqual(chips);
   });
 
   it("says nothing when the target would survive", () => {
