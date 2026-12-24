@@ -115,6 +115,8 @@ export type BattleEvent =
       absorbedBySubstitute?: number;
       /** OHKO hit (K.O. en un coup): the floating text shows "K.O.!" instead of the (max-HP) number. */
       ohko?: boolean;
+      /** No effect because of a talent that has just said so (Lévitation, Garde Mystik). */
+      isToldByAbility?: true;
     }
   | { type: typeof BattleEventType.StatusApplied; targetId: string; status: StatusType }
   | { type: typeof BattleEventType.StatusRemoved; targetId: string; status: StatusType }

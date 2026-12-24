@@ -5,7 +5,7 @@ import { BattleEventType } from "../enums/battle-event-type";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
-import { FOE_TILE, playMove, setupMove } from "../testing";
+import { CASTER_TILE, FOE_TILE, playMove, setupMove } from "../testing";
 import { isSamePosition } from "../utils/is-same-position";
 import { isOffensiveMove } from "./pressure";
 
@@ -82,5 +82,33 @@ describe("what the player is told of a move that does nothing", () => {
         Object.values(foe.statStages).every((stage) => stage === 0);
       expect(told, moveId).toHaveLength(isUntouched ? 1 : 0);
     }
+  });
+
+  it.each([
+    ["levitate", "earthquake", { at: CASTER_TILE }],
+    ["earth-eater", "earthquake", { at: CASTER_TILE }],
+    ["water-absorb", "water-gun", {}],
+    ["storm-drain", "water-gun", {}],
+    ["dry-skin", "water-gun", {}],
+    ["volt-absorb", "thunderbolt", {}],
+    ["lightning-rod", "thunderbolt", {}],
+    ["motor-drive", "thunderbolt", {}],
+    ["flash-fire", "ember", {}],
+    ["well-baked-body", "ember", {}],
+    ["sap-sipper", "razor-leaf", {}],
+    ["wonder-guard", "tackle", {}],
+  ])("lets %s alone tell that it stops %s", (abilityId, moveId, aim) => {
+    const { events } = playMove(moveId, { foe: { abilityId }, ...aim });
+    const activated = events.some(
+      (event) => event.type === BattleEventType.AbilityActivated && event.abilityId === abilityId,
+    );
+    const untold = events.filter(
+      (event) =>
+        event.type === BattleEventType.DamageDealt &&
+        event.effectiveness === 0 &&
+        event.isToldByAbility !== true,
+    );
+    expect(activated).toBe(true);
+    expect(untold).toEqual([]);
   });
 });

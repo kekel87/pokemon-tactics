@@ -152,6 +152,20 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       expect(result.message).toBe("Ça n'affecte pas Bulbizarre...");
     });
 
+    it("adds nothing once a talent has told it", () => {
+      const result = formatBattleEvent(
+        {
+          type: BattleEventType.DamageDealt,
+          targetId: "bulba",
+          amount: 0,
+          effectiveness: 0,
+          isToldByAbility: true,
+        },
+        frContext,
+      );
+      expect(result).toBeNull();
+    });
+
     it("does not add effectiveness line for neutral damage", () => {
       const result = formatBattleEvent(
         { type: BattleEventType.DamageDealt, targetId: "bulba", amount: 30, effectiveness: 1 },
