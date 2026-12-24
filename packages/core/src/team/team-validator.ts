@@ -43,22 +43,24 @@ export function validateTeamSet(
     });
   }
 
-  const seenRoots = new Map<string, number>();
+  const seenDexNumbers = new Map<number, number>();
   const seenItems = new Map<string, number>();
   for (const [slotIndex, slot] of team.slots.entries()) {
     errors.push(...validateSlot(slot, slotIndex, options.registry));
 
-    if (options.registry.pokemonIds.has(slot.pokemonId)) {
-      const root = options.registry.getSpeciesRoot(slot.pokemonId);
-      const previousIndex = seenRoots.get(root);
+    const dexNumber = options.registry.pokemonIds.has(slot.pokemonId)
+      ? options.registry.getDexNumber(slot.pokemonId)
+      : null;
+    if (dexNumber !== null) {
+      const previousIndex = seenDexNumbers.get(dexNumber);
       if (previousIndex === undefined) {
-        seenRoots.set(root, slotIndex);
+        seenDexNumbers.set(dexNumber, slotIndex);
       } else {
         errors.push({
           kind: TeamSetValidationErrorKind.DuplicatePokemon,
           slotIndex,
           message: "team.error.duplicatePokemon",
-          context: { speciesRoot: root, conflictsWithSlot: String(previousIndex) },
+          context: { dexNumber: String(dexNumber), conflictsWithSlot: String(previousIndex) },
         });
       }
     }

@@ -16,7 +16,6 @@ import pokemonNamesEs from "../i18n/pokemon-names.es.json" with { type: "json" }
 import pokemonNamesFr from "../i18n/pokemon-names.fr.json" with { type: "json" };
 import { loadData } from "../load-data";
 import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
-import { getSpeciesRoot } from "../team/learnset-resolver";
 import { getPokemonAbilities } from "../team/team-builder-catalog";
 import { buildTeamBuilderRegistry } from "../team/team-builder-registry";
 import { rosterSlot } from "../testing";
@@ -135,22 +134,25 @@ describe("species clause", () => {
   it.each([
     ["rotom", "rotom-wash"],
     ["ninetales", "ninetales-alola"],
-    ["vulpix", "ninetales-alola"],
+    ["raichu", "raichu-alola"],
   ])("refuses %s and %s in the same team", (first, second) => {
     expect(errorKinds(rosterSlot(first), rosterSlot(second))).toEqual([
       TeamSetValidationErrorKind.DuplicatePokemon,
     ]);
   });
 
-  it("gathers a whole family, whatever the form its members come from", () => {
-    expect(["rotom-heat", "rotom-wash"].map(getSpeciesRoot)).toEqual(["rotom", "rotom"]);
-    expect(["perrserker", "persian-alola", "persian"].map(getSpeciesRoot)).toEqual([
-      "meowth",
-      "meowth",
-      "meowth",
-    ]);
-    expect(getSpeciesRoot("lycanroc-dusk")).toBe("rockruff");
-    expect(getSpeciesRoot("mr-mime-galar")).toBe("mime-jr");
+  it.each([
+    ["pikachu", "raichu"],
+    ["vulpix", "ninetales-alola"],
+    ["vaporeon", "flareon"],
+  ])("allows %s and %s in the same team", (first, second) => {
+    expect(errorKinds(rosterSlot(first), rosterSlot(second))).toEqual([]);
+  });
+
+  it("knows the number of every Pokémon of the roster", () => {
+    const { getDexNumber, pokemonIds } = buildTeamBuilderRegistry().validator;
+
+    expect([...pokemonIds].filter((id) => getDexNumber(id) === null)).toEqual([]);
   });
 });
 
