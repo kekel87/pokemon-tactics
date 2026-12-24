@@ -758,10 +758,10 @@ export class BattleEngine {
       moveId,
       targetPosition ?? currentDefender.position,
     );
-    const estimateHit = (power: number, target: PokemonInstance, share = 1): DamageEstimate => {
-      const estimate = estimateDamage(
+    const estimateTaken = (power: number, taker: PokemonInstance, share: number): DamageEstimate =>
+      estimateDamage(
         striker,
-        target,
+        taker,
         { ...move, power },
         this.typeChart,
         attackerTypes,
@@ -786,6 +786,18 @@ export class BattleEngine {
           postRollMultipliers: [...damageContext.postRollMultipliers, share],
         },
       );
+    // Sabotage strikes harder on an item it can take: not seen yet, it may be one or not.
+    const isItemGuessed =
+      move.knockOffBoost === true &&
+      this.foeGuessedAt === defender.id &&
+      defender.revealedItem !== true;
+    const estimateHit = (power: number, target: PokemonInstance, share = 1): DamageEstimate => {
+      const estimate = isItemGuessed
+        ? {
+            ...estimateTaken(power, this.asHoldingSomething(attacker, target), share),
+            min: estimateTaken(power, { ...target, heldItemId: undefined }, share).min,
+          }
+        : estimateTaken(power, target, share);
       // Fantômasque and Tête de Gel take the first hit for their holder; a Clone stands before them.
       const shellLoss =
         (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
@@ -885,6 +897,18 @@ export class BattleEngine {
       ...(cloneHp === null
         ? {}
         : { pastClone: { min: worst.past, max: best.past, likely: likelyPast } }),
+    };
+  }
+
+  /** `target` with an item Sabotage can take, unless a Glu already seen would keep it. */
+  private asHoldingSomething(asker: PokemonInstance, target: PokemonInstance): PokemonInstance {
+    const isGripHidden =
+      effectiveAbilityId(target) === "sticky-hold" && !this.isAbilitySeenBy(asker, target);
+    return {
+      ...target,
+      heldItemId: HeldItemId.Leftovers,
+      lockedHeldItemIds: undefined,
+      ...(isGripHidden ? { abilitySuppressed: true } : {}),
     };
   }
 
