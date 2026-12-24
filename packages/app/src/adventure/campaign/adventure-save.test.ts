@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
+import { applyAdventureOutcome } from "./adventure-combat";
 import {
   ADVENTURE_TEAM_SIZE,
   createOwnedPokemon,
@@ -72,6 +74,60 @@ describe("the stored save", () => {
 
     expect(loadAdventureSave()).toBeNull();
     expect(() => writeAdventureSave(newAdventureSave("Red"))).not.toThrow();
+  });
+});
+
+describe("a save from before the latest generation's moves", () => {
+  // Écrite telle que l'ancienne version la rangeait : attaques de Rouge Feu, aucun compteur de trajets.
+  const olderSave = () => {
+    const save = newAdventureSave("Red");
+    const evolved = createOwnedPokemon(save, "charizard", 40, () => 0);
+    evolved.moveIds = ["scratch", "growl", "ember", "wing-attack"];
+    const almost = createOwnedPokemon(save, "ivysaur", 31, () => 0);
+    almost.moveIds = ["tackle", "growl", "leech-seed", "vine-whip"];
+    almost.experience = createOwnedPokemon(save, "ivysaur", 32, () => 0).experience - 1;
+    save.team.push(evolved, almost);
+    save.wilds = { wins: 15, gone: {} };
+    return save;
+  };
+
+  it("opens with the moves already known, and asks nothing about past evolutions", () => {
+    const older = olderSave();
+    stored.set("pt-adventure-save", JSON.stringify(older));
+
+    const save = loadAdventureSave();
+
+    expect(save?.team).toEqual(older.team);
+    expect(save?.pendingMoves).toEqual([]);
+  });
+
+  it("asks about an evolution's move only for one that happens from now on", () => {
+    stored.set("pt-adventure-save", JSON.stringify(olderSave()));
+    const save = loadAdventureSave();
+    if (save === null) {
+      throw new Error("the older save doesn't open");
+    }
+    const foes = [{ species: "pidgey", level: 3 }];
+
+    const lines = applyAdventureOutcome(
+      save,
+      adventureOutcome({ kind: "wild", nodeId: "route-1-1", foes }, { defeated: foes }, save),
+    );
+
+    const [charizard, venusaur] = save.team;
+    expect(lines.filter((line) => line.kind === "evolved")).toEqual([
+      {
+        kind: "evolved",
+        uid: venusaur?.uid,
+        from: "ivysaur",
+        to: "venusaur",
+        learned: [],
+        wantsToLearn: ["petal-blizzard"],
+      },
+    ]);
+    expect(save.pendingMoves).toEqual([{ uid: venusaur?.uid, moveId: "petal-blizzard" }]);
+    expect(charizard?.moveIds).toEqual(["scratch", "growl", "ember", "wing-attack"]);
+    expect(venusaur?.moveIds).toEqual(["tackle", "growl", "leech-seed", "vine-whip"]);
   });
 });
 
