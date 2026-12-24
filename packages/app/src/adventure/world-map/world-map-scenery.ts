@@ -14,7 +14,6 @@ import {
   WORLD_MAP_MIST_ALPHA,
   WORLD_MAP_MIST_PUFF_SPACING,
   WORLD_MAP_MIST_RGB,
-  WORLD_MAP_MIST_SEAMS,
   WORLD_MAP_RIPPLE_COLOR,
   WORLD_MAP_RIPPLE_SHORE_COLOR,
   WORLD_MAP_SILHOUETTE_COLOR,
@@ -22,6 +21,7 @@ import {
   WORLD_MAP_SITE_ICON_SCALE,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import type { MistSeam, RegionMapLook } from "./region-map-look";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapView } from "./world-map-camera";
 
@@ -293,7 +293,7 @@ export class WorldMapScenery {
   private readonly width: number;
   private readonly height: number;
 
-  constructor(map: WorldMap, atlas: LoadedWorldMapAtlas) {
+  constructor(map: WorldMap, atlas: LoadedWorldMapAtlas, look: RegionMapLook) {
     this.width = map.frame.width;
     this.height = map.frame.height;
     const icons = siteIconBoxes(map, atlas);
@@ -330,14 +330,14 @@ export class WorldMapScenery {
     this.buildBurrows(map, water);
     this.buildClouds(atlas);
     this.mistBlob = bakeMistBlob();
-    this.buildMist(atlas);
+    this.buildMist(atlas, look.mistSeams);
   }
 
   /** Taches et nuages de brume le long de chaque couture du calque de terre. */
-  private buildMist(atlas: LoadedWorldMapAtlas): void {
+  private buildMist(atlas: LoadedWorldMapAtlas, seams: readonly MistSeam[]): void {
     const names = atlas.names("cloud-");
     const random = createPrng(11);
-    for (const seam of WORLD_MAP_MIST_SEAMS) {
+    for (const seam of seams) {
       for (let i = 1; i < seam.points.length; i++) {
         const [startX, startY] = seam.points[i - 1] ?? [0, 0];
         const [endX, endY] = seam.points[i] ?? [0, 0];

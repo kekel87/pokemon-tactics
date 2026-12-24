@@ -585,14 +585,14 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   au-dessus et en dessous, `WORLD_MAP_LABEL_PADDING`, pixels lus sur un tracé hors écran en
   `WORLD_MAP_INK_PROBE_COLOR` `#000000`), à `WORLD_MAP_LABEL_GAP` (3 pixels de sprite) sous l'icône ;
   aucune étiquette ne couvre Red ni l'icône d'un autre lieu. Un lieu traversé se nomme une fois, sous son entrée du
-  haut, sauf réglage de `WORLD_MAP_SITE_LABEL` : centré sous les deux entrées (Mont Sélénite), centré entre elles
+  haut, sauf réglage de la région (`siteLabels` de `region-map-look.ts`) : centré sous les deux entrées (Mont Sélénite), centré entre elles
   (Îles Écume), sous chacune (Grotte Taupiqueur, entrées éloignées).
 - **Routes** : bord `#986838`, sable `#e0b870`, accès `#ead098` ; Surf en pointillé clair ; souterrain d'une grotte
   en pointillé brun discret ; Red y est assombri (`WORLD_MAP_UNDERGROUND_TINT`, multipliée par la teinte du jour) dès
   l'entrée de la grotte ; sentier de la Forêt de Jade en tirets bruns `#7a5a30` bordés de vert `#2f5a24`, ses salles
   en rond vert (`#30a040` sur `#e0f4d0`) ; ponts (Routes 17 et 18, montée d'Azuria à la
   Route 24) en tablier clair sur piles.
-- **Décor posé** (`decor-*`, positions `WORLD_MAP_DECOR_SHIP` et `WORLD_MAP_VOLCANO_CRATER`) : l'Océane à quai sur
+- **Décor posé** (`decor-*`, positions `ship` et `volcano` de `region-map-look.ts`, Kanto seule) : l'Océane à quai sur
   l'eau à l'ouest de Carmin sur Mer, qui tangue (`WORLD_MAP_SHIP_SWAY` : 3,2 s, 0,025 rad, houle d'un pixel) ; le
   panache de 4 images à 3 i/s posé sur le cratère du volcan de Cramois'Île. À l'échelle des icônes, sous elles,
   teinté par la nuit. Le volcan lui-même n'est pas un sprite : `scripts/world-map-relief.ts` le peint dans le calque
@@ -609,9 +609,11 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   2 pixels CSS par pixel dès le zoom ×1 (`WORLD_MAP_SIGHTING_MIN_SCALE`), réduit au-delà de 36 pixels de haut
   (`WORLD_MAP_SIGHTING_MAX_HEIGHT`), même ombre que Red ; aucun nom ne le couvre, et il se vise après les icônes, les
   noms et les ronds.
-- **Brume des coutures** (`WORLD_MAP_MIST_SEAMS`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages
+- **Par région** (`region-map-look.ts`, plan 322) : atlas, noms des lieux traversés, coutures, décor posé ; le reste
+  est commun. Johto (cadre de 1320 × 1000 pixels de zone P10) a deux coutures : à l'ouest, et au-dessus de la presqu'île du sud.
+- **Brume des coutures** (`mistSeams`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages
   qui s'y balancent, seulement sur la couture verticale et la côte droite à l'ouest et sur l'aplat sans relief à
-  l'est ; plus de brume au pourtour.
+  l'est de Kanto ; plus de brume au pourtour.
 - **Jour / soir / nuit** : 60 s par phase, le dernier quart fondu dans la suivante ; teintes multipliées
   `(255,255,255)`, `(255,196,150)`, `(92,104,176)` ; la nuit, halo chaud sur chaque ville, rayon selon sa taille
   (20 à 36 pixels de sprite), et fenêtres allumées : le masque `town-<id>-lights` posé sur l'icône à 0,95
