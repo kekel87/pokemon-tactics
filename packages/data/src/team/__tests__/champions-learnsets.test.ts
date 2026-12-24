@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTeamBuilderRegistry } from "../team-builder-registry";
 
-describe("Champions learnsets (plan 223)", () => {
+describe("Champions learnsets (plans 223 and 325)", () => {
   const { validator } = buildTeamBuilderRegistry();
 
   it("Rafflesia learns Vampigraine, Synthèse and Vole-Force, and keeps Méga-Sangsue", () => {
@@ -22,5 +22,11 @@ describe("Champions learnsets (plan 223)", () => {
     const legalMoves = validator.getLegalMoves("mr-mime");
     expect(legalMoves.has("metronome")).toBe(false);
     expect(legalMoves.has("hypnosis")).toBe(true);
+  });
+
+  it("Kecleon, added in December 2026, loses Toxik and learns Machination", () => {
+    const legalMoves = validator.getLegalMoves("kecleon");
+    expect(legalMoves.has("toxic")).toBe(false);
+    expect(legalMoves.has("nasty-plot")).toBe(true);
   });
 });

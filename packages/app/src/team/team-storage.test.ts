@@ -1,4 +1,9 @@
-import { Nature, type TeamSet, validateTeamSet } from "@pokemon-tactic/core";
+import {
+  Nature,
+  type TeamSet,
+  TeamSetValidationErrorKind,
+  validateTeamSet,
+} from "@pokemon-tactic/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub } from "../testing/local-storage-stub";
 import { getTeamBuilderRegistry } from "./team-builder-data";
@@ -56,6 +61,31 @@ describe("saved teams and forms", () => {
     expect(team).toEqual(TEAM_BEFORE_FORMS);
     const { validator } = getTeamBuilderRegistry();
     expect(validateTeamSet(team ?? TEAM_BEFORE_FORMS, { registry: validator }).errors).toEqual([]);
+  });
+
+  it("opens a team whose Pokémon no longer learns a move, and keeps the move", () => {
+    const kecleon: TeamSet = {
+      ...TEAM_BEFORE_FORMS,
+      id: "before-december",
+      slots: TEAM_BEFORE_FORMS.slots.slice(0, 1).map((slot) => ({
+        ...slot,
+        pokemonId: "kecleon",
+        ability: "color-change",
+        moveIds: ["toxic", "nasty-plot"],
+      })),
+    };
+    saveTeam(kecleon);
+
+    const team = loadTeam(kecleon.id);
+
+    expect(team?.slots).toEqual(kecleon.slots);
+    const { validator } = getTeamBuilderRegistry();
+    expect(validateTeamSet(team ?? TEAM_BEFORE_FORMS, { registry: validator }).errors).toEqual([
+      expect.objectContaining({
+        kind: TeamSetValidationErrorKind.IllegalMove,
+        context: { moveId: "toxic", pokemonId: "kecleon" },
+      }),
+    ]);
   });
 
   it("saves a form under its own id, next to the older teams", () => {
