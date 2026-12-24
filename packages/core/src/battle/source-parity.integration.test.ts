@@ -1,16 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { PlayerId } from "../enums/player-id";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
+import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
-import {
-  battleFormTraits,
-  endTurnsUntil,
-  foreseenDamage,
-  MockPokemon,
-  type PlayedMove,
-  playMove,
-} from "../testing";
+import { endTurnsUntil, foreseenDamage, MockPokemon, type PlayedMove, playMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 afterEach(() => vi.restoreAllMocks());
@@ -103,5 +98,40 @@ describe("Orbe Vie (life-orb)", () => {
     expect(orb.caster.currentHp).toBe(360);
     const bell = playMove("tackle", { caster: { heldItemId: "shell-bell", currentHp: 200 }, foe });
     expect(bell.caster.currentHp).toBe(200);
+  });
+});
+
+describe("Flora-Voile (flower-veil)", () => {
+  const under = (moveId: string, foe: Partial<PokemonInstance>, abilityId = "flower-veil") =>
+    playMove(moveId, {
+      foe: { typeOverride: [PokemonType.Grass], ...foe },
+      ally: { playerId: PlayerId.Player2, position: { x: 4, y: 2 }, abilityId },
+    });
+  const veiled = ({ events }: PlayedMove) =>
+    events.some((event) => "abilityId" in event && event.abilityId === "flower-veil");
+
+  it("keeps major statuses and Bâillement off a Grass-type ally", () => {
+    const wave = under("thunder-wave", {});
+    expect(wave.foe.statusEffects).toEqual([]);
+    expect(veiled(wave)).toBe(true);
+    expect(under("yawn", {}).foe.drowsyTurns).toBeUndefined();
+    expect(under("yawn", {}, "overgrow").foe.drowsyTurns).toBe(1);
+  });
+
+  it("leaves the other types and confusion alone", () => {
+    const normal = under("thunder-wave", { typeOverride: [PokemonType.Normal] });
+    expect(normal.foe.statusEffects).toHaveLength(1);
+    expect(under("confuse-ray", {}).foe.volatileStatuses).toHaveLength(1);
+  });
+
+  it("says nothing on a Pokémon that already has a status", () => {
+    const paralyzed = [{ type: StatusType.Paralyzed, remainingTurns: null }];
+    expect(veiled(under("thunder-wave", { statusEffects: paralyzed }))).toBe(false);
+  });
+
+  it("stops the added effect of an attack without a word", () => {
+    const { foe, events } = under("nuzzle", {});
+    expect(foe.statusEffects).toEqual([]);
+    expect(events.some((event) => "abilityId" in event)).toBe(false);
   });
 });

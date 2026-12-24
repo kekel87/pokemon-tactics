@@ -28,7 +28,7 @@ import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
 import { isAlreadyTrappedBy } from "../trap-kind";
 import { isUnderNoSleepAura } from "../uproar-aura";
-import { statusVeilBlock } from "../veil-system";
+import { flowerVeilBlock, statusVeilBlock } from "../veil-system";
 import { effectiveWeather, shouldBlockFreezeInSun } from "../weather-system";
 
 /** Longest a partial trap (Étreinte…) can last — matches the 4..5 roll in getStatusDuration. */
@@ -193,6 +193,11 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       }
     }
 
+    if (isMajorStatus(status) && target.statusEffects.some(({ type }) => isMajorStatus(type))) {
+      isAlreadySo = true;
+      continue;
+    }
+
     const statusBlockWeather = effectiveWeather(context.state, (pokemon) => {
       if (pokemon.currentHp <= 0) {
         return false;
@@ -216,14 +221,19 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       continue;
     }
 
-    // Gluco-Voile / Aroma-Voile: a veil holder within r2 keeps the status off its side.
-    const veilBlock = statusVeilBlock(
-      context.state,
-      target,
-      status,
-      context.attacker,
-      context.move,
-    );
+    // A veil holder within r2 keeps the status off its side.
+    const veilBlock =
+      statusVeilBlock(context.state, target, status, context.attacker, context.move) ??
+      flowerVeilBlock(
+        {
+          state: context.state,
+          target,
+          targetTypes,
+          source: context.attacker,
+          move: context.move,
+        },
+        status,
+      );
     if (veilBlock !== undefined) {
       events.push(...veilBlock);
       continue;
@@ -381,11 +391,6 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         ...(trapDamagePerTurn === undefined ? {} : { damagePerTurn: trapDamagePerTurn }),
       });
     } else {
-      const targetHasMajor = target.statusEffects.some((s) => isMajorStatus(s.type));
-      if (targetHasMajor && isMajorStatus(status)) {
-        isAlreadySo = true;
-        continue;
-      }
       const baseDuration = getStatusDuration(status, random, statusRules);
       let remainingTurns: number | null = baseDuration;
       let shortenedByAbilityId: string | undefined;

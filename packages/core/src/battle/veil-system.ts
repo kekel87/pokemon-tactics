@@ -1,4 +1,5 @@
 import { BattleEventType } from "../enums/battle-event-type";
+import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
@@ -7,6 +8,8 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { ignoresBreakableAbilities } from "./ability-suppression";
 import { effectiveAbilityId } from "./effective-ability";
+import { isOffensiveMove } from "./pressure";
+import { isMajorStatus } from "./stat-modifier";
 
 const VEIL_RADIUS = 2;
 
@@ -71,6 +74,47 @@ export function statusVeilBlock(
   if (abilityId === undefined || holder === undefined) {
     return undefined;
   }
+  return veilEvents(holder, abilityId, target, status);
+}
+
+interface FlowerVeilInput {
+  state: BattleState;
+  target: PokemonInstance;
+  targetTypes: readonly PokemonType[];
+  source: PokemonInstance | null;
+  move?: MoveDefinition;
+}
+
+/**
+ * Flora-Voile: the major statuses that others give, and Bâillement, spare the Grass-type Pokémon it covers;
+ * undefined when it stops nothing. `source` is null for a trap on the ground. The added effect of an attack
+ * is stopped without a word.
+ */
+export function flowerVeilBlock(
+  { state, target, targetTypes, source, move }: FlowerVeilInput,
+  status: StatusType,
+): BattleEvent[] | undefined {
+  if (
+    !targetTypes.includes(PokemonType.Grass) ||
+    !isMajorStatus(status) ||
+    source?.id === target.id
+  ) {
+    return undefined;
+  }
+  const holder = veilHolderCovering(state, target, "flower-veil", source, move);
+  if (holder === undefined) {
+    return undefined;
+  }
+  const isAddedEffect = move !== undefined && isOffensiveMove(move);
+  return isAddedEffect ? [] : veilEvents(holder, "flower-veil", target, status);
+}
+
+function veilEvents(
+  holder: PokemonInstance,
+  abilityId: string,
+  target: PokemonInstance,
+  status: StatusType,
+): BattleEvent[] {
   return [
     {
       type: BattleEventType.AbilityActivated,
