@@ -181,6 +181,14 @@ describe("the import check", () => {
     expect(migrateSave(older)).toEqual({ ...save, seen: [], caught: [], pendingMoves: [] });
   });
 
+  it("keeps a single question when an older save holds the same one twice", () => {
+    const asked = { uid: "mon-1", moveId: "seed-bomb" };
+    const other = { uid: "mon-2", moveId: "seed-bomb" };
+    const older = { ...saveWithStarter(), pendingMoves: [asked, other, { ...asked }] };
+
+    expect(migrateSave(older).pendingMoves).toEqual([asked, other]);
+  });
+
   it("gives the hand back when the file picker is cancelled", async () => {
     const listeners = new Map<string, () => void>();
     vi.stubGlobal("document", {
