@@ -42,6 +42,8 @@ import {
   pendingRival,
   rematchLevel,
   rivalFacedFlag,
+  siteLineup,
+  siteOfTrainer,
 } from "../story/storyline";
 import { battleNames } from "../story/trainer-groups";
 import { recordWildSighting } from "../story/wild-sightings";
@@ -581,6 +583,11 @@ export function applyAdventureOutcome(
     save.money -= lost;
     save.position = save.lastCenter;
     healTeam(save);
+    if (trainers.some((trainer) => siteOfTrainer(trainer.id)?.id === "elite-four")) {
+      // Comme le jeu : une défaite à la Ligue fait tout recommencer.
+      const league = new Set(siteLineup(save, "elite-four").map((trainer) => trainer.id));
+      save.defeatedTrainers = save.defeatedTrainers.filter((id) => !league.has(id));
+    }
     lines.push({ kind: "defeat", lost });
   }
   // Un rival attend encore ici (combat abandonné, ou le second de la Route 22) : il se réveille à la

@@ -27,7 +27,6 @@ import {
   Flag,
   nextSiteOpponents,
   type StorySite,
-  siteLineup,
   siteOfTrainer,
 } from "./storyline";
 
@@ -127,7 +126,7 @@ export class AfterBattle {
     }
   }
 
-  /** La réplique du dresseur, puis ce qu'il laisse : badge, récompense du lieu, Ligue à refaire. */
+  /** La réplique du dresseur, puis ce qu'il laisse : badge, récompense du lieu. */
   private async trainerReply(trainer: AdventureTrainer, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
     if (isTutorialTrainer(trainer)) {
@@ -160,11 +159,6 @@ export class AfterBattle {
         await giveSiteReward(dialogue, site);
       }
     } else if (site.id === "elite-four") {
-      // Comme le jeu : une défaite à la Ligue fait tout recommencer.
-      const league = new Set(siteLineup(requireAdventure(), site.id).map((entry) => entry.id));
-      updateAdventure((draft) => {
-        draft.defeatedTrainers = draft.defeatedTrainers.filter((id) => !league.has(id));
-      });
       await dialogue.say(narrationLine("league.lost"));
     }
   }
