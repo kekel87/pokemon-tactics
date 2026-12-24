@@ -175,6 +175,31 @@
     "price": 4000
   },
   {
+    "id": "adamant-crystal",
+    "generation": 0,
+    "names": {
+      "en": "Adamant Crystal",
+      "fr": "Globe Adamant",
+      "es": "Gran Diamansfera"
+    },
+    "category": "other",
+    "shortDescription": {
+      "en": "Dialga holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Steel-type moves.",
+      "fr": "Dialga qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Acier.",
+      "es": "Si Dialga lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Acero."
+    },
+    "longDescription": {
+      "en": "Dialga holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Steel-type moves.",
+      "fr": "Dialga qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Acier.",
+      "es": "Si Dialga lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Acero."
+    },
+    "flingPower": null,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null
+  },
+  {
     "id": "adamant-mint",
     "generation": 8,
     "names": {
@@ -2234,14 +2259,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Bug form.  Changes Multi-Attack’s type to Bug.",
-      "fr": "Une carte mémoire contenant des données sur le type Insecte. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Bicho. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Bug type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Insecte, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Bicho, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Bug form.  Changes Multi-Attack’s type to Bug.",
-      "fr": "Une carte mémoire contenant des données sur le type Insecte. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Bicho. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Bug type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Insecte, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Bicho, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -3459,14 +3484,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Rock type and the Sturdy Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Roche et le talent Fermeté. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Roca y la habilidad Robustez. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Rock type and the Sturdy Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Roche et le talent Fermeté. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Roca y la habilidad Robustez. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -4084,14 +4109,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Dark form.  Changes Multi-Attack’s type to Dark.",
-      "fr": "Une carte mémoire contenant des données sur le type Ténèbres. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Siniestro. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Dark type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Ténèbres, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Siniestro, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Dark form.  Changes Multi-Attack’s type to Dark.",
-      "fr": "Une carte mémoire contenant des données sur le type Ténèbres. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Siniestro. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Dark type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Ténèbres, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Siniestro, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -5309,14 +5334,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Dragon form.  Changes Multi-Attack’s type to Dragon.",
-      "fr": "Une carte mémoire contenant des données sur le type Dragon. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Dragón. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Dragon type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Dragon, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Dragón, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Dragon form.  Changes Multi-Attack’s type to Dragon.",
-      "fr": "Une carte mémoire contenant des données sur le type Dragon. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Dragón. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Dragon type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Dragon, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Dragón, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -5934,14 +5959,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Electric form.  Changes Multi-Attack’s type to Electric.",
-      "fr": "Une carte mémoire contenant des données sur le type Électrik. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Eléctrico. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Electric type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Électrik, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Eléctrico, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Electric form.  Changes Multi-Attack’s type to Electric.",
-      "fr": "Une carte mémoire contenant des données sur le type Électrik. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Eléctrico. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Electric type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Électrik, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Eléctrico, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -6459,14 +6484,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Fairy form.  Changes Multi-Attack’s type to Fairy.",
-      "fr": "Une carte mémoire contenant des données sur le type Fée. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Hada. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fairy type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Fée, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Hada, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Fairy form.  Changes Multi-Attack’s type to Fairy.",
-      "fr": "Une carte mémoire contenant des données sur le type Fée. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Hada. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fairy type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Fée, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Hada, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -6634,14 +6659,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Fighting form.  Changes Multi-Attack’s type to Fighting.",
-      "fr": "Une carte mémoire contenant des données sur le type Combat. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Lucha. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fighting type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Combat, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Lucha, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Fighting form.  Changes Multi-Attack’s type to Fighting.",
-      "fr": "Une carte mémoire contenant des données sur le type Combat. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Lucha. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fighting type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Combat, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Lucha, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -6759,14 +6784,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Fire form.  Changes Multi-Attack’s type to Fire.",
-      "fr": "Une carte mémoire contenant des données sur le type Feu. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Fuego. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fire type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Feu, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Fuego, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Fire form.  Changes Multi-Attack’s type to Fire.",
-      "fr": "Une carte mémoire contenant des données sur le type Feu. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Fuego. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Fire type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Feu, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Fuego, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -7084,14 +7109,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Flying form.  Changes Multi-Attack’s type to Flying.",
-      "fr": "Une carte mémoire contenant des données sur le type Vol. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Volador. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Flying type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Vol, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Volador, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Flying form.  Changes Multi-Attack’s type to Flying.",
-      "fr": "Une carte mémoire contenant des données sur le type Vol. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Volador. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Flying type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Vol, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Volador, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -7934,14 +7959,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Ghost form.  Changes Multi-Attack’s type to Ghost.",
-      "fr": "Une carte mémoire contenant des données sur le type Spectre. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Fantasma. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ghost type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Spectre, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Fantasma, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Ghost form.  Changes Multi-Attack’s type to Ghost.",
-      "fr": "Une carte mémoire contenant des données sur le type Spectre. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Fantasma. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ghost type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Spectre, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Fantasma, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -8334,14 +8359,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Grass form.  Changes Multi-Attack’s type to Grass.",
-      "fr": "Une carte mémoire contenant des données sur le type Plante. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Planta. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Grass type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Plante, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Planta, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Grass form.  Changes Multi-Attack’s type to Grass.",
-      "fr": "Une carte mémoire contenant des données sur le type Plante. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Planta. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Grass type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Plante, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Planta, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -8659,14 +8684,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Ground form.  Changes Multi-Attack’s type to Ground.",
-      "fr": "Une carte mémoire contenant des données sur le type Sol. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Tierra. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ground type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Sol, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Tierra, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Ground form.  Changes Multi-Attack’s type to Ground.",
-      "fr": "Une carte mémoire contenant des données sur le type Sol. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Tierra. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ground type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Sol, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Tierra, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -9234,14 +9259,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Fire type and the Mold Breaker Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Feu et le talent Brise Moule. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Fuego y la habilidad Rompemoldes. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Fire type and the Mold Breaker Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Feu et le talent Brise Moule. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Fuego y la habilidad Rompemoldes. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -9759,14 +9784,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Ice form.  Changes Multi-Attack’s type to Ice.",
-      "fr": "Une carte mémoire contenant des données sur le type Glace. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Hielo. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ice type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Glace, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Hielo, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Ice form.  Changes Multi-Attack’s type to Ice.",
-      "fr": "Une carte mémoire contenant des données sur le type Glace. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Hielo. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Ice type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Glace, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Hielo, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -11967,6 +11992,31 @@
       "en": "Used by trainer in battle\n:   Attempts to catch a wild Pokémon.  If used in a trainer battle, nothing happens and the ball is lost.\n\n    If the wild Pokémon was encountered by fishing, the wild Pokémon’s catch rate is 3× normal.",
       "fr": "Une Poké Ball un peu spéciale qui fonctionne particulièrement bien sur les Pokémon ferrés avec une canne à pêche.",
       "es": "Poké Ball algo distinta, especialmente indicada para capturar los Pokémon que se han pescado con una caña."
+    },
+    "flingPower": null,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null
+  },
+  {
+    "id": "lustrous-globe",
+    "generation": 0,
+    "names": {
+      "en": "Lustrous Globe",
+      "fr": "Globe Perlé",
+      "es": "Gran Lustresfera"
+    },
+    "category": "other",
+    "shortDescription": {
+      "en": "Palkia holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Water-type moves.",
+      "fr": "Palkia qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Eau.",
+      "es": "Si Palkia lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Agua."
+    },
+    "longDescription": {
+      "en": "Palkia holding it fights in its Origin Forme and deals 20% more damage with Dragon- and Water-type moves.",
+      "fr": "Palkia qui le tient combat sous sa Forme Originelle et inflige 20 % de dégâts en plus avec ses capacités Dragon et Eau.",
+      "es": "Si Palkia lo lleva, combate en su Forma Origen y causa un 20 % más de daño con sus movimientos de tipo Dragón y Agua."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -15434,14 +15484,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Poison form.  Changes Multi-Attack’s type to Poison.",
-      "fr": "Une carte mémoire contenant des données sur le type Poison. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Veneno. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Poison type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Poison, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Veneno, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Poison form.  Changes Multi-Attack’s type to Poison.",
-      "fr": "Une carte mémoire contenant des données sur le type Poison. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Veneno. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Poison type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Poison, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Veneno, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -16134,14 +16184,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Psychic form.  Changes Multi-Attack’s type to Psychic.",
-      "fr": "Une carte mémoire contenant des données sur le type Psy. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Psíquico. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Psychic type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Psy, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Psíquico, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Psychic form.  Changes Multi-Attack’s type to Psychic.",
-      "fr": "Une carte mémoire contenant des données sur le type Psy. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Psíquico. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Psychic type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Psy, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Psíquico, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -17384,14 +17434,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Rock form.  Changes Multi-Attack’s type to Rock.",
-      "fr": "Une carte mémoire contenant des données sur le type Roche. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Roca. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Rock type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Roche, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Roca, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Rock form.  Changes Multi-Attack’s type to Rock.",
-      "fr": "Une carte mémoire contenant des données sur le type Roche. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Roca. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Rock type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Roche, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Roca, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -17709,14 +17759,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "On raconte que ce bouclier fut jadis utilisé par un héros pour vaincre une calamité. À présent, il est tout usé et rouillé.",
-      "es": "Cuenta una antigua leyenda que un valiente héroe asió este escudo para hacer frente a un cataclismo, pero ahora está oxidado y en un estado lamentable."
+      "en": "Zamazenta holding it fights as Crowned Shield, Fighting and Steel type; its Iron Head becomes Behemoth Bash.",
+      "fr": "Zamazenta qui le tient combat sous sa forme Bouclier Suprême, de types Combat et Acier ; sa Tête de Fer devient Aegis Maxima.",
+      "es": "Si Zamazenta lo lleva, combate como Escudo Supremo, de tipo Lucha y Acero; su Cabeza de Hierro pasa a ser Embate Supremo."
     },
     "longDescription": {
-      "en": null,
-      "fr": "On raconte que ce bouclier fut jadis utilisé par un héros pour vaincre une calamité. À présent, il est tout usé et rouillé.",
-      "es": "Cuenta una antigua leyenda que un valiente héroe asió este escudo para hacer frente a un cataclismo, pero ahora está oxidado y en un estado lamentable."
+      "en": "Zamazenta holding it fights as Crowned Shield, Fighting and Steel type; its Iron Head becomes Behemoth Bash.",
+      "fr": "Zamazenta qui le tient combat sous sa forme Bouclier Suprême, de types Combat et Acier ; sa Tête de Fer devient Aegis Maxima.",
+      "es": "Si Zamazenta lo lleva, combate como Escudo Supremo, de tipo Lucha y Acero; su Cabeza de Hierro pasa a ser Embate Supremo."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -17734,14 +17784,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": "On raconte que cette épée fut jadis utilisée par un héros pour vaincre une calamité. À présent, elle est toute usée et rouillée.",
-      "es": "Cuenta una antigua leyenda que un valiente héroe blandió esta espada para hacer frente a un cataclismo, pero ahora está oxidada y en un estado lamentable."
+      "en": "Zacian holding it fights as Crowned Sword, Fairy and Steel type; its Iron Head becomes Behemoth Blade.",
+      "fr": "Zacian qui la tient combat sous sa forme Épée Suprême, de types Fée et Acier ; sa Tête de Fer devient Gladius Maximus.",
+      "es": "Si Zacian la lleva, combate como Espada Suprema, de tipo Hada y Acero; su Cabeza de Hierro pasa a ser Tajo Supremo."
     },
     "longDescription": {
-      "en": null,
-      "fr": "On raconte que cette épée fut jadis utilisée par un héros pour vaincre une calamité. À présent, elle est toute usée et rouillée.",
-      "es": "Cuenta una antigua leyenda que un valiente héroe blandió esta espada para hacer frente a un cataclismo, pero ahora está oxidada y en un estado lamentable."
+      "en": "Zacian holding it fights as Crowned Sword, Fairy and Steel type; its Iron Head becomes Behemoth Blade.",
+      "fr": "Zacian qui la tient combat sous sa forme Épée Suprême, de types Fée et Acier ; sa Tête de Fer devient Gladius Maximus.",
+      "es": "Si Zacian la lleva, combate como Espada Suprema, de tipo Hada y Acero; su Cabeza de Hierro pasa a ser Tajo Supremo."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -20259,14 +20309,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Steel form.  Changes Multi-Attack’s type to Steel.",
-      "fr": "Une carte mémoire contenant des données sur le type Acier. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Acero. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Steel type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Acier, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Acero, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Steel form.  Changes Multi-Attack’s type to Steel.",
-      "fr": "Une carte mémoire contenant des données sur le type Acier. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Acero. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Steel type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Acier, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Acero, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -22209,14 +22259,14 @@
     },
     "category": "other",
     "shortDescription": {
-      "en": "Held: Changes Silvally to its Water form.  Changes Multi-Attack’s type to Water.",
-      "fr": "Une carte mémoire contenant des données sur le type Eau. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Agua. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Water type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Eau, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Agua, y también su Multiataque."
     },
     "longDescription": {
-      "en": "Held: Changes Silvally to its Water form.  Changes Multi-Attack’s type to Water.",
-      "fr": "Une carte mémoire contenant des données sur le type Eau. Un certain Pokémon peut changer de type en l’équipant.",
-      "es": "Disco de datos que contiene información relativa al tipo Agua. Permite cambiar de tipo a cierto Pokémon."
+      "en": "Silvally holding it becomes Water type, and so does its Multi-Attack.",
+      "fr": "Silvallié qui la tient devient de type Eau, son Coup Varia-Type aussi.",
+      "es": "Si Silvally lo lleva, pasa a ser de tipo Agua, y también su Multiataque."
     },
     "flingPower": 50,
     "flingEffect": null,
@@ -22384,14 +22434,14 @@
     },
     "category": "heldItem",
     "shortDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Water type and the Water Absorb Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Eau et le talent Absorbe-Eau. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Agua y la habilidad Absorbe Agua. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "longDescription": {
-      "en": null,
-      "fr": null,
-      "es": null
+      "en": "Ogerpon wearing it gains the Water type and the Water Absorb Ability. Its moves deal 20% more damage and Ivy Cudgel takes that type.",
+      "fr": "Ogerpon qui le porte gagne le type Eau et le talent Absorbe-Eau. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
+      "es": "Si Ogerpon la lleva, gana el tipo Agua y la habilidad Absorbe Agua. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
     "flingPower": null,
     "flingEffect": null,

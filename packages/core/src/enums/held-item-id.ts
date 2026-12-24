@@ -204,6 +204,14 @@ export const HeldItemId = {
   RockMemory: "rock-memory",
   SteelMemory: "steel-memory",
   WaterMemory: "water-memory",
+  // Plan 314: the items that fix a form.
+  RustedSword: "rusted-sword",
+  RustedShield: "rusted-shield",
+  AdamantCrystal: "adamant-crystal",
+  LustrousGlobe: "lustrous-globe",
+  WellspringMask: "wellspring-mask",
+  HearthflameMask: "hearthflame-mask",
+  CornerstoneMask: "cornerstone-mask",
   // Plan 262: Gen 6 items.
   FairyGem: "fairy-gem",
   KeeBerry: "kee-berry",

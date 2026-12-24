@@ -91,6 +91,7 @@ export const SPANISH_ABILITY_NAMES: Readonly<Record<string, string>> = {
 
 export const SPANISH_ITEM_NAMES: Readonly<Record<string, string>> = {
   "ability-shield": "Escudo habilidad",
+  "adamant-crystal": "Gran Diamansfera",
   "aipom-hair": "Pelo de Aipom",
   "alomomola-mucus": "Secreción de Alomomola",
   apple: "Manzana",
@@ -250,6 +251,7 @@ export const SPANISH_ITEM_NAMES: Readonly<Record<string, string>> = {
   "litwick-soot": "Hollín de Litwick",
   "loaded-dice": "Dado trucado",
   "lotad-leaf": "Hoja de Lotad",
+  "lustrous-globe": "Gran Lustresfera",
   "luvdisc-scales": "Escama de Luvdisc",
   "magikarp-scales": "Escama de Magikarp",
   "magnemite-screw": "Tornillo de Magnemite",

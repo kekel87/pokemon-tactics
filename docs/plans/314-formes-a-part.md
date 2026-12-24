@@ -436,6 +436,15 @@ Les 56 formes régionales sont jouables : 29 sans rien à coder, puis Alola 9, G
 
 31 formes sans rien à coder, puis les deux Kyurem, Floette Fleur Éternelle, Hoopa Déchaîné, Shifours Mille Poings et Ursaking Lune Vermeille. Mordudor y est par sa Forme Marche seule. Zygarde Forme 10 % (`zygarde-10`, 0718 / 0001) attend Rassemblement (E4), absent du sélecteur d'ici là.
 
+#### E3 : terminé le 24/12
+
+28 formes d'objet : Genesect 4, Silvallié 17, Dialga, Palkia, Zacian, Zamazenta, Ogerpon 3. Écarts et précisions :
+
+- **Massue Liane** lit la forme d'Ogerpon (`typeByUserForm`, comme Taurogne) et non l'objet : c'est la règle des jeux, et Zone Magique ne lui rend donc pas le type Plante.
+- **Masques** : 20 % de dégâts en plus sur toutes les capacités de l'Ogerpon masqué, comme dans les jeux.
+- **Globes** : même bonus que les Orbes. L'Orbe Adamant et l'Orbe Perlé ne changent pas la forme.
+- **Tête de Fer** devient Gladius Maximus ou Aegis Maxima au début du combat (`tradedMove`) ; le constructeur montre toujours Tête de Fer.
+
 ### Conflits prévisibles avec le plan 312
 
 | Fichier | Lots E | Lots du plan 312 | Règle |

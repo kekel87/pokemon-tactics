@@ -41,6 +41,7 @@ import {
   lockedHeldItemIds,
   pocArena,
   resolveHeldItemForm,
+  resolveHeldItemFormMoves,
   typeChart,
 } from "@pokemon-tactic/data";
 
@@ -275,7 +276,7 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     }
     const moveIds = config.moveOverrides?.[placement.pokemonId];
     if (moveIds !== undefined) {
-      overrides.moveIds = moveIds;
+      overrides.moveIds = resolveHeldItemFormMoves(speciesId, heldItemId, moveIds);
     }
     const abilityId = config.abilityOverrides?.[placement.pokemonId];
     if (abilityId !== undefined) {
