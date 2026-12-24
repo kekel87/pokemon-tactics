@@ -115,7 +115,12 @@ function silentChanges(
   const kinds = { hp: HP_EVENTS, stages: STAGE_EVENTS, statuses: STATUS_EVENTS, item: ITEM_EVENTS };
   return [...visibleState(state)].flatMap(([id, now]) => {
     const said = events
-      .filter((event) => JSON.stringify(event).includes(`"${id}"`))
+      .filter((event) =>
+        // Raising an ally tells nothing of the one that raises it.
+        event.type === BattleEventType.PokemonRevived
+          ? event.pokemonId === id
+          : JSON.stringify(event).includes(`"${id}"`),
+      )
       .map((event) => event.type);
     return (["hp", "stages", "statuses", "item"] as const)
       .filter((key) => {

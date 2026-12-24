@@ -89,8 +89,6 @@ describe("damage forecast", () => {
           const hasChangedMidway = ownEvents.some(
             (event) =>
               (event.type === BattleEventType.CriticalHit && event.targetId === id) ||
-              // Peau Dure and the like can fell the user before its last hits.
-              (event.type === BattleEventType.PokemonKo && event.pokemonId === active.id) ||
               // Armurouillée and the like, between two hits of the same move.
               (hits.length > 1 &&
                 event.type === BattleEventType.StatChanged &&
@@ -103,6 +101,13 @@ describe("damage forecast", () => {
           }
           const context = `action ${played}, ${move?.id} on ${id}: ${hits.join("+")}`;
           expect(total, context).toBeLessThanOrEqual(estimate?.max ?? 0);
+          // Peau Dure and the like can fell the user before its last hits.
+          const isCutShort = ownEvents.some(
+            (event) => event.type === BattleEventType.PokemonKo && event.pokemonId === active.id,
+          );
+          if (isCutShort) {
+            continue;
+          }
           // Fermeté, Ceinture Force and Bandeau leave 1 HP.
           expect(total, context).toBeGreaterThanOrEqual(
             Math.min(estimate?.min ?? 0, currentHp - 1),
