@@ -182,6 +182,7 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
     formEl.textContent = data.form ?? "";
     formEl.hidden = data.form === undefined;
     levelEl.textContent = `Lv.${data.level}`;
+    levelEl.hidden = data.trainerHits === true;
     if (data.gender) {
       genderEl.textContent = GENDER_SYMBOL[data.gender];
       genderEl.dataset.gender = data.gender;
@@ -205,7 +206,13 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
     // is no longer there. ARIA follows what is on screen (0-100 scale), otherwise a screen reader
     // would announce the very numbers the fog withholds.
     hpText.dataset.hpOnly = data.hideExactHp === true ? "1" : "";
-    if (data.hideExactHp === true) {
+    if (data.trainerHits === true) {
+      const remaining = Math.max(0, data.hpCurrent);
+      hpNumbers.textContent = `${"●".repeat(remaining)}${"○".repeat(Math.max(0, data.hpMax - remaining))}`;
+      hpPct.textContent = "";
+      hpBar.setAttribute("aria-valuemax", String(data.hpMax));
+      hpBar.setAttribute("aria-valuenow", String(remaining));
+    } else if (data.hideExactHp === true) {
       hpNumbers.textContent = "";
       hpPct.textContent = `${percent}%`;
       hpBar.setAttribute("aria-valuemax", "100");

@@ -13,7 +13,6 @@ import {
 } from "../testing";
 import type { Action } from "../types/action";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import type { Position } from "../types/position";
 import { createPrng } from "../utils/prng";
 import type { BattleEngine } from "./BattleEngine";
 import { runReplay } from "./replay-runner";
@@ -145,7 +144,10 @@ describe("synced battles", () => {
   });
 
   describe("an action that will be refused", () => {
-    const forge = (moveId: string, extra: Partial<Extract<Action, { targetPosition: Position }>>) =>
+    const forge = (
+      moveId: string,
+      extra: Partial<Extract<Action, { kind: typeof ActionKind.UseMove }>>,
+    ) =>
       ({
         kind: ActionKind.UseMove,
         pokemonId: "caster",

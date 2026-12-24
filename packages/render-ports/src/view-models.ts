@@ -124,6 +124,11 @@ export interface InfoPanelData {
    * is unaffected — it only ever expressed a ratio.
    */
   readonly hideExactHp?: boolean;
+  /**
+   * Dresseur de l'Aventure (plan 255) : ses « PV » sont des coups, affichés en pastilles (●●○), sans
+   * niveau ni pourcentage.
+   */
+  readonly trainerHits?: boolean;
   /** 1-based team index → `--team-N` color token. */
   readonly team: number;
   /** Portrait image URL; omitted = no portrait shown. */
@@ -351,6 +356,14 @@ export const BattleOutcomeKind = {
 
 export type BattleOutcomeKind = (typeof BattleOutcomeKind)[keyof typeof BattleOutcomeKind];
 
+/** Un camp au récapitulatif de l'Aventure : son dresseur sur la grille, s'il en a un, et ses Pokémon. */
+export interface BattleOutcomeSide {
+  readonly playerId: string;
+  /** Absent contre des sauvages. */
+  readonly trainer?: { readonly definitionId: string; readonly name: string };
+  readonly members: readonly BattleOutcomeMember[];
+}
+
 /**
  * Récapitulatif de fin de partie affiché sous le verdict (plan 197, Lot C de la Phase 7).
  *
@@ -369,6 +382,8 @@ export interface BattleOutcomeSummary {
    * aucune rangée de portraits.
    */
   readonly winnerTeam: readonly BattleOutcomeMember[];
+  /** Les camps, seulement quand un dresseur est sur la grille (Aventure, plan 255). */
+  readonly sides?: readonly BattleOutcomeSide[];
   /** Tours joués — l'horloge d'actions du moteur, immunisée à la reprise (elle est réincrémentée par le rejeu). */
   readonly turns: number;
   /**
@@ -383,4 +398,29 @@ export interface BattleOutcomeSummary {
    * alors que les tours.
    */
   readonly durationMs?: number;
+  /** Aventure (plan 258) : ce que le combat rapporte au joueur, montré sous le récapitulatif. */
+  readonly rewards?: BattleOutcomeRewards;
+}
+
+/** Les gains d'un combat de l'Aventure (plan 258), noms déjà traduits par l'hôte. */
+export interface BattleOutcomeRewards {
+  /** XP gagnée par chaque Pokémon debout de l'équipe. */
+  readonly experience: number;
+  /** Argent gagné contre un dresseur ; 0 sinon. */
+  readonly money: number;
+  readonly pokemon: readonly BattleOutcomeGrowth[];
+}
+
+/** Un Pokémon de l'équipe qui gagne de l'XP : sa barre, ses niveaux pris, ses capacités. */
+export interface BattleOutcomeGrowth {
+  /** L'espèce avant une évolution éventuelle, que la carte raconte ensuite. */
+  readonly definitionId: string;
+  readonly levelBefore: number;
+  readonly levelAfter: number;
+  /** Part de la barre d'XP remplie dans son niveau, de 0 à 1. */
+  readonly progressBefore: number;
+  readonly progressAfter: number;
+  readonly learnedMoves: readonly string[];
+  /** Capacités à placer sur quatre déjà connues : le choix se fait ensuite, sur la carte. */
+  readonly wantsToLearn: readonly string[];
 }

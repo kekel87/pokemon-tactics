@@ -277,6 +277,34 @@ export const BABYLON_SPRITE_RENDERING_GROUP = 2;
 export const BABYLON_HOVER_CURSOR_RENDERING_GROUP = 3;
 export const BABYLON_HUD_RENDERING_GROUP = 3;
 
+/** La ball lancée de l'Aventure (plan 258), en unités du monde (une case = 1) et en ms de combat. */
+export const BABYLON_BALL_SIZE = 0.28;
+/** Hauteur de la main du dresseur au-dessus de sa case, d'où part la ball. */
+export const BABYLON_BALL_HAND_HEIGHT = 0.55;
+/** Hauteur de la ball posée, son centre au-dessus de la case du sauvage. */
+export const BABYLON_BALL_REST_HEIGHT = 0.15;
+/** Sommet de l'arc, au-dessus de la plus haute des deux extrémités. */
+export const BABYLON_BALL_ARC_PEAK = 1.1;
+export const BABYLON_BALL_FLIGHT_MS = 520;
+/** Bascule de la ball pendant une secousse et à l'ouverture, en radians. */
+export const BABYLON_BALL_SHAKE_TILT = 0.45;
+/** Tours sur elle-même pendant le vol. */
+export const BABYLON_BALL_FLIGHT_TURNS = 2;
+/** Ouverture : rebond de la ball et éclair blanc qui avale le sauvage. */
+export const BABYLON_BALL_OPEN_MS = 300;
+export const BABYLON_BALL_BOUNCE_HEIGHT = 0.18;
+export const BABYLON_BALL_OPEN_SIZE = 1.1;
+/** Halo blanc, à l'ouverture comme quand le sauvage s'échappe. */
+export const BABYLON_BALL_BURST_MS = 320;
+export const BABYLON_BALL_BURST_COLOR = "#ffffff";
+/** Le sauvage qui s'échappe fait un halo plus grand que l'ouverture. */
+export const BABYLON_BALL_BREAK_SIZE = 1.6;
+/** Capture : la ball s'assombrit (part de la luminosité ôtée) et trois étoiles montent. */
+export const BABYLON_BALL_CAPTURE_MS = 600;
+export const BABYLON_BALL_CAPTURE_DIM = 0.45;
+export const BABYLON_BALL_STAR_COLOR = "#ffe14d";
+export const BABYLON_BALL_STAR_RISE = 0.5;
+
 /** Tile-centre debug marker colour (rgb 0..1). */
 export const BABYLON_TILE_CENTER_MARKER_COLOR = { r: 1, g: 1, b: 0 } as const;
 /** Tile-edge debug grid colour (rgb 0..1). */

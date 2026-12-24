@@ -16,7 +16,21 @@ export type Action =
       copiedMonId?: string;
     }
   | { kind: typeof ActionKind.EndTurn; pokemonId: string; direction: Direction }
-  | { kind: typeof ActionKind.UndoMove; pokemonId: string };
+  | { kind: typeof ActionKind.UndoMove; pokemonId: string }
+  | {
+      kind: typeof ActionKind.UseItem;
+      pokemonId: string;
+      itemId: string;
+      /** La case visée : l'objet agit sur son Pokémon s'il lui sert, sinon il est perdu. */
+      targetPosition: Position;
+    }
+  | {
+      kind: typeof ActionKind.ThrowBall;
+      pokemonId: string;
+      itemId: string;
+      /** La case visée : un sauvage s'y capture, une case vide gâche la ball. */
+      targetPosition: Position;
+    };
 
 export interface ActionResult {
   success: boolean;

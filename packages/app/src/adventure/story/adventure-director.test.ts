@@ -1,0 +1,198 @@
+import { WorldMapGraph } from "@pokemon-tactic/core";
+import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLocalStorageStub } from "../../testing/local-storage-stub";
+import type { AdventureBattleOutcome, AdventureEncounter } from "../campaign/adventure-combat";
+import { requireAdventure, startAdventure } from "../campaign/adventure-store";
+import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
+import type { DialogueLine } from "../dialogue/dialogue-box";
+import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
+import { story } from "./story-text";
+import { Flag, KeyItem, rematchTrainers, siteLineup } from "./storyline";
+
+const flush = async (): Promise<void> => {
+  for (let index = 0; index < 20; index++) {
+    await Promise.resolve();
+  }
+};
+
+function harness() {
+  const said: string[] = [];
+  const fights: AdventureEncounter[] = [];
+  const dialogue: DirectorDialogue = {
+    say: async (line: DialogueLine) => {
+      said.push(line.text);
+    },
+    sayAll: async (lines: readonly DialogueLine[]) => {
+      said.push(...lines.map((line) => line.text));
+    },
+    choose: async () => 0,
+    chooseCard: async () => 0,
+    ask: async (_line: DialogueLine, fallback: string) => fallback,
+    close: () => undefined,
+  };
+  const director = new AdventureDirector({
+    dialogue,
+    overlay: {} as HTMLElement,
+    fight: (encounter) => {
+      fights.push(encounter);
+    },
+    alert: async () => undefined,
+  });
+  return { director, said, fights };
+}
+
+function outcomeOf(encounter: AdventureEncounter, won: boolean): AdventureBattleOutcome {
+  return {
+    encounter,
+    won,
+    fled: false,
+    quit: false,
+    playerHp: {},
+    defeated: [],
+    captured: [],
+    bag: { ...requireAdventure().bag },
+  };
+}
+
+async function runAction(director: AdventureDirector, nodeId: string, label: string) {
+  const graph = new WorldMapGraph(await loadKantoWorldMap());
+  const action = director
+    .actionsAt(graph.node(nodeId), () => undefined)
+    .find((item) => item.label === label);
+  if (action?.run === undefined) {
+    throw new Error(`no action "${label}" at ${nodeId}`);
+  }
+  action.run();
+  await flush();
+}
+
+async function shopAt(director: AdventureDirector, nodeId: string) {
+  const graph = new WorldMapGraph(await loadKantoWorldMap());
+  let stock: readonly string[] = [];
+  director
+    .actionsAt(graph.node(nodeId), (items) => {
+      stock = items;
+    })
+    .find((item) => item.label === story("menu.shop"))
+    ?.run?.();
+  return stock;
+}
+
+async function finish(
+  director: AdventureDirector,
+  encounter: AdventureEncounter | undefined,
+  won: boolean,
+): Promise<void> {
+  if (encounter === undefined) {
+    throw new Error("no fight started");
+  }
+  const outcome = outcomeOf(encounter, won);
+  director.playOutcome(outcome, AdventureDirector.applyOutcome(outcome));
+  await flush();
+}
+
+function start(name: TestSaveName): void {
+  startAdventure(buildTestSave(name));
+}
+
+describe("AdventureDirector, buildings of the story (plan 259)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("chains the S.S. Anne trainers one after another when the player goes on, then gives HM Cut", async () => {
+    start("carmin");
+    const { director, said, fights } = harness();
+    const lineup = siteLineup(requireAdventure(), "ss-anne");
+
+    await runAction(director, "vermilion-city", story("site.ss-anne"));
+    for (const _trainer of lineup) {
+      await finish(director, fights.at(-1), true);
+    }
+
+    expect(fights.map((fight) => (fight.kind === "trainer" ? fight.trainerId : ""))).toEqual(
+      lineup.map((trainer) => trainer.id),
+    );
+    expect(requireAdventure().keyItems).toContain(KeyItem.Cut);
+    expect(said).toContain(story("reward.cut"));
+  });
+
+  it("sells the status heals everywhere, Hyper Potion and Full Heal only from Celadon on", async () => {
+    start("celadopole");
+    const { director } = harness();
+
+    const cerulean = await shopAt(director, "cerulean-city");
+    const celadon = await shopAt(director, "celadon-city");
+
+    expect(cerulean).toEqual(
+      expect.arrayContaining(["paralyze-heal", "burn-heal", "ice-heal", "awakening"]),
+    );
+    expect(cerulean).not.toContain("full-heal");
+    expect(celadon).toEqual(expect.arrayContaining(["hyper-potion", "full-heal", "ultra-ball"]));
+  });
+
+  it("keeps the gym closed by the tree until HM Cut", async () => {
+    start("carmin");
+    const { director, said, fights } = harness();
+
+    await runAction(director, "vermilion-city", story("menu.gym"));
+
+    expect(said).toEqual([story("lock.gymTree")]);
+    expect(fights).toEqual([]);
+  });
+
+  it("starts the League over after a defeat, and enters the Hall of Fame after the Champion", async () => {
+    start("ligue");
+    const { director, said, fights } = harness();
+    const league = siteLineup(requireAdventure(), "elite-four");
+
+    await runAction(director, "indigo-plateau", story("site.elite-four"));
+    await finish(director, fights.at(-1), true);
+    await runAction(director, "indigo-plateau", story("site.elite-four"));
+    await finish(director, fights.at(-1), false);
+    expect(requireAdventure().defeatedTrainers).not.toContain(league[0]?.id);
+    expect(said).toContain(story("league.lost"));
+
+    for (const _trainer of league) {
+      await runAction(director, "indigo-plateau", story("site.elite-four"));
+      await finish(director, fights.at(-1), true);
+    }
+
+    expect(requireAdventure().flags).toContain(Flag.HallOfFame);
+    expect(league.at(-1)?.kind).toBe("champion");
+  });
+
+  it("gives Eevee once, to the box when the team is full", async () => {
+    start("parmanie");
+    const { director, said } = harness();
+
+    await runAction(director, "celadon-city", story("gift.eevee.place"));
+
+    const save = requireAdventure();
+    expect(save.box.map((pokemon) => pokemon.species)).toEqual(["eevee"]);
+    expect(save.box[0]?.level).toBe(25);
+    expect(said.at(-1)).toBe(story("gift.toBox", { pokemon: "Évoli" }));
+    await expect(runAction(director, "celadon-city", story("gift.eevee.place"))).rejects.toThrow();
+  });
+
+  it("offers a stronger rematch to route trainers after the League, and pays again", async () => {
+    start("apres-ligue");
+    const { director, fights } = harness();
+    const trainer = rematchTrainers(requireAdventure(), "route-24-1")[0];
+    if (trainer === undefined) {
+      throw new Error("no rematch on route 24");
+    }
+    const money = requireAdventure().money;
+
+    await runAction(director, "route-24-1", story("menu.rematch", { trainer: trainer.name }));
+    await finish(director, fights.at(-1), true);
+
+    expect(fights.at(-1)).toMatchObject({ kind: "trainer", trainerId: trainer.id, rematch: true });
+    expect(requireAdventure().money).toBe(money + trainer.reward);
+  });
+});

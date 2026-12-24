@@ -1,5 +1,9 @@
 import type { TeamSelection } from "@pokemon-tactic/core";
 import type { NetworkErrorCode, NetworkSeeds, RoomRole } from "@pokemon-tactic/network";
+import type {
+  AdventureBattleOutcome,
+  AdventureCombatContext,
+} from "../adventure/campaign/adventure-combat";
 import type { TelemetryTeam } from "../analytics/telemetry";
 import type { BattleResumeSave } from "./battle-persistence";
 import type { LoadFailure } from "./load-failure";
@@ -119,6 +123,8 @@ export interface CombatSetup {
    * Absent en local, où un seul client déclare la partie et tire donc son identifiant lui-même.
    */
   battleId?: string;
+  /** Combat de l'Aventure (plan 255) : niveaux, PV, dresseurs, sacs ; le retour va à la carte. */
+  adventure?: AdventureCombatContext;
 }
 
 /** Params passed to each screen's mount(). Extended as plan 120 steps land. */
@@ -128,7 +134,7 @@ export interface ScreenParamsById {
   /** L'écran Aventure (plan 251), atteint seulement derrière le verrou `adventure-unlock.ts`. */
   adventure: undefined;
   /** La carte du monde (plan 253), ouverte par « Nouvelle aventure » ; pas de sauvegarde avant le lot 3. */
-  "world-map": undefined;
+  "world-map": { readonly outcome: AdventureBattleOutcome } | undefined;
   /**
    * Une cause, quand on revient d'un replay qui n'a pas pu être lu (plan 246) : « Revoir un combat »
    * vit ici depuis le plan 251, le message s'affiche donc sous le bouton qui l'a lancé.
@@ -190,7 +196,7 @@ export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>>
   // battle that skips map + team selection, because the saved battle already carries both.
   "main-menu": ["adventure", "battle-mode", "settings", "credits", "combat"],
   adventure: ["main-menu", "world-map"],
-  "world-map": ["adventure"],
+  "world-map": ["adventure", "combat"],
   // 🔴 Plus d'escale sur le choix du terrain (plan 208) : « Local » entre DROIT dans la
   // sélection d'équipe, avec la carte retenue d'office (dernière jouée, sinon tirage). La carte se
   // change depuis là, en modale, ce qui préserve la composition en cours au lieu de la jeter.
@@ -211,5 +217,5 @@ export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>>
   credits: ["main-menu"],
   // `battle-mode` seulement pour un replay (plan 251), lu, quitté ou illisible : il rend au bouton qui
   // l'a lancé. Un replay n'est jamais en ligne : le menu principal reste le seul point de fermeture du salon.
-  combat: ["main-menu", "battle-mode"],
+  combat: ["main-menu", "battle-mode", "world-map"],
 };

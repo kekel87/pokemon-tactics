@@ -12,6 +12,7 @@ export { createRepetitionGuard, type RepetitionGuard } from "./ai/repetition-gua
 export { isSamePlay, pickScoredAction } from "./ai/scored-ai";
 export { AbilityHandlerRegistry } from "./battle/ability-handler-registry";
 export { abilityShieldBlock, holdsAbilityShield } from "./battle/ability-shield";
+export { ballCaptureChance, countsForSide } from "./battle/adventure-actions";
 export { applyStatStage } from "./battle/apply-stat-stage";
 export {
   AURA_DEFAULT_DURATION,

@@ -24,14 +24,24 @@ Jambes tendues : la somme des longueurs IK des jambes égale la distance hanche 
 
 ## Expressions des yeux
 Blocs prêts à copier dans `spritekiln/yeux-expressions.yaml` : normaux (Red), plissés (Pierre, traits de 2 px
-sur une part `face` plate), ouverts (Ondine, iris 1×2 et un pixel de reflet émissif au-dessus), colère (Major Bob,
+peints sur la tête), ouverts (Ondine, iris 1×2 et un pixel de reflet émissif au-dessus), colère (Major Bob,
 sourcils en V collés à l'œil). Le visage ne fait que 6 à 8 px de large : un œil de 2×2 ou incliné n'y tient pas.
 Un sourcil de trois quarts disparaît sous une mèche de tempe.
 
 ## Pièges connus
 - **Yeux peints** (`parts.head.paint`, matériau `ink`), jamais extrudés. Leur x = 1,5 × `camera.scale` /
   `head.scale` (0.063 pour 1.55, 0.056 pour 1.75) ; profils par `pulse(abs(yaw), 90, 50)`.
-  Yeux plissés (Pierre) : une part `face` plate (`line: false`) sous la peinture, sinon les traits disparaissent.
+- **Jamais de part `face` (plaque de peau plate) sous les yeux** : de trois quarts et de profil elle avance en coin
+  devant la tête (« triangle proéminent ») et donne le même visage à tous. Les yeux, même plissés, se peignent
+  sur `head`.
+- **Front couvert** : une frange (`kit: hair`, `fringe` 0.6 à 0.7) descend jusqu'au-dessus des yeux, même avec une
+  coiffure faite main ; un crâne sans frange montre un front nu énorme. Garder le volume de la coiffure.
+- **Chapeau** (`kit: hat`) : garder le `tilt` (-0.45) et le `seat` (0.26 à 0.3) du kit, bord pas plus large que 0.22
+  sur un adulte ; un chapeau basculé vers l'avant ou posé bas cache les yeux.
+- **Menton visible** : le col ne doit pas monter sur le menton (remonter `headbase` de 0.03 à 0.05 ou baisser le col).
+- **Yeux à cette taille** : de face deux yeux, de trois quarts et de profil un seul (l'œil lointain sur le contour
+  fait une tache) ; un pixel de peau entre un œil et une mèche sombre. `review.keep` : `yeux` en s, `oeil_cote`
+  en se, e, w, sw.
 - **Images tenues** : `lean: 0.05`, `head_yaw = -twist`, `head_pitch: -0.08`, aucun `squash`, et
   `snap: [root, torso_rot]` ; sinon les yeux sautent d'un pixel ou disparaissent.
 - `render -o` écrit tel quel dans le dossier donné : toujours `-o <dossier>/out/<id>`, sinon on relit l'ancien atlas.

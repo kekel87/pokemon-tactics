@@ -2,6 +2,7 @@ import {
   type Action,
   ActionError,
   ActionKind,
+  BallOutcome,
   type BattleEngine,
   type BattleEvent,
   BattleEventType,
@@ -25,6 +26,7 @@ import {
   MoveEffectForm,
   type PresentationCue,
   PresentationCueKind,
+  SETTLED_BALL_THROW,
   SETTLED_MOVE_EFFECT,
 } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,6 +43,7 @@ import {
   type DirectionPickerCallbacks,
   formatDamageRange,
   formatFacingSuffix,
+  type ItemSubmenuView,
   type RemoteActionRejection,
   type TurnClockView,
   type TurnInfoView,
@@ -136,6 +139,7 @@ interface Harness {
   pickerCallbacks: DirectionPickerCallbacks | null;
   lastActionMenu: () => ActionMenuView;
   lastSubmenu: () => AttackSubmenuView;
+  lastItemSubmenu: () => ItemSubmenuView;
   localActions: { action: Action; actionIndex: number }[];
   rejections: RemoteActionRejection[];
   turnInfos: TurnInfoView[];
@@ -168,6 +172,7 @@ function setup(
     engineOverrides?: Record<string, unknown>;
     onPresentationCue?: BattleOrchestratorConfig["onPresentationCue"];
     presentationSettled?: BattleOrchestratorConfig["presentationSettled"];
+    adventureItemIconUrl?: string;
   },
 ): Harness {
   const submitted: Action[] = [];
@@ -188,6 +193,7 @@ function setup(
   let pickerCallbacks: DirectionPickerCallbacks | null = null;
   let actionMenu: ActionMenuView | null = null;
   let submenu: AttackSubmenuView | null = null;
+  let itemSubmenu: ItemSubmenuView | null = null;
 
   const engine = {
     consumeStartupEvents: () => [],
@@ -258,6 +264,8 @@ function setup(
     updateHp: () => undefined,
     updateStatus: () => undefined,
     setKnockedOut: () => undefined,
+    setRemoved: () => undefined,
+    throwBall: () => SETTLED_BALL_THROW,
     setSemiInvulnerable: () => undefined,
     setSubstitute: () => undefined,
     setSpecies: () => undefined,
@@ -287,6 +295,10 @@ function setup(
       submenu = view;
     },
     showSelectedMove: () => undefined,
+    showItemSubmenu: (view) => {
+      itemSubmenu = view;
+    },
+    showSelectedItem: () => undefined,
     updateInstruction: () => undefined,
     showCancellableInstruction: () => undefined,
     hideMenus: () => undefined,
@@ -351,6 +363,9 @@ function setup(
       getStatusIconUrl: () => "",
       isDamagePreviewEnabled: () => true,
       isEnemyInfoHidden: () => false,
+      ...(options?.adventureItemIconUrl === undefined
+        ? {}
+        : { getAdventureItemIconUrl: () => options.adventureItemIconUrl ?? null }),
     },
   );
 
@@ -389,6 +404,12 @@ function setup(
         throw new Error("attack submenu not shown");
       }
       return submenu;
+    },
+    lastItemSubmenu: () => {
+      if (!itemSubmenu) {
+        throw new Error("item submenu not shown");
+      }
+      return itemSubmenu;
     },
   } as Harness;
 }
@@ -2189,6 +2210,45 @@ async function playSeedTick(
   return { playMoveEffect, forms: effectForms(staging.cues) };
 }
 
+describe("BattleOrchestrator — les K.O. d'une attaque de zone", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("reports the damage of every target before the first one falls", async () => {
+    const damageReportedAtFalls: number[] = [];
+    let staging: StagingHarness | undefined;
+    staging = stageEvents(
+      [
+        moveStarted("earthquake"),
+        damageDealt(TARGET_ID),
+        KO,
+        { type: BattleEventType.CriticalHit, targetId: SECOND_TARGET_ID },
+        damageDealt(SECOND_TARGET_ID),
+        { type: BattleEventType.PokemonKo, pokemonId: SECOND_TARGET_ID, countdownStart: 3 },
+      ],
+      {
+        presentationSettled: async () => {
+          damageReportedAtFalls.push(
+            staging?.harness.reportedEvents.filter(
+              (event) => event.type === BattleEventType.DamageDealt,
+            ).length ?? 0,
+          );
+        },
+      },
+    );
+    staging.impact.resolve();
+    staging.done.resolve();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(new Set(damageReportedAtFalls)).toEqual(new Set([2]));
+  });
+});
+
 describe("BattleOrchestrator — les repères du son (plan 238)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -2501,5 +2561,343 @@ describe("BattleOrchestrator — les points de tempo du menu suivent le coût r�
   it("shows fewer tempo pips for a 700 CT status move when the caster has Farceur", () => {
     expect(tempoPipsOfThunderWave()).toBe(3);
     expect(tempoPipsOfThunderWave("prankster")).toBe(2);
+  });
+});
+
+describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
+  const WILD_ID = "p2-rattata";
+  const WILD_POSITION: Position = { x: 4, y: 2 };
+  const throwBall = (itemId: string): Action => ({
+    kind: ActionKind.ThrowBall,
+    pokemonId: ACTIVE_ID,
+    itemId,
+    targetPosition: WILD_POSITION,
+  });
+
+  function trainerSetup(legalActions: Action[], options?: Parameters<typeof setup>[2]): Harness {
+    const harness = setup(legalActions, undefined, options);
+    const trainer = harness.state.pokemon.get(ACTIVE_ID);
+    if (trainer) {
+      trainer.isTrainer = true;
+      trainer.definitionId = "trainer-red";
+      trainer.moveIds = [];
+    }
+    harness.state.pokemon.set(WILD_ID, {
+      ...activePokemon(),
+      id: WILD_ID,
+      playerId: "player-2",
+      definitionId: "rattata",
+      position: WILD_POSITION,
+    });
+    harness.state.adventure = {
+      bags: { "player-1": { "poke-ball": 3, "great-ball": 0, potion: 2 } },
+      wildPlayerIds: ["player-2"],
+      trainerKoCountdown: {},
+      capturedIds: [],
+      healedIds: [],
+    };
+    return harness;
+  }
+
+  it("replaces Attack with Item and Poké Ball, greyed by their legal actions", () => {
+    const harness = trainerSetup([throwBall("poke-ball")]);
+    harness.orchestrator.start();
+    const menu = harness.lastActionMenu();
+    expect(menu.trainer?.canThrowBall).toBe(true);
+    expect(menu.trainer?.canUseItem).toBe(true);
+  });
+
+  it("lists a potion with what it does, never a reason it would be greyed", () => {
+    const harness = trainerSetup([
+      {
+        kind: ActionKind.UseItem,
+        pokemonId: ACTIVE_ID,
+        itemId: "potion",
+        targetPosition: { x: 0, y: 1 },
+      },
+    ]);
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onItem();
+    expect(harness.lastItemSubmenu().items).toEqual([
+      { itemId: "potion", count: 2, effect: { kind: "heal", hp: 20 }, usable: true },
+    ]);
+  });
+
+  it("greys Item when the bag holds no healing item", () => {
+    const harness = trainerSetup([]);
+    if (harness.state.adventure) {
+      harness.state.adventure.bags["player-1"] = { "poke-ball": 3 };
+    }
+    harness.orchestrator.start();
+    expect(harness.lastActionMenu().trainer?.canUseItem).toBe(false);
+  });
+
+  it("lists the bag's balls with their count, then submits the throw on the target's tile", () => {
+    const harness = trainerSetup([throwBall("poke-ball")]);
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    expect(harness.orchestrator.inputContext()).toBe("menu");
+    expect(harness.lastItemSubmenu().items).toEqual([
+      { itemId: "poke-ball", count: 3, effect: { kind: "ball", ballBonus: 1 }, usable: true },
+    ]);
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    expect(harness.outlines.at(-1)).toEqual([WILD_POSITION]);
+    expect(harness.orchestrator.inputContext()).toBe("board");
+    harness.orchestrator.onTileClick({ x: 0, y: 0 });
+    expect(harness.submitted).toEqual([]);
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.submitted).toEqual([throwBall("poke-ball")]);
+  });
+
+  it("asks for a confirmation when the setting is on, and Escape steps back to the target", () => {
+    const harness = trainerSetup([throwBall("poke-ball")], { confirmAttack: true });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.submitted).toEqual([]);
+    expect(harness.orchestrator.onEscape()).toBe(true);
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(harness.orchestrator.onBoardConfirm(null)).toBe(true);
+    expect(harness.submitted).toEqual([throwBall("poke-ball")]);
+  });
+
+  it("plays the trainer's throw toward the wild Pokémon before the ball shakes", async () => {
+    vi.useFakeTimers();
+    const gestures: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      submittedEvents: [
+        {
+          type: BattleEventType.BallThrown,
+          throwerId: ACTIVE_ID,
+          targetId: WILD_ID,
+          targetPosition: WILD_POSITION,
+          itemId: "poke-ball",
+          outcome: BallOutcome.BrokeFree,
+          shakes: 1,
+        },
+      ],
+      board: {
+        playAttack: (id, _direction, animation) => {
+          gestures.push(`${id}:${animation}`);
+          return SETTLED_MOVE_EFFECT;
+        },
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(gestures).toEqual([`${ACTIVE_ID}:Throw`]);
+  });
+
+  it("throws a real ball that opens on the wild Pokémon, shakes, then breaks open to let it out", async () => {
+    vi.useFakeTimers();
+    const log: string[] = [];
+    let reportedBeforeLanding: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      adventureItemIconUrl: "poke-ball.png",
+      submittedEvents: [
+        {
+          type: BattleEventType.BallThrown,
+          throwerId: ACTIVE_ID,
+          targetId: WILD_ID,
+          targetPosition: WILD_POSITION,
+          itemId: "poke-ball",
+          outcome: BallOutcome.BrokeFree,
+          shakes: 2,
+        },
+      ],
+      board: {
+        throwBall: (throwerId, target, url) => {
+          log.push(`throw:${throwerId}:${target.x},${target.y}:${url}`);
+          return {
+            landed: Promise.resolve(),
+            open: () => {
+              log.push("open");
+              return Promise.resolve();
+            },
+            shake: () => {
+              log.push("shake");
+              return Promise.resolve();
+            },
+            capture: () => {
+              log.push("capture");
+              return Promise.resolve();
+            },
+            breakOut: () => {
+              log.push("break-out");
+              return Promise.resolve();
+            },
+            dispose: () => {
+              log.push("dispose");
+              reportedBeforeLanding = harness.reportedEvents.map((event) => event.type);
+            },
+          };
+        },
+        setRemoved: (id, isRemoved) => log.push(`removed:${id}:${isRemoved}`),
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(log.filter((entry) => !entry.startsWith("removed:p1"))).toEqual([
+      `throw:${ACTIVE_ID}:${WILD_POSITION.x},${WILD_POSITION.y}:poke-ball.png`,
+      `removed:${WILD_ID}:true`,
+      "open",
+      "shake",
+      "shake",
+      `removed:${WILD_ID}:false`,
+      "break-out",
+      "dispose",
+    ]);
+    expect(reportedBeforeLanding).not.toContain(BattleEventType.BallThrown);
+    expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);
+  });
+
+  it("throws at an empty tile: the ball opens on nothing and is lost", async () => {
+    vi.useFakeTimers();
+    const emptyTile: Position = { x: 2, y: 2 };
+    const log: string[] = [];
+    const harness = trainerSetup(
+      [
+        {
+          kind: ActionKind.ThrowBall,
+          pokemonId: ACTIVE_ID,
+          itemId: "poke-ball",
+          targetPosition: emptyTile,
+        },
+      ],
+      {
+        adventureItemIconUrl: "poke-ball.png",
+        submittedEvents: [
+          {
+            type: BattleEventType.BallThrown,
+            throwerId: ACTIVE_ID,
+            targetPosition: emptyTile,
+            itemId: "poke-ball",
+            outcome: BallOutcome.Missed,
+            shakes: 0,
+          },
+        ],
+        board: {
+          throwBall: (_throwerId, target) => {
+            log.push(`throw:${target.x},${target.y}`);
+            return {
+              landed: Promise.resolve(),
+              open: () => {
+                log.push("open");
+                return Promise.resolve();
+              },
+              shake: () => Promise.resolve(),
+              capture: () => Promise.resolve(),
+              breakOut: () => Promise.resolve(),
+              dispose: () => log.push("dispose"),
+            };
+          },
+          setRemoved: (id) => log.push(`removed:${id}`),
+        },
+      },
+    );
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(emptyTile);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(log.filter((entry) => !entry.startsWith("removed:p1"))).toEqual([
+      "throw:2,2",
+      "open",
+      "dispose",
+    ]);
+  });
+
+  it("answers with Prof. Oak's line when the ball is aimed at an ally, and throws nothing", () => {
+    const instructions: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      chrome: { updateInstruction: (instruction) => instructions.push(instruction) },
+    });
+    harness.state.pokemon.set("ally", {
+      ...activePokemon(),
+      id: "ally",
+      playerId: "player-1",
+      position: { x: 3, y: 3 },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick({ x: 3, y: 3 });
+    expect(instructions).toEqual(["ballNotNow"]);
+    expect(harness.submitted).toEqual([]);
+  });
+
+  it("shows the chance to catch the wild Pokémon while aiming the ball", () => {
+    const labels: string[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      confirmAttack: true,
+      board: {
+        setDamageEstimates: (estimates) => {
+          labels.push(...estimates.map((estimate) => `${estimate.pokemonId}:${estimate.label}`));
+        },
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    expect(labels).toContain(`${WILD_ID}:battle.captureChance`);
+  });
+
+  it("removes a caught Pokémon from the board instead of leaving it fainted", async () => {
+    vi.useFakeTimers();
+    const removed: string[] = [];
+    const knockedOut: string[] = [];
+    const captured: BattleEvent[] = [
+      {
+        type: BattleEventType.BallThrown,
+        throwerId: ACTIVE_ID,
+        targetId: WILD_ID,
+        targetPosition: WILD_POSITION,
+        itemId: "poke-ball",
+        outcome: BallOutcome.Captured,
+        shakes: 3,
+      },
+      { type: BattleEventType.PokemonEliminated, pokemonId: WILD_ID },
+    ];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      submittedEvents: captured,
+      board: {
+        setRemoved: (id, isRemoved) => {
+          if (isRemoved) {
+            removed.push(id);
+          }
+        },
+        setKnockedOut: (id, isKnockedOut) => {
+          if (isKnockedOut) {
+            knockedOut.push(id);
+          }
+        },
+      },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileClick(WILD_POSITION);
+    // Ce que le moteur a déjà fait au moment où les événements se jouent.
+    const wild = harness.state.pokemon.get(WILD_ID);
+    if (wild) {
+      wild.currentHp = 0;
+    }
+    harness.state.adventure?.capturedIds.push(WILD_ID);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    expect(removed).toContain(WILD_ID);
+    expect(knockedOut).not.toContain(WILD_ID);
+    expect(harness.reportedEvents.map((event) => event.type)).toContain(BattleEventType.BallThrown);
   });
 });

@@ -1,0 +1,84 @@
+import { expect, test } from "../../fixtures";
+
+// Cahier §6.2 — l'Aventure jouable (plan 259), sur les sauvegardes de test `?sauvegarde=<nom>`.
+
+test("§6.2 Aventure Carmin : le menu du lieu, Arène (arbre, sans combat) et Océane (combat)", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("carmin");
+  await adventureMap.openPlaceMenu();
+
+  for (const entry of ["Centre Pokémon", "Boutique", "Arène", "Monter à bord de l'Océane"]) {
+    await expect(adventureMap.placeEntry(entry)).toBeVisible();
+  }
+
+  await adventureMap.placeEntry("Arène").click();
+  await expect(adventureMap.dialogue).toContainText("Un petit arbre barre l'entrée de l'Arène");
+  await adventureMap.advanceUntil("la CS Coupe");
+  await adventureMap.closeDialogue();
+  await expect(adventureMap.combatTimeline).toHaveCount(0);
+
+  await adventureMap.openPlaceMenu();
+  await adventureMap.placeEntry("Monter à bord de l'Océane").click();
+  await expect(adventureMap.dialogue).toContainText("veut se battre");
+  // Entrée tant que la boîte est ouverte, jusqu'à l'écran de combat.
+  await expect(async () => {
+    await adventureMap.pressEnter();
+    await expect(adventureMap.combatTimeline.first()).toBeAttached({ timeout: 500 });
+  }).toPass({ timeout: 20_000 });
+});
+
+test("§6.2 Aventure Céladopole : la Boutique propose pierre, Fil de Liaison et Hyper Ball", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("celadopole");
+  await adventureMap.openPlaceMenu();
+  await adventureMap.placeEntry("Boutique").click();
+
+  await expect(adventureMap.panel).toContainText("Hyper Ball");
+  await expect(adventureMap.panel).toContainText("Pierre Foudre");
+  await expect(adventureMap.panel).toContainText("Fil de Liaison");
+});
+
+test("§6.2 Aventure Plateau Indigo : le menu du lieu propose la Ligue Pokémon", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("ligue");
+  await adventureMap.openPlaceMenu();
+
+  await expect(adventureMap.placeEntry("Ligue Pokémon")).toBeVisible();
+});
+
+test("§6.2 Aventure après la Ligue : le menu ne propose plus la Ligue Pokémon", async ({
+  adventureMap,
+}) => {
+  // La sauvegarde s'ouvre à Azuria : on prouve le menu du lieu, pas le trajet jusqu'à Cramois'Île.
+  await adventureMap.openSave("apres-ligue");
+  await adventureMap.openPlaceMenu();
+
+  await expect(adventureMap.placeEntry("Centre Pokémon")).toBeVisible();
+  await expect(adventureMap.placeEntry("Ligue Pokémon")).toHaveCount(0);
+});
+
+test("§6.2 Aventure Sac : la ligne Pokédex compte sur 151", async ({ adventureMap }) => {
+  await adventureMap.openSave("azuria");
+  await adventureMap.openMenuPanel("Sac");
+
+  await expect(adventureMap.panel).toContainText(/Pokédex : \d+ vus, \d+ capturés sur 151/);
+});
+
+test("§6.2 Aventure Céladopole : le Manoir Céladon donne Évoli puis disparaît du menu", async ({
+  adventureMap,
+}) => {
+  await adventureMap.openSave("celadopole");
+  await adventureMap.openPlaceMenu();
+  await adventureMap.placeEntry("Manoir Céladon").click();
+
+  await expect(adventureMap.dialogue).toContainText("une Poké Ball attend sur une table");
+  await adventureMap.advanceUntil("Évoli rejoint ton équipe");
+  await adventureMap.closeDialogue();
+
+  await adventureMap.openPlaceMenu();
+  await expect(adventureMap.placeEntry("Boutique")).toBeVisible();
+  await expect(adventureMap.placeEntry("Manoir Céladon")).toHaveCount(0);
+});

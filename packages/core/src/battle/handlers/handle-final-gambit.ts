@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
@@ -43,7 +44,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     ];
   }
 
-  const damage = finalGambitDamage(caster, effectiveness);
+  const damage = trainerDamage(target, finalGambitDamage(caster, effectiveness));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
     return cloneEvents;

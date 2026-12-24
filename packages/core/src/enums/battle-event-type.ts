@@ -211,6 +211,12 @@ export const BattleEventType = {
   MoveBounced: "move_bounced",
   /** Saisie (snatch): a support move is stolen. */
   MoveSnatched: "move_snatched",
+  /** Aventure (plan 255): a trainer used an item from the bag on an ally. */
+  AdventureItemUsed: "adventure_item_used",
+  /** Aventure (plan 255): a trainer threw a ball at a wild Pokémon (`captured` tells the outcome). */
+  BallThrown: "ball_thrown",
+  /** Aventure (plan 255): a knocked-out trainer is back on the grid (decision-1214). */
+  TrainerReturned: "trainer_returned",
 } as const;
 
 export type BattleEventType = (typeof BattleEventType)[keyof typeof BattleEventType];

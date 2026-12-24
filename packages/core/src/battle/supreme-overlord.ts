@@ -24,6 +24,7 @@ export function supremeOverlordMultiplier(
     if (
       pokemon.id !== attacker.id &&
       pokemon.playerId === attacker.playerId &&
+      pokemon.isTrainer !== true &&
       pokemon.currentHp <= 0
     ) {
       fallen += 1;

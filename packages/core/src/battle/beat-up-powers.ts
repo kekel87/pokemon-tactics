@@ -10,7 +10,7 @@ import { isMajorStatus } from "./stat-modifier";
 export function beatUpPowers(state: BattleState, attacker: PokemonInstance): number[] {
   const powers: number[] = [];
   for (const mon of state.pokemon.values()) {
-    if (mon.playerId !== attacker.playerId) {
+    if (mon.playerId !== attacker.playerId || mon.isTrainer === true) {
       continue;
     }
     const isSelf = mon.id === attacker.id;

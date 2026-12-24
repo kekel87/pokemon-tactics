@@ -1,15 +1,64 @@
 import { CT_START, CT_THRESHOLD } from "./ct-costs";
 
+/** Un dresseur de l'Aventure hors jauge : il attend que chacun de ses Pokémon ait joué. */
+interface TrainerCadence {
+  readonly team: Set<string>;
+  waiting: Set<string>;
+  active: boolean;
+}
+
 export class ChargeTimeTurnSystem {
   private readonly ctMap: Map<string, number>;
   private readonly getCtGain: (pokemonId: string) => number;
+  private readonly trainers = new Map<string, TrainerCadence>();
 
   constructor(pokemonIds: string[], getCtGain: (pokemonId: string) => number) {
     this.ctMap = new Map(pokemonIds.map((id) => [id, CT_START]));
     this.getCtGain = getCtGain;
   }
 
+  /**
+   * Sort un dresseur de la jauge (plan 255) : il joue une fois par tour complet, juste après que
+   * chacun de ses Pokémon encore debout a joué depuis son dernier tour.
+   */
+  registerTrainer(trainerId: string, teammateIds: readonly string[]): void {
+    this.ctMap.delete(trainerId);
+    const team = new Set(teammateIds);
+    this.trainers.set(trainerId, { team, waiting: this.liveMembers(team), active: true });
+  }
+
+  /** Une copie indépendante, pour prédire la frise sans toucher au vrai ordre. */
+  clone(): ChargeTimeTurnSystem {
+    const copy = new ChargeTimeTurnSystem([], this.getCtGain);
+    for (const [id, ct] of this.ctMap) {
+      copy.ctMap.set(id, ct);
+    }
+    for (const [id, cadence] of this.trainers) {
+      copy.trainers.set(id, {
+        team: new Set(cadence.team),
+        waiting: new Set(cadence.waiting),
+        active: cadence.active,
+      });
+    }
+    return copy;
+  }
+
+  /** Reste-t-il quelqu'un à faire jouer ? */
+  hasActors(): boolean {
+    return this.ctMap.size > 0 || [...this.trainers.values()].some((cadence) => cadence.active);
+  }
+
+  /** La jauge d'un acteur ; un dresseur, hors jauge, est toujours au seuil quand il joue. */
+  ctOf(pokemonId: string): number {
+    return this.ctMap.get(pokemonId) ?? CT_THRESHOLD;
+  }
+
   getNextActorId(): string {
+    for (const [trainerId, cadence] of this.trainers) {
+      if (cadence.active && cadence.waiting.size === 0) {
+        return trainerId;
+      }
+    }
     const MAX_TICKS = 10_000;
     let ticks = 0;
 
@@ -26,6 +75,14 @@ export class ChargeTimeTurnSystem {
   }
 
   onActionComplete(pokemonId: string, actionCost: number): void {
+    const trainer = this.trainers.get(pokemonId);
+    if (trainer !== undefined) {
+      trainer.waiting = this.liveMembers(trainer.team);
+      return;
+    }
+    for (const cadence of this.trainers.values()) {
+      cadence.waiting.delete(pokemonId);
+    }
     const current = this.ctMap.get(pokemonId);
     if (current !== undefined) {
       this.ctMap.set(pokemonId, current - actionCost);
@@ -34,6 +91,13 @@ export class ChargeTimeTurnSystem {
 
   onPokemonKO(pokemonId: string): void {
     this.ctMap.delete(pokemonId);
+    const trainer = this.trainers.get(pokemonId);
+    if (trainer !== undefined) {
+      trainer.active = false;
+    }
+    for (const cadence of this.trainers.values()) {
+      cadence.waiting.delete(pokemonId);
+    }
   }
 
   /**
@@ -41,8 +105,20 @@ export class ChargeTimeTurnSystem {
    * the start value so it takes its natural place in the cadence again. No-op if already scheduled.
    */
   onPokemonRevived(pokemonId: string): void {
+    const trainer = this.trainers.get(pokemonId);
+    if (trainer !== undefined) {
+      trainer.active = true;
+      trainer.waiting = this.liveMembers(trainer.team);
+      return;
+    }
     if (!this.ctMap.has(pokemonId)) {
       this.ctMap.set(pokemonId, CT_START);
+    }
+    // Son dresseur l'attend de nouveau avant de rejouer.
+    for (const cadence of this.trainers.values()) {
+      if (cadence.team.has(pokemonId)) {
+        cadence.waiting.add(pokemonId);
+      }
     }
   }
 
@@ -51,6 +127,10 @@ export class ChargeTimeTurnSystem {
    * while everyone else resets to the start value, so the natural cadence resumes afterwards.
    */
   forceActor(pokemonId: string): void {
+    const trainer = this.trainers.get(pokemonId);
+    if (trainer !== undefined) {
+      trainer.waiting = new Set();
+    }
     for (const id of this.ctMap.keys()) {
       this.ctMap.set(id, id === pokemonId ? CT_THRESHOLD : CT_START);
     }
@@ -100,6 +180,10 @@ export class ChargeTimeTurnSystem {
 
   getCtSnapshot(): Record<string, number> {
     return Object.fromEntries(this.ctMap);
+  }
+
+  private liveMembers(team: ReadonlySet<string>): Set<string> {
+    return new Set([...team].filter((id) => this.ctMap.has(id)));
   }
 
   private tick(): void {

@@ -1,4 +1,4 @@
-import { CT_TEMPO_MAX } from "@pokemon-tactic/core";
+import { AdventureItemEffectKind, AdventureItemId, CT_TEMPO_MAX } from "@pokemon-tactic/core";
 import { getMoveName, getPokemonName, getTypeName } from "@pokemon-tactic/data";
 import { EliminatedChoice } from "@pokemon-tactic/render-ports";
 import type {
@@ -7,9 +7,15 @@ import type {
   AttackSubmenuView,
   BattleChrome,
   BattleInstruction,
+  BattleOutcomeMember,
+  BattleOutcomeRewards,
+  BattleOutcomeSide,
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
+  ItemSubmenuEntryView,
+  ItemSubmenuView,
+  SelectedItemView,
   SelectedMoveView,
   TailwindView,
   TileInfoData,
@@ -43,6 +49,9 @@ const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
   selectRetreat: "attack.selectRetreat",
   selectMoveDestination: "move.selectDestination",
   selectDirection: "move.selectDirection",
+  selectItemTarget: "item.selectTarget",
+  selectBallTarget: "ball.selectTarget",
+  ballNotNow: "ball.notNow",
 };
 
 /** "player-2" → "battle.player2" label key. */
@@ -85,6 +94,58 @@ export function formatBattleDuration(
   });
 }
 
+/** Le buste d'un dresseur de l'Aventure, son nom en texte alternatif. */
+function trainerBust(
+  trainer: { readonly definitionId: string; readonly name: string },
+  config: UiDomConfig,
+): HTMLElement {
+  const bust = el("img", "bc-victory-bust");
+  bust.src = config.getPortraitUrl(trainer.definitionId);
+  bust.alt = trainer.name;
+  bust.decoding = "async";
+  return bust;
+}
+
+/**
+ * Aventure (plan 255) : les deux camps face à face, le joueur à gauche. Chaque camp porte le buste
+ * et le nom de son dresseur (« Pokémon sauvages » sans dresseur) au-dessus de son équipe ; le camp
+ * vainqueur est mis en avant, l'autre estompé.
+ */
+function buildVersus(
+  sides: readonly BattleOutcomeSide[],
+  winnerId: string | null,
+  perspectivePlayerId: string | undefined,
+  config: UiDomConfig,
+  rosterOf: (members: readonly BattleOutcomeMember[]) => HTMLElement,
+): HTMLElement {
+  const ordered = [...sides].sort(
+    (a, b) =>
+      Number(b.playerId === perspectivePlayerId) - Number(a.playerId === perspectivePlayerId),
+  );
+  const versus = el("div", "bc-versus", "victory-versus");
+  ordered.forEach((side, index) => {
+    if (index > 0) {
+      const separator = el("span", "bc-versus-vs");
+      separator.textContent = config.translate("battle.versus");
+      versus.append(separator);
+    }
+    const column = el("div", "bc-versus-side", "victory-side");
+    if (winnerId !== null) {
+      column.dataset.outcome = side.playerId === winnerId ? "won" : "lost";
+    }
+    const name = el("span", "bc-versus-name");
+    if (side.trainer === undefined) {
+      name.textContent = config.translate("battle.wildSide");
+    } else {
+      column.append(trainerBust(side.trainer, config));
+      name.textContent = side.trainer.name;
+    }
+    column.append(name, rosterOf(side.members));
+    versus.append(column);
+  });
+  return versus;
+}
+
 /**
  * Le récapitulatif sous le verdict (plan 197) : la rangée de portraits du camp vainqueur, K.O.
  * grisés, puis les tours et la durée.
@@ -96,13 +157,15 @@ export function formatBattleDuration(
 function buildVictorySummary(
   summary: BattleOutcomeSummary,
   config: UiDomConfig,
+  perspectivePlayerId: string | undefined,
+  winnerId: string | null,
 ): readonly HTMLElement[] {
   const parts: HTMLElement[] = [];
   const language = config.getLanguage();
 
-  if (summary.winnerTeam.length > 0) {
+  const rosterOf = (members: readonly BattleOutcomeMember[]): HTMLElement => {
     const roster = el("div", "bc-victory-roster", "victory-roster");
-    for (const member of summary.winnerTeam) {
+    for (const member of members) {
       const portrait = el("img", "bc-victory-portrait");
       portrait.src = config.getPortraitUrl(member.definitionId);
       // Le nom porte l'information pour un lecteur d'écran : la rangée n'est pas décorative, elle
@@ -115,7 +178,13 @@ function buildVictorySummary(
       }
       roster.appendChild(portrait);
     }
-    parts.push(roster);
+    return roster;
+  };
+
+  if (summary.sides !== undefined) {
+    parts.push(buildVersus(summary.sides, winnerId, perspectivePlayerId, config, rosterOf));
+  } else if (summary.winnerTeam.length > 0) {
+    parts.push(rosterOf(summary.winnerTeam));
   }
 
   const stats = el("p", "bc-victory-stats", "victory-stats");
@@ -133,8 +202,77 @@ function buildVictorySummary(
       ? turnsText
       : `${turnsText} · ${formatBattleDuration(summary.durationMs, config)}`;
   parts.push(stats);
+  if (summary.rewards !== undefined) {
+    parts.push(buildRewards(summary.rewards, config));
+  }
 
   return parts;
+}
+
+/**
+ * Les gains d'un combat de l'Aventure (plan 258) : l'XP, l'argent, puis une ligne par Pokémon avec sa
+ * barre d'XP qui se remplit, ses niveaux pris et ses nouvelles capacités.
+ */
+function buildRewards(rewards: BattleOutcomeRewards, config: UiDomConfig): HTMLElement {
+  const language = config.getLanguage();
+  const section = el("section", "bc-rewards", "victory-rewards");
+  const title = el("h3", "bc-rewards-title");
+  title.textContent = config.translate("battle.rewardExperience", { amount: rewards.experience });
+  section.append(title);
+  if (rewards.money > 0) {
+    const money = el("p", "bc-rewards-note");
+    money.textContent = config.translate("battle.rewardMoney", { amount: rewards.money });
+    section.append(money);
+  }
+  const list = el("ul", "bc-rewards-list");
+  for (const growth of rewards.pokemon) {
+    const row = el("li", "bc-rewards-row", "victory-reward");
+    const portrait = el("img", "bc-victory-portrait");
+    portrait.src = config.getPortraitUrl(growth.definitionId);
+    portrait.alt = "";
+    portrait.decoding = "async";
+    const body = el("div", "bc-rewards-body");
+    const head = el("p", "bc-rewards-head");
+    const name = el("span");
+    name.textContent = getPokemonName(growth.definitionId, language);
+    const level = el("span", "bc-rewards-level");
+    const leveled = growth.levelAfter > growth.levelBefore;
+    level.textContent = leveled
+      ? config.translate("battle.rewardLevelUp", {
+          from: growth.levelBefore,
+          to: growth.levelAfter,
+        })
+      : config.translate("battle.rewardLevel", { level: growth.levelAfter });
+    if (leveled) {
+      level.dataset.leveled = "true";
+    }
+    head.append(name, level);
+    const bar = el("div", "bc-rewards-bar");
+    const fill = el("div", "bc-rewards-fill");
+    // Seule valeur calculée à l'exécution : la part de la barre, animée de l'avant à l'après.
+    fill.style.setProperty("--progress", String(leveled ? 0 : growth.progressBefore));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        fill.style.setProperty("--progress", String(growth.progressAfter)),
+      ),
+    );
+    bar.append(fill);
+    body.append(head, bar);
+    for (const move of growth.learnedMoves) {
+      const note = el("p", "bc-rewards-note");
+      note.textContent = config.translate("battle.rewardLearned", { move });
+      body.append(note);
+    }
+    for (const move of growth.wantsToLearn) {
+      const note = el("p", "bc-rewards-note");
+      note.textContent = config.translate("battle.rewardWantsToLearn", { move });
+      body.append(note);
+    }
+    row.append(portrait, body);
+    list.append(row);
+  }
+  section.append(list);
+  return section;
 }
 
 export interface BattleChromeOptions {
@@ -157,6 +295,11 @@ export interface BattleChromeOptions {
    * remonter un écran.
    */
   canReplay?: boolean;
+  /**
+   * Le camp du joueur quand il n'y en a qu'un (Aventure) : le titre dit alors « Victoire ! » ou
+   * « Défaite… » au lieu de nommer un joueur, et son camp s'affiche à gauche du face-à-face.
+   */
+  perspectivePlayerId?: string;
   /**
    * Copie le code du replay du combat qui vient de finir (plan 242) ; vrai si c'est fait. Absent = pas
    * de bouton. Le presse-papiers pouvant être refusé (iframe), `onDownloadReplay` en est le repli.
@@ -527,15 +670,121 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     // atteint sans viser — et le joueur annulait son déplacement sans le vouloir. La première
     // entrée reste « Déplacement », grisée quand on a déjà bougé, pour que l'ordre du menu ne
     // change pas d'un tour à l'autre.
+    // Le dresseur de l'Aventure (plan 255) n'attaque pas : « Objet » et « Poké Ball » prennent la
+    // place d'« Attaque » et de l'« Objet » grisé, au même rang, pour que l'ordre du menu ne bouge pas.
+    const trainer = view.trainer;
+    const actions =
+      trainer === undefined
+        ? [
+            button(config.translate("action.attack"), view.onAttack, !view.canAct),
+            button(config.translate("action.item"), () => undefined, true),
+          ]
+        : [
+            testable(
+              button(config.translate("action.item"), trainer.onItem, !trainer.canUseItem),
+              "action-item",
+            ),
+            testable(
+              button(config.translate("action.ball"), trainer.onBall, !trainer.canThrowBall),
+              "action-ball",
+            ),
+          ];
     menu.replaceChildren(
       button(config.translate("action.move"), view.onMove, !view.canMove),
-      button(config.translate("action.attack"), view.onAttack, !view.canAct),
-      button(config.translate("action.item"), () => undefined, true),
+      ...actions,
       button(config.translate("action.wait"), view.onWait),
       button(config.translate("action.status"), () => undefined, true),
       ...(view.canUndoMove ? [button(config.translate("action.undoMove"), view.onUndoMove)] : []),
     );
     restoreMenuFocus(focusIndex);
+  }
+
+  function testable<T extends HTMLElement>(node: T, testId: string): T {
+    node.dataset.testid = testId;
+    return node;
+  }
+
+  /** Icône d'un objet du sac, ou rien tant que la planche n'est pas chargée. */
+  function itemIcon(itemId: string): HTMLImageElement | null {
+    const url = config.getAdventureItemIconUrl?.(itemId) ?? null;
+    if (url === null) {
+      return null;
+    }
+    const icon = el("img", "bc-item-icon", "item-icon");
+    icon.alt = "";
+    icon.decoding = "async";
+    icon.src = url;
+    return icon;
+  }
+
+  function itemEffectText(entry: ItemSubmenuEntryView): string {
+    const effect = entry.effect;
+    switch (effect.kind) {
+      case AdventureItemEffectKind.Heal:
+        return config.translate("item.effect.heal", { hp: effect.hp });
+      case AdventureItemEffectKind.Cure:
+        return config.translate(`item.effect.cure.${effect.cures}`);
+      case AdventureItemEffectKind.Ball:
+        return entry.itemId === AdventureItemId.MasterBall
+          ? config.translate("item.effect.sureCatch")
+          : config.translate("item.effect.ball", {
+              bonus: effect.ballBonus.toLocaleString(config.getLanguage()),
+            });
+      case AdventureItemEffectKind.Evolve:
+        return "";
+    }
+  }
+
+  /** Une ligne du sac : icône, nom, quantité ; grisée sans action possible (modèle : `moveRow`). */
+  function itemRow(entry: ItemSubmenuEntryView, onSelect: () => void): HTMLButtonElement {
+    const row = el("button", "bc-move-item", "item-row");
+    row.type = "button";
+    row.dataset.enabled = String(entry.usable);
+    row.dataset.item = entry.itemId;
+    if (!entry.usable) {
+      row.setAttribute("aria-disabled", "true");
+    }
+    const label = el("span", "bc-item-label");
+    const name = el("span", "bc-move-name", "item-name");
+    name.textContent = config.translate(`adventureItem.${entry.itemId}`);
+    // Sous le nom : ce qu'il fait.
+    const hint = el("small", "bc-item-hint", "item-hint");
+    hint.textContent = itemEffectText(entry);
+    label.append(name, hint);
+    const count = el("span", "bc-item-count", "item-count");
+    count.textContent = `×${entry.count}`;
+    const icon = itemIcon(entry.itemId);
+    row.append(...(icon ? [icon] : []), label, count);
+    if (entry.usable) {
+      row.addEventListener("click", onSelect);
+    }
+    return row;
+  }
+
+  function renderItemSubmenu(view: ItemSubmenuView, focusIndex = 0): void {
+    tooltip.hide();
+    instructionRow.hidden = true;
+    const list = el("div", "bc-move-list");
+    for (const entry of view.items) {
+      list.append(itemRow(entry, () => view.onSelect(entry.itemId)));
+    }
+    if (view.items.length === 0) {
+      const empty = el("p", "bc-item-empty", "item-empty");
+      empty.textContent = config.translate("item.bagEmpty");
+      list.append(empty);
+    }
+    menu.replaceChildren(list, cancelButton(view.onCancel));
+    restoreMenuFocus(focusIndex);
+  }
+
+  function renderSelectedItem(item: SelectedItemView): void {
+    tooltip.hide();
+    const header = el("div", "bc-selected-move");
+    const name = el("span", "bc-move-name");
+    name.textContent = config.translate(`adventureItem.${item.itemId}`);
+    const icon = itemIcon(item.itemId);
+    header.append(...(icon ? [icon] : []), name);
+    menu.replaceChildren(header, cancelButton(item.onCancel));
   }
 
   function renderAttackSubmenu(view: AttackSubmenuView, focusIndex = 0): void {
@@ -617,6 +866,17 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     showSelectedMove: (move: SelectedMoveView, key: BattleInstruction) => {
       replayMenu = () => renderSelectedMove(move);
       renderSelectedMove(move);
+      showInstruction(key);
+    },
+
+    showItemSubmenu: (view: ItemSubmenuView) => {
+      replayMenu = (focusIndex) => renderItemSubmenu(view, focusIndex);
+      renderItemSubmenu(view);
+    },
+
+    showSelectedItem: (item: SelectedItemView, key: BattleInstruction) => {
+      replayMenu = () => renderSelectedItem(item);
+      renderSelectedItem(item);
       showInstruction(key);
     },
 
@@ -811,12 +1071,17 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
        * divergence d'état l'ARRÊTE sans résultat. Annoncer « Match nul » à deux joueurs dont les
        * parties ont cessé de décrire le même combat serait un verdict inventé.
        */
+      const perspective = options.perspectivePlayerId;
       heading.textContent =
-        winnerId === null
-          ? config.translate(
-              summary.kind === BattleOutcomeKind.Interrupted ? "battle.interrupted" : "battle.draw",
-            )
-          : config.translate("battle.wins", { player: playerLabel(winnerId, config) });
+        perspective !== undefined && winnerId !== null
+          ? config.translate(winnerId === perspective ? "battle.victory" : "battle.defeat")
+          : winnerId === null
+            ? config.translate(
+                summary.kind === BattleOutcomeKind.Interrupted
+                  ? "battle.interrupted"
+                  : "battle.draw",
+              )
+            : config.translate("battle.wins", { player: playerLabel(winnerId, config) });
       /* Le détail n'existe que sans vainqueur ; sur une victoire il ferait doublon avec le titre. */
       const message = winnerId === null ? el("p", "bc-victory-message") : null;
       if (message) {
@@ -833,7 +1098,9 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
               dialog.close();
               onReplay();
             });
-      const exit = button(config.translate("battle.backToMenu"), () => {
+      // En Aventure, la sortie ramène sur la carte, pas au menu.
+      const exitLabel = summary.sides === undefined ? "battle.backToMenu" : "battle.continue";
+      const exit = button(config.translate(exitLabel), () => {
         dialog.close();
         onExit();
       });
@@ -878,7 +1145,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       dialog.append(
         heading,
         ...(message ? [message] : []),
-        ...buildVictorySummary(summary, config),
+        ...buildVictorySummary(summary, config, perspective, winnerId),
         actions,
         ...replayShare,
       );

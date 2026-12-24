@@ -1,11 +1,37 @@
 export { abilityHandlers } from "./abilities/ability-definitions";
+export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
+export type { WildEncounterSlot } from "./adventure/kanto-encounters";
+export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
+export type { LevelEvolution } from "./adventure/kanto-evolutions";
+export {
+  ITEM_EVOLUTIONS,
+  type ItemEvolution,
+  itemEvolutionOf,
+  LEVEL_EVOLUTIONS,
+} from "./adventure/kanto-evolutions";
+export type {
+  AdventureTrainer,
+  AdventureTrainerKind,
+  AdventureTrainerMember,
+} from "./adventure/kanto-trainers";
+export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export {
+  allTrainerDefinitions,
+  personIdOf,
+  TRAINER_CHARACTERS,
+  TRAINER_DEFINITION_PREFIX,
+  type TrainerCharacter,
+  trainerCharacterFor,
+  trainerDefinition,
+} from "./adventure/trainer-characters";
 export {
   getLocationName,
   getMoveName,
   getPokemonName,
   getPokemonNameParts,
   getTypeName,
+  getUnitName,
   localizedText,
 } from "./i18n/index";
 export { itemHandlers } from "./items/item-definitions";

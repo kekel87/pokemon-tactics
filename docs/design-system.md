@@ -543,10 +543,10 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
 - **Zooms** : ×0,5, ×1, ×2, ×3, ×4 (`WORLD_MAP_ZOOMS`), départ ×1 (la même part de Kanto que l'ancien ×2),
   `imageSmoothingEnabled = false`. Le plus petit cran permis dépend de l'écran : la caméra ne montre jamais le bord
   du cadre (1300 × 960 pixels de zone P10, Kanto au centre, mer et terre autour).
-- **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur
-  et Magicarpe, arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
+- **Ordre de dessin** (`DEPTH_WORLD_MAP_*`) : eau, vaguelettes et reflets, terre, écume, tracés, ronds, Taupiqueur,
+  Magicarpe et Ronflex endormi (sur son étape, décalé de `WORLD_MAP_SNORLAX_SHIFT` 16 px vers le passage qu'il ferme), arbres, décor posé (l'Océane, le panache du volcan de Cramois'Île), icônes des villes et des lieux (par-dessus tracés, ronds et arbres), repères, ombres au sol,
   brume des coutures, teinte du jour, lumières des villes, Red (au-dessus de tout le décor, teinté comme la carte),
-  nuages, vols, étiquettes.
+  nuages, vols, étiquettes, bulles « ! » (quête et Red repéré : au-dessus des noms, jamais teintées par la nuit).
 - **Tracés** : uniquement des segments horizontaux ou verticaux ; les coudes sont fixés à la source
   (`ELBOWS` de `scripts/build-world-map.ts`), le test de `kanto-world-map.test.ts` refuse tout segment oblique.
 - **Villes et lieux** : icônes `town-<id>` et `place-<style>` toujours visibles, à double résolution
@@ -589,6 +589,33 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   (20 à 36 pixels de sprite), et fenêtres allumées : le masque `town-<id>-lights` posé sur l'icône à 0,95
   d'opacité en pleine nuit (`WORLD_MAP_CITY_WINDOW_ALPHA`), chaque bâtiment scintillant à son rythme jusqu'à
   -18 % (`WORLD_MAP_CITY_WINDOW_FLICKER`).
+
+
+## Mode Aventure (plans 258 et 259)
+
+Tokens dans `packages/app/src/styles/tokens.css`, styles dans `styles/adventure.css`.
+
+- **Palette** : `--blue-400` `#48a8f0` et `--gray-1000` `#000000` complètent les rampes.
+- **Surfaces** : ombre des panneaux, du dialogue et des cartes `--shadow-adventure-panel`
+  (`0 6px 24px`, noir à 45 %) ; fond d'une carte de l'Équipe `--color-adventure-card` (noir à 18 %) ;
+  rail des jauges PV et XP `--color-adventure-meter-track` (noir à 35 %) ; badge obtenu
+  `--color-adventure-badge-owned` (blanc à 6 %) ; voile de la carte pendant un dialogue
+  `--color-dialogue-dim` (noir à 40 %).
+- **Entrée en combat** : flash des sauvages `--color-encounter-flash` (`--gray-100`), volet noir
+  `--color-encounter-wipe` (`--gray-1000`).
+- **XP** : barre `--color-xp-fill` (`--blue-400`), remplie en `--duration-xp-fill` (0,9 s) au panneau de fin ; la
+  même couleur sert à la barre d'XP des cartes de l'Équipe.
+- **PV de l'Équipe** : jauge `adv-hp`, couleur par `data-level` : `--color-hp-high` (`--green-600`),
+  `--color-hp-mid` (`--yellow-400`), `--color-hp-low` (`--red-400`), aux mêmes seuils que les barres de combat.
+- **Évolution** : voile `--color-evolution-backdrop` `rgb(8 12 32 / 92%)` (z-index 18, au-dessus de la carte et des
+  panneaux), halo `--color-evolution-glow` (`--blue-400`). Le sprite est agrandi ×4, sa silhouette blanche bat de
+  420 ms à 50 ms (facteur 0,82 par battement), puis un flash révèle la nouvelle forme.
+- **Ball lancée** (`render-babylon/src/babylon-constants.ts`, `BABYLON_BALL_*`, en unités du monde, une case = 1) :
+  taille 0,28 ; part au moment fort du geste de lancer du dresseur, à 0,55 au-dessus de sa case ; posée à 0,15 ; sommet de l'arc 1,1 au-dessus de
+  la plus haute extrémité ; vol 520 ms en 2 tours sur elle-même ; ouverture 300 ms (rebond 0,18, halo blanc
+  `#ffffff` de taille 1,1 en 320 ms qui avale le sauvage) ; chaque secousse 320 ms,
+  bascule de 0,45 rad sur sa base (le bas reste au sol) ; capture 600 ms (la ball s'assombrit de 45 %, trois étoiles `#ffe14d` montent de 0,5) ;
+  échec : la ball éclate dans un halo de taille 1,6. Chaque ball a son icône (`adventure-items.png`).
 
 ---
 

@@ -1,3 +1,4 @@
+import { trainerDamage } from "../adventure/battle/adventure-battle-state";
 import { holdsAbilityShield } from "../battle/ability-shield";
 import { findAurasByCaster, isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
@@ -264,6 +265,9 @@ export function scoreAction(
         state,
       );
     case ActionKind.Move:
+      if (currentPokemon.isTrainer === true) {
+        return scoreTrainerMove(action, currentPokemon, enemies, allies);
+      }
       return scoreMove(
         action,
         currentPokemon,
@@ -277,7 +281,56 @@ export function scoreAction(
       return scoreEndTurn(action, currentPokemon, enemies);
     case ActionKind.UndoMove:
       return 0;
+    case ActionKind.UseItem:
+      return scoreTrainerItem(action, currentPokemon, state);
+    case ActionKind.ThrowBall:
+      return 0;
   }
+}
+
+/**
+ * Dresseur adverse (Aventure, plan 255) : soigne un allié sous 35 % de ses PV, une fois par
+ * Pokémon et par combat (relecture game-designer du plan 255).
+ */
+function scoreTrainerItem(
+  action: Extract<Action, { kind: typeof ActionKind.UseItem }>,
+  trainer: PokemonInstance,
+  state: BattleState,
+): number {
+  const { x, y } = action.targetPosition;
+  const target = [...state.pokemon.values()].find(
+    (pokemon) => pokemon.currentHp > 0 && pokemon.position.x === x && pokemon.position.y === y,
+  );
+  if (
+    target === undefined ||
+    target.playerId !== trainer.playerId ||
+    target.isTrainer === true ||
+    state.adventure?.healedIds.includes(target.id) === true
+  ) {
+    return -1;
+  }
+  const ratio = target.currentHp / target.maxHp;
+  return ratio < 0.35 ? 60 * (1 - ratio) : -1;
+}
+
+/** Le dresseur reste derrière les siens : près de ses alliés, loin des adversaires. */
+function scoreTrainerMove(
+  action: Extract<Action, { kind: typeof ActionKind.Move }>,
+  trainer: PokemonInstance,
+  enemies: PokemonInstance[],
+  allies: PokemonInstance[],
+): number {
+  const destination = action.path.at(-1);
+  if (destination === undefined) {
+    return 0;
+  }
+  const nearest = (list: PokemonInstance[], from: { x: number; y: number }) =>
+    list.length === 0
+      ? 0
+      : Math.min(...list.map((other) => manhattanDistance(other.position, from)));
+  const allyGain = nearest(allies, trainer.position) - nearest(allies, destination);
+  const enemyGain = nearest(enemies, destination) - nearest(enemies, trainer.position);
+  return Math.min(allyGain, 3) + enemyGain * 1.5;
 }
 
 function scoreUseMove(
@@ -1547,7 +1600,12 @@ function scoreOhko(
     const hpFraction = target.currentHp / target.maxHp;
     const denialMultiplier = target.id === threat?.id ? (threatCanKoUs ? 2 : 1.5) : 1;
     const hitChance = engine.hitChance(currentPokemon, move.id, target);
-    score += hitChance * weights.killPotential * (0.5 + hpFraction) * denialMultiplier;
+    score +=
+      hitChance *
+      weights.killPotential *
+      (0.5 + hpFraction) *
+      denialMultiplier *
+      targetShare(target);
   }
 
   const alliesHit = allies.filter((ally) => isOnTiles(ally.position, affectedTiles));
@@ -2628,7 +2686,7 @@ function canSecureKoNow(
       }
       const estimate = capabilities.readsDamage
         ? estimateKnownDamage(engine, caster.id, moveId, enemy, capabilities)
-        : readNaiveDamage(candidate, caster.level);
+        : readNaiveDamage(candidate, caster.level, enemy);
       if (estimate && estimate.min >= enemy.currentHp) {
         return true;
       }
@@ -2818,6 +2876,10 @@ function enemyDebuffHeadroom(targets: readonly PokemonInstance[], move: MoveDefi
   let total = 0;
   for (const drop of drops) {
     for (const target of targets) {
+      // Un dresseur ne subit aucun changement de stat (plan 255) : rien à gagner sur lui.
+      if (target.isTrainer === true) {
+        continue;
+      }
       const current = target.statStages[drop.stat];
       total += (current - clampStages(current, drop.stages)) / -drop.stages;
     }
@@ -3674,7 +3736,10 @@ function scoreFinalGambit(
   const isOnClone = shouldSubstituteBlock(caster, target, move);
   const predicted = isOnClone
     ? Math.min(dealt, target.substituteHp ?? 0)
-    : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? dealt);
+    : trainerDamage(
+        target,
+        engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? dealt,
+      );
   const isFatal =
     !isOnClone && predicted >= target.currentHp && !survivesLethalHit(target, capabilities, move);
   const end = endByFainting(caster, isFatal ? 1 : 0, engine);
@@ -3705,7 +3770,12 @@ function scoreReviveOrHeal(
   weights: AiProfile["scoringWeights"],
 ): number {
   const occupant = occupantAt(state, action.targetPosition);
-  if (!occupant || occupant.playerId !== caster.playerId || occupant.id === caster.id) {
+  if (
+    !occupant ||
+    occupant.playerId !== caster.playerId ||
+    occupant.id === caster.id ||
+    occupant.isTrainer === true
+  ) {
     return -weights.killPotential;
   }
   const cost = move.selfKo === true ? sacrificeCost(caster, enemies, engine, weights) : 0;
@@ -4378,7 +4448,7 @@ function scoreDamagingMove(
     }
     const estimate = capabilities.readsDamage
       ? estimateKnownDamage(engine, currentPokemon.id, move.id, target, capabilities, aim)
-      : readNaiveDamage(move, currentPokemon.level);
+      : readNaiveDamage(move, currentPokemon.level, target);
     if (!estimate) {
       continue;
     }
@@ -4454,7 +4524,7 @@ function scoreDamagingMove(
         capabilities.readsDamage &&
         engine.provokes(currentPokemon, asKnown(target, capabilities), move));
     const hitChance = expectedHitChance(currentPokemon, move.id, target, engine, capabilities);
-    const share = hitChance * campFactorOf(campFactors, target.playerId);
+    const share = hitChance * targetShare(target) * campFactorOf(campFactors, target.playerId);
     totalScore += targetScore * share;
     typeMalus += resistance * share;
     hits.push({ target, estimate, knocksOut, hitChance });
@@ -4467,6 +4537,16 @@ function scoreDamagingMove(
     hurts: hits.some(({ estimate, hitChance }) => estimate.likely > 0 && hitChance > 0),
     servesFoe,
   };
+}
+
+/**
+ * Ce que vaut un coup sur un dresseur face au même coup sur un Pokémon (plan 255) : le sonner le prive
+ * de ses objets quelques tours, sans faire avancer la victoire, qui se joue sur les Pokémon.
+ */
+const TRAINER_TARGET_SHARE = 0.3;
+
+function targetShare(target: PokemonInstance): number {
+  return target.isTrainer === true ? TRAINER_TARGET_SHARE : 1;
 }
 
 /** Jamais deux tours de suite ; `punishable` : ceux que son contact atteint. */
@@ -4731,7 +4811,7 @@ function evaluateAttacksFromPosition(
             undefined,
             fromPosition,
           )
-        : readNaiveDamage(move, pokemon.level);
+        : readNaiveDamage(move, pokemon.level, enemy);
       if (!estimate) {
         continue;
       }
@@ -4780,6 +4860,7 @@ function evaluateAttacksFromPosition(
         }
       }
 
+      attackScore *= targetShare(enemy);
       if (attackScore > bestAttackScore) {
         bestAttackScore = attackScore;
       }

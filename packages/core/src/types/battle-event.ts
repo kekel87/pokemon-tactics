@@ -1,4 +1,5 @@
 import type { AuraKind } from "../enums/aura-kind";
+import type { BallOutcome } from "../enums/ball-outcome";
 import type { BattleEventType } from "../enums/battle-event-type";
 import type { DefensiveKind } from "../enums/defensive-kind";
 import type { Direction } from "../enums/direction";
@@ -140,6 +141,34 @@ export type BattleEvent =
    * ce qui les observe — journal, télémétrie — sache les qualifier au lieu de les prendre pour des
    * dégâts.
    */
+  | {
+      type: typeof BattleEventType.AdventureItemUsed;
+      userId: string;
+      itemId: string;
+      targetPosition: Position;
+      /** Le Pokémon de la case visée ; absent quand l'objet tombe sur une case vide. */
+      targetId?: string;
+      /** 0, sans `curedStatus` : l'objet est perdu sans effet. */
+      hpRestored: number;
+      curedStatus?: string;
+    }
+  | {
+      type: typeof BattleEventType.BallThrown;
+      throwerId: string;
+      itemId: string;
+      targetPosition: Position;
+      /** Le Pokémon de la case visée ; absent quand la ball tombe sur une case vide. */
+      targetId?: string;
+      outcome: BallOutcome;
+      /** Secousses avant l'échappée (0 à 3) ; 3 aussi quand la capture réussit, 0 sans sauvage. */
+      shakes: number;
+    }
+  | {
+      type: typeof BattleEventType.TrainerReturned;
+      pokemonId: string;
+      hp: number;
+      position: Position;
+    }
   | {
       type: typeof BattleEventType.PlayerForfeited;
       playerId: string;

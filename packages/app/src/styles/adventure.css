@@ -1,0 +1,477 @@
+/* Mode Aventure (plan 255) : boîte de dialogue, panneaux d'équipe, de sac et de boutique, bilans. */
+
+@layer components {
+  /* Bulle d'aide du combat du labo : au calque d'écran du combat, à l'échelle de l'interface, sans
+     bloquer le plateau. */
+  :where(.ui-screen) > .adv-tutorial-hint {
+    position: absolute;
+    inset-block-start: calc(150px * var(--ui-scale));
+    inset-inline-start: 50%;
+    z-index: 5;
+    max-inline-size: calc(900px * var(--ui-scale));
+    padding: calc(14px * var(--ui-scale)) calc(22px * var(--ui-scale));
+    font-size: calc(26px * var(--ui-scale));
+    line-height: 1.4;
+    color: var(--color-text-primary);
+    text-align: center;
+    pointer-events: none;
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-accent, var(--color-border-surface));
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-adventure-panel);
+    transform: translateX(-50%);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .adv-dialogue {
+    position: absolute;
+    inset-inline: max(var(--spacing-md), 8vw);
+    inset-block-end: var(--spacing-lg);
+    z-index: 20;
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: flex-start;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-adventure-panel);
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Le choix du starter : une fenêtre de cartes au-dessus de la boîte de dialogue. */
+  .adv-choice-window {
+    position: absolute;
+    inset-block-end: calc(var(--spacing-lg) + 180px);
+    inset-inline-start: 50%;
+    z-index: 21;
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-adventure-panel);
+    transform: translateX(-50%);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .adv-choice-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    align-items: center;
+    min-inline-size: 140px;
+    padding: var(--spacing-md);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    background: var(--color-bg-elevated, rgb(0 0 0 / 20%));
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-accent);
+      outline: none;
+    }
+  }
+
+  .adv-choice-card-image {
+    inline-size: 96px;
+    block-size: 96px;
+    image-rendering: pixelated;
+  }
+
+  .adv-choice-card-label {
+    font-size: var(--font-size-md);
+    font-weight: bold;
+  }
+
+  .adv-choice-card-types {
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  /* Téléphone en paysage : la boîte de dialogue prend le bas, la fenêtre se cale en haut, compacte. */
+  @media (height < 500px) {
+    .adv-choice-window {
+      inset-block: var(--spacing-sm) auto;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm);
+    }
+
+    .adv-choice-card {
+      min-inline-size: 110px;
+      padding: var(--spacing-xs);
+    }
+
+    .adv-choice-card-image {
+      inline-size: 48px;
+      block-size: 48px;
+    }
+  }
+
+  .adv-dialogue-portrait {
+    inline-size: 120px;
+    block-size: 120px;
+    image-rendering: pixelated;
+    flex: none;
+    background: var(--color-bg-elevated, rgb(0 0 0 / 20%));
+    border-radius: var(--radius-sm);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .adv-dialogue-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-inline-size: 0;
+  }
+
+  .adv-dialogue-name {
+    font-weight: bold;
+    color: var(--color-accent, var(--color-text-primary));
+  }
+
+  .adv-dialogue-text {
+    margin: 0;
+    min-block-size: 3.2em;
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+    white-space: pre-line;
+  }
+
+  .adv-dialogue-actions {
+    /* La place d'un bouton, réservée pendant le défilement : la boîte ne grandit pas quand « ▶ » arrive. */
+    min-block-size: calc(1lh + 2 * var(--spacing-xs) + 2px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    justify-content: flex-end;
+  }
+
+  .adv-dialogue-choice,
+  .adv-panel button {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font: inherit;
+    color: var(--color-text-primary);
+    background: var(--color-bg-elevated, transparent);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-accent, currentcolor);
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  .adv-dialogue-input {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font: inherit;
+  }
+
+  .adv-hud {
+    position: absolute;
+    inset-block-start: var(--spacing-md);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  .adv-hud button {
+    padding: var(--spacing-xxs) var(--spacing-sm);
+    font: inherit;
+    font-weight: bold;
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  /* Entrée en combat (plan 258) : flash et volet animés par `encounter-intro.ts`. */
+  /* Posée sur la page, au-dessus du voile de chargement du combat qui se monte dessous. */
+  .adv-encounter {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-encounter);
+    pointer-events: auto;
+  }
+
+  /* La copie figée de la carte garde la classe de l'écran (et son z-index) : elle repasse au fond
+     de la couche, sous le flash et le volet. */
+  .adv-encounter .adv-encounter-frozen {
+    z-index: 0;
+  }
+
+  .adv-encounter-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--color-encounter-flash);
+    opacity: 0;
+  }
+
+  .adv-encounter-bar {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 50%;
+    background: var(--color-encounter-wipe);
+    scale: 1 0;
+
+    &[data-side="top"] {
+      inset-block-start: 0;
+      transform-origin: top;
+    }
+
+    &[data-side="bottom"] {
+      inset-block-end: 0;
+      transform-origin: bottom;
+    }
+  }
+
+  /* Au-dessus des panneaux, sous le dialogue qui annonce l'évolution. */
+  .adv-evolution {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    background: var(--color-evolution-backdrop);
+    opacity: 0;
+  }
+
+  .adv-evolution-portrait {
+    image-rendering: pixelated;
+  }
+
+  .adv-evolution[data-phase="glow"] .adv-evolution-portrait {
+    filter: brightness(0) invert(1) drop-shadow(0 0 12px var(--color-evolution-glow));
+  }
+
+  .adv-evolution-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--color-encounter-flash);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .adv-panel {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    inline-size: min(640px, 92vw);
+    max-block-size: 80%;
+    overflow: auto;
+    padding: var(--spacing-md);
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-adventure-panel);
+
+    &[hidden] {
+      display: none;
+    }
+
+    & h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  .adv-row {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+    padding: var(--spacing-xxs) 0;
+    border-block-end: 1px solid var(--color-border-surface);
+
+    & img[data-missing] {
+      visibility: hidden;
+    }
+
+    & img {
+      inline-size: 40px;
+      block-size: 40px;
+      image-rendering: pixelated;
+    }
+
+    & .adv-grow {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-panel h3 {
+    margin: var(--spacing-xs) 0 0;
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+  }
+
+  /* Les puces du panneau, plus petites que celles du combat. */
+  .adv-panel .type-chip {
+    --type-chip-px: 0.65px;
+  }
+
+  .adv-team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--spacing-xs);
+  }
+
+  .adv-card {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: flex-start;
+    padding: var(--spacing-xs);
+    border: 1px solid var(--color-border-surface);
+    border-radius: var(--radius-md);
+    background: var(--color-adventure-card);
+
+    &[data-fainted="true"] {
+      opacity: 0.6;
+    }
+
+    & > img {
+      inline-size: 48px;
+      block-size: 48px;
+      image-rendering: pixelated;
+    }
+
+    & small {
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .adv-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xxs) var(--spacing-xs);
+    align-items: center;
+  }
+
+  .adv-types {
+    display: inline-flex;
+    gap: var(--spacing-xxs);
+  }
+
+  .adv-card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+
+    & button {
+      white-space: nowrap;
+    }
+  }
+
+  .adv-meter {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+  }
+
+  .adv-hp,
+  .adv-xp {
+    flex: 1;
+    block-size: 6px;
+    margin-block: 2px;
+    background: var(--color-adventure-meter-track);
+    border-radius: 3px;
+    overflow: hidden;
+
+    & > span {
+      display: block;
+      block-size: 100%;
+    }
+  }
+
+  .adv-hp {
+    & > span {
+      background: var(--color-hp-high);
+    }
+
+    &[data-level="mid"] > span {
+      background: var(--color-hp-mid);
+    }
+
+    &[data-level="low"] > span {
+      background: var(--color-hp-low);
+    }
+  }
+
+  .adv-xp {
+    block-size: 3px;
+
+    & > span {
+      background: var(--color-xp-fill);
+    }
+  }
+
+  .adv-moves {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xxs);
+    margin-block-start: var(--spacing-xxs);
+  }
+
+  .adv-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .adv-badge {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border: 1px dashed var(--color-border-surface);
+    border-radius: 50%;
+
+    &[data-owned="true"] {
+      border-style: solid;
+      background: var(--color-adventure-badge-owned);
+    }
+
+    & img {
+      inline-size: 28px;
+      block-size: 28px;
+      image-rendering: pixelated;
+    }
+  }
+
+}

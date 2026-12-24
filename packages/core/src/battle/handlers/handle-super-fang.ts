@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
@@ -18,7 +19,7 @@ export function handleSuperFang(context: EffectContext): BattleEvent[] {
   if (!target || target.currentHp <= 0) {
     return [];
   }
-  const damage = Math.max(1, Math.floor(target.currentHp / 2));
+  const damage = trainerDamage(target, Math.max(1, Math.floor(target.currentHp / 2)));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
     return cloneEvents;

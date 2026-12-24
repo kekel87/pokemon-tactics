@@ -1,0 +1,54 @@
+import { experienceForLevel, MAX_LEVEL } from "@pokemon-tactic/core";
+import { adventureSpecies } from "@pokemon-tactic/data";
+import type { BattleOutcomeGrowth, BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
+import { type AdventureBattleOutcome, applyAdventureOutcome } from "./adventure-combat";
+import type { AdventureSave, OwnedPokemon } from "./adventure-save";
+
+/** La part de la barre d'XP remplie dans le niveau actuel, de 0 à 1 ; pleine au niveau maximal. */
+export function experienceProgress(species: string, level: number, experience: number): number {
+  if (level >= MAX_LEVEL) {
+    return 1;
+  }
+  const rate = adventureSpecies(species).growthRate;
+  const floor = experienceForLevel(rate, level);
+  const ceiling = experienceForLevel(rate, level + 1);
+  return Math.min(1, Math.max(0, (experience - floor) / Math.max(1, ceiling - floor)));
+}
+
+/**
+ * Ce que le combat rapporte (plan 258), pour le panneau de fin : le bilan est appliqué à une copie de
+ * la sauvegarde, la vraie ne change qu'au retour sur la carte. Rien à montrer quand rien n'est gagné.
+ */
+export function buildOutcomeRewards(
+  save: AdventureSave,
+  outcome: AdventureBattleOutcome,
+  moveName: (moveId: string) => string,
+): BattleOutcomeRewards | undefined {
+  const after = structuredClone(save);
+  const lines = applyAdventureOutcome(after, outcome);
+  const experience = lines.find((line) => line.kind === "experience")?.amount ?? 0;
+  const money = lines.find((line) => line.kind === "money")?.amount ?? 0;
+  if (experience === 0 && money === 0) {
+    return undefined;
+  }
+  const before = new Map(save.team.map((pokemon) => [pokemon.uid, pokemon]));
+  const pokemon: BattleOutcomeGrowth[] = [];
+  for (const grown of after.team) {
+    const old: OwnedPokemon | undefined = before.get(grown.uid);
+    if (old === undefined || grown.experience === old.experience) {
+      continue;
+    }
+    pokemon.push({
+      definitionId: old.species,
+      levelBefore: old.level,
+      levelAfter: grown.level,
+      progressBefore: experienceProgress(old.species, old.level, old.experience),
+      progressAfter: experienceProgress(grown.species, grown.level, grown.experience),
+      learnedMoves: grown.moveIds.filter((id) => !old.moveIds.includes(id)).map(moveName),
+      wantsToLearn: lines.flatMap((line) =>
+        line.kind === "wantsToLearn" && line.uid === grown.uid ? [moveName(line.moveId)] : [],
+      ),
+    });
+  }
+  return { experience, money, pokemon };
+}

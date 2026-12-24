@@ -16,6 +16,38 @@ import type {
  * renderer so this contract package remains DOM-free.
  */
 
+/**
+ * Une ball lancée (Aventure, plan 258) : elle vole en arc de la main du dresseur au sauvage, puis
+ * reste posée devant lui le temps des secousses.
+ */
+export interface BallThrowPlayback {
+  /** La ball s'est posée à la case visée. */
+  readonly landed: Promise<void>;
+  /** Elle rebondit en s'ouvrant dans un éclair : le sauvage entre dedans. */
+  open(): Promise<void>;
+  /** Une secousse de la ball posée. */
+  shake(): Promise<void>;
+  /** Elle se ferme pour de bon : la capture est faite. */
+  capture(): Promise<void>;
+  /** Elle éclate : le sauvage s'échappe. */
+  breakOut(): Promise<void>;
+  /** La ball disparaît. */
+  dispose(): void;
+}
+
+/** One shake of a settled ball, in ms: the renderer animates it, the orchestrator times the flash on it. */
+export const BALL_SHAKE_MS = 320;
+
+/** A ball throw that plays nothing: a renderer without one, a missing Pokémon. */
+export const SETTLED_BALL_THROW: BallThrowPlayback = {
+  landed: Promise.resolve(),
+  open: () => Promise.resolve(),
+  shake: () => Promise.resolve(),
+  capture: () => Promise.resolve(),
+  breakOut: () => Promise.resolve(),
+  dispose: () => undefined,
+};
+
 /** A picked tile (grid coordinate under the pointer). */
 export interface TilePick {
   readonly x: number;
@@ -161,6 +193,8 @@ export interface CombatPokemonHandle {
   showDamageEstimate(estimate: DamageEstimateView | null): void;
   setLeftIndicators(specs: readonly AuraIndicatorSpec[]): void;
   setKnockedOut(knockedOut: boolean): void;
+  /** Retire le Pokémon de la grille sans le détruire (capture, plan 255). */
+  setRemoved(removed: boolean): void;
   setSemiInvulnerable(state: SemiInvulnerableDisplay): void;
   playOnce(animation: string): void;
   setSubstitute(active: boolean): void;
@@ -292,6 +326,18 @@ export interface CombatScene {
     text: string,
     color: string,
     options?: { delayMs?: number; secondary?: boolean },
+  ): void;
+  /** Une ball (Aventure, plan 258) lancée en arc d'une case à une autre. */
+  throwBall(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    url: string,
+  ): BallThrowPlayback;
+  /** Une icône (objet de l'Aventure, plan 255) qui monte au-dessus d'une case puis s'efface. */
+  spawnFloatingIcon(
+    tile: { x: number; y: number },
+    url: string,
+    options?: { delayMs?: number },
   ): void;
   dispose(): void;
 }

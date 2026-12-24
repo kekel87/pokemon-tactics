@@ -37,6 +37,7 @@
     "pack-sprites": "tsx scripts/pack-sprites.ts",
     "build-world-map": "tsx scripts/build-world-map.ts",
     "pack-world-map": "tsx scripts/pack-world-map.ts",
+    "pack-trainer-portraits": "tsx scripts/pack-trainer-portraits.ts",
     "download-status-icons": "tsx scripts/download-status-icons.ts",
     "replay:generate": "tsx scripts/generate-golden-replay.ts",
     "data:update": "pnpm --filter @pokemon-tactic/data run data:update",
