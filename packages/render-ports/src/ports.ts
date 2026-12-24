@@ -308,6 +308,7 @@ export interface BoardView {
 
 export interface ActionMenuView {
   canMove: boolean;
+  /** The attack list opens: a move can be used, or all are barred and the list says why. */
   canAct: boolean;
   canUndoMove: boolean;
   onMove: () => void;
