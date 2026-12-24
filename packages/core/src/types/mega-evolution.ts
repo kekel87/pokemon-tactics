@@ -1,7 +1,10 @@
 import type { HeldItemId } from "../enums/held-item-id";
 
-/** What the Mega Stone a mon joined the battle with turns it into: one of its `battleForms`. */
+/** What a mon may turn into once in the battle: one of its `battleForms`. */
 export interface MegaEvolution {
   definitionId: string;
-  heldItemId: HeldItemId;
+  /** The Mega Stone it takes. Absent for Rayquaza, who only has to know Draco-Ascension. */
+  heldItemId?: HeldItemId;
+  /** The form it must have reached first, for whoever doesn't join the battle in it (Zygarde Forme Parfaite). */
+  fromDefinitionId?: string;
 }

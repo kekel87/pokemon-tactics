@@ -32,7 +32,7 @@ import type { Position } from "../types/position";
 
 /** Aucun palier ne lit une Méga-Gemme adverse encore cachée : la surprise vaut aussi pour Difficile. */
 function withoutUnseenStone(target: PokemonInstance): PokemonInstance {
-  if (target.megaEvolution === undefined || target.revealedItem === true) {
+  if (target.megaEvolution?.heldItemId === undefined || target.revealedItem === true) {
     return target;
   }
   const { heldItemId: _heldItemId, megaEvolution: _megaEvolution, ...rest } = target;

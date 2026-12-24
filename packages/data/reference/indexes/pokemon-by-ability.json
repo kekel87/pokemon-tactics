@@ -964,7 +964,6 @@
     "houndour",
     "houndoom",
     "heatran",
-    "heatran-mega",
     "litwick",
     "lampent",
     "chandelure",
@@ -1634,7 +1633,6 @@
     "magby",
     "magmortar",
     "heatran",
-    "heatran-mega",
     "litwick",
     "lampent",
     "chandelure",
@@ -2814,10 +2812,7 @@
     "maractus",
     "tatsugiri",
     "tatsugiri-droopy",
-    "tatsugiri-stretchy",
-    "tatsugiri-curly-mega",
-    "tatsugiri-droopy-mega",
-    "tatsugiri-stretchy-mega"
+    "tatsugiri-stretchy"
   ],
   "forecast": [
     "castform",
@@ -2901,6 +2896,11 @@
     "blitzle",
     "zebstrika",
     "emolga"
+  ],
+  "water-compaction": [
+    "heatran-mega",
+    "sandygast",
+    "palossand"
   ],
   "slow-start": [
     "regigigas",
@@ -3174,10 +3174,6 @@
   "emergency-exit": [
     "golisopod"
   ],
-  "water-compaction": [
-    "sandygast",
-    "palossand"
-  ],
   "rks-system": [
     "silvally",
     "silvally-bug",
@@ -3409,7 +3405,9 @@
   "commander": [
     "tatsugiri",
     "tatsugiri-droopy",
-    "tatsugiri-stretchy",
+    "tatsugiri-stretchy"
+  ],
+  "special-order": [
     "tatsugiri-curly-mega",
     "tatsugiri-droopy-mega",
     "tatsugiri-stretchy-mega"

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { BATTLE_FORMS, getSpeciesId, MEGA_STONES } from "@pokemon-tactic/data";
+import { BATTLE_FORMS, getSpeciesId, MEGA_DEFINITIONS } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
@@ -63,7 +63,7 @@ describe("sprites of the roster", () => {
   });
 
   it("every Mega has a portrait, its own or its species', and a sprite that plays what a battle asks", () => {
-    for (const { definitionId } of MEGA_STONES.values()) {
+    for (const { formId: definitionId } of MEGA_DEFINITIONS) {
       const shown = [definitionId, getSpeciesId(definitionId)];
       const drawn = shown.find((id) => Object.hasOwn(spriteManifest.atlas, id));
       expect(shown.some((id) => Object.hasOwn(spriteManifest.portraits, id))).toBe(true);

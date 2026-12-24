@@ -25,6 +25,7 @@ import { CACHE_DIR, cachedFetch, cachedFetchText, ensureDir } from "./fetch-util
 import { type FormNames, resolveFormNames } from "./form-names";
 import { megaStoneDescriptions } from "./mega-stone-descriptions";
 import {
+  FRENCH_ABILITY_NAMES,
   SPANISH_ABILITY_NAMES,
   SPANISH_ITEM_NAMES,
   SPANISH_MOVE_NAMES,
@@ -178,6 +179,7 @@ interface ShowdownData {
   moves: Record<string, Record<string, unknown>>;
   learnsets: Record<string, { learnset: Record<string, string[]> }>;
   abilityFlags: Map<string, Record<string, boolean>>;
+  megaStones: Map<string, MegaEvolutionEntry[]>;
 }
 
 const SHOWDOWN_GH_RAW = "https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data";
@@ -250,15 +252,39 @@ export function parseShowdownAbilityFlags(tsSource: string): Map<string, Record<
   return result;
 }
 
+/** Who each Mega Stone turns into what, by Showdown item id (`megaStone: { "Absol": "Absol-Mega-Z" }`). */
+export function parseShowdownMegaStones(tsSource: string): Map<string, MegaEvolutionEntry[]> {
+  const result = new Map<string, MegaEvolutionEntry[]>();
+  let currentItem: string | undefined;
+  for (const match of tsSource.matchAll(/^\t(\w+):\s*\{|^\t\tmegaStone:\s*\{([^}]*)\}/gm)) {
+    const [, itemKey, megas] = match;
+    if (itemKey !== undefined) {
+      currentItem = itemKey;
+      continue;
+    }
+    const pairs = [...(megas ?? "").matchAll(/"([^"]+)": "([^"]+)"/g)].map(([, holder, mega]) => ({
+      holderId: toKebabCase(holder ?? ""),
+      definitionId: toKebabCase(mega ?? ""),
+    }));
+    if (currentItem !== undefined && pairs.length > 0) {
+      result.set(currentItem, pairs);
+    }
+  }
+  return result;
+}
+
 async function fetchShowdownData(): Promise<ShowdownData> {
-  console.log("Fetching Showdown data (3 JSON + 2 TS)...");
-  const [pokedex, moves, learnsets, abilitiesTsRaw, moveTextsTsRaw] = await Promise.all([
-    cachedFetch(`${SHOWDOWN_BASE}/pokedex.json`, "showdown/pokedex.json"),
-    cachedFetch(`${SHOWDOWN_BASE}/moves.json`, "showdown/moves.json"),
-    cachedFetch(`${SHOWDOWN_BASE}/learnsets.json`, "showdown/learnsets.json"),
-    cachedFetchText(`${SHOWDOWN_GH_RAW}/abilities.ts`, "showdown/abilities.ts"),
-    cachedFetchText(`${SHOWDOWN_GH_RAW}/text/moves.ts`, "showdown/text-moves.ts"),
-  ]);
+  console.log("Fetching Showdown data (3 JSON + 3 TS)...");
+  const [pokedex, moves, learnsets, abilitiesTsRaw, moveTextsTsRaw, itemsTsRaw] = await Promise.all(
+    [
+      cachedFetch(`${SHOWDOWN_BASE}/pokedex.json`, "showdown/pokedex.json"),
+      cachedFetch(`${SHOWDOWN_BASE}/moves.json`, "showdown/moves.json"),
+      cachedFetch(`${SHOWDOWN_BASE}/learnsets.json`, "showdown/learnsets.json"),
+      cachedFetchText(`${SHOWDOWN_GH_RAW}/abilities.ts`, "showdown/abilities.ts"),
+      cachedFetchText(`${SHOWDOWN_GH_RAW}/text/moves.ts`, "showdown/text-moves.ts"),
+      cachedFetchText(`${SHOWDOWN_GH_RAW}/items.ts`, "showdown/items.ts"),
+    ],
+  );
   const abilityFlags = parseShowdownAbilityFlags(abilitiesTsRaw);
   console.log(`  Showdown data cached. Parsed flags for ${abilityFlags.size} abilities.`);
   return {
@@ -266,6 +292,7 @@ async function fetchShowdownData(): Promise<ShowdownData> {
     moves: withMoveTexts(moves as Record<string, Record<string, unknown>>, moveTextsTsRaw),
     learnsets: learnsets as Record<string, { learnset: Record<string, string[]> }>,
     abilityFlags,
+    megaStones: parseShowdownMegaStones(itemsTsRaw),
   };
 }
 
@@ -1221,7 +1248,7 @@ function transformAbilities(
       generation,
       names: {
         en: enName,
-        fr: frName ?? enName,
+        fr: frName ?? FRENCH_ABILITY_NAMES[id] ?? enName,
         es: esName ?? SPANISH_ABILITY_NAMES[id] ?? enName,
       },
       shortDescription: {
@@ -1268,6 +1295,13 @@ export interface ItemEntry {
   naturalGift: { type: string; power: number } | null;
   consumable: boolean;
   price: number | null;
+  /** Mega Stones only: what each of its holders turns into. */
+  megaEvolutions?: MegaEvolutionEntry[];
+}
+
+export interface MegaEvolutionEntry {
+  holderId: string;
+  definitionId: string;
 }
 
 // Categories to exclude
@@ -1289,7 +1323,7 @@ const KEPT_ITEMS = new Set(["adamant-crystal", "lustrous-globe"]);
 
 // Z-crystal and Tera-related item name patterns
 const EXCLUDED_ITEM_PATTERNS = [
-  /z$/i, // Z-crystals end with "z"
+  /[^-]z$/i, // Z-crystals; Absolite Z is a Mega Stone
   /ium-z$/i, // e.g., normalium-z
   /tera-shard/i,
   /dynamax/i,
@@ -1302,7 +1336,10 @@ const FLING_POWER_OVERRIDES: Readonly<Record<string, number>> = {
   "wellspring-mask": 60,
 };
 
-function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): ItemEntry[] {
+function transformItems(
+  pokeapiItems: Map<number, Record<string, unknown>>,
+  megaStones: ReadonlyMap<string, MegaEvolutionEntry[]>,
+): ItemEntry[] {
   console.log("Transforming items data...");
   const entries: ItemEntry[] = [];
 
@@ -1326,9 +1363,13 @@ function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): Ite
     }
 
     const names = data.names as Array<{ language: { name: string }; name: string }>;
-    const enName = names?.find((n) => n.language.name === "en")?.name ?? id;
-    const frName = extractName(names ?? [], "fr");
-    const esName = extractName(names ?? [], "es");
+    // PokeAPI lists Baie Selro twice, once as an empty record.
+    if (!names?.length) {
+      continue;
+    }
+    const enName = names.find((n) => n.language.name === "en")?.name ?? id;
+    const frName = extractName(names, "fr");
+    const esName = extractName(names, "es");
 
     const effectEntries = data.effect_entries as
       | Array<{ effect: string; short_effect: string; language: { name: string } }>
@@ -1422,6 +1463,8 @@ function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): Ite
       ourCategory = "other";
     }
 
+    const megaEvolutions = megaStones.get(id.replaceAll("-", ""));
+
     entries.push({
       id,
       generation,
@@ -1434,6 +1477,7 @@ function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): Ite
       naturalGift: null, // PokeAPI doesn't expose natural gift data structured easily
       consumable,
       price: cost > 0 ? cost : null,
+      ...(megaEvolutions === undefined ? {} : { megaEvolutions }),
     });
   }
 
@@ -2122,6 +2166,7 @@ async function main(): Promise<void> {
     // Read from cache
     const abilitiesTsRaw = await readFile(join(CACHE_DIR, "showdown/abilities.ts"), "utf-8");
     const moveTextsTsRaw = await readFile(join(CACHE_DIR, "showdown/text-moves.ts"), "utf-8");
+    const itemsTsRaw = await readFile(join(CACHE_DIR, "showdown/items.ts"), "utf-8");
     showdown = {
       pokedex: JSON.parse(await readFile(join(CACHE_DIR, "showdown/pokedex.json"), "utf-8")),
       moves: withMoveTexts(
@@ -2130,6 +2175,7 @@ async function main(): Promise<void> {
       ),
       learnsets: JSON.parse(await readFile(join(CACHE_DIR, "showdown/learnsets.json"), "utf-8")),
       abilityFlags: parseShowdownAbilityFlags(abilitiesTsRaw),
+      megaStones: parseShowdownMegaStones(itemsTsRaw),
     };
     // For --skip-fetch, we still need PokeAPI data from cache
     // This will read from cache since files exist
@@ -2153,7 +2199,7 @@ async function main(): Promise<void> {
   const pokemonEntries = transformPokemon(showdown, pokeapi, rawMoveIdToKebab);
   const moveEntries = transformMoves(showdown, pokeapi.moves);
   const abilityEntries = transformAbilities(pokeapi.abilities, showdown.abilityFlags);
-  const itemEntries = transformItems(pokeapi.items);
+  const itemEntries = transformItems(pokeapi.items, showdown.megaStones);
   const typeChart = transformTypeChart(pokeapi.types);
 
   // Step 2b: Apply Champions overrides
