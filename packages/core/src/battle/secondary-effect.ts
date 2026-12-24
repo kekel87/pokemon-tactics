@@ -7,6 +7,7 @@ import { isOffensiveMove } from "./pressure";
 
 /** Secondary even though they never fail to take: Écran Poudre and Cape Obscure keep them off. */
 const SURE_SECONDARY_STATUSES: ReadonlySet<StatusType> = new Set([
+  StatusType.Flinch,
   StatusType.SyrupCovered,
   StatusType.Salted,
 ]);

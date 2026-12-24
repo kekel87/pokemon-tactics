@@ -822,18 +822,21 @@ describe("the AI and moves that serve once", () => {
     }
   });
 
-  it("denies no turn to a holder of Attention, once it knows of it", () => {
-    const foe = { moveIds: ["double-edge"], abilityId: "inner-focus" };
-    const bluff = (against: Partial<PokemonInstance>, profile: AiProfile) =>
-      score("fake-out", { caster: { currentHp: 60 }, foe: against, profile });
-    const scared = { ...foe, abilityId: undefined };
+  it.each(["inner-focus", "shield-dust"])(
+    "denies no turn to a holder of %s, once it knows of it",
+    (abilityId) => {
+      const foe = { moveIds: ["double-edge"], abilityId };
+      const bluff = (against: Partial<PokemonInstance>, profile: AiProfile) =>
+        score("fake-out", { caster: { currentHp: 60 }, foe: against, profile });
+      const scared = { ...foe, abilityId: undefined };
 
-    expect(bluff(foe, MEDIUM_PROFILE)).toBe(bluff(scared, MEDIUM_PROFILE));
-    expect(bluff({ ...foe, revealedAbility: true }, MEDIUM_PROFILE)).toBeLessThan(
-      bluff(scared, MEDIUM_PROFILE),
-    );
-    expect(bluff(foe, HARD_PROFILE)).toBeLessThan(bluff(scared, HARD_PROFILE));
-  });
+      expect(bluff(foe, MEDIUM_PROFILE)).toBe(bluff(scared, MEDIUM_PROFILE));
+      expect(bluff({ ...foe, revealedAbility: true }, MEDIUM_PROFILE)).toBeLessThan(
+        bluff(scared, MEDIUM_PROFILE),
+      );
+      expect(bluff(foe, HARD_PROFILE)).toBeLessThan(bluff(scared, HARD_PROFILE));
+    },
+  );
 
   it("cries for a Dragon rather than pass, at every level, until its crit is sure", () => {
     const cheer = (
