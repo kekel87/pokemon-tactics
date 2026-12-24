@@ -1,6 +1,9 @@
 # OP Sets — curated competitive sets
 
-Base de données d'équipes/sets compétitifs pour les 81 Pokemon du roster Gen 1.
+Les sets que le bouton « Aléatoire » donne aux Pokémon, et que l'éditeur d'équipe propose. Le tirage ne prend
+que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les 1re et 2e générations sont
+couvertes, les suivantes seulement pour quelques espèces. Une espèce sans set n'est pas une erreur, elle ne sort
+simplement pas au hasard.
 
 ## Fichier
 
@@ -27,11 +30,15 @@ Champs :
 
 ## Sourcing — conventions
 
-### Smogon (anglais, gen 9 SV puis fallback)
-- URL pattern : `https://www.smogon.com/dex/sv/pokemon/{lowercase-id}/`
-- Tiers : Ubers, OU, UU, RU, NU, PU (priorité Ubers > OU)
-- Fallback Gen ancien : `rb`, `gs`, `rs`, `dp`, `bw`, `xy`, `sm`, `ss`
-- Format : copier output `Import to PS!` (Showdown text)
+Ordre : Pokémon Champions, puis Smogon de la génération la plus récente où l'espèce a un set, puis `custom`.
+
+### Smogon (anglais)
+- Jeu de données public : `https://pkmn.github.io/smogon/data/sets/{champions,gen9,gen8…}.json`. Les pages
+  `https://www.smogon.com/dex/…` refusent la lecture automatique : ne citer que ce qui a été lu.
+- `source: "smogon"` et `sourceUrl` : les quatre capacités viennent du même set de la source. L'objet, la nature
+  et la répartition peuvent changer pour notre jeu ; un objet remplacé se dit dans `notes`.
+- Une capacité remplacée : `source: "custom"`, sans `sourceUrl`.
+- Répartition : 252 EV valent 32 points, soit `EV / 8` arrondi, complétée à 66.
 
 ### CoupCritique (FR, communauté)
 - URL : `https://coupcritique.fr/pokedex/{id}/sets`
@@ -39,13 +46,20 @@ Champs :
 
 ### Custom (fallback)
 - Quand sourcing externe vide ou incompatible roster
-- Base : learnset legal ∩ moves implémentés (cf. `loadPokemonFromReference`)
+- Base : capacités légales pour l'espèce et codées chez nous (`getLegalMoves`)
 - `source: "custom"` obligatoire, `sourceUrl` omis
 
 ## Cible volumétrie
 
-- ≥81 sets (≥1 par Pokemon roster, sécurité)
-- Cible globale : **150-200 sets** (1 obligatoire + 0-2 alt rôles différents)
+- Un set par Pokémon au dernier stade ; un second seulement pour un rôle vraiment différent et connu.
+
+## Conventions pour le tirage
+
+- **Varier les objets** : un objet ne sort qu'une fois par équipe. Une espèce dont tous les objets sont déjà pris
+  est écartée, donc éviter les Restes et l'Orbe Vie quand un autre objet convient.
+- L'ordre des sets d'une espèce compte : le tirage garde le premier dont l'objet est libre.
+- Pas de Méga-Gemme, ni de capacité que l'IA ne joue presque jamais (Carapiège, Bec-Canon).
+- Penser grille : portée, zone, coût de tour. `notes` dit en français l'idée du set, avec les noms officiels.
 
 ## Conventions kebab-case
 
@@ -55,11 +69,14 @@ Tous les IDs (move/ability/item/Pokemon) en kebab-case Showdown-réversible via 
 
 ## Validation
 
+`src/op-sets/op-sets-legality.test.ts` refuse tout set illégal : espèce jouable, talent possible, capacités
+apprises et codées, sans doublon, objet codé, nature, sexe, répartition, source citée.
+
 `pnpm op-sets:analyze` (plan 082 étape 3) vérifie :
 - schema conforme
 - pas de duplicate `id`
 - kebab-case réversible
-- chaque mon roster a ≥1 set
+- liste des espèces sans set (information, pas une erreur)
 - exit 0 si OK, 1 si malformé
 
 Le script **ne bloque pas** sur IDs non implémentés Champions (gap analysis = but).
