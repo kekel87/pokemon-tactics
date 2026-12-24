@@ -1,4 +1,4 @@
-import { type AdventureTrainer, KANTO_TRAINERS } from "@pokemon-tactic/data";
+import { type AdventureTrainer, JOHTO_TRAINERS, KANTO_TRAINERS } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   type AdventureSave,
@@ -73,6 +73,16 @@ describe("trainerGroups", () => {
       new Set(["rival", "gym-leader", "elite-four", "champion", "rocket"]),
     );
     expect(rockets.map((trainer) => trainer.name)).toEqual(["Giovanni", "Giovanni"]);
+  });
+
+  it("leaves each boss of Team Rocket alone in Johto", () => {
+    const bosses = JOHTO_TRAINERS.filter(
+      (trainer) => trainer.kind === "rocket" && fightsAlone(trainer),
+    );
+
+    expect(new Set(bosses.map((trainer) => trainer.classId))).toEqual(
+      new Set(["proton", "petrel", "ariana", "archer"]),
+    );
   });
 
   it("keeps the pupils before their leader", () => {

@@ -164,6 +164,14 @@ export const JOHTO_FR = {
     "Merci… Grâce au médicament, Pharamp va mieux. Je suis Jasmine, la championne d'Oliville. J'utilise le type Acier. Tu connais ? C'est froid, dur, tranchant… Euh… je plaisante. En garde !",
   "leader.jasmine.won":
     "Tu te bats mieux que moi, et tu as bon cœur. Comme le veut la Ligue, je te remets le Badge Minéral.",
+  "leader.pryce.intro":
+    "Les Pokémon vivent bien des épreuves, tout comme nous. J'en ai vu et enduré beaucoup, moi aussi. J'entraînais déjà des Pokémon avant ta naissance : moi, Frédo, le maître de l'hiver, je vais te montrer ma force !",
+  "leader.pryce.won":
+    "Tes prouesses m'impressionnent. Avec une telle volonté, tu surmonteras tous les obstacles de la vie. Tu mérites le Badge Glacier !",
+  "leader.clair.intro":
+    "Je suis Sandra, la plus grande dresseuse de dragons du monde. Même le Conseil des 4 ne me fait pas peur. Tu veux toujours m'affronter ? … Très bien, allons-y !",
+  "leader.clair.won":
+    "Je refuse de l'admettre… Bon, voilà le Badge Lever. Mais tu n'as pas encore le niveau de la Ligue : va faire tes preuves à l'Antre du Dragon, derrière l'Arène !",
   "item.mystery-egg": "Œuf Mystère",
   "badge.zephyr-badge": "Badge Zéphyr",
   "badge.hive-badge": "Badge Essaim",
@@ -338,6 +346,14 @@ export const JOHTO_EN: JohtoTexts = {
     "Thank you… With the medicine, Ampharos is feeling better. I'm Jasmine, the Olivine Gym Leader. I use the Steel type. Do you know it? It's cold, hard, sharp… Um… I'm joking. On guard!",
   "leader.jasmine.won":
     "You're a better Trainer than me, in skill and in kindness. By the League's rules, I give you the Mineral Badge.",
+  "leader.pryce.intro":
+    "Pokémon go through many things in their lives, just like we do. I, too, have seen and suffered much. I have been training Pokémon since before you were born: I, Pryce, the Winter Trainer, shall show you my power!",
+  "leader.pryce.won":
+    "I am impressed by your prowess. With such a strong will, you will overcome all of life's obstacles. You are worthy of the Glacier Badge!",
+  "leader.clair.intro":
+    "I am Clair, the world's best Dragon-type master. I can hold my own against even the Elite Four. Do you still want to take me on? … Fine. Let's do this!",
+  "leader.clair.won":
+    "I won't admit this… Fine, here is the Rising Badge. But you're still not ready for the League: go and prove yourself in the Dragon's Den, behind the Gym!",
   "item.mystery-egg": "Mystery Egg",
   "badge.zephyr-badge": "Zephyr Badge",
   "badge.hive-badge": "Hive Badge",
@@ -513,6 +529,14 @@ export const JOHTO_ES: JohtoTexts = {
     "Gracias… Con la medicina, Ampharos está mejor. Soy Yasmina, la líder de Ciudad Olivo. Uso el tipo Acero. ¿Lo conoces? Es frío, duro, afilado… Eh… es broma. ¡En guardia!",
   "leader.jasmine.won":
     "Combates mejor que yo, y tienes buen corazón. Según las reglas de la Liga, te entrego la Medalla Mineral.",
+  "leader.pryce.intro":
+    "Los Pokémon viven muchas experiencias, igual que nosotros. Yo también he visto y sufrido mucho. Entreno Pokémon desde antes de que nacieras: ¡yo, Fredo, el maestro del invierno, te mostraré mi poder!",
+  "leader.pryce.won":
+    "Tu destreza me impresiona. Con esa voluntad superarás todos los obstáculos de la vida. ¡Te mereces la Medalla Glaciar!",
+  "leader.clair.intro":
+    "Soy Débora, la mejor maestra de dragones del mundo. Ni siquiera el Alto Mando me asusta. ¿Aún quieres enfrentarte a mí? … Muy bien, ¡adelante!",
+  "leader.clair.won":
+    "Me niego a admitirlo… Está bien, aquí tienes la Medalla Dragón. Pero aún no estás a la altura de la Liga: ¡demuestra lo que vales en la Guarida Dragón, detrás del Gimnasio!",
   "item.mystery-egg": "Huevo Misterioso",
   "badge.zephyr-badge": "Medalla Céfiro",
   "badge.hive-badge": "Medalla Colmena",
