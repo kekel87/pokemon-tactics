@@ -174,7 +174,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         });
       hud.append(hudButton(story("menu.main"), openMainMenu), zoomBadge);
       if (params !== undefined && "loadFailure" in params) {
-        director.tell(t(LOAD_FAILURE_KEYS[params.loadFailure]));
+        director.resumeAfterLoadFailure(t(LOAD_FAILURE_KEYS[params.loadFailure]), goBack);
       } else if (params !== undefined) {
         director.playReturn(params);
       }
