@@ -682,8 +682,10 @@ au soleil, Morphéo suit la météo. La forme survit à la reprise de partie.
 restent (Zygarde gagne la différence de PV max). Le talent ou la capacité qui la déclenche est dit sur la fiche. Un
 K.O. rend la forme de départ, annuler un déplacement aussi, et une copie de Morphing ne change jamais de forme.
 
-**Méga-Évolution** (plan 318, pilote : Mysdibule, Dracaufeu X et Y, Kangourex) : la seule mécanique extra du jeu.
+**Méga-Évolution** (plan 318, 92 Méga jouables) : la seule mécanique extra du jeu.
 - Qui : un Pokémon qui tient la Méga-Gemme de son espèce, pas une copie de Morphing. Une seule par équipe et par combat.
+  Rayquaza n'a pas de gemme : connaître Draco-Ascension suffit, quel que soit son objet. Zygarde doit d'abord avoir pris
+  sa Forme Parfaite (Rassemblement).
 - Quand : à son tour, tant qu'il n'a pas joué de capacité, avant ou après son déplacement. Elle ne coûte ni le tour ni de
   jauge et ne s'annule pas ; un déplacement fait avant devient définitif.
 - Effet : types, statistiques, talent et poids de la Méga ; PV, crans, statut et objet restent. Le nouveau talent agit
@@ -915,6 +917,7 @@ La météo est un état global du combat (`BattleState.weather`) affectant dég�
 | **Pluie** | `Rain` | rain-dance | 5 / 8 tours | Eau ×1.5, Feu ×0.5, Thunder/Hurricane précision 100%, Blizzard précision normale, Glissade ×2 vitesse |
 | **Tempête de Sable** | `Sandstorm` | sandstorm | 5 / 8 tours | Roche +50% DéfSpé, dégâts 1/16 HP/tour (sauf Rock/Ground/Steel), Solar-Beam BP ÷2, Blizzard précision normale, Voile Sable +20% esquive |
 | **Neige** | `Snow` | snowscape | 5 / 8 tours | Glace +50% Déf, Blizzard précision 100%, Solar-Beam BP ÷2 |
+| **Vent mystérieux** | `StrongWinds` | aucun (Souffle Delta) | tant que le porteur est debout | Électrik, Glace et Roche ×1 au lieu de ×2 sur le type Vol ; aucune autre météo ne le remplace |
 
 ### Durée et compteur
 

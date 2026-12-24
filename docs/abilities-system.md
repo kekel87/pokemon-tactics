@@ -228,7 +228,7 @@ Flag Showdown `unsuppressable` chargé (mirror `breakable`) pour gater Suc Diges
 Après **chaque** changement de talent, `applyAbilityChange` déclenche une re-évaluation :
 
 1. **Aura Intimidation** — `processIntimidated` retire le volatile quand `effectiveAbilityId(source) !== "intimidate"` (avant, seule la distance/mort déclenchait le retrait). Un talent **gagné** (ex: Échange donne Intimidation) applique le -1 Atk aux ennemis adjacents via `onAuraCheck`, déjà routé via `getForPokemon`.
-2. **Grounding immédiat sur dé-lévitation** — Suc Digestif supprime Lévitation → `effective-flying.ts` lit `effectiveAbilityId(pokemon) === "levitate"` (immunité terrain/hazards se ré-évalue automatiquement). `BattleEngine.executeUseMove` réagit en plus à l'event `AbilityChanged` (miroir exact du bloc `SmackedDown`/Anti-Air, plan 152) : pour chaque Pokemon devenu non-volant, `applyGroundingTerrainTick` s'exécute **tout de suite**. Un Pokemon Lévitation planant au-dessus de lave/eau profonde (`dotFraction: 1`) se noie/brûle **dès la résolution de Suc Digestif**, pas d'échappatoire jusqu'à son prochain tick.
+2. **Grounding immédiat sur dé-lévitation** — Suc Digestif supprime Lévitation → `effective-flying.ts` lit `FLOATING_TALENTS` (Lévitation, Lévitaboost) (immunité terrain/hazards se ré-évalue automatiquement). `BattleEngine.executeUseMove` réagit en plus à l'event `AbilityChanged` (miroir exact du bloc `SmackedDown`/Anti-Air, plan 152) : pour chaque Pokemon devenu non-volant, `applyGroundingTerrainTick` s'exécute **tout de suite**. Un Pokemon Lévitation planant au-dessus de lave/eau profonde (`dotFraction: 1`) se noie/brûle **dès la résolution de Suc Digestif**, pas d'échappatoire jusqu'à son prochain tick.
 3. **Position-linked** : la passe post-action existante (`emitPositionLinkedChecks`) couvre le reste.
 
 **Pas de Magnépiège** : `magnet-pull` n'existe pas comme talent implémenté. Les seuls Trapped position-linked (`remainingTurns === -1`) sont **move-sourcés** (Barrage/Regard Noir) — un garde `magnet-pull` sur `processPositionLinkedTrapped` les casserait (les libérerait au 1ᵉʳ tick).
@@ -266,7 +266,7 @@ Pour les statuts pré-appliqués via la config sandbox (`SandboxSetup.applyConfi
 
 ## Lévitation et terrains
 
-Une ability peut rendre un Pokemon "effectivement volant" pour les terrains. Implémenté via `BattleEngine.isEffectivelyFlying(pokemon)` qui vérifie `abilityId === "levitate"` ou type Flying. Tous les helpers de `terrain-effects.ts` acceptent un paramètre `isFlying = false` :
+Une ability peut rendre un Pokemon "effectivement volant" pour les terrains. Implémenté via `BattleEngine.isEffectivelyFlying(pokemon)` qui vérifie `FLOATING_TALENTS` ou type Flying. Tous les helpers de `terrain-effects.ts` acceptent un paramètre `isFlying = false` :
 - `isTerrainImmune(terrain, types, isFlying)`
 - `getImmuneTerrains(types, isFlying)`
 - `getMovementFactor(terrain, types, isFlying)` (facteur ×¾ / ×½ appliqué une fois au mouvement, 1 si immunisé ; `getMovementBudget(movement, factor)` en tire le budget)
@@ -492,6 +492,14 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Entêtement (Gorilla Tactics)** (plan 314) | Champ `locksMove`, lu par `applyChoiceLock`, et `onDamageModify` ×1,5 sur les capacités physiques, Tricherie comprise. Le verrou tombe avec le talent (`dropLostChoiceLocks`). |
 | **Œil Révélateur (Mind's Eye)** (plan 314) | Garde de Précision de Regard Vif, champ `ignoresEvasion` (crans seulement), et `bypassesGhostImmunity` comme Querelleur. |
 | **Amour Filial (Parental Bond)** (plan 318) | Second coup à 25 % des dégâts, quand la capacité offensive ne vise qu'un Pokémon et ne frappe pas déjà plusieurs fois. Une zone qui vise plusieurs Pokémon frappe une fois chacun, même si l'un d'eux esquive ou lévite (`withStrikesAt`, seule source du compte pour le moteur, la prévision et l'IA). Croc Fatal, Ire de la Nature et Cataclysme mordent deux fois, chaque fois la moitié de ce qui reste. Effets secondaires joués une seule fois, comme pour toutes nos capacités à plusieurs coups (les jeux les tirent à chaque coup) : Poing Boost ne donne qu'un cran. |
+| **Peau Céleste, Peau Draconique (Aerilate, Dragonize)** (plan 318) | Comme Peau Gelée, vers Vol et Dragon (`convertsNormalMovesTo`). |
+| **Aura Protectrice (Aura Guard)** (plan 318) | Dégâts des capacités de contact subis ×0,5 (`onDamageModify`). |
+| **Habanéruption (Spicy Spray)** (plan 318) | Toute capacité qui blesse le porteur brûle l'attaquant, contact ou non, à coup sûr. |
+| **Transperceuse (Piercing Drill)** (plan 318) | Contact à travers les protections comme Poing Invisible, à 1/4 des dégâts (`guardedDamageShare`, `shareThroughGuard`, lus par le coup réel et par la prévision). |
+| **Méga-Soleil (Mega Sol)** (plan 318) | `movesFeelSun` : les capacités du porteur se jouent sous le soleil quelle que soit la météo, Ciel Gris compris (`weatherOfMoves`) : puissance, précision, charge, soin, condition. Rien ne change pour les autres. |
+| **Souffle Delta (Delta Stream)** (plan 318) | Vent mystérieux (`Weather.StrongWinds`) : Électrik, Glace et Roche ne sont plus super efficaces contre le type Vol (Piège de Roc garde le sien). Aucune météo ne le remplace, aucun compte de tours : il tombe avec le dernier porteur (`settleStrongWinds`). |
+| **Saveur Spéciale (Special Order)** (plan 318) | +1 en Attaque Spéciale en entrant au combat, donc en méga-évoluant. |
+| **Lévitaboost (Eelevate)** (plan 318) | Lévitation et Boost Chimère réunis. |
 
 **Méga-Évolution** (plan 318) : le talent de la Méga remplace l'actuel (même reçu par Échange) et passe par l'arrivée
 en combat. Une suppression en cours (Suc Digestif) continue de le couper.

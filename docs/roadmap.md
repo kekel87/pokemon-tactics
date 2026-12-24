@@ -161,9 +161,8 @@ d'apparition n'indique une priorité.
 - [ ] **Générations 5-9** — 532 Pokemon (Gen 5 : 156, 6 : 72, 7 : 88,
       8 : 96, 9 : 120). Sprites PMDCollab pour la majorité. Demande `sprite-config.json` étendu +
       movesets tactiques par espèce.
-- [ ] **Méga-Évolutions** — 21 formes Gen 1 (16 officielles + 5 Pokémon Champions). PMDCollab : 6
-      formes partielles, aucune complète (mai 2026). → graphe : `méga-évolutions-gen-1`, et l'entrée
-      Legends Z-A (mod Showdown `gen9legends`) comme autre source.
+- [ ] **Méga-Évolutions** : plan 318, 92 Méga codées, 36 vrais sprites, 56 provisoires avec aura ; recette à faire.
+      Némélios et Hexadron attendent d'être au roster.
 - [ ] **Modification dynamique du terrain par attaques** — Feu supprime l'herbe haute, Ébullition crée
       lave/magma, Force déplace les rochers, Glace gèle l'eau. Mutation runtime `TerrainType` +
       décoration. Reporté 2026-04-20 : trop lourd tant que roster d'attaques et palette de terrains ne
