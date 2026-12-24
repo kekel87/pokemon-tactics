@@ -17,16 +17,15 @@ import {
   nextQuestNode,
   nextSiteOpponents,
   pendingTrainers,
-  questAt,
   rematchLevel,
   rivalAt,
   rollWildFoes,
-  STARTERS,
   siteById,
   siteLineup,
   siteLock,
   snorlaxAt,
   starterFlag,
+  visitsAt,
 } from "./storyline";
 
 function saveWith(flags: string[] = [], level = 5) {
@@ -66,12 +65,12 @@ describe("storyline", () => {
   it("the parcel waits at Viridian's shop, then at Oak's lab, never on arrival", () => {
     const save = saveWith([Flag.IntroDone]);
     expect(arrivalEvent(save, "viridian-city", null)).toBeNull();
-    expect(questAt(save, "viridian-city")).toBe("parcel");
-    expect(questAt(save, "pallet-town")).toBeNull();
+    expect(visitsAt(save, "viridian-city")[0]?.id).toBe("parcel");
+    expect(visitsAt(save, "pallet-town")).toEqual([]);
     save.flags.push(Flag.ParcelReceived);
     expect(arrivalEvent(save, "pallet-town", null)).toBeNull();
-    expect(questAt(save, "pallet-town")).toBe("deliver");
-    expect(questAt(save, "viridian-city")).toBeNull();
+    expect(visitsAt(save, "pallet-town")[0]?.id).toBe("parcel-delivery");
+    expect(visitsAt(save, "viridian-city")).toEqual([]);
   });
 
   it("points the quest marker at the next step of the story", () => {
@@ -108,16 +107,19 @@ describe("storyline", () => {
     expect(nextSiteOpponents(save, "ss-anne")).toEqual([]);
   });
 
-  it.each(STARTERS)("puts exactly one rival in each building for %s", (starter) => {
-    const save = newAdventureSave("Red");
-    save.flags.push(starterFlag(starter));
-    for (const siteId of ["ss-anne", "pokemon-tower", "silph-co", "elite-four"]) {
-      const rivals = siteLineup(save, siteId).filter(
-        (trainer) => trainer.kind === "rival" || trainer.kind === "champion",
-      );
-      expect(rivals, siteId).toHaveLength(1);
-    }
-  });
+  it.each(KANTO_REGION.story.starters)(
+    "puts exactly one rival in each building for %s",
+    (starter) => {
+      const save = newAdventureSave("Red");
+      save.flags.push(starterFlag(starter));
+      for (const siteId of ["ss-anne", "pokemon-tower", "silph-co", "elite-four"]) {
+        const rivals = siteLineup(save, siteId).filter(
+          (trainer) => trainer.kind === "rival" || trainer.kind === "champion",
+        );
+        expect(rivals, siteId).toHaveLength(1);
+      }
+    },
+  );
 
   it("the S.S. Anne waits for the ticket, Silph Co. for the Poké Flute", () => {
     const save = saveWith();

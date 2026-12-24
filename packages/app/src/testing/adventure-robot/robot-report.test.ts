@@ -1,4 +1,5 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
+import { KANTO_REGION } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { newAdventureSave } from "../../adventure/campaign/adventure-save";
 import { setFlag } from "../../adventure/campaign/adventure-store";
@@ -23,6 +24,7 @@ describe("report of the simulated player", () => {
 
   it("keeps the story finished when the run stops afterwards", () => {
     const report = formatRun({
+      region: KANTO_REGION,
       starter: "squirtle",
       seed: 1,
       stages: [newStage("Labo")],

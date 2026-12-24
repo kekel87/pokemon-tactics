@@ -1,3 +1,4 @@
+import type { AdventureRegionId } from "@pokemon-tactic/data";
 import {
   type AdventureSave,
   exportAdventureSave,
@@ -8,8 +9,8 @@ import {
 } from "../../../adventure/campaign/adventure-save";
 import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
 import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
+import { ALL_REGIONS } from "../../../adventure/story/regions";
 import { story } from "../../../adventure/story/story-text";
-import { STARTERS } from "../../../adventure/story/storyline";
 import { takeTestSaveRequest } from "../../../app/adventure-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
@@ -27,8 +28,8 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
 
   const goBack = (): void => navigate("main-menu", undefined);
   const openWorldMap = (): void => navigate("world-map", undefined);
-  const newGame = (): void => {
-    startAdventure(newAdventureSave("Red"));
+  const newGame = (region: AdventureRegionId): void => {
+    startAdventure(newAdventureSave("Red", region));
     openWorldMap();
   };
   let status: HTMLElement | null = null;
@@ -62,70 +63,90 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     }
   };
 
+  const clear = (): void => {
+    unbindScreenInput?.();
+    unbindScreenInput = null;
+    root?.remove();
+    root = null;
+  };
+  /** Remplace le contenu de l'écran ; Échap ou B suit `back`. */
+  const show = (host: HTMLElement, back: () => void, ...content: HTMLElement[]): void => {
+    clear();
+    root = el("div", "mn-screen");
+    const title = el("h1", "mn-title");
+    title.textContent = t("adventure.title");
+    root.append(title, ...content);
+    host.append(root);
+    unbindScreenInput = bindScreenInput(back);
+  };
+
+  /** Où commence la nouvelle partie ; rien n'est écrasé avant ce choix. */
+  const showRegions = (host: HTMLElement): void => {
+    const back = (): void => showMenu(host);
+    const question = el("p", "mn-status");
+    question.textContent = story("region.choose");
+    const buttons = el("nav", "mn-buttons");
+    buttons.append(
+      ...ALL_REGIONS.map(({ id, name }) => menuButton(story(name), () => newGame(id))),
+      menuButton(t("battleMode.back"), back),
+    );
+    show(host, back, question, buttons);
+  };
+
+  const showMenu = (host: HTMLElement): void => {
+    const chooseRegion = (): void => showRegions(host);
+    const buttons = el("nav", "mn-buttons");
+    const save = currentAdventure();
+    if (save !== null) {
+      const resume = menuButton(story("adventure.continue"), openWorldMap);
+      resume.title = story("adventure.saveSummary", {
+        name: save.playerName,
+        badges: save.badges.length,
+        team: save.team.length,
+      });
+      buttons.append(resume);
+    }
+    const importButton = menuButton(story("adventure.import"), () => void importGame(importButton));
+    buttons.append(
+      save === null ? menuButton(t("adventure.new"), chooseRegion) : confirmedButton(chooseRegion),
+      importButton,
+    );
+    if (save !== null) {
+      buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
+    }
+    // Après `currentAdventure`, qui met de côté une partie illisible.
+    const unreadable = unreadableSaves();
+    unreadable.forEach((text, index) => {
+      const label =
+        unreadable.length === 1
+          ? story("adventure.exportUnreadable")
+          : story("adventure.exportUnreadableNumbered", { number: index + 1 });
+      buttons.append(menuButton(label, () => exportUnreadableSave(text, index)));
+    });
+    buttons.append(menuButton(t("battleMode.back"), goBack));
+
+    status = el("p", "mn-status", "adventure-status");
+    const notices: HTMLElement[] = [];
+    if (unreadable.length > 0) {
+      const notice = el("p", "mn-error", "adventure-unreadable");
+      notice.textContent =
+        unreadable.length === 1
+          ? story("adventure.unreadable")
+          : story("adventure.unreadableSeveral", { count: unreadable.length });
+      notices.push(notice);
+    }
+    show(host, goBack, ...notices, buttons, status);
+  };
+
   return {
     mount(host) {
       if (openTestSave()) {
         openWorldMap();
         return;
       }
-      root = el("div", "mn-screen");
-
-      const title = el("h1", "mn-title");
-      title.textContent = t("adventure.title");
-
-      const buttons = el("nav", "mn-buttons");
-      const save = currentAdventure();
-      if (save !== null) {
-        const resume = menuButton(story("adventure.continue"), openWorldMap);
-        resume.title = story("adventure.saveSummary", {
-          name: save.playerName,
-          badges: save.badges.length,
-          team: save.team.length,
-        });
-        buttons.append(resume);
-      }
-      const importButton = menuButton(
-        story("adventure.import"),
-        () => void importGame(importButton),
-      );
-      buttons.append(
-        save === null ? menuButton(t("adventure.new"), newGame) : confirmedButton(newGame),
-        importButton,
-      );
-      if (save !== null) {
-        buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
-      }
-      // Après `currentAdventure`, qui met de côté une partie illisible.
-      const unreadable = unreadableSaves();
-      unreadable.forEach((text, index) => {
-        const label =
-          unreadable.length === 1
-            ? story("adventure.exportUnreadable")
-            : story("adventure.exportUnreadableNumbered", { number: index + 1 });
-        buttons.append(menuButton(label, () => exportUnreadableSave(text, index)));
-      });
-      buttons.append(menuButton(t("battleMode.back"), goBack));
-
-      status = el("p", "mn-status", "adventure-status");
-      root.append(title);
-      if (unreadable.length > 0) {
-        const notice = el("p", "mn-error", "adventure-unreadable");
-        notice.textContent =
-          unreadable.length === 1
-            ? story("adventure.unreadable")
-            : story("adventure.unreadableSeveral", { count: unreadable.length });
-        root.append(notice);
-      }
-      root.append(buttons, status);
-      host.append(root);
-      unbindScreenInput = bindScreenInput(goBack);
+      showMenu(host);
     },
-    dispose() {
-      unbindScreenInput?.();
-      unbindScreenInput = null;
-      root?.remove();
-      root = null;
-    },
+    dispose: clear,
   };
 }
 
@@ -149,7 +170,6 @@ function openTestSave(): boolean {
   if (request === null || !isTestSaveName(request.name)) {
     return false;
   }
-  const starter = STARTERS.find((entry) => entry === request.starter);
-  startAdventure(buildTestSave(request.name, starter));
+  startAdventure(buildTestSave(request.name, request.starter));
   return true;
 }

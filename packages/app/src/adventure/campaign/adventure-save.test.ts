@@ -1,5 +1,5 @@
 import { Category } from "@pokemon-tactic/core";
-import { KANTO_TRAINERS, loadData } from "@pokemon-tactic/data";
+import { AdventureRegionId, KANTO_TRAINERS, loadData } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -48,6 +48,21 @@ describe("the stored save", () => {
     writeAdventureSave(save);
 
     expect(loadAdventureSave()).toEqual(save);
+  });
+
+  it("opens a save written before the regions in Kanto, untouched", () => {
+    const { region: _region, ...old } = saveWithStarter();
+    stored.set("pt-adventure-save", JSON.stringify(old));
+
+    expect(loadAdventureSave()).toEqual({ ...old, region: AdventureRegionId.Kanto });
+  });
+
+  it("starts at home in the chosen region, and refuses an unknown one", () => {
+    const save = newAdventureSave("Gold", AdventureRegionId.Johto);
+
+    expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
+    expect(save.position).toBe("new-bark-town");
+    expect(() => migrateSave({ ...save, region: "hoenn" })).toThrow("unknown region");
   });
 
   it("is absent on a first visit", () => {

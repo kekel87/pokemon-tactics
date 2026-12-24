@@ -468,8 +468,8 @@ const CLASSES: Readonly<Record<string, readonly [string, string]>> = {
   EXECUTIVE_PETREL: ["rocket-executive", "Admin Team Rocket"],
   EXECUTIVE_ARIANA: ["rocket-executive", "Admin Team Rocket"],
   EXECUTIVE_ARCHER: ["rocket-executive", "Admin Team Rocket"],
-  PASSERBY: ["rival", "Silver"],
-  RIVAL: ["rival", "Silver"],
+  PASSERBY: ["silver", "Silver"],
+  RIVAL: ["silver", "Silver"],
 };
 
 interface SourceTrainer {
