@@ -45,15 +45,15 @@ function randomTeamPool(): readonly (readonly OpSet[])[] {
  */
 export function generateRandomTeamSlots(rng: () => number): TeamSlot[] {
   const remaining = [...randomTeamPool()];
-  const { getSpeciesRoot } = getTeamBuilderRegistry().validator;
-  const usedSpeciesRoots = new Set<string>();
+  const { getDexNumber } = getTeamBuilderRegistry().validator;
+  const usedDexNumbers = new Set<number | null>();
   const usedItemIds = new Set<string>();
   const slots: TeamSlot[] = [];
   /*
    * Une équipe tirée obéit aux mêmes règles qu'une équipe composée à la main (`validateTeamSet`) :
-   * une espèce par famille (Aquali et Pyroli s'excluent), un objet une seule fois. Un Pokemon dont la
-   * famille est prise est écarté ; sinon on garde son premier build à objet libre, et s'il n'en a
-   * aucun, on l'écarte aussi.
+   * un numéro de Pokédex une seule fois (Raichu et Raichu d'Alola s'excluent), un objet une seule
+   * fois. Un Pokemon dont le numéro est pris est écarté ; sinon on garde son premier build à objet
+   * libre, et s'il n'en a aucun, on l'écarte aussi.
    */
   while (slots.length < RANDOM_TEAM_SIZE && remaining.length > 0) {
     const [opSets] = remaining.splice(Math.floor(rng() * remaining.length), 1);
@@ -63,11 +63,11 @@ export function generateRandomTeamSlots(rng: () => number): TeamSlot[] {
     if (opSet === undefined) {
       continue;
     }
-    const speciesRoot = getSpeciesRoot(opSet.pokemonId);
-    if (usedSpeciesRoots.has(speciesRoot)) {
+    const dexNumber = getDexNumber(opSet.pokemonId);
+    if (usedDexNumbers.has(dexNumber)) {
       continue;
     }
-    usedSpeciesRoots.add(speciesRoot);
+    usedDexNumbers.add(dexNumber);
     if (opSet.heldItemId !== null) {
       usedItemIds.add(opSet.heldItemId);
     }

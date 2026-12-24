@@ -8,7 +8,8 @@ export interface TeamValidatorRegistry {
   itemIds: ReadonlySet<HeldItemId>;
   getLegalAbilities(pokemonId: string): readonly string[];
   getLegalMoves(pokemonId: string): ReadonlySet<string>;
-  getSpeciesRoot(pokemonId: string): string;
+  /** National Pokédex number, shared by a species and all its forms; `null` for an unknown id. */
+  getDexNumber(pokemonId: string): number | null;
   getGenderConstraint(pokemonId: string): GenderConstraint;
 }
 

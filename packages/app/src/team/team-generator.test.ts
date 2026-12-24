@@ -5,7 +5,7 @@ import { getOpSetsByPokemonId, getTeamBuilderRegistry } from "./team-builder-dat
 import { generateRandomTeam } from "./team-generator";
 import { slotFromOpSet } from "./team-helpers";
 
-const TEAMS = Array.from({ length: 300 }, (_, index) =>
+const TEAMS = Array.from({ length: 2000 }, (_, index) =>
   generateRandomTeam({ name: `seed-${index + 1}`, rng: createPrng(index + 1) }),
 );
 
@@ -29,7 +29,7 @@ describe("generateRandomTeamSlots", () => {
     }
   });
 
-  it("draws six slots that pass the team validator, without duplicate item or species family", () => {
+  it("draws six slots that pass the team validator, without duplicate item or species", () => {
     const registry = getTeamBuilderRegistry().validator;
     for (const team of TEAMS) {
       expect(team.slots, team.name).toHaveLength(6);
