@@ -15,6 +15,8 @@ export interface WorldMapAtlasRect {
  * `critter-<espèce>`, `tree-<essence>`, `cloud-<n>`, `town-<id>`, `place-<style>`.
  */
 export interface WorldMapAtlas {
+  /** Empreinte de `world-map.png`, mise dans son URL : les rectangles ne valent que pour cette image. */
+  readonly imageHash: string;
   readonly sprites: Readonly<Record<string, WorldMapAtlasRect>>;
 }
 

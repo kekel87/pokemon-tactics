@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const MOVE_URL = "assets/audio/ui/move.mp3";
-const MANIFEST_URL = "assets/audio/sounds-manifest.json";
+const MANIFEST_URL = "assets/audio/sounds-manifest.json?v=v2026.9.1";
 const BASE_URL = "assets/audio/sounds-base.bin?v=aaaa1111";
 const GEN_1_URL = "assets/audio/sounds-gen-1.bin?v=bbbb2222";
 const GEN_4_URL = "assets/audio/sounds-gen-4.bin?v=cccc3333";
@@ -46,6 +46,7 @@ describe("sound bank", () => {
     failure = null;
     missingUrls = [];
     decodedLengths = [];
+    vi.stubGlobal("__APP_VERSION__", "v2026.9.1");
     vi.stubGlobal("fetch", async (url: string) => {
       fetched.push(url);
       if (failure === "offline") {

@@ -28,6 +28,7 @@ import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { HeldItemId } from "../packages/core/src/enums/held-item-id.js";
 import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js";
+import { contentHash } from "./content-hash.js";
 import { generationFileKey } from "./pokedex-generations.js";
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
 
@@ -63,11 +64,11 @@ interface SpriteOffsets {
 interface SpriteManifest {
   version: number;
   /** Grid geometry of `portraits.png`. */
-  portraitGrid: { cols: number; cell: number };
+  portraitGrid: { cols: number; cell: number; hash: string };
   /** Grid geometry of `item-icons.png`. */
-  itemIconGrid: { cols: number; cell: number };
-  /** Per sprite file: the byte range of its gzip JSON block. */
-  files: Record<string, { json: ByteRange }>;
+  itemIconGrid: { cols: number; cell: number; hash: string };
+  /** Per sprite file: the byte range of its gzip JSON block, and its content hash. */
+  files: Record<string, { json: ByteRange; hash: string }>;
   /** Per-Pokemon file and byte range. */
   atlas: Record<string, ManifestEntry>;
   /** Per-Pokemon PMD grounding offsets (small — inlined here, not in the .bin). */
@@ -81,7 +82,7 @@ interface SpriteManifest {
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 /** Where the shipped bundle is written — independent of the sources' `outputDir`. */
 const BUNDLE_DIR = join(ROOT_DIR, "packages/app/public/assets/sprites");
-const MANIFEST_VERSION = 3;
+const MANIFEST_VERSION = 4;
 const PORTRAIT_CELL = 40;
 const PORTRAIT_COLS = 32;
 const ITEM_ICON_CELL = 24;
@@ -354,7 +355,7 @@ async function main(): Promise<void> {
       continue;
     }
     writeFileSync(join(BUNDLE_DIR, `sprites-${key}.bin`), built.bytes);
-    files[key] = { json: built.json };
+    files[key] = { json: built.json, hash: contentHash(built.bytes) };
     fileSizes.push(`${key} ${(built.bytes.length / 1_048_576).toFixed(1)}`);
     totalBytes += built.bytes.length;
   }
@@ -392,8 +393,8 @@ async function main(): Promise<void> {
   // sprites-manifest.json
   const manifest: SpriteManifest = {
     version: MANIFEST_VERSION,
-    portraitGrid: { cols: PORTRAIT_COLS, cell: PORTRAIT_CELL },
-    itemIconGrid: { cols: ITEM_ICON_COLS, cell: ITEM_ICON_CELL },
+    portraitGrid: { cols: PORTRAIT_COLS, cell: PORTRAIT_CELL, hash: contentHash(portraitSheet) },
+    itemIconGrid: { cols: ITEM_ICON_COLS, cell: ITEM_ICON_CELL, hash: contentHash(itemIconSheet) },
     files,
     atlas,
     offsets,

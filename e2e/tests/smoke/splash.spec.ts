@@ -19,7 +19,7 @@ test("splash de boot : présent au démarrage, retiré une fois le bundle charg�
   const bundleHeld = new Promise<void>((resolve) => {
     releaseBundle = resolve;
   });
-  await page.route("**/sprites-base.bin", async (route) => {
+  await page.route("**/sprites-base.bin?v=*", async (route) => {
     await bundleHeld;
     await route.continue();
   });

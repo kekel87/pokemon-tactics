@@ -27,7 +27,6 @@
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -41,6 +40,7 @@ import { extname, join, resolve } from "node:path";
 import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
+import { contentHash } from "./content-hash.js";
 import { generationFileKey } from "./pokedex-generations.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
@@ -70,7 +70,6 @@ const RAISED_CRY_DB = -16;
 const LIMITER_CEILING_DB = -2;
 /** The file of the sounds any battle may play: all but the cries. */
 const BASE_FILE = "base";
-const HASH_LENGTH = 8;
 
 /**
  * Interface sound key → PokeRogue `audio/ui/` file (plan 240): the cursor moving, a window opening,
@@ -449,7 +448,7 @@ async function main(): Promise<void> {
   for (const [file, chunks] of [...chunksByFile].sort(([a], [b]) => a.localeCompare(b))) {
     const bytes = Buffer.concat(chunks);
     writeFileSync(join(BUNDLE_DIR, `sounds-${file}.bin`), bytes);
-    files[file] = createHash("sha256").update(bytes).digest("hex").slice(0, HASH_LENGTH);
+    files[file] = contentHash(bytes);
   }
   const effects = Object.fromEntries(
     Object.entries(effectEvents).sort(([a], [b]) => a.localeCompare(b)),

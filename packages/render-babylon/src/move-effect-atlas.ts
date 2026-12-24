@@ -11,7 +11,7 @@ export interface MoveEffectStrip {
   rows: number;
 }
 
-export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png";
+export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=ab611e85";
 export const MOVE_EFFECT_SHEET_WIDTH = 2048;
 export const MOVE_EFFECT_SHEET_HEIGHT = 1022;
 

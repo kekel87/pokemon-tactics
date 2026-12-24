@@ -1,0 +1,35 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { MOVE_EFFECT_SHEET_URL } from "../../../render-babylon/src/move-effect-atlas";
+import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
+import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
+  type: "json",
+};
+import worldMapManifest from "../../public/assets/world-map/world-map.json" with { type: "json" };
+
+const PUBLIC_DIRECTORY = join(import.meta.dirname, "../../public");
+const [moveEffectSheet = "", moveEffectHash = ""] = MOVE_EFFECT_SHEET_URL.split("?v=");
+
+/** Every file read by offset or by position, with the hash its index puts in its URL. */
+const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
+  ...Object.entries(spriteManifest.files).map(
+    ([key, { hash }]) => [`assets/sprites/sprites-${key}.bin`, hash] as const,
+  ),
+  ["assets/sprites/portraits.png", spriteManifest.portraitGrid.hash],
+  ["assets/sprites/item-icons.png", spriteManifest.itemIconGrid.hash],
+  ...Object.entries(soundManifest.files).map(
+    ([key, hash]) => [`assets/audio/sounds-${key}.bin`, hash] as const,
+  ),
+  ["assets/world-map/world-map.png", worldMapManifest.imageHash],
+  [moveEffectSheet, moveEffectHash],
+];
+
+describe("content hashes", () => {
+  it.each(HASHED_FILES)("%s holds the bytes its index names", (path, hash) => {
+    const bytes = readFileSync(join(PUBLIC_DIRECTORY, path));
+
+    expect(createHash("sha256").update(bytes).digest("hex").slice(0, 8)).toBe(hash);
+  });
+});
