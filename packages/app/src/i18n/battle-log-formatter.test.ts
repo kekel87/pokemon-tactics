@@ -1,4 +1,5 @@
 import {
+  type BattleEvent,
   BattleEventType,
   DefensiveKind,
   Direction,
@@ -167,6 +168,23 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ) as BattleLogEntry[];
       expect(result).toHaveLength(1);
     });
+  });
+
+  it.each<[BattleEvent, string]>([
+    [
+      { type: BattleEventType.ItemBurned, pokemonId: "Exagide", itemId: "x" },
+      "L'objet Baie Oran d'Exagide est réduit en cendres !",
+    ],
+    [
+      { type: BattleEventType.ItemStolen, thiefId: "pika", victimId: "Exagide", itemId: "x" },
+      "Pikachu vole l'objet Baie Oran d'Exagide !",
+    ],
+  ])("elides after an item: %j", (event, message) => {
+    const result = formatBattleEvent(event, {
+      ...frContext,
+      getItemName: () => "Baie Oran",
+    }) as BattleLogEntry;
+    expect(result.message).toBe(message);
   });
 
   it("elides before the holder of a talent", () => {
