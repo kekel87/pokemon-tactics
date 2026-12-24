@@ -14,6 +14,7 @@ import movesReference from "../../reference/moves.json";
 import locationsEn from "../i18n/locations.en.json";
 import locationsEs from "../i18n/locations.es.json";
 import locationsFr from "../i18n/locations.fr.json";
+import { loadData } from "../load-data";
 import { adventureSpecies } from "./adventure-species";
 import { JOHTO_ENCOUNTERS } from "./johto-encounters";
 import { JOHTO_LEVEL_EVOLUTIONS } from "./johto-evolutions";
@@ -249,6 +250,34 @@ describe("Johto wild Pokémon", () => {
       expect(adventureSpecies(from).id).toBe(from);
       expect(adventureSpecies(to).id).toBe(to);
     }
+  });
+});
+
+describe("Johto species", () => {
+  it("can all fight: a combat sheet, and a move the game plays", () => {
+    const { pokemon, moves } = loadData();
+    const fighters = new Set(pokemon.map((entry) => entry.id));
+    const playable = new Set(moves.map((move) => move.id));
+    const members = [
+      ...JOHTO_TRAINERS.flatMap((trainer) => trainer.team),
+      ...Object.values(JOHTO_ENCOUNTERS).flatMap((slots) =>
+        slots.map(({ species, minLevel }) => ({ species, level: minLevel })),
+      ),
+      ...story.legends,
+      ...story.gifts.flatMap(({ choices, level }) =>
+        choices.map((species) => ({ species, level })),
+      ),
+    ];
+
+    expect(members.filter(({ species }) => !fighters.has(species))).toEqual([]);
+    expect(
+      members.filter(
+        ({ species, level }) =>
+          !adventureSpecies(species).learnset.some(
+            (move) => move.level <= level && playable.has(move.moveId),
+          ),
+      ),
+    ).toEqual([]);
   });
 });
 

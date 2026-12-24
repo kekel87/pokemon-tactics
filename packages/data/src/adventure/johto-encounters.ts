@@ -421,7 +421,7 @@ export const JOHTO_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "rattata", minLevel: 3, maxLevel: 6, weight: 72 },
     { species: "gastly", minLevel: 3, maxLevel: 6, weight: 28 },
   ],
-  "ruins-of-alph": [{ species: "unown", minLevel: 5, maxLevel: 5, weight: 100 }],
+  "ruins-of-alph": [{ species: "natu", minLevel: 18, maxLevel: 24, weight: 100 }],
   "slowpoke-well": [
     { species: "zubat", minLevel: 5, maxLevel: 8, weight: 85 },
     { species: "slowpoke", minLevel: 6, maxLevel: 8, weight: 15 },

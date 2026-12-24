@@ -66,7 +66,8 @@ const ENCOUNTER_SOURCES: Readonly<
   "sprout-tower": [GRASS, "D15R0102", "D15R0103"],
   "bell-tower": [GRASS, "D17R0102", "D17R0104", "D17R0106", "D17R0108", "D17R0112"],
   "burned-tower": [GRASS, "D18R0101", "D18R0102"],
-  "ruins-of-alph": [GRASS, "D24R0205"],
+  // Les salles souterraines n'ont que Zarbi, absent du jeu (decision-1272) : restent les hautes herbes.
+  "ruins-of-alph": [GRASS, "D24R0101"],
   "slowpoke-well": [GRASS, "D26R0102"],
   "mt-mortar": [GRASS, "D38R0101", "D38R0102"],
   "whirl-islands": [GRASS, "D40R0101", "D40R0102", "D40R0104", "D40R0106"],
@@ -101,6 +102,9 @@ const ENCOUNTER_SOURCES: Readonly<
     ["route-41-1", "route-41-2", "route-41-3"].map((id) => [id, [SURF, "W41"] as const]),
   ),
 };
+
+/** Queulorior ne sait que Gribouille, que le jeu n'a pas : il ne pourrait rien faire en combat. */
+const SPECIES_WITHOUT_MOVE: ReadonlySet<string> = new Set(["smeargle"]);
 
 const isPerVersion = <Value>(value: PerVersion<Value>): value is Readonly<Record<Version, Value>> =>
   typeof value === "object" && value !== null && "HEARTGOLD" in value;
@@ -197,7 +201,9 @@ function buildEncounters(): Record<string, WildEncounterSlot[]> {
       if (!encounters) {
         throw new Error(`plan sans rencontres : ${map} (${node.id})`);
       }
-      return drawsOf(encounters, medium);
+      return drawsOf(encounters, medium).filter(
+        ({ species }) => !SPECIES_WITHOUT_MOVE.has(species),
+      );
     });
     if (draws.length === 0) {
       throw new Error(`aucune rencontre pour ${node.id}`);
@@ -242,6 +248,7 @@ const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
   MAP_CIANWOOD_GYM: { nodes: ["cianwood-city"] },
   MAP_MOUNT_MORTAR_1F_BACK: { nodes: ["mt-mortar"], site: "mt-mortar" },
   MAP_MOUNT_MORTAR_2F: { nodes: ["mt-mortar"], site: "mt-mortar-depths" },
+  MAP_RUINS_OF_ALPH: { nodes: ["ruins-of-alph"] },
   MAP_LAKE_OF_RAGE: { nodes: ["lake-of-rage"] },
   MAP_TEAM_ROCKET_HEADQUARTERS_B1F: { nodes: ["mahogany-town"], site: "mahogany-hideout" },
   MAP_TEAM_ROCKET_HEADQUARTERS_B2F: { nodes: ["mahogany-town"], site: "mahogany-hideout" },
@@ -261,7 +268,6 @@ const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
 /** Les plans de Johto dont les dresseurs ne sont pas repris, et pourquoi (plan 322). */
 const LEFT_OUT: Readonly<Record<string, string>> = {
   MAP_ROUTE_47: "route absente de la carte",
-  MAP_RUINS_OF_ALPH: "niveau 26 au bord de la Route 32, derrière l'eau dans le jeu",
   MAP_SS_AQUA_1F_SOUTHEAST_ROOMS: "l'Aquaria mène à Kanto, après la Ligue",
   MAP_SS_AQUA_1F_SOUTHWEST_ROOMS: "l'Aquaria mène à Kanto, après la Ligue",
   MAP_SS_AQUA_1F_NORTHEAST_ROOMS: "l'Aquaria mène à Kanto, après la Ligue",
