@@ -568,6 +568,17 @@ describe("what the forecast owes to the panels", () => {
     expect(lossAgainst("sturdy")).not.toBeNull();
     expect(lossAgainst("wonder-guard")).toBeNull();
   });
+
+  it("a dash that a foe on screen keeps off its partner costs no recoil either", () => {
+    const lossBeside = (abilityId: string) => {
+      const scene = scenario();
+      const guard = { ...pokemonOf(scene, "defender"), id: "guard", abilityId };
+      scene.state.pokemon.set(guard.id, { ...guard, position: { x: 4, y: 2 } });
+      return build(scene, ["defender"], 0, "flare-blitz")?.attack.userLoss;
+    };
+    expect(lossBeside("sturdy")).not.toBeNull();
+    expect(lossBeside("dazzling")).toBeNull();
+  });
 });
 
 describe("what the preview tells of a cost, or of nothing", () => {
