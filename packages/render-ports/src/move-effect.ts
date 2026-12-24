@@ -99,6 +99,10 @@ export interface MoveEffectSpec {
   targetPokemonId?: string;
   /** The status shown, for the `status` form. */
   status?: StatusType;
+  /** The move behind the effect, for the few that have a look of their own (plan 319). */
+  moveId?: string;
+  /** Combat ms since the attack started — its sounds are timed from there. */
+  sinceAttackStartMs?: number;
 }
 
 /**

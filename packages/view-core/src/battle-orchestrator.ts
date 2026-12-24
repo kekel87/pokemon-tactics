@@ -306,6 +306,10 @@ interface Strike {
 interface AttackStaging {
   attackerId: string;
   moveId: string;
+  /** The move that struck: the called one when another move called it. */
+  resolvedMoveId: string;
+  /** Combat-clock time the attack started at: its sounds are timed from there. */
+  startedAtMs: number;
   /** The move's type as it struck (morphs included): it tints the blows' sparks. */
   moveType: PokemonType;
   /** The animation's end, awaited before the next displacement / beat. */
@@ -2712,6 +2716,8 @@ export class BattleOrchestrator {
     const attack: AttackStaging = {
       attackerId,
       moveId,
+      resolvedMoveId: event.resolvedMoveId ?? moveId,
+      startedAtMs: combatClock.now(),
       moveType: event.resolvedType ?? move?.type ?? PokemonType.Normal,
       done: null,
       effectsDone: [],
@@ -2755,7 +2761,7 @@ export class BattleOrchestrator {
         attack.trailing = true;
         this.board.setAfterImages(attackerId, true);
       }
-      const effect = this.playMoveEffect(event, form, attack.moveType);
+      const effect = this.playMoveEffect(event, form, attack);
       attack.effectsDone.push(effect.done);
       await effect.impact;
       if (this.disposed) {
@@ -2929,14 +2935,16 @@ export class BattleOrchestrator {
   private playMoveEffect(
     event: MoveStartedEvent,
     form: MoveEffectForm,
-    type: PokemonType,
+    attack: AttackStaging,
   ): MoveEffectPlayback {
     const playback = this.board.playMoveEffect(event.attackerId, {
       form,
-      type,
+      type: attack.moveType,
       targetPosition: event.targetPosition,
       affectedTiles: event.affectedTiles,
       effectiveness: 1,
+      moveId: attack.resolvedMoveId,
+      sinceAttackStartMs: combatClock.now() - attack.startedAtMs,
     });
     this.cueEffect(form, playback);
     return playback;
@@ -2974,6 +2982,7 @@ export class BattleOrchestrator {
       targetPosition: target.position,
       affectedTiles: [],
       effectiveness: strike.effectiveness,
+      moveId: attack.resolvedMoveId,
     });
     this.cueEffect(MoveEffectForm.Impact, playback);
   }

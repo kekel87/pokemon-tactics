@@ -2218,6 +2218,22 @@ describe("BattleOrchestrator — les effets des attaques (plan 234)", () => {
     expect(effectForms(staging.cues)).toEqual([MoveEffectForm.Bite]);
   });
 
+  it("names the move and its elapsed time, for the moves with a look of their own (plan 319)", async () => {
+    const playMoveEffect = vi.fn(() => TIMED_EFFECT);
+    await playMoveWithEffects("ember", { playMoveEffect });
+
+    expect(playMoveEffect).toHaveBeenNthCalledWith(
+      1,
+      ACTIVE_ID,
+      expect.objectContaining({ moveId: "ember", sinceAttackStartMs: expect.any(Number) }),
+    );
+    expect(playMoveEffect).toHaveBeenNthCalledWith(
+      2,
+      TARGET_ID,
+      expect.objectContaining({ form: MoveEffectForm.Impact, moveId: "ember" }),
+    );
+  });
+
   it("cues nothing for an effect the scene has nothing to play", async () => {
     const staging = await playMoveWithEffects("ember", {});
 
