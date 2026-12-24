@@ -6111,7 +6111,12 @@ export class BattleEngine {
 
     if (!isForfeit) {
       this.report(soulHeartBoosts(this.state, pokemonId), events);
-      const received = receiveTalent(this.state, pokemon, talentAtFall);
+      const received = receiveTalent(
+        this.state,
+        pokemon,
+        talentAtFall,
+        this.abilityRegistry ?? undefined,
+      );
       this.report(received, events);
       // An aura works from the moment it is received, a KO by poison included.
       if (received.length > 0) {
