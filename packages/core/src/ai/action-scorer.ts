@@ -106,6 +106,7 @@ import {
   occupantAt,
   statusMoveRatio,
   survivesLethalHit,
+  worstBlowAgainst,
   wouldKoUs,
 } from "./threat-detection";
 import { weatherAdvantage } from "./weather-advantage";
@@ -1317,10 +1318,7 @@ function exposureCost(
     const estimate = engine.estimateDamage(caster.id, move.id, enemy.id);
     return (estimate?.min ?? 0) < enemy.currentHp || survivesLethalHit(enemy, capabilities, move);
   });
-  const usual = Math.max(
-    0,
-    ...threats.map((enemy) => bestEnemyDamageAgainst(enemy, caster, engine, "likely")),
-  );
+  const usual = worstBlowAgainst(threats, caster, engine, "likely");
   if (usual < caster.currentHp && usual * 2 >= caster.currentHp) {
     return scoringWeights.killPotential * faintingCost(caster, [], engine);
   }
@@ -4204,7 +4202,10 @@ function oozedBy(
   return Math.max(1, Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction));
 }
 
-/** What the Clone of `target` takes from the hit: never more than the HP it is known to have left. */
+/**
+ * What the Clone of `target` takes from the hit: never more than the HP it is known to have left, nor
+ * than what its holder doesn't take.
+ */
 function cloneLossOf(
   engine: BattleEngine,
   target: PokemonInstance,
@@ -4213,7 +4214,10 @@ function cloneLossOf(
 ): number {
   return estimate.pastClone === undefined
     ? 0
-    : Math.min(knownCloneHp(engine, target, capabilities), estimate.likely);
+    : Math.min(
+        knownCloneHp(engine, target, capabilities),
+        estimate.likely - estimate.pastClone.likely,
+      );
 }
 
 /** A target an attack touches, with what the AI expects to happen to it. */
@@ -4668,7 +4672,7 @@ function scoreMove(
    *
    * Le patron dominant du genre est une CARTE DE MENACE statique, pas une simulation : Wargroove
    * (« Threat Assessment »), XCOM (`MoveWeightProfiles`). La primitive existait déjà chez nous —
-   * `bestEnemyDamageAgainst` — mais n'était lue que pour le cas du recul. À l'inverse, l'IA de Fire
+   * `worstBlowAgainst` aujourd'hui — mais n'était lue que pour le cas du recul. À l'inverse, l'IA de Fire
    * Emblem est connue et moquée pour ne JAMAIS évaluer son propre danger : elle attaque à dégât nul
    * en se faisant tuer au contre. C'était notre trou exact.
    *
@@ -4697,18 +4701,11 @@ function exposurePenalty(
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
-  let pireDegat = 0;
-  for (const enemy of enemies) {
-    const distance = manhattanDistance(enemy.position, destination);
-    // Hors de portée de tout : une menace qui ne peut pas nous atteindre depuis là n'en est pas une.
-    if (distance > EXPOSURE_REACH) {
-      continue;
-    }
-    const degat = bestEnemyDamageAgainst(enemy, pokemon, engine, "likely");
-    if (degat > pireDegat) {
-      pireDegat = degat;
-    }
-  }
+  // Hors de portée de tout : une menace qui ne peut pas nous atteindre depuis là n'en est pas une.
+  const menaces = enemies.filter(
+    (enemy) => manhattanDistance(enemy.position, destination) <= EXPOSURE_REACH,
+  );
+  const pireDegat = worstBlowAgainst(menaces, pokemon, engine, "likely");
   if (pireDegat <= 0) {
     return 0;
   }
