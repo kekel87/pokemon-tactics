@@ -10,6 +10,7 @@ import {
   isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
+  MAX_LEVEL,
   movesLearnedBetween,
   type Nature,
   PlaceStyle,
@@ -538,7 +539,10 @@ export function applyAdventureOutcome(
   // d'ajouter les capturés, qui ne gagnent pas l'XP de leur propre capture.
   const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
   if (gained > 0) {
-    lines.push({ kind: "experience", amount: gained });
+    // Une équipe à terre ou toute au niveau maximal n'en reçoit pas : rien à annoncer.
+    if (save.team.some((pokemon) => pokemon.currentHp > 0 && pokemon.level < MAX_LEVEL)) {
+      lines.push({ kind: "experience", amount: gained });
+    }
     for (const pokemon of save.team) {
       if (pokemon.currentHp > 0) {
         grow(save, pokemon, gained, lines);
