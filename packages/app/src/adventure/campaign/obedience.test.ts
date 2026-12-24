@@ -1,0 +1,89 @@
+import { WorldMapGraph } from "@pokemon-tactic/core";
+import { AdventureRegionId, loadJohtoWorldMap } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
+import { createOwnedPokemon, migrateSave, receivePokemon } from "./adventure-save";
+import { mayDisobey, missingObedienceBadge, obedienceCap } from "./obedience";
+import { travelToRegion } from "./region-travel";
+import { buildTestSave } from "./test-saves";
+
+const { Johto, Kanto } = AdventureRegionId;
+
+function kantoTeamInJohto() {
+  const save = buildTestSave("kanto-fini");
+  travelToRegion(save, Johto);
+  return save;
+}
+
+describe("obedience", () => {
+  it("never concerns a Pokémon of the region, whatever its level", () => {
+    const save = buildTestSave("johto-depart");
+    const strong = createOwnedPokemon(save, "typhlosion", 100);
+
+    expect(mayDisobey(save, strong)).toBe(false);
+    expect(missingObedienceBadge(save, strong)).toBeNull();
+  });
+
+  it("raises the cap with the badges of the region being played", () => {
+    const save = kantoTeamInJohto();
+    const caps = ["zephyr", "hive", "plain", "fog", "storm", "mineral", "glacier", "rising"].map(
+      (badge) => {
+        save.badges.push(`${badge}-badge`);
+        return obedienceCap(save);
+      },
+    );
+
+    expect(obedienceCap(kantoTeamInJohto())).toBe(10);
+    expect(caps).toEqual([20, 30, 30, 50, 50, 70, 70, 100]);
+    travelToRegion(save, Kanto);
+    expect(obedienceCap(save)).toBe(100);
+  });
+
+  it("names the badge that would make it obey", () => {
+    const save = kantoTeamInJohto();
+    const badgeFor = (level: number) =>
+      missingObedienceBadge(save, { ...createOwnedPokemon(save, "pidgeot", level), origin: Kanto });
+
+    expect([10, 11, 25, 50, 60, 71].map(badgeFor)).toEqual([
+      null,
+      "zephyr-badge",
+      "hive-badge",
+      "fog-badge",
+      "mineral-badge",
+      "rising-badge",
+    ]);
+  });
+
+  it("gives every Pokémon of a save without origin the region it was played in", () => {
+    const save = buildTestSave("kanto-fini");
+    const old = {
+      ...save,
+      team: save.team.map(({ origin: _origin, ...pokemon }) => pokemon),
+    };
+
+    expect(migrateSave(JSON.parse(JSON.stringify(old)))).toEqual(save);
+  });
+
+  it("reaches the battle for foreign Pokémon above the cap only", async () => {
+    const node = new WorldMapGraph(await loadJohtoWorldMap()).node("route-29-1");
+    const wild: AdventureEncounter = {
+      kind: "wild",
+      nodeId: "route-29-1",
+      foes: [{ species: "sentret", level: 3 }],
+    };
+    const save = kantoTeamInJohto();
+    const [strongest] = save.team;
+    save.team = strongest === undefined ? [] : [strongest];
+    receivePokemon(save, createOwnedPokemon(save, "cyndaquil", 5));
+
+    const { setup } = buildAdventureCombat(save, wild, node);
+    const local = buildAdventureCombat(buildTestSave("johto-depart"), wild, node).setup;
+
+    const context = setup.adventure;
+    const caps = context?.battle.obedienceCaps ?? {};
+    expect(Object.entries(caps).map(([id, cap]) => [context?.playerUids[id], cap])).toEqual([
+      [strongest?.uid, 10],
+    ]);
+    expect(local.adventure?.battle.obedienceCaps).toBeUndefined();
+  });
+});

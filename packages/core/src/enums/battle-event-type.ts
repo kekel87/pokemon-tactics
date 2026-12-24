@@ -78,6 +78,7 @@ export const BattleEventType = {
   BatonPassed: "baton_passed",
   StatBoostsStolen: "stat_boosts_stolen",
   Flinched: "flinched",
+  OrderIgnored: "order_ignored",
   AuraPosted: "aura_posted",
   AuraDissipated: "aura_dissipated",
   AuraBroken: "aura_broken",

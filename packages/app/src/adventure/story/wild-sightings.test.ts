@@ -124,7 +124,10 @@ describe("wild Pokémon in sight on the map", () => {
       {
         ...VICTORY,
         captured: [
-          { ...createOwnedPokemon({ nextUid: 1 }, "pidgey", 3, () => 0), species: "pidgey" },
+          {
+            ...createOwnedPokemon(buildTestSave("azuria"), "pidgey", 3, () => 0),
+            species: "pidgey",
+          },
         ],
       },
     ],

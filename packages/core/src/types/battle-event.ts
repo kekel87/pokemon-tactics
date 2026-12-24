@@ -385,6 +385,8 @@ export type BattleEvent =
       targetId: string;
     }
   | { type: typeof BattleEventType.Flinched; pokemonId: string }
+  /** Aventure : un Pokémon d'une autre région, de trop haut niveau, n'écoute pas (decision-1212). */
+  | { type: typeof BattleEventType.OrderIgnored; pokemonId: string }
   | {
       type: typeof BattleEventType.AuraPosted;
       casterId: string;

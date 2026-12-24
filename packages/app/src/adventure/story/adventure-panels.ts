@@ -31,6 +31,7 @@ import {
   raiseInTeam,
 } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { missingObedienceBadge } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
@@ -427,6 +428,12 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HT
 
   const body = el("div", "adv-grow");
   body.append(head, hp, xpBar, moves);
+  const missingBadge = missingObedienceBadge(requireAdventure(), pokemon);
+  if (missingBadge !== null) {
+    const warning = el("small", "adv-warning", "adv-disobeys");
+    warning.textContent = story("panel.disobeys", { badge: badgeName(missingBadge) });
+    body.append(warning);
+  }
   const side = el("div", "adv-card-actions");
   side.append(...actions);
   card.append(portrait, body, side);
