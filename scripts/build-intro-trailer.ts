@@ -112,7 +112,7 @@ interface PlatformColumn {
 
 const PLATFORM_COLUMNS: readonly PlatformColumn[] = [
   { title: "PC & MAC", subtitle: "Mouse and keyboard", glyphs: ["mouse", "keycap"] },
-  { title: "GAMEPAD", subtitle: "Fully remappable", glyphs: ["gamepad"] },
+  { title: "GAMEPAD", subtitle: "Remappable buttons", glyphs: ["gamepad"] },
   { title: "PHONE", subtitle: "Touch, pinch and drag", glyphs: ["phone"] },
 ];
 
@@ -156,7 +156,7 @@ const TIMELINE: readonly Shot[] = [
   {
     kind: "card",
     title: "BUILD YOUR TEAM",
-    subtitle: "151 Pokémon, four moves, a held item, stat points",
+    subtitle: "Nine generations, four moves, a held item, stat points",
   },
   { kind: "clip", fromBeat: "mes-equipes", toBeat: "build-applique" },
   {
