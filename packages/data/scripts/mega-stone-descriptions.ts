@@ -1,13 +1,13 @@
 import type { PokemonType } from "@pokemon-tactic/core";
 import { getPokemonName } from "../src/i18n/index";
 import { getTypeName } from "../src/i18n/type-names";
+import { getSpeciesId } from "../src/loaders/reference-index";
 import { nameOfMega, readMegaStones } from "../src/playable/mega-stones";
 import type { AbilityEntry, ItemEntry, PokemonEntry } from "./build-reference";
 import type { DescriptionOverride } from "./description-overrides";
 
 type Language = keyof DescriptionOverride;
 
-/** The English sentence is the one `readMegaStones` reads: its first full stop must stay there. */
 const TEXTS: Readonly<
   Record<
     Language,
@@ -31,7 +31,7 @@ const TEXTS: Readonly<
   },
 };
 
-/** What each Mega Stone gives, from the data: PokeAPI says the same of Dracaufite X and of Dracaufite Y. */
+/** What each Mega Stone gives, from the data: PokeAPI says the same of Dracaufite X and of Dracaufite Y. The Megas of one stone share their types and their talent. */
 export function megaStoneDescriptions(
   items: readonly ItemEntry[],
   pokemon: readonly PokemonEntry[],
@@ -40,7 +40,7 @@ export function megaStoneDescriptions(
   const forms = new Map(pokemon.flatMap((species) => species.forms.map((form) => [form.id, form])));
   const abilityNames = new Map(abilities.map(({ id, names }) => [id, names]));
   return Object.fromEntries(
-    [...readMegaStones(items)].map(([itemId, stone]) => {
+    [...readMegaStones(items)].map(([itemId, [stone]]) => {
       const mega = forms.get(stone.definitionId);
       const abilityName = abilityNames.get(mega?.abilities.ability1 ?? "");
       if (mega === undefined || abilityName === undefined) {
@@ -50,7 +50,10 @@ export function megaStoneDescriptions(
         const { allows, types, ability } = TEXTS[language];
         const typeNames = mega.types.map((type) => getTypeName(type as PokemonType, language));
         return [
-          allows(getPokemonName(stone.speciesId, language), nameOfMega(stone, language)),
+          allows(
+            getPokemonName(getSpeciesId(stone.definitionId), language),
+            nameOfMega(stone.definitionId, language),
+          ),
           `${types[typeNames.length > 1 ? 1 : 0]}${typeNames.join(", ")}.`,
           `${ability}${abilityName[language]}.`,
         ].join(" ");

@@ -34,12 +34,12 @@
       "es": "Piel Celeste"
     },
     "shortDescription": {
-      "en": "Turns the bearer's normal moves into flying moves and strengthens them to 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Flying-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Vol. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Volador y aumenta ligeramente su potencia."
     },
     "longDescription": {
-      "en": "Turns the bearer's normal-type moves into flying-type moves.  Moves changed by this ability have 1.3× their power.",
+      "en": "The Pokémon's Normal-type moves become Flying-type moves and their power is boosted by 20%.",
       "fr": "Les capacités de type Normal deviennent de type Vol. Leur puissance augmente légèrement.",
       "es": "Convierte los movimientos de tipo Normal en tipo Volador y aumenta ligeramente su potencia."
     },
@@ -354,6 +354,32 @@
       "en": "While this Pokémon is on the field, dark aura and fairy aura weaken moves of their respective types to 2/3 their power, rather than strengthening them.",
       "fr": "Inverse l’effet des talents « Aura » afin que ceux-ci baissent la puissance des capacités affectées au lieu de l’augmenter.",
       "es": "Invierte los efectos de las auras, por lo que baja la potencia de ciertos movimientos en vez de subirla."
+    },
+    "flags": {
+      "breakable": true,
+      "ignorable": true,
+      "unsuppressable": false,
+      "uncopyable": false,
+      "inertOnCopy": false
+    }
+  },
+  {
+    "id": "aura-guard",
+    "generation": 9,
+    "names": {
+      "en": "Aura Guard",
+      "fr": "Aura Protectrice",
+      "es": "Aura Protectora"
+    },
+    "shortDescription": {
+      "en": "The Pokémon takes half damage from moves that make contact.",
+      "fr": "Les dégâts des capacités à contact subis par le Pokémon sont réduits de moitié.",
+      "es": "Reduce a la mitad el daño que el Pokémon recibe de los movimientos de contacto."
+    },
+    "longDescription": {
+      "en": "The Pokémon takes half damage from moves that make contact.",
+      "fr": "Les dégâts des capacités à contact subis par le Pokémon sont réduits de moitié.",
+      "es": "Reduce a la mitad el daño que el Pokémon recibe de los movimientos de contacto."
     },
     "flags": {
       "breakable": true,
@@ -1408,18 +1434,18 @@
     "generation": 9,
     "names": {
       "en": "Dragonize",
-      "fr": "Dragonize",
+      "fr": "Peau Draconique",
       "es": "Piel Dragontina"
     },
     "shortDescription": {
       "en": "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
-      "fr": null,
-      "es": null
+      "fr": "Les capacités de type Normal du Pokémon prennent le type Dragon et leur puissance est multipliée par 1,2.",
+      "es": "Los movimientos de tipo Normal del Pokémon pasan a ser de tipo Dragón y su potencia aumenta un 20 %."
     },
     "longDescription": {
       "en": "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
-      "fr": null,
-      "es": null
+      "fr": "Les capacités de type Normal du Pokémon prennent le type Dragon et leur puissance est multipliée par 1,2.",
+      "es": "Los movimientos de tipo Normal del Pokémon pasan a ser de tipo Dragón y su potencia aumenta un 20 %."
     },
     "flags": {
       "breakable": false,
@@ -1586,6 +1612,32 @@
     }
   },
   {
+    "id": "eelevate",
+    "generation": 9,
+    "names": {
+      "en": "Eelevate",
+      "fr": "Lévitaboost",
+      "es": "Impulso Anguila"
+    },
+    "shortDescription": {
+      "en": "The Pokémon floats: it is immune to Ground-type moves, Spikes, Toxic Spikes and Sticky Web. When it knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+      "fr": "Le Pokémon flotte au-dessus du sol, ce qui l'immunise contre les capacités de type Sol, Picots, Pics Toxik et Toile Gluante. Quand il met un adversaire K.O. avec une attaque, sa stat la plus élevée augmente de 1 cran.",
+      "es": "El Pokémon flota: es inmune a los movimientos de tipo Tierra, Púas, Púas Tóxicas y Red Viscosa. Si debilita a un objetivo con un ataque, su característica más alta sube 1 nivel."
+    },
+    "longDescription": {
+      "en": "The Pokémon floats: it is immune to Ground-type moves, Spikes, Toxic Spikes and Sticky Web. When it knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+      "fr": "Le Pokémon flotte au-dessus du sol, ce qui l'immunise contre les capacités de type Sol, Picots, Pics Toxik et Toile Gluante. Quand il met un adversaire K.O. avec une attaque, sa stat la plus élevée augmente de 1 cran.",
+      "es": "El Pokémon flota: es inmune a los movimientos de tipo Tierra, Púas, Púas Tóxicas y Red Viscosa. Si debilita a un objetivo con un ataque, su característica más alta sube 1 nivel."
+    },
+    "flags": {
+      "breakable": true,
+      "ignorable": true,
+      "unsuppressable": false,
+      "uncopyable": false,
+      "inertOnCopy": false
+    }
+  },
+  {
     "id": "effect-spore",
     "generation": 3,
     "names": {
@@ -1736,6 +1788,32 @@
     "flags": {
       "breakable": true,
       "ignorable": true,
+      "unsuppressable": false,
+      "uncopyable": false,
+      "inertOnCopy": false
+    }
+  },
+  {
+    "id": "fire-mane",
+    "generation": 9,
+    "names": {
+      "en": "Fire Mane",
+      "fr": "Crinière de Feu",
+      "es": "Crin de Fuego"
+    },
+    "shortDescription": {
+      "en": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
+      "fr": null,
+      "es": null
+    },
+    "longDescription": {
+      "en": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
+      "fr": null,
+      "es": null
+    },
+    "flags": {
+      "breakable": false,
+      "ignorable": false,
       "unsuppressable": false,
       "uncopyable": false,
       "inertOnCopy": false
@@ -3592,18 +3670,18 @@
     "generation": 9,
     "names": {
       "en": "Mega Sol",
-      "fr": "Mega Sol",
+      "fr": "Méga-Soleil",
       "es": "Megasolar"
     },
     "shortDescription": {
       "en": "The Pokémon can use its moves as if the weather were harsh sunlight.",
-      "fr": null,
-      "es": null
+      "fr": "Le Pokémon peut utiliser ses capacités comme si le soleil brillait, même si ce n'est pas le cas.",
+      "es": "El Pokémon puede usar sus movimientos como si hiciera sol, aunque no sea así."
     },
     "longDescription": {
-      "en": "Even when the sunlight has not turned harsh, the Pokémon can use its moves as if the weather were harsh sunlight.",
-      "fr": null,
-      "es": null
+      "en": "The Pokémon can use its moves as if the weather were harsh sunlight.",
+      "fr": "Le Pokémon peut utiliser ses capacités comme si le soleil brillait, même si ce n'est pas le cas.",
+      "es": "El Pokémon puede usar sus movimientos como si hiciera sol, aunque no sea así."
     },
     "flags": {
       "breakable": false,
@@ -4424,18 +4502,18 @@
     "generation": 9,
     "names": {
       "en": "Piercing Drill",
-      "fr": "Piercing Drill",
+      "fr": "Transperceuse",
       "es": "Turbotaladro"
     },
     "shortDescription": {
-      "en": "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves.",
-      "fr": null,
-      "es": null
+      "en": "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+      "fr": "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+      "es": "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño."
     },
     "longDescription": {
-      "en": "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves, dealing 1/4 of the damage that the move would otherwise deal. Everything aside from the target's protective effects is still triggered.",
-      "fr": null,
-      "es": null
+      "en": "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+      "fr": "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+      "es": "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño."
     },
     "flags": {
       "breakable": false,
@@ -6188,6 +6266,32 @@
     }
   },
   {
+    "id": "special-order",
+    "generation": 9,
+    "names": {
+      "en": "Special Order",
+      "fr": "Saveur Spéciale",
+      "es": "Comanda Especial"
+    },
+    "shortDescription": {
+      "en": "When the Pokémon enters the battle or Mega Evolves, its Sp. Atk is boosted by 1 stage.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, son Attaque Spéciale augmente de 1 cran.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, su Ataque Especial sube 1 nivel."
+    },
+    "longDescription": {
+      "en": "When the Pokémon enters the battle or Mega Evolves, its Sp. Atk is boosted by 1 stage.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, son Attaque Spéciale augmente de 1 cran.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, su Ataque Especial sube 1 nivel."
+    },
+    "flags": {
+      "breakable": false,
+      "ignorable": false,
+      "unsuppressable": false,
+      "uncopyable": false,
+      "inertOnCopy": false
+    }
+  },
+  {
     "id": "speed-boost",
     "generation": 3,
     "names": {
@@ -6218,18 +6322,18 @@
     "generation": 9,
     "names": {
       "en": "Spicy Spray",
-      "fr": "Spicy Spray",
+      "fr": "Habanéruption",
       "es": "Salpicante"
     },
     "shortDescription": {
       "en": "When the Pokémon takes damage from a move, it burns the attacker.",
-      "fr": null,
-      "es": null
+      "fr": "Quand le Pokémon subit des dégâts d'une capacité, il brûle l'adversaire.",
+      "es": "Cuando el Pokémon recibe daño de un movimiento, quema al atacante."
     },
     "longDescription": {
       "en": "When the Pokémon takes damage from a move, it burns the attacker.",
-      "fr": null,
-      "es": null
+      "fr": "Quand le Pokémon subit des dégâts d'une capacité, il brûle l'adversaire.",
+      "es": "Cuando el Pokémon recibe daño de un movimiento, quema al atacante."
     },
     "flags": {
       "breakable": false,
