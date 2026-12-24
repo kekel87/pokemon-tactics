@@ -809,6 +809,7 @@ export interface Translations {
   "infoPanel.volatile.typeChanged": string;
   "infoPanel.volatile.noType": string;
   "infoPanel.volatile.abilityChanged": string;
+  "infoPanel.volatile.battleForm": string;
   "infoPanel.volatile.abilityChangedHidden": string;
   "infoPanel.volatile.abilitySealed": string;
   "infoPanel.volatile.cursed": string;
@@ -1411,6 +1412,7 @@ export interface Translations {
   "battleLog.terrainStatus.magma": string;
   "battleLog.terrainStatus.swamp": string;
   "battleLog.transformed": string;
+  "battleLog.formChanged": string;
   /** Bandeau de tour : à qui appartient ce tour (plan 201). */
   "battle.turnOwner.you": string;
   "battle.turnOwner.player": string;
@@ -1493,6 +1495,7 @@ export interface Translations {
   "describe.infoPanel.volatile.typeChanged": string;
   "describe.infoPanel.volatile.abilitySealed": string;
   "describe.infoPanel.volatile.abilityChanged": string;
+  "describe.infoPanel.volatile.battleForm": string;
   "describe.infoPanel.volatile.tormented": string;
   "describe.infoPanel.volatile.identified": string;
   "describe.infoPanel.volatile.raging": string;

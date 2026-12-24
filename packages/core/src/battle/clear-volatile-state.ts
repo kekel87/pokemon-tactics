@@ -16,10 +16,9 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   heldItemId: true,
   lockedHeldItemIds: true,
   formId: true,
+  battleForms: true,
   consumedItemId: true,
   ateBerryThisBattle: true,
-  disguiseBroken: true,
-  iceFaceBroken: true,
   hasRevivedAlly: true,
   timesHit: true,
 
@@ -34,6 +33,9 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   arenaTrapped: false,
   // Set by whoever brings it back: it arrives anew.
   arrival: false,
+  // Back in its starting form, shell included (plan 314).
+  disguiseBroken: false,
+  iceFaceBroken: false,
   attackStatOverride: false,
   chargingMove: false,
   chewedBerry: false,

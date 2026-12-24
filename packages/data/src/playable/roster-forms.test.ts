@@ -16,7 +16,7 @@ import pokemonNamesEs from "../i18n/pokemon-names.es.json" with { type: "json" }
 import pokemonNamesFr from "../i18n/pokemon-names.fr.json" with { type: "json" };
 import { loadData } from "../load-data";
 import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
-import { getLegalAbilities, getSpeciesRoot } from "../team/learnset-resolver";
+import { getSpeciesRoot } from "../team/learnset-resolver";
 import { getPokemonAbilities } from "../team/team-builder-catalog";
 import { buildTeamBuilderRegistry } from "../team/team-builder-registry";
 import { rosterSlot } from "../testing";
@@ -164,15 +164,16 @@ describe("what a form fixes", () => {
     }
   });
 
-  it("offers a special ability only once it is coded", () => {
+  it("offers the special abilities, all coded", () => {
     expect(getPokemonAbilities("rockruff").all).toEqual([
       "keen-eye",
       "vital-spirit",
       "steadfast",
       "own-tempo",
     ]);
-    expect(getLegalAbilities("zygarde")).toEqual(["aura-break", "power-construct"]);
-    expect(getPokemonAbilities("zygarde").all).toEqual(["aura-break"]);
+    for (const id of ["zygarde", "zygarde-10"]) {
+      expect(getPokemonAbilities(id).all).toEqual(["aura-break", "power-construct"]);
+    }
   });
 
   it("leaves the evolution stage of the other form alone", () => {

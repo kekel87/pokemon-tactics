@@ -815,6 +815,7 @@ const es: Translations = {
   "infoPanel.volatile.typeChanged": "Tipo {types}",
   "infoPanel.volatile.noType": "Sin tipo",
   "infoPanel.volatile.abilityChanged": "Habilidad {ability}",
+  "infoPanel.volatile.battleForm": "{form}",
   "infoPanel.volatile.abilityChangedHidden": "Habilidad cambiada",
   "infoPanel.volatile.abilitySealed": "Habilidad sellada",
   "infoPanel.volatile.cursed": "Maldito",
@@ -1447,6 +1448,7 @@ const es: Translations = {
   "battleLog.terrainStatus.magma": "¡El magma ha quemado a {name}!",
   "battleLog.terrainStatus.swamp": "¡El pantano ha envenenado a {name}!",
   "battleLog.transformed": "¡{name} se ha transformado!",
+  "battleLog.formChanged": "{name} cambia de forma: {form}.",
   "battle.turnOwner.you": "Tu turno",
   "battle.turnOwner.player": "Jugador {player}",
   "battle.turnOwner.ai": "IA",
@@ -1565,6 +1567,8 @@ const es: Translations = {
     "Su habilidad queda anulada hasta el final del combate.",
   "describe.infoPanel.volatile.abilityChanged":
     "Su habilidad ha sido sustituida por otra hasta el final del combate.",
+  "describe.infoPanel.volatile.battleForm":
+    "Ha cambiado de forma: sus tipos, estadísticas y peso son los de esta forma. Al debilitarse recupera su forma inicial.",
   "describe.infoPanel.volatile.tormented":
     "No puede usar el mismo movimiento dos veces seguidas. Un turno sin atacar lo libera.",
   "describe.infoPanel.volatile.identified":

@@ -814,6 +814,7 @@ const fr: Translations = {
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "Aucun type",
   "infoPanel.volatile.abilityChanged": "Talent {ability}",
+  "infoPanel.volatile.battleForm": "{form}",
   "infoPanel.volatile.abilityChangedHidden": "Talent modifié",
   "infoPanel.volatile.abilitySealed": "Talent scellé",
   "infoPanel.volatile.cursed": "Maudit",
@@ -1437,6 +1438,7 @@ const fr: Translations = {
   "battleLog.terrainStatus.magma": "{name} est brûlé par le magma !",
   "battleLog.terrainStatus.swamp": "{name} est empoisonné par le marécage !",
   "battleLog.transformed": "{name} se transforme !",
+  "battleLog.formChanged": "{name} change de forme : {form}.",
   "battle.turnOwner.you": "À vous",
   "battle.turnOwner.player": "Joueur {player}",
   "battle.turnOwner.ai": "IA",
@@ -1555,6 +1557,8 @@ const fr: Translations = {
   "describe.infoPanel.volatile.abilitySealed": "Son talent est désactivé jusqu'à la fin du combat.",
   "describe.infoPanel.volatile.abilityChanged":
     "Son talent a été remplacé par un autre jusqu'à la fin du combat.",
+  "describe.infoPanel.volatile.battleForm":
+    "Il a changé de forme : ses types, ses statistiques et son poids sont ceux de cette forme. Un K.O. lui rend sa forme de départ.",
   "describe.infoPanel.volatile.tormented":
     "Ne peut pas utiliser deux fois de suite la même attaque. Passer un tour sans attaquer la libère.",
   "describe.infoPanel.volatile.identified":

@@ -1,0 +1,113 @@
+import { BattleEventType } from "../enums/battle-event-type";
+import type { Nature } from "../enums/nature";
+import { StatName } from "../enums/stat-name";
+import type { BattleEvent } from "../types/battle-event";
+import type { BattleForm } from "../types/battle-form";
+import type { PokemonDefinition } from "../types/pokemon-definition";
+import type { PokemonInstance } from "../types/pokemon-instance";
+import type { StatSpread } from "../types/stat-spread";
+import { effectiveBaseSpeed } from "./effective-base-speed";
+import { computeCombatStats } from "./stat-calculator";
+import { computeMovement } from "./stat-modifier";
+
+/** The forms of a combatant, the one it joins the battle in first. */
+export function buildBattleForms(
+  definitions: readonly Pick<PokemonDefinition, "id" | "baseStats" | "weight">[],
+  level: number,
+  nature?: Nature,
+  statSpread?: StatSpread,
+): BattleForm[] {
+  return definitions.map(({ id, baseStats, weight }) => ({
+    definitionId: id,
+    baseStats: { ...baseStats },
+    combatStats: computeCombatStats(baseStats, level, nature, statSpread),
+    weight,
+  }));
+}
+
+/** Who it is whatever its form: the roster entry it joined the battle as. */
+export function startingDefinitionId(pokemon: PokemonInstance): string {
+  return pokemon.battleForms?.[0]?.definitionId ?? pokemon.definitionId;
+}
+
+/**
+ * The only way a combatant changes form: types, stats and weight become those of `definitionId`, its
+ * stages, ailment and item stay, and so does its HP unless the form has a different maximum (Zygarde:
+ * the difference is added). As in the games, what a move had done to its types and stats goes
+ * (Détrempage, Permuvitesse, Allègement).
+ *
+ * Nothing happens to a Morphing copy, nor to a mon that does not have the form or is already in it.
+ */
+export function changeBattleForm(
+  pokemon: PokemonInstance,
+  definitionId: string | undefined,
+  abilityId?: string,
+): BattleEvent[] {
+  const form = pokemon.battleForms?.find((known) => known.definitionId === definitionId);
+  if (
+    form === undefined ||
+    form.definitionId === pokemon.definitionId ||
+    pokemon.transformState !== undefined
+  ) {
+    return [];
+  }
+  const hpGap = form.combatStats.hp - pokemon.combatStats.hp;
+  pokemon.definitionId = form.definitionId;
+  pokemon.baseStats = form.baseStats;
+  pokemon.combatStats = form.combatStats;
+  pokemon.weight = form.weight;
+  pokemon.typeOverride = undefined;
+  pokemon.addedType = undefined;
+  pokemon.attackStatOverride = undefined;
+  pokemon.defenseStatOverride = undefined;
+  pokemon.spAttackStatOverride = undefined;
+  pokemon.spDefenseStatOverride = undefined;
+  pokemon.speedStatOverride = undefined;
+  pokemon.weightReduction = undefined;
+  pokemon.derivedStats = {
+    ...pokemon.derivedStats,
+    movement: computeMovement(effectiveBaseSpeed(pokemon), pokemon.statStages[StatName.Speed]),
+    initiative: form.combatStats.speed,
+  };
+  const announced: BattleEvent[] =
+    abilityId === undefined
+      ? []
+      : [
+          {
+            type: BattleEventType.AbilityActivated,
+            pokemonId: pokemon.id,
+            abilityId,
+            targetIds: [pokemon.id],
+          },
+        ];
+  if (hpGap === 0) {
+    return [...announced, formChanged(pokemon)];
+  }
+  pokemon.maxHp += hpGap;
+  if (pokemon.currentHp > 0) {
+    pokemon.currentHp = Math.max(1, pokemon.currentHp + hpGap);
+  }
+  return [
+    ...announced,
+    { ...formChanged(pokemon), hp: { current: pokemon.currentHp, max: pokemon.maxHp } },
+  ];
+}
+
+/** A K.O. gives the mon back the form it joined the battle in. */
+export function returnToStartingForm(pokemon: PokemonInstance): BattleEvent[] {
+  return changeBattleForm(pokemon, pokemon.battleForms?.[0]?.definitionId).map((event) => ({
+    ...event,
+    isAfterKo: true,
+  }));
+}
+
+/** Tells the screen how `pokemon` looks now. */
+export function formChanged(
+  pokemon: PokemonInstance,
+): Extract<BattleEvent, { type: typeof BattleEventType.FormChanged }> {
+  return {
+    type: BattleEventType.FormChanged,
+    pokemonId: pokemon.id,
+    formId: pokemon.formId ?? pokemon.definitionId,
+  };
+}

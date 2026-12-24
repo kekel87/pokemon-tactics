@@ -11,6 +11,7 @@ import {
   type PlayerId,
   profileForDifficulty,
   resolveAiDifficulty,
+  startingDefinitionId,
 } from "@pokemon-tactic/core";
 import { getMoveName, getPokemonName, localizedText } from "@pokemon-tactic/data";
 import {
@@ -834,7 +835,7 @@ export function runBattle(options: {
   // is read at each call, never captured: it can change mid-combat (plan 221).
   const pokemonNameOf = (id: string): string => {
     const pokemon = battle.state.pokemon.get(id);
-    return pokemon ? getPokemonName(pokemon.definitionId, getLanguage()) : id;
+    return pokemon ? getPokemonName(startingDefinitionId(pokemon), getLanguage()) : id;
   };
   const abilityNameOf = (id: string): string | null =>
     battle.abilityRegistry.get(id)?.name[getLanguage()] ?? null;

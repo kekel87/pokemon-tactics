@@ -21,7 +21,7 @@ import {
   TypeChangeReason,
   Weather,
 } from "@pokemon-tactic/core";
-import { getTypeName } from "@pokemon-tactic/data";
+import { getBattleFormName, getTypeName } from "@pokemon-tactic/data";
 import type { I18nContext } from "@pokemon-tactic/render-ports";
 import {
   BATTLE_LOG_COLOR_ABILITY,
@@ -861,6 +861,16 @@ export function formatBattleEvent(
       const ally = context.getPokemonName(event.allyId);
       const message = translate("battleLog.alliesSwapped", { ally, caster });
       return { message, color: BattleLogColors.status, pokemonIds: [event.casterId, event.allyId] };
+    }
+
+    case BattleEventType.FormChanged: {
+      const form = getBattleFormName(event.formId, lang);
+      if (form === null || event.isAfterKo === true) {
+        return null;
+      }
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.formChanged", { name, form });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
     }
 
     case BattleEventType.Transformed: {

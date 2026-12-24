@@ -1,4 +1,5 @@
 import type { BattleState } from "@pokemon-tactic/core";
+import { startingDefinitionId } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
   type BattleOutcomeMember,
@@ -41,7 +42,7 @@ export function buildOutcomeSummary(input: {
       : [...input.state.pokemon.values()]
           .filter((pokemon) => pokemon.playerId === input.winnerId)
           .map((pokemon) => ({
-            definitionId: pokemon.definitionId,
+            definitionId: startingDefinitionId(pokemon),
             ko: pokemon.currentHp <= 0,
           }));
 
