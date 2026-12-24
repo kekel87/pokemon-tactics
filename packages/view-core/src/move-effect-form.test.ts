@@ -30,6 +30,10 @@ function formOf(id: string): MoveEffectForm {
 const ALL_FORMS: ReadonlySet<string> = new Set(Object.values(MoveEffectForm));
 
 describe("moveEffectForm", () => {
+  it.each(["protect", "kings-shield", "baneful-bunker"])("raises a screen for %s", (id) => {
+    expect(formOf(id)).toBe(MoveEffectForm.Screen);
+  });
+
   it.each([
     ["teleport", MoveEffectForm.Vanish],
     ["fly", MoveEffectForm.Vanish],

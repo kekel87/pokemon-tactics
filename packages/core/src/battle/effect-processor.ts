@@ -466,6 +466,9 @@ export function processEffects(
       const shield = shields.get(target.id);
       if (shield !== undefined) {
         events.push(...shield.events);
+        if (shield.consumeDefense) {
+          target.activeDefense = null;
+        }
         if (!coveredIds.has(target.id)) {
           events.push(...shieldContactCost({ ...context, shared }, target));
         }

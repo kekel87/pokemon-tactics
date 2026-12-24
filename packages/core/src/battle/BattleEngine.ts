@@ -2180,6 +2180,9 @@ export class BattleEngine {
           }
         }
       }
+      if (mon.abilitySuppressedByGas === true && !suppressed) {
+        mon.abilityTurnCounter = undefined;
+      }
       mon.abilitySuppressedByGas = suppressed ? true : undefined;
     }
     return this.refreshArenaTraps();
@@ -3898,7 +3901,7 @@ export class BattleEngine {
 
     let dampFizzled = false;
     if (move.isExplosion === true || move.stoppedByDamp === true) {
-      const dampHolder = findDampInTargets(targets);
+      const dampHolder = findDampInTargets(pokemon, targets, effectiveMove);
       if (dampHolder) {
         dampFizzled = true;
         const failEvent: BattleEvent = {
