@@ -34,6 +34,7 @@ import {
 } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
+  CombatPreviewOutcome,
   getTeamColorByPlayerId,
   MoveEffectForm,
   type MoveEffectPlayback,
@@ -2033,7 +2034,13 @@ export class BattleOrchestrator {
 
     const move = active ? this.engine.getEffectiveMove(active.id, moveId) : null;
     const targeting = (move ?? this.moveDefinitions.get(moveId))?.targeting;
-    if (active && targeting?.kind === TargetingKind.HitAndRun) {
+    if (
+      active &&
+      move &&
+      targeting?.kind === TargetingKind.HitAndRun &&
+      action.kind === ActionKind.UseMove &&
+      this.mayComeBackFrom(active, move, action)
+    ) {
       const retreatTiles = this.engine.retreatTilesOf(active.id, moveId);
       if (retreatTiles.length > 0) {
         this.board.setHighlights("retreat", retreatTiles);
@@ -2043,6 +2050,35 @@ export class BattleOrchestrator {
       }
     }
     this.executeAction(action);
+  }
+
+  /**
+   * Demi-Tour and the like bring their user back only from a hit: no tile to ask for on nobody, nor on
+   * foes the forecast announces as out of its reach. What it keeps secret, the question keeps too.
+   */
+  private mayComeBackFrom(
+    active: PokemonInstance,
+    move: MoveDefinition,
+    { moveId, targetPosition }: Extract<Action, { kind: typeof ActionKind.UseMove }>,
+  ): boolean {
+    const struckIds = this.engine
+      .tilesHitBy(active.id, moveId, targetPosition)
+      .flatMap((tile) => this.pokemonAt(tile)?.id ?? [])
+      .filter((id) => id !== active.id);
+    return struckIds.some((_id, index) => {
+      const forecast = buildCombatPreviewView(
+        this.context,
+        this.engine,
+        this.state,
+        active.id,
+        moveId,
+        move,
+        struckIds,
+        index,
+        targetPosition,
+      );
+      return forecast?.attack.outcome !== CombatPreviewOutcome.NoEffect;
+    });
   }
 
   private tryPickRetreat(
