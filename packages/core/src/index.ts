@@ -42,6 +42,7 @@ export {
 export { berryPotency } from "./battle/berry-potency";
 export { canSufferStatus } from "./battle/can-suffer-status";
 export {
+  CT_SLOWEST_MOVE,
   CT_TEMPO_MAX,
   CT_THRESHOLD,
   CT_WAIT,

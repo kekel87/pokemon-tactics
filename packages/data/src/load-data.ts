@@ -100,6 +100,7 @@ export function loadData(): GameData {
       ...(merged.ignoresHeight ? { ignoresHeight: true } : {}),
       ...(merged.flags ? { flags: merged.flags } : {}),
       ...(merged.effectTier ? { effectTier: merged.effectTier } : {}),
+      ...(merged.ctCost === undefined ? {} : { ctCost: merged.ctCost }),
       ...(merged.bypassAccuracy ? { bypassAccuracy: true } : {}),
       ...(merged.bypassProtect ? { bypassProtect: true } : {}),
       ...(merged.weatherSetter ? { weatherSetter: merged.weatherSetter } : {}),

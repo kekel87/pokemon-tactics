@@ -130,7 +130,7 @@ ctGain = floor((30 + floor(20 × ln(baseStat + 1))) × softMult(speedStages × 0
 | `effectTier: major-buff` | floor 600 |
 | `effectTier: double-buff` | floor 550 |
 
-Coût final = `max(ppCost(pp), powerFloor(power), effectFloor(effectTier))`.
+Coût final = `max(ppCost(pp), powerFloor(power), effectFloor(effectTier))`, sauf si la capacité fixe le sien (`ctCost`) : Second Souffle, 1800.
 
 Modificateurs du porteur (plan 256) : Farceur ×0,75 sur ses capacités de statut (prévu par la timeline) ; Vive Griffe 3 chances sur 16 de diviser par deux le coût du tour à sa fin (tirage du `random` du moteur, jamais prévu par la timeline).
 
@@ -1062,7 +1062,7 @@ Move `taunt` (Ténèbres, Statut, Single r3, acc 100, PP 20). Pendant **3 tours*
 **0 PV = KO définitif :**
 - Corps reste sur tile et **bloque le passage**
 - Réanimation : **Vœu Soin** (`healing-wish`, plan 147, décision #604) ressuscite un allié K.O. à **50 % des PV max** ou soigne un vivant à **100 %**, tuile à 3 cases, et met son lanceur K.O. en échange
-- **Second Souffle** (`revival-blessing`, plan 312) ressuscite un allié K.O. à 3 cases, à **50 % des PV max**, sans rien coûter à son lanceur, mais une seule fois par combat. La case doit être libre et praticable
+- **Second Souffle** (`revival-blessing`, plan 312) ressuscite un allié K.O. au contact, à **50 % des PV max**, une seule fois par combat. Son lanceur garde ses PV mais paie 1800 de CT, le double de la capacité la plus lente : environ un tour de plus à attendre. La case doit être libre et praticable
 - **Un ranimé revient comme neuf** : ni statut, ni cran, ni effet en cours. Il garde ce qui compte pour tout le combat (objet perdu, déguisement brisé, Second Souffle déjà donné, coups reçus pour Poing de Colère)
 - 🔴 **Vœu Soin vise n'importe quel K.O. à portée, sauf le dernier mort d'un camp entièrement à terre, en ligne.** L'option de règle `reviveDefeatedCamps` (plan 210), fausse en ligne, refuse cette cible-là : le move échoue, et le lanceur meurt quand même (sacrifice payé d'avance). **En local, l'option est vraie : le même geste réanime**, réponse de l'humain au cadrage (« en multi local, ça peut être marrant »)
 - KO instantané (OHKO) : famille **K.O. en un coup** (plan 148, décisions #607–#610) — Abîme/Guillotine/Empal'Korne/Glaciation infligent des dégâts fixes = PV max sur un jet de précision plate dédié (30 %, 20 % pour Glaciation si le lanceur n'est pas de type Glace), ignorant crans/talents/objets/Gravité/météo. Contres canon complets : Fermeté = immunité totale (bypassée par Brise Moule), Baie Ceinture/Ténacité = survie à 1 PV, Protection bloque, Clone absorbe, immunités de type standards (+ type Glace immunisé vs Glaciation).
