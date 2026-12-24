@@ -15,6 +15,7 @@ export { getSpeciesId } from "./loaders/reference-index";
 export { pocArena, sandboxArena } from "./maps/index";
 export type { OpSet } from "./op-sets/load-op-sets";
 export { getAllOpSets, getOpSetsForPokemon } from "./op-sets/load-op-sets";
+export { BATTLE_FORMS, getBattleFormName } from "./playable/battle-forms";
 export { isFinalEvolutionStage } from "./playable/final-evolution-stage";
 export type { HeldItemForm } from "./playable/held-item-form";
 export {

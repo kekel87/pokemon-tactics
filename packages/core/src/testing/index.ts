@@ -1,3 +1,4 @@
+export { battleFormMon, battleFormTraits } from "./battle-form-mon";
 export { buildChargeTimeSystem } from "./build-charge-time-system";
 export { buildCtTestEngine } from "./build-ct-test-engine";
 export { buildItemTestEngine } from "./build-item-test-engine";

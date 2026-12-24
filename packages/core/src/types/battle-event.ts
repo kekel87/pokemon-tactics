@@ -611,6 +611,10 @@ export type BattleEvent =
       pokemonId: string;
       /** Sprite to show from now on: the visual form, or the definition id back to the base form. */
       formId: string;
+      /** Its HP once changed, when the form has another maximum (Zygarde). */
+      hp?: { current: number; max: number };
+      /** The starting form given back by a K.O.: nothing to announce. */
+      isAfterKo?: true;
     }
   | {
       type: typeof BattleEventType.TypeChanged;

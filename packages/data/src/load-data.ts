@@ -15,19 +15,20 @@ import { itemHandlers } from "./items/item-definitions";
 import { buildItemRegistry } from "./items/load-items";
 import { loadAbilitiesFromReference } from "./loaders/load-abilities";
 import { loadMovesFromReference } from "./loaders/load-moves";
-import { loadHeldItemFormDefinitions, loadPokemonFromReference } from "./loaders/load-pokemon";
+import { loadFormDefinitions, loadPokemonFromReference } from "./loaders/load-pokemon";
 import { POKEMON_INDEX } from "./loaders/reference-index";
 import type { ReferenceAbility, ReferenceMove } from "./loaders/reference-types";
 import { deepMerge } from "./merge";
 import { getOpSetsForPokemon } from "./op-sets/load-op-sets";
 import { balanceOverrides } from "./overrides/balance-v1";
 import { tacticalOverrides } from "./overrides/tactical";
+import { BATTLE_FORMS } from "./playable/battle-forms";
 import { HELD_ITEM_FORMS } from "./playable/held-item-forms";
 import { playablePokemon } from "./playable/playable-pokemon";
 
 export interface GameData {
   pokemon: PokemonDefinition[];
-  /** Held-item forms (`giratina-origin`, `arceus-fire`): battle definitions, not roster entries. */
+  /** Held-item and battle forms (`giratina-origin`, `aegislash-blade`): battle definitions, not roster entries. */
   forms: PokemonDefinition[];
   moves: MoveDefinition[];
   abilityRegistry: AbilityHandlerRegistry;
@@ -47,7 +48,12 @@ export function loadData(): GameData {
     getOpSetMoveIds: (pokemonId) => getOpSetsForPokemon(pokemonId).flatMap((set) => set.moveIds),
   });
 
-  const forms = loadHeldItemFormDefinitions(POKEMON_INDEX, pokemon, HELD_ITEM_FORMS);
+  const forms = loadFormDefinitions(POKEMON_INDEX, pokemon, [
+    ...HELD_ITEM_FORMS.map(({ speciesId, formId }) => ({ baseId: speciesId, formId })),
+    ...Object.entries(BATTLE_FORMS).flatMap(([baseId, formIds]) =>
+      formIds.map((formId) => ({ baseId, formId })),
+    ),
+  ]);
 
   const baseMoves = loadMovesFromReference(
     movesReference as unknown as ReferenceMove[],

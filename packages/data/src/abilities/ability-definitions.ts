@@ -22,6 +22,7 @@ import {
   BattleEventType,
   Category,
   carriedAbilityId,
+  changeBattleForm,
   consumeHeldItem,
   EffectKind,
   EntryHazardKind,
@@ -2664,8 +2665,29 @@ const slushRush: AbilityHandler = {
   weatherSpeedBoost: { weather: Weather.Snow, multiplier: 2 },
 };
 
-// Mode Transe (zen-mode): marker. The Zen form of Darumacho is not in the game (lot E).
-const zenMode: AbilityHandler = { id: "zen-mode" };
+// ===== Plan 314: forms taken in battle (`BATTLE_FORMS`) =====
+// Read at the end of each of the holder's turns, the last thing the turn does.
+
+/** The form `self` joined the battle in, or the other one it has. */
+function formOf(self: PokemonInstance, isStarting: boolean): string | undefined {
+  return self.battleForms?.[isStarting ? 0 : 1]?.definitionId;
+}
+
+// Mode Transe (zen-mode): Zen Mode at half HP or less, back above.
+const zenMode: AbilityHandler = {
+  id: "zen-mode",
+  onEndTurn: ({ self }) =>
+    changeBattleForm(self, formOf(self, self.currentHp > self.maxHp / 2), "zen-mode"),
+};
+
+// Rassemblement (power-construct): Zygarde Complete at half HP or less, for good.
+const powerConstruct: AbilityHandler = {
+  id: "power-construct",
+  onEndTurn: ({ self }) =>
+    self.currentHp <= self.maxHp / 2
+      ? changeBattleForm(self, formOf(self, false), "power-construct")
+      : [],
+};
 
 // ===== Plan 262: Gen 6 base abilities (lot B) =====
 
@@ -2981,13 +3003,18 @@ const comatose: AbilityHandler = {
   onStatusBlocked: blocksStatuses("comatose", [...MAJOR_STATUSES_FOR_CURE]),
 };
 
-// Bouclier-Carcan (shields-down): above half HP, the Meteor Form shell blocks every major status.
-// The Core Form below half is not in the game (lot E): only the immunity is kept.
+// Bouclier-Carcan (shields-down): Meteor Form above half HP, whose shell blocks every major status; Core
+// Form otherwise.
+const METEOR_FORM = "minior-meteor";
 const shieldsDownImmunity = blocksStatuses("shields-down", [...MAJOR_STATUSES_FOR_CURE]);
+const shieldsDownForm = (self: PokemonInstance): string | undefined =>
+  formOf(self, self.currentHp <= self.maxHp / 2);
 const shieldsDown: AbilityHandler = {
   id: "shields-down",
+  entryForm: shieldsDownForm,
+  onEndTurn: ({ self }) => changeBattleForm(self, shieldsDownForm(self), "shields-down"),
   onStatusBlocked: (context) =>
-    context.self.currentHp > context.self.maxHp / 2
+    context.self.definitionId === METEOR_FORM && context.self.transformState === undefined
       ? shieldsDownImmunity(context)
       : { blocked: false, events: [] },
 };
@@ -2998,8 +3025,16 @@ const battery: AbilityHandler = { id: "battery" };
 const soulHeart: AbilityHandler = { id: "soul-heart" };
 const disguise: AbilityHandler = { id: "disguise" };
 
-// No effect yet (see plan 263, « À valider »): form changes (Banc, Système Alpha).
-const schooling: AbilityHandler = { id: "schooling" };
+// Banc (schooling): School Form above a quarter of its HP, Solo Form otherwise; level 20 at least.
+const SCHOOLING_LEVEL = 20;
+const schoolingForm = (self: PokemonInstance): string | undefined =>
+  formOf(self, self.level < SCHOOLING_LEVEL || self.currentHp <= self.maxHp / 4);
+const schooling: AbilityHandler = {
+  id: "schooling",
+  entryForm: schoolingForm,
+  onEndTurn: ({ self }) => changeBattleForm(self, schoolingForm(self), "schooling"),
+};
+// Système Alpha (rks-system): marker, like Multi-Type. Silvallié takes its type from its ROM's form.
 const rksSystem: AbilityHandler = { id: "rks-system" };
 // Escampette, Repli Tactique: home as soon as the action leaves the holder at half its HP or less.
 const wimpOut: AbilityHandler = { id: "wimp-out", withdrawsAtHalfHp: true };
@@ -3969,6 +4004,7 @@ export const abilityHandlers: AbilityHandler[] = [
   illusion,
   slushRush,
   zenMode,
+  powerConstruct,
   toughClaws,
   megaLauncher,
   strongJaw,

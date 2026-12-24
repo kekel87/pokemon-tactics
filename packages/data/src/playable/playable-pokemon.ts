@@ -806,6 +806,7 @@ export const playablePokemon: PlayablePokemonEntry[] = [
   { id: "xerneas" },
   { id: "yveltal" },
   { id: "zygarde" },
+  { id: "zygarde-10" },
   { id: "diancie" },
   { id: "hoopa" },
   { id: "hoopa-unbound" },

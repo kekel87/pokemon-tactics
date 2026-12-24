@@ -105,6 +105,12 @@ const SLOW_STARTER = {
   revealedAbility: true,
 } as unknown as PokemonInstance;
 
+const SCHOOLED = {
+  ...LOADED_POKEMON,
+  definitionId: "wishiwashi-school",
+  battleForms: [{ definitionId: "wishiwashi" }, { definitionId: "wishiwashi-school" }],
+} as unknown as PokemonInstance;
+
 const ALLY_CASTER = {
   ...LOADED_POKEMON,
   id: "p1-onix",
@@ -132,7 +138,7 @@ const TILE_STATE = {
   distortionZones: [ZONE],
 } as unknown as BattleState;
 
-for (const pokemon of [LOADED_POKEMON, SWAPPED_POKEMON, SLOW_STARTER]) {
+for (const pokemon of [LOADED_POKEMON, SWAPPED_POKEMON, SLOW_STARTER, SCHOOLED]) {
   buildInfoPanelView(recordingContext, pokemon, AURA_STATE, false);
 }
 for (const type of Object.values(StatusType)) {

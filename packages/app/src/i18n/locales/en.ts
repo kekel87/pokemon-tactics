@@ -812,6 +812,7 @@ const en: Translations = {
   "infoPanel.volatile.typeChanged": "Type {types}",
   "infoPanel.volatile.noType": "No type",
   "infoPanel.volatile.abilityChanged": "Ability {ability}",
+  "infoPanel.volatile.battleForm": "{form}",
   "infoPanel.volatile.abilityChangedHidden": "Ability changed",
   "infoPanel.volatile.abilitySealed": "Ability sealed",
   "infoPanel.volatile.cursed": "Cursed",
@@ -1428,6 +1429,7 @@ const en: Translations = {
   "battleLog.terrainStatus.magma": "{name} was burned by the magma!",
   "battleLog.terrainStatus.swamp": "{name} was poisoned by the swamp!",
   "battleLog.transformed": "{name} transformed!",
+  "battleLog.formChanged": "{name} changed form: {form}.",
   "battle.turnOwner.you": "Your turn",
   "battle.turnOwner.player": "Player {player}",
   "battle.turnOwner.ai": "AI",
@@ -1545,6 +1547,8 @@ const en: Translations = {
     "Its ability is disabled for the rest of the battle.",
   "describe.infoPanel.volatile.abilityChanged":
     "Its ability has been replaced by another for the rest of the battle.",
+  "describe.infoPanel.volatile.battleForm":
+    "It changed form: its types, stats and weight are those of this form. Fainting gives it back its starting form.",
   "describe.infoPanel.volatile.tormented":
     "Cannot use the same move twice in a row. A turn without a move frees it.",
   "describe.infoPanel.volatile.identified":
