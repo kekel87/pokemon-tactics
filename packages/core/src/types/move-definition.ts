@@ -80,6 +80,8 @@ export interface MoveDefinition {
   ignoresHeight?: boolean;
   flags?: MoveFlags;
   effectTier?: EffectTier;
+  /** Charge Time cost set by hand, in place of the one its PP, power and tier give (Second Souffle). */
+  ctCost?: number;
   critRatio?: number;
   /** Always lands a critical hit (Yama Arashi / storm-throw). `preventsCrit` abilities still block it. */
   alwaysCrit?: boolean;

@@ -50,6 +50,11 @@ describe("tagLines, what binds or bends a move", () => {
     );
   });
 
+  it("warns about a wait longer than any slow move's", () => {
+    expect(tagLines(move({ ctCost: 1800 }), config)).toContain("moveTooltip.tag.exhausting");
+    expect(tagLines(move({ power: 150, pp: 5 }), config)).toEqual([]);
+  });
+
   it("leaves it to the red line once the move is blocked for it", () => {
     expect(tagLines(move({ flags: { cantusetwice: true } }), config, "repeat")).toEqual([]);
   });

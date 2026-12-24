@@ -983,6 +983,7 @@ export interface Translations {
   "moveTooltip.tag.salt": string;
   "moveTooltip.tag.syrup": string;
   "moveTooltip.tag.revivesAlly": string;
+  "moveTooltip.tag.exhausting": string;
   "moveTooltip.tag.orderUp": string;
   "moveTooltip.tag.eachHitCanMiss": string;
   "moveTooltip.tag.strongInSun": string;

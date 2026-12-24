@@ -1000,6 +1000,8 @@ const es: Translations = {
   "moveTooltip.tag.syrup": "🍯 Velocidad -1 al final de sus 3 próximos turnos",
   "moveTooltip.tag.revivesAlly":
     "✨ Revive a un aliado debilitado con la mitad de sus PS, una vez por combate",
+  "moveTooltip.tag.exhausting":
+    "⏳ Agotador: su usuario espera el doble que tras un movimiento lento",
   "moveTooltip.tag.orderUp": "🍣 Ataque +1 si hay un aliado con Comandar a 2 casillas",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Cada golpe puede fallar y detener la serie",
   "moveTooltip.tag.strongInSun": "☀ El sol lo potencia en lugar de debilitarlo",

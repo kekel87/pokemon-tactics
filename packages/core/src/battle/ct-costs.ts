@@ -5,6 +5,8 @@ const CT_START = 600;
 const CT_WAIT = 350;
 const CT_MOVE_ONLY = 400;
 const CT_COMBO_DISCOUNT = 150;
+/** What the slowest moves cost, but for those that set their own `ctCost`. */
+export const CT_SLOWEST_MOVE = 900;
 
 export { CT_START, CT_THRESHOLD, CT_WAIT };
 
@@ -212,12 +214,12 @@ export function ppCost(pp: number): number {
   if (pp >= 12) {
     return 700;
   }
-  return 900;
+  return CT_SLOWEST_MOVE;
 }
 
 export function powerFloor(power: number): number {
   if (power >= 110) {
-    return 900;
+    return CT_SLOWEST_MOVE;
   }
   if (power >= 90) {
     return 700;

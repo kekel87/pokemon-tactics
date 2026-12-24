@@ -147,7 +147,7 @@ Légende de la colonne « Mécanisme » : **D** = données seules (`packages/dat
 | Grand Nettoyage (tidy-up) | soi, rayon 3 | statut | Attaque et Vitesse +1 ; retire Clones et pièges des deux camps | **E** même effet + retrait des Clones |
 | Décalquage (doodle) | cible unique 1 | statut / 100 | Le lanceur et ses alliés à 2 cases prennent le talent de la cible | **E** `battle/handlers/ability-manip/handle-copy-ability.ts` |
 | Plat du Jour (order-up) | cible unique 1 | 80 / 100 | Attaque +1 au lanceur si un allié vivant ayant Commandant est à 2 cases | **E** condition d'effet ; sinon dégâts seuls |
-| Second Souffle (revival-blessing) | case d'un allié K.O., 1-3 | statut | Le ranime à 50 % de ses PV ; une fois par combat et par lanceur | **E** `battle/handlers/handle-revive-or-heal.ts` + marque « déjà utilisé » |
+| Second Souffle (revival-blessing) | case d'un allié K.O., au contact | statut | Le ranime à 50 % de ses PV ; une fois par combat et par lanceur ; 1800 de CT | **E** `battle/handlers/handle-revive-or-heal.ts` + marque « déjà utilisé » |
 | Bombe au Sirop (syrup-bomb) | explosion 2-4, rayon 1 | 60 / 90 | Vitesse -1 à la fin de chacun des 3 prochains tours de la cible | **N** état « Englué » |
 | Salaison (salt-cure) | cible unique 1-3 | 40 / 100 | Perd 1/16 des PV max par tour, 1/8 pour Eau et Acier (valeurs Champions), jusqu'au K.O. | **N** état « Salé » |
 | Charge Glaive (glaive-rush) | ruée 3, contact | 120 / 100 | Jusqu'à son prochain tour, le lanceur subit le double et tout le touche | **N** état « Exposé » |
@@ -401,7 +401,7 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 
 **Caboche-Kaboum** (7b). `isExplosion` lie Moiteur et auto-K.O. : à séparer. Moiteur annule sans coût. La perte de PV vient même si le coup rate ou est arrêté par Abri ; Garde Magik l'épargne, Tête de Roc non. La prévision montre la perte ; l'IA ne la lance pas si elle en meurt sans K.O. en échange.
 
-**Second Souffle** (9g). Reprend `handleReviveOrHeal`, réservé aux alliés K.O. dont la case est libre, à 3 cases au plus. Marque « déjà utilisé » sur le lanceur, gardée jusqu'à la fin du combat, même s'il est ranimé. Le ranimé revient sans statut, crans à zéro. Un camp déjà vaincu ne revient pas. Ni Abri, ni Clone, ni météo ne jouent. L'IA la note très haut dès qu'un allié est K.O. à portée.
+**Second Souffle** (9g). Reprend `handleReviveOrHeal`, réservé aux alliés K.O. dont la case est libre, au contact, pour 1800 de CT (réponse de Michaël, 2026-12-24). Marque « déjà utilisé » sur le lanceur, gardée jusqu'à la fin du combat, même s'il est ranimé. Le ranimé revient sans statut, crans à zéro. Un camp déjà vaincu ne revient pas. Ni Abri, ni Clone, ni météo ne jouent. L'IA la note très haut dès qu'un allié est K.O. à portée.
 
 **Fulgurayon** (9b). Le bonus d'Atq. Spé. doit tomber une fois et une seule, avec ou sans attente. Le code l'applique déjà quand Herbe Pouvoir saute la charge ; le chemin « météo » est à brancher de la même façon. La prévision sous la pluie doit compter ce +1.
 
@@ -423,7 +423,7 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 | Question | Défaut | Raison |
 |---|---|---|
 | 1. Change-Côté : tout le terrain, ou deux Pokémon ? | Le lanceur et une cible échangent leurs écrans | Ici les écrans sont portés par un Pokémon, et il n'y a pas de « côté » |
-| 2. Second Souffle : quelles limites ? | Case de l'allié K.O. à 3 cases, une fois par combat | 1 PP dans les jeux, sans PP ici ; la décision 93 le veut rare |
+| 2. Second Souffle : quelles limites ? | Case de l'allié K.O. au contact, une fois par combat, 1800 de CT (réponse de Michaël, 2026-12-24) | 1 PP dans les jeux, sans PP ici ; la décision 93 le veut rare |
 | 3. Verrou Enchanté : bloque quoi ? | Le déplacement de tous, à 3 cases, un tour, lanceur compris | « Ne pas fuir » devient « ne pas bouger », comme Regard Noir |
 | 4. Pièges à distance : jusqu'où tiennent-ils ? | La portée de la capacité (Tisse Ombre 3, Myria-Vagues 2) | À 1 case, ils se rompraient aussitôt posés |
 | 5. Croque Fort bloque aussi le lanceur ? | Oui, tant qu'ils sont côte à côte | Effet officiel |
@@ -543,4 +543,4 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 9. **Fulgurayon.** Pondralugon le lance par temps clair : un tour d'attente, Atq. Spé. +1. Sous la pluie : il part tout de suite, Atq. Spé. +1 aussi.
 10. **Caboche-Kaboum.** Pierroteknik le lance et perd la moitié de ses PV. Avec un Pokémon à Moiteur en jeu : rien ne part, aucun PV perdu.
 11. **Draco-Flèches.** Lanssorien vise deux ennemis côte à côte : une flèche chacun. Sur un ennemi seul : deux flèches.
-12. **Second Souffle.** Pohmarmotte ranime un allié K.O. à 3 cases, à la moitié de ses PV. La capacité est ensuite grisée pour tout le combat.
+12. **Second Souffle.** Pohmarmotte ranime un allié K.O. au contact, à la moitié de ses PV ; à 2 cases, la capacité n'a pas de cible. La frise recule Pohmarmotte deux fois plus loin qu'après une capacité lente (1800 de CT, coût à juger). La capacité est ensuite grisée pour tout le combat.

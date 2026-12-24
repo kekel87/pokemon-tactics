@@ -995,6 +995,8 @@ const fr: Translations = {
   "moveTooltip.tag.syrup": "🍯 Vitesse -1 à la fin de ses 3 prochains tours",
   "moveTooltip.tag.revivesAlly":
     "✨ Ranime un allié K.O. à la moitié de ses PV, une fois par combat",
+  "moveTooltip.tag.exhausting":
+    "⏳ Épuisant : son lanceur attend deux fois plus longtemps qu'après une capacité lente",
   "moveTooltip.tag.orderUp": "🍣 Attaque +1 si un allié avec Commandant est à 2 cases",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Chaque coup peut rater et arrête la série",
   "moveTooltip.tag.strongInSun": "☀ Renforcé par le Soleil au lieu d'être affaibli",

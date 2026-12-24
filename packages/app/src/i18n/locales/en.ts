@@ -990,6 +990,7 @@ const en: Translations = {
   "moveTooltip.tag.salt": "🧂 Loses 1/16 of its max HP each turn (Water, Steel: 1/8)",
   "moveTooltip.tag.syrup": "🍯 Speed -1 at the end of its next 3 turns",
   "moveTooltip.tag.revivesAlly": "✨ Revives a fainted ally with half its HP, once per battle",
+  "moveTooltip.tag.exhausting": "⏳ Exhausting: its user waits twice as long as after a slow move",
   "moveTooltip.tag.orderUp": "🍣 Attack +1 if an ally with Commander is within 2 tiles",
   "moveTooltip.tag.eachHitCanMiss": "🎯 Each hit can miss, which ends the series",
   "moveTooltip.tag.strongInSun": "☀ Boosted by sun instead of weakened",
