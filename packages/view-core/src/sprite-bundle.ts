@@ -13,6 +13,10 @@
  * by the browser (`DecompressionStream`) when the file arrives. Once a file is in, every read is
  * synchronous: blob URLs and parsed JSON come from memory. Texture upload to the GPU stays lazy
  * (only combatants). No HTTP Range, no CDN: offline after first load (browser cache).
+ *
+ * The file names never change, so every URL says which content it wants (`?v=`): the manifest by the
+ * game's version, the files by the content hash the manifest gives. A file left in the browser's cache
+ * by a former release is thus never read with this release's ranges and cells.
  */
 
 import type { AtlasJson } from "./pmd-animation-controller.js";
@@ -48,10 +52,10 @@ export interface PortraitCell {
 
 interface SpriteManifest {
   version: number;
-  portraitGrid: { cols: number; cell: number };
-  itemIconGrid: { cols: number; cell: number };
-  /** Per sprite file: the byte range of its gzip JSON block. */
-  files: Record<string, { json: ByteRange }>;
+  portraitGrid: { cols: number; cell: number; hash: string };
+  itemIconGrid: { cols: number; cell: number; hash: string };
+  /** Per sprite file: the byte range of its gzip JSON block, and its content hash. */
+  files: Record<string, { json: ByteRange; hash: string }>;
   atlas: Record<string, SpriteManifestEntry>;
   offsets: Record<string, SpriteOffsets>;
   portraits: Record<string, number>;
@@ -147,8 +151,10 @@ async function inflateJsonBlock(
   return JSON.parse(await new Response(stream).text()) as Record<string, AtlasJson>;
 }
 
-async function fetchManifest(basePath: string): Promise<SpriteManifest> {
-  const response = await fetch(`${basePath}/sprites-manifest.json`);
+async function fetchManifest(basePath: string, version: string): Promise<SpriteManifest> {
+  const response = await fetch(
+    `${basePath}/sprites-manifest.json?v=${encodeURIComponent(version)}`,
+  );
   if (!response.ok) {
     throw new Error(`Failed to fetch sprite manifest: ${response.status}`);
   }
@@ -167,8 +173,7 @@ function fileDescriptor(manifest: SpriteManifest, key: string): SpriteManifest["
 function loadSpriteFile(
   basePath: string,
   key: string,
-  /** The file's JSON block range; a promise while the manifest is still downloading (boot). */
-  jsonRange: ByteRange | Promise<ByteRange>,
+  descriptor: SpriteManifest["files"][string],
   onProgress?: SpriteBundleProgress,
 ): Promise<void> {
   if (loadedFiles.has(key)) {
@@ -180,11 +185,11 @@ function loadSpriteFile(
     return pending;
   }
   const download = (async () => {
-    const [bytes, range] = await Promise.all([
-      fetchBytesWithProgress(`${basePath}/sprites-${key}.bin`, onProgress),
-      jsonRange,
-    ]);
-    const jsonById = await inflateJsonBlock(sliceRange(bytes, range));
+    const bytes = await fetchBytesWithProgress(
+      `${basePath}/sprites-${key}.bin?v=${descriptor.hash}`,
+      onProgress,
+    );
+    const jsonById = await inflateJsonBlock(sliceRange(bytes, descriptor.json));
     loadedFiles.set(key, { bytes, jsonById });
   })().finally(() => {
     pendingFiles.delete(key);
@@ -199,7 +204,8 @@ function loadSpriteFile(
  * retry). The generation files come later, through `loadSprites`.
  */
 export function loadSpriteBundle(
-  options: { basePath?: string; onProgress?: SpriteBundleProgress } = {},
+  /** `version`: the game's, for the manifest's URL. */
+  options: { version: string; basePath?: string; onProgress?: SpriteBundleProgress },
 ): Promise<void> {
   if (bundle && loadedFiles.has(BASE_FILE)) {
     options.onProgress?.(1);
@@ -210,22 +216,18 @@ export function loadSpriteBundle(
   }
   const basePath = options.basePath ?? DEFAULT_BASE_PATH;
   loadPromise = (async () => {
-    // The base file's path is fixed: it downloads alongside the manifest, which only gives its JSON range.
-    const manifestPromise = fetchManifest(basePath);
-    const [manifest] = await Promise.all([
-      manifestPromise,
-      loadSpriteFile(
-        basePath,
-        BASE_FILE,
-        manifestPromise.then((loadedManifest) => fileDescriptor(loadedManifest, BASE_FILE).json),
-        options.onProgress,
-      ),
-    ]);
+    const manifest = await fetchManifest(basePath, options.version);
+    await loadSpriteFile(
+      basePath,
+      BASE_FILE,
+      fileDescriptor(manifest, BASE_FILE),
+      options.onProgress,
+    );
     bundle = {
       basePath,
       manifest,
-      portraitSheetUrl: `${basePath}/portraits.png`,
-      itemIconSheetUrl: `${basePath}/item-icons.png`,
+      portraitSheetUrl: `${basePath}/portraits.png?v=${manifest.portraitGrid.hash}`,
+      itemIconSheetUrl: `${basePath}/item-icons.png?v=${manifest.itemIconGrid.hash}`,
     };
   })();
   // On failure, clear the latch so a retry can re-attempt.
@@ -251,7 +253,7 @@ export function loadSprites(ids: Iterable<string>): Promise<void> {
   }
   return Promise.all(
     [...keys].map((key) =>
-      loadSpriteFile(loaded.basePath, key, fileDescriptor(loaded.manifest, key).json),
+      loadSpriteFile(loaded.basePath, key, fileDescriptor(loaded.manifest, key)),
     ),
   ).then(() => undefined);
 }

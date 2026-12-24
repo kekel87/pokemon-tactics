@@ -37,10 +37,13 @@ async function buildBundle() {
   const base = await spriteFile({ dummy: DUMMY_JSON });
   const generation = await spriteFile({ pikachu: PIKACHU_JSON });
   const manifest = {
-    version: 3,
-    portraitGrid: { cols: 32, cell: 40 },
-    itemIconGrid: { cols: 16, cell: 24 },
-    files: { base: { json: base.json }, "gen-1": { json: generation.json } },
+    version: 4,
+    portraitGrid: { cols: 32, cell: 40, hash: "aaaa1111" },
+    itemIconGrid: { cols: 16, cell: 24, hash: "bbbb2222" },
+    files: {
+      base: { json: base.json, hash: "cccc3333" },
+      "gen-1": { json: generation.json, hash: "dddd4444" },
+    },
     atlas: {
       dummy: { file: "base", image: [0, WEBP_BYTES.length] },
       pikachu: { file: "gen-1", image: [0, WEBP_BYTES.length] },
@@ -65,10 +68,10 @@ async function stubNetwork(options: { failGenerationOnce?: boolean } = {}) {
   const { files, manifest } = await buildBundle();
   let generationFailures = options.failGenerationOnce ? 1 : 0;
   const fetchMock = vi.fn(async (url: string) => {
-    if (url.endsWith("sprites-base.bin")) {
+    if (url.endsWith("sprites-base.bin?v=cccc3333")) {
       return plainResponse(files.base);
     }
-    if (url.endsWith("sprites-gen-1.bin")) {
+    if (url.endsWith("sprites-gen-1.bin?v=dddd4444")) {
       if (generationFailures > 0) {
         generationFailures -= 1;
         return { ok: false, status: 503, statusText: "Unavailable" } as unknown as Response;
@@ -84,7 +87,9 @@ async function stubNetwork(options: { failGenerationOnce?: boolean } = {}) {
 }
 
 function generationFetches(fetchMock: ReturnType<typeof vi.fn>): number {
-  return fetchMock.mock.calls.filter(([url]) => String(url).endsWith("sprites-gen-1.bin")).length;
+  return fetchMock.mock.calls.filter(([url]) =>
+    String(url).endsWith("sprites-gen-1.bin?v=dddd4444"),
+  ).length;
 }
 
 afterEach(() => {
@@ -96,40 +101,43 @@ describe("sprite-bundle boot", () => {
   it("loads the manifest and the base file only", async () => {
     const { fetchMock } = await stubNetwork();
 
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
     expect(isBundleLoaded()).toBe(true);
     expect(hasSprite("pikachu")).toBe(true);
     expect(hasSprite("missingno")).toBe(false);
-    expect(generationFetches(fetchMock)).toBe(0);
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      "assets/sprites/sprites-manifest.json?v=v1-2%20b",
+      "assets/sprites/sprites-base.bin?v=cccc3333",
+    ]);
     expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
   });
 
   it("refuses a sprite whose generation is not loaded yet", async () => {
     await stubNetwork();
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
     expect(() => getAtlasJson("pikachu")).toThrow(/not loaded/);
   });
 
   it("returns the offsets, portrait and item-icon cells from the manifest", async () => {
     await stubNetwork();
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
     expect(getOffsets("pikachu")).toEqual({ footOffsetY: 4, headOffsetY: -6, shadowSize: 2 });
     expect(getPortraitCell("pikachu")).toEqual({ col: 3, row: 1, cols: 32, cell: 40 });
     expect(getPortraitCell("missingno")).toBeNull();
-    expect(getPortraitSheetUrl()).toBe("assets/sprites/portraits.png");
+    expect(getPortraitSheetUrl()).toBe("assets/sprites/portraits.png?v=aaaa1111");
     expect(getItemIconCell("life-orb")).toEqual({ col: 2, row: 1, cols: 16, cell: 24 });
     expect(getItemIconCell("nonexistent-item")).toBeNull();
-    expect(getItemIconSheetUrl()).toBe("assets/sprites/item-icons.png");
+    expect(getItemIconSheetUrl()).toBe("assets/sprites/item-icons.png?v=bbbb2222");
   });
 });
 
 describe("sprite-bundle generations", () => {
   it("downloads a generation once, even for concurrent callers", async () => {
     const { fetchMock } = await stubNetwork();
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
     await Promise.all([loadSprites(["pikachu"]), loadSprites(["pikachu", "missingno"])]);
     await loadSprites(["pikachu"]);
@@ -140,7 +148,7 @@ describe("sprite-bundle generations", () => {
 
   it("mints one WebP blob URL per sprite", async () => {
     const { createObjectURL } = await stubNetwork();
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
     await loadSprites(["pikachu"]);
 
     expect(getAtlasBlobUrl("pikachu")).toBe("blob:mock");
@@ -152,7 +160,7 @@ describe("sprite-bundle generations", () => {
 
   it("retries a generation whose download failed", async () => {
     const { fetchMock } = await stubNetwork({ failGenerationOnce: true });
-    await loadSpriteBundle({ basePath: "assets/sprites" });
+    await loadSpriteBundle({ version: "v1-2 b", basePath: "assets/sprites" });
 
     await expect(loadSprites(["pikachu"])).rejects.toThrow(/503/);
     await loadSprites(["pikachu"]);
@@ -171,7 +179,7 @@ describe("sprite-bundle streaming path (content-length present)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url.endsWith("sprites-base.bin")) {
+        if (url.endsWith("sprites-base.bin?v=cccc3333")) {
           return {
             ok: true,
             headers: {
@@ -196,7 +204,11 @@ describe("sprite-bundle streaming path (content-length present)", () => {
     vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:mock"), revokeObjectURL: vi.fn() });
 
     const progress: number[] = [];
-    await loadSpriteBundle({ basePath: "assets/sprites", onProgress: (f) => progress.push(f) });
+    await loadSpriteBundle({
+      version: "v1-2 b",
+      basePath: "assets/sprites",
+      onProgress: (f) => progress.push(f),
+    });
 
     expect(isBundleLoaded()).toBe(true);
     expect(progress.at(-1)).toBe(1);

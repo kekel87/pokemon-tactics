@@ -25,6 +25,7 @@ import type {
   WorldMapAtlasRect,
 } from "../packages/app/src/adventure/world-map/world-map-atlas.js";
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
+import { contentHash } from "./content-hash.js";
 import { KANTO_FRAME, P10_DIR, P11_SPRITES_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
 import { carveLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
 
@@ -369,6 +370,7 @@ async function main(): Promise<void> {
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(join(OUT_DIR, "world-map.png"), atlas);
   const manifest: WorldMapAtlas = {
+    imageHash: contentHash(atlas),
     sprites: Object.fromEntries([...placed].sort(([a], [b]) => a.localeCompare(b))),
   };
   writeFileSync(join(OUT_DIR, "world-map.json"), `${JSON.stringify(manifest, null, 2)}\n`);
