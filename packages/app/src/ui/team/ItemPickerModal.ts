@@ -2,15 +2,13 @@ import { Modal } from "@pokemon-tactic/ui-dom";
 import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { matchesSearch } from "../../team/search-index";
-import {
-  type AvailableItem,
-  getAllAvailableItems,
-  getItemIconUrl,
-} from "../../team/team-builder-data";
+import { type AvailableItem, getItemIconUrl, getItemsFor } from "../../team/team-builder-data";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { focusPickerEntry } from "./picker-focus";
 
 export interface ItemPickerOptions {
+  /** Whose item it is: only its own Mega Stones are offered, before anything else. */
+  pokemonId: string;
   onSelect: (item: AvailableItem | null) => void;
 }
 
@@ -103,7 +101,7 @@ export function openItemPickerModal(options: ItemPickerOptions): void {
     });
     list.appendChild(clearRow);
 
-    const filtered = getAllAvailableItems().filter((i) => {
+    const filtered = getItemsFor(options.pokemonId).filter((i) => {
       if (category !== "all" && classifyCategory(i.category) !== category) {
         return false;
       }
