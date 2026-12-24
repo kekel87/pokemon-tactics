@@ -152,6 +152,14 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       expect(result).toBeNull();
     });
 
+    it("says nothing of a hit that cost no HP (Tête de Gel)", () => {
+      const result = formatBattleEvent(
+        { type: BattleEventType.DamageDealt, targetId: "bulba", amount: 0, effectiveness: 1 },
+        frContext,
+      );
+      expect(result).toBeNull();
+    });
+
     it("does not add effectiveness line for neutral damage", () => {
       const result = formatBattleEvent(
         { type: BattleEventType.DamageDealt, targetId: "bulba", amount: 30, effectiveness: 1 },
@@ -159,6 +167,19 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ) as BattleLogEntry[];
       expect(result).toHaveLength(1);
     });
+  });
+
+  it("elides before the holder of a talent", () => {
+    const result = formatBattleEvent(
+      {
+        type: BattleEventType.AbilityActivated,
+        pokemonId: "Exagide",
+        abilityId: "stance-change",
+        targetIds: [],
+      },
+      { ...frContext, getAbilityName: () => "Déclic Tactique" },
+    ) as BattleLogEntry;
+    expect(result.message).toBe("Déclic Tactique d'Exagide s'active !");
   });
 
   describe("MoveMissed", () => {
