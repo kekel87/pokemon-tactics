@@ -412,6 +412,12 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
     }
 
+    case BattleEventType.OrderIgnored: {
+      const name = context.getPokemonName(event.pokemonId);
+      const message = translate("battleLog.orderIgnored", { name });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
+    }
+
     case BattleEventType.Flinched: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.flinched", { name });

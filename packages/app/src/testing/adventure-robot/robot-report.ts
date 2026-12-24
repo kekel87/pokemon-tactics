@@ -30,6 +30,8 @@ export interface StageRecord {
   captures: number;
   /** Tours du combat le plus long. */
   longestBattle: number;
+  /** Attaques perdues par désobéissance. */
+  ignoredOrders: number;
   /** À la fin de l'étape. */
   levels: number[];
   money: number;
@@ -63,6 +65,7 @@ export function newStage(label: string): StageRecord {
     losses: {},
     captures: 0,
     longestBattle: 0,
+    ignoredOrders: 0,
     levels: [],
     money: 0,
   };
@@ -209,6 +212,12 @@ export function formatRun(run: RunReport): string {
   const losses = run.stages.flatMap((stage) => Object.entries(stage.losses));
   if (losses.length > 0) {
     lines.push(`Défaites : ${losses.map(([foe, count]) => `${foe} ×${count}`).join(", ")}`);
+  }
+  const disobeyed = run.stages.filter((stage) => stage.ignoredOrders > 0);
+  if (disobeyed.length > 0) {
+    lines.push(
+      `Ordres ignorés : ${disobeyed.map((stage) => `${stage.label} ${stage.ignoredOrders}`).join(", ")}`,
+    );
   }
   lines.push(`Équipe : ${run.team}`);
   if (run.missing.length > 0) {

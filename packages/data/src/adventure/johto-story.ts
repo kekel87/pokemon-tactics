@@ -1,3 +1,4 @@
+import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { KantoKeyItem } from "./kanto-story";
 import {
   badgeStep,
@@ -110,6 +111,14 @@ export const JOHTO_STORY = {
     "leader-pryce": "glacier-badge",
     "leader-clair": "rising-badge",
   },
+  // HeartGold : pret/pokeheartgold `da82c9d3`, `src/battle/battle_controller_player.c`.
+  obedience: [
+    { badge: "zephyr-badge", level: 20 },
+    { badge: "hive-badge", level: 30 },
+    { badge: "fog-badge", level: 50 },
+    { badge: "mineral-badge", level: 70 },
+    { badge: "rising-badge", level: MAX_LEVEL },
+  ],
   championFlag: JohtoFlag.HallOfFame,
   rival: {
     ...SILVER,

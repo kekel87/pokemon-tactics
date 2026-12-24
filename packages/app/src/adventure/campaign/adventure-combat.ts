@@ -63,6 +63,7 @@ import {
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
 import { deployedTeam } from "./deployment";
+import { mayDisobey, obedienceCap } from "./obedience";
 
 export interface WildFoe {
   species: string;
@@ -286,6 +287,7 @@ export function buildAdventureCombat(
     tutorial,
   };
 
+  const obedienceCaps: Record<string, number> = {};
   deployed.forEach((pokemon, index) => {
     const id = playerIds[index];
     if (id === undefined) {
@@ -296,7 +298,13 @@ export function buildAdventureCombat(
     context.natures[id] = pokemon.nature;
     context.currentHp[id] = pokemon.currentHp;
     context.playerUids[id] = pokemon.uid;
+    if (mayDisobey(save, pokemon)) {
+      obedienceCaps[id] = obedienceCap(save);
+    }
   });
+  if (Object.keys(obedienceCaps).length > 0) {
+    context.battle.obedienceCaps = obedienceCaps;
+  }
   const playerTrainerId = playerIds.at(-1);
   const highestPlayerLevel = Math.max(1, ...deployed.map((pokemon) => pokemon.level));
   if (playerTrainerId !== undefined) {

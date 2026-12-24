@@ -19,6 +19,8 @@ export interface AdventureBattleState {
   capturedIds: string[];
   /** Pokémon déjà soignés par un objet adverse (un soin par Pokémon et par combat pour l'IA). */
   healedIds: string[];
+  /** Pokémon qui peuvent ignorer un ordre d'attaque → niveau jusqu'où ils obéiraient (decision-1212). */
+  obedienceCaps?: Readonly<Record<string, number>>;
 }
 
 /** Portée d'un objet de soin, en cases (distance de Manhattan) : 1, choix de Michaël en recette ; elle pourra dépendre de l'objet. */
