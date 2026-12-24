@@ -104,7 +104,12 @@ export function bodySlamStrike(scene: DedicatedScene): Particle[] {
   const { context, origin, strength } = scene;
   const ground = context.groundAt(origin);
   return [
-    picture("hit-strong", context.worldAt(origin), 0, { scale: 0.95 * strength, inFront: true }),
+    picture("hit-strong", context.worldAt(origin), 0, {
+      scale: 0.95 * strength,
+      // Its star only: the picture then turns into a plain disc that would hide the Pokémon.
+      lifeMs: 200,
+      inFront: true,
+    }),
     ...[0, 110].map((startMs) =>
       picture("ring", ground, startMs, { scale: 1.1 * strength, squash: 0.5, tint: DUST_TINT }),
     ),
