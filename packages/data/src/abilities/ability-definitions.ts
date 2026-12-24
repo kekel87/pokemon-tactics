@@ -4,6 +4,7 @@ import type {
   AfterDamageDealtContext,
   AuraCheckContext,
   BattleEvent,
+  BattleForm,
   BattleStartContext,
   PokemonInstance,
   StatusType as StatusTypeAlias,
@@ -55,6 +56,7 @@ import {
   StatName,
   StatusType,
   setVisualForm,
+  startingDefinitionId,
   stealHeldItem,
   summonWeather,
   TargetingKind,
@@ -3309,8 +3311,12 @@ const hungerSwitch: AbilityHandler = {
 // the next hit it takes makes it spit. 1/4 of the attacker's max HP, then Defense -1 (Arrozard, above
 // half HP) or paralysis (Pikachu).
 const GULP_LOSS_FRACTION = 4;
+/** Its beaks, empty first. Imitation gives the talent to others, who have none to fill. */
+function gulpForms(self: PokemonInstance): readonly BattleForm[] {
+  return startingDefinitionId(self) === "cramorant" ? (self.battleForms ?? []) : [];
+}
 function gulpForm(self: PokemonInstance): string | undefined {
-  const [empty, gulping, gorging] = self.battleForms ?? [];
+  const [empty, gulping, gorging] = gulpForms(self);
   if (self.definitionId !== empty?.definitionId) {
     return undefined;
   }
@@ -3325,7 +3331,7 @@ const gulpMissile: AbilityHandler = {
       : [],
   onAfterDamageReceived: (context) => {
     const { self, attacker } = context;
-    const [empty, gulping] = self.battleForms ?? [];
+    const [empty, gulping] = gulpForms(self);
     if (
       empty === undefined ||
       self.definitionId === empty.definitionId ||

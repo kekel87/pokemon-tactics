@@ -334,6 +334,21 @@ describe("Dégobage (gulp-missile)", () => {
     expect(caster.statusEffects[0]?.type).toBe(StatusType.Paralyzed);
   });
 
+  it("Imitation gives it to nobody else: Meloetta neither fills a beak nor spits", () => {
+    const copycat = { abilityIdOverride: "gulp-missile" };
+    const surf = playMove("surf", {
+      caster: battleFormTraits("meloetta", copycat),
+      at: { x: 2, y: 2 },
+    });
+    expect(surf.foe.currentHp).toBeLessThan(400);
+    expect(surf.caster.definitionId).toBe("meloetta");
+    const struck = playMove("swift", {
+      foe: battleFormTraits("meloetta", { ...copycat, form: "meloetta-pirouette" }),
+    });
+    expect(struck.foe.definitionId).toBe("meloetta-pirouette");
+    expect(struck.caster.currentHp).toBe(400);
+  });
+
   it("Garde Magik spares the HP, not the rest", () => {
     const { caster } = playMove("swift", {
       caster: { abilityId: "magic-guard" },
