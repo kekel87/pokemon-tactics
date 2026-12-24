@@ -1,5 +1,6 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
+import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { storeDamage } from "../stored-damage";
@@ -39,5 +40,6 @@ export function handleEndeavor(context: EffectContext): BattleEvent[] {
       targetId: target.id,
       damage,
     },
+    ...answerLastHit(context, target, damage),
   ];
 }

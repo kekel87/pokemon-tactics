@@ -499,7 +499,60 @@ describe("Parapluie Solide on the talents of the sun and the rain", () => {
   });
 });
 
+describe("Parapluie Solide on Pouls Orichalque, Don Floral and Météo", () => {
+  const umbrella = { heldItemId: HeldItemId.UtilityUmbrella };
+  const max = (moveId: string, options: Parameters<typeof setupMove>[1]) =>
+    setupMove(moveId, { weather: Weather.Sun, ...options }).engine.previewMove(
+      "caster",
+      moveId,
+      "foe",
+      FOE_TILE,
+    )?.damage?.max ?? Number.NaN;
+
+  it.each(["orichalcum-pulse", "flower-gift"])("takes from %s its stronger blows", (abilityId) => {
+    expect(max("tackle", { caster: { abilityId } })).toBeGreaterThan(max("tackle", {}));
+    expect(max("tackle", { caster: { abilityId, ...umbrella } })).toBe(max("tackle", {}));
+  });
+
+  it("shelters the ally that holds it from Don Floral, not the ally of its holder", () => {
+    const ally = { abilityId: "flower-gift" };
+    expect(max("tackle", { ally: { ...ally, ...umbrella } })).toBeGreaterThan(max("tackle", {}));
+    expect(max("tackle", { ally, caster: umbrella })).toBe(max("tackle", {}));
+  });
+
+  it("leaves the special cover of Don Floral only to a foe in the sun", () => {
+    const foe = { abilityId: "flower-gift" };
+    expect(max("shadow-ball", { foe })).toBeLessThan(max("shadow-ball", {}));
+    expect(max("shadow-ball", { foe: { ...foe, ...umbrella } })).toBe(max("shadow-ball", {}));
+  });
+
+  it("keeps Météo in its own type", () => {
+    const types = (caster: Partial<PokemonInstance>) =>
+      playMove("splash", {
+        caster: { abilityId: "forecast", ...caster },
+        weather: Weather.Rain,
+        at: { x: 2, y: 2 },
+      }).caster.typeOverride;
+    expect(types({})).toEqual([PokemonType.Water]);
+    expect(types(umbrella)).toBeUndefined();
+  });
+});
+
 describe("Courroupace (anger-shell) and Folle Furie (berserk)", () => {
+  it.each([
+    ["super-fang", {}],
+    ["endeavor", { currentHp: 100 }],
+    ["final-gambit", { currentHp: 100 }],
+  ])("answers %s", (moveId, caster) => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    for (const abilityId of ["berserk", "anger-shell"]) {
+      const struck = (foe: Partial<PokemonInstance>) =>
+        playMove(moveId, { caster, foe: { abilityId, currentHp: 210, ...foe } }).foe.statStages;
+      expect(struck({}).spAttack).toBe(1);
+      expect(struck({ substituteHp: 100 }).spAttack).toBe(0);
+    }
+  });
+
   it.each(["anger-shell", "berserk"])("%s waits for the last hit", (abilityId) => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const foe = { abilityId, revealedAbility: true, currentHp: 202 };

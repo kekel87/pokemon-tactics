@@ -1,6 +1,7 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
 import { moveEffectiveness } from "../move-effectiveness";
@@ -82,6 +83,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   if (survival !== null) {
     events.push(...survival);
   }
+  events.push(...answerLastHit(context, target, applied));
   if (target.currentHp <= 0) {
     events.push({ type: BattleEventType.PokemonKo, pokemonId: target.id, countdownStart: 0 });
   }

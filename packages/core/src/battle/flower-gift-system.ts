@@ -6,6 +6,8 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { ignoresBreakableAbilities } from "./ability-suppression";
 import { effectiveAbilityId } from "./effective-ability";
+import { activeHeldItemId } from "./field-global-system";
+import { weatherUnder } from "./weather-system";
 
 const FLOWER_GIFT_MULTIPLIER = 1.5;
 const FLOWER_GIFT_RADIUS = 2;
@@ -35,7 +37,9 @@ function isUnderFlowerGift(
 /**
  * Don Floral (flower-gift): under sun, the holder and its allies within Manhattan r2 deal ×1.5 with
  * physical moves (canon Attack ×1.5) and take ×1/1.5 from special moves (canon Sp. Def ×1.5). Applied
- * after the roll like Garde Amie, the damage calc having no `state`. Brise Moule ignores the cover. `weather` is the effective one.
+ * after the roll like Garde Amie, the damage calc having no `state`. Brise Moule ignores the cover.
+ * `weather` is the effective one; a Parapluie Solide keeps the sun off whoever would gain from it,
+ * holder or ally.
  */
 export function flowerGiftMultiplier(
   state: BattleState,
@@ -44,15 +48,19 @@ export function flowerGiftMultiplier(
   move: MoveDefinition,
   weather: Weather,
 ): number {
-  if (weather !== Weather.Sun) {
-    return 1;
-  }
+  const isInSun = (pokemon: PokemonInstance) =>
+    weatherUnder(activeHeldItemId(state, pokemon), weather) === Weather.Sun;
   let multiplier = 1;
-  if (move.category === Category.Physical && isUnderFlowerGift(state, attacker)) {
+  if (
+    move.category === Category.Physical &&
+    isInSun(attacker) &&
+    isUnderFlowerGift(state, attacker)
+  ) {
     multiplier *= FLOWER_GIFT_MULTIPLIER;
   }
   if (
     move.category === Category.Special &&
+    isInSun(target) &&
     isUnderFlowerGift(state, target, (holder) => ignoresBreakableAbilities(attacker, holder, move))
   ) {
     multiplier /= FLOWER_GIFT_MULTIPLIER;

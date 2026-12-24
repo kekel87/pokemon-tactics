@@ -6388,6 +6388,7 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
       readWeather: () => this.getEffectiveWeather(),
+      readFeltWeather: () => this.weatherFor(pokemon).feltWeather,
     };
   }
 

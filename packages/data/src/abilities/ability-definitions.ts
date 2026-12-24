@@ -2380,7 +2380,7 @@ const forecast: AbilityHandler = {
     if (context.self.currentHp <= 0) {
       return [];
     }
-    const weather = context.readWeather();
+    const weather = context.readFeltWeather();
     const weatherType = FORECAST_TYPES[weather];
     const wanted =
       weatherType === undefined
@@ -2553,7 +2553,7 @@ const flowerGift: AbilityHandler = {
     if (context.self.currentHp <= 0) {
       return [];
     }
-    const formId = context.readWeather() === Weather.Sun ? "cherrim-sunshine" : undefined;
+    const formId = context.readFeltWeather() === Weather.Sun ? "cherrim-sunshine" : undefined;
     return weatherFormEvents(context.self, "cherrim", formId);
   },
 };
@@ -3798,7 +3798,7 @@ const orichalcumPulse: AbilityHandler = {
   onDamageModify: (context) =>
     context.isAttacker &&
     context.move.category === Category.Physical &&
-    context.weather === Weather.Sun
+    context.feltWeather === Weather.Sun
       ? 4 / 3
       : 1,
 };
