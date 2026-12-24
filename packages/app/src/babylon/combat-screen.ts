@@ -2261,16 +2261,18 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     ]);
     // Awaited further down, where a failed download is handled: until then it is not a crash.
     assetsReady.catch(() => undefined);
-    // A battle whose files do not come in goes back to the menu, which says why: under the veil, the
-    // player would have only a page reload to get out.
-    const backToMenu = (error: unknown): void => {
+    // A battle whose files do not come in goes back where the player chose it, which says why: the
+    // Aventure map, or the menu. Under the veil, only a page reload would get the player out.
+    const leaveUnloaded = (error: unknown): void => {
       if (localAbort.signal.aborted) {
         return;
       }
-      // biome-ignore lint/suspicious/noConsole: seule trace de la cause — le joueur, lui, retourne au menu
-      console.warn("[combat] chargement impossible, retour au menu :", error);
+      // biome-ignore lint/suspicious/noConsole: seule trace de la cause — le joueur, lui, quitte le combat
+      console.warn("[combat] chargement impossible, combat quitté :", error);
       teardown();
-      navigate("main-menu", { loadFailure: loadFailureOf(error) });
+      navigate(setup?.adventure === undefined ? "main-menu" : "world-map", {
+        loadFailure: loadFailureOf(error),
+      });
     };
     // A resumed battle carries the map it was played on; `params.mapUrl` and `resume.mapUrl` agree
     // today, but the saved one is the authority — the engine is rebuilt from it. Same for a replay.
@@ -2371,7 +2373,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
         // as on the placement path — the battle itself already has its position.
         await assetsReady;
       } catch (error) {
-        backToMenu(error);
+        leaveUnloaded(error);
         return;
       }
       if (localAbort.signal.aborted) {
@@ -2438,7 +2440,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
       await assetsReady;
     } catch (error) {
-      backToMenu(error);
+      leaveUnloaded(error);
       return;
     }
     if (localAbort.signal.aborted) {
@@ -2540,9 +2542,14 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
        * où le placement se monte.
        */
       // biome-ignore lint/suspicious/noConsole: seule trace de la cause — le joueur, lui, retourne au menu
-      console.warn("[placement] montage impossible, retour au menu :", error);
+      console.warn("[placement] montage impossible, combat quitté :", error);
       teardown();
-      navigate("main-menu", undefined);
+      // En Aventure, le placement va chercher la carte du combat : même issue qu'un autre fichier absent.
+      if (setup.adventure === undefined) {
+        navigate("main-menu", undefined);
+      } else {
+        navigate("world-map", { loadFailure: loadFailureOf(error) });
+      }
       return;
     }
     /*
