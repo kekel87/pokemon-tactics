@@ -1,4 +1,12 @@
-import { ActionKind, Direction, PlayerId, StatName, StatusType } from "@pokemon-tactic/core";
+import {
+  ActionKind,
+  BattleEventType,
+  Direction,
+  PlayerId,
+  StatName,
+  StatusType,
+} from "@pokemon-tactic/core";
+import { abilityHandlers } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { createSandboxBattle, sandboxInstanceId } from "./SandboxSetup";
 import { DEFAULT_SANDBOX_CONFIG, normalizeSandboxConfig } from "./sandbox-config.js";
@@ -209,5 +217,56 @@ describe("createSandboxBattle", () => {
     expect(a).toBeDefined();
     expect(b).toBeDefined();
     expect(`${a?.x},${a?.y}`).not.toBe(`${b?.x},${b?.y}`);
+  });
+
+  it("lets each talent enter the battle once", () => {
+    const enteredTwice = abilityHandlers
+      .map(({ id }) => id)
+      .filter((ability) => {
+        const { engine } = createSandboxBattle(
+          normalizeSandboxConfig({
+            teams: [
+              { control: "player", members: [{ pokemon: "venusaur", ability }] },
+              { control: "passive", members: [{ pokemon: "charizard", ability: "download" }] },
+            ],
+          }),
+        );
+        const entries = engine
+          .consumeStartupEvents()
+          .flatMap((event) =>
+            event.type === BattleEventType.AbilityActivated
+              ? [`${event.pokemonId} ${event.abilityId}`]
+              : [],
+          );
+        return new Set(entries).size !== entries.length;
+      });
+    expect(enteredTwice).toEqual([]);
+  });
+
+  it("raises one stat by one stage for Télécharge", () => {
+    const { state } = createSandboxBattle(
+      normalizeSandboxConfig({
+        teams: [
+          { control: "player", members: [{ pokemon: "venusaur", ability: "download" }] },
+          { control: "passive", members: [{ pokemon: "dummy" }] },
+        ],
+      }),
+    );
+    const stages = state.pokemon.get(PLAYER)?.statStages;
+    expect((stages?.attack ?? 0) + (stages?.spAttack ?? 0)).toBe(1);
+  });
+
+  it("still wakes a talent that depends on the HP of the config", () => {
+    const { engine } = createSandboxBattle(
+      normalizeSandboxConfig({
+        teams: [
+          { control: "player", members: [{ pokemon: "venusaur", ability: "overgrow", hp: 20 }] },
+          { control: "passive", members: [{ pokemon: "dummy" }] },
+        ],
+      }),
+    );
+    expect(engine.consumeStartupEvents()).toContainEqual(
+      expect.objectContaining({ type: BattleEventType.AbilityActivated, abilityId: "overgrow" }),
+    );
   });
 });
