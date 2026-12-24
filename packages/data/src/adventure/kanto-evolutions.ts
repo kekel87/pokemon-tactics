@@ -1,12 +1,8 @@
-// Évolutions des 151 premiers Pokémon (Rouge Feu, pret/pokefirered, evolution.h), adaptées à
+// Évolutions de l'Aventure : les 151 premiers Pokémon (Rouge Feu, pret/pokefirered, evolution.h), adaptées à
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
-export interface LevelEvolution {
-  readonly from: string;
-  readonly to: string;
-  readonly level: number;
-}
+import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 
 export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "bulbasaur", to: "ivysaur", level: 16 },
@@ -64,6 +60,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   // Bonheur dans le jeu : un niveau ici (niveau choisi, à valider par l'humain).
   { from: "golbat", to: "crobat", level: 40 },
   { from: "chansey", to: "blissey", level: 40 },
+  ...JOHTO_LEVEL_EVOLUTIONS,
 ];
 
 export interface ItemEvolution {
