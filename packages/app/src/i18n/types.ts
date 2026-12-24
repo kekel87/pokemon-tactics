@@ -1147,6 +1147,13 @@ export interface Translations {
   "teamBuilder.moveNone": string;
   "teamBuilder.setOp": string;
   "teamBuilder.setOpNone": string;
+  "teamBuilder.role.specAttacker": string;
+  "teamBuilder.role.wallbreaker": string;
+  "teamBuilder.role.tank": string;
+  "teamBuilder.role.support": string;
+  "teamBuilder.role.pivot": string;
+  "teamBuilder.role.stallbreaker": string;
+  "teamBuilder.role.lead": string;
   "teamBuilder.preset.physSweeper": string;
   "teamBuilder.preset.specSweeper": string;
   "teamBuilder.preset.tankPhys": string;

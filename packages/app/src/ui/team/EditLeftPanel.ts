@@ -3,6 +3,7 @@ import {
   getBattleAbility,
   getPokemonAbilities,
   getTypeName,
+  OpSetRole,
   resolveHeldItemForm,
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
@@ -78,6 +79,19 @@ const NATURE_I18N: Record<Nature, TranslationKey> = {
   [Nature.Gentle]: "teamBuilder.nature.gentle",
   [Nature.Naughty]: "teamBuilder.nature.naughty",
   [Nature.Lax]: "teamBuilder.nature.lax",
+};
+
+/** The two sweepers carry the names of the stat-point presets, shown on the same screen. */
+const OP_SET_ROLE_I18N: Record<OpSetRole, TranslationKey> = {
+  [OpSetRole.PhysicalSweeper]: "teamBuilder.preset.physSweeper",
+  [OpSetRole.SpecialSweeper]: "teamBuilder.preset.specSweeper",
+  [OpSetRole.SpecialAttacker]: "teamBuilder.role.specAttacker",
+  [OpSetRole.Wallbreaker]: "teamBuilder.role.wallbreaker",
+  [OpSetRole.Tank]: "teamBuilder.role.tank",
+  [OpSetRole.Support]: "teamBuilder.role.support",
+  [OpSetRole.Pivot]: "teamBuilder.role.pivot",
+  [OpSetRole.Stallbreaker]: "teamBuilder.role.stallbreaker",
+  [OpSetRole.Lead]: "teamBuilder.role.lead",
 };
 
 /**
@@ -257,7 +271,7 @@ export class EditLeftPanel {
       row.appendChild(nameEl);
       const roleEl = document.createElement("div");
       roleEl.className = "role";
-      roleEl.textContent = set.role;
+      roleEl.textContent = t(OP_SET_ROLE_I18N[set.role]);
       row.appendChild(roleEl);
       row.addEventListener("click", () => {
         // La ligne disparaît avec le menu : le focus passe au bouton, que le re-rendu sait retrouver.
