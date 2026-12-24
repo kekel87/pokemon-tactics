@@ -23,6 +23,7 @@ import { blockedBy, type DefenseResult, isUnderCraftyShield, shieldAgainst } fro
 import type { EffectContext, SharedEffectState, TypeChart } from "./effect-handler-registry";
 import { EffectHandlerRegistry } from "./effect-handler-registry";
 import { effectiveHeldItem } from "./effective-held-item";
+import { shrugsOffAddedFlinch } from "./flinch-guard";
 import { handleCopyAbility } from "./handlers/ability-manip/handle-copy-ability";
 import { handleImposeAbility } from "./handlers/ability-manip/handle-impose-ability";
 import { handleSetAbility } from "./handlers/ability-manip/handle-set-ability";
@@ -654,7 +655,17 @@ export function processEffects(
             target,
             move: context.move,
           });
-          if (context.random() * 100 >= chance) {
+          if (
+            context.random() * 100 >= chance ||
+            shrugsOffAddedFlinch(
+              context.state,
+              context.attacker,
+              target,
+              context.move,
+              context.abilityRegistry,
+              context.itemRegistry,
+            )
+          ) {
             continue;
           }
           target.volatileStatuses.push({ type: StatusType.Flinch, remainingTurns: 1 });
