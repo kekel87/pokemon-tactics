@@ -344,6 +344,13 @@ const UNKNOWN_MON_PROFILE: MovementProfile = {
 /** Saisie (snatch) reaches this far: the official one has no range. */
 export const SNATCH_RADIUS = 3;
 
+/** States a mon is freed from when whoever put them on it faints. */
+const ENDS_WITH_ITS_CASTER: ReadonlySet<StatusType> = new Set([
+  StatusType.Seeded,
+  StatusType.SyrupCovered,
+  StatusType.Salted,
+]);
+
 export class BattleEngine {
   private readonly state: BattleState;
   private readonly moveRegistry: Map<string, MoveDefinition>;
@@ -6547,9 +6554,7 @@ export class BattleEngine {
 
     for (const other of this.state.pokemon.values()) {
       const lifted = other.volatileStatuses.filter(
-        ({ type, sourceId }) =>
-          (type === StatusType.Seeded || type === StatusType.SyrupCovered) &&
-          sourceId === pokemonId,
+        ({ type, sourceId }) => ENDS_WITH_ITS_CASTER.has(type) && sourceId === pokemonId,
       );
       if (lifted.length === 0) {
         continue;

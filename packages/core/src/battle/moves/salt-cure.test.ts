@@ -7,7 +7,15 @@ import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
 import { PokemonType } from "../../enums/pokemon-type";
 import { StatusType } from "../../enums/status-type";
-import { endActiveTurn, endTurnsUntil, FOE_TILE, playMove, volatile } from "../../testing";
+import {
+  CASTER_TILE,
+  endActiveTurn,
+  endTurnsUntil,
+  FOE_TILE,
+  playMove,
+  volatile,
+} from "../../testing";
+import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
 beforeEach(() => {
@@ -114,6 +122,120 @@ describe("Salaison (salt-cure)", () => {
     expect(events.at(-1)).toMatchObject({
       type: BattleEventType.BattleEnded,
       winnerId: PlayerId.Player1,
+    });
+  });
+
+  describe("one salt per caster", () => {
+    const OTHER_TILE = { x: 2, y: 1 };
+
+    /** `foe` salted by the caster, its turn come again, `other` next to it. */
+    function salted(other: Partial<PokemonInstance> = {}) {
+      const battle = playMove("salt-cure", {
+        caster: { moveIds: ["salt-cure"] },
+        foe: { moveIds: ["tackle"] },
+        ally: { playerId: PlayerId.Player2, position: OTHER_TILE, ...other },
+      });
+      expect(isSalted(battle.foe)).toBe(true);
+      endTurnsUntil(battle, "caster");
+      return battle;
+    }
+
+    const salt = (battle: ReturnType<typeof salted>, targetPosition = OTHER_TILE) =>
+      battle.engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "salt-cure",
+        targetPosition,
+      }).events;
+
+    const freed = (events: readonly BattleEvent[]) =>
+      events.flatMap((event) =>
+        event.type === BattleEventType.StatusRemoved && event.status === StatusType.Salted
+          ? [event.targetId]
+          : [],
+      );
+
+    it("frees the former target when another is salted, and tells it", () => {
+      const battle = salted();
+      expect(freed(salt(battle))).toEqual(["foe"]);
+      expect(isSalted(battle.foe)).toBe(false);
+      expect(isSalted(battle.ally())).toBe(true);
+    });
+
+    it("keeps the former target salted when the new one isn't", () => {
+      for (const other of [
+        { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+        { substituteHp: 300 },
+        { abilityId: "shield-dust" },
+        { heldItemId: HeldItemId.CovertCloak },
+        { currentHp: 1 },
+      ]) {
+        const battle = salted();
+        Object.assign(battle.ally(), other);
+        expect(freed(salt(battle)), JSON.stringify(other)).toEqual([]);
+        expect(isSalted(battle.foe)).toBe(true);
+        expect(isSalted(battle.ally())).toBe(false);
+      }
+      const missed = salted();
+      vi.mocked(Math.random).mockReturnValue(0.999);
+      missed.caster.statStages.accuracy = -6;
+      expect(freed(salt(missed))).toEqual([]);
+      expect(isSalted(missed.foe)).toBe(true);
+    });
+
+    it("leaves a mon salted by somebody else to its first salt", () => {
+      const battle = salted({
+        volatileStatuses: [{ type: StatusType.Salted, remainingTurns: -1, sourceId: "ally" }],
+      });
+      expect(freed(salt(battle))).toEqual([]);
+      expect(isSalted(battle.foe)).toBe(true);
+      expect(battle.ally().volatileStatuses).toMatchObject([{ sourceId: "ally" }]);
+    });
+
+    it("changes nothing when it salts the same one again", () => {
+      const battle = salted();
+      expect(freed(salt(battle, FOE_TILE))).toEqual([]);
+      expect(battle.foe.volatileStatuses).toHaveLength(1);
+    });
+
+    it("ends when its caster falls to a foe, and does not come back with it", () => {
+      const battle = playMove("salt-cure", {
+        foe: { moveIds: ["tackle"] },
+        ally: { moveIds: ["revival-blessing"] },
+      });
+      const play = (playerId: PlayerId, pokemonId: string, moveId: string) =>
+        battle.engine.submitAction(playerId, {
+          kind: ActionKind.UseMove,
+          pokemonId,
+          moveId,
+          targetPosition: CASTER_TILE,
+        });
+      battle.caster.currentHp = 1;
+      endTurnsUntil(battle, "foe");
+      expect(freed(play(PlayerId.Player2, "foe", "tackle").events)).toEqual(["foe"]);
+      expect(battle.caster.currentHp).toBe(0);
+
+      const before = battle.foe.currentHp;
+      endTurnsUntil(battle, "ally");
+      expect(play(PlayerId.Player1, "ally", "revival-blessing").success).toBe(true);
+      expect(battle.caster.currentHp).toBeGreaterThan(0);
+      expect(isSalted(battle.foe)).toBe(false);
+      endTurnsUntil(battle, "foe");
+      endActiveTurn(battle.engine);
+      expect(battle.foe.currentHp).toBe(before);
+    });
+
+    it.each([
+      ["Orbe Vie", { heldItemId: HeldItemId.LifeOrb }, {}],
+      ["Baie Jaboca", {}, { heldItemId: HeldItemId.JabocaBerry }],
+    ])("leaves no salt when its caster falls on the blow itself: %s", (_name, caster, foe) => {
+      const battle = playMove("salt-cure", {
+        caster: { currentHp: 1, ...caster },
+        foe,
+        ally: { position: { x: 5, y: 5 } },
+      });
+      expect(battle.caster.currentHp).toBe(0);
+      expect(isSalted(battle.foe)).toBe(false);
     });
   });
 

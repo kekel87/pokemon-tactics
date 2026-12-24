@@ -149,7 +149,7 @@ Légende de la colonne « Mécanisme » : **D** = données seules (`packages/dat
 | Plat du Jour (order-up) | cible unique 1 | 80 / 100 | Attaque +1 au lanceur si un allié vivant ayant Commandant est à 2 cases | **E** condition d'effet ; sinon dégâts seuls |
 | Second Souffle (revival-blessing) | case d'un allié K.O., au contact | statut | Le ranime à 50 % de ses PV ; une fois par combat et par lanceur ; 1800 de CT | **E** `battle/handlers/handle-revive-or-heal.ts` + marque « déjà utilisé » |
 | Bombe au Sirop (syrup-bomb) | explosion 2-4, rayon 1 | 60 / 90 | Vitesse -1 à la fin de chacun des 3 prochains tours de la cible | **N** état « Englué » |
-| Salaison (salt-cure) | cible unique 1-3 | 40 / 100 | Perd 1/16 des PV max par tour, 1/8 pour Eau et Acier (valeurs Champions), jusqu'au K.O. | **N** état « Salé » |
+| Salaison (salt-cure) | cible unique 1-3 | 40 / 100 | Perd 1/16 des PV max par tour, 1/8 pour Eau et Acier (valeurs Champions), jusqu'à son K.O. ou celui du lanceur ; un seul Pokémon salé par lanceur | **N** état « Salé » |
 | Charge Glaive (glaive-rush) | ruée 3, contact | 120 / 100 | Jusqu'à son prochain tour, le lanceur subit le double et tout le touche | **N** état « Exposé » |
 
 ---
@@ -358,12 +358,12 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 - IA et prévision : l'annoncer comme un effet, pas comme des dégâts. L'IA la note comme Vitesse -2 et l'évite sur une cible déjà engluée.
 
 **Salé** (9f : Salaison)
-- État : volatil sur la cible, sans durée.
-- Début : à l'impact, à 100 %. Fin : au K.O. seulement (Toupie Éclat ne l'enlève pas dans les jeux).
+- État : volatil sur la cible, sans durée, identifiant du lanceur.
+- Début : à l'impact, à 100 %. Fin : au K.O. de la cible ou du lanceur, ou quand ce lanceur sale un autre Pokémon (réponse de Michaël, 2026-12-24 ; « la nouvelle cible libère l'ancienne » est notre lecture, à confirmer en recette). Toupie Éclat ne l'enlève pas, comme dans les jeux. Une cible déjà salée par un autre garde le premier sel.
 - Interactions : perte en fin de tour, sur le modèle de `battle/handlers/cursed-tick-handler.ts`. 1/8 si la cible est Eau ou Acier au moment de la perte. Garde Magik épargne. Abri et le Clone arrêtent la pose. Écran Poudre et Cape Obscure aussi (effet secondaire).
 - Annulation du déplacement : rien à défaire.
 - Affiché : « X est salé », puis dégâts de fin de tour avec leur cause au journal.
-- IA et prévision : compter la perte de fin de tour comme Malédiction ; bonus sur une cible Eau, Acier ou à gros PV ; rien sur une cible déjà salée.
+- IA et prévision : compter la perte de fin de tour comme Malédiction ; bonus sur une cible Eau, Acier ou à gros PV ; rien sur une cible déjà salée ; changer de cible coûte la valeur du sel perdu.
 
 **Exposé** (9f : Charge Glaive)
 - État : volatil sur le lanceur, dans `UNTIL_NEXT_TURN_VOLATILES`.
@@ -448,7 +448,7 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 | 24. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
 | 25. Ultime Bastion ou Second Souffle avec un objet Choix | Une fois la capacité épuisée, le verrou tombe : le porteur rejoue ses autres capacités | Dans les jeux il lui resterait Lutte, qui n'existe pas ici : il serait bloqué pour toujours |
 | 26. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
-| 27. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
+| 27. Salaison : comment s'en débarrasser ? | Mettre son lanceur K.O., ou attendre qu'il sale un autre Pokémon (réponse de Michaël, 2026-12-24) | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
 
 ## Écarts
 
@@ -539,7 +539,7 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 5. **Électrisation.** Un ennemi électrisé attaque un type Sol avec Charge : aucun effet. Au tour d'après, Charge redevient Normal.
 6. **Éclair Croix.** Reshiram lance Flamme Croix, Zekrom joue juste après Éclair Croix : la prévision annonce le double, et le coup le confirme.
 7. **Charge Glaive.** Glaivodo frappe : les ennemis voient 100 % de précision et des dégâts doublés sur lui, jusqu'à son tour suivant.
-8. **Salaison.** Gigansel sale un type Eau et un type Normal : à chaque fin de tour, le premier perd 1/8 de ses PV, le second 1/16.
+8. **Salaison.** Gigansel sale un type Eau, qui perd 1/8 de ses PV à chaque fin de tour. Il sale ensuite un type Normal : celui-ci perd 1/16, et le type Eau n'est plus salé (journal et pastille du panneau). Mettre Gigansel K.O. : le type Normal n'est plus salé non plus.
 9. **Fulgurayon.** Pondralugon le lance par temps clair : un tour d'attente, Atq. Spé. +1. Sous la pluie : il part tout de suite, Atq. Spé. +1 aussi.
 10. **Caboche-Kaboum.** Pierroteknik le lance et perd la moitié de ses PV. Avec un Pokémon à Moiteur en jeu : rien ne part, aucun PV perdu.
 11. **Draco-Flèches.** Lanssorien vise deux ennemis côte à côte : une flèche chacun. Sur un ennemi seul : deux flèches.

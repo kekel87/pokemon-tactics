@@ -24,6 +24,7 @@ import { isStatusMoveImmune } from "../move-effectiveness";
 import { moveFailed } from "../move-failed";
 import { isOffensiveMove } from "../pressure";
 import { slipsThroughTrap } from "../pure-trap";
+import { isSaltedBy } from "../salt-share";
 import { isMajorStatus } from "../stat-modifier";
 import { shouldSubstituteBlock } from "../substitute-system";
 import { isAlreadyTrappedBy } from "../trap-kind";
@@ -318,6 +319,10 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         isAlreadySo = true;
         continue;
       }
+      // The salt goes with whoever threw it: felled by its own blow, it leaves none.
+      if (status === StatusTypeEnum.Salted && context.attacker.currentHp <= 0) {
+        continue;
+      }
       // Carapace Mue (shed-shell): the holder is immune to every trapping status (partial or
       // position-linked) — the trap simply fails to take hold.
       if (
@@ -379,6 +384,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
         remainingTurns,
         ...(status === StatusTypeEnum.Seeded ||
         status === StatusTypeEnum.SyrupCovered ||
+        status === StatusTypeEnum.Salted ||
         isPositionLinkedTrap
           ? { sourceId: context.attacker.id }
           : {}),
@@ -418,6 +424,9 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       status,
     };
     events.push(statusEvent);
+    if (status === StatusTypeEnum.Salted) {
+      events.push(...freeFormerSalted(context, target));
+    }
 
     // Herbe Mentale (mental-herb): a move-restricting volatile (Provoc, Attraction, Anti-Soin…) is
     // cured the instant it lands, consuming the herb.
@@ -441,6 +450,25 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
   const isWholeMove = context.move.effects.length === 1 && !isOffensiveMove(context.move);
   if (isAlreadySo && isWholeMove && events.length === 0) {
     return moveFailed(context.attacker.id, context.move);
+  }
+  return events;
+}
+
+/** Salaison (salt-cure): a caster keeps one mon salted at a time, the last. */
+function freeFormerSalted(context: EffectContext, latest: PokemonInstance): BattleEvent[] {
+  const events: BattleEvent[] = [];
+  for (const other of context.state.pokemon.values()) {
+    if (other.id === latest.id || !isSaltedBy(other, context.attacker.id)) {
+      continue;
+    }
+    other.volatileStatuses = other.volatileStatuses.filter(
+      ({ type }) => type !== StatusTypeEnum.Salted,
+    );
+    events.push({
+      type: BattleEventType.StatusRemoved,
+      targetId: other.id,
+      status: StatusTypeEnum.Salted,
+    });
   }
   return events;
 }

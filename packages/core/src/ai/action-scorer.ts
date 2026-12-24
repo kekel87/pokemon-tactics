@@ -30,7 +30,7 @@ import { isHealBlocked } from "../battle/heal-block-system";
 import { isBindingStatus } from "../battle/is-binding-status";
 import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
-import { saltShare } from "../battle/salt-share";
+import { isSaltedBy, saltShare } from "../battle/salt-share";
 import { isSecondaryEffect } from "../battle/secondary-effect";
 import { shieldOf } from "../battle/shields";
 import { isRest } from "../battle/sleep-eligibility";
@@ -1016,10 +1016,13 @@ function scoreUseMove(
         flinchOdds * scoreDeniedTurn(targetsHit, currentPokemon, engine, weights, capabilities);
     }
   } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.Salted))) {
-    for (const target of targetsHit) {
+    // Un seul salé par lanceur : la nouvelle cible libère l'ancienne, dont le sel est perdu.
+    const former = enemies.find((enemy) => isSaltedBy(enemy, currentPokemon.id));
+    const lost = former === undefined ? 0 : saltValue(former, engine, weights, capabilities);
+    for (const target of securesKo ? [] : targetsHit) {
       score +=
         oddsOn(target, (effect) => appliesStatus(effect, StatusType.Salted)) *
-        saltValue(target, engine, weights, capabilities);
+        (saltValue(target, engine, weights, capabilities) - lost);
     }
   } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.SyrupCovered))) {
     const slowed = targetsHit.map(
