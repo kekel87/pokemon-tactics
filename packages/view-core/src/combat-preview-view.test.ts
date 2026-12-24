@@ -440,7 +440,9 @@ describe("Tout ou Rien", () => {
     expect(verdict(testContext)).toContain("combatPreview.guard.focusSash");
     expect(verdict(foggedContext)).toBe("");
   });
+});
 
+describe("what a move does beyond its damage", () => {
   it("tells the HP a fallen ally comes back with", () => {
     const scene = scenario({}, true);
     Object.assign(pokemonOf(scene, "ally"), { currentHp: 0, maxHp: 100 });
@@ -450,6 +452,44 @@ describe("Tout ou Rien", () => {
     expect(view?.target.preview).toMatchObject({
       remainingLabel: "combatPreview.remaining(50)",
       verdictLabel: "combatPreview.restores(50)",
+    });
+  });
+
+  describe("a status move that would do nothing", () => {
+    const verdictOf = (
+      moveId: string,
+      foe: Partial<PokemonInstance> = {},
+      context: PresentationContext = testContext,
+    ) => build(scenario(foe), ["defender"], 0, moveId, context)?.target.preview?.verdictLabel;
+    const NO_EFFECT = "combatPreview.noEffect";
+
+    it.each<[string, string, Partial<PokemonInstance>]>([
+      ["Regard Noir on a Ghost", "mean-look", { typeOverride: [PokemonType.Ghost] }],
+      ["Barrage on a Ghost", "block", { typeOverride: [PokemonType.Ghost] }],
+      ["Cage Éclair on an Electric type", "thunder-wave", { typeOverride: [PokemonType.Electric] }],
+      ["Toxik behind a Clone", "toxic", { substituteHp: 20 }],
+    ])("tells that %s has no effect, fog or not", (_name, moveId, foe) => {
+      expect(verdictOf(moveId, foe)).toBe(NO_EFFECT);
+      expect(verdictOf(moveId, foe, foggedContext)).toBe(NO_EFFECT);
+    });
+
+    it("says nothing of a move that works", () => {
+      expect(verdictOf("mean-look")).toBe("");
+      expect(verdictOf(GROWL, { typeOverride: [PokemonType.Ghost] })).toBe("");
+    });
+
+    it.each<[string, string, Partial<PokemonInstance>, Partial<PokemonInstance>]>([
+      ["Vaccin", "toxic", { abilityId: "immunity" }, { revealedAbility: true }],
+      ["Carapace Mue", "mean-look", { heldItemId: HeldItemId.ShedShell }, { revealedItem: true }],
+    ])("keeps %s a surprise until it is revealed", (_name, moveId, foe, reveal) => {
+      expect(verdictOf(moveId, foe, foggedContext)).toBe("");
+      expect(verdictOf(moveId, { ...foe, ...reveal }, foggedContext)).toBe(NO_EFFECT);
+      expect(verdictOf(moveId, foe)).toBe(NO_EFFECT);
+    });
+
+    it("does not give away under fog that a foe holds nothing", () => {
+      expect(verdictOf("trick")).toBe(NO_EFFECT);
+      expect(verdictOf("trick", {}, foggedContext)).toBe("");
     });
   });
 
