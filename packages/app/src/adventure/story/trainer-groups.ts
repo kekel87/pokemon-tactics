@@ -2,9 +2,9 @@ import type { AdventureTrainer } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { largestGroupedFoeTeam } from "../campaign/deployment";
 
-/** Champions, rival, Conseil des 4, Maître et Giovanni gardent leur combat à eux. */
+/** Champions, rival, Conseil des 4, Maître et chefs de la Team Rocket gardent leur combat à eux. */
 export function fightsAlone(trainer: AdventureTrainer): boolean {
-  return (trainer.kind !== "route" && trainer.kind !== "rocket") || trainer.classId === "giovanni";
+  return trainer.kind === "rocket" ? trainer.classId !== "rocket-grunt" : trainer.kind !== "route";
 }
 
 /**

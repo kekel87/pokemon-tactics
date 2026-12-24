@@ -1987,7 +1987,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-skier-diana",
     kind: "route",
-    classId: "boarder",
+    classId: "skier",
     name: "Skieuse Diana",
     nodeId: "mahogany-town",
     team: [{ species: "jynx", level: 29 }],
@@ -2034,7 +2034,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-skier-jill",
     kind: "route",
-    classId: "boarder",
+    classId: "skier",
     name: "Skieuse Jill",
     nodeId: "mahogany-town",
     team: [{ species: "dewgong", level: 29 }],
@@ -2288,7 +2288,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-proton-proton-2",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "proton",
     name: "Admin Team Rocket Lance",
     nodeId: "radio-tower",
     site: "radio-tower-top",
@@ -2301,7 +2301,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-ariana-ariana",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "ariana",
     name: "Admin Team Rocket Ariane",
     nodeId: "radio-tower",
     site: "radio-tower-top",
@@ -2460,7 +2460,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-proton-proton",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "proton",
     name: "Admin Team Rocket Lance",
     nodeId: "slowpoke-well",
     site: "slowpoke-well",
@@ -2644,7 +2644,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-petrel-petrel-2",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "petrel",
     name: "Admin Team Rocket Lambda",
     nodeId: "mahogany-town",
     site: "mahogany-hideout",
@@ -2698,7 +2698,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-ariana-ariana-2",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "ariana",
     name: "Admin Team Rocket Ariane",
     nodeId: "mahogany-town",
     site: "mahogany-hideout",
@@ -2738,7 +2738,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-petrel-petrel",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "petrel",
     name: "Admin Team Rocket Lambda",
     nodeId: "radio-tower",
     site: "radio-tower",
@@ -2818,7 +2818,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-executive-archer-archer",
     kind: "rocket",
-    classId: "rocket-executive",
+    classId: "archer",
     name: "Admin Team Rocket Amos",
     nodeId: "radio-tower",
     site: "radio-tower-top",

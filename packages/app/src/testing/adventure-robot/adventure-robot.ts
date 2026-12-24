@@ -43,7 +43,7 @@ import {
 } from "../../adventure/story/adventure-director";
 import { AfterBattle } from "../../adventure/story/after-battle";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../adventure/story/journey";
-import { REGIONS, regionOf } from "../../adventure/story/regions";
+import { findTrainer, REGIONS, regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
 import {
@@ -403,12 +403,28 @@ export class AdventureRobot {
       readOutcome: () => outcome,
       leave: (result) => this.director.playReturn(result),
     });
+    if (encounter.kind === "trainer") {
+      this.logLeader(encounter.trainerIds, before, outcome.won);
+    }
     this.countBattle(encounter, foe, battle, outcome);
     if (!battle.stalled) {
       await afterBattle.end(() => undefined);
     }
     await afterBattle.leave();
     this.checkSave(requireAdventure());
+  }
+
+  /** Les niveaux des deux camps à chaque Champion et membre de la Ligue : de quoi juger l'équilibre. */
+  private logLeader(trainerIds: readonly string[], before: AdventureSave, won: boolean): void {
+    const [leader] = trainerIds.map(findTrainer);
+    if (leader === undefined || leader.kind === "route" || leader.kind === "rocket") {
+      return;
+    }
+    const levels = (team: readonly { readonly level: number }[]): string =>
+      team.map(({ level }) => level).join(", ");
+    this.options.log(
+      `    ${leader.name} (${levels(leader.team)}) contre ${levels(before.team)} : ${won ? "gagné" : "perdu"}`,
+    );
   }
 
   private countBattle(
