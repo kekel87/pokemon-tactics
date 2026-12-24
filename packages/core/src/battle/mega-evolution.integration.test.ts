@@ -3,6 +3,7 @@ import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { EntryHazardKind } from "../enums/entry-hazard-kind";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { MegaBlockReason } from "../enums/mega-block-reason";
 import { PlayerId } from "../enums/player-id";
@@ -11,6 +12,7 @@ import { StatusType } from "../enums/status-type";
 import { TerrainType } from "../enums/terrain-type";
 import { Weather } from "../enums/weather";
 import {
+  CASTER_TILE,
   damageTo,
   endTurnsUntil,
   eventTypes,
@@ -26,6 +28,7 @@ import { asRevealed } from "./as-revealed";
 import { returnToStartingForm } from "./battle-form";
 import { clearVolatileState } from "./clear-volatile-state";
 import { effectiveAbilityId } from "./effective-ability";
+import { postFieldGlobalZone } from "./field-global-system";
 
 const MAWILE = megaHolderTraits("mawile", HeldItemId.Mawilite, { abilityId: "intimidate" });
 const CHARIZARD_X = megaHolderTraits("charizard", HeldItemId.CharizarditeX);
@@ -347,6 +350,40 @@ describe("rule 5: how long", () => {
     expect(battle.engine.megaOfferOf("caster")?.blockedBy).toBe(MegaBlockReason.TeamSpent);
   });
 
+  it("comes back from Second Souffle in its base form, without another Mega Evolution", () => {
+    const battle = setupMove("tackle", {
+      caster: { ...MAWILE, currentHp: 1 },
+      ally: { moveIds: ["tackle", "revival-blessing"] },
+    });
+    const allyUses = (moveId: string) => {
+      endTurnsUntil(battle, "ally");
+      return battle.engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "ally",
+        moveId,
+        targetPosition: CASTER_TILE,
+      });
+    };
+    megaEvolve(battle);
+    const mon = monOf(battle, "caster");
+    expect(mon.definitionId).toBe("mawile-mega");
+
+    allyUses("tackle");
+    expect(mon).toMatchObject({ currentHp: 0, definitionId: "mawile" });
+    expect(allyUses("revival-blessing").success).toBe(true);
+    endTurnsUntil(battle, "caster");
+
+    expect(mon.currentHp).toBeGreaterThan(0);
+    expect(mon).toMatchObject({
+      definitionId: "mawile",
+      abilityId: "intimidate",
+      combatStats: MAWILE.combatStats,
+      heldItemId: HeldItemId.Mawilite,
+    });
+    expect(battle.engine.megaOfferOf("caster")?.blockedBy).toBe(MegaBlockReason.TeamSpent);
+    expect(legalKinds(battle)).not.toContain(ActionKind.MegaEvolve);
+  });
+
   it("offers a Mega nothing more", () => {
     const battle = setupMove("tackle", { caster: MAWILE });
     megaEvolve(battle);
@@ -409,6 +446,47 @@ describe("rule 8: what the foe knows", () => {
     megaEvolve(battle);
 
     expect(mon).toMatchObject({ revealedItem: true, revealedAbility: true });
+  });
+});
+
+describe("Mega Evolution among other mechanics", () => {
+  it("leaves Imposteur with the copy it made before, which can't Mega Evolve", () => {
+    const battle = setupMove("tackle", {
+      caster: MAWILE,
+      foe: { ...MAWILE, definitionId: "ditto", abilityId: "imposter" },
+    });
+    megaEvolve(battle);
+
+    expect(monOf(battle, "foe").transformState?.definitionId).toBe("mawile");
+    expect(monOf(battle, "foe").transformState?.combatStats).toEqual(MAWILE.combatStats);
+    expect(battle.engine.megaOfferOf("foe")?.blockedBy).toBe(MegaBlockReason.Transformed);
+  });
+
+  it("is copied as it stands by Morphing, its talent included", () => {
+    const battle = setupMove("tackle", { caster: MAWILE, foe: { moveIds: ["transform"] } });
+    megaEvolve(battle);
+    endTurnsUntil(battle, "foe");
+    battle.engine.submitAction(PlayerId.Player2, {
+      kind: ActionKind.UseMove,
+      pokemonId: "foe",
+      moveId: "transform",
+      targetPosition: CASTER_TILE,
+    });
+    const copy = monOf(battle, "foe");
+
+    expect(copy.transformState?.definitionId).toBe("mawile-mega");
+    expect(copy.transformState?.combatStats).toEqual(monOf(battle, "caster").combatStats);
+    expect(effectiveAbilityId(copy)).toBe("huge-power");
+    expect(battle.engine.megaOfferOf("foe")).toBeNull();
+  });
+
+  it("goes through Zone Magique, as in the games", () => {
+    const battle = setupMove("tackle", { caster: MAWILE });
+    postFieldGlobalZone(battle.state, monOf(battle, "foe"), FieldGlobalKind.MagicRoom);
+
+    expect(battle.engine.megaOfferOf("caster")?.blockedBy).toBeNull();
+    expect(megaEvolve(battle).success).toBe(true);
+    expect(monOf(battle, "caster").definitionId).toBe("mawile-mega");
   });
 });
 

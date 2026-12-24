@@ -2,7 +2,9 @@ import {
   ActionKind,
   type BattleState,
   ForfeitReason,
+  HeldItemId,
   type MapDefinition,
+  Nature,
   PlayerId,
 } from "@pokemon-tactic/core";
 import { pocArena } from "@pokemon-tactic/data";
@@ -86,6 +88,60 @@ describe("battle resume", () => {
 
     // Then every derived value comes back identical — nothing is copied, so nothing can be missed
     expect(snapshot(resumed.battle.state)).toEqual(snapshot(live.state));
+  });
+
+  it("brings a Mega back as it was, its team's only Mega Evolution spent", () => {
+    const { setup } = MockBattleResume.lethalInputs;
+    const inputs: BattleInputs = {
+      ...MockBattleResume.lethalInputs,
+      setup: {
+        ...setup,
+        teams: setup.teams.map((team) =>
+          team.playerId === PlayerId.Player1
+            ? {
+                ...team,
+                pokemonDefinitionIds: ["charizard"],
+                slots: [
+                  {
+                    pokemonId: "charizard",
+                    ability: "blaze",
+                    nature: Nature.Hardy,
+                    moveIds: ["growl"],
+                    heldItemId: HeldItemId.CharizarditeX,
+                    statSpread: MockBattleResume.evenStatSpread,
+                  },
+                ],
+              }
+            : team,
+        ),
+      },
+      placementTeams: MockBattleResume.placementTeams.map((team) =>
+        team.playerId === PlayerId.Player1
+          ? { ...team, availablePokemonIds: ["p1-charizard"] }
+          : team,
+      ),
+      placements: MockBattleResume.placements.map((entry) =>
+        entry.pokemonId === "p1-pikachu" ? { ...entry, pokemonId: "p1-charizard" } : entry,
+      ),
+    };
+    const live = buildBattle(inputs, MAP);
+    live.engine.consumeStartupEvents();
+    const holder = live.state.pokemon.get("p1-charizard");
+    while (live.state.activePokemonId !== "p1-charizard") {
+      playActions(live, 1);
+    }
+    const evolved = live.engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.MegaEvolve,
+      pokemonId: "p1-charizard",
+    });
+    expect(evolved.success).toBe(true);
+    playActions(live, 4);
+    expect(holder?.definitionId).toBe("charizard-mega-x");
+
+    const resumed = resumeBattle(inputs, live.engine.exportReplay(), MAP);
+
+    expect(snapshot(resumed.battle.state)).toEqual(snapshot(live.state));
+    expect(resumed.battle.state.megaEvolvedPlayerIds).toEqual([PlayerId.Player1]);
   });
 
   it("brings back what the battle narrated, for the log", () => {
