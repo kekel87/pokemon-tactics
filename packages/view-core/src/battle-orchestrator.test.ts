@@ -580,6 +580,44 @@ describe("BattleOrchestrator", () => {
     expect(estimates).toHaveLength(1);
   });
 
+  it("names the Clone above its holder, whose bar does not move", () => {
+    const aim = { x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y };
+    const shown: { min: number; max: number; label: string }[] = [];
+    const pastClone = { min: 0, max: 0, likely: 0 };
+    const damage = { min: 40, max: 47, likely: 47, pastClone, effectiveness: 1, facingModifier: 1 };
+    const tackle = {
+      id: "tackle",
+      targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+      effects: [],
+    } as unknown as MoveDefinition;
+    const harness = setup([useMoveAction("tackle", aim)], tackle, {
+      confirmAttack: true,
+      engineOverrides: {
+        previewMove: () => ({ damage }),
+        previewMoveCtCost: () => ({ total: 500, pressureBonus: 0 }),
+        previewUserHpLoss: () => null,
+        previewRaisedMon: () => null,
+        isStatusMoveIdleOn: () => false,
+      },
+      board: { setDamageEstimates: (estimates) => shown.push(...estimates) },
+    });
+    harness.state.pokemon.set("foe", {
+      ...activePokemon(),
+      id: "foe",
+      playerId: "player-2",
+      position: aim,
+    });
+
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("tackle");
+    harness.orchestrator.onTileHover(aim);
+    harness.orchestrator.onTileClick(aim);
+
+    expect(shown[0]).toMatchObject({ min: 0, max: 0 });
+    expect(shown[0]?.label).toContain("infoPanel.volatile.substituteHidden 40");
+  });
+
   it("aims at nobody when a dash is thrown back on the spot", () => {
     const aim = { x: ACTIVE_POSITION.x + 1, y: ACTIVE_POSITION.y };
     const previews: { kind: string; tiles: readonly Position[] }[] = [];

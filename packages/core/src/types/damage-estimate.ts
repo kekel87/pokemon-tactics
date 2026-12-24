@@ -1,10 +1,20 @@
 import type { PokemonType } from "../enums/pokemon-type";
 
-export interface DamageEstimate {
+/** HP lost, from the worst luck of the attacker to its best. */
+export interface DamageBounds {
   readonly min: number;
   readonly max: number;
+  readonly likely: number;
+}
+
+export interface DamageEstimate extends DamageBounds {
   /** High roll over an average draw of hits: what the move is worth, when `max` is its best luck. */
   readonly likely: number;
+  /**
+   * Behind a Clone, what its holder loses itself once the Clone is broken; the other bounds then tell
+   * what is thrown at both. Absent when no Clone stands in the way.
+   */
+  readonly pastClone?: DamageBounds;
   readonly effectiveness: number;
   readonly facingModifier: number;
   /** Height differential multiplier (uphill/downhill); 1 when flat or the move ignores height. */

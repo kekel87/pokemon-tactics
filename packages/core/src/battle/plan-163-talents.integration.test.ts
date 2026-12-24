@@ -121,7 +121,13 @@ describe("Récolte (harvest)", () => {
     mon.heldItemId = undefined;
     mon.consumedItemId = HeldItemId.SitrusBerry;
 
-    harvest?.onEndTurn?.({ self: mon, state, random: () => 0.9, weather: Weather.Sun });
+    harvest?.onEndTurn?.({
+      self: mon,
+      state,
+      random: () => 0.9,
+      weather: Weather.Sun,
+      feltWeather: Weather.Sun,
+    });
 
     expect(mon.heldItemId).toBe(HeldItemId.SitrusBerry);
   });
@@ -133,7 +139,13 @@ describe("Récolte (harvest)", () => {
     mon.heldItemId = undefined;
     mon.consumedItemId = HeldItemId.LifeOrb;
 
-    harvest?.onEndTurn?.({ self: mon, state, random: () => 0, weather: Weather.Sun });
+    harvest?.onEndTurn?.({
+      self: mon,
+      state,
+      random: () => 0,
+      weather: Weather.Sun,
+      feltWeather: Weather.Sun,
+    });
 
     expect(mon.heldItemId).toBeUndefined();
   });

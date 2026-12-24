@@ -7,10 +7,11 @@ import { isProtectedFromStatus } from "../../aura-system";
 import { tryDestinyKnot } from "../../destiny-knot";
 import type { EffectContext } from "../../effect-handler-registry";
 import { areOppositeGenders } from "../../effective-gender";
+import { activeHeldItemId } from "../../field-global-system";
 import { tryMentalHerbCure } from "../../mental-herb";
 import { shouldSubstituteBlock } from "../../substitute-system";
 import { statusVeilBlock } from "../../veil-system";
-import { effectiveWeather } from "../../weather-system";
+import { effectiveWeather, weatherUnder } from "../../weather-system";
 
 /**
  * Attraction (attract, plan 154): infatuate an opposite-gender target (50% skip, position-linked via
@@ -44,12 +45,15 @@ export function handleAttract(context: EffectContext): BattleEvent[] {
     self: target,
     status: StatusType.Infatuated,
     source: caster,
-    weather: effectiveWeather(context.state, (pokemon) => {
-      if (pokemon.currentHp <= 0) {
-        return false;
-      }
-      return context.abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
-    }),
+    weather: weatherUnder(
+      activeHeldItemId(context.state, target),
+      effectiveWeather(context.state, (pokemon) => {
+        if (pokemon.currentHp <= 0) {
+          return false;
+        }
+        return context.abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
+      }),
+    ),
   });
   if (abilityBlock?.blocked) {
     events.push(...abilityBlock.events);

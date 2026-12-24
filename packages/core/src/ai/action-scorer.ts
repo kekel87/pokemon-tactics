@@ -34,7 +34,7 @@ import { isSecondaryEffect } from "../battle/secondary-effect";
 import { shieldOf } from "../battle/shields";
 import { isRest } from "../battle/sleep-eligibility";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
-import { hasSubstitute, shouldSubstituteBlock } from "../battle/substitute-system";
+import { hasSubstitute, ownLossOf, shouldSubstituteBlock } from "../battle/substitute-system";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -3596,9 +3596,11 @@ function bestAllyStrikeValue(
         continue;
       }
       const value =
-        estimate.min >= enemy.currentHp
+        ownLossOf(estimate).min >= enemy.currentHp
           ? weights.killPotential
-          : (estimate.likely / enemy.maxHp) * weights.killPotential * 0.5;
+          : ((ownLossOf(estimate).likely + cloneLossOf(enemy, estimate)) / enemy.maxHp) *
+            weights.killPotential *
+            0.5;
       if (value > best) {
         best = value;
       }
@@ -3842,7 +3844,7 @@ function scoreExplosion(
   }
   for (const ally of alliesHit) {
     const estimate = engine.estimateDamage(caster.id, move.id, ally.id);
-    if (estimate && estimate.min >= ally.currentHp) {
+    if (estimate && ownLossOf(estimate).min >= ally.currentHp) {
       return -weights.killPotential;
     }
   }
@@ -4184,6 +4186,14 @@ function oozedBy(
   return Math.max(1, Math.floor(Math.min(target.currentHp, damageDealt) * drain.fraction));
 }
 
+/** What the Clone of `target` takes from the hit: never more than the HP it has left. */
+function cloneLossOf(
+  target: PokemonInstance,
+  estimate: Pick<DamageEstimate, "likely" | "pastClone">,
+): number {
+  return estimate.pastClone === undefined ? 0 : Math.min(target.substituteHp ?? 0, estimate.likely);
+}
+
 /** A target an attack touches, with what the AI expects to happen to it. */
 interface ExpectedHit {
   target: PokemonInstance;
@@ -4392,10 +4402,9 @@ function scoreDamagingMove(
       targetScore += weights.killPotential;
       securesKo = true;
     } else {
-      const cappedMax = cannotKo
-        ? Math.min(estimate.likely, target.currentHp - 1)
-        : estimate.likely;
-      const damageRatio = Math.max(0, cappedMax) / target.maxHp;
+      const { likely } = ownLossOf(estimate);
+      const cappedMax = cannotKo ? Math.min(likely, target.currentHp - 1) : likely;
+      const damageRatio = (Math.max(0, cappedMax) + cloneLossOf(target, estimate)) / target.maxHp;
       targetScore += damageRatio * weights.killPotential * 0.5;
       // Frapper un Pokémon en Patience sans l'achever, c'est se préparer le double en retour.
       if (
@@ -4739,10 +4748,12 @@ function evaluateAttacksFromPosition(
       if (knocksOut) {
         attackScore = weights.killPotential;
       } else {
-        const cappedMax = cannotKo
-          ? Math.min(estimate.likely, enemy.currentHp - 1)
-          : estimate.likely;
-        attackScore = (Math.max(0, cappedMax) / enemy.maxHp) * weights.killPotential * 0.5;
+        const { likely } = ownLossOf(estimate);
+        const cappedMax = cannotKo ? Math.min(likely, enemy.currentHp - 1) : likely;
+        attackScore =
+          ((Math.max(0, cappedMax) + cloneLossOf(enemy, estimate)) / enemy.maxHp) *
+          weights.killPotential *
+          0.5;
       }
       if (estimate.effectiveness > 1) {
         attackScore += weights.typeAdvantage;

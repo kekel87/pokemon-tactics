@@ -758,6 +758,7 @@ const en: Translations = {
   "combatPreview.guard.sturdy": "Sturdy",
   "combatPreview.guard.focusSash": "Focus Sash",
   "combatPreview.noEffect": "No effect",
+  "combatPreview.cloneTakesIt": "The Substitute takes the hit",
   "combatPreview.ohko.headline": "OHKO",
   "combatPreview.ohko.iceImmune": "Immune (Ice)",
   "combatPreview.ohko.sturdyImmune": "Immune (Sturdy)",

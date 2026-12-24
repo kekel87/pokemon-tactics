@@ -435,6 +435,70 @@ describe("Parapluie Solide on Glissade and Chlorophylle", () => {
   });
 });
 
+describe("Parapluie Solide on the talents of the sun and the rain", () => {
+  const umbrella = { heldItemId: HeldItemId.UtilityUmbrella };
+  /** The caster at the end of its turn. */
+  const afterTurn = (caster: Partial<PokemonInstance>, weather: Weather) => {
+    const battle = playMove("swords-dance", {
+      caster: { currentHp: 200, ...caster },
+      weather,
+      at: { x: 2, y: 2 },
+    });
+    endTurnsUntil(battle, "foe");
+    return battle.caster;
+  };
+
+  it.each([
+    ["solar-power", Weather.Sun, 150],
+    ["rain-dish", Weather.Rain, 225],
+    ["dry-skin", Weather.Rain, 250],
+    ["dry-skin", Weather.Sun, 150],
+  ])("%s neither heals nor hurts (%s)", (abilityId, weather, hp) => {
+    expect(afterTurn({ abilityId }, weather).currentHp).toBe(hp);
+    expect(afterTurn({ abilityId, ...umbrella }, weather).currentHp).toBe(200);
+  });
+
+  it("leaves ice-body its snow", () => {
+    expect(afterTurn({ abilityId: "ice-body", ...umbrella }, Weather.Snow).currentHp).toBe(225);
+  });
+
+  it("takes from Force Soleil its stronger special moves", () => {
+    const max = (caster: Partial<PokemonInstance>) =>
+      setupMove("shadow-ball", { caster, weather: Weather.Sun }).engine.previewMove(
+        "caster",
+        "shadow-ball",
+        "foe",
+        FOE_TILE,
+      )?.damage?.max;
+    expect(max({ abilityId: "solar-power" })).toBeGreaterThan(max({}) ?? Number.NaN);
+    expect(max({ abilityId: "solar-power", ...umbrella })).toBe(max({}));
+  });
+
+  it("takes from Hydratation its cure", () => {
+    const burned = {
+      abilityId: "hydration",
+      statusEffects: [{ type: StatusType.Burned, remainingTurns: null }],
+    };
+    expect(afterTurn(burned, Weather.Rain).statusEffects).toEqual([]);
+    expect(afterTurn({ ...burned, ...umbrella }, Weather.Rain).statusEffects).toHaveLength(1);
+  });
+
+  it("takes from Feuille Garde its shield, Bâillement included", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const struck = (moveId: string, foe: Partial<PokemonInstance>) => {
+      const played = playMove(moveId, {
+        foe: { abilityId: "leaf-guard", ...foe },
+        weather: Weather.Sun,
+      });
+      return played.foe.statusEffects.length > 0 || played.foe.drowsyTurns !== undefined;
+    };
+    for (const moveId of ["thunder-wave", "yawn"]) {
+      expect(struck(moveId, {})).toBe(false);
+      expect(struck(moveId, umbrella)).toBe(true);
+    }
+  });
+});
+
 describe("Courroupace (anger-shell) and Folle Furie (berserk)", () => {
   it.each(["anger-shell", "berserk"])("%s waits for the last hit", (abilityId) => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);

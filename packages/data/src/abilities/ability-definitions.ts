@@ -1262,7 +1262,7 @@ function makeWeatherHeal(abilityId: string, weather: Weather): AbilityHandler {
   return {
     id: abilityId,
     onEndTurn: (context) => {
-      if (context.weather !== weather || context.self.currentHp <= 0) {
+      if (context.feltWeather !== weather || context.self.currentHp <= 0) {
         return [];
       }
       const healing = restoreHp(context.self, context.self.maxHp / 16);
@@ -1408,7 +1408,7 @@ const shedSkin: AbilityHandler = {
 const hydration: AbilityHandler = {
   id: "hydration",
   onEndTurn: (context) => {
-    if (context.weather !== Weather.Rain) {
+    if (context.feltWeather !== Weather.Rain) {
       return [];
     }
     const cured = context.self.statusEffects.filter((s) => MAJOR_STATUSES_FOR_CURE.has(s.type));
@@ -1540,7 +1540,7 @@ const solarPower: AbilityHandler = {
   onDamageModify: (context) => {
     if (
       context.isAttacker &&
-      context.weather === Weather.Sun &&
+      context.feltWeather === Weather.Sun &&
       context.move.category === Category.Special
     ) {
       return 1.5;
@@ -1548,7 +1548,9 @@ const solarPower: AbilityHandler = {
     return 1.0;
   },
   onEndTurn: (context) =>
-    context.weather === Weather.Sun ? weatherEndTurnLoss(context.self, "solar-power", 1 / 8) : [],
+    context.feltWeather === Weather.Sun
+      ? weatherEndTurnLoss(context.self, "solar-power", 1 / 8)
+      : [],
 };
 
 // Force Sable (sand-force): ×1.3 to Rock/Ground/Steel moves during a Sandstorm.
@@ -1599,7 +1601,7 @@ const drySkin: AbilityHandler = {
     if (context.self.currentHp <= 0) {
       return [];
     }
-    if (context.weather === Weather.Rain) {
+    if (context.feltWeather === Weather.Rain) {
       const healing = restoreHp(context.self, context.self.maxHp / 8);
       if (healing.length === 0) {
         return [];
@@ -1614,7 +1616,7 @@ const drySkin: AbilityHandler = {
         ...healing,
       ];
     }
-    if (context.weather === Weather.Sun) {
+    if (context.feltWeather === Weather.Sun) {
       return weatherEndTurnLoss(context.self, "dry-skin", 1 / 8);
     }
     return [];
