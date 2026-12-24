@@ -3006,7 +3006,11 @@ function scoreCallMove(
         ? weights.typeAdvantage * 0.5
         : -1;
     case CallMoveSourceKind.GlobalLast:
-      return engine.canCopyLastMove(caster.id) ? weights.typeAdvantage * 0.5 : -1;
+      return engine.canCopyLastMove(caster.id)
+        ? weights.typeAdvantage *
+            0.5 *
+            Math.min(1, CT_SLOWEST_MOVE / engine.moveCtBaseCost(caster, move))
+        : -1;
     default:
       // Métronome (RandomAll) : roll aléatoire d'espérance offensive.
       return weights.typeAdvantage * 0.5;
