@@ -159,7 +159,11 @@
     cursor: pointer;
     color: var(--color-text-primary);
     &:hover { background: var(--color-bg-elevated-hover); }
-    &[data-state="empty"] { color: var(--color-text-faint); }
+    /* Emplacement vide : les deux icônes sont masquées, le texte occupe leur colonne et la sienne. */
+    &[data-state="empty"] {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      color: var(--color-text-faint);
+    }
     .tb-move-name {
       overflow: hidden;
       text-overflow: ellipsis;
