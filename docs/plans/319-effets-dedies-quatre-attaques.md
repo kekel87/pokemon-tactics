@@ -1,6 +1,6 @@
 # Plan 319 : un effet propre à quatre attaques
 
-Statut : codé, à montrer (2026-12-24). Branche `effets-attaques`, à part, jetable.
+Statut : codé, à montrer (2026-12-24) ; Lance-Flammes et Séisme sont refaits au plan 323, qui prime pour ces deux-là. Branche `effets-attaques`, à part, jetable.
 **Choisi par Calcifer dans le mandat du 23/12, pas validé par Michaël.** Quatre exemples à regarder avant d'en faire d'autres.
 
 ## Ce que tu verras à l'écran
