@@ -839,6 +839,7 @@ export class BattleOrchestrator {
       "action_menu",
       "select_move_destination",
       "attack_submenu",
+      "confirm_mega_evolution",
       "waiting_remote",
     ]);
     if (
