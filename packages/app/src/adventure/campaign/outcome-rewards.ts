@@ -37,7 +37,7 @@ export function buildOutcomeRewards(
   const pokemon: BattleOutcomeGrowth[] = [];
   for (const grown of after.team) {
     const old: OwnedPokemon | undefined = before.get(grown.uid);
-    if (old === undefined || grown.experience === old.experience) {
+    if (old === undefined || old.level >= MAX_LEVEL || grown.experience === old.experience) {
       continue;
     }
     pokemon.push({
