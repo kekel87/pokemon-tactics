@@ -330,7 +330,9 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       "panel",
       "map",
     ]);
-    expect(panels).toEqual([undefined]);
+    expect(panels).toEqual([
+      { experience: 0, money: 0, moneyLost: 0, balance: requireAdventure().money, pokemon: [] },
+    ]);
   });
 
   it("sends Red back to the Center after a defeat against a leader, without badge nor reply", async () => {
