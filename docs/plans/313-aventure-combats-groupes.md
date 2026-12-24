@@ -1,7 +1,7 @@
 # Plan 313 : Aventure, combats groupés
 
-**Statut : en pause (2026-12-23), codé, pas encore vu au navigateur** · Branche `aventure-groupes` (partie
-d'`aventure-lots`) · TACHE-27. Mis de côté pour laisser passer le contenu des générations.
+**Statut : codé et vu au navigateur (2026-12-24), recette à faire** · Branche `aventure-groupes` (partie
+d'`aventure-lots`) · TACHE-27.
 
 ## Ce que tu verras à l'écran
 
@@ -42,16 +42,16 @@ d'`aventure-lots`) · TACHE-27. Mis de côté pour laisser passer le contenu des
   prévoient que 6 par camp.
 - Portrait par unité (`PokemonInstance.portraitId`) et non plus par sprite : deux alliés peuvent partager le même.
 
-## Où on en est
+## Vérifié
 
-- Fait : code, textes FR, EN et ES, tests du regroupement, du plafond, des exceptions, des récompenses, de la défaite
-  et des dialogues. Typecheck et Biome propres, 805 tests verts (Aventure, placement, `ui-dom`, `view-core`).
-- Reste :
-  1. Vérifier les cases de départ sur les vraies cartes (`simple-arena`, `forest`, `cramped-cave`, `naval-arena`)
-     avec 4 Pokémon et 4 dresseurs, par un test qui lit les `.tmj` : aucune unité perdue, une case chacune.
-  2. Navigateur : groupe sur une route, élèves de Céladopole, champion seul, victoire, défaite ; souris, clavier et
-     568 × 320 (menu du lieu à noms longs, panneau de fin à plusieurs bustes).
-  3. Tests complets de `core` et `data`, qui n'ont pas été relancés.
+- Cases de départ : `adventure-format.test.ts` place tous les combats de dresseurs de Kanto sur les vraies cartes,
+  avec 5 graines chacun. Chaque unité a sa case, praticable et près de son camp ; la même graine redonne les mêmes
+  cases. Chaque camp dispose d'au moins 11 cases pour 8 unités au plus : rien à compléter.
+- Navigateur : Arène de Céladopole, Repaire Rocket et Tour Pokémon (quatre Médiums), Route 11, avec victoire, défaite,
+  abandon, sortie entre deux combats, rechargement et revanche. Céladopole en 568 × 320 et 1920 × 1080, au clavier, à
+  la manette simulée et au doigt simulé.
+- Robot (plan 315), 3 starters et 2 graines, dans une copie jetable des deux branches : 6 parties sur 6 finies avant
+  et après. Combats de dresseurs 1362 → 1057, entraînements 916 → 633, défaites 55 → 42, aucune contre un groupe.
 
 ## Scénarios de recette
 
