@@ -1,12 +1,10 @@
-import { SiteLabelPlacement } from "./site-label-placement";
-
 /**
  * Réglages visuels de la carte du monde (plan 253), repris du prototype P10. Documentés dans
  * `docs/design-system.md`, section « Carte du monde ».
  */
 
-export const WORLD_MAP_ATLAS_IMAGE_URL = "assets/world-map/world-map.png";
-export const WORLD_MAP_ATLAS_MANIFEST_URL = "assets/world-map/world-map.json";
+/** Dossier des atlas ; chaque région nomme le sien (`region-map-look.ts`). */
+export const WORLD_MAP_ATLAS_DIR = "assets/world-map";
 
 /**
  * Zooms en pixels CSS par pixel de carte. Les calques sont agrandis ×2 à l'empaquetage : à ×0,5 un pixel de
@@ -101,12 +99,6 @@ export const WORLD_MAP_LABEL_SIZE = { town: 24, place: 16, step: 24, zoomedOut: 
 export const WORLD_MAP_LABEL_PADDING = { x: 0.45, y: 0.3 } as const;
 /** Écart entre le bas d'une icône et le haut de son cartouche, en pixels de sprite. */
 export const WORLD_MAP_LABEL_GAP = 3;
-/** Où se nomme un lieu traversé, par clé de nom ; absent, sous son entrée du haut. */
-export const WORLD_MAP_SITE_LABEL: Readonly<Record<string, SiteLabelPlacement>> = {
-  "mt-moon": SiteLabelPlacement.Below,
-  "seafoam-islands": SiteLabelPlacement.Between,
-  "digletts-cave": SiteLabelPlacement.Each,
-};
 
 export const WORLD_MAP_RIPPLE_COLOR = "#a8d8f8";
 export const WORLD_MAP_RIPPLE_SHORE_COLOR = "#e8f8ff";
@@ -114,41 +106,9 @@ export const WORLD_MAP_GLINT_COLOR = "#ffffff";
 export const WORLD_MAP_FOAM_COLOR = "#f4fcff";
 export const WORLD_MAP_SILHOUETTE_COLOR = "#102040";
 export const WORLD_MAP_BIRD_SHADOW_COLOR = "rgba(16, 24, 48, 0.22)";
-/** Brume des coutures du calque de terre (côte droite à l'ouest, aplat sans relief à l'est). */
+/** Brume des coutures du calque de terre (`region-map-look.ts`). */
 export const WORLD_MAP_MIST_RGB = "236, 242, 248";
 export const WORLD_MAP_MIST_ALPHA = 0.4;
-/**
- * Les coutures, en pixels de carte : des tracés le long desquels la brume se pose, `radius` = demi-largeur.
- * Relevées sur le calque de terre recadré (`world-map-frame.ts`).
- */
-export const WORLD_MAP_MIST_SEAMS: readonly {
-  readonly points: readonly (readonly [number, number])[];
-  readonly radius: number;
-}[] = [
-  // Ouest : la couture verticale entre la Kanto du prototype et la vraie terre, puis la côte droite.
-  {
-    points: [
-      [566, 220],
-      [566, 1000],
-    ],
-    radius: 44,
-  },
-  {
-    points: [
-      [682, 1030],
-      [682, 1300],
-    ],
-    radius: 40,
-  },
-  // Est : l'aplat vert sans relief au bord de la mer.
-  {
-    points: [
-      [1730, 470],
-      [1730, 930],
-    ],
-    radius: 75,
-  },
-];
 /** Écart entre deux nuages de brume le long d'une couture, en pixels de carte. */
 export const WORLD_MAP_MIST_PUFF_SPACING = 40;
 /** Amplitude du balancement des nuages de la brume, en pixels de carte. */
@@ -217,18 +177,9 @@ export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
  */
 export const WORLD_MAP_SITE_ICON_SCALE = 1;
 export const WORLD_MAP_SITE_FOOT_DROP = 0.2;
-/**
- * Décor posé par la carte, pied du sprite (bas centre) en pixels de carte : l'Océane à quai sur l'eau, à l'ouest
- * de Carmin sur Mer (recette du 2026-12-01).
- */
-export const WORLD_MAP_DECOR_SHIP = { x: 1314, y: 1019 } as const;
 /** Tangage de l'Océane : période en secondes, inclinaison maximale en radians, houle en pixels de sprite. */
 export const WORLD_MAP_SHIP_SWAY = { seconds: 3.2, angle: 0.025, heave: 1 } as const;
-/**
- * Cratère du volcan de Cramois'Île, au nord de la ville posée à son pied, en pixels de carte : le relief le peint là dans le
- * calque de terre (`scripts/world-map-relief.ts`), le panache de fumée y pose son pied. Cadence du panache.
- */
-export const WORLD_MAP_VOLCANO_CRATER = { x: 803, y: 1255 } as const;
+/** Cadence du panache d'un volcan, images par seconde. */
 export const WORLD_MAP_SMOKE_FPS = 3;
 /** Cadence de pas de Red, images par seconde. */
 export const WORLD_MAP_WALK_FPS = 8;

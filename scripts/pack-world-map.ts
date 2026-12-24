@@ -1,9 +1,9 @@
 /**
- * Empaquette la carte du monde de Kanto (plan 253) : un atlas `world-map.png` et son manifeste `world-map.json`,
- * seuls commités (les sources restent hors git, `decision-1222`).
+ * Empaquette la carte du monde de chaque région (plans 253 et 322) : un atlas PNG et son manifeste JSON, seuls
+ * commités (les sources restent hors git, `decision-1222`).
  *
  * Sources :
- *   - calques du prototype P10 recadrés sur Kanto (`P10_DIR/layers`), retouchés par `world-map-relief.ts`
+ *   - calques du prototype P10 recadrés sur la région (`P10_DIR/layers`), ceux de Kanto retouchés par `world-map-relief.ts`
  *     (volcan de Cramois'Île, lac de la Caverne Azurée) ;
  *   - Red, Surf et Goélise du P10 (`P10_DIR/sprites`) ;
  *   - arbres, nuages, icônes de villes et de lieux, décor refaits pour le jeu (`P11_SPRITES_DIR`,
@@ -13,20 +13,36 @@
  * Les calques sont recadrés puis agrandis ×`WORLD_MAP_SCALE` au plus proche voisin : la carte grandit, les
  * sprites gardent leur taille.
  *
- * Usage : pnpm pack-world-map
+ * Usage : pnpm pack-world-map          (toutes les régions)
+ *         pnpm pack-world-map johto
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import sharp from "sharp";
-import { WORLD_MAP_VOLCANO_CRATER } from "../packages/app/src/adventure/world-map/constants.js";
+import {
+  CINNABAR_CRATER,
+  REGION_MAP_LOOKS,
+} from "../packages/app/src/adventure/world-map/region-map-look.js";
 import type {
   WorldMapAtlas,
   WorldMapAtlasRect,
 } from "../packages/app/src/adventure/world-map/world-map-atlas.js";
-import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
+import type { WorldMap } from "../packages/core/src/index.js";
+import { WorldMapNodeKind } from "../packages/core/src/index.js";
+import {
+  AdventureRegionId,
+  loadJohtoWorldMap,
+  loadKantoWorldMap,
+} from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
-import { KANTO_FRAME, P10_DIR, P11_SPRITES_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
+import {
+  JOHTO_FRAME,
+  KANTO_FRAME,
+  P10_DIR,
+  P11_SPRITES_DIR,
+  WORLD_MAP_SCALE,
+} from "./world-map-frame.js";
 import { carveLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -58,14 +74,21 @@ function requireFile(path: string): string {
   return path;
 }
 
-/** Un calque P10 recadré sur Kanto, en RGBA brut à la résolution du prototype. */
-async function frameLayer(file: string): Promise<ReliefLayer> {
+interface Frame {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Un calque P10 recadré sur la région, en RGBA brut à la résolution du prototype. */
+async function frameLayer(file: string, frame: Frame): Promise<ReliefLayer> {
   const { data, info } = await sharp(requireFile(resolve(ROOT, P10_DIR, "layers", file)))
     .extract({
-      left: KANTO_FRAME.x,
-      top: KANTO_FRAME.y,
-      width: KANTO_FRAME.width,
-      height: KANTO_FRAME.height,
+      left: frame.x,
+      top: frame.y,
+      width: frame.width,
+      height: frame.height,
     })
     .ensureAlpha()
     .raw()
@@ -87,16 +110,14 @@ async function layer(name: string, raw: ReliefLayer): Promise<Piece> {
 }
 
 /**
- * Retouches du relief (recettes du 2026-12-01) : le volcan de Cramois'Île s'élève au nord-ouest de la ville, son
+ * Retouches du relief de Kanto (recettes du 2026-12-01) : le volcan de Cramois'Île s'élève au nord-ouest de la ville, son
  * cratère sous le panache ; un lac s'étend devant la Caverne Azurée, entre la Route 4 et l'entrée.
  */
-async function terrainLayers(): Promise<Piece[]> {
-  const water = await frameLayer("01-eau.png");
-  const land = await frameLayer("02-terre.png");
+function retouchKanto(water: ReliefLayer, land: ReliefLayer): void {
   const relief = new Relief(water, land, KANTO_FRAME);
   raiseVolcano(relief, {
-    x: WORLD_MAP_VOLCANO_CRATER.x / WORLD_MAP_SCALE,
-    y: WORLD_MAP_VOLCANO_CRATER.y / WORLD_MAP_SCALE,
+    x: CINNABAR_CRATER.x / WORLD_MAP_SCALE,
+    y: CINNABAR_CRATER.y / WORLD_MAP_SCALE,
     craterRadius: 3,
     rim: 2100,
     crater: 500,
@@ -107,6 +128,30 @@ async function terrainLayers(): Promise<Piece[]> {
     ],
   });
   carveLake(relief, { x: 659.4, y: 333, radiusX: 10, radiusY: 6.5 });
+}
+
+interface RegionAtlas {
+  readonly frame: Frame;
+  readonly loadMap: () => Promise<WorldMap>;
+  readonly retouch?: (water: ReliefLayer, land: ReliefLayer) => void;
+  /** Décor posé par la carte (`region-map-look.ts`) : l'Océane, la fumée du volcan. */
+  readonly decor: readonly string[];
+}
+
+const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
+  [AdventureRegionId.Kanto]: {
+    frame: KANTO_FRAME,
+    loadMap: loadKantoWorldMap,
+    retouch: retouchKanto,
+    decor: ["ship", "smoke"],
+  },
+  [AdventureRegionId.Johto]: { frame: JOHTO_FRAME, loadMap: loadJohtoWorldMap, decor: [] },
+};
+
+async function terrainLayers({ frame, retouch }: RegionAtlas): Promise<Piece[]> {
+  const water = await frameLayer("01-eau.png", frame);
+  const land = await frameLayer("02-terre.png", frame);
+  retouch?.(water, land);
   return Promise.all([layer("water", water), layer("land", land)]);
 }
 
@@ -135,10 +180,16 @@ interface FolderOptions {
   readonly frames?: Readonly<Record<string, number>>;
 }
 
-/** Un lieu n'a d'icône au paquet que si son style existe encore (le Souterrain est retiré de la carte). */
-const PLACE_STYLES: ReadonlySet<string> = new Set(Object.values(PlaceStyle));
+/** Les villes et les styles de lieu de la carte : les seules icônes de son atlas. */
+function siteIcons(map: WorldMap): { towns: ReadonlySet<string>; styles: ReadonlySet<string> } {
+  const towns = map.nodes.filter((node) => node.kind === WorldMapNodeKind.Town);
+  return {
+    towns: new Set(towns.map(({ id }) => id)),
+    styles: new Set(map.nodes.flatMap((node) => ("style" in node ? (node.style ?? []) : []))),
+  };
+}
 
-/** Décor posé par la carte : l'Océane et la fumée du volcan de Cramois'Île (bande de 4 images). */
+/** Images d'une bande : la fumée du volcan de Cramois'Île. */
 const DECOR_FRAMES: Readonly<Record<string, number>> = { smoke: 4 };
 
 /** Le paquet de sprites PMD déjà empaqueté (plan 267) : son manifeste, puis chaque fichier lu à la demande. */
@@ -341,12 +392,14 @@ function shelfPack(
   return { placed, height: y + shelf };
 }
 
-async function main(): Promise<void> {
+async function packRegion(id: AdventureRegionId): Promise<void> {
+  const region = REGION_ATLASES[id];
+  const { towns, styles } = siteIcons(await region.loadMap());
   const sprites = resolve(ROOT, P10_DIR, "sprites");
   const pmd = readPmdSprites();
   const groups = await Promise.all([
     Promise.all([
-      ...(await terrainLayers()),
+      ...(await terrainLayers(region)),
       piece("red", requireFile(join(sprites, "red.png")), 9),
       piece("surf", requireFile(join(sprites, "surf.png")), 6),
       piece("seagull", requireFile(join(sprites, "goelise.png")), 6),
@@ -354,12 +407,15 @@ async function main(): Promise<void> {
     ]),
     folder("tree", "trees"),
     folder("cloud", "clouds"),
-    folder("town", "towns"),
-    folder("place", "places", { keep: (name) => PLACE_STYLES.has(name) }),
-    folder("decor", "decor", { frames: DECOR_FRAMES }),
+    folder("town", "towns", { keep: (name) => towns.has(name.replace(/-lights$/, "")) }),
+    folder("place", "places", { keep: (name) => styles.has(name) }),
+    folder("decor", "decor", {
+      keep: (name) => region.decor.includes(name),
+      frames: DECOR_FRAMES,
+    }),
   ]);
   const pieces = groups.flat();
-  const width = KANTO_FRAME.width * WORLD_MAP_SCALE;
+  const width = region.frame.width * WORLD_MAP_SCALE;
   const { placed, height } = shelfPack(pieces, width);
   const atlas = await sharp({
     create: { width, height, channels: 4, background: "#0000" },
@@ -376,15 +432,25 @@ async function main(): Promise<void> {
     .png({ compressionLevel: 9, palette: false })
     .toBuffer();
   mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(join(OUT_DIR, "world-map.png"), atlas);
+  const { atlas: name } = REGION_MAP_LOOKS[id];
+  writeFileSync(join(OUT_DIR, `${name}.png`), atlas);
   const manifest: WorldMapAtlas = {
     imageHash: contentHash(atlas),
     sprites: Object.fromEntries([...placed].sort(([a], [b]) => a.localeCompare(b))),
   };
-  writeFileSync(join(OUT_DIR, "world-map.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(join(OUT_DIR, `${name}.json`), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
-    `${pieces.length} pièces, atlas ${width} × ${height}, ${(atlas.length / 1024).toFixed(0)} Ko → ${OUT_DIR}`,
+    `${id} : ${pieces.length} pièces, atlas ${width} × ${height}, ${(atlas.length / 1024).toFixed(0)} Ko → ${OUT_DIR}`,
   );
 }
 
-await main();
+const asked = process.argv.slice(2);
+const regions = Object.values(AdventureRegionId).filter(
+  (id) => asked.length === 0 || asked.includes(id),
+);
+if (regions.length === 0) {
+  throw new Error(`région inconnue : ${asked.join(", ")}`);
+}
+for (const id of regions) {
+  await packRegion(id);
+}

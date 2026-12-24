@@ -10,6 +10,7 @@ import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
 import type { WildSighting } from "../story/wild-sightings";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
+import type { RegionMapLook } from "./region-map-look";
 import { WorldMapCamera } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
 import { pickNode } from "./world-map-picking";
@@ -75,6 +76,7 @@ export class WorldMapScene {
     private readonly host: HTMLElement,
     map: WorldMap,
     atlas: LoadedWorldMapAtlas,
+    look: RegionMapLook,
     /** Liaisons ouvertes : trajets et anneaux des voisins joignables s'y limitent. */
     private readonly unlocked: ReadonlySet<WorldMapUnlock>,
     /** Red a atteint un nœud ou changé de trajet : le cartouche du lieu se met à jour. */
@@ -96,8 +98,8 @@ export class WorldMapScene {
     if (!context) {
       throw new Error("2D canvas unavailable");
     }
-    this.scenery = new WorldMapScenery(map, atlas);
-    this.renderer = new WorldMapRenderer(context, map, this.graph, atlas, this.scenery);
+    this.scenery = new WorldMapScenery(map, atlas, look);
+    this.renderer = new WorldMapRenderer(context, map, this.graph, atlas, this.scenery, look);
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(host);
     this.resize();

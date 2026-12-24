@@ -1,6 +1,6 @@
 import { isSiteStep, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 
-/** Un rectangle de `world-map.png` ; une bande de `frames` images de même largeur quand `frames` > 1. */
+/** Un rectangle de l'atlas ; une bande de `frames` images de même largeur quand `frames` > 1. */
 export interface WorldMapAtlasRect {
   readonly x: number;
   readonly y: number;
@@ -10,12 +10,12 @@ export interface WorldMapAtlasRect {
 }
 
 /**
- * Manifeste `world-map.json` de l'atlas `world-map.png`, écrit par `scripts/pack-world-map.ts` (plan 253).
+ * Manifeste JSON de l'atlas d'une région, écrit par `scripts/pack-world-map.ts` (plan 253).
  * Calques : `water`, `land` (à la taille de la carte) ; sprites : `red`, `surf`, `seagull`, `bird-<espèce>`,
  * `critter-<espèce>`, `tree-<essence>`, `cloud-<n>`, `town-<id>`, `place-<style>`.
  */
 export interface WorldMapAtlas {
-  /** Empreinte de `world-map.png`, mise dans son URL : les rectangles ne valent que pour cette image. */
+  /** Empreinte de l'image, mise dans son URL : les rectangles ne valent que pour cette image. */
   readonly imageHash: string;
   readonly sprites: Readonly<Record<string, WorldMapAtlasRect>>;
 }

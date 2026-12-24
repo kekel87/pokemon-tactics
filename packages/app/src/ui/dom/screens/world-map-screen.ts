@@ -1,6 +1,5 @@
 import "../../../styles/world-map.css";
 import { type WorldMap, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { uiScaleFor } from "@pokemon-tactic/ui-dom";
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
@@ -13,6 +12,7 @@ import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
+import { regionOf } from "../../../adventure/story/regions";
 import { story } from "../../../adventure/story/story-text";
 import {
   departureEvent,
@@ -28,6 +28,7 @@ import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
 } from "../../../adventure/world-map/load-world-map-atlas";
+import { REGION_MAP_LOOKS } from "../../../adventure/world-map/region-map-look";
 import {
   type WorldMapActionItem,
   WorldMapActionMenu,
@@ -54,7 +55,7 @@ import { getInputSystem } from "../../../input/input-system";
 import { el, screenHeader, screenHeaderTitle } from "./elements";
 
 /**
- * La carte du monde de Kanto (plan 253), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
+ * La carte du monde de la région en cours (plans 253 et 322), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
  * sous un en-tête ; cartouche du lieu, menu d'actions, légende, boîte de dialogue et panneaux en DOM
  * par-dessus. Red part de la position de la sauvegarde ; le directeur joue la trame à ses arrivées.
  */
@@ -67,10 +68,13 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
 
   return {
     async mount(host, params) {
-      if (currentAdventure() === null) {
+      const save = currentAdventure();
+      if (save === null) {
         goBack();
         return;
       }
+      const region = regionOf(save);
+      const look = REGION_MAP_LOOKS[region.id];
       const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
       root = screenRoot;
       const header = screenHeader(goBack);
@@ -87,8 +91,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       let map: WorldMap;
       try {
         [atlas, map] = await Promise.all([
-          loadWorldMapAtlas(),
-          loadKantoWorldMap(),
+          loadWorldMapAtlas(look.atlas),
+          region.loadWorldMap(),
           trainerPortraits.load(),
         ]);
       } catch (error) {
@@ -206,6 +210,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         stage,
         map,
         atlas,
+        look,
         TRAVEL_UNLOCKS,
         refreshPlace,
         requireAdventure().position,
