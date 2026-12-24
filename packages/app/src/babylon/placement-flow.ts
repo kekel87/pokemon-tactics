@@ -197,6 +197,48 @@ export function combatInstanceIds(teamIndex: number, definitionIds: readonly str
   );
 }
 
+function ownerTeamNumberOf(pokemonId: string): number {
+  const match = pokemonId.match(/^p(\d+)-/);
+  return match?.[1] ? Number(match[1]) : 1;
+}
+
+function gridCenterOf(map: MapDefinition): Position {
+  return { x: Math.floor(map.width / 2), y: Math.floor(map.height / 2) };
+}
+
+/** Les camps du placement et du moteur, avec leurs identifiants d'instance. */
+export function placementTeamsOf(teams: readonly TeamSelection[]): PlacementTeam[] {
+  return teams.map((selection, index) => ({
+    playerId: selection.playerId,
+    availablePokemonIds: combatInstanceIds(index, selection.pokemonDefinitionIds),
+    controller: selection.controller,
+    // Le niveau suit la place jusqu'au moteur (plan 214). `undefined` sur une place humaine, et sur
+    // une partie d'avant le plan — `resolveAiDifficulty` tranche au bout de la chaîne, pas ici.
+    ...(selection.aiDifficulty === undefined ? {} : { aiDifficulty: selection.aiDifficulty }),
+  }));
+}
+
+/**
+ * Le placement automatique d'Aventure au complet (« Auto », plan 308). Même graine et mêmes camps
+ * qu'un placement automatique : le tirage est donc le même.
+ */
+export function drawAssistedPlacements(options: {
+  map: MapDefinition;
+  format: MapFormat;
+  placementTeams: PlacementTeam[];
+  assisted: AssistedPlacement;
+  randomSeed: number;
+}): PlacementEntry[] {
+  const drawn = new PlacementPhase(
+    options.map,
+    options.placementTeams,
+    options.format,
+    PlacementMode.Alternating,
+    options.randomSeed,
+  ).autoPlaceAll(gridCenterOf(options.map));
+  return options.assisted.arrange(drawn, (pokemonId) => ownerTeamNumberOf(pokemonId) - 1);
+}
+
 /**
  * Interactive placement phase on the Babylon combat scene (plan 120 step 6) —
  * DOM/Babylon port of the GameController `placement`/`placement_direction`
@@ -209,20 +251,21 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   const { combat, map, format, teams, host, onComplete } = options;
   const openCombatMenu = options.openCombatMenu;
 
-  const placementTeams: PlacementTeam[] = teams.map((selection, index) => ({
-    playerId: selection.playerId,
-    availablePokemonIds: combatInstanceIds(index, selection.pokemonDefinitionIds),
-    controller: selection.controller,
-    // Le niveau suit la place jusqu'au moteur (plan 214). `undefined` sur une place humaine, et sur
-    // une partie d'avant le plan — `resolveAiDifficulty` tranche au bout de la chaîne, pas ici.
-    ...(selection.aiDifficulty === undefined ? {} : { aiDifficulty: selection.aiDifficulty }),
-  }));
+  const placementTeams = placementTeamsOf(teams);
   const online = options.online;
   const assisted = options.autoPlacement ? undefined : options.assisted;
-  const gridCenter: Position = { x: Math.floor(map.width / 2), y: Math.floor(map.height / 2) };
+  const gridCenter = gridCenterOf(map);
   /** Le placement automatique d'Aventure au complet ; vide en mode Combat. */
   const autoDraw: readonly PlacementEntry[] =
-    assisted === undefined ? [] : drawAssistedPlacements(assisted);
+    assisted === undefined
+      ? []
+      : drawAssistedPlacements({
+          map,
+          format,
+          placementTeams,
+          assisted,
+          randomSeed: options.randomSeed,
+        });
   /** Ce que le joueur ne pose pas : déjà sur le plateau, hors de `phase`. */
   const fixedPlacements = autoDraw.filter((entry) => !isPlacedByPlayer(entry.pokemonId));
   const phase = new PlacementPhase(
@@ -283,18 +326,6 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   let picker: DirectionPickerHandle | null = null;
   let selectedPokemonId: string | null = null;
   let placing = true;
-
-  /** Même graine et mêmes camps qu'un placement automatique : le tirage est donc le même. */
-  function drawAssistedPlacements(placement: AssistedPlacement): PlacementEntry[] {
-    const drawn = new PlacementPhase(
-      map,
-      placementTeams,
-      format,
-      PlacementMode.Alternating,
-      options.randomSeed,
-    ).autoPlaceAll(gridCenter);
-    return placement.arrange(drawn, (pokemonId) => ownerTeamNumberOf(pokemonId) - 1);
-  }
 
   /** Le joueur choisit-il la case de cette unité ? Toujours vrai en mode Combat. */
   function isPlacedByPlayer(pokemonId: string): boolean {
@@ -365,11 +396,6 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
   function ownerPlayerIdOf(pokemonId: string): PlayerId | null {
     const teamNumber = ownerTeamNumberOf(pokemonId);
     return placementTeams[teamNumber - 1]?.playerId ?? null;
-  }
-
-  function ownerTeamNumberOf(pokemonId: string): number {
-    const match = pokemonId.match(/^p(\d+)-/);
-    return match?.[1] ? Number(match[1]) : 1;
   }
 
   function addBillboard(entry: PlacementEntry): void {

@@ -23,7 +23,12 @@ import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
-import { ADVENTURE_TEAM_SIZE, maxHpOf, type OwnedPokemon } from "../campaign/adventure-save";
+import {
+  ADVENTURE_TEAM_SIZE,
+  maxHpOf,
+  type OwnedPokemon,
+  raiseInTeam,
+} from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { kantoPokedex, type PokedexEntry, PokedexStatus } from "../campaign/pokedex";
@@ -93,7 +98,7 @@ export class AdventurePanels {
           actions.push(
             this.button(
               "▲",
-              () => this.change((draft) => swap(draft.team, index, index - 1)),
+              () => this.change((draft) => raiseInTeam(draft, index)),
               "adv-team-up",
             ),
           );
@@ -350,15 +355,6 @@ function portraitImage(species: string): HTMLImageElement {
   portrait.src = getPortraitUrl(species);
   portrait.alt = "";
   return portrait;
-}
-
-function swap<T>(list: T[], a: number, b: number): void {
-  const first = list[a];
-  const second = list[b];
-  if (first !== undefined && second !== undefined) {
-    list[a] = second;
-    list[b] = first;
-  }
 }
 
 /** Les huit badges de Kanto ; ceux qui manquent restent en creux. */
