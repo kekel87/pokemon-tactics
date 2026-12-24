@@ -7,6 +7,7 @@ import {
   lockedNodes,
   nextGymOpponents,
   nextQuestNode,
+  pendingTrainers,
   rivalAt,
   visitsAt,
 } from "../story/storyline";
@@ -69,6 +70,7 @@ describe("test saves", () => {
     expect(save.team.map((pokemon) => pokemon.species)).toEqual(["totodile"]);
     expect(nextQuestNode(save)).toBe("route-30-3");
     expect(arrivalEvent(save, "cherrygrove-city", null)).toBeNull();
+    expect(pendingTrainers(save, "route-30-1")).toEqual([]);
   });
 
   it("before Falkner: only the leader is left in the gym, the egg is back at the lab", () => {
@@ -76,6 +78,8 @@ describe("test saves", () => {
     expect(nextQuestNode(save)).toBe("violet-city");
     expect(nextGymOpponents(save, "violet-city").map(({ id }) => id)).toEqual(["leader-falkner"]);
     expect(save.keyItems).toEqual(["pokedex"]);
+    save.defeatedTrainers = [];
+    expect(pendingTrainers(save, "route-30-1").map(({ name }) => name)).toEqual(["Gamin Joey"]);
   });
 
   it("builds the same save twice", () => {
