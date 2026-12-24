@@ -90,8 +90,9 @@ Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord)
 mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres-volontaires-plutot-qu-aleatoires`,
 `idee-pnj-mobiles-rivaux-et-team-rocket`, `idee-legendaires-errants-sans-mecanisme-de-fuite`).
 
-**Rencontres visibles** (plan 310, codé, recette à faire) : environ une étape sur dix porte un sauvage visible avant
-d'y entrer. Le traverser ne déclenche rien ; s'y arrêter propose de le combattre. Il part une fois battu, capturé ou
+**Rencontres visibles** (plan 310, codé, recette à faire) : environ une étape sur vingt porte un sauvage visible avant
+d'y entrer. Le traverser ne déclenche rien ; s'y arrêter propose de le combattre. Traverser une étape vide surprend
+Red une fois sur vingt (« Combattre » ou « Fuir »), sauf si l'équipe dépasse la route de plus de 5 niveaux. Il part une fois battu, capturé ou
 fui, dès la fin du combat ; quitter pendant le placement le laisse en place, comme une défaite. Un rival, un dresseur,
 un Ronflex ou un légendaire qui attend sur l'étape passe avant lui. Les étapes se renouvellent toutes les 5 victoires.
 « Chercher des Pokémon » reste un combat sûr.

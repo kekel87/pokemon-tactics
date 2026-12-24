@@ -418,6 +418,18 @@ export class AdventureDirector {
         case "trainers":
           await this.challenge(event.trainers, nodeId, "trainer.spotted");
           return;
+        case "ambush": {
+          const choice = await dialogue.choose(narrationLine("wild.appears"), [
+            story("wild.fight"),
+            story("wild.flee"),
+          ]);
+          if (choice === 0) {
+            this.host.fight({ kind: "wild", nodeId, foes: event.foes });
+          } else {
+            await dialogue.say(narrationLine("wild.fled"));
+          }
+          return;
+        }
         case "wild": {
           if (!canFight(save)) {
             return;
