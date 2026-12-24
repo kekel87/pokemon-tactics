@@ -1,6 +1,6 @@
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { adventureOutcome as outcomeOf } from "../../testing/adventure-outcome";
+import { firstSighting, adventureOutcome as outcomeOf } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import type {
   AdventureBattleOutcome,
@@ -16,6 +16,7 @@ import { AfterBattle } from "./after-battle";
 import { moveName, pokemonName } from "./story-lines";
 import { badgeName, leaderLine, story } from "./story-text";
 import { KeyItem, rivalAt, siteLineup } from "./storyline";
+import { wildSightingAt } from "./wild-sightings";
 
 const BROCK = "leader-brock";
 const NEVER = new Promise<never>(() => undefined);
@@ -376,6 +377,58 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       "map",
     ]);
     expect(requireAdventure().team).toHaveLength(4);
+  });
+
+  it.each<[string, Partial<AdventureBattleOutcome>, boolean]>([
+    ["is beaten", {}, true],
+    [
+      "is caught",
+      {
+        captured: [
+          { species: "pidgey", level: 5, currentHp: 5, moveIds: ["tackle"], nature: "hardy" },
+        ],
+      },
+      true,
+    ],
+    ["is fled from", { won: false, fled: true, quit: true }, true],
+    ["wins", { won: false }, false],
+  ])(
+    "settles the wild Pokemon in sight before the first line when it %s",
+    async (_how, changes, gone) => {
+      start("azuria");
+      const { node, encounter } = firstSighting(requireAdventure());
+      const { afterBattle, end } = harness(outcomeOf(encounter, changes), {
+        closePageAt: story(changes.won === false ? "outcome.lost" : "outcome.won"),
+      });
+
+      void (changes.fled === true ? afterBattle.leave() : end());
+      await flush();
+      reopenSave();
+
+      expect(wildSightingAt(requireAdventure(), node) === null).toBe(gone);
+    },
+  );
+
+  it("writes the moves to answer, the whole evolution chain and the wild Pokemon gone at once", async () => {
+    start("azuria");
+    soloStarterKnowingFourMoves();
+    updateAdventure((save) => {
+      save.team.push(createOwnedPokemon(save, "caterpie", 6));
+    });
+    const { node, encounter } = firstSighting(requireAdventure());
+    const { end } = harness(outcomeOf(encounter, { defeated: manyFoes }), {
+      closePageAt: story("outcome.won"),
+    });
+
+    void end();
+    await flush();
+    reopenSave();
+
+    const save = requireAdventure();
+    expect(save.pendingMoves.map((pending) => pending.moveId)).toContain("metal-claw");
+    expect(save.caught).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
+    expect(wildSightingAt(save, node)).toBeNull();
+    expect(save.wilds?.wins).toBe(1);
   });
 
   it("goes straight back to the map after fleeing a wild Pokemon", async () => {

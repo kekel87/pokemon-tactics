@@ -1,5 +1,7 @@
 # Plan 309 : Aventure, l'écran du Pokédex
 
+**Réuni avec les plans 308, 310 et 311 sur la branche `aventure-lots`**, d'où se fait la recette.
+
 **Statut : codé, recette à faire** · Branche `aventure-pokedex` · Suite du plan 259 (« Pokédex vus / capturés »).
 
 ## Ce que tu verras à l'écran
