@@ -1418,20 +1418,6 @@ function findKnockbackEffect(move: MoveDefinition): { distance: number } | undef
   );
 }
 
-/** Le mon connaît-il au moins un move à recul (`EffectKind.Knockback`) ? Gate coût des heuristiques ring-out. */
-function hasKnockbackMove(
-  pokemon: PokemonInstance,
-  moveRegistry: Map<string, MoveDefinition>,
-): boolean {
-  for (const moveId of effectiveMoveIds(pokemon)) {
-    const move = moveRegistry.get(moveId);
-    if (move && findKnockbackEffect(move) !== undefined) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Sécurité défensive du ring-out (plan 172, volet A4). Pénalise une destination candidate d'où un
  * ennemi porteur d'un move à recul pourrait m'éjecter **fatalement** (chute / glissade / terrain létal).
@@ -4712,13 +4698,6 @@ function evaluateAttacksFromPosition(
   let bestAttackScore = 0;
   const attacker = { ...pokemon, position: fromPosition };
 
-  // Ring-out offensif (plan 172, volet A3) : si le mon a un move à recul, on identifie la menace n°1
-  // pour surpondérer l'éjection fatale de cette cible. Gate coût : `highestThreatEnemy` (O(N×M)) n'est
-  // calculée que quand le mon peut réellement pousser.
-  const ringOutThreat = hasKnockbackMove(pokemon, moveRegistry)
-    ? highestThreatEnemy(enemies, pokemon, engine)
-    : null;
-
   for (const moveId of effectiveMoveIds(pokemon)) {
     const move = moveRegistry.get(moveId);
     if (!move || getEffectivePowerFloor(move) === 0) {
@@ -4794,7 +4773,9 @@ function evaluateAttacksFromPosition(
           fromPosition,
         );
         if (outcome?.lethal) {
-          const ringOutScore = weights.killPotential * (enemy.id === ringOutThreat?.id ? 1.5 : 1);
+          // Asked for here only: it weighs every move of every foe, for each tile the mon may walk to.
+          const isThreat = highestThreatEnemy(enemies, pokemon, engine)?.id === enemy.id;
+          const ringOutScore = weights.killPotential * (isThreat ? 1.5 : 1);
           attackScore = Math.max(attackScore, ringOutScore * hitChance);
         }
       }
@@ -4873,10 +4854,11 @@ function closestDistanceToEnemies(
   engine: BattleEngine,
 ): number {
   let minDistance = Number.POSITIVE_INFINITY;
-  for (const enemy of enemies) {
-    const pathDist = engine.computePathDistance(from, enemy.position, pokemonId);
-    const dist =
-      pathDist === Number.POSITIVE_INFINITY ? manhattanDistance(from, enemy.position) : pathDist;
+  const targets = enemies.map((enemy) => enemy.position);
+  const pathDistances = engine.computePathDistances(from, targets, pokemonId);
+  for (const [index, target] of targets.entries()) {
+    const pathDist = pathDistances[index] ?? Number.POSITIVE_INFINITY;
+    const dist = pathDist === Number.POSITIVE_INFINITY ? manhattanDistance(from, target) : pathDist;
     if (dist < minDistance) {
       minDistance = dist;
     }
