@@ -122,7 +122,6 @@ export type { PlacementResult } from "./battle/PlacementPhase";
 export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export { paysLifeOrb } from "./battle/pays-life-orb";
 export { isImmuneToPowderMove } from "./battle/powder-immunity";
-export { isRepeatBlocked } from "./battle/repeat-block";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
 export { restoreHp } from "./battle/restore-hp";
@@ -161,8 +160,6 @@ export {
   getTerrainImmuneTypes,
   getTerrainStatusOnStop,
 } from "./battle/terrain-effects";
-export { isFrozen, thawsItsUser } from "./battle/thaw";
-export { isTormentBlocked } from "./battle/torment-system";
 export type { PhaseHandler, PhaseResult } from "./battle/turn-pipeline";
 export { TurnPipeline } from "./battle/turn-pipeline";
 export {

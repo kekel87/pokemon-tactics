@@ -16,6 +16,7 @@ import type { ForfeitReason } from "../enums/forfeit-reason";
 import { HeldItemId } from "../enums/held-item-id";
 import { HeldItemTypeSource } from "../enums/held-item-type-source";
 import { HitAndRunRetreatFallbackReason } from "../enums/hit-and-run-retreat-fallback-reason";
+import { MoveBlockReason } from "../enums/move-block-reason";
 import { MoveFailedReason } from "../enums/move-failed-reason";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
@@ -2243,36 +2244,43 @@ export class BattleEngine {
     return resolveBaseTypes(pokemon, this.pokemonTypesMap);
   }
 
-  /** Conditions a move puts on its user or the field: berry, flingable item, species, weather. */
   private meetsUsageConditions(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return this.missingUsageCondition(pokemon, move) === null;
+  }
+
+  /** Conditions a move puts on its user or the field: berry, flingable item, species, weather. */
+  private missingUsageCondition(
+    pokemon: PokemonInstance,
+    move: MoveDefinition,
+  ): MoveBlockReason | null {
     if (
       move.requiresHeldBerry === true &&
       effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.isBerry !== true
     ) {
-      return false;
+      return MoveBlockReason.NoBerry;
     }
     if (
       move.requiresSpecies !== undefined &&
       (pokemon.transformState?.definitionId ?? pokemon.definitionId) !== move.requiresSpecies
     ) {
-      return false;
+      return MoveBlockReason.WrongSpecies;
     }
     // Éructation (belch): only after the user has eaten a berry this battle.
     if (move.requiresEatenBerry === true && pokemon.ateBerryThisBattle !== true) {
-      return false;
+      return MoveBlockReason.NoEatenBerry;
     }
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
-      return false;
+      return MoveBlockReason.NothingToFling;
     }
     if (this.isSpentForGood(pokemon, move)) {
-      return false;
+      return MoveBlockReason.Spent;
     }
     if (isRepeatBlocked(pokemon, move)) {
-      return false;
+      return MoveBlockReason.Repeat;
     }
-    return (
-      move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
-    );
+    return move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
+      ? null
+      : MoveBlockReason.WrongWeather;
   }
 
   /** Second Souffle and Ultime Bastion, once done, never come back. */
@@ -2750,23 +2758,7 @@ export class BattleEngine {
     }
 
     if (!this.turnState.hasActed && !currentPokemon.recharging && !this.flinchedThisTurn) {
-      const isTaunted = currentPokemon.volatileStatuses.some((v) => v.type === StatusType.Taunted);
-      // Veste de Combat (assault-vest): the holder may not select status-category moves.
-      const forbidsStatusMoves =
-        effectiveHeldItem(this.state, currentPokemon, this.itemRegistry)?.forbidsStatusMoves ===
-        true;
-      const disabledMoveId = currentPokemon.volatileStatuses.find(
-        (v) => v.type === StatusType.Disabled,
-      )?.moveId;
-      const encoredMoveId = currentPokemon.volatileStatuses.find(
-        (v) => v.type === StatusType.Encored,
-      )?.moveId;
-      // Possessif: aggregate the imprisoned move ids once (not per move).
-      const imprisonedMoveIds = collectImprisonedMoveIds(this.state, currentPokemon.playerId);
-      const healBlocked = isHealBlocked(currentPokemon);
-      // Gravité: a mon standing in a Gravity zone cannot launch airborne/jump moves (Vol, Rebond,
-      // Pied Voltige…). Underground/underwater charge moves (Tunnel, Plongée) stay legal.
-      const groundedByGravity = preventsAirborneMoves(this.state, currentPokemon);
+      const blockReasonOf = this.moveBlockReader(currentPokemon);
 
       for (const moveId of effectiveMoveIds(currentPokemon)) {
         const move = this.moveRegistry.get(moveId);
@@ -2774,91 +2766,13 @@ export class BattleEngine {
           continue;
         }
 
-        if ((isTaunted || forbidsStatusMoves) && move.category === Category.Status) {
+        if (blockReasonOf(move) !== null) {
           continue;
-        }
-
-        if (groundedByGravity && isAirborneMove(move)) {
-          continue;
-        }
-
-        // Possessif (imprison): a move shared with a living enemy that holds Imprisoning is sealed.
-        if (imprisonedMoveIds.has(moveId)) {
-          continue;
-        }
-
-        // Anti-Soin (Heal Block): a Heal-Blocked mon cannot select HP-restoring moves.
-        if (healBlocked && isHealingMove(move)) {
-          continue;
-        }
-
-        if (disabledMoveId !== undefined && moveId === disabledMoveId) {
-          continue;
-        }
-
-        if (
-          isTormentBlocked(currentPokemon, moveId) ||
-          !this.meetsUsageConditions(currentPokemon, move)
-        ) {
-          continue;
-        }
-
-        // Rancune (grudge): a move sealed on this mon by an enemy's Rancune stays unusable all battle.
-        if (currentPokemon.grudgeLockedMoveIds?.includes(moveId) === true) {
-          continue;
-        }
-
-        if (encoredMoveId !== undefined && moveId !== encoredMoveId) {
-          continue;
-        }
-
-        if (
-          currentPokemon.lockedMoveId !== undefined &&
-          moveId !== currentPokemon.lockedMoveId &&
-          !this.isChoiceLockSuspended(currentPokemon)
-        ) {
-          continue;
-        }
-
-        // Lock-in multi-turn (plan 149): a mid-rampage mon may only repeat the locked move.
-        if (currentPokemon.lockInMoveId !== undefined && moveId !== currentPokemon.lockInMoveId) {
-          continue;
-        }
-
-        // Snore (B3): only usable while asleep; conversely a sleeping mon may use nothing else.
-        if (move.requiresAsleep === true && !isAsleep) {
-          continue;
-        }
-        if (isAsleep && move.requiresAsleep !== true) {
-          continue;
-        }
-        if (isFrozen(currentPokemon) && !this.canThawWith(currentPokemon, move)) {
-          continue;
-        }
-
-        // Bluff / Escarmouche (plan 150): usable only on the user's first action of the battle.
-        if (move.firstActionOnly === true && currentPokemon.lastActedAtAction !== undefined) {
-          continue;
-        }
-
-        // Last Resort (B3): only usable once every other move has been used at least once.
-        if (move.requiresAllOtherMovesUsed === true) {
-          const otherMoveIds = currentPokemon.moveIds.filter((id) => id !== moveId);
-          const allOthersUsed =
-            otherMoveIds.length > 0 &&
-            otherMoveIds.every((id) => currentPokemon.usedMoveIds?.includes(id) === true);
-          if (!allOthersUsed) {
-            continue;
-          }
         }
 
         // B4 morphs (Nature Power swap, Expanding Force targeting, Grassy Glide range) resolved from
         // the caster's current tile so legality matches preview and execution exactly.
         const effectiveMove = this.resolveEffectiveMove(currentPokemon, move);
-
-        if (this.restrictActions && effectiveMove.targeting.kind === TargetingKind.Dash) {
-          continue;
-        }
 
         // The charge turn is skipped ONLY for sun-skip moves under sun (e.g. Lance-Soleil); every
         // other two-turn move still winds up, so legality must mirror execution (l.1103-1106).
@@ -2889,6 +2803,114 @@ export class BattleEngine {
     }
 
     return actions;
+  }
+
+  /**
+   * Why that mon can't pick the move this turn, whatever it would aim at. Null when nothing bars it (it
+   * may still find no target), or once its action of the turn is spent.
+   */
+  moveBlockReason(pokemonId: string, moveId: string): MoveBlockReason | null {
+    const pokemon = this.state.pokemon.get(pokemonId);
+    const move = this.moveRegistry.get(moveId);
+    const hasActed = this.turnState.hasActed && pokemonId === this.getCurrentActorId();
+    return pokemon && move && !hasActed ? this.moveBlockReader(pokemon)(move) : null;
+  }
+
+  /** Reads once what holds for the whole move list, then judges the moves one by one. */
+  private moveBlockReader(
+    pokemon: PokemonInstance,
+  ): (move: MoveDefinition) => MoveBlockReason | null {
+    const volatileOf = (type: StatusType) =>
+      pokemon.volatileStatuses.find((status) => status.type === type);
+    const isAsleep = pokemon.statusEffects.some((status) => status.type === StatusType.Asleep);
+    const isTaunted = volatileOf(StatusType.Taunted) !== undefined;
+    const disabledMoveId = volatileOf(StatusType.Disabled)?.moveId;
+    const encoredMoveId = volatileOf(StatusType.Encored)?.moveId;
+    // Veste de Combat (assault-vest): the holder may not select status-category moves.
+    const forbidsStatusMoves =
+      effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.forbidsStatusMoves === true;
+    const imprisonedMoveIds = collectImprisonedMoveIds(this.state, pokemon.playerId);
+    const healBlocked = isHealBlocked(pokemon);
+    // Gravité: a mon standing in a Gravity zone cannot launch airborne/jump moves (Vol, Rebond,
+    // Pied Voltige…). Underground/underwater charge moves (Tunnel, Plongée) stay legal.
+    const groundedByGravity = preventsAirborneMoves(this.state, pokemon);
+
+    return (move) => {
+      const isStatusMove = move.category === Category.Status;
+      if (isFrozen(pokemon) && !this.canThawWith(pokemon, move)) {
+        return MoveBlockReason.Frozen;
+      }
+      // Snore (B3): only usable while asleep; conversely a sleeping mon may use nothing else.
+      if (isAsleep !== (move.requiresAsleep === true)) {
+        return isAsleep ? MoveBlockReason.Asleep : MoveBlockReason.NotAsleep;
+      }
+      if (
+        this.restrictActions &&
+        this.resolveEffectiveMove(pokemon, move).targeting.kind === TargetingKind.Dash
+      ) {
+        return MoveBlockReason.Paralyzed;
+      }
+      if (isTormentBlocked(pokemon, move.id)) {
+        return MoveBlockReason.Torment;
+      }
+      const missing = this.missingUsageCondition(pokemon, move);
+      if (missing !== null) {
+        return missing;
+      }
+      if (isTaunted && isStatusMove) {
+        return MoveBlockReason.Taunt;
+      }
+      if (forbidsStatusMoves && isStatusMove) {
+        return MoveBlockReason.HeldItem;
+      }
+      if (groundedByGravity && isAirborneMove(move)) {
+        return MoveBlockReason.Gravity;
+      }
+      // Possessif (imprison): a move shared with a living enemy that holds Imprisoning is sealed.
+      if (imprisonedMoveIds.has(move.id)) {
+        return MoveBlockReason.Imprison;
+      }
+      // Anti-Soin (Heal Block): a Heal-Blocked mon cannot select HP-restoring moves.
+      if (healBlocked && isHealingMove(move)) {
+        return MoveBlockReason.HealBlock;
+      }
+      if (move.id === disabledMoveId) {
+        return MoveBlockReason.Disable;
+      }
+      // Rancune (grudge): a move sealed on this mon by an enemy's Rancune stays unusable all battle.
+      if (pokemon.grudgeLockedMoveIds?.includes(move.id) === true) {
+        return MoveBlockReason.Grudge;
+      }
+      if (encoredMoveId !== undefined && move.id !== encoredMoveId) {
+        return MoveBlockReason.Encore;
+      }
+      // Lock-in multi-turn (plan 149): a mid-rampage mon may only repeat the locked move.
+      if (pokemon.lockInMoveId !== undefined && move.id !== pokemon.lockInMoveId) {
+        return MoveBlockReason.LockIn;
+      }
+      if (
+        pokemon.lockedMoveId !== undefined &&
+        move.id !== pokemon.lockedMoveId &&
+        !this.isChoiceLockSuspended(pokemon)
+      ) {
+        return MoveBlockReason.ChoiceLock;
+      }
+      // Bluff / Escarmouche (plan 150): usable only on the user's first action of the battle.
+      if (move.firstActionOnly === true && pokemon.lastActedAtAction !== undefined) {
+        return MoveBlockReason.FirstActionOnly;
+      }
+      // Last Resort (B3): only usable once every other move has been used at least once.
+      if (move.requiresAllOtherMovesUsed === true) {
+        const otherMoveIds = pokemon.moveIds.filter((id) => id !== move.id);
+        const allOthersUsed =
+          otherMoveIds.length > 0 &&
+          otherMoveIds.every((id) => pokemon.usedMoveIds?.includes(id) === true);
+        if (!allOthersUsed) {
+          return MoveBlockReason.OtherMovesFirst;
+        }
+      }
+      return null;
+    };
   }
 
   /**

@@ -1,4 +1,4 @@
-import type { HeldItemTypeSource, MoveDefinition } from "@pokemon-tactic/core";
+import type { HeldItemTypeSource, MoveBlockReason, MoveDefinition } from "@pokemon-tactic/core";
 import {
   AttackStatSource,
   CallMoveSourceKind,
@@ -17,12 +17,7 @@ import {
 } from "@pokemon-tactic/core";
 import { getMoveName, getPokemonName, getTypeName } from "@pokemon-tactic/data";
 import type { AttackSubmenuMoveView, ContextualStat } from "@pokemon-tactic/render-ports";
-import {
-  type BlockedMoveTag,
-  type MoveIntent,
-  moveIntent,
-  selfPreviewRadius,
-} from "@pokemon-tactic/view-core";
+import { type MoveIntent, moveIntent, selfPreviewRadius } from "@pokemon-tactic/view-core";
 import { createChip } from "./chip.js";
 import type { UiDomConfig } from "./config.js";
 import { el } from "./dom-helpers.js";
@@ -59,13 +54,32 @@ const PATTERN_TRANSLATION_KEY: Record<string, string> = {
   [TargetingKind.GroundTarget]: "pattern.ground-target",
 };
 
-const BLOCKED_TAG_KEY: Record<BlockedMoveTag, string> = {
+export const BLOCK_REASON_KEY: Record<MoveBlockReason, string> = {
+  frozen: "moveTooltip.tag.frozenBlocked",
+  asleep: "moveTooltip.blocked.asleep",
+  "not-asleep": "moveTooltip.blocked.notAsleep",
+  paralyzed: "moveTooltip.blocked.paralyzed",
   taunt: "moveTooltip.tag.tauntBlocked",
-  disable: "moveTooltip.tag.disableBlocked",
-  encore: "moveTooltip.tag.encoreBlocked",
   torment: "moveTooltip.tag.tormentBlocked",
   repeat: "moveTooltip.tag.cannotRepeat",
-  frozen: "moveTooltip.tag.frozenBlocked",
+  disable: "moveTooltip.tag.disableBlocked",
+  encore: "moveTooltip.tag.encoreBlocked",
+  "held-item": "moveTooltip.blocked.heldItem",
+  gravity: "moveTooltip.blocked.gravity",
+  imprison: "moveTooltip.blocked.imprison",
+  "heal-block": "moveTooltip.blocked.healBlock",
+  grudge: "moveTooltip.blocked.grudge",
+  "choice-lock": "moveTooltip.blocked.choiceLock",
+  "lock-in": "moveTooltip.blocked.lockIn",
+  "first-action-only": "moveTooltip.blocked.firstActionOnly",
+  "other-moves-first": "moveTooltip.blocked.otherMovesFirst",
+  spent: "moveTooltip.blocked.spent",
+  "no-berry": "moveTooltip.blocked.noBerry",
+  "no-eaten-berry": "moveTooltip.blocked.noEatenBerry",
+  "nothing-to-fling": "moveTooltip.blocked.nothingToFling",
+  "wrong-species": "moveTooltip.blocked.wrongSpecies",
+  "wrong-weather": "moveTooltip.blocked.wrongWeather",
+  "no-target": "moveTooltip.blocked.noTarget",
 };
 
 const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
@@ -159,7 +173,7 @@ function rangeLabel(move: MoveDefinition): string | null {
 export function tagLines(
   move: MoveDefinition,
   config: UiDomConfig,
-  blockedTag?: BlockedMoveTag,
+  blockReason?: MoveBlockReason,
 ): string[] {
   const keys: string[] = [];
 
@@ -451,7 +465,7 @@ export function tagLines(
     keys.push("moveTooltip.tag.requiresSnow");
   }
   // Blocked for that very reason, the red line says it already.
-  if (move.flags?.cantusetwice === true && blockedTag !== "repeat") {
+  if (move.flags?.cantusetwice === true && blockReason !== "repeat") {
     keys.push("moveTooltip.tag.cannotRepeat");
   }
   if (move.effects.some((effect) => effect.kind === EffectKind.HealByTargetStat)) {
@@ -683,7 +697,7 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
     element: root,
     show: (view: AttackSubmenuMoveView) => {
       const move = view.definition;
-      const blockedTag = view.blockedTag;
+      const blockReason = view.blockReason;
       root.replaceChildren();
 
       // Layout (reworked in human-testing, 2026-08-03): the first pass stacked one line per fact and
@@ -799,15 +813,15 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
         root.append(effect);
       }
 
-      for (const line of [...effectLines(move, config), ...tagLines(move, config, blockedTag)]) {
+      for (const line of [...effectLines(move, config), ...tagLines(move, config, blockReason)]) {
         const node = el("div", "mt-line");
         node.textContent = line;
         root.append(node);
       }
 
-      if (blockedTag) {
+      if (blockReason) {
         const blocked = el("div", "mt-line mt-blocked");
-        blocked.textContent = config.translate(BLOCKED_TAG_KEY[blockedTag]);
+        blocked.textContent = config.translate(BLOCK_REASON_KEY[blockReason]);
         root.append(blocked);
       }
 
