@@ -327,7 +327,16 @@ Deux camps qui se soignent plus qu'ils ne perdent ne finiraient jamais, et le fi
 les dégâts tirés au sort et les pas de côté rendent chaque position nouvelle. La garde regarde donc le progrès :
 un Pokémon qui tombe plus bas que jamais dans ce combat. Après 6 tours sans progrès par Pokémon encore debout,
 les capacités de soin (`isHealingMove`) sortent du choix, à tous les niveaux. Elles reviennent au progrès suivant.
-Une attaque qui draine reste permise. Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forcée.
+Une attaque qui draine reste permise.
+
+Le même signal fait **marcher vers l'adversaire** (`stepTowardsTheFoe`, `BattleEngine.firstStopTowards`). La note d'un
+déplacement compte les pas jusqu'à l'adversaire, à travers les corps. Or on ne s'arrête pas sur un Pokémon K.O., et le
+marais réduit le déplacement de moitié : une rangée de corps au bord du marais, ou sur le pont du volcan, ne laisse aucun
+pas qui rapproche, et les deux camps passaient leur tour. Une fois le signal donné, l'IA qui allait passer ou se déplacer
+prend le chemin le plus court **en tours** vers une case d'où une attaque blesse, quitte à s'éloigner d'abord. Le magma
+n'est traversé que s'il n'y a pas d'autre chemin. Une capacité jugée utile passe toujours avant la marche.
+
+Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forcée.
 
 ### Ce qui reste commun à tous les niveaux
 
@@ -443,7 +452,7 @@ Une attaque qui draine reste permise. Comme le filet, un exemplaire par camp, sa
 | `core/src/ai/scored-ai.ts` | Sélection pondérée top-N + déviation du filet anti-boucle (plan 214) |
 | `core/src/ai/ai-profiles.ts` | Profils Facile / Moyenne / Difficile — **chiffres mesurés, voir § Niveaux** |
 | `core/src/ai/repetition-guard.ts` | Filet anti-boucle : signature de position + compteur (plan 214) |
-| `core/src/ai/healing-guard.ts` | Garde des soins : dit quand se soigner ne fait plus que retarder la fin |
+| `core/src/ai/healing-guard.ts` | Garde des soins : dit quand le combat n'avance plus (ni soin, et marche vers l'adversaire) |
 | `core/src/ai/naive-damage.ts` | `readNaiveDamage` — estimation de dégâts au niveau `readsDamage: false` (Facile), formule niveau 50 sans type/talent/objet/stat (plan 214) |
 | `core/src/ai/hidden-info.ts` | `knownHeldItemId`, `knownAbilityId` — ce qu'un palier a le droit de savoir d'un adversaire (`seesHiddenInfo`, plan 214) |
 | `core/src/ai/stat-stage-names.ts` | Les 5 crans de stats de combat, partagés scorer ↔ filet |
