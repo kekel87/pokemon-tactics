@@ -14,12 +14,16 @@ import { isImmuneToPowderMove } from "../../powder-immunity";
  *
  * Poudre Fureur is a powder move: powder-immune enemies (Grass / Envelocape / Lunettes Filtre) do
  * not turn. Par Ici (not a powder move) affects every enemy in range.
+ *
+ * Propulseur and Nerfs d'Acier (propeller-tail, stalwart), which no redirection sways, keep facing
+ * where they were.
  */
 export function handleDrawAttention(context: EffectContext): BattleEvent[] {
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.DrawAttention }>;
   const caster = context.attacker;
 
   const affectedIds: string[] = [];
+  const steadfast: BattleEvent[] = [];
   for (const mon of context.pokemonInRadius(caster.position, effect.radius)) {
     if (mon.playerId === caster.playerId) {
       continue;
@@ -38,12 +42,22 @@ export function handleDrawAttention(context: EffectContext): BattleEvent[] {
     ) {
       continue;
     }
+    const ability = context.abilityRegistry?.getForPokemon(mon);
+    if (ability?.ignoresRedirection === true) {
+      steadfast.push({
+        type: BattleEventType.AbilityActivated,
+        pokemonId: mon.id,
+        abilityId: ability.id,
+        targetIds: [mon.id],
+      });
+      continue;
+    }
     mon.orientation = directionFromTo(mon.position, caster.position);
     affectedIds.push(mon.id);
   }
 
   if (affectedIds.length === 0) {
-    return [];
+    return steadfast;
   }
-  return [{ type: BattleEventType.DrewAttention, casterId: caster.id, affectedIds }];
+  return [{ type: BattleEventType.DrewAttention, casterId: caster.id, affectedIds }, ...steadfast];
 }
