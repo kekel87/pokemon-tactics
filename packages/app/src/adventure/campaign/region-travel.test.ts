@@ -1,0 +1,135 @@
+import { AdventureItemId } from "@pokemon-tactic/core";
+import { AdventureRegionId, JohtoFlag } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { regionBadgeCount } from "../story/regions";
+import { Flag, rivalAt, starterFlag, starterOf } from "../story/storyline";
+import { wildSightings } from "../story/wild-sightings";
+import { createOwnedPokemon, maxHpOf, migrateSave } from "./adventure-save";
+import { setFlag } from "./adventure-store";
+import { departuresAt, travelToRegion } from "./region-travel";
+import { buildTestSave } from "./test-saves";
+
+const { Johto, Kanto } = AdventureRegionId;
+
+/** Kanto fini, puis Johto commencé avec Héricendre. */
+function inJohto() {
+  const save = buildTestSave("kanto-fini", "squirtle");
+  travelToRegion(save, Johto);
+  setFlag(save, starterFlag("cyndaquil"));
+  setFlag(save, JohtoFlag.IntroDone);
+  return save;
+}
+
+describe("departuresAt", () => {
+  it("opens the other region from Indigo Plateau once the League is won, not before", () => {
+    const save = buildTestSave("kanto-fini");
+
+    expect(departuresAt(save, "indigo-plateau")).toEqual([Johto]);
+    expect(departuresAt(save, "pallet-town")).toEqual([]);
+    save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
+    expect(departuresAt(save, "indigo-plateau")).toEqual([]);
+  });
+
+  it("opens Kanto from Johto's Indigo Plateau too", () => {
+    expect(departuresAt(buildTestSave("johto-lugia"), "indigo-plateau")).toEqual([Kanto]);
+  });
+
+  it("leads back from the first town to a region already begun", () => {
+    const save = inJohto();
+
+    expect(departuresAt(save, "new-bark-town")).toEqual([Kanto]);
+    expect(departuresAt(save, "indigo-plateau")).toEqual([]);
+    expect(departuresAt(buildTestSave("johto-depart"), "new-bark-town")).toEqual([]);
+  });
+});
+
+describe("travelToRegion", () => {
+  it("keeps the team, box, bag, money, Pokédex and badges, and starts at the first town", () => {
+    const save = buildTestSave("kanto-fini");
+    save.box.push(createOwnedPokemon(save, "abra", 20));
+    save.seen.push("mew");
+    const { team, box, bag, money, badges, seen, caught } = structuredClone(save);
+
+    travelToRegion(save, Johto);
+
+    expect(save).toMatchObject({ team, box, bag, money, badges, seen, caught });
+    expect(save.bag[AdventureItemId.HyperPotion]).toBe(8);
+    expect(save).toMatchObject({
+      region: Johto,
+      position: "new-bark-town",
+      lastCenter: "new-bark-town",
+    });
+    expect(regionBadgeCount(save)).toBe(0);
+    expect(starterOf(save)).toBeNull();
+  });
+
+  it("heals the team on the way", () => {
+    const save = buildTestSave("kanto-fini");
+    for (const pokemon of save.team) {
+      pokemon.currentHp = 0;
+    }
+
+    travelToRegion(save, Johto);
+
+    expect(save.team.every((pokemon) => pokemon.currentHp === maxHpOf(pokemon))).toBe(true);
+  });
+
+  it("finds each region again as it was left: place, badges, rival and wild Pokémon", () => {
+    const save = buildTestSave("kanto-fini", "squirtle");
+    save.position = "route-22-1";
+    save.lastCenter = "viridian-city";
+    save.wilds = { wins: 12, gone: { "route-1": 2 }, crossings: 40 };
+    const kanto = structuredClone(save);
+    const sighted = wildSightings(save);
+
+    travelToRegion(save, Johto);
+    expect(save.wilds).toEqual({ wins: 0, gone: {} });
+    setFlag(save, starterFlag("cyndaquil"));
+    save.badges.push("zephyr-badge");
+    save.position = "violet-city";
+    save.lastCenter = "violet-city";
+    save.wilds = { wins: 3, gone: {} };
+    const johtoRival = rivalAt(save, "azalea-town")?.id;
+
+    travelToRegion(save, Kanto);
+    expect(save).toMatchObject({
+      region: Kanto,
+      position: "route-22-1",
+      lastCenter: "viridian-city",
+      wilds: kanto.wilds,
+    });
+    expect(wildSightings(save)).toEqual(sighted);
+    expect(regionBadgeCount(save)).toBe(8);
+    expect(starterOf(save)).toBe("squirtle");
+    expect(rivalAt(save, "cerulean-city")?.id).toBe(rivalAt(kanto, "cerulean-city")?.id);
+
+    travelToRegion(save, Johto);
+    expect(save).toMatchObject({ position: "violet-city", lastCenter: "violet-city" });
+    expect(save.wilds).toEqual({ wins: 3, gone: {} });
+    expect(regionBadgeCount(save)).toBe(1);
+    expect(starterOf(save)).toBe("cyndaquil");
+    expect(rivalAt(save, "azalea-town")?.id).toBe(johtoRival);
+  });
+});
+
+describe("the save of a player who travelled", () => {
+  it("comes back from an export as it was written", () => {
+    const save = inJohto();
+
+    expect(migrateSave(JSON.parse(JSON.stringify(save)))).toEqual(save);
+  });
+
+  it("refuses a left region that does not exist or has no place", () => {
+    expect(() => migrateSave({ ...inJohto(), leftRegions: { hoenn: {} } })).toThrow("hoenn");
+    expect(() => migrateSave({ ...inJohto(), leftRegions: { kanto: {} } })).toThrow("position");
+  });
+
+  it("opens a finished save of the old format as it was, ready to leave", () => {
+    const { region: _region, ...old } = buildTestSave("kanto-fini");
+
+    const opened = migrateSave(JSON.parse(JSON.stringify(old)));
+
+    expect(opened).toEqual({ ...old, region: Kanto });
+    expect(departuresAt(opened, "indigo-plateau")).toEqual([Johto]);
+  });
+});

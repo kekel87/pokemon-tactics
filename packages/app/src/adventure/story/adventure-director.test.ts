@@ -40,6 +40,7 @@ const flush = async (): Promise<void> => {
 function harness(choice = 0) {
   const said: string[] = [];
   const fights: AdventureEncounter[] = [];
+  const opened = { count: 0 };
   const dialogue: DirectorDialogue = {
     say: async (line: DialogueLine) => {
       said.push(line.text);
@@ -59,8 +60,11 @@ function harness(choice = 0) {
       fights.push(encounter);
     },
     alert: async () => undefined,
+    openRegion: () => {
+      opened.count++;
+    },
   });
-  return { director, dialogue, said, fights };
+  return { director, dialogue, said, fights, opened };
 }
 
 async function runAction(director: AdventureDirector, nodeId: string, label: string) {
@@ -560,5 +564,41 @@ describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
     await finish({ director, dialogue }, fights.at(-1), true);
 
     expect(labels()).toEqual([story("menu.search")]);
+  });
+});
+
+describe("leaving for another region", () => {
+  const leave = () => story("menu.travel", { region: story("region.johto") });
+
+  it("offers it at Indigo Plateau, then gives a starter, sent to the PC when the team is full", async () => {
+    startAdventure(buildTestSave("kanto-fini"));
+    const { director, said, opened } = harness();
+    const team = requireAdventure().team.map(({ uid }) => uid);
+
+    await runAction(director, "indigo-plateau", leave());
+    expect(opened.count).toBe(1);
+    expect(requireAdventure().region).toBe("johto");
+
+    said.length = 0;
+    director.start();
+    await flush();
+    const save = requireAdventure();
+    expect(save.playerName).toBe("Red");
+    expect(said).not.toContain(story("johto.elm.askName"));
+    expect(said).toContain(story("starter.toBox", { pokemon: "Germignon" }));
+    expect(save.team.map(({ uid }) => uid)).toEqual(team);
+    expect(save.box.at(-1)).toMatchObject({ species: "chikorita", level: 5 });
+    expect(save.flags).toContain(JohtoFlag.IntroDone);
+  });
+
+  it("changes nothing when the player stays", async () => {
+    startAdventure(buildTestSave("kanto-fini"));
+    const before = structuredClone(requireAdventure());
+    const { director, opened } = harness(1);
+
+    await runAction(director, "indigo-plateau", leave());
+
+    expect(opened.count).toBe(0);
+    expect(requireAdventure()).toEqual(before);
   });
 });

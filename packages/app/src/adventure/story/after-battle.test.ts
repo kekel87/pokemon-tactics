@@ -106,6 +106,7 @@ async function openMap(asked: string[], answer: Promise<number>): Promise<void> 
     evolve: async () => () => undefined,
     fight: () => undefined,
     alert: silent,
+    openRegion: () => undefined,
   });
   director.start();
   await flush();
@@ -529,6 +530,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       evolve: async () => () => undefined,
       fight: onMap,
       alert: onMap,
+      openRegion: () => undefined,
     });
     for (const result of returns) {
       director.playReturn(result);

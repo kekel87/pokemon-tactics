@@ -174,6 +174,8 @@ export interface QuestStep {
 export interface RegionStory<Text extends string> {
   /** La ville de départ : la maison du joueur, sans Centre ni Boutique. */
   readonly home: string;
+  /** Là d'où l'on part pour une autre région, une fois la Ligue gagnée. */
+  readonly gateway: string;
   readonly intro: StoryIntro<Text>;
   /**
    * Début de l'id du dresseur dont le combat sert de tutoriel : bulles d'aide, attaques réduites, IA simple.

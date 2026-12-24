@@ -1,6 +1,7 @@
 import { BattleEngine, BattleEventType, createPrng } from "@pokemon-tactic/core";
 import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, expect, it, vi } from "vitest";
+import { buildTestSave } from "../../adventure/campaign/test-saves";
 import { AdventureDirector } from "../../adventure/story/adventure-director";
 import { story } from "../../adventure/story/story-text";
 import { createLocalStorageStub } from "../local-storage-stub";
@@ -77,4 +78,18 @@ it("reports a battle that never announces its end", async () => {
   });
 
   expect(await play()).toContain("combat fini sans BattleEnded");
+});
+
+it("leaves a finished region for the other one, with the new starter alone", async () => {
+  const report = await play({
+    region: AdventureRegionId.Johto,
+    starter: "totodile",
+    save: buildTestSave("kanto-fini"),
+    freshTeam: true,
+    maxBattles: 0,
+  });
+
+  expect(report).toContain("Arrêt : limite de 0 combats atteinte");
+  expect(report).toContain("Équipe : Kaiminus 5");
+  expect(report).toContain("Constats : aucun");
 });

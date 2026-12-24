@@ -5,6 +5,7 @@ import {
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
 import {
+  type AdventureRegionId,
   type AdventureTrainer,
   type Gift,
   getTypeName,
@@ -37,10 +38,11 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
-import { regionOf } from "./regions";
+import { REGIONS, regionOf } from "./regions";
 import { receiveGain } from "./story-gain";
 import {
   moveName,
@@ -123,6 +125,8 @@ interface DirectorHost {
   fight(encounter: AdventureEncounter): void;
   /** Un dresseur a vu Red : le « ! » au-dessus de lui, avant sa réplique. */
   alert(): Promise<void>;
+  /** Red vient de changer de région : la carte de la nouvelle s'ouvre. */
+  openRegion(): void;
 }
 
 /** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2, Rattata ». */
@@ -211,7 +215,9 @@ export class AdventureDirector {
     const { intro, starters, home } = regionOf(save).story;
     if (starterOf(save) === null) {
       await dialogue.sayAll(intro.hello.map((line) => spokenLine(line)));
-      const name = await dialogue.ask(spokenLine(intro.askName), save.playerName);
+      const name = hasTravelled(save)
+        ? save.playerName
+        : await dialogue.ask(spokenLine(intro.askName), save.playerName);
       save = updateAdventure((draft) => {
         draft.playerName = name;
       });
@@ -221,11 +227,15 @@ export class AdventureDirector {
         starters.map(starterCard),
       );
       const starter = starters[index] ?? starters[0] ?? "";
+      let toBox = false;
       save = updateAdventure((draft) => {
-        draft.team.push(createOwnedPokemon(draft, starter, STARTER_LEVEL));
+        toBox = receivePokemon(draft, createOwnedPokemon(draft, starter, STARTER_LEVEL));
         setFlag(draft, starterFlag(starter));
       });
       await dialogue.say(spokenLine(intro.confirm, { pokemon: pokemonName(starter) }));
+      if (toBox) {
+        await dialogue.say(narrationLine("starter.toBox", { pokemon: pokemonName(starter) }));
+      }
       const rivalPokemon = rivalAt(save, home)?.team[0]?.species;
       if (intro.rivalPick !== undefined && rivalPokemon !== undefined) {
         await dialogue.say(spokenLine(intro.rivalPick, { pokemon: pokemonName(rivalPokemon) }));
@@ -481,6 +491,12 @@ export class AdventureDirector {
     for (const gift of giftsAt(save, node.id)) {
       items.push({ label: story(gift.label), run: () => this.gift(gift) });
     }
+    for (const region of departuresAt(save, node.id)) {
+      items.push({
+        label: story("menu.travel", { region: story(REGIONS[region].name) }),
+        run: () => this.travel(region),
+      });
+    }
     const legend = legendAt(save, node.id);
     if (legend !== null) {
       items.push({
@@ -523,6 +539,24 @@ export class AdventureDirector {
       });
     }
     return items;
+  }
+
+  /** Partir pour une autre région, ou y revenir. */
+  private travel(region: AdventureRegionId): void {
+    void this.scene(async () => {
+      const back = hasLeft(requireAdventure(), region);
+      const choice = await this.host.dialogue.choose(
+        narrationLine(back ? "travel.back" : "travel.first", {
+          region: story(REGIONS[region].name),
+        }),
+        [story("travel.go"), story("travel.stay")],
+      );
+      if (choice !== 0) {
+        return;
+      }
+      updateAdventure((draft) => travelToRegion(draft, region));
+      this.host.openRegion();
+    });
   }
 
   /** Le soin en deux temps : l'accueil, puis au clic le soin sur le jingle des jeux. */

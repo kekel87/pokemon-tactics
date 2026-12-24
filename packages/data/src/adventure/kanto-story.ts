@@ -61,6 +61,7 @@ const CLERK = { portrait: "clerk", name: "menu.shop" } as const satisfies StoryP
 
 export const KANTO_STORY = {
   home: "pallet-town",
+  gateway: "indigo-plateau",
   intro: {
     doneFlag: KantoFlag.IntroDone,
     hello: [
