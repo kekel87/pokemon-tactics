@@ -1347,7 +1347,10 @@ export function runBattle(options: {
         // piège le focus, donc parcourir le menu d'actions derrière n'aurait aucun effet — et à la
         // manette, sans `Tab`, la modale était inatteignable (retour humain 2026-08-21).
         if (isModalOpen()) {
-          focusInDirection(direction);
+          const vertical = direction === "up" || direction === "down";
+          if (!(vertical && chrome.scrollVictory(direction === "up" ? -1 : 1))) {
+            focusInDirection(direction);
+          }
           return;
         }
         // Le menu de combat est une colonne : seules les flèches verticales le parcourent.

@@ -36,7 +36,7 @@ import type { ChromeInsetProbe } from "./chrome-insets.js";
 import type { UiDomConfig } from "./config.js";
 import { createConnectionNotice } from "./connection-notice.js";
 import { createControlLegend } from "./control-legend.js";
-import { cssUrl, el } from "./dom-helpers.js";
+import { cssUrl, el, scrollByStep } from "./dom-helpers.js";
 import { createInfoPanel } from "./info-panel.js";
 import { createInfoTooltip, describedWithin } from "./info-tooltip.js";
 import { createInputPromptGlyph, INSTRUCTION_GLYPH } from "./input-prompt-glyph.js";
@@ -389,6 +389,8 @@ export interface LocalizableBattleChrome extends BattleChrome {
   relocalize(): void;
   /** Le combat est fini mais son écran reste (Aventure) : « À vous » n'est plus vrai. */
   hideTurnBanner(): void;
+  /** Fait défiler le bilan de l'Aventure d'un cran ; `false` s'il n'est pas à l'écran. */
+  scrollVictory(delta: 1 | -1): boolean;
   /**
    * Rend le focus à l'entrée de menu qui l'avait en dernier — après un `relocalize` fait sous une
    * modale, où le document est inerte et où aucun `focus()` ne prend.
@@ -484,6 +486,8 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
 
   /** Dernière entrée de menu focalisée — ce que `refocusMenu` rend après une réécriture. */
   let lastFocusedMenuIndex = 0;
+  /** Le bilan de l'Aventure, dont « Continuer » est le seul contrôle : ↑ ↓ y font défiler la liste. */
+  let victory: { readonly dialog: HTMLDialogElement; readonly exit: HTMLElement } | null = null;
   menu.addEventListener("focusin", (event) => {
     if (!(event.target instanceof HTMLElement)) {
       return;
@@ -1112,6 +1116,14 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       return true;
     },
     scrollTimeline: (delta) => timeline.scrollByStep(delta),
+    scrollVictory: (delta) => {
+      if (victory?.dialog.open !== true) {
+        return false;
+      }
+      victory.exit.focus({ preventScroll: true });
+      scrollByStep(victory.dialog, delta);
+      return true;
+    },
 
     showEliminated: (onClosed?: (choice: EliminatedChoice | null) => void) => {
       /*
@@ -1277,6 +1289,8 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       root.appendChild(dialog);
       dialog.showModal();
       markHiddenRest(dialog);
+      victory =
+        inAdventure && replay === null && replayShare.length === 0 ? { dialog, exit } : null;
     },
   };
 }
