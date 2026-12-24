@@ -20,9 +20,13 @@ export interface Particle {
   travelMs: number;
   /** World-Y bump at mid-trip (a throw, a lob). */
   arc: number;
+  /** A course of its own instead of the straight trip: its offset from `to` at a progress (0..1). */
+  track: ((progress: number) => Vector3) | null;
   tint: Color4;
   /** Size against the sprites' pixel density (1 = same pixel size). */
   scale: number;
+  /** Its size at the end of its life, when it grows or shrinks on the way; null keeps `scale`. */
+  scaleTo: number | null;
   /** Height over width: 0.5 lays a ring flat on the ground, as seen in perspective. */
   squash: number;
   /** Screen rotation, radians, counter-clockwise (a Dir1 strip pointing along its blow). */
@@ -34,6 +38,8 @@ export interface Particle {
   heldFrame: number | null;
   /** Shown upside down (a stat stroke rising instead of falling). */
   flipped: boolean;
+  /** Shown turned left to right (a `.Flip` strip, or a Dir5 one on its right-hand side). */
+  mirrored: boolean;
   /**
    * A stretched segment instead of a point (a ray's body): it runs from `from` to its tip, which
    * travels to `to`; the sprite's height becomes the segment's on-screen length.
@@ -41,6 +47,8 @@ export interface Particle {
   stretched: boolean;
   /** Drawn over the Pokémon sprites (a blow's mark), not among them. */
   inFront: boolean;
+  /** Kept at its true depth: it passes behind a Pokémon as well as before it (a circling blade). */
+  embedded: boolean;
   sprite: Sprite | null;
   frame: number;
 }
@@ -71,16 +79,20 @@ export function particle(
     to,
     travelMs: lifeMs,
     arc: 0,
+    track: null,
     tint,
     scale: 1,
+    scaleTo: null,
     squash: 1,
     angle: 0,
     frameMs: BABYLON_MOVE_EFFECT_FRAME_MS,
     loop: null,
     heldFrame: null,
     flipped: false,
+    mirrored: false,
     stretched: false,
     inFront: false,
+    embedded: false,
     sprite: null,
     frame: -1,
     ...options,
