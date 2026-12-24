@@ -1,0 +1,281 @@
+import { badgeStep, flagStep, keyStep, legendFlag, type RegionStory } from "./region-story";
+
+/**
+ * La trame de Kanto (plans 255 et 259), de Bourg Palette à la Ligue puis Mewtwo : celle de Rouge Feu.
+ */
+
+/** Drapeaux de la trame de Kanto. */
+export const KantoFlag = {
+  IntroDone: "intro-done",
+  ParcelReceived: "parcel-received",
+  ParcelDelivered: "parcel-delivered",
+  SnorlaxRoute12: "snorlax-route-12",
+  SnorlaxRoute16: "snorlax-route-16",
+  SafariExplored: "safari-explored",
+  SilphFreed: "silph-freed",
+  HallOfFame: "hall-of-fame",
+} as const;
+
+/** Objets clés de Kanto (rangés dans `keyItems`) ; les CS ouvrent un verrou, avec leur badge. */
+export const KantoKeyItem = {
+  SsTicket: "ss-ticket",
+  Cut: "hm-cut",
+  SilphScope: "silph-scope",
+  PokeFlute: "poke-flute",
+  Surf: "hm-surf",
+  Strength: "hm-strength",
+  SecretKey: "secret-key",
+  Pokedex: "pokedex",
+} as const;
+
+const BADGE_COUNT_FOR_GIOVANNI = 7;
+const BADGE_COUNT_FOR_LEAGUE = 8;
+
+const NEEDS_CUT = {
+  needs: { keyItem: KantoKeyItem.Cut, badge: "cascade-badge" },
+  reason: "lock.cut",
+} as const;
+const NEEDS_SURF = {
+  needs: { keyItem: KantoKeyItem.Surf, badge: "soul-badge" },
+  reason: "lock.surf",
+} as const;
+/** Ronflex ferme la route tant qu'il dort ; la Pokéflûte le réveille depuis le menu d'action. */
+const SNORLAX = {
+  wakeItem: KantoKeyItem.PokeFlute,
+  reason: "lock.snorlax",
+  readyReason: "lock.snorlaxFlute",
+} as const;
+
+export const KANTO_STORY = {
+  starters: ["bulbasaur", "charmander", "squirtle"],
+  rivalStarters: {
+    bulbasaur: ["charmander", "charmeleon", "charizard"],
+    charmander: ["squirtle", "wartortle", "blastoise"],
+    squirtle: ["bulbasaur", "ivysaur", "venusaur"],
+  },
+  badgeOfLeader: {
+    "leader-brock": "boulder-badge",
+    "leader-misty": "cascade-badge",
+    "leader-lt-surge": "thunder-badge",
+    "leader-erika": "rainbow-badge",
+    "leader-koga": "soul-badge",
+    "leader-sabrina": "marsh-badge",
+    "leader-blaine": "volcano-badge",
+    "leader-giovanni": "earth-badge",
+  },
+  championFlag: KantoFlag.HallOfFame,
+  errand: {
+    receive: { nodeId: "viridian-city", flag: KantoFlag.ParcelReceived },
+    deliver: { nodeId: "pallet-town", flag: KantoFlag.ParcelDelivered },
+  },
+  rivalStages: [
+    { nodeId: "cerulean-city", trainerPrefix: "rival-cerulean", text: "rival.cerulean" },
+    {
+      nodeId: "route-22-1",
+      trainerPrefix: "rival-route-22-vs",
+      text: "rival.route22",
+      needs: { flag: KantoFlag.ParcelDelivered },
+    },
+    {
+      // Le second combat de la Route 22, juste avant la Ligue.
+      nodeId: "route-22-1",
+      trainerPrefix: "rival-route-22-late",
+      text: "rival.route22Late",
+      needs: { flag: KantoFlag.ParcelDelivered, badgeCount: BADGE_COUNT_FOR_LEAGUE },
+    },
+  ],
+  gymLocks: {
+    "vermilion-city": { needs: { keyItem: KantoKeyItem.Cut }, reason: "lock.gymTree" },
+    "saffron-city": { needs: { flag: KantoFlag.SilphFreed }, reason: "lock.gymRocket" },
+    "cinnabar-island": { needs: { keyItem: KantoKeyItem.SecretKey }, reason: "lock.gymKey" },
+    "viridian-city": { needs: { badgeCount: BADGE_COUNT_FOR_GIOVANNI }, reason: "lock.gymAway" },
+  },
+  sites: [
+    {
+      id: "ss-anne",
+      nodeId: "vermilion-city",
+      label: "site.ss-anne",
+      lock: { needs: { keyItem: KantoKeyItem.SsTicket }, reason: "lock.ssTicket" },
+      reward: { keyItem: KantoKeyItem.Cut, text: "reward.cut" },
+    },
+    {
+      id: "rocket-hideout",
+      nodeId: "celadon-city",
+      label: "site.rocket-hideout",
+      reward: { keyItem: KantoKeyItem.SilphScope, text: "reward.silphScope" },
+    },
+    {
+      id: "pokemon-tower",
+      nodeId: "pokemon-tower",
+      label: "site.pokemon-tower",
+      reward: { keyItem: KantoKeyItem.PokeFlute, text: "reward.pokeFlute" },
+    },
+    {
+      id: "silph-co",
+      nodeId: "saffron-city",
+      label: "site.silph-co",
+      lock: { needs: { keyItem: KantoKeyItem.PokeFlute }, reason: "lock.silph" },
+      reward: { flag: KantoFlag.SilphFreed, item: "master-ball", text: "reward.silph" },
+    },
+    {
+      id: "pokemon-mansion",
+      nodeId: "pokemon-mansion",
+      label: "site.pokemon-mansion",
+      reward: { keyItem: KantoKeyItem.SecretKey, text: "reward.secretKey" },
+    },
+    {
+      id: "elite-four",
+      nodeId: "indigo-plateau",
+      label: "site.elite-four",
+      lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "lock.badges" },
+      reward: { flag: KantoFlag.HallOfFame, text: "reward.hallOfFame" },
+    },
+  ],
+  legends: [
+    { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
+    { species: "zapdos", level: 50, nodeId: "power-plant" },
+    { species: "moltres", level: 50, nodeId: "victory-road-2" },
+    {
+      species: "mewtwo",
+      level: 70,
+      nodeId: "cerulean-cave",
+      needs: { flag: KantoFlag.HallOfFame },
+    },
+    {
+      species: "mew",
+      level: 30,
+      nodeId: "pokemon-mansion",
+      needs: { flag: KantoFlag.HallOfFame },
+    },
+  ],
+  // Comme dans Rouge Feu ; les fossiles se raniment à Cramoisi'Île sans passer par l'objet.
+  gifts: [
+    {
+      id: "eevee",
+      nodeId: "celadon-city",
+      label: "gift.eevee.place",
+      text: "gift.eevee.text",
+      choices: ["eevee"],
+      level: 25,
+    },
+    {
+      id: "fighting-dojo",
+      nodeId: "saffron-city",
+      label: "gift.dojo.place",
+      text: "gift.dojo.text",
+      choices: ["hitmonlee", "hitmonchan"],
+      level: 25,
+      needs: { flag: KantoFlag.SilphFreed },
+    },
+    {
+      id: "lapras",
+      nodeId: "saffron-city",
+      label: "gift.lapras.place",
+      text: "gift.lapras.text",
+      choices: ["lapras"],
+      level: 25,
+      needs: { flag: KantoFlag.SilphFreed },
+    },
+    {
+      id: "fossil",
+      nodeId: "cinnabar-island",
+      label: "gift.fossil.place",
+      text: "gift.fossil.text",
+      choices: ["omanyte", "kabuto"],
+      level: 5,
+    },
+    {
+      id: "old-amber",
+      nodeId: "cinnabar-island",
+      label: "gift.amber.place",
+      text: "gift.amber.text",
+      choices: ["aerodactyl"],
+      level: 5,
+    },
+  ],
+  edgeLocks: [
+    {
+      between: ["viridian-city", "route-2-1"],
+      needs: { flag: KantoFlag.ParcelDelivered },
+      reason: "lock.north",
+    },
+    {
+      between: ["viridian-city", "route-22-1"],
+      needs: { flag: KantoFlag.ParcelDelivered },
+      reason: "lock.parcel",
+    },
+    {
+      between: ["pewter-city", "route-3-1"],
+      needs: { badge: "boulder-badge" },
+      reason: "lock.badge",
+    },
+    { between: ["cerulean-city", "route-9-1"], ...NEEDS_CUT },
+    // L'entrée de la Cave Taupiqueur sur la Route 2 est derrière un arbre, comme dans le jeu.
+    { between: ["route-2-2", "digletts-cave-route-2"], ...NEEDS_CUT },
+    // Ces deux arêtes tiennent lieu du souterrain : dans le jeu, Céladopole et Lavanville ne
+    // s'atteignent qu'après la Coupe.
+    { between: ["saffron-city", "route-7-2"], ...NEEDS_CUT },
+    { between: ["saffron-city", "route-8-1"], ...NEEDS_CUT },
+    {
+      between: ["lavender-town", "pokemon-tower"],
+      needs: { keyItem: KantoKeyItem.SilphScope },
+      reason: "lock.ghosts",
+    },
+    {
+      between: ["route-12-1", "route-12-4"],
+      sleeper: { ...SNORLAX, flag: KantoFlag.SnorlaxRoute12, node: "route-12-1" },
+    },
+    {
+      between: ["route-16-1", "route-16-2"],
+      sleeper: { ...SNORLAX, flag: KantoFlag.SnorlaxRoute16, node: "route-16-1" },
+    },
+    { between: ["fuchsia-city", "route-19-1"], ...NEEDS_SURF },
+    { between: ["pallet-town", "route-21-1"], ...NEEDS_SURF },
+    { between: ["cinnabar-island", "route-20-6"], ...NEEDS_SURF },
+    { between: ["cinnabar-island", "route-21-2"], ...NEEDS_SURF },
+    {
+      between: ["route-22-2", "route-23-1"],
+      needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE },
+      reason: "lock.badges",
+    },
+    {
+      between: ["route-23-3", "victory-road-south"],
+      needs: { keyItem: KantoKeyItem.Strength, badge: "rainbow-badge" },
+      reason: "lock.strength",
+    },
+    {
+      between: ["route-4-5", "cerulean-cave"],
+      needs: { flag: KantoFlag.HallOfFame },
+      reason: "lock.cave",
+    },
+  ],
+  questSteps: [
+    flagStep(KantoFlag.ParcelReceived, "viridian-city"),
+    flagStep(KantoFlag.ParcelDelivered, "pallet-town"),
+    badgeStep("leader-brock", "pewter-city"),
+    badgeStep("leader-misty", "cerulean-city"),
+    keyStep(KantoKeyItem.SsTicket, "route-25-2"),
+    keyStep(KantoKeyItem.Cut, "vermilion-city"),
+    badgeStep("leader-lt-surge", "vermilion-city"),
+    badgeStep("leader-erika", "celadon-city"),
+    keyStep(KantoKeyItem.SilphScope, "celadon-city"),
+    keyStep(KantoKeyItem.PokeFlute, "pokemon-tower"),
+    badgeStep("leader-koga", "fuchsia-city"),
+    flagStep(KantoFlag.SafariExplored, "safari-zone"),
+    flagStep(KantoFlag.SilphFreed, "saffron-city"),
+    badgeStep("leader-sabrina", "saffron-city"),
+    keyStep(KantoKeyItem.SecretKey, "pokemon-mansion"),
+    badgeStep("leader-blaine", "cinnabar-island"),
+    badgeStep("leader-giovanni", "viridian-city"),
+    flagStep(KantoFlag.HallOfFame, "indigo-plateau"),
+    flagStep(legendFlag("mewtwo"), "cerulean-cave"),
+  ],
+  placesWithoutSighting: [
+    "cerulean-cave",
+    "power-plant",
+    "pokemon-tower",
+    "safari-zone",
+    "pokemon-mansion",
+    "route-25-2",
+  ],
+} as const satisfies RegionStory<string>;

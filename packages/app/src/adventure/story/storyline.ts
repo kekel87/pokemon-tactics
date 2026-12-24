@@ -1,78 +1,58 @@
-import type { AdventureItemId } from "@pokemon-tactic/core";
-import { type AdventureTrainer, KANTO_ENCOUNTERS, KANTO_TRAINERS } from "@pokemon-tactic/data";
+import {
+  type AdventureTrainer,
+  type EdgeLock,
+  type Gift,
+  KANTO_REGION,
+  KantoFlag,
+  KantoKeyItem,
+  type Legend,
+  legendFlag,
+  type QuestGoal,
+  type QuestStep,
+  type StoryCondition,
+  type StorySite,
+} from "@pokemon-tactic/data";
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
+import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
 
 /**
- * La trame de Kanto (plans 255 et 259), de Bourg Palette à la Ligue puis Mewtwo : drapeaux, objets
- * clés, verrous, rivaux, Arènes, lieux à étapes et rencontres. Pur : lit la sauvegarde, ne l'écrit
- * jamais.
+ * Le moteur de la trame (plans 255, 259 et 322), le même pour toutes les régions : verrous, rivaux,
+ * Arènes, lieux à étapes et rencontres, lus dans les données de la région en cours (`RegionStory`).
+ * Pur : lit la sauvegarde, ne l'écrit jamais.
  */
 
-export const STARTERS = ["bulbasaur", "charmander", "squirtle"] as const;
+export const STARTERS = KANTO_REGION.story.starters;
 export type Starter = (typeof STARTERS)[number];
 
-export const Flag = {
-  IntroDone: "intro-done",
-  ParcelReceived: "parcel-received",
-  ParcelDelivered: "parcel-delivered",
-  SnorlaxRoute12: "snorlax-route-12",
-  SnorlaxRoute16: "snorlax-route-16",
-  SafariExplored: "safari-explored",
-  SilphFreed: "silph-freed",
-  HallOfFame: "hall-of-fame",
-} as const;
-
-/** Objets clés de la trame (rangés dans `keyItems`) ; les CS ouvrent un verrou, avec leur badge. */
-export const KeyItem = {
-  SsTicket: "ss-ticket",
-  Cut: "hm-cut",
-  SilphScope: "silph-scope",
-  PokeFlute: "poke-flute",
-  Surf: "hm-surf",
-  Strength: "hm-strength",
-  SecretKey: "secret-key",
-  Pokedex: "pokedex",
-} as const;
+export const Flag = KantoFlag;
+export const KeyItem = KantoKeyItem;
 
 export function hasKeyItem(save: AdventureSave, item: string): boolean {
   return save.keyItems.includes(item);
 }
 
-const STARTER_FLAG = "starter:";
-
-/** Le starter qui bat celui du joueur, avec ses évolutions : celui que Blue prend. */
-const RIVAL_STARTER: Readonly<Record<Starter, readonly string[]>> = {
-  bulbasaur: ["charmander", "charmeleon", "charizard"],
-  charmander: ["squirtle", "wartortle", "blastoise"],
-  squirtle: ["bulbasaur", "ivysaur", "venusaur"],
-};
-
-/** Les champions dans l'ordre du jeu, avec leur badge. */
-export const BADGE_OF_LEADER: Readonly<Record<string, string>> = {
-  "leader-brock": "boulder-badge",
-  "leader-misty": "cascade-badge",
-  "leader-lt-surge": "thunder-badge",
-  "leader-erika": "rainbow-badge",
-  "leader-koga": "soul-badge",
-  "leader-sabrina": "marsh-badge",
-  "leader-blaine": "volcano-badge",
-  "leader-giovanni": "earth-badge",
-};
-
-const BADGE_COUNT_FOR_GIOVANNI = 7;
-const BADGE_COUNT_FOR_LEAGUE = 8;
-
-export function starterOf(save: AdventureSave): Starter | null {
-  const flag = save.flags.find((entry) => entry.startsWith(STARTER_FLAG));
-  const id = flag?.slice(STARTER_FLAG.length);
-  return STARTERS.find((starter) => starter === id) ?? null;
+/** Tout ce que demande `condition` est-il rempli ? */
+function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
+  const { badge, badgeCount, keyItem, flag } = condition ?? {};
+  return (
+    (badge === undefined || save.badges.includes(badge)) &&
+    (badgeCount === undefined || regionBadgeCount(save) >= badgeCount) &&
+    (keyItem === undefined || hasKeyItem(save, keyItem)) &&
+    (flag === undefined || hasFlag(save, flag))
+  );
 }
 
-export function starterFlag(starter: Starter): string {
+const STARTER_FLAG = "starter:";
+
+export function starterOf(save: AdventureSave): string | null {
+  return regionOf(save).story.starters.find((id) => hasFlag(save, starterFlag(id))) ?? null;
+}
+
+export function starterFlag(starter: string): string {
   return `${STARTER_FLAG}${starter}`;
 }
 
@@ -82,7 +62,7 @@ export function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): bool
   if (starter === null || (trainer.kind !== "rival" && trainer.kind !== "champion")) {
     return false;
   }
-  const counters = RIVAL_STARTER[starter];
+  const counters = regionOf(save).story.rivalStarters[starter] ?? [];
   return trainer.team.some((member) => counters.includes(member.species));
 }
 
@@ -91,7 +71,7 @@ export function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): bool
  * pas encore battu (la Route 22 en a deux), sinon le dernier.
  */
 export function rivalAt(save: AdventureSave, nodeId: string): AdventureTrainer | null {
-  const rivals = KANTO_TRAINERS.filter(
+  const rivals = regionOf(save).trainers.filter(
     (trainer) =>
       trainer.nodeId === nodeId && trainer.site === undefined && isOwnRival(save, trainer),
   );
@@ -103,7 +83,7 @@ export function rivalFacedFlag(nodeId: string): string {
   return `rival-faced:${nodeId}`;
 }
 
-/** Le rival qui attend Red à ce nœud (Azuria, Route 22), avec sa réplique ; `null` s'il n'y est pas. */
+/** Le rival qui attend Red à ce nœud (`rivalStages`), avec sa réplique ; `null` s'il n'y est pas. */
 export function pendingRival(
   save: AdventureSave,
   nodeId: string,
@@ -112,22 +92,12 @@ export function pendingRival(
   if (rival === null || defeated(save, rival.id)) {
     return null;
   }
-  if (nodeId === "cerulean-city") {
-    return { kind: "rival", trainer: rival, text: "rival.cerulean" };
-  }
-  if (nodeId !== "route-22-1" || !hasFlag(save, Flag.ParcelDelivered)) {
-    return null;
-  }
-  const late = isLateRouteRival(rival);
-  if (late && save.badges.length < BADGE_COUNT_FOR_LEAGUE) {
-    return null;
-  }
-  return { kind: "rival", trainer: rival, text: late ? "rival.route22Late" : "rival.route22" };
-}
-
-/** Le second combat de la Route 22, juste avant la Ligue. */
-function isLateRouteRival(trainer: AdventureTrainer): boolean {
-  return trainer.id.startsWith("rival-route-22-late");
+  const stage = regionOf(save).story.rivalStages.find(
+    (entry) => entry.nodeId === nodeId && rival.id.startsWith(entry.trainerPrefix),
+  );
+  return stage !== undefined && meets(save, stage.needs)
+    ? { kind: "rival", trainer: rival, text: stage.text }
+    : null;
 }
 
 function defeated(save: AdventureSave, trainerId: string): boolean {
@@ -136,33 +106,19 @@ function defeated(save: AdventureSave, trainerId: string): boolean {
 
 /** Les élèves de l'Arène de cette ville, puis son champion ; vide sans Arène. */
 export function gymLineup(townId: string): AdventureTrainer[] {
-  const leader = KANTO_TRAINERS.find(
-    (trainer) => trainer.kind === "gym-leader" && trainer.nodeId === townId,
+  const inTown = Object.values(REGIONS).flatMap(({ trainers }) =>
+    trainers.filter((trainer) => trainer.nodeId === townId && trainer.site === undefined),
   );
-  if (leader === undefined) {
-    return [];
-  }
-  const pupils = KANTO_TRAINERS.filter(
-    (trainer) =>
-      trainer.kind === "route" && trainer.nodeId === townId && trainer.site === undefined,
-  );
-  return [...pupils, leader];
+  const leader = inTown.find((trainer) => trainer.kind === "gym-leader");
+  return leader === undefined
+    ? []
+    : [...inTown.filter((trainer) => trainer.kind === "route"), leader];
 }
 
 /** Ce qui ferme encore l'Arène de cette ville, ou `null`. */
 export function gymLock(save: AdventureSave, townId: string): StoryKey | null {
-  switch (townId) {
-    case "vermilion-city":
-      return hasKeyItem(save, KeyItem.Cut) ? null : "lock.gymTree";
-    case "saffron-city":
-      return hasFlag(save, Flag.SilphFreed) ? null : "lock.gymRocket";
-    case "cinnabar-island":
-      return hasKeyItem(save, KeyItem.SecretKey) ? null : "lock.gymKey";
-    case "viridian-city":
-      return save.badges.length >= BADGE_COUNT_FOR_GIOVANNI ? null : "lock.gymAway";
-    default:
-      return null;
-  }
+  const lock = regionOf(save).story.gymLocks[townId];
+  return lock === undefined || meets(save, lock.needs) ? null : lock.reason;
 }
 
 /** Le prochain combat de l'Arène ; vide si le champion est battu ou s'il n'y a pas d'Arène. */
@@ -191,10 +147,10 @@ export function rematchLevel(level: number): number {
 
 /** Les dresseurs de route déjà battus qui attendent leur revanche ici, une fois la Ligue gagnée. */
 export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
-  if (!hasFlag(save, Flag.HallOfFame)) {
+  if (!hasFlag(save, regionOf(save).story.championFlag)) {
     return [];
   }
-  return KANTO_TRAINERS.filter(
+  return regionOf(save).trainers.filter(
     (trainer) =>
       trainer.nodeId === nodeId &&
       trainer.site === undefined &&
@@ -209,7 +165,7 @@ export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureT
   if (gymLineup(nodeId).length > 0) {
     return [];
   }
-  return KANTO_TRAINERS.filter(
+  return regionOf(save).trainers.filter(
     (trainer) =>
       trainer.nodeId === nodeId &&
       trainer.site === undefined &&
@@ -218,77 +174,25 @@ export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureT
   );
 }
 
-/** Les lieux à étapes (plan 259) : une file de dresseurs par une action du lieu, puis une récompense. */
-export interface StorySite {
-  readonly id: string;
-  readonly nodeId: string;
-  readonly label: StoryKey;
-  /** Ce qui ferme encore le lieu, ou `null`. */
-  /** Ce qui ferme le lieu ; sans lui, il est ouvert. */
-  readonly lock?: (save: AdventureSave) => StoryKey | null;
-  readonly reward: {
-    readonly keyItem?: string;
-    readonly flag?: string;
-    /** Un objet du sac en plus (la Master Ball de Sylphe SARL). */
-    readonly item?: AdventureItemId;
-    readonly text: StoryKey;
-  };
-}
-
-export const STORY_SITES: readonly StorySite[] = [
-  {
-    id: "ss-anne",
-    nodeId: "vermilion-city",
-    label: "site.ss-anne",
-    lock: (save) => (hasKeyItem(save, KeyItem.SsTicket) ? null : "lock.ssTicket"),
-    reward: { keyItem: KeyItem.Cut, text: "reward.cut" },
-  },
-  {
-    id: "rocket-hideout",
-    nodeId: "celadon-city",
-    label: "site.rocket-hideout",
-    reward: { keyItem: KeyItem.SilphScope, text: "reward.silphScope" },
-  },
-  {
-    id: "pokemon-tower",
-    nodeId: "pokemon-tower",
-    label: "site.pokemon-tower",
-    reward: { keyItem: KeyItem.PokeFlute, text: "reward.pokeFlute" },
-  },
-  {
-    id: "silph-co",
-    nodeId: "saffron-city",
-    label: "site.silph-co",
-    lock: (save) => (hasKeyItem(save, KeyItem.PokeFlute) ? null : "lock.silph"),
-    reward: { flag: Flag.SilphFreed, item: "master-ball", text: "reward.silph" },
-  },
-  {
-    id: "pokemon-mansion",
-    nodeId: "pokemon-mansion",
-    label: "site.pokemon-mansion",
-    reward: { keyItem: KeyItem.SecretKey, text: "reward.secretKey" },
-  },
-  {
-    id: "elite-four",
-    nodeId: "indigo-plateau",
-    label: "site.elite-four",
-    lock: (save) => (save.badges.length >= BADGE_COUNT_FOR_LEAGUE ? null : "lock.badges"),
-    reward: { flag: Flag.HallOfFame, text: "reward.hallOfFame" },
-  },
-];
-
-export function siteById(siteId: string): StorySite | undefined {
-  return STORY_SITES.find((site) => site.id === siteId);
+export function siteById(siteId: string): StorySite<StoryKey> | undefined {
+  return Object.values(REGIONS)
+    .flatMap(({ story }) => story.sites)
+    .find((site) => site.id === siteId);
 }
 
 /** Les lieux à étapes de ce nœud. */
-export function sitesAt(nodeId: string): StorySite[] {
-  return STORY_SITES.filter((site) => site.nodeId === nodeId);
+export function sitesAt(save: AdventureSave, nodeId: string): StorySite<StoryKey>[] {
+  return regionOf(save).story.sites.filter((site) => site.nodeId === nodeId);
+}
+
+/** Ce qui ferme encore ce lieu, ou `null`. */
+export function siteLock(save: AdventureSave, site: StorySite<StoryKey>): StoryKey | null {
+  return site.lock === undefined || meets(save, site.lock.needs) ? null : site.lock.reason;
 }
 
 /** La file du lieu, dans l'ordre des données, avec le seul rival du starter du joueur. */
 export function siteLineup(save: AdventureSave, siteId: string): AdventureTrainer[] {
-  return KANTO_TRAINERS.filter(
+  return regionOf(save).trainers.filter(
     (trainer) =>
       trainer.site === siteId &&
       (trainer.kind !== "rival" && trainer.kind !== "champion" ? true : isOwnRival(save, trainer)),
@@ -296,7 +200,7 @@ export function siteLineup(save: AdventureSave, siteId: string): AdventureTraine
 }
 
 /** La récompense du lieu est-elle déjà acquise ? */
-export function siteCleared(save: AdventureSave, site: StorySite): boolean {
+export function siteCleared(save: AdventureSave, site: StorySite<StoryKey>): boolean {
   const { keyItem, flag } = site.reward;
   return keyItem === undefined ? hasFlag(save, flag ?? site.id) : hasKeyItem(save, keyItem);
 }
@@ -307,208 +211,45 @@ export function nextSiteOpponents(save: AdventureSave, siteId: string): Adventur
 }
 
 /** Le lieu à étapes dont ce dresseur fait partie. */
-export function siteOfTrainer(trainerId: string): StorySite | undefined {
-  const site = KANTO_TRAINERS.find((trainer) => trainer.id === trainerId)?.site;
+export function siteOfTrainer(trainerId: string): StorySite<StoryKey> | undefined {
+  const site = findTrainer(trainerId)?.site;
   return site === undefined ? undefined : siteById(site);
-}
-
-/** Les Pokémon légendaires (plan 259) : un sauvage seul, une seule chance par lieu. */
-export interface Legend {
-  readonly species: string;
-  readonly level: number;
-  readonly nodeId: string;
-  /** Ce qui retient encore la rencontre, ou `null`. */
-  /** Vrai tant que la rencontre attend ; sans lui, elle est possible. */
-  readonly lock?: (save: AdventureSave) => boolean;
-}
-
-export const LEGENDS: readonly Legend[] = [
-  { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
-  { species: "zapdos", level: 50, nodeId: "power-plant" },
-  { species: "moltres", level: 50, nodeId: "victory-road-2" },
-  {
-    species: "mewtwo",
-    level: 70,
-    nodeId: "cerulean-cave",
-    lock: (save) => !hasFlag(save, Flag.HallOfFame),
-  },
-  {
-    species: "mew",
-    level: 30,
-    nodeId: "pokemon-mansion",
-    lock: (save) => !hasFlag(save, Flag.HallOfFame),
-  },
-];
-
-export function legendFlag(species: string): string {
-  return `legend:${species}`;
 }
 
 /** La rencontre légendaire encore possible à ce nœud. */
 export function legendAt(save: AdventureSave, nodeId: string): Legend | null {
   return (
-    LEGENDS.find(
+    regionOf(save).story.legends.find(
       (legend) =>
         legend.nodeId === nodeId &&
-        legend.lock?.(save) !== true &&
+        meets(save, legend.needs) &&
         !hasFlag(save, legendFlag(legend.species)),
     ) ?? null
   );
 }
 
-/**
- * Un Pokémon donné (plan 259), comme dans Rouge Feu : une seule fois, au choix quand il y en a
- * plusieurs. Les fossiles se raniment à Cramoisi'Île sans passer par l'objet.
- */
-export interface Gift {
-  readonly id: string;
-  readonly nodeId: string;
-  readonly label: StoryKey;
-  readonly text: StoryKey;
-  readonly choices: readonly string[];
-  readonly level: number;
-  /** Vrai tant que le don attend ; sans lui, il est possible. */
-  readonly lock?: (save: AdventureSave) => boolean;
-}
-
-export const GIFTS: readonly Gift[] = [
-  {
-    id: "eevee",
-    nodeId: "celadon-city",
-    label: "gift.eevee.place",
-    text: "gift.eevee.text",
-    choices: ["eevee"],
-    level: 25,
-  },
-  {
-    id: "fighting-dojo",
-    nodeId: "saffron-city",
-    label: "gift.dojo.place",
-    text: "gift.dojo.text",
-    choices: ["hitmonlee", "hitmonchan"],
-    level: 25,
-    lock: (save) => !hasFlag(save, Flag.SilphFreed),
-  },
-  {
-    id: "lapras",
-    nodeId: "saffron-city",
-    label: "gift.lapras.place",
-    text: "gift.lapras.text",
-    choices: ["lapras"],
-    level: 25,
-    lock: (save) => !hasFlag(save, Flag.SilphFreed),
-  },
-  {
-    id: "fossil",
-    nodeId: "cinnabar-island",
-    label: "gift.fossil.place",
-    text: "gift.fossil.text",
-    choices: ["omanyte", "kabuto"],
-    level: 5,
-  },
-  {
-    id: "old-amber",
-    nodeId: "cinnabar-island",
-    label: "gift.amber.place",
-    text: "gift.amber.text",
-    choices: ["aerodactyl"],
-    level: 5,
-  },
-];
-
-export const giftFlag = (gift: Gift): string => `gift-${gift.id}`;
+export const giftFlag = (gift: Gift<StoryKey>): string => `gift-${gift.id}`;
 
 /** Les dons encore à prendre à ce nœud. */
-export function giftsAt(save: AdventureSave, nodeId: string): Gift[] {
-  return GIFTS.filter(
-    (gift) =>
-      gift.nodeId === nodeId && gift.lock?.(save) !== true && !hasFlag(save, giftFlag(gift)),
+export function giftsAt(save: AdventureSave, nodeId: string): Gift<StoryKey>[] {
+  return regionOf(save).story.gifts.filter(
+    (gift) => gift.nodeId === nodeId && meets(save, gift.needs) && !hasFlag(save, giftFlag(gift)),
   );
 }
 
-interface EdgeLock {
-  readonly between: readonly [string, string];
-  readonly reason: (save: AdventureSave) => StoryKey | null;
-  /** Le Ronflex qui dort sur ce passage : son drapeau, et l'étape où il est couché (Red peut y aller). */
-  readonly snorlax?: { readonly flag: string; readonly node: string };
+/** Les passages que ferme un Pokémon encore endormi. */
+function sleepers(save: AdventureSave) {
+  return regionOf(save).story.edgeLocks.flatMap(({ between, sleeper }) =>
+    sleeper === undefined || hasFlag(save, sleeper.flag) ? [] : [{ between, sleeper }],
+  );
 }
-
-const needsCut = (save: AdventureSave): StoryKey | null =>
-  hasKeyItem(save, KeyItem.Cut) && save.badges.includes("cascade-badge") ? null : "lock.cut";
-const needsSurf = (save: AdventureSave): StoryKey | null =>
-  hasKeyItem(save, KeyItem.Surf) && save.badges.includes("soul-badge") ? null : "lock.surf";
-
-/** Ronflex ferme la route tant qu'il dort ; la Pokéflûte le réveille depuis le menu d'action. */
-const snorlaxLock = (save: AdventureSave, flag: string): StoryKey | null => {
-  if (hasFlag(save, flag)) {
-    return null;
-  }
-  return hasKeyItem(save, KeyItem.PokeFlute) ? "lock.snorlaxFlute" : "lock.snorlax";
-};
-
-/** Les verrous de la carte, dans les deux sens. */
-const EDGE_LOCKS: readonly EdgeLock[] = [
-  {
-    between: ["pewter-city", "route-3-1"],
-    reason: (save) => (save.badges.includes("boulder-badge") ? null : "lock.badge"),
-  },
-  { between: ["cerulean-city", "route-9-1"], reason: needsCut },
-  // L'entrée de la Cave Taupiqueur sur la Route 2 est derrière un arbre, comme dans le jeu.
-  { between: ["route-2-2", "digletts-cave-route-2"], reason: needsCut },
-  // Ces deux arêtes tiennent lieu du souterrain : dans le jeu, Céladopole et Lavanville ne
-  // s'atteignent qu'après la Coupe.
-  { between: ["saffron-city", "route-7-2"], reason: needsCut },
-  { between: ["saffron-city", "route-8-1"], reason: needsCut },
-  {
-    between: ["lavender-town", "pokemon-tower"],
-    reason: (save) => (hasKeyItem(save, KeyItem.SilphScope) ? null : "lock.ghosts"),
-  },
-  {
-    between: ["route-12-1", "route-12-4"],
-    reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute12),
-    snorlax: { flag: Flag.SnorlaxRoute12, node: "route-12-1" },
-  },
-  {
-    between: ["route-16-1", "route-16-2"],
-    reason: (save) => snorlaxLock(save, Flag.SnorlaxRoute16),
-    snorlax: { flag: Flag.SnorlaxRoute16, node: "route-16-1" },
-  },
-  { between: ["fuchsia-city", "route-19-1"], reason: needsSurf },
-  { between: ["pallet-town", "route-21-1"], reason: needsSurf },
-  { between: ["cinnabar-island", "route-20-6"], reason: needsSurf },
-  { between: ["cinnabar-island", "route-21-2"], reason: needsSurf },
-  {
-    between: ["route-22-2", "route-23-1"],
-    reason: (save) => (save.badges.length >= BADGE_COUNT_FOR_LEAGUE ? null : "lock.badges"),
-  },
-  {
-    between: ["route-23-3", "victory-road-south"],
-    reason: (save) =>
-      hasKeyItem(save, KeyItem.Strength) && save.badges.includes("rainbow-badge")
-        ? null
-        : "lock.strength",
-  },
-  {
-    between: ["route-4-5", "cerulean-cave"],
-    reason: (save) => (hasFlag(save, Flag.HallOfFame) ? null : "lock.cave"),
-  },
-];
-
-const edgeLockBetween = (from: string, to: string): EdgeLock | undefined =>
-  EDGE_LOCKS.find((lock) => lock.between.includes(from) && lock.between.includes(to));
 
 /** Le Ronflex qu'on peut réveiller depuis ce nœud (Pokéflûte en poche) : son drapeau, sinon `null`. */
 export function snorlaxAt(save: AdventureSave, nodeId: string): string | null {
-  if (!hasKeyItem(save, KeyItem.PokeFlute)) {
-    return null;
-  }
-  const snorlax = EDGE_LOCKS.find(
-    (lock) =>
-      lock.snorlax !== undefined &&
-      lock.between.includes(nodeId) &&
-      !hasFlag(save, lock.snorlax.flag),
-  )?.snorlax;
-  return snorlax?.flag ?? null;
+  const awake = sleepers(save).find(
+    ({ between, sleeper }) => between.includes(nodeId) && hasKeyItem(save, sleeper.wakeItem),
+  );
+  return awake?.sleeper.flag ?? null;
 }
 
 /** Un Ronflex qui dort encore : l'étape où il est couché, et celle qu'il empêche d'atteindre. */
@@ -519,27 +260,30 @@ export interface SleepingSnorlax {
 
 /** Les Ronflex qui dorment encore : ils se voient sur la carte. */
 export function sleepingSnorlaxes(save: AdventureSave): SleepingSnorlax[] {
-  const sleeping: SleepingSnorlax[] = [];
-  for (const lock of EDGE_LOCKS) {
-    if (lock.snorlax !== undefined && !hasFlag(save, lock.snorlax.flag)) {
-      const node = lock.snorlax.node;
-      sleeping.push({ node, toward: lock.between[0] === node ? lock.between[1] : lock.between[0] });
-    }
+  return sleepers(save).map(({ between: [first, second], sleeper: { node } }) => ({
+    node,
+    toward: first === node ? second : first,
+  }));
+}
+
+/** Ce que dit ce verrou au joueur, ou `null` s'il est ouvert. */
+function lockReason(save: AdventureSave, lock: EdgeLock<StoryKey>): StoryKey | null {
+  const { sleeper } = lock;
+  if (sleeper === undefined) {
+    return meets(save, lock.needs) ? null : lock.reason;
   }
-  return sleeping;
+  if (hasFlag(save, sleeper.flag)) {
+    return null;
+  }
+  return hasKeyItem(save, sleeper.wakeItem) ? sleeper.readyReason : sleeper.reason;
 }
 
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
-  if (!hasFlag(save, Flag.ParcelDelivered)) {
-    if (from === "viridian-city" && to === "route-2-1") {
-      return "lock.north";
-    }
-    if (from === "viridian-city" && to === "route-22-1") {
-      return "lock.parcel";
-    }
-  }
-  return edgeLockBetween(from, to)?.reason(save) ?? null;
+  const lock = regionOf(save).story.edgeLocks.find(
+    ({ between }) => between.includes(from) && between.includes(to),
+  );
+  return lock === undefined ? null : lockReason(save, lock);
 }
 
 /**
@@ -547,47 +291,20 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
  * ouvrant la Boutique de Jadielle, se remet au Labo du Prof. Chen ; jamais en arrivant.
  */
 export function questAt(save: AdventureSave, nodeId: string): "parcel" | "deliver" | null {
-  if (nodeId === "viridian-city" && !hasFlag(save, Flag.ParcelReceived)) {
+  const { receive, deliver } = regionOf(save).story.errand;
+  if (nodeId === receive.nodeId && !hasFlag(save, receive.flag)) {
     return "parcel";
   }
-  if (
-    nodeId === "pallet-town" &&
-    hasFlag(save, Flag.ParcelReceived) &&
-    !hasFlag(save, Flag.ParcelDelivered)
-  ) {
+  if (nodeId === deliver.nodeId && hasFlag(save, receive.flag) && !hasFlag(save, deliver.flag)) {
     return "deliver";
   }
   return null;
 }
 
-/** Ce que demande une étape de la trame : un badge, un objet clé ou un drapeau. */
-export type QuestGoal =
-  | { readonly kind: "badge"; readonly leaderId: string }
-  | { readonly kind: "key"; readonly item: string }
-  | { readonly kind: "flag"; readonly flag: string };
-
-interface QuestStep {
-  readonly goal: QuestGoal;
-  readonly nodeId: string;
-}
-
-const badgeStep = (leaderId: string, nodeId: string): QuestStep => ({
-  goal: { kind: "badge", leaderId },
-  nodeId,
-});
-const keyStep = (item: string, nodeId: string): QuestStep => ({
-  goal: { kind: "key", item },
-  nodeId,
-});
-const flagStep = (flag: string, nodeId: string): QuestStep => ({
-  goal: { kind: "flag", flag },
-  nodeId,
-});
-
 function questDone(save: AdventureSave, goal: QuestGoal): boolean {
   switch (goal.kind) {
     case "badge":
-      return save.badges.includes(BADGE_OF_LEADER[goal.leaderId] ?? goal.leaderId);
+      return save.badges.includes(badgeOfLeader(goal.leaderId) ?? goal.leaderId);
     case "key":
       return hasKeyItem(save, goal.item);
     case "flag":
@@ -595,36 +312,13 @@ function questDone(save: AdventureSave, goal: QuestGoal): boolean {
   }
 }
 
-/** Les étapes de la trame dans l'ordre de Rouge Feu ; la première pas faite porte le « ! ». */
-const QUEST_STEPS: readonly QuestStep[] = [
-  flagStep(Flag.ParcelReceived, "viridian-city"),
-  flagStep(Flag.ParcelDelivered, "pallet-town"),
-  badgeStep("leader-brock", "pewter-city"),
-  badgeStep("leader-misty", "cerulean-city"),
-  keyStep(KeyItem.SsTicket, "route-25-2"),
-  keyStep(KeyItem.Cut, "vermilion-city"),
-  badgeStep("leader-lt-surge", "vermilion-city"),
-  badgeStep("leader-erika", "celadon-city"),
-  keyStep(KeyItem.SilphScope, "celadon-city"),
-  keyStep(KeyItem.PokeFlute, "pokemon-tower"),
-  badgeStep("leader-koga", "fuchsia-city"),
-  flagStep(Flag.SafariExplored, "safari-zone"),
-  flagStep(Flag.SilphFreed, "saffron-city"),
-  badgeStep("leader-sabrina", "saffron-city"),
-  keyStep(KeyItem.SecretKey, "pokemon-mansion"),
-  badgeStep("leader-blaine", "cinnabar-island"),
-  badgeStep("leader-giovanni", "viridian-city"),
-  flagStep(Flag.HallOfFame, "indigo-plateau"),
-  flagStep(legendFlag("mewtwo"), "cerulean-cave"),
-];
-
 /** Le lieu de la prochaine étape de la trame, marqué d'un « ! » sur la carte ; `null` à la fin. */
 export function nextQuestNode(save: AdventureSave): string | null {
   return nextQuestStep(save)?.nodeId ?? null;
 }
 
 function nextQuestStep(save: AdventureSave): QuestStep | undefined {
-  return QUEST_STEPS.find((step) => !questDone(save, step.goal));
+  return regionOf(save).story.questSteps.find((step) => !questDone(save, step.goal));
 }
 
 /** Ce que demande la prochaine étape si elle se joue à ce nœud : son action porte un « ! » au menu. */
@@ -634,7 +328,7 @@ export function questGoalAt(save: AdventureSave, nodeId: string): QuestGoal | nu
 }
 
 /** Vrai si l'étape demande ce que donne un lieu à étapes (objet clé ou drapeau). */
-export function siteMeetsGoal(site: StorySite, goal: QuestGoal | null): boolean {
+export function siteMeetsGoal(site: StorySite<StoryKey>, goal: QuestGoal | null): boolean {
   return (
     (goal?.kind === "key" && site.reward.keyItem === goal.item) ||
     (goal?.kind === "flag" && (site.reward.flag ?? site.id) === goal.flag)
@@ -737,8 +431,8 @@ function wildCount(teamSize: number, random: () => number): number {
   return 1 + Math.floor(random() * most);
 }
 
-export function hasWildPokemon(nodeId: string): boolean {
-  return KANTO_ENCOUNTERS[nodeId] !== undefined;
+export function hasWildPokemon(save: AdventureSave, nodeId: string): boolean {
+  return regionOf(save).encounters[nodeId] !== undefined;
 }
 
 export function rollWildFoes(
@@ -746,7 +440,7 @@ export function rollWildFoes(
   nodeId: string,
   random: () => number = Math.random,
 ): WildFoe[] {
-  const table = KANTO_ENCOUNTERS[nodeId];
+  const table = regionOf(save).encounters[nodeId];
   if (table === undefined || table.length === 0) {
     return [];
   }
