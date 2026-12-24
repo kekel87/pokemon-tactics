@@ -50,14 +50,6 @@ describe("storyline", () => {
     ).toBeNull();
   });
 
-  it("closes the way to the unfinished part of a region once its own lock is open", () => {
-    const save = buildTestSave("johto-mortimer");
-    expect(lockBetween(save, "new-bark-town", "route-27-1")).toBe("johto.lock.surf");
-    save.badges.push("fog-badge");
-    expect(lockBetween(save, "new-bark-town", "route-27-1")).toBe("johto.lock.unfinished");
-    expect(lockBetween(save, "route-27-1", "new-bark-town")).toBe("johto.lock.unfinished");
-  });
-
   it("Route 3 needs the Boulder Badge, Route 9 needs Cut and the Cascade Badge", () => {
     const save = saveWith([Flag.ParcelDelivered]);
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBe("lock.badge");

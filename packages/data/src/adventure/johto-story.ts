@@ -309,7 +309,7 @@ export const JOHTO_STORY = {
       label: "johto.site.eliteFour",
       restartsOnDefeat: true,
       lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "johto.lock.badges" },
-      reward: { flag: JohtoFlag.HallOfFame, text: "johto.reward.hallOfFame" },
+      reward: { flag: JohtoFlag.HallOfFame, text: "reward.hallOfFame" },
     },
   ],
   // Niveaux de HeartGold. Raikou, Entei, Suicune et Celebi ne sont pas là (plan 322).
@@ -434,11 +434,6 @@ export const JOHTO_STORY = {
       reason: "johto.lock.badges",
     },
   ],
-  // Tranche 4 du plan 322 : la Route 27, vers la Ligue, vient ensuite.
-  unfinished: {
-    between: [["new-bark-town", "route-27-1"]],
-    reason: "johto.lock.unfinished",
-  },
   questSteps: [
     flagStep(JohtoFlag.EggReceived, "route-30-3"),
     flagStep(JohtoFlag.EggDelivered, "new-bark-town"),

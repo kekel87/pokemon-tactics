@@ -171,13 +171,6 @@ export interface QuestStep {
   readonly nodeId: string;
 }
 
-/** Là où s'arrête une région dont la suite n'est pas encore codée. */
-export interface UnfinishedStory<Text extends string> {
-  /** Ces passages restent fermés, même leurs verrous remplis. */
-  readonly between: readonly (readonly [string, string])[];
-  readonly reason: Text;
-}
-
 export interface RegionStory<Text extends string> {
   /** La ville de départ : la maison du joueur, sans Centre ni Boutique. */
   readonly home: string;
@@ -206,8 +199,6 @@ export interface RegionStory<Text extends string> {
   /** Étapes dont les dresseurs ne défient le joueur qu'une fois la condition remplie. */
   readonly trainersWaitFor?: Readonly<Record<string, StoryCondition>>;
   readonly edgeLocks: readonly EdgeLock<Text>[];
-  /** À retirer quand la région se joue jusqu'au bout. */
-  readonly unfinished?: UnfinishedStory<Text>;
   /** Les étapes de la trame dans l'ordre du jeu ; la première pas faite porte le « ! ». */
   readonly questSteps: readonly QuestStep[];
   /** Les lieux en cul-de-sac : personne ne les traverse, on n'y voit aucun sauvage de loin. */

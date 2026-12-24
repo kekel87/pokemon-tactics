@@ -43,8 +43,6 @@ export const JOHTO_FR = {
   "johto.rival.site": "… Toi ? Je cherche des Pokémon forts, pas des faibles. Écarte-toi !",
   "johto.rival.won": "Humpf ! Tu as eu de la chance, voilà tout. Ne t'emballe pas.",
   "johto.rival.lost": "Humpf ! Je savais bien que tu ne valais rien.",
-  "johto.lock.unfinished":
-    "Les travaux barrent la route : la suite de Johto arrive dans une prochaine version du jeu.",
   "johto.lock.egg": "Tu as un œuf à rapporter au Prof. Orme avant d'aller plus loin.",
   "johto.lock.zephyr":
     "Un homme t'arrête : « La route est longue vers le sud. Va d'abord gagner le Badge Zéphyr à l'Arène de Mauville ! »",
@@ -130,7 +128,6 @@ export const JOHTO_FR = {
     "Le Maître des Dragons reconnaît ta valeur. De la part du Prof. Orme, tu reçois aussi une Master Ball !",
   "johto.reward.kimonoGirls":
     "Les Kimonos dansent, un grelot tinte… Au sommet de la Tour Carillon, quelque chose est revenu.",
-  "johto.reward.hallOfFame": "Ton équipe entre au Hall d'Honneur : {team}.",
   "johto.gift.togepi.place": "Assistant du Prof. Orme",
   "johto.gift.togepi.text":
     "L'assistant du Prof. Orme t'attend au Centre Pokémon : l'Œuf Mystère a éclos, c'est un {pokemon} ! Il est pour toi.",
@@ -172,6 +169,26 @@ export const JOHTO_FR = {
     "Je suis Sandra, la plus grande dresseuse de dragons du monde. Même le Conseil des 4 ne me fait pas peur. Tu veux toujours m'affronter ? … Très bien, allons-y !",
   "leader.clair.won":
     "Je refuse de l'admettre… Bon, voilà le Badge Lever. Mais tu n'as pas encore le niveau de la Ligue : va faire tes preuves à l'Antre du Dragon, derrière l'Arène !",
+  "leader.will.intro":
+    "Bienvenue à la Ligue Pokémon ! Je m'appelle Clément. J'ai parcouru le monde pour renforcer mes Pokémon Psy, et le Conseil des 4 m'a enfin accepté. Perdre n'est pas une option !",
+  "leader.will.won":
+    "Même battu, je ne changerai pas de voie. Avance, et découvre la vraie force du Conseil des 4 !",
+  "leader.johto-elite-four-koga.intro":
+    "Fwahahaha ! Je suis Koga, du Conseil des 4. Ninja, je vis dans l'ombre ! Confusion, sommeil, poison… Les Pokémon ne sont pas qu'une affaire de force brute, tu vas voir !",
+  "leader.johto-elite-four-koga.won":
+    "J'ai tout essayé, en vain. Je dois affûter mes techniques. Passe dans la salle suivante !",
+  "leader.johto-elite-four-bruno.intro":
+    "Je suis Aldo, du Conseil des 4. Je m'entraîne jusqu'à l'extrême, car je crois en notre potentiel. Je ne vois aucune peur dans tes yeux : parfait ! Hoo hah !",
+  "leader.johto-elite-four-bruno.won":
+    "J'ai perdu, je n'ai rien à ajouter… Va vers ton prochain défi !",
+  "leader.karen.intro":
+    "Je suis Marion, du Conseil des 4. J'aime les Pokémon Ténèbres et leurs tactiques redoutables. Tu crois pouvoir y résister ? Essaie donc de me distraire.",
+  "leader.karen.won":
+    "Pokémon forts, Pokémon faibles… Ce n'est qu'une vision égoïste. Les bons dresseurs gagnent avec ceux qu'ils préfèrent. Ton style me plaît. Va, le Maître t'attend.",
+  "leader.johto-elite-four-lance.intro":
+    "Je t'attendais. Je savais que ton talent te mènerait jusqu'ici. Les mots sont inutiles : moi, Peter, maître des dragons et Maître de la Ligue, j'accepte ton défi !",
+  "leader.johto-elite-four-lance.won":
+    "… C'est fini. Tu as acquis une force admirable, et tes Pokémon ont répondu à ta droiture. Vous grandirez encore ensemble.",
   "item.mystery-egg": "Œuf Mystère",
   "badge.zephyr-badge": "Badge Zéphyr",
   "badge.hive-badge": "Badge Essaim",
@@ -227,8 +244,6 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.rival.site": "… You? I'm looking for strong Pokémon, not weak ones. Out of my way!",
   "johto.rival.won": "Humph! You got lucky, that's all. Don't get excited.",
   "johto.rival.lost": "Humph! I knew you were worthless.",
-  "johto.lock.unfinished":
-    "The road is closed for works: the rest of Johto is coming in a future version of the game.",
   "johto.lock.egg": "You have an egg to take back to Prof. Elm before going further.",
   "johto.lock.zephyr":
     'A man stops you: "It\'s a long road south. Win the Zephyr Badge at the Violet City Gym first!"',
@@ -311,7 +326,6 @@ export const JOHTO_EN: JohtoTexts = {
     "The Dragon Master acknowledges your worth. Prof. Elm also sends you a Master Ball!",
   "johto.reward.kimonoGirls":
     "The Kimono Girls dance, a bell rings… At the top of the Bell Tower, something has returned.",
-  "johto.reward.hallOfFame": "Your team enters the Hall of Fame: {team}.",
   "johto.gift.togepi.place": "Prof. Elm's aide",
   "johto.gift.togepi.text":
     "Prof. Elm's aide is waiting at the Pokémon Center: the Mystery Egg has hatched, it's a {pokemon}! It's for you.",
@@ -354,6 +368,26 @@ export const JOHTO_EN: JohtoTexts = {
     "I am Clair, the world's best Dragon-type master. I can hold my own against even the Elite Four. Do you still want to take me on? … Fine. Let's do this!",
   "leader.clair.won":
     "I won't admit this… Fine, here is the Rising Badge. But you're still not ready for the League: go and prove yourself in the Dragon's Den, behind the Gym!",
+  "leader.will.intro":
+    "Welcome to the Pokémon League! I am Will. I trained all around the world to make my Psychic-type Pokémon powerful, and the Elite Four has accepted me at last. Losing is not an option!",
+  "leader.will.won":
+    "Even in defeat, I won't change my course. Move on, and experience the true ferocity of the Elite Four!",
+  "leader.johto-elite-four-koga.intro":
+    "Fwahahaha! I am Koga of the Elite Four. I live in shadows, a ninja! Confusion, sleep, poison… Pokémon are not merely about brute force, as you shall see!",
+  "leader.johto-elite-four-koga.won":
+    "I tried everything, but my efforts failed. I must hone my skills. Go on to the next room!",
+  "leader.johto-elite-four-bruno.intro":
+    "I am Bruno of the Elite Four. I always train to the extreme, because I believe in our potential. I see no fear in you: perfect! Hoo hah!",
+  "leader.johto-elite-four-bruno.won":
+    "Having lost, I have no right to say anything… Go face your next challenge!",
+  "leader.karen.intro":
+    "I am Karen of the Elite Four. I love Dark-type Pokémon and their overpowering tactics. Think you can take them? Just try to entertain me.",
+  "leader.karen.won":
+    "Strong Pokémon, weak Pokémon… That is only the selfish perception of people. Truly skilled Trainers win with the ones they love best. I like your style. Go on, the Champion is waiting.",
+  "leader.johto-elite-four-lance.intro":
+    "I've been waiting for you. I knew your skills would bring you here. There's no need for words: I, Lance, the dragon master and League Champion, accept your challenge!",
+  "leader.johto-elite-four-lance.won":
+    "… It's over. You have become truly powerful, and your Pokémon have responded to your upstanding nature. You will keep growing strong together.",
   "item.mystery-egg": "Mystery Egg",
   "badge.zephyr-badge": "Zephyr Badge",
   "badge.hive-badge": "Hive Badge",
@@ -407,8 +441,6 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.rival.site": "… ¿Tú? Busco Pokémon fuertes, no débiles. ¡Aparta!",
   "johto.rival.won": "¡Bah! Has ganado a un Pokémon que acaba de empezar. No te emociones.",
   "johto.rival.lost": "¡Bah! Ya sabía yo que no valías nada.",
-  "johto.lock.unfinished":
-    "La carretera está en obras: el resto de Johto llegará en una próxima versión del juego.",
   "johto.lock.egg": "Tienes que llevar un huevo al Prof. Elm antes de ir más lejos.",
   "johto.lock.zephyr":
     "Un hombre te detiene: «El camino al sur es largo. ¡Gana antes la Medalla Céfiro en el Gimnasio de Ciudad Malva!».",
@@ -495,7 +527,6 @@ export const JOHTO_ES: JohtoTexts = {
     "El Maestro Dragón reconoce tu valía. ¡De parte del Prof. Elm, recibes también una Master Ball!",
   "johto.reward.kimonoGirls":
     "Las Chicas Kimono bailan, suena una campana… En lo alto de la Torre Campana, algo ha vuelto.",
-  "johto.reward.hallOfFame": "Tu equipo entra en el Hall de la Fama: {team}.",
   "johto.gift.togepi.place": "Ayudante del Prof. Elm",
   "johto.gift.togepi.text":
     "El ayudante del Prof. Elm te espera en el Centro Pokémon: el Huevo Misterioso se ha abierto, ¡es un {pokemon}! Es para ti.",
@@ -537,6 +568,26 @@ export const JOHTO_ES: JohtoTexts = {
     "Soy Débora, la mejor maestra de dragones del mundo. Ni siquiera el Alto Mando me asusta. ¿Aún quieres enfrentarte a mí? … Muy bien, ¡adelante!",
   "leader.clair.won":
     "Me niego a admitirlo… Está bien, aquí tienes la Medalla Dragón. Pero aún no estás a la altura de la Liga: ¡demuestra lo que vales en la Guarida Dragón, detrás del Gimnasio!",
+  "leader.will.intro":
+    "¡Te doy la bienvenida a la Liga Pokémon! Soy Mento. He recorrido el mundo para fortalecer a mis Pokémon de tipo Psíquico, y el Alto Mando por fin me ha aceptado. ¡Perder no es una opción!",
+  "leader.will.won":
+    "Aunque haya perdido, no cambiaré de rumbo. ¡Sigue adelante y descubre la verdadera fuerza del Alto Mando!",
+  "leader.johto-elite-four-koga.intro":
+    "¡Fuajajaja! Soy Koga, del Alto Mando. ¡Soy un ninja y vivo en las sombras! Confusión, sueño, veneno… Los Pokémon no son solo fuerza bruta, ¡ya lo verás!",
+  "leader.johto-elite-four-koga.won":
+    "Lo he intentado todo, en vano. Debo perfeccionar mis técnicas. ¡Pasa a la siguiente sala!",
+  "leader.johto-elite-four-bruno.intro":
+    "Soy Bruno, del Alto Mando. Entreno hasta el extremo porque creo en nuestro potencial. No veo miedo en tus ojos: ¡perfecto! ¡Uh, ja!",
+  "leader.johto-elite-four-bruno.won":
+    "He perdido, no tengo nada que decir… ¡Ve a por tu próximo desafío!",
+  "leader.karen.intro":
+    "Soy Karen, del Alto Mando. Me encantan los Pokémon de tipo Siniestro y sus tácticas arrolladoras. ¿Crees que podrás con ellos? Intenta entretenerme.",
+  "leader.karen.won":
+    "Pokémon fuertes, Pokémon débiles… Solo es una visión egoísta. Quien entrena de verdad gana con sus favoritos. Me gusta tu estilo. Sigue, el Campeón te espera.",
+  "leader.johto-elite-four-lance.intro":
+    "Te estaba esperando. Sabía que tu talento te traería hasta aquí. Sobran las palabras: ¡yo, Lance, maestro de dragones y Campeón de la Liga, acepto tu desafío!",
+  "leader.johto-elite-four-lance.won":
+    "… Se acabó. Has adquirido una fuerza admirable, y tus Pokémon han respondido a tu rectitud. Seguiréis creciendo juntos.",
   "item.mystery-egg": "Huevo Misterioso",
   "badge.zephyr-badge": "Medalla Céfiro",
   "badge.hive-badge": "Medalla Colmena",
