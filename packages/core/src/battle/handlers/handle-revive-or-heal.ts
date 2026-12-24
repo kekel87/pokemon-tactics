@@ -1,12 +1,9 @@
 import { BattleEventType } from "../../enums/battle-event-type";
-import type { EffectKind } from "../../enums/effect-kind";
 import { Arrival } from "../../types/arrival";
 import type { BattleEvent } from "../../types/battle-event";
-import type { Effect } from "../../types/effect";
-import type { PokemonInstance } from "../../types/pokemon-instance";
 import { clearVolatileState } from "../clear-volatile-state";
 import type { EffectContext } from "../effect-handler-registry";
-import { faintedAllyAt } from "../fainted-ally-at";
+import { raisedMon } from "../raised-mon";
 
 /**
  * Vœu Soin (healing-wish), reinvented for the grid (no switch-in to heal). The
@@ -25,48 +22,12 @@ import { faintedAllyAt } from "../fainted-ally-at";
  * revived under the new occupant — see docs/plans/147).
  */
 export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
-  const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.ReviveOrHeal }>;
-  const { x, y } = context.targetPosition;
-
-  const occupants = [...context.state.pokemon.values()].filter(
-    (pokemon) => pokemon.position.x === x && pokemon.position.y === y,
-  );
-  // A living occupant wins over a buried KO'd one sharing the tile.
-  const target: PokemonInstance | undefined =
-    context.move.targetsFaintedAlly === true
-      ? faintedAllyAt(context.state, context.attacker, context.targetPosition)
-      : (occupants.find((pokemon) => pokemon.currentHp > 0) ?? occupants[0]);
-
-  if (!target) {
+  const raised = raisedMon(context.state, context.attacker, context.move, context.targetPosition);
+  if (raised === null) {
     return [{ type: BattleEventType.ReviveOrHealFailed, casterId: context.attacker.id }];
   }
 
-  /*
-   * Un camp entièrement à terre ne se fait pas ramener (plan 210, lot D0, décision #1047).
-   *
-   * Le prédicat ne consulte AUCUN état « éliminé » ou « forfaité » : la cible K.O. n'est réanimable
-   * que si son camp compte, hors elle-même, au moins un autre Pokemon vivant. Un camp qui a forfaité
-   * y tombe tout seul — le forfait met déjà tous ses Pokemon à 0 PV — donc rien à mémoriser.
-   *
-   * Réanimer son propre dernier coéquipier reste permis : le lanceur est vivant et compte pour son
-   * camp. Seul le ciblage d'un camp TIERS déjà rayé est fermé, ce qui remet le code en conformité
-   * avec `docs/game-design.md` §9 (« ressuscite un allié KO »), plus étroit que « ally or enemy »
-   * depuis toujours.
-   */
-  if (target.currentHp <= 0 && context.state.reviveDefeatedCamps === false) {
-    const campHasSurvivor = [...context.state.pokemon.values()].some(
-      (pokemon) =>
-        pokemon.playerId === target.playerId && pokemon.id !== target.id && pokemon.currentHp > 0,
-    );
-    if (!campHasSurvivor) {
-      return [{ type: BattleEventType.ReviveOrHealFailed, casterId: context.attacker.id }];
-    }
-  }
-
-  const revived = target.currentHp <= 0;
-  const percent = revived ? effect.revivePercent : effect.healPercent;
-  const newHp = Math.min(target.maxHp, Math.max(1, Math.floor(target.maxHp * percent)));
-
+  const { pokemon: target, hp: newHp, isRevived: revived } = raised;
   target.currentHp = newHp;
   if (revived) {
     clearVolatileState(target);

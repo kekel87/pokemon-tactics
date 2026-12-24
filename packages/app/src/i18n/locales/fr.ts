@@ -764,6 +764,7 @@ const fr: Translations = {
   "combatPreview.accuracy.guaranteed": "100 %",
   "combatPreview.damageUnit": "PV",
   "combatPreview.damageUnitPercent": "%",
+  "combatPreview.restores": "+{amount} PV",
   "combatPreview.userLoss": "Lanceur : −{amount} PV",
   "combatPreview.userLoss.ko": "Lanceur : −{amount} PV, K.O.",
   "combatPreview.userLoss.possibleKo": "Lanceur : −{amount} PV, K.O. possible",
