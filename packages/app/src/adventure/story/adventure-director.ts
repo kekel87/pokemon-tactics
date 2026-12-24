@@ -181,11 +181,6 @@ function typeChips(species: string): HTMLElement {
   return types;
 }
 
-/**
- * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
- * Arènes, évolutions au retour d'un combat. Il parle par la boîte de dialogue et écrit la sauvegarde ;
- * la carte l'appelle à l'arrivée de Red et à la sortie d'un combat, raconté par `AfterBattle`.
- */
 /** L'action de lieu qui lance le combat de ce groupe : « Défier A et B ». */
 export function trainersActionLabel(
   key: "menu.challenge" | "menu.rematch",
@@ -194,6 +189,11 @@ export function trainersActionLabel(
   return story(key, { trainer: nameList(battleNames(trainers)) });
 }
 
+/**
+ * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
+ * Arènes, évolutions au retour d'un combat. Il parle par la boîte de dialogue et écrit la sauvegarde ;
+ * la carte l'appelle à l'arrivée de Red et à la sortie d'un combat, raconté par `AfterBattle`.
+ */
 export class AdventureDirector {
   private running = false;
 
