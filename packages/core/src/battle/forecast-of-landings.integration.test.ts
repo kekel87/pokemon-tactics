@@ -107,8 +107,8 @@ describe("where a move leaves its user", () => {
 
   it.each([
     [100, [PokemonType.Normal], true],
-    [49, [PokemonType.Normal], true],
-    [48, [PokemonType.Normal], false],
+    [98, [PokemonType.Psychic], true],
+    [97, [PokemonType.Normal], false],
     [400, [PokemonType.Ghost], false],
   ])("foresees the K.O. of Tout ou Rien (%i HP against 98, %s)", (currentHp, types, isFatal) => {
     const { engine, state } = setupMove("final-gambit", {

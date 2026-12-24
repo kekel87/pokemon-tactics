@@ -46,9 +46,8 @@ export function strikeSubstituteInstead(
   context: EffectContext,
   target: PokemonInstance,
   damage: number,
-  effectiveness = 1,
 ): BattleEvent[] | null {
   return shouldSubstituteBlock(context.attacker, target, context.move)
-    ? strikeSubstitute(context, target, damage, effectiveness).events
+    ? strikeSubstitute(context, target, damage, 1).events
     : null;
 }
