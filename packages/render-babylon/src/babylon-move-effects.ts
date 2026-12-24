@@ -14,6 +14,7 @@ import {
   BABYLON_SPRITE_PIXELS_PER_UNIT,
   BABYLON_SPRITE_RENDERING_GROUP,
 } from "./babylon-constants.js";
+import { layoutDedicatedMoveEffect } from "./babylon-dedicated-move-effects.js";
 import { type LayoutContext, layoutMoveEffect } from "./babylon-move-effect-layouts.js";
 import { type Particle, particleFrame } from "./babylon-move-effect-particle.js";
 import type { TileHeightLookup } from "./babylon-tile-highlights.js";
@@ -231,12 +232,10 @@ export function createMoveEffects(
 
   return {
     play: (origin, spec, launch) => {
-      const { particles, impactMs } = layoutMoveEffect(
-        context,
-        origin,
-        spec,
-        launch ?? context.worldAt(origin),
-      );
+      const from = launch ?? context.worldAt(origin);
+      const { particles, impactMs } =
+        layoutDedicatedMoveEffect(context, origin, spec, from) ??
+        layoutMoveEffect(context, origin, spec, from);
       const durationMs = particles.reduce(
         (latest, item) => Math.max(latest, item.startMs + item.lifeMs),
         0,
