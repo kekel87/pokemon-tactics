@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { buildMoveTestEngine, eventTypes, MockPokemon, playMove } from "../../testing";
 
 function setup() {
   const caster = MockPokemon.fresh(MockPokemon.base, {
@@ -36,5 +37,43 @@ describe("skill-swap", () => {
     expect(result.success).toBe(true);
     expect(state.pokemon.get("caster")?.abilityIdOverride).toBe("blaze");
     expect(state.pokemon.get("foe")?.abilityIdOverride).toBe("torrent");
+  });
+
+  it("swaps the abilities Gaz Inhibiteur silences, without losing any", () => {
+    const { caster, foe } = playMove("skill-swap", {
+      caster: { abilityId: "sturdy" },
+      foe: { abilityId: "intimidate" },
+      ally: { abilityId: "neutralizing-gas" },
+    });
+
+    expect(foe.abilitySuppressedByGas).toBe(true);
+    expect([caster.abilityIdOverride, foe.abilityIdOverride]).toEqual(["intimidate", "sturdy"]);
+    expect([caster.abilitySuppressed, foe.abilitySuppressed]).toEqual([undefined, undefined]);
+  });
+
+  it.each([
+    "commander",
+    "hunger-switch",
+    "illusion",
+    "neutralizing-gas",
+    "poison-puppeteer",
+    "protosynthesis",
+    "quark-drive",
+    "wonder-guard",
+  ])("leaves %s where it is, as Âme Vagabonde does", (abilityId) => {
+    const swapped = playMove("skill-swap", {
+      caster: { abilityId: "sturdy" },
+      foe: { abilityId },
+    });
+    const touched = playMove("tackle", {
+      caster: { abilityId },
+      foe: { abilityId: "wandering-spirit" },
+    });
+
+    expect(eventTypes(swapped.events)).toContain(BattleEventType.MoveFailed);
+    for (const { caster, foe } of [swapped, touched]) {
+      expect([caster.abilityIdOverride, foe.abilityIdOverride]).toEqual([undefined, undefined]);
+      expect([caster.abilitySuppressed, foe.abilitySuppressed]).toEqual([undefined, undefined]);
+    }
   });
 });
