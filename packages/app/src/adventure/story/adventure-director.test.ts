@@ -2,13 +2,27 @@ import { WorldMapGraph } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
-import type { AdventureBattleOutcome, AdventureEncounter } from "../campaign/adventure-combat";
-import { requireAdventure, startAdventure } from "../campaign/adventure-store";
+import {
+  type AdventureBattleOutcome,
+  type AdventureEncounter,
+  beginEncounter,
+} from "../campaign/adventure-combat";
+import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
 import { story } from "./story-text";
-import { Flag, KeyItem, rematchTrainers, siteLineup } from "./storyline";
+import {
+  arrivalEvent,
+  departureEvent,
+  Flag,
+  KeyItem,
+  legendAt,
+  lockBetween,
+  rematchTrainers,
+  siteLineup,
+  snorlaxAt,
+} from "./storyline";
 
 const flush = async (): Promise<void> => {
   for (let index = 0; index < 20; index++) {
@@ -194,5 +208,127 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
 
     expect(fights.at(-1)).toMatchObject({ kind: "trainer", trainerId: trainer.id, rematch: true });
     expect(requireAdventure().money).toBe(money + trainer.reward);
+  });
+});
+
+describe("AdventureDirector, leaving a battle from its placement (plan 308)", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function awaitRival(nodeId: string): void {
+    updateAdventure((save) => {
+      save.position = nodeId;
+      save.defeatedTrainers = save.defeatedTrainers.filter(
+        (id) => !id.startsWith("rival-cerulean") && !id.startsWith("rival-route-22"),
+      );
+    });
+  }
+
+  function beginWith(fights: readonly AdventureEncounter[]): void {
+    const fight = fights.at(-1);
+    if (fight === undefined) {
+      throw new Error("no fight started");
+    }
+    beginEncounter(fight);
+  }
+
+  async function meetRival(director: AdventureDirector, nodeId: string): Promise<void> {
+    const event = arrivalEvent(requireAdventure(), nodeId, null);
+    if (event?.kind !== "rival") {
+      throw new Error(`no rival at ${nodeId}`);
+    }
+    director.play(event, nodeId);
+    await flush();
+  }
+
+  it.each([
+    ["cerulean-city", "route-24-1"],
+    ["route-22-1", "route-22-2"],
+  ])("keeps the rival of %s in the way", async (nodeId, next) => {
+    start("azuria");
+    awaitRival(nodeId);
+    const { director, fights } = harness();
+
+    await meetRival(director, nodeId);
+    const event = departureEvent(requireAdventure(), nodeId, next);
+
+    expect(fights).toHaveLength(1);
+    expect(event?.kind).toBe("rival");
+  });
+
+  it("lets the player go once beaten by the rival, or fled from the battle itself", async () => {
+    start("azuria");
+    awaitRival("cerulean-city");
+    updateAdventure((save) => {
+      save.lastCenter = "cerulean-city";
+    });
+    const { director, fights } = harness();
+
+    await meetRival(director, "cerulean-city");
+    const fight = fights.at(-1);
+    if (fight === undefined) {
+      throw new Error("no fight started");
+    }
+    AdventureDirector.applyOutcome({ ...outcomeOf(fight, false), quit: true });
+    expect(requireAdventure().position).toBe("cerulean-city");
+    expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
+
+    await meetRival(director, "cerulean-city");
+    expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")?.kind).toBe("rival");
+
+    AdventureDirector.applyOutcome(outcomeOf(fight, false));
+    expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
+  });
+
+  it("does not chain Route 22's second rival right after the first one", async () => {
+    start("ligue");
+    awaitRival("route-22-1");
+    const { director, fights } = harness();
+
+    await meetRival(director, "route-22-1");
+    const fight = fights.at(-1);
+    if (fight === undefined) {
+      throw new Error("no fight started");
+    }
+    AdventureDirector.applyOutcome(outcomeOf(fight, false));
+
+    expect(departureEvent(requireAdventure(), "route-22-1", "route-22-2")).toBeNull();
+    expect(arrivalEvent(requireAdventure(), "route-22-1", null)).toMatchObject({
+      kind: "rival",
+      text: "rival.route22Late",
+    });
+  });
+
+  it("keeps the legendary Pokemon until its battle really starts", async () => {
+    start("apres-ligue");
+    const { director, fights } = harness();
+
+    await runAction(director, "cerulean-cave", story("legend.action", { pokemon: "Mewtwo" }));
+
+    expect(fights).toHaveLength(1);
+    expect(legendAt(requireAdventure(), "cerulean-cave")?.species).toBe("mewtwo");
+
+    beginWith(fights);
+    expect(legendAt(requireAdventure(), "cerulean-cave")).toBeNull();
+  });
+
+  it("keeps Snorlax asleep across the road until its battle really starts", async () => {
+    start("ronflex");
+    const { director, fights } = harness();
+
+    await runAction(director, "route-12-1", story("snorlax.action"));
+
+    expect(fights).toHaveLength(1);
+    expect(snorlaxAt(requireAdventure(), "route-12-1")).toBe(Flag.SnorlaxRoute12);
+    expect(lockBetween(requireAdventure(), "route-12-1", "route-12-4")).not.toBeNull();
+
+    beginWith(fights);
+    expect(snorlaxAt(requireAdventure(), "route-12-1")).toBeNull();
+    expect(lockBetween(requireAdventure(), "route-12-1", "route-12-4")).toBeNull();
   });
 });
