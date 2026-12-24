@@ -19,8 +19,8 @@ const log = (page: import("@playwright/test").Page, re: RegExp) =>
 // Ballon (air-balloon) : éclate (consommé) au PREMIER coup offensif non-Sol reçu, en émettant
 // HeldItemActivated + HeldItemConsumed (hook onAfterDamageReceived). Le joueur Florizarre lance
 // Griffe (scratch, contact, 100 % précision, portée 1) sur le dummy porteur (`dummyHeldItem`)
-// adjacent → le coup non-Sol fait éclater le Ballon : « Ballon de <X> s'active ! » + « <X> a utilisé
-// son Ballon ». L'immunité aux moves Sol (0 dégât) et le traitement « aérien » (hazards/terrains au
+// adjacent → le coup non-Sol fait éclater le Ballon : « Ballon de <X> s'active ! » + « <X> utilise
+// l'objet Ballon ». L'immunité aux moves Sol (0 dégât) et le traitement « aérien » (hazards/terrains au
 // sol) sont silencieux → couverts unit (`battle/items/air-balloon.test.ts` + `effective-flying.test`).
 test("§5.17 Ballon : éclate au premier coup offensif reçu puis se consomme (journal)", async ({
   page,
@@ -29,7 +29,7 @@ test("§5.17 Ballon : éclate au premier coup offensif reçu puis se consomme (j
   const scene = await bootSandbox({ ...DUEL, dummyHeldItem: "air-balloon" });
   await scene.castFirstMove(2, 2); // Griffe sur le dummy adjacent au nord
   await expect(log(page, /Ballon de .* s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /a utilisé son Ballon/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Ballon/)).toBeAttached();
 });
 
 // Lunettes Filtre (safety-goggles) : immunité aux moves Poudre (hook onMoveImmunity) → le coup
@@ -237,7 +237,7 @@ test("§5.19 Métronome : usages consécutifs du même move montent les dégâts
 // (2,2) : le dash l'éloigne de son spawn (atterrissage en (2,3)) puis le coup déclenche le Carton
 // Rouge, qui téléporte l'ATTAQUANT sur sa case de spawn libérée (2,4). On confirme le dash par la
 // DIRECTION (axe nord, cf §5.13) puis on lit la séquence dans le journal : « Carton Rouge … s'active »,
-// « … se téléporte ! » (l'attaquant renvoyé), « … a utilisé son Carton Rouge » (consommation).
+// « … se téléporte ! » (l'attaquant renvoyé), « … utilise l'objet Carton Rouge » (consommation).
 // Bouton Fuite (eject-button) renvoie le PORTEUR chez lui : non pilotable côté joueur (le porteur, le
 // dummy, ne peut être frappé que sur sa case de spawn → eject no-op) → couvert unit/integration core
 // (`forced-teleport.test.ts`, `items/eject-items.test.ts`), marqué 👁 au cahier §5.20.
@@ -255,7 +255,7 @@ test("§5.20 Carton Rouge : renvoie l'attaquant sur sa zone de spawn puis se con
   await scene.clickTile(2, 1);
   await expect(log(page, /Carton Rouge de .* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /se téléporte/)).toBeAttached();
-  await expect(log(page, /a utilisé son Carton Rouge/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Carton Rouge/)).toBeAttached();
 });
 
 // Orbe Vie (life-orb) — recul 1/10 PV max au PORTEUR, UNE SEULE fois par attaque, même sur un move

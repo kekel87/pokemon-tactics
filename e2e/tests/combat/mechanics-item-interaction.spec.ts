@@ -34,27 +34,27 @@ const hoveredItem = async (page: Page, scene: CombatScene, casterName: string) =
 };
 
 // Sabotage (knock-off) : retire l'objet retirable de la cible. Le joueur lance Sabotage sur le dummy
-// porteur des Restes → « <X> perd son Restes ! » + dégâts. Le ×1.5 (si la cible porte un objet) est un
+// porteur des Restes → « <X> perd l'objet Restes ! » + dégâts. Le ×1.5 (si la cible porte un objet) est un
 // multiplicateur silencieux → couvert unit ; ici on prouve le RETRAIT (la ligne de journal).
-test("§5.25 Sabotage : retire l'objet de la cible (journal « perd son Restes »)", async ({
+test("§5.25 Sabotage : retire l'objet de la cible (journal « perd l'objet Restes »)", async ({
   page,
   bootSandbox,
 }) => {
   const scene = await bootSandbox(KNOCK_OFF_REMOVES_ITEM);
   await scene.castFirstMove(2, 2); // le dummy porteur des Restes, adjacent au nord
-  await expect(log(page, /perd son Restes/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /perd l'objet Restes/)).toBeAttached({ timeout: 10_000 });
 });
 
 // Larcin (thief) : vole l'objet de la cible si le lanceur a les mains vides (D2). Le joueur (sans objet)
-// lance Larcin sur le dummy porteur des Restes → « <X> vole le Restes de <Y> ! », puis l'InfoPanel du
+// lance Larcin sur le dummy porteur des Restes → « <X> vole l'objet Restes de <Y> ! », puis l'InfoPanel du
 // LANCEUR (Pokemon actif après l'action) affiche « Restes » (+ icône) — l'objet volé est désormais tenu.
-test("§5.25 Larcin : vole l'objet (journal « vole le … » + InfoPanel du lanceur)", async ({
+test("§5.25 Larcin : vole l'objet (journal « vole l'objet … » + InfoPanel du lanceur)", async ({
   page,
   bootSandbox,
 }) => {
   const scene = await bootSandbox(THIEF_STEALS_ITEM);
   await scene.castFirstMove(2, 2);
-  await expect(log(page, /vole le Restes de/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /vole l'objet Restes de/)).toBeAttached({ timeout: 10_000 });
   // Survoler la case du LANCEUR (2,3) → sa carte montre l'objet volé. Re-survol par poll (anti-course
   // HUD), cf. info-panel.spec.
   await expect
@@ -81,20 +81,20 @@ test("§5.25 Tour de Magie : échange les objets tenus (journal + InfoPanel)", a
 // Dégommage (fling) : lance l'objet tenu ; l'Orbe Flamme inflige la Brûlure à la cible (table
 // FLING_EFFECT, D6). Le joueur tient l'Orbe Flamme et lance Dégommage au TOUR 1 (avant toute fin de tour
 // → l'Orbe part avant de brûler son propre porteur) sur le dummy endurant (hp 999, survit) → « <X>
-// dégomme son Orbe Flamme ! » + « <Y> est brûlé ! ». Injouable sans objet flingable → couvert unit.
+// dégomme l'objet Orbe Flamme ! » + « <Y> est brûlé ! ». Injouable sans objet flingable → couvert unit.
 test("§5.25 Dégommage : lance l'Orbe Flamme → brûle la cible (journal)", async ({
   page,
   bootSandbox,
 }) => {
   const scene = await bootSandbox(FLING_FLAME_ORB_BURNS);
   await scene.castFirstMove(2, 2);
-  await expect(log(page, /dégomme son Orbe Flamme/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /dégomme l'objet Orbe Flamme/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /est brûlé/)).toBeAttached();
 });
 
 // Recyclage (recycle) : restaure le dernier objet consommé par son propre effet (D1). Le Ronflex tient
 // une Baie Lichii et démarre à 20 % PV : « Attendre » → fin de tour → la baie se mange (pose
-// consumedItemId). Au tour suivant, Recyclage (Self) restaure l'objet → « <X> recycle son Baie Lichii ! »
+// consumedItemId). Au tour suivant, Recyclage (Self) restaure l'objet → « <X> recycle l'objet Baie Lichii ! »
 // et l'InfoPanel re-montre « Baie Lichii » (+ icône). Aucun jet (hook baie inconditionnel en pincement).
 test("§5.25 Recyclage : restaure la baie consommée (journal + InfoPanel)", async ({
   page,
@@ -103,10 +103,10 @@ test("§5.25 Recyclage : restaure la baie consommée (journal + InfoPanel)", asy
   const scene = await bootSandbox(RECYCLE_RESTORES_BERRY);
   // Tour 1 : la fin de tour mange la baie de pincement (≤25 % PV) → consumedItemId posé.
   await scene.endTurn();
-  await expect(log(page, /a utilisé son Baie Lichii/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /utilise l'objet Baie Lichii/)).toBeAttached({ timeout: 10_000 });
   // Tour suivant : Recyclage (Self → cible = sa propre case) restaure l'objet consommé.
   await scene.castFirstMove(2, 3);
-  await expect(log(page, /recycle son Baie Lichii/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /recycle l'objet Baie Lichii/)).toBeAttached({ timeout: 10_000 });
   // L'objet consommé est de retour dans la main du Ronflex.
   await expect
     .poll(() => hoveredItem(page, scene, "Ronflex"), { timeout: 10_000 })
@@ -124,7 +124,7 @@ test("§5.25 Éructation : devient jouable après une baie mangée puis inflige 
   const scene = await bootSandbox(BELCH_AFTER_BERRY);
   // Tour 1 : on ne peut pas encore éructer (aucune baie mangée) → fin de tour pour manger la baie.
   await scene.endTurn();
-  await expect(log(page, /a utilisé son Baie Lichii/)).toBeAttached({ timeout: 10_000 });
+  await expect(log(page, /utilise l'objet Baie Lichii/)).toBeAttached({ timeout: 10_000 });
   // Tour suivant : Éructation est désormais légale → elle résout et inflige des dégâts au dummy
   // (on cible la ligne du Dummy : le Ronflex perd aussi des PV via le tick de fin de tour, hors sens testé).
   await scene.castFirstMove(2, 2);
@@ -133,14 +133,14 @@ test("§5.25 Éructation : devient jouable après une baie mangée puis inflige 
 
 // Talent Glu (sticky-hold, D12) : bloque tout retrait/vol/échange d'objet du porteur. Le joueur lance
 // Sabotage sur le dummy Grotadmorv (slot Glu) porteur des Restes → le retrait est bloqué : « Glu de <X>
-// s'active ! » apparaît et « perd son Restes » N'apparaît PAS (l'objet reste). Les dégâts frappent
+// s'active ! » apparaît et « perd l'objet Restes » N'apparaît PAS (l'objet reste). Les dégâts frappent
 // normalement (hors du sens testé ici).
-test("§5.25 Glu : bloque le retrait d'objet (journal « Glu … s'active », « perd son Restes » absent)", async ({
+test("§5.25 Glu : bloque le retrait d'objet (journal « Glu … s'active », « perd l'objet Restes » absent)", async ({
   page,
   bootSandbox,
 }) => {
   const scene = await bootSandbox(STICKY_HOLD_BLOCKS_REMOVAL);
   await scene.castFirstMove(2, 2);
   await expect(log(page, /Glu de .* s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /perd son Restes/)).not.toBeAttached();
+  await expect(log(page, /perd l'objet Restes/)).not.toBeAttached();
 });
