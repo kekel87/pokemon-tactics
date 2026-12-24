@@ -71,4 +71,26 @@ describe("buildSecondaryEffectChip", () => {
     expect(chip?.text).toBe("stat.spd 1↓ · 20 %");
     expect(chip?.tone).toBe("danger");
   });
+
+  it("names together the stats rolled together", () => {
+    const change = { kind: EffectKind.StatChange, stages: 1, chance: 10, chanceGroup: 1 };
+    const chip = buildSecondaryEffectChip(
+      context,
+      move([
+        { ...change, stat: StatName.Attack } as never,
+        { ...change, stat: StatName.Defense } as never,
+      ]),
+    );
+
+    expect(chip?.text).toBe("stat.atk, stat.def 1↑ · 10 %");
+  });
+
+  it("names every status the move may pick from", () => {
+    const chip = buildSecondaryEffectChip(
+      context,
+      move([{ kind: EffectKind.Status, statuses: ["paralyzed", "burned"], chance: 20 } as never]),
+    );
+
+    expect(chip?.text).toBe("status.paralyzed / status.burned · 20 %");
+  });
 });
