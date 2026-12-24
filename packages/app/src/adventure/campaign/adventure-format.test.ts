@@ -131,8 +131,8 @@ describe("adventureFormat, on the real battle maps", () => {
       }
     }
 
-    // La Tour Pokémon : quatre Médiums d'un Pokémon chacune, plus que les 6 unités du format.
-    expect(largest).toBe(8);
+    // Trois dresseurs à deux Pokémon (Route 10) : plus que les 6 unités du format.
+    expect(largest).toBe(9);
     expect([...maps.keys()].sort()).toEqual([
       "assets/maps/cramped-cave.tmj",
       "assets/maps/forest.tmj",
