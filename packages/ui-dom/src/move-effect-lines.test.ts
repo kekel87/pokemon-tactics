@@ -57,57 +57,6 @@ const SAID_BY_ANOTHER_LINE = [
   "rototiller",
 ];
 
-/** Known gaps: each wants a sentence of its own. A move that leaves this list never comes back. */
-const KNOWN_MUTE_MOVES = [
-  "aurora-veil",
-  "baton-pass",
-  "beat-up",
-  "burn-up",
-  "comeuppance",
-  "conversion",
-  "conversion-2",
-  "counter",
-  "destiny-bond",
-  "detect",
-  "disable",
-  "double-shock",
-  "encore",
-  "endeavor",
-  "endure",
-  "final-gambit",
-  "gravity",
-  "grudge",
-  "guard-split",
-  "helping-hand",
-  "leech-seed",
-  "light-screen",
-  "magic-powder",
-  "magic-room",
-  "metal-burst",
-  "minimize",
-  "mirror-coat",
-  "mist",
-  "pain-split",
-  "perish-song",
-  "power-split",
-  "protect",
-  "quick-guard",
-  "reflect",
-  "reflect-type",
-  "safeguard",
-  "soak",
-  "spit-up",
-  "stockpile",
-  "substitute",
-  "swallow",
-  "tailwind",
-  "transform",
-  "venom-drench",
-  "water-sport",
-  "wide-guard",
-  "wonder-room",
-];
-
 describe("effectLines", () => {
   it.each([
     ["smokescreen", ["line(who.target accuracy -1)"]],
@@ -129,8 +78,14 @@ describe("effectLines", () => {
 
   it("never leaves an effect of a new move unsaid", () => {
     const mute = [...moves.values()].filter((move) => muteEffectsOf(move).length > 0);
-    expect(mute.map(({ id }) => id).sort()).toEqual(
-      [...SAID_BY_ANOTHER_LINE, ...KNOWN_MUTE_MOVES].sort(),
-    );
+    expect(mute.map(({ id }) => id).sort()).toEqual(SAID_BY_ANOTHER_LINE);
+  });
+
+  it.each([
+    ["relic-song", "moveTooltip.tag.turnsUserForm"],
+    ["raging-bull", "moveTooltip.tag.typeFromUserForm"],
+    ["ivy-cudgel", "moveTooltip.tag.typeFromUserForm"],
+  ])("says what the user's form has to do with %s", (id, tag) => {
+    expect(tagLines(moveOf(id), config)).toContain(tag);
   });
 });

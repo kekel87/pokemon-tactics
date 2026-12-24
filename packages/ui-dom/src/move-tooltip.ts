@@ -103,6 +103,29 @@ const EFFECT_TAG_KEY: Partial<Record<EffectKind, string>> = {
   [EffectKind.MarkLastStand]: "moveTooltip.tag.lastStand",
   [EffectKind.WakeTarget]: "moveTooltip.tag.wakeTarget",
   [EffectKind.StealStatBoosts]: "moveTooltip.tag.stealStatBoosts",
+  [EffectKind.SetTailwind]: "moveTooltip.tag.tailwind",
+  [EffectKind.PostPerishSong]: "moveTooltip.tag.perishSong",
+  [EffectKind.PostDestinyBond]: "moveTooltip.tag.destinyBond",
+  [EffectKind.PostGrudge]: "moveTooltip.tag.grudge",
+  [EffectKind.PostSubstitute]: "moveTooltip.tag.substitute",
+  [EffectKind.Disable]: "moveTooltip.tag.disable",
+  [EffectKind.Encore]: "moveTooltip.tag.encore",
+  [EffectKind.PainSplit]: "moveTooltip.tag.painSplit",
+  [EffectKind.Endeavor]: "moveTooltip.tag.endeavor",
+  [EffectKind.FinalGambit]: "moveTooltip.tag.finalGambit",
+  [EffectKind.GuardSplit]: "moveTooltip.tag.guardSplit",
+  [EffectKind.PowerSplit]: "moveTooltip.tag.powerSplit",
+  [EffectKind.TransferStatStages]: "moveTooltip.tag.batonPass",
+  [EffectKind.HelpingHand]: "moveTooltip.tag.helpingHand",
+  [EffectKind.VenomDrench]: "moveTooltip.tag.venomDrench",
+  [EffectKind.Transform]: "moveTooltip.tag.transform",
+  [EffectKind.MarkMinimize]: "moveTooltip.tag.minimized",
+  [EffectKind.Stockpile]: "moveTooltip.tag.stockpile",
+  [EffectKind.SwallowHeal]: "moveTooltip.tag.swallow",
+  [EffectKind.ConsumeStockpile]: "moveTooltip.tag.spendsStockpile",
+  [EffectKind.ConvertSelfType]: "moveTooltip.tag.convertSelfType",
+  [EffectKind.ConvertResistType]: "moveTooltip.tag.convertResistType",
+  [EffectKind.CopyTargetType]: "moveTooltip.tag.copyTargetType",
 };
 
 const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
@@ -120,10 +143,11 @@ const STATUS_TAG_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.LockedOn]: "moveTooltip.tag.lockedOn",
   [StatusType.Roosted]: "moveTooltip.tag.roosted",
   [StatusType.Taunted]: "moveTooltip.tag.taunted",
+  [StatusType.Seeded]: "moveTooltip.tag.leechSeed",
   [StatusType.Exposed]: "moveTooltip.tag.exposesUser",
 };
 
-const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
+const DEFENSE_TAG_KEY: Record<DefensiveKind, string> = {
   [DefensiveKind.SpikyShield]: "moveTooltip.tag.spikyShield",
   [DefensiveKind.KingsShield]: "moveTooltip.tag.kingsShield",
   [DefensiveKind.BanefulBunker]: "moveTooltip.tag.banefulBunker",
@@ -131,6 +155,14 @@ const DEFENSE_TAG_KEY: Partial<Record<DefensiveKind, string>> = {
   [DefensiveKind.SilkTrap]: "moveTooltip.tag.silkTrap",
   [DefensiveKind.BurningBulwark]: "moveTooltip.tag.burningBulwark",
   [DefensiveKind.CraftyShield]: "moveTooltip.tag.craftyShield",
+  [DefensiveKind.Protect]: "moveTooltip.tag.shield",
+  [DefensiveKind.Detect]: "moveTooltip.tag.shield",
+  [DefensiveKind.WideGuard]: "moveTooltip.tag.wideGuard",
+  [DefensiveKind.QuickGuard]: "moveTooltip.tag.quickGuard",
+  [DefensiveKind.Counter]: "moveTooltip.tag.counter",
+  [DefensiveKind.MirrorCoat]: "moveTooltip.tag.mirrorCoat",
+  [DefensiveKind.MetalBurst]: "moveTooltip.tag.metalBurst",
+  [DefensiveKind.Endure]: "moveTooltip.tag.endure",
 };
 
 const ITEM_TYPE_TAG_KEY: Record<HeldItemTypeSource, string> = {
@@ -291,10 +323,14 @@ export function tagLines(
     if (effectTag !== undefined) {
       keys.push(effectTag);
     }
-    const defenseTag =
-      effect.kind === EffectKind.Defensive ? DEFENSE_TAG_KEY[effect.defenseKind] : undefined;
-    if (defenseTag !== undefined) {
-      keys.push(defenseTag);
+    if (effect.kind === EffectKind.Defensive) {
+      keys.push(DEFENSE_TAG_KEY[effect.defenseKind]);
+    } else if (effect.kind === EffectKind.PostAura) {
+      keys.push(`moveTooltip.tag.aura.${effect.aura}`);
+    } else if (effect.kind === EffectKind.PostFieldGlobal) {
+      keys.push(`moveTooltip.tag.fieldGlobal.${effect.fieldGlobalKind}`);
+    } else if (effect.kind === EffectKind.Damage && effect.teamBeatUp === true) {
+      keys.push("moveTooltip.tag.beatUp");
     }
   }
   if (
@@ -432,6 +468,12 @@ export function tagLines(
   }
   if (move.typeFromUser === true) {
     keys.push("moveTooltip.tag.typeFromUser");
+  }
+  if (move.typeByUserForm !== undefined) {
+    keys.push("moveTooltip.tag.typeFromUserForm");
+  }
+  if (move.turnsUserForm === true) {
+    keys.push("moveTooltip.tag.turnsUserForm");
   }
   if (move.splitsHits === true) {
     keys.push("moveTooltip.tag.splitsHits");
@@ -618,6 +660,18 @@ export function tagLines(
           percent: toPercent(effect.hpCostFraction),
           stats: effect.stats.map((stat) => config.translate(`battleLog.stat.${stat}`)).join(", "),
           stages: effect.stages,
+        }),
+      );
+    } else if (effect.kind === EffectKind.SoakType) {
+      lines.push(
+        config.translate("moveTooltip.tag.becomesType", {
+          type: getTypeName(effect.pureType, config.getLanguage()),
+        }),
+      );
+    } else if (effect.kind === EffectKind.RemoveType) {
+      lines.push(
+        config.translate("moveTooltip.tag.losesType", {
+          type: getTypeName(effect.removedType, config.getLanguage()),
         }),
       );
     } else if (effect.kind === EffectKind.Recoil) {
