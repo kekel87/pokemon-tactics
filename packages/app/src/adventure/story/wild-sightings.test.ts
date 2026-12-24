@@ -2,7 +2,7 @@ import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
-import { applyAdventureOutcome } from "../campaign/adventure-combat";
+import { applyAdventureOutcome, type WildFoe } from "../campaign/adventure-combat";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -20,7 +20,13 @@ import {
   rivalFacedFlag,
   sleepingSnorlaxes,
 } from "./storyline";
-import { travelEvent, wildSightingAt, wildSightings } from "./wild-sightings";
+import {
+  ambushAt,
+  recordCrossing,
+  travelEvent,
+  wildSightingAt,
+  wildSightings,
+} from "./wild-sightings";
 
 const VICTORY = { won: true };
 const DEFEAT = { won: false };
@@ -45,7 +51,7 @@ describe("wild Pokémon in sight on the map", () => {
     }
   });
 
-  it("stands on about one step in ten", () => {
+  it("stands on about one step in twenty", () => {
     const steps = Object.keys(KANTO_ENCOUNTERS).length;
     const save = buildTestSave("apres-ligue");
     let seen = 0;
@@ -54,8 +60,8 @@ describe("wild Pokémon in sight on the map", () => {
       seen += wildSightings(save).length;
     }
 
-    expect(seen / 200 / steps).toBeGreaterThan(0.07);
-    expect(seen / 200 / steps).toBeLessThan(0.12);
+    expect(seen / 200 / steps).toBeGreaterThan(0.035);
+    expect(seen / 200 / steps).toBeLessThan(0.06);
   });
 
   it("leaves the steps held by a trainer or a sleeping Snorlax", () => {
@@ -207,6 +213,65 @@ describe("wild Pokémon in sight on the map", () => {
     expect(seen).not.toContain("route-25-2");
     expect(seen).not.toContain("seafoam-islands-4");
     expect(seenOnceMet).toContain("seafoam-islands-4");
+  });
+});
+
+describe("wild Pokémon that surprise Red on his way (plan 310)", () => {
+  /** Une équipe du niveau de la Route 1, qui la traverse `crossings` fois. */
+  function ambushes(level: number, crossings: number): (WildFoe[] | null)[] {
+    const save = newAdventureSave("Red");
+    save.createdAt = "2026-12-24T00:00:00.000Z";
+    save.flags.push(...buildTestSave("colis-livre").flags);
+    save.team.push(createOwnedPokemon(save, "charmander", level, () => 0));
+    return Array.from({ length: crossings }, () => {
+      recordCrossing(save);
+      return ambushAt(save, "route-1-1");
+    });
+  }
+
+  it("happens on about one crossing in twenty, never twice the same draw", () => {
+    const drawn = ambushes(5, 2000).filter((foes) => foes !== null);
+
+    expect(drawn.length / 2000).toBeGreaterThan(0.035);
+    expect(drawn.length / 2000).toBeLessThan(0.06);
+    expect(new Set(drawn.map((foes) => foes?.[0]?.species)).size).toBeGreaterThan(1);
+  });
+
+  it("spares a team more than five levels above the route", () => {
+    const highest = Math.max(...(KANTO_ENCOUNTERS["route-1-1"] ?? []).map((slot) => slot.maxLevel));
+
+    expect(ambushes(highest + 5, 500).some((foes) => foes !== null)).toBe(true);
+    expect(ambushes(highest + 6, 500).every((foes) => foes === null)).toBe(true);
+  });
+
+  it("never comes where wild Pokémon are already in sight, nor when Red stops", () => {
+    const save = buildTestSave("azuria");
+    for (const pokemon of save.team) {
+      pokemon.level = 5;
+    }
+    const { node } = firstSighting(save);
+    const free = "route-1-2";
+    let surprised = 0;
+    for (let crossing = 0; crossing < 300; crossing++) {
+      recordCrossing(save);
+      expect(ambushAt(save, node)).toBeNull();
+      surprised += travelEvent(save, free, "viridian-city", false)?.kind === "ambush" ? 1 : 0;
+      expect(travelEvent(save, free, null, false)?.kind).not.toBe("ambush");
+    }
+
+    expect(surprised).toBeGreaterThan(0);
+  });
+
+  it("gives the same draw after a reload, and keeps its count after a battle", () => {
+    const save = buildTestSave("azuria");
+    recordCrossing(save);
+    recordCrossing(save);
+    const reloaded = migrateSave(JSON.parse(JSON.stringify(save)));
+    winElsewhere(save);
+
+    expect(reloaded.wilds?.crossings).toBe(2);
+    expect(ambushAt(reloaded, "route-1-1")).toEqual(ambushAt(save, "route-1-1"));
+    expect(save.wilds).toEqual({ wins: 1, gone: {}, crossings: 2 });
   });
 });
 
