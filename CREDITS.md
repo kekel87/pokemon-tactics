@@ -34,9 +34,9 @@ Custom isometric tiles generated from Pokémon Mystery Dungeon textures — same
   Freak), read from the [pret/pokefirered](https://github.com/pret/pokefirered) decompilation.
 - Flying and decorative Pokémon: PMDCollab sprites (above). Town, place, tree and cloud icons: drawn for
   this project.
-- Dialogue portraits (Prof. Oak, Red, Blue, Gym Leaders, Team Rocket, trainer classes): Game Freak trainer
-  sprites served by [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/); the Mom portrait
-  is by kyledove, also via Showdown.
+- Dialogue portraits (Prof. Oak, Red, Blue, Silver, Gym Leaders, Team Rocket, trainer classes): Game Freak trainer
+  sprites served by [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/); the Mom
+  and Prof. Elm portraits are by kyledove, also via Showdown.
 - Adventure item and badge icons: [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (© Nintendo / Game
   Freak).
 - Trainer data, wild encounters and evolutions: [pret/pokefirered](https://github.com/pret/pokefirered);

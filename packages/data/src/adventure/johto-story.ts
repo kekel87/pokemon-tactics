@@ -52,8 +52,8 @@ const SUDOWOODO = { needs: { badge: "plain-badge" }, reason: "johto.lock.sudowoo
 /** Des rebords : dans le jeu, ces routes ne font que descendre d'Ébènelle. */
 const LEDGES = { needs: { flag: JohtoFlag.RadioTowerFreed }, reason: "johto.lock.ledges" } as const;
 
-// Portraits empruntés, sauf celui de Chen : au scientifique, au gentleman, et le même que le rival en combat.
-const ELM = { portrait: "scientist", name: "person.elm" } as const satisfies StoryPerson<string>;
+const ELM = { portrait: "elm", name: "person.elm" } as const satisfies StoryPerson<string>;
+// Showdown n'a pas de portrait de M. Pokémon : celui du gentleman.
 const MR_POKEMON = {
   portrait: "gentleman",
   name: "person.mrPokemon",
@@ -434,6 +434,14 @@ export const JOHTO_STORY = {
       reason: "johto.lock.badges",
     },
   ],
+  // Tranche 2 du plan 322 : la suite, vers Rosalia, vient avec la tranche 3.
+  unfinished: {
+    between: [
+      ["route-36-2", "route-36-3"],
+      ["route-36-2", "route-37-1"],
+    ],
+    reason: "johto.lock.unfinished",
+  },
   questSteps: [
     flagStep(JohtoFlag.EggReceived, "route-30-3"),
     flagStep(JohtoFlag.EggDelivered, "new-bark-town"),
