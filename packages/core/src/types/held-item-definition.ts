@@ -123,6 +123,8 @@ export interface HeldItemHandler {
   retaliatesWhenKnockedOut?: boolean;
   onEndTurn?: (context: ItemEndTurnContext) => BattleEvent[];
   onTerrainTick?: (context: ItemTerrainContext) => ItemBlockResult;
+  /** Encens Plein, Ralentiqueue: `onCtGainModify` makes the holder act late, its Speed stays as it is. */
+  actsLast?: boolean;
   onCtGainModify?: (context: ItemCtGainContext) => number;
   onMoveLock?: () => boolean;
   onStatLowered?: (context: StatLoweredContext) => ItemReactionResult;
