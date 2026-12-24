@@ -101,6 +101,7 @@ export {
   isOnFieldTerrain,
   postFieldTerrain,
 } from "./battle/field-terrain-system";
+export { fightersOf } from "./battle/fighters";
 export { shrugsOffAddedFlinch } from "./battle/flinch-guard";
 export { isHome } from "./battle/forced-teleport";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
