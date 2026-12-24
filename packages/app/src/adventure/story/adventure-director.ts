@@ -14,6 +14,7 @@ import {
   type AdventureEncounter,
   type AdventureReturn,
   canFight,
+  encounterTrainers,
   evolveWithItem,
   healTeam,
   type WildFoe,
@@ -39,7 +40,7 @@ import {
   pokemonName,
   portraitOf,
 } from "./story-lines";
-import { leaderLine, type StoryKey, story } from "./story-text";
+import { leaderLine, nameList, type StoryKey, story } from "./story-text";
 import {
   Flag,
   type Gift,
@@ -53,8 +54,8 @@ import {
   type Legend,
   legendAt,
   legendFlag,
-  nextGymOpponent,
-  nextSiteOpponent,
+  nextGymOpponents,
+  nextSiteOpponents,
   pendingTrainers,
   questAt,
   questGoalAt,
@@ -73,6 +74,7 @@ import {
   starterFlag,
   starterOf,
 } from "./storyline";
+import { battleNames, trainerGroups } from "./trainer-groups";
 import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
@@ -245,7 +247,7 @@ export class AdventureDirector {
       updateAdventure((draft) => setFlag(draft, Flag.IntroDone));
       return;
     }
-    this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerId: rival.id });
+    this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerIds: [rival.id] });
   }
 
   /**
@@ -259,8 +261,9 @@ export class AdventureDirector {
           await this.showEvolution(line.from, line.to);
         }
       }
-      if (outcome.encounter.kind === "trainer" && outcome.won) {
-        await this.offerNext(outcome.encounter.trainerId, outcome.encounter.nodeId);
+      const [trainer] = encounterTrainers(outcome.encounter);
+      if (trainer !== undefined && outcome.won) {
+        await this.offerNext(trainer.id, outcome.encounter.nodeId);
       }
     });
   }
@@ -295,30 +298,31 @@ export class AdventureDirector {
   /** Un élève d'Arène ou un dresseur de lieu battu : le suivant s'affronte sans repasser par la ville. */
   private async offerNext(trainerId: string, nodeId: string): Promise<void> {
     const nextInGym = gymLineup(nodeId).some((entry) => entry.id === trainerId)
-      ? nextGymOpponent(requireAdventure(), nodeId)
-      : null;
-    if (nextInGym !== null) {
-      if (await this.keepGoing()) {
+      ? nextGymOpponents(requireAdventure(), nodeId)
+      : [];
+    if (nextInGym.length > 0) {
+      if (await this.keepGoing(nextInGym)) {
         await this.gymStep(nextInGym, nodeId, true);
       }
       return;
     }
     const site = siteOfTrainer(trainerId);
-    if (
-      site !== undefined &&
-      nextSiteOpponent(requireAdventure(), site.id) !== null &&
-      (await this.keepGoing())
-    ) {
+    if (site === undefined) {
+      return;
+    }
+    const nextInSite = nextSiteOpponents(requireAdventure(), site.id);
+    if (nextInSite.length > 0 && (await this.keepGoing(nextInSite))) {
       await this.siteStep(site, nodeId);
     }
   }
 
   /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
-  private async keepGoing(): Promise<boolean> {
-    const choice = await this.host.dialogue.choose(narrationLine("site.next"), [
-      story("site.fight"),
-      story("site.leave"),
-    ]);
+  private async keepGoing(opponents: readonly AdventureTrainer[]): Promise<boolean> {
+    const several = opponents.length > 1;
+    const choice = await this.host.dialogue.choose(
+      narrationLine(several ? "site.nextGroup" : "site.next"),
+      [story(several ? "site.fightGroup" : "site.fight"), story("site.leave")],
+    );
     return choice === 0;
   }
 
@@ -366,10 +370,10 @@ export class AdventureDirector {
           });
           await this.host.alert();
           await dialogue.say(blueLine(event.text, { name: save.playerName }));
-          await this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
+          await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [event.trainer.id] });
           return;
-        case "trainer":
-          await this.challenge(event.trainer, nodeId, "trainer.spotted");
+        case "trainers":
+          await this.challenge(event.trainers, nodeId, "trainer.spotted");
           return;
         case "wild": {
           if (!canFight(save)) {
@@ -388,19 +392,31 @@ export class AdventureDirector {
     });
   }
 
+  /** Chacun se présente à son tour, puis tous se battent ensemble (plan 313). */
   private async challenge(
-    trainer: AdventureTrainer,
+    trainers: readonly AdventureTrainer[],
     nodeId: string,
     key: StoryKey,
     rematch = false,
   ): Promise<void> {
     await this.host.alert();
-    await this.host.dialogue.say({
-      portrait: portraitOf(trainer),
-      name: trainer.name,
-      text: story(key, { trainer: trainer.name }),
+    const names = battleNames(trainers);
+    await this.host.dialogue.sayAll(
+      trainers.map((trainer, index) => {
+        const name = names[index] ?? trainer.name;
+        return {
+          portrait: portraitOf(trainer),
+          name,
+          text: story(index === 0 ? key : "trainer.joins", { trainer: name }),
+        };
+      }),
+    );
+    await this.fightIfAble({
+      kind: "trainer",
+      nodeId,
+      trainerIds: trainers.map((trainer) => trainer.id),
+      rematch,
     });
-    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: trainer.id, rematch });
   }
 
   private async fightIfAble(encounter: AdventureEncounter): Promise<void> {
@@ -443,12 +459,12 @@ export class AdventureDirector {
           },
         );
       }
-      const opponent = nextGymOpponent(save, node.id);
-      if (opponent !== null) {
+      const opponents = nextGymOpponents(save, node.id);
+      if (opponents.length > 0) {
         items.push({
           label: story("menu.gym"),
           quest: goal?.kind === "badge",
-          run: () => this.gym(opponent, node.id),
+          run: () => this.gym(opponents, node.id),
         });
       }
     }
@@ -506,16 +522,19 @@ export class AdventureDirector {
     if (hasWildPokemon(node.id)) {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
-    for (const trainer of pendingTrainers(save, node.id)) {
+    const labelOf = (key: StoryKey, trainers: readonly AdventureTrainer[]): string =>
+      story(key, { trainer: nameList(battleNames(trainers)) });
+    for (const trainers of trainerGroups(save, pendingTrainers(save, node.id))) {
       items.push({
-        label: story("menu.challenge", { trainer: trainer.name }),
-        run: () => void this.scene(() => this.challenge(trainer, node.id, "trainer.challenge")),
+        label: labelOf("menu.challenge", trainers),
+        run: () => void this.scene(() => this.challenge(trainers, node.id, "trainer.challenge")),
       });
     }
-    for (const trainer of rematchTrainers(save, node.id)) {
+    for (const trainers of trainerGroups(save, rematchTrainers(save, node.id))) {
       items.push({
-        label: story("menu.rematch", { trainer: trainer.name }),
-        run: () => void this.scene(() => this.challenge(trainer, node.id, "trainer.rematch", true)),
+        label: labelOf("menu.rematch", trainers),
+        run: () =>
+          void this.scene(() => this.challenge(trainers, node.id, "trainer.rematch", true)),
       });
     }
     return items;
@@ -538,13 +557,13 @@ export class AdventureDirector {
     });
   }
 
-  private gym(opponent: AdventureTrainer, nodeId: string): void {
-    void this.scene(() => this.gymStep(opponent, nodeId));
+  private gym(opponents: readonly AdventureTrainer[], nodeId: string): void {
+    void this.scene(() => this.gymStep(opponents, nodeId));
   }
 
-  /** Le prochain adversaire de l'Arène ; `chained` : enchaîné sur une victoire, sans le rappel des élèves. */
+  /** Le prochain combat de l'Arène ; `chained` : enchaîné sur une victoire, sans le rappel des élèves. */
   private async gymStep(
-    opponent: AdventureTrainer,
+    opponents: readonly AdventureTrainer[],
     nodeId: string,
     chained = false,
   ): Promise<void> {
@@ -553,25 +572,25 @@ export class AdventureDirector {
       await this.host.dialogue.say(narrationLine(lock));
       return;
     }
-    if (opponent.kind === "gym-leader") {
+    const [leader] = opponents;
+    if (leader?.kind === "gym-leader") {
       await this.host.alert();
       await this.host.dialogue.say({
-        portrait: portraitOf(opponent),
-        name: opponent.name,
+        portrait: portraitOf(leader),
+        name: leader.name,
         text:
-          leaderLine(opponent.id, "intro") ??
-          story("trainer.challenge", { trainer: opponent.name }),
+          leaderLine(leader.id, "intro") ?? story("trainer.challenge", { trainer: leader.name }),
       });
-      await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+      await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [leader.id] });
       return;
     }
     if (!chained) {
       await this.host.dialogue.say(narrationLine("gym.trainer"));
     }
-    await this.challenge(opponent, nodeId, "trainer.challenge");
+    await this.challenge(opponents, nodeId, "trainer.challenge");
   }
 
-  /** Un lieu à étapes : le prochain dresseur de la file, ou la récompense si tous sont battus. */
+  /** Un lieu à étapes : le prochain combat de la file, ou la récompense si tous sont battus. */
   private site(site: StorySite, nodeId: string): void {
     void this.scene(() => this.siteStep(site, nodeId));
   }
@@ -583,9 +602,14 @@ export class AdventureDirector {
       await this.host.dialogue.say(narrationLine(lock));
       return;
     }
-    const opponent = nextSiteOpponent(save, site.id);
-    if (opponent === null) {
+    const opponents = nextSiteOpponents(save, site.id);
+    const [opponent] = opponents;
+    if (opponent === undefined) {
       await giveSiteReward(this.host.dialogue, site);
+      return;
+    }
+    if (opponent.kind === "route" || opponent.kind === "rocket") {
+      await this.challenge(opponents, nodeId, "trainer.challenge");
       return;
     }
     await this.host.alert();
@@ -601,7 +625,7 @@ export class AdventureDirector {
       name: opponent.kind === "rival" || opponent.kind === "champion" ? "Blue" : opponent.name,
       text: intro,
     });
-    await this.fightIfAble({ kind: "trainer", nodeId, trainerId: opponent.id });
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
   }
 
   private bill(): void {

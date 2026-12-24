@@ -59,6 +59,8 @@ export interface TailwindView {
 /** One portrait slot in the turn timeline (active first, then upcoming order). */
 export interface TimelineEntryView {
   definitionId: string;
+  /** Portrait propre à l'unité (dresseur de l'Aventure) ; absent, celui de `definitionId`. */
+  portraitId?: string;
   /** 1-based team index → `--team-N` color token. */
   team: number;
   isActive: boolean;
@@ -356,11 +358,16 @@ export const BattleOutcomeKind = {
 
 export type BattleOutcomeKind = (typeof BattleOutcomeKind)[keyof typeof BattleOutcomeKind];
 
-/** Un camp au récapitulatif de l'Aventure : son dresseur sur la grille, s'il en a un, et ses Pokémon. */
+export interface BattleOutcomeTrainer {
+  readonly portraitId: string;
+  readonly name: string;
+}
+
+/** Un camp au récapitulatif de l'Aventure : ses dresseurs sur la grille et ses Pokémon. */
 export interface BattleOutcomeSide {
   readonly playerId: string;
-  /** Absent contre des sauvages. */
-  readonly trainer?: { readonly definitionId: string; readonly name: string };
+  /** Vide chez des sauvages ; plusieurs dans un combat groupé (plan 313). */
+  readonly trainers: readonly BattleOutcomeTrainer[];
   readonly members: readonly BattleOutcomeMember[];
 }
 

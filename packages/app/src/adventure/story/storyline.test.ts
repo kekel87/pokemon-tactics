@@ -16,9 +16,9 @@ import {
   legendFlag,
   lockBetween,
   lockedNodes,
-  nextGymOpponent,
+  nextGymOpponents,
   nextQuestNode,
-  nextSiteOpponent,
+  nextSiteOpponents,
   pendingTrainers,
   questAt,
   rematchLevel,
@@ -105,9 +105,9 @@ describe("storyline", () => {
     const rivals = lineup.filter((trainer) => trainer.kind === "rival");
     expect(rivals).toHaveLength(1);
     expect(rivals[0]?.team.some((member) => member.species === "charmeleon")).toBe(true);
-    expect(nextSiteOpponent(save, "ss-anne")?.id).toBe(lineup[0]?.id);
+    expect(nextSiteOpponents(save, "ss-anne")).toEqual([lineup[0]]);
     save.defeatedTrainers.push(...lineup.map((trainer) => trainer.id));
-    expect(nextSiteOpponent(save, "ss-anne")).toBeNull();
+    expect(nextSiteOpponents(save, "ss-anne")).toEqual([]);
   });
 
   it.each(STARTERS)("puts exactly one rival in each building for %s", (starter) => {
@@ -195,17 +195,17 @@ describe("storyline", () => {
   it("an undefeated route trainer stops Red", () => {
     const save = saveWith([Flag.IntroDone, Flag.ParcelReceived, Flag.ParcelDelivered]);
     const event = arrivalEvent(save, "route-3-1", "route-3-2");
-    expect(event?.kind).toBe("trainer");
+    expect(event?.kind).toBe("trainers");
   });
 
   it("the gym lines up its pupils before the leader", () => {
     const save = saveWith();
-    const first = nextGymOpponent(save, "pewter-city");
+    const [first] = nextGymOpponents(save, "pewter-city");
     expect(first?.kind).toBe("route");
     save.defeatedTrainers.push(first?.id ?? "");
-    expect(nextGymOpponent(save, "pewter-city")?.id).toBe("leader-brock");
+    expect(nextGymOpponents(save, "pewter-city").map(({ id }) => id)).toEqual(["leader-brock"]);
     save.defeatedTrainers.push("leader-brock");
-    expect(nextGymOpponent(save, "pewter-city")).toBeNull();
+    expect(nextGymOpponents(save, "pewter-city")).toEqual([]);
   });
 
   it("wild foes come from the route table, one for a lone Pokémon", () => {

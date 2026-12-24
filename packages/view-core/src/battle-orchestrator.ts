@@ -151,6 +151,7 @@ export type {
   BattleOutcomeRewards,
   BattleOutcomeSide,
   BattleOutcomeSummary,
+  BattleOutcomeTrainer,
   BoardAuraIndicator,
   BoardDamageEstimate,
   BoardFieldTerrain,

@@ -4,6 +4,7 @@ import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
 import type { StoryKey } from "./story-text";
+import { trainerGroups } from "./trainer-groups";
 
 /**
  * La trame de Kanto (plans 255 et 259), de Bourg Palette à la Ligue puis Mewtwo : drapeaux, objets
@@ -164,17 +165,22 @@ export function gymLock(save: AdventureSave, townId: string): StoryKey | null {
   }
 }
 
-/** Le prochain adversaire de l'Arène ; `null` si le champion est battu ou s'il n'y a pas d'Arène. */
-export function nextGymOpponent(save: AdventureSave, townId: string): AdventureTrainer | null {
+/** Le prochain combat de l'Arène ; vide si le champion est battu ou s'il n'y a pas d'Arène. */
+export function nextGymOpponents(save: AdventureSave, townId: string): AdventureTrainer[] {
   const lineup = gymLineup(townId);
   const leader = lineup.at(-1);
   if (leader === undefined || defeated(save, leader.id)) {
-    return null;
+    return [];
   }
-  return lineup.find((trainer) => !defeated(save, trainer.id)) ?? null;
+  return nextFight(save, lineup);
 }
 
-/** Dresseurs de route ou de la Team Rocket postés sur ce nœud et pas encore battus. */
+/** Le premier combat qui reste dans cette file de dresseurs ; vide s'ils sont tous battus. */
+function nextFight(save: AdventureSave, lineup: readonly AdventureTrainer[]): AdventureTrainer[] {
+  const standing = lineup.filter((trainer) => !defeated(save, trainer.id));
+  return trainerGroups(save, standing)[0] ?? [];
+}
+
 /** Revanches (plan 259) : après la Ligue, un dresseur de route battu revient plus fort. */
 const REMATCH_LEVEL_GAIN = 25;
 const REMATCH_MIN_LEVEL = 40;
@@ -197,6 +203,7 @@ export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureT
   );
 }
 
+/** Dresseurs de route ou de la Team Rocket postés sur ce nœud et pas encore battus. */
 export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
   // Les élèves d'une Arène se défient par l'action « Arène », pas en arrivant en ville.
   if (gymLineup(nodeId).length > 0) {
@@ -294,9 +301,9 @@ export function siteCleared(save: AdventureSave, site: StorySite): boolean {
   return keyItem === undefined ? hasFlag(save, flag ?? site.id) : hasKeyItem(save, keyItem);
 }
 
-/** Le prochain dresseur du lieu ; `null` si tous sont battus. */
-export function nextSiteOpponent(save: AdventureSave, siteId: string): AdventureTrainer | null {
-  return siteLineup(save, siteId).find((trainer) => !defeated(save, trainer.id)) ?? null;
+/** Le prochain combat du lieu ; vide si tous ses dresseurs sont battus. */
+export function nextSiteOpponents(save: AdventureSave, siteId: string): AdventureTrainer[] {
+  return nextFight(save, siteLineup(save, siteId));
 }
 
 /** Le lieu à étapes dont ce dresseur fait partie. */
@@ -683,9 +690,9 @@ export function departureEvent(save: AdventureSave, from: string, to: string): S
     if (rival !== null) {
       return rival;
     }
-    const trainer = pendingTrainers(save, from)[0];
-    if (trainer !== undefined) {
-      return { kind: "trainer", trainer };
+    const trainers = nextFight(save, pendingTrainers(save, from));
+    if (trainers.length > 0) {
+      return { kind: "trainers", trainers };
     }
   }
   const lock = lockBetween(save, from, to);
@@ -698,7 +705,7 @@ export type StoryEvent =
   | { kind: "parcel" }
   | { kind: "deliver" }
   | { kind: "rival"; trainer: AdventureTrainer; text: StoryKey }
-  | { kind: "trainer"; trainer: AdventureTrainer }
+  | { kind: "trainers"; trainers: readonly AdventureTrainer[] }
   | { kind: "wild"; foes: WildFoe[] };
 
 /**
@@ -714,9 +721,9 @@ export function arrivalEvent(
   if (rival !== null) {
     return rival;
   }
-  const trainer = pendingTrainers(save, nodeId)[0];
-  if (trainer !== undefined) {
-    return { kind: "trainer", trainer };
+  const trainers = nextFight(save, pendingTrainers(save, nodeId));
+  if (trainers.length > 0) {
+    return { kind: "trainers", trainers };
   }
   return next === null ? null : departureEvent(save, nodeId, next);
 }

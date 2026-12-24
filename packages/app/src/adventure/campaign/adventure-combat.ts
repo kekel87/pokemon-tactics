@@ -20,6 +20,7 @@ import {
   WorldMapNodeKind,
 } from "@pokemon-tactic/core";
 import {
+  type AdventureTrainer,
   adventureSpecies,
   itemEvolutionOf,
   KANTO_TRAINERS,
@@ -27,6 +28,7 @@ import {
   loadData,
   TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
+  TRAINER_PORTRAIT_PREFIX,
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
 import type { CombatSetup } from "../../app/screens";
@@ -39,6 +41,7 @@ import {
   rematchLevel,
   rivalFacedFlag,
 } from "../story/storyline";
+import { battleNames } from "../story/trainer-groups";
 import { recordWildSighting } from "../story/wild-sightings";
 import {
   type AdventureSave,
@@ -53,6 +56,7 @@ import {
   startingMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
+import { deployedTeam } from "./deployment";
 
 export interface WildFoe {
   species: string;
@@ -65,8 +69,11 @@ export type AdventureEncounter =
    * `sighted` : le groupe visible sur l'étape (plan 310), pas un sauvage cherché.
    */
   | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string; sighted?: boolean }
-  /** `rematch` : la revanche d'après la Ligue, l'équipe du dresseur relevée de niveau. */
-  | { kind: "trainer"; nodeId: string; trainerId: string; rematch?: boolean };
+  /**
+   * Un dresseur, ou plusieurs du même lieu alliés dans un seul camp (plan 313).
+   * `rematch` : la revanche d'après la Ligue, leurs équipes relevées de niveau.
+   */
+  | { kind: "trainer"; nodeId: string; trainerIds: readonly string[]; rematch?: boolean };
 
 /** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
 export interface AdventureCombatContext {
@@ -82,8 +89,8 @@ export interface AdventureCombatContext {
   /** Id d'instance → `uid` du Pokémon du joueur. */
   playerUids: Record<string, string>;
   /**
-   * Définition d'un dresseur engagé (`trainer-<sprite>`) → son portrait. Le sprite ne suffit pas : Koga
-   * emprunte celui du gamin, le sbire Rocket partage le sien avec Giovanni.
+   * Id d'instance d'un dresseur engagé → son portrait. Le sprite ne suffit pas : Koga emprunte celui du
+   * gamin, et deux alliés d'un combat groupé peuvent partager le même.
    */
   trainerPortraits: Record<string, string>;
   /** Premier combat contre le rival : attaques réduites, IA qui frappe, bulles d'aide. */
@@ -113,8 +120,6 @@ export interface AdventureBattleOutcome {
   bag: Partial<Record<AdventureItemId, number>>;
 }
 
-/** Au plus 6 unités par camp sur les cartes en 1 contre 1 : 5 Pokémon et le dresseur. */
-const MAX_DEPLOYED = 5;
 const PLAYER_SPRITE = "red";
 /** Sprites de dresseurs empaquetés dans `sprites.bin` ; un absent retombe sur `gamin`. */
 const PACKED_TRAINER_SPRITES: ReadonlySet<string> = new Set([
@@ -138,7 +143,9 @@ function spriteId(sprite: string): string {
   return `${TRAINER_DEFINITION_PREFIX}${PACKED_TRAINER_SPRITES.has(sprite) ? sprite : "gamin"}`;
 }
 
-export function trainerById(trainerId: string) {
+const portraitId = (portrait: string): string => `${TRAINER_PORTRAIT_PREFIX}${portrait}`;
+
+function trainerById(trainerId: string): AdventureTrainer {
   const trainer = KANTO_TRAINERS.find((entry) => entry.id === trainerId);
   if (trainer === undefined) {
     throw new Error(`Unknown trainer: ${trainerId}`);
@@ -157,14 +164,13 @@ function combatMapFor(node: WorldMapNode): string {
   return "simple-arena";
 }
 
-/** Pokémon du joueur alignés : les premiers debout, au plus adversaires + 1 (+ 2 contre des sauvages). */
-function deployedTeam(save: AdventureSave, foeCount: number, wild: boolean): OwnedPokemon[] {
-  const limit = Math.min(MAX_DEPLOYED, Math.max(2, foeCount + (wild ? 2 : 1)));
-  return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
+/** Les dresseurs d'une rencontre, dans l'ordre où ils se présentent ; vide contre des sauvages. */
+export function encounterTrainers(encounter: AdventureEncounter): AdventureTrainer[] {
+  return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
 }
 
 /** Le combat du labo : le premier de l'Aventure, qui sert de tutoriel. */
-export function isTutorialTrainer(trainer: ReturnType<typeof trainerById> | null): boolean {
+export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolean {
   return trainer?.kind === "rival" && trainer.nodeId === "pallet-town";
 }
 
@@ -188,15 +194,15 @@ function tutorialMoves(moveIds: readonly string[]): string[] {
 }
 
 /** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
-function combatMusicFor(trainer: ReturnType<typeof trainerById> | null, wild: boolean): string {
-  if (wild) {
+function combatMusicFor(trainer: AdventureTrainer | undefined): string {
+  if (trainer === undefined) {
     return "bw-wild";
   }
-  if (trainer?.kind === "gym-leader" || trainer?.kind === "elite-four") {
+  if (trainer.kind === "gym-leader" || trainer.kind === "elite-four") {
     return "bw2-kanto-gym-leader";
   }
   // Le Maître de la Ligue, c'est Blue : il garde son thème.
-  if (trainer?.kind === "rival" || trainer?.kind === "champion") {
+  if (trainer.kind === "rival" || trainer.kind === "champion") {
     return "bw2-rival";
   }
   return "hgss-kanto-trainer";
@@ -209,16 +215,20 @@ export function buildAdventureCombat(
   random: () => number = Math.random,
 ): { mapUrl: string; setup: CombatSetup } {
   const wild = encounter.kind === "wild";
-  const trainer = encounter.kind === "trainer" ? trainerById(encounter.trainerId) : null;
+  const trainers = encounterTrainers(encounter);
+  // Champions, rival, Conseil et Maître se battent seuls : le premier dresseur donne le ton du combat.
+  const [lead] = trainers;
   const foes: WildFoe[] =
     encounter.kind === "wild"
       ? encounter.foes
-      : (trainer?.team ?? []).map((member) => ({
-          species: member.species,
-          level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
-        }));
+      : trainers.flatMap((trainer) =>
+          trainer.team.map((member) => ({
+            species: member.species,
+            level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
+          })),
+        );
   const deployed = deployedTeam(save, foes.length, wild);
-  const tutorial = isTutorialTrainer(trainer);
+  const tutorial = isTutorialTrainer(lead);
   const movesFor = (moveIds: readonly string[]): string[] =>
     tutorial ? tutorialMoves(moveIds) : [...moveIds];
 
@@ -226,10 +236,12 @@ export function buildAdventureCombat(
     ...deployed.map((pokemon) => pokemon.species),
     spriteId(PLAYER_SPRITE),
   ];
-  const foeDefinitions = foes.map((foe) => foe.species);
-  if (trainer !== null) {
-    foeDefinitions.push(spriteId(trainerCharacterFor(trainer.classId, trainer.id).sprite));
-  }
+  const characterOf = (trainer: AdventureTrainer) =>
+    trainerCharacterFor(trainer.classId, trainer.id);
+  const foeDefinitions = [
+    ...foes.map((foe) => foe.species),
+    ...trainers.map((trainer) => spriteId(characterOf(trainer).sprite)),
+  ];
   const playerIds = combatInstanceIds(0, playerDefinitions);
   const foeIds = combatInstanceIds(1, foeDefinitions);
 
@@ -270,7 +282,7 @@ export function buildAdventureCombat(
   if (playerTrainerId !== undefined) {
     context.trainerIds.push(playerTrainerId);
     context.trainerNames[playerTrainerId] = save.playerName;
-    context.trainerPortraits[spriteId(PLAYER_SPRITE)] = TRAINER_CHARACTERS.player.portrait;
+    context.trainerPortraits[playerTrainerId] = portraitId(TRAINER_CHARACTERS.player.portrait);
     context.levels[playerTrainerId] = highestPlayerLevel;
   }
 
@@ -287,18 +299,21 @@ export function buildAdventureCombat(
       context.catchRates[id] = species.catchRate;
     }
   });
-  if (trainer !== null) {
-    const foeTrainerId = foeIds.at(-1);
-    if (foeTrainerId !== undefined) {
-      context.trainerIds.push(foeTrainerId);
-      context.trainerNames[foeTrainerId] = trainer.name;
-      const character = trainerCharacterFor(trainer.classId, trainer.id);
-      context.trainerPortraits[spriteId(character.sprite)] = character.portrait;
-      context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
+  const names = battleNames(trainers);
+  trainers.forEach((trainer, index) => {
+    const id = foeIds[foes.length + index];
+    if (id === undefined) {
+      return;
     }
+    context.trainerIds.push(id);
+    context.trainerNames[id] = names[index] ?? trainer.name;
+    context.trainerPortraits[id] = portraitId(characterOf(trainer).portrait);
+    context.levels[id] = Math.max(1, ...foes.map((foe) => foe.level));
+  });
+  if (lead !== undefined) {
     // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
     // labo, rien ailleurs.
-    const armed = MAJOR_TRAINER_KINDS.has(trainer.kind) || (trainer.kind === "rival" && !tutorial);
+    const armed = MAJOR_TRAINER_KINDS.has(lead.kind) || (lead.kind === "rival" && !tutorial);
     if (armed) {
       context.battle.bags[PlayerId.Player2] = { potion: 2 };
     }
@@ -324,7 +339,7 @@ export function buildAdventureCombat(
       formatKey: "2v6",
       autoPlacement: false,
       damagePreview: true,
-      musicId: combatMusicFor(trainer, wild),
+      musicId: combatMusicFor(lead),
       adventure: context,
     },
   };
@@ -337,9 +352,9 @@ const MAJOR_TRAINER_KINDS: ReadonlySet<string> = new Set(["gym-leader", "elite-f
  * Conseil ou le Maître.
  */
 export function victoryMusicOf(context: AdventureCombatContext): string {
-  const encounter = context.encounter;
-  const major =
-    encounter.kind === "trainer" && MAJOR_TRAINER_KINDS.has(trainerById(encounter.trainerId).kind);
+  const major = encounterTrainers(context.encounter).some((trainer) =>
+    MAJOR_TRAINER_KINDS.has(trainer.kind),
+  );
   return major ? "bw-victory-gym" : "bw-victory-trainer";
 }
 
@@ -457,17 +472,46 @@ export function beginEncounter(encounter: AdventureEncounter): void {
   }
 }
 
+/** Chaque dresseur battu paie sa récompense et compte pour battu ; le bilan montre la somme. */
+function collectVictory(
+  save: AdventureSave,
+  trainers: readonly AdventureTrainer[],
+  rematch: boolean,
+  lines: OutcomeLine[],
+): void {
+  let money = 0;
+  for (const trainer of trainers) {
+    const firstWin = !save.defeatedTrainers.includes(trainer.id);
+    if (firstWin) {
+      save.defeatedTrainers.push(trainer.id);
+    }
+    if (firstWin || rematch) {
+      money += trainer.reward;
+    }
+    // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
+    const badge = BADGE_OF_LEADER[trainer.id];
+    if (badge !== undefined && !save.badges.includes(badge)) {
+      save.badges.push(badge);
+    }
+  }
+  if (money > 0) {
+    save.money += money;
+    lines.push({ kind: "money", amount: money });
+  }
+}
+
 /** Applique le résultat d'un combat à la sauvegarde ; rend le bilan à afficher. */
 export function applyAdventureOutcome(
   save: AdventureSave,
   outcome: AdventureBattleOutcome,
 ): OutcomeLine[] {
   const lines: OutcomeLine[] = [];
+  const trainers = encounterTrainers(outcome.encounter);
   registerSeen(
     save,
     outcome.encounter.kind === "wild"
       ? outcome.encounter.foes.map((foe) => foe.species)
-      : trainerById(outcome.encounter.trainerId).team.map((member) => member.species),
+      : trainers.flatMap((trainer) => trainer.team.map((member) => member.species)),
   );
   recordWildSighting(save, outcome);
   for (const pokemon of save.team) {
@@ -507,39 +551,19 @@ export function applyAdventureOutcome(
   if (outcome.fled) {
     return lines;
   }
-  if (
-    outcome.encounter.kind === "trainer" &&
-    isTutorialTrainer(trainerById(outcome.encounter.trainerId))
-  ) {
+  if (trainers.some(isTutorialTrainer)) {
     setFlag(save, Flag.IntroDone);
     healTeam(save);
   }
+  const rival = trainers.find((trainer) => trainer.kind === "rival");
   if (outcome.won) {
     if (outcome.encounter.kind === "trainer") {
-      const trainer = trainerById(outcome.encounter.trainerId);
-      const firstWin = !save.defeatedTrainers.includes(trainer.id);
-      if (firstWin) {
-        save.defeatedTrainers.push(trainer.id);
-      }
-      if (firstWin || outcome.encounter.rematch === true) {
-        save.money += trainer.reward;
-        lines.push({ kind: "money", amount: trainer.reward });
-      }
-      // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
-      const badge = BADGE_OF_LEADER[trainer.id];
-      if (badge !== undefined && !save.badges.includes(badge)) {
-        save.badges.push(badge);
-      }
+      collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
     }
-  } else if (
-    outcome.encounter.kind === "trainer" &&
-    trainerById(outcome.encounter.trainerId).kind === "rival" &&
-    (!outcome.quit || outcome.encounter.nodeId === "pallet-town")
-  ) {
+  } else if (rival !== undefined && (!outcome.quit || outcome.encounter.nodeId === "pallet-town")) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
-    const rivalId = outcome.encounter.trainerId;
-    if (!save.defeatedTrainers.includes(rivalId)) {
-      save.defeatedTrainers.push(rivalId);
+    if (!save.defeatedTrainers.includes(rival.id)) {
+      save.defeatedTrainers.push(rival.id);
     }
     healTeam(save);
     lines.push({ kind: "defeat", lost: 0 });

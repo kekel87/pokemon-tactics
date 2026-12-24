@@ -210,6 +210,8 @@ export interface AdventureBattleSetup {
   trainerIds: readonly string[];
   /** Nom affiché de chaque dresseur, par emplacement. */
   trainerNames: Record<string, string>;
+  /** Portrait de chaque dresseur, par id d'instance. */
+  trainerPortraits: Record<string, string>;
   /** Taux de capture des sauvages. */
   catchRates: Record<string, number>;
 }
@@ -345,6 +347,10 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
         const name = adventure.trainerNames[instance.id];
         if (name !== undefined) {
           instance.displayName = name;
+        }
+        const portraitId = adventure.trainerPortraits[instance.id];
+        if (portraitId !== undefined) {
+          instance.portraitId = portraitId;
         }
         instance.moveIds = [];
         instance.abilityId = undefined;

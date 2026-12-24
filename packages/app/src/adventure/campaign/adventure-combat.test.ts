@@ -1,6 +1,8 @@
 import { Category, WorldMapGraph } from "@pokemon-tactic/core";
 import { loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { adventureOutcome } from "../../testing/adventure-outcome";
+import { gymLineup } from "../story/storyline";
 import {
   type AdventureCombatContext,
   applyAdventureOutcome,
@@ -9,6 +11,7 @@ import {
   victoryMusicOf,
 } from "./adventure-combat";
 import { createOwnedPokemon, maxHpOf, newAdventureSave, syncPokedex } from "./adventure-save";
+import { buildTestSave } from "./test-saves";
 
 const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
 const shape = (moveIds: readonly string[]) =>
@@ -26,7 +29,7 @@ describe("buildAdventureCombat, lab fight against the rival", () => {
 
     const { setup } = buildAdventureCombat(
       save,
-      { kind: "trainer", nodeId: "pallet-town", trainerId: "rival-oaks-lab-vs-bulbasaur" },
+      { kind: "trainer", nodeId: "pallet-town", trainerIds: ["rival-oaks-lab-vs-bulbasaur"] },
       pallet,
       () => 0,
     );
@@ -51,15 +54,69 @@ describe("buildAdventureCombat, portraits of the trainers", () => {
 
     const { setup } = buildAdventureCombat(
       save,
-      { kind: "trainer", nodeId: "fuchsia-city", trainerId: "leader-koga" },
+      { kind: "trainer", nodeId: "fuchsia-city", trainerIds: ["leader-koga"] },
       fuchsia,
       () => 0,
     );
 
     expect(setup.adventure?.trainerPortraits).toEqual({
-      "trainer-red": "red",
-      "trainer-gamin": "koga",
+      "p1-trainer-red": "portrait:red",
+      "p2-trainer-gamin": "portrait:koga",
     });
+  });
+});
+
+describe("a battle against several trainers (plan 313)", () => {
+  const pair = gymLineup("celadon-city").slice(0, 2);
+  const encounter = {
+    kind: "trainer",
+    nodeId: "celadon-city",
+    trainerIds: pair.map((trainer) => trainer.id),
+  } as const;
+
+  it("lines up every team and trainer on one side, each with their own portrait", async () => {
+    const celadon = new WorldMapGraph(await loadKantoWorldMap()).node("celadon-city");
+    const { setup } = buildAdventureCombat(buildTestSave("celadopole"), encounter, celadon);
+    const [player, foes] = setup.teams;
+    const context = setup.adventure;
+    const foeTrainers = (context?.trainerIds ?? []).filter((id) => id.startsWith("p2-"));
+
+    expect(setup.teams).toHaveLength(2);
+    expect(player?.pokemonDefinitionIds).toHaveLength(6);
+    expect(foes?.pokemonDefinitionIds).toEqual([
+      ...pair.flatMap((trainer) => trainer.team.map((member) => member.species)),
+      "trainer-fillette",
+      "trainer-fillette",
+    ]);
+    expect(foeTrainers.map((id) => context?.trainerNames[id])).toEqual(
+      pair.map((trainer) => trainer.name),
+    );
+    expect(foeTrainers.map((id) => context?.trainerPortraits[id])).toEqual([
+      "portrait:lass",
+      "portrait:picnicker",
+    ]);
+  });
+
+  it("pays every reward and marks every trainer beaten, once", () => {
+    const save = buildTestSave("celadopole");
+    const money = save.money;
+    const reward = pair.reduce((total, trainer) => total + trainer.reward, 0);
+    const outcome = adventureOutcome(encounter, {}, save);
+
+    expect(applyAdventureOutcome(save, outcome)).toEqual([{ kind: "money", amount: reward }]);
+    expect(save.defeatedTrainers).toEqual(expect.arrayContaining([...encounter.trainerIds]));
+    expect(applyAdventureOutcome(save, outcome)).toEqual([]);
+    expect(save.money).toBe(money + reward);
+  });
+
+  it.each([false, true])("beats nobody when the player loses (quit: %s)", (quit) => {
+    const save = buildTestSave("celadopole");
+    const { money, defeatedTrainers } = structuredClone(save);
+
+    applyAdventureOutcome(save, adventureOutcome(encounter, { won: false, quit }, save));
+
+    expect(save.money).toBe(money - Math.floor(money / 2));
+    expect(save.defeatedTrainers).toEqual(defeatedTrainers);
   });
 });
 
@@ -86,7 +143,7 @@ describe("the Adventure's music", () => {
     const setup = await combatAt("pewter-city", {
       kind: "trainer",
       nodeId: "pewter-city",
-      trainerId: "leader-brock",
+      trainerIds: ["leader-brock"],
     });
 
     expect(setup.musicId).toBe("bw2-kanto-gym-leader");
