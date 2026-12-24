@@ -24,6 +24,7 @@ function modifyContext(category: Category, isAttacker: boolean): DamageModifyCon
     effectiveness: 1,
     isCrit: false,
     weather: Weather.None,
+    feltWeather: Weather.None,
     targetAlreadyActed: false,
   };
 }

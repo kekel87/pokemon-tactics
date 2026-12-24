@@ -442,6 +442,56 @@ describe("Tout ou Rien", () => {
   });
 });
 
+describe("a target behind its Clone", () => {
+  const TAKEN = "combatPreview.cloneTakesIt";
+  const worn = { currentHp: 100, maxHp: 100, substituteHp: 5 };
+  const view = (moveId: string, foe: Partial<PokemonInstance>, context = testContext) =>
+    build(scenario({ ...worn, ...foe }), ["defender"], 0, moveId, context);
+
+  it.each([
+    ["in the open", testContext],
+    ["under fog", foggedContext],
+  ])("shows the blow, and HP that do not move, %s", (_name, context) => {
+    const shown = view(TACKLE, { currentHp: 1 }, context);
+    expect(shown?.attack.damageValue).toMatch(/^\d+–\d+$/);
+    expect(shown?.attack.outcome).toBe("survives");
+    expect(shown?.target?.preview).toMatchObject({
+      damage: null,
+      remainingLabel: "",
+      verdictLabel: TAKEN,
+    });
+  });
+
+  it("announces no K.O. from Guillotine", () => {
+    const shown = view(GUILLOTINE, {});
+    expect(shown?.attack).toMatchObject({ damageValue: "—", outcome: "survives" });
+    expect(shown?.target?.preview).toMatchObject({ remainingLabel: "", verdictLabel: TAKEN });
+  });
+
+  it("says nothing of the Clone when the move ignores it, or does nothing", () => {
+    expect(view("hyper-voice", {})?.target?.preview).toMatchObject({ verdictLabel: "" });
+    expect(view("hyper-voice", {})?.target?.preview?.damage).not.toBeNull();
+    const ghost = { typeOverride: [PokemonType.Ghost] };
+    expect(view(TACKLE, ghost)?.target?.preview?.verdictLabel).toBe("combatPreview.noEffect");
+  });
+
+  it("does not tell under fog how worn the Clone is", () => {
+    const shown = (substituteHp: number, context = testContext) =>
+      view("double-kick", { substituteHp }, context)?.target?.preview;
+    expect(shown(1)?.damage?.min).toBeGreaterThan(0);
+    expect(shown(1)).not.toEqual(shown(25));
+    expect(shown(1, foggedContext)).toEqual(shown(25, foggedContext));
+    expect(shown(1, foggedContext)?.damage?.max).toBeGreaterThanOrEqual(shown(1)?.damage?.max ?? 0);
+  });
+
+  it("does not tell under fog of a Fantômasque behind the Clone", () => {
+    const shown = (foe: Partial<PokemonInstance>) =>
+      view("double-kick", foe, foggedContext)?.target?.preview;
+    expect(shown({ abilityId: "disguise" })).toEqual(shown({}));
+    expect(shown({ abilityId: "disguise", revealedAbility: true })).not.toEqual(shown({}));
+  });
+});
+
 describe("what a move does beyond its damage", () => {
   it("tells the HP a fallen ally comes back with", () => {
     const scene = scenario({}, true);

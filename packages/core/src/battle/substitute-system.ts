@@ -1,3 +1,4 @@
+import type { DamageBounds, DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveAbilityId } from "./effective-ability";
@@ -33,6 +34,13 @@ export function applySubstituteAbsorption(
     target.substituteHp = undefined;
   }
   return { absorbed, broken };
+}
+
+/** What the estimate takes from the HP of the target itself, its Clone apart. */
+export function ownLossOf(
+  estimate: DamageBounds & Pick<DamageEstimate, "pastClone">,
+): DamageBounds {
+  return estimate.pastClone ?? estimate;
 }
 
 /**

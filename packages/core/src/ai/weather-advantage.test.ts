@@ -63,6 +63,20 @@ describe("weatherAdvantage", () => {
     expect(advantage(caster, { moveIds: ["tackle"] }, { standing: Weather.Rain })).toBe(0);
   });
 
+  it.each([
+    ["solar-power", 0.5],
+    ["dry-skin", -0.5],
+    ["harvest", 0.5],
+  ])("counts what the sun is worth to %s, a Parapluie Solide in hand", (abilityId, bare) => {
+    const holder = { moveIds: ["tackle"], abilityId };
+    const foe = { moveIds: ["tackle"] };
+    const heldItemId = HeldItemId.UtilityUmbrella;
+    expect(advantage(holder, foe)).toBeCloseTo(bare);
+    expect(advantage({ ...holder, heldItemId }, foe)).toBeCloseTo(
+      abilityId === "harvest" ? bare : 0,
+    );
+  });
+
   it("spares a holder of Lunettes Filtre the cost of a sandstorm", () => {
     const tackle = { moveIds: ["tackle"] };
     const goggles = { ...tackle, heldItemId: HeldItemId.SafetyGoggles };

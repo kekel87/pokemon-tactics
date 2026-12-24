@@ -1,7 +1,6 @@
-import { HeldItemId } from "../enums/held-item-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
-import { Weather } from "../enums/weather";
+import type { Weather } from "../enums/weather";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
@@ -15,7 +14,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { paradoxSpeedMultiplier } from "./paradox-boost";
 import { getEffectiveStat, isMajorStatus } from "./stat-modifier";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
-import { effectiveWeather } from "./weather-system";
+import { effectiveWeather, weatherUnder } from "./weather-system";
 
 const SLOW_START_SPEED_MULTIPLIER = 0.5;
 
@@ -66,10 +65,8 @@ export function weatherSpeedMultiplier(
   weather: Weather,
 ): number {
   const boost = abilityRegistry?.getForPokemon(pokemon)?.weatherSpeedBoost;
-  const isSheltered =
-    (weather === Weather.Sun || weather === Weather.Rain) &&
-    activeHeldItemId(state, pokemon) === HeldItemId.UtilityUmbrella;
-  return boost?.weather === weather && !isSheltered ? boost.multiplier : 1;
+  const felt = weatherUnder(activeHeldItemId(state, pokemon), weather);
+  return boost?.weather === felt ? boost.multiplier : 1;
 }
 
 /**

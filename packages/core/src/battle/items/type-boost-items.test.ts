@@ -43,6 +43,7 @@ function modifyContext(moveType: PokemonType, isAttacker: boolean): DamageModify
     effectiveness: 1,
     isCrit: false,
     weather: Weather.None,
+    feltWeather: Weather.None,
     targetAlreadyActed: false,
   };
 }

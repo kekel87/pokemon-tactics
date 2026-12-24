@@ -231,6 +231,13 @@ describe("the AI about to faint from the recoil", () => {
     expect(play()).toBeLessThan(0);
   });
 
+  it("counts on a Clone no more than the HP it has left", () => {
+    const against = (substituteHp: number) => score("body-slam", { foe: { substituteHp } });
+
+    expect(against(1)).toBeLessThan(against(20));
+    expect(against(1)).toBeLessThan(score("body-slam", {}));
+  });
+
   it("sees no K.O. through a Clone", () => {
     const foe = { currentHp: 1, substituteHp: 100 };
 
