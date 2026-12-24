@@ -116,6 +116,14 @@
     & .ip-level { font-size: calc(22 * var(--ip-px)); }
   }
 
+  /* « Méga-Dracaufeu X » est deux fois plus long que l'espèce : même taille réduite que les formes. */
+  .ip-panel[data-mega="true"] {
+    & .ip-name { font-size: calc(23 * var(--ip-px)); }
+    & .ip-gender,
+    & .ip-level { font-size: calc(22 * var(--ip-px)); }
+    & .mega-sign { font-size: calc(26 * var(--ip-px)); align-self: center; }
+  }
+
   .ip-form {
     font-size: calc(16 * var(--ip-px));
     line-height: 1;

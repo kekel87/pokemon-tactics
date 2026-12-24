@@ -78,6 +78,10 @@ export const MoveEffectForm = {
   Shield: "shield",
   /** A status or a stat drop is blocked on this Pokémon: a small ring closes in. */
   Blocked: "blocked",
+  /** A Mega Evolution begins: light gathers on the Pokémon, which turns white. */
+  MegaGather: "mega-gather",
+  /** The Mega is there: a wave leaves its feet and sparkles rise. */
+  MegaBurst: "mega-burst",
 } as const;
 export type MoveEffectForm = (typeof MoveEffectForm)[keyof typeof MoveEffectForm];
 

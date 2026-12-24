@@ -7,6 +7,7 @@ import {
   getOffsets,
   getPortraitCell,
   getPortraitSheetUrl,
+  getResolvedAtlas,
   hasSprite,
   isBundleLoaded,
   loadSpriteBundle,
@@ -36,7 +37,11 @@ async function spriteFile(
 
 async function buildBundle() {
   const base = await spriteFile({ dummy: DUMMY_JSON });
-  const generation = await spriteFile({ pikachu: PIKACHU_JSON });
+  const generation = await spriteFile({
+    pikachu: PIKACHU_JSON,
+    charizard: DUMMY_JSON,
+    "charizard-mega-y": DUMMY_JSON,
+  });
   const manifest = {
     version: 4,
     portraitGrid: { cols: 32, cell: 40, hash: "aaaa1111" },
@@ -130,6 +135,23 @@ describe("sprite-bundle boot", () => {
     await loading;
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(getAtlasJson("dummy")).toEqual(DUMMY_JSON);
+  });
+
+  it("shows a Mega without a sprite as its species, until it has its own", async () => {
+    const { manifest } = await stubNetwork();
+    const species = { ...manifest.atlas.pikachu };
+    Object.assign(manifest.atlas, { charizard: species });
+    Object.assign(manifest.portraits, { charizard: 7 });
+    await loadSpriteBundle({ version: "v1", basePath: "assets/sprites" });
+    expect(hasSprite("charizard-mega-y")).toBe(true);
+    await loadSprites(["charizard-mega-y"]);
+
+    expect(getResolvedAtlas("charizard-mega-y").isStandIn).toBe(true);
+    expect(getResolvedAtlas("charizard").isStandIn).toBe(false);
+    expect(getPortraitCell("charizard-mega-y")).toEqual(getPortraitCell("charizard"));
+
+    Object.assign(manifest.atlas, { "charizard-mega-y": species });
+    expect(getResolvedAtlas("charizard-mega-y").isStandIn).toBe(false);
   });
 
   it("refuses a sprite whose generation is not loaded yet", async () => {

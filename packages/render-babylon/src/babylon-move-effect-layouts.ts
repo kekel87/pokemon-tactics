@@ -4,6 +4,12 @@ import { PokemonType, type Position, StatusType } from "@pokemon-tactic/core";
 import { MoveEffectForm, type MoveEffectSpec } from "@pokemon-tactic/render-ports";
 import { hexToColor3 } from "./babylon-color.js";
 import {
+  BABYLON_MEGA_GATHER_EVERY_MS,
+  BABYLON_MEGA_GATHER_ROUNDS,
+  BABYLON_MEGA_WAVE_EVERY_MS,
+  BABYLON_MEGA_WAVE_GROWTH,
+  BABYLON_MEGA_WAVE_RINGS,
+  BABYLON_MEGA_WAVE_SPARKLES,
   BABYLON_MOVE_EFFECT_BEAM_FRAME_MS,
   BABYLON_MOVE_EFFECT_BEAM_LINGER_MS,
   BABYLON_MOVE_EFFECT_BEAM_SCALE,
@@ -44,6 +50,8 @@ import {
 } from "./babylon-constants.js";
 import { type Particle, particle, stripLifeMs } from "./babylon-move-effect-particle.js";
 import {
+  MEGA_LIGHT_COLOR,
+  MEGA_WAVE_COLOR,
   MOVE_EFFECT_DRAIN_COLOR,
   MOVE_EFFECT_HEAL_COLOR,
   MOVE_EFFECT_SPARK_WHITE_MIX,
@@ -114,6 +122,8 @@ const STAT_UP_TINT = fixedTint(MOVE_EFFECT_STAT_UP_COLOR);
 const STAT_DOWN_TINT = fixedTint(MOVE_EFFECT_STAT_DOWN_COLOR);
 const DRAIN_TINT = fixedTint(MOVE_EFFECT_DRAIN_COLOR);
 const HEAL_TINT = fixedTint(MOVE_EFFECT_HEAL_COLOR);
+const MEGA_LIGHT_TINT = fixedTint(MEGA_LIGHT_COLOR);
+const MEGA_WAVE_TINT = fixedTint(MEGA_WAVE_COLOR);
 
 /** How a status shows (PMD Origins' own pictures, untinted), and whether its pictures drift up. */
 const STATUS_LOOKS: Partial<Record<StatusType, { strip: MoveEffectStripKey; rising: boolean }>> = {
@@ -227,10 +237,11 @@ export function layoutMoveEffect(
     tile: Position,
     startMs: number,
     color: Color4,
+    size = 1,
   ) => {
     const point = context.groundAt(tile);
     return particle(strip, point, point, startMs, stripLifeMs(strip), color, {
-      scale: scaled(strip),
+      scale: scaled(strip, size),
       squash: BABYLON_MOVE_EFFECT_GROUND_SQUASH,
     });
   };
@@ -595,6 +606,36 @@ export function layoutMoveEffect(
       return { particles: [burstAt("shield", origin, 0, UNTINTED)], impactMs: 0 };
     case MoveEffectForm.Blocked:
       return { particles: [groundRing("blocked-ring", origin, 0, UNTINTED)], impactMs: 0 };
+    case MoveEffectForm.MegaGather:
+      return {
+        particles: Array.from({ length: BABYLON_MEGA_GATHER_ROUNDS }, (_, round) =>
+          gatherOn(context, origin, MEGA_LIGHT_TINT, round * BABYLON_MEGA_GATHER_EVERY_MS),
+        ).flat(),
+        impactMs: 0,
+      };
+    case MoveEffectForm.MegaBurst:
+      return {
+        particles: [
+          ...Array.from({ length: BABYLON_MEGA_WAVE_RINGS }, (_, index) =>
+            groundRing(
+              "ring",
+              origin,
+              index * BABYLON_MEGA_WAVE_EVERY_MS,
+              index % 2 === 0 ? MEGA_WAVE_TINT : MEGA_LIGHT_TINT,
+              1 + index * BABYLON_MEGA_WAVE_GROWTH,
+            ),
+          ),
+          ...risers(
+            context,
+            "sparkle",
+            origin,
+            BABYLON_MEGA_WAVE_SPARKLES,
+            MEGA_LIGHT_TINT,
+            BABYLON_MOVE_EFFECT_STAT_LIFE_MS,
+          ),
+        ],
+        impactMs: 0,
+      };
     case MoveEffectForm.Impact:
       // One blow's spark, on the struck Pokémon (the origin); bigger when super effective.
       return {
@@ -625,7 +666,7 @@ function blastCenter(tiles: readonly Position[], fallback: Position): Position {
 }
 
 /** Power gathering onto a tile: particles converging from all around (PMD Origins' gather emitter). */
-function gatherOn(context: LayoutContext, tile: Position, tint: Color4): Particle[] {
+function gatherOn(context: LayoutContext, tile: Position, tint: Color4, startMs = 0): Particle[] {
   const center = context.worldAt(tile);
   return Array.from({ length: BABYLON_MOVE_EFFECT_GATHER_COUNT }, (_, index) => {
     const angle = (index / BABYLON_MOVE_EFFECT_GATHER_COUNT) * Math.PI * 2;
@@ -640,7 +681,7 @@ function gatherOn(context: LayoutContext, tile: Position, tint: Color4): Particl
       "orb",
       from,
       center,
-      index * BABYLON_MOVE_EFFECT_GATHER_EVERY_MS,
+      startMs + index * BABYLON_MOVE_EFFECT_GATHER_EVERY_MS,
       BABYLON_MOVE_EFFECT_GATHER_TRAVEL_MS,
       tint,
       {

@@ -113,6 +113,12 @@ const EFFECT_SOUNDS: Readonly<Record<string, string>> = {
   "stat-down": "stat_down.wav",
 };
 
+/** Effect key → the move whose sounds it borrows: a Mega Evolution has none in our sources. */
+const EFFECT_SOUND_BORROWS: Readonly<Record<string, string>> = {
+  "mega-gather": "focus-energy",
+  "mega-burst": "dazzling-gleam",
+};
+
 /**
  * Moves PokeRogue animates without any sound (or does not animate at all), given the sounds of a
  * kindred move — our choice, not PokeRogue's. Repos is not here: the heal and the sleep it brings
@@ -367,6 +373,13 @@ async function main(): Promise<void> {
     sources.set(`effect:${effect}`, raw);
     effectEvents[effect] = [[0, `effect:${effect}`, 1, 1]];
   });
+  for (const [effect, donorId] of Object.entries(EFFECT_SOUND_BORROWS)) {
+    const donorEvents = moveEvents[donorId];
+    if (donorEvents === undefined) {
+      throw new Error(`Sound borrow ${effect} ← ${donorId}: the donor has no sound`);
+    }
+    effectEvents[effect] = donorEvents;
+  }
   const soundIds = [
     ...new Set(
       [...Object.values(moveEvents), ...Object.values(effectEvents)]

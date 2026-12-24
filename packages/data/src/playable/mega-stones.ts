@@ -78,9 +78,13 @@ export function getMegaName(definitionId: string, language: string): string | nu
   return `${MEGA_PREFIX[language] ?? MEGA_PREFIX.en}${species}${variant ? ` ${variant.toUpperCase()}` : ""}`;
 }
 
+const MEGA_DEFINITION_IDS: ReadonlySet<string> = new Set(
+  [...MEGA_STONES.values()].map(({ definitionId }) => definitionId),
+);
+
 /** True for a definition a stone gives: what the interface marks with the Mega sign. */
 export function isMegaForm(definitionId: string): boolean {
-  return [...MEGA_STONES.values()].some((stone) => stone.definitionId === definitionId);
+  return MEGA_DEFINITION_IDS.has(definitionId);
 }
 
 /** The stones of `held` a mon of that species keeps, whoever holds them: they can't be handed to it either. */
