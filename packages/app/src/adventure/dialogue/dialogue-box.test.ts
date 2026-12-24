@@ -34,6 +34,7 @@ it("shields the box of a wild Pokémon in sight from hammered presses and a held
       fights.push(encounter);
     },
     alert: async () => undefined,
+    openRegion: () => undefined,
   });
   const { node, foes, encounter } = firstSighting(requireAdventure());
 

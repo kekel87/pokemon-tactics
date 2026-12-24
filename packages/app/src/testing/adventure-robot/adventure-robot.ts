@@ -85,6 +85,10 @@ export interface RobotOptions {
   readonly until?: string;
   /** Avec `until` : le but atteint, ramasser aussi ce qui reste sur la partie ouverte de la carte. */
   readonly sweep?: boolean;
+  /** Une partie déjà jouée ailleurs : le robot voyage jusqu'à `region` avant de commencer. */
+  readonly save?: AdventureSave;
+  /** À l'arrivée, seul le nouveau starter reste dans l'équipe ; les autres attendent au PC. */
+  readonly freshTeam?: boolean;
   readonly seed: number;
   /** Au-delà, la partie s'arrête et le rapport le dit. */
   readonly maxBattles: number;
@@ -128,14 +132,14 @@ class WatchedDirector extends AdventureDirector {
  * décide que des choix du joueur (`robot-policy.ts`).
  */
 export class AdventureRobot {
-  private readonly graph: WorldMapGraph;
+  private graph: WorldMapGraph;
   private readonly director: WatchedDirector;
   private readonly report: RunReport;
   private readonly random: () => number;
   /** Objets vus en boutique ou au fond du sac. */
   private readonly offered = new Set<string>();
   private readonly lossesByFoe = new Map<string, number>();
-  private readonly map: WorldMap;
+  private map: WorldMap;
   private readonly options: RobotOptions;
   private pendingFight: AdventureEncounter | null = null;
   private lastLines: string[] = [];
@@ -143,6 +147,8 @@ export class AdventureRobot {
   private targetLevel = 0;
   private recruitSearches = 0;
   private training = false;
+  /** Le jeu a demandé d'ouvrir la carte d'une autre région. */
+  private arriving = false;
 
   constructor(map: WorldMap, options: RobotOptions) {
     this.map = map;
@@ -169,18 +175,29 @@ export class AdventureRobot {
       fight: (encounter) => {
         this.pendingFight = encounter;
       },
+      openRegion: () => {
+        this.arriving = true;
+      },
     });
   }
 
   /** Joue la partie du début à la fin de la trame, puis ramasse ce qui reste sur la carte. */
   async play(): Promise<RunReport> {
     try {
-      const save = newAdventureSave("Red", this.options.region);
-      // La date de création sert de graine aux sauvages visibles.
-      save.createdAt = new Date(this.options.seed * 1000).toISOString();
-      startAdventure(save);
+      if (this.options.save === undefined) {
+        const save = newAdventureSave("Red", this.options.region);
+        // La date de création sert de graine aux sauvages visibles.
+        save.createdAt = new Date(this.options.seed * 1000).toISOString();
+        startAdventure(save);
+      } else {
+        startAdventure(this.options.save);
+        await this.changeRegion();
+      }
       this.director.start();
       await this.settle();
+      if (this.options.freshTeam === true) {
+        this.keepOnlyStarter();
+      }
       if (!hasFlag(requireAdventure(), REGIONS[this.options.region].story.intro.doneFlag)) {
         throw new RobotStop("l'introduction ne se termine pas");
       }
@@ -197,6 +214,50 @@ export class AdventureRobot {
     }
     this.closeReport();
     return this.report;
+  }
+
+  /** Rejoint le Plateau Indigo, demande à partir et ouvre la carte de l'autre région. */
+  private async changeRegion(): Promise<void> {
+    const { region } = this.options;
+    const from = regionOf(requireAdventure());
+    this.openMap(await from.loadWorldMap());
+    await this.repeat(async () => {
+      if (requireAdventure().position === from.story.gateway) {
+        return false;
+      }
+      if (isFit(requireAdventure())) {
+        await this.travel(from.story.gateway);
+      } else {
+        await this.heal();
+      }
+      return true;
+    });
+    await this.act("menu.travel", { region: story(REGIONS[region].name) });
+    if (!this.arriving || requireAdventure().region !== region) {
+      throw new RobotStop(`le voyage vers ${region} n'aboutit pas`);
+    }
+    this.arriving = false;
+    this.reload();
+    this.openMap(await REGIONS[region].loadWorldMap());
+  }
+
+  private openMap(map: WorldMap): void {
+    this.map = map;
+    this.graph = new WorldMapGraph(map);
+  }
+
+  /** Le nouveau starter en tête, puis tous les autres au PC, comme le panneau d'équipe le permet. */
+  private keepOnlyStarter(): void {
+    updateAdventure((draft) => {
+      const owned = [...draft.team, ...draft.box];
+      // Le dernier reçu : son `uid` est le plus haut.
+      const starter = owned.find(({ uid }) => uid === `mon-${draft.nextUid - 1}`);
+      if (starter === undefined) {
+        throw new RobotStop("le nouveau starter n'est ni dans l'équipe ni au PC");
+      }
+      draft.team = [starter];
+      draft.box = owned.filter((pokemon) => pokemon !== starter);
+    });
   }
 
   /** Enchaîne les pas jusqu'au dernier ; s'arrête si plus rien ne bouge, où que Red se promène. */
@@ -802,6 +863,9 @@ export class AdventureRobot {
       return (
         moveToForget(pokemon.species, pokemon.moveIds, pending.moveId) ?? pokemon.moveIds.length
       );
+    }
+    if (options[0] === story("travel.go")) {
+      return 0;
     }
     const isFight = (["site.fight", "site.fightGroup", "wild.fight"] as const).some(
       (key) => options[0] === story(key),

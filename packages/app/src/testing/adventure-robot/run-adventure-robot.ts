@@ -1,8 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createPrng } from "@pokemon-tactic/core";
 import { AdventureRegionId } from "@pokemon-tactic/data";
+import { migrateSave } from "../../adventure/campaign/adventure-save";
+import { requireAdventure } from "../../adventure/campaign/adventure-store";
 import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
@@ -24,6 +26,9 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       starters: { type: "string" },
       until: { type: "string" },
       sweep: { type: "boolean", default: false },
+      save: { type: "string" },
+      "fresh-team": { type: "boolean", default: false },
+      "write-saves": { type: "string" },
       seeds: { type: "string", default: "1" },
       "max-battles": { type: "string", default: "2500" },
       verbose: { type: "boolean", default: false },
@@ -71,6 +76,10 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
           region: region.id,
           ...(until === undefined ? {} : { until }),
           sweep: values.sweep,
+          ...(values.save === undefined
+            ? {}
+            : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),
+          freshTeam: values["fresh-team"],
           starter,
           seed,
           maxBattles,
@@ -81,6 +90,12 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
           run.findings.set(`erreur en console : ${text}`, 1);
         }
         runs.push(run);
+        if (values["write-saves"] !== undefined) {
+          writeFileSync(
+            `${values["write-saves"]}/${region.id}-${starter}-${seed}.json`,
+            JSON.stringify(requireAdventure()),
+          );
+        }
         print(`${formatRun(run)}\n`);
       } finally {
         Math.random = random;

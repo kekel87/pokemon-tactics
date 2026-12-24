@@ -200,7 +200,7 @@ export const SCREEN_TRANSITIONS: Readonly<Record<ScreenId, readonly ScreenId[]>>
   // battle that skips map + team selection, because the saved battle already carries both.
   "main-menu": ["adventure", "battle-mode", "settings", "credits", "combat"],
   adventure: ["main-menu", "world-map"],
-  "world-map": ["adventure", "combat", "main-menu"],
+  "world-map": ["adventure", "combat", "main-menu", "world-map"],
   // 🔴 Plus d'escale sur le choix du terrain (plan 208) : « Local » entre DROIT dans la
   // sélection d'équipe, avec la carte retenue d'office (dernière jouée, sinon tirage). La carte se
   // change depuis là, en modale, ce qui préserve la composition en cours au lieu de la jeter.

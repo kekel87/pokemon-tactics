@@ -5,6 +5,8 @@
  *   pnpm adventure:robot                                    # les 3 starters, graine 1
  *   pnpm adventure:robot --starters squirtle --seeds 1,2,3  # une partie par graine
  *   pnpm adventure:robot --region johto --until zephyr-badge # une autre région, jusqu'à un badge
+ *   pnpm adventure:robot --write-saves <dossier>            # garde la partie finie de chaque passage
+ *   pnpm adventure:robot --region johto --save <partie.json> [--fresh-team] # une partie finie change de région
  *   pnpm adventure:robot --verbose                          # le journal des étapes et des défaites
  */
 import { runAdventureRobot } from "../packages/app/src/testing/adventure-robot/run-adventure-robot";

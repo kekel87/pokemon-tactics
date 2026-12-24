@@ -33,7 +33,30 @@ export interface PendingMove {
   moveId: string;
 }
 
-export interface AdventureSave {
+/** Rencontres sauvages de la carte (plan 310). */
+export interface WildRecord {
+  /** Combats gagnés : ce qui fait se renouveler les rencontres. */
+  wins: number;
+  /** Étape quittée par son sauvage → rang du tirage où il en est parti. */
+  gone: Record<string, number>;
+  /** Étapes traversées : le rang du tirage en chemin ; absent tant que Red n'en a traversé aucune. */
+  crossings?: number;
+}
+
+/**
+ * Où en était Red dans une région : ce que deux régions ne peuvent pas partager. Le reste (badges,
+ * drapeaux, objets clés, dresseurs battus) porte des ids propres à sa région et reste dans la sauvegarde.
+ */
+export interface RegionPlace {
+  /** Nœud de la carte du monde où se tient le joueur. */
+  position: string;
+  /** Dernier Centre Pokémon visité : là où ramène une défaite (decision-1209). */
+  lastCenter: string;
+  /** Absent d'une partie d'avant les rencontres visibles ou qui commence. */
+  wilds?: WildRecord;
+}
+
+export interface AdventureSave extends RegionPlace {
   version: number;
   playerName: string;
   /** Région en cours (plan 322) ; une partie écrite avant les régions s'ouvre à Kanto. */
@@ -45,10 +68,6 @@ export interface AdventureSave {
   keyItems: string[];
   badges: string[];
   money: number;
-  /** Nœud de la carte du monde où se tient le joueur. */
-  position: string;
-  /** Dernier Centre Pokémon visité : là où ramène une défaite (decision-1209). */
-  lastCenter: string;
   /** Drapeaux de la trame. */
   flags: string[];
   /** Dresseurs battus (ils ne barrent plus le passage). */
@@ -61,15 +80,8 @@ export interface AdventureSave {
   caught: string[];
   /** Écrites avec le résultat du combat, retirées une à une à la réponse (plan 311). */
   pendingMoves: PendingMove[];
-  /** Rencontres sauvages de la carte (plan 310) ; absent d'une partie d'avant elles ou qui commence. */
-  wilds?: {
-    /** Combats gagnés : ce qui fait se renouveler les rencontres. */
-    wins: number;
-    /** Étape quittée par son sauvage → rang du tirage où il en est parti. */
-    gone: Record<string, number>;
-    /** Étapes traversées : le rang du tirage en chemin ; absent tant que Red n'en a traversé aucune. */
-    crossings?: number;
-  };
+  /** Les régions déjà commencées et quittées ; absent d'une partie qui n'a jamais voyagé. */
+  leftRegions?: Partial<Record<AdventureRegionId, RegionPlace>>;
 }
 
 function addSpecies(list: string[], species: string): void {
@@ -319,8 +331,12 @@ function assertSaveShape(save: AdventureSave): void {
   if (!Object.hasOwn(REGIONS, save.region)) {
     throw new Error(`unknown region ${save.region}`);
   }
-  if (typeof save.position !== "string" || typeof save.lastCenter !== "string") {
-    throw new Error("save position is malformed");
+  assertPlaceShape(save);
+  for (const [region, place] of Object.entries(save.leftRegions ?? {})) {
+    if (!Object.hasOwn(REGIONS, region)) {
+      throw new Error(`unknown region ${region}`);
+    }
+    assertPlaceShape(place);
   }
   if (typeof save.money !== "number" || typeof save.bag !== "object" || save.bag === null) {
     throw new Error("save money or bag is malformed");
@@ -329,16 +345,6 @@ function assertSaveShape(save: AdventureSave): void {
     if (typeof pending?.uid !== "string" || typeof pending.moveId !== "string") {
       throw new Error("save pending move is malformed");
     }
-  }
-  const wilds = save.wilds;
-  if (
-    wilds !== undefined &&
-    (typeof wilds?.wins !== "number" ||
-      typeof wilds.gone !== "object" ||
-      wilds.gone === null ||
-      !(wilds.crossings === undefined || typeof wilds.crossings === "number"))
-  ) {
-    throw new Error("save wild sightings are malformed");
   }
   for (const pokemon of [...save.team, ...save.box]) {
     if (
@@ -349,6 +355,22 @@ function assertSaveShape(save: AdventureSave): void {
       throw new Error("save Pokémon is malformed");
     }
     adventureSpecies(pokemon.species);
+  }
+}
+
+function assertPlaceShape(place: RegionPlace): void {
+  if (typeof place?.position !== "string" || typeof place.lastCenter !== "string") {
+    throw new Error("save position is malformed");
+  }
+  const { wilds } = place;
+  if (
+    wilds !== undefined &&
+    (typeof wilds?.wins !== "number" ||
+      typeof wilds.gone !== "object" ||
+      wilds.gone === null ||
+      !(wilds.crossings === undefined || typeof wilds.crossings === "number"))
+  ) {
+    throw new Error("save wild sightings are malformed");
   }
 }
 

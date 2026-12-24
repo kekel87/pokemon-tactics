@@ -1,5 +1,5 @@
-import { Category, WorldMapGraph } from "@pokemon-tactic/core";
-import { loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { Category, PlayerId, WorldMapGraph } from "@pokemon-tactic/core";
+import { AdventureRegionId, loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { gymLineup } from "../story/storyline";
@@ -11,6 +11,7 @@ import {
   victoryMusicOf,
 } from "./adventure-combat";
 import { createOwnedPokemon, maxHpOf, newAdventureSave, syncPokedex } from "./adventure-save";
+import { travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
 const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
@@ -43,6 +44,23 @@ describe("buildAdventureCombat, lab fight against the rival", () => {
     for (const [, moves] of pokemonMoves) {
       expect(shape(moves)).toEqual(["damage", "status"]);
     }
+  });
+});
+
+describe("buildAdventureCombat, first battle of a second region", () => {
+  it("is no tutorial: the trainer comes from a region already played", async () => {
+    const pallet = new WorldMapGraph(await loadKantoWorldMap()).node("pallet-town");
+    const save = buildTestSave("johto-lugia");
+    travelToRegion(save, AdventureRegionId.Kanto);
+
+    const { setup } = buildAdventureCombat(
+      save,
+      { kind: "trainer", nodeId: "pallet-town", trainerIds: ["rival-oaks-lab-vs-bulbasaur"] },
+      pallet,
+    );
+
+    expect(setup.adventure?.tutorial).toBe(false);
+    expect(setup.adventure?.battle.bags[PlayerId.Player2]).toBeUndefined();
   });
 });
 
