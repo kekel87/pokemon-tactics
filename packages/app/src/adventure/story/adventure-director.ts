@@ -74,7 +74,7 @@ import {
   starterFlag,
   starterOf,
 } from "./storyline";
-import { trainerGroups } from "./trainer-groups";
+import { battleNames, trainerGroups } from "./trainer-groups";
 import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
@@ -400,12 +400,16 @@ export class AdventureDirector {
     rematch = false,
   ): Promise<void> {
     await this.host.alert();
+    const names = battleNames(trainers);
     await this.host.dialogue.sayAll(
-      trainers.map((trainer, index) => ({
-        portrait: portraitOf(trainer),
-        name: trainer.name,
-        text: story(index === 0 ? key : "trainer.joins", { trainer: trainer.name }),
-      })),
+      trainers.map((trainer, index) => {
+        const name = names[index] ?? trainer.name;
+        return {
+          portrait: portraitOf(trainer),
+          name,
+          text: story(index === 0 ? key : "trainer.joins", { trainer: name }),
+        };
+      }),
     );
     await this.fightIfAble({
       kind: "trainer",
@@ -519,7 +523,7 @@ export class AdventureDirector {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
     const labelOf = (key: StoryKey, trainers: readonly AdventureTrainer[]): string =>
-      story(key, { trainer: nameList(trainers.map((trainer) => trainer.name)) });
+      story(key, { trainer: nameList(battleNames(trainers)) });
     for (const trainers of trainerGroups(save, pendingTrainers(save, node.id))) {
       items.push({
         label: labelOf("menu.challenge", trainers),

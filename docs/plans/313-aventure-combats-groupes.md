@@ -18,8 +18,9 @@ d'`aventure-lots`) · TACHE-27.
 2. Chacun rejoint le premier groupe où son équipe entière tient sous le plafond, sinon il ouvre le sien. Une
    équipe n'est jamais coupée.
 3. Personne ne passe de l'autre côté d'un dresseur qui se bat seul : les élèves restent avant leur champion.
-4. Victoire : tous comptent pour battus, chacun paie. Défaite ou abandon : aucun n'est battu, le groupe attend.
-5. Rien de neuf dans la sauvegarde : le groupe se calcule avec les dresseurs pas encore battus. Une ancienne
+4. Deux homonymes dans le même combat portent un numéro (« Sbire de la Team Rocket 1 », « 2 »), jamais ailleurs.
+5. Victoire : tous comptent pour battus, chacun paie. Défaite ou abandon : aucun n'est battu, le groupe attend.
+6. Rien de neuf dans la sauvegarde : le groupe se calcule avec les dresseurs pas encore battus. Une ancienne
    partie s'ouvre telle quelle.
 
 ## Choix par défaut, à valider

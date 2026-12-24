@@ -41,6 +41,7 @@ import {
   rematchLevel,
   rivalFacedFlag,
 } from "../story/storyline";
+import { battleNames } from "../story/trainer-groups";
 import { recordWildSighting } from "../story/wild-sightings";
 import {
   type AdventureSave,
@@ -298,13 +299,14 @@ export function buildAdventureCombat(
       context.catchRates[id] = species.catchRate;
     }
   });
+  const names = battleNames(trainers);
   trainers.forEach((trainer, index) => {
     const id = foeIds[foes.length + index];
     if (id === undefined) {
       return;
     }
     context.trainerIds.push(id);
-    context.trainerNames[id] = trainer.name;
+    context.trainerNames[id] = names[index] ?? trainer.name;
     context.trainerPortraits[id] = portraitId(characterOf(trainer).portrait);
     context.levels[id] = Math.max(1, ...foes.map((foe) => foe.level));
   });

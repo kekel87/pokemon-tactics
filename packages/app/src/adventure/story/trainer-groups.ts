@@ -7,6 +7,18 @@ export function fightsAlone(trainer: AdventureTrainer): boolean {
   return (trainer.kind !== "route" && trainer.kind !== "rocket") || trainer.classId === "giovanni";
 }
 
+/**
+ * Le nom de chacun dans un même combat, dans l'ordre : deux homonymes prennent un numéro (« Sbire de la
+ * Team Rocket 1 », « Sbire de la Team Rocket 2 »), les autres gardent leur nom seul.
+ */
+export function battleNames(trainers: readonly AdventureTrainer[]): string[] {
+  return trainers.map(({ name }, index) => {
+    const namesakes = trainers.filter((trainer) => trainer.name === name);
+    const rank = trainers.slice(0, index + 1).filter((trainer) => trainer.name === name).length;
+    return namesakes.length > 1 ? `${name} ${rank}` : name;
+  });
+}
+
 const teamSizeOf = (trainers: readonly AdventureTrainer[]): number =>
   trainers.reduce((total, trainer) => total + trainer.team.length, 0);
 

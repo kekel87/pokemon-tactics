@@ -6,7 +6,7 @@ import {
   newAdventureSave,
 } from "../campaign/adventure-save";
 import { gymLineup } from "./storyline";
-import { fightsAlone, trainerGroups } from "./trainer-groups";
+import { battleNames, fightsAlone, trainerGroups } from "./trainer-groups";
 
 function saveWithTeam(standing: number, fainted = 0): AdventureSave {
   const save = newAdventureSave("Red");
@@ -35,17 +35,26 @@ describe("trainerGroups", () => {
     expect(sizes(trainerGroups(save, at("route-8-3")))).toEqual([[5], [2, 2]]);
   });
 
+  it("groups nobody when a single Pokémon stands", () => {
+    const save = saveWithTeam(1);
+    const groups = NODES.flatMap((node) => trainerGroups(save, at(node)));
+
+    expect(new Set(groups.map((group) => group.length))).toEqual(new Set([1]));
+  });
+
   it.each([
-    [1, 0],
     [3, 0],
     [5, 0],
     [6, 0],
     [3, 3],
   ])("keeps the player ahead of any group: %i standing, %i fainted", (standing, fainted) => {
     const save = saveWithTeam(standing, fainted);
-    const groups = NODES.flatMap((node) => trainerGroups(save, at(node)));
+    const groups = NODES.flatMap((node) => trainerGroups(save, at(node))).filter(
+      (group) => group.length > 1,
+    );
 
-    for (const group of groups.filter((entry) => entry.length > 1)) {
+    expect(groups).not.toHaveLength(0);
+    for (const group of groups) {
       const foes = group.flatMap((trainer) => trainer.team).length;
       expect(foes).toBeLessThan(Math.min(5, standing));
     }
@@ -74,5 +83,47 @@ describe("trainerGroups", () => {
 
     expect(sizes(groups)).toEqual([[1, 1], [3], [4]]);
     expect(groups.at(-1)?.[0]?.kind).toBe("gym-leader");
+  });
+
+  it.each([5, 6])("never lets a pupil join the leader's battle: %i standing", (standing) => {
+    const [liam, brock] = gymLineup("pewter-city");
+
+    expect(trainerGroups(saveWithTeam(standing), gymLineup("pewter-city"))).toEqual([
+      [liam],
+      [brock],
+    ]);
+    expect(brock?.kind).toBe("gym-leader");
+  });
+
+  it("lets nobody cross a trainer who fights alone", () => {
+    const [before, after] = at("route-10-2");
+    const leader = gymLineup("pewter-city").at(-1);
+    if (before === undefined || after === undefined || leader === undefined) {
+      throw new Error("missing trainers");
+    }
+
+    expect(trainerGroups(saveWithTeam(6), [before, after])).toEqual([[before, after]]);
+    expect(trainerGroups(saveWithTeam(6), [before, leader, after])).toEqual([
+      [before],
+      [leader],
+      [after],
+    ]);
+  });
+});
+
+describe("battleNames", () => {
+  it("numbers namesakes only", () => {
+    const [grunt, other] = KANTO_TRAINERS.filter((trainer) => trainer.site === "rocket-hideout");
+    const [liam] = gymLineup("pewter-city");
+    if (grunt === undefined || other === undefined || liam === undefined) {
+      throw new Error("missing trainers");
+    }
+
+    expect(battleNames([grunt, liam, other])).toEqual([
+      `${grunt.name} 1`,
+      liam.name,
+      `${other.name} 2`,
+    ]);
+    expect(battleNames([grunt])).toEqual([grunt.name]);
   });
 });
