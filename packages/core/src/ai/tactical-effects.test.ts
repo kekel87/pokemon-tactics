@@ -19,6 +19,7 @@ import {
   MockPokemon,
   setupMove,
   volatile,
+  ZERO_STAT_STAGES,
 } from "../testing";
 import type { AiProfile } from "../types/ai-profile";
 import type { BattleState } from "../types/battle-state";
@@ -861,6 +862,19 @@ describe.each([
 
     expect(magnitude([PokemonType.Flying, PokemonType.Grass])).toBeLessThan(pass);
     expect(magnitude([PokemonType.Grass])).toBeGreaterThan(pass);
+  });
+});
+
+describe("the AI and Malédiction", () => {
+  const curse = (attack: number, defense: number) =>
+    score("curse", CASTER_TILE, {
+      caster: { statStages: { ...ZERO_STAT_STAGES, attack, defense } },
+    });
+
+  it("stops once it has nothing left to gain from it", () => {
+    expect(curse(0, 0)).toBeGreaterThan(0);
+    expect(curse(6, 2)).toBeGreaterThan(0);
+    expect(curse(6, 6)).toBe(-1);
   });
 });
 

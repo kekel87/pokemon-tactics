@@ -646,7 +646,10 @@ describe("the AI and a foe on its guard", () => {
   it("doesn't blow itself up beside an ally with Moiteur", () => {
     const foe = { currentHp: 1 };
 
+    const board = { caster: { currentHp: 5, abilityId: "mold-breaker" }, foe };
+
     expect(score("explosion", { foe, ally: { abilityId: "damp" } })).toBe(-1);
+    expect(score("explosion", { ...board, foe: { ...foe, abilityId: "damp" } })).not.toBe(-1);
   });
 
   it.each([

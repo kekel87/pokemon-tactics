@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PlayerId } from "../enums/player-id";
-import { MockPokemon } from "../testing";
+import { MockMove, MockPokemon } from "../testing";
 import { findDampInTargets } from "./damp-system";
 
 const plainTarget = MockPokemon.fresh(MockPokemon.base, {
@@ -13,13 +13,16 @@ const dampTarget = MockPokemon.fresh(MockPokemon.base, {
   abilityId: "damp",
 });
 
+const attacker = MockPokemon.fresh(MockPokemon.base, { id: "attacker" });
+const explosion = MockMove.fresh(MockMove.physical, { id: "explosion", isExplosion: true });
+
 describe("findDampInTargets — Moiteur (damp), relational", () => {
   it("returns undefined when no target carries Moiteur", () => {
-    expect(findDampInTargets([plainTarget])).toBeUndefined();
+    expect(findDampInTargets(attacker, [plainTarget], explosion)).toBeUndefined();
   });
 
   it("returns the Moiteur holder when it is among the targets", () => {
-    expect(findDampInTargets([plainTarget, dampTarget])?.id).toBe("damp");
+    expect(findDampInTargets(attacker, [plainTarget, dampTarget], explosion)?.id).toBe("damp");
   });
 
   it("returns undefined when the only Moiteur target is KO", () => {
@@ -29,10 +32,10 @@ describe("findDampInTargets — Moiteur (damp), relational", () => {
       abilityId: "damp",
       currentHp: 0,
     });
-    expect(findDampInTargets([plainTarget, koDamp])).toBeUndefined();
+    expect(findDampInTargets(attacker, [plainTarget, koDamp], explosion)).toBeUndefined();
   });
 
   it("returns undefined for an empty target list", () => {
-    expect(findDampInTargets([])).toBeUndefined();
+    expect(findDampInTargets(attacker, [], explosion)).toBeUndefined();
   });
 });

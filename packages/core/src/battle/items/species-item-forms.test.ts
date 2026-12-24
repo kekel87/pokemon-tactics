@@ -55,8 +55,8 @@ describe("species items held by a form or a relative", () => {
     ["Poireau works for Canarticho de Galar", "farfetch-d-galar", HeldItemId.Leek],
     ["Poireau works for Palarticho", "sirfetch-d", HeldItemId.Leek],
   ])("%s", (_label, formId, heldItemId) => {
-    const bare = damageDealt("slash", formId, "snorlax", {});
-    const boosted = damageDealt("slash", formId, "snorlax", { attacker: heldItemId });
+    const bare = damageDealt("cut", formId, "snorlax", {});
+    const boosted = damageDealt("cut", formId, "snorlax", { attacker: heldItemId });
 
     expect(boosted).toBeGreaterThan(bare * 1.3);
   });

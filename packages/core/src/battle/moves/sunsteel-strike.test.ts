@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FieldTerrain } from "../../enums/field-terrain";
 import { HeldItemId } from "../../enums/held-item-id";
-import { damageTo, FOE_TILE, playMove, setupMove } from "../../testing";
+import { damageTo, FOE_TILE, MockPokemon, playMove, setupMove } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ describe("Choc Météore (sunsteel-strike)", () => {
     expect(caster.position).toEqual({ x: 4, y: 2 });
   });
 
-  it.each(["multiscale", "filter", "fur-coat", "marvel-scale", "wonder-guard", "disguise"])(
+  it.each(["multiscale", "filter", "fur-coat", "marvel-scale", "wonder-guard"])(
     "strikes %s as if it had no talent, as forecast",
     (abilityId) => {
       const statusEffects = [{ type: "paralyzed" as const, remainingTurns: null }];
@@ -45,6 +45,26 @@ describe("Choc Météore (sunsteel-strike)", () => {
       expect(shielded.forecast).toEqual(plain.forecast);
     },
   );
+
+  it.each(["disguise", "ice-face"])("strikes through %s and leaves it whole", (abilityId) => {
+    // Far beyond the eighth of its HP a broken disguise costs.
+    const caster = { combatStats: { ...MockPokemon.base.combatStats, attack: 300 } };
+    const options = (foe: Mon) => ({ caster, foe });
+    const forecastOn = (foe: Mon) =>
+      setupMove("sunsteel-strike", options(foe)).engine.estimateDamage(
+        "caster",
+        "sunsteel-strike",
+        "foe",
+      );
+    const plain = playMove("sunsteel-strike", options({}));
+    const shelled = playMove("sunsteel-strike", options({ abilityId }));
+
+    expect(damageTo(plain.events, "foe")).toBeGreaterThan(400 / 8);
+    expect(damageTo(shelled.events, "foe")).toBe(damageTo(plain.events, "foe"));
+    expect(forecastOn({ abilityId })).toEqual(forecastOn({}));
+    expect(shelled.foe.disguiseBroken).not.toBe(true);
+    expect(shelled.foe.iceFaceBroken).not.toBe(true);
+  });
 
   it("knocks out through Fermeté, not through Ceinture Force", () => {
     const frail = { currentHp: 5, maxHp: 5 };

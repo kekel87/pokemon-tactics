@@ -325,9 +325,32 @@ export function checkDefense(
   }
 }
 
+/** Prévention wears out on the first blow: it stops an attack whole only when there is no second one. */
+function isSingleBlow(move: MoveDefinition): boolean {
+  const damage = move.effects.find((effect) => effect.kind === EffectKind.Damage);
+  return (
+    move.category !== Category.Status &&
+    damage?.teamBeatUp !== true &&
+    (damage?.hits === undefined || damage.hits === 1)
+  );
+}
+
+/** What kind of defense stops this move whole, damage and added effects alike. */
+function isWholeShield(kind: DefensiveKind, move: MoveDefinition): boolean {
+  switch (kind) {
+    case DefensiveKind.WideGuard:
+      return move.flags?.protect === true || move.category !== Category.Status;
+    case DefensiveKind.QuickGuard:
+      return isSingleBlow(move);
+    default:
+      return move.flags?.protect === true && shieldOf(kind) !== undefined;
+  }
+}
+
 /**
- * Abri, Détection, Pico-Défense, Bouclier Royal, Blockhaus, and Garde Large against a zone: what stops the whole
- * move there, its ailments, pushes and stat drops with it, or `null`. From behind it goes through, and
+ * Abri, Détection, Pico-Défense, Bouclier Royal, Blockhaus, Prévention against a single blow, and
+ * Garde Large against a zone: what stops the whole move there, its ailments, pushes and stat drops
+ * with it, or `null`. From behind it goes through, and
  * so do the moves Abri never stopped (Hurlement, Regard Noir, Prescience…), and an ally's healing.
  */
 export function shieldAgainst(
@@ -343,9 +366,7 @@ export function shieldAgainst(
   if (attacker.id === defender.id || isHealingAlly) {
     return null;
   }
-  const isStoppable = move.flags?.protect === true;
-  const isStoppedInZone = isStoppable || move.category !== Category.Status;
-  if (isStoppedInZone) {
+  if (isWholeShield(DefensiveKind.WideGuard, move)) {
     const cover = checkWideGuardCover(
       attacker,
       defender,
@@ -359,11 +380,7 @@ export function shieldAgainst(
     }
   }
   const kind = defender.activeDefense?.kind;
-  const isWholeShield =
-    kind === DefensiveKind.WideGuard
-      ? isStoppedInZone
-      : isStoppable && kind !== undefined && shieldOf(kind) !== undefined;
-  if (!isWholeShield) {
+  if (kind === undefined || !isWholeShield(kind, move)) {
     return null;
   }
   const defense = checkDefense(attacker, defender, move, 0, targetPosition);

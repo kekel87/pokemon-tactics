@@ -2,6 +2,7 @@ import { holdsAbilityShield } from "../battle/ability-shield";
 import { isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectConditionHolds } from "../battle/condition-eval";
+import { isStifling } from "../battle/damp-system";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveAbilityId } from "../battle/effective-ability";
@@ -589,7 +590,7 @@ function scoreUseMove(
 
   if (move.stoppedByDamp === true) {
     const tiles = engine.tilesHitBy(currentPokemon.id, action.moveId, action.targetPosition);
-    if (isStifledByDamp([...enemies, ...allies], tiles, capabilities)) {
+    if (isStifledByDamp(currentPokemon, [...enemies, ...allies], move, tiles, capabilities)) {
       return -1;
     }
   }
@@ -1138,6 +1139,9 @@ function scoreCurse(
 ): number {
   const isGhost = engine.getPokemonTypes(caster.id).includes(PokemonType.Ghost);
   if (!isGhost) {
+    if (caster.statStages.attack >= 6 && caster.statStages.defense >= 6) {
+      return -1;
+    }
     const nearest = closestEnemyManhattanDistance(caster.position, enemies as PokemonInstance[]);
     return nearest > 2 ? weights.statChanges * 2 : weights.statChanges;
   }
@@ -3413,13 +3417,16 @@ function scoreHalveTargetHp(
 
 /** Moiteur étouffe une explosion, ou Caboche-Kaboum, même depuis un Abri. */
 function isStifledByDamp(
+  caster: PokemonInstance,
   others: readonly PokemonInstance[],
+  move: MoveDefinition,
   tiles: Position[],
   capabilities: AiProfile["capabilities"],
 ): boolean {
   return others.some(
     (pokemon) =>
-      isOnTiles(pokemon.position, tiles) && knownAbilityId(pokemon, capabilities) === "damp",
+      isOnTiles(pokemon.position, tiles) &&
+      isStifling(asKnown(pokemon, capabilities), caster, move),
   );
 }
 
@@ -3453,7 +3460,7 @@ function scoreExplosion(
   const alliesHit = allies.filter(isAffected);
 
   const threat = highestThreatEnemy(enemies, caster, engine);
-  if (isStifledByDamp([...enemies, ...allies], tiles, capabilities)) {
+  if (isStifledByDamp(caster, [...enemies, ...allies], move, tiles, capabilities)) {
     return -1;
   }
   let koScore = 0;

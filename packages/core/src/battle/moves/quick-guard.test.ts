@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { DefensiveKind } from "../../enums/defensive-kind";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { StatusType } from "../../enums/status-type";
+import { buildMoveTestEngine, MockPokemon, playMove, ZERO_STAT_STAGES } from "../../testing";
 
 describe("quick-guard", () => {
   it("blocks one attack from any direction", () => {
@@ -150,5 +152,64 @@ describe("quick-guard", () => {
     expect(blockedResult.events.map((e) => e.type)).not.toContain(BattleEventType.DamageDealt);
     expect(hitResult.events.map((e) => e.type)).toContain(BattleEventType.DamageDealt);
     expect(state.pokemon.get(defender.id)?.currentHp).toBeLessThan(defenderHpBefore);
+  });
+});
+
+describe("Prévention (quick-guard) stops the whole blow", () => {
+  beforeEach(() => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const guarded = { activeDefense: { kind: DefensiveKind.QuickGuard, appliedAtAction: 0 } };
+
+  it("no stage is stolen by Clepto-Mânes", () => {
+    const statStages = { ...ZERO_STAT_STAGES, attack: 2 };
+    const { caster, foe } = playMove("spectral-thief", { foe: { ...guarded, statStages } });
+
+    expect(caster.statStages).toEqual(ZERO_STAT_STAGES);
+    expect(foe.statStages).toEqual(statStages);
+    expect(foe.currentHp).toBe(400);
+    expect(foe.activeDefense).toBeNull();
+  });
+
+  it("no plasma falls after Plasma Punch", () => {
+    const { caster } = playMove("plasma-fists", { foe: guarded });
+
+    expect(caster.volatileStatuses.some(({ type }) => type === StatusType.IonDeluge)).toBe(false);
+  });
+
+  it.each(["overheat", "power-up-punch"])("%s changes nothing to its user", (moveId) => {
+    expect(playMove(moveId, { foe: guarded }).caster.statStages).toEqual(ZERO_STAT_STAGES);
+  });
+
+  it("no status comes with it", () => {
+    const { foe } = playMove("nuzzle", { foe: guarded });
+
+    expect(foe.statusEffects).toEqual([]);
+    expect(foe.activeDefense).toBeNull();
+  });
+
+  it.each(["super-fang", "final-gambit"])("%s takes no HP and wears it out", (moveId) => {
+    const { foe } = playMove(moveId, { foe: guarded });
+
+    expect(foe.currentHp).toBe(400);
+    expect(foe.activeDefense).toBeNull();
+  });
+
+  it("the second blow of a double goes through, with its poison", () => {
+    const { foe } = playMove("twineedle", { foe: guarded });
+
+    expect(foe.currentHp).toBeLessThan(400);
+    expect(foe.statusEffects).toHaveLength(1);
+  });
+
+  it("a status move was never its business", () => {
+    const { foe } = playMove("thunder-wave", { foe: guarded });
+
+    expect(foe.statusEffects).toHaveLength(1);
+    expect(foe.activeDefense).not.toBeNull();
   });
 });

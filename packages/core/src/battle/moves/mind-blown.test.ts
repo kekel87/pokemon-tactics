@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { DefensiveKind } from "../../enums/defensive-kind";
+import { HeldItemId } from "../../enums/held-item-id";
 import { CASTER_TILE, damageTo, eventTypes, playMove } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
@@ -56,5 +57,13 @@ describe("Caboche-Kaboum (mind-blown)", () => {
     expect(foe.currentHp).toBe(400);
     expect(caster.currentHp).toBe(400);
     expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+  });
+
+  it("goes off beside Moiteur with Brise Moule, unless a Garde-Talent holds it", () => {
+    const caster = { abilityId: "mold-breaker" };
+    const damp = { abilityId: "damp" };
+
+    expect(hpLeft(caster, damp)).toBe(200);
+    expect(hpLeft(caster, { ...damp, heldItemId: HeldItemId.AbilityShield })).toBe(400);
   });
 });

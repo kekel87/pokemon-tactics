@@ -22,6 +22,8 @@ export function applyAbilityChange(
   if (holdsAbilityShield(pokemon)) {
     return abilityShieldBlock(pokemon);
   }
+  // A talent starts over with whoever receives it (Début Calme).
+  pokemon.abilityTurnCounter = undefined;
   if (newAbilityId === undefined) {
     pokemon.abilitySuppressed = true;
     pokemon.abilityIdOverride = undefined;
