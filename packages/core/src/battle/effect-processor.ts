@@ -122,6 +122,7 @@ import { consumeHeldItem } from "./held-item-transfer";
 import { moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
 import { isPaidRecoil } from "./paid-recoil";
+import { puppeteerConfusions } from "./poison-puppeteer";
 import { isOffensiveMove } from "./pressure";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
@@ -557,7 +558,7 @@ export function processEffects(
       pokemonInRadius: (center, radius) => pokemonInRadius(context.state, center, radius),
     };
     const effectEvents = effectRegistry.process(effectContext);
-    events.push(...effectEvents);
+    events.push(...effectEvents, ...puppeteerConfusions(effectContext, effectEvents));
     // Bajoues heals as soon as the berry is eaten; a blow settles its own, hit by hit.
     if (processedEffect.kind !== EffectKind.Damage) {
       const fighters = [attacker, ...context.targets];

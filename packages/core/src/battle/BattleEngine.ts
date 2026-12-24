@@ -78,6 +78,7 @@ import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
 import { isContactNullified } from "./contact-nullified";
+import { dancersAnswering, receiveTalent } from "./copied-talents";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
@@ -190,7 +191,6 @@ import { consumeHeldItem } from "./held-item-transfer";
 import { withHeldItemType } from "./held-plate-type";
 import { hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
-import { inheritTalent } from "./inherited-talent";
 import { withIonDelugeType } from "./ion-deluge";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
@@ -204,6 +204,7 @@ import { moveFailed } from "./move-failed";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
+import { paradoxCtMultiplier } from "./paradox-boost";
 import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
@@ -4158,6 +4159,11 @@ export class BattleEngine {
       }
     }
 
+    this.playDancers(pokemon, effectiveMove, targets, effectEvents, events);
+    if (this.battleOver) {
+      return { success: true, events };
+    }
+
     if (!rewritesStatStages(effectiveMove)) {
       this.applyStatChangeItems([...events], events);
     }
@@ -5876,17 +5882,11 @@ export class BattleEngine {
     events.push(eliminatedEvent);
 
     if (!isForfeit) {
-      for (const event of soulHeartBoosts(this.state, pokemonId)) {
-        this.emit(event);
-        events.push(event);
-      }
-      const inheritance = inheritTalent(this.state, pokemon, talentAtFall);
-      for (const event of inheritance) {
-        this.emit(event);
-        events.push(event);
-      }
+      this.report(soulHeartBoosts(this.state, pokemonId), events);
+      const received = receiveTalent(this.state, pokemon, talentAtFall);
+      this.report(received, events);
       // An aura works from the moment it is received, a KO by poison included.
-      if (inheritance.length > 0) {
+      if (received.length > 0) {
         this.emitPositionLinkedChecks(events);
       }
     }
@@ -6028,7 +6028,8 @@ export class BattleEngine {
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
-    return Math.round(base * windMultiplier * modifier);
+    const paradoxMultiplier = paradoxCtMultiplier(this.state, pokemon);
+    return Math.round(base * windMultiplier * paradoxMultiplier * modifier);
   }
 
   /**
@@ -6494,6 +6495,35 @@ export class BattleEngine {
         manhattanDistance(candidate.position, caster.position) <= SNATCH_RADIUS &&
         this.meetsUsageConditions(candidate, move),
     );
+  }
+
+  /**
+   * Danseuse: a holder aims at the performer, or at the same targets as its performing teammate. It
+   * plays the dance as its own: the type of Danse Éveil and an Électrisation stay with the performer.
+   */
+  private playDancers(
+    performer: PokemonInstance,
+    performed: MoveDefinition,
+    danceTargets: readonly PokemonInstance[],
+    danceEvents: readonly BattleEvent[],
+    events: BattleEvent[],
+  ): void {
+    const dance = this.moveRegistry.get(performed.id) ?? performed;
+    for (const dancer of dancersAnswering(this.state, performer, dance, danceEvents)) {
+      const isSelfDance = dance.targeting.kind === TargetingKind.Self;
+      const isTeammate = dancer.playerId === performer.playerId;
+      const aimed = isTeammate ? danceTargets : [performer];
+      const targets = isSelfDance
+        ? []
+        : aimed.filter((mon) => mon.currentHp > 0 && mon.id !== dancer.id);
+      const [first] = targets;
+      if (this.battleOver || dancer.currentHp <= 0 || (!isSelfDance && first === undefined)) {
+        continue;
+      }
+      this.report([abilityActivatedOn(dancer, first ?? dancer, "dancer")], events);
+      const own = this.resolveMoveAgainst(dancer, dance, first);
+      this.useBorrowedMove(dancer, targets, own, (first ?? dancer).position, events);
+    }
   }
 
   private snatchMove(

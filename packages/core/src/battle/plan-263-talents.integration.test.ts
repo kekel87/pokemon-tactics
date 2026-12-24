@@ -305,16 +305,7 @@ describe("Fantômasque (disguise)", () => {
 });
 
 describe("abilities with no effect yet", () => {
-  it.each([
-    "schooling",
-    "rks-system",
-    "wimp-out",
-    "emergency-exit",
-    "stakeout",
-    "dancer",
-    "receiver",
-    "dazzling",
-  ])("%s is registered", (abilityId) => {
+  it.each(["schooling", "rks-system"])("%s is registered", (abilityId) => {
     expect(loadData().abilityRegistry.get(abilityId)).toBeDefined();
   });
 });
