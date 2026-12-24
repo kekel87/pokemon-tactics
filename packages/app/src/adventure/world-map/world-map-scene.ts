@@ -54,6 +54,8 @@ export class WorldMapScene {
   private time = 0;
   /** Vrai : Red ne quitte pas `from` vers `to` (verrou de la trame de l'Aventure, plan 255). */
   departureGuard: ((from: string, to: string) => boolean) | null = null;
+  /** Faux : un verrou de la trame ferme ce passage, un trajet le contourne s'il peut. */
+  isPassageOpen: (from: string, to: string) => boolean = () => true;
   /** Lieux encore fermés par la trame (Aventure) : assombris, et Red refuse d'y partir. */
   locked: ReadonlySet<string> = new Set();
   /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
@@ -221,9 +223,16 @@ export class WorldMapScene {
     return { x, y };
   }
 
-  /** Le plus court chemin depuis là où Red repartira ; `null` si le nœud est injoignable. */
+  /**
+   * Le plus court chemin ouvert depuis là où Red repartira. Sans aucun, celui qui bute sur un verrou, dont
+   * l'écran dit la raison ; `null` si le nœud est injoignable.
+   */
   pathTo(target: string): WorldMapStep[] | null {
-    return findWorldMapPath(this.graph, this.traveller.origin, target, this.unlocked);
+    const { origin } = this.traveller;
+    return (
+      findWorldMapPath(this.graph, origin, target, this.unlocked, this.isPassageOpen) ??
+      findWorldMapPath(this.graph, origin, target, this.unlocked)
+    );
   }
 
   /** Red est-il arrêté sur ce nœud ? */
