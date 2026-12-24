@@ -170,6 +170,11 @@ export interface BattleStartContext {
   abilityRegistry: AbilityHandlerRegistry | undefined;
 }
 
+export interface LastHitContext {
+  self: PokemonInstance;
+  hpLost: number;
+}
+
 export interface AuraCheckContext {
   self: PokemonInstance;
   state: BattleState;
@@ -347,7 +352,9 @@ export interface AbilityHandler {
   onAfterKO?: (context: AfterKOContext) => BattleEvent[];
   onDamageModify?: (context: DamageModifyContext) => number;
   onAfterDamageReceived?: (context: AfterDamageContext) => BattleEvent[];
-  /** `onAfterDamageReceived` waits for the end of the hit: Sans Limite can silence it. */
+  /** Once per move, on its last hit, with the HP they took together (Courroupace, Folle Furie). */
+  onAfterLastHit?: (context: LastHitContext) => BattleEvent[];
+  /** `onAfterDamageReceived` or `onAfterLastHit` waits for the end of the hit: Sans Limite can silence it. */
   isSilencedBySheerForce?: boolean;
   onAfterDamageDealt?: (context: AfterDamageDealtContext) => BattleEvent[];
   /** Once per attack, when the move and all it set off are over (Magicien). */

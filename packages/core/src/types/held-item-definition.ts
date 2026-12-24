@@ -1,6 +1,7 @@
 import type { AbilityHandlerRegistry } from "../battle/ability-handler-registry";
 import type { PokemonType } from "../enums/pokemon-type";
 import type { StatName } from "../enums/stat-name";
+import type { StatusType } from "../enums/status-type";
 import type { TerrainType } from "../enums/terrain-type";
 import type { DamageModifyContext } from "./ability-definition";
 import type { BattleEvent } from "./battle-event";
@@ -200,8 +201,8 @@ export interface HeldItemHandler {
   ctHalveWhen?: (pokemon: PokemonInstance) => boolean;
   /** Base power when thrown via Dégommage (fling). Items without a value cannot be flung. */
   flingPower?: number;
-  /** Secondary effect a thrown non-berry item inflicts on the target (Dégommage): orbs → status… */
-  onFling?: (target: PokemonInstance) => BattleEvent[];
+  /** Status a thrown non-berry item inflicts on the target (Dégommage): orbs, Croc Rasoir… */
+  flingStatus?: StatusType;
 }
 
 export interface HeldItemDefinition extends HeldItemHandler {

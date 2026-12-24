@@ -18,7 +18,12 @@ export function eatHeldBerry(
 ): BattleEvent[] {
   consumeHeldItem(eater, { isBerry: true });
   return [
-    { type: BattleEventType.HeldItemConsumed, pokemonId: eater.id, itemId: berry.id },
+    {
+      type: BattleEventType.HeldItemConsumed,
+      pokemonId: eater.id,
+      itemId: berry.id,
+      eatenById: eater.id,
+    },
     ...eatBerry(eater, berry, isOnFieldTerrain(state, eater, types, FieldTerrain.Misty)),
   ];
 }

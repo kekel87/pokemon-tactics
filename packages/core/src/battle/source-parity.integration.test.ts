@@ -1,7 +1,7 @@
-import { loadData } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { Direction } from "../enums/direction";
 import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
@@ -20,7 +20,7 @@ import {
   setupMove,
 } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { cheekPouchHeals } from "./cheek-pouch";
+import { setTailwind } from "./tailwind-system";
 import { setWeather } from "./weather-system";
 
 afterEach(() => vi.restoreAllMocks());
@@ -57,6 +57,17 @@ describe("Paléosynthèse (protosynthesis)", () => {
     });
     expect(caster.statStages[StatName.Attack]).toBe(2);
     expect(caster.paradoxStat).toBe(StatName.Defense);
+  });
+
+  it("picks its stat as the battle is built, whoever brought the sun or the terrain", () => {
+    const woken = (abilityId: string, setter: string) =>
+      setupMove("splash", {
+        caster: { abilityId, combatStats: holder.combatStats },
+        foe: { abilityId: setter },
+      }).state.pokemon.get("caster")?.paradoxStat;
+    expect(woken("protosynthesis", "drought")).toBe(StatName.Defense);
+    expect(woken("quark-drive", "electric-surge")).toBe(StatName.Defense);
+    expect(woken("quark-drive", "overgrow")).toBeUndefined();
   });
 
   it("guards its Defense from Choc Psy, which strikes it, and not from Psyko", () => {
@@ -131,6 +142,29 @@ describe("Flora-Voile (flower-veil)", () => {
     expect(veiled(wave)).toBe(true);
     expect(under("yawn", {}).foe.drowsyTurns).toBeUndefined();
     expect(under("yawn", {}, "overgrow").foe.drowsyTurns).toBe(1);
+  });
+
+  it("stops the status of a thrown item, as Vaccin and the types do", () => {
+    const thrown = (heldItemId: HeldItemId, foe: Partial<PokemonInstance>, isVeiled = false) =>
+      playMove("fling", {
+        caster: { heldItemId },
+        foe,
+        ...(isVeiled
+          ? {
+              ally: {
+                playerId: PlayerId.Player2,
+                position: { x: 4, y: 2 },
+                abilityId: "flower-veil",
+              },
+            }
+          : {}),
+      }).foe.statusEffects.map(({ type }) => type);
+    const grass = { typeOverride: [PokemonType.Grass] };
+    expect(thrown(HeldItemId.FlameOrb, grass)).toEqual([StatusType.Burned]);
+    expect(thrown(HeldItemId.FlameOrb, grass, true)).toEqual([]);
+    expect(thrown(HeldItemId.ToxicOrb, {})).toEqual([StatusType.BadlyPoisoned]);
+    expect(thrown(HeldItemId.ToxicOrb, { abilityId: "immunity" })).toEqual([]);
+    expect(thrown(HeldItemId.ToxicOrb, { typeOverride: [PokemonType.Steel] })).toEqual([]);
   });
 
   it("leaves the other types and confusion alone", () => {
@@ -223,26 +257,34 @@ describe("Pickpocket and Glu (sticky-hold)", () => {
 });
 
 describe("Bajoues (cheek-pouch)", () => {
+  const HEAL = Math.floor(400 / 3);
+  const BERRY = 100;
+  const holder = { abilityId: "cheek-pouch", heldItemId: HeldItemId.SitrusBerry, currentHp: 10 };
+  const self = { x: 2, y: 2 };
+
+  it.each(["stuff-cheeks", "teatime"])("heals once for the berry %s has it eat", (moveId) => {
+    const { caster } = playMove(moveId, { caster: { ...holder, maxHp: 400 }, at: self });
+    expect(caster.currentHp).toBe(10 + BERRY + HEAL);
+  });
+
   it("counts each berry for its own eater, even two of the same", () => {
-    const eater = { ...MockPokemon.base, id: "eater", abilityId: "cheek-pouch", currentHp: 10 };
-    const berry = { itemId: HeldItemId.OranBerry };
-    const itemRegistry = loadData().itemRegistry;
-    const heals = (eatenById?: string) =>
-      cheekPouchHeals(
-        [eater],
-        [
-          {
-            type: BattleEventType.HeldItemConsumed,
-            pokemonId: "eater",
-            ...berry,
-            ...(eatenById === undefined ? {} : { eatenById }),
-          },
-          { type: BattleEventType.BerryEaten, eaterId: "other", ...berry },
-        ],
-        itemRegistry,
-      );
-    expect(heals()).not.toEqual([]);
-    expect(heals("other")).toEqual([]);
+    const { caster, foe } = playMove("teatime", {
+      caster: { ...holder, maxHp: 400 },
+      foe: { heldItemId: HeldItemId.SitrusBerry, currentHp: 10, maxHp: 400 },
+      at: self,
+    });
+    expect(caster.currentHp).toBe(10 + BERRY + HEAL);
+    expect(foe.currentHp).toBe(10 + BERRY);
+  });
+
+  it("leaves Ruminant and Symbiose the berry eaten on demand", () => {
+    const { caster } = playMove("teatime", {
+      caster: { ...holder, abilityId: "cud-chew" },
+      ally: { abilityId: "symbiosis", heldItemId: HeldItemId.Leftovers },
+      at: self,
+    });
+    expect(caster.chewedBerry?.itemId).toBe(HeldItemId.SitrusBerry);
+    expect(caster.heldItemId).toBe(HeldItemId.Leftovers);
   });
 });
 
@@ -264,6 +306,47 @@ describe("the real Speed", () => {
     expect(power({ abilityId: "unburden", unburdenActive: true })).toBeGreaterThan(plain);
     expect(power({}, { heldItemId: HeldItemId.ChoiceScarf })).toBeLessThan(plain);
     expect(power({}, { heldItemId: HeldItemId.LaggingTail })).toBe(plain);
+  });
+
+  it.each(["electro-ball", "gyro-ball"])("%s keeps what the asker has not seen out", (moveId) => {
+    const foreseen = (foe: Partial<PokemonInstance>, isBlind = true) => {
+      const { engine, state } = setupMove(moveId, { foe, weather: Weather.Sun });
+      const target = state.pokemon.get("foe");
+      if (target === undefined) {
+        throw new Error("no foe");
+      }
+      const read = () => engine.previewMove("caster", moveId, "foe")?.damage?.max;
+      return isBlind ? engine.withoutUnseen(target, read) : read();
+    };
+    const plain = foreseen({});
+    for (const hidden of [
+      { heldItemId: HeldItemId.ChoiceScarf },
+      { heldItemId: HeldItemId.IronBall },
+      { abilityId: "chlorophyll" },
+    ]) {
+      const real = foreseen(hidden, false);
+      expect(real).not.toBe(plain);
+      expect(foreseen(hidden)).toBe(plain);
+      expect(foreseen({ ...hidden, revealedItem: true, revealedAbility: true })).toBe(real);
+    }
+  });
+
+  it.each(["electro-ball", "gyro-ball"])("%s foresees the wind its user turns to", (moveId) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const foreseen = (orientation: Direction, blows = true) => {
+      const { engine, state } = setupMove(moveId, {
+        caster: { orientation },
+        foe: { combatStats: { ...EVEN_STATS, speed: 30 } },
+      });
+      if (blows) {
+        setTailwind(state, MockPokemon.base, Direction.East);
+      }
+      const max = engine.previewMove("caster", moveId, "foe", FOE_TILE)?.damage?.max;
+      expect(state.pokemon.get("caster")?.orientation).toBe(orientation);
+      return max;
+    };
+    expect(foreseen(Direction.North)).toBe(foreseen(Direction.East));
+    expect(foreseen(Direction.North)).not.toBe(foreseen(Direction.North, false));
   });
 
   it("shows on the panel, its item left out", () => {
@@ -321,6 +404,42 @@ describe("Parapluie Solide (utility-umbrella)", () => {
     expect(damage(Weather.Rain, HeldItemId.UtilityUmbrella)).toBe(damage(Weather.None));
     expect(damage(Weather.Sandstorm, HeldItemId.UtilityUmbrella)).toBeLessThan(
       damage(Weather.None),
+    );
+  });
+});
+
+describe("Parapluie Solide on Glissade and Chlorophylle", () => {
+  it.each([
+    ["swift-swim", Weather.Rain, 1],
+    ["chlorophyll", Weather.Sun, 1],
+    ["sand-rush", Weather.Sandstorm, 2],
+  ])("%s", (abilityId, weather, factor) => {
+    const speeds = (caster: Partial<PokemonInstance>) => {
+      const { engine, state } = setupMove("electro-ball", { caster, weather });
+      const mon = state.pokemon.get("caster");
+      return {
+        shown: mon && engine.getDisplaySpeed(mon),
+        tempo: engine.getEffectiveSpeed("caster"),
+        power: engine.previewMove("caster", "electro-ball", "foe", FOE_TILE)?.damage?.max,
+      };
+    };
+    const heldItemId = HeldItemId.UtilityUmbrella;
+    const sheltered = speeds({ abilityId, heldItemId });
+    expect(sheltered).toEqual(speeds(factor === 1 ? { heldItemId } : { abilityId }));
+    expect(speeds({ abilityId }).tempo).toBe(speeds({}).tempo * 2);
+  });
+});
+
+describe("Courroupace (anger-shell) and Folle Furie (berserk)", () => {
+  it.each(["anger-shell", "berserk"])("%s waits for the last hit", (abilityId) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const foe = { abilityId, revealedAbility: true, currentHp: 202 };
+    const played = playMove("double-kick", { foe });
+    foreseenDamage(played);
+    const kinds = played.events.map((event) => event.type);
+    expect(played.foe.statStages.spAttack).toBe(1);
+    expect(kinds.lastIndexOf(BattleEventType.DamageDealt)).toBeLessThan(
+      kinds.indexOf(BattleEventType.StatChanged),
     );
   });
 });

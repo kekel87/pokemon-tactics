@@ -21,13 +21,13 @@ export interface ForecastSubject {
  */
 function readAsShown<T>(
   context: Pick<PresentationContext, "isEnemyInfoHidden">,
-  engine: Pick<BattleEngine, "withMonsAs" | "withoutUnseenShell">,
+  engine: Pick<BattleEngine, "withMonsAs" | "withoutUnseen">,
   state: BattleState,
   { attacker, target }: Pick<ForecastSubject, "attacker" | "target">,
   read: () => T,
 ): T {
   if (context.isEnemyInfoHidden()) {
-    return target.playerId === attacker.playerId ? read() : engine.withoutUnseenShell(target, read);
+    return target.playerId === attacker.playerId ? read() : engine.withoutUnseen(target, read);
   }
   const foes = [...state.pokemon.values()].filter((mon) => mon.playerId !== attacker.playerId);
   return engine.withMonsAs(
@@ -42,7 +42,7 @@ function readAsShown<T>(
  */
 export function forecastAsShown(
   context: Pick<PresentationContext, "isEnemyInfoHidden">,
-  engine: Pick<BattleEngine, "previewMove" | "withMonsAs" | "withoutUnseenShell">,
+  engine: Pick<BattleEngine, "previewMove" | "withMonsAs" | "withoutUnseen">,
   state: BattleState,
   subject: ForecastSubject,
 ): MovePreview | null {

@@ -78,14 +78,6 @@ const LAGGING_CT_MOD = 0.8;
 const RETALIATION_BERRY_FRACTION = 8;
 const STICKY_BARB_FRACTION = 8;
 
-const MAJOR_STATUSES: readonly StatusType[] = [
-  StatusType.Burned,
-  StatusType.Frozen,
-  StatusType.Paralyzed,
-  StatusType.Poisoned,
-  StatusType.BadlyPoisoned,
-  StatusType.Asleep,
-];
 const LEEK_HOLDERS: ReadonlySet<string> = new Set(["farfetch-d", "sirfetch-d"]);
 const THICK_CLUB_HOLDERS: ReadonlySet<string> = new Set(["cubone", "marowak"]);
 const CHANSEY_SPECIES_ID = "chansey";
@@ -590,35 +582,14 @@ function emitItemActivated(pokemon: PokemonInstance, itemId: string): BattleEven
   };
 }
 
-function flingStatus(status: StatusType) {
-  return (target: PokemonInstance): BattleEvent[] => {
-    if (target.statusEffects.some((s) => MAJOR_STATUSES.includes(s.type))) {
-      return [];
-    }
-    target.statusEffects.push({ type: status, remainingTurns: null });
-    if (status === StatusType.BadlyPoisoned) {
-      target.toxicCounter = 0;
-    }
-    return [{ type: BattleEventType.StatusApplied, targetId: target.id, status }];
-  };
-}
-
-function flingFlinch(target: PokemonInstance): BattleEvent[] {
-  if (target.volatileStatuses.some((v) => v.type === StatusType.Flinch)) {
-    return [];
-  }
-  target.volatileStatuses.push({ type: StatusType.Flinch, remainingTurns: 1 });
-  return [{ type: BattleEventType.StatusApplied, targetId: target.id, status: StatusType.Flinch }];
-}
-
-/** Secondary effect a thrown non-berry item inflicts on the target (Dégommage). */
-const FLING_EFFECT: Partial<Record<HeldItemId, (target: PokemonInstance) => BattleEvent[]>> = {
-  [HeldItemId.FlameOrb]: flingStatus(StatusType.Burned),
-  [HeldItemId.ToxicOrb]: flingStatus(StatusType.BadlyPoisoned),
-  [HeldItemId.PoisonBarb]: flingStatus(StatusType.Poisoned),
-  [HeldItemId.LightBall]: flingStatus(StatusType.Paralyzed),
-  [HeldItemId.KingsRock]: flingFlinch,
-  [HeldItemId.RazorFang]: flingFlinch,
+/** Status a thrown non-berry item inflicts on the target (Dégommage). */
+const FLING_STATUS: Partial<Record<HeldItemId, StatusType>> = {
+  [HeldItemId.FlameOrb]: StatusType.Burned,
+  [HeldItemId.ToxicOrb]: StatusType.BadlyPoisoned,
+  [HeldItemId.PoisonBarb]: StatusType.Poisoned,
+  [HeldItemId.LightBall]: StatusType.Paralyzed,
+  [HeldItemId.KingsRock]: StatusType.Flinch,
+  [HeldItemId.RazorFang]: StatusType.Flinch,
 };
 
 /**
@@ -718,12 +689,12 @@ function deepSeaItem(id: HeldItemId, appliesToAttacker: boolean): HeldItemHandle
   };
 }
 
-/** Stamp each held item with its optional fling secondary (Dégommage); fling power comes from the
+/** Stamp each held item with the status it gives once thrown (Dégommage); fling power comes from the
  * reference data merge (load-items). */
 function withFlingMetadata(handler: HeldItemHandler): HeldItemHandler {
   // A handler's id is always a HeldItemId at runtime (the registry is keyed by it).
-  const onFling = FLING_EFFECT[handler.id as HeldItemId];
-  return onFling ? { ...handler, onFling } : handler;
+  const flingStatus = FLING_STATUS[handler.id as HeldItemId];
+  return flingStatus === undefined ? handler : { ...handler, flingStatus };
 }
 
 const baseItemHandlers: HeldItemHandler[] = [
