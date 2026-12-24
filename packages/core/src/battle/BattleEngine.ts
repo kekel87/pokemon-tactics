@@ -101,6 +101,12 @@ import {
   computeCtGain,
   computeMoveCost,
 } from "./ct-costs";
+import {
+  conditionSpeedMultiplier,
+  type SpeedContext,
+  speedWithoutItem,
+  terrainSpeedMultiplier,
+} from "./current-speed";
 import { estimateDamage, getTypeEffectiveness } from "./damage-calculator";
 import {
   type CasterMoveContext,
@@ -159,7 +165,6 @@ import {
 } from "./field-global-system";
 import {
   decrementFieldTerrainsTimer,
-  getFieldTerrainAt,
   isEnemyPsychicBarrierAt,
   isOnFieldTerrain,
   PSYCHIC_BARRIER_IMPACT_HEIGHT,
@@ -225,7 +230,6 @@ import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
 import { isDamageRecoil } from "./paid-recoil";
-import { paradoxSpeedMultiplier } from "./paradox-boost";
 import { paysLifeOrb, silencesAfterEffects } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
@@ -249,7 +253,12 @@ import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
 import { withStrongerCategory } from "./stronger-category";
 import { shouldSubstituteBlock } from "./substitute-system";
-import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
+import {
+  canImposeWeather,
+  summonWeathersBySpeed,
+  type WeatherSummon,
+  weatherSetter,
+} from "./summon-weather";
 import { strikesRepeatedly } from "./surely-hits-twice";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
@@ -311,8 +320,6 @@ interface MovementProfile {
 
 /** Normalise, Peau Gelée, Peau Féérique: power bonus of a damaging move whose type they change. */
 const ABILITY_TYPE_POWER_MULTIPLIER = 1.2;
-
-const SLOW_START_SPEED_MULTIPLIER = 0.5;
 
 const UNKNOWN_MON_PROFILE: MovementProfile = {
   isFlying: false,
@@ -672,13 +679,10 @@ export class BattleEngine {
     );
     // Resolved here, where the state and the held items are known (Dégommage, Hommage Posthume…).
     const move: MoveDefinition = {
-      ...resolveDynamicPower(
-        damageContext.resolvedMove,
-        striker,
-        defender,
-        board,
-        this.itemRegistry ?? undefined,
-      ),
+      ...resolveDynamicPower(damageContext.resolvedMove, striker, defender, {
+        ...this.speedContext(),
+        state: board,
+      }),
       dynamicPower: undefined,
     };
     const attackerHeight = this.grid.getTile(originPosition)?.height ?? 0;
@@ -3558,7 +3562,7 @@ export class BattleEngine {
         weatherSummons.push({ setter: pokemon, weather, baseTurns: turns });
       }
     }
-    this.startupEvents.push(...summonWeathersBySpeed(this.state, weatherSummons));
+    this.startupEvents.push(...summonWeathersBySpeed(this.speedContext(), weatherSummons));
     // After the weather: Météo and Don Floral pick their form from it.
     for (const pokemon of this.state.pokemon.values()) {
       const ability = this.abilityRegistry.getForPokemon(pokemon);
@@ -6292,7 +6296,11 @@ export class BattleEngine {
     const hasWeather = activeWeather !== Weather.None;
     const matchesSpeed = hasWeather && handler.weatherSpeedBoost?.weather === activeWeather;
     const matchesEvasion = hasWeather && handler.weatherEvasionBoost?.weather === activeWeather;
-    if (!matchesSpeed && !matchesEvasion && this.terrainSpeedMultiplier(pokemon) === 1) {
+    if (
+      !matchesSpeed &&
+      !matchesEvasion &&
+      terrainSpeedMultiplier(this.speedContext(), pokemon) === 1
+    ) {
       return;
     }
     const event: BattleEvent = {
@@ -6579,52 +6587,31 @@ export class BattleEngine {
       return 0;
     }
     return Math.floor(
-      effectiveBaseSpeed(pokemon) *
-        this.statusSpeedMultiplier(pokemon) *
-        this.abilitySpeedMultiplier(pokemon),
+      effectiveBaseSpeed(pokemon) * conditionSpeedMultiplier(this.speedContext(), pokemon),
     );
   }
 
-  /** Paralysis halves the Speed; Pied Véloce (quick-feet) turns any major status into a boost. */
-  private statusSpeedMultiplier(pokemon: PokemonInstance): number {
-    const boost = this.abilityRegistry?.getForPokemon(pokemon)?.statusSpeedBoost;
-    if (boost && pokemon.statusEffects.some((status) => isMajorStatus(status.type))) {
-      return boost.multiplier;
-    }
-    return pokemon.statusEffects.some((status) => status.type === StatusType.Paralyzed)
-      ? this.statusRules.paralysis.speedMult
-      : 1;
+  private speedContext(): SpeedContext {
+    return {
+      state: this.state,
+      abilityRegistry: this.abilityRegistry ?? undefined,
+      itemRegistry: this.itemRegistry ?? undefined,
+      statusRules: this.statusRules,
+    };
   }
 
-  /** Surf Caudal (surge-surfer): what the terrain under the holder does to its Speed. */
-  private terrainSpeedMultiplier(pokemon: PokemonInstance): number {
-    const boost = this.abilityRegistry?.getForPokemon(pokemon)?.terrainSpeedBoost;
-    return boost !== undefined && getFieldTerrainAt(this.state, pokemon.position) === boost.terrain
-      ? boost.multiplier
-      : 1;
+  /** The Speed the panel shows, its item left out. */
+  getDisplaySpeed(pokemon: PokemonInstance): number {
+    return speedWithoutItem(this.speedContext(), pokemon);
   }
 
-  /**
-   * Glissade and the like under their weather, Surf Caudal on its terrain, Début Calme, Paléosynthèse
-   * and Charge Quantique.
-   */
-  private abilitySpeedMultiplier(pokemon: PokemonInstance): number {
-    const handler = this.abilityRegistry?.getForPokemon(pokemon);
-    if (!handler || pokemon.currentHp <= 0) {
-      return 1;
-    }
-    const weather = this.getEffectiveWeather();
-    const { weatherSpeedBoost, slowStartTurns = 0 } = handler;
-    const weatherMultiplier =
-      weatherSpeedBoost?.weather === weather ? weatherSpeedBoost.multiplier : 1;
-    const slowStartMultiplier =
-      (pokemon.abilityTurnCounter ?? 0) < slowStartTurns ? SLOW_START_SPEED_MULTIPLIER : 1;
-    return (
-      weatherMultiplier *
-      this.terrainSpeedMultiplier(pokemon) *
-      slowStartMultiplier *
-      paradoxSpeedMultiplier(this.state, pokemon, weather)
-    );
+  /** True if `setter` can replace the standing weather, whose setter is read as `asSeen` tells it. */
+  canImposeWeather(
+    setter: PokemonInstance,
+    asSeen: (pokemon: PokemonInstance) => PokemonInstance,
+  ): boolean {
+    const rival = weatherSetter(this.state);
+    return canImposeWeather(this.speedContext(), setter, rival && asSeen(rival));
   }
 
   private getCtGainForPokemon(pokemonId: string): number {

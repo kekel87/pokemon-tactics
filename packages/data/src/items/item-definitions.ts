@@ -1511,8 +1511,8 @@ const baseItemHandlers: HeldItemHandler[] = [
   { id: HeldItemId.IronBall, onCtGainModify: () => HALVED_CT_MOD },
 
   // Encens Plein et Ralentiqueue : pas de priorité sur la grille, « agit en dernier » ralentit le gain de CT.
-  { id: HeldItemId.FullIncense, onCtGainModify: () => LAGGING_CT_MOD },
-  { id: HeldItemId.LaggingTail, onCtGainModify: () => LAGGING_CT_MOD },
+  { id: HeldItemId.FullIncense, actsLast: true, onCtGainModify: () => LAGGING_CT_MOD },
+  { id: HeldItemId.LaggingTail, actsLast: true, onCtGainModify: () => LAGGING_CT_MOD },
 
   // Herbe Pouvoir : saute le tour de charge une fois (BattleEngine). Marqueur.
   { id: HeldItemId.PowerHerb },

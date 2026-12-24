@@ -154,13 +154,7 @@ function dealSingleHit(
   const events: BattleEvent[] = [];
   const facingMod = context.facingModifierMap.get(target.id) ?? 1.0;
   const activeWeather = damageContext.activeWeather;
-  let resolvedMove = resolveDynamicPower(
-    damageContext.resolvedMove,
-    striker,
-    target,
-    context.state,
-    context.itemRegistry,
-  );
+  let resolvedMove = resolveDynamicPower(damageContext.resolvedMove, striker, target, context);
   if (hitPowerOverride !== undefined) {
     resolvedMove = { ...resolvedMove, power: hitPowerOverride };
   }
