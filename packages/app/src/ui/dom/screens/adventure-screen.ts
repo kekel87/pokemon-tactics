@@ -1,4 +1,5 @@
 import {
+  type AdventureSave,
   exportAdventureSave,
   importAdventureSave,
   newAdventureSave,
@@ -28,12 +29,30 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     openWorldMap();
   };
   let status: HTMLElement | null = null;
-  const importGame = async (): Promise<void> => {
+  const openImported = (save: AdventureSave): void => {
+    startAdventure(save);
+    openWorldMap();
+  };
+  /** Le fichier lu, en attente du second appui qui remplace la partie en cours. */
+  let imported: AdventureSave | null = null;
+  const importGame = async (button: HTMLButtonElement): Promise<void> => {
+    if (imported !== null) {
+      openImported(imported);
+      return;
+    }
     try {
       const save = await importAdventureSave();
-      if (save !== null) {
-        startAdventure(save);
-        openWorldMap();
+      if (save === null) {
+        return;
+      }
+      if (currentAdventure() === null) {
+        openImported(save);
+        return;
+      }
+      imported = save;
+      button.textContent = story("adventure.newSure");
+      if (status !== null) {
+        status.textContent = "";
       }
     } catch {
       if (status !== null) {
@@ -64,9 +83,13 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
         });
         buttons.append(resume);
       }
+      const importButton = menuButton(
+        story("adventure.import"),
+        () => void importGame(importButton),
+      );
       buttons.append(
         save === null ? menuButton(t("adventure.new"), newGame) : confirmedButton(newGame),
-        menuButton(story("adventure.import"), () => void importGame()),
+        importButton,
       );
       if (save !== null) {
         buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
