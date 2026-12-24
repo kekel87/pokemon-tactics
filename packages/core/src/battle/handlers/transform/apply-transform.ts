@@ -3,6 +3,7 @@ import type { PokemonType } from "../../../enums/pokemon-type";
 import { StatName } from "../../../enums/stat-name";
 import type { BattleEvent } from "../../../types/battle-event";
 import type { PokemonInstance } from "../../../types/pokemon-instance";
+import { startingDefinitionId } from "../../battle-form";
 import { effectiveBaseSpeed } from "../../effective-base-speed";
 import { effectiveCombatStats } from "../../effective-combat-stats";
 import { effectiveGender } from "../../effective-gender";
@@ -53,6 +54,8 @@ export function applyTransform(
 
   caster.transformState = {
     definitionId: target.definitionId,
+    startingDefinitionId:
+      target.transformState?.startingDefinitionId ?? startingDefinitionId(target),
     combatStats: { ...effectiveCombatStats(target) },
     baseSpeed: effectiveBaseSpeed(target),
     types: [...targetTypes],

@@ -48,6 +48,8 @@ export function hpShownAfter(
         [event.casterId, event.pooledHp],
         [event.targetId, event.pooledHp],
       ];
+    case BattleEventType.FormChanged:
+      return event.hp === undefined ? [] : [[event.pokemonId, event.hp.current]];
     case BattleEventType.PokemonRevived:
       return [[event.pokemonId, event.hp]];
     case BattleEventType.PokemonKo:

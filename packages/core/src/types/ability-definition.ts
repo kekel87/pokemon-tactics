@@ -352,6 +352,8 @@ export interface AbilityHandler {
   onStatChangeBlocked?: (context: StatChangeBlockContext) => BlockResult;
   onAfterStatLowered?: (context: AbilityStatLoweredContext) => BattleEvent[];
   onTypeImmunity?: (context: TypeImmunityContext) => BlockResult;
+  /** The form the holder joins the battle in, before anyone's turn order is worked out (Banc). */
+  entryForm?: (self: PokemonInstance) => string | undefined;
   onBattleStart?: (context: BattleStartContext) => BattleEvent[];
   onAuraCheck?: (context: AuraCheckContext) => BattleEvent[];
   onEndTurn?: (context: AbilityEndTurnContext) => BattleEvent[];

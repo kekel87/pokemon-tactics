@@ -16,7 +16,9 @@ import type {
 import {
   type AbilityHandlerRegistry,
   BattleEngine,
+  type BattleForm,
   type BattleState,
+  buildBattleForms,
   computeCombatStats,
   computeMovement,
   createPrng,
@@ -36,6 +38,7 @@ import {
   Weather,
 } from "@pokemon-tactic/core";
 import {
+  BATTLE_FORMS,
   getBattleAbility,
   loadData,
   lockedHeldItemIds,
@@ -65,6 +68,8 @@ interface CreateInstanceOverrides {
   moveIds?: readonly string[];
   abilityId?: string;
   lockedHeldItemIds?: HeldItemId[];
+  /** What it may turn into during the battle (`BATTLE_FORMS`). */
+  battleFormDefinitions?: readonly PokemonDefinition[];
 }
 
 function createPokemonInstance(
@@ -92,6 +97,14 @@ function createPokemonInstance(
   }
   const combatStats = computeCombatStats(definition.baseStats, level, nature, overrides.statSpread);
   const abilityId = overrides.abilityId ?? definition.abilityId;
+  const battleForms: BattleForm[] = overrides.battleFormDefinitions
+    ? buildBattleForms(
+        [definition, ...overrides.battleFormDefinitions],
+        level,
+        nature,
+        overrides.statSpread,
+      )
+    : [];
   return {
     id: instanceId,
     definitionId: definition.id,
@@ -125,6 +138,7 @@ function createPokemonInstance(
     ...(overrides.lockedHeldItemIds && overrides.lockedHeldItemIds.length > 0
       ? { lockedHeldItemIds: overrides.lockedHeldItemIds }
       : {}),
+    ...(battleForms.length > 0 ? { battleForms } : {}),
   };
 }
 
@@ -252,6 +266,16 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
     }
 
     const overrides: CreateInstanceOverrides = { lockedHeldItemIds: lockedHeldItemIds(speciesId) };
+    const battleFormIds = BATTLE_FORMS[definitionId];
+    if (battleFormIds !== undefined) {
+      overrides.battleFormDefinitions = battleFormIds.map((formId) => {
+        const form = pokemonDefinitions.get(formId);
+        if (!form) {
+          throw new Error(`Unknown battle form: ${formId}`);
+        }
+        return form;
+      });
+    }
     // `adjustLevel` RÉÉCRIT, il ne refuse pas : il l'emporte donc sur le niveau propre du Pokemon,
     // par définition (modèle Showdown, cf. BattleFormatRules). Un format qui ne l'impose pas laisse
     // chacun au sien.
