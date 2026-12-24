@@ -337,9 +337,9 @@ async function main(): Promise<void> {
     ).map((pokemon) => [pokemon.id, pokemon.dexNumber]),
   );
   const missingCries: string[] = [];
-  // A form plays its species' cry (`cry-id.ts`).
-  const species = playablePokemon.filter(({ id }) => getSpeciesId(id) === id);
-  await inBatches(species, async ({ id }) => {
+  // A form plays its species' cry (`cry-id.ts`), whether or not the base form is itself playable.
+  const speciesIds = [...new Set(playablePokemon.map(({ id }) => getSpeciesId(id)))];
+  await inBatches(speciesIds, async (id) => {
     const dexNumber = dexNumbers.get(id);
     const raw = join(RAW_DIR, "cries", `${id}.ogg`);
     if (dexNumber !== undefined && (await download(`${POKEAPI_CRIES_URL}/${dexNumber}.ogg`, raw))) {
