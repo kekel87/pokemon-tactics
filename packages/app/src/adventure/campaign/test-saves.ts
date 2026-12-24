@@ -4,6 +4,7 @@ import {
   BADGE_OF_LEADER,
   Flag,
   gymLineup,
+  KeyItem,
   rivalAt,
   type Starter,
   siteById,
@@ -446,7 +447,7 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   }
   if (checkpoint.parcelDelivered) {
     save.flags.push(Flag.ParcelReceived, Flag.ParcelDelivered);
-    save.keyItems.push("pokedex");
+    save.keyItems.push(KeyItem.Pokedex);
     save.bag[AdventureItemId.PokeBall] = 5;
   }
   save.bag[AdventureItemId.Potion] = checkpoint.potions;
