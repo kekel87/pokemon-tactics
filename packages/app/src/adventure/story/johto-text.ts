@@ -1,0 +1,459 @@
+/**
+ * Les textes de Johto (plan 322), dans les trois langues ; `story-text.ts` les ajoute au script commun.
+ * Les répliques résument celles de HeartGold : peu de texte, seuls les personnages de la trame parlent.
+ */
+export const JOHTO_FR = {
+  "person.elm": "Prof. Orme",
+  "person.mrPokemon": "M. Pokémon",
+  "person.silver": "Silver",
+  "johto.elm.hello": "Ah, te voilà ! Bienvenue dans mon laboratoire de Bourg Geon !",
+  "johto.elm.me": "Je m'appelle Orme. J'étudie le comportement des Pokémon et leur évolution.",
+  "johto.elm.world":
+    "Ici, les dresseurs dirigent leurs Pokémon sur le terrain, case par case. J'ai justement besoin de quelqu'un comme toi.",
+  "johto.elm.askName": "Au fait, rappelle-moi… comment t'appelles-tu ?",
+  "johto.elm.errand":
+    "{name} ! J'ai une course à te confier : M. Pokémon, au nord de Ville Griotte, a fait une découverte. Mais pas question de partir sans Pokémon.",
+  "johto.elm.choose": "{name}, l'un de ces trois Pokémon t'accompagnera. Lequel choisis-tu ?",
+  "johto.elm.confirm": "Tu choisis {pokemon} ? C'est un très bon Pokémon !",
+  "johto.elm.trainer":
+    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
+  "johto.elm.go":
+    "M. Pokémon habite au bout de la Route 30, après Ville Griotte. Je compte sur toi, {name} !",
+  "johto.visit.mrPokemon": "Maison de M. Pokémon",
+  "johto.mrPokemon.egg":
+    "Tu viens de la part du Prof. Orme ? Voici ce que je veux lui faire examiner. Personne n'en a jamais vu de pareil !",
+  "johto.egg.got": "Tu obtiens l'Œuf Mystère !",
+  "johto.oak.pokedex":
+    "Je suis le Prof. Chen, un ami de M. Pokémon. Orme t'a confié un Pokémon rare ? Alors ceci te revient aussi.",
+  "johto.pokedex.got": "Tu obtiens le Pokédex !",
+  "johto.mrPokemon.rest":
+    "Tes Pokémon se sont reposés pendant que nous parlions. Rapporte vite cet œuf au Prof. Orme !",
+  "johto.visit.elmLab": "Labo du Prof. Orme",
+  "johto.elm.egg":
+    "{name}, quelle histoire ! Un garçon aux cheveux rouges m'a volé un Pokémon… Tu l'as affronté ? Il s'appelle donc Silver. Et cet œuf, c'est la découverte de M. Pokémon ? Je vais l'étudier.",
+  "johto.balls.got": "Tu obtiens 5 Poké Balls !",
+  "johto.elm.gyms":
+    "Tu as du talent, {name}. Pourquoi ne pas défier les Arènes de Johto ? La plus proche est à Mauville. Son champion s'appelle Albert.",
+  "johto.rival.cherrygrove":
+    "… On t'a donné un Pokémon au labo ? Quel gâchis, pour quelqu'un d'aussi faible. Le mien aussi vient de là. Je vais te montrer !",
+  "johto.rival.azalea":
+    "Il paraît que la Team Rocket est de retour, et que tu l'as chassée du Puits Ramoloss ? Tu mens. Prouve-le !",
+  "johto.rival.victoryRoad":
+    "Encore toi ? Tu vas à la Ligue ? Pas la peine : c'est moi qui deviendrai le meilleur dresseur du monde !",
+  "johto.rival.site": "… Toi ? Je cherche des Pokémon forts, pas des faibles. Écarte-toi !",
+  "johto.rival.won": "Humpf ! Tu as gagné contre un Pokémon qui débute. Ne t'emballe pas.",
+  "johto.rival.lost": "Humpf ! Je savais bien que tu ne valais rien.",
+  "johto.lock.egg": "Tu as un œuf à rapporter au Prof. Orme avant d'aller plus loin.",
+  "johto.lock.zephyr":
+    "Un homme t'arrête : « La route est longue vers le sud. Va d'abord gagner le Badge Zéphyr à l'Arène de Mauville ! »",
+  "johto.lock.cut":
+    "Un petit arbre barre le chemin. Avec la CS Coupe et le Badge Essaim, on pourrait le couper.",
+  "johto.lock.sudowoodo":
+    "Un drôle d'arbre gigote au milieu de la route. Il faudrait l'arroser… La championne de Doublonville saurait comment.",
+  "johto.lock.surf":
+    "L'eau barre la route. Avec la CS Surf et le Badge Brume, un Pokémon pourrait te porter.",
+  "johto.lock.waterfall":
+    "Une grande cascade barre la route. Avec la CS Cascade et le Badge Lever, on pourrait la remonter.",
+  "johto.lock.whirlpool":
+    "Des tourbillons entourent les îles. Avec la CS Siphon et le Badge Glacier, on pourrait les traverser.",
+  "johto.lock.ledges": "Les rebords sont trop hauts : par ici, on ne fait que descendre.",
+  "johto.lock.bellTower":
+    "Un sage t'arrête : « Seuls ceux qui ont le Badge Brume peuvent approcher de la Tour Carillon. »",
+  "johto.lock.route44":
+    "Un vendeur louche bloque la sortie d'Acajou. Tant que la Team Rocket sévit, impossible de passer.",
+  "johto.lock.dragonsDen":
+    "Le gardien de l'Antre du Dragon : « Seuls ceux que Sandra a reconnus peuvent entrer. »",
+  "johto.lock.badges":
+    "Un garde : « Seuls les dresseurs qui ont les 8 badges de Johto peuvent passer. »",
+  "johto.lock.gymSprout":
+    "L'Arène t'attend, mais Albert conseille d'abord de faire tes preuves auprès des sages de la Tour Chétiflor.",
+  "johto.lock.gymSlowpoke":
+    "Un sbire de la Team Rocket garde la porte de l'Arène. Il se passe quelque chose au Puits Ramoloss…",
+  "johto.lock.gymBurnedTower": "Mortimer n'est pas là : il est parti à la Tour Cendrée.",
+  "johto.lock.gymMedicine":
+    "Jasmine veille sur Pharamp, malade, en haut du Phare. Il lui faut un médicament d'Irisia, de l'autre côté de la mer.",
+  "johto.lock.gymRocket":
+    "Un homme garde l'Arène. Une étrange boutique d'Acajou cache quelque chose…",
+  "johto.lock.gymClair":
+    "L'Arène d'Ébènelle est fermée tant que la Team Rocket occupe la Tour Radio de Doublonville.",
+  "johto.lock.hideout":
+    "La boutique a l'air ordinaire. Une étrange onde radio vient du Lac Colère, au nord…",
+  "johto.lock.radioTower":
+    "L'accueil de la Tour Radio : « Les étages sont réservés au personnel. »",
+  "johto.lock.warehouse": "La porte de l'entrepôt est verrouillée. Il faut la Clé Sous-Sol.",
+  "johto.lock.radioTowerTop": "Le volet du dernier étage est fermé. Il faut la Carte Magnétique.",
+  "johto.lock.kimonoGirls":
+    "Les Kimonos sont absentes. Elles attendent un dresseur qui a le Badge Lever.",
+  "johto.site.sproutTower": "Monter dans la Tour Chétiflor",
+  "johto.site.unionCaveDepths": "Descendre au fond des Caves",
+  "johto.site.slowpokeWell": "Descendre dans le Puits",
+  "johto.site.goldenrodTunnel": "Souterrain",
+  "johto.site.burnedTower": "Explorer la Tour Cendrée",
+  "johto.site.danceTheater": "Théâtre de Danse",
+  "johto.site.lighthouse": "Monter dans le Phare",
+  "johto.site.mtMortar": "Explorer le Mont Creuset",
+  "johto.site.mtMortarDepths": "Remonter la cascade",
+  "johto.site.mahoganyHideout": "Repaire Rocket",
+  "johto.site.radioTower": "Entrer dans la Tour Radio",
+  "johto.site.goldenrodWarehouse": "Entrepôt du Souterrain",
+  "johto.site.radioTowerTop": "Dernier étage de la Tour",
+  "johto.site.dragonsDen": "Épreuve de l'Antre",
+  "johto.site.kimonoGirls": "Défi des Kimonos",
+  "johto.site.eliteFour": "Ligue Pokémon",
+  "johto.reward.sproutTower":
+    "Le Doyen s'incline : « Tes Pokémon et toi, vous vous battez d'un même cœur. Va donc voir Albert à l'Arène ! »",
+  "johto.reward.unionCaveDepths":
+    "Le fond des Caves est calme. Un cri résonne parfois au bord du lac souterrain…",
+  "johto.reward.slowpokeWell":
+    "La Team Rocket s'enfuit : les Ramoloss sont saufs ! Fargas te remercie, et Hector rouvre l'Arène.",
+  "johto.reward.goldenrodTunnel": "Tu as battu tous les dresseurs du Souterrain !",
+  "johto.reward.burnedTower":
+    "Trois Pokémon légendaires s'éveillent sous la Tour et filent à travers Johto ! Mortimer rentre à son Arène.",
+  "johto.reward.surf":
+    "Les Kimonos saluent ta victoire. Un gentleman du public te donne la CS Surf !",
+  "johto.reward.lighthouse":
+    "En haut du Phare, Jasmine veille sur Pharamp : « S'il te plaît, va chercher son médicament à Irisia ! »",
+  "johto.reward.mtMortar": "Tu as battu tous les dresseurs du Mont Creuset !",
+  "johto.reward.mtMortarDepths":
+    "Derrière la cascade, le Karatéka s'incline : il a un Pokémon à te confier.",
+  "johto.reward.mahoganyHideout":
+    "L'émetteur est arrêté, et Peter te remercie : le Lac Colère va retrouver son calme.",
+  "johto.reward.basementKey":
+    "Le faux directeur avoue tout et te laisse la Clé Sous-Sol : le vrai est enfermé dans l'entrepôt.",
+  "johto.reward.cardKey":
+    "Le directeur est libre ! Il te donne la Carte Magnétique de la Tour Radio.",
+  "johto.reward.radioTower":
+    "La Team Rocket se disperse pour de bon : la Tour Radio est libérée, et Johto avec elle !",
+  "johto.reward.dragonsDen":
+    "Le Maître des Dragons reconnaît ta valeur. De la part du Prof. Orme, tu reçois aussi une Master Ball !",
+  "johto.reward.kimonoGirls":
+    "Les Kimonos dansent, un grelot tinte… Au sommet de la Tour Carillon, quelque chose est revenu.",
+  "johto.reward.hallOfFame": "Ton équipe entre au Hall d'Honneur : {team}.",
+  "johto.gift.togepi.place": "Assistant du Prof. Orme",
+  "johto.gift.togepi.text":
+    "L'assistant du Prof. Orme t'attend au Centre Pokémon : l'Œuf Mystère a éclos, c'est un {pokemon} ! Il est pour toi.",
+  "johto.gift.eevee.place": "Maison de Léo",
+  "johto.gift.eevee.text": "Léo cherche quelqu'un pour s'occuper d'un {pokemon}. Ce sera toi !",
+  "johto.gift.tyrogue.place": "Karatéka du Mont Creuset",
+  "johto.gift.tyrogue.text": "Le Karatéka te confie son {pokemon} : « Entraîne-le bien ! »",
+  "johto.gift.dratini.place": "Autel des Dragons",
+  "johto.gift.dratini.text": "Le Maître des Dragons te confie un {pokemon}.",
+  "leader.falkner.intro":
+    "Je suis Albert, champion de l'Arène de Mauville. On dit qu'un peu d'électricité suffit contre les Pokémon Vol… Je vais te montrer la vraie puissance des oiseaux !",
+  "leader.falkner.won":
+    "Zut… Les oiseaux de mon père ! Bon, tu l'as mérité : voici le Badge Zéphyr.",
+  "item.mystery-egg": "Œuf Mystère",
+  "badge.zephyr-badge": "Badge Zéphyr",
+  "badge.hive-badge": "Badge Essaim",
+  "badge.plain-badge": "Badge Plaine",
+  "badge.fog-badge": "Badge Brume",
+  "badge.storm-badge": "Badge Choc",
+  "badge.mineral-badge": "Badge Minéral",
+  "badge.glacier-badge": "Badge Glacier",
+  "badge.rising-badge": "Badge Lever",
+} as const;
+
+type JohtoTexts = Readonly<Record<keyof typeof JOHTO_FR, string>>;
+
+export const JOHTO_EN: JohtoTexts = {
+  "person.elm": "Prof. Elm",
+  "person.mrPokemon": "Mr. Pokémon",
+  "person.silver": "Silver",
+  "johto.elm.hello": "Ah, there you are! Welcome to my lab in New Bark Town!",
+  "johto.elm.me": "My name is Elm. I study how Pokémon behave and how they evolve.",
+  "johto.elm.world":
+    "Here, Trainers lead their Pokémon on the field, tile by tile. I happen to need someone like you.",
+  "johto.elm.askName": "By the way, remind me… what is your name?",
+  "johto.elm.errand":
+    "{name}! I have an errand for you: Mr. Pokémon, north of Cherrygrove City, has made a discovery. But you can't leave without a Pokémon.",
+  "johto.elm.choose":
+    "{name}, one of these three Pokémon will go with you. Which one do you choose?",
+  "johto.elm.confirm": "You choose {pokemon}? That's a great Pokémon!",
+  "johto.elm.trainer":
+    "You are on the field too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can also be knocked out!",
+  "johto.elm.go":
+    "Mr. Pokémon lives at the end of Route 30, past Cherrygrove City. I'm counting on you, {name}!",
+  "johto.visit.mrPokemon": "Mr. Pokémon's House",
+  "johto.mrPokemon.egg":
+    "Did Prof. Elm send you? This is what I want him to examine. Nobody has ever seen one like it!",
+  "johto.egg.got": "You obtained the Mystery Egg!",
+  "johto.oak.pokedex":
+    "I'm Prof. Oak, a friend of Mr. Pokémon. Elm trusted you with a rare Pokémon? Then you should have this too.",
+  "johto.pokedex.got": "You obtained the Pokédex!",
+  "johto.mrPokemon.rest":
+    "Your Pokémon rested while we were talking. Hurry and take that egg back to Prof. Elm!",
+  "johto.visit.elmLab": "Prof. Elm's Lab",
+  "johto.elm.egg":
+    "{name}, it's terrible! A red-haired boy stole one of my Pokémon… You battled him? So his name is Silver. And this egg is Mr. Pokémon's discovery? I'll study it.",
+  "johto.balls.got": "You obtained 5 Poké Balls!",
+  "johto.elm.gyms":
+    "You have talent, {name}. Why not challenge the Gyms of Johto? The closest one is in Violet City. Its Leader is called Falkner.",
+  "johto.rival.cherrygrove":
+    "… You got a Pokémon at the lab? What a waste on someone so weak. Mine comes from there too. Let me show you!",
+  "johto.rival.azalea":
+    "They say Team Rocket is back, and that you drove them out of Slowpoke Well? You're lying. Prove it!",
+  "johto.rival.victoryRoad":
+    "You again? Going to the League? Don't bother: I'm the one who will be the world's greatest Trainer!",
+  "johto.rival.site": "… You? I'm looking for strong Pokémon, not weak ones. Out of my way!",
+  "johto.rival.won": "Humph! You beat a Pokémon that's just starting out. Don't get excited.",
+  "johto.rival.lost": "Humph! I knew you were worthless.",
+  "johto.lock.egg": "You have an egg to take back to Prof. Elm before going further.",
+  "johto.lock.zephyr":
+    'A man stops you: "It\'s a long road south. Win the Zephyr Badge at the Violet City Gym first!"',
+  "johto.lock.cut":
+    "A small tree blocks the path. With HM Cut and the Hive Badge, it could be cut down.",
+  "johto.lock.sudowoodo":
+    "A strange tree is wiggling in the middle of the road. It needs watering… Goldenrod's Gym Leader would know how.",
+  "johto.lock.surf":
+    "Water blocks the way. With HM Surf and the Fog Badge, a Pokémon could carry you.",
+  "johto.lock.waterfall":
+    "A big waterfall blocks the way. With HM Waterfall and the Rising Badge, it could be climbed.",
+  "johto.lock.whirlpool":
+    "Whirlpools surround the islands. With HM Whirlpool and the Glacier Badge, they could be crossed.",
+  "johto.lock.ledges": "The ledges are too high: you can only go down this way.",
+  "johto.lock.bellTower":
+    'A sage stops you: "Only those who hold the Fog Badge may approach the Bell Tower."',
+  "johto.lock.route44":
+    "A shady salesman blocks the way out of Mahogany Town. No getting past while Team Rocket is around.",
+  "johto.lock.dragonsDen":
+    'The keeper of the Dragon\'s Den: "Only those Clair has acknowledged may enter."',
+  "johto.lock.badges": 'A guard: "Only Trainers with all 8 Johto badges may pass."',
+  "johto.lock.gymSprout":
+    "The Gym is waiting, but Falkner advises you to prove yourself to the sages of Sprout Tower first.",
+  "johto.lock.gymSlowpoke":
+    "A Team Rocket Grunt guards the Gym door. Something is going on at Slowpoke Well…",
+  "johto.lock.gymBurnedTower": "Morty is away: he went to the Burned Tower.",
+  "johto.lock.gymMedicine":
+    "Jasmine is looking after sick Ampharos at the top of the Lighthouse. It needs medicine from Cianwood City, across the sea.",
+  "johto.lock.gymRocket":
+    "A man guards the Gym. A strange shop in Mahogany Town is hiding something…",
+  "johto.lock.gymClair":
+    "The Blackthorn Gym is closed while Team Rocket occupies the Goldenrod Radio Tower.",
+  "johto.lock.hideout":
+    "The shop looks ordinary. A strange radio signal is coming from the Lake of Rage, to the north…",
+  "johto.lock.radioTower": 'The Radio Tower\'s front desk: "The upper floors are staff only."',
+  "johto.lock.warehouse": "The warehouse door is locked. You need the Basement Key.",
+  "johto.lock.radioTowerTop": "The shutter to the top floor is closed. You need the Card Key.",
+  "johto.lock.kimonoGirls":
+    "The Kimono Girls are away. They are waiting for a Trainer with the Rising Badge.",
+  "johto.site.sproutTower": "Climb Sprout Tower",
+  "johto.site.unionCaveDepths": "Go down to the bottom of the cave",
+  "johto.site.slowpokeWell": "Go down the Well",
+  "johto.site.goldenrodTunnel": "Goldenrod Tunnel",
+  "johto.site.burnedTower": "Explore the Burned Tower",
+  "johto.site.danceTheater": "Dance Theater",
+  "johto.site.lighthouse": "Climb the Lighthouse",
+  "johto.site.mtMortar": "Explore Mt. Mortar",
+  "johto.site.mtMortarDepths": "Climb the waterfall",
+  "johto.site.mahoganyHideout": "Rocket Hideout",
+  "johto.site.radioTower": "Enter the Radio Tower",
+  "johto.site.goldenrodWarehouse": "Tunnel Warehouse",
+  "johto.site.radioTowerTop": "Top floor of the Tower",
+  "johto.site.dragonsDen": "Trial of the Den",
+  "johto.site.kimonoGirls": "Kimono Girls' challenge",
+  "johto.site.eliteFour": "Pokémon League",
+  "johto.reward.sproutTower":
+    'The Elder bows: "You and your Pokémon fight with one heart. Go and see Falkner at the Gym!"',
+  "johto.reward.unionCaveDepths":
+    "The bottom of the cave is quiet. A cry sometimes echoes by the underground lake…",
+  "johto.reward.slowpokeWell":
+    "Team Rocket runs away: the Slowpoke are safe! Kurt thanks you, and Bugsy reopens the Gym.",
+  "johto.reward.goldenrodTunnel": "You beat every Trainer in the Goldenrod Tunnel!",
+  "johto.reward.burnedTower":
+    "Three legendary Pokémon awaken under the Tower and dash across Johto! Morty returns to his Gym.",
+  "johto.reward.surf":
+    "The Kimono Girls applaud your victory. A gentleman in the audience gives you HM Surf!",
+  "johto.reward.lighthouse":
+    'At the top of the Lighthouse, Jasmine watches over Ampharos: "Please get its medicine from Cianwood City!"',
+  "johto.reward.mtMortar": "You beat every Trainer in Mt. Mortar!",
+  "johto.reward.mtMortarDepths":
+    "Behind the waterfall, the Karate King bows: he has a Pokémon to entrust to you.",
+  "johto.reward.mahoganyHideout":
+    "The transmitter is shut down, and Lance thanks you: the Lake of Rage will be calm again.",
+  "johto.reward.basementKey":
+    "The fake Director confesses and leaves you the Basement Key: the real one is locked in the warehouse.",
+  "johto.reward.cardKey": "The Director is free! He gives you the Radio Tower's Card Key.",
+  "johto.reward.radioTower":
+    "Team Rocket disbands for good: the Radio Tower is free, and Johto with it!",
+  "johto.reward.dragonsDen":
+    "The Dragon Master acknowledges your worth. Prof. Elm also sends you a Master Ball!",
+  "johto.reward.kimonoGirls":
+    "The Kimono Girls dance, a bell rings… At the top of the Bell Tower, something has returned.",
+  "johto.reward.hallOfFame": "Your team enters the Hall of Fame: {team}.",
+  "johto.gift.togepi.place": "Prof. Elm's aide",
+  "johto.gift.togepi.text":
+    "Prof. Elm's aide is waiting at the Pokémon Center: the Mystery Egg has hatched, it's a {pokemon}! It's for you.",
+  "johto.gift.eevee.place": "Bill's House",
+  "johto.gift.eevee.text":
+    "Bill is looking for someone to take care of an {pokemon}. That will be you!",
+  "johto.gift.tyrogue.place": "Karate King of Mt. Mortar",
+  "johto.gift.tyrogue.text": 'The Karate King entrusts his {pokemon} to you: "Train it well!"',
+  "johto.gift.dratini.place": "Dragon Shrine",
+  "johto.gift.dratini.text": "The Dragon Master entrusts a {pokemon} to you.",
+  "leader.falkner.intro":
+    "I'm Falkner, the Violet City Gym Leader. People say a jolt of electricity is enough against Flying-type Pokémon… I'll show you the real power of birds!",
+  "leader.falkner.won":
+    "Darn… My dad's cherished birds! All right, you've earned it: here is the Zephyr Badge.",
+  "item.mystery-egg": "Mystery Egg",
+  "badge.zephyr-badge": "Zephyr Badge",
+  "badge.hive-badge": "Hive Badge",
+  "badge.plain-badge": "Plain Badge",
+  "badge.fog-badge": "Fog Badge",
+  "badge.storm-badge": "Storm Badge",
+  "badge.mineral-badge": "Mineral Badge",
+  "badge.glacier-badge": "Glacier Badge",
+  "badge.rising-badge": "Rising Badge",
+};
+
+export const JOHTO_ES: JohtoTexts = {
+  "person.elm": "Prof. Elm",
+  "person.mrPokemon": "Sr. Pokémon",
+  "person.silver": "Silver",
+  "johto.elm.hello":
+    "¡Ah, ya estás aquí! ¡Te doy la bienvenida a mi laboratorio de Pueblo Primavera!",
+  "johto.elm.me": "Me llamo Elm. Estudio el comportamiento de los Pokémon y su evolución.",
+  "johto.elm.world":
+    "Aquí, los Entrenadores dirigen a sus Pokémon en el terreno, casilla a casilla. Justo necesito a alguien como tú.",
+  "johto.elm.askName": "Por cierto, recuérdame… ¿cómo te llamas?",
+  "johto.elm.errand":
+    "¡{name}! Tengo un encargo para ti: el Sr. Pokémon, al norte de Ciudad Cerezo, ha hecho un descubrimiento. Pero no puedes irte sin un Pokémon.",
+  "johto.elm.choose": "{name}, uno de estos tres Pokémon te acompañará. ¿Cuál eliges?",
+  "johto.elm.confirm": "¿Eliges a {pokemon}? ¡Es un Pokémon estupendo!",
+  "johto.elm.trainer":
+    "En el terreno también estás tú: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte fuera de combate!",
+  "johto.elm.go":
+    "El Sr. Pokémon vive al final de la Ruta 30, pasada Ciudad Cerezo. ¡Cuento contigo, {name}!",
+  "johto.visit.mrPokemon": "Casa del Sr. Pokémon",
+  "johto.mrPokemon.egg":
+    "¿Te envía el Prof. Elm? Esto es lo que quiero que examine. ¡Nadie ha visto nunca uno igual!",
+  "johto.egg.got": "¡Has obtenido el Huevo Misterioso!",
+  "johto.oak.pokedex":
+    "Soy el Prof. Oak, un amigo del Sr. Pokémon. ¿Elm te ha confiado un Pokémon raro? Entonces esto también es para ti.",
+  "johto.pokedex.got": "¡Has obtenido la Pokédex!",
+  "johto.mrPokemon.rest":
+    "Tus Pokémon han descansado mientras hablábamos. ¡Lleva pronto ese huevo al Prof. Elm!",
+  "johto.visit.elmLab": "Laboratorio del Prof. Elm",
+  "johto.elm.egg":
+    "¡{name}, qué desastre! Un chico pelirrojo me ha robado un Pokémon… ¿Has luchado contra él? Así que se llama Silver. ¿Y este huevo es el descubrimiento del Sr. Pokémon? Voy a estudiarlo.",
+  "johto.balls.got": "¡Has obtenido 5 Poké Balls!",
+  "johto.elm.gyms":
+    "Tienes talento, {name}. ¿Por qué no desafías los Gimnasios de Johto? El más cercano está en Ciudad Malva. Su líder se llama Pegaso.",
+  "johto.rival.cherrygrove":
+    "… ¿Te han dado un Pokémon en el laboratorio? Qué desperdicio, para alguien tan débil. El mío también viene de allí. ¡Te lo voy a demostrar!",
+  "johto.rival.azalea":
+    "Dicen que el Team Rocket ha vuelto, y que lo has echado del Pozo Slowpoke. Mientes. ¡Demuéstralo!",
+  "johto.rival.victoryRoad":
+    "¿Otra vez tú? ¿Vas a la Liga? No te molestes: ¡yo seré el mejor Entrenador del mundo!",
+  "johto.rival.site": "… ¿Tú? Busco Pokémon fuertes, no débiles. ¡Aparta!",
+  "johto.rival.won": "¡Bah! Has ganado a un Pokémon que acaba de empezar. No te emociones.",
+  "johto.rival.lost": "¡Bah! Ya sabía yo que no valías nada.",
+  "johto.lock.egg": "Tienes que llevar un huevo al Prof. Elm antes de ir más lejos.",
+  "johto.lock.zephyr":
+    "Un hombre te detiene: «El camino al sur es largo. ¡Gana antes la Medalla Céfiro en el Gimnasio de Ciudad Malva!».",
+  "johto.lock.cut":
+    "Un arbolito bloquea el camino. Con la MO Corte y la Medalla Colmena, se podría cortar.",
+  "johto.lock.sudowoodo":
+    "Un árbol extraño se menea en medio del camino. Habría que regarlo… La líder de Ciudad Trigal sabría cómo.",
+  "johto.lock.surf":
+    "El agua bloquea el camino. Con la MO Surf y la Medalla Niebla, un Pokémon podría llevarte.",
+  "johto.lock.waterfall":
+    "Una gran cascada bloquea el camino. Con la MO Cascada y la Medalla Dragón, se podría remontar.",
+  "johto.lock.whirlpool":
+    "Unos remolinos rodean las islas. Con la MO Torbellino y la Medalla Glaciar, se podrían cruzar.",
+  "johto.lock.ledges": "Los desniveles son demasiado altos: por aquí solo se puede bajar.",
+  "johto.lock.bellTower":
+    "Un sabio te detiene: «Solo quienes tienen la Medalla Niebla pueden acercarse a la Torre Campana».",
+  "johto.lock.route44":
+    "Un vendedor sospechoso bloquea la salida de Pueblo Caoba. Mientras el Team Rocket ande suelto, no hay paso.",
+  "johto.lock.dragonsDen":
+    "El guardián de la Guarida Dragón: «Solo pueden entrar aquellos a quienes Débora ha reconocido».",
+  "johto.lock.badges":
+    "Un guardia: «Solo pueden pasar los Entrenadores que tengan las 8 medallas de Johto».",
+  "johto.lock.gymSprout":
+    "El Gimnasio te espera, pero Pegaso aconseja que antes demuestres tu valía ante los sabios de la Torre Bellsprout.",
+  "johto.lock.gymSlowpoke":
+    "Un recluta del Team Rocket vigila la puerta del Gimnasio. Algo pasa en el Pozo Slowpoke…",
+  "johto.lock.gymBurnedTower": "Morti no está: ha ido a la Torre Quemada.",
+  "johto.lock.gymMedicine":
+    "Yasmina cuida de Ampharos, enfermo, en lo alto del Faro. Necesita una medicina de Ciudad Orquídea, al otro lado del mar.",
+  "johto.lock.gymRocket":
+    "Un hombre vigila el Gimnasio. Una extraña tienda de Pueblo Caoba esconde algo…",
+  "johto.lock.gymClair":
+    "El Gimnasio de Ciudad Endrino está cerrado mientras el Team Rocket ocupe la Torre Radio de Ciudad Trigal.",
+  "johto.lock.hideout":
+    "La tienda parece normal. Una extraña señal de radio viene del Lago de la Furia, al norte…",
+  "johto.lock.radioTower":
+    "La recepción de la Torre Radio: «Las plantas superiores son solo para el personal».",
+  "johto.lock.warehouse":
+    "La puerta del almacén está cerrada con llave. Hace falta la Llave Sótano.",
+  "johto.lock.radioTowerTop":
+    "La persiana de la última planta está cerrada. Hace falta la Llave Magnética.",
+  "johto.lock.kimonoGirls":
+    "Las Chicas Kimono no están. Esperan a alguien que tenga la Medalla Dragón.",
+  "johto.site.sproutTower": "Subir a la Torre Bellsprout",
+  "johto.site.unionCaveDepths": "Bajar al fondo de la cueva",
+  "johto.site.slowpokeWell": "Bajar al Pozo",
+  "johto.site.goldenrodTunnel": "Subterráneo",
+  "johto.site.burnedTower": "Explorar la Torre Quemada",
+  "johto.site.danceTheater": "Teatro de Danza",
+  "johto.site.lighthouse": "Subir al Faro",
+  "johto.site.mtMortar": "Explorar el Monte Mortero",
+  "johto.site.mtMortarDepths": "Remontar la cascada",
+  "johto.site.mahoganyHideout": "Guarida Rocket",
+  "johto.site.radioTower": "Entrar en la Torre Radio",
+  "johto.site.goldenrodWarehouse": "Almacén del Subterráneo",
+  "johto.site.radioTowerTop": "Última planta de la Torre",
+  "johto.site.dragonsDen": "Prueba de la Guarida",
+  "johto.site.kimonoGirls": "Desafío de las Chicas Kimono",
+  "johto.site.eliteFour": "Liga Pokémon",
+  "johto.reward.sproutTower":
+    "El Anciano se inclina: «Tus Pokémon y tú lucháis con un solo corazón. ¡Ve a ver a Pegaso al Gimnasio!».",
+  "johto.reward.unionCaveDepths":
+    "El fondo de la cueva está en calma. A veces resuena un grito junto al lago subterráneo…",
+  "johto.reward.slowpokeWell":
+    "El Team Rocket huye: ¡los Slowpoke están a salvo! César te da las gracias y Antón reabre el Gimnasio.",
+  "johto.reward.goldenrodTunnel": "¡Has vencido a todos los Entrenadores del Subterráneo!",
+  "johto.reward.burnedTower":
+    "¡Tres Pokémon legendarios despiertan bajo la Torre y echan a correr por Johto! Morti vuelve a su Gimnasio.",
+  "johto.reward.surf":
+    "Las Chicas Kimono celebran tu victoria. ¡Un caballero del público te da la MO Surf!",
+  "johto.reward.lighthouse":
+    "En lo alto del Faro, Yasmina cuida de Ampharos: «¡Por favor, trae su medicina de Ciudad Orquídea!».",
+  "johto.reward.mtMortar": "¡Has vencido a todos los Entrenadores del Monte Mortero!",
+  "johto.reward.mtMortarDepths":
+    "Detrás de la cascada, el Karateka se inclina: tiene un Pokémon que confiarte.",
+  "johto.reward.mahoganyHideout":
+    "El transmisor está apagado y Lance te da las gracias: el Lago de la Furia recuperará la calma.",
+  "johto.reward.basementKey":
+    "El falso Director lo confiesa todo y te deja la Llave Sótano: el verdadero está encerrado en el almacén.",
+  "johto.reward.cardKey": "¡El Director está libre! Te da la Llave Magnética de la Torre Radio.",
+  "johto.reward.radioTower":
+    "El Team Rocket se disuelve para siempre: ¡la Torre Radio es libre, y Johto también!",
+  "johto.reward.dragonsDen":
+    "El Maestro Dragón reconoce tu valía. ¡De parte del Prof. Elm, recibes también una Master Ball!",
+  "johto.reward.kimonoGirls":
+    "Las Chicas Kimono bailan, suena una campana… En lo alto de la Torre Campana, algo ha vuelto.",
+  "johto.reward.hallOfFame": "Tu equipo entra en el Hall de la Fama: {team}.",
+  "johto.gift.togepi.place": "Ayudante del Prof. Elm",
+  "johto.gift.togepi.text":
+    "El ayudante del Prof. Elm te espera en el Centro Pokémon: el Huevo Misterioso se ha abierto, ¡es un {pokemon}! Es para ti.",
+  "johto.gift.eevee.place": "Casa de Bill",
+  "johto.gift.eevee.text": "Bill busca a alguien que cuide de un {pokemon}. ¡Serás tú!",
+  "johto.gift.tyrogue.place": "Karateka del Monte Mortero",
+  "johto.gift.tyrogue.text": "El Karateka te confía su {pokemon}: «¡Entrénalo bien!».",
+  "johto.gift.dratini.place": "Santuario Dragón",
+  "johto.gift.dratini.text": "El Maestro Dragón te confía un {pokemon}.",
+  "leader.falkner.intro":
+    "Soy Pegaso, líder del Gimnasio de Ciudad Malva. Dicen que basta un poco de electricidad contra los Pokémon de tipo Volador… ¡Te enseñaré el verdadero poder de las aves!",
+  "leader.falkner.won":
+    "Vaya… ¡Las aves de mi padre! Está bien, te la has ganado: aquí tienes la Medalla Céfiro.",
+  "item.mystery-egg": "Huevo Misterioso",
+  "badge.zephyr-badge": "Medalla Céfiro",
+  "badge.hive-badge": "Medalla Colmena",
+  "badge.plain-badge": "Medalla Planicie",
+  "badge.fog-badge": "Medalla Niebla",
+  "badge.storm-badge": "Medalla Tormenta",
+  "badge.mineral-badge": "Medalla Mineral",
+  "badge.glacier-badge": "Medalla Glaciar",
+  "badge.rising-badge": "Medalla Dragón",
+};

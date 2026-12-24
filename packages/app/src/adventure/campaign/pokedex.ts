@@ -1,5 +1,6 @@
 import { getSpeciesId, loadData } from "@pokemon-tactic/data";
-import { type AdventureSave, KANTO_POKEDEX_SIZE } from "./adventure-save";
+import { regionOf } from "../story/regions";
+import type { AdventureSave } from "./adventure-save";
 
 export const PokedexStatus = {
   Unknown: "unknown",
@@ -14,8 +15,9 @@ export interface PokedexEntry {
   status: PokedexStatus;
 }
 
-/** Les 151 entrées du Pokédex de Kanto, dans l'ordre des numéros (plan 309) ; une forme compte pour son espèce. */
-export function kantoPokedex(save: AdventureSave): PokedexEntry[] {
+/** Le Pokédex de la région en cours, dans l'ordre des numéros (plans 309 et 322) ; une forme compte pour son espèce. */
+export function regionPokedex(save: AdventureSave): PokedexEntry[] {
+  const { lastDexNumber } = regionOf(save);
   const seen = new Set(save.seen.map(getSpeciesId));
   const caught = new Set(save.caught.map(getSpeciesId));
   const statusOf = (species: string): PokedexStatus => {
@@ -26,7 +28,7 @@ export function kantoPokedex(save: AdventureSave): PokedexEntry[] {
   };
   return loadData()
     .pokemon.flatMap(({ id, dexNumber }) =>
-      dexNumber !== undefined && dexNumber <= KANTO_POKEDEX_SIZE && getSpeciesId(id) === id
+      dexNumber !== undefined && dexNumber <= lastDexNumber && getSpeciesId(id) === id
         ? [{ dexNumber, species: id, status: statusOf(id) }]
         : [],
     )

@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createPrng } from "@pokemon-tactic/core";
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
-import { STARTERS } from "../../adventure/story/storyline";
+import { AdventureRegionId } from "@pokemon-tactic/data";
+import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
-import { formatRun, type RunReport } from "./robot-report";
+import { formatRun, type RunReport, runGoal } from "./robot-report";
 
 const PUBLIC_DIRECTORY = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -20,19 +20,37 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
   const { values } = parseArgs({
     args: [...args],
     options: {
-      starters: { type: "string", default: STARTERS.join(",") },
+      region: { type: "string", default: AdventureRegionId.Kanto },
+      starters: { type: "string" },
+      until: { type: "string" },
       seeds: { type: "string", default: "1" },
       "max-battles": { type: "string", default: "2500" },
       verbose: { type: "boolean", default: false },
     },
   });
-  const starters = STARTERS.filter((starter) => values.starters.split(",").includes(starter));
+  const region = ALL_REGIONS.find(({ id }) => id === values.region);
+  if (region === undefined) {
+    throw new Error(`Usage : --region ${ALL_REGIONS.map(({ id }) => id).join("|")}`);
+  }
+  const { story } = region;
+  const asked = values.starters?.split(",") ?? story.starters;
+  const starters = story.starters.filter((starter) => asked.includes(starter));
+  const { until } = values;
+  const goals = [
+    ...Object.values(story.badgeOfLeader),
+    ...story.questSteps.flatMap(({ goal }) => (goal.kind === "flag" ? goal.flag : [])),
+  ];
+  if (until !== undefined && !goals.includes(until)) {
+    throw new Error(`Usage : --until ${goals.join("|")}`);
+  }
   const seeds = values.seeds.split(",").map(Number);
   const maxBattles = Number(values["max-battles"]);
   if (starters.length === 0 || !seeds.every(Number.isInteger) || !Number.isInteger(maxBattles)) {
-    throw new Error(`Usage : --starters ${STARTERS.join(",")} --seeds 1,2 --max-battles 2500`);
+    throw new Error(
+      `Usage : --starters ${story.starters.join(",")} --seeds 1,2 --max-battles 2500`,
+    );
   }
-  const map = await loadKantoWorldMap();
+  const map = await region.loadWorldMap();
   const print = (text: string): void => void process.stdout.write(`${text}\n`);
   const runs: RunReport[] = [];
   for (const starter of starters) {
@@ -49,6 +67,8 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       console.error = (...parts: unknown[]) => void errors.push(parts.map(String).join(" "));
       try {
         const robot = new AdventureRobot(map, {
+          region: region.id,
+          ...(until === undefined ? {} : { until }),
           starter,
           seed,
           maxBattles,
@@ -67,5 +87,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
     }
   }
   const finished = runs.filter((run) => run.finished).length;
-  print(`${finished} partie(s) sur ${runs.length} jusqu'à Mewtwo.`);
+  print(
+    `${finished} partie(s) sur ${runs.length} jusqu'à ${runGoal({ region, ...(until === undefined ? {} : { until }) })}.`,
+  );
 }

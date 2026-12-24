@@ -6,25 +6,25 @@ import {
   type AdventureReturn,
   applyAdventureOutcome,
   encounterTrainers,
-  isTutorialTrainer,
+  isIntroBattle,
   type OutcomeLine,
 } from "../campaign/adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { addItem, requireAdventure, setFlag, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
-import { badgeOfLeader } from "./regions";
+import { badgeOfLeader, regionOf } from "./regions";
 import {
-  blueLine,
   moveName,
   narrationLine,
-  oakLine,
   obtainedLine,
   pokemonName,
   portraitOf,
+  rivalLine,
+  spokenLine,
 } from "./story-lines";
 import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
-import { Flag, nextSiteOpponents, siteOfTrainer } from "./storyline";
+import { nextSiteOpponents, siteOfTrainer } from "./storyline";
 
 type AfterBattleDialogue = Pick<DialogueBox, "say" | "sayAll" | "choose" | "close">;
 
@@ -129,17 +129,18 @@ export class AfterBattle {
   /** La réplique du dresseur, puis ce qu'il laisse : badge, récompense du lieu. */
   private async trainerReply(trainer: AdventureTrainer, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
-    if (isTutorialTrainer(trainer)) {
+    const save = requireAdventure();
+    const { intro, rival } = regionOf(save).story;
+    if (intro.battle !== undefined && isIntroBattle(save, trainer)) {
       await dialogue.sayAll([
-        blueLine(won ? "blue.wonLab" : "blue.lostLab"),
-        oakLine("oak.afterLab"),
+        rivalLine(save, won ? intro.battle.won : intro.battle.lost),
+        spokenLine(intro.battle.after),
       ]);
       return;
     }
-    if (trainer.kind === "champion") {
-      await dialogue.say(blueLine(won ? "champion.won" : "rival.lost"));
-    } else if (trainer.kind === "rival") {
-      await dialogue.say(blueLine(won ? "rival.won" : "rival.lost"));
+    if (trainer.kind === "champion" || trainer.kind === "rival") {
+      const beaten = (trainer.kind === "champion" ? rival.champion?.won : undefined) ?? rival.won;
+      await dialogue.say(rivalLine(save, won ? beaten : rival.lost));
     } else if (won) {
       const line = leaderLine(trainer.id, "won");
       if (line !== null) {
@@ -158,7 +159,7 @@ export class AfterBattle {
       if (nextSiteOpponents(requireAdventure(), site.id).length === 0) {
         await giveSiteReward(dialogue, site);
       }
-    } else if (site.id === "elite-four") {
+    } else if (site.restartsOnDefeat === true) {
       await dialogue.say(narrationLine("league.lost"));
     }
   }
@@ -255,9 +256,12 @@ export async function giveSiteReward(
       addItem(draft, site.reward.item);
     }
   });
-  if (site.reward.flag === Flag.HallOfFame) {
+  if (site.reward.flag === regionOf(save).story.championFlag) {
     await dialogue.sayAll([
-      oakLine("oak.hallOfFame", { name: save.playerName }),
+      spokenLine(
+        { by: { portrait: "oak", name: "person.oak" }, text: "oak.hallOfFame" },
+        { name: save.playerName },
+      ),
       narrationLine("reward.hallOfFame", {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),

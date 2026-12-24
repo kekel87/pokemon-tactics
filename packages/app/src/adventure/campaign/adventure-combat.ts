@@ -37,9 +37,8 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
-import { badgeOfLeader, findTrainer } from "../story/regions";
+import { ALL_REGIONS, badgeOfLeader, findTrainer, regionOf } from "../story/regions";
 import {
-  Flag,
   pendingRival,
   rematchLevel,
   rivalFacedFlag,
@@ -100,7 +99,7 @@ export interface AdventureCombatContext {
    * gamin, et deux alliés d'un combat groupé peuvent partager le même.
    */
   trainerPortraits: Record<string, string>;
-  /** Premier combat contre le rival : attaques réduites, IA qui frappe, bulles d'aide. */
+  /** Combat du tutoriel : attaques réduites, IA qui frappe, bulles d'aide. */
   tutorial: boolean;
 }
 
@@ -176,13 +175,19 @@ export function encounterTrainers(encounter: AdventureEncounter): AdventureTrain
   return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
 }
 
-/** Le combat du labo : le premier de l'Aventure, qui sert de tutoriel. */
+/** Le combat qui sert de tutoriel : le premier que la région impose. */
 export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolean {
-  return trainer?.kind === "rival" && trainer.nodeId === "pallet-town";
+  return ALL_REGIONS.some(({ story }) => trainer?.id.startsWith(story.tutorialTrainer) === true);
+}
+
+/** Le combat contre le rival qui finit l'intro de la région (celui du labo de Kanto). */
+export function isIntroBattle(save: AdventureSave, trainer: AdventureTrainer | undefined): boolean {
+  const { intro, home } = regionOf(save).story;
+  return intro.battle !== undefined && trainer?.kind === "rival" && trainer.nodeId === home;
 }
 
 /**
- * L'IA du combat du labo frappe : sans poids sur les stats ni hasard, Rugissement ne passe jamais
+ * L'IA du tutoriel frappe : sans poids sur les stats ni hasard, Rugissement ne passe jamais
  * devant Charge, et le combat tient en quelques échanges.
  */
 const TUTORIAL_AI_PROFILE: AiProfile = {
@@ -192,14 +197,14 @@ const TUTORIAL_AI_PROFILE: AiProfile = {
   scoringWeights: { ...EASY_PROFILE.scoringWeights, statChanges: 0 },
 };
 
-/** L'IA de l'adversaire : celle du labo, sinon le niveau par défaut du jeu. */
+/** L'IA de l'adversaire : celle du tutoriel, sinon le niveau par défaut du jeu. */
 export function foeAiProfile(context: AdventureCombatContext): AiProfile {
   return context.tutorial
     ? TUTORIAL_AI_PROFILE
     : profileForDifficulty(resolveAiDifficulty(undefined));
 }
 
-/** Une attaque de dégâts et une de statut, dans l'ordre connu : le combat du labo reste court. */
+/** Une attaque de dégâts et une de statut, dans l'ordre connu : le tutoriel reste court. */
 function tutorialMoves(moveIds: readonly string[]): string[] {
   const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
   const damage = moveIds.find((id) => categories.get(id) !== Category.Status);
@@ -207,19 +212,20 @@ function tutorialMoves(moveIds: readonly string[]): string[] {
   return moveIds.filter((id) => id === damage || id === status);
 }
 
-/** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
-function combatMusicFor(trainer: AdventureTrainer | undefined): string {
+/** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de la région. */
+function combatMusicFor(save: AdventureSave, trainer: AdventureTrainer | undefined): string {
+  const { music } = regionOf(save);
   if (trainer === undefined) {
     return "bw-wild";
   }
   if (trainer.kind === "gym-leader" || trainer.kind === "elite-four") {
-    return "bw2-kanto-gym-leader";
+    return music.leader;
   }
   // Le Maître de la Ligue, c'est Blue : il garde son thème.
   if (trainer.kind === "rival" || trainer.kind === "champion") {
     return "bw2-rival";
   }
-  return "hgss-kanto-trainer";
+  return music.trainer;
 }
 
 export function buildAdventureCombat(
@@ -326,7 +332,7 @@ export function buildAdventureCombat(
   });
   if (lead !== undefined) {
     // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
-    // labo, rien ailleurs.
+    // labo de Kanto, rien ailleurs.
     const armed = MAJOR_TRAINER_KINDS.has(lead.kind) || (lead.kind === "rival" && !tutorial);
     if (armed) {
       context.battle.bags[PlayerId.Player2] = { potion: 2 };
@@ -353,7 +359,7 @@ export function buildAdventureCombat(
       formatKey: "2v6",
       autoPlacement: false,
       damagePreview: true,
-      musicId: combatMusicFor(lead),
+      musicId: combatMusicFor(save, lead),
       adventure: context,
     },
   };
@@ -570,6 +576,7 @@ export function applyAdventureOutcome(
 ): OutcomeLine[] {
   const lines: OutcomeLine[] = [];
   const trainers = encounterTrainers(outcome.encounter);
+  const [lead] = trainers;
   registerSeen(
     save,
     outcome.encounter.kind === "wild"
@@ -612,8 +619,9 @@ export function applyAdventureOutcome(
   if (outcome.fled) {
     return lines;
   }
-  if (trainers.some(isTutorialTrainer)) {
-    setFlag(save, Flag.IntroDone);
+  const introBattle = trainers.some((trainer) => isIntroBattle(save, trainer));
+  if (introBattle) {
+    setFlag(save, regionOf(save).story.intro.doneFlag);
     healTeam(save);
   }
   const rival = trainers.find((trainer) => trainer.kind === "rival");
@@ -621,7 +629,7 @@ export function applyAdventureOutcome(
     if (outcome.encounter.kind === "trainer") {
       collectVictory(save, trainers, outcome.encounter.rematch === true, lines);
     }
-  } else if (rival !== undefined && (!outcome.quit || outcome.encounter.nodeId === "pallet-town")) {
+  } else if (rival !== undefined && (!outcome.quit || introBattle)) {
     // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
     if (!save.defeatedTrainers.includes(rival.id)) {
       save.defeatedTrainers.push(rival.id);
@@ -633,9 +641,9 @@ export function applyAdventureOutcome(
     save.money -= lost;
     save.position = save.lastCenter;
     healTeam(save);
-    if (trainers.some((trainer) => siteOfTrainer(trainer.id)?.id === "elite-four")) {
-      // Comme le jeu : une défaite à la Ligue fait tout recommencer.
-      const league = new Set(siteLineup(save, "elite-four").map((trainer) => trainer.id));
+    const site = lead === undefined ? undefined : siteOfTrainer(lead.id);
+    if (site?.restartsOnDefeat === true) {
+      const league = new Set(siteLineup(save, site.id).map((trainer) => trainer.id));
       save.defeatedTrainers = save.defeatedTrainers.filter((id) => !league.has(id));
     }
     lines.push({ kind: "defeat", lost });
