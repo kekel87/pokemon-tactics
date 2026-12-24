@@ -46,4 +46,28 @@ describe("who never flinches", () => {
     expect(flinches("scratch", { heldItemId: HeldItemId.KingsRock }, foe)).toBe(false);
     expect(flinches("scratch", { abilityId: "stench" }, foe)).toBe(false);
   });
+
+  it.each(["fake-out", "upper-hand"])("the sure fear of %s is a secondary effect", (moveId) => {
+    const dust = { abilityId: "shield-dust" };
+    const cloak = { heldItemId: HeldItemId.CovertCloak };
+    const readied = { lastActedAtAction: 5, lastOffensiveActionAtAction: 5 };
+    const scares = (caster: Partial<PokemonInstance>, foe: Partial<PokemonInstance>) =>
+      flinches(moveId, caster, { ...readied, ...foe });
+
+    expect(scares({}, {})).toBe(true);
+    expect(scares({ abilityId: "serene-grace" }, {})).toBe(true);
+    expect(scares({}, dust)).toBe(false);
+    expect(scares({}, cloak)).toBe(false);
+    expect(scares({ abilityId: "mold-breaker" }, dust)).toBe(true);
+    expect(scares({ abilityId: "mold-breaker" }, cloak)).toBe(false);
+    expect(scares({ abilityId: "sheer-force" }, {})).toBe(false);
+  });
+
+  it("Sans Limite trades the fear of Bluff for power", () => {
+    const lossTo = (abilityId?: string) =>
+      400 - playMove("fake-out", { caster: { abilityId } }).foe.currentHp;
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+
+    expect(lossTo("sheer-force") / lossTo()).toBeGreaterThan(1.25);
+  });
 });
