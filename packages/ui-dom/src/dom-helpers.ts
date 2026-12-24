@@ -18,6 +18,15 @@ export function scrollByStep(container: HTMLElement, delta: 1 | -1): void {
   container.scrollBy({ top: delta * container.clientHeight * SCROLL_STEP_RATIO });
 }
 
+/**
+ * `url()` for a CSS variable, absolute. A relative one resolves against the stylesheet that reads the
+ * variable: the page in dev, but `assets/` in the built game, where the file would be asked for under
+ * `assets/assets/`.
+ */
+export function cssUrl(path: string): string {
+  return `url("${new URL(path, document.baseURI).href}")`;
+}
+
 /** Create an element, optionally assigning a class name and a `data-testid` (e2e locator hook —
  *  the resilient, role-agnostic handle Playwright recommends when no semantic role/text fits). */
 export function el<K extends keyof HTMLElementTagNameMap>(
