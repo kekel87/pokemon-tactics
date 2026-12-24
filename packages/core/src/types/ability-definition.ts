@@ -347,6 +347,8 @@ export interface AbilityHandler {
   onAfterKO?: (context: AfterKOContext) => BattleEvent[];
   onDamageModify?: (context: DamageModifyContext) => number;
   onAfterDamageReceived?: (context: AfterDamageContext) => BattleEvent[];
+  /** `onAfterDamageReceived` waits for the end of the hit: Sans Limite can silence it. */
+  isSilencedBySheerForce?: boolean;
   onAfterDamageDealt?: (context: AfterDamageDealtContext) => BattleEvent[];
   /** Once per attack, when the move and all it set off are over (Magicien). */
   onAfterAttack?: (context: AfterAttackContext) => BattleEvent[];

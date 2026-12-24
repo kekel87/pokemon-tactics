@@ -22,6 +22,7 @@ import {
   StatChangeOrigin,
   StatName,
   StatusType,
+  silencesAfterEffects,
   stealHeldItem,
   withStatOrigin,
 } from "@pokemon-tactic/core";
@@ -429,6 +430,7 @@ function categoryReactionBerry(
   return {
     id,
     isBerry: true,
+    isSilencedBySheerForce: true,
     // Eaten by Piqûre, Picore or Dégommage: the eater gets the stage.
     onEaten: (eater) => raiseHolderStat(eater, stat, berryPotency(eater)),
     onAfterDamageReceived: ({ target, move }) => {
@@ -1268,8 +1270,8 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.ShellBell,
-    onAfterMoveDamageDealt: ({ attacker, damageDealt }) => {
-      if (damageDealt <= 0) {
+    onAfterMoveDamageDealt: ({ attacker, move, damageDealt }) => {
+      if (damageDealt <= 0 || silencesAfterEffects(attacker, move)) {
         return [];
       }
       const healing = restoreHp(attacker, damageDealt / SHELL_BELL_HEAL_FRACTION);

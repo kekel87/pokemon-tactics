@@ -65,6 +65,7 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   metronomeStreak: false,
   micleBoost: false,
   movedThisTurn: false,
+  paradoxStat: false,
   pendingCalledMove: false,
   pendingCtDemotion: false,
   pendingCtPenalty: false,
