@@ -1512,7 +1512,7 @@
       "role": "stallbreaker",
       "ability": "effect-spore",
       "heldItemId": "leftovers",
-      "nature": "careful",
+      "nature": "calm",
       "moveIds": ["spore", "giga-drain", "growth", "sludge-bomb"],
       "statSpread": { "hp": 31, "spDefense": 31, "speed": 0 },
       "gender": null,
