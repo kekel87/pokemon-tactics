@@ -30,34 +30,31 @@ describe("trainerGroups", () => {
   it("counts Pokémon, not trainers, and lets a later trainer fill a group", () => {
     const save = saveWithTeam(6);
 
-    expect(sizes(trainerGroups(save, at("route-10-2")))).toEqual([[2, 2], [2]]);
+    expect(sizes(trainerGroups(save, at("route-10-2")))).toEqual([[2, 2, 2]]);
     expect(sizes(trainerGroups(save, at("rock-tunnel-south")))).toEqual([[1, 2, 1]]);
     expect(sizes(trainerGroups(save, at("route-8-3")))).toEqual([[5], [2, 2]]);
   });
 
-  it("groups nobody when a single Pokémon stands", () => {
-    const save = saveWithTeam(1);
+  it.each([1, 2])("groups nobody with %i Pokémon standing", (standing) => {
+    const save = saveWithTeam(standing);
     const groups = NODES.flatMap((node) => trainerGroups(save, at(node)));
 
     expect(new Set(groups.map((group) => group.length))).toEqual(new Set([1]));
   });
 
   it.each([
-    [3, 0],
-    [5, 0],
-    [6, 0],
-    [3, 3],
-  ])("keeps the player ahead of any group: %i standing, %i fainted", (standing, fainted) => {
+    [3, 0, 4],
+    [3, 3, 4],
+    [4, 0, 5],
+    [5, 0, 6],
+    [6, 0, 6],
+  ])("%i standing and %i fainted face up to %i Pokémon", (standing, fainted, limit) => {
     const save = saveWithTeam(standing, fainted);
-    const groups = NODES.flatMap((node) => trainerGroups(save, at(node))).filter(
-      (group) => group.length > 1,
-    );
+    const foeCounts = NODES.flatMap((node) => trainerGroups(save, at(node)))
+      .filter((group) => group.length > 1)
+      .map((group) => group.flatMap((trainer) => trainer.team).length);
 
-    expect(groups).not.toHaveLength(0);
-    for (const group of groups) {
-      const foes = group.flatMap((trainer) => trainer.team).length;
-      expect(foes).toBeLessThan(Math.min(5, standing));
-    }
+    expect(Math.max(...foeCounts)).toBe(limit);
   });
 
   it("loses nobody and never repeats a trainer", () => {
@@ -81,7 +78,7 @@ describe("trainerGroups", () => {
   it("keeps the pupils before their leader", () => {
     const groups = trainerGroups(saveWithTeam(6), gymLineup("saffron-city"));
 
-    expect(sizes(groups)).toEqual([[1, 1], [3], [4]]);
+    expect(sizes(groups)).toEqual([[1, 1, 3], [4]]);
     expect(groups.at(-1)?.[0]?.kind).toBe("gym-leader");
   });
 

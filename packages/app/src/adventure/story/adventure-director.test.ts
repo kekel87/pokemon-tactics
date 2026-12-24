@@ -269,10 +269,10 @@ describe("AdventureDirector, several trainers in one battle (plan 313)", () => {
     start("carmin");
     const { director } = harness();
     const graph = new WorldMapGraph(await loadKantoWorldMap());
-    const [first, second, third] = pendingTrainers(requireAdventure(), "route-11-1");
+    const [first, second, third] = pendingTrainers(requireAdventure(), "route-11-3");
 
     const labels = director
-      .actionsAt(graph.node("route-11-1"), () => undefined)
+      .actionsAt(graph.node("route-11-3"), () => undefined)
       .map((item) => item.label);
 
     expect(labels).toContain(
