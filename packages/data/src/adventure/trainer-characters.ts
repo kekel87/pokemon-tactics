@@ -3,7 +3,7 @@ import { PokemonType } from "@pokemon-tactic/core";
 
 /**
  * Les personnages humains de l'Aventure (plan 255) : leur sprite de grille (`trainer-<sprite>` dans
- * `sprites.bin`) et leur portrait (`trainer-portraits.png`). Une classe de dresseur de route pointe
+ * `sprites-base.bin`) et leur portrait (`trainer-portraits.png`). Une classe de dresseur de route pointe
  * vers un personnage générique.
  */
 export interface TrainerCharacter {
