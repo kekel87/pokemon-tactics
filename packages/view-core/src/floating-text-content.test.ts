@@ -51,6 +51,12 @@ describe("floatingTextsFor", () => {
     expect(texts[0]?.text).not.toMatch(/\d/);
   });
 
+  it("shows nothing for a hit that cost no HP (Tête de Gel)", () => {
+    expect(
+      map({ type: BattleEventType.DamageDealt, targetId: "p1-a", amount: 0, effectiveness: 1 }),
+    ).toEqual([]);
+  });
+
   it("shows K.O. instead of a number on a lethal recoil hit", () => {
     const lethalContext: FloatingTextContext = { ...context, getCurrentHp: () => 0 };
     const texts = floatingTextsFor(
