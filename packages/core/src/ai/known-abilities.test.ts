@@ -252,13 +252,13 @@ describe("the AI about to faint from the recoil", () => {
     );
   });
 
-  it("pays no Orbe Vie on a Clone", () => {
+  it("pays Orbe Vie on a Clone too", () => {
     const dying = { currentHp: 30 };
     const foe = { substituteHp: 100 };
 
     expect(
       score("aerial-ace", { caster: { ...dying, heldItemId: HeldItemId.LifeOrb }, foe, ally: {} }),
-    ).toBeGreaterThan(0);
+    ).toBeLessThan(0);
   });
 
   it("fears no fall with Garde Magik", () => {
