@@ -32,7 +32,13 @@ import {
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 import { mapUrlFromId } from "../../maps/map-identity";
-import { BADGE_OF_LEADER, Flag, rematchLevel } from "../story/storyline";
+import {
+  BADGE_OF_LEADER,
+  Flag,
+  pendingRival,
+  rematchLevel,
+  rivalFacedFlag,
+} from "../story/storyline";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -44,7 +50,7 @@ import {
   registerSeen,
   startingMoves,
 } from "./adventure-save";
-import { setFlag } from "./adventure-store";
+import { setFlag, updateAdventure } from "./adventure-store";
 
 export interface WildFoe {
   species: string;
@@ -52,7 +58,8 @@ export interface WildFoe {
 }
 
 export type AdventureEncounter =
-  | { kind: "wild"; nodeId: string; foes: WildFoe[] }
+  /** `onceFlag` : la rencontre n'a lieu qu'une fois ; posé quand le combat commence (`beginEncounter`). */
+  | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string }
   /** `rematch` : la revanche d'après la Ligue, l'équipe du dresseur relevée de niveau. */
   | { kind: "trainer"; nodeId: string; trainerId: string; rematch?: boolean };
 
@@ -310,7 +317,7 @@ export function buildAdventureCombat(
     setup: {
       teams,
       formatKey: "2v6",
-      autoPlacement: true,
+      autoPlacement: false,
       damagePreview: true,
       musicId: combatMusicFor(trainer, wild),
       adventure: context,
@@ -421,6 +428,18 @@ export function healTeam(save: AdventureSave): void {
   }
 }
 
+/**
+ * Le combat commence, placement fini : une rencontre unique est dépensée. Pas avant, car quitter
+ * pendant le placement ne compte pas (plan 308) ; pas après, car fermer la page en plein combat
+ * donnerait un second essai.
+ */
+export function beginEncounter(encounter: AdventureEncounter): void {
+  if (encounter.kind === "wild" && encounter.onceFlag !== undefined) {
+    const { onceFlag } = encounter;
+    updateAdventure((draft) => setFlag(draft, onceFlag));
+  }
+}
+
 /** Applique le résultat d'un combat à la sauvegarde ; rend le bilan à afficher. */
 export function applyAdventureOutcome(
   save: AdventureSave,
@@ -507,6 +526,11 @@ export function applyAdventureOutcome(
     save.position = save.lastCenter;
     healTeam(save);
     lines.push({ kind: "defeat", lost });
+  }
+  // Un rival attend encore ici (combat abandonné, ou le second de la Route 22) : il se réveille à la
+  // prochaine arrivée, sans retenir au départ un joueur qui vient de l'affronter.
+  if (pendingRival(save, outcome.encounter.nodeId) !== null) {
+    setFlag(save, rivalFacedFlag(outcome.encounter.nodeId));
   }
   return lines;
 }

@@ -101,11 +101,19 @@
     font-weight: bold;
   }
 
+  .pl-roster-auto,
   .pl-roster-finish {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: max(var(--spacing-lg), env(safe-area-inset-right));
     transform: translateY(-50%);
+  }
+
+  .pl-roster-auto {
+    inset-inline-start: max(var(--spacing-lg), env(safe-area-inset-left));
+  }
+
+  .pl-roster-finish {
+    inset-inline-end: max(var(--spacing-lg), env(safe-area-inset-right));
     /* .tb-btn sets display:inline-flex, which would override the hidden attribute. */
     &[hidden] {
       display: none;

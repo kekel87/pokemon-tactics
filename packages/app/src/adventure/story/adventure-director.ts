@@ -61,6 +61,7 @@ import {
   questGoalAt,
   rematchTrainers,
   rivalAt,
+  rivalFacedFlag,
   rollWildFoes,
   STARTERS,
   type StoryEvent,
@@ -476,12 +477,12 @@ export class AdventureDirector {
           await dialogue.say(this.narration(event.text));
           return;
         case "snorlax":
-          updateAdventure((draft) => setFlag(draft, event.flag));
           await dialogue.say(this.narration("snorlax.wake"));
           await this.fightIfAble({
             kind: "wild",
             nodeId,
             foes: [{ species: "snorlax", level: SNORLAX_LEVEL }],
+            onceFlag: event.flag,
           });
           return;
         case "parcel":
@@ -505,6 +506,9 @@ export class AdventureDirector {
           await dialogue.sayAll([this.obtained("parcel.reward"), this.oak("oak.go")]);
           return;
         case "rival":
+          updateAdventure((draft) => {
+            draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
+          });
           await this.host.alert();
           await dialogue.say(this.blue(event.text, { name: save.playerName }));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerId: event.trainer.id });
@@ -819,14 +823,13 @@ export class AdventureDirector {
     });
   }
 
-  /** Un légendaire : la rencontre se joue une seule fois, quoi qu'il arrive. */
+  /** Un légendaire : la rencontre se joue une seule fois, quoi qu'il arrive une fois le combat lancé. */
   private legend(legend: Legend, nodeId: string): void {
     void this.scene(async () => {
       if (!canFight(requireAdventure())) {
         await this.host.dialogue.say(this.narration("team.fainted"));
         return;
       }
-      updateAdventure((draft) => setFlag(draft, legendFlag(legend.species)));
       await this.host.dialogue.say(
         this.narration("legend.appears", { pokemon: pokemonName(legend.species) }),
       );
@@ -834,6 +837,7 @@ export class AdventureDirector {
         kind: "wild",
         nodeId,
         foes: [{ species: legend.species, level: legend.level }],
+        onceFlag: legendFlag(legend.species),
       });
     });
   }

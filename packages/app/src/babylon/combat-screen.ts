@@ -63,14 +63,15 @@ import {
 } from "@pokemon-tactic/view-core";
 import {
   type AdventureCombatContext,
+  beginEncounter,
   readAdventureOutcome,
   TUTORIAL_AI_PROFILE,
   victoryMusicOf,
 } from "../adventure/campaign/adventure-combat";
 import { currentAdventure } from "../adventure/campaign/adventure-store";
+import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
 import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
 import { buildOutcomeRewards } from "../adventure/campaign/outcome-rewards";
-import { placeTrainersAtRear } from "../adventure/campaign/trainer-rear-spot";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
@@ -504,8 +505,7 @@ async function mountPlacement(
     ...(adventure === undefined
       ? {}
       : {
-          arrangeAutoPlacements: (placements, teamIndexOf) =>
-            placeTrainersAtRear(placements, adventure.trainerIds, format, loaded.map, teamIndexOf),
+          assisted: assistedPlacementFor(adventure.trainerIds, format, loaded.map),
         }),
     /*
      * Le seed est tiré ICI, avant le placement, et le combat reprendra celui-là.
@@ -1492,6 +1492,9 @@ function startBattleLoop(
   signal: AbortSignal,
   onReplay: () => void,
 ): BattleOrchestrator {
+  if (setup.adventure !== undefined) {
+    beginEncounter(setup.adventure.encounter);
+  }
   const inputs: BattleInputs = {
     setup,
     placementTeams: result.placementTeams,
@@ -2463,11 +2466,12 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
       // Chronométré seulement en ligne ET en placement à la main : le placement automatique ne dure
       // pas, et hors ligne personne n'attend personne.
       showClock: setup.localSeat !== undefined && !setup.autoPlacement,
-      // Une bascule de langue réécrit le roster sous la modale : « Terminer » est remplacé, et un
-      // joueur au clavier ou au pad qui l'avait en main doit l'y retrouver (plan 221).
+      // Une bascule de langue réécrit le roster sous la modale : « Terminer » et « Auto » sont
+      // remplacés, et un joueur au clavier ou au pad qui en avait un en main doit l'y retrouver
+      // (plan 221).
       onFocusOrphaned: (lost) => {
-        if (lost.dataset.testid === "placement-finish") {
-          placementFlow?.focusFinish();
+        if (lost.dataset.testid !== undefined) {
+          placementFlow?.focusAction(lost.dataset.testid);
         }
       },
     });
