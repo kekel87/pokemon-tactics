@@ -278,9 +278,14 @@ function firstInflictedStatus(move: MoveDefinition): StatusType | undefined {
   return undefined;
 }
 
-/** What an attack costs its user even when it reaches nobody (Métalaser, Relâche, Dégommage). */
-function isPaidRegardless(effect: Effect): boolean {
+/**
+ * What an attack does to its user even when it reaches nobody: its price (Métalaser, Relâche,
+ * Dégommage), and the sweep of Tour Rapide and Toupie Éclat.
+ */
+function happensRegardless(effect: Effect): boolean {
   return (
+    effect.kind === EffectKind.RemoveEntryHazards ||
+    effect.kind === EffectKind.BreakFree ||
     effect.kind === EffectKind.ConsumeStockpile ||
     effect.kind === EffectKind.FlingItem ||
     isPaidRecoil(effect)
@@ -533,7 +538,7 @@ export function processEffects(
     if (hasSheerForce && isSecondaryEffect(effect, moveHasDamage)) {
       continue;
     }
-    if (doesNothing && effect.kind !== EffectKind.Damage && !isPaidRegardless(effect)) {
+    if (doesNothing && effect.kind !== EffectKind.Damage && !happensRegardless(effect)) {
       continue;
     }
 
