@@ -13,6 +13,7 @@ import { ALLY_TILE, CASTER_TILE, FOE_TILE, MockPokemon, setupMove, volatile } fr
 import type { AiProfile } from "../types/ai-profile";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import { FACING_THE_FOE } from "./above-passing";
 import { scoreAction } from "./action-scorer";
 import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 import { highestThreatEnemy, wouldKoUs } from "./threat-detection";
@@ -779,5 +780,48 @@ describe("the AI and Caboche-Kaboum", () => {
 
   it("doesn't throw it at Moiteur", () => {
     expect(play({ foe: { currentHp: 5, abilityId: "damp" } })).toBe(-1);
+  });
+});
+
+describe("the AI and moves that serve once", () => {
+  it("values Bluff by the blow it denies", () => {
+    const foe = { moveIds: ["double-edge"] };
+    const weak = { moveIds: ["splash"] };
+    for (const profile of [MEDIUM_PROFILE, HARD_PROFILE]) {
+      const caster = { currentHp: 60 };
+      expect(score("fake-out", { caster, foe, profile })).toBeGreaterThan(
+        score("fake-out", { caster, foe: weak, profile }) + 1,
+      );
+    }
+  });
+
+  it("cries for a Dragon rather than pass, at every level, until its crit is sure", () => {
+    const cheer = (
+      critStageBoost: number,
+      profile: AiProfile,
+      type: PokemonType = PokemonType.Dragon,
+    ) => {
+      const { engine, state } = setupMove("dragon-cheer", {
+        ally: { critStageBoost, typeOverride: [type] },
+        foe: { position: { x: 5, y: 5 } },
+      });
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "dragon-cheer",
+          targetPosition: ALLY_TILE,
+        },
+        state,
+        MOVES,
+        engine,
+        profile,
+      );
+    };
+    for (const profile of [EASY_PROFILE, MEDIUM_PROFILE, HARD_PROFILE]) {
+      expect(cheer(0, profile)).toBeGreaterThan(FACING_THE_FOE);
+      expect(cheer(3, profile)).toBeLessThan(0);
+      expect(cheer(0, profile, PokemonType.Normal)).toBeLessThan(cheer(0, profile));
+    }
   });
 });

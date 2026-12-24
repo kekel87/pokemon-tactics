@@ -718,6 +718,7 @@ function scoreUseMove(
       enemies,
       move,
       moveRegistry,
+      engine,
       weights,
     );
   }
@@ -985,7 +986,7 @@ function scoreUseMove(
   } else if (isSpiteApplication) {
     score += landing * scoreSpiteApplication(targetsHit, weights, state);
   } else if (isFlinchApplication) {
-    // Bluff (fake-out, plan 150) : le flinch ne vaut que s'il prive la menace n°1 de son tour.
+    // Bluff n'a que son premier tour : il vaut le tour qu'il prend, pas un rang parmi les menaces.
     const flinchOdds = Math.max(
       ...targetsHit.map((target) =>
         oddsOn(
@@ -997,7 +998,10 @@ function scoreUseMove(
         ),
       ),
     );
-    score += flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
+    score +=
+      move.firstActionOnly === true
+        ? flinchOdds * scoreDeniedTurn(targetsHit, currentPokemon, engine, weights)
+        : flinchOdds * scoreFlinch(targetsHit, enemies, currentPokemon, engine, weights);
   } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.Salted))) {
     for (const target of targetsHit) {
       score +=
@@ -1913,6 +1917,7 @@ function scoreAllyTargetMove(
   enemies: readonly PokemonInstance[],
   move: MoveDefinition,
   moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
   const target = allies.find(
@@ -1932,13 +1937,22 @@ function scoreAllyTargetMove(
       : weights.statChanges * 0.8;
   }
 
-  // Cri Draconique (dragon-cheer): buff an ally's crit rate. Same conservative flat value as Coup
-  // d'Main; wasteful on an ally already sitting at a guaranteed-crit stage.
+  // Cri Draconique (dragon-cheer): worth a stat boost given to an ally once it crits one time out of two,
+  // as a Dragon does from the first cry. A single stage barely shows; past the sure crit, it is wasted.
   const hasAllyCritBuff = move.effects.some(
     (effect) => effect.kind === EffectKind.RaiseCritStage && effect.target === EffectTarget.Targets,
   );
   if (hasAllyCritBuff) {
-    return (target.critStageBoost ?? 0) >= 3 ? -1 : weights.statChanges * 0.8;
+    const boost = target.critStageBoost ?? 0;
+    if (boost >= 3) {
+      return -1;
+    }
+    if (boost === 0 && !engine.getPokemonTypes(target.id).includes(PokemonType.Dragon)) {
+      return weights.statChanges * 0.8;
+    }
+    return hasOpeningToAttack(currentPokemon, enemies, moveRegistry)
+      ? boostWithOpening(weights, 1)
+      : weights.statChanges * ALLY_BUFF_FREE_TURN;
   }
 
   // Wish (delayed heal) and ally-targeted heal: value by the recipient's missing HP.
@@ -4044,6 +4058,18 @@ function scoreFlinch(
     return weights.statChanges * (wouldKoUs(enemies, caster, engine) ? 2.5 : 1.5);
   }
   return weights.statChanges * 0.8;
+}
+
+/** Bluff (fake-out): a sure flinch spares its user the best blow of the target, or half a K.O. */
+function scoreDeniedTurn(
+  targetsHit: readonly PokemonInstance[],
+  caster: PokemonInstance,
+  engine: BattleEngine,
+  weights: AiProfile["scoringWeights"],
+): number {
+  const blow = worstBlowAgainst(targetsHit, caster, engine, "likely");
+  const share = Math.min(1, blow / Math.max(1, caster.currentHp));
+  return share * weights.killPotential * 0.5;
 }
 
 /**
