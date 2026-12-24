@@ -469,6 +469,8 @@ export class BattleOrchestrator {
   private readonly faintsPlayed = new Set<string>();
   /** HP on each bar right now: behind the engine's while an action is being played. */
   private readonly shownHp = new Map<string, number>();
+  /** Full HP on each bar right now: Zygarde's grows with its Complete Forme. */
+  private readonly shownMaxHp = new Map<string, number>();
   /** Depuis quand l'animation en cours suspend le compte à rebours (`null` = pas suspendu). */
   private turnClockSuspendedAt: number | null = null;
 
@@ -2527,8 +2529,12 @@ export class BattleOrchestrator {
         // Doll destroyed: reveal the real sprite again.
         this.board.setSubstitute(event.pokemonId, false);
       } else if (event.type === BattleEventType.FormChanged) {
-        // Visual form (Ceriflor au soleil, Morphéo's weather forms): only the sprite changes.
+        // A weather look (Ceriflor, Morphéo) or a battle form (Exagide): the sprite, then the portraits.
         this.board.setSpecies(event.pokemonId, event.formId);
+        this.refreshTimeline();
+        if (event.isAfterKo !== true) {
+          await combatBeat(BATTLE_STEP_DELAY_MS);
+        }
       } else if (event.type === BattleEventType.Transformed) {
         // Morphing / Imposteur: swap the sprite to the copied species; syncBoard refreshes
         // the move menu + HUD from the core state (HP bar stays the morphed mon's own).
@@ -3000,9 +3006,13 @@ export class BattleOrchestrator {
     for (const [id, hp] of hpShownAfter(event, shown)) {
       const pokemon = this.state.pokemon.get(id);
       if (pokemon) {
-        const shownHp = Math.min(hp, pokemon.maxHp);
+        if (event.type === BattleEventType.FormChanged && event.hp !== undefined) {
+          this.shownMaxHp.set(id, event.hp.max);
+        }
+        const shownMaxHp = this.shownMaxHp.get(id) ?? pokemon.maxHp;
+        const shownHp = Math.min(hp, shownMaxHp);
         this.shownHp.set(id, shownHp);
-        this.board.updateHp(id, shownHp, pokemon.maxHp);
+        this.board.updateHp(id, shownHp, shownMaxHp);
       }
     }
     const { statuses } = pendingDisplay(upcoming);
@@ -3040,9 +3050,12 @@ export class BattleOrchestrator {
   private syncBoard(upcoming: readonly BattleEvent[] = []): void {
     const pending = pendingDisplay(upcoming);
     for (const pokemon of this.state.pokemon.values()) {
-      const { id, currentHp, maxHp } = pokemon;
-      const hp = upcoming.length > 0 ? (this.shownHp.get(id) ?? currentHp) : currentHp;
+      const { id, currentHp } = pokemon;
+      const isBehind = upcoming.length > 0;
+      const hp = isBehind ? (this.shownHp.get(id) ?? currentHp) : currentHp;
+      const maxHp = isBehind ? (this.shownMaxHp.get(id) ?? pokemon.maxHp) : pokemon.maxHp;
       this.shownHp.set(id, hp);
+      this.shownMaxHp.set(id, maxHp);
       if (hp <= 0 && (this.faintsPlayed.has(id) || !pending.faints.has(id))) {
         this.board.setSemiInvulnerable(id, null);
         this.board.setKnockedOut(id, true);

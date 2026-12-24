@@ -1,6 +1,6 @@
-import { BattleEventType } from "../enums/battle-event-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { formChanged } from "./battle-form";
 
 /**
  * Switch `pokemon` to the visual form `formId` (`undefined` = back to its definition's look) and emit
@@ -11,11 +11,5 @@ export function setVisualForm(pokemon: PokemonInstance, formId: string | undefin
     return [];
   }
   pokemon.formId = formId;
-  return [
-    {
-      type: BattleEventType.FormChanged,
-      pokemonId: pokemon.id,
-      formId: formId ?? pokemon.definitionId,
-    },
-  ];
+  return [formChanged(pokemon)];
 }

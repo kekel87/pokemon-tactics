@@ -32,6 +32,7 @@ export {
   removeDamageScreens,
 } from "./battle/aura-system";
 export { BattleEngine, SNATCH_RADIUS } from "./battle/BattleEngine";
+export { buildBattleForms, changeBattleForm, startingDefinitionId } from "./battle/battle-form";
 export { berryPotency } from "./battle/berry-potency";
 export { canSufferStatus } from "./battle/can-suffer-status";
 export {

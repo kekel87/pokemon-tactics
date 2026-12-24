@@ -445,6 +445,18 @@ Les 56 formes régionales sont jouables : 29 sans rien à coder, puis Alola 9, G
 - **Globes** : même bonus que les Orbes. L'Orbe Adamant et l'Orbe Perlé ne changent pas la forme.
 - **Tête de Fer** devient Gladius Maximus ou Aegis Maxima au début du combat (`tradedMove`) ; le constructeur montre toujours Tête de Fer.
 
+#### E4 : terminé le 24/12
+
+`changeBattleForm` (`packages/core/src/battle/battle-form.ts`) est le seul point d'entrée. Un combattant porte `battleForms`, ses formes déjà calculées, celle de départ en premier ; `definitionId` prend l'identifiant de la forme, donc types, sprite et portrait suivent sans autre branchement, et `startingDefinitionId` donne l'espèce (nom affiché, capacité réservée, écran de fin). Zygarde 10 % est au roster. Choix par défaut :
+
+- **Changer de forme efface** ce qu'une capacité avait fait aux types, aux statistiques et au poids (Détrempage, Permuvitesse, Allègement), comme dans les jeux. Les crans restent.
+- **Début du combat** : Banc et Bouclier-Carcan prennent leur forme avant le calcul de l'ordre des tours. Mode Transe attend la fin du premier tour, comme dans les jeux.
+- **K.O.** : forme de départ, tête de glace et déguisement rechargés. Avant ce lot, la protection cassée le restait après une réanimation.
+- **Gaz Inhibiteur** n'éteint plus les talents que rien ne peut supprimer (Banc, Fantômasque, Hypersommeil, Multi-Type…) : règle des jeux, valable pour tous.
+- **Darumacho de Galar en Transe** garde son sprite d'avant (même dossier dans `sprite-config.json`).
+- **Météno** montre un Noyau rouge ; les six autres couleurs ne sont pas en jeu.
+- **À l'écran** : journal (« change de forme : Forme Banc »), pastille sur la fiche, frise. Le K.O. rend la forme sans ligne de journal.
+
 ### Conflits prévisibles avec le plan 312
 
 | Fichier | Lots E | Lots du plan 312 | Règle |

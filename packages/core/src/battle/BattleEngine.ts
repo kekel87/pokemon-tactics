@@ -71,6 +71,12 @@ import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
 import { applyImpactDamage } from "./apply-impact-damage";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
+import {
+  changeBattleForm,
+  formChanged,
+  returnToStartingForm,
+  startingDefinitionId,
+} from "./battle-form";
 import { beatUpPowers } from "./beat-up-powers";
 import { berryPotency } from "./berry-potency";
 import { areBerriesSuppressed } from "./berry-suppression";
@@ -483,6 +489,7 @@ export class BattleEngine {
     // revive scenario) is excluded here — `onPokemonRevived` re-injects it when it comes back —
     // mirroring how a mid-battle KO is removed via `onPokemonKO`. Otherwise a fainted mon would be
     // handed a turn with no legal action but EndTurn.
+    this.takeEntryForms();
     const pokemonIds = [...state.pokemon.values()]
       .filter((mon) => mon.currentHp > 0)
       .map((mon) => mon.id);
@@ -550,6 +557,7 @@ export class BattleEngine {
     if (!this.abilityRegistry) {
       return;
     }
+    this.takeEntryForms();
     // Gaz Inhibiteur (plan 163): establish the r2 suppression before entry auras fire so a gassed
     // ability (e.g. Intimidation) does not trigger on battle start.
     this.startupEvents.push(...this.recomputeGasSuppression());
@@ -2211,7 +2219,8 @@ export class BattleEngine {
     }
     if (
       move.requiresSpecies !== undefined &&
-      (pokemon.transformState?.definitionId ?? pokemon.definitionId) !== move.requiresSpecies
+      (pokemon.transformState?.startingDefinitionId ?? startingDefinitionId(pokemon)) !==
+        move.requiresSpecies
     ) {
       return false;
     }
@@ -2341,6 +2350,12 @@ export class BattleEngine {
     return false;
   }
 
+  /** The talents nothing can suppress (Banc, Déclic Tactique…) work on in Gaz Inhibiteur. */
+  private standsGas(mon: PokemonInstance): boolean {
+    const outOfGas = { ...mon, abilitySuppressedByGas: undefined };
+    return this.abilityRegistry?.getForPokemon(outOfGas)?.unsuppressable === true;
+  }
+
   /**
    * Gaz Inhibiteur (neutralizing-gas, plan 163): recompute every living mon's `abilitySuppressedByGas`
    * from proximity to a living gas holder (Manhattan r2, excluding itself). Called at battle start,
@@ -2365,7 +2380,7 @@ export class BattleEngine {
     }
     for (const mon of this.state.pokemon.values()) {
       let suppressed = false;
-      if (mon.currentHp > 0 && !holdsAbilityShield(mon)) {
+      if (mon.currentHp > 0 && !holdsAbilityShield(mon) && !this.standsGas(mon)) {
         for (const gas of gasHolders) {
           if (gas.id !== mon.id && manhattanDistance(mon.position, gas.position) <= 2) {
             suppressed = true;
@@ -3212,6 +3227,17 @@ export class BattleEngine {
     }
     if (mon.currentHp <= 0) {
       this.handleKo(mon.id, events);
+    }
+  }
+
+  private takeEntryForms(): void {
+    for (const pokemon of this.state.pokemon.values()) {
+      const ability = this.abilityRegistry?.getForPokemon(pokemon);
+      if (ability?.entryForm !== undefined && pokemon.currentHp > 0) {
+        this.startupEvents.push(
+          ...changeBattleForm(pokemon, ability.entryForm(pokemon), ability.id),
+        );
+      }
     }
   }
 
@@ -5426,12 +5452,15 @@ export class BattleEngine {
 
     const { team, entryHazards } = this.preMoveSnapshot;
     this.grid.setOccupant(currentPosition, null);
-    const stagesGivenBack: BattleEvent[] = [];
+    const givenBack: BattleEvent[] = [];
     for (const before of team) {
       const mon = this.state.pokemon.get(before.id);
       if (mon) {
         if (mon.id !== pokemon.id) {
-          stagesGivenBack.push(...stageChanges(mon, before));
+          givenBack.push(...stageChanges(mon, before));
+        }
+        if (mon.definitionId !== before.definitionId || mon.formId !== before.formId) {
+          givenBack.push(formChanged(before));
         }
         // Left as is for `recomputeArenaTraps` to tell who is trapped or freed again.
         const { arenaTrapped } = mon;
@@ -5451,8 +5480,9 @@ export class BattleEngine {
     };
     this.emit(cancelEvent);
     events.push(cancelEvent);
-    // The foes the step had intimidated: the cancelled move only speaks for its walker.
-    for (const event of stagesGivenBack) {
+    // The foes the step had intimidated, the forms it had changed: the cancelled move only speaks for
+    // the way its walker went.
+    for (const event of givenBack) {
       this.emit(event);
       events.push(event);
     }
@@ -6065,6 +6095,7 @@ export class BattleEngine {
     }
     this.state.lastAllyFaintAtAction[pokemon.playerId] = this.state.actionCounter ?? 0;
 
+    this.report(returnToStartingForm(pokemon), events);
     clearVolatileState(pokemon);
 
     for (const other of this.state.pokemon.values()) {

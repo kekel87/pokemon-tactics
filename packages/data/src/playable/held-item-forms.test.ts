@@ -69,7 +69,9 @@ describe("held-item forms", () => {
     const data = loadData();
     const formIds = new Set(HELD_ITEM_FORMS.map((form) => form.formId));
 
-    expect(data.forms.map((form) => form.id).sort()).toEqual([...formIds].sort());
+    const loaded = data.forms.map((form) => form.id);
+    expect(new Set(loaded).size).toBe(loaded.length);
+    expect([...formIds].filter((formId) => !loaded.includes(formId))).toEqual([]);
     expect(data.pokemon.some((pokemon) => formIds.has(pokemon.id))).toBe(false);
     const origin = data.forms.find((form) => form.id === "giratina-origin");
     expect(origin?.abilityId).toBe("levitate");

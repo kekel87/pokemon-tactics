@@ -2623,7 +2623,17 @@
     },
     {
       "number": "0555",
+      "name": "darmanitan-zen",
+      "form": "0001"
+    },
+    {
+      "number": "0555",
       "name": "darmanitan-galar",
+      "form": "0002"
+    },
+    {
+      "number": "0555",
+      "name": "darmanitan-galar-zen",
       "form": "0002"
     },
     {
@@ -3355,6 +3365,16 @@
       "name": "zygarde"
     },
     {
+      "number": "0718",
+      "name": "zygarde-10",
+      "form": "0001"
+    },
+    {
+      "number": "0718",
+      "name": "zygarde-complete",
+      "form": "0002"
+    },
+    {
       "number": "0719",
       "name": "diancie"
     },
@@ -3570,6 +3590,11 @@
       "name": "wishiwashi"
     },
     {
+      "number": "0746",
+      "name": "wishiwashi-school",
+      "form": "0001"
+    },
+    {
       "number": "0747",
       "name": "mareanie"
     },
@@ -3716,7 +3741,12 @@
     },
     {
       "number": "0774",
-      "name": "minior"
+      "name": "minior",
+      "form": "0001"
+    },
+    {
+      "number": "0774",
+      "name": "minior-meteor"
     },
     {
       "number": "0775",

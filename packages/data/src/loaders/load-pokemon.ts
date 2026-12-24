@@ -1,5 +1,4 @@
 import type { PokemonDefinition, PokemonType } from "@pokemon-tactic/core";
-import type { HeldItemForm } from "../playable/held-item-form";
 import type { PlayablePokemonEntry } from "../playable/playable-pokemon-entry";
 import { getLegalMoves } from "../team/learnset-resolver";
 import type { IndexedPokemon, PokemonIndex } from "./reference-index";
@@ -93,24 +92,24 @@ function deriveMovepool(
 }
 
 /**
- * Definitions of the held-item forms (plan 260): the base species' definition (movepool, gender,
+ * Definitions of the held-item and battle forms (plans 260 and 314): the base roster entry's definition (movepool, gender,
  * dex number, name) with the form's types, stats, weight and ability from the reference. Kept out of
  * the roster: no team builder or picker lists them, only battle setup resolves to them.
  */
-export function loadHeldItemFormDefinitions(
+export function loadFormDefinitions(
   referenceById: PokemonIndex,
   baseDefinitions: readonly PokemonDefinition[],
-  forms: readonly HeldItemForm[],
+  forms: readonly { baseId: string; formId: string }[],
 ): PokemonDefinition[] {
   const definitions = new Map<string, PokemonDefinition>();
   for (const form of forms) {
     if (definitions.has(form.formId)) {
       continue;
     }
-    const base = baseDefinitions.find((definition) => definition.id === form.speciesId);
+    const base = baseDefinitions.find((definition) => definition.id === form.baseId);
     const reference = referenceById.get(form.formId);
-    if (!base || reference?.speciesId !== form.speciesId) {
-      throw new Error(`Form "${form.formId}" of "${form.speciesId}" not found`);
+    if (!base || !reference || reference.speciesId !== referenceById.get(form.baseId)?.speciesId) {
+      throw new Error(`Form "${form.formId}" of "${form.baseId}" not found`);
     }
     definitions.set(form.formId, { ...base, id: form.formId, ...combatProfile(reference) });
   }

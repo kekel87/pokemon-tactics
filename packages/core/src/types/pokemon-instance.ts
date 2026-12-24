@@ -9,6 +9,7 @@ import type { StatName } from "../enums/stat-name";
 import type { ActiveDefense } from "./active-defense";
 import type { Arrival } from "./arrival";
 import type { BaseStats } from "./base-stats";
+import type { BattleForm } from "./battle-form";
 import type { DerivedStats } from "./derived-stats";
 import type { Position } from "./position";
 import type { SemiInvulnerableState } from "./semi-invulnerable-state";
@@ -79,6 +80,11 @@ export interface PokemonInstance {
    * which emits `FormChanged`.
    */
   formId?: string;
+  /**
+   * The forms it can take in battle, the one it joined in first; absent for most species. Changing form
+   * (`changeBattleForm`) makes `definitionId`, the stats and the weight those of another entry.
+   */
+  battleForms?: readonly BattleForm[];
   /**
    * Last item this mon consumed by its own effect (berry eaten, gem spent, White Herb…). Set by
    * `consumeHeldItem`; restored by Recyclage (recycle). NOT set when an item is knocked off, stolen,
@@ -385,6 +391,8 @@ export interface PokemonInstance {
    */
   transformState?: {
     definitionId: string;
+    /** The roster entry the copied mon joined the battle as, whatever its form. */
+    startingDefinitionId: string;
     combatStats: BaseStats;
     baseSpeed: number;
     types: PokemonType[];

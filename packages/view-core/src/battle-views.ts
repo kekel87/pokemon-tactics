@@ -26,11 +26,13 @@ import {
   type Position,
   StatName,
   StatusType,
+  startingDefinitionId,
   type TerrainType,
   Weather,
 } from "@pokemon-tactic/core";
 import {
   abilityHandlers,
+  getBattleFormName,
   getMoveName,
   getPokemonName,
   getTypeName,
@@ -505,6 +507,13 @@ export function buildInfoPanelView(
     });
   }
 
+  const formName = getBattleFormName(pokemon.definitionId, language);
+  if (formName !== null && pokemon.definitionId !== startingDefinitionId(pokemon)) {
+    badges.push(
+      describedBadge(context, "infoPanel.volatile.battleForm", "volatile", { form: formName }),
+    );
+  }
+
   if (pokemon.arenaTrapped === true) {
     badges.push(describedBadge(context, "status.trapped", "debuff"));
   }
@@ -559,7 +568,7 @@ export function buildInfoPanelView(
       };
 
   return {
-    name: getPokemonName(pokemon.definitionId, language),
+    name: getPokemonName(startingDefinitionId(pokemon), language),
     level: pokemon.level,
     gender: genderOf(pokemon.gender),
     hpCurrent: pokemon.currentHp,

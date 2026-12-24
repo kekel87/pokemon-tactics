@@ -56,6 +56,21 @@ describe("hpShownAfter", () => {
       [],
     ],
     [
+      "fills up with the HP a form brings",
+      {
+        type: BattleEventType.FormChanged,
+        pokemonId: "zygarde",
+        formId: "zygarde-complete",
+        hp: { current: 190, max: 300 },
+      },
+      [["zygarde", 190]],
+    ],
+    [
+      "leaves the bar alone when a form has the same HP",
+      { type: BattleEventType.FormChanged, pokemonId: "foe", formId: "aegislash-blade" },
+      [],
+    ],
+    [
       "empties the bar of a fallen mon",
       { type: BattleEventType.PokemonKo, pokemonId: "foe", countdownStart: 0 },
       [["foe", 0]],

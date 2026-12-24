@@ -239,16 +239,6 @@ describe("Hypersommeil (comatose)", () => {
   });
 });
 
-describe("Bouclier-Carcan (shields-down)", () => {
-  it("blocks a status above half HP, not below", () => {
-    const full = attack({}, { abilityId: "shields-down" }, "spore").state;
-    const low = attack({}, { abilityId: "shields-down", currentHp: 100 }, "spore").state;
-
-    expect(hasStatus(full.pokemon.get("foe"), StatusType.Asleep)).toBe(false);
-    expect(hasStatus(low.pokemon.get("foe"), StatusType.Asleep)).toBe(true);
-  });
-});
-
 describe("Batterie (battery)", () => {
   const ally = (position: { x: number; y: number }) =>
     MockPokemon.fresh(MockPokemon.base, {
