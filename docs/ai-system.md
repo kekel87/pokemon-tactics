@@ -314,6 +314,14 @@ notée sans la peur d'être exposée. Elle ne met jamais fin à la partie : aucu
 Déterminisme obligatoire : aucun appel au hasard, les deux pairs d'une partie en ligne dévient au même
 tour vers la même action.
 
+### Garde des soins (`healing-guard.ts`)
+
+Deux camps qui se soignent plus qu'ils ne perdent ne finiraient jamais, et le filet anti-boucle ne le voit pas :
+les dégâts tirés au sort et les pas de côté rendent chaque position nouvelle. La garde regarde donc le progrès :
+un Pokémon qui tombe plus bas que jamais dans ce combat. Après 6 tours sans progrès par Pokémon encore debout,
+les capacités de soin (`isHealingMove`) sortent du choix, à tous les niveaux. Elles reviennent au progrès suivant.
+Une attaque qui draine reste permise. Comme le filet, un exemplaire par camp, sans hasard, et sans fin de partie forcée.
+
 ### Ce qui reste commun à tous les niveaux
 
 - Le pipeline de scoring (collecte, tuiles affectées, `estimateDamage`, lookahead)
@@ -377,7 +385,7 @@ tour vers la même action.
     Restes régénèrent chaque tour, et deux encaisseurs qui se soignent ne se départagent plus. Ce
     n'est PAS une régression introduite : c'est une pathologie du vrai jeu que le banc était
     structurellement incapable de voir, et elle recoupe le retour de l'humain sur les fins de partie
-    à deux tanks en miroir.
+    à deux tanks en miroir. ✅ Réglé pour les soins par la garde des soins.
 - **Rendre Facile assez faible** : reste à valider par l'humain en jouant — aucune mesure IA contre
   IA ne dira si « un enfant le bat ».
 
@@ -428,6 +436,7 @@ tour vers la même action.
 | `core/src/ai/scored-ai.ts` | Sélection pondérée top-N + déviation du filet anti-boucle (plan 214) |
 | `core/src/ai/ai-profiles.ts` | Profils Facile / Moyenne / Difficile — **chiffres mesurés, voir § Niveaux** |
 | `core/src/ai/repetition-guard.ts` | Filet anti-boucle : signature de position + compteur (plan 214) |
+| `core/src/ai/healing-guard.ts` | Garde des soins : dit quand se soigner ne fait plus que retarder la fin |
 | `core/src/ai/naive-damage.ts` | `readNaiveDamage` — estimation de dégâts au niveau `readsDamage: false` (Facile), formule niveau 50 sans type/talent/objet/stat (plan 214) |
 | `core/src/ai/hidden-info.ts` | `knownHeldItemId`, `knownAbilityId` — ce qu'un palier a le droit de savoir d'un adversaire (`seesHiddenInfo`, plan 214) |
 | `core/src/ai/stat-stage-names.ts` | Les 5 crans de stats de combat, partagés scorer ↔ filet |
