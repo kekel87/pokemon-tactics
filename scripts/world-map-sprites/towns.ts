@@ -1,5 +1,5 @@
 /**
- * Icônes des villes de Kanto (plan 253), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
+ * Icônes des villes de Kanto et de Johto (plans 253 et 322), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
  * socle, en vue de face légèrement plongeante. Codes : Centre Pokémon = toit rouge et Poké Ball, Boutique = toit
  * bleu et « M », Arène = toit orange et insigne doré. Le pied (bas centre) se pose un peu sous le nœud ; le rang de
  * devant laisse un passage de 6 pixels sur l'axe, les routes passant par-dessus l'icône.
@@ -12,6 +12,7 @@ import {
   drawGlassDoor,
   drawRoof,
   drawRoundTree,
+  drawShape,
   drawWall,
   drawWindow,
   fillRect,
@@ -343,6 +344,96 @@ function harborOffice(): Sprite {
   });
 }
 
+const BLADE = hex("#f8f8ff");
+
+/** Éolienne de Bourg Geon : mât d'acier et trois pales, le village du vent. */
+function windTurbine(): Sprite {
+  const sprite = createSprite(19, 32);
+  fillRect(sprite, 8, 9, 3, 23, INK);
+  fillRect(sprite, 9, 9, 1, 22, WALLS.steel.main);
+  for (let i = 1; i < 9; i++) {
+    const blade: readonly (readonly [number, number])[] = [
+      [9, 9 - i],
+      [9 + i, 9 + Math.round(i / 2)],
+      [9 - i, 9 + Math.round(i / 2)],
+    ];
+    for (const [x, y] of blade) {
+      fillRect(sprite, x, y, 1, 2, BLADE);
+      setPixel(sprite, x, y + 2, INK);
+    }
+  }
+  fillRect(sprite, 8, 8, 3, 3, INK);
+  setPixel(sprite, 9, 9, GLYPHS.y ?? INK);
+  return sprite;
+}
+
+/** Four à charbon d'Écorcia : dôme de brique et bouche noire, bûches au pied. */
+function charcoalKiln(): Sprite {
+  const sprite = createSprite(17, 14);
+  drawShape(
+    sprite,
+    0,
+    0,
+    17,
+    14,
+    (x, y) => ((x - 8) / 8.5) ** 2 + ((y - 13) / 13.5) ** 2 <= 1,
+    (x, y, near) => {
+      if (near.top || near.left) {
+        return ROOFS.brown.light;
+      }
+      return y % 3 === 0 || (x + (y % 2) * 2) % 5 === 0 ? ROOFS.brown.dark : ROOFS.brown.main;
+    },
+  );
+  fillRect(sprite, 6, 8, 5, 6, INK);
+  fillRect(sprite, 7, 11, 3, 2, GLYPHS.o ?? INK);
+  return sprite;
+}
+
+/** Théâtre de Danse de Rosalia : double toit violet, murs de bois, lanternes rouges à la porte. */
+function danceTheater(): Sprite {
+  const sprite = createSprite(33, 25);
+  drawRoof(sprite, 7, 0, 19, 6, 9, ROOFS.purple, false);
+  drawWall(sprite, 9, 5, 15, 5, WALLS.wood);
+  const hall = building({
+    width: 33,
+    roofHeight: 7,
+    roofTop: 21,
+    wallHeight: 10,
+    roof: "purple",
+    wall: WALLS.wood,
+    decorate: (s, wall) => {
+      for (const x of [3, 8, 21, 26]) {
+        drawWindow(s, x, wall.y + 3, 4, 4);
+      }
+      drawDoor(s, 14, bottomOf(wall), 5, 6);
+      for (const x of [12, 19]) {
+        fillRect(s, x, wall.y + 3, 1, 3, GLYPHS.r ?? INK);
+      }
+    },
+  });
+  blitWithGlass(sprite, hall, 0, 9);
+  return sprite;
+}
+
+/** Pharmacie d'Irisia : toit de tuiles sarcelle, croix verte au fronton. */
+function pharmacy(): Sprite {
+  return building({
+    width: 21,
+    roofHeight: 8,
+    roofTop: 15,
+    wallHeight: 10,
+    roof: "teal",
+    decorate: (sprite, wall) => {
+      drawWindow(sprite, 3, wall.y + 3, 5, 4);
+      drawWindow(sprite, 13, wall.y + 3, 5, 4);
+      drawDoor(sprite, 8, bottomOf(wall), 5, 6);
+      fillRect(sprite, 8, 1, 5, 5, WHITE);
+      fillRect(sprite, 10, 1, 1, 5, ROOFS.green.dark);
+      fillRect(sprite, 8, 3, 5, 1, ROOFS.green.dark);
+    },
+  });
+}
+
 function shrub(): Sprite {
   const sprite = createSprite(11, 13);
   drawRoundTree(sprite, 5, 5, 5);
@@ -426,6 +517,65 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 51, 24),
       at(house("purple"), 17, 44),
       at(shop, 41, 45),
+    ]),
+    "new-bark-town": compose(56, [
+      at(oakLab(), 2, 1),
+      at(windTurbine(), 36, 0),
+      at(house("red"), 3, 19),
+      at(house("green"), 34, 19),
+    ]),
+    "cherrygrove-city": compose(56, [
+      at(shrub(), 4, 4),
+      at(houseWide("red"), 17, 0),
+      at(shrub(), 42, 4),
+      at(center, 0, 15),
+      at(shop, 32, 17),
+    ]),
+    "violet-city": compose(64, [
+      at(arena, 0, 2),
+      at(houseWide("purple"), 38, 2),
+      at(shrub(), 27, 6),
+      at(center, 3, 22),
+      at(shop, 36, 24),
+    ]),
+    "azalea-town": compose(56, [
+      at(arena, 0, 0),
+      at(charcoalKiln(), 34, 2),
+      at(center, 0, 18),
+      at(house("straw"), 34, 19),
+    ]),
+    "goldenrod-city": compose(76, [
+      at(departmentStore(), 25, 0),
+      at(arena, 0, 16),
+      at(silphTower(), 51, 3),
+      at(center, 8, 36),
+      at(shop, 42, 38),
+    ]),
+    "ecruteak-city": compose(64, [at(danceTheater(), 15, 0), at(arena, 0, 19), at(center, 38, 19)]),
+    "olivine-city": compose(64, [
+      at(arena, 0, 0),
+      at(harborOffice(), 32, 2),
+      at(center, 4, 21),
+      at(shop, 35, 23),
+    ]),
+    "cianwood-city": compose(56, [
+      at(arena, 0, 0),
+      at(pharmacy(), 33, 1),
+      at(house("straw"), 5, 20),
+      at(center, 31, 19),
+    ]),
+    "mahogany-town": compose(56, [
+      at(arena, 0, 0),
+      at(house("brown"), 34, 2),
+      at(shop, 3, 19),
+      at(center, 31, 18),
+    ]),
+    "blackthorn-city": compose(56, [
+      at(arena, 15, 0),
+      at(house("slate"), 0, 4),
+      at(house("slate"), 38, 4),
+      at(center, 0, 20),
+      at(shop, 32, 22),
     ]),
   };
 }

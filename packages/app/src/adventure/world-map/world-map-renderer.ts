@@ -55,7 +55,6 @@ import {
   WORLD_MAP_CLOUD_SHADOW_ALPHA,
   WORLD_MAP_CLOUD_SHADOW_OFFSET,
   WORLD_MAP_CURSOR_COLOR,
-  WORLD_MAP_DECOR_SHIP,
   WORLD_MAP_DIGLETT_TIMES,
   WORLD_MAP_FLAG_COLOR,
   WORLD_MAP_FOAM_COLOR,
@@ -88,7 +87,6 @@ import {
   WORLD_MAP_SIGHTING_MIN_SCALE,
   WORLD_MAP_SITE_FOOT_DROP,
   WORLD_MAP_SITE_ICON_SCALE,
-  WORLD_MAP_SITE_LABEL,
   WORLD_MAP_SMOKE_FPS,
   WORLD_MAP_SNORLAX_SHIFT,
   WORLD_MAP_STEP_FILL_COLOR,
@@ -101,11 +99,11 @@ import {
   WORLD_MAP_TRAIL_EDGE_COLOR,
   WORLD_MAP_TUNNEL_COLOR,
   WORLD_MAP_UNDERGROUND_TINT,
-  WORLD_MAP_VOLCANO_CRATER,
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
+import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
@@ -403,6 +401,7 @@ export class WorldMapRenderer {
     private readonly graph: WorldMapGraph,
     private readonly atlas: LoadedWorldMapAtlas,
     private readonly scenery: WorldMapScenery,
+    private readonly look: RegionMapLook,
   ) {
     for (const edge of map.edges) {
       const pointsX = edge.points.map((point) => point[0]);
@@ -886,32 +885,45 @@ export class WorldMapRenderer {
   }
 
   /**
-   * Décor posé par la carte, à l'échelle des icônes : l'Océane qui tangue à quai, le panache du volcan de
-   * Cramois'Île (peint dans le relief) sur son cratère. Sous la teinte du jour, il s'assombrit la nuit comme le terrain.
+   * Décor posé par la carte, à l'échelle des icônes : un bateau qui tangue à quai, le panache d'un volcan
+   * (peint dans le relief) sur son cratère. Sous la teinte du jour, il s'assombrit la nuit comme le terrain.
    */
   private drawDecor(time: number): void {
+    const { ship, volcano } = this.look;
+    if (ship !== undefined) {
+      this.drawShip(ship.x, ship.y, time);
+    }
+    if (volcano !== undefined) {
+      this.drawSmoke(volcano.x, volcano.y, time);
+    }
+  }
+
+  private drawShip(x: number, y: number, time: number): void {
     const scale = this.iconScale;
     const ship = this.atlas.rect("decor-ship");
-    if (this.inView(WORLD_MAP_DECOR_SHIP.x, WORLD_MAP_DECOR_SHIP.y, ship.w * scale)) {
-      const phase = (time / WORLD_MAP_SHIP_SWAY.seconds) * Math.PI * 2;
-      const [screenX, screenY] = this.screen(WORLD_MAP_DECOR_SHIP.x, WORLD_MAP_DECOR_SHIP.y);
-      const heave = Math.round(Math.sin(phase + Math.PI / 2) * WORLD_MAP_SHIP_SWAY.heave) * scale;
-      const context = this.context;
-      context.save();
-      context.translate(Math.round(screenX), Math.round(screenY + heave));
-      context.rotate(Math.sin(phase) * WORLD_MAP_SHIP_SWAY.angle);
-      this.drawSprite(ship, 0, 0, 0, scale);
-      context.restore();
+    if (!this.inView(x, y, ship.w * scale)) {
+      return;
     }
+    const phase = (time / WORLD_MAP_SHIP_SWAY.seconds) * Math.PI * 2;
+    const [screenX, screenY] = this.screen(x, y);
+    const heave = Math.round(Math.sin(phase + Math.PI / 2) * WORLD_MAP_SHIP_SWAY.heave) * scale;
+    const context = this.context;
+    context.save();
+    context.translate(Math.round(screenX), Math.round(screenY + heave));
+    context.rotate(Math.sin(phase) * WORLD_MAP_SHIP_SWAY.angle);
+    this.drawSprite(ship, 0, 0, 0, scale);
+    context.restore();
+  }
+
+  private drawSmoke(x: number, y: number, time: number): void {
+    const scale = this.iconScale;
     const smoke = this.atlas.rect("decor-smoke");
-    if (this.inView(WORLD_MAP_VOLCANO_CRATER.x, WORLD_MAP_VOLCANO_CRATER.y, smoke.h * scale * 2)) {
-      const [screenX, screenY] = this.screen(
-        WORLD_MAP_VOLCANO_CRATER.x,
-        WORLD_MAP_VOLCANO_CRATER.y,
-      );
-      const image = Math.floor(time * WORLD_MAP_SMOKE_FPS) % smoke.frames;
-      this.drawSprite(smoke, image, screenX, screenY, scale);
+    if (!this.inView(x, y, smoke.h * scale * 2)) {
+      return;
     }
+    const [screenX, screenY] = this.screen(x, y);
+    const image = Math.floor(time * WORLD_MAP_SMOKE_FPS) % smoke.frames;
+    this.drawSprite(smoke, image, screenX, screenY, scale);
   }
 
   /** Icônes des villes et des lieux, toujours visibles, le nœud dans le bas de l'icône. */
@@ -1624,7 +1636,7 @@ export class WorldMapRenderer {
     };
   }
 
-  /** Le nom d'un lieu traversé, une fois par lieu, sauf `each` : voir `WORLD_MAP_SITE_LABEL`. */
+  /** Le nom d'un lieu traversé, une fois par lieu, sauf `each` : voir `RegionMapLook.siteLabels`. */
   private placeSiteLabels(): void {
     const entrances = new Map<string, SiteStepNode[]>();
     for (const node of this.map.nodes) {
@@ -1633,7 +1645,7 @@ export class WorldMapRenderer {
       }
     }
     for (const [name, nodes] of entrances) {
-      const mode = WORLD_MAP_SITE_LABEL[name];
+      const mode = this.look.siteLabels[name];
       const first = nodes.find((node) => node.floor === 1) ?? nodes[0];
       if (!first) {
         continue;

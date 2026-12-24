@@ -1,5 +1,5 @@
 /**
- * Sprites de la carte du monde de Kanto (plan 253, étape 3) : arbres repris de la P10 (sapins complétés), nuages,
+ * Sprites de la carte du monde, Kanto et Johto (plan 253, étape 3 ; plan 322) : arbres repris de la P10 (sapins complétés), nuages,
  * icônes de villes et de lieux, décor posé par la carte (`decor/` : Océane, fumée du volcan en bande de 4 images), et la planche de contrôle à ×3 sur herbe (routes par-dessus) et sur mer.
  *
  * Source (hors git) : `assets-src/references/aventure/poc-carte/iterations/p10-kanto/sprites/arbres/`.
@@ -283,7 +283,9 @@ async function main(): Promise<void> {
     townEntries.slice(0, 4),
     townEntries.slice(4, 7),
     townEntries.slice(7, 9),
-    townEntries.slice(9),
+    townEntries.slice(9, 11),
+    ...[11, 14, 17].map((from) => townEntries.slice(from, from + 3)),
+    townEntries.slice(20),
     placeEntries.slice(0, 4),
     placeEntries.slice(4),
     Object.entries(decor).map(([label, sprite]) => ({ label, sprite, road: false })),

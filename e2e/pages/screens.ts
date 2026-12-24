@@ -28,14 +28,17 @@ export class BattleModeScreen {
 /** L'écran « Aventure » (plan 251) — n'existe que sous `?aventure=1`. */
 export class AdventureScreen {
   readonly title: Locator;
-  /** Actif : ouvre la carte du monde (plan 253). */
+  /** Actif : demande la région, puis ouvre la carte du monde (plan 253). */
   readonly newAdventure: Locator;
+  /** Le choix de la région, après « Nouvelle aventure » (plan 322). */
+  readonly kanto: Locator;
   readonly back: Locator;
-  /** L'écran de la carte du monde, ouvert par « Nouvelle aventure ». */
+  /** L'écran de la carte du monde, ouvert par le choix de la région. */
   readonly worldMap: Locator;
   constructor(page: Page) {
     this.title = page.getByRole("heading", { level: 1, name: "Aventure" });
     this.newAdventure = page.getByRole("button", { name: "Nouvelle aventure", exact: true });
+    this.kanto = page.getByRole("button", { name: "Kanto", exact: true });
     this.back = page.getByRole("button", { name: "Retour" });
     this.worldMap = page.getByTestId("world-map-screen");
   }
