@@ -3,8 +3,9 @@ import type { BlockResult } from "../types/ability-definition";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { activeHeldItemId } from "./field-global-system";
 import { statusVeilBlock } from "./veil-system";
-import { effectiveWeather } from "./weather-system";
+import { effectiveWeather, weatherUnder } from "./weather-system";
 
 /**
  * What the target's own ability, or the veil of a teammate, answers to a status that no foe inflicts:
@@ -26,7 +27,12 @@ export function abilityStatusBlock(
       pokemon.currentHp > 0 &&
       abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true,
   );
-  const own = ability.onStatusBlocked({ self: target, status, source: target, weather });
+  const own = ability.onStatusBlocked({
+    self: target,
+    status,
+    source: target,
+    weather: weatherUnder(activeHeldItemId(state, target), weather),
+  });
   return own.blocked ? own : veilBlock(state, target, status);
 }
 

@@ -17,6 +17,7 @@ import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { isHeldItemLocked } from "./held-item-lock";
 import { hitsDefense } from "./hits-defense";
 import { getEffectiveStat } from "./stat-modifier";
+import { weatherUnder } from "./weather-system";
 
 type TypeChart = Record<PokemonType, Record<PokemonType, number>>;
 
@@ -205,6 +206,14 @@ export function calculateDamageWithCrit(
 
   const roll = rollFactor ?? random() * 0.15 + 0.85;
 
+  const attackerWeather = weatherUnder(
+    fieldGlobal.attackerItemSuppressed ? undefined : attacker.heldItemId,
+    weather,
+  );
+  const defenderWeather = weatherUnder(
+    fieldGlobal.defenderItemSuppressed ? undefined : defender.heldItemId,
+    weather,
+  );
   const attackerAbilityMod =
     attackerAbility?.onDamageModify?.({
       self: attacker,
@@ -216,6 +225,7 @@ export function calculateDamageWithCrit(
       effectiveness,
       isCrit,
       weather,
+      feltWeather: attackerWeather,
       targetAlreadyActed,
     }) ?? 1.0;
 
@@ -230,6 +240,7 @@ export function calculateDamageWithCrit(
       effectiveness,
       isCrit,
       weather,
+      feltWeather: defenderWeather,
       targetAlreadyActed,
     }) ?? 1.0;
 
@@ -244,6 +255,7 @@ export function calculateDamageWithCrit(
       effectiveness,
       isCrit,
       weather,
+      feltWeather: attackerWeather,
       targetAlreadyActed,
     }) ?? 1.0;
 
@@ -264,6 +276,7 @@ export function calculateDamageWithCrit(
       effectiveness,
       isCrit,
       weather,
+      feltWeather: defenderWeather,
       targetAlreadyActed,
     }) ?? 1.0;
 

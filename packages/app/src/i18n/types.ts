@@ -801,6 +801,7 @@ export interface Translations {
   "combatPreview.guard.sturdy": string;
   "combatPreview.guard.focusSash": string;
   "combatPreview.noEffect": string;
+  "combatPreview.cloneTakesIt": string;
   "combatPreview.ohko.headline": string;
   "combatPreview.ohko.iceImmune": string;
   "combatPreview.ohko.sturdyImmune": string;

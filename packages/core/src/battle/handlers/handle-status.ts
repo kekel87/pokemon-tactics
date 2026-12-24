@@ -17,7 +17,7 @@ import { isProtectedFromStatus } from "../aura-system";
 import { effectConditionHolds } from "../condition-eval";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveHeldItem } from "../effective-held-item";
-import { isEffectivelyGrounded } from "../field-global-system";
+import { activeHeldItemId, isEffectivelyGrounded } from "../field-global-system";
 import { isOnFieldTerrain } from "../field-terrain-system";
 import { tryMentalHerbCure } from "../mental-herb";
 import { isStatusMoveImmune } from "../move-effectiveness";
@@ -29,7 +29,7 @@ import { shouldSubstituteBlock } from "../substitute-system";
 import { isAlreadyTrappedBy } from "../trap-kind";
 import { isUnderNoSleepAura } from "../uproar-aura";
 import { flowerVeilBlock, statusVeilBlock } from "../veil-system";
-import { effectiveWeather, shouldBlockFreezeInSun } from "../weather-system";
+import { effectiveWeather, shouldBlockFreezeInSun, weatherUnder } from "../weather-system";
 
 /** Longest a partial trap (Étreinte…) can last — matches the 4..5 roll in getStatusDuration. */
 const TRAPPED_MAX_DURATION = 5;
@@ -209,7 +209,7 @@ export function handleStatus(context: EffectContext): BattleEvent[] {
       self: target,
       status,
       source: context.attacker,
-      weather: statusBlockWeather,
+      weather: weatherUnder(activeHeldItemId(context.state, target), statusBlockWeather),
     });
     if (statusBlockResult?.blocked) {
       events.push(...statusBlockResult.events);

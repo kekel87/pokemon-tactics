@@ -9,6 +9,7 @@ import {
   type MoveDefinition,
   type MovePreview,
   type OhkoImmunity,
+  ownLossOf,
   type PokemonInstance,
   type Position,
   SurvivalGuardKind,
@@ -211,6 +212,13 @@ function buildVerdict(
   // OHKO moves (Abîme, Guillotine, Empal'Korne, Glaciation) never produce a damage range: they kill
   // outright or do nothing. Read through `damage` here and the panel claims "survit" on a move that
   // one-shots. Fermeté is a TOTAL immunity against them, not a survive-at-1-HP.
+  const cloneTakesIt =
+    preview.damage?.pastClone !== undefined && move.category !== Category.Status
+      ? context.translate("combatPreview.cloneTakesIt")
+      : "";
+  if (preview.isOhko && cloneTakesIt !== "" && shownImmunity === null) {
+    return { outcome: CombatPreviewOutcome.Survives, verdictLabel: cloneTakesIt };
+  }
   if (preview.isOhko) {
     return shownImmunity === null
       ? { outcome: CombatPreviewOutcome.GuaranteedKo, verdictLabel: "" }
@@ -247,19 +255,17 @@ function buildVerdict(
       verdictLabel: context.translate("combatPreview.noEffect"),
     };
   }
-  if (!damage || damage.max <= 0) {
-    return { outcome: CombatPreviewOutcome.Survives, verdictLabel: "" };
-  }
-  if (damage.max < target.currentHp) {
-    return { outcome: CombatPreviewOutcome.Survives, verdictLabel: "" };
+  const loss = damage && ownLossOf(damage);
+  if (!loss || loss.max < target.currentHp) {
+    return { outcome: CombatPreviewOutcome.Survives, verdictLabel: cloneTakesIt };
   }
 
   return {
     outcome:
-      damage.min >= target.currentHp
+      loss.min >= target.currentHp
         ? CombatPreviewOutcome.GuaranteedKo
         : CombatPreviewOutcome.PossibleKo,
-    verdictLabel: caveat,
+    verdictLabel: [cloneTakesIt, caveat].filter(Boolean).join(", "),
   };
 }
 
@@ -281,18 +287,19 @@ function buildRemainingLabel(
   if (preview.isFatalGambit) {
     return left("0");
   }
-  if (preview.isOhko) {
-    return shownImmunity === null ? left("0") : "";
-  }
   const { damage } = preview;
-  if (damage === null || damage.max <= 0) {
+  if (preview.isOhko) {
+    return shownImmunity === null && damage?.pastClone === undefined ? left("0") : "";
+  }
+  const loss = damage && ownLossOf(damage);
+  if (loss === null || loss.max <= 0) {
     return "";
   }
-  if (damage.max >= target.currentHp) {
+  if (loss.max >= target.currentHp) {
     return left("0");
   }
-  const worst = hpPercent(target.currentHp - damage.max, target.maxHp);
-  const best = hpPercent(target.currentHp - damage.min, target.maxHp);
+  const worst = hpPercent(target.currentHp - loss.max, target.maxHp);
+  const best = hpPercent(target.currentHp - loss.min, target.maxHp);
   return left(`${worst}–${best}`);
 }
 
@@ -432,6 +439,7 @@ export function buildCombatPreviewView(
   const abilityKnown = isAbilityKnownToPlayer(target, fogged);
   const damage = preview.damage;
   const hasDamage = damage !== null && damage.max > 0;
+  const loss = damage && ownLossOf(damage);
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
   const isIdle = asPlayerSees(() =>
     engine.isStatusMoveIdleOn(attackerId, moveId, target.id, targetPosition),
@@ -475,7 +483,7 @@ export function buildCombatPreviewView(
           })
         : "",
       damageValue:
-        preview.isOhko || preview.isFatalGambit
+        (preview.isOhko && damage?.pastClone === undefined) || preview.isFatalGambit
           ? context.translate("combatPreview.ohko.headline")
           : hasDamage
             ? fogged
@@ -504,7 +512,7 @@ export function buildCombatPreviewView(
       // damage readout, and the attacker's own panel already carries the detailed stats.
       stats: undefined,
       preview: {
-        damage: hasDamage ? { min: damage.min, max: damage.max } : null,
+        damage: loss !== null && loss.max > 0 ? { min: loss.min, max: loss.max } : null,
         remainingLabel,
         outcome,
         verdictLabel:

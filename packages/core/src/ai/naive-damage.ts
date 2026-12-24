@@ -11,7 +11,10 @@ import type { PokemonInstance } from "../types/pokemon-instance";
  * qu'un ternaire `readsDamage ? engine.estimateDamage(…) : readNaiveDamage(…)` reste typable le jour
  * où le moteur renommera un de ces champs.
  */
-export type DamageReading = Pick<DamageEstimate, "min" | "max" | "likely" | "effectiveness">;
+export type DamageReading = Pick<
+  DamageEstimate,
+  "min" | "max" | "likely" | "pastClone" | "effectiveness"
+>;
 
 /**
  * Coefficient de la formule de dégâts du jeu, appliqué à la puissance : `(2 × niveau / 5 + 2) / 50`.

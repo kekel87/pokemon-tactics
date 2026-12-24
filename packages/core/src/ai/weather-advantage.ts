@@ -9,6 +9,7 @@ import {
   isWeatherDamageImmune,
   thrivesInSun,
   weatherDealsDamage,
+  weatherUnder,
 } from "../battle/weather-system";
 import { Category } from "../enums/category";
 import { HeldItemId } from "../enums/held-item-id";
@@ -38,6 +39,9 @@ const ABILITY_AFFINITY: ReadonlyMap<string, Partial<Record<Weather, number>>> = 
   ["snow-cloak", { [Weather.Snow]: 0.5 }],
   ["ice-body", { [Weather.Snow]: 0.5 }],
 ]);
+
+/** Récolte and Don Floral don't mind a Parapluie Solide. */
+const HEEDLESS_OF_UMBRELLA: ReadonlySet<string> = new Set(["harvest", "flower-gift"]);
 
 /** Ciel Gris and Air Lock: no weather does anything while the holder stands. */
 const WEATHER_SUPPRESSORS: ReadonlySet<string> = new Set(["cloud-nine", "air-lock"]);
@@ -69,7 +73,10 @@ function weatherAffinity(
   if (attacks.some((move) => getWeatherAccuracyOverride(move.id, weather) === 100)) {
     affinity += 0.5;
   }
-  affinity += ABILITY_AFFINITY.get(abilityId ?? "")?.[weather] ?? 0;
+  const felt = HEEDLESS_OF_UMBRELLA.has(abilityId ?? "")
+    ? weather
+    : weatherUnder(heldItemId, weather);
+  affinity += ABILITY_AFFINITY.get(abilityId ?? "")?.[felt] ?? 0;
   // Bekaglaçon gets its ice head back when snow starts to fall.
   if (abilityId === "ice-face" && pokemon.awaitsSnow === true && weather === Weather.Snow) {
     affinity += 1;

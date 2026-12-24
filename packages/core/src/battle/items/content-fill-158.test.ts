@@ -21,6 +21,7 @@ function defenseContext(self: PokemonInstance): DamageModifyContext {
     effectiveness: 1,
     isCrit: false,
     weather: Weather.None,
+    feltWeather: Weather.None,
     targetAlreadyActed: false,
   };
 }

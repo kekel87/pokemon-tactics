@@ -42,6 +42,7 @@ function modifyContext(
     defenderTypes: [],
     isCrit: false,
     weather: Weather.None,
+    feltWeather: Weather.None,
     targetAlreadyActed: false,
     effectiveness,
   };

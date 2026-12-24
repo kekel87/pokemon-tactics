@@ -811,6 +811,7 @@ const es: Translations = {
   "combatPreview.guard.sturdy": "Robustez",
   "combatPreview.guard.focusSash": "Banda Focus",
   "combatPreview.noEffect": "No afecta",
+  "combatPreview.cloneTakesIt": "El sustituto recibe el golpe",
   "combatPreview.ohko.headline": "K.O. directo",
   "combatPreview.ohko.iceImmune": "Inmune (Hielo)",
   "combatPreview.ohko.sturdyImmune": "Inmune (Robustez)",

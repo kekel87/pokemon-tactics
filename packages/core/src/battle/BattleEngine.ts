@@ -42,7 +42,11 @@ import {
   enumerateHitAndRunRetreatTiles,
   isValidHitAndRunRetreat,
 } from "../grid/validate-hit-and-run-retreat";
-import type { AuraCheckContext, BlockResult } from "../types/ability-definition";
+import type {
+  AbilityEndTurnContext,
+  AuraCheckContext,
+  BlockResult,
+} from "../types/ability-definition";
 import type { Action, ActionResult } from "../types/action";
 import { Arrival } from "../types/arrival";
 import type { BattleEvent } from "../types/battle-event";
@@ -259,7 +263,7 @@ import { withStatOrigin } from "./stat-change-origin";
 import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
 import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
 import { withStrongerCategory } from "./stronger-category";
-import { shouldSubstituteBlock } from "./substitute-system";
+import { ownLossOf, shouldSubstituteBlock } from "./substitute-system";
 import {
   canImposeWeather,
   summonWeathersBySpeed,
@@ -285,7 +289,12 @@ import { withUserFormType } from "./user-form-type";
 import { hpPaidByUser } from "./user-hp-loss";
 import { hasStruckSomeone, sacrificesItsUser } from "./user-sacrifice";
 import { flowerVeilBlock, statusVeilBlock } from "./veil-system";
-import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
+import {
+  decrementWeatherTimer,
+  effectiveWeather,
+  shouldBlockFreezeInSun,
+  weatherUnder,
+} from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
 
@@ -828,12 +837,17 @@ export class BattleEngine {
       const isHit = first.max > 0 || (isOhkoMove(move) && first.effectiveness > 0);
       return isHit ? { ...first, min: 1, max: 1, likely: 1 } : first;
     }
+    // The hit that breaks a Clone stops there; the ones after it find the holder untouched.
+    const cloneHp = shouldSubstituteBlock(attacker, defender, move)
+      ? (defender.substituteHp ?? 0)
+      : null;
     if (powers.best.length === 1 && powers.worst[0] === powers.best[0]) {
-      return first;
+      return cloneHp === null ? first : { ...first, pastClone: { min: 0, max: 0, likely: 0 } };
     }
+    const exposed = cloneHp === null ? defender : { ...defender, substituteHp: undefined };
     // From the second hit on: Multiécaille is off, a resist berry is eaten, the disguise is broken.
     const wounded = {
-      ...defender,
+      ...exposed,
       currentHp: Math.max(1, defender.currentHp - 1),
       heldItemId: defenderItem?.isBerry === true ? undefined : defender.heldItemId,
     };
@@ -842,7 +856,7 @@ export class BattleEngine {
       breakShell(wounded, shell);
     }
     // Armurouillée, Endurance, once seen: each hit finds another Defense than the one before.
-    const takers: PokemonInstance[] = [defender];
+    const takers: PokemonInstance[] = [exposed];
     let statStages = defender.statStages;
     for (const _hit of powers.best.slice(1)) {
       if (this.isAbilitySeenBy(attacker, defender)) {
@@ -851,19 +865,36 @@ export class BattleEngine {
       }
       takers.push({ ...wounded, statStages });
     }
-    const total = (hits: readonly number[], bound: "min" | "max"): number =>
-      hits.reduce(
-        (sum, power, index) => sum + estimateHit(power, takers[index] ?? wounded)[bound],
-        0,
-      );
-    const max = total(powers.best, "max");
-    const min = total(powers.worst, "min");
+    const total = (hits: readonly number[], bound: "min" | "max") => {
+      let cloneLeft = cloneHp ?? 0;
+      let onClone = 0;
+      let past = 0;
+      let taken = 0;
+      for (const power of hits) {
+        if (cloneLeft > 0) {
+          const absorbed = estimateHit(power, defender)[bound];
+          onClone += absorbed;
+          cloneLeft -= absorbed;
+        } else {
+          past += estimateHit(power, takers[taken] ?? wounded)[bound];
+          taken += 1;
+        }
+      }
+      return { dealt: onClone + past, past };
+    };
+    const best = total(powers.best, "max");
+    const worst = total(powers.worst, "min");
+    // A first hit lost on a shell leaves little between the bounds.
+    const likely = Math.max(worst.dealt, Math.floor(best.dealt * powers.averageShare));
+    const likelyPast = Math.min(best.past, Math.max(worst.past, likely - (cloneHp ?? 0)));
     return {
       ...first,
-      min,
-      max,
-      // A first hit lost on a shell leaves little between the bounds.
-      likely: Math.max(min, Math.floor(max * powers.averageShare)),
+      min: worst.dealt,
+      max: best.dealt,
+      likely,
+      ...(cloneHp === null
+        ? {}
+        : { pastClone: { min: worst.past, max: best.past, likely: likelyPast } }),
     };
   }
 
@@ -1162,9 +1193,11 @@ export class BattleEngine {
         continue;
       }
       const spared = this.survivalGuardOf(target, user, move, moveId, aim) === null ? 0 : 1;
-      const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp - spared;
-      dealt.min += Math.min(ceiling, estimate.min);
-      dealt.max += Math.min(ceiling, estimate.max);
+      const cloneHp = isBehindClone ? (target.substituteHp ?? 0) : 0;
+      const ceiling = target.currentHp - spared;
+      const loss = ownLossOf(estimate);
+      dealt.min += Math.min(cloneHp, estimate.min) + Math.min(ceiling, loss.min);
+      dealt.max += Math.min(cloneHp, estimate.max) + Math.min(ceiling, loss.max);
     }
     return dealt;
   }
@@ -1645,7 +1678,7 @@ export class BattleEngine {
         self: copy,
         state: disposableState(this.state, [copy]),
         random: () => 0,
-        weather: this.getEffectiveWeather(),
+        ...this.weatherFor(copy),
       });
     }
     return copy;
@@ -2186,7 +2219,7 @@ export class BattleEngine {
         self: copy,
         status,
         source: attacker,
-        weather,
+        weather: weatherUnder(activeHeldItemId(this.state, target), weather),
       }).blocked !== true
     );
   }
@@ -6276,7 +6309,7 @@ export class BattleEngine {
         self: activePokemon,
         state: this.state,
         random: this.random,
-        weather: this.getEffectiveWeather(),
+        ...this.weatherFor(activePokemon),
       });
       for (const event of abilityEvents) {
         this.emit(event);
@@ -6413,6 +6446,14 @@ export class BattleEngine {
       itemRegistry: this.itemRegistry ?? undefined,
       readWeather: () => this.getEffectiveWeather(),
     };
+  }
+
+  private weatherFor(
+    pokemon: PokemonInstance,
+  ): Pick<AbilityEndTurnContext, "weather" | "feltWeather"> {
+    const weather = this.getEffectiveWeather();
+    const feltWeather = weatherUnder(activeHeldItemId(this.state, pokemon), weather);
+    return { weather, feltWeather };
   }
 
   getEffectiveWeather(): Weather {

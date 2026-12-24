@@ -28,6 +28,7 @@ import {
   MoveBlockReason,
   type MoveDefinition,
   manhattanDistance,
+  ownLossOf,
   type PokemonInstance,
   PokemonType,
   type Position,
@@ -2202,6 +2203,7 @@ export class BattleOrchestrator {
       if (!estimate) {
         continue;
       }
+      const loss = ownLossOf(estimate);
       const immune = estimate.effectiveness === 0;
       // Nothing to show for a non-immune zero-damage hit.
       if (!immune && estimate.min === 0 && estimate.max === 0) {
@@ -2210,17 +2212,21 @@ export class BattleOrchestrator {
       // Fog (plan 176): this overlay sits right above the target's head, beside a panel already
       // reading in percent — leaving it in absolute HP would both hand back the max HP the fog hides
       // and contradict the card on screen at the same instant.
+      const clone =
+        estimate.pastClone === undefined
+          ? ""
+          : `${this.context.translate("infoPanel.volatile.substituteHidden")} `;
       const label = immune
         ? this.context.translate("battle.immune")
-        : `${
+        : `${clone}${
             fogged
               ? formatDamagePercentRange(estimate.min, estimate.max, pokemon.maxHp)
               : formatDamageRange(estimate.min, estimate.max)
           }${formatFacingSuffix(estimate.facingModifier)}`;
       estimates.push({
         pokemonId: pokemon.id,
-        min: estimate.min,
-        max: estimate.max,
+        min: loss.min,
+        max: loss.max,
         label,
         immune,
       });

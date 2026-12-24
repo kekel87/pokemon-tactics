@@ -113,6 +113,14 @@ export function getWeatherBpModifier(moveType: PokemonType, weather: Weather): n
   return 1.0;
 }
 
+/** The weather as the holder of `heldItemId` feels it: a Parapluie Solide keeps the sun and the rain off. */
+export function weatherUnder(heldItemId: HeldItemId | undefined, weather: Weather): Weather {
+  const isSheltered =
+    heldItemId === HeldItemId.UtilityUmbrella &&
+    (weather === Weather.Sun || weather === Weather.Rain);
+  return isSheltered ? Weather.None : weather;
+}
+
 /** Hydrovapeur (hydro-steam) gains from the sun what other Water moves lose to it. */
 export function thrivesInSun(move: MoveDefinition, weather: Weather): boolean {
   return move.id === "hydro-steam" && weather === Weather.Sun;

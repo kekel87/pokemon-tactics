@@ -155,7 +155,7 @@ export {
   checksumOf,
 } from "./battle/state-checksum";
 export { BIDE_WAIT_TURNS } from "./battle/stored-damage";
-export { hasSubstitute } from "./battle/substitute-system";
+export { computeSubstituteHp, hasSubstitute, ownLossOf } from "./battle/substitute-system";
 export { summonWeather } from "./battle/summon-weather";
 export {
   setTailwind,
