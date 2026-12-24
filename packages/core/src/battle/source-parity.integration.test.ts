@@ -8,6 +8,7 @@ import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
+import { SurvivalGuardKind } from "../enums/survival-guard-kind";
 import { Weather } from "../enums/weather";
 import {
   endTurnsUntil,
@@ -362,5 +363,34 @@ describe("Assistance (assist)", () => {
     expect(result.success).toBe(true);
     expect(result.events.map(({ type }) => type)).toContain(BattleEventType.MoveCopyFailed);
     expect(state.pokemon.get("caster")?.pendingCalledMove).toBeUndefined();
+  });
+});
+
+describe("the forecast of several hits", () => {
+  it("follows Armurouillée and Endurance from hit to hit, once they are known", () => {
+    const against = (abilityId: string, revealedAbility = true) =>
+      strongest("double-kick", { foe: { abilityId, revealedAbility } });
+    const plain = against("overgrow");
+    expect(against("weak-armor")).toBeGreaterThan(plain);
+    expect(against("stamina")).toBeLessThan(plain);
+    expect(
+      setupMove("double-kick", { foe: { abilityId: "weak-armor" } }).engine.previewMove(
+        "caster",
+        "double-kick",
+        "foe",
+      )?.damage?.max,
+    ).toBe(plain);
+  });
+
+  it("tells Ceinture Force against the only dart of Draco-Flèches it takes", () => {
+    const guard = (ally?: Partial<PokemonInstance>) =>
+      setupMove("dragon-darts", {
+        foe: { heldItemId: HeldItemId.FocusSash },
+        ...(ally === undefined ? {} : { ally }),
+      }).engine.previewMove("caster", "dragon-darts", "foe", FOE_TILE)?.survivalGuard;
+    expect(guard()).toBeNull();
+    expect(guard({ playerId: PlayerId.Player2, position: { x: 4, y: 2 } })).toBe(
+      SurvivalGuardKind.FocusSash,
+    );
   });
 });
