@@ -18,6 +18,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import sharp from "sharp";
+import { contentHash } from "./content-hash.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/effects/pmdo");
@@ -161,7 +162,7 @@ async function main(): Promise<void> {
   const sheetHeight = cursorY + shelfHeight;
 
   mkdirSync(join(SHEET_PATH, ".."), { recursive: true });
-  await sharp({
+  const sheet = await sharp({
     create: {
       width: SHEET_WIDTH,
       height: sheetHeight,
@@ -181,7 +182,8 @@ async function main(): Promise<void> {
       ),
     )
     .png({ compressionLevel: 9 })
-    .toFile(SHEET_PATH);
+    .toBuffer();
+  writeFileSync(SHEET_PATH, sheet);
 
   const lines = placed
     .sort((a, b) => a.entry.key.localeCompare(b.entry.key))
@@ -203,7 +205,7 @@ export interface MoveEffectStrip {
   rows: number;
 }
 
-export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png";
+export const MOVE_EFFECT_SHEET_URL = "assets/effects/move-effects.png?v=${contentHash(sheet)}";
 export const MOVE_EFFECT_SHEET_WIDTH = ${SHEET_WIDTH};
 export const MOVE_EFFECT_SHEET_HEIGHT = ${sheetHeight};
 

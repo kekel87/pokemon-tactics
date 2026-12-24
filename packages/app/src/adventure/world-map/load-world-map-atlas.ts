@@ -1,3 +1,4 @@
+import { manifestUrl } from "../../utils/manifest-url";
 import { WORLD_MAP_ATLAS_IMAGE_URL, WORLD_MAP_ATLAS_MANIFEST_URL } from "./constants";
 import type { WorldMapAtlas, WorldMapAtlasRect } from "./world-map-atlas";
 
@@ -20,16 +21,12 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
 
 /** Charge `world-map.png` et son manifeste, à l'ouverture de la carte (jamais au démarrage du jeu). */
 export async function loadWorldMapAtlas(): Promise<LoadedWorldMapAtlas> {
-  const [manifest, image] = await Promise.all([
-    fetch(WORLD_MAP_ATLAS_MANIFEST_URL).then((response) => {
-      if (!response.ok) {
-        throw new Error(`world map manifest not found: ${response.status}`);
-      }
-      return response.json() as Promise<WorldMapAtlas>;
-    }),
-    loadImage(WORLD_MAP_ATLAS_IMAGE_URL),
-  ]);
-  const sprites = manifest.sprites;
+  const response = await fetch(manifestUrl(WORLD_MAP_ATLAS_MANIFEST_URL));
+  if (!response.ok) {
+    throw new Error(`world map manifest not found: ${response.status}`);
+  }
+  const { imageHash, sprites } = (await response.json()) as WorldMapAtlas;
+  const image = await loadImage(`${WORLD_MAP_ATLAS_IMAGE_URL}?v=${imageHash}`);
   return {
     image,
     rect(name) {

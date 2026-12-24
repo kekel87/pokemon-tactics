@@ -13,6 +13,8 @@
  * kB, so that a click in a menu never fetches what only a battle needs.
  */
 
+import { manifestUrl } from "../utils/manifest-url";
+
 const BUNDLE_PATH = "assets/audio";
 const INTERFACE_PREFIX = "ui:";
 /** The file of the sounds any battle may play. */
@@ -77,7 +79,7 @@ async function fetchOk(url: string, init?: RequestInit): Promise<Response> {
 }
 
 function loadManifest(): Promise<SoundManifest | null> {
-  manifest ??= fetchOk(`${BUNDLE_PATH}/sounds-manifest.json`)
+  manifest ??= fetchOk(manifestUrl(`${BUNDLE_PATH}/sounds-manifest.json`))
     .then((response) => response.json() as Promise<SoundManifest>)
     .then((loaded) => {
       loadedManifest = loaded;

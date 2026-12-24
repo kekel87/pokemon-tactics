@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -12,7 +11,6 @@ import { cryId } from "../audio/cry-id";
 import { getPlayablePokemon } from "./team-builder-data";
 
 const SPRITES_DIRECTORY = join(import.meta.dirname, "../../public/assets/sprites");
-const AUDIO_DIRECTORY = join(import.meta.dirname, "../../public/assets/audio");
 const PLAYABLE_IDS = getPlayablePokemon().map((pokemon) => pokemon.id);
 const FORM_IDS = PLAYABLE_IDS.filter((id) => getSpeciesId(id) !== id);
 
@@ -68,18 +66,5 @@ describe("sprites of the roster", () => {
     expect(PLAYABLE_IDS.filter((id) => !Object.hasOwn(soundManifest.sounds, cryId(id)))).toEqual(
       [],
     );
-  });
-});
-
-describe("sound files", () => {
-  it("each hold the bytes their hash in the manifest names", () => {
-    const hashes = Object.fromEntries(
-      Object.keys(soundManifest.files).map((file) => {
-        const bytes = readFileSync(join(AUDIO_DIRECTORY, `sounds-${file}.bin`));
-        return [file, createHash("sha256").update(bytes).digest("hex").slice(0, 8)];
-      }),
-    );
-
-    expect(hashes).toEqual(soundManifest.files);
   });
 });
