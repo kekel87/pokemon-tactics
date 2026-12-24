@@ -1,6 +1,6 @@
 # Plan 322 : Aventure, Johto en solo
 
-**Statut : plan et données écrits, à relire avant de coder les tranches** · Branche `aventure-johto`, partie de
+**Statut : tranche 1 codée et vérifiée par le robot, recette à faire ; tranches 2 à 6 à coder** · Branche `aventure-johto`, partie de
 `reponses-aventure` · Suite des plans 255, 259, 310, 313 et 315 · Décisions relues : `decision-1211`, `1212`, `1228`,
 `1234`, `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
 
@@ -33,7 +33,9 @@
 des lieux qui existent, espèces qui ont une fiche de combat et une attaque jouable, identifiants uniques entre les
 deux régions, et chaque étape de quête ouverte par les précédentes, verrous compris.
 
-Rien de Johto n'est encore branché au jeu : pas de textes, pas de menu, pas d'image de carte empaquetée.
+La tranche 1 branche Johto au jeu : choix de la région, textes en trois langues (`story/johto-text.ts`, y compris ceux
+des tranches suivantes, hors répliques des Champions après Albert), atlas `world-map-johto`, Pokédex jusqu'au n° 251 (249 espèces : ni Zarbi
+ni Queulorior dans le jeu).
 
 ## Une région est une donnée
 
@@ -48,19 +50,18 @@ robot.
 **Propre à une région** : sa carte, ses sauvages, ses dresseurs et sa trame (`RegionStory` dans `region-story.ts`),
 réunis dans un `AdventureRegion` (`adventure-region.ts`) que le jeu lit par `regionOf(save)` (`story/regions.ts`).
 
-**La sauvegarde** gagne un champ facultatif `region`. Absent, la partie est à Kanto : pas de changement de version.
+**La sauvegarde** gagne un champ `region`. Une partie écrite avant ce champ s'ouvre à Kanto, sans changement de version.
 
-**Encore écrit pour Kanto dans le code**, à passer en données dans la tranche 1 :
+**Ce qu'une région décrit** (passé de code à données dans la tranche 1) :
 
-| Fichier | Ce qui reste |
+| Donnée | Où |
 |---|---|
-| `story/adventure-director.ts` | intro du Prof. Chen, maison et labo de Bourg Palette, Léo, Parc Safari, listes des boutiques |
-| `story/story-lines.ts`, `story/story-text.ts` | répliques de Chen et Blue, « 8 badges de Kanto » |
-| `campaign/adventure-combat.ts` | musiques de combat, combat d'initiation au labo, reprise de la Ligue (`elite-four`) |
-| `campaign/adventure-save.ts`, `campaign/pokedex.ts` | départ à `pallet-town`, Pokédex de 151 |
-| `world-map/world-map-screen.ts`, `load-world-map-atlas.ts`, `constants.ts` | une seule carte et un seul atlas |
-| `scripts/pack-world-map.ts`, `world-map-relief.ts` | cadre et retouches de Kanto |
-| `testing/adventure-robot/` | nom des étapes, « Kanto terminé » |
+| Ville de départ, intro du professeur, tutoriel, rival, boutiques | `RegionStory` (`home`, `intro`, `tutorialTrainer`, `rival`, `shops`) |
+| Colis, Léo, Parc Safari, M. Pokémon, labo d'Orme : un seul mécanisme, la visite | `RegionStory.visits` |
+| Ligue à refaire en cas de défaite, dresseurs qui attendent une étape | `restartsOnDefeat` d'un lieu, `trainersWaitFor` |
+| Taille du Pokédex, musiques de combat | `AdventureRegion` |
+| Atlas, noms des lieux traversés, coutures, bateau, volcan | `world-map/region-map-look.ts` |
+| Cadre, retouches du relief et décor de l'atlas | `scripts/pack-world-map.ts` |
 
 `kanto-evolutions.ts` garde son nom et sert aux deux régions.
 
@@ -73,9 +74,9 @@ le relief, l'eau et les forêts : Johto sort donc de la même chaîne que Kanto.
    garde les mêmes données.
 2. `scripts/world-map-johto.ts` dit ce que le prototype ne sait pas : le numéro des routes (d'après les repères de
    Cristal), les salles, et le tracé des Routes 26 et 27.
-3. Reste à faire dans la tranche 1 : `pack-world-map.ts` empaquette les calques P10 recadrés sur Johto dans un second
-   atlas, chargé seulement à Johto. Dix icônes de villes et une icône de lac se dessinent par code, comme celles de
-   Kanto (`scripts/world-map-sprites/`).
+3. `pnpm pack-world-map johto` empaquette les calques P10 recadrés dans `world-map-johto.png`, chargé seulement à
+   Johto. Les dix icônes de villes et celle du lac sont dessinées par code (`scripts/world-map-sprites/`). L'atlas de
+   Kanto régénéré par la même commande est identique à l'octet près.
 
 ## Sources
 
@@ -93,12 +94,14 @@ récente).
 
 ## Tranches
 
-Chacune se joue seule et se vérifie par le robot, graines 1 et 2, trois starters. Kanto repasse à chaque tranche et
+Chacune se joue seule et se vérifie par le robot, graines 1 et 2, trois starters
+(`pnpm adventure:robot --region johto --until zephyr-badge`). Kanto repasse à chaque tranche et
 doit rendre le même rapport.
 
 1. **De Bourg Geon au badge Zéphyr.** Choix de la région, starters, œuf, rival à Ville Griotte, Tour Chétiflor,
    Albert. Le gros du travail commun est là : tableau ci-dessus, atlas de Johto, textes, Pokédex.
-   *Robot : badge Zéphyr gagné.*
+   *Fait. Robot : badge Zéphyr gagné par les six parties, en 14 à 40 combats.* Sauvegardes de test `johto-depart` et
+   `johto-albert`.
 2. **Jusqu'au badge Plaine.** Caves Jumelles, Puits Ramoloss, Hector, rival, Bois aux Chênes, Souterrain, Blanche.
    *Robot : trois badges.*
 3. **Jusqu'au badge Minéral.** L'arbre bizarre, Tour Cendrée, Surf, Mortimer, Phare, Irisia, Chuck, Jasmine.
@@ -131,6 +134,18 @@ Les vrais se font par `/dresseur`, à part.
 - **Togepi** se reçoit au niveau 5, déjà éclos, et évolue au niveau 40 comme Nosferalto. **Debugant** devient toujours
   Kapoera.
 
+- **Route 30** : ses trois dresseurs n'attaquent qu'une fois l'œuf rendu, comme dans HeartGold. Sinon Scout Don barrait
+  la route à un starter seul, sans Poké Ball.
+- **Tutoriel** : le combat contre Silver à Ville Griotte, premier dresseur affronté. Il peut se perdre sans bloquer.
+- **M. Pokémon** habite l'étape nord de la Route 30 ; il soigne l'équipe et le Prof. Chen y donne le Pokédex.
+- **Le voleur s'appelle Silver** d'emblée : pas de scène de police ni de nom à deviner.
+- **Nom proposé** au joueur : Red, son sprite étant le même qu'à Kanto.
+- **Boutiques** : pierres et Fil de Liaison à Doublonville ; Hyper Ball, Hyper Potion et Total Soin à Acajou,
+  Ébènelle et au Plateau Indigo.
+- **Emprunts vus dans la tranche 1** : Prof. Orme (portrait du Scientifique), M. Pokémon (Gentleman), Silver (sprite de
+  Blue, portrait du Topdresseur), Albert (sprite du Gamin, portrait de l'Oiseleur), sages (Montagnard et Médium),
+  musique des Champions de Kanto, icône du Manoir Pokémon pour les Ruines d'Alpha.
+
 **Pas repris dans cette première version**
 
 - Raikou, Entei et Suicune (prévus « pour plus tard »), Eusine avec eux, Celebi.
@@ -155,7 +170,8 @@ Une équipe de Kanto garde aussi la question de l'obéissance (`decision-1212`) 
 
 ## Pas vérifié
 
-- L'équilibre : aucun combat de Johto n'a été joué, ni par le robot ni à la main.
-- Le rendu de la carte dans le jeu : seul le graphe a été contrôlé, posé sur les calques du prototype.
+- Au-delà du badge Zéphyr : la Route 32 est ouverte et rien n'y arrête le joueur, mais ni le robot ni personne n'y a joué.
+- L'équilibre à la main : le plus fort Pokémon du robot est au niveau 13 en sortant de la Tour Chétiflor (Albert :
+  9 et 13). Une partie sur six a perdu deux fois contre lui.
 - Les noms français de quelques classes de dresseurs (Surfer, Élève, Admin Team Rocket) viennent de Bulbapedia, pas du
   texte du jeu.

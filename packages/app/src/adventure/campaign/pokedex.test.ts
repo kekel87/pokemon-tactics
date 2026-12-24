@@ -11,6 +11,16 @@ describe("regionPokedex", () => {
     );
   });
 
+  it("goes on to number 251 in Johto, without Unown and Smeargle, absent from the game", () => {
+    const entries = regionPokedex(buildTestSave("johto-depart"));
+
+    expect(entries.map((entry) => entry.dexNumber)).toEqual(
+      Array.from({ length: 251 }, (_, index) => index + 1).filter(
+        (dexNumber) => dexNumber !== 201 && dexNumber !== 235,
+      ),
+    );
+  });
+
   it("tells unknown, seen and caught apart", () => {
     const save = buildTestSave("apres-labo");
     save.seen = ["pidgey"];
