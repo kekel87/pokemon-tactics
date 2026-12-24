@@ -4,7 +4,7 @@ import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { EffectContext } from "../effect-handler-registry";
 import { isHealBlocked } from "../heal-block-system";
-import { effectiveWeather } from "../weather-system";
+import { effectiveWeather, weatherOfMoves } from "../weather-system";
 
 export function handleHealSelf(context: EffectContext): BattleEvent[] {
   const effect = context.effect as Extract<Effect, { kind: typeof EffectKind.HealSelf }>;
@@ -16,13 +16,16 @@ export function handleHealSelf(context: EffectContext): BattleEvent[] {
 
   let percent = effect.percent;
   if (effect.percentInWeather !== undefined) {
-    const activeWeather = effectiveWeather(context.state, (target) => {
-      if (target.currentHp <= 0) {
-        return false;
-      }
-      const handler = context.abilityRegistry?.getForPokemon(target);
-      return handler?.suppressesWeatherEffects === true;
-    });
+    const activeWeather = weatherOfMoves(
+      context.abilityRegistry?.getForPokemon(pokemon),
+      effectiveWeather(context.state, (target) => {
+        if (target.currentHp <= 0) {
+          return false;
+        }
+        const handler = context.abilityRegistry?.getForPokemon(target);
+        return handler?.suppressesWeatherEffects === true;
+      }),
+    );
     percent = effect.percentInWeather[activeWeather] ?? effect.percent;
   }
 

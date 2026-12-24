@@ -53,6 +53,7 @@ import {
   getWeatherBpModifier,
   getWeatherDefenseStatBoost,
   thrivesInSun,
+  weatherOfMoves,
 } from "./weather-system";
 
 /**
@@ -190,12 +191,15 @@ export function resolveCasterMoveContext(
   attackerTypes: PokemonType[],
   abilityRegistry?: AbilityHandlerRegistry,
 ): CasterMoveContext {
-  const activeWeather = effectiveWeather(state, (pokemon) => {
-    if (pokemon.currentHp <= 0) {
-      return false;
-    }
-    return abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
-  });
+  const activeWeather = weatherOfMoves(
+    abilityRegistry?.getForPokemon(attacker),
+    effectiveWeather(state, (pokemon) => {
+      if (pokemon.currentHp <= 0) {
+        return false;
+      }
+      return abilityRegistry?.getForPokemon(pokemon)?.suppressesWeatherEffects === true;
+    }),
+  );
 
   let resolvedMove = withElectrifiedType(
     attacker,

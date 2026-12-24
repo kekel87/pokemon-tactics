@@ -677,6 +677,7 @@ export interface Translations {
   "weather.rain": string;
   "weather.sandstorm": string;
   "weather.snow": string;
+  "weather.strongWinds": string;
   "weather.none": string;
   "weather.set.sun": string;
   "weather.set.rain": string;
@@ -690,6 +691,7 @@ export interface Translations {
   "weather.war": string;
   "weather.charging": string;
   "weather.turnsLeft": string;
+  "weather.whileHolderStands": string;
   "weather.float.freezePrevented": string;
   "tailwind.label": string;
   "tailwind.direction.north": string;
@@ -1528,6 +1530,8 @@ export interface Translations {
   "battleLog.weather.sandstormSet": string;
   "battleLog.weather.snowCleared": string;
   "battleLog.weather.snowSet": string;
+  "battleLog.weather.strongWindsCleared": string;
+  "battleLog.weather.strongWindsSet": string;
   "battleLog.weather.sunCleared": string;
   "battleLog.weather.sunSet": string;
   "battleLog.weatherDamage": string;
@@ -1611,6 +1615,7 @@ export interface Translations {
   "describe.weather.rain": string;
   "describe.weather.sandstorm": string;
   "describe.weather.snow": string;
+  "describe.weather.strongWinds": string;
   "describe.tailwind.label": string;
   "describe.tileInfo.hazard.spikes": string;
   "describe.tileInfo.hazard.stealthRock": string;

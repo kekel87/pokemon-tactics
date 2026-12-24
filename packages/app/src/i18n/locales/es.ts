@@ -685,6 +685,7 @@ const es: Translations = {
   "weather.rain": "Lluvia",
   "weather.sandstorm": "Tormenta de arena",
   "weather.snow": "Nieve",
+  "weather.strongWinds": "Turbulencias",
   "weather.none": "Sin clima",
   "weather.set.sun": "¡El sol pega fuerte!",
   "weather.set.rain": "¡Ha empezado a llover!",
@@ -698,6 +699,7 @@ const es: Translations = {
   "weather.war": "El nuevo clima sustituye al anterior.",
   "weather.charging": "¡{name} ha absorbido luz!",
   "weather.turnsLeft": "Quedan {turns} turno(s)",
+  "weather.whileHolderStands": "Mientras dure Ráfaga Delta",
   "weather.float.freezePrevented": "¡No se congela!",
   "tailwind.label": "Viento Afín",
   "tailwind.direction.north": "Norte",
@@ -1580,6 +1582,9 @@ const es: Translations = {
   "battleLog.weather.sandstormSet": "¡Se ha desatado una tormenta de arena!",
   "battleLog.weather.snowCleared": "Ha dejado de nevar.",
   "battleLog.weather.snowSet": "¡Ha empezado a nevar!",
+  "battleLog.weather.strongWindsCleared": "Las misteriosas turbulencias han amainado.",
+  "battleLog.weather.strongWindsSet":
+    "¡Unas misteriosas turbulencias protegen a los Pokémon de tipo Volador!",
   "battleLog.weather.sunCleared": "El sol vuelve a brillar como siempre.",
   "battleLog.weather.sunSet": "¡El sol pega fuerte!",
   "battleLog.weatherDamage": "¡La tormenta de arena zarandea a {name}! (-{amount} PS)",
@@ -1726,6 +1731,8 @@ const es: Translations = {
     "Inflige 1/16 de los PS máximos al final de cada turno, salvo a los Pokémon de tipo Roca, Tierra y Acero. Los Pokémon de tipo Roca ganan +50 % de Defensa Especial. Dura un número de turnos del Pokémon que la provocó.",
   "describe.weather.snow":
     "Los Pokémon de tipo Hielo ganan +50 % de Defensa, y Ventisca nunca falla. Dura un número de turnos del Pokémon que la provocó.",
+  "describe.weather.strongWinds":
+    "Los ataques de tipo Eléctrico, Hielo y Roca dejan de ser supereficaces contra el tipo Volador. Ningún otro clima puede sustituirlo. Dura mientras el Pokémon con Ráfaga Delta siga en combate.",
   "describe.tailwind.label":
     "Los Pokémon orientados en la dirección del viento llenan su barra de CT un 50 % más rápido. Dura un número de turnos del usuario.",
   "describe.tileInfo.hazard.spikes":
