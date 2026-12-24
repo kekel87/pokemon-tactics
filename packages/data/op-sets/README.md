@@ -1,7 +1,7 @@
 # OP Sets — curated competitive sets
 
 Les sets que le bouton « Aléatoire » donne aux Pokémon, et que l'éditeur d'équipe propose. Le tirage ne prend
-que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les 1re et 2e générations sont
+que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les générations 1 à 3 sont
 couvertes (sauf les formes régionales de la 1re), les suivantes seulement pour quelques espèces. Une espèce sans set n'est pas une erreur, elle ne sort
 simplement pas au hasard.
 
