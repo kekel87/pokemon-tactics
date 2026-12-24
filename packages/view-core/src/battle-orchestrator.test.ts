@@ -227,6 +227,7 @@ function setup(
     previewMoveCtCost: () => ({ base: 600, pressureBonus: 0, total: 600 }),
     previewCasterMoveContext: () => null,
     moveBlockReason: () => null,
+    previewUserHpLoss: () => null,
     previewRaisedMon: () => null,
     ...options?.engineOverrides,
   } as unknown as BattleEngine;

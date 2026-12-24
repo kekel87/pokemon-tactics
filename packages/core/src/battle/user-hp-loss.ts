@@ -1,65 +1,33 @@
-import { EffectKind } from "../enums/effect-kind";
-import type { HpLoss } from "../types/hp-loss";
-import type { MoveDefinition } from "../types/move-definition";
-import type { PokemonInstance } from "../types/pokemon-instance";
-import { isPaidRecoil } from "./paid-recoil";
-import { computeSubstituteHp, hasSubstitute } from "./substitute-system";
-
-export interface UserHpLossContext {
-  readonly user: PokemonInstance;
-  readonly move: MoveDefinition;
-  readonly isGhost: boolean;
-  /** HP the move takes from all its targets together. */
-  readonly dealt: HpLoss;
-  /** False when every target is immune: Tout ou Rien then spares its user. */
-  readonly connects: boolean;
-  /** False when the user's ability spares it that recoil. */
-  readonly suffersRecoil: (isPaid: boolean) => boolean;
-}
+import { BattleEventType } from "../enums/battle-event-type";
+import { HeldItemId } from "../enums/held-item-id";
+import type { BattleEvent } from "../types/battle-event";
 
 /**
- * What a move costs its own user in HP: price, recoil or sacrifice. Null when it costs nothing, or
- * when the user can't afford it: the move then fails for free.
+ * HP the user of a move gave for it, read from what its effects did: price, recoil, Clone, Orbe Vie.
+ * What a foe answers (Casque Brut, Peau Dure) is no cost of the move.
  */
-export function userHpLoss(context: UserHpLossContext): HpLoss | null {
-  const { user, move, isGhost, dealt, connects, suffersRecoil } = context;
-  const exactly = (amount: number): HpLoss => ({
-    min: Math.min(amount, user.currentHp),
-    max: Math.min(amount, user.currentHp),
-  });
-  const ifAffordable = (cost: number): HpLoss | null =>
-    user.currentHp > cost ? exactly(cost) : null;
-
-  if (
-    move.selfKo === true ||
-    move.isExplosion === true ||
-    (move.selfKoOnConnect === true && connects)
-  ) {
-    return exactly(user.currentHp);
-  }
-  for (const effect of move.effects) {
-    switch (effect.kind) {
-      case EffectKind.BellyDrum:
-        return ifAffordable(Math.max(1, Math.floor(user.maxHp * effect.hpCostFraction)));
-      case EffectKind.Curse:
-        return isGhost ? ifAffordable(Math.floor(user.maxHp * effect.hpCostFraction)) : null;
-      case EffectKind.PostSubstitute:
-        return hasSubstitute(user) ? null : ifAffordable(computeSubstituteHp(user.maxHp));
-      case EffectKind.GiveSubstitute:
-        return ifAffordable(Math.ceil(user.maxHp / 2));
-      case EffectKind.Recoil: {
-        const isPaid = isPaidRecoil(effect);
-        if (!suffersRecoil(isPaid) || (!isPaid && dealt.max <= 0)) {
-          return null;
+export function hpPaidByUser(userId: string, effectEvents: readonly BattleEvent[]): number {
+  let paid = 0;
+  let isLifeOrbNext = false;
+  for (const event of effectEvents) {
+    switch (event.type) {
+      case BattleEventType.HeldItemActivated:
+        isLifeOrbNext = event.pokemonId === userId && event.itemId === HeldItemId.LifeOrb;
+        break;
+      case BattleEventType.DamageDealt:
+        if (event.targetId === userId && (event.recoil === true || isLifeOrbNext)) {
+          paid += event.amount;
+          isLifeOrbNext = false;
         }
-        if (effect.ofMaxHp === true) {
-          return exactly(Math.max(1, Math.round(user.maxHp * effect.fraction)));
-        }
-        const share = (damage: number) =>
-          Math.min(user.currentHp, Math.max(1, Math.floor(damage * effect.fraction)));
-        return { min: share(dealt.min), max: share(dealt.max) };
-      }
+        break;
+      case BattleEventType.BellyDrumUsed:
+      case BattleEventType.SubstitutePosted:
+        paid += event.pokemonId === userId ? event.hpLost : 0;
+        break;
+      case BattleEventType.Cursed:
+        paid += event.casterId === userId ? event.hpLost : 0;
+        break;
     }
   }
-  return null;
+  return paid;
 }

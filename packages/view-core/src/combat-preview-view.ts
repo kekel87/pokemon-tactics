@@ -22,13 +22,14 @@ import {
   type TileInfoChip,
 } from "@pokemon-tactic/render-ports";
 import { buildInfoPanelView } from "./battle-views.js";
-import { forecastAsShown, readAsShown } from "./forecast-as-shown.js";
+import { forecastAsShown } from "./forecast-as-shown.js";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 /** The two halves of the forecast: the arrow card, and the cursor card showing the victim. */
 export interface CombatPreviewResult {
   readonly attack: InfoPanelAttack;
-  readonly target: InfoPanelData;
+  /** Null when the move strikes an empty tile. */
+  readonly target: InfoPanelData | null;
 }
 
 /** Localisation key naming the survival guard appended to a lethal verdict. */
@@ -91,13 +92,16 @@ function visibleOhkoImmunity(preview: MovePreview, abilityKnown: boolean): OhkoI
 
 /**
  * A foe as the fog lets the player see it: an unrevealed ability or item is there, but unknown. A stand-in
- * rather than nothing, or a Tour de Magie said to do nothing would give an empty-handed foe away.
+ * rather than nothing, or a Tour de Magie said to do nothing would give an empty-handed foe away. Never
+ * the item of the attacker: swapping the same two would do nothing either.
  */
-function asSeenThroughFog(foe: PokemonInstance): PokemonInstance {
+function asSeenThroughFog(foe: PokemonInstance, attacker: PokemonInstance): PokemonInstance {
+  const unknownItemId =
+    attacker.heldItemId === HeldItemId.Leftovers ? HeldItemId.ShellBell : HeldItemId.Leftovers;
   return {
     ...foe,
     ...(foe.revealedAbility === true ? {} : { abilityIdOverride: "unknown" }),
-    ...(foe.revealedItem === true ? {} : { heldItemId: HeldItemId.Leftovers }),
+    ...(foe.revealedItem === true ? {} : { heldItemId: unknownItemId }),
   };
 }
 
@@ -260,16 +264,38 @@ function buildVerdict(
 }
 
 /**
- * Build the combat-preview view-model (plan 175) for the focused target of a locked-in attack.
- *
- * `targetIds` is the whole footprint (allies included — friendly fire is a real cost here), and
- * `focusIndex` selects which one the panel details; the caller cycles it. Returns null when the
- * focused target no longer exists, so a stale index simply clears the panel.
- *
- * `moveId` is the move as SELECTED (the engine re-resolves any Force Nature / Champlification morph
- * itself), while `displayMove` is that already-morphed definition — used only to read the secondary
- * effect, so the chip describes what will actually land.
+ * Predicted HP left, expressed as the share of max HP: the worst case first, mirroring how the damage
+ * range reads. A lethal hit collapses to a flat 0 %.
  */
+function buildRemainingLabel(
+  context: PresentationContext,
+  preview: MovePreview,
+  target: PokemonInstance,
+  shownImmunity: OhkoImmunity | null,
+  raisedHp: number | null,
+): string {
+  const left = (percent: string) => context.translate("combatPreview.remaining", { percent });
+  if (raisedHp !== null) {
+    return left(`${hpPercent(raisedHp, target.maxHp)}`);
+  }
+  if (preview.isFatalGambit) {
+    return left("0");
+  }
+  if (preview.isOhko) {
+    return shownImmunity === null ? left("0") : "";
+  }
+  const { damage } = preview;
+  if (damage === null || damage.max <= 0) {
+    return "";
+  }
+  if (damage.max >= target.currentHp) {
+    return left("0");
+  }
+  const worst = hpPercent(target.currentHp - damage.max, target.maxHp);
+  const best = hpPercent(target.currentHp - damage.min, target.maxHp);
+  return left(`${worst}–${best}`);
+}
+
 /**
  * The move's Charge Time cost for this exact strike (plan 178), total and Pression surcharge kept
  * SEPARATE: the ability belongs to the target, and seeing the tax is what makes it a tactical fact.
@@ -316,6 +342,38 @@ function buildUserLoss(
   return { text: context.translate(verdict.key, { amount }), outcome: verdict.outcome };
 }
 
+/** The arrow card of a move thrown at an empty tile: what it costs, and nothing on anybody. */
+function buildAimlessAttack(
+  context: PresentationContext,
+  move: MoveDefinition,
+  cost: Pick<InfoPanelAttack, "ctText" | "ctSurchargeText" | "userLoss">,
+): InfoPanelAttack {
+  return {
+    moveName: getMoveName(move.id, context.getLanguage()),
+    moveTypeIconUrl: context.getTypeIconUrl(move.type),
+    accuracyText: "",
+    critText: "",
+    damageValue: "—",
+    damageUnitLabel: "",
+    outcome: CombatPreviewOutcome.NoEffect,
+    ...cost,
+    modifierChips: [],
+    effectChip: null,
+  };
+}
+
+/**
+ * Build the combat-preview view-model (plan 175) for the focused target of a locked-in attack.
+ *
+ * `targetIds` is the whole footprint (allies included — friendly fire is a real cost here), and
+ * `focusIndex` selects which one the panel details; the caller cycles it. Returns null when the
+ * focused target no longer exists, so a stale index simply clears the panel. With nobody in the
+ * footprint, only what the move costs its user is worth a card.
+ *
+ * `moveId` is the move as SELECTED (the engine re-resolves any Force Nature / Champlification morph
+ * itself), while `displayMove` is that already-morphed definition — used only to read the secondary
+ * effect, so the chip describes what will actually land.
+ */
 export function buildCombatPreviewView(
   context: PresentationContext,
   engine: BattleEngine,
@@ -330,7 +388,30 @@ export function buildCombatPreviewView(
   const attacker = state.pokemon.get(attackerId);
   const targetId = targetIds[focusIndex];
   const target = targetId === undefined ? undefined : state.pokemon.get(targetId);
-  if (!attacker || !target) {
+  const aim = targetPosition ?? target?.position;
+  if (!attacker || !aim) {
+    return null;
+  }
+  const unseenFoes = context.isEnemyInfoHidden()
+    ? [...state.pokemon.values()].filter((mon) => mon.playerId !== attacker.playerId)
+    : [];
+  const asPlayerSees = <T>(read: () => T): T =>
+    engine.withMonsAs(
+      unseenFoes.map((foe) => asSeenThroughFog(foe, attacker)),
+      read,
+    );
+  const userLoss = buildUserLoss(
+    context,
+    attacker,
+    displayMove,
+    asPlayerSees(() => engine.previewUserHpLoss(attackerId, moveId, aim)),
+    unseenFoes.some(({ id }) => targetIds.includes(id)),
+  );
+  const cost = { ...buildCtTexts(context, engine, moveId, targetIds), userLoss };
+  if (targetIds.length === 0 && userLoss !== null) {
+    return { attack: buildAimlessAttack(context, displayMove, cost), target: null };
+  }
+  if (!target) {
     return null;
   }
   const isAlly = target.playerId === attacker.playerId;
@@ -352,10 +433,7 @@ export function buildCombatPreviewView(
   const damage = preview.damage;
   const hasDamage = damage !== null && damage.max > 0;
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
-  const unseenFoes = context.isEnemyInfoHidden()
-    ? [...state.pokemon.values()].filter((mon) => mon.playerId !== attacker.playerId)
-    : [];
-  const isIdle = engine.withMonsAs(unseenFoes.map(asSeenThroughFog), () =>
+  const isIdle = asPlayerSees(() =>
     engine.isStatusMoveIdleOn(attackerId, moveId, target.id, targetPosition),
   );
   const { outcome, verdictLabel } = buildVerdict(
@@ -375,29 +453,8 @@ export function buildCombatPreviewView(
       : engine.previewRaisedMon(attackerId, moveId, targetPosition);
   const raisedHp = raised?.pokemon.id === target.id ? raised.hp : null;
 
-  // Predicted HP left, expressed as the share of max HP — the worst case first, mirroring how the
-  // damage range reads. A lethal hit collapses to a flat 0 %.
-  const remainingLabel =
-    raisedHp === null
-      ? preview.isFatalGambit
-        ? context.translate("combatPreview.remaining", { percent: "0" })
-        : preview.isOhko
-          ? shownImmunity === null
-            ? context.translate("combatPreview.remaining", { percent: "0" })
-            : ""
-          : hasDamage
-            ? damage.max >= target.currentHp
-              ? context.translate("combatPreview.remaining", { percent: "0" })
-              : context.translate("combatPreview.remaining", {
-                  percent: `${hpPercent(target.currentHp - damage.max, target.maxHp)}–${hpPercent(
-                    target.currentHp - damage.min,
-                    target.maxHp,
-                  )}`,
-                })
-            : ""
-      : context.translate("combatPreview.remaining", {
-          percent: `${hpPercent(raisedHp, target.maxHp)}`,
-        });
+  const remainingLabel = buildRemainingLabel(context, preview, target, shownImmunity, raisedHp);
+  const restoredHp = raisedHp === null || fogged ? 0 : raisedHp - target.currentHp;
 
   return {
     attack: {
@@ -435,17 +492,7 @@ export function buildCombatPreviewView(
       // Charge Time (plan 178): here — and ONLY here — the surcharge is knowable, because the targets
       // are locked in. Pression is billed per target and stacks on an AoE (`computePressureBonus`),
       // so the submenu tooltip can only show the base cost.
-      ...buildCtTexts(context, engine, moveId, targetIds),
-      userLoss: buildUserLoss(
-        context,
-        attacker,
-        displayMove,
-        readAsShown(context, engine, state, subject, () =>
-          engine.previewUserHpLoss(attackerId, moveId, targetIds, targetPosition),
-        ),
-        context.isEnemyInfoHidden() &&
-          targetIds.some((id) => state.pokemon.get(id)?.playerId !== attacker.playerId),
-      ),
+      ...cost,
       modifierChips: buildModifierChips(context, preview, displayMove),
       effectChip: buildSecondaryEffectChip(context, displayMove),
     },
@@ -461,8 +508,8 @@ export function buildCombatPreviewView(
         remainingLabel,
         outcome,
         verdictLabel:
-          raisedHp !== null && !fogged
-            ? context.translate("combatPreview.restores", { amount: raisedHp - target.currentHp })
+          restoredHp > 0
+            ? context.translate("combatPreview.restores", { amount: restoredHp })
             : verdictLabel,
         focusIndex,
         totalTargets: targetIds.length,

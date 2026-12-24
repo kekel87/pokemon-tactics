@@ -196,18 +196,12 @@ describe("what the forecast says of a mon that changes form", () => {
     ["double-edge", FOE_TILE],
     ["belly-drum", CASTER_TILE],
   ])("%s costs Exagide what is foretold, called by Métronome too", (calledMoveId, at) => {
-    const targetId = at === FOE_TILE ? "foe" : "caster";
     const pendingCalledMove = { sourceMoveId: "metronome", calledMoveId, reveal: true };
     for (const [moveId, caster] of [
       [calledMoveId, battleFormTraits("aegislash")],
       ["metronome", battleFormTraits("aegislash", { pendingCalledMove })],
     ] as const) {
-      const loss = setupMove(moveId, { caster }).engine.previewUserHpLoss(
-        "caster",
-        moveId,
-        [targetId],
-        at,
-      );
+      const loss = setupMove(moveId, { caster }).engine.previewUserHpLoss("caster", moveId, at);
       const played = playMove(moveId, { caster, at }).caster;
       const paid = played.maxHp - played.currentHp;
       expect(paid).toBeGreaterThan(0);
@@ -219,7 +213,7 @@ describe("what the forecast says of a mon that changes form", () => {
   it("a recoil costs nothing on an intact shell, as foretold", () => {
     const options = { foe: battleFormTraits("eiscue") };
     expect(
-      setupMove("double-edge", options).engine.previewUserHpLoss("caster", "double-edge", ["foe"]),
+      setupMove("double-edge", options).engine.previewUserHpLoss("caster", "double-edge", FOE_TILE),
     ).toBeNull();
     expect(playMove("double-edge", options).caster.currentHp).toBe(400);
   });

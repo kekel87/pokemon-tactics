@@ -999,7 +999,7 @@ export class BattleOrchestrator {
   private buildConfirmPreview(): CombatPreviewResult | null {
     const active = this.activePokemon();
     const state = this.inputState;
-    if (!active || state.phase !== "confirm_attack" || this.previewTargetIds.length === 0) {
+    if (!active || state.phase !== "confirm_attack" || !this.context.isDamagePreviewEnabled()) {
       return null;
     }
     const displayMove =
