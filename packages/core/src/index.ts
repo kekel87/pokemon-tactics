@@ -153,7 +153,12 @@ export {
   checksumOf,
 } from "./battle/state-checksum";
 export { BIDE_WAIT_TURNS } from "./battle/stored-damage";
-export { computeSubstituteHp, hasSubstitute, ownLossOf } from "./battle/substitute-system";
+export {
+  acrossCloneWear,
+  freshCloneHp,
+  hasSubstitute,
+  ownLossOf,
+} from "./battle/substitute-system";
 export { summonWeather } from "./battle/summon-weather";
 export {
   setTailwind,

@@ -2,13 +2,14 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { canMoveHitSemiInvulnerable, NO_GUARD_ABILITY_ID } from "../battle/semi-invulnerable";
-import { bypassesSubstitute, hasSubstitute } from "../battle/substitute-system";
+import { bypassesSubstitute, hasSubstitute, ownLossOf } from "../battle/substitute-system";
 import { surelyHitsTwice } from "../battle/surely-hits-twice";
 import { Category } from "../enums/category";
 import { DefensiveKind } from "../enums/defensive-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
+import type { DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -16,6 +17,7 @@ import type { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { knownAbilityId, knownHeldItemId } from "./hidden-info";
 import { getMoveMaxReach } from "./move-reach";
+import type { DamageReading } from "./naive-damage";
 
 const ENEMY_STAT_DECREASE_MOVES: ReadonlySet<string> = new Set([
   "growl",
@@ -161,9 +163,24 @@ export function statusMoveRatio(
   return statusCount / moveIds.length;
 }
 
+/** Le plus fort de ce que `read` tire des moves de `enemy` sur `self`. O(M) appels `estimateDamage`. */
+function bestAmongMoves(
+  enemy: PokemonInstance,
+  self: PokemonInstance,
+  engine: BattleEngine,
+  read: (estimate: DamageEstimate) => number,
+): number {
+  let best = 0;
+  for (const moveId of effectiveMoveIds(enemy)) {
+    const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
+    best = Math.max(best, estimate ? read(estimate) : 0);
+  }
+  return best;
+}
+
 /**
- * Meilleur dégât estimé de `enemy` sur `self` en bouclant son moveset effectif (proxy de menace,
- * ignore portée/LoS). O(M) appels `estimateDamage`.
+ * Ce que le meilleur move de `enemy` ferait perdre à `self` lui-même, son Clone déduit (proxy de
+ * menace, ignore portée/LoS).
  */
 export function bestEnemyDamageAgainst(
   enemy: PokemonInstance,
@@ -171,18 +188,12 @@ export function bestEnemyDamageAgainst(
   engine: BattleEngine,
   bound: "max" | "likely" = "max",
 ): number {
-  let best = 0;
-  for (const moveId of effectiveMoveIds(enemy)) {
-    const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
-    if (estimate && estimate[bound] > best) {
-      best = estimate[bound];
-    }
-  }
-  return best;
+  return bestAmongMoves(enemy, self, engine, (estimate) => ownLossOf(estimate)[bound]);
 }
 
 /**
- * L'ennemi vivant au plus fort potentiel offensif contre `self` (cible naturelle du « déni »).
+ * L'ennemi vivant au plus fort potentiel offensif contre `self` (cible naturelle du « déni »). Un
+ * Clone n'y change rien : le plus dangereux le reste une fois le Clone brisé.
  * O(N×M). N, M ≤ ~24, négligeable par tour.
  */
 export function highestThreatEnemy(
@@ -196,7 +207,7 @@ export function highestThreatEnemy(
     if (enemy.currentHp <= 0) {
       continue;
     }
-    const damage = bestEnemyDamageAgainst(enemy, self, engine, "likely");
+    const damage = bestAmongMoves(enemy, self, engine, ({ likely }) => likely);
     if (damage > bestDamage) {
       bestDamage = damage;
       best = enemy;
@@ -424,7 +435,7 @@ export function bestGroundThreatFraction(
       }
       const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
       if (estimate) {
-        const fraction = estimate.max / self.maxHp;
+        const fraction = ownLossOf(estimate).max / self.maxHp;
         if (fraction > best) {
           best = fraction;
         }
@@ -444,9 +455,12 @@ export function survivesLethalHit(
   target: PokemonInstance,
   capabilities: AiCapabilities,
   move?: MoveDefinition,
+  estimate?: DamageReading | null,
 ): boolean {
-  // Le Clone encaisse tout le coup, dépassement compris. Il est visible de tous les paliers.
-  if (move !== undefined && hasSubstitute(target) && !bypassesSubstitute(move)) {
+  // Le Clone encaisse tout le coup, dépassement compris. Il est visible de tous les paliers. Seuls les
+  // coups d'après, quand l'estimation est sûre qu'il y en a, mettent K.O. son porteur.
+  const isBehindClone = move !== undefined && hasSubstitute(target) && !bypassesSubstitute(move);
+  if (isBehindClone && (estimate?.pastClone?.min ?? 0) < target.currentHp) {
     return true;
   }
   // Ténacité se voit sur le plateau et tient tous les coups du tour.
@@ -455,7 +469,8 @@ export function survivesLethalHit(
   }
   // Ceinture Force et Fermeté ne tiennent que depuis des PV pleins : le second coup passe.
   const holdsFromFullHp =
-    target.currentHp >= target.maxHp && !(move !== undefined && surelyHitsTwice(move));
+    target.currentHp >= target.maxHp &&
+    (isBehindClone || !(move !== undefined && surelyHitsTwice(move)));
   // Objet et talent passent par le filtre du brouillard : un palier qui ne les connaît pas « croit
   // tuer » et gâche son meilleur move sur une Ceinture Force — exactement ce qui arrive au joueur.
   const item = knownHeldItemId(target, capabilities);

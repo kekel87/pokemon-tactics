@@ -1,6 +1,7 @@
 import { asRevealed } from "../battle/as-revealed";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
+import { acrossCloneWear, freshCloneHp, hasSubstitute } from "../battle/substitute-system";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { DamageEstimate } from "../types/damage-estimate";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -64,9 +65,22 @@ export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): 
   return capabilities.seesHiddenInfo ? target : asRevealed(target);
 }
 
+/** The HP this profile gives the Clone of a foe: half of a fresh one when it can't see its wear. */
+export function knownCloneHp(
+  engine: BattleEngine,
+  target: PokemonInstance,
+  capabilities: AiCapabilities,
+): number {
+  if (!hasSubstitute(target) || capabilities.seesHiddenInfo) {
+    return target.substituteHp ?? 0;
+  }
+  return Math.ceil(freshCloneHp(engine.getGameState(target.playerId), target) / 2);
+}
+
 /**
  * `estimateDamage` as this profile may read it: the Fantômasque or Tête de Gel of a foe takes the hit
- * in the estimate only once it has been seen, and so does what weighs on its Speed.
+ * in the estimate only once it has been seen, and so does what weighs on its Speed. How worn its Clone
+ * is stays unknown.
  */
 export function estimateKnownDamage(
   engine: BattleEngine,
@@ -79,7 +93,18 @@ export function estimateKnownDamage(
 ): DamageEstimate | null {
   const estimate = () =>
     engine.estimateDamage(attackerId, moveId, target.id, targetPosition, attackerPosition);
-  return capabilities.seesHiddenInfo ? estimate() : engine.withoutUnseen(target, estimate);
+  if (capabilities.seesHiddenInfo) {
+    return estimate();
+  }
+  if (!hasSubstitute(target)) {
+    return engine.withoutUnseen(target, estimate);
+  }
+  const against = (substituteHp: number) => {
+    const guessed = { ...target, substituteHp };
+    return engine.withMonsAs([guessed], () => engine.withoutUnseen(guessed, estimate));
+  };
+  const fresh = against(freshCloneHp(engine.getGameState(target.playerId), target));
+  return fresh && acrossCloneWear(fresh, against(1));
 }
 
 /**
