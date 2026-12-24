@@ -194,8 +194,8 @@ test("§5.14 objet tenu : Orbe Toxique empoisonne gravement en fin de tour (jour
 // Self, status sans jet → forcé hors-pool via `moves`), qui déploie la zone (rayon 3) centrée sous
 // lui → sa propre tuile est sur le champ. Le cast ne déclenche pas encore la fin de tour (cf.
 // weather.spec : le tick de fin de tour est distinct du cast) → l'`endTurn()` qui suit fait jouer le
-// hook : « Graine Électrik de <X> s'active ! » + « Défense de <X> augmente ! » (StatChanged) + « <X> a
-// utilisé son Graine Électrik » (HeldItemConsumed). Cast déterministe (Self, aucun jet). *Graine
+// hook : « Graine Électrik de <X> s'active ! » + « Défense de <X> augmente ! » (StatChanged) + « <X>
+// utilise l'objet Graine Électrik » (HeldItemConsumed). Cast déterministe (Self, aucun jet). *Graine
 // Herbe / Graine Psychique / Graine Brume partagent la même factory (autre champ/stat, même hook) →
 // couvertes unit (`battle/items/terrain-seed-items.test.ts`), non dupliquées e2e → 👁.*
 test("§5.14 granule de terrain : Graine Électrik monte la Défense sur le Champ Électrifié (journal)", async ({
