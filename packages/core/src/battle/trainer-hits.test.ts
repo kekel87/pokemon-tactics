@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { TRAINER_HITS } from "../adventure/battle/adventure-battle-state";
 import { ActionKind } from "../enums/action-kind";
+import { BattleEventType } from "../enums/battle-event-type";
 import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
+import { TerrainType } from "../enums/terrain-type";
 import { buildTrainerTarget } from "../testing/build-trainer-target";
+import { ZERO_STAT_STAGES } from "../testing/mock-pokemon";
 import { canSufferStatus } from "./can-suffer-status";
 import { faintedAllyAt } from "./fainted-ally-at";
+import { restoreHp } from "./restore-hp";
 
 function useMove(moveIds: string[], moveId: string, trainerHp?: number) {
   const setup = buildTrainerTarget(moveIds);
@@ -74,7 +78,7 @@ describe("trainer takes hits, not damage (plan 255)", () => {
   });
 
   it("loses one hit to the embers of Flame Burst", () => {
-    const setup = buildTrainerTarget(["flame-burst"], { x: 3, y: 3 });
+    const setup = buildTrainerTarget(["flame-burst"], { allyPosition: { x: 3, y: 3 } });
     const ally = setup.state.pokemon.get("ally");
     if (!ally) {
       throw new Error("the ally is missing");
@@ -121,5 +125,103 @@ describe("trainer takes hits, not damage (plan 255)", () => {
   it("ignores stat changes", () => {
     const { trainer } = useMove(["growl"], "growl");
     expect(trainer.statStages[StatName.Attack]).toBe(0);
+  });
+});
+
+describe("nothing but a hit sticks to a trainer (plan 313)", () => {
+  function strikeWith(abilityId: string, trainerHp = TRAINER_HITS) {
+    const setup = buildTrainerTarget(["tackle"], { foe: { abilityId }, random: () => 0 });
+    setup.trainer.currentHp = trainerHp;
+    setup.engine.submitAction(PlayerId.Player2, {
+      kind: ActionKind.UseMove,
+      pokemonId: setup.attacker.id,
+      moveId: "tackle",
+      targetPosition: setup.trainer.position,
+    });
+    return setup;
+  }
+
+  it.each([
+    "stench",
+    "poison-touch",
+    "toxic-chain",
+    "intimidate",
+    "shadow-tag",
+    "arena-trap",
+    "supersweet-syrup",
+  ])("gets nothing from the talent %s of its neighbour", (abilityId) => {
+    const { trainer, engine } = strikeWith(abilityId);
+    expect(trainer.currentHp).toBe(TRAINER_HITS - 1);
+    expect(trainer.volatileStatuses).toEqual([]);
+    expect(trainer.statusEffects).toEqual([]);
+    expect(trainer.arenaTrapped).toBeUndefined();
+    engine.pinActiveForTest(trainer.id);
+    expect(
+      engine.getLegalActions(PlayerId.Player1).some(({ kind }) => kind === ActionKind.Move),
+    ).toBe(true);
+  });
+
+  it("is not announced as intimidated", () => {
+    const { engine } = buildTrainerTarget([], { foe: { abilityId: "intimidate" } });
+    expect(
+      engine.consumeStartupEvents().filter(({ type }) => type === BattleEventType.AbilityActivated),
+    ).toEqual([]);
+  });
+
+  it("is neither copied by Imposter nor read by Download, which look past it", () => {
+    const imposter = buildTrainerTarget([], { foe: { abilityId: "imposter" } });
+    imposter.engine.rerunBattleStartChecks();
+    expect(
+      imposter.engine
+        .consumeStartupEvents()
+        .find(({ type }) => type === BattleEventType.AbilityActivated),
+    ).toMatchObject({ abilityId: "imposter", targetIds: [imposter.ally.id] });
+
+    const download = buildTrainerTarget([], { foe: { abilityId: "download" } });
+    download.trainer.combatStats = { ...download.trainer.combatStats, defense: 1, spDefense: 99 };
+    download.ally.combatStats = { ...download.ally.combatStats, defense: 99, spDefense: 1 };
+    download.attacker.statStages = { ...ZERO_STAT_STAGES };
+    download.engine.consumeStartupEvents();
+    download.engine.rerunBattleStartChecks();
+    expect(download.attacker.statStages).toMatchObject({ attack: 0, spAttack: 1 });
+  });
+
+  it.each(["moxie", "beast-boost", "battle-bond", "chilling-neigh", "grim-neigh"])(
+    "gives %s nothing once stunned",
+    (abilityId) => {
+      const { trainer, attacker } = strikeWith(abilityId, 1);
+      expect(trainer.currentHp).toBe(0);
+      expect(attacker.statStages).toEqual(ZERO_STAT_STAGES);
+    },
+  );
+
+  it("does not count as a fallen ally for Retaliate once stunned", () => {
+    const { state } = strikeWith("no-ability", 1);
+    expect(state.lastAllyFaintAtAction?.[PlayerId.Player1]).toBeUndefined();
+  });
+
+  it("walks on magma without a burn", () => {
+    const { engine, state, trainer } = buildTrainerTarget([]);
+    for (const x of [3, 4]) {
+      const tile = state.grid[3]?.[x];
+      if (tile) {
+        tile.terrain = TerrainType.Magma;
+      }
+    }
+    engine.pinActiveForTest(trainer.id);
+    const walked = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: trainer.id,
+      path: [{ x: 3, y: 3 }],
+    });
+    expect(walked.success).toBe(true);
+    expect(trainer.statusEffects).toEqual([]);
+  });
+
+  it("gets no hit back from passive healing", () => {
+    const { trainer } = buildTrainerTarget([]);
+    trainer.currentHp = 1;
+    expect(restoreHp(trainer, 1)).toEqual([]);
+    expect(trainer.currentHp).toBe(1);
   });
 });
