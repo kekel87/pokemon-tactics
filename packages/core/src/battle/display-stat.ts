@@ -27,10 +27,9 @@ function hasMajorStatus(pokemon: PokemonInstance): boolean {
  * paths so the panel never contradicts real combat:
  * - Attack: Brûlure (burn) halves physical Attack, unless Cran (guts) — which instead ×1.5s it while
  *   any major status is active.
- * - Speed: Paralysie (paralysis) halves Speed, unless Pied Véloce (quick-feet) — which instead ×1.5s
- *   it while any major status is active.
- * Other stats take only the stat-stage multiplier. Held-item / weather multipliers stay move-context
- * bound and are out of scope here.
+ * Other stats take only the stat-stage multiplier. The Speed depends on the board too: see
+ * `BattleEngine.getDisplaySpeed`. Held-item / weather multipliers stay move-context bound and are out of
+ * scope here.
  */
 export function effectiveDisplayStat(pokemon: PokemonInstance, stat: DisplayStat): number {
   const base = effectiveCombatStats(pokemon)[stat];
@@ -43,16 +42,6 @@ export function effectiveDisplayStat(pokemon: PokemonInstance, stat: DisplayStat
     }
     if (hasStatus(pokemon, StatusType.Burned)) {
       return Math.floor(staged / 2);
-    }
-    return staged;
-  }
-
-  if (stat === StatName.Speed) {
-    if (ability === "quick-feet" && hasMajorStatus(pokemon)) {
-      return Math.floor(staged * 1.5);
-    }
-    if (hasStatus(pokemon, StatusType.Paralyzed)) {
-      return Math.floor(staged * 0.5);
     }
     return staged;
   }
