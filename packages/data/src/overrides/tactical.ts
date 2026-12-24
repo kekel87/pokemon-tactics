@@ -5829,8 +5829,22 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.Damage, hits: 3 }],
   },
   "ivy-cudgel": {
-    // Massue Liane : le type des masques viendra avec les formes d'Ogerpon.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 2 } },
+    effects: [{ kind: EffectKind.Damage }],
+    typeByUserForm: {
+      "ogerpon-wellspring": PokemonType.Water,
+      "ogerpon-hearthflame": PokemonType.Fire,
+      "ogerpon-cornerstone": PokemonType.Rock,
+    },
+  },
+  // Gladius Maximus et Aegis Maxima : Zacian et Zamazenta sous leur forme suprême, à la place de Tête de
+  // Fer (`HELD_ITEM_FORMS`).
+  "behemoth-blade": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
+    effects: [{ kind: EffectKind.Damage }],
+  },
+  "behemoth-bash": {
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
   },
   "mortal-spin": {

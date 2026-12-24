@@ -25,6 +25,14 @@ describe("BattleSetup: the ability of a form", () => {
     expect(abilityInBattle("giratina", "pressure", HeldItemId.GriseousOrb)).toBe("levitate");
   });
 
+  it.each([
+    [HeldItemId.WellspringMask, "water-absorb"],
+    [HeldItemId.HearthflameMask, "mold-breaker"],
+    [HeldItemId.CornerstoneMask, "sturdy"],
+  ])("Ogerpon wearing %s gets %s", (mask, abilityId) => {
+    expect(abilityInBattle("ogerpon", "defiant", mask)).toBe(abilityId);
+  });
+
   it("keeps the chosen ability without the orb", () => {
     expect(abilityInBattle("giratina", "pressure")).toBe("pressure");
   });
