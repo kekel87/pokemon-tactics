@@ -219,7 +219,9 @@ export function createMoveEffects(
         sprite.height = (strip.frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT) * scale * item.squash;
       }
     }
-    if (!item.embedded) {
+    if (item.behind) {
+      position.addInPlace(cameraPull);
+    } else if (!item.embedded) {
       position.subtractInPlace(cameraPull);
     }
     if (item.inFront) {
