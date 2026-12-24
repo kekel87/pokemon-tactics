@@ -222,6 +222,8 @@ interface Placement {
 
 /** Plan du jeu → étapes qui se partagent ses dresseurs, dans l'ordre du chemin. Les routes suivent leur numéro. */
 const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
+  // Les deux sont à l'ouest de l'arbre bizarre, du côté du Parc : jamais avant la première Arène.
+  MAP_ROUTE_36: { nodes: ["route-36-1", "route-36-2"] },
   // Le bas de la Route 46 est coupé du haut par des rebords : ses dresseurs sont en haut.
   MAP_ROUTE_46: { nodes: ["route-46-2", "route-46-3"] },
   MAP_NATIONAL_PARK: {
