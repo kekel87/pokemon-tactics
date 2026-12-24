@@ -1859,7 +1859,7 @@ export class BattleOrchestrator {
         this.board.setDamageEstimates(this.buildDamageEstimates(moveId, action));
         // Detailed forecast panel (plan 175) — every occupant of the footprint is a cyclable
         // target, allies included, since hitting one is a real (and sometimes wanted) outcome.
-        this.previewTargetIds = this.previewOccupantIds();
+        this.previewTargetIds = this.previewSubjectIds(moveId, action);
         this.previewFocusIndex = this.defaultPreviewFocusIndex(action);
         this.refreshCombatPreview();
       }
@@ -1880,6 +1880,17 @@ export class BattleOrchestrator {
       }
     }
     return ids;
+  }
+
+  /** Whom the forecast panel details: the living in the footprint, and the fallen the move raises. */
+  private previewSubjectIds(moveId: string, action: Action): string[] {
+    const occupantIds = this.previewOccupantIds();
+    const active = this.activePokemon();
+    const raised =
+      active && action.kind === ActionKind.UseMove
+        ? this.engine.previewRaisedMon(active.id, moveId, action.targetPosition)
+        : null;
+    return raised?.isRevived === true ? [...occupantIds, raised.pokemon.id] : occupantIds;
   }
 
   /** Predicted-damage overlays for the enemies under the locked footprint (port of GameController.showDamageEstimates). */

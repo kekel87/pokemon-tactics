@@ -53,6 +53,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { MovePreview } from "../types/move-preview";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
+import type { RaisedMon } from "../types/raised-mon";
 import type { RangeConfig } from "../types/range-config";
 import type { ReplayForfeit } from "../types/replay-forfeit";
 import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
@@ -221,6 +222,7 @@ import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
 import { computePressureBonus, isOffensiveMove } from "./pressure";
 import { slipsThroughTrap } from "./pure-trap";
+import { raisedMon } from "./raised-mon";
 import { isRepeatBlocked } from "./repeat-block";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
@@ -918,6 +920,13 @@ export class BattleEngine {
       isFatalGambit: this.isFatalGambit(attackerId, moveId, defenderId),
       survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
     };
+  }
+
+  /** Whom Vœu Soin or Second Souffle would raise or heal on that tile. */
+  previewRaisedMon(attackerId: string, moveId: string, tile: Position): RaisedMon | null {
+    const caster = this.state.pokemon.get(attackerId);
+    const move = this.moveRegistry.get(moveId);
+    return caster && move ? raisedMon(this.state, caster, move, tile) : null;
   }
 
   /** What the move would cost its user in HP against those targets, null when it costs nothing. */
