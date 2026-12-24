@@ -482,8 +482,8 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     if (!enabled) {
       row.setAttribute("aria-disabled", "true");
     }
-    if (move.blockedTag) {
-      row.dataset.blocked = move.blockedTag;
+    if (move.blockReason) {
+      row.dataset.blocked = move.blockReason;
     }
 
     const icon = el("img", "bc-move-type", "move-type-icon");
@@ -504,14 +504,12 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     tempo.setAttribute("aria-label", `Tempo ${move.costTempo}/${CT_TEMPO_MAX}`);
     row.append(icon, name, tempo);
 
-    // Tooltip on hover/focus — shown for usable moves AND blocked ones (to explain why).
-    if (enabled || move.blockedTag !== undefined) {
-      const open = (): void => tooltip.show(move);
-      row.addEventListener("pointerenter", open);
-      row.addEventListener("focus", open);
-      row.addEventListener("pointerleave", () => tooltip.hide());
-      row.addEventListener("blur", () => tooltip.hide());
-    }
+    // Tooltip on hover/focus — shown for usable moves AND greyed ones (to explain why).
+    const open = (): void => tooltip.show(move);
+    row.addEventListener("pointerenter", open);
+    row.addEventListener("focus", open);
+    row.addEventListener("pointerleave", () => tooltip.hide());
+    row.addEventListener("blur", () => tooltip.hide());
     if (enabled) {
       row.addEventListener("click", () => {
         tooltip.hide();
