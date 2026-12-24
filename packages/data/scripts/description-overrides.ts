@@ -1121,6 +1121,16 @@ export const MOVE_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
     fr: "Envoie de gros rochers sur la cible, avec 20 % de chances de l'apeurer.",
     es: "Lanza grandes pedruscos al objetivo, con un 20 % de probabilidad de amedrentarlo.",
   },
+  "freeze-dry": {
+    en: "The user rapidly cools the target. Super effective on Water types.",
+    fr: "Refroidit violemment la cible. Super efficace sur les Pokémon de type Eau.",
+    es: "Enfría súbitamente al objetivo. Es supereficaz contra Pokémon de tipo Agua.",
+  },
+  "toxic-thread": {
+    en: "Shoots poisonous threads at the target, poisoning it and harshly lowering its Speed.",
+    fr: "Tisse un fil imprégné de venin. Empoisonne la cible et baisse beaucoup sa Vitesse.",
+    es: "Ataca al objetivo con hilillos venenosos que lo envenenan y reducen mucho su Velocidad.",
+  },
   "behemoth-blade": {
     en: "The user becomes a gigantic sword and cuts the target.",
     fr: "Le lanceur se transforme en une immense épée et pourfend son adversaire.",

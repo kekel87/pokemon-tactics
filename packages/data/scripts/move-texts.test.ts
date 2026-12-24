@@ -23,6 +23,17 @@ const SHOWDOWN_MOVE_TEXTS_FIXTURE = [
   '\t\t\tdesc: "Old generation text that must be ignored.",',
   "\t\t},",
   "\t},",
+  "\tironhead: {",
+  '\t\tname: "Iron Head",',
+  '\t\tdesc: "Has a 30% chance to make the target flinch.",',
+  '\t\tshortDesc: "30% chance to flinch.",',
+  "\t\tchampions: {",
+  '\t\t\tdesc: "Has a 20% chance to make the target flinch.",',
+  "\t\t},",
+  "\t\tchampionsregmb: {",
+  '\t\t\tdesc: "Has a 25% chance to make the target flinch.",',
+  "\t\t},",
+  "\t},",
   "\tcurse: {",
   '\t\tname: "Curse",',
   '\t\tshortDesc: "Curses if Ghost, else \\"+1 Atk, +1 Def, -1 Spe\\".",',
@@ -47,6 +58,13 @@ describe("parseShowdownMoveTexts", () => {
     });
   });
 
+  it("takes the texts of the Champions block over the top-level ones", () => {
+    expect(texts.get("ironhead")).toEqual({
+      desc: "Has a 20% chance to make the target flinch.",
+      shortDesc: "30% chance to flinch.",
+    });
+  });
+
   it("unescapes quotes inside a description", () => {
     expect(texts.get("curse")).toEqual({
       shortDesc: 'Curses if Ghost, else "+1 Atk, +1 Def, -1 Spe".',
@@ -54,7 +72,12 @@ describe("parseShowdownMoveTexts", () => {
   });
 
   it("returns only the moves present in the source", () => {
-    expect([...texts.keys()].sort()).toEqual(["10000000voltthunderbolt", "absorb", "curse"]);
+    expect([...texts.keys()].sort()).toEqual([
+      "10000000voltthunderbolt",
+      "absorb",
+      "curse",
+      "ironhead",
+    ]);
   });
 });
 
