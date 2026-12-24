@@ -60,10 +60,12 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
   const levelEl = el("span", "ip-level", "info-panel-level");
   header.append(nameEl, genderEl, levelEl);
 
+  const formEl = el("span", "ip-form", "info-panel-form");
+
   // Type chips (both allies + enemies — types are public). The target counter rides on this row,
   // right-aligned under the level (human 2026-07-25).
   const typesEl = el("ul", "ip-types", "info-panel-types");
-  headerCol.append(header, typesEl);
+  headerCol.append(header, formEl, typesEl);
 
   // HP bar exposes role="progressbar" (+ aria-valuenow/max) → e2e locates it by role, no testid.
   const hpBar = el("div", "ip-hpbar");
@@ -167,6 +169,8 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
     panel.dataset.team = String(data.team);
 
     nameEl.textContent = data.name;
+    formEl.textContent = data.form ?? "";
+    formEl.hidden = data.form === undefined;
     levelEl.textContent = `Lv.${data.level}`;
     if (data.gender) {
       genderEl.textContent = GENDER_SYMBOL[data.gender];

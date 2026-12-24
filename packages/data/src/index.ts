@@ -4,6 +4,7 @@ export {
   getLocationName,
   getMoveName,
   getPokemonName,
+  getPokemonNameParts,
   getTypeName,
   localizedText,
 } from "./i18n/index";
