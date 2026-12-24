@@ -4,6 +4,7 @@ import {
   Category,
   EffectKind,
   getEffectivePowerFloor,
+  HeldItemId,
   type HpLoss,
   type MoveDefinition,
   type MovePreview,
@@ -95,6 +96,18 @@ function withoutAbsorbedDamage(preview: MovePreview): MovePreview {
   return preview.isStoppedByAbility && preview.damage !== null
     ? { ...preview, damage: { ...preview.damage, min: 0, max: 0, likely: 0, effectiveness: 0 } }
     : preview;
+}
+
+/**
+ * A foe as the fog lets the player see it: an unrevealed ability or item is there, but unknown. A stand-in
+ * rather than nothing, or a Tour de Magie said to do nothing would give an empty-handed foe away.
+ */
+function asSeenThroughFog(foe: PokemonInstance): PokemonInstance {
+  return {
+    ...foe,
+    ...(foe.revealedAbility === true ? {} : { abilityIdOverride: "unknown" }),
+    ...(foe.revealedItem === true ? {} : { heldItemId: HeldItemId.Leftovers }),
+  };
 }
 
 /** A move that can actually deal damage — the only kind type immunity fully blocks. */
@@ -197,6 +210,7 @@ function buildVerdict(
   shownImmunity: OhkoImmunity | null,
   abilityKnown: boolean,
   itemKnown: boolean,
+  isIdle: boolean,
 ): { outcome: CombatPreviewOutcome; verdictLabel: string } {
   // OHKO moves (Abîme, Guillotine, Empal'Korne, Glaciation) never produce a damage range: they kill
   // outright or do nothing. Read through `damage` here and the panel claims "survit" on a move that
@@ -231,7 +245,7 @@ function buildVerdict(
   // Type immunity only blocks a DAMAGING move: `effect-processor.ts` lets a status move through
   // regardless (a Normal-type debuff still lands on a Ghost). Reading `effectiveness === 0` alone
   // announced "Sans effet" for Rugissement on Ectoplasma, whose Attack drop does apply.
-  if (damage && damage.effectiveness === 0 && isDamagingMove(move)) {
+  if (isIdle || (damage && damage.effectiveness === 0 && isDamagingMove(move))) {
     return {
       outcome: CombatPreviewOutcome.NoEffect,
       verdictLabel: context.translate("combatPreview.noEffect"),
@@ -347,6 +361,12 @@ export function buildCombatPreviewView(
   const damage = preview.damage;
   const hasDamage = damage !== null && damage.max > 0;
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
+  const unseenFoes = context.isEnemyInfoHidden()
+    ? [...state.pokemon.values()].filter((mon) => mon.playerId !== attacker.playerId)
+    : [];
+  const isIdle = engine.withMonsAs(unseenFoes.map(asSeenThroughFog), () =>
+    engine.isStatusMoveIdleOn(attackerId, moveId, target.id, targetPosition),
+  );
   const { outcome, verdictLabel } = buildVerdict(
     context,
     preview,
@@ -355,6 +375,7 @@ export function buildCombatPreviewView(
     shownImmunity,
     abilityKnown,
     itemKnown,
+    isIdle,
   );
 
   const raised =
