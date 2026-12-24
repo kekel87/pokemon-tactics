@@ -54,12 +54,14 @@ export interface AdventureSave {
   caught: string[];
   /** Écrites avec le résultat du combat, retirées une à une à la réponse (plan 311). */
   pendingMoves: PendingMove[];
-  /** Rencontres visibles (plan 310) ; absent d'une partie d'avant elles, et tant qu'aucun combat n'est fini. */
+  /** Rencontres sauvages de la carte (plan 310) ; absent d'une partie d'avant elles ou qui commence. */
   wilds?: {
     /** Combats gagnés : ce qui fait se renouveler les rencontres. */
     wins: number;
     /** Étape quittée par son sauvage → rang du tirage où il en est parti. */
     gone: Record<string, number>;
+    /** Étapes traversées : le rang du tirage en chemin ; absent tant que Red n'en a traversé aucune. */
+    crossings?: number;
   };
 }
 
@@ -271,7 +273,10 @@ function assertSaveShape(save: AdventureSave): void {
   const wilds = save.wilds;
   if (
     wilds !== undefined &&
-    (typeof wilds?.wins !== "number" || typeof wilds.gone !== "object" || wilds.gone === null)
+    (typeof wilds?.wins !== "number" ||
+      typeof wilds.gone !== "object" ||
+      wilds.gone === null ||
+      !(wilds.crossings === undefined || typeof wilds.crossings === "number"))
   ) {
     throw new Error("save wild sightings are malformed");
   }
