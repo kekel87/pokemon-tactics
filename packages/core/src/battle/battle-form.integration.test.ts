@@ -143,6 +143,17 @@ describe("Banc (schooling)", () => {
     expect(formsShown(spread.events)).toEqual(["wishiwashi"]);
   });
 
+  it("tells nothing when the test bench starts it on few HP", () => {
+    const { engine, state } = buildItemTestEngine([battleFormMon("wishiwashi")]);
+    const [mon] = state.pokemon.values();
+    if (mon) {
+      mon.currentHp = 1;
+    }
+    engine.rerunBattleStartChecks();
+    expect(mon?.definitionId).toBe("wishiwashi");
+    expect(engine.consumeStartupEvents()).toEqual([]);
+  });
+
   it("schools again once healed", () => {
     const alone = battleFormMon("wishiwashi", { maxHp: 100, currentHp: 20 });
     expect(endTurnAt(alone, 25).held.definitionId).toBe("wishiwashi");

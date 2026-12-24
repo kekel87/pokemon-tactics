@@ -3537,8 +3537,28 @@ export class BattleEngine {
   private takeEntryForms(): void {
     for (const pokemon of this.state.pokemon.values()) {
       if (pokemon.currentHp > 0) {
-        this.startupEvents.push(...this.takeEntryForm(pokemon));
+        this.announceEntryForm(pokemon, this.takeEntryForm(pokemon));
       }
+    }
+  }
+
+  /** The test bench edits the HP once the battle is built: only the form that comes of it is told. */
+  private announceEntryForm(pokemon: PokemonInstance, events: readonly BattleEvent[]): void {
+    if (events.length === 0) {
+      return;
+    }
+    const abilityId = effectiveAbilityId(pokemon);
+    this.startupEvents = this.startupEvents.filter(
+      (event) =>
+        !(event.type === BattleEventType.FormChanged && event.pokemonId === pokemon.id) &&
+        !(
+          event.type === BattleEventType.AbilityActivated &&
+          event.pokemonId === pokemon.id &&
+          event.abilityId === abilityId
+        ),
+    );
+    if (pokemon.definitionId !== startingDefinitionId(pokemon)) {
+      this.startupEvents.push(...events);
     }
   }
 
