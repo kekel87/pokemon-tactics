@@ -437,4 +437,37 @@ describe("Tout ou Rien", () => {
     expect(verdict(testContext)).toContain("combatPreview.guard.focusSash");
     expect(verdict(foggedContext)).toBe("");
   });
+
+  describe("what the move costs its user", () => {
+    const lossOf = (
+      moveId: string,
+      currentHp = 100,
+      context: PresentationContext = testContext,
+    ) => {
+      const scene = scenario({ currentHp: 100, maxHp: 100 });
+      Object.assign(pokemonOf(scene, "attacker"), { currentHp, maxHp: 100 });
+      return build(scene, ["defender"], 0, moveId, context)?.attack.userLoss;
+    };
+
+    it("tells the price of Caboche-Kaboum, and the K.O. of a user who can't pay", () => {
+      expect(lossOf("mind-blown")).toEqual({
+        text: "combatPreview.userLoss(50)",
+        outcome: "survives",
+      });
+      expect(lossOf("mind-blown", 50)).toEqual({
+        text: "combatPreview.userLoss.ko(50)",
+        outcome: "guaranteed-ko",
+      });
+    });
+
+    it("keeps the recoil of Damoclès quiet under fog, and the price of Caboche-Kaboum plain", () => {
+      expect(lossOf("double-edge")).not.toBeNull();
+      expect(lossOf("double-edge", 100, foggedContext)).toBeNull();
+      expect(lossOf("mind-blown", 100, foggedContext)).not.toBeNull();
+    });
+
+    it("says nothing of a free move", () => {
+      expect(lossOf(TACKLE)).toBeNull();
+    });
+  });
 });
