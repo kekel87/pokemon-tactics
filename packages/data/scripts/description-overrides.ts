@@ -12,6 +12,49 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "En fin de tour, 50 % de chances de soigner le statut majeur de chaque allié à 2 cases ou moins.",
     es: "Al final de cada turno, 50 % de probabilidad de curar el problema de estado de cada aliado a 2 casillas o menos.",
   },
+  // The talents of Pokémon Champions: PokeAPI has their text in English only. The French one is the game's.
+  dragonize: {
+    en: "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
+    fr: "Les capacités de type Normal du Pokémon prennent le type Dragon et leur puissance est multipliée par 1,2.",
+    es: "Los movimientos de tipo Normal del Pokémon pasan a ser de tipo Dragón y su potencia aumenta un 20 %.",
+  },
+  "aura-guard": {
+    en: "The Pokémon takes half damage from moves that make contact.",
+    fr: "Les dégâts des capacités à contact subis par le Pokémon sont réduits de moitié.",
+    es: "Reduce a la mitad el daño que el Pokémon recibe de los movimientos de contacto.",
+  },
+  "spicy-spray": {
+    en: "When the Pokémon takes damage from a move, it burns the attacker.",
+    fr: "Quand le Pokémon subit des dégâts d'une capacité, il brûle l'adversaire.",
+    es: "Cuando el Pokémon recibe daño de un movimiento, quema al atacante.",
+  },
+  "piercing-drill": {
+    en: "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+    fr: "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+    es: "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño.",
+  },
+  "mega-sol": {
+    en: "The Pokémon can use its moves as if the weather were harsh sunlight.",
+    fr: "Le Pokémon peut utiliser ses capacités comme si le soleil brillait, même si ce n'est pas le cas.",
+    es: "El Pokémon puede usar sus movimientos como si hiciera sol, aunque no sea así.",
+  },
+  eelevate: {
+    en: "The Pokémon floats: it is immune to Ground-type moves, Spikes, Toxic Spikes and Sticky Web. When it knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+    fr: "Le Pokémon flotte au-dessus du sol, ce qui l'immunise contre les capacités de type Sol, Picots, Pics Toxik et Toile Gluante. Quand il met un adversaire K.O. avec une attaque, sa stat la plus élevée augmente de 1 cran.",
+    es: "El Pokémon flota: es inmune a los movimientos de tipo Tierra, Púas, Púas Tóxicas y Red Viscosa. Si debilita a un objetivo con un ataque, su característica más alta sube 1 nivel.",
+  },
+  // Nobody enters a battle under way: Mega Evolving is its entry.
+  "special-order": {
+    en: "When the Pokémon enters the battle or Mega Evolves, its Sp. Atk is boosted by 1 stage.",
+    fr: "Quand le Pokémon entre au combat ou méga-évolue, son Attaque Spéciale augmente de 1 cran.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, su Ataque Especial sube 1 nivel.",
+  },
+  // The boost has been 1.2 since the 7th generation, and PokeAPI still says 1.3.
+  aerilate: {
+    en: "The Pokémon's Normal-type moves become Flying-type moves and their power is boosted by 20%.",
+    fr: "Les capacités de type Normal deviennent de type Vol. Leur puissance augmente légèrement.",
+    es: "Convierte los movimientos de tipo Normal en tipo Volador y aumenta ligeramente su potencia.",
+  },
   // PokeAPI still gives the 6th generation's half power, and nothing says that a zone hits once.
   "parental-bond": {
     en: "Damaging moves aimed at a single target strike a second time, for a quarter of the damage.",

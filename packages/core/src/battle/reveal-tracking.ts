@@ -28,7 +28,9 @@ export function applyRevealsFromEvents(state: BattleState, events: readonly Batt
         break;
 
       case BattleEventType.MegaEvolved:
-        revealItem(state, event.pokemonId);
+        if (event.heldItemId !== undefined) {
+          revealItem(state, event.pokemonId);
+        }
         revealAbility(state, event.pokemonId);
         break;
 

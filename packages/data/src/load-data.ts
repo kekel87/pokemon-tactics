@@ -24,7 +24,7 @@ import { balanceOverrides } from "./overrides/balance-v1";
 import { tacticalOverrides } from "./overrides/tactical";
 import { BATTLE_FORMS } from "./playable/battle-forms";
 import { HELD_ITEM_FORMS } from "./playable/held-item-forms";
-import { MEGA_STONES } from "./playable/mega-stones";
+import { MEGA_DEFINITIONS } from "./playable/mega-stones";
 import { playablePokemon } from "./playable/playable-pokemon";
 
 export interface GameData {
@@ -54,10 +54,7 @@ export function loadData(): GameData {
     ...Object.entries(BATTLE_FORMS).flatMap(([baseId, formIds]) =>
       formIds.map((formId) => ({ baseId, formId })),
     ),
-    ...[...MEGA_STONES.values()].map(({ speciesId, definitionId }) => ({
-      baseId: speciesId,
-      formId: definitionId,
-    })),
+    ...MEGA_DEFINITIONS,
   ]);
 
   const baseMoves = loadMovesFromReference(

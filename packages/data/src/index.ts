@@ -24,11 +24,12 @@ export {
   resolveHeldItemForm,
   resolveHeldItemFormMoves,
 } from "./playable/held-item-forms";
-export type { MegaStone } from "./playable/mega-stones";
+export type { MegaForm } from "./playable/mega-stones";
 export {
   getMegaName,
   isMegaForm,
   lockedMegaStones,
+  MEGA_DEFINITIONS,
   MEGA_STONES,
   megaEvolutionWith,
 } from "./playable/mega-stones";

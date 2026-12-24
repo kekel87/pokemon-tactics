@@ -122,7 +122,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "abomasnow",
+        "definitionId": "abomasnow-mega"
+      }
+    ]
   },
   {
     "id": "absolite",
@@ -147,7 +153,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "absol",
+        "definitionId": "absol-mega"
+      }
+    ]
+  },
+  {
+    "id": "absolite-z",
+    "generation": 0,
+    "names": {
+      "en": "Absolite Z",
+      "fr": "Absolite Z",
+      "es": "Absolita Z"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Absol to Mega Evolve into Mega Absol Z. Types: Dark, Ghost. Ability: Sharpness.",
+      "fr": "Permet à Absol de méga-évoluer en Méga-Absol Z. Types : Ténèbres, Spectre. Talent : Incisif.",
+      "es": "Permite a Absol megaevolucionar en Mega-Absol Z. Tipos: Siniestro, Fantasma. Habilidad: Cortante."
+    },
+    "longDescription": {
+      "en": "Allows Absol to Mega Evolve into Mega Absol Z. Types: Dark, Ghost. Ability: Sharpness.",
+      "fr": "Permet à Absol de méga-évoluer en Méga-Absol Z. Types : Ténèbres, Spectre. Talent : Incisif.",
+      "es": "Permite a Absol megaevolucionar en Mega-Absol Z. Tipos: Siniestro, Fantasma. Habilidad: Cortante."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "absol",
+        "definitionId": "absol-mega-z"
+      }
+    ]
   },
   {
     "id": "absorb-bulb",
@@ -297,7 +340,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "aerodactyl",
+        "definitionId": "aerodactyl-mega"
+      }
+    ]
   },
   {
     "id": "aggronite",
@@ -322,7 +371,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "aggron",
+        "definitionId": "aggron-mega"
+      }
+    ]
   },
   {
     "id": "aguav-berry",
@@ -422,7 +477,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "alakazam",
+        "definitionId": "alakazam-mega"
+      }
+    ]
   },
   {
     "id": "alomomola-mucus",
@@ -472,7 +533,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "altaria",
+        "definitionId": "altaria-mega"
+      }
+    ]
   },
   {
     "id": "amaze-mulch",
@@ -522,7 +589,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "ampharos",
+        "definitionId": "ampharos-mega"
+      }
+    ]
   },
   {
     "id": "amulet-coin",
@@ -797,7 +870,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "audino",
+        "definitionId": "audino-mega"
+      }
+    ]
   },
   {
     "id": "auroraticket",
@@ -1122,7 +1201,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "banette",
+        "definitionId": "banette-mega"
+      }
+    ]
+  },
+  {
+    "id": "barbaracite",
+    "generation": 0,
+    "names": {
+      "en": "Barbaracite",
+      "fr": "Golgopathite",
+      "es": "Barbaraclita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Barbaracle to Mega Evolve into Mega Barbaracle. Types: Rock, Fighting. Ability: Tough Claws.",
+      "fr": "Permet à Golgopathe de méga-évoluer en Méga-Golgopathe. Types : Roche, Combat. Talent : Griffe Dure.",
+      "es": "Permite a Barbaracle megaevolucionar en Mega-Barbaracle. Tipos: Roca, Lucha. Habilidad: Garra Dura."
+    },
+    "longDescription": {
+      "en": "Allows Barbaracle to Mega Evolve into Mega Barbaracle. Types: Rock, Fighting. Ability: Tough Claws.",
+      "fr": "Permet à Golgopathe de méga-évoluer en Méga-Golgopathe. Types : Roche, Combat. Talent : Griffe Dure.",
+      "es": "Permite a Barbaracle megaevolucionar en Mega-Barbaracle. Tipos: Roca, Lucha. Habilidad: Garra Dura."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "barbaracle",
+        "definitionId": "barbaracle-mega"
+      }
+    ]
   },
   {
     "id": "barboach-slime",
@@ -1200,6 +1316,37 @@
     "price": 280
   },
   {
+    "id": "baxcalibrite",
+    "generation": 0,
+    "names": {
+      "en": "Baxcalibrite",
+      "fr": "Glaivodite",
+      "es": "Baxcaliburita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Baxcalibur to Mega Evolve into Mega Baxcalibur. Types: Dragon, Ice. Ability: Thermal Exchange.",
+      "fr": "Permet à Glaivodo de méga-évoluer en Méga-Glaivodo. Types : Dragon, Glace. Talent : Thermodynamique.",
+      "es": "Permite a Baxcalibur megaevolucionar en Mega-Baxcalibur. Tipos: Dragón, Hielo. Habilidad: Termoscambio."
+    },
+    "longDescription": {
+      "en": "Allows Baxcalibur to Mega Evolve into Mega Baxcalibur. Types: Dragon, Ice. Ability: Thermal Exchange.",
+      "fr": "Permet à Glaivodo de méga-évoluer en Méga-Glaivodo. Types : Dragon, Glace. Talent : Thermodynamique.",
+      "es": "Permite a Baxcalibur megaevolucionar en Mega-Baxcalibur. Tipos: Dragón, Hielo. Habilidad: Termoscambio."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "baxcalibur",
+        "definitionId": "baxcalibur-mega"
+      }
+    ]
+  },
+  {
     "id": "beast-ball",
     "generation": 7,
     "names": {
@@ -1247,7 +1394,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "beedrill",
+        "definitionId": "beedrill-mega"
+      }
+    ]
   },
   {
     "id": "bellsprout-vine",
@@ -1501,22 +1654,22 @@
   },
   {
     "id": "black-augurite",
-    "generation": 0,
+    "generation": 8,
     "names": {
-      "en": "black-augurite",
-      "fr": "black-augurite",
-      "es": "Mineral negro"
+      "en": "Black Augurite",
+      "fr": "Obsidienne",
+      "es": "Mineral Negro"
     },
     "category": "mega-stone",
     "shortDescription": {
       "en": null,
-      "fr": null,
-      "es": null
+      "fr": "Lorsqu’on brise cette pierre noire semblable à du verre, on obtient des éclats très coupants. Elle est appréciée d’un certain Pokémon.",
+      "es": "Piedra negra que posee cualidades similares a las del cristal y cuyos bordes son muy afilados al partirse. Le encanta a cierto Pokémon."
     },
     "longDescription": {
       "en": null,
-      "fr": null,
-      "es": null
+      "fr": "Lorsqu’on brise cette pierre noire semblable à du verre, on obtient des éclats très coupants. Elle est appréciée d’un certain Pokémon.",
+      "es": "Piedra negra que posee cualidades similares a las del cristal y cuyos bordes son muy afilados al partirse. Le encanta a cierto Pokémon."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -1672,7 +1825,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "blastoise",
+        "definitionId": "blastoise-mega"
+      }
+    ]
   },
   {
     "id": "blazikenite",
@@ -1697,7 +1856,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "blaziken",
+        "definitionId": "blaziken-mega"
+      }
+    ]
   },
   {
     "id": "blue-apricorn",
@@ -2472,7 +2637,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "camerupt",
+        "definitionId": "camerupt-mega"
+      }
+    ]
   },
   {
     "id": "capsakid-seed",
@@ -2650,6 +2821,37 @@
     "price": 80
   },
   {
+    "id": "chandelurite",
+    "generation": 0,
+    "names": {
+      "en": "Chandelurite",
+      "fr": "Lugulabrite",
+      "es": "Chandelurita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Chandelure to Mega Evolve into Mega Chandelure. Types: Ghost, Fire. Ability: Infiltrator.",
+      "fr": "Permet à Lugulabre de méga-évoluer en Méga-Lugulabre. Types : Spectre, Feu. Talent : Infiltration.",
+      "es": "Permite a Chandelure megaevolucionar en Mega-Chandelure. Tipos: Fantasma, Fuego. Habilidad: Allanamiento."
+    },
+    "longDescription": {
+      "en": "Allows Chandelure to Mega Evolve into Mega Chandelure. Types: Ghost, Fire. Ability: Infiltrator.",
+      "fr": "Permet à Lugulabre de méga-évoluer en Méga-Lugulabre. Types : Spectre, Feu. Talent : Infiltration.",
+      "es": "Permite a Chandelure megaevolucionar en Mega-Chandelure. Tipos: Fantasma, Fuego. Habilidad: Allanamiento."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "chandelure",
+        "definitionId": "chandelure-mega"
+      }
+    ]
+  },
+  {
     "id": "charcadet-soot",
     "generation": 0,
     "names": {
@@ -2722,7 +2924,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "charizard",
+        "definitionId": "charizard-mega-x"
+      }
+    ]
   },
   {
     "id": "charizardite-y",
@@ -2747,7 +2955,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "charizard",
+        "definitionId": "charizard-mega-y"
+      }
+    ]
   },
   {
     "id": "charti-berry",
@@ -2875,6 +3089,37 @@
     "price": 120
   },
   {
+    "id": "chesnaughtite",
+    "generation": 0,
+    "names": {
+      "en": "Chesnaughtite",
+      "fr": "Blindépiquite",
+      "es": "Chesnaughtita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Chesnaught to Mega Evolve into Mega Chesnaught. Types: Grass, Fighting. Ability: Bulletproof.",
+      "fr": "Permet à Blindépique de méga-évoluer en Méga-Blindépique. Types : Plante, Combat. Talent : Pare-Balles.",
+      "es": "Permite a Chesnaught megaevolucionar en Mega-Chesnaught. Tipos: Planta, Lucha. Habilidad: Antibalas."
+    },
+    "longDescription": {
+      "en": "Allows Chesnaught to Mega Evolve into Mega Chesnaught. Types: Grass, Fighting. Ability: Bulletproof.",
+      "fr": "Permet à Blindépique de méga-évoluer en Méga-Blindépique. Types : Plante, Combat. Talent : Pare-Balles.",
+      "es": "Permite a Chesnaught megaevolucionar en Mega-Chesnaught. Tipos: Planta, Lucha. Habilidad: Antibalas."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "chesnaught",
+        "definitionId": "chesnaught-mega"
+      }
+    ]
+  },
+  {
     "id": "chesto-berry",
     "generation": 3,
     "names": {
@@ -2998,6 +3243,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": null
+  },
+  {
+    "id": "chimechite",
+    "generation": 0,
+    "names": {
+      "en": "Chimechite",
+      "fr": "Éokite",
+      "es": "Chimechita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Chimecho to Mega Evolve into Mega Chimecho. Types: Psychic, Steel. Ability: Levitate.",
+      "fr": "Permet à Éoko de méga-évoluer en Méga-Éoko. Types : Psy, Acier. Talent : Lévitation.",
+      "es": "Permite a Chimecho megaevolucionar en Mega-Chimecho. Tipos: Psíquico, Acero. Habilidad: Levitación."
+    },
+    "longDescription": {
+      "en": "Allows Chimecho to Mega Evolve into Mega Chimecho. Types: Psychic, Steel. Ability: Levitate.",
+      "fr": "Permet à Éoko de méga-évoluer en Méga-Éoko. Types : Psy, Acier. Talent : Lévitation.",
+      "es": "Permite a Chimecho megaevolucionar en Mega-Chimecho. Tipos: Psíquico, Acero. Habilidad: Levitación."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "chimecho",
+        "definitionId": "chimecho-mega"
+      }
+    ]
   },
   {
     "id": "chingling-fragment",
@@ -3273,6 +3549,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 30000
+  },
+  {
+    "id": "clefablite",
+    "generation": 0,
+    "names": {
+      "en": "Clefablite",
+      "fr": "Mélodelfite",
+      "es": "Clefablita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Clefable to Mega Evolve into Mega Clefable. Types: Fairy, Flying. Ability: Magic Bounce.",
+      "fr": "Permet à Mélodelfe de méga-évoluer en Méga-Mélodelfe. Types : Fée, Vol. Talent : Miroir Magik.",
+      "es": "Permite a Clefable megaevolucionar en Mega-Clefable. Tipos: Hada, Volador. Habilidad: Espejo Mágico."
+    },
+    "longDescription": {
+      "en": "Allows Clefable to Mega Evolve into Mega Clefable. Types: Fairy, Flying. Ability: Magic Bounce.",
+      "fr": "Permet à Mélodelfe de méga-évoluer en Méga-Mélodelfe. Types : Fée, Vol. Talent : Miroir Magik.",
+      "es": "Permite a Clefable megaevolucionar en Mega-Clefable. Tipos: Hada, Volador. Habilidad: Espejo Mágico."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "clefable",
+        "definitionId": "clefable-mega"
+      }
+    ]
   },
   {
     "id": "cleffa-fur",
@@ -3673,6 +3980,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 20000
+  },
+  {
+    "id": "crabominite",
+    "generation": 0,
+    "names": {
+      "en": "Crabominite",
+      "fr": "Crabominablite",
+      "es": "Crabominablita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Crabominable to Mega Evolve into Mega Crabominable. Types: Fighting, Ice. Ability: Iron Fist.",
+      "fr": "Permet à Crabominable de méga-évoluer en Méga-Crabominable. Types : Combat, Glace. Talent : Poing de Fer.",
+      "es": "Permite a Crabominable megaevolucionar en Mega-Crabominable. Tipos: Lucha, Hielo. Habilidad: Puño Férreo."
+    },
+    "longDescription": {
+      "en": "Allows Crabominable to Mega Evolve into Mega Crabominable. Types: Fighting, Ice. Ability: Iron Fist.",
+      "fr": "Permet à Crabominable de méga-évoluer en Méga-Crabominable. Types : Combat, Glace. Talent : Poing de Fer.",
+      "es": "Permite a Crabominable megaevolucionar en Mega-Crabominable. Tipos: Lucha, Hielo. Habilidad: Puño Férreo."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "crabominable",
+        "definitionId": "crabominable-mega"
+      }
+    ]
   },
   {
     "id": "crabrawler-shell",
@@ -4123,6 +4461,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 1000
+  },
+  {
+    "id": "darkranite",
+    "generation": 0,
+    "names": {
+      "en": "Darkranite",
+      "fr": "Darkraïte",
+      "es": "Darkrainita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Darkrai to Mega Evolve into Mega Darkrai. Type: Dark. Ability: Bad Dreams.",
+      "fr": "Permet à Darkrai de méga-évoluer en Méga-Darkrai. Type : Ténèbres. Talent : Mauvais Rêve.",
+      "es": "Permite a Darkrai megaevolucionar en Mega-Darkrai. Tipo: Siniestro. Habilidad: Mal Sueño."
+    },
+    "longDescription": {
+      "en": "Allows Darkrai to Mega Evolve into Mega Darkrai. Type: Dark. Ability: Bad Dreams.",
+      "fr": "Permet à Darkrai de méga-évoluer en Méga-Darkrai. Type : Ténèbres. Talent : Mauvais Rêve.",
+      "es": "Permite a Darkrai megaevolucionar en Mega-Darkrai. Tipo: Siniestro. Habilidad: Mal Sueño."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "darkrai",
+        "definitionId": "darkrai-mega"
+      }
+    ]
   },
   {
     "id": "data-card-01",
@@ -4975,6 +5344,37 @@
     "price": 240
   },
   {
+    "id": "delphoxite",
+    "generation": 0,
+    "names": {
+      "en": "Delphoxite",
+      "fr": "Goupelinite",
+      "es": "Delphoxita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Delphox to Mega Evolve into Mega Delphox. Types: Fire, Psychic. Ability: Levitate.",
+      "fr": "Permet à Goupelin de méga-évoluer en Méga-Goupelin. Types : Feu, Psy. Talent : Lévitation.",
+      "es": "Permite a Delphox megaevolucionar en Mega-Delphox. Tipos: Fuego, Psíquico. Habilidad: Levitación."
+    },
+    "longDescription": {
+      "en": "Allows Delphox to Mega Evolve into Mega Delphox. Types: Fire, Psychic. Ability: Levitate.",
+      "fr": "Permet à Goupelin de méga-évoluer en Méga-Goupelin. Types : Feu, Psy. Talent : Lévitation.",
+      "es": "Permite a Delphox megaevolucionar en Mega-Delphox. Tipos: Fuego, Psíquico. Habilidad: Levitación."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "delphox",
+        "definitionId": "delphox-mega"
+      }
+    ]
+  },
+  {
     "id": "destiny-knot",
     "generation": 4,
     "names": {
@@ -5022,7 +5422,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "diancie",
+        "definitionId": "diancie-mega"
+      }
+    ]
   },
   {
     "id": "diglett-dirt",
@@ -5275,6 +5681,37 @@
     "price": 1000
   },
   {
+    "id": "dragalgite",
+    "generation": 0,
+    "names": {
+      "en": "Dragalgite",
+      "fr": "Kravarekite",
+      "es": "Dragalgita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Dragalge to Mega Evolve into Mega Dragalge. Types: Poison, Dragon. Ability: Regenerator.",
+      "fr": "Permet à Kravarech de méga-évoluer en Méga-Kravarech. Types : Poison, Dragon. Talent : Régé-Force.",
+      "es": "Permite a Dragalge megaevolucionar en Mega-Dragalge. Tipos: Veneno, Dragón. Habilidad: Regeneración."
+    },
+    "longDescription": {
+      "en": "Allows Dragalge to Mega Evolve into Mega Dragalge. Types: Poison, Dragon. Ability: Regenerator.",
+      "fr": "Permet à Kravarech de méga-évoluer en Méga-Kravarech. Types : Poison, Dragon. Talent : Régé-Force.",
+      "es": "Permite a Dragalge megaevolucionar en Mega-Dragalge. Tipos: Veneno, Dragón. Habilidad: Regeneración."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "dragalge",
+        "definitionId": "dragalge-mega"
+      }
+    ]
+  },
+  {
     "id": "dragon-fang",
     "generation": 3,
     "names": {
@@ -5373,6 +5810,68 @@
     "naturalGift": null,
     "consumable": false,
     "price": 2000
+  },
+  {
+    "id": "dragoninite",
+    "generation": 0,
+    "names": {
+      "en": "Dragoninite",
+      "fr": "Dracolossite",
+      "es": "Dragonitita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Dragonite to Mega Evolve into Mega Dragonite. Types: Dragon, Flying. Ability: Multiscale.",
+      "fr": "Permet à Dracolosse de méga-évoluer en Méga-Dracolosse. Types : Dragon, Vol. Talent : Multiécaille.",
+      "es": "Permite a Dragonite megaevolucionar en Mega-Dragonite. Tipos: Dragón, Volador. Habilidad: Multiescamas."
+    },
+    "longDescription": {
+      "en": "Allows Dragonite to Mega Evolve into Mega Dragonite. Types: Dragon, Flying. Ability: Multiscale.",
+      "fr": "Permet à Dracolosse de méga-évoluer en Méga-Dracolosse. Types : Dragon, Vol. Talent : Multiécaille.",
+      "es": "Permite a Dragonite megaevolucionar en Mega-Dragonite. Tipos: Dragón, Volador. Habilidad: Multiescamas."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "dragonite",
+        "definitionId": "dragonite-mega"
+      }
+    ]
+  },
+  {
+    "id": "drampanite",
+    "generation": 0,
+    "names": {
+      "en": "Drampanite",
+      "fr": "Draïeulite",
+      "es": "Drampanita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Drampa to Mega Evolve into Mega Drampa. Types: Normal, Dragon. Ability: Berserk.",
+      "fr": "Permet à Draïeul de méga-évoluer en Méga-Draïeul. Types : Normal, Dragon. Talent : Folle Furie.",
+      "es": "Permite a Drampa megaevolucionar en Mega-Drampa. Tipos: Normal, Dragón. Habilidad: Cólera."
+    },
+    "longDescription": {
+      "en": "Allows Drampa to Mega Evolve into Mega Drampa. Types: Normal, Dragon. Ability: Berserk.",
+      "fr": "Permet à Draïeul de méga-évoluer en Méga-Draïeul. Types : Normal, Dragon. Talent : Folle Furie.",
+      "es": "Permite a Drampa megaevolucionar en Mega-Drampa. Tipos: Normal, Dragón. Habilidad: Cólera."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "drampa",
+        "definitionId": "drampa-mega"
+      }
+    ]
   },
   {
     "id": "dratini-scales",
@@ -5750,6 +6249,37 @@
     "price": 1000
   },
   {
+    "id": "eelektrossite",
+    "generation": 0,
+    "names": {
+      "en": "Eelektrossite",
+      "fr": "Ohmassacrite",
+      "es": "Eelektrossita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Eelektross to Mega Evolve into Mega Eelektross. Type: Electric. Ability: Eelevate.",
+      "fr": "Permet à Ohmassacre de méga-évoluer en Méga-Ohmassacre. Type : Électrik. Talent : Lévitaboost.",
+      "es": "Permite a Eelektross megaevolucionar en Mega-Eelektross. Tipo: Eléctrico. Habilidad: Impulso Anguila."
+    },
+    "longDescription": {
+      "en": "Allows Eelektross to Mega Evolve into Mega Eelektross. Type: Electric. Ability: Eelevate.",
+      "fr": "Permet à Ohmassacre de méga-évoluer en Méga-Ohmassacre. Type : Électrik. Talent : Lévitaboost.",
+      "es": "Permite a Eelektross megaevolucionar en Mega-Eelektross. Tipo: Eléctrico. Habilidad: Impulso Anguila."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "eelektross",
+        "definitionId": "eelektross-mega"
+      }
+    ]
+  },
+  {
     "id": "eevee-fur",
     "generation": 0,
     "names": {
@@ -6025,6 +6555,37 @@
     "price": 3000
   },
   {
+    "id": "emboarite",
+    "generation": 0,
+    "names": {
+      "en": "Emboarite",
+      "fr": "Roitiflamite",
+      "es": "Emboarita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Emboar to Mega Evolve into Mega Emboar. Types: Fire, Fighting. Ability: Mold Breaker.",
+      "fr": "Permet à Roitiflam de méga-évoluer en Méga-Roitiflam. Types : Feu, Combat. Talent : Brise Moule.",
+      "es": "Permite a Emboar megaevolucionar en Mega-Emboar. Tipos: Fuego, Lucha. Habilidad: Rompemoldes."
+    },
+    "longDescription": {
+      "en": "Allows Emboar to Mega Evolve into Mega Emboar. Types: Fire, Fighting. Ability: Mold Breaker.",
+      "fr": "Permet à Roitiflam de méga-évoluer en Méga-Roitiflam. Types : Feu, Combat. Talent : Brise Moule.",
+      "es": "Permite a Emboar megaevolucionar en Mega-Emboar. Tipos: Fuego, Lucha. Habilidad: Rompemoldes."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "emboar",
+        "definitionId": "emboar-mega"
+      }
+    ]
+  },
+  {
     "id": "energy-powder",
     "generation": 3,
     "names": {
@@ -6248,6 +6809,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 4000
+  },
+  {
+    "id": "excadrite",
+    "generation": 0,
+    "names": {
+      "en": "Excadrite",
+      "fr": "Minotaupite",
+      "es": "Excadrillita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Excadrill to Mega Evolve into Mega Excadrill. Types: Ground, Steel. Ability: Piercing Drill.",
+      "fr": "Permet à Minotaupe de méga-évoluer en Méga-Minotaupe. Types : Sol, Acier. Talent : Transperceuse.",
+      "es": "Permite a Excadrill megaevolucionar en Mega-Excadrill. Tipos: Tierra, Acero. Habilidad: Turbotaladro."
+    },
+    "longDescription": {
+      "en": "Allows Excadrill to Mega Evolve into Mega Excadrill. Types: Ground, Steel. Ability: Piercing Drill.",
+      "fr": "Permet à Minotaupe de méga-évoluer en Méga-Minotaupe. Types : Sol, Acier. Talent : Transperceuse.",
+      "es": "Permite a Excadrill megaevolucionar en Mega-Excadrill. Tipos: Tierra, Acero. Habilidad: Turbotaladro."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "excadrill",
+        "definitionId": "excadrill-mega"
+      }
+    ]
   },
   {
     "id": "exp-candy-l",
@@ -6525,6 +7117,37 @@
     "price": 120
   },
   {
+    "id": "falinksite",
+    "generation": 0,
+    "names": {
+      "en": "Falinksite",
+      "fr": "Hexadronite",
+      "es": "Falinksita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows falinks to Mega Evolve into Mega falinks. Type: Fighting. Ability: Defiant.",
+      "fr": "Permet à falinks de méga-évoluer en Méga-falinks. Type : Combat. Talent : Acharné.",
+      "es": "Permite a falinks megaevolucionar en Mega-falinks. Tipo: Lucha. Habilidad: Competitivo."
+    },
+    "longDescription": {
+      "en": "Allows falinks to Mega Evolve into Mega falinks. Type: Fighting. Ability: Defiant.",
+      "fr": "Permet à falinks de méga-évoluer en Méga-falinks. Type : Combat. Talent : Acharné.",
+      "es": "Permite a falinks megaevolucionar en Mega-falinks. Tipo: Lucha. Habilidad: Competitivo."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "falinks",
+        "definitionId": "falinks-mega"
+      }
+    ]
+  },
+  {
     "id": "fancy-apple",
     "generation": 8,
     "names": {
@@ -6598,6 +7221,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 35
+  },
+  {
+    "id": "feraligite",
+    "generation": 0,
+    "names": {
+      "en": "Feraligite",
+      "fr": "Aligatueurite",
+      "es": "Feraligatrita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Feraligatr to Mega Evolve into Mega Feraligatr. Types: Water, Dragon. Ability: Dragonize.",
+      "fr": "Permet à Aligatueur de méga-évoluer en Méga-Aligatueur. Types : Eau, Dragon. Talent : Peau Draconique.",
+      "es": "Permite a Feraligatr megaevolucionar en Mega-Feraligatr. Tipos: Agua, Dragón. Habilidad: Piel Dragontina."
+    },
+    "longDescription": {
+      "en": "Allows Feraligatr to Mega Evolve into Mega Feraligatr. Types: Water, Dragon. Ability: Dragonize.",
+      "fr": "Permet à Aligatueur de méga-évoluer en Méga-Aligatueur. Types : Eau, Dragon. Talent : Peau Draconique.",
+      "es": "Permite a Feraligatr megaevolucionar en Mega-Feraligatr. Tipos: Agua, Dragón. Habilidad: Piel Dragontina."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "feraligatr",
+        "definitionId": "feraligatr-mega"
+      }
+    ]
   },
   {
     "id": "fidough-fur",
@@ -7023,6 +7677,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 4000
+  },
+  {
+    "id": "floettite",
+    "generation": 0,
+    "names": {
+      "en": "Floettite",
+      "fr": "Floettite",
+      "es": "Floettita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Floette to Mega Evolve into Mega Floette. Type: Fairy. Ability: Fairy Aura.",
+      "fr": "Permet à Floette de méga-évoluer en Méga-Floette. Type : Fée. Talent : Aura Féérique.",
+      "es": "Permite a Floette megaevolucionar en Mega-Floette. Tipo: Hada. Habilidad: Aura Feérica."
+    },
+    "longDescription": {
+      "en": "Allows Floette to Mega Evolve into Mega Floette. Type: Fairy. Ability: Fairy Aura.",
+      "fr": "Permet à Floette de méga-évoluer en Méga-Floette. Type : Fée. Talent : Aura Féérique.",
+      "es": "Permite a Floette megaevolucionar en Mega-Floette. Tipo: Hada. Habilidad: Aura Feérica."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "floette-eternal",
+        "definitionId": "floette-mega"
+      }
+    ]
   },
   {
     "id": "flower-sweet",
@@ -7500,6 +8185,37 @@
     "price": 200
   },
   {
+    "id": "froslassite",
+    "generation": 0,
+    "names": {
+      "en": "Froslassite",
+      "fr": "Momartikite",
+      "es": "Froslassita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Froslass to Mega Evolve into Mega Froslass. Types: Ice, Ghost. Ability: Snow Warning.",
+      "fr": "Permet à Momartik de méga-évoluer en Méga-Momartik. Types : Glace, Spectre. Talent : Alerte Neige.",
+      "es": "Permite a Froslass megaevolucionar en Mega-Froslass. Tipos: Hielo, Fantasma. Habilidad: Nevada."
+    },
+    "longDescription": {
+      "en": "Allows Froslass to Mega Evolve into Mega Froslass. Types: Ice, Ghost. Ability: Snow Warning.",
+      "fr": "Permet à Momartik de méga-évoluer en Méga-Momartik. Types : Glace, Spectre. Talent : Alerte Neige.",
+      "es": "Permite a Froslass megaevolucionar en Mega-Froslass. Tipos: Hielo, Fantasma. Habilidad: Nevada."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "froslass",
+        "definitionId": "froslass-mega"
+      }
+    ]
+  },
+  {
     "id": "fruit-bunch",
     "generation": 8,
     "names": {
@@ -7697,7 +8413,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "gallade",
+        "definitionId": "gallade-mega"
+      }
+    ]
   },
   {
     "id": "ganlon-berry",
@@ -7747,7 +8469,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "garchomp",
+        "definitionId": "garchomp-mega"
+      }
+    ]
+  },
+  {
+    "id": "garchompite-z",
+    "generation": 0,
+    "names": {
+      "en": "Garchompite Z",
+      "fr": "Carchacrokite Z",
+      "es": "Garchompita Z"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Garchomp to Mega Evolve into Mega Garchomp Z. Type: Dragon. Ability: Levitate.",
+      "fr": "Permet à Carchacrok de méga-évoluer en Méga-Carchacrok Z. Type : Dragon. Talent : Lévitation.",
+      "es": "Permite a Garchomp megaevolucionar en Mega-Garchomp Z. Tipo: Dragón. Habilidad: Levitación."
+    },
+    "longDescription": {
+      "en": "Allows Garchomp to Mega Evolve into Mega Garchomp Z. Type: Dragon. Ability: Levitate.",
+      "fr": "Permet à Carchacrok de méga-évoluer en Méga-Carchacrok Z. Type : Dragon. Talent : Lévitation.",
+      "es": "Permite a Garchomp megaevolucionar en Mega-Garchomp Z. Tipo: Dragón. Habilidad: Levitación."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "garchomp",
+        "definitionId": "garchomp-mega-z"
+      }
+    ]
   },
   {
     "id": "gardevoirite",
@@ -7772,7 +8531,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "gardevoir",
+        "definitionId": "gardevoir-mega"
+      }
+    ]
   },
   {
     "id": "gastly-gas",
@@ -7822,7 +8587,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "gengar",
+        "definitionId": "gengar-mega"
+      }
+    ]
   },
   {
     "id": "genius-mochi",
@@ -8097,7 +8868,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "glalie",
+        "definitionId": "glalie-mega"
+      }
+    ]
   },
   {
     "id": "gligar-fang",
@@ -8148,6 +8925,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 120
+  },
+  {
+    "id": "glimmoranite",
+    "generation": 0,
+    "names": {
+      "en": "Glimmoranite",
+      "fr": "Floréclatite",
+      "es": "Glimmoranita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Glimmora to Mega Evolve into Mega Glimmora. Types: Rock, Poison. Ability: Adaptability.",
+      "fr": "Permet à Floréclat de méga-évoluer en Méga-Floréclat. Types : Roche, Poison. Talent : Adaptabilité.",
+      "es": "Permite a Glimmora megaevolucionar en Mega-Glimmora. Tipos: Roca, Veneno. Habilidad: Adaptable."
+    },
+    "longDescription": {
+      "en": "Allows Glimmora to Mega Evolve into Mega Glimmora. Types: Rock, Poison. Ability: Adaptability.",
+      "fr": "Permet à Floréclat de méga-évoluer en Méga-Floréclat. Types : Roche, Poison. Talent : Adaptabilité.",
+      "es": "Permite a Glimmora megaevolucionar en Mega-Glimmora. Tipos: Roca, Veneno. Habilidad: Adaptable."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "glimmora",
+        "definitionId": "glimmora-mega"
+      }
+    ]
   },
   {
     "id": "golden-nanab-berry",
@@ -8223,6 +9031,68 @@
     "naturalGift": null,
     "consumable": false,
     "price": 5000
+  },
+  {
+    "id": "golisopite",
+    "generation": 0,
+    "names": {
+      "en": "Golisopite",
+      "fr": "Sarmuraïte",
+      "es": "Golisopodita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Golisopod to Mega Evolve into Mega Golisopod. Types: Bug, Steel. Ability: Tough Claws.",
+      "fr": "Permet à Sarmuraï de méga-évoluer en Méga-Sarmuraï. Types : Insecte, Acier. Talent : Griffe Dure.",
+      "es": "Permite a Golisopod megaevolucionar en Mega-Golisopod. Tipos: Bicho, Acero. Habilidad: Garra Dura."
+    },
+    "longDescription": {
+      "en": "Allows Golisopod to Mega Evolve into Mega Golisopod. Types: Bug, Steel. Ability: Tough Claws.",
+      "fr": "Permet à Sarmuraï de méga-évoluer en Méga-Sarmuraï. Types : Insecte, Acier. Talent : Griffe Dure.",
+      "es": "Permite a Golisopod megaevolucionar en Mega-Golisopod. Tipos: Bicho, Acero. Habilidad: Garra Dura."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "golisopod",
+        "definitionId": "golisopod-mega"
+      }
+    ]
+  },
+  {
+    "id": "golurkite",
+    "generation": 0,
+    "names": {
+      "en": "Golurkite",
+      "fr": "Golemastokite",
+      "es": "Golurkita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Golurk to Mega Evolve into Mega Golurk. Types: Ground, Ghost. Ability: Unseen Fist.",
+      "fr": "Permet à Golemastoc de méga-évoluer en Méga-Golemastoc. Types : Sol, Spectre. Talent : Poing Invisible.",
+      "es": "Permite a Golurk megaevolucionar en Mega-Golurk. Tipos: Tierra, Fantasma. Habilidad: Puño Invisible."
+    },
+    "longDescription": {
+      "en": "Allows Golurk to Mega Evolve into Mega Golurk. Types: Ground, Ghost. Ability: Unseen Fist.",
+      "fr": "Permet à Golemastoc de méga-évoluer en Méga-Golemastoc. Types : Sol, Spectre. Talent : Poing Invisible.",
+      "es": "Permite a Golurk megaevolucionar en Mega-Golurk. Tipos: Tierra, Fantasma. Habilidad: Puño Invisible."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "golurk",
+        "definitionId": "golurk-mega"
+      }
+    ]
   },
   {
     "id": "gooey-mulch",
@@ -8550,6 +9420,41 @@
     "price": 1000
   },
   {
+    "id": "greninjite",
+    "generation": 0,
+    "names": {
+      "en": "Greninjite",
+      "fr": "Amphinolite",
+      "es": "Greninjanita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Greninja to Mega Evolve into Mega Greninja. Types: Water, Dark. Ability: Protean.",
+      "fr": "Permet à Amphinobi de méga-évoluer en Méga-Amphinobi. Types : Eau, Ténèbres. Talent : Protéen.",
+      "es": "Permite a Greninja megaevolucionar en Mega-Greninja. Tipos: Agua, Siniestro. Habilidad: Mutatipo."
+    },
+    "longDescription": {
+      "en": "Allows Greninja to Mega Evolve into Mega Greninja. Types: Water, Dark. Ability: Protean.",
+      "fr": "Permet à Amphinobi de méga-évoluer en Méga-Amphinobi. Types : Eau, Ténèbres. Talent : Protéen.",
+      "es": "Permite a Greninja megaevolucionar en Mega-Greninja. Tipos: Agua, Siniestro. Habilidad: Mutatipo."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "greninja",
+        "definitionId": "greninja-mega"
+      },
+      {
+        "holderId": "greninja-bond",
+        "definitionId": "greninja-mega"
+      }
+    ]
+  },
+  {
     "id": "grepa-berry",
     "generation": 3,
     "names": {
@@ -8847,7 +9752,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "gyarados",
+        "definitionId": "gyarados-mega"
+      }
+    ]
   },
   {
     "id": "haban-berry",
@@ -9048,6 +9959,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 100
+  },
+  {
+    "id": "hawluchanite",
+    "generation": 0,
+    "names": {
+      "en": "Hawluchanite",
+      "fr": "Brutalibrite",
+      "es": "Hawluchanita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Hawlucha to Mega Evolve into Mega Hawlucha. Types: Fighting, Flying. Ability: No Guard.",
+      "fr": "Permet à Brutalibré de méga-évoluer en Méga-Brutalibré. Types : Combat, Vol. Talent : Annule Garde.",
+      "es": "Permite a Hawlucha megaevolucionar en Mega-Hawlucha. Tipos: Lucha, Volador. Habilidad: Indefenso."
+    },
+    "longDescription": {
+      "en": "Allows Hawlucha to Mega Evolve into Mega Hawlucha. Types: Fighting, Flying. Ability: No Guard.",
+      "fr": "Permet à Brutalibré de méga-évoluer en Méga-Brutalibré. Types : Combat, Vol. Talent : Annule Garde.",
+      "es": "Permite a Hawlucha megaevolucionar en Mega-Hawlucha. Tipos: Lucha, Volador. Habilidad: Indefenso."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "hawlucha",
+        "definitionId": "hawlucha-mega"
+      }
+    ]
   },
   {
     "id": "heal-ball",
@@ -9300,6 +10242,37 @@
     "price": 4000
   },
   {
+    "id": "heatranite",
+    "generation": 0,
+    "names": {
+      "en": "Heatranite",
+      "fr": "Heatranite",
+      "es": "Heatranita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Heatran to Mega Evolve into Mega Heatran. Types: Fire, Steel. Ability: Water Compaction.",
+      "fr": "Permet à Heatran de méga-évoluer en Méga-Heatran. Types : Feu, Acier. Talent : Sable Humide.",
+      "es": "Permite a Heatran megaevolucionar en Mega-Heatran. Tipos: Fuego, Acero. Habilidad: Hidrorrefuerzo."
+    },
+    "longDescription": {
+      "en": "Allows Heatran to Mega Evolve into Mega Heatran. Types: Fire, Steel. Ability: Water Compaction.",
+      "fr": "Permet à Heatran de méga-évoluer en Méga-Heatran. Types : Feu, Acier. Talent : Sable Humide.",
+      "es": "Permite a Heatran megaevolucionar en Mega-Heatran. Tipos: Fuego, Acero. Habilidad: Hidrorrefuerzo."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "heatran",
+        "definitionId": "heatran-mega"
+      }
+    ]
+  },
+  {
     "id": "heavy-ball",
     "generation": 4,
     "names": {
@@ -9397,7 +10370,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "heracross",
+        "definitionId": "heracross-mega"
+      }
+    ]
   },
   {
     "id": "heracross-claw",
@@ -9622,7 +10601,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "houndoom",
+        "definitionId": "houndoom-mega"
+      }
+    ]
   },
   {
     "id": "houndour-fang",
@@ -10347,7 +11332,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "kangaskhan",
+        "definitionId": "kangaskhan-mega"
+      }
+    ]
   },
   {
     "id": "kasib-berry",
@@ -11047,7 +12038,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "latias",
+        "definitionId": "latias-mega"
+      }
+    ]
   },
   {
     "id": "latiosite",
@@ -11072,7 +12069,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "latios",
+        "definitionId": "latios-mega"
+      }
+    ]
   },
   {
     "id": "laultra-ball",
@@ -11672,7 +12675,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "lopunny",
+        "definitionId": "lopunny-mega"
+      }
+    ]
   },
   {
     "id": "lotad-leaf",
@@ -11772,7 +12781,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "lucario",
+        "definitionId": "lucario-mega"
+      }
+    ]
+  },
+  {
+    "id": "lucarionite-z",
+    "generation": 0,
+    "names": {
+      "en": "Lucarionite Z",
+      "fr": "Lucarite Z",
+      "es": "Lucarita Z"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Lucario to Mega Evolve into Mega Lucario Z. Types: Fighting, Steel. Ability: Aura Guard.",
+      "fr": "Permet à Lucario de méga-évoluer en Méga-Lucario Z. Types : Combat, Acier. Talent : Aura Protectrice.",
+      "es": "Permite a Lucario megaevolucionar en Mega-Lucario Z. Tipos: Lucha, Acero. Habilidad: Aura Protectora."
+    },
+    "longDescription": {
+      "en": "Allows Lucario to Mega Evolve into Mega Lucario Z. Types: Fighting, Steel. Ability: Aura Guard.",
+      "fr": "Permet à Lucario de méga-évoluer en Méga-Lucario Z. Types : Combat, Acier. Talent : Aura Protectrice.",
+      "es": "Permite a Lucario megaevolucionar en Mega-Lucario Z. Tipos: Lucha, Acero. Habilidad: Aura Protectora."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "lucario",
+        "definitionId": "lucario-mega-z"
+      }
+    ]
   },
   {
     "id": "luck-incense",
@@ -12125,6 +13171,41 @@
     "price": 3000
   },
   {
+    "id": "magearnite",
+    "generation": 0,
+    "names": {
+      "en": "Magearnite",
+      "fr": "Magearnite",
+      "es": "Magearnita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Magearna to Mega Evolve into Mega Magearna. Types: Steel, Fairy. Ability: Soul-Heart.",
+      "fr": "Permet à Magearna de méga-évoluer en Méga-Magearna. Types : Acier, Fée. Talent : Animacœur.",
+      "es": "Permite a Magearna megaevolucionar en Mega-Magearna. Tipos: Acero, Hada. Habilidad: Coránima."
+    },
+    "longDescription": {
+      "en": "Allows Magearna to Mega Evolve into Mega Magearna. Types: Steel, Fairy. Ability: Soul-Heart.",
+      "fr": "Permet à Magearna de méga-évoluer en Méga-Magearna. Types : Acier, Fée. Talent : Animacœur.",
+      "es": "Permite a Magearna megaevolucionar en Mega-Magearna. Tipos: Acero, Hada. Habilidad: Coránima."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "magearna",
+        "definitionId": "magearna-mega"
+      },
+      {
+        "holderId": "magearna-original",
+        "definitionId": "magearna-original-mega"
+      }
+    ]
+  },
+  {
     "id": "magikarp-scales",
     "generation": 0,
     "names": {
@@ -12300,6 +13381,37 @@
     "price": 80
   },
   {
+    "id": "malamarite",
+    "generation": 0,
+    "names": {
+      "en": "Malamarite",
+      "fr": "Sepiatrocite",
+      "es": "Malamarita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Malamar to Mega Evolve into Mega Malamar. Types: Dark, Psychic. Ability: Contrary.",
+      "fr": "Permet à Sepiatroce de méga-évoluer en Méga-Sepiatroce. Types : Ténèbres, Psy. Talent : Contestation.",
+      "es": "Permite a Malamar megaevolucionar en Mega-Malamar. Tipos: Siniestro, Psíquico. Habilidad: Respondón."
+    },
+    "longDescription": {
+      "en": "Allows Malamar to Mega Evolve into Mega Malamar. Types: Dark, Psychic. Ability: Contrary.",
+      "fr": "Permet à Sepiatroce de méga-évoluer en Méga-Sepiatroce. Types : Ténèbres, Psy. Talent : Contestation.",
+      "es": "Permite a Malamar megaevolucionar en Mega-Malamar. Tipos: Siniestro, Psíquico. Habilidad: Respondón."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "malamar",
+        "definitionId": "malamar-mega"
+      }
+    ]
+  },
+  {
     "id": "malicious-armor",
     "generation": 0,
     "names": {
@@ -12347,7 +13459,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "manectric",
+        "definitionId": "manectric-mega"
+      }
+    ]
   },
   {
     "id": "mankey-fur",
@@ -12572,7 +13690,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "mawile",
+        "definitionId": "mawile-mega"
+      }
+    ]
   },
   {
     "id": "max-elixir",
@@ -12847,7 +13971,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "medicham",
+        "definitionId": "medicham-mega"
+      }
+    ]
   },
   {
     "id": "meditite-sweat",
@@ -12873,6 +14003,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 80
+  },
+  {
+    "id": "meganiumite",
+    "generation": 0,
+    "names": {
+      "en": "Meganiumite",
+      "fr": "Méganiumite",
+      "es": "Meganiumita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Meganium to Mega Evolve into Mega Meganium. Types: Grass, Fairy. Ability: Mega Sol.",
+      "fr": "Permet à Méganium de méga-évoluer en Méga-Méganium. Types : Plante, Fée. Talent : Méga-Soleil.",
+      "es": "Permite a Meganium megaevolucionar en Mega-Meganium. Tipos: Planta, Hada. Habilidad: Megasolar."
+    },
+    "longDescription": {
+      "en": "Allows Meganium to Mega Evolve into Mega Meganium. Types: Grass, Fairy. Ability: Mega Sol.",
+      "fr": "Permet à Méganium de méga-évoluer en Méga-Méganium. Types : Plante, Fée. Talent : Méga-Soleil.",
+      "es": "Permite a Meganium megaevolucionar en Mega-Meganium. Tipos: Planta, Hada. Habilidad: Megasolar."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "meganium",
+        "definitionId": "meganium-mega"
+      }
+    ]
   },
   {
     "id": "member-card",
@@ -12925,6 +14086,41 @@
     "price": 4000
   },
   {
+    "id": "meowsticite",
+    "generation": 0,
+    "names": {
+      "en": "Meowsticite",
+      "fr": "Mistigrixite",
+      "es": "Meowsticita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Meowstic to Mega Evolve into Mega Meowstic. Type: Psychic. Ability: Trace.",
+      "fr": "Permet à Mistigrix de méga-évoluer en Méga-Mistigrix. Type : Psy. Talent : Calque.",
+      "es": "Permite a Meowstic megaevolucionar en Mega-Meowstic. Tipo: Psíquico. Habilidad: Rastro."
+    },
+    "longDescription": {
+      "en": "Allows Meowstic to Mega Evolve into Mega Meowstic. Type: Psychic. Ability: Trace.",
+      "fr": "Permet à Mistigrix de méga-évoluer en Méga-Mistigrix. Type : Psy. Talent : Calque.",
+      "es": "Permite a Meowstic megaevolucionar en Mega-Meowstic. Tipo: Psíquico. Habilidad: Rastro."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "meowstic",
+        "definitionId": "meowstic-m-mega"
+      },
+      {
+        "holderId": "meowstic-f",
+        "definitionId": "meowstic-f-mega"
+      }
+    ]
+  },
+  {
     "id": "meowth-fur",
     "generation": 0,
     "names": {
@@ -12969,6 +14165,37 @@
       "es": "Permite a Metagross megaevolucionar en Mega-Metagross. Tipos: Acero, Psíquico. Habilidad: Garra Dura."
     },
     "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "metagross",
+        "definitionId": "metagross-mega"
+      }
+    ]
+  },
+  {
+    "id": "metal-alloy",
+    "generation": 0,
+    "names": {
+      "en": "Metal Alloy",
+      "fr": "Métal Composite",
+      "es": "Metal Compuesto"
+    },
+    "category": "evolution",
+    "shortDescription": {
+      "en": null,
+      "fr": "Un morceau de métal étrange qui permet de faire évoluer une certaine espèce de Pokémon. Il est composé de plusieurs couches.",
+      "es": "Curioso metal que hace evolucionar a una determinada especie de Pokémon. Está formado por distintas capas."
+    },
+    "longDescription": {
+      "en": null,
+      "fr": "Un morceau de métal étrange qui permet de faire évoluer une certaine espèce de Pokémon. Il est composé de plusieurs couches.",
+      "es": "Curioso metal que hace evolucionar a una determinada especie de Pokémon. Está formado por distintas capas."
+    },
+    "flingPower": null,
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
@@ -13072,7 +14299,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "mewtwo",
+        "definitionId": "mewtwo-mega-x"
+      }
+    ]
   },
   {
     "id": "mewtwonite-y",
@@ -13097,7 +14330,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "mewtwo",
+        "definitionId": "mewtwo-mega-y"
+      }
+    ]
   },
   {
     "id": "micle-berry",
@@ -14876,22 +16115,22 @@
   },
   {
     "id": "peat-block",
-    "generation": 0,
+    "generation": 8,
     "names": {
-      "en": "peat-block",
-      "fr": "peat-block",
-      "es": "Bloque de turba"
+      "en": "Peat Block",
+      "fr": "Bloc de Tourbe",
+      "es": "Bloque de Turba"
     },
     "category": "evolution",
     "shortDescription": {
       "en": null,
-      "fr": null,
-      "es": null
+      "fr": "Un Bloc de Tourbe similaire à de la boue qu’on peut utiliser comme combustible une fois séché. Il est apprécié d’un certain Pokémon.",
+      "es": "Pedrusco de carbón que se asemeja al lodo y que se puede emplear como combustible tras secarse. Le encanta a cierto Pokémon."
     },
     "longDescription": {
       "en": null,
-      "fr": null,
-      "es": null
+      "fr": "Un Bloc de Tourbe similaire à de la boue qu’on peut utiliser comme combustible une fois séché. Il est apprécié d’un certain Pokémon.",
+      "es": "Pedrusco de carbón que se asemeja al lodo y que se puede emplear como combustible tras secarse. Le encanta a cierto Pokémon."
     },
     "flingPower": null,
     "flingEffect": null,
@@ -15172,7 +16411,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "pidgeot",
+        "definitionId": "pidgeot-mega"
+      }
+    ]
   },
   {
     "id": "pinap-berry",
@@ -15372,7 +16617,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "pinsir",
+        "definitionId": "pinsir-mega"
+      }
+    ]
   },
   {
     "id": "pixie-plate",
@@ -16350,6 +17601,37 @@
     "price": 300
   },
   {
+    "id": "pyroarite",
+    "generation": 0,
+    "names": {
+      "en": "Pyroarite",
+      "fr": "Néméliosite",
+      "es": "Pyroarita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows pyroar to Mega Evolve into Mega pyroar. Types: Fire, Normal. Ability: Fire Mane.",
+      "fr": "Permet à pyroar de méga-évoluer en Méga-pyroar. Types : Feu, Normal. Talent : Crinière de Feu.",
+      "es": "Permite a pyroar megaevolucionar en Mega-pyroar. Tipos: Fuego, Normal. Habilidad: Crin de Fuego."
+    },
+    "longDescription": {
+      "en": "Allows pyroar to Mega Evolve into Mega pyroar. Types: Fire, Normal. Ability: Fire Mane.",
+      "fr": "Permet à pyroar de méga-évoluer en Méga-pyroar. Types : Feu, Normal. Talent : Crinière de Feu.",
+      "es": "Permite a pyroar megaevolucionar en Mega-pyroar. Tipos: Fuego, Normal. Habilidad: Crin de Fuego."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "pyroar",
+        "definitionId": "pyroar-mega"
+      }
+    ]
+  },
+  {
     "id": "qualot-berry",
     "generation": 3,
     "names": {
@@ -16598,6 +17880,68 @@
     "naturalGift": null,
     "consumable": false,
     "price": 20
+  },
+  {
+    "id": "raichunite-x",
+    "generation": 0,
+    "names": {
+      "en": "Raichunite X",
+      "fr": "Raichuïte X",
+      "es": "Raichunita X"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Raichu to Mega Evolve into Mega Raichu X. Type: Electric. Ability: Electric Surge.",
+      "fr": "Permet à Raichu de méga-évoluer en Méga-Raichu X. Type : Électrik. Talent : Créa-Élec.",
+      "es": "Permite a Raichu megaevolucionar en Mega-Raichu X. Tipo: Eléctrico. Habilidad: Electrogénesis."
+    },
+    "longDescription": {
+      "en": "Allows Raichu to Mega Evolve into Mega Raichu X. Type: Electric. Ability: Electric Surge.",
+      "fr": "Permet à Raichu de méga-évoluer en Méga-Raichu X. Type : Électrik. Talent : Créa-Élec.",
+      "es": "Permite a Raichu megaevolucionar en Mega-Raichu X. Tipo: Eléctrico. Habilidad: Electrogénesis."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "raichu",
+        "definitionId": "raichu-mega-x"
+      }
+    ]
+  },
+  {
+    "id": "raichunite-y",
+    "generation": 0,
+    "names": {
+      "en": "Raichunite Y",
+      "fr": "Raichuïte Y",
+      "es": "Raichunita Y"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Raichu to Mega Evolve into Mega Raichu Y. Type: Electric. Ability: No Guard.",
+      "fr": "Permet à Raichu de méga-évoluer en Méga-Raichu Y. Type : Électrik. Talent : Annule Garde.",
+      "es": "Permite a Raichu megaevolucionar en Mega-Raichu Y. Tipo: Eléctrico. Habilidad: Indefenso."
+    },
+    "longDescription": {
+      "en": "Allows Raichu to Mega Evolve into Mega Raichu Y. Type: Electric. Ability: No Guard.",
+      "fr": "Permet à Raichu de méga-évoluer en Méga-Raichu Y. Type : Électrik. Talent : Annule Garde.",
+      "es": "Permite a Raichu megaevolucionar en Mega-Raichu Y. Tipo: Eléctrico. Habilidad: Indefenso."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "raichu",
+        "definitionId": "raichu-mega-y"
+      }
+    ]
   },
   {
     "id": "ralts-dust",
@@ -17822,7 +19166,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "sableye",
+        "definitionId": "sableye-mega"
+      }
+    ]
   },
   {
     "id": "sableye-gem",
@@ -18047,7 +19397,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "salamence",
+        "definitionId": "salamence-mega"
+      }
+    ]
   },
   {
     "id": "salandit-gas",
@@ -18347,7 +19703,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "sceptile",
+        "definitionId": "sceptile-mega"
+      }
+    ]
   },
   {
     "id": "scizorite",
@@ -18372,7 +19734,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "scizor",
+        "definitionId": "scizor-mega"
+      }
+    ]
+  },
+  {
+    "id": "scolipite",
+    "generation": 0,
+    "names": {
+      "en": "Scolipite",
+      "fr": "Brutapodite",
+      "es": "Scolipedita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Scolipede to Mega Evolve into Mega Scolipede. Types: Bug, Poison. Ability: Shell Armor.",
+      "fr": "Permet à Brutapode de méga-évoluer en Méga-Brutapode. Types : Insecte, Poison. Talent : Coque Armure.",
+      "es": "Permite a Scolipede megaevolucionar en Mega-Scolipede. Tipos: Bicho, Veneno. Habilidad: Caparazón."
+    },
+    "longDescription": {
+      "en": "Allows Scolipede to Mega Evolve into Mega Scolipede. Types: Bug, Poison. Ability: Shell Armor.",
+      "fr": "Permet à Brutapode de méga-évoluer en Méga-Brutapode. Types : Insecte, Poison. Talent : Coque Armure.",
+      "es": "Permite a Scolipede megaevolucionar en Mega-Scolipede. Tipos: Bicho, Veneno. Habilidad: Caparazón."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "scolipede",
+        "definitionId": "scolipede-mega"
+      }
+    ]
   },
   {
     "id": "scope-lens",
@@ -18398,6 +19797,68 @@
     "naturalGift": null,
     "consumable": false,
     "price": 4000
+  },
+  {
+    "id": "scovillainite",
+    "generation": 0,
+    "names": {
+      "en": "Scovillainite",
+      "fr": "Scovilainite",
+      "es": "Scovillainita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Scovillain to Mega Evolve into Mega Scovillain. Types: Grass, Fire. Ability: Spicy Spray.",
+      "fr": "Permet à Scovilain de méga-évoluer en Méga-Scovilain. Types : Plante, Feu. Talent : Habanéruption.",
+      "es": "Permite a Scovillain megaevolucionar en Mega-Scovillain. Tipos: Planta, Fuego. Habilidad: Salpicante."
+    },
+    "longDescription": {
+      "en": "Allows Scovillain to Mega Evolve into Mega Scovillain. Types: Grass, Fire. Ability: Spicy Spray.",
+      "fr": "Permet à Scovilain de méga-évoluer en Méga-Scovilain. Types : Plante, Feu. Talent : Habanéruption.",
+      "es": "Permite a Scovillain megaevolucionar en Mega-Scovillain. Tipos: Planta, Fuego. Habilidad: Salpicante."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "scovillain",
+        "definitionId": "scovillain-mega"
+      }
+    ]
+  },
+  {
+    "id": "scraftinite",
+    "generation": 0,
+    "names": {
+      "en": "Scraftinite",
+      "fr": "Baggaïdite",
+      "es": "Scraftita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Scrafty to Mega Evolve into Mega Scrafty. Types: Dark, Fighting. Ability: Intimidate.",
+      "fr": "Permet à Baggaïd de méga-évoluer en Méga-Baggaïd. Types : Ténèbres, Combat. Talent : Intimidation.",
+      "es": "Permite a Scrafty megaevolucionar en Mega-Scrafty. Tipos: Siniestro, Lucha. Habilidad: Intimidación."
+    },
+    "longDescription": {
+      "en": "Allows Scrafty to Mega Evolve into Mega Scrafty. Types: Dark, Fighting. Ability: Intimidate.",
+      "fr": "Permet à Baggaïd de méga-évoluer en Méga-Baggaïd. Types : Ténèbres, Combat. Talent : Intimidation.",
+      "es": "Permite a Scrafty megaevolucionar en Mega-Scrafty. Tipos: Siniestro, Lucha. Habilidad: Intimidación."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "scrafty",
+        "definitionId": "scrafty-mega"
+      }
+    ]
   },
   {
     "id": "scyther-claw",
@@ -18672,7 +20133,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "sharpedo",
+        "definitionId": "sharpedo-mega"
+      }
+    ]
   },
   {
     "id": "shed-shell",
@@ -19200,6 +20667,37 @@
     "price": 80
   },
   {
+    "id": "skarmorite",
+    "generation": 0,
+    "names": {
+      "en": "Skarmorite",
+      "fr": "Airmurite",
+      "es": "Skarmorita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Skarmory to Mega Evolve into Mega Skarmory. Types: Steel, Flying. Ability: Stalwart.",
+      "fr": "Permet à Airmure de méga-évoluer en Méga-Airmure. Types : Acier, Vol. Talent : Nerfs d’Acier.",
+      "es": "Permite a Skarmory megaevolucionar en Mega-Skarmory. Tipos: Acero, Volador. Habilidad: Acérrimo."
+    },
+    "longDescription": {
+      "en": "Allows Skarmory to Mega Evolve into Mega Skarmory. Types: Steel, Flying. Ability: Stalwart.",
+      "fr": "Permet à Airmure de méga-évoluer en Méga-Airmure. Types : Acier, Vol. Talent : Nerfs d’Acier.",
+      "es": "Permite a Skarmory megaevolucionar en Mega-Skarmory. Tipos: Acero, Volador. Habilidad: Acérrimo."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "skarmory",
+        "definitionId": "skarmory-mega"
+      }
+    ]
+  },
+  {
     "id": "skiddo-leaf",
     "generation": 0,
     "names": {
@@ -19372,7 +20870,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "slowbro",
+        "definitionId": "slowbro-mega"
+      }
+    ]
   },
   {
     "id": "slowpoke-claw",
@@ -20225,6 +21729,37 @@
     "price": 500
   },
   {
+    "id": "staraptite",
+    "generation": 0,
+    "names": {
+      "en": "Staraptite",
+      "fr": "Étouraptorite",
+      "es": "Staraptorita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Staraptor to Mega Evolve into Mega Staraptor. Types: Fighting, Flying. Ability: Contrary.",
+      "fr": "Permet à Étouraptor de méga-évoluer en Méga-Étouraptor. Types : Combat, Vol. Talent : Contestation.",
+      "es": "Permite a Staraptor megaevolucionar en Mega-Staraptor. Tipos: Lucha, Volador. Habilidad: Respondón."
+    },
+    "longDescription": {
+      "en": "Allows Staraptor to Mega Evolve into Mega Staraptor. Types: Fighting, Flying. Ability: Contrary.",
+      "fr": "Permet à Étouraptor de méga-évoluer en Méga-Étouraptor. Types : Combat, Vol. Talent : Contestation.",
+      "es": "Permite a Staraptor megaevolucionar en Mega-Staraptor. Tipos: Lucha, Volador. Habilidad: Respondón."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "staraptor",
+        "definitionId": "staraptor-mega"
+      }
+    ]
+  },
+  {
     "id": "starf-berry",
     "generation": 3,
     "names": {
@@ -20273,6 +21808,37 @@
     "naturalGift": null,
     "consumable": false,
     "price": 60
+  },
+  {
+    "id": "starminite",
+    "generation": 0,
+    "names": {
+      "en": "Starminite",
+      "fr": "Starossite",
+      "es": "Starmita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Starmie to Mega Evolve into Mega Starmie. Types: Water, Psychic. Ability: Huge Power.",
+      "fr": "Permet à Staross de méga-évoluer en Méga-Staross. Types : Eau, Psy. Talent : Coloforce.",
+      "es": "Permite a Starmie megaevolucionar en Mega-Starmie. Tipos: Agua, Psíquico. Habilidad: Potencia."
+    },
+    "longDescription": {
+      "en": "Allows Starmie to Mega Evolve into Mega Starmie. Types: Water, Psychic. Ability: Huge Power.",
+      "fr": "Permet à Staross de méga-évoluer en Méga-Staross. Types : Eau, Psy. Talent : Coloforce.",
+      "es": "Permite a Starmie megaevolucionar en Mega-Starmie. Tipos: Agua, Psíquico. Habilidad: Potencia."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "starmie",
+        "definitionId": "starmie-mega"
+      }
+    ]
   },
   {
     "id": "steel-gem",
@@ -20347,7 +21913,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "steelix",
+        "definitionId": "steelix-mega"
+      }
+    ]
   },
   {
     "id": "stick",
@@ -20797,7 +22369,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "swampert",
+        "definitionId": "swampert-mega"
+      }
+    ]
   },
   {
     "id": "sweet-apple",
@@ -21148,6 +22726,45 @@
     "naturalGift": null,
     "consumable": false,
     "price": 200
+  },
+  {
+    "id": "tatsugirinite",
+    "generation": 0,
+    "names": {
+      "en": "Tatsugirinite",
+      "fr": "Nigirigonite",
+      "es": "Tatsugirita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Tatsugiri to Mega Evolve into Mega Tatsugiri. Types: Dragon, Water. Ability: Special Order.",
+      "fr": "Permet à Nigirigon de méga-évoluer en Méga-Nigirigon. Types : Dragon, Eau. Talent : Saveur Spéciale.",
+      "es": "Permite a Tatsugiri megaevolucionar en Mega-Tatsugiri. Tipos: Dragón, Agua. Habilidad: Comanda Especial."
+    },
+    "longDescription": {
+      "en": "Allows Tatsugiri to Mega Evolve into Mega Tatsugiri. Types: Dragon, Water. Ability: Special Order.",
+      "fr": "Permet à Nigirigon de méga-évoluer en Méga-Nigirigon. Types : Dragon, Eau. Talent : Saveur Spéciale.",
+      "es": "Permite a Tatsugiri megaevolucionar en Mega-Tatsugiri. Tipos: Dragón, Agua. Habilidad: Comanda Especial."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "tatsugiri",
+        "definitionId": "tatsugiri-curly-mega"
+      },
+      {
+        "holderId": "tatsugiri-droopy",
+        "definitionId": "tatsugiri-droopy-mega"
+      },
+      {
+        "holderId": "tatsugiri-stretchy",
+        "definitionId": "tatsugiri-stretchy-mega"
+      }
+    ]
   },
   {
     "id": "tauros-hair",
@@ -21822,7 +23439,13 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "tyranitar",
+        "definitionId": "tyranitar-mega"
+      }
+    ]
   },
   {
     "id": "ultra-ball",
@@ -22022,7 +23645,44 @@
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
-    "price": null
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "venusaur",
+        "definitionId": "venusaur-mega"
+      }
+    ]
+  },
+  {
+    "id": "victreebelite",
+    "generation": 0,
+    "names": {
+      "en": "Victreebelite",
+      "fr": "Empiflorite",
+      "es": "Victreebelita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Victreebel to Mega Evolve into Mega Victreebel. Types: Grass, Poison. Ability: Innards Out.",
+      "fr": "Permet à Empiflor de méga-évoluer en Méga-Empiflor. Types : Plante, Poison. Talent : Expuls’Organes.",
+      "es": "Permite a Victreebel megaevolucionar en Mega-Victreebel. Tipos: Planta, Veneno. Habilidad: Revés."
+    },
+    "longDescription": {
+      "en": "Allows Victreebel to Mega Evolve into Mega Victreebel. Types: Grass, Poison. Ability: Innards Out.",
+      "fr": "Permet à Empiflor de méga-évoluer en Méga-Empiflor. Types : Plante, Poison. Talent : Expuls’Organes.",
+      "es": "Permite a Victreebel megaevolucionar en Mega-Victreebel. Tipos: Planta, Veneno. Habilidad: Revés."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "victreebel",
+        "definitionId": "victreebel-mega"
+      }
+    ]
   },
   {
     "id": "vinegar",
@@ -23675,6 +25335,37 @@
     "price": 1000
   },
   {
+    "id": "zeraorite",
+    "generation": 0,
+    "names": {
+      "en": "Zeraorite",
+      "fr": "Zeraorite",
+      "es": "Zeraoranita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Zeraora to Mega Evolve into Mega Zeraora. Type: Electric. Ability: Volt Absorb.",
+      "fr": "Permet à Zeraora de méga-évoluer en Méga-Zeraora. Type : Électrik. Talent : Absorbe-Volt.",
+      "es": "Permite a Zeraora megaevolucionar en Mega-Zeraora. Tipo: Eléctrico. Habilidad: Absorbe Elec."
+    },
+    "longDescription": {
+      "en": "Allows Zeraora to Mega Evolve into Mega Zeraora. Type: Electric. Ability: Volt Absorb.",
+      "fr": "Permet à Zeraora de méga-évoluer en Méga-Zeraora. Type : Électrik. Talent : Absorbe-Volt.",
+      "es": "Permite a Zeraora megaevolucionar en Mega-Zeraora. Tipo: Eléctrico. Habilidad: Absorbe Elec."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "zeraora",
+        "definitionId": "zeraora-mega"
+      }
+    ]
+  },
+  {
     "id": "zinc",
     "generation": 3,
     "names": {
@@ -23748,5 +25439,36 @@
     "naturalGift": null,
     "consumable": false,
     "price": 140
+  },
+  {
+    "id": "zygardite",
+    "generation": 0,
+    "names": {
+      "en": "Zygardite",
+      "fr": "Zygardite",
+      "es": "Zygardita"
+    },
+    "category": "mega-stone",
+    "shortDescription": {
+      "en": "Allows Zygarde to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
+      "fr": "Permet à Zygarde de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
+      "es": "Permite a Zygarde megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
+    },
+    "longDescription": {
+      "en": "Allows Zygarde to Mega Evolve into Mega Zygarde. Types: Dragon, Ground. Ability: Aura Break.",
+      "fr": "Permet à Zygarde de méga-évoluer en Méga-Zygarde. Types : Dragon, Sol. Talent : Aura Inversée.",
+      "es": "Permite a Zygarde megaevolucionar en Mega-Zygarde. Tipos: Dragón, Tierra. Habilidad: Rompeaura."
+    },
+    "flingPower": 80,
+    "flingEffect": null,
+    "naturalGift": null,
+    "consumable": false,
+    "price": null,
+    "megaEvolutions": [
+      {
+        "holderId": "zygarde-complete",
+        "definitionId": "zygarde-mega"
+      }
+    ]
   }
 ]

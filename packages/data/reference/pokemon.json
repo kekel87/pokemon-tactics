@@ -27196,7 +27196,7 @@
       {
         "toId": "kleavor",
         "method": "useItem",
-        "condition": "Black Augurite"
+        "condition": "item: Black Augurite, in Legends: Arceus or Legends: Z-A"
       }
     ],
     "pokedexEntries": {
@@ -45451,8 +45451,8 @@
     "evolutions": [
       {
         "toId": "ursaluna",
-        "method": "other",
-        "condition": "Peat Block when there's a full moon"
+        "method": "useItem",
+        "condition": "item: Peat Block, in Legends: Arceus when there's a full moon"
       }
     ],
     "pokedexEntries": {
@@ -93871,9 +93871,9 @@
           "spe": 67
         },
         "abilities": {
-          "ability1": "flash-fire",
+          "ability1": "water-compaction",
           "ability2": null,
-          "hidden": "flame-body"
+          "hidden": null
         },
         "height": 2.8,
         "weight": 570
@@ -161775,12 +161775,12 @@
       {
         "toId": "urshifu",
         "method": "other",
-        "condition": "Defeat the Single Strike Tower"
+        "condition": "Use a Scroll of Darkness"
       },
       {
         "toId": "urshifu-rapid-strike",
         "method": "other",
-        "condition": "Defeat the Rapid Strike Tower"
+        "condition": "Use a Scroll of Waters"
       }
     ],
     "pokedexEntries": {},
@@ -176189,9 +176189,9 @@
           "spe": 92
         },
         "abilities": {
-          "ability1": "commander",
+          "ability1": "special-order",
           "ability2": null,
-          "hidden": "storm-drain"
+          "hidden": null
         },
         "height": 0.3,
         "weight": 24
@@ -176213,9 +176213,9 @@
           "spe": 92
         },
         "abilities": {
-          "ability1": "commander",
+          "ability1": "special-order",
           "ability2": null,
-          "hidden": "storm-drain"
+          "hidden": null
         },
         "height": 0.3,
         "weight": 24
@@ -176237,9 +176237,9 @@
           "spe": 92
         },
         "abilities": {
-          "ability1": "commander",
+          "ability1": "special-order",
           "ability2": null,
-          "hidden": "storm-drain"
+          "hidden": null
         },
         "height": 0.3,
         "weight": 24

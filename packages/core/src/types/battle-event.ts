@@ -626,7 +626,8 @@ export type BattleEvent =
       pokemonId: string;
       /** The Mega it becomes. */
       definitionId: string;
-      heldItemId: HeldItemId;
+      /** The stone it took, if it needed one. */
+      heldItemId?: HeldItemId;
     }
   | {
       type: typeof BattleEventType.TypeChanged;

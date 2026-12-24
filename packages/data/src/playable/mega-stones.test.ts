@@ -3,17 +3,20 @@ import { describe, expect, it } from "vitest";
 import itemsReference from "../../reference/items.json" with { type: "json" };
 import pokemonReference from "../../reference/pokemon.json" with { type: "json" };
 import { loadData } from "../load-data";
+import { getSpeciesId } from "../loaders/reference-index";
 import {
   getMegaName,
   isMegaForm,
   lockedMegaStones,
+  MEGA_DEFINITIONS,
+  MEGA_STONES,
   megaEvolutionWith,
   readMegaStones,
 } from "./mega-stones";
 import { playablePokemon } from "./playable-pokemon";
 
-/** Filed as stones by the reference because of their name's ending. */
-const NOT_STONES = ["black-augurite", "eviolite"];
+/** Their species is not at play yet: Némélios, Hexadron. */
+const WAITING_STONES = ["falinksite", "pyroarite"];
 
 const megaIds = new Set(
   pokemonReference.flatMap((species) =>
@@ -26,28 +29,28 @@ const megaIds = new Set(
 describe("the table of Mega Stones", () => {
   const stones = readMegaStones(itemsReference);
 
-  it("gives every stone of the reference a Mega of its own species", () => {
-    const filed = itemsReference
-      .filter(({ category, id }) => category === "mega-stone" && !NOT_STONES.includes(id))
-      .map(({ id }) => id);
-
-    expect([...stones.keys()].sort()).toEqual(filed.sort());
-    expect(stones.size).toBe(47);
-    for (const { speciesId, definitionId } of stones.values()) {
+  it("gives every stone of the reference a Mega of the species that holds it", () => {
+    expect(stones.size).toBe(92);
+    for (const { holderId, definitionId } of [...stones.values()].flat()) {
       expect(megaIds).toContain(definitionId);
-      expect(definitionId.startsWith(`${speciesId}-mega`)).toBe(true);
+      expect(getSpeciesId(definitionId)).toBe(getSpeciesId(holderId));
     }
   });
 
-  it("never gives two stones the same Mega", () => {
-    expect(new Set([...stones.values()].map(({ definitionId }) => definitionId)).size).toBe(47);
+  it("gives every Mega of the reference a stone, but Rayquaza's", () => {
+    const given = new Set([...stones.values()].flat().map(({ definitionId }) => definitionId));
+    expect([...megaIds].filter((id) => !given.has(id))).toEqual(["rayquaza-mega"]);
+  });
+
+  it("puts at play every stone of a species of the roster", () => {
+    const waiting = [...stones.keys()].filter((id) => !MEGA_STONES.has(id as HeldItemId));
+    expect(waiting.sort()).toEqual(WAITING_STONES);
   });
 
   it("refuses a stone whose Mega is unknown", () => {
     const stone = {
       id: "pikachunite",
-      category: "mega-stone",
-      shortDescription: { en: "Allows Pikachu to Mega Evolve into Mega Pikachu." },
+      megaEvolutions: [{ holderId: "pikachu", definitionId: "pikachu-mega" }],
     };
     expect(() => readMegaStones([stone])).toThrow("pikachunite");
   });
@@ -64,6 +67,31 @@ describe("the Megas of the battle", () => {
     const { forms, abilityRegistry } = loadData();
     expect(forms.find(({ id }) => id === definitionId)?.abilityId).toBe(abilityId);
     expect(abilityRegistry.get(abilityId)).toBeDefined();
+  });
+
+  it("knows the talent of every Mega", () => {
+    const { forms, abilityRegistry } = loadData();
+    const silent = MEGA_DEFINITIONS.filter(({ formId }) => {
+      const abilityId = forms.find(({ id }) => id === formId)?.abilityId;
+      return abilityId === undefined || abilityRegistry.get(abilityId) === undefined;
+    });
+    expect(silent).toEqual([]);
+  });
+
+  it("asks Rayquaza for Draco-Ascension, whatever it holds", () => {
+    const mega = { definitionId: "rayquaza-mega" };
+    expect(megaEvolutionWith("rayquaza", undefined, ["dragon-ascent"])).toEqual(mega);
+    expect(megaEvolutionWith("rayquaza", HeldItemId.Leftovers, ["dragon-ascent"])).toEqual(mega);
+    expect(megaEvolutionWith("rayquaza", undefined, ["outrage"])).toBeUndefined();
+    expect(megaEvolutionWith("mew", undefined, ["dragon-ascent"])).toBeUndefined();
+  });
+
+  it("asks Zygarde for its Forme Parfaite first", () => {
+    expect(megaEvolutionWith("zygarde", HeldItemId.Zygardite)).toEqual({
+      definitionId: "zygarde-mega",
+      heldItemId: HeldItemId.Zygardite,
+      fromDefinitionId: "zygarde-complete",
+    });
   });
 
   it("gives nothing to another species, nor with an ordinary item", () => {

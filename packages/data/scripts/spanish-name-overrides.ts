@@ -87,6 +87,12 @@ export const SPANISH_ABILITY_NAMES: Readonly<Record<string, string>> = {
   "mega-sol": "Megasolar",
   "piercing-drill": "Turbotaladro",
   "spicy-spray": "Salpicante",
+  "special-order": "Comanda Especial",
+};
+
+/** The one talent PokeAPI only names in English. Source: Poképédia and Bulbapedia, which agree. */
+export const FRENCH_ABILITY_NAMES: Readonly<Record<string, string>> = {
+  "special-order": "Saveur Spéciale",
 };
 
 export const SPANISH_ITEM_NAMES: Readonly<Record<string, string>> = {
