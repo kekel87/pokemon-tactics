@@ -3852,9 +3852,15 @@ function scoreHalveTargetHp(
     return -1;
   }
   const half = Math.floor(target.currentHp / 2);
-  const predicted = shouldSubstituteBlock(caster, target, move)
+  const isBehindClone = shouldSubstituteBlock(caster, target, move);
+  const firstBite = isBehindClone
     ? Math.min(half, knownCloneHp(engine, target, capabilities))
     : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? half);
+  const strikesTwice = engine
+    .getEffectiveMove(caster.id, action.moveId)
+    ?.effects.some((effect) => effect.kind === EffectKind.HalveTargetHp && effect.hits === 2);
+  const hpLeft = target.currentHp - (isBehindClone ? 0 : firstBite);
+  const predicted = firstBite + (strikesTwice === true ? Math.floor(hpLeft / 2) : 0);
   const threatMult = highestThreatEnemy(enemies, caster, engine)?.id === target.id ? 1.5 : 1;
   const hitChance = expectedHitChance(caster, action.moveId, target, engine, capabilities);
   return hitChance * (predicted / target.maxHp) * weights.killPotential * threatMult;

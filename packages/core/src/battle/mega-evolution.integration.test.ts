@@ -441,6 +441,18 @@ describe("Amour Filial", () => {
     expect(speedOf({ foe })).toBe(-1);
   });
 
+  it.each(["super-fang", "natures-madness", "ruination"])("halves twice with %s", (moveId) => {
+    const { foe, events } = playMove(moveId, { caster: MOTHER });
+    expect(foe.currentHp).toBe(100);
+    expect(eventTypes(events)).toContain(BattleEventType.MultiHitComplete);
+    expect(playMove(moveId).foe.currentHp).toBe(200);
+  });
+
+  it("plays the added effects of a move once", () => {
+    const { caster } = playMove("power-up-punch", { caster: MOTHER });
+    expect(caster.statStages[StatName.Attack]).toBe(1);
+  });
+
   it("goes past Fermeté with its second blow", () => {
     const { foe } = playMove("tackle", {
       caster: { ...MOTHER, combatStats: { ...MAWILE.combatStats, attack: 999 } as never },

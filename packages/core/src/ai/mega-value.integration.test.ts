@@ -89,8 +89,7 @@ describe("an AI holding a Mega Stone", () => {
 });
 
 describe("an AI with Amour Filial", () => {
-  const scoreOf = (abilityId: string) => {
-    const moveId = "tackle";
+  const scoreOf = (abilityId: string, moveId = "tackle") => {
     const { engine, state } = setupMove(moveId, {
       caster: { abilityId, currentHp: 100 },
       foe: { heldItemId: HeldItemId.RockyHelmet, revealedItem: true },
@@ -107,6 +106,12 @@ describe("an AI with Amour Filial", () => {
 
   it("counts the Casque Brut twice when it strikes twice", () => {
     expect(scoreOf("parental-bond")).toBeLessThan(scoreOf("early-bird"));
+  });
+
+  it("counts both bites of Croc Fatal", () => {
+    expect(scoreOf("parental-bond", "super-fang")).toBeCloseTo(
+      1.5 * scoreOf("early-bird", "super-fang"),
+    );
   });
 });
 

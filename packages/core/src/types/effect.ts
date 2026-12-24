@@ -207,7 +207,11 @@ export type Effect =
   | { kind: typeof EffectKind.SwapStatStages; stats: StatName[] }
   | { kind: typeof EffectKind.SwapRawSpeed }
   | { kind: typeof EffectKind.PhazeToSpawn }
-  | { kind: typeof EffectKind.HalveTargetHp }
+  | {
+      kind: typeof EffectKind.HalveTargetHp;
+      /** Halves what is left once more, that many times in all (Amour Filial). */
+      hits?: number;
+    }
   | { kind: typeof EffectKind.SmackDown }
   | { kind: typeof EffectKind.SetAbility; abilityId: string }
   | {

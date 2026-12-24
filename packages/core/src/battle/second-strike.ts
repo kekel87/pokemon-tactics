@@ -21,6 +21,7 @@ function strikesOnlyOnce(move: MoveDefinition): boolean {
 
 /**
  * Amour Filial (parental-bond): a move that strikes once strikes again, for `share` of the damage.
+ * Its added effects only play once, as for any move of several hits here.
  * The second blow only comes when the move aims at a single target: `withStrikesAt` checks that.
  */
 export function withSecondStrike(move: MoveDefinition, share: number | undefined): MoveDefinition {
@@ -29,14 +30,18 @@ export function withSecondStrike(move: MoveDefinition, share: number | undefined
   }
   return {
     ...move,
-    effects: move.effects.map((effect) =>
-      effect.kind === EffectKind.Damage &&
-      effect.hits === undefined &&
-      effect.escalatingHitPower === undefined &&
-      effect.teamBeatUp !== true
+    effects: move.effects.map((effect) => {
+      // Croc Fatal: each blow takes half of what is left, whatever the share.
+      if (effect.kind === EffectKind.HalveTargetHp) {
+        return { ...effect, hits: 2 };
+      }
+      return effect.kind === EffectKind.Damage &&
+        effect.hits === undefined &&
+        effect.escalatingHitPower === undefined &&
+        effect.teamBeatUp !== true
         ? { ...effect, hits: 2, laterHitShare: share }
-        : effect,
-    ),
+        : effect;
+    }),
   };
 }
 
