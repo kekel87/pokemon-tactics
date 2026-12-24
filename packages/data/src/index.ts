@@ -10,8 +10,8 @@ export type {
   AdventureTrainerKind,
   AdventureTrainerMember,
 } from "./adventure/adventure-trainer";
+export type { LevelEvolution } from "./adventure/johto-evolutions";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
-export type { LevelEvolution } from "./adventure/kanto-evolutions";
 export {
   ITEM_EVOLUTIONS,
   type ItemEvolution,
