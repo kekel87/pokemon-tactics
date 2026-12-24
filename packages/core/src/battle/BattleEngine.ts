@@ -1051,7 +1051,7 @@ export class BattleEngine {
       target.id !== user.id &&
       target.currentHp > 0 &&
       !this.isOutOfReach(user, target, move) &&
-      this.screenTargetByAbility(user, target, move, impact, true, false) === null &&
+      this.screenTargetByAbility(user, target, move, impact) === null &&
       (move.isOhko !== true ||
         this.ohkoImmunityAgainst(user, move, target, this.effectiveTypesOf(target)) === null) &&
       (move.requiresTargetAsleep !== true ||
