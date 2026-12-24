@@ -1576,7 +1576,7 @@ const fr: Translations = {
   "describe.status.burned":
     "Perd 1/16 de ses PV max à chaque fin de tour, et ses attaques physiques font deux fois moins de dégâts. Les Pokémon Feu sont immunisés.",
   "describe.status.paralyzed":
-    "Remplit sa jauge de CT deux fois moins vite, et a 12,5 % de chances à chaque tour de perdre son action. Les Pokémon Électrik sont immunisés.",
+    "Remplit sa jauge de CT un tiers moins vite (moitié plus vite dans une Distorsion), et a 12,5 % de chances à chaque tour de perdre son action. Les Pokémon Électrik sont immunisés.",
   "describe.status.poisoned":
     "Perd 1/8 de ses PV max à chaque fin de tour. Les Pokémon Poison et Acier sont immunisés.",
   "describe.status.badlyPoisoned":

@@ -1593,7 +1593,7 @@ const es: Translations = {
   "describe.status.burned":
     "Pierde 1/16 de sus PS máximos al final de cada turno, y sus ataques físicos hacen la mitad de daño. Los Pokémon de tipo Fuego son inmunes.",
   "describe.status.paralyzed":
-    "Llena su barra de CT la mitad de rápido, y tiene un 12,5 % de probabilidad cada turno de perder su acción. Los Pokémon de tipo Eléctrico son inmunes.",
+    "Llena su barra de CT un tercio más lento (un 50 % más rápido en Espacio Raro), y tiene un 12,5 % de probabilidad cada turno de perder su acción. Los Pokémon de tipo Eléctrico son inmunes.",
   "describe.status.poisoned":
     "Pierde 1/8 de sus PS máximos al final de cada turno. Los Pokémon de tipo Veneno y Acero son inmunes.",
   "describe.status.badlyPoisoned":
