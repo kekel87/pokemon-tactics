@@ -50,6 +50,16 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
     );
   });
 
+  it("un coup sur un Clone laisse au Clone sa propre ligne", () => {
+    const blow = { type: BattleEventType.DamageDealt, targetId: "pika", amount: 42 } as const;
+    expect(traceOf({ ...blow, effectiveness: 1 })).toBe(
+      "battleLog.damageDealt|amount=42,name=Pikachu",
+    );
+    expect(
+      formatBattleEvent({ ...blow, effectiveness: 1, absorbedBySubstitute: 42 }, traceContext()),
+    ).toEqual([]);
+  });
+
   it("passe le nom d'attaque résolu, pas son identifiant", () => {
     expect(
       traceOf({

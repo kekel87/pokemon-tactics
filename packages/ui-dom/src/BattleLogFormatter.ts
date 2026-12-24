@@ -296,10 +296,16 @@ export function formatBattleEvent(
       if (event.amount === 0) {
         return null;
       }
-      const damageMessage = translate("battleLog.damageDealt", { amount: event.amount, name });
-      const entries: BattleLogEntry[] = [
-        { message: damageMessage, color: BattleLogColors.damage, pokemonIds: [event.targetId] },
-      ];
+      const entries: BattleLogEntry[] = [];
+      // What a Clone takes has a line of its own.
+      if (event.absorbedBySubstitute === undefined) {
+        const message = translate("battleLog.damageDealt", { amount: event.amount, name });
+        entries.push({
+          message,
+          color: BattleLogColors.damage,
+          pokemonIds: [event.targetId],
+        });
+      }
 
       const effectivenessText = getEffectivenessText(event.effectiveness, translate);
       if (effectivenessText) {
