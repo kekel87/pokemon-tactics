@@ -4734,9 +4734,7 @@
     "Special0",
     "Special10"
   ],
-  "portraits": [
-    "Normal"
-  ],
+  "portraits": ["Normal"],
   "directions": [
     "South",
     "SouthEast",
