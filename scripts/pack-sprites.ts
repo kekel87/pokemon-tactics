@@ -28,6 +28,7 @@ import { gzipSync } from "node:zlib";
 import sharp from "sharp";
 import { HeldItemId } from "../packages/core/src/enums/held-item-id.js";
 import { TRAINER_SPRITE_ID_PREFIX } from "../packages/view-core/src/constants.js";
+import { generationFileKey } from "./pokedex-generations.js";
 import { convertSpriteKilnAtlas, type SpriteKilnAtlas } from "./trainer-atlas.js";
 
 interface SpriteConfig {
@@ -96,8 +97,6 @@ const TRAINER_FOOT_SINK_PX = 4;
 const TRAINER_SHADOW_SIZE = 1;
 /** The always-loaded file: the Clonage doll and the trainers. */
 const BASE_FILE = "base";
-/** Last Pokédex number of each generation, in order (generation n ends at index n - 1). */
-const GENERATION_LAST_NUMBERS = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
 /** Lossless WebP: decodes to the same pixels as the PNG; effort 6 gains 0.1 % for 28× the time. */
 const WEBP_OPTIONS: sharp.WebpOptions = { lossless: true, quality: 100, effort: 4 };
 /** Atlases encoded at once: sharp queues them on its own thread pool. */
@@ -105,14 +104,7 @@ const ENCODE_BATCH = 8;
 
 /** Sprite file of a Pokédex number: `base` for the doll (number 0), else its generation. */
 function fileForNumber(pokedexNumber: number): string {
-  if (pokedexNumber <= 0) {
-    return BASE_FILE;
-  }
-  const index = GENERATION_LAST_NUMBERS.findIndex((last) => pokedexNumber <= last);
-  if (index < 0) {
-    throw new Error(`Pokédex number ${pokedexNumber} is past the last known generation`);
-  }
-  return `gen-${index + 1}`;
+  return pokedexNumber <= 0 ? BASE_FILE : generationFileKey(pokedexNumber);
 }
 
 /** Keeps what the runtime reads: each frame's rectangle and the meta (size, animations). */

@@ -2,11 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const MOVE_URL = "assets/audio/ui/move.mp3";
 const MANIFEST_URL = "assets/audio/sounds-manifest.json";
-const BIN_URL = "assets/audio/sounds.bin";
+const BASE_URL = "assets/audio/sounds-base.bin?v=aaaa1111";
+const GEN_1_URL = "assets/audio/sounds-gen-1.bin?v=bbbb2222";
+const GEN_4_URL = "assets/audio/sounds-gen-4.bin?v=cccc3333";
 const BUNDLE_SOUND = "hit:normal";
 const BUNDLE_BYTES = 64;
 const HIT_OFFSET = 16;
 const HIT_LENGTH = 24;
+const CRY_LENGTH = 12;
+
+const MANIFEST = {
+  files: { base: "aaaa1111", "gen-1": "bbbb2222", "gen-4": "cccc3333" },
+  sounds: {
+    [BUNDLE_SOUND]: [HIT_OFFSET, HIT_LENGTH, 300, "base"],
+    "cry:pikachu": [0, CRY_LENGTH, 700, "gen-1"],
+    "cry:garchomp": [8, CRY_LENGTH, 900, "gen-4"],
+  },
+  moves: {},
+  effects: {},
+};
 
 const FAILURES = ["missing", "offline", "undecodable"] as const;
 
@@ -14,6 +28,7 @@ describe("sound bank", () => {
   let bank: typeof import("./sound-bank");
   let fetched: string[];
   let failure: (typeof FAILURES)[number] | null;
+  let missingUrls: string[];
   let decodedLengths: number[];
 
   const context = {
@@ -29,21 +44,19 @@ describe("sound bank", () => {
   beforeEach(async () => {
     fetched = [];
     failure = null;
+    missingUrls = [];
     decodedLengths = [];
     vi.stubGlobal("fetch", async (url: string) => {
       fetched.push(url);
       if (failure === "offline") {
         throw new Error("offline");
       }
+      const isMissing = failure === "missing" || missingUrls.includes(url);
       return {
-        ok: failure !== "missing",
-        status: failure === "missing" ? 404 : 200,
-        arrayBuffer: async () => new ArrayBuffer(url === BIN_URL ? BUNDLE_BYTES : 8),
-        json: async () => ({
-          sounds: { [BUNDLE_SOUND]: [HIT_OFFSET, HIT_LENGTH, 300] },
-          moves: {},
-          effects: {},
-        }),
+        ok: !isMissing,
+        status: isMissing ? 404 : 200,
+        arrayBuffer: async () => new ArrayBuffer(url.includes(".bin") ? BUNDLE_BYTES : 8),
+        json: async () => MANIFEST,
       };
     });
     vi.resetModules();
@@ -101,7 +114,7 @@ describe("sound bank", () => {
       const sound = await bank.decodeSound(context, BUNDLE_SOUND);
 
       expect(sound).not.toBeNull();
-      expect([...fetched].sort()).toEqual([BIN_URL, MANIFEST_URL].sort());
+      expect([...fetched].sort()).toEqual([BASE_URL, MANIFEST_URL].sort());
       expect(decodedLengths).toEqual([HIT_LENGTH]);
     });
 
@@ -115,6 +128,42 @@ describe("sound bank", () => {
 
       await expect(bank.soundBundleReady()).resolves.toBeUndefined();
       expect(await bank.decodeSound(context, BUNDLE_SOUND)).toBeNull();
+    });
+
+    it("fetches the base file and only the generations of the cries asked for, once each", async () => {
+      await bank.soundBundleReady(["cry:pikachu", "cry:missingno"]);
+      await bank.soundBundleReady(["cry:pikachu"]);
+
+      expect([...fetched].sort()).toEqual([BASE_URL, GEN_1_URL, MANIFEST_URL].sort());
+    });
+
+    it("brings in the file of a cry nothing preloaded, without the base file", async () => {
+      expect(await bank.decodeSound(context, "cry:garchomp")).not.toBeNull();
+
+      expect(fetched).toEqual([MANIFEST_URL, GEN_4_URL]);
+      expect(decodedLengths).toEqual([CRY_LENGTH]);
+    });
+
+    it("tells the sounds whose file is in from the others", async () => {
+      expect(bank.isSoundLoaded("cry:pikachu")).toBe(false);
+
+      await bank.soundBundleReady(["cry:pikachu"]);
+
+      expect(bank.isSoundLoaded("cry:pikachu")).toBe(true);
+      expect(bank.isSoundLoaded(BUNDLE_SOUND)).toBe(true);
+      expect(bank.isSoundLoaded("cry:garchomp")).toBe(false);
+      expect(bank.isSoundLoaded("cry:missingno")).toBe(false);
+    });
+
+    it("silences only the sounds of a file that fails to load", async () => {
+      missingUrls = [GEN_1_URL];
+
+      await expect(bank.soundBundleReady(["cry:pikachu"])).resolves.toBeUndefined();
+
+      expect(await bank.decodeSound(context, "cry:pikachu")).toBeNull();
+      expect(await bank.soundDurationMs("cry:pikachu")).toBe(0);
+      expect(bank.isSoundLoaded("cry:pikachu")).toBe(false);
+      expect(await bank.soundDurationMs(BUNDLE_SOUND)).toBe(300);
     });
   });
 });
