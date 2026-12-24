@@ -13,3 +13,5 @@ interface ImportMeta {
 }
 
 declare const __APP_VERSION__: string;
+/** Content hash of `sprites-base.bin`, read from the sprite manifest at build time. */
+declare const __SPRITE_BASE_HASH__: string;

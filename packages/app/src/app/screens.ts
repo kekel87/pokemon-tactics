@@ -2,6 +2,7 @@ import type { TeamSelection } from "@pokemon-tactic/core";
 import type { NetworkErrorCode, NetworkSeeds, RoomRole } from "@pokemon-tactic/network";
 import type { TelemetryTeam } from "../analytics/telemetry";
 import type { BattleResumeSave } from "./battle-persistence";
+import type { LoadFailure } from "./load-failure";
 import type { ReplayFailure, SharedReplay } from "./replay-code";
 
 /**
@@ -122,8 +123,8 @@ export interface CombatSetup {
 
 /** Params passed to each screen's mount(). Extended as plan 120 steps land. */
 export interface ScreenParamsById {
-  /** Une cause, quand on revient d'un replay qui n'a pas pu être lu (plan 246). */
-  "main-menu": undefined;
+  /** Une cause, quand on revient d'un combat dont les fichiers n'ont pas pu se charger. */
+  "main-menu": { readonly loadFailure: LoadFailure } | undefined;
   /** L'écran Aventure (plan 251), atteint seulement derrière le verrou `adventure-unlock.ts`. */
   adventure: undefined;
   /** La carte du monde (plan 253), ouverte par « Nouvelle aventure » ; pas de sauvegarde avant le lot 3. */

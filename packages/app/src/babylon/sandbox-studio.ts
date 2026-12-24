@@ -279,11 +279,12 @@ export function mountSandboxStudio(
     overlay.setProgress(0.2);
     // The teams' generations download behind the veil: the billboards read their atlases at spawn.
     const fighters = config.teams.flatMap((team) => team.members.map((member) => member.pokemon));
+    const spritesReady = preloadCombatSprites(fighters);
     const [loaded] = await Promise.all([
       loadTiledMap(mapUrl),
       activeCombat.ready,
-      preloadCombatSprites(fighters),
-      battleAudioReady(undefined, fighters),
+      spritesReady,
+      battleAudioReady(undefined, fighters, spritesReady),
     ]);
     if (localAbort.signal.aborted) {
       overlay.cancel();
