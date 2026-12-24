@@ -323,9 +323,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Adquiere la habilidad de un aliado a 2 casillas o menos cuando se debilita.",
   },
   dazzling: {
-    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
+    en: "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
   },
   // Plan 263: lot D grid readings.
   "long-reach": {
@@ -339,9 +339,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Los movimientos curativos del portador cuestan la mitad de tiempo de carga.",
   },
   "queenly-majesty": {
-    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
+    en: "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
   },
   // Plan 264: grid readings of Gen 8 abilities, and the ones with no effect yet.
   "cotton-down": {
@@ -456,9 +456,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Crea un Campo Eléctrico al inicio del combate. En este campo, el Ataque Especial del portador aumenta un tercio.",
   },
   "armor-tail": {
-    en: "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-    fr: "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-    es: "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
+    en: "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+    fr: "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+    es: "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos.",
   },
   "mycelium-might": {
     en: "Status moves cost 25% more CT, but ignore the target's Ability.",

@@ -242,14 +242,14 @@
       "es": "Cola Armadura"
     },
     "shortDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
@@ -1230,14 +1230,14 @@
       "es": "Cuerpo Vívido"
     },
     "shortDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
@@ -5000,14 +5000,14 @@
       "es": "Regia Presencia"
     },
     "shortDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "longDescription": {
-      "en": "Enemy dashes have no effect on the holder or its allies within 2 tiles.",
-      "fr": "Les ruées adverses n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
-      "es": "Las embestidas rivales no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
+      "en": "Enemy priority moves (Quick Attack, Fake Out, Sucker Punch…) have no effect on the holder or its allies within 2 tiles.",
+      "fr": "Les capacités prioritaires adverses (Vive-Attaque, Bluff, Coup Bas…) n'ont aucun effet sur le porteur ni sur ses alliés à 2 cases ou moins.",
+      "es": "Los movimientos con prioridad rivales (Ataque Rápido, Sorpresa, Golpe Bajo…) no tienen efecto sobre el portador ni sobre sus aliados a 2 casillas o menos."
     },
     "flags": {
       "breakable": true,
