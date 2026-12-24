@@ -245,6 +245,12 @@ const FR = {
   "adventure.importError": "Ce fichier n'est pas une sauvegarde d'Aventure lisible.",
   "adventure.newSure": "Effacer la partie en cours ? Confirmer",
   "adventure.export": "Exporter la sauvegarde",
+  "adventure.unreadable":
+    "Une partie n'a pas pu être ouverte. Une copie est gardée sur cet appareil.",
+  "adventure.unreadableSeveral":
+    "{count} parties n'ont pas pu être ouvertes. Une copie de chacune est gardée sur cet appareil.",
+  "adventure.exportUnreadable": "Exporter la partie illisible",
+  "adventure.exportUnreadableNumbered": "Exporter la partie illisible n° {number}",
   "adventure.saveSummary": "{name} · {badges} badge(s) · {team} Pokémon",
   "item.poke-ball": "Poké Ball",
   "item.great-ball": "Super Ball",
@@ -504,6 +510,11 @@ const EN: Partial<Record<StoryKey, string>> = {
   "adventure.importError": "This file is not a readable Adventure save.",
   "adventure.newSure": "Erase the current game? Confirm",
   "adventure.export": "Export the save",
+  "adventure.unreadable": "A game could not be opened. A copy is kept on this device.",
+  "adventure.unreadableSeveral":
+    "{count} games could not be opened. A copy of each is kept on this device.",
+  "adventure.exportUnreadable": "Export the unreadable game",
+  "adventure.exportUnreadableNumbered": "Export unreadable game no. {number}",
   "adventure.saveSummary": "{name} · {badges} badge(s) · {team} Pokémon",
   "item.poke-ball": "Poké Ball",
   "item.great-ball": "Great Ball",
@@ -584,6 +595,12 @@ const ES: Partial<Record<StoryKey, string>> = {
   "panel.caught": "Capturado",
   "menu.pokedex": "Pokédex",
   "adventure.continue": "Continuar",
+  "adventure.unreadable":
+    "No se ha podido abrir una partida. Se guarda una copia en este dispositivo.",
+  "adventure.unreadableSeveral":
+    "No se han podido abrir {count} partidas. Se guarda una copia de cada una en este dispositivo.",
+  "adventure.exportUnreadable": "Exportar la partida ilegible",
+  "adventure.exportUnreadableNumbered": "Exportar la partida ilegible n.º {number}",
   "item.poke-ball": "Poké Ball",
   "item.great-ball": "Super Ball",
   "item.potion": "Poción",
