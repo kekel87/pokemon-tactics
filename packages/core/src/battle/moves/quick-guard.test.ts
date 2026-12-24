@@ -5,7 +5,13 @@ import { DefensiveKind } from "../../enums/defensive-kind";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
 import { StatusType } from "../../enums/status-type";
-import { buildMoveTestEngine, MockPokemon, playMove, ZERO_STAT_STAGES } from "../../testing";
+import {
+  buildMoveTestEngine,
+  MockPokemon,
+  playMove,
+  setupMove,
+  ZERO_STAT_STAGES,
+} from "../../testing";
 
 describe("quick-guard", () => {
   it("blocks one attack from any direction", () => {
@@ -205,6 +211,24 @@ describe("Prévention (quick-guard) stops the whole blow", () => {
     expect(foe.currentHp).toBeLessThan(400);
     expect(foe.statusEffects).toHaveLength(1);
   });
+
+  it.each(["double-kick", "triple-axel", "triple-kick", "population-bomb"])(
+    "only stops the first blow of %s, and the forecast knows it",
+    (moveId) => {
+      const { engine } = setupMove(moveId, { foe: guarded });
+
+      expect(engine.isMoveWastedOn("caster", moveId, "foe", true)).toBe(false);
+      expect(playMove(moveId, { foe: guarded }).foe.currentHp).toBeLessThan(400);
+      expect(
+        setupMove("tackle", { foe: guarded }).engine.isMoveWastedOn(
+          "caster",
+          "tackle",
+          "foe",
+          true,
+        ),
+      ).toBe(true);
+    },
+  );
 
   it("a status move was never its business", () => {
     const { foe } = playMove("thunder-wave", { foe: guarded });

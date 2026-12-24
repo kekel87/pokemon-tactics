@@ -237,7 +237,7 @@ import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
 import { withStrongerCategory } from "./stronger-category";
 import { shouldSubstituteBlock } from "./substitute-system";
 import { summonWeathersBySpeed, type WeatherSummon } from "./summon-weather";
-import { surelyHitsTwice } from "./surely-hits-twice";
+import { strikesRepeatedly } from "./surely-hits-twice";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
 import {
   getImmuneTerrains,
@@ -2013,7 +2013,7 @@ export class BattleEngine {
       checkWideGuardCover(attacker, target, move, impact, allies, this.grid) ??
       checkDefense(attacker, target, move, 0, impact);
     // Prévention s'use au premier coup : les suivants passent.
-    const isWornOut = surelyHitsTwice(move) && !this.isLoneBeatUp(attacker, move);
+    const isWornOut = strikesRepeatedly(move) && !this.isLoneBeatUp(attacker, move);
     return defense.blocked && !(defense.consumeDefense && isWornOut);
   }
 
