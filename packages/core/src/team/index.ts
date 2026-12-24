@@ -22,7 +22,7 @@ export { TeamSetValidationErrorKind } from "./team-set-validation-error-kind";
 export type { TeamSetValidationResult } from "./team-set-validation-result";
 export type { TeamSlot } from "./team-slot";
 export type { ValidateTeamSetOptions } from "./team-validator";
-export { validateSlot, validateTeamSet } from "./team-validator";
+export { duplicateSpeciesSlots, validateSlot, validateTeamSet } from "./team-validator";
 export {
   GenderConstraint,
   isGenderAllowed,

@@ -293,6 +293,8 @@ const fr: Translations = {
   "teamSelect.format.option": "{players}J × {pokemon}",
   "teamSelect.players.choose": "— choisir —",
   "teamSelect.players.edit": "Modifier l'équipe",
+  "teamSelect.remoteDuplicateSpecies":
+    "Son équipe a deux fois la même espèce : la partie ne peut pas se lancer tant que ce joueur ne l'a pas corrigée.",
   "teamSelect.controller.human": "Humain",
   "teamSelect.controller.aiEasy": "Facile",
   "teamSelect.controller.aiHard": "Difficile",

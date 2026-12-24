@@ -1,4 +1,9 @@
 import type { TeamSet } from "@pokemon-tactic/core";
+import {
+  createDuplicateNoticeElement,
+  duplicateSpeciesNotice,
+  pokemonIdsOf,
+} from "../../team/species-clause";
 import { createPlaceholderPortraitsElement, createTeamPortraitsElement } from "./TeamPortraits";
 
 export interface TeamListItemBadge {
@@ -64,6 +69,13 @@ export function createTeamListItemElement(
     badgeContainer.appendChild(createBadge(badge));
   }
   button.appendChild(badgeContainer);
+
+  // Dans le bouton, donc lue avec lui au clavier et à la manette. L'équipe reste choisissable : c'est
+  // en la choisissant qu'on peut la corriger sans quitter l'écran.
+  const notice = duplicateSpeciesNotice(pokemonIdsOf(props.team));
+  if (notice !== null) {
+    button.appendChild(createDuplicateNoticeElement("span", notice));
+  }
 
   item.appendChild(button);
   return item;

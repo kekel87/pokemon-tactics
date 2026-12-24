@@ -48,6 +48,11 @@ import {
   releaseOnlineRoom,
 } from "../../../network/online-room";
 import { getSettings, updateSettings } from "../../../settings";
+import {
+  duplicateSpecies,
+  duplicateSpeciesNotice,
+  pokemonIdsOf,
+} from "../../../team/species-clause";
 import { generateRandomTeamSlots } from "../../../team/team-generator";
 import { createSavedEmptyTeam } from "../../../team/team-helpers";
 import { type KnownTeams, warmBattleFiles } from "../../../team/warm-battle-files";
@@ -62,6 +67,7 @@ import {
 } from "../../team-select/FormatPicker";
 import { createGamePanelElement } from "../../team-select/GamePanel";
 import { openGoOnlineConfirmModal } from "../../team-select/GoOnlineConfirmModal";
+import { teamNoticeId } from "../../team-select/PlayerCell";
 import {
   createPlayersColumnElement,
   type PlayerColumnEntry,
@@ -230,11 +236,41 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
    *
    * 🔴 Une équipe sauvegardée VIDE ne compte pas (recette du plan 228) : l'éditeur ouvert depuis cet
    * écran permet de tout retirer, et « Lancer » partait alors en combat avec un camp sans Pokémon.
+   * Une équipe avec deux fois la même espèce non plus : elle s'ouvre et se corrige, sans partir.
    */
   const isLaunchable = (): boolean =>
-    slots.every((slot) =>
-      slot.assignedTeam === null ? slot.ephemeral : slot.assignedTeam.slots.length > 0,
+    slots.every(
+      (slot, index) =>
+        (slot.assignedTeam === null ? slot.ephemeral : slot.assignedTeam.slots.length > 0) &&
+        teamNoticeOf(index) === undefined,
     );
+
+  /**
+   * Pourquoi l'équipe d'un camp ne peut pas partir, ou `undefined`. Pour une place tenue par un joueur
+   * distant, seul l'hôte juge, sur l'équipe annoncée au salon, et sans en nommer les Pokémon.
+   */
+  const teamNoticeOf = (slotIndex: number): string | undefined => {
+    if (canEditSlot(slotIndex)) {
+      return (
+        duplicateSpeciesNotice(pokemonIdsOf(slots[slotIndex]?.assignedTeam ?? null)) ?? undefined
+      );
+    }
+    const announced = isHost() ? room?.selectionOf(slotIndex + 1)?.slots : undefined;
+    return announced !== undefined &&
+      duplicateSpecies(pokemonIdsOf({ slots: announced })).length > 0
+      ? t("teamSelect.remoteDuplicateSpecies")
+      : undefined;
+  };
+
+  /** Ce qui grise le bouton de décision, lu avec lui. */
+  const describeByNotices = (button: HTMLButtonElement): void => {
+    const ids = slots.flatMap((_, index) =>
+      teamNoticeOf(index) === undefined ? [] : [teamNoticeId(index)],
+    );
+    if (ids.length > 0) {
+      button.setAttribute("aria-describedby", ids.join(" "));
+    }
+  };
 
   const onLaunch = (): void => {
     if (!isLaunchable()) {
@@ -280,7 +316,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
    * faute de serveur pour le faire.
    */
   const onNetworkLaunch = (): void => {
-    if (room === null || !isHost() || !isEveryoneReady()) {
+    if (room === null || !isHost() || !isEveryoneReady() || !isLaunchable()) {
       return;
     }
     updateSettings({ lastMapId: mapChoiceId, lastMusicId: musicChoiceId });
@@ -325,7 +361,9 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   /** Chacun confirme sa propre sélection, l'hôte compris. Une place IA est prête d'office. */
   const onToggleReady = (): void => {
-    room?.setReady(!isSelfReady());
+    if (isSelfReady() || isLaunchable()) {
+      room?.setReady(!isSelfReady());
+    }
   };
 
   /**
@@ -1187,6 +1225,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
          * côte à côte.
          */
         teamVisible: !isOnline() || isMine || !isHeldByHuman(seatState),
+        teamNotice: teamNoticeOf(slotIndex),
       },
       callbacks: {
         onChooseTeam: () => chooseTeam(slotIndex),
@@ -1315,6 +1354,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     button.textContent = isSelfReady() ? t("room.notReady") : t("room.ready");
     // « Pas prêt » reste toujours cliquable : on ne doit jamais rester coincé en « Prêt ».
     button.disabled = !isSelfReady() && !isLaunchable();
+    describeByNotices(button);
     button.addEventListener("click", onToggleReady);
     return button;
   };
@@ -1338,6 +1378,7 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
     // En ligne, l'hôte attend en plus que tout le monde soit prêt. Il peut toujours **forcer** en
     // repassant en IA les lignes qui traînent, ce qui les rend prêtes d'office.
     button.disabled = !isLaunchable() || (isOnline() && !isEveryoneReady());
+    describeByNotices(button);
     button.addEventListener("click", isOnline() ? onNetworkLaunch : onLaunch);
     return button;
   };
