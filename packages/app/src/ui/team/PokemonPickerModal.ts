@@ -3,7 +3,7 @@ import { Modal } from "@pokemon-tactic/ui-dom";
 import { getLanguage, t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { getTypeIconUrl } from "../../team/asset-paths";
-import { normalizeSearchText } from "../../team/search-index";
+import { matchesSearch } from "../../team/search-index";
 import {
   getPlayablePokemon,
   getPortraitUrl,
@@ -182,7 +182,6 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
     renderFilters();
     grid.innerHTML = "";
     const genRange = activeGen === null ? null : GEN_FILTERS.find((g) => g.id === activeGen);
-    const normalizedQuery = normalizeSearchText(query);
     const pool = getPlayablePokemon().filter((p) => {
       if (activeTypes.size > 0) {
         const matches = p.types.some((tp) => activeTypes.has(tp));
@@ -195,7 +194,7 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
           return false;
         }
       }
-      if (normalizedQuery !== "" && !p.searchText.includes(normalizedQuery)) {
+      if (!matchesSearch(p.searchText, query)) {
         return false;
       }
       return true;
