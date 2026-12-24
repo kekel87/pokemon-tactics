@@ -92,7 +92,9 @@ describe("damage forecast", () => {
               // Armurouillée and the like, between two hits of the same move.
               (hits.length > 1 &&
                 event.type === BattleEventType.StatChanged &&
-                event.targetId === id),
+                event.targetId === id) ||
+              // Momie takes the talent of the attacker after the first hit.
+              (hits.length > 1 && event.type === BattleEventType.AbilityChanged),
           );
           if (total === 0 || hasChangedMidway) {
             continue;

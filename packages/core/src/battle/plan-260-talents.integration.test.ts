@@ -7,9 +7,18 @@ import { PlayerId } from "../enums/player-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
-import { buildMoveTestEngine, damageTo, endTurnUntilActor, MockPokemon } from "../testing";
-import type { BattleEvent } from "../types/battle-event";
+import {
+  buildMoveTestEngine,
+  damageTo,
+  endTurnUntilActor,
+  MockPokemon,
+  playMove,
+  setupMove,
+} from "../testing";
+import { AbilityChangeReason, type BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { BattleEngine } from "./BattleEngine";
+import { applyAbilityChange } from "./handlers/ability-manip/apply-ability-change";
 
 function build(
   playerOverrides: Partial<PokemonInstance>,
@@ -231,6 +240,29 @@ describe("Début Calme (slow-start)", () => {
     expect(woke).toBe(true);
     expect(holder.abilityTurnCounter).toBe(5);
     expect(engine.getEffectiveSpeed(holder.id)).toBe(ownSpeed);
+  });
+
+  it("starts its five turns over when the talent is given back", () => {
+    const holder = MockPokemon.fresh(MockPokemon.base, {
+      abilityId: "slow-start",
+      abilityTurnCounter: 5,
+    });
+    applyAbilityChange(holder, undefined, AbilityChangeReason.GastroAcid);
+    applyAbilityChange(holder, "slow-start", AbilityChangeReason.RolePlay);
+
+    expect(holder.abilityTurnCounter ?? 0).toBe(0);
+  });
+
+  it("starts them over when Gaz Inhibiteur lifts, not before", () => {
+    const slow = { abilityId: "slow-start", abilityTurnCounter: 5 };
+    const foe = { abilityId: "neutralizing-gas", currentHp: 1 };
+    const speedOf = (engine: BattleEngine) => engine.getEffectiveSpeed("caster");
+    const ownSpeed = speedOf(setupMove("tackle", { caster: slow }).engine);
+
+    expect(speedOf(setupMove("tackle", { caster: slow, foe }).engine)).toBe(ownSpeed);
+    expect(speedOf(playMove("tackle", { caster: slow, foe }).engine)).toBe(
+      Math.floor(ownSpeed / 2),
+    );
   });
 });
 
