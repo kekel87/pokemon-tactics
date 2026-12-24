@@ -52,6 +52,7 @@ import type { BattleReplay } from "../types/battle-replay";
 import type { BattleState } from "../types/battle-state";
 import type { CtTimelineEntry } from "../types/ct-timeline-entry";
 import type { DamageEstimate } from "../types/damage-estimate";
+import type { Effect } from "../types/effect";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
 import type { HeldItemDefinition } from "../types/held-item-definition";
 import type { HpLoss } from "../types/hp-loss";
@@ -110,7 +111,6 @@ import {
   computeMoveCost,
   speedTempoMultiplier,
 } from "./ct-costs";
-import { abilityCtMultiplier } from "./ct-multiplier";
 import {
   type SpeedContext,
   speedTempoStages,
@@ -4656,11 +4656,11 @@ export class BattleEngine {
       effectiveMove.selfKo === true ||
       effectiveMove.selfKoOnConnect === true;
 
-    let dampFizzled = false;
+    let isStifled = false;
     if (effectiveMove.isExplosion === true || effectiveMove.stoppedByDamp === true) {
       const dampHolder = findDampInTargets(pokemon, targets, effectiveMove);
       if (dampHolder) {
-        dampFizzled = true;
+        isStifled = true;
         const failEvent: BattleEvent = {
           type: BattleEventType.MoveFailed,
           attackerId: pokemon.id,
@@ -4677,6 +4677,15 @@ export class BattleEngine {
         this.emit(dampEvent);
         events.push(dampEvent);
         targets.length = 0;
+      }
+    }
+
+    const auraGuarded = conditionsMet ? this.perishAuraScreenOf(pokemon, effectiveMove) : null;
+    if (auraGuarded !== null) {
+      isStifled = true;
+      for (const event of [...moveFailed(pokemon.id, effectiveMove), ...auraGuarded]) {
+        this.emit(event);
+        events.push(event);
       }
     }
 
@@ -4743,7 +4752,7 @@ export class BattleEngine {
 
     const effectEvents =
       // A dash can knock out its own user (wall, fall, hazard) before it reaches anyone.
-      dampFizzled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
+      isStifled || !conditionsMet || snatcher !== undefined || pokemon.currentHp <= 0
         ? []
         : processEffects({
             attacker: pokemon,
@@ -4908,7 +4917,7 @@ export class BattleEngine {
     // Sacrifice / Self-KO family (plan 147): `sacrificesItsUser` says when.
     // Emit the self-damage (recoil) first so the renderer animates the HP bar down before the KO.
     if (
-      sacrificesItsUser(effectiveMove, pokemon.id, effectEvents, dampFizzled) &&
+      sacrificesItsUser(effectiveMove, pokemon.id, effectEvents, isStifled) &&
       pokemon.currentHp > 0
     ) {
       const selfDamage = pokemon.currentHp;
@@ -7009,7 +7018,13 @@ export class BattleEngine {
     if (pokemon === undefined) {
       return base;
     }
-    const multiplier = abilityCtMultiplier(this.abilityRegistry ?? undefined, pokemon, move);
+    const ability = this.abilityRegistry?.getForPokemon(pokemon);
+    // Frein (stall): no priority bracket on the grid, so every move costs more CT.
+    const allMoves = ability?.moveCtMultiplier ?? 1;
+    const statusOnly =
+      move.category === Category.Status ? (ability?.statusMoveCtMultiplier ?? 1) : 1;
+    const conditional = ability?.moveCtMultiplierFor?.(pokemon, move) ?? 1;
+    const multiplier = allMoves * statusOnly * conditional;
     return multiplier === 1 ? base : Math.floor(base * multiplier);
   }
 
@@ -7295,6 +7310,78 @@ export class BattleEngine {
     );
   }
 
+  /** Corps Coloré and its likes keep this priority move away from `target`: what is announced, or `null`. */
+  private priorityScreenOf(
+    caster: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+    readsTargetAbility: boolean,
+    readsHiddenGuards: boolean,
+  ): BattleEvent[] | null {
+    const guard = priorityGuardOf(
+      this.state,
+      this.abilityRegistry ?? undefined,
+      caster,
+      target,
+      move,
+    );
+    if (
+      guard === undefined ||
+      !(
+        readsHiddenGuards ||
+        (readsTargetAbility && guard.id === target.id) ||
+        guard.revealedAbility
+      )
+    ) {
+      return null;
+    }
+    const abilityId = effectiveAbilityId(guard);
+    return abilityId === undefined ? [] : [abilityActivatedOn(guard, caster, abilityId)];
+  }
+
+  /**
+   * Requiem aims at its own user, so no target screens it: made a priority move by Farceur, it fails
+   * whole when its aura would reach a foe under such a guard.
+   */
+  private perishAuraScreenOf(
+    caster: PokemonInstance,
+    move: MoveDefinition,
+    readsAbilityOf: (mon: PokemonInstance) => boolean = () => true,
+    readsHiddenGuards = true,
+  ): BattleEvent[] | null {
+    const aura = move.effects.find(
+      (effect): effect is Extract<Effect, { kind: typeof EffectKind.PostPerishSong }> =>
+        effect.kind === EffectKind.PostPerishSong,
+    );
+    if (aura === undefined) {
+      return null;
+    }
+    for (const mon of this.state.pokemon.values()) {
+      if (mon.currentHp > 0 && manhattanDistance(mon.position, caster.position) <= aura.radius) {
+        const screen = this.priorityScreenOf(
+          caster,
+          mon,
+          move,
+          readsAbilityOf(mon),
+          readsHiddenGuards,
+        );
+        if (screen !== null) {
+          return screen;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Requiem would fail on a guard the AI can know of. Read-only. */
+  isPerishAuraScreened(
+    caster: PokemonInstance,
+    move: MoveDefinition,
+    knowsAbilityOf: (mon: PokemonInstance) => boolean,
+  ): boolean {
+    return this.perishAuraScreenOf(caster, move, knowsAbilityOf, false) !== null;
+  }
+
   /**
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
    * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
@@ -7315,16 +7402,15 @@ export class BattleEngine {
       ? resolveDefensiveAbility(registry, target, caster, move)
       : undefined;
     const isEnemy = target.playerId !== caster.playerId;
-    const guard = priorityGuardOf(this.state, registry, caster, target, move);
-    if (
-      guard !== undefined &&
-      (readsHiddenGuards || (readsTargetAbility && guard.id === target.id) || guard.revealedAbility)
-    ) {
-      const abilityId = effectiveAbilityId(guard);
-      return {
-        events: abilityId === undefined ? [] : [abilityActivatedOn(guard, caster, abilityId)],
-        bounces: false,
-      };
+    const guarded = this.priorityScreenOf(
+      caster,
+      target,
+      move,
+      readsTargetAbility,
+      readsHiddenGuards,
+    );
+    if (guarded !== null) {
+      return { events: guarded, bounces: false };
     }
 
     if (move.category === Category.Status) {
