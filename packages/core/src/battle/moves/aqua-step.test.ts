@@ -65,17 +65,17 @@ describe("aqua-step", () => {
   });
 
   it.each(["queenly-majesty", "dazzling", "armor-tail"])(
-    "repeated by Danseuse, it stops at %s like the first one",
+    "is no priority move: %s lets it through, first or repeated by Danseuse",
     (abilityId) => {
       const { result, state } = cast("aqua-step", {
         caster: { abilityId, currentHp: 300, maxHp: 300 },
         foe: { abilityId: "dancer" },
       });
 
-      expect(result.events).toContainEqual(
+      expect(result.events).not.toContainEqual(
         expect.objectContaining({ type: BattleEventType.AbilityActivated, abilityId }),
       );
-      expect(state.pokemon.get("caster")?.currentHp).toBe(300);
+      expect(state.pokemon.get("caster")?.currentHp).toBeLessThan(300);
     },
   );
 });

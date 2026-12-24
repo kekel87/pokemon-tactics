@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
@@ -8,6 +9,7 @@ import { damageTo, endActiveTurn, FOE_TILE, MockPokemon, playMove, setupMove } f
 import { buildItemTestEngine } from "../testing/build-item-test-engine";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { postFieldTerrain } from "./field-terrain-system";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.5);
@@ -26,16 +28,27 @@ function announces(events: readonly BattleEvent[], abilityId: string): boolean {
 describe.each(["dazzling", "queenly-majesty", "armor-tail"])(
   "Corps Coloré, Prestance Royale, Armure Caudale: %s",
   (abilityId) => {
-    it("stops a foe's dash and says so", () => {
-      const { events, foe } = playMove("quick-attack", { foe: { abilityId } });
+    it.each(["quick-attack", "fake-out", "vacuum-wave"])(
+      "stops a foe's priority move, dash or not, and says so: %s",
+      (moveId) => {
+        const { events, caster, foe } = playMove(moveId, { foe: { abilityId } });
 
-      expect(foe.currentHp).toBe(400);
+        expect(foe.currentHp).toBe(400);
+        expect(caster.currentHp).toBe(400);
+        expect(announces(events, abilityId)).toBe(true);
+        expect(foe.revealedAbility).toBe(true);
+      },
+    );
+
+    it("stops a priority status move too", () => {
+      const { events, foe } = playMove("baby-doll-eyes", { foe: { abilityId } });
+
+      expect(foe.statStages.attack).toBe(0);
       expect(announces(events, abilityId)).toBe(true);
-      expect(foe.revealedAbility).toBe(true);
     });
 
-    it("lets an ordinary attack through", () => {
-      expect(playMove("tackle", { foe: { abilityId } }).foe.currentHp).toBeLessThan(400);
+    it.each(["tackle", "flame-wheel"])("lets %s through, a dash or not", (moveId) => {
+      expect(playMove(moveId, { foe: { abilityId } }).foe.currentHp).toBeLessThan(400);
     });
 
     it("gives way to Brise Moule", () => {
@@ -48,7 +61,50 @@ describe.each(["dazzling", "queenly-majesty", "armor-tail"])(
   },
 );
 
-describe("a dash guard over its teammates", () => {
+describe("the priority a talent or a terrain gives", () => {
+  const foe = { abilityId: "queenly-majesty" };
+  const isStopped = (moveId: string, caster: Partial<PokemonInstance> = {}) =>
+    announces(playMove(moveId, { caster, foe }).events, "queenly-majesty");
+
+  it("counts for Farceur, Ailes Bourrasque and Prioguérison", () => {
+    for (const [moveId, abilityId] of [
+      ["growl", "prankster"],
+      ["wing-attack", "gale-wings"],
+      ["giga-drain", "triage"],
+    ] as const) {
+      expect(isStopped(moveId)).toBe(false);
+      expect(isStopped(moveId, { abilityId })).toBe(true);
+    }
+    expect(isStopped("tackle", { abilityId: "prankster" })).toBe(false);
+    expect(isStopped("wing-attack", { abilityId: "gale-wings", currentHp: 399 })).toBe(false);
+  });
+
+  it("counts for Gliss'Herbe on Champ Herbu only", () => {
+    const glide = (onGrass: boolean) => {
+      const { engine, state } = setupMove("grassy-glide", { foe });
+      const caster = state.pokemon.get("caster");
+      if (caster && onGrass) {
+        postFieldTerrain(state, caster, FieldTerrain.Grassy);
+      }
+      const result = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "grassy-glide",
+        targetPosition: FOE_TILE,
+      });
+      return announces(result.events, "queenly-majesty");
+    };
+    expect(glide(false)).toBe(false);
+    expect(glide(true)).toBe(true);
+  });
+
+  it("leaves alone what aims at no foe in the games", () => {
+    expect(isStopped("follow-me")).toBe(false);
+    expect(isStopped("haze", { abilityId: "prankster" })).toBe(false);
+  });
+});
+
+describe("a priority guard over its teammates", () => {
   function dashAtTeammateOf(guard: Partial<PokemonInstance>) {
     const mon = (id: string, playerId: PlayerId, overrides: Partial<PokemonInstance>) =>
       MockPokemon.fresh(MockPokemon.base, {

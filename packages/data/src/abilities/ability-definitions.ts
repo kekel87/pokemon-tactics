@@ -3084,8 +3084,8 @@ const stakeout: AbilityHandler = {
 // Danseuse, Receveur: markers read by `copied-talents`.
 const dancer: AbilityHandler = { id: "dancer" };
 const receiver: AbilityHandler = { id: "receiver" };
-// Corps Coloré: foes' dashes, the priority moves of the grid, have no effect on its side.
-const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromDashes: true };
+// Corps Coloré: foes' priority moves have no effect on its side.
+const dazzling: AbilityHandler = { id: "dazzling", guardsSideFromPriority: true };
 
 // ===== Plan 263: Gen 7 abilities from the other slots (lot D) =====
 
@@ -3112,7 +3112,7 @@ const triage: AbilityHandler = {
 };
 
 // Prestance Royale (queenly-majesty): same effect as Corps Coloré.
-const queenlyMajesty: AbilityHandler = { id: "queenly-majesty", guardsSideFromDashes: true };
+const queenlyMajesty: AbilityHandler = { id: "queenly-majesty", guardsSideFromPriority: true };
 
 // ===== Plan 264: Gen 8 base abilities (lot B) =====
 
@@ -3915,7 +3915,7 @@ const rockyPayload: AbilityHandler = {
 const supremeOverlord: AbilityHandler = { id: "supreme-overlord" };
 
 // Armure Caudale (armor-tail): same effect as Corps Coloré.
-const armorTail: AbilityHandler = { id: "armor-tail", guardsSideFromDashes: true };
+const armorTail: AbilityHandler = { id: "armor-tail", guardsSideFromPriority: true };
 
 // Collab (costar): on arrival, the holder takes the stat stages and the focus of its nearest teammate.
 const costar: AbilityHandler = {

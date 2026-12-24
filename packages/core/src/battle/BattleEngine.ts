@@ -107,6 +107,7 @@ import {
   computeMoveCost,
   speedTempoMultiplier,
 } from "./ct-costs";
+import { abilityCtMultiplier } from "./ct-multiplier";
 import {
   type SpeedContext,
   speedTempoStages,
@@ -121,7 +122,7 @@ import {
   resolveDamageContext,
 } from "./damage-context";
 import { findDampInTargets } from "./damp-system";
-import { dashGuardOf } from "./dash-guard";
+import { priorityGuardOf } from "./dash-guard";
 import {
   checkDefense,
   checkWideGuardCover,
@@ -662,7 +663,7 @@ export class BattleEngine {
     }
     const attackerTypes = this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(currentDefender);
-    const dashGuard = dashGuardOf(
+    const priorityGuard = priorityGuardOf(
       this.state,
       this.abilityRegistry ?? undefined,
       attacker,
@@ -774,7 +775,7 @@ export class BattleEngine {
         (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
-      if (dashGuard?.revealedAbility === true || isKnownToFloat || isKnownToFizzle) {
+      if (priorityGuard?.revealedAbility === true || isKnownToFloat || isKnownToFizzle) {
         return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
       }
       if (move.fixedDamage !== undefined) {
@@ -2841,6 +2842,7 @@ export class BattleEngine {
     );
     const casterTypes = this.effectiveTypesOf(pokemon);
     let targeting = resolveEffectiveTargeting(swapped, pokemon, casterTypes, this.state);
+    let { priority } = swapped;
     if (
       targeting.kind === TargetingKind.Dash &&
       swapped.dashRangeBonusOnFieldTerrain !== undefined
@@ -2848,6 +2850,8 @@ export class BattleEngine {
       const { terrain, bonus } = swapped.dashRangeBonusOnFieldTerrain;
       if (isOnFieldTerrain(this.state, pokemon, casterTypes, terrain)) {
         targeting = { ...targeting, maxDistance: targeting.maxDistance + bonus };
+        // Gliss'Herbe strikes first there in the games.
+        priority = 1;
       }
     }
     if (
@@ -2861,7 +2865,7 @@ export class BattleEngine {
     }
     const plated = this.shapedByCaster(
       pokemon,
-      targeting === swapped.targeting ? swapped : { ...swapped, targeting },
+      targeting === swapped.targeting ? swapped : { ...swapped, targeting, priority },
     );
     const retargeted = this.withContactTalent(pokemon, plated);
     // Ball'Météo and Pouls Terrain: the type counts from here on (immunities, talents, tile bonus).
@@ -6841,13 +6845,7 @@ export class BattleEngine {
     if (pokemon === undefined) {
       return base;
     }
-    const ability = this.abilityRegistry?.getForPokemon(pokemon);
-    // Frein (stall): no priority bracket on the grid, so every move costs more CT.
-    const allMoves = ability?.moveCtMultiplier ?? 1;
-    const statusOnly =
-      move.category === Category.Status ? (ability?.statusMoveCtMultiplier ?? 1) : 1;
-    const conditional = ability?.moveCtMultiplierFor?.(pokemon, move) ?? 1;
-    const multiplier = allMoves * statusOnly * conditional;
+    const multiplier = abilityCtMultiplier(this.abilityRegistry ?? undefined, pokemon, move);
     return multiplier === 1 ? base : Math.floor(base * multiplier);
   }
 
@@ -7137,7 +7135,7 @@ export class BattleEngine {
    * Talents that take a target out of a move before the accuracy roll, or `null` when the
    * target stays in. Miroir Magik and the move Reflet Magik bounce an enemy's reflectable status move
    * (`bounces`), Farceur's status moves have no effect on a Dark-type enemy, Télépathe ignores an
-   * ally's damaging move, Corps Coloré and its likes keep dashes away from their holder's side.
+   * ally's damaging move, Corps Coloré and its likes keep priority moves away from their side.
    */
   private screenTargetByAbility(
     caster: PokemonInstance,
@@ -7153,7 +7151,7 @@ export class BattleEngine {
       ? resolveDefensiveAbility(registry, target, caster, move)
       : undefined;
     const isEnemy = target.playerId !== caster.playerId;
-    const guard = dashGuardOf(this.state, registry, caster, target, move);
+    const guard = priorityGuardOf(this.state, registry, caster, target, move);
     if (
       guard !== undefined &&
       (readsHiddenGuards || (readsTargetAbility && guard.id === target.id) || guard.revealedAbility)

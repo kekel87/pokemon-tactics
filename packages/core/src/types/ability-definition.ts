@@ -292,10 +292,10 @@ export interface AbilityHandler {
    */
   ignoresAllyMoves?: boolean;
   /**
-   * Foes' dashes have no effect on the holder nor on its teammates within 2 tiles (Corps Coloré,
-   * Prestance Royale, Armure Caudale). Read by `dashGuardOf`.
+   * Foes' priority moves have no effect on the holder nor on its teammates within 2 tiles (Corps
+   * Coloré, Prestance Royale, Armure Caudale). Read by `priorityGuardOf`.
    */
-  guardsSideFromDashes?: boolean;
+  guardsSideFromPriority?: boolean;
   /** Falling to half its HP or less sends the holder home (Repli Tactique, Escampette). Read by the engine. */
   withdrawsAtHalfHp?: boolean;
   /** Par Ici and Poudre Fureur don't turn the holder around (Propulseur, Nerfs d'Acier). */
