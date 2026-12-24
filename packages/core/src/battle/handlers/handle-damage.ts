@@ -39,6 +39,7 @@ import { breakShell, intactShell } from "../first-hit-shell";
 import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
+import { isSureToBeHit } from "../is-sure-to-be-hit";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { loadedDiceDraw, type MultiHitLuck, multiHitLuck } from "../multi-hit-luck";
@@ -706,6 +707,11 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     }
     const hitsHere = isSplit && strikable.length > 1 ? 1 : hitCount;
     const defenderTypes = context.targetTypesMap.get(target.id) ?? [];
+    const rollsEachHit =
+      context.move.perHitAccuracy === true &&
+      !luck.landsEveryHit &&
+      context.hasLockedOn !== true &&
+      !isSureToBeHit(context.abilityRegistry, context.attacker, target);
     let actualHits = 0;
 
     for (let hit = 0; hit < hitsHere; hit++) {
@@ -719,10 +725,8 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         break;
       }
 
-      if (hit > 0 && context.move.perHitAccuracy === true && !luck.landsEveryHit) {
-        if (context.random() * 100 >= context.move.accuracy) {
-          break;
-        }
+      if (hit > 0 && rollsEachHit && context.random() * 100 >= context.move.accuracy) {
+        break;
       }
 
       const hitPower = teamPowers?.[hit] ?? effect.escalatingHitPower?.[hit];

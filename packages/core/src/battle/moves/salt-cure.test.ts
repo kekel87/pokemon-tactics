@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { DefensiveKind } from "../../enums/defensive-kind";
+import { Direction } from "../../enums/direction";
 import { HeldItemId } from "../../enums/held-item-id";
+import { PlayerId } from "../../enums/player-id";
 import { PokemonType } from "../../enums/pokemon-type";
 import { StatusType } from "../../enums/status-type";
-import { endActiveTurn, endTurnsUntil, playMove, volatile } from "../../testing";
+import { endActiveTurn, endTurnsUntil, FOE_TILE, playMove, volatile } from "../../testing";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 
 beforeEach(() => {
@@ -71,6 +74,47 @@ describe("Salaison (salt-cure)", () => {
     endActiveTurn(battle.engine);
     expect(battle.foe.currentHp).toBe(0);
     expect(isSalted(battle.foe)).toBe(false);
+  });
+
+  it("tells of every fall when Prescience strikes on the same turn", () => {
+    const battle = playMove("salt-cure", {
+      caster: { currentHp: 1, ...volatile(StatusType.Salted) },
+      foe: { currentHp: 1000, maxHp: 1000 },
+      ally: { position: { x: 5, y: 5 } },
+    });
+    battle.foe.currentHp = 1;
+    battle.state.pendingStrikes = [
+      {
+        casterId: "caster",
+        casterPlayerId: PlayerId.Player1,
+        centerPosition: FOE_TILE,
+        radius: 0,
+        turnsRemaining: 1,
+        frozenOffense: {
+          level: 50,
+          specialAttack: 100,
+          power: 120,
+          moveType: PokemonType.Normal,
+          stabMultiplier: 1,
+        },
+      },
+    ];
+    const { events } = battle.engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.EndTurn,
+      pokemonId: "caster",
+      direction: Direction.South,
+    });
+    const told = (type: BattleEventType) =>
+      events.flatMap((event) =>
+        event.type === type && "pokemonId" in event ? [event.pokemonId] : [],
+      );
+    expect(told(BattleEventType.PokemonKo)).toEqual(["caster", "foe"]);
+    expect(told(BattleEventType.PokemonEliminated)).toEqual(["caster", "foe"]);
+    expect(battle.caster.volatileStatuses).toEqual([]);
+    expect(events.at(-1)).toMatchObject({
+      type: BattleEventType.BattleEnded,
+      winnerId: PlayerId.Player1,
+    });
   });
 
   it("is kept off by Abri, a Clone, Écran Poudre and Cape Obscure", () => {

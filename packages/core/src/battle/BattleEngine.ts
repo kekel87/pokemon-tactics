@@ -78,6 +78,7 @@ import { withBestCategory } from "./best-category";
 import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
+import { clearVolatileState } from "./clear-volatile-state";
 import { isContactNullified } from "./contact-nullified";
 import { dancersAnswering, receiveTalent } from "./copied-talents";
 import { effectiveCritChance } from "./crit-chance";
@@ -198,6 +199,7 @@ import { withHeldItemType } from "./held-plate-type";
 import { type HitPowerRange, hitPowerRange } from "./hit-power-range";
 import { collectImprisonedMoveIds } from "./imprison-system";
 import { withIonDelugeType } from "./ion-deluge";
+import { isSureToBeHit, neverMisses } from "./is-sure-to-be-hit";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { isLockInMove, resolveLockIn } from "./lock-in";
 import {
@@ -733,7 +735,13 @@ export class BattleEngine {
       };
     };
     const powers = this.shareOfHits(
-      hitPowerRange(move, striker, this.state, this.multiHitLuckOf(striker)),
+      hitPowerRange(
+        move,
+        striker,
+        this.state,
+        this.multiHitLuckOf(striker),
+        this.isSureToTouch(striker, defender),
+      ),
       striker,
       effectiveMove,
       moveId,
@@ -922,10 +930,11 @@ export class BattleEngine {
     return shell?.damage ?? null;
   }
 
-  /** Annule Garde, on either side: nothing misses. */
-  private neverMisses(attacker: PokemonInstance, defender: PokemonInstance): boolean {
-    return [attacker, defender].some(
-      (mon) => this.abilityRegistry?.getForPokemon(mon)?.onAccuracyOverride?.() === true,
+  /** No hit of the move can miss: Verrouillage on one side, or a target that can't dodge. */
+  private isSureToTouch(attacker: PokemonInstance, defender: PokemonInstance): boolean {
+    return (
+      attacker.volatileStatuses.some(({ type }) => type === StatusType.LockedOn) ||
+      isSureToBeHit(this.abilityRegistry ?? undefined, attacker, defender)
     );
   }
 
@@ -934,7 +943,7 @@ export class BattleEngine {
     move: MoveDefinition,
     defender: PokemonInstance,
   ): number | null {
-    if (this.neverMisses(attacker, defender)) {
+    if (neverMisses(this.abilityRegistry ?? undefined, attacker, defender)) {
       return null;
     }
     if (isOhkoMove(move)) {
@@ -997,8 +1006,13 @@ export class BattleEngine {
       return SurvivalGuardKind.Endure;
     }
     // The first hit takes the defender off full HP, the next one goes through.
-    const certainHits = hitPowerRange(move, attacker, this.state, this.multiHitLuckOf(attacker))
-      .worst.length;
+    const certainHits = hitPowerRange(
+      move,
+      attacker,
+      this.state,
+      this.multiHitLuckOf(attacker),
+      this.isSureToTouch(attacker, defender),
+    ).worst.length;
     if (defender.currentHp < defender.maxHp || certainHits > 1) {
       return null;
     }
@@ -1965,7 +1979,7 @@ export class BattleEngine {
         this.airborneAt(target),
       );
     return (
-      this.neverMisses(attacker, target) ||
+      neverMisses(this.abilityRegistry ?? undefined, attacker, target) ||
       checkAccuracy(
         move,
         attacker,
@@ -2208,20 +2222,23 @@ export class BattleEngine {
     if (move.requiresFlingableItem === true && !this.canFlingHeldItem(pokemon)) {
       return false;
     }
-    if (move.targetsFaintedAlly === true && pokemon.hasRevivedAlly === true) {
+    if (this.isSpentForGood(pokemon, move)) {
       return false;
     }
     if (isRepeatBlocked(pokemon, move)) {
       return false;
     }
-    if (
-      pokemon.hasMadeLastStand === true &&
-      move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand)
-    ) {
-      return false;
-    }
     return (
       move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
+    );
+  }
+
+  /** Second Souffle and Ultime Bastion, once done, never come back. */
+  private isSpentForGood(pokemon: PokemonInstance, move: MoveDefinition): boolean {
+    return (
+      (move.targetsFaintedAlly === true && pokemon.hasRevivedAlly === true) ||
+      (pokemon.hasMadeLastStand === true &&
+        move.effects.some((effect) => effect.kind === EffectKind.MarkLastStand))
     );
   }
 
@@ -3908,6 +3925,7 @@ export class BattleEngine {
       }
     }
 
+    const hasLockedOn = pokemon.volatileStatuses.some(({ type }) => type === StatusType.LockedOn);
     const targets: PokemonInstance[] = [];
     // Miroir Magik (magic-bounce): a zone reaching several holders comes back once, from the first.
     let bouncer: PokemonInstance | undefined;
@@ -3980,7 +3998,7 @@ export class BattleEngine {
           continue;
         }
         const hits =
-          this.neverMisses(pokemon, target) ||
+          neverMisses(this.abilityRegistry ?? undefined, pokemon, target) ||
           consumeLockedOn(pokemon) ||
           isExposed(target) ||
           this.random() * 100 < ohkoAccuracy(effectiveMove, this.effectiveTypesOf(pokemon));
@@ -4193,6 +4211,7 @@ export class BattleEngine {
             typesOf: (other) => this.effectiveTypesOf(other),
             moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
             targetPosition: impact,
+            hasLockedOn,
             random: this.random,
             ...placement,
             statusRules: this.statusRules,
@@ -5686,12 +5705,12 @@ export class BattleEngine {
     }
     this.refreshFormsIfWeatherCleared(endTurnResult.events, events);
 
-    this.runEndTurnHooks(pokemonId, events);
+    this.handleEndTurnKos(endTurnResult.events, events);
     if (this.battleOver) {
       return;
     }
 
-    this.handleEndTurnKos(endTurnResult.events, events);
+    this.runEndTurnHooks(pokemonId, events);
     if (!this.battleOver) {
       this.settleStatChanges(endTurnStart, events);
       this.settleStep(events);
@@ -6046,68 +6065,7 @@ export class BattleEngine {
     }
     this.state.lastAllyFaintAtAction[pokemon.playerId] = this.state.actionCounter ?? 0;
 
-    pokemon.activeDefense = null;
-    pokemon.chargingMove = undefined;
-    // Hit in mid-air (Annule Garde, Tornade…): a revived mon stands on its tile.
-    pokemon.semiInvulnerableState = undefined;
-    pokemon.lockedMoveId = undefined;
-    // Reactive-charge family (plan 150): a fresh corpse holds no pending charge reaction.
-    pokemon.focusInterrupted = undefined;
-    pokemon.shellTrapArmed = undefined;
-    pokemon.lockInMoveId = undefined;
-    pokemon.lockInTurnsRemaining = undefined;
-    pokemon.pendingCalledMove = undefined;
-    pokemon.substituteHp = undefined;
-    pokemon.pendingWish = undefined;
-    pokemon.pendingCtPenalty = undefined;
-    pokemon.perishAura = undefined;
-    pokemon.helpingHand = undefined;
-    pokemon.micleBoost = undefined;
-    pokemon.critStageBoost = undefined;
-    pokemon.guaranteedCritArmed = undefined;
-    pokemon.typeOverride = undefined;
-    pokemon.addedType = undefined;
-    pokemon.speedStatOverride = undefined;
-    // Partage Garde / Stockage family (plan 162): a fresh corpse reverts to its species defenses.
-    pokemon.defenseStatOverride = undefined;
-    pokemon.spDefenseStatOverride = undefined;
-    pokemon.attackStatOverride = undefined;
-    pokemon.spAttackStatOverride = undefined;
-    pokemon.stockpileCount = undefined;
-    pokemon.stockpileDefBoost = undefined;
-    pokemon.stockpileSpDefBoost = undefined;
-    // Morphing / Imposteur (plan 157): a fresh corpse reverts to its own species identity.
-    pokemon.transformState = undefined;
-    // Ability-manip family (plan 153): a fresh corpse reverts to its species ability.
-    pokemon.abilityIdOverride = undefined;
-    pokemon.abilitySuppressed = undefined;
-    // Plan 163 talents: item-state / gas / reveal flags clear on a fresh corpse.
-    pokemon.unburdenActive = undefined;
-    pokemon.abilitySuppressedByGas = undefined;
-    pokemon.arenaTrapped = undefined;
-    pokemon.revealedItem = undefined;
-    pokemon.revealedTopMove = undefined;
-    pokemon.revealedAbility = undefined;
-    pokemon.lastHitBy = undefined;
-    pokemon.grudgeLockedMoveIds = undefined;
-    pokemon.smackedDown = undefined;
-    // Boul'Armure (defense-curl): a fresh corpse loses the Roulade / Ball'Glace power-doubling flag.
-    pokemon.usedDefenseCurl = undefined;
-    pokemon.usedMinimize = undefined;
-    pokemon.hasMadeLastStand = undefined;
-    // Buff/statut family (plan 154): drowsiness + temporary levitation die with the mon.
-    pokemon.drowsyTurns = undefined;
-    pokemon.magnetRiseTurns = undefined;
-    // Après Vous (plan 155): a pending CT promotion dies with the mon.
-    pokemon.pendingCtPromotion = undefined;
-    pokemon.pendingCtDemotion = undefined;
-    pokemon.quashedAtAction = undefined;
-    pokemon.previousTurnMoveId = undefined;
-    pokemon.weightReduction = undefined;
-    pokemon.arrival = undefined;
-    pokemon.justSpentItemId = undefined;
-    pokemon.chewedBerry = undefined;
-    pokemon.volatileStatuses = [];
+    clearVolatileState(pokemon);
 
     for (const other of this.state.pokemon.values()) {
       const lifted = other.volatileStatuses.filter(
@@ -7203,7 +7161,13 @@ export class BattleEngine {
     this.resolveFutureSightStrikes(pokemonId, events);
   }
 
+  /** The lock of a Choice item, lifted with the move it holds: its holder is never stuck for good. */
   private applyChoiceLock(pokemon: PokemonInstance, moveId: string): void {
+    const move = this.moveRegistry.get(moveId);
+    if (move !== undefined && this.isSpentForGood(pokemon, move)) {
+      pokemon.lockedMoveId = undefined;
+      return;
+    }
     if (pokemon.lockedMoveId !== undefined || pokemon.currentHp <= 0) {
       return;
     }

@@ -13,6 +13,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { getStab, getTypeEffectiveness } from "./damage-calculator";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { resolveBaseTypes } from "./effective-flying";
+import { EXPOSED_DAMAGE_MULTIPLIER, isExposed } from "./exposed";
 import { losesTypeImmunities } from "./field-global-system";
 import { breakShell, intactShell } from "./first-hit-shell";
 import { getEffectiveStat } from "./stat-modifier";
@@ -57,7 +58,8 @@ export function hasStrikeOnTile(state: BattleState, tile: Position): boolean {
 /**
  * Computes the special damage a frozen-offense strike deals to a single defender. Mirrors the core
  * of the damage calculator (caster level, special split, STAB, type effectiveness, fixed roll) but
- * with the attacker side frozen and no item/ability/crit modifiers. Returns 0 on an immune defender.
+ * with the attacker side frozen and no item/ability/crit modifiers. Charge Glaive leaves its user open
+ * to it too. Returns 0 on an immune defender.
  */
 export function computeStrikeDamage(
   frozenOffense: PendingStrike["frozenOffense"],
@@ -90,7 +92,11 @@ export function computeStrikeDamage(
       50 +
       2,
   );
-  return Math.max(1, Math.floor(baseDamage * frozenOffense.stabMultiplier * effectiveness * roll));
+  const exposure = isExposed(defender) ? EXPOSED_DAMAGE_MULTIPLIER : 1;
+  return Math.max(
+    1,
+    Math.floor(baseDamage * frozenOffense.stabMultiplier * effectiveness * roll * exposure),
+  );
 }
 
 /** A single landing resolution: who was hit, how much, and who fainted. */

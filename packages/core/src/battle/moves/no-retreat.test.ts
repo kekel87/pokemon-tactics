@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
 import { StatName } from "../../enums/stat-name";
 import { CASTER_TILE, endTurnsUntil, playMove, selectableMoves } from "../../testing";
@@ -35,11 +36,19 @@ describe("Ultime Bastion (no-retreat)", () => {
   });
 
   it("works only once, even for one that nothing holds", () => {
-    const casters: Partial<PokemonInstance>[] = [{}, { heldItemId: "shed-shell" }];
+    const casters: Partial<PokemonInstance>[] = [{}, { heldItemId: HeldItemId.ShedShell }];
     for (const caster of casters) {
       const battle = playMove("no-retreat", { at, caster: { moveIds, ...caster } });
       endTurnsUntil(battle, "caster");
       expect(selectableMoves(battle)).toEqual(new Set(["tackle"]));
     }
+  });
+
+  it("leaves its other moves to the holder of a Choice item", () => {
+    const caster = { moveIds, heldItemId: HeldItemId.ChoiceScarf };
+    const battle = playMove("no-retreat", { at, caster });
+    expect(battle.caster.lockedMoveId).toBeUndefined();
+    endTurnsUntil(battle, "caster");
+    expect(selectableMoves(battle)).toEqual(new Set(["tackle"]));
   });
 });
