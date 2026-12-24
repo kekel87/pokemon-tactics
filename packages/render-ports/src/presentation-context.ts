@@ -36,4 +36,6 @@ export interface PresentationContext extends I18nContext {
    * shown as a self-describing chip rather than a pictogram to decode.
    */
   getStatusLabelUrl(kind: string): string;
+  /** Icône d'un objet de l'Aventure (plan 258) : la ball qu'on lance. Absente hors Aventure. */
+  getAdventureItemIconUrl?(itemId: string): string | null;
 }

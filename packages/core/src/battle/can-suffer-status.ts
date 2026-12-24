@@ -41,6 +41,8 @@ export function canSufferStatus({
     : target.volatileStatuses.some(({ type }) => type === status);
   if (
     target.currentHp <= 0 ||
+    // An Aventure trainer catches nothing (plan 255).
+    target.isTrainer === true ||
     alreadyHas ||
     (isImmuneToStatusByType(targetTypes, status) &&
       !corrodesTypeImmunity(abilityRegistry, source, status)) ||

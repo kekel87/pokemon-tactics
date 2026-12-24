@@ -1,11 +1,21 @@
+import {
+  exportAdventureSave,
+  importAdventureSave,
+  newAdventureSave,
+} from "../../../adventure/campaign/adventure-save";
+import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
+import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
+import { story } from "../../../adventure/story/story-text";
+import { STARTERS } from "../../../adventure/story/storyline";
+import { takeTestSaveRequest } from "../../../app/adventure-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { t } from "../../../i18n";
 import { bindScreenInput, el, menuButton } from "./elements";
 
 /**
  * L'entrée du mode Aventure (plan 251), atteinte seulement derrière le verrou (`adventure-unlock.ts`).
- * « Nouvelle aventure » ouvre la carte du monde (plan 253) ; « Continuer » arrivera avec la sauvegarde
- * (lot 3).
+ * Continuer reprend la sauvegarde ; Nouvelle partie l'écrase (le bouton le dit) ; la sauvegarde
+ * s'exporte et s'importe en fichier JSON (plan 255).
  */
 export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
   let root: HTMLElement | null = null;
@@ -13,21 +23,58 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
 
   const goBack = (): void => navigate("main-menu", undefined);
   const openWorldMap = (): void => navigate("world-map", undefined);
+  const newGame = (): void => {
+    startAdventure(newAdventureSave("Red"));
+    openWorldMap();
+  };
+  let status: HTMLElement | null = null;
+  const importGame = async (): Promise<void> => {
+    try {
+      const save = await importAdventureSave();
+      if (save !== null) {
+        startAdventure(save);
+        openWorldMap();
+      }
+    } catch {
+      if (status !== null) {
+        status.textContent = story("adventure.importError");
+      }
+    }
+  };
 
   return {
     mount(host) {
+      if (openTestSave()) {
+        openWorldMap();
+        return;
+      }
       root = el("div", "mn-screen");
 
       const title = el("h1", "mn-title");
       title.textContent = t("adventure.title");
 
       const buttons = el("nav", "mn-buttons");
+      const save = currentAdventure();
+      if (save !== null) {
+        const resume = menuButton(story("adventure.continue"), openWorldMap);
+        resume.title = story("adventure.saveSummary", {
+          name: save.playerName,
+          badges: save.badges.length,
+          team: save.team.length,
+        });
+        buttons.append(resume);
+      }
       buttons.append(
-        menuButton(t("adventure.new"), openWorldMap),
-        menuButton(t("battleMode.back"), goBack),
+        save === null ? menuButton(t("adventure.new"), newGame) : confirmedButton(newGame),
+        menuButton(story("adventure.import"), () => void importGame()),
       );
+      if (save !== null) {
+        buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
+      }
+      buttons.append(menuButton(t("battleMode.back"), goBack));
 
-      root.append(title, buttons);
+      status = el("p", "mn-status", "adventure-status");
+      root.append(title, buttons, status);
       host.append(root);
       unbindScreenInput = bindScreenInput(goBack);
     },
@@ -38,4 +85,29 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       root = null;
     },
   };
+}
+
+/** « Nouvelle partie » sur une sauvegarde existante : un premier appui demande confirmation. */
+function confirmedButton(run: () => void): HTMLButtonElement {
+  let armed = false;
+  const button = menuButton(story("adventure.newConfirm"), () => {
+    if (armed) {
+      run();
+      return;
+    }
+    armed = true;
+    button.textContent = story("adventure.newSure");
+  });
+  return button;
+}
+
+/** Remplace la partie par la sauvegarde de test demandée dans l'adresse ; `false` sans demande valide. */
+function openTestSave(): boolean {
+  const request = takeTestSaveRequest();
+  if (request === null || !isTestSaveName(request.name)) {
+    return false;
+  }
+  const starter = STARTERS.find((entry) => entry === request.starter);
+  startAdventure(buildTestSave(request.name, starter));
+  return true;
 }

@@ -85,6 +85,14 @@ export interface PlacementFlowOptions {
   /** Team-select option: place every Pokemon at random and skip the interactive phase. */
   autoPlacement: boolean;
   /**
+   * Retouche le placement automatique avant qu'il ne s'affiche (Aventure : le dresseur passe sur son
+   * point arrière). Le placement à la main ne passe pas par ici.
+   */
+  arrangeAutoPlacements?: (
+    placements: readonly PlacementEntry[],
+    teamIndexOf: (pokemonId: string) => number,
+  ) => PlacementEntry[];
+  /**
    * Seed du tirage de placement.
    *
    * Sans lui, `PlacementPhase` retombe sur `Math.random` (`randomSeed == null ? Math.random : …`) et
@@ -168,6 +176,19 @@ function definitionIdOf(pokemonId: string): string {
 }
 
 /**
+ * Identifiants d'instance d'une équipe. Une espèce présente deux fois (sauvages, équipe d'Aventure,
+ * plan 255) prend le segment de membre que `createBattleFromPlacements` sait déjà lire ; les autres
+ * gardent leur id d'avant.
+ */
+export function combatInstanceIds(teamIndex: number, definitionIds: readonly string[]): string[] {
+  return definitionIds.map((definitionId, member) =>
+    definitionIds.indexOf(definitionId) === definitionIds.lastIndexOf(definitionId)
+      ? `p${teamIndex + 1}-${definitionId}`
+      : `p${teamIndex + 1}-m${member + 1}-${definitionId}`,
+  );
+}
+
+/**
  * Interactive placement phase on the Babylon combat scene (plan 120 step 6) —
  * DOM/Babylon port of the GameController `placement`/`placement_direction`
  * states. Drives the core `PlacementPhase` (alternating turns): humans pick a
@@ -181,9 +202,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
 
   const placementTeams: PlacementTeam[] = teams.map((selection, index) => ({
     playerId: selection.playerId,
-    availablePokemonIds: selection.pokemonDefinitionIds.map(
-      (definitionId) => `p${index + 1}-${definitionId}`,
-    ),
+    availablePokemonIds: combatInstanceIds(index, selection.pokemonDefinitionIds),
     controller: selection.controller,
     // Le niveau suit la place jusqu'au moteur (plan 214). `undefined` sur une place humaine, et sur
     // une partie d'avant le plan — `resolveAiDifficulty` tranche au bout de la chaîne, pas ici.
@@ -935,7 +954,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     }
   }
 
-  function finish(): void {
+  function finish(placements: PlacementEntry[] = phase.getPlacements()): void {
     placing = false;
     stopWindowTimer();
     // Les écoutes réseau meurent avec la phase : sans ça elles survivaient tout le combat à côté de
@@ -951,7 +970,7 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
     combat.setSpawnZoneHighlights([]);
     unregisterInput?.();
     onComplete({
-      placements: phase.getPlacements(),
+      placements,
       placementTeams,
       handles: handleByPokemonId,
       seed: options.randomSeed,
@@ -1083,11 +1102,14 @@ export function startPlacementFlow(options: PlacementFlowOptions): PlacementFlow
      * mêmes cases sans échanger un octet — c'est le chemin qui marchait déjà, et le défaut réparé ici
      * ne concernait que l'autre.
      */
-    const placements = phase.autoPlaceAll(gridCenter);
+    const drawn = phase.autoPlaceAll(gridCenter);
+    const placements =
+      options.arrangeAutoPlacements?.(drawn, (pokemonId) => ownerTeamNumberOf(pokemonId) - 1) ??
+      drawn;
     for (const entry of placements) {
       addBillboard(entry);
     }
-    finish();
+    finish(placements);
   } else {
     if (online !== undefined) {
       placeOnlineAiSeats();

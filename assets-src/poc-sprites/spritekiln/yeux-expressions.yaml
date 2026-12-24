@@ -1,5 +1,6 @@
 # Expressions des yeux validées le 2026-11-12, à copier dans un personnage (une liste remplace celle du gabarit).
 # Les x sont calés pour le head.scale indiqué : x = 1,5 x camera.scale / head.scale ; recalculer sinon.
+# 2026-12-10 : 1x2 px, un pixel de peau avant la meche ; seul l'oeil proche en trois quarts.
 normaux (Red, head.scale 1.55):
   parts:
     head:
@@ -7,47 +8,24 @@ normaux (Red, head.scale 1.55):
       - material: ink
         prims:
         - box:
-            c: '[(0.063 + 0.05*pulse(yaw, -90, 50) - 0.025*pulse(yaw, 45, 30)), 0.115, 0.13 - 0.06*pulse(yaw, -90, 50) - 0.15*pulse(yaw, 90, 50)]'
-            half: '[0.018, 0.05, 0.05 - 0.032*pulse(yaw, -90, 50)]'
+            c: '[0.06 + 0.05*pulse(yaw, -90, 50) - 0.025*pulse(yaw, 45, 30), 0.105, 0.12 - 0.04*pulse(yaw, -90, 50)]'
+            half: '[0.025, 0.05, 0.12 - 0.09*pulse(yaw, -90, 50)]'
         - box:
-            c: '[-(0.063 + 0.05*pulse(yaw, 90, 50) - 0.025*pulse(yaw, -45, 30)), 0.115, 0.13 - 0.06*pulse(yaw, 90, 50) - 0.15*pulse(yaw, -90, 50)]'
-            half: '[0.018, 0.05, 0.05 - 0.032*pulse(yaw, 90, 50)]'
-plisses (Pierre, head.scale 1.6, avec la part face plate):
+            c: '[-(0.06 + 0.05*pulse(yaw, 90, 50) - 0.025*pulse(yaw, -45, 30)), 0.105, 0.12 - 0.04*pulse(yaw, 90, 50)]'
+            half: '[0.025, 0.05, 0.12 - 0.09*pulse(yaw, 90, 50)]'
+# 2026-12-10 : traits de 2 px peints sur la tete, sans part face ; l'oeil lointain passe derriere en trois quarts.
+plisses (Pierre, head.scale 1.6):
   parts:
-    face:
-      material: skin
-      space: head
-      line: false
-      prims:
-      - box:
-          c:
-          - 0
-          - 0.11
-          - 0.085
-          half:
-          - 0.12
-          - 0.075
-          - 0.06
-          round: 0.025
-      paint:
-      - material: ink
-        prims:
-        - box:
-            c: '[(0.095 + 0.01*pulse(yaw, -90, 50) - 0.02*pulse(yaw, 45, 30)), 0.125 - 0.03*pulse(yaw, -90, 50) - 0.07*pulse(yaw, 45, 30), 0.11 - 0.15*pulse(yaw, 90, 50)]'
-            half: '[0.05 + 0.04*pulse(yaw, -90, 50), 0.0235, 0.07 - 0.03*pulse(yaw, -90, 50)]'
-        - box:
-            c: '[-(0.095 + 0.01*pulse(yaw, 90, 50) - 0.02*pulse(yaw, -45, 30)), 0.125 - 0.03*pulse(yaw, 90, 50) - 0.07*pulse(yaw, -45, 30), 0.11 - 0.15*pulse(yaw, -90, 50)]'
-            half: '[0.05 + 0.04*pulse(yaw, 90, 50), 0.0235, 0.07 - 0.03*pulse(yaw, 90, 50)]'
     head:
       paint:
       - material: ink
         prims:
         - box:
-            c: '[(0.095 + 0.01*pulse(yaw, -90, 50) - 0.02*pulse(yaw, 45, 30)), 0.125 - 0.03*pulse(yaw, -90, 50) - 0.07*pulse(yaw, 45, 30), 0.11 - 0.15*pulse(yaw, 90, 50)]'
-            half: '[0.05 + 0.04*pulse(yaw, -90, 50), 0.0235, 0.07 - 0.03*pulse(yaw, -90, 50)]'
+            c: '[(0.065 + 0.05*pulse(yaw, -90, 50) - 0.02*pulse(yaw, 45, 30)), 0.115, 0.12 - 0.04*pulse(yaw, -90, 50) - 0.5*pulse(yaw, 45, 30)]'
+            half: '[0.05 - 0.03*pulse(abs(yaw), 90, 50), 0.02 + 0.01*pulse(abs(yaw), 90, 50), 0.12 - 0.09*pulse(yaw, -90, 50)]'
         - box:
-            c: '[-(0.095 + 0.01*pulse(yaw, 90, 50) - 0.02*pulse(yaw, -45, 30)), 0.125 - 0.03*pulse(yaw, 90, 50) - 0.07*pulse(yaw, -45, 30), 0.11 - 0.15*pulse(yaw, -90, 50)]'
-            half: '[0.05 + 0.04*pulse(yaw, 90, 50), 0.0235, 0.07 - 0.03*pulse(yaw, 90, 50)]'
+            c: '[-(0.065 + 0.05*pulse(yaw, 90, 50) - 0.02*pulse(yaw, -45, 30)), 0.115, 0.12 - 0.04*pulse(yaw, 90, 50) - 0.5*pulse(yaw, -45, 30)]'
+            half: '[0.05 - 0.03*pulse(abs(yaw), 90, 50), 0.02 + 0.01*pulse(abs(yaw), 90, 50), 0.12 - 0.09*pulse(yaw, 90, 50)]'
 ouverts (Ondine, head.scale 1.55, reflet):
   ramps:
     eye_shine:

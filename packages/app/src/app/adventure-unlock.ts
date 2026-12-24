@@ -5,8 +5,24 @@
  *
  * Lu une fois au chargement : l'adresse ne change pas sans recharger la page.
  */
-const ADVENTURE_UNLOCKED = new URLSearchParams(window.location.search).get("aventure") === "1";
+const PARAMS = new URLSearchParams(window.location.search);
+const ADVENTURE_UNLOCKED = PARAMS.get("aventure") === "1";
 
 export function isAdventureUnlocked(): boolean {
   return ADVENTURE_UNLOCKED;
+}
+
+/**
+ * La sauvegarde de test demandée par `&sauvegarde=<nom>` (et `&starter=<espèce>`), seulement avec le
+ * verrou ouvert ; lue une fois : revenir à l'écran Aventure ne l'impose plus.
+ */
+let testSaveConsumed = false;
+
+export function takeTestSaveRequest(): { name: string; starter: string | null } | null {
+  const name = PARAMS.get("sauvegarde");
+  if (!ADVENTURE_UNLOCKED || name === null || testSaveConsumed) {
+    return null;
+  }
+  testSaveConsumed = true;
+  return { name, starter: PARAMS.get("starter") };
 }

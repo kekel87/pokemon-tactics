@@ -51,7 +51,10 @@ export function hpShownAfter(
     case BattleEventType.FormChanged:
       return event.hp === undefined ? [] : [[event.pokemonId, event.hp.current]];
     case BattleEventType.PokemonRevived:
+    case BattleEventType.TrainerReturned:
       return [[event.pokemonId, event.hp]];
+    case BattleEventType.AdventureItemUsed:
+      return event.targetId === undefined ? [] : [change(event.targetId, event.hpRestored)];
     case BattleEventType.PokemonKo:
       return [[event.pokemonId, 0]];
     default:
@@ -86,6 +89,14 @@ export function pendingDisplay(upcoming: readonly BattleEvent[]): PendingDisplay
         tiles.add(event.pokemonId);
         facings.add(event.pokemonId);
         poses.add(event.pokemonId);
+        break;
+      case BattleEventType.TrainerReturned:
+        tiles.add(event.pokemonId);
+        break;
+      case BattleEventType.AdventureItemUsed:
+        if (event.targetId !== undefined && event.curedStatus !== undefined) {
+          statuses.add(event.targetId);
+        }
         break;
       case BattleEventType.AlliesSwapped:
         tiles.add(event.casterId).add(event.allyId);

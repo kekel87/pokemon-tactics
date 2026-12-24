@@ -308,6 +308,9 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
         }
         break;
       }
+      case PresentationCueKind.Ball:
+        playSound(`ball:${cue.moment}`);
+        break;
       case PresentationCueKind.Faint: {
         const cry = cryOf(cue.pokemonId);
         if (cry !== null) {

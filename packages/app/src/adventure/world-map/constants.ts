@@ -43,6 +43,8 @@ export const DEPTH_WORLD_MAP_RED = 15;
 export const DEPTH_WORLD_MAP_CLOUDS = 16;
 export const DEPTH_WORLD_MAP_BIRDS = 17;
 export const DEPTH_WORLD_MAP_LABELS = 18;
+/** Bulles « ! » (quête, Red repéré), par-dessus les noms et hors de la teinte du jour. */
+export const DEPTH_WORLD_MAP_BUBBLES = 19;
 
 export const WORLD_MAP_ABYSS_COLOR = "#2050a8";
 export const WORLD_MAP_ROAD_EDGE_COLOR = "#986838";
@@ -68,6 +70,13 @@ export const WORLD_MAP_TRAIL_COLOR = "#7a5a30";
 export const WORLD_MAP_TRAIL_EDGE_COLOR = "#2f5a24";
 /** Rond d'une ville, posé sur son icône : la couleur des destinations de la P10. */
 export const WORLD_MAP_TOWN_DOT_COLOR = "#f08830";
+/** Lieu encore fermé par la trame de l'Aventure : grisé et pâli. */
+export const WORLD_MAP_LOCKED_FILTER = "grayscale(1) brightness(0.75)";
+export const WORLD_MAP_LOCKED_ALPHA = 0.55;
+/** Le rond orange d'une ville, passé par `WORLD_MAP_LOCKED_FILTER` (gris de sa luminance, × 0,75). */
+export const WORLD_MAP_LOCKED_TOWN_DOT_COLOR = "#727272";
+/** Le « ! » de la prochaine étape de la trame : bulle claire, signe d'encre. */
+export const WORLD_MAP_QUEST_BUBBLE_COLOR = "#ffe14d";
 export const WORLD_MAP_REACH_COLOR = "#f8d030";
 export const WORLD_MAP_CURSOR_COLOR = "#ffffff";
 export const WORLD_MAP_FLAG_COLOR = "#e04040";
@@ -185,6 +194,8 @@ export const WORLD_MAP_CRITTER_INTERVAL = { min: 8, max: 20 } as const;
 export const WORLD_MAP_DIGLETT_TIMES = { dig: 0.7, show: 2.6, hide: 0.7 } as const;
 /** Durée d'un saut de Magicarpe, en secondes. */
 export const WORLD_MAP_MAGIKARP_JUMP_SECONDS = 1.1;
+/** Décalage d'un Ronflex endormi depuis son étape, vers le passage qu'il ferme, en pixels de carte. */
+export const WORLD_MAP_SNORLAX_SHIFT = 16;
 /** Altitude apparente d'un oiseau : son ombre tombe là, en pixels de carte. */
 export const WORLD_MAP_BIRD_SHADOW_OFFSET = { x: 14, y: 34 } as const;
 /**

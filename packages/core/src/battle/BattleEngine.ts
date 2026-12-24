@@ -1,3 +1,8 @@
+import {
+  TRAINER_HITS,
+  TRAINER_KO_TURNS_PER_FOE,
+  trainerDamage,
+} from "../adventure/battle/adventure-battle-state";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -81,6 +86,12 @@ import { holdsAbilityShield } from "./ability-shield";
 import { abilityStatusBlock } from "./ability-status-block";
 import { resolveDefensiveAbility } from "./ability-suppression";
 import { checkAccuracy, computeEffectiveAccuracy, consumeLockedOn } from "./accuracy-check";
+import {
+  applyAdventureItem,
+  countsForSide,
+  listTrainerActions,
+  throwAdventureBall,
+} from "./adventure-actions";
 import { applyImpactDamage } from "./apply-impact-damage";
 import { asRevealed } from "./as-revealed";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
@@ -104,7 +115,6 @@ import { dancersAnswering, receiveTalent } from "./copied-talents";
 import { effectiveCritChance } from "./crit-chance";
 import {
   CT_START,
-  CT_THRESHOLD,
   CT_WAIT,
   computeCtActionCost,
   computeCtGain,
@@ -456,6 +466,11 @@ export class BattleEngine {
     // current position IS the spawn tile; `??=` keeps a value already set by a state-builder/replay.
     for (const pokemon of this.state.pokemon.values()) {
       pokemon.spawnPosition ??= { ...pokemon.position };
+      // Un dresseur compte des coups, pas des PV (plan 255).
+      if (pokemon.isTrainer === true) {
+        pokemon.maxHp = TRAINER_HITS;
+        pokemon.currentHp = Math.min(pokemon.currentHp, TRAINER_HITS);
+      }
     }
     this.moveRegistry = moveRegistry;
     this.calmTypeChart = typeChart;
@@ -545,6 +560,17 @@ export class BattleEngine {
     this.chargeTimeTurnSystem = new ChargeTimeTurnSystem(pokemonIds, (id) =>
       this.getCtGainForPokemon(id),
     );
+    // Un dresseur joue une fois par tour complet, après tous ses Pokémon (plan 255).
+    for (const trainer of state.pokemon.values()) {
+      if (trainer.isTrainer === true) {
+        this.chargeTimeTurnSystem.registerTrainer(
+          trainer.id,
+          [...state.pokemon.values()]
+            .filter((mon) => mon.playerId === trainer.playerId && mon.isTrainer !== true)
+            .map((mon) => mon.id),
+        );
+      }
+    }
     this.syncCtSnapshot();
     this.advanceTurn([]);
 
@@ -850,6 +876,12 @@ export class BattleEngine {
     );
     const defenderItem = effectiveHeldItem(this.state, defender, this.itemRegistry);
     const first = estimateHit(powers.best[0] ?? move.power, defender);
+    // Un dresseur perd un point par attaque qui porte, quel que soit le move (plan 255) : l'aperçu et
+    // l'IA lisent ce qu'il perd vraiment, sinon chaque coup leur paraît un K.O.
+    if (defender.isTrainer === true) {
+      const isHit = first.max > 0 || (isOhkoMove(move) && first.effectiveness > 0);
+      return isHit ? { ...first, min: 1, max: 1, likely: 1 } : first;
+    }
     // The hit that breaks a Clone stops there; the ones after it find the holder untouched.
     const cloneHp = shouldSubstituteBlock(attacker, defender, move)
       ? (defender.substituteHp ?? 0)
@@ -1098,7 +1130,8 @@ export class BattleEngine {
     // OHKO moves (Abîme, Guillotine, Empal'Korne, Glaciation) bypass the damage formula AND
     // `checkAccuracy`: they roll a flat `ohkoAccuracy`, and Fermeté makes the target outright immune
     // instead of surviving at 1 HP. Reporting them like a normal hit made the panel claim "survit".
-    const ohko = isOhkoMove(move);
+    // An Aventure trainer only loses one hit to them (plan 255).
+    const ohko = isOhkoMove(move) && defender.isTrainer !== true;
     const ohkoImmunity = ohko ? this.ohkoImmunityAgainst(attacker, move, defender) : null;
     return {
       damage,
@@ -1636,7 +1669,8 @@ export class BattleEngine {
       this.effectiveTypesOf(defender),
     );
     const dealt = finalGambitDamage(attacker, effectiveness);
-    return dealt > 0 && (this.shellLossOf(attacker, defender, move) ?? dealt) >= defender.currentHp;
+    const lost = trainerDamage(defender, this.shellLossOf(attacker, defender, move) ?? dealt);
+    return dealt > 0 && lost >= defender.currentHp;
   }
 
   /** Where a two-turn move could be aimed if it struck now: the turn it winds up, it aims at nobody. */
@@ -3265,6 +3299,17 @@ export class BattleEngine {
       actions.push({ kind: ActionKind.UndoMove, pokemonId: currentPokemonId });
     }
 
+    if (currentPokemon.isTrainer === true) {
+      // Endormi ou gelé, le dresseur ne fouille pas son sac, comme un Pokémon ne lance pas de capacité.
+      const incapacitated =
+        isAsleep ||
+        currentPokemon.statusEffects.some((status) => status.type === StatusType.Frozen);
+      if (!this.turnState.hasActed && !this.flinchedThisTurn && !incapacitated) {
+        actions.push(...listTrainerActions(this.state, currentPokemon));
+      }
+      return actions;
+    }
+
     if (this.megaOfferOf(currentPokemonId)?.blockedBy === null) {
       actions.push({ kind: ActionKind.MegaEvolve, pokemonId: currentPokemonId });
     }
@@ -3624,6 +3669,10 @@ export class BattleEngine {
         break;
       case ActionKind.MegaEvolve:
         result = this.executeMegaEvolve(currentPokemon);
+        break;
+      case ActionKind.UseItem:
+      case ActionKind.ThrowBall:
+        result = this.executeTrainerAction(currentPokemon, action);
         break;
     }
 
@@ -5727,6 +5776,10 @@ export class BattleEngine {
     types: PokemonType[],
     events: BattleEvent[],
   ): void {
+    // Un dresseur de l'Aventure ne craint pas les pièges (plan 255).
+    if (pokemon.isTrainer === true) {
+      return;
+    }
     switch (cell.kind) {
       case EntryHazardKind.Spikes:
       case EntryHazardKind.StealthRock: {
@@ -6831,6 +6884,130 @@ export class BattleEngine {
     return result.events;
   }
 
+  /** Objet ou ball du dresseur (Aventure, plan 255). */
+  private executeTrainerAction(
+    trainer: PokemonInstance,
+    action: Extract<Action, { kind: typeof ActionKind.UseItem | typeof ActionKind.ThrowBall }>,
+  ): ActionResult {
+    if (trainer.isTrainer !== true || this.turnState.hasActed) {
+      return { success: false, events: [], error: ActionError.InvalidAction };
+    }
+    const events: BattleEvent[] = [];
+    let captured: PokemonInstance | null = null;
+    if (action.kind === ActionKind.UseItem) {
+      const itemEvents = applyAdventureItem(
+        this.state,
+        trainer,
+        action.itemId,
+        action.targetPosition,
+      );
+      if (itemEvents === null) {
+        return { success: false, events: [], error: ActionError.InvalidAction };
+      }
+      events.push(...itemEvents);
+    } else {
+      const thrown = throwAdventureBall(
+        this.state,
+        trainer,
+        action.itemId,
+        action.targetPosition,
+        this.random,
+      );
+      if (thrown === null) {
+        return { success: false, events: [], error: ActionError.InvalidAction };
+      }
+      events.push(...thrown.events);
+      captured = thrown.captured;
+      if (captured !== null) {
+        captured.currentHp = 0;
+        this.grid.setOccupant(captured.position, null);
+      }
+    }
+    for (const event of events) {
+      this.emit(event);
+    }
+    if (captured !== null) {
+      this.handleKo(captured.id, events);
+    }
+    this.turnState.hasActed = true;
+    // Un objet ou une ball engage le tour : le déplacement d'avant ne s'annule plus.
+    this.preMoveSnapshot = null;
+    return { success: true, events };
+  }
+
+  /**
+   * Décompte des dresseurs à terre : chaque tour d'un adversaire vivant les rapproche du retour, à
+   * tous leurs coups (TRAINER_HITS), sur leur case ou la case libre la plus proche (decision-1214).
+   */
+  private tickTrainerReturns(actorId: string, events: BattleEvent[]): void {
+    const adventure = this.state.adventure;
+    const actor = this.state.pokemon.get(actorId);
+    if (adventure === undefined || actor === undefined) {
+      return;
+    }
+    for (const [trainerId, remaining] of Object.entries(adventure.trainerKoCountdown)) {
+      const trainer = this.state.pokemon.get(trainerId);
+      if (
+        trainer === undefined ||
+        trainer.playerId === actor.playerId ||
+        actor.isTrainer === true
+      ) {
+        continue;
+      }
+      if (remaining > 1) {
+        adventure.trainerKoCountdown[trainerId] = remaining - 1;
+        continue;
+      }
+      const tile = this.findFreeTileNear(trainer.position);
+      if (tile === null) {
+        continue;
+      }
+      delete adventure.trainerKoCountdown[trainerId];
+      const previous = this.grid.getOccupant(trainer.position);
+      if (previous === trainer.id) {
+        this.grid.setOccupant(trainer.position, null);
+      }
+      trainer.position = tile;
+      this.grid.setOccupant(tile, trainer.id);
+      trainer.currentHp = TRAINER_HITS;
+      trainer.statusEffects = [];
+      trainer.volatileStatuses = [];
+      this.chargeTimeTurnSystem.onPokemonRevived(trainer.id);
+      const returned: BattleEvent = {
+        type: BattleEventType.TrainerReturned,
+        pokemonId: trainer.id,
+        hp: trainer.currentHp,
+        position: { ...tile },
+      };
+      this.emit(returned);
+      events.push(returned);
+    }
+  }
+
+  /** La case libre (sans occupant vivant) la plus proche, en anneaux de Manhattan croissants. */
+  private findFreeTileNear(origin: Position): Position | null {
+    const height = this.state.grid.length;
+    const width = this.state.grid[0]?.length ?? 0;
+    for (let radius = 0; radius < width + height; radius++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const rest = radius - Math.abs(dx);
+        for (const dy of rest === 0 ? [0] : [-rest, rest]) {
+          const position = { x: origin.x + dx, y: origin.y + dy };
+          const tile = this.grid.getTile(position);
+          if (tile === null || !isTerrainPassable(tile.terrain)) {
+            continue;
+          }
+          const occupantId = this.grid.getOccupant(position);
+          const occupant = occupantId === null ? undefined : this.state.pokemon.get(occupantId);
+          if (occupant === undefined || occupant.currentHp <= 0) {
+            return position;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   private handleKo(pokemonId: string, events: BattleEvent[], isForfeit = false): void {
     const pokemon = this.state.pokemon.get(pokemonId);
     if (!pokemon) {
@@ -6939,7 +7116,9 @@ export class BattleEngine {
     events.push(eliminatedEvent);
 
     if (!isForfeit) {
-      this.report(soulHeartBoosts(this.state, pokemonId), events);
+      if (pokemon.isTrainer !== true) {
+        this.report(soulHeartBoosts(this.state, pokemonId), events);
+      }
       const received = receiveTalent(
         this.state,
         pokemon,
@@ -6951,6 +7130,14 @@ export class BattleEngine {
       if (received.length > 0) {
         this.emitPositionLinkedChecks(events);
       }
+    }
+
+    if (pokemon.isTrainer === true && this.state.adventure !== undefined) {
+      const foes = [...this.state.pokemon.values()].filter(
+        (other) => other.playerId !== pokemon.playerId && countsForSide(other),
+      ).length;
+      this.state.adventure.trainerKoCountdown[pokemonId] =
+        Math.max(1, foes) * TRAINER_KO_TURNS_PER_FOE;
     }
 
     this.checkVictory();
@@ -6973,7 +7160,8 @@ export class BattleEngine {
   private checkVictory(): void {
     const playersAlive = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
-      if (pokemon.currentHp > 0) {
+      // Un dresseur debout ne fait pas durer un camp sans Pokémon (decision-1214).
+      if (countsForSide(pokemon)) {
         playersAlive.add(pokemon.playerId);
       }
     }
@@ -7015,7 +7203,7 @@ export class BattleEngine {
     const camps = new Set<string>();
     for (const pokemon of this.state.pokemon.values()) {
       camps.add(pokemon.playerId);
-      if (pokemon.currentHp > 0) {
+      if (countsForSide(pokemon)) {
         standing.add(pokemon.playerId);
       }
     }
@@ -7264,45 +7452,21 @@ export class BattleEngine {
       actionCost = computeCtActionCost(this.turnState.hasMoved, true, moveCost);
     }
 
-    const ctMap = new Map<string, number>(
-      Object.entries(this.chargeTimeTurnSystem.getCtSnapshot()),
-    );
-    const activeCt = ctMap.get(activePokemonId) ?? 0;
-    ctMap.set(activePokemonId, activeCt - actionCost);
-
-    const livePokemonIds = new Set(
-      [...this.state.pokemon.values()].filter((p) => p.currentHp > 0).map((p) => p.id),
-    );
-    for (const id of [...ctMap.keys()]) {
-      if (!livePokemonIds.has(id)) {
-        ctMap.delete(id);
+    // Simulée sur une copie du planificateur : la frise suit exactement ses règles, cadence des
+    // dresseurs comprise (plan 255).
+    const simulation = this.chargeTimeTurnSystem.clone();
+    simulation.onActionComplete(activePokemonId, actionCost);
+    for (const pokemon of this.state.pokemon.values()) {
+      if (pokemon.currentHp <= 0) {
+        simulation.onPokemonKO(pokemon.id);
       }
     }
 
     const result: CtTimelineEntry[] = [];
-    const MAX_TICKS = 10_000;
-    let ticks = 0;
-
-    while (result.length < count && ticks < MAX_TICKS) {
-      let bestId: string | null = null;
-      let bestCt = CT_THRESHOLD - 1;
-      for (const [id, ct] of ctMap) {
-        if (ct > bestCt || (ct === bestCt && bestId !== null && id < bestId)) {
-          bestId = id;
-          bestCt = ct;
-        }
-      }
-
-      if (bestId === null) {
-        for (const [id, ct] of ctMap) {
-          ctMap.set(id, ct + this.getCtGainForPokemon(id));
-        }
-        ticks++;
-      } else {
-        result.push({ pokemonId: bestId, ct: ctMap.get(bestId) ?? 0 });
-        const current = ctMap.get(bestId) ?? 0;
-        ctMap.set(bestId, current - CT_WAIT);
-      }
+    while (result.length < count && simulation.hasActors()) {
+      const nextId = simulation.getNextActorId();
+      result.push({ pokemonId: nextId, ct: simulation.ctOf(nextId) });
+      simulation.onActionComplete(nextId, CT_WAIT);
     }
 
     return result;
@@ -7375,6 +7539,8 @@ export class BattleEngine {
       this.confusedThisTurn = false;
       this.confusionChecked = false;
       this.flinchedThisTurn = false;
+
+      this.tickTrainerReturns(nextPokemonId, events);
 
       this.state.activePokemonId = nextPokemonId;
       this.syncCtSnapshot();

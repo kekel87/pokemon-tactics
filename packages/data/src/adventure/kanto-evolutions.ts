@@ -1,0 +1,109 @@
+// Évolutions des 151 premiers Pokémon (Rouge Feu, pret/pokefirered, evolution.h), adaptées à
+// l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
+// le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
+
+export interface LevelEvolution {
+  readonly from: string;
+  readonly to: string;
+  readonly level: number;
+}
+
+export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
+  { from: "bulbasaur", to: "ivysaur", level: 16 },
+  { from: "ivysaur", to: "venusaur", level: 32 },
+  { from: "charmander", to: "charmeleon", level: 16 },
+  { from: "charmeleon", to: "charizard", level: 36 },
+  { from: "squirtle", to: "wartortle", level: 16 },
+  { from: "wartortle", to: "blastoise", level: 36 },
+  { from: "caterpie", to: "metapod", level: 7 },
+  { from: "metapod", to: "butterfree", level: 10 },
+  { from: "weedle", to: "kakuna", level: 7 },
+  { from: "kakuna", to: "beedrill", level: 10 },
+  { from: "pidgey", to: "pidgeotto", level: 18 },
+  { from: "pidgeotto", to: "pidgeot", level: 36 },
+  { from: "rattata", to: "raticate", level: 20 },
+  { from: "spearow", to: "fearow", level: 20 },
+  { from: "ekans", to: "arbok", level: 22 },
+  { from: "sandshrew", to: "sandslash", level: 22 },
+  { from: "nidoran-f", to: "nidorina", level: 16 },
+  { from: "nidoran-m", to: "nidorino", level: 16 },
+  { from: "zubat", to: "golbat", level: 22 },
+  { from: "oddish", to: "gloom", level: 21 },
+  { from: "paras", to: "parasect", level: 24 },
+  { from: "venonat", to: "venomoth", level: 31 },
+  { from: "diglett", to: "dugtrio", level: 26 },
+  { from: "meowth", to: "persian", level: 28 },
+  { from: "psyduck", to: "golduck", level: 33 },
+  { from: "mankey", to: "primeape", level: 28 },
+  { from: "poliwag", to: "poliwhirl", level: 25 },
+  { from: "abra", to: "kadabra", level: 16 },
+  { from: "machop", to: "machoke", level: 28 },
+  { from: "bellsprout", to: "weepinbell", level: 21 },
+  { from: "tentacool", to: "tentacruel", level: 30 },
+  { from: "geodude", to: "graveler", level: 25 },
+  { from: "ponyta", to: "rapidash", level: 40 },
+  { from: "slowpoke", to: "slowbro", level: 37 },
+  { from: "magnemite", to: "magneton", level: 30 },
+  { from: "doduo", to: "dodrio", level: 31 },
+  { from: "seel", to: "dewgong", level: 34 },
+  { from: "grimer", to: "muk", level: 38 },
+  { from: "gastly", to: "haunter", level: 25 },
+  { from: "drowzee", to: "hypno", level: 26 },
+  { from: "krabby", to: "kingler", level: 28 },
+  { from: "voltorb", to: "electrode", level: 30 },
+  { from: "cubone", to: "marowak", level: 28 },
+  { from: "koffing", to: "weezing", level: 35 },
+  { from: "rhyhorn", to: "rhydon", level: 42 },
+  { from: "horsea", to: "seadra", level: 32 },
+  { from: "goldeen", to: "seaking", level: 33 },
+  { from: "magikarp", to: "gyarados", level: 20 },
+  { from: "omanyte", to: "omastar", level: 40 },
+  { from: "kabuto", to: "kabutops", level: 40 },
+  { from: "dratini", to: "dragonair", level: 30 },
+  { from: "dragonair", to: "dragonite", level: 55 },
+  // Bonheur dans le jeu : un niveau ici (niveau choisi, à valider par l'humain).
+  { from: "golbat", to: "crobat", level: 40 },
+  { from: "chansey", to: "blissey", level: 40 },
+];
+
+export interface ItemEvolution {
+  readonly from: string;
+  readonly to: string;
+  /** Id d'un objet du sac de l'Aventure (`AdventureItemId`). */
+  readonly item: string;
+}
+
+export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
+  { from: "pikachu", to: "raichu", item: "thunder-stone" },
+  { from: "nidorina", to: "nidoqueen", item: "moon-stone" },
+  { from: "nidorino", to: "nidoking", item: "moon-stone" },
+  { from: "clefairy", to: "clefable", item: "moon-stone" },
+  { from: "jigglypuff", to: "wigglytuff", item: "moon-stone" },
+  { from: "vulpix", to: "ninetales", item: "fire-stone" },
+  { from: "growlithe", to: "arcanine", item: "fire-stone" },
+  { from: "gloom", to: "vileplume", item: "leaf-stone" },
+  { from: "weepinbell", to: "victreebel", item: "leaf-stone" },
+  { from: "exeggcute", to: "exeggutor", item: "leaf-stone" },
+  { from: "poliwhirl", to: "poliwrath", item: "water-stone" },
+  { from: "shellder", to: "cloyster", item: "water-stone" },
+  { from: "staryu", to: "starmie", item: "water-stone" },
+  { from: "eevee", to: "vaporeon", item: "water-stone" },
+  { from: "eevee", to: "jolteon", item: "thunder-stone" },
+  { from: "eevee", to: "flareon", item: "fire-stone" },
+  // Par échange dans le jeu, avec ou sans objet tenu.
+  { from: "kadabra", to: "alakazam", item: "linking-cord" },
+  { from: "machoke", to: "machamp", item: "linking-cord" },
+  { from: "graveler", to: "golem", item: "linking-cord" },
+  { from: "haunter", to: "gengar", item: "linking-cord" },
+  { from: "poliwhirl", to: "politoed", item: "linking-cord" },
+  { from: "slowpoke", to: "slowking", item: "linking-cord" },
+  { from: "onix", to: "steelix", item: "linking-cord" },
+  { from: "seadra", to: "kingdra", item: "linking-cord" },
+  { from: "scyther", to: "scizor", item: "linking-cord" },
+  { from: "porygon", to: "porygon2", item: "linking-cord" },
+];
+
+/** L'évolution qu'un objet déclenche sur cette espèce, s'il en déclenche une. */
+export function itemEvolutionOf(species: string, item: string): ItemEvolution | undefined {
+  return ITEM_EVOLUTIONS.find((entry) => entry.from === species && entry.item === item);
+}

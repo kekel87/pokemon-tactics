@@ -1,3 +1,4 @@
+import { trainerDamage } from "../../adventure/battle/adventure-battle-state";
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
 import type { BattleEvent } from "../../types/battle-event";
@@ -50,7 +51,7 @@ function strikeOnce(
   target: PokemonInstance,
 ): { events: BattleEvent[]; isShellHit: boolean } {
   const caster = context.attacker;
-  const damage = Math.max(1, Math.floor(target.currentHp / 2));
+  const damage = trainerDamage(target, Math.max(1, Math.floor(target.currentHp / 2)));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
     return { events: cloneEvents, isShellHit: false };

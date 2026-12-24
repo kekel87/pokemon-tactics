@@ -1,3 +1,5 @@
+import { type PokemonInstance, startingDefinitionId } from "@pokemon-tactic/core";
+import { TRAINER_DEFINITION_PREFIX } from "../adventure/trainer-characters";
 import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
 import { localizedText } from "./localized-text";
 import locationsEn from "./locations.en.json";
@@ -29,7 +31,17 @@ export function getMoveName(moveId: string, language: string): string {
   return moveNames[language]?.[moveId] ?? moveNamesEn[moveId] ?? moveId;
 }
 
+/** Le dresseur de l'Aventure sur la grille (`trainer-<sprite>`, plan 255) n'a pas de nom d'espèce. */
+const TRAINER_LABEL: Record<string, string> = {
+  fr: "Dresseur",
+  en: "Trainer",
+  es: "Entrenador",
+};
+
 export function getPokemonName(pokemonId: string, language: string): string {
+  if (pokemonId.startsWith(TRAINER_DEFINITION_PREFIX)) {
+    return TRAINER_LABEL[language] ?? TRAINER_LABEL.en ?? pokemonId;
+  }
   // A form outside the roster (Giratina Originel, Arceus Feu) keeps its species' name.
   const nameId = pokemonId in pokemonNamesEn ? pokemonId : getSpeciesId(pokemonId);
   return pokemonNames[language]?.[nameId] ?? pokemonNamesEn[nameId] ?? nameId;
@@ -51,6 +63,14 @@ export function getPokemonNameParts(pokemonId: string, language: string): Pokemo
   }
   // English puts the form before the species (`Alolan Raichu`), French and Spanish after it.
   return { species, form: fullName.replace(species, "").replace(/\s+/g, " ").trim() };
+}
+
+/**
+ * Nom d'une unité sur la grille : son nom propre (dresseur de l'Aventure), sinon celui de l'espèce,
+ * sans la forme prise en combat.
+ */
+export function getUnitName(unit: PokemonInstance, language: string): string {
+  return unit.displayName ?? getPokemonName(startingDefinitionId(unit), language);
 }
 
 const locationNames: Record<string, Record<string, string>> = {

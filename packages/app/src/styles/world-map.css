@@ -11,6 +11,38 @@
     overflow: hidden;
   }
 
+  /* L'interface posée sur la carte, à l'échelle de l'écran (`--wm-scale`, posé par l'écran). Le calque
+     laisse passer le pointeur vers la carte ; ses enfants le reprennent. */
+  .wm-ui {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: calc(100% / var(--wm-scale, 1));
+    block-size: calc(100% / var(--wm-scale, 1));
+    transform: scale(var(--wm-scale, 1));
+    transform-origin: 0 0;
+    pointer-events: none;
+
+    & > :where(*) {
+      pointer-events: auto;
+    }
+  }
+
+  /* Pendant un dialogue, la carte s'efface un peu derrière la boîte : un voile, pas un filtre sur le
+     canvas, qui se redessine à chaque image. */
+  .wm-ui:has(> .adv-dialogue:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-dialogue-dim);
+    pointer-events: none;
+  }
+
+  /* La légende des contrôles de la carte se range : la boîte la recouvrait sur un petit écran. */
+  .wm-ui:has(> .adv-dialogue:not([hidden])) .wm-legend {
+    visibility: hidden;
+  }
+
   .wm-canvas {
     display: block;
     /* Le navigateur ne doit ni défiler ni zoomer la page : glissé et pincement sont à la carte. */
@@ -195,5 +227,19 @@
       color: var(--color-text-dim);
       cursor: default;
     }
+
+    /* L'action qui fait avancer la trame : en jaune, avec la bulle « ! » de la carte en petit. */
+    &[data-quest] {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      color: var(--color-accent);
+    }
+  }
+
+  /* Le « ! » pixel de la carte (2 × 9), jaune comme le texte, centré sur la ligne. */
+  .wm-menu-quest {
+    block-size: 0.7em;
+    aspect-ratio: 2 / 9;
   }
 }
