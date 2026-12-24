@@ -290,15 +290,18 @@ describe("Johto story", () => {
       ...story.gifts,
       ...story.rivalStages,
       ...story.questSteps,
-      story.errand.receive,
-      story.errand.deliver,
+      ...story.visits,
     ].map((entry) => entry.nodeId);
 
     expect(story.edgeLocks.filter(({ between }) => !links.has(between.join(">")))).toEqual([]);
     expect(
-      [...places, ...Object.keys(story.gymLocks), ...story.placesWithoutSighting].filter(
-        (id) => !nodeIds.has(id),
-      ),
+      [
+        ...places,
+        story.home,
+        ...Object.keys(story.gymLocks),
+        ...Object.keys(story.shops.inTown),
+        ...story.placesWithoutSighting,
+      ].filter((id) => !nodeIds.has(id)),
     ).toEqual([]);
   });
 
@@ -329,6 +332,9 @@ describe("Johto story", () => {
       } else if (goal.kind === "flag") {
         const site = story.sites.find(({ reward }) => reward.flag === goal.flag);
         const legend = story.legends.find(({ species }) => goal.flag === `legend:${species}`);
+        const visit = story.visits.find(({ gives }) => gives.flag === goal.flag);
+        expect(site ?? legend ?? visit, label).toBeDefined();
+        expect(progress.meets(visit?.needs), label).toBe(true);
         expect(progress.meets(site?.lock?.needs), label).toBe(true);
         expect(progress.meets(legend?.needs), label).toBe(true);
       }

@@ -1,12 +1,20 @@
 import { personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
+import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
 
 /**
  * Les textes de la trame de l'Aventure (plan 255) : dialogues, bilans, menus propres au solo.
- * Tenus à part des locales du jeu (`i18n/locales`) parce qu'ils forment un script qui grossira à
- * chaque région ; même règle de repli : l'anglais quand une langue n'a pas la clé.
+ * Tenus à part des locales du jeu (`i18n/locales`) parce qu'ils forment un script qui grossit à
+ * chaque région (`johto-text.ts`) ; même règle de repli : l'anglais quand une langue n'a pas la clé.
  */
 const FR = {
+  ...JOHTO_FR,
+  "region.choose": "Dans quelle région commence ton aventure ?",
+  "region.kanto": "Kanto",
+  "region.johto": "Johto",
+  "person.oak": "Prof. Chen",
+  "person.blue": "Blue",
+  "person.bill": "Léo",
   "oak.hello": "Bonjour ! Bienvenue dans le monde des Pokémon !",
   "oak.me": "Je m'appelle Chen. Les gens m'appellent le Prof Pokémon.",
   "oak.world":
@@ -292,6 +300,10 @@ const FR = {
 export type StoryKey = keyof typeof FR;
 
 const EN: Partial<Record<StoryKey, string>> = {
+  ...JOHTO_EN,
+  "region.choose": "In which region does your adventure begin?",
+  "person.oak": "Prof. Oak",
+  "person.bill": "Bill",
   "oak.hello": "Hello there! Welcome to the world of Pokémon!",
   "oak.me": "My name is Oak. People call me the Pokémon Prof.",
   "oak.world":
@@ -560,6 +572,10 @@ const EN: Partial<Record<StoryKey, string>> = {
 };
 
 const ES: Partial<Record<StoryKey, string>> = {
+  ...JOHTO_ES,
+  "region.choose": "¿En qué región empieza tu aventura?",
+  "person.oak": "Prof. Oak",
+  "person.bill": "Bill",
   "site.next": "Más adelante te espera otro entrenador.",
   "site.nextGroup": "Más adelante te esperan más entrenadores.",
   "site.fight": "Aceptar el combate",

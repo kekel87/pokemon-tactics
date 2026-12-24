@@ -1,4 +1,13 @@
-import { badgeStep, flagStep, legendFlag, type RegionStory } from "./region-story";
+import { KantoKeyItem } from "./kanto-story";
+import {
+  badgeStep,
+  flagStep,
+  legendFlag,
+  type RegionStory,
+  type StoryPerson,
+} from "./region-story";
+import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
+import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
  * La trame de Johto (plan 322), de Bourg Geon à la Ligue : celle de HeartGold, réduite à ses verrous.
@@ -6,6 +15,7 @@ import { badgeStep, flagStep, legendFlag, type RegionStory } from "./region-stor
  * elle, jamais un objet clé de Kanto.
  */
 export const JohtoFlag = {
+  IntroDone: "johto-intro-done",
   EggReceived: "johto-egg-received",
   EggDelivered: "johto-egg-delivered",
   SproutTowerCleared: "johto-sprout-tower",
@@ -42,7 +52,41 @@ const SUDOWOODO = { needs: { badge: "plain-badge" }, reason: "johto.lock.sudowoo
 /** Des rebords : dans le jeu, ces routes ne font que descendre d'Ébènelle. */
 const LEDGES = { needs: { flag: JohtoFlag.RadioTowerFreed }, reason: "johto.lock.ledges" } as const;
 
+// Portraits empruntés, sauf celui de Chen : au scientifique, au gentleman, et le même que le rival en combat.
+const ELM = { portrait: "scientist", name: "person.elm" } as const satisfies StoryPerson<string>;
+const MR_POKEMON = {
+  portrait: "gentleman",
+  name: "person.mrPokemon",
+} as const satisfies StoryPerson<string>;
+const OAK = { portrait: "oak", name: "person.oak" } as const satisfies StoryPerson<string>;
+const SILVER = {
+  portrait: TRAINER_CHARACTERS.silver.portrait,
+  name: "person.silver",
+} as const satisfies StoryPerson<string>;
+
+/** L'Œuf Mystère de M. Pokémon, à rapporter au Prof. Orme : la seule clé de Johto qui se rend. */
+const MYSTERY_EGG = "mystery-egg";
+
 export const JOHTO_STORY = {
+  home: "new-bark-town",
+  intro: {
+    doneFlag: JohtoFlag.IntroDone,
+    hello: [
+      { by: ELM, text: "johto.elm.hello" },
+      { by: ELM, text: "johto.elm.me" },
+      { by: ELM, text: "johto.elm.world" },
+    ],
+    askName: { by: ELM, text: "johto.elm.askName" },
+    beforeChoice: [{ by: ELM, text: "johto.elm.errand" }],
+    choose: { by: ELM, text: "johto.elm.choose" },
+    confirm: { by: ELM, text: "johto.elm.confirm" },
+    end: [
+      { by: ELM, text: "johto.elm.trainer" },
+      { by: ELM, text: "johto.elm.go" },
+    ],
+  },
+  // Pas de combat au labo dans ce jeu : le premier dresseur de la Route 30, qu'on ne contourne pas.
+  tutorialTrainer: "johto-youngster-joey",
   starters: ["chikorita", "cyndaquil", "totodile"],
   rivalStarters: {
     chikorita: ["cyndaquil", "quilava", "typhlosion"],
@@ -60,10 +104,52 @@ export const JOHTO_STORY = {
     "leader-clair": "rising-badge",
   },
   championFlag: JohtoFlag.HallOfFame,
-  // L'Œuf Mystère de M. Pokémon, à rapporter au Prof. Orme.
-  errand: {
-    receive: { nodeId: "route-30-3", flag: JohtoFlag.EggReceived },
-    deliver: { nodeId: "new-bark-town", flag: JohtoFlag.EggDelivered },
+  rival: {
+    ...SILVER,
+    won: "johto.rival.won",
+    lost: "johto.rival.lost",
+    site: "johto.rival.site",
+  },
+  visits: [
+    {
+      id: "mystery-egg",
+      nodeId: "route-30-3",
+      label: "johto.visit.mrPokemon",
+      before: [
+        { by: MR_POKEMON, text: "johto.mrPokemon.egg" },
+        { text: "johto.egg.got", obtained: true },
+        { by: OAK, text: "johto.oak.pokedex" },
+        { text: "johto.pokedex.got", obtained: true },
+        { by: MR_POKEMON, text: "johto.mrPokemon.rest" },
+      ],
+      gives: {
+        keyItems: [MYSTERY_EGG, KantoKeyItem.Pokedex],
+        flag: JohtoFlag.EggReceived,
+        heals: true,
+      },
+    },
+    {
+      id: "mystery-egg-delivery",
+      nodeId: "new-bark-town",
+      label: "johto.visit.elmLab",
+      needs: { flag: JohtoFlag.EggReceived },
+      before: [{ by: ELM, text: "johto.elm.egg" }],
+      gives: { takes: MYSTERY_EGG, items: { "poke-ball": 5 }, flag: JohtoFlag.EggDelivered },
+      after: [
+        { text: "johto.balls.got", obtained: true },
+        { by: ELM, text: "johto.elm.gyms" },
+      ],
+    },
+  ],
+  // Le Centre Commercial de Doublonville tient lieu de celui de Céladopole ; la suite après le Repaire Rocket.
+  shops: {
+    everywhere: SHOP_ITEMS,
+    inTown: {
+      "goldenrod-city": EVOLUTION_ITEMS,
+      "mahogany-town": LATE_ITEMS,
+      "blackthorn-city": LATE_ITEMS,
+      "indigo-plateau": LATE_ITEMS,
+    },
   },
   rivalStages: [
     {
@@ -215,6 +301,7 @@ export const JOHTO_STORY = {
       id: "johto-elite-four",
       nodeId: "indigo-plateau",
       label: "johto.site.eliteFour",
+      restartsOnDefeat: true,
       lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "johto.lock.badges" },
       reward: { flag: JohtoFlag.HallOfFame, text: "johto.reward.hallOfFame" },
     },

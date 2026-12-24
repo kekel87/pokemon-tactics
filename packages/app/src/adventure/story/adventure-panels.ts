@@ -32,7 +32,7 @@ import {
 } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
-import { kantoPokedex, type PokedexEntry, PokedexStatus } from "../campaign/pokedex";
+import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
 import { regionOf } from "./regions";
 import { badgeName, itemName, story } from "./story-text";
@@ -217,7 +217,7 @@ export class AdventurePanels {
   /** L'en-tête, avec les compteurs et « Fermer », reste en place ; seule la liste défile. */
   pokedex(): void {
     this.show(() => {
-      const entries = kantoPokedex(requireAdventure());
+      const entries = regionPokedex(requireAdventure());
       const caught = entries.filter((entry) => entry.status === PokedexStatus.Caught);
       const known = entries.filter((entry) => entry.status !== PokedexStatus.Unknown);
       const heading = el("div", "adv-grow");

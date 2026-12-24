@@ -1,5 +1,9 @@
 import type { WorldMap } from "@pokemon-tactic/core";
 import type { AdventureTrainer } from "./adventure-trainer";
+import { JOHTO_ENCOUNTERS } from "./johto-encounters";
+import { JOHTO_STORY } from "./johto-story";
+import { JOHTO_TRAINERS } from "./johto-trainers";
+import { loadJohtoWorldMap } from "./johto-world-map";
 import { KANTO_ENCOUNTERS } from "./kanto-encounters";
 import { KANTO_STORY } from "./kanto-story";
 import { KANTO_TRAINERS } from "./kanto-trainers";
@@ -9,6 +13,7 @@ import type { WildEncounterSlot } from "./wild-encounter";
 
 export const AdventureRegionId = {
   Kanto: "kanto",
+  Johto: "johto",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -19,6 +24,11 @@ export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof Adventur
  */
 export interface AdventureRegion<Text extends string> {
   readonly id: AdventureRegionId;
+  readonly name: Text;
+  /** Le Pokédex va du n° 1 à celui-ci : une région compte aussi les espèces des précédentes. */
+  readonly lastDexNumber: number;
+  /** Pistes de combat (`music-track-table.ts`) ; les sauvages et le rival ont les mêmes partout. */
+  readonly music: { readonly trainer: string; readonly leader: string };
   readonly trainers: readonly AdventureTrainer[];
   /** Par nœud de la carte. */
   readonly encounters: Readonly<Record<string, readonly WildEncounterSlot[]>>;
@@ -28,8 +38,23 @@ export interface AdventureRegion<Text extends string> {
 
 export const KANTO_REGION = {
   id: AdventureRegionId.Kanto,
+  name: "region.kanto",
+  lastDexNumber: 151,
+  music: { trainer: "hgss-kanto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: KANTO_TRAINERS,
   encounters: KANTO_ENCOUNTERS,
   story: KANTO_STORY,
   loadWorldMap: loadKantoWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const JOHTO_REGION = {
+  id: AdventureRegionId.Johto,
+  name: "region.johto",
+  lastDexNumber: 251,
+  // Aucun thème de champion de Johto dans le paquet : celui de Kanto en attendant.
+  music: { trainer: "hgss-johto-trainer", leader: "bw2-kanto-gym-leader" },
+  trainers: JOHTO_TRAINERS,
+  encounters: JOHTO_ENCOUNTERS,
+  story: JOHTO_STORY,
+  loadWorldMap: loadJohtoWorldMap,
 } as const satisfies AdventureRegion<string>;

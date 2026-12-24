@@ -1,4 +1,4 @@
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   arrivalEvent,
@@ -7,8 +7,8 @@ import {
   lockedNodes,
   nextGymOpponents,
   nextQuestNode,
-  questAt,
   rivalAt,
+  visitsAt,
 } from "../story/storyline";
 import { migrateSave } from "./adventure-save";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
@@ -22,7 +22,7 @@ describe("test saves", () => {
   it("after the lab: the parcel waits in Viridian, the north exit is closed", () => {
     const save = buildTestSave("apres-labo");
     expect(save.defeatedTrainers).toEqual([rivalAt(save, "pallet-town")?.id]);
-    expect(questAt(save, "viridian-city")).toBe("parcel");
+    expect(visitsAt(save, "viridian-city")[0]?.id).toBe("parcel");
     expect(lockBetween(save, "viridian-city", "route-2-1")).toBe("lock.north");
   });
 
@@ -61,6 +61,21 @@ describe("test saves", () => {
 
   it("after the League: Mewtwo waits in Cerulean Cave", () => {
     expect(legendAt(buildTestSave("apres-ligue"), "cerulean-cave")?.species).toBe("mewtwo");
+  });
+
+  it("start of Johto: at home with the starter, the quest goes to Mr. Pokémon", () => {
+    const save = buildTestSave("johto-depart", "totodile");
+    expect(save.region).toBe(AdventureRegionId.Johto);
+    expect(save.team.map((pokemon) => pokemon.species)).toEqual(["totodile"]);
+    expect(nextQuestNode(save)).toBe("route-30-3");
+    expect(arrivalEvent(save, "cherrygrove-city", null)).toBeNull();
+  });
+
+  it("before Falkner: only the leader is left in the gym, the egg is back at the lab", () => {
+    const save = buildTestSave("johto-albert");
+    expect(nextQuestNode(save)).toBe("violet-city");
+    expect(nextGymOpponents(save, "violet-city").map(({ id }) => id)).toEqual(["leader-falkner"]);
+    expect(save.keyItems).toEqual(["pokedex"]);
   });
 
   it("builds the same save twice", () => {

@@ -1,4 +1,12 @@
-import { badgeStep, flagStep, keyStep, legendFlag, type RegionStory } from "./region-story";
+import {
+  badgeStep,
+  flagStep,
+  keyStep,
+  legendFlag,
+  type RegionStory,
+  type StoryPerson,
+} from "./region-story";
+import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 
 /**
  * La trame de Kanto (plans 255 et 259), de Bourg Palette à la Ligue puis Mewtwo : celle de Rouge Feu.
@@ -46,7 +54,39 @@ const SNORLAX = {
   readyReason: "lock.snorlaxFlute",
 } as const;
 
+const OAK = { portrait: "oak", name: "person.oak" } as const satisfies StoryPerson<string>;
+const BLUE = { portrait: "blue", name: "person.blue" } as const satisfies StoryPerson<string>;
+const BILL = { portrait: "bill", name: "person.bill" } as const satisfies StoryPerson<string>;
+const CLERK = { portrait: "clerk", name: "menu.shop" } as const satisfies StoryPerson<string>;
+
 export const KANTO_STORY = {
+  home: "pallet-town",
+  intro: {
+    doneFlag: KantoFlag.IntroDone,
+    hello: [
+      { by: OAK, text: "oak.hello" },
+      { by: OAK, text: "oak.me" },
+      { by: OAK, text: "oak.world" },
+    ],
+    askName: { by: OAK, text: "oak.askName" },
+    beforeChoice: [
+      { by: OAK, text: "oak.rival" },
+      { by: BLUE, text: "blue.hey" },
+    ],
+    choose: { by: OAK, text: "oak.choose" },
+    confirm: { by: OAK, text: "oak.confirm" },
+    rivalPick: { by: BLUE, text: "blue.pick" },
+    end: [
+      { by: BLUE, text: "blue.challenge" },
+      { by: OAK, text: "oak.trainer" },
+    ],
+    battle: {
+      won: "blue.wonLab",
+      lost: "blue.lostLab",
+      after: { by: OAK, text: "oak.afterLab" },
+    },
+  },
+  tutorialTrainer: "rival-oaks-lab",
   starters: ["bulbasaur", "charmander", "squirtle"],
   rivalStarters: {
     bulbasaur: ["charmander", "charmeleon", "charizard"],
@@ -64,9 +104,71 @@ export const KANTO_STORY = {
     "leader-giovanni": "earth-badge",
   },
   championFlag: KantoFlag.HallOfFame,
-  errand: {
-    receive: { nodeId: "viridian-city", flag: KantoFlag.ParcelReceived },
-    deliver: { nodeId: "pallet-town", flag: KantoFlag.ParcelDelivered },
+  rival: {
+    ...BLUE,
+    won: "rival.won",
+    lost: "rival.lost",
+    site: "rival.site",
+    champion: { intro: "rival.champion", won: "champion.won" },
+  },
+  visits: [
+    {
+      id: "parcel",
+      nodeId: "viridian-city",
+      label: "menu.shop",
+      before: [
+        { by: CLERK, text: "clerk.parcel" },
+        { text: "parcel.got", obtained: true },
+      ],
+      gives: { keyItems: ["parcel"], flag: KantoFlag.ParcelReceived },
+    },
+    {
+      id: "parcel-delivery",
+      nodeId: "pallet-town",
+      label: "menu.lab",
+      needs: { flag: KantoFlag.ParcelReceived },
+      before: [{ by: OAK, text: "oak.parcel" }],
+      gives: {
+        takes: "parcel",
+        keyItems: [KantoKeyItem.Pokedex],
+        items: { "poke-ball": 5 },
+        flag: KantoFlag.ParcelDelivered,
+      },
+      after: [
+        { text: "parcel.reward", obtained: true },
+        { by: OAK, text: "oak.go" },
+      ],
+    },
+    {
+      id: "bill",
+      nodeId: "route-25-2",
+      label: "bill.place",
+      busy: "bill.busy",
+      gives: { keyItems: [KantoKeyItem.SsTicket] },
+      after: [{ by: BILL, text: "bill.thanks", obtained: true }],
+      again: { by: BILL, text: "bill.done" },
+    },
+    {
+      id: "safari",
+      nodeId: "safari-zone",
+      label: "safari.place",
+      gives: {
+        keyItems: [KantoKeyItem.Surf, KantoKeyItem.Strength],
+        flag: KantoFlag.SafariExplored,
+      },
+      after: [{ text: "safari.reward", obtained: true }],
+    },
+  ],
+  // À partir de Céladopole, de quoi finir la Ligue ; les pierres à son Centre Commercial, comme dans Rouge Feu.
+  shops: {
+    everywhere: SHOP_ITEMS,
+    inTown: {
+      "celadon-city": [...LATE_ITEMS, ...EVOLUTION_ITEMS],
+      "fuchsia-city": LATE_ITEMS,
+      "saffron-city": LATE_ITEMS,
+      "cinnabar-island": LATE_ITEMS,
+      "indigo-plateau": LATE_ITEMS,
+    },
   },
   rivalStages: [
     { nodeId: "cerulean-city", trainerPrefix: "rival-cerulean", text: "rival.cerulean" },
@@ -127,6 +229,7 @@ export const KANTO_STORY = {
       id: "elite-four",
       nodeId: "indigo-plateau",
       label: "site.elite-four",
+      restartsOnDefeat: true,
       lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "lock.badges" },
       reward: { flag: KantoFlag.HallOfFame, text: "reward.hallOfFame" },
     },

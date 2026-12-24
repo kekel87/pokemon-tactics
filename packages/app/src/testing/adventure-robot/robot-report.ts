@@ -1,10 +1,21 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { getPokemonName, legendFlag, type QuestGoal } from "@pokemon-tactic/data";
+import {
+  type AdventureRegion,
+  getPokemonName,
+  JohtoFlag,
+  legendFlag,
+  type QuestGoal,
+} from "@pokemon-tactic/data";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
 import { badgeOfLeader, regionOf } from "../../adventure/story/regions";
-import { badgeName, itemName } from "../../adventure/story/story-text";
-import { Flag, giftFlag, isOwnRival, KeyItem, siteCleared } from "../../adventure/story/storyline";
+import {
+  badgeName,
+  itemName,
+  type StoryKey,
+  story as text,
+} from "../../adventure/story/story-text";
+import { Flag, giftFlag, isOwnRival, siteCleared } from "../../adventure/story/storyline";
 
 /** Ce que coûte une étape de la trame. */
 export interface StageRecord {
@@ -24,10 +35,13 @@ export interface StageRecord {
 }
 
 export interface RunReport {
+  readonly region: AdventureRegion<StoryKey>;
+  /** Badge ou drapeau où la partie s'arrête ; sans lui, la fin de la trame. */
+  readonly until?: string;
   readonly starter: string;
   readonly seed: number;
   readonly stages: StageRecord[];
-  /** La trame est finie : Mewtwo rencontré. */
+  /** Le but est atteint. */
   finished: boolean;
   /** Pourquoi la partie s'arrête avant d'avoir tout ramassé, ou `null`. */
   stop: string | null;
@@ -59,17 +73,40 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [Flag.SafariExplored]: "Parc Safari",
   [Flag.SilphFreed]: "Sylphe SARL",
   [Flag.HallOfFame]: "Ligue Pokémon",
-  "legend:mewtwo": "Mewtwo",
+  [JohtoFlag.EggReceived]: "Œuf Mystère reçu",
+  [JohtoFlag.EggDelivered]: "Œuf Mystère livré",
 };
 
-export function goalLabel(goal: QuestGoal): string {
+function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
+  const legend = region.story.legends.find(({ species }) => legendFlag(species) === flag);
+  const site = region.story.sites.find(({ id, reward }) => (reward.flag ?? id) === flag);
+  return (
+    FLAG_LABELS[flag] ??
+    (legend && getPokemonName(legend.species, "fr")) ??
+    (site && text(site.label)) ??
+    flag
+  );
+}
+
+/** Le but de la partie, en clair : le badge ou le drapeau demandé, sinon la dernière étape de la trame. */
+export function runGoal({ region, until }: Pick<RunReport, "region" | "until">): string {
+  if (until !== undefined) {
+    return Object.values(region.story.badgeOfLeader).includes(until)
+      ? badgeName(until)
+      : flagLabel(region, until);
+  }
+  const last = region.story.questSteps.at(-1);
+  return last === undefined ? "" : goalLabel(region, last.goal);
+}
+
+export function goalLabel(region: AdventureRegion<StoryKey>, goal: QuestGoal): string {
   switch (goal.kind) {
     case "badge":
       return badgeName(badgeOfLeader(goal.leaderId) ?? goal.leaderId);
     case "key":
       return itemName(goal.item);
     case "flag":
-      return FLAG_LABELS[goal.flag] ?? goal.flag;
+      return flagLabel(region, goal.flag);
   }
 }
 
@@ -82,7 +119,12 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
       missing.push(`${badgeName(badge)} (${leader})`);
     }
   }
-  for (const item of Object.values(KeyItem)) {
+  const taken = new Set(story.visits.map(({ gives }) => gives.takes));
+  const keyItems = [
+    ...story.visits.flatMap(({ gives }) => gives.keyItems ?? []),
+    ...story.sites.flatMap(({ reward }) => reward.keyItem ?? []),
+  ].filter((item) => !taken.has(item));
+  for (const item of keyItems) {
     if (!save.keyItems.includes(item)) {
       missing.push(itemName(item));
     }
@@ -124,11 +166,15 @@ const pad = (value: string | number, width: number): string => String(value).pad
 export function formatRun(run: RunReport): string {
   const lines = [
     `=== ${getPokemonName(run.starter, "fr")}, graine ${run.seed} : ${
-      run.finished ? "Kanto terminé" : "ARRÊTÉ"
+      run.finished
+        ? run.until === undefined
+          ? `${text(run.region.name)} terminé`
+          : `${runGoal(run)} atteint`
+        : "ARRÊTÉ"
     }, ${run.battles} combats ===`,
   ];
   if (run.stop !== null) {
-    lines.push(`Arrêt${run.finished ? " après Mewtwo" : ""} : ${run.stop}`);
+    lines.push(`Arrêt${run.finished ? ` après ${runGoal(run)}` : ""} : ${run.stop}`);
   }
   lines.push(
     `${"Étape".padEnd(20)} dress. sauv. entr. capt. défaites niveaux       argent  tours max`,
