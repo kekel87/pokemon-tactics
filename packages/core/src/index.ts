@@ -7,6 +7,7 @@ export {
   profileForDifficulty,
   resolveAiDifficulty,
 } from "./ai/ai-profiles";
+export { createHealingGuard, type HealingGuard } from "./ai/healing-guard";
 export { pickAggressiveAction, pickRandomAction } from "./ai/index";
 export { createRepetitionGuard, type RepetitionGuard } from "./ai/repetition-guard";
 export { isSamePlay, pickScoredAction } from "./ai/scored-ai";

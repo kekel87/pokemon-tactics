@@ -4,7 +4,9 @@ import {
   type AiProfile,
   type BattleEngine,
   type BattleEvent,
+  createHealingGuard,
   createRepetitionGuard,
+  type HealingGuard,
   isSamePlay,
   type MoveDefinition,
   type PlayerId,
@@ -27,6 +29,8 @@ export class AiTeamController {
    * pour un seul aller-retour et dévierait des parties qui avançaient très bien.
    */
   private readonly repetitionGuard: RepetitionGuard = createRepetitionGuard();
+  /** Per controller too: what this side saw, it saw on its own turns. */
+  private readonly healingGuard: HealingGuard = createHealingGuard();
 
   constructor(
     engine: BattleEngine,
@@ -86,6 +90,7 @@ export class AiTeamController {
         this.profile,
         this.random,
         this.repetitionGuard.observe(state),
+        this.healingGuard.observe(state),
       );
 
       const result = this.engine.submitAction(this.playerId, action);
