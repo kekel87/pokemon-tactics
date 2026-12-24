@@ -42,6 +42,9 @@ const FOCUS_TINT = new Color4(1, 0.72, 0.3, 1);
 const HYPNOTIC_TINTS = [new Color4(0.85, 0.45, 1, 1), new Color4(1, 0.85, 0.4, 1)] as const;
 const BUZZ_TINT = new Color4(0.85, 1, 0.35, 1);
 const POWDER_TINT = new Color4(0.6, 1, 0.5, 0.75);
+const MOON_TINT = new Color4(1, 0.7, 0.9, 1);
+const PULSE_TINT = new Color4(0.45, 0.25, 0.6, 1);
+const SHOCK_TINT = new Color4(1, 0.4, 0.85, 1);
 const GLEAM_TINT = new Color4(1, 0.72, 0.9, 1);
 
 /** Lance-Flammes: a roaring cone of fire, then the whole line stays ablaze. */
@@ -646,48 +649,53 @@ export function bugBuzzCast({ context, origin, launch, target }: DedicatedScene)
   };
 }
 
-/** Poudre Dodo: a green powder thrown up around the caster, that drifts down on every tile. */
+/** Poudre Dodo: a pinch of spores bursts overhead and rains slowly, swaying, on every tile. */
 export function sleepPowderCast(scene: DedicatedScene): EffectLayout {
   const { context, launch, tiles } = scene;
-  const above = raised(launch, 0.8);
-  const settleMs = 300;
+  const above = raised(launch, 1.1);
+  const burstMs = 160;
+  const spreadMs = 260;
   const particles = [
-    ...splash("puff", above, {
-      count: 7,
-      reach: 1,
-      lifeMs: 420,
-      frameMs: 60,
-      scale: 0.9,
+    swelling("orb", launch, above, 0, burstMs, [0.1, 0.45], {
+      loop: ORB_MIDDLE_FRAMES,
       tint: POWDER_TINT,
       inFront: true,
     }),
+    ...[0, 90].map((startMs) =>
+      picture("ring", above, burstMs + startMs, {
+        scale: 1.7,
+        squash: 0.6,
+        tint: POWDER_TINT,
+        inFront: true,
+      }),
+    ),
     ...tiles.flatMap((tile, index) =>
-      [0, 1, 2, 3].map((pinch) => {
-        const seed = index * 4 + pinch;
+      [0, 1, 2, 3, 4].flatMap((pinch) => {
+        const seed = index * 5 + pinch;
         const spot = context
           .worldAt(tile)
-          .add(new Vector3(stray(seed) * 0.4, -0.35, stray(seed + 40) * 0.4));
-        const sway = 0.12 * stray(seed + 80);
-        return particle(
-          "spores",
-          spot,
-          spot,
-          settleMs * 0.4 + pinch * 90 + (index % 3) * 30,
-          620,
-          UNTINTED,
-          {
+          .add(new Vector3(stray(seed) * 0.42, -0.35, stray(seed + 40) * 0.42));
+        const top = raised(spot, 1.35);
+        const startMs = burstMs + (pinch % 3) * 40;
+        const sway = 0.14 * stray(seed + 80);
+        const look = {
+          loop: looped("spores"),
+          frameMs: 70,
+          scale: 1.6,
+          inFront: pinch % 2 === 0,
+        };
+        return [
+          particle("spores", above, top, startMs, spreadMs, UNTINTED, { ...look, arc: 0.35 }),
+          particle("spores", spot, spot, startMs + spreadMs, 560, UNTINTED, {
+            ...look,
             track: (progress) =>
-              new Vector3(Math.sin(progress * Math.PI * 3) * sway, 1.3 * (1 - progress), 0),
-            loop: looped("spores"),
-            frameMs: 70,
-            scale: 1.3,
-            inFront: pinch % 2 === 0,
-          },
-        );
+              new Vector3(Math.sin(progress * Math.PI * 3) * sway, 1.35 * (1 - progress), 0),
+          }),
+        ];
       }),
     ),
   ];
-  return { particles, impactMs: settleMs + 250 };
+  return { particles, impactMs: burstMs + spreadMs + 140 };
 }
 
 /** Éclat Magique: the caster lets out one great flash; its rays sweep every tile around it. */
@@ -823,3 +831,202 @@ const WEATHER_BITS: Partial<Record<PokemonType, MoveEffectStripKey>> = {
   [PokemonType.Ice]: "status-frozen",
   [PokemonType.Rock]: "projectile-rock",
 };
+
+/** Pouvoir Lunaire: a full moon rises over the caster, swells, and is hurled at the target. */
+export function moonblastCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const riseMs = 300;
+  const seat = raised(launch, 0.9);
+  const end = context.worldAt(target);
+  const flight = flightMs(tileDistance(origin, target)) * 1.1;
+  const moon = { loop: null, heldFrame: 0, tint: MOON_TINT, inFront: true };
+  return {
+    particles: [
+      swelling("moon", launch, seat, 0, riseMs, [0.5, 1.8], moon),
+      ...splash("ice-sparkle", seat, {
+        count: 7,
+        reach: 1.1,
+        start: 0.6,
+        lifeMs: 320,
+        frameMs: 46,
+        startMs: 60,
+        tint: MOON_TINT,
+        inFront: true,
+      }),
+      swelling("moon", seat, end, riseMs, flight, [1.8, 1.5], moon),
+      ...jet("orb", seat, end, {
+        shots: 8,
+        everyMs: 22,
+        startMs: riseMs + 25,
+        flightMs: flight,
+        scales: [0.3, 0.08],
+        loop: ORB_MIDDLE_FRAMES,
+        tint: MOON_TINT,
+      }),
+    ],
+    impactMs: riseMs + flight,
+  };
+}
+
+export function moonblastStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    ...[0, 90, 180].map((startMs) =>
+      picture("ring", point, startMs, {
+        scale: 1.4 * strength,
+        frameMs: 40,
+        tint: MOON_TINT,
+        inFront: true,
+      }),
+    ),
+    ...splash("ice-sparkle", point, {
+      count: 9,
+      reach: 1.2,
+      start: 0.25,
+      lifeMs: 400,
+      frameMs: 57,
+      scale: 1.3 * strength,
+      tint: MOON_TINT,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Éco-Sphère: life drawn out of the ground into a spiked green ball, that bursts into leaves. */
+export function energyBallCast({ context, origin, launch, target }: DedicatedScene): EffectLayout {
+  const chargeMs = 240;
+  const end = context.worldAt(target);
+  const flight = flightMs(tileDistance(origin, target)) * 1.1;
+  return {
+    particles: [
+      ...gather("absorb-mote", launch, {
+        count: 9,
+        radius: 0.9,
+        everyMs: 12,
+        lifeMs: 140,
+        scale: 0.8,
+        inFront: true,
+      }),
+      swelling("energy-ball", launch, launch, 0, chargeMs, [0.3, 1.3], {
+        frameMs: 40,
+        inFront: true,
+      }),
+      swelling("energy-ball", launch, end, chargeMs, flight, [1.3, 1.8], {
+        frameMs: 40,
+        inFront: true,
+      }),
+      ...jet("orb", launch, end, {
+        shots: 7,
+        everyMs: 24,
+        startMs: chargeMs + 25,
+        flightMs: flight,
+        scales: [0.4, 0.1],
+        loop: ORB_MIDDLE_FRAMES,
+        tint: LEAF_TINT,
+      }),
+    ],
+    impactMs: chargeMs + flight,
+  };
+}
+
+export function energyBallStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("energy-hit", point, 0, { scale: 2.6 * strength, frameMs: 60, inFront: true }),
+    picture("ring", point, 60, { scale: 1.3 * strength, tint: LEAF_TINT, inFront: true }),
+    ...splash("projectile-grass", point, {
+      count: 8,
+      reach: 1.15,
+      start: 0.25,
+      lifeMs: 420,
+      startMs: 60,
+      arc: 0.45,
+      loop: looped("projectile-grass"),
+      inFront: true,
+    }),
+  ];
+}
+
+/** Choc Psy: thought made solid; beads appear around the target, hang there, then all fly in. */
+export function psyshockCast(scene: DedicatedScene): EffectLayout {
+  const { context, target } = scene;
+  const center = context.worldAt(target);
+  const hitMs = untilSound(scene, 550, 420);
+  const dartMs = 110;
+  const beads = 8;
+  return {
+    particles: Array.from({ length: beads }, (_, bead) => {
+      const angle = (bead / beads) * Math.PI * 2;
+      const seat = center.add(
+        context.screenOffset(Math.cos(angle) * 0.95, Math.sin(angle) * 0.7 + 0.15),
+      );
+      const look = { loop: ORB_MIDDLE_FRAMES, inFront: true };
+      const shownMs = bead * 18;
+      const leavesMs = hitMs - dartMs + (bead % 4) * 50;
+      return [
+        swelling("orb", seat, seat, shownMs, leavesMs - shownMs, [0.1, 0.24], {
+          ...look,
+          tint: SHOCK_TINT,
+        }),
+        swelling("orb", seat, seat, shownMs, leavesMs - shownMs, [0.04, 0.1], look),
+        streak("beam-body", context, seat, center, {
+          startMs: leavesMs,
+          lifeMs: 200,
+          travelMs: dartMs,
+          scale: 0.24,
+          scaleTo: 0.02,
+          tint: SHOCK_TINT,
+          inFront: true,
+        }),
+      ];
+    }).flat(),
+    impactMs: hitMs,
+  };
+}
+
+export function psyshockStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [0, 60, 120, 180].map((startMs, knock) =>
+    picture(
+      "hit",
+      point.add(context.screenOffset(stray(knock) * 0.3, stray(knock + 6) * 0.25)),
+      startMs,
+      { scale: 0.95 * strength, frameMs: 40, tint: SHOCK_TINT, inFront: true },
+    ),
+  );
+}
+
+/** Vibrobscur: dark rings roll out along the ground, one behind the other, pushing shadows away. */
+export function darkPulseCast({ context, origin, tiles }: DedicatedScene): EffectLayout {
+  const ground = context.groundAt(origin);
+  const reach = Math.max(1, ...tiles.map((tile) => tileDistance(origin, tile)));
+  return {
+    particles: [
+      ...[0, 130, 260].flatMap((startMs, wave) => [
+        picture("dark-ring", raised(ground, 0.1), startMs, {
+          scale: 1.5 * reach,
+          frameMs: 48,
+          inFront: true,
+        }),
+        picture("ring", raised(ground, 0.1), startMs + 30, {
+          scale: 1.6 * reach,
+          squash: 0.55,
+          frameMs: 48,
+          tint: PULSE_TINT,
+        }),
+        ...splash("shadow-puff", raised(ground, 0.2), {
+          count: 8,
+          reach: reach * 1.25,
+          start: 0.3,
+          lifeMs: 360,
+          frameMs: 120,
+          startMs,
+          scale: 1.1,
+          seed: wave * 17,
+          inFront: true,
+        }),
+      ]),
+      picture("dark-drops", raised(ground, 0.3), 0, { scale: 1.3, frameMs: 45, inFront: true }),
+    ],
+    impactMs: 150,
+  };
+}

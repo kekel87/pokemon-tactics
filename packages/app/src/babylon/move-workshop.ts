@@ -389,6 +389,8 @@ export function mountMoveWorkshop(
         handle?.setKnockedOut(false);
         // Back to the resting pose: no hit-stop, flash, blink or Hurt pose left from the last run.
         handle?.resetPresentation();
+        // Nor the doll Clonage left standing.
+        void handle?.setSubstitute(false);
         handle?.moveTo(pokemon.position);
         handle?.setFacing(pokemon.orientation);
         handle?.updateHp(pokemon.currentHp, pokemon.maxHp);
