@@ -987,7 +987,8 @@ const en: Translations = {
   "moveTooltip.tag.crushesMinimized": "🥾 Never misses and doubles on a Minimize user",
   "moveTooltip.tag.exposesUser":
     "⚠️ Until its next turn, everything hits the user for double damage",
-  "moveTooltip.tag.salt": "🧂 Loses 1/16 of its max HP each turn (Water, Steel: 1/8)",
+  "moveTooltip.tag.salt":
+    "🧂 Loses 1/16 of its max HP each turn (Water, Steel: 1/8), until it or the user faints. One salted Pokémon at a time",
   "moveTooltip.tag.syrup": "🍯 Speed -1 at the end of its next 3 turns",
   "moveTooltip.tag.revivesAlly": "✨ Revives a fainted ally with half its HP, once per battle",
   "moveTooltip.tag.exhausting": "⏳ Exhausting: its user waits twice as long as after a slow move",
@@ -1648,7 +1649,7 @@ const en: Translations = {
   "describe.infoPanel.volatile.syrupCovered":
     "Its Speed drops by one stage at the end of each of its turns, as long as the user stands.",
   "describe.infoPanel.volatile.salted":
-    "Loses 1/16 of its max HP at the end of each turn, 1/8 if it is a Water or Steel type, with no time limit.",
+    "Loses 1/16 of its max HP at the end of each turn, 1/8 if it is a Water or Steel type, as long as the user stands and salts no other Pokémon.",
   "describe.infoPanel.volatile.exposed":
     "Every attack is sure to hit it and deals double damage, until its next turn.",
   "describe.infoPanel.volatile.telekinesis":

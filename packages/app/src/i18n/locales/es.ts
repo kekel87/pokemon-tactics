@@ -996,7 +996,8 @@ const es: Translations = {
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
   "moveTooltip.tag.exposesUser":
     "⚠️ Hasta su próximo turno, todo acierta al usuario con el doble de daño",
-  "moveTooltip.tag.salt": "🧂 Pierde 1/16 de sus PS máximos cada turno (Agua, Acero: 1/8)",
+  "moveTooltip.tag.salt":
+    "🧂 Pierde 1/16 de sus PS máximos cada turno (Agua, Acero: 1/8), hasta que él o el usuario se debilite. Un solo Pokémon en salazón a la vez",
   "moveTooltip.tag.syrup": "🍯 Velocidad -1 al final de sus 3 próximos turnos",
   "moveTooltip.tag.revivesAlly":
     "✨ Revive a un aliado debilitado con la mitad de sus PS, una vez por combate",
@@ -1677,7 +1678,7 @@ const es: Translations = {
   "describe.infoPanel.volatile.syrupCovered":
     "Su Velocidad baja un nivel al final de cada uno de sus turnos, mientras el usuario siga en pie.",
   "describe.infoPanel.volatile.salted":
-    "Pierde 1/16 de sus PS máximos al final de cada turno, 1/8 si es de tipo Agua o Acero, sin límite de tiempo.",
+    "Pierde 1/16 de sus PS máximos al final de cada turno, 1/8 si es de tipo Agua o Acero, mientras el usuario siga en pie y no ponga en salazón a otro Pokémon.",
   "describe.infoPanel.volatile.exposed":
     "Todos los ataques le aciertan y le hacen el doble de daño, hasta su próximo turno.",
   "describe.infoPanel.volatile.telekinesis":
