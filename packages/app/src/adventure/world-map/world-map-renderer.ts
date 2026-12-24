@@ -1239,7 +1239,12 @@ export class WorldMapRenderer {
   /** Red : à pied, sur son Pokémon en Surf, assombri sous terre ; toujours au-dessus du décor. */
   private drawRed(frame: WorldMapFrame): void {
     const traveller = frame.traveller;
-    const kind = traveller.segment?.edge.kind ?? null;
+    // À l'arrêt en mer, Red reste sur son Pokémon.
+    const stop = this.graph.node(traveller.node);
+    const surfing =
+      traveller.segment === null
+        ? stop.kind === WorldMapNodeKind.Step && stop.water === true
+        : traveller.segment.edge.kind === WorldMapEdgeKind.Surf;
     const scale = this.spriteScale;
     const [screenX, screenY] = this.screen(traveller.x, traveller.y);
     const flip = traveller.direction === ScreenDirection.Right;
@@ -1249,7 +1254,7 @@ export class WorldMapRenderer {
       : tint.every((channel) => channel === 255)
         ? null
         : tint;
-    if (kind === WorldMapEdgeKind.Surf) {
+    if (surfing) {
       const frames = SURF_FRAMES[traveller.direction];
       const image = frames[Math.floor(frame.time * 3) % 2] ?? frames[0];
       const bob = Math.round(Math.sin(frame.time * 4)) * scale;

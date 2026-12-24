@@ -1,6 +1,6 @@
 # Plan 322 : Aventure, Johto en solo
 
-**Statut : tranche 1 codée et vérifiée par le robot, recette à faire ; tranches 2 à 6 à coder** · Branche `aventure-johto`, partie de
+**Statut : tranches 1 à 3 codées et vérifiées par le robot, recette à faire ; tranches 4 à 6 à coder** · Branche `aventure-johto`, partie de
 `reponses-aventure` · Suite des plans 255, 259, 310, 313 et 315 · Décisions relues : `decision-1211`, `1212`, `1228`,
 `1234`, `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
 
@@ -34,7 +34,7 @@ des lieux qui existent, espèces qui ont une fiche de combat et une attaque joua
 deux régions, et chaque étape de quête ouverte par les précédentes, verrous compris.
 
 La tranche 1 branche Johto au jeu : choix de la région, textes en trois langues (`story/johto-text.ts`, y compris ceux
-des tranches suivantes, hors répliques des Champions après Albert), atlas `world-map-johto`, Pokédex jusqu'au n° 251 (249 espèces : ni Zarbi
+des tranches suivantes, hors répliques de Frédo, de Sandra et de la Ligue), atlas `world-map-johto`, Pokédex jusqu'au n° 251 (249 espèces : ni Zarbi
 ni Queulorior dans le jeu).
 
 ## Une région est une donnée
@@ -59,6 +59,7 @@ réunis dans un `AdventureRegion` (`adventure-region.ts`) que le jeu lit par `re
 | Ville de départ, intro du professeur, tutoriel, rival, boutiques | `RegionStory` (`home`, `intro`, `tutorialTrainer`, `rival`, `shops`) |
 | Colis, Léo, Parc Safari, M. Pokémon, labo d'Orme : un seul mécanisme, la visite | `RegionStory.visits` |
 | Ligue à refaire en cas de défaite, dresseurs qui attendent une étape | `restartsOnDefeat` d'un lieu, `trainersWaitFor` |
+| Là où la région s'arrête tant que la suite n'est pas codée : passages fermés et phrase dite au joueur | `RegionStory.unfinished` |
 | Taille du Pokédex, musiques de combat | `AdventureRegion` |
 | Atlas, noms des lieux traversés, coutures, bateau, volcan | `world-map/region-map-look.ts` |
 | Cadre, retouches du relief et décor de l'atlas | `scripts/pack-world-map.ts` |
@@ -103,9 +104,12 @@ doit rendre le même rapport.
    *Fait. Robot : badge Zéphyr gagné par les six parties, en 14 à 40 combats.* Sauvegardes de test `johto-depart` et
    `johto-albert`.
 2. **Jusqu'au badge Plaine.** Caves Jumelles, Puits Ramoloss, Hector, rival, Bois aux Chênes, Souterrain, Blanche.
-   *Robot : trois badges.*
+   *Fait. Robot : badge Plaine gagné par les six parties, en 44 à 70 combats.* Sauvegarde de test `johto-blanche`.
 3. **Jusqu'au badge Minéral.** L'arbre bizarre, Tour Cendrée, Surf, Mortimer, Phare, Irisia, Chuck, Jasmine.
-   *Robot : six badges.*
+   *Fait. Robot : badge Minéral gagné par les six parties, en 83 à 108 combats ; ce qui reste ouvert (Souterrain, fond des
+   Caves Jumelles, Ruines d'Alpha, Simularbre, Lokhlass) se joue aussi, avec `--sweep`.* Sauvegardes de test
+   `johto-mortimer` et `johto-jasmine`. `unfinished` ferme la Route 42 après sa première étape, l'est de l'Antre Noir et
+   la Route 27 : la tranche 4 rouvre les deux premiers, la tranche 5 le dernier, puis le champ disparaît.
 4. **La Team Rocket.** Léviator, Repaire, Frédo, Tour Radio et entrepôt, Route de Glace, Sandra.
    *Robot : huit badges.*
 5. **La Ligue.** Antre du Dragon, Kimonos, Ho-Oh, Routes 26 et 27, rival, Conseil des 4, Peter, Lugia.
@@ -113,8 +117,24 @@ doit rendre le même rapport.
 6. **Enchaîner les régions.** Kanto puis Johto, et l'inverse, avec un nouveau starter et sans rien perdre.
    *Robot : une partie de Kanto finie repart pour Johto ; une ancienne sauvegarde se rouvre à l'identique.*
 
-Dresseurs de Johto : les sprites et portraits sont empruntés à des personnages proches (`trainer-characters.ts`).
-Les vrais se font par `/dresseur`, à part.
+**Équilibre, vu par le robot** (trois starters, graines 1 et 2 ; niveaux canon, non retouchés) :
+
+| Arène | Niveaux du Champion | Équipe à la sortie de l'étape | Défaites contre lui | Entraînement (combats, par partie) |
+|---|---|---|---|---|
+| Albert | 9, 13 | 5 à 16 | 2, dans 1 partie | 17 dans 1 partie |
+| Hector | 15, 15, 17 | 16 à 23 | 0 (Silver avant lui : 1 dans 2 parties) | 7 et 8 dans 2 parties |
+| Blanche | 17, 19 | 19 à 27 | 1 dans 4 parties | 14 à 17 dans 4 parties |
+| Mortimer | 21 à 25 | 29 à 35 | 0 | 0 |
+| Chuck | 29, 31 | 36 à 43 | 0 | 0 |
+| Jasmine | 30, 30, 35 | 37 à 44 | 0 | 0 |
+
+Aucun mur : jamais plus de deux défaites de suite au même endroit. À l'inverse, dès Mortimer le plus fort de l'équipe
+finit 7 à 12 niveaux au-dessus de celui du Champion, et l'écart ne se referme pas : à trancher avec TACHE-6.
+
+Dresseurs de Johto : portraits officiels de Pokémon Showdown pour Orme (par kyledove), Silver, les huit Champions, les
+Sages et les Kimonos ; le reste est emprunté à des personnages proches, comme tous les sprites de grille
+(`trainer-characters.ts`). Showdown a aussi Clément, Marion, les quatre admins Rocket et les classes de route, mais pas
+M. Pokémon. Les vrais sprites de grille se font par `/dresseur`, à part.
 
 ## Choix pris par défaut, à relire en recette
 
@@ -142,9 +162,8 @@ Les vrais se font par `/dresseur`, à part.
 - **Nom proposé** au joueur : Red, son sprite étant le même qu'à Kanto.
 - **Boutiques** : pierres et Fil de Liaison à Doublonville ; Hyper Ball, Hyper Potion et Total Soin à Acajou,
   Ébènelle et au Plateau Indigo.
-- **Emprunts vus dans la tranche 1** : Prof. Orme (portrait du Scientifique), M. Pokémon (Gentleman), Silver (sprite de
-  Blue, portrait du Topdresseur), Albert (sprite du Gamin, portrait de l'Oiseleur), sages (Montagnard et Médium),
-  musique des Champions de Kanto, icône du Manoir Pokémon pour les Ruines d'Alpha.
+- **Emprunts** : M. Pokémon (portrait du Gentleman), Silver (sprite de Blue), Albert (sprite du Gamin),
+  Sages (sprite du Montagnard), musique des Champions de Kanto, icône du Manoir Pokémon pour les Ruines d'Alpha.
 
 **Pas repris dans cette première version**
 
@@ -170,8 +189,7 @@ Une équipe de Kanto garde aussi la question de l'obéissance (`decision-1212`) 
 
 ## Pas vérifié
 
-- Au-delà du badge Zéphyr : la Route 32 est ouverte et rien n'y arrête le joueur, mais ni le robot ni personne n'y a joué.
-- L'équilibre à la main : le plus fort Pokémon du robot est au niveau 13 en sortant de la Tour Chétiflor (Albert :
-  9 et 13). Une partie sur six a perdu deux fois contre lui.
+- L'équilibre à la main : seul le robot a joué des parties entières.
+- Au-delà du badge Minéral : fermé par `unfinished`.
 - Les noms français de quelques classes de dresseurs (Surfer, Élève, Admin Team Rocket) viennent de Bulbapedia, pas du
   texte du jeu.
