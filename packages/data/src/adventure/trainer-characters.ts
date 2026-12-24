@@ -65,8 +65,7 @@ export const TRAINER_CHARACTERS = {
   scientist: { id: "scientist", sprite: "gamin", portrait: "scientist" },
   rocker: { id: "rocker", sprite: "gamin", portrait: "rocker" },
   gentleman: { id: "gentleman", sprite: "gamin", portrait: "gentleman" },
-  // Johto (plan 322) : sprites empruntés à un personnage proche, en attendant les leurs ; portraits aussi pour
-  // le Conseil des 4, les admins Rocket et les classes de route.
+  // Johto (plan 322) : sprites empruntés à un personnage proche, en attendant les leurs.
   silver: { id: "silver", sprite: "blue", portrait: "silver" },
   falkner: { id: "falkner", sprite: "gamin", portrait: "falkner" },
   bugsy: { id: "bugsy", sprite: "scout", portrait: "bugsy" },
@@ -76,17 +75,21 @@ export const TRAINER_CHARACTERS = {
   jasmine: { id: "jasmine", sprite: "fillette", portrait: "jasmine" },
   pryce: { id: "pryce", sprite: "montagnard", portrait: "pryce" },
   clair: { id: "clair", sprite: "fillette", portrait: "clair" },
-  will: { id: "will", sprite: "gamin", portrait: "juggler" },
-  karen: { id: "karen", sprite: "fillette", portrait: "beauty" },
-  "rocket-executive": { id: "rocket-executive", sprite: "sbire-rocket", portrait: "rocket-grunt" },
+  will: { id: "will", sprite: "gamin", portrait: "will" },
+  karen: { id: "karen", sprite: "fillette", portrait: "karen" },
+  proton: { id: "proton", sprite: "sbire-rocket", portrait: "proton" },
+  petrel: { id: "petrel", sprite: "sbire-rocket", portrait: "petrel" },
+  ariana: { id: "ariana", sprite: "sbire-rocket", portrait: "ariana" },
+  archer: { id: "archer", sprite: "sbire-rocket", portrait: "archer" },
   sage: { id: "sage", sprite: "montagnard", portrait: "sage" },
   "kimono-girl": { id: "kimono-girl", sprite: "fillette", portrait: "kimono-girl" },
-  firebreather: { id: "firebreather", sprite: "montagnard", portrait: "burglar" },
-  "school-kid": { id: "school-kid", sprite: "gamin", portrait: "youngster" },
-  pokefan: { id: "pokefan", sprite: "montagnard", portrait: "gentleman" },
-  twins: { id: "twins", sprite: "fillette", portrait: "lass" },
-  boarder: { id: "boarder", sprite: "gamin", portrait: "camper" },
-  policeman: { id: "policeman", sprite: "montagnard", portrait: "sailor" },
+  firebreather: { id: "firebreather", sprite: "montagnard", portrait: "firebreather" },
+  "school-kid": { id: "school-kid", sprite: "gamin", portrait: "school-kid" },
+  pokefan: { id: "pokefan", sprite: "montagnard", portrait: "pokefan" },
+  twins: { id: "twins", sprite: "fillette", portrait: "twins" },
+  boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
+  skier: { id: "skier", sprite: "fillette", portrait: "skier" },
+  policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
