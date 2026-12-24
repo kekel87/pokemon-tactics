@@ -47,6 +47,7 @@ import type { CtTimelineEntry } from "../types/ct-timeline-entry";
 import type { DamageEstimate } from "../types/damage-estimate";
 import type { EntryHazardCell } from "../types/entry-hazard-cell";
 import type { HeldItemDefinition } from "../types/held-item-definition";
+import type { HpLoss } from "../types/hp-loss";
 import type { MoveDefinition } from "../types/move-definition";
 import type { MovePreview } from "../types/move-preview";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -253,6 +254,7 @@ import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
 import { withUserFormType } from "./user-form-type";
+import { userHpLoss } from "./user-hp-loss";
 import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
@@ -915,6 +917,46 @@ export class BattleEngine {
       isFatalGambit: this.isFatalGambit(attackerId, moveId, defenderId),
       survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
     };
+  }
+
+  /** What the move would cost its user in HP against those targets, null when it costs nothing. */
+  previewUserHpLoss(
+    attackerId: string,
+    moveId: string,
+    targetIds: readonly string[],
+    targetPosition?: Position,
+  ): HpLoss | null {
+    const user = this.state.pokemon.get(attackerId);
+    const rawMove = this.moveRegistry.get(moveId);
+    if (!user || !rawMove) {
+      return null;
+    }
+    const move = this.resolveEffectiveMove(user, rawMove);
+    const dealt = { min: 0, max: 0 };
+    let connects = false;
+    for (const targetId of targetIds) {
+      const target = this.state.pokemon.get(targetId);
+      const estimate = this.estimateDamage(attackerId, moveId, targetId, targetPosition);
+      if (!target || !estimate || targetId === attackerId) {
+        continue;
+      }
+      connects ||= estimate.effectiveness > 0;
+      const isBehindClone = shouldSubstituteBlock(user, target, move);
+      if (!isBehindClone && this.shellLossOf(user, target, move) !== null) {
+        continue;
+      }
+      const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp;
+      dealt.min += Math.min(ceiling, estimate.min);
+      dealt.max += Math.min(ceiling, estimate.max);
+    }
+    return userHpLoss({
+      user,
+      move,
+      isGhost: this.effectiveTypesOf(user).includes(PokemonType.Ghost),
+      dealt,
+      connects,
+      suffersRecoil: (isPaid) => this.suffersMoveRecoil(attackerId, isPaid),
+    });
   }
 
   /**

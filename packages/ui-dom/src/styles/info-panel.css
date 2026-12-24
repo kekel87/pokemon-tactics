@@ -419,6 +419,16 @@
   /* Charge Time sur sa propre ligne (plan 178) : en 3ᵉ valeur de `.ip-attack-stats` elle débordait le
      bloc et se noyait dans les autres chiffres. La surtaxe Pression est colorée en danger — c'est un
      malus infligé par la cible, pas une décoration. */
+  .ip-attack-user-loss {
+    font-size: calc(17 * var(--ip-px));
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+
+    &[data-outcome="guaranteed-ko"] { color: var(--red-400); }
+    &[data-outcome="possible-ko"] { color: var(--yellow-400); }
+  }
+
   .ip-attack-ct {
     display: flex;
     justify-content: center;
