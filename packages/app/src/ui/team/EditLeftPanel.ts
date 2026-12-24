@@ -161,7 +161,7 @@ export class EditLeftPanel {
     this.element.innerHTML = "";
   }
 
-  render(slot: TeamSlot): void {
+  render(slot: TeamSlot, lostMoves: ReadonlySet<string> | undefined): void {
     this.clear();
     const pokemon = getPlayablePokemonById(slot.pokemonId);
     if (pokemon === null) {
@@ -215,7 +215,7 @@ export class EditLeftPanel {
     this.element.appendChild(this.renderAbilitySection(pokemon, slot));
     this.element.appendChild(this.renderItemSection(slot));
     this.element.appendChild(this.renderNatureSection(slot));
-    this.element.appendChild(this.renderMovesSection(slot));
+    this.element.appendChild(this.renderMovesSection(slot, lostMoves));
   }
 
   private renderGenderToggle(pokemon: PlayablePokemon, slot: TeamSlot): HTMLElement | null {
@@ -446,7 +446,10 @@ export class EditLeftPanel {
     return section;
   }
 
-  private renderMovesSection(slot: TeamSlot): HTMLElement {
+  private renderMovesSection(
+    slot: TeamSlot,
+    lostMoves: ReadonlySet<string> | undefined,
+  ): HTMLElement {
     const section = document.createElement("div");
     section.className = "tb-edit-section";
     const title = document.createElement("div");
@@ -456,6 +459,7 @@ export class EditLeftPanel {
     const movesList = createMovesList({
       pokemonId: slot.pokemonId,
       moves: [...slot.moveIds],
+      lostMoves,
       onChange: (slotIndex, moveId) => this.callbacks.onMoveChange(slotIndex, moveId),
     });
     section.appendChild(movesList.element);

@@ -9,6 +9,8 @@ export interface CreateMovesListOptions {
   slotsCount?: number;
   /** Let the picker offer every implemented move, not just the pokemon's learnset (sandbox dummy). */
   allMoves?: boolean;
+  /** Moves of the list the Pokémon no longer learns: their row says so. */
+  lostMoves?: ReadonlySet<string>;
   onChange: (slotIndex: number, moveId: string) => void;
   signal?: AbortSignal;
 }
@@ -88,6 +90,14 @@ export function createMovesList(options: CreateMovesListOptions): MovesList {
     acc.textContent =
       meta?.accuracy !== undefined && meta?.accuracy !== null ? `${meta.accuracy}%` : "";
     row.appendChild(acc);
+
+    if (moveId !== undefined && options.lostMoves?.has(moveId) === true) {
+      const lost = document.createElement("span");
+      lost.className = "tb-move-lost";
+      lost.dataset.testid = "pokemon-edit-move-lost";
+      lost.textContent = `⚠ ${t("teamBuilder.lostMove")}`;
+      row.appendChild(lost);
+    }
   };
 
   const openPicker = (slotIndex: number): void => {

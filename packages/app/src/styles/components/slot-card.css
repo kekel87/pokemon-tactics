@@ -43,7 +43,7 @@
       background: var(--color-bg-elevated-hover);
       box-shadow: 0 0 0 1px var(--color-btn-bg);
     }
-    &[data-duplicate="true"] { border: 1px solid var(--color-feedback-warn-border); }
+    &[data-warned="true"] { border: 1px solid var(--color-feedback-warn-border); }
     .tb-slot-card-plus {
       font-size: var(--font-size-lg);
       color: var(--color-text-faint);
@@ -73,7 +73,7 @@
     }
   }
 
-  .tb-duplicate-notice {
+  .tb-team-notice {
     margin-bottom: var(--spacing-md);
     padding: var(--spacing-sm);
     background: var(--color-feedback-warn-bg);
