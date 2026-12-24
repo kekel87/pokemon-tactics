@@ -143,6 +143,48 @@ const CROSS_AXIS_PENALTY = 2;
 /** Poids du décalage des centres entre deux contrôles : moindre que la pénalité de colonne. */
 const CENTRE_OFFSET_WEIGHT = 1.5;
 
+function sharesRow(from: NavigationBox, to: NavigationBox): boolean {
+  return to.top < from.bottom && to.bottom > from.top;
+}
+
+/** Un contrôle atteignable, vu depuis celui qu'on quitte. */
+export interface NavigationCandidate {
+  readonly box: NavigationBox;
+  /** Posé dans la même grille `data-nav-grid` que le contrôle de départ. */
+  readonly sharesGrid: boolean;
+}
+
+/**
+ * Le candidat le moins coûteux dans une direction, ou `null` s'il n'y en a aucun de ce côté.
+ *
+ * Dans une grille `data-nav-grid`, ← → épuisent d'abord la rangée : une case grisée n'est pas
+ * candidate, et le trou qu'elle laisse rendait un contrôle posé au-dessus de la grille plus proche que
+ * la case libre suivante.
+ */
+export function nearestInDirection<Candidate extends NavigationCandidate>(
+  from: NavigationBox,
+  candidates: readonly Candidate[],
+  direction: ScreenDirection,
+): Candidate | null {
+  const horizontal = direction === "left" || direction === "right";
+  let best: Candidate | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+  let bestInRow = false;
+  for (const candidate of candidates) {
+    const score = directionalScore(from, candidate.box, direction);
+    if (score === null) {
+      continue;
+    }
+    const inRow = horizontal && candidate.sharesGrid && sharesRow(from, candidate.box);
+    if (inRow === bestInRow ? score < bestScore : inRow) {
+      best = candidate;
+      bestScore = score;
+      bestInRow = inRow;
+    }
+  }
+  return best;
+}
+
 /**
  * Déplace le focus vers le contrôle le plus proche dans une direction ÉCRAN — navigation spatiale,
  * pas ordre DOM (retour humain 2026-08-21).
@@ -165,22 +207,21 @@ export function focusInDirection(direction: ScreenDirection): void {
     return;
   }
 
-  const fromBox = current.getBoundingClientRect();
-  let best: HTMLElement | null = null;
-  let bestScore = Number.POSITIVE_INFINITY;
-  for (const candidate of controls) {
-    if (candidate === current) {
-      continue;
-    }
-    const score = directionalScore(fromBox, candidate.getBoundingClientRect(), direction);
-    if (score !== null && score < bestScore) {
-      bestScore = score;
-      best = candidate;
-    }
-  }
+  const grid = current.closest("[data-nav-grid]");
+  const best = nearestInDirection(
+    current.getBoundingClientRect(),
+    controls
+      .filter((control) => control !== current)
+      .map((control) => ({
+        control,
+        box: control.getBoundingClientRect(),
+        sharesGrid: grid?.contains(control) ?? false,
+      })),
+    direction,
+  );
   // Aucun candidat de ce côté : on laisse le focus en place plutôt que de boucler à l'autre bout de
   // l'écran, ce qui se lirait comme un saut.
-  best?.focus();
+  best?.control.focus();
 }
 
 /**

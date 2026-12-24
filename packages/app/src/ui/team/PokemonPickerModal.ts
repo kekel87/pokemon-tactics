@@ -93,6 +93,8 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
 
   const grid = document.createElement("div");
   grid.className = "tb-pokemon-grid";
+  // Les cases déjà prises sont grisées, donc hors navigation : ← → passent par-dessus.
+  grid.dataset.navGrid = "";
   body.appendChild(grid);
 
   const activeTypes = new Set<string>();
