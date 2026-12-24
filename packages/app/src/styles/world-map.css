@@ -38,8 +38,10 @@
     pointer-events: none;
   }
 
-  /* La légende des contrôles de la carte se range : la boîte la recouvrait sur un petit écran. */
-  .wm-ui:has(> .adv-dialogue:not([hidden])) .wm-legend {
+  /* La légende des contrôles de la carte se range : la boîte de dialogue et la liste du Pokédex
+     passaient dessous. */
+  .wm-ui:has(> .adv-dialogue:not([hidden])) .wm-legend,
+  .wm-ui:has(.adv-pokedex) .wm-legend {
     visibility: hidden;
   }
 
@@ -117,6 +119,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+
+  :root[data-input-source="keyboard"] .wm-legend-row[data-unbound-keyboard="true"] {
+    display: none;
   }
 
   .wm-key {

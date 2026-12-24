@@ -147,3 +147,26 @@ describe("the Pokédex", () => {
     expect(save.caught).toEqual(["pikachu", "raichu"]);
   });
 });
+
+describe("the Pokédex after a chain evolution", () => {
+  it("records every species the Pokémon went through as seen and caught", () => {
+    const save = newAdventureSave("Red");
+    const caterpie = createOwnedPokemon(save, "caterpie", 6, () => 0);
+    save.team.push(caterpie);
+
+    applyAdventureOutcome(save, {
+      encounter: { kind: "wild", nodeId: "route-1-1", foes: [{ species: "chansey", level: 100 }] },
+      won: true,
+      fled: false,
+      quit: false,
+      playerHp: {},
+      defeated: [{ species: "chansey", level: 100 }],
+      captured: [],
+      bag: { ...save.bag },
+    });
+
+    expect(caterpie.species).toBe("butterfree");
+    expect(save.caught).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
+    expect(save.seen).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
+  });
+});
