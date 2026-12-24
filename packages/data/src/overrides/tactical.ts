@@ -1033,6 +1033,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "dragon-claw": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    flags: { slicing: true },
   },
   "dragon-dance": {
     targeting: { kind: TargetingKind.Self },
@@ -1477,7 +1478,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.SpAttack,
         stages: -1,
         target: EffectTarget.Targets,
-        chance: 30,
+        chance: 10,
       },
     ],
   },
@@ -2417,6 +2418,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         chance: 10,
       },
     ],
+    flags: { slicing: true },
   },
   "horn-attack": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -2856,6 +2858,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "shadow-claw": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    flags: { slicing: true },
   },
   "air-cutter": {
     targeting: { kind: TargetingKind.Slash },
@@ -3038,6 +3041,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         chance: 50,
       },
     ],
+    flags: { slicing: true },
   },
   "earth-power": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
@@ -3464,10 +3468,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "freeze-dry": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
-    effects: [
-      { kind: EffectKind.Damage },
-      { kind: EffectKind.Status, status: StatusType.Frozen, chance: 10 },
-    ],
+    effects: [{ kind: EffectKind.Damage }],
     typeEffectivenessOverride: { against: PokemonType.Water, multiplier: 2 },
   },
   "triple-axel": {
@@ -4533,7 +4534,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       {
         kind: EffectKind.StatChange,
         stat: StatName.Speed,
-        stages: -1,
+        stages: -2,
         target: EffectTarget.Targets,
       },
     ],
