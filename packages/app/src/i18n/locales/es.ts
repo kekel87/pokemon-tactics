@@ -685,7 +685,7 @@ const es: Translations = {
   "weather.rain": "Lluvia",
   "weather.sandstorm": "Tormenta de arena",
   "weather.snow": "Nieve",
-  "weather.strongWinds": "Turbulencias",
+  "weather.strong-winds": "Turbulencias",
   "weather.none": "Sin clima",
   "weather.set.sun": "¡El sol pega fuerte!",
   "weather.set.rain": "¡Ha empezado a llover!",
@@ -1731,7 +1731,7 @@ const es: Translations = {
     "Inflige 1/16 de los PS máximos al final de cada turno, salvo a los Pokémon de tipo Roca, Tierra y Acero. Los Pokémon de tipo Roca ganan +50 % de Defensa Especial. Dura un número de turnos del Pokémon que la provocó.",
   "describe.weather.snow":
     "Los Pokémon de tipo Hielo ganan +50 % de Defensa, y Ventisca nunca falla. Dura un número de turnos del Pokémon que la provocó.",
-  "describe.weather.strongWinds":
+  "describe.weather.strong-winds":
     "Los ataques de tipo Eléctrico, Hielo y Roca dejan de ser supereficaces contra el tipo Volador. Ningún otro clima puede sustituirlo. Dura mientras el Pokémon con Ráfaga Delta siga en combate.",
   "describe.tailwind.label":
     "Los Pokémon orientados en la dirección del viento llenan su barra de CT un 50 % más rápido. Dura un número de turnos del usuario.",
