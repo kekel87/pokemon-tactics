@@ -20,6 +20,25 @@ function matcherOf<T>(selectors: Readonly<Record<string, T>>, selector: string):
   return matcher;
 }
 
+class EventStub {
+  defaultPrevented = false;
+  propagationStopped = false;
+
+  constructor(
+    readonly target: ElementStub,
+    readonly key?: string,
+    readonly repeat?: boolean,
+  ) {}
+
+  preventDefault(): void {
+    this.defaultPrevented = true;
+  }
+
+  stopPropagation(): void {
+    this.propagationStopped = true;
+  }
+}
+
 export class ElementStub {
   readonly children: ElementStub[] = [];
   readonly dataset: Record<string, string> = {};
@@ -34,7 +53,7 @@ export class ElementStub {
   disabled = false;
   box = { left: 0, right: 0, top: 0, bottom: 0 };
   private text = "";
-  private readonly clickListeners: (() => void)[] = [];
+  private readonly listeners: { type: string; run: (event: EventStub) => void }[] = [];
 
   constructor(
     readonly tagName: string,
@@ -59,16 +78,23 @@ export class ElementStub {
     this.append(...nodes);
   }
 
-  addEventListener(type: string, listener: () => void): void {
-    if (type === "click") {
-      this.clickListeners.push(listener);
+  addEventListener(type: string, run: (event: EventStub) => void): void {
+    this.listeners.push({ type, run });
+  }
+
+  /** No bubbling: only this element's own listeners run. */
+  dispatch(type: string, details: Pick<EventStub, "key" | "repeat"> = {}): EventStub {
+    const event = new EventStub(this, details.key, details.repeat);
+    for (const listener of this.listeners) {
+      if (listener.type === type) {
+        listener.run(event);
+      }
     }
+    return event;
   }
 
   click(): void {
-    for (const listener of this.clickListeners) {
-      listener();
-    }
+    this.dispatch("click");
   }
 
   focus(): void {

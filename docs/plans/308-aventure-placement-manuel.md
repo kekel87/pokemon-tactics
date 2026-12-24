@@ -1,5 +1,7 @@
 # Plan 308 : Aventure, placer ses Pokémon à la main
 
+**Réuni avec les plans 309, 310 et 311 sur la branche `aventure-lots`**, d'où se fait la recette.
+
 **Statut : codé, recette à faire** · Branche `aventure-placement` (partie d'`aventure-sauvegarde`) · TACHE-28,
 suite de `decision-1263`.
 

@@ -1,6 +1,6 @@
 import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { firstSighting, outcomeOf } from "../../testing/adventure-outcomes";
+import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { applyAdventureOutcome } from "../campaign/adventure-combat";
 import {
@@ -12,16 +12,24 @@ import {
   writeAdventureSave,
 } from "../campaign/adventure-save";
 import { buildTestSave } from "../campaign/test-saves";
-import { legendFlag, pendingTrainers, sleepingSnorlaxes } from "./storyline";
+import {
+  departureEvent,
+  legendFlag,
+  pendingRival,
+  pendingTrainers,
+  rivalFacedFlag,
+  sleepingSnorlaxes,
+} from "./storyline";
 import { travelEvent, wildSightingAt, wildSightings } from "./wild-sightings";
 
 const VICTORY = { won: true };
-const FLIGHT = { fled: true, quit: true };
+const DEFEAT = { won: false };
+const FLIGHT = { won: false, fled: true, quit: true };
 
 function winElsewhere(save: AdventureSave): void {
   applyAdventureOutcome(
     save,
-    outcomeOf(save, { kind: "wild", nodeId: "route-1-1", foes: [] }, VICTORY),
+    adventureOutcome({ kind: "wild", nodeId: "route-1-1", foes: [] }, VICTORY, save),
   );
 }
 
@@ -62,6 +70,31 @@ describe("wild Pokémon in sight on the map", () => {
     }
   });
 
+  it("leaves the place to a rival still waiting, even one Red may walk away from", () => {
+    const beaten = buildTestSave("azuria");
+    const waiting = structuredClone(beaten);
+    waiting.defeatedTrainers = waiting.defeatedTrainers.filter(
+      (id) => !id.startsWith("rival-route-22"),
+    );
+    const faced = structuredClone(waiting);
+    faced.flags.push(rivalFacedFlag("route-22-1"));
+    let sightedOnceBeaten = 0;
+    for (let game = 0; game < 200; game++) {
+      for (const save of [beaten, waiting, faced]) {
+        save.createdAt = `game-${game}`;
+      }
+      sightedOnceBeaten += wildSightingAt(beaten, "route-22-1") === null ? 0 : 1;
+      expect(wildSightingAt(waiting, "route-22-1")).toBeNull();
+      expect(wildSightingAt(faced, "route-22-1")).toBeNull();
+      expect(travelEvent(waiting, "route-22-1", null, false)?.kind).toBe("rival");
+    }
+
+    expect(pendingRival(beaten, "route-22-1")).toBeNull();
+    expect(sightedOnceBeaten).toBeGreaterThan(0);
+    expect(departureEvent(waiting, "route-22-1", "route-22-2")?.kind).toBe("rival");
+    expect(departureEvent(faced, "route-22-1", "route-22-2")?.kind).not.toBe("rival");
+  });
+
   it("never stops Red on his way, and stays there once he has gone by", () => {
     const save = buildTestSave("azuria");
     const { node } = firstSighting(save);
@@ -94,7 +127,7 @@ describe("wild Pokémon in sight on the map", () => {
   ])("leaves once %s", (_label, result) => {
     const save = buildTestSave("azuria");
     const { node, encounter } = firstSighting(save);
-    applyAdventureOutcome(save, outcomeOf(save, encounter, result));
+    applyAdventureOutcome(save, adventureOutcome(encounter, result, save));
 
     expect(wildSightingAt(save, node)).toBeNull();
   });
@@ -102,8 +135,11 @@ describe("wild Pokémon in sight on the map", () => {
   it("stays after a defeat, or after another wild battle on its step", () => {
     const save = buildTestSave("azuria");
     const { node, species, foes, encounter } = firstSighting(save);
-    applyAdventureOutcome(save, outcomeOf(save, encounter, {}));
-    applyAdventureOutcome(save, outcomeOf(save, { kind: "wild", nodeId: node, foes }, FLIGHT));
+    applyAdventureOutcome(save, adventureOutcome(encounter, DEFEAT, save));
+    applyAdventureOutcome(
+      save,
+      adventureOutcome({ kind: "wild", nodeId: node, foes }, FLIGHT, save),
+    );
 
     expect(wildSightingAt(save, node)?.[0]?.species).toBe(species);
   });
@@ -117,7 +153,7 @@ describe("wild Pokémon in sight on the map", () => {
     }
     applyAdventureOutcome(
       save,
-      outcomeOf(save, { kind: "wild", nodeId: "route-1-1", foes: [] }, FLIGHT),
+      adventureOutcome({ kind: "wild", nodeId: "route-1-1", foes: [] }, FLIGHT, save),
     );
 
     expect(wildSightings(save)).toEqual(before);
@@ -133,7 +169,7 @@ describe("wild Pokémon in sight on the map", () => {
       for (const nodeId of steps) {
         applyAdventureOutcome(
           seen,
-          outcomeOf(seen, { kind: "wild", nodeId, foes: [], sighted: true }, FLIGHT),
+          adventureOutcome({ kind: "wild", nodeId, foes: [], sighted: true }, FLIGHT, seen),
         );
       }
       draws.push({ ...seen.wilds?.gone });
@@ -186,7 +222,7 @@ describe("wild Pokémon in sight and the save", () => {
   it("finds the same ones after a reload, the one that left included", () => {
     const save = buildTestSave("azuria");
     const { node, encounter } = firstSighting(save);
-    applyAdventureOutcome(save, outcomeOf(save, encounter, FLIGHT));
+    applyAdventureOutcome(save, adventureOutcome(encounter, FLIGHT, save));
     writeAdventureSave(save);
     const reloaded = loadAdventureSave();
 
