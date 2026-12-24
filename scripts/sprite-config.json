@@ -17,6 +17,16 @@
       "name": "charizard"
     },
     {
+      "name": "charizard-mega-x",
+      "number": "0006",
+      "form": "0001"
+    },
+    {
+      "name": "charizard-mega-y",
+      "number": "0006",
+      "form": "0002"
+    },
+    {
       "number": "0007",
       "name": "squirtle"
     },
@@ -129,6 +139,11 @@
     {
       "number": "0115",
       "name": "kangaskhan"
+    },
+    {
+      "name": "kangaskhan-mega",
+      "number": "0115",
+      "form": "0001"
     },
     {
       "number": "0130",
@@ -1436,6 +1451,11 @@
     {
       "number": "0303",
       "name": "mawile"
+    },
+    {
+      "name": "mawile-mega",
+      "number": "0303",
+      "form": "0001"
     },
     {
       "number": "0304",

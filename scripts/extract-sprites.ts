@@ -448,10 +448,26 @@ async function downloadPortrait(
   return fetchBuffer(url);
 }
 
+/** The portraits come first: PMDCollab may draw a form's portrait long before its sprite. */
+async function extractPortraits(entry: PokedexEntry, config: SpriteConfig): Promise<void> {
+  const portraitPath = entry.form ? `${entry.number}/${entry.form}` : entry.number;
+  const outputPath = join(ROOT_DIR, config.outputDir, entry.name);
+  for (const emotion of config.portraits) {
+    try {
+      const buffer = await downloadPortrait(config.baseUrl, portraitPath, emotion);
+      mkdirSync(outputPath, { recursive: true });
+      writeFileSync(join(outputPath, `portrait-${emotion.toLowerCase()}.png`), buffer);
+    } catch {
+      // Portrait not available for this emotion
+    }
+  }
+}
+
 async function extractPokemon(entry: PokedexEntry, config: SpriteConfig): Promise<void> {
   const spritePath = entry.form ? `${entry.number}/${entry.form}` : entry.number;
   const spriteBaseUrl = `${config.baseUrl}/sprite/${spritePath}`;
   const outputPath = join(ROOT_DIR, config.outputDir, entry.name);
+  await extractPortraits(entry, config);
   const animDataXml = await fetchText(`${spriteBaseUrl}/AnimData.xml`);
   const allAnimations = parseAnimData(animDataXml);
 
@@ -507,16 +523,6 @@ async function extractPokemon(entry: PokedexEntry, config: SpriteConfig): Promis
     extractedAnimations,
     config.directions,
   );
-  const portraitBuffers: { emotion: string; buffer: Buffer }[] = [];
-  for (const emotion of config.portraits) {
-    try {
-      const portraitPath = entry.form ? `${entry.number}/${entry.form}` : entry.number;
-      const buffer = await downloadPortrait(config.baseUrl, portraitPath, emotion);
-      portraitBuffers.push({ emotion, buffer });
-    } catch {
-      // Portrait not available for this emotion
-    }
-  }
   const idleAnim = requestedAnimations.find((a) => a.name === "Idle");
   const shadowSize = parseShadowSize(animDataXml);
   const footOffsetY = 4; // PMDCollab convention: WHITE pixel always at centerY + 4
@@ -561,11 +567,6 @@ async function extractPokemon(entry: PokedexEntry, config: SpriteConfig): Promis
 
   writeFileSync(join(outputPath, "atlas.png"), atlasBuffer);
   writeFileSync(join(outputPath, "atlas.json"), JSON.stringify(atlas, null, 2));
-
-  for (const { emotion, buffer } of portraitBuffers) {
-    const filename = `portrait-${emotion.toLowerCase()}.png`;
-    writeFileSync(join(outputPath, filename), buffer);
-  }
 
   if (credits) {
     writeFileSync(join(outputPath, "credits.txt"), credits);
