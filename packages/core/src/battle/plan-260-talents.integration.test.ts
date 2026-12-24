@@ -17,7 +17,6 @@ import {
 } from "../testing";
 import { AbilityChangeReason, type BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import type { BattleEngine } from "./BattleEngine";
 import { applyAbilityChange } from "./handlers/ability-manip/apply-ability-change";
 
 function build(
@@ -228,8 +227,8 @@ describe("Début Calme (slow-start)", () => {
       throw new Error("missing holder");
     }
 
-    const ownSpeed = holder.baseStats.speed;
-    expect(engine.getEffectiveSpeed(holder.id)).toBe(Math.floor(ownSpeed / 2));
+    const ownSpeed = holder.combatStats.speed;
+    expect(engine.getDisplaySpeed(holder)).toBe(Math.floor(ownSpeed / 2));
 
     let woke = false;
     for (let turn = 0; turn < 5; turn++) {
@@ -239,7 +238,7 @@ describe("Début Calme (slow-start)", () => {
 
     expect(woke).toBe(true);
     expect(holder.abilityTurnCounter).toBe(5);
-    expect(engine.getEffectiveSpeed(holder.id)).toBe(ownSpeed);
+    expect(engine.getDisplaySpeed(holder)).toBe(ownSpeed);
   });
 
   it("starts its five turns over when the talent is given back", () => {
@@ -256,13 +255,14 @@ describe("Début Calme (slow-start)", () => {
   it("starts them over when Gaz Inhibiteur lifts, not before", () => {
     const slow = { abilityId: "slow-start", abilityTurnCounter: 5 };
     const foe = { abilityId: "neutralizing-gas", currentHp: 1 };
-    const speedOf = (engine: BattleEngine) => engine.getEffectiveSpeed("caster");
-    const ownSpeed = speedOf(setupMove("tackle", { caster: slow }).engine);
+    const speedOf = ({ engine, state }: ReturnType<typeof setupMove>) => {
+      const caster = state.pokemon.get("caster");
+      return caster ? engine.getDisplaySpeed(caster) : 0;
+    };
+    const ownSpeed = speedOf(setupMove("tackle", { caster: slow }));
 
-    expect(speedOf(setupMove("tackle", { caster: slow, foe }).engine)).toBe(ownSpeed);
-    expect(speedOf(playMove("tackle", { caster: slow, foe }).engine)).toBe(
-      Math.floor(ownSpeed / 2),
-    );
+    expect(speedOf(setupMove("tackle", { caster: slow, foe }))).toBe(ownSpeed);
+    expect(speedOf(playMove("tackle", { caster: slow, foe }))).toBe(Math.floor(ownSpeed / 2));
   });
 });
 

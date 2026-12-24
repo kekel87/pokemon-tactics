@@ -1,6 +1,7 @@
 import type { Direction } from "../enums/direction";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { SPEED_BOOST_TEMPO } from "./ct-costs";
 import { getOppositeDirection } from "./facing-modifier";
 
 export const TAILWIND_DEFAULT_DURATION = 5;
@@ -9,7 +10,7 @@ export const TAILWIND_DEFAULT_DURATION = 5;
  * ("Hâte") through the CT curve — readable and balanced; a pure ×2 was judged too snowbally because
  * it bypasses the logarithmic ceiling of `computeCtGain` (game-designer review, plan 145).
  */
-export const TAILWIND_SPEED_MULTIPLIER = 1.5;
+export const TAILWIND_SPEED_MULTIPLIER = SPEED_BOOST_TEMPO;
 
 /** Set (or replace) the single active wind, blowing toward `direction`, owned by `caster`. */
 export function setTailwind(

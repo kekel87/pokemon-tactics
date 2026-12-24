@@ -130,8 +130,7 @@ test("§5.46 Stockage : atteint le 3e palier puis échoue au-delà du cap", asyn
 // Le mon actif au boot est figé à la création (avant que le flag ne s'applique) → l'équipe 1 (`p1-…`,
 // gagnante des égalités d'id) ouvre le combat dans les DEUX configs. Le ×2 se lit donc sur la CADENCE :
 // on fait « Attendre » deux fois (équipe 1 puis équipe 2) et on regarde QUI reprend la main en 3ᵉ.
-// Comme la Vitesse alimente une courbe log, le ×2 n'est PAS un doublement de gain mais suffit à rendre
-// le porteur strictement plus rapide → il rejoue en 3ᵉ (équipe 2), là où à Vitesse égale l'alternance
+// Le ×2 donne un gain de CT ×1,5 → le porteur rejoue en 3ᵉ (équipe 2), là où à Vitesse égale l'alternance
 // rendrait la main à l'équipe 1. Hot-seat (2 équipes `player`) → aucun auto-tour, cadence pilotée.
 test("§5.46 Délestage : le porteur rejoue plus vite grâce à la Vitesse ×2 (cadence CT)", async ({
   page,
