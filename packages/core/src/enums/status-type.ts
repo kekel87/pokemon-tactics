@@ -63,7 +63,10 @@ export const StatusType = {
   Snatching: "snatching",
   /** Bombe au Sirop (syrup-bomb): Speed -1 at the end of each of the holder's 3 next turns. Dies with its source. */
   SyrupCovered: "syrup-covered",
-  /** Salaison (salt-cure): loses HP at the end of each turn, twice as much for Water and Steel. Persistent. */
+  /**
+   * Salaison (salt-cure): loses HP at the end of each turn, twice as much for Water and Steel. Until
+   * it or its caster faints, or its caster salts another.
+   */
   Salted: "salted",
   /** Charge Glaive (glaive-rush): hit for sure and for double damage, until the user's next turn. */
   Exposed: "exposed",

@@ -1,6 +1,7 @@
 import { loadData } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
@@ -38,6 +39,35 @@ describe("the AI and the states that last", () => {
     const gainOnWater =
       score("salt-cure", water) - score("salt-cure", { ...water, ...volatile(StatusType.Salted) });
     expect(gainOnWater).toBeGreaterThan(fresh - salted);
+  });
+
+  it("weighs the salt it would lose on its former target", () => {
+    const scoreWith = (former: Partial<PokemonInstance>) => {
+      const { engine, state } = setupMove("salt-cure", {
+        ally: { playerId: PlayerId.Player2, position: { x: 5, y: 5 }, ...former },
+      });
+      return scoreAction(
+        {
+          kind: ActionKind.UseMove,
+          pokemonId: "caster",
+          moveId: "salt-cure",
+          targetPosition: FOE_TILE,
+        },
+        state,
+        registry,
+        engine,
+        HARD_PROFILE,
+      );
+    };
+    const saltedBy = (sourceId: string) => ({
+      volatileStatuses: [{ type: StatusType.Salted, remainingTurns: -1, sourceId }],
+    });
+    const free = scoreWith({});
+    expect(scoreWith(saltedBy("caster"))).toBeLessThan(free);
+    expect(scoreWith({ ...saltedBy("caster"), currentHp: 40 })).toBeGreaterThan(
+      scoreWith(saltedBy("caster")),
+    );
+    expect(scoreWith(saltedBy("somebody"))).toBeCloseTo(free);
   });
 
   it("sees nothing more than the blow in salting a Garde Magik it knows", () => {

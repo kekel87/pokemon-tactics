@@ -991,7 +991,8 @@ const fr: Translations = {
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
   "moveTooltip.tag.exposesUser":
     "⚠️ Jusqu'à son prochain tour, tout touche le lanceur, dégâts doublés",
-  "moveTooltip.tag.salt": "🧂 Perd 1/16 de ses PV max à chaque tour (Eau, Acier : 1/8)",
+  "moveTooltip.tag.salt":
+    "🧂 Perd 1/16 de ses PV max à chaque tour (Eau, Acier : 1/8), jusqu'à son K.O. ou celui du lanceur. Un seul Pokémon salé à la fois",
   "moveTooltip.tag.syrup": "🍯 Vitesse -1 à la fin de ses 3 prochains tours",
   "moveTooltip.tag.revivesAlly":
     "✨ Ranime un allié K.O. à la moitié de ses PV, une fois par combat",
@@ -1660,7 +1661,7 @@ const fr: Translations = {
   "describe.infoPanel.volatile.syrupCovered":
     "Sa Vitesse baisse d'un cran à la fin de chacun de ses tours, tant que le lanceur est debout.",
   "describe.infoPanel.volatile.salted":
-    "Perd 1/16 de ses PV max à chaque fin de tour, 1/8 s'il est de type Eau ou Acier, sans limite de durée.",
+    "Perd 1/16 de ses PV max à chaque fin de tour, 1/8 s'il est de type Eau ou Acier, tant que le lanceur est debout et ne sale pas un autre Pokémon.",
   "describe.infoPanel.volatile.exposed":
     "Toutes les attaques le touchent à coup sûr et lui infligent le double, jusqu'à son prochain tour.",
   "describe.infoPanel.volatile.telekinesis":

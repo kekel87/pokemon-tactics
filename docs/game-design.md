@@ -513,6 +513,8 @@ Conséquence : cibler une tile **derrière** un Pokemon qui utilise Abri contour
 - **Rupture** : lanceur KO ; Rapid Spin (futur) ; case Feu/lave (futur)
 - Lanceur peut poser Vampigraine sur plusieurs cibles simultanément
 
+**Salaison** (`salt-cure`, statut volatil `Salted`) suit le même modèle, avec une limite : 1/16 des PV max par tour, 1/8 pour un type Eau ou Acier, jusqu'au K.O. de la cible ou du lanceur, et un seul Pokémon salé par lanceur. En saler un autre libère le précédent ; une cible déjà salée par quelqu'un d'autre garde son premier sel.
+
 ---
 
 ## 7f. Piège — statut volatil `Trapped` (plan 031)
