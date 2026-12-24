@@ -43,6 +43,7 @@ import {
 import { createWorldMapLegend } from "../../../adventure/world-map/world-map-legend";
 import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-pointer";
 import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
+import { LOAD_FAILURE_KEYS } from "../../../app/load-failure";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { continueBattleMusic } from "../../../audio/music-player";
 import { preloadSoundBundle } from "../../../audio/sound-bank";
@@ -91,6 +92,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           trainerPortraits.load(),
         ]);
       } catch (error) {
+        if (params !== undefined && "loadFailure" in params) {
+          // Ni le combat ni la carte : le menu principal, lui, est déjà là.
+          navigate("main-menu", params);
+          return;
+        }
         status.textContent = t("worldMap.loadError");
         // biome-ignore lint/suspicious/noConsole: un atlas manquant doit laisser une trace, l'écran ne dit que « pas pu se charger »
         console.error(error);
@@ -167,7 +173,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
         });
       hud.append(hudButton(story("menu.main"), openMainMenu), zoomBadge);
-      if (params !== undefined) {
+      if (params !== undefined && "loadFailure" in params) {
+        director.tell(t(LOAD_FAILURE_KEYS[params.loadFailure]));
+      } else if (params !== undefined) {
         director.playReturn(params);
       }
 
@@ -219,6 +227,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       refreshLocks();
       cleanups.push(onAdventureChanged(refreshLocks));
+      current.isPassageOpen = (from, to) => lockBetween(requireAdventure(), from, to) === null;
       current.lockedGuard = (target) => {
         const save = requireAdventure();
         const path = current.pathTo(target) ?? [];
