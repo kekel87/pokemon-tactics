@@ -64,6 +64,9 @@ d'arriver » jusqu'au début de son prochain tour.
    (la Difficile voit tout).
 8. **Objets** : un Ballon éclaté ne se ramasse ni ne se recycle, mais appelle Symbiose. Un objet lancé par Dégommage se
    ramasse et appelle Symbiose ; il reste non recyclable (décision 566, alors que Showdown le permet).
+9. **Finitions, comme dans les jeux** : Gyroballe et Boule Élek suivent la vraie Vitesse (paralysie, météo, objet, Vent
+   Arrière et Permuvitesse compris), Orbe Vie coûte aussi ses PV sur un Clone, et une capacité appelée par Assistance ou
+   Métronome qui n'a aucune cible possible échoue en dépensant le tour.
 
 ## Défauts corrigés au passage
 
