@@ -968,7 +968,7 @@ const es: Translations = {
   "moveTooltip.tag.crushesMinimized": "🥾 Nunca falla y se duplica contra quien usó Reducción",
   "moveTooltip.tag.exposesUser":
     "⚠️ Hasta su próximo turno, todo acierta al usuario con el doble de daño",
-  "moveTooltip.tag.salt": "🧂 Pierde 1/16 de sus PS cada turno (Agua, Acero: 1/8)",
+  "moveTooltip.tag.salt": "🧂 Pierde 1/16 de sus PS máximos cada turno (Agua, Acero: 1/8)",
   "moveTooltip.tag.syrup": "🍯 Velocidad -1 al final de sus 3 próximos turnos",
   "moveTooltip.tag.revivesAlly":
     "✨ Revive a un aliado debilitado con la mitad de sus PS, una vez por combate",
@@ -1176,7 +1176,7 @@ const es: Translations = {
   "battleLog.battleEnded.draw": "Doble K.O. — ¡empate!",
   "battleLog.battleEnded.winner": "¡{winnerId} gana el combate!",
   "battleLog.beakBlastBurn": "¡{targetName} se ha quemado con el pico ardiente!",
-  "battleLog.bellyDrumUsed": "¡{name} ha sacrificado PS y ha maximizado su Ataque! (-{hpLost} PS)",
+  "battleLog.bellyDrumUsed": "¡{name} se ha golpeado la barriga! (-{hpLost} PS)",
   "battleLog.berryEaten": "¡{eaterName} se ha comido la {itemName}!",
   "battleLog.confusionTriggered": "{name} está confuso...",
   "battleLog.critStageRaised": "¡{name} se está preparando para asestar golpes críticos!",
@@ -1224,8 +1224,7 @@ const es: Translations = {
   "battleLog.endeavorApplied": "Los PS de {target} se han igualado a los del atacante (-{damage}).",
   "battleLog.endeavorFailed": "¡Pero ha fallado ({name})!",
   "battleLog.entryHazard.spikes": "Púas",
-  "battleLog.paidForStats":
-    "¡{name} ha sacrificado PS para aumentar sus características! (-{hpLost} PS)",
+  "battleLog.paidForStats": "¡{name} ha sacrificado parte de sus PS! (-{hpLost} PS)",
   "battleLog.entryHazard.stealth-rock": "Trampa Rocas",
   "battleLog.entryHazard.sticky-web": "Red Viscosa",
   "battleLog.entryHazard.toxic-spikes": "Púas Tóxicas",
