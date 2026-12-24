@@ -62,6 +62,7 @@ import type { TargetingPattern } from "../types/targeting-pattern";
 import type { TileState } from "../types/tile-state";
 import type { TraversalContext } from "../types/traversal-context";
 import type { TypeChart } from "../types/type-chart";
+import { deepCopy } from "../utils/deep-copy";
 import { directionFromTo, stepInDirection } from "../utils/direction";
 import { isSamePosition } from "../utils/is-same-position";
 import { manhattanDistance } from "../utils/manhattan-distance";
@@ -1519,9 +1520,9 @@ export class BattleEngine {
     if (this.isMoveWastedOn(attackerId, moveId, targetId, true, undefined, aim)) {
       return true;
     }
-    const board = structuredClone(this.state);
-    const attacker = structuredClone(this.asItWillStrike(user, move));
-    const receiver = structuredClone(target);
+    const board = deepCopy(this.state);
+    const attacker = deepCopy(this.asItWillStrike(user, move));
+    const receiver = deepCopy(target);
     board.pokemon.set(attacker.id, attacker).set(receiver.id, receiver);
     const snapshot = () => JSON.stringify({ ...board, pokemon: [...board.pokemon.values()] });
     const before = snapshot();
