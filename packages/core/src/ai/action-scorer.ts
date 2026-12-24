@@ -3516,7 +3516,8 @@ function scoreAfterYou(
   capabilities: AiProfile["capabilities"],
 ): number {
   const ally = findAt(allies, action.targetPosition);
-  if (!ally || ally.id === caster.id) {
+  // Its strike is worth nothing to an ally underground or in the air: the call does not reach it.
+  if (!ally || ally.id === caster.id || ally.semiInvulnerableState !== undefined) {
     return -1;
   }
   const strike = bestAllyStrikeValue(ally, enemies, moveRegistry, engine, weights, capabilities);

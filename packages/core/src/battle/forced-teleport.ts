@@ -37,6 +37,12 @@ function teamSpawnTiles(state: BattleState, teleportee: PokemonInstance): Positi
   return tiles;
 }
 
+/** Standing on one of the tiles its team started the battle from. */
+export function isHome(state: BattleState, pokemon: PokemonInstance): boolean {
+  const here = positionKey(pokemon.position);
+  return teamSpawnTiles(state, pokemon).some((tile) => positionKey(tile) === here);
+}
+
 /**
  * A spawn tile is a valid eject destination when it is on the board, landable for the teleportee
  * (passable terrain, or a non-passable terrain it is immune to), free of any other occupant, and

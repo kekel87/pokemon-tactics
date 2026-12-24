@@ -669,7 +669,7 @@ export function processEffects(
       .sort((first, second) => currentSpeed(second) - currentSpeed(first));
     const reaction = context.abilityRegistry
       ?.getForPokemon(attacker)
-      ?.onAfterAttack?.({ self: attacker, struck, heldItemAtStart });
+      ?.onAfterAttack?.({ self: attacker, move: context.move, struck, heldItemAtStart });
     events.push(...(reaction ?? []));
   }
 

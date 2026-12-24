@@ -68,6 +68,7 @@ export interface AfterDamageDealtContext {
 
 export interface AfterAttackContext {
   self: PokemonInstance;
+  move: MoveDefinition;
   /** The mons the attack reached themselves (no Clone in between), fastest first. */
   struck: readonly PokemonInstance[];
   /** The holder had an item in hand when it attacked, even spent since (Joyau, Dégommage). */
@@ -354,6 +355,11 @@ export interface AbilityHandler {
   onTypeImmunity?: (context: TypeImmunityContext) => BlockResult;
   /** The form the holder joins the battle in, before anyone's turn order is worked out (Banc). */
   entryForm?: (self: PokemonInstance) => string | undefined;
+  /**
+   * The form the holder takes before it uses `move`, on the turn it winds it up if it has one (Déclic
+   * Tactique, Plongée with Dégobage). The forecast reads it too.
+   */
+  formForMove?: (self: PokemonInstance, move: MoveDefinition) => string | undefined;
   onBattleStart?: (context: BattleStartContext) => BattleEvent[];
   onAuraCheck?: (context: AuraCheckContext) => BattleEvent[];
   onEndTurn?: (context: AbilityEndTurnContext) => BattleEvent[];

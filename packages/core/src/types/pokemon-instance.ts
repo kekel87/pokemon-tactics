@@ -116,10 +116,14 @@ export interface PokemonInstance {
    * (Puissance stays posted for later hits).
    */
   guaranteedCritArmed?: boolean;
-  /** Fantômasque (disguise) has absorbed its one hit this battle. */
+  /** Fantômasque (disguise) has absorbed its one hit. */
   disguiseBroken?: boolean;
-  /** Tête de Gel (ice-face) has absorbed its one physical hit this battle. */
+  /** Tête de Gel (ice-face) has absorbed its one physical hit. */
   iceFaceBroken?: boolean;
+  /** The sky has been free of snow since the ice head broke: the next snow makes it whole. */
+  awaitsSnow?: boolean;
+  /** Supermutation (zero-to-hero): ended one of its turns away from the starting tiles of its team. */
+  hasLeftHome?: boolean;
   lockedMoveId?: string;
   /**
    * Lock-in multi-turn family (plan 149: Mania / Danse Fleurs / Colère / Grand Courroux / Brouhaha).

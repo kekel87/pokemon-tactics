@@ -3016,6 +3016,11 @@
       "name": "meloetta"
     },
     {
+      "number": "0648",
+      "name": "meloetta-pirouette",
+      "form": "0001"
+    },
+    {
       "number": "0649",
       "name": "genesect"
     },
@@ -3172,6 +3177,11 @@
     {
       "number": "0681",
       "name": "aegislash"
+    },
+    {
+      "number": "0681",
+      "name": "aegislash-blade",
+      "form": "0001"
     },
     {
       "number": "0682",
@@ -3757,6 +3767,11 @@
       "name": "mimikyu"
     },
     {
+      "number": "0778",
+      "name": "mimikyu-busted",
+      "form": "0001"
+    },
+    {
       "number": "0779",
       "name": "bruxish"
     },
@@ -3993,6 +4008,14 @@
       "name": "cramorant"
     },
     {
+      "number": "0845",
+      "name": "cramorant-gulping"
+    },
+    {
+      "number": "0845",
+      "name": "cramorant-gorging"
+    },
+    {
       "number": "0846",
       "name": "arrokuda"
     },
@@ -4110,6 +4133,11 @@
       "name": "eiscue"
     },
     {
+      "number": "0875",
+      "name": "eiscue-noice",
+      "form": "0001"
+    },
+    {
       "number": "0876",
       "name": "indeedee"
     },
@@ -4121,6 +4149,11 @@
     {
       "number": "0877",
       "name": "morpeko"
+    },
+    {
+      "number": "0877",
+      "name": "morpeko-hangry",
+      "form": "0001"
     },
     {
       "number": "0878",
@@ -4459,6 +4492,11 @@
     {
       "number": "0964",
       "name": "palafin"
+    },
+    {
+      "number": "0964",
+      "name": "palafin-hero",
+      "form": "0001"
     },
     {
       "number": "0965",
