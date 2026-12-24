@@ -25,11 +25,10 @@ d'`aventure-lots`) · TACHE-27.
 
 ## Choix par défaut, à valider
 
-1. **Plafond : un Pokémon adverse de moins que ce que tu peux aligner**, donc 4 au plus, avec cinq Pokémon debout.
-   Avec 4 debout, 3 ; avec 3 debout, 2 ; en dessous, pas de groupe. Raison : tu gardes toujours ton Pokémon
-   d'avance. **Conséquence à trancher** : ton exemple de trois dresseurs à 2 Pokémon (6 en tout) ne se regroupe
-   pas en entier, il donne un combat à 4 puis un à 2. Le permettre demande de renoncer à l'avantage, car l'équipe
-   compte six Pokémon.
+1. **Plafond : 6 Pokémon adverses** (réponse de Michaël du 2026-12-24 : « Je mettrais B, un peu challenge ! ») :
+   trois dresseurs à 2 Pokémon viennent ensemble, 5 contre 6. **Équipe réduite, à valider** : un adverse de plus que
+   les Pokémon debout, donc 6 avec cinq debout, 5 avec quatre, 4 avec trois ; en dessous, pas de groupe. Mesuré au
+   robot à niveau égal : 63 % de victoires à trois debout, 68 % à quatre, 48 % à cinq.
 2. Les revanches d'après la Ligue se regroupent aussi.
 3. Les dresseurs ordinaires n'ont toujours pas de réplique après le combat (ils n'en avaient pas).
 4. Un combat groupé compte pour une victoire dans le renouvellement des sauvages visibles.
@@ -43,7 +42,7 @@ d'`aventure-lots`) · TACHE-27.
 - `adventure/story/trainer-groups.ts` : le regroupement. `adventure/campaign/deployment.ts` : Pokémon alignés et
   plafond.
 - `AdventureEncounter.trainerIds` remplace `trainerId` ; `nextGymOpponents` et `nextSiteOpponents` rendent un groupe.
-- `adventureFormat` (`close-spawn-zones.ts`) agrandit le format : jusqu'à 4 Pokémon et 4 dresseurs, les cartes n'en
+- `adventureFormat` (`close-spawn-zones.ts`) agrandit le format : jusqu'à 6 Pokémon et leurs dresseurs, les cartes n'en
   prévoient que 6 par camp.
 - Portrait par unité (`PokemonInstance.portraitId`) et non plus par sprite : deux alliés peuvent partager le même.
 
@@ -51,17 +50,17 @@ d'`aventure-lots`) · TACHE-27.
 
 - Cases de départ : `adventure-format.test.ts` place tous les combats de dresseurs de Kanto sur les vraies cartes,
   avec 5 graines chacun. Chaque unité a sa case, praticable et près de son camp ; la même graine redonne les mêmes
-  cases. Chaque camp dispose d'au moins 11 cases pour 8 unités au plus : rien à compléter.
+  cases. Chaque camp dispose d'au moins 11 cases pour 9 unités au plus : rien à compléter.
 - Navigateur : Arène de Céladopole, Repaire Rocket et Tour Pokémon (quatre Médiums), Route 11, avec victoire, défaite,
   abandon, sortie entre deux combats, rechargement et revanche. Céladopole en 568 × 320 et 1920 × 1080, au clavier, à
   la manette simulée et au doigt simulé.
-- Robot (plan 315), 3 starters et 2 graines, dans une copie jetable des deux branches : 6 parties sur 6 finies avant
-  et après. Combats de dresseurs 1362 → 1057, entraînements 916 → 633, défaites 55 → 42, aucune contre un groupe.
+- Robot (plan 315), avec l'ancien plafond de 4, 3 starters et 2 graines, dans une copie jetable des deux branches :
+  6 parties sur 6 finies avant et après. Combats de dresseurs 1362 → 1057, entraînements 916 → 633, défaites 55 → 42, aucune contre un groupe.
 
 ## Scénarios de recette
 
 1. `?aventure=1&sauvegarde=celadopole`, « Arène » : les deux premières élèves ensemble (4 contre 5), la troisième
    seule, puis Érika seule.
-2. `?aventure=1&sauvegarde=carmin`, aller à la Route 11 : un groupe de deux (3 contre 4), puis le dernier.
+2. `?aventure=1&sauvegarde=carmin`, aller à la Route 11 : les trois dresseurs ensemble, 5 Pokémon adverses.
 3. Scénario 1, perdre ou abandonner : les deux élèves attendent toujours ensemble.
 4. `?aventure=1&sauvegarde=apres-ligue`, un lieu à plusieurs dresseurs : « Revanche : A et B », argent des deux.

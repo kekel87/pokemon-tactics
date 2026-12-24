@@ -33,7 +33,7 @@ export function findMapFormat(map: MapDefinition, formatKey: string): MapFormat 
 
 /**
  * Le format d'un combat d'Aventure : deux camps rapprochés, et de la place pour chaque unité. Un combat
- * groupé (plan 313) aligne jusqu'à quatre Pokémon et quatre dresseurs, plus que les formats des cartes.
+ * groupé (plan 313) aligne jusqu'à six Pokémon et leurs dresseurs, plus que les formats des cartes.
  */
 export function adventureFormat(
   format: MapFormat,

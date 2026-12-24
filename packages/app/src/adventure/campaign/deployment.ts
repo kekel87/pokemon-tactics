@@ -5,6 +5,8 @@ const MAX_DEPLOYED = 5;
 /** Un Pokémon de plus que les dresseurs adverses, deux de plus que des sauvages. */
 const TRAINER_ADVANTAGE = 1;
 const WILD_ADVANTAGE = 2;
+const MAX_GROUPED_FOES = 6;
+const MIN_STANDING_FOR_GROUPS = 3;
 
 function standingTeam(save: AdventureSave): OwnedPokemon[] {
   return save.team.filter((pokemon) => pokemon.currentHp > 0);
@@ -17,9 +19,10 @@ export function deployedTeam(save: AdventureSave, foeCount: number, wild: boolea
 }
 
 /**
- * Le plafond d'un combat groupé (plan 313) : le plus de Pokémon adverses qui laisse au joueur son
- * avantage, avec les Pokémon qu'il a debout maintenant.
+ * Le plafond d'un combat groupé (plan 313) : un Pokémon adverse de plus que les Pokémon debout, 6 au
+ * maximum. En dessous de trois debout, personne ne se regroupe.
  */
 export function largestGroupedFoeTeam(save: AdventureSave): number {
-  return Math.min(MAX_DEPLOYED, standingTeam(save).length) - TRAINER_ADVANTAGE;
+  const standing = standingTeam(save).length;
+  return standing < MIN_STANDING_FOR_GROUPS ? 0 : Math.min(MAX_GROUPED_FOES, standing + 1);
 }
