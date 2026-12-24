@@ -128,6 +128,11 @@ describe("Orbe Vie (life-orb)", () => {
 });
 
 describe("Flora-Voile (flower-veil)", () => {
+  // Cage-Éclair misses one time in ten.
+  beforeEach(() => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+  });
+
   const under = (moveId: string, foe: Partial<PokemonInstance>, abilityId = "flower-veil") =>
     playMove(moveId, {
       foe: { typeOverride: [PokemonType.Grass], ...foe },
