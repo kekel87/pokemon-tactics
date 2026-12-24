@@ -5364,14 +5364,16 @@ export class BattleEngine {
 
     const hasMajor = pokemon.statusEffects.some((s) => isMajorStatus(s.type));
     if (!hasMajor) {
-      for (const step of path) {
-        const tile = this.grid.getTile(step);
-        if (tile?.terrain !== TerrainType.Magma) {
-          continue;
-        }
+      // Status judged per tile: a Magma tile flown over does not spare a later one in a zone.
+      const isBurntAt = (step: Position): boolean => {
         const there = profileAt(step);
-        // Status judged per tile: a Magma tile flown over does not spare a later one in a zone.
-        if (isTerrainImmune(TerrainType.Magma, there.terrainTypes, there.isFlying)) {
+        return (
+          this.grid.getTile(step)?.terrain === TerrainType.Magma &&
+          !isTerrainImmune(TerrainType.Magma, there.terrainTypes, there.isFlying)
+        );
+      };
+      for (const step of path) {
+        if (!isBurntAt(step)) {
           continue;
         }
         const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
@@ -5382,7 +5384,8 @@ export class BattleEngine {
         }
         const abilityBlock = this.abilityBlockOf(pokemon, StatusType.Burned);
         if (abilityBlock.blocked) {
-          for (const event of abilityBlock.events) {
+          // Stopping on Magma, the end of the turn announces the ability: here, it would say it twice.
+          for (const event of isBurntAt(destination) ? [] : abilityBlock.events) {
             this.emit(event);
             events.push(event);
           }
