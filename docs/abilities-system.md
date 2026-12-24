@@ -394,7 +394,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Victorieux (Victory Star)** (plan 261) | Précision ×1,1 pour le porteur et ses alliés à 2 cases ou moins (`accuracy-check`). |
 | **Illusion** (plan 261) | Marqueur sans effet : pas de banc auquel emprunter une apparence. |
 | **Chasse-Neige (Slush Rush)** (plan 261) | Vitesse ×2 sous la neige (`weatherSpeedBoost`). |
-| **Mode Transe (Zen Mode)** (plan 261) | Marqueur sans effet tant que la forme Transe n'existe pas. |
+| **Mode Transe (Zen Mode)** (plan 314) | `onEndTurn` : Transe à la moitié des PV ou moins, retour au-dessus. Formes prises en combat : `BATTLE_FORMS` (data) et `changeBattleForm` (core), seul point d'entrée. |
 | **Griffe Dure, Méga Blaster, Prognathe (Tough Claws, Mega Launcher, Strong Jaw)** (plan 262) | Contact ×1,3, Pulsation ×1,5, Morsure ×1,5 (drapeaux de capacité). |
 | **Toison Épaisse (Fur Coat)** (plan 262) | Défense ×2, donc aussi contre Choc Psy, pas contre ce qui lit une autre stat (`hits-defense`). |
 | **Peau Gelée (Refrigerate)** (plan 262) | Capacités Normal converties en Glace, puissance ×1,2 (`convertsNormalMovesTo`). |
@@ -402,7 +402,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Bajoues (Cheek Pouch)** (plan 262) | Chaque baie mangée soigne aussi 1/3 des PV, aussitôt la baie mangée (`cheek-pouch`). |
 | **Aura Féérique, Aura Ténébreuse, Aura Inversée** (plan 262) | Sur tout le terrain : Fée ou Ténèbres ×4/3, ×3/4 avec Aura Inversée (`type-aura-system`). |
 | **Flora-Voile, Gluco-Voile (Flower Veil, Sweet Veil)** (plan 262) | Le porteur et ses alliés à 2 cases ou moins : pas de baisse de stat (Plante) ni de sommeil (`veil-system`). |
-| **Déclic Tactique (Stance Change)** (plan 262) | Marqueur sans effet tant que la forme Assaut n'existe pas. |
+| **Déclic Tactique (Stance Change)** (plan 314) | `formForMove` : Forme Assaut avant toute attaque, Forme Parade avant Bouclier Royal. La prévision lit la même accroche sur une copie. |
 | **Ailes Bourrasque (Gale Wings)** (plan 262) | PV au maximum : capacités Vol à temps de charge ×0,75 (`moveCtMultiplierFor`), coût figé au lancement. |
 | **Pare-Balles (Bulletproof)** (plan 262) | Immunisé contre les balles et bombes (drapeau `bullet`). |
 | **Poisseux (Gooey)** (plan 262) | Au contact, l'attaquant perd un niveau de Vitesse. |
@@ -418,11 +418,14 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Boost Chimère (Beast Boost)** (plan 263) | Après un K.O., +1 à la plus haute stat du porteur. |
 | **Sable Humide, Folle Furie (Water Compaction, Berserk)** (plan 263) | Déf. +2 sous une capacité Eau ; Atq. Spé. +1 au passage sous la moitié des PV (`hpLost`). |
 | **Expuls'Organes (Innards Out)** (plan 263) | Mis K.O., le porteur inflige à l'attaquant les PV qu'il lui restait (`hpLost`). |
-| **Hypersommeil, Bouclier-Carcan (Comatose, Shields Down)** (plan 263) | Aucune altération de statut ; pour Bouclier-Carcan, seulement au-dessus de la moitié des PV. |
+| **Hypersommeil, Bouclier-Carcan (Comatose, Shields Down)** (plan 263) | Aucune altération de statut ; pour Bouclier-Carcan, seulement en Forme Météore (`entryForm`, puis `onEndTurn` : au-dessus de la moitié des PV). |
 | **Batterie (Battery)** (plan 263) | Capacités spéciales des alliés à 2 cases ou moins ×1,3 (`battery-system`). |
 | **Animacœur (Soul-Heart)** (plan 263) | +1 Atq. Spé. à chaque K.O. sur le terrain, en fin d'action (`soul-heart`). |
-| **Fantômasque (Disguise)** (plan 263) | Le premier coup coûte 1/8 des PV max (règle 8G), PV fixes et Prescience compris, une fois par combat (`disguiseBroken`, `first-hit-shell`). Brise Moule le traverse. |
-| **Banc, Système Alpha** (plan 263) | Marqueurs sans effet (formes). |
+| **Fantômasque (Disguise)** (plan 263) | Le premier coup coûte 1/8 des PV max (règle 8G), PV fixes et Prescience compris (`disguiseBroken`, `first-hit-shell`), et Mimiqui reste Démasqué. Un K.O. recharge le déguisement. Brise Moule le traverse. |
+| **Banc (Schooling)** (plan 314) | `entryForm` et `onEndTurn` : Forme Banc au-dessus du quart des PV, dès le niveau 20, Solitaire sinon. |
+| **Rassemblement (Power Construct)** (plan 314) | `onEndTurn` : Forme Parfaite à la moitié des PV ou moins, sans retour ; PV courants et max montent de la différence. |
+| **Synergie (Battle Bond)** (plan 314) | Premier K.O. : Attaque, Attaque Spéciale et Vitesse +1, une fois par combat (règle 9G). |
+| **Système Alpha** (plan 263) | Marqueur : le type de Silvallié vient de sa ROM. |
 | **Repli Tactique, Escampette (Emergency Exit, Wimp Out)** (plan 317) | Champ `withdrawsAtHalfHp` : passer à la moitié des PV ou moins renvoie sur la zone de placement, par des dégâts (`settleWithdrawals`, une fois l'action finie), pas par des PV donnés (Clonage, Balance) ni sous Sans Limite (`monIdsSparedWithdrawal`). Sans case libre, le porteur reste. |
 | **Filature (Stakeout)** (plan 317) | Dégâts ×2 sur une cible qui vient de se replier ou de rentrer sur sa zone (`PokemonInstance.arrival`, effacé au début de son tour). |
 | **Danseuse (Dancer)** (plan 317) | Rejoue aussitôt une danse (`flags.dance`) réussie à 3 cases ou moins, sur son lanceur ennemi, ou sur les mêmes ennemis qu'un allié danseur ; Danse-Folle balaie autour du porteur (`danceTargetsOf`). Provoc, recharge, peur… l'en empêchent (`isKeptFromDancing`). Une danse copiée ne se recopie pas ; Danse Lune est exclue (`dancersAnswering`, `useBorrowedMove`). |
@@ -441,9 +444,11 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Lame Indomptable, Égide Inflexible (Intrepid Sword, Dauntless Shield)** (plan 264) | Atq. ou Déf. +1 au début du combat. |
 | **Poing Invisible (Unseen Fist)** (plan 264) | Les capacités de contact traversent Abri et Détection (`contactBypassesProtect`). |
 | **Cercle d'Énergie (Power Spot)** (plan 264) | Capacités des alliés adjacents ×1,3 (`ally-move-boost`). |
-| **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât, une fois par combat (`iceFaceBroken`, `first-hit-shell`), sauf sous Brise Moule ; pas de reconstitution sous la neige. |
+| **Tête de Gel (Ice Face)** (plan 264) | Le premier coup physique ne fait aucun dégât (`iceFaceBroken`, `first-hit-shell`), sauf sous Brise Moule, et découvre la Tête Dégel. La glace revient quand la neige se met à tomber (`awaitsSnow`), pas sous celle qui tombait déjà. |
 | **Mûrissement** (plan 316) | Double l'effet des baies mangées : PV rendus, crans gagnés, riposte de Jaboca et Pommo, dégâts divisés par 4 au lieu de 2, 500 CT rendus par la Baie Mepo. Sans effet sur les baies qui n'ont rien à doubler (soin de statut, Lansat, Micle, Chérim). Lu par `berryPotency`. |
-| **Déclic Fringale, Dégobage, Ramasse Ball** (plan 264) | Marqueurs sans effet (formes, Poké Balls). |
+| **Déclic Fringale (Hunger Switch)** (plan 314) | `onEndTurn` : change de mode à chaque tour, sans bandeau. Roue Libre lit le mode (`typeByUserForm`). |
+| **Dégobage (Gulp Missile)** (plan 314) | Surf qui touche (`onAfterAttack`) ou Plongée (`formForMove`) remplit le bec ; le coup suivant reçu coûte 1/4 des PV max à l'attaquant, puis Défense -1 ou paralysie. |
+| **Ramasse Ball** (plan 264) | Marqueur sans effet (Poké Balls). |
 | **Libéro (Libero)** (plan 264) | Comme Protéen : le porteur prend le type de la capacité lancée. |
 | **Écailles Glacées (Ice Scales)** (plan 264) | Dégâts spéciaux subis ×0,5. |
 | **Armure Miroir (Mirror Armor)** (plan 264) | Une baisse de stat infligée par un adversaire est renvoyée sur sa source, dont les protections (Corps Sain, Brume, Talisman Sain) et réactions (Acharné) jouent ; jamais renvoyée deux fois. |
@@ -460,7 +465,8 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Courroupace, Odeur Tenace (Anger Shell, Lingering Aroma)** (plan 265) | Passé sous la moitié des PV : Déf. et Déf. Spé. −1, Atq., Atq. Spé. et Vit. +1 ; contact : l'attaquant prend le talent, comme Momie. |
 | **Pouls Orichalque, Moteur à Hadrons (Orichalcum Pulse, Hadron Engine)** (plan 265) | Soleil ou Champ Électrifié au début du combat ; Pouls Orichalque : physique ×4/3 sous le soleil. Moteur à Hadrons : spécial ×4/3 si le porteur est sur le Champ Électrifié (`hadronEngineMultiplier`, plan 317). |
 | **Semencier (Seed Sower)** (plan 265) | Touché, pose un Champ Herbu autour du porteur. |
-| **Supermutation, Commandant** (plan 265) | Marqueurs sans effet (forme, Oyacata). |
+| **Supermutation (Zero to Hero)** (plan 314) | Forme Super après un repli (`arrival`) ou un tour fini sur une case de départ de l'équipe après un tour ailleurs (`hasLeftHome`, `isHome`). |
+| **Commandant** (plan 265) | Marqueur sans effet (Oyacata). |
 | **Aux Petits Soins, Collab, Brise-Barrière (Hospitality, Costar, Screen Cleaner)** (plan 317) | Talents d'arrivée (`onArrival`) : une fois à chaque repli ou retour sur la zone de placement, jamais au début du combat. Soin d'1/4 des PV des alliés à 2 cases ou moins ; copie des crans de l'allié le plus proche ; retrait de toutes les Protection, Mur Lumière et Voile Aurore. |
 | **Ruminant (Cud Chew)** (plan 317) | Remange sa baie à la fin de son tour suivant, une fois (`chewedBerry`, `chewAgain`). |
 | **Opportuniste (Opportunist)** (plan 317) | Champ `copiesFoeStatRises`, lu avec Feuille Copieuse dans `statChangeItemReactions` : copie les hausses des ennemis à 3 cases ou moins. Une copie n'en réveille pas une autre. |
