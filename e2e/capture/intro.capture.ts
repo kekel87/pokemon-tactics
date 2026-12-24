@@ -87,6 +87,8 @@ const SWAPPED_ITEM = "Expert Belt";
  * l'adversaire à portée du tour filmé est Ectoplasma, que le type Combat ne touche pas.
  */
 const SWAPPED_MOVE = "Shadow Ball";
+/** Le reste de ses capacités, apprenables et implémentées elles aussi. */
+const COMPLETING_MOVES = ["Psystrike", "Aura Sphere", "Ice Beam"] as const;
 
 /*
  * Les formats défilent avant de revenir au 2J × 6 : c'est ce qui dit « ça ne joue pas qu'en duel ».
@@ -274,6 +276,19 @@ test("séquence d'intro", async ({ page }) => {
   await padActivate(page, async () => !(await ui.dialog.isVisible()));
   await recorder.holdForPacing(1200);
   await recorder.capture("attaque-changee", SWAPPED_MOVE);
+
+  /*
+   * Les trois autres emplacements, remplis sans beat donc coupés au montage : la capture du build
+   * montre un Pokemon complet. Ball'Ombre reste en premier, c'est l'attaque que le combat retient.
+   */
+  for (const moveName of COMPLETING_MOVES) {
+    // Le premier emplacement vide ; le focus, lui, repart du haut de l'écran après chaque choix.
+    await padMoveTo(page, "down", "(no move)");
+    await padActivate(page, () => ui.dialog.isVisible());
+    await ui.dialogSearch.pressSequentially(moveName);
+    await padMoveTo(page, "down", `|${moveName}`, 12);
+    await padActivate(page, async () => !(await ui.dialog.isVisible()));
+  }
 
   /*
    * 4. Le build — APPLIQUÉ, pas seulement montré (retour humain 2026-08-28 : « j'aimerais vraiment que
