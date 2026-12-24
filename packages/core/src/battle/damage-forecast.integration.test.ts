@@ -4,7 +4,7 @@ import { BattleEventType } from "../enums/battle-event-type";
 import { Category } from "../enums/category";
 import { EffectKind } from "../enums/effect-kind";
 import { StatusType } from "../enums/status-type";
-import { buildRandomBattle, pickRandomPlay } from "../testing";
+import { buildRandomBattle, FORM_MOVES, FORM_SPECIES, pickRandomPlay } from "../testing";
 import type { DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -37,12 +37,13 @@ const isExposed = (pokemon: PokemonInstance): boolean =>
 
 describe("damage forecast", () => {
   it.each([
-    ...SEEDS.map((seed) => ({ seed, moves: [] })),
-    ...SEEDS.map((seed) => ({ seed, moves: EXPOSING_MOVES })),
+    ...SEEDS.map((seed) => ({ seed, moves: [], species: undefined })),
+    ...SEEDS.map((seed) => ({ seed, moves: EXPOSING_MOVES, species: undefined })),
+    ...SEEDS.map((seed) => ({ seed, moves: FORM_MOVES, species: FORM_SPECIES })),
   ])(
     "holds for every hit of a random battle (seed $seed, $moves)",
-    ({ seed, moves }) => {
-      const { engine, state, moveRegistry } = buildRandomBattle(seed, moves);
+    ({ seed, moves, species }) => {
+      const { engine, state, moveRegistry } = buildRandomBattle(seed, moves, 2, species);
       const random = createPrng(seed);
 
       for (let played = 0; played < MAX_ACTIONS; played++) {

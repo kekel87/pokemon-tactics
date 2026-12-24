@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { StatusType } from "../enums/status-type";
-import { buildRandomBattle } from "../testing";
+import { buildRandomBattle, FORM_MOVES, FORM_SPECIES } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import { createPrng } from "../utils/prng";
 import { HARD_PROFILE } from "./ai-profiles";
@@ -31,10 +31,16 @@ const isEmpty = (event: BattleEvent): boolean =>
   (event.type === BattleEventType.DamageDealt && (event.amount === 0 || event.recoil === true));
 
 describe("the hard AI", () => {
-  it.each(SEEDS)(
-    "never plays a move for nothing (seed %i)",
-    (seed) => {
-      const { engine, state, moveRegistry } = buildRandomBattle(seed);
+  it.each([
+    ...SEEDS.map((seed) => [seed, "anybody"] as const),
+    ...SEEDS.slice(0, 30).map((seed) => [seed, "forms"] as const),
+  ])(
+    "never plays a move for nothing (seed %i, %s)",
+    (seed, cast) => {
+      const { engine, state, moveRegistry } =
+        cast === "forms"
+          ? buildRandomBattle(seed, FORM_MOVES, 2, FORM_SPECIES)
+          : buildRandomBattle(seed);
       const random = createPrng(seed);
 
       for (let played = 0; played < MAX_ACTIONS; played++) {

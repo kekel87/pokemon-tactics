@@ -658,7 +658,7 @@ lourd, 900, pour copier un mon plus faible).
 
 ## 7k bis. Formes (plan 260)
 
-Deux familles de formes ; les Méga-Évolutions (forme temporaire avec stats et animation) viendront plus tard.
+Trois familles de formes ; les Méga-Évolutions (forme temporaire avec stats et animation) viendront plus tard.
 
 **Forme fixée au début du combat** : l'objet tenu choisit la forme. Giratina + Orbe Platiné → Forme
 Originelle ; Arceus + une Plaque → Arceus du type de la Plaque (Plaque Pixie → Fée). Au placement,
@@ -668,6 +668,10 @@ seule cible à 1-4 cases.
 
 **Forme visuelle en combat** : seul le sprite change, les stats restent. Ceriflor passe en Forme Solaire
 au soleil, Morphéo suit la météo. La forme survit à la reprise de partie.
+
+**Forme prise en combat** (plan 314) : types, statistiques, poids et sprite changent ; crans, statut, objet et PV
+restent (Zygarde gagne la différence de PV max). Le talent ou la capacité qui la déclenche est dit sur la fiche. Un
+K.O. rend la forme de départ, annuler un déplacement aussi, et une copie de Morphing ne change jamais de forme.
 
 **Objet verrouillé** (règle officielle) : la Plaque d'Arceus et l'Orbe Platiné de Giratina ne quittent
 jamais leur porteur. Sabotage touche sans retirer l'objet ni prendre son bonus ; Larcin, Implore, Tour de

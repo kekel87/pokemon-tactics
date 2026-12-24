@@ -70,6 +70,13 @@ import { abovePassing, FACING_THE_FOE, JUST_ABOVE_PASSING, UNTOUCHED_FROM } from
 import { campBiasFactors, campFactorOf } from "./camp-bias";
 import { exchangeBetween } from "./exchange";
 import {
+  type FormReader,
+  foeFormWorth,
+  healedFormWorth,
+  ownFormWorth,
+  spitShare,
+} from "./form-value";
+import {
   asKnown,
   estimateKnownDamage,
   knownAbilityId,
@@ -683,6 +690,7 @@ function scoreUseMove(
     return scoreSelfMove(
       currentPokemon,
       enemies,
+      allies,
       move,
       moveRegistry,
       engine,
@@ -1198,6 +1206,17 @@ function scoreUseMove(
     }
   }
 
+  if (capabilities.readsDamage && hasDamageFloor) {
+    const reader = formReader(currentPokemon, enemies, allies, moveRegistry, engine, capabilities);
+    const turned = targetsHit.map(
+      (target) => landingOn(target) * foeFormWorth(currentPokemon, target, move, reader),
+    );
+    score +=
+      weights.killPotential *
+      (landing * ownFormWorth(currentPokemon, move, reader) +
+        turned.reduce((total, worth) => total + worth, 0));
+  }
+
   // Dégommage et Don Naturel perdent l'objet pour de bon : jeter ses Restes pour 5 PV ne paie pas.
   if (spendsHeldItem(move)) {
     score -= weights.statChanges * FLUNG_ITEM_WORTH;
@@ -1211,6 +1230,28 @@ function scoreUseMove(
   // Only what the type chart took down is raised, never what a cost did: without the malus, the attack
   // must take more than it costs.
   return isRaisable && score + typeMalus > 0 ? abovePassing(worth) : worth;
+}
+
+/** What changes of form are judged against: the foes near enough to matter, or all of them. */
+function formReader(
+  reader: PokemonInstance,
+  enemies: readonly PokemonInstance[],
+  allies: readonly PokemonInstance[],
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  capabilities: AiProfile["capabilities"],
+): FormReader {
+  const known = enemies.map((enemy) => asKnown(enemy, capabilities));
+  const near = known.filter(
+    (enemy) => manhattanDistance(enemy.position, reader.position) <= EXPOSURE_REACH,
+  );
+  return {
+    foes: near.length > 0 ? near : known,
+    bystanders: [...allies, ...known],
+    moveRegistry,
+    engine,
+    capabilities,
+  };
 }
 
 /** What the end-of-turn loss of Malédiction is worth: a quarter of the max HP each time. */
@@ -1998,6 +2039,7 @@ function scoreTargetedHeal(
 function scoreSelfMove(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
+  allies: readonly PokemonInstance[],
   move: MoveDefinition,
   moveRegistry: Map<string, MoveDefinition>,
   engine: BattleEngine,
@@ -2138,7 +2180,7 @@ function scoreSelfMove(
               capabilities.readsDamage,
             ),
           );
-    return isStruck()
+    const worth = isStruck()
       ? scorePunishingShield(
           currentPokemon,
           enemies,
@@ -2149,6 +2191,12 @@ function scoreSelfMove(
           weights,
         )
       : -1;
+    if (worth <= 0 || !capabilities.readsDamage) {
+      return worth;
+    }
+    // Exagide gets its Shield Forme back.
+    const reader = formReader(currentPokemon, enemies, allies, moveRegistry, engine, capabilities);
+    return worth + weights.killPotential * ownFormWorth(currentPokemon, move, reader);
   }
   if (shield?.defenseKind === DefensiveKind.BanefulBunker) {
     const poisonable = enemies.filter((enemy) =>
@@ -2299,7 +2347,17 @@ function scoreSelfMove(
       return -1;
     }
     const missing = 1 - currentPokemon.currentHp / currentPokemon.maxHp;
-    return missing <= 0.1 ? 0 : Math.min(missing, healSelf.percent) * weights.killPotential * 0.9;
+    if (missing <= 0.1) {
+      return 0;
+    }
+    const formWorth = capabilities.readsDamage
+      ? healedFormWorth(
+          currentPokemon,
+          Math.floor(currentPokemon.maxHp * healSelf.percent),
+          formReader(currentPokemon, enemies, allies, moveRegistry, engine, capabilities),
+        )
+      : 0;
+    return (Math.min(missing, healSelf.percent) * 0.9 + formWorth) * weights.killPotential;
   }
 
   // Avale : le soin dépend des charges de Stockage, sans charge la capacité échoue.
@@ -4247,7 +4305,11 @@ function recoilCost(
   }
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const contact = sum(
-    hits.map(({ target }) => contactRecoilShare(attacker, target, move, engine, capabilities)),
+    hits.map(
+      ({ target }) =>
+        contactRecoilShare(attacker, target, move, engine, capabilities) +
+        spitShare(attacker, target, move, engine),
+    ),
   );
   const paysLifeOrb =
     engine.suffersLifeOrb(attacker, move) &&

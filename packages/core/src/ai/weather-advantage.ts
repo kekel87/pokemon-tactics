@@ -71,6 +71,10 @@ function weatherAffinity(
     affinity += 0.5;
   }
   affinity += ABILITY_AFFINITY.get(abilityId ?? "")?.[weather] ?? 0;
+  // Bekaglaçon gets its ice head back when snow starts to fall.
+  if (abilityId === "ice-face" && pokemon.awaitsSnow === true && weather === Weather.Snow) {
+    affinity += 1;
+  }
   if (
     getWeatherDefenseStatBoost(types, StatName.Defense, weather) > 1 ||
     getWeatherDefenseStatBoost(types, StatName.SpDefense, weather) > 1

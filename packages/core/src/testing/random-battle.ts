@@ -1,4 +1,10 @@
-import { abilityHandlers, loadAllPokemonTypes, loadData, typeChart } from "@pokemon-tactic/data";
+import {
+  abilityHandlers,
+  BATTLE_FORMS,
+  loadAllPokemonTypes,
+  loadData,
+  typeChart,
+} from "@pokemon-tactic/data";
 import { HARD_PROFILE } from "../ai/ai-profiles";
 import { pickScoredAction } from "../ai/scored-ai";
 import { BattleEngine } from "../battle/BattleEngine";
@@ -10,6 +16,7 @@ import { TerrainType } from "../enums/terrain-type";
 import type { Action } from "../types/action";
 import type { MoveDefinition } from "../types/move-definition";
 import { createPrng, type RandomFn } from "../utils/prng";
+import { battleFormTraits } from "./battle-form-mon";
 import { MockBattle } from "./mock-battle";
 import { MockPokemon } from "./mock-pokemon";
 
@@ -17,6 +24,22 @@ const GRID_SIZE = 7;
 const MON_COUNT = 6;
 /** Keeps the dice of the battle apart from the ones that drew its teams. */
 const ENGINE_SEED_OFFSET = 1_000_000;
+
+/** Species that change form in battle, and the moves that make them do it, for `buildRandomBattle`. */
+export const FORM_SPECIES: readonly string[] = Object.keys(BATTLE_FORMS);
+export const FORM_MOVES: readonly string[] = [
+  "iron-head",
+  "kings-shield",
+  "relic-song",
+  "flip-turn",
+  "surf",
+  "dive",
+  "aura-wheel",
+  "snowscape",
+  "recover",
+  "transform",
+  "skill-swap",
+];
 
 const data = loadData();
 const pokemonTypes = loadAllPokemonTypes();
@@ -29,15 +52,25 @@ function pickFrom<T>(list: readonly T[], random: RandomFn): T {
   return picked;
 }
 
+/** Its only talent, unless the one that changes its form is a hidden or special one. */
+function formTalent(definitionId: string): { abilityId?: string } {
+  if (definitionId.startsWith("darmanitan")) {
+    return { abilityId: "zen-mode" };
+  }
+  return definitionId.startsWith("zygarde") ? { abilityId: "power-construct" } : {};
+}
+
 /**
  * Six mons split evenly between `camps` (three against three by default), everything drawn from
  * `seed`: species, talents, items, moves and reliefs. The same seed always builds the same battle.
- * `signatureMoves`: one of them goes to every mon.
+ * `signatureMoves`: one of them goes to every mon. `species`: who may be drawn, the whole roster by
+ * default; the ones that change form keep their forms, stats and talent.
  */
 export function buildRandomBattle(
   seed: number,
   signatureMoves: readonly string[] = [],
   camps: 2 | 3 | 6 = 2,
+  species: readonly string[] = data.pokemon.map(({ id }) => id),
 ) {
   const random = createPrng(seed);
   const pick = <T>(list: readonly T[]): T => pickFrom(list, random);
@@ -45,11 +78,14 @@ export function buildRandomBattle(
     const maxHp = 60 + Math.floor(random() * 300);
     const camp = Math.floor((index * camps) / MON_COUNT);
     const moveIds = Array.from({ length: 4 }, () => pick(data.moves).id);
+    const definitionId = pick(species);
+    const abilityId = pick(abilityHandlers).id;
     return MockPokemon.fresh(MockPokemon.base, {
       id: `mon-${index}`,
       playerId: Object.values(PlayerId)[camp],
-      definitionId: pick(data.pokemon).id,
-      abilityId: pick(abilityHandlers).id,
+      ...(definitionId in BATTLE_FORMS
+        ? battleFormTraits(definitionId, formTalent(definitionId))
+        : { definitionId, abilityId }),
       heldItemId: pick(Object.values(HeldItemId)),
       gender: pick(Object.values(PokemonGender)),
       position: { x: 1 + (index % 3) * 2, y: index < 3 ? 2 : 4 },

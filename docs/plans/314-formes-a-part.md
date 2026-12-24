@@ -469,6 +469,20 @@ Choix par défaut :
 - **Nigosier** : Surf doit toucher quelqu'un, Plongée suffit à plonger. Sous l'eau, il ne recrache rien. K.O., il recrache quand même. Garde Magik épargne les PV, pas la baisse de Défense ni la paralysie.
 - **Synergie** : +1 en Attaque, Attaque Spéciale et Vitesse au premier K.O., tant qu'il reste un adversaire.
 
+#### E6 : terminé le 24/12
+
+Les valeurs de l'IA sont dans `packages/core/src/ai/form-value.ts` : ce qu'une forme ajoute à un échange de coups avec les adversaires proches, plafonné à un demi-K.O. Elle ne lit un talent adverse qu'une fois révélé ; une forme, elle, se voit. Choix par défaut et limites :
+
+- **Exagide** : attaquer ne lui coûte que si un adversaire le mettrait K.O. en Forme Assaut et pas en Forme Parade.
+- **Protections** (Bekaglaçon, Mimiqui) : les casser vaut d'autant plus que le coup gâché est petit.
+- **Superdofin** : l'IA joue Eau Revoir pour la forme, mais ne rentre pas à pied exprès.
+- **Synergie** : rien à valoriser, l'IA cherche déjà le K.O. ; ce talent ne se copie pas.
+- **Facile** n'estime pas les dégâts : elle ignore tout cela.
+
+#### En attente d'un sprite
+
+Pas jouables (12) : Boréas et Fulguris Formes Totémiques, Necrozma Crinière du Couchant et Ailes de l'Aurore, Limonde de Galar, Zarude Papa, Sylveroy Cavalier du Froid et Cavalier d'Effroi, Fragroin Femelle, Tapatoès Plumages Bleu, Jaune et Blanc. Jouables avec l'apparence d'avant : Darumacho de Galar en Mode Transe, Nigosier Gobe-Tout et Gobe-Chu.
+
 ### Conflits prévisibles avec le plan 312
 
 | Fichier | Lots E | Lots du plan 312 | Règle |

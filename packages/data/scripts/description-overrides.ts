@@ -177,9 +177,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
   },
   // The Zen form is not in the game yet (plan 261).
   "zen-mode": {
-    en: "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
-    fr: "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
-    es: "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego.",
+    en: "At the end of its turn, at half HP or less, Darmanitan takes its Zen Mode: other types, other stats. It goes back above half.",
+    fr: "À la fin de son tour, à la moitié de ses PV ou moins, Darumacho passe en Mode Transe : autres types, autres statistiques. Il en sort au-dessus de la moitié.",
+    es: "Al final de su turno, con la mitad de sus PS o menos, Darmanitan adopta el Modo Daruma: otros tipos y otras características. Lo abandona por encima de la mitad.",
   },
   // Plan 262: "the holder's side" read on the grid as the holder and its allies within 2 tiles.
   "flower-veil": {
@@ -225,9 +225,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
   },
   // The Blade form is not in the game yet (plan 262).
   "stance-change": {
-    en: "No effect for now: Aegislash's Blade Forme is not in the game yet.",
-    fr: "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
-    es: "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego.",
+    en: "Aegislash takes its Blade Forme, strong and frail, before it attacks. King's Shield gives it back its Shield Forme.",
+    fr: "Exagide prend sa Forme Assaut, puissante et fragile, avant d'attaquer. Bouclier Royal lui rend sa Forme Parade.",
+    es: "Aegislash adopta su Forma Filo, fuerte y frágil, antes de atacar. Escudo Real le devuelve su Forma Escudo.",
   },
   // Plan 262: the canon +1 priority becomes a cheaper turn, like Farceur.
   "gale-wings": {
@@ -263,9 +263,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "El primer golpe solo rompe el disfraz y le cuesta al portador 1/8 de sus PS máximos.",
   },
   "shields-down": {
-    en: "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
-    fr: "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
-    es: "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego.",
+    en: "Above half HP, Minior is in its Meteor Form, tough and safe from major statuses. At the end of its turn, at half HP or less, its Core Form is fast and frail.",
+    fr: "Au-dessus de la moitié de ses PV, Météno est en Forme Météore, solide et à l'abri des altérations de statut. À la fin de son tour, à la moitié ou moins, sa Forme Noyau est rapide et fragile.",
+    es: "Con más de la mitad de sus PS, Minior está en Forma Meteorito, resistente y a salvo de los problemas de estado. Al final de su turno, con la mitad o menos, su Forma Núcleo es rápida y frágil.",
   },
   "electric-surge": {
     en: "At the start of battle, creates Electric Terrain around the holder.",
@@ -288,9 +288,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Al inicio del combate, crea un Campo de Niebla alrededor del portador.",
   },
   schooling: {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "From level 20, Wishiwashi fights in its mighty School Form. At the end of its turn, at a quarter of its HP or less, it goes back to its Solo Form.",
+    fr: "À partir du niveau 20, Froussardine combat en Forme Banc, bien plus forte. À la fin de son tour, au quart de ses PV ou moins, elle reprend sa Forme Solitaire.",
+    es: "Desde el nivel 20, Wishiwashi combate en su poderosa Forma Banco. Al final de su turno, con un cuarto de sus PS o menos, vuelve a su Forma Individual.",
   },
   "rks-system": {
     en: "No effect for now.",
@@ -355,9 +355,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Los movimientos de los aliados adyacentes causan un 30 % más de daño.",
   },
   "ice-face": {
-    en: "The first physical hit only breaks the ice head and deals no damage, once per battle.",
-    fr: "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
-    es: "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate.",
+    en: "The first physical hit only breaks the ice head and deals no damage; the bare head is fast and frail. The ice comes back when snow starts to fall.",
+    fr: "Le premier coup physique ne fait que briser la tête de glace, sans dégâts ; la tête nue est rapide et fragile. La glace revient quand la neige se met à tomber.",
+    es: "El primer golpe físico solo rompe la cabeza de hielo, sin daño; sin ella es rápido y frágil. El hielo vuelve cuando empieza a nevar.",
   },
   ripen: {
     en: "Berries it eats have twice the effect: healing, stat stages, damage dealt, softened hits.",
@@ -365,14 +365,14 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Las bayas que come tienen el doble de efecto: curación, niveles ganados, daño devuelto, golpes suavizados.",
   },
   "hunger-switch": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "At the end of each of its turns, Morpeko changes mode: Full Belly or Hangry. Aura Wheel is Electric in the first, Dark in the other.",
+    fr: "À la fin de chacun de ses tours, Morpeko change de mode : Rassasié ou Affamé. Roue Libre est de type Électrik dans le premier, Ténèbres dans l'autre.",
+    es: "Al final de cada uno de sus turnos, Morpeko cambia de forma: Saciada o Voraz. Rueda Aural es de tipo Eléctrico en la primera y Siniestro en la otra.",
   },
   "gulp-missile": {
-    en: "No effect for now.",
-    fr: "Sans effet pour l'instant.",
-    es: "Sin efecto por ahora.",
+    en: "After Surf or Dive, Cramorant holds a prey and spits it at whoever hits it: 1/4 of their max HP, then Defense -1, or paralysis if it was at half HP or less when it caught it.",
+    fr: "Après Surf ou Plongée, Nigosier garde une proie et la crache sur qui le frappe : 1/4 de ses PV max, puis Défense -1, ou la paralysie s'il était à la moitié de ses PV ou moins en l'attrapant.",
+    es: "Tras Surf o Buceo, Cramorant guarda una presa y la escupe a quien lo golpee: 1/4 de sus PS máximos y Defensa -1, o parálisis si tenía la mitad de sus PS o menos al atraparla.",
   },
   "ball-fetch": {
     en: "No effect for now.",
@@ -499,6 +499,21 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     en: "On contact, has an 11% chance of putting the attacker to sleep, 10% of paralyzing it and 9% of poisoning it.",
     fr: "Sur un contact, a 11 % de chances d'endormir l'attaquant, 10 % de le paralyser et 9 % de l'empoisonner.",
     es: "Al contacto, tiene un 11 % de probabilidad de dormir al atacante, un 10 % de paralizarlo y un 9 % de envenenarlo.",
+  },
+  "power-construct": {
+    en: "At the end of its turn, at half HP or less, Zygarde takes its Complete Forme for the rest of the battle and gains the HP that come with it.",
+    fr: "À la fin de son tour, à la moitié de ses PV ou moins, Zygarde prend sa Forme Parfaite pour le reste du combat, avec les PV qui vont avec.",
+    es: "Al final de su turno, con la mitad de sus PS o menos, Zygarde adopta su Forma Completa para el resto del combate, con los PS que conlleva.",
+  },
+  "zero-to-hero": {
+    en: "Palafin takes its Hero Form once it has withdrawn: Flip Turn, a forced return, or a turn ended on a starting tile of its team after a turn away.",
+    fr: "Superdofin prend sa Forme Super dès qu'il s'est replié : Eau Revoir, renvoi forcé, ou tour fini sur une case de départ de son équipe après un tour passé ailleurs.",
+    es: "Palafin adopta su Forma Heroica tras retirarse: Viraje, un regreso forzado o un turno terminado en una casilla inicial de su equipo tras otro lejos de ellas.",
+  },
+  "battle-bond": {
+    en: "Its first knockout raises its Attack, Sp. Atk and Speed by one stage, once per battle.",
+    fr: "Son premier K.O. augmente d'un cran son Attaque, son Attaque Spéciale et sa Vitesse, une fois par combat.",
+    es: "Su primer K.O. sube un nivel su Ataque, At. Esp. y Velocidad, una vez por combate.",
   },
 };
 
