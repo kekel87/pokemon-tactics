@@ -56,6 +56,14 @@ d'`aventure-lots`) · TACHE-27.
   la manette simulée et au doigt simulé.
 - Robot (plan 315), avec l'ancien plafond de 4, 3 starters et 2 graines, dans une copie jetable des deux branches :
   6 parties sur 6 finies avant et après. Combats de dresseurs 1362 → 1057, entraînements 916 → 633, défaites 55 → 42, aucune contre un groupe.
+- Groupes de 5 ou 6 Pokémon adverses, mesurés au robot, 4 combats par partie. Au niveau atteint en jouant : tous gagnés,
+  sauf Topdresseur Rolando et Jongleur Gregory (Route Victoire, 88 %). À niveau égal : 82 % de victoires, et un lieu se
+  passe du premier coup 81 % du temps contre 92 % avec l'ancien plafond. Les plus durs à niveau égal, gardés tels
+  quels : Route 14, Motards Malik et Gerald et Oiseleur Benny (8 %) ; Route 17, Cogneur Isaiah et Motard Virgil
+  (42 %) ; Routes 8, 9 et 10 (50 % pour un groupe de chaque, deux sur la Route 9). Pas mesurés : les revanches, et à
+  niveau égal le second groupe de la Route 3.
+- Robot, 4 parties avec le plafond de 6, les attaques récentes et les sauvages en chemin réunis : 4 finies sur 4,
+  26 défaites avant comme après.
 
 ## Scénarios de recette
 
