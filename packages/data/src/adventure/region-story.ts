@@ -196,6 +196,8 @@ export interface RegionStory<Text extends string> {
   readonly sites: readonly StorySite<Text>[];
   readonly legends: readonly Legend[];
   readonly gifts: readonly Gift<Text>[];
+  /** Étapes dont les dresseurs ne défient le joueur qu'une fois la condition remplie. */
+  readonly trainersWaitFor?: Readonly<Record<string, StoryCondition>>;
   readonly edgeLocks: readonly EdgeLock<Text>[];
   /** Les étapes de la trame dans l'ordre du jeu ; la première pas faite porte le « ! ». */
   readonly questSteps: readonly QuestStep[];

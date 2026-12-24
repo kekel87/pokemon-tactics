@@ -162,7 +162,11 @@ export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureT
   if (gymLineup(nodeId).length > 0) {
     return [];
   }
-  return regionOf(save).trainers.filter(
+  const { trainers, story } = regionOf(save);
+  if (!meets(save, story.trainersWaitFor?.[nodeId])) {
+    return [];
+  }
+  return trainers.filter(
     (trainer) =>
       trainer.nodeId === nodeId &&
       trainer.site === undefined &&
