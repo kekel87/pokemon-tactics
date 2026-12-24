@@ -159,6 +159,39 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: energy.weatherBallStrike,
   },
   "drill-peck": { type: PokemonType.Flying, strike: contact.drillPeckStrike },
+  // Plan 323, fifth lot.
+  "u-turn": { type: PokemonType.Bug, strike: contact.uTurnStrike },
+  "body-press": { type: PokemonType.Fighting, strike: contact.bodyPressStrike },
+  moonblast: {
+    type: PokemonType.Fairy,
+    cast: energy.moonblastCast,
+    strike: energy.moonblastStrike,
+  },
+  "energy-ball": {
+    type: PokemonType.Grass,
+    cast: energy.energyBallCast,
+    strike: energy.energyBallStrike,
+  },
+  "draco-meteor": { type: PokemonType.Dragon, cast: ground.dracoMeteorCast },
+  "play-rough": { type: PokemonType.Fairy, strike: contact.playRoughStrike },
+  liquidation: { type: PokemonType.Water, strike: contact.liquidationStrike },
+  "dark-pulse": { type: PokemonType.Dark, cast: energy.darkPulseCast },
+  "flare-blitz": {
+    type: PokemonType.Fire,
+    cast: contact.flareBlitzCast,
+    strike: contact.flareBlitzStrike,
+  },
+  psyshock: {
+    type: PokemonType.Psychic,
+    cast: energy.psyshockCast,
+    strike: energy.psyshockStrike,
+  },
+  "iron-head": { type: PokemonType.Steel, strike: contact.ironHeadStrike },
+  "brave-bird": {
+    type: PokemonType.Flying,
+    cast: contact.braveBirdCast,
+    strike: contact.braveBirdStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */

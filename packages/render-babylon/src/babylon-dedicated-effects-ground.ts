@@ -32,6 +32,7 @@ const BOULDER_TINT = new Color4(0.74, 0.66, 0.58, 1);
 const STONE_TINTS = [BOULDER_TINT, new Color4(0.5, 0.42, 0.36, 1)] as const;
 const DUST_TINT = new Color4(0.86, 0.76, 0.62, 1);
 const MAGMA_TINT = new Color4(1, 0.55, 0.2, 1);
+const DRAGON_TINT = new Color4(0.62, 0.45, 1, 1);
 const CALTROP_TINT = new Color4(0.85, 0.85, 0.95, 1);
 
 /** Séisme: its three shocks' sounds, after the attack starts. */
@@ -330,11 +331,11 @@ export function spikesCast(scene: DedicatedScene): EffectLayout {
   const flight = Math.max(220, flightMs(tileDistance(origin, target)));
   const caltrops = Array.from({ length: 8 }, (_, index) => {
     const angle = index * 2.4;
-    const reach = 0.1 + 0.42 * Math.sqrt(index / 8);
+    const reach = 0.12 + 0.5 * Math.sqrt(index / 8);
     const spot = ground.add(new Vector3(Math.cos(angle) * reach, 0.06, Math.sin(angle) * reach));
     const near = Vector3.Lerp(spot, ground, 0.35);
     const startMs = index * 15;
-    const look = { heldFrame: 0, scale: 1.05, mirrored: index % 2 === 0 };
+    const look = { heldFrame: 0, scale: 1.6, mirrored: index % 2 === 0 };
     return [
       particle("caltrop", launch, near, startMs, flight, CALTROP_TINT, { ...look, arc: 0.8 }),
       particle("caltrop", near, spot, startMs + flight, 440, CALTROP_TINT, {
@@ -342,10 +343,96 @@ export function spikesCast(scene: DedicatedScene): EffectLayout {
         travelMs: 130,
       }),
       picture("glint", raised(spot, 0.1), flight + 200 + index * 20, {
-        scale: 0.55,
+        scale: 0.95,
         frameMs: 40,
+        inFront: true,
       }),
     ];
   });
   return { particles: caltrops.flat(), impactMs: flight };
+}
+
+/** Draco-Météore: its three crashes' sounds. */
+const METEORS_AT_MS = [1450, 1800, 1950] as const;
+
+/**
+ * Draco-Météore: a dragon's light shot at the sky, that comes back down as burning rocks on the
+ * whole zone, wave after wave.
+ */
+export function dracoMeteorCast(scene: DedicatedScene): EffectLayout {
+  const { context, launch, target, tiles } = scene;
+  const leadMs = Math.min(scene.sinceAttackStartMs, 500);
+  const [firstMs, ...nextMs] = METEORS_AT_MS.map((atMs) => atMs - leadMs) as [number, ...number[]];
+  const fallMs = 420;
+  const slope = context.screenOffset(-0.9, 0);
+  const zenith = raised(context.groundAt(target), 3.6).add(slope);
+  const riseMs = 420;
+  // The aimed tile is hit first, by the biggest rock; the others share the following waves.
+  const rocks = tiles.flatMap((tile, index) => {
+    const aimed = tileDistance(tile, target) === 0;
+    const landings = aimed ? [firstMs, nextMs.at(-1) ?? firstMs] : [nextMs[index % 2] ?? firstMs];
+    return landings.map((landsAtMs, wave) => ({
+      spot: raised(context.groundAt(tile), 0.15),
+      landsAtMs: landsAtMs - (aimed ? 0 : (index % 3) * 60),
+      size: aimed && wave === 0 ? 1.25 : 0.8,
+    }));
+  });
+  return {
+    particles: [
+      ...[0, 40, 80, 120].map((startMs, echo) =>
+        swelling(
+          "projectile-dragon",
+          launch,
+          zenith,
+          startMs,
+          riseMs,
+          [1.6 - echo * 0.3, 0.8 - echo * 0.15],
+          { inFront: true },
+        ),
+      ),
+      picture("ring", zenith, riseMs, { scale: 1.6, tint: DRAGON_TINT, inFront: true }),
+      ...rocks.flatMap(({ spot, landsAtMs, size }) => [
+        // A tail of flames, then the rock it wraps.
+        ...[3, 2, 1].map((lag) =>
+          fall("projectile-fire", spot, {
+            landsAtMs: landsAtMs + lag * 35,
+            fallMs,
+            height: 3.6,
+            drift: slope,
+            loop: looped("projectile-fire"),
+            scale: size * (2.2 - lag * 0.4),
+            inFront: true,
+          }),
+        ),
+        fall("boulder", spot, {
+          landsAtMs,
+          fallMs,
+          height: 3.6,
+          drift: slope,
+          loop: looped("boulder"),
+          scale: size,
+          tint: DRAGON_TINT,
+          inFront: true,
+        }),
+        picture("meteor-blast", raised(spot, 0.2), landsAtMs, {
+          scale: size * 0.55,
+          frameMs: 34,
+          inFront: true,
+        }),
+        picture("ring", spot, landsAtMs, { scale: size * 1.5, squash: 0.5, tint: DRAGON_TINT }),
+        ...splash("projectile-rock", spot, {
+          count: 5,
+          reach: 0.9 * size,
+          start: 0.2,
+          lifeMs: 280,
+          startMs: landsAtMs + 40,
+          arc: 0.6,
+          variants: true,
+          tint: DRAGON_TINT,
+          scale: size,
+        }),
+      ]),
+    ],
+    impactMs: firstMs,
+  };
 }

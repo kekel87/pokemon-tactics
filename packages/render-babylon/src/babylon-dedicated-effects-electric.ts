@@ -173,14 +173,14 @@ export function voltSwitchCast(scene: DedicatedScene): EffectLayout {
   const { context, origin, target } = scene;
   const from = context.worldAt(origin);
   const to = context.worldAt(target);
-  const arcs = [0, 1, 2, 3].map((flicker) =>
+  const arcs = [0, 1, 2, 3, 4, 5].map((flicker) =>
     streak("crack", context, from, to, {
       startMs: flicker * 80,
       lifeMs: 80,
       travelMs: flicker === 0 ? 60 : 0,
       heldFrame: flicker % 2 === 0 ? FORK_WIDE_FRAME : FORK_THIN_FRAME,
-      scale: 1.3,
-      mirrored: flicker > 1,
+      scale: flicker % 2 === 0 ? 1.9 : 1.4,
+      mirrored: flicker % 4 > 1,
       inFront: true,
     }),
   );
@@ -191,14 +191,16 @@ export function voltSwitchCast(scene: DedicatedScene): EffectLayout {
       inFront: true,
     }),
   );
-  return { particles: [...arcs, ...left], impactMs: 60 };
+  // The caster itself, turned to light, rides the arc.
+  const rider = swelling("shock-ball", from, to, 0, 300, [0.35, 0.75], { inFront: true });
+  return { particles: [...arcs, rider, ...left], impactMs: 60 };
 }
 
 export function voltSwitchStrike({ context, origin, strength }: DedicatedScene): Particle[] {
   return [
     // Its bolts closing in only: the picture then turns into a plain disc.
     picture("bolt-hit", context.worldAt(origin), 0, {
-      scale: 0.9 * strength,
+      scale: 1.2 * strength,
       frameMs: 60,
       lifeMs: 180,
       inFront: true,
