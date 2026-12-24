@@ -50,6 +50,7 @@ const EXPLORE_KEYS: Readonly<Record<PlaceStyle, TranslationKey>> = {
   [PlaceStyle.Tower]: "worldMap.explore.tower",
   [PlaceStyle.Plant]: "worldMap.explore.plant",
   [PlaceStyle.Ruins]: "worldMap.explore.ruins",
+  [PlaceStyle.Lake]: "worldMap.explore.lake",
 };
 
 /** Libellé de l'exploration d'un lieu, selon son style (« Explorer la grotte »). */

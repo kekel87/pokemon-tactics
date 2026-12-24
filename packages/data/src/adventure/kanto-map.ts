@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Kanto (plan 253), extraite du prototype P10. */
+/** La carte du monde de Kanto, extraite du prototype P10. */
 export const kantoMap = {
   frame: { width: 2600, height: 1920 },
   start: "pallet-town",
