@@ -326,7 +326,7 @@
       "ability": "effect-spore",
       "heldItemId": "leftovers",
       "nature": "bold",
-      "moveIds": ["spore", "razor-leaf", "sludge-bomb", "growth"],
+      "moveIds": ["spore", "giga-drain", "sludge-bomb", "growth"],
       "statSpread": { "hp": 31, "defense": 31, "spDefense": 0 },
       "gender": null,
       "source": "custom",
@@ -1513,7 +1513,7 @@
       "ability": "effect-spore",
       "heldItemId": "leftovers",
       "nature": "careful",
-      "moveIds": ["spore", "razor-leaf", "growth", "sludge-bomb"],
+      "moveIds": ["spore", "giga-drain", "growth", "sludge-bomb"],
       "statSpread": { "hp": 31, "spDefense": 31, "speed": 0 },
       "gender": null,
       "source": "custom",
@@ -2361,11 +2361,11 @@
       "ability": "swarm",
       "heldItemId": "leftovers",
       "nature": "modest",
-      "moveIds": ["razor-wind", "twineedle", "leech-life", "quiver-dance"],
+      "moveIds": ["razor-wind", "twineedle", "giga-drain", "agility"],
       "statSpread": { "spAttack": 31, "speed": 31, "spDefense": 0 },
       "gender": null,
       "source": "custom",
-      "notes": "Plan 094 — Razor Wind Cone r3 AoE 2-turn charge with high-crit. Quiver Dance setup."
+      "notes": "Plan 094 — Razor Wind Cone r3 AoE 2-turn charge with high-crit. Agility setup, Giga Drain recovery."
     },
     {
       "id": "mewtwo-sub-calm-mind",
@@ -2494,18 +2494,18 @@
       "notes": "Plan 100 — Speed control + anti-setup lead. Focus Sash insurance against KO."
     },
     {
-      "id": "starmie-taunt",
+      "id": "starmie-thunder-wave",
       "pokemonId": "starmie",
-      "name": "Taunt Pivot",
+      "name": "Thunder Wave Pivot",
       "role": "special-attacker",
       "ability": "natural-cure",
       "heldItemId": "leftovers",
       "nature": "timid",
-      "moveIds": ["taunt", "hydro-pump", "ice-beam", "recover"],
+      "moveIds": ["thunder-wave", "hydro-pump", "ice-beam", "recover"],
       "statSpread": { "spAttack": 31, "speed": 31, "spDefense": 0 },
       "gender": null,
       "source": "custom",
-      "notes": "Plan 100 — Pivot disruptor. Taunt blocks setup, Recover sustains for trade-off war."
+      "notes": "Plan 100 — Pivot disruptor. Thunder Wave slows the foe, Recover sustains for trade-off war."
     },
     {
       "id": "alakazam-disable",

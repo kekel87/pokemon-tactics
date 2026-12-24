@@ -77,6 +77,20 @@ const RAZOR_WIND_LEARNERS: readonly string[] = [
   "mew",
 ];
 
+/** Moves of a past generation that a build of ours uses, gone from the learnsets we read (the latest). */
+const PAST_GENERATION_MOVES: Readonly<Record<string, readonly string[]>> = {
+  beedrill: ["twineedle"],
+  fearow: ["quick-attack"],
+  vaporeon: ["toxic"],
+};
+
+/** Moves never learnt in any game, once offered by our builds: a saved team that has one stays legal. */
+export const ONCE_OFFERED_MOVES: Readonly<Record<string, readonly string[]>> = {
+  beedrill: ["leech-life", "quiver-dance"],
+  parasect: ["razor-leaf"],
+  starmie: ["taunt"],
+};
+
 const EXTRA_MOVES_BY_POKEMON: Map<string, Set<string>> = (() => {
   const map = new Map<string, Set<string>>();
   const add = (pokemonId: string, moveId: string): void => {
@@ -92,6 +106,13 @@ const EXTRA_MOVES_BY_POKEMON: Map<string, Set<string>> = (() => {
   }
   for (const id of RAZOR_WIND_LEARNERS) {
     add(id, "razor-wind");
+  }
+  for (const movesByPokemon of [PAST_GENERATION_MOVES, ONCE_OFFERED_MOVES]) {
+    for (const [id, moveIds] of Object.entries(movesByPokemon)) {
+      for (const moveId of moveIds) {
+        add(id, moveId);
+      }
+    }
   }
   return map;
 })();
