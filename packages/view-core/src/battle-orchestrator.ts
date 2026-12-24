@@ -7,7 +7,6 @@ import {
   type BattleState,
   battleStateChecksum,
   CallMoveSourceKind,
-  Category,
   ctTempoOfCost,
   type Direction,
   directionFromTo,
@@ -17,13 +16,11 @@ import {
   FieldTerrain,
   type ForfeitReason,
   isEffectivelyGrounded,
-  isFrozen,
   isMajorStatus,
-  isRepeatBlocked,
   isShroudedInPlasma,
-  isTormentBlocked,
   isUproarLocked,
   isWithinAuraRadius,
+  MoveBlockReason,
   type MoveDefinition,
   manhattanDistance,
   type PokemonInstance,
@@ -34,7 +31,6 @@ import {
   StatusType,
   stepInDirection,
   TargetingKind,
-  thawsItsUser,
 } from "@pokemon-tactic/core";
 import {
   BattleOutcomeKind,
@@ -115,7 +111,6 @@ import type {
   BattleChrome,
   BattleFeedback,
   BattleOrchestratorConfig,
-  BlockedMoveTag,
   BoardAuraIndicator,
   BoardDamageEstimate,
   BoardView,
@@ -141,7 +136,6 @@ export type {
   BattleOrchestratorConfig,
   BattleOutcomeMember,
   BattleOutcomeSummary,
-  BlockedMoveTag,
   BoardAuraIndicator,
   BoardDamageEstimate,
   BoardFieldTerrain,
@@ -1459,11 +1453,10 @@ export class BattleOrchestrator {
 
   /** Every move is barred for a reason the attack list spells out (Lune Rouge alone, last turn's move). */
   private isEveryMoveBlocked(pokemon: PokemonInstance): boolean {
-    const moves = effectiveMoveIds(pokemon)
-      .map((moveId) => this.moveDefinitions.get(moveId))
-      .filter((move) => move !== undefined);
+    const moveIds = effectiveMoveIds(pokemon);
     return (
-      moves.length > 0 && moves.every((move) => resolveBlockedTag(pokemon, move) !== undefined)
+      moveIds.length > 0 &&
+      moveIds.every((moveId) => this.engine.moveBlockReason(pokemon.id, moveId) !== null)
     );
   }
 
@@ -1517,7 +1510,7 @@ export class BattleOrchestrator {
       return false;
     }
     // Show ALL of the actor's moves (greyed when out of PP or out of range),
-    // with the Provoc/Entrave/Encore block tag.
+    // each with the reason that bars it.
     const targetableMoveIds = new Set(this.useMoveActions().map((action) => action.moveId));
 
     const moves: AttackSubmenuMoveView[] = [];
@@ -1527,10 +1520,11 @@ export class BattleOrchestrator {
         continue;
       }
       const ctCost = this.engine.previewMoveCtCost(moveId).base;
+      const hasTargets = targetableMoveIds.has(moveId);
       moves.push({
         // The type shown is the one the move will strike with (Taurogne, Jugement, Ball'Météo).
         definition: { ...definition, type: this.effectiveMove(moveId)?.type ?? definition.type },
-        hasTargets: targetableMoveIds.has(moveId),
+        hasTargets,
         // Base cost only: no target is picked at submenu time, so the per-target Pression surcharge
         // is unknowable here (it is folded into the confirm-phase forecast instead, plan 178).
         // Pips and number both come from the caster's cost, so Farceur's cut shows in both.
@@ -1542,7 +1536,12 @@ export class BattleOrchestrator {
           this.engine.previewCasterMoveContext(active.id, moveId),
           definition,
         ),
-        blockedTag: resolveBlockedTag(active, definition),
+        ...(hasTargets
+          ? {}
+          : {
+              blockReason:
+                this.engine.moveBlockReason(active.id, moveId) ?? MoveBlockReason.NoTarget,
+            }),
       });
     }
     this.chrome.showAttackSubmenu({
@@ -3484,32 +3483,6 @@ export class BattleOrchestrator {
     }
     return actions.find((action) => positionEquals(action.targetPosition, tile));
   }
-}
-
-/** Why the caster cannot pick this move, when a status is to blame. */
-function resolveBlockedTag(
-  caster: PokemonInstance,
-  move: MoveDefinition,
-): BlockedMoveTag | undefined {
-  if (isFrozen(caster) && !thawsItsUser(move)) {
-    return "frozen";
-  }
-  if (isTormentBlocked(caster, move.id)) {
-    return "torment";
-  }
-  if (isRepeatBlocked(caster, move)) {
-    return "repeat";
-  }
-  const volatileOf = (type: StatusType) =>
-    caster.volatileStatuses.find((status) => status.type === type);
-  if (volatileOf(StatusType.Taunted) && move.category === Category.Status) {
-    return "taunt";
-  }
-  if (volatileOf(StatusType.Disabled)?.moveId === move.id) {
-    return "disable";
-  }
-  const encoredMoveId = volatileOf(StatusType.Encored)?.moveId;
-  return encoredMoveId !== undefined && encoredMoveId !== move.id ? "encore" : undefined;
 }
 
 /** "12" when min===max, else "8-12" (port of GameController.showDamageText range). */
