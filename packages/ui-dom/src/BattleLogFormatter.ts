@@ -275,10 +275,11 @@ export function formatBattleEvent(
     }
 
     case BattleEventType.DamageDealt: {
-      if (event.effectiveness === 0) {
-        return null;
-      }
       const name = context.getPokemonName(event.targetId);
+      if (event.effectiveness === 0) {
+        const message = translate("battleLog.statusImmune.noEffect", { name });
+        return { message, color: BattleLogColors.status, pokemonIds: [event.targetId] };
+      }
       const damageMessage = translate("battleLog.damageDealt", { amount: event.amount, name });
       const entries: BattleLogEntry[] = [
         { message: damageMessage, color: BattleLogColors.damage, pokemonIds: [event.targetId] },
