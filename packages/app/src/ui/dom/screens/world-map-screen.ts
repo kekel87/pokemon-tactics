@@ -77,10 +77,6 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         goBack();
         return;
       }
-      // Le résultat d'un combat s'écrit avant tout chargement : une carte qui ne s'ouvre pas, ou un
-      // retour pendant « Chargement », ne doit pas le perdre. Il renvoie aussi Red au Centre après une défaite.
-      const outcomeLines =
-        params === undefined ? null : AdventureDirector.applyOutcome(params.outcome);
       const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
       root = screenRoot;
       const header = screenHeader(goBack);
@@ -187,8 +183,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           }),
         ),
       );
-      if (params !== undefined && outcomeLines !== null) {
-        director.playOutcome(params.outcome, outcomeLines);
+      if (params !== undefined) {
+        director.playReturn(params);
       }
 
       const refreshZoom = (): void => {

@@ -162,6 +162,10 @@
     background: color-mix(in oklch, var(--color-bg-surface) 80%, transparent);
     color: var(--color-text-primary);
     font-weight: 600;
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   /* Bottom row: tooltip (left) + the menu column, anchored near the
