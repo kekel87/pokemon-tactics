@@ -5,6 +5,7 @@ import type {
   AuraCheckContext,
   BattleEvent,
   BattleStartContext,
+  LastHitContext,
   PokemonInstance,
   StatusType as StatusTypeAlias,
   VolatileStatus,
@@ -2975,22 +2976,19 @@ const waterCompaction: AbilityHandler = {
   },
 };
 
-// Folle Furie (berserk): the hit that takes the holder from above half HP to half or less raises
-// its Sp. Atk one stage.
+/** The move has just taken the holder from above half its HP to half or less. */
+function hasFallenUnderHalf({ self, hpLost }: LastHitContext): boolean {
+  const half = self.maxHp / 2;
+  return self.currentHp <= half && self.currentHp + hpLost > half;
+}
+
+// Folle Furie (berserk): the move that takes the holder from above half HP to half or less raises
+// its Sp. Atk one stage, once all its hits are in.
 const berserk: AbilityHandler = {
   id: "berserk",
   isSilencedBySheerForce: true,
-  onAfterDamageReceived: (context) => {
-    const { self, hpLost } = context;
-    const half = self.maxHp / 2;
-    if (self.currentHp <= 0 || hpLost <= 0 || self.currentHp > half) {
-      return [];
-    }
-    if (self.currentHp + hpLost <= half) {
-      return [];
-    }
-    return raiseOwnStat(self, StatName.SpAttack, 1, "berserk");
-  },
+  onAfterLastHit: (context) =>
+    hasFallenUnderHalf(context) ? raiseOwnStat(context.self, StatName.SpAttack, 1, "berserk") : [],
 };
 
 // Expuls'Organes (innards-out): knocked out by a hit, the holder deals the attacker the HP it had
@@ -3750,23 +3748,16 @@ const goodAsGold: AbilityHandler = {
       : { blocked: false, events: [] },
 };
 
-// Courroupace (anger-shell): the hit that takes the holder under half HP lowers Defense and Sp. Def
+// Courroupace (anger-shell): the move that takes the holder under half HP lowers Defense and Sp. Def
 // one stage and raises Attack, Sp. Atk and Speed one stage.
 const angerShell: AbilityHandler = {
   id: "anger-shell",
   isSilencedBySheerForce: true,
-  onAfterDamageReceived: (context) => {
-    const { self, hpLost } = context;
-    const half = self.maxHp / 2;
-    if (
-      self.currentHp <= 0 ||
-      hpLost <= 0 ||
-      self.currentHp > half ||
-      self.currentHp + hpLost <= half
-    ) {
+  onAfterLastHit: (context) => {
+    if (!hasFallenUnderHalf(context)) {
       return [];
     }
-    return applyStatChanges(self, "anger-shell", [
+    return applyStatChanges(context.self, "anger-shell", [
       { stat: StatName.Defense, delta: -1 },
       { stat: StatName.SpDefense, delta: -1 },
       { stat: StatName.Attack, delta: 1 },

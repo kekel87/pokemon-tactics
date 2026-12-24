@@ -1,5 +1,7 @@
+import { HeldItemId } from "../enums/held-item-id";
 import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
+import { Weather } from "../enums/weather";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
@@ -7,6 +9,7 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { effectiveBaseSpeed } from "./effective-base-speed";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveHeldItem } from "./effective-held-item";
+import { activeHeldItemId } from "./field-global-system";
 import { getFieldTerrainAt } from "./field-terrain-system";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { paradoxSpeedMultiplier } from "./paradox-boost";
@@ -22,6 +25,8 @@ export interface SpeedContext {
   abilityRegistry?: AbilityHandlerRegistry | undefined;
   itemRegistry?: HeldItemHandlerRegistry | undefined;
   statusRules?: StatusRules | undefined;
+  /** In a forecast, a mon as the asker knows it. */
+  asSeen?: ((pokemon: PokemonInstance) => PokemonInstance) | undefined;
 }
 
 /** What its status, its talent and the field do to a mon's Speed; its stages and its item are apart. */
@@ -54,6 +59,19 @@ export function terrainSpeedMultiplier(
     : 1;
 }
 
+/** Glissade and the like under their weather; a Parapluie Solide keeps the sun and the rain off. */
+export function weatherSpeedMultiplier(
+  { state, abilityRegistry }: SpeedContext,
+  pokemon: PokemonInstance,
+  weather: Weather,
+): number {
+  const boost = abilityRegistry?.getForPokemon(pokemon)?.weatherSpeedBoost;
+  const isSheltered =
+    (weather === Weather.Sun || weather === Weather.Rain) &&
+    activeHeldItemId(state, pokemon) === HeldItemId.UtilityUmbrella;
+  return boost?.weather === weather && !isSheltered ? boost.multiplier : 1;
+}
+
 /**
  * Glissade and the like under their weather, Surf Caudal on its terrain, Début Calme, Paléosynthèse
  * and Charge Quantique.
@@ -69,13 +87,11 @@ function abilitySpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance)
     (mon) =>
       mon.currentHp > 0 && abilityRegistry?.getForPokemon(mon)?.suppressesWeatherEffects === true,
   );
-  const { weatherSpeedBoost, slowStartTurns = 0 } = handler;
-  const weatherMultiplier =
-    weatherSpeedBoost?.weather === weather ? weatherSpeedBoost.multiplier : 1;
+  const { slowStartTurns = 0 } = handler;
   const slowStartMultiplier =
     (pokemon.abilityTurnCounter ?? 0) < slowStartTurns ? SLOW_START_SPEED_MULTIPLIER : 1;
   return (
-    weatherMultiplier *
+    weatherSpeedMultiplier(context, pokemon, weather) *
     terrainSpeedMultiplier(context, pokemon) *
     slowStartMultiplier *
     paradoxSpeedMultiplier(state, pokemon, weather)
@@ -98,7 +114,8 @@ export function speedWithoutItem(context: SpeedContext, pokemon: PokemonInstance
  * The real Speed of a mon, for what compares two of them: the war of weathers, who goes first at the
  * same instant, Gyroballe and Boule Élek.
  */
-export function currentSpeed(context: SpeedContext, pokemon: PokemonInstance): number {
+export function currentSpeed(context: SpeedContext, mon: PokemonInstance): number {
+  const pokemon = context.asSeen?.(mon) ?? mon;
   const item = effectiveHeldItem(context.state, pokemon, context.itemRegistry);
   const itemMultiplier = item?.actsLast === true ? 1 : (item?.onCtGainModify?.({ pokemon }) ?? 1);
   return Math.floor(

@@ -25,7 +25,11 @@ export function spentItemReactions(
   return events.flatMap((event) => {
     const isUsed =
       event.type === BattleEventType.HeldItemConsumed || event.type === BattleEventType.ItemFlung;
-    if (!isUsed || ("eatenById" in event && event.eatenById !== undefined)) {
+    if (!isUsed) {
+      return [];
+    }
+    const eaterId = "eatenById" in event ? event.eatenById : undefined;
+    if (eaterId !== undefined && eaterId !== event.pokemonId) {
       return [];
     }
     const spender = state.pokemon.get(event.pokemonId);

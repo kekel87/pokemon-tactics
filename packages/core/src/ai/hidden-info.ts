@@ -1,3 +1,4 @@
+import { asRevealed } from "../battle/as-revealed";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectiveAbilityId } from "../battle/effective-ability";
 import type { AiCapabilities } from "../types/ai-capabilities";
@@ -60,20 +61,12 @@ export function knownAbilityId(
  * retirés. À passer au moteur quand la réponse dépend de l'un ou de l'autre.
  */
 export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): PokemonInstance {
-  if (capabilities.seesHiddenInfo) {
-    return target;
-  }
-  const { heldItemId, ...rest } = target;
-  return {
-    ...rest,
-    ...(target.revealedItem === true && heldItemId !== undefined ? { heldItemId } : {}),
-    ...(target.revealedAbility === true ? {} : { abilitySuppressed: true }),
-  };
+  return capabilities.seesHiddenInfo ? target : asRevealed(target);
 }
 
 /**
  * `estimateDamage` as this profile may read it: the Fantômasque or Tête de Gel of a foe takes the hit
- * in the estimate only once it has been seen.
+ * in the estimate only once it has been seen, and so does what weighs on its Speed.
  */
 export function estimateKnownDamage(
   engine: BattleEngine,
@@ -86,7 +79,7 @@ export function estimateKnownDamage(
 ): DamageEstimate | null {
   const estimate = () =>
     engine.estimateDamage(attackerId, moveId, target.id, targetPosition, attackerPosition);
-  return capabilities.seesHiddenInfo ? estimate() : engine.withoutUnseenShell(target, estimate);
+  return capabilities.seesHiddenInfo ? estimate() : engine.withoutUnseen(target, estimate);
 }
 
 /**
