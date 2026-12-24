@@ -1,5 +1,6 @@
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { PokemonType, type Position } from "@pokemon-tactic/core";
+import { loadData } from "@pokemon-tactic/data";
 import { MoveEffectForm, type MoveEffectSpec } from "@pokemon-tactic/render-ports";
 import { describe, expect, it } from "vitest";
 import { BABYLON_MOVE_EFFECT_CAPACITY } from "./babylon-constants.js";
@@ -16,6 +17,7 @@ const context: LayoutContext = {
   worldAt: (tile) => new Vector3(tile.x, 0.55, tile.y),
   groundAt: (tile) => new Vector3(tile.x, 0.05, tile.y),
   screenAngle: () => 0,
+  screenOffset: (right, up) => new Vector3(right, up, 0),
 };
 
 const line = (length: number, step: Position): Position[] =>
@@ -80,30 +82,43 @@ function mostAlive(particles: readonly Particle[]): number {
   );
 }
 
-describe("effets propres à une attaque (plan 319)", () => {
-  it("couvre quatre attaques, pas une de plus", () => {
-    expect(Object.keys(DEDICATED_MOVE_EFFECTS).sort()).toEqual([
-      "earthquake",
-      "flamethrower",
-      "surf",
-      "thunderbolt",
-    ]);
+/** A cast on a line in front of the caster, for every move the table gives one. */
+const lineCast = (moveId: string): Partial<MoveEffectSpec> => ({
+  type: DEDICATED_MOVE_EFFECTS[moveId]?.type ?? PokemonType.Normal,
+  affectedTiles: line(3, { x: 1, y: 0 }),
+  targetPosition: { x: 8, y: 5 },
+});
+const ALL_MOVES = Object.keys(DEDICATED_MOVE_EFFECTS);
+const ALL_CASTS = ALL_MOVES.filter((moveId) => DEDICATED_MOVE_EFFECTS[moveId]?.cast);
+const ALL_STRIKES = ALL_MOVES.filter((moveId) => DEDICATED_MOVE_EFFECTS[moveId]?.strike);
+
+describe("effets propres à une attaque (plans 319 et 323)", () => {
+  it("ne nomme que des attaques du jeu, sous leur vrai type", () => {
+    const types = new Map(loadData().moves.map((move) => [move.id, move.type]));
+    for (const [moveId, effect] of Object.entries(DEDICATED_MOVE_EFFECTS)) {
+      expect([moveId, effect.type]).toEqual([moveId, types.get(moveId)]);
+    }
   });
 
   it("laisse son effet de famille à toute autre attaque, et à un effet sans attaque", () => {
-    expect(layout("ice-beam")).toBeNull();
+    expect(layout("tackle")).toBeNull();
     expect(layout("surf", { moveId: undefined })).toBeNull();
   });
 
-  it("table vide : les quatre retrouvent leur effet de famille", () => {
-    for (const [moveId, cast] of Object.entries(CASTS)) {
-      const spec = {
-        targetPosition: CASTER,
-        effectiveness: 1,
-        moveId,
-        ...cast,
-      } as MoveEffectSpec;
-      expect(layoutDedicatedMoveEffect(context, CASTER, spec, MOUTH, {})).toBeNull();
+  it("table vide : toutes retrouvent leur effet de famille", () => {
+    for (const moveId of ALL_MOVES) {
+      for (const form of [MoveEffectForm.Beam, MoveEffectForm.Impact, MoveEffectForm.Bite]) {
+        const spec: MoveEffectSpec = {
+          form,
+          type: PokemonType.Normal,
+          targetPosition: CASTER,
+          affectedTiles: [],
+          effectiveness: 1,
+          moveId,
+          ...lineCast(moveId),
+        };
+        expect(layoutDedicatedMoveEffect(context, CASTER, spec, MOUTH, {})).toBeNull();
+      }
     }
   });
 
@@ -141,38 +156,113 @@ describe("effets propres à une attaque (plan 319)", () => {
     expect(Math.max(...startsOf(particles, "water-column"))).toBe(100);
   });
 
-  it("Séisme secoue le sol aux trois bruits", () => {
-    const effect = layout("earthquake", { sinceAttackStartMs: 200 });
+  it("Séisme lance ses mottes aux trois bruits", () => {
+    const starts = startsOf(
+      layout("earthquake", { sinceAttackStartMs: 200, affectedTiles: line(1, { x: 1, y: 0 }) })
+        ?.particles ?? [],
+      "projectile-rock",
+    );
 
-    expect(startsOf(effect?.particles ?? [], "quake-ring")).toEqual([250, 650, 1050]);
+    expect(starts).toEqual([250, 650, 1050]);
   });
 
   it("Séisme garde l'écart entre ses secousses après une pose lente", () => {
-    const effect = layout("earthquake", { sinceAttackStartMs: 600 });
+    const starts = startsOf(
+      layout("earthquake", { sinceAttackStartMs: 600, affectedTiles: line(1, { x: 1, y: 0 }) })
+        ?.particles ?? [],
+      "projectile-rock",
+    );
 
-    expect(startsOf(effect?.particles ?? [], "quake-ring")).toEqual([0, 400, 800]);
+    expect(starts).toEqual([0, 400, 800]);
   });
 
-  it("marque plus grand un coup super efficace, et laisse son éclat au Séisme", () => {
-    for (const moveId of ["flamethrower", "thunderbolt", "surf"]) {
-      const scaleOf = (effectiveness: number): number =>
-        layout(moveId, { form: MoveEffectForm.Impact, affectedTiles: [], effectiveness })
-          ?.particles[0]?.scale ?? 0;
-      expect(scaleOf(2) / scaleOf(1)).toBeCloseTo(1.3);
+  it("Séisme fend le sol de case en case, en suivant le relief", () => {
+    const stepped: LayoutContext = {
+      ...context,
+      groundAt: (tile) => new Vector3(tile.x, tile.x >= 7 ? 1 : 0, tile.y),
+    };
+    const spec: MoveEffectSpec = {
+      form: MoveEffectForm.Burst,
+      type: PokemonType.Ground,
+      targetPosition: CASTER,
+      affectedTiles: line(2, { x: 1, y: 0 }),
+      effectiveness: 1,
+      moveId: "earthquake",
+    };
+    const cracks =
+      layoutDedicatedMoveEffect(stepped, CASTER, spec, MOUTH)?.particles.filter(
+        (item) => item.strip === "crack",
+      ) ?? [];
+
+    expect(cracks.some((item) => item.from.y === 0 && item.to.y > 1)).toBe(true);
+  });
+
+  it("marque plus grand un coup super efficace", () => {
+    for (const moveId of ALL_STRIKES) {
+      const largest = (effectiveness: number): number =>
+        Math.max(
+          ...(layout(moveId, {
+            ...lineCast(moveId),
+            form: MoveEffectForm.Impact,
+            affectedTiles: [],
+            effectiveness,
+          })?.particles.map((item) => Math.max(item.scale, item.scaleTo ?? 0)) ?? []),
+        );
+      expect(largest(2), moveId).toBeGreaterThan(largest(1));
     }
-    expect(layout("earthquake", { form: MoveEffectForm.Impact })).toBeNull();
   });
 
-  it("tient sous le plafond de particules, même sur une zone de rayon 4", () => {
-    for (const moveId of ["surf", "earthquake"]) {
-      const particles = layout(moveId, { affectedTiles: zone(4) })?.particles ?? [];
-      expect(mostAlive(particles)).toBeLessThan(BABYLON_MOVE_EFFECT_CAPACITY);
+  it("pose la marque d'une attaque de contact sur la cible, pas sur le lanceur", () => {
+    const particles =
+      layout("knock-off", {
+        type: PokemonType.Dark,
+        form: MoveEffectForm.Chop,
+        targetPosition: { x: 6, y: 5 },
+      })?.particles ?? [];
+
+    expect(particles[0]?.from.x).toBe(6);
+  });
+
+  it("Giga-Sangsue ramène ses bulles de la cible au lanceur", () => {
+    const orbs =
+      layout("giga-drain", {
+        type: PokemonType.Grass,
+        form: MoveEffectForm.Drain,
+        targetPosition: { x: 8, y: 5 },
+      })?.particles.filter((item) => item.strip === "orb") ?? [];
+
+    expect(orbs.length).toBeGreaterThan(0);
+    expect(orbs.every((item) => item.from.x === 8 && item.to.x === CASTER.x)).toBe(true);
+  });
+
+  it("garde des durées justes, quelle que soit la pose", () => {
+    for (const moveId of ALL_CASTS) {
+      for (const sinceAttackStartMs of [0, 300, 900]) {
+        const effect = layout(moveId, { ...lineCast(moveId), sinceAttackStartMs });
+        for (const item of effect?.particles ?? []) {
+          expect(item.startMs, moveId).toBeGreaterThanOrEqual(0);
+          expect(item.lifeMs, moveId).toBeGreaterThan(0);
+        }
+        const lastMs = Math.max(
+          ...(effect?.particles.map((item) => item.startMs + item.lifeMs) ?? []),
+        );
+        expect(effect?.impactMs, moveId).toBeLessThanOrEqual(lastMs);
+      }
+    }
+  });
+
+  it("tient sous le plafond de particules, même sur une zone de rayon 2 (4 pour Surf et Séisme)", () => {
+    for (const moveId of ALL_CASTS) {
+      const radius = moveId === "surf" || moveId === "earthquake" ? 4 : 2;
+      const particles =
+        layout(moveId, { ...lineCast(moveId), affectedTiles: zone(radius) })?.particles ?? [];
+      expect(mostAlive(particles), moveId).toBeLessThan(BABYLON_MOVE_EFFECT_CAPACITY);
     }
   });
 
   it("ne casse pas sur une attaque sans aucune case touchée", () => {
-    for (const moveId of Object.keys(CASTS)) {
-      expect(layout(moveId, { affectedTiles: [] })?.impactMs).toBeGreaterThan(0);
+    for (const moveId of ALL_CASTS) {
+      expect(layout(moveId, { ...lineCast(moveId), affectedTiles: [] }), moveId).not.toBeNull();
     }
   });
 });
