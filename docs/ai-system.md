@@ -51,6 +51,7 @@ Pour chaque action légale, le scorer collecte :
 4. Pour chaque ennemi touché :
    - **Kill potential** : si `estimateDamage.min >= HP restants` → `killPotential` (10). Sinon → `(dégâts max / HP max) × killPotential × 0.5`
    - **Type advantage** : `effectiveness > 1` → +`typeAdvantage` (3). `< 1` → malus
+   - **Cible dresseur** (Aventure) : un coup estimé à 1 de dégâts (`estimateDamage`, `readNaiveDamage`) et un score multiplié par `TRAINER_TARGET_SHARE` (0,3), aussi dans l'anticipation d'attaque (`decision-1264`)
 5. **Friendly fire** : -30% de `killPotential` par allié dans la zone d'effet
 6. **Effets secondaires** : +`statChanges × 1.5` pour les debuffs ennemis, +`statChanges` pour les statuts
 7. **Ring-out par recul** (`scoreKnockbackRingOut`, moves à `EffectKind.Knockback` — Draco-Queue, Coud'Krâne, Draco-Charge) : pour chaque ennemi touché, `BattleEngine.predictKnockback` calcule l'issue (déplacement, glissade sur glace, chute, terrain létal) depuis la position **actuelle** de l'attaquant. Issue `lethal` (chute mortelle ou terrain létal) → `killPotential` (×1.5 si la cible est `highestThreatEnemy`). Sinon → dégâts directs + bonus `fallDamage / maxHp × killPotential × 0.5`. Un allié qui serait éjecté à mort → **malus dur** `-killPotential`. Depuis le plan 172, l'IA se repositionne aussi exprès pour préparer/éviter un ring-out — voir § Positionnement ring-out (A3/A4) ci-dessous

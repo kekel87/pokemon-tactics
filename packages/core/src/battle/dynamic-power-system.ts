@@ -184,6 +184,7 @@ function faintedAllyCount(attacker: PokemonInstance, battleState?: BattleState):
     if (
       pokemon.id !== attacker.id &&
       pokemon.playerId === attacker.playerId &&
+      pokemon.isTrainer !== true &&
       pokemon.currentHp <= 0
     ) {
       count += 1;

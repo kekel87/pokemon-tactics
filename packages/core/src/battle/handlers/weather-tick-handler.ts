@@ -42,7 +42,8 @@ export function weatherTickHandler(
     return EMPTY_RESULT;
   }
   const pokemon = state.pokemon.get(pokemonId);
-  if (!pokemon || pokemon.currentHp <= 0) {
+  // Un dresseur de l'Aventure ne perd des coups qu'aux attaques (plan 255).
+  if (!pokemon || pokemon.currentHp <= 0 || pokemon.isTrainer === true) {
     return EMPTY_RESULT;
   }
 

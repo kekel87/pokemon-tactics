@@ -1,0 +1,571 @@
+import {
+  type AdventureBattleState,
+  type AdventureItemId,
+  type AiProfile,
+  type BattleState,
+  Category,
+  countsForSide,
+  EASY_PROFILE,
+  experienceYield,
+  isSiteStep,
+  levelForExperience,
+  MAX_KNOWN_MOVES,
+  movesLearnedBetween,
+  type Nature,
+  PlaceStyle,
+  PlayerController,
+  PlayerId,
+  type TeamSelection,
+  type WorldMapNode,
+  WorldMapNodeKind,
+} from "@pokemon-tactic/core";
+import {
+  adventureSpecies,
+  itemEvolutionOf,
+  KANTO_TRAINERS,
+  LEVEL_EVOLUTIONS,
+  loadData,
+  TRAINER_CHARACTERS,
+  TRAINER_DEFINITION_PREFIX,
+  trainerCharacterFor,
+} from "@pokemon-tactic/data";
+import type { CombatSetup } from "../../app/screens";
+import { combatInstanceIds } from "../../babylon/placement-flow";
+import { mapUrlFromId } from "../../maps/map-identity";
+import { BADGE_OF_LEADER, Flag, rematchLevel } from "../story/storyline";
+import {
+  type AdventureSave,
+  createOwnedPokemon,
+  isPlayableMove,
+  maxHpOf,
+  type OwnedPokemon,
+  randomNature,
+  receivePokemon,
+  registerSeen,
+  startingMoves,
+} from "./adventure-save";
+import { setFlag } from "./adventure-store";
+
+export interface WildFoe {
+  species: string;
+  level: number;
+}
+
+export type AdventureEncounter =
+  | { kind: "wild"; nodeId: string; foes: WildFoe[] }
+  /** `rematch` : la revanche d'après la Ligue, l'équipe du dresseur relevée de niveau. */
+  | { kind: "trainer"; nodeId: string; trainerId: string; rematch?: boolean };
+
+/** Ce que l'Aventure fait voyager jusqu'au combat (`CombatSetup.adventure`, plan 255). */
+export interface AdventureCombatContext {
+  encounter: AdventureEncounter;
+  battle: AdventureBattleState;
+  levels: Record<string, number>;
+  moves: Record<string, string[]>;
+  natures: Record<string, Nature>;
+  currentHp: Record<string, number>;
+  trainerIds: string[];
+  trainerNames: Record<string, string>;
+  catchRates: Record<string, number>;
+  /** Id d'instance → `uid` du Pokémon du joueur. */
+  playerUids: Record<string, string>;
+  /**
+   * Définition d'un dresseur engagé (`trainer-<sprite>`) → son portrait. Le sprite ne suffit pas : Koga
+   * emprunte celui du gamin, le sbire Rocket partage le sien avec Giovanni.
+   */
+  trainerPortraits: Record<string, string>;
+  /** Premier combat contre le rival : attaques réduites, IA qui frappe, bulles d'aide. */
+  tutorial: boolean;
+}
+
+interface CapturedPokemon {
+  species: string;
+  level: number;
+  currentHp: number;
+  moveIds: string[];
+  nature: Nature;
+}
+
+/** Ce que le combat rend à la carte (plan 255). */
+export interface AdventureBattleOutcome {
+  encounter: AdventureEncounter;
+  won: boolean;
+  /** Le joueur a quitté un combat sauvage avant la fin : ni victoire ni défaite. */
+  fled: boolean;
+  /** Le joueur a quitté avant la fin (contre un dresseur : une défaite ordinaire, même face au rival). */
+  quit: boolean;
+  /** PV de fin des Pokémon du joueur, par `uid`. */
+  playerHp: Record<string, number>;
+  defeated: WildFoe[];
+  captured: CapturedPokemon[];
+  bag: Partial<Record<AdventureItemId, number>>;
+}
+
+/** Au plus 6 unités par camp sur les cartes en 1 contre 1 : 5 Pokémon et le dresseur. */
+const MAX_DEPLOYED = 5;
+const PLAYER_SPRITE = "red";
+/** Sprites de dresseurs empaquetés dans `sprites.bin` ; un absent retombe sur `gamin`. */
+const PACKED_TRAINER_SPRITES: ReadonlySet<string> = new Set([
+  "red",
+  "pierre",
+  "ondine",
+  "major-bob",
+  "erika",
+  "jeannine",
+  "morgane",
+  "fillette",
+  "gamin",
+  "blue",
+  "sbire-rocket",
+  "scout",
+  "montagnard",
+  "campeur",
+]);
+
+function spriteId(sprite: string): string {
+  return `${TRAINER_DEFINITION_PREFIX}${PACKED_TRAINER_SPRITES.has(sprite) ? sprite : "gamin"}`;
+}
+
+export function trainerById(trainerId: string) {
+  const trainer = KANTO_TRAINERS.find((entry) => entry.id === trainerId);
+  if (trainer === undefined) {
+    throw new Error(`Unknown trainer: ${trainerId}`);
+  }
+  return trainer;
+}
+
+/** La carte de combat d'un lieu (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
+function combatMapFor(node: WorldMapNode): string {
+  if (isSiteStep(node)) {
+    return node.style === PlaceStyle.Cave ? "cramped-cave" : "forest";
+  }
+  if (node.kind === WorldMapNodeKind.Step) {
+    return node.water === true ? "naval-arena" : "forest";
+  }
+  return "simple-arena";
+}
+
+/** Pokémon du joueur alignés : les premiers debout, au plus adversaires + 1 (+ 2 contre des sauvages). */
+function deployedTeam(save: AdventureSave, foeCount: number, wild: boolean): OwnedPokemon[] {
+  const limit = Math.min(MAX_DEPLOYED, Math.max(2, foeCount + (wild ? 2 : 1)));
+  return save.team.filter((pokemon) => pokemon.currentHp > 0).slice(0, limit);
+}
+
+/** Le combat du labo : le premier de l'Aventure, qui sert de tutoriel. */
+export function isTutorialTrainer(trainer: ReturnType<typeof trainerById> | null): boolean {
+  return trainer?.kind === "rival" && trainer.nodeId === "pallet-town";
+}
+
+/**
+ * L'IA du combat du labo frappe : sans poids sur les stats ni hasard, Rugissement ne passe jamais
+ * devant Charge, et le combat tient en quelques échanges.
+ */
+export const TUTORIAL_AI_PROFILE: AiProfile = {
+  ...EASY_PROFILE,
+  randomWeight: 0,
+  topN: 1,
+  scoringWeights: { ...EASY_PROFILE.scoringWeights, statChanges: 0 },
+};
+
+/** Une attaque de dégâts et une de statut, dans l'ordre connu : le combat du labo reste court. */
+function tutorialMoves(moveIds: readonly string[]): string[] {
+  const categories = new Map(loadData().moves.map((move) => [move.id, move.category]));
+  const damage = moveIds.find((id) => categories.get(id) !== Category.Status);
+  const status = moveIds.find((id) => categories.get(id) === Category.Status);
+  return moveIds.filter((id) => id === damage || id === status);
+}
+
+/** La musique d'un combat d'Aventure : champion, rival, sinon le thème des dresseurs de Kanto. */
+function combatMusicFor(trainer: ReturnType<typeof trainerById> | null, wild: boolean): string {
+  if (wild) {
+    return "bw-wild";
+  }
+  if (trainer?.kind === "gym-leader" || trainer?.kind === "elite-four") {
+    return "bw2-kanto-gym-leader";
+  }
+  // Le Maître de la Ligue, c'est Blue : il garde son thème.
+  if (trainer?.kind === "rival" || trainer?.kind === "champion") {
+    return "bw2-rival";
+  }
+  return "hgss-kanto-trainer";
+}
+
+export function buildAdventureCombat(
+  save: AdventureSave,
+  encounter: AdventureEncounter,
+  node: WorldMapNode,
+  random: () => number = Math.random,
+): { mapUrl: string; setup: CombatSetup } {
+  const wild = encounter.kind === "wild";
+  const trainer = encounter.kind === "trainer" ? trainerById(encounter.trainerId) : null;
+  const foes: WildFoe[] =
+    encounter.kind === "wild"
+      ? encounter.foes
+      : (trainer?.team ?? []).map((member) => ({
+          species: member.species,
+          level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
+        }));
+  const deployed = deployedTeam(save, foes.length, wild);
+  const tutorial = isTutorialTrainer(trainer);
+  const movesFor = (moveIds: readonly string[]): string[] =>
+    tutorial ? tutorialMoves(moveIds) : [...moveIds];
+
+  const playerDefinitions = [
+    ...deployed.map((pokemon) => pokemon.species),
+    spriteId(PLAYER_SPRITE),
+  ];
+  const foeDefinitions = foes.map((foe) => foe.species);
+  if (trainer !== null) {
+    foeDefinitions.push(spriteId(trainerCharacterFor(trainer.classId, trainer.id).sprite));
+  }
+  const playerIds = combatInstanceIds(0, playerDefinitions);
+  const foeIds = combatInstanceIds(1, foeDefinitions);
+
+  const context: AdventureCombatContext = {
+    encounter,
+    battle: {
+      bags: { [PlayerId.Player1]: { ...save.bag } },
+      wildPlayerIds: wild ? [PlayerId.Player2] : [],
+      trainerKoCountdown: {},
+      capturedIds: [],
+      healedIds: [],
+    },
+    levels: {},
+    moves: {},
+    natures: {},
+    currentHp: {},
+    trainerIds: [],
+    trainerNames: {},
+    catchRates: {},
+    playerUids: {},
+    trainerPortraits: {},
+    tutorial,
+  };
+
+  deployed.forEach((pokemon, index) => {
+    const id = playerIds[index];
+    if (id === undefined) {
+      return;
+    }
+    context.levels[id] = pokemon.level;
+    context.moves[id] = movesFor(pokemon.moveIds);
+    context.natures[id] = pokemon.nature;
+    context.currentHp[id] = pokemon.currentHp;
+    context.playerUids[id] = pokemon.uid;
+  });
+  const playerTrainerId = playerIds.at(-1);
+  const highestPlayerLevel = Math.max(1, ...deployed.map((pokemon) => pokemon.level));
+  if (playerTrainerId !== undefined) {
+    context.trainerIds.push(playerTrainerId);
+    context.trainerNames[playerTrainerId] = save.playerName;
+    context.trainerPortraits[spriteId(PLAYER_SPRITE)] = TRAINER_CHARACTERS.player.portrait;
+    context.levels[playerTrainerId] = highestPlayerLevel;
+  }
+
+  foes.forEach((foe, index) => {
+    const id = foeIds[index];
+    if (id === undefined) {
+      return;
+    }
+    const species = adventureSpecies(foe.species);
+    context.levels[id] = foe.level;
+    context.moves[id] = movesFor(startingMoves(foe.species, foe.level));
+    context.natures[id] = randomNature(random);
+    if (wild) {
+      context.catchRates[id] = species.catchRate;
+    }
+  });
+  if (trainer !== null) {
+    const foeTrainerId = foeIds.at(-1);
+    if (foeTrainerId !== undefined) {
+      context.trainerIds.push(foeTrainerId);
+      context.trainerNames[foeTrainerId] = trainer.name;
+      const character = trainerCharacterFor(trainer.classId, trainer.id);
+      context.trainerPortraits[spriteId(character.sprite)] = character.portrait;
+      context.levels[foeTrainerId] = Math.max(1, ...foes.map((foe) => foe.level));
+    }
+    // Sacs adverses finis : 2 Potions pour les champions, le Conseil, le Maître et le rival hors du
+    // labo, rien ailleurs.
+    const armed = MAJOR_TRAINER_KINDS.has(trainer.kind) || (trainer.kind === "rival" && !tutorial);
+    if (armed) {
+      context.battle.bags[PlayerId.Player2] = { potion: 2 };
+    }
+  }
+
+  const teams: TeamSelection[] = [
+    {
+      playerId: PlayerId.Player1,
+      pokemonDefinitionIds: playerDefinitions,
+      controller: PlayerController.Human,
+    },
+    {
+      playerId: PlayerId.Player2,
+      pokemonDefinitionIds: foeDefinitions,
+      controller: PlayerController.Ai,
+    },
+  ];
+  const mapUrl = mapUrlFromId(combatMapFor(node)) ?? mapUrlFromId("simple-arena") ?? "";
+  return {
+    mapUrl,
+    setup: {
+      teams,
+      formatKey: "2v6",
+      autoPlacement: true,
+      damagePreview: true,
+      musicId: combatMusicFor(trainer, wild),
+      adventure: context,
+    },
+  };
+}
+
+const MAJOR_TRAINER_KINDS: ReadonlySet<string> = new Set(["gym-leader", "elite-four", "champion"]);
+
+/**
+ * Le thème de la victoire du joueur (plan 258) : celui des champions contre un champion, un membre du
+ * Conseil ou le Maître.
+ */
+export function victoryMusicOf(context: AdventureCombatContext): string {
+  const encounter = context.encounter;
+  const major =
+    encounter.kind === "trainer" && MAJOR_TRAINER_KINDS.has(trainerById(encounter.trainerId).kind);
+  return major ? "bw-victory-gym" : "bw-victory-trainer";
+}
+
+/** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
+export type OutcomeLine =
+  | { kind: "experience"; amount: number }
+  | { kind: "level"; uid: string; species: string; level: number }
+  | { kind: "learned"; species: string; moveId: string }
+  /** Quatre capacités déjà connues : le bilan demande laquelle oublier. */
+  | { kind: "wantsToLearn"; uid: string; species: string; moveId: string }
+  | { kind: "evolved"; from: string; to: string }
+  | { kind: "captured"; species: string; toBox: boolean }
+  | { kind: "money"; amount: number }
+  | { kind: "defeat"; lost: number };
+
+function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
+  return foes.reduce(
+    (total, foe) =>
+      total + experienceYield(adventureSpecies(foe.species).baseExperience, foe.level, fromTrainer),
+    0,
+  );
+}
+
+function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void {
+  const species = adventureSpecies(pokemon.species);
+  const before = pokemon.level;
+  const maxBefore = maxHpOf(pokemon);
+  pokemon.experience += gained;
+  const after = levelForExperience(species.growthRate, pokemon.experience);
+  if (after <= before) {
+    return;
+  }
+  pokemon.level = after;
+  lines.push({ kind: "level", uid: pokemon.uid, species: pokemon.species, level: after });
+  for (const moveId of movesLearnedBetween(species.learnset, before, after, isPlayableMove)) {
+    if (pokemon.moveIds.includes(moveId)) {
+      continue;
+    }
+    if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
+      lines.push({ kind: "wantsToLearn", uid: pokemon.uid, species: pokemon.species, moveId });
+    } else {
+      pokemon.moveIds.push(moveId);
+      lines.push({ kind: "learned", species: pokemon.species, moveId });
+    }
+  }
+  // En chaîne : Chenipan qui passe du niveau 6 au 10 devient Chrysacier puis Papilusion.
+  for (
+    let evolution = evolutionAt(pokemon.species, after);
+    evolution !== undefined;
+    evolution = evolutionAt(pokemon.species, after)
+  ) {
+    lines.push({ kind: "evolved", from: pokemon.species, to: evolution.to });
+    pokemon.species = evolution.to;
+  }
+  // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
+  pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
+}
+
+/**
+ * Fait évoluer un Pokémon par un objet (pierre, Fil de Liaison) et dépense l'objet ; les PV gagnés
+ * s'ajoutent aux PV actuels. Rend l'espèce d'avant, ou `null` si l'objet n'a pas d'effet sur lui.
+ */
+export function evolveWithItem(
+  save: AdventureSave,
+  uid: string,
+  itemId: AdventureItemId,
+): string | null {
+  const pokemon = [...save.team, ...save.box].find((entry) => entry.uid === uid);
+  const owned = save.bag[itemId] ?? 0;
+  const evolution = pokemon === undefined ? undefined : itemEvolutionOf(pokemon.species, itemId);
+  if (pokemon === undefined || evolution === undefined || owned <= 0) {
+    return null;
+  }
+  const from = pokemon.species;
+  const maxBefore = maxHpOf(pokemon);
+  pokemon.species = evolution.to;
+  if (pokemon.currentHp > 0) {
+    pokemon.currentHp += maxHpOf(pokemon) - maxBefore;
+  }
+  save.bag[itemId] = owned - 1;
+  return from;
+}
+
+function evolutionAt(species: string, level: number) {
+  return LEVEL_EVOLUTIONS.find((entry) => entry.from === species && level >= entry.level);
+}
+
+export function healTeam(save: AdventureSave): void {
+  for (const pokemon of [...save.team, ...save.box]) {
+    pokemon.currentHp = maxHpOf(pokemon);
+  }
+}
+
+/** Applique le résultat d'un combat à la sauvegarde ; rend le bilan à afficher. */
+export function applyAdventureOutcome(
+  save: AdventureSave,
+  outcome: AdventureBattleOutcome,
+): OutcomeLine[] {
+  const lines: OutcomeLine[] = [];
+  registerSeen(
+    save,
+    outcome.encounter.kind === "wild"
+      ? outcome.encounter.foes.map((foe) => foe.species)
+      : trainerById(outcome.encounter.trainerId).team.map((member) => member.species),
+  );
+  for (const pokemon of save.team) {
+    const hp = outcome.playerHp[pokemon.uid];
+    if (hp !== undefined) {
+      pokemon.currentHp = Math.max(0, hp);
+    }
+  }
+  save.bag = { ...outcome.bag };
+
+  const fromTrainer = outcome.encounter.kind === "trainer";
+  // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255) ; distribuée avant
+  // d'ajouter les capturés, qui ne gagnent pas l'XP de leur propre capture.
+  const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
+  if (gained > 0) {
+    lines.push({ kind: "experience", amount: gained });
+    for (const pokemon of save.team) {
+      if (pokemon.currentHp > 0) {
+        grow(pokemon, gained, lines);
+      }
+    }
+  }
+
+  for (const captured of outcome.captured) {
+    const owned = createOwnedPokemon(save, captured.species, captured.level);
+    owned.currentHp = Math.max(1, captured.currentHp);
+    owned.moveIds = [...captured.moveIds];
+    owned.nature = captured.nature;
+    lines.push({ kind: "captured", species: captured.species, toBox: receivePokemon(save, owned) });
+  }
+
+  if (outcome.fled) {
+    return lines;
+  }
+  if (
+    outcome.encounter.kind === "trainer" &&
+    isTutorialTrainer(trainerById(outcome.encounter.trainerId))
+  ) {
+    setFlag(save, Flag.IntroDone);
+    healTeam(save);
+  }
+  if (outcome.won) {
+    if (outcome.encounter.kind === "trainer") {
+      const trainer = trainerById(outcome.encounter.trainerId);
+      const firstWin = !save.defeatedTrainers.includes(trainer.id);
+      if (firstWin) {
+        save.defeatedTrainers.push(trainer.id);
+      }
+      if (firstWin || outcome.encounter.rematch === true) {
+        save.money += trainer.reward;
+        lines.push({ kind: "money", amount: trainer.reward });
+      }
+      // Le badge s'écrit avec la victoire : un bilan interrompu ne doit pas fermer la Route 3.
+      const badge = BADGE_OF_LEADER[trainer.id];
+      if (badge !== undefined && !save.badges.includes(badge)) {
+        save.badges.push(badge);
+      }
+    }
+  } else if (
+    outcome.encounter.kind === "trainer" &&
+    trainerById(outcome.encounter.trainerId).kind === "rival" &&
+    (!outcome.quit || outcome.encounter.nodeId === "pallet-town")
+  ) {
+    // Perdre contre le rival fait avancer la trame, comme dans le canon (relecture du plan 255).
+    const rivalId = outcome.encounter.trainerId;
+    if (!save.defeatedTrainers.includes(rivalId)) {
+      save.defeatedTrainers.push(rivalId);
+    }
+    healTeam(save);
+    lines.push({ kind: "defeat", lost: 0 });
+  } else {
+    const lost = Math.floor(save.money / 2);
+    save.money -= lost;
+    save.position = save.lastCenter;
+    healTeam(save);
+    lines.push({ kind: "defeat", lost });
+  }
+  return lines;
+}
+
+/** Le joueur a-t-il encore un Pokémon debout ? */
+export function canFight(save: AdventureSave): boolean {
+  return save.team.some((pokemon) => pokemon.currentHp > 0);
+}
+
+/**
+ * Le résultat d'un combat d'Aventure, lu dans l'état du moteur à la sortie (plan 255). Quitter avant
+ * la fin vaut fuite contre des sauvages, défaite contre un dresseur.
+ */
+export function readAdventureOutcome(
+  state: BattleState,
+  context: AdventureCombatContext,
+): AdventureBattleOutcome {
+  const standing = (playerId: string) =>
+    [...state.pokemon.values()].some(
+      (pokemon) => pokemon.playerId === playerId && countsForSide(pokemon),
+    );
+  const playerStanding = standing(PlayerId.Player1);
+  const foesStanding = standing(PlayerId.Player2);
+  const captured = state.adventure?.capturedIds ?? [];
+  const fled = playerStanding && foesStanding;
+
+  const playerHp: Record<string, number> = {};
+  for (const [instanceId, uid] of Object.entries(context.playerUids)) {
+    const instance = state.pokemon.get(instanceId);
+    if (instance !== undefined) {
+      playerHp[uid] = instance.currentHp;
+    }
+  }
+  const defeated: WildFoe[] = [];
+  const capturedMons: CapturedPokemon[] = [];
+  for (const instance of state.pokemon.values()) {
+    if (instance.playerId !== PlayerId.Player2 || instance.isTrainer === true) {
+      continue;
+    }
+    if (captured.includes(instance.id)) {
+      capturedMons.push({
+        species: instance.definitionId,
+        level: instance.level,
+        currentHp: Math.ceil(instance.maxHp / 2),
+        moveIds: [...instance.moveIds],
+        nature: instance.nature,
+      });
+    } else if (instance.currentHp <= 0) {
+      defeated.push({ species: instance.definitionId, level: instance.level });
+    }
+  }
+  return {
+    encounter: context.encounter,
+    won: playerStanding && !foesStanding,
+    fled: fled && context.encounter.kind === "wild",
+    quit: fled,
+    playerHp,
+    defeated,
+    captured: capturedMons,
+    bag: { ...(state.adventure?.bags[PlayerId.Player1] ?? {}) },
+  };
+}

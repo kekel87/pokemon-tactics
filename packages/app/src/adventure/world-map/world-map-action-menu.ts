@@ -1,18 +1,20 @@
-import { t } from "../../i18n";
 import { focusableWithin } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { appendComingSoon, el } from "../../ui/dom/screens/elements";
+import { questMarkSvg } from "./quest-bubble";
 
 /** Une entrée du menu d'actions ; sans `run`, elle est grisée « Bientôt ». */
 export interface WorldMapActionItem {
   readonly label: string;
   readonly run?: () => void;
+  /** L'action fait avancer la trame : en jaune, marquée d'un « ! ». */
+  readonly quest?: boolean;
 }
 
 /**
  * Le menu d'actions d'un endroit de la carte (façon Final Fantasy Tactics, repris de la P10), en DOM
- * par-dessus le canvas. Navigable aux flèches, à la croix et à la souris ; « Fermer » en dernier donne
- * toujours une sortie, même quand toutes les actions sont grisées.
+ * par-dessus le canvas. Navigable aux flèches, à la croix et à la souris ; il se ferme par Échap, le
+ * bouton retour de la manette ou un clic sur la carte (pas de bouton « Fermer », retour de recette).
  */
 export class WorldMapActionMenu {
   readonly element: HTMLElement;
@@ -44,11 +46,15 @@ export class WorldMapActionMenu {
     small.textContent = subtitle;
     head.append(small);
     menu.append(head);
-    for (const item of [...items, { label: t("worldMap.close"), run: () => undefined }]) {
+    for (const item of items) {
       const button = el("button", "wm-menu-item", "world-map-action");
       button.type = "button";
       button.setAttribute("role", "menuitem");
       button.textContent = item.label;
+      if (item.quest === true) {
+        button.dataset.quest = "";
+        button.append(questMarkSvg("wm-menu-quest"));
+      }
       const run = item.run;
       if (run) {
         button.addEventListener("click", () => {
@@ -65,13 +71,18 @@ export class WorldMapActionMenu {
     this.restoreFocus = active instanceof HTMLElement && !menu.contains(active) ? active : null;
     menu.hidden = false;
     const hostBox = this.host.getBoundingClientRect();
-    const x = anchor?.x ?? hostBox.width / 2;
-    const y = anchor?.y ?? hostBox.height / 2;
+    // L'hôte peut être mis à l'échelle (calque de la carte en 4K) : l'ancre arrive en pixels
+    // d'écran, la position se pose en pixels de l'hôte.
+    const scale = this.host.offsetWidth > 0 ? hostBox.width / this.host.offsetWidth : 1;
+    const hostWidth = hostBox.width / scale;
+    const hostHeight = hostBox.height / scale;
+    const x = (anchor?.x ?? hostBox.width / 2) / scale;
+    const y = (anchor?.y ?? hostBox.height / 2) / scale;
     const width = menu.offsetWidth;
     const height = menu.offsetHeight;
     // Position calculée à l'exécution (près du nœud ou du pointeur) : impossible à poser en CSS.
-    menu.style.left = `${Math.max(8, Math.min(hostBox.width - width - 8, x + 12))}px`;
-    menu.style.top = `${Math.max(8, Math.min(hostBox.height - height - 8, y - 10))}px`;
+    menu.style.left = `${Math.max(8, Math.min(hostWidth - width - 8, x + 12))}px`;
+    menu.style.top = `${Math.max(8, Math.min(hostHeight - height - 8, y - 10))}px`;
     focusableWithin(menu)[0]?.focus();
   }
 

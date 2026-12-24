@@ -1,3 +1,4 @@
+import "../../../styles/world-map.css";
 import {
   type WorldMap,
   type WorldMapNode,
@@ -5,6 +6,29 @@ import {
   WorldMapUnlock,
 } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { uiScaleFor } from "@pokemon-tactic/ui-dom";
+import { buildAdventureCombat } from "../../../adventure/campaign/adventure-combat";
+import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
+import {
+  currentAdventure,
+  onAdventureChanged,
+  requireAdventure,
+  updateAdventure,
+} from "../../../adventure/campaign/adventure-store";
+import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
+import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
+import { AdventureDirector } from "../../../adventure/story/adventure-director";
+import { AdventurePanels } from "../../../adventure/story/adventure-panels";
+import { story } from "../../../adventure/story/story-text";
+import {
+  arrivalEvent,
+  departureEvent,
+  lockBetween,
+  lockedNodes,
+  nextQuestNode,
+  sleepingSnorlaxes,
+} from "../../../adventure/story/storyline";
+import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -24,8 +48,10 @@ import { createWorldMapLegend } from "../../../adventure/world-map/world-map-leg
 import { attachWorldMapPointer } from "../../../adventure/world-map/world-map-pointer";
 import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
 import type { Navigate, Screen } from "../../../app/screen-manager";
+import { continueBattleMusic } from "../../../audio/music-player";
+import { preloadSoundBundle } from "../../../audio/sound-bank";
 import { t } from "../../../i18n";
-import { activateFocusedControl } from "../../../input/focus-navigation";
+import { activateFocusedControl, focusInDirection } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 import { el, screenHeader, screenHeaderTitle } from "./elements";
@@ -34,9 +60,9 @@ import { el, screenHeader, screenHeaderTitle } from "./elements";
 const UNLOCKED: ReadonlySet<WorldMapUnlock> = new Set(Object.values(WorldMapUnlock));
 
 /**
- * La carte du monde de Kanto (plan 253), ouverte par « Nouvelle aventure ». Un canvas 2D plein écran
- * sous un en-tête ; cartouche du lieu, menu d'actions et légende en DOM par-dessus. Pas de sauvegarde : chaque
- * ouverture repart de Bourg Palette.
+ * La carte du monde de Kanto (plan 253), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
+ * sous un en-tête ; cartouche du lieu, menu d'actions, légende, boîte de dialogue et panneaux en DOM
+ * par-dessus. Red part de la position de la sauvegarde ; le directeur joue la trame à ses arrivées.
  */
 export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
   let root: HTMLElement | null = null;
@@ -46,8 +72,17 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
   const goBack = (): void => navigate("adventure", undefined);
 
   return {
-    async mount(host) {
-      root = el("div", "scr-root wm-screen", "world-map-screen");
+    async mount(host, params) {
+      if (currentAdventure() === null) {
+        goBack();
+        return;
+      }
+      // Le résultat d'un combat s'écrit avant tout chargement : une carte qui ne s'ouvre pas, ou un
+      // retour pendant « Chargement », ne doit pas le perdre. Il renvoie aussi Red au Centre après une défaite.
+      const outcomeLines =
+        params === undefined ? null : AdventureDirector.applyOutcome(params.outcome);
+      const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
+      root = screenRoot;
       const header = screenHeader(goBack);
       header.append(screenHeaderTitle(t("worldMap.title")));
       const stage = el("div", "wm-stage");
@@ -61,7 +96,11 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       let atlas: LoadedWorldMapAtlas;
       let map: WorldMap;
       try {
-        [atlas, map] = await Promise.all([loadWorldMapAtlas(), loadKantoWorldMap()]);
+        [atlas, map] = await Promise.all([
+          loadWorldMapAtlas(),
+          loadKantoWorldMap(),
+          trainerPortraits.load(),
+        ]);
       } catch (error) {
         status.textContent = t("worldMap.loadError");
         // biome-ignore lint/suspicious/noConsole: un atlas manquant doit laisser une trace, l'écran ne dit que « pas pu se charger »
@@ -72,11 +111,85 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         return;
       }
       status.remove();
+      // Les jingles et le « ! » des dresseurs viennent du paquet de sons : chargé avant le premier.
+      preloadSoundBundle();
 
       const place = el("div", "wm-place", "world-map-place");
       const zoomBadge = el("div", "wm-zoom", "world-map-zoom");
       const legend = createWorldMapLegend();
-      const menu = new WorldMapActionMenu(stage);
+      // Calque de l'interface posée sur la carte, à l'échelle de l'écran comme le chrome du combat :
+      // en pixels fixes, elle était minuscule en 4K.
+      const ui = el("div", "wm-ui");
+      const scaleObserver = new ResizeObserver(() => {
+        const scale = Math.max(1, uiScaleFor(stage.clientWidth, stage.clientHeight));
+        stage.style.setProperty("--wm-scale", String(scale));
+      });
+      scaleObserver.observe(stage);
+      cleanups.push(() => scaleObserver.disconnect());
+      const menu = new WorldMapActionMenu(ui);
+      const dialogue = new DialogueBox(ui);
+      cleanups.push(() => dialogue.close());
+      const hud = el("div", "adv-hud", "adventure-hud");
+      const panels = new AdventurePanels(ui);
+      const director = new AdventureDirector({
+        dialogue,
+        overlay: ui,
+        alert: () =>
+          playTrainerAlert((alerted) => {
+            current.alerted = alerted;
+          }),
+        fight: (encounter) => {
+          const save = updateAdventure((draft) => {
+            draft.position = encounter.nodeId;
+          });
+          const combat = buildAdventureCombat(
+            save,
+            encounter,
+            current.graph.node(encounter.nodeId),
+          );
+          entering = true;
+          menu.close();
+          if (combat.setup.musicId !== undefined) {
+            continueBattleMusic(combat.setup.musicId);
+          }
+          void playEncounterIntro({
+            screen: screenRoot,
+            kind: encounter.kind,
+            onCovered: () => {
+              if (!disposed) {
+                navigate("combat", combat);
+              }
+            },
+          });
+        },
+      });
+      /** L'entrée en combat joue : plus rien ne répond jusqu'au combat. */
+      let entering = false;
+      /** Une scène, un panneau ou le menu est ouvert : la carte ne réagit plus. */
+      const overlayOpen = (): boolean => entering || director.busy || panels.isOpen || menu.isOpen;
+      const hudButton = (label: string, run: () => void): HTMLButtonElement => {
+        const button = el("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", () => {
+          if (!director.busy && !entering) {
+            menu.close();
+            run();
+          }
+        });
+        return button;
+      };
+      hud.append(
+        hudButton(story("menu.main"), () =>
+          panels.main({
+            exportSave: () => exportAdventureSave(requireAdventure()),
+            evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
+          }),
+        ),
+      );
+      if (params !== undefined && outcomeLines !== null) {
+        director.playOutcome(params.outcome, outcomeLines);
+      }
 
       const refreshZoom = (): void => {
         zoomBadge.textContent = `×${current.camera.zoom}`;
@@ -101,25 +214,127 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             : t("worldMap.onTheWay", { where, place: destination });
       };
 
-      const current = new WorldMapScene(stage, map, atlas, UNLOCKED, refreshPlace);
+      const current = new WorldMapScene(
+        stage,
+        map,
+        atlas,
+        UNLOCKED,
+        refreshPlace,
+        requireAdventure().position,
+      );
       cleanups.push(() => current.dispose());
-      stage.append(place, zoomBadge, legend, menu.element);
+      // Les lieux fermés par la trame, recalculés quand elle avance (colis, badge, objet clé) ou
+      // quand Red se retrouve hors de la zone ouverte (défaite, sauvegarde chargée) ; un pas sur une
+      // voie ouverte ne change rien, et la partie s'écrit à chaque nœud traversé.
+      let lockStamp = "";
+      const refreshLocks = (save = requireAdventure()): void => {
+        const stamp = [save.flags.length, save.badges.length, save.keyItems.length].join("|");
+        if (stamp !== lockStamp || current.locked.has(save.position)) {
+          lockStamp = stamp;
+          current.locked = lockedNodes(save, map.edges);
+        }
+        current.questNode = nextQuestNode(save);
+        current.sleepers = sleepingSnorlaxes(save);
+      };
+      refreshLocks();
+      cleanups.push(onAdventureChanged(refreshLocks));
+      current.lockedGuard = (target) => {
+        const save = requireAdventure();
+        const path = current.pathTo(target) ?? [];
+        let from = current.traveller.node;
+        for (const step of path) {
+          const lock = lockBetween(save, from, step.to);
+          if (lock !== null) {
+            director.play({ kind: "lock", text: lock }, from);
+            return;
+          }
+          from = step.to;
+        }
+        director.play({ kind: "lock", text: "lock.unreachable" }, current.traveller.node);
+      };
+      current.departureGuard = (from, to) => {
+        const event = departureEvent(requireAdventure(), from, to);
+        if (event === null) {
+          return false;
+        }
+        director.play(event, from);
+        return true;
+      };
+      /** Une action choisie sur un lieu distant : jouée à l'arrivée, si rien n'a arrêté Red en route. */
+      let arrivalAction: { readonly node: string; readonly label: string } | null = null;
+      const travel = (id: string): void => {
+        arrivalAction = null;
+        current.travelTo(id);
+      };
+      current.traveller.arrivalGuard = (node, next) => {
+        const save = updateAdventure((draft) => {
+          draft.position = node;
+        });
+        const event = arrivalEvent(save, node, next);
+        const pending = arrivalAction;
+        if (event !== null) {
+          arrivalAction = null;
+          director.play(event, node);
+          return true;
+        }
+        if (next === null && pending?.node === node) {
+          arrivalAction = null;
+          // Après la mise à l'arrêt de Red (fin de `update`), relue sur la partie du moment.
+          queueMicrotask(() => {
+            if (!overlayOpen() && current.isHere(node)) {
+              localActions(current.graph.node(node))
+                .find((item) => item.label === pending.label)
+                ?.run?.();
+            }
+          });
+        }
+        return false;
+      };
+      ui.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
+      stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
-        const items: WorldMapActionItem[] = [];
-        if (!current.isHere(node.id)) {
-          items.push({ label: t("worldMap.goHere"), run: () => current.travelTo(node.id) });
+        if (current.isHere(node.id)) {
+          return localActions(node);
         }
-        switch (node.kind) {
-          case WorldMapNodeKind.Town:
-            items.push({ label: t("worldMap.pokemonCenter") }, { label: t("worldMap.shop") });
-            break;
-          case WorldMapNodeKind.Place:
-            items.push({ label: exploreLabel(node.style) });
-            break;
-          case WorldMapNodeKind.Step:
-            items.push({ label: node.water ? t("worldMap.fish") : t("worldMap.searchPokemon") });
-            break;
+        const items: WorldMapActionItem[] = [
+          { label: t("worldMap.goHere"), run: () => travel(node.id) },
+        ];
+        if (current.locked.has(node.id)) {
+          return items;
+        }
+        // Les actions du lieu, à distance : un clic y mène Red et la lance à l'arrivée.
+        for (const action of localActions(node)) {
+          if (action.run === undefined) {
+            continue;
+          }
+          items.push({
+            ...action,
+            run: () => {
+              travel(node.id);
+              if (current.traveller.destination === node.id) {
+                arrivalAction = { node: node.id, label: action.label };
+              }
+            },
+          });
+        }
+        return items;
+      };
+      const localActions = (node: WorldMapNode): WorldMapActionItem[] => {
+        const items: WorldMapActionItem[] = [];
+        items.push(
+          ...director.actionsAt(node, (items) =>
+            panels.shop(items, (itemId) => director.buy(itemId)),
+          ),
+        );
+        if (items.length > 0) {
+          return items;
+        }
+        // Une ville a toujours au moins son Centre ou sa maison : seuls un lieu ou une étape arrivent ici.
+        if (node.kind === WorldMapNodeKind.Place) {
+          items.push({ label: exploreLabel(node.style) });
+        } else if (node.kind === WorldMapNodeKind.Step) {
+          items.push({ label: node.water ? t("worldMap.fish") : t("worldMap.searchPokemon") });
         }
         return items;
       };
@@ -129,7 +344,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       };
       /** Clavier, manette : le menu du nœud visé, sinon de là où est Red. */
       const openActionsAtCursor = (): boolean => {
-        if (menu.isOpen) {
+        if (overlayOpen()) {
           return false;
         }
         const id = current.cursor ?? current.traveller.origin;
@@ -157,13 +372,19 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             current.hovered = null;
           },
           tap: (x, y) => {
+            if (overlayOpen()) {
+              return;
+            }
             const id = current.nodeAt(x, y);
             if (id !== null) {
               current.clearCursor();
-              current.travelTo(id);
+              travel(id);
             }
           },
           openActions: (x, y) => {
+            if (director.busy || panels.isOpen) {
+              return;
+            }
             const id = current.nodeAt(x, y);
             if (id !== null) {
               openActions(id, { x, y });
@@ -182,16 +403,19 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         cleanups.push(
           system.register({
             // Menu ouvert : les flèches parcourent ses entrées ; fermé, elles mènent le curseur de la carte.
-            context: () => (menu.isOpen ? "screen" : "board"),
+            context: () => (overlayOpen() ? "screen" : "board"),
             board: {
               moveCursor: (direction) => current.moveCursor(direction),
               confirmCursorTile: () => {
+                if (overlayOpen()) {
+                  return true;
+                }
                 const target = current.cursor;
                 if (target === null) {
                   return false;
                 }
                 current.clearCursor();
-                current.travelTo(target);
+                travel(target);
                 return true;
               },
               cancel: () => {
@@ -215,11 +439,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
               scrollTimeline: () => undefined,
             },
             menu: {
-              focusMove: (direction) => menu.focusMove(direction),
+              focusMove: (direction) =>
+                menu.isOpen ? menu.focusMove(direction) : focusInDirection(direction),
               confirm: () =>
                 system.tracker.current() === InputSource.Gamepad && activateFocusedControl(),
               cancel: () => {
-                menu.close();
+                if (panels.isOpen) {
+                  panels.close();
+                } else {
+                  menu.close();
+                }
                 return true;
               },
             },
@@ -230,6 +459,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       refreshZoom();
       refreshPlace();
       current.start();
+      if (params === undefined) {
+        director.start();
+      }
     },
     dispose() {
       disposed = true;

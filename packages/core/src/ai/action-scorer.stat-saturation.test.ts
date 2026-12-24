@@ -156,3 +156,80 @@ describe("self-buff is refused whenever a knockout is on the table", () => {
     expect(scoreSelfBuff(IRON_DEFENSE, 0, 1, 5)).toBeGreaterThan(0);
   });
 });
+
+describe("Rugissement against a floored foe and a trainer (plan 255)", () => {
+  function scoreAgainstFlooredFoeAndTrainer(moveId: string): number {
+    const caster = MockPokemon.fresh(MockPokemon.base, {
+      id: "caster",
+      playerId: PlayerId.Player2,
+      position: { x: 0, y: 0 },
+      moveIds: ["tackle", "growl"],
+    });
+    const foe = MockPokemon.fresh(MockPokemon.base, {
+      id: "foe",
+      playerId: PlayerId.Player1,
+      position: { x: 0, y: 1 },
+      statStages: { ...ZERO_STAT_STAGES, [StatName.Attack]: -6 },
+    });
+    const trainer = MockPokemon.fresh(MockPokemon.base, {
+      id: "trainer",
+      playerId: PlayerId.Player1,
+      isTrainer: true,
+      moveIds: [],
+      position: { x: 0, y: 2 },
+    });
+    const { engine, state } = buildMoveTestEngine([caster, foe, trainer], {
+      activePokemonId: caster.id,
+    });
+    return scoreAction(
+      { kind: ActionKind.UseMove, pokemonId: caster.id, moveId, targetPosition: foe.position },
+      state,
+      buildMoveRegistry(),
+      engine,
+      HARD_PROFILE,
+    );
+  }
+
+  it("finds no value in lowering a trainer's stats", () => {
+    const caster = MockPokemon.fresh(MockPokemon.base, {
+      id: "caster",
+      playerId: PlayerId.Player2,
+      position: { x: 0, y: 0 },
+      moveIds: ["tackle", "growl"],
+    });
+    const trainer = MockPokemon.fresh(MockPokemon.base, {
+      id: "trainer",
+      playerId: PlayerId.Player1,
+      isTrainer: true,
+      moveIds: [],
+      position: { x: 0, y: 1 },
+    });
+    const foe = MockPokemon.fresh(MockPokemon.base, {
+      id: "foe",
+      playerId: PlayerId.Player1,
+      position: { x: 5, y: 5 },
+    });
+    const { engine, state } = buildMoveTestEngine([caster, trainer, foe], {
+      activePokemonId: caster.id,
+    });
+    const growlOnTrainer = scoreAction(
+      {
+        kind: ActionKind.UseMove,
+        pokemonId: caster.id,
+        moveId: "growl",
+        targetPosition: trainer.position,
+      },
+      state,
+      buildMoveRegistry(),
+      engine,
+      HARD_PROFILE,
+    );
+    expect(growlOnTrainer).toBeLessThanOrEqual(0);
+  });
+
+  it("prefers Charge over a stat drop that changes nothing", () => {
+    expect(scoreAgainstFlooredFoeAndTrainer("tackle")).toBeGreaterThan(
+      scoreAgainstFlooredFoeAndTrainer("growl"),
+    );
+  });
+});

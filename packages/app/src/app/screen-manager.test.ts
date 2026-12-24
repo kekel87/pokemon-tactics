@@ -149,6 +149,27 @@ describe("ScreenManager", () => {
     expect(announced).toEqual(["settings"]);
   });
 
+  it("keeps the current screen when the next one's code can't be fetched", async () => {
+    const events: string[] = [];
+    const menu: Screen = {
+      mount: () => void events.push("mount:menu"),
+      dispose: () => void events.push("dispose:menu"),
+    };
+    const registry = Object.fromEntries(
+      ALL_SCREEN_IDS.map((id) => [
+        id,
+        id === "adventure" ? () => Promise.reject(new Error("offline")) : () => menu,
+      ]),
+    ) as ScreenRegistry;
+    const manager = new ScreenManager(hostStub, registry);
+    await manager.start("main-menu", undefined);
+
+    await expect(manager.navigate("adventure", undefined)).rejects.toThrow("offline");
+
+    expect(events).toEqual(["mount:menu"]);
+    expect(manager.current).toBe("main-menu");
+  });
+
   it("serializes navigations issued during an async mount", async () => {
     const { manager, events } = createHarness(5);
     const boot = manager.start("main-menu", undefined);

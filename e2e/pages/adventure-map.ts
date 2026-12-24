@@ -1,0 +1,81 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+import { MainMenu } from "./MainMenu";
+
+/**
+ * La carte du monde de l'Aventure, ouverte sur une sauvegarde de test (`?aventure=1&sauvegarde=`,
+ * plan 259). Le menu du lieu de Red s'ouvre à la touche Tab ; le dialogue avance à Entrée.
+ */
+export class AdventureMap {
+  readonly worldMap: Locator;
+  readonly placeMenu: Locator;
+  readonly dialogue: Locator;
+  readonly panel: Locator;
+  /** Un combat monté : la file des tours n'existe que dans l'écran de combat. */
+  readonly combatTimeline: Locator;
+
+  constructor(private readonly page: Page) {
+    this.worldMap = page.getByTestId("world-map-screen");
+    this.placeMenu = page.getByRole("menu");
+    this.dialogue = page.getByTestId("adventure-dialogue");
+    this.panel = page.getByTestId("adventure-panel");
+    this.combatTimeline = page.getByTestId("timeline");
+  }
+
+  /** Menu principal → « Aventure » sur la sauvegarde de test `save` → carte du monde prête. */
+  async openSave(save: string): Promise<void> {
+    const menu = new MainMenu(this.page);
+    await menu.goto(`?aventure=1&sauvegarde=${save}`);
+    await menu.adventure.click();
+    await this.worldMap.waitFor();
+  }
+
+  /**
+   * Ouvre le menu du lieu de Red (Tab). La scène Babylon se monte après l'écran : une touche pressée
+   * trop tôt se perd, donc on la rejoue jusqu'à voir le menu (jamais un menu déjà ouvert refermé).
+   */
+  async openPlaceMenu(): Promise<void> {
+    await expect(async () => {
+      if (!(await this.placeMenu.isVisible())) {
+        await this.page.keyboard.press("Tab");
+      }
+      await expect(this.placeMenu).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+  }
+
+  placeEntry(name: string): Locator {
+    return this.placeMenu.getByRole("menuitem", { name, exact: true });
+  }
+
+  /**
+   * Entrée jusqu'à voir `text` dans le dialogue. Un bouton fraîchement posé n'accepte un appui
+   * qu'après un court délai : on rejoue donc Entrée, sans jamais en presser un de plus une fois le
+   * texte voulu affiché (ce qui sauterait la ligne).
+   */
+  async advanceUntil(text: string): Promise<void> {
+    await expect(async () => {
+      if (!(await this.dialogue.innerText()).includes(text)) {
+        await this.page.keyboard.press("Enter");
+      }
+      await expect(this.dialogue).toContainText(text, { timeout: 500 });
+    }).toPass({ timeout: 20_000 });
+  }
+
+  /** Un appui sur Entrée (passer une ligne). */
+  async pressEnter(): Promise<void> {
+    await this.page.keyboard.press("Enter");
+  }
+
+  /** Entrée jusqu'à la fermeture de la boîte de dialogue. */
+  async closeDialogue(): Promise<void> {
+    await expect(async () => {
+      await this.page.keyboard.press("Enter");
+      await expect(this.dialogue).toBeHidden({ timeout: 500 });
+    }).toPass({ timeout: 20_000 });
+  }
+
+  /** Panneau Menu → bouton `name` (Équipe, Sac…). */
+  async openMenuPanel(name: string): Promise<void> {
+    await this.page.getByRole("button", { name: "Menu", exact: true }).click();
+    await this.page.getByRole("button", { name, exact: true }).click();
+  }
+}

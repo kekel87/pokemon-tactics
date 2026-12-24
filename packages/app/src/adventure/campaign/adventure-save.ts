@@ -1,0 +1,309 @@
+import {
+  AdventureItemId,
+  computeCombatStats,
+  experienceForLevel,
+  movesKnownAtLevel,
+  Nature,
+} from "@pokemon-tactic/core";
+import { adventureSpecies, loadData } from "@pokemon-tactic/data";
+import { downloadTextFile } from "../../app/download-file";
+
+/** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
+export interface OwnedPokemon {
+  /** Identifiant stable dans la sauvegarde (pas l'id d'instance du combat). */
+  uid: string;
+  species: string;
+  level: number;
+  /** Expérience totale sur la courbe de l'espèce. */
+  experience: number;
+  /** PV actuels ; ils persistent d'un combat à l'autre jusqu'au soin (decision-1221). */
+  currentHp: number;
+  moveIds: string[];
+  nature: Nature;
+}
+
+export interface AdventureSave {
+  version: number;
+  playerName: string;
+  team: OwnedPokemon[];
+  box: OwnedPokemon[];
+  bag: Partial<Record<AdventureItemId, number>>;
+  /** Objets de quête (colis, Pokédex) et badges, par id. */
+  keyItems: string[];
+  badges: string[];
+  money: number;
+  /** Nœud de la carte du monde où se tient le joueur. */
+  position: string;
+  /** Dernier Centre Pokémon visité : là où ramène une défaite (decision-1209). */
+  lastCenter: string;
+  /** Drapeaux de la trame. */
+  flags: string[];
+  /** Dresseurs battus (ils ne barrent plus le passage). */
+  defeatedTrainers: string[];
+  createdAt: string;
+  /** Compteur pour les `uid`. */
+  nextUid: number;
+  /** Pokédex (plan 259) : espèces croisées en combat, espèces possédées un jour. */
+  seen: string[];
+  caught: string[];
+}
+
+/** Le Pokédex de Kanto compte les 151 premières espèces. */
+export const KANTO_POKEDEX_SIZE = 151;
+
+function addSpecies(list: string[], species: string): void {
+  if (!list.includes(species)) {
+    list.push(species);
+  }
+}
+
+/** Les espèces vues en combat (plan 259). */
+export function registerSeen(save: AdventureSave, species: readonly string[]): void {
+  for (const entry of species) {
+    addSpecies(save.seen, entry);
+  }
+}
+
+/**
+ * Inscrit au Pokédex tout ce que le joueur possède : appelé à chaque écriture de la partie, il suit
+ * captures, dons et évolutions sans qu'aucun d'eux ait à y penser. Possédé vaut aussi vu.
+ */
+export function syncPokedex(save: AdventureSave): void {
+  for (const pokemon of [...save.team, ...save.box]) {
+    addSpecies(save.caught, pokemon.species);
+    addSpecies(save.seen, pokemon.species);
+  }
+}
+
+const ADVENTURE_SAVE_VERSION = 1;
+const STORAGE_KEY = "pt-adventure-save";
+/** Copie d'une sauvegarde illisible : la partie suivante écrase l'originale, pas elle. */
+const UNREADABLE_STORAGE_KEY = "pt-adventure-save-unreadable";
+
+const NATURES: readonly Nature[] = Object.values(Nature);
+
+export function randomNature(random: () => number = Math.random): Nature {
+  return NATURES[Math.floor(random() * NATURES.length)] ?? Nature.Hardy;
+}
+
+let playableMoves: ReadonlySet<string> | null = null;
+
+/** Capacités que le moteur sait jouer (celles qui ont une surcouche tactique). */
+export function isPlayableMove(moveId: string): boolean {
+  if (playableMoves === null) {
+    playableMoves = new Set(loadData().moves.map((move) => move.id));
+  }
+  return playableMoves.has(moveId);
+}
+
+export function maxHpOf(pokemon: Pick<OwnedPokemon, "species" | "level" | "nature">): number {
+  const definition = loadData().pokemon.find((entry) => entry.id === pokemon.species);
+  if (definition === undefined) {
+    return 1;
+  }
+  return computeCombatStats(definition.baseStats, pokemon.level, pokemon.nature).hp;
+}
+
+/**
+ * Capacités d'une espèce à `level`. Jamais vide : une espèce dont les premières capacités ne sont pas
+ * codées (Ptitard et Hypocéan n'ont qu'Écume avant le niveau 7) prend la première jouable de sa liste,
+ * sinon le moteur retomberait sur le jeu de capacités du Stade de Combat.
+ */
+export function startingMoves(species: string, level: number): string[] {
+  const learnset = adventureSpecies(species).learnset;
+  const known = movesKnownAtLevel(learnset, level, isPlayableMove);
+  if (known.length > 0) {
+    return known;
+  }
+  const first = learnset.find((entry) => isPlayableMove(entry.moveId));
+  return [first?.moveId ?? "tackle"];
+}
+
+/** Une équipe d'Aventure : six Pokémon, les autres vont au PC. */
+export const ADVENTURE_TEAM_SIZE = 6;
+
+/** Range un Pokémon reçu (capture, don) : dans l'équipe, au PC si elle est pleine. Vrai s'il part au PC. */
+export function receivePokemon(save: AdventureSave, pokemon: OwnedPokemon): boolean {
+  const toBox = save.team.length >= ADVENTURE_TEAM_SIZE;
+  (toBox ? save.box : save.team).push(pokemon);
+  return toBox;
+}
+
+/** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises ; consomme un `uid`. */
+export function createOwnedPokemon(
+  save: Pick<AdventureSave, "nextUid">,
+  species: string,
+  level: number,
+  random: () => number = Math.random,
+): OwnedPokemon {
+  const data = adventureSpecies(species);
+  const nature = randomNature(random);
+  const owned: OwnedPokemon = {
+    uid: `mon-${save.nextUid}`,
+    species,
+    level,
+    experience: experienceForLevel(data.growthRate, level),
+    currentHp: 1,
+    moveIds: startingMoves(species, level),
+    nature,
+  };
+  owned.currentHp = maxHpOf(owned);
+  save.nextUid++;
+  return owned;
+}
+
+export function newAdventureSave(playerName: string): AdventureSave {
+  return {
+    version: ADVENTURE_SAVE_VERSION,
+    playerName,
+    team: [],
+    box: [],
+    // Deux Potions pour les premiers combats (décision du 2026-12-08).
+    bag: { [AdventureItemId.Potion]: 2 },
+    keyItems: [],
+    badges: [],
+    money: 3000,
+    position: "pallet-town",
+    lastCenter: "pallet-town",
+    flags: [],
+    defeatedTrainers: [],
+    createdAt: new Date().toISOString(),
+    nextUid: 1,
+    seen: [],
+    caught: [],
+  };
+}
+
+/**
+ * Migrations, de la version N à N+1. Une sauvegarde ne se casse jamais quand une région sort
+ * (decision-1228) : chaque changement de format ajoute une entrée ici.
+ */
+const MIGRATIONS: Readonly<
+  Record<number, (save: Record<string, unknown>) => Record<string, unknown>>
+> = {};
+
+export function migrateSave(raw: unknown): AdventureSave {
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("save is not an object");
+  }
+  let save = raw as Record<string, unknown>;
+  let version = typeof save.version === "number" ? save.version : 0;
+  if (version > ADVENTURE_SAVE_VERSION) {
+    throw new Error(`save version ${version} is newer than this game`);
+  }
+  while (version < ADVENTURE_SAVE_VERSION) {
+    const migrate = MIGRATIONS[version];
+    if (migrate === undefined) {
+      throw new Error(`no migration from version ${version}`);
+    }
+    save = migrate(save);
+    version++;
+    save.version = version;
+  }
+  const defaults = newAdventureSave("");
+  const merged = { ...defaults, ...(save as Partial<AdventureSave>) } as AdventureSave;
+  assertSaveShape(merged);
+  return merged;
+}
+
+/** Une sauvegarde importée à la main peut être n'importe quoi : la forme se vérifie avant d'ouvrir la carte. */
+function assertSaveShape(save: AdventureSave): void {
+  const lists = [
+    save.team,
+    save.box,
+    save.flags,
+    save.defeatedTrainers,
+    save.badges,
+    save.keyItems,
+    save.seen,
+    save.caught,
+  ];
+  if (!lists.every(Array.isArray)) {
+    throw new Error("save lists are malformed");
+  }
+  if (typeof save.position !== "string" || typeof save.lastCenter !== "string") {
+    throw new Error("save position is malformed");
+  }
+  if (typeof save.money !== "number" || typeof save.bag !== "object" || save.bag === null) {
+    throw new Error("save money or bag is malformed");
+  }
+  for (const pokemon of [...save.team, ...save.box]) {
+    if (
+      typeof pokemon?.species !== "string" ||
+      typeof pokemon.level !== "number" ||
+      !Array.isArray(pokemon.moveIds)
+    ) {
+      throw new Error("save Pokémon is malformed");
+    }
+    adventureSpecies(pokemon.species);
+  }
+}
+
+function readStored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
+    console.error("adventure storage unavailable", error);
+    return null;
+  }
+}
+
+function writeStored(key: string, text: string): void {
+  try {
+    localStorage.setItem(key, text);
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
+    console.error("adventure save failed", error);
+  }
+}
+
+export function loadAdventureSave(): AdventureSave | null {
+  const text = readStored(STORAGE_KEY);
+  if (text === null) {
+    return null;
+  }
+  try {
+    return migrateSave(JSON.parse(text));
+  } catch (error) {
+    // biome-ignore lint/suspicious/noConsole: une sauvegarde illisible doit laisser une trace
+    console.error("adventure save unreadable", error);
+    writeStored(UNREADABLE_STORAGE_KEY, text);
+    return null;
+  }
+}
+
+export function writeAdventureSave(save: AdventureSave): void {
+  writeStored(STORAGE_KEY, JSON.stringify(save));
+}
+
+/** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */
+export function exportAdventureSave(save: AdventureSave): void {
+  downloadTextFile(
+    `pokemon-tactics-aventure-${save.playerName || "partie"}.json`,
+    JSON.stringify(save, null, 2),
+    "application/json",
+  );
+}
+
+/** Ouvre un sélecteur de fichier et rend la sauvegarde lue, migrée ; `null` si annulé. */
+export function importAdventureSave(): Promise<AdventureSave | null> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/json,.json";
+    input.addEventListener("cancel", () => resolve(null));
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (file === undefined) {
+        resolve(null);
+        return;
+      }
+      file
+        .text()
+        .then((text) => resolve(migrateSave(JSON.parse(text))))
+        .catch(reject);
+    });
+    input.click();
+  });
+}

@@ -36,7 +36,12 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Départ | Canon : le joueur commence avec son seul starter | `decision-1210` |
 | Niveaux | Niveaux classiques avec expérience | `decision-1211` |
 | Badges | Comme le canon : ils font obéir les Pokémon de haut niveau ; ils ouvrent aussi les routes | `decision-1212` |
-| Dresseur K.O. | Le dresseur sur la grille est vulnérable ; K.O., il est hors jeu pendant une durée X puis revient ; son K.O. ne fait pas perdre le combat | `decision-1214` |
+| Dresseur K.O. | Le dresseur sur la grille est vulnérable ; son K.O. ne fait pas perdre le combat ; il revient avec ses 3 coups, sur sa case ou la plus proche libre, quand chaque adversaire vivant a joué 3 tours ; K.O., il ne rapporte ni XP ni argent | `decision-1214`, `decision-1258` |
+| Dresseur en combat | Un `PokemonInstance` marqué `isTrainer`, sans PV ni stats : 3 coups le sonnent. Il joue une fois par tour complet, après ses Pokémon. Il se pose seul sur le point arrière de son camp ; un coup sur lui pèse 0,3 d'un coup sur un Pokémon pour l'IA | `decision-1257`, `decision-1262` à `decision-1264` |
+| Premier combat | Contre Blue au labo, raccourci (une attaque de dégâts et une de statut par camp, IA sans hasard) avec des bulles d'aide ; départ avec 2 Potions | `decision-1262` |
+| Capacités | Learnsets de Rouge Feu / Vert Feuille | `decision-1259` |
+| Combat perdu | Ni reprise ni Recommencer en Aventure | `decision-1261` |
+| Bustes des dresseurs | 40×40, à l'échelle d'origine | `decision-1260` |
 | Capture | Le dresseur lance la Poké Ball en combat. Il est sur la grille pour ça : lancer les balls et soigner | `decision-1215` |
 | Dresseur dès le début | Le dresseur sur la grille fait partie de la première version jouable | `decision-1216` |
 | Carte du monde | Une carte plate 2D avec des étapes cliquables, pas une scène iso. À terme, toutes les régions | `decision-1217` |
@@ -144,6 +149,9 @@ mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres
   dresseurs et champions, où l'adversaire soigne aussi ; jamais dans le Stade de Combat. Penchant du 2026-11-11, pas
   arrêté : à condition de savoir produire les sprites iso animés de tous les dresseurs et champions
   (`idee-dresseur-unite-sur-le-terrain`).
+- **Placement manuel des Pokémon** en Aventure, avec un bouton « auto » : prévu au plan suivant (`decision-1263`).
+- **Combats multiples en solo** (2026-12-08) : surtout du 2 contre 1, mais aussi un bot allié, du 2 contre 2 ou du
+  3 contre 3 ; en mode difficile, le Conseil des 4 affronté d'un coup, comme un défi.
 - **Icônes d'aide sur la carte du monde** : événement ici, revenir ici, prochaine étape là
   (`idee-icones-de-quete-sur-la-carte-du-monde`).
 - **Petits Pokémon décoratifs sur la carte** (Taupiqueur près de la Cave Taupiqueur, Pokémon des montagnes), sans
@@ -171,7 +179,6 @@ mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres
   (`question-ouverte-trame-du-solo-quete-dialogues-starters`).
 - **Les cartes de combat du solo** : garder les cartes actuelles, en faire une par lieu, les refaire, ou les générer
   de façon procédurale (l'humain y croit moins) (`question-ouverte-cartes-de-combat-du-solo`).
-- **Le type du dresseur sur la grille** (probablement Normal, sans talent ni STAB) et la durée X de son K.O.
 
 ## Itérations sur la carte du monde
 

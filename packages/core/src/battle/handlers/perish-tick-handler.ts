@@ -47,7 +47,8 @@ export const perishTickHandler: PhaseHandler = (
   const events: BattleEvent[] = [];
   let casterFainted = false;
   for (const victim of state.pokemon.values()) {
-    if (victim.currentHp <= 0) {
+    // An Aventure trainer only gives way to attacks (plan 255).
+    if (victim.currentHp <= 0 || victim.isTrainer === true) {
       continue;
     }
     if (manhattanDistance(caster.position, victim.position) > radius) {

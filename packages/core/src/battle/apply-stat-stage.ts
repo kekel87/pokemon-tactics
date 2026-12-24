@@ -19,6 +19,10 @@ export function applyStatStage(
   stat: StatName,
   stages: number,
 ): { events: BattleEvent[]; actualChange: number } {
+  // Un dresseur de l'Aventure n'a pas de stats à changer (plan 255), d'où qu'en vienne l'ordre.
+  if (pokemon.isTrainer === true) {
+    return { events: [], actualChange: 0 };
+  }
   const currentStage = pokemon.statStages[stat];
   const newStage = clampStages(currentStage, stages);
   const actualChange = newStage - currentStage;

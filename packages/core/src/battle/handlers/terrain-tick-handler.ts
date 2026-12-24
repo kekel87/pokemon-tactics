@@ -114,7 +114,8 @@ export function createTerrainTickHandler(
 ): PhaseHandler {
   return (pokemonId: string, state: BattleState): PhaseResult => {
     const pokemon = state.pokemon.get(pokemonId);
-    if (!pokemon || pokemon.currentHp <= 0) {
+    // Un dresseur de l'Aventure ne subit ni statut ni dégât de terrain (plan 255).
+    if (!pokemon || pokemon.currentHp <= 0 || pokemon.isTrainer === true) {
       return EMPTY_RESULT;
     }
 

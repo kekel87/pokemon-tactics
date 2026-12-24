@@ -15,8 +15,10 @@ import {
 } from "@pokemon-tactic/core";
 import { FONT_FAMILY } from "@pokemon-tactic/view-core";
 import { ScreenDirection } from "../../input/input-router";
+import type { SleepingSnorlax } from "../story/storyline";
 import {
   DEPTH_WORLD_MAP_BIRDS,
+  DEPTH_WORLD_MAP_BUBBLES,
   DEPTH_WORLD_MAP_CLOUDS,
   DEPTH_WORLD_MAP_CRITTERS,
   DEPTH_WORLD_MAP_DAYLIGHT,
@@ -66,6 +68,9 @@ import {
   WORLD_MAP_LABEL_SMALL_BORDER_COLOR,
   WORLD_MAP_LABEL_SMALL_FILL_COLOR,
   WORLD_MAP_LABEL_TEXT_COLOR,
+  WORLD_MAP_LOCKED_ALPHA,
+  WORLD_MAP_LOCKED_FILTER,
+  WORLD_MAP_LOCKED_TOWN_DOT_COLOR,
   WORLD_MAP_MAGIKARP_JUMP_SECONDS,
   WORLD_MAP_MIST_DRIFT_PX,
   WORLD_MAP_REACH_COLOR,
@@ -79,6 +84,7 @@ import {
   WORLD_MAP_SITE_ICON_SCALE,
   WORLD_MAP_SITE_LABEL,
   WORLD_MAP_SMOKE_FPS,
+  WORLD_MAP_SNORLAX_SHIFT,
   WORLD_MAP_STEP_FILL_COLOR,
   WORLD_MAP_STEP_FOREST_COLOR,
   WORLD_MAP_STEP_FOREST_FILL_COLOR,
@@ -93,6 +99,7 @@ import {
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
+import { QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import { SiteLabelPlacement } from "./site-label-placement";
 import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
@@ -112,6 +119,14 @@ interface WorldMapFrame {
   readonly cursor: string | null;
   /** Voisins de Red à l'arrêt, joignables d'un clic. */
   readonly reachable: ReadonlySet<string>;
+  /** Lieux encore fermés par la trame : assombris. */
+  readonly locked: ReadonlySet<string>;
+  /** Lieu de la prochaine étape de la trame : un « ! » au-dessus. */
+  readonly quest: string | null;
+  /** Un dresseur a vu Red : un « ! » au-dessus de sa tête, avant le combat (plan 258). */
+  readonly alerted: boolean;
+  /** Les Ronflex qui dorment : chacun couché sur son étape, en travers du passage qu'il ferme. */
+  readonly sleepers: readonly SleepingSnorlax[];
 }
 
 /** Images de la bande `red` (9 images 16 × 32) : marche puis arrêt, par direction (la droite est la gauche retournée). */
@@ -367,6 +382,10 @@ export class WorldMapRenderer {
   private hitBoxes: readonly HitBox[] = [];
   private drawnBoxes: HitBox[] = [];
   private readonly tintCanvas = document.createElement("canvas");
+  /** Copies grisées des icônes et des ronds verrouillés, faites une fois : un filtre par image coûte cher. */
+  private readonly grayCache = new Map<CanvasImageSource | string, HTMLCanvasElement>();
+  /** Vrai le temps de dessiner un lieu verrouillé (`dimIfLocked`). */
+  private drawingLocked = false;
   private readonly inkCache = new Map<string, InkRows>();
   private origin: WorldMapOrigin = { offsetX: 0, offsetY: 0, scale: 1 };
   private view: WorldMapView = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -426,10 +445,11 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_LAND, draw: () => this.drawLayer("land") },
       { depth: DEPTH_WORLD_MAP_FOAM, draw: (frame) => this.drawFoam(frame.time) },
       { depth: DEPTH_WORLD_MAP_DECOR, draw: (frame) => this.drawDecor(frame.time) },
-      { depth: DEPTH_WORLD_MAP_SITES, draw: () => this.drawSites() },
+      { depth: DEPTH_WORLD_MAP_SITES, draw: (frame) => this.drawSites(frame) },
       { depth: DEPTH_WORLD_MAP_EDGES, draw: () => this.drawEdges() },
-      { depth: DEPTH_WORLD_MAP_NODES, draw: () => this.drawNodes() },
+      { depth: DEPTH_WORLD_MAP_NODES, draw: (frame) => this.drawNodes(frame) },
       { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawCritters(frame.time) },
+      { depth: DEPTH_WORLD_MAP_CRITTERS, draw: (frame) => this.drawSleepers(frame) },
       { depth: DEPTH_WORLD_MAP_TREES, draw: (frame) => this.drawTrees(frame.time) },
       { depth: DEPTH_WORLD_MAP_RED, draw: (frame) => this.drawRed(frame) },
       { depth: DEPTH_WORLD_MAP_MARKERS, draw: (frame) => this.drawMarkers(frame) },
@@ -440,6 +460,7 @@ export class WorldMapRenderer {
       { depth: DEPTH_WORLD_MAP_CLOUDS, draw: () => this.drawClouds() },
       { depth: DEPTH_WORLD_MAP_BIRDS, draw: () => this.drawBirds() },
       { depth: DEPTH_WORLD_MAP_LABELS, draw: (frame) => this.drawLabels(frame) },
+      { depth: DEPTH_WORLD_MAP_BUBBLES, draw: (frame) => this.drawBubbles(frame) },
     ];
     this.passes = passes.sort((first, second) => first.depth - second.depth);
   }
@@ -515,7 +536,11 @@ export class WorldMapRenderer {
   ): void {
     const frameWidth = rect.w / rect.frames;
     const context = this.context;
-    const source = tint ? this.tinted(rect, frame, frameWidth, tint) : null;
+    const source = this.drawingLocked
+      ? this.grayFrame(rect, frame, frameWidth)
+      : tint
+        ? this.tinted(rect, frame, frameWidth, tint)
+        : null;
     context.save();
     context.translate(Math.round(screenX), Math.round(screenY));
     if (flip) {
@@ -537,6 +562,46 @@ export class WorldMapRenderer {
       Math.round(rect.h * scale),
     );
     context.restore();
+  }
+
+  /** L'image `frame` de `rect`, grisée une fois pour toutes. */
+  private grayFrame(rect: WorldMapAtlasRect, frame: number, frameWidth: number): HTMLCanvasElement {
+    const key = `${rect.x},${rect.y},${frame}`;
+    return this.gray(key, frameWidth, rect.h, (context) =>
+      context.drawImage(
+        this.atlas.image,
+        rect.x + frame * frameWidth,
+        rect.y,
+        frameWidth,
+        rect.h,
+        0,
+        0,
+        frameWidth,
+        rect.h,
+      ),
+    );
+  }
+
+  private gray(
+    key: CanvasImageSource | string,
+    width: number,
+    height: number,
+    paint: (context: CanvasRenderingContext2D) => void,
+  ): HTMLCanvasElement {
+    const cached = this.grayCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.filter = WORLD_MAP_LOCKED_FILTER;
+      paint(context);
+    }
+    this.grayCache.set(key, canvas);
+    return canvas;
   }
 
   /**
@@ -611,6 +676,8 @@ export class WorldMapRenderer {
   private stepDot(node: StepNode): HTMLCanvasElement {
     const scale = this.spriteScale;
     if (this.stepDots?.scale !== scale) {
+      // Les ronds grisés de l'ancienne échelle ne servent plus.
+      this.grayCache.clear();
       this.stepDots = {
         scale,
         land: bakeStepDot(scale / 2, WORLD_MAP_STEP_LAND_COLOR),
@@ -854,7 +921,7 @@ export class WorldMapRenderer {
   }
 
   /** Icônes des villes et des lieux, toujours visibles, le nœud dans le bas de l'icône. */
-  private drawSites(): void {
+  private drawSites(frame: WorldMapFrame): void {
     const scale = this.iconScale;
     for (const { node, rect } of this.sites) {
       const half = (rect.w * scale) / this.origin.scale;
@@ -862,7 +929,9 @@ export class WorldMapRenderer {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
-      this.drawSprite(rect, 0, screenX, screenY, scale, false, rect.h * WORLD_MAP_SITE_FOOT_DROP);
+      this.dimIfLocked(frame, node.id, () =>
+        this.drawSprite(rect, 0, screenX, screenY, scale, false, rect.h * WORLD_MAP_SITE_FOOT_DROP),
+      );
       this.drawnBoxes.push({ id: node.id, box: this.siteBox(screenX, screenY, rect, scale) });
     }
   }
@@ -876,7 +945,7 @@ export class WorldMapRenderer {
   }
 
   /** Étapes (ronds blancs) et villes (ronds orange, par-dessus leur icône). */
-  private drawNodes(): void {
+  private drawNodes(frame: WorldMapFrame): void {
     const context = this.context;
     const unit = this.spriteScale / 2;
     for (const node of this.map.nodes) {
@@ -884,17 +953,72 @@ export class WorldMapRenderer {
         continue;
       }
       const [screenX, screenY] = this.screen(node.x, node.y);
-      if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
-        const dot = this.stepDot(node);
-        context.drawImage(
-          dot,
-          Math.round(screenX - dot.width / 2),
-          Math.round(screenY - dot.height / 2),
-        );
-      } else if (node.kind === WorldMapNodeKind.Town) {
-        this.dot(screenX, screenY, 4 * unit, WORLD_MAP_TOWN_DOT_COLOR, 1.6 * unit);
+      this.dimIfLocked(frame, node.id, () => {
+        if (node.kind === WorldMapNodeKind.Step && !this.siteRects.has(node.id)) {
+          const color = this.stepDot(node);
+          const dot = this.drawingLocked
+            ? this.gray(color, color.width, color.height, (context) =>
+                context.drawImage(color, 0, 0),
+              )
+            : color;
+          context.drawImage(
+            dot,
+            Math.round(screenX - dot.width / 2),
+            Math.round(screenY - dot.height / 2),
+          );
+        } else if (node.kind === WorldMapNodeKind.Town) {
+          const fill = this.drawingLocked
+            ? WORLD_MAP_LOCKED_TOWN_DOT_COLOR
+            : WORLD_MAP_TOWN_DOT_COLOR;
+          this.dot(screenX, screenY, 4 * unit, fill, 1.6 * unit);
+        }
+      });
+    }
+  }
+
+  /** Bulle « ! » qui flotte au-dessus d'un lieu (retour de recette du 2026-12-08). */
+  private drawQuestMark(id: string, time: number): void {
+    const node = this.graph.node(id);
+    if (!this.inView(node.x, node.y, 40)) {
+      return;
+    }
+    const [screenX, screenY] = this.screen(node.x, node.y);
+    const unit = this.exclamationUnit();
+    this.drawExclamation(screenX, screenY - 30 * unit + Math.sin(time * 3) * 2 * unit);
+  }
+
+  /** Jamais moins de 2 px par pixel du signe : lisible même dézoomé. */
+  private exclamationUnit(): number {
+    return Math.max(2, this.spriteScale);
+  }
+
+  /** La bulle « ! » en pixels (`quest-bubble.ts`), centrée sur `screenX`, son haut à `top`. */
+  private drawExclamation(screenX: number, top: number): void {
+    const context = this.context;
+    const unit = this.exclamationUnit();
+    const left = Math.round(screenX - (QUEST_BUBBLE_WIDTH / 2) * unit);
+    const y = Math.round(top);
+    for (const layer of QUEST_BUBBLE_LAYERS) {
+      context.fillStyle = layer.color;
+      for (const [column, row, width, height] of layer.cells) {
+        context.fillRect(left + column * unit, y + row * unit, width * unit, height * unit);
       }
     }
+  }
+
+  /** Dessine un lieu fermé par la trame gris et pâli (retour de recette du 2026-12-08). */
+  private dimIfLocked(frame: WorldMapFrame, id: string, draw: () => void): void {
+    if (!frame.locked.has(id)) {
+      draw();
+      return;
+    }
+    const context = this.context;
+    context.save();
+    context.globalAlpha = WORLD_MAP_LOCKED_ALPHA;
+    this.drawingLocked = true;
+    draw();
+    this.drawingLocked = false;
+    context.restore();
   }
 
   private dot(screenX: number, screenY: number, radius: number, fill: string, line: number): void {
@@ -946,6 +1070,29 @@ export class WorldMapRenderer {
         critter.flip,
       );
       context.globalAlpha = 1;
+    }
+  }
+
+  /**
+   * Ronflex endormi, qui respire lentement : sur son étape, décalé vers le passage qu'il ferme pour
+   * laisser voir Red quand il le rejoint.
+   */
+  private drawSleepers(frame: WorldMapFrame): void {
+    const rect = this.atlas.rect("sleeper-snorlax");
+    const scale = this.pmdScale();
+    const image = Math.floor(frame.time * 1.5) % rect.frames;
+    for (const sleeper of frame.sleepers) {
+      const node = this.graph.node(sleeper.node);
+      const toward = this.graph.node(sleeper.toward);
+      const distance = Math.hypot(toward.x - node.x, toward.y - node.y);
+      const shift = distance > 0 ? Math.min(WORLD_MAP_SNORLAX_SHIFT, distance / 2) / distance : 0;
+      const x = node.x + (toward.x - node.x) * shift;
+      const y = node.y + (toward.y - node.y) * shift;
+      if (!this.inView(x, y, 40)) {
+        continue;
+      }
+      const [screenX, screenY] = this.screen(x, y);
+      this.drawSprite(rect, image, screenX, screenY, scale, false);
     }
   }
 
@@ -1085,6 +1232,18 @@ export class WorldMapRenderer {
 
   // ---------------------------------------------------------------- repères
   /** Anneaux des voisins joignables, curseur clavier et drapeau de destination. */
+  /** Les bulles « ! » : celle de la prochaine étape et celle de Red repéré par un dresseur. */
+  private drawBubbles(frame: WorldMapFrame): void {
+    if (frame.quest !== null) {
+      this.drawQuestMark(frame.quest, frame.time);
+    }
+    if (frame.alerted) {
+      const [, top] = this.redBox(frame.traveller);
+      const [screenX] = this.screen(frame.traveller.x, frame.traveller.y);
+      this.drawExclamation(screenX, top - 19 * this.exclamationUnit());
+    }
+  }
+
   private drawMarkers(frame: WorldMapFrame): void {
     const context = this.context;
     const unit = this.spriteScale / 2;

@@ -10,9 +10,12 @@ export interface Screen<Id extends ScreenId = ScreenId> {
   dispose(): void;
 }
 
-/** Builds a fresh screen per navigation — a left screen is disposed, never reused. */
+/**
+ * Builds a fresh screen per navigation — a left screen is disposed, never reused. A builder may be
+ * async to fetch its code on first use.
+ */
 export type ScreenRegistry = {
-  readonly [Id in ScreenId]: () => Screen<Id>;
+  readonly [Id in ScreenId]: () => Screen<Id> | Promise<Screen<Id>>;
 };
 
 /** Navigation callback handed to screens (fire-and-forget over ScreenManager.navigate). */
@@ -31,7 +34,7 @@ export class ScreenManager {
   constructor(
     private readonly host: HTMLElement,
     private readonly registry: ScreenRegistry,
-    /** Called as a screen is about to be built — what follows every screen change (its music). */
+    /** Called as a screen is about to be mounted — what follows every screen change (its music). */
     private readonly onScreen: (id: ScreenId) => void = () => undefined,
   ) {}
 
@@ -76,11 +79,12 @@ export class ScreenManager {
       console.warn(message);
       return;
     }
+    // Built before the current screen goes: if its code can't be fetched, the player stays where he is.
+    const screen = await this.registry[id]();
     this.currentScreen?.dispose();
     this.currentScreen = null;
     this.currentId = null;
     this.onScreen(id);
-    const screen = this.registry[id]();
     await screen.mount(this.host, params);
     this.currentScreen = screen;
     this.currentId = id;

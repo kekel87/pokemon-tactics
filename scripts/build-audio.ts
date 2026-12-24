@@ -36,7 +36,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { extname, join, resolve } from "node:path";
+import { basename, extname, join, resolve } from "node:path";
 import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
@@ -87,6 +87,24 @@ const HIT_SOURCES = {
   strong: "hit_strong.wav",
   weak: "hit_weak.wav",
 } as const;
+
+/**
+ * Adventure sounds: bundle id → PokeRogue file (`bgm/` or `se/`), each kept in its own cache folder
+ * (`assets-src/audio/<folder>`). The jingles (`jingle:*`) play whole over the silenced music; the
+ * ball's sounds (`ball:*`) follow its throw, bounce, shakes, lock and release.
+ */
+const ADVENTURE_SOUND_SOURCES: Readonly<Record<string, { folder: string; path: string }>> = {
+  "jingle:heal": { folder: "jingles-heal", path: "bgm/heal.mp3" },
+  "jingle:item": { folder: "jingles-item", path: "se/item_fanfare.wav" },
+  "jingle:evolution": { folder: "jingles-evolution", path: "bgm/bw/evolution.mp3" },
+  "jingle:evolution-fanfare": { folder: "jingles-evolution", path: "bgm/bw/evolution_fanfare.mp3" },
+  "ball:throw": { folder: "ball-sounds", path: "se/pb_throw.wav" },
+  "ball:bounce": { folder: "ball-sounds", path: "se/pb_bounce_1.wav" },
+  "ball:shake": { folder: "ball-sounds", path: "se/pb_move.wav" },
+  "ball:lock": { folder: "ball-sounds", path: "se/pb_lock.wav" },
+  "ball:release": { folder: "ball-sounds", path: "se/pb_rel.wav" },
+  "ball:catch": { folder: "ball-sounds", path: "se/pb_catch.wav" },
+};
 
 /**
  * Sounds of the effects our own animations play (a heal's bubbles, a status biting, Vampigraine's
@@ -411,6 +429,15 @@ async function main(): Promise<void> {
       throw new Error(`Hit sound not found in PokeRogue: ${file}`);
     }
     sources.set(`hit:${key}`, raw);
+  });
+  await inBatches(Object.entries(ADVENTURE_SOUND_SOURCES), async ([soundId, { folder, path }]) => {
+    const directory = join(CACHE_DIR, folder);
+    mkdirSync(directory, { recursive: true });
+    const raw = join(directory, basename(path));
+    if (!(await download(`${POKEROGUE_URL}/audio/${path}`, raw))) {
+      throw new Error(`Adventure sound not found in PokeRogue: ${path}`);
+    }
+    sources.set(soundId, raw);
   });
   const dexNumbers = new Map(
     (

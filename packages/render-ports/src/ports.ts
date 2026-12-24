@@ -1,6 +1,7 @@
 import type {
   Action,
   ActionError,
+  AdventureItemEffect,
   BattleEvent,
   Direction,
   MegaBlockReason,
@@ -11,7 +12,7 @@ import type {
   StatusType,
 } from "@pokemon-tactic/core";
 import { AuraKind } from "@pokemon-tactic/core";
-import type { AttackOptions, AttackPlayback } from "./combat-scene.js";
+import type { AttackOptions, AttackPlayback, BallThrowPlayback } from "./combat-scene.js";
 import type { MoveEffectForm, MoveEffectPlayback, MoveEffectSpec } from "./move-effect.js";
 import type {
   BattleOutcomeSummary,
@@ -57,8 +58,20 @@ export const PresentationCueKind = {
   Faint: "faint",
   Effect: "effect",
   TurnStart: "turn-start",
+  Ball: "ball",
 } as const;
 export type PresentationCueKind = (typeof PresentationCueKind)[keyof typeof PresentationCueKind];
+
+/** A moment of a thrown ball (Aventure, plan 259), each with its sound. */
+export const BallCue = {
+  Throw: "throw",
+  Bounce: "bounce",
+  Shake: "shake",
+  Lock: "lock",
+  Release: "release",
+  Catch: "catch",
+} as const;
+export type BallCue = (typeof BallCue)[keyof typeof BallCue];
 
 /** A timed sprite effect: the darkening damage blink, or a white flash (Instantanée: who struck). */
 export const SpriteEffect = {
@@ -114,7 +127,9 @@ export type PresentationCue =
    * A Pokémon's turn begins (plan 238), the camera on it — not the battle's first turn, which is its
    * opening. `local`: a seat played at this screen controls it.
    */
-  | { kind: typeof PresentationCueKind.TurnStart; pokemonId: string; local: boolean };
+  | { kind: typeof PresentationCueKind.TurnStart; pokemonId: string; local: boolean }
+  /** A thrown ball reaches a moment of its flight or its shakes (plan 259). */
+  | { kind: typeof PresentationCueKind.Ball; moment: BallCue };
 
 /** Which highlight layer the board should paint (mapped to the renderer's HighlightKind by the adapter). */
 export type BoardHighlight = "move" | "attack" | "retreat" | "enemy";
@@ -280,6 +295,10 @@ export interface BoardView {
   /** Roll a Pokémon's sprite while it is confused (volatile), upright when cleared. */
   setConfusionWobble(pokemonId: string, active: boolean): void;
   setKnockedOut(pokemonId: string, knockedOut: boolean): void;
+  /** Un Pokémon capturé (Aventure, plan 255) quitte la grille : ni sprite, ni ombre, ni barre de PV. */
+  setRemoved(pokemonId: string, removed: boolean): void;
+  /** Le dresseur lance une ball (Aventure, plans 258 et 259) de là où il se tient vers une case. */
+  throwBall(throwerId: string, target: Position, url: string): BallThrowPlayback;
   setSemiInvulnerable(pokemonId: string, state: SemiInvulnerableDisplay): void;
   /** Clonage (substitute): show the dummy doll while the volatile is up, real sprite when broken. */
   setSubstitute(pokemonId: string, active: boolean): void;
@@ -322,6 +341,44 @@ export interface ActionMenuView {
   onAttack: () => void;
   onWait: () => void;
   onUndoMove: () => void;
+  /**
+   * Le dresseur de l'Aventure (plan 255) : « Objet » et « Poké Ball » prennent la place
+   * d'« Attaque ». Absent pour un Pokémon.
+   */
+  trainer?: TrainerActionMenuView;
+}
+
+export interface TrainerActionMenuView {
+  canUseItem: boolean;
+  canThrowBall: boolean;
+  onItem: () => void;
+  onBall: () => void;
+}
+
+/** Les deux familles d'objets du sac : soins (sur un allié) et balls (sur un sauvage). */
+export type TrainerItemFamily = "item" | "ball";
+
+/** Une ligne du sac : l'objet, sa quantité, et s'il peut servir maintenant (pas d'objet endormi). */
+
+export interface ItemSubmenuEntryView {
+  itemId: string;
+  count: number;
+  /** Ce que fait l'objet, affiché sous son nom (« Rend 20 PV », « Capture ×1,5 »). */
+  effect: AdventureItemEffect;
+  usable: boolean;
+}
+
+export interface ItemSubmenuView {
+  family: TrainerItemFamily;
+  items: readonly ItemSubmenuEntryView[];
+  onSelect: (itemId: string) => void;
+  onCancel: () => void;
+}
+
+/** L'objet choisi, affiché pendant le ciblage et la confirmation (comme `SelectedMoveView`). */
+export interface SelectedItemView {
+  itemId: string;
+  onCancel: () => void;
 }
 
 /** What the active Pokémon turns into, shown before it is confirmed: a Mega Evolution can't be undone. */
@@ -478,7 +535,12 @@ export type BattleInstruction =
   | "confirmFatalDash"
   | "selectRetreat"
   | "selectMoveDestination"
-  | "selectDirection";
+  | "selectDirection"
+  /** Aventure (plan 255) : l'allié à soigner, le sauvage visé par la ball. */
+  | "selectItemTarget"
+  | "selectBallTarget"
+  /** Une ball visée sur un allié (plan 259) : la réplique du Prof. Chen, rien n'est dépensé. */
+  | "ballNotNow";
 
 /** Screen-anchored chrome port (impl: minimal DOM 4a; final panels 4b). */
 export interface BattleChrome {
@@ -486,6 +548,10 @@ export interface BattleChrome {
   showMegaPreview(view: MegaPreviewView): void;
   showAttackSubmenu(view: AttackSubmenuView): void;
   showSelectedMove(move: SelectedMoveView, instruction: BattleInstruction): void;
+  /** Le sac du dresseur, filtré par famille (plan 255). */
+  showItemSubmenu(view: ItemSubmenuView): void;
+  /** L'objet choisi et Annuler, pendant le ciblage et la confirmation (plan 255). */
+  showSelectedItem(item: SelectedItemView, instruction: BattleInstruction): void;
   updateInstruction(instruction: BattleInstruction): void;
   /**
    * Instruction line + Cancel button for a phase with no move to show (plan 183): picking a movement

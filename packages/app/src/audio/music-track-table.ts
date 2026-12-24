@@ -79,6 +79,17 @@ export const BATTLE_MUSIC_TRACKS = [
 
 export type BattleMusicTrack = (typeof BATTLE_MUSIC_TRACKS)[number];
 
+/**
+ * The Adventure's own themes (plan 258): a wild Pokémon's battle and the two victories. Never offered
+ * in the battle music choice nor drawn by the medley. The victories have no loop point in PokeRogue:
+ * they loop whole.
+ */
+export const ADVENTURE_MUSIC_TRACKS = [
+  pokerogue("bw-wild", "battle_wild", 12703, 63229),
+  pokerogue("bw-victory-trainer", "bw/victory_trainer", 0, 46702),
+  pokerogue("bw-victory-gym", "bw/victory_gym", 0, 82000),
+] as const;
+
 /** How long before its end an album track starts over: its own fade-out lasts about that long. */
 const ALBUM_FADE_OUT_MS = 6000;
 

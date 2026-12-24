@@ -48,6 +48,11 @@ export class WorldMapTraveller {
   segment: WorldMapStep | null = null;
   progress = 0;
   private queue: WorldMapStep[] = [];
+  /**
+   * Consulté à chaque nœud atteint (Aventure, plan 255) : vrai arrête Red ici (dresseur, rencontre,
+   * passage fermé par la trame). `next` est le nœud suivant du trajet, `null` à l'arrivée.
+   */
+  arrivalGuard: ((node: string, next: string | null) => boolean) | null = null;
 
   constructor(
     private readonly graph: WorldMapGraph,
@@ -101,6 +106,9 @@ export class WorldMapTraveller {
       this.node = segment.to;
       this.x = arrived.x;
       this.y = arrived.y;
+      if (this.arrivalGuard?.(segment.to, this.queue[0]?.to ?? null) === true) {
+        this.queue = [];
+      }
       this.startNextSegment();
       return true;
     }

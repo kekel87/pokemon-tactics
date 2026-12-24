@@ -1,5 +1,6 @@
 import {
   type AuraKind,
+  BallOutcome,
   type BattleEvent,
   BattleEventType,
   type FieldTerrain,
@@ -35,6 +36,14 @@ import {
 } from "./constants.js";
 
 /** Moves whose charge turn shows a flavour label instead of the bare move name. */
+/** Le mot au-dessus du Pokémon visé par une ball, par issue (plan 259) ; une case vide n'en a pas. */
+const BALL_FLOATING_KEY: Record<BallOutcome, string> = {
+  [BallOutcome.Captured]: "battle.captured",
+  [BallOutcome.BrokeFree]: "battle.ballEscaped",
+  [BallOutcome.Missed]: "battle.ballEscaped",
+  [BallOutcome.Blocked]: "battle.ballBlocked",
+};
+
 const CHARGING_FLOAT_LABEL_KEYS: Record<string, string> = {
   "solar-beam": "move.charging.solar-beam",
   bide: "move.charging.bide",
@@ -180,6 +189,52 @@ export function floatingTextsFor(
       return [
         { pokemonId: event.pokemonId, text: `+${event.amount}`, color: BATTLE_TEXT_COLOR_HEAL },
       ];
+
+    case BattleEventType.AdventureItemUsed: {
+      // Sur une case vide, l'objet se perd sans personne au-dessus de qui l'écrire.
+      if (event.targetId === undefined) {
+        return [];
+      }
+      if (event.hpRestored > 0) {
+        return [
+          {
+            pokemonId: event.targetId,
+            text: `+${event.hpRestored}`,
+            color: BATTLE_TEXT_COLOR_HEAL,
+          },
+        ];
+      }
+      return event.curedStatus === undefined
+        ? [
+            {
+              pokemonId: event.targetId,
+              text: context.translate("battle.immune"),
+              color: BATTLE_TEXT_COLOR_MISS,
+            },
+          ]
+        : [
+            {
+              pokemonId: event.targetId,
+              text: context.translate("battle.cured"),
+              color: BATTLE_TEXT_COLOR_HEAL,
+            },
+          ];
+    }
+
+    case BattleEventType.BallThrown: {
+      // Une ball perdue sur une case vide n'a personne au-dessus de qui l'écrire : le journal le dit.
+      if (event.targetId === undefined) {
+        return [];
+      }
+      const captured = event.outcome === BallOutcome.Captured;
+      return [
+        {
+          pokemonId: event.targetId,
+          text: context.translate(BALL_FLOATING_KEY[event.outcome]),
+          color: captured ? BATTLE_TEXT_COLOR_ITEM : BATTLE_TEXT_COLOR_MISS,
+        },
+      ];
+    }
 
     case BattleEventType.FallDamageDealt:
       return [

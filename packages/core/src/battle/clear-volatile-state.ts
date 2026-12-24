@@ -11,6 +11,9 @@ type OptionalField = {
 const OUTLIVES_KO: Record<OptionalField, boolean> = {
   // Who it is, what it holds, and what counts for the whole battle.
   spawnPosition: true,
+  isTrainer: true,
+  displayName: true,
+  catchRate: true,
   statSpread: true,
   abilityId: true,
   heldItemId: true,
