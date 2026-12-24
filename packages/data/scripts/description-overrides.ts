@@ -33,6 +33,11 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     fr: "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
     es: "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño.",
   },
+  "unseen-fist": {
+    en: "The Pokémon's contact moves hit even targets that are protecting themselves, for a quarter of the damage.",
+    fr: "Les capacités à contact du Pokémon ignorent les effets de protection des adversaires et leur infligent alors 1/4 des dégâts.",
+    es: "Los movimientos de contacto del Pokémon alcanzan incluso a los objetivos que se protegen, pero con 1/4 del daño.",
+  },
   "mega-sol": {
     en: "The Pokémon can use its moves as if the weather were harsh sunlight.",
     fr: "Le Pokémon peut utiliser ses capacités comme si le soleil brillait, même si ce n'est pas le cas.",
