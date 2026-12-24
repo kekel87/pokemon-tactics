@@ -272,6 +272,9 @@ function encodeWith(
       bitrate,
       "-codec:a",
       "libmp3lame",
+      // No ffmpeg version in the file: the hash of a bundle must not change with it.
+      "-fflags",
+      "+bitexact",
       encodedFile,
     ],
     { stdio: "inherit" },
