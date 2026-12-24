@@ -474,7 +474,7 @@ Choix par défaut :
 Les valeurs de l'IA sont dans `packages/core/src/ai/form-value.ts` : ce qu'une forme ajoute à un échange de coups avec les adversaires proches, plafonné à un demi-K.O. Elle ne lit un talent adverse qu'une fois révélé ; une forme, elle, se voit. Choix par défaut et limites :
 
 - **Exagide** : attaquer ne lui coûte que si un adversaire le mettrait K.O. en Forme Assaut et pas en Forme Parade.
-- **Protections** (Bekaglaçon, Mimiqui) : les casser vaut d'autant plus que le coup gâché est petit.
+- **Protections** (Bekaglaçon, Mimiqui) : les casser vaut un peu, moins si le coup aurait fait très mal, et toujours moins que le même coup sur une cible à nu.
 - **Superdofin** : l'IA joue Eau Revoir pour la forme, mais ne rentre pas à pied exprès.
 - **Synergie** : rien à valoriser, l'IA cherche déjà le K.O. ; ce talent ne se copie pas.
 - **Facile** n'estime pas les dégâts : elle ignore tout cela.
