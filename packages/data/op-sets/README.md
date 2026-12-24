@@ -2,7 +2,7 @@
 
 Les sets que le bouton « Aléatoire » donne aux Pokémon, et que l'éditeur d'équipe propose. Le tirage ne prend
 que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les 1re et 2e générations sont
-couvertes, les suivantes seulement pour quelques espèces. Une espèce sans set n'est pas une erreur, elle ne sort
+couvertes (sauf les formes régionales de la 1re), les suivantes seulement pour quelques espèces. Une espèce sans set n'est pas une erreur, elle ne sort
 simplement pas au hasard.
 
 ## Fichier
