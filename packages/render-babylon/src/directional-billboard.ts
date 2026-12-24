@@ -122,6 +122,19 @@ export interface DirectionalBillboardOptions {
 }
 
 /**
+ * How much nearer (window-space depth) the ground gets per world unit a sprite draws below its
+ * foot. The ray through a point `d` under the ground plane crosses that plane `d / sin(elevation)`
+ * closer to the camera, while the point itself sits `d * sin(elevation)` deeper than the foot.
+ * Orthographic camera: the depth row of `viewProjection` is the view direction × depth per unit.
+ */
+function groundDepthSlopeBelowFoot(viewProjection: Matrix): number {
+  const matrix = viewProjection.m;
+  const depthPerUnit = 0.5 * Math.hypot(matrix[2] ?? 0, matrix[6] ?? 0, matrix[10] ?? 0);
+  const sinElevation = (0.5 * Math.abs(matrix[6] ?? 0)) / depthPerUnit;
+  return depthPerUnit * (1 / sinElevation - sinElevation);
+}
+
+/**
  * A flat plane that always faces the camera on Y, displaying one frame of a
  * PMDCollab directional atlas. The animation state machine, frame indexing and all
  * timer phase math live in the engine-agnostic `PmdAnimationController`
@@ -730,15 +743,20 @@ export class DirectionalBillboard {
   /**
    * Projects the sprite's foot (its root = tile-top centre) to window-space depth
    * and feeds it to both depth plugins, so the whole billboard depth-sorts as a flat
-   * token standing on its tile. An attack lunge biases it nearer (not past one height
+   * token standing on its tile; what hangs below the foot follows the ground plane
+   * (`SpriteDepthPlugin`). An attack lunge biases it nearer (not past one height
    * step, so taller tiles still occlude).
    */
   private updateFootDepth(viewProjection: Matrix): void {
     const ndc = Vector3.TransformCoordinates(this.root.position, viewProjection);
     const bias = BABYLON_SPRITE_DEPTH_BIAS + (this.attacking ? BABYLON_ATTACK_DEPTH_BIAS : 0);
     const footDepth = Math.min(1, Math.max(0, 0.5 * ndc.z + 0.5 - bias));
-    this.depthPlugin.footDepth = footDepth;
-    this.silhouetteDepthPlugin.footDepth = footDepth;
+    const groundDepthSlope = groundDepthSlopeBelowFoot(viewProjection);
+    for (const plugin of [this.depthPlugin, this.silhouetteDepthPlugin]) {
+      plugin.footDepth = footDepth;
+      plugin.footWorldY = this.root.position.y;
+      plugin.groundDepthSlope = groundDepthSlope;
+    }
     // Foam stamps the same foot depth (minus a hair, in-shader) so it sorts just in front of
     // the submerged sprite while a real block in front still occludes it.
     this.foamMaterial.setFootDepth(footDepth);
