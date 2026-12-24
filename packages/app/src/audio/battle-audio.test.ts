@@ -25,7 +25,7 @@ import {
   TURN_CRY_VOLUME,
 } from "./battle-audio";
 import { duckMusic } from "./music-player";
-import { preloadSoundBundle } from "./sound-bank";
+import { isSoundLoaded, preloadSoundBundle } from "./sound-bank";
 
 const bank = vi.hoisted(() => ({
   moves: {} as Record<string, readonly (readonly [number, string, number, number])[]>,
@@ -50,6 +50,7 @@ vi.mock("./music-player", () => ({ duckMusic: vi.fn() }));
 
 vi.mock("./sound-bank", () => ({
   preloadSoundBundle: vi.fn(),
+  isSoundLoaded: vi.fn(() => true),
   moveSoundEvents: async (moveId: string) => bank.moves[moveId] ?? [],
   effectSoundEvents: async (effect: string) => bank.effects[effect] ?? [],
   soundDurationMs: async (soundId: string) => bank.durations[soundId] ?? 0,
@@ -142,6 +143,7 @@ describe("createBattleAudio", () => {
 
   const mount = (turnCries = true): void => {
     audio = createBattleAudio({
+      species: Object.values(SPECIES),
       speciesOf: (pokemonId) => SPECIES[pokemonId],
       isSoundMove: () => isSoundMove,
       turnCries,
@@ -184,6 +186,7 @@ describe("createBattleAudio", () => {
     vi.useFakeTimers();
     vi.clearAllMocks();
     vi.mocked(isAudioSilent).mockReturnValue(false);
+    vi.mocked(isSoundLoaded).mockReturnValue(true);
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     setTurnCries(TurnCries.Mine);
     setCombatSpeed(CombatSpeed.Normal);
@@ -197,11 +200,43 @@ describe("createBattleAudio", () => {
     vi.useRealTimers();
   });
 
-  it("preloads the bundle and prepares the three hit sounds as it mounts", () => {
-    expect(preloadSoundBundle).toHaveBeenCalledTimes(1);
+  it("preloads the fighters' cries and prepares the three hit sounds as it mounts", () => {
+    expect(vi.mocked(preloadSoundBundle).mock.calls).toEqual([[["cry:raichu", "cry:bulbasaur"]]]);
     expect(prepareSound).toHaveBeenCalledWith("hit:normal");
     expect(prepareSound).toHaveBeenCalledWith("hit:strong");
     expect(prepareSound).toHaveBeenCalledWith("hit:weak");
+  });
+
+  describe("while the sounds are still downloading", () => {
+    beforeEach(() => {
+      vi.mocked(isSoundLoaded).mockReturnValue(false);
+      bank.moves = { [MOVE_ID]: [[0, "move:thunder", 1, 1]] };
+      bank.durations = { "move:thunder": 900, "cry:raichu": 900, "cry:bulbasaur": 900 };
+      vi.mocked(preloadSoundBundle).mockClear();
+    });
+
+    it.each([
+      ["an attack", ATTACK_START],
+      ["a K.O.", FAINT],
+      ["an AI's turn", turnStart(false)],
+      ["a blow", hit(1)],
+    ])("skips the sound of %s and never holds the combat", async (_name, cue) => {
+      setTurnCries(TurnCries.All);
+      audio.onCue(cue);
+      const watch = watchSettled();
+      await flush();
+
+      expect(watch.done).toBe(true);
+      await advance(TURN_CRY_DELAY_MS);
+      expect(voices.play).not.toHaveBeenCalled();
+      expect(duckMusic).not.toHaveBeenCalled();
+    });
+
+    it("asks for the cry of a Pokémon that was not there as the battle started", () => {
+      audio.onCue(FAINT);
+
+      expect(vi.mocked(preloadSoundBundle).mock.calls).toEqual([[["cry:bulbasaur"]]]);
+    });
   });
 
   it("plays the hit sound of a blow", async () => {

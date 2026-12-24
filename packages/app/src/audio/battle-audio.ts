@@ -8,6 +8,7 @@ import { cryId } from "./cry-id";
 import { duckMusic } from "./music-player";
 import {
   effectSoundEvents,
+  isSoundLoaded,
   moveSoundEvents,
   preloadSoundBundle,
   soundDurationMs,
@@ -21,6 +22,7 @@ import {
  *
  * The combat waits on it (`settled`): an attack's end waits for its sounds, a K.O. fall for its
  * cry, both within a ceiling — the playtest found the battle running over its own sounds.
+ * A sound still on its way over the network is skipped, never waited for.
  * Instant keeps only the hit sounds: the effectiveness is the information worth hearing there.
  */
 
@@ -57,6 +59,8 @@ const MAX_HIT_VOICES = 3;
 export const CROWDED_HIT_VOLUME = 0.7;
 const HIT_VOICE_WINDOW_MS = 120;
 export const HIT_RATE_JITTER = 0.03;
+
+const HIT_SOUND_IDS = ["hit:normal", "hit:strong", "hit:weak"] as const;
 
 export interface HitSound {
   soundId: string;
@@ -98,6 +102,8 @@ const EFFECT_SOUND_KEYS: Partial<Record<MoveEffectForm, string>> = {
 };
 
 export interface BattleAudioDeps {
+  /** The Pokémon and forms on the field as the battle starts: their cries load with it. */
+  species: readonly string[];
   /** The species whose cry a Pokémon pushes. */
   speciesOf(pokemonId: string): string | undefined;
   /** A sound-based move (`flags.sound`): one without a sound of its own borrows the user's cry. */
@@ -115,13 +121,25 @@ export interface BattleAudio {
 }
 
 export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
-  preloadSoundBundle();
-  for (const soundId of ["hit:normal", "hit:strong", "hit:weak"]) {
+  preloadSoundBundle(deps.species.map(cryId));
+  for (const soundId of HIT_SOUND_IDS) {
     prepareSound(soundId);
   }
   // Every sound goes through the voices: they pause, resume and slow down with the combat clock.
   const voices = createCombatVoices();
-  const playSound = voices.play;
+  /** False while a sound is on its way over the network — asked for here if nothing did before. */
+  const isAvailable = (soundId: string): boolean => {
+    if (isSoundLoaded(soundId)) {
+      return true;
+    }
+    preloadSoundBundle([soundId]);
+    return false;
+  };
+  const playSound: typeof voices.play = (soundId, options) => {
+    if (isAvailable(soundId)) {
+      voices.play(soundId, options);
+    }
+  };
   /** Combat-clock time until which the combat should let the sounds in flight play. */
   let busyUntil = 0;
   /** The hold being worked out (it needs the bundle's durations). */
@@ -151,7 +169,7 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
     musicLevel: number,
     waitMaxMs?: number,
   ): void => {
-    if (disposed) {
+    if (disposed || !isAvailable(soundId)) {
       return;
     }
     const startedAt = combatClock.now();
@@ -170,12 +188,16 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
   };
 
   const playMoveSounds = (attackerId: string, moveId: string): void => {
+    // The hits share the moves' file: without them, neither the moves' timings nor their sounds.
+    if (!HIT_SOUND_IDS.every(isAvailable)) {
+      return;
+    }
     const startedAt = combatClock.now();
     pendingHold = (async () => {
       const events = await moveSoundEvents(moveId);
       if (events.length === 0) {
         const cry = cryOf(attackerId);
-        if (cry !== null && deps.isSoundMove(moveId)) {
+        if (cry !== null && deps.isSoundMove(moveId) && isAvailable(cry)) {
           playCry(cry, BORROWED_CRY_VOLUME, CRY_MUSIC_LEVEL);
           holdUntil(startedAt + Math.min(await soundDurationMs(cry), ATTACK_SOUND_MAX_MS));
         }
@@ -234,7 +256,7 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
       return;
     }
     const cry = cryOf(pokemonId);
-    if (cry === null) {
+    if (cry === null || !isAvailable(cry)) {
       return;
     }
     // The cry comes once the camera has reached the newcomer.

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -11,11 +12,9 @@ import { cryId } from "../audio/cry-id";
 import { getPlayablePokemon } from "./team-builder-data";
 
 const SPRITES_DIRECTORY = join(import.meta.dirname, "../../public/assets/sprites");
+const AUDIO_DIRECTORY = join(import.meta.dirname, "../../public/assets/audio");
 const PLAYABLE_IDS = getPlayablePokemon().map((pokemon) => pokemon.id);
 const FORM_IDS = PLAYABLE_IDS.filter((id) => getSpeciesId(id) !== id);
-
-/** Last National Dex number whose cry the sound bundle carries. */
-const LAST_SPECIES_WITH_CRY = 251;
 
 /** What a battle plays. `Faint` is left out: three species in four lack it, the KO then darkens Hurt. */
 const KEY_ANIMATIONS = ["Idle", "Walk", "Attack", "Charge", "Shoot", "Hop", "Hurt", "Sleep"];
@@ -65,14 +64,22 @@ describe("sprites of the roster", () => {
     expect(cryId(id)).toBe(sound);
   });
 
-  it("finds a recorded cry for each form of a species that has one", () => {
-    const forms = getPlayablePokemon().filter(
-      ({ id, dexNumber }) => FORM_IDS.includes(id) && dexNumber <= LAST_SPECIES_WITH_CRY,
+  it("has a recorded cry for every Pokémon and form of the picker", () => {
+    expect(PLAYABLE_IDS.filter((id) => !Object.hasOwn(soundManifest.sounds, cryId(id)))).toEqual(
+      [],
+    );
+  });
+});
+
+describe("sound files", () => {
+  it("each hold the bytes their hash in the manifest names", () => {
+    const hashes = Object.fromEntries(
+      Object.keys(soundManifest.files).map((file) => {
+        const bytes = readFileSync(join(AUDIO_DIRECTORY, `sounds-${file}.bin`));
+        return [file, createHash("sha256").update(bytes).digest("hex").slice(0, 8)];
+      }),
     );
 
-    expect(forms.length).toBeGreaterThan(0);
-    expect(
-      forms.filter(({ id }) => !Object.hasOwn(soundManifest.sounds, cryId(id))).map(({ id }) => id),
-    ).toEqual([]);
+    expect(hashes).toEqual(soundManifest.files);
   });
 });
