@@ -1,6 +1,6 @@
 # Plan 318 : les Méga-Évolutions en combat
 
-> **Statut : in-progress** · Branche `mega-evolutions`, partie de `reponses-contenu` · Suite du plan 314
+> **Statut : in-progress** (codé, recette à faire) · Branche `combat-suite` · Suite du plan 314
 > (formes prises en combat) · Décisions : `decision-1224` (seule mécanique extra du jeu), `decision-1281`
 > (reportées à un lot dédié), `decision-1236` (pas de sprite de Pokémon fabriqué).
 >
@@ -9,13 +9,14 @@
 
 ## Ce que tu verras à l'écran
 
-- Dans le constructeur d'équipe, Mysdibule, Dracaufeu et Kangourex peuvent tenir leur Méga-Gemme.
+- Dans le constructeur d'équipe, chaque espèce concernée trouve sa Méga-Gemme en tête du choix d'objet ; celles des
+  autres espèces n'y figurent pas.
 - En combat, à son tour, le menu du porteur propose « Méga-Évolution ». Une lumière l'enveloppe, puis il
   réapparaît transformé, avec une phrase au journal. Il lui reste tout son tour : se déplacer et attaquer.
 - La fiche montre ses nouveaux types, talent et statistiques ; l'ordre des tours suit sa nouvelle Vitesse.
 - Une seule Méga-Évolution par équipe et par combat ; elle dure jusqu'au K.O.
-- Méga-Mysdibule, Méga-Dracaufeu X et Méga-Kangourex ont leur vrai sprite. Méga-Dracaufeu Y, qui n'en a pas,
-  garde celui de Dracaufeu, agrandi et entouré d'une aura.
+- 36 Méga ont leur vrai sprite. Les 56 autres gardent celui de leur espèce, agrandi et entouré d'une aura, avec leur
+  propre portrait.
 
 ## Règles
 
@@ -61,7 +62,7 @@ Noms français à relire dans `packages/data/reference/items.json` et `abilities
 
 ## Étapes
 
-Étapes 1 à 5 codées pour les quatre Méga du pilote ; reste l'arrêt du pilote (étape 6).
+Étapes 1 à 5 et 7 codées ; reste la recette, pilote compris.
 
 1. **Données** : chaque forme `mega` de `reference/pokemon.json` donne une définition jouable seulement comme
    forme de combat, jamais comme entrée du sélecteur ; table gemme → Méga dérivée des données, pas recopiée. Les
@@ -80,9 +81,14 @@ Noms français à relire dans `packages/data/reference/items.json` et `abilities
 5. **Animation** : lumière, sprite qui bascule dans l'éclat, onde qui se dissipe, son pris dans les sources déjà
    créditées. Elle suit la vitesse de combat réglée, et l'IA comme l'adversaire en ligne la montrent aussi.
 6. **Arrêt du pilote** : recette en chat et scénarios, avant toute la liste.
-7. **Toute la liste** (après le pilote) : 97 Méga dans la référence, dont Rayquaza, qui méga-évolue en connaissant
-   Draco-Ascension, sans gemme. Restent à coder 10 talents (dont Peau Céleste et Souffle Delta), et à compléter les
-   gemmes de Légendes Z-A et de Champions absentes de la référence (DRAFT-3).
+7. **Toute la liste** : 92 Méga jouables, 90 gemmes (`megaEvolutions` de `reference/items.json`, lu dans Showdown et
+   confirmé par Champions ou Légendes Z-A), plus Rayquaza par Draco-Ascension. Neuf talents nouveaux
+   (`docs/abilities-system.md`).
+   - En attente de leur espèce : Méga-Némélios (et son talent Crinière de Feu), Méga-Hexadron.
+   - Écartées : Crucibelle (création de fans de Showdown), Méga-Magearna Couleur du Passé et Méga-Nigirigon Affalé et
+     Raide (apparences que le jeu n'a pas).
+   - Sprites PMDCollab ébauchés, laissés de côté jusqu'à leur fin : Flagadoss, Jungko, Sharpedo, Éoko, Baggaïd,
+     Brutalibré (`portraitOnly` dans `sprite-config.json`).
 
 ## Vérification
 
@@ -97,3 +103,10 @@ Noms français à relire dans `packages/data/reference/items.json` et `abilities
    avec la capacité, juste avant de frapper.
 2. Une par équipe et par combat, même à douze joueurs.
 3. L'aura marque un sprite provisoire. Une Méga qui a son vrai sprite n'en porte pas, sauf pendant la transformation.
+4. Rayquaza garde son objet libre, règle des jeux. Son build déjà au tirage « Aléatoire » connaît Draco-Ascension :
+   il peut donc méga-évoluer sans qu'aucune gemme n'y soit tirée.
+5. Zygarde doit prendre sa Forme Parfaite (sous la moitié des PV) avant de méga-évoluer : rare en combat.
+6. Transperceuse traverse les protections à 1/4 des dégâts. Poing Invisible reste à pleine puissance (jeux
+   principaux) ; Champions le met aussi à 1/4.
+7. Le choix d'objet cache les gemmes des autres espèces.
+8. Textes espagnols des talents de Champions, et texte de Saveur Spéciale : écrits par nous, sans source officielle.

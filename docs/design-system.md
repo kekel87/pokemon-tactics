@@ -271,7 +271,7 @@ La clé i18n `battle.fall` (FR "Chute", EN "Fall") est utilisée par le handler 
 
 ## Icônes météo (Weather HUD)
 
-Les 4 icônes météo (Soleil, Pluie, Neige, Tempête de Sable) sont des **SVG vectoriels** (`packages/app/public/assets/ui/weather/weather-{sun,rain,snow,sandstorm}.svg`) — glyphe blanc à contour noir sur un losange coloré, dérivées des pictogrammes officiels. Remplacent les anciennes PNG pixel-art (2026-07-21) — la Tempête de Sable en particulier (symbole tourbillon jugé peu lisible en pixel-art ; entrée de backlog résolue, graphe, entités `backlog-résolu`).
+Les 5 icônes météo (Soleil, Pluie, Neige, Tempête de Sable, Vent mystérieux) sont des **SVG vectoriels** (`packages/app/public/assets/ui/weather/weather-{sun,rain,snow,sandstorm,strong-winds}.svg`) — glyphe blanc à contour noir sur un losange coloré, dérivées des pictogrammes officiels. Remplacent les anciennes PNG pixel-art (2026-07-21) — la Tempête de Sable en particulier (symbole tourbillon jugé peu lisible en pixel-art ; entrée de backlog résolue, graphe, entités `backlog-résolu`).
 
 | Météo | Couleur du losange | Hex |
 |-------|---------------------|-----|
@@ -279,6 +279,7 @@ Les 4 icônes météo (Soleil, Pluie, Neige, Tempête de Sable) sont des **SVG v
 | Pluie | Bleu | `#5582A5` |
 | Neige | Cyan clair | `#88F2FD` |
 | Tempête de Sable | Orange | `#FBA819` |
+| Vent mystérieux | Vert | `#4FB286` |
 
 `getWeatherIconUrl` (`packages/app/src/team/asset-paths.ts`) résout vers `.svg`. Taille `.wh-icon` (`packages/ui-dom/src/styles/weather-hud.css`) : **56u** (`calc(56 * var(--wh-px))`) — augmentée depuis 32u, jugée trop petite en jeu. `image-rendering: pixelated` conservé (sans effet visible sur du SVG net, mais laissé pour cohérence avec le reste du HUD pixel art).
 
@@ -448,7 +449,7 @@ Plan 071. Caractères Unicode `♂` / `♀` rendus dans le panneau info (DOM, `u
 
 ### Méga sans sprite et transformation (plan 318)
 
-Une Méga prend son atlas s'il est dans le paquet, sinon le sprite de l'espèce agrandi et entouré d'une aura : l'aura
+Une Méga prend son atlas s'il est dans le paquet, sinon le sprite de son porteur agrandi et entouré d'une aura : l'aura
 marque un sprite provisoire. Ajouter l'atlas suffit à les faire disparaître, sans ligne de code. La case, la zone de clic
 et l'ombre ne changent pas.
 
