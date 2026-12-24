@@ -3756,29 +3756,24 @@ const pastelVeil: AbilityHandler = {
 // Tir Vif (quick-draw): no priority on the grid, so Vive Griffe's half-priced turn at 30%.
 const quickDraw: AbilityHandler = { id: "quick-draw", attackCtHalveChance: 0.3 };
 
-// Breuvage Suspect (curious-medicine): clears the stat stages of the allies around when it comes in.
+// Breuvage Suspect (curious-medicine): on arrival, the teammates nearby lose their stat changes.
 const curiousMedicine: AbilityHandler = {
   id: "curious-medicine",
-  onBattleStart: ({ self, state }) => {
-    const changed = [...state.pokemon.values()].filter(
-      (mon) =>
-        mon.id !== self.id &&
-        mon.playerId === self.playerId &&
-        mon.currentHp > 0 &&
-        manhattanDistance(self.position, mon.position) <= ALLY_CARE_RADIUS &&
-        Object.values(mon.statStages).some((stage) => stage !== 0),
+  onAuraCheck: onArrival((context) => {
+    const changed = teammatesNearby(context).filter((mon) =>
+      Object.values(mon.statStages).some((stage) => stage !== 0),
     );
     return changed.length === 0
       ? []
       : [
           abilityEvent(
-            self,
+            context.self,
             "curious-medicine",
             changed.map(({ id }) => id),
           ),
           ...resetStatStages(changed),
         ];
-  },
+  }),
 };
 
 // Entêtement (gorilla-tactics): Bandeau Choix as a talent, Attack ×1.5 and a single move.

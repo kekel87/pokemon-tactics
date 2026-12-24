@@ -379,7 +379,7 @@ Restent aussi non codées des capacités anciennes, sorties des jeux récents (M
 | Peau Électrique (`galvanize`) | Racaillou, Gravalanch, Grolem d'Alola | comme Peau Féérique, en Électrik |
 | Entêtement (`gorilla-tactics`) | Darumacho de Galar | Attaque x1,5 et verrou, comme Bandeau Choix |
 | Voile Pastel (`pastel-veil`) | Ponyta, Galopa de Galar | pas de poison pour soi et les alliés proches |
-| Breuvage Suspect (`curious-medicine`) | Roigada de Galar | au début du combat, efface les crans des alliés proches : presque sans effet ici |
+| Breuvage Suspect (`curious-medicine`) | Roigada de Galar | à l'arrivée (repli ou retour sur la zone de placement), efface les crans des alliés proches, comme Aux Petits Soins |
 | Tir Vif (`quick-draw`) | Flagadoss de Galar | 30 % d'avancer le tour suivant, comme Vive Griffe (`ctHalveChance`) |
 | Osmose (`power-of-alchemy`) | Tadmorv, Grotadmorv d'Alola | prend le talent d'un allié K.O. ; à faire avec Receveur, aujourd'hui sans effet |
 | Œil Révélateur (`minds-eye`) | Ursaking Lune Vermeille | Regard Vif et Querelleur réunis |
