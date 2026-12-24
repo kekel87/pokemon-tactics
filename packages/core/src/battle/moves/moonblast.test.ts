@@ -39,7 +39,7 @@ describe("moonblast", () => {
   });
 
   it("lowers target SpAttack by 1 stage when proc triggers", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0);
+    vi.spyOn(Math, "random").mockReturnValue(0.09);
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,
@@ -66,8 +66,8 @@ describe("moonblast", () => {
     vi.restoreAllMocks();
   });
 
-  it("does not lower SpAttack when proc does not trigger", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
+  it("does not lower SpAttack on a roll of 10% or more", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.1);
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,

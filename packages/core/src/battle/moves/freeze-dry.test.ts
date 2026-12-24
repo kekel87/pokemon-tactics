@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
-import { StatusType } from "../../enums/status-type";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
 
 describe("freeze-dry", () => {
@@ -167,38 +166,8 @@ describe("freeze-dry", () => {
     expect(damageEvent?.effectiveness).toBe(1);
   });
 
-  it("applies frozen status when proc triggers (10% chance)", () => {
+  it("never freezes, even on the lowest roll", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
-    const attacker = MockPokemon.fresh(MockPokemon.base, {
-      id: "attacker",
-      playerId: PlayerId.Player1,
-      position: { x: 0, y: 0 },
-      moveIds: ["freeze-dry"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
-    });
-    const defender = MockPokemon.fresh(MockPokemon.base, {
-      id: "defender",
-      playerId: PlayerId.Player2,
-      position: { x: 2, y: 0 },
-      derivedStats: { movement: 3, jump: 1, initiative: 10 },
-    });
-    const { engine, state } = buildMoveTestEngine([attacker, defender]);
-
-    engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseMove,
-      pokemonId: attacker.id,
-      moveId: "freeze-dry",
-      targetPosition: { x: 2, y: 0 },
-    });
-
-    expect(state.pokemon.get(defender.id)?.statusEffects).toContainEqual(
-      expect.objectContaining({ type: StatusType.Frozen }),
-    );
-    vi.restoreAllMocks();
-  });
-
-  it("does not apply frozen status when proc does not trigger", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
     const attacker = MockPokemon.fresh(MockPokemon.base, {
       id: "attacker",
       playerId: PlayerId.Player1,

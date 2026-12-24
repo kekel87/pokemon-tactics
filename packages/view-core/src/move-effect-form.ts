@@ -189,11 +189,12 @@ function meleeForm(move: MoveDefinition): MoveEffectForm {
   if (flags.bite === true || EXTRA_BITE_MOVES.has(move.id)) {
     return MoveEffectForm.Bite;
   }
-  if (flags.slicing === true) {
-    return MoveEffectForm.Slash;
-  }
+  // Before the slicing flag: Champions counts claws as slicing moves.
   if (CLAW_MOVES.has(move.id)) {
     return MoveEffectForm.Claw;
+  }
+  if (flags.slicing === true) {
+    return MoveEffectForm.Slash;
   }
   if (flags.punch === true || EXTRA_PUNCH_MOVES.has(move.id)) {
     return MoveEffectForm.Punch;
