@@ -275,6 +275,8 @@ export type BattleEvent =
       itemId: string;
       /** Don Naturel spends its berry without eating it: Ruminant has nothing to chew again. */
       isUneaten?: true;
+      /** Picore, Piqûre: the mon that ate this berry in its holder's place. */
+      eatenById?: string;
     }
   | { type: typeof BattleEventType.ItemKnockedOff; pokemonId: string; itemId: string }
   | {
