@@ -232,6 +232,19 @@ function buildVictorySummary(
   return parts;
 }
 
+/** `data-more` tant qu'une suite se cache plus bas : sur téléphone, aucune barre de défilement ne le dit. */
+function markHiddenRest(dialog: HTMLElement): void {
+  const refresh = (): void => {
+    const hidden = dialog.scrollHeight - dialog.scrollTop - dialog.clientHeight;
+    dialog.dataset.more = String(hidden > 1);
+  };
+  dialog.addEventListener("scroll", refresh, { passive: true });
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(refresh).observe(dialog);
+  }
+  refresh();
+}
+
 /**
  * Les gains d'un combat de l'Aventure (plan 258) : l'XP, l'argent, puis une ligne par Pokémon avec sa
  * barre d'XP qui se remplit, ses niveaux pris et ses nouvelles capacités.
@@ -1263,6 +1276,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
       );
       root.appendChild(dialog);
       dialog.showModal();
+      markHiddenRest(dialog);
     },
   };
 }

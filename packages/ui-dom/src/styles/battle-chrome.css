@@ -850,6 +850,20 @@
     background: var(--color-bg-surface);
   }
 
+  /* La liste continue sous « Continuer » : elle s'y fond, une flèche dit de descendre. */
+  .bc-victory[data-more="true"] > .bc-victory-actions:last-child::before {
+    content: "▼";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    padding-block-start: var(--bc-pad-lg);
+    line-height: 1;
+    color: var(--color-accent);
+    text-align: center;
+    background: linear-gradient(to bottom, transparent, var(--color-bg-surface) 70%);
+    pointer-events: none;
+  }
+
   /* Section « Replay » de l'écran de fin (plan 242), séparée des choix de fin de partie par un filet. */
   .bc-replay-section {
     margin-block-start: var(--bc-pad-lg);
