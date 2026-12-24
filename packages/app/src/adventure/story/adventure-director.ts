@@ -28,7 +28,6 @@ import {
   updateAdventure,
 } from "../campaign/adventure-store";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
-import { playEvolution } from "../world-map/evolution-scene";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
 import {
@@ -141,8 +140,8 @@ export type DirectorDialogue = Pick<
 /** Ce que le directeur demande à l'écran de carte. */
 interface DirectorHost {
   readonly dialogue: DirectorDialogue;
-  /** La couche où se joue la séquence d'évolution. */
-  readonly overlay: HTMLElement;
+  /** Joue la séquence d'évolution ; rend de quoi la retirer. */
+  evolve(from: string, to: string): Promise<() => void>;
   /** Lance un combat d'Aventure là où Red se tient. */
   fight(encounter: AdventureEncounter): void;
   /** Un dresseur a vu Red : le « ! » au-dessus de lui, avant sa réplique. */
@@ -164,6 +163,14 @@ function foesLabel(foes: readonly WildFoe[]): string {
 
 /** La carte d'un starter : son portrait, son nom et ses types. */
 function starterCard(species: string): ChoiceCard {
+  return {
+    label: pokemonName(species),
+    imageUrl: getPortraitUrl(species),
+    detail: () => typeChips(species),
+  };
+}
+
+function typeChips(species: string): HTMLElement {
   const types = document.createElement("span");
   types.className = "adv-choice-card-types";
   for (const type of loadData().pokemon.find((entry) => entry.id === species)?.types ?? []) {
@@ -171,13 +178,22 @@ function starterCard(species: string): ChoiceCard {
       createTypeChip(type, getTypeName(type, getLanguage()), { iconUrl: getTypeIconUrl(type) }),
     );
   }
-  return { label: pokemonName(species), imageUrl: getPortraitUrl(species), detail: types };
+  return types;
 }
+
 /**
  * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
  * Arènes, évolutions au retour d'un combat. Il parle par la boîte de dialogue et écrit la sauvegarde ;
  * la carte l'appelle à l'arrivée de Red et à la sortie d'un combat, raconté par `AfterBattle`.
  */
+/** L'action de lieu qui lance le combat de ce groupe : « Défier A et B ». */
+export function trainersActionLabel(
+  key: "menu.challenge" | "menu.rematch",
+  trainers: readonly AdventureTrainer[],
+): string {
+  return story(key, { trainer: nameList(battleNames(trainers)) });
+}
+
 export class AdventureDirector {
   private running = false;
 
@@ -189,7 +205,7 @@ export class AdventureDirector {
   }
 
   /** Joue une scène ; une seule à la fois, la suivante est ignorée. */
-  private async scene(play: () => Promise<void>): Promise<void> {
+  protected async scene(play: () => Promise<void>): Promise<void> {
     if (this.running) {
       return;
     }
@@ -272,7 +288,7 @@ export class AdventureDirector {
   private async showEvolution(from: string, to: string): Promise<void> {
     await this.host.dialogue.say(narrationLine("outcome.evolving", { from: pokemonName(from) }));
     const stopMusic = await playSceneMusic(EVOLUTION_MUSIC);
-    const close = await playEvolution(this.host.overlay, from, to);
+    const close = await this.host.evolve(from, to);
     stopMusic();
     await this.host.dialogue.say({
       ...narrationLine("outcome.evolved", { from: pokemonName(from), to: pokemonName(to) }),
@@ -522,17 +538,15 @@ export class AdventureDirector {
     if (hasWildPokemon(node.id)) {
       items.push({ label: story("menu.search"), run: () => this.search(node.id) });
     }
-    const labelOf = (key: StoryKey, trainers: readonly AdventureTrainer[]): string =>
-      story(key, { trainer: nameList(battleNames(trainers)) });
     for (const trainers of trainerGroups(save, pendingTrainers(save, node.id))) {
       items.push({
-        label: labelOf("menu.challenge", trainers),
+        label: trainersActionLabel("menu.challenge", trainers),
         run: () => void this.scene(() => this.challenge(trainers, node.id, "trainer.challenge")),
       });
     }
     for (const trainers of trainerGroups(save, rematchTrainers(save, node.id))) {
       items.push({
-        label: labelOf("menu.rematch", trainers),
+        label: trainersActionLabel("menu.rematch", trainers),
         run: () =>
           void this.scene(() => this.challenge(trainers, node.id, "trainer.rematch", true)),
       });

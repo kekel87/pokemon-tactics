@@ -1,24 +1,18 @@
 import "../../../styles/world-map.css";
-import {
-  type WorldMap,
-  type WorldMapNode,
-  WorldMapNodeKind,
-  WorldMapUnlock,
-} from "@pokemon-tactic/core";
+import { type WorldMap, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { uiScaleFor } from "@pokemon-tactic/ui-dom";
-import { buildAdventureCombat } from "../../../adventure/campaign/adventure-combat";
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
   currentAdventure,
   onAdventureChanged,
   requireAdventure,
-  updateAdventure,
 } from "../../../adventure/campaign/adventure-store";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
+import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../../adventure/story/journey";
 import { story } from "../../../adventure/story/story-text";
 import {
   departureEvent,
@@ -27,8 +21,9 @@ import {
   nextQuestNode,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
-import { travelEvent, wildSightings } from "../../../adventure/story/wild-sightings";
+import { wildSightings } from "../../../adventure/story/wild-sightings";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
+import { playEvolution } from "../../../adventure/world-map/evolution-scene";
 import {
   type LoadedWorldMapAtlas,
   loadWorldMapAtlas,
@@ -56,9 +51,6 @@ import { activateFocusedControl } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
 import { getInputSystem } from "../../../input/input-system";
 import { el, screenHeader, screenHeaderTitle } from "./elements";
-
-/** Toutes les liaisons sont ouvertes dans ce lot ; le verrou du Surf arrive au lot 6. */
-const UNLOCKED: ReadonlySet<WorldMapUnlock> = new Set(Object.values(WorldMapUnlock));
 
 /**
  * La carte du monde de Kanto (plan 253), cœur du mode Aventure (plan 255). Un canvas 2D plein écran
@@ -130,20 +122,13 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       const panels = new AdventurePanels(ui);
       const director = new AdventureDirector({
         dialogue,
-        overlay: ui,
+        evolve: (from, to) => playEvolution(ui, from, to),
         alert: () =>
           playTrainerAlert((alerted) => {
             current.alerted = alerted;
           }),
         fight: (encounter) => {
-          const save = updateAdventure((draft) => {
-            draft.position = encounter.nodeId;
-          });
-          const combat = buildAdventureCombat(
-            save,
-            encounter,
-            current.graph.node(encounter.nodeId),
-          );
+          const combat = enterCombat(encounter, current.graph);
           entering = true;
           menu.close();
           if (combat.setup.musicId !== undefined) {
@@ -213,7 +198,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         stage,
         map,
         atlas,
-        UNLOCKED,
+        TRAVEL_UNLOCKS,
         refreshPlace,
         requireAdventure().position,
       );
@@ -263,11 +248,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         current.travelTo(id);
       };
       current.traveller.arrivalGuard = (node, next) => {
-        const save = updateAdventure((draft) => {
-          draft.position = node;
-        });
         const pending = arrivalAction;
-        const event = travelEvent(save, node, next, pending?.node === node);
+        const event = arriveAt(node, next, pending?.node === node);
         if (event !== null) {
           arrivalAction = null;
           director.play(event, node);

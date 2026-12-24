@@ -10,6 +10,28 @@ import {
 const ADVENTURE_FRONT_GAP = 7;
 
 /**
+ * Le format joué : celui demandé, sinon le premier de la carte. Les équipes ne se donnent qu'en
+ * Aventure : le format s'adapte alors à elles.
+ */
+export function battleFormat(
+  map: MapDefinition,
+  formatKey: string,
+  adventureTeams?: readonly TeamSelection[],
+): MapFormat | undefined {
+  const format = findMapFormat(map, formatKey) ?? map.formats[0];
+  return format === undefined || adventureTeams === undefined
+    ? format
+    : adventureFormat(format, map, adventureTeams);
+}
+
+/** Le format « camps v Pokémon par camp » d'une carte. */
+export function findMapFormat(map: MapDefinition, formatKey: string): MapFormat | undefined {
+  return map.formats.find(
+    (candidate) => `${candidate.teamCount}v${candidate.maxPokemonPerTeam}` === formatKey,
+  );
+}
+
+/**
  * Le format d'un combat d'Aventure : deux camps rapprochés, et de la place pour chaque unité. Un combat
  * groupé (plan 313) aligne jusqu'à quatre Pokémon et quatre dresseurs, plus que les formats des cartes.
  */

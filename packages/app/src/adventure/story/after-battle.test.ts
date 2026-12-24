@@ -103,7 +103,7 @@ async function openMap(asked: string[], answer: Promise<number>): Promise<void> 
       ask: async (_line, fallback) => fallback,
       close: () => undefined,
     },
-    overlay: {} as HTMLElement,
+    evolve: async () => () => undefined,
     fight: () => undefined,
     alert: silent,
   });
@@ -498,7 +498,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
         ask: async (_line, fallback) => fallback,
         close: () => undefined,
       },
-      overlay: {} as HTMLElement,
+      evolve: async () => () => undefined,
       fight: onMap,
       alert: onMap,
     });

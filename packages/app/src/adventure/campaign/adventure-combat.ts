@@ -15,6 +15,8 @@ import {
   PlaceStyle,
   PlayerController,
   PlayerId,
+  profileForDifficulty,
+  resolveAiDifficulty,
   type TeamSelection,
   type WorldMapNode,
   WorldMapNodeKind,
@@ -178,12 +180,19 @@ export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolea
  * L'IA du combat du labo frappe : sans poids sur les stats ni hasard, Rugissement ne passe jamais
  * devant Charge, et le combat tient en quelques échanges.
  */
-export const TUTORIAL_AI_PROFILE: AiProfile = {
+const TUTORIAL_AI_PROFILE: AiProfile = {
   ...EASY_PROFILE,
   randomWeight: 0,
   topN: 1,
   scoringWeights: { ...EASY_PROFILE.scoringWeights, statChanges: 0 },
 };
+
+/** L'IA de l'adversaire : celle du labo, sinon le niveau par défaut du jeu. */
+export function foeAiProfile(context: AdventureCombatContext): AiProfile {
+  return context.tutorial
+    ? TUTORIAL_AI_PROFILE
+    : profileForDifficulty(resolveAiDifficulty(undefined));
+}
 
 /** Une attaque de dégâts et une de statut, dans l'ordre connu : le combat du labo reste court. */
 function tutorialMoves(moveIds: readonly string[]): string[] {
