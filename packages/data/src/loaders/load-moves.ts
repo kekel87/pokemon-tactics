@@ -11,6 +11,8 @@ interface BaseMoveData {
   pp: number;
   bypassAccuracy?: boolean;
   hitsWholeField?: boolean;
+  priority?: number;
+  aimsAtNoFoe?: boolean;
   /** Crit stages the move adds: one less than on the reference's scale. */
   critRatio?: number;
   ignoresHeight?: boolean;
@@ -45,6 +47,22 @@ const RELEVANT_FLAGS: (keyof MoveFlags)[] = [
 ];
 
 const WHOLE_FIELD_TARGETS: ReadonlySet<string> = new Set(["all", "foeSide"]);
+const FOELESS_TARGETS: ReadonlySet<string> = new Set([
+  "all",
+  "foeSide",
+  "self",
+  "adjacentAlly",
+  "adjacentAllyOrSelf",
+  "allies",
+  "allySide",
+  "allyTeam",
+]);
+/** Aimed at the whole field, these reach foes all the same: Prestance Royale stops them (Showdown). */
+const FOE_REACHING_FIELD_MOVES: ReadonlySet<string> = new Set([
+  "perish-song",
+  "flower-shield",
+  "rototiller",
+]);
 
 function extractFlags(refFlags: Record<string, boolean>): MoveFlags | undefined {
   const flags: MoveFlags = {};
@@ -87,6 +105,10 @@ export function loadMovesFromReference(
       pp: ref.pp,
       ...(ref.accuracy === null ? { bypassAccuracy: true } : {}),
       ...(WHOLE_FIELD_TARGETS.has(ref.target) ? { hitsWholeField: true } : {}),
+      ...(ref.priority > 0 ? { priority: ref.priority } : {}),
+      ...(FOELESS_TARGETS.has(ref.target) && !FOE_REACHING_FIELD_MOVES.has(ref.id)
+        ? { aimsAtNoFoe: true }
+        : {}),
       ...(ref.critRatio > 1 ? { critRatio: ref.critRatio - 1 } : {}),
       ...(flags ? { flags } : {}),
     });

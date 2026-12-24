@@ -4,7 +4,7 @@ Statut : codé, recette à faire. Branche `contenu-especes`, partie de 5c6a63e3.
 
 ## Ce que tu verras à l'écran
 
-- Une ruée lancée sur un porteur de Prestance Royale, ou sur un allié à côté de lui, ne fait plus rien : le talent s'annonce.
+- Une capacité prioritaire dans les jeux (Vive-Attaque, Bluff, Coup Bas), lancée sur un porteur de Prestance Royale ou sur un allié à côté de lui, ne fait plus rien : le talent s'annonce.
 - Un porteur de Repli Tactique qui passe sous la moitié de ses PV rentre sur sa zone de placement.
 - Après une Danse Lames, un porteur de Danseuse à 3 cases ou moins danse à son tour.
 - Une baie mangée par un porteur de Ruminant est remangée à la fin de son tour suivant.
@@ -18,7 +18,7 @@ d'arriver » jusqu'au début de son prochain tour.
 
 | Talent | Effet officiel | Sur la grille | Mécanisme repris |
 |---|---|---|---|
-| Corps Coloré, Prestance Royale, Armure Caudale | L'ennemi ne peut pas viser le porteur ni ses alliés avec une capacité prioritaire | Les ruées ennemies n'ont aucun effet sur le porteur ni sur ses alliés proches ; l'attaquant s'arrête devant | Ruée = priorité (Champ Psychique) ; tri des cibles de Miroir Magik |
+| Corps Coloré, Prestance Royale, Armure Caudale | L'ennemi ne peut pas viser le porteur ni ses alliés avec une capacité prioritaire | Pareil, pour le porteur et ses alliés à 2 cases ; une ruée s'arrête devant (réponse de Michaël, 2026-12-24 : canon, les autres ruées passent) | Priorité de la référence ; tri des cibles de Miroir Magik |
 | Force Fongique | Ses capacités de statut partent en dernier et ignorent le talent adverse | Elles coûtent 25 % de CT en plus et ignorent le talent adverse | Frein, Brise Moule |
 | Filature | Dégâts ×2 sur une cible qui vient d'entrer | Dégâts ×2 sur une cible qui vient d'arriver | Bonus de dégâts des talents |
 | Repli Tactique, Escampette | Sort du combat en passant sous la moitié des PV | Revient sur sa zone de placement, après une attaque, un recul, un piège ou les dégâts de fin de tour | Sac Fuite |
@@ -92,7 +92,7 @@ Présents dans la version publiée. Un commit chacun, pour pouvoir en retirer un
 
 ## Recette
 
-1. Vive-Attaque sur un porteur de Prestance Royale, puis sur son allié à 2 cases : aucun dégât, le talent s'annonce.
+1. Vive-Attaque sur un porteur de Prestance Royale, puis sur son allié à 2 cases : aucun dégât, le talent s'annonce. Même chose avec Bluff. Roue de Feu, une ruée sans priorité, passe.
    À 3 cases : l'allié est touché.
 2. Sarmuraï touché jusqu'à passer sous la moitié de ses PV : il rentre sur sa zone de placement.
 3. Hurlement sur un ennemi, puis attaque d'un porteur de Filature avant qu'il rejoue : dégâts doublés.

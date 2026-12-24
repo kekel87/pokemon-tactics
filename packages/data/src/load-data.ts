@@ -95,6 +95,8 @@ export function loadData(): GameData {
       ...(merged.selfKo ? { selfKo: true } : {}),
       ...(merged.selfKoOnConnect ? { selfKoOnConnect: true } : {}),
       ...(merged.hitsWholeField ? { hitsWholeField: true } : {}),
+      ...(merged.priority === undefined ? {} : { priority: merged.priority }),
+      ...(merged.aimsAtNoFoe ? { aimsAtNoFoe: true } : {}),
       ...(merged.ignoresHeight ? { ignoresHeight: true } : {}),
       ...(merged.flags ? { flags: merged.flags } : {}),
       ...(merged.effectTier ? { effectTier: merged.effectTier } : {}),
