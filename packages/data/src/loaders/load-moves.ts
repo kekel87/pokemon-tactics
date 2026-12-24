@@ -105,7 +105,7 @@ export function loadMovesFromReference(
       pp: ref.pp,
       ...(ref.accuracy === null ? { bypassAccuracy: true } : {}),
       ...(WHOLE_FIELD_TARGETS.has(ref.target) ? { hitsWholeField: true } : {}),
-      ...(ref.priority > 0 ? { priority: ref.priority } : {}),
+      ...(ref.priority === 0 ? {} : { priority: ref.priority }),
       ...(FOELESS_TARGETS.has(ref.target) && !FOE_REACHING_FIELD_MOVES.has(ref.id)
         ? { aimsAtNoFoe: true }
         : {}),

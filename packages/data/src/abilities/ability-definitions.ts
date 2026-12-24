@@ -6,6 +6,7 @@ import type {
   BattleEvent,
   BattleStartContext,
   LastHitContext,
+  MoveDefinition,
   PokemonInstance,
   StatusType as StatusTypeAlias,
   VolatileStatus,
@@ -2210,6 +2211,7 @@ const PRANKSTER_CT_MULTIPLIER = 0.75;
 const prankster: AbilityHandler = {
   id: "prankster",
   statusMoveCtMultiplier: PRANKSTER_CT_MULTIPLIER,
+  movePriorityBonusFor: (_holder, move) => (move.category === Category.Status ? 1 : 0),
   statusMovesFailOnDark: true,
 };
 
@@ -2797,12 +2799,13 @@ const stanceChange: AbilityHandler = {
 // Ailes Bourrasque (gale-wings): at full HP, Flying moves cost ×0.75 CT (the grid's reading of the
 // canon +1 priority, like Farceur).
 const GALE_WINGS_CT_MULTIPLIER = 0.75;
+const catchesTheGale = (holder: PokemonInstance, move: MoveDefinition): boolean =>
+  move.type === PokemonType.Flying && holder.currentHp === holder.maxHp;
 const galeWings: AbilityHandler = {
   id: "gale-wings",
   moveCtMultiplierFor: (holder, move) =>
-    move.type === PokemonType.Flying && holder.currentHp === holder.maxHp
-      ? GALE_WINGS_CT_MULTIPLIER
-      : 1,
+    catchesTheGale(holder, move) ? GALE_WINGS_CT_MULTIPLIER : 1,
+  movePriorityBonusFor: (holder, move) => (catchesTheGale(holder, move) ? 1 : 0),
 };
 
 // Pare-Balles (bulletproof): immune to ball and bomb moves.
@@ -3109,6 +3112,7 @@ const TRIAGE_CT_MULTIPLIER = 0.5;
 const triage: AbilityHandler = {
   id: "triage",
   moveCtMultiplierFor: (_holder, move) => (move.flags?.heal === true ? TRIAGE_CT_MULTIPLIER : 1),
+  movePriorityBonusFor: (_holder, move) => (move.flags?.heal === true ? 3 : 0),
 };
 
 // Prestance Royale (queenly-majesty): same effect as Corps Coloré.
