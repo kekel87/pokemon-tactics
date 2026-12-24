@@ -1142,7 +1142,7 @@ const es: Translations = {
   "moveTooltip.tag.batonPass": "🤝 Entrega al aliado sus cambios de características",
   "moveTooltip.tag.helpingHand": "🤝 Próximo ataque del aliado ×1,5",
   "moveTooltip.tag.beatUp":
-    "👥 Un golpe por cada miembro del equipo en pie y sin problemas de estado",
+    "👥 Un golpe del usuario y otro por cada aliado en pie y sin problemas de estado",
   "moveTooltip.tag.venomDrench": "☠️ Objetivo envenenado: Ataque, At. Esp. y Velocidad -1",
   "moveTooltip.tag.transform":
     "🎭 Copia al objetivo: forma, características, tipos, habilidad y movimientos",
