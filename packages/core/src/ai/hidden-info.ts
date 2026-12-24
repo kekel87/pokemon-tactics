@@ -30,13 +30,22 @@ import type { Position } from "../types/position";
  * point la mettrait EN DESSOUS du joueur, pas à égalité — l'inverse du but.
  */
 
+/** Aucun palier ne lit une Méga-Gemme adverse encore cachée : la surprise vaut aussi pour Difficile. */
+function withoutUnseenStone(target: PokemonInstance): PokemonInstance {
+  if (target.megaEvolution === undefined || target.revealedItem === true) {
+    return target;
+  }
+  const { heldItemId: _heldItemId, megaEvolution: _megaEvolution, ...rest } = target;
+  return rest;
+}
+
 /** L'objet tenu de `target`, ou `undefined` si ce palier n'a pas le droit de le connaître. */
 export function knownHeldItemId(
   target: PokemonInstance,
   capabilities: AiCapabilities,
 ): PokemonInstance["heldItemId"] {
   if (capabilities.seesHiddenInfo || target.revealedItem === true) {
-    return target.heldItemId;
+    return withoutUnseenStone(target).heldItemId;
   }
   return undefined;
 }
@@ -62,7 +71,7 @@ export function knownAbilityId(
  * retirés. À passer au moteur quand la réponse dépend de l'un ou de l'autre.
  */
 export function asKnown(target: PokemonInstance, capabilities: AiCapabilities): PokemonInstance {
-  return capabilities.seesHiddenInfo ? target : asRevealed(target);
+  return capabilities.seesHiddenInfo ? withoutUnseenStone(target) : asRevealed(target);
 }
 
 /** The HP this profile gives the Clone of a foe: half of a fresh one when it can't see its wear. */
@@ -94,7 +103,8 @@ export function estimateKnownDamage(
   const estimate = () =>
     engine.estimateDamage(attackerId, moveId, target.id, targetPosition, attackerPosition);
   if (capabilities.seesHiddenInfo) {
-    return estimate();
+    const known = withoutUnseenStone(target);
+    return known === target ? estimate() : engine.withMonsAs([known], estimate);
   }
   if (!hasSubstitute(target)) {
     return engine.withoutUnseen(target, estimate);

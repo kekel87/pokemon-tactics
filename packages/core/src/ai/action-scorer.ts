@@ -85,6 +85,7 @@ import {
   knownHeldItemId,
   withFoesAsKnown,
 } from "./hidden-info";
+import { isWorthMegaEvolving } from "./mega-value";
 import { getMoveMaxReach } from "./move-reach";
 import { readNaiveDamage } from "./naive-damage";
 import { BATTLE_STAT_STAGE_NAMES } from "./stat-stage-names";
@@ -290,6 +291,8 @@ export function scoreAction(
       return scoreEndTurn(action, currentPokemon, enemies);
     case ActionKind.UndoMove:
       return 0;
+    case ActionKind.MegaEvolve:
+      return scoreMegaEvolve(currentPokemon, enemies, allies, moveRegistry, engine, profile);
   }
 }
 
@@ -1129,7 +1132,8 @@ function scoreUseMove(
       // Un palier aveuglé ne sait pas si la cible tient quoi que ce soit : pour lui, voler un objet
       // n'a pas de valeur identifiable tant qu'il n'en a pas vu un agir.
       const heldItemId = knownHeldItemId(target, capabilities);
-      if (heldItemId !== undefined) {
+      // Une Méga-Gemme ne quitte jamais son espèce.
+      if (heldItemId !== undefined && heldItemId !== target.megaEvolution?.heldItemId) {
         // Heuristique fine (plan 142) : priver l'ennemi d'un objet à fort impact (survie / Choix /
         // Orbe Vie / Restes / baie réactive) vaut davantage que virer un stat-stick passif.
         const multiplier = isHighValueManipTarget(heldItemId) ? HIGH_VALUE_MANIP_MULTIPLIER : 1;
@@ -1252,6 +1256,26 @@ function scoreUseMove(
   // Only what the type chart took down is raised, never what a cost did: without the malus, the attack
   // must take more than it costs.
   return isRaisable && score + typeMalus > 0 ? abovePassing(worth) : worth;
+}
+
+/** It costs nothing and helps all the rest of the turn: done first, or not at all. */
+const MEGA_EVOLUTION_FIRST = 1000;
+
+function scoreMegaEvolve(
+  currentPokemon: PokemonInstance,
+  enemies: PokemonInstance[],
+  allies: PokemonInstance[],
+  moveRegistry: Map<string, MoveDefinition>,
+  engine: BattleEngine,
+  { capabilities }: AiProfile,
+): number {
+  if (engine.megaOfferOf(currentPokemon.id)?.isFatal !== false) {
+    return -1;
+  }
+  const reader = formReader(currentPokemon, enemies, allies, moveRegistry, engine, capabilities);
+  return !capabilities.readsDamage || isWorthMegaEvolving(currentPokemon, allies, reader)
+    ? MEGA_EVOLUTION_FIRST
+    : -1;
 }
 
 /** What changes of form are judged against: the foes near enough to matter, or all of them. */

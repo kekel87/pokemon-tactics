@@ -12,7 +12,7 @@ import type { MoveDefinition } from "../types/move-definition";
  */
 export type DamageReading = Pick<
   DamageEstimate,
-  "min" | "max" | "likely" | "pastClone" | "effectiveness"
+  "min" | "max" | "likely" | "pastClone" | "effectiveness" | "isStruckTwice"
 >;
 
 /**
