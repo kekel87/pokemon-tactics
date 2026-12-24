@@ -412,42 +412,56 @@ export function shellSmashCast({ context, origin }: DedicatedScene): EffectLayou
   };
 }
 
-/** Clonage: a pinch of the Pokémon's own light, then a cloud of smoke the doll comes out of. */
-export function substituteCast(scene: DedicatedScene): EffectLayout {
-  const { context, origin } = scene;
+/**
+ * Clonage: smoke swallows the Pokémon at once, as the doll takes its place, and only shows the doll
+ * when it lifts.
+ */
+export function substituteCast({ context, origin }: DedicatedScene): EffectLayout {
   const center = context.worldAt(origin);
-  const popMs = 380;
+  const hideMs = 420;
+  const veil = Array.from({ length: 9 }, (_, puff) => {
+    const angle = puff * 2.4;
+    const reach = 0.36 * Math.sqrt(puff / 9);
+    const seat = center.add(
+      context.screenOffset(Math.cos(angle) * reach, Math.sin(angle) * reach + 0.05),
+    );
+    return swelling("puff", seat, seat, 0, hideMs, [1, 1.15], {
+      loop: null,
+      heldFrame: 2,
+      tint: SMOKE_TINT,
+      inFront: true,
+    });
+  });
   return {
     particles: [
-      ...gather("heal-mote", center, {
+      ...veil,
+      ...splash("puff", center, {
+        count: 8,
+        reach: 1,
+        start: 0.3,
+        rise: 0.35,
+        lifeMs: 380,
+        frameMs: 54,
+        startMs: hideMs - 60,
+        scale: 0.85,
+        tint: SMOKE_TINT,
+        inFront: true,
+      }),
+      ...splash("heal-mote", center, {
         count: 10,
-        radius: 0.9,
-        everyMs: 20,
-        lifeMs: 180,
+        reach: 1.2,
+        lifeMs: 380,
+        startMs: hideMs - 40,
+        arc: 0.4,
         scale: 0.8,
         inFront: true,
       }),
-      ...[0, 1, 2].flatMap((ring) =>
-        splash("puff", center, {
-          count: 6,
-          reach: 0.35 + ring * 0.22,
-          start: 0.1,
-          rise: ring * 0.25 - 0.2,
-          lifeMs: 420,
-          frameMs: 60,
-          startMs: popMs + ring * 50,
-          scale: 1.1 - ring * 0.1,
-          tint: SMOKE_TINT,
-          seed: ring * 17,
-          inFront: true,
-        }),
-      ),
       ...splash("glint", center, {
         count: 5,
         reach: 1,
         lifeMs: 300,
         frameMs: 60,
-        startMs: popMs + 120,
+        startMs: hideMs + 60,
         scale: 0.8,
         inFront: true,
       }),
