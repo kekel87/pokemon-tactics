@@ -91,7 +91,7 @@ test("§5.14 baie anti-type : Baie Pocpoc résiste au coup Eau super-efficace (j
   });
   await scene.castFirstMove(2, 2); // l'Onix adjacent au nord
   await expect(log(page, /Baie Pocpoc de .* s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /a utilisé son Baie Pocpoc/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Baie Pocpoc/)).toBeAttached();
 });
 
 // Famille 2 — pincement stat : Baie Lichii (liechi-berry) +1 Attaque à ≤25% PV en fin de tour.
@@ -125,7 +125,7 @@ test("§5.14 baie de soin : Baie Fraive guérit la brûlure (journal)", async ({
   });
   await scene.endTurn();
   await expect(log(page, /Baie Fraive de .* s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /a utilisé son Baie Fraive/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Baie Fraive/)).toBeAttached();
 });
 
 // §5.14 objets tenus simples à event observable — un par mécanique (soin post-coup / auto-statut de
@@ -152,7 +152,7 @@ test("§5.14 objet tenu : Grelot Coque soigne après une attaque (journal)", asy
 // faible/résistant K.O. (ex. Onix Roche/Sol ×4) court-circuiterait la réaction. Le joueur Tortank
 // lance Pistolet à O (Eau, 100 % précision, portée 1-3, hors-pool forcé via `moves`) sur le Ronflex
 // adjacent → le coup Eau déclenche la réaction : « Bulbe de <X> s'active ! » + « Atq. Spé. de <X>
-// augmente ! » (StatChanged) + « <X> a utilisé son Bulbe » (consommation). Cast déterministe
+// augmente ! » (StatChanged) + « <X> utilise l'objet Bulbe » (consommation). Cast déterministe
 // (précision 100 %, cible adjacente → aucun jet de portée). Pile / Boule de Neige / Lichen Lumineux
 // partagent la même factory (autre type → autre stat) → couverts unit
 // (`battle/items/type-reaction-items.test.ts`), non dupliqués e2e.
@@ -170,7 +170,7 @@ test("§5.14 objet de réaction : Bulbe monte l'Atq. Spé. quand touché par un 
   await scene.castFirstMove(2, 2); // le Ronflex adjacent au nord
   await expect(log(page, /Bulbe de .* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /Atq\. Spé\. de .* augmente/)).toBeAttached();
-  await expect(log(page, /a utilisé son Bulbe/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Bulbe/)).toBeAttached();
 });
 
 // Orbe Toxique (toxic-orb) : empoisonne gravement le porteur en fin de tour s'il n'a aucun statut
@@ -210,7 +210,7 @@ test("§5.14 granule de terrain : Graine Électrik monte la Défense sur le Cham
   await scene.endTurn();
   await expect(log(page, /Graine Électrik de .* s'active/)).toBeAttached({ timeout: 10_000 });
   await expect(log(page, /Défense de .* augmente/)).toBeAttached();
-  await expect(log(page, /a utilisé son Graine Électrik/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Graine Électrik/)).toBeAttached();
 });
 
 // §5.14 objets de précision (Loupe / Lentille Zoom) — la modification de précision est SILENCIEUSE
@@ -371,7 +371,7 @@ test("§5.15 objet flinch : le Croc Rasoir (+10 %) apeure aussi la cible au mêm
 // le dummy porteur de l'Herbe Mental (`dummyHeldItem`) ; le volatile Provoc est soigné À L'INSTANT où
 // il tombe puis l'objet est consommé (helper tryMentalHerbCure, appelé dans handle-status). Cible
 // pilotée par le joueur (`castFirstMove(2,2)` → la tuile du dummy adjacent) → 100 % précision →
-// déterministe. Journal : « Herbe Mental de <X> s'active ! » + « <X> a utilisé son Herbe Mental »
+// déterministe. Journal : « Herbe Mental de <X> s'active ! » + « <X> utilise l'objet Herbe Mental »
 // (HeldItemActivated + HeldItemConsumed). Encore / Entrave / Attraction / Anti-Soin partagent le même
 // helper → couverts unit (`battle/mental-herb.test.ts`), non dupliqués e2e.
 test("§5.16 Herbe Mental : guérit la Provoc dès qu'elle tombe puis se consomme (journal)", async ({
@@ -385,7 +385,7 @@ test("§5.16 Herbe Mental : guérit la Provoc dès qu'elle tombe puis se consomm
   });
   await scene.castFirstMove(2, 2); // Provoc sur le dummy adjacent → l'Herbe Mental réagit aussitôt
   await expect(log(page, /Herbe Mental de .* s'active/)).toBeAttached({ timeout: 10_000 });
-  await expect(log(page, /a utilisé son Herbe Mental/)).toBeAttached();
+  await expect(log(page, /utilise l'objet Herbe Mental/)).toBeAttached();
 });
 
 // Veste de Combat : interdit la sélection des moves de catégorie statut (`forbidsStatusMoves`) — le

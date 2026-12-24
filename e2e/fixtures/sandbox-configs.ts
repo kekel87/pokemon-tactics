@@ -332,7 +332,7 @@ export const DAMP_FIZZLES_SELF_DESTRUCT = {
  *  Ronflex porte Gloutonnerie ET une Baie Lichii (`liechi-berry`, Attaque +1 en pincement) et démarre
  *  à 40 % PV (`hp: 40` = pourcentage du max). 40 % est SOUS le seuil 50 % de Gloutonnerie mais AU-DESSUS
  *  du seuil canon 25 % → la baie ne se déclenche QUE grâce au talent. « Attendre » résout la fin de tour :
- *  le journal lit « Baie Lichii de <X> s'active ! » + « Attaque de <X> augmente ! » + « <X> a utilisé son
+ *  le journal lit « Baie Lichii de <X> s'active ! » + « Attaque de <X> augmente ! » + « <X> utilise l'objet
  *  Baie Lichii ». Pas de jet (le hook `onEndTurn` baie est inconditionnel en pincement) → déterministe. */
 export const GLUTTONY_PINCH_BERRY = {
   ...DUEL,
@@ -432,7 +432,7 @@ export const METRONOME_BASELINE_NO_ITEM = {
  *  joueur de son spawn — il atterrit en (2,3), adjacent au dummy — puis le coup déclenche le Carton
  *  Rouge : l'attaquant (le joueur) est téléporté sur sa case de spawn libérée (2,4). Le dummy est
  *  endurant (`dummyHp: 999`) pour survivre au coup. Observable de bout en bout via le journal :
- *  « Carton Rouge de <X> s'active ! » + « <le Florizarre> se téléporte ! » + « <X> a utilisé son
+ *  « Carton Rouge de <X> s'active ! » + « <le Florizarre> se téléporte ! » + « <X> utilise l'objet
  *  Carton Rouge ». Dash piloté par la DIRECTION (axe nord), 100 % précision → déterministe. */
 export const RED_CARD_EJECTS_ATTACKER = {
   ...DUEL,
@@ -449,7 +449,7 @@ export const RED_CARD_EJECTS_ATTACKER = {
 // 100 % précision sur cible adjacente (DUEL) → aucun jet (seed DUEL hérité, sauf besoin précis).
 
 /** Sabotage (`knock-off`) — le joueur Florizarre lance Sabotage (Single 1-1) sur le dummy porteur
- *  des Restes (`dummyHeldItem`) adjacent → l'objet est retiré : « <X> perd son Restes ! » + dégâts.
+ *  des Restes (`dummyHeldItem`) adjacent → l'objet est retiré : « <X> perd l'objet Restes ! » + dégâts.
  *  Le ×1.5 si la cible porte un objet retirable est silencieux (valeur couverte unit) → on assert le
  *  RETRAIT (la ligne de journal), pas le multiplicateur. Move 100 % précision → cast déterministe. */
 export const KNOCK_OFF_REMOVES_ITEM = {
@@ -459,7 +459,7 @@ export const KNOCK_OFF_REMOVES_ITEM = {
 } as const;
 
 /** Larcin (`thief`) — vol si le lanceur a les mains vides (D2). Le joueur (SANS objet : `heldItem`
- *  omis) lance Larcin sur le dummy porteur des Restes (`dummyHeldItem`) adjacent → « <X> vole le
+ *  omis) lance Larcin sur le dummy porteur des Restes (`dummyHeldItem`) adjacent → « <X> vole l'objet
  *  Restes de <Y> ! », puis l'InfoPanel du LANCEUR montre « 🎒 Restes » (objet désormais tenu). Move
  *  100 % précision → cast déterministe. */
 export const THIEF_STEALS_ITEM = {
@@ -482,7 +482,7 @@ export const TRICK_SWAPS_ITEMS = {
 /** Dégommage (`fling`) — lance l'objet tenu ; l'Orbe Flamme (`flame-orb`, fling power 30) inflige la
  *  Brûlure à la cible (table `FLING_EFFECT`, D6). Le joueur tient l'Orbe Flamme (`heldItem`) et lance
  *  Dégommage (Single 1-3) sur le dummy endurant (hp 999 → survit pour qu'on observe le STATUT et non un
- *  K.O.) adjacent → « <X> dégomme son Orbe Flamme ! » + « <Y> est brûlé ! ». On caste au TOUR 1 (avant
+ *  K.O.) adjacent → « <X> dégomme l'objet Orbe Flamme ! » + « <Y> est brûlé ! ». On caste au TOUR 1 (avant
  *  toute fin de tour) pour que l'Orbe parte AVANT de brûler son propre porteur. Move 100 % → déterministe. */
 export const FLING_FLAME_ORB_BURNS = {
   ...DUEL,
@@ -493,8 +493,8 @@ export const FLING_FLAME_ORB_BURNS = {
 
 /** Recyclage (`recycle`) — restaure le dernier objet consommé par son propre effet (D1). Le joueur
  *  Ronflex tient une Baie Lichii (`liechi-berry`, pincement ≤25 % PV) et démarre à 20 % PV : « Attendre »
- *  → fin de tour → la baie se mange (pose `consumedItemId`) → « Baie Lichii … s'active ! » + « a utilisé
- *  son Baie Lichii ». Au tour suivant, Recyclage (Self) restaure l'objet → « <X> recycle son Baie Lichii ! »
+ *  → fin de tour → la baie se mange (pose `consumedItemId`) → « Baie Lichii … s'active ! » + « utilise
+ *  l'objet Baie Lichii ». Au tour suivant, Recyclage (Self) restaure l'objet → « <X> recycle l'objet Baie Lichii ! »
  *  et l'InfoPanel re-montre « 🎒 Baie Lichii ». Aucun jet (hook baie inconditionnel en pincement) →
  *  déterministe. Ronflex (snorlax) = porteur Gen-1 endurant (survit à la fin de tour à 20 % PV). */
 export const RECYCLE_RESTORES_BERRY = {
@@ -634,7 +634,7 @@ export const PHANTOM_HIT_ROCKY_HELMET = {
 /** Talent Glu (`sticky-hold`, D12) — bloque tout retrait/vol/échange d'objet du porteur. Le joueur
  *  Florizarre lance Sabotage (`knock-off`) sur le dummy Grotadmorv (muk, slot Glu via `dummyAbility`)
  *  porteur des Restes (`dummyHeldItem`) adjacent → le retrait est bloqué : « Glu de <X> s'active ! »
- *  apparaît et « perd son Restes » N'apparaît PAS (l'objet reste). Les dégâts de Sabotage frappent
+ *  apparaît et « perd l'objet Restes » N'apparaît PAS (l'objet reste). Les dégâts de Sabotage frappent
  *  normalement. Move 100 % précision → cast déterministe. */
 export const STICKY_HOLD_BLOCKS_REMOVAL = {
   ...DUEL,
@@ -1190,7 +1190,7 @@ export const UPPER_HAND_FIZZLE = {
  *  (`liechi-berry`, pincement ≤25 % PV) et démarre à 20 % PV (`hp: 20`). « Attendre » résout la fin de
  *  tour : l'objet `onEndTurn` mange la baie AVANT l'ability `onEndTurn` (ordre BattleEngine), puis
  *  Récolte la restaure DANS LA MÊME fin de tour → journal « Baie Lichii de Ronflex s'active ! » +
- *  « Récolte de Ronflex s'active ! » + « Ronflex recycle son Baie Lichii ! ». Sous Soleil
+ *  « Récolte de Ronflex s'active ! » + « Ronflex recycle l'objet Baie Lichii ! ». Sous Soleil
  *  (`weather: sun`) la chance de Récolte vaut 1 → aucun jet, aucun override `Math.random`. */
 export const HARVEST_SUN_RESTORE = {
   ...DUEL,
