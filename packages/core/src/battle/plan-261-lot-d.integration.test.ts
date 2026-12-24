@@ -19,22 +19,22 @@ function speed(abilityId: string, weather: Weather): number {
   const { engine, state } = buildMoveTestEngine([holder, foe]);
   state.weather = weather;
   state.weatherTurnsRemaining = 5;
-  return engine.getEffectiveSpeed("holder");
+  return engine.getDisplaySpeed(holder);
 }
 
 describe("Chasse-Neige (slush-rush)", () => {
   it("doubles Speed under snow", () => {
-    expect(speed("slush-rush", Weather.Snow)).toBe(100);
+    expect(speed("slush-rush", Weather.Snow)).toBe(110);
   });
 
   it("does nothing under another weather", () => {
-    expect(speed("slush-rush", Weather.Rain)).toBe(50);
+    expect(speed("slush-rush", Weather.Rain)).toBe(55);
   });
 });
 
 describe("Mode Transe (zen-mode)", () => {
   it("is a known ability that changes nothing on its own", () => {
     expect(loadData().abilityRegistry.get("zen-mode")).toBeDefined();
-    expect(speed("zen-mode", Weather.None)).toBe(50);
+    expect(speed("zen-mode", Weather.None)).toBe(55);
   });
 });

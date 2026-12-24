@@ -105,10 +105,11 @@ import {
   computeCtActionCost,
   computeCtGain,
   computeMoveCost,
+  speedTempoMultiplier,
 } from "./ct-costs";
 import {
-  conditionSpeedMultiplier,
   type SpeedContext,
+  speedTempoStages,
   speedWithoutItem,
   terrainSpeedMultiplier,
   weatherSpeedMultiplier,
@@ -138,7 +139,7 @@ import { nextEchoStreak, resolveDynamicPower } from "./dynamic-power-system";
 import { eatHeldBerry } from "./eat-held-berry";
 import { processEffects } from "./effect-processor";
 import { effectiveAbilityId } from "./effective-ability";
-import { effectiveBaseSpeed } from "./effective-base-speed";
+import { effectiveBaseSpeed, turnOrderBaseSpeed } from "./effective-base-speed";
 import {
   isAirborneAt,
   isAirborneIgnoringZones,
@@ -6706,17 +6707,14 @@ export class BattleEngine {
   }
 
   /**
-   * The base Speed behind a mon's turn order: what its status, its talent and the field do to it, but
-   * not its stages. The scheduler, the timeline forecast and the AI all read it here.
+   * What places a mon in the turn order, its stages, its item and the wind left out: its base Speed, and
+   * the share of tempo its status, its talent and the field give or take. For the AI.
    */
-  getEffectiveSpeed(pokemonId: string): number {
-    const pokemon = this.state.pokemon.get(pokemonId);
-    if (!pokemon) {
-      return 0;
-    }
-    return Math.floor(
-      effectiveBaseSpeed(pokemon) * conditionSpeedMultiplier(this.speedContext(), pokemon),
-    );
+  getTurnOrderSpeed(pokemon: PokemonInstance): { baseSpeed: number; tempo: number } {
+    return {
+      baseSpeed: turnOrderBaseSpeed(pokemon),
+      tempo: speedTempoMultiplier(speedTempoStages(this.speedContext(), pokemon)),
+    };
   }
 
   private speedContext(): SpeedContext {
@@ -6747,7 +6745,7 @@ export class BattleEngine {
     if (!pokemon) {
       return 0;
     }
-    const baseStat = this.getEffectiveSpeed(pokemonId);
+    const baseStat = turnOrderBaseSpeed(pokemon);
     const stages = pokemon.statStages[StatName.Speed] ?? 0;
     // Trick Room ("Distorsion"): inside a zone the tempo is reflected — feed an inverted base Speed
     // (and inverted Speed stages) through the usual curve so slow mons act first while the gain stays
@@ -6756,6 +6754,10 @@ export class BattleEngine {
     const base = inDistortion
       ? computeCtGain(invertedDistortionSpeed(baseStat), -stages)
       : computeCtGain(baseStat, stages);
+    // Glissade, Délestage, paralysis and the like multiply the gain past the curve. The zone turns them
+    // around too: the slowed act more often there.
+    const speedStages = speedTempoStages(this.speedContext(), pokemon);
+    const speedTempo = speedTempoMultiplier(inDistortion ? -speedStages : speedStages);
     // Vent Arrière (tailwind): a mon aligned with the wind gains ×1.5 tempo, applied AFTER the
     // Distorsion inversion so a mon both in a zone and aligned still gets the wind boost on its
     // (already inverted) gain.
@@ -6763,7 +6765,7 @@ export class BattleEngine {
     // Zone Magique (magic-room) suppresses held-item effects while the holder stands inside it.
     const item = effectiveHeldItem(this.state, pokemon, this.itemRegistry);
     const modifier = item?.onCtGainModify?.({ pokemon }) ?? 1.0;
-    return Math.round(base * windMultiplier * modifier);
+    return Math.round(base * speedTempo * windMultiplier * modifier);
   }
 
   /**
