@@ -2276,14 +2276,16 @@ export class BattleEngine {
   isBoundToFail(pokemonId: string, moveId: string): boolean {
     const pokemon = this.state.pokemon.get(pokemonId);
     const move = this.moveRegistry.get(moveId);
+    if (pokemon === undefined || move === undefined) {
+      return false;
+    }
+    const effectiveMove = this.resolveEffectiveMove(pokemon, move);
     return (
-      pokemon !== undefined &&
-      move !== undefined &&
-      (!this.meetsUsageConditions(pokemon, this.resolveEffectiveMove(pokemon, move)) ||
-        this.lacksStockpileFor(pokemon, move) ||
-        (pokemon.chargingMove !== undefined && this.brokenCharge(pokemon, move) !== null) ||
-        // Protéen gives its holder the type just in time.
-        !(this.hasRequiredType(pokemon, move) || this.isAboutToAdoptMoveType(pokemon)))
+      !this.meetsUsageConditions(pokemon, effectiveMove) ||
+      this.lacksStockpileFor(pokemon, effectiveMove) ||
+      (pokemon.chargingMove !== undefined && this.brokenCharge(pokemon, move) !== null) ||
+      // Protéen gives its holder the type just in time.
+      !(this.hasRequiredType(pokemon, effectiveMove) || this.isAboutToAdoptMoveType(pokemon))
     );
   }
 
@@ -4067,7 +4069,7 @@ export class BattleEngine {
     // (`lastOffensiveActionAtAction === lastActedAtAction`). Reinterprets canon "fails if the target
     // isn't attacking" on the sequential CT timeline, with freshness (avoids the sticky
     // "attacked once, forever aggressive" of lastUsedMoveId).
-    if (move.failsUnlessTargetAggressive === true && targets.length > 0) {
+    if (effectiveMove.failsUnlessTargetAggressive === true && targets.length > 0) {
       const suckerTarget = targets[0];
       const targetIsAggressive =
         suckerTarget !== undefined &&
@@ -4086,7 +4088,7 @@ export class BattleEngine {
     }
 
     // Relâche / Avale (spit-up / swallow, plan 162): fizzle (CT paid) with no stockpile layer.
-    const lacksStockpile = this.lacksStockpileFor(pokemon, move);
+    const lacksStockpile = this.lacksStockpileFor(pokemon, effectiveMove);
     if (lacksStockpile) {
       const failEvent: BattleEvent = {
         type: BattleEventType.MoveFailed,
@@ -4109,10 +4111,12 @@ export class BattleEngine {
      * qu'autoriser la poursuite de la résolution, et le bloc d'auto-K.O. revérifie ses conditions.
      */
     this.selfKoPending =
-      move.isExplosion === true || move.selfKo === true || move.selfKoOnConnect === true;
+      effectiveMove.isExplosion === true ||
+      effectiveMove.selfKo === true ||
+      effectiveMove.selfKoOnConnect === true;
 
     let dampFizzled = false;
-    if (move.isExplosion === true || move.stoppedByDamp === true) {
+    if (effectiveMove.isExplosion === true || effectiveMove.stoppedByDamp === true) {
       const dampHolder = findDampInTargets(pokemon, targets, effectiveMove);
       if (dampHolder) {
         dampFizzled = true;
@@ -4137,7 +4141,7 @@ export class BattleEngine {
 
     // Dream Eater (B2): the move fails unless the target is asleep. Drop awake targets; if that
     // leaves nothing to hit, the move fizzles (no damage / no drain) but still counts as used.
-    if (move.requiresTargetAsleep === true && targets.length > 0) {
+    if (effectiveMove.requiresTargetAsleep === true && targets.length > 0) {
       const asleepTargets = targets.filter((target) =>
         target.statusEffects.some((status) => status.type === StatusType.Asleep),
       );
@@ -4156,8 +4160,8 @@ export class BattleEngine {
 
     // Flamme Ultime (burn-up) needs the user's type. Fizzles here, before damage, like a called move
     // whose conditions aren't met.
-    if (!conditionsMet || !this.hasRequiredType(pokemon, move)) {
-      for (const failEvent of moveFailed(pokemon.id, conditionsMet ? move : effectiveMove)) {
+    if (!conditionsMet || !this.hasRequiredType(pokemon, effectiveMove)) {
+      for (const failEvent of moveFailed(pokemon.id, effectiveMove)) {
         this.emit(failEvent);
         events.push(failEvent);
       }
@@ -4220,10 +4224,10 @@ export class BattleEngine {
           });
 
     // Écho (echoed-voice): the damage above was worked out at this very step.
-    if (move.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
+    if (effectiveMove.dynamicPower?.kind === DynamicPowerKind.EchoCrescendo) {
       this.state.echoStreak = {
         ...this.state.echoStreak,
-        [pokemon.playerId]: nextEchoStreak(this.state, pokemon.playerId, moveId),
+        [pokemon.playerId]: nextEchoStreak(this.state, pokemon.playerId, effectiveMove.id),
       };
     }
 
@@ -4370,13 +4374,13 @@ export class BattleEngine {
     //  - Plain self-KO (Souvenir, Vœu Soin): unconditional, NOT blocked by Moiteur.
     //  - Conditional self-KO (Tout ou Rien): faints only if the move connected on a non-self target.
     // Emit the self-damage (recoil) first so the renderer animates the HP bar down before the KO.
-    const explosionSelfKo = move.isExplosion === true && !dampFizzled;
+    const explosionSelfKo = effectiveMove.isExplosion === true && !dampFizzled;
     // Souvenir stopped by Abri spares its user.
     const isShielded = effectEvents.some(
       (event) => event.type === BattleEventType.DefenseTriggered && event.blocked,
     );
-    const plainSelfKo = move.selfKo === true && !isShielded;
-    const connectSelfKo = move.selfKoOnConnect === true && moveConnected;
+    const plainSelfKo = effectiveMove.selfKo === true && !isShielded;
+    const connectSelfKo = effectiveMove.selfKoOnConnect === true && moveConnected;
     if ((explosionSelfKo || plainSelfKo || connectSelfKo) && pokemon.currentHp > 0) {
       const selfDamage = pokemon.currentHp;
       pokemon.currentHp = 0;
@@ -4492,6 +4496,7 @@ export class BattleEngine {
     // Lock-in multi-turn (plan 149): advance the rampage counter — locks on the first cast, ticks
     // down each turn, self-confuses (Mania / Danse Fleurs / Colère / Grand Courroux) or wakes/blocks
     // sleep (Brouhaha) as it resolves. Runs whatever the cast's outcome (a miss still burns a turn).
+    // Called by another move, a rampage lasts one turn: its user may not know the move to repeat.
     if (isLockInMove(move) && pokemon.currentHp > 0) {
       for (const event of resolveLockIn(
         pokemon,
@@ -4541,7 +4546,7 @@ export class BattleEngine {
     // Absentéisme (truant): every move is followed by a loafing turn, the recharge lock.
     const holderAbility = this.abilityRegistry?.getForPokemon(pokemon);
     const loafs = holderAbility?.loafsAfterMove === true;
-    if (holderAbility && loafs && pokemon.currentHp > 0 && !move.recharge) {
+    if (holderAbility && loafs && pokemon.currentHp > 0 && !effectiveMove.recharge) {
       const truantEvent: BattleEvent = {
         type: BattleEventType.AbilityActivated,
         pokemonId: pokemon.id,
@@ -4551,7 +4556,7 @@ export class BattleEngine {
       this.emit(truantEvent);
       events.push(truantEvent);
     }
-    if ((move.recharge || loafs) && pokemon.currentHp > 0) {
+    if ((effectiveMove.recharge || loafs) && pokemon.currentHp > 0) {
       pokemon.recharging = true;
       const rechargeEvent: BattleEvent = {
         type: BattleEventType.RechargeStarted,

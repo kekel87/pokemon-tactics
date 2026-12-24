@@ -10,7 +10,15 @@ import { PokemonGender } from "../enums/pokemon-gender";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
-import { damageTo, eventTypes, FOE_TILE, playMove, selectableMoves, setupMove } from "../testing";
+import {
+  CASTER_TILE,
+  damageTo,
+  eventTypes,
+  FOE_TILE,
+  playMove,
+  selectableMoves,
+  setupMove,
+} from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveWeight } from "./effective-weight";
 import { postFieldTerrain } from "./field-terrain-system";
@@ -116,6 +124,60 @@ describe("moves called by Métronome", () => {
     expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
     expect(eventTypes(events)).not.toContain(BattleEventType.MoveMissed);
     expect(foe.currentHp).toBe(400);
+  });
+
+  const playCalled = (calledMoveId: string, options: Parameters<typeof playMove>[1] = {}) => {
+    vi.spyOn(Math, "random").mockReturnValue(0.3);
+    const pendingCalledMove = { sourceMoveId: "metronome", calledMoveId, reveal: true };
+    return playMove("metronome", {
+      ...options,
+      caster: { ...options.caster, pendingCalledMove },
+    });
+  };
+
+  it.each(["sucker-punch", "dream-eater", "burn-up", "double-shock", "spit-up"])(
+    "%s fails for want of what it asks of its user or target",
+    (calledMoveId) => {
+      const { events, foe } = playCalled(calledMoveId);
+
+      expect(eventTypes(events)).toContain(BattleEventType.MoveFailed);
+      expect(foe.currentHp).toBe(400);
+    },
+  );
+
+  it.each(["self-destruct", "mind-blown"])(
+    "%s is stopped by Moiteur, at no cost",
+    (calledMoveId) => {
+      const options = { at: CASTER_TILE, foe: { abilityId: "damp" } };
+      const { caster, foe } = playCalled(calledMoveId, options);
+
+      expect([caster.currentHp, foe.currentHp]).toEqual([400, 400]);
+    },
+  );
+
+  it.each(["self-destruct", "memento", "final-gambit"])(
+    "%s costs its user its life",
+    (calledMoveId) => {
+      const at = calledMoveId === "self-destruct" ? CASTER_TILE : FOE_TILE;
+
+      expect(playCalled(calledMoveId, { at }).caster.currentHp).toBe(0);
+    },
+  );
+
+  it("Ultralaser leaves its user to recharge", () => {
+    expect(playCalled("hyper-beam").caster.recharging).toBe(true);
+  });
+
+  it("Écho starts its streak", () => {
+    expect(playCalled("echoed-voice").state.echoStreak).toEqual({ [PlayerId.Player1]: 1 });
+  });
+
+  it("Colère lasts one turn: its user may not know the move to repeat", () => {
+    const { caster, foe } = playCalled("outrage");
+
+    expect(foe.currentHp).toBeLessThan(400);
+    expect(caster.lockInMoveId).toBeUndefined();
+    expect(caster.volatileStatuses).toEqual([]);
   });
 });
 
