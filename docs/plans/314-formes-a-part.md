@@ -326,7 +326,7 @@ Le mécanisme de Giratina et d'Arceus (`decision-1281`) suffit : une ligne par c
 - Au début du combat, chaque porteur reçoit ses formes déjà calculées avec son niveau, sa nature et sa répartition. Le core ne lit donc jamais les données.
 - Un seul point d'entrée, `packages/core/src/battle/battle-form.ts` (`changeBattleForm`), applique les règles communes de la section 2. `setVisualForm` reste pour Ceriflor et Mimiqui.
 - L'identifiant de départ est gardé, pour le K.O. et la clause d'espèce.
-- État de combat nouveau : `NETWORK_VERSION` monte une fois, à l'intégration (22 sur main, 21 sur `c2-suite`).
+- État de combat nouveau : `NETWORK_VERSION` monte une fois, à l'intégration (22 sur main, 24 sur `reunion`).
 
 ### Changements de structure à valider avant de coder
 

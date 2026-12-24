@@ -480,7 +480,7 @@ La traînée est entièrement **jaune** (`#ffdd44`). La couleur d'intention (rou
 | **Abri** / Protect | Bloque de face et de côtés toute la capacité : dégâts, statuts, baisses de stats, poussée. Passent quand même celles qu'Abri n'arrête pas au canon (Hurlement, Regard Noir, Buée Noire, pièges…). | Directionnel (dos vulnérable). Pas de spam penalty. |
 | **Détection** / Detect | Clone d'Abri. | Distribution roster différente. |
 | **Garde Large** / Wide Guard | Bloque les attaques de zone, effets ajoutés compris, sur le lanceur et ses alliés à 2 tiles ou moins, sauf celles venant de derrière chacun (comme Abri). Protégé = dans le rayon au moment du coup (entrer protège, sortir non). Un allié n'est couvert que s'il est en ligne de vue du lanceur (un mur entre les deux casse la couverture). | Portée localisée, directionnel. |
-| **Prévention** / Quick Guard | Bloque prochaine attaque reçue (toute direction). Consommé en 1 coup. | Omnidirectionnel mais 1 usage. |
+| **Prévention** / Quick Guard | Bloque prochaine attaque reçue (toute direction), effets compris. Consommé en 1 coup : les coups suivants d'une attaque multiple passent. | Omnidirectionnel mais 1 usage. |
 | **Riposte** / Counter | Prend dégâts contact, renvoie ×2. Actif toute la durée. | Contact uniquement. |
 | **Voile Miroir** / Mirror Coat | Prend dégâts distance, renvoie ×2. | Distance uniquement. |
 | **Fulmifer** / Metal Burst | Prend dégâts (contact ou distance), renvoie ×1.5. | Universel, multiplicateur faible. |

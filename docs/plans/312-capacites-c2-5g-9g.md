@@ -26,6 +26,8 @@
 
 Total : **89 capacités**, dont **86 à coder ici** et **3 à reporter** (section « Sans porteur ou à reporter »). Chaque capacité est rangée dans la première génération où elle apparaît à l'inventaire, pas dans celle de sa création (d'où Sheauriken en 5G).
 
+Sur la branche `reunion` (24/12/2026) : lots 5a à 6f et 7b à 7e codés, soit **41 des 86** ; le lot 7a et les lots 8a à 9g, soit **45**, sont sur `c2-7g-9g`. Avec les plans 314, 316 et 317, le jeu y compte 1 075 Pokémon et formes, 722 capacités, 292 talents et 220 objets.
+
 ## Règle de choix
 
 1. L'effet de Pokémon Champions quand la capacité y est, sinon celui du dernier jeu qui l'a.
@@ -318,7 +320,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - L'IA lance chaque capacité au moins dans un cas favorable testé, et jamais quand elle échouera à coup sûr.
 - Textes en français, anglais et espagnol ; infobulle juste pour chaque effet nouveau.
 - L'inventaire C2 des générations 5 à 9 ne contient plus que les reportées (et Puissance Cachée).
-- `NETWORK_VERSION` montée à l'intégration ; gate complet vert.
+- `NETWORK_VERSION` montée à l'intégration (24 sur `reunion`) ; gate complet vert.
 
 ## Choix par défaut à valider
 
@@ -384,6 +386,9 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 - **7d, Déluge Plasmique.** La zone se voit par un anneau permanent au sol, comme toutes les auras depuis le plan 182, avec une pastille 🌩️ sur la barre de vie du porteur. Ball'Météo sans météo et Jugement sans Plaque deviennent Électrik. Le statut n'est pas un effet secondaire : Sans Limite et Écran Poudre n'y changent rien.
 - **7e, Blockhaus.** Le poison passe par les barrières habituelles (type, Vaccin, Rune Protect, statut déjà présent) ; Corrosion chez le porteur empoisonne aussi l'Acier ; le Clone de l'agresseur ne le protège pas (Showdown).
 - **7e, Clepto-Mânes.** Corps Sain et Brume ne retiennent pas les crans volés ; Contestation et Simple modifient ce que le voleur gagne (Showdown). La prévision compte déjà les crans volés, défense de la cible comprise.
+- **Réunion, Moiteur.** Brise Moule et les capacités qui ignorent les talents la traversent, sauf si le porteur tient un Garde-Talent (Showdown).
+- **Réunion, Prévention.** Elle arrête l'attaque entière, effets compris, quand celle-ci n'a qu'un coup ; contre plusieurs coups, elle arrête le premier et les suivants passent.
+- **Réunion, Tête de Roc.** Elle épargne le vrai recul (Herblast), pas les PV payés (Métalaser, Caboche-Kaboum).
 
 ## Recette
 

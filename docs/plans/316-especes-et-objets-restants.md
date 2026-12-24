@@ -58,4 +58,4 @@ Lu dans le code de Pokémon Showdown (`sim/pokemon.ts`, `data/moves.ts`, `data/i
 
 - L'IA ne cherche pas à déclencher ou à éviter ces objets, comme pour le Bouton Fuite. Elle voit le Point de Mire dans
   ses dégâts et n'attaque pas un talent qu'elle sait gardé.
-- `NETWORK_VERSION` à augmenter à l'intégration : roster et règles changent.
+- `NETWORK_VERSION` : 24 sur la branche `reunion`, roster et règles changent.

@@ -132,7 +132,12 @@ import {
  * capacités et des objets. La 22 est prise sur `main` par les capacités C2 des générations 2 à 4 et
  * les règles corrigées avec elles. Deux builds ne calculent plus le même combat.
  */
-export const NETWORK_VERSION = 23;
+/**
+ * 23 → 24 (2026-12-24) : réunion des capacités à mécanique nouvelle (plan 312), des formes à part
+ * (plan 314), des espèces et objets restants (plan 316) et des talents sans effet (plan 317). Les
+ * critiques fréquents et l'ordre des tours changent aussi : deux builds ne calculent plus le même combat.
+ */
+export const NETWORK_VERSION = 24;
 
 /**
  * Durée d'un tour en ligne — **déplacée dans `timings.ts`**, réexportée ici (plan 213).
