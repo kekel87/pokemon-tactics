@@ -14,6 +14,8 @@ import { focusPickerEntry } from "./picker-focus";
 
 export interface PokemonPickerOptions {
   onSelect: (pokemon: PlayablePokemon) => void;
+  /** A Pokémon is under the pointer or holds the focus: it may be picked next. */
+  onPointed?: (pokemon: PlayablePokemon) => void;
   /** A Pokémon the team cannot take twice: greyed, with the reason. */
   isTaken?: (pokemonId: string) => boolean;
 }
@@ -222,6 +224,9 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
         badge.textContent = t("teamBuilder.picker.taken");
         cell.appendChild(badge);
       }
+      const point = (): void => options.onPointed?.(pokemon);
+      cell.addEventListener("pointerenter", point);
+      cell.addEventListener("focus", point);
       cell.addEventListener("click", () => {
         options.onSelect(pokemon);
         modal.close();

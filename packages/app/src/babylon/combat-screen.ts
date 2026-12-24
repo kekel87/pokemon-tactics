@@ -80,6 +80,7 @@ import type { Navigate, Screen } from "../app/screen-manager.js";
 import type { CombatSetup, ScreenParamsById } from "../app/screens.js";
 import { battleAudioReady } from "../audio/audio-preload";
 import { createBattleAudio } from "../audio/battle-audio";
+import { cryId } from "../audio/cry-id";
 import {
   MusicDim,
   playBattleMusic,
@@ -88,6 +89,7 @@ import {
   stopMusic,
 } from "../audio/music-player";
 import { resolveMusicId } from "../audio/music-tracks";
+import { preloadSoundBundle } from "../audio/sound-bank";
 import { forcedBattleSeed } from "../capture-seed";
 import {
   FIELD_TERRAIN_COLOR_ELECTRIC,
@@ -682,6 +684,7 @@ export function runBattle(options: {
   // Le son du combat (plan 238) : branché ici pour que la partie, le bac à sable et l'atelier
   // l'entendent tous trois.
   const battleAudio = createBattleAudio({
+    species: [...battle.state.pokemon.values()].map((pokemon) => pokemon.definitionId),
     speciesOf: (pokemonId) => battle.state.pokemon.get(pokemonId)?.definitionId,
     isSoundMove: (moveId) => battle.moveDefinitions.get(moveId)?.flags?.sound === true,
     turnCries: options.turnCries ?? true,
@@ -2142,7 +2145,11 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     const resume = params.resume;
     const sharedReplay = params.replay;
     const replayData = sharedReplay?.data;
-    startBattleMusic(setup ?? resume?.setup ?? replayData?.setup);
+    const battleSetup = setup ?? resume?.setup ?? replayData?.setup;
+    const fighters = battleSetup?.teams.flatMap((team) => team.pokemonDefinitionIds) ?? [];
+    startBattleMusic(battleSetup);
+    // Ahead of the sprites, several times heavier: on a slow line the cries come in first.
+    preloadSoundBundle(fighters.map(cryId));
     // A resumed battle carries the map it was played on; `params.mapUrl` and `resume.mapUrl` agree
     // today, but the saved one is the authority — the engine is rebuilt from it. Same for a replay.
     const mapUrl = replayData?.mapUrl ?? resume?.mapUrl ?? params.mapUrl;
@@ -2203,9 +2210,10 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
           return;
         }
         overlay.setProgress(0.6);
-        await preloadCombatSprites(
-          replayData.setup.teams.flatMap((team) => team.pokemonDefinitionIds),
-        );
+        await Promise.all([
+          preloadCombatSprites(fighters),
+          battleAudioReady(replayData.setup.musicId, fighters),
+        ]);
         if (localAbort.signal.aborted) {
           overlay.cancel();
           return;
@@ -2224,11 +2232,6 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
         backToBattleStadium(ReplayFailure.LoadFailed, error);
         return;
       }
-      await battleAudioReady(replayData.setup.musicId);
-      if (localAbort.signal.aborted) {
-        overlay.cancel();
-        return;
-      }
       overlay.setProgress(1);
       await overlay.finish();
       return;
@@ -2244,9 +2247,12 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
           return;
         }
         overlay.setProgress(0.6);
-        // Only the sprite atlases have to be warm before the billboards appear, exactly as on the
-        // placement path — the battle itself already has its position.
-        await preloadCombatSprites(resume.setup.teams.flatMap((team) => team.pokemonDefinitionIds));
+        // Only the sprite atlases and the sounds have to be warm before the billboards appear, exactly
+        // as on the placement path — the battle itself already has its position.
+        await Promise.all([
+          preloadCombatSprites(fighters),
+          battleAudioReady(resume.setup.musicId, fighters),
+        ]);
         if (localAbort.signal.aborted) {
           overlay.cancel();
           return;
@@ -2281,11 +2287,6 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
         navigate("main-menu", undefined);
         return;
       }
-      await battleAudioReady(resume.setup.musicId);
-      if (localAbort.signal.aborted) {
-        overlay.cancel();
-        return;
-      }
       overlay.setProgress(1);
       await overlay.finish();
       return;
@@ -2311,10 +2312,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     }
     overlay.setProgress(0.6);
     // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
-    await Promise.all([
-      preloadCombatSprites(setup.teams.flatMap((team) => team.pokemonDefinitionIds)),
-      battleAudioReady(setup.musicId),
-    ]);
+    await Promise.all([preloadCombatSprites(fighters), battleAudioReady(setup.musicId, fighters)]);
     if (localAbort.signal.aborted) {
       overlay.cancel();
       return;

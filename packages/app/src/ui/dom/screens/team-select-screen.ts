@@ -32,6 +32,7 @@ import type { Navigate, Screen } from "../../../app/screen-manager";
 import type { NetworkIntent } from "../../../app/screens";
 import { musicDisplayName } from "../../../audio/music-names";
 import { resolveMusicId } from "../../../audio/music-tracks";
+import { preloadSoundBundle } from "../../../audio/sound-bank";
 import { getLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
 import { focusableControls } from "../../../input/focus-navigation";
@@ -1361,6 +1362,9 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
 
   return {
     async mount(host, params) {
+      // What every battle plays, fetched while the teams are being chosen: at launch, only the
+      // fighters' cries are left to compete with their sprites.
+      preloadSoundBundle();
       countScreen(TelemetryScreen.TeamSelect);
       networkIntent = params.network;
 

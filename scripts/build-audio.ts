@@ -12,21 +12,36 @@
  *   - the roster's cries from PokeAPI/cries (`latest`: the current games' cries, by dex number).
  *
  * Each sound is peak-normalised and encoded as its own small mono mp3 (see `encodingOf`), then
- * concatenated into ONE shipped file, `packages/app/public/assets/audio/sounds.bin`, indexed by
- * `sounds-manifest.json` (byte range and duration of each sound, timed sounds of each move). Two files in
- * the build whatever the number of sounds (itch.io's 1000-file wall, decision-1138). No audio
- * sprite: decoding 13 minutes of audio in one block costs ~150 MB of RAM, and mp3 encoder padding
- * shifts sprite offsets differently in each browser — each sound is decoded on demand instead.
+ * concatenated into the shipped files of `packages/app/public/assets/audio/`, split like the sprites
+ * (plan 267) so that a battle fetches only its generations:
+ *   - `sounds-base.bin`    — everything but the cries (moves, hits, effects), for every battle;
+ *   - `sounds-gen-<n>.bin` — the cries of one generation's species.
+ * `sounds-manifest.json` indexes them all (file, byte range and duration of each sound, timed sounds
+ * of each move) and carries each file's content hash: the runtime puts it in the URL, so a rebuilt
+ * file is never read from the browser's cache of the former one. A handful of files whatever the
+ * number of sounds (itch.io's 1000-file wall, decision-1138). No audio sprite: decoding 13 minutes of
+ * audio in one block costs ~150 MB of RAM, and mp3 encoder padding shifts sprite offsets differently
+ * in each browser — each sound is decoded on demand instead.
  *
  * Usage: pnpm build-audio (re-downloads and re-encodes only what is missing from the cache)
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
+import { generationFileKey } from "./pokedex-generations.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/audio");
@@ -44,6 +59,18 @@ const REFERENCE_POKEMON_PATH = join(ROOT_DIR, "packages/data/reference/pokemon.j
 const POKEROGUE_FRAME_MS = 50;
 const DOWNLOAD_CONCURRENCY = 8;
 const PEAK_TARGET_DB = -1;
+/**
+ * A cry whose mean level stays under `FAINT_CRY_DB` once peak-normalised (one loud transient, the
+ * rest a murmur) is raised to `RAISED_CRY_DB`, a limiter holding its peaks — the others average -11
+ * to -14 dB. Every other sound is left exactly as it is.
+ */
+const FAINT_CRY_DB = -22;
+const RAISED_CRY_DB = -16;
+/** The limiter's ceiling: mp3 decoding overshoots it a little, and must not clip. */
+const LIMITER_CEILING_DB = -2;
+/** The file of the sounds any battle may play: all but the cries. */
+const BASE_FILE = "base";
+const HASH_LENGTH = 8;
 
 /**
  * Interface sound key → PokeRogue `audio/ui/` file (plan 240): the cursor moving, a window opening,
@@ -100,6 +127,8 @@ const MOVE_SOUND_BORROWS: Readonly<Record<string, string>> = {
   "dragon-cheer": "helping-hand",
   "mirror-move": "mimic",
   copycat: "role-play",
+  "stuff-cheeks": "swallow",
+  "court-change": "ally-switch",
 };
 
 interface PokeRogueSoundEvent {
@@ -195,23 +224,36 @@ function durationMs(file: string): number {
   return Math.ceil(Number(output) * 1000);
 }
 
-function encode(sourceFile: string, soundId: string): string {
-  const { sampleRate, bitrate } = encodingOf(soundId);
-  const encodedFile = join(
-    ENCODED_DIR,
-    `${soundId.replace(/[^a-zA-Z0-9-]/g, "_")}-${sampleRate}-${bitrate}.mp3`,
-  );
-  if (existsSync(encodedFile)) {
-    return encodedFile;
-  }
+interface Levels {
+  mean: number;
+  peak: number;
+}
+
+function levelsOf(file: string): Levels {
   // volumedetect reports on stderr.
   const detection = spawnSync(
     "ffmpeg",
-    ["-hide_banner", "-i", sourceFile, "-af", "volumedetect", "-f", "null", "-"],
+    ["-hide_banner", "-i", file, "-af", "volumedetect", "-f", "null", "-"],
     { encoding: "utf8" },
   ).stderr;
-  const peak = Number(/max_volume: (-?[\d.]+) dB/.exec(detection)?.[1] ?? 0);
-  const gain = PEAK_TARGET_DB - peak;
+  const read = (name: string): number =>
+    Number(new RegExp(`${name}_volume: (-?[\\d.]+) dB`).exec(detection)?.[1] ?? 0);
+  return { mean: read("mean"), peak: read("max") };
+}
+
+function encodedFileOf(soundId: string, variant = ""): string {
+  const { sampleRate, bitrate } = encodingOf(soundId);
+  const name = soundId.replace(/[^a-zA-Z0-9-]/g, "_");
+  return join(ENCODED_DIR, `${name}-${sampleRate}-${bitrate}${variant}.mp3`);
+}
+
+function encodeWith(
+  sourceFile: string,
+  soundId: string,
+  filter: string,
+  encodedFile: string,
+): void {
+  const { sampleRate, bitrate } = encodingOf(soundId);
   execFileSync(
     "ffmpeg",
     [
@@ -222,7 +264,7 @@ function encode(sourceFile: string, soundId: string): string {
       "-i",
       sourceFile,
       "-af",
-      `volume=${gain.toFixed(2)}dB`,
+      filter,
       "-ac",
       "1",
       "-ar",
@@ -235,7 +277,34 @@ function encode(sourceFile: string, soundId: string): string {
     ],
     { stdio: "inherit" },
   );
+}
+
+function encode(sourceFile: string, soundId: string): string {
+  const encodedFile = encodedFileOf(soundId);
+  if (!existsSync(encodedFile)) {
+    const gain = PEAK_TARGET_DB - levelsOf(sourceFile).peak;
+    encodeWith(sourceFile, soundId, `volume=${gain.toFixed(2)}dB`, encodedFile);
+  }
   return encodedFile;
+}
+
+/** A cry, raised when it comes out faint (see `FAINT_CRY_DB`). */
+function encodeCry(sourceFile: string, soundId: string): string {
+  const raisedFile = encodedFileOf(soundId, "-raised");
+  if (existsSync(raisedFile)) {
+    return raisedFile;
+  }
+  const encodedFile = encode(sourceFile, soundId);
+  const { mean } = levelsOf(encodedFile);
+  if (mean >= FAINT_CRY_DB) {
+    return encodedFile;
+  }
+  const gain = RAISED_CRY_DB - mean + PEAK_TARGET_DB - levelsOf(sourceFile).peak;
+  // `level=disabled`: by default the limiter brings its output back up to 0 dB.
+  const limiter = `alimiter=limit=${LIMITER_CEILING_DB}dB:level=disabled`;
+  encodeWith(sourceFile, soundId, `volume=${gain.toFixed(2)}dB,${limiter}`, raisedFile);
+  console.log(`${soundId}: ${mean} dB raised to ${levelsOf(raisedFile).mean} dB`);
+  return raisedFile;
 }
 
 async function main(): Promise<void> {
@@ -337,44 +406,63 @@ async function main(): Promise<void> {
     ).map((pokemon) => [pokemon.id, pokemon.dexNumber]),
   );
   const missingCries: string[] = [];
-  // A form plays its species' cry (`cry-id.ts`).
-  const species = playablePokemon.filter(({ id }) => getSpeciesId(id) === id);
-  await inBatches(species, async ({ id }) => {
+  /** Sound id → key of the shipped file it goes to; `base` when absent. */
+  const cryFiles = new Map<string, string>();
+  // A form plays its species' cry (`cry-id.ts`), whether or not the base form is itself playable.
+  const speciesIds = [...new Set(playablePokemon.map(({ id }) => getSpeciesId(id)))];
+  await inBatches(speciesIds, async (id) => {
     const dexNumber = dexNumbers.get(id);
     const raw = join(RAW_DIR, "cries", `${id}.ogg`);
     if (dexNumber !== undefined && (await download(`${POKEAPI_CRIES_URL}/${dexNumber}.ogg`, raw))) {
       sources.set(`cry:${id}`, raw);
+      cryFiles.set(`cry:${id}`, generationFileKey(dexNumber));
     } else {
       missingCries.push(id);
     }
   });
 
-  const chunks: Buffer[] = [];
-  const sounds: Record<string, [number, number, number]> = {};
-  let offset = 0;
+  const chunksByFile = new Map<string, Buffer[]>();
+  const sizes = new Map<string, number>();
+  const sounds: Record<string, [offset: number, length: number, durationMs: number, file: string]> =
+    {};
   for (const [soundId, sourceFile] of [...sources].sort(([a], [b]) => a.localeCompare(b))) {
-    const encodedFile = encode(sourceFile, soundId);
+    const cryFile = cryFiles.get(soundId);
+    const file = cryFile ?? BASE_FILE;
+    const encodedFile =
+      cryFile === undefined ? encode(sourceFile, soundId) : encodeCry(sourceFile, soundId);
     const bytes = readFileSync(encodedFile);
-    sounds[soundId] = [offset, bytes.length, durationMs(encodedFile)];
-    chunks.push(bytes);
-    offset += bytes.length;
+    const offset = sizes.get(file) ?? 0;
+    sounds[soundId] = [offset, bytes.length, durationMs(encodedFile), file];
+    chunksByFile.set(file, [...(chunksByFile.get(file) ?? []), bytes]);
+    sizes.set(file, offset + bytes.length);
   }
 
   const moves = Object.fromEntries(
     Object.entries(moveEvents).sort(([a], [b]) => a.localeCompare(b)),
   );
 
-  writeFileSync(join(BUNDLE_DIR, "sounds.bin"), Buffer.concat(chunks));
+  for (const stale of readdirSync(BUNDLE_DIR).filter((entry) => /^sounds-.*\.bin$/.test(entry))) {
+    rmSync(join(BUNDLE_DIR, stale));
+  }
+  /** File key → content hash, which the runtime puts in the file's URL. */
+  const files: Record<string, string> = {};
+  for (const [file, chunks] of [...chunksByFile].sort(([a], [b]) => a.localeCompare(b))) {
+    const bytes = Buffer.concat(chunks);
+    writeFileSync(join(BUNDLE_DIR, `sounds-${file}.bin`), bytes);
+    files[file] = createHash("sha256").update(bytes).digest("hex").slice(0, HASH_LENGTH);
+  }
   const effects = Object.fromEntries(
     Object.entries(effectEvents).sort(([a], [b]) => a.localeCompare(b)),
   );
   writeFileSync(
     join(BUNDLE_DIR, "sounds-manifest.json"),
-    `${JSON.stringify({ sounds, moves, effects })}\n`,
+    `${JSON.stringify({ files, sounds, moves, effects })}\n`,
   );
 
   console.log(
-    `${Object.keys(sounds).length} sounds, ${(offset / 1024 / 1024).toFixed(2)} MB — ` +
+    `${Object.keys(sounds).length} sounds (${[...sizes]
+      .map(([file, size]) => `${file} ${(size / 1024 / 1024).toFixed(2)} MB`)
+      .join(", ")}) — ` +
       `${Object.keys(moves).length}/${moveIds.length} moves with sounds` +
       (missingAnims.length > 0 ? `, no PokeRogue anim: ${missingAnims.sort().join(", ")}` : "") +
       (missingCries.length > 0 ? `, no PokeAPI cry: ${missingCries.sort().join(", ")}` : ""),
