@@ -237,7 +237,7 @@ const fr: Translations = {
   "status.flinched": "Apeuré",
   "move.tooltip.twoTurnCharge": "⏱ 2 tours",
   "move.tooltip.twoTurnChargeSunSkip": "⏱ 2 tours (Soleil = instant)",
-  "move.tooltip.twoTurnChargeRainSkip": "⏱ 2 tours (Pluie = instant), Atq. Spé. +1",
+  "move.tooltip.twoTurnChargeRainSkip": "⏱ 2 tours (Pluie = instant)",
   "battle.ko": "K.O. !",
   "direction.north": "Nord",
   "direction.east": "Est",

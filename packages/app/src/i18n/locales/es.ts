@@ -236,7 +236,7 @@ const es: Translations = {
   "status.flinched": "Amedrentado",
   "move.tooltip.twoTurnCharge": "⏱ 2 turnos",
   "move.tooltip.twoTurnChargeSunSkip": "⏱ 2 turnos (instantáneo con sol)",
-  "move.tooltip.twoTurnChargeRainSkip": "⏱ 2 turnos (instantáneo con lluvia), At. Esp. +1",
+  "move.tooltip.twoTurnChargeRainSkip": "⏱ 2 turnos (instantáneo con lluvia)",
   "battle.ko": "¡K.O.!",
   "direction.north": "Norte",
   "direction.east": "Este",
