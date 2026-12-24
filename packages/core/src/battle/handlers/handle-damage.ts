@@ -13,6 +13,7 @@ import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { RandomFn } from "../../utils/prng";
 import { abilityScaledStages } from "../ability-scaled-stages";
 import { resolveDefensiveAbility } from "../ability-suppression";
+import { answerLastHit } from "../answer-last-hit";
 import { applyStatStage } from "../apply-stat-stage";
 import { removeAurasOfCaster } from "../aura-system";
 import { beatUpPowers } from "../beat-up-powers";
@@ -142,26 +143,6 @@ function prepareStrikes(context: EffectContext): Map<string, Strike> {
       },
     ]),
   );
-}
-
-/** Courroupace, Folle Furie: the talent that answers the whole move, not each of its hits. */
-function answerLastHit(
-  context: EffectContext,
-  target: PokemonInstance,
-  hpLost: number,
-): BattleEvent[] {
-  const ability = resolveDefensiveAbility(
-    context.abilityRegistry,
-    target,
-    context.attacker,
-    context.move,
-  );
-  const isSilenced =
-    ability?.isSilencedBySheerForce === true &&
-    silencesAfterEffects(context.attacker, context.move);
-  return isSilenced || hpLost <= 0 || target.currentHp <= 0
-    ? []
-    : (ability?.onAfterLastHit?.({ self: target, hpLost }) ?? []);
 }
 
 function dealSingleHit(

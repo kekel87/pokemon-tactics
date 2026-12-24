@@ -192,6 +192,8 @@ export interface AuraCheckContext {
    * aura pass runs after every action, and only a fresh Intimidation target ever needs it.
    */
   readWeather: () => Weather;
+  /** `readWeather` as `self` feels it: no sun nor rain under a Parapluie Solide. */
+  readFeltWeather: () => Weather;
 }
 
 export interface BlockResult {

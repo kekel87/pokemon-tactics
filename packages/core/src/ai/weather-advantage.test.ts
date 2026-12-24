@@ -66,6 +66,7 @@ describe("weatherAdvantage", () => {
   it.each([
     ["solar-power", 0.5],
     ["dry-skin", -0.5],
+    ["flower-gift", 1],
     ["harvest", 0.5],
   ])("counts what the sun is worth to %s, a Parapluie Solide in hand", (abilityId, bare) => {
     const holder = { moveIds: ["tackle"], abilityId };
