@@ -33,13 +33,15 @@ function presentPowerRange(): HitPowerRange {
 
 /**
  * What the forecast must add up: a single value for an ordinary move, one per hit for a multi-hit
- * move. `luck` is Multi-Coups / Dé Pipé, which land the maximum number of hits.
+ * move. `luck` is Multi-Coups / Dé Pipé, which land the maximum number of hits;
+ * `isSureToTouch` spares a move its accuracy roll on each hit.
  */
 export function hitPowerRange(
   move: MoveDefinition,
   attacker: PokemonInstance,
   state: BattleState,
   luck: MultiHitLuck,
+  isSureToTouch: boolean,
 ): HitPowerRange {
   if (move.effects.some((effect) => effect.kind === EffectKind.Present)) {
     return presentPowerRange();
@@ -73,7 +75,7 @@ export function hitPowerRange(
   }
 
   // Each further hit of such a move rolls its own accuracy: only the first one is certain.
-  if (move.perHitAccuracy === true && !luck.landsEveryHit) {
+  if (move.perHitAccuracy === true && !luck.landsEveryHit && !isSureToTouch) {
     let expected = 0;
     let reached = 1;
     for (const power of best) {

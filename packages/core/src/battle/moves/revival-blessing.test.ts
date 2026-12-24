@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { DefensiveKind } from "../../enums/defensive-kind";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
 import { StatName } from "../../enums/stat-name";
 import { StatusType } from "../../enums/status-type";
@@ -14,16 +15,19 @@ import {
   eventTypes,
   FOE_TILE,
   MockPokemon,
+  type PlayedMove,
   playMove,
   selectableMoves,
   setupMove,
 } from "../../testing";
+import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { Position } from "../../types/position";
 import {
   isAssistCallable,
   isMetronomeCallable,
   isSleepTalkCallable,
 } from "../move-copy/callable-moves";
+import { computeMovement } from "../stat-modifier";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -36,7 +40,9 @@ afterEach(() => {
 const MOVE = "revival-blessing";
 const fainted = { currentHp: 0 };
 
-function aims(battle: ReturnType<typeof setupMove>): Position[] {
+type Battle = ReturnType<typeof setupMove>;
+
+function aims(battle: Battle): Position[] {
   return battle.engine
     .getLegalActions(PlayerId.Player1)
     .flatMap((action) =>
@@ -44,13 +50,34 @@ function aims(battle: ReturnType<typeof setupMove>): Position[] {
     );
 }
 
-function cast(battle: ReturnType<typeof setupMove>, targetPosition: Position) {
+function cast(battle: Pick<PlayedMove, "engine">, targetPosition: Position, pokemonId = "caster") {
   return battle.engine.submitAction(PlayerId.Player1, {
     kind: ActionKind.UseMove,
-    pokemonId: "caster",
+    pokemonId,
     moveId: MOVE,
     targetPosition,
   });
+}
+
+function strike(battle: Pick<PlayedMove, "engine">, targetPosition: Position): boolean {
+  return battle.engine.submitAction(PlayerId.Player2, {
+    kind: ActionKind.UseMove,
+    pokemonId: "foe",
+    moveId: "tackle",
+    targetPosition,
+  }).success;
+}
+
+/** An ally that really falls to a blow, next to the foe. */
+function fellAlly(ally: Partial<PokemonInstance> = {}): Battle {
+  const battle = setupMove(MOVE, {
+    ally: { currentHp: 1, moveIds: ["tackle"], ...ally },
+    foe: { position: { x: 3, y: 3 }, moveIds: ["tackle"] },
+  });
+  endTurnsUntil(battle, "foe");
+  expect(strike(battle, ALLY_TILE)).toBe(true);
+  expect(battle.state.pokemon.get("ally")?.currentHp).toBe(0);
+  return battle;
 }
 
 describe("Second Souffle (revival-blessing)", () => {
@@ -71,11 +98,56 @@ describe("Second Souffle (revival-blessing)", () => {
     expect(eventTypes(battle.events)).toContain(BattleEventType.PokemonRevived);
   });
 
-  it("gives the raised ally its turns and its place back", () => {
-    const battle = playMove(MOVE, { at: ALLY_TILE, ally: fainted });
+  it("gives an ally felled in battle its turns and its place back", () => {
+    const battle = fellAlly();
+    endTurnsUntil(battle, "caster");
+    // A body gets no turn: a whole round goes by without it.
+    expect(endTurnsUntil(battle, "caster")).toEqual(["foe"]);
+    expect(cast(battle, ALLY_TILE).success).toBe(true);
     expect(battle.engine.getGrid().getOccupant(ALLY_TILE)).toBe("ally");
-    endTurnsUntil(battle, "ally");
-    expect(battle.state.activePokemonId).toBe("ally");
+    expect(endTurnsUntil(battle, "caster")).toContain("ally");
+  });
+
+  it("raises an ally as good as new, whatever it went through", () => {
+    const battle = fellAlly({
+      timesHit: 3,
+      recharging: true,
+      hasFreshStatBoost: true,
+      rolloutStreak: 3,
+      metronomeStreak: 4,
+      lastEndureAtAction: 2,
+      lastUsedMoveId: "rollout",
+      usedMoveIds: ["rollout"],
+      lastMoveFailed: true,
+      abilityTurnCounter: 3,
+      statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }],
+      statStages: { ...MockPokemon.base.statStages, [StatName.Speed]: 2 },
+    });
+    const fresh = setupMove(MOVE, { ally: { currentHp: 200, moveIds: ["tackle"] } });
+    endTurnsUntil(battle, "caster");
+    expect(cast(battle, ALLY_TILE).success).toBe(true);
+    const raised = battle.state.pokemon.get("ally");
+    const expected = fresh.state.pokemon.get("ally");
+    // Poing de Colère counts the blows of the whole battle.
+    expect(raised).toEqual({
+      ...expected,
+      timesHit: 4,
+      hasFreshStatBoost: undefined,
+      derivedStats: { ...expected?.derivedStats, movement: raised?.derivedStats.movement },
+    });
+    expect(raised?.derivedStats.movement).toBe(
+      computeMovement(MockPokemon.base.baseStats.speed, 0),
+    );
+  });
+
+  it("frees the holder of a Choice item once it is spent", () => {
+    const battle = playMove(MOVE, {
+      at: ALLY_TILE,
+      ally: fainted,
+      caster: { moveIds: [MOVE, "tackle"], heldItemId: HeldItemId.ChoiceBand },
+    });
+    endTurnsUntil(battle, "caster");
+    expect(selectableMoves(battle)).toEqual(new Set(["tackle"]));
   });
 
   it("works once per battle, and is greyed out afterwards", () => {
@@ -121,18 +193,23 @@ describe("Second Souffle (revival-blessing)", () => {
   });
 
   it("stays spent if its user falls and is raised in turn", () => {
-    const battle = playMove(MOVE, { at: ALLY_TILE, ally: fainted, foe: { moveIds: ["tackle"] } });
+    const battle = playMove(MOVE, {
+      at: ALLY_TILE,
+      ally: { ...fainted, moveIds: [MOVE] },
+      foe: { moveIds: ["tackle"] },
+    });
     battle.caster.currentHp = 1;
     endTurnsUntil(battle, "foe");
-    battle.engine.submitAction(PlayerId.Player2, {
-      kind: ActionKind.UseMove,
-      pokemonId: "foe",
-      moveId: "tackle",
-      targetPosition: CASTER_TILE,
-    });
+    expect(strike(battle, CASTER_TILE)).toBe(true);
     expect(battle.caster.currentHp).toBe(0);
-    expect(battle.caster.hasRevivedAlly).toBe(true);
-    expect(battle.ally().hasRevivedAlly).toBeUndefined();
+
+    endTurnsUntil(battle, "ally");
+    expect(cast(battle, CASTER_TILE, "ally").success).toBe(true);
+    expect(battle.caster.currentHp).toBe(200);
+    battle.ally().currentHp = 0;
+    endTurnsUntil(battle, "caster");
+    expect(selectableMoves(battle)).not.toContain(MOVE);
+    expect(cast(battle, ALLY_TILE).success).toBe(false);
   });
 
   it.each([isMetronomeCallable, isAssistCallable, isSleepTalkCallable])(
