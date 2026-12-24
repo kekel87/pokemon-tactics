@@ -760,6 +760,7 @@ const fr: Translations = {
   "combatPreview.guard.sturdy": "Fermeté",
   "combatPreview.guard.focusSash": "Ceinture Force",
   "combatPreview.noEffect": "Sans effet",
+  "combatPreview.cloneTakesIt": "Le Clone encaisse le coup",
   "combatPreview.ohko.headline": "K.O.",
   "combatPreview.ohko.iceImmune": "Immunisé (Glace)",
   "combatPreview.ohko.sturdyImmune": "Immunisé (Fermeté)",

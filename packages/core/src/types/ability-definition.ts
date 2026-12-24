@@ -23,6 +23,8 @@ export interface DamageModifyContext {
   isCrit: boolean;
   /** Effective weather at resolution time (None if a weather-suppressing ability is active). */
   weather: Weather;
+  /** `weather` as `self` feels it: no sun nor rain under a Parapluie Solide. */
+  feltWeather: Weather;
   /** True if the opponent has already acted before this move in the current action sequence. */
   targetAlreadyActed: boolean;
 }
@@ -90,7 +92,7 @@ export interface StatusBlockContext {
   self: PokemonInstance;
   status: StatusType;
   source: PokemonInstance | null;
-  /** Effective weather at infliction time (None if a weather-suppressing ability is active). */
+  /** Effective weather at infliction time, as `self` feels it (no sun nor rain under a Parapluie Solide). */
   weather: Weather;
 }
 
@@ -208,6 +210,8 @@ export interface AbilityEndTurnContext {
   random: () => number;
   /** Effective weather (None if a weather-suppressing ability like Ciel Gris is active). */
   weather: Weather;
+  /** `weather` as `self` feels it: no sun nor rain under a Parapluie Solide. */
+  feltWeather: Weather;
 }
 
 export interface AbilityFlinchContext {
