@@ -455,10 +455,10 @@ et l'ombre ne changent pas.
 | Constante (`render-babylon`) | Valeur | Usage |
 |---|---|---|
 | `BABYLON_MEGA_STAND_IN_SCALE` | 1,25 | Agrandissement du sprite de l'espèce |
-| `BABYLON_MEGA_AURA` | 16 % autour, alpha 0,35 à 0,75, 1,8 s | Aura, en couleur unie derrière le sprite |
+| `BABYLON_MEGA_AURA` | 16 % autour, alpha 0,65 à 1, 1,8 s | Aura, en couleur unie derrière le sprite |
 | `BABYLON_MEGA_LIGHT_RISE_MS` / `_FALL_MS` | 900 / 700 ms | Le sprite devient lumière, change dedans, en ressort |
 | `BABYLON_MEGA_GATHER_*`, `BABYLON_MEGA_WAVE_*` | 3 salves ; 3 anneaux, 8 étincelles | Lumière qui se rassemble, puis onde |
-| `MEGA_LIGHT_COLOR` | `0xff9ce8` | Lumière, aura, étincelles |
+| `MEGA_LIGHT_COLOR` | `0xff9ce8` | Lumière et aura (les étincelles gardent leur couleur) |
 | `MEGA_WAVE_COLOR` | `0x8fe9ff` | Onde (un anneau sur deux) |
 
 Tout suit la vitesse de combat. Sons empruntés à Puissance (rassemblement) et Éclat Magique (onde).

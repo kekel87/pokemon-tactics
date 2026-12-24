@@ -15,7 +15,26 @@ const megaLog = (page: Page) =>
   page.getByTestId("battle-log-entry").filter({ hasText: "méga-évolue en" });
 const attack = (page: Page) => page.getByRole("button", { name: "Attaque", exact: true });
 
-test("Méga-Mysdibule : aperçu, transformation, tour gardé, puis refus expliqué au coéquipier", async ({
+/** Le studio entoure la scène de ses réglages : la fenêtre grandit d'autant, pour que ce soit la scène
+ *  qui ait la taille de l'écran visé, comme en vraie partie. */
+async function growStageTo(page: Page, screen: { width: number; height: number }): Promise<void> {
+  await expect(async () => {
+    const stage = await page.locator("#game-stage").boundingBox();
+    const viewport = page.viewportSize();
+    if (!stage || !viewport) {
+      throw new Error("scène absente");
+    }
+    await page.setViewportSize({
+      width: Math.round(viewport.width + screen.width - stage.width),
+      height: Math.round(viewport.height + screen.height - stage.height),
+    });
+    const grown = await page.locator("#game-stage").boundingBox();
+    expect(Math.abs((grown?.width ?? 0) - screen.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs((grown?.height ?? 0) - screen.height)).toBeLessThanOrEqual(2);
+  }).toPass({ timeout: 10_000 });
+}
+
+test("Méga-Dracaufeu Y : aperçu, transformation, tour gardé, puis refus expliqué au coéquipier", async ({
   page,
   bootSandbox,
 }) => {
@@ -24,25 +43,25 @@ test("Méga-Mysdibule : aperçu, transformation, tour gardé, puis refus expliqu
   const hpBefore = await info.hpText.textContent();
 
   await megaEntry(page).click();
-  await expect(page.getByTestId("mega-preview-name")).toHaveText("Méga-Mysdibule");
-  await expect(page.getByTestId("mega-preview-ability")).toContainText("Coloforce");
+  await expect(page.getByTestId("mega-preview-name")).toHaveText("Méga-Dracaufeu Y");
+  await expect(page.getByTestId("mega-preview-ability")).toContainText("Sécheresse");
   await page.getByTestId("mega-cancel").click();
   await expect(attack(page)).toBeVisible();
   await expect(megaLog(page)).toHaveCount(0);
 
   await megaEntry(page).click();
   await page.getByTestId("mega-confirm").click();
-  await expect(megaLog(page)).toHaveText(/Mysdibule méga-évolue en Méga-Mysdibule/);
+  await expect(megaLog(page)).toHaveText(/Dracaufeu méga-évolue en Méga-Dracaufeu Y/);
 
   // Le tour est intact, la fiche et la frise portent la Méga, les PV n'ont pas bougé.
   await expect(attack(page)).toBeEnabled();
-  await expect(info.name).toHaveText("Méga-Mysdibule");
+  await expect(info.name).toHaveText("Méga-Dracaufeu Y");
   await expect(info.panel.getByTestId("info-panel-mega")).toBeVisible();
   await expect(info.hpText).toHaveText(hpBefore ?? "");
   await expect(page.getByTestId("timeline-mega").first()).toBeAttached();
 
   await scene.endTurn();
-  await expect(info.name).toHaveText("Dracaufeu");
+  await expect(info.name).toHaveText("Mysdibule");
   await expect(megaEntry(page)).toHaveAttribute("aria-disabled", "true");
   await expect(page.getByTestId("action-mega-reason")).toHaveText("Déjà utilisée par l'équipe");
   await megaEntry(page).click({ force: true });
@@ -54,6 +73,8 @@ test("au clavier : les flèches mènent à la Méga, Échap recule, Entrée conf
   bootSandbox,
 }) => {
   await bootSandbox(MEGA_EVOLUTION);
+  await expect(attack(page)).toBeEnabled();
+  await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("button", { name: "Déplacement", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(attack(page)).toBeFocused();
@@ -112,7 +133,7 @@ test.describe("au doigt", () => {
       { width: 1920, height: 1080 },
       { width: 2560, height: 1440 },
     ]) {
-      await page.setViewportSize(viewport);
+      await growStageTo(page, viewport);
       await expect(async () => {
         const stage = await page.locator("#game-stage").boundingBox();
         const preview = await page.getByTestId("mega-preview").boundingBox();

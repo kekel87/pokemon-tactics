@@ -2800,8 +2800,8 @@ export const BALLOON_UNDER_MAGIC_ROOM = {
 
 // --- Méga-Évolution (plan 318, sur `sandbox-flat`) ---
 
-/** Mysdibule et Dracaufeu, chacun sa Méga-Gemme : la première qui sert interdit l'autre. Mysdibule
- *  joue d'abord (Vitesse des autres à -6) ; en face, un Ronflex inerte. */
+/** Dracaufeu et Mysdibule, chacun sa Méga-Gemme : la première qui sert interdit l'autre. Dracaufeu,
+ *  plus rapide, joue d'abord ; en face, un Ronflex inerte. */
 export const MEGA_EVOLUTION = {
   seed: 1,
   mapUrl: "assets/maps/dev/sandbox-flat.tmj",
@@ -2820,7 +2820,6 @@ export const MEGA_EVOLUTION = {
           pokemon: "charizard",
           heldItem: "charizardite-y",
           moves: ["flamethrower"],
-          statStages: { speed: -6 },
           position: { x: 1, y: 3 },
           direction: "north",
         },
@@ -2828,7 +2827,7 @@ export const MEGA_EVOLUTION = {
     },
     {
       control: "passive",
-      members: [{ pokemon: "snorlax", statStages: { speed: -6 }, position: { x: 3, y: 1 } }],
+      members: [{ pokemon: "snorlax", position: { x: 3, y: 1 } }],
     },
   ],
 } as const;
