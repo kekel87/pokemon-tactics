@@ -1,6 +1,15 @@
 export { abilityHandlers } from "./abilities/ability-definitions";
+export {
+  type AdventureRegion,
+  AdventureRegionId,
+  KANTO_REGION,
+} from "./adventure/adventure-region";
 export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
-export type { WildEncounterSlot } from "./adventure/kanto-encounters";
+export type {
+  AdventureTrainer,
+  AdventureTrainerKind,
+  AdventureTrainerMember,
+} from "./adventure/adventure-trainer";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export type { LevelEvolution } from "./adventure/kanto-evolutions";
 export {
@@ -9,13 +18,22 @@ export {
   itemEvolutionOf,
   LEVEL_EVOLUTIONS,
 } from "./adventure/kanto-evolutions";
-export type {
-  AdventureTrainer,
-  AdventureTrainerKind,
-  AdventureTrainerMember,
-} from "./adventure/kanto-trainers";
+export { KantoFlag, KantoKeyItem } from "./adventure/kanto-story";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export {
+  type EdgeLock,
+  type Gift,
+  type Legend,
+  legendFlag,
+  type QuestGoal,
+  type QuestStep,
+  type RegionStory,
+  type RivalStage,
+  type StoryCondition,
+  type StoryLock,
+  type StorySite,
+} from "./adventure/region-story";
 export {
   allTrainerDefinitions,
   personIdOf,
@@ -26,6 +44,7 @@ export {
   trainerCharacterFor,
   trainerDefinition,
 } from "./adventure/trainer-characters";
+export type { WildEncounterSlot } from "./adventure/wild-encounter";
 export {
   getLocationName,
   getMoveName,

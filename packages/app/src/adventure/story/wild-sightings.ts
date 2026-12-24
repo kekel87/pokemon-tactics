@@ -1,7 +1,7 @@
 import { createPrng } from "@pokemon-tactic/core";
-import { KANTO_ENCOUNTERS } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
+import { regionOf } from "./regions";
 import {
   arrivalEvent,
   legendAt,
@@ -26,19 +26,11 @@ const OVERLEVEL_MARGIN = 5;
 /** Une étape se renouvelle toutes les cinq victoires, chacune à son tour. */
 const WINS_PER_RENEWAL = 5;
 
-/** Les lieux en cul-de-sac : personne ne les traverse, on n'y fait que chercher. */
-const PLACES_WITHOUT_SIGHTING: ReadonlySet<string> = new Set([
-  "cerulean-cave",
-  "power-plant",
-  "pokemon-tower",
-  "safari-zone",
-  "pokemon-mansion",
-  "route-25-2",
-]);
-
-const SIGHTING_NODES: readonly string[] = Object.keys(KANTO_ENCOUNTERS).filter(
-  (nodeId) => !PLACES_WITHOUT_SIGHTING.has(nodeId),
-);
+/** Les étapes où un sauvage peut se voir de loin : celles qu'on traverse. */
+function sightingNodes(save: AdventureSave): string[] {
+  const { encounters, story } = regionOf(save);
+  return Object.keys(encounters).filter((nodeId) => !story.placesWithoutSighting.includes(nodeId));
+}
 
 /** Un sauvage à dessiner sur son étape : l'espèce du premier du groupe. */
 export interface WildSighting {
@@ -72,7 +64,7 @@ function isHeld(save: AdventureSave, nodeId: string): boolean {
 
 /** Les sauvages visibles sur cette étape, ou `null`. */
 export function wildSightingAt(save: AdventureSave, nodeId: string): WildFoe[] | null {
-  if (!SIGHTING_NODES.includes(nodeId)) {
+  if (!sightingNodes(save).includes(nodeId)) {
     return null;
   }
   const renewal = renewalOf(save, nodeId, save.wilds?.wins ?? 0);
@@ -98,7 +90,7 @@ export function recordCrossing(save: AdventureSave): void {
 
 /** Les sauvages qui surprennent Red sur l'étape qu'il traverse, ou `null`. */
 export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null {
-  const table = KANTO_ENCOUNTERS[nodeId];
+  const table = regionOf(save).encounters[nodeId];
   const random = createPrng(
     seedOf(`${save.createdAt}|${nodeId}|crossing|${save.wilds?.crossings ?? 0}`),
   );
@@ -117,7 +109,7 @@ export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null 
 }
 
 export function wildSightings(save: AdventureSave): WildSighting[] {
-  return SIGHTING_NODES.flatMap((node) => {
+  return sightingNodes(save).flatMap((node) => {
     const leader = wildSightingAt(save, node)?.[0];
     return leader === undefined ? [] : [{ node, species: leader.species }];
   });

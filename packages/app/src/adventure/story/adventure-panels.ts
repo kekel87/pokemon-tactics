@@ -25,6 +25,7 @@ import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
 import {
   ADVENTURE_TEAM_SIZE,
+  type AdventureSave,
   maxHpOf,
   type OwnedPokemon,
   raiseInTeam,
@@ -33,8 +34,9 @@ import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { kantoPokedex, type PokedexEntry, PokedexStatus } from "../campaign/pokedex";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
+import { regionOf } from "./regions";
 import { badgeName, itemName, story } from "./story-text";
-import { BADGE_OF_LEADER, hasKeyItem, KeyItem } from "./storyline";
+import { hasKeyItem, KeyItem } from "./storyline";
 
 /** Ce que le menu de la carte fait hors des panneaux. */
 interface MenuActions {
@@ -207,7 +209,7 @@ export class AdventurePanels {
         }
       }
       nodes.push(this.subtitle(story("panel.badgeCase")));
-      nodes.push(badgeCase(save.badges));
+      nodes.push(badgeCase(save));
       return nodes;
     });
   }
@@ -374,9 +376,6 @@ function portraitImage(species: string): HTMLImageElement {
   return portrait;
 }
 
-/** Les huit badges de Kanto ; ceux qui manquent restent en creux. */
-const KANTO_BADGES = Object.values(BADGE_OF_LEADER);
-
 function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTMLElement {
   const card = el("div", "adv-card");
   const maxHp = maxHpOf(pokemon);
@@ -449,14 +448,16 @@ function textChip(label: string): HTMLElement {
   return chip;
 }
 
-function badgeCase(owned: readonly string[]): HTMLElement {
+/** Les badges de la région en cours ; ceux qui manquent restent en creux. */
+function badgeCase(save: AdventureSave): HTMLElement {
   const row = el("div", "adv-badges");
-  for (const badge of KANTO_BADGES) {
+  for (const badge of Object.values(regionOf(save).story.badgeOfLeader)) {
+    const owned = save.badges.includes(badge);
     const slot = el("span", "adv-badge");
     slot.title = badgeName(badge);
-    slot.dataset.owned = String(owned.includes(badge));
+    slot.dataset.owned = String(owned);
     const url = adventureItemIcons.url(badge);
-    if (url !== null && owned.includes(badge)) {
+    if (url !== null && owned) {
       const icon = document.createElement("img");
       icon.src = url;
       icon.alt = badgeName(badge);

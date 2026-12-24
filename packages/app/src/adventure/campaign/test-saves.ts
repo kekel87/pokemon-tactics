@@ -1,7 +1,7 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { adventureSpecies, KANTO_TRAINERS, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
+import { adventureSpecies, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
+import { badgeOfLeader, regionOf } from "../story/regions";
 import {
-  BADGE_OF_LEADER,
   Flag,
   gymLineup,
   KeyItem,
@@ -452,7 +452,7 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   }
   save.bag[AdventureItemId.Potion] = checkpoint.potions;
   Object.assign(save.bag, checkpoint.items);
-  for (const trainer of KANTO_TRAINERS) {
+  for (const trainer of regionOf(save).trainers) {
     const cleared =
       (trainer.kind === "route" || trainer.kind === "rocket") &&
       trainer.site === undefined &&
@@ -470,7 +470,7 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   for (const townId of checkpoint.gyms) {
     for (const trainer of gymLineup(townId)) {
       save.defeatedTrainers.push(trainer.id);
-      const badge = BADGE_OF_LEADER[trainer.id];
+      const badge = badgeOfLeader(trainer.id);
       if (badge !== undefined) {
         save.badges.push(badge);
       }
