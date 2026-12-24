@@ -9,7 +9,6 @@ import { DefensiveKind } from "../enums/defensive-kind";
 import { PokemonType } from "../enums/pokemon-type";
 import type { AiCapabilities } from "../types/ai-capabilities";
 import type { BattleState } from "../types/battle-state";
-import type { DamageEstimate } from "../types/damage-estimate";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
@@ -163,24 +162,9 @@ export function statusMoveRatio(
   return statusCount / moveIds.length;
 }
 
-/** Le plus fort de ce que `read` tire des moves de `enemy` sur `self`. O(M) appels `estimateDamage`. */
-function bestAmongMoves(
-  enemy: PokemonInstance,
-  self: PokemonInstance,
-  engine: BattleEngine,
-  read: (estimate: DamageEstimate) => number,
-): number {
-  let best = 0;
-  for (const moveId of effectiveMoveIds(enemy)) {
-    const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
-    best = Math.max(best, estimate ? read(estimate) : 0);
-  }
-  return best;
-}
-
 /**
- * Ce que le meilleur move de `enemy` ferait perdre à `self` lui-même, son Clone déduit (proxy de
- * menace, ignore portée/LoS).
+ * Meilleur dégât estimé de `enemy` sur `self` en bouclant son moveset effectif, Clone de `self`
+ * compris (proxy de menace, ignore portée/LoS). O(M) appels `estimateDamage`.
  */
 export function bestEnemyDamageAgainst(
   enemy: PokemonInstance,
@@ -188,12 +172,55 @@ export function bestEnemyDamageAgainst(
   engine: BattleEngine,
   bound: "max" | "likely" = "max",
 ): number {
-  return bestAmongMoves(enemy, self, engine, (estimate) => ownLossOf(estimate)[bound]);
+  return threatOf(enemy, self, engine, bound).dealt;
+}
+
+/** Les meilleurs dégâts de `enemy` : en tout, sur le Clone de `self`, et sur `self` derrière lui. */
+function threatOf(
+  enemy: PokemonInstance,
+  self: PokemonInstance,
+  engine: BattleEngine,
+  bound: "max" | "likely",
+) {
+  const threat = { dealt: 0, onClone: 0, pastClone: 0 };
+  for (const moveId of effectiveMoveIds(enemy)) {
+    const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
+    if (!estimate) {
+      continue;
+    }
+    threat.dealt = Math.max(threat.dealt, estimate[bound]);
+    threat.pastClone = Math.max(threat.pastClone, ownLossOf(estimate)[bound]);
+    if (estimate.pastClone !== undefined) {
+      threat.onClone = Math.max(threat.onClone, estimate[bound]);
+    }
+  }
+  return threat;
 }
 
 /**
- * L'ennemi vivant au plus fort potentiel offensif contre `self` (cible naturelle du « déni »). Un
- * Clone n'y change rien : le plus dangereux le reste une fois le Clone brisé.
+ * Le plus que `self` lui-même perdrait au coup d'un de ces ennemis. Son Clone ne sert qu'une fois : il
+ * ne le protège plus d'un ennemi quand les autres suffisent à le briser avant.
+ */
+export function worstBlowAgainst(
+  enemies: readonly PokemonInstance[],
+  self: PokemonInstance,
+  engine: BattleEngine,
+  bound: "max" | "likely",
+): number {
+  const threats = enemies
+    .filter(({ currentHp }) => currentHp > 0)
+    .map((enemy) => threatOf(enemy, self, engine, bound));
+  const wear = threats.reduce((total, { onClone }) => total + onClone, 0);
+  return Math.max(
+    0,
+    ...threats.map(({ dealt, onClone, pastClone }) =>
+      wear - onClone >= (self.substituteHp ?? 0) ? dealt : pastClone,
+    ),
+  );
+}
+
+/**
+ * L'ennemi vivant au plus fort potentiel offensif contre `self` (cible naturelle du « déni »).
  * O(N×M). N, M ≤ ~24, négligeable par tour.
  */
 export function highestThreatEnemy(
@@ -207,7 +234,7 @@ export function highestThreatEnemy(
     if (enemy.currentHp <= 0) {
       continue;
     }
-    const damage = bestAmongMoves(enemy, self, engine, ({ likely }) => likely);
+    const damage = bestEnemyDamageAgainst(enemy, self, engine, "likely");
     if (damage > bestDamage) {
       bestDamage = damage;
       best = enemy;
@@ -222,9 +249,7 @@ export function wouldKoUs(
   self: PokemonInstance,
   engine: BattleEngine,
 ): boolean {
-  return enemies.some(
-    (enemy) => enemy.currentHp > 0 && bestEnemyDamageAgainst(enemy, self, engine) >= self.currentHp,
-  );
+  return worstBlowAgainst(enemies, self, engine, "max") >= self.currentHp;
 }
 
 /** Cible « en forme » : PV ratio ≥ `ratio` (défaut 0.7). */
@@ -435,7 +460,7 @@ export function bestGroundThreatFraction(
       }
       const estimate = engine.estimateDamage(enemy.id, moveId, self.id);
       if (estimate) {
-        const fraction = ownLossOf(estimate).max / self.maxHp;
+        const fraction = estimate.max / self.maxHp;
         if (fraction > best) {
           best = fraction;
         }

@@ -275,10 +275,61 @@ describe("the AI about to faint from the recoil", () => {
         if (!self || !foe) {
           throw new Error("missing mon");
         }
+        const others = ["foe2", "foe3"].map((id) => ({ ...structuredClone(foe), id }));
+        for (const other of others) {
+          state.pokemon.set(other.id, other);
+        }
+        expect(wouldKoUs([foe, ...others], self, engine)).toBe(true);
         return [wouldKoUs([foe], self, engine), highestThreatEnemy([foe], self, engine)?.id];
       };
       expect(threat()).toEqual([true, "foe"]);
-      expect(threat(100)).toEqual([false, "foe"]);
+      expect(threat(10)).toEqual([false, "foe"]);
+    });
+
+    it("doesn't send the AI's own mon between three foes", () => {
+      const walk = (substituteHp?: number) => {
+        const { engine, state } = setupMove("tackle", {
+          caster: { currentHp: 40, substituteHp, position: { x: 0, y: 2 } },
+          foe: { moveIds: ["double-edge"], position: { x: 3, y: 2 } },
+        });
+        const foe = state.pokemon.get("foe");
+        for (const y of [1, 3]) {
+          state.pokemon.set(`foe${y}`, {
+            ...MockPokemon.fresh(foe ?? MockPokemon.base, { id: `foe${y}` }),
+            position: { x: 3, y },
+          });
+        }
+        const action = engine
+          .getLegalActions(PlayerId.Player1)
+          .find(
+            (legal) =>
+              legal.kind === ActionKind.Move &&
+              legal.path.at(-1)?.x === 2 &&
+              legal.path.at(-1)?.y === 2,
+          );
+        if (!action) {
+          throw new Error("tile out of reach");
+        }
+        return scoreAction(action, state, MOVES, engine, HARD_PROFILE);
+      };
+      expect(walk(1)).toBe(walk());
+    });
+
+    it("doesn't lessen the worth of Souvenir", () => {
+      const caster = { currentHp: 200, moveIds: ["memento"] };
+      const foe = { moveIds: ["double-edge"] };
+      expect(score("memento", { caster: { ...caster, substituteHp: 100 }, foe, ally: {} })).toBe(
+        score("memento", { caster, foe, ally: {} }),
+      );
+    });
+
+    it("is never a better target than its holder for the Medium level", () => {
+      const profile = MEDIUM_PROFILE;
+      for (const moveId of ["arm-thrust", "fury-attack", "water-shuriken", "double-slap"]) {
+        expect(score(moveId, { foe: { substituteHp: 60 }, profile })).toBeLessThanOrEqual(
+          score(moveId, { profile }),
+        );
+      }
     });
   });
 
