@@ -33,6 +33,10 @@ d'`aventure-lots`) · TACHE-27.
 2. Les revanches d'après la Ligue se regroupent aussi.
 3. Les dresseurs ordinaires n'ont toujours pas de réplique après le combat (ils n'en avaient pas).
 4. Un combat groupé compte pour une victoire dans le renouvellement des sauvages visibles.
+5. Un dresseur sonné ne donne aucun bonus de K.O. : ni Impudence, Boost Chimère, Synergie, Blanche Ruade et Sombre
+   Ruade, ni Animacœur, et il ne compte pas comme allié tombé. Raison : il revient au bout de quelques tours, le
+   sonner en boucle ferait monter les stats sans fin.
+6. Une capture n'est pas un K.O. : ni Lien du Destin, ni Rancune, ni talent qui répond à un K.O.
 
 ## Comment c'est fait
 

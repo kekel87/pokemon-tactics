@@ -99,6 +99,7 @@ export {
   isOnFieldTerrain,
   postFieldTerrain,
 } from "./battle/field-terrain-system";
+export { fightersOf } from "./battle/fighters";
 export { isHome } from "./battle/forced-teleport";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";

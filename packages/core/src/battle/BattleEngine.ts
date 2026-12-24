@@ -2688,7 +2688,7 @@ export class BattleEngine {
    * (Run Away); Shadow Tag catches them, but not another Shadow Tag holder (canon).
    */
   private isArenaTrapped(pokemon: PokemonInstance): boolean {
-    if (!this.abilityRegistry) {
+    if (!this.abilityRegistry || pokemon.isTrainer === true) {
       return false;
     }
     const types = this.effectiveTypesOf(pokemon);
@@ -4713,7 +4713,12 @@ export class BattleEngine {
         }
         const target = this.state.pokemon.get(event.pokemonId);
         const attackerAbility = this.abilityRegistry?.getForPokemon(pokemon);
-        if (pokemon.currentHp > 0 && attackerAbility?.onAfterKO && target) {
+        if (
+          pokemon.currentHp > 0 &&
+          attackerAbility?.onAfterKO &&
+          target &&
+          target.isTrainer !== true
+        ) {
           const koEvents = attackerAbility.onAfterKO({
             self: pokemon,
             target,
@@ -5831,8 +5836,9 @@ export class BattleEngine {
     this.emit(moveEvent);
     events.push(moveEvent);
 
-    const hasMajor = pokemon.statusEffects.some((s) => isMajorStatus(s.type));
-    if (!hasMajor) {
+    const canBurn =
+      pokemon.isTrainer !== true && !pokemon.statusEffects.some((s) => isMajorStatus(s.type));
+    if (canBurn) {
       // Status judged per tile: a Magma tile flown over does not spare a later one in a zone.
       const isBurntAt = (step: Position): boolean => {
         const there = profileAt(step);

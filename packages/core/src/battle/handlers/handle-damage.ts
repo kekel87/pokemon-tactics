@@ -568,7 +568,13 @@ function dealSingleHit(
     events.push(...answerLastHit(context, target, hpLost));
   }
 
-  if (hasLanded && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
+  // Nothing sticks to an Aventure trainer but the hit itself (plan 255).
+  if (
+    hasLanded &&
+    target.currentHp > 0 &&
+    target.isTrainer !== true &&
+    attackerAbility?.onAfterDamageDealt
+  ) {
     const abilityEvents = attackerAbility.onAfterDamageDealt({
       self: context.attacker,
       target,
