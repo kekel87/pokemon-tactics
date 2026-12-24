@@ -1,9 +1,11 @@
 import type { TeamSet } from "@pokemon-tactic/core";
+import { lostMovesNotice } from "../../team/lost-moves";
 import {
   createDuplicateNoticeElement,
   duplicateSpeciesNotice,
   pokemonIdsOf,
 } from "../../team/species-clause";
+import { createTeamNoticeElement } from "../../team/team-notice";
 import { createPlaceholderPortraitsElement, createTeamPortraitsElement } from "./TeamPortraits";
 
 export interface TeamListItemBadge {
@@ -75,6 +77,10 @@ export function createTeamListItemElement(
   const notice = duplicateSpeciesNotice(pokemonIdsOf(props.team));
   if (notice !== null) {
     button.appendChild(createDuplicateNoticeElement("span", notice));
+  }
+  const lostMoves = props.team === null ? null : lostMovesNotice(props.team);
+  if (lostMoves !== null) {
+    button.appendChild(createTeamNoticeElement("span", "team-lost-moves-notice", lostMoves));
   }
 
   item.appendChild(button);

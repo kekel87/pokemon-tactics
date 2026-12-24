@@ -1134,6 +1134,8 @@ export interface Translations {
   "teamBuilder.teamName": string;
   "teamBuilder.slotCount": string;
   "teamBuilder.duplicateSpecies": string;
+  "teamBuilder.lostMove": string;
+  "teamBuilder.lostMoves": string;
   "teamBuilder.showdown": string;
   "teamBuilder.clearAll": string;
   "teamBuilder.clearAllConfirmTitle": string;

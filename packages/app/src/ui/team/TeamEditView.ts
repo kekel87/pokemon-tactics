@@ -13,6 +13,7 @@ import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { getInputSystem } from "../../input/input-system";
 import { resolveSlotGender } from "../../team/gender-helpers";
+import { lostMovesBySlot, lostMovesNotice } from "../../team/lost-moves";
 import {
   duplicateSpecies,
   duplicateSpeciesNotice,
@@ -21,6 +22,7 @@ import {
 } from "../../team/species-clause";
 import { getOpSetsByPokemonId } from "../../team/team-builder-data";
 import { SaveDebouncer, slotFromOpSet, touchTeam } from "../../team/team-helpers";
+import { createTeamNoticeElement } from "../../team/team-notice";
 import { loadTeam, saveTeam } from "../../team/team-storage";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { screenHeader, screenHeaderSpacer } from "../dom/screens/elements";
@@ -51,6 +53,7 @@ export class TeamEditView {
   private activeSlotIndex: number;
   private readonly slotsRow: SlotCardsRow;
   private readonly duplicateNotice: HTMLDivElement;
+  private readonly lostMovesNotice: HTMLDivElement;
   private readonly leftPanel: EditLeftPanel;
   private readonly rightPanel: EditRightPanel;
   private readonly editGrid: HTMLDivElement;
@@ -141,11 +144,12 @@ export class TeamEditView {
     });
     content.appendChild(this.slotsRow.element);
 
-    this.duplicateNotice = document.createElement("div");
-    this.duplicateNotice.className = "tb-duplicate-notice";
-    this.duplicateNotice.dataset.testid = "team-duplicate-notice";
-    this.duplicateNotice.setAttribute("role", "status");
-    content.appendChild(this.duplicateNotice);
+    this.duplicateNotice = createTeamNoticeElement("div", "team-duplicate-notice", null);
+    this.lostMovesNotice = createTeamNoticeElement("div", "team-lost-moves-notice", null);
+    for (const notice of [this.duplicateNotice, this.lostMovesNotice]) {
+      notice.setAttribute("role", "status");
+      content.appendChild(notice);
+    }
 
     this.leftPanel = new EditLeftPanel({
       onAbilityChange: (id) => this.handleAbilityChange(id),
@@ -198,8 +202,13 @@ export class TeamEditView {
       slots.push(this.team.slots[i]);
     }
     const duplicates = duplicateSpecies(pokemonIdsOf(this.team));
-    this.slotsRow.render(slots, this.activeSlotIndex, new Set(duplicates.flat()));
-    this.renderDuplicateNotice();
+    const lostMoves = lostMovesBySlot(this.team);
+    this.slotsRow.render(
+      slots,
+      this.activeSlotIndex,
+      new Set([...duplicates.flat(), ...lostMoves.keys()]),
+    );
+    this.renderNotices(this.team);
     this.countLabel.textContent = t("teamBuilder.slotCount").replace(
       "{count}",
       String(this.team.slots.length),
@@ -211,16 +220,19 @@ export class TeamEditView {
     if (activeSlot === undefined) {
       this.renderEmptyEdit();
     } else {
-      this.leftPanel.render(activeSlot);
+      this.leftPanel.render(activeSlot, lostMoves.get(this.activeSlotIndex));
       this.rightPanel.render(activeSlot);
     }
   }
 
-  /** A team saved or imported with two of a species stays as it is: the editor says what is wrong. */
-  private renderDuplicateNotice(): void {
-    const notice = duplicateSpeciesNotice(pokemonIdsOf(this.team));
-    this.duplicateNotice.hidden = notice === null;
-    this.duplicateNotice.textContent = notice;
+  /** A saved or imported team stays as it is: the editor says what is wrong. */
+  private renderNotices(team: TeamSet): void {
+    const duplicates = duplicateSpeciesNotice(pokemonIdsOf(team));
+    this.duplicateNotice.hidden = duplicates === null;
+    this.duplicateNotice.textContent = duplicates;
+    const lostMoves = lostMovesNotice(team);
+    this.lostMovesNotice.hidden = lostMoves === null;
+    this.lostMovesNotice.textContent = lostMoves;
   }
 
   private renderEmptyEdit(): void {
@@ -283,7 +295,7 @@ export class TeamEditView {
     renderPreservingFocus(this.element, () => {
       this.rightPanel.render(activeSlot);
       if (alsoLeftPanel) {
-        this.leftPanel.render(activeSlot);
+        this.leftPanel.render(activeSlot, lostMovesBySlot(team).get(this.activeSlotIndex));
       }
     });
   }
