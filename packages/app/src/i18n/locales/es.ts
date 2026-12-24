@@ -1100,6 +1100,65 @@ const es: Translations = {
   "moveTooltip.tag.lockedOn": "🎯 El próximo movimiento del usuario no falla",
   "moveTooltip.tag.roosted": "🪶 El usuario pierde un tiempo el tipo Volador",
   "moveTooltip.tag.taunted": "🚫 Prohíbe los movimientos de estado",
+  "moveTooltip.tag.shield":
+    "🛡️ Detiene ataques y estados hasta su próximo turno, salvo por la espalda",
+  "moveTooltip.tag.wideGuard":
+    "🛡️ Detiene los ataques de área, salvo por la espalda · también a los aliados a 2 casillas",
+  "moveTooltip.tag.quickGuard": "🛡️ Detiene el primer golpe recibido, incluso por la espalda",
+  "moveTooltip.tag.counter": "↩ Devuelve ×2 el daño de los golpes físicos recibidos a 1 casilla",
+  "moveTooltip.tag.mirrorCoat": "↩ Devuelve ×2 el daño de los golpes especiales recibidos",
+  "moveTooltip.tag.metalBurst": "↩ Devuelve ×1,5 el daño de todos los golpes recibidos",
+  "moveTooltip.tag.endure": "💪 Conserva 1 PS ante un golpe mortal hasta su próximo turno",
+  "moveTooltip.tag.aura.reflect": "🧱 Usuario y aliados a 3 casillas: daño físico ½ (5 turnos)",
+  "moveTooltip.tag.aura.light-screen":
+    "🔆 Usuario y aliados a 3 casillas: daño especial ½ (5 turnos)",
+  "moveTooltip.tag.aura.aurora-veil":
+    "🌈 Usuario y aliados a 3 casillas: todo el daño ½ (5 turnos)",
+  "moveTooltip.tag.aura.mist":
+    "🌫️ Usuario y aliados a 3 casillas: sus características no bajan (5 turnos)",
+  "moveTooltip.tag.aura.safeguard":
+    "✨ Usuario y aliados a 3 casillas: a salvo de problemas de estado (5 turnos)",
+  "moveTooltip.tag.fieldGlobal.gravity":
+    "🌌 Zona (r3): todos en tierra y más fáciles de alcanzar (5 turnos)",
+  "moveTooltip.tag.fieldGlobal.wonder-room":
+    "🔀 Zona (r3): Defensa y Def. Esp. intercambiadas (5 turnos)",
+  "moveTooltip.tag.fieldGlobal.magic-room":
+    "🎒 Zona (r3): los objetos equipados no tienen efecto (5 turnos)",
+  "moveTooltip.tag.fieldGlobal.water-sport":
+    "💧 Zona (r3): ataques de Fuego reducidos a ⅓ (5 turnos)",
+  "moveTooltip.tag.tailwind": "🌬️ Viento (5 turnos): quien mira en su dirección actúa más a menudo",
+  "moveTooltip.tag.perishSong": "☠ En 3 turnos del usuario: K.O. a 2 casillas de él, incluido él",
+  "moveTooltip.tag.destinyBond": "👻 Si cae antes de su próximo turno, se lleva a su agresor",
+  "moveTooltip.tag.grudge": "👻 Si cae antes de su próximo turno, bloquea el ataque mortal",
+  "moveTooltip.tag.substitute": "🧸 Cuesta 1/4 de los PS, crea un Sustituto que recibe los golpes",
+  "moveTooltip.tag.disable": "🚫 Prohíbe el último movimiento del objetivo (4 turnos)",
+  "moveTooltip.tag.encore": "🔁 Obliga al objetivo a repetir su último movimiento (3 turnos)",
+  "moveTooltip.tag.leechSeed": "🌱 Drena 1/8 de los PS del objetivo cada turno, para el usuario",
+  "moveTooltip.tag.painSplit": "⚖️ Deja a ambos con los mismos PS, la media",
+  "moveTooltip.tag.endeavor": "⚖️ Deja al objetivo con los PS del usuario, si tiene más",
+  "moveTooltip.tag.finalGambit": "🎯 Daño igual a los PS del usuario",
+  "moveTooltip.tag.guardSplit": "⚖️ Reparte por igual Defensa y Def. Esp. con el objetivo",
+  "moveTooltip.tag.powerSplit": "⚖️ Reparte por igual Ataque y At. Esp. con el objetivo",
+  "moveTooltip.tag.batonPass": "🤝 Entrega al aliado sus cambios de características",
+  "moveTooltip.tag.helpingHand": "🤝 Próximo ataque del aliado ×1,5",
+  "moveTooltip.tag.beatUp":
+    "👥 Un golpe por cada miembro del equipo en pie y sin problemas de estado",
+  "moveTooltip.tag.venomDrench": "☠️ Objetivo envenenado: Ataque, At. Esp. y Velocidad -1",
+  "moveTooltip.tag.transform":
+    "🎭 Copia al objetivo: forma, características, tipos, habilidad y movimientos",
+  "moveTooltip.tag.minimized":
+    "🥾 Desde entonces, Pisotón y similares no le fallan y pegan el doble",
+  "moveTooltip.tag.stockpile": "📦 Acumula (3 como máximo): Defensa y Def. Esp. +1 cada vez",
+  "moveTooltip.tag.swallow": "🌿 Recupera el 25, 50 o 100 % de los PS con 1, 2 o 3 Reservas",
+  "moveTooltip.tag.spendsStockpile": "📦 Gasta toda la Reserva, falla sin ella",
+  "moveTooltip.tag.convertSelfType": "🎨 Toma el tipo de su primer movimiento",
+  "moveTooltip.tag.convertResistType":
+    "🎨 Toma un tipo que resiste el último movimiento del objetivo",
+  "moveTooltip.tag.copyTargetType": "🎨 Toma los tipos del objetivo",
+  "moveTooltip.tag.becomesType": "🎨 El objetivo pasa a ser solo de tipo {type}",
+  "moveTooltip.tag.losesType": "🎨 El usuario pierde su tipo {type}, falla sin él",
+  "moveTooltip.tag.turnsUserForm": "🎶 Meloetta cambia de forma si el ataque acierta",
+  "moveTooltip.tag.typeFromUserForm": "🎭 Toma el tipo de la forma del usuario",
   "moveTooltip.effect.line": "{who}: {what}",
   "moveTooltip.effect.who.user": "Usuario",
   "moveTooltip.effect.who.userCharging": "Usuario, al cargar",
