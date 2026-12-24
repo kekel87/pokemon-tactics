@@ -1,5 +1,5 @@
 /**
- * Icônes des lieux de Kanto (plan 253), une par style de lieu, au style des villes : fond transparent, sans socle,
+ * Icônes des lieux (plans 253 et 322), une par style de lieu, au style des villes : fond transparent, sans socle,
  * pied = bas centre posé un peu sous le nœud. Remplacent les losanges dessinés en code par `place-glyphs.ts`.
  */
 import {
@@ -293,6 +293,36 @@ function island(): Sprite {
   return sprite;
 }
 
+const LAKE = { light: hex("#78b8f0"), main: hex("#4890e0"), deep: hex("#3070c0") };
+const LAKE_SHORE = hex("#e8d8a0");
+
+/** Lac : une nappe d'eau cerclée de sable, deux reflets, des arbres sur l'autre rive. */
+function lake(): Sprite {
+  const sprite = createSprite(36, 26);
+  drawRoundTree(sprite, 6, 6, 5);
+  drawRoundTree(sprite, 29, 6, 5);
+  drawRoundTree(sprite, 17, 4, 4);
+  drawShape(
+    sprite,
+    0,
+    8,
+    36,
+    18,
+    (x, y) => ((x - 17.5) / 18) ** 2 + ((y - 8.5) / 9) ** 2 <= 1,
+    (x, y) => {
+      const depth = ((x - 17.5) / 18) ** 2 + ((y - 8.5) / 9) ** 2;
+      if (depth > 0.72) {
+        return LAKE_SHORE;
+      }
+      if ((y === 6 && x > 9 && x < 16) || (y === 11 && x > 19 && x < 27)) {
+        return FOAM;
+      }
+      return depth > 0.5 ? LAKE.light : depth > 0.18 ? LAKE.main : LAKE.deep;
+    },
+  );
+  return sprite;
+}
+
 export function buildPlaces(): Record<string, Sprite> {
   return {
     cave: cave(),
@@ -301,5 +331,6 @@ export function buildPlaces(): Record<string, Sprite> {
     plant: powerPlant(),
     ruins: ruins(),
     island: island(),
+    lake: lake(),
   };
 }

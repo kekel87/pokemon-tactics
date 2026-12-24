@@ -1,6 +1,7 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
 import {
   type AdventureRegion,
+  getLocationName,
   getPokemonName,
   JohtoFlag,
   legendFlag,
@@ -83,7 +84,7 @@ function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
   return (
     FLAG_LABELS[flag] ??
     (legend && getPokemonName(legend.species, "fr")) ??
-    (site && text(site.label)) ??
+    (site && getLocationName(site.nodeId, "fr")) ??
     flag
   );
 }

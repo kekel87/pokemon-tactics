@@ -12,6 +12,9 @@ import trainerPortraits from "../../public/assets/sprites/trainer-portraits.json
   type: "json",
 };
 import worldMapManifest from "../../public/assets/world-map/world-map.json" with { type: "json" };
+import johtoMapManifest from "../../public/assets/world-map/world-map-johto.json" with {
+  type: "json",
+};
 
 const PUBLIC_DIRECTORY = join(import.meta.dirname, "../../public");
 const [moveEffectSheet = "", moveEffectHash = ""] = MOVE_EFFECT_SHEET_URL.split("?v=");
@@ -29,6 +32,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ["assets/sprites/trainer-portraits.png", trainerPortraits.imageHash],
   ["assets/sprites/adventure-items.png", adventureItems.imageHash],
   ["assets/world-map/world-map.png", worldMapManifest.imageHash],
+  ["assets/world-map/world-map-johto.png", johtoMapManifest.imageHash],
   [moveEffectSheet, moveEffectHash],
 ];
 

@@ -47,6 +47,7 @@ test("§6.2 Aventure : « Nouvelle aventure » ouvre la carte du monde", async (
 
   await menu.adventure.click();
   await adventure.newAdventure.click();
+  await adventure.kanto.click();
 
   await expect(adventure.worldMap).toBeVisible();
 });
