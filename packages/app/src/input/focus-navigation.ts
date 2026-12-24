@@ -192,9 +192,11 @@ export function nearestInDirection<Candidate extends NavigationCandidate>(
  * L'ordre DOM zigzague dans une mise en page à deux dimensions : sur l'écran de sélection d'équipe,
  * ← et → ne faisaient rien et ↓ sautait d'une colonne à l'autre. Le voisin le plus proche dans la
  * direction lit la mise en page comme l'œil, sans câblage par écran.
+ *
+ * `host` enferme la navigation dans un panneau posé sur un écran qui reste affiché.
  */
-export function focusInDirection(direction: ScreenDirection): void {
-  const controls = focusableControls();
+export function focusInDirection(direction: ScreenDirection, host?: ParentNode): void {
+  const controls = host === undefined ? focusableControls() : focusableWithin(host);
   if (controls.length === 0) {
     return;
   }

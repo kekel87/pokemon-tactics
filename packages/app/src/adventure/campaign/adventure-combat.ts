@@ -47,6 +47,7 @@ import {
   type OwnedPokemon,
   randomNature,
   receivePokemon,
+  registerCaught,
   registerSeen,
   startingMoves,
 } from "./adventure-save";
@@ -364,7 +365,12 @@ function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
   );
 }
 
-function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void {
+function grow(
+  save: AdventureSave,
+  pokemon: OwnedPokemon,
+  gained: number,
+  lines: OutcomeLine[],
+): void {
   const species = adventureSpecies(pokemon.species);
   const before = pokemon.level;
   const maxBefore = maxHpOf(pokemon);
@@ -393,6 +399,7 @@ function grow(pokemon: OwnedPokemon, gained: number, lines: OutcomeLine[]): void
     evolution = evolutionAt(pokemon.species, after)
   ) {
     lines.push({ kind: "evolved", from: pokemon.species, to: evolution.to });
+    registerCaught(save, [pokemon.species, evolution.to]);
     pokemon.species = evolution.to;
   }
   // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
@@ -474,7 +481,7 @@ export function applyAdventureOutcome(
     lines.push({ kind: "experience", amount: gained });
     for (const pokemon of save.team) {
       if (pokemon.currentHp > 0) {
-        grow(pokemon, gained, lines);
+        grow(save, pokemon, gained, lines);
       }
     }
     for (const line of lines) {

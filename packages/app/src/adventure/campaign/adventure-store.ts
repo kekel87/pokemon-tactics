@@ -29,6 +29,10 @@ function changed(save: AdventureSave): void {
 export function currentAdventure(): AdventureSave | null {
   if (current === null) {
     current = loadAdventureSave();
+    // Une partie d'avant le Pokédex arrive sans `seen` ni `caught`.
+    if (current !== null) {
+      syncPokedex(current);
+    }
   }
   return current;
 }
