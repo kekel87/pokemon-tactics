@@ -15,7 +15,6 @@ const CLEAN: BaseStats = {
 };
 
 const BURNED = { type: StatusType.Burned, remainingTurns: null };
-const PARALYZED = { type: StatusType.Paralyzed, remainingTurns: null };
 
 describe("effectiveDisplayStat", () => {
   it("applies stat-stage crans", () => {
@@ -50,21 +49,6 @@ describe("effectiveDisplayStat", () => {
       statusEffects: [BURNED],
     };
     expect(effectiveDisplayStat(pokemon, StatName.Attack)).toBe(150);
-  });
-
-  it("halves Speed when paralyzed", () => {
-    const pokemon = { ...MockPokemon.base, combatStats: CLEAN, statusEffects: [PARALYZED] };
-    expect(effectiveDisplayStat(pokemon, StatName.Speed)).toBe(50);
-  });
-
-  it("boosts Speed ×1.5 with Pied Véloce and ignores the paralysis cut", () => {
-    const pokemon = {
-      ...MockPokemon.base,
-      combatStats: CLEAN,
-      abilityId: "quick-feet",
-      statusEffects: [PARALYZED],
-    };
-    expect(effectiveDisplayStat(pokemon, StatName.Speed)).toBe(150);
   });
 
   it("leaves defensive stats to the stage multiplier only", () => {

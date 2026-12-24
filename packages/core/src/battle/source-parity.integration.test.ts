@@ -265,6 +265,23 @@ describe("the real Speed", () => {
     expect(power({}, { heldItemId: HeldItemId.LaggingTail })).toBe(plain);
   });
 
+  it("shows on the panel, its item left out", () => {
+    const shown = (caster: Partial<PokemonInstance>, weather: Weather = Weather.Sun) => {
+      const { engine, state } = setupMove("splash", { caster, weather });
+      const mon = state.pokemon.get("caster");
+      return mon === undefined ? 0 : engine.getDisplaySpeed(mon);
+    };
+    const plain = shown({});
+    const paralyzed = { statusEffects: [{ type: StatusType.Paralyzed, remainingTurns: null }] };
+    expect(shown({ heldItemId: HeldItemId.ChoiceScarf })).toBe(plain);
+    expect(shown({ abilityId: "chlorophyll" })).toBe(plain * 2);
+    expect(shown({ abilityId: "chlorophyll" }, Weather.None)).toBe(plain);
+    expect(shown({ abilityId: "slow-start" })).toBe(Math.floor(plain / 2));
+    expect(shown({ unburdenActive: true })).toBe(plain * 2);
+    expect(shown(paralyzed)).toBe(Math.floor(plain / 2));
+    expect(shown({ ...paralyzed, abilityId: "quick-feet" })).toBe(Math.floor(plain * 1.5));
+  });
+
   it("the war of weathers counts paralysis", () => {
     const rain = (statusEffects: PokemonInstance["statusEffects"]) => {
       const { state, engine } = setupMove("rain-dance", { caster: { statusEffects } });
