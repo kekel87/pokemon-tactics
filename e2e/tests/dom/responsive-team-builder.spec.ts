@@ -189,7 +189,9 @@ test.describe("§7.5 sélecteur d'objet sur écran court", () => {
     await edit.itemValue.click();
     await expect(picker.title).toBeVisible();
 
+    // Les images de la liste se chargent à l'approche de l'écran : amener la ligne sous les yeux.
     const rowIcon = picker.row("charcoal").locator("img");
+    await rowIcon.scrollIntoViewIfNeeded();
     await expect.poll(() => rowIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(24);
 
     await picker.row("charcoal").click();
