@@ -276,6 +276,9 @@ export function formatBattleEvent(
 
     case BattleEventType.DamageDealt: {
       const name = context.getPokemonName(event.targetId);
+      if (event.isToldByAbility === true) {
+        return null;
+      }
       if (event.effectiveness === 0) {
         const message = translate("battleLog.statusImmune.noEffect", { name });
         return { message, color: BattleLogColors.status, pokemonIds: [event.targetId] };
