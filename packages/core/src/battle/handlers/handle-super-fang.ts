@@ -1,5 +1,8 @@
 import { BattleEventType } from "../../enums/battle-event-type";
+import type { EffectKind } from "../../enums/effect-kind";
 import type { BattleEvent } from "../../types/battle-event";
+import type { Effect } from "../../types/effect";
+import type { PokemonInstance } from "../../types/pokemon-instance";
 import { answerLastHit } from "../answer-last-hit";
 import { type EffectContext, markStruck } from "../effect-handler-registry";
 import { strikeShell } from "../first-hit-shell";
@@ -11,33 +14,63 @@ import { strikeSubstituteInstead } from "../strike-substitute";
  * write — no crit, no STAB, no type chart (mirrors Effort / endeavor), so it touches Ghosts and
  * ignores the target's defenses. The `max(1, …)` means it CAN KO a target already at 1-2 HP. Like the
  * other non-damage HP-write effects in this engine (Effort, Balance), it is NOT gated by Protection —
- * `checkDefense` only runs on the `Damage` effect path, which this move does not use.
+ * `checkDefense` only runs on the `Damage` effect path, which this move does not use. Amour Filial
+ * strikes again, for half of what is left.
  */
 export function handleSuperFang(context: EffectContext): BattleEvent[] {
-  const caster = context.attacker;
-  const target = context.targets[0];
-  if (!target || target.currentHp <= 0) {
-    return [];
+  const { hits = 1 } = context.effect as Extract<Effect, { kind: typeof EffectKind.HalveTargetHp }>;
+  const [target] = context.targets;
+  const events: BattleEvent[] = [];
+  if (!target) {
+    return events;
   }
+  let hitsLanded = 0;
+  let hpLost = 0;
+  while (hitsLanded < hits && target.currentHp > 0) {
+    const hpBefore = target.currentHp;
+    const { events: strikeEvents, isShellHit } = strikeOnce(context, target);
+    events.push(...strikeEvents);
+    hpLost += isShellHit ? 0 : hpBefore - target.currentHp;
+    hitsLanded++;
+  }
+  if (hits > 1 && hitsLanded > 0) {
+    events.push({
+      type: BattleEventType.MultiHitComplete,
+      attackerId: context.attacker.id,
+      targetId: target.id,
+      totalHits: hitsLanded,
+    });
+  }
+  return [...events, ...answerLastHit(context, target, hpLost)];
+}
+
+/** One bite: a Clone or a shell takes it whole for its holder. */
+function strikeOnce(
+  context: EffectContext,
+  target: PokemonInstance,
+): { events: BattleEvent[]; isShellHit: boolean } {
+  const caster = context.attacker;
   const damage = Math.max(1, Math.floor(target.currentHp / 2));
   const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
-    return cloneEvents;
+    return { events: cloneEvents, isShellHit: false };
   }
   markStruck(context.shared, target);
   const shellEvents = strikeShell(context.abilityRegistry, target, caster, context.move);
   if (shellEvents !== null) {
-    return shellEvents;
+    return { events: shellEvents, isShellHit: true };
   }
   target.currentHp = Math.max(0, target.currentHp - damage);
   storeDamage(target, caster.id, damage);
-  return [
-    {
-      type: BattleEventType.SuperFangApplied,
-      attackerId: caster.id,
-      targetId: target.id,
-      damage,
-    },
-    ...answerLastHit(context, target, damage),
-  ];
+  return {
+    events: [
+      {
+        type: BattleEventType.SuperFangApplied,
+        attackerId: caster.id,
+        targetId: target.id,
+        damage,
+      },
+    ],
+    isShellHit: false,
+  };
 }
