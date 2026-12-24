@@ -1,6 +1,6 @@
 # Plan 322 : Aventure, Johto en solo
 
-**Statut : tranches 1 à 5 codées et vérifiées par le robot, recette à faire ; tranche 6 à coder** · Branche `aventure-johto`, partie de
+**Statut : tranches 1 à 6 codées et vérifiées par le robot, recette à faire** · Branche `aventure-johto`, partie de
 `reponses-aventure` · Suite des plans 255, 259, 310, 313 et 315 · Décisions relues : `decision-1211`, `1212`, `1228`,
 `1234`, `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
 
@@ -9,7 +9,10 @@
 - « Nouvelle partie » demande la région : Kanto ou Johto. À Johto, le Prof. Orme donne Germignon, Héricendre ou
   Kaiminus, et tu pars de Bourg Geon.
 - Une partie qui a gagné la Ligue de Kanto propose « Partir pour Johto » au Plateau Indigo : tu gardes tes Pokémon,
-  ton sac et ton argent, et tu reçois un starter de Johto.
+  ton sac, ton argent et tes badges, et tu reçois un starter de Johto. L'inverse marche aussi, et on peut revenir :
+  chaque région se retrouve comme on l'a laissée.
+- Hors de sa région, un Pokémon au-dessus du niveau permis par les badges de l'endroit ignore parfois son ordre
+  d'attaque. Le panneau d'équipe dit quel badge il faut.
 - La carte de Johto a le même style que celle de Kanto : dix villes, vingt routes, onze lieux où entrer et sept
   à traverser (Caves Jumelles, Bois aux Chênes, Parc Naturel, Antre Noir, Route de Glace, Chutes Tohjo, Route
   Victoire).
@@ -50,6 +53,11 @@ robot.
 réunis dans un `AdventureRegion` (`adventure-region.ts`) que le jeu lit par `regionOf(save)` (`story/regions.ts`).
 
 **La sauvegarde** gagne un champ `region`. Une partie écrite avant ce champ s'ouvre à Kanto, sans changement de version.
+
+Le voyage (tranche 6) ajoute deux champs facultatifs, toujours sans changement de version : `leftRegions` (position,
+dernier Centre et sauvages visibles de chaque région quittée) et `origin` sur chaque Pokémon (sa région). Badges,
+drapeaux, objets clés et dresseurs battus restent communs : un test vérifie que les deux régions n'ont aucun
+identifiant en commun, donc chacune retrouve les siens, starter et rival compris.
 
 **Ce qu'une région décrit** (passé de code à données dans la tranche 1) :
 
@@ -114,7 +122,9 @@ doit rendre le même rapport.
    *Fait. Robot : « Johto terminé » pour les six parties, en 167 à 187 combats, dresseurs et dons restants compris.*
    Sauvegardes de test `johto-ligue` et `johto-lugia`. Plus aucun passage fermé faute de suite.
 6. **Enchaîner les régions.** Kanto puis Johto, et l'inverse, avec un nouveau starter et sans rien perdre.
-   *Robot : une partie de Kanto finie repart pour Johto ; une ancienne sauvegarde se rouvre à l'identique.*
+   *Fait, en deux commits : le voyage (`story/adventure-director.ts`, `campaign/region-travel.ts`), puis l'obéissance,
+   retirable seule. Robot : tableau « Changer de région » ci-dessous ; Kanto seul et Johto seul rendent le même rapport
+   qu'avant.* Sauvegarde de test `kanto-fini`.
 
 **Équilibre, vu par le robot** (trois starters, graines 1 et 2 ; niveaux canon, non retouchés) :
 
@@ -143,6 +153,20 @@ La Ligue, niveaux de l'équipe à l'entrée de chaque combat (premier passage) :
 
 Aucun mur : jamais plus de deux défaites de suite au même endroit. À l'inverse, dès Mortimer le plus fort de l'équipe
 finit 7 à 17 niveaux au-dessus de celui du Champion, et l'écart ne se referme pas : à trancher avec TACHE-6.
+
+**Changer de région, vu par le robot** (parties finies par le robot, trois starters, graines 1 et 2) :
+
+| Départ | Équipe | Combats | Défaites, par partie | Ordres ignorés | Combat le plus long (tours) |
+|---|---|---|---|---|---|
+| Kanto fini, Johto jusqu'à Blanche | l'ancienne, 70 à 83 | 33 | 0 | 367 à 502 | 132 à 331 |
+| La même, si elle obéissait toujours | l'ancienne | 33 | 0 | 0 | 19 à 29 |
+| Kanto fini, Johto jusqu'à Blanche | le nouveau starter seul | 39 à 49 | 0 ou 1 | 0 | 37 à 178 |
+| Johto fini, Kanto jusqu'à Pierre | l'ancienne, 61 à 75 | 6 | 0 | 85 à 117 | 95 à 301 |
+| Johto fini, Kanto jusqu'à Pierre | le nouveau starter seul | 13 à 52 | 1 à 3 | 2 à 15, au labo | 37 à 122 |
+
+Pour TACHE-6 : l'obéissance ne rend pas l'ancienne équipe battable, elle rend ses combats environ dix fois plus longs.
+Des ennemis de niveau 5 à 19 ne blessent pas une équipe de niveau 70, même quand elle perd ses attaques. Le nouveau
+starter, lui, retrouve la difficulté normale de la région.
 
 Dresseurs de Johto : portraits officiels de Pokémon Showdown pour Orme (par kyledove), Silver, les huit Champions, les
 Sages, les Kimonos, Clément, Marion, les quatre admins Rocket et les classes de route de Johto (Jumelles, Surfer,
@@ -183,6 +207,30 @@ sprites de grille restent empruntés à des personnages proches (`trainer-charac
 - **Emprunts** : M. Pokémon (portrait du Gentleman), Silver (sprite de Blue), Albert (sprite du Gamin),
   Sages (sprite du Montagnard), musique des Champions de Kanto, icône du Manoir Pokémon pour les Ruines d'Alpha.
 
+**Le voyage et l'obéissance** (tranche 6)
+
+- **Partir** : au Plateau Indigo, une fois la Ligue de la région gagnée. **Revenir** : au même endroit, ou depuis la
+  ville de départ, sans attendre d'avoir fini la seconde région. L'équipe est soignée à chaque voyage.
+- **Seconde région** : l'intro du professeur se rejoue sans redemander le nom, et sans tutoriel de combat.
+- **Équipe pleine** : le starter va au PC, à prendre au premier Centre Pokémon.
+- **Obéissance** (`decision-1212`) : seuls les Pokémon reçus ou capturés dans une autre région sont visés, et seuls
+  comptent les badges de la région en cours, comme dans les jeux.
+
+  | Badges | Rouge Feu, à Kanto | HeartGold, à Johto |
+  |---|---|---|
+  | aucun | 10 | 10 |
+  | 1er | 10 | 20 |
+  | 2e et 3e | 30 | 30 |
+  | 4e et 5e | 50 | 50 |
+  | 6e et 7e | 70 | 70 |
+  | 8e | tous | tous |
+
+  Sources : `IsMonDisobedient`, `src/battle_util.c` de `pret/pokefirered` (commit `ce6406d8`), et
+  `src/battle/battle_controller_player.c` de `pret/pokeheartgold` (commit `da82c9d3`). Chaque palier tient à un badge
+  précis, pas au nombre de badges.
+- **Tirage** : celui des jeux. Ils font ensuite dormir, se frapper ou attaquer au hasard ; ici, le Pokémon perd
+  seulement son attaque. Il peut toujours se déplacer, et une attaque déjà lancée sur plusieurs tours va au bout.
+
 **Pas repris dans cette première version**
 
 - Raikou, Entei et Suicune (prévus « pour plus tard »), Eusine avec eux, Celebi.
@@ -199,15 +247,15 @@ Rien n'est tranché ici ; en attendant, le plan prend la colonne de droite.
 |---|---|---|
 | TACHE-4 | Déplacement rapide | rien de plus qu'à Kanto |
 | TACHE-5 | Cartes de combat du solo | les cartes actuelles, par type de lieu |
-| TACHE-6 | Courbe de niveaux sur plusieurs régions | niveaux du jeu d'origine : une équipe venue de Kanto sera bien trop forte |
+| TACHE-6 | Courbe de niveaux sur plusieurs régions | niveaux du jeu d'origine : une équipe venue de Kanto est bien trop forte, l'obéissance ne fait que la ralentir (mesures plus haut) |
 | TACHE-32 | Trame du solo | le canon, réduit à ses verrous, et les starters de la région |
 
-TACHE-6 est à trancher avant la tranche 6. Les cinq premières n'en dépendent pas.
-Une équipe de Kanto garde aussi la question de l'obéissance (`decision-1212`) : badges de la région en cours, ou total.
+TACHE-6 reste entière : la tranche 6 marche sans elle, mais l'équilibre d'une seconde région en dépend.
 
 ## Pas vérifié
 
 - L'équilibre à la main : seul le robot a joué des parties entières.
 - À l'écran, le combat contre Lugia, la Route de Glace et l'Antre du Dragon : joués par le robot seulement.
+- Une seconde région jouée jusqu'à sa Ligue après un voyage : le robot s'arrête à Blanche et à Pierre.
 - Les noms français de quelques classes de dresseurs (Surfer, Élève, Admin Team Rocket) viennent de Bulbapedia, pas du
   texte du jeu.

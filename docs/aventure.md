@@ -35,7 +35,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Défaite | Retour au dernier Centre Pokémon (la pénalité reste ouverte) | `decision-1209` |
 | Départ | Canon : le joueur commence avec son seul starter | `decision-1210` |
 | Niveaux | Niveaux classiques avec expérience | `decision-1211` |
-| Badges | Comme le canon : ils font obéir les Pokémon de haut niveau ; ils ouvrent aussi les routes | `decision-1212` |
+| Badges | Comme le canon : ils font obéir les Pokémon de haut niveau venus d'une autre région (codé, plan 322) ; ils ouvrent aussi les routes | `decision-1212` |
 | Dresseur K.O. | Le dresseur sur la grille est vulnérable ; son K.O. ne fait pas perdre le combat ; il revient avec ses 3 coups, sur sa case ou la plus proche libre, quand chaque adversaire vivant a joué 3 tours ; K.O., il ne rapporte ni XP ni argent | `decision-1214`, `decision-1258` |
 | Dresseur en combat | Un `PokemonInstance` marqué `isTrainer`, sans PV ni stats : 3 coups le sonnent. Il joue une fois par tour complet, après ses Pokémon. Il se pose seul sur le point arrière de son camp ; un coup sur lui pèse 0,3 d'un coup sur un Pokémon pour l'IA | `decision-1257`, `decision-1262` à `decision-1264` |
 | Placement | Avant chaque combat, le joueur place ses Pokémon sur l'écran du mode Combat ; « Auto » les place et lance le combat. Dresseurs et adversaires sont déjà posés (plan 308, recette à faire) | `decision-1263` |
@@ -106,7 +106,9 @@ Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) 
 
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
-Johto (plan 322) : `--region johto --until <badge>`, `--sweep` pour ramasser aussi le facultatif.
+Johto (plan 322) : `--region johto --until <badge>`, `--sweep` pour ramasser aussi le facultatif. Changer de région :
+`--write-saves <dossier>` garde les parties finies, `--save <partie.json> --region <l'autre>` repart de l'une d'elles, et
+`--fresh-team` n'y joue que le nouveau starter.
 
 ## Lignes rouges
 
