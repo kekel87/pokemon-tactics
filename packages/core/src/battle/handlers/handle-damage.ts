@@ -104,6 +104,8 @@ interface Strike {
   readonly striker: PokemonInstance;
   readonly damageContext: DamageContext;
   readonly wideGuard: DefenseResult | null;
+  /** One hit of several: what waits for the last one does not answer yet. */
+  readonly isInSeries?: boolean;
 }
 
 /**
@@ -142,10 +144,30 @@ function prepareStrikes(context: EffectContext): Map<string, Strike> {
   );
 }
 
+/** Courroupace, Folle Furie: the talent that answers the whole move, not each of its hits. */
+function answerLastHit(
+  context: EffectContext,
+  target: PokemonInstance,
+  hpLost: number,
+): BattleEvent[] {
+  const ability = resolveDefensiveAbility(
+    context.abilityRegistry,
+    target,
+    context.attacker,
+    context.move,
+  );
+  const isSilenced =
+    ability?.isSilencedBySheerForce === true &&
+    silencesAfterEffects(context.attacker, context.move);
+  return isSilenced || hpLost <= 0 || target.currentHp <= 0
+    ? []
+    : (ability?.onAfterLastHit?.({ self: target, hpLost }) ?? []);
+}
+
 function dealSingleHit(
   context: EffectContext,
   target: PokemonInstance,
-  { striker, damageContext, wideGuard }: Strike,
+  { striker, damageContext, wideGuard, isInSeries = false }: Strike,
   defenderTypes: PokemonType[],
   moveDamageAccumulator: MoveDamage,
   hitPowerOverride?: number,
@@ -539,6 +561,10 @@ function dealSingleHit(
     }
   }
 
+  if (!isInSeries) {
+    events.push(...answerLastHit(context, target, hpLost));
+  }
+
   if (hasLanded && target.currentHp > 0 && attackerAbility?.onAfterDamageDealt) {
     const abilityEvents = attackerAbility.onAfterDamageDealt({
       self: context.attacker,
@@ -717,6 +743,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       context.hasLockedOn !== true &&
       !isSureToBeHit(context.abilityRegistry, context.attacker, target);
     let actualHits = 0;
+    let hpLost = 0;
 
     for (let hit = 0; hit < hitsHere; hit++) {
       if (target.currentHp <= 0) {
@@ -737,16 +764,18 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
       // A burn or a stat drop suffered on the first hit does weigh on the next ones.
       const striker =
         hit === 0 ? strike.striker : { ...context.attacker, position: strike.striker.position };
+      const totalBefore = moveDamageAccumulator.total;
       const hitEvents = dealSingleHit(
         context,
         target,
-        { ...strike, striker },
+        { ...strike, striker, isInSeries: hitsHere > 1 },
         defenderTypes,
         moveDamageAccumulator,
         hitPower,
         powerFactor,
       );
       events.push(...hitEvents);
+      hpLost += moveDamageAccumulator.total - totalBefore;
       actualHits++;
 
       // Abri and the like stop the whole move: told once, and the contact paid once, for all its hits.
@@ -772,6 +801,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
         targetId: target.id,
         totalHits: actualHits,
       });
+      events.push(...answerLastHit(context, target, hpLost));
     }
   }
 
