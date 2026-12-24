@@ -44,7 +44,7 @@ import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { loadedDiceDraw, type MultiHitLuck, multiHitLuck } from "../multi-hit-luck";
 import { MULTI_HIT_PROBABILITIES } from "../multi-hit-probabilities";
-import { moveHasSecondaryEffect } from "../secondary-effect";
+import { silencesAfterEffects } from "../pays-life-orb";
 import { shieldContactCost, shieldOf } from "../shields";
 import { storeDamage } from "../stored-damage";
 import { strikeSubstitute } from "../strike-substitute";
@@ -90,6 +90,13 @@ function getHitCount(
 function withCheekPouch(context: EffectContext, events: BattleEvent[]): BattleEvent[] {
   const fighters = [context.attacker, ...context.targets];
   return [...events, ...cheekPouchHeals(fighters, events, context.itemRegistry)];
+}
+
+/** What a move did, all its hits and targets together. */
+interface MoveDamage {
+  total: number;
+  hasLanded: boolean;
+  hasStruckClone: boolean;
 }
 
 /** What a target is struck with, as the board stood when the move began. */
@@ -140,7 +147,7 @@ function dealSingleHit(
   target: PokemonInstance,
   { striker, damageContext, wideGuard }: Strike,
   defenderTypes: PokemonType[],
-  moveDamageAccumulator: { total: number; hasLanded: boolean },
+  moveDamageAccumulator: MoveDamage,
   hitPowerOverride?: number,
   powerFactor = 1,
 ): BattleEvent[] {
@@ -290,6 +297,7 @@ function dealSingleHit(
     );
     events.push(...cloneEvents);
     events.push(...drainFromHit(context, target, absorbed));
+    moveDamageAccumulator.hasStruckClone = true;
     return events;
   }
 
@@ -490,7 +498,12 @@ function dealSingleHit(
   // to backfire on the attacker, so the engine must not gate this on the holder surviving.
   const attackerAbility = context.abilityRegistry?.getForPokemon(context.attacker);
   const attackerIgnoresIndirectDamage = attackerAbility?.blocksIndirectDamage === true;
-  if (actualDamage > 0 && targetAbility?.onAfterDamageReceived) {
+  const isSilenced = silencesAfterEffects(context.attacker, context.move);
+  if (
+    actualDamage > 0 &&
+    targetAbility?.onAfterDamageReceived &&
+    !(isSilenced && targetAbility.isSilencedBySheerForce === true)
+  ) {
     const attackerTypes = context.attackerTypes;
     const selfTypes = defenderTypes;
     const abilityEvents = targetAbility.onAfterDamageReceived({
@@ -559,6 +572,7 @@ function dealSingleHit(
     hasLanded &&
     (survivedHit || reactingItem?.retaliatesWhenKnockedOut === true) &&
     reactingItem?.onAfterDamageReceived &&
+    !(isSilenced && reactingItem.isSilencedBySheerForce === true) &&
     !berrySuppressed
   ) {
     const result = reactingItem.onAfterDamageReceived({
@@ -590,10 +604,6 @@ function dealSingleHit(
   // Eject items (Bouton Fuite / Carton Rouge): on a damaging hit, teleport a mon back to a safe tile
   // of its spawn zone, then consume. No bench in this tactical game → spawn-zone teleport is the
   // analogue of the canonical switch-out. Skipped (and not consumed) when no safe tile is free.
-  // Sans Limite silences them along with the secondary effects it trades for power.
-  const isSilenced =
-    context.abilityRegistry?.getForPokemon(context.attacker)?.id === "sheer-force" &&
-    moveHasSecondaryEffect(context.move);
   if (
     hasLanded &&
     !isSilenced &&
@@ -663,7 +673,7 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
     context.itemRegistry,
   );
   const hitCount = teamPowers?.length ?? getHitCount(effect, context.random, luck);
-  const moveDamageAccumulator = { total: 0, hasLanded: false };
+  const moveDamageAccumulator: MoveDamage = { total: 0, hasLanded: false, hasStruckClone: false };
   const strikes = prepareStrikes(context);
   // Laser Hasard: one draw for the whole move.
   const powerFactor =
@@ -776,7 +786,8 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const attackerItem = isHeldItemSuppressed(context.state, context.attacker)
     ? undefined
     : context.itemRegistry?.getForPokemon(context.attacker);
-  if (moveDamageAccumulator.hasLanded && attackerItem?.onAfterMoveDamageDealt) {
+  const hasStruck = moveDamageAccumulator.hasLanded || moveDamageAccumulator.hasStruckClone;
+  if (hasStruck && attackerItem?.onAfterMoveDamageDealt) {
     events.push(
       ...attackerItem.onAfterMoveDamageDealt({
         attacker: context.attacker,
