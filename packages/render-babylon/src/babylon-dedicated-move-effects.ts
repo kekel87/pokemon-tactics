@@ -3,6 +3,7 @@ import { PokemonType, type Position } from "@pokemon-tactic/core";
 import { MoveEffectForm, type MoveEffectSpec } from "@pokemon-tactic/render-ports";
 import { BABYLON_MOVE_EFFECT_STRONG_MARK_SCALE } from "./babylon-constants.js";
 import * as contact from "./babylon-dedicated-effects-contact.js";
+import * as electric from "./babylon-dedicated-effects-electric.js";
 import * as energy from "./babylon-dedicated-effects-energy.js";
 import * as ground from "./babylon-dedicated-effects-ground.js";
 import * as self from "./babylon-dedicated-effects-self.js";
@@ -23,6 +24,8 @@ import type { Particle } from "./babylon-move-effect-particle.js";
 interface DedicatedMoveEffect {
   /** Its look only holds for its own type: a retyped move goes back to its family's effect. */
   type: PokemonType;
+  /** Types the move also takes on without losing its look (Ball'Météo under a weather). */
+  alsoTypes?: readonly PokemonType[];
   /** From the caster to the tiles, in place of the family's. */
   cast?(scene: DedicatedScene): EffectLayout;
   /** On each struck Pokémon, in place of the family's mark or the generic spark. */
@@ -41,8 +44,8 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   },
   thunderbolt: {
     type: PokemonType.Electric,
-    cast: energy.thunderboltCast,
-    strike: energy.thunderboltStrike,
+    cast: electric.thunderboltCast,
+    strike: electric.thunderboltStrike,
   },
   surf: { type: PokemonType.Water, cast: energy.surfCast, strike: energy.waterDropsStrike },
   earthquake: {
@@ -94,7 +97,7 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: energy.gigaDrainCast,
     drain: energy.gigaDrainReturn,
   },
-  "thunder-wave": { type: PokemonType.Electric, cast: energy.thunderWaveCast },
+  "thunder-wave": { type: PokemonType.Electric, cast: electric.thunderWaveCast },
   "hydro-pump": {
     type: PokemonType.Water,
     cast: energy.hydroPumpCast,
@@ -104,6 +107,58 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
   agility: { type: PokemonType.Psychic, cast: self.agilityCast },
   slash: { type: PokemonType.Normal, strike: contact.slashStrike },
   "double-edge": { type: PokemonType.Normal, strike: contact.doubleEdgeStrike },
+  // Plan 323, third lot.
+  thunder: {
+    type: PokemonType.Electric,
+    cast: electric.thunderCast,
+    strike: electric.thunderboltStrike,
+  },
+  "earth-power": { type: PokemonType.Ground, cast: ground.earthPowerCast },
+  "dragon-dance": { type: PokemonType.Dragon, cast: self.dragonDanceCast },
+  waterfall: {
+    type: PokemonType.Water,
+    cast: contact.waterfallCast,
+    strike: contact.waterfallStrike,
+  },
+  "aerial-ace": { type: PokemonType.Flying, strike: contact.aerialAceStrike },
+  "iron-defense": { type: PokemonType.Steel, cast: self.ironDefenseCast },
+  "ice-punch": { type: PokemonType.Ice, strike: contact.icePunchStrike },
+  "fire-punch": { type: PokemonType.Fire, strike: contact.firePunchStrike },
+  "thunder-punch": { type: PokemonType.Electric, strike: contact.thunderPunchStrike },
+  roost: { type: PokemonType.Flying, cast: self.roostCast },
+  "focus-blast": {
+    type: PokemonType.Fighting,
+    cast: energy.focusBlastCast,
+    strike: energy.focusBlastStrike,
+  },
+  "quiver-dance": { type: PokemonType.Bug, cast: self.quiverDanceCast },
+  "bulk-up": { type: PokemonType.Fighting, cast: self.bulkUpCast },
+  // Plan 323, fourth lot.
+  hypnosis: { type: PokemonType.Psychic, cast: energy.hypnosisCast },
+  "volt-switch": {
+    type: PokemonType.Electric,
+    cast: electric.voltSwitchCast,
+    strike: electric.voltSwitchStrike,
+  },
+  "bug-buzz": { type: PokemonType.Bug, cast: energy.bugBuzzCast },
+  "stone-edge": { type: PokemonType.Rock, cast: ground.stoneEdgeCast },
+  "shell-smash": { type: PokemonType.Normal, cast: self.shellSmashCast },
+  "sleep-powder": { type: PokemonType.Grass, cast: energy.sleepPowderCast },
+  "extreme-speed": {
+    type: PokemonType.Normal,
+    cast: contact.extremeSpeedCast,
+    strike: contact.extremeSpeedStrike,
+  },
+  substitute: { type: PokemonType.Normal, cast: self.substituteCast },
+  spikes: { type: PokemonType.Ground, cast: ground.spikesCast },
+  "dazzling-gleam": { type: PokemonType.Fairy, cast: energy.dazzlingGleamCast },
+  "weather-ball": {
+    type: PokemonType.Normal,
+    alsoTypes: [PokemonType.Fire, PokemonType.Water, PokemonType.Ice, PokemonType.Rock],
+    cast: energy.weatherBallCast,
+    strike: energy.weatherBallStrike,
+  },
+  "drill-peck": { type: PokemonType.Flying, strike: contact.drillPeckStrike },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
@@ -115,12 +170,16 @@ export function layoutDedicatedMoveEffect(
   effects = DEDICATED_MOVE_EFFECTS,
 ): EffectLayout | null {
   const dedicated = spec.moveId === undefined ? undefined : effects[spec.moveId];
-  if (!dedicated || dedicated.type !== spec.type) {
+  if (!dedicated) {
+    return null;
+  }
+  if (dedicated.type !== spec.type && !dedicated.alsoTypes?.includes(spec.type)) {
     return null;
   }
   const isMark = isMarkForm(spec.form);
   const scene: DedicatedScene = {
     context,
+    type: spec.type,
     // A melee mark plays from its caster: its scene is the struck Pokémon's all the same.
     origin: isMark ? spec.targetPosition : origin,
     launch,

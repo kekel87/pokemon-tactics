@@ -124,6 +124,32 @@ const SOURCES: Readonly<Record<string, string>> = {
   "air-cut": "Particle/Air_Slash_Slash.None.png",
   crescent: "Particle/Slash_Ranger.Dir1.png",
   "shock-star": "Particle/Rock_Climb_Hit.None.png",
+  // Third lot, with Fatal-Foudre.
+  eruption: "Particle/Earth_Power_Front.None.png",
+  "eruption-flame": "Particle/Earth_Power_Eruption.None.png",
+  "dragon-rings": "Particle/Dragon_Dance.None.png",
+  "water-burst": "Particle/Aqua_Tail_Splash.None.png",
+  "wind-cut": "Particle/Slash_Blue_RSE.None.png",
+  "steel-burst": "Particle/Metal_Burst.None.png",
+  shell: "Particle/Withdraw.Flip.png",
+  "fire-burst": "Particle/Fire_Fang_Hit.None.png",
+  "bolt-hit": "Particle/Discharge_Hit.None.png",
+  "roost-back": "Particle/Roost_Back.None.png",
+  "roost-front": "Particle/Roost_Front.None.png",
+  feather: "Particle/Feather.Flip.png",
+  "focus-ball": "Particle/Focus_Blast_Ball.Dir8.png",
+  "focus-hit": "Particle/Focus_Blast_Hit.None.png",
+  rage: "Particle/Rage.None.png",
+  // Fourth lot.
+  buzz: "Particle/Bug_Buzz.None.png",
+  "shell-bits": "Particle/Rock_Smash_Front.None.png",
+  "stone-spikes": "Particle/Spike_Cannon.Dir8.png",
+  spores: "Particle/Spores_RSE_Green.None.png",
+  caltrop: "Particle/Spikes_RSE.Flip.png",
+  glint: "Particle/Thief_Hit_Light.None.png",
+  "weather-ball": "Particle/Weather_Ball.None.png",
+  "weather-water": "Particle/Weather_Ball_Water.None.png",
+  "weather-fire": "Particle/Weather_Ball_Fire.None.png",
 };
 
 /**
@@ -140,6 +166,9 @@ const GREYED = new Set([
   "wide-slash",
   "ring-in",
   "boulder",
+  "shell",
+  "caltrop",
+  "stone-spikes",
 ]);
 
 /** Direction rows of a strip, from its RawAsset name: `.None` / `.Dir1` = 1, `.DirN` = N. */

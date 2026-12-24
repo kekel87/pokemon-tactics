@@ -212,6 +212,27 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     }
   });
 
+  it("Ball'Météo prend la couleur de la météo, mais pas d'un type sans météo", () => {
+    const strips = (type: PokemonType) =>
+      layout("weather-ball", { ...lineCast("weather-ball"), type })?.particles.map(
+        (item) => item.strip,
+      );
+
+    expect(strips(PokemonType.Fire)).toContain("projectile-fire");
+    expect(strips(PokemonType.Ice)).toContain("projectile-ice");
+    expect(strips(PokemonType.Dragon)).toBeUndefined();
+  });
+
+  it("Lame de Roc sort du sol, Éboulement tombe du ciel", () => {
+    const rises = (moveId: string, strip: string): boolean[] =>
+      (layout(moveId, lineCast(moveId))?.particles ?? [])
+        .filter((item) => item.strip === strip && item.from !== item.to)
+        .map((item) => item.to.y >= item.from.y);
+
+    expect(rises("stone-edge", "stone-spikes")).not.toContain(false);
+    expect(rises("rock-slide", "boulder")).toContain(false);
+  });
+
   it("pose la marque d'une attaque de contact sur la cible, pas sur le lanceur", () => {
     const particles =
       layout("knock-off", {

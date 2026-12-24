@@ -6,9 +6,11 @@ import {
   fall,
   looped,
   picture,
+  planted,
   raised,
   splash,
   stray,
+  swelling,
   tileDelayMs,
   UNTINTED,
   untilSound,
@@ -26,7 +28,11 @@ import { type Particle, particle } from "./babylon-move-effect-particle.js";
 
 const EARTH_TINT = new Color4(0.78, 0.6, 0.4, 1);
 const BOULDER_TINT = new Color4(0.74, 0.66, 0.58, 1);
+/** Two shades, so neighbouring blades stand apart. */
+const STONE_TINTS = [BOULDER_TINT, new Color4(0.5, 0.42, 0.36, 1)] as const;
 const DUST_TINT = new Color4(0.86, 0.76, 0.62, 1);
+const MAGMA_TINT = new Color4(1, 0.55, 0.2, 1);
+const CALTROP_TINT = new Color4(0.85, 0.85, 0.95, 1);
 
 /** Séisme: its three shocks' sounds, after the attack starts. */
 const QUAKE_SHOCKS_AT_MS = [450, 850, 1250] as const;
@@ -210,4 +216,136 @@ export function rockSlideStrike({ context, origin, strength }: DedicatedScene): 
     scale: strength,
     inFront: true,
   });
+}
+
+/** Telluriforce: the ground lights up under the target, then erupts, fire jets all around. */
+export function earthPowerCast({ context, target }: DedicatedScene): EffectLayout {
+  const ground = context.groundAt(target);
+  const burstMs = 280;
+  const vents = 6;
+  return {
+    particles: [
+      ...[0, 130].map((startMs) =>
+        picture("ring-in", ground, startMs, {
+          scale: 1.2,
+          squash: 0.5,
+          frameMs: 35,
+          tint: MAGMA_TINT,
+        }),
+      ),
+      planted("eruption", ground, burstMs - 100, { scale: 1.25, frameMs: 28, inFront: true }),
+      ...Array.from({ length: vents }, (_, vent) => {
+        const angle = (vent / vents) * Math.PI * 2 + 0.4;
+        const spot = ground.add(new Vector3(Math.cos(angle), 0, Math.sin(angle)).scaleInPlace(0.5));
+        return planted("eruption-flame", spot, burstMs + (vent % 3) * 70, {
+          scale: 0.8,
+          frameMs: 45,
+          lifeMs: 380,
+          loop: looped("eruption-flame"),
+        });
+      }),
+      ...splash("projectile-rock", ground, {
+        count: 7,
+        reach: 0.95,
+        start: 0.2,
+        lifeMs: 420,
+        startMs: burstMs,
+        arc: 0.9,
+        variants: true,
+        tint: MAGMA_TINT,
+        scale: 0.9,
+      }),
+    ],
+    impactMs: burstMs,
+  };
+}
+
+/** The row of a Dir8 strip that points up the screen. */
+const UPWARDS_ROW = 4;
+
+/** Where Lame de Roc's blades come out, around the target, and how tall each stands. */
+const STONE_BLADES: readonly (readonly [number, number, number])[] = [
+  [0, -0.36, 1.35],
+  [0.32, -0.08, 1.2],
+  [-0.32, -0.08, 1.1],
+  [0, 0.08, 1.7],
+  [0, 0.4, 0.95],
+];
+
+/** Lame de Roc: blades of stone thrust up out of the ground, where Éboulement falls from the sky. */
+export function stoneEdgeCast(scene: DedicatedScene): EffectLayout {
+  const { context, target } = scene;
+  const ground = context.groundAt(target);
+  const thrustMs = untilSound(scene, 300, 60);
+  const riseMs = 110;
+  const holdMs = 300;
+  const blades = STONE_BLADES.flatMap(([x, z, size], blade) => {
+    const foot = ground.add(new Vector3(x, 0, z));
+    const middle = raised(foot, size * 0.28);
+    const startMs = thrustMs + blade * 15;
+    const look = {
+      row: UPWARDS_ROW,
+      tint: STONE_TINTS[blade % 2] ?? BOULDER_TINT,
+      inFront: z > 0,
+    };
+    return [
+      swelling("stone-spikes", foot, middle, startMs, riseMs, [size * 0.3, size], look),
+      swelling("stone-spikes", middle, middle, startMs + riseMs, holdMs, [size, size], look),
+    ];
+  });
+  return {
+    particles: [
+      ...blades,
+      ...splash("dust-cloud", ground, {
+        count: 6,
+        reach: 0.75,
+        start: 0.3,
+        lifeMs: 325,
+        frameMs: 65,
+        startMs: thrustMs,
+        scale: 0.45,
+        tint: DUST_TINT,
+      }),
+      ...splash("projectile-rock", raised(ground, 0.3), {
+        count: 9,
+        reach: 0.95,
+        start: 0.25,
+        lifeMs: 340,
+        startMs: thrustMs + riseMs + holdMs,
+        arc: 0.4,
+        variants: true,
+        tint: EARTH_TINT,
+        scale: 0.9,
+        inFront: true,
+      }),
+    ],
+    impactMs: thrustMs + riseMs,
+  };
+}
+
+/** Picots: a handful of caltrops thrown out, that bounce, settle and catch the light. */
+export function spikesCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target } = scene;
+  const ground = context.groundAt(target);
+  const flight = Math.max(220, flightMs(tileDistance(origin, target)));
+  const caltrops = Array.from({ length: 8 }, (_, index) => {
+    const angle = index * 2.4;
+    const reach = 0.1 + 0.42 * Math.sqrt(index / 8);
+    const spot = ground.add(new Vector3(Math.cos(angle) * reach, 0.06, Math.sin(angle) * reach));
+    const near = Vector3.Lerp(spot, ground, 0.35);
+    const startMs = index * 30;
+    const look = { heldFrame: 0, scale: 1.05, mirrored: index % 2 === 0 };
+    return [
+      particle("caltrop", launch, near, startMs, flight, CALTROP_TINT, { ...look, arc: 0.8 }),
+      particle("caltrop", near, spot, startMs + flight, 560, CALTROP_TINT, {
+        ...look,
+        travelMs: 130,
+      }),
+      picture("glint", raised(spot, 0.1), flight + 330 + index * 25, {
+        scale: 0.55,
+        frameMs: 40,
+      }),
+    ];
+  });
+  return { particles: caltrops.flat(), impactMs: flight };
 }

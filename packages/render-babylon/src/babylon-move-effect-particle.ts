@@ -49,6 +49,8 @@ export interface Particle {
   inFront: boolean;
   /** Kept at its true depth: it passes behind a Pokémon as well as before it (a circling blade). */
   embedded: boolean;
+  /** Pushed away from the camera: seen behind the Pokémon it stands on (an aura, wings of light). */
+  behind: boolean;
   sprite: Sprite | null;
   frame: number;
 }
@@ -93,6 +95,7 @@ export function particle(
     stretched: false,
     inFront: false,
     embedded: false,
+    behind: false,
     sprite: null,
     frame: -1,
     ...options,

@@ -1,8 +1,17 @@
 import { Color4 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
-import type { Position } from "@pokemon-tactic/core";
-import { BABYLON_MOVE_EFFECT_TILE_MS } from "./babylon-constants.js";
-import { type LayoutContext, scatter, tileDistance } from "./babylon-move-effect-layouts.js";
+import type { PokemonType, Position } from "@pokemon-tactic/core";
+import {
+  BABYLON_MOVE_EFFECT_TILE_MS,
+  BABYLON_SPRITE_PIXELS_PER_UNIT,
+} from "./babylon-constants.js";
+import {
+  directionRowForAngle,
+  type LayoutContext,
+  pointAlong,
+  scatter,
+  tileDistance,
+} from "./babylon-move-effect-layouts.js";
 import { type Particle, particle, stripLifeMs } from "./babylon-move-effect-particle.js";
 import { MOVE_EFFECT_STRIPS, type MoveEffectStripKey } from "./move-effect-atlas.js";
 
@@ -15,6 +24,8 @@ import { MOVE_EFFECT_STRIPS, type MoveEffectStripKey } from "./move-effect-atlas
 /** What a dedicated effect draws from. */
 export interface DedicatedScene {
   context: LayoutContext;
+  /** The type the move strikes with. */
+  type: PokemonType;
   /** The caster's tile; for a blow, the struck Pokémon's. */
   origin: Position;
   /** The caster's mouth; for a blow that is no melee mark, the struck Pokémon's. */
@@ -85,6 +96,47 @@ export function picture(
     tint,
     rest,
   );
+}
+
+/** A picture standing on the ground instead of centred on a point. */
+export function planted(
+  strip: MoveEffectStripKey,
+  ground: Vector3,
+  startMs: number,
+  options: ParticleOptions & { tint?: Color4; lifeMs?: number } = {},
+): Particle {
+  const height = MOVE_EFFECT_STRIPS[strip].frameHeight / BABYLON_SPRITE_PIXELS_PER_UNIT;
+  return picture(strip, raised(ground, (height * (options.scale ?? 1)) / 2), startMs, options);
+}
+
+interface StreakSettings extends ParticleOptions {
+  startMs: number;
+  lifeMs: number;
+  /** How long its tip takes to reach the end; 0 = drawn whole at once. */
+  travelMs: number;
+  tint?: Color4;
+}
+
+/** A straight stroke from one point to another: a line of speed, a cut, a jagged bolt. */
+export function streak(
+  strip: MoveEffectStripKey,
+  context: LayoutContext,
+  from: Vector3,
+  to: Vector3,
+  settings: StreakSettings,
+): Particle {
+  const { startMs, lifeMs, tint = UNTINTED, ...options } = settings;
+  return particle(strip, from, to, startMs, lifeMs, tint, {
+    stretched: true,
+    angle: pointAlong(context.screenAngle(from, to)),
+    ...options,
+  });
+}
+
+/** The row of a Dir5 strip that faces a screen angle: its left half, turned over for the right. */
+export function ringFacing(angle: number): { row: number; mirrored: boolean } {
+  const row = directionRowForAngle(angle);
+  return row > 4 ? { row: 8 - row, mirrored: true } : { row, mirrored: false };
 }
 
 /** A looping picture that swells in place (a charge) or travels while swelling (a shot). */
