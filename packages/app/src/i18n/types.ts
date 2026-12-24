@@ -421,6 +421,8 @@ export interface Translations {
   "replay.error.diverged": string;
   "replay.error.rejected": string;
   "replay.error.loadFailed": string;
+  "battle.error.loadFailed": string;
+  "battle.error.outdated": string;
   "replay.bar.restart": string;
   "replay.bar.stepBack": string;
   "replay.bar.play": string;

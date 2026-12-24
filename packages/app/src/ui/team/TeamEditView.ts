@@ -6,7 +6,7 @@ import {
   type TeamSet,
   type TeamSlot,
 } from "@pokemon-tactic/core";
-import { playMenuCry } from "../../audio/audio-player";
+import { playMenuCry, stopMenuCry } from "../../audio/audio-player";
 import { cryId } from "../../audio/cry-id";
 import { preloadSoundBundle } from "../../audio/sound-bank";
 import { t } from "../../i18n";
@@ -162,6 +162,7 @@ export class TeamEditView {
   destroy(): void {
     this.saveDebouncer.flush();
     this.leftPanel.destroy();
+    stopMenuCry();
     this.element.remove();
   }
 

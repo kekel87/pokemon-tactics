@@ -366,10 +366,11 @@ export function mountMoveWorkshop(
 
     // The two species' generations download before their billboards and animation timings read them,
     // and the sounds before the attack plays them.
+    const spritesReady = loadSprites([attacker, target]);
     const [map] = await Promise.all([
       mapReady,
-      loadSprites([attacker, target]),
-      battleAudioReady(undefined, [attacker, target]),
+      spritesReady,
+      battleAudioReady(undefined, [attacker, target], spritesReady),
     ]);
     if (battleSignal.aborted) {
       return;

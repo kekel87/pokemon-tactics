@@ -426,6 +426,9 @@ const es: Translations = {
     "Este replay no puede reproducirse: este combate se desarrolla de otra forma en esta versión del juego.",
   "replay.error.loadFailed":
     "El replay no se ha podido cargar. Comprueba tu conexión y vuelve a intentarlo.",
+  "battle.error.loadFailed":
+    "El combate no se ha podido cargar. Comprueba tu conexión y vuelve a intentarlo.",
+  "battle.error.outdated": "El juego se acaba de actualizar. Recarga la página para continuar.",
   "replay.bar.restart": "Inicio",
   "replay.bar.stepBack": "Acción anterior",
   "replay.bar.play": "Reproducir",

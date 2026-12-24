@@ -70,7 +70,13 @@ export function runSplash(
       status.textContent = "";
       barOuter.hidden = false;
       Promise.resolve()
-        .then(() => loadSpriteBundle({ version: __APP_VERSION__, onProgress: setProgress }))
+        .then(() =>
+          loadSpriteBundle({
+            version: __APP_VERSION__,
+            baseHash: __SPRITE_BASE_HASH__,
+            onProgress: setProgress,
+          }),
+        )
         .then(() => Promise.all([preparePortraitSheet(), prepareItemIconSheet(), alsoLoad()]))
         .then(fadeOutAndResolve)
         .catch(() => {

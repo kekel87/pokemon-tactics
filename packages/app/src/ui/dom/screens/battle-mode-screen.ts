@@ -10,6 +10,7 @@ import { bindScreenInput, comingSoonButton, el, menuButton } from "./elements";
 const REPLAY_FAILURE_KEYS: Record<ReplayFailure, TranslationKey> = {
   [ReplayFailure.Rejected]: "replay.error.rejected",
   [ReplayFailure.LoadFailed]: "replay.error.loadFailed",
+  [ReplayFailure.Outdated]: "battle.error.outdated",
   [ReplayFailure.Diverged]: "replay.error.diverged",
 };
 

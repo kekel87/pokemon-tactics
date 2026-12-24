@@ -13,6 +13,7 @@ import {
   isOnlineSave,
   isResumableOnlineSave,
 } from "../../../app/battle-persistence";
+import { LOAD_FAILURE_KEYS, type LoadFailure } from "../../../app/load-failure";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { getLanguage, nextLanguage, setLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
@@ -163,9 +164,11 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
   let unbindScreenInput: (() => void) | null = null;
   /** Pourquoi la dernière tentative de reprise en ligne a échoué. `null` = rien à dire. */
   let resumeFailure: NetworkErrorCode | null = null;
+  let loadFailure: LoadFailure | null = null;
 
   const showResumeFailure = (code: NetworkErrorCode): void => {
     resumeFailure = code;
+    loadFailure = null;
     if (root?.parentElement) {
       render(root.parentElement);
     }
@@ -194,6 +197,11 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
     if (save && (!isOnlineSave(save) || isResumableOnlineSave(save))) {
       countAction(TelemetryAction.ResumeOffered);
       buttons.append(resumeEntry(save, navigate, showResumeFailure));
+    }
+    if (loadFailure !== null) {
+      const failure = el("p", "mn-error", "load-error");
+      failure.textContent = t(LOAD_FAILURE_KEYS[loadFailure]);
+      buttons.append(failure);
     }
     if (resumeFailure !== null) {
       const failure = el("p", "mn-error", "resume-error");
@@ -236,8 +244,9 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
   };
 
   return {
-    mount(host) {
+    mount(host, params) {
       countScreen(TelemetryScreen.MainMenu);
+      loadFailure = params?.loadFailure ?? null;
       /*
        * Toute retombée au menu principal met fin à une éventuelle session en ligne (plan 199).
        *
