@@ -103,7 +103,7 @@ export const JOHTO_FR = {
   "johto.site.kimonoGirls": "Défi des Kimonos",
   "johto.site.eliteFour": "Ligue Pokémon",
   "johto.reward.sproutTower":
-    "Le Doyen s'incline : « Tes Pokémon et toi, vous vous battez d'un même cœur. Va donc voir Albert à l'Arène ! »",
+    "L'Ancien s'incline : « Tes Pokémon et toi, vous vous battez d'un même cœur. Va donc voir Albert à l'Arène ! »",
   "johto.reward.unionCaveDepths":
     "Le fond des Caves est calme. Un cri résonne parfois au bord du lac souterrain…",
   "johto.reward.slowpokeWell":
