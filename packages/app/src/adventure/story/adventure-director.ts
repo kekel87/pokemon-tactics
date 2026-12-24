@@ -14,6 +14,7 @@ import {
   type AdventureEncounter,
   type AdventureReturn,
   canFight,
+  type EvolvedLine,
   encounterTrainers,
   evolveWithItem,
   healTeam,
@@ -33,6 +34,7 @@ import { askPendingMoves, giveSiteReward } from "./after-battle";
 import {
   blueLine,
   ITEM_JINGLE,
+  moveName,
   narrationLine,
   oakLine,
   obtainedLine,
@@ -291,9 +293,10 @@ export class AdventureDirector {
     void this.scene(async () => {
       for (const line of lines) {
         if (line.kind === "evolved") {
-          await this.showEvolution(line.from, line.to);
+          await this.showEvolution(line);
         }
       }
+      await askPendingMoves(this.host.dialogue);
       const [trainer] = encounterTrainers(outcome.encounter);
       if (trainer !== undefined && outcome.won) {
         await this.offerNext(trainer.id, outcome.encounter.nodeId);
@@ -301,8 +304,8 @@ export class AdventureDirector {
     });
   }
 
-  /** « Quoi ? … évolue ! », la séquence, puis les félicitations. */
-  private async showEvolution(from: string, to: string): Promise<void> {
+  /** « Quoi ? … évolue ! », la séquence, les félicitations, puis ce qu'il apprend. */
+  private async showEvolution({ from, to, learned }: EvolvedLine): Promise<void> {
     await this.host.dialogue.say(narrationLine("outcome.evolving", { from: pokemonName(from) }));
     const stopMusic = await playSceneMusic(EVOLUTION_MUSIC);
     const close = await this.host.evolve(from, to);
@@ -312,19 +315,26 @@ export class AdventureDirector {
       jingle: EVOLUTION_FANFARE,
     });
     close();
+    for (const moveId of learned) {
+      const names = { pokemon: pokemonName(to), move: moveName(moveId) };
+      await this.host.dialogue.say(narrationLine("outcome.learned", names));
+    }
   }
 
   /** Une pierre ou le Fil de Liaison donnés depuis le Sac. */
   useEvolutionItem(uid: string, itemId: AdventureItemId): void {
     void this.scene(async () => {
-      let from: string | null = null;
-      const save = updateAdventure((draft) => {
-        from = evolveWithItem(draft, uid, itemId);
+      const evolutions: EvolvedLine[] = [];
+      updateAdventure((draft) => {
+        const evolved = evolveWithItem(draft, uid, itemId);
+        if (evolved !== null) {
+          evolutions.push(evolved);
+        }
       });
-      const to = [...save.team, ...save.box].find((pokemon) => pokemon.uid === uid)?.species;
-      if (from !== null && to !== undefined) {
-        await this.showEvolution(from, to);
+      for (const evolved of evolutions) {
+        await this.showEvolution(evolved);
       }
+      await askPendingMoves(this.host.dialogue);
     });
   }
 

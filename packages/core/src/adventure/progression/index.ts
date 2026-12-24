@@ -6,4 +6,5 @@ export {
   MAX_KNOWN_MOVES,
   movesKnownAtLevel,
   movesLearnedBetween,
+  movesLearnedOnEvolving,
 } from "./level-up-moves";

@@ -485,7 +485,16 @@ describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
 
     director.playReturn({
       outcome: adventureOutcome(encounter),
-      lines: [{ kind: "evolved", from: "caterpie", to: "metapod" }],
+      lines: [
+        {
+          kind: "evolved",
+          uid: "p1",
+          from: "caterpie",
+          to: "metapod",
+          learned: [],
+          wantsToLearn: [],
+        },
+      ],
     });
     director.play({ kind: "wild", foes }, node);
     await flush();

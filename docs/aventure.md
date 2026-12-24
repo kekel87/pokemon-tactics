@@ -40,9 +40,10 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Dresseur en combat | Un `PokemonInstance` marqué `isTrainer`, sans PV ni stats : 3 coups le sonnent. Il joue une fois par tour complet, après ses Pokémon. Il se pose seul sur le point arrière de son camp ; un coup sur lui pèse 0,3 d'un coup sur un Pokémon pour l'IA | `decision-1257`, `decision-1262` à `decision-1264` |
 | Placement | Avant chaque combat, le joueur place ses Pokémon sur l'écran du mode Combat ; « Auto » les place et lance le combat. Dresseurs et adversaires sont déjà posés (plan 308, recette à faire) | `decision-1263` |
 | Premier combat | Contre Blue au labo, raccourci (une attaque de dégâts et une de statut par camp, IA sans hasard) avec des bulles d'aide ; départ avec 2 Potions | `decision-1262` |
-| Capacités | Learnsets de Rouge Feu / Vert Feuille | `decision-1259` |
+| Capacités | Listes par niveau de la génération la plus récente de chaque espèce (`reference/level-up-moves.json`), pour le joueur, les sauvages et les dresseurs ; une évolution apprend les siennes sur la carte, juste après elle. Remplace Rouge Feu (`decision-1259`) | réponse du 2026-12-24 |
+| Combats groupés | Les dresseurs d'un même lieu se battent ensemble, jusqu'à 6 Pokémon adverses contre 5 (plan 313) | réponse du 2026-12-24 |
 | Combat perdu | Ni reprise ni Recommencer en Aventure | `decision-1261` |
-| Après le combat | Tout se passe sur l'écran de combat : répliques, badge ou objet remis, puis le bilan, puis les capacités à apprendre (reposées sur la carte si la page se ferme avant la réponse) ; la carte ne garde que l'évolution et « Plus loin, un autre dresseur t'attend » (plan 311, recette à faire) | recette du 2026-12-11 |
+| Après le combat | Tout se passe sur l'écran de combat : répliques, badge ou objet remis, puis le bilan, puis les capacités à apprendre (reposées sur la carte si la page se ferme avant la réponse) ; la carte ne garde que l'évolution, ce qu'elle apprend, et « Plus loin, un autre dresseur t'attend » (plan 311, recette à faire) | recette du 2026-12-11 |
 | Bustes des dresseurs | 40×40, à l'échelle d'origine | `decision-1260` |
 | Capture | Le dresseur lance la Poké Ball en combat. Il est sur la grille pour ça : lancer les balls et soigner | `decision-1215` |
 | Dresseur dès le début | Le dresseur sur la grille fait partie de la première version jouable | `decision-1216` |

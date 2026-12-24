@@ -173,14 +173,19 @@ export class AfterBattle {
  * Quatre capacités déjà connues : laquelle oublier, ou renoncer à la nouvelle. Chaque question vit dans
  * la sauvegarde jusqu'à sa réponse : la carte la repose si la page s'est fermée avant. Un Pokémon au
  * PC répond aussi ; un Pokémon parti, ou qui connaît déjà la capacité, n'a plus rien à répondre.
- * `lines` : le combat qui vient de finir, où un Pokémon garde le nom d'avant son évolution.
+ * `lines` : le combat qui vient de finir, où un Pokémon garde le nom d'avant son évolution ; ce que
+ * l'évolution propose attend qu'elle soit montrée.
  */
 export async function askPendingMoves(
   dialogue: Pick<DialogueBox, "say" | "choose">,
   lines: readonly OutcomeLine[] = [],
 ): Promise<void> {
+  const evolutions = lines.filter((line) => line.kind === "evolved");
   for (const pending of [...requireAdventure().pendingMoves]) {
     const { uid, moveId } = pending;
+    if (evolutions.some((line) => line.uid === uid && line.wantsToLearn.includes(moveId))) {
+      continue;
+    }
     const settle = (forgotten?: string): void => {
       updateAdventure((draft) => {
         draft.pendingMoves = draft.pendingMoves.filter((entry) => entry !== pending);
