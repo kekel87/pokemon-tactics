@@ -147,17 +147,25 @@ export function cancelToModalOrBack(onBack?: () => void): boolean {
  * of the game ignored the keyboard (retour humain 2026-08-21).
  */
 export function bindScreenInput(onBack?: () => void): () => void {
+  // Écran monté alors que le joueur navigue au clavier / à la manette : on lui donne un point de
+  // départ (retour humain 2026-08-21). Sans ça il devait presser une flèche « pour rien » à chaque
+  // changement d'écran avant que quoi que ce soit ne réagisse.
+  if (getInputSystem()?.tracker.isFocusDriven() === true) {
+    focusableControls()[0]?.focus();
+  }
+
+  return registerMenuInput(() => cancelToModalOrBack(onBack));
+}
+
+/**
+ * Le consommateur d'un écran de menu, sans poser le focus : `cancel` décide seul de ce qu'annuler veut
+ * dire. Un menu déroulant l'empile tant qu'il est ouvert, pour qu'annuler le referme, lui.
+ */
+export function registerMenuInput(cancel: () => boolean): () => void {
   const system = getInputSystem();
   if (!system) {
     return () => undefined;
   }
-  // Écran monté alors que le joueur navigue au clavier / à la manette : on lui donne un point de
-  // départ (retour humain 2026-08-21). Sans ça il devait presser une flèche « pour rien » à chaque
-  // changement d'écran avant que quoi que ce soit ne réagisse.
-  if (system.tracker.isFocusDriven()) {
-    focusableControls()[0]?.focus();
-  }
-
   return system.register({
     context: () => "screen",
     menu: {
@@ -172,7 +180,7 @@ export function bindScreenInput(onBack?: () => void): () => void {
         }
         return activateFocusedControl();
       },
-      cancel: () => cancelToModalOrBack(onBack),
+      cancel,
     },
   });
 }

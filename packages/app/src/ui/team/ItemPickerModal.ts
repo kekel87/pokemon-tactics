@@ -98,8 +98,8 @@ export function openItemPickerModal(options: ItemPickerOptions): void {
     clearRow.className = "tb-list-row tb-item-list-row-clear";
     clearRow.textContent = t("teamBuilder.itemNone");
     clearRow.addEventListener("click", () => {
-      options.onSelect(null);
       modal.close();
+      options.onSelect(null);
     });
     list.appendChild(clearRow);
 
@@ -153,8 +153,9 @@ export function openItemPickerModal(options: ItemPickerOptions): void {
         row.appendChild(tag);
       }
       row.addEventListener("click", () => {
-        options.onSelect(item);
+        // Fermer d'abord rend le focus à la ligne d'origine : le re-rendu de l'écran sait alors le garder.
         modal.close();
+        options.onSelect(item);
       });
       list.appendChild(row);
     }

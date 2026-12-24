@@ -11,6 +11,7 @@ import { cryId } from "../../audio/cry-id";
 import { preloadSoundBundle } from "../../audio/sound-bank";
 import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
+import { getInputSystem } from "../../input/input-system";
 import { resolveSlotGender } from "../../team/gender-helpers";
 import { duplicateFamilies, familyTakenIn } from "../../team/species-clause";
 import { getOpSetsByPokemonId, getPlayablePokemonById } from "../../team/team-builder-data";
@@ -28,6 +29,11 @@ import { SlotCardsRow } from "./SlotCardsRow";
 export interface TeamEditViewOptions {
   teamId: string;
   onBack: () => void;
+}
+
+/** The mouse and the finger keep the focus where they pressed: only a key or a pad moves it. */
+function isFocusDriven(): boolean {
+  return getInputSystem()?.tracker.isFocusDriven() === true;
 }
 
 /**
@@ -313,14 +319,13 @@ export class TeamEditView {
           if (defaultGender !== undefined) {
             newSlot.gender = defaultGender;
           }
-          const slots = [...this.team.slots];
-          if (slots.length <= index) {
-            slots.push(newSlot);
-          } else {
-            slots[index] = newSlot;
+          // The team has no holes: a pick made on a further card fills the first empty one.
+          const filledIndex = this.team.slots.length;
+          this.activeSlotIndex = filledIndex;
+          this.commitTeam({ ...this.team, slots: [...this.team.slots, newSlot] });
+          if (filledIndex !== index && isFocusDriven()) {
+            this.slotsRow.focusCard(filledIndex);
           }
-          this.activeSlotIndex = index;
-          this.commitTeam({ ...this.team, slots });
         },
       });
       return;
@@ -385,6 +390,11 @@ export class TeamEditView {
   }
 
   private handleMoveChange(index: number, moveId: string): void {
+    // Moves have no holes either: the focus follows the move to the row it lands on.
+    const filledIndex = this.team?.slots[this.activeSlotIndex]?.moveIds.length ?? index;
+    if (filledIndex < index && isFocusDriven()) {
+      this.leftPanel.moveRow(filledIndex)?.focus();
+    }
     this.updateActiveSlot((slot) => {
       const moves = [...slot.moveIds];
       while (moves.length <= index) {

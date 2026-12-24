@@ -236,8 +236,8 @@ export function openPokemonPickerModal(options: PokemonPickerOptions): void {
       cell.addEventListener("pointerleave", pointed.cancel);
       cell.addEventListener("blur", pointed.cancel);
       cell.addEventListener("click", () => {
-        options.onSelect(pokemon);
         modal.close();
+        options.onSelect(pokemon);
       });
       grid.appendChild(cell);
     }
