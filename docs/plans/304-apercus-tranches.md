@@ -6,7 +6,9 @@ Statut : codé, recette à faire. Branche `apercus-tranches`, partie de `regles-
 
 - Après Demi-Tour, Change Éclair ou Eau Revoir, les cases de lave, d'eau profonde et d'obstacle ne sont plus proposées
   au repli, sauf si ton Pokémon y survit.
-- Tout ou Rien affiche « K.O. » quand il tue sa cible, rien sinon. Aucun chiffre.
+- Tout ou Rien affiche « K.O. » quand il tue sa cible, rien sinon. Aucun chiffre. Il retire les PV du lanceur, sans
+  faiblesse ni résistance (comme les vrais jeux) ; un Spectre reste immunisé. Aucun
+  multiplicateur affiché, sauf « ×0 ».
 - Une ruée colore en rouge seulement le Pokémon qu'elle frappe. Les alliés qu'elle traverse restent jaunes.
 - Une ruée qui finit dans la lave ou l'eau profonde prévient pendant la visée et à la confirmation, avec « K.O. » sur
   ton Pokémon.

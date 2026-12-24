@@ -7,20 +7,16 @@ import { moveEffectiveness } from "../move-effectiveness";
 import { storeDamage } from "../stored-damage";
 import { strikeSubstituteInstead } from "../strike-substitute";
 
-/** What Tout ou Rien takes off its target, 0 against an immune one. */
+/** What Tout ou Rien takes off its target: the caster's HP whatever the types, 0 against an immune one. */
 export function finalGambitDamage(caster: PokemonInstance, effectiveness: number): number {
-  return effectiveness === 0 ? 0 : Math.max(1, Math.floor(caster.currentHp * effectiveness));
+  return effectiveness === 0 ? 0 : caster.currentHp;
 }
 
 /**
  * Tout ou Rien (final-gambit): deals fixed damage equal to the caster's CURRENT HP to a single
- * target, then the caster faints (self-KO handled engine-side via `selfKoOnConnect`). The damage is
- * typed (Fighting): the full type chart applies, so a Ghost target is immune (0 damage → the move did
- * not connect → the caster survives, CT paid), and resistances/weaknesses scale the fixed amount
- * (parity with Showdown's Final Gambit, which routes fixed damage through the type chart).
- *
- * Divergence with Effort (`handle-endeavor`) is intentional (see the project memory graph): Effort is a pure
- * set-HP with no multipliers, while Tout ou Rien is a typed strike.
+ * target, then the caster faints (self-KO handled engine-side via `selfKoOnConnect`). As in the real
+ * games, only the immunity of its Fighting type counts: a Ghost target takes nothing (the move did
+ * not connect → the caster survives, CT paid); weaknesses and resistances change nothing.
  */
 export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
@@ -47,7 +43,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   }
 
   const damage = finalGambitDamage(caster, effectiveness);
-  const cloneEvents = strikeSubstituteInstead(context, target, damage, effectiveness);
+  const cloneEvents = strikeSubstituteInstead(context, target, damage);
   if (cloneEvents !== null) {
     return cloneEvents;
   }
@@ -72,7 +68,7 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
   target.lastHitBy = { attackerId: caster.id, moveId: context.move.id };
 
   const events: BattleEvent[] = [
-    { type: BattleEventType.DamageDealt, targetId: target.id, amount: applied, effectiveness },
+    { type: BattleEventType.DamageDealt, targetId: target.id, amount: applied, effectiveness: 1 },
     {
       type: BattleEventType.FinalGambitApplied,
       attackerId: caster.id,

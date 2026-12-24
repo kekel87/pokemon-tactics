@@ -570,7 +570,7 @@ function scoreUseMove(
     return scoreAllySwitch(action, currentPokemon, allies, enemies, engine, weights);
   }
 
-  // Tout ou Rien (final-gambit, plan 147) : dégâts = PV du lanceur × efficacité, self-KO à la connexion.
+  // Tout ou Rien (final-gambit, plan 147) : dégâts = PV du lanceur, self-KO à la connexion.
   if (move.effects.some((effect) => effect.kind === EffectKind.FinalGambit)) {
     return scoreFinalGambit(action, currentPokemon, enemies, move, engine, weights, capabilities);
   }
@@ -3601,7 +3601,7 @@ function scoreAllySwitch(
 }
 
 /**
- * Tout ou Rien (final-gambit, plan 147) : dégâts fixes = PV du lanceur × efficacité de type (Combat),
+ * Tout ou Rien (final-gambit, plan 147) : dégâts fixes = PV du lanceur, sans faiblesse ni résistance,
  * self-KO à la connexion, sans effet sur une cible Spectre (immunité → pas de connexion).
  */
 function scoreFinalGambit(
@@ -3622,11 +3622,10 @@ function scoreFinalGambit(
   const estimate = capabilities.readsDamage
     ? estimateKnownDamage(engine, caster.id, action.moveId, target, capabilities)
     : undefined;
-  const effectiveness = estimate?.effectiveness ?? 1;
-  if (capabilities.readsDamage && effectiveness === 0) {
+  if (estimate?.effectiveness === 0) {
     return -1;
   }
-  const dealt = Math.floor(caster.currentHp * effectiveness);
+  const dealt = caster.currentHp;
   const isOnClone = shouldSubstituteBlock(caster, target, move);
   const predicted = isOnClone
     ? Math.min(dealt, target.substituteHp ?? 0)

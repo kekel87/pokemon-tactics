@@ -179,6 +179,11 @@ const JUDGMENTS: Judgment[] = [
     worthIt: { caster: { currentHp: 30 }, foe: { ...attacker, currentHp: 20 } },
     pointless: {
       "that does not finish the foe": { caster: { currentHp: 390 }, ally: {} },
+      "that only a type weakness would finish": {
+        caster: { currentHp: 150 },
+        foe: { typeOverride: [PokemonType.Normal], currentHp: 200 },
+        ally: {},
+      },
       "by the last of the team": { caster: dying, foe: attacker },
     },
   },
