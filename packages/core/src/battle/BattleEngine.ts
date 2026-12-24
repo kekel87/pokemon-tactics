@@ -804,15 +804,8 @@ export class BattleEngine {
       };
     };
     const powers = this.shareOfHits(
-      hitPowerRange(
-        move,
-        striker,
-        this.state,
-        this.multiHitLuckOf(striker),
-        this.isSureToTouch(striker, defender),
-      ),
       striker,
-      effectiveMove,
+      move,
       moveId,
       targetPosition ?? defender.position,
       defender,
@@ -838,9 +831,19 @@ export class BattleEngine {
     if (shell !== null) {
       breakShell(wounded, shell);
     }
+    // Armurouillée, Endurance, once seen: each hit finds another Defense than the one before.
+    const takers: PokemonInstance[] = [defender];
+    let statStages = defender.statStages;
+    for (const _hit of powers.best.slice(1)) {
+      if (this.isAbilitySeenBy(attacker, defender)) {
+        const reaction = this.reactionOnCopies(striker, { ...wounded, statStages }, move);
+        statStages = reaction?.victim.statStages ?? statStages;
+      }
+      takers.push({ ...wounded, statStages });
+    }
     const total = (hits: readonly number[], bound: "min" | "max"): number =>
       hits.reduce(
-        (sum, power, index) => sum + estimateHit(power, index === 0 ? defender : wounded)[bound],
+        (sum, power, index) => sum + estimateHit(power, takers[index] ?? wounded)[bound],
         0,
       );
     const max = total(powers.best, "max");
@@ -914,17 +917,23 @@ export class BattleEngine {
   }
 
   /**
-   * Draco-Flèches: one hit for this foe and one for the other, or both for it when the other can't be
+   * The hits `defender` takes. Draco-Flèches: one hit for this foe and one for the other, or both for it when the other can't be
    * touched, or dodges.
    */
   private shareOfHits(
-    powers: HitPowerRange,
     attacker: PokemonInstance,
     move: MoveDefinition,
     moveId: string,
     aim: Position,
     defender: PokemonInstance,
   ): HitPowerRange {
+    const powers = hitPowerRange(
+      move,
+      attacker,
+      this.state,
+      this.multiHitLuckOf(attacker),
+      this.isSureToTouch(attacker, defender),
+    );
     if (move.splitsHits !== true) {
       return powers;
     }
@@ -1017,7 +1026,15 @@ export class BattleEngine {
       // A survive-at-1-HP guard is meaningless against an OHKO move — Fermeté there is a full
       // immunity, already reported via `ohkoImmunity`.
       isFatalGambit: this.isFatalGambit(attackerId, moveId, defenderId),
-      survivalGuard: ohko ? null : this.survivalGuardOf(defender, attacker, move),
+      survivalGuard: ohko
+        ? null
+        : this.survivalGuardOf(
+            defender,
+            attacker,
+            move,
+            moveId,
+            targetPosition ?? defender.position,
+          ),
     };
   }
 
@@ -1134,7 +1151,7 @@ export class BattleEngine {
       if (!estimate || (!isBehindClone && this.shellLossOf(user, target, move) !== null)) {
         continue;
       }
-      const spared = this.survivalGuardOf(target, user, move) === null ? 0 : 1;
+      const spared = this.survivalGuardOf(target, user, move, moveId, aim) === null ? 0 : 1;
       const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp - spared;
       dealt.min += Math.min(ceiling, estimate.min);
       dealt.max += Math.min(ceiling, estimate.max);
@@ -1222,6 +1239,8 @@ export class BattleEngine {
     defender: PokemonInstance,
     attacker: PokemonInstance,
     move: MoveDefinition,
+    moveId: string,
+    aim: Position,
   ): SurvivalGuardKind | null {
     // A hit the shell takes leaves nothing to survive.
     if (this.shellLossOf(attacker, defender, move) !== null) {
@@ -1231,13 +1250,7 @@ export class BattleEngine {
       return SurvivalGuardKind.Endure;
     }
     // The first hit takes the defender off full HP, the next one goes through.
-    const certainHits = hitPowerRange(
-      move,
-      attacker,
-      this.state,
-      this.multiHitLuckOf(attacker),
-      this.isSureToTouch(attacker, defender),
-    ).worst.length;
+    const certainHits = this.shareOfHits(attacker, move, moveId, aim, defender).worst.length;
     if (defender.currentHp < defender.maxHp || certainHits > 1) {
       return null;
     }
@@ -2403,13 +2416,31 @@ export class BattleEngine {
     if (target.volatileStatuses.some(({ type }) => type === StatusType.Raging)) {
       return true;
     }
+    const reaction = this.reactionOnCopies(attacker, target, move);
+    if (reaction === null) {
+      return false;
+    }
+    const { striker, victim } = reaction;
+    const stagesOf = (mon: PokemonInstance) =>
+      Object.values(mon.statStages).reduce((total, stage) => total + stage, 0);
+    const statusesOf = (mon: PokemonInstance) =>
+      mon.statusEffects.length + mon.volatileStatuses.length;
+    return stagesOf(victim) > stagesOf(target) || statusesOf(striker) > statusesOf(attacker);
+  }
+
+  /** Both mons once the talent of `target` has answered one hit of `move`; null when it stays silent. */
+  private reactionOnCopies(
+    attacker: PokemonInstance,
+    target: PokemonInstance,
+    move: MoveDefinition,
+  ): { striker: PokemonInstance; victim: PokemonInstance } | null {
     const ability = this.abilityRegistry?.getForPokemon(target);
     if (
       ability?.onAfterDamageReceived === undefined ||
       (ability.isSilencedBySheerForce === true && silencesAfterEffects(attacker, move)) ||
       shouldSubstituteBlock(attacker, target, move)
     ) {
-      return false;
+      return null;
     }
     const striker = disposableCopy(attacker);
     const victim = disposableCopy(target);
@@ -2433,11 +2464,7 @@ export class BattleEngine {
       attackerIgnoresIndirectDamage: !this.suffersIndirectDamage(attacker),
       statusRules: this.statusRules,
     });
-    const stagesOf = (mon: PokemonInstance) =>
-      Object.values(mon.statStages).reduce((total, stage) => total + stage, 0);
-    const statusesOf = (mon: PokemonInstance) =>
-      mon.statusEffects.length + mon.volatileStatuses.length;
-    return stagesOf(victim) > stagesOf(target) || statusesOf(striker) > statusesOf(attacker);
+    return { striker, victim };
   }
 
   /**
