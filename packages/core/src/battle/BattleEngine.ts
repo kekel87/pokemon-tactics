@@ -224,6 +224,7 @@ import { type MultiHitLuck, multiHitLuck } from "./multi-hit-luck";
 import { resolveNaturePowerMove } from "./nature-power-system";
 import { isOhkoMove, type OhkoImmunity, ohkoAccuracy, ohkoImmunityReason } from "./ohko";
 import { resolveOpponentStatDropBlock } from "./opponent-stat-drop";
+import { isDamageRecoil } from "./paid-recoil";
 import { paradoxSpeedMultiplier } from "./paradox-boost";
 import { paysLifeOrb } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
@@ -265,7 +266,8 @@ import type { PhaseHandler } from "./turn-pipeline";
 import { TurnPipeline } from "./turn-pipeline";
 import { isUnderNoSleepAura } from "./uproar-aura";
 import { withUserFormType } from "./user-form-type";
-import { userHpLoss } from "./user-hp-loss";
+import { hpPaidByUser } from "./user-hp-loss";
+import { hasStruckSomeone, sacrificesItsUser } from "./user-sacrifice";
 import { statusVeilBlock } from "./veil-system";
 import { decrementWeatherTimer, effectiveWeather, shouldBlockFreezeInSun } from "./weather-system";
 
@@ -983,53 +985,122 @@ export class BattleEngine {
   /** Whom Vœu Soin or Second Souffle would raise or heal on that tile. */
   previewRaisedMon(attackerId: string, moveId: string, tile: Position): RaisedMon | null {
     const caster = this.state.pokemon.get(attackerId);
-    const move = this.moveRegistry.get(moveId);
+    const move = this.getEffectiveMove(attackerId, moveId);
     return caster && move ? raisedMon(this.state, caster, move, tile) : null;
   }
 
-  /** What the move would cost its user in HP against those targets, null when it costs nothing. */
-  previewUserHpLoss(
-    attackerId: string,
-    moveId: string,
-    targetIds: readonly string[],
-    targetPosition?: Position,
-  ): HpLoss | null {
+  /**
+   * What the move would cost its user in HP aimed at that tile, null when it costs nothing: read from a
+   * rehearsal of the move on copies, every target hit. Only a recoil that follows the damage dealt comes
+   * from the forecast, for its bounds. Judges the board as it stands: hide from it (`withMonsAs`) what
+   * the asker isn't supposed to know.
+   */
+  previewUserHpLoss(attackerId: string, moveId: string, aim: Position): HpLoss | null {
     const user = this.state.pokemon.get(attackerId);
     const rawMove = this.moveRegistry.get(moveId);
-    if (!user || !rawMove) {
+    if (!user || !rawMove || this.isWindingUp(attackerId, moveId)) {
       return null;
     }
-    const move = this.resolveEffectiveMove(user, rawMove);
-    if (this.isKnownToFizzle(user, move, moveId, targetPosition ?? user.position)) {
-      return null;
+    const aimed = this.state.pokemon.get(this.grid.getOccupant(aim) ?? "");
+    const move = this.resolveMoveAgainst(user, rawMove, aimed);
+    const damageRecoil = move.effects.find(isDamageRecoil);
+    const { effectEvents, struck, isStifled } = this.rehearse(
+      user,
+      { ...move, effects: move.effects.filter((effect) => effect !== damageRecoil) },
+      aim,
+    );
+    if (sacrificesItsUser(move, user.id, effectEvents, isStifled)) {
+      return { min: user.currentHp, max: user.currentHp };
     }
+    let paid = hpPaidByUser(user.id, effectEvents);
+    if (
+      move.crashOnMiss !== undefined &&
+      !hasStruckSomeone(user.id, effectEvents) &&
+      this.suffersIndirectDamage(user)
+    ) {
+      paid += Math.max(1, Math.floor(user.maxHp * move.crashOnMiss.fraction));
+    }
+    const dealt =
+      damageRecoil !== undefined && this.suffersMoveRecoil(attackerId, false)
+        ? this.damageForeseenOn(struck, user, move, moveId, aim)
+        : { min: 0, max: 0 };
+    const total = (damage: number): number => {
+      const recoil =
+        damageRecoil === undefined || damage <= 0
+          ? 0
+          : Math.max(1, Math.floor(damage * damageRecoil.fraction));
+      return Math.min(user.currentHp, paid + recoil);
+    };
+    const loss = { min: total(dealt.min), max: total(dealt.max) };
+    return loss.max > 0 ? loss : null;
+  }
+
+  /** The move played on a copy of the board, as `executeUseMove` would once every roll to hit succeeds. */
+  private rehearse(
+    user: PokemonInstance,
+    move: MoveDefinition,
+    aim: Position,
+  ): { effectEvents: BattleEvent[]; struck: PokemonInstance[]; isStifled: boolean } {
+    const board = deepCopy(this.state);
+    const attacker = deepCopy(this.asItWillStrike(user, move));
+    board.pokemon.set(attacker.id, attacker);
+    const impact = this.impactOf(user, move, aim);
+    const canBeUsed = this.meetsUsageConditions(user, move);
+    const isReached = (target: PokemonInstance): boolean =>
+      target.id !== user.id &&
+      target.currentHp > 0 &&
+      !this.isOutOfReach(user, target, move) &&
+      this.screenTargetByAbility(user, target, move, impact, true, false) === null &&
+      (move.isOhko !== true ||
+        this.ohkoImmunityAgainst(user, move, target, this.effectiveTypesOf(target)) === null) &&
+      (move.requiresTargetAsleep !== true ||
+        target.statusEffects.some(({ type }) => type === StatusType.Asleep));
+    const targets =
+      canBeUsed && !this.lacksStockpileFor(user, move) && this.hasRequiredType(attacker, move)
+        ? this.affectedTilesOf(user, move, aim).flatMap((tile) => {
+            const target = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
+            return target !== undefined && isReached(target) ? [target] : [];
+          })
+        : [];
+    const isStifled =
+      (move.isExplosion === true || move.stoppedByDamp === true) &&
+      findDampInTargets(user, targets, move) !== undefined;
+    if (!canBeUsed || isStifled || this.findSnatcher(user, move) !== undefined) {
+      return { effectEvents: [], struck: [], isStifled };
+    }
+    const copies = targets.flatMap(({ id }) => board.pokemon.get(id) ?? []);
+    const effectEvents = this.dryRun(attacker, copies, move, board, () => 0.5, impact);
+    const struck = targets.filter((target) => {
+      const copy = board.pokemon.get(target.id);
+      return (
+        copy !== undefined &&
+        (copy.currentHp < target.currentHp || (copy.substituteHp ?? 0) < (target.substituteHp ?? 0))
+      );
+    });
+    return { effectEvents, struck, isStifled };
+  }
+
+  /** HP, or Clone, that the move is about to take from all these targets together. */
+  private damageForeseenOn(
+    targets: readonly PokemonInstance[],
+    user: PokemonInstance,
+    move: MoveDefinition,
+    moveId: string,
+    aim: Position,
+  ): HpLoss {
     const dealt = { min: 0, max: 0 };
-    let connects = false;
-    for (const targetId of targetIds) {
-      const target = this.state.pokemon.get(targetId);
-      const estimate = this.estimateDamage(attackerId, moveId, targetId, targetPosition);
-      if (!target || !estimate || targetId === attackerId) {
-        continue;
-      }
-      connects ||= estimate.effectiveness > 0;
+    for (const target of targets) {
+      const estimate = this.estimateDamage(user.id, moveId, target.id, aim);
       const isBehindClone = shouldSubstituteBlock(user, target, move);
-      const isKnownToAbsorb =
-        this.isAbilitySeenBy(user, target) && this.isStoppedByAbility(user, target, move);
-      if (isKnownToAbsorb || (!isBehindClone && this.shellLossOf(user, target, move) !== null)) {
+      if (!estimate || (!isBehindClone && this.shellLossOf(user, target, move) !== null)) {
         continue;
       }
-      const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp;
+      const spared = this.survivalGuardOf(target, user, move) === null ? 0 : 1;
+      const ceiling = isBehindClone ? (target.substituteHp ?? 0) : target.currentHp - spared;
       dealt.min += Math.min(ceiling, estimate.min);
       dealt.max += Math.min(ceiling, estimate.max);
     }
-    return userHpLoss({
-      user,
-      move,
-      isGhost: this.effectiveTypesOf(user).includes(PokemonType.Ghost),
-      dealt,
-      connects,
-      suffersRecoil: (isPaid) => this.suffersMoveRecoil(attackerId, isPaid),
-    });
+    return dealt;
   }
 
   /**
@@ -1551,7 +1622,7 @@ export class BattleEngine {
     });
     const attacker = copyOf(this.asItWillStrike(user, this.resolveEffectiveMove(user, move)));
     const receiver = user.id === target.id ? attacker : copyOf(target);
-    const events = this.dryRun(attacker, receiver, move, this.state, random);
+    const events = this.dryRun(attacker, [receiver], move, this.state, random, receiver.position);
     const hasFailed = events.some((event) => event.type === BattleEventType.MoveFailed);
     return { user: attacker, target: receiver, hasFailed };
   }
@@ -1559,22 +1630,23 @@ export class BattleEngine {
   /** The effects of a move alone, written onto the mons and the board it is given: hand it copies. */
   private dryRun(
     attacker: PokemonInstance,
-    receiver: PokemonInstance,
+    targets: PokemonInstance[],
     move: MoveDefinition,
     state: BattleState,
     random: RandomFn,
+    targetPosition: Position,
   ): BattleEvent[] {
     return processEffects({
       attacker,
-      targets: [receiver],
+      targets,
       move,
       state,
       typeChart: this.typeChart,
       attackerTypes: this.effectiveTypesOf(attacker),
-      targetTypesMap: new Map([[receiver.id, this.effectiveTypesOf(receiver)]]),
+      targetTypesMap: new Map(targets.map((target) => [target.id, this.effectiveTypesOf(target)])),
       typesOf: (other) => this.effectiveTypesOf(other),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
-      targetPosition: receiver.position,
+      targetPosition,
       random,
       heightModifierMap: new Map(),
       terrainModifier: 1,
@@ -1607,7 +1679,10 @@ export class BattleEngine {
     if (isOffensiveMove(move) || move.callMove !== undefined) {
       return false;
     }
-    if (this.isMoveWastedOn(attackerId, moveId, targetId, true, undefined, aim)) {
+    // Out of reach, it still leaves what it does around: Picots, Vent Arrière.
+    const isMissed =
+      !this.leavesTargetUntouched(user, move) && this.isOutOfReach(user, target, move);
+    if (!isMissed && this.isMoveWastedOn(attackerId, moveId, targetId, true, undefined, aim)) {
       return true;
     }
     const board = deepCopy(this.state);
@@ -1617,7 +1692,14 @@ export class BattleEngine {
     const snapshot = () => JSON.stringify({ ...board, pokemon: [...board.pokemon.values()] });
     const before = snapshot();
     // Every chance comes off: only what can never happen counts.
-    this.dryRun(attacker, receiver, move, board, () => 0);
+    this.dryRun(
+      attacker,
+      isMissed ? [] : [receiver],
+      move,
+      board,
+      () => 0,
+      this.impactOf(user, move, aim ?? target.position),
+    );
     return snapshot() === before;
   }
 
@@ -4597,27 +4679,14 @@ export class BattleEngine {
 
     // Whether the move landed a real (non-recoil, non-self, super-effective-or-neutral) hit. Shared by
     // Tout ou Rien's conditional self-KO and the crash-on-miss recoil below (single source of truth).
-    const moveConnected = effectEvents.some(
-      (event) =>
-        event.type === BattleEventType.DamageDealt &&
-        event.targetId !== pokemon.id &&
-        event.recoil !== true &&
-        (event.effectiveness ?? 0) > 0,
-    );
+    const moveConnected = hasStruckSomeone(pokemon.id, effectEvents);
 
-    // Sacrifice / Self-KO family (plan 147). Three flavours converge here:
-    //  - Explosion (Destruction, Explo-Brume): unconditional, but skipped when Moiteur fizzled it.
-    //  - Plain self-KO (Souvenir, Vœu Soin): unconditional, NOT blocked by Moiteur.
-    //  - Conditional self-KO (Tout ou Rien): faints only if the move connected on a non-self target.
+    // Sacrifice / Self-KO family (plan 147): `sacrificesItsUser` says when.
     // Emit the self-damage (recoil) first so the renderer animates the HP bar down before the KO.
-    const explosionSelfKo = effectiveMove.isExplosion === true && !dampFizzled;
-    // Souvenir stopped by Abri spares its user.
-    const isShielded = effectEvents.some(
-      (event) => event.type === BattleEventType.DefenseTriggered && event.blocked,
-    );
-    const plainSelfKo = effectiveMove.selfKo === true && !isShielded;
-    const connectSelfKo = effectiveMove.selfKoOnConnect === true && moveConnected;
-    if ((explosionSelfKo || plainSelfKo || connectSelfKo) && pokemon.currentHp > 0) {
+    if (
+      sacrificesItsUser(effectiveMove, pokemon.id, effectEvents, dampFizzled) &&
+      pokemon.currentHp > 0
+    ) {
       const selfDamage = pokemon.currentHp;
       pokemon.currentHp = 0;
       const selfDamageEvent: BattleEvent = {

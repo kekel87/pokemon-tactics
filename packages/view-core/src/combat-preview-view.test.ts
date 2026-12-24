@@ -112,20 +112,20 @@ describe("buildCombatPreviewView", () => {
   it("reports the target identity, HP and the footprint counter", () => {
     const view = build(scenario(), ["defender"]);
 
-    expect(view?.target.name).not.toBe("");
-    expect(view?.target.preview?.totalTargets).toBe(1);
-    expect(view?.target.preview?.focusIndex).toBe(0);
-    expect(view?.target.hpMax).toBeGreaterThan(0);
-    expect(view?.target.isAlly).toBe(false);
+    expect(view?.target?.name).not.toBe("");
+    expect(view?.target?.preview?.totalTargets).toBe(1);
+    expect(view?.target?.preview?.focusIndex).toBe(0);
+    expect(view?.target?.hpMax).toBeGreaterThan(0);
+    expect(view?.target?.isAlly).toBe(false);
   });
 
   it("puts the damage range on the arrow card and the HP left on the target card", () => {
     const view = build(scenario(), ["defender"]);
 
-    expect(view?.target.preview?.damage).not.toBeNull();
+    expect(view?.target?.preview?.damage).not.toBeNull();
     expect(view?.attack.damageValue).toMatch(/^\d+–\d+$/);
     expect(view?.attack.damageUnitLabel).toBe("combatPreview.damageUnit");
-    expect(view?.target.preview?.remainingLabel).toMatch(/^combatPreview\.remaining\(\d+–\d+\)$/);
+    expect(view?.target?.preview?.remainingLabel).toMatch(/^combatPreview\.remaining\(\d+–\d+\)$/);
   });
 
   it("names the move and its resolved type on the arrow card", () => {
@@ -138,21 +138,21 @@ describe("buildCombatPreviewView", () => {
   it("collapses the HP left to zero on a lethal hit", () => {
     const view = build(scenario({ currentHp: 1 }), ["defender"]);
 
-    expect(view?.target.preview?.remainingLabel).toBe("combatPreview.remaining(0)");
+    expect(view?.target?.preview?.remainingLabel).toBe("combatPreview.remaining(0)");
   });
 
   it("marks a guaranteed K.O. through the outcome alone, with no verdict sentence", () => {
     const view = build(scenario({ currentHp: 1 }), ["defender"]);
 
     expect(view?.attack.outcome).toBe("guaranteed-ko");
-    expect(view?.target.preview?.verdictLabel).toBe("");
+    expect(view?.target?.preview?.verdictLabel).toBe("");
   });
 
   it("prints nothing extra when the target survives the highest roll", () => {
     const view = build(scenario(), ["defender"]);
 
     expect(view?.attack.outcome).toBe("survives");
-    expect(view?.target.preview?.verdictLabel).toBe("");
+    expect(view?.target?.preview?.verdictLabel).toBe("");
   });
 
   it("names a known survival guard, the one case colour cannot convey", () => {
@@ -162,7 +162,7 @@ describe("buildCombatPreviewView", () => {
       appliedAtAction: 0,
     };
 
-    expect(build(scene, ["defender"])?.target.preview?.verdictLabel).toContain(
+    expect(build(scene, ["defender"])?.target?.preview?.verdictLabel).toContain(
       "combatPreview.guard.endure",
     );
   });
@@ -171,12 +171,12 @@ describe("buildCombatPreviewView", () => {
     const scene = scenario({ maxHp: 10, currentHp: 10, heldItemId: HeldItemId.FocusSash });
     const defender = pokemonOf(scene, "defender");
 
-    expect(build(scene, ["defender"])?.target.preview?.verdictLabel).toContain(
+    expect(build(scene, ["defender"])?.target?.preview?.verdictLabel).toContain(
       "combatPreview.guard.focusSash",
     );
 
     defender.currentHp = defender.maxHp - 1;
-    expect(build(scene, ["defender"])?.target.preview?.verdictLabel).toBe("");
+    expect(build(scene, ["defender"])?.target?.preview?.verdictLabel).toBe("");
   });
 
   it("hides an unrevealed Fermeté behind a plain K.O. on a one-hit-KO move", () => {
@@ -190,8 +190,8 @@ describe("buildCombatPreviewView", () => {
 
     expect(view?.attack.damageValue).toBe("combatPreview.ohko.headline");
     expect(view?.attack.outcome).toBe("guaranteed-ko");
-    expect(view?.target.preview?.verdictLabel).toBe("");
-    expect(view?.target.preview?.remainingLabel).toBe("combatPreview.remaining(0)");
+    expect(view?.target?.preview?.verdictLabel).toBe("");
+    expect(view?.target?.preview?.remainingLabel).toBe("combatPreview.remaining(0)");
   });
 
   it("names the Fermeté immunity once the ability is revealed", () => {
@@ -204,32 +204,32 @@ describe("buildCombatPreviewView", () => {
     );
 
     expect(view?.attack.outcome).toBe("no-effect");
-    expect(view?.target.preview?.verdictLabel).toBe("combatPreview.ohko.sturdyImmune");
-    expect(view?.target.preview?.remainingLabel).toBe("");
+    expect(view?.target?.preview?.verdictLabel).toBe("combatPreview.ohko.sturdyImmune");
+    expect(view?.target?.preview?.remainingLabel).toBe("");
   });
 
   it("keeps Absorbe-Eau a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ abilityId: "water-absorb" });
     const surprise = build(scene, ["defender"], 0, WATER_GUN, foggedContext);
-    expect(surprise?.target.preview?.damage?.max).toBeGreaterThan(0);
+    expect(surprise?.target?.preview?.damage?.max).toBeGreaterThan(0);
 
     pokemonOf(scene, "defender").revealedAbility = true;
     const known = build(scene, ["defender"], 0, WATER_GUN, foggedContext);
     expect(known?.attack.outcome).toBe("no-effect");
-    expect(known?.target.preview?.damage).toBeNull();
-    expect(known?.target.preview?.verdictLabel).toBe("combatPreview.noEffect");
+    expect(known?.target?.preview?.damage).toBeNull();
+    expect(known?.target?.preview?.verdictLabel).toBe("combatPreview.noEffect");
     expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
   });
 
   it("keeps Ballon a surprise, and announces no damage once it is revealed", () => {
     const scene = scenario({ heldItemId: HeldItemId.AirBalloon });
     const surprise = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
-    expect(surprise?.target.preview?.damage?.max).toBeGreaterThan(0);
+    expect(surprise?.target?.preview?.damage?.max).toBeGreaterThan(0);
 
     pokemonOf(scene, "defender").revealedItem = true;
     const known = build(scene, ["defender"], 0, BULLDOZE, foggedContext);
     expect(known?.attack.outcome).toBe("no-effect");
-    expect(known?.target.preview?.damage).toBeNull();
+    expect(known?.target?.preview?.damage).toBeNull();
     expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.attack.outcome).toBe("survives");
   });
 
@@ -237,20 +237,20 @@ describe("buildCombatPreviewView", () => {
     const scene = scenario({ maxHp: 10, currentHp: 10, abilityId: "sturdy" });
     const defender = pokemonOf(scene, "defender");
 
-    expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.target.preview?.verdictLabel).toBe(
-      "",
-    );
+    expect(
+      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target?.preview?.verdictLabel,
+    ).toBe("");
 
     defender.revealedAbility = true;
     expect(
-      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target.preview?.verdictLabel,
+      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target?.preview?.verdictLabel,
     ).toContain("combatPreview.guard.sturdy");
   });
 
   it("names Fermeté without any reveal when the fog is off", () => {
     const scene = scenario({ maxHp: 10, currentHp: 10, abilityId: "sturdy" });
 
-    expect(build(scene, ["defender"])?.target.preview?.verdictLabel).toContain(
+    expect(build(scene, ["defender"])?.target?.preview?.verdictLabel).toContain(
       "combatPreview.guard.sturdy",
     );
   });
@@ -262,7 +262,7 @@ describe("buildCombatPreviewView", () => {
     ally.maxHp = 10;
     ally.currentHp = 10;
 
-    expect(build(scene, ["defender", "ally"], 1)?.target.preview?.verdictLabel).toContain(
+    expect(build(scene, ["defender", "ally"], 1)?.target?.preview?.verdictLabel).toContain(
       "combatPreview.guard.sturdy",
     );
   });
@@ -273,15 +273,15 @@ describe("buildCombatPreviewView", () => {
     ]);
 
     expect(view?.attack.outcome).toBe("guaranteed-ko");
-    expect(view?.target.preview?.verdictLabel).toBe("");
+    expect(view?.target?.preview?.verdictLabel).toBe("");
   });
 
   it("flags a focused ally, and never shows a stat block on the forecast card", () => {
     const view = build(scenario({}, true), ["defender", "ally"], 1);
 
-    expect(view?.target.isAlly).toBe(true);
-    expect(view?.target.stats).toBeUndefined();
-    expect(view?.target.preview?.totalTargets).toBe(2);
+    expect(view?.target?.isAlly).toBe(true);
+    expect(view?.target?.stats).toBeUndefined();
+    expect(view?.target?.preview?.totalTargets).toBe(2);
   });
 
   it("prints the Charge Time cost of the strike", () => {
@@ -329,7 +329,7 @@ describe("buildCombatPreviewView", () => {
     const view = build(scene, ["defender"], 0, GROWL);
 
     expect(view?.attack.outcome).not.toBe("no-effect");
-    expect(view?.target.preview?.verdictLabel).toBe("");
+    expect(view?.target?.preview?.verdictLabel).toBe("");
   });
 
   it("still calls a DAMAGING move immune against the same target", () => {
@@ -352,7 +352,7 @@ describe("buildCombatPreviewView", () => {
     const scene = scenario();
     const clear = build(scene, ["defender"]);
     const fogged = build(scene, ["defender"], 0, TACKLE, foggedContext);
-    const hpMax = clear?.target.hpMax ?? 0;
+    const hpMax = clear?.target?.hpMax ?? 0;
     const [min = 0, max = 0] = (clear?.attack.damageValue ?? "").split("–").map(Number);
 
     expect(fogged?.attack.damageUnitLabel).toBe("combatPreview.damageUnitPercent");
@@ -372,13 +372,13 @@ describe("buildCombatPreviewView", () => {
     const scene = scenario({ maxHp: 10, currentHp: 10, heldItemId: HeldItemId.FocusSash });
     const defender = pokemonOf(scene, "defender");
 
-    expect(build(scene, ["defender"], 0, TACKLE, foggedContext)?.target.preview?.verdictLabel).toBe(
-      "",
-    );
+    expect(
+      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target?.preview?.verdictLabel,
+    ).toBe("");
 
     defender.revealedItem = true;
     expect(
-      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target.preview?.verdictLabel,
+      build(scene, ["defender"], 0, TACKLE, foggedContext)?.target?.preview?.verdictLabel,
     ).toContain("combatPreview.guard.focusSash");
   });
 });
@@ -415,7 +415,7 @@ describe("Tout ou Rien", () => {
     const view = forecast(60, context);
     expect(view?.attack.damageValue).toBe("combatPreview.ohko.headline");
     expect(view?.attack.outcome).toBe("guaranteed-ko");
-    expect(view?.target.preview?.damage).toBeNull();
+    expect(view?.target?.preview?.damage).toBeNull();
   });
 
   it.each([
@@ -430,12 +430,12 @@ describe("Tout ou Rien", () => {
   it("says nothing when the target would survive", () => {
     const view = forecast(10, testContext);
     expect(view?.attack.damageValue).toBe("—");
-    expect(view?.target.preview?.remainingLabel).toBe("");
+    expect(view?.target?.preview?.remainingLabel).toBe("");
   });
 
   it("names Ceinture Force, once the player knows of it", () => {
     const verdict = (context: PresentationContext) =>
-      forecast(120, context, { maxHp: 50, heldItemId: HeldItemId.FocusSash })?.target.preview
+      forecast(120, context, { maxHp: 50, heldItemId: HeldItemId.FocusSash })?.target?.preview
         ?.verdictLabel;
     expect(verdict(testContext)).toContain("combatPreview.guard.focusSash");
     expect(verdict(foggedContext)).toBe("");
@@ -449,7 +449,7 @@ describe("what a move does beyond its damage", () => {
     const view = build(scene, ["ally"], 0, "revival-blessing", testContext, { x: 2, y: 3 });
 
     expect(view?.target).toMatchObject({ hpCurrent: 0, hpMax: 100 });
-    expect(view?.target.preview).toMatchObject({
+    expect(view?.target?.preview).toMatchObject({
       remainingLabel: "combatPreview.remaining(50)",
       verdictLabel: "combatPreview.restores(50)",
     });
@@ -460,7 +460,7 @@ describe("what a move does beyond its damage", () => {
       moveId: string,
       foe: Partial<PokemonInstance> = {},
       context: PresentationContext = testContext,
-    ) => build(scenario(foe), ["defender"], 0, moveId, context)?.target.preview?.verdictLabel;
+    ) => build(scenario(foe), ["defender"], 0, moveId, context)?.target?.preview?.verdictLabel;
     const NO_EFFECT = "combatPreview.noEffect";
 
     it.each<[string, string, Partial<PokemonInstance>]>([
@@ -545,7 +545,7 @@ describe("what the forecast owes to the panels", () => {
     const before = JSON.stringify(pokemonOf(scene, "defender"));
     const preview = build(scene, ["defender"], 0, moveId, context, { x: 3, y: 2 });
     expect(JSON.stringify(pokemonOf(scene, "defender"))).toBe(before);
-    return preview?.target.preview?.outcome;
+    return preview?.target?.preview?.outcome;
   };
 
   it("without fog, a Ballon never seen at work already reads as an immunity", () => {
@@ -567,5 +567,66 @@ describe("what the forecast owes to the panels", () => {
       build(scenario({ abilityId }), ["defender"], 0, DOUBLE_EDGE)?.attack.userLoss;
     expect(lossAgainst("sturdy")).not.toBeNull();
     expect(lossAgainst("wonder-guard")).toBeNull();
+  });
+});
+
+describe("what the preview tells of a cost, or of nothing", () => {
+  const AIMED = { x: 3, y: 2 };
+  const lossOf = (
+    moveId: string,
+    foe: Partial<PokemonInstance>,
+    context: PresentationContext = testContext,
+  ) => build(scenario(foe), ["defender"], 0, moveId, context, AIMED)?.attack.userLoss ?? null;
+  const verdictOf = (scene: Scenario, moveId: string, targetId: string, tile: Position) =>
+    build(scene, [targetId], 0, moveId, foggedContext, tile)?.target?.preview?.verdictLabel;
+
+  it("keeps an unrevealed Fantômasque or Moiteur out of the cost under fog", () => {
+    const hidden = lossOf("chloroblast", { abilityId: "disguise" }, foggedContext);
+    expect(hidden).not.toBeNull();
+    expect(hidden).toEqual(lossOf("chloroblast", {}, foggedContext));
+    expect(lossOf("chloroblast", { abilityId: "disguise", revealedAbility: true })).toBeNull();
+    expect(lossOf("mind-blown", { abilityId: "damp" }, foggedContext)).not.toBeNull();
+    expect(
+      lossOf("mind-blown", { abilityId: "damp", revealedAbility: true }, foggedContext),
+    ).toBeNull();
+  });
+
+  it.each([HeldItemId.Leftovers, HeldItemId.ShellBell, HeldItemId.ChoiceBand])(
+    "never calls Tour de Magie idle on an unseen item for a user holding %s",
+    (heldItemId) => {
+      const scene = scenario({ heldItemId });
+      Object.assign(pokemonOf(scene, "attacker"), { heldItemId });
+      expect(verdictOf(scene, "trick", "defender", AIMED)).toBe("");
+      expect(verdictOf(scene, "switcheroo", "defender", AIMED)).toBe("");
+    },
+  );
+
+  it("shows the cost alone when the move strikes an empty tile", () => {
+    const empty = { x: 1, y: 2 };
+    const view = build(scenario(), [], 0, "steel-beam", testContext, empty);
+    expect(view?.target).toBeNull();
+    expect(view?.attack.userLoss?.text).toContain("combatPreview.userLoss");
+    expect(build(scenario(), [], 0, TACKLE, testContext, empty)).toBeNull();
+  });
+
+  it("says that Vœu Soin does nothing to an unhurt ally", () => {
+    const view = build(scenario({}, true), ["ally"], 0, "healing-wish", testContext, {
+      x: 2,
+      y: 3,
+    });
+    expect(view?.target?.preview?.verdictLabel).toBe("combatPreview.noEffect");
+  });
+
+  it("shows whom a called Second Souffle raises", () => {
+    const scene = scenario({}, true);
+    const ally = pokemonOf(scene, "ally");
+    ally.currentHp = 0;
+    pokemonOf(scene, "attacker").pendingCalledMove = {
+      sourceMoveId: "copycat",
+      calledMoveId: "revival-blessing",
+      reveal: true,
+    };
+    const raised = scene.engine.previewRaisedMon("attacker", "copycat", ally.position);
+    expect(raised).toMatchObject({ pokemon: { id: "ally" }, isRevived: true });
   });
 });
