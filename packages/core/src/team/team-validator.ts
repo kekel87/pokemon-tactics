@@ -20,6 +20,31 @@ const MAX_MOVES_PER_SLOT = 4;
 
 const ALL_NATURES: ReadonlySet<string> = new Set(Object.values(Nature));
 
+/**
+ * The species clause: one of each Pokédex number per team, forms included. Gives the slots at fault
+ * against the first to hold the number, as `[earlier, later]` indexes.
+ */
+export function duplicateSpeciesSlots(
+  pokemonIds: readonly string[],
+  registry: Pick<TeamValidatorRegistry, "pokemonIds" | "getDexNumber">,
+): [number, number][] {
+  const firstSlots = new Map<number, number>();
+  const duplicates: [number, number][] = [];
+  for (const [slotIndex, pokemonId] of pokemonIds.entries()) {
+    const dexNumber = registry.pokemonIds.has(pokemonId) ? registry.getDexNumber(pokemonId) : null;
+    if (dexNumber === null) {
+      continue;
+    }
+    const earlier = firstSlots.get(dexNumber);
+    if (earlier === undefined) {
+      firstSlots.set(dexNumber, slotIndex);
+    } else {
+      duplicates.push([earlier, slotIndex]);
+    }
+  }
+  return duplicates;
+}
+
 export function validateTeamSet(
   team: TeamSet,
   options: ValidateTeamSetOptions,
@@ -43,26 +68,27 @@ export function validateTeamSet(
     });
   }
 
-  const seenDexNumbers = new Map<number, number>();
+  const duplicates = new Map(
+    duplicateSpeciesSlots(
+      team.slots.map(({ pokemonId }) => pokemonId),
+      options.registry,
+    ).map(([earlier, later]) => [later, earlier]),
+  );
   const seenItems = new Map<string, number>();
   for (const [slotIndex, slot] of team.slots.entries()) {
     errors.push(...validateSlot(slot, slotIndex, options.registry));
 
-    const dexNumber = options.registry.pokemonIds.has(slot.pokemonId)
-      ? options.registry.getDexNumber(slot.pokemonId)
-      : null;
-    if (dexNumber !== null) {
-      const previousIndex = seenDexNumbers.get(dexNumber);
-      if (previousIndex === undefined) {
-        seenDexNumbers.set(dexNumber, slotIndex);
-      } else {
-        errors.push({
-          kind: TeamSetValidationErrorKind.DuplicatePokemon,
-          slotIndex,
-          message: "team.error.duplicatePokemon",
-          context: { dexNumber: String(dexNumber), conflictsWithSlot: String(previousIndex) },
-        });
-      }
+    const conflictsWithSlot = duplicates.get(slotIndex);
+    if (conflictsWithSlot !== undefined) {
+      errors.push({
+        kind: TeamSetValidationErrorKind.DuplicatePokemon,
+        slotIndex,
+        message: "team.error.duplicatePokemon",
+        context: {
+          dexNumber: String(options.registry.getDexNumber(slot.pokemonId)),
+          conflictsWithSlot: String(conflictsWithSlot),
+        },
+      });
     }
 
     if (slot.heldItemId !== undefined) {

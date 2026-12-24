@@ -1,4 +1,5 @@
 import { AiDifficulty, PlayerController, type TeamSet } from "@pokemon-tactic/core";
+import { createDuplicateNoticeElement } from "../../team/species-clause";
 import { createTeamPortraitsElement } from "./TeamPortraits";
 
 export interface PlayerCellLabels {
@@ -53,6 +54,8 @@ export interface PlayerCellProps {
    * IA restent visibles de tous — elles n'appartiennent à personne.
    */
   teamVisible?: boolean;
+  /** Pourquoi l'équipe de ce camp empêche de lancer (deux fois la même espèce). */
+  teamNotice?: string;
   /**
    * Réseau : où en est cette ligne, tel qu'on l'affiche.
    *
@@ -205,7 +208,16 @@ export function createPlayerCellElement(
    * montrer avant le combat serait une fuite d'information, dans un jeu qui masque déjà l'objet tenu
    * et le talent de l'adversaire (plan 176, #729). Les lignes IA restent visibles de tous.
    */
+  const notice =
+    props.teamNotice === undefined
+      ? undefined
+      : createDuplicateNoticeElement("div", props.teamNotice);
+  if (notice !== undefined) {
+    notice.id = teamNoticeId(props.slotIndex);
+    notice.role = "status";
+  }
   if (props.teamVisible === false) {
+    cell.append(...(notice === undefined ? [] : [notice]));
     return cell;
   }
 
@@ -235,6 +247,9 @@ export function createPlayerCellElement(
   if (props.teamEditable === false) {
     teamButton.disabled = true;
   }
+  if (notice !== undefined) {
+    teamButton.setAttribute("aria-describedby", notice.id);
+  }
   teamButton.appendChild(teamName);
   // Les portraits, en plus du nom (retour humain 2026-08-25) : #832 avait remplacé la liste
   // permanente — qui les montrait en continu — par une modale, et la carte ne disait plus QUELLE
@@ -251,7 +266,7 @@ export function createPlayerCellElement(
    * pour rien.
    */
   if (props.assignedTeam === null || props.ephemeral || props.teamEditable === false) {
-    cell.appendChild(teamButton);
+    cell.append(teamButton, ...(notice === undefined ? [] : [notice]));
     return cell;
   }
   const editButton = document.createElement("button");
@@ -264,14 +279,22 @@ export function createPlayerCellElement(
   editButton.textContent = "✏️";
   editButton.setAttribute("aria-label", props.labels.editTeam);
   editButton.title = props.labels.editTeam;
+  if (notice !== undefined) {
+    editButton.setAttribute("aria-describedby", notice.id);
+  }
   const teamId = props.assignedTeam.id;
   editButton.addEventListener("click", () => callbacks.onEditTeam(teamId));
   const teamRow = document.createElement("div");
   teamRow.className = "ts-player-cell-team-row";
   teamRow.append(teamButton, editButton);
-  cell.appendChild(teamRow);
+  cell.append(teamRow, ...(notice === undefined ? [] : [notice]));
 
   return cell;
+}
+
+/** L'id de l'avis d'un camp : le bouton « Lancer » ou « Prêt » qu'il grise le cite. */
+export function teamNoticeId(slotIndex: number): string {
+  return `ts-team-notice-${slotIndex}`;
 }
 
 function buildControllerSegment(

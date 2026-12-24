@@ -650,6 +650,8 @@ describe("Room — lancement", () => {
     guest.setSeatSelection(2, { pokemonDefinitionIds: ["charizard"] });
     guest.setReady(true);
     await flush();
+    // Ce que l'hôte relit avant de lancer, y compris pour la place d'un autre.
+    expect(host.selectionOf(2)).toEqual({ pokemonDefinitionIds: ["charizard"] });
 
     const hostStarts: StartMessage[] = [];
     const guestStarts: StartMessage[] = [];

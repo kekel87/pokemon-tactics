@@ -1,6 +1,7 @@
 import { MockTeam } from "@pokemon-tactic/core/testing";
 import { describe, expect, it } from "vitest";
-import { duplicateSpecies, speciesTakenIn } from "./species-clause";
+import { duplicateSpecies, duplicateSpeciesNotice, speciesTakenIn } from "./species-clause";
+import { getPlayablePokemonById } from "./team-builder-data";
 
 const team = (...pokemonIds: string[]) =>
   MockTeam.of(...pokemonIds.map((pokemonId) => ({ pokemonId })));
@@ -22,9 +23,20 @@ describe("species clause of the team builder", () => {
   });
 
   it("points at the later slot of a saved duplicate, and only at duplicates", () => {
-    expect(duplicateSpecies(team("rotom", "ninetales", "rotom-wash"))).toEqual([[0, 2]]);
-    expect(duplicateSpecies(team("rotom", "ninetales"))).toEqual([]);
-    expect(duplicateSpecies(team("pikachu", "raichu"))).toEqual([]);
-    expect(duplicateSpecies(team())).toEqual([]);
+    expect(duplicateSpecies(["rotom", "ninetales", "rotom-wash"])).toEqual([[0, 2]]);
+    expect(duplicateSpecies(["rotom", "ninetales"])).toEqual([]);
+    expect(duplicateSpecies(["pikachu", "raichu"])).toEqual([]);
+    expect(duplicateSpecies([])).toEqual([]);
+  });
+
+  it("names both Pokémon of each duplicate, and leaves unknown ids alone", () => {
+    const nameOf = (pokemonId: string) => getPlayablePokemonById(pokemonId)?.name ?? "";
+    const notice = duplicateSpeciesNotice(["ninetales", "raichu", "ninetales-alola", "raichu"]);
+
+    for (const pokemonId of ["ninetales", "ninetales-alola", "raichu"]) {
+      expect(notice).toContain(nameOf(pokemonId));
+    }
+    expect(duplicateSpeciesNotice(["ninetales", "raichu"])).toBeNull();
+    expect(duplicateSpeciesNotice(["missingno", "missingno"])).toBeNull();
   });
 });

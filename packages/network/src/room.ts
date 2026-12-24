@@ -747,6 +747,11 @@ export class Room {
     this.notifyChange();
   }
 
+  /** L'équipe annoncée pour une place, telle que `start` la portera : l'hôte la vérifie avant de lancer. */
+  selectionOf(seat: number): NetworkTeamSelection | undefined {
+    return this.selections.get(seat);
+  }
+
   private ownsSeat(seat: number): boolean {
     if (seat === this.seat) {
       return true;

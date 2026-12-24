@@ -300,6 +300,7 @@ export interface Translations {
   "teamSelect.format.option": string;
   "teamSelect.players.choose": string;
   "teamSelect.players.edit": string;
+  "teamSelect.remoteDuplicateSpecies": string;
   "teamSelect.controller.human": string;
   "teamSelect.controller.aiEasy": string;
   "teamSelect.controller.aiHard": string;
