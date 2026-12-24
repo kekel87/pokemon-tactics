@@ -7069,19 +7069,18 @@
       "notes": "Vœu soigne un allié à trois cases. Damoclès et Vampi-Poing au contact, la Baie Pomroz amortit sa seule faiblesse."
     },
     {
-      "id": "liepard-fast-attacker",
+      "id": "liepard-nasty-plot",
       "pokemonId": "liepard",
-      "name": "Fast Attacker",
-      "role": "physical-sweeper",
-      "ability": "limber",
-      "heldItemId": "razor-claw",
-      "nature": "jolly",
-      "moveIds": ["knock-off", "play-rough", "sucker-punch", "u-turn"],
-      "statSpread": { "hp": 2, "attack": 32, "speed": 32 },
+      "name": "Nasty Plot",
+      "role": "special-sweeper",
+      "ability": "prankster",
+      "heldItemId": "dread-plate",
+      "nature": "timid",
+      "moveIds": ["nasty-plot", "dark-pulse", "burning-jealousy", "shadow-ball"],
+      "statSpread": { "hp": 2, "spAttack": 32, "speed": 32 },
       "gender": null,
-      "source": "smogon",
-      "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen8.json",
-      "notes": "Vif : Sabotage retire un objet, Coup Bas punit ceux qui attaquent, Demi-Tour l'écarte. La Griffe Rasoir aide les critiques. Objet du set d'origine : Bandeau Choix."
+      "source": "custom",
+      "notes": "Farceur accélère Machination, puis Vibrobscur frappe autour de lui et Feu Envieux en cône. Fragile : Ball'Ombre le garde à quatre cases."
     },
     {
       "id": "stoutland-intimidate",
