@@ -1880,14 +1880,14 @@
       "es": "Absorbe Fuego"
     },
     "shortDescription": {
-      "en": "Protects against fire moves.  Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
-      "fr": "Lorsque le Pokémon est touché par une capacité de type Feu, il absorbe la chaleur pour renforcer ses propres capacités Feu.",
-      "es": "Si le alcanza algún movimiento de tipo Fuego, potencia sus propios movimientos de dicho tipo."
+      "en": "Fire-type moves have no effect on the holder. Once one has touched it, its own Fire-type moves deal 1.5× damage until it faints, even if it Mega Evolves or loses this Ability.",
+      "fr": "Les capacités de type Feu n'ont pas d'effet sur le porteur. Dès que l'une l'a touché, ses propres capacités Feu infligent 1,5 fois plus de dégâts jusqu'à son K.O., même s'il méga-évolue ou perd ce talent.",
+      "es": "Los movimientos de tipo Fuego no afectan al portador. En cuanto uno lo alcanza, sus propios movimientos de tipo Fuego hacen 1,5 veces más daño hasta que se debilita, aunque megaevolucione o pierda esta habilidad."
     },
     "longDescription": {
-      "en": "This Pokémon is immune to fire-type moves.  Once this Pokémon has been hit by a Fire move, its own Fire moves will inflict 1.5× as much damage until it leaves battle.\n\nThis ability has no effect while the Pokémon is frozen.  The Fire damage bonus is retained even if the Pokémon is frozen and thawed or the ability is lost or disabled.  Fire moves will ignore this Pokémon's substitute.  This ability takes effect even on non-damaging moves, i.e. will o wisp.",
-      "fr": "Lorsque le Pokémon est touché par une capacité de type Feu, il absorbe la chaleur pour renforcer ses propres capacités Feu.",
-      "es": "Si le alcanza algún movimiento de tipo Fuego, potencia sus propios movimientos de dicho tipo."
+      "en": "Fire-type moves have no effect on the holder. Once one has touched it, its own Fire-type moves deal 1.5× damage until it faints, even if it Mega Evolves or loses this Ability.",
+      "fr": "Les capacités de type Feu n'ont pas d'effet sur le porteur. Dès que l'une l'a touché, ses propres capacités Feu infligent 1,5 fois plus de dégâts jusqu'à son K.O., même s'il méga-évolue ou perd ce talent.",
+      "es": "Los movimientos de tipo Fuego no afectan al portador. En cuanto uno lo alcanza, sus propios movimientos de tipo Fuego hacen 1,5 veces más daño hasta que se debilita, aunque megaevolucione o pierda esta habilidad."
     },
     "flags": {
       "breakable": true,
@@ -6404,14 +6404,14 @@
       "es": "Acérrimo"
     },
     "shortDescription": {
-      "en": "The holder is not turned around by Follow Me or Rage Powder.",
-      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
-      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
+      "en": "The holder's moves go past Substitute, and it is not turned around by Follow Me or Rage Powder.",
+      "fr": "Les capacités du porteur passent à travers Clonage. Par Ici et Poudre Fureur ne le font pas se retourner.",
+      "es": "Los movimientos del portador atraviesan Sustituto. Señuelo y Polvo Ira no lo hacen girarse."
     },
     "longDescription": {
-      "en": "The holder is not turned around by Follow Me or Rage Powder.",
-      "fr": "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
-      "es": "Señuelo y Polvo Ira no hacen girarse al portador."
+      "en": "The holder's moves go past Substitute, and it is not turned around by Follow Me or Rage Powder.",
+      "fr": "Les capacités du porteur passent à travers Clonage. Par Ici et Poudre Fureur ne le font pas se retourner.",
+      "es": "Los movimientos del portador atraviesan Sustituto. Señuelo y Polvo Ira no lo hacen girarse."
     },
     "flags": {
       "breakable": false,
@@ -7392,14 +7392,14 @@
       "es": "Ímpetu Tóxico"
     },
     "shortDescription": {
-      "en": "Increases Attack to 1.5× when poisoned.",
-      "fr": "Augmente la puissance des capacités physiques quand le Pokémon est empoisonné.",
-      "es": "Aumenta la potencia de sus ataques físicos cuando está envenenado."
+      "en": "While the holder is poisoned, its physical moves deal twice the damage.",
+      "fr": "Quand le porteur est empoisonné, ses capacités physiques infligent deux fois plus de dégâts.",
+      "es": "Cuando el portador está envenenado, sus movimientos físicos hacen el doble de daño."
     },
     "longDescription": {
-      "en": "This Pokémon has 1.5× its Attack when poisoned.",
-      "fr": "Augmente la puissance des capacités physiques quand le Pokémon est empoisonné.",
-      "es": "Aumenta la potencia de sus ataques físicos cuando está envenenado."
+      "en": "While the holder is poisoned, its physical moves deal twice the damage.",
+      "fr": "Quand le porteur est empoisonné, ses capacités physiques infligent deux fois plus de dégâts.",
+      "es": "Cuando el portador está envenenado, sus movimientos físicos hacen el doble de daño."
     },
     "flags": {
       "breakable": false,

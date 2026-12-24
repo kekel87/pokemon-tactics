@@ -2291,6 +2291,7 @@
         "pounce",
         "protect",
         "rest",
+        "roost",
         "round",
         "screech",
         "skitter-smack",
@@ -13703,6 +13704,7 @@
         "psychic",
         "psychic-terrain",
         "psycho-cut",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "recover",
@@ -26576,6 +26578,7 @@
         "protect",
         "psychic",
         "psycho-cut",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "rapid-spin",
@@ -26752,6 +26755,7 @@
         "protect",
         "psychic",
         "psychic-terrain",
+        "psych-up",
         "psyshock",
         "quick-guard",
         "rain-dance",
@@ -29271,6 +29275,7 @@
         "liquidation",
         "muddy-water",
         "mud-slap",
+        "play-rough",
         "protect",
         "quick-attack",
         "rain-dance",
@@ -29412,6 +29417,7 @@
         "metal-sound",
         "mud-slap",
         "pin-missile",
+        "play-rough",
         "protect",
         "quick-attack",
         "rain-dance",
@@ -29555,6 +29561,7 @@
         "lava-plume",
         "mud-slap",
         "overheat",
+        "play-rough",
         "protect",
         "quick-attack",
         "rain-dance",
@@ -41280,6 +41287,7 @@
         "mud-slap",
         "power-gem",
         "power-swap",
+        "play-rough",
         "protect",
         "psychic",
         "psychic-fangs",
@@ -41425,6 +41433,7 @@
         "moonlight",
         "mud-slap",
         "payback",
+        "play-rough",
         "protect",
         "psychic",
         "psych-up",
@@ -41456,6 +41465,7 @@
         "trailblaze",
         "weather-ball",
         "wish",
+        "wonder-room",
         "yawn"
       ],
       "tutor": []
@@ -61139,6 +61149,7 @@
         "poison-fang",
         "protect",
         "psychic-fangs",
+        "psych-up",
         "rain-dance",
         "rest",
         "rock-slide",
@@ -65104,72 +65115,14 @@
       "hidden": "gluttony"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 0,
-          "move": "teeter-dance"
-        },
-        {
-          "level": 1,
-          "move": "belch"
-        },
-        {
-          "level": 1,
-          "move": "confusion"
-        },
-        {
-          "level": 1,
-          "move": "psybeam"
-        },
-        {
-          "level": 1,
-          "move": "splash"
-        },
-        {
-          "level": 18,
-          "move": "psych-up"
-        },
-        {
-          "level": 22,
-          "move": "confuse-ray"
-        },
-        {
-          "level": 26,
-          "move": "zen-headbutt"
-        },
-        {
-          "level": 29,
-          "move": "power-gem"
-        },
-        {
-          "level": 35,
-          "move": "rest"
-        },
-        {
-          "level": 35,
-          "move": "snore"
-        },
-        {
-          "level": 42,
-          "move": "psyshock"
-        },
-        {
-          "level": 46,
-          "move": "payback"
-        },
-        {
-          "level": 52,
-          "move": "psychic"
-        },
-        {
-          "level": 60,
-          "move": "bounce"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "ally-switch",
         "amnesia",
+        "belch",
         "body-press",
         "body-slam",
+        "bounce",
         "brick-break",
         "bulldoze",
         "calm-mind",
@@ -65185,6 +65138,7 @@
         "endure",
         "energy-ball",
         "expanding-force",
+        "extrasensory",
         "facade",
         "fire-punch",
         "flash-cannon",
@@ -65197,43 +65151,46 @@
         "helping-hand",
         "hyper-beam",
         "hyper-voice",
+        "hypnosis",
         "ice-punch",
         "icy-wind",
         "imprison",
+        "iron-tail",
         "light-screen",
         "low-kick",
         "low-sweep",
         "lunge",
-        "metronome",
+        "mirror-coat",
         "mud-shot",
         "mud-slap",
         "nasty-plot",
         "night-shade",
+        "payback",
         "power-gem",
         "protect",
-        "psybeam",
-        "psych-up",
         "psychic",
         "psychic-noise",
         "psychic-terrain",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "reflect",
         "rest",
+        "round",
         "seed-bomb",
         "shadow-ball",
+        "simple-beam",
         "skill-swap",
         "sleep-talk",
         "snarl",
+        "snore",
         "snowscape",
         "stomping-tantrum",
         "stored-power",
         "substitute",
         "sunny-day",
-        "swift",
-        "take-down",
         "taunt",
-        "tera-blast",
+        "teeter-dance",
         "thief",
         "thunder-punch",
         "thunder-wave",
@@ -65241,6 +65198,7 @@
         "trick",
         "trick-room",
         "uproar",
+        "whirlwind",
         "zen-headbutt"
       ],
       "tutor": []
@@ -65863,112 +65821,19 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 0,
-          "move": "dragon-claw"
-        },
-        {
-          "level": 1,
-          "move": "astonish"
-        },
-        {
-          "level": 1,
-          "move": "bite"
-        },
-        {
-          "level": 1,
-          "move": "bulldoze"
-        },
-        {
-          "level": 1,
-          "move": "crunch"
-        },
-        {
-          "level": 1,
-          "move": "dig"
-        },
-        {
-          "level": 1,
-          "move": "dragon-breath"
-        },
-        {
-          "level": 1,
-          "move": "dragon-dance"
-        },
-        {
-          "level": 1,
-          "move": "feint"
-        },
-        {
-          "level": 1,
-          "move": "fissure"
-        },
-        {
-          "level": 1,
-          "move": "sand-attack"
-        },
-        {
-          "level": 1,
-          "move": "superpower"
-        },
-        {
-          "level": 1,
-          "move": "supersonic"
-        },
-        {
-          "level": 12,
-          "move": "mud-slap"
-        },
-        {
-          "level": 16,
-          "move": "sand-tomb"
-        },
-        {
-          "level": 20,
-          "move": "dragon-tail"
-        },
-        {
-          "level": 24,
-          "move": "screech"
-        },
-        {
-          "level": 28,
-          "move": "bug-buzz"
-        },
-        {
-          "level": 32,
-          "move": "sandstorm"
-        },
-        {
-          "level": 38,
-          "move": "earth-power"
-        },
-        {
-          "level": 44,
-          "move": "earthquake"
-        },
-        {
-          "level": 52,
-          "move": "uproar"
-        },
-        {
-          "level": 60,
-          "move": "dragon-rush"
-        },
-        {
-          "level": 68,
-          "move": "boomburst"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "agility",
         "air-cutter",
         "air-slash",
         "alluring-voice",
+        "attract",
+        "bite",
         "body-slam",
+        "boomburst",
         "breaking-swipe",
+        "brutal-swing",
         "bug-bite",
         "bug-buzz",
         "bulldoze",
@@ -65980,49 +65845,61 @@
         "dragon-claw",
         "dragon-dance",
         "dragon-pulse",
+        "dragon-rush",
         "dragon-tail",
         "dual-wingbeat",
         "earth-power",
         "earthquake",
         "endure",
         "facade",
+        "feint",
         "fire-blast",
         "fire-punch",
         "fire-spin",
+        "first-impression",
+        "fissure",
+        "flail",
         "flamethrower",
         "fly",
+        "focus-energy",
         "giga-drain",
         "giga-impact",
         "heat-wave",
         "helping-hand",
         "hyper-beam",
+        "iron-tail",
+        "mega-kick",
         "mud-shot",
         "mud-slap",
         "outrage",
         "protect",
         "psychic-noise",
+        "quick-attack",
         "rest",
         "rock-slide",
         "rock-tomb",
-        "sand-tomb",
+        "roost",
+        "round",
         "sandstorm",
+        "sand-tomb",
         "scale-shot",
         "scorching-sands",
+        "screech",
         "sleep-talk",
+        "snore",
         "solar-beam",
         "stealth-rock",
+        "steel-wing",
         "stone-edge",
         "struggle-bug",
         "substitute",
         "sunny-day",
-        "swift",
+        "superpower",
         "tailwind",
-        "take-down",
-        "tera-blast",
         "throat-chop",
         "thunder-punch",
-        "u-turn",
         "uproar",
+        "u-turn",
         "vacuum-wave"
       ],
       "tutor": []
@@ -66709,6 +66586,7 @@
         "pluck",
         "power-swap",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "roar",
@@ -66826,138 +66704,34 @@
       "hidden": "toxic-boost"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "belly-drum"
-        },
-        {
-          "level": 1,
-          "move": "counter"
-        },
-        {
-          "level": 1,
-          "move": "curse"
-        },
-        {
-          "level": 1,
-          "move": "disable"
-        },
-        {
-          "level": 1,
-          "move": "double-hit"
-        },
-        {
-          "level": 1,
-          "move": "double-kick"
-        },
-        {
-          "level": 1,
-          "move": "feint"
-        },
-        {
-          "level": 1,
-          "move": "final-gambit"
-        },
-        {
-          "level": 1,
-          "move": "flail"
-        },
-        {
-          "level": 1,
-          "move": "fury-swipes"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 1,
-          "move": "night-slash"
-        },
-        {
-          "level": 1,
-          "move": "quick-guard"
-        },
-        {
-          "level": 1,
-          "move": "scratch"
-        },
-        {
-          "level": 5,
-          "move": "quick-attack"
-        },
-        {
-          "level": 8,
-          "move": "fury-cutter"
-        },
-        {
-          "level": 12,
-          "move": "metal-claw"
-        },
-        {
-          "level": 15,
-          "move": "hone-claws"
-        },
-        {
-          "level": 19,
-          "move": "slash"
-        },
-        {
-          "level": 22,
-          "move": "power-trip"
-        },
-        {
-          "level": 26,
-          "move": "crush-claw"
-        },
-        {
-          "level": 29,
-          "move": "false-swipe"
-        },
-        {
-          "level": 33,
-          "move": "switcheroo"
-        },
-        {
-          "level": 36,
-          "move": "detect"
-        },
-        {
-          "level": 40,
-          "move": "x-scissor"
-        },
-        {
-          "level": 43,
-          "move": "taunt"
-        },
-        {
-          "level": 47,
-          "move": "swords-dance"
-        },
-        {
-          "level": 50,
-          "move": "close-combat"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "agility",
         "aura-sphere",
         "baton-pass",
+        "belly-drum",
         "blizzard",
         "body-slam",
         "brick-break",
         "close-combat",
+        "counter",
+        "crush-claw",
         "curse",
+        "detect",
         "dig",
+        "disable",
         "double-edge",
+        "double-hit",
         "endeavor",
         "endure",
         "facade",
-        "false-swipe",
+        "fake-out",
+        "feint",
+        "final-gambit",
         "fire-blast",
         "fire-punch",
+        "flail",
         "flamethrower",
         "fling",
         "focus-blast",
@@ -66970,37 +66744,43 @@
         "ice-beam",
         "ice-punch",
         "icy-wind",
+        "iron-tail",
         "knock-off",
         "low-kick",
         "low-sweep",
-        "metal-claw",
+        "night-slash",
+        "payback",
         "poison-jab",
+        "power-trip",
         "protect",
+        "quick-attack",
+        "quick-guard",
         "rain-dance",
         "rest",
         "reversal",
         "roar",
         "rock-slide",
         "rock-tomb",
+        "round",
         "seed-bomb",
         "shadow-ball",
         "shadow-claw",
+        "slash",
         "sleep-talk",
+        "snore",
         "solar-beam",
         "substitute",
         "sunny-day",
         "surf",
-        "swift",
+        "switcheroo",
         "swords-dance",
-        "take-down",
         "taunt",
-        "tera-blast",
         "thief",
         "throat-chop",
         "thunder",
+        "thunderbolt",
         "thunder-punch",
         "thunder-wave",
-        "thunderbolt",
         "upper-hand",
         "x-scissor",
         "zen-headbutt"
@@ -67075,82 +66855,18 @@
       "hidden": "infiltrator"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "swagger"
-        },
-        {
-          "level": 1,
-          "move": "wrap"
-        },
-        {
-          "level": 4,
-          "move": "bite"
-        },
-        {
-          "level": 6,
-          "move": "lick"
-        },
-        {
-          "level": 9,
-          "move": "poison-tail"
-        },
-        {
-          "level": 11,
-          "move": "feint"
-        },
-        {
-          "level": 14,
-          "move": "screech"
-        },
-        {
-          "level": 19,
-          "move": "glare"
-        },
-        {
-          "level": 21,
-          "move": "poison-fang"
-        },
-        {
-          "level": 24,
-          "move": "venoshock"
-        },
-        {
-          "level": 29,
-          "move": "gastro-acid"
-        },
-        {
-          "level": 31,
-          "move": "poison-jab"
-        },
-        {
-          "level": 34,
-          "move": "haze"
-        },
-        {
-          "level": 39,
-          "move": "crunch"
-        },
-        {
-          "level": 41,
-          "move": "belch"
-        },
-        {
-          "level": 44,
-          "move": "coil"
-        },
-        {
-          "level": 46,
-          "move": "sludge-bomb"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "acid-spray",
+        "assurance",
+        "belch",
+        "bite",
         "body-slam",
         "breaking-swipe",
         "brick-break",
+        "brutal-swing",
         "bulldoze",
+        "coil",
         "crunch",
         "curse",
         "dark-pulse",
@@ -67160,45 +66876,61 @@
         "endeavor",
         "endure",
         "facade",
+        "feint",
+        "final-gambit",
         "fire-fang",
         "flamethrower",
+        "gastro-acid",
         "giga-drain",
         "giga-impact",
+        "glare",
         "gunk-shot",
         "haze",
         "helping-hand",
         "hyper-beam",
         "ice-fang",
         "iron-head",
+        "iron-tail",
         "knock-off",
         "lash-out",
+        "night-slash",
+        "payback",
+        "poison-fang",
         "poison-jab",
-        "poison-tail",
         "pounce",
+        "power-whip",
         "protect",
         "psychic-fangs",
         "rain-dance",
         "rest",
         "reversal",
+        "round",
+        "scale-shot",
         "scary-face",
+        "screech",
         "seed-bomb",
         "skitter-smack",
         "sleep-talk",
         "sludge-bomb",
         "sludge-wave",
         "snarl",
+        "snore",
+        "spit-up",
+        "stockpile",
         "substitute",
         "sunny-day",
+        "swagger",
+        "swallow",
+        "switcheroo",
         "swords-dance",
-        "take-down",
         "taunt",
-        "tera-blast",
         "thief",
         "throat-chop",
         "thunder-fang",
         "toxic",
         "trailblaze",
         "venoshock",
+        "wrap",
         "x-scissor",
         "zen-headbutt"
       ],
@@ -69730,6 +69462,7 @@
         "ice-beam",
         "icy-wind",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "round",
@@ -69887,150 +69620,68 @@
       "hidden": "protean"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "astonish"
-        },
-        {
-          "level": 1,
-          "move": "lick"
-        },
-        {
-          "level": 1,
-          "move": "scratch"
-        },
-        {
-          "level": 1,
-          "move": "tail-whip"
-        },
-        {
-          "level": 1,
-          "move": "thief"
-        },
-        {
-          "level": 4,
-          "move": "bind"
-        },
-        {
-          "level": 7,
-          "move": "shadow-sneak"
-        },
-        {
-          "level": 10,
-          "move": "feint"
-        },
-        {
-          "level": 13,
-          "move": "fury-swipes"
-        },
-        {
-          "level": 16,
-          "move": "feint-attack"
-        },
-        {
-          "level": 18,
-          "move": "psybeam"
-        },
-        {
-          "level": 21,
-          "move": "ancient-power"
-        },
-        {
-          "level": 25,
-          "move": "slash"
-        },
-        {
-          "level": 30,
-          "move": "camouflage"
-        },
-        {
-          "level": 33,
-          "move": "shadow-claw"
-        },
-        {
-          "level": 38,
-          "move": "screech"
-        },
-        {
-          "level": 42,
-          "move": "substitute"
-        },
-        {
-          "level": 46,
-          "move": "sucker-punch"
-        },
-        {
-          "level": 50,
-          "move": "synchronoise"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
+        "ancient-power",
         "attract",
+        "bind",
         "blizzard",
+        "body-slam",
         "brick-break",
         "charge-beam",
-        "confide",
-        "double-team",
+        "dig",
+        "drain-punch",
+        "endure",
         "facade",
+        "fake-out",
+        "feint",
         "fire-blast",
+        "fire-punch",
+        "first-impression",
         "flamethrower",
         "fling",
-        "frustration",
-        "grass-knot",
-        "hidden-power",
-        "ice-beam",
-        "protect",
-        "psych-up",
-        "rain-dance",
-        "rest",
-        "return",
-        "rock-slide",
-        "rock-tomb",
-        "round",
-        "shadow-ball",
-        "shadow-claw",
-        "sleep-talk",
-        "solar-beam",
-        "substitute",
-        "sunny-day",
-        "swagger",
-        "thief",
-        "thunder",
-        "thunder-wave",
-        "thunderbolt",
-        "toxic",
-        "trick-room",
-        "work-up"
-      ],
-      "tutor": [
-        "after-you",
-        "aqua-tail",
-        "bind",
-        "drain-punch",
-        "fire-punch",
-        "focus-punch",
         "foul-play",
+        "grass-knot",
+        "ice-beam",
         "ice-punch",
         "icy-wind",
         "iron-tail",
         "knock-off",
-        "last-resort",
         "low-kick",
-        "magic-coat",
-        "recycle",
-        "role-play",
-        "shock-wave",
+        "mega-kick",
+        "nasty-plot",
+        "power-whip",
+        "protect",
+        "rain-dance",
+        "rest",
+        "rock-slide",
+        "rock-tomb",
+        "round",
+        "scale-shot",
+        "screech",
+        "shadow-ball",
+        "shadow-claw",
+        "shadow-sneak",
         "skill-swap",
-        "snatch",
+        "slash",
+        "sleep-talk",
         "snore",
+        "solar-beam",
         "stealth-rock",
+        "substitute",
+        "sucker-punch",
+        "sunny-day",
+        "thief",
+        "thunder",
+        "thunderbolt",
         "thunder-punch",
+        "thunder-wave",
         "trick",
-        "water-pulse",
+        "trick-room",
         "wonder-room"
-      ]
+      ],
+      "tutor": []
     },
     "evolvesFrom": null,
     "evolutions": [],
@@ -71217,6 +70868,7 @@
         "play-rough",
         "protect",
         "psycho-cut",
+        "psych-up",
         "quick-attack",
         "rain-dance",
         "rest",
@@ -74096,74 +73748,15 @@
       "hidden": "sturdy"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "charge-beam"
-        },
-        {
-          "level": 1,
-          "move": "rock-throw"
-        },
-        {
-          "level": 6,
-          "move": "bulldoze"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "stomp"
-        },
-        {
-          "level": 24,
-          "move": "rock-slide"
-        },
-        {
-          "level": 30,
-          "move": "curse"
-        },
-        {
-          "level": 36,
-          "move": "iron-defense"
-        },
-        {
-          "level": 42,
-          "move": "hammer-arm"
-        },
-        {
-          "level": 48,
-          "move": "stone-edge"
-        },
-        {
-          "level": 54,
-          "move": "superpower"
-        },
-        {
-          "level": 60,
-          "move": "lock-on"
-        },
-        {
-          "level": 66,
-          "move": "zap-cannon"
-        },
-        {
-          "level": 72,
-          "move": "hyper-beam"
-        },
-        {
-          "level": 78,
-          "move": "explosion"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "ancient-power",
         "body-press",
         "body-slam",
         "brick-break",
         "bulldoze",
         "charge-beam",
+        "counter",
         "curse",
         "dig",
         "double-edge",
@@ -74171,6 +73764,7 @@
         "earth-power",
         "earthquake",
         "endure",
+        "explosion",
         "facade",
         "fire-punch",
         "flash-cannon",
@@ -74179,34 +73773,42 @@
         "focus-punch",
         "giga-impact",
         "gravity",
+        "hammer-arm",
         "hard-press",
         "heavy-slam",
         "hyper-beam",
         "ice-punch",
         "iron-defense",
         "iron-head",
+        "lock-on",
+        "mega-kick",
         "meteor-beam",
         "power-gem",
         "protect",
+        "psych-up",
         "rest",
         "rock-blast",
         "rock-slide",
         "rock-tomb",
-        "sand-tomb",
+        "round",
+        "safeguard",
         "sandstorm",
+        "sand-tomb",
+        "self-destruct",
         "sleep-talk",
         "smack-down",
+        "snore",
         "stealth-rock",
         "stomping-tantrum",
         "stone-edge",
         "substitute",
         "sunny-day",
-        "take-down",
-        "tera-blast",
+        "superpower",
         "thunder",
+        "thunderbolt",
         "thunder-punch",
         "thunder-wave",
-        "thunderbolt"
+        "zap-cannon"
       ],
       "tutor": []
     },
@@ -74274,70 +73876,10 @@
       "hidden": "ice-body"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "charge-beam"
-        },
-        {
-          "level": 1,
-          "move": "icy-wind"
-        },
-        {
-          "level": 6,
-          "move": "bulldoze"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "stomp"
-        },
-        {
-          "level": 24,
-          "move": "ice-beam"
-        },
-        {
-          "level": 30,
-          "move": "curse"
-        },
-        {
-          "level": 36,
-          "move": "amnesia"
-        },
-        {
-          "level": 42,
-          "move": "hammer-arm"
-        },
-        {
-          "level": 48,
-          "move": "blizzard"
-        },
-        {
-          "level": 54,
-          "move": "superpower"
-        },
-        {
-          "level": 60,
-          "move": "lock-on"
-        },
-        {
-          "level": 66,
-          "move": "zap-cannon"
-        },
-        {
-          "level": 72,
-          "move": "hyper-beam"
-        },
-        {
-          "level": 78,
-          "move": "explosion"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "amnesia",
+        "ancient-power",
         "avalanche",
         "blizzard",
         "body-press",
@@ -74348,6 +73890,7 @@
         "curse",
         "earthquake",
         "endure",
+        "explosion",
         "facade",
         "flash-cannon",
         "fling",
@@ -74355,6 +73898,7 @@
         "focus-punch",
         "giga-impact",
         "gravity",
+        "hammer-arm",
         "heavy-slam",
         "hyper-beam",
         "ice-beam",
@@ -74363,20 +73907,29 @@
         "icicle-spear",
         "icy-wind",
         "iron-head",
+        "lock-on",
+        "mega-kick",
+        "mirror-coat",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "rock-slide",
         "rock-tomb",
+        "round",
+        "safeguard",
+        "self-destruct",
         "sleep-talk",
+        "snore",
         "snowscape",
         "stomping-tantrum",
         "substitute",
-        "tera-blast",
+        "superpower",
         "thunder",
+        "thunderbolt",
         "thunder-punch",
         "thunder-wave",
-        "thunderbolt"
+        "zap-cannon"
       ],
       "tutor": []
     },
@@ -74445,78 +73998,10 @@
       "hidden": "light-metal"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "charge-beam"
-        },
-        {
-          "level": 1,
-          "move": "metal-claw"
-        },
-        {
-          "level": 6,
-          "move": "bulldoze"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "stomp"
-        },
-        {
-          "level": 24,
-          "move": "flash-cannon"
-        },
-        {
-          "level": 24,
-          "move": "iron-head"
-        },
-        {
-          "level": 30,
-          "move": "curse"
-        },
-        {
-          "level": 36,
-          "move": "amnesia"
-        },
-        {
-          "level": 36,
-          "move": "iron-defense"
-        },
-        {
-          "level": 42,
-          "move": "hammer-arm"
-        },
-        {
-          "level": 48,
-          "move": "heavy-slam"
-        },
-        {
-          "level": 54,
-          "move": "superpower"
-        },
-        {
-          "level": 60,
-          "move": "lock-on"
-        },
-        {
-          "level": 66,
-          "move": "zap-cannon"
-        },
-        {
-          "level": 72,
-          "move": "hyper-beam"
-        },
-        {
-          "level": 78,
-          "move": "explosion"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "amnesia",
+        "ancient-power",
         "body-press",
         "body-slam",
         "brick-break",
@@ -74526,6 +74011,7 @@
         "double-edge",
         "earthquake",
         "endure",
+        "explosion",
         "facade",
         "flash-cannon",
         "fling",
@@ -74533,6 +74019,7 @@
         "focus-punch",
         "giga-impact",
         "gravity",
+        "hammer-arm",
         "hard-press",
         "heavy-slam",
         "hyper-beam",
@@ -74540,29 +74027,37 @@
         "ice-spinner",
         "iron-defense",
         "iron-head",
-        "metal-claw",
+        "lock-on",
+        "mega-kick",
+        "metal-burst",
         "metal-sound",
         "meteor-beam",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "rock-slide",
         "rock-tomb",
-        "sand-tomb",
+        "round",
+        "safeguard",
         "sandstorm",
+        "sand-tomb",
+        "self-destruct",
         "shadow-claw",
         "sleep-talk",
+        "snore",
         "stealth-rock",
         "steel-beam",
+        "steel-roller",
         "stomping-tantrum",
         "substitute",
         "sunny-day",
-        "take-down",
-        "tera-blast",
+        "superpower",
         "thunder",
+        "thunderbolt",
         "thunder-punch",
         "thunder-wave",
-        "thunderbolt"
+        "zap-cannon"
       ],
       "tutor": []
     },
@@ -74634,72 +74129,7 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "charm"
-        },
-        {
-          "level": 1,
-          "move": "stored-power"
-        },
-        {
-          "level": 5,
-          "move": "helping-hand"
-        },
-        {
-          "level": 10,
-          "move": "recover"
-        },
-        {
-          "level": 15,
-          "move": "confusion"
-        },
-        {
-          "level": 20,
-          "move": "tailwind"
-        },
-        {
-          "level": 25,
-          "move": "dragon-breath"
-        },
-        {
-          "level": 30,
-          "move": "wish"
-        },
-        {
-          "level": 35,
-          "move": "mist-ball"
-        },
-        {
-          "level": 40,
-          "move": "zen-headbutt"
-        },
-        {
-          "level": 45,
-          "move": "dragon-pulse"
-        },
-        {
-          "level": 50,
-          "move": "heal-pulse"
-        },
-        {
-          "level": 55,
-          "move": "reflect-type"
-        },
-        {
-          "level": 60,
-          "move": "psychic"
-        },
-        {
-          "level": 65,
-          "move": "guard-split"
-        },
-        {
-          "level": 70,
-          "move": "healing-wish"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "agility",
@@ -74715,7 +74145,7 @@
         "charge-beam",
         "charm",
         "chilling-water",
-        "disarming-voice",
+        "dive",
         "double-edge",
         "draco-meteor",
         "dragon-cheer",
@@ -74732,43 +74162,55 @@
         "future-sight",
         "giga-impact",
         "grass-knot",
+        "guard-split",
+        "healing-wish",
+        "heal-pulse",
         "helping-hand",
         "hyper-beam",
         "ice-beam",
         "icy-wind",
         "light-screen",
         "liquidation",
+        "magic-room",
+        "mist-ball",
+        "mystical-fire",
         "outrage",
         "protect",
-        "psych-up",
         "psychic",
+        "psycho-cut",
+        "psych-up",
         "psyshock",
         "rain-dance",
+        "recover",
         "reflect",
+        "reflect-type",
         "rest",
         "roar",
+        "round",
+        "safeguard",
         "sandstorm",
         "scale-shot",
         "shadow-ball",
         "shadow-claw",
         "sleep-talk",
+        "snore",
         "solar-beam",
+        "steel-wing",
         "stored-power",
         "substitute",
         "sunny-day",
         "surf",
-        "swift",
         "tailwind",
-        "take-down",
-        "tera-blast",
         "thunder",
-        "thunder-wave",
         "thunderbolt",
+        "thunder-wave",
+        "tri-attack",
         "trick",
-        "water-pulse",
         "waterfall",
+        "water-pulse",
         "weather-ball",
         "whirlpool",
+        "wish",
         "zen-headbutt"
       ],
       "tutor": []
@@ -74866,77 +74308,13 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "dragon-dance"
-        },
-        {
-          "level": 1,
-          "move": "stored-power"
-        },
-        {
-          "level": 5,
-          "move": "helping-hand"
-        },
-        {
-          "level": 10,
-          "move": "recover"
-        },
-        {
-          "level": 15,
-          "move": "confusion"
-        },
-        {
-          "level": 20,
-          "move": "tailwind"
-        },
-        {
-          "level": 25,
-          "move": "dragon-breath"
-        },
-        {
-          "level": 30,
-          "move": "ally-switch"
-        },
-        {
-          "level": 35,
-          "move": "luster-purge"
-        },
-        {
-          "level": 40,
-          "move": "zen-headbutt"
-        },
-        {
-          "level": 45,
-          "move": "dragon-pulse"
-        },
-        {
-          "level": 50,
-          "move": "heal-pulse"
-        },
-        {
-          "level": 55,
-          "move": "simple-beam"
-        },
-        {
-          "level": 60,
-          "move": "psychic"
-        },
-        {
-          "level": 65,
-          "move": "power-split"
-        },
-        {
-          "level": 70,
-          "move": "memento"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "agility",
         "air-cutter",
         "air-slash",
+        "ally-switch",
         "aura-sphere",
         "baton-pass",
         "body-slam",
@@ -74945,6 +74323,7 @@
         "calm-mind",
         "charge-beam",
         "chilling-water",
+        "dive",
         "double-edge",
         "draco-meteor",
         "dragon-cheer",
@@ -74961,43 +74340,55 @@
         "future-sight",
         "giga-impact",
         "grass-knot",
+        "heal-pulse",
         "helping-hand",
         "hyper-beam",
         "ice-beam",
         "icy-wind",
         "light-screen",
         "liquidation",
+        "luster-purge",
+        "memento",
+        "mystical-fire",
         "outrage",
+        "power-split",
         "protect",
-        "psych-up",
         "psychic",
         "psychic-noise",
+        "psycho-cut",
+        "psych-up",
         "psyshock",
         "rain-dance",
+        "recover",
         "reflect",
         "rest",
         "roar",
+        "round",
+        "safeguard",
         "sandstorm",
         "scale-shot",
         "shadow-ball",
         "shadow-claw",
+        "simple-beam",
         "sleep-talk",
+        "snore",
         "solar-beam",
+        "steel-wing",
         "stored-power",
         "substitute",
         "sunny-day",
         "surf",
-        "swift",
         "tailwind",
-        "take-down",
-        "tera-blast",
         "thunder",
-        "thunder-wave",
         "thunderbolt",
+        "thunder-wave",
+        "tri-attack",
         "trick",
-        "water-pulse",
         "waterfall",
+        "water-pulse",
         "weather-ball",
+        "wish",
+        "wonder-room",
         "zen-headbutt"
       ],
       "tutor": []
@@ -79495,6 +78886,7 @@
         "poison-jab",
         "power-whip",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "round",
@@ -85712,6 +85104,7 @@
         "poltergeist",
         "protect",
         "psychic",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "rest",
@@ -89003,6 +88396,7 @@
         "poison-jab",
         "protect",
         "psycho-cut",
+        "psych-up",
         "quick-attack",
         "rain-dance",
         "reflect",
@@ -90627,6 +90021,7 @@
         "leech-seed",
         "mud-shot",
         "mud-slap",
+        "play-rough",
         "protect",
         "quick-attack",
         "rain-dance",
@@ -90760,6 +90155,7 @@
         "mirror-coat",
         "mud-shot",
         "mud-slap",
+        "play-rough",
         "protect",
         "quick-attack",
         "rain-dance",
@@ -91131,86 +90527,17 @@
       "hidden": "analytic"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "conversion"
-        },
-        {
-          "level": 1,
-          "move": "defense-curl"
-        },
-        {
-          "level": 1,
-          "move": "magnet-rise"
-        },
-        {
-          "level": 1,
-          "move": "nasty-plot"
-        },
-        {
-          "level": 1,
-          "move": "recycle"
-        },
-        {
-          "level": 1,
-          "move": "tackle"
-        },
-        {
-          "level": 1,
-          "move": "trick-room"
-        },
-        {
-          "level": 15,
-          "move": "thunder-shock"
-        },
-        {
-          "level": 20,
-          "move": "psybeam"
-        },
-        {
-          "level": 25,
-          "move": "conversion-2"
-        },
-        {
-          "level": 30,
-          "move": "agility"
-        },
-        {
-          "level": 35,
-          "move": "recover"
-        },
-        {
-          "level": 40,
-          "move": "discharge"
-        },
-        {
-          "level": 45,
-          "move": "tri-attack"
-        },
-        {
-          "level": 50,
-          "move": "double-edge"
-        },
-        {
-          "level": 55,
-          "move": "lock-on"
-        },
-        {
-          "level": 60,
-          "move": "zap-cannon"
-        },
-        {
-          "level": 65,
-          "move": "hyper-beam"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "agility",
         "blizzard",
         "charge",
         "charge-beam",
+        "confuse-ray",
+        "conversion",
+        "conversion-2",
         "dark-pulse",
+        "discharge",
         "double-edge",
         "eerie-impulse",
         "electroweb",
@@ -91219,31 +90546,43 @@
         "foul-play",
         "giga-impact",
         "gravity",
+        "guard-swap",
         "hyper-beam",
         "ice-beam",
         "icy-wind",
+        "iron-tail",
+        "lock-on",
+        "magnet-rise",
+        "metal-sound",
         "nasty-plot",
+        "power-swap",
         "protect",
-        "psybeam",
         "psychic",
         "psyshock",
         "rain-dance",
+        "recover",
+        "recycle",
         "rest",
+        "round",
+        "self-destruct",
         "shadow-ball",
         "sleep-talk",
+        "snore",
         "solar-beam",
+        "speed-swap",
         "substitute",
         "sunny-day",
-        "swift",
-        "take-down",
-        "tera-blast",
         "thief",
         "thunder",
-        "thunder-wave",
         "thunderbolt",
+        "thunder-wave",
+        "tri-attack",
         "trick",
         "trick-room",
         "uproar",
+        "volt-switch",
+        "wonder-room",
+        "zap-cannon",
         "zen-headbutt"
       ],
       "tutor": []
@@ -92122,6 +91461,7 @@
         "pain-split",
         "poltergeist",
         "protect",
+        "psych-up",
         "rain-dance",
         "reflect",
         "rest",
@@ -92220,6 +91560,7 @@
             "pain-split",
             "poltergeist",
             "protect",
+            "psych-up",
             "rain-dance",
             "reflect",
             "rest",
@@ -92299,6 +91640,7 @@
             "pain-split",
             "poltergeist",
             "protect",
+            "psych-up",
             "rain-dance",
             "reflect",
             "rest",
@@ -92378,6 +91720,7 @@
             "pain-split",
             "poltergeist",
             "protect",
+            "psych-up",
             "rain-dance",
             "reflect",
             "rest",
@@ -92457,6 +91800,7 @@
             "pain-split",
             "poltergeist",
             "protect",
+            "psych-up",
             "rain-dance",
             "reflect",
             "rest",
@@ -92536,6 +91880,7 @@
             "pain-split",
             "poltergeist",
             "protect",
+            "psych-up",
             "rain-dance",
             "reflect",
             "rest",
@@ -93719,65 +93064,9 @@
       "hidden": "flame-body"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "fire-spin"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 6,
-          "move": "metal-claw"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "fire-fang"
-        },
-        {
-          "level": 24,
-          "move": "scary-face"
-        },
-        {
-          "level": 30,
-          "move": "iron-head"
-        },
-        {
-          "level": 36,
-          "move": "crunch"
-        },
-        {
-          "level": 42,
-          "move": "lava-plume"
-        },
-        {
-          "level": 48,
-          "move": "metal-sound"
-        },
-        {
-          "level": 54,
-          "move": "earth-power"
-        },
-        {
-          "level": 60,
-          "move": "heat-wave"
-        },
-        {
-          "level": 66,
-          "move": "stone-edge"
-        },
-        {
-          "level": 72,
-          "move": "magma-storm"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "ancient-power",
         "body-press",
         "body-slam",
         "bulldoze",
@@ -93805,10 +93094,12 @@
         "hyper-beam",
         "iron-defense",
         "iron-head",
+        "lava-plume",
         "lunge",
-        "metal-claw",
+        "magma-storm",
         "metal-sound",
         "overheat",
+        "payback",
         "pounce",
         "power-gem",
         "protect",
@@ -93816,10 +93107,13 @@
         "rock-blast",
         "rock-slide",
         "rock-tomb",
+        "round",
         "sandstorm",
         "scary-face",
         "scorching-sands",
+        "self-destruct",
         "sleep-talk",
+        "snore",
         "solar-beam",
         "stealth-rock",
         "steel-beam",
@@ -93827,9 +93121,8 @@
         "stone-edge",
         "substitute",
         "sunny-day",
-        "take-down",
         "taunt",
-        "tera-blast",
+        "uproar",
         "will-o-wisp"
       ],
       "tutor": []
@@ -93923,68 +93216,7 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "confuse-ray"
-        },
-        {
-          "level": 1,
-          "move": "pound"
-        },
-        {
-          "level": 6,
-          "move": "payback"
-        },
-        {
-          "level": 12,
-          "move": "facade"
-        },
-        {
-          "level": 18,
-          "move": "stomp"
-        },
-        {
-          "level": 24,
-          "move": "protect"
-        },
-        {
-          "level": 30,
-          "move": "knock-off"
-        },
-        {
-          "level": 36,
-          "move": "mega-punch"
-        },
-        {
-          "level": 42,
-          "move": "body-press"
-        },
-        {
-          "level": 48,
-          "move": "wide-guard"
-        },
-        {
-          "level": 54,
-          "move": "zen-headbutt"
-        },
-        {
-          "level": 60,
-          "move": "heavy-slam"
-        },
-        {
-          "level": 66,
-          "move": "hammer-arm"
-        },
-        {
-          "level": 72,
-          "move": "giga-impact"
-        },
-        {
-          "level": 78,
-          "move": "crush-grip"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "avalanche",
         "body-press",
@@ -93992,6 +93224,8 @@
         "brick-break",
         "bulldoze",
         "confuse-ray",
+        "crush-grip",
+        "darkest-lariat",
         "double-edge",
         "drain-punch",
         "earth-power",
@@ -94004,6 +93238,7 @@
         "focus-punch",
         "giga-impact",
         "gravity",
+        "hammer-arm",
         "hard-press",
         "heat-crash",
         "heavy-slam",
@@ -94013,23 +93248,30 @@
         "icy-wind",
         "iron-head",
         "knock-off",
-        "mega-punch",
+        "mega-kick",
+        "payback",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "rock-slide",
         "rock-tomb",
+        "round",
+        "safeguard",
         "sleep-talk",
         "smack-down",
+        "snore",
         "stomping-tantrum",
         "stone-edge",
         "substitute",
         "sunny-day",
-        "tera-blast",
+        "superpower",
+        "terrain-pulse",
         "thunder",
+        "thunderbolt",
         "thunder-punch",
         "thunder-wave",
-        "thunderbolt",
+        "wide-guard",
         "zen-headbutt"
       ],
       "tutor": []
@@ -96868,6 +96110,7 @@
         "scald",
         "scary-face",
         "scorching-sands",
+        "slack-off",
         "sleep-talk",
         "smack-down",
         "snore",
@@ -98539,6 +97782,7 @@
         "protect",
         "psychic-fangs",
         "psycho-cut",
+        "psych-up",
         "quick-attack",
         "rain-dance",
         "rest",
@@ -99724,6 +98968,7 @@
         "protect",
         "psychic",
         "psychic-terrain",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "reflect",
@@ -101703,6 +100948,7 @@
         "misty-terrain",
         "protect",
         "psychic",
+        "psych-up",
         "psyshock",
         "rain-dance",
         "reflect",
@@ -107706,6 +106952,7 @@
         "power-swap",
         "protect",
         "psychic",
+        "psych-up",
         "rain-dance",
         "rest",
         "round",
@@ -111771,6 +111018,7 @@
         "solar-beam",
         "speed-swap",
         "substitute",
+        "tailwind",
         "taunt",
         "thunder",
         "thunderbolt",
@@ -116177,115 +115425,52 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "bind"
-        },
-        {
-          "level": 1,
-          "move": "ice-shard"
-        },
-        {
-          "level": 4,
-          "move": "confuse-ray"
-        },
-        {
-          "level": 8,
-          "move": "rapid-spin"
-        },
-        {
-          "level": 12,
-          "move": "icy-wind"
-        },
-        {
-          "level": 16,
-          "move": "haze"
-        },
-        {
-          "level": 16,
-          "move": "mist"
-        },
-        {
-          "level": 20,
-          "move": "ancient-power"
-        },
-        {
-          "level": 24,
-          "move": "aurora-beam"
-        },
-        {
-          "level": 28,
-          "move": "slash"
-        },
-        {
-          "level": 32,
-          "move": "night-slash"
-        },
-        {
-          "level": 36,
-          "move": "freeze-dry"
-        },
-        {
-          "level": 40,
-          "move": "light-screen"
-        },
-        {
-          "level": 40,
-          "move": "reflect"
-        },
-        {
-          "level": 44,
-          "move": "recover"
-        },
-        {
-          "level": 48,
-          "move": "ice-beam"
-        },
-        {
-          "level": 52,
-          "move": "acid-armor"
-        },
-        {
-          "level": 56,
-          "move": "solar-beam"
-        },
-        {
-          "level": 60,
-          "move": "sheer-cold"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "acid-armor",
         "acrobatics",
+        "ancient-power",
+        "aurora-veil",
         "avalanche",
+        "bind",
         "blizzard",
         "body-slam",
         "chilling-water",
         "confuse-ray",
         "endure",
+        "explosion",
         "facade",
         "flash-cannon",
+        "freeze-dry",
+        "frost-breath",
         "giga-impact",
         "haze",
         "hyper-beam",
         "ice-beam",
+        "ice-shard",
         "ice-spinner",
         "icicle-spear",
         "icy-wind",
         "iron-defense",
         "light-screen",
+        "night-slash",
         "poison-jab",
         "protect",
         "rain-dance",
+        "rapid-spin",
+        "recover",
         "reflect",
         "rest",
+        "round",
         "scary-face",
+        "self-destruct",
+        "sheer-cold",
+        "slash",
         "sleep-talk",
+        "snore",
         "snowscape",
         "solar-beam",
         "substitute",
-        "take-down",
-        "tera-blast",
         "triple-axel",
         "water-pulse"
       ],
@@ -119856,6 +119041,7 @@
         "roar",
         "rock-slide",
         "rock-tomb",
+        "roost",
         "round",
         "scale-shot",
         "scary-face",
@@ -120222,70 +119408,14 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "helping-hand"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 1,
-          "move": "quick-attack"
-        },
-        {
-          "level": 1,
-          "move": "work-up"
-        },
-        {
-          "level": 7,
-          "move": "metal-claw"
-        },
-        {
-          "level": 14,
-          "move": "quick-guard"
-        },
-        {
-          "level": 21,
-          "move": "double-kick"
-        },
-        {
-          "level": 28,
-          "move": "retaliate"
-        },
-        {
-          "level": 35,
-          "move": "metal-burst"
-        },
-        {
-          "level": 42,
-          "move": "take-down"
-        },
-        {
-          "level": 49,
-          "move": "sacred-sword"
-        },
-        {
-          "level": 56,
-          "move": "swords-dance"
-        },
-        {
-          "level": 63,
-          "move": "iron-head"
-        },
-        {
-          "level": 70,
-          "move": "close-combat"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "air-slash",
         "aura-sphere",
         "body-press",
         "body-slam",
+        "bounce",
         "brick-break",
         "calm-mind",
         "close-combat",
@@ -120293,7 +119423,6 @@
         "double-edge",
         "endure",
         "facade",
-        "false-swipe",
         "flash-cannon",
         "focus-blast",
         "giga-impact",
@@ -120302,30 +119431,35 @@
         "hyper-beam",
         "iron-defense",
         "iron-head",
-        "metal-claw",
+        "megahorn",
+        "metal-burst",
         "metal-sound",
         "poison-jab",
         "protect",
         "psych-up",
+        "quick-attack",
+        "quick-guard",
         "rain-dance",
         "reflect",
         "rest",
         "reversal",
         "roar",
+        "round",
+        "sacred-sword",
+        "safeguard",
         "sandstorm",
         "scary-face",
         "sleep-talk",
         "smart-strike",
+        "snore",
         "stealth-rock",
         "steel-beam",
         "stone-edge",
         "substitute",
         "sunny-day",
-        "swift",
+        "superpower",
         "swords-dance",
-        "take-down",
         "taunt",
-        "tera-blast",
         "thunder-wave",
         "upper-hand",
         "vacuum-wave",
@@ -120391,64 +119525,7 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "helping-hand"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 1,
-          "move": "quick-attack"
-        },
-        {
-          "level": 1,
-          "move": "work-up"
-        },
-        {
-          "level": 7,
-          "move": "smack-down"
-        },
-        {
-          "level": 14,
-          "move": "quick-guard"
-        },
-        {
-          "level": 21,
-          "move": "double-kick"
-        },
-        {
-          "level": 28,
-          "move": "retaliate"
-        },
-        {
-          "level": 35,
-          "move": "rock-slide"
-        },
-        {
-          "level": 42,
-          "move": "take-down"
-        },
-        {
-          "level": 49,
-          "move": "sacred-sword"
-        },
-        {
-          "level": 56,
-          "move": "swords-dance"
-        },
-        {
-          "level": 63,
-          "move": "stone-edge"
-        },
-        {
-          "level": 70,
-          "move": "close-combat"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "air-slash",
@@ -120464,16 +119541,19 @@
         "earthquake",
         "endure",
         "facade",
-        "false-swipe",
         "focus-blast",
         "giga-impact",
+        "head-smash",
         "helping-hand",
         "high-horsepower",
         "hyper-beam",
         "iron-head",
+        "megahorn",
         "poison-jab",
         "protect",
         "psych-up",
+        "quick-attack",
+        "quick-guard",
         "reflect",
         "rest",
         "reversal",
@@ -120481,20 +119561,22 @@
         "rock-blast",
         "rock-slide",
         "rock-tomb",
+        "round",
+        "sacred-sword",
+        "safeguard",
         "sandstorm",
         "scary-face",
         "sleep-talk",
         "smack-down",
         "smart-strike",
+        "snore",
         "stealth-rock",
         "stomping-tantrum",
         "stone-edge",
         "substitute",
-        "swift",
+        "superpower",
         "swords-dance",
-        "take-down",
         "taunt",
-        "tera-blast",
         "upper-hand",
         "x-scissor",
         "zen-headbutt"
@@ -120557,73 +119639,13 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "helping-hand"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 1,
-          "move": "quick-attack"
-        },
-        {
-          "level": 1,
-          "move": "take-down"
-        },
-        {
-          "level": 1,
-          "move": "work-up"
-        },
-        {
-          "level": 7,
-          "move": "magical-leaf"
-        },
-        {
-          "level": 14,
-          "move": "quick-guard"
-        },
-        {
-          "level": 21,
-          "move": "double-kick"
-        },
-        {
-          "level": 28,
-          "move": "retaliate"
-        },
-        {
-          "level": 35,
-          "move": "giga-drain"
-        },
-        {
-          "level": 42,
-          "move": "synthesis"
-        },
-        {
-          "level": 49,
-          "move": "sacred-sword"
-        },
-        {
-          "level": 56,
-          "move": "swords-dance"
-        },
-        {
-          "level": 63,
-          "move": "leaf-blade"
-        },
-        {
-          "level": 70,
-          "move": "close-combat"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "aerial-ace",
         "air-slash",
         "aura-sphere",
         "body-slam",
+        "bounce",
         "brick-break",
         "bullet-seed",
         "calm-mind",
@@ -120633,37 +119655,43 @@
         "endure",
         "energy-ball",
         "facade",
-        "false-swipe",
         "focus-blast",
         "giga-drain",
         "giga-impact",
         "grass-knot",
         "grassy-glide",
         "helping-hand",
+        "horn-leech",
         "hyper-beam",
+        "leaf-blade",
         "leaf-storm",
         "light-screen",
-        "magical-leaf",
+        "megahorn",
         "protect",
         "psych-up",
+        "quick-attack",
+        "quick-guard",
         "reflect",
         "rest",
         "reversal",
         "roar",
+        "round",
+        "sacred-sword",
+        "safeguard",
         "scary-face",
         "seed-bomb",
         "sleep-talk",
         "smart-strike",
+        "snore",
         "solar-beam",
         "solar-blade",
         "stone-edge",
         "substitute",
         "sunny-day",
-        "swift",
+        "superpower",
         "swords-dance",
-        "take-down",
+        "synthesis",
         "taunt",
-        "tera-blast",
         "trailblaze",
         "upper-hand",
         "vacuum-wave",
@@ -128393,6 +127421,7 @@
         "play-rough",
         "protect",
         "psychic",
+        "psych-up",
         "rain-dance",
         "rest",
         "round",
@@ -144569,6 +143598,7 @@
         "outrage",
         "play-rough",
         "protect",
+        "psych-up",
         "rain-dance",
         "rest",
         "rock-slide",
@@ -162396,72 +161426,14 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "rapid-spin"
-        },
-        {
-          "level": 1,
-          "move": "thunder-shock"
-        },
-        {
-          "level": 6,
-          "move": "electroweb"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "shock-wave"
-        },
-        {
-          "level": 24,
-          "move": "thunder-wave"
-        },
-        {
-          "level": 30,
-          "move": "extreme-speed"
-        },
-        {
-          "level": 36,
-          "move": "thunder-cage"
-        },
-        {
-          "level": 42,
-          "move": "thunderbolt"
-        },
-        {
-          "level": 48,
-          "move": "magnet-rise"
-        },
-        {
-          "level": 54,
-          "move": "thrash"
-        },
-        {
-          "level": 60,
-          "move": "lock-on"
-        },
-        {
-          "level": 66,
-          "move": "zap-cannon"
-        },
-        {
-          "level": 72,
-          "move": "hyper-beam"
-        },
-        {
-          "level": 78,
-          "move": "explosion"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "acrobatics",
         "agility",
+        "ancient-power",
+        "assurance",
         "body-slam",
+        "bounce",
         "charge",
         "charge-beam",
         "eerie-impulse",
@@ -162469,25 +161441,36 @@
         "electro-ball",
         "electroweb",
         "endure",
+        "explosion",
+        "extreme-speed",
         "facade",
         "giga-impact",
         "hyper-beam",
         "light-screen",
+        "lock-on",
+        "magnet-rise",
         "protect",
         "rain-dance",
+        "rapid-spin",
         "reflect",
         "rest",
+        "rising-voltage",
+        "round",
+        "safeguard",
+        "screech",
+        "self-destruct",
         "sleep-talk",
+        "snore",
         "substitute",
         "supercell-slam",
-        "swift",
-        "take-down",
-        "tera-blast",
+        "thrash",
         "thunder",
-        "thunder-wave",
         "thunderbolt",
+        "thunder-cage",
+        "thunder-wave",
         "volt-switch",
-        "wild-charge"
+        "wild-charge",
+        "zap-cannon"
       ],
       "tutor": []
     },
@@ -162546,65 +161529,10 @@
       "hidden": null
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "twister"
-        },
-        {
-          "level": 1,
-          "move": "vise-grip"
-        },
-        {
-          "level": 6,
-          "move": "bite"
-        },
-        {
-          "level": 12,
-          "move": "ancient-power"
-        },
-        {
-          "level": 18,
-          "move": "dragon-breath"
-        },
-        {
-          "level": 30,
-          "move": "crunch"
-        },
-        {
-          "level": 36,
-          "move": "dragon-claw"
-        },
-        {
-          "level": 42,
-          "move": "hammer-arm"
-        },
-        {
-          "level": 48,
-          "move": "dragon-dance"
-        },
-        {
-          "level": 54,
-          "move": "thrash"
-        },
-        {
-          "level": 60,
-          "move": "focus-energy"
-        },
-        {
-          "level": 66,
-          "move": "dragon-energy"
-        },
-        {
-          "level": 72,
-          "move": "hyper-beam"
-        },
-        {
-          "level": 78,
-          "move": "explosion"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "ancient-power",
+        "bite",
         "body-slam",
         "breaking-swipe",
         "crunch",
@@ -162612,13 +161540,17 @@
         "dragon-cheer",
         "dragon-claw",
         "dragon-dance",
+        "dragon-energy",
         "dragon-pulse",
         "earth-power",
         "earthquake",
         "endure",
+        "explosion",
         "facade",
         "fire-fang",
+        "focus-energy",
         "giga-impact",
+        "hammer-arm",
         "hyper-beam",
         "ice-fang",
         "light-screen",
@@ -162627,12 +161559,14 @@
         "reflect",
         "rest",
         "reversal",
+        "round",
+        "safeguard",
         "scale-shot",
+        "self-destruct",
         "sleep-talk",
+        "snore",
         "substitute",
-        "swift",
-        "take-down",
-        "tera-blast",
+        "thrash",
         "thunder-fang"
       ],
       "tutor": []
@@ -170905,78 +169839,22 @@
       "hidden": "prankster"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 0,
-          "move": "doodle"
-        },
-        {
-          "level": 1,
-          "move": "leer"
-        },
-        {
-          "level": 1,
-          "move": "scratch"
-        },
-        {
-          "level": 5,
-          "move": "acid-spray"
-        },
-        {
-          "level": 8,
-          "move": "fury-swipes"
-        },
-        {
-          "level": 11,
-          "move": "switcheroo"
-        },
-        {
-          "level": 14,
-          "move": "poison-fang"
-        },
-        {
-          "level": 18,
-          "move": "flatter"
-        },
-        {
-          "level": 21,
-          "move": "slash"
-        },
-        {
-          "level": 25,
-          "move": "u-turn"
-        },
-        {
-          "level": 33,
-          "move": "poison-jab"
-        },
-        {
-          "level": 37,
-          "move": "taunt"
-        },
-        {
-          "level": 40,
-          "move": "substitute"
-        },
-        {
-          "level": 45,
-          "move": "knock-off"
-        },
-        {
-          "level": 51,
-          "move": "gunk-shot"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "acid-spray",
         "acrobatics",
         "baton-pass",
+        "bite",
+        "copycat",
+        "cross-poison",
         "dig",
+        "doodle",
         "double-edge",
         "encore",
         "endeavor",
         "endure",
         "facade",
+        "flatter",
         "fling",
         "foul-play",
         "giga-impact",
@@ -170985,12 +169863,12 @@
         "knock-off",
         "low-kick",
         "low-sweep",
-        "metronome",
         "mud-shot",
         "mud-slap",
         "nasty-plot",
+        "parting-shot",
+        "poison-fang",
         "poison-jab",
-        "poison-tail",
         "pounce",
         "protect",
         "psych-up",
@@ -170999,19 +169877,21 @@
         "scary-face",
         "shadow-claw",
         "skitter-smack",
+        "slash",
         "sleep-talk",
         "sludge-bomb",
         "sludge-wave",
         "substitute",
         "sunny-day",
         "super-fang",
+        "swagger",
+        "switcheroo",
         "swords-dance",
-        "take-down",
         "taunt",
-        "tera-blast",
         "thief",
         "throat-chop",
         "toxic",
+        "toxic-spikes",
         "trailblaze",
         "u-turn",
         "venoshock",
@@ -175220,68 +174100,7 @@
       "hidden": "costar"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "copycat"
-        },
-        {
-          "level": 1,
-          "move": "peck"
-        },
-        {
-          "level": 5,
-          "move": "double-kick"
-        },
-        {
-          "level": 9,
-          "move": "detect"
-        },
-        {
-          "level": 12,
-          "move": "wing-attack"
-        },
-        {
-          "level": 15,
-          "move": "focus-energy"
-        },
-        {
-          "level": 18,
-          "move": "low-kick"
-        },
-        {
-          "level": 21,
-          "move": "feint"
-        },
-        {
-          "level": 27,
-          "move": "payback"
-        },
-        {
-          "level": 31,
-          "move": "roost"
-        },
-        {
-          "level": 35,
-          "move": "air-slash"
-        },
-        {
-          "level": 39,
-          "move": "mega-kick"
-        },
-        {
-          "level": 44,
-          "move": "wide-guard"
-        },
-        {
-          "level": 48,
-          "move": "throat-chop"
-        },
-        {
-          "level": 54,
-          "move": "brave-bird"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "acrobatics",
         "aerial-ace",
@@ -175292,13 +174111,18 @@
         "bulk-up",
         "chilling-water",
         "close-combat",
+        "copycat",
+        "detect",
+        "double-team",
         "dual-wingbeat",
         "endeavor",
         "endure",
         "facade",
         "feather-dance",
+        "feint",
         "fling",
         "fly",
+        "focus-energy",
         "giga-impact",
         "hurricane",
         "hyper-beam",
@@ -175306,23 +174130,27 @@
         "low-kick",
         "low-sweep",
         "lunge",
+        "mega-kick",
+        "payback",
         "pounce",
         "protect",
         "psych-up",
+        "quick-guard",
         "rest",
         "reversal",
+        "roost",
+        "sky-attack",
         "sleep-talk",
         "substitute",
         "swords-dance",
         "tailwind",
-        "take-down",
         "taunt",
-        "tera-blast",
         "thief",
         "throat-chop",
-        "u-turn",
         "upper-hand",
-        "water-pulse"
+        "u-turn",
+        "water-pulse",
+        "wide-guard"
       ],
       "tutor": []
     },
@@ -175866,77 +174694,9 @@
       "hidden": "water-veil"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "supersonic"
-        },
-        {
-          "level": 1,
-          "move": "tackle"
-        },
-        {
-          "level": 1,
-          "move": "water-gun"
-        },
-        {
-          "level": 5,
-          "move": "tickle"
-        },
-        {
-          "level": 10,
-          "move": "flail"
-        },
-        {
-          "level": 15,
-          "move": "rest"
-        },
-        {
-          "level": 15,
-          "move": "sleep-talk"
-        },
-        {
-          "level": 20,
-          "move": "dive"
-        },
-        {
-          "level": 25,
-          "move": "noble-roar"
-        },
-        {
-          "level": 30,
-          "move": "soak"
-        },
-        {
-          "level": 35,
-          "move": "body-slam"
-        },
-        {
-          "level": 40,
-          "move": "aqua-tail"
-        },
-        {
-          "level": 45,
-          "move": "rain-dance"
-        },
-        {
-          "level": 50,
-          "move": "order-up"
-        },
-        {
-          "level": 55,
-          "move": "heavy-slam"
-        },
-        {
-          "level": 60,
-          "move": "double-edge"
-        },
-        {
-          "level": 65,
-          "move": "wave-crash"
-        }
-      ],
+      "levelUp": [],
       "tm": [
+        "aqua-tail",
         "avalanche",
         "body-press",
         "body-slam",
@@ -175944,16 +174704,21 @@
         "chilling-water",
         "crunch",
         "curse",
+        "dive",
         "double-edge",
         "earthquake",
         "endure",
         "facade",
+        "flail",
         "giga-impact",
         "heavy-slam",
         "hydro-pump",
         "hyper-beam",
         "ice-fang",
+        "iron-tail",
         "liquidation",
+        "noble-roar",
+        "order-up",
         "outrage",
         "protect",
         "rain-dance",
@@ -175961,13 +174726,15 @@
         "rock-slide",
         "scary-face",
         "sleep-talk",
+        "soak",
         "stomping-tantrum",
         "substitute",
         "surf",
-        "take-down",
-        "tera-blast",
-        "water-pulse",
+        "thrash",
+        "tickle",
         "waterfall",
+        "water-pulse",
+        "wave-crash",
         "zen-headbutt"
       ],
       "tutor": []
@@ -176031,59 +174798,11 @@
       "hidden": "storm-drain"
     },
     "learnset": {
-      "levelUp": [
-        {
-          "level": 1,
-          "move": "splash"
-        },
-        {
-          "level": 1,
-          "move": "water-gun"
-        },
-        {
-          "level": 6,
-          "move": "harden"
-        },
-        {
-          "level": 12,
-          "move": "helping-hand"
-        },
-        {
-          "level": 17,
-          "move": "water-pulse"
-        },
-        {
-          "level": 23,
-          "move": "soak"
-        },
-        {
-          "level": 28,
-          "move": "taunt"
-        },
-        {
-          "level": 34,
-          "move": "memento"
-        },
-        {
-          "level": 39,
-          "move": "muddy-water"
-        },
-        {
-          "level": 43,
-          "move": "nasty-plot"
-        },
-        {
-          "level": 47,
-          "move": "mirror-coat"
-        },
-        {
-          "level": 52,
-          "move": "dragon-pulse"
-        }
-      ],
+      "levelUp": [],
       "tm": [
         "baton-pass",
         "chilling-water",
+        "counter",
         "draco-meteor",
         "dragon-cheer",
         "dragon-dance",
@@ -176096,18 +174815,21 @@
         "hyper-beam",
         "icy-wind",
         "lunge",
+        "memento",
+        "mirror-coat",
         "muddy-water",
         "nasty-plot",
         "outrage",
         "protect",
         "rain-dance",
+        "rapid-spin",
         "rest",
         "sleep-talk",
+        "soak",
         "substitute",
         "surf",
-        "take-down",
         "taunt",
-        "tera-blast",
+        "triple-axel",
         "water-pulse",
         "whirlpool"
       ],
@@ -176336,6 +175058,7 @@
         "phantom-force",
         "poison-jab",
         "protect",
+        "psych-up",
         "rage-fist",
         "rain-dance",
         "rest",
