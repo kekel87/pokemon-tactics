@@ -8,3 +8,10 @@ import type { Effect } from "../types/effect";
 export function isPaidRecoil(effect: Effect): boolean {
   return effect.kind === EffectKind.Recoil && effect.ofMaxHp === true && effect.onlyOnHit !== true;
 }
+
+/** Bélier, Damoclès: a share of the damage dealt. */
+export function isDamageRecoil(
+  effect: Effect,
+): effect is Extract<Effect, { kind: typeof EffectKind.Recoil }> {
+  return effect.kind === EffectKind.Recoil && effect.ofMaxHp !== true;
+}
