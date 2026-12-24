@@ -13,10 +13,13 @@ import {
   endTurnsUntil,
   FOE_TILE,
   playMove,
+  setupMove,
   volatile,
 } from "../../testing";
+import type { Action } from "../../types/action";
 import type { BattleEvent } from "../../types/battle-event";
 import type { PokemonInstance } from "../../types/pokemon-instance";
+import { runReplay } from "../replay-runner";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -196,6 +199,41 @@ describe("Salaison (salt-cure)", () => {
       const battle = salted();
       expect(freed(salt(battle, FOE_TILE))).toEqual([]);
       expect(battle.foe.volatileStatuses).toHaveLength(1);
+    });
+
+    it("outlives a move its caster takes back, and replays the same", () => {
+      const start = () => setupMove("salt-cure", { ally: { position: { x: 5, y: 5 } } });
+      const live = start();
+      const get = (battle: ReturnType<typeof start>, id: string) => {
+        const mon = battle.state.pokemon.get(id);
+        if (!mon) {
+          throw new Error(`${id} is not on the board`);
+        }
+        return mon;
+      };
+      const play = (action: Action) =>
+        expect(live.engine.submitAction(PlayerId.Player1, action).success).toBe(true);
+
+      play({
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "salt-cure",
+        targetPosition: FOE_TILE,
+      });
+      const salt = structuredClone(get(live, "foe").volatileStatuses);
+      expect(salt).toMatchObject([{ type: StatusType.Salted, sourceId: "caster" }]);
+
+      endActiveTurn(live.engine);
+      endTurnsUntil(live, "caster");
+      play({ kind: ActionKind.Move, pokemonId: "caster", path: [{ x: 2, y: 1 }] });
+      play({ kind: ActionKind.UndoMove, pokemonId: "caster" });
+      expect(get(live, "caster").position).toEqual(CASTER_TILE);
+      expect(get(live, "foe").volatileStatuses).toEqual(salt);
+
+      const replayed = start();
+      runReplay(live.engine.exportReplay(), () => replayed.engine);
+      expect([...replayed.state.pokemon.values()]).toEqual([...live.state.pokemon.values()]);
+      expect(get(replayed, "foe").currentHp).toBeLessThan(400);
     });
 
     it("ends when its caster falls to a foe, and does not come back with it", () => {
