@@ -1,4 +1,4 @@
-import { guardPress } from "@pokemon-tactic/ui-dom";
+import { ARMING_DELAY_MS, guardPress } from "@pokemon-tactic/ui-dom";
 import { playJingle } from "../../audio/music-player";
 import { getInputSystem, InputSource, ScreenDirection } from "../../input";
 import { el } from "../../ui/dom/screens/elements";
@@ -28,7 +28,8 @@ const CHOICE_ARMING_DELAY_MS = 800;
 
 /**
  * La boîte de dialogue de RPG de l'Aventure (plan 255) : portrait pixel art, nom, texte qui défile,
- * choix. On avance au clic, à Entrée, à Espace ou à la croix (le bouton « suivant » a le focus).
+ * choix. On avance au clic ou au doigt n'importe où dans la boîte, à Entrée, à Espace ou à la croix (le
+ * bouton « suivant » a le focus).
  * Promesses : `say` se résout quand le joueur valide, `choose` rend l'index choisi.
  */
 export class DialogueBox {
@@ -42,6 +43,9 @@ export class DialogueBox {
   private typing: number | null = null;
   private finishTyping: (() => void) | null = null;
   private releaseInput: (() => void) | null = null;
+  /** Le « ▶ » affiché, que toute la boîte vaut ; absent pendant un choix ou une saisie. */
+  private next: HTMLButtonElement | null = null;
+  private closedAt = Number.NEGATIVE_INFINITY;
 
   constructor(host: HTMLElement) {
     this.element = el("div", "adv-dialogue", "adventure-dialogue");
@@ -55,9 +59,12 @@ export class DialogueBox {
     this.actions = el("div", "adv-dialogue-actions");
     body.append(this.name, this.text, this.actions);
     this.element.append(this.portrait, body);
-    this.element.addEventListener("click", (event) => {
-      if (event.target === this.element || event.target === this.text) {
-        this.finishTyping?.();
+    // Un bouton arrête son propre clic : celui qui arrive ici est tombé à côté.
+    this.element.addEventListener("click", () => {
+      if (this.finishTyping === null) {
+        this.next?.click();
+      } else {
+        this.finishTyping();
       }
     });
     this.choiceWindow = el("div", "adv-choice-window", "adventure-choice-window");
@@ -72,6 +79,7 @@ export class DialogueBox {
       const next = this.button("▶", () => resolve());
       next.classList.add("adv-dialogue-next");
       next.focus();
+      this.next = next;
     });
   }
 
@@ -147,8 +155,17 @@ export class DialogueBox {
     });
   }
 
+  /** Vrai juste après la fermeture : un appui martelé sur la boîte tomberait sinon sur la carte. */
+  get justClosed(): boolean {
+    return performance.now() - this.closedAt < ARMING_DELAY_MS;
+  }
+
   close(): void {
     this.stopTyping();
+    this.next = null;
+    if (!this.element.hidden) {
+      this.closedAt = performance.now();
+    }
     this.element.hidden = true;
     this.actions.replaceChildren();
     this.choiceWindow.replaceChildren();
@@ -245,6 +262,7 @@ export class DialogueBox {
     this.stopTyping();
     this.element.hidden = false;
     this.holdInput();
+    this.next = null;
     this.actions.replaceChildren();
     const portraitUrl = line.portrait === undefined ? null : trainerPortraits.url(line.portrait);
     this.portrait.hidden = portraitUrl === null;

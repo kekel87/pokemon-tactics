@@ -43,6 +43,11 @@ ne quittent rien au milieu d'une phrase.
 10. « Continuer » est sourd 250 ms après l'ouverture du panneau, et ne répond jamais à une touche tenue ; les boutons
     des dialogues non plus. Le mode Combat ne change pas.
 11. Un abandon contre un dresseur baisse la musique comme une défaite.
+12. Toucher ou cliquer n'importe où dans la boîte de dialogue vaut « ▶ ». Pendant un choix, il faut toucher un bouton.
+    La carte ignore les appuis pendant 250 ms après la fermeture de la boîte.
+13. La boîte a la même taille de texte et de boutons sur le combat que sur la carte.
+14. Le panneau de fin s'ouvre sur son titre, « Continuer » restant visible en bas. En 568 × 320, trois Pokémon
+    tiennent sans défiler ; au-delà, la liste ne défile qu'au doigt ou à la molette.
 
 ## Comment c'est fait
 

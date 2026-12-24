@@ -181,7 +181,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           exportSave: () => exportAdventureSave(requireAdventure()),
           evolve: (uid, itemId) => director.useEvolutionItem(uid, itemId),
         });
-      hud.append(hudButton(story("menu.main"), openMainMenu));
+      hud.append(hudButton(story("menu.main"), openMainMenu), zoomBadge);
       if (params !== undefined) {
         director.playReturn(params);
       }
@@ -286,7 +286,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }
         return false;
       };
-      ui.append(place, zoomBadge, legend, hud, menu.element, panels.element, dialogue.element);
+      ui.append(place, legend, hud, menu.element, panels.element, dialogue.element);
       stage.append(ui);
 
       const actionsFor = (node: WorldMapNode): WorldMapActionItem[] => {
@@ -368,7 +368,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             current.hovered = null;
           },
           tap: (x, y) => {
-            if (overlayOpen()) {
+            if (overlayOpen() || dialogue.justClosed) {
               return;
             }
             const id = current.nodeAt(x, y);
