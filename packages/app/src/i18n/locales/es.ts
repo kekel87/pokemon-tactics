@@ -438,6 +438,7 @@ const es: Translations = {
   "worldMap.explore.tower": "Subir a la torre",
   "worldMap.explore.plant": "Explorar la central",
   "worldMap.explore.ruins": "Registrar la mansión",
+  "worldMap.explore.lake": "Explorar la orilla",
   "worldMap.legend.click": "Clic: ir allí",
   "worldMap.legend.rightClick": "Clic derecho: acciones",
   "worldMap.legend.wheel": "Rueda: zoom · arrastrar: mapa",
