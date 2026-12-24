@@ -5,7 +5,7 @@ import {
   legendAt,
   lockBetween,
   lockedNodes,
-  nextGymOpponent,
+  nextGymOpponents,
   nextQuestNode,
   questAt,
   rivalAt,
@@ -34,7 +34,7 @@ describe("test saves", () => {
 
   it("Pewter: the gym is untouched, route 3 still needs the badge", () => {
     const save = buildTestSave("argenta");
-    expect(nextGymOpponent(save, "pewter-city")?.kind).toBe("route");
+    expect(nextGymOpponents(save, "pewter-city")[0]?.kind).toBe("route");
     expect(lockBetween(save, "pewter-city", "route-3-1")).toBe("lock.badge");
   });
 

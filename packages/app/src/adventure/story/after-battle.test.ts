@@ -30,7 +30,7 @@ const wild: AdventureEncounter = {
 const trainer = (trainerId: string, nodeId: string): AdventureEncounter => ({
   kind: "trainer",
   nodeId,
-  trainerId,
+  trainerIds: [trainerId],
 });
 
 function harness(

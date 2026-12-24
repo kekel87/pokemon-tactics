@@ -10,7 +10,11 @@
  * engine-agnostic.
  */
 
-import { TRAINER_CHARACTERS, TRAINER_DEFINITION_PREFIX } from "@pokemon-tactic/data";
+import {
+  TRAINER_CHARACTERS,
+  TRAINER_DEFINITION_PREFIX,
+  TRAINER_PORTRAIT_PREFIX,
+} from "@pokemon-tactic/data";
 import { getPortraitCell, getPortraitSheetUrl } from "@pokemon-tactic/view-core";
 import { trainerBattlePortraitUrl } from "../adventure/dialogue/sprite-sheet";
 
@@ -40,8 +44,8 @@ export function getPortraitUrl(pokemonId: string): string {
   if (cached) {
     return cached;
   }
-  const portrait = trainerPortraitOverrides[pokemonId];
-  if (portrait !== undefined) {
+  if (pokemonId.startsWith(TRAINER_PORTRAIT_PREFIX)) {
+    const portrait = pokemonId.slice(TRAINER_PORTRAIT_PREFIX.length);
     return trainerBattlePortraitUrl(portrait) ?? TRANSPARENT_PIXEL;
   }
   if (pokemonId.startsWith(TRAINER_DEFINITION_PREFIX)) {
@@ -72,16 +76,6 @@ export function getPortraitUrl(pokemonId: string): string {
   const url = canvas.toDataURL("image/png");
   portraitUrlCache.set(pokemonId, url);
   return url;
-}
-
-let trainerPortraitOverrides: Readonly<Record<string, string>> = {};
-
-/**
- * Les portraits des dresseurs du combat qui commence (définition → portrait), posés par l'écran de
- * combat ; vides hors de l'Aventure, où le sprite désigne son personnage.
- */
-export function setTrainerPortraits(portraits: Readonly<Record<string, string>>): void {
-  trainerPortraitOverrides = portraits;
 }
 
 /**

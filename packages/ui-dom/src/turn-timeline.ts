@@ -89,7 +89,7 @@ function entryElement(
   // bundle sheet (plan 135), so the src no longer carries the id. Tests + any consumer that
   // needs to identify a timeline slot key off this, not the URL.
   portrait.dataset.pokemonId = entry.definitionId;
-  portrait.src = config.getPortraitUrl(entry.definitionId);
+  portrait.src = config.getPortraitUrl(entry.portraitId ?? entry.definitionId);
   node.append(portrait);
   if (entry.isMega) {
     node.append(createMegaSign("timeline-mega"));

@@ -68,7 +68,7 @@ import {
   victoryMusicOf,
 } from "../adventure/campaign/adventure-combat";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
-import { closeSpawnZones } from "../adventure/campaign/close-spawn-zones";
+import { adventureFormat } from "../adventure/campaign/close-spawn-zones";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
@@ -141,7 +141,6 @@ import {
   getTypeIconUrl,
   getWeatherIconUrl,
 } from "../team/asset-paths.js";
-import { setTrainerPortraits } from "../team/portrait-sheet.js";
 import { getItemIconUrl, getPortraitUrl } from "../team/team-builder-data.js";
 import { CombatMenuVariant, createCombatMenu } from "../ui/dom/combat-menu.js";
 import { mountReplayBar, type ReplayBar } from "../ui/dom/replay-bar.js";
@@ -465,8 +464,8 @@ async function mountPlacement(
     throw new Error(`Map "${mapUrl}" has no formats`);
   }
   const adventure = setup.adventure;
-  setTrainerPortraits(adventure?.trainerPortraits ?? {});
-  const format = adventure === undefined ? mapFormat : closeSpawnZones(mapFormat, loaded.map);
+  const format =
+    adventure === undefined ? mapFormat : adventureFormat(mapFormat, loaded.map, setup.teams);
   /*
    * `battle_started` part ICI, au même endroit que le seed (plan 196, décision #857).
    *
