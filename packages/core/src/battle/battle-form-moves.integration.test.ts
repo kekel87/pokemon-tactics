@@ -9,6 +9,7 @@ import { StatName } from "../enums/stat-name";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
 import {
+  ALLY_TILE,
   battleFormTraits,
   endTurnsUntil,
   FOE_TILE,
@@ -19,8 +20,10 @@ import {
   setupMove,
 } from "../testing";
 import type { BattleEvent } from "../types/battle-event";
+import type { PokemonInstance } from "../types/pokemon-instance";
 import { SemiInvulnerableState } from "../types/semi-invulnerable-state";
 import { disposableCopy } from "./disposable-copy";
+import { effectiveAbilityId } from "./effective-ability";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -154,6 +157,24 @@ describe("Tête de Gel (ice-face)", () => {
     expect(foreseenDamage(playMove("tackle", { foe: disposableCopy(broken.foe) }))).toBe(0);
   });
 
+  it("snow that Ciel Gris hid as it started does nothing once it shows", () => {
+    const { engine, state } = setupMove("snowscape", {
+      caster: eiscue({ form: "eiscue-noice", iceFaceBroken: true, awaitsSnow: true }),
+      foe: { abilityId: "cloud-nine", currentHp: 1 },
+      ally: {},
+    });
+    useMove({ engine }, "snowscape", { x: 2, y: 2 });
+    const caster = state.pokemon.get("caster");
+    const foe = state.pokemon.get("foe");
+    expect(caster?.definitionId).toBe("eiscue-noice");
+    if (foe) {
+      foe.abilitySuppressed = true;
+    }
+    endTurnsUntil({ engine, state }, "ally");
+    expect(engine.getEffectiveWeather()).toBe(Weather.Snow);
+    expect(caster?.definitionId).toBe("eiscue-noice");
+  });
+
   it("Chute de Neige makes it whole as it is played", () => {
     const { caster, events } = playMove("snowscape", {
       caster: eiscue({ form: "eiscue-noice", iceFaceBroken: true, awaitsSnow: true }),
@@ -230,6 +251,68 @@ describe("Déclic Fringale (hunger-switch)", () => {
   });
 });
 
+/** `mon`, one HP left, felled by its own side then raised by Second Souffle. */
+function felledThenRaised(mon: Partial<PokemonInstance>) {
+  const battle = setupMove("tackle", {
+    caster: { moveIds: ["tackle", "revival-blessing"] },
+    ally: { ...mon, currentHp: 1 },
+  });
+  useMove(battle, "tackle", ALLY_TILE);
+  const raised = battle.state.pokemon.get("ally");
+  if (raised === undefined) {
+    throw new Error("no ally");
+  }
+  expect(raised.currentHp).toBe(0);
+  endTurnsUntil(battle, "caster");
+  const events = useMove(battle, "revival-blessing", ALLY_TILE);
+  return { battle, raised, events };
+}
+
+describe("a mon raised from a K.O.", () => {
+  it("joins the battle again in its entry form", () => {
+    const { raised, events } = felledThenRaised(
+      battleFormTraits("wishiwashi", { form: "wishiwashi-school" }),
+    );
+    expect(raised.definitionId).toBe("wishiwashi-school");
+    expect(formsShown(events)).toEqual(["wishiwashi-school"]);
+  });
+
+  it("Météno at half its HP is a Core", () => {
+    expect(felledThenRaised(battleFormTraits("minior")).raised.definitionId).toBe("minior");
+  });
+});
+
+describe("Chant Antique (relic-song)", () => {
+  it("tears no disguise off a Mimiqui that calls it", () => {
+    const { caster } = playMove("relic-song", { caster: battleFormTraits("mimikyu") });
+    expect(caster.definitionId).toBe("mimikyu");
+  });
+});
+
+describe("a talent that does not work on a copy", () => {
+  it.each([
+    "disguise",
+    "ice-face",
+    "gulp-missile",
+    "hunger-switch",
+    "zero-to-hero",
+    "neutralizing-gas",
+  ])("Morphing takes no %s", (abilityId) => {
+    const { caster } = playMove("transform", { foe: { abilityId } });
+    expect(caster.transformState).toBeDefined();
+    expect(effectiveAbilityId(caster)).toBeUndefined();
+  });
+
+  it("Imposteur has no disguise to break", () => {
+    const { foe, events } = playMove("tackle", {
+      caster: battleFormTraits("mimikyu"),
+      foe: { abilityId: "imposter" },
+    });
+    expect(foe.transformState?.definitionId).toBe("mimikyu");
+    expect(events.map(({ type }) => type)).not.toContain(BattleEventType.AbilityActivated);
+  });
+});
+
 describe("Supermutation (zero-to-hero)", () => {
   const palafin = (overrides: Parameters<typeof battleFormTraits>[1] = {}) =>
     battleFormTraits("palafin", overrides);
@@ -274,12 +357,68 @@ describe("Supermutation (zero-to-hero)", () => {
   });
 
   it("a K.O. takes the hero away, and being raised does not bring it back", () => {
-    const { ally } = playMove("revival-blessing", {
-      ally: palafin({ currentHp: 0 }),
-      at: { x: 2, y: 3 },
+    const battle = felledThenRaised(palafin({ form: "palafin-hero" }));
+    expect(battle.raised).toMatchObject({ definitionId: "palafin" });
+    expect(battle.raised.currentHp).toBeGreaterThan(0);
+  });
+
+  const retreat = (
+    moveId: string,
+    options: Parameters<typeof setupMove>[1],
+    targetPosition = FOE_TILE,
+  ) => {
+    const { engine, state } = setupMove(moveId, options);
+    const { events } = engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.UseMove,
+      pokemonId: "caster",
+      moveId,
+      targetPosition,
+      retreatPosition: { x: 0, y: 2 },
     });
-    expect(ally()).toMatchObject({ definitionId: "palafin" });
-    expect(ally().currentHp).toBeGreaterThan(0);
+    const caster = state.pokemon.get("caster");
+    return { caster, events, hasLeft: caster?.position.x === 0 };
+  };
+
+  it.each([
+    ["an Absorbe-Eau", "flip-turn", { abilityId: "water-absorb" }],
+    [
+      "an Abri",
+      "flip-turn",
+      { activeDefense: { kind: DefensiveKind.Protect, appliedAtAction: 0 } },
+    ],
+    ["an Absorbe-Volt", "volt-switch", { abilityId: "volt-absorb" }],
+    ["a Garde Mystik", "u-turn", { abilityId: "wonder-guard" }],
+  ] as [string, string, Partial<PokemonInstance>][])(
+    "%s keeps the user of %s in place",
+    (_, moveId, foe) => {
+      const { caster, hasLeft, events } = retreat(moveId, {
+        caster: palafin(),
+        foe,
+      });
+      expect(hasLeft).toBe(false);
+      expect(caster?.definitionId).toBe("palafin");
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          type: BattleEventType.HitAndRunRetreatFallback,
+          reason: "no-effect",
+        }),
+      );
+    },
+  );
+
+  it.each([
+    ["a Clone", { substituteHp: 50 }],
+    ["an intact disguise", battleFormTraits("mimikyu")],
+  ])("%s lets it go, and makes a hero", (_, foe) => {
+    const { caster, hasLeft } = retreat("flip-turn", { caster: palafin(), foe });
+    expect(hasLeft).toBe(true);
+    expect(caster?.definitionId).toBe("palafin-hero");
+  });
+
+  it("hitting a teammate makes no hero", () => {
+    const { caster, hasLeft } = retreat("flip-turn", { caster: palafin(), ally: {} }, ALLY_TILE);
+    expect(hasLeft).toBe(true);
+    expect(caster?.definitionId).toBe("palafin");
   });
 });
 
@@ -384,6 +523,11 @@ describe("Synergie (battle-bond)", () => {
       ally: { playerId: PlayerId.Player2 },
     });
     expect(again.caster.statStages).toMatchObject({ attack: 0, spAttack: 0, speed: 0 });
+  });
+
+  it("a K.O. does not give it a second time", () => {
+    const { raised } = felledThenRaised({ abilityId: "battle-bond", abilityFirstTriggered: true });
+    expect(raised.abilityFirstTriggered).toBe(true);
   });
 });
 

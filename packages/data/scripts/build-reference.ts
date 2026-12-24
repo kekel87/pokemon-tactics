@@ -18,6 +18,7 @@ import {
   ABILITY_DESCRIPTION_OVERRIDES,
   type DescriptionOverride,
   ITEM_DESCRIPTION_OVERRIDES,
+  MOVE_DESCRIPTION_OVERRIDES,
 } from "./description-overrides";
 import { fetchChampionsData } from "./fetch-champions";
 import { CACHE_DIR, cachedFetch, cachedFetchText, ensureDir } from "./fetch-utils";
@@ -1161,7 +1162,13 @@ export interface AbilityEntry {
   names: { en: string; fr: string; es: string };
   shortDescription: { en: string | null; fr: string | null; es: string | null };
   longDescription: { en: string | null; fr: string | null; es: string | null };
-  flags: { breakable: boolean; ignorable: boolean; unsuppressable: boolean; uncopyable: boolean };
+  flags: {
+    breakable: boolean;
+    ignorable: boolean;
+    unsuppressable: boolean;
+    uncopyable: boolean;
+    inertOnCopy: boolean;
+  };
 }
 
 function transformAbilities(
@@ -1235,6 +1242,7 @@ function transformAbilities(
           ignorable: sdFlags?.breakable ?? false, // "breakable" = ignorable by Mold Breaker
           unsuppressable: sdFlags?.cantsuppress ?? false,
           uncopyable: sdFlags?.failroleplay ?? false,
+          inertOnCopy: sdFlags?.notransform ?? false,
         };
       })(),
     });
@@ -1285,6 +1293,13 @@ const EXCLUDED_ITEM_PATTERNS = [
   /tera-shard/i,
   /dynamax/i,
 ];
+
+/** Dégommage: powers PokeAPI lacks, from Showdown's items. */
+const FLING_POWER_OVERRIDES: Readonly<Record<string, number>> = {
+  "cornerstone-mask": 60,
+  "hearthflame-mask": 60,
+  "wellspring-mask": 60,
+};
 
 function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): ItemEntry[] {
   console.log("Transforming items data...");
@@ -1413,7 +1428,7 @@ function transformItems(pokeapiItems: Map<number, Record<string, unknown>>): Ite
       category: ourCategory,
       shortDescription: { en: enEffect?.short_effect ?? null, fr: frFlavor, es: esFlavor },
       longDescription: { en: enEffect?.effect ?? null, fr: frFlavor, es: esFlavor },
-      flingPower: flingPower ?? null,
+      flingPower: flingPower ?? FLING_POWER_OVERRIDES[id] ?? null,
       flingEffect: flingEffect?.name ?? null,
       naturalGift: null, // PokeAPI doesn't expose natural gift data structured easily
       consumable,
@@ -1742,6 +1757,9 @@ function generateAbilityIndexes(abilities: AbilityEntry[]): Record<string, Index
     }
     if (ability.flags.uncopyable) {
       addToIndex(byFlag, "uncopyable", ability.id);
+    }
+    if (ability.flags.inertOnCopy) {
+      addToIndex(byFlag, "inertOnCopy", ability.id);
     }
   }
   return { "abilities-by-flag": byFlag };
@@ -2148,6 +2166,7 @@ async function main(): Promise<void> {
     championsOverride,
     rawMoveIdToKebab,
   );
+  applyDescriptionOverrides(moveEntries, MOVE_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(abilityEntries, ABILITY_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(itemEntries, ITEM_DESCRIPTION_OVERRIDES);
   console.log(

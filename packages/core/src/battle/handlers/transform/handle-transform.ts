@@ -3,7 +3,7 @@ import type { BattleEvent } from "../../../types/battle-event";
 import type { EffectContext } from "../../effect-handler-registry";
 import { effectiveAbilityId } from "../../effective-ability";
 import { shouldSubstituteBlock } from "../../substitute-system";
-import { applyTransform } from "./apply-transform";
+import { abilityLeftByCopy, applyTransform } from "./apply-transform";
 
 /**
  * Morphing (transform, plan 157): the caster becomes a copy of its target. Fails (MoveFailed, no
@@ -41,5 +41,10 @@ export function handleTransform(context: EffectContext): BattleEvent[] {
   // `targetTypesMap` is keyed by instance id (not definitionId) and already holds each target's
   // EFFECTIVE types (`effectiveTypesOf`) — so read it directly rather than via `resolveBaseTypes`.
   const targetTypes = context.targetTypesMap.get(target.id) ?? [];
-  return applyTransform(caster, target, targetTypes, targetAbilityId);
+  return applyTransform(
+    caster,
+    target,
+    targetTypes,
+    abilityLeftByCopy(context.abilityRegistry, targetAbilityId),
+  );
 }

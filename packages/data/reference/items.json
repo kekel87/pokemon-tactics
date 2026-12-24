@@ -3493,7 +3493,7 @@
       "fr": "Ogerpon qui le porte gagne le type Roche et le talent Fermeté. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
       "es": "Si Ogerpon la lleva, gana el tipo Roca y la habilidad Robustez. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
-    "flingPower": null,
+    "flingPower": 60,
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
@@ -9268,7 +9268,7 @@
       "fr": "Ogerpon qui le porte gagne le type Feu et le talent Brise Moule. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
       "es": "Si Ogerpon la lleva, gana el tipo Fuego y la habilidad Rompemoldes. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
-    "flingPower": null,
+    "flingPower": 60,
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,
@@ -22443,7 +22443,7 @@
       "fr": "Ogerpon qui le porte gagne le type Eau et le talent Absorbe-Eau. Ses capacités infligent 20 % de dégâts en plus et sa Massue Liane prend ce type.",
       "es": "Si Ogerpon la lleva, gana el tipo Agua y la habilidad Absorbe Agua. Sus movimientos causan un 20 % más de daño y su Garrote Liana adopta ese tipo."
     },
-    "flingPower": null,
+    "flingPower": 60,
     "flingEffect": null,
     "naturalGift": null,
     "consumable": false,

@@ -5,7 +5,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
-import { changeBattleForm } from "./battle-form";
+import { changeBattleForm, formsTurnedBy } from "./battle-form";
 
 /** Fantômasque: what the broken disguise costs its holder. */
 const DISGUISE_LOSS_FRACTION = 1 / 8;
@@ -65,7 +65,7 @@ export function breakShell(target: PokemonInstance, shell: FirstHitShell): Battl
       abilityId: shell.abilityId,
       targetIds: [target.id],
     },
-    ...changeBattleForm(target, target.battleForms?.[1]?.definitionId),
+    ...changeBattleForm(target, formsTurnedBy(shell.abilityId, target)[1]?.definitionId),
   ];
 }
 

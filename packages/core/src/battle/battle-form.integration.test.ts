@@ -10,6 +10,7 @@ import {
   battleFormMon,
   battleFormTraits,
   buildItemTestEngine,
+  FOE_TILE,
   MockPokemon,
   playMove,
   setupMove,
@@ -237,21 +238,74 @@ describe("Rassemblement (power-construct)", () => {
   });
 });
 
-describe("the talents of a form can't be taken away", () => {
-  const fish = battleFormTraits("wishiwashi");
+describe("a talent that changes form", () => {
+  const species = [
+    ["zen-mode", "darmanitan"],
+    ["power-construct", "zygarde"],
+    ["schooling", "wishiwashi"],
+    ["shields-down", "minior"],
+    ["stance-change", "aegislash"],
+    ["disguise", "mimikyu"],
+    ["gulp-missile", "cramorant"],
+    ["ice-face", "eiscue"],
+    ["hunger-switch", "morpeko"],
+    ["zero-to-hero", "palafin"],
+  ] as const;
 
-  it.each(["gastro-acid", "worry-seed", "simple-beam", "skill-swap", "role-play", "entrainment"])(
-    "%s has no hold on Banc",
-    (moveId) => {
-      const { foe, caster } = playMove(moveId, {
-        caster: { abilityId: "overgrow" },
-        foe: fish,
+  it.each(
+    species.flatMap(([abilityId, startId]) =>
+      species.flatMap(([, wrongId]) =>
+        wrongId === startId ? [] : [[abilityId, wrongId] as const],
+      ),
+    ),
+  )("%s does nothing to the form of %s", (abilityId, wrongId) => {
+    const mon = battleFormMon(wrongId, { abilityId });
+    expect(endTurnAt(mon, 1).held.definitionId).toBe(wrongId);
+    expect(endTurnAt(mon, mon.maxHp).held.definitionId).toBe(wrongId);
+    for (const moveId of ["surf", "dive", "swift"]) {
+      const { caster } = playMove(moveId, {
+        caster: battleFormTraits(wrongId, { abilityId }),
+        at: moveId === "swift" ? FOE_TILE : { x: 2, y: 2 },
       });
-      expect(foe.abilitySuppressed).not.toBe(true);
-      expect(foe.abilityIdOverride).toBeUndefined();
-      expect(caster.abilityIdOverride).toBeUndefined();
-    },
-  );
+      expect(caster.definitionId).toBe(wrongId);
+    }
+    const { foe } = playMove("tackle", { foe: battleFormTraits(wrongId, { abilityId }) });
+    expect(foe.definitionId).toBe(wrongId);
+  });
+
+  it.each([
+    ["zygarde", "aura-break"],
+    ["meloetta", "serene-grace"],
+    ["darmanitan", "sheer-force"],
+  ])("Déclic Fringale never turns %s", (startId, abilityId) => {
+    const mon = battleFormMon(startId, { abilityId, abilityIdOverride: "hunger-switch" });
+    expect(endTurnAt(mon, mon.maxHp).held.definitionId).toBe(startId);
+  });
+
+  // In the games, Déclic Fringale can be taken away, and Dégobage copied by Imitation.
+  it.each(
+    species
+      .flatMap(([abilityId, startId]) =>
+        ["gastro-acid", "worry-seed", "simple-beam", "skill-swap", "role-play", "entrainment"].map(
+          (moveId) => [moveId, abilityId, startId] as const,
+        ),
+      )
+      .filter(
+        ([moveId, abilityId]) =>
+          abilityId !== "hunger-switch" &&
+          !(abilityId === "gulp-missile" && moveId === "role-play"),
+      ),
+  )("%s has no hold on %s", (moveId, abilityId, startId) => {
+    const { foe, caster } = playMove(moveId, {
+      caster: { abilityId: "overgrow" },
+      foe: battleFormTraits(startId, { abilityId }),
+    });
+    expect(foe.abilitySuppressed).not.toBe(true);
+    expect(foe.abilityIdOverride).toBeUndefined();
+    expect(caster.abilityIdOverride).toBeUndefined();
+  });
+
+  const fish = battleFormTraits("wishiwashi");
 
   it("works on in Gaz Inhibiteur", () => {
     const { state } = setupMove("splash", {

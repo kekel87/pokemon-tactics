@@ -88,5 +88,6 @@ export interface ReferenceAbility {
     ignorable: boolean;
     unsuppressable: boolean;
     uncopyable: boolean;
+    inertOnCopy: boolean;
   };
 }
