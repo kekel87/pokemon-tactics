@@ -959,7 +959,7 @@ const fr: Translations = {
   "moveTooltip.tag.crushesMinimized": "🥾 Ne rate jamais et double sur qui a utilisé Lilliput",
   "moveTooltip.tag.exposesUser":
     "⚠️ Jusqu'à son prochain tour, tout touche le lanceur, dégâts doublés",
-  "moveTooltip.tag.salt": "🧂 Perd 1/16 de ses PV à chaque tour (Eau, Acier : 1/8)",
+  "moveTooltip.tag.salt": "🧂 Perd 1/16 de ses PV max à chaque tour (Eau, Acier : 1/8)",
   "moveTooltip.tag.syrup": "🍯 Vitesse -1 à la fin de ses 3 prochains tours",
   "moveTooltip.tag.revivesAlly":
     "✨ Ranime un allié K.O. à la moitié de ses PV, une fois par combat",
@@ -1143,7 +1143,7 @@ const fr: Translations = {
   "battleLog.battleEnded.draw": "Double K.O. — match nul !",
   "battleLog.battleEnded.winner": "{winnerId} remporte le combat !",
   "battleLog.beakBlastBurn": "{targetName} se brûle sur le bec brûlant !",
-  "battleLog.bellyDrumUsed": "{name} se tape le bidon et maximise son Attaque ! (-{hpLost} PV)",
+  "battleLog.bellyDrumUsed": "{name} se tape le bidon ! (-{hpLost} PV)",
   "battleLog.berryEaten": "{eaterName} dévore la {itemName} !",
   "battleLog.confusionTriggered": "{name} est confus...",
   "battleLog.critStageRaised": "{name} est plus enclin aux coups critiques !",
@@ -1188,8 +1188,7 @@ const fr: Translations = {
   "battleLog.endeavorApplied": "{target} voit ses PV ramenés au niveau de l'attaquant (-{damage}).",
   "battleLog.endeavorFailed": "Mais cela échoue ({name}) !",
   "battleLog.entryHazard.spikes": "Picots",
-  "battleLog.paidForStats":
-    "{name} sacrifie des PV pour augmenter ses statistiques ! (-{hpLost} PV)",
+  "battleLog.paidForStats": "{name} sacrifie une partie de ses PV ! (-{hpLost} PV)",
   "battleLog.entryHazard.stealth-rock": "Pièges de Roc",
   "battleLog.entryHazard.sticky-web": "Toile Gluante",
   "battleLog.entryHazard.toxic-spikes": "Pics Toxik",

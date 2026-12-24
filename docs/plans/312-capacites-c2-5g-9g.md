@@ -444,7 +444,7 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 | 22. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
 | 23. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
 | 24. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
-| 25. Ultime Bastion avec un objet Choix | Le porteur reste verrouillé dessus et ne peut plus rien jouer d'autre | Règle des jeux ; il lui reste Lutte ou passer son tour |
+| 25. Ultime Bastion ou Second Souffle avec un objet Choix | Une fois la capacité épuisée, le verrou tombe : le porteur rejoue ses autres capacités | Dans les jeux il lui resterait Lutte, qui n'existe pas ici : il serait bloqué pour toujours |
 | 26. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
 | 27. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
 
@@ -497,6 +497,11 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 - **9f, IA de Charge Glaive.** Elle retire à la note le surplus que l'ennemi le plus dangereux encore debout infligera, pas le double entier : il aurait frappé de toute façon. Si ce doublement la met K.O., elle compte la perte d'un Pokémon.
 - **9f, à la réunion.** `handleStatus` ne laisse rien au lanceur d'une attaque qui ne touche personne. `c2-suite` pose la règle générale dans `processEffects` (ad4ed41a) : ce garde devient inutile, à retirer.
 - **Réunion, Toupie Éclat et Tour Rapide.** La règle de `c2-suite` (une attaque qui ne touche personne ne change rien chez son lanceur) contredit le choix 23 : sans ennemi à côté, elles ne nettoieraient plus. À trancher à la réunion : garder le choix 23 demande une exception, comme pour l'objet de Dégommage.
+- **9g, réanimation.** Le ranimé repart comme neuf, avec Vœu Soin aussi : `clearVolatileState` sert au K.O. et à la réanimation, et tout nouveau champ de `PokemonInstance` doit y choisir son camp. Restent : objets, déguisement et Tête de Gel brisés, Nectar Mielleux déjà servi, coups reçus pour Poing de Colère (Showdown).
+- **9g, talents d'arrivée d'un ranimé.** Même règle qu'un retour sur la grille : Intimidation et les autres se déclenchent. Non codé ici : à brancher sur `onArrival` à la réunion.
+- **9f, Charge Glaive.** Prescience double aussi sur une cible exposée (Showdown). Chaque coup de Prolifération, Triple Axel et Triple Pied touche à coup sûr une cible exposée ou sous Lévikinésie, de même avec Annule Garde ou Verrouillage ; la prévision le compte.
+- **9f, fin de tour.** Les K.O. des statuts sont réglés avant Prescience, l'objet et le talent, comme pour un tour perdu. Si le premier met fin au combat, Prescience ne frappe plus.
+- **Journal de Décharnement et Cognobidon.** La ligne ne dit plus que les PV payés ; les crans sont annoncés juste après, à la baisse avec Contestation.
 
 ## Recette
 
