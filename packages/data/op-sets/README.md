@@ -1,9 +1,9 @@
 # OP Sets — curated competitive sets
 
 Les sets que le bouton « Aléatoire » donne aux Pokémon, et que l'éditeur d'équipe propose. Le tirage ne prend
-que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les générations 1 à 6 sont couvertes
-(sauf les formes régionales de la 1re), les suivantes seulement pour quelques espèces. Une espèce sans set n'est
-pas une erreur, elle ne sort simplement pas au hasard.
+que des Pokémon au dernier stade d'évolution qui ont au moins un set ici : les générations 1 à 9 sont
+couvertes, formes régionales comprises. Une espèce sans set n'est pas une erreur, elle ne sort simplement pas au
+hasard : c'est voulu pour celles dont l'évolution existe mais n'est pas encore jouable (liste au plan 324).
 
 ## Fichier
 
@@ -57,7 +57,10 @@ Ordre : Pokémon Champions, puis Smogon de la génération la plus récente où 
 
 - **Varier les objets** : un objet ne sort qu'une fois par équipe. Une espèce dont tous les objets sont déjà pris
   est écartée, donc éviter les Restes et l'Orbe Vie quand un autre objet convient.
-- L'ordre des sets d'une espèce compte : le tirage garde le premier dont l'objet est libre.
+- L'ordre des sets d'une espèce compte : le tirage garde le premier dont l'objet est libre. Un set placé après un
+  objet que personne d'autre ne porte (masque, ROM) ne sort donc jamais au hasard, il sert à l'éditeur.
+- Un set qui pose un piège ou monte une stat garde au moins une attaque à distance ou qui fonce : l'IA répète le
+  piège et meurt sans frapper.
 - Pas de Méga-Gemme, ni de capacité que l'IA ne joue presque jamais (Carapiège, Bec-Canon).
 - `slot-state.test.ts` (`packages/app`) fige l'équipe d'une graine : la recaler à chaque agrandissement du vivier.
 - Penser grille : portée, zone, coût de tour. `notes` dit en français l'idée du set, avec les noms officiels.
