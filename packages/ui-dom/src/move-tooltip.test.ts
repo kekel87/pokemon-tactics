@@ -50,6 +50,10 @@ describe("tagLines, what binds or bends a move", () => {
     );
   });
 
+  it("leaves it to the red line once the move is blocked for it", () => {
+    expect(tagLines(move({ flags: { cantusetwice: true } }), config, "repeat")).toEqual([]);
+  });
+
   it("says a move picks its best category", () => {
     expect(tagLines(move({ picksBestCategory: true }), config)).toContain(
       "moveTooltip.tag.picksBestCategory",
