@@ -32,6 +32,7 @@ import {
   effectiveHeldItem,
   FieldTerrain,
   formsTurnedBy,
+  getFieldTerrainAt,
   hasSubstitute,
   hitsDefense,
   holdsAbilityShield,
@@ -346,7 +347,13 @@ function intimidateTarget(
   });
   if (immunity?.blocked) {
     events.push(...immunity.events);
-    return { statChangeApplied: false };
+    // Chien de Garde: its boost leaves with the aura, like Acharné's.
+    const retaliation = immunity.events.flatMap((event) =>
+      event.type === BattleEventType.StatChanged
+        ? [{ stat: event.stat, stages: event.stages }]
+        : [],
+    );
+    return { statChangeApplied: false, retaliation };
   }
 
   const {
@@ -2213,10 +2220,13 @@ const pickpocket: AbilityHandler = {
       attacker.id === self.id ||
       context.move.flags?.contact !== true ||
       context.contactNullified === true ||
-      effectiveAbilityId(attacker) === "sticky-hold" ||
       isHeldItemLocked(attacker.heldItemId, attacker, self)
     ) {
       return [];
+    }
+    if (effectiveAbilityId(attacker) === "sticky-hold") {
+      const hasTried = self.heldItemId === undefined && attacker.heldItemId !== undefined;
+      return hasTried ? [abilityEvent(attacker, "sticky-hold", [])] : [];
     }
     const itemId = stealHeldItem(self, attacker);
     if (itemId === undefined) {
@@ -3807,12 +3817,13 @@ const hadronEngine: AbilityHandler = {
   terrainAutoSetter: FieldTerrain.Electric,
 };
 
-// Semencier (seed-sower): hit by an attack, the holder posts Grassy Terrain around itself.
+// Semencier (seed-sower): hit by an attack, the holder posts Grassy Terrain around itself, unless it
+// already stands in one.
 const seedSower: AbilityHandler = {
   id: "seed-sower",
   onAfterDamageReceived: (context) => {
     const { self, hpLost, state } = context;
-    if (hpLost <= 0) {
+    if (hpLost <= 0 || getFieldTerrainAt(state, self.position) === FieldTerrain.Grassy) {
       return [];
     }
     const zone = postFieldTerrain(state, self, FieldTerrain.Grassy);
