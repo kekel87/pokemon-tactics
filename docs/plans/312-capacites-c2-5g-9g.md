@@ -3,7 +3,7 @@
 > **Statut** : in-progress
 > **Ouvert le** : 2026-12-23
 > **Bloque la release ?** non, tout reste sur la branche jusqu'à la recette
-> **Où** : carte TACHE-1, branche `c2-suite`. Suite du plan 269 (générations 2 à 4), même méthode, même banc de tests.
+> **Où** : carte TACHE-1, branche `reunion`. Suite du plan 269 (générations 2 à 4), même méthode, même banc de tests.
 > **Hors périmètre** : les formes à part (lot E), Puissance Cachée (déjà écartée, on attend Champions). Aucun sprite nouveau.
 
 ## Ce que tu verras à l'écran
@@ -26,7 +26,7 @@
 
 Total : **89 capacités**, dont **86 à coder ici** et **3 à reporter** (section « Sans porteur ou à reporter »). Chaque capacité est rangée dans la première génération où elle apparaît à l'inventaire, pas dans celle de sa création (d'où Sheauriken en 5G).
 
-Sur la branche `reunion` (24/12/2026) : lots 5a à 6f et 7b à 7e codés, soit **41 des 86** ; le lot 7a et les lots 8a à 9g, soit **45**, sont sur `c2-7g-9g`. Avec les plans 314, 316 et 317, le jeu y compte 1 075 Pokémon et formes, 722 capacités, 292 talents et 220 objets.
+Sur la branche `reunion` (24/12/2026) : **les 86 sont codées**. Avec les plans 314, 316 et 317, le jeu y compte 1 075 Pokémon et formes, 768 capacités, 292 talents et 220 objets.
 
 ## Règle de choix
 
@@ -217,7 +217,7 @@ Tout effet nouveau touche aussi `enums/effect-kind.ts`, `types/effect.ts` et `ai
 
 ## État des 86 capacités
 
-Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présentes quand `c2-7g-9g` est partie de `c2-suite`. Les deux branches restent à réunir.
+Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présentes quand `c2-7g-9g` est partie de `c2-suite`. Tout est réuni sur `reunion`.
 
 | N° | Capacité | Lot | État | Branche |
 |---|---|---|---|---|
@@ -442,6 +442,13 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 | 18. Un type Spectre échappe à Regard Noir et Barrage ? | Oui, comme à Verrou Enchanté et Myria-Vagues | Règle des jeux depuis la 6G |
 | 19. Lilliput rend vulnérable à Plaquage, Écrasement, Tacle Lourd… ? | Oui, touché à coup sûr et dégâts doublés, jusqu'au K.O. | Règle officielle ; Flying Press seul aurait été une exception |
 | 20. Électrisation : quand agit-elle ? | Jusqu'à la fin du prochain tour de la cible, même si elle vient de jouer | L'échec « a déjà joué » n'a pas de sens sans tours communs |
+| 21. Ultime Bastion : combien de fois ? | Une seule par Pokémon, jusqu'à son K.O. | Dans les jeux, il échoue tant qu'on est cloué par lui ; un Spectre, jamais cloué ici, le relancerait sans fin |
+| 22. Thérémonie : jusqu'où ? | 3 cases autour du lanceur, amis et ennemis | Tout le terrain serait illisible sur une grande carte |
+| 23. Toupie Éclat sans personne à côté | Elle nettoie et libère quand même | Même règle que Tour Rapide ici ; dans les jeux il faut toucher |
+| 24. Grand Nettoyage : les Clones alliés aussi ? | Oui, à 3 cases, celui du lanceur compris | Effet officiel |
+| 25. Ultime Bastion ou Second Souffle avec un objet Choix | Une fois la capacité épuisée, le verrou tombe : le porteur rejoue ses autres capacités | Dans les jeux il lui resterait Lutte, qui n'existe pas ici : il serait bloqué pour toujours |
+| 26. Draco-Flèches avec plusieurs voisins : lequel ? | L'ennemi collé à la cible le plus proche du lanceur, même hors de portée | Dans les jeux il n'y en a jamais qu'un |
+| 27. Salaison : comment s'en débarrasser ? | On ne peut pas, elle tient jusqu'au K.O. | Dans les jeux il suffit de changer de Pokémon, ce qui n'existe pas ici ; ni soin ni Toupie Éclat ne l'ôtent |
 
 ## Écarts
 
@@ -482,9 +489,46 @@ Au 24/12 : **86 faites**, plus 3 reportées. « Tronc commun » : déjà présen
 - **7d, Déluge Plasmique.** La zone se voit par un anneau permanent au sol, comme toutes les auras depuis le plan 182, avec une pastille 🌩️ sur la barre de vie du porteur. Ball'Météo sans météo et Jugement sans Plaque deviennent Électrik. Le statut n'est pas un effet secondaire : Sans Limite et Écran Poudre n'y changent rien.
 - **7e, Blockhaus.** Le poison passe par les barrières habituelles (type, Vaccin, Rune Protect, statut déjà présent) ; Corrosion chez le porteur empoisonne aussi l'Acier ; le Clone de l'agresseur ne le protège pas (Showdown).
 - **7e, Clepto-Mânes.** Corps Sain et Brume ne retiennent pas les crans volés ; Contestation et Simple modifient ce que le voleur gagne (Showdown). La prévision compte déjà les crans volés, défense de la cible comprise.
+- **8a, Hache de Pierre.** Le piège compte comme effet secondaire pour Sans Limite, qui l'échange contre ×1,3, mais il passe Écran Poudre et se pose aussi sous un Clone. Rien si l'attaque rate ou si le lanceur tombe (Showdown).
+- **8a, Griffes Funestes.** Tranchante dans Champions, pas dans la référence du dépôt : drapeau ajouté à la main.
+- **8b, Croque Fort.** Les deux sont tenus, ou aucun : un Spectre, un Clone, un K.O. ou une entrave déjà en place (Regard Noir, l'aura de Magnépiège comprise) libère les deux. Carapace Mue ne libère que son porteur (Showdown).
+- **8b, entraves.** Un piège qui blesse (Étreinte), l'usure d'Octoprise, un blocage bref (Verrou Enchanté) et une entrave durable se cumulent ; deux du même genre, non. « N'est plus piégé » n'est annoncé qu'au dernier parti.
+- **8b, poussée.** Une poussée libère de Regard Noir ou d'Étreinte, pas d'Ultime Bastion, qui n'a pas de geôlier.
+- **8b, déplacement par capacité.** Téléport et Demi-Tour rompent les liens de distance aussitôt, pas à l'action suivante.
+- **8b, Octoprise.** La baisse vient du lanceur, comme une attaque : Corps Sain et Brume l'arrêtent, Acharné y réagit, Herbe Blanche la rend.
+- **8d, Thérémonie.** Elle passe Abri, le Clone, Tension, Maladresse et Zone Magique, pas Corps en Or (Showdown).
+- **8d, Change-Côté.** Sans cible dans les jeux : jamais ratée, elle passe Abri, le Clone et Corps en Or. Les écrans gardent leurs tours restants. Vent Arrière étant ici un vent unique, il se retourne sans changer de durée. À trois camps, seuls le lanceur et la cible échangent.
+- **9a, Habanerage.** Un Clone arrête tout ce qui vise son porteur, hausses et baisses, même venues d'un allié (Vantardise, Flatterie, Nappage, Acupression). Coaching, Brume Capiteuse et Grondement passent, comme ce qui tombe sur tout le terrain (Showdown).
+- **9a, statut déjà présent.** Une capacité de statut seule qui n'ajoute rien annonce maintenant son échec. Un Pokémon mis K.O. par le coup ne reçoit plus de statut.
+- **9a, Ruée d'Or.** Le malus ne tombe que si l'attaque touche quelqu'un, comme Surchauffe et les autres.
+- **9e, Tour Rapide et Toupie Éclat.** Ils ôtent Vampigraine et les entraves qui blessent, pas Regard Noir ni Croque Fort (Showdown).
+- **9e, Décalquage.** Il passe Abri mais pas un Clone (Showdown), et sert encore l'allié quand le lanceur a déjà le talent. Les talents impossibles à copier viennent de la référence (`uncopyable`, drapeau `failroleplay`), pour Imitation aussi.
+- **9c, Double Décharge.** Coup de poing depuis Pokémon Champions (Poing de Fer, Gant de Boxe). Elle ne coûte pas le type si elle ne touche personne ; Flamme Ultime non plus désormais.
+- **9c, Marteau Mastoc.** Un tour sans capacité suffit à le rendre, comme Tourmente. Le drapeau officiel `cantusetwice` porte la règle, pour Lune Rouge aussi (`repeat-block.ts`).
+- **9c, Plat du Jour.** Sans Limite le renforce sans lui ôter son cran (Showdown).
+- **9g, Second Souffle.** Seule la case d'un allié K.O. libre et praticable peut être visée : tombé dans l'eau profonde ou le vide, il n'est pas ranimable. Il revient avec ses crans à zéro, comme avec Vœu Soin et Danse Lune désormais.
+- **9b, Fulgurayon.** Sans Limite le renforce sans lui ôter son cran, et un Parapluie Solide tenu par le lanceur le prive de la pluie (Showdown) ; même règle pour Lance-Soleil et le soleil. La prévision compte le cran de la charge avant même qu'elle commence, pour toutes les capacités à charge.
+- **9b, Prolifération.** Multi-Coups et Dé Pipé suppriment aussi les jets de Triple Axel et Triple Pied (Showdown). Les jets suivants utilisent la précision de la fiche, comme Triple Axel : les crans de précision et d'esquive ne jouent que sur le premier.
+- **9b, Hydrovapeur.** Un Parapluie Solide tenu par la cible n'enlève pas le bonus du soleil ; tenu par le lanceur, si (Showdown).
+- **9b, Laser Hasard.** Le tirage est fait une fois pour toute la ligne, et annoncé avant les dégâts.
+- **8c, Draco-Flèches.** Dans les jeux, une immunité, un raté ou un bouclier renvoie les deux flèches sur l'autre sans rien annoncer. Ici seul le bouclier reste muet : le raté et l'immunité s'affichent, pour que le joueur comprenne. La prévision va d'une flèche à deux quand l'autre ennemi peut esquiver.
+- **8c, Force G.** C'est la zone Gravité de la cible qui compte, pas celle du lanceur.
+- **9c, Décharnement.** Même forme que Dracacophonie (Cognobidon généralisé), avec une seule infobulle : elle prend le coût, les statistiques et les crans en paramètres.
+- **9f, effets secondaires.** L'Englué et le Salé tombent à 100 % mais comptent comme effets secondaires (Showdown) : Écran Poudre et Cape Obscure les refusent, Sans Limite les échange contre ×1,3. Les autres effets à 100 % du jeu gardent leur règle.
+- **9f, Bombe au Sirop.** L'explosion englue aussi les alliés qu'elle touche. La baisse vient du lanceur, comme une attaque : Corps Sain, Écran Fumée et Brume l'arrêtent, Acharné y réagit, Herbe Blanche la rend. Le compteur de trois tours avance même quand la baisse est arrêtée.
+- **9f, Charge Glaive.** « Tout le touche » vaut aussi pour les K.O. en un coup (Showdown). Les dégâts fixés d'avance (Croc Fatal, Patience) ne doublent pas. Les coups d'un allié doublent aussi.
+- **9f, IA de Charge Glaive.** Elle retire à la note le surplus que l'ennemi le plus dangereux encore debout infligera, pas le double entier : il aurait frappé de toute façon. Si ce doublement la met K.O., elle compte la perte d'un Pokémon.
+- **9g, réanimation.** Le ranimé repart comme neuf, avec Vœu Soin aussi : `clearVolatileState` sert au K.O. et à la réanimation, et tout nouveau champ de `PokemonInstance` doit y choisir son camp. Restent : objets, déguisement et Tête de Gel brisés, Nectar Mielleux déjà servi, coups reçus pour Poing de Colère (Showdown).
+- **9g, arrivée d'un ranimé.** Même règle qu'un repli : Brise-Barrière, Aux Petits Soins, Collab et Breuvage Suspect jouent, Intimidation et les autres auras aussi, Filature le frappe plus fort. Météo, terrain, Calque, Imposteur et Téléchargement ne rejouent pas, puisqu'un repli ne les relance pas non plus.
+- **9f, Charge Glaive.** Prescience double aussi sur une cible exposée (Showdown). Chaque coup de Prolifération, Triple Axel et Triple Pied touche à coup sûr une cible exposée ou sous Lévikinésie, de même avec Annule Garde ou Verrouillage ; la prévision le compte.
+- **9f, fin de tour.** Les K.O. des statuts sont réglés avant Prescience, l'objet et le talent, comme pour un tour perdu. Si le premier met fin au combat, Prescience ne frappe plus.
+- **Journal de Décharnement et Cognobidon.** La ligne ne dit plus que les PV payés ; les crans sont annoncés juste après, à la baisse avec Contestation.
 - **Réunion, Moiteur.** Brise Moule et les capacités qui ignorent les talents la traversent, sauf si le porteur tient un Garde-Talent (Showdown).
 - **Réunion, Prévention.** Elle arrête l'attaque entière, effets compris, quand celle-ci n'a qu'un coup ; contre plusieurs coups, elle arrête le premier et les suivants passent.
 - **Réunion, Tête de Roc.** Elle épargne le vrai recul (Herblast), pas les PV payés (Métalaser, Caboche-Kaboum).
+- **Réunion, Toupie Éclat et Tour Rapide.** Une attaque qui ne touche personne ne change rien chez son lanceur, sauf ces deux-là, qui nettoient et libèrent quand même (choix 23).
+- **Réunion, Receveur et Osmose.** Ils suivent la même liste officielle qu'Imitation et Décalquage (`uncopyable`) : Dégobage s'hérite, Fantômasque non.
+- **Réunion, Blockhaus et Rempart Brûlant.** Leur statut passe par la même règle que Statik ou Pose Spore : rien n'est annoncé quand il ne prend pas.
 
 ## Recette
 
