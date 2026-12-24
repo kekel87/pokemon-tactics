@@ -3,6 +3,7 @@ import type {
   ActionError,
   BattleEvent,
   Direction,
+  MegaBlockReason,
   MoveBlockReason,
   MoveDefinition,
   Position,
@@ -16,6 +17,7 @@ import type {
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
+  InfoPanelType,
   TailwindView,
   TileInfoChip,
   TileInfoData,
@@ -283,6 +285,8 @@ export interface BoardView {
   setSubstitute(pokemonId: string, active: boolean): void;
   /** Morphing / Imposteur (plan 157): swap a Pokémon's sprite to another species. */
   setSpecies(pokemonId: string, definitionId: string): void;
+  /** Mega Evolution: whitens the sprite, swaps it inside the light (`impact`), then lets it out. */
+  playMegaEvolution(pokemonId: string, definitionId: string): AttackPlayback;
   /** Show/hide a Pokémon's world HUD (HP bar + status), e.g. hidden during direction selection. */
   setHudVisible(pokemonId: string, visible: boolean): void;
   /** Real ms of a Pokémon's Faint animation, to pace the KO beat on its full length. */
@@ -312,10 +316,26 @@ export interface ActionMenuView {
   /** The attack list opens: a move can be used, or all are barred and the list says why. */
   canAct: boolean;
   canUndoMove: boolean;
+  /** Offered to the holder of its own Mega Stone; barred, it says why instead of opening its preview. */
+  mega: { blockedBy: MegaBlockReason | null; onSelect: () => void } | null;
   onMove: () => void;
   onAttack: () => void;
   onWait: () => void;
   onUndoMove: () => void;
+}
+
+/** What the active Pokémon turns into, shown before it is confirmed: a Mega Evolution can't be undone. */
+export interface MegaPreviewView {
+  name: string;
+  types: readonly InfoPanelType[];
+  ability: string;
+  abilityDescription?: string;
+  /** Its battle stats before and after, HP left out: a Mega keeps them. */
+  stats: readonly { label: string; before: number; after: number }[];
+  /** The Mega can't stand on the tile it is on: confirming knocks it out. */
+  isFatal: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
 /** One move row in the attack submenu (all of the actor's moves, greyed when unusable). */
@@ -463,6 +483,7 @@ export type BattleInstruction =
 /** Screen-anchored chrome port (impl: minimal DOM 4a; final panels 4b). */
 export interface BattleChrome {
   showActionMenu(view: ActionMenuView): void;
+  showMegaPreview(view: MegaPreviewView): void;
   showAttackSubmenu(view: AttackSubmenuView): void;
   showSelectedMove(move: SelectedMoveView, instruction: BattleInstruction): void;
   updateInstruction(instruction: BattleInstruction): void;

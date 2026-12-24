@@ -140,9 +140,19 @@
 
   .tt-entry {
     --tt-size: calc(36px * var(--ui-scale));
+    position: relative;
     display: flex;
     align-items: flex-end;
     gap: 2px;
+
+    /* Dans le coin du portrait : la place de la frise ne bouge pas quand un Pokemon méga-évolue. */
+    & > .mega-sign {
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-end: 2px;
+      font-size: calc(var(--tt-size) * 0.45);
+    }
+
     &[data-active="true"] {
       --tt-size: calc(48px * var(--ui-scale));
     }

@@ -11,9 +11,15 @@ export interface Translations {
   "action.undoMove": string;
   "action.attack": string;
   "action.item": string;
+  "action.megaEvolve": string;
   "action.wait": string;
   "action.status": string;
   "action.cancel": string;
+  "mega.confirm": string;
+  "mega.fatal": string;
+  "mega.blocked.teamSpent": string;
+  "mega.blocked.transformed": string;
+  "mega.blocked.tooLate": string;
   "battle.player1": string;
   "battle.player2": string;
   "battle.wins": string;
@@ -1492,6 +1498,7 @@ export interface Translations {
   "battleLog.terrainStatus.swamp": string;
   "battleLog.transformed": string;
   "battleLog.formChanged": string;
+  "battleLog.megaEvolved": string;
   /** Bandeau de tour : à qui appartient ce tour (plan 201). */
   "battle.turnOwner.you": string;
   "battle.turnOwner.player": string;

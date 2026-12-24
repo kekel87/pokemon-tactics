@@ -11,6 +11,7 @@
  * file self-assigns `@layer components`, so order is preserved without a statement here. */
 @import "./modal.css";
 @import "./type-chip.css";
+@import "./mega-sign.css";
 @import "./info-panel.css";
 @import "./tile-info-panel.css";
 @import "./placement.css";

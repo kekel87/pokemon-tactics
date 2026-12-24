@@ -121,6 +121,8 @@ export function createBattleBoardView(
       handles.get(pokemonId)?.setSemiInvulnerable(state),
     setSubstitute: (pokemonId, active) => handles.get(pokemonId)?.setSubstitute(active),
     setSpecies: (pokemonId, definitionId) => handles.get(pokemonId)?.setSpecies(definitionId),
+    playMegaEvolution: (pokemonId, definitionId) =>
+      handles.get(pokemonId)?.playMegaEvolution(definitionId) ?? SETTLED_MOVE_EFFECT,
     setHudVisible: (pokemonId, visible) => handles.get(pokemonId)?.setHudVisible(visible),
     koAnimationDurationMs: (pokemonId) => handles.get(pokemonId)?.koAnimationDurationMs() ?? 0,
     hurtAnimationDurationMs: (pokemonId) => handles.get(pokemonId)?.hurtAnimationDurationMs() ?? 0,

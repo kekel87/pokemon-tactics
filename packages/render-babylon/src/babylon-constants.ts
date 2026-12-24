@@ -261,6 +261,32 @@ export const BABYLON_ATTACK_DEPTH_BIAS = 0.012;
 /** Opacity of the team-coloured X-ray silhouette over occluding terrain (Babylon-only). */
 export const BABYLON_SILHOUETTE_ALPHA = 1;
 
+/**
+ * A Mega nobody has drawn yet is its species' sprite, this much bigger and with this glow around it:
+ * the glow says the sprite is a stand-in. The glow also shows on any Pokémon while it Mega Evolves.
+ */
+export const BABYLON_MEGA_STAND_IN_SCALE = 1.25;
+export const BABYLON_MEGA_AURA = {
+  /** How far the glow reaches past the sprite, as a share of its size. */
+  spread: 0.16,
+  minAlpha: 0.35,
+  maxAlpha: 0.75,
+  pulsePeriodMs: 1800,
+  /** Behind the sprite it surrounds, by this much window depth. */
+  depthPush: 0.0005,
+} as const;
+/** Mega Evolution, in combat time: the sprite turns to light, changes inside it, comes out of it. */
+export const BABYLON_MEGA_LIGHT_RISE_MS = 900;
+export const BABYLON_MEGA_LIGHT_FALL_MS = 700;
+/** The light gathers in this many rounds of orbs, one every this long. */
+export const BABYLON_MEGA_GATHER_ROUNDS = 3;
+export const BABYLON_MEGA_GATHER_EVERY_MS = 220;
+/** The wave: rings leaving the feet, one every this long, each this much bigger than the last. */
+export const BABYLON_MEGA_WAVE_RINGS = 3;
+export const BABYLON_MEGA_WAVE_EVERY_MS = 140;
+export const BABYLON_MEGA_WAVE_GROWTH = 0.8;
+export const BABYLON_MEGA_WAVE_SPARKLES = 8;
+
 /** Polygon depth-offset of the highlight/cursor fill quads (Three uses polygonOffsetUnits). */
 export const BABYLON_TILE_HIGHLIGHT_Z_OFFSET = -2;
 

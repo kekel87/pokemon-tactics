@@ -20,6 +20,7 @@ import {
   hasSubstitute,
   isTerrainPassable,
   isWithinAuraRadius,
+  type MegaOffer,
   maxLayersFor,
   PokemonGender,
   type PokemonInstance,
@@ -33,9 +34,11 @@ import {
 import {
   abilityHandlers,
   getBattleFormName,
+  getMegaName,
   getMoveName,
   getPokemonNameParts,
   getTypeName,
+  isMegaForm,
   strongestMoveId,
 } from "@pokemon-tactic/data";
 import type {
@@ -44,6 +47,7 @@ import type {
   InfoPanelData,
   InfoPanelStat,
   InfoPanelType,
+  MegaPreviewView,
   PresentationContext,
   TailwindView,
   TileInfoChip,
@@ -262,12 +266,48 @@ function buildTypeChips(
     pokemon.typeOverride ??
     pokemon.transformState?.types ??
     context.getPokemonTypes(pokemon.definitionId);
-  const allTypeIds = pokemon.addedType === undefined ? typeIds : [...typeIds, pokemon.addedType];
-  return allTypeIds.map((id) => ({
+  return typeChips(
+    context,
+    pokemon.addedType === undefined ? typeIds : [...typeIds, pokemon.addedType],
+    language,
+  );
+}
+
+function typeChips(
+  context: PresentationContext,
+  typeIds: readonly string[],
+  language: string,
+): InfoPanelType[] {
+  return typeIds.map((id) => ({
     id,
     label: getTypeName(id, language),
     iconUrl: context.getTypeIconUrl(id),
   }));
+}
+
+/** What `pokemon` becomes with its Mega Stone, for the player to weigh before confirming. */
+export function buildMegaPreview(
+  context: PresentationContext,
+  pokemon: PokemonInstance,
+  offer: MegaOffer,
+): Omit<MegaPreviewView, "onConfirm" | "onCancel"> | null {
+  const mega = pokemon.battleForms?.find(({ definitionId }) => definitionId === offer.definitionId);
+  if (mega?.abilityId === undefined) {
+    return null;
+  }
+  const language = context.getLanguage();
+  return {
+    name: getMegaName(offer.definitionId, language) ?? offer.definitionId,
+    types: typeChips(context, context.getPokemonTypes(offer.definitionId), language),
+    ability: context.getAbilityName(mega.abilityId) ?? mega.abilityId,
+    abilityDescription: context.getAbilityDescription(mega.abilityId),
+    stats: INFO_PANEL_STAT_ROWS.map(({ stat, key }) => ({
+      label: context.translate(key),
+      before: pokemon.combatStats[stat],
+      after: mega.combatStats[stat],
+    })),
+    isFatal: offer.isFatal,
+  };
 }
 
 /**
@@ -514,7 +554,12 @@ export function buildInfoPanelView(
   }
 
   const formName = getBattleFormName(pokemon.definitionId, language);
-  if (formName !== null && pokemon.definitionId !== startingDefinitionId(pokemon)) {
+  const megaName = getMegaName(pokemon.definitionId, language);
+  if (
+    formName !== null &&
+    megaName === null &&
+    pokemon.definitionId !== startingDefinitionId(pokemon)
+  ) {
     badges.push(
       describedBadge(context, "infoPanel.volatile.battleForm", "volatile", { form: formName }),
     );
@@ -576,8 +621,9 @@ export function buildInfoPanelView(
   const { species, form } = getPokemonNameParts(startingDefinitionId(pokemon), language);
 
   return {
-    name: species,
-    ...(form ? { form } : {}),
+    ...(megaName === null
+      ? { name: species, ...(form ? { form } : {}) }
+      : { name: megaName, megaLabel: context.translate("action.megaEvolve") }),
     level: pokemon.level,
     gender: genderOf(pokemon.gender),
     hpCurrent: pokemon.currentHp,
@@ -839,6 +885,7 @@ function timelineEntry(
     isSelf: opts.isSelf ?? false,
     ctRatio: ct === null ? null : Math.max(0, Math.min(1, ct / CT_THRESHOLD)),
     dimmed: opts.dimmed ?? false,
+    isMega: isMegaForm(pokemon.definitionId),
   };
 }
 

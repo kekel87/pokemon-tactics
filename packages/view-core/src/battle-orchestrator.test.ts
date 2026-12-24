@@ -226,6 +226,7 @@ function setup(
     getPokemonTypes: () => [],
     isAirborneIgnoringZones: () => false,
     isAirborne: () => false,
+    megaOfferOf: () => null,
     predictCtTimeline: () => [],
     previewMoveCtCost: () => ({ base: 600, pressureBonus: 0, total: 600 }),
     previewCasterMoveContext: () => null,
@@ -264,6 +265,7 @@ function setup(
     setSemiInvulnerable: () => undefined,
     setSubstitute: () => undefined,
     setSpecies: () => undefined,
+    playMegaEvolution: () => SETTLED_MOVE_EFFECT,
     setHudVisible: () => undefined,
     koAnimationDurationMs: () => 0,
     hurtAnimationDurationMs: () => 0,
@@ -286,6 +288,7 @@ function setup(
       actionMenu = view;
       actionMenuShownCount += 1;
     },
+    showMegaPreview: () => undefined,
     showAttackSubmenu: (view) => {
       submenu = view;
     },

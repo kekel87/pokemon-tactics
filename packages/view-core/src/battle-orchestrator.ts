@@ -33,6 +33,7 @@ import {
   stepInDirection,
   TargetingKind,
 } from "@pokemon-tactic/core";
+import { isMegaForm } from "@pokemon-tactic/data";
 import {
   BattleOutcomeKind,
   CombatPreviewOutcome,
@@ -49,6 +50,7 @@ import { AnimationQueue } from "./AnimationQueue.js";
 import { buildAuraRingSpecs } from "./aura-ring-view.js";
 import {
   buildInfoPanelView,
+  buildMegaPreview,
   buildTailwindView,
   buildTileInfoView,
   buildTimelineView,
@@ -147,6 +149,7 @@ export type {
   ConnectionNoticeView,
   DirectionPickerCallbacks,
   DirectionPickerHandle,
+  MegaPreviewView,
   RemoteActionEnvelope,
   RemoteActionOutcome,
   RemoteActionRejection,
@@ -216,6 +219,7 @@ type InputState =
   | { phase: "action_menu" }
   | { phase: "select_move_destination" }
   | { phase: "attack_submenu" }
+  | { phase: "confirm_mega_evolution" }
   | { phase: "select_attack_target"; moveId: string }
   | { phase: "confirm_attack"; moveId: string; action: Action }
   | { phase: "select_retreat_target"; moveId: string; action: Action; retreatTiles: Position[] }
@@ -266,6 +270,7 @@ export type InputContext = "menu" | "board" | "locked" | "watching" | "spectatin
 const INPUT_CONTEXT_BY_PHASE: Readonly<Record<InputState["phase"], InputContext>> = {
   action_menu: "menu",
   attack_submenu: "menu",
+  confirm_mega_evolution: "menu",
   select_move_destination: "board",
   select_attack_target: "board",
   confirm_attack: "board",
@@ -738,6 +743,7 @@ export class BattleOrchestrator {
     switch (phase.phase) {
       case "select_move_destination":
       case "attack_submenu":
+      case "confirm_mega_evolution":
       case "select_direction":
         this.enterActionMenu();
         return true;
@@ -1331,6 +1337,8 @@ export class BattleOrchestrator {
     }
     if (this.inputState.phase === "attack_submenu") {
       this.showAttackSubmenu();
+    } else if (this.inputState.phase === "confirm_mega_evolution") {
+      this.showMegaPreview();
     }
     this.refreshInfoPanel();
     this.refreshTileInfo();
@@ -1450,17 +1458,46 @@ export class BattleOrchestrator {
     if (active) {
       this.board.setActive(active.id);
     }
+    const megaOffer = active && this.engine.megaOfferOf(active.id);
     this.chrome.showActionMenu({
       canMove: this.legalActions.some((a) => a.kind === ActionKind.Move),
       canAct:
         this.legalActions.some((a) => a.kind === ActionKind.UseMove) ||
         (active !== null && this.isEveryMoveBlocked(active)),
       canUndoMove: this.legalActions.some((a) => a.kind === ActionKind.UndoMove),
+      mega: megaOffer && {
+        blockedBy: megaOffer.blockedBy,
+        onSelect: () => this.enterMegaPreview(),
+      },
       onMove: () => this.enterMoveDestination(),
       onAttack: () => this.enterAttackSubmenu(),
       onWait: () => this.enterDirection(),
       onUndoMove: () => this.submitUndoMove(),
     });
+  }
+
+  private enterMegaPreview(): void {
+    if (this.showMegaPreview()) {
+      this.setInputState({ phase: "confirm_mega_evolution" });
+    }
+  }
+
+  /** Split from `enterMegaPreview` so a language switch can rebuild it in place, like the attack list. */
+  private showMegaPreview(): boolean {
+    const active = this.activePokemon();
+    const offer = active && this.engine.megaOfferOf(active.id);
+    const preview = active && offer && buildMegaPreview(this.context, active, offer);
+    if (!preview) {
+      return false;
+    }
+    this.chrome.showMegaPreview({
+      ...preview,
+      onConfirm: () => {
+        this.executeAction({ kind: ActionKind.MegaEvolve, pokemonId: active.id });
+      },
+      onCancel: () => this.onEscape(),
+    });
+    return true;
   }
 
   /** Every move is barred for a reason the attack list spells out (Lune Rouge alone, last turn's move). */
@@ -2604,7 +2641,16 @@ export class BattleOrchestrator {
       } else if (event.type === BattleEventType.SubstituteBroken) {
         // Doll destroyed: reveal the real sprite again.
         this.board.setSubstitute(event.pokemonId, false);
+      } else if (event.type === BattleEventType.MegaEvolved) {
+        await this.playMegaEvolution(event.pokemonId, event.definitionId);
+        if (this.disposed) {
+          return;
+        }
       } else if (event.type === BattleEventType.FormChanged) {
+        if (isMegaForm(event.formId)) {
+          // Shown by its `MegaEvolved`, light and all.
+          continue;
+        }
         // A weather look (Ceriflor, Morphéo) or a battle form (Exagide): the sprite, then the portraits.
         this.board.setSpecies(event.pokemonId, event.formId);
         this.refreshTimeline();
@@ -2976,6 +3022,20 @@ export class BattleOrchestrator {
       effectiveness: strike.effectiveness,
     });
     this.cueEffect(MoveEffectForm.Impact, playback);
+  }
+
+  /** Light gathers, the sprite changes inside it, a wave leaves the Mega: the same for every side. */
+  private async playMegaEvolution(pokemonId: string, definitionId: string): Promise<void> {
+    this.playEffectOn(pokemonId, MoveEffectForm.MegaGather);
+    const { impact, done } = this.board.playMegaEvolution(pokemonId, definitionId);
+    await impact;
+    if (this.disposed) {
+      return;
+    }
+    this.playEffectOn(pokemonId, MoveEffectForm.MegaBurst);
+    this.refreshTimeline();
+    await done;
+    await combatBeat(BATTLE_STEP_DELAY_MS);
   }
 
   private cueEffect(form: MoveEffectForm, playback: MoveEffectPlayback, status?: StatusType): void {

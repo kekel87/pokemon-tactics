@@ -56,6 +56,8 @@ import {
   BABYLON_LIQUID_FOAM_COLOR_BY_GROUP,
   BABYLON_LIQUID_FOAM_COLOR_DEFAULT,
   BABYLON_LIQUID_SURFACE_RATIO,
+  BABYLON_MEGA_LIGHT_FALL_MS,
+  BABYLON_MEGA_LIGHT_RISE_MS,
   BABYLON_SPRITE_HEAD_LIFT_FALLBACK,
   BABYLON_SPRITE_PIXELS_PER_UNIT,
 } from "./babylon-constants.js";
@@ -1129,6 +1131,21 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       // Latest species asked for: a form whose generation is still downloading must not land
       // after a later request (plan 267).
       let speciesRequest = 0;
+      const showSpecies = (definitionId: string): Promise<void> => {
+        speciesRequest += 1;
+        const request = speciesRequest;
+        // The old sprite stays up while the form's generation downloads: never a missing sprite.
+        return loadSprites([definitionId])
+          .then(() => {
+            if (request === speciesRequest) {
+              return created.billboard.setSpecies(getResolvedAtlas(definitionId));
+            }
+          })
+          .catch((error: unknown) => {
+            // biome-ignore lint/suspicious/noConsole: a form's sprite that failed to download stays on the old one; surfaced for diagnosis
+            console.error(`[combat-scene] sprite of ${definitionId} not loaded`, error);
+          });
+      };
       const handle: CombatPokemonHandle = {
         setFacing: (direction) =>
           created.billboard.setWorldFacing(worldFacingFromDirection(direction)),
@@ -1230,19 +1247,16 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
           void created.billboard.setSubstitute(active);
         },
         setSpecies: (definitionId) => {
-          speciesRequest += 1;
-          const request = speciesRequest;
-          // The old sprite stays up while the form's generation downloads: never a missing sprite.
-          void loadSprites([definitionId])
-            .then(() => {
-              if (request === speciesRequest) {
-                return created.billboard.setSpecies(getResolvedAtlas(definitionId));
-              }
-            })
-            .catch((error: unknown) => {
-              // biome-ignore lint/suspicious/noConsole: a form's sprite that failed to download stays on the old one; surfaced for diagnosis
-              console.error(`[combat-scene] sprite of ${definitionId} not loaded`, error);
-            });
+          void showSpecies(definitionId);
+        },
+        playMegaEvolution: (definitionId) => {
+          const impact = created.billboard
+            .rampLight(1, BABYLON_MEGA_LIGHT_RISE_MS)
+            .then(() => showSpecies(definitionId));
+          return {
+            impact,
+            done: impact.then(() => created.billboard.rampLight(0, BABYLON_MEGA_LIGHT_FALL_MS)),
+          };
         },
         setHudVisible: (visible) => created.overlay.setVisible(visible),
         koAnimationDurationMs: () => created.billboard.animationDurationMs("Faint"),

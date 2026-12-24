@@ -427,6 +427,82 @@
     border-radius: var(--bc-radius-sm);
   }
 
+  .bc-menu .bc-mega-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+
+    /* Grisé mais atteignable : la raison se lit sur le bouton, donc son texte reste clair. */
+    &[aria-disabled="true"] {
+      background: var(--color-btn-disabled-bg);
+      border-color: var(--color-btn-disabled-border);
+      color: var(--color-text-muted);
+      cursor: not-allowed;
+
+      & .mega-sign { filter: grayscale(1); }
+    }
+  }
+
+  .bc-mega-label,
+  .bc-mega-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--bc-gap-xs);
+  }
+
+  .bc-mega-reason {
+    font-size: 0.7em;
+  }
+
+  /* Aperçu de la Méga, au-dessus de ses deux boutons : une largeur fixe, le texte du talent s'y plie. */
+  .bc-mega {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bc-gap-xs);
+    inline-size: calc(330px * var(--ui-scale));
+    padding: var(--bc-pad-sm);
+    font-size: 0.75em;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+  }
+
+  .bc-mega-name {
+    font-size: 1.25em;
+    font-weight: bold;
+  }
+
+  .bc-mega-types {
+    display: flex;
+    gap: var(--bc-gap-xs);
+  }
+
+  .bc-mega-ability {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bc-mega-description {
+    color: var(--color-text-secondary);
+  }
+
+  .bc-mega-stats {
+    display: grid;
+    margin: 0;
+  }
+
+  .bc-mega-stat {
+    display: flex;
+    justify-content: space-between;
+    & dd { margin: 0; }
+    &[data-change="up"] dd { color: var(--color-feedback-success-text); }
+    &[data-change="down"] dd { color: var(--color-state-danger); }
+  }
+
+  .bc-mega-fatal {
+    margin: 0;
+    color: var(--color-state-danger);
+  }
+
   .bc-move-list {
     display: flex;
     flex-direction: column;

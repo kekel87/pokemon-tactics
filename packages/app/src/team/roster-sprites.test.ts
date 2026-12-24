@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { BATTLE_FORMS, getSpeciesId } from "@pokemon-tactic/data";
+import { BATTLE_FORMS, getSpeciesId, MEGA_STONES } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import soundManifest from "../../public/assets/audio/sounds-manifest.json" with { type: "json" };
 import spriteManifest from "../../public/assets/sprites/sprites-manifest.json" with {
@@ -60,6 +60,27 @@ describe("sprites of the roster", () => {
     ["ho-oh", "cry:ho-oh"],
   ])("%s cries with %s", (id, sound) => {
     expect(cryId(id)).toBe(sound);
+  });
+
+  it("every Mega has a portrait, its own or its species', and a sprite that plays what a battle asks", () => {
+    for (const { definitionId } of MEGA_STONES.values()) {
+      const shown = [definitionId, getSpeciesId(definitionId)];
+      const drawn = shown.find((id) => Object.hasOwn(spriteManifest.atlas, id));
+      expect(shown.some((id) => Object.hasOwn(spriteManifest.portraits, id))).toBe(true);
+      const animations = Object.keys(ATLASES[drawn ?? ""]?.meta.animations ?? {});
+      expect(KEY_ANIMATIONS.filter((name) => !animations.includes(name))).toEqual([]);
+    }
+  });
+
+  it("the sounds of a Mega Evolution are in the bundle", () => {
+    const events = [
+      ...soundManifest.effects["mega-gather"],
+      ...soundManifest.effects["mega-burst"],
+    ];
+    expect(events.length).toBeGreaterThan(0);
+    for (const event of events) {
+      expect(soundManifest.sounds).toHaveProperty([String(event[1])]);
+    }
   });
 
   it("has a recorded cry for every Pokémon and form of the picker or of a battle", () => {

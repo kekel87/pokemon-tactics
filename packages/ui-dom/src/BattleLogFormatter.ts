@@ -21,7 +21,7 @@ import {
   TypeChangeReason,
   Weather,
 } from "@pokemon-tactic/core";
-import { getBattleFormName, getTypeName } from "@pokemon-tactic/data";
+import { getBattleFormName, getMegaName, getTypeName, isMegaForm } from "@pokemon-tactic/data";
 import type { I18nContext } from "@pokemon-tactic/render-ports";
 import {
   BATTLE_LOG_COLOR_ABILITY,
@@ -879,11 +879,20 @@ export function formatBattleEvent(
 
     case BattleEventType.FormChanged: {
       const form = getBattleFormName(event.formId, lang);
-      if (form === null || event.isAfterKo === true) {
+      // A Mega is announced by its own event.
+      if (form === null || event.isAfterKo === true || isMegaForm(event.formId)) {
         return null;
       }
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.formChanged", { name, form });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
+    }
+
+    case BattleEventType.MegaEvolved: {
+      const message = translate("battleLog.megaEvolved", {
+        name: context.getPokemonName(event.pokemonId),
+        mega: getMegaName(event.definitionId, lang) ?? event.definitionId,
+      });
       return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
     }
 

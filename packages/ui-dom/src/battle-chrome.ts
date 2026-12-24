@@ -1,4 +1,4 @@
-import { CT_TEMPO_MAX } from "@pokemon-tactic/core";
+import { CT_TEMPO_MAX, MegaBlockReason } from "@pokemon-tactic/core";
 import { getMoveName, getPokemonName, getTypeName } from "@pokemon-tactic/data";
 import { EliminatedChoice } from "@pokemon-tactic/render-ports";
 import type {
@@ -10,6 +10,7 @@ import type {
   BattleOutcomeSummary,
   ConnectionNoticeView,
   InfoPanelData,
+  MegaPreviewView,
   SelectedMoveView,
   TailwindView,
   TileInfoData,
@@ -27,11 +28,13 @@ import { cssUrl, el } from "./dom-helpers.js";
 import { createInfoPanel } from "./info-panel.js";
 import { createInfoTooltip, describedWithin } from "./info-tooltip.js";
 import { createInputPromptGlyph, INSTRUCTION_GLYPH } from "./input-prompt-glyph.js";
+import { createMegaSign } from "./mega-sign.js";
 import { createMoveTooltip } from "./move-tooltip.js";
 import { createTailwindHud } from "./tailwind-hud.js";
 import { createTileInfoPanel } from "./tile-info-panel.js";
 import { createTurnClockHud } from "./turn-clock-hud.js";
 import { createTurnTimeline, type TurnTimelineKeyHints } from "./turn-timeline.js";
+import { createTypeChip } from "./type-chip.js";
 import { createWeatherHud } from "./weather-hud.js";
 
 const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
@@ -43,6 +46,12 @@ const INSTRUCTION_KEY: Readonly<Record<BattleInstruction, string>> = {
   selectRetreat: "attack.selectRetreat",
   selectMoveDestination: "move.selectDestination",
   selectDirection: "move.selectDirection",
+};
+
+const MEGA_BLOCK_KEY: Readonly<Record<MegaBlockReason, string>> = {
+  [MegaBlockReason.TeamSpent]: "mega.blocked.teamSpent",
+  [MegaBlockReason.Transformed]: "mega.blocked.transformed",
+  [MegaBlockReason.TooLate]: "mega.blocked.tooLate",
 };
 
 /** "player-2" → "battle.player2" label key. */
@@ -519,6 +528,77 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     return row;
   }
 
+  /** Barred, it stays reachable and says why on the button itself: a finger has no hover to ask with. */
+  function megaButton(mega: NonNullable<ActionMenuView["mega"]>): HTMLButtonElement {
+    const { blockedBy } = mega;
+    const node = button("", () => {
+      if (blockedBy === null) {
+        mega.onSelect();
+      }
+    });
+    node.classList.add("bc-mega-btn");
+    node.dataset.testid = "action-mega";
+    const label = el("span", "bc-mega-label");
+    label.append(createMegaSign("action-mega-sign"), config.translate("action.megaEvolve"));
+    node.append(label);
+    if (blockedBy !== null) {
+      node.setAttribute("aria-disabled", "true");
+      node.dataset.blocked = blockedBy;
+      const reason = el("span", "bc-mega-reason", "action-mega-reason");
+      reason.textContent = config.translate(MEGA_BLOCK_KEY[blockedBy]);
+      node.append(reason);
+    }
+    return node;
+  }
+
+  function renderMegaPreview(view: MegaPreviewView, focusIndex = 0): void {
+    tooltip.hide();
+    instructionRow.hidden = true;
+    const card = el("div", "bc-mega", "mega-preview");
+    const heading = el("div", "bc-mega-heading");
+    const name = el("span", "bc-mega-name", "mega-preview-name");
+    name.textContent = view.name;
+    heading.append(createMegaSign("mega-preview-sign"), name);
+    const types = el("div", "bc-mega-types", "mega-preview-types");
+    types.append(
+      ...view.types.map((type) =>
+        createTypeChip(type.id, type.label, type.iconUrl ? { iconUrl: type.iconUrl } : {}),
+      ),
+    );
+    const ability = el("div", "bc-mega-ability", "mega-preview-ability");
+    const abilityName = el("strong");
+    abilityName.textContent = view.ability;
+    ability.append(abilityName);
+    if (view.abilityDescription) {
+      const description = el("span", "bc-mega-description");
+      description.textContent = view.abilityDescription;
+      ability.append(description);
+    }
+    const stats = el("dl", "bc-mega-stats", "mega-preview-stats");
+    for (const { label, before, after } of view.stats) {
+      const row = el("div", "bc-mega-stat");
+      row.dataset.change = after > before ? "up" : after < before ? "down" : "none";
+      const term = el("dt");
+      term.textContent = label;
+      const value = el("dd");
+      value.textContent = after === before ? String(after) : `${before} → ${after}`;
+      row.append(term, value);
+      stats.append(row);
+    }
+    card.append(heading, types, ability, stats);
+    if (view.isFatal) {
+      const warning = el("p", "bc-mega-fatal", "mega-preview-fatal");
+      warning.textContent = config.translate("mega.fatal");
+      card.append(warning);
+    }
+    const confirm = button(config.translate("mega.confirm"), view.onConfirm);
+    confirm.dataset.testid = "mega-confirm";
+    const cancel = cancelButton(view.onCancel);
+    cancel.dataset.testid = "mega-cancel";
+    menu.replaceChildren(card, confirm, cancel);
+    restoreMenuFocus(focusIndex);
+  }
+
   function renderActionMenu(view: ActionMenuView, focusIndex = 0): void {
     tooltip.hide();
     instructionRow.hidden = true;
@@ -530,6 +610,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     menu.replaceChildren(
       button(config.translate("action.move"), view.onMove, !view.canMove),
       button(config.translate("action.attack"), view.onAttack, !view.canAct),
+      ...(view.mega ? [megaButton(view.mega)] : []),
       button(config.translate("action.item"), () => undefined, true),
       button(config.translate("action.wait"), view.onWait),
       button(config.translate("action.status"), () => undefined, true),
@@ -607,6 +688,11 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
     showActionMenu: (view: ActionMenuView) => {
       replayMenu = (focusIndex) => renderActionMenu(view, focusIndex);
       renderActionMenu(view);
+    },
+
+    showMegaPreview: (view: MegaPreviewView) => {
+      replayMenu = (focusIndex) => renderMegaPreview(view, focusIndex);
+      renderMegaPreview(view);
     },
 
     showAttackSubmenu: (view: AttackSubmenuView) => {

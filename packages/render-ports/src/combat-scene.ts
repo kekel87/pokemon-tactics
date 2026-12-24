@@ -98,7 +98,10 @@ export interface AttackOptions {
   lunge?: boolean;
 }
 
-/** An attack animation in flight: the blow lands at `impact`, the animation ends at `done`. */
+/**
+ * An attack animation in flight: the blow lands at `impact`, the animation ends at `done`. A Mega
+ * Evolution plays the same way, its `impact` being the moment the sprite changes.
+ */
 export interface AttackPlayback {
   impact: Promise<void>;
   done: Promise<void>;
@@ -166,6 +169,8 @@ export interface CombatPokemonHandle {
   setSubstitute(active: boolean): void;
   /** Morphing / Imposteur (plan 157): swap the displayed sprite to another species. */
   setSpecies(definitionId: string): void;
+  /** Mega Evolution: whitens the sprite, swaps it inside the light (`impact`), then lets it out. */
+  playMegaEvolution(definitionId: string): AttackPlayback;
   setHudVisible(visible: boolean): void;
   koAnimationDurationMs(): number;
   /** Real ms of a Pokémon's Hurt reaction pose, to let it finish before a lethal Faint. */

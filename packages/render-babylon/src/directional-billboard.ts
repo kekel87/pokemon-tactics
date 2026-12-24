@@ -24,6 +24,7 @@ import {
   type SpriteOffsets,
   synthesizeFlyingIdle,
 } from "@pokemon-tactic/view-core";
+import { hexToColor3 } from "./babylon-color.js";
 import {
   BABYLON_AFTERIMAGE_ALPHA,
   BABYLON_AFTERIMAGE_EVERY_MS,
@@ -35,6 +36,8 @@ import {
   BABYLON_DAMAGE_FLASH_DIM_EMISSIVE,
   BABYLON_DEFAULT_FRAME_DURATION_MS,
   BABYLON_HUD_ANCHOR_MARGIN_PX,
+  BABYLON_MEGA_AURA,
+  BABYLON_MEGA_STAND_IN_SCALE,
   BABYLON_PMD_DEFAULT_FRAME_TICKS,
   BABYLON_PMD_TICK_DURATION_MS,
   BABYLON_PREVIEW_FLASH_DIM_EMISSIVE,
@@ -57,6 +60,7 @@ import {
   DAMAGE_FLASH_DURATION_MS,
   DAMAGE_FLASH_REPEAT,
   KO_TINT_COLOR,
+  MEGA_LIGHT_COLOR,
   PULSE_MAX_SCALE,
   PULSE_MIN_SCALE,
 } from "./constants.js";
@@ -86,6 +90,8 @@ interface AtlasBundle {
   headOffsetY: number;
   shadowRadius: number;
   attackHeads: SpriteOffsets["attackHeads"];
+  /** The species' sprite shown for a Mega nobody has drawn yet: bigger, with the Mega aura. */
+  isStandIn: boolean;
 }
 
 /** Pre-resolved sprite data from the in-memory bundle (plan 135) — no per-sprite fetch. */
@@ -95,6 +101,7 @@ export interface ResolvedAtlas {
   atlasJson: AtlasJson;
   /** PMD grounding offsets (foot/head in px, raw shadow size index). */
   offsets: SpriteOffsets;
+  isStandIn: boolean;
 }
 
 export interface DirectionalBillboardOptions {
@@ -179,6 +186,20 @@ export class DirectionalBillboard {
     source: Texture;
     remainingMs: number;
   }[] = [];
+  private isStandIn = false;
+  /** The Mega aura, made the first time it shows: few Pokémon ever need it. */
+  private aura: { mesh: Mesh; material: StandardMaterial; depthPlugin: SpriteDepthPlugin } | null =
+    null;
+  private auraElapsedMs = 0;
+  /** How much of the Mega Evolution's light covers the sprite (1 = solid white), and its change. */
+  private lightLevel = 0;
+  private lightRamp: {
+    from: number;
+    to: number;
+    elapsedMs: number;
+    durationMs: number;
+    finish: () => void;
+  } | null = null;
   private readonly shadow: Mesh;
   private readonly shadowMaterial: StandardMaterial;
   /** Flattens the sprite's depth to its foot point (native occlusion without self-clip). */
@@ -394,6 +415,7 @@ export class DirectionalBillboard {
       footOffsetY: atlas.offsets.footOffsetY,
       headOffsetY: atlas.offsets.headOffsetY,
       attackHeads: atlas.offsets.attackHeads,
+      isStandIn: atlas.isStandIn,
       shadowRadius:
         BABYLON_SHADOW_RADIUS_BY_SIZE[atlas.offsets.shadowSize] ?? BABYLON_SHADOW_RADIUS_DEFAULT,
     };
@@ -403,6 +425,10 @@ export class DirectionalBillboard {
   private bindActiveAtlas(bundle: AtlasBundle): void {
     this.activeTexture = bundle.texture;
     this.activeAttackHeads = bundle.attackHeads;
+    this.isStandIn = bundle.isStandIn;
+    if (this.aura) {
+      this.aura.material.opacityTexture = bundle.texture;
+    }
     this.material.diffuseTexture = bundle.texture;
     this.silhouetteMaterial.opacityTexture = bundle.texture;
     this.shadow.scaling.set(bundle.shadowRadius, bundle.shadowRadius, 1);
@@ -603,9 +629,77 @@ export class DirectionalBillboard {
     }
   }
 
+  /** Mega Evolution: cover the sprite with light, or let it out, over `durationMs` of combat time. */
+  rampLight(to: number, durationMs: number): Promise<void> {
+    this.lightRamp?.finish();
+    return new Promise((resolve) => {
+      this.lightRamp = { from: this.lightLevel, to, elapsedMs: 0, durationMs, finish: resolve };
+    });
+  }
+
+  private updateLight(combatDeltaMs: number): void {
+    const ramp = this.lightRamp;
+    if (!ramp) {
+      return;
+    }
+    ramp.elapsedMs += combatDeltaMs;
+    const progress = Math.min(1, ramp.elapsedMs / ramp.durationMs);
+    this.lightLevel = ramp.from + (ramp.to - ramp.from) * progress;
+    if (progress >= 1) {
+      this.lightRamp = null;
+      ramp.finish();
+    }
+  }
+
+  /** The aura breathes around a stand-in Mega, and swells with the light of any Mega Evolution. */
+  private updateAura(deltaMs: number): void {
+    const isShown =
+      (this.isStandIn || this.lightLevel > 0) && this.plane.isVisible && this.plane.isEnabled();
+    if (!isShown) {
+      this.aura?.mesh.setEnabled(false);
+      return;
+    }
+    this.aura ??= this.createAura();
+    const { mesh, material } = this.aura;
+    const { spread, minAlpha, maxAlpha, pulsePeriodMs } = BABYLON_MEGA_AURA;
+    this.auraElapsedMs = (this.auraElapsedMs + deltaMs) % pulsePeriodMs;
+    const wave = 0.5 + 0.5 * Math.sin((2 * Math.PI * this.auraElapsedMs) / pulsePeriodMs);
+    const resting = this.isStandIn ? minAlpha + (maxAlpha - minAlpha) * wave : 0;
+    material.alpha = Math.max(resting, this.lightLevel);
+    mesh.setEnabled(true);
+    mesh.position.copyFrom(this.plane.position);
+    mesh.rotation.z = this.plane.rotation.z;
+    mesh.scaling.copyFrom(this.plane.scaling).scaleInPlace(1 + spread);
+  }
+
+  /** The sprite's own outline in a flat colour, like the X-ray silhouette, drawn just behind it. */
+  private createAura(): NonNullable<typeof this.aura> {
+    const material = new StandardMaterial("pokemon_mega_aura_mat", this.options.scene);
+    material.diffuseColor = new Color3(0, 0, 0);
+    material.emissiveColor = hexToColor3(MEGA_LIGHT_COLOR);
+    material.disableLighting = true;
+    material.backFaceCulling = false;
+    material.transparencyMode = Material.MATERIAL_ALPHABLEND;
+    material.disableDepthWrite = true;
+    material.opacityTexture = this.activeTexture;
+    const mesh = MeshBuilder.CreatePlane(
+      "pokemon_mega_aura",
+      { width: 1, height: 1 },
+      this.options.scene,
+    );
+    mesh.material = material;
+    mesh.parent = this.spritePivot;
+    mesh.renderingGroupId = BABYLON_SPRITE_RENDERING_GROUP;
+    mesh.isPickable = false;
+    return { mesh, material, depthPlugin: new SpriteDepthPlugin(material) };
+  }
+
   /** Back to the resting pose with no transient effect (move workshop replays). */
   resetPresentation(): void {
     this.controller.resetTransientEffects();
+    this.lightRamp?.finish();
+    this.lightRamp = null;
+    this.lightLevel = 0;
     this.attacking = false;
     this.applyFrame();
     this.applyTint();
@@ -688,9 +782,11 @@ export class DirectionalBillboard {
     if (frameChanged) {
       this.applyFrame();
     }
+    this.updateLight(combatClock.deltaMs);
     this.applyTransform();
     this.applyTint();
     this.plane.rotation.z = this.controller.wobbleRoll();
+    this.updateAura(deltaMs);
     this.updateAfterImages(combatClock.deltaMs);
     this.updateFootDepth(viewProjection);
     if (this.submerged) {
@@ -701,12 +797,12 @@ export class DirectionalBillboard {
 
   /** Re-applies plane + silhouette scale (frame size × active pulse) and Y (foot lift + flying lift). */
   private applyTransform(): void {
-    const pulse = this.controller.pulseScale();
-    const width = this.controller.frameWorldWidth * pulse;
-    const height = this.controller.frameWorldHeight * pulse;
+    const scale = this.controller.pulseScale() * this.standInScale;
+    const width = this.controller.frameWorldWidth * scale;
+    const height = this.controller.frameWorldHeight * scale;
     this.plane.scaling.set(width, height, 1);
     this.silhouettePlane.scaling.set(width, height, 1);
-    const baseY = this.controller.footLiftY();
+    const baseY = this.controller.footLiftY() * this.standInScale;
     this.plane.position.y = baseY;
     this.silhouettePlane.position.y = baseY;
     // The melee lunge carries the whole sprite towards its target (the shadow stays on the tile).
@@ -723,7 +819,7 @@ export class DirectionalBillboard {
     const tint = this.controller.tint();
     this.emissiveScratch.set(tint.r, tint.g, tint.b);
     this.material.emissiveColor = this.emissiveScratch;
-    this.flashPlugin.whiteLevel = this.controller.whiteFlashLevel();
+    this.flashPlugin.whiteLevel = Math.max(this.controller.whiteFlashLevel(), this.lightLevel);
   }
 
   /** Point the texture at the current frame sub-rect (V flipped) and refresh the size. */
@@ -757,6 +853,12 @@ export class DirectionalBillboard {
       plugin.footWorldY = this.root.position.y;
       plugin.groundDepthSlope = groundDepthSlope;
     }
+    if (this.aura) {
+      const { depthPlugin } = this.aura;
+      depthPlugin.footDepth = Math.min(1, footDepth + BABYLON_MEGA_AURA.depthPush);
+      depthPlugin.footWorldY = this.root.position.y;
+      depthPlugin.groundDepthSlope = groundDepthSlope;
+    }
     // Foam stamps the same foot depth (minus a hair, in-shader) so it sorts just in front of
     // the submerged sprite while a real block in front still occludes it.
     this.foamMaterial.setFootDepth(footDepth);
@@ -785,10 +887,17 @@ export class DirectionalBillboard {
 
   /** Y offset (world units) from the root to the top of the current sprite frame, for HUD anchoring. */
   get spriteTopOffsetY(): number {
-    return this.controller.spriteTopOffsetY;
+    return this.controller.spriteTopOffsetY * this.standInScale;
+  }
+
+  private get standInScale(): number {
+    return this.isStandIn ? BABYLON_MEGA_STAND_IN_SCALE : 1;
   }
 
   dispose(): void {
+    this.lightRamp?.finish();
+    this.aura?.material.dispose();
+    this.aura?.mesh.dispose();
     for (const ghost of this.afterImages) {
       ghost.material.dispose();
       ghost.texture.dispose();

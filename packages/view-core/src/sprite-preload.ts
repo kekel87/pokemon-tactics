@@ -1,4 +1,4 @@
-import { getAtlasBlobUrl, getAtlasJson, hasSprite, loadSprites } from "./sprite-bundle.js";
+import { getResolvedAtlas, hasSprite, loadSprites } from "./sprite-bundle.js";
 
 /**
  * Warm a battle's sprites before combat starts (plans 135, 267): downloads the sprite files of the
@@ -12,7 +12,6 @@ export async function preloadCombatSprites(pokemonIds: readonly string[]): Promi
   const ids = [...new Set(pokemonIds)].filter(hasSprite);
   await loadSprites(ids);
   for (const id of ids) {
-    getAtlasBlobUrl(id);
-    getAtlasJson(id);
+    getResolvedAtlas(id);
   }
 }

@@ -83,6 +83,9 @@ export const MOVE_EFFECT_STAT_DOWN_COLOR = 0x4f8cff;
 export const MOVE_EFFECT_HEAL_COLOR = 0xa8f0a0;
 /** Drained HP flies back to the caster as green bubbles. */
 export const MOVE_EFFECT_DRAIN_COLOR = 0x88e070;
+/** Mega Evolution: the light gathering and the glow, then the wave that leaves the Mega. */
+export const MEGA_LIGHT_COLOR = 0xff9ce8;
+export const MEGA_WAVE_COLOR = 0x8fe9ff;
 /** Share of white mixed into a move effect's type tint (0 = raw type colour). */
 export const MOVE_EFFECT_TINT_WHITE_MIX = 0.25;
 /** Impact sparks keep most of their own colour: a lighter touch of the type. */
