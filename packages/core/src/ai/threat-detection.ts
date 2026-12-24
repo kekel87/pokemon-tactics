@@ -2,7 +2,7 @@ import type { BattleEngine } from "../battle/BattleEngine";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { effectiveMoveIds } from "../battle/effective-move-ids";
 import { canMoveHitSemiInvulnerable, NO_GUARD_ABILITY_ID } from "../battle/semi-invulnerable";
-import { bypassesSubstitute, hasSubstitute, ownLossOf } from "../battle/substitute-system";
+import { ownLossOf, shouldSubstituteBlock } from "../battle/substitute-system";
 import { surelyHitsTwice } from "../battle/surely-hits-twice";
 import { Category } from "../enums/category";
 import { DefensiveKind } from "../enums/defensive-kind";
@@ -480,12 +480,13 @@ export function bestGroundThreatFraction(
 export function survivesLethalHit(
   target: PokemonInstance,
   capabilities: AiCapabilities,
-  move?: MoveDefinition,
+  blow?: { attacker: PokemonInstance; move: MoveDefinition },
   estimate?: DamageReading | null,
 ): boolean {
   // Le Clone encaisse tout le coup, dépassement compris. Il est visible de tous les paliers. Seuls les
   // coups d'après, quand l'estimation est sûre qu'il y en a, mettent K.O. son porteur.
-  const isBehindClone = move !== undefined && hasSubstitute(target) && !bypassesSubstitute(move);
+  const isBehindClone =
+    blow !== undefined && shouldSubstituteBlock(blow.attacker, target, blow.move);
   if (isBehindClone && (estimate?.pastClone?.min ?? 0) < target.currentHp) {
     return true;
   }
@@ -497,7 +498,7 @@ export function survivesLethalHit(
   const holdsFromFullHp =
     target.currentHp >= target.maxHp &&
     (isBehindClone ||
-      !(estimate?.isStruckTwice === true || (move !== undefined && surelyHitsTwice(move))));
+      !(estimate?.isStruckTwice === true || (blow !== undefined && surelyHitsTwice(blow.move))));
   // Objet et talent passent par le filtre du brouillard : un palier qui ne les connaît pas « croit
   // tuer » et gâche son meilleur move sur une Ceinture Force — exactement ce qui arrive au joueur.
   const item = knownHeldItemId(target, capabilities);
@@ -512,7 +513,7 @@ export function survivesLethalHit(
   }
   return (
     holdsFromFullHp &&
-    (move?.ignoresAbilities !== true || item === "ability-shield") &&
+    (blow?.move.ignoresAbilities !== true || item === "ability-shield") &&
     knownAbilityId(target, capabilities) === "sturdy"
   );
 }

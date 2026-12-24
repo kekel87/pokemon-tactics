@@ -1360,7 +1360,10 @@ function exposureCost(
     }
     // The rush ends beside its target, which can strike back unless it falls.
     const estimate = engine.estimateDamage(caster.id, move.id, enemy.id);
-    return (estimate?.min ?? 0) < enemy.currentHp || survivesLethalHit(enemy, capabilities, move);
+    return (
+      (estimate?.min ?? 0) < enemy.currentHp ||
+      survivesLethalHit(enemy, capabilities, { attacker: caster, move })
+    );
   });
   const usual = worstBlowAgainst(threats, caster, engine, "likely");
   if (usual < caster.currentHp && usual * 2 >= caster.currentHp) {
@@ -2704,7 +2707,7 @@ function canSecureKoNow(
       if (
         estimate &&
         estimate.min >= enemy.currentHp &&
-        !survivesLethalHit(enemy, capabilities, candidate, estimate)
+        !survivesLethalHit(enemy, capabilities, { attacker: caster, move: candidate }, estimate)
       ) {
         return true;
       }
@@ -3759,7 +3762,9 @@ function scoreFinalGambit(
     ? Math.min(dealt, knownCloneHp(engine, target, capabilities))
     : (engine.shellLossOf(caster, asKnown(target, capabilities), move) ?? dealt);
   const isFatal =
-    !isOnClone && predicted >= target.currentHp && !survivesLethalHit(target, capabilities, move);
+    !isOnClone &&
+    predicted >= target.currentHp &&
+    !survivesLethalHit(target, capabilities, { attacker: caster, move });
   const end = endByFainting(caster, isFatal ? 1 : 0, engine);
   if (end === "defeat") {
     return -weights.killPotential;
@@ -3922,7 +3927,7 @@ function scoreExplosion(
     if (
       estimate &&
       estimate.min >= target.currentHp &&
-      !survivesLethalHit(target, capabilities, move, estimate)
+      !survivesLethalHit(target, capabilities, { attacker: caster, move }, estimate)
     ) {
       // The caster faints even when it misses.
       const hitChance = engine.hitChance(caster, move.id, target);
@@ -4442,7 +4447,7 @@ function recoilCost(
           ({ target, knocksOut }) => !knocksOut && !shouldSubstituteBlock(attacker, target, move),
         )
         .map(({ target, estimate }) => {
-          const ceiling = survivesLethalHit(target, capabilities, move)
+          const ceiling = survivesLethalHit(target, capabilities, { attacker, move })
             ? estimate[roll]
             : target.currentHp - 1;
           const damage = Math.min(estimate[roll], ceiling);
@@ -4523,7 +4528,8 @@ function scoreDamagingMove(
     // (cannotKo) plafonne à 1 PV par conception. Ne pas créditer un KO plein (estimateDamage ignore ces
     // clamps) — dégât partiel plafonné à currentHp-1.
     const cannotKo =
-      move.cannotKo === true || survivesLethalHit(target, capabilities, move, estimate);
+      move.cannotKo === true ||
+      survivesLethalHit(target, capabilities, { attacker: currentPokemon, move }, estimate);
     const knocksOut = estimate.min >= target.currentHp && !cannotKo;
     if (knocksOut) {
       targetScore += weights.killPotential;
@@ -4865,7 +4871,8 @@ function evaluateAttacksFromPosition(
       }
 
       const cannotKo =
-        move.cannotKo === true || survivesLethalHit(enemy, capabilities, move, estimate);
+        move.cannotKo === true ||
+        survivesLethalHit(enemy, capabilities, { attacker: pokemon, move }, estimate);
       const knocksOut = estimate.min >= enemy.currentHp && !cannotKo;
       let attackScore = 0;
       if (knocksOut) {

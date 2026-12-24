@@ -66,6 +66,11 @@ export interface PokemonInstance {
    */
   abilitySuppressed?: boolean;
   abilityFirstTriggered?: boolean;
+  /**
+   * Torche (flash-fire) took a Fire move in: its Fire moves deal ×1.5 from then on, even once it has
+   * lost the ability (Mega Evolution, Échange, Suc Digestif). Cleared on KO.
+   */
+  hasAbsorbedFire?: boolean;
   /** Turns the holder has ended since the battle start, counted by its talent (Début Calme). */
   abilityTurnCounter?: number;
   heldItemId?: HeldItemId;

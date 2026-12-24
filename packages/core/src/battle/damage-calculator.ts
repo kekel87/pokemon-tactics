@@ -292,6 +292,10 @@ export function calculateDamageWithCrit(
       ? 1.5
       : 1.0;
 
+  // Torche (flash-fire): kept without the ability, hence not one of its hooks.
+  const absorbedFireMod =
+    attacker.hasAbsorbedFire === true && move.type === PokemonType.Fire ? 1.5 : 1.0;
+
   const superEffectiveMod = effectiveness > 1 ? (move.superEffectiveMultiplier ?? 1.0) : 1.0;
 
   const damage = Math.max(
@@ -312,6 +316,7 @@ export function calculateDamageWithCrit(
         effectiveScreenMultiplier *
         brickBreakMultiplier *
         knockOffMod *
+        absorbedFireMod *
         superEffectiveMod *
         fieldTerrainDamageMultiplier,
     ),
