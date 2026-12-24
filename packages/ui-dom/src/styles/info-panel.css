@@ -104,6 +104,31 @@
     text-overflow: ellipsis;
   }
 
+  /* Form line, under the species: the full name (`Tauros de Paldea, Race Flamboyante`) is more than
+     twice the room left by the level. The three lines share the portrait's height (60), so a form's
+     card is exactly as tall as any other. */
+  .ip-headercol:has(.ip-form:not([hidden])) {
+    gap: 0;
+
+    & .ip-header { line-height: 1; }
+    & .ip-name { font-size: calc(23 * var(--ip-px)); }
+    & .ip-gender,
+    & .ip-level { font-size: calc(22 * var(--ip-px)); }
+  }
+
+  .ip-form {
+    font-size: calc(16 * var(--ip-px));
+    line-height: 1;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .ip-gender {
     font-size: calc(30 * var(--ip-px));
     font-weight: bold;
