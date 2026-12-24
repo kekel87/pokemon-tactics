@@ -1444,13 +1444,25 @@ export class BattleOrchestrator {
     }
     this.chrome.showActionMenu({
       canMove: this.legalActions.some((a) => a.kind === ActionKind.Move),
-      canAct: this.legalActions.some((a) => a.kind === ActionKind.UseMove),
+      canAct:
+        this.legalActions.some((a) => a.kind === ActionKind.UseMove) ||
+        (active !== null && this.isEveryMoveBlocked(active)),
       canUndoMove: this.legalActions.some((a) => a.kind === ActionKind.UndoMove),
       onMove: () => this.enterMoveDestination(),
       onAttack: () => this.enterAttackSubmenu(),
       onWait: () => this.enterDirection(),
       onUndoMove: () => this.submitUndoMove(),
     });
+  }
+
+  /** Every move is barred for a reason the attack list spells out (Lune Rouge alone, last turn's move). */
+  private isEveryMoveBlocked(pokemon: PokemonInstance): boolean {
+    const moves = effectiveMoveIds(pokemon)
+      .map((moveId) => this.moveDefinitions.get(moveId))
+      .filter((move) => move !== undefined);
+    return (
+      moves.length > 0 && moves.every((move) => resolveBlockedTag(pokemon, move) !== undefined)
+    );
   }
 
   private enterMoveDestination(): void {
