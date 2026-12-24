@@ -581,6 +581,11 @@ Canvas 2D, constantes dans `packages/app/src/adventure/world-map/constants.ts` (
   creuse, se montre 2,6 s et replonge près des deux entrées de la Grotte Taupiqueur (chacune à son tour quand on
   les voit toutes les deux), Magicarpe qui saute près de la côte, chacun toutes les 8 à 20 s ; sprites PMD à la
   moitié de l'échelle de Red.
+- **Sauvages visibles** (plan 310) : sprite de combat au repos à droite du rond de l'étape (`WORLD_MAP_SIGHTING_GAP`,
+  8 pixels de sprite), à gauche si elle couvre moins de ronds et d'icônes (`WORLD_MAP_SIGHTING_CLEARANCE`), au moins
+  2 pixels CSS par pixel dès le zoom ×1 (`WORLD_MAP_SIGHTING_MIN_SCALE`), réduit au-delà de 36 pixels de haut
+  (`WORLD_MAP_SIGHTING_MAX_HEIGHT`), même ombre que Red ; aucun nom ne le couvre, et il se vise après les icônes, les
+  noms et les ronds.
 - **Brume des coutures** (`WORLD_MAP_MIST_SEAMS`) : taches floues `rgb(236, 242, 248)` à 0,4 et quelques nuages
   qui s'y balancent, seulement sur la couture verticale et la côte droite à l'ouest et sur l'aplat sans relief à
   l'est ; plus de brume au pourtour.

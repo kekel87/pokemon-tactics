@@ -65,11 +65,6 @@ export const BADGE_OF_LEADER: Readonly<Record<string, string>> = {
 const BADGE_COUNT_FOR_GIOVANNI = 7;
 const BADGE_COUNT_FOR_LEAGUE = 8;
 
-/** Chance d'une rencontre sauvage en arrivant sur une étape qui a une table. */
-const ENCOUNTER_CHANCE = 0.1;
-/** Au-delà de ce nombre de niveaux au-dessus du maximum de la route, plus de rencontre en chemin. */
-const OVERLEVEL_MARGIN = 5;
-
 export function starterOf(save: AdventureSave): Starter | null {
   const flag = save.flags.find((entry) => entry.startsWith(STARTER_FLAG));
   const id = flag?.slice(STARTER_FLAG.length);
@@ -708,13 +703,12 @@ export type StoryEvent =
 
 /**
  * Ce qui arrête Red en arrivant sur `nodeId` (`next` : le nœud suivant de son trajet). L'ordre compte :
- * une étape de la trame passe avant un dresseur, qui passe avant une rencontre sauvage.
+ * une étape de la trame passe avant un dresseur. Les sauvages visibles sont dans `wild-sightings.ts`.
  */
 export function arrivalEvent(
   save: AdventureSave,
   nodeId: string,
   next: string | null,
-  random: () => number = Math.random,
 ): StoryEvent | null {
   const rival = pendingRival(save, nodeId);
   if (rival !== null) {
@@ -724,25 +718,7 @@ export function arrivalEvent(
   if (trainer !== undefined) {
     return { kind: "trainer", trainer };
   }
-  if (next !== null) {
-    const blocked = departureEvent(save, nodeId, next);
-    if (blocked !== null) {
-      return blocked;
-    }
-    // Rencontre en chemin seulement quand Red passe : à l'arrêt, « Chercher des Pokémon » s'en charge.
-    const table = KANTO_ENCOUNTERS[nodeId];
-    if (table !== undefined && random() < ENCOUNTER_CHANCE) {
-      const highestRoute = Math.max(...table.map((slot) => slot.maxLevel));
-      const highestTeam = Math.max(0, ...save.team.map((pokemon) => pokemon.level));
-      if (highestTeam <= highestRoute + OVERLEVEL_MARGIN) {
-        const foes = rollWildFoes(save, nodeId, random);
-        if (foes.length > 0) {
-          return { kind: "wild", foes };
-        }
-      }
-    }
-  }
-  return null;
+  return next === null ? null : departureEvent(save, nodeId, next);
 }
 
 /** Nombre de sauvages selon la taille de l'équipe : 1 ; 1-2 ; 1-3 (relecture du plan 255). */

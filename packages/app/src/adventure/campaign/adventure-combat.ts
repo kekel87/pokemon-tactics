@@ -39,6 +39,7 @@ import {
   rematchLevel,
   rivalFacedFlag,
 } from "../story/storyline";
+import { recordWildSighting } from "../story/wild-sightings";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -59,8 +60,11 @@ export interface WildFoe {
 }
 
 export type AdventureEncounter =
-  /** `onceFlag` : la rencontre n'a lieu qu'une fois ; posé quand le combat commence (`beginEncounter`). */
-  | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string }
+  /**
+   * `onceFlag` : la rencontre n'a lieu qu'une fois ; posé quand le combat commence (`beginEncounter`).
+   * `sighted` : le groupe visible sur l'étape (plan 310), pas un sauvage cherché.
+   */
+  | { kind: "wild"; nodeId: string; foes: WildFoe[]; onceFlag?: string; sighted?: boolean }
   /** `rematch` : la revanche d'après la Ligue, l'équipe du dresseur relevée de niveau. */
   | { kind: "trainer"; nodeId: string; trainerId: string; rematch?: boolean };
 
@@ -465,6 +469,7 @@ export function applyAdventureOutcome(
       ? outcome.encounter.foes.map((foe) => foe.species)
       : trainerById(outcome.encounter.trainerId).team.map((member) => member.species),
   );
+  recordWildSighting(save, outcome);
   for (const pokemon of save.team) {
     const hp = outcome.playerHp[pokemon.uid];
     if (hp !== undefined) {
