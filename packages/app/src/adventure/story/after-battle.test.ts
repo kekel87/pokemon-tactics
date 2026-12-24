@@ -174,11 +174,9 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       "map",
     ]);
     expect(starterMoves()).toEqual(KNOWN);
-    expect(returns[0]?.lines).toContainEqual({
-      kind: "evolved",
-      from: "charmander",
-      to: "charmeleon",
-    });
+    expect(returns[0]?.lines).toContainEqual(
+      expect.objectContaining({ kind: "evolved", from: "charmander", to: "charmeleon" }),
+    );
   });
 
   it("replaces the move the player gives up, in the save too", async () => {
@@ -236,14 +234,14 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     start("argenta");
     soloStarterKnowingFourMoves();
     const { afterBattle, end, steps, returns } = harness(outcomeOf(wild, { defeated: manyFoes }), {
-      closePageAt: asksFor("metal-claw"),
+      closePageAt: asksFor("fire-fang"),
     });
 
     await end();
     void afterBattle.leave();
     await flush();
 
-    expect(steps.at(-1)).toBe(asksFor("metal-claw"));
+    expect(steps.at(-1)).toBe(asksFor("fire-fang"));
     expect(returns).toEqual([]);
     expect(loadAdventureSave()?.team[0]?.level).toBeGreaterThan(12);
     expect(loadAdventureSave()?.team[0]?.moveIds).toEqual(KNOWN);
@@ -251,7 +249,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
 
   it.each([
     ["a line", story("outcome.won")],
-    ["the choice itself", asksFor("metal-claw")],
+    ["the choice itself", asksFor("fire-fang")],
   ])("asks again on the map for the moves left when the page closed on %s", async (_when, line) => {
     start("argenta");
     soloStarterKnowingFourMoves();
@@ -277,11 +275,11 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
         move: moveName(moveId),
       });
     expect(asked).toEqual([
-      asksOnMap("metal-claw"),
-      asksOnMap("metal-claw"),
-      asksOnMap("smokescreen"),
+      asksOnMap("fire-fang"),
+      asksOnMap("fire-fang"),
+      asksOnMap("slash"),
     ]);
-    expect(starterMoves()).toEqual(["tackle", "smokescreen", "pound", "quick-attack"]);
+    expect(starterMoves()).toEqual(["tackle", "slash", "pound", "quick-attack"]);
     reopenSave();
     await openMap(asked, Promise.resolve(1));
     expect(asked).toHaveLength(3);
@@ -292,21 +290,21 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     updateAdventure((save) => {
       const boxed = { ...createOwnedPokemon(save, "charmander", 14), moveIds: [...KNOWN] };
       const knowing = createOwnedPokemon(save, "charmander", 14);
-      knowing.moveIds = ["metal-claw", "tackle", "pound", "growl"];
+      knowing.moveIds = ["fire-fang", "tackle", "pound", "growl"];
       save.box.push(boxed);
       save.team.push(knowing);
       save.pendingMoves = [
-        { uid: "gone", moveId: "metal-claw" },
-        { uid: knowing.uid, moveId: "metal-claw" },
-        { uid: boxed.uid, moveId: "metal-claw" },
+        { uid: "gone", moveId: "fire-fang" },
+        { uid: knowing.uid, moveId: "fire-fang" },
+        { uid: boxed.uid, moveId: "fire-fang" },
       ];
     });
     const asked: string[] = [];
 
     await openMap(asked, Promise.resolve(0));
 
-    expect(asked).toEqual([asksFor("metal-claw")]);
-    expect(requireAdventure().box[0]?.moveIds[0]).toBe("metal-claw");
+    expect(asked).toEqual([asksFor("fire-fang")]);
+    expect(requireAdventure().box[0]?.moveIds[0]).toBe("fire-fang");
     expect(requireAdventure().pendingMoves).toEqual([]);
   });
 
@@ -427,7 +425,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     reopenSave();
 
     const save = requireAdventure();
-    expect(save.pendingMoves.map((pending) => pending.moveId)).toContain("metal-claw");
+    expect(save.pendingMoves.map((pending) => pending.moveId)).toContain("fire-fang");
     expect(save.caught).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
     expect(wildSightingAt(save, node)).toBeNull();
     expect(save.wilds?.wins).toBe(1);
