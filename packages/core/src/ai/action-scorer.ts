@@ -2137,7 +2137,14 @@ function scoreSelfMove(
   // when the caster is hurt and there are healthy enemies to drag down; skip if already counting down.
   const hasPerishSong = move.effects.some((effect) => effect.kind === EffectKind.PostPerishSong);
   if (hasPerishSong) {
-    if (currentPokemon.perishAura !== undefined) {
+    if (
+      currentPokemon.perishAura !== undefined ||
+      engine.isPerishAuraScreened(
+        currentPokemon,
+        move,
+        (foe) => knownAbilityId(foe, capabilities) !== undefined,
+      )
+    ) {
       return -1;
     }
     const healthyEnemies = enemies.filter((enemy) => enemy.currentHp / enemy.maxHp > 0.6).length;

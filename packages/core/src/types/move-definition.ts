@@ -73,7 +73,7 @@ export interface MoveDefinition {
   requiresFlingableItem?: boolean;
   /** Official target « all » or « foe side »: weather, terrains, traps, Requiem… Vigilance lets it by. */
   hitsWholeField?: boolean;
-  /** Priority above zero in the games. The turn order ignores it: Prestance Royale and its like stop it. */
+  /** Its priority in the games, when it has one. The turn order ignores it: Prestance Royale and its like read it. */
   priority?: number;
   /** Its official target is its user, an ally or the field: Prestance Royale and its like let it by. */
   aimsAtNoFoe?: boolean;

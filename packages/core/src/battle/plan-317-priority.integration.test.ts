@@ -5,7 +5,15 @@ import { FieldTerrain } from "../enums/field-terrain";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
-import { damageTo, endActiveTurn, FOE_TILE, MockPokemon, playMove, setupMove } from "../testing";
+import {
+  CASTER_TILE,
+  damageTo,
+  endActiveTurn,
+  FOE_TILE,
+  MockPokemon,
+  playMove,
+  setupMove,
+} from "../testing";
 import { buildItemTestEngine } from "../testing/build-item-test-engine";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -96,6 +104,49 @@ describe("the priority a talent or a terrain gives", () => {
     };
     expect(glide(false)).toBe(false);
     expect(glide(true)).toBe(true);
+  });
+
+  it("adds up with the move's own: Farceur leaves Cyclone and Hurlement far below zero", () => {
+    for (const moveId of ["whirlwind", "roar"]) {
+      const { events, foe: sentHome } = playMove(moveId, {
+        caster: { abilityId: "prankster" },
+        foe: { ...foe, spawnPosition: { x: 4, y: 2 } },
+      });
+      expect(announces(events, "queenly-majesty")).toBe(false);
+      expect(sentHome.position).toEqual({ x: 4, y: 2 });
+    }
+  });
+
+  it("makes Requiem fail when its aura would reach a guarded foe", () => {
+    const sung = (casterAbility: string | undefined, foeOverrides: Partial<PokemonInstance>) => {
+      const { events, caster } = playMove("perish-song", {
+        caster: { abilityId: casterAbility },
+        foe: foeOverrides,
+        at: CASTER_TILE,
+      });
+      return { isPosted: caster.perishAura !== undefined, events };
+    };
+    const stopped = sung("prankster", foe);
+    expect(stopped.isPosted).toBe(false);
+    expect(announces(stopped.events, "queenly-majesty")).toBe(true);
+
+    expect(sung(undefined, foe).isPosted).toBe(true);
+    expect(sung("prankster", {}).isPosted).toBe(true);
+    expect(sung("prankster", { ...foe, position: { x: 2, y: 5 } }).isPosted).toBe(true);
+  });
+
+  it("tells the AI Requiem is lost only when it can know of the guard", () => {
+    const { engine, state } = setupMove("perish-song", {
+      caster: { abilityId: "prankster" },
+      foe,
+    });
+    const caster = state.pokemon.get("caster");
+    const move = engine.getEffectiveMove("caster", "perish-song");
+    if (!caster || !move) {
+      throw new Error("missing mon or move");
+    }
+    expect(engine.isPerishAuraScreened(caster, move, () => true)).toBe(true);
+    expect(engine.isPerishAuraScreened(caster, move, () => false)).toBe(false);
   });
 
   it("leaves alone what aims at no foe in the games", () => {

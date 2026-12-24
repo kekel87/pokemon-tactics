@@ -4,20 +4,17 @@ import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveDefensiveAbility } from "./ability-suppression";
-import { abilityCtMultiplier } from "./ct-multiplier";
 
 const PRIORITY_GUARD_RADIUS = 2;
 
-/**
- * True if the move would strike first in the games: its own priority, or the one a talent gives it
- * (Farceur, Ailes Bourrasque, Prioguérison), which the grid turns into a cheaper turn.
- */
+/** True if the move would strike first in the games, its own priority and its user's talent added up. */
 function hasPriority(
   registry: AbilityHandlerRegistry | undefined,
   attacker: PokemonInstance,
   move: MoveDefinition,
 ): boolean {
-  return (move.priority ?? 0) > 0 || abilityCtMultiplier(registry, attacker, move) < 1;
+  const bonus = registry?.getForPokemon(attacker)?.movePriorityBonusFor?.(attacker, move) ?? 0;
+  return (move.priority ?? 0) + bonus > 0;
 }
 
 /**
