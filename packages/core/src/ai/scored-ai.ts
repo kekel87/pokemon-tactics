@@ -1,4 +1,5 @@
 import type { BattleEngine } from "../battle/BattleEngine";
+import { isHealingMove } from "../battle/heal-block-system";
 import { ActionKind } from "../enums/action-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
 import { TargetingKind } from "../enums/targeting-kind";
@@ -38,9 +39,15 @@ export function pickScoredAction(
    * l'optimum qui l'a ramenée ici. Omis : aucun filet, comportement d'avant le plan 214.
    */
   repetitions = 0,
+  /** Verdict of `HealingGuard.observe`: healing only postpones the end, so do anything else. */
+  isHealingPointless = false,
 ): Action {
   // Taking a step back is for a player who thinks aloud: the AI would step out again, forever.
-  const choices = legalActions.filter((action) => action.kind !== ActionKind.UndoMove);
+  const choices = legalActions.filter(
+    (action) =>
+      action.kind !== ActionKind.UndoMove &&
+      !(isHealingPointless && isHealing(action, moveRegistry)),
+  );
   const first = choices[0];
   if (!first) {
     throw new Error("No legal actions available");
@@ -100,6 +107,11 @@ export function pickScoredAction(
     engine,
     random,
   );
+}
+
+function isHealing(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
+  const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
+  return move !== undefined && isHealingMove(move);
 }
 
 /** Passing whichever way it faces, the same move wherever it aims, the same step. */
