@@ -11328,7 +11328,7 @@
     "type": "ice",
     "category": "special",
     "power": 60,
-    "accuracy": 90,
+    "accuracy": 100,
     "pp": 10,
     "maxPp": 16,
     "priority": 0,
@@ -18613,7 +18613,7 @@
     "type": "steel",
     "category": "status",
     "power": null,
-    "accuracy": 85,
+    "accuracy": 100,
     "pp": 40,
     "maxPp": 64,
     "priority": 0,
@@ -24704,23 +24704,23 @@
     "type": "rock",
     "category": "physical",
     "power": 75,
-    "accuracy": 90,
+    "accuracy": 95,
     "pp": 10,
     "maxPp": 16,
     "priority": 0,
     "target": "allAdjacentFoes",
     "shortDescription": {
-      "en": "30% chance to make the foe(s) flinch.",
-      "fr": "Envoie de gros rochers sur l’ennemi pour infliger des dégâts. Peut aussi l’apeurer.",
-      "es": "Lanza grandes pedruscos. Puede amedrentar al objetivo."
+      "en": "Large boulders are hurled at the target, with a 20% chance to make it flinch.",
+      "fr": "Envoie de gros rochers sur la cible, avec 20 % de chances de l'apeurer.",
+      "es": "Lanza grandes pedruscos al objetivo, con un 20 % de probabilidad de amedrentarlo."
     },
     "longDescription": {
-      "en": "Has a 30% chance to make the target flinch.",
-      "fr": "Envoie de gros rochers sur l’ennemi pour infliger des dégâts. Peut aussi l’apeurer.",
-      "es": "Lanza grandes pedruscos. Puede amedrentar al objetivo."
+      "en": "Large boulders are hurled at the target, with a 20% chance to make it flinch.",
+      "fr": "Envoie de gros rochers sur la cible, avec 20 % de chances de l'apeurer.",
+      "es": "Lanza grandes pedruscos al objetivo, con un 20 % de probabilidad de amedrentarlo."
     },
     "secondary": {
-      "chance": 30,
+      "chance": 20,
       "status": null,
       "boosts": null,
       "volatileStatus": "flinch"
@@ -25737,7 +25737,7 @@
     "type": "normal",
     "category": "status",
     "power": null,
-    "accuracy": 85,
+    "accuracy": 100,
     "pp": 40,
     "maxPp": 64,
     "priority": 0,
@@ -29240,7 +29240,7 @@
     "type": "steel",
     "category": "physical",
     "power": 70,
-    "accuracy": 90,
+    "accuracy": 100,
     "pp": 25,
     "maxPp": 40,
     "priority": 0,

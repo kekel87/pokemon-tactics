@@ -86,6 +86,7 @@ describe("screech", () => {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 1, y: 0 },
+      statStages: { ...MockPokemon.base.statStages, [StatName.Evasion]: 1 },
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);

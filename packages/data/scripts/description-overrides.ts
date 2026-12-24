@@ -450,9 +450,19 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Señuelo y Polvo Ira no hacen girarse al portador.",
   },
   stalwart: {
-    en: "The holder is not turned around by Follow Me or Rage Powder.",
-    fr: "Par Ici et Poudre Fureur ne font pas se retourner le porteur.",
-    es: "Señuelo y Polvo Ira no hacen girarse al portador.",
+    en: "The holder's moves go past Substitute, and it is not turned around by Follow Me or Rage Powder.",
+    fr: "Les capacités du porteur passent à travers Clonage. Par Ici et Poudre Fureur ne le font pas se retourner.",
+    es: "Los movimientos del portador atraviesan Sustituto. Señuelo y Polvo Ira no lo hacen girarse.",
+  },
+  "flash-fire": {
+    en: "Fire-type moves have no effect on the holder. Once one has touched it, its own Fire-type moves deal 1.5× damage until it faints, even if it Mega Evolves or loses this Ability.",
+    fr: "Les capacités de type Feu n'ont pas d'effet sur le porteur. Dès que l'une l'a touché, ses propres capacités Feu infligent 1,5 fois plus de dégâts jusqu'à son K.O., même s'il méga-évolue ou perd ce talent.",
+    es: "Los movimientos de tipo Fuego no afectan al portador. En cuanto uno lo alcanza, sus propios movimientos de tipo Fuego hacen 1,5 veces más daño hasta que se debilita, aunque megaevolucione o pierda esta habilidad.",
+  },
+  "toxic-boost": {
+    en: "While the holder is poisoned, its physical moves deal twice the damage.",
+    fr: "Quand le porteur est empoisonné, ses capacités physiques infligent deux fois plus de dégâts.",
+    es: "Cuando el portador está envenenado, sus movimientos físicos hacen el doble de daño.",
   },
   "screen-cleaner": {
     en: "When the holder withdraws or returns to its starting zone, removes every Reflect, Light Screen and Aurora Veil.",
@@ -1106,6 +1116,11 @@ export const ITEM_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOver
 
 /** Same contract, for moves: the official text tells of a mechanic the game does not have. */
 export const MOVE_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionOverride>> = {
+  "rock-slide": {
+    en: "Large boulders are hurled at the target, with a 20% chance to make it flinch.",
+    fr: "Envoie de gros rochers sur la cible, avec 20 % de chances de l'apeurer.",
+    es: "Lanza grandes pedruscos al objetivo, con un 20 % de probabilidad de amedrentarlo.",
+  },
   "behemoth-blade": {
     en: "The user becomes a gigantic sword and cuts the target.",
     fr: "Le lanceur se transforme en une immense épée et pourfend son adversaire.",
