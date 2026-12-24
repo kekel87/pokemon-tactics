@@ -6,6 +6,7 @@ import { strikeShell } from "../first-hit-shell";
 import { moveEffectiveness } from "../move-effectiveness";
 import { storeDamage } from "../stored-damage";
 import { strikeSubstituteInstead } from "../strike-substitute";
+import { surviveLethalHit } from "../survive-lethal-hit";
 
 /** What Tout ou Rien takes off its target: the caster's HP whatever the types, 0 against an immune one. */
 export function finalGambitDamage(caster: PokemonInstance, effectiveness: number): number {
@@ -54,7 +55,8 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     return shellEvents;
   }
 
-  const applied = Math.min(damage, target.currentHp);
+  const survival = surviveLethalHit(context, target, damage);
+  const applied = survival === null ? Math.min(damage, target.currentHp) : target.currentHp - 1;
   target.currentHp -= applied;
   storeDamage(target, caster.id, applied);
   context.shared.lastDamageDealt += applied;
@@ -77,6 +79,9 @@ export function handleFinalGambit(context: EffectContext): BattleEvent[] {
     },
   ];
 
+  if (survival !== null) {
+    events.push(...survival);
+  }
   if (target.currentHp <= 0) {
     events.push({ type: BattleEventType.PokemonKo, pokemonId: target.id, countdownStart: 0 });
   }

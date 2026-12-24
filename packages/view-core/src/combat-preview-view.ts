@@ -211,8 +211,19 @@ function buildVerdict(
         };
   }
 
+  const guard =
+    preview.survivalGuard !== null &&
+    isGuardKnownToPlayer(preview.survivalGuard, abilityKnown, itemKnown)
+      ? preview.survivalGuard
+      : null;
+  const caveat = guard
+    ? context.translate("combatPreview.verdict.unless", {
+        guard: context.translate(SURVIVAL_GUARD_LABEL[guard]),
+      })
+    : "";
+
   if (preview.isFatalGambit) {
-    return { outcome: CombatPreviewOutcome.GuaranteedKo, verdictLabel: "" };
+    return { outcome: CombatPreviewOutcome.GuaranteedKo, verdictLabel: caveat };
   }
 
   const damage = preview.damage;
@@ -231,17 +242,6 @@ function buildVerdict(
   if (damage.max < target.currentHp) {
     return { outcome: CombatPreviewOutcome.Survives, verdictLabel: "" };
   }
-
-  const guard =
-    preview.survivalGuard !== null &&
-    isGuardKnownToPlayer(preview.survivalGuard, abilityKnown, itemKnown)
-      ? preview.survivalGuard
-      : null;
-  const caveat = guard
-    ? context.translate("combatPreview.verdict.unless", {
-        guard: context.translate(SURVIVAL_GUARD_LABEL[guard]),
-      })
-    : "";
 
   return {
     outcome:

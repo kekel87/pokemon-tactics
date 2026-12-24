@@ -416,4 +416,12 @@ describe("Tout ou Rien", () => {
     expect(view?.attack.damageValue).toBe("—");
     expect(view?.target.preview?.remainingLabel).toBe("");
   });
+
+  it("names Ceinture Force, once the player knows of it", () => {
+    const verdict = (context: PresentationContext) =>
+      forecast(120, context, { maxHp: 50, heldItemId: HeldItemId.FocusSash })?.target.preview
+        ?.verdictLabel;
+    expect(verdict(testContext)).toContain("combatPreview.guard.focusSash");
+    expect(verdict(foggedContext)).toBe("");
+  });
 });
