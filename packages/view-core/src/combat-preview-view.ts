@@ -4,6 +4,7 @@ import {
   Category,
   EffectKind,
   getEffectivePowerFloor,
+  type HpLoss,
   type MoveDefinition,
   type MovePreview,
   type OhkoImmunity,
@@ -282,6 +283,33 @@ function buildCtTexts(
   };
 }
 
+/**
+ * The user's own loss. A recoil follows the HP really taken from the targets: under fog it would hand
+ * back the figures the panel hides, so only a price known beforehand is told.
+ */
+function buildUserLoss(
+  context: PresentationContext,
+  attacker: PokemonInstance,
+  move: MoveDefinition,
+  loss: HpLoss | null,
+  isTargetFogged: boolean,
+): InfoPanelAttack["userLoss"] {
+  const isDamageRecoil = move.effects.some(
+    (effect) => effect.kind === EffectKind.Recoil && effect.ofMaxHp !== true,
+  );
+  if (loss === null || (isTargetFogged && isDamageRecoil)) {
+    return null;
+  }
+  const amount = loss.min === loss.max ? `${loss.max}` : `${loss.min}–${loss.max}`;
+  const verdict =
+    loss.min >= attacker.currentHp
+      ? { key: "combatPreview.userLoss.ko", outcome: CombatPreviewOutcome.GuaranteedKo }
+      : loss.max >= attacker.currentHp
+        ? { key: "combatPreview.userLoss.possibleKo", outcome: CombatPreviewOutcome.PossibleKo }
+        : { key: "combatPreview.userLoss", outcome: CombatPreviewOutcome.Survives };
+  return { text: context.translate(verdict.key, { amount }), outcome: verdict.outcome };
+}
+
 export function buildCombatPreviewView(
   context: PresentationContext,
   engine: BattleEngine,
@@ -385,6 +413,14 @@ export function buildCombatPreviewView(
       // are locked in. Pression is billed per target and stacks on an AoE (`computePressureBonus`),
       // so the submenu tooltip can only show the base cost.
       ...buildCtTexts(context, engine, moveId, targetIds),
+      userLoss: buildUserLoss(
+        context,
+        attacker,
+        displayMove,
+        engine.previewUserHpLoss(attackerId, moveId, targetIds, targetPosition),
+        context.isEnemyInfoHidden() &&
+          targetIds.some((id) => state.pokemon.get(id)?.playerId !== attacker.playerId),
+      ),
       modifierChips: buildModifierChips(context, preview, displayMove),
       effectChip: buildSecondaryEffectChip(context, displayMove),
     },

@@ -20,6 +20,7 @@ export type * from "./field-zone";
 export type * from "./gender-ratio";
 export type * from "./granted-move-type";
 export type * from "./held-item-definition";
+export type * from "./hp-loss";
 export type * from "./localized-text";
 export type * from "./map-definition";
 export type * from "./map-format";
