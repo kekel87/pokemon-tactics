@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
+import { BattleEventType } from "../../enums/battle-event-type";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
 import { PokemonType } from "../../enums/pokemon-type";
@@ -62,4 +63,19 @@ describe("aqua-step", () => {
     expect(state.pokemon.get("caster")?.position).toEqual({ x: 2, y: 2 });
     expect(state.pokemon.get("caster")?.statStages.speed).toBe(1);
   });
+
+  it.each(["queenly-majesty", "dazzling", "armor-tail"])(
+    "repeated by Danseuse, it stops at %s like the first one",
+    (abilityId) => {
+      const { result, state } = cast("aqua-step", {
+        caster: { abilityId, currentHp: 300, maxHp: 300 },
+        foe: { abilityId: "dancer" },
+      });
+
+      expect(result.events).toContainEqual(
+        expect.objectContaining({ type: BattleEventType.AbilityActivated, abilityId }),
+      );
+      expect(state.pokemon.get("caster")?.currentHp).toBe(300);
+    },
+  );
 });
