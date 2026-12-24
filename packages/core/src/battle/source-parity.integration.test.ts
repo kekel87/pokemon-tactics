@@ -20,6 +20,7 @@ import {
 } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { cheekPouchHeals } from "./cheek-pouch";
+import { setWeather } from "./weather-system";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -241,5 +242,67 @@ describe("Bajoues (cheek-pouch)", () => {
       );
     expect(heals()).not.toEqual([]);
     expect(heals("other")).toEqual([]);
+  });
+});
+
+/** The most the move promises on the foe, once checked that the hit kept the promise. */
+function strongest(moveId: string, options: Parameters<typeof playMove>[1]): number {
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  const played = playMove(moveId, options);
+  foreseenDamage(played);
+  return played.forecast?.max ?? 0;
+}
+
+describe("the real Speed", () => {
+  const power = (caster: Partial<PokemonInstance>, foe: Partial<PokemonInstance> = {}) =>
+    strongest("electro-ball", { caster, foe, weather: Weather.Sun });
+
+  it("Boule Élek counts Chlorophylle, Mouchoir Choix and Délestage, not Ralentiqueue", () => {
+    const plain = power({});
+    expect(power({ abilityId: "chlorophyll" })).toBeGreaterThan(plain);
+    expect(power({ abilityId: "unburden", unburdenActive: true })).toBeGreaterThan(plain);
+    expect(power({}, { heldItemId: HeldItemId.ChoiceScarf })).toBeLessThan(plain);
+    expect(power({}, { heldItemId: HeldItemId.LaggingTail })).toBe(plain);
+  });
+
+  it("the war of weathers counts paralysis", () => {
+    const rain = (statusEffects: PokemonInstance["statusEffects"]) => {
+      const { state, engine } = setupMove("rain-dance", { caster: { statusEffects } });
+      setWeather(state, Weather.Sun, 5, "foe");
+      const foe = state.pokemon.get("foe");
+      const caster = state.pokemon.get("caster");
+      if (foe && caster) {
+        foe.combatStats = { ...foe.combatStats, speed: caster.combatStats.speed - 10 };
+      }
+      vi.spyOn(Math, "random").mockReturnValue(0.99);
+      engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "caster",
+        moveId: "rain-dance",
+        targetPosition: { x: 2, y: 2 },
+      });
+      return state.weather;
+    };
+    expect(rain([])).toBe(Weather.Sun);
+    expect(rain([{ type: StatusType.Paralyzed, remainingTurns: null }])).toBe(Weather.Rain);
+  });
+});
+
+describe("Parapluie Solide (utility-umbrella)", () => {
+  it("keeps the rain, not the sand, from weakening Lame Solaire", () => {
+    const damage = (weather: Weather, heldItemId?: HeldItemId) =>
+      strongest("solar-blade", {
+        weather,
+        caster: {
+          heldItemId,
+          chargingMove: { moveId: "solar-blade", targetPosition: FOE_TILE },
+          lockedMoveId: "solar-blade",
+        },
+      });
+    expect(damage(Weather.Rain)).toBeLessThan(damage(Weather.None));
+    expect(damage(Weather.Rain, HeldItemId.UtilityUmbrella)).toBe(damage(Weather.None));
+    expect(damage(Weather.Sandstorm, HeldItemId.UtilityUmbrella)).toBeLessThan(
+      damage(Weather.None),
+    );
   });
 });

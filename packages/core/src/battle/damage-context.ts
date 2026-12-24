@@ -110,7 +110,7 @@ const SOLAR_WEAKENING_WEATHER: ReadonlySet<Weather> = new Set<Weather>([
 
 /**
  * Lance-Soleil (solar-beam) and Lame Solaire (solar-blade) are halved by any weather that hides the
- * sun. Hydrovapeur (hydro-steam) gains from the sun, unless its user stands under a Parapluie Solide.
+ * sun; a Parapluie Solide keeps the rain, and the sun Hydrovapeur (hydro-steam) gains from, off its holder.
  */
 function weatherBpFor(
   state: BattleState,
@@ -118,16 +118,16 @@ function weatherBpFor(
   move: MoveDefinition,
   activeWeather: Weather,
 ): number {
-  if (
-    thrivesInSun(move, activeWeather) &&
-    activeHeldItemId(state, attacker) !== HeldItemId.UtilityUmbrella
-  ) {
+  const isUnderUmbrella = activeHeldItemId(state, attacker) === HeldItemId.UtilityUmbrella;
+  if (thrivesInSun(move, activeWeather) && !isUnderUmbrella) {
     return 1.5;
   }
   const base = getWeatherBpModifier(move.type, activeWeather);
-  return SOLAR_MOVE_IDS.has(move.id) && SOLAR_WEAKENING_WEATHER.has(activeWeather)
-    ? base * 0.5
-    : base;
+  const isWeakened =
+    SOLAR_MOVE_IDS.has(move.id) &&
+    SOLAR_WEAKENING_WEATHER.has(activeWeather) &&
+    !(isUnderUmbrella && activeWeather === Weather.Rain);
+  return isWeakened ? base * 0.5 : base;
 }
 
 /**

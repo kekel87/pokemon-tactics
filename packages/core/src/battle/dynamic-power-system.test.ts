@@ -331,7 +331,7 @@ describe("resolveDynamicPower", () => {
         move(DynamicPowerKind.AllyFaintCountScaled, 50),
         attacker,
         attacker,
-        state,
+        { state },
       ).power;
     }
 

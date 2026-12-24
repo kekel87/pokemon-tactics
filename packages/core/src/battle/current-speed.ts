@@ -1,9 +1,109 @@
 import { StatName } from "../enums/stat-name";
+import { StatusType } from "../enums/status-type";
+import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { DEFAULT_STATUS_RULES, type StatusRules } from "../types/status-rules";
+import type { AbilityHandlerRegistry } from "./ability-handler-registry";
+import { effectiveBaseSpeed } from "./effective-base-speed";
 import { effectiveCombatStats } from "./effective-combat-stats";
-import { getEffectiveStat } from "./stat-modifier";
+import { effectiveHeldItem } from "./effective-held-item";
+import { getFieldTerrainAt } from "./field-terrain-system";
+import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { paradoxSpeedMultiplier } from "./paradox-boost";
+import { getEffectiveStat, isMajorStatus } from "./stat-modifier";
+import { tailwindSpeedMultiplier } from "./tailwind-system";
+import { effectiveWeather } from "./weather-system";
 
-/** The Speed that settles who goes first when several mons act at the same instant. */
-export function currentSpeed(pokemon: PokemonInstance): number {
-  return getEffectiveStat(effectiveCombatStats(pokemon).speed, pokemon.statStages[StatName.Speed]);
+const SLOW_START_SPEED_MULTIPLIER = 0.5;
+
+/** The board a Speed is read on. */
+export interface SpeedContext {
+  state: BattleState;
+  abilityRegistry?: AbilityHandlerRegistry | undefined;
+  itemRegistry?: HeldItemHandlerRegistry | undefined;
+  statusRules?: StatusRules | undefined;
+}
+
+/** What its status, its talent and the field do to a mon's Speed; its stages and its item are apart. */
+export function conditionSpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance): number {
+  return statusSpeedMultiplier(context, pokemon) * abilitySpeedMultiplier(context, pokemon);
+}
+
+/** Paralysis halves the Speed; Pied Véloce (quick-feet) turns any major status into a boost. */
+function statusSpeedMultiplier(
+  { abilityRegistry, statusRules = DEFAULT_STATUS_RULES }: SpeedContext,
+  pokemon: PokemonInstance,
+): number {
+  const boost = abilityRegistry?.getForPokemon(pokemon)?.statusSpeedBoost;
+  if (boost && pokemon.statusEffects.some((status) => isMajorStatus(status.type))) {
+    return boost.multiplier;
+  }
+  return pokemon.statusEffects.some((status) => status.type === StatusType.Paralyzed)
+    ? statusRules.paralysis.speedMult
+    : 1;
+}
+
+/** Surf Caudal (surge-surfer): what the terrain under the holder does to its Speed. */
+export function terrainSpeedMultiplier(
+  { state, abilityRegistry }: SpeedContext,
+  pokemon: PokemonInstance,
+): number {
+  const boost = abilityRegistry?.getForPokemon(pokemon)?.terrainSpeedBoost;
+  return boost !== undefined && getFieldTerrainAt(state, pokemon.position) === boost.terrain
+    ? boost.multiplier
+    : 1;
+}
+
+/**
+ * Glissade and the like under their weather, Surf Caudal on its terrain, Début Calme, Paléosynthèse
+ * and Charge Quantique.
+ */
+function abilitySpeedMultiplier(context: SpeedContext, pokemon: PokemonInstance): number {
+  const { state, abilityRegistry } = context;
+  const handler = abilityRegistry?.getForPokemon(pokemon);
+  if (!handler || pokemon.currentHp <= 0) {
+    return 1;
+  }
+  const weather = effectiveWeather(
+    state,
+    (mon) =>
+      mon.currentHp > 0 && abilityRegistry?.getForPokemon(mon)?.suppressesWeatherEffects === true,
+  );
+  const { weatherSpeedBoost, slowStartTurns = 0 } = handler;
+  const weatherMultiplier =
+    weatherSpeedBoost?.weather === weather ? weatherSpeedBoost.multiplier : 1;
+  const slowStartMultiplier =
+    (pokemon.abilityTurnCounter ?? 0) < slowStartTurns ? SLOW_START_SPEED_MULTIPLIER : 1;
+  return (
+    weatherMultiplier *
+    terrainSpeedMultiplier(context, pokemon) *
+    slowStartMultiplier *
+    paradoxSpeedMultiplier(state, pokemon, weather)
+  );
+}
+
+/** The Speed the panel shows: everything but the item, which the player may not have seen. */
+export function speedWithoutItem(context: SpeedContext, pokemon: PokemonInstance): number {
+  // Délestage, Permuvitesse, Poudre Vite act on the base Speed.
+  const ownBase = pokemon.transformState?.baseSpeed ?? pokemon.baseStats.speed;
+  const baseFactor = ownBase > 0 ? effectiveBaseSpeed(pokemon) / ownBase : 1;
+  const staged = getEffectiveStat(
+    effectiveCombatStats(pokemon).speed * baseFactor,
+    pokemon.statStages[StatName.Speed],
+  );
+  return Math.floor(staged * conditionSpeedMultiplier(context, pokemon));
+}
+
+/**
+ * The real Speed of a mon, for what compares two of them: the war of weathers, who goes first at the
+ * same instant, Gyroballe and Boule Élek.
+ */
+export function currentSpeed(context: SpeedContext, pokemon: PokemonInstance): number {
+  const item = effectiveHeldItem(context.state, pokemon, context.itemRegistry);
+  const itemMultiplier = item?.actsLast === true ? 1 : (item?.onCtGainModify?.({ pokemon }) ?? 1);
+  return Math.floor(
+    speedWithoutItem(context, pokemon) *
+      itemMultiplier *
+      tailwindSpeedMultiplier(context.state, pokemon),
+  );
 }

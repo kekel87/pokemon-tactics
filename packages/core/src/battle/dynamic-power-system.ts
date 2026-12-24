@@ -7,6 +7,7 @@ import { StatusType } from "../enums/status-type";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import { currentSpeed, type SpeedContext } from "./current-speed";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveCombatStats } from "./effective-combat-stats";
 import { effectiveWeight } from "./effective-weight";
@@ -24,6 +25,8 @@ interface DynamicPowerInput {
   battleState?: BattleState;
   /** Present during real resolution; needed by item-driven kinds (fling). */
   itemRegistry?: HeldItemHandlerRegistry;
+  /** Present during real resolution; Gyroballe and Boule Élek read the real Speeds on it. */
+  speedContext?: SpeedContext;
 }
 
 const TARGET_HP_SCALED_DEFAULT_MAX = 100;
@@ -47,19 +50,6 @@ function isPoisoned(pokemon: PokemonInstance): boolean {
   return pokemon.statusEffects.some(
     (effect) => effect.type === StatusType.Poisoned || effect.type === StatusType.BadlyPoisoned,
   );
-}
-
-function isParalyzed(pokemon: PokemonInstance): boolean {
-  return pokemon.statusEffects.some((effect) => effect.type === StatusType.Paralyzed);
-}
-
-/** In-battle speed including stat stages and the Champions paralysis -50% penalty. */
-function effectiveSpeed(pokemon: PokemonInstance): number {
-  const withStages = getEffectiveStat(
-    effectiveCombatStats(pokemon).speed,
-    pokemon.statStages[StatName.Speed],
-  );
-  return isParalyzed(pokemon) ? Math.floor(withStages * 0.5) : withStages;
 }
 
 function sumPositiveStages(pokemon: PokemonInstance): number {
@@ -94,13 +84,20 @@ function lowHpPower(pokemon: PokemonInstance): number {
   return 20;
 }
 
+/** Without a board (tooltips), the Speed counts its stages alone. */
+function speedOf({ speedContext }: DynamicPowerInput, pokemon: PokemonInstance): number {
+  return speedContext === undefined
+    ? getEffectiveStat(effectiveCombatStats(pokemon).speed, pokemon.statStages[StatName.Speed])
+    : currentSpeed(speedContext, pokemon);
+}
+
 /** electro-ball — power by the user/target speed ratio. */
-function speedRatioPower(attacker: PokemonInstance, target: PokemonInstance): number {
-  const targetSpeed = effectiveSpeed(target);
+function speedRatioPower(input: DynamicPowerInput): number {
+  const targetSpeed = speedOf(input, input.target);
   if (targetSpeed <= 0) {
     return 150;
   }
-  const ratio = effectiveSpeed(attacker) / targetSpeed;
+  const ratio = speedOf(input, input.attacker) / targetSpeed;
   if (ratio >= 4) {
     return 150;
   }
@@ -117,12 +114,12 @@ function speedRatioPower(attacker: PokemonInstance, target: PokemonInstance): nu
 }
 
 /** gyro-ball — floor(25 * targetSpeed / userSpeed + 1), capped at 150. */
-function speedRatioInversePower(attacker: PokemonInstance, target: PokemonInstance): number {
-  const userSpeed = effectiveSpeed(attacker);
+function speedRatioInversePower(input: DynamicPowerInput): number {
+  const userSpeed = speedOf(input, input.attacker);
   if (userSpeed <= 0) {
     return 1;
   }
-  return Math.min(150, Math.floor((25 * effectiveSpeed(target)) / userSpeed + 1));
+  return Math.min(150, Math.floor((25 * speedOf(input, input.target)) / userSpeed + 1));
 }
 
 /** low-kick / grass-knot — power by the target's body weight in kilograms. */
@@ -231,11 +228,8 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
     ({ move, attacker }) => (attacker.heldItemId === undefined ? move.power * 2 : move.power),
   ],
   [DynamicPowerKind.StoredPower, ({ attacker }) => 20 + 20 * sumPositiveStages(attacker)],
-  [DynamicPowerKind.SpeedRatio, ({ attacker, target }) => speedRatioPower(attacker, target)],
-  [
-    DynamicPowerKind.SpeedRatioInverse,
-    ({ attacker, target }) => speedRatioInversePower(attacker, target),
-  ],
+  [DynamicPowerKind.SpeedRatio, speedRatioPower],
+  [DynamicPowerKind.SpeedRatioInverse, speedRatioInversePower],
   [DynamicPowerKind.LowHpSelf, ({ attacker }) => lowHpPower(attacker)],
   [
     DynamicPowerKind.TargetHpHalfDouble,
@@ -355,8 +349,7 @@ export function resolveDynamicPower(
   move: MoveDefinition,
   attacker: PokemonInstance,
   target: PokemonInstance,
-  battleState?: BattleState,
-  itemRegistry?: HeldItemHandlerRegistry,
+  speedContext?: SpeedContext,
 ): MoveDefinition {
   if (!move.dynamicPower) {
     return move;
@@ -365,7 +358,14 @@ export function resolveDynamicPower(
   if (!resolver) {
     return move;
   }
-  const resolved = resolver({ move, attacker, target, battleState, itemRegistry });
+  const resolved = resolver({
+    move,
+    attacker,
+    target,
+    battleState: speedContext?.state,
+    itemRegistry: speedContext?.itemRegistry,
+    speedContext,
+  });
   const power = Math.max(1, Math.floor(resolved * (move.dynamicPowerMultiplier ?? 1)));
   return { ...move, power };
 }

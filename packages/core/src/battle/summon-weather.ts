@@ -2,7 +2,7 @@ import { Weather } from "../enums/weather";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
-import { currentSpeed } from "./current-speed";
+import { currentSpeed, type SpeedContext } from "./current-speed";
 import { activeHeldItemId } from "./field-global-system";
 import { applyWeatherWar, effectiveWeatherTurns, setWeather } from "./weather-system";
 
@@ -13,33 +13,38 @@ export interface WeatherSummon {
 }
 
 /** A standing weather only gives way to a setter at most as fast as the one who brought it. */
-export function canImposeWeather(state: BattleState, setter: PokemonInstance): boolean {
-  const currentSetter = state.weatherSetterPokemonId
-    ? state.pokemon.get(state.weatherSetterPokemonId)
-    : undefined;
+export function canImposeWeather(
+  context: SpeedContext,
+  setter: PokemonInstance,
+  currentSetter: PokemonInstance | undefined,
+): boolean {
   return (
-    state.weather === Weather.None ||
+    context.state.weather === Weather.None ||
     currentSetter === undefined ||
-    currentSpeed(setter) <= currentSpeed(currentSetter)
+    currentSpeed(context, setter) <= currentSpeed(context, currentSetter)
   );
 }
 
+/** The mon that brought the standing weather. */
+export function weatherSetter(state: BattleState): PokemonInstance | undefined {
+  return state.weatherSetterPokemonId ? state.pokemon.get(state.weatherSetterPokemonId) : undefined;
+}
+
 export function summonWeather(
-  state: BattleState,
+  context: SpeedContext,
   { setter, weather, baseTurns }: WeatherSummon,
 ): BattleEvent[] {
+  const { state } = context;
   const turns = effectiveWeatherTurns(activeHeldItemId(state, setter), weather, baseTurns);
   if (state.weather === Weather.None || state.weather === weather) {
     return setWeather(state, weather, turns, setter.id);
   }
-  const currentSetter = state.weatherSetterPokemonId
-    ? state.pokemon.get(state.weatherSetterPokemonId)
-    : undefined;
+  const currentSetter = weatherSetter(state);
   return applyWeatherWar(
     state,
     weather,
-    currentSpeed(setter),
-    currentSetter ? currentSpeed(currentSetter) : Number.POSITIVE_INFINITY,
+    currentSpeed(context, setter),
+    currentSetter ? currentSpeed(context, currentSetter) : Number.POSITIVE_INFINITY,
     setter.id,
     turns,
   ).events;
@@ -47,10 +52,12 @@ export function summonWeather(
 
 /** Fastest first, so the slowest setter has the last word. On a Speed tie, the last one listed. */
 export function summonWeathersBySpeed(
-  state: BattleState,
+  context: SpeedContext,
   summons: readonly WeatherSummon[],
 ): BattleEvent[] {
   return [...summons]
-    .sort((first, second) => currentSpeed(second.setter) - currentSpeed(first.setter))
-    .flatMap((summon) => summonWeather(state, summon));
+    .sort(
+      (first, second) => currentSpeed(context, second.setter) - currentSpeed(context, first.setter),
+    )
+    .flatMap((summon) => summonWeather(context, summon));
 }
