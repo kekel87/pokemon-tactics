@@ -1454,14 +1454,26 @@ export class BattleEngine {
     });
     const attacker = copyOf(this.asItWillStrike(user, this.resolveEffectiveMove(user, move)));
     const receiver = user.id === target.id ? attacker : copyOf(target);
-    const attackerTypes = this.effectiveTypesOf(attacker);
-    const events = processEffects({
+    const events = this.dryRun(attacker, receiver, move, this.state, random);
+    const hasFailed = events.some((event) => event.type === BattleEventType.MoveFailed);
+    return { user: attacker, target: receiver, hasFailed };
+  }
+
+  /** The effects of a move alone, written onto the mons and the board it is given: hand it copies. */
+  private dryRun(
+    attacker: PokemonInstance,
+    receiver: PokemonInstance,
+    move: MoveDefinition,
+    state: BattleState,
+    random: RandomFn,
+  ): BattleEvent[] {
+    return processEffects({
       attacker,
       targets: [receiver],
       move,
-      state: this.state,
+      state,
       typeChart: this.typeChart,
-      attackerTypes,
+      attackerTypes: this.effectiveTypesOf(attacker),
       targetTypesMap: new Map([[receiver.id, this.effectiveTypesOf(receiver)]]),
       typesOf: (other) => this.effectiveTypesOf(other),
       moveTypeOf: (id) => this.moveRegistry.get(id)?.type,
@@ -1474,8 +1486,42 @@ export class BattleEngine {
       abilityRegistry: this.abilityRegistry ?? undefined,
       itemRegistry: this.itemRegistry ?? undefined,
     });
-    const hasFailed = events.some((event) => event.type === BattleEventType.MoveFailed);
-    return { user: attacker, target: receiver, hasFailed };
+  }
+
+  /**
+   * True if a status move would change nothing on that target, nor win its user anything: immune,
+   * shielded, or already as the move would leave it. Judges the board as it stands: hide from it (`withMonsAs`) what the asker
+   * isn't supposed to know.
+   */
+  isStatusMoveIdleOn(
+    attackerId: string,
+    moveId: string,
+    targetId: string,
+    aim?: Position,
+  ): boolean {
+    const user = this.state.pokemon.get(attackerId);
+    const target = this.state.pokemon.get(targetId);
+    const rawMove = this.moveRegistry.get(moveId);
+    if (!user || !target || !rawMove || attackerId === targetId) {
+      return false;
+    }
+    const move = this.resolveEffectiveMove(user, rawMove);
+    // A move that calls another does nothing by itself.
+    if (isOffensiveMove(move) || move.callMove !== undefined) {
+      return false;
+    }
+    if (this.isMoveWastedOn(attackerId, moveId, targetId, true, undefined, aim)) {
+      return true;
+    }
+    const board = structuredClone(this.state);
+    const attacker = structuredClone(this.asItWillStrike(user, move));
+    const receiver = structuredClone(target);
+    board.pokemon.set(attacker.id, attacker).set(receiver.id, receiver);
+    const snapshot = () => JSON.stringify({ ...board, pokemon: [...board.pokemon.values()] });
+    const before = snapshot();
+    // Every chance comes off: only what can never happen counts.
+    this.dryRun(attacker, receiver, move, board, () => 0);
+    return snapshot() === before;
   }
 
   private dashTraversal(pokemon: PokemonInstance): TraversalContext {
