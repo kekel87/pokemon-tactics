@@ -19,7 +19,6 @@ import {
   type StartMessage,
 } from "@pokemon-tactic/network";
 import { Modal } from "@pokemon-tactic/ui-dom";
-import { loadSprites } from "@pokemon-tactic/view-core";
 import { buildOnlineTelemetryTeams, buildTelemetryTeams } from "../../../analytics/team-telemetry";
 import {
   countAction,
@@ -31,10 +30,8 @@ import {
 } from "../../../analytics/telemetry";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import type { NetworkIntent } from "../../../app/screens";
-import { cryId } from "../../../audio/cry-id";
 import { musicDisplayName } from "../../../audio/music-names";
 import { resolveMusicId } from "../../../audio/music-tracks";
-import { preloadSoundBundle } from "../../../audio/sound-bank";
 import { getLanguage, t } from "../../../i18n";
 import type { TranslationKey } from "../../../i18n/types";
 import { focusableControls } from "../../../input/focus-navigation";
@@ -53,6 +50,7 @@ import {
 import { getSettings, updateSettings } from "../../../settings";
 import { generateRandomTeamSlots } from "../../../team/team-generator";
 import { createSavedEmptyTeam } from "../../../team/team-helpers";
+import { type KnownTeams, warmBattleFiles } from "../../../team/warm-battle-files";
 import { openMapPickerModal } from "../../map-select/MapPickerModal";
 import { openMusicPickerModal } from "../../music-select/MusicPickerModal";
 import { TeamEditView } from "../../team/TeamEditView";
@@ -1348,31 +1346,14 @@ export function createTeamSelectScreen(navigate: Navigate): Screen<"team-select"
   const isSelfReady = (): boolean =>
     roomView?.seats.find((seat) => seat.seat === room?.seat)?.ready === true;
 
-  /**
-   * Fetches the chosen teams' sprites while the player is still on this screen, then the battle's
-   * sounds — once every team is known only: a sound file still downloading at launch would slow down
-   * the sprites of a team drawn or picked last.
-   */
-  const warmChosenTeams = async (): Promise<void> => {
-    const pokemonIds = slots.flatMap(
-      (slot) => slot.assignedTeam?.slots.map(({ pokemonId }) => pokemonId) ?? [],
-    );
-    try {
-      await loadSprites(pokemonIds);
-    } catch {
-      // Only a head start: the battle asks again, and reports a download that fails.
-      return;
-    }
-    if (slots.every((slot) => slot.assignedTeam !== null)) {
-      preloadSoundBundle(pokemonIds.map(cryId));
-    }
-  };
+  const knownTeams = (): KnownTeams =>
+    slots.map((slot) => slot.assignedTeam?.slots.map(({ pokemonId }) => pokemonId) ?? null);
 
   const render = (): void => {
     if (!root) {
       return;
     }
-    void warmChosenTeams();
+    void warmBattleFiles(knownTeams);
     // Le re-rendu reconstruit tout le sous-arbre, ce qui éjecterait le focus vers `<body>` à chaque
     // appui sur un segment (`.claude/rules/html.md`). Le helper partagé retrouve le contrôle par son
     // adresse logique — il a d'abord été écrit ici, puis extrait quand le retour humain a montré que

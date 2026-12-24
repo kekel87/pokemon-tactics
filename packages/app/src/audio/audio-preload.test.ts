@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MusicBus, soundReady } from "./audio-player";
 import { AUDIO_LOAD_CAP_MS, battleAudioReady, menuAudioReady } from "./audio-preload";
 import { preloadMusic } from "./music-player";
-import { soundBundleReady } from "./sound-bank";
+import { forgetFailedSounds, soundBundleReady } from "./sound-bank";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -15,7 +15,10 @@ vi.mock("./audio-player", () => ({
 }));
 vi.mock("./interface-sounds", () => ({ INTERFACE_SOUNDS: ["ui:move", "ui:open", "ui:error"] }));
 vi.mock("./music-player", () => ({ preloadMusic: vi.fn() }));
-vi.mock("./sound-bank", () => ({ soundBundleReady: vi.fn() }));
+vi.mock("./sound-bank", () => ({
+  forgetFailedSounds: vi.fn(),
+  soundBundleReady: vi.fn(),
+}));
 
 const MENU_THEME = "rs-center";
 const BATTLE_TRACK = "bw-trainer";
@@ -118,6 +121,17 @@ describe("audio preload", () => {
 
       expect(await elapse(1)).toBe(true);
       expect(vi.mocked(soundBundleReady).mock.calls).toEqual([[CRIES]]);
+    });
+
+    it("gives what had failed a new try before asking for the sounds", async () => {
+      vi.mocked(forgetFailedSounds).mockClear();
+      watch(battleAudioReady(undefined, FIGHTERS));
+      await elapse(0);
+
+      expect(forgetFailedSounds).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(forgetFailedSounds).mock.invocationCallOrder[0]).toBeLessThan(
+        vi.mocked(soundBundleReady).mock.invocationCallOrder[0] ?? 0,
+      );
     });
 
     it("counts the cap from the call, not from the sprites", async () => {

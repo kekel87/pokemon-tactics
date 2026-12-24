@@ -67,7 +67,13 @@ const ATTACKER_ID = "p1-raichu";
 const TARGET_ID = "p2-bulbasaur";
 const MOVE_ID = "thunderbolt";
 
-const SPECIES: Record<string, string> = { [ATTACKER_ID]: "raichu", [TARGET_ID]: "bulbasaur" };
+const STARTING_SPECIES = ["raichu", "bulbasaur"];
+const LATECOMER_ID = "p2-garchomp";
+const SPECIES: Record<string, string> = {
+  [ATTACKER_ID]: "raichu",
+  [TARGET_ID]: "bulbasaur",
+  [LATECOMER_ID]: "garchomp",
+};
 
 const ATTACK_START: PresentationCue = {
   kind: PresentationCueKind.AttackStart,
@@ -143,7 +149,7 @@ describe("createBattleAudio", () => {
 
   const mount = (turnCries = true): void => {
     audio = createBattleAudio({
-      species: Object.values(SPECIES),
+      species: STARTING_SPECIES,
       speciesOf: (pokemonId) => SPECIES[pokemonId],
       isSoundMove: () => isSoundMove,
       turnCries,
@@ -233,9 +239,9 @@ describe("createBattleAudio", () => {
     });
 
     it("asks for the cry of a Pokémon that was not there as the battle started", () => {
-      audio.onCue(FAINT);
+      audio.onCue({ kind: PresentationCueKind.Faint, pokemonId: LATECOMER_ID });
 
-      expect(vi.mocked(preloadSoundBundle).mock.calls).toEqual([[["cry:bulbasaur"]]]);
+      expect(vi.mocked(preloadSoundBundle).mock.calls).toEqual([[["cry:garchomp"]]]);
     });
   });
 

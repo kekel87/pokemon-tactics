@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { Plugin, PluginOption } from "vite";
 import { defineConfig } from "vite";
+import spriteManifest from "./public/assets/sprites/sprites-manifest.json" with { type: "json" };
 import {
   NARROW_SCREEN_BUCKET,
   SCREEN_BUCKETS,
@@ -218,6 +219,8 @@ export default defineConfig({
   },
   define: {
     __APP_VERSION__: JSON.stringify(resolveAppVersion()),
+    // Connue dès le build, elle laisse `sprites-base.bin` partir en même temps que le manifeste.
+    __SPRITE_BASE_HASH__: JSON.stringify(spriteManifest.files.base.hash),
   },
   build: {
     target: "es2022",

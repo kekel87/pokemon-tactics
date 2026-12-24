@@ -267,6 +267,12 @@ let lastMenuCry: PlayingSound | null = null;
 
 /** A Pokémon's cry outside combat (team builder): a new one cuts the previous, never piles up. */
 export function playMenuCry(pokemonId: string): void {
-  lastMenuCry?.stop();
+  stopMenuCry();
   lastMenuCry = playSound(cryId(pokemonId));
+}
+
+/** The team builder closes: its cry stops, even one whose file is still downloading. */
+export function stopMenuCry(): void {
+  lastMenuCry?.stop();
+  lastMenuCry = null;
 }

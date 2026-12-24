@@ -734,7 +734,12 @@ packages/app/public/assets/sprites/  ← commités/shippés
   script qui le fabrique) : sprites, planches, sons, `world-map.png`, `move-effects.png` (empreinte dans le module
   généré). Les manifestes portent la version du jeu (`packages/app/src/utils/manifest-url.ts`). Un nouveau
   fichier de ce genre suit la même règle ; `content-hashes.test.ts` compare empreintes et octets.
-- **Boot (SplashScreen)** : `loadSpriteBundle()` dans `packages/view-core/src/sprite-bundle.ts` charge le manifeste, puis `sprites-base.bin`, barre de progression, octets gardés en RAM.
+- **Publication sous un onglet ouvert** : un paquet dont la taille ne suit pas le manifeste en mémoire fait relire
+  le manifeste une fois sans cache, puis reprendre le paquet (sprites et sons) ; chaque fichier garde le manifeste
+  qui le décrit. Si rien ne s'accorde, `SpriteFilesOutdatedError` : retour au menu, qui demande de recharger la page.
+- **Échec de chargement d'un combat** : retour au menu avec la raison (`packages/app/src/app/load-failure.ts`), la
+  sauvegarde de reprise gardée. Un son en échec est redemandé au combat suivant, jamais pendant le combat.
+- **Boot (SplashScreen)** : `loadSpriteBundle()` dans `packages/view-core/src/sprite-bundle.ts` charge ensemble le manifeste et `sprites-base.bin` (empreinte injectée au build, `__SPRITE_BASE_HASH__`), barre de progression, octets gardés en RAM.
 - **Par combat** : `preloadCombatSprites(ids)` attend `loadSprites(ids)`, qui télécharge les fichiers de génération manquants (une fois chacun, promesse partagée), derrière le voile de chargement. `getResolvedAtlas` reste synchrone et lève si le fichier n'est pas chargé. Un changement d'espèce en combat (`setSpecies`, Morphing, forme) charge d'abord, puis bascule, en ignorant une demande dépassée. Cache navigateur → reloads instantanés.
 - **Par combattant (lazy)** : `getAtlasBlobUrl(id)` slice le `.bin` aux offsets du manifeste → `Blob` → `URL.createObjectURL` → `new Texture(blobUrl, scene)`. Upload GPU seulement pour les ~12 combattants actifs — VRAM identique à l'ancien pipeline.
 - **Cache applicatif** : `Map<pokemonId, blobUrl>` permanent par session (décision #541 — pas de révocation). Combat suivant réutilise les URLs sans refetch.

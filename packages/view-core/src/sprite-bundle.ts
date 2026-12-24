@@ -64,12 +64,23 @@ interface SpriteManifest {
 
 /** One downloaded sprite file: its bytes and the parsed JSON of every atlas in it. */
 interface LoadedSpriteFile {
+  /** The manifest whose ranges describe these bytes. */
+  manifest: SpriteManifest;
   bytes: Uint8Array<ArrayBuffer>;
   jsonById: Record<string, AtlasJson>;
 }
 
-interface LoadedBundle {
+/** Where the files come from. `latest` replaces the boot manifest once a release has gone out. */
+interface SpriteSource {
   basePath: string;
+  version: string;
+  latest: SpriteManifest;
+  refreshing: Promise<SpriteManifest> | null;
+}
+
+interface LoadedBundle {
+  source: SpriteSource;
+  /** The boot manifest: the one the portrait and icon sheets in memory follow. */
   manifest: SpriteManifest;
   portraitSheetUrl: string;
   itemIconSheetUrl: string;
@@ -77,6 +88,12 @@ interface LoadedBundle {
 
 /** Optional progress reporter for the splash screen: fraction in [0, 1]. */
 export type SpriteBundleProgress = (fraction: number) => void;
+
+/**
+ * The server's sprite files no longer match this page, even after reading the manifest again: a
+ * release went out while the tab was open. Only a page reload gets out of it.
+ */
+export class SpriteFilesOutdatedError extends Error {}
 
 const DEFAULT_BASE_PATH = "assets/sprites";
 /** The file loaded at boot: the Clonage doll and the trainers. */
@@ -98,8 +115,9 @@ const atlasBlobUrls = new Map<string, string>();
 async function fetchBytesWithProgress(
   url: string,
   onProgress?: SpriteBundleProgress,
+  init?: RequestInit,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const response = await fetch(url);
+  const response = await fetch(url, init);
   if (!response.ok) {
     throw new Error(
       `Failed to fetch sprite file ${url}: ${response.status} ${response.statusText}`,
@@ -151,9 +169,14 @@ async function inflateJsonBlock(
   return JSON.parse(await new Response(stream).text()) as Record<string, AtlasJson>;
 }
 
-async function fetchManifest(basePath: string, version: string): Promise<SpriteManifest> {
+async function fetchManifest(
+  basePath: string,
+  version: string,
+  init?: RequestInit,
+): Promise<SpriteManifest> {
   const response = await fetch(
     `${basePath}/sprites-manifest.json?v=${encodeURIComponent(version)}`,
+    init,
   );
   if (!response.ok) {
     throw new Error(`Failed to fetch sprite manifest: ${response.status}`);
@@ -169,12 +192,74 @@ function fileDescriptor(manifest: SpriteManifest, key: string): SpriteManifest["
   return descriptor;
 }
 
+/** The JSON block closes the file: bytes of another length are another version of it. */
+function isDescribedBy(bytes: Uint8Array, manifest: SpriteManifest, key: string): boolean {
+  const [offset, length] = fileDescriptor(manifest, key).json;
+  return bytes.length === offset + length;
+}
+
+/** The manifest that replaced `stale` on the server, read once past the browser's cache. */
+function refreshManifest(source: SpriteSource, stale: SpriteManifest): Promise<SpriteManifest> {
+  if (source.latest !== stale) {
+    return Promise.resolve(source.latest);
+  }
+  source.refreshing ??= fetchManifest(source.basePath, source.version, { cache: "no-cache" })
+    .then((manifest) => {
+      if (manifest.version !== stale.version) {
+        throw new SpriteFilesOutdatedError("The sprite files have changed format.");
+      }
+      source.latest = manifest;
+      return manifest;
+    })
+    .finally(() => {
+      source.refreshing = null;
+    });
+  return source.refreshing;
+}
+
+function spriteFileUrl(basePath: string, key: string, hash: string): string {
+  return `${basePath}/sprites-${key}.bin?v=${hash}`;
+}
+
+/**
+ * One sprite file with the manifest that describes it. A tab left open during a release holds the
+ * former manifest while the server already has the new files: the manifest is then read again, and the
+ * file with it. `early`: its download, when it started before the manifest came in.
+ */
+async function fetchSpriteFile(
+  source: SpriteSource,
+  key: string,
+  onProgress?: SpriteBundleProgress,
+  early?: Promise<Uint8Array<ArrayBuffer>>,
+): Promise<{ manifest: SpriteManifest; bytes: Uint8Array<ArrayBuffer> }> {
+  const known = source.latest;
+  const download = (
+    manifest: SpriteManifest,
+    init?: RequestInit,
+  ): Promise<Uint8Array<ArrayBuffer>> =>
+    fetchBytesWithProgress(
+      spriteFileUrl(source.basePath, key, fileDescriptor(manifest, key).hash),
+      onProgress,
+      init,
+    );
+  const bytes = await (early ?? download(known));
+  if (isDescribedBy(bytes, known, key)) {
+    return { manifest: known, bytes };
+  }
+  const manifest = await refreshManifest(source, known);
+  const newBytes = await download(manifest, { cache: "reload" });
+  if (!isDescribedBy(newBytes, manifest, key)) {
+    throw new SpriteFilesOutdatedError(`Sprite file "${key}" does not match its manifest.`);
+  }
+  return { manifest, bytes: newBytes };
+}
+
 /** Downloads one sprite file and parses its JSON block, once (concurrent callers share it). */
 function loadSpriteFile(
-  basePath: string,
+  source: SpriteSource,
   key: string,
-  descriptor: SpriteManifest["files"][string],
   onProgress?: SpriteBundleProgress,
+  early?: Promise<Uint8Array<ArrayBuffer>>,
 ): Promise<void> {
   if (loadedFiles.has(key)) {
     onProgress?.(1);
@@ -185,12 +270,10 @@ function loadSpriteFile(
     return pending;
   }
   const download = (async () => {
-    const bytes = await fetchBytesWithProgress(
-      `${basePath}/sprites-${key}.bin?v=${descriptor.hash}`,
-      onProgress,
-    );
-    const jsonById = await inflateJsonBlock(sliceRange(bytes, descriptor.json));
-    loadedFiles.set(key, { bytes, jsonById });
+    const { manifest, bytes } = await fetchSpriteFile(source, key, onProgress, early);
+    const { json } = fileDescriptor(manifest, key);
+    const jsonById = await inflateJsonBlock(sliceRange(bytes, json));
+    loadedFiles.set(key, { manifest, bytes, jsonById });
   })().finally(() => {
     pendingFiles.delete(key);
   });
@@ -203,10 +286,14 @@ function loadSpriteFile(
  * calls share the same in-flight promise. Rejects on network/parse failure (the splash surfaces a
  * retry). The generation files come later, through `loadSprites`.
  */
-export function loadSpriteBundle(
-  /** `version`: the game's, for the manifest's URL. */
-  options: { version: string; basePath?: string; onProgress?: SpriteBundleProgress },
-): Promise<void> {
+export function loadSpriteBundle(options: {
+  /** The game's version, for the manifest's URL. */
+  version: string;
+  /** The base file's content hash, known at build time: it then downloads alongside the manifest. */
+  baseHash?: string;
+  basePath?: string;
+  onProgress?: SpriteBundleProgress;
+}): Promise<void> {
   if (bundle && loadedFiles.has(BASE_FILE)) {
     options.onProgress?.(1);
     return Promise.resolve();
@@ -216,15 +303,23 @@ export function loadSpriteBundle(
   }
   const basePath = options.basePath ?? DEFAULT_BASE_PATH;
   loadPromise = (async () => {
-    const manifest = await fetchManifest(basePath, options.version);
-    await loadSpriteFile(
+    const { version, baseHash, onProgress } = options;
+    const early =
+      baseHash === undefined
+        ? undefined
+        : fetchBytesWithProgress(spriteFileUrl(basePath, BASE_FILE, baseHash), onProgress);
+    // Awaited once the manifest is in: until then its failure is not a crash.
+    early?.catch(() => undefined);
+    const source: SpriteSource = {
       basePath,
-      BASE_FILE,
-      fileDescriptor(manifest, BASE_FILE),
-      options.onProgress,
-    );
+      version,
+      latest: await fetchManifest(basePath, version),
+      refreshing: null,
+    };
+    await loadSpriteFile(source, BASE_FILE, onProgress, early);
+    const manifest = source.latest;
     bundle = {
-      basePath,
+      source,
       manifest,
       portraitSheetUrl: `${basePath}/portraits.png?v=${manifest.portraitGrid.hash}`,
       itemIconSheetUrl: `${basePath}/item-icons.png?v=${manifest.itemIconGrid.hash}`,
@@ -251,11 +346,9 @@ export function loadSprites(ids: Iterable<string>): Promise<void> {
       keys.add(entry.file);
     }
   }
-  return Promise.all(
-    [...keys].map((key) =>
-      loadSpriteFile(loaded.basePath, key, fileDescriptor(loaded.manifest, key)),
-    ),
-  ).then(() => undefined);
+  return Promise.all([...keys].map((key) => loadSpriteFile(loaded.source, key))).then(
+    () => undefined,
+  );
 }
 
 export function isBundleLoaded(): boolean {
@@ -275,13 +368,17 @@ function requireBundle(): LoadedBundle {
 
 /** The atlas entry of `id` and its downloaded file; throws if `loadSprites` has not brought it in. */
 function requireLoadedSprite(id: string): { entry: SpriteManifestEntry; file: LoadedSpriteFile } {
-  const entry = requireBundle().manifest.atlas[id];
-  if (!entry) {
+  const key = requireBundle().manifest.atlas[id]?.file;
+  if (key === undefined) {
     throw new Error(`Sprite "${id}" not in bundle.`);
   }
-  const file = loadedFiles.get(entry.file);
+  const file = loadedFiles.get(key);
   if (!file) {
     throw new Error(`Sprite "${id}" not loaded — await loadSprites() first.`);
+  }
+  const entry = file.manifest.atlas[id];
+  if (entry?.file !== key) {
+    throw new SpriteFilesOutdatedError(`Sprite "${id}" has left its file.`);
   }
   return { entry, file };
 }
@@ -310,8 +407,11 @@ export function getAtlasJson(id: string): AtlasJson {
 }
 
 export function getOffsets(id: string): SpriteOffsets {
-  const loaded = requireBundle();
-  return loaded.manifest.offsets[id] ?? { footOffsetY: 4, headOffsetY: 0, shadowSize: 1 };
+  const { manifest } = requireBundle();
+  const file = loadedFiles.get(manifest.atlas[id]?.file ?? "");
+  return (
+    (file?.manifest ?? manifest).offsets[id] ?? { footOffsetY: 4, headOffsetY: 0, shadowSize: 1 }
+  );
 }
 
 /** Everything a renderer needs to show `id` (its file loaded): WebP blob URL + atlas JSON + offsets. */

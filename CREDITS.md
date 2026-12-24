@@ -16,7 +16,7 @@ International)
 The sprites and portraits come from the PMDCollab community repository, originally based on the
 Pokémon Mystery Dungeon artwork by CHUNSOFT / Spike Chunsoft, with many contributions from community
 artists. Each Pokémon's artists are listed in its `credits.txt` on SpriteCollab; `pnpm extract-sprites`
-downloads it alongside the sprites, and only the packed bundle (`sprites.bin`, `sprites-manifest.json`,
+downloads it alongside the sprites, and only the packed bundle (`sprites-*.bin`, `sprites-manifest.json`,
 `portraits.png`) ships with the game.
 
 License terms: non-commercial use only, with attribution to PMDCollab and the original artists.

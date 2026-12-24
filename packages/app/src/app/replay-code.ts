@@ -83,6 +83,8 @@ export const ReplayFailure = {
   Rejected: "rejected",
   /** La carte ou les sprites n'ont pas pu se charger. */
   LoadFailed: "load-failed",
+  /** Le jeu a été mis à jour sous une page ouverte : il faut la recharger. */
+  Outdated: "outdated",
   /** Rejoué, le journal ne retrouve pas l'empreinte du code : cette version déroule le combat autrement. */
   Diverged: "diverged",
 } as const;

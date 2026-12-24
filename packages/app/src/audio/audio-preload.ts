@@ -3,7 +3,7 @@ import { MusicBus, soundReady } from "./audio-player";
 import { cryId } from "./cry-id";
 import { INTERFACE_SOUNDS } from "./interface-sounds";
 import { preloadMusic } from "./music-player";
-import { soundBundleReady } from "./sound-bank";
+import { forgetFailedSounds, soundBundleReady } from "./sound-bank";
 
 /**
  * What the loading bars wait on for the sound (plan 240, playtest on a phone): heard late, a sound
@@ -37,8 +37,8 @@ export function menuAudioReady(): Promise<void> {
 /**
  * A battle's sounds, the cries of `pokemonIds` among them, and its music (none for a setup without a
  * music choice). The sounds are asked for once `spritesReady` settles: the battle cannot open without
- * its sprites, so on a slow line the sounds must not take their share of it. The cap runs from the
- * call, whatever the sprites take.
+ * its sprites, so on a slow line the sounds must not take their share of it. What an earlier download
+ * failed to bring gets its new try here. The cap runs from the call, whatever the sprites take.
  */
 export function battleAudioReady(
   musicId: string | undefined,
@@ -46,7 +46,10 @@ export function battleAudioReady(
   spritesReady: Promise<unknown> = Promise.resolve(),
 ): Promise<void> {
   const cries = pokemonIds.map(cryId);
-  const loadSounds = (): Promise<void> => soundBundleReady(cries);
+  const loadSounds = (): Promise<void> => {
+    forgetFailedSounds();
+    return soundBundleReady(cries);
+  };
   return settledWithinCap([
     spritesReady.then(loadSounds, loadSounds),
     musicId === undefined ? Promise.resolve() : preloadMusic(MusicBus.Battle, musicId),
