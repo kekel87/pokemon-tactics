@@ -65,6 +65,26 @@ export const TRAINER_CHARACTERS = {
   scientist: { id: "scientist", sprite: "gamin", portrait: "scientist" },
   rocker: { id: "rocker", sprite: "gamin", portrait: "rocker" },
   gentleman: { id: "gentleman", sprite: "gamin", portrait: "gentleman" },
+  // Johto (plan 322) : sprites et portraits empruntés à un personnage proche, en attendant les leurs.
+  falkner: { id: "falkner", sprite: "gamin", portrait: "bird-keeper" },
+  bugsy: { id: "bugsy", sprite: "scout", portrait: "bug-catcher" },
+  whitney: { id: "whitney", sprite: "fillette", portrait: "lass" },
+  morty: { id: "morty", sprite: "gamin", portrait: "psychic" },
+  chuck: { id: "chuck", sprite: "montagnard", portrait: "black-belt" },
+  jasmine: { id: "jasmine", sprite: "fillette", portrait: "beauty" },
+  pryce: { id: "pryce", sprite: "montagnard", portrait: "gentleman" },
+  clair: { id: "clair", sprite: "fillette", portrait: "cooltrainer" },
+  will: { id: "will", sprite: "gamin", portrait: "juggler" },
+  karen: { id: "karen", sprite: "fillette", portrait: "beauty" },
+  "rocket-executive": { id: "rocket-executive", sprite: "sbire-rocket", portrait: "rocket-grunt" },
+  sage: { id: "sage", sprite: "montagnard", portrait: "channeler" },
+  "kimono-girl": { id: "kimono-girl", sprite: "fillette", portrait: "beauty" },
+  firebreather: { id: "firebreather", sprite: "montagnard", portrait: "burglar" },
+  "school-kid": { id: "school-kid", sprite: "gamin", portrait: "youngster" },
+  pokefan: { id: "pokefan", sprite: "montagnard", portrait: "gentleman" },
+  twins: { id: "twins", sprite: "fillette", portrait: "lass" },
+  boarder: { id: "boarder", sprite: "gamin", portrait: "camper" },
+  policeman: { id: "policeman", sprite: "montagnard", portrait: "sailor" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
@@ -72,7 +92,7 @@ const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
 );
 
 /** Champions et Conseil des 4 : le personnage se lit dans l'id (`leader-misty`, `elite-four-lance`). */
-const PERSON_PREFIXES = ["leader-", "elite-four-"] as const;
+const PERSON_PREFIXES = ["leader-", "elite-four-", "johto-elite-four-"] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
 export function personIdOf(trainerId: string): string | null {
