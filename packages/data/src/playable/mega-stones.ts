@@ -91,13 +91,18 @@ export function megaEvolutionWith(
   return byMove && { definitionId: byMove.definitionId };
 }
 
-const MEGA_DEFINITION_IDS: ReadonlySet<string> = new Set(
-  MEGA_FORMS.map(({ definitionId }) => definitionId),
+const MEGA_HOLDER_IDS: ReadonlyMap<string, string> = new Map(
+  MEGA_FORMS.map(({ holderId, definitionId }) => [definitionId, holderId]),
 );
+
+/** Who becomes that Mega: `floette-mega` → `floette-eternal`. Null for whatever is no Mega. */
+export function getMegaHolderId(definitionId: string): string | null {
+  return MEGA_HOLDER_IDS.get(definitionId) ?? null;
+}
 
 /** True for a definition Mega Evolution gives: what the interface marks with the Mega sign. */
 export function isMegaForm(definitionId: string): boolean {
-  return MEGA_DEFINITION_IDS.has(definitionId);
+  return MEGA_HOLDER_IDS.has(definitionId);
 }
 
 const MEGA_PREFIX: Readonly<Record<string, string>> = { fr: "Méga-", es: "Mega-", en: "Mega " };
