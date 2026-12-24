@@ -6808,8 +6808,16 @@ export class BattleEngine {
         continue;
       }
       this.report([abilityActivatedOn(dancer, first ?? dancer, "dancer")], events);
-      const reached = aimed.filter((target) => this.landsOn(dancer, target, own));
-      const missed = aimed.filter((target) => !reached.includes(target));
+      const exposed = aimed.filter((target) => {
+        const screen = this.screenTargetByAbility(dancer, target, own, target.position);
+        if (screen === null || screen.bounces) {
+          return true;
+        }
+        this.report(screen.events, events);
+        return false;
+      });
+      const reached = exposed.filter((target) => this.landsOn(dancer, target, own));
+      const missed = exposed.filter((target) => !reached.includes(target));
       this.report(
         missed.map((target) => ({
           type: BattleEventType.MoveMissed,
