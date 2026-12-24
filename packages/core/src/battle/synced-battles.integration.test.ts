@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { PlayerId } from "../enums/player-id";
@@ -140,7 +139,9 @@ describe("synced battles", () => {
       copiedMonId: "foe",
     });
 
-    expect(result.error).toBe(ActionError.InvalidAction);
+    // Copied for nothing: the turn is spent on the spot.
+    expect(result.events.map(({ type }) => type)).toContain(BattleEventType.MoveCopyFailed);
+    expect(state.pokemon.get("caster")?.position).toEqual({ x: 2, y: 2 });
   });
 
   describe("an action that will be refused", () => {
