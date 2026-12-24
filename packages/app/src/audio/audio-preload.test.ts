@@ -107,6 +107,28 @@ describe("audio preload", () => {
       expect(await elapse(0)).toBe(true);
     });
 
+    it("asks for the sounds only once the sprites are in, the music at once", async () => {
+      const spritesMs = 3000;
+      const sprites = new Promise<void>((resolve) => setTimeout(resolve, spritesMs));
+      watch(battleAudioReady(BATTLE_TRACK, FIGHTERS, sprites));
+
+      expect(await elapse(spritesMs - 1)).toBe(false);
+      expect(preloadMusic).toHaveBeenCalledTimes(1);
+      expect(soundBundleReady).not.toHaveBeenCalled();
+
+      expect(await elapse(1)).toBe(true);
+      expect(vi.mocked(soundBundleReady).mock.calls).toEqual([[CRIES]]);
+    });
+
+    it("counts the cap from the call, not from the sprites", async () => {
+      const sprites = new Promise<void>((resolve) => setTimeout(resolve, AUDIO_LOAD_CAP_MS - 1));
+      vi.mocked(soundBundleReady).mockReturnValue(NEVER);
+      watch(battleAudioReady(undefined, FIGHTERS, sprites));
+
+      expect(await elapse(AUDIO_LOAD_CAP_MS - 1)).toBe(false);
+      expect(await elapse(1)).toBe(true);
+    });
+
     it("gives up at the cap when the bundle never comes, and not before", async () => {
       vi.mocked(soundBundleReady).mockReturnValue(NEVER);
       watch(battleAudioReady(BATTLE_TRACK, FIGHTERS));

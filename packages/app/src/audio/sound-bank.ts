@@ -68,8 +68,8 @@ export function isSoundLoaded(soundId: string): boolean {
   return file !== undefined && loadedFiles.has(file);
 }
 
-async function fetchOk(url: string): Promise<Response> {
-  const response = await fetch(url);
+async function fetchOk(url: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, init);
   if (!response.ok) {
     throw new Error(`${url}: ${response.status}`);
   }
@@ -96,7 +96,10 @@ async function fetchFile(key: string): Promise<ArrayBuffer | null> {
   try {
     // The hash makes a rebuilt file a new URL: its former bytes, still in the browser's cache, would
     // not match this manifest's ranges.
-    const response = await fetchOk(`${BUNDLE_PATH}/sounds-${key}.bin?v=${hash}`);
+    // Low priority: a battle opens without its sounds, never without its sprites.
+    const response = await fetchOk(`${BUNDLE_PATH}/sounds-${key}.bin?v=${hash}`, {
+      priority: "low",
+    });
     const bytes = await response.arrayBuffer();
     loadedFiles.add(key);
     return bytes;

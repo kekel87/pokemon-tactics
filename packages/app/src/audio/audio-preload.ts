@@ -36,14 +36,19 @@ export function menuAudioReady(): Promise<void> {
 
 /**
  * A battle's sounds, the cries of `pokemonIds` among them, and its music (none for a setup without a
- * music choice).
+ * music choice). The sounds are asked for once `spritesReady` settles: the battle cannot open without
+ * its sprites, so on a slow line the sounds must not take their share of it. The cap runs from the
+ * call, whatever the sprites take.
  */
 export function battleAudioReady(
   musicId: string | undefined,
   pokemonIds: readonly string[],
+  spritesReady: Promise<unknown> = Promise.resolve(),
 ): Promise<void> {
+  const cries = pokemonIds.map(cryId);
+  const loadSounds = (): Promise<void> => soundBundleReady(cries);
   return settledWithinCap([
-    soundBundleReady(pokemonIds.map(cryId)),
+    spritesReady.then(loadSounds, loadSounds),
     musicId === undefined ? Promise.resolve() : preloadMusic(MusicBus.Battle, musicId),
   ]);
 }
