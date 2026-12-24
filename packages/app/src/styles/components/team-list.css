@@ -26,6 +26,9 @@
       background: var(--color-bg-elevated-hover);
       border-color: var(--color-btn-bg);
     }
+    /* L'avis prend sa propre rangée, sous l'équipe et ses boutons. */
+    &:has(.tb-duplicate-notice) { flex-wrap: wrap; }
+    .tb-duplicate-notice { flex: 1 0 100%; }
     .tb-team-card-name {
       flex: 1;
       min-width: 160px;

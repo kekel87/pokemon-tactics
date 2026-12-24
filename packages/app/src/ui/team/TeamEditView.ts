@@ -13,8 +13,13 @@ import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { getInputSystem } from "../../input/input-system";
 import { resolveSlotGender } from "../../team/gender-helpers";
-import { duplicateSpecies, speciesTakenIn } from "../../team/species-clause";
-import { getOpSetsByPokemonId, getPlayablePokemonById } from "../../team/team-builder-data";
+import {
+  duplicateSpecies,
+  duplicateSpeciesNotice,
+  pokemonIdsOf,
+  speciesTakenIn,
+} from "../../team/species-clause";
+import { getOpSetsByPokemonId } from "../../team/team-builder-data";
 import { SaveDebouncer, slotFromOpSet, touchTeam } from "../../team/team-helpers";
 import { loadTeam, saveTeam } from "../../team/team-storage";
 import { renderPreservingFocus } from "../dom/preserve-focus";
@@ -192,9 +197,9 @@ export class TeamEditView {
     for (let i = 0; i < 6; i++) {
       slots.push(this.team.slots[i]);
     }
-    const duplicates = duplicateSpecies(this.team);
+    const duplicates = duplicateSpecies(pokemonIdsOf(this.team));
     this.slotsRow.render(slots, this.activeSlotIndex, new Set(duplicates.flat()));
-    this.renderDuplicateNotice(duplicates);
+    this.renderDuplicateNotice();
     this.countLabel.textContent = t("teamBuilder.slotCount").replace(
       "{count}",
       String(this.team.slots.length),
@@ -212,17 +217,10 @@ export class TeamEditView {
   }
 
   /** A team saved or imported with two of a species stays as it is: the editor says what is wrong. */
-  private renderDuplicateNotice(duplicates: readonly [number, number][]): void {
-    const nameOf = (index: number): string => {
-      const pokemonId = this.team?.slots[index]?.pokemonId ?? "";
-      return getPlayablePokemonById(pokemonId)?.name ?? pokemonId;
-    };
-    this.duplicateNotice.hidden = duplicates.length === 0;
-    this.duplicateNotice.textContent = duplicates
-      .map(([first, second]) =>
-        t("teamBuilder.duplicateSpecies", { first: nameOf(first), second: nameOf(second) }),
-      )
-      .join(" ");
+  private renderDuplicateNotice(): void {
+    const notice = duplicateSpeciesNotice(pokemonIdsOf(this.team));
+    this.duplicateNotice.hidden = notice === null;
+    this.duplicateNotice.textContent = notice;
   }
 
   private renderEmptyEdit(): void {

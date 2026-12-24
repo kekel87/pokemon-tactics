@@ -81,6 +81,15 @@
     border-radius: var(--radius-sm);
     color: var(--color-feedback-warn-text);
     &[hidden] { display: none; }
+    /* Dans une liste ou une carte de camp, sous l'équipe et sur toute la largeur. */
+    .ts-player-cell &,
+    .ts-team-row-button &,
+    .tb-team-card & {
+      grid-column: 1 / -1;
+      margin: var(--spacing-xs) 0 0;
+      font-size: var(--font-size-sm);
+      text-align: left;
+    }
   }
 
   .tb-slot-card-clear {
