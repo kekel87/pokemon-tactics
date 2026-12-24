@@ -1,5 +1,6 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import type { EffectKind } from "../../enums/effect-kind";
+import { Arrival } from "../../types/arrival";
 import type { BattleEvent } from "../../types/battle-event";
 import type { Effect } from "../../types/effect";
 import type { PokemonInstance } from "../../types/pokemon-instance";
@@ -11,7 +12,8 @@ import { faintedAllyAt } from "../fainted-ally-at";
  * Vœu Soin (healing-wish), reinvented for the grid (no switch-in to heal). The
  * caster sacrifices itself (self-KO handled engine-side via `selfKo`) and, in exchange, acts on the
  * occupant of the targeted tile:
- *  - a KO'd occupant is REVIVED to `revivePercent` of its max HP (50%), status cleared;
+ *  - a KO'd occupant is REVIVED to `revivePercent` of its max HP (50%), as good as new, and arrives on
+ *    the grid like a mon that comes home (`PokemonInstance.arrival`);
  *  - a living occupant is HEALED to `healPercent` of its max HP (100%), status cleared;
  *  - an empty tile / no occupant → the move whiffs (the caster still faints).
  *
@@ -68,6 +70,7 @@ export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
   target.currentHp = newHp;
   if (revived) {
     clearVolatileState(target);
+    target.arrival = Arrival.Fresh;
   } else {
     target.statusEffects = [];
     target.volatileStatuses = [];
