@@ -7,4 +7,5 @@ export {
   movesKnownAtLevel,
   movesLearnedBetween,
   movesLearnedOnEvolving,
+  trainerMovesAtLevel,
 } from "./level-up-moves";

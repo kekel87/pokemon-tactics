@@ -1,9 +1,13 @@
 import {
   AdventureItemId,
+  CallMoveSourceKind,
+  Category,
   computeCombatStats,
   experienceForLevel,
+  type LevelUpMove,
   movesKnownAtLevel,
   Nature,
+  trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
 import { adventureSpecies, loadData } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
@@ -137,12 +141,44 @@ export function maxHpOf(pokemon: Pick<OwnedPokemon, "species" | "level" | "natur
  */
 export function startingMoves(species: string, level: number): string[] {
   const learnset = adventureSpecies(species).learnset;
-  const known = movesKnownAtLevel(learnset, level, isPlayableMove);
+  return orFirstPlayable(learnset, movesKnownAtLevel(learnset, level, isPlayableMove));
+}
+
+/** Celles d'un Pokémon de dresseur, qui sait toujours attaquer si sa liste le permet. */
+export function trainerMoves(species: string, level: number): string[] {
+  const learnset = adventureSpecies(species).learnset;
+  const attacks = attackingMoves();
+  return orFirstPlayable(
+    learnset,
+    trainerMovesAtLevel(learnset, level, isPlayableMove, (moveId) => attacks.has(moveId)),
+  );
+}
+
+function orFirstPlayable(learnset: readonly LevelUpMove[], known: string[]): string[] {
   if (known.length > 0) {
     return known;
   }
   const first = learnset.find((entry) => isPlayableMove(entry.moveId));
   return [first?.moveId ?? "tackle"];
+}
+
+let attackingMoveIds: ReadonlySet<string> | null = null;
+
+/**
+ * Capacités qui font des dégâts en Aventure : Métronome compte, il en tire une au hasard ; pas celles qui
+ * demandent d'avoir mangé une baie, aucun Pokémon n'y tient d'objet.
+ */
+function attackingMoves(): ReadonlySet<string> {
+  attackingMoveIds ??= new Set(
+    loadData()
+      .moves.filter(
+        (move) =>
+          move.callMove === CallMoveSourceKind.RandomAll ||
+          (move.category !== Category.Status && move.requiresEatenBerry !== true),
+      )
+      .map((move) => move.id),
+  );
+  return attackingMoveIds;
 }
 
 /** Une équipe d'Aventure : six Pokémon, les autres vont au PC. */
