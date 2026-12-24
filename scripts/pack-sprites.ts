@@ -233,6 +233,19 @@ async function main(): Promise<void> {
   const portraits: SpriteManifest["portraits"] = {};
   const portraitComposites: sharp.OverlayOptions[] = [];
   let portraitIndex = 0;
+  const packPortrait = (name: string): void => {
+    const portraitPath = join(spritesRoot, name, "portrait-normal.png");
+    if (!existsSync(portraitPath)) {
+      return;
+    }
+    portraitComposites.push({
+      input: portraitPath,
+      left: (portraitIndex % PORTRAIT_COLS) * PORTRAIT_CELL,
+      top: Math.floor(portraitIndex / PORTRAIT_COLS) * PORTRAIT_CELL,
+    });
+    portraits[name] = portraitIndex;
+    portraitIndex += 1;
+  };
 
   const webps: Buffer[] = [];
   for (let start = 0; start < names.length; start += ENCODE_BATCH) {
@@ -271,17 +284,12 @@ async function main(): Promise<void> {
       ...(rawOffsets.attackHeads ? { attackHeads: rawOffsets.attackHeads } : {}),
     };
 
-    const portraitPath = join(dir, "portrait-normal.png");
-    if (existsSync(portraitPath)) {
-      const col = portraitIndex % PORTRAIT_COLS;
-      const row = Math.floor(portraitIndex / PORTRAIT_COLS);
-      portraitComposites.push({
-        input: portraitPath,
-        left: col * PORTRAIT_CELL,
-        top: row * PORTRAIT_CELL,
-      });
-      portraits[name] = portraitIndex;
-      portraitIndex += 1;
+    packPortrait(name);
+  }
+  // A form PMDCollab has only drawn the portrait of: the game shows its species' sprite meanwhile.
+  for (const { name, form } of config.pokedexEntries) {
+    if (form && !atlas[name]) {
+      packPortrait(name);
     }
   }
   // A form PMDCollab draws without a portrait shows its species'.
