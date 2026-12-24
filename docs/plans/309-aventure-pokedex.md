@@ -14,6 +14,7 @@
   nom ; capturée, en plus « ✓ Capturé » et un cadre clair plus épais.
 - Le Sac ne montre plus ni la ligne de comptage ni l'objet rare « Pokédex ».
 - À la manette, Start ouvre le Menu de la carte (X garde le menu du lieu) ; la légende le dit.
+- Le bouton « Menu » est en haut à droite, à côté du zoom : au milieu, il cachait le nom du lieu au nord de Red.
 - Un panneau ouvert (Menu, Équipe, Sac, Pokédex, Boutique) garde les flèches et la croix.
 - Une évolution en chaîne (Chenipan vers Papilusion) inscrit aussi la forme traversée (Chrysacier).
 
