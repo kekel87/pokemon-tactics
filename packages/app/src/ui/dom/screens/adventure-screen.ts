@@ -36,13 +36,9 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     startAdventure(save);
     openWorldMap();
   };
-  /** Le fichier lu, en attente du second appui qui remplace la partie en cours. */
-  let imported: AdventureSave | null = null;
+  /** Remplace la partie en cours par le fichier lu ; « Importer » reste là pour en choisir un autre. */
+  let replaceButton: HTMLButtonElement | null = null;
   const importGame = async (button: HTMLButtonElement): Promise<void> => {
-    if (imported !== null) {
-      openImported(imported);
-      return;
-    }
     try {
       const save = await importAdventureSave();
       if (save === null) {
@@ -52,12 +48,14 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
         openImported(save);
         return;
       }
-      imported = save;
-      button.textContent = story("adventure.newSure");
+      replaceButton?.remove();
+      replaceButton = menuButton(story("adventure.importSure"), () => openImported(save));
+      button.after(replaceButton);
       if (status !== null) {
         status.textContent = "";
       }
     } catch {
+      replaceButton?.remove();
       if (status !== null) {
         status.textContent = story("adventure.importError");
       }
