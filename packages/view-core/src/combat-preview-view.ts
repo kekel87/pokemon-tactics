@@ -22,6 +22,7 @@ import {
   type TileInfoChip,
 } from "@pokemon-tactic/render-ports";
 import { buildInfoPanelView } from "./battle-views.js";
+import { forecastAsShown, readAsShown } from "./forecast-as-shown.js";
 import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 /** The two halves of the forecast: the arrow card, and the cursor card showing the victim. */
@@ -86,16 +87,6 @@ function visibleOhkoImmunity(preview: MovePreview, abilityKnown: boolean): OhkoI
     return null;
   }
   return preview.ohkoImmunity;
-}
-
-/**
- * Absorbe-Eau, Anti-Bruit and the like, once known: the strike reads as an immunity. Unrevealed, they
- * stay a surprise and the forecast keeps its damage.
- */
-function withoutAbsorbedDamage(preview: MovePreview): MovePreview {
-  return preview.isStoppedByAbility && preview.damage !== null
-    ? { ...preview, damage: { ...preview.damage, min: 0, max: 0, likely: 0, effectiveness: 0 } }
-    : preview;
 }
 
 /**
@@ -347,9 +338,9 @@ export function buildCombatPreviewView(
   // "42–50 PV" next to "→ 51–56 % PV" would hand the max back in one subtraction. Bounds become a
   // share of the target's max HP instead. An ally's readout is unchanged, exact figures and all.
   const fogged = !isAlly && context.isEnemyInfoHidden();
-  const read = () => engine.previewMove(attackerId, moveId, target.id, targetPosition);
-  const forecast = fogged ? engine.withoutUnseenShell(target, read) : read();
-  if (!forecast) {
+  const subject = { attacker, moveId, target, targetPosition };
+  const preview = forecastAsShown(context, engine, state, subject);
+  if (!preview) {
     return null;
   }
 
@@ -358,7 +349,6 @@ export function buildCombatPreviewView(
   // Resolved once and shared by the verdict and the "HP left" line: masking the immunity in one but
   // not the other would print "K.O." over an empty forecast bar.
   const abilityKnown = isAbilityKnownToPlayer(target, fogged);
-  const preview = abilityKnown ? withoutAbsorbedDamage(forecast) : forecast;
   const damage = preview.damage;
   const hasDamage = damage !== null && damage.max > 0;
   const shownImmunity = visibleOhkoImmunity(preview, abilityKnown);
@@ -450,7 +440,9 @@ export function buildCombatPreviewView(
         context,
         attacker,
         displayMove,
-        engine.previewUserHpLoss(attackerId, moveId, targetIds, targetPosition),
+        readAsShown(context, engine, state, subject, () =>
+          engine.previewUserHpLoss(attackerId, moveId, targetIds, targetPosition),
+        ),
         context.isEnemyInfoHidden() &&
           targetIds.some((id) => state.pokemon.get(id)?.playerId !== attacker.playerId),
       ),

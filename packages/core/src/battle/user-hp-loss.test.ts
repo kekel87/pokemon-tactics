@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PokemonType } from "../enums/pokemon-type";
-import { ALLY_TILE, CASTER_TILE, playMove, setupMove } from "../testing";
+import { ALLY_TILE, CASTER_TILE, FOE_TILE, playMove, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { Position } from "../types/position";
 
@@ -71,5 +71,21 @@ describe("BattleEngine.previewUserHpLoss", () => {
     expect(loss).toBeGreaterThanOrEqual(forecast?.min ?? Number.POSITIVE_INFINITY);
     expect(loss).toBeLessThanOrEqual(forecast?.max ?? 0);
     expect(forecastOf("double-edge", { foe: { currentHp: 9 } })).toEqual({ min: 3, max: 3 });
+  });
+
+  it.each([
+    ["explosion", CASTER_TILE],
+    ["mind-blown", undefined],
+  ])("%s costs and does nothing beside a Moiteur already seen", (moveId, at) => {
+    const readings = (foe: Partial<PokemonInstance>) => {
+      const { engine } = setupMove(moveId, { foe: { abilityId: "damp", ...foe }, at });
+      return [
+        engine.previewUserHpLoss("caster", moveId, ["foe"], at ?? FOE_TILE),
+        engine.estimateDamage("caster", moveId, "foe", at ?? FOE_TILE)?.effectiveness,
+      ];
+    };
+    expect(readings({ revealedAbility: true })).toEqual([null, 0]);
+    expect(readings({})).toEqual([expect.anything(), 1]);
+    expect(lossOf(moveId, { foe: { abilityId: "damp" }, at })).toBe(0);
   });
 });

@@ -10,7 +10,7 @@ import {
   StatName,
 } from "@pokemon-tactic/core";
 import { buildItemTestEngine, MockPokemon } from "@pokemon-tactic/core/testing";
-import type { PresentationContext } from "@pokemon-tactic/render-ports";
+import { CombatPreviewOutcome, type PresentationContext } from "@pokemon-tactic/render-ports";
 import { describe, expect, it } from "vitest";
 import { buildCombatPreviewView } from "./combat-preview-view.js";
 
@@ -529,5 +529,43 @@ describe("what a move does beyond its damage", () => {
     it("says nothing of a free move", () => {
       expect(lossOf(TACKLE)).toBeNull();
     });
+  });
+});
+
+describe("what the forecast owes to the panels", () => {
+  const EARTH_POWER = "earth-power";
+  const DOUBLE_EDGE = "double-edge";
+
+  const outcomeOf = (
+    foe: Record<string, unknown>,
+    moveId: string,
+    context: PresentationContext,
+  ) => {
+    const scene = scenario(foe);
+    const before = JSON.stringify(pokemonOf(scene, "defender"));
+    const preview = build(scene, ["defender"], 0, moveId, context, { x: 3, y: 2 });
+    expect(JSON.stringify(pokemonOf(scene, "defender"))).toBe(before);
+    return preview?.target.preview?.outcome;
+  };
+
+  it("without fog, a Ballon never seen at work already reads as an immunity", () => {
+    const holder = { heldItemId: HeldItemId.AirBalloon };
+    expect(outcomeOf(holder, EARTH_POWER, testContext)).toBe(CombatPreviewOutcome.NoEffect);
+    expect(outcomeOf(holder, TACKLE, testContext)).not.toBe(CombatPreviewOutcome.NoEffect);
+  });
+
+  it("under fog, the Ballon stays a surprise until it is seen", () => {
+    const holder = { heldItemId: HeldItemId.AirBalloon };
+    expect(outcomeOf(holder, EARTH_POWER, foggedContext)).not.toBe(CombatPreviewOutcome.NoEffect);
+    expect(outcomeOf({ ...holder, revealedItem: true }, EARTH_POWER, foggedContext)).toBe(
+      CombatPreviewOutcome.NoEffect,
+    );
+  });
+
+  it("an attack the talent on screen absorbs costs its user no recoil", () => {
+    const lossAgainst = (abilityId: string) =>
+      build(scenario({ abilityId }), ["defender"], 0, DOUBLE_EDGE)?.attack.userLoss;
+    expect(lossAgainst("sturdy")).not.toBeNull();
+    expect(lossAgainst("wonder-guard")).toBeNull();
   });
 });
