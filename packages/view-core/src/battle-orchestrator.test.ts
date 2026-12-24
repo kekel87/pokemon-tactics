@@ -6,7 +6,9 @@ import {
   type BattleEvent,
   BattleEventType,
   type BattleState,
+  Category,
   Direction,
+  EffectKind,
   EntryHazardKind,
   FieldGlobalKind,
   Grid,
@@ -676,6 +678,7 @@ describe("BattleOrchestrator", () => {
       effects: [],
     } as unknown as MoveDefinition;
     const harness = setup([useMoveAction("quickattack", target)], hitAndRun);
+    harness.state.pokemon.set("foe", { ...activePokemon(), id: "foe", position: target });
     harness.orchestrator.start();
     harness.lastActionMenu().onAttack();
     harness.lastSubmenu().onSelect("quickattack");
@@ -695,6 +698,35 @@ describe("BattleOrchestrator", () => {
     });
   });
 
+  it("Hit&Run asks for no retreat when the forecast announces no effect", () => {
+    const target = { x: 4, y: 3 };
+    const voltSwitch = {
+      id: "volt-switch",
+      pp: 15,
+      category: Category.Special,
+      power: 70,
+      targeting: {
+        kind: TargetingKind.HitAndRun,
+        hitRange: { min: 1, max: 2 },
+        retreatRange: { min: 1, max: 4 },
+      },
+      effects: [{ kind: EffectKind.Damage }],
+    } as unknown as MoveDefinition;
+    const damage = { min: 0, max: 0, likely: 0, effectiveness: 0 };
+    const harness = setup([useMoveAction("volt-switch", target)], voltSwitch, {
+      engineOverrides: {
+        previewMove: () => ({ damage, isStoppedByAbility: false, survivalGuard: null }),
+        isStatusMoveIdleOn: () => false,
+      },
+    });
+    harness.state.pokemon.set("foe", { ...activePokemon(), id: "foe", position: target });
+    harness.orchestrator.start();
+    harness.lastActionMenu().onAttack();
+    harness.lastSubmenu().onSelect("volt-switch");
+    harness.orchestrator.onTileClick(target);
+    expect(harness.submitted).toHaveLength(1);
+  });
+
   it("Escape from the retreat picker returns to target selection (Hit&Run)", () => {
     const target = { x: 4, y: 3 };
     const hitAndRun = {
@@ -708,6 +740,7 @@ describe("BattleOrchestrator", () => {
       effects: [],
     } as unknown as MoveDefinition;
     const harness = setup([useMoveAction("quickattack", target)], hitAndRun);
+    harness.state.pokemon.set("foe", { ...activePokemon(), id: "foe", position: target });
     harness.orchestrator.start();
     harness.lastActionMenu().onAttack();
     harness.lastSubmenu().onSelect("quickattack");
