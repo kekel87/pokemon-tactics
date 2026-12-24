@@ -17,7 +17,7 @@ export function experienceProgress(species: string, level: number, experience: n
 
 /**
  * Ce que le combat rapporte (plan 258), pour le panneau de fin : le bilan est appliqué à une copie de
- * la sauvegarde, la vraie ne change qu'au retour sur la carte. Rien à montrer quand rien n'est gagné.
+ * la sauvegarde, la vraie s'écrit juste après (`AfterBattle`). Rien à montrer quand rien n'est gagné.
  */
 export function buildOutcomeRewards(
   save: AdventureSave,

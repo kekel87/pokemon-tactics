@@ -26,6 +26,27 @@
     }
   }
 
+  /* L'après-combat (plan 311) : la boîte de dialogue sur l'écran de combat, à l'échelle de l'interface
+     comme sur la carte. Le calque voile le combat et arrête clics et doigts. */
+  .adv-after-battle {
+    --after-battle-scale: max(1, var(--ui-scale));
+
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 20;
+    display: none;
+    inline-size: calc(100% / var(--after-battle-scale));
+    block-size: calc(100% / var(--after-battle-scale));
+    background: var(--color-dialogue-dim);
+    transform: scale(var(--after-battle-scale));
+    transform-origin: 0 0;
+
+    &:has(> .adv-dialogue:not([hidden])) {
+      display: block;
+    }
+  }
+
   .adv-dialogue {
     position: absolute;
     inset-inline: max(var(--spacing-md), 8vw);
@@ -158,11 +179,15 @@
 
   .adv-dialogue-actions {
     /* La place d'un bouton, réservée pendant le défilement : la boîte ne grandit pas quand « ▶ » arrive. */
-    min-block-size: calc(1lh + 2 * var(--spacing-xs) + 2px);
+    min-block-size: max(calc(1lh + 2 * var(--spacing-xs) + 2px), var(--target-min));
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-xs);
     justify-content: flex-end;
+  }
+
+  .adv-dialogue-choice {
+    min-block-size: var(--target-min);
   }
 
   .adv-dialogue-choice,
