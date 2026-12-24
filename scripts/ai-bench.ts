@@ -8,6 +8,7 @@ import {
   type BattleState,
   computeCombatStats,
   computeMovement,
+  createHealingGuard,
   createPrng,
   createRepetitionGuard,
   DEFAULT_BATTLE_LEVEL,
@@ -267,6 +268,8 @@ function playOneBattle(
   // ce que le joueur subit.
   const guardOne = createRepetitionGuard();
   const guardTwo = createRepetitionGuard();
+  const healingGuardOne = createHealingGuard();
+  const healingGuardTwo = createHealingGuard();
 
   let actions = 0;
   let winner: string | null = null;
@@ -301,6 +304,7 @@ function playOneBattle(
             profile,
             isSideOne ? randomOne : randomTwo,
             (isSideOne ? guardOne : guardTwo).observe(gameState),
+            (isSideOne ? healingGuardOne : healingGuardTwo).observe(gameState),
           );
 
     const result = engine.submitAction(playerId, action);
