@@ -503,6 +503,7 @@ export class AdventureRobot {
       stage.wildBattles++;
     }
     stage.captures += outcome.captured.length;
+    stage.ignoredOrders += battle.ignoredOrders;
     stage.longestBattle = Math.max(stage.longestBattle, battle.turns);
     if (outcome.won || outcome.fled) {
       return;

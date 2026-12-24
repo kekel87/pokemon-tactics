@@ -48,6 +48,8 @@ export interface RobotBattle {
   readonly ended: boolean;
   /** Actions que le moteur a refusées à l'IA. */
   readonly refused: readonly string[];
+  /** Attaques perdues parce qu'un Pokémon venu d'ailleurs n'a pas obéi. */
+  readonly ignoredOrders: number;
 }
 
 interface RobotBattleOptions {
@@ -89,6 +91,10 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
   battle.engine.on(BattleEventType.BattleEnded, () => {
     ended = true;
   });
+  let ignoredOrders = 0;
+  battle.engine.on(BattleEventType.OrderIgnored, () => {
+    ignoredOrders++;
+  });
   const player = new RobotSide(battle, options, createPrng(seed + 1));
   const foe = new AiTeamController(
     battle.engine,
@@ -108,7 +114,7 @@ export async function playRobotBattle(options: RobotBattleOptions): Promise<Robo
     idleTurns = played || state.activePokemonId !== active ? 0 : idleTurns + 1;
     turns++;
   }
-  return { state, context, turns, stalled: bothStanding(state), ended, refused };
+  return { state, context, turns, stalled: bothStanding(state), ended, refused, ignoredOrders };
 }
 
 function bothStanding(state: BattleState): boolean {

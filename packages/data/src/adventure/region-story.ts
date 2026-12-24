@@ -187,6 +187,11 @@ export interface RegionStory<Text extends string> {
   readonly rivalStarters: Readonly<Record<string, readonly string[]>>;
   /** Les champions dans l'ordre du jeu, avec leur badge. */
   readonly badgeOfLeader: Readonly<Record<string, string>>;
+  /**
+   * Badge → niveau jusqu'où il fait obéir un Pokémon venu d'une autre région (decision-1212), du plus bas
+   * au plus haut ; le dernier les fait tous obéir.
+   */
+  readonly obedience: readonly { readonly badge: string; readonly level: number }[];
   /** Posé quand la Ligue de la région est gagnée. */
   readonly championFlag: string;
   readonly rival: RegionRival<Text>;
