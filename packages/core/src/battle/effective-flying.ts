@@ -53,6 +53,9 @@ function hasLevitationEffect(pokemon: PokemonInstance): boolean {
   );
 }
 
+/** Lévitation, Lévitaboost. */
+const FLOATING_TALENTS: ReadonlySet<string | undefined> = new Set(["levitate", "eelevate"]);
+
 function isNaturallyAirborne(
   pokemon: PokemonInstance,
   types: readonly PokemonType[],
@@ -67,7 +70,7 @@ function isNaturallyAirborne(
   // au sol, knockback). Reverts the instant the balloon pops (heldItemId cleared on the hit).
   return (
     types.includes(PokemonType.Flying) ||
-    effectiveAbilityId(pokemon) === "levitate" ||
+    FLOATING_TALENTS.has(effectiveAbilityId(pokemon)) ||
     holdsActiveBalloon ||
     hasLevitationEffect(pokemon)
   );

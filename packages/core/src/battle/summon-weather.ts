@@ -12,14 +12,17 @@ export interface WeatherSummon {
   baseTurns: number;
 }
 
-/** A standing weather only gives way to a setter at most as fast as the one who brought it. */
+/** A standing weather only gives way to a setter at most as fast as the one who brought it; Vent mystérieux, to nobody. */
 export function canImposeWeather(
   context: SpeedContext,
   setter: PokemonInstance,
   currentSetter: PokemonInstance | undefined,
 ): boolean {
+  const { weather } = context.state;
+  if (weather === Weather.None || weather === Weather.StrongWinds) {
+    return weather === Weather.None;
+  }
   return (
-    context.state.weather === Weather.None ||
     currentSetter === undefined ||
     currentSpeed(context, setter) <= currentSpeed(context, currentSetter)
   );
@@ -35,8 +38,15 @@ export function summonWeather(
   { setter, weather, baseTurns }: WeatherSummon,
 ): BattleEvent[] {
   const { state } = context;
+  if (state.weather === Weather.StrongWinds) {
+    return [];
+  }
   const turns = effectiveWeatherTurns(activeHeldItemId(state, setter), weather, baseTurns);
-  if (state.weather === Weather.None || state.weather === weather) {
+  if (
+    state.weather === Weather.None ||
+    state.weather === weather ||
+    weather === Weather.StrongWinds
+  ) {
     return setWeather(state, weather, turns, setter.id);
   }
   const currentSetter = weatherSetter(state);

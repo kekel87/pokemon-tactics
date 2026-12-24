@@ -131,6 +131,7 @@ import {
   checkWideGuardCover,
   getAttackOrigin,
   isUnderCraftyShield,
+  shareThroughGuard,
   shieldAgainst,
 } from "./defense-check";
 import { disposableCopy, disposableState } from "./disposable-copy";
@@ -293,9 +294,12 @@ import { hpPaidByUser } from "./user-hp-loss";
 import { hasStruckSomeone, sacrificesItsUser } from "./user-sacrifice";
 import { flowerVeilBlock, statusVeilBlock } from "./veil-system";
 import {
+  clearWeather,
   decrementWeatherTimer,
   effectiveWeather,
+  shelteringFliers,
   shouldBlockFreezeInSun,
+  weatherOfMoves,
   weatherUnder,
 } from "./weather-system";
 
@@ -359,7 +363,8 @@ const ENDS_WITH_ITS_CASTER: ReadonlySet<StatusType> = new Set([
 export class BattleEngine {
   private readonly state: BattleState;
   private readonly moveRegistry: Map<string, MoveDefinition>;
-  private readonly typeChart: TypeChart;
+  /** `typeChart` without the wind of Souffle Delta. */
+  private readonly calmTypeChart: TypeChart;
   private readonly chargeTimeTurnSystem: ChargeTimeTurnSystem;
   private readonly listeners: Map<string, Set<EventHandler>>;
   private readonly grid: Grid;
@@ -453,7 +458,7 @@ export class BattleEngine {
       pokemon.spawnPosition ??= { ...pokemon.position };
     }
     this.moveRegistry = moveRegistry;
-    this.typeChart = typeChart;
+    this.calmTypeChart = typeChart;
     this.pokemonTypesMap = pokemonTypesMap;
     this.turnPipeline = turnPipeline;
     // RNG injection: production paths (`BattleSetup`, replay-runner) always inject a seeded
@@ -744,6 +749,14 @@ export class BattleEngine {
     const attackOrigin = getAttackOrigin(attacker, move, impact, defender);
     const facingMod = getFacingModifier(getFacingZone(attackOrigin, defender));
     const exposureMod = this.exposureModifier(move, attackOrigin, defender);
+    const guardShare = shareThroughGuard(
+      attacker,
+      defender,
+      move,
+      impact,
+      this.state.pokemon.values(),
+      this.grid,
+    );
     // A foe's Ballon stays a surprise until it has been seen.
     const isKnownToFloat =
       (defender.revealedItem === true || defender.playerId === attacker.playerId) &&
@@ -783,7 +796,7 @@ export class BattleEngine {
           fieldGlobal: damageContext.fieldGlobal,
           // Coup d'Main / Garde Amie land after the roll in the real hit; the estimate must scale its
           // bounds the same way or it under/over-reports whenever either is up.
-          postRollMultipliers: [...damageContext.postRollMultipliers, share],
+          postRollMultipliers: [...damageContext.postRollMultipliers, share, guardShare],
         },
       );
     // Sabotage strikes harder on an item it can take: not seen yet, it may be one or not.
@@ -1486,7 +1499,7 @@ export class BattleEngine {
   private isSpedUpByWeather(pokemon: PokemonInstance, move: MoveDefinition): boolean {
     return (
       move.chargeSkippedIn !== undefined &&
-      move.chargeSkippedIn === this.getEffectiveWeather() &&
+      move.chargeSkippedIn === this.weatherOfMovesOf(pokemon) &&
       activeHeldItemId(this.state, pokemon) !== HeldItemId.UtilityUmbrella
     );
   }
@@ -1743,7 +1756,8 @@ export class BattleEngine {
       const summoned = this.abilityRegistry?.getForPokemon(mega)?.weatherAutoSetter?.weather;
       if (
         summoned !== undefined &&
-        canImposeWeather(this.speedContext(), mega, weatherSetter(this.state))
+        (summoned === Weather.StrongWinds ||
+          canImposeWeather(this.speedContext(), mega, weatherSetter(this.state)))
       ) {
         this.state.weather = summoned;
       }
@@ -2703,7 +2717,8 @@ export class BattleEngine {
     if (isRepeatBlocked(pokemon, move)) {
       return MoveBlockReason.Repeat;
     }
-    return move.requiresWeather === undefined || move.requiresWeather === this.getEffectiveWeather()
+    return move.requiresWeather === undefined ||
+      move.requiresWeather === this.weatherOfMovesOf(pokemon)
       ? null
       : MoveBlockReason.WrongWeather;
   }
@@ -2988,7 +3003,7 @@ export class BattleEngine {
 
   /**
    * Longue Portée (long-reach) strikes from afar, whoever reads the move; the contact moves of Poing
-   * Invisible (unseen-fist) go through Abri and Détection.
+   * Invisible (unseen-fist) and Transperceuse (piercing-drill) go through Abri and Détection.
    */
   private withContactTalent(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     if (move.flags?.contact !== true) {
@@ -2998,7 +3013,15 @@ export class BattleEngine {
     if (ability?.movesAvoidContact === true) {
       return { ...move, flags: { ...move.flags, contact: false } };
     }
-    return ability?.contactBypassesProtect === true ? { ...move, bypassProtect: true } : move;
+    if (ability?.contactBypassesProtect !== true) {
+      return move;
+    }
+    const { guardedDamageShare } = ability;
+    return {
+      ...move,
+      bypassProtect: true,
+      ...(guardedDamageShare === undefined ? {} : { guardedDamageShare }),
+    };
   }
 
   /** The move as it strikes `target`: Kokiyarme only knows there whether it is physical or special. */
@@ -3853,6 +3876,7 @@ export class BattleEngine {
   private emitPositionLinkedChecks(events: BattleEvent[]): void {
     for (const event of [
       ...this.recomputeGasSuppression(),
+      ...this.settleStrongWinds(),
       ...checkPositionLinkedStatuses(this.state),
     ]) {
       this.emit(event);
@@ -5640,7 +5664,7 @@ export class BattleEngine {
       case EntryHazardKind.StealthRock:
         return stealthRockDamage(
           pokemon.maxHp,
-          getTypeEffectiveness(PokemonType.Rock, types, this.typeChart),
+          getTypeEffectiveness(PokemonType.Rock, types, this.calmTypeChart),
         );
       default:
         return 0;
@@ -6033,7 +6057,7 @@ export class BattleEngine {
 
   /**
    * The Mega Evolution that mon can go for, or could if something didn't stand in its way. Null for
-   * whoever holds no stone of its species, and for a Mega.
+   * whoever holds no stone of its species, isn't in the form that takes it, and for a Mega.
    */
   megaOfferOf(pokemonId: string): MegaOffer | null {
     const pokemon = this.state.pokemon.get(pokemonId);
@@ -6041,8 +6065,9 @@ export class BattleEngine {
     if (
       pokemon === undefined ||
       mega === undefined ||
-      pokemon.heldItemId !== mega.heldItemId ||
+      (mega.heldItemId !== undefined && pokemon.heldItemId !== mega.heldItemId) ||
       pokemon.definitionId === mega.definitionId ||
+      (mega.fromDefinitionId !== undefined && pokemon.definitionId !== mega.fromDefinitionId) ||
       pokemon.currentHp <= 0
     ) {
       return null;
@@ -6102,7 +6127,7 @@ export class BattleEngine {
           type: BattleEventType.MegaEvolved,
           pokemonId: pokemon.id,
           definitionId: mega.definitionId,
-          heldItemId: mega.heldItemId,
+          ...(mega.heldItemId === undefined ? {} : { heldItemId: mega.heldItemId }),
         },
         ...changeBattleForm(pokemon, mega.definitionId),
       ],
@@ -6645,6 +6670,39 @@ export class BattleEngine {
     const weather = this.getEffectiveWeather();
     const feltWeather = weatherUnder(activeHeldItemId(this.state, pokemon), weather);
     return { weather, feltWeather };
+  }
+
+  /** The weather that mon uses its moves under. */
+  private weatherOfMovesOf(pokemon: PokemonInstance): Weather {
+    return weatherOfMoves(this.abilityRegistry?.getForPokemon(pokemon), this.getEffectiveWeather());
+  }
+
+  /** The chart as Vent mystérieux bends it. Piège de Roc strikes through: it reads the calm one. */
+  private get typeChart(): TypeChart {
+    return this.state.weather === Weather.StrongWinds &&
+      this.getEffectiveWeather() === Weather.StrongWinds
+      ? shelteringFliers(this.calmTypeChart)
+      : this.calmTypeChart;
+  }
+
+  /** Vent mystérieux falls with the last holder of Souffle Delta, or once its talent is gone. */
+  private settleStrongWinds(): BattleEvent[] {
+    if (this.state.weather !== Weather.StrongWinds) {
+      return [];
+    }
+    const blowers = [...this.state.pokemon.values()].filter(
+      (mon) =>
+        mon.currentHp > 0 &&
+        this.abilityRegistry?.getForPokemon(mon)?.weatherAutoSetter?.weather ===
+          Weather.StrongWinds,
+    );
+    if (blowers.length === 0) {
+      return clearWeather(this.state);
+    }
+    if (!blowers.some(({ id }) => id === this.state.weatherSetterPokemonId)) {
+      this.state.weatherSetterPokemonId = blowers[0]?.id;
+    }
+    return [];
   }
 
   getEffectiveWeather(): Weather {

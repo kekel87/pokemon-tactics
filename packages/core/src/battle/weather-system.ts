@@ -3,10 +3,12 @@ import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
 import { Weather } from "../enums/weather";
+import type { AbilityHandler } from "../types/ability-definition";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
+import type { TypeChart } from "../types/type-chart";
 
 export const WEATHER_DEFAULT_DURATION = 5;
 export const WEATHER_EXTENDED_DURATION = 8;
@@ -121,6 +123,29 @@ export function weatherUnder(heldItemId: HeldItemId | undefined, weather: Weathe
   return isSheltered ? Weather.None : weather;
 }
 
+const SHELTERED_CHARTS = new WeakMap<TypeChart, TypeChart>();
+
+/** Vent mystérieux: what strikes the Flying type hard strikes it like any other. */
+export function shelteringFliers(typeChart: TypeChart): TypeChart {
+  const known = SHELTERED_CHARTS.get(typeChart);
+  if (known !== undefined) {
+    return known;
+  }
+  const sheltered = Object.fromEntries(
+    Object.entries(typeChart).map(([attackType, matchups]) => [
+      attackType,
+      { ...matchups, [PokemonType.Flying]: Math.min(1, matchups[PokemonType.Flying] ?? 1) },
+    ]),
+  ) as TypeChart;
+  SHELTERED_CHARTS.set(typeChart, sheltered);
+  return sheltered;
+}
+
+/** The weather a mon uses its moves under: the sun follows the ones of Méga-Soleil (mega-sol). */
+export function weatherOfMoves(ability: AbilityHandler | undefined, weather: Weather): Weather {
+  return ability?.movesFeelSun === true ? Weather.Sun : weather;
+}
+
 /** Hydrovapeur (hydro-steam) gains from the sun what other Water moves lose to it. */
 export function thrivesInSun(move: MoveDefinition, weather: Weather): boolean {
   return move.id === "hydro-steam" && weather === Weather.Sun;
@@ -174,7 +199,7 @@ export function getWeatherBallType(weather: Weather): PokemonType {
 }
 
 export function getWeatherBallBp(weather: Weather, basePower = 50): number {
-  return weather === Weather.None ? basePower : basePower * 2;
+  return getWeatherBallType(weather) === PokemonType.Normal ? basePower : basePower * 2;
 }
 
 export function shouldBlockFreezeInSun(weather: Weather): boolean {

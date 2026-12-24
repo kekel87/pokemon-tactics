@@ -20,7 +20,7 @@ import { isIdentified } from "./ghost-immunity-bypass";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { crushesMinimized } from "./minimize-system";
 import { getStatMultiplier } from "./stat-modifier";
-import { effectiveWeather, getWeatherAccuracyOverride } from "./weather-system";
+import { effectiveWeather, getWeatherAccuracyOverride, weatherOfMoves } from "./weather-system";
 
 /** Baie Micle (micle-berry): the eater's moves are ×1.2 accurate until the end of its next turn. */
 const MICLE_ACCURACY_MULTIPLIER = 1.2;
@@ -87,13 +87,16 @@ export function computeEffectiveAccuracy(
 
   let activeWeather: Weather = Weather.None;
   if (state) {
-    activeWeather = effectiveWeather(state, (target) => {
-      if (target.currentHp <= 0) {
-        return false;
-      }
-      const handler = abilityRegistry?.getForPokemon(target);
-      return handler?.suppressesWeatherEffects === true;
-    });
+    activeWeather = weatherOfMoves(
+      attackerAbility,
+      effectiveWeather(state, (target) => {
+        if (target.currentHp <= 0) {
+          return false;
+        }
+        const handler = abilityRegistry?.getForPokemon(target);
+        return handler?.suppressesWeatherEffects === true;
+      }),
+    );
     // Brise Moule ignores the defender's breakable weather evasion (Voile Sable, Rideau Neige).
     const defenderAbility = resolveDefensiveAbility(abilityRegistry, defender, attacker, move);
     if (

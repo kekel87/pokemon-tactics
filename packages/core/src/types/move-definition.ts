@@ -98,6 +98,8 @@ export interface MoveDefinition {
   pursuitBackstab?: boolean;
   bypassAccuracy?: boolean;
   bypassProtect?: boolean;
+  /** Share of the damage left when `bypassProtect` gets it through a protection (Transperceuse). */
+  guardedDamageShare?: number;
   weatherSetter?: { type: Weather; turns: number };
   weatherBoostedType?: boolean;
   twoTurnCharge?: boolean;
