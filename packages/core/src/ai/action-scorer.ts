@@ -2,6 +2,7 @@ import { holdsAbilityShield } from "../battle/ability-shield";
 import { findAurasByCaster, isWithinAuraRadius } from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectConditionHolds } from "../battle/condition-eval";
+import { CT_SLOWEST_MOVE } from "../battle/ct-costs";
 import { isStifling } from "../battle/damp-system";
 import { DISTORTION_RADIUS, isInDistortionZone } from "../battle/distortion-system";
 import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
@@ -3754,8 +3755,10 @@ function scoreReviveOrHeal(
   }
   const cost = move.selfKo === true ? sacrificeCost(caster, enemies, engine, weights) : 0;
   if (occupant.currentHp <= 0) {
-    // Allié KO ressuscité : un mon rendu au combat vaut presque un KO.
-    return weights.killPotential * revivePercent + weights.killPotential * 0.3 - cost;
+    // Allié KO ressuscité : un mon rendu au combat vaut presque un KO, moins l'attente hors norme de
+    // Second Souffle.
+    const tempo = Math.min(1, CT_SLOWEST_MOVE / engine.moveCtBaseCost(caster, move));
+    return weights.killPotential * (revivePercent + 0.3) * tempo - cost;
   }
   const missing = 1 - occupant.currentHp / occupant.maxHp;
   if (missing <= 0.1 || move.targetsFaintedAlly === true) {

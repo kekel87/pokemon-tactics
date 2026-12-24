@@ -12,6 +12,7 @@ import {
   CallMoveSourceKind,
   ChargeReaction,
   ConditionKind,
+  CT_SLOWEST_MOVE,
   DefensiveKind,
   DynamicPowerKind,
   EffectKind,
@@ -41,6 +42,7 @@ export interface TacticalOverride {
   selfKo?: boolean;
   selfKoOnConnect?: boolean;
   effectTier?: EffectTier;
+  ctCost?: number;
   alwaysCrit?: boolean;
   ignoresDefensiveStages?: boolean;
   flags?: Partial<MoveFlags>;
@@ -5690,8 +5692,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     sheerForceBoost: true,
   },
   "revival-blessing": {
-    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
+    targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     targetsFaintedAlly: true,
+    // About one more turn to wait than after the slowest move.
+    ctCost: CT_SLOWEST_MOVE * 2,
     // Never read on a living mon: the only targets are fainted allies.
     effects: [{ kind: EffectKind.ReviveOrHeal, revivePercent: 0.5, healPercent: 0 }],
     bypassAccuracy: true,

@@ -6841,7 +6841,7 @@ export class BattleEngine {
    * billing, its preview, the timeline and the AI.
    */
   moveCtBaseCost(pokemon: PokemonInstance | undefined, move: MoveDefinition): number {
-    const base = computeMoveCost(move.pp, move.power, move.effectTier);
+    const base = move.ctCost ?? computeMoveCost(move.pp, move.power, move.effectTier);
     if (pokemon === undefined) {
       return base;
     }

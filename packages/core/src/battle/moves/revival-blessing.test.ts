@@ -23,6 +23,7 @@ import {
 import { Arrival } from "../../types/arrival";
 import type { PokemonInstance } from "../../types/pokemon-instance";
 import type { Position } from "../../types/position";
+import { CT_SLOWEST_MOVE } from "../ct-costs";
 import {
   isAssistCallable,
   isMetronomeCallable,
@@ -160,12 +161,10 @@ describe("Second Souffle (revival-blessing)", () => {
     expect(cast(battle, ALLY_TILE).success).toBe(false);
   });
 
-  it("only aims at a fainted ally within three tiles", () => {
+  it("only aims at a fainted ally right next to its user", () => {
     expect(aims(setupMove(MOVE, { ally: fainted }))).toEqual([ALLY_TILE]);
-    expect(aims(setupMove(MOVE, { ally: { ...fainted, position: { x: 2, y: 5 } } }))).toHaveLength(
-      1,
-    );
-    expect(aims(setupMove(MOVE, { ally: { ...fainted, position: { x: 5, y: 5 } } }))).toEqual([]);
+    expect(aims(setupMove(MOVE, { ally: { ...fainted, position: { x: 2, y: 4 } } }))).toEqual([]);
+    expect(aims(setupMove(MOVE, { ally: { ...fainted, position: { x: 3, y: 3 } } }))).toEqual([]);
     expect(aims(setupMove(MOVE, { ally: { currentHp: 10 } }))).toEqual([]);
   });
 
@@ -221,6 +220,22 @@ describe("Second Souffle (revival-blessing)", () => {
       expect(move && isCallable(move)).toBe(false);
     },
   );
+
+  it("makes its user wait twice as long as the slowest move, as the timeline tells", () => {
+    const moveIds = [MOVE, "hyper-beam"];
+    const { engine } = setupMove(MOVE, { ally: fainted, caster: { moveIds } });
+    const turnsBeforeNext = (moveId: string) =>
+      engine.predictCtTimeline(10, moveId).findIndex(({ pokemonId }) => pokemonId === "caster");
+
+    expect(engine.previewMoveCtCost(MOVE).total).toBe(CT_SLOWEST_MOVE * 2);
+    expect(engine.previewMoveCtCost("hyper-beam").total).toBe(CT_SLOWEST_MOVE);
+    expect(turnsBeforeNext(MOVE)).toBeGreaterThan(turnsBeforeNext("hyper-beam"));
+
+    const beforeCast = engine.predictCtTimeline(10, MOVE).map(({ pokemonId }) => pokemonId);
+    const played = playMove(MOVE, { at: ALLY_TILE, ally: fainted, caster: { moveIds } });
+    const waited = endTurnsUntil(played, "caster").filter((id) => id === "foe").length;
+    expect(waited).toBeGreaterThanOrEqual(beforeCast.indexOf("caster"));
+  });
 
   it("ignores the guard of a foe nearby", () => {
     const battle = playMove(MOVE, {

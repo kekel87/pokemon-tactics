@@ -5,6 +5,7 @@ import {
   Category,
   ChargeReaction,
   ConditionKind,
+  CT_SLOWEST_MOVE,
   CT_TEMPO_MAX,
   DefensiveKind,
   DynamicPowerKind,
@@ -410,6 +411,9 @@ export function tagLines(
   }
   if (move.targetsFaintedAlly === true) {
     keys.push("moveTooltip.tag.revivesAlly");
+  }
+  if ((move.ctCost ?? 0) > CT_SLOWEST_MOVE) {
+    keys.push("moveTooltip.tag.exhausting");
   }
   if (
     move.effects.some(
