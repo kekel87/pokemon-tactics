@@ -77,7 +77,7 @@ export function starterFlag(starter: Starter): string {
 }
 
 /** Le rival de ce starter ? Son équipe compte le starter qui bat celui du joueur. */
-function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): boolean {
+export function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): boolean {
   const starter = starterOf(save);
   if (starter === null || (trainer.kind !== "rival" && trainer.kind !== "champion")) {
     return false;
@@ -322,7 +322,7 @@ export interface Legend {
   readonly lock?: (save: AdventureSave) => boolean;
 }
 
-const LEGENDS: readonly Legend[] = [
+export const LEGENDS: readonly Legend[] = [
   { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },
   { species: "zapdos", level: 50, nodeId: "power-plant" },
   { species: "moltres", level: 50, nodeId: "victory-road-2" },

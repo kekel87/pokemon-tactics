@@ -63,12 +63,12 @@ import {
 } from "@pokemon-tactic/view-core";
 import {
   beginEncounter,
+  foeAiProfile,
   readAdventureOutcome,
-  TUTORIAL_AI_PROFILE,
   victoryMusicOf,
 } from "../adventure/campaign/adventure-combat";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
-import { adventureFormat } from "../adventure/campaign/close-spawn-zones";
+import { battleFormat, findMapFormat } from "../adventure/campaign/close-spawn-zones";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
 import { adventureItemIcons } from "../adventure/dialogue/sprite-sheet";
 import {
@@ -441,9 +441,6 @@ async function mountPlacement(
 ): Promise<PlacementFlow> {
   const onlinePlacement = onlinePlacementFor(setup, publishClock);
   const [loaded] = await Promise.all([loadTiledMap(mapUrl), combat.ready]);
-  const requestedFormat = loaded.map.formats.find(
-    (candidate) => `${candidate.teamCount}v${candidate.maxPokemonPerTeam}` === setup.formatKey,
-  );
   /*
    * 🔴 EN LIGNE, pas de repli : le format vient du message de lancement, donc ne pas le retrouver
    * veut dire que cette machine n'a pas la même carte que celle qui a été annoncée. Retomber sur le
@@ -454,18 +451,20 @@ async function mountPlacement(
    * Hors ligne le repli reste : une seule machine, et un format introuvable y vient d'une sauvegarde
    * ou d'une URL bricolée, où jouer le premier format est plus utile que refuser.
    */
-  if (requestedFormat === undefined && setup.localSeat !== undefined) {
+  if (setup.localSeat !== undefined && findMapFormat(loaded.map, setup.formatKey) === undefined) {
     throw new Error(
       `format "${setup.formatKey}" introuvable sur la carte "${mapUrl}" : les pairs ne jouent pas la même chose`,
     );
   }
-  const mapFormat = requestedFormat ?? loaded.map.formats[0];
-  if (!mapFormat) {
+  const adventure = setup.adventure;
+  const format = battleFormat(
+    loaded.map,
+    setup.formatKey,
+    adventure === undefined ? undefined : setup.teams,
+  );
+  if (format === undefined) {
     throw new Error(`Map "${mapUrl}" has no formats`);
   }
-  const adventure = setup.adventure;
-  const format =
-    adventure === undefined ? mapFormat : adventureFormat(mapFormat, loaded.map, setup.teams);
   /*
    * `battle_started` part ICI, au même endroit que le seed (plan 196, décision #857).
    *
@@ -1694,7 +1693,7 @@ function runResolvedBattle(options: {
         aiTeams,
         allPlayerIds,
         inputs.setup.seeds?.ai,
-        inputs.setup.adventure?.tutorial === true ? TUTORIAL_AI_PROFILE : undefined,
+        inputs.setup.adventure === undefined ? undefined : foeAiProfile(inputs.setup.adventure),
       );
       if (online === null) {
         return ai;

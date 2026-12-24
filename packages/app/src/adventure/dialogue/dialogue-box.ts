@@ -18,7 +18,7 @@ export interface DialogueLine {
 export interface ChoiceCard {
   label: string;
   imageUrl: string;
-  detail?: HTMLElement;
+  detail?: () => HTMLElement;
 }
 
 /** Lettres par seconde du texte qui défile. */
@@ -124,7 +124,7 @@ export class DialogueBox {
         image.alt = "";
         const label = el("span", "adv-choice-card-label");
         label.textContent = card.label;
-        button.replaceChildren(image, label, ...(card.detail === undefined ? [] : [card.detail]));
+        button.replaceChildren(image, label, ...(card.detail === undefined ? [] : [card.detail()]));
         if (index === 0) {
           button.focus();
         }

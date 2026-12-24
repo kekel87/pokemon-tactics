@@ -29,7 +29,7 @@ it("shields the box of a wild Pokémon in sight from hammered presses and a held
   const fights: AdventureEncounter[] = [];
   const director = new AdventureDirector({
     dialogue: new DialogueBox(host as unknown as HTMLElement),
-    overlay: host as unknown as HTMLElement,
+    evolve: async () => () => undefined,
     fight: (encounter) => {
       fights.push(encounter);
     },

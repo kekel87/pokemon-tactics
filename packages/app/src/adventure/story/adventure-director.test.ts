@@ -54,7 +54,7 @@ function harness(choice = 0) {
   };
   const director = new AdventureDirector({
     dialogue,
-    overlay: {} as HTMLElement,
+    evolve: async () => () => undefined,
     fight: (encounter) => {
       fights.push(encounter);
     },
