@@ -4,9 +4,10 @@ import { ActionKind } from "../enums/action-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { TerrainType } from "../enums/terrain-type";
-import { FOE_TILE, megaHolderTraits, setupMove } from "../testing";
+import { ALLY_TILE, FOE_TILE, megaHolderTraits, setupMove } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { scoreAction } from "./action-scorer";
+import { pickAggressiveAction } from "./aggressive-ai";
 import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
 import { asKnown, knownHeldItemId } from "./hidden-info";
 import { pickScoredAction } from "./scored-ai";
@@ -44,8 +45,12 @@ function firstPick(
   ).kind;
 }
 
-function scoreOfMega(caster: Mon, ally: Mon): number {
+function scoreOfMega(caster: Mon, ally: Mon, underAlly?: TerrainType): number {
   const { engine, state } = setupMove("tackle", { caster, ally });
+  const tile = state.grid[ALLY_TILE.y]?.[ALLY_TILE.x];
+  if (tile && underAlly !== undefined) {
+    tile.terrain = underAlly;
+  }
   return scoreAction(
     { kind: ActionKind.MegaEvolve, pokemonId: "caster" },
     state,
@@ -54,6 +59,24 @@ function scoreOfMega(caster: Mon, ally: Mon): number {
     HARD_PROFILE,
   );
 }
+
+describe("the aggressive AI", () => {
+  it.each([
+    [TerrainType.Normal, true],
+    [TerrainType.DeepWater, false],
+  ])("Mega Evolves over %s: %s", (terrain, isTaken) => {
+    const { engine, state } = setupMove("tackle", {
+      caster: megaHolderTraits("charizard", HeldItemId.CharizarditeX, { moveIds: ["tackle"] }),
+    });
+    const tile = state.grid[2]?.[2];
+    if (tile) {
+      tile.terrain = terrain;
+    }
+    const legal = engine.getLegalActions(PlayerId.Player1);
+    const { kind } = pickAggressiveAction(legal, state, registry, () => 0, engine);
+    expect(kind === ActionKind.MegaEvolve).toBe(isTaken);
+  });
+});
 
 describe("an AI holding a Mega Stone", () => {
   it.each(["easy", "medium", "hard"] as const)(
@@ -85,6 +108,16 @@ describe("an AI holding a Mega Stone", () => {
     expect(scoreOfMega(mawile({ moveIds: ["splash"] }), mawile({ currentHp: 1 }))).toBeGreaterThan(
       0,
     );
+  });
+
+  it("does not keep it for a teammate that would drown", () => {
+    const pacifist = mawile({ moveIds: ["splash"] });
+    const flyer = megaHolderTraits("charizard", HeldItemId.CharizarditeX, {
+      moveIds: ["dragon-claw"],
+    });
+
+    expect(scoreOfMega(pacifist, flyer)).toBeLessThan(0);
+    expect(scoreOfMega(pacifist, flyer, TerrainType.DeepWater)).toBeGreaterThan(0);
   });
 });
 
