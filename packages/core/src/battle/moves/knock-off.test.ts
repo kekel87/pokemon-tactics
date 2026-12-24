@@ -3,7 +3,42 @@ import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
-import { buildItemTestEngine, MockPokemon } from "../../testing";
+import { buildItemTestEngine, MockPokemon, setupMove } from "../../testing";
+import type { PokemonInstance } from "../../types/pokemon-instance";
+
+describe("the forecast of Sabotage", () => {
+  const forecastOn = (foe: Partial<PokemonInstance>) => {
+    const { engine, state } = setupMove("knock-off", { foe });
+    const target = state.pokemon.get("foe");
+    if (!target) {
+      throw new Error("no foe");
+    }
+    const { min, max } =
+      engine.withoutUnseen(target, () => engine.estimateDamage("caster", "knock-off", "foe")) ?? {};
+    return { min, max };
+  };
+  const locked = {
+    heldItemId: HeldItemId.Mawilite,
+    lockedHeldItemIds: [HeldItemId.Mawilite],
+  };
+  const nothing = forecastOn({ revealedItem: true });
+
+  it.each<[string, Partial<PokemonInstance>]>([
+    ["an ordinary item", { heldItemId: HeldItemId.Leftovers }],
+    ["a stone it can't take", locked],
+    ["the berry that softens it", { heldItemId: HeldItemId.ColburBerry }],
+    ["an item held by Glu", { heldItemId: HeldItemId.Leftovers, abilityId: "sticky-hold" }],
+  ])("reads the same over %s and over nothing until it is seen", (_what, foe) => {
+    expect(forecastOn(foe)).toEqual(forecastOn({}));
+  });
+
+  it("goes from the plain blow to the boosted one, then settles once the item is seen", () => {
+    const boosted = forecastOn({ heldItemId: HeldItemId.Leftovers, revealedItem: true });
+    expect(boosted.max).toBeGreaterThan(nothing.max ?? 0);
+    expect(forecastOn({})).toEqual({ min: nothing.min, max: boosted.max });
+    expect(forecastOn({ ...locked, revealedItem: true })).toEqual(nothing);
+  });
+});
 
 describe("knock-off", () => {
   afterEach(() => {
