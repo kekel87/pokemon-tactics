@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { HeldItemId } from "@pokemon-tactic/core";
 import { abilityHandlers } from "../src/abilities/ability-definitions";
 import { itemHandlers } from "../src/items/item-definitions";
+import { OpSetRole } from "../src/op-sets/load-op-sets";
 import { tacticalOverrides } from "../src/overrides/tactical";
 import { playablePokemon } from "../src/playable/playable-pokemon";
 import {
@@ -24,17 +25,7 @@ const OP_SETS_PATH = resolve(SCRIPT_DIR, "../op-sets/op-sets.json");
 // (`node scripts/memory/query.mjs --add analyse <nom> "…"`).
 const GAP_DOC_PATH = resolve(SCRIPT_DIR, "../../../.reports/op-sets-gap-analysis.md");
 
-const ALLOWED_ROLES = new Set([
-  "physical-sweeper",
-  "special-sweeper",
-  "special-attacker",
-  "wallbreaker",
-  "tank",
-  "support",
-  "pivot",
-  "stallbreaker",
-  "lead",
-]);
+const ALLOWED_ROLES = new Set<string>(Object.values(OpSetRole));
 const ALLOWED_GENDERS = new Set(["male", "female", "genderless"]);
 const ALLOWED_STAT_KEYS = new Set(["hp", "attack", "defense", "spAttack", "spDefense", "speed"]);
 const ALLOWED_SOURCES = new Set(["smogon", "coupcritique", "custom"]);
