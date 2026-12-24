@@ -73,8 +73,12 @@ export function getMegaName(definitionId: string, language: string): string | nu
   if (stone === undefined) {
     return null;
   }
+  return nameOfMega(stone, language);
+}
+
+export function nameOfMega({ speciesId, definitionId }: MegaStone, language: string): string {
   const variant = /-mega-(?<letter>[a-z])$/.exec(definitionId)?.groups?.letter;
-  const species = getPokemonName(stone.speciesId, language);
+  const species = getPokemonName(speciesId, language);
   return `${MEGA_PREFIX[language] ?? MEGA_PREFIX.en}${species}${variant ? ` ${variant.toUpperCase()}` : ""}`;
 }
 

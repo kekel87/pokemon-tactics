@@ -47,6 +47,36 @@ describe("committed reference items.json — game-specific descriptions", () => 
       expect(item?.longDescription).toEqual(expected);
     }
   });
+
+  it.each([
+    [
+      "charizardite-x",
+      "Permet à Dracaufeu de méga-évoluer en Méga-Dracaufeu X. Types : Feu, Dragon. Talent : Griffe Dure.",
+      "Allows Charizard to Mega Evolve into Mega Charizard X. Types: Fire, Dragon. Ability: Tough Claws.",
+      "Permite a Charizard megaevolucionar en Mega-Charizard X. Tipos: Fuego, Dragón. Habilidad: Garra Dura.",
+    ],
+    [
+      "charizardite-y",
+      "Permet à Dracaufeu de méga-évoluer en Méga-Dracaufeu Y. Types : Feu, Vol. Talent : Sécheresse.",
+      "Allows Charizard to Mega Evolve into Mega Charizard Y. Types: Fire, Flying. Ability: Drought.",
+      "Permite a Charizard megaevolucionar en Mega-Charizard Y. Tipos: Fuego, Volador. Habilidad: Sequía.",
+    ],
+    [
+      "kangaskhanite",
+      "Permet à Kangourex de méga-évoluer en Méga-Kangourex. Type : Normal. Talent : Amour Filial.",
+      "Allows Kangaskhan to Mega Evolve into Mega Kangaskhan. Type: Normal. Ability: Parental Bond.",
+      "Permite a Kangaskhan megaevolucionar en Mega-Kangaskhan. Tipo: Normal. Habilidad: Amor Filial.",
+    ],
+  ])("%s says what its Mega brings", (id, fr, en, es) => {
+    expect(items.find((entry) => entry.id === id)?.shortDescription).toEqual({ fr, en, es });
+  });
+
+  it("no two Mega Stones share a text", () => {
+    const texts = items
+      .filter(({ category }) => category === "mega-stone")
+      .map(({ shortDescription }) => shortDescription.fr);
+    expect(new Set(texts).size).toBe(texts.length);
+  });
 });
 
 describe("committed reference moves.json", () => {

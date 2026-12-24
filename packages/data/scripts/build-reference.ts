@@ -23,6 +23,7 @@ import {
 import { fetchChampionsData } from "./fetch-champions";
 import { CACHE_DIR, cachedFetch, cachedFetchText, ensureDir } from "./fetch-utils";
 import { type FormNames, resolveFormNames } from "./form-names";
+import { megaStoneDescriptions } from "./mega-stone-descriptions";
 import {
   SPANISH_ABILITY_NAMES,
   SPANISH_ITEM_NAMES,
@@ -2169,6 +2170,10 @@ async function main(): Promise<void> {
   applyDescriptionOverrides(moveEntries, MOVE_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(abilityEntries, ABILITY_DESCRIPTION_OVERRIDES);
   applyDescriptionOverrides(itemEntries, ITEM_DESCRIPTION_OVERRIDES);
+  applyDescriptionOverrides(
+    itemEntries,
+    megaStoneDescriptions(itemEntries, pokemonEntries, abilityEntries),
+  );
   console.log(
     `  Applied: ${overrideSummary.moves} moves, ${overrideSummary.abilities} abilities, ${overrideSummary.items} items, ${overrideSummary.learnsets} learnsets`,
   );
