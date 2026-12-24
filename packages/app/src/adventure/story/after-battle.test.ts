@@ -281,6 +281,38 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     expect(asked).toHaveLength(3);
   });
 
+  it.each([
+    ["bulbasaur", 12, 20, "seed-bomb", "ivysaur"],
+    ["charmander", 15, 19, "fire-fang", "charmeleon"],
+    ["charmander", 15, 37, "scary-face", "charizard"],
+  ])(
+    "asks once, on the map, what the levels and the evolution of %s (%i to %i) both offer",
+    async (species, from, to, both, evolved) => {
+      start("argenta");
+      updateAdventure((save) => {
+        const growing = { ...createOwnedPokemon(save, species, from), moveIds: [...KNOWN] };
+        growing.experience = createOwnedPokemon(save, species, to).experience - 1;
+        save.team = [growing];
+      });
+      const { afterBattle, end, steps, panels } = harness(
+        outcomeOf(wild, { defeated: [{ species: "pidgey", level: 3 }] }),
+        { choice: KNOWN.length },
+      );
+
+      await end();
+      await afterBattle.leave();
+
+      expect(requireAdventure().team[0]).toMatchObject({ species: evolved, level: to });
+      expect(steps.filter((step) => step.includes(moveName(both)))).toEqual([]);
+      expect(panels[0]?.pokemon[0]?.wantsToLearn).not.toContain(moveName(both));
+      const asked: string[] = [];
+      await openMap(asked, Promise.resolve(KNOWN.length));
+      expect(asked.filter((line) => line.includes(moveName(both)))).toHaveLength(1);
+      expect(new Set(asked).size).toBe(asked.length);
+      expect(requireAdventure().pendingMoves).toEqual([]);
+    },
+  );
+
   it("still asks for a Pokemon moved to the PC, drops one that is gone or already knows the move", async () => {
     start("argenta");
     updateAdventure((save) => {
