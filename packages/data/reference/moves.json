@@ -24426,14 +24426,14 @@
     "priority": 0,
     "target": "self",
     "shortDescription": {
-      "en": "Revives a fainted Pokemon to 50% HP.",
-      "fr": "Dans un élan de compassion, le lanceur adresse une prière afin de ranimer un Pokémon de l'équipe K.O. en lui rendant la moitié de ses PV.",
-      "es": null
+      "en": "With a compassionate prayer, the user revives a fainted ally next to it with half its max HP. Works once per battle.",
+      "fr": "Dans un élan de compassion, le lanceur ranime un allié K.O. à côté de lui, avec la moitié de ses PV max. Une seule fois par combat.",
+      "es": "Con una plegaria compasiva, el usuario revive a un aliado debilitado a su lado con la mitad de sus PS máximos. Solo una vez por combate."
     },
     "longDescription": {
-      "en": "A fainted party member is selected and revived with 1/2 its max HP, rounded down. Fails if there are no fainted party members.",
-      "fr": "Dans un élan de compassion, le lanceur adresse une prière afin de ranimer un Pokémon de l'équipe K.O. en lui rendant la moitié de ses PV.",
-      "es": null
+      "en": "With a compassionate prayer, the user revives a fainted ally next to it with half its max HP. Works once per battle.",
+      "fr": "Dans un élan de compassion, le lanceur ranime un allié K.O. à côté de lui, avec la moitié de ses PV max. Une seule fois par combat.",
+      "es": "Con una plegaria compasiva, el usuario revive a un aliado debilitado a su lado con la mitad de sus PS máximos. Solo una vez por combate."
     },
     "secondary": null,
     "drain": null,
@@ -25319,14 +25319,14 @@
     "priority": 0,
     "target": "normal",
     "shortDescription": {
-      "en": "Deals 1/8 max HP each turn; 1/4 on Steel, Water.",
-      "fr": "Le lanceur couvre la cible de sel, ce qui lui inflige des dégâts à chaque tour. Si la cible est de type Acier ou Eau, ces dégâts sont plus élevés.",
-      "es": null
+      "en": "The user covers the target in salt, which takes 1/16 of its max HP each turn, or 1/8 if it is a Water or Steel type. One salted Pokémon per user.",
+      "fr": "Le lanceur couvre la cible de sel, ce qui lui ôte 1/16 de ses PV max à chaque tour, ou 1/8 si elle est de type Eau ou Acier. Un seul Pokémon salé par lanceur.",
+      "es": "El usuario cubre de sal al objetivo, que pierde 1/16 de sus PS máximos cada turno, o 1/8 si es de tipo Agua o Acero. Un solo Pokémon en salazón por usuario."
     },
     "longDescription": {
-      "en": "Causes damage to the target equal to 1/8 of its maximum HP (1/4 if the target is Steel or Water type), rounded down, at the end of each turn during effect. This effect ends when the target is no longer active.",
-      "fr": "Le lanceur couvre la cible de sel, ce qui lui inflige des dégâts à chaque tour. Si la cible est de type Acier ou Eau, ces dégâts sont plus élevés.",
-      "es": null
+      "en": "The user covers the target in salt, which takes 1/16 of its max HP each turn, or 1/8 if it is a Water or Steel type. One salted Pokémon per user.",
+      "fr": "Le lanceur couvre la cible de sel, ce qui lui ôte 1/16 de ses PV max à chaque tour, ou 1/8 si elle est de type Eau ou Acier. Un seul Pokémon salé par lanceur.",
+      "es": "El usuario cubre de sal al objetivo, que pierde 1/16 de sus PS máximos cada turno, o 1/8 si es de tipo Agua o Acero. Un solo Pokémon en salazón por usuario."
     },
     "secondary": {
       "chance": 100,
@@ -33201,14 +33201,14 @@
     "priority": 3,
     "target": "normal",
     "shortDescription": {
-      "en": "100% flinch. Fails unless target using priority attack.",
-      "fr": "Le lanceur réagit instinctivement au moindre mouvement et donne un coup de paume qui apeure la cible. Échoue si cette dernière n'a pas utilisé une attaque prioritaire.",
-      "es": null
+      "en": "The user reacts to the slightest movement and strikes with its palm, making the target flinch. Fails unless the target's last action was an attack.",
+      "fr": "Le lanceur réagit au moindre mouvement et donne un coup de paume qui apeure la cible. Échoue si la dernière action de la cible n'était pas une attaque.",
+      "es": "El usuario reacciona al menor movimiento y golpea con la palma, lo que amedrenta al objetivo. Falla si la última acción del objetivo no fue un ataque."
     },
     "longDescription": {
-      "en": "Has a 100% chance to make the target flinch. Fails if the target did not select a physical or special attack for use this turn with altered priority greater than 0, or if the target moves before the user.",
-      "fr": "Le lanceur réagit instinctivement au moindre mouvement et donne un coup de paume qui apeure la cible. Échoue si cette dernière n'a pas utilisé une attaque prioritaire.",
-      "es": null
+      "en": "The user reacts to the slightest movement and strikes with its palm, making the target flinch. Fails unless the target's last action was an attack.",
+      "fr": "Le lanceur réagit au moindre mouvement et donne un coup de paume qui apeure la cible. Échoue si la dernière action de la cible n'était pas une attaque.",
+      "es": "El usuario reacciona al menor movimiento y golpea con la palma, lo que amedrenta al objetivo. Falla si la última acción del objetivo no fue un ataque."
     },
     "secondary": {
       "chance": 100,
