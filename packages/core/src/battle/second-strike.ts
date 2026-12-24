@@ -21,7 +21,7 @@ function strikesOnlyOnce(move: MoveDefinition): boolean {
 
 /**
  * Amour Filial (parental-bond): a move that strikes once strikes again, for `share` of the damage.
- * The second blow only comes when the move reaches a single target: whoever reads it checks that.
+ * The second blow only comes when the move aims at a single target: `withStrikesAt` checks that.
  */
 export function withSecondStrike(move: MoveDefinition, share: number | undefined): MoveDefinition {
   if (share === undefined || strikesOnlyOnce(move)) {
@@ -40,7 +40,13 @@ export function withSecondStrike(move: MoveDefinition, share: number | undefined
   };
 }
 
-/** The same move, once it reaches several targets: one blow each. */
+export function hasSecondStrike(move: MoveDefinition): boolean {
+  return move.effects.some(
+    (effect) => effect.kind === EffectKind.Damage && effect.laterHitShare !== undefined,
+  );
+}
+
+/** The same move, once it aims at several targets: one blow each. */
 export function withoutSecondStrike(move: MoveDefinition): MoveDefinition {
   return {
     ...move,

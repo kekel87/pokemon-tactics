@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
+import { DefensiveKind } from "../enums/defensive-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { MegaBlockReason } from "../enums/mega-block-reason";
 import { PlayerId } from "../enums/player-id";
@@ -407,6 +408,37 @@ describe("Amour Filial", () => {
     const ally = { position: { x: 2, y: 1 } };
     expect(hits(playMove("earthquake", { caster: MOTHER, ally, at }))).toHaveLength(1);
     expect(hits(playMove("earthquake", { caster: MOTHER, at }))).toHaveLength(2);
+  });
+
+  it("counts a target that Lévitation keeps out of reach, as foreseen", () => {
+    const at = { x: 2, y: 2 };
+    const ally = { position: { x: 2, y: 1 }, abilityId: "levitate" };
+    const foe = { heldItemId: HeldItemId.FocusSash, currentHp: 10, maxHp: 10 };
+    const played = playMove("earthquake", { caster: MOTHER, ally, at });
+    const dealt = damageTo(played.events, "foe");
+
+    expect(hits(played)).toHaveLength(1);
+    expect(dealt).toBeGreaterThanOrEqual(played.forecast?.min ?? Number.POSITIVE_INFINITY);
+    expect(dealt).toBeLessThanOrEqual(played.forecast?.max ?? 0);
+    expect(
+      setupMove("earthquake", { caster: MOTHER, ally, foe }).engine.previewMove(
+        "caster",
+        "earthquake",
+        "foe",
+        at,
+      )?.survivalGuard,
+    ).toBe("focus-sash");
+    expect(playMove("earthquake", { caster: MOTHER, ally, foe, at }).foe.currentHp).toBe(1);
+  });
+
+  it("lets Prévention stop a zone whole when it strikes several", () => {
+    const at = { x: 2, y: 2 };
+    const foe = { activeDefense: { kind: DefensiveKind.QuickGuard, appliedAtAction: 0 } };
+    const speedOf = (options: Parameters<typeof playMove>[1]) =>
+      playMove("bulldoze", { caster: MOTHER, at, ...options }).foe.statStages[StatName.Speed];
+
+    expect(speedOf({ foe, ally: { position: { x: 2, y: 1 } } })).toBe(0);
+    expect(speedOf({ foe })).toBe(-1);
   });
 
   it("goes past Fermeté with its second blow", () => {
