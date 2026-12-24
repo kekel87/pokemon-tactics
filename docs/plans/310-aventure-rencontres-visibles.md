@@ -1,5 +1,7 @@
 # Plan 310 : Aventure, les rencontres sauvages visibles sur la route
 
+**Réuni avec les plans 308, 309 et 311 sur la branche `aventure-lots`**, d'où se fait la recette.
+
 **Statut : codé, recette à faire** · Branche `aventure-rencontres`, partie d'`aventure-pokedex` · Suite des plans
 255 et 259 · Modèle : `idee-rencontres-volontaires-plutot-qu-aleatoires` (graphe).
 

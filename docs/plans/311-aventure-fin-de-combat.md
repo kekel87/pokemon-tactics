@@ -1,5 +1,7 @@
 # Plan 311 : Aventure, tout l'après-combat sur l'écran de combat
 
+**Réuni avec les plans 308, 309 et 310 sur la branche `aventure-lots`**, d'où se fait la recette.
+
 **Statut : codé, recette à faire** · Branche `aventure-apres-combat` (partie d'`aventure-placement`) · TACHE-26,
 retour de recette du 2026-12-11 (combat contre Pierre).
 
