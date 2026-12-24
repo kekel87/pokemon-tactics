@@ -85,16 +85,22 @@ Chaque lot a son plan dans `docs/plans/` au moment de le lancer ; l'ordre peut b
 
 Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord), progression par badges sans histoire
 à écrire, trajet qui prend du temps (on ne se téléporte pas), rencontres visibles sur la carte avant d'y entrer
-(traverser tire faible, chercher tire fort), rival et méchants qui se déplacent sur la carte, légendaires sans
+(précisé par le plan 310, ci-dessous), rival et méchants qui se déplacent sur la carte, légendaires sans
 mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres-volontaires-plutot-qu-aleatoires`,
 `idee-pnj-mobiles-rivaux-et-team-rocket`, `idee-legendaires-errants-sans-mecanisme-de-fuite`).
 
 **Rencontres visibles** (plan 310, codé, recette à faire) : environ une étape sur dix porte un sauvage visible avant
 d'y entrer. Le traverser ne déclenche rien ; s'y arrêter propose de le combattre. Il part une fois battu, capturé ou
-fui ; les étapes se renouvellent toutes les 5 victoires. « Chercher des Pokémon » reste un combat sûr.
+fui, dès la fin du combat ; quitter pendant le placement le laisse en place, comme une défaite. Un rival, un dresseur,
+un Ronflex ou un légendaire qui attend sur l'étape passe avant lui. Les étapes se renouvellent toutes les 5 victoires.
+« Chercher des Pokémon » reste un combat sûr.
 
 **Pokédex** (plan 309, codé, recette à faire) : écran du Menu de la carte, offert une fois le Pokédex reçu du
-Prof. Chen ; 151 espèces de Kanto, vues et capturées. Il n'est plus rangé au Sac.
+Prof. Chen ; 151 espèces de Kanto, vues et capturées. Il n'est plus rangé au Sac. Une espèce est vue quand un combat
+contre elle se termine : ni l'apercevoir sur la carte, ni quitter pendant le placement ne compte.
+
+Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) sont réunis sur la branche
+`aventure-lots`, à passer en recette ensemble.
 
 ## Lignes rouges
 

@@ -1,7 +1,7 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { adventureOutcome } from "../../testing/adventure-outcome";
+import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import {
   type AdventureBattleOutcome,
@@ -9,6 +9,7 @@ import {
   applyAdventureOutcome,
   beginEncounter,
 } from "../campaign/adventure-combat";
+import { createOwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
@@ -381,6 +382,76 @@ describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
 
     expect(fights).toEqual([]);
     expect(wildSightingAt(requireAdventure(), node)).not.toBeNull();
+  });
+
+  it("stays there when the player quits at the placement, or closes the page in battle", async () => {
+    const { director, fights } = harness();
+    const node = sightedNode();
+    const foes = wildSightingAt(requireAdventure(), node);
+    const before = structuredClone(requireAdventure());
+
+    await stopAt(director, node);
+    const back = harness();
+    back.director.start();
+    await flush();
+
+    expect(requireAdventure()).toEqual(before);
+    expect(back.said).toEqual([]);
+    expect(travelEvent(requireAdventure(), node, null, false)).toEqual({ kind: "wild", foes });
+
+    const fight = fights.at(-1);
+    if (fight === undefined) {
+      throw new Error("no fight started");
+    }
+    beginEncounter(fight);
+    expect(wildSightingAt(requireAdventure(), node)).toEqual(foes);
+  });
+
+  it("does not open its box over an evolution", async () => {
+    const { director, dialogue, fights } = harness();
+    const { node, foes, encounter } = firstSighting(requireAdventure());
+    const announced: string[] = [];
+    dialogue.say = (line) => {
+      announced.push(line.text);
+      return new Promise<never>(() => undefined);
+    };
+
+    director.playReturn({
+      outcome: adventureOutcome(encounter),
+      lines: [{ kind: "evolved", from: "caterpie", to: "metapod" }],
+    });
+    director.play({ kind: "wild", foes }, node);
+    await flush();
+
+    expect(announced).toHaveLength(1);
+    expect(fights).toEqual([]);
+  });
+
+  it("waits for the moves still to answer before opening its box", async () => {
+    const { director, dialogue, fights } = harness();
+    const { node, foes } = firstSighting(requireAdventure());
+    const asked: string[] = [];
+    dialogue.choose = async (line) => {
+      asked.push(line.text);
+      return 0;
+    };
+    updateAdventure((save) => {
+      const pokemon = createOwnedPokemon(save, "charmander", 12);
+      pokemon.moveIds = ["tackle", "tail-whip", "pound", "quick-attack"];
+      save.box.push(pokemon);
+      save.pendingMoves = [{ uid: pokemon.uid, moveId: "metal-claw" }];
+    });
+
+    director.start();
+    director.play({ kind: "wild", foes }, node);
+    await flush();
+    expect(asked).toHaveLength(1);
+    expect(requireAdventure().pendingMoves).toEqual([]);
+    expect(fights).toEqual([]);
+
+    await stopAt(director, node);
+    expect(asked).toHaveLength(2);
+    expect(fights).toHaveLength(1);
   });
 
   it("offers it in the step's menu, next to the usual search, until it is beaten", async () => {

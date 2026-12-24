@@ -32,6 +32,22 @@ describe("currentAdventure", () => {
     expect(loaded?.seen).toEqual(["bulbasaur", "pidgey"]);
   });
 
+  it("opens a save made before the Pokédex, the wild Pokémon in sight and the pending moves", async () => {
+    const save = newAdventureSave("Red");
+    save.team.push(createOwnedPokemon(save, "bulbasaur", 5, () => 0));
+    const { seen: _seen, caught: _caught, pendingMoves: _pendingMoves, ...old } = save;
+    expect(old).not.toHaveProperty("wilds");
+    entries.set(STORAGE_KEY, JSON.stringify(old));
+    const { currentAdventure } = await import("./adventure-store");
+
+    expect(currentAdventure()).toEqual({
+      ...old,
+      seen: ["bulbasaur"],
+      caught: ["bulbasaur"],
+      pendingMoves: [],
+    });
+  });
+
   it("leaves an unreadable save as it was", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     entries.set(STORAGE_KEY, "{broken");
