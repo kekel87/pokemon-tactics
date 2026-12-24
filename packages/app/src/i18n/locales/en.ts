@@ -299,6 +299,8 @@ const en: Translations = {
   "teamSelect.format.option": "{players}P × {pokemon}",
   "teamSelect.players.choose": "— pick —",
   "teamSelect.players.edit": "Edit team",
+  "teamSelect.remoteDuplicateSpecies":
+    "Their team has the same species twice: the game cannot start until this player fixes it.",
   "teamSelect.controller.human": "Human",
   "teamSelect.controller.aiEasy": "Easy",
   "teamSelect.controller.aiHard": "Hard",

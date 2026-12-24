@@ -1,5 +1,10 @@
 import type { TeamSet, TeamSlot } from "@pokemon-tactic/core";
 import { getLanguage, t } from "../../i18n";
+import {
+  createDuplicateNoticeElement,
+  duplicateSpeciesNotice,
+  pokemonIdsOf,
+} from "../../team/species-clause";
 import { getPortraitUrl } from "../../team/team-builder-data";
 import { formatTeamDate } from "../../team/team-helpers";
 
@@ -44,6 +49,8 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
     formatTeamDate(team.updatedAt, getLanguage()),
   );
   info.appendChild(date);
+  const notice = duplicateSpeciesNotice(pokemonIdsOf(team));
+  const noticeId = `team-duplicate-${team.id}`;
   card.appendChild(info);
 
   const actions = document.createElement("div");
@@ -57,6 +64,9 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
     event.stopPropagation();
     callbacks.onEdit();
   });
+  if (notice !== null) {
+    editBtn.setAttribute("aria-describedby", noticeId);
+  }
   actions.appendChild(editBtn);
 
   const exportBtn = document.createElement("button");
@@ -82,6 +92,11 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
   actions.appendChild(deleteBtn);
 
   card.appendChild(actions);
+  if (notice !== null) {
+    const noticeElement = createDuplicateNoticeElement("div", notice);
+    noticeElement.id = noticeId;
+    card.appendChild(noticeElement);
+  }
 
   card.addEventListener("click", () => callbacks.onEdit());
 

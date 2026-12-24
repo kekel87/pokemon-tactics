@@ -62,6 +62,7 @@ Combat tactique sur grille isométrique :
 - **Encadrés d'équipe** : couleur `TEAM_COLORS[index]` — 12 couleurs distinctes (décision #202-204)
 - **Sélection** : liste centrale des équipes saved (localStorage) + ligne "🎲 Aléatoire" en bas. Clic ligne → assignée au joueur actif, badge `[Ji]` ajouté, joueur actif avance. Mirror autorisé (plusieurs joueurs même teamId). Décisions #326-332.
 - **Équipe Aléatoire** (plan 232, décision #1136) : 6 Pokemon tirés parmi ceux qui sont au dernier stade d'évolution jouable ET ont au moins un build, un par numéro de Pokédex, objets tenus tous différents. Le tirage est déterministe (une graine par place).
+- **Une seule fois le même numéro de Pokédex par équipe**, formes comprises, hors Aventure et bac à sable. Une équipe importée ou sauvegardée qui l'enfreint s'ouvre et se corrige, mais ne se lance pas et ne se déclare pas prête ; en ligne, l'hôte ne lance pas non plus avec celle d'un invité, et lit la raison sans les noms des Pokémon.
 - **AI default = équipe Aléatoire ephémère** (re-roll à création colonne, plan 086 décision #330).
 - **Toggle Humain/IA** : IA vs IA possible sur toutes les équipes (décision #185). Switch → reset assignment + re-roll random si AI.
 - **Bouton "Remplir IA aléatoire"** : bulk re-roll toutes colonnes AI (plan 086).
