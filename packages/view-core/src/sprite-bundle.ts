@@ -19,7 +19,7 @@
  * by a former release is thus never read with this release's ranges and cells.
  */
 
-import { getSpeciesId, isMegaForm } from "@pokemon-tactic/data";
+import { getMegaHolderId } from "@pokemon-tactic/data";
 import type { AtlasJson } from "./pmd-animation-controller.js";
 
 /** Byte range `[offset, length]` into one sprite file. */
@@ -335,11 +335,11 @@ export function loadSpriteBundle(options: {
 }
 
 /**
- * Whose picture stands for `id` in `drawn`: its own, or its species' for a Mega nobody has drawn yet.
+ * Whose picture stands for `id` in `drawn`: its own, or its holder's for a Mega nobody has drawn yet.
  * The day its atlas joins the bundle, it is shown without a line to change.
  */
 function drawnId(drawn: Readonly<Record<string, unknown>>, id: string): string {
-  return drawn[id] === undefined && isMegaForm(id) ? getSpeciesId(id) : id;
+  return drawn[id] === undefined ? (getMegaHolderId(id) ?? id) : id;
 }
 
 /**

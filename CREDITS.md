@@ -19,6 +19,12 @@ artists. Each Pokémon's artists are listed in its `credits.txt` on SpriteCollab
 downloads it alongside the sprites, and only the packed bundle (`sprites-*.bin`, `sprites-manifest.json`,
 `portraits.png`) ships with the game.
 
+Mega Evolution sprites (36) by Caitemis, Deeshura, DeltaL, Emboarger, Emmuffin, G〜, JFain, Johanne2,
+Kevin, Kevin0itachi, Michael12, Soulja, Top_Kec, baronessfaron and pi3.14; their portraits by 0palite,
+Caitemis, chime, CinderedPhoenix, Crazy_Dragon, Deeshura, Emboarger, Emmuffin, G〜, Ichor, NOLASMOR,
+Sonikku_A, Soulja, Sugi, Top_Kec, baronessfaron and ◥θ┴θ◤. A Mega without a sprite there borrows the one of
+its species, enlarged.
+
 License terms: non-commercial use only, with attribution to PMDCollab and the original artists.
 
 ## Terrain tileset

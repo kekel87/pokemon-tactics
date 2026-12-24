@@ -26,6 +26,7 @@ export {
 } from "./playable/held-item-forms";
 export type { MegaForm } from "./playable/mega-stones";
 export {
+  getMegaHolderId,
   getMegaName,
   isMegaForm,
   lockedMegaStones,
