@@ -19,6 +19,11 @@ export function pickAggressiveAction(
     throw new Error("No legal actions available");
   }
 
+  const megaEvolution = legalActions.find((action) => action.kind === ActionKind.MegaEvolve);
+  if (megaEvolution) {
+    return megaEvolution;
+  }
+
   const currentPokemonId = state.activePokemonId;
   const currentPokemon = currentPokemonId ? state.pokemon.get(currentPokemonId) : undefined;
   if (!currentPokemon) {

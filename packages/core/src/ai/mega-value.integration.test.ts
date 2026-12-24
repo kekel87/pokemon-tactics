@@ -1,0 +1,114 @@
+import { loadData } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { ActionKind } from "../enums/action-kind";
+import { HeldItemId } from "../enums/held-item-id";
+import { PlayerId } from "../enums/player-id";
+import { TerrainType } from "../enums/terrain-type";
+import { megaHolderTraits, setupMove } from "../testing";
+import type { PokemonInstance } from "../types/pokemon-instance";
+import { scoreAction } from "./action-scorer";
+import { EASY_PROFILE, HARD_PROFILE, MEDIUM_PROFILE } from "./ai-profiles";
+import { asKnown, knownHeldItemId } from "./hidden-info";
+import { pickScoredAction } from "./scored-ai";
+
+type Mon = Partial<PokemonInstance>;
+
+const registry = new Map(loadData().moves.map((move) => [move.id, move]));
+const PROFILES = { easy: EASY_PROFILE, medium: MEDIUM_PROFILE, hard: HARD_PROFILE };
+
+const mawile = (overrides: Mon = {}) =>
+  megaHolderTraits("mawile", HeldItemId.Mawilite, {
+    abilityId: "intimidate",
+    moveIds: ["play-rough"],
+    ...overrides,
+  });
+
+/** The kind of the first action the AI picks, the caster being the active mon. */
+function firstPick(
+  profile: keyof typeof PROFILES,
+  options: { caster: Mon; foe?: Mon; ally?: Mon; prepare?: (tile: { terrain: string }) => void },
+): string {
+  const { engine, state } = setupMove("tackle", options);
+  const { x, y } = state.pokemon.get("caster")?.position ?? { x: 0, y: 0 };
+  const tile = state.grid[y]?.[x];
+  if (tile) {
+    options.prepare?.(tile);
+  }
+  return pickScoredAction(
+    engine.getLegalActions(PlayerId.Player1),
+    state,
+    registry,
+    engine,
+    PROFILES[profile],
+    () => 0,
+  ).kind;
+}
+
+function scoreOfMega(caster: Mon, ally: Mon): number {
+  const { engine, state } = setupMove("tackle", { caster, ally });
+  return scoreAction(
+    { kind: ActionKind.MegaEvolve, pokemonId: "caster" },
+    state,
+    registry,
+    engine,
+    HARD_PROFILE,
+  );
+}
+
+describe("an AI holding a Mega Stone", () => {
+  it.each(["easy", "medium", "hard"] as const)(
+    "Mega Evolves before anything else (%s)",
+    (level) => {
+      expect(firstPick(level, { caster: mawile() })).toBe(ActionKind.MegaEvolve);
+    },
+  );
+
+  it.each(["easy", "medium", "hard"] as const)("does not drown for it (%s)", (level) => {
+    const caster = megaHolderTraits("charizard", HeldItemId.CharizarditeX, {
+      moveIds: ["dragon-claw"],
+    });
+    const prepare = (tile: { terrain: string }) => {
+      tile.terrain = TerrainType.DeepWater;
+    };
+    expect(firstPick(level, { caster, prepare })).not.toBe(ActionKind.MegaEvolve);
+  });
+
+  it("leaves it to the teammate it serves far better", () => {
+    const pacifist = mawile({ moveIds: ["splash"] });
+    const fighter = mawile();
+
+    expect(scoreOfMega(pacifist, fighter)).toBeLessThan(0);
+    expect(scoreOfMega(fighter, pacifist)).toBeGreaterThan(0);
+  });
+
+  it("no longer waits for a teammate about to fall", () => {
+    expect(scoreOfMega(mawile({ moveIds: ["splash"] }), mawile({ currentHp: 1 }))).toBeGreaterThan(
+      0,
+    );
+  });
+});
+
+describe("an AI facing a Mega Stone", () => {
+  it.each(["medium", "hard"] as const)("never sees it before it is used (%s)", (level) => {
+    const { capabilities } = PROFILES[level];
+    const { state } = setupMove("tackle", { foe: mawile() });
+    const foe = state.pokemon.get("foe");
+    if (!foe) {
+      throw new Error("no foe");
+    }
+
+    expect(knownHeldItemId(foe, capabilities)).toBeUndefined();
+    expect(asKnown(foe, capabilities).megaEvolution).toBeUndefined();
+    expect(knownHeldItemId({ ...foe, revealedItem: true }, capabilities)).toBe(HeldItemId.Mawilite);
+  });
+
+  it("plays the same whether the foe hides its stone or holds nothing", () => {
+    const scores = [HeldItemId.Mawilite, undefined].map((heldItemId) => {
+      const { engine, state } = setupMove("knock-off", { foe: mawile({ heldItemId }) });
+      return engine
+        .getLegalActions(PlayerId.Player1)
+        .map((action) => scoreAction(action, state, registry, engine, HARD_PROFILE));
+    });
+    expect(scores[0]).toEqual(scores[1]);
+  });
+});
