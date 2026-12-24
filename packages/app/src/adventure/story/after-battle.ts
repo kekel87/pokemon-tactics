@@ -1,11 +1,12 @@
+import type { AdventureTrainer } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
 import {
   type AdventureBattleOutcome,
   type AdventureReturn,
   applyAdventureOutcome,
+  encounterTrainers,
   isTutorialTrainer,
   type OutcomeLine,
-  trainerById,
 } from "../campaign/adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { addItem, requireAdventure, setFlag, updateAdventure } from "../campaign/adventure-store";
@@ -24,7 +25,7 @@ import { badgeName, leaderLine, story } from "./story-text";
 import {
   BADGE_OF_LEADER,
   Flag,
-  nextSiteOpponent,
+  nextSiteOpponents,
   type StorySite,
   siteLineup,
   siteOfTrainer,
@@ -119,15 +120,16 @@ export class AfterBattle {
         await dialogue.say({ text: outcomeText(line) });
       }
     }
-    if (outcome.encounter.kind === "trainer" && !outcome.fled) {
-      await this.trainerReply(outcome.encounter.trainerId, outcome.won);
+    // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
+    const [trainer] = encounterTrainers(outcome.encounter);
+    if (trainer !== undefined) {
+      await this.trainerReply(trainer, outcome.won);
     }
   }
 
   /** La réplique du dresseur, puis ce qu'il laisse : badge, récompense du lieu, Ligue à refaire. */
-  private async trainerReply(trainerId: string, won: boolean): Promise<void> {
+  private async trainerReply(trainer: AdventureTrainer, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
-    const trainer = trainerById(trainerId);
     if (isTutorialTrainer(trainer)) {
       await dialogue.sayAll([
         blueLine(won ? "blue.wonLab" : "blue.lostLab"),
@@ -140,21 +142,21 @@ export class AfterBattle {
     } else if (trainer.kind === "rival") {
       await dialogue.say(blueLine(won ? "rival.won" : "rival.lost"));
     } else if (won) {
-      const line = leaderLine(trainerId, "won");
+      const line = leaderLine(trainer.id, "won");
       if (line !== null) {
         await dialogue.say({ portrait: portraitOf(trainer), name: trainer.name, text: line });
       }
-      const badge = BADGE_OF_LEADER[trainerId];
+      const badge = BADGE_OF_LEADER[trainer.id];
       if (badge !== undefined) {
         await dialogue.say(obtainedLine("badge.got", { badge: badgeName(badge) }));
       }
     }
-    const site = siteOfTrainer(trainerId);
+    const site = siteOfTrainer(trainer.id);
     if (site === undefined) {
       return;
     }
     if (won) {
-      if (nextSiteOpponent(requireAdventure(), site.id) === null) {
+      if (nextSiteOpponents(requireAdventure(), site.id).length === 0) {
         await giveSiteReward(dialogue, site);
       }
     } else if (site.id === "elite-four") {

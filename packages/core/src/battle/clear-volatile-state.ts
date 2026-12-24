@@ -13,6 +13,7 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   spawnPosition: true,
   isTrainer: true,
   displayName: true,
+  portraitId: true,
   catchRate: true,
   statSpread: true,
   abilityId: true,
