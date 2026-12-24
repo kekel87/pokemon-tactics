@@ -35,6 +35,8 @@ const PADDING = 1;
 const BEAM_FRAMES: Readonly<Record<string, number>> = {
   "beam-body": 14,
   "beam-head": 14,
+  "lightning-body": 6,
+  "lightning-head": 6,
 };
 
 /** Sheet entry key → RawAsset path. */
@@ -82,6 +84,16 @@ const SOURCES: Readonly<Record<string, string>> = {
   "projectile-steel": "Particle/Metal_Ball_Ranger.None.png",
   "projectile-dragon": "Particle/Dragon_Pulse_Ball.None.png",
   "projectile-rock": "Particle/Rock_Pieces.None.png",
+  // The dedicated effects' own pictures (plan 319): Lance-Flammes, Tonnerre, Surf, Séisme.
+  "flame-jet": "Particle/Flamethrower_2.None.png",
+  "flame-burst": "Particle/Flamethrower.None.png",
+  "lightning-body": "Beam/Lightning/Body.png",
+  "lightning-head": "Beam/Lightning/Head.png",
+  "shock-ball": "Particle/Shock_Wave.None.png",
+  "shock-hit": "Particle/Charge_Beam_Hit.None.png",
+  "water-column": "Particle/Water_Column_Ranger.None.png",
+  "water-drop": "Particle/Hydro_Cannon.None.png",
+  "quake-ring": "Particle/Earthquake_Ranger.None.png",
 };
 
 /**
