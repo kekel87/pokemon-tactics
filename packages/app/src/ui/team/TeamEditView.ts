@@ -226,7 +226,7 @@ export class TeamEditView {
   }
 
   private renderEmptyEdit(): void {
-    this.leftPanel.element.innerHTML = "";
+    this.leftPanel.clear();
     const wrapper = document.createElement("div");
     wrapper.className = "tb-edit-empty";
     const title = document.createElement("div");

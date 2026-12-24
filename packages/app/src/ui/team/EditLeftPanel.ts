@@ -21,6 +21,7 @@ import {
   type PlayablePokemon,
 } from "../../team/team-builder-data";
 import { createMovesList } from "../dom/MovesList";
+import { focusFromScript } from "../dom/preserve-focus";
 import { registerMenuInput } from "../dom/screens/elements";
 import { openItemPickerModal } from "./ItemPickerModal";
 import { appendNatureLabel, openNaturePickerModal } from "./NaturePickerModal";
@@ -154,9 +155,14 @@ export class EditLeftPanel {
     this.unregisterDropdownInput = null;
   }
 
-  render(slot: TeamSlot): void {
+  /** Empties the panel. An open menu closes first: it would keep the next cancel for itself. */
+  clear(): void {
     this.closeDropdown();
     this.element.innerHTML = "";
+  }
+
+  render(slot: TeamSlot): void {
+    this.clear();
     const pokemon = getPlayablePokemonById(slot.pokemonId);
     if (pokemon === null) {
       return;
@@ -276,7 +282,7 @@ export class EditLeftPanel {
       row.addEventListener("click", () => {
         // La ligne disparaît avec le menu : le focus passe au bouton, que le re-rendu sait retrouver.
         this.closeDropdown();
-        button.focus();
+        focusFromScript(button);
         this.callbacks.onSetOpApply(set.id);
       });
       dropdown.appendChild(row);
