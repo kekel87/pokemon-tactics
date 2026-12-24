@@ -1,6 +1,6 @@
 {
   "files": {
-    "base": "d121bf68",
+    "base": "5915d4f1",
     "gen-1": "00b1ccf1",
     "gen-2": "78adf174",
     "gen-3": "81b4310d",
@@ -1985,19 +1985,20 @@
     "move:Slam.m4a": [7398157, 4944, 698, "base"],
     "move:Slash11.m4a": [7403101, 2927, 366, "base"],
     "move:Sword1.m4a": [7406028, 3791, 515, "base"],
-    "move:Teleport.m4a": [7409819, 36623, 6000, "base"],
-    "move:throw.m4a": [7446442, 9264, 1418, "base"],
-    "move:Thunder1.m4a": [7455706, 7392, 1115, "base"],
-    "move:Thunder3.m4a": [7463098, 4943, 707, "base"],
-    "move:Thunder9.m4a": [7468041, 12143, 1916, "base"],
-    "move:Twine.m4a": [7480184, 6095, 908, "base"],
-    "move:Vice Grip.m4a": [7486279, 4655, 660, "base"],
-    "move:Water1.m4a": [7490934, 7680, 1161, "base"],
-    "move:Water2.m4a": [7498614, 7104, 1069, "base"],
-    "move:Water3.m4a": [7505718, 7392, 1115, "base"],
-    "move:Water5.m4a": [7513110, 10416, 1626, "base"],
-    "move:Wind7.m4a": [7523526, 1632, 151, "base"],
-    "move:Wind8.m4a": [7525158, 10704, 1672, "base"]
+    "move:Sword2.m4a": [7409819, 8831, 1359, "base"],
+    "move:Teleport.m4a": [7418650, 36623, 6000, "base"],
+    "move:throw.m4a": [7455273, 9264, 1418, "base"],
+    "move:Thunder1.m4a": [7464537, 7392, 1115, "base"],
+    "move:Thunder3.m4a": [7471929, 4943, 707, "base"],
+    "move:Thunder9.m4a": [7476872, 12143, 1916, "base"],
+    "move:Twine.m4a": [7489015, 6095, 908, "base"],
+    "move:Vice Grip.m4a": [7495110, 4655, 660, "base"],
+    "move:Water1.m4a": [7499765, 7680, 1161, "base"],
+    "move:Water2.m4a": [7507445, 7104, 1069, "base"],
+    "move:Water3.m4a": [7514549, 7392, 1115, "base"],
+    "move:Water5.m4a": [7521941, 10416, 1626, "base"],
+    "move:Wind7.m4a": [7532357, 1632, 151, "base"],
+    "move:Wind8.m4a": [7533989, 10704, 1672, "base"]
   },
   "moves": {
     "absorb": [[0, "move:PRSFX- Absorb1.wav", 1, 1], [550, "move:PRSFX- Absorb2.wav", 1, 1]],
@@ -2142,6 +2143,8 @@
       [1300, "move:PRSFX- Beak Blast4.wav", 1, 1]
     ],
     "beat-up": [[0, "move:PRSFX- Beat Up.wav", 1, 1], [150, "move:PRSFX- Beat Up.wav", 1, 1.2]],
+    "behemoth-bash": [[1500, "move:Earth5.m4a", 0.8, 1]],
+    "behemoth-blade": [[450, "move:Saint7.m4a", 0.8, 1], [1450, "move:Sword2.m4a", 0.8, 1]],
     "belch": [
       [0, "move:PRSFX- Belch2.wav", 1, 1],
       [800, "move:PRSFX- Belch1.wav", 1, 1],
