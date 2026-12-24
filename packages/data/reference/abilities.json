@@ -1854,14 +1854,14 @@
       "es": "Velo Flor"
     },
     "shortDescription": {
-      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents.",
-      "fr": "Les stats du porteur et de ses alliés de type Plante à 2 cases ou moins ne peuvent pas être baissées par l'adversaire.",
-      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival."
+      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents, nor be given a status condition or made drowsy by others.",
+      "fr": "Le porteur et ses alliés de type Plante à 2 cases ou moins : l'adversaire ne peut pas baisser leurs stats, et nul autre ne peut leur donner un problème de statut ni les faire bâiller.",
+      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival, y nadie más puede causarles problemas de estado ni adormecerlos."
     },
     "longDescription": {
-      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents.",
-      "fr": "Les stats du porteur et de ses alliés de type Plante à 2 cases ou moins ne peuvent pas être baissées par l'adversaire.",
-      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival."
+      "en": "The holder and its Grass-type allies within 2 tiles can't have their stats lowered by opponents, nor be given a status condition or made drowsy by others.",
+      "fr": "Le porteur et ses alliés de type Plante à 2 cases ou moins : l'adversaire ne peut pas baisser leurs stats, et nul autre ne peut leur donner un problème de statut ni les faire bâiller.",
+      "es": "Las estadísticas del portador y de sus aliados de tipo Planta a 2 casillas o menos no pueden ser reducidas por el rival, y nadie más puede causarles problemas de estado ni adormecerlos."
     },
     "flags": {
       "breakable": true,

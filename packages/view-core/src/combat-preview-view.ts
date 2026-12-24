@@ -499,7 +499,7 @@ export function buildCombatPreviewView(
     // The victim's readout is a normal InfoPanel view with the forecast layered on, so the cursor
     // card is literally the same component as the active-Pokémon panel (human 2026-07-25).
     target: {
-      ...buildInfoPanelView(context, target, state, isAlly),
+      ...buildInfoPanelView(context, target, state, engine.getDisplaySpeed(target), isAlly),
       // The forecast card never shows the stat block, even for an ally (human 2026-07-25): it is a
       // damage readout, and the attacker's own panel already carries the detailed stats.
       stats: undefined,

@@ -1072,7 +1072,8 @@ const en: Translations = {
   "moveTooltip.tag.powerSplit": "⚖️ Shares Attack and Sp. Atk equally with the target",
   "moveTooltip.tag.batonPass": "🤝 Hands its stat changes to the ally",
   "moveTooltip.tag.helpingHand": "🤝 The ally's next attack ×1.5",
-  "moveTooltip.tag.beatUp": "👥 One hit per team member standing and free of status",
+  "moveTooltip.tag.beatUp":
+    "👥 One hit for the user, one more per teammate standing and free of status",
   "moveTooltip.tag.venomDrench": "☠️ Poisoned target: Attack, Sp. Atk and Speed -1",
   "moveTooltip.tag.transform": "🎭 Copies the target: form, stats, types, Ability and moves",
   "moveTooltip.tag.minimized": "🥾 From then on, Stomp and the like never miss it and deal double",
