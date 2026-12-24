@@ -555,11 +555,17 @@ export class BattleEngine {
     if (!this.abilityRegistry) {
       return;
     }
+    // Whoever already announced a talent when the battle was built (Télécharge, Calque…) had its entry.
+    const enteredIds = new Set(
+      this.startupEvents.flatMap((event) =>
+        event.type === BattleEventType.AbilityActivated ? [event.pokemonId] : [],
+      ),
+    );
     // Gaz Inhibiteur (plan 163): establish the r2 suppression before entry auras fire so a gassed
     // ability (e.g. Intimidation) does not trigger on battle start.
     this.startupEvents.push(...this.recomputeGasSuppression());
     for (const pokemon of this.state.pokemon.values()) {
-      if (pokemon.currentHp <= 0) {
+      if (pokemon.currentHp <= 0 || enteredIds.has(pokemon.id)) {
         continue;
       }
       const ability = this.abilityRegistry.getForPokemon(pokemon);
