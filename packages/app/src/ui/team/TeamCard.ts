@@ -1,5 +1,6 @@
 import type { TeamSet, TeamSlot } from "@pokemon-tactic/core";
 import { getLanguage, t } from "../../i18n";
+import { lostMovesNotice } from "../../team/lost-moves";
 import {
   createDuplicateNoticeElement,
   duplicateSpeciesNotice,
@@ -7,6 +8,7 @@ import {
 } from "../../team/species-clause";
 import { getPortraitUrl } from "../../team/team-builder-data";
 import { formatTeamDate } from "../../team/team-helpers";
+import { createTeamNoticeElement } from "../../team/team-notice";
 
 export interface TeamCardCallbacks {
   onEdit: () => void;
@@ -49,8 +51,18 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
     formatTeamDate(team.updatedAt, getLanguage()),
   );
   info.appendChild(date);
-  const notice = duplicateSpeciesNotice(pokemonIdsOf(team));
-  const noticeId = `team-duplicate-${team.id}`;
+  const duplicates = duplicateSpeciesNotice(pokemonIdsOf(team));
+  const lostMoves = lostMovesNotice(team);
+  const notices: HTMLElement[] = [];
+  if (duplicates !== null) {
+    notices.push(createDuplicateNoticeElement("div", duplicates));
+  }
+  if (lostMoves !== null) {
+    notices.push(createTeamNoticeElement("div", "team-lost-moves-notice", lostMoves));
+  }
+  for (const notice of notices) {
+    notice.id = `${notice.dataset.testid}-${team.id}`;
+  }
   card.appendChild(info);
 
   const actions = document.createElement("div");
@@ -64,8 +76,8 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
     event.stopPropagation();
     callbacks.onEdit();
   });
-  if (notice !== null) {
-    editBtn.setAttribute("aria-describedby", noticeId);
+  if (notices.length > 0) {
+    editBtn.setAttribute("aria-describedby", notices.map(({ id }) => id).join(" "));
   }
   actions.appendChild(editBtn);
 
@@ -92,11 +104,7 @@ export function createTeamCardElement(team: TeamSet, callbacks: TeamCardCallback
   actions.appendChild(deleteBtn);
 
   card.appendChild(actions);
-  if (notice !== null) {
-    const noticeElement = createDuplicateNoticeElement("div", notice);
-    noticeElement.id = noticeId;
-    card.appendChild(noticeElement);
-  }
+  card.append(...notices);
 
   card.addEventListener("click", () => callbacks.onEdit());
 

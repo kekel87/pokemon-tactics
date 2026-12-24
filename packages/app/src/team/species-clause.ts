@@ -1,6 +1,7 @@
 import { duplicateSpeciesSlots, type TeamSet, type TeamSlot } from "@pokemon-tactic/core";
 import { t } from "../i18n";
 import { getPlayablePokemonById, getTeamBuilderRegistry } from "./team-builder-data";
+import { createTeamNoticeElement } from "./team-notice";
 
 /** Whether a Pokémon's species (forms included, evolutions not) already has its place in the team. */
 export function speciesTakenIn(team: TeamSet): (pokemonId: string) => boolean {
@@ -31,10 +32,5 @@ export const pokemonIdsOf = (
 ): string[] => team?.slots.map(({ pokemonId }) => pokemonId) ?? [];
 
 /** The notice as every screen shows it. */
-export function createDuplicateNoticeElement(tag: "div" | "span", notice: string): HTMLElement {
-  const element = document.createElement(tag);
-  element.className = "tb-duplicate-notice";
-  element.dataset.testid = "team-duplicate-notice";
-  element.textContent = notice;
-  return element;
-}
+export const createDuplicateNoticeElement = (tag: "div" | "span", notice: string): HTMLElement =>
+  createTeamNoticeElement(tag, "team-duplicate-notice", notice);

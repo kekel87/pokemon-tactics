@@ -63,7 +63,7 @@ export class SlotCardsRow {
   render(
     slots: ReadonlyArray<TeamSlot | undefined>,
     activeIndex: number,
-    duplicateIndexes: ReadonlySet<number>,
+    warnedIndexes: ReadonlySet<number>,
   ): void {
     for (let i = 0; i < 6; i++) {
       const elements = this.slots[i];
@@ -75,7 +75,7 @@ export class SlotCardsRow {
       card.innerHTML = "";
       const state = slot === undefined ? "empty" : i === activeIndex ? "active" : "filled";
       card.dataset.state = state;
-      card.dataset.duplicate = String(duplicateIndexes.has(i));
+      card.dataset.warned = String(warnedIndexes.has(i));
       clear.hidden = slot === undefined;
       if (slot === undefined) {
         const plus = document.createElement("div");

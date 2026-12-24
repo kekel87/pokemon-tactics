@@ -176,6 +176,12 @@
       color: var(--color-text-muted);
       text-align: right;
     }
+    /* Sous le nom, sur toute la largeur restante. */
+    .tb-move-lost {
+      grid-column: 3 / -1;
+      color: var(--color-feedback-warn-text);
+      font-size: var(--font-size-sm);
+    }
   }
 
   .tb-edit-empty {
