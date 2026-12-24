@@ -244,6 +244,7 @@ const FR = {
   "adventure.import": "Importer une sauvegarde",
   "adventure.importError": "Ce fichier n'est pas une sauvegarde d'Aventure lisible.",
   "adventure.newSure": "Effacer la partie en cours ? Confirmer",
+  "adventure.importSure": "Remplacer la partie par ce fichier",
   "adventure.export": "Exporter la sauvegarde",
   "adventure.unreadable":
     "Une partie n'a pas pu être ouverte. Une copie est gardée sur cet appareil.",
@@ -509,6 +510,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "adventure.import": "Import a save",
   "adventure.importError": "This file is not a readable Adventure save.",
   "adventure.newSure": "Erase the current game? Confirm",
+  "adventure.importSure": "Replace the game with this file",
   "adventure.export": "Export the save",
   "adventure.unreadable": "A game could not be opened. A copy is kept on this device.",
   "adventure.unreadableSeveral":
@@ -595,6 +597,7 @@ const ES: Partial<Record<StoryKey, string>> = {
   "panel.caught": "Capturado",
   "menu.pokedex": "Pokédex",
   "adventure.continue": "Continuar",
+  "adventure.importSure": "Reemplazar la partida por este archivo",
   "adventure.unreadable":
     "No se ha podido abrir una partida. Se guarda una copia en este dispositivo.",
   "adventure.unreadableSeveral":
