@@ -5,7 +5,7 @@ import { EffectTarget } from "../enums/effect-target";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatusImmuneReason } from "../enums/status-immune-reason";
 import { StatusType } from "../enums/status-type";
-import type { BattleEvent } from "../types/battle-event";
+import { type BattleEvent, ProtectionReason } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { Effect } from "../types/effect";
 import type { MoveDefinition } from "../types/move-definition";
@@ -289,6 +289,24 @@ function happensRegardless(effect: Effect): boolean {
     effect.kind === EffectKind.ConsumeStockpile ||
     effect.kind === EffectKind.FlingItem ||
     isPaidRecoil(effect)
+  );
+}
+
+/** Each effect a Clone stops says so (Nappage has two): the player hears of it once per target. */
+function tellsCloneAgain(event: BattleEvent, told: readonly BattleEvent[]): boolean {
+  return (
+    isStoppedByClone(event) &&
+    told.some((other) => isStoppedByClone(other) && other.pokemonId === event.pokemonId)
+  );
+}
+
+function isStoppedByClone(
+  event: BattleEvent,
+): event is Extract<BattleEvent, { reason?: ProtectionReason; pokemonId: string }> {
+  return (
+    (event.type === BattleEventType.StatChangeBlocked ||
+      event.type === BattleEventType.StatusBlocked) &&
+    event.reason === ProtectionReason.Substitute
   );
 }
 
@@ -582,7 +600,9 @@ export function processEffects(
       shared,
       pokemonInRadius: (center, radius) => pokemonInRadius(context.state, center, radius),
     };
-    const effectEvents = effectRegistry.process(effectContext);
+    const effectEvents = effectRegistry
+      .process(effectContext)
+      .filter((event) => !tellsCloneAgain(event, events));
     events.push(...effectEvents, ...puppeteerConfusions(effectContext, effectEvents));
     // Bajoues heals as soon as the berry is eaten; a blow settles its own, hit by hit.
     if (processedEffect.kind !== EffectKind.Damage) {
