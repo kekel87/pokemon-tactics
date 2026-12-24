@@ -159,7 +159,10 @@ describe("evolveWithItem", () => {
     save.team.push(pikachu);
     save.bag["thunder-stone"] = 1;
 
-    expect(evolveWithItem(save, pikachu.uid, "thunder-stone")).toBe("pikachu");
+    expect(evolveWithItem(save, pikachu.uid, "thunder-stone")).toMatchObject({
+      from: "pikachu",
+      to: "raichu",
+    });
 
     expect(pikachu.species).toBe("raichu");
     expect(pikachu.currentHp).toBe(maxHpOf(pikachu) - 5);

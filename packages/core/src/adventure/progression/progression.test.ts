@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { captureProbability } from "./capture";
 import { experienceYield } from "./experience";
 import { experienceForLevel, GrowthRate, levelForExperience } from "./growth-rate";
-import { movesKnownAtLevel, movesLearnedBetween } from "./level-up-moves";
+import { movesKnownAtLevel, movesLearnedBetween, movesLearnedOnEvolving } from "./level-up-moves";
 
 describe("growth rates", () => {
   it("matches the official totals at level 100", () => {
@@ -80,5 +80,18 @@ describe("level-up moves", () => {
       "leech-seed",
       "razor-leaf",
     ]);
+  });
+
+  it("offers an evolved Pokémon the moves of its evolution, then those of its level", () => {
+    const evolved = [
+      { level: 0, moveId: "petal-blizzard" },
+      { level: 1, moveId: "tackle" },
+      { level: 30, moveId: "sweet-scent" },
+      { level: 32, moveId: "synthesis" },
+      { level: 37, moveId: "worry-seed" },
+    ];
+
+    expect(movesLearnedOnEvolving(evolved, 32, all)).toEqual(["petal-blizzard", "synthesis"]);
+    expect(movesLearnedOnEvolving(evolved, 33, (id) => id !== "petal-blizzard")).toEqual([]);
   });
 });

@@ -688,6 +688,72 @@ function parseLearnset(
   return result;
 }
 
+interface PokeApiLevelUpSource {
+  move: { name: string };
+  version_group_details: {
+    level_learned_at: number;
+    move_learn_method: { name: string };
+    order: number | null;
+    version_group: { name: string };
+  }[];
+}
+
+/** One game per generation: the one Showdown's lists follow. */
+const LEVEL_UP_GAMES: Readonly<Record<number, string>> = {
+  7: "ultra-sun-ultra-moon",
+  8: "sword-shield",
+  9: "scarlet-violet",
+};
+const SINNOH_REMAKES = "brilliant-diamond-shining-pearl";
+const SINNOH_REMAKES_GENERATION = 8;
+
+/**
+ * What a species learns by level in the most recent generation that has it, before the Champions
+ * override (Champions has no levels). Never two games in one list. Showdown leaves the Sinnoh remakes
+ * out, so a species it stops at generation 7 takes their list from PokeAPI. Within a level, moves keep
+ * the order of the game, which decides the four a Pokémon knows; level 0 is learned on evolving.
+ */
+export function levelUpList(
+  showdownLearnset: Record<string, string[]>,
+  pokeApiMoves: readonly PokeApiLevelUpSource[],
+  rawMoveIdToKebab: ReadonlyMap<string, string>,
+): PokemonLearnset["levelUp"] {
+  const kebabOf = (moveId: string): string => rawMoveIdToKebab.get(moveId) ?? toKebabCase(moveId);
+  const inGame = (game: string | undefined) =>
+    pokeApiMoves.flatMap(({ move, version_group_details }) =>
+      version_group_details
+        .filter((x) => x.version_group.name === game && x.move_learn_method.name === "level-up")
+        .map((x) => ({
+          level: x.level_learned_at,
+          move: kebabOf(move.name.replace(/-/g, "")),
+          order: x.order ?? 0,
+        })),
+    );
+  const levels = Object.entries(showdownLearnset).flatMap(([moveId, sources]) =>
+    sources
+      .filter((source) => source[1] === "L")
+      .map((source) => ({
+        generation: Number(source[0]),
+        level: Number(source.slice(2)),
+        move: kebabOf(moveId),
+      })),
+  );
+  const latest = Math.max(...levels.map((entry) => entry.generation));
+  const remakes = latest < SINNOH_REMAKES_GENERATION ? inGame(SINNOH_REMAKES) : [];
+  const game = inGame(LEVEL_UP_GAMES[latest]);
+  const orderOf = (entry: { level: number; move: string }): number =>
+    game.find((other) => other.level === entry.level && other.move === entry.move)?.order ?? 0;
+  const list =
+    remakes.length > 0
+      ? remakes
+      : levels
+          .filter((entry) => entry.generation === latest)
+          .map((entry) => ({ ...entry, order: orderOf(entry) }));
+  return list
+    .sort((a, b) => a.level - b.level || a.order - b.order || a.move.localeCompare(b.move))
+    .map(({ level, move }) => ({ level, move }));
+}
+
 /**
  * What a form learns: its own list, or its species' list plus the moves the form change teaches
  * (Showdown source `R`: Necrozma). `undefined` when it adds nothing to its species.
@@ -2154,6 +2220,11 @@ async function main(): Promise<void> {
   const abilityEntries = transformAbilities(pokeapi.abilities, showdown.abilityFlags);
   const itemEntries = transformItems(pokeapi.items);
   const typeChart = transformTypeChart(pokeapi.types);
+  const levelUpLists = pokemonEntries.map(({ id, dexNumber }) => {
+    const moves = pokeapi.pokemon.get(dexNumber)?.moves as PokeApiLevelUpSource[] | undefined;
+    const showdownLearnset = showdown.learnsets[id.replace(/[^a-z0-9]/g, "")]?.learnset ?? {};
+    return [id, levelUpList(showdownLearnset, moves ?? [], rawMoveIdToKebab)] as const;
+  });
 
   // Step 2b: Apply Champions overrides
   console.log("\n--- Applying Champions overrides ---\n");
@@ -2205,6 +2276,12 @@ async function main(): Promise<void> {
   };
 
   await writeJson("pokemon.json", pokemonEntries);
+  await writeFile(
+    join(REFERENCE_DIR, "level-up-moves.json"),
+    // One species per line: a list change reads in the diff.
+    `{\n${levelUpLists.map(([id, list]) => `"${id}":${JSON.stringify(list)}`).join(",\n")}\n}\n`,
+    "utf-8",
+  );
   await writeJson("moves.json", moveEntries);
   await writeJson("abilities.json", abilityEntries);
   await writeJson("items.json", itemEntries);

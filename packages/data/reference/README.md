@@ -18,6 +18,7 @@ Voir le graphe de mémoire (entités `maj-donnees`) pour le processus de MAJ.
 | Fichier | Entrees | Taille | Description |
 |---------|---------|--------|-------------|
 | `pokemon.json` | 1025 especes + 308 formes | 3.6 MB | Stats, types, abilities, learnsets (latest gen), evolutions, flavor text EN/FR ; une forme nommée dans `scripts/form-names.ts` a aussi noms, learnset, sexe et évolution |
+| `level-up-moves.json` | 1025 especes | 0.5 MB | Capacités par niveau du dernier jeu de la génération la plus récente de l'espèce, avant l'override Champions, qui les vide ; niveau 0 = à l'évolution. Lu par l'Aventure |
 | `moves.json` | 850 moves | 0.9 MB | Power, accuracy, PP, flags, target, secondary effects, descriptions EN/FR |
 | `abilities.json` | 311 abilities | 0.2 MB | Descriptions EN/FR, generation |
 | `items.json` | 948 items | 0.5 MB | Category, descriptions EN/FR, fling, price |
