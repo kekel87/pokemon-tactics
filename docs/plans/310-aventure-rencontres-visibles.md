@@ -10,7 +10,7 @@
 - Des Pokémon sauvages se tiennent à côté du rond de certaines étapes, avec leur sprite de combat au repos. Tu les
   vois de loin, avant d'y aller. Au survol ou au curseur, le nom de l'étape dit l'espèce : « Route 1 · Roucool ».
 - Traverser leur étape ne déclenche rien : Red passe et le sauvage reste là.
-- Traverser une étape vide peut surprendre Red : « Des Pokémon sauvages surgissent des hautes herbes ! », avec
+- Traverser une étape vide peut surprendre Red : « Des Pokémon sauvages te surprennent ! », avec
   « Combattre » et « Fuir ». Dans les deux cas, le trajet s'arrête là, il faut le relancer.
 - T'arrêter sur leur étape ouvre une boîte : « Pokémon sauvage en vue : Roucool, Rattata. Rien ne t'oblige à
   combattre. », avec « Combattre » et « Passer son chemin ».
@@ -125,4 +125,4 @@ sur la première étape de la Route 1.
    s'arrête à son étape et la boîte s'ouvre.
 6. **Être surpris en chemin** : les sauvegardes de test ont des équipes trop fortes pour la limite de niveau. Commencer
    une partie, et faire des allers-retours entre Bourg Palette et Jadielle avec le starter jusqu'à la boîte « Des
-   Pokémon sauvages surgissent des hautes herbes ! ». « Fuir », puis relancer le trajet.
+   Pokémon sauvages te surprennent ! ». « Fuir », puis relancer le trajet.
