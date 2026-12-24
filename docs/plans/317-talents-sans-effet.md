@@ -96,4 +96,4 @@ Présents dans la version publiée. Un commit chacun, pour pouvoir en retirer un
 ## Vérification
 
 - `plan-317-*.integration.test.ts`, un fichier par groupe.
-- `NETWORK_VERSION` à augmenter à l'intégration : les règles changent.
+- `NETWORK_VERSION` : 24 sur la branche `reunion`, les règles changent.
