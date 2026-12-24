@@ -25,6 +25,8 @@ export interface OwnedPokemon {
   currentHp: number;
   moveIds: string[];
   nature: Nature;
+  /** La région où il a été reçu ou capturé : ailleurs, il n'obéit pas toujours (`obedience.ts`). */
+  origin: AdventureRegionId;
 }
 
 /** Une capacité proposée à un Pokémon qui en connaît déjà quatre, en attente de la réponse du joueur. */
@@ -226,7 +228,7 @@ export function raiseInTeam(save: AdventureSave, index: number): void {
 
 /** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises ; consomme un `uid`. */
 export function createOwnedPokemon(
-  save: Pick<AdventureSave, "nextUid">,
+  save: Pick<AdventureSave, "nextUid" | "region">,
   species: string,
   level: number,
   random: () => number = Math.random,
@@ -241,6 +243,7 @@ export function createOwnedPokemon(
     currentHp: 1,
     moveIds: startingMoves(species, level),
     nature,
+    origin: save.region,
   };
   owned.currentHp = maxHpOf(owned);
   save.nextUid++;
@@ -309,7 +312,17 @@ export function migrateSave(raw: unknown): AdventureSave {
   for (const pending of merged.pendingMoves) {
     addPendingMove(unique, pending);
   }
-  return { ...merged, ...unique };
+  // Une partie sans provenance n'a jamais voyagé : tous ses Pokémon viennent de sa région.
+  const withOrigin = (pokemon: OwnedPokemon): OwnedPokemon => ({
+    ...pokemon,
+    origin: pokemon.origin ?? merged.region,
+  });
+  return {
+    ...merged,
+    ...unique,
+    team: merged.team.map(withOrigin),
+    box: merged.box.map(withOrigin),
+  };
 }
 
 /** Une sauvegarde importée à la main peut être n'importe quoi : la forme se vérifie avant d'ouvrir la carte. */

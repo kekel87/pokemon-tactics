@@ -3,6 +3,7 @@ import {
   TRAINER_KO_TURNS_PER_FOE,
   trainerDamage,
 } from "../adventure/battle/adventure-battle-state";
+import { ignoresOrder } from "../adventure/progression/obedience";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
@@ -4195,6 +4196,17 @@ export class BattleEngine {
 
     this.turnState.lastMoveBaseCost = this.moveCtBaseCost(pokemon, move);
 
+    if (this.ignoresOrder(pokemon)) {
+      const ignored: BattleEvent = { type: BattleEventType.OrderIgnored, pokemonId: pokemon.id };
+      this.emit(ignored);
+      pokemon.pendingCalledMove = undefined;
+      this.state.lastLandedMoveId = undefined;
+      this.turnState.hasActed = true;
+      this.turnState.lastMoveId = moveId;
+      this.preMoveSnapshot = null;
+      return { success: true, events: [ignored] };
+    }
+
     const isFiringCharged =
       pokemon.chargingMove?.moveId === moveId && !this.isStillBiding(pokemon, moveId);
     // Herbe Pouvoir (power-herb): the charge turn is skipped once; the herb is spent below, once the
@@ -5096,6 +5108,17 @@ export class BattleEngine {
       return { success: true, events: [] };
     }
     return this.walk(pokemon, path.slice(0, reached));
+  }
+
+  /** Une attaque déjà lancée sur plusieurs tours se poursuit sans nouvel ordre, comme dans les jeux. */
+  private ignoresOrder(pokemon: PokemonInstance): boolean {
+    const cap = this.state.adventure?.obedienceCaps?.[pokemon.id];
+    return (
+      cap !== undefined &&
+      pokemon.chargingMove === undefined &&
+      pokemon.lockInMoveId === undefined &&
+      ignoresOrder(pokemon.level, cap, this.random)
+    );
   }
 
   private executeConfusedUseMove(

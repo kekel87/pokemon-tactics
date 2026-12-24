@@ -403,6 +403,10 @@
     & small {
       color: var(--color-text-secondary);
     }
+
+    & .adv-warning {
+      color: var(--color-accent);
+    }
   }
 
   .adv-card-head {
