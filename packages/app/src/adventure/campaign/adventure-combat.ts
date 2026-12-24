@@ -60,6 +60,7 @@ import {
   registerCaught,
   registerSeen,
   startingMoves,
+  trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
 import { deployedTeam } from "./deployment";
@@ -306,7 +307,7 @@ export function buildAdventureCombat(
     }
     const species = adventureSpecies(foe.species);
     context.levels[id] = foe.level;
-    context.moves[id] = movesFor(startingMoves(foe.species, foe.level));
+    context.moves[id] = movesFor((wild ? startingMoves : trainerMoves)(foe.species, foe.level));
     context.natures[id] = randomNature(random);
     if (wild) {
       context.catchRates[id] = species.catchRate;
