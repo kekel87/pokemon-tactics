@@ -5605,6 +5605,24 @@ export class BattleEngine {
     }
   }
 
+  private entryHazardDamage(
+    pokemon: PokemonInstance,
+    cell: EntryHazardCell,
+    types: PokemonType[],
+  ): number {
+    switch (cell.kind) {
+      case EntryHazardKind.Spikes:
+        return spikesDamage(pokemon.maxHp, cell.layers);
+      case EntryHazardKind.StealthRock:
+        return stealthRockDamage(
+          pokemon.maxHp,
+          getTypeEffectiveness(PokemonType.Rock, types, this.typeChart),
+        );
+      default:
+        return 0;
+    }
+  }
+
   private triggerEntryHazardCell(
     pokemon: PokemonInstance,
     cell: EntryHazardCell,
@@ -5612,18 +5630,12 @@ export class BattleEngine {
     events: BattleEvent[],
   ): void {
     switch (cell.kind) {
-      case EntryHazardKind.Spikes: {
-        const damage = spikesDamage(pokemon.maxHp, cell.layers);
-        this.dealEntryHazardDamage(pokemon, cell, damage, events);
-        return;
-      }
+      case EntryHazardKind.Spikes:
       case EntryHazardKind.StealthRock: {
-        const multiplier = getTypeEffectiveness(PokemonType.Rock, types, this.typeChart);
-        const damage = stealthRockDamage(pokemon.maxHp, multiplier);
-        if (damage <= 0) {
-          return;
+        const damage = this.entryHazardDamage(pokemon, cell, types);
+        if (damage > 0) {
+          this.dealEntryHazardDamage(pokemon, cell, damage, events);
         }
-        this.dealEntryHazardDamage(pokemon, cell, damage, events);
         return;
       }
       case EntryHazardKind.ToxicSpikes: {
@@ -6016,8 +6028,22 @@ export class BattleEngine {
     return {
       definitionId: mega.definitionId,
       blockedBy: this.megaBlockReason(pokemon),
-      isFatal: this.isLethalLanding(evolved, pokemon.position),
+      isFatal:
+        this.isLethalLanding(evolved, pokemon.position) ||
+        (this.airborneAt(pokemon) && !this.airborneAt(evolved) && this.faintsOnceGrounded(evolved)),
     };
+  }
+
+  /** Would what lies on its tile, traps then ground, take all the HP of that copy brought down there? */
+  private faintsOnceGrounded(copy: PokemonInstance): boolean {
+    const types = this.effectiveTypesOf(copy);
+    for (const cell of getEntryHazardsAt(this.state, copy.position)) {
+      copy.currentHp -= this.entryHazardDamage(copy, cell, types);
+    }
+    if (copy.currentHp > 0) {
+      this.terrainTickHandler(copy.id, disposableState(this.state, [copy]));
+    }
+    return copy.currentHp <= 0;
   }
 
   private megaBlockReason(pokemon: PokemonInstance): MegaBlockReason | null {

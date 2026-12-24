@@ -4,6 +4,6 @@ import type { MegaBlockReason } from "../enums/mega-block-reason";
 export interface MegaOffer {
   definitionId: string;
   blockedBy: MegaBlockReason | null;
-  /** The Mega can't stand on the tile it would be on: Méga-Dracaufeu X above lava. */
+  /** The tile would knock the Mega out at once: Méga-Dracaufeu X above lava, or above Picots it can't survive. */
   isFatal: boolean;
 }
