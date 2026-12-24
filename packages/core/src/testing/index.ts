@@ -29,4 +29,10 @@ export {
   setupMove,
   volatile,
 } from "./play-move";
-export { buildRandomBattle, isCallMove, pickRandomPlay } from "./random-battle";
+export {
+  buildRandomBattle,
+  FORM_MOVES,
+  FORM_SPECIES,
+  isCallMove,
+  pickRandomPlay,
+} from "./random-battle";
