@@ -70,13 +70,22 @@ export class AdventurePanels {
   }
 
   focusMove(direction: ScreenDirection): void {
-    // ← → suivent la rangée du Pokédex : au bout, rien, plutôt qu'un saut sur « Fermer » dans l'en-tête.
+    // ← → suivent la rangée du Pokédex : au bout, rien, plutôt qu'un saut sur « Fermer » ou la rangée du dessus.
     const sideways = direction === ScreenDirection.Left || direction === ScreenDirection.Right;
-    const grid = this.pokedexGrid;
-    focusInDirection(
-      direction,
-      sideways && grid?.contains(document.activeElement) ? grid : this.element,
-    );
+    const tiles = [...(this.pokedexGrid?.children ?? [])];
+    const index = document.activeElement === null ? -1 : tiles.indexOf(document.activeElement);
+    const tile = tiles[index];
+    if (!sideways || tile === undefined) {
+      focusInDirection(direction, this.element);
+      return;
+    }
+    const beside = tiles[index + (direction === ScreenDirection.Right ? 1 : -1)];
+    if (
+      beside instanceof HTMLElement &&
+      beside.getBoundingClientRect().top === tile.getBoundingClientRect().top
+    ) {
+      beside.focus();
+    }
   }
 
   /** Le menu de la carte (retour de recette du 2026-12-08) : Équipe, Sac, Pokédex, sauvegarde. */
