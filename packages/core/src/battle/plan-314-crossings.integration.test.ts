@@ -1,7 +1,17 @@
+import { BATTLE_FORMS } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HeldItemId } from "../enums/held-item-id";
+import { MoveBlockReason } from "../enums/move-block-reason";
 import { StatName } from "../enums/stat-name";
-import { battleFormTraits, CASTER_TILE, MockPokemon, playMove } from "../testing";
+import {
+  battleFormTraits,
+  CASTER_TILE,
+  FOE_TILE,
+  MockPokemon,
+  playMove,
+  setupMove,
+} from "../testing";
+import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 beforeEach(() => {
@@ -144,5 +154,81 @@ describe("the moves that write HP themselves, on a shell", () => {
       form: "eiscue",
       lost: 30,
     });
+  });
+});
+
+/** The board, its mons and their forms, as `playMove` leaves them. */
+function boardOf({ pokemon, ...board }: BattleState): string {
+  return JSON.stringify({ board, pokemon: [...pokemon.values()] });
+}
+
+describe("what the forecast says of a mon that changes form", () => {
+  const FORMS = Object.entries(BATTLE_FORMS).flatMap(([startId, forms]) =>
+    [startId, ...forms].map((form) => [form, startId] as const),
+  );
+  const STATUS_MOVES = ["snowscape", "transform", "skill-swap", "thunder-wave", "haze", "growl"];
+
+  it.each(FORMS)("the trial of a status move leaves %s as it was", (form, startId) => {
+    const traits = battleFormTraits(startId, { form });
+    for (const moveId of STATUS_MOVES) {
+      for (const sides of [{ caster: traits }, { foe: traits }]) {
+        const { engine, state } = setupMove(moveId, sides);
+        engine.consumeStartupEvents();
+        const dice = vi.mocked(Math.random).mock.calls.length;
+        const before = boardOf(state);
+        engine.isStatusMoveIdleOn("caster", moveId, "foe", FOE_TILE);
+        expect(boardOf(state), moveId).toBe(before);
+        expect(engine.consumeStartupEvents(), moveId).toEqual([]);
+        expect(vi.mocked(Math.random).mock.calls.length, moveId).toBe(dice);
+      }
+    }
+  });
+
+  it("Bouclier Royal, that only turns Exagide back, is not said to do nothing", () => {
+    const { engine } = setupMove("kings-shield", {
+      caster: battleFormTraits("aegislash", { form: "aegislash-blade" }),
+    });
+    expect(engine.isStatusMoveIdleOn("caster", "kings-shield", "caster", CASTER_TILE)).toBe(false);
+  });
+
+  it.each([
+    ["mind-blown", FOE_TILE],
+    ["double-edge", FOE_TILE],
+    ["belly-drum", CASTER_TILE],
+  ])("%s costs Exagide what is foretold, called by Métronome too", (calledMoveId, at) => {
+    const targetId = at === FOE_TILE ? "foe" : "caster";
+    const pendingCalledMove = { sourceMoveId: "metronome", calledMoveId, reveal: true };
+    for (const [moveId, caster] of [
+      [calledMoveId, battleFormTraits("aegislash")],
+      ["metronome", battleFormTraits("aegislash", { pendingCalledMove })],
+    ] as const) {
+      const loss = setupMove(moveId, { caster }).engine.previewUserHpLoss(
+        "caster",
+        moveId,
+        [targetId],
+        at,
+      );
+      const played = playMove(moveId, { caster, at }).caster;
+      const paid = played.maxHp - played.currentHp;
+      expect(paid).toBeGreaterThan(0);
+      expect(paid).toBeGreaterThanOrEqual(loss?.min ?? Number.POSITIVE_INFINITY);
+      expect(paid).toBeLessThanOrEqual(loss?.max ?? 0);
+    }
+  });
+
+  it("a recoil costs nothing on an intact shell, as foretold", () => {
+    const options = { foe: battleFormTraits("eiscue") };
+    expect(
+      setupMove("double-edge", options).engine.previewUserHpLoss("caster", "double-edge", ["foe"]),
+    ).toBeNull();
+    expect(playMove("double-edge", options).caster.currentHp).toBe(400);
+  });
+
+  it("Roue Libre is kept for Morpeko, in either mode", () => {
+    const reasonFor = (caster: Partial<PokemonInstance>) =>
+      setupMove("aura-wheel", { caster }).engine.moveBlockReason("caster", "aura-wheel");
+    expect(reasonFor(battleFormTraits("meloetta"))).toBe(MoveBlockReason.WrongSpecies);
+    expect(reasonFor(battleFormTraits("morpeko"))).toBeNull();
+    expect(reasonFor(battleFormTraits("morpeko", { form: "morpeko-hangry" }))).toBeNull();
   });
 });
