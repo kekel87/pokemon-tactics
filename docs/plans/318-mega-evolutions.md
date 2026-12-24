@@ -61,6 +61,8 @@ Noms français à relire dans `packages/data/reference/items.json` et `abilities
 
 ## Étapes
 
+Étapes 1 à 5 codées pour les quatre Méga du pilote ; reste l'arrêt du pilote (étape 6).
+
 1. **Données** : chaque forme `mega` de `reference/pokemon.json` donne une définition jouable seulement comme
    forme de combat, jamais comme entrée du sélecteur ; table gemme → Méga dérivée des données, pas recopiée. Les
    quatre gemmes entrent dans les objets, avec nom et texte en trois langues.
