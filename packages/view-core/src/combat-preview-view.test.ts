@@ -493,6 +493,11 @@ describe("what a move does beyond its damage", () => {
     });
   });
 
+  it("puts no multiplier on a move that deals no damage", () => {
+    const wet = { typeOverride: [PokemonType.Water] };
+    expect(build(scenario(wet), ["defender"], 0, "thunder-wave")?.attack.modifierChips).toEqual([]);
+  });
+
   describe("what the move costs its user", () => {
     const lossOf = (
       moveId: string,
