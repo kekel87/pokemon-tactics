@@ -89,6 +89,10 @@ Déjà arrêté le 2026-09-16 : régions reprises telles quelles (Kanto d'abord)
 mécanisme de fuite (`idee-aventure-carte-en-graphe-de-noeuds`, `idee-rencontres-volontaires-plutot-qu-aleatoires`,
 `idee-pnj-mobiles-rivaux-et-team-rocket`, `idee-legendaires-errants-sans-mecanisme-de-fuite`).
 
+**Rencontres visibles** (plan 310, codé, recette à faire) : environ une étape sur dix porte un sauvage visible avant
+d'y entrer. Le traverser ne déclenche rien ; s'y arrêter propose de le combattre. Il part une fois battu, capturé ou
+fui ; les étapes se renouvellent toutes les 5 victoires. « Chercher des Pokémon » reste un combat sûr.
+
 **Pokédex** (plan 309, codé, recette à faire) : écran du Menu de la carte, offert une fois le Pokédex reçu du
 Prof. Chen ; 151 espèces de Kanto, vues et capturées. Il n'est plus rangé au Sac.
 

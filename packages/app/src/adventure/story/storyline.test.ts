@@ -38,8 +38,6 @@ function saveWith(flags: string[] = [], level = 5) {
   return save;
 }
 
-const never = () => 0.99;
-
 describe("storyline", () => {
   it("Blue takes the starter that beats the player's", () => {
     const save = saveWith();
@@ -69,11 +67,11 @@ describe("storyline", () => {
 
   it("the parcel waits at Viridian's shop, then at Oak's lab, never on arrival", () => {
     const save = saveWith([Flag.IntroDone]);
-    expect(arrivalEvent(save, "viridian-city", null, never)).toBeNull();
+    expect(arrivalEvent(save, "viridian-city", null)).toBeNull();
     expect(questAt(save, "viridian-city")).toBe("parcel");
     expect(questAt(save, "pallet-town")).toBeNull();
     save.flags.push(Flag.ParcelReceived);
-    expect(arrivalEvent(save, "pallet-town", null, never)).toBeNull();
+    expect(arrivalEvent(save, "pallet-town", null)).toBeNull();
     expect(questAt(save, "pallet-town")).toBe("deliver");
     expect(questAt(save, "viridian-city")).toBeNull();
   });
@@ -196,7 +194,7 @@ describe("storyline", () => {
 
   it("an undefeated route trainer stops Red", () => {
     const save = saveWith([Flag.IntroDone, Flag.ParcelReceived, Flag.ParcelDelivered]);
-    const event = arrivalEvent(save, "route-3-1", "route-3-2", never);
+    const event = arrivalEvent(save, "route-3-1", "route-3-2");
     expect(event?.kind).toBe("trainer");
   });
 
@@ -214,13 +212,6 @@ describe("storyline", () => {
     const foes = rollWildFoes(saveWith(), "route-1-1", () => 0.5);
     expect(foes).toHaveLength(1);
     expect(["pidgey", "rattata"]).toContain(foes[0]?.species);
-  });
-
-  it("no wild encounter on the way when the team outlevels the route", () => {
-    const save = saveWith([Flag.IntroDone, Flag.ParcelReceived, Flag.ParcelDelivered], 30);
-    expect(arrivalEvent(save, "route-1-1", "route-1-2", () => 0)).toBeNull();
-    const low = saveWith([Flag.IntroDone, Flag.ParcelReceived, Flag.ParcelDelivered]);
-    expect(arrivalEvent(low, "route-1-1", "route-1-2", () => 0)?.kind).toBe("wild");
   });
 
   it("locks the map beyond Viridian until the parcel is delivered", async () => {

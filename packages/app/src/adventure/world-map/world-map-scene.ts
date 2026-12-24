@@ -8,10 +8,11 @@ import {
 } from "@pokemon-tactic/core";
 import { ScreenDirection } from "../../input/input-router";
 import type { SleepingSnorlax } from "../story/storyline";
-import { WORLD_MAP_PICK_RADIUS_PX } from "./constants";
+import type { WildSighting } from "../story/wild-sightings";
 import type { LoadedWorldMapAtlas } from "./load-world-map-atlas";
 import { WorldMapCamera } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
+import { pickNode } from "./world-map-picking";
 import { WorldMapRenderer } from "./world-map-renderer";
 import { WorldMapScenery } from "./world-map-scenery";
 import { WorldMapTraveller } from "./world-map-traveller";
@@ -61,6 +62,8 @@ export class WorldMapScene {
   alerted = false;
   /** Les Ronflex qui dorment : ils se dessinent sur leur étape. */
   sleepers: readonly SleepingSnorlax[] = [];
+  /** Les rencontres sauvages visibles, chacune sur son étape (plan 310). */
+  sightings: readonly WildSighting[] = [];
   /** Un clic sur un lieu fermé : l'écran dit pourquoi. */
   lockedGuard: ((target: string) => void) | null = null;
   /** Voisins de Red à l'arrêt par une liaison ouverte, recalculés quand il part ou s'arrête. */
@@ -121,6 +124,7 @@ export class WorldMapScene {
         quest: this.questNode,
         alerted: this.alerted,
         sleepers: this.sleepers,
+        sightings: this.sightings,
       });
     };
     this.frameRequest = requestAnimationFrame(loop);
@@ -195,29 +199,19 @@ export class WorldMapScene {
 
   /**
    * Le nœud sous un point CSS du canvas : la ville ou le lieu dont l'icône ou le nom est dessiné là (le premier
-   * plan gagne), sinon le nœud le plus proche dans son rayon de saisie (les étapes).
+   * plan gagne), sinon le nœud le plus proche dans son rayon de saisie (les étapes), sinon le sauvage visible.
    */
   nodeAt(x: number, y: number): string | null {
-    const site = this.renderer.siteAt(
-      x * this.camera.devicePixelRatio,
-      y * this.camera.devicePixelRatio,
-    );
-    if (site !== null) {
-      return site;
-    }
+    const devicePixelRatio = this.camera.devicePixelRatio;
     const [mapX, mapY] = this.camera.toMap(x, y);
-    const zoom = this.camera.zoom;
-    let best: string | null = null;
-    let bestDistance = Number.POSITIVE_INFINITY;
-    for (const node of this.graph.map.nodes) {
-      const radius = WORLD_MAP_PICK_RADIUS_PX[node.kind] / zoom;
-      const distance = Math.hypot(node.x - mapX, node.y - mapY);
-      if (distance < radius && distance < bestDistance) {
-        best = node.id;
-        bestDistance = distance;
-      }
-    }
-    return best;
+    return pickNode({
+      nodes: this.graph.map.nodes,
+      canvas: { x: x * devicePixelRatio, y: y * devicePixelRatio },
+      map: { x: mapX, y: mapY },
+      zoom: this.camera.zoom,
+      sites: this.renderer.siteHits,
+      sightings: this.renderer.sightingHits,
+    });
   }
 
   /** Position CSS d'un nœud, relative au canvas. */
@@ -237,21 +231,27 @@ export class WorldMapScene {
     return !this.traveller.moving && this.traveller.node === id;
   }
 
-  /** Part vers `target` par le plus court chemin ; rien ne se passe si Red y est déjà ou ne peut l'atteindre. */
+  /**
+   * Part vers `target` par le plus court chemin ; en marche vers elle, s'y arrête. Rien ne se passe si Red y est
+   * déjà ou ne peut l'atteindre.
+   */
   travelTo(target: string): void {
     if (this.locked.has(target)) {
       this.lockedGuard?.(target);
       return;
     }
-    const path = this.isHere(target) ? null : this.pathTo(target);
+    const path = this.pathTo(target);
     const first = path?.[0];
-    if (path === null || first === undefined) {
+    if (
+      first !== undefined &&
+      !this.traveller.moving &&
+      this.departureGuard?.(this.traveller.node, first.to) === true
+    ) {
       return;
     }
-    if (!this.traveller.moving && this.departureGuard?.(this.traveller.node, first.to) === true) {
+    if (!this.traveller.redirect(path)) {
       return;
     }
-    this.traveller.follow(path);
     this.followRed();
     this.refreshReachable();
     this.onTravellerChanged();

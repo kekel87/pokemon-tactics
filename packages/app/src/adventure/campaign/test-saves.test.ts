@@ -13,8 +13,6 @@ import {
 import { migrateSave } from "./adventure-save";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
-const never = () => 0.99;
-
 describe("test saves", () => {
   it.each(TEST_SAVE_NAMES)("%s passes the import check unchanged", (name) => {
     const save = buildTestSave(name);
@@ -44,7 +42,7 @@ describe("test saves", () => {
     const save = buildTestSave("azuria");
     expect(save.badges).toEqual(["boulder-badge"]);
     expect(save.team[0]?.species).toBe("charmeleon");
-    expect(arrivalEvent(save, "cerulean-city", null, never)?.kind).toBe("rival");
+    expect(arrivalEvent(save, "cerulean-city", null)?.kind).toBe("rival");
   });
 
   it.each([

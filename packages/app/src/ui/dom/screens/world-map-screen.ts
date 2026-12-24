@@ -21,13 +21,13 @@ import { AdventureDirector } from "../../../adventure/story/adventure-director";
 import { AdventurePanels } from "../../../adventure/story/adventure-panels";
 import { story } from "../../../adventure/story/story-text";
 import {
-  arrivalEvent,
   departureEvent,
   lockBetween,
   lockedNodes,
   nextQuestNode,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
+import { travelEvent, wildSightings } from "../../../adventure/story/wild-sightings";
 import { playEncounterIntro, playTrainerAlert } from "../../../adventure/world-map/encounter-intro";
 import {
   type LoadedWorldMapAtlas,
@@ -230,6 +230,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         }
         current.questNode = nextQuestNode(save);
         current.sleepers = sleepingSnorlaxes(save);
+        current.sightings = wildSightings(save).filter(({ node }) => !current.locked.has(node));
       };
       refreshLocks();
       cleanups.push(onAdventureChanged(refreshLocks));
@@ -265,8 +266,8 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         const save = updateAdventure((draft) => {
           draft.position = node;
         });
-        const event = arrivalEvent(save, node, next);
         const pending = arrivalAction;
+        const event = travelEvent(save, node, next, pending?.node === node);
         if (event !== null) {
           arrivalAction = null;
           director.play(event, node);
