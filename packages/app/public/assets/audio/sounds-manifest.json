@@ -4394,6 +4394,8 @@
       [100, "move:PRSFX- Health Up.wav", 0.8, 1.1],
       [100, "move:PRSFX- Health Up.wav", 0.8, 1.25]
     ],
+    "mega-burst": [[0, "move:PRSFX- Dazzling Gleam.wav", 1, 1]],
+    "mega-gather": [[0, "move:PRSFX- Focus Energy.wav", 1, 1]],
     "shield": [[0, "move:PRSFX- Protect.wav", 0.7, 1.2]],
     "stat-down": [[0, "effect:stat-down", 1, 1]],
     "stat-up": [[0, "effect:stat-up", 1, 1]],

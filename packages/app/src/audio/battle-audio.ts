@@ -99,6 +99,8 @@ const EFFECT_SOUND_KEYS: Partial<Record<MoveEffectForm, string>> = {
   [MoveEffectForm.Shield]: "shield",
   [MoveEffectForm.StatUp]: "stat-up",
   [MoveEffectForm.StatDown]: "stat-down",
+  [MoveEffectForm.MegaGather]: "mega-gather",
+  [MoveEffectForm.MegaBurst]: "mega-burst",
 };
 
 export interface BattleAudioDeps {

@@ -19,6 +19,7 @@
  * by a former release is thus never read with this release's ranges and cells.
  */
 
+import { getSpeciesId, isMegaForm } from "@pokemon-tactic/data";
 import type { AtlasJson } from "./pmd-animation-controller.js";
 
 /** Byte range `[offset, length]` into one sprite file. */
@@ -334,6 +335,14 @@ export function loadSpriteBundle(options: {
 }
 
 /**
+ * Whose picture stands for `id` in `drawn`: its own, or its species' for a Mega nobody has drawn yet.
+ * The day its atlas joins the bundle, it is shown without a line to change.
+ */
+function drawnId(drawn: Readonly<Record<string, unknown>>, id: string): string {
+  return drawn[id] === undefined && isMegaForm(id) ? getSpeciesId(id) : id;
+}
+
+/**
  * Download the sprite files holding `ids` that are not in memory yet (a battle's generations, a
  * form's). Ids absent from the bundle are skipped, as `hasSprite` reports them.
  */
@@ -341,7 +350,7 @@ export function loadSprites(ids: Iterable<string>): Promise<void> {
   const loaded = requireBundle();
   const keys = new Set<string>();
   for (const id of ids) {
-    const entry = loaded.manifest.atlas[id];
+    const entry = loaded.manifest.atlas[drawnId(loaded.manifest.atlas, id)];
     if (entry && !loadedFiles.has(entry.file)) {
       keys.add(entry.file);
     }
@@ -356,7 +365,8 @@ export function isBundleLoaded(): boolean {
 }
 
 export function hasSprite(id: string): boolean {
-  return bundle?.manifest.atlas[id] !== undefined;
+  const atlas = bundle?.manifest.atlas;
+  return atlas !== undefined && atlas[drawnId(atlas, id)] !== undefined;
 }
 
 function requireBundle(): LoadedBundle {
@@ -414,16 +424,22 @@ export function getOffsets(id: string): SpriteOffsets {
   );
 }
 
-/** Everything a renderer needs to show `id` (its file loaded): WebP blob URL + atlas JSON + offsets. */
+/**
+ * Everything a renderer needs to show `id` (its file loaded): WebP blob URL + atlas JSON + offsets.
+ * `isStandIn`: a Mega without a sprite of its own, shown with its species'.
+ */
 export function getResolvedAtlas(id: string): {
   atlasBlobUrl: string;
   atlasJson: AtlasJson;
   offsets: SpriteOffsets;
+  isStandIn: boolean;
 } {
+  const spriteId = drawnId(requireBundle().manifest.atlas, id);
   return {
-    atlasBlobUrl: getAtlasBlobUrl(id),
-    atlasJson: getAtlasJson(id),
-    offsets: getOffsets(id),
+    atlasBlobUrl: getAtlasBlobUrl(spriteId),
+    atlasJson: getAtlasJson(spriteId),
+    offsets: getOffsets(spriteId),
+    isStandIn: spriteId !== id,
   };
 }
 
@@ -434,7 +450,8 @@ export function getPortraitSheetUrl(): string {
 /** Cell of `id` in `portraits.png` (for CSS background-position), or null if it has no portrait. */
 export function getPortraitCell(id: string): PortraitCell | null {
   const loaded = requireBundle();
-  const index = loaded.manifest.portraits[id];
+  const { portraits } = loaded.manifest;
+  const index = portraits[drawnId(portraits, id)];
   if (index === undefined) {
     return null;
   }

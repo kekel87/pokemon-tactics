@@ -1,6 +1,7 @@
 import type { TimelineEntryView, TimelineView } from "@pokemon-tactic/view-core";
 import type { UiDomConfig } from "./config.js";
 import { el, scrollByStep } from "./dom-helpers.js";
+import { createMegaSign } from "./mega-sign.js";
 
 /**
  * TurnTimeline — DOM/CSS turn timeline (plan 121 step
@@ -90,6 +91,9 @@ function entryElement(
   portrait.dataset.pokemonId = entry.definitionId;
   portrait.src = config.getPortraitUrl(entry.definitionId);
   node.append(portrait);
+  if (entry.isMega) {
+    node.append(createMegaSign("timeline-mega"));
+  }
 
   return node;
 }

@@ -13,6 +13,7 @@ import type { InfoPanelData } from "@pokemon-tactic/render-ports";
 import { createChip } from "./chip.js";
 import { el } from "./dom-helpers.js";
 import { setDescription } from "./info-tooltip.js";
+import { createMegaSign, setMegaSignLabel } from "./mega-sign.js";
 import { createTypeChip } from "./type-chip.js";
 
 // Data view-model types live in the renderer contract package (plan 125);
@@ -58,7 +59,8 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
   const nameEl = el("span", "ip-name", "info-panel-name");
   const genderEl = el("span", "ip-gender");
   const levelEl = el("span", "ip-level", "info-panel-level");
-  header.append(nameEl, genderEl, levelEl);
+  const megaEl = createMegaSign("info-panel-mega");
+  header.append(megaEl, nameEl, genderEl, levelEl);
 
   const formEl = el("span", "ip-form", "info-panel-form");
 
@@ -179,6 +181,8 @@ export function createInfoPanel(testId = "info-panel"): InfoPanel {
     panel.dataset.team = String(data.team);
 
     nameEl.textContent = data.name;
+    setMegaSignLabel(megaEl, data.megaLabel);
+    panel.dataset.mega = String(data.megaLabel !== undefined);
     formEl.textContent = data.form ?? "";
     formEl.hidden = data.form === undefined;
     levelEl.textContent = `Lv.${data.level}`;

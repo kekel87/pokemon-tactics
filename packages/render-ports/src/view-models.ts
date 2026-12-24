@@ -68,6 +68,8 @@ export interface TimelineEntryView {
   ctRatio: number | null;
   /** Upcoming (not-yet-acting) entries are rendered faded. */
   dimmed: boolean;
+  /** Mega Evolved: its portrait carries the Mega sign. */
+  isMega: boolean;
 }
 
 export interface TimelineView {
@@ -114,6 +116,8 @@ export interface InfoPanelData {
   readonly name: string;
   /** `de Paldea, Race Combative`, `Lune Vermeille`…; omitted for a species in its base form. */
   readonly form?: string;
+  /** What the Mega sign beside the name says; omitted for a Pokémon that has not Mega Evolved. */
+  readonly megaLabel?: string;
   readonly level: number;
   /** Omit for genderless species. */
   readonly gender?: "male" | "female";
