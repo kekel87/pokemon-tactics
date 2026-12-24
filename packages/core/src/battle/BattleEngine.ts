@@ -2868,50 +2868,43 @@ export class BattleEngine {
     };
   }
 
-  computePathDistance(from: Position, to: Position, pokemonId: string): number {
+  /**
+   * Steps from `from` to each of `targets`, `Infinity` for the ones out of reach. One flood serves them
+   * all: the AI asks for every foe at each tile it may walk to.
+   */
+  computePathDistances(from: Position, targets: readonly Position[], pokemonId: string): number[] {
     const pokemon = this.state.pokemon.get(pokemonId);
     const pokemonTypes = pokemon ? this.effectiveTypesOf(pokemon) : [];
     const isGhost = pokemonTypes.includes(PokemonType.Ghost);
     const profileAt = pokemon ? this.movementProfiles(pokemon) : () => UNKNOWN_MON_PROFILE;
 
     const posKey = (p: Position): string => `${p.x},${p.y}`;
-    const visited = new Set<string>();
-    const queue: Array<{ position: Position; distance: number }> = [
-      { position: from, distance: 0 },
-    ];
-    visited.add(posKey(from));
+    const awaited = new Set(targets.map(posKey));
+    awaited.delete(posKey(from));
+    const distances = new Map<string, number>([[posKey(from), 0]]);
+    let frontier: Position[] = [from];
 
-    while (queue.length > 0) {
-      const current = queue.shift();
-      if (!current) {
-        break;
-      }
-      if (current.position.x === to.x && current.position.y === to.y) {
-        return current.distance;
-      }
-      const neighbors = this.grid.getNeighbors(current.position);
-      for (const neighbor of neighbors) {
-        const key = posKey(neighbor.position);
-        if (visited.has(key)) {
-          continue;
+    for (let distance = 1; frontier.length > 0 && awaited.size > 0; distance++) {
+      const next: Position[] = [];
+      for (const position of frontier) {
+        const profile = profileAt(position);
+        for (const neighbor of this.grid.getNeighbors(position)) {
+          const key = posKey(neighbor.position);
+          if (
+            distances.has(key) ||
+            !this.canStep(profile, profileAt(neighbor.position), position, neighbor, isGhost)
+          ) {
+            continue;
+          }
+          distances.set(key, distance);
+          awaited.delete(key);
+          next.push(neighbor.position);
         }
-        if (
-          !this.canStep(
-            profileAt(current.position),
-            profileAt(neighbor.position),
-            current.position,
-            neighbor,
-            isGhost,
-          )
-        ) {
-          continue;
-        }
-        visited.add(key);
-        queue.push({ position: neighbor.position, distance: current.distance + 1 });
       }
+      frontier = next;
     }
 
-    return Number.POSITIVE_INFINITY;
+    return targets.map((target) => distances.get(posKey(target)) ?? Number.POSITIVE_INFINITY);
   }
 
   /**
