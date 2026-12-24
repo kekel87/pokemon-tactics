@@ -666,7 +666,7 @@ lourd, 900, pour copier un mon plus faible).
 
 ## 7k bis. Formes (plan 260)
 
-Trois familles de formes ; les Méga-Évolutions (forme temporaire avec stats et animation) viendront plus tard.
+Trois familles de formes, et la Méga-Évolution que le joueur déclenche.
 
 **Forme fixée au début du combat** : l'objet tenu choisit la forme. Giratina + Orbe Platiné → Forme
 Originelle ; Arceus + une Plaque → Arceus du type de la Plaque (Plaque Pixie → Fée). Au placement,
@@ -680,6 +680,19 @@ au soleil, Morphéo suit la météo. La forme survit à la reprise de partie.
 **Forme prise en combat** (plan 314) : types, statistiques, poids et sprite changent ; crans, statut, objet et PV
 restent (Zygarde gagne la différence de PV max). Le talent ou la capacité qui la déclenche est dit sur la fiche. Un
 K.O. rend la forme de départ, annuler un déplacement aussi, et une copie de Morphing ne change jamais de forme.
+
+**Méga-Évolution** (plan 318, pilote : Mysdibule, Dracaufeu X et Y, Kangourex) : la seule mécanique extra du jeu.
+- Qui : un Pokémon qui tient la Méga-Gemme de son espèce, pas une copie de Morphing. Une seule par équipe et par combat.
+- Quand : à son tour, tant qu'il n'a pas joué de capacité, avant ou après son déplacement. Elle ne coûte ni le tour ni de
+  jauge et ne s'annule pas ; un déplacement fait avant devient définitif.
+- Effet : types, statistiques, talent et poids de la Méga ; PV, crans, statut et objet restent. Le nouveau talent agit
+  aussitôt, sauf si Suc Digestif l'a coupé avant ; un talent reçu par Échange est remplacé. La Vitesse compte dès le
+  prochain remplissage de jauge, le déplacement restant suit.
+- Fin : au K.O. Un Pokémon ranimé revient dans sa forme de base et ne peut plus méga-évoluer.
+- Une météo posée par la Méga suit notre règle de la météo rivale : la plus lente garde la main.
+- Une Méga qui ne vole plus (Méga-Dracaufeu X) au-dessus d'une case mortelle tombe K.O. ; l'aperçu l'annonce.
+- La gemme ne quitte jamais son porteur. Tenue par une autre espèce, c'est un objet ordinaire et sans effet.
+- L'adversaire ne voit la gemme qu'après la transformation ; aucun palier d'IA ne la lit avant.
 
 **Objet verrouillé** (règle officielle) : la Plaque d'Arceus et l'Orbe Platiné de Giratina ne quittent
 jamais leur porteur. Sabotage touche sans retirer l'objet ni prendre son bonus ; Larcin, Implore, Tour de

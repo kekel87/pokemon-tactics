@@ -2,6 +2,7 @@ import {
   BattleEventType,
   DefensiveKind,
   Direction,
+  HeldItemId,
   StatName,
   StatusType,
   TerrainType,
@@ -48,6 +49,23 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
     expect(traceOf({ type: BattleEventType.TurnStarted, pokemonId: "pika" })).toBe(
       "battleLog.turnStarted|name=Pikachu",
     );
+  });
+
+  it("annonce une Méga une seule fois, par son propre événement", () => {
+    expect(
+      traceOf({
+        type: BattleEventType.MegaEvolved,
+        pokemonId: "pika",
+        definitionId: "charizard-mega-y",
+        heldItemId: HeldItemId.CharizarditeY,
+      }),
+    ).toBe("battleLog.megaEvolved|mega=Méga-Dracaufeu Y,name=Pikachu");
+    expect(
+      formatBattleEvent(
+        { type: BattleEventType.FormChanged, pokemonId: "pika", formId: "charizard-mega-y" },
+        traceContext(),
+      ),
+    ).toBeNull();
   });
 
   it("un coup sur un Clone laisse au Clone sa propre ligne", () => {
