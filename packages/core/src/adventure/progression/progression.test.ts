@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { captureProbability } from "./capture";
 import { experienceYield } from "./experience";
 import { experienceForLevel, GrowthRate, levelForExperience } from "./growth-rate";
-import { movesKnownAtLevel, movesLearnedBetween, movesLearnedOnEvolving } from "./level-up-moves";
+import {
+  movesKnownAtLevel,
+  movesLearnedBetween,
+  movesLearnedOnEvolving,
+  trainerMovesAtLevel,
+} from "./level-up-moves";
 
 describe("growth rates", () => {
   it("matches the official totals at level 100", () => {
@@ -72,6 +77,25 @@ describe("level-up moves", () => {
 
   it("skips moves the engine cannot play", () => {
     expect(movesKnownAtLevel(learnset, 5, (id) => id !== "growl")).toEqual(["tackle", "vine-whip"]);
+  });
+
+  it("gives a trainer's Pokémon its last attack in place of its oldest move, only when it has none", () => {
+    const attacks = (...ids: string[]) => {
+      return (moveId: string) => ids.includes(moveId);
+    };
+
+    expect(trainerMovesAtLevel(learnset, 10, all, attacks("tackle"))).toEqual([
+      "tackle",
+      "vine-whip",
+      "growth",
+      "leech-seed",
+    ]);
+    expect(trainerMovesAtLevel(learnset, 10, all, attacks("tackle", "vine-whip"))).toEqual(
+      movesKnownAtLevel(learnset, 10, all),
+    );
+    expect(trainerMovesAtLevel(learnset, 10, all, attacks("razor-leaf"))).toEqual(
+      movesKnownAtLevel(learnset, 10, all),
+    );
   });
 
   it("lists moves learned between two levels", () => {

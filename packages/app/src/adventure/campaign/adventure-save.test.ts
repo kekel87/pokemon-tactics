@@ -1,3 +1,5 @@
+import { Category } from "@pokemon-tactic/core";
+import { KANTO_TRAINERS, loadData } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -13,6 +15,7 @@ import {
   receivePokemon,
   startingMoves,
   syncPokedex,
+  trainerMoves,
   writeAdventureSave,
 } from "./adventure-save";
 
@@ -128,6 +131,32 @@ describe("a save from before the latest generation's moves", () => {
     expect(save.pendingMoves).toEqual([{ uid: venusaur?.uid, moveId: "petal-blizzard" }]);
     expect(charizard?.moveIds).toEqual(["scratch", "growl", "ember", "wing-attack"]);
     expect(venusaur?.moveIds).toEqual(["tackle", "growl", "leech-seed", "vine-whip"]);
+  });
+});
+
+describe("a trainer's Pokémon", () => {
+  const cannotHit = (moveId: string): boolean => {
+    const move = loadData().moves.find((entry) => entry.id === moveId);
+    return moveId !== "metronome" && (move?.category === Category.Status || moveId === "belch");
+  };
+
+  it("always knows an attack, unless its species has none at that level", () => {
+    const harmless = KANTO_TRAINERS.flatMap((trainer) =>
+      trainer.team.filter((member) => trainerMoves(member.species, member.level).every(cannotHit)),
+    );
+
+    expect(new Set(harmless.map((member) => member.species))).toEqual(
+      new Set(["abra", "kakuna", "metapod"]),
+    );
+  });
+
+  it("trades its oldest move for its last attack, which a wild one does not", () => {
+    expect(startingMoves("mr-mime", 37).every(cannotHit)).toBe(true);
+    expect(trainerMoves("mr-mime", 37)).toEqual([
+      "psybeam",
+      ...startingMoves("mr-mime", 37).slice(1),
+    ]);
+    expect(trainerMoves("pidgeot", 40)).toEqual(startingMoves("pidgeot", 40));
   });
 });
 
