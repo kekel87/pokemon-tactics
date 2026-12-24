@@ -5153,7 +5153,7 @@
       "gender": null,
       "source": "smogon",
       "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen9.json",
-      "notes": "Dix résistances : il avance et Surf inonde la zone. Battant profite des baisses de stats, la Baie Sailak amortit le Sol. Objet du set d'origine : Veste de Combat."
+      "notes": "Dix résistances : il avance et Surf inonde la zone. Battant profite des baisses de stats, la Baie Jouca amortit le Sol. Objet du set d'origine : Veste de Combat."
     },
     {
       "id": "torterra-shell-smash",
@@ -5737,7 +5737,7 @@
       "gender": null,
       "source": "smogon",
       "sourceUrl": "https://pkmn.github.io/smogon/data/sets/gen8.json",
-      "notes": "Une seule faiblesse, le Sol, que la Baie Sailak amortit. Danse Lames, puis trois types d'attaque."
+      "notes": "Une seule faiblesse, le Sol, que la Baie Jouca amortit. Danse Lames, puis trois types d'attaque."
     },
     {
       "id": "toxicroak-swords-dance",
