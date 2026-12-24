@@ -458,14 +458,14 @@
       "es": "Fuerte Afecto"
     },
     "shortDescription": {
-      "en": "Transforms this Pokémon into Ash-Greninja after fainting an opponent.  Water Shuriken's power is 20 and always hits three times.",
-      "fr": "En battant un ennemi, ce Pokémon renforce ses liens avec son Dresseur, ce qui augmente son Attaque, son Attaque Spéciale et sa Vitesse.",
-      "es": "Al derrotar a un rival, los vínculos con su Entrenador se refuerzan y se convierte en Greninja Ash. Su Shuriken de Agua también se ve potenciado."
+      "en": "Its first knockout raises its Attack, Sp. Atk and Speed by one stage, once per battle.",
+      "fr": "Son premier K.O. augmente d'un cran son Attaque, son Attaque Spéciale et sa Vitesse, une fois par combat.",
+      "es": "Su primer K.O. sube un nivel su Ataque, At. Esp. y Velocidad, una vez por combate."
     },
     "longDescription": {
-      "en": "Transforms this Pokémon into Ash-Greninja after fainting an opponent.  Water Shuriken's power is 20 and always hits three times.\n\nThis ability cannot be copied or replaced.  This ability only takes effect for Greninja.",
-      "fr": "En battant un ennemi, ce Pokémon renforce ses liens avec son Dresseur, ce qui augmente son Attaque, son Attaque Spéciale et sa Vitesse.",
-      "es": "Al derrotar a un rival, los vínculos con su Entrenador se refuerzan y se convierte en Greninja Ash. Su Shuriken de Agua también se ve potenciado."
+      "en": "Its first knockout raises its Attack, Sp. Atk and Speed by one stage, once per battle.",
+      "fr": "Son premier K.O. augmente d'un cran son Attaque, son Attaque Spéciale et sa Vitesse, une fois par combat.",
+      "es": "Su primer K.O. sube un nivel su Ataque, At. Esp. y Velocidad, una vez por combate."
     },
     "flags": {
       "breakable": false,
@@ -2233,14 +2233,14 @@
       "es": "Tragamisil"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "After Surf or Dive, Cramorant holds a prey and spits it at whoever hits it: 1/4 of their max HP, then Defense -1, or paralysis if it was at half HP or less when it caught it.",
+      "fr": "Après Surf ou Plongée, Nigosier garde une proie et la crache sur qui le frappe : 1/4 de ses PV max, puis Défense -1, ou la paralysie s'il était à la moitié de ses PV ou moins en l'attrapant.",
+      "es": "Tras Surf o Buceo, Cramorant guarda una presa y la escupe a quien lo golpee: 1/4 de sus PS máximos y Defensa -1, o parálisis si tenía la mitad de sus PS o menos al atraparla."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "After Surf or Dive, Cramorant holds a prey and spits it at whoever hits it: 1/4 of their max HP, then Defense -1, or paralysis if it was at half HP or less when it caught it.",
+      "fr": "Après Surf ou Plongée, Nigosier garde une proie et la crache sur qui le frappe : 1/4 de ses PV max, puis Défense -1, ou la paralysie s'il était à la moitié de ses PV ou moins en l'attrapant.",
+      "es": "Tras Surf o Buceo, Cramorant guarda una presa y la escupe a quien lo golpee: 1/4 de sus PS máximos y Defensa -1, o parálisis si tenía la mitad de sus PS o menos al atraparla."
     },
     "flags": {
       "breakable": false,
@@ -2483,14 +2483,14 @@
       "es": "Mutapetito"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "At the end of each of its turns, Morpeko changes mode: Full Belly or Hangry. Aura Wheel is Electric in the first, Dark in the other.",
+      "fr": "À la fin de chacun de ses tours, Morpeko change de mode : Rassasié ou Affamé. Roue Libre est de type Électrik dans le premier, Ténèbres dans l'autre.",
+      "es": "Al final de cada uno de sus turnos, Morpeko cambia de forma: Saciada o Voraz. Rueda Aural es de tipo Eléctrico en la primera y Siniestro en la otra."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "At the end of each of its turns, Morpeko changes mode: Full Belly or Hangry. Aura Wheel is Electric in the first, Dark in the other.",
+      "fr": "À la fin de chacun de ses tours, Morpeko change de mode : Rassasié ou Affamé. Roue Libre est de type Électrik dans le premier, Ténèbres dans l'autre.",
+      "es": "Al final de cada uno de sus turnos, Morpeko cambia de forma: Saciada o Voraz. Rueda Aural es de tipo Eléctrico en la primera y Siniestro en la otra."
     },
     "flags": {
       "breakable": false,
@@ -2608,14 +2608,14 @@
       "es": "Cara de Hielo"
     },
     "shortDescription": {
-      "en": "The first physical hit only breaks the ice head and deals no damage, once per battle.",
-      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
-      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate."
+      "en": "The first physical hit only breaks the ice head and deals no damage; the bare head is fast and frail. The ice comes back when snow starts to fall.",
+      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts ; la tête nue est rapide et fragile. La glace revient quand la neige se met à tomber.",
+      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño; sin ella es rápido y frágil. El hielo vuelve cuando empieza a nevar."
     },
     "longDescription": {
-      "en": "The first physical hit only breaks the ice head and deals no damage, once per battle.",
-      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts, une fois par combat.",
-      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño, una vez por combate."
+      "en": "The first physical hit only breaks the ice head and deals no damage; the bare head is fast and frail. The ice comes back when snow starts to fall.",
+      "fr": "Le premier coup physique ne fait que briser la tête de glace, sans dégâts ; la tête nue est rapide et fragile. La glace revient quand la neige se met à tomber.",
+      "es": "El primer golpe físico solo rompe la cabeza de hielo, sin daño; sin ella es rápido y frágil. El hielo vuelve cuando empieza a nevar."
     },
     "flags": {
       "breakable": true,
@@ -4433,14 +4433,14 @@
       "es": "Agrupamiento"
     },
     "shortDescription": {
-      "en": "Transforms 10% or 50% Zygarde into Complete Forme when its HP is below 50%.",
-      "fr": "Lorsque le Pokémon perd la moitié de ses PV, ses Cellules se rassemblent pour l’encourager, ce qui lui permet de prendre sa Forme Parfaite.",
-      "es": "Cuando sus PS se ven reducidos a la mitad, las células se reagrupan y adopta su Forma Completa."
+      "en": "At the end of its turn, at half HP or less, Zygarde takes its Complete Forme for the rest of the battle and gains the HP that come with it.",
+      "fr": "À la fin de son tour, à la moitié de ses PV ou moins, Zygarde prend sa Forme Parfaite pour le reste du combat, avec les PV qui vont avec.",
+      "es": "Al final de su turno, con la mitad de sus PS o menos, Zygarde adopta su Forma Completa para el resto del combate, con los PS que conlleva."
     },
     "longDescription": {
-      "en": "Transforms 10% or 50% Zygarde into Complete Forme when its HP is below 50%.\n\nThis ability cannot be copied or replaced.  This ability only takes effect for Zygarde.",
-      "fr": "Lorsque le Pokémon perd la moitié de ses PV, ses Cellules se rassemblent pour l’encourager, ce qui lui permet de prendre sa Forme Parfaite.",
-      "es": "Cuando sus PS se ven reducidos a la mitad, las células se reagrupan y adopta su Forma Completa."
+      "en": "At the end of its turn, at half HP or less, Zygarde takes its Complete Forme for the rest of the battle and gains the HP that come with it.",
+      "fr": "À la fin de son tour, à la moitié de ses PV ou moins, Zygarde prend sa Forme Parfaite pour le reste du combat, avec les PV qui vont avec.",
+      "es": "Al final de su turno, con la mitad de sus PS o menos, Zygarde adopta su Forma Completa para el resto del combate, con los PS que conlleva."
     },
     "flags": {
       "breakable": false,
@@ -5358,14 +5358,14 @@
       "es": "Banco"
     },
     "shortDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "From level 20, Wishiwashi fights in its mighty School Form. At the end of its turn, at a quarter of its HP or less, it goes back to its Solo Form.",
+      "fr": "À partir du niveau 20, Froussardine combat en Forme Banc, bien plus forte. À la fin de son tour, au quart de ses PV ou moins, elle reprend sa Forme Solitaire.",
+      "es": "Desde el nivel 20, Wishiwashi combate en su poderosa Forma Banco. Al final de su turno, con un cuarto de sus PS o menos, vuelve a su Forma Individual."
     },
     "longDescription": {
-      "en": "No effect for now.",
-      "fr": "Sans effet pour l'instant.",
-      "es": "Sin efecto por ahora."
+      "en": "From level 20, Wishiwashi fights in its mighty School Form. At the end of its turn, at a quarter of its HP or less, it goes back to its Solo Form.",
+      "fr": "À partir du niveau 20, Froussardine combat en Forme Banc, bien plus forte. À la fin de son tour, au quart de ses PV ou moins, elle reprend sa Forme Solitaire.",
+      "es": "Desde el nivel 20, Wishiwashi combate en su poderosa Forma Banco. Al final de su turno, con un cuarto de sus PS o menos, vuelve a su Forma Individual."
     },
     "flags": {
       "breakable": false,
@@ -5658,14 +5658,14 @@
       "es": "Escudo Limitado"
     },
     "shortDescription": {
-      "en": "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
-      "fr": "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
-      "es": "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego."
+      "en": "Above half HP, Minior is in its Meteor Form, tough and safe from major statuses. At the end of its turn, at half HP or less, its Core Form is fast and frail.",
+      "fr": "Au-dessus de la moitié de ses PV, Météno est en Forme Météore, solide et à l'abri des altérations de statut. À la fin de son tour, à la moitié ou moins, sa Forme Noyau est rapide et fragile.",
+      "es": "Con más de la mitad de sus PS, Minior está en Forma Meteorito, resistente y a salvo de los problemas de estado. Al final de su turno, con la mitad o menos, su Forma Núcleo es rápida y frágil."
     },
     "longDescription": {
-      "en": "Above half HP, the holder can't get a major status. The Core Form is not in the game yet.",
-      "fr": "Au-dessus de la moitié de ses PV, le porteur ne peut pas subir d'altération de statut. La forme Noyau n'est pas encore dans le jeu.",
-      "es": "Con más de la mitad de sus PS, el portador no puede sufrir problemas de estado. La forma Núcleo aún no está en el juego."
+      "en": "Above half HP, Minior is in its Meteor Form, tough and safe from major statuses. At the end of its turn, at half HP or less, its Core Form is fast and frail.",
+      "fr": "Au-dessus de la moitié de ses PV, Météno est en Forme Météore, solide et à l'abri des altérations de statut. À la fin de son tour, à la moitié ou moins, sa Forme Noyau est rapide et fragile.",
+      "es": "Con más de la mitad de sus PS, Minior está en Forma Meteorito, resistente y a salvo de los problemas de estado. Al final de su turno, con la mitad o menos, su Forma Núcleo es rápida y frágil."
     },
     "flags": {
       "breakable": false,
@@ -6108,14 +6108,14 @@
       "es": "Cambio Táctico"
     },
     "shortDescription": {
-      "en": "No effect for now: Aegislash's Blade Forme is not in the game yet.",
-      "fr": "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
-      "es": "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego."
+      "en": "Aegislash takes its Blade Forme, strong and frail, before it attacks. King's Shield gives it back its Shield Forme.",
+      "fr": "Exagide prend sa Forme Assaut, puissante et fragile, avant d'attaquer. Bouclier Royal lui rend sa Forme Parade.",
+      "es": "Aegislash adopta su Forma Filo, fuerte y frágil, antes de atacar. Escudo Real le devuelve su Forma Escudo."
     },
     "longDescription": {
-      "en": "No effect for now: Aegislash's Blade Forme is not in the game yet.",
-      "fr": "Sans effet pour l'instant : la forme Assaut d'Exagide n'est pas encore dans le jeu.",
-      "es": "Sin efecto por ahora: la forma Filo de Aegislash aún no está en el juego."
+      "en": "Aegislash takes its Blade Forme, strong and frail, before it attacks. King's Shield gives it back its Shield Forme.",
+      "fr": "Exagide prend sa Forme Assaut, puissante et fragile, avant d'attaquer. Bouclier Royal lui rend sa Forme Parade.",
+      "es": "Aegislash adopta su Forma Filo, fuerte y frágil, antes de atacar. Escudo Real le devuelve su Forma Escudo."
     },
     "flags": {
       "breakable": false,
@@ -7733,14 +7733,14 @@
       "es": "Modo Daruma"
     },
     "shortDescription": {
-      "en": "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
-      "fr": "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
-      "es": "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego."
+      "en": "At the end of its turn, at half HP or less, Darmanitan takes its Zen Mode: other types, other stats. It goes back above half.",
+      "fr": "À la fin de son tour, à la moitié de ses PV ou moins, Darumacho passe en Mode Transe : autres types, autres statistiques. Il en sort au-dessus de la moitié.",
+      "es": "Al final de su turno, con la mitad de sus PS o menos, Darmanitan adopta el Modo Daruma: otros tipos y otras características. Lo abandona por encima de la mitad."
     },
     "longDescription": {
-      "en": "No effect for now: Darmanitan's Zen Mode form is not in the game yet.",
-      "fr": "Sans effet pour l'instant : la forme Transe de Darumacho n'est pas encore dans le jeu.",
-      "es": "Sin efecto por ahora: la forma Daruma de Darmanitan aún no está en el juego."
+      "en": "At the end of its turn, at half HP or less, Darmanitan takes its Zen Mode: other types, other stats. It goes back above half.",
+      "fr": "À la fin de son tour, à la moitié de ses PV ou moins, Darumacho passe en Mode Transe : autres types, autres statistiques. Il en sort au-dessus de la moitié.",
+      "es": "Al final de su turno, con la mitad de sus PS o menos, Darmanitan adopta el Modo Daruma: otros tipos y otras características. Lo abandona por encima de la mitad."
     },
     "flags": {
       "breakable": false,
@@ -7758,14 +7758,14 @@
       "es": "Cambio Heroico"
     },
     "shortDescription": {
-      "en": "Transforms into its Hero Form when switching out.",
-      "fr": "Le Pokémon prend sa Forme Super en quittant le combat.",
-      "es": null
+      "en": "Palafin takes its Hero Form once it has withdrawn: Flip Turn, a forced return, or a turn ended on a starting tile of its team after a turn away.",
+      "fr": "Superdofin prend sa Forme Super dès qu'il s'est replié : Eau Revoir, renvoi forcé, ou tour fini sur une case de départ de son équipe après un tour passé ailleurs.",
+      "es": "Palafin adopta su Forma Heroica tras retirarse: Viraje, un regreso forzado o un turno terminado en una casilla inicial de su equipo tras otro lejos de ellas."
     },
     "longDescription": {
-      "en": "The Pokémon transforms into its Hero Form when it switches out.",
-      "fr": "Le Pokémon prend sa Forme Super en quittant le combat.",
-      "es": null
+      "en": "Palafin takes its Hero Form once it has withdrawn: Flip Turn, a forced return, or a turn ended on a starting tile of its team after a turn away.",
+      "fr": "Superdofin prend sa Forme Super dès qu'il s'est replié : Eau Revoir, renvoi forcé, ou tour fini sur une case de départ de son équipe après un tour passé ailleurs.",
+      "es": "Palafin adopta su Forma Heroica tras retirarse: Viraje, un regreso forzado o un turno terminado en una casilla inicial de su equipo tras otro lejos de ellas."
     },
     "flags": {
       "breakable": false,

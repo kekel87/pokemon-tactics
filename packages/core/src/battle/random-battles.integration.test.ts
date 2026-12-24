@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { BattleEventType } from "../enums/battle-event-type";
-import { buildRandomBattle, isCallMove, pickRandomPlay } from "../testing";
+import {
+  buildRandomBattle,
+  FORM_MOVES,
+  FORM_SPECIES,
+  isCallMove,
+  pickRandomPlay,
+} from "../testing";
 import type { BattleEvent } from "../types/battle-event";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
@@ -14,8 +20,9 @@ import { createPrng } from "../utils/prng";
  */
 const SEEDS = Array.from({ length: 60 }, (_, index) => index + 1);
 const CASES = ([2, 3, 6] as const).flatMap((camps) =>
-  SEEDS.slice(0, camps === 2 ? undefined : 30).map((seed) => [camps, seed] as const),
+  SEEDS.slice(0, camps === 2 ? undefined : 30).map((seed) => [camps, seed, "anybody"] as const),
 );
+const FORM_CASES = SEEDS.map((seed) => [2, seed, "forms"] as const);
 const MAX_ACTIONS = 600;
 
 afterEach(() => {
@@ -89,9 +96,10 @@ const STAGE_EVENTS = /stat_|revived|baton_passed|transformed|entry_hazard|swappe
 const ITEM_EVENTS = /item|berry/;
 const STATUS_EVENTS = /status_|beak_blast|entry_hazard|revived|move_cancelled/;
 const HP_EVENTS =
-  /damage|dealt|hp_restored|wish_healed|revived|_ko|substitute_posted|cursed|belly_drum|pain_split|endeavor|super_fang|collision|entry_hazard|future_sight|final_gambit|destiny_bond|one_hit|move_cancelled/;
+  /damage|dealt|hp_restored|wish_healed|revived|_ko|substitute_posted|cursed|belly_drum|pain_split|endeavor|super_fang|collision|entry_hazard|future_sight|final_gambit|destiny_bond|one_hit|move_cancelled|form_changed/;
+const FORM_EVENTS = /form_changed/;
 
-type Seen = Record<"hp" | "stages" | "statuses" | "item", string>;
+type Seen = Record<"hp" | "stages" | "statuses" | "item" | "form", string>;
 
 const visibleState = (state: BattleState): Map<string, Seen> =>
   new Map(
@@ -102,6 +110,7 @@ const visibleState = (state: BattleState): Map<string, Seen> =>
         stages: JSON.stringify(mon.statStages),
         statuses: JSON.stringify(mon.statusEffects.map((status) => status.type)),
         item: String(mon.heldItemId),
+        form: mon.definitionId,
       },
     ]),
   );
@@ -112,7 +121,13 @@ function silentChanges(
   state: BattleState,
   events: readonly BattleEvent[],
 ): string[] {
-  const kinds = { hp: HP_EVENTS, stages: STAGE_EVENTS, statuses: STATUS_EVENTS, item: ITEM_EVENTS };
+  const kinds = {
+    hp: HP_EVENTS,
+    stages: STAGE_EVENTS,
+    statuses: STATUS_EVENTS,
+    item: ITEM_EVENTS,
+    form: FORM_EVENTS,
+  };
   return [...visibleState(state)].flatMap(([id, now]) => {
     const said = events
       .filter((event) =>
@@ -122,7 +137,7 @@ function silentChanges(
           : JSON.stringify(event).includes(`"${id}"`),
       )
       .map((event) => event.type);
-    return (["hp", "stages", "statuses", "item"] as const)
+    return (["hp", "stages", "statuses", "item", "form"] as const)
       .filter((key) => {
         const isFainted = state.pokemon.get(id)?.currentHp === 0 && key !== "hp";
         const hasChanged = now[key] !== before.get(id)?.[key];
@@ -133,10 +148,13 @@ function silentChanges(
 }
 
 describe("random battles", () => {
-  it.each(CASES)(
-    "holds together from start to finish (%i camps, seed %i)",
-    (camps, seed) => {
-      const { engine, state, moveRegistry } = buildRandomBattle(seed, [], camps);
+  it.each([...CASES, ...FORM_CASES])(
+    "holds together from start to finish (%i camps, seed %i, %s)",
+    (camps, seed, cast) => {
+      const { engine, state, moveRegistry } =
+        cast === "forms"
+          ? buildRandomBattle(seed, FORM_MOVES, camps, FORM_SPECIES)
+          : buildRandomBattle(seed, [], camps);
       const random = createPrng(seed);
       vi.spyOn(Math, "random").mockImplementation(random);
 

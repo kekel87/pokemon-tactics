@@ -1396,6 +1396,22 @@ export class BattleEngine {
     }
   }
 
+  /** AI helper: a copy of `mon` with `hp` HP, in the form its talent gives it at the end of its turn. */
+  asItEndsTurn(mon: PokemonInstance, hp: number): PokemonInstance {
+    const copy = { ...disposableCopy(mon), currentHp: hp };
+    const ability = this.abilityRegistry?.getForPokemon(copy);
+    // The mode of Déclic Fringale doesn't depend on its HP.
+    if (copy.battleForms !== undefined && ability?.id !== "hunger-switch") {
+      ability?.onEndTurn?.({
+        self: copy,
+        state: disposableState(this.state, [copy]),
+        random: () => 0,
+        weather: this.getEffectiveWeather(),
+      });
+    }
+    return copy;
+  }
+
   /** AI helper: runs `read` with these copies standing in for the mons they name. */
   withMonsAs<T>(mons: readonly PokemonInstance[], read: () => T): T {
     const before = mons.flatMap((mon) => this.state.pokemon.get(mon.id) ?? []);
