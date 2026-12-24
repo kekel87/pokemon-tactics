@@ -333,15 +333,15 @@ export function spikesCast(scene: DedicatedScene): EffectLayout {
     const reach = 0.1 + 0.42 * Math.sqrt(index / 8);
     const spot = ground.add(new Vector3(Math.cos(angle) * reach, 0.06, Math.sin(angle) * reach));
     const near = Vector3.Lerp(spot, ground, 0.35);
-    const startMs = index * 30;
+    const startMs = index * 15;
     const look = { heldFrame: 0, scale: 1.05, mirrored: index % 2 === 0 };
     return [
       particle("caltrop", launch, near, startMs, flight, CALTROP_TINT, { ...look, arc: 0.8 }),
-      particle("caltrop", near, spot, startMs + flight, 560, CALTROP_TINT, {
+      particle("caltrop", near, spot, startMs + flight, 440, CALTROP_TINT, {
         ...look,
         travelMs: 130,
       }),
-      picture("glint", raised(spot, 0.1), flight + 330 + index * 25, {
+      picture("glint", raised(spot, 0.1), flight + 200 + index * 20, {
         scale: 0.55,
         frameMs: 40,
       }),
