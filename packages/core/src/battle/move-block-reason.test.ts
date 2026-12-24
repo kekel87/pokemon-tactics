@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../enums/action-kind";
 import { Direction } from "../enums/direction";
+import { FieldGlobalKind } from "../enums/field-global-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { MoveBlockReason } from "../enums/move-block-reason";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
 import { Weather } from "../enums/weather";
-import { playMove, selectableMoves, setupMove, volatile } from "../testing";
+import { CASTER_TILE, FOE_TILE, playMove, selectableMoves, setupMove, volatile } from "../testing";
 import type { PokemonInstance } from "../types/pokemon-instance";
 
 beforeEach(() => {
@@ -85,6 +86,20 @@ describe("BattleEngine.moveBlockReason", () => {
     const { engine } = playMove("fake-out");
 
     expect(engine.moveBlockReason("caster", "fake-out")).toBeNull();
+  });
+
+  it("bars a jump under Gravité", () => {
+    const battle = setupMove("fly");
+    battle.state.fieldGlobalZones.push({
+      kind: FieldGlobalKind.Gravity,
+      anchor: CASTER_TILE,
+      tiles: [CASTER_TILE, FOE_TILE],
+      remainingTurns: 5,
+      casterId: "foe",
+    });
+
+    expect(battle.engine.moveBlockReason("caster", "fly")).toBe(MoveBlockReason.Gravity);
+    expect(selectableMoves(battle)).not.toContain("fly");
   });
 
   it("bars a dash to a mon stuck by its paralysis", () => {
