@@ -50,8 +50,6 @@ interface AbilityHandler {
   onAuraCheck?: (ctx: AuraCheckContext) => BattleEvent[];
   // Hook flinch — ajouté plan 137 pour Impassible (steadfast)
   // AbilityFlinchContext { self, state } — invoqué dans processFlinch après pose de flinchedThisTurn
-  // NOTE : le flinch EST câblé dans le core (StatusType.Flinch) — le stub inner-focus
-  // ("pas de mécanique flinch") est désormais obsolète.
   onFlinch?: (ctx: AbilityFlinchContext) => BattleEvent[];
 
   // Nouveaux hooks plan 138
@@ -325,7 +323,7 @@ Les noms (FR/EN) viennent de `abilities.json` (Showdown), pas hardcodés.
 | **Cuvette (Rain Dish) / Corps Gel (Ice Body)** | Soin passif `max(1, ceil(maxHp/16))` par tour sous la météo correspondante. Pattern miroir Régé-Force. |
 | **Écaille Spéciale (Marvel Scale)** | ×0.667 dégâts physiques reçus (÷1.5) si le porteur a un statut majeur. `onDamageModify` défenseur. Silencieux. |
 | **Sécheresse (Drought)** | Active le Soleil (5 tours, 8 avec Roche Chaude via `effectiveWeatherTurns`) à l'entrée. Champ déclaratif `weatherAutoSetter` désormais câblé dans `triggerBattleStart` (était présent mais inopérant avant le plan 137). |
-| **Impassible (Steadfast)** | +1 Vitesse quand le porteur subit un flinch. Requiert le hook `onFlinch` (plan 137). Le flinch est câblé dans le core (`StatusType.Flinch`, `processFlinch`) — le commentaire obsolète sur `inner-focus` a été corrigé. |
+| **Impassible (Steadfast)** | +1 Vitesse quand le porteur subit un flinch. Requiert le hook `onFlinch` (plan 137). Le flinch est câblé dans le core (`StatusType.Flinch`, `processFlinch`). |
 | **Engrais / Brasier / Torrent / Essaim** (plan 138) | Factory `pinchTypeBoost(abilityId, type)` : ×1.5 sur moves du type concerné quand HP ≤ 1/3. Utilise le flag `abilityFirstTriggered` (anti-spam, même pattern Engrais/Brasier/Torrent, désormais unifiés via factory). |
 | **Force Soleil (Solar Power)** (plan 138) | `onDamageModify` : ×1.5 moves spéciaux si météo Soleil. **Cumul plein assumé** (décision #547) : ×1.5 talent × ×1.5 météo Feu = ×2.25 sur Feu spécial au Soleil. Contrepoids : `onEndTurn` perte 1/8 PV max tant que Soleil actif. |
 | **Force Sable (Sand Force)** (plan 138) | `onDamageModify` : ×1.3 sur moves Roche/Sol/Acier si météo Tempête de Sable. Immunité au chip sable partagée via `blocksIndirectDamage`-like (pattern Envelocape). |

@@ -971,7 +971,7 @@ Effets latéraux appliqués **au T1** uniquement, **sur le caster (self-target)*
 
 `StatusType.Flinch` = statut volatile consommé au début du tour suivant. Bloque à la fois **Move** (déplacement) et **UseMove** (attaque). `processFlinch` appelé dans `BattleEngine`. `BattleEventType.Flinched` émis. Moves actuels avec Flinch : `sky-attack` (30%), `waterfall` (20%), `air-slash` (30%).
 
-**Note** : l'ability `inner-focus` (Raticate, Fearow, Golbat, Canarticho, Mew) est prévue pour immuniser au Flinch — implémentée en stub Phase 4. Suintement (Shield Dust) bloque via `onSecondaryEffectBlocked` existant.
+**Qui n'a pas peur** : Attention (`inner-focus`) bloque toute peur, sauf face à Brise Moule. Écran Poudre (`shield-dust`) et Cape Obscure (`covert-cloak`) bloquent la peur des effets secondaires sous 100 % et celle qu'ajoutent Roche Royale, Croc Rasoir et Puanteur ; la peur sûre de Bluff et Prio-Parade passe.
 
 ### Abilities météo
 
