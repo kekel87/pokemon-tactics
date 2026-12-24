@@ -63,7 +63,7 @@ croisé », aucune action refusée, aucune erreur, aucune sauvegarde relue autre
 **Corrigé** : Fillette Crissy (niveau 31) barrait la Route 4 avant Azuria ; elle est à la Caverne Azurée, sur la berge
 qu'on n'atteint qu'avec Surf dans Rouge Feu.
 
-**Laissé** : un trajet s'arrête au verrou alors qu'un détour est ouvert (`.claude/deferred-findings.md`).
+**Corrigé depuis** : un trajet s'arrêtait au verrou alors qu'un détour est ouvert ; la carte et le robot prennent le détour.
 
 **Équilibrage, à trancher** :
 
