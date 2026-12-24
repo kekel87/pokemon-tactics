@@ -121,10 +121,11 @@ describe("the worth of what a hit does to the form of a foe", () => {
     expect(against(zygarde(false), "swift", MEDIUM_PROFILE.capabilities)).toBe(0);
   });
 
-  it("a small blow breaks a shell better than a big one, and only a known shell", () => {
+  it("breaking a known shell is worth something, less so with a blow that would have hit hard", () => {
     const eiscue = battleFormTraits("eiscue");
-    expect(against(eiscue, "quick-attack")).toBeGreaterThan(against(eiscue, "close-combat"));
-    expect(against(eiscue, "close-combat")).toBeGreaterThanOrEqual(0);
+    const frail = { ...eiscue, maxHp: 60, currentHp: 60 };
+    expect(against(eiscue, "quick-attack")).toBeGreaterThan(0);
+    expect(against(eiscue, "close-combat")).toBeGreaterThan(against(frail, "close-combat"));
     expect(against(eiscue, "swift")).toBe(0);
     expect(against(eiscue, "quick-attack", MEDIUM_PROFILE.capabilities)).toBe(0);
   });
