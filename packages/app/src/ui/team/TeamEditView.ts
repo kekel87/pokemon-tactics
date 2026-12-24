@@ -13,7 +13,7 @@ import { t } from "../../i18n";
 import { InputSource } from "../../input/input-source";
 import { getInputSystem } from "../../input/input-system";
 import { resolveSlotGender } from "../../team/gender-helpers";
-import { duplicateFamilies, familyTakenIn } from "../../team/species-clause";
+import { duplicateSpecies, speciesTakenIn } from "../../team/species-clause";
 import { getOpSetsByPokemonId, getPlayablePokemonById } from "../../team/team-builder-data";
 import { SaveDebouncer, slotFromOpSet, touchTeam } from "../../team/team-helpers";
 import { loadTeam, saveTeam } from "../../team/team-storage";
@@ -192,7 +192,7 @@ export class TeamEditView {
     for (let i = 0; i < 6; i++) {
       slots.push(this.team.slots[i]);
     }
-    const duplicates = duplicateFamilies(this.team);
+    const duplicates = duplicateSpecies(this.team);
     this.slotsRow.render(slots, this.activeSlotIndex, new Set(duplicates.flat()));
     this.renderDuplicateNotice(duplicates);
     this.countLabel.textContent = t("teamBuilder.slotCount").replace(
@@ -211,7 +211,7 @@ export class TeamEditView {
     }
   }
 
-  /** A team saved or imported with two of a family stays as it is: the editor says what is wrong. */
+  /** A team saved or imported with two of a species stays as it is: the editor says what is wrong. */
   private renderDuplicateNotice(duplicates: readonly [number, number][]): void {
     const nameOf = (index: number): string => {
       const pokemonId = this.team?.slots[index]?.pokemonId ?? "";
@@ -220,7 +220,7 @@ export class TeamEditView {
     this.duplicateNotice.hidden = duplicates.length === 0;
     this.duplicateNotice.textContent = duplicates
       .map(([first, second]) =>
-        t("teamBuilder.duplicateFamily", { first: nameOf(first), second: nameOf(second) }),
+        t("teamBuilder.duplicateSpecies", { first: nameOf(first), second: nameOf(second) }),
       )
       .join(" ");
   }
@@ -301,7 +301,7 @@ export class TeamEditView {
       openPokemonPickerModal({
         // Its cry would otherwise wait for its generation's file once picked.
         onPointed: (pokemon) => preloadSoundBundle([cryId(pokemon.id)]),
-        isTaken: familyTakenIn(this.team),
+        isTaken: speciesTakenIn(this.team),
         onSelect: (pokemon) => {
           if (this.team === null) {
             return;

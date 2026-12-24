@@ -14,6 +14,7 @@ function buildRegistry(overrides?: Partial<TeamValidatorRegistry>): TeamValidato
     snorlax: new Set(["bodyslam", "rest", "crunch"]),
     pikachu: new Set(["thunderbolt", "quickattack"]),
     raichu: new Set(["thunderbolt", "quickattack"]),
+    "raichu-alola": new Set(["thunderbolt", "quickattack"]),
     nidoking: new Set(["earthquake"]),
   };
   const abilitiesByPokemon: Record<string, readonly string[]> = {
@@ -21,14 +22,16 @@ function buildRegistry(overrides?: Partial<TeamValidatorRegistry>): TeamValidato
     snorlax: ["immunity", "thick-fat"],
     pikachu: ["static"],
     raichu: ["static", "lightning-rod"],
+    "raichu-alola": ["static"],
     nidoking: ["poison-point"],
   };
-  const speciesRoot: Record<string, string> = {
-    charizard: "charizard",
-    snorlax: "snorlax",
-    pikachu: "pikachu",
-    raichu: "pikachu",
-    nidoking: "nidoking",
+  const dexNumber: Record<string, number> = {
+    charizard: 6,
+    snorlax: 143,
+    pikachu: 25,
+    raichu: 26,
+    "raichu-alola": 26,
+    nidoking: 34,
   };
   const genderConstraint: Record<string, GenderConstraint> = {
     charizard: GenderConstraint.Any,
@@ -38,7 +41,7 @@ function buildRegistry(overrides?: Partial<TeamValidatorRegistry>): TeamValidato
     nidoking: GenderConstraint.MaleOnly,
   };
   return {
-    pokemonIds: new Set(["charizard", "snorlax", "pikachu", "raichu", "nidoking"]),
+    pokemonIds: new Set(["charizard", "snorlax", "pikachu", "raichu", "raichu-alola", "nidoking"]),
     moveIds: new Set([
       "flamethrower",
       "aerial-ace",
@@ -64,7 +67,7 @@ function buildRegistry(overrides?: Partial<TeamValidatorRegistry>): TeamValidato
     itemIds: new Set([HeldItemId.Leftovers, HeldItemId.ChoiceBand, HeldItemId.LifeOrb]),
     getLegalAbilities: (id) => abilitiesByPokemon[id] ?? [],
     getLegalMoves: (id) => learnsetByPokemon[id] ?? new Set(),
-    getSpeciesRoot: (id) => speciesRoot[id] ?? id,
+    getDexNumber: (id) => dexNumber[id] ?? null,
     getGenderConstraint: (id) => genderConstraint[id] ?? GenderConstraint.Any,
     ...overrides,
   };
@@ -121,28 +124,38 @@ describe("EmptyTeam / TooManyMons", () => {
   });
 });
 
-describe("DuplicatePokemon — species root", () => {
-  it("blocks raichu + pikachu (same species root)", () => {
-    const result = validateTeamSet(
-      buildTeam([
-        buildSlot({
-          pokemonId: "raichu",
-          ability: "static",
-          moveIds: ["thunderbolt"],
-          statSpread: {},
-        }),
-        buildSlot({
-          pokemonId: "pikachu",
-          ability: "static",
-          moveIds: ["thunderbolt"],
-          statSpread: {},
-        }),
-      ]),
+describe("DuplicatePokemon — Pokédex number", () => {
+  const errorKinds = (...pokemonIds: string[]) =>
+    validateTeamSet(
+      buildTeam(
+        pokemonIds.map((pokemonId) =>
+          buildSlot({
+            pokemonId,
+            ability: "static",
+            moveIds: ["thunderbolt"],
+            statSpread: {},
+          }),
+        ),
+      ),
       { registry: buildRegistry() },
-    );
-    expect(result.errors.some((e) => e.kind === TeamSetValidationErrorKind.DuplicatePokemon)).toBe(
-      true,
-    );
+    ).errors.map((error) => error.kind);
+
+  it("allows two stages of the same evolution family", () => {
+    expect(errorKinds("pikachu", "raichu")).toEqual([]);
+  });
+
+  it.each([
+    ["raichu", "raichu"],
+    ["raichu", "raichu-alola"],
+  ])("blocks %s + %s (same number)", (first, second) => {
+    expect(errorKinds(first, second)).toEqual([TeamSetValidationErrorKind.DuplicatePokemon]);
+  });
+
+  it("does not take two unknown Pokémon for duplicates", () => {
+    expect(errorKinds("missingno", "glitch")).toEqual([
+      TeamSetValidationErrorKind.UnknownPokemon,
+      TeamSetValidationErrorKind.UnknownPokemon,
+    ]);
   });
 });
 

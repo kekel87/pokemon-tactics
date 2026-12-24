@@ -202,8 +202,8 @@ Règles à respecter :
 - `id` et `createdAt` d'une équipe tirée (non déterministes) restent **hors** du `BattleState` :
   `generateRandomTeamSlots` ne rend que les six emplacements, jamais l'enveloppe `TeamSet`, sinon la
   somme de contrôle diverge à la première vérification.
-- Le pool du tirage : Pokemon au dernier stade qui ont un build, une espèce par famille, objets
-  uniques (decision-1136).
+- Le pool du tirage : Pokemon au dernier stade qui ont un build, un numéro de Pokédex une seule fois
+  (decision-1325), objets uniques (decision-1136).
 
 **Le niveau appartient au Pokemon** (`BattleSetupConfig.levelOverrides`, par emplacement) et c'est le
 **format de partie** qui le normalise : `BattleFormatRules.adjustLevel`, posé à 50 par le mode Combat
