@@ -310,6 +310,8 @@ export const JOHTO_STORY = {
       needs: { badge: "fog-badge" },
       reason: "johto.lock.bellTower",
     },
+    // Les sauvages et le dresseur des Ruines ont le niveau de Rosalia, pas celui de la Route 32.
+    { between: ["route-32-2", "ruins-of-alph"], ...NEEDS_SURF },
     { between: ["route-40-1", "route-40-2"], ...NEEDS_SURF },
     { between: ["route-41-3", "cianwood-city"], ...NEEDS_SURF },
     {

@@ -1816,6 +1816,15 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1872,
   },
   {
+    id: "johto-psychic-m-nathan",
+    kind: "route",
+    classId: "psychic",
+    name: "Psy Nathan",
+    nodeId: "ruins-of-alph",
+    team: [{ species: "girafarig", level: 26 }],
+    reward: 832,
+  },
+  {
     id: "johto-fisherman-andre",
     kind: "route",
     classId: "fisherman",
