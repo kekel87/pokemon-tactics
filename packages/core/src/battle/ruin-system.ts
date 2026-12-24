@@ -4,6 +4,7 @@ import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import { effectiveAbilityId } from "./effective-ability";
+import { hitsDefense } from "./hits-defense";
 
 const RUIN_MULTIPLIER = 0.75;
 const RUIN_RADIUS = 2;
@@ -49,7 +50,7 @@ export function ruinMultiplier(
   if (ruinCovers(state, attacker, physical ? "tablets-of-ruin" : "vessel-of-ruin")) {
     multiplier *= RUIN_MULTIPLIER;
   }
-  if (ruinCovers(state, defender, physical ? "sword-of-ruin" : "beads-of-ruin")) {
+  if (ruinCovers(state, defender, hitsDefense(move) ? "sword-of-ruin" : "beads-of-ruin")) {
     multiplier /= RUIN_MULTIPLIER;
   }
   return multiplier;

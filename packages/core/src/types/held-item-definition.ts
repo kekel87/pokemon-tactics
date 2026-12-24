@@ -117,6 +117,8 @@ export interface HeldItemHandler {
    */
   onAfterMoveDamageDealt?: (context: AfterMoveDamageDealtContext) => BattleEvent[];
   onAfterDamageReceived?: (context: AfterItemDamageContext) => ItemReactionResult;
+  /** `onAfterDamageReceived` waits for the end of the hit: Sans Limite can silence it. */
+  isSilencedBySheerForce?: boolean;
   /** `onAfterDamageReceived` also fires on the hit that knocks the holder out (Casque Brut, Baies Jaboca et Pommo). */
   retaliatesWhenKnockedOut?: boolean;
   onEndTurn?: (context: ItemEndTurnContext) => BattleEvent[];

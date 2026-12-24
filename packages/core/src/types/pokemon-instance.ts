@@ -124,6 +124,8 @@ export interface PokemonInstance {
   awaitsSnow?: boolean;
   /** Supermutation (zero-to-hero): ended one of its turns away from the starting tiles of its team. */
   hasLeftHome?: boolean;
+  /** Paléosynthèse, Charge Quantique: the stat picked as the talent woke up. */
+  paradoxStat?: Exclude<StatName, "hp" | "accuracy" | "evasion">;
   lockedMoveId?: string;
   /**
    * Lock-in multi-turn family (plan 149: Mania / Danse Fleurs / Colère / Grand Courroux / Brouhaha).
