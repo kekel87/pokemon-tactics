@@ -153,6 +153,16 @@ export function receivePokemon(save: AdventureSave, pokemon: OwnedPokemon): bool
   return toBox;
 }
 
+/** Avance un Pokémon d'une place dans l'équipe : les premiers debout vont au combat. */
+export function raiseInTeam(save: AdventureSave, index: number): void {
+  const above = save.team[index - 1];
+  const raised = save.team[index];
+  if (above !== undefined && raised !== undefined) {
+    save.team[index - 1] = raised;
+    save.team[index] = above;
+  }
+}
+
 /** Un Pokémon neuf à `level`, PV pleins, ses 4 dernières capacités apprises ; consomme un `uid`. */
 export function createOwnedPokemon(
   save: Pick<AdventureSave, "nextUid">,
