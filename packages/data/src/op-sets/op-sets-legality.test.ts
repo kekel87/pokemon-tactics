@@ -31,6 +31,23 @@ describe("builds of playable species", () => {
     expect(illegalOpSetIds).toEqual([]);
   });
 
+  it("belong to a playable species, so that none escapes the check above", () => {
+    const playableIds = new Set(playablePokemon.map((entry) => entry.id));
+
+    expect(getAllOpSets().filter((opSet) => !playableIds.has(opSet.pokemonId))).toEqual([]);
+  });
+
+  it("use each move once, whole stat points, and cite where they were read", () => {
+    const malformed = getAllOpSets().filter(
+      (opSet) =>
+        new Set(opSet.moveIds).size !== opSet.moveIds.length ||
+        Object.values(opSet.statSpread).some((points) => !Number.isInteger(points)) ||
+        (opSet.source === "smogon") !== (opSet.sourceUrl !== undefined),
+    );
+
+    expect(malformed.map((opSet) => opSet.id)).toEqual([]);
+  });
+
   it("no longer use a move their species never learnt", () => {
     const misused = getAllOpSets().filter((opSet) =>
       opSet.moveIds.some((moveId) => ONCE_OFFERED_MOVES[opSet.pokemonId]?.includes(moveId)),
