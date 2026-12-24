@@ -14,7 +14,7 @@ Champs :
 - `id` (kebab-case, unique, convention `{pokemonId}-{role}`)
 - `pokemonId` (kebab-case, doit exister dans roster)
 - `name` (libellé humain)
-- `role?` (physical-sweeper / special-sweeper / wallbreaker / tank / support / pivot / stallbreaker / lead)
+- `role?` (une valeur de `OpSetRole`, `src/op-sets/load-op-sets.ts`)
 - `ability` (Showdown kebab-case)
 - `heldItemId?` (Showdown kebab-case, `null` = pas d'item)
 - `nature` (Showdown lowercase, ex: `timid`, `adamant`)
