@@ -12,6 +12,7 @@ import {
   legendFlag,
   loadData,
   type StorySite,
+  type StoryVisit,
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { playSceneMusic } from "../../audio/music-player";
@@ -28,7 +29,7 @@ import {
   healTeam,
   type WildFoe,
 } from "../campaign/adventure-combat";
-import { createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
+import { type AdventureSave, createOwnedPokemon, receivePokemon } from "../campaign/adventure-save";
 import {
   addItem,
   hasFlag,
@@ -39,37 +40,33 @@ import {
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
+import { regionOf } from "./regions";
+import { receiveGain } from "./story-gain";
 import {
-  blueLine,
-  ITEM_JINGLE,
   moveName,
   narrationLine,
-  oakLine,
   obtainedLine,
   pokemonName,
   portraitOf,
+  rivalLine,
+  spokenLine,
 } from "./story-lines";
 import { leaderLine, nameList, type StoryKey, story } from "./story-text";
 import {
-  Flag,
   giftFlag,
   giftsAt,
   gymLineup,
   gymLock,
-  hasKeyItem,
   hasWildPokemon,
-  KeyItem,
   legendAt,
   nextGymOpponents,
   nextSiteOpponents,
   pendingTrainers,
-  questAt,
   questGoalAt,
   rematchTrainers,
   rivalAt,
   rivalFacedFlag,
   rollWildFoes,
-  STARTERS,
   type StoryEvent,
   siteCleared,
   siteLock,
@@ -79,6 +76,9 @@ import {
   snorlaxAt,
   starterFlag,
   starterOf,
+  visitDone,
+  visitMeetsGoal,
+  visitsAt,
 } from "./storyline";
 import { battleNames, trainerGroups } from "./trainer-groups";
 import { wildSightingAt } from "./wild-sightings";
@@ -93,49 +93,19 @@ const HEAL_LINES = {
   mom: { hello: "mom.hello", heal: "mom.heal" },
 } as const satisfies Record<string, { hello: StoryKey; heal: StoryKey }>;
 
+const STARTER_LEVEL = 5;
+
+function introDone(save: AdventureSave): boolean {
+  return hasFlag(save, regionOf(save).story.intro.doneFlag);
+}
+
 /** Le Ronflex des routes 12 et 16, comme dans Rouge Feu. */
 const SNORLAX_LEVEL = 30;
 
-const SHOP_ITEMS: readonly AdventureItemId[] = [
-  "poke-ball",
-  "potion",
-  "antidote",
-  "paralyze-heal",
-  "burn-heal",
-  "ice-heal",
-  "awakening",
-  "super-potion",
-  "great-ball",
-];
-
-/** Les pierres et le Fil de Liaison, au Centre Commercial de Céladopole comme dans Rouge Feu. */
-const CELADON_ITEMS: readonly AdventureItemId[] = [
-  "fire-stone",
-  "thunder-stone",
-  "water-stone",
-  "leaf-stone",
-  "moon-stone",
-  "linking-cord",
-];
-
-/** Les villes où l'Hyper Ball, l'Hyper Potion et Total Soin se vendent (à partir de Céladopole). */
-const ULTRA_BALL_TOWNS: ReadonlySet<string> = new Set([
-  "celadon-city",
-  "fuchsia-city",
-  "saffron-city",
-  "cinnabar-island",
-  "indigo-plateau",
-]);
-
-function shopItemsAt(townId: string): readonly AdventureItemId[] {
-  const items: AdventureItemId[] = [...SHOP_ITEMS];
-  if (ULTRA_BALL_TOWNS.has(townId)) {
-    items.push("ultra-ball", "hyper-potion", "full-heal");
-  }
-  if (townId === "celadon-city") {
-    items.push(...CELADON_ITEMS);
-  }
-  return items;
+/** Le stock de la Boutique de cette ville. */
+function shopItemsAt(save: AdventureSave, townId: string): readonly AdventureItemId[] {
+  const { everywhere, inTown } = regionOf(save).story.shops;
+  return [...everywhere, ...(inTown[townId] ?? [])];
 }
 
 /** Ce que le directeur demande à la boîte de dialogue. */
@@ -197,7 +167,7 @@ export function trainersActionLabel(
 }
 
 /**
- * Le metteur en scène de l'Aventure (plan 255) : intro du Prof. Chen, choix du starter, colis, rivaux,
+ * Le metteur en scène de l'Aventure (plan 255) : intro du professeur, choix du starter, visites, rivaux,
  * Arènes, évolutions au retour d'un combat. Il parle par la boîte de dialogue et écrit la sauvegarde ;
  * la carte l'appelle à l'arrivée de Red et à la sortie d'un combat, raconté par `AfterBattle`.
  */
@@ -228,7 +198,7 @@ export class AdventureDirector {
   /** À l'ouverture de la carte : l'intro si elle n'est pas finie, puis les capacités sans réponse. */
   start(): void {
     const save = requireAdventure();
-    if (!hasFlag(save, Flag.IntroDone)) {
+    if (!introDone(save)) {
       void this.scene(() => this.intro());
     } else if (save.pendingMoves.length > 0) {
       void this.scene(() => askPendingMoves(this.host.dialogue));
@@ -238,39 +208,36 @@ export class AdventureDirector {
   private async intro(): Promise<void> {
     const dialogue = this.host.dialogue;
     let save = requireAdventure();
+    const { intro, starters, home } = regionOf(save).story;
     if (starterOf(save) === null) {
-      await dialogue.sayAll([oakLine("oak.hello"), oakLine("oak.me"), oakLine("oak.world")]);
-      const name = await dialogue.ask(oakLine("oak.askName"), save.playerName);
+      await dialogue.sayAll(intro.hello.map((line) => spokenLine(line)));
+      const name = await dialogue.ask(spokenLine(intro.askName), save.playerName);
       save = updateAdventure((draft) => {
         draft.playerName = name;
       });
-      await dialogue.sayAll([oakLine("oak.rival", { name }), blueLine("blue.hey")]);
+      await dialogue.sayAll(intro.beforeChoice.map((line) => spokenLine(line, { name })));
       const index = await dialogue.chooseCard(
-        oakLine("oak.choose", { name }),
-        STARTERS.map((starter) => starterCard(starter)),
+        spokenLine(intro.choose, { name }),
+        starters.map(starterCard),
       );
-      const starter = STARTERS[index] ?? STARTERS[0];
+      const starter = starters[index] ?? starters[0] ?? "";
       save = updateAdventure((draft) => {
-        draft.team.push(createOwnedPokemon(draft, starter, 5));
+        draft.team.push(createOwnedPokemon(draft, starter, STARTER_LEVEL));
         setFlag(draft, starterFlag(starter));
       });
-      await dialogue.say(oakLine("oak.confirm", { pokemon: pokemonName(starter) }));
-      const rival = rivalAt(save, "pallet-town");
-      const rivalPokemon = rival?.team[0]?.species;
-      if (rivalPokemon !== undefined) {
-        await dialogue.say(blueLine("blue.pick", { pokemon: pokemonName(rivalPokemon) }));
+      await dialogue.say(spokenLine(intro.confirm, { pokemon: pokemonName(starter) }));
+      const rivalPokemon = rivalAt(save, home)?.team[0]?.species;
+      if (intro.rivalPick !== undefined && rivalPokemon !== undefined) {
+        await dialogue.say(spokenLine(intro.rivalPick, { pokemon: pokemonName(rivalPokemon) }));
       }
     }
-    const rival = rivalAt(save, "pallet-town");
-    await dialogue.sayAll([
-      blueLine("blue.challenge", { name: save.playerName }),
-      oakLine("oak.trainer"),
-    ]);
+    await dialogue.sayAll(intro.end.map((line) => spokenLine(line, { name: save.playerName })));
+    const rival = intro.battle === undefined ? null : rivalAt(save, home);
     if (rival === null) {
-      updateAdventure((draft) => setFlag(draft, Flag.IntroDone));
+      updateAdventure((draft) => setFlag(draft, intro.doneFlag));
       return;
     }
-    this.host.fight({ kind: "trainer", nodeId: "pallet-town", trainerIds: [rival.id] });
+    this.host.fight({ kind: "trainer", nodeId: home, trainerIds: [rival.id] });
   }
 
   /**
@@ -281,7 +248,7 @@ export class AdventureDirector {
   resumeAfterLoadFailure(text: string, leave: () => void): void {
     let resume = true;
     void this.scene(async () => {
-      if (hasFlag(requireAdventure(), Flag.IntroDone)) {
+      if (introDone(requireAdventure())) {
         await this.host.dialogue.say({ text });
         return;
       }
@@ -392,32 +359,12 @@ export class AdventureDirector {
             onceFlag: event.flag,
           });
           return;
-        case "parcel":
-          await dialogue.sayAll([
-            { portrait: "clerk", name: story("menu.shop"), text: story("clerk.parcel") },
-            obtainedLine("parcel.got"),
-          ]);
-          updateAdventure((draft) => {
-            draft.keyItems.push("parcel");
-            setFlag(draft, Flag.ParcelReceived);
-          });
-          return;
-        case "deliver":
-          await dialogue.say(oakLine("oak.parcel", { name: save.playerName }));
-          updateAdventure((draft) => {
-            draft.keyItems = draft.keyItems.filter((item) => item !== "parcel");
-            draft.keyItems.push(KeyItem.Pokedex);
-            addItem(draft, "poke-ball", 5);
-            setFlag(draft, Flag.ParcelDelivered);
-          });
-          await dialogue.sayAll([obtainedLine("parcel.reward"), oakLine("oak.go")]);
-          return;
         case "rival":
           updateAdventure((draft) => {
             draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
           });
           await this.host.alert();
-          await dialogue.say(blueLine(event.text, { name: save.playerName }));
+          await dialogue.say(rivalLine(save, event.text, { name: save.playerName }));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [event.trainer.id] });
           return;
         case "trainers":
@@ -496,27 +443,12 @@ export class AdventureDirector {
     const items: WorldMapActionItem[] = [];
     const goal = questGoalAt(save, node.id);
     if (node.kind === WorldMapNodeKind.Town) {
-      const quest = questAt(save, node.id);
-      if (node.id === "pallet-town") {
+      if (node.id === regionOf(save).story.home) {
         items.push({ label: story("menu.home"), run: () => this.heal("mom", node.id) });
-        if (quest === "deliver") {
-          items.push({
-            label: story("menu.lab"),
-            quest: true,
-            run: () => this.play({ kind: "deliver" }, node.id),
-          });
-        }
       } else {
         items.push(
           { label: story("menu.center"), run: () => this.heal("nurse", node.id) },
-          {
-            label: story("menu.shop"),
-            quest: quest === "parcel",
-            run:
-              quest === "parcel"
-                ? () => this.play({ kind: "parcel" }, node.id)
-                : () => openShop(shopItemsAt(node.id)),
-          },
+          { label: story("menu.shop"), run: () => openShop(shopItemsAt(save, node.id)) },
         );
       }
       const opponents = nextGymOpponents(save, node.id);
@@ -537,19 +469,14 @@ export class AdventureDirector {
         });
       }
     }
-    if (node.id === "route-25-2") {
-      items.push({
-        label: story("bill.place"),
-        quest: goal?.kind === "key" && goal.item === KeyItem.SsTicket,
-        run: () => this.bill(),
-      });
-    }
-    if (node.id === "safari-zone" && !hasFlag(save, Flag.SafariExplored)) {
-      items.push({
-        label: story("safari.place"),
-        quest: goal?.kind === "flag" && goal.flag === Flag.SafariExplored,
-        run: () => this.safari(),
-      });
+    for (const visit of visitsAt(save, node.id)) {
+      const action: WorldMapActionItem = {
+        label: story(visit.label),
+        quest: visitMeetsGoal(visit, goal),
+        run: () => this.visit(visit),
+      };
+      const replaced = items.findIndex((item) => item.label === action.label);
+      items.splice(replaced < 0 ? items.length : replaced, replaced < 0 ? 0 : 1, action);
     }
     for (const gift of giftsAt(save, node.id)) {
       items.push({ label: story(gift.label), run: () => this.gift(gift) });
@@ -671,55 +598,39 @@ export class AdventureDirector {
       return;
     }
     await this.host.alert();
-    const intro =
-      opponent.kind === "champion"
-        ? story("rival.champion", { name: save.playerName })
-        : opponent.kind === "rival"
-          ? story("rival.site", { name: save.playerName })
-          : (leaderLine(opponent.id, "intro") ??
-            story("trainer.challenge", { trainer: opponent.name }));
-    await this.host.dialogue.say({
-      portrait: portraitOf(opponent),
-      name: opponent.kind === "rival" || opponent.kind === "champion" ? "Blue" : opponent.name,
-      text: intro,
-    });
+    const { rival } = regionOf(save).story;
+    if (opponent.kind === "rival" || opponent.kind === "champion") {
+      const text = (opponent.kind === "champion" ? rival.champion?.intro : undefined) ?? rival.site;
+      await this.host.dialogue.say(rivalLine(save, text, { name: save.playerName }));
+    } else {
+      await this.host.dialogue.say({
+        portrait: portraitOf(opponent),
+        name: opponent.name,
+        text:
+          leaderLine(opponent.id, "intro") ??
+          story("trainer.challenge", { trainer: opponent.name }),
+      });
+    }
     await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
   }
 
-  private bill(): void {
+  /** Une visite de la trame : ce qu'on y dit, ce qu'elle donne, puis la suite. */
+  private visit(visit: StoryVisit<StoryKey>): void {
     void this.scene(async () => {
+      const { dialogue } = this.host;
       const save = requireAdventure();
-      if (pendingTrainers(save, "route-25-2").length > 0) {
-        await this.host.dialogue.say(narrationLine("bill.busy"));
+      const params = { name: save.playerName };
+      if (visit.busy !== undefined && pendingTrainers(save, visit.nodeId).length > 0) {
+        await dialogue.say(narrationLine(visit.busy));
         return;
       }
-      if (hasKeyItem(save, KeyItem.SsTicket)) {
-        await this.host.dialogue.say({ portrait: "bill", name: "Léo", text: story("bill.done") });
+      if (visit.again !== undefined && visitDone(save, visit)) {
+        await dialogue.say(spokenLine(visit.again, params));
         return;
       }
-      updateAdventure((draft) => {
-        draft.keyItems.push(KeyItem.SsTicket);
-      });
-      await this.host.dialogue.say({
-        portrait: "bill",
-        name: "Léo",
-        text: story("bill.thanks"),
-        jingle: ITEM_JINGLE,
-      });
-    });
-  }
-
-  private safari(): void {
-    void this.scene(async () => {
-      updateAdventure((draft) => {
-        for (const item of [KeyItem.Surf, KeyItem.Strength]) {
-          if (!draft.keyItems.includes(item)) {
-            draft.keyItems.push(item);
-          }
-        }
-        setFlag(draft, Flag.SafariExplored);
-      });
-      await this.host.dialogue.say(obtainedLine("safari.reward"));
+      await dialogue.sayAll((visit.before ?? []).map((line) => spokenLine(line, params)));
+      updateAdventure((draft) => receiveGain(draft, visit.gives));
+      await dialogue.sayAll((visit.after ?? []).map((line) => spokenLine(line, params)));
     });
   }
 

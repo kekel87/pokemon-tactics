@@ -66,6 +66,7 @@ export const TRAINER_CHARACTERS = {
   rocker: { id: "rocker", sprite: "gamin", portrait: "rocker" },
   gentleman: { id: "gentleman", sprite: "gamin", portrait: "gentleman" },
   // Johto (plan 322) : sprites et portraits empruntés à un personnage proche, en attendant les leurs.
+  silver: { id: "silver", sprite: "blue", portrait: "cooltrainer" },
   falkner: { id: "falkner", sprite: "gamin", portrait: "bird-keeper" },
   bugsy: { id: "bugsy", sprite: "scout", portrait: "bug-catcher" },
   whitney: { id: "whitney", sprite: "fillette", portrait: "lass" },

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { kantoPokedex, PokedexStatus } from "./pokedex";
+import { PokedexStatus, regionPokedex } from "./pokedex";
 import { buildTestSave } from "./test-saves";
 
-describe("kantoPokedex", () => {
+describe("regionPokedex", () => {
   it("lists the 151 Kanto species in number order", () => {
-    const entries = kantoPokedex(buildTestSave("apres-labo"));
+    const entries = regionPokedex(buildTestSave("apres-labo"));
 
     expect(entries.map((entry) => entry.dexNumber)).toEqual(
       Array.from({ length: 151 }, (_, index) => index + 1),
@@ -16,7 +16,7 @@ describe("kantoPokedex", () => {
     save.seen = ["pidgey"];
     save.caught = ["bulbasaur"];
 
-    const entries = kantoPokedex(save);
+    const entries = regionPokedex(save);
 
     expect([0, 15, 150].map((index) => entries[index])).toEqual([
       { dexNumber: 1, species: "bulbasaur", status: PokedexStatus.Caught },

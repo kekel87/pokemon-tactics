@@ -2,7 +2,6 @@ import {
   type AdventureTrainer,
   type EdgeLock,
   type Gift,
-  KANTO_REGION,
   KantoFlag,
   KantoKeyItem,
   type Legend,
@@ -11,6 +10,7 @@ import {
   type QuestStep,
   type StoryCondition,
   type StorySite,
+  type StoryVisit,
 } from "@pokemon-tactic/data";
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
@@ -24,9 +24,6 @@ import { trainerGroups } from "./trainer-groups";
  * Arènes, lieux à étapes et rencontres, lus dans les données de la région en cours (`RegionStory`).
  * Pur : lit la sauvegarde, ne l'écrit jamais.
  */
-
-export const STARTERS = KANTO_REGION.story.starters;
-export type Starter = (typeof STARTERS)[number];
 
 export const Flag = KantoFlag;
 export const KeyItem = KantoKeyItem;
@@ -286,19 +283,24 @@ export function lockBetween(save: AdventureSave, from: string, to: string): Stor
   return lock === undefined ? null : lockReason(save, lock);
 }
 
+/** Le joueur a-t-il déjà eu ce que donne cette visite ? */
+export function visitDone(save: AdventureSave, { gives }: StoryVisit<StoryKey>): boolean {
+  return gives.flag === undefined
+    ? (gives.keyItems ?? []).every((item) => hasKeyItem(save, item))
+    : hasFlag(save, gives.flag);
+}
+
 /**
- * L'étape de quête qui attend sur ce nœud (retour de recette du 2026-12-08) : le colis se reçoit en
- * ouvrant la Boutique de Jadielle, se remet au Labo du Prof. Chen ; jamais en arrivant.
+ * Les visites à faire sur ce nœud (retour de recette du 2026-12-08 : le colis se reçoit en ouvrant la
+ * Boutique, jamais en arrivant), et celles déjà faites qui ont encore une réplique.
  */
-export function questAt(save: AdventureSave, nodeId: string): "parcel" | "deliver" | null {
-  const { receive, deliver } = regionOf(save).story.errand;
-  if (nodeId === receive.nodeId && !hasFlag(save, receive.flag)) {
-    return "parcel";
-  }
-  if (nodeId === deliver.nodeId && hasFlag(save, receive.flag) && !hasFlag(save, deliver.flag)) {
-    return "deliver";
-  }
-  return null;
+export function visitsAt(save: AdventureSave, nodeId: string): StoryVisit<StoryKey>[] {
+  return regionOf(save).story.visits.filter(
+    (visit) =>
+      visit.nodeId === nodeId &&
+      meets(save, visit.needs) &&
+      (visit.again !== undefined || !visitDone(save, visit)),
+  );
 }
 
 function questDone(save: AdventureSave, goal: QuestGoal): boolean {
@@ -332,6 +334,13 @@ export function siteMeetsGoal(site: StorySite<StoryKey>, goal: QuestGoal | null)
   return (
     (goal?.kind === "key" && site.reward.keyItem === goal.item) ||
     (goal?.kind === "flag" && (site.reward.flag ?? site.id) === goal.flag)
+  );
+}
+
+export function visitMeetsGoal({ gives }: StoryVisit<StoryKey>, goal: QuestGoal | null): boolean {
+  return (
+    (goal?.kind === "key" && gives.keyItems?.includes(goal.item) === true) ||
+    (goal?.kind === "flag" && gives.flag === goal.flag)
   );
 }
 
@@ -396,8 +405,6 @@ export function departureEvent(save: AdventureSave, from: string, to: string): S
 export type StoryEvent =
   | { kind: "lock"; text: StoryKey }
   | { kind: "snorlax"; flag: string }
-  | { kind: "parcel" }
-  | { kind: "deliver" }
   | { kind: "rival"; trainer: AdventureTrainer; text: StoryKey }
   | { kind: "trainers"; trainers: readonly AdventureTrainer[] }
   /** Un sauvage visible, là où Red s'arrête. */

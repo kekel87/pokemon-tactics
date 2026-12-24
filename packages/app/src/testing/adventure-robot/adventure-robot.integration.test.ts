@@ -1,5 +1,5 @@
 import { BattleEngine, BattleEventType, createPrng } from "@pokemon-tactic/core";
-import { loadKantoWorldMap } from "@pokemon-tactic/data";
+import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, expect, it, vi } from "vitest";
 import { AdventureDirector } from "../../adventure/story/adventure-director";
 import { story } from "../../adventure/story/story-text";
@@ -18,6 +18,7 @@ async function play(options: Partial<RobotOptions> = {}, random = createPrng(1))
   vi.stubGlobal("fetch", fetchPublicFile);
   vi.spyOn(Math, "random").mockImplementation(random);
   const robot = new AdventureRobot(await loadKantoWorldMap(), {
+    region: AdventureRegionId.Kanto,
     starter: "squirtle",
     seed: 1,
     maxBattles: 1,

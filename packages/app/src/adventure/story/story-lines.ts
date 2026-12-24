@@ -2,10 +2,13 @@ import {
   type AdventureTrainer,
   getMoveName,
   getPokemonName,
+  type SpokenLine,
   trainerCharacterFor,
 } from "@pokemon-tactic/data";
 import { getLanguage } from "../../i18n";
+import type { AdventureSave } from "../campaign/adventure-save";
 import type { DialogueLine } from "../dialogue/dialogue-box";
+import { regionOf } from "./regions";
 import { type StoryKey, story } from "./story-text";
 
 /** Le jingle d'un objet obtenu (paquet de sons, `scripts/build-audio.ts`). */
@@ -13,17 +16,26 @@ export const ITEM_JINGLE = "jingle:item";
 
 type StoryLine = (key: StoryKey, params?: Record<string, string | number>) => DialogueLine;
 
-export const oakLine: StoryLine = (key, params = {}) => ({
-  portrait: "oak",
-  name: "Prof. Chen",
-  text: story(key, params),
-});
+/** Une réplique de la trame, dite par son personnage. */
+export function spokenLine(
+  line: SpokenLine<StoryKey>,
+  params: Record<string, string | number> = {},
+): DialogueLine {
+  return {
+    ...(line.by === undefined ? {} : { portrait: line.by.portrait, name: story(line.by.name) }),
+    text: story(line.text, params),
+    ...(line.obtained === true ? { jingle: ITEM_JINGLE } : {}),
+  };
+}
 
-export const blueLine: StoryLine = (key, params = {}) => ({
-  portrait: "blue",
-  name: "Blue",
-  text: story(key, params),
-});
+/** Une réplique du rival de la région. */
+export function rivalLine(
+  save: AdventureSave,
+  text: StoryKey,
+  params: Record<string, string | number> = {},
+): DialogueLine {
+  return spokenLine({ by: regionOf(save).story.rival, text }, params);
+}
 
 export const narrationLine: StoryLine = (key, params = {}) => ({ text: story(key, params) });
 

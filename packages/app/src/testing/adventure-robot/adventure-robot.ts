@@ -10,7 +10,12 @@ import {
   WorldMapNodeKind,
   type WorldMapStep,
 } from "@pokemon-tactic/core";
-import { adventureSpecies, getPokemonName, itemEvolutionOf } from "@pokemon-tactic/data";
+import {
+  type AdventureRegionId,
+  adventureSpecies,
+  getPokemonName,
+  itemEvolutionOf,
+} from "@pokemon-tactic/data";
 import {
   type AdventureBattleOutcome,
   type AdventureEncounter,
@@ -38,12 +43,11 @@ import {
 } from "../../adventure/story/adventure-director";
 import { AfterBattle } from "../../adventure/story/after-battle";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../adventure/story/journey";
-import { regionOf } from "../../adventure/story/regions";
+import { REGIONS, regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
 import {
   departureEvent,
-  Flag,
   giftsAt,
   hasWildPokemon,
   legendAt,
@@ -51,10 +55,9 @@ import {
   lockedNodes,
   nextQuestNode,
   pendingTrainers,
-  questAt,
   questGoalAt,
-  type Starter,
   snorlaxAt,
+  visitsAt,
 } from "../../adventure/story/storyline";
 import { battleNames, trainerGroups } from "../../adventure/story/trainer-groups";
 import type { WorldMapActionItem } from "../../adventure/world-map/world-map-action-menu";
@@ -73,7 +76,10 @@ import {
 import { goalLabel, neverGiven, newStage, type RunReport, type StageRecord } from "./robot-report";
 
 export interface RobotOptions {
-  readonly starter: Starter;
+  readonly region: AdventureRegionId;
+  readonly starter: string;
+  /** Badge ou drapeau où la partie s'arrête ; sans lui, elle va au bout de la trame et ramasse le reste. */
+  readonly until?: string;
   readonly seed: number;
   /** Au-delà, la partie s'arrête et le rapport le dit. */
   readonly maxBattles: number;
@@ -139,6 +145,8 @@ export class AdventureRobot {
     this.graph = new WorldMapGraph(map);
     this.random = createPrng(options.seed * 7919 + 1);
     this.report = {
+      region: REGIONS[options.region],
+      ...(options.until === undefined ? {} : { until: options.until }),
       starter: options.starter,
       seed: options.seed,
       stages: [newStage("Labo")],
@@ -159,21 +167,23 @@ export class AdventureRobot {
     });
   }
 
-  /** Joue la partie du début à Mewtwo, puis ramasse ce qui reste sur la carte. */
+  /** Joue la partie du début à la fin de la trame, puis ramasse ce qui reste sur la carte. */
   async play(): Promise<RunReport> {
     try {
-      const save = newAdventureSave("Red");
+      const save = newAdventureSave("Red", this.options.region);
       // La date de création sert de graine aux sauvages visibles.
       save.createdAt = new Date(this.options.seed * 1000).toISOString();
       startAdventure(save);
       this.director.start();
       await this.settle();
-      if (!hasFlag(requireAdventure(), Flag.IntroDone)) {
+      if (!hasFlag(requireAdventure(), REGIONS[this.options.region].story.intro.doneFlag)) {
         throw new RobotStop("l'introduction ne se termine pas");
       }
       await this.repeat(() => this.step());
       this.report.finished = true;
-      await this.sweep();
+      if (this.options.until === undefined) {
+        await this.sweep();
+      }
     } catch (error) {
       this.report.stop =
         error instanceof RobotStop
@@ -209,7 +219,7 @@ export class AdventureRobot {
     this.report.team = save.team
       .map((pokemon) => `${getPokemonName(pokemon.species, "fr")} ${pokemon.level}`)
       .join(", ");
-    if (this.report.finished) {
+    if (this.report.finished && this.options.until === undefined) {
       this.report.missing = neverGiven(save, this.offered);
       const locked = lockedNodes(save, this.map.edges);
       if (locked.size > 0) {
@@ -239,7 +249,9 @@ export class AdventureRobot {
   private async step(): Promise<boolean> {
     const save = requireAdventure();
     const target = nextQuestNode(save);
-    if (target === null) {
+    const { until } = this.options;
+    const reached = until !== undefined && (save.badges.includes(until) || hasFlag(save, until));
+    if (target === null || reached) {
       return false;
     }
     this.followStage(save, target);
@@ -270,7 +282,7 @@ export class AdventureRobot {
       this.options.log(`  ${this.stage.label} : fait, ${this.report.battles} combats`);
     }
     this.closeStage(save);
-    this.report.stages.push(newStage(goalLabel(goal)));
+    this.report.stages.push(newStage(goalLabel(this.report.region, goal)));
     this.stageKey = key;
     this.recruitSearches = 0;
   }
@@ -576,7 +588,7 @@ export class AdventureRobot {
       if (requireAdventure().team.some((pokemon) => pokemon.currentHp < maxHpOf(pokemon))) {
         await this.heal();
       }
-      if (questAt(requireAdventure(), node.id) !== "parcel") {
+      if (!visitsAt(requireAdventure(), node.id).some(({ label }) => label === "menu.shop")) {
         await this.shop();
       }
     }
@@ -675,7 +687,7 @@ export class AdventureRobot {
     return this.act("menu.search");
   }
 
-  // --- Après Mewtwo ---
+  // --- Après la trame ---
 
   /** Passe partout où il reste un dresseur, un don ou un légendaire. */
   private async sweep(): Promise<void> {

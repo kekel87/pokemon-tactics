@@ -9,8 +9,9 @@ import {
   Nature,
   trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
-import { type AdventureRegionId, adventureSpecies, loadData } from "@pokemon-tactic/data";
+import { AdventureRegionId, adventureSpecies, loadData } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
+import { REGIONS } from "../story/regions";
 
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
 export interface OwnedPokemon {
@@ -35,8 +36,8 @@ export interface PendingMove {
 export interface AdventureSave {
   version: number;
   playerName: string;
-  /** Région en cours (plan 322) ; absente d'une partie d'avant les régions, qui est à Kanto. */
-  region?: AdventureRegionId;
+  /** Région en cours (plan 322) ; une partie écrite avant les régions s'ouvre à Kanto. */
+  region: AdventureRegionId;
   team: OwnedPokemon[];
   box: OwnedPokemon[];
   bag: Partial<Record<AdventureItemId, number>>;
@@ -70,9 +71,6 @@ export interface AdventureSave {
     crossings?: number;
   };
 }
-
-/** Le Pokédex de Kanto compte les 151 premières espèces. */
-export const KANTO_POKEDEX_SIZE = 151;
 
 function addSpecies(list: string[], species: string): void {
   if (!list.includes(species)) {
@@ -237,10 +235,15 @@ export function createOwnedPokemon(
   return owned;
 }
 
-export function newAdventureSave(playerName: string): AdventureSave {
+export function newAdventureSave(
+  playerName: string,
+  region: AdventureRegionId = AdventureRegionId.Kanto,
+): AdventureSave {
+  const { home } = REGIONS[region].story;
   return {
     version: ADVENTURE_SAVE_VERSION,
     playerName,
+    region,
     team: [],
     box: [],
     // Deux Potions pour les premiers combats (décision du 2026-12-08).
@@ -248,8 +251,8 @@ export function newAdventureSave(playerName: string): AdventureSave {
     keyItems: [],
     badges: [],
     money: 3000,
-    position: "pallet-town",
-    lastCenter: "pallet-town",
+    position: home,
+    lastCenter: home,
     flags: [],
     defeatedTrainers: [],
     createdAt: new Date().toISOString(),
@@ -312,6 +315,9 @@ function assertSaveShape(save: AdventureSave): void {
   ];
   if (!lists.every(Array.isArray)) {
     throw new Error("save lists are malformed");
+  }
+  if (!Object.hasOwn(REGIONS, save.region)) {
+    throw new Error(`unknown region ${save.region}`);
   }
   if (typeof save.position !== "string" || typeof save.lastCenter !== "string") {
     throw new Error("save position is malformed");

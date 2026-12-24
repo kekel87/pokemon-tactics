@@ -2407,7 +2407,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-cherrygrove-vs-totodile",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "cherrygrove-city",
     team: [{ species: "chikorita", level: 5 }],
@@ -2416,7 +2416,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-cherrygrove-vs-chikorita",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "cherrygrove-city",
     team: [{ species: "cyndaquil", level: 5 }],
@@ -2425,7 +2425,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-cherrygrove-vs-cyndaquil",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "cherrygrove-city",
     team: [{ species: "totodile", level: 5 }],
@@ -2486,7 +2486,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-azalea-vs-totodile",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "azalea-town",
     team: [
@@ -2499,7 +2499,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-azalea-vs-chikorita",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "azalea-town",
     team: [
@@ -2512,7 +2512,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-azalea-vs-cyndaquil",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "azalea-town",
     team: [
@@ -2537,7 +2537,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-burned-tower-vs-totodile",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "burned-tower",
     site: "burned-tower",
@@ -2552,7 +2552,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-burned-tower-vs-chikorita",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "burned-tower",
     site: "burned-tower",
@@ -2567,7 +2567,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-burned-tower-vs-cyndaquil",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "burned-tower",
     site: "burned-tower",
@@ -2755,7 +2755,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-goldenrod-vs-cyndaquil",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "goldenrod-city",
     site: "goldenrod-warehouse",
@@ -2771,7 +2771,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-goldenrod-vs-totodile",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "goldenrod-city",
     site: "goldenrod-warehouse",
@@ -2787,7 +2787,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-goldenrod-vs-chikorita",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "goldenrod-city",
     site: "goldenrod-warehouse",
@@ -2896,7 +2896,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-victory-road-vs-totodile",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "victory-road-2",
     team: [
@@ -2912,7 +2912,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-victory-road-vs-chikorita",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "victory-road-2",
     team: [
@@ -2928,7 +2928,7 @@ export const JOHTO_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "johto-rival-victory-road-vs-cyndaquil",
     kind: "rival",
-    classId: "rival",
+    classId: "silver",
     name: "Silver",
     nodeId: "victory-road-2",
     team: [

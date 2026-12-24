@@ -1,16 +1,13 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
-import { adventureSpecies, LEVEL_EVOLUTIONS, loadData } from "@pokemon-tactic/data";
-import { badgeOfLeader, regionOf } from "../story/regions";
 import {
-  Flag,
-  gymLineup,
-  KeyItem,
-  rivalAt,
-  type Starter,
-  siteById,
-  siteLineup,
-  starterFlag,
-} from "../story/storyline";
+  AdventureRegionId,
+  adventureSpecies,
+  LEVEL_EVOLUTIONS,
+  loadData,
+} from "@pokemon-tactic/data";
+import { badgeOfLeader, REGIONS } from "../story/regions";
+import { receiveGain } from "../story/story-gain";
+import { Flag, gymLineup, rivalAt, siteById, siteLineup, starterFlag } from "../story/storyline";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -38,6 +35,8 @@ export const TEST_SAVE_NAMES = [
   "ligue",
   "champion",
   "apres-ligue",
+  "johto-depart",
+  "johto-albert",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -46,6 +45,8 @@ export function isTestSaveName(name: string): name is TestSaveName {
 }
 
 interface Checkpoint {
+  /** Sans elle, Kanto. */
+  region?: AdventureRegionId;
   position: string;
   lastCenter: string;
   /** Niveaux de l'équipe, le starter en tête. */
@@ -56,7 +57,8 @@ interface Checkpoint {
   gyms: readonly string[];
   /** Nœuds où le rival est battu. */
   rivals: readonly string[];
-  parcelDelivered: boolean;
+  /** Visites de la trame faites, et ce qu'elles donnent. */
+  visits: readonly string[];
   money: number;
   potions: number;
   /** Objets en plus des Potions et des Poké Balls. */
@@ -65,10 +67,14 @@ interface Checkpoint {
   sites?: readonly string[];
   /** Lieu à étapes fait jusqu'à son dernier dresseur, qui attend encore (retour de recette du 2026-12-11). */
   siteBeforeLast?: string;
+  /** Arène dont il ne reste que le champion. */
+  gymBeforeLeader?: string;
   /** Drapeaux et objets clés en plus de ceux des lieux faits. */
   flags?: readonly string[];
   keyItems?: readonly string[];
 }
+
+const PARCEL_VISITS = ["parcel", "parcel-delivery"];
 
 const UNTIL_CERULEAN = [
   "route-22-",
@@ -115,7 +121,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: [],
     gyms: [],
     rivals: ["pallet-town"],
-    parcelDelivered: false,
+    visits: [],
     money: 3175,
     potions: 2,
   },
@@ -129,7 +135,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: [],
     gyms: [],
     rivals: ["pallet-town"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 3175,
     potions: 3,
     // De quoi comparer les balls au scénario de capture, avant que les boutiques vendent la Super Ball.
@@ -146,7 +152,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: ["route-22-", "route-2-", "viridian-forest-"],
     gyms: [],
     rivals: ["pallet-town", "route-22-1"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 4200,
     potions: 4,
   },
@@ -169,7 +175,7 @@ const STORY_CHECKPOINTS = {
     ],
     gyms: ["pewter-city"],
     rivals: ["pallet-town", "route-22-1"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 6500,
     potions: 5,
     // De quoi voir une évolution par pierre sur le Pikachu (plan 259).
@@ -187,7 +193,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: UNTIL_VERMILION,
     gyms: ["pewter-city", "cerulean-city"],
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 8000,
     potions: 6,
     keyItems: ["ss-ticket"],
@@ -205,7 +211,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: UNTIL_CELADON,
     gyms: ["pewter-city", "cerulean-city", "vermilion-city"],
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 15000,
     potions: 8,
     keyItems: ["ss-ticket"],
@@ -225,7 +231,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: UNTIL_CELADON,
     gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 20000,
     potions: 8,
     keyItems: ["ss-ticket"],
@@ -245,7 +251,7 @@ const STORY_CHECKPOINTS = {
     clearedPrefixes: UNTIL_FUCHSIA,
     gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 25000,
     potions: 10,
     keyItems: ["ss-ticket"],
@@ -273,7 +279,7 @@ const STORY_CHECKPOINTS = {
       "saffron-city",
     ],
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 40000,
     potions: 12,
     keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
@@ -303,7 +309,7 @@ const STORY_CHECKPOINTS = {
       "viridian-city",
     ],
     rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 60000,
     potions: 20,
     keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
@@ -333,7 +339,7 @@ const STORY_CHECKPOINTS = {
       "viridian-city",
     ],
     rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
-    parcelDelivered: true,
+    visits: PARCEL_VISITS,
     money: 80000,
     potions: 20,
     keyItems: ["ss-ticket", "hm-surf", "hm-strength"],
@@ -347,6 +353,38 @@ const STORY_CHECKPOINTS = {
     ],
     flags: [Flag.SnorlaxRoute12, Flag.SnorlaxRoute16, Flag.SafariExplored],
     items: { [AdventureItemId.GreatBall]: 20 },
+  },
+  // Le starter en main, avant la Route 29.
+  "johto-depart": {
+    region: AdventureRegionId.Johto,
+    position: "new-bark-town",
+    lastCenter: "new-bark-town",
+    team: [{ species: "starter", level: 5 }],
+    clearedPrefixes: [],
+    gyms: [],
+    rivals: [],
+    visits: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Devant Albert : la Tour Chétiflor et les deux Oiseleurs de l'Arène sont faits.
+  "johto-albert": {
+    region: AdventureRegionId.Johto,
+    position: "violet-city",
+    lastCenter: "violet-city",
+    team: [
+      { species: "starter", level: 13 },
+      { species: "hoothoot", level: 11 },
+      { species: "geodude", level: 10 },
+    ],
+    clearedPrefixes: ["route-30-", "route-31-"],
+    gyms: [],
+    rivals: ["cherrygrove-city"],
+    visits: ["mystery-egg", "mystery-egg-delivery"],
+    money: 4200,
+    potions: 4,
+    sites: ["sprout-tower"],
+    gymBeforeLeader: "violet-city",
   },
 } satisfies Record<string, Checkpoint>;
 
@@ -428,12 +466,17 @@ function strongestMoves(species: string): string[] {
   return candidates.sort((a, b) => score(b) - score(a)).slice(0, 4);
 }
 
-/** Une partie au point d'étape `name`, PV pleins, natures fixes (même graine à chaque appel). */
-export function buildTestSave(name: TestSaveName, starter: Starter = "charmander"): AdventureSave {
-  const checkpoint = CHECKPOINTS[name];
-  const save = newAdventureSave("Red");
+/**
+ * Une partie au point d'étape `name`, PV pleins, natures fixes (même graine à chaque appel). Un starter
+ * absent ou d'une autre région laisse la place à celui de type Feu.
+ */
+export function buildTestSave(name: TestSaveName, requested: string | null = null): AdventureSave {
+  const checkpoint: Checkpoint = CHECKPOINTS[name];
+  const { id: region, story, trainers } = REGIONS[checkpoint.region ?? AdventureRegionId.Kanto];
+  const starter = story.starters.find((entry) => entry === requested) ?? story.starters[1] ?? "";
+  const save = newAdventureSave("Red", region);
   save.createdAt = "2026-12-08T00:00:00.000Z";
-  save.flags.push(Flag.IntroDone, starterFlag(starter));
+  save.flags.push(story.intro.doneFlag, starterFlag(starter));
   const fixedNature = (): number => 0.5;
   for (const member of checkpoint.team) {
     const species = member.species === "starter" ? starter : member.species;
@@ -445,14 +488,12 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
     }
     save.team.push(owned);
   }
-  if (checkpoint.parcelDelivered) {
-    save.flags.push(Flag.ParcelReceived, Flag.ParcelDelivered);
-    save.keyItems.push(KeyItem.Pokedex);
-    save.bag[AdventureItemId.PokeBall] = 5;
+  for (const visit of story.visits.filter(({ id }) => checkpoint.visits.includes(id))) {
+    receiveGain(save, visit.gives);
   }
   save.bag[AdventureItemId.Potion] = checkpoint.potions;
   Object.assign(save.bag, checkpoint.items);
-  for (const trainer of regionOf(save).trainers) {
+  for (const trainer of trainers) {
     const cleared =
       (trainer.kind === "route" || trainer.kind === "rocket") &&
       trainer.site === undefined &&
@@ -492,6 +533,10 @@ export function buildTestSave(name: TestSaveName, starter: Starter = "charmander
   if (checkpoint.siteBeforeLast !== undefined) {
     const lineup = siteLineup(save, checkpoint.siteBeforeLast);
     save.defeatedTrainers.push(...lineup.slice(0, -1).map((trainer) => trainer.id));
+  }
+  if (checkpoint.gymBeforeLeader !== undefined) {
+    const students = gymLineup(checkpoint.gymBeforeLeader).slice(0, -1);
+    save.defeatedTrainers.push(...students.map((trainer) => trainer.id));
   }
   save.position = checkpoint.position;
   save.lastCenter = checkpoint.lastCenter;

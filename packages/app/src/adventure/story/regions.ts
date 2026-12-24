@@ -2,6 +2,7 @@ import {
   type AdventureRegion,
   AdventureRegionId,
   type AdventureTrainer,
+  JOHTO_REGION,
   KANTO_REGION,
 } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
@@ -10,13 +11,14 @@ import type { StoryKey } from "./story-text";
 /** Les régions jouables (plan 322) : le moteur de la trame ne connaît une région que par ses données. */
 export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKey>>> = {
   [AdventureRegionId.Kanto]: KANTO_REGION,
+  [AdventureRegionId.Johto]: JOHTO_REGION,
 };
 
-const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);
+export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);
 
-/** La région où se joue la partie ; une partie d'avant les régions est à Kanto. */
+/** La région où se joue la partie. */
 export function regionOf(save: AdventureSave): AdventureRegion<StoryKey> {
-  return REGIONS[save.region ?? AdventureRegionId.Kanto];
+  return REGIONS[save.region];
 }
 
 /** Le dresseur de cet id : ils sont uniques d'une région à l'autre. */

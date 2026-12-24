@@ -45,6 +45,8 @@ export interface StorySite<Text extends string> {
   readonly id: string;
   readonly nodeId: string;
   readonly label: Text;
+  /** La Ligue : une défaite fait tout recommencer. */
+  readonly restartsOnDefeat?: true;
   /** Ce qui ferme le lieu ; sans lui, il est ouvert. */
   readonly lock?: StoryLock<Text>;
   readonly reward: {
@@ -85,10 +87,77 @@ export interface RivalStage<Text extends string> {
   readonly needs?: StoryCondition;
 }
 
-/** La première course de la trame : un objet reçu à un endroit, remis à un autre. */
-export interface StoryErrand {
-  readonly receive: { readonly nodeId: string; readonly flag: string };
-  readonly deliver: { readonly nodeId: string; readonly flag: string };
+/** Quelqu'un qui parle : son portrait (`trainer-portraits.png`) et la clé de son nom. */
+export interface StoryPerson<Text extends string> {
+  readonly portrait: string;
+  readonly name: Text;
+}
+
+/** Une réplique ; sans `by`, une narration. */
+export interface SpokenLine<Text extends string> {
+  readonly by?: StoryPerson<Text>;
+  readonly text: Text;
+  /** Un objet ou un Pokémon obtenu : la réplique joue le jingle des jeux. */
+  readonly obtained?: true;
+}
+
+/** Ce qu'une visite change dans la partie. */
+export interface StoryGain {
+  readonly takes?: string;
+  readonly keyItems?: readonly string[];
+  readonly items?: Partial<Readonly<Record<AdventureItemId, number>>>;
+  readonly flag?: string;
+  /** L'équipe est soignée en passant. */
+  readonly heals?: true;
+}
+
+/** Une visite de la trame : une action d'un lieu où quelqu'un parle et donne quelque chose, une seule fois. */
+export interface StoryVisit<Text extends string> {
+  readonly id: string;
+  readonly nodeId: string;
+  /** L'action ; quand le lieu en a déjà une de ce nom (la Boutique), la visite prend sa place. */
+  readonly label: Text;
+  readonly needs?: StoryCondition;
+  /** Dit tant que des dresseurs attendent encore sur l'étape. */
+  readonly busy?: Text;
+  readonly before?: readonly SpokenLine<Text>[];
+  readonly gives: StoryGain;
+  readonly after?: readonly SpokenLine<Text>[];
+  /** Dit aux visites suivantes ; sans lui, l'action disparaît. */
+  readonly again?: SpokenLine<Text>;
+}
+
+/** Le début de la partie : le professeur, le nom du joueur, le choix du starter. */
+export interface StoryIntro<Text extends string> {
+  readonly doneFlag: string;
+  readonly hello: readonly SpokenLine<Text>[];
+  readonly askName: SpokenLine<Text>;
+  readonly beforeChoice: readonly SpokenLine<Text>[];
+  readonly choose: SpokenLine<Text>;
+  /** `{pokemon}` : le starter choisi. */
+  readonly confirm: SpokenLine<Text>;
+  /** `{pokemon}` : celui que prend le rival, quand l'intro finit par un combat. */
+  readonly rivalPick?: SpokenLine<Text>;
+  readonly end: readonly SpokenLine<Text>[];
+  /** Le combat contre le rival qui finit l'intro ; sans lui, le joueur part aussitôt. */
+  readonly battle?: { readonly won: Text; readonly lost: Text; readonly after: SpokenLine<Text> };
+}
+
+/** Le rival et ses répliques hors des rencontres en chemin (`rivalStages`). */
+export interface RegionRival<Text extends string> extends StoryPerson<Text> {
+  readonly won: Text;
+  readonly lost: Text;
+  /** Dans un lieu à étapes. */
+  readonly site: Text;
+  /** Quand c'est lui, le Maître de la Ligue. */
+  readonly champion?: { readonly intro: Text; readonly won: Text };
+}
+
+/** Ce que vendent les Boutiques. */
+export interface RegionShops {
+  readonly everywhere: readonly AdventureItemId[];
+  /** En plus, dans ces villes. */
+  readonly inTown: Readonly<Record<string, readonly AdventureItemId[]>>;
 }
 
 /** Ce que demande une étape de la trame : un badge, un objet clé ou un drapeau. */
@@ -103,6 +172,14 @@ export interface QuestStep {
 }
 
 export interface RegionStory<Text extends string> {
+  /** La ville de départ : la maison du joueur, sans Centre ni Boutique. */
+  readonly home: string;
+  readonly intro: StoryIntro<Text>;
+  /**
+   * Début de l'id du dresseur dont le combat sert de tutoriel : bulles d'aide, attaques réduites, IA simple.
+   * C'est le premier combat que le joueur ne peut pas éviter.
+   */
+  readonly tutorialTrainer: string;
   readonly starters: readonly string[];
   /** Le starter du joueur → celui du rival, avec ses évolutions. */
   readonly rivalStarters: Readonly<Record<string, readonly string[]>>;
@@ -110,7 +187,9 @@ export interface RegionStory<Text extends string> {
   readonly badgeOfLeader: Readonly<Record<string, string>>;
   /** Posé quand la Ligue de la région est gagnée. */
   readonly championFlag: string;
-  readonly errand: StoryErrand;
+  readonly rival: RegionRival<Text>;
+  readonly visits: readonly StoryVisit<Text>[];
+  readonly shops: RegionShops;
   readonly rivalStages: readonly RivalStage<Text>[];
   /** Ce qui ferme l'Arène d'une ville. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;

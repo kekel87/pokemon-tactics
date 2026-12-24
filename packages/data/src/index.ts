@@ -2,6 +2,7 @@ export { abilityHandlers } from "./abilities/ability-definitions";
 export {
   type AdventureRegion,
   AdventureRegionId,
+  JOHTO_REGION,
   KANTO_REGION,
 } from "./adventure/adventure-region";
 export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
@@ -11,6 +12,9 @@ export type {
   AdventureTrainerMember,
 } from "./adventure/adventure-trainer";
 export type { LevelEvolution } from "./adventure/johto-evolutions";
+export { JohtoFlag } from "./adventure/johto-story";
+export { JOHTO_TRAINERS } from "./adventure/johto-trainers";
+export { loadJohtoWorldMap } from "./adventure/johto-world-map";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export {
   ITEM_EVOLUTIONS,
@@ -30,9 +34,13 @@ export {
   type QuestStep,
   type RegionStory,
   type RivalStage,
+  type SpokenLine,
   type StoryCondition,
+  type StoryGain,
   type StoryLock,
+  type StoryPerson,
   type StorySite,
+  type StoryVisit,
 } from "./adventure/region-story";
 export {
   allTrainerDefinitions,

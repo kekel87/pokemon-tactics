@@ -7,7 +7,7 @@ import {
 import { t } from "../../i18n/index.js";
 import type { TranslationKey } from "../../i18n/types.js";
 
-/** Les bulles d'aide du combat du labo, dans l'ordre où elles peuvent apparaître. */
+/** Les bulles d'aide du tutoriel, dans l'ordre où elles peuvent apparaître. */
 const HINTS = {
   move: "adventure.tutorial.move",
   attack: "adventure.tutorial.attack",
@@ -17,7 +17,7 @@ const HINTS = {
 type Hint = keyof typeof HINTS;
 
 /**
- * Bulles d'aide du premier combat de l'Aventure (combat du labo) : déplacer, attaquer, puis le rôle
+ * Bulles d'aide du premier combat imposé de l'Aventure (`isTutorialTrainer`) : déplacer, attaquer, puis le rôle
  * du dresseur. Chacune ne s'affiche qu'une fois ; elle ne bloque rien et s'efface à l'étape suivante.
  */
 export function mountTutorialHints(
