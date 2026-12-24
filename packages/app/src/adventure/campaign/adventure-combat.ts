@@ -12,6 +12,7 @@ import {
   MAX_KNOWN_MOVES,
   MAX_LEVEL,
   movesLearnedBetween,
+  movesLearnedOnEvolving,
   type Nature,
   PlaceStyle,
   PlayerController,
@@ -370,6 +371,17 @@ export function victoryMusicOf(context: AdventureCombatContext): string {
   return major ? "bw-victory-gym" : "bw-victory-trainer";
 }
 
+/** Une évolution, et ce qu'elle apprend : raconté sur la carte, après la séquence. */
+export interface EvolvedLine {
+  readonly kind: "evolved";
+  readonly uid: string;
+  readonly from: string;
+  readonly to: string;
+  readonly learned: readonly string[];
+  /** Quatre capacités déjà connues : celles-ci attendent sa réponse. */
+  readonly wantsToLearn: readonly string[];
+}
+
 /** Une ligne du bilan d'après-combat, déjà traduite par l'appelant. */
 export type OutcomeLine =
   | { kind: "experience"; amount: number }
@@ -377,7 +389,7 @@ export type OutcomeLine =
   | { kind: "learned"; species: string; moveId: string }
   /** Quatre capacités déjà connues : l'après-combat demande laquelle oublier. */
   | { kind: "wantsToLearn"; uid: string; species: string; moveId: string }
-  | { kind: "evolved"; from: string; to: string }
+  | EvolvedLine
   | { kind: "captured"; species: string; toBox: boolean }
   | { kind: "money"; amount: number }
   | { kind: "defeat"; lost: number };
@@ -429,37 +441,64 @@ function grow(
     evolution !== undefined;
     evolution = evolutionAt(pokemon.species, after)
   ) {
-    lines.push({ kind: "evolved", from: pokemon.species, to: evolution.to });
     registerCaught(save, [pokemon.species, evolution.to]);
-    pokemon.species = evolution.to;
+    lines.push(evolveInto(save, pokemon, evolution.to));
   }
   // Les PV gagnés à la montée s'ajoutent aux PV actuels, comme dans le canon.
   pokemon.currentHp = Math.max(1, pokemon.currentHp + maxHpOf(pokemon) - maxBefore);
 }
 
 /**
+ * Change l'espèce et apprend ce que l'évolution donne ; s'il connaît déjà quatre capacités, la question
+ * attend dans la sauvegarde.
+ */
+function evolveInto(save: AdventureSave, pokemon: OwnedPokemon, to: string): EvolvedLine {
+  const from = pokemon.species;
+  const learned: string[] = [];
+  const wantsToLearn: string[] = [];
+  pokemon.species = to;
+  const offered = movesLearnedOnEvolving(
+    adventureSpecies(to).learnset,
+    pokemon.level,
+    isPlayableMove,
+  );
+  for (const moveId of offered) {
+    if (pokemon.moveIds.includes(moveId)) {
+      continue;
+    }
+    if (pokemon.moveIds.length >= MAX_KNOWN_MOVES) {
+      save.pendingMoves.push({ uid: pokemon.uid, moveId });
+      wantsToLearn.push(moveId);
+    } else {
+      pokemon.moveIds.push(moveId);
+      learned.push(moveId);
+    }
+  }
+  return { kind: "evolved", uid: pokemon.uid, from, to, learned, wantsToLearn };
+}
+
+/**
  * Fait évoluer un Pokémon par un objet (pierre, Fil de Liaison) et dépense l'objet ; les PV gagnés
- * s'ajoutent aux PV actuels. Rend l'espèce d'avant, ou `null` si l'objet n'a pas d'effet sur lui.
+ * s'ajoutent aux PV actuels. Rend `null` si l'objet n'a pas d'effet sur lui.
  */
 export function evolveWithItem(
   save: AdventureSave,
   uid: string,
   itemId: AdventureItemId,
-): string | null {
+): EvolvedLine | null {
   const pokemon = [...save.team, ...save.box].find((entry) => entry.uid === uid);
   const owned = save.bag[itemId] ?? 0;
   const evolution = pokemon === undefined ? undefined : itemEvolutionOf(pokemon.species, itemId);
   if (pokemon === undefined || evolution === undefined || owned <= 0) {
     return null;
   }
-  const from = pokemon.species;
   const maxBefore = maxHpOf(pokemon);
-  pokemon.species = evolution.to;
+  const evolved = evolveInto(save, pokemon, evolution.to);
   if (pokemon.currentHp > 0) {
     pokemon.currentHp += maxHpOf(pokemon) - maxBefore;
   }
   save.bag[itemId] = owned - 1;
-  return from;
+  return evolved;
 }
 
 function evolutionAt(species: string, level: number) {

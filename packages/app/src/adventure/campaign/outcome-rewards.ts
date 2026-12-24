@@ -40,13 +40,20 @@ export function buildOutcomeRewards(
     if (old === undefined || old.level >= MAX_LEVEL || grown.experience === old.experience) {
       continue;
     }
+    // Ce qu'une évolution apprend se dit après elle, sur la carte.
+    const known = new Set([
+      ...old.moveIds,
+      ...lines.flatMap((line) =>
+        line.kind === "evolved" && line.uid === grown.uid ? line.learned : [],
+      ),
+    ]);
     pokemon.push({
       definitionId: old.species,
       levelBefore: old.level,
       levelAfter: grown.level,
       progressBefore: experienceProgress(old.species, old.level, old.experience),
       progressAfter: experienceProgress(grown.species, grown.level, grown.experience),
-      learnedMoves: grown.moveIds.filter((id) => !old.moveIds.includes(id)).map(moveName),
+      learnedMoves: grown.moveIds.filter((id) => !known.has(id)).map(moveName),
       wantsToLearn: lines.flatMap((line) =>
         line.kind === "wantsToLearn" && line.uid === grown.uid ? [moveName(line.moveId)] : [],
       ),
