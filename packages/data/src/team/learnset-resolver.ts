@@ -1,5 +1,4 @@
 import { POKEMON_INDEX } from "../loaders/reference-index";
-import { getOpSetsForPokemon } from "../op-sets/load-op-sets";
 import { tacticalOverrides } from "../overrides/tactical";
 import { getExtraLearnsetMoves } from "./learnset-extensions";
 
@@ -30,11 +29,6 @@ export function getLegalMoves(pokemonId: string): ReadonlySet<string> {
       result.add(move);
     }
     current = reference.evolvesFrom;
-  }
-  for (const opSet of getOpSetsForPokemon(pokemonId)) {
-    for (const moveId of opSet.moveIds) {
-      result.add(moveId);
-    }
   }
   for (const moveId of getExtraLearnsetMoves(pokemonId)) {
     result.add(moveId);
