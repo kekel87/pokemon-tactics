@@ -275,11 +275,15 @@ export function formatBattleEvent(
     }
 
     case BattleEventType.DamageDealt: {
-      // Nothing lost: an immune target, or a broken Tête de Gel, which has a line of its own.
-      if (event.effectiveness === 0 || event.amount === 0) {
+      const name = context.getPokemonName(event.targetId);
+      if (event.effectiveness === 0) {
+        const message = translate("battleLog.statusImmune.noEffect", { name });
+        return { message, color: BattleLogColors.status, pokemonIds: [event.targetId] };
+      }
+      // A broken Tête de Gel costs nothing, and has a line of its own.
+      if (event.amount === 0) {
         return null;
       }
-      const name = context.getPokemonName(event.targetId);
       const damageMessage = translate("battleLog.damageDealt", { amount: event.amount, name });
       const entries: BattleLogEntry[] = [
         { message: damageMessage, color: BattleLogColors.damage, pokemonIds: [event.targetId] },
