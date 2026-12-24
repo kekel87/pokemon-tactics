@@ -29,6 +29,8 @@
     gap: var(--spacing-lg);
     margin-bottom: var(--spacing-lg);
     .tb-edit-portrait {
+      /* Un nom long (`Tauros de Paldea, Race Flamboyante`) passe à la ligne au lieu d'écraser le portrait. */
+      flex: none;
       width: var(--tb-portrait-lg, 80px);
       height: var(--tb-portrait-lg, 80px);
       background-color: var(--color-bg-surface);
