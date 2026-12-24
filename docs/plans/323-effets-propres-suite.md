@@ -1,0 +1,75 @@
+# Plan 323 : la suite des effets propres aux attaques
+
+Statut : reprise et lots 1 et 2 codés, à montrer (2026-12-24). Branche `effets-suite`, partie de `combat-suite`.
+Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
+
+## Ce que tu verras à l'écran
+
+| Attaque | Son effet |
+|---|---|
+| Lance-Flammes (repris) | un cône de feu qui s'élargit, puis toute la ligne reste en flammes ; une boule de feu avale chaque touché |
+| Séisme (repris) | le sol se fend de case en case depuis le lanceur, les fissures s'ouvrent au deuxième bruit, des mottes sautent à chacun des trois |
+| Laser Glace | un rayon fin, des cristaux qui poussent tout le long ; les touchés pris dans un bloc qui éclate |
+| Danse Lames | six épées tournent autour du Pokémon, se resserrent et se croisent au-dessus de lui |
+| Psyko | rien ne vole : des anneaux roses se referment sur la cible, puis éclatent |
+| Sabotage | un revers venu du haut, des éclats d'ombre partent sur le côté |
+| Bombe Beurk | une grosse bulle violette lancée en cloche, qui éclabousse toute la zone |
+| Ball'Ombre | l'ombre s'amasse devant le lanceur, puis la boule part lentement avec sa traîne |
+| Plénitude | trois anneaux pâles se posent lentement autour du Pokémon |
+| Machination | des nuages de pensée, des points d'interrogation, puis le doigt levé |
+| Mâchouille | une mâchoire entière qui claque deux fois |
+| Plaquage | un choc, deux ondes au sol, un rouleau de poussière |
+| Piège de Roc | des pierres lancées, qui lévitent autour de la case |
+| Close Combat | une grêle de poings et d'éclats rouges |
+| Éboulement | des rochers tombent du ciel en trois vagues et rebondissent |
+| Coup Bas | des ombres se ruent sur la cible, un poing en sort |
+| Déflagration | une boule de feu qui s'ouvre en 大, le signe de la série |
+| Soin | des points de lumière rentrent dans le corps, qui s'illumine |
+| Vive-Attaque | de la poussière au départ, trois traits blancs le long de la course |
+| Giga-Sangsue | des anneaux verts pressent la cible, sa vie revient en trois courants |
+| Cage Éclair | des anneaux jaunes filent vers la cible et se referment en étincelles |
+| Hydrocanon | deux jets d'eau pleins, le second plus gros, des gerbes sur chaque case |
+| Lame d'Air | deux lames blanches traversent les trois cases |
+| Hâte | des traînées blanches tournent de plus en plus vite autour du Pokémon |
+| Tranche | un croissant doré, puis deux entailles |
+| Damoclès | une étoile de lumière qui devient fumée, deux ondes, des débris |
+
+Tonnerre et Surf ne changent pas. Les sons, les dégâts et les autres attaques non plus.
+
+## Classement
+
+Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json` (422 sets, 1685 places, 284 attaques),
+puis la notoriété à égalité. Les 28 attaques traitées tiennent 794 places, soit 47 %.
+
+| Lot | Attaques |
+|---|---|
+| 1, fait | Laser Glace, Danse Lames, Psyko, Sabotage, Bombe Beurk, Ball'Ombre, Plénitude, Machination, Mâchouille, Plaquage, Piège de Roc, Close Combat |
+| 2, fait | Éboulement, Coup Bas, Déflagration, Soin, Vive-Attaque, Giga-Sangsue, Cage Éclair, Hydrocanon, Lame d'Air, Hâte, Tranche, Damoclès |
+| 3 | Telluriforce, Danse Draco, Cascade, Aéropique, Mur de Fer, Poing Glace, Poing Feu, Poing Éclair, Atterrissage, Exploforce, Papillodanse, Gonflette |
+| 4 | Hypnose, Change Éclair, Bourdon, Lame de Roc, Exuviation, Poudre Dodo, Vitesse Extrême, Clonage, Picots, Éclat Magique, Ball'Météo, Bec Vrille |
+| 5 | Éco-Sphère, Luminocanon, Blizzard, Ébullition, Boutefeu, Lame Feuille, Coup d'Jus, Big Splash, Toxik, Queue de Fer, Pouvoir Lunaire, Fatal-Foudre |
+
+## Comment c'est fait
+
+- `babylon-effect-bricks.ts` : les gestes réutilisables (jet, gerbe, ronde, rassemblement, chute, enflure, calage sur un
+  son). Un effet nouveau choisit ses briques et leurs réglages.
+- `babylon-dedicated-effects-*.ts` : les effets, rangés par geste du lanceur (envoyé, au sol, sur soi, au contact).
+- `babylon-dedicated-move-effects.ts` : la table. **La vider rend à toutes leur effet de famille.**
+- Une attaque de contact et une attaque qui draine portent maintenant leur nom jusqu'au rendu ; avant, elles
+  ne pouvaient pas avoir d'effet à elles.
+- Particules : PMD Origins, la source déjà créditée. Aucune image générée.
+
+## Choix faits sans réponse
+
+- Déflagration prend le 大 des jeux principaux, pas les trois tirs de PMD Origins.
+- Bombe Beurk, Ball'Ombre, Hydrocanon et Séisme portent leur coup avec leur bruit d'impact, donc plus tard qu'avant ;
+  le combat attendait déjà la fin de ces sons. Psyko et Giga-Sangsue le portent à la fin de leur geste.
+- Pas de tremblement ni de flash d'écran (decision-1139).
+- Attaque dont le type a changé : effet de famille, comme au plan 319.
+
+## Vérifier
+
+1. Tests de la table : chaque attaque existe sous son vrai type, table vide, plafond de particules, relief du Séisme.
+2. À l'œil, dans l'atelier : planches avant et après de chaque attaque, quatre directions pour les attaques orientées
+   et les quatre diagonales pour Cage Éclair, marche d'un cran.
+3. Reste à faire par l'humain : les regarder avec le son.
