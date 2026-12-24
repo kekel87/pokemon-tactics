@@ -1,16 +1,19 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
 import { loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import {
   type AdventureBattleOutcome,
   type AdventureEncounter,
+  applyAdventureOutcome,
   beginEncounter,
 } from "../campaign/adventure-combat";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
+import { AfterBattle } from "./after-battle";
 import { story } from "./story-text";
 import {
   arrivalEvent,
@@ -53,20 +56,7 @@ function harness() {
     },
     alert: async () => undefined,
   });
-  return { director, said, fights };
-}
-
-function outcomeOf(encounter: AdventureEncounter, won: boolean): AdventureBattleOutcome {
-  return {
-    encounter,
-    won,
-    fled: false,
-    quit: false,
-    playerHp: {},
-    defeated: [],
-    captured: [],
-    bag: { ...requireAdventure().bag },
-  };
+  return { director, dialogue, said, fights };
 }
 
 async function runAction(director: AdventureDirector, nodeId: string, label: string) {
@@ -94,16 +84,28 @@ async function shopAt(director: AdventureDirector, nodeId: string) {
 }
 
 async function finish(
-  director: AdventureDirector,
+  { director, dialogue }: Pick<ReturnType<typeof harness>, "director" | "dialogue">,
   encounter: AdventureEncounter | undefined,
   won: boolean,
 ): Promise<void> {
   if (encounter === undefined) {
     throw new Error("no fight started");
   }
-  const outcome = outcomeOf(encounter, won);
-  director.playOutcome(outcome, AdventureDirector.applyOutcome(outcome));
+  const outcome = adventureOutcome(encounter, { won });
+  const afterBattle = new AfterBattle({
+    dialogue,
+    readOutcome: () => outcome,
+    leave: (result) => director.playReturn(result),
+  });
+  await afterBattle.end(() => undefined);
+  await afterBattle.leave();
   await flush();
+}
+
+function settle(outcome: AdventureBattleOutcome): void {
+  updateAdventure((save) => {
+    applyAdventureOutcome(save, outcome);
+  });
 }
 
 function start(name: TestSaveName): void {
@@ -121,12 +123,12 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
 
   it("chains the S.S. Anne trainers one after another when the player goes on, then gives HM Cut", async () => {
     start("carmin");
-    const { director, said, fights } = harness();
+    const { director, dialogue, said, fights } = harness();
     const lineup = siteLineup(requireAdventure(), "ss-anne");
 
     await runAction(director, "vermilion-city", story("site.ss-anne"));
     for (const _trainer of lineup) {
-      await finish(director, fights.at(-1), true);
+      await finish({ director, dialogue }, fights.at(-1), true);
     }
 
     expect(fights.map((fight) => (fight.kind === "trainer" ? fight.trainerId : ""))).toEqual(
@@ -162,19 +164,19 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
 
   it("starts the League over after a defeat, and enters the Hall of Fame after the Champion", async () => {
     start("ligue");
-    const { director, said, fights } = harness();
+    const { director, dialogue, said, fights } = harness();
     const league = siteLineup(requireAdventure(), "elite-four");
 
     await runAction(director, "indigo-plateau", story("site.elite-four"));
-    await finish(director, fights.at(-1), true);
+    await finish({ director, dialogue }, fights.at(-1), true);
     await runAction(director, "indigo-plateau", story("site.elite-four"));
-    await finish(director, fights.at(-1), false);
+    await finish({ director, dialogue }, fights.at(-1), false);
     expect(requireAdventure().defeatedTrainers).not.toContain(league[0]?.id);
     expect(said).toContain(story("league.lost"));
 
     for (const _trainer of league) {
       await runAction(director, "indigo-plateau", story("site.elite-four"));
-      await finish(director, fights.at(-1), true);
+      await finish({ director, dialogue }, fights.at(-1), true);
     }
 
     expect(requireAdventure().flags).toContain(Flag.HallOfFame);
@@ -196,7 +198,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
 
   it("offers a stronger rematch to route trainers after the League, and pays again", async () => {
     start("apres-ligue");
-    const { director, fights } = harness();
+    const { director, dialogue, fights } = harness();
     const trainer = rematchTrainers(requireAdventure(), "route-24-1")[0];
     if (trainer === undefined) {
       throw new Error("no rematch on route 24");
@@ -204,7 +206,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     const money = requireAdventure().money;
 
     await runAction(director, "route-24-1", story("menu.rematch", { trainer: trainer.name }));
-    await finish(director, fights.at(-1), true);
+    await finish({ director, dialogue }, fights.at(-1), true);
 
     expect(fights.at(-1)).toMatchObject({ kind: "trainer", trainerId: trainer.id, rematch: true });
     expect(requireAdventure().money).toBe(money + trainer.reward);
@@ -274,14 +276,14 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     if (fight === undefined) {
       throw new Error("no fight started");
     }
-    AdventureDirector.applyOutcome({ ...outcomeOf(fight, false), quit: true });
+    settle(adventureOutcome(fight, { won: false, quit: true }));
     expect(requireAdventure().position).toBe("cerulean-city");
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
 
     await meetRival(director, "cerulean-city");
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")?.kind).toBe("rival");
 
-    AdventureDirector.applyOutcome(outcomeOf(fight, false));
+    settle(adventureOutcome(fight, { won: false }));
     expect(departureEvent(requireAdventure(), "cerulean-city", "route-24-1")).toBeNull();
   });
 
@@ -295,7 +297,7 @@ describe("AdventureDirector, leaving a battle from its placement (plan 308)", ()
     if (fight === undefined) {
       throw new Error("no fight started");
     }
-    AdventureDirector.applyOutcome(outcomeOf(fight, false));
+    settle(adventureOutcome(fight, { won: false }));
 
     expect(departureEvent(requireAdventure(), "route-22-1", "route-22-2")).toBeNull();
     expect(arrivalEvent(requireAdventure(), "route-22-1", null)).toMatchObject({

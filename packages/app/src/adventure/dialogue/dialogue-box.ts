@@ -1,3 +1,4 @@
+import { guardPress } from "@pokemon-tactic/ui-dom";
 import { playJingle } from "../../audio/music-player";
 import { getInputSystem, InputSource, ScreenDirection } from "../../input";
 import { el } from "../../ui/dom/screens/elements";
@@ -22,11 +23,6 @@ export interface ChoiceCard {
 
 /** Lettres par seconde du texte qui défile. */
 const TYPE_SPEED = 60;
-/**
- * Délai avant qu'un bouton fraîchement posé accepte un appui : un clic ou un Entrée répété pour
- * passer les lignes tombait sinon sur le choix qui venait d'apparaître (starter choisi sans le voir).
- */
-const ARMING_DELAY_MS = 250;
 /** Un choix (starter, oui/non) attend plus : il engage la partie et doit avoir été lu. */
 const CHOICE_ARMING_DELAY_MS = 800;
 
@@ -225,16 +221,16 @@ export class DialogueBox {
   private button(
     label: string,
     run: () => void,
-    armingDelay = ARMING_DELAY_MS,
+    armingDelay?: number,
     container: HTMLElement = this.actions,
   ): HTMLButtonElement {
     const button = el("button", "adv-dialogue-choice", "adventure-dialogue-choice");
     button.type = "button";
     button.textContent = label;
-    const armedAt = performance.now() + armingDelay;
+    const pressIsAccepted = guardPress(button, armingDelay);
     button.addEventListener("click", (event) => {
       event.stopPropagation();
-      if (performance.now() < armedAt) {
+      if (!pressIsAccepted()) {
         return;
       }
       this.actions.replaceChildren();

@@ -22,6 +22,12 @@ export interface OwnedPokemon {
   nature: Nature;
 }
 
+/** Une capacité proposée à un Pokémon qui en connaît déjà quatre, en attente de la réponse du joueur. */
+export interface PendingMove {
+  uid: string;
+  moveId: string;
+}
+
 export interface AdventureSave {
   version: number;
   playerName: string;
@@ -46,6 +52,8 @@ export interface AdventureSave {
   /** Pokédex (plan 259) : espèces croisées en combat, espèces possédées un jour. */
   seen: string[];
   caught: string[];
+  /** Écrites avec le résultat du combat, retirées une à une à la réponse (plan 311). */
+  pendingMoves: PendingMove[];
 }
 
 /** Le Pokédex de Kanto compte les 151 premières espèces. */
@@ -171,6 +179,7 @@ export function newAdventureSave(playerName: string): AdventureSave {
     nextUid: 1,
     seen: [],
     caught: [],
+    pendingMoves: [],
   };
 }
 
@@ -217,6 +226,7 @@ function assertSaveShape(save: AdventureSave): void {
     save.keyItems,
     save.seen,
     save.caught,
+    save.pendingMoves,
   ];
   if (!lists.every(Array.isArray)) {
     throw new Error("save lists are malformed");
@@ -226,6 +236,11 @@ function assertSaveShape(save: AdventureSave): void {
   }
   if (typeof save.money !== "number" || typeof save.bag !== "object" || save.bag === null) {
     throw new Error("save money or bag is malformed");
+  }
+  for (const pending of save.pendingMoves) {
+    if (typeof pending?.uid !== "string" || typeof pending.moveId !== "string") {
+      throw new Error("save pending move is malformed");
+    }
   }
   for (const pokemon of [...save.team, ...save.box]) {
     if (
