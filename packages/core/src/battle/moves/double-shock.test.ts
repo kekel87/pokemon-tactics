@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { DefensiveKind } from "../../enums/defensive-kind";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PokemonType } from "../../enums/pokemon-type";
 import { eventTypes, playMove, selectableMoves, setupMove } from "../../testing";
 import { TypeChangeReason } from "../../types/battle-event";
@@ -50,6 +51,15 @@ describe("Double Décharge (double-shock)", () => {
   ])("keeps the type against %s", (_reason, foe) => {
     const { engine } = playMove(MOVE, { caster: pikachu, foe });
     expect(engine.getPokemonTypes("caster")).toEqual([PokemonType.Electric]);
+  });
+
+  it("tells nothing of a user that fell to the recoil", () => {
+    const { caster, events } = playMove(MOVE, {
+      caster: { ...pikachu, currentHp: 1 },
+      foe: { heldItemId: HeldItemId.RockyHelmet },
+    });
+    expect(caster.currentHp).toBe(0);
+    expect(eventTypes(events)).not.toContain(BattleEventType.TypeChanged);
   });
 
   it("is a punch, as in Pokémon Champions", () => {

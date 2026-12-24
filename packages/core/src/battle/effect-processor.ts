@@ -141,6 +141,8 @@ interface ProcessContext {
   moveTypeOf: (moveId: string) => PokemonType | undefined;
   targetPosition: Position;
   random: RandomFn;
+  /** Verrouillage, spent on this move: none of its hits can miss. */
+  hasLockedOn?: boolean;
   /** By target: in an area, each one stands at its own height. */
   heightModifierMap: Map<string, number>;
   terrainModifier: number;

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { HeldItemId } from "../../enums/held-item-id";
-import { playMove, setupMove } from "../../testing";
+import { StatusType } from "../../enums/status-type";
+import { playMove, setupMove, volatile } from "../../testing";
 
 beforeEach(() => {
   vi.spyOn(Math, "random").mockReturnValue(0.3);
@@ -52,6 +53,22 @@ describe("Prolifération (population-bomb)", () => {
   it("strikes ten times with Multi-Coups once the first hit lands", () => {
     missAfter(1);
     expect(hits({ caster: skilled })).toBe(10);
+  });
+
+  it.each([
+    [
+      "a foe left open by Charge Glaive",
+      { foe: { ...sturdyFoe, ...volatile(StatusType.Exposed) } },
+    ],
+    ["a foe that floats", { foe: { ...sturdyFoe, ...volatile(StatusType.Telekinesis) } }],
+    ["Annule Garde", { caster: { abilityId: "no-guard" } }],
+    ["Annule Garde across", { foe: { ...sturdyFoe, abilityId: "no-guard" } }],
+    ["Verrouillage", { caster: volatile(StatusType.LockedOn) }],
+  ])("strikes ten times for sure with %s, as forecast", (_reason, options) => {
+    const { min, max } = forecast({ foe: sturdyFoe, ...options });
+    expect(min).toBeGreaterThan(max * 0.8);
+    vi.spyOn(Math, "random").mockReturnValue(0.95);
+    expect(hits(options)).toBe(10);
   });
 
   it.each([

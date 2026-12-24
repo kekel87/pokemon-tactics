@@ -17,7 +17,7 @@ import { areBerriesSuppressed } from "./berry-suppression";
 import { withCircumstantialImmunity } from "./circumstantial-immunity";
 import type { FieldGlobalDamageContext } from "./damage-calculator";
 import { getEffectivePowerFloor } from "./dynamic-power-system";
-import { isExposed } from "./exposed";
+import { EXPOSED_DAMAGE_MULTIPLIER, isExposed } from "./exposed";
 import {
   activeHeldItemId,
   isEffectivelyGrounded,
@@ -350,7 +350,7 @@ export function resolveDamageContext(
       caster.helpingHandMultiplier,
       friendGuardMultiplier(state, attacker, target),
       crushesMinimized(resolvedMove, target) ? 2 : 1,
-      isExposed(target) ? 2 : 1,
+      isExposed(target) ? EXPOSED_DAMAGE_MULTIPLIER : 1,
       // Paléosynthèse, Charge Quantique, Fléaux, Général Suprême: one stat change read from the field.
       paradoxBoostMultiplier(state, attacker, target, resolvedMove) *
         ruinMultiplier(state, attacker, target, resolvedMove) *

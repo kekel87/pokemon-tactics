@@ -1,9 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { Direction } from "../../enums/direction";
 import { PlayerId } from "../../enums/player-id";
-import { buildMoveTestEngine, endTurnUntilActor, MockPokemon } from "../../testing";
+import { StatusType } from "../../enums/status-type";
+import {
+  buildMoveTestEngine,
+  endActiveTurn,
+  endTurnUntilActor,
+  MockPokemon,
+  playMove,
+  volatile,
+} from "../../testing";
 
 function makeCaster() {
   return MockPokemon.fresh(MockPokemon.base, {
@@ -76,6 +84,23 @@ describe("future-sight", () => {
     expect(landed).toBe(true);
     expect(state.pokemon.get("foe")?.currentHp).toBeLessThan(300);
     expect(state.pendingStrikes).toHaveLength(0);
+  });
+
+  it("strikes twice as hard on a foe left open by Charge Glaive", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const taken = (isOpen: boolean) => {
+      const battle = playMove("future-sight");
+      while (battle.state.pendingStrikes.length > 0) {
+        // It closes up on its own turn, before the caster's.
+        Object.assign(battle.foe, isOpen ? volatile(StatusType.Exposed) : {});
+        endActiveTurn(battle.engine);
+      }
+      return battle.foe.maxHp - battle.foe.currentHp;
+    };
+    const plain = taken(false);
+    expect(plain).toBeGreaterThan(0);
+    expect(Math.abs(taken(true) - plain * 2)).toBeLessThanOrEqual(1);
+    vi.restoreAllMocks();
   });
 
   it("fizzles when the locked tile is empty at landing (no occupant)", () => {
