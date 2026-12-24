@@ -1566,7 +1566,7 @@ const en: Translations = {
   "describe.status.burned":
     "Loses 1/16 of its max HP at the end of each turn, and its physical attacks deal half damage. Fire-type Pokémon are immune.",
   "describe.status.paralyzed":
-    "Fills its CT gauge half as fast, and has a 12.5% chance each turn to lose its action. Electric-type Pokémon are immune.",
+    "Fills its CT gauge a third slower (half again as fast in Trick Room), and has a 12.5% chance each turn to lose its action. Electric-type Pokémon are immune.",
   "describe.status.poisoned":
     "Loses 1/8 of its max HP at the end of each turn. Poison- and Steel-type Pokémon are immune.",
   "describe.status.badlyPoisoned":
