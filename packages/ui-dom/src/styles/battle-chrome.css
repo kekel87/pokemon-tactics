@@ -548,12 +548,20 @@
     margin: auto;
     border: 1px solid var(--color-border-surface);
     border-radius: var(--bc-radius-md);
-    padding: var(--bc-pad-lg);
+    --bc-victory-pad: var(--bc-pad-lg);
+    padding: var(--bc-victory-pad) var(--bc-pad-lg);
     background: var(--color-bg-surface);
     color: var(--color-text-primary);
     text-align: center;
     &::backdrop {
       background: rgb(0 0 0 / 0.5);
+    }
+
+    /* Téléphone en paysage : le bilan de trois Pokémon tient sans défiler. */
+    @media (height < 500px) {
+      --bc-victory-pad: var(--bc-pad-sm);
+      box-sizing: border-box;
+      max-block-size: calc(100% - 4px);
     }
   }
 
@@ -743,6 +751,15 @@
     flex-wrap: wrap;
     gap: var(--bc-pad-sm);
     justify-content: center;
+  }
+
+  /* Aventure : « Continuer » ferme le panneau et reste au bas de l'écran, même quand le bilan dépasse. */
+  .bc-victory > .bc-victory-actions:last-child {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--bc-victory-pad));
+    margin-block: calc(-1 * var(--bc-pad-sm)) calc(-1 * var(--bc-victory-pad));
+    padding-block: var(--bc-pad-sm) var(--bc-victory-pad);
+    background: var(--color-bg-surface);
   }
 
   /* Section « Replay » de l'écran de fin (plan 242), séparée des choix de fin de partie par un filet. */
