@@ -6,11 +6,13 @@ import { prepareItemIconSheet } from "../team/item-icon-sheet.js";
 import { preparePortraitSheet } from "../team/portrait-sheet.js";
 
 const FADE_MS = 320;
+/** What the bar waits on once the sprites are in: portraits, item icons, sound. */
+const AFTER_SPRITES = 3;
 
 /**
  * Initial splash screen (plan 135). Shown over `#game-root` at the very start of boot,
  * BEFORE any screen that renders a Pokemon. Downloads the sprite manifest and the base file
- * (`sprites-base.bin`: Clonage doll and trainers, under 1 MB) with a real progress bar, decodes the
+ * (`sprites-base.bin`: the Clonage doll) with a real progress bar, decodes the
  * portrait sheet, then fades out and resolves. Every boot path (menu / combat / preview / sandbox)
  * awaits this once; a battle then downloads its species' files behind its own loading veil
  * (plan 267). The browser caches every file, making later loads instant. On failure it surfaces a retry button (no game without sprites);
@@ -74,10 +76,18 @@ export function runSplash(
           loadSpriteBundle({
             version: __APP_VERSION__,
             baseHash: __SPRITE_BASE_HASH__,
-            onProgress: setProgress,
+            onProgress: (fraction) => setProgress(fraction / (AFTER_SPRITES + 1)),
           }),
         )
-        .then(() => Promise.all([preparePortraitSheet(), prepareItemIconSheet(), alsoLoad()]))
+        .then(() => {
+          let done = 1;
+          const advance = (): void => {
+            done += 1;
+            setProgress(done / (AFTER_SPRITES + 1));
+          };
+          const loads = [preparePortraitSheet(), prepareItemIconSheet(), alsoLoad()];
+          return Promise.all(loads.map((load) => load.then(advance)));
+        })
         .then(fadeOutAndResolve)
         .catch(() => {
           barOuter.hidden = true;
