@@ -17,7 +17,7 @@ The sprites and portraits come from the PMDCollab community repository, original
 Pokémon Mystery Dungeon artwork by CHUNSOFT / Spike Chunsoft, with many contributions from community
 artists. Each Pokémon's artists are listed in its `credits.txt` on SpriteCollab; `pnpm extract-sprites`
 downloads it alongside the sprites, and only the packed bundle (`sprites-*.bin`, `sprites-manifest.json`,
-`portraits.png`) ships with the game.
+`portraits.webp`) ships with the game.
 
 Mega Evolution sprites (36) by Caitemis, Deeshura, DeltaL, Emboarger, Emmuffin, G〜, JFain, Johanne2,
 Kevin, Kevin0itachi, Michael12, Soulja, Top_Kec, baronessfaron and pi3.14; their portraits by 0palite,
