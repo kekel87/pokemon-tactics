@@ -30,5 +30,9 @@ export const PALDEA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "glimmet", to: "glimmora", level: 35 },
   { from: "greavard", to: "houndstone", level: 30 },
   { from: "frigibax", to: "arctibax", level: 35 },
+  { from: "wooper-paldea", to: "clodsire", level: 20 },
+  // Une armure et une Pierre Glace dans le jeu : le sac n'a ni l'une ni l'autre, un niveau les remplace.
+  { from: "charcadet", to: "armarouge", level: 30 },
+  { from: "cetoddle", to: "cetitan", level: 40 },
   { from: "arctibax", to: "baxcalibur", level: 54 },
 ];
