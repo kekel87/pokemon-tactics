@@ -1282,6 +1282,7 @@ export interface Translations {
   "battleLog.defense.spiky_shield": string;
   "battleLog.defense.wide_guard": string;
   "battleLog.defenseActivated": string;
+  "battleLog.defenseTriggered.endured": string;
   "battleLog.defenseTriggered.protected": string;
   "battleLog.defenseTriggered.reflected": string;
   "battleLog.destinyBondPosted": string;
