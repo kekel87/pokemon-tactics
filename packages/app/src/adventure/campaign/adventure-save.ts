@@ -3,10 +3,13 @@ import {
   CallMoveSourceKind,
   Category,
   computeCombatStats,
+  createPrng,
   experienceForLevel,
   type LevelUpMove,
   movesKnownAtLevel,
   Nature,
+  PokemonGender,
+  rollGender,
   trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
 import {
@@ -32,6 +35,8 @@ export interface OwnedPokemon {
   currentHp: number;
   moveIds: string[];
   nature: Nature;
+  /** Tiré une fois à la création ; il survit au combat, à l'évolution et au voyage. */
+  gender: PokemonGender;
   /** La région où il a été reçu ou capturé : ailleurs, il n'obéit pas toujours (`obedience.ts`). */
   origin: AdventureRegionId;
   /** Pour les seules espèces à deux branches (Chenipotte, Coquiperl) : laquelle il suivra. */
@@ -149,6 +154,22 @@ export function isPlayableMove(moveId: string): boolean {
   return playableMoves.has(moveId);
 }
 
+function genderFor(species: string, random: () => number): PokemonGender {
+  const definition = loadData().pokemon.find((entry) => entry.id === species);
+  return definition === undefined
+    ? PokemonGender.Genderless
+    : rollGender(definition.genderRatio, random);
+}
+
+/** Le sexe d'un Pokémon d'une partie d'avant ce champ : tiré de son identité, donc le même à chaque lecture. */
+function settledGender(pokemon: OwnedPokemon, createdAt: string): PokemonGender {
+  let seed = 0;
+  for (const character of `${createdAt}/${pokemon.uid}`) {
+    seed = (Math.imul(seed, 31) + (character.codePointAt(0) ?? 0)) | 0;
+  }
+  return genderFor(pokemon.species, createPrng(seed));
+}
+
 export function maxHpOf(pokemon: Pick<OwnedPokemon, "species" | "level" | "nature">): number {
   const definition = loadData().pokemon.find((entry) => entry.id === pokemon.species);
   if (definition === undefined) {
@@ -254,6 +275,7 @@ export function createOwnedPokemon(
     nature,
     origin: save.region,
     ...(hasPersonality(species) ? { personality: Math.floor(random() * PERSONALITY_VALUES) } : {}),
+    gender: genderFor(species, random),
   };
   owned.currentHp = maxHpOf(owned);
   save.nextUid++;
@@ -323,15 +345,17 @@ export function migrateSave(raw: unknown): AdventureSave {
     addPendingMove(unique, pending);
   }
   // Une partie sans provenance n'a jamais voyagé : tous ses Pokémon viennent de sa région.
-  const withOrigin = (pokemon: OwnedPokemon): OwnedPokemon => ({
+  const createdAt = typeof save.createdAt === "string" ? save.createdAt : "";
+  const completed = (pokemon: OwnedPokemon): OwnedPokemon => ({
     ...pokemon,
     origin: pokemon.origin ?? merged.region,
+    gender: pokemon.gender ?? settledGender(pokemon, createdAt),
   });
   return {
     ...merged,
     ...unique,
-    team: merged.team.map(withOrigin),
-    box: merged.box.map(withOrigin),
+    team: merged.team.map(completed),
+    box: merged.box.map(completed),
   };
 }
 

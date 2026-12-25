@@ -386,7 +386,14 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     const { afterBattle, end, steps } = harness(
       outcomeOf(wild, {
         captured: [
-          { species: "pidgey", level: 5, currentHp: 5, moveIds: ["tackle"], nature: "hardy" },
+          {
+            species: "pidgey",
+            level: 5,
+            currentHp: 5,
+            moveIds: ["tackle"],
+            nature: "hardy",
+            gender: "male",
+          },
         ],
       }),
     );
@@ -409,7 +416,14 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
       "is caught",
       {
         captured: [
-          { species: "pidgey", level: 5, currentHp: 5, moveIds: ["tackle"], nature: "hardy" },
+          {
+            species: "pidgey",
+            level: 5,
+            currentHp: 5,
+            moveIds: ["tackle"],
+            nature: "hardy",
+            gender: "male",
+          },
         ],
       },
       true,

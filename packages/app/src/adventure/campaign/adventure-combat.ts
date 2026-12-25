@@ -17,6 +17,7 @@ import {
   PlaceStyle,
   PlayerController,
   PlayerId,
+  type PokemonGender,
   profileForDifficulty,
   resolveAiDifficulty,
   type TeamSelection,
@@ -89,6 +90,8 @@ export interface AdventureCombatContext {
   levels: Record<string, number>;
   moves: Record<string, string[]>;
   natures: Record<string, Nature>;
+  /** Des Pokémon du joueur seulement : ceux d'en face tirent le leur au combat. */
+  genders: Record<string, PokemonGender>;
   currentHp: Record<string, number>;
   trainerIds: string[];
   trainerNames: Record<string, string>;
@@ -110,6 +113,7 @@ interface CapturedPokemon {
   currentHp: number;
   moveIds: string[];
   nature: Nature;
+  gender: PokemonGender;
 }
 
 /** Le résultat d'un combat, lu à sa fin (plan 255). */
@@ -278,6 +282,7 @@ export function buildAdventureCombat(
     levels: {},
     moves: {},
     natures: {},
+    genders: {},
     currentHp: {},
     trainerIds: [],
     trainerNames: {},
@@ -296,6 +301,7 @@ export function buildAdventureCombat(
     context.levels[id] = pokemon.level;
     context.moves[id] = movesFor(pokemon.moveIds);
     context.natures[id] = pokemon.nature;
+    context.genders[id] = pokemon.gender;
     context.currentHp[id] = pokemon.currentHp;
     context.playerUids[id] = pokemon.uid;
     if (mayDisobey(save, pokemon)) {
@@ -618,6 +624,7 @@ export function applyAdventureOutcome(
     owned.currentHp = Math.max(1, captured.currentHp);
     owned.moveIds = [...captured.moveIds];
     owned.nature = captured.nature;
+    owned.gender = captured.gender;
     lines.push({ kind: "captured", species: captured.species, toBox: receivePokemon(save, owned) });
   }
 
@@ -703,6 +710,7 @@ export function readAdventureOutcome(
         currentHp: Math.ceil(instance.maxHp / 2),
         moveIds: [...instance.moveIds],
         nature: instance.nature,
+        gender: instance.gender,
       });
     } else if (instance.currentHp <= 0) {
       defeated.push({ species: instance.definitionId, level: instance.level });

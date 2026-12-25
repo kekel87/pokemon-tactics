@@ -412,6 +412,13 @@
     align-items: center;
   }
 
+  .adv-gender {
+    font-weight: bold;
+
+    &[data-gender="male"] { color: var(--color-gender-male); }
+    &[data-gender="female"] { color: var(--color-gender-female); }
+  }
+
   .adv-types {
     display: inline-flex;
     gap: var(--spacing-xxs);
