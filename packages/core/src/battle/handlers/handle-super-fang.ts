@@ -12,11 +12,9 @@ import { strikeSubstituteInstead } from "../strike-substitute";
 
 /**
  * Croc Fatal (super-fang): deals fixed damage equal to half the target's current HP (min 1). Pure HP
- * write — no crit, no STAB, no type chart (mirrors Effort / endeavor), so it touches Ghosts and
- * ignores the target's defenses. The `max(1, …)` means it CAN KO a target already at 1-2 HP. Like the
- * other non-damage HP-write effects in this engine (Effort, Balance), it is NOT gated by Protection —
- * `checkDefense` only runs on the `Damage` effect path, which this move does not use. Amour Filial
- * strikes again, for half of what is left.
+ * write: no crit, no STAB, no weakness nor resistance (mirrors Effort / endeavor). The `max(1, …)`
+ * means it CAN KO a target already at 1-2 HP. Abri and an immunity to its type stop it before it gets
+ * here (`processEffects`). Amour Filial strikes again, for half of what is left.
  */
 export function handleSuperFang(context: EffectContext): BattleEvent[] {
   const { hits = 1 } = context.effect as Extract<Effect, { kind: typeof EffectKind.HalveTargetHp }>;
