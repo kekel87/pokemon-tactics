@@ -127,7 +127,12 @@ export const TEST_SAVE_NAMES = [
   "galar-maitre",
   "paldea-depart",
   "paldea-chasse",
+  "paldea-dominant",
   "paldea-mashynn",
+  "paldea-star",
+  "paldea-ligue",
+  "paldea-zone-zero",
+  "paldea-fin",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -390,6 +395,44 @@ const GALAR_SITES_UNTIL_TARAK = [
   "rose-tower",
   "galar-finals",
   "energy-plant",
+];
+
+/** L'avancée de Paldea : la Chasse aux Trésors ouverte, puis les trois routes au bout. */
+const PALDEA_RIVALS_UNTIL_CHASSE = ["cabo-poco", "poco-path-2", "south-one-3"];
+const PALDEA_VISITS_UNTIL_CHASSE = ["paldea-koraidon", "paldea-academy"];
+const PALDEA_VISITS_UNTIL_LIGUE = [
+  ...PALDEA_VISITS_UNTIL_CHASSE,
+  "paldea-herb-sweet",
+  "paldea-herb-bitter",
+  "paldea-herb-salty",
+  "paldea-herb-sour",
+  "paldea-herb-spicy",
+  "paldea-wallet",
+];
+const PALDEA_RIVALS_UNTIL_LIGUE = [
+  ...PALDEA_RIVALS_UNTIL_CHASSE,
+  "mesagoza",
+  "medali",
+  "alfornada",
+];
+const PALDEA_SITES_UNTIL_LIGUE = [
+  "academy-gate",
+  "titan-cliff",
+  "titan-sky",
+  "titan-steel",
+  "titan-quake",
+  "titan-dragon",
+  "star-segin",
+  "star-schedar",
+  "star-tsih",
+  "star-ruchbah",
+  "star-caph",
+];
+const PALDEA_SITES_UNTIL_ZONE_ZERO = [
+  ...PALDEA_SITES_UNTIL_LIGUE,
+  "paldea-elite-four",
+  "titan-finale",
+  "star-finale",
 ];
 
 const SINNOH_UNTIL_OREBURGH = ["route-202-", "route-203-", "oreburgh-gate-", "oreburgh-mine"];
@@ -2227,6 +2270,26 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     money: 5000,
     potions: 5,
   },
+  // Zone Sud n° 3, devant Crabagarre : le premier dominant.
+  "paldea-dominant": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "south-three-5",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 18 },
+      { species: "oinkologne", level: 18 },
+      { species: "pawmo", level: 18 },
+      { species: "nacli", level: 17 },
+    ],
+    clearedPrefixes: ["poco-path", "south-one"],
+    gyms: 1,
+    rivals: PALDEA_RIVALS_UNTIL_CHASSE,
+    visits: PALDEA_VISITS_UNTIL_CHASSE,
+    sites: ["academy-gate"],
+    money: 8000,
+    potions: 8,
+  },
   // Levalendura, devant Mashynn : une Arène du milieu.
   "paldea-mashynn": {
     region: AdventureRegionId.Paldea,
@@ -2251,10 +2314,102 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     ],
     gyms: 2,
     rivals: ["cabo-poco", "poco-path-2", "south-one-3"],
-    visits: ["paldea-koraidon", "paldea-academy"],
-    sites: ["academy-gate"],
+    visits: [...PALDEA_VISITS_UNTIL_CHASSE, "paldea-herb-sweet", "paldea-herb-bitter"],
+    sites: ["academy-gate", "titan-cliff", "titan-sky", "star-segin"],
     money: 18000,
     potions: 8,
+  },
+  // Zone Ouest n° 1, devant le repaire de Brome : la première base.
+  "paldea-star": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "west-one-4",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 22 },
+      { species: "oinkologne", level: 22 },
+      { species: "pawmo", level: 22 },
+      { species: "nacli", level: 21 },
+    ],
+    clearedPrefixes: ["poco-path", "south-one"],
+    gyms: 2,
+    rivals: PALDEA_RIVALS_UNTIL_CHASSE,
+    visits: [...PALDEA_VISITS_UNTIL_CHASSE, "paldea-herb-sweet", "paldea-herb-bitter"],
+    sites: ["academy-gate", "titan-cliff", "titan-sky"],
+    money: 12000,
+    potions: 8,
+  },
+  // La Ligue de Paldea, devant l'oral : les huit badges, les dominants et les bases derrière soi.
+  "paldea-ligue": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "paldea-league",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 61 },
+      { species: "garganacl", level: 60 },
+      { species: "pawmot", level: 60 },
+      { species: "tinkaton", level: 60 },
+      { species: "dachsbun", level: 60 },
+      { species: "baxcalibur", level: 60 },
+    ],
+    clearedPrefixes: [],
+    gyms: 8,
+    rivals: PALDEA_RIVALS_UNTIL_LIGUE,
+    visits: PALDEA_VISITS_UNTIL_LIGUE,
+    sites: PALDEA_SITES_UNTIL_LIGUE,
+    money: 120000,
+    potions: 15,
+  },
+  // Le Portail Zéro, les trois routes finies : les amis attendent.
+  "paldea-zone-zero": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "zero-gate",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 66 },
+      { species: "garganacl", level: 65 },
+      { species: "pawmot", level: 65 },
+      { species: "tinkaton", level: 65 },
+      { species: "dachsbun", level: 65 },
+      { species: "baxcalibur", level: 65 },
+    ],
+    clearedPrefixes: [],
+    gyms: 8,
+    rivals: [...PALDEA_RIVALS_UNTIL_LIGUE, "mesagoza"],
+    visits: [...PALDEA_VISITS_UNTIL_LIGUE, "paldea-interview"],
+    sites: PALDEA_SITES_UNTIL_ZONE_ZERO,
+    money: 150000,
+    potions: 15,
+  },
+  // L'histoire finie : Koraidon, le tournoi et les deux trésors du Fléau.
+  "paldea-fin": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "mesagoza",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 69 },
+      { species: "garganacl", level: 68 },
+      { species: "pawmot", level: 68 },
+      { species: "tinkaton", level: 68 },
+      { species: "dachsbun", level: 68 },
+      { species: "baxcalibur", level: 68 },
+    ],
+    clearedPrefixes: [],
+    gyms: 8,
+    rivals: [...PALDEA_RIVALS_UNTIL_LIGUE, "mesagoza"],
+    visits: [
+      ...PALDEA_VISITS_UNTIL_LIGUE,
+      "paldea-interview",
+      "paldea-gathering",
+      "paldea-station",
+      "paldea-farewell",
+    ],
+    sites: [...PALDEA_SITES_UNTIL_ZONE_ZERO, "area-zero-station", "zero-lab-door", "zero-lab"],
+    money: 180000,
+    potions: 15,
   },
   // Paddoxton, le starter choisi : Nabil et la Forêt de Sleepwood.
   "galar-depart": {
