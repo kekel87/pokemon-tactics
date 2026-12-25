@@ -5,7 +5,7 @@ import { BattleEventType } from "../enums/battle-event-type";
 import { PlayerId } from "../enums/player-id";
 import { StatusType } from "../enums/status-type";
 import { buildMoveTestEngine, MockPokemon } from "../testing";
-import { ProtectionReason } from "../types/battle-event";
+import { playMove } from "../testing/play-move";
 
 describe("Disable — blocks the target's last used move for 4 turns", () => {
   it("applies Disabled volatile with 4 turns + MoveDisabled event", () => {
@@ -317,47 +317,14 @@ describe("Encore — forces the target to repeat its last move for 3 turns", () 
 });
 
 describe("Encore/Disable — interactions", () => {
-  it("Substitute blocks Disable and Encore (canon)", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.1);
-
-    const disabler = MockPokemon.fresh(MockPokemon.base, {
-      id: "disabler",
-      playerId: PlayerId.Player1,
-      position: { x: 0, y: 0 },
-      moveIds: ["disable", "encore"],
-      derivedStats: { movement: 3, jump: 1, initiative: 100 },
+  it.each([
+    ["disable", StatusType.Disabled],
+    ["encore", StatusType.Encored],
+  ])("%s goes past a Clone, as in Showdown (bypasssub)", (moveId, status) => {
+    const { foe } = playMove(moveId, {
+      foe: { moveIds: ["tackle"], lastUsedMoveId: "tackle", substituteHp: 25 },
     });
-    const target = MockPokemon.fresh(MockPokemon.base, {
-      id: "target",
-      playerId: PlayerId.Player2,
-      position: { x: 1, y: 0 },
-      moveIds: ["tackle"],
-      derivedStats: { movement: 3, jump: 1, initiative: 5 },
-      lastUsedMoveId: "tackle",
-      substituteHp: 25,
-    });
-
-    const { engine, state } = buildMoveTestEngine([disabler, target]);
-
-    const result = engine.submitAction(PlayerId.Player1, {
-      kind: ActionKind.UseMove,
-      pokemonId: "disabler",
-      moveId: "disable",
-      targetPosition: { x: 1, y: 0 },
-    });
-
-    const blocked = result.events.find(
-      (e) =>
-        e.type === BattleEventType.StatusBlocked &&
-        e.status === StatusType.Disabled &&
-        e.reason === ProtectionReason.Substitute,
-    );
-    expect(blocked).toBeDefined();
-    expect(
-      state.pokemon.get("target")?.volatileStatuses.some((v) => v.type === StatusType.Disabled),
-    ).toBe(false);
-
-    vi.restoreAllMocks();
+    expect(foe.volatileStatuses.map(({ type }) => type)).toContain(status);
   });
 
   it("does not regress Taunt duration through the shared tick handler", () => {
