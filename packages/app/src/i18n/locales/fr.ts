@@ -1410,6 +1410,7 @@ const fr: Translations = {
   "battleLog.moveFailed.generic": "Mais cela échoue ({name}) !",
   "battleLog.magnitude": "Ampleur {level} !",
   "battleLog.allOutAttack": "{name} se donne à fond !",
+  "battleLog.moveFailed.noFooting":
   "battleLog.moveFailed.nothingToGiveBack": "{name} n'a aucun coup à rendre !",
   "battleLog.moveFailed.trapNotTriggered": "Le piège de {name} ne s'est pas déclenché !",
   "battleLog.moveMissed": "{name} rate son attaque !",

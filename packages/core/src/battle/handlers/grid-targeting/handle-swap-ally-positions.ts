@@ -1,7 +1,11 @@
 import { BattleEventType } from "../../../enums/battle-event-type";
+import { MoveFailedReason } from "../../../enums/move-failed-reason";
+import type { PokemonType } from "../../../enums/pokemon-type";
 import { Grid } from "../../../grid/Grid";
 import type { BattleEvent } from "../../../types/battle-event";
+import type { PokemonInstance } from "../../../types/pokemon-instance";
 import type { Position } from "../../../types/position";
+import { canStandAt } from "../../can-stand-at";
 import type { EffectContext } from "../../effect-handler-registry";
 
 /**
@@ -9,10 +13,10 @@ import type { EffectContext } from "../../effect-handler-registry";
  * grid-native reinterpretation of the canon doubles repositioning tool — the most natural of Batch E.
  *
  * The handler mutates the grid occupancy and both `position`s, then emits `AlliesSwapped`. The
- * `BattleEngine` scans for that event post-effect and re-triggers the tile's terrain on each mon
- * (lava / deep water / hazards), so swapping a grounded mon onto lethal terrain has consequences —
- * mirror of the Anti-Air / ability-manip grounding tick. A levitating mon (Vol Magnétik) floats over
- * it. Orientations are kept. No-op if there is no living ally target other than the caster.
+ * `BattleEngine` scans for that event post-effect and re-triggers the tile's terrain and hazards on
+ * each mon — mirror of the Anti-Air / ability-manip grounding tick. Orientations are kept. Fails if
+ * either can't stand on the other's tile: a mon on foot left in a tree never comes down. No-op if
+ * there is no living ally target other than the caster.
  */
 export function handleSwapAllyPositions(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
@@ -31,6 +35,24 @@ export function handleSwapAllyPositions(context: EffectContext): BattleEvent[] {
 
   const casterFrom: Position = { ...caster.position };
   const allyFrom: Position = { ...ally.position };
+
+  const canStand = (mon: PokemonInstance, types: PokemonType[], position: Position): boolean => {
+    const tile = grid.getTile(position);
+    return tile !== null && canStandAt(context.state, mon, types, tile);
+  };
+  if (
+    !canStand(caster, context.attackerTypes, allyFrom) ||
+    !canStand(ally, context.targetTypesMap.get(ally.id) ?? [], casterFrom)
+  ) {
+    return [
+      {
+        type: BattleEventType.MoveFailed,
+        attackerId: caster.id,
+        moveId: context.move.id,
+        reason: MoveFailedReason.NoFooting,
+      },
+    ];
+  }
 
   grid.setOccupant(casterFrom, ally.id);
   grid.setOccupant(allyFrom, caster.id);
