@@ -128,7 +128,7 @@ interface WorldMapFrame {
   /** Lieux encore fermés par la trame : assombris. */
   readonly locked: ReadonlySet<string>;
   /** Lieu de la prochaine étape de la trame : un « ! » au-dessus. */
-  readonly quest: string | null;
+  readonly quests: readonly string[];
   /** Un dresseur a vu Red : un « ! » au-dessus de sa tête, avant le combat (plan 258). */
   readonly alerted: boolean;
   /** Les Ronflex qui dorment : chacun couché sur son étape, en travers du passage qu'il ferme. */
@@ -1333,8 +1333,8 @@ export class WorldMapRenderer {
   /** Anneaux des voisins joignables, curseur clavier et drapeau de destination. */
   /** Les bulles « ! » : celle de la prochaine étape et celle de Red repéré par un dresseur. */
   private drawBubbles(frame: WorldMapFrame): void {
-    if (frame.quest !== null) {
-      this.drawQuestMark(frame.quest, frame.time);
+    for (const quest of frame.quests) {
+      this.drawQuestMark(quest, frame.time);
     }
     if (frame.alerted) {
       const [, top] = this.redBox(frame.traveller);
@@ -1753,7 +1753,7 @@ export class WorldMapRenderer {
     const taken: Box[] = [
       red,
       ...this.sightingHits.map((hit) => hit.box),
-      ...(frame.quest === null ? [] : [this.questMarkBox(frame.quest)]),
+      ...frame.quests.map((quest) => this.questMarkBox(quest)),
     ];
     // Un nom évite aussi les icônes voisines (la Grotte Taupiqueur sous le nom d'Argenta), pas la sienne.
     const icons = this.siteBoxes();
