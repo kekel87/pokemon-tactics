@@ -106,3 +106,8 @@ L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la questi
   Papilord selon sa personnalité, tout Apitrini évolue. Les espèces plus anciennes n'ont pas leur évolution de Sinnoh
   (Magnézone, Roserade, Élekable…) : l'ajouter changerait aussi Kanto, Johto et Hoenn.
 - **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.
+- **Tracé des côtes** : les Routes 218 à 221, 223, 224 et 226 suivent la terre et la mer de la carte peinte ; la
+  Route 220 et le début de la 223 se jouent donc en mer.
+- **Lieux annoncés à leur heure** : « Secourir Aurore » n'apparaît au Lac Vérité qu'une fois le Lac Courage libéré, et le
+  sbire de la Route 213 qu'après René.
+- **Les chefs de la Team Galaxie** ont la tenue de sbire sur la grille, comme ceux des Teams Aqua et Magma.
