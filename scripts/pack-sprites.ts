@@ -14,7 +14,7 @@
  *                                (`frame` + `meta`, all the runtime reads) of every atlas in it.
  *   - `sprites-manifest.json`  — light index: file + byte range per atlas, JSON block per file,
  *                                PMD offsets, portrait cell index.
- *   - `portraits.png`          — single sheet of the 40x40 portraits (grid).
+ *   - `portraits.webp`         — single sheet of the 40x40 portraits (grid).
  *
  * Runtime: packages/view-core/src/sprite-bundle.ts. The sources live gitignored in
  * `assets-src/sprites/` (plan 237), outside `public/`, so Vite never copies them into a build.
@@ -63,7 +63,7 @@ interface SpriteOffsets {
 
 interface SpriteManifest {
   version: number;
-  /** Grid geometry of `portraits.png`. */
+  /** Grid geometry of `portraits.webp`. */
   portraitGrid: { cols: number; cell: number; hash: string };
   /** Grid geometry of `item-icons.png`. */
   itemIconGrid: { cols: number; cell: number; hash: string };
@@ -73,7 +73,7 @@ interface SpriteManifest {
   atlas: Record<string, ManifestEntry>;
   /** Per-Pokemon PMD grounding offsets (small — inlined here, not in the .bin). */
   offsets: Record<string, SpriteOffsets>;
-  /** Per-Pokemon portrait cell index into `portraits.png`. */
+  /** Per-Pokemon portrait cell index into `portraits.webp`. */
   portraits: Record<string, number>;
   /** Per-item icon cell index into `item-icons.png` (keyed by HeldItemId). */
   itemIcons: Record<string, number>;
@@ -322,7 +322,7 @@ async function main(): Promise<void> {
   // item-icons.png — grid sheet of the held-item icons, indexed by HeldItemId.
   // Source PNGs (24×24) live gitignored under `assets-src/sprites/item-icons/`,
   // produced by `extract-item-icons.ts`. Packed here into one sheet so the runtime loads a
-  // single image (mirror of portraits.png).
+  // single image (mirror of portraits.webp).
   const itemIcons: SpriteManifest["itemIcons"] = {};
   const itemIconComposites: sharp.OverlayOptions[] = [];
   let itemIconIndex = 0;
@@ -383,7 +383,7 @@ async function main(): Promise<void> {
     .toBuffer();
   writeFileSync(join(BUNDLE_DIR, "item-icons.png"), itemIconSheet);
 
-  // portraits.png — grid sheet (cols × ceil(N/cols) cells of 40×40).
+  // portraits.webp — grid sheet (cols × ceil(N/cols) cells of 40×40).
   const portraitRows = Math.max(1, Math.ceil(portraitIndex / PORTRAIT_COLS));
   const portraitSheet = await sharp({
     create: {
@@ -394,9 +394,9 @@ async function main(): Promise<void> {
     },
   })
     .composite(portraitComposites)
-    .png()
+    .webp(WEBP_OPTIONS)
     .toBuffer();
-  writeFileSync(join(BUNDLE_DIR, "portraits.png"), portraitSheet);
+  writeFileSync(join(BUNDLE_DIR, "portraits.webp"), portraitSheet);
 
   // sprites-manifest.json
   const manifest: SpriteManifest = {
@@ -415,7 +415,7 @@ async function main(): Promise<void> {
   console.log(
     `Packed ${names.length} sprites + ${trainerIds.length} trainers → ${spriteFiles.size} files ` +
       `(${mb(totalBytes)}, the largest ${mb(largestBytes)}), ` +
-      `${portraitIndex} portraits → portraits.png (${PORTRAIT_COLS}×${portraitRows}), ` +
+      `${portraitIndex} portraits → portraits.webp (${PORTRAIT_COLS}×${portraitRows}), ` +
       `${itemIconIndex} item icons → item-icons.png (${ITEM_ICON_COLS}×${itemIconRows}), ` +
       `manifest v${MANIFEST_VERSION}.`,
   );

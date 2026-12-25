@@ -7,7 +7,7 @@
  *   - `sprites-base.bin`      — the Clonage doll and the trainers, downloaded at boot (splash).
  *   - `sprites-dex-<n>.bin`   — one per ten Pokédex numbers, downloaded when a battle needs it
  *                               (`loadSprites`), once per session.
- *   - `portraits.png`, `item-icons.png` — single sheets.
+ *   - `portraits.webp`, `item-icons.png` — single sheets.
  *
  * A sprite file holds its atlases as lossless WebP, then one gzip block with their JSON, inflated
  * by the browser (`DecompressionStream`) when the file arrives. Once a file is in, every read is
@@ -43,7 +43,7 @@ export interface SpriteOffsets {
   attackHeads?: Record<string, Partial<Record<string, readonly [number, number]>>>;
 }
 
-/** Cell geometry into `portraits.png` for CSS `background-position`. */
+/** Cell geometry into `portraits.webp` for CSS `background-position`. */
 export interface PortraitCell {
   col: number;
   row: number;
@@ -322,7 +322,7 @@ export function loadSpriteBundle(options: {
     bundle = {
       source,
       manifest,
-      portraitSheetUrl: `${basePath}/portraits.png?v=${manifest.portraitGrid.hash}`,
+      portraitSheetUrl: `${basePath}/portraits.webp?v=${manifest.portraitGrid.hash}`,
       itemIconSheetUrl: `${basePath}/item-icons.png?v=${manifest.itemIconGrid.hash}`,
     };
   })();
@@ -447,7 +447,7 @@ export function getPortraitSheetUrl(): string {
   return requireBundle().portraitSheetUrl;
 }
 
-/** Cell of `id` in `portraits.png` (for CSS background-position), or null if it has no portrait. */
+/** Cell of `id` in `portraits.webp` (for CSS background-position), or null if it has no portrait. */
 export function getPortraitCell(id: string): PortraitCell | null {
   const loaded = requireBundle();
   const { portraits } = loaded.manifest;

@@ -723,7 +723,7 @@ packages/app/public/assets/sprites/  ← commités/shippés
   ├── sprites-base.bin         # Mannequin + dresseurs, toujours chargé (< 1 Mo)
   ├── sprites-dex-<n>.bin      # Un fichier par dizaine de numéros de Pokédex (≈ 0,4 Mo), formes avec leur espèce
   ├── sprites-manifest.json    # Index v4 : fichier et plage de chaque atlas, empreintes, offsets PMD, index portraits
-  └── portraits.png            # Sheet unique 40×40, grille 32 cols
+  └── portraits.webp            # Sheet unique 40×40, grille 32 cols
 ```
 
 ### Flux runtime
@@ -743,7 +743,7 @@ packages/app/public/assets/sprites/  ← commités/shippés
 - **Par combat** : `preloadCombatSprites(ids)` attend `loadSprites(ids)`, qui télécharge les fichiers d'espèces manquants (une fois chacun, promesse partagée), derrière le voile de chargement. `getResolvedAtlas` reste synchrone et lève si le fichier n'est pas chargé. Un changement d'espèce en combat (`setSpecies`, Morphing, forme) charge d'abord, puis bascule, en ignorant une demande dépassée. Cache navigateur → reloads instantanés.
 - **Par combattant (lazy)** : `getAtlasBlobUrl(id)` slice le `.bin` aux offsets du manifeste → `Blob` → `URL.createObjectURL` → `new Texture(blobUrl, scene)`. Upload GPU seulement pour les ~12 combattants actifs — VRAM identique à l'ancien pipeline.
 - **Cache applicatif** : `Map<pokemonId, blobUrl>` permanent par session (décision #541 — pas de révocation). Combat suivant réutilise les URLs sans refetch.
-- **Portraits** : `getPortraitStyle(id)` retourne `{backgroundImage, backgroundPosition, backgroundSize}` pointant vers `portraits.png` à l'index du manifeste — remplace les anciennes URLs `portrait-normal.png` individuelles.
+- **Portraits** : `getPortraitStyle(id)` retourne `{backgroundImage, backgroundPosition, backgroundSize}` pointant vers `portraits.webp` à l'index du manifeste — remplace les anciennes URLs `portrait-normal.png` individuelles.
 - **Dresseurs (plan 252)** : sources SpriteKiln hors git dans `assets-src/sprites/trainers/<id>/atlas.{png,json}`.
   `scripts/trainer-atlas.ts` renomme les images au format PMD (`idle_s_0` → `Idle-South-0`, durées en ticks
   de 24 ms) et `pack-sprites.ts` les range dans `sprites-base.bin` sous l'id `trainer-<id>`

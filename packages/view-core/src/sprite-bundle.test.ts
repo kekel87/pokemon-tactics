@@ -168,7 +168,7 @@ describe("sprite-bundle boot", () => {
     expect(getOffsets("pikachu")).toEqual({ footOffsetY: 4, headOffsetY: -6, shadowSize: 2 });
     expect(getPortraitCell("pikachu")).toEqual({ col: 3, row: 1, cols: 32, cell: 40 });
     expect(getPortraitCell("missingno")).toBeNull();
-    expect(getPortraitSheetUrl()).toBe("assets/sprites/portraits.png?v=aaaa1111");
+    expect(getPortraitSheetUrl()).toBe("assets/sprites/portraits.webp?v=aaaa1111");
     expect(getItemIconCell("life-orb")).toEqual({ col: 2, row: 1, cols: 16, cell: 24 });
     expect(getItemIconCell("nonexistent-item")).toBeNull();
     expect(getItemIconSheetUrl()).toBe("assets/sprites/item-icons.png?v=bbbb2222");
