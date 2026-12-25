@@ -9,10 +9,11 @@ import {
   type OutcomeLine,
 } from "../campaign/adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
-import { addItem, requireAdventure, setFlag, updateAdventure } from "../campaign/adventure-store";
+import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
 import { badgeOfLeader, regionOf } from "./regions";
+import { receiveSiteReward } from "./story-gain";
 import {
   leaderSpeech,
   moveName,
@@ -210,15 +211,7 @@ export async function giveSiteReward(
   dialogue: Pick<DialogueBox, "say" | "sayAll">,
   site: StorySite<StoryKey>,
 ): Promise<void> {
-  const save = updateAdventure((draft) => {
-    if (site.reward.keyItem !== undefined && !draft.keyItems.includes(site.reward.keyItem)) {
-      draft.keyItems.push(site.reward.keyItem);
-    }
-    setFlag(draft, site.reward.flag ?? site.id);
-    if (site.reward.item !== undefined) {
-      addItem(draft, site.reward.item);
-    }
-  });
+  const save = updateAdventure((draft) => receiveSiteReward(draft, site));
   const { championFlag, congratulations } = regionOf(save).story;
   if (site.reward.flag === championFlag) {
     await dialogue.sayAll([

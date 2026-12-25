@@ -6,8 +6,8 @@ import {
   legendFlag,
   loadData,
 } from "@pokemon-tactic/data";
-import { badgeOfLeader, REGIONS } from "../story/regions";
-import { receiveGain } from "../story/story-gain";
+import { findTrainer, REGIONS } from "../story/regions";
+import { receiveGain, receiveSiteReward } from "../story/story-gain";
 import { Flag, gymLineup, rivalAt, siteById, siteLineup, starterFlag } from "../story/storyline";
 import {
   type AdventureSave,
@@ -15,7 +15,6 @@ import {
   isPlayableMove,
   newAdventureSave,
 } from "./adventure-save";
-import { addItem } from "./adventure-store";
 
 /**
  * Sauvegardes de test (retour de recette du 2026-12-08) : des points d'étape de la trame, construits
@@ -95,8 +94,8 @@ interface Checkpoint {
   team: readonly { species: string | "starter"; level: number }[];
   /** Étapes dont tous les dresseurs de route et de la Team Rocket sont battus. */
   clearedPrefixes: readonly string[];
-  /** Villes dont l'Arène est battue (élèves et champion). */
-  gyms: readonly string[];
+  /** Nombre d'Arènes battues (élèves et champion), dans l'ordre de la région. */
+  gyms: number;
   /** Nœuds où le rival est battu. */
   rivals: readonly string[];
   /** Visites de la trame faites, et ce qu'elles donnent. */
@@ -273,17 +272,6 @@ const UNTIL_JOHTO_LEAGUE = [
   "route-26-",
 ];
 
-const JOHTO_GYMS = [
-  "violet-city",
-  "azalea-town",
-  "goldenrod-city",
-  "ecruteak-city",
-  "cianwood-city",
-  "olivine-city",
-  "mahogany-town",
-  "blackthorn-city",
-];
-
 const SITES_UNTIL_MAHOGANY = [
   "sprout-tower",
   "slowpoke-well",
@@ -314,15 +302,6 @@ const HOENN_UNTIL_SKY_PILLAR = [
   "route-130-",
   "route-131-",
 ];
-const HOENN_GYMS_UNTIL_WINONA = [
-  "rustboro-city",
-  "dewford-town",
-  "mauville-city",
-  "lavaridge-town",
-  "petalburg-city",
-  "fortree-city",
-];
-const HOENN_GYMS = [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city", "sootopolis-city"];
 const HOENN_VISITS_UNTIL_MOSSDEEP = [
   ...HOENN_VISITS,
   "meteorite",
@@ -362,7 +341,7 @@ const STORY_CHECKPOINTS = {
     lastCenter: "pallet-town",
     team: [{ species: "starter", level: 6 }],
     clearedPrefixes: [],
-    gyms: [],
+    gyms: 0,
     rivals: ["pallet-town"],
     visits: [],
     money: 3175,
@@ -376,7 +355,7 @@ const STORY_CHECKPOINTS = {
       { species: "pidgey", level: 6 },
     ],
     clearedPrefixes: [],
-    gyms: [],
+    gyms: 0,
     rivals: ["pallet-town"],
     visits: PARCEL_VISITS,
     money: 3175,
@@ -393,7 +372,7 @@ const STORY_CHECKPOINTS = {
       { species: "pikachu", level: 9 },
     ],
     clearedPrefixes: ["route-22-", "route-2-", "viridian-forest-"],
-    gyms: [],
+    gyms: 0,
     rivals: ["pallet-town", "route-22-1"],
     visits: PARCEL_VISITS,
     money: 4200,
@@ -416,7 +395,7 @@ const STORY_CHECKPOINTS = {
       "mt-moon-",
       "route-4-",
     ],
-    gyms: ["pewter-city"],
+    gyms: 1,
     rivals: ["pallet-town", "route-22-1"],
     visits: PARCEL_VISITS,
     money: 6500,
@@ -434,7 +413,7 @@ const STORY_CHECKPOINTS = {
       { species: "geodude", level: 22 },
     ],
     clearedPrefixes: UNTIL_VERMILION,
-    gyms: ["pewter-city", "cerulean-city"],
+    gyms: 2,
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
     visits: PARCEL_VISITS,
     money: 8000,
@@ -452,7 +431,7 @@ const STORY_CHECKPOINTS = {
       { species: "magikarp", level: 25 },
     ],
     clearedPrefixes: UNTIL_CELADON,
-    gyms: ["pewter-city", "cerulean-city", "vermilion-city"],
+    gyms: 3,
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
     visits: PARCEL_VISITS,
     money: 15000,
@@ -472,7 +451,7 @@ const STORY_CHECKPOINTS = {
       { species: "magikarp", level: 30 },
     ],
     clearedPrefixes: UNTIL_CELADON,
-    gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
+    gyms: 4,
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
     visits: PARCEL_VISITS,
     money: 20000,
@@ -492,7 +471,7 @@ const STORY_CHECKPOINTS = {
       { species: "snorlax", level: 32 },
     ],
     clearedPrefixes: UNTIL_FUCHSIA,
-    gyms: ["pewter-city", "cerulean-city", "vermilion-city", "celadon-city"],
+    gyms: 4,
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
     visits: PARCEL_VISITS,
     money: 25000,
@@ -513,14 +492,7 @@ const STORY_CHECKPOINTS = {
       { species: "snorlax", level: 40 },
     ],
     clearedPrefixes: UNTIL_CINNABAR,
-    gyms: [
-      "pewter-city",
-      "cerulean-city",
-      "vermilion-city",
-      "celadon-city",
-      "fuchsia-city",
-      "saffron-city",
-    ],
+    gyms: 6,
     rivals: ["pallet-town", "route-22-1", "cerulean-city"],
     visits: PARCEL_VISITS,
     money: 40000,
@@ -541,16 +513,7 @@ const STORY_CHECKPOINTS = {
       { species: "snorlax", level: 50 },
     ],
     clearedPrefixes: UNTIL_LEAGUE,
-    gyms: [
-      "pewter-city",
-      "cerulean-city",
-      "vermilion-city",
-      "celadon-city",
-      "fuchsia-city",
-      "saffron-city",
-      "cinnabar-island",
-      "viridian-city",
-    ],
+    gyms: 8,
     rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
     visits: PARCEL_VISITS,
     money: 60000,
@@ -571,16 +534,7 @@ const STORY_CHECKPOINTS = {
       { species: "snorlax", level: 55 },
     ],
     clearedPrefixes: UNTIL_LEAGUE,
-    gyms: [
-      "pewter-city",
-      "cerulean-city",
-      "vermilion-city",
-      "celadon-city",
-      "fuchsia-city",
-      "saffron-city",
-      "cinnabar-island",
-      "viridian-city",
-    ],
+    gyms: 8,
     rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
     visits: PARCEL_VISITS,
     money: 80000,
@@ -611,16 +565,7 @@ const STORY_CHECKPOINTS = {
       { species: "snorlax", level: 70 },
     ],
     clearedPrefixes: UNTIL_LEAGUE,
-    gyms: [
-      "pewter-city",
-      "cerulean-city",
-      "vermilion-city",
-      "celadon-city",
-      "fuchsia-city",
-      "saffron-city",
-      "cinnabar-island",
-      "viridian-city",
-    ],
+    gyms: 8,
     rivals: ["pallet-town", "route-22-1", "cerulean-city", "route-22-1"],
     visits: PARCEL_VISITS,
     money: 70000,
@@ -645,7 +590,7 @@ const STORY_CHECKPOINTS = {
     lastCenter: "littleroot-town",
     team: [{ species: "starter", level: 5 }],
     clearedPrefixes: [],
-    gyms: [],
+    gyms: 0,
     rivals: [],
     visits: [],
     money: 3000,
@@ -664,7 +609,7 @@ const STORY_CHECKPOINTS = {
       { species: "shroomish", level: 12 },
     ],
     clearedPrefixes: HOENN_UNTIL_RUSTBORO,
-    gyms: [],
+    gyms: 0,
     rivals: ["route-103-1"],
     visits: ["hoenn-pokedex"],
     money: 4000,
@@ -684,7 +629,7 @@ const STORY_CHECKPOINTS = {
       { species: "shroomish", level: 17 },
     ],
     clearedPrefixes: [...HOENN_UNTIL_RUSTBORO, "route-116-", "granite-cave"],
-    gyms: ["rustboro-city"],
+    gyms: 1,
     rivals: ["route-103-1", "rustboro-city"],
     visits: ["hoenn-pokedex", "devon-letter", "briney-cottage", "steven-letter-delivery"],
     money: 6000,
@@ -706,7 +651,7 @@ const STORY_CHECKPOINTS = {
       { species: "poochyena", level: 23 },
     ],
     clearedPrefixes: HOENN_UNTIL_MAUVILLE,
-    gyms: ["rustboro-city", "dewford-town"],
+    gyms: 2,
     rivals: HOENN_RIVALS,
     visits: HOENN_VISITS,
     money: 14000,
@@ -729,7 +674,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 31 },
     ],
     clearedPrefixes: HOENN_UNTIL_LAVARIDGE,
-    gyms: ["rustboro-city", "dewford-town", "mauville-city"],
+    gyms: 3,
     rivals: HOENN_RIVALS,
     visits: [...HOENN_VISITS, "meteorite"],
     money: 30000,
@@ -752,7 +697,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 35 },
     ],
     clearedPrefixes: HOENN_UNTIL_LAVARIDGE,
-    gyms: ["rustboro-city", "dewford-town", "mauville-city", "lavaridge-town"],
+    gyms: 4,
     rivals: HOENN_RIVALS,
     visits: [...HOENN_VISITS, "meteorite", "go-goggles", "wally-ralts"],
     money: 50000,
@@ -775,7 +720,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 44 },
     ],
     clearedPrefixes: HOENN_UNTIL_FORTREE,
-    gyms: ["rustboro-city", "dewford-town", "mauville-city", "lavaridge-town", "petalburg-city"],
+    gyms: 5,
     rivals: [...HOENN_RIVALS, "route-119-6"],
     visits: [
       ...HOENN_VISITS,
@@ -811,7 +756,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 54 },
     ],
     clearedPrefixes: HOENN_UNTIL_MOSSDEEP,
-    gyms: HOENN_GYMS_UNTIL_WINONA,
+    gyms: 6,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: HOENN_VISITS_UNTIL_MOSSDEEP,
     money: 200000,
@@ -835,7 +780,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 58 },
     ],
     clearedPrefixes: HOENN_UNTIL_SOOTOPOLIS,
-    gyms: [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city"],
+    gyms: 7,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: [...HOENN_VISITS_UNTIL_MOSSDEEP, "hoenn-dive"],
     money: 240000,
@@ -858,7 +803,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 61 },
     ],
     clearedPrefixes: HOENN_UNTIL_SKY_PILLAR,
-    gyms: [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city"],
+    gyms: 7,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: HOENN_VISITS_UNTIL_LEAGUE,
     money: 260000,
@@ -882,7 +827,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 61 },
     ],
     clearedPrefixes: HOENN_UNTIL_SKY_PILLAR,
-    gyms: HOENN_GYMS,
+    gyms: 8,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: HOENN_VISITS_UNTIL_LEAGUE,
     money: 270000,
@@ -905,7 +850,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 69 },
     ],
     clearedPrefixes: [...HOENN_UNTIL_SKY_PILLAR, "victory-road-"],
-    gyms: HOENN_GYMS,
+    gyms: 8,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: HOENN_VISITS_UNTIL_LEAGUE,
     money: 330000,
@@ -928,7 +873,7 @@ const STORY_CHECKPOINTS = {
       { species: "numel", level: 71 },
     ],
     clearedPrefixes: [...HOENN_UNTIL_SKY_PILLAR, "victory-road-"],
-    gyms: HOENN_GYMS,
+    gyms: 8,
     rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
     visits: HOENN_VISITS_UNTIL_LEAGUE,
     money: 400000,
@@ -943,7 +888,7 @@ const STORY_CHECKPOINTS = {
     lastCenter: "new-bark-town",
     team: [{ species: "starter", level: 5 }],
     clearedPrefixes: [],
-    gyms: [],
+    gyms: 0,
     rivals: [],
     visits: [],
     money: 3000,
@@ -962,7 +907,7 @@ const STORY_CHECKPOINTS = {
       { species: "geodude", level: 10 },
     ],
     clearedPrefixes: ["route-30-", "route-31-"],
-    gyms: [],
+    gyms: 0,
     rivals: ["cherrygrove-city"],
     visits: MYSTERY_EGG_VISITS,
     money: 4200,
@@ -983,7 +928,7 @@ const STORY_CHECKPOINTS = {
       { species: "rattata", level: 20 },
     ],
     clearedPrefixes: UNTIL_GOLDENROD,
-    gyms: ["violet-city", "azalea-town"],
+    gyms: 2,
     rivals: ["cherrygrove-city", "azalea-town"],
     visits: MYSTERY_EGG_VISITS,
     money: 8000,
@@ -1006,7 +951,7 @@ const STORY_CHECKPOINTS = {
       { species: "rattata", level: 29 },
     ],
     clearedPrefixes: UNTIL_ECRUTEAK,
-    gyms: ["violet-city", "azalea-town", "goldenrod-city"],
+    gyms: 3,
     rivals: ["cherrygrove-city", "azalea-town"],
     visits: MYSTERY_EGG_VISITS,
     money: 20000,
@@ -1030,7 +975,7 @@ const STORY_CHECKPOINTS = {
       { species: "gastly", level: 38 },
     ],
     clearedPrefixes: UNTIL_CIANWOOD,
-    gyms: ["violet-city", "azalea-town", "goldenrod-city", "ecruteak-city", "cianwood-city"],
+    gyms: 5,
     rivals: ["cherrygrove-city", "azalea-town"],
     visits: MYSTERY_EGG_VISITS,
     money: 54000,
@@ -1054,14 +999,7 @@ const STORY_CHECKPOINTS = {
       { species: "gastly", level: 44 },
     ],
     clearedPrefixes: UNTIL_MAHOGANY,
-    gyms: [
-      "violet-city",
-      "azalea-town",
-      "goldenrod-city",
-      "ecruteak-city",
-      "cianwood-city",
-      "olivine-city",
-    ],
+    gyms: 6,
     rivals: ["cherrygrove-city", "azalea-town"],
     visits: MYSTERY_EGG_VISITS,
     money: 86000,
@@ -1085,15 +1023,7 @@ const STORY_CHECKPOINTS = {
       { species: "gastly", level: 52 },
     ],
     clearedPrefixes: UNTIL_BLACKTHORN,
-    gyms: [
-      "violet-city",
-      "azalea-town",
-      "goldenrod-city",
-      "ecruteak-city",
-      "cianwood-city",
-      "olivine-city",
-      "mahogany-town",
-    ],
+    gyms: 7,
     rivals: ["cherrygrove-city", "azalea-town"],
     visits: MYSTERY_EGG_VISITS,
     money: 136000,
@@ -1117,7 +1047,7 @@ const STORY_CHECKPOINTS = {
       { species: "gastly", level: 58 },
     ],
     clearedPrefixes: UNTIL_JOHTO_LEAGUE,
-    gyms: JOHTO_GYMS,
+    gyms: 8,
     rivals: ["cherrygrove-city", "azalea-town", "victory-road-2"],
     visits: MYSTERY_EGG_VISITS,
     money: 200000,
@@ -1141,7 +1071,7 @@ const STORY_CHECKPOINTS = {
       { species: "gastly", level: 61 },
     ],
     clearedPrefixes: UNTIL_JOHTO_LEAGUE,
-    gyms: JOHTO_GYMS,
+    gyms: 8,
     rivals: ["cherrygrove-city", "azalea-town", "victory-road-2"],
     visits: MYSTERY_EGG_VISITS,
     money: 230000,
@@ -1189,7 +1119,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     lastCenter: "twinleaf-town",
     team: [{ species: "starter", level: 6 }],
     clearedPrefixes: [],
-    gyms: [],
+    gyms: 0,
     rivals: ["twinleaf-town"],
     visits: [],
     money: 3000,
@@ -1208,7 +1138,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "budew", level: 11 },
     ],
     clearedPrefixes: SINNOH_UNTIL_OREBURGH,
-    gyms: [],
+    gyms: 0,
     rivals: SINNOH_RIVALS,
     visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine"],
     money: 4000,
@@ -1228,7 +1158,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "roselia", level: 16 },
     ],
     clearedPrefixes: SINNOH_UNTIL_WINDWORKS,
-    gyms: ["oreburgh-city"],
+    gyms: 1,
     rivals: SINNOH_RIVALS,
     visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine"],
     money: 6000,
@@ -1250,7 +1180,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "ponyta", level: 20 },
     ],
     clearedPrefixes: SINNOH_UNTIL_ETERNA,
-    gyms: ["oreburgh-city"],
+    gyms: 1,
     rivals: SINNOH_RIVALS,
     visits: SINNOH_VISITS_UNTIL_ETERNA,
     money: 9000,
@@ -1272,7 +1202,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "ponyta", level: 23 },
     ],
     clearedPrefixes: SINNOH_UNTIL_ETERNA,
-    gyms: ["oreburgh-city", "eterna-city"],
+    gyms: 2,
     rivals: SINNOH_RIVALS,
     visits: SINNOH_VISITS_UNTIL_ETERNA,
     money: 12000,
@@ -1294,7 +1224,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "ponyta", level: 27 },
     ],
     clearedPrefixes: SINNOH_UNTIL_HEARTHOME,
-    gyms: ["oreburgh-city", "eterna-city"],
+    gyms: 2,
     rivals: SINNOH_RIVALS,
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 16000,
@@ -1317,7 +1247,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "gible", level: 22 },
     ],
     clearedPrefixes: SINNOH_UNTIL_VEILSTONE,
-    gyms: ["oreburgh-city", "eterna-city", "hearthome-city"],
+    gyms: 3,
     rivals: [...SINNOH_RIVALS, "route-209-1"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 24000,
@@ -1340,7 +1270,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "gabite", level: 30 },
     ],
     clearedPrefixes: SINNOH_UNTIL_PASTORIA,
-    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city"],
+    gyms: 4,
     rivals: [...SINNOH_RIVALS, "route-209-1"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 34000,
@@ -1363,7 +1293,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "gabite", level: 35 },
     ],
     clearedPrefixes: SINNOH_UNTIL_CELESTIC,
-    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city", "pastoria-city"],
+    gyms: 5,
     rivals: [...SINNOH_RIVALS, "route-209-1", "route-213-1"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 42000,
@@ -1391,7 +1321,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "gabite", level: 40 },
     ],
     clearedPrefixes: [...SINNOH_UNTIL_CELESTIC, "route-218-"],
-    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city", "pastoria-city"],
+    gyms: 5,
     rivals: [...SINNOH_RIVALS, "route-209-1", "route-213-1", "canalave-city"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 50000,
@@ -1420,14 +1350,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "garchomp", level: 50 },
     ],
     clearedPrefixes: SINNOH_UNTIL_SNOWPOINT,
-    gyms: [
-      "oreburgh-city",
-      "eterna-city",
-      "hearthome-city",
-      "veilstone-city",
-      "pastoria-city",
-      "canalave-city",
-    ],
+    gyms: 6,
     rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
     money: 60000,
@@ -1450,15 +1373,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "garchomp", level: 54 },
     ],
     clearedPrefixes: SINNOH_UNTIL_SNOWPOINT,
-    gyms: [
-      "oreburgh-city",
-      "eterna-city",
-      "hearthome-city",
-      "veilstone-city",
-      "pastoria-city",
-      "canalave-city",
-      "snowpoint-city",
-    ],
+    gyms: 7,
     rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity"],
     money: 80000,
@@ -1481,15 +1396,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "garchomp", level: 58 },
     ],
     clearedPrefixes: SINNOH_UNTIL_SUNYSHORE,
-    gyms: [
-      "oreburgh-city",
-      "eterna-city",
-      "hearthome-city",
-      "veilstone-city",
-      "pastoria-city",
-      "canalave-city",
-      "snowpoint-city",
-    ],
+    gyms: 7,
     rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
     money: 100000,
@@ -1516,16 +1423,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "garchomp", level: 66 },
     ],
     clearedPrefixes: SINNOH_UNTIL_LEAGUE,
-    gyms: [
-      "oreburgh-city",
-      "eterna-city",
-      "hearthome-city",
-      "veilstone-city",
-      "pastoria-city",
-      "canalave-city",
-      "snowpoint-city",
-      "sunyshore-city",
-    ],
+    gyms: 8,
     rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE, "pokemon-league"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
     money: 150000,
@@ -1552,16 +1450,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "garchomp", level: 70 },
     ],
     clearedPrefixes: SINNOH_UNTIL_STARK_MOUNTAIN,
-    gyms: [
-      "oreburgh-city",
-      "eterna-city",
-      "hearthome-city",
-      "veilstone-city",
-      "pastoria-city",
-      "canalave-city",
-      "snowpoint-city",
-      "sunyshore-city",
-    ],
+    gyms: 8,
     rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE, "pokemon-league", "fight-area"],
     visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
     money: 200000,
@@ -1674,14 +1563,10 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
       save.defeatedTrainers.push(rival.id);
     }
   }
-  for (const townId of checkpoint.gyms) {
-    for (const trainer of gymLineup(townId)) {
-      save.defeatedTrainers.push(trainer.id);
-      const badge = badgeOfLeader(trainer.id);
-      if (badge !== undefined) {
-        save.badges.push(badge);
-      }
-    }
+  for (const [leaderId, badge] of Object.entries(story.badgeOfLeader).slice(0, checkpoint.gyms)) {
+    const lineup = gymLineup(findTrainer(leaderId)?.nodeId ?? "");
+    save.defeatedTrainers.push(...lineup.map((trainer) => trainer.id));
+    save.badges.push(badge);
   }
   save.keyItems.push(...(checkpoint.keyItems ?? []));
   save.flags.push(...(checkpoint.flags ?? []));
@@ -1691,13 +1576,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
       continue;
     }
     save.defeatedTrainers.push(...siteLineup(save, siteId).map((trainer) => trainer.id));
-    if (site.reward.keyItem !== undefined) {
-      save.keyItems.push(site.reward.keyItem);
-    }
-    save.flags.push(site.reward.flag ?? site.id);
-    if (site.reward.item !== undefined) {
-      addItem(save, site.reward.item);
-    }
+    receiveSiteReward(save, site);
   }
   if (checkpoint.siteBeforeLast !== undefined) {
     const lineup = siteLineup(save, checkpoint.siteBeforeLast);

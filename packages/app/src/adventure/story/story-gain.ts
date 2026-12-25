@@ -1,8 +1,9 @@
 import { isAdventureItemId } from "@pokemon-tactic/core";
-import type { StoryGain } from "@pokemon-tactic/data";
+import type { StoryGain, StorySite } from "@pokemon-tactic/data";
 import { healTeam } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { addItem, setFlag } from "../campaign/adventure-store";
+import type { StoryKey } from "./story-text";
 
 /** Ce qu'une visite donne et reprend ; un objet clé déjà en poche n'y entre pas deux fois. */
 export function receiveGain(save: AdventureSave, gain: StoryGain): void {
@@ -23,4 +24,16 @@ export function receiveGain(save: AdventureSave, gain: StoryGain): void {
   if (gain.heals === true) {
     healTeam(save);
   }
+}
+
+/** La récompense d'un lieu à étapes ; sans drapeau à lui, le lieu se marque fait par son id. */
+export function receiveSiteReward(
+  save: AdventureSave,
+  { id, reward: { keyItem, item, flag = id } }: StorySite<StoryKey>,
+): void {
+  receiveGain(save, {
+    keyItems: keyItem === undefined ? [] : [keyItem],
+    items: item === undefined ? {} : { [item]: 1 },
+    flag,
+  });
 }
