@@ -1,3 +1,4 @@
+import { experienceForLevel, GrowthRate, levelForExperience } from "@pokemon-tactic/core";
 import { AdventureRegionId, ALOLA_REGION, badgesOf, KANTO_REGION } from "@pokemon-tactic/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { rollWildFoes } from "../story/storyline";
@@ -5,10 +6,13 @@ import { applyAdventureOutcome } from "./adventure-combat";
 import {
   BALANCES,
   type BalanceName,
+  experienceAfter,
   experienceDivisor,
+  experienceFor,
   foeLevel,
   gapExperienceYield,
   regionsDone,
+  requirementFactor,
   risenFoe,
   squeezedLevel,
   useBalance,
@@ -22,14 +26,17 @@ const NAMES = Object.keys(BALANCES) as BalanceName[];
 afterEach(() => useBalance("actuel"));
 
 describe("balance under trial", () => {
-  it.each(NAMES)("%s changes nothing in a first region", (name) => {
-    const save = buildTestSave("johto-sandra");
-    const wild = rollWildFoes(save, "route-29-1", () => 0.5);
-    useBalance(name);
+  it.each(NAMES.filter((name) => name !== "essai-cout-bas"))(
+    "%s changes nothing in a first region",
+    (name) => {
+      const save = buildTestSave("johto-sandra");
+      const wild = rollWildFoes(save, "route-29-1", () => 0.5);
+      useBalance(name);
 
-    expect(rollWildFoes(save, "route-29-1", () => 0.5)).toEqual(wild);
-    expect(foeLevel(save, 40)).toBe(40);
-  });
+      expect(rollWildFoes(save, "route-29-1", () => 0.5)).toEqual(wild);
+      expect(foeLevel(save, 40)).toBe(40);
+    },
+  );
 
   it("goes the given share of the way to level 100 after eight badges elsewhere", () => {
     expect([10, 50, 100].map((level) => squeezedLevel(level, 8, 1 / 2))).toEqual([55, 75, 100]);
@@ -76,6 +83,34 @@ describe("balance under trial", () => {
 
     expect(divisors.slice(0, 2)).toEqual([1, 1]);
     expect((divisors[3] ?? 0) / (divisors[2] ?? 1)).toBeCloseTo(band.growth);
+  });
+
+  it("keeps the whole gain and makes each level dearer", () => {
+    const save = buildTestSave("johto-apres-kanto");
+    const rate = GrowthRate.Medium;
+    const spent = (level: number) =>
+      experienceForLevel(rate, level + 1) - experienceForLevel(rate, level);
+    expect(experienceAfter(save, rate, 1000, 5000)).toBe(6000);
+    useBalance("essai-cout");
+
+    expect(experienceAfter(save, rate, 1000, 5000)).toBe(6000);
+    const factor = requirementFactor(save, 80);
+    expect(factor).toBeGreaterThan(4);
+    const price = Math.ceil(spent(80) * factor);
+    expect(
+      levelForExperience(rate, experienceAfter(save, rate, experienceForLevel(rate, 80), price)),
+    ).toBe(81);
+    expect(experienceFor(save, [{ species: "pidgeot", level: 55 }], true, 5)).toBe(
+      experienceFor(save, [{ species: "pidgeot", level: 55 }], true, 99),
+    );
+  });
+
+  it("lowers a whole first region when asked to", () => {
+    useBalance("essai-cout-bas");
+    const save = buildTestSave("johto-sandra");
+
+    expect(foeLevel(save, 5)).toBe(5);
+    expect(foeLevel(save, 50)).toBe(28);
   });
 
   it("scales experience with the level gap, as the recent games do", () => {
