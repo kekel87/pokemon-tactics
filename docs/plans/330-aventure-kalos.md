@@ -55,14 +55,14 @@ badge gagné.
 | Badge | Équipe | Plus haut du champion |
 |---|---|---|
 | Coléoptère | 5 à 15 | 12 (Violette) |
-| Mur | 25 à 34 | 25 (Lino) |
-| Lutte | 35 à 43 | 32 (Cornélia) |
-| Végétal | 39 à 48 | 34 (Amaro) |
+| Mur | 22 à 34 | 25 (Lino) |
+| Lutte | 33 à 43 | 32 (Cornélia) |
+| Végétal | 38 à 48 | 34 (Amaro) |
 | Tension | 44 à 53 | 37 (Lem) |
 | Nymphe | 47 à 57 | 42 (Valériane) |
-| Psychisme | 57 à 69 | 48 (Astera) |
+| Psychisme | 56 à 69 | 48 (Astera) |
 | Iceberg | 70 à 84 | 59 (Urup) |
-| Ligue | 79 à 96 | 68 (Dianthéa) |
+| Ligue | 77 à 95 | 68 (Dianthéa) |
 
 L'équipe passe devant dès le badge Lutte et l'écart grandit, plus qu'à Unys : le robot bat tous les dresseurs, et Kalos
 en a de forts niveaux.
