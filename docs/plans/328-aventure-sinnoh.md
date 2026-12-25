@@ -1,6 +1,6 @@
 # Plan 328 : Aventure, Sinnoh en solo
 
-**Statut : tranches 1 à 4 faites, jouable jusqu'à Giratina** · Branche `aventure-sinnoh`, partie de
+**Statut : Sinnoh se joue en entier, recette à faire** · Branche `aventure-sinnoh`, partie de
 `aventure-hoenn`, facile à jeter : ni Johto ni Hoenn ne sont encore validés · Suite des plans 322 et 326, même méthode
 · Choisi par Calcifer dans le mandat de Michaël, pas validé par lui · Décisions relues : `decision-1211`, `1212`,
 `1217`, `1222`, `1228`, `1234`, `idee-reprendre-les-regions-telles-quelles`,
@@ -53,9 +53,10 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto, Joh
 
 ## Résultat au robot
 
-Tranches 1 à 4, trois starters, graines 1 et 2 : 6 parties sur 6 jusqu'aux Colonnes Lances, aucun constat, 145 à 228
-combats, 1 à 6 défaites. Une partie de Kanto finie, repartie avec le seul nouveau starter, y arrive aussi. Kanto et
-Johto (graine 1) et Hoenn (graines 1 et 2) rendent le même rapport qu'avant.
+Trois starters, graines 1 et 2 : 6 parties sur 6 jusqu'à Heatran, 259 à 412 combats, 2 à 10 défaites. Une partie de
+Kanto finie, repartie avec le seul nouveau starter, y arrive aussi, trois fois sur trois. Avec le facultatif : tous les
+lieux, les 11 Pokémon uniques et les quatre dons. Seule sortie du rapport : dans une partie, un dresseur facultatif
+(Route Victoire, au fond) jamais battu. Kanto, Johto et Hoenn rendent le même rapport qu'avant.
 
 | Badge | Niveaux de l'équipe | Plus haut du Champion |
 |---|---|---|
@@ -67,15 +68,14 @@ Johto (graine 1) et Hoenn (graines 1 et 2) rendent le même rapport qu'avant.
 | Mine (Charles) | 47 à 59 | 41 |
 | Glaçon (Gladys) | 56 à 69 | 44 |
 | Hélio, Monde Distorsion | 61 à 74 | 48 |
+| Phare (Tanguy) | 64 à 80 | 50 |
+| Cynthia | 72 à 90 | 62 |
+| Mont Abrupt | 77 à 98 | 60 |
 
 L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la question de la courbe, déjà ouverte.
 
 ## Pour la suite
 
-- `unfinished` (`sinnoh-story.ts`) ferme la Route 222 et le bateau de Frimapic : à ouvrir tranche par
-  tranche, à retirer avec la dernière.
-- Les dresseurs de toute la région sont déjà posés, dans des lieux (`site`) que la trame n'a pas encore tous : le test
-  « site » de `sinnoh-region.test.ts` les tolère, à resserrer à la fin.
 - Un rival se place sur un lieu où l'on arrive, jamais dans la ville de l'Arène que l'on vient de battre : tout combat
   fini là pose `rivalFacedFlag` s'il attend déjà, et le départ ne le propose plus. Règle commune, même cas à Écorcia.
 
@@ -91,7 +91,12 @@ L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la questi
 - **Armand** ne se bat pas à tes côtés sur l'Île de Fer, qui reste facultative ; son Œuf éclot tout de suite en Riolu.
 - **Le tunnel du Mont Couronné** (Route 211) demande le badge Mine, pour ses rochers à pousser.
 - **Le Monde Distorsion** n'est pas un lieu de la carte : Hélio s'y affronte au bout des Colonnes Lances, Giratina attend là.
-- **Créfollet** attend au Lac Vérité au lieu de parcourir la région, Dialga et Palkia ne se rencontrent pas encore.
+- **Créfollet** attend au Lac Vérité au lieu de parcourir la région, Cresselia au bord de la Route 218, Régigigas
+  au pied de Frimapic, Motisma et Spiritomb près de leur lieu : aucun de ces lieux n'est sur la carte.
+- **Dialga et Palkia** (niveau 70) attendent aux Colonnes Lances après la Ligue, sans leurs orbes.
+- **Écartés** : Darkrai, Shaymin, Arceus et Manaphy, distribués à part dans les vrais jeux.
+- **Après la Ligue** : le bateau de Frimapic, la Route 224 et le fond de la Route Victoire s'ouvrent aux Maîtres de Sinnoh.
+- **L'Aire de Combat** : le combat à deux avec René contre Adrien, Tanguy et les autres devient un combat contre René.
 - **La Bicyclette** vient avec le Centre Galaxie de Vestigion, sans repasser par le magasin.
 - **Les Poké Balls** d'Aurore se reçoivent au labo, pas sur la Route 202.
 - **Écartés** : l'Arène d'Unionpolis de Diamant et Perle, restée dans les fichiers ; un dresseur seul dans les Ruines

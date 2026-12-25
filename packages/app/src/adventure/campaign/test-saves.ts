@@ -74,6 +74,9 @@ export const TEST_SAVE_NAMES = [
   "sinnoh-charles",
   "sinnoh-gladys",
   "sinnoh-colonnes-lances",
+  "sinnoh-tanguy",
+  "sinnoh-cynthia",
+  "sinnoh-mont-abrupt",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -219,6 +222,21 @@ const SINNOH_SITES_UNTIL_LAKES = [
   "lake-valor-galactic",
   "lake-verity-galactic",
 ];
+const SINNOH_UNTIL_SUNYSHORE = [...SINNOH_UNTIL_SNOWPOINT, "route-222-"];
+const SINNOH_UNTIL_LEAGUE = [
+  ...SINNOH_UNTIL_SUNYSHORE,
+  "route-223-",
+  "victory-road-south",
+  "victory-road-2",
+];
+const SINNOH_UNTIL_STARK_MOUNTAIN = [
+  ...SINNOH_UNTIL_LEAGUE,
+  "victory-road-north",
+  "route-225-",
+  "route-226-",
+  "route-227-",
+];
+const SINNOH_SITES_UNTIL_LEAGUE = ["galactic-hq", "spear-pillar"];
 const SINNOH_SITES_UNTIL_ETERNA = ["jubilife-galactic", "floaroma-meadow", "valley-windworks"];
 const SINNOH_VISITS_UNTIL_ETERNA = [
   "sinnoh-lake-verity",
@@ -1447,6 +1465,114 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     potions: 12,
     sites: [...SINNOH_SITES_UNTIL_ETERNA, ...SINNOH_SITES_UNTIL_LAKES, "galactic-hq"],
     siteBeforeLast: "spear-pillar",
+  },
+  // Devant Tanguy.
+  "sinnoh-tanguy": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "sunyshore-city",
+    lastCenter: "sunyshore-city",
+    team: [
+      { species: "starter", level: 58 },
+      { species: "staraptor", level: 57 },
+      { species: "luxray", level: 56 },
+      { species: "roselia", level: 55 },
+      { species: "rapidash", level: 57 },
+      { species: "garchomp", level: 58 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_SUNYSHORE,
+    gyms: [
+      "oreburgh-city",
+      "eterna-city",
+      "hearthome-city",
+      "veilstone-city",
+      "pastoria-city",
+      "canalave-city",
+      "snowpoint-city",
+    ],
+    rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
+    money: 100000,
+    potions: 12,
+    sites: [
+      ...SINNOH_SITES_UNTIL_ETERNA,
+      ...SINNOH_SITES_UNTIL_LAKES,
+      ...SINNOH_SITES_UNTIL_LEAGUE,
+    ],
+    gymBeforeLeader: "sunyshore-city",
+  },
+  // Devant Cynthia, au bout du Conseil 4.
+  "sinnoh-cynthia": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "pokemon-league",
+    lastCenter: "pokemon-league",
+    team: [
+      { species: "starter", level: 66 },
+      { species: "staraptor", level: 65 },
+      { species: "luxray", level: 64 },
+      { species: "roselia", level: 63 },
+      { species: "rapidash", level: 65 },
+      { species: "garchomp", level: 66 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_LEAGUE,
+    gyms: [
+      "oreburgh-city",
+      "eterna-city",
+      "hearthome-city",
+      "veilstone-city",
+      "pastoria-city",
+      "canalave-city",
+      "snowpoint-city",
+      "sunyshore-city",
+    ],
+    rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE, "pokemon-league"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
+    money: 150000,
+    potions: 12,
+    sites: [
+      ...SINNOH_SITES_UNTIL_ETERNA,
+      ...SINNOH_SITES_UNTIL_LAKES,
+      ...SINNOH_SITES_UNTIL_LEAGUE,
+    ],
+    siteBeforeLast: "sinnoh-elite-four",
+  },
+  // Maître de Sinnoh, devant Mars et Jupiter au Mont Abrupt.
+  "sinnoh-mont-abrupt": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "stark-mountain",
+    lastCenter: "survival-area",
+    team: [
+      { species: "starter", level: 70 },
+      { species: "staraptor", level: 69 },
+      { species: "luxray", level: 68 },
+      { species: "roselia", level: 67 },
+      { species: "rapidash", level: 69 },
+      { species: "garchomp", level: 70 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_STARK_MOUNTAIN,
+    gyms: [
+      "oreburgh-city",
+      "eterna-city",
+      "hearthome-city",
+      "veilstone-city",
+      "pastoria-city",
+      "canalave-city",
+      "snowpoint-city",
+      "sunyshore-city",
+    ],
+    rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE, "pokemon-league", "fight-area"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity", "volkner"],
+    money: 200000,
+    potions: 12,
+    sites: [
+      ...SINNOH_SITES_UNTIL_ETERNA,
+      ...SINNOH_SITES_UNTIL_LAKES,
+      ...SINNOH_SITES_UNTIL_LEAGUE,
+      "sinnoh-elite-four",
+    ],
+    siteBeforeLast: "stark-mountain",
   },
 };
 

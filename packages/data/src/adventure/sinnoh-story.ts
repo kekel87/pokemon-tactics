@@ -1,6 +1,13 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { KantoKeyItem } from "./kanto-story";
-import { badgeStep, flagStep, type RegionStory, rivalStep, type StoryPerson } from "./region-story";
+import {
+  badgeStep,
+  flagStep,
+  legendFlag,
+  type RegionStory,
+  rivalStep,
+  type StoryPerson,
+} from "./region-story";
 import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
@@ -33,12 +40,21 @@ export const SinnohFlag = {
   LakeAcuity: "sinnoh-lake-acuity",
   HeadquartersFreed: "sinnoh-galactic-hq-freed",
   SpearPillar: "sinnoh-spear-pillar",
+  VolknerMet: "sinnoh-volkner-met",
   HallOfFame: "sinnoh-hall-of-fame",
+  VictoryRoadDepths: "sinnoh-victory-road-depths",
+  StarkMountain: "sinnoh-stark-mountain",
 } as const;
 
 const SURF = { flag: SinnohFlag.Surf, badge: "fen-badge" } as const;
 const NEEDS_SURF = { needs: SURF, reason: "sinnoh.lock.surf" } as const;
 const AFTER_SPEAR_PILLAR = { flag: SinnohFlag.SpearPillar } as const;
+const CHAMPION = { flag: SinnohFlag.HallOfFame } as const;
+const BADGE_COUNT_FOR_LEAGUE = 8;
+const NEEDS_ALL_BADGES = {
+  needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE },
+  reason: "sinnoh.lock.badges",
+} as const;
 const NEEDS_STRENGTH = {
   needs: { badge: "mine-badge" },
   reason: "sinnoh.lock.strength",
@@ -51,12 +67,18 @@ const NEEDS_BICYCLE = {
 const ROUTE_201_RIVAL = "sinnoh-rival-route-201";
 const ROUTE_203_RIVAL = "sinnoh-rival-route-203";
 const ROUTE_209_RIVAL = "sinnoh-rival-route-209";
+const LEAGUE_RIVAL = "sinnoh-rival-pokemon-league";
+const FIGHT_AREA_RIVAL = "sinnoh-rival-fight-area";
 const PASTORIA_RIVAL = "sinnoh-rival-pastoria-city";
 const CANALAVE_RIVAL = "sinnoh-rival-canalave-city";
 const WORKS_KEY = "works-key";
 
 const ROWAN = { portrait: "rowan", name: "person.rowan" } as const satisfies StoryPerson<string>;
 const DAWN = { portrait: "dawn", name: "person.dawn" } as const satisfies StoryPerson<string>;
+const VOLKNER = {
+  portrait: "volkner",
+  name: "person.volkner",
+} as const satisfies StoryPerson<string>;
 const JUPITER = {
   portrait: "jupiter",
   name: "person.jupiter",
@@ -227,6 +249,14 @@ export const SINNOH_STORY = {
       gives: { flag: SinnohFlag.LakeAcuity },
       after: [{ by: BARRY, text: "sinnoh.barry.acuity" }],
     },
+    {
+      id: "volkner",
+      nodeId: "sunyshore-city",
+      label: "sinnoh.visit.volkner",
+      before: [{ by: VOLKNER, text: "sinnoh.volkner.lighthouse" }],
+      gives: { flag: SinnohFlag.VolknerMet },
+      after: [{ text: "sinnoh.volkner.gone" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -246,11 +276,23 @@ export const SINNOH_STORY = {
       needs: { badge: "fen-badge" },
     },
     { nodeId: "canalave-city", trainerPrefix: CANALAVE_RIVAL, text: "sinnoh.rival.canalave" },
+    { nodeId: "pokemon-league", trainerPrefix: LEAGUE_RIVAL, text: "sinnoh.rival.league" },
+    { nodeId: "fight-area", trainerPrefix: FIGHT_AREA_RIVAL, text: "sinnoh.rival.fightArea" },
+    {
+      nodeId: "survival-area",
+      trainerPrefix: "sinnoh-rival-survival-area",
+      text: "sinnoh.rival.survivalArea",
+      needs: { flag: SinnohFlag.StarkMountain },
+    },
   ],
   gymLocks: {
     "oreburgh-city": {
       needs: { flag: SinnohFlag.RoarkFound },
       reason: "sinnoh.lock.gymRoark",
+    },
+    "sunyshore-city": {
+      needs: { flag: SinnohFlag.VolknerMet },
+      reason: "sinnoh.lock.gymVolkner",
     },
   },
   sites: [
@@ -369,13 +411,53 @@ export const SINNOH_STORY = {
       label: "sinnoh.site.spearPillar",
       reward: { flag: SinnohFlag.SpearPillar, text: "sinnoh.reward.spearPillar" },
     },
+    {
+      id: "victory-road-depths",
+      nodeId: "victory-road-north",
+      label: "sinnoh.site.victoryRoadDepths",
+      lock: { needs: CHAMPION, reason: "sinnoh.lock.victoryRoadDepths" },
+      reward: { flag: SinnohFlag.VictoryRoadDepths, text: "sinnoh.reward.victoryRoadDepths" },
+    },
+    {
+      id: "sinnoh-elite-four",
+      nodeId: "pokemon-league",
+      label: "site.elite-four",
+      restartsOnDefeat: true,
+      lock: NEEDS_ALL_BADGES,
+      reward: { flag: SinnohFlag.HallOfFame, text: "reward.hallOfFame" },
+    },
+    {
+      id: "stark-mountain",
+      nodeId: "stark-mountain",
+      label: "sinnoh.site.starkMountain",
+      reward: { flag: SinnohFlag.StarkMountain, text: "sinnoh.reward.starkMountain" },
+    },
   ],
   legends: [
+    // Dans le Vieux Château et la Tour Sacrée, à deux pas de ces étapes.
+    {
+      species: "rotom",
+      level: 20,
+      nodeId: "eterna-forest-north",
+      needs: { badge: "forest-badge" },
+    },
+    { species: "spiritomb", level: 25, nodeId: "route-209-1" },
     { species: "giratina", level: 47, nodeId: "spear-pillar", needs: AFTER_SPEAR_PILLAR },
     { species: "uxie", level: 50, nodeId: "lake-acuity", needs: AFTER_SPEAR_PILLAR },
     { species: "azelf", level: 50, nodeId: "lake-valor", needs: AFTER_SPEAR_PILLAR },
     // Dans Platine il parcourt la région : ici il attend dans son lac.
     { species: "mesprit", level: 50, nodeId: "lake-verity", needs: AFTER_SPEAR_PILLAR },
+    { species: "dialga", level: 70, nodeId: "spear-pillar", needs: CHAMPION },
+    { species: "palkia", level: 70, nodeId: "spear-pillar", needs: CHAMPION },
+    // Elle parcourt la région depuis l'Île Pleine Lune, au large de Joliberges.
+    { species: "cresselia", level: 50, nodeId: "route-218-2", needs: CHAMPION },
+    {
+      species: "heatran",
+      level: 50,
+      nodeId: "stark-mountain",
+      needs: { flag: SinnohFlag.StarkMountain },
+    },
+    { species: "regigigas", level: 1, nodeId: "route-217-5", needs: CHAMPION },
   ],
   gifts: [
     {
@@ -467,14 +549,23 @@ export const SINNOH_STORY = {
       needs: { flag: SinnohFlag.HeadquartersFreed },
       reason: "sinnoh.lock.spearPillar",
     },
+    {
+      between: ["route-213-3", "route-222-1"],
+      needs: AFTER_SPEAR_PILLAR,
+      reason: "sinnoh.lock.sunyshore",
+    },
+    {
+      between: ["sunyshore-city", "route-223-1"],
+      needs: { badge: "beacon-badge" },
+      reason: "sinnoh.lock.waterfall",
+    },
+    { between: ["snowpoint-city", "fight-area"], needs: CHAMPION, reason: "sinnoh.lock.boat" },
+    {
+      between: ["pokemon-league", "route-224-1"],
+      needs: CHAMPION,
+      reason: "sinnoh.lock.route224",
+    },
   ],
-  unfinished: {
-    between: [
-      ["route-213-3", "route-222-1"],
-      ["snowpoint-city", "fight-area"],
-    ],
-    reason: "sinnoh.lock.unfinished",
-  },
   questSteps: [
     flagStep(SinnohFlag.LakeVerity, "lake-verity"),
     flagStep(SinnohFlag.PokedexReceived, "sandgem-town"),
@@ -504,6 +595,13 @@ export const SINNOH_STORY = {
     flagStep(SinnohFlag.LakeAcuity, "lake-acuity"),
     flagStep(SinnohFlag.HeadquartersFreed, "veilstone-city"),
     flagStep(SinnohFlag.SpearPillar, "spear-pillar"),
+    flagStep(SinnohFlag.VolknerMet, "sunyshore-city"),
+    badgeStep("leader-volkner", "sunyshore-city"),
+    rivalStep(LEAGUE_RIVAL, "pokemon-league"),
+    flagStep(SinnohFlag.HallOfFame, "pokemon-league"),
+    rivalStep(FIGHT_AREA_RIVAL, "fight-area"),
+    flagStep(SinnohFlag.StarkMountain, "stark-mountain"),
+    flagStep(legendFlag("heatran"), "stark-mountain"),
   ],
   placesWithoutSighting: [
     "lake-verity",

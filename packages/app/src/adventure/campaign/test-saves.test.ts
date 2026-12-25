@@ -120,6 +120,7 @@ describe("test saves", () => {
     ["sinnoh-lovis", "pastoria-city", "leader-wake"],
     ["sinnoh-charles", "canalave-city", "leader-byron"],
     ["sinnoh-gladys", "snowpoint-city", "leader-candice"],
+    ["sinnoh-tanguy", "sunyshore-city", "leader-volkner"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],

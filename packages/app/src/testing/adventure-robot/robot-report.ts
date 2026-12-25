@@ -136,6 +136,8 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [SinnohFlag.LakeAcuity]: "Lac Savoir",
   [SinnohFlag.HeadquartersFreed]: "QG de Voilaroc",
   [SinnohFlag.SpearPillar]: "Colonnes Lances",
+  [SinnohFlag.VolknerMet]: "Tanguy au phare",
+  [SinnohFlag.StarkMountain]: "Mont Abrupt",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
