@@ -294,7 +294,7 @@ export const TRAINER_CHARACTERS = {
   nemona: { id: "nemona", sprite: "fillette", portrait: "nemona" },
   arven: { id: "arven", sprite: "gamin", portrait: "arven" },
   penny: { id: "penny", sprite: "fillette", portrait: "penny" },
-  clavell: { id: "clavell", sprite: "red", portrait: "clavell" },
+  clavell: { id: "clavell", sprite: "montagnard", portrait: "clavell" },
   jacq: { id: "jacq", sprite: "gamin", portrait: "jacq" },
   geeta: { id: "geeta", sprite: "erika", portrait: "geeta" },
   katy: { id: "katy", sprite: "erika", portrait: "katy" },
