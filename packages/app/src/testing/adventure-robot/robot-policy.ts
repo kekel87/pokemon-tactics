@@ -1,4 +1,9 @@
-import { ADVENTURE_ITEMS, AdventureItemEffectKind, AdventureItemId } from "@pokemon-tactic/core";
+import {
+  ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
+  AdventureItemId,
+  MAX_LEVEL,
+} from "@pokemon-tactic/core";
 import { LEVEL_EVOLUTIONS, loadData, type WildEncounterSlot } from "@pokemon-tactic/data";
 import {
   ADVENTURE_TEAM_SIZE,
@@ -56,7 +61,9 @@ const USELESS_TRAINING_GAP = 20;
 
 /** Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel. */
 export function levelAfterLoss(level: number, foeLevel: number): number {
-  return level >= foeLevel + USELESS_TRAINING_GAP ? 0 : level + LEVELS_PER_LOSS;
+  return level >= foeLevel + USELESS_TRAINING_GAP
+    ? 0
+    : Math.min(MAX_LEVEL, level + LEVELS_PER_LOSS);
 }
 
 /** Part des PV qui reste à l'équipe, de 0 à 1. */
