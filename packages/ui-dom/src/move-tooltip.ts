@@ -1,6 +1,7 @@
 import type { HeldItemTypeSource, MoveBlockReason, MoveDefinition } from "@pokemon-tactic/core";
 import {
   AttackStatSource,
+  breaksScreens,
   CallMoveSourceKind,
   Category,
   ChargeReaction,
@@ -69,6 +70,7 @@ export const BLOCK_REASON_KEY: Record<MoveBlockReason, string> = {
   gravity: "moveTooltip.blocked.gravity",
   imprison: "moveTooltip.blocked.imprison",
   "heal-block": "moveTooltip.blocked.healBlock",
+  "sound-block": "moveTooltip.blocked.soundBlock",
   grudge: "moveTooltip.blocked.grudge",
   "choice-lock": "moveTooltip.blocked.choiceLock",
   "lock-in": "moveTooltip.blocked.lockIn",
@@ -180,6 +182,14 @@ export interface MoveTooltip {
   hide(): void;
 }
 
+function inflicts(move: MoveDefinition, status: StatusType): boolean {
+  return move.effects.some(
+    (effect) =>
+      effect.kind === EffectKind.Status &&
+      ("statuses" in effect ? effect.statuses.includes(status) : effect.status === status),
+  );
+}
+
 function rangeLabel(move: MoveDefinition): string | null {
   const targeting = move.targeting;
   switch (targeting.kind) {
@@ -235,6 +245,15 @@ export function tagLines(
   if (move.failsUnlessTargetAggressive === true) {
     keys.push("moveTooltip.tag.suckerPunch");
   }
+  if (move.requiresTargetItem === true) {
+    keys.push("moveTooltip.tag.requiresTargetItem");
+  }
+  if (move.requiresTargetFieldTerrain === true) {
+    keys.push("moveTooltip.tag.requiresTargetFieldTerrain");
+  }
+  if (breaksScreens(move)) {
+    keys.push("moveTooltip.tag.breaksScreens");
+  }
   if (move.isOhko === true) {
     keys.push("moveTooltip.tag.ohko");
   }
@@ -263,6 +282,8 @@ export function tagLines(
       keys.push("moveTooltip.tag.superFang");
     } else if (effect.kind === EffectKind.SmackDown) {
       keys.push("moveTooltip.tag.smackDown");
+    } else if (effect.kind === EffectKind.ClearFieldTerrain) {
+      keys.push("moveTooltip.tag.clearFieldTerrain");
     } else if (effect.kind === EffectKind.SetAbility) {
       keys.push(
         effect.abilityId === "simple"
@@ -488,15 +509,11 @@ export function tagLines(
   if (move.requiresEatenBerry === true) {
     keys.push("moveTooltip.tag.requiresBerry");
   }
-  if (
-    move.effects.some(
-      (effect) =>
-        effect.kind === EffectKind.Status &&
-        (("status" in effect && effect.status === StatusType.HealBlocked) ||
-          ("statuses" in effect && effect.statuses.includes(StatusType.HealBlocked))),
-    )
-  ) {
+  if (inflicts(move, StatusType.HealBlocked)) {
     keys.push("moveTooltip.tag.healBlock");
+  }
+  if (inflicts(move, StatusType.SoundBlocked)) {
+    keys.push("moveTooltip.tag.soundBlock");
   }
   const statusCure = move.effects.find((effect) => effect.kind === EffectKind.CureTeamStatus);
   if (statusCure?.kind === EffectKind.CureTeamStatus) {

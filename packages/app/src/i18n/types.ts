@@ -861,6 +861,7 @@ export interface Translations {
   "infoPanel.volatile.imprison": string;
   "infoPanel.volatile.destinyBond": string;
   "infoPanel.volatile.grudge": string;
+  "infoPanel.volatile.soundBlock": string;
   "infoPanel.volatile.healBlock": string;
   "infoPanel.volatile.slowStart": string;
   "infoPanel.volatile.wish": string;
@@ -953,6 +954,11 @@ export interface Translations {
   "moveTooltip.tag.actAfterUser": string;
   "moveTooltip.tag.swapAllyPositions": string;
   "moveTooltip.tag.markDefenseCurl": string;
+  "moveTooltip.tag.soundBlock": string;
+  "moveTooltip.tag.requiresTargetItem": string;
+  "moveTooltip.tag.requiresTargetFieldTerrain": string;
+  "moveTooltip.tag.breaksScreens": string;
+  "moveTooltip.tag.clearFieldTerrain": string;
   "moveTooltip.tag.healBlock": string;
   "moveTooltip.tag.spite": string;
   "moveTooltip.tag.removesItem": string;
@@ -999,6 +1005,7 @@ export interface Translations {
   "moveTooltip.blocked.heldItem": string;
   "moveTooltip.blocked.gravity": string;
   "moveTooltip.blocked.imprison": string;
+  "moveTooltip.blocked.soundBlock": string;
   "moveTooltip.blocked.healBlock": string;
   "moveTooltip.blocked.grudge": string;
   "moveTooltip.blocked.choiceLock": string;
@@ -1147,6 +1154,7 @@ export interface Translations {
   "moveTooltip.effect.hits": string;
   "moveTooltip.effect.heal": string;
   "moveTooltip.effect.inSun": string;
+  "moveTooltip.effect.onKo": string;
   "moveTooltip.effect.healByWeather": string;
   "moveTooltip.effect.reviveOrHeal": string;
   "moveTooltip.effect.bound": string;
@@ -1397,6 +1405,7 @@ export interface Translations {
   "battleLog.guardSplit": string;
   "battleLog.powerSplit": string;
   "battleLog.healPrevented": string;
+  "battleLog.heldItemTurnsOnHolder": string;
   "battleLog.heldItemActivated": string;
   "battleLog.heldItemConsumed": string;
   "battleLog.helpingHandPosted": string;
@@ -1503,6 +1512,8 @@ export interface Translations {
   "battleLog.status.frozen.removed": string;
   "battleLog.status.grudge.applied": string;
   "battleLog.status.grudge.removed": string;
+  "battleLog.status.sound-blocked.applied": string;
+  "battleLog.status.sound-blocked.removed": string;
   "battleLog.status.heal-blocked.applied": string;
   "battleLog.status.heal-blocked.removed": string;
   "battleLog.status.infatuated.applied": string;
@@ -1630,6 +1641,7 @@ export interface Translations {
   "describe.infoPanel.volatile.taunted": string;
   "describe.infoPanel.volatile.disabled": string;
   "describe.infoPanel.volatile.encored": string;
+  "describe.infoPanel.volatile.soundBlock": string;
   "describe.infoPanel.volatile.healBlock": string;
   "describe.infoPanel.volatile.lockIn": string;
   "describe.infoPanel.volatile.substitute": string;

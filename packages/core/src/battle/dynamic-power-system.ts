@@ -15,6 +15,7 @@ import { isInFieldGlobalZone } from "./field-global-system";
 import { isFallen } from "./fighters";
 import { happenedSinceLastAction } from "./happened-since-last-action";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
+import { pendingMetronomeSteps } from "./metronome-streak";
 import { rolloutEffectivePower } from "./rollout-streak";
 import { getEffectiveStat, isMajorStatus } from "./stat-modifier";
 
@@ -306,6 +307,18 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   [
     DynamicPowerKind.RolloutStreak,
     ({ move, attacker }) => rolloutEffectivePower(attacker, move.id),
+  ],
+  [
+    DynamicPowerKind.SuccessStreakDouble,
+    ({ move, attacker }) =>
+      Math.min(
+        move.dynamicPower?.maxPower ?? Number.POSITIVE_INFINITY,
+        move.power * (1 << pendingMetronomeSteps(attacker, move.id)),
+      ),
+  ],
+  [
+    DynamicPowerKind.SelfLoweredDouble,
+    ({ move, attacker }) => (attacker.hasFreshStatDrop === true ? move.power * 2 : move.power),
   ],
   [
     DynamicPowerKind.AllyFaintCountScaled,

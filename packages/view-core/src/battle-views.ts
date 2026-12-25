@@ -131,6 +131,7 @@ const TIMED_VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Disabled]: "infoPanel.volatile.disabled",
   [StatusType.Encored]: "infoPanel.volatile.encored",
   [StatusType.HealBlocked]: "infoPanel.volatile.healBlock",
+  [StatusType.SoundBlocked]: "infoPanel.volatile.soundBlock",
   [StatusType.Telekinesis]: "infoPanel.volatile.telekinesis",
   [StatusType.Electrified]: "infoPanel.volatile.electrified",
   [StatusType.SyrupCovered]: "infoPanel.volatile.syrupCovered",

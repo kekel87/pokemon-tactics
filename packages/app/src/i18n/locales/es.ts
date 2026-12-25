@@ -872,6 +872,7 @@ const es: Translations = {
   "infoPanel.volatile.imprison": "Sellar",
   "infoPanel.volatile.destinyBond": "Mismo Destino",
   "infoPanel.volatile.grudge": "Rabia",
+  "infoPanel.volatile.soundBlock": "Golpe Mordaza {turns}t",
   "infoPanel.volatile.healBlock": "Anticura {turns}t",
   "infoPanel.volatile.slowStart": "Inicio Lento {turns}t",
   "infoPanel.volatile.wish": "Deseo",
@@ -968,6 +969,11 @@ const es: Translations = {
   "moveTooltip.tag.actAfterUser": "⏫ El aliado objetivo actúa justo después de ti",
   "moveTooltip.tag.swapAllyPositions": "⇄ Intercambia posiciones con un aliado",
   "moveTooltip.tag.markDefenseCurl": "🌀 Duplica después la potencia de Rodar / Bola Hielo",
+  "moveTooltip.tag.soundBlock": "🔇 Sin movimientos de sonido (2 turnos)",
+  "moveTooltip.tag.requiresTargetItem": "🎒 Falla si el objetivo no lleva ningún objeto",
+  "moveTooltip.tag.requiresTargetFieldTerrain": "🌱 Falla si el objetivo no está sobre un campo",
+  "moveTooltip.tag.breaksScreens": "🧱 Rompe las barreras creadas por el objetivo",
+  "moveTooltip.tag.clearFieldTerrain": "🧹 Elimina el campo bajo el objetivo",
   "moveTooltip.tag.healBlock": "🚫 Anticura (2 turnos)",
   "moveTooltip.tag.spite": "⏳ Retrasa el siguiente turno del objetivo",
   "moveTooltip.tag.removesItem": "🗑️ Quita el objeto equipado del objetivo",
@@ -1015,6 +1021,7 @@ const es: Translations = {
   "moveTooltip.blocked.heldItem": "⛔ Prohibido por el objeto equipado",
   "moveTooltip.blocked.gravity": "⛔ Bloqueado por Gravedad",
   "moveTooltip.blocked.imprison": "⛔ Bloqueado por Sellar",
+  "moveTooltip.blocked.soundBlock": "⛔ Bloqueado por Golpe Mordaza",
   "moveTooltip.blocked.healBlock": "⛔ Bloqueado por Anticura",
   "moveTooltip.blocked.grudge": "⛔ Bloqueado por Rabia hasta el final del combate",
   "moveTooltip.blocked.choiceLock": "⛔ El usuario está limitado a un solo movimiento",
@@ -1191,6 +1198,7 @@ const es: Translations = {
   "moveTooltip.effect.hits": "👊 Golpea {hits} veces",
   "moveTooltip.effect.heal": "+{percent} % PS",
   "moveTooltip.effect.inSun": "(sol +{stages})",
+  "moveTooltip.effect.onKo": "⚔️ {stat} {stages} si debilita al objetivo",
   "moveTooltip.effect.healByWeather": "(sol {sun} %, otro clima {other} %)",
   "moveTooltip.effect.reviveOrHeal": "✨ Aliado: revive con {revive} % PS, o recupera {heal} %",
   "moveTooltip.effect.bound": "atrapado, -1/{divisor} PS por turno",
@@ -1449,6 +1457,8 @@ const es: Translations = {
   "battleLog.guardSplit": "¡{casterName} ha compartido su guardia con {targetName}!",
   "battleLog.powerSplit": "¡{casterName} ha compartido su fuerza con {targetName}!",
   "battleLog.healPrevented": "¡La curación de {name} ha sido bloqueada!",
+  "battleLog.heldItemTurnsOnHolder":
+    "¡{pokemonName} va a ser atacado por su propio objeto: {itemName}!",
   "battleLog.heldItemActivated": "¡Se ha activado {itemName} de {pokemonName}!",
   "battleLog.heldItemConsumed": "{pokemonName} ha usado el objeto {itemName}",
   "battleLog.helpingHandPosted": "¡{caster} se prepara para ayudar a {target}!",
@@ -1559,6 +1569,8 @@ const es: Translations = {
   "battleLog.status.frozen.removed": "{name} ya no está congelado",
   "battleLog.status.grudge.applied": "¡{name} guarda rabia!",
   "battleLog.status.grudge.removed": "La rabia de {name} se ha disipado.",
+  "battleLog.status.sound-blocked.applied": "¡{name} ya no puede usar movimientos de sonido!",
+  "battleLog.status.sound-blocked.removed": "{name} puede volver a usar movimientos de sonido.",
   "battleLog.status.heal-blocked.applied": "¡{name} no puede curarse!",
   "battleLog.status.heal-blocked.removed": "{name} puede volver a curarse.",
   "battleLog.status.infatuated.applied": "¡{name} se ha enamorado!",
@@ -1706,6 +1718,8 @@ const es: Translations = {
     "Uno de sus movimientos no se puede usar. El contador baja en cada uno de sus turnos.",
   "describe.infoPanel.volatile.encored":
     "Solo puede repetir su último movimiento. El contador baja en cada uno de sus turnos.",
+  "describe.infoPanel.volatile.soundBlock":
+    "No puede usar movimientos de sonido. El contador baja en cada uno de sus turnos.",
   "describe.infoPanel.volatile.healBlock":
     "No puede recibir curación ni usar movimientos curativos. El contador baja en cada uno de sus turnos.",
   "describe.infoPanel.volatile.lockIn":

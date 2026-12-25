@@ -1,6 +1,11 @@
 import { trainerDamage } from "../adventure/battle/adventure-battle-state";
 import { holdsAbilityShield } from "../battle/ability-shield";
-import { findAurasByCaster, isWithinAuraRadius } from "../battle/aura-system";
+import {
+  breaksScreens,
+  computeBrickBreakInteraction,
+  findAurasByCaster,
+  isWithinAuraRadius,
+} from "../battle/aura-system";
 import type { BattleEngine } from "../battle/BattleEngine";
 import { effectConditionHolds } from "../battle/condition-eval";
 import { CT_SLOWEST_MOVE } from "../battle/ct-costs";
@@ -37,6 +42,7 @@ import { shieldOf } from "../battle/shields";
 import { isRest } from "../battle/sleep-eligibility";
 import { clampStages, isMajorStatus } from "../battle/stat-modifier";
 import { hasSubstitute, ownLossOf, shouldSubstituteBlock } from "../battle/substitute-system";
+import { isKnownToLackRequirement } from "../battle/target-requirement";
 import { isTerrainImmune } from "../battle/terrain-effects";
 import { isFrozen, thawsWhatItWounds } from "../battle/thaw";
 import { ActionKind } from "../enums/action-kind";
@@ -906,6 +912,20 @@ function scoreUseMove(
     }
   }
 
+  // Esprit Frappeur, Métalliroue : perdues sur qui n'a pas ce qu'elles demandent, pour autant qu'on le sache.
+  if (
+    targetsHit.every((target) =>
+      isKnownToLackRequirement(
+        state,
+        move,
+        target,
+        capabilities.seesHiddenInfo || target.revealedItem === true,
+      ),
+    )
+  ) {
+    return -1;
+  }
+
   // Attraction guard-rail (attract, plan 154): fails on same-gender / genderless / already-infatuated
   // targets. Exclude it when no hit target is a valid infatuation candidate so the AI never wastes the
   // turn. Fine valuation (infatuate an identified sweeper) deferred.
@@ -1050,6 +1070,13 @@ function scoreUseMove(
     score += landing * scoreEncoreApplication(targetsHit, moveRegistry, weights);
   } else if (isTauntApplication) {
     score += statusOdds * scoreTauntApplication(targetsHit, moveRegistry, weights);
+  } else if (move.effects.some((effect) => appliesStatus(effect, StatusType.SoundBlocked))) {
+    const silenced = targetsHit.filter(
+      (target) =>
+        !target.volatileStatuses.some(({ type }) => type === StatusType.SoundBlocked) &&
+        target.moveIds.some((id) => moveRegistry.get(id)?.flags?.sound === true),
+    );
+    score += securesKo ? 0 : statusOdds * silenced.length * weights.statChanges;
   } else if (isSpiteApplication) {
     score += landing * scoreSpiteApplication(targetsHit, weights, state);
   } else if (isFlinchApplication) {
@@ -1111,6 +1138,33 @@ function scoreUseMove(
   // une esquive en cours) — non valorisé par le seul calcul de dégâts.
   if (move.effects.some((effect) => effect.kind === EffectKind.SmackDown)) {
     score += scoreSmackDown(targetsHit, engine, weights);
+  }
+
+  // Psycho-Croc, Taurogne et Casse-Brique : l'écran tombe aussi pour les coups d'après.
+  if (breaksScreens(move)) {
+    const screens = targetsHit.filter(
+      (target) => computeBrickBreakInteraction(state, target, move).breakAuraCasterId !== null,
+    );
+    score += landing * screens.length * weights.statChanges;
+  }
+
+  // Cryo-Pirouette, Métalliroue : le champ posé par l'adversaire part, le nôtre aussi.
+  if (move.effects.some((effect) => effect.kind === EffectKind.ClearFieldTerrain)) {
+    const foeIds = new Set(enemies.map(({ id }) => id));
+    const swept = state.fieldTerrains.filter(({ tiles }) =>
+      targetsHit.some(({ position }) => isOnTiles(position, tiles)),
+    );
+    for (const { casterId } of swept) {
+      score += landing * (foeIds.has(casterId) ? 1 : -1) * weights.statChanges;
+    }
+  }
+
+  // Dard Mortel : l'achever arme le lanceur.
+  if (securesKo && move.boostOnKo !== undefined) {
+    const { stat, stages } = move.boostOnKo;
+    const current = currentPokemon.statStages[stat];
+    score +=
+      ((clampStages(current, stages) - current) / stages) * landing * weights.statChanges * 1.5;
   }
 
   // Sanction Suprême : le talent tombe chez qui a agi depuis notre dernière action.

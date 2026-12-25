@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { FieldTerrain } from "../../enums/field-terrain";
 import { PlayerId } from "../../enums/player-id";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
+import { postFieldTerrain } from "../field-terrain-system";
 
 describe("steel-roller", () => {
   it("hits enemy at distance 3 and repositions caster adjacent to target", () => {
@@ -21,6 +23,7 @@ describe("steel-roller", () => {
     });
     const hpBefore = target.currentHp;
     const { engine, state } = buildMoveTestEngine([caster, target]);
+    postFieldTerrain(state, target, FieldTerrain.Grassy);
 
     const result = engine.submitAction(PlayerId.Player1, {
       kind: ActionKind.UseMove,

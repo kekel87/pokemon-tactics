@@ -868,6 +868,7 @@ const en: Translations = {
   "infoPanel.volatile.imprison": "Imprison",
   "infoPanel.volatile.destinyBond": "Destiny Bond",
   "infoPanel.volatile.grudge": "Grudge",
+  "infoPanel.volatile.soundBlock": "Throat Chop {turns}t",
   "infoPanel.volatile.healBlock": "Heal Block {turns}t",
   "infoPanel.volatile.slowStart": "Slow Start {turns}t",
   "infoPanel.volatile.wish": "Wish",
@@ -962,6 +963,12 @@ const en: Translations = {
   "moveTooltip.tag.actAfterUser": "⏫ Target ally acts right after you",
   "moveTooltip.tag.swapAllyPositions": "⇄ Swap places with an ally",
   "moveTooltip.tag.markDefenseCurl": "🌀 Doubles Rollout / Ice Ball power afterwards",
+  "moveTooltip.tag.soundBlock": "🔇 No sound moves (2 turns)",
+  "moveTooltip.tag.requiresTargetItem": "🎒 Fails if the target holds no item",
+  "moveTooltip.tag.requiresTargetFieldTerrain":
+    "🌱 Fails if the target stands on no terrain effect",
+  "moveTooltip.tag.breaksScreens": "🧱 Shatters the screens the target set up",
+  "moveTooltip.tag.clearFieldTerrain": "🧹 Clears the terrain effect under the target",
   "moveTooltip.tag.healBlock": "🚫 Heal Block (2 turns)",
   "moveTooltip.tag.spite": "⏳ Delays the target's next turn",
   "moveTooltip.tag.removesItem": "🗑️ Removes the target's held item",
@@ -1008,6 +1015,7 @@ const en: Translations = {
   "moveTooltip.blocked.heldItem": "⛔ Forbidden by the held item",
   "moveTooltip.blocked.gravity": "⛔ Blocked by Gravity",
   "moveTooltip.blocked.imprison": "⛔ Blocked by Imprison",
+  "moveTooltip.blocked.soundBlock": "⛔ Blocked by Throat Chop",
   "moveTooltip.blocked.healBlock": "⛔ Blocked by Heal Block",
   "moveTooltip.blocked.grudge": "⛔ Blocked by Grudge until the end of the battle",
   "moveTooltip.blocked.choiceLock": "⛔ The user is locked into a single move",
@@ -1167,6 +1175,7 @@ const en: Translations = {
   "moveTooltip.effect.hits": "👊 Hits {hits} times",
   "moveTooltip.effect.heal": "+{percent}% HP",
   "moveTooltip.effect.inSun": "(sun +{stages})",
+  "moveTooltip.effect.onKo": "⚔️ {stat} {stages} if it knocks out the target",
   "moveTooltip.effect.healByWeather": "(sun {sun}%, other weather {other}%)",
   "moveTooltip.effect.reviveOrHeal": "✨ Ally: revived at {revive}% HP, or healed by {heal}%",
   "moveTooltip.effect.bound": "trapped, -1/{divisor} HP per turn",
@@ -1423,6 +1432,7 @@ const en: Translations = {
   "battleLog.guardSplit": "{casterName} shared its Guard with {targetName}!",
   "battleLog.powerSplit": "{casterName} shared its Power with {targetName}!",
   "battleLog.healPrevented": "{name}'s healing was blocked!",
+  "battleLog.heldItemTurnsOnHolder": "{pokemonName} is about to be attacked by its {itemName}!",
   "battleLog.heldItemActivated": "{pokemonName}'s {itemName} activated!",
   "battleLog.heldItemConsumed": "{pokemonName} used its {itemName}",
   "battleLog.helpingHandPosted": "{caster} is ready to help {target}!",
@@ -1532,6 +1542,8 @@ const en: Translations = {
   "battleLog.status.frozen.removed": "{name} is no longer frozen",
   "battleLog.status.grudge.applied": "{name} is bearing a grudge!",
   "battleLog.status.grudge.removed": "{name}'s grudge faded.",
+  "battleLog.status.sound-blocked.applied": "{name} can't use sound moves anymore!",
+  "battleLog.status.sound-blocked.removed": "{name} can use sound moves again.",
   "battleLog.status.heal-blocked.applied": "{name} was prevented from healing!",
   "battleLog.status.heal-blocked.removed": "{name} can heal again.",
   "battleLog.status.infatuated.applied": "{name} fell in love!",
@@ -1679,6 +1691,8 @@ const en: Translations = {
     "One of its moves cannot be used. The counter goes down on each of its turns.",
   "describe.infoPanel.volatile.encored":
     "Can only repeat its last move. The counter goes down on each of its turns.",
+  "describe.infoPanel.volatile.soundBlock":
+    "Cannot use any sound move. The counter goes down on each of its turns.",
   "describe.infoPanel.volatile.healBlock":
     "Cannot be healed or use healing moves. The counter goes down on each of its turns.",
   "describe.infoPanel.volatile.lockIn":
