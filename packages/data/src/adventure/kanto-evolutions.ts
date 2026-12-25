@@ -9,6 +9,7 @@ import { GALAR_LEVEL_EVOLUTIONS } from "./galar-evolutions";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 import { KALOS_LEVEL_EVOLUTIONS } from "./kalos-evolutions";
+import { PALDEA_LEVEL_EVOLUTIONS } from "./paldea-evolutions";
 import { SINNOH_LEVEL_EVOLUTIONS } from "./sinnoh-evolutions";
 import { UNOVA_LEVEL_EVOLUTIONS } from "./unova-evolutions";
 
@@ -75,6 +76,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...KALOS_LEVEL_EVOLUTIONS,
   ...ALOLA_LEVEL_EVOLUTIONS,
   ...GALAR_LEVEL_EVOLUTIONS,
+  ...PALDEA_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse, sans `gender`, aucune branche d'un sexe. */
@@ -93,6 +95,8 @@ export interface ItemEvolution {
 }
 
 export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
+  { from: "capsakid", to: "scovillain", item: "fire-stone" },
+  { from: "tadbulb", to: "bellibolt", item: "thunder-stone" },
   { from: "pikachu", to: "raichu", item: "thunder-stone" },
   { from: "nidorina", to: "nidoqueen", item: "moon-stone" },
   { from: "nidorino", to: "nidoking", item: "moon-stone" },

@@ -25,6 +25,7 @@ import { HOENN_MAP } from "./world-map-hoenn.js";
 import { JOHTO_MAP } from "./world-map-johto.js";
 import { KALOS_MAP } from "./world-map-kalos.js";
 import { KANTO_MAP } from "./world-map-kanto.js";
+import { PALDEA_MAP } from "./world-map-paldea.js";
 import type { Coordinate, Crossing, Entrance, Point, RegionMap } from "./world-map-region.js";
 import { SINNOH_MAP } from "./world-map-sinnoh.js";
 import { UNOVA_MAP } from "./world-map-unova.js";
@@ -44,6 +45,7 @@ const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
   kalos: KALOS_MAP,
   alola: ALOLA_MAP,
   galar: GALAR_MAP,
+  paldea: PALDEA_MAP,
 };
 const MAP = regionMap(positionals[0]);
 
@@ -521,8 +523,16 @@ async function main(): Promise<void> {
     const kind = "size" in look ? "town" : "place";
     nodes.push({ id, kind, x: at[0], y: at[1], name: id, ...look });
   }
-  for (const { id, route, at, water } of MAP.addedSteps ?? []) {
-    nodes.push({ id, kind: "step", x: at[0], y: at[1], route, ...(water ? { water } : {}) });
+  for (const { id, route, area, at, water } of MAP.addedSteps ?? []) {
+    nodes.push({
+      id,
+      kind: "step",
+      x: at[0],
+      y: at[1],
+      route,
+      ...(area === undefined ? {} : { area }),
+      ...(water ? { water } : {}),
+    });
   }
 
   const positions = new Map(nodes.map((node) => [node.id, [node.x, node.y] as const]));

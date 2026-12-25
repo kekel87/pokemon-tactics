@@ -909,6 +909,79 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 4, 22),
       at(shop, 36, 24),
     ]),
+    // Paldea.
+    "cabo-poco": compose(56, [
+      at(house("orange"), 3, 2),
+      at(shrub(), 23, 5),
+      at(house("straw"), 34, 2),
+      at(houseWide("orange"), 17, 20),
+    ]),
+    "los-platos": compose(56, [
+      at(houseWide("straw"), 2, 1),
+      at(house("orange"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    mesagoza: compose(76, [
+      at(departmentStore(), 0, 0),
+      at(houseWide("orange"), 42, 4),
+      at(center, 8, 34),
+      at(shop, 42, 36),
+    ]),
+    cortondo: compose(56, [
+      at(houseWide("straw"), 2, 1),
+      at(house("straw"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    artazon: compose(56, [
+      at(houseWide("teal"), 2, 1),
+      at(house("orange"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    levincia: compose(64, [
+      at(harborOffice(), 0, 0),
+      at(houseWide("teal"), 34, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    cascarrafa: compose(56, [
+      at(houseWide("orange"), 2, 1),
+      at(house("blue"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "porto-marinada": compose(64, [
+      at(harborOffice(), 0, 0),
+      at(houseWide("blue"), 34, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    medali: compose(56, [
+      at(houseWide("red"), 2, 1),
+      at(house("straw"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    zapapico: compose(56, [
+      at(houseWide("brown"), 2, 1),
+      at(house("brown"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    montenevera: compose(56, [
+      at(houseWide("slate"), 2, 1),
+      at(house("purple"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    alfornada: compose(56, [
+      at(houseWide("orange"), 2, 1),
+      at(house("brown"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
     // Galar.
     postwick: compose(56, [
       at(house("slate"), 3, 2),
