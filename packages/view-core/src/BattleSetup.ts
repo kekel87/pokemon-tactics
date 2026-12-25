@@ -313,11 +313,15 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
         ...lockedMegaStones(definitionId, heldItemIds),
       ],
     };
-    const evolution = megaEvolutionWith(
-      definitionId,
-      heldItemId,
-      config.moveOverrides?.[placement.pokemonId] ?? definition.movepool.slice(0, 4),
-    );
+    // No Mega Evolution in Adventure, not even Rayquaza's, which needs a move and no stone.
+    const evolution =
+      config.adventure === undefined
+        ? megaEvolutionWith(
+            definitionId,
+            heldItemId,
+            config.moveOverrides?.[placement.pokemonId] ?? definition.movepool.slice(0, 4),
+          )
+        : undefined;
     const mega = evolution && pokemonDefinitions.get(evolution.definitionId);
     if (evolution && mega) {
       overrides.mega = { evolution, definition: mega };

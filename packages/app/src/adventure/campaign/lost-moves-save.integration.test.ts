@@ -13,6 +13,7 @@ import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { ALL_REGIONS } from "../story/regions";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import {
+  type AdventureSave,
   createOwnedPokemon,
   exportAdventureSave,
   importAdventureSave,
@@ -103,31 +104,10 @@ describe("an Adventure save whose Pokémon know moves their species lost", () =>
     async (species, moveIds) => {
       const save = migrateSave(JSON.parse(JSON.stringify(oldSave())));
       save.team = save.team.filter((pokemon) => pokemon.species === species);
-      const encounter: AdventureEncounter = {
-        kind: "wild",
-        nodeId: "route-1-1",
-        foes: [{ species: "pidgey", level: 3 }],
-      };
-      const node = new WorldMapGraph(await loadKantoWorldMap()).node(encounter.nodeId);
-      const { setup } = buildAdventureCombat(save, encounter, node, () => 0);
-      const format = battleFormat(pocArena, setup.formatKey, setup.teams);
-      if (setup.adventure === undefined || format === undefined) {
-        throw new Error("not an Adventure battle");
-      }
-      const placementTeams = placementTeamsOf(setup.teams);
-      const placements = drawAssistedPlacements({
-        map: pocArena,
-        format,
-        placementTeams,
-        assisted: assistedPlacementFor(setup.adventure.trainerIds, format, pocArena),
-        randomSeed: 1,
-      });
+      const newBattle = await adventureBattle(save, "pidgey", 3);
       const played = new Set<string>();
       for (const moveId of moveIds) {
-        const { engine, state } = buildBattle(
-          { setup, placementTeams, placements, seed: 1 },
-          pocArena,
-        );
+        const { engine, state } = newBattle();
         const mon = [...state.pokemon.values()].find((entry) => entry.definitionId === species);
         const foe = [...state.pokemon.values()].find((entry) => entry.definitionId === "pidgey");
         if (mon === undefined || foe === undefined) {
@@ -167,7 +147,46 @@ describe("an Adventure save whose Pokémon know moves their species lost", () =>
   });
 });
 
+/** Un combat d'Aventure contre ce sauvage, sur la carte d'essai ; chaque appel du résultat le recommence. */
+async function adventureBattle(save: AdventureSave, species: string, level: number) {
+  const encounter: AdventureEncounter = {
+    kind: "wild",
+    nodeId: "route-1-1",
+    foes: [{ species, level }],
+  };
+  const node = new WorldMapGraph(await loadKantoWorldMap()).node(encounter.nodeId);
+  const { setup } = buildAdventureCombat(save, encounter, node, () => 0);
+  const format = battleFormat(pocArena, setup.formatKey, setup.teams);
+  if (setup.adventure === undefined || format === undefined) {
+    throw new Error("not an Adventure battle");
+  }
+  const placementTeams = placementTeamsOf(setup.teams);
+  const placements = drawAssistedPlacements({
+    map: pocArena,
+    format,
+    placementTeams,
+    assisted: assistedPlacementFor(setup.adventure.trainerIds, format, pocArena),
+    randomSeed: 1,
+  });
+  return () => buildBattle({ setup, placementTeams, placements, seed: 1 }, pocArena);
+}
+
 describe("Mega Evolution in Adventure", () => {
+  it("is out of reach of Rayquaza too, wild or owned, even with Dragon Ascent", async () => {
+    expect(megaEvolutionWith("rayquaza", undefined, ["dragon-ascent"])).toBeDefined();
+    const save = newAdventureSave("Red");
+    save.team.push({
+      ...createOwnedPokemon(save, "rayquaza", 100, createPrng(1)),
+      moveIds: ["dragon-ascent"],
+    });
+    const { state } = (await adventureBattle(save, "rayquaza", 100))();
+    const dragons = [...state.pokemon.values()].filter((mon) => mon.definitionId === "rayquaza");
+
+    expect(dragons).toHaveLength(2);
+    expect(dragons.some((mon) => mon.moveIds.includes("dragon-ascent"))).toBe(true);
+    expect(dragons.map((mon) => mon.megaEvolution)).toEqual([undefined, undefined]);
+  });
+
   it("is out of reach of every Pokémon met, which holds nothing", () => {
     const met = new Set(
       ALL_REGIONS.flatMap(({ trainers, encounters }) =>
