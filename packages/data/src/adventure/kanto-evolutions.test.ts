@@ -1,6 +1,7 @@
 import { isAdventureItemId, PokemonGender } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import pokemonReference from "../../reference/pokemon.json";
+import { getSpeciesId } from "../loaders/reference-index";
 import {
   ITEM_EVOLUTIONS,
   itemEvolutionOf,
@@ -16,8 +17,8 @@ const generationOf = new Map(
 );
 
 describe("evolutions of the Adventure", () => {
-  /** Une forme régionale a la génération de sa région, pas celle de son espèce. */
-  const generation = (species: string) => generationOf.get(species.replace(/-alola$/, ""));
+  /** Une forme compte pour son espèce. */
+  const generation = (species: string) => generationOf.get(getSpeciesId(species));
 
   it("only evolves known species into the first seven generations", () => {
     for (const evolution of [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS]) {
@@ -74,5 +75,15 @@ describe("evolutions of the Adventure", () => {
     expect(evolved("burmy", PokemonGender.Male)).toEqual(["mothim", "mothim"]);
     expect(evolved("combee", PokemonGender.Female)).toEqual(["vespiquen", "vespiquen"]);
     expect(evolved("combee", PokemonGender.Male)).toEqual([undefined, undefined]);
+  });
+
+  it("follows the gender of Espurr and Salandit", () => {
+    const evolved = (species: string, gender: PokemonGender) =>
+      levelEvolutionOf({ species, gender }, 33)?.to;
+
+    expect(evolved("espurr", PokemonGender.Male)).toBe("meowstic");
+    expect(evolved("espurr", PokemonGender.Female)).toBe("meowstic-f");
+    expect(evolved("salandit", PokemonGender.Male)).toBeUndefined();
+    expect(evolved("salandit", PokemonGender.Female)).toBe("salazzle");
   });
 });
