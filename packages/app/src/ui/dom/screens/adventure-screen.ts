@@ -2,7 +2,6 @@ import type { AdventureRegionId } from "@pokemon-tactic/data";
 import {
   type AdventureSave,
   exportAdventureSave,
-  exportUnreadableSave,
   importAdventureSave,
   newAdventureSave,
   unreadableSaves,
@@ -13,6 +12,7 @@ import { ALL_REGIONS } from "../../../adventure/story/regions";
 import { story } from "../../../adventure/story/story-text";
 import { takeTestSaveRequest } from "../../../app/adventure-unlock";
 import type { Navigate, Screen } from "../../../app/screen-manager";
+import { exportUnreadableCopy } from "../../../app/unreadable-copies";
 import { t } from "../../../i18n";
 import { bindScreenInput, el, menuButton } from "./elements";
 
@@ -115,13 +115,13 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
       buttons.append(menuButton(story("adventure.export"), () => exportAdventureSave(save)));
     }
     // Après `currentAdventure`, qui met de côté une partie illisible.
-    const unreadable = unreadableSaves();
+    const unreadable = unreadableSaves.list();
     unreadable.forEach((text, index) => {
       const label =
         unreadable.length === 1
           ? story("adventure.exportUnreadable")
           : story("adventure.exportUnreadableNumbered", { number: index + 1 });
-      buttons.append(menuButton(label, () => exportUnreadableSave(text, index)));
+      buttons.append(menuButton(label, () => exportUnreadableCopy("aventure", text, index)));
     });
     buttons.append(menuButton(t("battleMode.back"), goBack));
 
