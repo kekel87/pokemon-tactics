@@ -91,6 +91,8 @@ export const TEST_SAVE_NAMES = [
   "unova-aloe",
   "unova-artie",
   "unova-meanville",
+  "unova-bardane",
+  "unova-carolina",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -286,6 +288,27 @@ const UNOVA_SITES_UNTIL_CASTELIA = [
   "wellspring-plasma",
   "pinwheel-plasma",
   "castelia-plasma",
+];
+const UNOVA_UNTIL_DRIFTVEIL = [
+  ...UNOVA_UNTIL_CASTELIA,
+  "unova-route-4-",
+  "nimbasa-city",
+  "unova-route-5-",
+  "cold-storage",
+  "driftveil-city",
+];
+const UNOVA_RIVALS_UNTIL_DRIFTVEIL = [
+  ...UNOVA_RIVALS_UNTIL_CASTELIA,
+  "unova-route-4-1",
+  "unova-route-4-3",
+  "nimbasa-city",
+  "unova-route-5-1",
+];
+const UNOVA_VISITS_UNTIL_DRIFTVEIL = [...UNOVA_VISITS_UNTIL_CASTELIA, "unova-clay"];
+const UNOVA_SITES_UNTIL_DRIFTVEIL = [
+  ...UNOVA_SITES_UNTIL_CASTELIA,
+  "nimbasa-plasma",
+  "cold-storage-plasma",
 ];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
@@ -1270,6 +1293,59 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     sites: UNOVA_SITES_UNTIL_CASTELIA,
     money: 18000,
     potions: 8,
+  },
+  // Devant Bardane : le Hangar Frigorifique est vidé.
+  "unova-bardane": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "driftveil-city",
+    lastCenter: "driftveil-city",
+    team: [
+      { species: "starter", level: 32 },
+      { species: "herdier", level: 30 },
+      { species: "boldore", level: 31 },
+      { species: "gurdurr", level: 31 },
+      { species: "krokorok", level: 30 },
+      { species: "swadloon", level: 30 },
+    ],
+    clearedPrefixes: UNOVA_UNTIL_DRIFTVEIL,
+    gyms: 4,
+    rivals: UNOVA_RIVALS_UNTIL_DRIFTVEIL,
+    visits: UNOVA_VISITS_UNTIL_DRIFTVEIL,
+    sites: UNOVA_SITES_UNTIL_DRIFTVEIL,
+    money: 25000,
+    potions: 8,
+    gymBeforeLeader: "driftveil-city",
+  },
+  // Devant Carolina : la cloche de la Tour des Cieux a sonné.
+  "unova-carolina": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "mistralton-city",
+    lastCenter: "mistralton-city",
+    team: [
+      { species: "starter", level: 36 },
+      { species: "stoutland", level: 35 },
+      { species: "boldore", level: 34 },
+      { species: "gurdurr", level: 34 },
+      { species: "krokorok", level: 34 },
+      { species: "galvantula", level: 36 },
+    ],
+    clearedPrefixes: [
+      ...UNOVA_UNTIL_DRIFTVEIL,
+      "unova-route-6-",
+      "chargestone-cave-",
+      "unova-route-7-",
+      "celestial-tower",
+      "mistralton-city",
+    ],
+    gyms: 5,
+    rivals: [...UNOVA_RIVALS_UNTIL_DRIFTVEIL, "unova-route-6-1", "chargestone-cave-north"],
+    visits: [...UNOVA_VISITS_UNTIL_DRIFTVEIL, "unova-celestial-bell"],
+    sites: UNOVA_SITES_UNTIL_DRIFTVEIL,
+    money: 32000,
+    potions: 10,
+    gymBeforeLeader: "mistralton-city",
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {
