@@ -450,7 +450,7 @@ function canPlayOverMusic(soundId: string): boolean {
     return false;
   }
   if (!isSoundLoaded(soundId)) {
-    preloadSoundBundle();
+    preloadSoundBundle([soundId]);
     return false;
   }
   return true;

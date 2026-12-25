@@ -44,11 +44,13 @@ export function battleAudioReady(
   musicId: string | undefined,
   pokemonIds: readonly string[],
   spritesReady: Promise<unknown> = Promise.resolve(),
+  /** Played by this battle and no other kind: the Adventure's. */
+  extraSoundIds: readonly string[] = [],
 ): Promise<void> {
-  const cries = pokemonIds.map(cryId);
+  const soundIds = [...pokemonIds.map(cryId), ...extraSoundIds];
   const loadSounds = (): Promise<void> => {
     forgetFailedSounds();
-    return soundBundleReady(cries);
+    return soundBundleReady(soundIds);
   };
   return settledWithinCap([
     spritesReady.then(loadSounds, loadSounds),

@@ -1173,13 +1173,13 @@ export function createCombatScene(options: CombatSceneOptions): CombatScene {
       positionOnTile(created);
       billboards.push(created);
       billboardByTile.set(`${entry.spawn.x},${entry.spawn.y}`, created);
-      // Latest species asked for: a form whose generation is still downloading must not land
+      // Latest species asked for: a form whose file is still downloading must not land
       // after a later request (plan 267).
       let speciesRequest = 0;
       const showSpecies = (definitionId: string): Promise<void> => {
         speciesRequest += 1;
         const request = speciesRequest;
-        // The old sprite stays up while the form's generation downloads: never a missing sprite.
+        // The old sprite stays up while the form's file downloads: never a missing sprite.
         return loadSprites([definitionId])
           .then(() => {
             if (request === speciesRequest) {
