@@ -205,8 +205,12 @@ export function createBattleAudio(deps: BattleAudioDeps): BattleAudio {
         }
         return;
       }
+      // Chant Flamboyant's source stays silent past the ceiling: its sounds start with the attack.
+      const firstMs = Math.min(...events.map(([atMs]) => atMs));
+      const leadMs = firstMs >= ATTACK_SOUND_MAX_MS ? firstMs : 0;
       let lastEndMs = 0;
-      for (const [atMs, soundId, volume, rate] of events) {
+      for (const [sourceMs, soundId, volume, rate] of events) {
+        const atMs = sourceMs - leadMs;
         if (atMs >= ATTACK_SOUND_MAX_MS) {
           continue;
         }
