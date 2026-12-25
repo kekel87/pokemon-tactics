@@ -106,6 +106,7 @@ const VOLATILE_LABEL: Partial<Record<StatusType, string>> = {
   [StatusType.Confused]: "status.confused",
   [StatusType.Seeded]: "status.seeded",
   [StatusType.Trapped]: "status.trapped",
+  [StatusType.Flinch]: "status.flinched",
   [StatusType.Infatuated]: "status.infatuated",
   [StatusType.Intimidated]: "status.intimidated",
   [StatusType.LockedOn]: "status.lockedOn",

@@ -1426,6 +1426,7 @@ const es: Translations = {
   "battleLog.magnitude": "¡Magnitud {level}!",
   "battleLog.allOutAttack": "¡{name} va con todo en este ataque!",
   "battleLog.moveFailed.noFooting":
+    "¡No puede ser: uno de los dos no se sostendría en la casilla del otro!",
   "battleLog.moveFailed.nothingToGiveBack": "¡{name} no tiene ningún golpe que devolver!",
   "battleLog.moveFailed.trapNotTriggered": "¡La trampa de {name} no se ha activado!",
   "battleLog.moveMissed": "¡El ataque de {name} ha fallado!",
@@ -1633,6 +1634,8 @@ const es: Translations = {
     "Pierde 1/8 de sus PS máximos al final de cada turno, que recupera el usuario. Termina si el usuario se debilita. Los Pokémon de tipo Planta son inmunes.",
   "describe.status.trapped":
     "Ya no puede desplazarse, pero aún puede atacar. Según la causa, dura 4 o 5 de sus turnos (con daño en cada uno) o mientras el Pokémon que lo retiene siga adyacente. Ser empujado lo libera.",
+  "describe.status.flinched":
+    "Tiene miedo: pierde su próximo turno, sin desplazarse ni atacar. Solo puede girarse.",
   "describe.status.infatuated":
     "Un 50 % de probabilidad cada turno de perder su acción, mientras el Pokémon que lo enamoró siga adyacente.",
   "describe.status.intimidated":
