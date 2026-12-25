@@ -62,6 +62,7 @@ import {
   resetStatStages,
   resolveBaseTypes,
   restoreHp,
+  StatChangeOrigin,
   StatName,
   StatusType,
   settleParadoxStat,
@@ -75,6 +76,7 @@ import {
   turnBattleForm,
   WEATHER_DEFAULT_DURATION,
   Weather,
+  withStatOrigin,
 } from "@pokemon-tactic/core";
 
 const SYNC_STATUSES: ReadonlySet<StatusTypeAlias> = new Set<StatusTypeAlias>([
@@ -402,7 +404,7 @@ function intimidationItemReaction(
     return;
   }
   const result = item.onIntimidated(target);
-  events.push(...result.events);
+  events.push(...result.events.map((event) => withStatOrigin(event, StatChangeOrigin.OwnItem)));
   if (result.consumeItem) {
     consumeHeldItem(target, { isBerry: item.isBerry });
   }
