@@ -4,6 +4,7 @@ export {
   AdventureRegionId,
   HOENN_REGION,
   JOHTO_REGION,
+  KALOS_REGION,
   KANTO_REGION,
   SINNOH_REGION,
   UNOVA_REGION,
@@ -22,6 +23,8 @@ export type { LevelEvolution } from "./adventure/johto-evolutions";
 export { JohtoFlag } from "./adventure/johto-story";
 export { JOHTO_TRAINERS } from "./adventure/johto-trainers";
 export { loadJohtoWorldMap } from "./adventure/johto-world-map";
+export { KalosFlag } from "./adventure/kalos-story";
+export { loadKalosWorldMap } from "./adventure/kalos-world-map";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export {
   hasPersonality,
