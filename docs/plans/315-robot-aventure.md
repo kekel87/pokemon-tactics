@@ -18,6 +18,11 @@
 Options : `--starters bulbasaur,squirtle`, `--seeds 1,2,3` (une partie par starter et par graine), `--max-battles`,
 `--verbose` (journal des étapes et des défaites). La même graine rejoue la même partie.
 
+Pour les mesures d'équilibre : `--fights <fichier>` ajoute une ligne JSON par partie, avec chaque combat (niveaux des deux
+camps, PV à l'entrée, tours, soins, résultat) ; `--no-potions` interdit les soins en combat ; `--save` reprend une partie
+de la même région ou, venue d'une autre, la fait voyager, avec l'ancienne équipe, avec `--fresh-team` (le nouveau starter
+seul) ou `--with-starter` (il remplace le plus faible).
+
 ## Ce qui est vrai, ce qui est simulé
 
 Le robot ne connaît aucune règle. Il passe par ce que les écrans appellent : `AdventureDirector` (actions des lieux,
@@ -34,10 +39,11 @@ Les règles qui vivaient dans un écran en sont sorties, sans rien changer au je
   45 % des PV et lance ses balls sur un sauvage affaibli.
 - **Équipe** : jusqu'à 6 Pokémon, de familles différentes, au fil des badges ; les plus forts en tête.
 - **Soins** : au Centre le plus proche dès qu'un Pokémon est K.O. ou que l'équipe passe sous les deux tiers des PV,
-  y compris entre deux combats d'une Arène ou de la Ligue.
+  y compris entre deux combats d'une Arène ou de la Ligue. Il rentre par un chemin sans dresseur ni rival s'il y en a un.
 - **Achats** : 8 balls tant que l'équipe n'est pas complète, 8 soins, puis l'objet d'évolution utile.
 - **Capacités** : il garde les plus puissantes, avec la précision et le bonus de type.
-- **Défaite** : il s'entraîne contre des sauvages jusqu'à gagner 2 niveaux (moyenne des 3 plus forts), puis retente.
+- **Défaite** : il s'entraîne contre des sauvages jusqu'à gagner 2 niveaux (moyenne des 3 plus forts), puis retente ;
+  s'il dépassait déjà l'adversaire de 20 niveaux, il retente aussitôt.
 
 ## Bornes
 
