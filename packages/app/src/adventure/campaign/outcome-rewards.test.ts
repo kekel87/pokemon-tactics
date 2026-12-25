@@ -1,6 +1,7 @@
 import { AdventureRegionId } from "@pokemon-tactic/data";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLanguage } from "../../i18n";
+import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import type { AdventureBattleOutcome } from "./adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
 import { buildOutcomeRewards } from "./outcome-rewards";
@@ -19,6 +20,14 @@ function wildWin(defeatedLevel: number): AdventureBattleOutcome {
 }
 
 describe("buildOutcomeRewards", () => {
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", createLocalStorageStub().storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("shows the experience, the levels taken and the bar, without touching the save", () => {
     const save = newAdventureSave("Red");
     const starter = createOwnedPokemon(save, "charmander", 5, () => 0);
