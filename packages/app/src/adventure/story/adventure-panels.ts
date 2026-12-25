@@ -4,6 +4,7 @@ import {
   AdventureItemEffectKind,
   AdventureItemId,
   experienceForLevel,
+  type HeldItemId,
   isAdventureItemId,
   MAX_LEVEL,
   PokemonGender,
@@ -23,6 +24,7 @@ import { getLanguage, t } from "../../i18n";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { getTypeIconUrl } from "../../team/asset-paths";
+import { getItemIconUrl } from "../../team/item-icon-sheet";
 import { getPortraitUrl } from "../../team/portrait-sheet";
 import { focusFromScript, renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
@@ -34,6 +36,12 @@ import {
   raiseInTeam,
 } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import {
+  carriedMegaStones,
+  giveMegaStone,
+  isMegaStone,
+  otherMegaStone,
+} from "../campaign/mega-stones";
 import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
@@ -115,8 +123,19 @@ export class AdventurePanels {
       const nodes: HTMLElement[] = [this.title(story("menu.team"))];
       const teamGrid = el("div", "adv-team");
       nodes.push(teamGrid);
+      const megaStones = carriedMegaStones(save);
       save.team.forEach((pokemon, index) => {
         const actions: HTMLButtonElement[] = [];
+        const otherStone = otherMegaStone(save, pokemon);
+        if (otherStone !== undefined) {
+          actions.push(
+            this.button(
+              story("panel.takeStone", { item: itemName(otherStone) }),
+              () => this.change((draft) => giveMegaStone(draft, pokemon.uid, otherStone)),
+              "adv-team-stone",
+            ),
+          );
+        }
         if (index > 0) {
           actions.push(
             this.button(
@@ -144,7 +163,7 @@ export class AdventurePanels {
             ),
           );
         }
-        teamGrid.append(pokemonCard(pokemon, actions));
+        teamGrid.append(pokemonCard(pokemon, actions, megaStones.get(pokemon.uid)));
       });
       nodes.push(this.subtitle(story("panel.box")));
       if (save.box.length === 0) {
@@ -183,7 +202,8 @@ export class AdventurePanels {
           isAdventureItemId(entry[0]) && (entry[1] ?? 0) > 0,
       );
       // Le Pokédex a son entrée au menu : il n'est pas rangé au Sac.
-      const keyItems = save.keyItems.filter((key) => key !== KeyItem.Pokedex);
+      const keyItems = save.keyItems.filter((key) => key !== KeyItem.Pokedex && !isMegaStone(key));
+      const megaStones = save.keyItems.filter(isMegaStone);
       if (owned.length === 0 && keyItems.length === 0) {
         nodes.push(this.note(story("panel.empty")));
       }
@@ -210,7 +230,13 @@ export class AdventurePanels {
       if (keyItems.length > 0) {
         nodes.push(this.subtitle(story("panel.keyItems")));
         for (const key of keyItems) {
-          nodes.push(iconRow(keyItemIcon(key), itemName(key), "", []));
+          nodes.push(iconRow(adventureItemIcons.url(keyItemIcon(key)), itemName(key), "", []));
+        }
+      }
+      if (megaStones.length > 0) {
+        nodes.push(this.subtitle(story("panel.megaStones")));
+        for (const stone of megaStones) {
+          nodes.push(iconRow(getItemIconUrl(stone), itemName(stone), "", []));
         }
       }
       nodes.push(this.subtitle(regionalStory(save, "panel.badgeCase")));
@@ -384,7 +410,12 @@ function portraitImage(species: string): HTMLImageElement {
   return portrait;
 }
 
-function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[]): HTMLElement {
+/** `megaStone` : celle qu'il porte. */
+function pokemonCard(
+  pokemon: OwnedPokemon,
+  actions: readonly HTMLButtonElement[],
+  megaStone?: HeldItemId,
+): HTMLElement {
   const card = el("div", "adv-card");
   const maxHp = maxHpOf(pokemon);
   card.dataset.fainted = String(pokemon.currentHp <= 0);
@@ -442,6 +473,14 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[
 
   const body = el("div", "adv-grow");
   body.append(head, hp, xpBar, moves);
+  if (megaStone !== undefined) {
+    const held = el("small", "adv-mega-stone", "adv-mega-stone");
+    const icon = el("img");
+    icon.src = getItemIconUrl(megaStone);
+    icon.alt = "";
+    held.append(icon, itemName(megaStone));
+    body.append(held);
+  }
   const missing = missingObedience(requireAdventure(), pokemon);
   if (missing !== null) {
     const warning = el("small", "adv-warning", "adv-disobeys");
@@ -521,7 +560,7 @@ function itemRow(
   actions: readonly HTMLButtonElement[],
 ): HTMLElement {
   return iconRow(
-    itemId,
+    adventureItemIcons.url(itemId),
     itemName(itemId),
     detail,
     actions,
@@ -535,7 +574,7 @@ export function keyItemIcon(key: string): string {
 }
 
 function iconRow(
-  iconId: string,
+  url: string | null,
   label: string,
   detail: string,
   actions: readonly HTMLButtonElement[],
@@ -544,7 +583,6 @@ function iconRow(
   const row = el("div", "adv-row");
   const icon = document.createElement("img");
   icon.alt = "";
-  const url = adventureItemIcons.url(iconId);
   if (url === null) {
     // La place de l'icône reste réservée : les libellés restent alignés.
     icon.dataset.missing = "";
