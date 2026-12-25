@@ -85,7 +85,8 @@ function nearbyFoeRises(
     if (
       event.type !== BattleEventType.StatChanged ||
       event.stages <= 0 ||
-      event.origin !== undefined
+      event.origin === StatChangeOrigin.Aura ||
+      event.origin === StatChangeOrigin.GivenBack
     ) {
       continue;
     }

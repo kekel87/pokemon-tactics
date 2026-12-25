@@ -71,12 +71,14 @@ export const SubstituteFailedReason = {
 export type SubstituteFailedReason =
   (typeof SubstituteFailedReason)[keyof typeof SubstituteFailedReason];
 
-/** Stat changes that are no boost of their own (Feuille Copieuse, Sac Fuite). */
+/** Where the stages of a stat change come from, for what copies them (Feuille Copieuse, Sac Fuite). */
 export const StatChangeOrigin = {
   /** Lent by an aura (Intimidation), taken back once it ends. */
   Aura: "aura",
   /** A former change undone: end of an aura, Herbe Blanche, cancelled step. */
   GivenBack: "given_back",
+  /** Raised for good by the holder's own item, which an aura woke (Orbe Frousse). */
+  OwnItem: "own_item",
 } as const;
 export type StatChangeOrigin = (typeof StatChangeOrigin)[keyof typeof StatChangeOrigin];
 
