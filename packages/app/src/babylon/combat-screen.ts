@@ -13,7 +13,7 @@ import {
   profileForDifficulty,
   resolveAiDifficulty,
 } from "@pokemon-tactic/core";
-import { getMoveName, getUnitName, localizedText } from "@pokemon-tactic/data";
+import { getCurrentUnitName, getMoveName, getUnitName, localizedText } from "@pokemon-tactic/data";
 import {
   deriveAiSeedsBySeat,
   ONLINE_PLACEMENT_WINDOW_MS,
@@ -892,6 +892,12 @@ export function runBattle(options: {
     const pokemon = battle.state.pokemon.get(id);
     return pokemon ? getUnitName(pokemon, getLanguage()) : id;
   };
+  // The floating texts show the mon as it stands; the log, which rewrites past lines, follows the
+  // Mega Evolutions by itself.
+  const currentNameOf = (id: string): string => {
+    const pokemon = battle.state.pokemon.get(id);
+    return pokemon ? getCurrentUnitName(pokemon, getLanguage()) : id;
+  };
   const abilityNameOf = (id: string): string | null =>
     battle.abilityRegistry.get(id)?.name[getLanguage()] ?? null;
   const itemNameOf = (id: string): string | null =>
@@ -1026,7 +1032,7 @@ export function runBattle(options: {
     combat,
     battle.state,
     {
-      getPokemonName: pokemonNameOf,
+      getPokemonName: currentNameOf,
       getAbilityName: abilityNameOf,
       getItemName: itemNameOf,
       getCurrentHp: (id) => battle.state.pokemon.get(id)?.currentHp ?? 0,

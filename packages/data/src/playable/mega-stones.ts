@@ -1,6 +1,6 @@
-import { HeldItemId, type MegaEvolution } from "@pokemon-tactic/core";
+import { HeldItemId, type MegaEvolution, type PokemonInstance } from "@pokemon-tactic/core";
 import itemsReference from "../../reference/items.json" with { type: "json" };
-import { getPokemonName } from "../i18n/index";
+import { getPokemonName, getUnitName } from "../i18n/index";
 import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
 import { BATTLE_FORMS } from "./battle-forms";
 import { playablePokemon } from "./playable-pokemon";
@@ -110,6 +110,11 @@ const MEGA_PREFIX: Readonly<Record<string, string>> = { fr: "Méga-", es: "Mega-
 /** `Méga-Dracaufeu X`, or null for whatever is no Mega. */
 export function getMegaName(definitionId: string, language: string): string | null {
   return isMegaForm(definitionId) ? nameOfMega(definitionId, language) : null;
+}
+
+/** The name a mon goes by as it stands: its Mega's, otherwise its unit's (`getUnitName`). */
+export function getCurrentUnitName(unit: PokemonInstance, language: string): string {
+  return getMegaName(unit.definitionId, language) ?? getUnitName(unit, language);
 }
 
 export function nameOfMega(definitionId: string, language: string): string {
