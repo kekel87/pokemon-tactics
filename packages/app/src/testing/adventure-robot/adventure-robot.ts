@@ -54,6 +54,7 @@ import {
   lockBetween,
   lockedNodes,
   nextQuestNode,
+  pendingRival,
   pendingTrainers,
   questGoalAt,
   siteCleared,
@@ -103,7 +104,7 @@ const LEVELS_PER_LOSS = 2;
 /** Pas de suite sans combat ni rien de neuf dans la partie, trajets non compris. */
 const MAX_IDLE_STEPS = 20;
 /** Passages au même lieu, une fois la trame finie, avant de le laisser. */
-const MAX_VISITS = 4;
+const MAX_VISITS = 8;
 /** Tours de boucle d'événements laissés à une scène pour finir. */
 const MAX_SCENE_TICKS = 5000;
 /** Recherches de renforts par étape : l'équipe se remplit sans y passer la partie. */
@@ -794,6 +795,8 @@ export class AdventureRobot {
           ([node]) =>
             (visits.get(node) ?? 0) < MAX_VISITS &&
             (pendingTrainers(save, node).length > 0 ||
+              // Un rival laissé sur place ne se réveille qu'à l'arrivée.
+              (node !== save.position && pendingRival(save, node) !== null) ||
               openSites(save, node).length > 0 ||
               giftsAt(save, node).length > 0 ||
               openVisits(save, node).length > 0 ||
