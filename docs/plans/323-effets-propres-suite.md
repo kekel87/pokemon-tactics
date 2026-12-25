@@ -1,6 +1,7 @@
 # Plan 323 : la suite des effets propres aux attaques
 
-Statut : reprises et lots 1 à 5 codés, à montrer (2026-12-25). Branche `effets-suite`, partie de `combat-suite`.
+Statut : reprises et lots 1 à 6 codés, à montrer (2026-12-25). Lots 1 à 5 : branche `effets-suite`, partie de
+`combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -70,13 +71,27 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Choc Psy | huit perles roses apparaissent autour de la cible, attendent, puis fondent sur elle |
 | Tête de Fer | un éclat blanc d'acier, des anneaux qui résonnent |
 | Rapace | un oiseau de lumière bleue précède la course, des étoiles et des plumes au choc |
+| Esprit Frappeur | une cuillère, une pomme, une cloche se soulèvent, tournent autour de la cible sous un visage de spectre, puis lui foncent dessus |
+| Ébullition | un jet d'eau qui fume tout du long, la cible disparaît dans la vapeur |
+| Ombre Portée | une ombre file au sol jusqu'à la cible, des griffes violettes en jaillissent |
+| Aqua-Jet | le Pokémon fonce dans une vrille d'eau, une gerbe à l'arrivée |
+| Tacle Lourd | une masse de fer s'abat sur la cible, le choc résonne au sol |
+| Mégafouet | deux coups de liane qui tournent, puis un claquement vert |
+| Vampibaiser | une grande bouche rouge, des cœurs, et ce sont des cœurs qui ramènent la vie au lanceur |
+| Nœud Herbe | des boucles d'herbe se resserrent aux pieds de la cible, des feuilles volent |
+| Synthèse | un soleil se lève au-dessus du Pokémon, ses rayons descendent sur lui |
+| Coup d'Jus | le lanceur lâche tout : des arcs sautent vers chaque case autour de lui |
+| Tempête Verte | un tourbillon vert crache des feuilles qui balaient tout le cône |
+| Triple Axel | à chaque coup, un croissant de glace tourne et des éclats partent |
+| Rayon Gemme | trois gemmes, rose, or et bleue, s'allument puis filent le long de la ligne avec leurs rayons |
+| Eau Revoir | un cerceau d'eau suit la pirouette, puis retombe en gerbe |
 
 Tonnerre et Surf ne changent pas. Les sons, les dégâts et les autres attaques non plus.
 
 ## Classement
 
 Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, puis la notoriété à égalité. Les lots 1
-à 4 suivent les sets d'avant la 5G ; le lot 5 suit ceux de `combat-suite`, jusqu'à la 9G.
+à 4 suivent les sets d'avant la 5G ; les lots 5 et 6 suivent ceux de `combat-suite`, jusqu'à la 9G.
 
 | Lot | Attaques |
 |---|---|
@@ -85,6 +100,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 3, fait | Telluriforce, Danse Draco, Cascade, Aéropique, Mur de Fer, Poing Glace, Poing Feu, Poing Éclair, Atterrissage, Exploforce, Papillodanse, Gonflette ; Fatal-Foudre en plus, jugé moche par Michaël (decision-1282) |
 | 4, fait | Hypnose, Change Éclair, Bourdon, Lame de Roc, Exuviation, Poudre Dodo, Vitesse Extrême, Clonage, Picots, Éclat Magique, Ball'Météo, Bec Vrille |
 | 5, fait | Demi-Tour, Big Splash, Pouvoir Lunaire, Éco-Sphère, Draco-Météore, Câlinerie, Aqua-Brèche, Vibrobscur, Boutefeu, Choc Psy, Tête de Fer, Rapace |
+| 6, fait | Esprit Frappeur, Ébullition, Ombre Portée, Aqua-Jet, Tacle Lourd, Mégafouet, Vampibaiser, Nœud Herbe, Synthèse, Coup d'Jus, Tempête Verte, Triple Axel, Rayon Gemme, Eau Revoir |
 
 ## Comment c'est fait
 
@@ -103,7 +119,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Bombe Beurk, Ball'Ombre, Hydrocanon et Séisme portent leur coup avec leur bruit d'impact, donc plus tard qu'avant.
   Psyko et Giga-Sangsue le portent à la fin de leur geste.
 - Une attaque ne dure jamais plus de 400 ms de plus qu'avant. Mesuré dans l'atelier : le plus grand écart est
-  +383, Cage Éclair ; Coup Bas n'est pas comparable.
+  +384, Esprit Frappeur, puis +383, Cage Éclair ; Coup Bas n'est pas comparable.
 - Les trois poings se distinguent par leur geste, pas seulement leur couleur : la glace pousse, le feu monte,
   l'électricité part en tous sens. Lame de Roc sort du sol, Éboulement tombe du ciel. Danse Lames a des épées,
   Danse Draco des anneaux et du feu violet.
@@ -112,6 +128,10 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 - Draco-Météore touche avec le bruit de son premier écrasement, une seconde plus tard qu'avant ; l'attaque ne dure que
   350 ms de plus.
 - Rapace est bleu, comme dans la série, et non rouge comme dans PMD Origins : Boutefeu porte déjà le feu.
+- Esprit Frappeur : le premier objet touche au plus 370 ms après l'ancien coup, pour tenir la règle des 400 ms. De
+  loin, c'est 80 ms avant le bruit du choc ; au contact, 270 ms avant, et le dernier objet 140 ms avant.
+- Une attaque de contact ne sait pas d'où vient son coup : les lianes, le baiser ou la pirouette du lot 6 sont donc
+  dessinés pareil dans toutes les directions.
 - Clonage : la poupée remplace le Pokémon à l'instant où l'effet démarre. La fumée part donc tout de suite, la
   chronologie du combat ne change pas. L'atelier gardait la poupée d'une lecture à l'autre, c'est corrigé.
 - En vitesse Instantanée, aucun effet ne joue : c'est la règle du plan 234, inchangée.
@@ -125,21 +145,24 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    lots 1, 2 et 5 et les charges ; diagonales pour Cage Éclair et Ball'Ombre ; marche d'un cran pour dix attaques ;
    vitesses Normale, ralentie et Instantanée ; Ball'Ombre, Machination et Mâchouille sur sol volcanique et marais ;
    Ball'Météo sous soleil, pluie, neige et tempête de sable.
+   Lot 6 : quatre directions pour Ébullition, Ombre Portée, Aqua-Jet, Tempête Verte et Rayon Gemme ; marche d'un cran
+   pour dix attaques ; Steelix pour cible (pour lanceur, Synthèse et Coup d'Jus) ; en direct à 60 images par seconde.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
 
-Relevé du 2026-12-25 sur les sets de `combat-suite` (754 sets, 3013 places, 400 attaques) : les 65 attaques à effet
-propre tiennent 1933 places, soit 64 %. 733 sets en ont au moins une, 130 n'ont que ça.
+Relevé du 2026-12-25 sur les sets de `grande-reunion` (754 sets, 3013 places, 400 attaques) : les 79 attaques à effet
+propre tiennent 2088 places, soit 69 % (64 % avant le lot 6). 741 sets en ont au moins une, 181 n'ont que ça.
 
-Les 40 attaques les plus jouées qui restent en effet de famille, avec leur nombre de places :
+Les 26 attaques qui restent en effet de famille parmi les 40 du relevé précédent, toutes filmées, avec leur nombre de
+places :
 
-- **Filmées, l'effet de famille suffit** : Vampi-Poing (21), Mégaphone (16), Détricanon (16), Lame Feuille (15),
-  Luminocanon (15), Vent Violent (15), Cradovague (13), Canicule (13), Draco-Griffe (12), Blizzard (12). Le rayon
-  d'acier, la vague de poison, les tourbillons, les griffes, la lame verte ou le poing qui draine disent déjà l'attaque.
-- **Filmées, à faire en premier** : Esprit Frappeur (16), Ébullition (15), Ombre Portée (15), Aqua-Jet (13). Esprit
-  Frappeur prend la boule de Ball'Ombre ; les trois autres n'ont qu'une étincelle.
-- **Pas encore filmées** : Vampirisme (11), Tacle Lourd (11), Mégafouet (11), Exécu-Son (10), Vampibaiser (10), Nœud
-  Herbe (10), Synthèse (9), Coup d'Jus (9), Tempête Verte (9), Triple Axel (9), Rayon Gemme (9), Psycho-Croc (9), Eau
-  Revoir (9), Surpuissance (9), Lyophilisation (9), Toxik (8), Tour Rapide (8), Draco-Choc (8), Façade (8), Aurasphère
-  (8), Toile Gluante (8), Psykoud'Boul (8), Chute Glace (8), Queue de Fer (7), Morsure (7), Repos (7).
+- **L'effet de famille suffit** : Vampi-Poing (21), Mégaphone (16), Détricanon (16), Lame Feuille (15), Luminocanon
+  (15), Vent Violent (15), Cradovague (13), Canicule (13), Draco-Griffe (12), Blizzard (12), Vampirisme (11), Exécu-Son
+  (10), Psycho-Croc (9), Lyophilisation (9), Draco-Choc (8), Morsure (7). Le rayon, la vague, les tourbillons, les
+  griffes, les crocs de la couleur du type, le bloc de glace ou les ondes disent déjà l'attaque.
+- **À faire ensuite, si Michaël en veut d'autres** : Surpuissance (9), Façade (8), Psykoud'Boul (8) et Queue de Fer (7)
+  n'ont qu'une étincelle ; Tour Rapide (8) n'est que fumée grise ; Toile Gluante (8) lance une boule sans toile ; Chute
+  Glace (8) vole droit au lieu de tomber ; Toxik (8) n'a qu'un scintillement ; Aurasphère (8) est une boule orange, bleue
+  dans la série.
+- **Pas jugée** : Repos (7), qui échoue à pleins PV dans l'atelier.
