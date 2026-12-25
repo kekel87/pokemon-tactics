@@ -29,6 +29,7 @@ const TITLES: readonly TrainerTitle[] = [
   { fr: "Joueur", en: "Gamer", es: "Jugón" },
   { fr: "Ingénieur", en: "Engineer", es: "Mecánico" },
   { fr: "Pêcheur", en: "Fisherman", es: "Pescador" },
+  { fr: "Pêcheuse", en: "Fisher", es: "Pescadora" },
   { fr: "Rockeur", en: "Rocker", es: "Rockero" },
   { fr: "Oiseleur", en: "Bird Keeper", es: "Ornitólogo", esWoman: "Ornitóloga" },
   { fr: "Canon", en: "Beauty", es: "Bella" },
