@@ -1,6 +1,7 @@
 import { badgesOf } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { frames } from "../../../public/assets/sprites/adventure-items.json" with { type: "json" };
+import { isMegaStone } from "../campaign/mega-stones";
 import { keyItemIcon } from "./adventure-panels";
 import { ALL_REGIONS } from "./regions";
 import { KeyItem } from "./storyline";
@@ -23,7 +24,9 @@ describe.each(ALL_REGIONS)("bag icons of $id", ({ story }) => {
       ...story.visits.flatMap((visit) => visit.gives.keyItems ?? []),
       ...story.sites.flatMap((site) => site.reward.keyItem ?? []),
     ].filter((item) => item !== KeyItem.Pokedex);
+    // Les Méga-Gemmes ont la leur parmi les objets tenus.
+    const others = keyItems.filter((item) => !isMegaStone(item));
 
-    expect(withoutIcon(keyItems.map(keyItemIcon))).toEqual([]);
+    expect(withoutIcon(others.map(keyItemIcon))).toEqual([]);
   });
 });
