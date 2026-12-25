@@ -4383,15 +4383,6 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.MoveNotInMoveset };
     }
 
-    // Veste de Combat (assault-vest): status moves are illegal for the holder — defensive guard
-    // mirroring getLegalActions (no dedicated event, like the imprison / Heal Block gates).
-    if (
-      move.category === Category.Status &&
-      effectiveHeldItem(this.state, pokemon, this.itemRegistry)?.forbidsStatusMoves === true
-    ) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-
     // Gravité: airborne/jump moves are illegal from within a Gravity zone — defensive guard
     // mirroring getLegalActions. Emits GravityMoveBlocked for log feedback.
     if (preventsAirborneMoves(this.state, pokemon) && isAirborneMove(move)) {
@@ -4445,54 +4436,8 @@ export class BattleEngine {
       return { success: false, events: [encoreBlockedEvent], error: ActionError.InvalidAction };
     }
 
-    if (isTormentBlocked(pokemon, moveId) || !this.meetsUsageConditions(pokemon, move)) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-
-    // Rancune (grudge): a move sealed on this mon by an enemy's Rancune is unusable — defensive guard
-    // mirroring getLegalActions (no dedicated blocked event, like the imprison / Snore gates).
-    if (pokemon.grudgeLockedMoveIds?.includes(moveId) === true) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-
-    // Lock-in multi-turn (plan 149): defensive guard mirroring getLegalActions — a mid-rampage mon
-    // may only repeat its locked move.
-    if (pokemon.lockInMoveId !== undefined && moveId !== pokemon.lockInMoveId) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-
-    // Possessif (imprison) + Anti-Soin (Heal Block) gates — defensive guards mirroring
-    // getLegalActions. The move simply isn't legal; no dedicated "blocked" event (like Snore).
-    if (collectImprisonedMoveIds(this.state, pokemon.playerId).has(moveId)) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-    if (isHealBlocked(pokemon) && isHealingMove(move)) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-
-    // Snore / Last Resort gates (B3) — defensive guards mirroring getLegalActions.
-    if (
-      move.requiresAsleep === true &&
-      !pokemon.statusEffects.some((s) => s.type === StatusType.Asleep)
-    ) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-    if (isFrozen(pokemon) && !this.canThawWith(pokemon, move)) {
-      return { success: false, events: [], error: ActionError.InvalidAction };
-    }
-    if (move.requiresAllOtherMovesUsed === true) {
-      const otherMoveIds = effectiveMoveIds(pokemon).filter((id) => id !== moveId);
-      const allOthersUsed =
-        otherMoveIds.length > 0 &&
-        otherMoveIds.every((id) => pokemon.usedMoveIds?.includes(id) === true);
-      if (!allOthersUsed) {
-        return { success: false, events: [], error: ActionError.InvalidAction };
-      }
-    }
-
-    // Bluff / Escarmouche (plan 150): defensive guard mirroring getLegalActions — usable only on the
-    // user's first action of the battle.
-    if (move.firstActionOnly === true && pokemon.lastActedAtAction !== undefined) {
+    // Whatever else bars the move in getLegalActions bars it here, with no event of its own.
+    if (this.moveBlockReader(pokemon)(move) !== null) {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
 
