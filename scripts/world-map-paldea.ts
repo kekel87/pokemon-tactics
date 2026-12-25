@@ -157,13 +157,13 @@ export const PALDEA_MAP: RegionMap = {
       [618, 446],
       [580, 446],
       [580, 410],
-      [580, 360],
-      [525, 360],
-      [470, 330],
+      [580, 327],
+      [525, 327],
+      [460, 327],
     ]),
     ...area("socarrat-trail", [
-      [470, 205],
-      [470, 172],
+      [460, 205],
+      [460, 172],
       [435, 172],
     ]),
     ...area("dalizapa-passage", [
@@ -265,8 +265,8 @@ export const PALDEA_MAP: RegionMap = {
   bridges: new Set(),
   waterSteps: new Set(["casseroya-lake-5", "casseroya-lake-6", "casseroya-lake-7"]),
   landings: {
-    "casseroya-lake-4>casseroya-lake-5": [at(580, 410), at(580, 380)],
-    "casseroya-lake-7>socarrat-trail-1": [at(470, 224), at(470, 205)],
+    "casseroya-lake-4>casseroya-lake-5": [[at(580, 410), at(580, 357)]],
+    "casseroya-lake-7>socarrat-trail-1": [[at(460, 234), at(460, 205)]],
   },
   crossings: [
     {
