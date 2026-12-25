@@ -62,7 +62,7 @@ import {
   trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
-import { experienceFor, risenFoe } from "./balance";
+import { experienceAfter, experienceFor, risenFoe } from "./balance";
 import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
@@ -454,7 +454,7 @@ function grow(
   const species = adventureSpecies(pokemon.species);
   const before = pokemon.level;
   const maxBefore = maxHpOf(pokemon);
-  pokemon.experience += gained;
+  pokemon.experience = experienceAfter(save, species.growthRate, pokemon.experience, gained);
   const after = levelForExperience(species.growthRate, pokemon.experience);
   if (after <= before) {
     return;
