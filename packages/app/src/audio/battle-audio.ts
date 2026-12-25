@@ -93,7 +93,7 @@ export function hitSound(effectiveness: number, critical: boolean): HitSound | n
 }
 
 /** The effects that have a sound of their own, played with the effect — our visuals, our timing. */
-const EFFECT_SOUND_KEYS: Partial<Record<MoveEffectForm, string>> = {
+export const EFFECT_SOUND_KEYS: Partial<Record<MoveEffectForm, string>> = {
   [MoveEffectForm.Heal]: "heal",
   [MoveEffectForm.Drain]: "drain",
   [MoveEffectForm.Shield]: "shield",
