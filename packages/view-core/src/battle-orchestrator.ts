@@ -1620,9 +1620,9 @@ export class BattleOrchestrator {
   }
 
   private enterItemSubmenu(family: TrainerItemFamily): void {
+    this.clearConfirmPreview();
     this.board.clearPreview();
     this.board.clearHighlights();
-    this.board.setPreviewFlash([]);
     if (!this.showItemSubmenu(family)) {
       return;
     }
@@ -1740,8 +1740,7 @@ export class BattleOrchestrator {
   }
 
   private submitItemAction(action: TrainerItemAction): void {
-    this.board.setPreviewFlash([]);
-    this.board.setDamageEstimates([]);
+    this.clearConfirmPreview();
     this.board.clearPreview();
     this.executeAction(action);
   }
@@ -2717,6 +2716,10 @@ export class BattleOrchestrator {
   private enqueueEvents(events: readonly BattleEvent[], next: () => void): void {
     this.queue.enqueue(async () => {
       await this.applyEvents(events);
+      // Left, or stopped, while the batch was playing: its verdict is already given.
+      if (this.disposed || this.inputState.phase === "battle_over") {
+        return;
+      }
       const ended = events.find((event) => event.type === BattleEventType.BattleEnded);
       if (ended && ended.type === BattleEventType.BattleEnded) {
         this.enterBattleOver(ended.winnerId);
@@ -2982,6 +2985,9 @@ export class BattleOrchestrator {
         });
         // The cry first, heard whole, then the fall (PokeRogue's order, plan 238).
         await this.config.presentationSettled?.();
+        if (this.disposed) {
+          return;
+        }
         // syncBoard plays the Faint pose (freeze on the last frame); wait its real
         // length so the fall plays out fully before the next beat, falling back
         // to the fixed step delay.
@@ -3097,6 +3103,9 @@ export class BattleOrchestrator {
         attack.swinging = false;
       });
       await playback.impact;
+      if (this.disposed) {
+        return attack;
+      }
     }
     this.config.onPresentationCue?.({ kind: PresentationCueKind.Impact, attackerId, moveId });
     // Melee families mark each blow as it lands (`playImpactSpark`), not the swing itself.
@@ -3477,6 +3486,10 @@ export class BattleOrchestrator {
       this.ballCue(BallCue.Throw);
       const ball = this.board.throwBall(event.throwerId, event.targetPosition, url);
       await ball.landed;
+      if (this.disposed) {
+        ball.dispose();
+        return;
+      }
       this.ballCue(BallCue.Bounce);
       if (wild === undefined) {
         // Case vide ou dresseur qui bloque : la ball s'ouvre sur rien et se perd.
