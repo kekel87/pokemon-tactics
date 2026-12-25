@@ -94,6 +94,8 @@ describe("test saves", () => {
   it.each([
     ["hoenn-roxanne", "rustboro-city", "leader-roxanne"],
     ["hoenn-bastien", "dewford-town", "leader-brawly"],
+    ["hoenn-voltere", "mauville-city", "leader-wattson"],
+    ["hoenn-adriane", "lavaridge-town", "leader-flannery"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],

@@ -132,7 +132,7 @@ describe("Hoenn trainers", () => {
           (site !== undefined && siteNodes.has(site) && siteNodes.get(site) !== nodeId),
       ),
     ).toEqual([]);
-    // Leurs lieux viennent avec les tranches 2 à 5 du plan 326 ; personne ne les croise d'ici là.
+    // Leurs lieux viennent avec les tranches 3 à 5 du plan 326 ; personne ne les croise d'ici là.
     expect(
       [...new Set(HOENN_TRAINERS.flatMap(({ site }) => site ?? []))]
         .filter((site) => !siteNodes.has(site))
@@ -141,16 +141,11 @@ describe("Hoenn trainers", () => {
       "abandoned-ship",
       "aqua-hideout",
       "hoenn-elite-four",
-      "jagged-pass",
       "magma-hideout",
-      "mt-chimney",
       "mt-pyre",
       "mt-pyre-summit",
-      "oceanic-museum",
       "seafloor-cavern",
-      "seashore-house",
       "space-center",
-      "trick-house",
       "weather-institute",
     ]);
   });
@@ -226,8 +221,8 @@ describe("Hoenn wild Pokémon", () => {
     expect(empty.map((node) => node.id)).toEqual([]);
   });
 
-  it("evolve once per level, into species of Hoenn", () => {
-    const sources = HOENN_LEVEL_EVOLUTIONS.map((evolution) => evolution.from);
+  it("evolve once per level and half, into species of Hoenn", () => {
+    const sources = HOENN_LEVEL_EVOLUTIONS.map(({ from, half }) => `${from} ${half ?? ""}`);
 
     expect(new Set(sources).size).toBe(sources.length);
     for (const { from, to } of HOENN_LEVEL_EVOLUTIONS) {
@@ -334,9 +329,9 @@ describe("Hoenn story", () => {
       progress.reach(goal);
     }
 
-    // La suite de Hoenn reste fermée (`unfinished`) : Poivressel attend la tranche 2.
-    expect(progress.reachable().has("dewford-town")).toBe(true);
-    expect(progress.reachable().has("slateport-city")).toBe(false);
+    // La suite de Hoenn reste fermée (`unfinished`) : la rive de la Route 118 attend la tranche 3.
+    expect(progress.reachable().has("lavaridge-town")).toBe(true);
+    expect(progress.reachable().has("route-118-2")).toBe(false);
   });
 
   it("keeps the player in the first towns until the errand is done", () => {
