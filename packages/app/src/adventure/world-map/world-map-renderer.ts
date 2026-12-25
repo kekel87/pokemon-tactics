@@ -827,12 +827,13 @@ export class WorldMapRenderer {
       if (!edge.bridge) {
         continue;
       }
+      const deck = edge.deck ?? edge.points;
       context.lineCap = "butt";
-      this.polyline(edge.points, 1.5, 3);
+      this.polyline(deck, 1.5, 3);
       context.strokeStyle = WORLD_MAP_BRIDGE_SHADOW_COLOR;
       context.lineWidth = 9 * unit;
       context.stroke();
-      this.polyline(edge.points);
+      this.polyline(deck);
       context.setLineDash([2 * unit, 6 * unit]);
       context.strokeStyle = WORLD_MAP_BRIDGE_PILE_COLOR;
       context.lineWidth = 12 * unit;
@@ -868,11 +869,20 @@ export class WorldMapRenderer {
         context.strokeStyle = top
           ? access
             ? WORLD_MAP_ACCESS_COLOR
-            : edge.bridge
+            : edge.bridge && edge.deck === undefined
               ? WORLD_MAP_BRIDGE_DECK_COLOR
               : WORLD_MAP_ROAD_COLOR
           : WORLD_MAP_ROAD_EDGE_COLOR;
         context.lineWidth = (access ? (top ? 2.5 : 4.5) : top ? 4.5 : 7.5) * unit;
+        context.stroke();
+      }
+    }
+    context.lineCap = "butt";
+    for (const { deck } of land) {
+      if (deck !== undefined) {
+        this.polyline(deck);
+        context.strokeStyle = WORLD_MAP_BRIDGE_DECK_COLOR;
+        context.lineWidth = 4.5 * unit;
         context.stroke();
       }
     }
