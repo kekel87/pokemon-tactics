@@ -1516,14 +1516,14 @@
       "es": "Sequía"
     },
     "shortDescription": {
-      "en": "Summons strong sunlight for 5 turns upon entering battle.",
-      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
-      "es": "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons strong sunlight for 5 turns.",
+      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, el tiempo pasa a ser soleado durante 5 turnos."
     },
     "longDescription": {
-      "en": "Summons strong sunlight for 5 turns upon entering battle.",
-      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
-      "es": "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons strong sunlight for 5 turns.",
+      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, el tiempo pasa a ser soleado durante 5 turnos."
     },
     "flags": {
       "breakable": false,
@@ -1672,14 +1672,14 @@
       "es": "Electrogénesis"
     },
     "shortDescription": {
-      "en": "At the start of battle, creates Electric Terrain around the holder.",
-      "fr": "Au début du combat, crée un Champ Électrifié autour du porteur.",
-      "es": "Al inicio del combate, crea un Campo Eléctrico alrededor del portador."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it creates Electric Terrain around itself.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, il crée un Champ Électrifié autour de lui.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, crea un Campo Eléctrico a su alrededor."
     },
     "longDescription": {
-      "en": "At the start of battle, creates Electric Terrain around the holder.",
-      "fr": "Au début du combat, crée un Champ Électrifié autour du porteur.",
-      "es": "Al inicio del combate, crea un Campo Eléctrico alrededor del portador."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it creates Electric Terrain around itself.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, il crée un Champ Électrifié autour de lui.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, crea un Campo Eléctrico a su alrededor."
     },
     "flags": {
       "breakable": false,
@@ -5572,14 +5572,14 @@
       "es": "Chorro Arena"
     },
     "shortDescription": {
-      "en": "Summons a sandstorm for 5 turns upon entering battle.",
-      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
-      "es": "Crea una tormenta de arena durante 5 turnos al entrar en combate."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons a sandstorm for 5 turns.",
+      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, crea una tormenta de arena durante 5 turnos."
     },
     "longDescription": {
-      "en": "Summons a sandstorm for 5 turns upon entering battle.",
-      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
-      "es": "Crea una tormenta de arena durante 5 turnos al entrar en combate."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons a sandstorm for 5 turns.",
+      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, crea una tormenta de arena durante 5 turnos."
     },
     "flags": {
       "breakable": false,
@@ -6144,14 +6144,14 @@
       "es": "Nevada"
     },
     "shortDescription": {
-      "en": "Summons snow for 5 turns when the battle starts.",
-      "fr": "Invoque la neige pour 5 tours au début du combat.",
-      "es": "Invoca nieve durante 5 turnos al empezar el combate."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons snow for 5 turns.",
+      "fr": "Le Pokémon invoque la neige pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, invoca nieve durante 5 turnos."
     },
     "longDescription": {
-      "en": "Summons snow for 5 turns when the battle starts.",
-      "fr": "Invoque la neige pour 5 tours au début du combat.",
-      "es": "Invoca nieve durante 5 turnos al empezar el combate."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it summons snow for 5 turns.",
+      "fr": "Le Pokémon invoque la neige pour 5 tours quand il entre au combat ou méga-évolue.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, invoca nieve durante 5 turnos."
     },
     "flags": {
       "breakable": false,
@@ -7470,14 +7470,14 @@
       "es": "Rastro"
     },
     "shortDescription": {
-      "en": "Copies an opponent's ability upon entering battle.",
-      "fr": "Lorsque le Pokémon entre au combat, il calque le talent d'un ennemi pour remplacer le sien.",
-      "es": "Al entrar en combate copia la habilidad del rival."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it copies an opponent's Ability.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, il calque le talent d'un ennemi pour remplacer le sien.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, copia la habilidad de un rival."
     },
     "longDescription": {
-      "en": "When this Pokémon enters battle, it copies a random opponent's ability.\n\nThis ability cannot copy flower gift, forecast, illusion, imposter, multitype, trace, wonder guard, or zen mode.",
-      "fr": "Lorsque le Pokémon entre au combat, il calque le talent d'un ennemi pour remplacer le sien.",
-      "es": "Al entrar en combate copia la habilidad del rival."
+      "en": "When the Pokémon enters the battle or Mega Evolves, it copies an opponent's Ability.",
+      "fr": "Quand le Pokémon entre au combat ou méga-évolue, il calque le talent d'un ennemi pour remplacer le sien.",
+      "es": "Cuando el Pokémon entra en combate o megaevoluciona, copia la habilidad de un rival."
     },
     "flags": {
       "breakable": false,

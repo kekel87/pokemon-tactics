@@ -49,6 +49,11 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "El Pokémon flota: es inmune a los movimientos de tipo Tierra, Púas, Púas Tóxicas y Red Viscosa. Si debilita a un objetivo con un ataque, su característica más alta sube 1 nivel.",
   },
   // Nobody enters a battle under way: Mega Evolving is its entry.
+  trace: {
+    en: "When the Pokémon enters the battle or Mega Evolves, it copies an opponent's Ability.",
+    fr: "Quand le Pokémon entre au combat ou méga-évolue, il calque le talent d'un ennemi pour remplacer le sien.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, copia la habilidad de un rival.",
+  },
   "special-order": {
     en: "When the Pokémon enters the battle or Mega Evolves, its Sp. Atk is boosted by 1 stage.",
     fr: "Quand le Pokémon entre au combat ou méga-évolue, son Attaque Spéciale augmente de 1 cran.",
@@ -183,9 +188,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
   },
   // PokeAPI's English text dates from the 5th generation, when this weather never ended.
   drought: {
-    en: "Summons strong sunlight for 5 turns upon entering battle.",
-    fr: "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
-    es: "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos.",
+    en: "When the Pokémon enters the battle or Mega Evolves, it summons strong sunlight for 5 turns.",
+    fr: "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat ou méga-évolue.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, el tiempo pasa a ser soleado durante 5 turnos.",
   },
   drizzle: {
     en: "Summons rain for 5 turns upon entering battle.",
@@ -193,15 +198,15 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Hace que llueva durante 5 turnos al entrar en combate.",
   },
   "sand-stream": {
-    en: "Summons a sandstorm for 5 turns upon entering battle.",
-    fr: "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
-    es: "Crea una tormenta de arena durante 5 turnos al entrar en combate.",
+    en: "When the Pokémon enters the battle or Mega Evolves, it summons a sandstorm for 5 turns.",
+    fr: "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat ou méga-évolue.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, crea una tormenta de arena durante 5 turnos.",
   },
   // Snow, not hail (Gen 9 rule), and 5 turns like Sable Volant on the grid (plan 260).
   "snow-warning": {
-    en: "Summons snow for 5 turns when the battle starts.",
-    fr: "Invoque la neige pour 5 tours au début du combat.",
-    es: "Invoca nieve durante 5 turnos al empezar el combate.",
+    en: "When the Pokémon enters the battle or Mega Evolves, it summons snow for 5 turns.",
+    fr: "Le Pokémon invoque la neige pour 5 tours quand il entre au combat ou méga-évolue.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, invoca nieve durante 5 turnos.",
   },
   // "After each turn" becomes the holder's own turn end, with the grid's aura radius (plan 260).
   "bad-dreams": {
@@ -338,9 +343,9 @@ export const ABILITY_DESCRIPTION_OVERRIDES: Readonly<Record<string, DescriptionO
     es: "Con más de la mitad de sus PS, Minior está en Forma Meteorito, resistente y a salvo de los problemas de estado. Al final de su turno, con la mitad o menos, su Forma Núcleo es rápida y frágil.",
   },
   "electric-surge": {
-    en: "At the start of battle, creates Electric Terrain around the holder.",
-    fr: "Au début du combat, crée un Champ Électrifié autour du porteur.",
-    es: "Al inicio del combate, crea un Campo Eléctrico alrededor del portador.",
+    en: "When the Pokémon enters the battle or Mega Evolves, it creates Electric Terrain around itself.",
+    fr: "Quand le Pokémon entre au combat ou méga-évolue, il crée un Champ Électrifié autour de lui.",
+    es: "Cuando el Pokémon entra en combate o megaevoluciona, crea un Campo Eléctrico a su alrededor.",
   },
   "psychic-surge": {
     en: "At the start of battle, creates Psychic Terrain around the holder.",
