@@ -7,6 +7,7 @@ import {
   countsForSide,
   EASY_PROFILE,
   experienceYield,
+  type HeldItemId,
   isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
@@ -26,6 +27,7 @@ import {
 } from "@pokemon-tactic/core";
 import {
   type AdventureTrainer,
+  type AdventureTrainerMember,
   adventureSpecies,
   itemEvolutionOf,
   levelEvolutionOf,
@@ -65,6 +67,7 @@ import {
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
 import { deployedTeam } from "./deployment";
+import { carriedMegaStones } from "./mega-stones";
 import { mayDisobey, obedienceCap } from "./obedience";
 
 export interface WildFoe {
@@ -93,6 +96,8 @@ export interface AdventureCombatContext {
   natures: Record<string, Nature>;
   /** Des Pokémon du joueur seulement : ceux d'en face tirent le leur au combat. */
   genders: Record<string, PokemonGender>;
+  /** Les Méga-Gemmes : seul objet tenu de l'Aventure (plan 334). */
+  heldItems: Record<string, HeldItemId>;
   currentHp: Record<string, number>;
   trainerIds: string[];
   trainerNames: Record<string, string>;
@@ -246,12 +251,12 @@ export function buildAdventureCombat(
   const trainers = encounterTrainers(encounter);
   // Champions, rival, Conseil et Maître se battent seuls : le premier dresseur donne le ton du combat.
   const [lead] = trainers;
-  const foes: WildFoe[] =
+  const foes: readonly AdventureTrainerMember[] =
     encounter.kind === "wild"
       ? encounter.foes
       : trainers.flatMap((trainer) =>
           trainer.team.map((member) => ({
-            species: member.species,
+            ...member,
             level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
           })),
         );
@@ -288,6 +293,7 @@ export function buildAdventureCombat(
     moves: {},
     natures: {},
     genders: {},
+    heldItems: {},
     currentHp: {},
     trainerIds: [],
     trainerNames: {},
@@ -299,6 +305,7 @@ export function buildAdventureCombat(
   };
 
   const obedienceCaps: Record<string, number> = {};
+  const megaStones = carriedMegaStones(save);
   deployed.forEach((pokemon, index) => {
     const id = playerIds[index];
     if (id === undefined) {
@@ -310,6 +317,10 @@ export function buildAdventureCombat(
     context.genders[id] = pokemon.gender;
     context.currentHp[id] = pokemon.currentHp;
     context.playerUids[id] = pokemon.uid;
+    const stone = megaStones.get(pokemon.uid);
+    if (stone !== undefined) {
+      context.heldItems[id] = stone;
+    }
     if (mayDisobey(save, pokemon)) {
       obedienceCaps[id] = obedienceCap(save);
     }
@@ -335,6 +346,9 @@ export function buildAdventureCombat(
     context.levels[id] = foe.level;
     context.moves[id] = movesFor((wild ? startingMoves : trainerMoves)(foe.species, foe.level));
     context.natures[id] = randomNature(random);
+    if (foe.megaStone !== undefined) {
+      context.heldItems[id] = foe.megaStone;
+    }
     if (wild) {
       context.catchRates[id] = species.catchRate;
     }
