@@ -10,6 +10,7 @@ import { effectiveCombatStats } from "../../effective-combat-stats";
 import { effectiveGender } from "../../effective-gender";
 import { effectiveMoveIds } from "../../effective-move-ids";
 import { bodyWeight } from "../../effective-weight";
+import { forgetAuraStages } from "../../forget-aura-stages";
 import { computeMovement } from "../../stat-modifier";
 
 /**
@@ -62,9 +63,14 @@ export function applyTransform(
   caster.stockpileCount = undefined;
   caster.stockpileDefBoost = undefined;
   caster.stockpileSpDefBoost = undefined;
+  // None of the copied moves has been used yet (Dernier Recours).
+  caster.usedMoveIds = undefined;
 
   // #650: plain snapshot of the target's stat stages; they diverge in place afterwards.
   caster.statStages = { ...target.statStages };
+  for (const stat of Object.values(StatName)) {
+    forgetAuraStages(caster, stat);
+  }
 
   caster.transformState = {
     definitionId: target.definitionId,
