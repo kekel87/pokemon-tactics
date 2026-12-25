@@ -1,12 +1,14 @@
-import { AdventureRegionId, KANTO_REGION } from "@pokemon-tactic/data";
+import { AdventureRegionId, ALOLA_REGION, badgesOf, KANTO_REGION } from "@pokemon-tactic/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { rollWildFoes } from "../story/storyline";
 import { applyAdventureOutcome } from "./adventure-combat";
 import {
   BALANCES,
   type BalanceName,
+  experienceDivisor,
   foeLevel,
   gapExperienceYield,
+  regionsDone,
   risenFoe,
   squeezedLevel,
   useBalance,
@@ -52,6 +54,29 @@ describe("balance under trial", () => {
       level: 55,
     });
     expect(rollWildFoes(save, "route-29-1", () => 0.5)[0]?.level).toBeGreaterThan(50);
+  });
+
+  it("keeps a later region in a narrow band that climbs with the regions done", () => {
+    useBalance("essai-pente");
+    const save = buildTestSave("johto-apres-kanto");
+    const levels = () => [2, 25, 50].map((level) => foeLevel(save, level));
+    const second = levels();
+
+    expect(second[0]).toBeGreaterThan(55);
+    expect((second[2] ?? 0) - (second[0] ?? 0)).toBeLessThan(10);
+    save.badges.push(...badgesOf(ALOLA_REGION.story));
+    expect(regionsDone(save)).toBe(2);
+    expect(levels()[0]).toBeGreaterThan(second[0] ?? 0);
+    expect(foeLevel(save, 78)).toBeLessThanOrEqual(100);
+  });
+
+  it("makes each level dearer above the band, never below it", () => {
+    const save = buildTestSave("johto-apres-kanto");
+    const { band } = BALANCES["essai-pente"];
+    const divisors = [40, 60, 70, 71].map((level) => experienceDivisor(save, band, level));
+
+    expect(divisors.slice(0, 2)).toEqual([1, 1]);
+    expect((divisors[3] ?? 0) / (divisors[2] ?? 1)).toBeCloseTo(band.growth);
   });
 
   it("scales experience with the level gap, as the recent games do", () => {

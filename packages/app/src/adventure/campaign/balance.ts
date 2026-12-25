@@ -1,6 +1,12 @@
 import { experienceYield } from "@pokemon-tactic/core";
-import { adventureSpecies, LEVEL_EVOLUTIONS, type WildEncounterSlot } from "@pokemon-tactic/data";
-import { regionBadgeCount, regionOf } from "../story/regions";
+import {
+  AdventureRegionId,
+  adventureSpecies,
+  badgesOf,
+  LEVEL_EVOLUTIONS,
+  type WildEncounterSlot,
+} from "@pokemon-tactic/data";
+import { ALL_REGIONS, regionBadgeCount, regionOf } from "../story/regions";
 import type { WildFoe } from "./adventure-combat";
 import type { AdventureSave } from "./adventure-save";
 
@@ -15,6 +21,19 @@ export interface Balance {
   readonly foeRise: number;
   /** `gap` : l'expérience des jeux récents, réduite pour qui dépasse l'adversaire. */
   readonly experience: "flat" | "gap";
+  /** Chaque région tient dans une bande étroite de niveaux, jusqu'à 100 dans la dernière ; remplace `foeRise`. */
+  readonly band?: Band;
+}
+
+export interface Band {
+  /** Où commence la seconde région : au niveau d'une équipe qui finit la première, ou au même pour toutes. */
+  readonly start: "first-region" | number;
+  /** Un niveau de plus coûte `growth` fois le précédent... */
+  readonly growth: number;
+  /** ... à partir d'autant de niveaux sous le début de la bande. */
+  readonly ease: number;
+  /** La pente repart à chaque région (`band`), ou une fois pour toutes après la première (`fixed`). */
+  readonly slope: "band" | "fixed";
 }
 
 export const BALANCES = {
@@ -23,6 +42,30 @@ export const BALANCES = {
   "essai-ecart": { disobedience: false, foeRise: 1 / 2, experience: "gap" },
   "essai-doux": { disobedience: false, foeRise: 1 / 3, experience: "flat" },
   "essai-doux-ecart": { disobedience: false, foeRise: 1 / 3, experience: "gap" },
+  "essai-pente": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "gap",
+    band: { start: "first-region", growth: 1.5, ease: 5, slope: "band" },
+  },
+  "essai-pente-raide": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "gap",
+    band: { start: "first-region", growth: 2, ease: 1, slope: "band" },
+  },
+  "essai-pente-unique": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "gap",
+    band: { start: "first-region", growth: 1.25, ease: 0, slope: "fixed" },
+  },
+  "essai-pente-depart-fixe": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "gap",
+    band: { start: 69, growth: 1.5, ease: 5, slope: "band" },
+  },
 } as const satisfies Record<string, Balance>;
 
 export type BalanceName = keyof typeof BALANCES;
@@ -41,6 +84,7 @@ export function currentBalance(): Balance {
   return current;
 }
 
+const FIRST_POKEMON_UID = "mon-1";
 const BADGES_PER_REGION = 8;
 const TOP_LEVEL = 100;
 
@@ -58,8 +102,76 @@ export function squeezedLevel(level: number, elsewhere: number, rise: number): n
   return Math.round(level + (TOP_LEVEL - level) * share);
 }
 
+/** Le niveau de l'équipe du robot quand il gagne la Ligue de cette région, jouée en premier. */
+const FIRST_REGION_END: Readonly<Record<AdventureRegionId, number>> = {
+  [AdventureRegionId.Kanto]: 69,
+  [AdventureRegionId.Johto]: 67,
+  [AdventureRegionId.Hoenn]: 75,
+  [AdventureRegionId.Sinnoh]: 80,
+  [AdventureRegionId.Unova]: 68,
+  [AdventureRegionId.Kalos]: 81,
+  [AdventureRegionId.Alola]: 73,
+  [AdventureRegionId.Galar]: 69,
+};
+/** Paldea comprise. */
+const PLANNED_REGIONS = 9;
+/** Les plus faibles d'une région partent d'autant sous la bande, et son Maître finit d'autant sous elle. */
+const WEAKEST_BELOW_BAND = 6;
+const MASTER_BELOW_BAND = 3;
+
+/** Les autres régions finies ; une région commencée compte pour la part de ses badges. */
+export function regionsDone(save: AdventureSave): number {
+  return ALL_REGIONS.filter(({ id }) => id !== save.region).reduce((total, { story }) => {
+    const badges = badgesOf(story);
+    return total + badges.filter((badge) => save.badges.includes(badge)).length / badges.length;
+  }, 0);
+}
+
+/** La première région jouée : celle d'où vient le tout premier Pokémon. */
+function firstRegion(save: AdventureSave): AdventureRegionId {
+  const first = [...save.team, ...save.box].find(({ uid }) => uid === FIRST_POKEMON_UID);
+  return first?.origin ?? AdventureRegionId.Kanto;
+}
+
+/** Le niveau attendu de l'équipe après `done` régions. */
+function expectedLevel(save: AdventureSave, { start }: Band, done: number): number {
+  const first = start === "first-region" ? FIRST_REGION_END[firstRegion(save)] : start;
+  return first + ((TOP_LEVEL - first) * (done - 1)) / (PLANNED_REGIONS - 1);
+}
+
+/** Le plus haut niveau de la Ligue qui sacre le Maître de la région. */
+export function masterLevel(save: AdventureSave): number {
+  const { story, trainers } = regionOf(save);
+  const league = story.sites.find(({ reward }) => reward.flag === story.championFlag)?.id;
+  return Math.max(
+    ...trainers
+      .filter(({ site }) => site === league)
+      .flatMap(({ team }) => team.map(({ level }) => level)),
+  );
+}
+
+/** L'ennemi garde dans la bande la place qu'il a dans sa région : l'ordre des régions n'y change rien. */
+function bandLevel(save: AdventureSave, band: Band, level: number): number {
+  const done = regionsDone(save);
+  const region = Math.max(1, done);
+  const low = expectedLevel(save, band, region) - WEAKEST_BELOW_BAND;
+  const high = expectedLevel(save, band, region + 1) - MASTER_BELOW_BAND;
+  const risen = low + ((high - low) * level) / masterLevel(save);
+  return Math.min(TOP_LEVEL, Math.round(level + (risen - level) * Math.min(1, done)));
+}
+
+/** Par combien se divise l'expérience reçue : autant que si les niveaux coûtaient plus cher. */
+export function experienceDivisor(save: AdventureSave, band: Band, ownLevel: number): number {
+  const region = band.slope === "fixed" ? 1 : Math.max(1, regionsDone(save));
+  const free = expectedLevel(save, band, region) - band.ease;
+  return band.growth ** Math.max(0, ownLevel - free);
+}
+
 /** Le niveau d'un ennemi que le jeu place à `level`. */
 export function foeLevel(save: AdventureSave, level: number): number {
+  if (current.band !== undefined) {
+    return badgesElsewhere(save) === 0 ? level : bandLevel(save, current.band, level);
+  }
   return squeezedLevel(level, badgesElsewhere(save), current.foeRise);
 }
 
@@ -120,14 +232,18 @@ export function experienceFor(
   fromTrainer: boolean,
   ownLevel: number,
 ): number {
-  const gap = current.experience === "gap" && badgesElsewhere(save) > 0;
-  return foes.reduce((total, { species, level }) => {
+  const abroad = badgesElsewhere(save) > 0;
+  const gap = current.experience === "gap" && abroad;
+  const divisor =
+    current.band !== undefined && abroad ? experienceDivisor(save, current.band, ownLevel) : 1;
+  const total = foes.reduce((sum, { species, level }) => {
     const { baseExperience } = adventureSpecies(species);
     return (
-      total +
+      sum +
       (gap
         ? gapExperienceYield(baseExperience, level, ownLevel)
         : experienceYield(baseExperience, level, fromTrainer))
     );
   }, 0);
+  return Math.round(total / divisor);
 }
