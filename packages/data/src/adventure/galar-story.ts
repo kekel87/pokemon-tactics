@@ -77,6 +77,7 @@ const OPAL = person("opal");
 export const GALAR_STORY = {
   home: "postwick",
   gateway: "wyndon",
+  wording: { "league.lost": "galar.wording.leagueLost" },
   intro: {
     doneFlag: GalarFlag.IntroDone,
     hello: [

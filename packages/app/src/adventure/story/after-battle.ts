@@ -152,7 +152,7 @@ export class AfterBattle {
         await giveSiteReward(dialogue, site);
       }
     } else if (site.restartsOnDefeat === true) {
-      await dialogue.say(narrationLine("league.lost"));
+      await dialogue.say(narrationLine(regionalKey(requireAdventure(), "league.lost")));
     }
   }
 }
