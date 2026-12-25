@@ -131,6 +131,11 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [SinnohFlag.WarehouseFreed]: "Pokédex d'Aurore",
   [SinnohFlag.SecretMedicine]: "Remède Secret",
   [SinnohFlag.Surf]: "Hélio à Célestia",
+  [SinnohFlag.LakeValorFreed]: "Lac Courage",
+  [SinnohFlag.LakeVerityFreed]: "Mars au Lac Vérité",
+  [SinnohFlag.LakeAcuity]: "Lac Savoir",
+  [SinnohFlag.HeadquartersFreed]: "QG de Voilaroc",
+  [SinnohFlag.SpearPillar]: "Colonnes Lances",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

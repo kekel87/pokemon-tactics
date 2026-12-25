@@ -28,11 +28,21 @@ export const SinnohFlag = {
   SecretMedicine: "sinnoh-secret-medicine",
   Surf: "sinnoh-surf",
   IronIslandFreed: "sinnoh-iron-island-freed",
+  LakeValorFreed: "sinnoh-lake-valor-freed",
+  LakeVerityFreed: "sinnoh-lake-verity-freed",
+  LakeAcuity: "sinnoh-lake-acuity",
+  HeadquartersFreed: "sinnoh-galactic-hq-freed",
+  SpearPillar: "sinnoh-spear-pillar",
   HallOfFame: "sinnoh-hall-of-fame",
 } as const;
 
 const SURF = { flag: SinnohFlag.Surf, badge: "fen-badge" } as const;
 const NEEDS_SURF = { needs: SURF, reason: "sinnoh.lock.surf" } as const;
+const AFTER_SPEAR_PILLAR = { flag: SinnohFlag.SpearPillar } as const;
+const NEEDS_STRENGTH = {
+  needs: { badge: "mine-badge" },
+  reason: "sinnoh.lock.strength",
+} as const;
 /** La Bicyclette vient avec le Centre Galaxie de Vestigion. */
 const NEEDS_BICYCLE = {
   needs: { flag: SinnohFlag.EternaBuildingFreed },
@@ -47,6 +57,10 @@ const WORKS_KEY = "works-key";
 
 const ROWAN = { portrait: "rowan", name: "person.rowan" } as const satisfies StoryPerson<string>;
 const DAWN = { portrait: "dawn", name: "person.dawn" } as const satisfies StoryPerson<string>;
+const JUPITER = {
+  portrait: "jupiter",
+  name: "person.jupiter",
+} as const satisfies StoryPerson<string>;
 const BARRY = {
   portrait: TRAINER_CHARACTERS.barry.portrait,
   name: "person.barry",
@@ -204,6 +218,15 @@ export const SINNOH_STORY = {
       gives: { flag: SinnohFlag.CyrusCoronet },
       after: [{ text: "sinnoh.cyrus.gone" }],
     },
+    {
+      id: "lake-acuity",
+      nodeId: "lake-acuity",
+      label: "sinnoh.visit.lakeAcuity",
+      needs: { flag: SinnohFlag.LakeVerityFreed, badge: "icicle-badge" },
+      before: [{ by: JUPITER, text: "sinnoh.jupiter.acuity" }],
+      gives: { flag: SinnohFlag.LakeAcuity },
+      after: [{ by: BARRY, text: "sinnoh.barry.acuity" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -316,8 +339,44 @@ export const SINNOH_STORY = {
       label: "sinnoh.site.ironIsland",
       reward: { flag: SinnohFlag.IronIslandFreed, text: "sinnoh.reward.ironIsland" },
     },
+    {
+      id: "lake-valor-galactic",
+      nodeId: "lake-valor",
+      label: "sinnoh.site.lakeValor",
+      reward: { flag: SinnohFlag.LakeValorFreed, text: "sinnoh.reward.lakeValor" },
+    },
+    {
+      id: "lake-verity-galactic",
+      nodeId: "lake-verity",
+      label: "sinnoh.site.lakeVerity",
+      lock: { needs: { flag: SinnohFlag.LakeValorFreed }, reason: "sinnoh.lock.lakeVerity" },
+      reward: { flag: SinnohFlag.LakeVerityFreed, text: "sinnoh.reward.lakeVerity" },
+    },
+    {
+      id: "galactic-hq",
+      nodeId: "veilstone-city",
+      label: "sinnoh.site.galacticHq",
+      lock: { needs: { flag: SinnohFlag.LakeAcuity }, reason: "sinnoh.lock.galacticHq" },
+      reward: {
+        flag: SinnohFlag.HeadquartersFreed,
+        item: "master-ball",
+        text: "sinnoh.reward.galacticHq",
+      },
+    },
+    {
+      id: "spear-pillar",
+      nodeId: "spear-pillar",
+      label: "sinnoh.site.spearPillar",
+      reward: { flag: SinnohFlag.SpearPillar, text: "sinnoh.reward.spearPillar" },
+    },
   ],
-  legends: [],
+  legends: [
+    { species: "giratina", level: 47, nodeId: "spear-pillar", needs: AFTER_SPEAR_PILLAR },
+    { species: "uxie", level: 50, nodeId: "lake-acuity", needs: AFTER_SPEAR_PILLAR },
+    { species: "azelf", level: 50, nodeId: "lake-valor", needs: AFTER_SPEAR_PILLAR },
+    // Dans Platine il parcourt la région : ici il attend dans son lac.
+    { species: "mesprit", level: 50, nodeId: "lake-verity", needs: AFTER_SPEAR_PILLAR },
+  ],
   gifts: [
     {
       // Un œuf dans le jeu : il éclot tout de suite, comme à Johto.
@@ -396,18 +455,23 @@ export const SINNOH_STORY = {
       needs: { flag: SinnohFlag.SecretMedicine },
       reason: "sinnoh.lock.psyduck",
     },
+    { between: ["route-211-1", "mt-coronet-tunnel-west"], ...NEEDS_STRENGTH },
+    { between: ["mt-coronet-tunnel-2", "mt-coronet-north-south"], ...NEEDS_STRENGTH },
     {
-      between: ["route-211-1", "mt-coronet-tunnel-west"],
+      between: ["route-213-3", "lake-valor"],
       needs: { badge: "mine-badge" },
-      reason: "sinnoh.lock.strength",
+      reason: "sinnoh.lock.lakeValor",
+    },
+    {
+      between: ["mt-coronet-south-east", "spear-pillar"],
+      needs: { flag: SinnohFlag.HeadquartersFreed },
+      reason: "sinnoh.lock.spearPillar",
     },
   ],
   unfinished: {
     between: [
-      ["mt-coronet-south-east", "spear-pillar"],
-      ["mt-coronet-tunnel-2", "mt-coronet-north-south"],
-      ["route-213-3", "lake-valor"],
       ["route-213-3", "route-222-1"],
+      ["snowpoint-city", "fight-area"],
     ],
     reason: "sinnoh.lock.unfinished",
   },
@@ -434,6 +498,12 @@ export const SINNOH_STORY = {
     flagStep(SinnohFlag.Surf, "celestic-town"),
     rivalStep(CANALAVE_RIVAL, "canalave-city"),
     badgeStep("leader-byron", "canalave-city"),
+    flagStep(SinnohFlag.LakeValorFreed, "lake-valor"),
+    flagStep(SinnohFlag.LakeVerityFreed, "lake-verity"),
+    badgeStep("leader-candice", "snowpoint-city"),
+    flagStep(SinnohFlag.LakeAcuity, "lake-acuity"),
+    flagStep(SinnohFlag.HeadquartersFreed, "veilstone-city"),
+    flagStep(SinnohFlag.SpearPillar, "spear-pillar"),
   ],
   placesWithoutSighting: [
     "lake-verity",

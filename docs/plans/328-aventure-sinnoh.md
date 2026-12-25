@@ -1,6 +1,6 @@
 # Plan 328 : Aventure, Sinnoh en solo
 
-**Statut : tranches 1 à 3 faites, jouable jusqu'au badge Mine** · Branche `aventure-sinnoh`, partie de
+**Statut : tranches 1 à 4 faites, jouable jusqu'à Giratina** · Branche `aventure-sinnoh`, partie de
 `aventure-hoenn`, facile à jeter : ni Johto ni Hoenn ne sont encore validés · Suite des plans 322 et 326, même méthode
 · Choisi par Calcifer dans le mandat de Michaël, pas validé par lui · Décisions relues : `decision-1211`, `1212`,
 `1217`, `1222`, `1228`, `1234`, `idee-reprendre-les-regions-telles-quelles`,
@@ -53,8 +53,8 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto, Joh
 
 ## Résultat au robot
 
-Tranches 1 à 3, trois starters, graines 1 et 2 : 6 parties sur 6 jusqu'au badge Mine, aucun constat, 102 à 170
-combats, 1 à 5 défaites. Une partie de Kanto finie, repartie avec le seul nouveau starter, y arrive aussi. Kanto et
+Tranches 1 à 4, trois starters, graines 1 et 2 : 6 parties sur 6 jusqu'aux Colonnes Lances, aucun constat, 145 à 228
+combats, 1 à 6 défaites. Une partie de Kanto finie, repartie avec le seul nouveau starter, y arrive aussi. Kanto et
 Johto (graine 1) et Hoenn (graines 1 et 2) rendent le même rapport qu'avant.
 
 | Badge | Niveaux de l'équipe | Plus haut du Champion |
@@ -65,12 +65,14 @@ Johto (graine 1) et Hoenn (graines 1 et 2) rendent le même rapport qu'avant.
 | Pavé (Mélina) | 33 à 43 | 32 |
 | Palustre (Lovis) | 40 à 50 | 37 |
 | Mine (Charles) | 47 à 59 | 41 |
+| Glaçon (Gladys) | 56 à 69 | 44 |
+| Hélio, Monde Distorsion | 61 à 74 | 48 |
 
 L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la question de la courbe, déjà ouverte.
 
 ## Pour la suite
 
-- `unfinished` (`sinnoh-story.ts`) ferme le Lac Courage, la Route 222, le nord du Mont Couronné et les Colonnes Lances : à ouvrir tranche par
+- `unfinished` (`sinnoh-story.ts`) ferme la Route 222 et le bateau de Frimapic : à ouvrir tranche par
   tranche, à retirer avec la dernière.
 - Les dresseurs de toute la région sont déjà posés, dans des lieux (`site`) que la trame n'a pas encore tous : le test
   « site » de `sinnoh-region.test.ts` les tolère, à resserrer à la fin.
@@ -88,6 +90,8 @@ L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la questi
   la règle commune. Sara te soigne à l'entrée de la forêt, elle ne t'accompagne pas.
 - **Armand** ne se bat pas à tes côtés sur l'Île de Fer, qui reste facultative ; son Œuf éclot tout de suite en Riolu.
 - **Le tunnel du Mont Couronné** (Route 211) demande le badge Mine, pour ses rochers à pousser.
+- **Le Monde Distorsion** n'est pas un lieu de la carte : Hélio s'y affronte au bout des Colonnes Lances, Giratina attend là.
+- **Créfollet** attend au Lac Vérité au lieu de parcourir la région, Dialga et Palkia ne se rencontrent pas encore.
 - **La Bicyclette** vient avec le Centre Galaxie de Vestigion, sans repasser par le magasin.
 - **Les Poké Balls** d'Aurore se reçoivent au labo, pas sur la Route 202.
 - **Écartés** : l'Arène d'Unionpolis de Diamant et Perle, restée dans les fichiers ; un dresseur seul dans les Ruines
