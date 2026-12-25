@@ -1,13 +1,18 @@
-import { type HeldItemId, type LocalizedText, moveCtTempo } from "@pokemon-tactic/core";
+import {
+  ctTempoOfCost,
+  type HeldItemId,
+  type LocalizedText,
+  moveOwnCost,
+} from "@pokemon-tactic/core";
 import abilitiesReference from "../../reference/abilities.json" with { type: "json" };
 import itemsReference from "../../reference/items.json" with { type: "json" };
 import movesReference from "../../reference/moves.json" with { type: "json" };
 import { abilityHandlers } from "../abilities/ability-definitions";
 import { completeLocalizedText, type ReferenceLocalizedText } from "../i18n/localized-text";
 import { itemHandlers } from "../items/item-definitions";
+import { loadData } from "../load-data";
 import { POKEMON_INDEX } from "../loaders/reference-index";
-import { tacticalOverrides } from "../overrides/tactical";
-import { isAbilityImplemented, isItemImplemented, isMoveImplemented } from "./implementation-flags";
+import { isAbilityImplemented, isItemImplemented } from "./implementation-flags";
 import { getLegalAbilities } from "./learnset-resolver";
 
 export interface CatalogPokemonAbilities {
@@ -114,9 +119,12 @@ export function getCatalogMoves(): readonly CatalogMove[] {
   if (cachedMoves !== null) {
     return cachedMoves;
   }
+  // What a move costs is read where the battle reads it, overrides included.
+  const played = new Map(loadData().moves.map((move) => [move.id, move]));
   const result: CatalogMove[] = [];
   for (const raw of movesReference as unknown as ReferenceMoveRaw[]) {
-    if (!isMoveImplemented(raw.id, tacticalOverrides)) {
+    const move = played.get(raw.id);
+    if (move === undefined) {
       continue;
     }
     result.push({
@@ -126,7 +134,7 @@ export function getCatalogMoves(): readonly CatalogMove[] {
       power: raw.power ?? null,
       accuracy: raw.accuracy ?? null,
       pp: raw.pp ?? null,
-      costTempo: moveCtTempo(raw.pp ?? 0, raw.power ?? 0, tacticalOverrides[raw.id]?.effectTier),
+      costTempo: ctTempoOfCost(moveOwnCost(move)),
       names: raw.names,
       shortDescription: completeLocalizedText(raw.shortDescription ?? EMPTY_DESCRIPTION),
     });

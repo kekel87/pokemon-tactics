@@ -1,4 +1,5 @@
 import { EffectTier } from "../enums/effect-tier";
+import type { MoveDefinition } from "../types/move-definition";
 
 const CT_THRESHOLD = 1000;
 const CT_START = 600;
@@ -251,16 +252,13 @@ export function computeMoveCost(pp: number, power: number, tier: EffectTier | un
   return Math.max(ppCost(pp), powerFloor(power), effectFloor(tier));
 }
 
+/** What a move costs by itself, before the talents of its user and Pression. */
+export function moveOwnCost(move: MoveDefinition): number {
+  return move.ctCost ?? computeMoveCost(move.pp, move.power, move.effectTier);
+}
+
 /** Number of pips on the move "tempo" gauge (UI): how heavy this move's Charge Time cost is. */
 export const CT_TEMPO_MAX = 5;
-
-/**
- * Map a move's Charge Time cost to a 1..5 "tempo" rating for display. Higher = heavier = the user
- * waits longer before its next turn. Lets players read the CT economy without raw cost numbers.
- */
-export function moveCtTempo(pp: number, power: number, tier: EffectTier | undefined): number {
-  return ctTempoOfCost(computeMoveCost(pp, power, tier));
-}
 
 /**
  * The tempo pips (1 to `CT_TEMPO_MAX`) of a move CT cost already resolved for its caster (Farceur's
