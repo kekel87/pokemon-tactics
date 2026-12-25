@@ -724,7 +724,9 @@ export class AdventureDirector {
         setFlag(draft, giftFlag(gift));
       });
       await this.host.dialogue.say(
-        obtainedLine(toBox ? "gift.toBox" : "gift.received", { pokemon: pokemonName(species) }),
+        obtainedLine(toBox ? "outcome.capturedBox" : "gift.received", {
+          pokemon: pokemonName(species),
+        }),
       );
     });
   }
