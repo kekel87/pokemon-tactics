@@ -33,6 +33,7 @@ export const UnovaFlag = {
   BellRung: "unova-bell-rung",
   LightStone: "unova-light-stone",
   DragonLegend: "unova-dragon-legend",
+  MasterBall: "unova-master-ball",
   ColdStorageFreed: "unova-cold-storage-freed",
   DragonspiralFreed: "unova-dragonspiral-freed",
   HallOfFame: "unova-hall-of-fame",
@@ -300,6 +301,15 @@ export const UNOVA_STORY = {
         { by: DRAYDEN, text: "unova.drayden.gym" },
       ],
       gives: { flag: UnovaFlag.DragonLegend },
+    },
+    {
+      id: "unova-master-ball",
+      nodeId: "opelucid-city",
+      label: "unova.visit.juniperOpelucid",
+      needs: { badge: "legend-badge" },
+      before: [{ by: JUNIPER, text: "unova.juniper.masterBall" }],
+      gives: { flag: UnovaFlag.MasterBall, items: { "master-ball": 1 } },
+      after: [{ text: "unova.masterBall.got", obtained: true }],
     },
   ],
   shops: {
