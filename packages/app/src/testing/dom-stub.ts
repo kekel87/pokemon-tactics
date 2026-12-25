@@ -10,6 +10,7 @@ const ELEMENT_SELECTORS: Readonly<Record<string, (node: ElementStub) => boolean>
   "button:not(:disabled)": isEnabledButton,
   "button:not(:disabled), input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex='0']":
     (node) => isEnabledButton(node) || node.tabIndex === 0,
+  "[data-nav-grid]": (node) => node.dataset.navGrid !== undefined,
 };
 
 function matcherOf<T>(selectors: Readonly<Record<string, T>>, selector: string): T {
@@ -52,6 +53,7 @@ export class ElementStub {
   hidden = false;
   disabled = false;
   box = { left: 0, right: 0, top: 0, bottom: 0 };
+  private parent: ElementStub | null = null;
   private text = "";
   private readonly listeners: { type: string; run: (event: EventStub) => void }[] = [];
 
@@ -71,6 +73,9 @@ export class ElementStub {
 
   append(...nodes: ElementStub[]): void {
     this.children.push(...nodes);
+    for (const node of nodes) {
+      node.parent = this;
+    }
   }
 
   replaceChildren(...nodes: ElementStub[]): void {
@@ -111,6 +116,12 @@ export class ElementStub {
 
   contains(node: ElementStub | null): boolean {
     return node === this || this.children.some((child) => child.contains(node));
+  }
+
+  closest(selector: string): ElementStub | null {
+    return matcherOf(ELEMENT_SELECTORS, selector)(this)
+      ? this
+      : (this.parent?.closest(selector) ?? null);
   }
 
   descendants(): ElementStub[] {
