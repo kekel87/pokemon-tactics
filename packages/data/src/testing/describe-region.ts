@@ -16,6 +16,7 @@ import {
   JOHTO_REGION,
   KANTO_REGION,
   SINNOH_REGION,
+  UNOVA_REGION,
 } from "../adventure/adventure-region";
 import { adventureSpecies } from "../adventure/adventure-species";
 import { facesStarter, type RegionStory } from "../adventure/region-story";
@@ -31,6 +32,7 @@ const ALL_REGIONS: readonly AdventureRegion<string>[] = [
   JOHTO_REGION,
   HOENN_REGION,
   SINNOH_REGION,
+  UNOVA_REGION,
 ];
 
 /** Ce qu'une région a de propre ; les listes d'étapes sont triées. */

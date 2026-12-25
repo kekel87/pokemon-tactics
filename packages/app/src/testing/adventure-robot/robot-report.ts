@@ -9,6 +9,7 @@ import {
   legendFlag,
   type QuestGoal,
   SinnohFlag,
+  UnovaFlag,
 } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
@@ -121,6 +122,11 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.WallyVictoryRoad]: "Timmy, Route Victoire",
   [HoennFlag.HallOfFame]: "Ligue Pokémon",
   [HoennFlag.WeatherReport]: "Relevés météo",
+  [UnovaFlag.PokedexReceived]: "Pokédex",
+  [UnovaFlag.AccumulaSpeech]: "Discours d'Arabelle",
+  [UnovaFlag.FennelMet]: "Oryse",
+  [UnovaFlag.DreamyardFreed]: "Vestiges du Rêve",
+  [UnovaFlag.WellspringFreed]: "Veine Souterraine",
   [SinnohFlag.LakeVerity]: "Lac Vérité",
   [SinnohFlag.PokedexReceived]: "Pokédex",
   [SinnohFlag.RoarkFound]: "Pierrick à la mine",
