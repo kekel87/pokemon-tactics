@@ -87,6 +87,14 @@ import {
   wantsSpecies,
 } from "./robot-policy";
 import { goalLabel, neverGiven, newStage, type RunReport, type StageRecord } from "./robot-report";
+import {
+  NO_TRIAL,
+  type RuleTrial,
+  raiseStarter,
+  restoreHp,
+  trialEncounters,
+  underTrial,
+} from "./rule-trial";
 
 export interface RobotOptions {
   readonly region: AdventureRegionId;
@@ -105,6 +113,8 @@ export interface RobotOptions {
   readonly withStarter?: boolean;
   /** Le joueur se bat sans jamais donner de soin. */
   readonly noPotions?: boolean;
+  /** Des règles à l'essai, absentes du jeu ; sans elles, celles du jeu. */
+  readonly trial?: RuleTrial;
   readonly seed: number;
   /** Au-delà, la partie s'arrête et le rapport le dit. */
   readonly maxBattles: number;
@@ -157,6 +167,7 @@ export class AdventureRobot {
   private readonly lossesByFoe = new Map<string, number>();
   private map: WorldMap;
   private readonly options: RobotOptions;
+  private readonly trial: RuleTrial;
   private pendingFight: AdventureEncounter | null = null;
   private lastLines: string[] = [];
   private stageKey = "";
@@ -169,6 +180,7 @@ export class AdventureRobot {
   constructor(map: WorldMap, options: RobotOptions) {
     this.map = map;
     this.options = options;
+    this.trial = options.trial ?? NO_TRIAL;
     this.graph = new WorldMapGraph(map);
     this.random = createPrng(options.seed * 7919 + 1);
     this.report = {
@@ -271,6 +283,7 @@ export class AdventureRobot {
   private keepOnlyStarter(): void {
     updateAdventure((draft) => {
       const starter = lastReceived(draft);
+      raiseStarter(this.trial, draft, starter);
       const owned = [...draft.team, ...draft.box];
       draft.team = [starter];
       draft.box = owned.filter((pokemon) => pokemon !== starter);
@@ -281,6 +294,7 @@ export class AdventureRobot {
   private fieldStarter(): void {
     updateAdventure((draft) => {
       const starter = lastReceived(draft);
+      raiseStarter(this.trial, draft, starter);
       if (draft.team.includes(starter)) {
         return;
       }
@@ -490,7 +504,8 @@ export class AdventureRobot {
     }
     this.report.battles++;
     const before = requireAdventure();
-    const { mapUrl, setup } = enterCombat(encounter, this.graph);
+    const { mapUrl, setup: gameSetup } = enterCombat(encounter, this.graph);
+    const setup = underTrial(this.trial, before, gameSetup);
     const unique = encounter.kind === "wild" && encounter.onceFlag !== undefined;
     const battle = await playRobotBattle({
       mapUrl,
@@ -513,14 +528,19 @@ export class AdventureRobot {
     if (!battle.stalled && !battle.ended) {
       this.note(`combat fini sans BattleEnded contre ${foe}`);
     }
-    const outcome = readAdventureOutcome(battle.state, battle.context);
+    const outcome = restoreHp(
+      this.trial,
+      before,
+      setup,
+      readAdventureOutcome(battle.state, battle.context),
+    );
     const afterBattle = new AfterBattle({
       dialogue: this.dialogue,
       readOutcome: () => outcome,
       leave: (result) => this.director.playReturn(result),
     });
     if (encounter.kind === "trainer") {
-      this.logLeader(encounter.trainerIds, before, outcome.won);
+      this.logLeader(encounter.trainerIds, foeLevelsOf(battle.state), before, outcome.won);
     }
     this.recordFight(encounter, before, battle, outcome);
     this.countBattle(encounter, foe, battle, outcome);
@@ -530,15 +550,19 @@ export class AdventureRobot {
   }
 
   /** Les niveaux des deux camps à chaque Champion et membre de la Ligue : de quoi juger l'équilibre. */
-  private logLeader(trainerIds: readonly string[], before: AdventureSave, won: boolean): void {
+  private logLeader(
+    trainerIds: readonly string[],
+    foeLevels: readonly number[],
+    before: AdventureSave,
+    won: boolean,
+  ): void {
     const [leader] = trainerIds.map(findTrainer);
     if (leader === undefined || leader.kind === "route" || leader.kind === "rocket") {
       return;
     }
-    const levels = (team: readonly { readonly level: number }[]): string =>
-      team.map(({ level }) => level).join(", ");
+    const levels = before.team.map(({ level }) => level).join(", ");
     this.options.log(
-      `    ${leader.name} (${levels(leader.team)}) contre ${levels(before.team)} : ${won ? "gagné" : "perdu"}`,
+      `    ${leader.name} (${foeLevels.join(", ")}) contre ${levels} : ${won ? "gagné" : "perdu"}`,
     );
   }
 
@@ -559,9 +583,7 @@ export class AdventureRobot {
           ? encounter.trainerIds
           : encounter.foes.map(({ species }) => species),
       badges: regionBadgeCount(before),
-      foeLevels: [...battle.state.pokemon.values()]
-        .filter(({ playerId, isTrainer }) => playerId === PlayerId.Player2 && isTrainer !== true)
-        .map(({ level }) => level),
+      foeLevels: foeLevelsOf(battle.state),
       teamLevels: before.team.map(({ level }) => level),
       won: outcome.won,
       stalled: battle.stalled,
@@ -832,7 +854,8 @@ export class AdventureRobot {
           path.every((step) => blockingTrainers(save, step.to).length === 0),
       )
       .map(([node, path]) => ({ node, distance: path.length }));
-    const node = trainingNode(regionOf(save).encounters, candidates, teamLevel(save.team));
+    const encounters = trialEncounters(this.trial, save, regionOf(save).encounters);
+    const node = trainingNode(encounters, candidates, teamLevel(save.team));
     if (node === null) {
       // Rien d'ouvert, comme à Renouet avant le Pokédex : la trame d'abord.
       this.targetLevel = 0;
@@ -989,6 +1012,12 @@ function lastReceived(save: AdventureSave): OwnedPokemon {
     throw new RobotStop("le nouveau starter n'est ni dans l'équipe ni au PC");
   }
   return found;
+}
+
+function foeLevelsOf(state: BattleState): number[] {
+  return [...state.pokemon.values()]
+    .filter(({ playerId, isTrainer }) => playerId === PlayerId.Player2 && isTrainer !== true)
+    .map(({ level }) => level);
 }
 
 /** Qui reste debout dans un combat qui ne finit pas, pour comprendre ce qui tourne en rond. */
