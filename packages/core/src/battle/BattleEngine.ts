@@ -198,6 +198,7 @@ import {
   losesTypeImmunities,
   preventsAirborneMoves,
 } from "./field-global-system";
+import { fieldTerrainPosted } from "./field-terrain-posted";
 import {
   decrementFieldTerrainsTimer,
   isEnemyPsychicBarrierAt,
@@ -4025,14 +4026,7 @@ export class BattleEngine {
         abilityId: ability.id,
         targetIds: [pokemon.id],
       },
-      {
-        type: BattleEventType.FieldTerrainPosted,
-        casterId: zone.casterId,
-        kind: zone.kind,
-        anchor: { ...zone.anchor },
-        tiles: zone.tiles.map((tile) => ({ ...tile })),
-        durationTurns: zone.remainingTurns,
-      },
+      fieldTerrainPosted(zone),
     ];
   }
 
