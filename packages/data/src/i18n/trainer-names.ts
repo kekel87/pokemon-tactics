@@ -198,7 +198,6 @@ const PEOPLE: readonly Readonly<LocalizedText>[] = [
   { fr: "Pierre Rochard", en: "Steven Stone", es: "Máximo Peñas" },
   { fr: "Flora", en: "May", es: "Aura" },
   { fr: "Timmy", en: "Wally", es: "Blasco" },
-  { fr: "Flora Wally", en: "Wally", es: "Blasco" },
   { fr: "Admin Team Aqua Matthieu", en: "Aqua Admin Matt", es: "Comandante Aqua Matías" },
   { fr: "Admin Team Aqua Sarah", en: "Aqua Admin Shelly", es: "Comandante Aqua Silvina" },
   { fr: "Leader Team Aqua Arthur", en: "Aqua Leader Archie", es: "Líder Aqua Aquiles" },
