@@ -22,6 +22,12 @@ const FR = {
   "travel.stay": "Rester",
   "panel.disobeys": "Il n'obéit pas toujours : il te faut le {badge}.",
   "travel.open": "Depuis la Ligue Pokémon, tu peux maintenant partir pour une autre région.",
+  "starter.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
+  "starter.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
+  "starter.lesson":
+    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
+  "pokedex.got": "Tu obtiens le Pokédex !",
+  "balls.got": "Tu obtiens 5 Poké Balls !",
   "starter.toBox": "Ton équipe est au complet : {pokemon} t'attend au PC.",
   "region.kanto": "Kanto",
   "region.johto": "Johto",
@@ -44,8 +50,6 @@ const FR = {
   "oak.confirm": "Tu choisis {pokemon} ? Excellent choix !",
   "blue.pick": "Alors moi, je prends celui-là ! {pokemon}, il est bien plus fort que le tien.",
   "blue.challenge": "Attends, {name} ! On va voir ce qu'ils valent. Viens te battre !",
-  "oak.trainer":
-    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "blue.wonLab": "Quoi ?! J'ai perdu ? Pfff… Je vais l'entraîner, tu vas voir !",
   "blue.lostLab": "Ha ! J'ai gagné ! Mon Pokémon est le meilleur !",
   "oak.afterLab":
@@ -58,7 +62,6 @@ const FR = {
   "oak.parcelOwned":
     "Ah, mon colis ! Merci, {name}. Tu as déjà un Pokédex ? Alors voici cinq Poké Balls pour continuer à le remplir.",
   "parcel.reward": "Tu obtiens le Pokédex et 5 Poké Balls !",
-  "parcel.balls": "Tu obtiens 5 Poké Balls !",
   "oak.go":
     "Le monde t'attend ! Les Pokémon sauvages vivent dans les hautes herbes : cherche-les sur les routes.",
   "lock.north":
@@ -332,6 +335,12 @@ const EN: Partial<Record<StoryKey, string>> = {
   "travel.stay": "Stay",
   "panel.disobeys": "It won't always obey: you need the {badge}.",
   "travel.open": "From the Pokémon League, you can now leave for another region.",
+  "starter.choose": "{name}, which of these three Pokémon do you choose?",
+  "starter.confirm": "{pokemon}? Is that your final choice?",
+  "starter.lesson":
+    "You are on the field too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
+  "pokedex.got": "You obtained the Pokédex!",
+  "balls.got": "You obtained 5 Poké Balls!",
   "starter.toBox": "Your team is full: {pokemon} is waiting for you in the PC.",
   "person.oak": "Prof. Oak",
   "person.bill": "Bill",
@@ -348,8 +357,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "oak.confirm": "You choose {pokemon}? Excellent choice!",
   "blue.pick": "Then I'll take this one! {pokemon} is way stronger than yours.",
   "blue.challenge": "Wait, {name}! Let's check out our Pokémon. Come on, I'll take you on!",
-  "oak.trainer":
-    "You are on the field too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
   "blue.wonLab": "What?! I lost? Hmph… I'll train it hard, you'll see!",
   "blue.lostLab": "Yeah! I won! My Pokémon is the best!",
   "oak.afterLab":
@@ -362,7 +369,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "oak.parcelOwned":
     "Ah, my parcel! Thank you, {name}. You already have a Pokédex? Then here are five Poké Balls to keep filling it.",
   "parcel.reward": "You obtained the Pokédex and 5 Poké Balls!",
-  "parcel.balls": "You obtained 5 Poké Balls!",
   "oak.go": "The world awaits! Wild Pokémon live in tall grass: search for them along the routes.",
   "lock.north": "An old man blocks the way: \"You can't pass! I haven't had my coffee yet.\"",
   "lock.parcel": "You have an errand to run for Prof. Oak before going further.",
@@ -620,6 +626,13 @@ const ES: Partial<Record<StoryKey, string>> = {
   "travel.stay": "Quedarse",
   "panel.disobeys": "No siempre obedece: necesitas la {badge}.",
   "travel.open": "Desde la Liga Pokémon, ahora puedes partir hacia otra región.",
+  "starter.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
+  "starter.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
+  "starter.lesson":
+    "En el terreno también estás tú: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte fuera de combate!",
+  "pokedex.got": "¡Has obtenido la Pokédex!",
+  "balls.got": "¡Has obtenido 5 Poké Balls!",
+  "site.elite-four": "Liga Pokémon",
   "starter.toBox": "Tu equipo está completo: {pokemon} te espera en el PC.",
   "person.oak": "Prof. Oak",
   "person.bill": "Bill",
