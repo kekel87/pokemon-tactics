@@ -1,5 +1,10 @@
 import { Category, PlayerId, WorldMapGraph } from "@pokemon-tactic/core";
-import { AdventureRegionId, loadData, loadKantoWorldMap } from "@pokemon-tactic/data";
+import {
+  AdventureRegionId,
+  loadAlolaWorldMap,
+  loadData,
+  loadKantoWorldMap,
+} from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { gymLineup } from "../story/storyline";
@@ -246,5 +251,30 @@ describe("the Pokédex after a chain evolution", () => {
     expect(caterpie.species).toBe("butterfree");
     expect(save.caught).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
     expect(save.seen).toEqual(expect.arrayContaining(["caterpie", "metapod", "butterfree"]));
+  });
+});
+
+describe("a trial of Alola (plan 331)", () => {
+  const trial = async (trainerId: string) => {
+    const node = new WorldMapGraph(await loadAlolaWorldMap()).node("verdant-cavern");
+    const encounter = { kind: "trainer", nodeId: node.id, trainerIds: [trainerId] } as const;
+    const { adventure } = buildAdventureCombat(
+      buildTestSave("alola-altheo"),
+      encounter,
+      node,
+    ).setup;
+    const foeTrainers = adventure?.trainerIds.filter((id) => id.startsWith(PlayerId.Player2)) ?? [];
+    return { stages: Object.values(adventure?.statStages ?? {}), foeTrainers };
+  };
+
+  it("raises the stats of the Totem Pokémon alone, and puts no Trainer on the field", async () => {
+    expect(await trial("alola-totem-ilima")).toEqual({
+      stages: [{ defense: 1 }],
+      foeTrainers: [],
+    });
+  });
+
+  it("raises nothing for the fights before it", async () => {
+    expect((await trial("alola-trial-ilima-1")).stages).toEqual([]);
   });
 });

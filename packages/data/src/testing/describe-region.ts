@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import movesReference from "../../reference/moves.json";
 import {
   type AdventureRegion,
+  ALOLA_REGION,
   HOENN_REGION,
   JOHTO_REGION,
   KALOS_REGION,
@@ -35,6 +36,7 @@ const ALL_REGIONS: readonly AdventureRegion<string>[] = [
   SINNOH_REGION,
   UNOVA_REGION,
   KALOS_REGION,
+  ALOLA_REGION,
 ];
 
 /** Ce qu'une région a de propre ; les listes d'étapes sont triées. */

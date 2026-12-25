@@ -70,6 +70,79 @@ export const KALOS_SKETCH = {
   groves: 0.5,
 } as const satisfies TerrainSketch;
 
+/** Le cadre d'Alola (plan 331), peint par `build-alola-terrain`. */
+export const ALOLA_FRAME = { x: 0, y: 0, width: 1400, height: 1200 } as const;
+
+const ISLAND_SCALE = 1.6;
+
+/**
+ * L'esquisse P07c d'Alola (hors git), île par île : chacune posée sur celle de Hawaï qui l'inspire, puis rapprochée
+ * des autres, l'esquisse étant surtout de la mer.
+ */
+export const ALOLA_SKETCH = {
+  landLayer:
+    "assets-src/references/aventure/poc-carte/iterations/p07c-zones/layers/alola/02-terre.png",
+  islands: [
+    {
+      // Mele-Mele sur Oahu.
+      x: 325,
+      y: 110,
+      scale: ISLAND_SCALE,
+      kmPerPixel: 0.22,
+      anchor: { x: 475, y: 240, longitude: -157.97, latitude: 21.48 },
+      exaggeration: 1.6,
+      area: { left: 170, top: 110, width: 504, height: 408 },
+    },
+    {
+      // Akala sur Maui.
+      x: 680,
+      y: 115,
+      scale: ISLAND_SCALE,
+      kmPerPixel: 0.2,
+      anchor: { x: 822, y: 275, longitude: -156.35, latitude: 20.8 },
+      exaggeration: 0.6,
+      area: { left: 780, top: 90, width: 472, height: 504 },
+    },
+    {
+      // Ula-Ula sur l'île d'Hawaï.
+      x: 945,
+      y: 395,
+      scale: ISLAND_SCALE,
+      kmPerPixel: 0.55,
+      anchor: { x: 1078, y: 537, longitude: -155.45, latitude: 19.6 },
+      exaggeration: 0.8,
+      area: { left: 800, top: 630, width: 416, height: 456 },
+    },
+    {
+      // Poni sur Kauai.
+      x: 75,
+      y: 280,
+      scale: ISLAND_SCALE,
+      kmPerPixel: 0.22,
+      anchor: { x: 210, y: 385, longitude: -159.54, latitude: 22.05 },
+      exaggeration: 1.2,
+      area: { left: 180, top: 640, width: 416, height: 320 },
+    },
+    {
+      // Le Paradis Æther, une île artificielle : plate.
+      x: 495,
+      y: 455,
+      scale: ISLAND_SCALE,
+      kmPerPixel: 0.2,
+      anchor: { x: 535, y: 490, longitude: -157, latitude: 20.4 },
+      exaggeration: 0,
+      area: { left: 634, top: 600, width: 128, height: 120 },
+    },
+  ],
+  elevationZoom: 10,
+  groves: 0.45,
+  /** Le Désert Haina. */
+  desert: { x: 1060, y: 928, radiusX: 54, radiusY: 34 },
+  /** Le Parc Volcanique, à l'est d'Akala. */
+  peaks: [{ x: 1165, y: 190, radiusX: 46, radiusY: 52, altitude: 1100 }],
+  islets: [],
+} as const satisfies TerrainSketch;
+
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
 export const WORLD_MAP_SCALE = 2;
 
@@ -81,6 +154,9 @@ export const P12_UNOVA_DIR = "assets-src/references/aventure/poc-carte/iteration
 
 /** Dossier hors git du terrain de Kalos, écrit par `build-kalos-terrain` aux formats du P10. */
 export const P13_KALOS_DIR = "assets-src/references/aventure/poc-carte/iterations/p13-kalos";
+
+/** Dossier hors git du terrain d'Alola, écrit par `build-alola-terrain` aux formats du P10. */
+export const P14_ALOLA_DIR = "assets-src/references/aventure/poc-carte/iterations/p14-alola";
 
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =
