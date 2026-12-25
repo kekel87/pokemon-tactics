@@ -1,5 +1,6 @@
 import { manifestUrl } from "../../utils/manifest-url";
 import { loadImage } from "../world-map/load-world-map-atlas";
+import { bustOrigin, type Silhouette } from "./bust-origin";
 
 interface SheetManifest {
   imageHash: string;
@@ -91,6 +92,26 @@ export class SpriteSheet {
     this.urls.set(key, url);
     return url;
   }
+
+  /** Les pixels opaques de l'image `id` ; `null` tant que la planche n'est pas chargée ou si l'id manque. */
+  silhouette(id: string): Silhouette | null {
+    const frame = this.manifest?.frames[id];
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (frame === undefined || this.image === null || context === null) {
+      return null;
+    }
+    const { x, y, w, h } = frame;
+    canvas.width = w;
+    canvas.height = h;
+    context.drawImage(this.image, x, y, w, h, 0, 0, w, h);
+    const { data } = context.getImageData(0, 0, w, h);
+    return {
+      width: w,
+      height: h,
+      isDrawn: (column, row) => (data[(row * w + column) * 4 + 3] ?? 0) > 0,
+    };
+  }
 }
 
 /** Une rangée de fond : une teinte, ou deux alternées en damier. */
@@ -110,30 +131,37 @@ export const adventureItemIcons = new SpriteSheet(
 const BATTLE_PORTRAIT_SIZE = 40;
 
 /**
- * Coin du buste dans chaque portrait de dialogue (80×80) : le portrait de combat en est un carré de
- * 40 px à l'échelle d'origine, sans agrandissement (choix de l'humain, plan 255). Cadré à la main
- * quand un bras levé ou un sac décentre la tête.
+ * Coin du buste dans un portrait de dialogue (80×80) : le portrait de combat en est un carré de 40 px à
+ * l'échelle d'origine, sans agrandissement (choix de l'humain, plan 255). `bustOrigin` le trouve seul ;
+ * ici, ceux cadrés à la main, dont ceux qu'un bras levé, une fourche ou une cape trompe.
  */
-const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>> = {
-  blue: [19, 12],
-  brock: [17, 6],
-  "bug-catcher": [20, 12],
-  camper: [22, 14],
-  clerk: [20, 4],
-  giovanni: [28, 6],
-  hiker: [25, 6],
-  lass: [20, 13],
-  misty: [19, 7],
-  mom: [20, 2],
-  nurse: [17, 5],
-  oak: [21, 6],
-  picnicker: [21, 12],
-  red: [20, 12],
-  "rocket-grunt": [25, 7],
-  "rocket-grunt-f": [12, 7],
-  "super-nerd": [20, 8],
-  youngster: [21, 14],
-};
+const battlePortraitOrigins = new Map<string, readonly [number, number]>(
+  Object.entries({
+    "belle-and-pa": [20, 8],
+    blue: [19, 12],
+    brock: [17, 6],
+    "bug-catcher": [20, 12],
+    brycen: [20, 4],
+    camper: [22, 14],
+    clair: [20, 4],
+    clemont: [20, 8],
+    clerk: [20, 4],
+    giovanni: [28, 6],
+    hiker: [25, 6],
+    lass: [20, 13],
+    misty: [19, 7],
+    mom: [20, 2],
+    nurse: [17, 5],
+    oak: [21, 6],
+    picnicker: [21, 12],
+    rancher: [20, 22],
+    red: [20, 12],
+    "rocket-grunt": [25, 7],
+    "rocket-grunt-f": [12, 7],
+    "super-nerd": [20, 8],
+    youngster: [21, 14],
+  }),
+);
 
 /**
  * Fond des bustes, relevé pixel par pixel sur les portraits de Pokémon (PMDCollab, `portraits.webp`)
@@ -156,9 +184,23 @@ const BATTLE_PORTRAIT_BACKGROUND: readonly BackgroundRow[] = (() => {
   return bands.flatMap(([row, count]) => Array.from({ length: count }, () => row));
 })();
 
+function battlePortraitOrigin(portraitId: string): readonly [number, number] {
+  const known = battlePortraitOrigins.get(portraitId);
+  if (known !== undefined) {
+    return known;
+  }
+  const silhouette = trainerPortraits.silhouette(portraitId);
+  if (silhouette === null) {
+    return [0, 0];
+  }
+  const origin = bustOrigin(silhouette, BATTLE_PORTRAIT_SIZE);
+  battlePortraitOrigins.set(portraitId, origin);
+  return origin;
+}
+
 /** Le buste d'un dresseur pour la fiche et la frise des tours du combat. */
 export function trainerBattlePortraitUrl(portraitId: string): string | null {
-  const [x, y] = BATTLE_PORTRAIT_ORIGIN[portraitId] ?? [20, 8];
+  const [x, y] = battlePortraitOrigin(portraitId);
   return trainerPortraits.crop(
     portraitId,
     { x, y, w: BATTLE_PORTRAIT_SIZE, h: BATTLE_PORTRAIT_SIZE },
