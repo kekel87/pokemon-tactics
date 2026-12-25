@@ -38,6 +38,7 @@ import {
   loadJohtoWorldMap,
   loadKalosWorldMap,
   loadKantoWorldMap,
+  loadPaldeaWorldMap,
   loadSinnohWorldMap,
   loadUnovaWorldMap,
 } from "../packages/data/src/index.js";
@@ -55,6 +56,8 @@ import {
   P13_KALOS_DIR,
   P14_ALOLA_DIR,
   P15_GALAR_DIR,
+  P16_PALDEA_DIR,
+  PALDEA_FRAME,
   SINNOH_FRAME,
   UNOVA_FRAME,
   WORLD_MAP_SCALE,
@@ -214,6 +217,12 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     sources: P14_ALOLA_DIR,
     frame: ALOLA_FRAME,
     loadMap: loadAlolaWorldMap,
+    decor: [],
+  },
+  [AdventureRegionId.Paldea]: {
+    sources: P16_PALDEA_DIR,
+    frame: PALDEA_FRAME,
+    loadMap: loadPaldeaWorldMap,
     decor: [],
   },
   [AdventureRegionId.Galar]: {

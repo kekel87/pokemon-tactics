@@ -6,6 +6,7 @@ import { GALAR_EN, GALAR_ES, GALAR_FR } from "./galar-text";
 import { HOENN_EN, HOENN_ES, HOENN_FR } from "./hoenn-text";
 import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
 import { KALOS_EN, KALOS_ES, KALOS_FR } from "./kalos-text";
+import { PALDEA_EN, PALDEA_ES, PALDEA_FR } from "./paldea-text";
 import { SINNOH_EN, SINNOH_ES, SINNOH_FR } from "./sinnoh-text";
 import { UNOVA_EN, UNOVA_ES, UNOVA_FR } from "./unova-text";
 
@@ -22,6 +23,7 @@ const FR = {
   ...KALOS_FR,
   ...ALOLA_FR,
   ...GALAR_FR,
+  ...PALDEA_FR,
   "region.choose": "Dans quelle région commence ton aventure ?",
   "menu.travel": "Partir pour {region}",
   "travel.first":
@@ -345,6 +347,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   ...KALOS_EN,
   ...ALOLA_EN,
   ...GALAR_EN,
+  ...PALDEA_EN,
   "region.choose": "In which region does your adventure begin?",
   "menu.travel": "Leave for {region}",
   "travel.first":
@@ -646,6 +649,7 @@ const ES: Record<StoryKey, string> = {
   ...KALOS_ES,
   ...ALOLA_ES,
   ...GALAR_ES,
+  ...PALDEA_ES,
   "region.choose": "¿En qué región empieza tu aventura?",
   "menu.travel": "Partir hacia {region}",
   "travel.first":

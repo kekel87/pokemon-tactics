@@ -18,6 +18,7 @@ import {
   JOHTO_REGION,
   KALOS_REGION,
   KANTO_REGION,
+  PALDEA_REGION,
   SINNOH_REGION,
   UNOVA_REGION,
 } from "../adventure/adventure-region";
@@ -39,6 +40,7 @@ const ALL_REGIONS: readonly AdventureRegion<string>[] = [
   KALOS_REGION,
   ALOLA_REGION,
   GALAR_REGION,
+  PALDEA_REGION,
 ];
 
 /** Tous les ordres de ces routes ; un seul, vide, quand la région n'en a pas. */
@@ -160,13 +162,12 @@ export async function describeRegion(
 
     it("names every town, place and place crossed in French, English and Spanish", () => {
       const languages: Record<string, string>[] = [locationsFr, locationsEn, locationsEs];
-      const named = map.nodes.filter(
-        (node) => node.kind !== WorldMapNodeKind.Step || isSiteStep(node),
-      );
+      const named = map.nodes.flatMap((node) => {
+        const isNamed = node.kind !== WorldMapNodeKind.Step || isSiteStep(node);
+        return isNamed ? node.name : (node.area ?? []);
+      });
 
-      expect(
-        named.filter((node) => languages.some((names) => !names["name" in node ? node.name : ""])),
-      ).toEqual([]);
+      expect(named.filter((name) => languages.some((names) => !names[name]))).toEqual([]);
     });
 
     it("shares only the League and Victory Road with the other regions", async () => {
