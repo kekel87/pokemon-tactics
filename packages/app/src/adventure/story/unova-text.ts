@@ -587,7 +587,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.masterBall.got": "You got a Master Ball!",
 };
 
-export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
+export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "region.unova": "Teselia",
   "person.juniper": "Prof. Encina",
   "person.bianca": "Bel",
