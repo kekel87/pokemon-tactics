@@ -5,6 +5,7 @@ import {
   badgesOf,
   GalarFlag,
   getLocationName,
+  getMegaName,
   getPokemonName,
   HoennFlag,
   JohtoFlag,
@@ -46,6 +47,8 @@ export interface StageRecord {
   longestBattle: number;
   /** Attaques perdues par désobéissance. */
   ignoredOrders: number;
+  /** Combats où cette Méga est apparue, d'un camp ou de l'autre. */
+  megas: Record<string, number>;
   /** À la fin de l'étape. */
   levels: number[];
   money: number;
@@ -80,6 +83,7 @@ export function newStage(label: string): StageRecord {
     captures: 0,
     longestBattle: 0,
     ignoredOrders: 0,
+    megas: {},
     levels: [],
     money: 0,
   };
@@ -358,6 +362,14 @@ export function formatRun(run: RunReport): string {
     lines.push(
       `Ordres ignorés : ${disobeyed.map((stage) => `${stage.label} ${stage.ignoredOrders}`).join(", ")}`,
     );
+  }
+  const megas = new Map<string, number>();
+  for (const [id, count] of run.stages.flatMap((stage) => Object.entries(stage.megas))) {
+    megas.set(id, (megas.get(id) ?? 0) + count);
+  }
+  if (megas.size > 0) {
+    const named = [...megas].map(([id, count]) => `${getMegaName(id, "fr") ?? id} ×${count}`);
+    lines.push(`Méga-Évolutions : ${named.join(", ")}`);
   }
   lines.push(`Équipe : ${run.team}`);
   if (run.missing.length > 0) {

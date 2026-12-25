@@ -38,6 +38,7 @@ import {
   startAdventure,
   updateAdventure,
 } from "../../adventure/campaign/adventure-store";
+import { isMegaStone } from "../../adventure/campaign/mega-stones";
 import type { DialogueLine } from "../../adventure/dialogue/dialogue-box";
 import {
   AdventureDirector,
@@ -531,6 +532,9 @@ export class AdventureRobot {
     }
     stage.captures += outcome.captured.length;
     stage.ignoredOrders += battle.ignoredOrders;
+    for (const mega of battle.megas) {
+      stage.megas[mega] = (stage.megas[mega] ?? 0) + 1;
+    }
     stage.longestBattle = Math.max(stage.longestBattle, battle.turns);
     if (outcome.won || outcome.fled) {
       return;
@@ -693,7 +697,7 @@ export class AdventureRobot {
     }
   }
 
-  /** Une ville : soins, achats, objets d'évolution, dons, et les plus forts en tête d'équipe. */
+  /** Une ville : soins, achats, objets d'évolution, dons, Méga-Gemmes, et les plus forts en tête d'équipe. */
   private async useTown(): Promise<void> {
     const node = this.graph.node(requireAdventure().position);
     if (node.kind === WorldMapNodeKind.Town) {
@@ -706,6 +710,11 @@ export class AdventureRobot {
     }
     for (const gift of giftsAt(requireAdventure(), node.id)) {
       await this.act(gift.label);
+    }
+    for (const visit of openVisits(requireAdventure(), node.id)) {
+      if (visit.gives.keyItems?.some(isMegaStone) === true) {
+        await this.act(visit.label);
+      }
     }
     updateAdventure((draft) => {
       for (let end = draft.team.length - 1; end > 0; end--) {
