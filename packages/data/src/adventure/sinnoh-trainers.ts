@@ -5043,7 +5043,7 @@ export const SINNOH_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "barry",
     name: "René",
-    nodeId: "pastoria-city",
+    nodeId: "route-213-1",
     team: [
       { species: "staravia", level: 34 },
       { species: "buizel", level: 32 },
@@ -5057,7 +5057,7 @@ export const SINNOH_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "barry",
     name: "René",
-    nodeId: "pastoria-city",
+    nodeId: "route-213-1",
     team: [
       { species: "staravia", level: 34 },
       { species: "roselia", level: 32 },
@@ -5071,7 +5071,7 @@ export const SINNOH_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "barry",
     name: "René",
-    nodeId: "pastoria-city",
+    nodeId: "route-213-1",
     team: [
       { species: "staravia", level: 34 },
       { species: "buizel", level: 32 },

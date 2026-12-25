@@ -129,6 +129,8 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [SinnohFlag.EternaBuildingFreed]: "Centre Galaxie",
   [SinnohFlag.CyrusCoronet]: "Hélio au Mt Couronné",
   [SinnohFlag.WarehouseFreed]: "Pokédex d'Aurore",
+  [SinnohFlag.SecretMedicine]: "Remède Secret",
+  [SinnohFlag.Surf]: "Hélio à Célestia",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

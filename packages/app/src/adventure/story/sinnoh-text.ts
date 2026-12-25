@@ -144,6 +144,37 @@ export const SINNOH_FR = {
     "Deux sbires de la Team Galaxie gardent l'entrepôt : « C'est pas un terrain de jeu ! Va plutôt à l'Arène ! »",
   "sinnoh.reward.veilstoneWarehouse":
     "Les sbires rendent le Pokédex d'Aurore : « De toute façon, ce qu'on gardait ici est déjà parti pour Verchamps ! » Aurore te remercie mille fois.",
+  "sinnoh.site.restaurant": "Restaurant",
+  "sinnoh.reward.restaurant":
+    "Les clients reposent leurs couverts et t'applaudissent. Quel dîner !",
+  "leader.wake.intro":
+    "Bienvenue ! Tu as devant toi le champion de Verchamps, Lovis, l'homme au masque ! Mes Pokémon ont grandi dans les eaux déchaînées : ils vont t'entraîner par le fond ! À l'attaque !",
+  "leader.wake.won":
+    "Ha, ha, ha ! Quel combat ! Prends le Badge Palustre : avec lui, la CS Surf te servira hors des combats.\nUn grand bruit au Grand Marais : la Team Galaxie y a fait sauter une bombe ! Le sbire s'enfuit vers la Route 213.",
+  "sinnoh.rival.pastoria":
+    "{name} ! T'as vu ce type de la Team Galaxie détaler ? Avant de lui courir après, montre-moi que tu es prêt !",
+  "sinnoh.site.valorLakefront": "Rattraper le sbire",
+  "sinnoh.lock.valorLakefront": "La rive est calme. Le chemin du Lac Courage est fermé au public.",
+  "sinnoh.reward.valorLakefront":
+    "Le sbire n'en peut plus et file rejoindre son chef. Cynthia, qui étudiait les légendes du lac, te donne un Remède Secret : « Il soignera les Psykokwak de la Route 210. Porte aussi ce Vieux Grigri à ma grand-mère, à Célestia. »",
+  "sinnoh.lock.psyduck":
+    "Quatre Psykokwak se tiennent la tête et bouchent le passage. Il leur faudrait un remède.",
+  "sinnoh.site.celesticRuins": "Ruines de Célestia",
+  "sinnoh.reward.celesticRuins":
+    "Hélio s'en va : « Remarquable. Mais si le temps et l'espace sont réunis, rien ne pourra les arrêter… » La doyenne, la grand-mère de Cynthia, garde le Vieux Grigri et te donne la CS Surf.",
+  "sinnoh.rival.canalave":
+    "{name} ! Je t'attendais sur le pont. L'Arène de Joliberges, c'est du costaud : voyons si tu tiens le coup !",
+  "sinnoh.site.ironIsland": "Aider Armand",
+  "sinnoh.reward.ironIsland":
+    "Les deux sbires détalent sans même savoir quel est le grand projet de leur équipe. Armand te remercie, et te tend un Œuf.",
+  "sinnoh.gift.riolu.place": "L'Œuf d'Armand",
+  "sinnoh.gift.riolu.text": "« Fais-lui voir du pays. » L'Œuf bouge… {pokemon} en sort !",
+  "leader.byron.intro":
+    "Tiens, le Badge Charbon ! Tu as donc battu mon fils, Pierrick. Il a encore beaucoup à apprendre. Moi, Charles, je relève ton défi à sa place !",
+  "leader.byron.won":
+    "Tu as fait tomber l'équipe dont je suis si fier. Reçois le Badge Mine !\nAvec lui et la CS Force, tu peux pousser les rochers : le tunnel du Mont Couronné, à l'est de Vestigion, t'est ouvert.",
+  "sinnoh.lock.strength":
+    "De gros rochers bouchent le tunnel. Avec la CS Force et le Badge Mine, on pourrait les pousser.",
   "sinnoh.lock.lake":
     "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
   "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
@@ -315,6 +346,37 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     'Two Team Galactic Grunts guard the warehouse: "This ain\'t no playground! Go to the Gym instead!"',
   "sinnoh.reward.veilstoneWarehouse":
     'The Grunts give Dawn\'s Pokédex back: "Whatever we had in here has already gone to Pastoria anyway!" Dawn thanks you a thousand times.',
+  "sinnoh.site.restaurant": "Seven Stars Restaurant",
+  "sinnoh.reward.restaurant": "The diners put down their forks and applaud. What a dinner!",
+  "leader.wake.intro":
+    "Welcome! Standing before you is the Pastoria Gym Leader, Crasher Wake! My Pokémon were toughened up by stormy waters: they'll pull you under! Let's get it done!",
+  "leader.wake.won":
+    "Ha ha ha! What a battle! Take the Fen Badge: with it, you can use HM Surf outside of battle.\nA loud bang from the Great Marsh: Team Galactic has set off a bomb! The Grunt is running off to Route 213.",
+  "sinnoh.rival.pastoria":
+    "{name}! Did you see that Team Galactic guy bolt? Before you chase him, show me you're ready!",
+  "sinnoh.site.valorLakefront": "Catch up with the Grunt",
+  "sinnoh.lock.valorLakefront":
+    "The lakefront is quiet. The path to Lake Valor is closed to the public.",
+  "sinnoh.reward.valorLakefront":
+    'The worn-out Grunt runs off to find the Commander. Cynthia, who was studying the lake\'s folklore, gives you some Secret Medicine: "It will cure the Psyduck on Route 210. And take this Old Charm to my grandma in Celestic Town."',
+  "sinnoh.lock.psyduck":
+    "Four Psyduck are clutching their heads and blocking the way. They need some medicine.",
+  "sinnoh.site.celesticRuins": "Celestic Ruins",
+  "sinnoh.reward.celesticRuins":
+    "Cyrus leaves: \"Remarkable. But if time and space are brought together, they can't be stopped…\" The elder, Cynthia's grandmother, keeps the Old Charm and gives you HM Surf.",
+  "sinnoh.rival.canalave":
+    "{name}! I've been waiting for you on the bridge. The Canalave Gym is a tough one: let's see if you can handle it!",
+  "sinnoh.site.ironIsland": "Help Riley",
+  "sinnoh.reward.ironIsland":
+    "The two Grunts run off, without even knowing what their team's big plan is. Riley thanks you, and holds out an Egg.",
+  "sinnoh.gift.riolu.place": "Riley's Egg",
+  "sinnoh.gift.riolu.text": '"Show it all sorts of new places." The Egg moves… {pokemon} hatches!',
+  "leader.byron.intro":
+    "Ah! That's Oreburgh's Gym Badge! So you've defeated my son, Roark. He still has much to learn. In his place, I, Byron, will take your challenge!",
+  "leader.byron.won":
+    "You took down the team I'm so proud of. Take the Mine Badge!\nWith it and HM Strength, you can push boulders: the Mt. Coronet tunnel, east of Eterna City, is open to you.",
+  "sinnoh.lock.strength":
+    "Big boulders block the tunnel. With HM Strength and the Mine Badge, you could push them.",
   "sinnoh.lock.lake": 'Barry grabs your arm: "Not that way! Lake Verity first, you promised!"',
   "sinnoh.lock.pokedex": 'Dawn waves at you: "The Professor is waiting for you at the lab!"',
   "sinnoh.lock.surf":
@@ -484,6 +546,37 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Dos reclutas del Equipo Galaxia vigilan el almacén: «¡Esto no es un patio de recreo! ¡Vete al Gimnasio!».",
   "sinnoh.reward.veilstoneWarehouse":
     "Los reclutas devuelven la Pokédex de Maya: «¡Total, lo que guardábamos ya va camino de Ciudad Pradera!». Maya te da mil gracias.",
+  "sinnoh.site.restaurant": "Restaurante Cinco Tenedores",
+  "sinnoh.reward.restaurant": "Los clientes dejan los cubiertos y te aplauden. ¡Menuda cena!",
+  "leader.wake.intro":
+    "¡Bienvenido! ¡Tienes delante al líder de Ciudad Pradera, Mananti, el enmascarado! Mis Pokémon se curtieron en aguas bravas: ¡te arrastrarán al fondo! ¡Vamos allá!",
+  "leader.wake.won":
+    "¡Ja, ja, ja! ¡Qué combate! Toma la Medalla Ciénaga: con ella podrás usar la MO Surf fuera de los combates.\nUn estruendo en el Gran Pantano: ¡el Equipo Galaxia ha hecho estallar una bomba! El recluta huye hacia la Ruta 213.",
+  "sinnoh.rival.pastoria":
+    "¡{name}! ¿Has visto salir corriendo a ese tipo del Equipo Galaxia? Antes de perseguirlo, ¡demuéstrame que puedes con él!",
+  "sinnoh.site.valorLakefront": "Alcanzar al recluta",
+  "sinnoh.lock.valorLakefront":
+    "La orilla está tranquila. El camino al Lago Valor está cerrado al público.",
+  "sinnoh.reward.valorLakefront":
+    "El recluta, agotado, corre a buscar a su jefe. Cintia, que estudiaba las leyendas del lago, te da una Medicina Secreta: «Curará a los Psyduck de la Ruta 210. Y lleva este Talismán a mi abuela, en Pueblo Caelestis».",
+  "sinnoh.lock.psyduck":
+    "Cuatro Psyduck se agarran la cabeza y bloquean el paso. Necesitan una medicina.",
+  "sinnoh.site.celesticRuins": "Ruinas de Caelestis",
+  "sinnoh.reward.celesticRuins":
+    "Helio se marcha: «Extraordinario. Pero si el tiempo y el espacio se unen, nada podrá detenerlos…». La anciana del pueblo, la abuela de Cintia, se queda el Talismán y te da la MO Surf.",
+  "sinnoh.rival.canalave":
+    "¡{name}! Te esperaba en el puente. El Gimnasio de Ciudad Canal es duro de pelar: ¡a ver si das la talla!",
+  "sinnoh.site.ironIsland": "Ayudar a Quinoa",
+  "sinnoh.reward.ironIsland":
+    "Los dos reclutas huyen sin saber siquiera cuál es el gran plan de su equipo. Quinoa te da las gracias y te ofrece un Huevo.",
+  "sinnoh.gift.riolu.place": "El Huevo de Quinoa",
+  "sinnoh.gift.riolu.text": "«Enséñale muchos lugares nuevos». El Huevo se mueve… ¡Nace {pokemon}!",
+  "leader.byron.intro":
+    "¡Vaya, la Medalla Lignito! Así que has vencido a mi hijo, Roco. Aún tiene mucho que aprender. ¡En su lugar, yo, Acerón, acepto tu desafío!",
+  "leader.byron.won":
+    "Has derrotado al equipo del que estoy tan orgulloso. ¡Toma la Medalla Mina!\nCon ella y la MO Fuerza podrás empujar rocas: el túnel del Monte Corona, al este de Ciudad Vetusta, está abierto para ti.",
+  "sinnoh.lock.strength":
+    "Unas rocas enormes tapan el túnel. Con la MO Fuerza y la Medalla Mina, se podrían empujar.",
   "sinnoh.lock.lake":
     "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
   "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",

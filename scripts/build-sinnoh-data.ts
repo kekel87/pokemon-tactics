@@ -402,7 +402,7 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
     "SOCIALITE_REBECCA",
   ),
   ...scripted("pastoria_city_gym", "pastoria-city", undefined, "LEADER_WAKE"),
-  ...rival("PASTORIA_CITY", "pastoria_city", "pastoria-city"),
+  ...rival("PASTORIA_CITY", "pastoria_city", "route-213-1"),
   ...scripted(
     "valor_lakefront",
     "route-213-3",

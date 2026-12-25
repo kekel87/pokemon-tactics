@@ -24,7 +24,10 @@ export const SinnohFlag = {
   CafeCabin: "sinnoh-cafe-cabin",
   PokemonMansion: "sinnoh-pokemon-mansion",
   WarehouseFreed: "sinnoh-veilstone-warehouse",
+  Restaurant: "sinnoh-restaurant",
+  SecretMedicine: "sinnoh-secret-medicine",
   Surf: "sinnoh-surf",
+  IronIslandFreed: "sinnoh-iron-island-freed",
   HallOfFame: "sinnoh-hall-of-fame",
 } as const;
 
@@ -38,6 +41,8 @@ const NEEDS_BICYCLE = {
 const ROUTE_201_RIVAL = "sinnoh-rival-route-201";
 const ROUTE_203_RIVAL = "sinnoh-rival-route-203";
 const ROUTE_209_RIVAL = "sinnoh-rival-route-209";
+const PASTORIA_RIVAL = "sinnoh-rival-pastoria-city";
+const CANALAVE_RIVAL = "sinnoh-rival-canalave-city";
 const WORKS_KEY = "works-key";
 
 const ROWAN = { portrait: "rowan", name: "person.rowan" } as const satisfies StoryPerson<string>;
@@ -211,6 +216,13 @@ export const SINNOH_STORY = {
       trainerPrefix: ROUTE_209_RIVAL,
       text: "sinnoh.rival.route209",
     },
+    {
+      nodeId: "route-213-1",
+      trainerPrefix: PASTORIA_RIVAL,
+      text: "sinnoh.rival.pastoria",
+      needs: { badge: "fen-badge" },
+    },
+    { nodeId: "canalave-city", trainerPrefix: CANALAVE_RIVAL, text: "sinnoh.rival.canalave" },
   ],
   gymLocks: {
     "oreburgh-city": {
@@ -279,6 +291,31 @@ export const SINNOH_STORY = {
       lock: { needs: { badge: "cobble-badge" }, reason: "sinnoh.lock.veilstoneWarehouse" },
       reward: { flag: SinnohFlag.WarehouseFreed, text: "sinnoh.reward.veilstoneWarehouse" },
     },
+    {
+      id: "seven-stars-restaurant",
+      nodeId: "route-213-2",
+      label: "sinnoh.site.restaurant",
+      reward: { flag: SinnohFlag.Restaurant, text: "sinnoh.reward.restaurant" },
+    },
+    {
+      id: "valor-lakefront",
+      nodeId: "route-213-3",
+      label: "sinnoh.site.valorLakefront",
+      lock: { needs: { rivalFought: PASTORIA_RIVAL }, reason: "sinnoh.lock.valorLakefront" },
+      reward: { flag: SinnohFlag.SecretMedicine, text: "sinnoh.reward.valorLakefront" },
+    },
+    {
+      id: "celestic-ruins",
+      nodeId: "celestic-town",
+      label: "sinnoh.site.celesticRuins",
+      reward: { flag: SinnohFlag.Surf, text: "sinnoh.reward.celesticRuins" },
+    },
+    {
+      id: "iron-island-galactic",
+      nodeId: "iron-island",
+      label: "sinnoh.site.ironIsland",
+      reward: { flag: SinnohFlag.IronIslandFreed, text: "sinnoh.reward.ironIsland" },
+    },
   ],
   legends: [],
   gifts: [
@@ -307,6 +344,15 @@ export const SINNOH_STORY = {
       text: "sinnoh.gift.porygon.text",
       choices: ["porygon"],
       level: 25,
+    },
+    {
+      id: "sinnoh-riolu",
+      nodeId: "iron-island",
+      label: "sinnoh.gift.riolu.place",
+      text: "sinnoh.gift.riolu.text",
+      choices: ["riolu"],
+      level: 5,
+      needs: { flag: SinnohFlag.IronIslandFreed },
     },
   ],
   edgeLocks: [
@@ -345,14 +391,23 @@ export const SINNOH_STORY = {
       reason: "sinnoh.lock.route205",
     },
     { between: ["route-205-3", "fuego-ironworks"], ...NEEDS_SURF },
+    {
+      between: ["route-210-2", "route-210-3"],
+      needs: { flag: SinnohFlag.SecretMedicine },
+      reason: "sinnoh.lock.psyduck",
+    },
+    {
+      between: ["route-211-1", "mt-coronet-tunnel-west"],
+      needs: { badge: "mine-badge" },
+      reason: "sinnoh.lock.strength",
+    },
   ],
   unfinished: {
     between: [
-      ["mt-coronet-exit", "spear-pillar"],
-      ["route-212-3", "route-212-4"],
-      ["route-210-2", "route-210-3"],
-      ["veilstone-city", "route-214-1"],
-      ["route-211-1", "mt-coronet-tunnel-west"],
+      ["mt-coronet-south-east", "spear-pillar"],
+      ["mt-coronet-tunnel-2", "mt-coronet-north-south"],
+      ["route-213-3", "lake-valor"],
+      ["route-213-3", "route-222-1"],
     ],
     reason: "sinnoh.lock.unfinished",
   },
@@ -373,6 +428,12 @@ export const SINNOH_STORY = {
     rivalStep(ROUTE_209_RIVAL, "route-209-1"),
     badgeStep("leader-maylene", "veilstone-city"),
     flagStep(SinnohFlag.WarehouseFreed, "veilstone-city"),
+    badgeStep("leader-wake", "pastoria-city"),
+    rivalStep(PASTORIA_RIVAL, "route-213-1"),
+    flagStep(SinnohFlag.SecretMedicine, "route-213-3"),
+    flagStep(SinnohFlag.Surf, "celestic-town"),
+    rivalStep(CANALAVE_RIVAL, "canalave-city"),
+    badgeStep("leader-byron", "canalave-city"),
   ],
   placesWithoutSighting: [
     "lake-verity",
