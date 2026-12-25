@@ -1,5 +1,5 @@
 import { BattleEngine, BattleEventType, createPrng } from "@pokemon-tactic/core";
-import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { AdventureRegionId, KANTO_REGION, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, expect, it, vi } from "vitest";
 import { requireAdventure } from "../../adventure/campaign/adventure-store";
 import { buildTestSave } from "../../adventure/campaign/test-saves";
@@ -124,4 +124,19 @@ it("goes on with a game of the same region without travelling", async () => {
 
   expect(lastRun?.stop ?? "").not.toContain("voyage");
   expect(requireAdventure().region).toBe(AdventureRegionId.Kanto);
+});
+
+it("takes the long way to a town rather than cross a trainer with a hurt team", async () => {
+  const save = buildTestSave("kanto-fini");
+  // Azuria est à deux étapes, derrière les dresseurs de la Route 9 ; Lavanville est loin, mais libre.
+  const guards = KANTO_REGION.trainers.filter(({ nodeId }) => nodeId === "route-9-1");
+  save.defeatedTrainers = save.defeatedTrainers.filter((id) => guards.every((it) => it.id !== id));
+  save.position = "route-9-2";
+  for (const pokemon of save.team) {
+    pokemon.currentHp = 1;
+  }
+  await play({ save, maxBattles: 0 });
+
+  expect(guards.length).toBeGreaterThan(0);
+  expect(requireAdventure().lastCenter).toBe("lavender-town");
 });

@@ -58,6 +58,7 @@ import {
   lockBetween,
   lockedNodes,
   nextQuestNode,
+  pendingRival,
   pendingTrainers,
   questGoalAt,
   siteCleared,
@@ -72,6 +73,7 @@ import { WorldMapTraveller } from "../../adventure/world-map/world-map-traveller
 import { playRobotBattle, type RobotBattle } from "./robot-battle";
 import {
   hasSpareBall,
+  healthOf,
   isFit,
   moveToForget,
   nextPurchase,
@@ -555,6 +557,7 @@ export class AdventureRobot {
       badges: regionBadgeCount(before),
       foeLevels: foeLevelsOf(battle.state),
       teamLevels: before.team.map(({ level }) => level),
+      health: healthOf(before.team),
       won: outcome.won,
       stalled: battle.stalled,
       turns: battle.turns,
@@ -654,7 +657,13 @@ export class AdventureRobot {
       return;
     }
     const isOpen = (from: string, to: string): boolean => lockBetween(save, from, to) === null;
-    const path = findWorldMapPath(this.graph, save.position, target, TRAVEL_UNLOCKS, isOpen) ?? [];
+    await this.walk(
+      findWorldMapPath(this.graph, save.position, target, TRAVEL_UNLOCKS, isOpen) ?? [],
+    );
+  }
+
+  private async walk(path: readonly WorldMapStep[]): Promise<void> {
+    const save = requireAdventure();
     const first = path[0];
     if (first === undefined) {
       return;
@@ -702,13 +711,20 @@ export class AdventureRobot {
     }
   }
 
-  /** Chaque lieu atteint sans passer un verrou, par son plus court chemin en nombre d'étapes. */
-  private openPaths(save: AdventureSave): Map<string, WorldMapStep[]> {
+  /**
+   * Chaque lieu atteint sans passer un verrou, par son plus court chemin en nombre d'étapes ; `quiet` :
+   * sans croiser un dresseur ni le rival en route.
+   */
+  private openPaths(save: AdventureSave, quiet = false): Map<string, WorldMapStep[]> {
     const paths = new Map<string, WorldMapStep[]>([[save.position, []]]);
     const queue = [save.position];
     for (let from = queue.shift(); from !== undefined; from = queue.shift()) {
       for (const step of this.graph.neighbours(from)) {
-        if (!paths.has(step.to) && lockBetween(save, from, step.to) === null) {
+        if (
+          !paths.has(step.to) &&
+          lockBetween(save, from, step.to) === null &&
+          !(quiet && someoneWaitsAt(save, step.to))
+        ) {
           paths.set(step.to, [...(paths.get(from) ?? []), step]);
           queue.push(step.to);
         }
@@ -719,18 +735,21 @@ export class AdventureRobot {
 
   // --- Se préparer ---
 
-  /** Va à la ville la plus proche, ou s'y soigne si Red y est déjà. */
+  /** Va à la ville la plus proche, de préférence sans croiser personne, ou s'y soigne si Red y est déjà. */
   private async heal(): Promise<void> {
     const save = requireAdventure();
     const here = this.graph.node(save.position);
     if (here.kind !== WorldMapNodeKind.Town) {
-      const town = [...this.openPaths(save)]
-        .filter(([node]) => this.graph.node(node).kind === WorldMapNodeKind.Town)
-        .sort(([, a], [, b]) => a.length - b.length)[0]?.[0];
-      if (town === undefined) {
+      const wayToTown = (quiet: boolean) =>
+        [...this.openPaths(save, quiet)]
+          .filter(([node]) => this.graph.node(node).kind === WorldMapNodeKind.Town)
+          .map(([, path]) => path)
+          .sort((a, b) => a.length - b.length)[0];
+      const path = wayToTown(true) ?? wayToTown(false);
+      if (path === undefined) {
         throw new RobotStop(`aucune ville à portée depuis ${save.position}`);
       }
-      await this.travel(town);
+      await this.walk(path);
       return;
     }
     const healed = (await this.act("menu.center")) || (await this.act("menu.home"));
@@ -979,6 +998,10 @@ function standingUnits(state: BattleState): string {
         `${id} N.${level} ${currentHp}/${maxHp} (${position.x},${position.y}) [${moveIds.join(" ")}] ${statusEffects.map((status) => status.type).join(" ")}`,
     )
     .join(" | ");
+}
+
+function someoneWaitsAt(save: AdventureSave, nodeId: string): boolean {
+  return pendingTrainers(save, nodeId).length > 0 || pendingRival(save, nodeId) !== null;
 }
 
 /** Les lieux à étapes ouverts de ce nœud, pas encore vidés. */
