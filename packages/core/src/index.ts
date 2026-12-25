@@ -51,7 +51,7 @@ export {
   CT_WAIT,
   computeMoveCost,
   ctTempoOfCost,
-  moveCtTempo,
+  moveOwnCost,
 } from "./battle/ct-costs";
 export {
   type CasterMoveContext,
