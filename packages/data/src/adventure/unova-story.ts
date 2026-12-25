@@ -9,12 +9,11 @@ import {
   rivalStep,
   type StoryPerson,
 } from "./region-story";
-import { SHOP_ITEMS } from "./shop-items";
+import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
- * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. La première tranche s'arrête au badge
- * Basique ; `StoryContinues` ferme la suite et n'est encore donné par rien.
+ * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Volt ; `StoryContinues` ferme la suite et n'est encore donné par rien.
  */
 export const UnovaFlag = {
   IntroDone: "unova-intro-done",
@@ -46,6 +45,9 @@ const BIANCA_ROUTE_2 = "unova-bianca-route-2";
 const CHEREN_STRIATON = "unova-cheren-striaton";
 const CHEREN_ROUTE_3 = "unova-cheren-route-3";
 const N_NACRENE = "unova-n-nacrene-city";
+const BIANCA_ROUTE_4 = "unova-bianca-route-4";
+const CHEREN_ROUTE_4 = "unova-cheren-route-4";
+const N_NIMBASA = "unova-n-nimbasa-city";
 
 const JUNIPER = {
   portrait: "juniper",
@@ -214,7 +216,10 @@ export const UNOVA_STORY = {
       after: [{ by: BIANCA, text: "unova.bianca.dreamyard" }],
     },
   ],
-  shops: { everywhere: SHOP_ITEMS, inTown: {} },
+  shops: {
+    everywhere: SHOP_ITEMS,
+    inTown: { "castelia-city": [...EVOLUTION_ITEMS, ...LATE_ITEMS] },
+  },
   rivalStages: [
     { nodeId: "nuvema-town", trainerPrefix: CHEREN_NUVEMA, text: "unova.cheren.nuvema" },
     {
@@ -227,8 +232,28 @@ export const UNOVA_STORY = {
     { nodeId: "striaton-city", trainerPrefix: CHEREN_STRIATON, text: "unova.cheren.striaton" },
     { nodeId: "unova-route-3-2", trainerPrefix: CHEREN_ROUTE_3, text: "unova.cheren.route3" },
     { nodeId: "nacrene-city", trainerPrefix: N_NACRENE, text: "unova.n.nacrene" },
+    // Dans le jeu, elle attend à la sortie de Volucité, d'où part cette route.
+    {
+      nodeId: "unova-route-4-1",
+      trainerPrefix: BIANCA_ROUTE_4,
+      text: "unova.bianca.route4",
+      needs: { badge: "insect-badge" },
+    },
+    { nodeId: "unova-route-4-3", trainerPrefix: CHEREN_ROUTE_4, text: "unova.cheren.route4" },
+    {
+      nodeId: "nimbasa-city",
+      trainerPrefix: N_NIMBASA,
+      text: "unova.n.nimbasa",
+      needs: { flag: UnovaFlag.NimbasaFreed },
+    },
   ],
-  gymLocks: {},
+  gymLocks: {
+    "castelia-city": {
+      needs: { flag: UnovaFlag.CasteliaFreed },
+      reason: "unova.lock.casteliaGym",
+    },
+    "nimbasa-city": { needs: { rivalFought: N_NIMBASA }, reason: "unova.lock.nimbasaGym" },
+  },
   sites: [
     {
       id: "dreamyard-plasma",
@@ -254,7 +279,7 @@ export const UNOVA_STORY = {
       id: "castelia-plasma",
       nodeId: "castelia-city",
       label: "unova.site.plasma",
-      reward: { flag: UnovaFlag.CasteliaFreed, text: "unova.reward.plasma" },
+      reward: { flag: UnovaFlag.CasteliaFreed, text: "unova.reward.castelia" },
     },
     {
       id: "battle-company",
@@ -272,19 +297,20 @@ export const UNOVA_STORY = {
       id: "liberty-plasma",
       nodeId: "liberty-garden",
       label: "unova.site.plasma",
-      reward: { flag: UnovaFlag.LibertyFreed, text: "unova.reward.plasma" },
+      reward: { flag: UnovaFlag.LibertyFreed, text: "unova.reward.liberty" },
     },
     {
       id: "relic-plasma",
       nodeId: "relic-castle",
       label: "unova.site.plasma",
+      lock: { needs: { flag: UnovaFlag.DragonspiralFreed }, reason: "unova.lock.relic" },
       reward: { flag: UnovaFlag.RelicCastleFreed, text: "unova.reward.plasma" },
     },
     {
       id: "nimbasa-plasma",
       nodeId: "nimbasa-city",
       label: "unova.site.plasma",
-      reward: { flag: UnovaFlag.NimbasaFreed, text: "unova.reward.plasma" },
+      reward: { flag: UnovaFlag.NimbasaFreed, text: "unova.reward.nimbasa", rivalStepsIn: true },
     },
     {
       id: "cold-storage-plasma",
@@ -305,8 +331,31 @@ export const UNOVA_STORY = {
       reason: "unova.lock.badges",
     }),
   ],
-  legends: [],
-  gifts: [monkey("snivy", "panpour"), monkey("tepig", "pansage"), monkey("oshawott", "pansear")],
+  legends: [
+    {
+      species: "victini",
+      level: 15,
+      nodeId: "liberty-garden",
+      needs: { flag: UnovaFlag.LibertyFreed },
+    },
+    // Un évènement dans le jeu : ici il attend, comme les autres.
+    { species: "zoroark", level: 25, nodeId: "lostlorn-forest" },
+  ],
+  gifts: [
+    monkey("snivy", "panpour"),
+    monkey("tepig", "pansage"),
+    monkey("oshawott", "pansear"),
+    {
+      // Le Fossile Plume du Château Enfoui, sans passer par l'objet ; Carapagos n'est pas dans le jeu.
+      id: "unova-fossil",
+      nodeId: "nacrene-city",
+      label: "unova.gift.fossil.place",
+      text: "unova.gift.fossil.text",
+      choices: ["archen"],
+      level: 25,
+      needs: { badge: "insect-badge" },
+    },
+  ],
   edgeLocks: [
     {
       between: ["nuvema-town", "unova-route-1-1"],
@@ -326,10 +375,34 @@ export const UNOVA_STORY = {
     },
     {
       between: ["pinwheel-forest-east", "pinwheel-forest-2"],
-      needs: { flag: UnovaFlag.StoryContinues },
-      reason: "unova.lock.pinwheel",
+      needs: { badge: "basic-badge" },
+      reason: "unova.lock.pinwheelForest",
     },
-    { between: ["castelia-city", "liberty-garden"], ...NEEDS_SURF },
+    {
+      between: ["pinwheel-forest-west", "castelia-city"],
+      needs: { flag: UnovaFlag.PinwheelFreed },
+      reason: "unova.lock.skyarrow",
+    },
+    {
+      between: ["castelia-city", "liberty-garden"],
+      needs: { badge: "insect-badge" },
+      reason: "unova.lock.liberty",
+    },
+    {
+      between: ["unova-route-4-2", "unova-route-4-3"],
+      needs: { badge: "insect-badge" },
+      reason: "unova.lock.route4",
+    },
+    {
+      between: ["unova-route-16-1", "unova-route-15-2"],
+      needs: { flag: UnovaFlag.HallOfFame },
+      reason: "unova.lock.marvelousBridge",
+    },
+    {
+      between: ["unova-route-5-3", "driftveil-city"],
+      needs: { flag: UnovaFlag.StoryContinues },
+      reason: "unova.lock.driftveil",
+    },
     { between: ["undella-town", "undella-bay"], ...NEEDS_SURF },
   ],
   questSteps: [
@@ -346,6 +419,14 @@ export const UNOVA_STORY = {
     flagStep(UnovaFlag.WellspringFreed, "wellspring-cave"),
     rivalStep(N_NACRENE, "nacrene-city"),
     badgeStep("leader-lenora", "nacrene-city"),
+    flagStep(UnovaFlag.PinwheelFreed, "pinwheel-forest-west"),
+    flagStep(UnovaFlag.CasteliaFreed, "castelia-city"),
+    badgeStep("leader-burgh", "castelia-city"),
+    rivalStep(BIANCA_ROUTE_4, "unova-route-4-1"),
+    rivalStep(CHEREN_ROUTE_4, "unova-route-4-3"),
+    flagStep(UnovaFlag.NimbasaFreed, "nimbasa-city"),
+    rivalStep(N_NIMBASA, "nimbasa-city"),
+    badgeStep("leader-elesa", "nimbasa-city"),
   ],
   placesWithoutSighting: [
     "dreamyard",

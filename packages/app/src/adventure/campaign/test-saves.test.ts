@@ -115,6 +115,7 @@ describe("test saves", () => {
     ["hoenn-juan", "sootopolis-city", "leader-juan"],
     ["unova-ogoesse", "striaton-city", "leader-cress"],
     ["unova-aloe", "nacrene-city", "leader-lenora"],
+    ["unova-artie", "castelia-city", "leader-burgh"],
     ["sinnoh-pierrick", "oreburgh-city", "leader-roark"],
     ["sinnoh-flo", "eterna-city", "leader-gardenia"],
     ["sinnoh-kimera", "hearthome-city", "leader-fantina"],

@@ -291,7 +291,11 @@ export class AdventureDirector {
       if (trainer !== undefined && outcome.won) {
         await this.offerNext(trainer.id, outcome.encounter.nodeId);
       }
-      if (trainer?.kind === "rival") {
+      const site = trainer === undefined ? undefined : siteOfTrainer(trainer.id);
+      if (
+        trainer?.kind === "rival" ||
+        (site?.reward.rivalStepsIn === true && siteCleared(requireAdventure(), site))
+      ) {
         await this.rivalSteppingIn(outcome.encounter.nodeId, trainer);
       }
     });
