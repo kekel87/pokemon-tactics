@@ -1,9 +1,11 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
-import { KantoKeyItem } from "./kanto-story";
 import {
   badgeStep,
   flagStep,
+  leagueSite,
   legendFlag,
+  POKEDEX,
+  pokedexLines,
   type RegionStory,
   rivalStep,
   type StoryPerson,
@@ -50,11 +52,6 @@ const SURF = { flag: SinnohFlag.Surf, badge: "fen-badge" } as const;
 const NEEDS_SURF = { needs: SURF, reason: "sinnoh.lock.surf" } as const;
 const AFTER_SPEAR_PILLAR = { flag: SinnohFlag.SpearPillar } as const;
 const CHAMPION = { flag: SinnohFlag.HallOfFame } as const;
-const BADGE_COUNT_FOR_LEAGUE = 8;
-const NEEDS_ALL_BADGES = {
-  needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE },
-  reason: "sinnoh.lock.badges",
-} as const;
 const NEEDS_STRENGTH = {
   needs: { badge: "mine-badge" },
   reason: "sinnoh.lock.strength",
@@ -111,11 +108,11 @@ export const SINNOH_STORY = {
       { by: ROWAN, text: "sinnoh.rowan.grass" },
       { by: ROWAN, text: "sinnoh.rowan.briefcase" },
     ],
-    choose: { by: ROWAN, text: "sinnoh.rowan.choose" },
-    confirm: { by: ROWAN, text: "sinnoh.rowan.confirm" },
+    choose: { by: ROWAN, text: "starter.choose" },
+    confirm: { by: ROWAN, text: "starter.confirm" },
     rivalPick: { by: BARRY, text: "sinnoh.barry.pick" },
     end: [
-      { by: ROWAN, text: "sinnoh.rowan.trainer" },
+      { by: ROWAN, text: "starter.lesson" },
       { by: BARRY, text: "sinnoh.barry.challenge" },
     ],
     champion: {
@@ -181,24 +178,17 @@ export const SINNOH_STORY = {
       nodeId: "sandgem-town",
       label: "sinnoh.visit.rowanLab",
       needs: { flag: SinnohFlag.LakeVerity },
-      before: [
-        {
-          by: ROWAN,
-          text: "sinnoh.rowan.pokedex",
-          ifOwned: { item: KantoKeyItem.Pokedex, text: "sinnoh.rowan.pokedexOwned" },
-        },
-        { text: "sinnoh.pokedex.got", obtained: true, ifOwned: { item: KantoKeyItem.Pokedex } },
-      ],
+      before: pokedexLines(ROWAN, "sinnoh.rowan.pokedex", "sinnoh.rowan.pokedexOwned"),
       // Dans Platine, Aurore donne ses Poké Balls un peu plus loin, sur la Route 202.
       gives: {
-        keyItems: [KantoKeyItem.Pokedex],
+        keyItems: [POKEDEX],
         items: { "poke-ball": 5 },
         flag: SinnohFlag.PokedexReceived,
         heals: true,
       },
       after: [
         { by: DAWN, text: "sinnoh.dawn.balls" },
-        { text: "sinnoh.balls.got", obtained: true },
+        { text: "balls.got", obtained: true },
         { by: DAWN, text: "sinnoh.dawn.jubilife" },
       ],
     },
@@ -418,14 +408,12 @@ export const SINNOH_STORY = {
       lock: { needs: CHAMPION, reason: "sinnoh.lock.victoryRoadDepths" },
       reward: { flag: SinnohFlag.VictoryRoadDepths, text: "sinnoh.reward.victoryRoadDepths" },
     },
-    {
+    leagueSite({
       id: "sinnoh-elite-four",
       nodeId: "pokemon-league",
-      label: "site.elite-four",
-      restartsOnDefeat: true,
-      lock: NEEDS_ALL_BADGES,
-      reward: { flag: SinnohFlag.HallOfFame, text: "reward.hallOfFame" },
-    },
+      flag: SinnohFlag.HallOfFame,
+      reason: "sinnoh.lock.badges",
+    }),
     {
       id: "stark-mountain",
       nodeId: "stark-mountain",

@@ -20,26 +20,20 @@ export const HOENN_FR = {
     "Au secours, {name} ! Dans mon sac, là, il y a des Poké Balls ! Prends-en une, vite !",
   "hoenn.birch.champion":
     "{name}, le Maître de la Ligue ! Tu tombes bien : je rentre du terrain, et j'ai un Pokémon de Hoenn à te confier.",
-  "hoenn.birch.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
   "hoenn.may.champion":
     "{name} ! J'ai couru pour te donner un conseil avant le Maître… Quoi ? C'est déjà fini ?!",
   "hoenn.birch.hallOfFame":
     "Je te l'avais dit, Flora : aucune raison de s'inquiéter. Bravo, {name}, tu es le nouveau Maître de la Ligue de Hoenn !",
-  "hoenn.birch.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
   "hoenn.birch.saved":
     "Ouf ! Tu m'as sauvé, merci ! Ce Pokémon a l'air de bien t'aimer : garde-le.",
-  "hoenn.birch.trainer":
-    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "hoenn.birch.go":
     "Ma fille Flora étudie les Pokémon de la Route 103, après Rosyères. Va la voir, {name} : elle t'apprendra ce que fait un dresseur.",
   "hoenn.birch.pokedex":
     "Tu as affronté Flora ? Bravo ! Alors ce Pokédex est pour toi, {name}. Va à la rencontre des Pokémon de Hoenn !",
   "hoenn.birch.pokedexOwned":
     "Tu as affronté Flora ? Bravo ! Et ton Pokédex t'a suivi jusqu'ici ? Continue de le remplir, Hoenn a de quoi t'occuper !",
-  "hoenn.pokedex.got": "Tu obtiens le Pokédex !",
   "hoenn.may.balls":
     "Tu as un Pokédex, toi aussi ? Alors prends ça, {name} : on attrape mieux avec des Poké Balls !",
-  "hoenn.balls.got": "Tu obtiens 5 Poké Balls !",
   "hoenn.birch.gyms":
     "Hoenn a huit Arènes. Celle de Mérouville, au bout du Bois Clémenti, est parfaite pour commencer.",
   "hoenn.visit.birchLab": "Labo du Prof. Seko",
@@ -371,25 +365,19 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.help": "Help me, {name}! There are Poké Balls in my bag! Take one, quick!",
   "hoenn.birch.champion":
     "{name}, the League Champion! Perfect timing: I'm just back from the field, and I have a Hoenn Pokémon for you.",
-  "hoenn.birch.choose": "{name}, which of these three Pokémon do you choose?",
   "hoenn.may.champion":
     "{name}! I ran here to give you some advice before the Champion… What? It's already over?!",
   "hoenn.birch.hallOfFame":
     "I told you, May: there was nothing to worry about. Well done, {name}, you're the new Champion of the Hoenn League!",
-  "hoenn.birch.confirm": "{pokemon}? Is that your final choice?",
   "hoenn.birch.saved": "Phew! You saved me, thanks! That Pokémon seems to like you: keep it.",
-  "hoenn.birch.trainer":
-    "On the field, you're there too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
   "hoenn.birch.go":
     "My daughter May is studying Pokémon on Route 103, past Oldale Town. Go see her, {name}: she'll show you what trainers do.",
   "hoenn.birch.pokedex":
     "You battled May? Well done! Then this Pokédex is for you, {name}. Go and meet the Pokémon of Hoenn!",
   "hoenn.birch.pokedexOwned":
     "You battled May? Well done! And your Pokédex came all the way here? Keep filling it, Hoenn will keep you busy!",
-  "hoenn.pokedex.got": "You got the Pokédex!",
   "hoenn.may.balls":
     "You got a Pokédex too? Then take these, {name}: Poké Balls make catching easier!",
-  "hoenn.balls.got": "You got 5 Poké Balls!",
   "hoenn.birch.gyms":
     "Hoenn has eight Gyms. The one in Rustboro City, past Petalburg Woods, is perfect to start with.",
   "hoenn.visit.birchLab": "Prof. Birch's Lab",
@@ -718,26 +706,20 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.help": "¡Socorro, {name}! ¡En mi bolsa hay Poké Balls! ¡Coge una, rápido!",
   "hoenn.birch.champion":
     "¡{name}, el Campeón de la Liga! Llegas a tiempo: vuelvo del campo y tengo un Pokémon de Hoenn para ti.",
-  "hoenn.birch.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
   "hoenn.may.champion":
     "¡{name}! He venido corriendo a darte un consejo antes del Campeón… ¿Cómo? ¡¿Ya ha terminado?!",
   "hoenn.birch.hallOfFame":
     "Te lo dije, Aura: no había de qué preocuparse. ¡Enhorabuena, {name}, la Liga de Hoenn ya es tuya!",
-  "hoenn.birch.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
   "hoenn.birch.saved":
     "¡Uf! ¡Me has salvado, gracias! Parece que a ese Pokémon le caes bien: quédatelo.",
-  "hoenn.birch.trainer":
-    "En el campo, tú también estás: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden debilitarte!",
   "hoenn.birch.go":
     "Mi hija Aura estudia a los Pokémon de la Ruta 103, después de Pueblo Escaso. Ve a verla, {name}: te enseñará lo que hace un entrenador.",
   "hoenn.birch.pokedex":
     "¿Has luchado con Aura? ¡Bravo! Entonces esta Pokédex es para ti, {name}. ¡Ve a conocer a los Pokémon de Hoenn!",
   "hoenn.birch.pokedexOwned":
     "¿Has luchado con Aura? ¡Bravo! ¿Y tu Pokédex te ha seguido hasta aquí? Sigue llenándola, ¡Hoenn te dará trabajo!",
-  "hoenn.pokedex.got": "¡Has obtenido la Pokédex!",
   "hoenn.may.balls":
     "¿Tú también tienes una Pokédex? Pues toma, {name}: ¡con Poké Balls se captura mejor!",
-  "hoenn.balls.got": "¡Has obtenido 5 Poké Balls!",
   "hoenn.birch.gyms":
     "Hoenn tiene ocho Gimnasios. El de Ciudad Férrica, pasado el Bosque Petalia, es perfecto para empezar.",
   "hoenn.visit.birchLab": "Laboratorio del Prof. Abedul",
