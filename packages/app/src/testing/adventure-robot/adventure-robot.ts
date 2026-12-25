@@ -5,6 +5,7 @@ import {
   findWorldMapPath,
   levelForExperience,
   MAX_KNOWN_MOVES,
+  MAX_LEVEL,
   type WorldMap,
   WorldMapGraph,
   WorldMapNodeKind,
@@ -545,7 +546,8 @@ export class AdventureRobot {
     if (losses >= MAX_LOSSES_PER_FOE) {
       throw new RobotStop(`${losses} défaites contre ${foe}`);
     }
-    this.targetLevel = teamLevel(requireAdventure().team) + LEVELS_PER_LOSS;
+    // Au-delà du niveau 100, l'entraînement ne finirait jamais.
+    this.targetLevel = Math.min(MAX_LEVEL, teamLevel(requireAdventure().team) + LEVELS_PER_LOSS);
   }
 
   /** Écrit, relit et rouvre la partie comme un joueur qui ferme l'onglet. */

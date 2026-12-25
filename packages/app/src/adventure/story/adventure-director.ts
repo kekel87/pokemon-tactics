@@ -680,7 +680,10 @@ export class AdventureDirector {
     }
     if (opponent.kind === "trial") {
       await this.host.alert();
-      const text = opponent.boosts === undefined ? "trial.appears" : "trial.totem";
+      const text =
+        opponent.boosts === undefined
+          ? "trial.appears"
+          : regionalKey(requireAdventure(), "trial.totem");
       await this.host.dialogue.say(narrationLine(text, { pokemon: trainerName(opponent) }));
       await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
       return;

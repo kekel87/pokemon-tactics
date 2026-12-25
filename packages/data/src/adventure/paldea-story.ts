@@ -116,9 +116,12 @@ const ALL_ROUTES = {
 } as const;
 
 export const PALDEA_STORY = {
-  wording: { "trial.next": "paldea.wording.titanBack" },
+  wording: {
+    "trial.next": "paldea.wording.titanBack",
+    "trial.totem": "paldea.wording.titan",
+  },
   home: "cabo-poco",
-  gateway: "mesagoza",
+  gateway: "paldea-league",
   intro: {
     doneFlag: PaldeaFlag.IntroDone,
     hello: [
