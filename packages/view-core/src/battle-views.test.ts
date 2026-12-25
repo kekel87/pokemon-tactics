@@ -127,6 +127,19 @@ describe("buildInfoPanelView", () => {
     expect(view.badges.filter((b) => b.variant === "volatile")).toHaveLength(1);
   });
 
+  it("badges a mon about to lose its turn to fear", () => {
+    const pokemon = makePokemon({
+      volatileStatuses: [{ type: StatusType.Flinch, remainingTurns: 1 }],
+    } as unknown as Partial<PokemonInstance>);
+    expect(panelOf(testContext, pokemon, makeState([pokemon])).badges).toEqual([
+      {
+        label: "status.flinched",
+        variant: "volatile",
+        description: "describe.status.flinched",
+      },
+    ]);
+  });
+
   it.each([
     [true, true],
     [false, false],
