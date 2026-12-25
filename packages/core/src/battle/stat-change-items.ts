@@ -11,10 +11,10 @@ import type { Position } from "../types/position";
 import { manhattanDistance } from "../utils/manhattan-distance";
 import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { abilityScaledStages } from "./ability-scaled-stages";
+import { applyStatStage } from "./apply-stat-stage";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveHeldItem } from "./effective-held-item";
 import { ejectToSpawn } from "./forced-teleport";
-import { applyStageWrite } from "./handlers/stat-manip/apply-stage-write";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { consumeHeldItem } from "./held-item-transfer";
 
@@ -107,13 +107,13 @@ function copyRises(
   rises: ReadonlyMap<StatName, number>,
   abilityRegistry: AbilityHandlerRegistry | null,
 ): BattleEvent[] {
-  return [...rises].flatMap(([stat, stages]) =>
-    applyStageWrite(
-      holder,
-      stat,
-      holder.statStages[stat] +
+  return [...rises].flatMap(
+    ([stat, stages]) =>
+      applyStatStage(
+        holder,
+        stat,
         abilityScaledStages(abilityRegistry ?? undefined, holder, holder, stages),
-    ),
+      ).events,
   );
 }
 
