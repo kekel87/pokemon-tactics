@@ -97,6 +97,7 @@ import {
   stopMusic,
 } from "../audio/music-player";
 import { resolveMusicId } from "../audio/music-tracks";
+import { ADVENTURE_SOUND_IDS } from "../audio/sound-bank";
 import { forcedBattleSeed } from "../capture-seed";
 import {
   FIELD_TERRAIN_COLOR_ELECTRIC,
@@ -2273,7 +2274,13 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     const spritesReady = preloadCombatSprites(fighters);
     const assetsReady = Promise.all([
       spritesReady,
-      battleSetup && battleAudioReady(battleSetup.musicId, fighters, spritesReady),
+      battleSetup &&
+        battleAudioReady(
+          battleSetup.musicId,
+          fighters,
+          spritesReady,
+          battleSetup.adventure === undefined ? [] : ADVENTURE_SOUND_IDS,
+        ),
     ]);
     // Awaited further down, where a failed download is handled: until then it is not a crash.
     assetsReady.catch(() => undefined);

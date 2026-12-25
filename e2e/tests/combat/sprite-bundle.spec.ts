@@ -3,8 +3,8 @@ import { DUEL } from "../../fixtures/sandbox-configs";
 import { InfoPanel } from "../../pages/combatHud";
 
 // Cahier §3.6 / §7 — rendu issu du bundle de sprites (plan 135). Les sprites + portraits ne
-// shippent plus en 4 fichiers par Pokemon mais en un fichier par génération (`sprites-gen-<n>.bin`,
-// plan 267) + manifeste + `portraits.png`, téléchargés derrière le splash et le voile de combat, puis
+// shippent plus en 4 fichiers par Pokemon mais en un fichier par dizaine de numéros de Pokédex
+// (`sprites-dex-<n>.bin`) + manifeste + `portraits.png`, téléchargés derrière le splash et le voile de combat, puis
 // slicés au runtime. On vérifie que ce
 // chemin de slicing produit bien le rendu attendu — billboard en scène + portrait croppé en DOM —
 // sans tester le pixel (couleur/anim = 👁).

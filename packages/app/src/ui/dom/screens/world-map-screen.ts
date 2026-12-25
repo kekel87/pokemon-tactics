@@ -47,7 +47,7 @@ import { WorldMapScene } from "../../../adventure/world-map/world-map-scene";
 import { LOAD_FAILURE_KEYS } from "../../../app/load-failure";
 import type { Navigate, Screen } from "../../../app/screen-manager";
 import { continueBattleMusic } from "../../../audio/music-player";
-import { preloadSoundBundle } from "../../../audio/sound-bank";
+import { ADVENTURE_SOUND_IDS, preloadSoundBundle } from "../../../audio/sound-bank";
 import { t } from "../../../i18n";
 import { activateFocusedControl } from "../../../input/focus-navigation";
 import { InputSource } from "../../../input/input-source";
@@ -111,7 +111,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       }
       status.remove();
       // Les jingles et le « ! » des dresseurs viennent du paquet de sons : chargé avant le premier.
-      preloadSoundBundle();
+      preloadSoundBundle(ADVENTURE_SOUND_IDS);
 
       const place = el("div", "wm-place", "world-map-place");
       const zoomBadge = el("div", "wm-zoom", "world-map-zoom");

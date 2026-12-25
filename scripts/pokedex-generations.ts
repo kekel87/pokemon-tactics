@@ -1,11 +1,14 @@
-/** Last Pokédex number of each generation, in order (generation n ends at index n - 1). */
-const GENERATION_LAST_NUMBERS = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+/**
+ * Consecutive Pokédex numbers sharing a file. A battle draws its species from every generation: one
+ * file per generation made it download 5 MB for a single Pokémon.
+ */
+const NUMBERS_PER_FILE = 10;
 
-/** Key of the per-generation asset files (sprites, cries) holding a Pokédex number: `gen-<n>`. */
-export function generationFileKey(pokedexNumber: number): string {
-  const index = GENERATION_LAST_NUMBERS.findIndex((last) => pokedexNumber <= last);
-  if (index < 0) {
-    throw new Error(`Pokédex number ${pokedexNumber} is past the last known generation`);
-  }
-  return `gen-${index + 1}`;
+/**
+ * Key of the asset files (sprites, cries) holding a Pokédex number: `dex-<first number>`, so that
+ * a family and its forms mostly share theirs.
+ */
+export function pokedexFileKey(pokedexNumber: number): string {
+  const first = Math.floor((pokedexNumber - 1) / NUMBERS_PER_FILE) * NUMBERS_PER_FILE + 1;
+  return `dex-${String(first).padStart(4, "0")}`;
 }

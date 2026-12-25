@@ -15,7 +15,8 @@
  * concatenated into the shipped files of `packages/app/public/assets/audio/`, split like the sprites
  * (plan 267) so that a battle fetches only its generations:
  *   - `sounds-base.bin`    — everything but the cries (moves, hits, effects), for every battle;
- *   - `sounds-gen-<n>.bin` — the cries of one generation's species.
+ *   - `sounds-dex-<n>.bin` — the cries of ten species, by Pokédex number from <n> on;
+ *   - `sounds-adventure.bin` — what only the Adventure plays: its jingles, the thrown ball.
  * `sounds-manifest.json` indexes them all (file, byte range and duration of each sound, timed sounds
  * of each move) and carries each file's content hash: the runtime puts it in the URL, so a rebuilt
  * file is never read from the browser's cache of the former one. A handful of files whatever the
@@ -41,7 +42,7 @@ import { getSpeciesId } from "../packages/data/src/loaders/reference-index.js";
 import { tacticalOverrides } from "../packages/data/src/overrides/tactical.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
 import { contentHash } from "./content-hash.js";
-import { generationFileKey } from "./pokedex-generations.js";
+import { pokedexFileKey } from "./pokedex-generations.js";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const CACHE_DIR = join(ROOT_DIR, "assets-src/audio");
@@ -68,8 +69,10 @@ const FAINT_CRY_DB = -22;
 const RAISED_CRY_DB = -16;
 /** The limiter's ceiling: mp3 decoding overshoots it a little, and must not clip. */
 const LIMITER_CEILING_DB = -2;
-/** The file of the sounds any battle may play: all but the cries. */
+/** The file of the sounds any battle may play: all but the cries and the Adventure's. */
 const BASE_FILE = "base";
+/** The file of the sounds the Stadium never plays. */
+const ADVENTURE_FILE = "adventure";
 
 /**
  * Interface sound key → PokeRogue `audio/ui/` file (plan 240): the cursor moving, a window opening,
@@ -457,7 +460,7 @@ async function main(): Promise<void> {
     const raw = join(RAW_DIR, "cries", `${id}.ogg`);
     if (dexNumber !== undefined && (await download(`${POKEAPI_CRIES_URL}/${dexNumber}.ogg`, raw))) {
       sources.set(`cry:${id}`, raw);
-      cryFiles.set(`cry:${id}`, generationFileKey(dexNumber));
+      cryFiles.set(`cry:${id}`, pokedexFileKey(dexNumber));
     } else {
       missingCries.push(id);
     }
@@ -469,7 +472,7 @@ async function main(): Promise<void> {
     {};
   for (const [soundId, sourceFile] of [...sources].sort(([a], [b]) => a.localeCompare(b))) {
     const cryFile = cryFiles.get(soundId);
-    const file = cryFile ?? BASE_FILE;
+    const file = cryFile ?? (soundId in ADVENTURE_SOUND_SOURCES ? ADVENTURE_FILE : BASE_FILE);
     const encodedFile =
       cryFile === undefined ? encode(sourceFile, soundId) : encodeCry(sourceFile, soundId);
     const bytes = readFileSync(encodedFile);

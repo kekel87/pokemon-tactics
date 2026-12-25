@@ -7,7 +7,7 @@ import { BattleModeScreen, TeamSelectScreen } from "../../pages/screens";
 // Un combat dont les sprites n'arrivent pas rend la main au menu avec la raison, au lieu de rester sous
 // le voile. À la reprise, la sauvegarde survit : c'est le réseau qui a lâché, pas elle.
 
-const SPRITE_FILES = "**/sprites-gen-*.bin?v=*";
+const SPRITE_FILES = "**/sprites-dex-*.bin?v=*";
 
 test("sprites injoignables : retour au menu avec un message, puis combat et reprise une fois le réseau revenu", async ({
   page,
