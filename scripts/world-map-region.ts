@@ -117,6 +117,8 @@ export interface RegionMap {
    */
   readonly stepsOfRoute?: Readonly<Record<number, readonly number[]>>;
   readonly movedSteps?: Readonly<Record<string, Point>>;
+  /** Étapes en mer que le prototype dit à terre. */
+  readonly waterSteps?: ReadonlySet<string>;
   readonly addedSites?: readonly AddedSite[];
   readonly addedSteps?: readonly AddedStep[];
   readonly addedLinks?: readonly AddedLink[];
