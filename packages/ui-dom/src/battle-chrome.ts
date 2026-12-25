@@ -119,6 +119,16 @@ function trainerBust(trainer: BattleOutcomeTrainer, config: UiDomConfig): HTMLEl
   return bust;
 }
 
+/** Les noms d'un camp ; des anonymes numérotés (« Sbire 1 », « Sbire 2 ») n'en font qu'un : « Sbire ×2 ». */
+export function namesOfSide(trainers: readonly Pick<BattleOutcomeTrainer, "name">[]): string[] {
+  const counts = new Map<string, number>();
+  for (const { name } of trainers) {
+    const shared = name.replace(/ \d+$/, "");
+    counts.set(shared, (counts.get(shared) ?? 0) + 1);
+  }
+  return [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name));
+}
+
 /**
  * Aventure (plan 255) : les deux camps face à face, le joueur à gauche. Chaque camp porte le buste
  * et le nom de ses dresseurs (« Pokémon sauvages » sans dresseur) au-dessus de son équipe ; le camp
@@ -155,8 +165,7 @@ function buildVersus(
       busts.append(...side.trainers.map((trainer) => trainerBust(trainer, config)));
       column.append(busts);
     }
-    const names =
-      side.trainers.length > 0 ? side.trainers.map((trainer) => trainer.name) : [wildSide];
+    const names = side.trainers.length > 0 ? namesOfSide(side.trainers) : [wildSide];
     for (const text of names) {
       const name = el("span", "bc-versus-name");
       name.textContent = text;

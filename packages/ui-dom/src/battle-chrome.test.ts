@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBattleDuration } from "./battle-chrome.js";
+import { formatBattleDuration, namesOfSide } from "./battle-chrome.js";
 import type { UiDomConfig } from "./config.js";
 
 /**
@@ -41,5 +41,16 @@ describe("formatBattleDuration — durée du récapitulatif de victoire (plan 19
 
   it("reste en minutes juste sous l'heure", () => {
     expect(formatBattleDuration(3_540_000, config)).toBe("battle.summaryDurationMinutes(59,00)");
+  });
+});
+
+describe("namesOfSide : les noms d'un camp au bilan", () => {
+  it("compte les anonymes numérotés au lieu de les répéter", () => {
+    const names = ["Employé", "Sbire de la Team Skull 1", "Sbire de la Team Skull 2"];
+
+    expect(namesOfSide(names.map((name) => ({ name })))).toEqual([
+      "Employé",
+      "Sbire de la Team Skull ×2",
+    ]);
   });
 });
