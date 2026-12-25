@@ -66,6 +66,9 @@ export const TEST_SAVE_NAMES = [
   "sinnoh-pierrick",
   "sinnoh-mars",
   "sinnoh-flo",
+  "sinnoh-jupiter",
+  "sinnoh-kimera",
+  "sinnoh-melina",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -185,6 +188,22 @@ const HOENN_VISITS = [
 const SINNOH_UNTIL_OREBURGH = ["route-202-", "route-203-", "oreburgh-gate-", "oreburgh-mine"];
 const SINNOH_UNTIL_WINDWORKS = [...SINNOH_UNTIL_OREBURGH, "route-204-", "route-205-1"];
 const SINNOH_UNTIL_ETERNA = [...SINNOH_UNTIL_WINDWORKS, "route-205-", "eterna-forest-"];
+const SINNOH_UNTIL_HEARTHOME = [...SINNOH_UNTIL_ETERNA, "route-206-", "route-207-", "route-208-"];
+const SINNOH_UNTIL_VEILSTONE = [
+  ...SINNOH_UNTIL_HEARTHOME,
+  "route-209-",
+  "route-210-1",
+  "route-210-2",
+  "route-215-",
+];
+const SINNOH_SITES_UNTIL_ETERNA = ["jubilife-galactic", "floaroma-meadow", "valley-windworks"];
+const SINNOH_VISITS_UNTIL_ETERNA = [
+  "sinnoh-lake-verity",
+  "sinnoh-pokedex",
+  "roark-mine",
+  "cheryl",
+  "eterna-statue",
+];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
 const UNTIL_GOLDENROD = [
@@ -1192,11 +1211,78 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     clearedPrefixes: SINNOH_UNTIL_ETERNA,
     gyms: ["oreburgh-city"],
     rivals: SINNOH_RIVALS,
-    visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine", "cheryl", "eterna-statue"],
+    visits: SINNOH_VISITS_UNTIL_ETERNA,
     money: 9000,
     potions: 6,
-    sites: ["jubilife-galactic", "floaroma-meadow", "valley-windworks"],
+    sites: SINNOH_SITES_UNTIL_ETERNA,
     gymBeforeLeader: "eterna-city",
+  },
+  // Devant Jupiter, en haut du Centre Galaxie de Vestigion.
+  "sinnoh-jupiter": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "eterna-city",
+    lastCenter: "eterna-city",
+    team: [
+      { species: "starter", level: 26 },
+      { species: "staravia", level: 24 },
+      { species: "luxio", level: 24 },
+      { species: "roselia", level: 23 },
+      { species: "ponyta", level: 23 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_ETERNA,
+    gyms: ["oreburgh-city", "eterna-city"],
+    rivals: SINNOH_RIVALS,
+    visits: SINNOH_VISITS_UNTIL_ETERNA,
+    money: 12000,
+    potions: 8,
+    sites: SINNOH_SITES_UNTIL_ETERNA,
+    siteBeforeLast: "galactic-eterna-building",
+  },
+  // Devant Kiméra.
+  "sinnoh-kimera": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "hearthome-city",
+    lastCenter: "hearthome-city",
+    team: [
+      { species: "starter", level: 30 },
+      { species: "staravia", level: 28 },
+      { species: "luxio", level: 28 },
+      { species: "roselia", level: 27 },
+      { species: "ponyta", level: 27 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_HEARTHOME,
+    gyms: ["oreburgh-city", "eterna-city"],
+    rivals: SINNOH_RIVALS,
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 16000,
+    potions: 8,
+    sites: [...SINNOH_SITES_UNTIL_ETERNA, "galactic-eterna-building"],
+    gymBeforeLeader: "hearthome-city",
+  },
+  // Devant Mélina : René est battu à Unionpolis.
+  "sinnoh-melina": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "veilstone-city",
+    lastCenter: "veilstone-city",
+    team: [
+      { species: "starter", level: 35 },
+      { species: "staraptor", level: 34 },
+      { species: "luxray", level: 33 },
+      { species: "roselia", level: 32 },
+      { species: "ponyta", level: 32 },
+      { species: "gible", level: 22 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_VEILSTONE,
+    gyms: ["oreburgh-city", "eterna-city", "hearthome-city"],
+    rivals: [...SINNOH_RIVALS, "route-209-1"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 24000,
+    potions: 10,
+    sites: [...SINNOH_SITES_UNTIL_ETERNA, "galactic-eterna-building"],
+    gymBeforeLeader: "veilstone-city",
   },
 };
 
