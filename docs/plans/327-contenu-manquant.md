@@ -1,6 +1,6 @@
 # Plan 327 : le contenu qui manque encore au mode Combat, générations 1 à 9
 
-Statut : in-progress. Branche `contenu-manquant`, partie de fbdec6c5 (`grande-reunion`).
+Statut : done (2026-12-25). Branche `contenu-manquant`, partie de fbdec6c5 (`grande-reunion`).
 
 ## Ce que tu verras à l'écran
 
@@ -122,7 +122,22 @@ Les trois lots sont codés.
 - **Ampleur** : un seul tirage pour toutes les cibles.
 - **Anti-Brume** agit à 2 cases autour du lanceur : pièges, auras des adversaires, et champs posés sur sa propre case.
 
+- **Croc Fatal, Effort** ne font plus rien à un Spectre, comme dans les jeux (type Normal, `moves.json` de Showdown).
+  Ire de la Nature (Fée) et Cataclysme (Ténèbres) n'ont aucun type immunisé en face ; Balance, capacité de statut, passe.
+  Protection et ses variantes les arrêtaient déjà toutes : seul un commentaire disait le contraire. Garde Mystik les
+  arrête aussi.
+- **Mania, Colère, Danse Fleurs, Grand Courroux, Brouhaha** : un tour passé sans relancer la capacité compte quand même.
+  Le verrou tombe donc toujours, et la confusion de fin vient avec, sauf pour Brouhaha.
+
+## Corrigé en chemin
+
+- L'IA qui voit que plus rien n'avance frappe au lieu de tourner autour de sa cible, et ne repose plus Champ Herbu.
+- Le constructeur d'équipe lit le coût en temps là où le combat le lit : Ampleur, Frustration et Retour s'y trompaient.
+- Peur et Confusion n'avaient pas d'icône : leur chance s'affichait seule. Leur nom est écrit.
+
 ## Décisions à poser
+
+Les deux premières sont dans TACHE-52 ; la troisième attend un sprite.
 
 1. **Aire d'Eau, Aire de Feu, Aire d'Herbe** : dans les jeux, deux Aires d'alliés se combinent (puissance 150 et un effet de
    terrain de 4 tours : arc-en-ciel, mer de feu, marécage). Options : A, la combinaison complète avec trois zones
@@ -133,6 +148,3 @@ Les trois lots sont codés.
    deux fois le même Pokémon apparaît ; B, défaut conseillé, attendre un vrai choix sur l'information cachée ; C, un
    bonus de remplacement.
 3. **Sommation** : un allié rejoue aussitôt sa dernière capacité. Défaut conseillé : attendre le sprite de Gouroutan.
-4. **Croc Fatal, Ire de la Nature, Cataclysme** traversent Protection, et Croc Fatal touche les Spectres (comportement écrit
-   dans `handle-super-fang.ts`). Dans les jeux récents, Protection les arrête et Croc Fatal ne fait rien à un Spectre.
-   Options : A, défaut conseillé, comme les jeux ; B, rien ne change.
