@@ -1,7 +1,12 @@
 import { experienceForLevel, MAX_LEVEL } from "@pokemon-tactic/core";
 import { adventureSpecies } from "@pokemon-tactic/data";
 import type { BattleOutcomeGrowth, BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
-import { type AdventureBattleOutcome, applyAdventureOutcome } from "./adventure-combat";
+import { trainerName } from "../story/trainer-text";
+import {
+  type AdventureBattleOutcome,
+  applyAdventureOutcome,
+  encounterTrainers,
+} from "./adventure-combat";
 import type { AdventureSave, OwnedPokemon } from "./adventure-save";
 
 /** La part de la barre d'XP remplie dans le niveau actuel, de 0 à 1 ; pleine au niveau maximal. */
@@ -59,11 +64,13 @@ export function buildOutcomeRewards(
       ),
     });
   }
+  const [lead] = encounterTrainers(outcome.encounter);
   return {
     experience,
     money,
     ...(moneyLost === undefined ? {} : { moneyLost }),
     balance: after.money,
+    ...(lead?.boosts === undefined ? {} : { wildSide: trainerName(lead) }),
     pokemon,
   };
 }
