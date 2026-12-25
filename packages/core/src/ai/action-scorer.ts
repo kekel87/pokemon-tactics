@@ -3860,8 +3860,12 @@ function scoreAllySwitch(
   if (!ally || ally.id === caster.id) {
     return -1;
   }
-  // L'un des deux ne tiendrait pas sur la case de l'autre : l'échange échoue.
-  if (engine.isStatusMoveIdleOn(caster.id, action.moveId, ally.id)) {
+  // L'échange échoue si l'un des deux reste perché, et met K.O. celui qui arrive sur la lave ou l'eau profonde.
+  if (
+    engine.isStatusMoveIdleOn(caster.id, action.moveId, ally.id) ||
+    engine.isLethalLanding(caster, ally.position) ||
+    engine.isLethalLanding(ally, caster.position)
+  ) {
     return -1;
   }
   const threat = highestThreatEnemy(enemies, caster, engine);
