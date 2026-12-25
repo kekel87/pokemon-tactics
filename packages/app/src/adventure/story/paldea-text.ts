@@ -142,7 +142,7 @@ export const PALDEA_FR = {
   "paldea.reward.dragon":
     "Le vrai Dominant, c'était le petit Nigirigon ! Il te laisse la dernière herbe, sur l'île.",
   "paldea.reward.lighthouse":
-    "Pepper reçoit un appel : sa mère, la Prof. Olim, vous attend au fond de la Zone Zéro. Il ira avec toi.",
+    "Pepper te donne rendez-vous au Portail Zéro : sa mère, la Prof. Olim, vous attend au fond de la Zone Zéro.",
   "paldea.visit.sweet": "Goûter l'Épice Secrète Sucrée",
   "paldea.visit.bitter": "Goûter l'Épice Secrète Amère",
   "paldea.visit.salty": "Goûter l'Épice Secrète Salée",
@@ -466,7 +466,7 @@ export const PALDEA_EN = {
   "paldea.reward.dragon":
     "The true Titan was little Tatsugiri! It leaves you the last herb, on the island.",
   "paldea.reward.lighthouse":
-    "Arven gets a call: his mother, Professor Sada, is waiting for you deep in Area Zero. He'll go with you.",
+    "Arven will meet you at the Zero Gate: his mother, Professor Sada, is waiting for you deep in Area Zero.",
   "paldea.visit.sweet": "Taste the Sweet Herba Mystica",
   "paldea.visit.bitter": "Taste the Bitter Herba Mystica",
   "paldea.visit.salty": "Taste the Salty Herba Mystica",
@@ -784,7 +784,7 @@ export const PALDEA_ES = {
   "paldea.reward.dragon":
     "¡El verdadero dominante era el pequeño Tatsugiri! Te deja la última hierba, en la isla.",
   "paldea.reward.lighthouse":
-    "Damián recibe una llamada: su madre, la Prof. Albora, os espera en el fondo del Área Cero. Irá contigo.",
+    "Damián te cita en la Puerta Cero: su madre, la Prof. Albora, os espera en el fondo del Área Cero.",
   "paldea.visit.sweet": "Probar la Especia Oculta Dulce",
   "paldea.visit.bitter": "Probar la Especia Oculta Amarga",
   "paldea.visit.salty": "Probar la Especia Oculta Salada",
