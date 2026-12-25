@@ -7,9 +7,11 @@ import { getLanguage, t } from "../../i18n";
  * l'une de ses étapes (« Mont Sélénite »).
  */
 export function siteLabel(node: WorldMapNode): string {
-  return node.kind !== WorldMapNodeKind.Step || isSiteStep(node)
-    ? getLocationName(node.name, getLanguage())
-    : t("worldMap.route", { route: node.route });
+  if (node.kind === WorldMapNodeKind.Step && !isSiteStep(node) && node.area === undefined) {
+    return t("worldMap.route", { route: node.route });
+  }
+  const name = "name" in node ? node.name : (node.area ?? "");
+  return getLocationName(name, getLanguage());
 }
 
 /** Nom affiché d'un nœud : `siteLabel`, plus le rang pour l'étape d'un lieu (« Mont Sélénite · salle 2 / 3 »). */
