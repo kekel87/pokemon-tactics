@@ -3,7 +3,7 @@ import { AdventureRegionId, loadJohtoWorldMap } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import { createOwnedPokemon, migrateSave, receivePokemon } from "./adventure-save";
-import { mayDisobey, missingObedienceBadge, obedienceCap } from "./obedience";
+import { mayDisobey, missingObedience, obedienceCap } from "./obedience";
 import { travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
@@ -21,7 +21,7 @@ describe("obedience", () => {
     const strong = createOwnedPokemon(save, "typhlosion", 100);
 
     expect(mayDisobey(save, strong)).toBe(false);
-    expect(missingObedienceBadge(save, strong)).toBeNull();
+    expect(missingObedience(save, strong)).toBeNull();
   });
 
   it("raises the cap with the badges of the region being played", () => {
@@ -55,8 +55,11 @@ describe("obedience", () => {
 
   it("names the badge that would make it obey", () => {
     const save = kantoTeamInJohto();
-    const badgeFor = (level: number) =>
-      missingObedienceBadge(save, { ...createOwnedPokemon(save, "pidgeot", level), origin: Kanto });
+    const badgeFor = (level: number) => {
+      const pokemon = { ...createOwnedPokemon(save, "pidgeot", level), origin: Kanto };
+      const missing = missingObedience(save, pokemon);
+      return missing !== null && "badge" in missing ? missing.badge : null;
+    };
 
     expect([10, 11, 25, 50, 60, 71].map(badgeFor)).toEqual([
       null,

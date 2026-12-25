@@ -229,6 +229,8 @@ export interface AdventureBattleSetup {
   trainerPortraits: Record<string, string>;
   /** Taux de capture des sauvages. */
   catchRates: Record<string, number>;
+  /** Hausses de stats au début du combat : l'aura d'un Pokémon Dominant. */
+  statStages: Record<string, Partial<Readonly<Record<StatName, number>>>>;
 }
 
 function loadGameData() {
@@ -398,6 +400,14 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
       const catchRate = adventure.catchRates[instance.id];
       if (catchRate !== undefined) {
         instance.catchRate = catchRate;
+      }
+      const stages = adventure.statStages[instance.id];
+      if (stages !== undefined) {
+        Object.assign(instance.statStages, stages);
+        instance.derivedStats.movement = computeMovement(
+          instance.baseStats.speed,
+          instance.statStages.speed,
+        );
       }
     }
     pokemonMap.set(instance.id, instance);

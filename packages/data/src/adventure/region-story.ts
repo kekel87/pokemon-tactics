@@ -194,7 +194,25 @@ export interface QuestStep {
   readonly nodeId: string;
 }
 
+/** Ce que fait obéir un badge ou un moment de la trame (la Ligue gagnée), jusqu'à ce niveau. */
+export type ObedienceStep = { readonly level: number } & (
+  | { readonly badge: string }
+  | { readonly flag: string }
+);
+
+/** Les textes communs qu'une région peut dire à sa façon : les épreuves et les tampons d'Alola. */
+export type RegionWording =
+  | "menu.gym"
+  | "gym.trainer"
+  | "badge.got"
+  | "panel.badgeCase"
+  | "panel.disobeys"
+  | "adventure.saveSummary"
+  | "travel.first";
+
 export interface RegionStory<Text extends string> {
+  /** Ce qui remplace un texte commun dans cette région. */
+  readonly wording?: Partial<Readonly<Record<RegionWording, Text>>>;
   /** La ville de départ : la maison du joueur, sans Centre ni Boutique. */
   readonly home: string;
   /** Là d'où l'on part pour une autre région, une fois la Ligue gagnée. */
@@ -216,7 +234,9 @@ export interface RegionStory<Text extends string> {
    * Badge → niveau jusqu'où il fait obéir un Pokémon venu d'une autre région (decision-1212), du plus bas
    * au plus haut ; le dernier les fait tous obéir.
    */
-  readonly obedience: readonly { readonly badge: string; readonly level: number }[];
+  readonly obedience: readonly ObedienceStep[];
+  /** Le niveau qui obéit sans aucun badge ; sans lui, `BASE_OBEDIENCE_LEVEL`. */
+  readonly obedienceAtStart?: number;
   /** Posé quand la Ligue de la région est gagnée. */
   readonly championFlag: string;
   /** Ce qu'on dit au nouveau Maître, juste avant le Hall d'Honneur. */
@@ -227,7 +247,7 @@ export interface RegionStory<Text extends string> {
   readonly visits: readonly StoryVisit<Text>[];
   readonly shops: RegionShops;
   readonly rivalStages: readonly RivalStage<Text>[];
-  /** Ce qui ferme l'Arène d'une ville. */
+  /** Ce qui ferme l'Arène d'une ville, ou la grande épreuve d'un lieu. */
   readonly gymLocks: Readonly<Record<string, StoryLock<Text>>>;
   readonly sites: readonly StorySite<Text>[];
   readonly legends: readonly Legend[];
@@ -307,7 +327,7 @@ export const pokedexLines = <const Text extends string>(
     { text: "pokedex.got", obtained: true, ifOwned: { item: POKEDEX } },
   ] as const;
 
-/** Tous les badges d'une région : ce que demandent sa Ligue et la route qui y mène. */
+/** Tous les badges d'une région à huit Arènes : ce que demandent sa Ligue et la route qui y mène. */
 export const BADGE_COUNT_FOR_LEAGUE = 8;
 
 /** La Ligue d'une région : le même lieu à étapes partout, ses membres et son garde mis à part. */
@@ -316,18 +336,20 @@ export const leagueSite = <const Text extends string>({
   nodeId,
   flag,
   reason,
+  badgeCount = BADGE_COUNT_FOR_LEAGUE,
 }: {
   readonly id: string;
   readonly nodeId: string;
   /** Le `championFlag` de la région. */
   readonly flag: string;
   readonly reason: Text;
+  readonly badgeCount?: number;
 }) =>
   ({
     id,
     nodeId,
     label: "site.elite-four",
     restartsOnDefeat: true,
-    lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason },
+    lock: { needs: { badgeCount }, reason },
     reward: { flag, text: "reward.hallOfFame" },
   }) as const;

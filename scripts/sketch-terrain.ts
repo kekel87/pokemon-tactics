@@ -6,6 +6,7 @@
  *   - la côte, celle de l'esquisse P07c (hors git), posée sur son pays réel par `anchor` ;
  *   - l'altitude, le modèle de terrain Terrarium (AWS Open Data, le même que le P10), exagérée ×`exaggeration` ;
  *   - les forêts, l'occupation du sol MODIS (classes IGBP, NASA GIBS) : un arbre ne pousse que là où il y en a ;
+ *   - `islands`, pour un archipel : chaque île posée sur la sienne, puis rapprochée des autres ;
  *   - `desert` et `peaks`, ce que le jeu a et que le pays réel n'a pas, à leur place du jeu.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -24,11 +25,9 @@ export interface Ellipse {
   readonly radiusY: number;
 }
 
-/** L'esquisse d'une région et la part que la carte en garde. */
-export interface TerrainSketch {
-  /** Le calque de terre de l'esquisse. */
-  readonly landLayer: string;
-  /** Le coin de la carte dans l'esquisse. */
+/** Un morceau de l'esquisse, posé sur la carte. */
+export interface SketchPiece {
+  /** Son coin dans l'esquisse. */
   readonly x: number;
   readonly y: number;
   /** Pixels de calque par pixel d'esquisse. */
@@ -42,10 +41,31 @@ export interface TerrainSketch {
     readonly latitude: number;
   };
   readonly exaggeration: number;
+}
+
+/** Un morceau qui n'occupe qu'une part de la carte, en pixels de calque. */
+export interface IslandPiece extends SketchPiece {
+  readonly area: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+/** L'esquisse d'une région : la part que la carte en garde, ou ses îles, rapprochées pour réduire la mer. */
+export type TerrainSketch = TerrainLook &
+  (SketchPiece | { readonly islands: readonly IslandPiece[] });
+
+interface TerrainLook {
+  /** Le calque de terre de l'esquisse. */
+  readonly landLayer: string;
+  /** Zoom des tuiles d'altitude, 9 sinon : plus haut pour une petite île. */
+  readonly elevationZoom?: number;
   /** Des arbres ne poussent que là où un bruit de 0 à 1 dépasse ce seuil. */
   readonly groves: number;
   /** Les zones qui suivent sont en pixels de calque. */
-  readonly desert: Ellipse;
+  readonly desert?: Ellipse;
   /** Les montagnes que le pays réel n'a pas. */
   readonly peaks: readonly (Ellipse & { readonly altitude: number })[];
   /** Les îlots que l'esquisse n'a pas ou à peine. */
@@ -76,22 +96,29 @@ export async function buildSketchTerrain({
     throw new Error(`Usage : pnpm build-${region}-terrain --out <dossier>`);
   }
   const OUT = values.out;
-  /** Degrés par pixel de calque ; le nord en haut. */
-  const KM_PER_PIXEL = SKETCH.kmPerPixel / SKETCH.scale;
   const LATITUDE_KM = 111.2;
-  const { anchor } = SKETCH;
-  const LONGITUDE_KM = LATITUDE_KM * Math.cos((anchor.latitude * Math.PI) / 180);
+  const pieces: readonly IslandPiece[] =
+    "islands" in SKETCH
+      ? SKETCH.islands
+      : [{ ...SKETCH, area: { left: 0, top: 0, width, height } }];
 
-  /** La place d'un pixel de calque dans la projection des tuiles, de 0 à 1. */
-  function mercator(x: number, y: number): readonly [number, number] {
-    const sketchX = SKETCH.x + x / SKETCH.scale;
-    const sketchY = SKETCH.y + y / SKETCH.scale;
-    const longitude = anchor.longitude + ((sketchX - anchor.x) * SKETCH.kmPerPixel) / LONGITUDE_KM;
+  /** La place d'un pixel de calque dans la projection des tuiles, de 0 à 1 ; le nord en haut. */
+  function mercator(piece: IslandPiece, x: number, y: number): readonly [number, number] {
+    const { anchor, area, kmPerPixel, scale } = piece;
+    const longitudeKm = LATITUDE_KM * Math.cos((anchor.latitude * Math.PI) / 180);
+    const sketchX = piece.x + (x - area.left) / scale;
+    const sketchY = piece.y + (y - area.top) / scale;
+    const longitude = anchor.longitude + ((sketchX - anchor.x) * kmPerPixel) / longitudeKm;
     const latitude =
-      ((anchor.latitude - ((sketchY - anchor.y) * SKETCH.kmPerPixel) / LATITUDE_KM) * Math.PI) /
-      180;
+      ((anchor.latitude - ((sketchY - anchor.y) * kmPerPixel) / LATITUDE_KM) * Math.PI) / 180;
     return [(longitude + 180) / 360, (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2];
   }
+
+  const pieceAt = (x: number, y: number): IslandPiece | undefined =>
+    pieces.find(
+      ({ area }) =>
+        x >= area.left && y >= area.top && x < area.left + area.width && y < area.top + area.height,
+    );
 
   type Sample = (x: number, y: number) => readonly [number, number, number];
 
@@ -102,32 +129,34 @@ export async function buildSketchTerrain({
     url: (x: number, y: number) => string,
   ): Promise<Sample> {
     const size = 2 ** zoom;
-    const [west, north] = mercator(0, 0).map((value) => Math.floor(value * size)) as [
-      number,
-      number,
-    ];
-    const [east, south] = mercator(width, height).map((value) => Math.floor(value * size)) as [
-      number,
-      number,
-    ];
     const cache = resolve(OUT, "tuiles");
     mkdirSync(cache, { recursive: true });
     const loaded = new Map<string, Buffer>();
-    for (let ty = north; ty <= south; ty++) {
-      for (let tx = west; tx <= east; tx++) {
-        const file = resolve(cache, `${name}-${zoom}-${tx}-${ty}.png`);
-        if (!existsSync(file)) {
-          const response = await fetch(url(tx, ty));
-          if (!response.ok) {
-            throw new Error(`${response.status} ${url(tx, ty)}`);
+    const tileOf = (value: number): number => Math.floor(value * size);
+    for (const piece of pieces) {
+      const { left, top, width: across, height: down } = piece.area;
+      const [west, north] = mercator(piece, left, top);
+      const [east, south] = mercator(piece, left + across, top + down);
+      for (let ty = tileOf(north); ty <= tileOf(south); ty++) {
+        for (let tx = tileOf(west); tx <= tileOf(east); tx++) {
+          const file = resolve(cache, `${name}-${zoom}-${tx}-${ty}.png`);
+          if (!existsSync(file)) {
+            const response = await fetch(url(tx, ty));
+            if (!response.ok) {
+              throw new Error(`${response.status} ${url(tx, ty)}`);
+            }
+            writeFileSync(file, Buffer.from(await response.arrayBuffer()));
           }
-          writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+          loaded.set(`${tx},${ty}`, await sharp(file).ensureAlpha().raw().toBuffer());
         }
-        loaded.set(`${tx},${ty}`, await sharp(file).ensureAlpha().raw().toBuffer());
       }
     }
     return (x, y) => {
-      const [mx, my] = mercator(x, y);
+      const piece = pieceAt(x, y);
+      if (piece === undefined) {
+        return [0, 0, 0];
+      }
+      const [mx, my] = mercator(piece, x, y);
       const px = Math.floor(mx * size * 256);
       const py = Math.floor(my * size * 256);
       const tile = loaded.get(`${Math.floor(px / 256)},${Math.floor(py / 256)}`);
@@ -138,30 +167,43 @@ export async function buildSketchTerrain({
 
   /** La terre de l'esquisse à l'échelle de la carte : adoucie, ses îlots rectangulaires reprennent une côte. */
   async function sketchLand(): Promise<(x: number, y: number) => number> {
-    const { x, y, scale } = SKETCH;
-    const { data } = await sharp(readFileSync(values.sketch))
-      .ensureAlpha()
-      .extractChannel(3)
-      .extract({
-        left: x,
-        top: y,
-        width: Math.floor(width / scale),
-        height: Math.floor(height / scale),
-      })
-      .resize(width, height, { fit: "fill" })
-      .blur(4.5)
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    return (px, py) => (data[py * width + px] ?? 0) / 255;
+    const layers = new Map<IslandPiece, Buffer>();
+    for (const piece of pieces) {
+      const { x, y, scale, area } = piece;
+      const { data } = await sharp(readFileSync(values.sketch))
+        .ensureAlpha()
+        .extractChannel(3)
+        .extract({
+          left: x,
+          top: y,
+          width: Math.floor(area.width / scale),
+          height: Math.floor(area.height / scale),
+        })
+        .resize(area.width, area.height, { fit: "fill" })
+        .blur(4.5)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      layers.set(piece, data);
+    }
+    return (px, py) => {
+      const piece = pieceAt(px, py);
+      if (piece === undefined) {
+        return 0;
+      }
+      const { left, top, width: across } = piece.area;
+      return (layers.get(piece)?.[(py - top) * across + (px - left)] ?? 0) / 255;
+    };
   }
 
   const inEllipse = (x: number, y: number, area: Ellipse): number =>
     Math.hypot((x - area.x) / area.radiusX, (y - area.y) / area.radiusY);
 
+  const ELEVATION_ZOOM = SKETCH.elevationZoom ?? 9;
   const terrarium = await tiles(
     "terrarium",
-    9,
-    (x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/${x}/${y}.png`,
+    ELEVATION_ZOOM,
+    (x, y) =>
+      `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${ELEVATION_ZOOM}/${x}/${y}.png`,
   );
   const landCover = await tiles(
     "igbp",
@@ -201,10 +243,10 @@ export async function buildSketchTerrain({
     );
   };
   const isDesert = (x: number, y: number): boolean =>
-    inEllipse(x, y, SKETCH.desert) + (noise(x, y) - 0.5) * 0.35 < 1;
+    SKETCH.desert !== undefined && inEllipse(x, y, SKETCH.desert) + (noise(x, y) - 0.5) * 0.35 < 1;
   const altitude = (x: number, y: number): number => {
     const [r, g, b] = terrarium(x, y);
-    const real = Math.max(0, r * 256 + g + b / 256 - 32768) * SKETCH.exaggeration;
+    const real = Math.max(0, r * 256 + g + b / 256 - 32768) * (pieceAt(x, y)?.exaggeration ?? 1);
     const raised = SKETCH.peaks.map((peak) => {
       const slope = Math.max(0, 1 - inEllipse(x, y, peak));
       return real * 0.7 + peak.altitude * slope ** 0.8;
@@ -258,7 +300,5 @@ export async function buildSketchTerrain({
     resolve(OUT, "japon.json"),
     JSON.stringify({ sprites_arbres: SPECIES, arbres: trees, noeuds: [], aretes: [] }),
   );
-  process.stdout.write(
-    `${width} × ${height}, ${trees.length} arbres, ${KM_PER_PIXEL} km/px → ${OUT}\n`,
-  );
+  process.stdout.write(`${width} × ${height}, ${trees.length} arbres → ${OUT}\n`);
 }

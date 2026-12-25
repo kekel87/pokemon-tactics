@@ -21,6 +21,7 @@ import {
   gymLock,
   legendAt,
   lockedNodes,
+  pendingRival,
   siteCleared,
   siteLineup,
   siteLock,
@@ -49,6 +50,9 @@ const nameOf = (goal: QuestGoal): string => {
       return goal.trainerPrefix;
   }
 };
+
+/** Équipe puis boîte : le dernier reçu est à la fin, l'équipe pleine ou non. */
+const ownedOf = ({ team, box }: AdventureSave) => [...team, ...box];
 
 function beat(save: AdventureSave, ids: readonly string[]): void {
   save.defeatedTrainers.push(...ids);
@@ -152,6 +156,18 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
           found = true;
         }
       }
+      // Un combat hors de la trame peut ouvrir la suite : Anabel lance la traque des Ultra-Chimères.
+      for (const { nodeId, trainerPrefix } of trame.rivalStages) {
+        const inQuest = trame.questSteps.some(
+          ({ goal }) => goal.kind === "rival" && goal.trainerPrefix === trainerPrefix,
+        );
+        const rival =
+          inQuest || !isOpen(nodeId) ? null : pendingRival(requireAdventure(), nodeId)?.trainer;
+        if (rival?.id.startsWith(trainerPrefix)) {
+          updateAdventure((draft) => beat(draft, [rival.id]));
+          found = true;
+        }
+      }
       for (const { nodeId } of trame.legends) {
         const legend = legendAt(requireAdventure(), nodeId);
         if (legend === null || !isOpen(nodeId)) {
@@ -179,10 +195,10 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
         if (gift === undefined || !isOpen(nodeId)) {
           continue;
         }
-        const owned = requireAdventure().team.length;
+        const owned = ownedOf(requireAdventure()).length;
         await runAction(nodeId, story(gift.label));
-        const received = requireAdventure().team.at(-1);
-        expect(requireAdventure().team).toHaveLength(owned + 1);
+        const received = ownedOf(requireAdventure()).at(-1);
+        expect(ownedOf(requireAdventure())).toHaveLength(owned + 1);
         expect(giftsAt(requireAdventure(), nodeId)).toEqual([]);
         gifts[received?.species ?? ""] = [after, received?.level ?? 0];
         found = true;

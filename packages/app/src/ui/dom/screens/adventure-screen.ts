@@ -8,6 +8,7 @@ import {
 } from "../../../adventure/campaign/adventure-save";
 import { currentAdventure, startAdventure } from "../../../adventure/campaign/adventure-store";
 import { buildTestSave, isTestSaveName } from "../../../adventure/campaign/test-saves";
+import { regionalStory } from "../../../adventure/story/regional-text";
 import { ALL_REGIONS } from "../../../adventure/story/regions";
 import { story } from "../../../adventure/story/story-text";
 import { takeTestSaveRequest } from "../../../app/adventure-unlock";
@@ -99,7 +100,7 @@ export function createAdventureScreen(navigate: Navigate): Screen<"adventure"> {
     const save = currentAdventure();
     if (save !== null) {
       const resume = menuButton(story("adventure.continue"), openWorldMap);
-      resume.title = story("adventure.saveSummary", {
+      resume.title = regionalStory(save, "adventure.saveSummary", {
         name: save.playerName,
         badges: save.badges.length,
         team: save.team.length,
