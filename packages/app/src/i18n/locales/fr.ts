@@ -1411,6 +1411,7 @@ const fr: Translations = {
   "battleLog.magnitude": "Ampleur {level} !",
   "battleLog.allOutAttack": "{name} se donne à fond !",
   "battleLog.moveFailed.noFooting":
+    "Impossible : l'un des deux ne tiendrait pas sur la case de l'autre !",
   "battleLog.moveFailed.nothingToGiveBack": "{name} n'a aucun coup à rendre !",
   "battleLog.moveFailed.trapNotTriggered": "Le piège de {name} ne s'est pas déclenché !",
   "battleLog.moveMissed": "{name} rate son attaque !",
@@ -1616,6 +1617,8 @@ const fr: Translations = {
     "Perd 1/8 de ses PV max à chaque fin de tour, rendus au lanceur. Cesse quand le lanceur est K.O. Les Pokémon Plante sont immunisés.",
   "describe.status.trapped":
     "Ne peut plus se déplacer, mais peut toujours attaquer. Selon sa cause, dure 4 à 5 de ses tours (avec des dégâts à chaque tour) ou tant que le Pokémon qui le retient reste adjacent. Être repoussé le libère.",
+  "describe.status.flinched":
+    "A peur : perd son prochain tour, sans se déplacer ni attaquer. Peut seulement se tourner.",
   "describe.status.infatuated":
     "Une chance sur deux à chaque tour de perdre son action, tant que le Pokémon qui l'a charmé reste adjacent.",
   "describe.status.intimidated":
