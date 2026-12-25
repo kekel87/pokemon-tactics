@@ -1,5 +1,5 @@
 import type { PokemonGender, TeamSet, TeamSlot } from "@pokemon-tactic/core";
-import type { OpSet } from "@pokemon-tactic/data";
+import { megaEvolutionWith, type OpSet } from "@pokemon-tactic/data";
 import { countAction, TelemetryAction } from "../analytics/telemetry";
 import { Language, t } from "../i18n";
 import { resolveSlotGender } from "./gender-helpers";
@@ -55,9 +55,9 @@ export function formatTeamDate(timestamp: number, language: Language): string {
 }
 
 /**
- * Un emplacement tiré d'un build — partagé par le bouton « appliquer un build » et le tirage
- * aléatoire. Genre : celui déjà choisi, sinon celui qu'impose le build (Attraction de Ronflex),
- * sinon tiré (avec `rng` pour un tirage rejoué).
+ * Un emplacement tiré d'un build — partagé par `slotWithOpSet` et le tirage aléatoire. Genre : celui
+ * déjà choisi, sinon celui qu'impose le build (Attraction de Ronflex), sinon tiré (avec `rng` pour un
+ * tirage rejoué).
  */
 export function slotFromOpSet(
   opSet: OpSet,
@@ -78,6 +78,14 @@ export function slotFromOpSet(
     ...(opSet.heldItemId === null ? {} : { heldItemId: opSet.heldItemId }),
     ...(gender === undefined ? {} : { gender }),
   };
+}
+
+/** Le build appliqué à un emplacement : la Méga-Gemme qui va au Pokémon reste, tout autre objet cède. */
+export function slotWithOpSet(slot: TeamSlot, opSet: OpSet): TeamSlot {
+  const built = slotFromOpSet(opSet, slot.gender);
+  return megaEvolutionWith(slot.pokemonId, slot.heldItemId) === undefined
+    ? built
+    : { ...built, heldItemId: slot.heldItemId };
 }
 
 export class SaveDebouncer {
