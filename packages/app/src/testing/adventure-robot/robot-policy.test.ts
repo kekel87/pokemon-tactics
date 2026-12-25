@@ -52,5 +52,6 @@ describe("simulated player of the Adventure", () => {
   it("trains after a loss, unless its team was already far above the foe", () => {
     expect(levelAfterLoss(62, 60)).toBe(64);
     expect(levelAfterLoss(65, 14)).toBe(0);
+    expect(levelAfterLoss(99, 98)).toBe(100);
   });
 });
