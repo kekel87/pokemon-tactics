@@ -5,7 +5,7 @@ import { type BattleSceneries, BattleScenery, battleSceneryException } from "@po
 export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
   [BattleScenery.Plain]: "simple-arena",
   [BattleScenery.Forest]: "forest",
-  [BattleScenery.Cave]: "cramped-cave",
+  [BattleScenery.Rock]: "cramped-cave",
   [BattleScenery.Water]: "naval-arena",
   [BattleScenery.Desert]: "desert",
   [BattleScenery.Snow]: "toundra",
@@ -14,7 +14,7 @@ export const SCENERY_MAPS: Readonly<Record<BattleScenery, string>> = {
 };
 
 const STYLE_SCENERIES: Readonly<Record<PlaceStyle, BattleScenery>> = {
-  [PlaceStyle.Cave]: BattleScenery.Cave,
+  [PlaceStyle.Cave]: BattleScenery.Rock,
   [PlaceStyle.Forest]: BattleScenery.Forest,
   [PlaceStyle.Lake]: BattleScenery.Water,
   [PlaceStyle.Tower]: BattleScenery.Plain,
