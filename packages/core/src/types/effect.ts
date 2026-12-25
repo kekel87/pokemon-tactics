@@ -60,6 +60,8 @@ export type Effect =
       kind: typeof EffectKind.StatChange;
       stat: StatName;
       stages: number;
+      /** Croissance: other stages under that weather. Folded into `stages` by `withWeatherStages`. */
+      stagesInWeather?: Partial<Record<Weather, number>>;
       target: EffectTarget;
       chance?: number;
       chanceGroup?: number;

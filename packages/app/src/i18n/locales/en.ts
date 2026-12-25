@@ -1166,6 +1166,7 @@ const en: Translations = {
   "moveTooltip.effect.who.targetBoosted": "Target that just raised a stat",
   "moveTooltip.effect.hits": "👊 Hits {hits} times",
   "moveTooltip.effect.heal": "+{percent}% HP",
+  "moveTooltip.effect.inSun": "(sun +{stages})",
   "moveTooltip.effect.healByWeather": "(sun {sun}%, other weather {other}%)",
   "moveTooltip.effect.reviveOrHeal": "✨ Ally: revived at {revive}% HP, or healed by {heal}%",
   "moveTooltip.effect.bound": "trapped, -1/{divisor} HP per turn",

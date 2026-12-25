@@ -455,7 +455,16 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "bubble-beam": {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Speed,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 10,
+      },
+    ],
   },
   gust: {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 3 } },
@@ -502,7 +511,11 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "volt-tackle": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 4 },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Recoil, fraction: 1 / 3 },
+      { kind: EffectKind.Status, status: StatusType.Paralyzed, chance: 10 },
+    ],
   },
 
   "karate-chop": {
@@ -530,17 +543,24 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.Defense,
         stages: -1,
         target: EffectTarget.Targets,
+        chance: 50,
       },
     ],
   },
 
   psybeam: {
     targeting: { kind: TargetingKind.Line, length: 5 },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 10 },
+    ],
   },
   confusion: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Confused, chance: 10 },
+    ],
   },
   kinesis: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
@@ -623,7 +643,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
 
   bite: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
   },
   flamethrower: {
     targeting: { kind: TargetingKind.Line, length: 3 },
@@ -737,6 +760,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.Attack,
         stages: -1,
         target: EffectTarget.Targets,
+        chance: 10,
       },
     ],
   },
@@ -749,7 +773,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   headbutt: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
   },
   "icy-wind": {
     targeting: { kind: TargetingKind.Cone, range: { min: 1, max: 2 } },
@@ -871,6 +898,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.SpDefense,
         stages: -1,
         target: EffectTarget.Targets,
+        chance: 10,
       },
     ],
   },
@@ -996,11 +1024,18 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   growth: {
     targeting: { kind: TargetingKind.Self },
     effects: [
-      { kind: EffectKind.StatChange, stat: StatName.Attack, stages: 1, target: EffectTarget.Self },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.Attack,
+        stages: 1,
+        stagesInWeather: { [Weather.Sun]: 2 },
+        target: EffectTarget.Self,
+      },
       {
         kind: EffectKind.StatChange,
         stat: StatName.SpAttack,
         stages: 1,
+        stagesInWeather: { [Weather.Sun]: 2 },
         target: EffectTarget.Self,
       },
     ],
@@ -1046,7 +1081,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
 
   "air-slash": {
     targeting: { kind: TargetingKind.Slash },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 30 },
+    ],
   },
 
   surf: {
@@ -1059,7 +1097,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   waterfall: {
     targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 20 },
+    ],
   },
   "aqua-tail": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -1090,6 +1131,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
         stat: StatName.Defense,
         stages: -1,
         target: EffectTarget.Targets,
+        chance: 30,
       },
     ],
   },
@@ -1332,7 +1374,16 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "energy-ball": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      {
+        kind: EffectKind.StatChange,
+        stat: StatName.SpDefense,
+        stages: -1,
+        target: EffectTarget.Targets,
+        chance: 10,
+      },
+    ],
   },
   bonemerang: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -1608,7 +1659,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "hyper-fang": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.Flinch, chance: 10 },
+    ],
   },
   "quiver-dance": {
     targeting: { kind: TargetingKind.Self },
@@ -1764,6 +1818,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       { kind: EffectKind.Damage },
       { kind: EffectKind.RemoveEntryHazards, radius: 1 },
       { kind: EffectKind.BreakFree },
+      { kind: EffectKind.StatChange, stat: StatName.Speed, stages: 1, target: EffectTarget.Self },
     ],
   },
   defog: {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
@@ -6,6 +6,10 @@ import { StatName } from "../../enums/stat-name";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
 
 describe("rock-smash", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("deals damage to target in cardinal cross (adjacent)", () => {
     const caster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
@@ -35,7 +39,8 @@ describe("rock-smash", () => {
     expect(state.pokemon.get(target.id)?.currentHp).toBeLessThan(hpBefore);
   });
 
-  it("reduces Defense of target in cross", () => {
+  it("reduces Defense of target in cross when the roll allows it", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
     const caster = MockPokemon.fresh(MockPokemon.base, {
       id: "caster",
       playerId: PlayerId.Player1,
