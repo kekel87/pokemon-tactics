@@ -46,6 +46,7 @@ import { askPendingMoves, giveSiteReward } from "./after-battle";
 import { REGIONS, regionOf } from "./regions";
 import { receiveGain } from "./story-gain";
 import {
+  leaderSpeech,
   moveName,
   narrationLine,
   obtainedLine,
@@ -55,7 +56,7 @@ import {
   spokenLine,
   visitLines,
 } from "./story-lines";
-import { leaderLine, nameList, type StoryKey, story } from "./story-text";
+import { nameList, type StoryKey, story } from "./story-text";
 import {
   giftFlag,
   giftsAt,
@@ -219,7 +220,7 @@ export class AdventureDirector {
     // On ne quitte une région qu'en Maître de sa Ligue : pas de leçon de débutant à l'arrivée.
     const champion = hasTravelled(save);
     const sayAll = (lines: readonly SpokenLine<StoryKey>[]): Promise<void> =>
-      dialogue.sayAll(lines.map((line) => spokenLine(line, { name: save.playerName })));
+      dialogue.sayAll(lines.map((line) => spokenLine(line)));
     if (starterOf(save) === null) {
       if (champion) {
         await sayAll(intro.champion.hello);
@@ -231,10 +232,7 @@ export class AdventureDirector {
         });
         await sayAll(intro.beforeChoice);
       }
-      const index = await dialogue.chooseCard(
-        spokenLine(intro.choose, { name: save.playerName }),
-        starters.map(starterCard),
-      );
+      const index = await dialogue.chooseCard(spokenLine(intro.choose), starters.map(starterCard));
       const starter = starters[index] ?? starters[0] ?? "";
       let toBox = false;
       save = updateAdventure((draft) => {
@@ -383,7 +381,7 @@ export class AdventureDirector {
             draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
           });
           await this.host.alert();
-          await dialogue.say(rivalLine(save, event.text, { name: save.playerName }));
+          await dialogue.say(rivalLine(save, event.text));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [event.trainer.id] });
           return;
         case "trainers":
@@ -602,14 +600,7 @@ export class AdventureDirector {
     }
     const [leader] = opponents;
     if (leader?.kind === "gym-leader") {
-      await this.host.alert();
-      await this.host.dialogue.say({
-        portrait: portraitOf(leader),
-        name: leader.name,
-        text:
-          leaderLine(leader.id, "intro") ?? story("trainer.challenge", { trainer: leader.name }),
-      });
-      await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [leader.id] });
+      await this.leaderChallenge(leader, nodeId);
       return;
     }
     if (!chained) {
@@ -640,21 +631,28 @@ export class AdventureDirector {
       await this.challenge(opponents, nodeId, "trainer.challenge");
       return;
     }
+    if (opponent.kind !== "rival" && opponent.kind !== "champion") {
+      await this.leaderChallenge(opponent, nodeId);
+      return;
+    }
     await this.host.alert();
     const { rival } = regionOf(save).story;
-    if (opponent.kind === "rival" || opponent.kind === "champion") {
-      const text = (opponent.kind === "champion" ? rival.champion?.intro : undefined) ?? rival.site;
-      await this.host.dialogue.say(rivalLine(save, text, { name: save.playerName }));
-    } else {
-      await this.host.dialogue.say({
-        portrait: portraitOf(opponent),
-        name: opponent.name,
-        text:
-          leaderLine(opponent.id, "intro") ??
-          story("trainer.challenge", { trainer: opponent.name }),
-      });
-    }
+    const text = (opponent.kind === "champion" ? rival.champion?.intro : undefined) ?? rival.site;
+    await this.host.dialogue.say(rivalLine(save, text));
     await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
+  }
+
+  /** Un champion ou un membre du Conseil dit sa réplique, puis se bat seul. */
+  private async leaderChallenge(leader: AdventureTrainer, nodeId: string): Promise<void> {
+    await this.host.alert();
+    await this.host.dialogue.say(
+      leaderSpeech(leader, "intro") ?? {
+        portrait: portraitOf(leader),
+        name: leader.name,
+        text: story("trainer.challenge", { trainer: leader.name }),
+      },
+    );
+    await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [leader.id] });
   }
 
   /** Une visite de la trame : ce qu'on y dit, ce qu'elle donne, puis la suite. */
@@ -667,7 +665,7 @@ export class AdventureDirector {
         return;
       }
       if (visit.again !== undefined && visitDone(save, visit)) {
-        await dialogue.say(spokenLine(visit.again, { name: save.playerName }));
+        await dialogue.say(spokenLine(visit.again));
         return;
       }
       const before = visitLines(save, visit.before);

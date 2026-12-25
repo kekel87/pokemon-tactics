@@ -751,9 +751,13 @@ export function badgeName(badgeId: string): string {
  * La réplique d'un champion ou d'un membre du Conseil, avant (`intro`) ou après sa défaite (`won`) : celle
  * de ce combat (`leader.johto-elite-four-koga`), sinon celle de la personne (`leader.koga`).
  */
-export function leaderLine(trainerId: string, part: "intro" | "won"): string | null {
+export function leaderLine(
+  trainerId: string,
+  part: "intro" | "won",
+  params: Record<string, string | number> = {},
+): string | null {
   const key = [trainerId, personIdOf(trainerId)]
     .map((speaker) => `leader.${speaker}.${part}`)
     .find(isStoryKey);
-  return key === undefined ? null : story(key);
+  return key === undefined ? null : story(key, params);
 }
