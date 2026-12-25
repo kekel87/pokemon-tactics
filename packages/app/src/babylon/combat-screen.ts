@@ -61,12 +61,6 @@ import {
   loadTiledMap,
   preloadCombatSprites,
 } from "@pokemon-tactic/view-core";
-import {
-  beginEncounter,
-  foeAiProfile,
-  readAdventureOutcome,
-  victoryMusicOf,
-} from "../adventure/campaign/adventure-combat";
 import { assistedPlacementFor } from "../adventure/campaign/assisted-placement";
 import { battleFormat, findMapFormat } from "../adventure/campaign/close-spawn-zones";
 import { mountTutorialHints } from "../adventure/campaign/tutorial-hints";
@@ -402,8 +396,12 @@ function setupForReplay(setup: CombatSetup): CombatSetup {
     : { ...rest, musicId: resolveMusicId(rest.musicChoiceId) };
 }
 
-/** L'après-combat de l'Aventure (plan 311) : chargé avec le combat, le Stade n'en paie pas le poids. */
-type AfterBattleLayer = typeof import("../adventure/story/after-battle-layer.js");
+/**
+ * Ce que l'Aventure ajoute au combat, après-combat compris (plan 311) : chargé avec un combat
+ * d'Aventure, le Stade n'en paie pas le poids. Un import statique d'un de ses modules ramènerait les
+ * dresseurs, les rencontres et les textes de toutes les régions au démarrage du jeu.
+ */
+type AdventureBattleLayer = typeof import("../adventure/story/after-battle-layer.js");
 
 /** Mixed into the battle seed so the medley's draws never line up with the battle's own. */
 const MEDLEY_SEED_SALT = 0x4d45444c;
@@ -1498,10 +1496,10 @@ function startBattleLoop(
   navigate: Navigate,
   signal: AbortSignal,
   onReplay: () => void,
-  afterBattleLayer: AfterBattleLayer | null,
+  adventureLayer: AdventureBattleLayer | null,
 ): BattleOrchestrator {
   if (setup.adventure !== undefined) {
-    beginEncounter(setup.adventure.encounter);
+    adventureLayer?.beginEncounter(setup.adventure.encounter);
   }
   const inputs: BattleInputs = {
     setup,
@@ -1539,7 +1537,7 @@ function startBattleLoop(
     navigate,
     signal,
     onReplay,
-    afterBattleLayer,
+    adventureLayer,
   });
 }
 
@@ -1577,7 +1575,7 @@ function runResolvedBattle(options: {
    */
   resuming?: boolean;
   /** Présent en Aventure seulement. */
-  afterBattleLayer?: AfterBattleLayer | null;
+  adventureLayer?: AdventureBattleLayer | null;
 }): BattleOrchestrator {
   const {
     backend,
@@ -1665,13 +1663,14 @@ function runResolvedBattle(options: {
     },
   );
   const adventure = inputs.setup.adventure;
+  const adventureLayer = adventure === undefined ? null : (options.adventureLayer ?? null);
   const afterBattle =
-    adventure === undefined || !options.afterBattleLayer
+    adventure === undefined || adventureLayer === null
       ? null
-      : options.afterBattleLayer.mountAfterBattle({
+      : adventureLayer.mountAfterBattle({
           host: stage.screenLayer,
           signal,
-          readOutcome: () => readAdventureOutcome(battle.state, adventure),
+          readOutcome: () => adventureLayer.readAdventureOutcome(battle.state, adventure),
           leave: (result) => navigate("world-map", result),
         });
   const orchestrator = runBattle({
@@ -1684,13 +1683,15 @@ function runResolvedBattle(options: {
     signal,
     onReplay,
     initialLogEvents: options.initialLogEvents,
-    ...(adventure === undefined ? {} : { victoryMusicId: victoryMusicOf(adventure) }),
-    ...(adventure === undefined || afterBattle === null
+    ...(adventure === undefined || adventureLayer === null || afterBattle === null
       ? {}
       : {
+          victoryMusicId: adventureLayer.victoryMusicOf(adventure),
           beforeVictoryPanel: (showPanel) => void afterBattle.end(showPanel),
           winnerIfAbandoned: () =>
-            readAdventureOutcome(battle.state, adventure).won ? PlayerId.Player1 : PlayerId.Player2,
+            adventureLayer.readAdventureOutcome(battle.state, adventure).won
+              ? PlayerId.Player1
+              : PlayerId.Player2,
         }),
     onExit: () => {
       if (afterBattle === null) {
@@ -1708,7 +1709,7 @@ function runResolvedBattle(options: {
         aiTeams,
         allPlayerIds,
         inputs.setup.seeds?.ai,
-        inputs.setup.adventure === undefined ? undefined : foeAiProfile(inputs.setup.adventure),
+        adventure === undefined ? undefined : adventureLayer?.foeAiProfile(adventure),
       );
       if (online === null) {
         return ai;
@@ -2444,13 +2445,13 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
     // Placement is interactive, so the overlay fades once the map is paintable (not after the
     // player finishes placing) — but first warm the team sprite atlases so placed Pokémon appear
     // textured with no white-plane flash.
-    let afterBattleLayer: AfterBattleLayer | null = null;
+    let adventureLayer: AdventureBattleLayer | null = null;
     try {
       await activeCombat.ready;
       overlay.setProgress(0.6);
       if (setup.adventure !== undefined) {
         // Sans lui, le résultat ne s'écrirait pas.
-        afterBattleLayer = await import("../adventure/story/after-battle-layer.js");
+        adventureLayer = await import("../adventure/story/after-battle-layer.js");
       }
       // The battle's sound loads behind the veil too (plan 240): heard late, it reads as a bug.
       await assetsReady;
@@ -2531,7 +2532,7 @@ export function createCombatScreen(navigate: Navigate, backend: RendererBackend)
             navigate,
             abort.signal,
             replay,
-            afterBattleLayer,
+            adventureLayer,
           );
         },
         // Le flux route `Start` et `Échap` vers le menu que le chrome ci-dessus possède. Lu à l'appel et
