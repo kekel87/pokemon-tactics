@@ -105,6 +105,8 @@ export interface RegionMap {
   readonly bridges: ReadonlySet<string>;
   /** Un pont qui ne porte qu'une partie de sa route : ses deux bouts, au-dessus de l'eau. */
   readonly bridgeDecks?: Readonly<Record<string, readonly [Point, Point]>>;
+  /** Sur une liaison d'eau, le chemin à pied de la ville au rivage : ses deux bouts. */
+  readonly landings?: Readonly<Record<string, readonly [Point, Point]>>;
   /** Liaisons à pied du prototype qui passent en fait l'eau. */
   readonly surfLinks?: ReadonlySet<string>;
   /** Liaisons du prototype que le jeu n'a pas. */
