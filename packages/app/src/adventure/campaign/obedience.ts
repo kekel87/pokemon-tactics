@@ -3,6 +3,7 @@ import type { ObedienceStep } from "@pokemon-tactic/data";
 import { regionBadgeCount, regionOf } from "../story/regions";
 import type { AdventureSave, OwnedPokemon } from "./adventure-save";
 import { hasFlag } from "./adventure-store";
+import { currentBalance } from "./balance";
 
 /** L'obéissance (decision-1212) : seuls les Pokémon venus d'une autre région peuvent ignorer un ordre. */
 
@@ -19,7 +20,11 @@ export function obedienceCap(save: AdventureSave): number {
 }
 
 export function mayDisobey(save: AdventureSave, pokemon: OwnedPokemon): boolean {
-  return pokemon.origin !== save.region && pokemon.level > obedienceCap(save);
+  return (
+    currentBalance().disobedience &&
+    pokemon.origin !== save.region &&
+    pokemon.level > obedienceCap(save)
+  );
 }
 
 /** Ce qui ferait obéir ce Pokémon (un badge, ou la Ligue gagnée), ou `null` s'il obéit déjà. */

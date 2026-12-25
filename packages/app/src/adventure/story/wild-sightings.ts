@@ -2,6 +2,7 @@ import { createPrng } from "@pokemon-tactic/core";
 import type { AdventureBattleOutcome, WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
+import { foeLevel } from "../campaign/balance";
 import { announcedFlag, challengerAt, characterAt, roamingLegend } from "./map-characters";
 import { regionOf } from "./regions";
 import {
@@ -114,7 +115,7 @@ export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null 
   ) {
     return null;
   }
-  const highestRoute = Math.max(...table.map((slot) => slot.maxLevel));
+  const highestRoute = Math.max(...table.map((slot) => foeLevel(save, slot.maxLevel)));
   const highestTeam = Math.max(0, ...save.team.map((pokemon) => pokemon.level));
   return highestTeam > highestRoute + OVERLEVEL_MARGIN ? null : rollWildFoes(save, nodeId, random);
 }

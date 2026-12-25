@@ -1,5 +1,5 @@
 import { experienceForLevel, MAX_LEVEL, PlayerId } from "@pokemon-tactic/core";
-import { adventureSpecies, LEVEL_EVOLUTIONS, type WildEncounterSlot } from "@pokemon-tactic/data";
+import { adventureSpecies, type WildEncounterSlot } from "@pokemon-tactic/data";
 import type { AdventureBattleOutcome, WildFoe } from "../../adventure/campaign/adventure-combat";
 import {
   type AdventureSave,
@@ -8,14 +8,15 @@ import {
   startingMoves,
   trainerMoves,
 } from "../../adventure/campaign/adventure-save";
+import { badgesElsewhere, grownForm, squeezedLevel } from "../../adventure/campaign/balance";
 import { obedienceCap } from "../../adventure/campaign/obedience";
-import { regionBadgeCount, regionOf } from "../../adventure/story/regions";
+import { regionOf } from "../../adventure/story/regions";
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 
 /**
  * Des règles à l'essai pour la suite des régions (TACHE-6), appliquées par le robot entre la carte et le
- * combat : le jeu n'en connaît aucune. Rien n'est choisi, tout ce fichier peut partir d'un bloc.
+ * combat, en plus de celles que le jeu sait jouer (`campaign/balance.ts`). Rien n'est choisi, tout ce fichier peut partir d'un bloc.
  */
 
 /**
@@ -50,13 +51,14 @@ export const NO_TRIAL: RuleTrial = {
 
 const LEVELS_PER_BADGE = 5;
 const BADGES_PER_REGION = 8;
+const SQUEEZED_RISE = 1 / 2;
 const FLOOR_AFTER_ONE_REGION = 50;
 const FLOOR_PER_BADGE = 2;
 const LEVELS_ABOVE_LEADER = 5;
 
 /** Sans badge d'une autre région, toujours le niveau du jeu : la première région ne change pas. */
 export function trialLevel({ foes }: RuleTrial, save: AdventureSave, level: number): number {
-  const elsewhere = save.badges.length - regionBadgeCount(save);
+  const elsewhere = badgesElsewhere(save);
   if (elsewhere === 0 || foes === "canon") {
     return level;
   }
@@ -64,16 +66,10 @@ export function trialLevel({ foes }: RuleTrial, save: AdventureSave, level: numb
     return Math.min(MAX_LEVEL, level + LEVELS_PER_BADGE * elsewhere);
   }
   if (foes === "squeezed") {
-    return Math.round(level + ((MAX_LEVEL - level) * elsewhere) / (elsewhere + BADGES_PER_REGION));
+    return squeezedLevel(level, elsewhere, SQUEEZED_RISE);
   }
   const floor = FLOOR_AFTER_ONE_REGION + FLOOR_PER_BADGE * (save.badges.length - BADGES_PER_REGION);
   return Math.max(level, Math.min(MAX_LEVEL, floor));
-}
-
-/** La forme qu'une espèce a prise à ce niveau. */
-function grownForm(species: string, level: number): string {
-  const next = LEVEL_EVOLUTIONS.find((entry) => entry.from === species && level >= entry.level);
-  return next === undefined ? species : grownForm(next.to, level);
 }
 
 export function trialEncounters(
