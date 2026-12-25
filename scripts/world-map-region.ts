@@ -1,6 +1,7 @@
 import type { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
 import type { TownSize } from "../packages/core/src/adventure/town-size.js";
-import type { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-kind.js";
+import { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-kind.js";
+import { WORLD_MAP_SCALE } from "./world-map-frame.js";
 
 /** Ce qu'une région retouche au prototype P10 pour devenir sa carte (plan 322). */
 
@@ -105,3 +106,31 @@ export interface RegionMap {
   readonly addedSteps?: readonly AddedStep[];
   readonly addedLinks?: readonly AddedLink[];
 }
+
+const round = (value: number): number => Math.round(value * 10) / 10;
+
+/** Les points de la zone Japon du prototype, ramenés en pixels de la carte dont voici le cadre. */
+export function zonePoints(frame: { readonly x: number; readonly y: number }): {
+  readonly at: (x: number, y: number) => Point;
+  readonly placeAt: (x: number, y: number) => { x: number; y: number };
+} {
+  const at = (x: number, y: number): Point => [
+    round((x - frame.x) * WORLD_MAP_SCALE),
+    round((y - frame.y) * WORLD_MAP_SCALE),
+  ];
+  return {
+    at,
+    placeAt: (x, y) => {
+      const [mapX, mapY] = at(x, y);
+      return { x: mapX, y: mapY };
+    },
+  };
+}
+
+const link =
+  (kind: WorldMapEdgeKind) =>
+  (from: string, to: string): AddedLink => ({ from, to, kind });
+
+export const road = link(WorldMapEdgeKind.Road);
+export const access = link(WorldMapEdgeKind.Access);
+export const surf = link(WorldMapEdgeKind.Surf);
