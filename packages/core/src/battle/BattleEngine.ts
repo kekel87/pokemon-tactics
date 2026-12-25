@@ -273,6 +273,7 @@ import { computePressureBonus, isOffensiveMove, isStoppedByTypeImmunity } from "
 import { slipsThroughTrap } from "./pure-trap";
 import { raisedMon } from "./raised-mon";
 import { isRepeatBlocked } from "./repeat-block";
+import { restoreLoweredStats } from "./restore-lowered-stats";
 import { applyRevealsFromEvents } from "./reveal-tracking";
 import { pendingRolloutIndex, recordLastUsedMove, rolloutRangeForIndex } from "./rollout-streak";
 import { hasSecondStrike, withoutSecondStrike, withSecondStrike } from "./second-strike";
@@ -4101,6 +4102,19 @@ export class BattleEngine {
   private applyStatChangeItems(resolved: readonly BattleEvent[], events: BattleEvent[]): boolean {
     const actor = this.state.pokemon.get(this.state.activePokemonId);
     const reactions = statChangeItemReactions(
+    this.restoreLoweredStats(events);
+  }
+
+  /** Herbe Blanche looks at every holder once a step, a move or a turn has settled. */
+  private restoreLoweredStats(events: BattleEvent[]): void {
+    for (const pokemon of this.state.pokemon.values()) {
+      if (pokemon.currentHp > 0) {
+        this.report(
+          restoreLoweredStats(this.state, pokemon, this.itemRegistry ?? undefined),
+          events,
+        );
+      }
+    }
       {
         state: this.state,
         grid: this.grid,
@@ -6718,6 +6732,7 @@ export class BattleEngine {
       this.advanceTurn(events);
     }
   }
+      this.restoreLoweredStats(events);
 
   /**
    * What closes a turn, played or skipped (sleep, freeze, infatuation): one-turn boosts, Prescience,
@@ -7821,6 +7836,7 @@ export class BattleEngine {
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();
+        this.restoreLoweredStats(events);
         iterations++;
         continue;
       }

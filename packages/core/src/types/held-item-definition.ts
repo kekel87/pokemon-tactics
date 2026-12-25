@@ -63,12 +63,6 @@ export interface ItemCtGainContext {
   pokemon: PokemonInstance;
 }
 
-export interface StatLoweredContext {
-  pokemon: PokemonInstance;
-  stat: StatName;
-  stages: number;
-}
-
 export interface ItemAccuracyContext {
   self: PokemonInstance;
   target: PokemonInstance;
@@ -128,7 +122,8 @@ export interface HeldItemHandler {
   actsLast?: boolean;
   onCtGainModify?: (context: ItemCtGainContext) => number;
   onMoveLock?: () => boolean;
-  onStatLowered?: (context: StatLoweredContext) => ItemReactionResult;
+  /** A stage of the holder is below zero, whatever lowered it (Herbe Blanche). */
+  onStatLowered?: (pokemon: PokemonInstance) => ItemReactionResult;
   /** The holder was hit by an opponent's Intimidation, even blocked (Orbe Frousse). */
   onIntimidated?: (pokemon: PokemonInstance) => ItemReactionResult;
   /** The holder's move missed a target on accuracy (Assurance Échec). */
