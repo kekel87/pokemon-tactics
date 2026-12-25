@@ -46,13 +46,13 @@ const NEEDS_ALL_BADGES = {
 const SHAUNA_VANIVILLE = "kalos-shauna-vaniville-town";
 const SYCAMORE_LUMIOSE = "kalos-sycamore-lumiose-city";
 const TIERNO_ROUTE_5 = "kalos-tierno-route-5-1";
-const SERENA_ROUTE_7 = "kalos-serena-route-7-1";
+const TREVOR_ROUTE_7 = "kalos-trevor-route-7-1";
+const TIERNO_ROUTE_7 = "kalos-tierno-route-7-1";
 const KORRINA_GEOSENGE = "kalos-korrina-geosenge-town";
 const SERENA_TOWER = "kalos-serena-tower-of-mastery";
 const KORRINA_TOWER = "kalos-korrina-tower-of-mastery";
 const SERENA_COUMARINE = "kalos-serena-coumarine-city";
 const SERENA_ROUTE_14 = "kalos-serena-route-14-1";
-const SERENA_BALL_FACTORY = "kalos-serena-poke-ball-factory";
 const SERENA_ANISTAR = "kalos-serena-anistar-city";
 const SYCAMORE_COURIWAY = "kalos-sycamore-couriway-town";
 const SHAUNA_ROUTE_19 = "kalos-shauna-route-19-1";
@@ -276,7 +276,7 @@ export const KALOS_STORY = {
       id: "kalos-master-ball",
       nodeId: "poke-ball-factory",
       label: "kalos.visit.factoryBoss",
-      needs: { rivalFought: SERENA_BALL_FACTORY },
+      needs: { flag: KalosFlag.BallFactoryFreed },
       before: [{ text: "kalos.factory.boss" }],
       gives: { flag: "kalos-master-ball", items: { "master-ball": 1 } },
       after: [{ text: "kalos.masterBall.got", obtained: true }],
@@ -324,7 +324,8 @@ export const KALOS_STORY = {
       needs: { flag: KalosFlag.SycamoreMet },
     },
     { nodeId: "kalos-route-5-1", trainerPrefix: TIERNO_ROUTE_5, text: "kalos.tierno.route5" },
-    { nodeId: "kalos-route-7-1", trainerPrefix: SERENA_ROUTE_7, text: "kalos.serena.route7" },
+    { nodeId: "kalos-route-7-1", trainerPrefix: TREVOR_ROUTE_7, text: "kalos.trevor.route7" },
+    { nodeId: "kalos-route-7-1", trainerPrefix: TIERNO_ROUTE_7, text: "kalos.tierno.route7" },
     { nodeId: "geosenge-town", trainerPrefix: KORRINA_GEOSENGE, text: "kalos.korrina.geosenge" },
     { nodeId: "tower-of-mastery", trainerPrefix: SERENA_TOWER, text: "kalos.serena.tower" },
     {
@@ -335,12 +336,6 @@ export const KALOS_STORY = {
     },
     { nodeId: "coumarine-city", trainerPrefix: SERENA_COUMARINE, text: "kalos.serena.coumarine" },
     { nodeId: "kalos-route-14-1", trainerPrefix: SERENA_ROUTE_14, text: "kalos.serena.route14" },
-    {
-      nodeId: "poke-ball-factory",
-      trainerPrefix: SERENA_BALL_FACTORY,
-      text: "kalos.serena.factory",
-      needs: { flag: KalosFlag.BallFactoryFreed },
-    },
     { nodeId: "anistar-city", trainerPrefix: SERENA_ANISTAR, text: "kalos.serena.anistar" },
     { nodeId: "couriway-town", trainerPrefix: SYCAMORE_COURIWAY, text: "kalos.sycamore.couriway" },
     { nodeId: "kalos-route-19-1", trainerPrefix: SHAUNA_ROUTE_19, text: "kalos.shauna.route19" },
@@ -392,7 +387,6 @@ export const KALOS_STORY = {
       reward: {
         flag: KalosFlag.BallFactoryFreed,
         text: "kalos.reward.ballFactory",
-        rivalStepsIn: true,
       },
     },
     {
@@ -574,7 +568,8 @@ export const KALOS_STORY = {
     flagStep(KalosFlag.LysandreMet, "lumiose-city"),
     rivalStep(TIERNO_ROUTE_5, "kalos-route-5-1"),
     keyStep(POKE_FLUTE, "parfum-palace"),
-    rivalStep(SERENA_ROUTE_7, "kalos-route-7-1"),
+    rivalStep(TREVOR_ROUTE_7, "kalos-route-7-1"),
+    rivalStep(TIERNO_ROUTE_7, "kalos-route-7-1"),
     flagStep(KalosFlag.GlitteringFreed, "glittering-cave"),
     badgeStep("leader-grant", "cyllage-city"),
     rivalStep(KORRINA_GEOSENGE, "geosenge-town"),
@@ -590,7 +585,6 @@ export const KALOS_STORY = {
     rivalStep(SERENA_ROUTE_14, "kalos-route-14-1"),
     badgeStep("leader-valerie", "laverre-city"),
     flagStep(KalosFlag.BallFactoryFreed, "poke-ball-factory"),
-    rivalStep(SERENA_BALL_FACTORY, "poke-ball-factory"),
     flagStep(KalosFlag.FrostCavernFreed, "frost-cavern"),
     rivalStep(SERENA_ANISTAR, "anistar-city"),
     badgeStep("leader-olympia", "anistar-city"),
