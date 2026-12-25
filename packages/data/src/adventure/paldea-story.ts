@@ -101,8 +101,7 @@ export const PALDEA_STORY = {
     "leader-tulip": "paldea-psychic-badge",
     "leader-grusha": "paldea-ice-badge",
   },
-  // Le nombre de badges compte, pas lesquels (Bulbapedia, « Badge », relevé du 2026-12-25) ; la page ne donne pas les
-  // paliers, à vérifier en jeu (plan 333).
+  // Le nombre de badges compte, pas lesquels (WikiDex, « Medalla de Gimnasio Bicho », lu le 2026-12-25).
   obedienceAtStart: 20,
   obedience: [
     ...[25, 30, 35, 40, 45, 50, 55].map((level, index) => ({ badgeCount: index + 1, level })),
@@ -177,6 +176,7 @@ export const PALDEA_STORY = {
     { nodeId: "poco-path-2", trainerPrefix: ARVEN_LIGHTHOUSE, text: "paldea.arven.lighthouse" },
     { nodeId: "south-one-3", trainerPrefix: NEMONA_MESAGOZA, text: "paldea.nemona.mesagoza" },
   ],
+  trainersOnRequest: true,
   gymLocks: {
     cascarrafa: { needs: { flag: PaldeaFlag.WalletReturned }, reason: "paldea.lock.wallet" },
   },

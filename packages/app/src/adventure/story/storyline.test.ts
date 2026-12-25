@@ -41,6 +41,14 @@ describe("storyline", () => {
     expect(rivalAt(save, "pallet-town")?.team[0]?.species).toBe("charmander");
   });
 
+  it("Paldea's trainers wait to be challenged, and never hold the player back", () => {
+    const save = newAdventureSave("Red", "paldea");
+    save.team.push(createOwnedPokemon(save, "sprigatito", 5, () => 0));
+    expect(pendingTrainers(save, "south-one-1")).not.toEqual([]);
+    expect(arrivalEvent(save, "south-one-1", null)).toBeNull();
+    expect(departureEvent(save, "south-one-1", "south-one-2")).toBeNull();
+  });
+
   it("the old man blocks Viridian's north exit until the parcel is delivered", () => {
     expect(lockBetween(saveWith([Flag.IntroDone]), "viridian-city", "route-2-1")).toBe(
       "lock.north",

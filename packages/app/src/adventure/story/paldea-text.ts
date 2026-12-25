@@ -32,7 +32,7 @@ export const PALDEA_FR = {
   "paldea.nemona.wonFirst": "Oh, j'adore ! Ton premier combat, et tu te bats déjà comme ça ?",
   "paldea.nemona.lostFirst": "Bien joué quand même ! Tu verras, on progresse vite à deux.",
   "paldea.nemona.afterFirst":
-    "On se retrouve à l'école, à Mesaledo. Tiens… tu as entendu ce cri, du côté de la grotte ?",
+    "Rendez-vous à l'école, à Mesaledo ! En route, les dresseurs ne se battent que si tu les défies. Tiens… tu as entendu ce cri, du côté de la grotte ?",
   "paldea.nemona.won": "Encore ! C'était trop bien, je veux déjà recommencer !",
   "paldea.nemona.lost": "Gagné ! Soigne ton équipe, et on remet ça quand tu veux.",
   "paldea.nemona.mesagoza":
@@ -143,7 +143,7 @@ export const PALDEA_EN = {
   "paldea.nemona.wonFirst": "Oh, I love it! Your first battle, and you already fight like that?",
   "paldea.nemona.lostFirst": "Well played all the same! You'll see, we improve fast together.",
   "paldea.nemona.afterFirst":
-    "See you at school, in Mesagoza. Wait… did you hear that cry, over by the cave?",
+    "See you at school, in Mesagoza! On the way, Trainers only battle if you challenge them. Wait… did you hear that cry, over by the cave?",
   "paldea.nemona.won": "Again! That was so good, I already want another one!",
   "paldea.nemona.lost": "I won! Heal your team, and we'll go again whenever you like.",
   "paldea.nemona.mesagoza":
@@ -251,7 +251,7 @@ export const PALDEA_ES = {
   "paldea.nemona.wonFirst": "¡Me encanta! ¿Tu primer combate y ya luchas así?",
   "paldea.nemona.lostFirst": "¡Bien jugado de todos modos! Ya verás, juntos se mejora rápido.",
   "paldea.nemona.afterFirst":
-    "Nos vemos en la academia, en Ciudad Meseta. Oye… ¿has oído ese grito, por la gruta?",
+    "¡Nos vemos en la academia, en Ciudad Meseta! Por el camino, los Entrenadores solo combaten si los retas. Oye… ¿has oído ese grito, por la gruta?",
   "paldea.nemona.won": "¡Otra vez! Ha sido genial, ¡ya quiero repetir!",
   "paldea.nemona.lost": "¡He ganado! Cura a tu equipo y repetimos cuando quieras.",
   "paldea.nemona.mesagoza":
