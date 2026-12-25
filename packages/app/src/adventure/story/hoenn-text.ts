@@ -202,6 +202,56 @@ export const HOENN_FR = {
     "Je suis Alizée, la championne de Cimetronelle. Mes Pokémon Vol dansent dans le ciel : sauras-tu les suivre ?",
   "leader.winona.won":
     "Jamais je n'ai vu un dresseur diriger ses Pokémon avec autant de grâce. Prends le Badge Plume.",
+  "person.maxie": "Max",
+  "item.magma-emblem": "Sceau Magma",
+  "hoenn.rival.lilycove":
+    "Tiens, {name} ! Tu fais des courses, toi aussi ? J'ai acheté plein de poupées et de posters. Mais ce qui m'intéresse, ce sont tes Pokémon : montre-les-moi !",
+  "hoenn.site.mtPyre": "Étages du Mont Mémoria",
+  "hoenn.reward.mtPyre": "Le silence revient dans les étages du Mont Mémoria.",
+  "hoenn.site.mtPyreSummit": "Sommet du Mont Mémoria",
+  "hoenn.reward.mtPyreSummit":
+    "Trop tard : Max a pris l'Orbe Bleu, Arthur part avec l'Orbe Rouge. La gardienne du sommet te tend ce que la Team Magma a perdu : tu obtiens le Sceau Magma ! Il ouvre une porte cachée du Sentier Sinuroc.",
+  "hoenn.lock.magmaHideout":
+    "La paroi du Sentier Sinuroc sonne creux. Il faudrait un signe de la Team Magma pour l'ouvrir.",
+  "hoenn.site.magmaHideout": "Planque Magma",
+  "hoenn.reward.magmaHideout":
+    "Groudon s'est éveillé dans le magma… et il s'est enfui ! Max part à sa recherche : « L'Orbe Bleu n'était donc pas la clé ? » Au port de Poivressel, le Capitaine Poupe présente son sous-marin.",
+  "hoenn.visit.harbor": "Port de Poivressel",
+  "hoenn.stern.submarine":
+    "{name} ! La Team Aqua est dans le port ! Mon sous-marin… Ils partent avec !",
+  "hoenn.archie.submarine":
+    "Encore toi ? Quelle ténacité ! Mais plus personne ne peut nous arrêter. À moins que tu nous suives jusqu'à notre planque de Nénucrique ? Fwahahaha !",
+  "hoenn.stern.lilycove":
+    "Que veut la Team Aqua au fond de la mer ? Ce Pokémon endormi, peut-être… Seul, je ne peux rien contre eux.",
+  "hoenn.lock.aquaHideout":
+    "Des sbires de la Team Aqua gardent une grotte au bord de l'eau : « Circule, il n'y a rien à voir ! »",
+  "hoenn.site.aquaHideout": "Planque Aqua",
+  "hoenn.reward.aquaHideout":
+    "Matthieu a gagné du temps : Arthur est déjà parti en sous-marin vers une grotte au fond de la mer. Tu trouves une Master Ball dans la planque ! Au large de Nénucrique, la voie est libre.",
+  "hoenn.lock.wailmer":
+    "Des Wailmer barrent la sortie du port. La Team Aqua les fait travailler, et elle n'a pas fini.",
+  "hoenn.lock.currents":
+    "Le courant de la Route 134 te repousse vers la plage. Il ne porte que dans ce sens, depuis Pacifiville.",
+  "hoenn.lock.spaceCenter":
+    "Le Centre Spatial prépare une fusée. Tout est calme ; l'Arène d'Algatia, elle, t'attend.",
+  "hoenn.site.spaceCenter": "Centre Spatial d'Algatia",
+  "hoenn.reward.spaceCenter":
+    "Max renonce au carburant de la fusée : « Et si la Team Magma s'était trompée ? Alors, la Team Aqua aussi… » Pierre Rochard te remercie : il habite ici, à Algatia, et veut te voir chez lui.",
+  "hoenn.visit.stevenHouse": "Maison de Pierre Rochard",
+  "hoenn.steven.home":
+    "{name}, entre. Il n'y a pas grand-chose à voir, mais c'est chez moi. Merci pour ton aide au Centre Spatial. Prends ceci, tu l'as mérité.",
+  "hoenn.dive.got": "Tu obtiens la CS Plongée ! Avec elle, un Pokémon t'emmène au fond de la mer.",
+  "hoenn.steven.dive":
+    "Là où l'eau est sombre, tu peux plonger. La Team Aqua cherche une grotte sous la Route 128 : fais attention à toi.",
+  "hoenn.lock.dive":
+    "L'eau est profonde et sombre. Avec la CS Plongée, un Pokémon pourrait t'emmener au fond.",
+  "hoenn.site.seafloorCavern": "Arrêter la Team Aqua",
+  "hoenn.reward.seafloorCavern":
+    "L'Orbe Rouge s'est mis à briller tout seul : Kyogre s'éveille et disparaît ! Dehors, il pleut plus fort qu'Arthur ne l'aurait voulu. « Qu'est-ce que tu as fait ? » lui lance Max. Le ciel s'assombrit au-dessus d'Atalanopolis.",
+  "leader.tate-and-liza.intro":
+    "Lévy : Hé hé… Surpris ? Tatia : Il y a deux champions ! Lévy : On est jumeaux ! Tatia : On n'a pas besoin de parler… Lévy : … pour savoir ce que pense l'autre ! Tatia : Sauras-tu battre notre duo ?",
+  "leader.tate-and-liza.won":
+    "Lévy : Quoi ?! Notre duo… Tatia : … a été brisé ! Lévy : Tant pis, tu as gagné… Tatia : Prends le Badge Esprit !\nDevant le Centre Spatial, des sbires de la Team Magma viennent d'arriver…",
   "badge.stone-badge": "Badge Roche",
   "badge.knuckle-badge": "Badge Poing",
   "badge.dynamo-badge": "Badge Dynamo",
@@ -406,6 +456,55 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "I'm Winona, the Fortree Gym Leader. My Flying Pokémon dance in the sky: can you keep up?",
   "leader.winona.won":
     "I've never seen a trainer lead Pokémon with such grace. Take the Feather Badge.",
+  "person.maxie": "Maxie",
+  "item.magma-emblem": "Magma Emblem",
+  "hoenn.rival.lilycove":
+    "Oh, {name}! Are you shopping too? I bought a whole bunch of dolls and posters. But what I really want to see is your Pokémon: show me!",
+  "hoenn.site.mtPyre": "Mt. Pyre, inside",
+  "hoenn.reward.mtPyre": "Silence returns to the floors of Mt. Pyre.",
+  "hoenn.site.mtPyreSummit": "Mt. Pyre Summit",
+  "hoenn.reward.mtPyreSummit":
+    "Too late: Maxie took the Blue Orb, and Archie leaves with the Red Orb. The keeper of the summit hands you what Team Magma dropped: you got the Magma Emblem! It opens a hidden door on Jagged Pass.",
+  "hoenn.lock.magmaHideout":
+    "The rock face on Jagged Pass sounds hollow. It would take a sign of Team Magma to open it.",
+  "hoenn.site.magmaHideout": "Magma Hideout",
+  "hoenn.reward.magmaHideout":
+    "Groudon awoke in the magma… and fled! Maxie goes after it: \"So the Blue Orb wasn't the key?\" At Slateport's harbor, Captain Stern is unveiling his submarine.",
+  "hoenn.visit.harbor": "Slateport Harbor",
+  "hoenn.stern.submarine": "{name}! Team Aqua is in the harbor! My submarine… They're taking it!",
+  "hoenn.archie.submarine":
+    "You again? So tenacious! But no one can stop us now. Or will you follow us back to our hideout in Lilycove City? Fwahahaha!",
+  "hoenn.stern.lilycove":
+    "What does Team Aqua want at the bottom of the sea? That slumbering Pokémon, maybe… I can't do anything against them alone.",
+  "hoenn.lock.aquaHideout":
+    'Team Aqua Grunts guard a cave by the water: "Move along, nothing to see here!"',
+  "hoenn.site.aquaHideout": "Aqua Hideout",
+  "hoenn.reward.aquaHideout":
+    "Matt bought enough time: Archie has already left by submarine for a cave under the sea. You find a Master Ball in the hideout! The sea beyond Lilycove City is open.",
+  "hoenn.lock.wailmer":
+    "Wailmer block the way out to sea. Team Aqua is training them, and isn't done yet.",
+  "hoenn.lock.currents":
+    "The current on Route 134 pushes you back to the beach. It only flows this way, from Pacifidlog Town.",
+  "hoenn.lock.spaceCenter":
+    "The Space Center is preparing a rocket. All is quiet; the Mossdeep Gym, on the other hand, is waiting for you.",
+  "hoenn.site.spaceCenter": "Mossdeep Space Center",
+  "hoenn.reward.spaceCenter":
+    'Maxie gives up on the rocket fuel: "What if Team Magma was wrong? Then Team Aqua is, too…" Steven Stone thanks you: he lives right here in Mossdeep, and wants to see you at his house.',
+  "hoenn.visit.stevenHouse": "Steven Stone's House",
+  "hoenn.steven.home":
+    "{name}, come in. There's not much here, but this is my home. Thank you for your help at the Space Center. Take this, you've earned it.",
+  "hoenn.dive.got": "You got HM Dive! With it, a Pokémon can take you to the bottom of the sea.",
+  "hoenn.steven.dive":
+    "Where the water is dark, you can dive. Team Aqua is looking for a cave under Route 128: be careful.",
+  "hoenn.lock.dive":
+    "The water is deep and dark. With HM Dive, a Pokémon could take you to the bottom.",
+  "hoenn.site.seafloorCavern": "Stop Team Aqua",
+  "hoenn.reward.seafloorCavern":
+    'The Red Orb started to shine on its own: Kyogre awakens and disappears! Outside, the rain is far heavier than Archie wanted. "What have you wrought?" Maxie asks him. The sky darkens over Sootopolis City.',
+  "leader.tate-and-liza.intro":
+    "Tate: Hehehe… Surprised? Liza: There are two Gym Leaders! Tate: We're twins! Liza: We don't need to talk… Tate: … to know what the other is thinking! Liza: Can you beat our combination?",
+  "leader.tate-and-liza.won":
+    "Tate: What?! Our combination… Liza: … was shattered! Tate: Oh well, you've won… Liza: Take the Mind Badge!\nTeam Magma Grunts have just shown up at the Space Center…",
   "badge.stone-badge": "Stone Badge",
   "badge.knuckle-badge": "Knuckle Badge",
   "badge.dynamo-badge": "Dynamo Badge",
@@ -612,6 +711,56 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Soy Alana, la líder de Ciudad Arborada. Mis Pokémon Volador danzan en el cielo: ¿podrás seguirlos?",
   "leader.winona.won":
     "Nunca había visto a un entrenador dirigir a sus Pokémon con tanta elegancia. Toma la Medalla Pluma.",
+  "person.maxie": "Magno",
+  "item.magma-emblem": "Signo Magma",
+  "hoenn.rival.lilycove":
+    "¡Anda, {name}! ¿Tú también de compras? Me he llevado un montón de muñecos y pósteres. Pero lo que quiero ver son tus Pokémon: ¡enséñamelos!",
+  "hoenn.site.mtPyre": "Interior del Monte Pírico",
+  "hoenn.reward.mtPyre": "El silencio vuelve a las plantas del Monte Pírico.",
+  "hoenn.site.mtPyreSummit": "Cima del Monte Pírico",
+  "hoenn.reward.mtPyreSummit":
+    "Demasiado tarde: Magno se llevó el Orbe Azul y Aquiles se va con el Orbe Rojo. La guardiana de la cima te da lo que perdió el Equipo Magma: ¡obtienes el Signo Magma! Abre una puerta oculta en el Desfiladero.",
+  "hoenn.lock.magmaHideout":
+    "La pared del Desfiladero suena hueca. Haría falta un signo del Equipo Magma para abrirla.",
+  "hoenn.site.magmaHideout": "Guarida Magma",
+  "hoenn.reward.magmaHideout":
+    "Groudon ha despertado en el magma… ¡y ha huido! Magno sale tras él: «¿Entonces el Orbe Azul no era la clave?». En el puerto de Ciudad Portual, el Capitán Babor presenta su submarino.",
+  "hoenn.visit.harbor": "Puerto de Ciudad Portual",
+  "hoenn.stern.submarine":
+    "¡{name}! ¡El Equipo Aqua está en el puerto! Mi submarino… ¡Se lo llevan!",
+  "hoenn.archie.submarine":
+    "¿Otra vez tú? ¡Qué tenacidad! Pero ya nadie puede detenernos. ¿O nos seguirás hasta nuestra guarida de Ciudad Calagua? ¡Fuajajaja!",
+  "hoenn.stern.lilycove":
+    "¿Qué busca el Equipo Aqua en el fondo del mar? Quizá ese Pokémon dormido… Yo solo no puedo hacer nada contra ellos.",
+  "hoenn.lock.aquaHideout":
+    "Unos reclutas del Equipo Aqua vigilan una cueva junto al agua: «¡Circula, aquí no hay nada que ver!».",
+  "hoenn.site.aquaHideout": "Guarida Aqua",
+  "hoenn.reward.aquaHideout":
+    "Matías ha ganado tiempo: Aquiles ya ha zarpado en el submarino hacia una cueva del fondo del mar. ¡Encuentras una Master Ball en la guarida! El mar de Ciudad Calagua está despejado.",
+  "hoenn.lock.wailmer":
+    "Unos Wailmer cierran la salida al mar. El Equipo Aqua los está entrenando, y aún no ha terminado.",
+  "hoenn.lock.currents":
+    "La corriente de la Ruta 134 te devuelve a la playa. Solo fluye hacia aquí, desde Pueblo Oromar.",
+  "hoenn.lock.spaceCenter":
+    "El Centro Espacial prepara un cohete. Todo está en calma; el Gimnasio de Ciudad Algaria sí te espera.",
+  "hoenn.site.spaceCenter": "Centro Espacial de Algaria",
+  "hoenn.reward.spaceCenter":
+    "Magno renuncia al combustible del cohete: «¿Y si el Equipo Magma se equivocaba? Entonces, el Equipo Aqua también…». Máximo Peñas te da las gracias: vive aquí, en Ciudad Algaria, y quiere verte en su casa.",
+  "hoenn.visit.stevenHouse": "Casa de Máximo Peñas",
+  "hoenn.steven.home":
+    "{name}, pasa. No hay mucho que ver, pero es mi casa. Gracias por tu ayuda en el Centro Espacial. Toma, te lo has ganado.",
+  "hoenn.dive.got": "¡Obtienes la MO Buceo! Con ella, un Pokémon puede llevarte al fondo del mar.",
+  "hoenn.steven.dive":
+    "Donde el agua es oscura, puedes bucear. El Equipo Aqua busca una cueva bajo la Ruta 128: ten cuidado.",
+  "hoenn.lock.dive":
+    "El agua es profunda y oscura. Con la MO Buceo, un Pokémon podría llevarte al fondo.",
+  "hoenn.site.seafloorCavern": "Detener al Equipo Aqua",
+  "hoenn.reward.seafloorCavern":
+    "El Orbe Rojo ha empezado a brillar solo: ¡Kyogre despierta y desaparece! Fuera llueve mucho más de lo que Aquiles quería. «¿Qué has hecho?», le dice Magno. El cielo se oscurece sobre Arrecípolis.",
+  "leader.tate-and-liza.intro":
+    "Vito: Je, je… ¿Sorpresa? Leti: ¡Hay dos Líderes! Vito: ¡Somos mellizos! Leti: No nos hace falta hablar… Vito: … ¡para saber qué piensa el otro! Leti: ¿Podrás con nuestra combinación?",
+  "leader.tate-and-liza.won":
+    "Vito: ¡¿Qué?! Nuestra combinación… Leti: … ¡se ha roto! Vito: Qué remedio, has ganado… Leti: ¡Toma la Medalla Mente!\nUnos reclutas del Equipo Magma acaban de llegar al Centro Espacial…",
   "badge.stone-badge": "Medalla Piedra",
   "badge.knuckle-badge": "Medalla Puño",
   "badge.dynamo-badge": "Medalla Dinamo",

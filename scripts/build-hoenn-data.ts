@@ -158,6 +158,7 @@ const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
   SlateportCity_OceanicMuseum_2F: site("slateport-city", "oceanic-museum"),
   MauvilleCity_Gym: { nodes: ["mauville-city"] },
   MeteorFalls_1F_2R: { nodes: ["meteor-falls-2"] },
+  MeteorFalls_StevensCave: site("meteor-falls-2", "steven-cave"),
   MtChimney: site("mt-chimney", "mt-chimney"),
   JaggedPass: site("mt-chimney", "jagged-pass"),
   LavaridgeTown_Gym_1F: { nodes: ["lavaridge-town"] },
@@ -231,7 +232,6 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   ),
   SSTidalLowerDeck: SS_TIDAL,
   SSTidalRooms: SS_TIDAL,
-  MeteorFalls_StevensCave: "Pierre Rochard, à refaire après la Ligue",
 };
 
 interface ScriptedTrainer {
@@ -318,10 +318,18 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
   winstrate("VICKY", "Vicky"),
   ...rival("ROUTE_119", "Route119", "route-119-6"),
   ...rival("LILYCOVE", "LilycoveCity", "lilycove-city"),
+  villain("GRUNT_SPACE_CENTER_6", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
+  villain("GRUNT_SPACE_CENTER_7", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
   villain("TABITHA_MOSSDEEP", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
   villain("MAXIE_MOSSDEEP", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
   villain("ARCHIE", "SeafloorCavern_Room9", "seafloor-cavern", "seafloor-cavern"),
-  wally("WALLY_VR_1", "VictoryRoad_1F", "victory-road-south", "hoenn-wally-victory-road"),
+  wally(
+    "WALLY_VR_1",
+    "VictoryRoad_1F",
+    "victory-road-south",
+    "hoenn-wally-victory-road",
+    "wally-victory-road",
+  ),
 ];
 
 /** Champions, Conseil et Maître : postés ou lancés par un script, leur personne donne leur id. */
@@ -339,6 +347,8 @@ const PEOPLE: Readonly<Record<string, readonly [AdventureTrainerKind, string, st
   GLACIA: ["elite-four", "hoenn-elite-four-glacia", "Glacia"],
   DRAKE: ["elite-four", "hoenn-elite-four-drake", "Aragon"],
   WALLACE: ["elite-four", "hoenn-elite-four-wallace", "Marc"],
+  // Pas du Conseil : l'ancien Maître se bat comme eux, après la Ligue.
+  STEVEN: ["elite-four", "hoenn-elite-four-steven", "Pierre Rochard"],
 };
 const LEAGUE: readonly string[] = ["SIDNEY", "PHOEBE", "GLACIA", "DRAKE", "WALLACE"];
 const LEAGUE_ROOM = /^EverGrandeCity_/;
