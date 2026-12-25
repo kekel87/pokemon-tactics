@@ -197,12 +197,28 @@ const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
 };
 
 /** Dresseurs que leur plan ne suffit pas à placer. */
-const MOVED: Readonly<Record<string, { readonly node: string }>> = {
+const MOVED: Readonly<Record<string, { readonly node: string; readonly site?: string }>> = {
   // Pêcheurs de la plage de Myokara, sur le chemin de la Grotte Granite ; le reste de la Route 106 est en mer.
   ELLIOT_1: { node: "granite-cave" },
   NED: { node: "granite-cave" },
   // Du côté de Vergazon, derrière les rochers du Tunnel.
   MIKE_2: { node: "rusturf-tunnel-east" },
+  // Sur la plage de Poivressel : on y va à pied, le reste de la Route 109 est en mer.
+  ...Object.fromEntries(
+    ["HUEY", "EDMOND", "RICKY_1", "LOLA_1", "HAILEY", "CHANDLER"].map((constant) => [
+      constant,
+      { node: "slateport-city", site: "seashore-house" },
+    ]),
+  ),
+  // Dans le désert, que la route contourne.
+  ...Object.fromEntries(
+    ["DREW", "BEAU", "HEIDI", "BRANDEN", "CELIA", "BRYAN"].map((constant) => [
+      constant,
+      { node: "route-111-4" },
+    ]),
+  ),
+  // Il garde l'entrée de la planque, qui ne s'ouvre qu'avec l'Emblème Magma.
+  GRUNT_JAGGED_PASS: { node: "mt-chimney", site: "magma-hideout" },
 };
 
 const TRICK_HOUSE =
@@ -252,13 +268,28 @@ const rival = (place: string, map: string, node: string): ScriptedTrainer[] =>
     id: `hoenn-rival-${place.toLowerCase().replaceAll("_", "-")}-vs-`,
     name: "Flora",
   }));
-const wally = (trainer: string, map: string, node: string, id: string): ScriptedTrainer => ({
+const wally = (
+  trainer: string,
+  map: string,
+  node: string,
+  id: string,
+  siteId?: string,
+): ScriptedTrainer => ({
   trainer,
   map,
   node,
+  ...(siteId === undefined ? {} : { site: siteId }),
   kind: "route",
   id,
   name: "Timmy",
+});
+/** La famille après Victor : leur maison les enchaîne. */
+const winstrate = (trainer: string, name: string): ScriptedTrainer => ({
+  trainer,
+  map: "Route111",
+  node: "route-111-1",
+  kind: "route",
+  name: `Famille Stratège ${name}`,
 });
 const villain = (trainer: string, map: string, node: string, siteId?: string): ScriptedTrainer => ({
   trainer,
@@ -274,7 +305,17 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
   villain("GRUNT_PETALBURG_WOODS", "PetalburgWoods", "petalburg-woods-2"),
   ...rival("RUSTBORO", "RustboroCity", "rustboro-city"),
   ...rival("ROUTE_110", "Route110", "route-110-2"),
-  wally("WALLY_MAUVILLE", "MauvilleCity", "mauville-city", "hoenn-wally-mauville"),
+  wally(
+    "WALLY_MAUVILLE",
+    "MauvilleCity",
+    "mauville-city",
+    "hoenn-wally-mauville",
+    "wally-mauville",
+  ),
+  villain("GRUNT_MUSEUM_2", "SlateportCity_OceanicMuseum_2F", "slateport-city", "oceanic-museum"),
+  winstrate("VICTORIA", "Victoria"),
+  winstrate("VIVI", "Vivi"),
+  winstrate("VICKY", "Vicky"),
   ...rival("ROUTE_119", "Route119", "route-119-5"),
   ...rival("LILYCOVE", "LilycoveCity", "lilycove-city"),
   villain("TABITHA_MOSSDEEP", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
@@ -531,6 +572,14 @@ function placementOf(name: string): Placement | undefined {
   );
 }
 
+/** Dans un lieu, les sbires après les autres dresseurs, puis l'Admin, puis le Leader. */
+function chiefRank({ kind, classId }: AdventureTrainer): number {
+  if (kind !== "rocket") {
+    return 0;
+  }
+  return classId.endsWith("-grunt") ? 1 : classId === "maxie" || classId === "archie" ? 3 : 2;
+}
+
 function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, number> } {
   const leftOut = new Map<string, number>();
   const placed = new Map<string, AdventureTrainer[]>();
@@ -551,15 +600,17 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     }
     placed.set(
       name,
-      placeAlongPath(hoennMap, all, placement, true).map(({ constant, node }) =>
-        buildTrainer(
-          constant,
-          MOVED[constant] ?? {
-            node,
-            ...(placement.site === undefined ? {} : { site: placement.site }),
-          },
-        ),
-      ),
+      placeAlongPath(hoennMap, all, placement, true)
+        .map(({ constant, node }) =>
+          buildTrainer(
+            constant,
+            MOVED[constant] ?? {
+              node,
+              ...(placement.site === undefined ? {} : { site: placement.site }),
+            },
+          ),
+        )
+        .sort((first, second) => chiefRank(first) - chiefRank(second)),
     );
   }
   const scripted = SCRIPTED.map((entry) => {

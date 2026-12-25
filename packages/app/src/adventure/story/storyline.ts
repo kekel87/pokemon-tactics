@@ -207,10 +207,12 @@ export function siteLineup(save: AdventureSave, siteId: string): AdventureTraine
   );
 }
 
-/** La récompense du lieu est-elle déjà acquise ? */
+/** La récompense du lieu est-elle déjà acquise ? Le drapeau d'abord : un objet clé peut être rendu ensuite. */
 export function siteCleared(save: AdventureSave, site: StorySite<StoryKey>): boolean {
   const { keyItem, flag } = site.reward;
-  return keyItem === undefined ? hasFlag(save, flag ?? site.id) : hasKeyItem(save, keyItem);
+  return flag === undefined && keyItem !== undefined
+    ? hasKeyItem(save, keyItem)
+    : hasFlag(save, flag ?? site.id);
 }
 
 /** Le prochain combat du lieu ; vide si tous ses dresseurs sont battus. */

@@ -91,6 +91,12 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.LetterReceived]: "Lettre reçue",
   [HoennFlag.BrineyBoat]: "Bateau de M. Marco",
   [HoennFlag.LetterDelivered]: "Lettre livrée",
+  [HoennFlag.MuseumFreed]: "Musée Océanographique",
+  [HoennFlag.DevonPartsDelivered]: "Pack Devon livré",
+  [HoennFlag.WallyMauville]: "Timmy à Lavandia",
+  [HoennFlag.MeteoriteStolen]: "Site Météore",
+  [HoennFlag.ChimneyFreed]: "Mont Chimnée",
+  [HoennFlag.GoGoggles]: "Lunettes Sable",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

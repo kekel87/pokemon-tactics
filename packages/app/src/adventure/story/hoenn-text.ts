@@ -42,7 +42,7 @@ export const HOENN_FR = {
   "hoenn.visit.devon": "Devon SARL",
   "hoenn.mrStone.thanks":
     "C'est toi qui as repris le Pack Devon à la Team Aqua ? Garde-le : il est attendu au chantier naval de Poivressel. Et prends aussi cette lettre pour Pierre, à Myokara.",
-  "hoenn.letter.got": "Tu obtiens la Lettre pour Pierre !",
+  "hoenn.letter.got": "Tu obtiens la Lettre à Pierre !",
   "hoenn.mrStone.boat":
     "Myokara est une île. M. Marco, le vieux marin de la Route 104, te doit bien une traversée : tu as sauvé son Piko.",
   "hoenn.visit.briney": "Cabane de M. Marco",
@@ -76,7 +76,7 @@ export const HOENN_FR = {
   "hoenn.lock.rusturfTunnel":
     "Le chantier du tunnel est à l'arrêt. Rien ne presse : l'Arène de Mérouville d'abord.",
   "hoenn.lock.unfinished":
-    "Hoenn s'arrête ici pour l'instant : la traversée vers Poivressel arrivera avec la suite de l'Aventure.",
+    "Hoenn s'arrête ici pour l'instant : l'autre rive de la Route 118 arrivera avec la suite de l'Aventure.",
   "hoenn.site.rusturfTunnel": "Poursuivre le voleur",
   "hoenn.reward.rusturfTunnel":
     "Le sbire de la Team Aqua s'enfuit. Tu récupères le Pack Devon, et Piko, le Goélise de M. Marco, est libre !",
@@ -88,6 +88,69 @@ export const HOENN_FR = {
     "Je suis Bastien, le champion de Myokara ! Je m'entraîne dans les vagues, contre la mer. Et toi, tu tiens debout ?",
   "leader.brawly.won":
     "Quelle vague ! Tu m'as emporté. Voilà le Badge Poing, tu l'as bien mérité !",
+  "item.devon-parts": "Pack Devon",
+  "item.steven-letter": "Lettre à Pierre",
+  "item.go-goggles": "Lunettes Sable",
+  "person.stern": "Capitaine Poupe",
+  "person.archie": "Arthur",
+  "person.magmaGrunt": "Sbire de la Team Magma",
+  "hoenn.site.oceanicMuseum": "Musée Océanographique",
+  "hoenn.reward.oceanicMuseum":
+    "Les sbires de la Team Aqua quittent le musée. Le Capitaine Poupe te cherche des yeux.",
+  "hoenn.visit.stern": "Capitaine Poupe",
+  "hoenn.stern.thanks":
+    "Le Pack Devon ! M. Rochard me l'avait promis, et la Team Aqua aussi le voulait… Sans toi, mon sous-marin ne verrait jamais la mer.",
+  "hoenn.stern.wattson":
+    "Si tu cherches un vrai défi, prends la Route 110 : Voltère tient l'Arène de Lavandia.",
+  "hoenn.site.slateportBeach": "Plage de Poivressel",
+  "hoenn.reward.slateportBeach": "Toute la plage t'applaudit. Il fait chaud, on t'offre à boire !",
+  "hoenn.site.trickHouse": "Maison des Pièges",
+  "hoenn.reward.trickHouse": "Le Maître des Pièges n'en revient pas : tu as trouvé la sortie !",
+  "hoenn.rival.route110":
+    "{name} ! Tu as déjà fait tout ce chemin ? Moi aussi, j'ai entraîné mes Pokémon. Tu vas voir !",
+  "hoenn.site.wallyMauville": "Timmy",
+  "hoenn.reward.wallyMauville":
+    "Timmy soupire : « Je voulais défier l'Arène, mais je ne suis pas encore prêt. Je retourne à Vergazon. Merci, tu m'as montré ce qu'est un vrai combat ! »",
+  "hoenn.lock.gymWally":
+    "Timmy est devant l'Arène avec son Tarsal : il veut un combat contre toi avant d'entrer.",
+  "hoenn.lock.route111":
+    "Des rochers barrent la Route 111. Avec la CS Éclate-Roc et le Badge Dynamo, on pourrait les casser.",
+  "hoenn.lock.desert":
+    "La tempête de sable souffle trop fort : impossible d'avancer sans Lunettes Sable. Le Chemin Ardent contourne le désert.",
+  "hoenn.lock.route115":
+    "Une corniche ferme la Route 115 de ce côté. On ne peut que la descendre, depuis le Site Météore.",
+  "hoenn.lock.meteorFalls":
+    "Des voix résonnent dans la grotte : la Team Magma est là, et elle prépare quelque chose.",
+  "hoenn.lock.cableCar":
+    "Des sbires de la Team Magma gardent le téléphérique : « Personne ne monte ! Nos camarades sont au Site Météore. »",
+  "hoenn.lock.lavaridge":
+    "On ne descend à Vermilava que par le Sentier Sinuroc, depuis le sommet du Mont Chimnée.",
+  "hoenn.visit.meteorFalls": "Suivre les voix",
+  "hoenn.magma.meteorite":
+    "Hé hé hé ! La Météorite est à nous. Avec elle, le Mont Chimnée va se réveiller !",
+  "hoenn.archie.chase":
+    "La Team Magma a filé ! Je suis Arthur, de la Team Aqua. Ces fanatiques veulent agrandir la terre : on les arrêtera au Mont Chimnée.",
+  "hoenn.meteorite.after": "Le téléphérique de la Route 112 n'est plus gardé.",
+  "hoenn.site.mtChimney": "Arrêter la Team Magma",
+  "hoenn.reward.mtChimney":
+    "Max s'en va : « Le volcan attendra. » Tu retires la Météorite de la machine. Le Sentier Sinuroc est libre, jusqu'à Vermilava !",
+  "hoenn.site.jaggedPass": "Sentier Sinuroc",
+  "hoenn.reward.jaggedPass": "Plus personne ne te défie sur le Sentier Sinuroc.",
+  "hoenn.lock.jaggedPass": "La Team Magma bloque la descente.",
+  "hoenn.visit.may": "Flora",
+  "hoenn.may.goggles":
+    "{name}, tu as le Badge Chaleur ? Bravo ! Tiens, j'ai des Lunettes Sable en trop. Avec ça, le désert de la Route 111 ne t'arrêtera plus.",
+  "hoenn.goggles.got": "Tu obtiens les Lunettes Sable !",
+  "hoenn.may.norman":
+    "Et avec quatre badges, Norman acceptera enfin de t'affronter, à Clémenti-Ville !",
+  "leader.wattson.intro":
+    "Wahahaha ! Je suis Voltère, le champion de Lavandia ! Mes Pokémon Électrik vont te faire des étincelles !",
+  "leader.wattson.won":
+    "Wahahaha ! Ça, c'était un combat ! Prends le Badge Dynamo !\nAvec lui, la CS Éclate-Roc casse les rochers de la Route 111 et du Tunnel Mérazon.",
+  "leader.flannery.intro":
+    "Bienvenue… Non, attends. Je suis Adriane, la championne de Vermilava ! Je débute, mais ma flamme brûle aussi fort que ce volcan !",
+  "leader.flannery.won":
+    "J'ai voulu en faire trop… Je dois rester moi-même. Prends le Badge Chaleur, tu l'as mérité.",
   "badge.stone-badge": "Badge Roche",
   "badge.knuckle-badge": "Badge Poing",
   "badge.dynamo-badge": "Badge Dynamo",
@@ -134,8 +197,8 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.visit.birchLab": "Prof. Birch's Lab",
   "hoenn.visit.devon": "Devon Corporation",
   "hoenn.mrStone.thanks":
-    "You got the Devon Parts back from Team Aqua? Hold on to them: the shipyard in Slateport City is waiting for them. And take this letter to Steven, in Dewford Town.",
-  "hoenn.letter.got": "You got the Letter for Steven!",
+    "You got the Devon Goods back from Team Aqua? Hold on to them: the shipyard in Slateport City is waiting for them. And take this letter to Steven, in Dewford Town.",
+  "hoenn.letter.got": "You got the Letter to Steven!",
   "hoenn.mrStone.boat":
     "Dewford is an island. Mr. Briney, the old sailor on Route 104, owes you a crossing: you saved his Peeko.",
   "hoenn.visit.briney": "Mr. Briney's Cottage",
@@ -169,10 +232,10 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.lock.rusturfTunnel":
     "Work on the tunnel has stopped. No rush: Rustboro's Gym comes first.",
   "hoenn.lock.unfinished":
-    "Hoenn stops here for now: the crossing to Slateport City will come with the rest of the Adventure.",
+    "Hoenn stops here for now: the far shore of Route 118 will come with the rest of the Adventure.",
   "hoenn.site.rusturfTunnel": "Chase the thief",
   "hoenn.reward.rusturfTunnel":
-    "The Team Aqua Grunt runs away. You recover the Devon Parts, and Peeko, Mr. Briney's Wingull, is free!",
+    "The Team Aqua Grunt runs away. You recover the Devon Goods, and Peeko, Mr. Briney's Wingull, is free!",
   "leader.roxanne.intro":
     "I'm Roxanne, the Rustboro Gym Leader. At school, I learned everything about Rock types. Show me how you battle!",
   "leader.roxanne.won":
@@ -181,6 +244,66 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "I'm Brawly, Dewford's Gym Leader! I train in the waves, against the sea. Can you stay on your feet?",
   "leader.brawly.won":
     "What a wave! You swept me away. Here's the Knuckle Badge, you've earned it!",
+  "item.devon-parts": "Devon Goods",
+  "item.steven-letter": "Letter to Steven",
+  "item.go-goggles": "Go-Goggles",
+  "person.stern": "Captain Stern",
+  "person.archie": "Archie",
+  "person.magmaGrunt": "Team Magma Grunt",
+  "hoenn.site.oceanicMuseum": "Oceanic Museum",
+  "hoenn.reward.oceanicMuseum":
+    "The Team Aqua Grunts leave the museum. Captain Stern is looking for you.",
+  "hoenn.visit.stern": "Captain Stern",
+  "hoenn.stern.thanks":
+    "The Devon Goods! Mr. Stone promised them to me, and Team Aqua wanted them too… Without you, my submarine would never see the sea.",
+  "hoenn.stern.wattson":
+    "If you want a real challenge, take Route 110: Wattson runs the Mauville Gym.",
+  "hoenn.site.slateportBeach": "Slateport Beach",
+  "hoenn.reward.slateportBeach": "The whole beach cheers for you. It's hot, so drinks are on them!",
+  "hoenn.site.trickHouse": "Trick House",
+  "hoenn.reward.trickHouse": "The Trick Master can't believe it: you found the way out!",
+  "hoenn.rival.route110":
+    "{name}! You've already come this far? I've been training my Pokémon too. You'll see!",
+  "hoenn.site.wallyMauville": "Wally",
+  "hoenn.reward.wallyMauville":
+    "Wally sighs: \"I wanted to challenge the Gym, but I'm not ready yet. I'll go back to Verdanturf. Thanks, you showed me what a real battle is!\"",
+  "hoenn.lock.gymWally":
+    "Wally is in front of the Gym with his Ralts: he wants to battle you before going in.",
+  "hoenn.lock.route111":
+    "Boulders block Route 111. With HM Rock Smash and the Dynamo Badge, they could be broken.",
+  "hoenn.lock.desert":
+    "The sandstorm is too strong: there's no way forward without Go-Goggles. Fiery Path goes around the desert.",
+  "hoenn.lock.route115":
+    "A ledge closes Route 115 on this side. You can only come down it, from Meteor Falls.",
+  "hoenn.lock.meteorFalls": "Voices echo in the cave: Team Magma is here, and up to something.",
+  "hoenn.lock.cableCar":
+    'Team Magma Grunts guard the Cable Car: "No one goes up! Our friends are at Meteor Falls."',
+  "hoenn.lock.lavaridge":
+    "The only way down to Lavaridge is Jagged Pass, from the top of Mt. Chimney.",
+  "hoenn.visit.meteorFalls": "Follow the voices",
+  "hoenn.magma.meteorite": "Heh heh heh! The Meteorite is ours. With it, Mt. Chimney will wake up!",
+  "hoenn.archie.chase":
+    "Team Magma got away! I'm Archie, of Team Aqua. Those fanatics want to expand the land: we'll stop them at Mt. Chimney.",
+  "hoenn.meteorite.after": "The Cable Car on Route 112 is no longer guarded.",
+  "hoenn.site.mtChimney": "Stop Team Magma",
+  "hoenn.reward.mtChimney":
+    'Maxie leaves: "The volcano can wait." You take the Meteorite out of the machine. Jagged Pass is clear, all the way to Lavaridge!',
+  "hoenn.site.jaggedPass": "Jagged Pass",
+  "hoenn.reward.jaggedPass": "No one is left to challenge you on Jagged Pass.",
+  "hoenn.lock.jaggedPass": "Team Magma is blocking the way down.",
+  "hoenn.visit.may": "May",
+  "hoenn.may.goggles":
+    "{name}, you have the Heat Badge? Well done! Here, I have spare Go-Goggles. With these, the desert on Route 111 won't stop you.",
+  "hoenn.goggles.got": "You got the Go-Goggles!",
+  "hoenn.may.norman": "And with four Badges, Norman will finally battle you, in Petalburg City!",
+  "leader.wattson.intro":
+    "Wahahaha! I'm Wattson, the Mauville Gym Leader! My Electric Pokémon will make sparks fly!",
+  "leader.wattson.won":
+    "Wahahaha! Now that was a battle! Take the Dynamo Badge!\nWith it, HM Rock Smash breaks the boulders on Route 111 and in Rusturf Tunnel.",
+  "leader.flannery.intro":
+    "Welcome… No, wait. I'm Flannery, the Lavaridge Gym Leader! I'm new, but my flame burns as hot as this volcano!",
+  "leader.flannery.won":
+    "I tried too hard… I should just be myself. Take the Heat Badge, you've earned it.",
   "badge.stone-badge": "Stone Badge",
   "badge.knuckle-badge": "Knuckle Badge",
   "badge.dynamo-badge": "Dynamo Badge",
@@ -230,7 +353,7 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.visit.devon": "Devon S.A.",
   "hoenn.mrStone.thanks":
     "¿Tú le quitaste las Piezas Devon al Equipo Aqua? Guárdalas: las esperan en el astillero de Ciudad Portual. Y lleva también esta carta a Máximo, en Pueblo Azuliza.",
-  "hoenn.letter.got": "¡Has obtenido la Carta para Máximo!",
+  "hoenn.letter.got": "¡Has obtenido la Carta a Máximo!",
   "hoenn.mrStone.boat":
     "Azuliza es una isla. El Sr. Arenque, el viejo marinero de la Ruta 104, te debe un viaje: salvaste a su Peeko.",
   "hoenn.visit.briney": "Cabaña del Sr. Arenque",
@@ -264,7 +387,7 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.lock.rusturfTunnel":
     "Las obras del túnel están paradas. No hay prisa: primero, el Gimnasio de Férrica.",
   "hoenn.lock.unfinished":
-    "Hoenn termina aquí por ahora: el viaje a Ciudad Portual llegará con el resto de la Aventura.",
+    "Hoenn termina aquí por ahora: la otra orilla de la Ruta 118 llegará con el resto de la Aventura.",
   "hoenn.site.rusturfTunnel": "Perseguir al ladrón",
   "hoenn.reward.rusturfTunnel":
     "El recluta del Equipo Aqua huye. ¡Recuperas las Piezas Devon, y Peeko, el Wingull del Sr. Arenque, es libre!",
@@ -276,6 +399,67 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "¡Soy Marcial, el líder de Pueblo Azuliza! Me entreno en las olas, contra el mar. ¿Tú aguantas de pie?",
   "leader.brawly.won":
     "¡Menuda ola! Me has arrastrado. Aquí tienes la Medalla Puño, ¡te la has ganado!",
+  "item.devon-parts": "Piezas Devon",
+  "item.steven-letter": "Carta a Máximo",
+  "item.go-goggles": "Gafas Aislantes",
+  "person.stern": "Capitán Babor",
+  "person.archie": "Aquiles",
+  "person.magmaGrunt": "Recluta del Equipo Magma",
+  "hoenn.site.oceanicMuseum": "Museo Oceánico",
+  "hoenn.reward.oceanicMuseum":
+    "Los reclutas del Equipo Aqua se van del museo. El Capitán Babor te busca con la mirada.",
+  "hoenn.visit.stern": "Capitán Babor",
+  "hoenn.stern.thanks":
+    "¡Las Piezas Devon! El Sr. Peñas me las prometió, y el Equipo Aqua también las quería… Sin ti, mi submarino nunca vería el mar.",
+  "hoenn.stern.wattson":
+    "Si buscas un reto de verdad, toma la Ruta 110: Erico dirige el Gimnasio de Ciudad Malvalona.",
+  "hoenn.site.slateportBeach": "Playa de Portual",
+  "hoenn.reward.slateportBeach": "Toda la playa te aplaude. Hace calor, ¡te invitan a beber!",
+  "hoenn.site.trickHouse": "Casa Treta",
+  "hoenn.reward.trickHouse": "El dueño de la casa no se lo cree: ¡has encontrado la salida!",
+  "hoenn.rival.route110":
+    "¡{name}! ¿Ya has llegado hasta aquí? Yo también he entrenado a mis Pokémon. ¡Ya verás!",
+  "hoenn.site.wallyMauville": "Blasco",
+  "hoenn.reward.wallyMauville":
+    "Blasco suspira: «Quería desafiar al Gimnasio, pero aún no estoy listo. Vuelvo a Pueblo Verdegal. Gracias, ¡me has enseñado lo que es un combate de verdad!»",
+  "hoenn.lock.gymWally":
+    "Blasco está ante el Gimnasio con su Ralts: quiere luchar contigo antes de entrar.",
+  "hoenn.lock.route111":
+    "Unas rocas cortan la Ruta 111. Con la MO Golpe Roca y la Medalla Dinamo, se podrían romper.",
+  "hoenn.lock.desert":
+    "La tormenta de arena es demasiado fuerte: no se puede avanzar sin Gafas Aislantes. La Senda Ígnea rodea el desierto.",
+  "hoenn.lock.route115":
+    "Un saliente cierra la Ruta 115 por este lado. Solo se puede bajar, desde la Cascada Meteoro.",
+  "hoenn.lock.meteorFalls": "Resuenan voces en la cueva: el Equipo Magma está aquí y trama algo.",
+  "hoenn.lock.cableCar":
+    "Unos reclutas del Equipo Magma vigilan el teleférico: «¡Aquí no sube nadie! Los nuestros están en la Cascada Meteoro».",
+  "hoenn.lock.lavaridge":
+    "A Pueblo Lavacalda solo se baja por el Desfiladero, desde la cima del Monte Cenizo.",
+  "hoenn.visit.meteorFalls": "Seguir las voces",
+  "hoenn.magma.meteorite":
+    "¡Je, je, je! El Meteorito es nuestro. ¡Con él, el Monte Cenizo despertará!",
+  "hoenn.archie.chase":
+    "¡El Equipo Magma ha escapado! Soy Aquiles, del Equipo Aqua. Esos fanáticos quieren ampliar la tierra: los detendremos en el Monte Cenizo.",
+  "hoenn.meteorite.after": "Ya nadie vigila el teleférico de la Ruta 112.",
+  "hoenn.site.mtChimney": "Detener al Equipo Magma",
+  "hoenn.reward.mtChimney":
+    "Magno se marcha: «El volcán puede esperar». Sacas el Meteorito de la máquina. ¡El Desfiladero está libre hasta Pueblo Lavacalda!",
+  "hoenn.site.jaggedPass": "Desfiladero",
+  "hoenn.reward.jaggedPass": "Ya nadie te desafía en el Desfiladero.",
+  "hoenn.lock.jaggedPass": "El Equipo Magma bloquea la bajada.",
+  "hoenn.visit.may": "Aura",
+  "hoenn.may.goggles":
+    "{name}, ¿tienes la Medalla Calor? ¡Bravo! Toma, me sobran unas Gafas Aislantes. Con ellas, el desierto de la Ruta 111 ya no te detendrá.",
+  "hoenn.goggles.got": "¡Has obtenido las Gafas Aislantes!",
+  "hoenn.may.norman": "Y con cuatro medallas, Norman por fin luchará contigo, en Ciudad Petalia.",
+  "leader.wattson.intro":
+    "¡Uajajaja! ¡Soy Erico, el líder de Ciudad Malvalona! ¡Mis Pokémon Eléctricos van a sacar chispas!",
+  "leader.wattson.won":
+    "¡Uajajaja! ¡Eso sí que ha sido un combate! ¡Toma la Medalla Dinamo!\nCon ella, la MO Golpe Roca rompe las rocas de la Ruta 111 y del Túnel Fervergal.",
+  "leader.flannery.intro":
+    "Bienvenido… No, espera. ¡Soy Candela, la líder de Pueblo Lavacalda! Soy nueva, pero mi llama arde tanto como este volcán.",
+  "leader.flannery.won":
+    "He querido hacer demasiado… Debo ser yo misma. Toma la Medalla Calor, te la mereces.",
   "badge.stone-badge": "Medalla Piedra",
   "badge.knuckle-badge": "Medalla Puño",
   "badge.dynamo-badge": "Medalla Dinamo",

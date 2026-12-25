@@ -1,6 +1,6 @@
 # Plan 326 : Aventure, Hoenn en solo
 
-**Statut : tranche 1 codée, en attente de recette** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
+**Statut : tranches 1 et 2 codées, en attente de recette** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
 validé · Suite du plan 322, même méthode · Décisions relues : `decision-1211`, `1212`, `1217`, `1222`, `1228`, `1234`,
 `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`,
 `question-ouverte-trame-du-solo-quete-dialogues-starters`.
@@ -39,7 +39,9 @@ monde suivant la vraie géographie. Les textes ne donnent donc aucun point cardi
 |---|---|---|
 | `pret/pokeemerald` | commit `d2e25d26` | carte, sauvages, dresseurs, équipes, primes, places, obéissance |
 | PokeAPI (CSV) | relevé du 2026-12-25 | évolutions, noms des lieux |
-| Bulbapedia, Poképédia | relevés du 2026-12-25 | noms français des classes et des personnages |
+| Bulbapedia (« Names » et tables de traduction) | relevé du 2026-12-25 | noms français et espagnols des personnages (champions, professeur, rivaux, chefs Aqua et Magma), des classes (Élève, Garçon à la Bouée, Famille Stratège), des objets et des lieux |
+| Poképédia (pages Badge, Capitaine Poupe, Centre Météo, Sentier Sinuroc, Team Aqua) | relevé du 2026-12-25 | les huit badges en français, lieux, Arthur, Matthieu, Sarah |
+| WikiDex (pages Hoenn, Medalla, une par personnage) | relevé du 2026-12-25 | les huit badges et les personnages en espagnol |
 
 `pnpm build-hoenn-data --sources <clone de pokeemerald>` réécrit les sauvages et les dresseurs. Il partage
 `scripts/region-data.ts` avec Johto.
@@ -63,7 +65,13 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto et J
   (jusqu'au 35) attendent le Surf.
 - **Perdre contre Flora fait avancer la trame**, comme pour le rival de Kanto ; dans Émeraude il faut la battre.
 - **Red voyage sur sa monture de Surf** à bord du bateau : aucun sprite de bateau.
-- **Chenipotte devient toujours Armulys** : le jeu tire au sort.
+- **Chenipotte devient Armulys ou Blindalys** par un tirage fait à la capture et gardé dans la partie, comme la valeur
+  de personnalité des jeux ; une partie d'avant garde Armulys. Coquiperl suit le même tirage au Fil de Liaison (Serpang
+  ou Rosabyss), Barpau devient Milobellus au Fil.
+- **Les nageurs et les sauvages** des Routes 105 à 109, et ceux de la Route 115, attendent le Surf ; les dresseurs de la
+  plage de Poivressel sont un lieu facultatif de la ville.
+- **Le désert** de la Route 111 tient sur une étape, et le téléphérique mène au Sentier Sinuroc, une action du Mont
+  Chimnée. Le vol de la CS Vol n'existe pas : aucune région ne l'a.
 - **Aucune Méga-Évolution**, Rayquaza compris : pas de décision pour l'Aventure.
 - **Écartés** : Maison des Pièges après la première énigme, Marina, Zone de Combat, Île du Sud, Île Mirage.
 - **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.
