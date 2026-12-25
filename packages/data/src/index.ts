@@ -2,6 +2,7 @@ export { abilityHandlers } from "./abilities/ability-definitions";
 export {
   type AdventureRegion,
   AdventureRegionId,
+  ALOLA_REGION,
   HOENN_REGION,
   JOHTO_REGION,
   KALOS_REGION,
@@ -15,6 +16,8 @@ export type {
   AdventureTrainerKind,
   AdventureTrainerMember,
 } from "./adventure/adventure-trainer";
+export { AlolaFlag } from "./adventure/alola-story";
+export { loadAlolaWorldMap } from "./adventure/alola-world-map";
 export { PERSONALITY_VALUES } from "./adventure/evolution-personality";
 export { HoennFlag } from "./adventure/hoenn-story";
 export { HOENN_TRAINERS } from "./adventure/hoenn-trainers";

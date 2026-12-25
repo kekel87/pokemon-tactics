@@ -110,4 +110,5 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
   [AdventureRegionId.Sinnoh]: { atlas: "world-map-sinnoh", siteLabels: {}, mistSeams: [] },
   [AdventureRegionId.Unova]: { atlas: "world-map-unova", siteLabels: {}, mistSeams: [] },
   [AdventureRegionId.Kalos]: { atlas: "world-map-kalos", siteLabels: {}, mistSeams: [] },
+  [AdventureRegionId.Alola]: { atlas: "world-map-alola", siteLabels: {}, mistSeams: [] },
 };

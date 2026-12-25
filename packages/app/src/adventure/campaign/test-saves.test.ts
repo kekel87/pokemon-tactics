@@ -1,5 +1,7 @@
 import {
   AdventureRegionId,
+  loadAlolaWorldMap,
+  loadData,
   loadHoennWorldMap,
   loadJohtoWorldMap,
   loadKantoWorldMap,
@@ -123,6 +125,9 @@ describe("test saves", () => {
     ["kalos-lino", "cyllage-city", "leader-grant"],
     ["kalos-cornelia", "shalour-city", "leader-korrina"],
     ["kalos-lem", "lumiose-city", "leader-clemont"],
+    ["alola-pectorius", "iki-town", "leader-hala"],
+    ["alola-alyxia", "ruins-of-life", "leader-olivia"],
+    ["alola-danh", "malie-city", "leader-nanu"],
     ["sinnoh-pierrick", "oreburgh-city", "leader-roark"],
     ["sinnoh-flo", "eterna-city", "leader-gardenia"],
     ["sinnoh-kimera", "hearthome-city", "leader-fantina"],
@@ -166,6 +171,20 @@ describe("test saves", () => {
     expect(lockedNodes(save, (await loadHoennWorldMap()).edges).has(quest)).toBe(false);
   });
 
+  it.each([
+    ["alola-depart", "iki-town"],
+    ["alola-altheo", "verdant-cavern"],
+    ["alola-kiawe", "wela-volcano-park"],
+    ["alola-guzma", "po-town"],
+    ["alola-paradis", "aether-paradise"],
+    ["alola-autel", "altar-of-the-sunne"],
+    ["alola-ligue", "pokemon-league"],
+  ] as const)("%s: the quest marker points at %s, reachable from there", async (name, quest) => {
+    const save = buildTestSave(name);
+    expect(nextQuestNode(save)).toBe(quest);
+    expect(lockedNodes(save, (await loadAlolaWorldMap()).edges).has(quest)).toBe(false);
+  });
+
   it("before Rayquaza: the city is saved, and it waits at the Sky Pillar", () => {
     expect(legendAt(buildTestSave("hoenn-rayquaza"), "sky-pillar")?.species).toBe("rayquaza");
     expect(legendAt(buildTestSave("hoenn-atalanopolis"), "sky-pillar")).toBeNull();
@@ -193,6 +212,12 @@ describe("test saves", () => {
 
     expect(starter?.level).toBe(13);
     expect(starter?.moveIds).toContain("smokescreen");
+  });
+
+  it.each(TEST_SAVE_NAMES)("%s: every Pokemon of the team is in the game", (name) => {
+    const playable = new Set(loadData().pokemon.map(({ id }) => id));
+
+    expect(buildTestSave(name).team.filter(({ species }) => !playable.has(species))).toEqual([]);
   });
 
   it("builds the same save twice", () => {

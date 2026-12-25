@@ -1,5 +1,9 @@
 import type { WorldMap } from "@pokemon-tactic/core";
 import type { AdventureTrainer } from "./adventure-trainer";
+import { ALOLA_ENCOUNTERS } from "./alola-encounters";
+import { ALOLA_STORY } from "./alola-story";
+import { ALOLA_TRAINERS } from "./alola-trainers";
+import { loadAlolaWorldMap } from "./alola-world-map";
 import { HOENN_ENCOUNTERS } from "./hoenn-encounters";
 import { HOENN_STORY } from "./hoenn-story";
 import { HOENN_TRAINERS } from "./hoenn-trainers";
@@ -34,6 +38,7 @@ export const AdventureRegionId = {
   Sinnoh: "sinnoh",
   Unova: "unova",
   Kalos: "kalos",
+  Alola: "alola",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -124,4 +129,15 @@ export const KALOS_REGION = {
   encounters: KALOS_ENCOUNTERS,
   story: KALOS_STORY,
   loadWorldMap: loadKalosWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const ALOLA_REGION = {
+  id: AdventureRegionId.Alola,
+  name: "region.alola",
+  lastDexNumber: 802,
+  music: { trainer: "sm-trainer", leader: "sm-elite" },
+  trainers: ALOLA_TRAINERS,
+  encounters: ALOLA_ENCOUNTERS,
+  story: ALOLA_STORY,
+  loadWorldMap: loadAlolaWorldMap,
 } as const satisfies AdventureRegion<string>;

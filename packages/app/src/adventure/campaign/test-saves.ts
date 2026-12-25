@@ -107,6 +107,17 @@ export const TEST_SAVE_NAMES = [
   "kalos-repaire",
   "kalos-ligue",
   "kalos-maitre",
+  "alola-depart",
+  "alola-altheo",
+  "alola-pectorius",
+  "alola-kiawe",
+  "alola-alyxia",
+  "alola-guzma",
+  "alola-danh",
+  "alola-paradis",
+  "alola-autel",
+  "alola-ligue",
+  "alola-maitre",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -222,6 +233,94 @@ const HOENN_VISITS = [
   "steven-letter-delivery",
   "devon-parts-delivery",
 ];
+
+/** L'avancée d'Alola, île par île : chaque liste reprend la précédente. */
+const ALOLA_UNTIL_PECTORIUS = [
+  "alola-route-1-",
+  "alola-route-2-",
+  "alola-route-3-",
+  "hauoli-cemetery",
+];
+const ALOLA_RIVALS_UNTIL_PECTORIUS = ["iki-town", "iki-town", "hauoli-city", "alola-route-3-2"];
+const ALOLA_VISITS_UNTIL_PECTORIUS = ["alola-pokedex", "alola-lab", "alola-meadow"];
+
+const ALOLA_UNTIL_ALYXIA = [
+  ...ALOLA_UNTIL_PECTORIUS,
+  "alola-route-4-",
+  "alola-route-5-",
+  "alola-route-6-",
+  "alola-route-7-",
+  "alola-route-8-",
+  "alola-route-9-",
+  "alola-digletts-tunnel-",
+  "memorial-hill",
+  "akala-outskirts",
+  "paniola-ranch",
+];
+const ALOLA_RIVALS_UNTIL_ALYXIA = [
+  ...ALOLA_RIVALS_UNTIL_PECTORIUS,
+  "heahea-city",
+  "paniola-town",
+  "alola-route-5-1",
+  "akala-outskirts",
+];
+const ALOLA_VISITS_UNTIL_ALYXIA = [...ALOLA_VISITS_UNTIL_PECTORIUS, "alola-breaches"];
+const ALOLA_SITES_UNTIL_ALYXIA = ["trial-ilima", "trial-lana", "trial-kiawe", "trial-mallow"];
+
+const ALOLA_UNTIL_DANH = [
+  ...ALOLA_UNTIL_ALYXIA,
+  "malie-garden",
+  "alola-route-10-",
+  "alola-route-11-",
+  "alola-route-12-",
+  "alola-route-14-",
+  "alola-route-15-",
+  "alola-route-16-",
+  "alola-route-17-",
+  "ulaula-meadow",
+  "blush-mountain",
+];
+const ALOLA_RIVALS_UNTIL_KOKOHIO = [
+  ...ALOLA_RIVALS_UNTIL_ALYXIA,
+  "malie-city",
+  "malie-garden",
+  "mount-hokulani",
+  "alola-route-15-1",
+];
+const ALOLA_VISITS_UNTIL_KOKOHIO = [
+  ...ALOLA_VISITS_UNTIL_ALYXIA,
+  "alola-aether-visit",
+  "alola-acerola",
+];
+const ALOLA_SITES_UNTIL_KOKOHIO = [
+  ...ALOLA_SITES_UNTIL_ALYXIA,
+  "aether-breach",
+  "trial-sophocles",
+  "trial-acerola",
+];
+const ALOLA_RIVALS_UNTIL_DANH = [...ALOLA_RIVALS_UNTIL_KOKOHIO, "aether-house"];
+const ALOLA_VISITS_UNTIL_DANH = [...ALOLA_VISITS_UNTIL_KOKOHIO, "alola-lillie-taken"];
+const ALOLA_SITES_UNTIL_DANH = [...ALOLA_SITES_UNTIL_KOKOHIO, "shady-house"];
+
+const ALOLA_UNTIL_AUTEL = [
+  ...ALOLA_UNTIL_DANH,
+  "poni-wilds",
+  "ancient-poni-path",
+  "vast-poni-canyon",
+];
+const ALOLA_VISITS_UNTIL_AUTEL = [
+  ...ALOLA_VISITS_UNTIL_DANH,
+  "alola-hapu-kahuna",
+  "alola-flute",
+  "alola-altar",
+];
+const ALOLA_SITES_UNTIL_AUTEL = [...ALOLA_SITES_UNTIL_DANH, "aether-raid", "trial-canyon"];
+const ALOLA_RIVALS_UNTIL_LIGUE = [
+  ...ALOLA_RIVALS_UNTIL_DANH,
+  "mount-lanakila-base",
+  "mount-lanakila-summit",
+];
+const ALOLA_SITES_UNTIL_LIGUE = [...ALOLA_SITES_UNTIL_AUTEL, "ultra-space"];
 
 const SINNOH_UNTIL_OREBURGH = ["route-202-", "route-203-", "oreburgh-gate-", "oreburgh-mine"];
 const SINNOH_UNTIL_WINDWORKS = [...SINNOH_UNTIL_OREBURGH, "route-204-", "route-205-1"];
@@ -1781,6 +1880,246 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     rivals: KALOS_RIVALS_UNTIL_LIGUE,
     visits: KALOS_VISITS_UNTIL_LIGUE,
     sites: [...KALOS_SITES_UNTIL_LIGUE, "kalos-elite-four"],
+    money: 150000,
+    potions: 15,
+  },
+  // Lili'i, le premier combat fait, avant la fête.
+  "alola-depart": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "iki-town",
+    lastCenter: "iki-town",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: 0,
+    rivals: ["iki-town"],
+    visits: [],
+
+    money: 3000,
+    potions: 2,
+  },
+  // Devant la Grotte Verdoyante : la première épreuve.
+  "alola-altheo": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "verdant-cavern",
+    lastCenter: "hauoli-city",
+    team: [
+      { species: "starter", level: 13 },
+      { species: "pikipek", level: 11 },
+      { species: "machop", level: 12 },
+    ],
+    clearedPrefixes: ["alola-route-1-", "alola-route-2-"],
+    gyms: 0,
+    rivals: ["iki-town", "iki-town", "hauoli-city"],
+    visits: ["alola-pokedex", "alola-lab"],
+
+    money: 2500,
+    potions: 4,
+  },
+  // Lili'i, devant la grande épreuve de Pectorius.
+  "alola-pectorius": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "iki-town",
+    lastCenter: "iki-town",
+    team: [
+      { species: "starter", level: 17 },
+      { species: "pikipek", level: 15 },
+      { species: "machop", level: 16 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_PECTORIUS,
+    gyms: 0,
+    rivals: ALOLA_RIVALS_UNTIL_PECTORIUS,
+    visits: ALOLA_VISITS_UNTIL_PECTORIUS,
+    sites: ["trial-ilima"],
+    money: 5000,
+    potions: 5,
+  },
+  // Au pied du volcan, devant l'épreuve de Kiawe ; Lokhlass porte déjà sur l'eau.
+  "alola-kiawe": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "wela-volcano-park",
+    lastCenter: "royal-avenue",
+    team: [
+      { species: "starter", level: 25 },
+      { species: "pikipek", level: 23 },
+      { species: "machop", level: 24 },
+      { species: "magnemite", level: 23 },
+      { species: "mudbray", level: 24 },
+    ],
+    clearedPrefixes: [
+      ...ALOLA_UNTIL_PECTORIUS,
+      "alola-route-4-",
+      "alola-route-5-",
+      "alola-route-6-",
+      "alola-route-7-",
+    ],
+    gyms: 1,
+    rivals: [...ALOLA_RIVALS_UNTIL_PECTORIUS, "heahea-city", "paniola-town", "alola-route-5-1"],
+    visits: ALOLA_VISITS_UNTIL_PECTORIUS,
+    sites: ["trial-ilima", "trial-lana"],
+    money: 18000,
+    potions: 6,
+  },
+  // Ruines de l'Éveil, devant Alyxia : la grande épreuve du milieu.
+  "alola-alyxia": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "ruins-of-life",
+    lastCenter: "konikoni-city",
+    team: [
+      { species: "starter", level: 33 },
+      { species: "pikipek", level: 31 },
+      { species: "machop", level: 32 },
+      { species: "magnemite", level: 31 },
+      { species: "mudbray", level: 32 },
+      { species: "salandit", level: 31 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_ALYXIA,
+    gyms: 1,
+    rivals: ALOLA_RIVALS_UNTIL_ALYXIA,
+    visits: ALOLA_VISITS_UNTIL_ALYXIA,
+    sites: ALOLA_SITES_UNTIL_ALYXIA,
+    money: 40000,
+    potions: 8,
+  },
+  // Kokohio, devant le Manoir Chelou.
+  "alola-guzma": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "po-town",
+    lastCenter: "aether-house",
+    team: [
+      { species: "starter", level: 45 },
+      { species: "toucannon", level: 43 },
+      { species: "machamp", level: 44 },
+      { species: "magneton", level: 43 },
+      { species: "mudsdale", level: 44 },
+      { species: "salazzle", level: 43 },
+      { species: "metagross", level: 44 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_DANH,
+    gyms: 2,
+    rivals: ALOLA_RIVALS_UNTIL_KOKOHIO,
+    visits: ALOLA_VISITS_UNTIL_KOKOHIO,
+    sites: ALOLA_SITES_UNTIL_KOKOHIO,
+    money: 50000,
+    potions: 10,
+  },
+  // Malié, devant la grande épreuve de Danh ; Lilie est partie avec la Team Skull.
+  "alola-danh": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "malie-city",
+    lastCenter: "malie-city",
+    team: [
+      { species: "starter", level: 49 },
+      { species: "toucannon", level: 47 },
+      { species: "machamp", level: 48 },
+      { species: "magneton", level: 47 },
+      { species: "mudsdale", level: 48 },
+      { species: "salazzle", level: 47 },
+      { species: "metagross", level: 48 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_DANH,
+    gyms: 2,
+    rivals: ALOLA_RIVALS_UNTIL_DANH,
+    visits: ALOLA_VISITS_UNTIL_DANH,
+    sites: ALOLA_SITES_UNTIL_DANH,
+    money: 70000,
+    potions: 10,
+  },
+  // Paradis Æther, devant l'assaut pour secourir Lilie.
+  "alola-paradis": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "aether-paradise",
+    lastCenter: "aether-paradise",
+    team: [
+      { species: "starter", level: 51 },
+      { species: "toucannon", level: 49 },
+      { species: "machamp", level: 50 },
+      { species: "magneton", level: 49 },
+      { species: "mudsdale", level: 50 },
+      { species: "salazzle", level: 49 },
+      { species: "metagross", level: 50 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_DANH,
+    gyms: 3,
+    rivals: ALOLA_RIVALS_UNTIL_DANH,
+    visits: ALOLA_VISITS_UNTIL_DANH,
+    sites: ALOLA_SITES_UNTIL_DANH,
+    money: 80000,
+    potions: 12,
+  },
+  // Autel du Soleil, Solgaleo vient d'ouvrir la brèche.
+  "alola-autel": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "altar-of-the-sunne",
+    lastCenter: "seafolk-village",
+    team: [
+      { species: "starter", level: 60 },
+      { species: "toucannon", level: 58 },
+      { species: "machamp", level: 59 },
+      { species: "magneton", level: 58 },
+      { species: "mudsdale", level: 59 },
+      { species: "salazzle", level: 58 },
+      { species: "metagross", level: 59 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_AUTEL,
+    gyms: 4,
+    rivals: ALOLA_RIVALS_UNTIL_DANH,
+    visits: ALOLA_VISITS_UNTIL_AUTEL,
+    sites: ALOLA_SITES_UNTIL_AUTEL,
+    money: 90000,
+    potions: 12,
+  },
+  // Quatre tampons, devant le Conseil des 4.
+  "alola-ligue": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "pokemon-league",
+    lastCenter: "pokemon-league",
+    team: [
+      { species: "starter", level: 64 },
+      { species: "toucannon", level: 62 },
+      { species: "machamp", level: 63 },
+      { species: "magneton", level: 62 },
+      { species: "mudsdale", level: 63 },
+      { species: "salazzle", level: 62 },
+      { species: "metagross", level: 63 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_AUTEL,
+    gyms: 4,
+    rivals: ALOLA_RIVALS_UNTIL_LIGUE,
+    visits: ALOLA_VISITS_UNTIL_AUTEL,
+    sites: ALOLA_SITES_UNTIL_LIGUE,
+    money: 90000,
+    potions: 15,
+  },
+  // Maître d'Alola, au port d'Ekaeka : l'adieu à Lilie, Guzma, puis Anabel et les Ultra-Chimères.
+  "alola-maitre": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "hauoli-city",
+    lastCenter: "hauoli-city",
+    team: [
+      { species: "starter", level: 70 },
+      { species: "toucannon", level: 68 },
+      { species: "machamp", level: 69 },
+      { species: "magneton", level: 68 },
+      { species: "mudsdale", level: 69 },
+      { species: "salazzle", level: 68 },
+      { species: "metagross", level: 69 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_AUTEL,
+    gyms: 4,
+    rivals: ALOLA_RIVALS_UNTIL_LIGUE,
+    visits: ALOLA_VISITS_UNTIL_AUTEL,
+    sites: [...ALOLA_SITES_UNTIL_LIGUE, "alola-elite-four"],
     money: 150000,
     potions: 15,
   },

@@ -2,6 +2,7 @@
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
+import { ALOLA_LEVEL_EVOLUTIONS } from "./alola-evolutions";
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
@@ -70,6 +71,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...SINNOH_LEVEL_EVOLUTIONS,
   ...UNOVA_LEVEL_EVOLUTIONS,
   ...KALOS_LEVEL_EVOLUTIONS,
+  ...ALOLA_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */
@@ -124,6 +126,9 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "swirlix", to: "slurpuff", item: "linking-cord" },
   { from: "phantump", to: "trevenant", item: "linking-cord" },
   { from: "pumpkaboo", to: "gourgeist", item: "linking-cord" },
+  { from: "graveler-alola", to: "golem-alola", item: "linking-cord" },
+  // Par lieu dans Soleil, par cette pierre ensuite.
+  { from: "charjabug", to: "vikavolt", item: "thunder-stone" },
   { from: "karrablast", to: "escavalier", item: "linking-cord" },
   { from: "pansage", to: "simisage", item: "leaf-stone" },
   { from: "munna", to: "musharna", item: "moon-stone" },

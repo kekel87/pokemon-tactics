@@ -16,10 +16,13 @@ const generationOf = new Map(
 );
 
 describe("evolutions of the Adventure", () => {
-  it("only evolves known species into the first six generations", () => {
+  /** Une forme régionale a la génération de sa région, pas celle de son espèce. */
+  const generation = (species: string) => generationOf.get(species.replace(/-alola$/, ""));
+
+  it("only evolves known species into the first seven generations", () => {
     for (const evolution of [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS]) {
-      expect(generationOf.get(evolution.from), evolution.from).toBeDefined();
-      expect(generationOf.get(evolution.to), evolution.to).toBeLessThanOrEqual(6);
+      expect(generation(evolution.from), evolution.from).toBeDefined();
+      expect(generation(evolution.to), evolution.to).toBeLessThanOrEqual(7);
     }
   });
 
