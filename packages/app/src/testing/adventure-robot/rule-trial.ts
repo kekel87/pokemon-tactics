@@ -1,6 +1,6 @@
 import { experienceForLevel, MAX_LEVEL, PlayerId } from "@pokemon-tactic/core";
 import { adventureSpecies, LEVEL_EVOLUTIONS, type WildEncounterSlot } from "@pokemon-tactic/data";
-import type { AdventureBattleOutcome } from "../../adventure/campaign/adventure-combat";
+import type { AdventureBattleOutcome, WildFoe } from "../../adventure/campaign/adventure-combat";
 import {
   type AdventureSave,
   maxHpOf,
@@ -8,7 +8,8 @@ import {
   startingMoves,
   trainerMoves,
 } from "../../adventure/campaign/adventure-save";
-import { regionBadgeCount } from "../../adventure/story/regions";
+import { obedienceCap } from "../../adventure/campaign/obedience";
+import { regionBadgeCount, regionOf } from "../../adventure/story/regions";
 import type { CombatSetup } from "../../app/screens";
 import { combatInstanceIds } from "../../babylon/placement-flow";
 
@@ -17,27 +18,41 @@ import { combatInstanceIds } from "../../babylon/placement-flow";
  * combat : le jeu n'en connaît aucune. Rien n'est choisi, tout ce fichier peut partir d'un bloc.
  */
 
-/** Le Pokémon trop fort venu d'ailleurs : la règle du jeu, toujours obéissant, ou ramené au plafond. */
-export const OBEDIENCE_TRIALS = ["kept", "none", "synced"] as const;
+/**
+ * Le Pokémon trop fort venu d'ailleurs : la règle du jeu (`kept`), toujours obéissant (`none`), ou obéissant
+ * mais ramené, le temps du combat, au plafond de ses badges (`synced`) ou un peu au-dessus du meilleur
+ * Pokémon du prochain Champion (`leader`).
+ */
+export const OBEDIENCE_TRIALS = ["kept", "none", "synced", "leader"] as const;
 /**
  * Le niveau des ennemis d'après les badges déjà gagnés : celui du jeu, relevé d'autant pour tous
  * (`added`), resserré vers le niveau 100 (`squeezed`), ou au moins égal à un plancher (`floor`).
  */
 export const FOE_TRIALS = ["canon", "added", "squeezed", "floor"] as const;
 
+/** L'expérience que rapporte un ennemi relevé : celle de son nouveau niveau, ou de son niveau du jeu. */
+export const EXPERIENCE_TRIALS = ["raised", "canon"] as const;
+
 export interface RuleTrial {
   readonly obedience: (typeof OBEDIENCE_TRIALS)[number];
   readonly foes: (typeof FOE_TRIALS)[number];
+  readonly experience: (typeof EXPERIENCE_TRIALS)[number];
   /** Le nouveau starter arrive au niveau que la formule donne aux ennemis du même niveau que lui. */
   readonly risenStarter: boolean;
 }
 
-export const NO_TRIAL: RuleTrial = { obedience: "kept", foes: "canon", risenStarter: false };
+export const NO_TRIAL: RuleTrial = {
+  obedience: "kept",
+  foes: "canon",
+  experience: "raised",
+  risenStarter: false,
+};
 
 const LEVELS_PER_BADGE = 5;
 const BADGES_PER_REGION = 8;
 const FLOOR_AFTER_ONE_REGION = 50;
 const FLOOR_PER_BADGE = 2;
+const LEVELS_ABOVE_LEADER = 5;
 
 /** Sans badge d'une autre région, toujours le niveau du jeu : la première région ne change pas. */
 export function trialLevel({ foes }: RuleTrial, save: AdventureSave, level: number): number {
@@ -85,16 +100,17 @@ export function underTrial(trial: RuleTrial, save: AdventureSave, setup: CombatS
 
 function withTrialObedience(trial: RuleTrial, save: AdventureSave, setup: CombatSetup) {
   const { adventure } = setup;
-  if (trial.obedience === "kept" || adventure?.battle.obedienceCaps === undefined) {
+  if (trial.obedience === "kept" || adventure === undefined) {
     return setup;
   }
   const { obedienceCaps, ...battle } = adventure.battle;
   const levels = { ...adventure.levels };
   const currentHp = { ...adventure.currentHp };
-  if (trial.obedience === "synced") {
-    for (const [id, cap] of Object.entries(obedienceCaps)) {
-      const pokemon = save.team.find(({ uid }) => uid === adventure.playerUids[id]);
-      if (pokemon !== undefined) {
+  if (trial.obedience !== "none") {
+    const cap = trial.obedience === "leader" ? leaderCap(save) : obedienceCap(save);
+    for (const [id, uid] of Object.entries(adventure.playerUids)) {
+      const pokemon = save.team.find((entry) => entry.uid === uid);
+      if (pokemon !== undefined && pokemon.origin !== save.region && pokemon.level > cap) {
         levels[id] = cap;
         currentHp[id] = rescaledHp(
           pokemon.currentHp / maxHpOf(pokemon),
@@ -106,19 +122,71 @@ function withTrialObedience(trial: RuleTrial, save: AdventureSave, setup: Combat
   return { ...setup, adventure: { ...adventure, battle, levels, currentHp } };
 }
 
+/** D'après le prochain Champion de la région, puis le plus fort de sa Ligue. */
+function leaderCap(save: AdventureSave): number {
+  const { story, trainers } = regionOf(save);
+  const next = Object.entries(story.badgeOfLeader).find(
+    ([, badge]) => !save.badges.includes(badge),
+  )?.[0];
+  const levels = trainers
+    .filter(({ id, kind }) =>
+      next === undefined ? kind === "elite-four" || kind === "champion" : id === next,
+    )
+    .flatMap(({ team }) => team.map(({ level }) => level));
+  return Math.max(...levels) + LEVELS_ABOVE_LEADER;
+}
+
 function rescaledHp(ratio: number, maxHp: number): number {
   return Math.min(maxHp, Math.ceil(ratio * maxHp));
 }
 
-/** Les PV de fin d'un Pokémon ramené au plafond, rendus à l'échelle de son vrai niveau. */
-export function restoreHp(
+/** Le combat à l'essai et celui que le jeu aurait joué. */
+export interface TrialSetups {
+  readonly played: CombatSetup;
+  readonly game: CombatSetup;
+}
+
+/** Le résultat rendu à la partie : PV à l'échelle du vrai niveau, et expérience selon la règle à l'essai. */
+export function trialOutcome(
   trial: RuleTrial,
+  save: AdventureSave,
+  setups: TrialSetups,
+  outcome: AdventureBattleOutcome,
+): AdventureBattleOutcome {
+  return restoreHp(save, setups.played, {
+    ...outcome,
+    defeated:
+      trial.experience === "canon" ? gameLevelsOf(setups, outcome.defeated) : outcome.defeated,
+  });
+}
+
+/** Les mêmes ennemis battus, avec l'espèce et le niveau que le jeu leur donnait. */
+function gameLevelsOf({ played, game }: TrialSetups, defeated: readonly WildFoe[]): WildFoe[] {
+  const foesOf = ({ teams, adventure }: CombatSetup): WildFoe[] => {
+    const definitions =
+      teams.find(({ playerId }) => playerId === PlayerId.Player2)?.pokemonDefinitionIds ?? [];
+    return combatInstanceIds(1, definitions).map((id, index) => ({
+      species: definitions[index] ?? "",
+      level: adventure?.levels[id] ?? 1,
+    }));
+  };
+  const left = foesOf(played).map((foe, index) => ({ foe, original: foesOf(game)[index] ?? foe }));
+  return defeated.map((beaten) => {
+    const index = left.findIndex(
+      ({ foe }) => foe.species === beaten.species && foe.level === beaten.level,
+    );
+    return left.splice(index, index < 0 ? 0 : 1)[0]?.original ?? beaten;
+  });
+}
+
+/** Les PV de fin d'un Pokémon ramené plus bas, rendus à l'échelle de son vrai niveau. */
+function restoreHp(
   save: AdventureSave,
   setup: CombatSetup,
   outcome: AdventureBattleOutcome,
 ): AdventureBattleOutcome {
   const { adventure } = setup;
-  if (trial.obedience !== "synced" || adventure === undefined) {
+  if (adventure === undefined) {
     return outcome;
   }
   const playerHp = { ...outcome.playerHp };

@@ -1,5 +1,5 @@
 import { TownSize, WorldMapNodeKind } from "@pokemon-tactic/core";
-import { AdventureRegionId, KANTO_REGION } from "@pokemon-tactic/data";
+import { AdventureRegionId, JOHTO_REGION, KANTO_REGION } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   type AdventureEncounter,
@@ -8,7 +8,14 @@ import {
 import { type AdventureSave, maxHpOf } from "../../adventure/campaign/adventure-save";
 import { travelToRegion } from "../../adventure/campaign/region-travel";
 import { buildTestSave } from "../../adventure/campaign/test-saves";
-import { FOE_TRIALS, OBEDIENCE_TRIALS, restoreHp, trialLevel, underTrial } from "./rule-trial";
+import {
+  FOE_TRIALS,
+  NO_TRIAL,
+  OBEDIENCE_TRIALS,
+  trialLevel,
+  trialOutcome,
+  underTrial,
+} from "./rule-trial";
 
 const FALKNER: AdventureEncounter = {
   kind: "trainer",
@@ -41,9 +48,9 @@ describe("rules under trial", () => {
       save.badges = badges.slice(0, count);
       for (const foes of FOE_TRIALS) {
         for (const obedience of OBEDIENCE_TRIALS) {
-          const trial = { obedience, foes, risenStarter: false };
+          const trial = { ...NO_TRIAL, obedience, foes };
           expect(trialLevel(trial, save, 12)).toBe(12);
-          expect(underTrial(trial, save, setup)).toBe(setup);
+          expect(underTrial(trial, save, setup)).toEqual(setup);
         }
       }
     }
@@ -51,11 +58,7 @@ describe("rules under trial", () => {
 
   it("raises the foes of a second region, grown to their new level", () => {
     const save = inJohto();
-    const setup = underTrial(
-      { obedience: "kept", foes: "squeezed", risenStarter: false },
-      save,
-      combat(save),
-    );
+    const setup = underTrial({ ...NO_TRIAL, foes: "squeezed" }, save, combat(save));
     const foes = setup.teams[1]?.pokemonDefinitionIds ?? [];
 
     expect(foes.slice(0, 2)).toEqual(["pidgeot", "pidgeot"]);
@@ -71,7 +74,7 @@ describe("rules under trial", () => {
     if (first === undefined) {
       throw new Error("empty team");
     }
-    const trial = { obedience: "synced", foes: "canon", risenStarter: false } as const;
+    const trial = { ...NO_TRIAL, obedience: "synced" } as const;
     const setup = underTrial(trial, save, combat(save));
     const [id = ""] = Object.keys(setup.adventure?.playerUids ?? {});
     const synced = maxHpOf({ ...first, level: 10 });
@@ -90,6 +93,44 @@ describe("rules under trial", () => {
       captured: [],
       bag: {},
     };
-    expect(restoreHp(trial, save, setup, outcome).playerHp[first.uid]).toBe(maxHpOf(first));
+    const setups = { played: setup, game: combat(save) };
+    expect(trialOutcome(trial, save, setups, outcome).playerHp[first.uid]).toBe(maxHpOf(first));
+  });
+
+  it("holds a team from elsewhere just above the next Gym Leader, then above the League", () => {
+    const save = inJohto();
+    const trial = { ...NO_TRIAL, obedience: "leader" } as const;
+    const levelOfFirst = () => {
+      const { adventure } = underTrial(trial, save, combat(save));
+      return adventure?.levels[Object.keys(adventure.playerUids)[0] ?? ""];
+    };
+    expect(levelOfFirst()).toBe(13 + 5);
+    save.badges.push(...Object.values(JOHTO_REGION.story.badgeOfLeader));
+    expect(levelOfFirst()).toBe(50 + 5);
+  });
+
+  it("can give raised foes the experience of their level in the game", () => {
+    const save = inJohto();
+    const trial = { ...NO_TRIAL, foes: "squeezed", experience: "canon" } as const;
+    const game = combat(save);
+    const outcome = {
+      encounter: FALKNER,
+      won: true,
+      fled: false,
+      quit: false,
+      playerHp: {},
+      defeated: [
+        { species: "pidgeot", level: 57 },
+        { species: "pidgeot", level: 55 },
+      ],
+      captured: [],
+      bag: {},
+    };
+    const setups = { played: underTrial(trial, save, game), game };
+
+    expect(trialOutcome(trial, save, setups, outcome).defeated).toEqual([
+      { species: "pidgeotto", level: 13 },
+      { species: "pidgey", level: 9 },
+    ]);
   });
 });
