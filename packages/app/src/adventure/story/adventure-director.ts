@@ -443,7 +443,10 @@ export class AdventureDirector {
     });
   }
 
-  /** Chacun se présente à son tour, puis tous se battent ensemble (plan 313). */
+  /**
+   * Chacun se présente à son tour, puis tous se battent ensemble (plan 313). Un chef d'équipe qui a sa
+   * réplique (`leader.<id du combat>.intro`) la dit à la place de l'annonce commune.
+   */
   private async challenge(
     trainers: readonly AdventureTrainer[],
     nodeId: string,
@@ -458,7 +461,9 @@ export class AdventureDirector {
         return {
           portrait: portraitOf(trainer),
           name,
-          text: trainerText(index === 0 ? key : "trainer.joins", trainer, name),
+          text:
+            leaderSpeech(trainer, "intro")?.text ??
+            trainerText(index === 0 ? key : "trainer.joins", trainer, name),
         };
       }),
     );
