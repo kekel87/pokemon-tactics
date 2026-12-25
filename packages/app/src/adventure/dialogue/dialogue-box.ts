@@ -26,6 +26,10 @@ const TYPE_SPEED = 60;
 /** Un choix (starter, oui/non) attend plus : il engage la partie et doit avoir été lu. */
 const CHOICE_ARMING_DELAY_MS = 800;
 
+/** L'espace d'avant « ? », « ! », « : », « ; » et celles des guillemets ne se coupent pas : le signe irait seul à la ligne. */
+const bindPunctuation = (text: string): string =>
+  text.replace(/ (?=[?!:;»])/g, "\u00a0").replace(/« /g, "«\u00a0");
+
 /**
  * La boîte de dialogue de RPG de l'Aventure (plan 255) : portrait pixel art, nom, texte qui défile,
  * choix. On avance au clic ou au doigt n'importe où dans la boîte, à Entrée, à Espace ou à la croix (le
@@ -275,19 +279,20 @@ export class DialogueBox {
       void playJingle(line.jingle);
     }
     this.text.textContent = "";
+    const text = bindPunctuation(line.text);
     return new Promise<void>((resolve) => {
       let shown = 0;
       const started = performance.now();
       const done = (): void => {
         this.stopTyping();
-        this.text.textContent = line.text;
+        this.text.textContent = text;
         resolve();
       };
       this.finishTyping = done;
       const tick = (now: number): void => {
-        shown = Math.min(line.text.length, Math.floor(((now - started) / 1000) * TYPE_SPEED));
-        this.text.textContent = line.text.slice(0, shown);
-        if (shown >= line.text.length) {
+        shown = Math.min(text.length, Math.floor(((now - started) / 1000) * TYPE_SPEED));
+        this.text.textContent = text.slice(0, shown);
+        if (shown >= text.length) {
           done();
           return;
         }
