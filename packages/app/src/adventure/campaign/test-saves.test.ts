@@ -117,6 +117,8 @@ describe("test saves", () => {
     ["sinnoh-flo", "eterna-city", "leader-gardenia"],
     ["sinnoh-kimera", "hearthome-city", "leader-fantina"],
     ["sinnoh-melina", "veilstone-city", "leader-maylene"],
+    ["sinnoh-lovis", "pastoria-city", "leader-wake"],
+    ["sinnoh-charles", "canalave-city", "leader-byron"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],
