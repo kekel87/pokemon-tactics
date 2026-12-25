@@ -2,9 +2,9 @@ import type { AdventureTrainer } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { largestGroupedFoeTeam } from "../campaign/deployment";
 
-/** Champions, rival, Conseil des 4, Maître et chefs de la Team Rocket gardent leur combat à eux. */
+/** Champions, rival, Conseil des 4, Maître et chefs des Teams gardent leur combat à eux ; pas leurs sbires. */
 export function fightsAlone(trainer: AdventureTrainer): boolean {
-  return trainer.kind === "rocket" ? trainer.classId !== "rocket-grunt" : trainer.kind !== "route";
+  return trainer.kind === "rocket" ? !trainer.classId.endsWith("-grunt") : trainer.kind !== "route";
 }
 
 /**
