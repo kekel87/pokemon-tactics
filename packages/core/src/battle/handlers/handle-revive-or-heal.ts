@@ -1,4 +1,5 @@
 import { BattleEventType } from "../../enums/battle-event-type";
+import { StatusType } from "../../enums/status-type";
 import { Arrival } from "../../types/arrival";
 import type { BattleEvent } from "../../types/battle-event";
 import { clearVolatileState } from "../clear-volatile-state";
@@ -34,7 +35,10 @@ export function handleReviveOrHeal(context: EffectContext): BattleEvent[] {
     target.arrival = Arrival.Fresh;
   } else {
     target.statusEffects = [];
-    target.volatileStatuses = [];
+    // Intimidation stays with its aura, which would otherwise take a second stage.
+    target.volatileStatuses = target.volatileStatuses.filter(
+      ({ type }) => type === StatusType.Intimidated,
+    );
     target.toxicCounter = 0;
   }
   if (context.move.targetsFaintedAlly === true) {
