@@ -92,8 +92,8 @@ import {
   NO_TRIAL,
   type RuleTrial,
   raiseStarter,
-  restoreHp,
   trialEncounters,
+  trialOutcome,
   underTrial,
 } from "./rule-trial";
 
@@ -503,8 +503,8 @@ export class AdventureRobot {
     }
     this.report.battles++;
     const before = requireAdventure();
-    const { mapUrl, setup: gameSetup } = enterCombat(encounter, this.graph);
-    const setup = underTrial(this.trial, before, gameSetup);
+    const { mapUrl, setup: game } = enterCombat(encounter, this.graph);
+    const setup = underTrial(this.trial, before, game);
     const unique = encounter.kind === "wild" && encounter.onceFlag !== undefined;
     const battle = await playRobotBattle({
       mapUrl,
@@ -527,10 +527,10 @@ export class AdventureRobot {
     if (!battle.stalled && !battle.ended) {
       this.note(`combat fini sans BattleEnded contre ${foe}`);
     }
-    const outcome = restoreHp(
+    const outcome = trialOutcome(
       this.trial,
       before,
-      setup,
+      { played: setup, game },
       readAdventureOutcome(battle.state, battle.context),
     );
     const afterBattle = new AfterBattle({

@@ -9,7 +9,7 @@ import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
 import { formatRun, type RunReport, runGoal } from "./robot-report";
-import { FOE_TRIALS, OBEDIENCE_TRIALS } from "./rule-trial";
+import { EXPERIENCE_TRIALS, FOE_TRIALS, OBEDIENCE_TRIALS } from "./rule-trial";
 
 const PUBLIC_DIRECTORY = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -34,6 +34,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       "no-potions": { type: "boolean", default: false },
       "trial-obedience": { type: "string", default: "kept" },
       "trial-foes": { type: "string", default: "canon" },
+      "trial-experience": { type: "string", default: "raised" },
       "trial-starter": { type: "boolean", default: false },
       fights: { type: "string" },
       "write-saves": { type: "string" },
@@ -66,9 +67,10 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
   }
   const obedience = OBEDIENCE_TRIALS.find((name) => name === values["trial-obedience"]);
   const foes = FOE_TRIALS.find((name) => name === values["trial-foes"]);
-  if (obedience === undefined || foes === undefined) {
+  const experience = EXPERIENCE_TRIALS.find((name) => name === values["trial-experience"]);
+  if (obedience === undefined || foes === undefined || experience === undefined) {
     throw new Error(
-      `Usage : --trial-obedience ${OBEDIENCE_TRIALS.join("|")} --trial-foes ${FOE_TRIALS.join("|")}`,
+      `Usage : --trial-obedience ${OBEDIENCE_TRIALS.join("|")} --trial-foes ${FOE_TRIALS.join("|")} --trial-experience ${EXPERIENCE_TRIALS.join("|")}`,
     );
   }
   const map = await region.loadWorldMap();
@@ -97,7 +99,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
             : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),
           freshTeam: values["fresh-team"],
           withStarter: values["with-starter"],
-          trial: { obedience, foes, risenStarter: values["trial-starter"] },
+          trial: { obedience, foes, experience, risenStarter: values["trial-starter"] },
           noPotions: values["no-potions"],
           starter,
           seed,
