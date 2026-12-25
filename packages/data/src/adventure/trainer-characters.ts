@@ -200,6 +200,7 @@ export const TRAINER_CHARACTERS = {
   skyla: { id: "skyla", sprite: "fillette", portrait: "skyla" },
   brycen: { id: "brycen", sprite: "montagnard", portrait: "brycen" },
   drayden: { id: "drayden", sprite: "montagnard", portrait: "drayden" },
+  alder: { id: "alder", sprite: "montagnard", portrait: "alder" },
   shauntal: { id: "shauntal", sprite: "fillette", portrait: "shauntal" },
   marshal: { id: "marshal", sprite: "montagnard", portrait: "marshal" },
   grimsley: { id: "grimsley", sprite: "gamin", portrait: "grimsley" },
