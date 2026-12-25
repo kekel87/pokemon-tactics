@@ -103,4 +103,18 @@ describe("obedience", () => {
     ]);
     expect(local.adventure?.battle.obedienceCaps).toBeUndefined();
   });
+
+  it("Alola raises the cap with each grand trial stamp, then with the League", () => {
+    const save = buildTestSave("alola-ligue");
+    const stamps = save.badges.splice(0);
+    const caps = [obedienceCap(save)];
+    for (const stamp of stamps) {
+      save.badges.push(stamp);
+      caps.push(obedienceCap(save));
+    }
+    save.flags.push("alola-hall-of-fame");
+    caps.push(obedienceCap(save));
+
+    expect(caps).toEqual([20, 35, 50, 65, 80, 100]);
+  });
 });
