@@ -13,7 +13,7 @@ import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
- * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Volt ; `StoryContinues` ferme la suite et n'est encore donné par rien.
+ * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Jet ; `StoryContinues` ferme la suite et n'est encore donné par rien.
  */
 export const UnovaFlag = {
   IntroDone: "unova-intro-done",
@@ -31,6 +31,8 @@ export const UnovaFlag = {
   LibertyFreed: "unova-liberty-freed",
   RelicCastleFreed: "unova-relic-castle-freed",
   NimbasaFreed: "unova-nimbasa-freed",
+  ClayMet: "unova-clay-met",
+  BellRung: "unova-bell-rung",
   ColdStorageFreed: "unova-cold-storage-freed",
   DragonspiralFreed: "unova-dragonspiral-freed",
   HallOfFame: "unova-hall-of-fame",
@@ -48,6 +50,9 @@ const N_NACRENE = "unova-n-nacrene-city";
 const BIANCA_ROUTE_4 = "unova-bianca-route-4";
 const CHEREN_ROUTE_4 = "unova-cheren-route-4";
 const N_NIMBASA = "unova-n-nimbasa-city";
+const CHEREN_ROUTE_5 = "unova-cheren-route-5";
+const BIANCA_ROUTE_6 = "unova-bianca-route-6";
+const N_CHARGESTONE = "unova-n-chargestone-cave-north";
 
 const JUNIPER = {
   portrait: "juniper",
@@ -69,6 +74,15 @@ const CHEREN = {
 const N = {
   portrait: TRAINER_CHARACTERS.n.portrait,
   name: "person.n",
+} as const satisfies StoryPerson<string>;
+
+const CLAY = {
+  portrait: TRAINER_CHARACTERS.clay.portrait,
+  name: "person.clay",
+} as const satisfies StoryPerson<string>;
+const SKYLA = {
+  portrait: TRAINER_CHARACTERS.skyla.portrait,
+  name: "person.skyla",
 } as const satisfies StoryPerson<string>;
 
 /** Aux Vestiges du Rêve, le singe qui aide contre le champion que ce starter affronte. */
@@ -215,6 +229,24 @@ export const UNOVA_STORY = {
       gives: { flag: UnovaFlag.FennelMet, heals: true },
       after: [{ by: BIANCA, text: "unova.bianca.dreamyard" }],
     },
+    {
+      id: "unova-clay",
+      nodeId: "driftveil-city",
+      label: "unova.visit.clay",
+      before: [
+        { by: CLAY, text: "unova.clay.welcome" },
+        { by: CLAY, text: "unova.clay.errand" },
+      ],
+      gives: { flag: UnovaFlag.ClayMet },
+    },
+    {
+      id: "unova-celestial-bell",
+      nodeId: "celestial-tower",
+      label: "unova.visit.celestialBell",
+      before: [{ by: SKYLA, text: "unova.skyla.tower" }, { text: "unova.celestial.bell" }],
+      gives: { flag: UnovaFlag.BellRung, heals: true },
+      after: [{ by: SKYLA, text: "unova.skyla.bell" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -246,6 +278,24 @@ export const UNOVA_STORY = {
       text: "unova.n.nimbasa",
       needs: { flag: UnovaFlag.NimbasaFreed },
     },
+    {
+      nodeId: "unova-route-5-1",
+      trainerPrefix: CHEREN_ROUTE_5,
+      text: "unova.cheren.route5",
+      needs: { badge: "bolt-badge" },
+    },
+    // Dans le jeu, elle attend à la sortie de Port Yoneuve, d'où part cette route.
+    {
+      nodeId: "unova-route-6-1",
+      trainerPrefix: BIANCA_ROUTE_6,
+      text: "unova.bianca.route6",
+      needs: { badge: "quake-badge" },
+    },
+    {
+      nodeId: "chargestone-cave-north",
+      trainerPrefix: N_CHARGESTONE,
+      text: "unova.n.chargestone",
+    },
   ],
   gymLocks: {
     "castelia-city": {
@@ -253,6 +303,14 @@ export const UNOVA_STORY = {
       reason: "unova.lock.casteliaGym",
     },
     "nimbasa-city": { needs: { rivalFought: N_NIMBASA }, reason: "unova.lock.nimbasaGym" },
+    "driftveil-city": {
+      needs: { flag: UnovaFlag.ColdStorageFreed },
+      reason: "unova.lock.driftveilGym",
+    },
+    "mistralton-city": {
+      needs: { flag: UnovaFlag.BellRung },
+      reason: "unova.lock.mistraltonGym",
+    },
   },
   sites: [
     {
@@ -316,7 +374,8 @@ export const UNOVA_STORY = {
       id: "cold-storage-plasma",
       nodeId: "cold-storage",
       label: "unova.site.plasma",
-      reward: { flag: UnovaFlag.ColdStorageFreed, text: "unova.reward.plasma" },
+      lock: { needs: { flag: UnovaFlag.ClayMet }, reason: "unova.lock.coldStorage" },
+      reward: { flag: UnovaFlag.ColdStorageFreed, text: "unova.reward.coldStorage" },
     },
     {
       id: "dragonspiral-plasma",
@@ -400,9 +459,20 @@ export const UNOVA_STORY = {
     },
     {
       between: ["unova-route-5-3", "driftveil-city"],
-      needs: { flag: UnovaFlag.StoryContinues },
+      needs: { badge: "bolt-badge" },
       reason: "unova.lock.driftveil",
     },
+    {
+      between: ["unova-route-6-3", "chargestone-cave-south"],
+      needs: { badge: "quake-badge" },
+      reason: "unova.lock.chargestone",
+    },
+    {
+      between: ["unova-route-7-3", "twist-mountain-west"],
+      needs: { flag: UnovaFlag.StoryContinues },
+      reason: "unova.lock.twist",
+    },
+    { between: ["unova-route-6-2", "mistralton-cave"], ...NEEDS_SURF },
     { between: ["undella-town", "undella-bay"], ...NEEDS_SURF },
   ],
   questSteps: [
@@ -427,6 +497,14 @@ export const UNOVA_STORY = {
     flagStep(UnovaFlag.NimbasaFreed, "nimbasa-city"),
     rivalStep(N_NIMBASA, "nimbasa-city"),
     badgeStep("leader-elesa", "nimbasa-city"),
+    rivalStep(CHEREN_ROUTE_5, "unova-route-5-1"),
+    flagStep(UnovaFlag.ClayMet, "driftveil-city"),
+    flagStep(UnovaFlag.ColdStorageFreed, "cold-storage"),
+    badgeStep("leader-clay", "driftveil-city"),
+    rivalStep(BIANCA_ROUTE_6, "unova-route-6-1"),
+    rivalStep(N_CHARGESTONE, "chargestone-cave-north"),
+    flagStep(UnovaFlag.BellRung, "celestial-tower"),
+    badgeStep("leader-skyla", "mistralton-city"),
   ],
   placesWithoutSighting: [
     "dreamyard",

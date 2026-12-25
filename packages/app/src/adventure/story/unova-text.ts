@@ -166,8 +166,47 @@ export const UNOVA_FR = {
   "unova.gift.fossil.place": "Faire ranimer le fossile au Musée",
   "unova.gift.fossil.text":
     "Le Fossile Plume trouvé au Château Enfoui reprend vie dans la machine du Musée : c'est un {pokemon} !",
+  "person.clay": "Bardane",
+  "person.skyla": "Carolina",
   "unova.lock.driftveil":
-    "Le pont mobile est levé : la suite de l'aventure d'Unys n'est pas encore écrite.",
+    "Le pont mobile est levé. Inezia, la championne de Méanville, le fait baisser pour ceux qui ont le Badge Volt.",
+  "unova.cheren.route5":
+    "Quatre badges chacun. Voyons qui est le plus fort, {name} ! Pourquoi devenir fort ? Pour battre le Maître, bien sûr.",
+  "unova.visit.clay": "Parler à Bardane",
+  "unova.clay.welcome":
+    "C'est toi qu'Inezia m'envoie ? Je suis Bardane, le patron du coin. J'ai fait baisser le pont, et la Team Plasma en a profité pour filer en ville !",
+  "unova.clay.errand":
+    "Trouve-les, et je t'accepte dans mon Arène. Ils cherchent un endroit où se cacher : essaie le Hangar Frigorifique, au sud.",
+  "unova.lock.coldStorage":
+    "Un conteneur fermé, un froid de canard. Rien à signaler pour le moment.",
+  "unova.reward.coldStorage":
+    "Un sage de la Team Plasma grelottait au fond du conteneur, serré contre ses sbires. Les hommes de Bardane les emmènent tous : l'Arène de Port Yoneuve est ouverte.",
+  "unova.lock.driftveilGym":
+    "Bardane, sur le pas de la porte : « La Team Plasma d'abord, l'Arène après. »",
+  "leader.clay.intro":
+    "Te voilà enfin ! J'ai dû relâcher les gens de la Team Plasma, et ça m'a mis de mauvais poil. Montre-moi ce que tu vaux !",
+  "leader.clay.won":
+    "Tu es jeune, mais tu tapes dur. Prends le Badge Sismique. Je vais dégager la Grotte Électrolithe : une toile de Mygavolt en bouche l'entrée.",
+  "unova.bianca.route6":
+    "{name} ! La Professeure m'a donné quelque chose pour toi, mais d'abord, un combat ! Je veux voir si je peux encore te suivre.",
+  "unova.lock.chargestone":
+    "Une immense toile électrique ferme la grotte. Bardane, à Port Yoneuve, saurait s'en débarrasser.",
+  "unova.n.chargestone":
+    "J'aime cet endroit : des formules, de l'électricité, des Pokémon, et personne pour les enfermer. Ghetis veut savoir quelle sorte de dresseur tu es. Moi aussi.",
+  "unova.lock.mistraltonGym":
+    "L'Arène est vide. Carolina est partie en avion vers la Tour des Cieux, au nord : elle y a vu un Pokémon blessé.",
+  "unova.visit.celestialBell": "Monter en haut de la tour",
+  "unova.skyla.tower":
+    "Le Pokémon que j'ai vu va mieux, je viens de le soigner. Tu venais pour l'Arène ? Sonne d'abord la cloche : elle apaise l'âme des Pokémon.",
+  "unova.celestial.bell": "La cloche résonne au-dessus des nuages.",
+  "unova.skyla.bell":
+    "Quel joli son. Il dit que tu es quelqu'un de fort, et de gentil. Je rentre à Parsemille : je t'attends à l'Arène !",
+  "leader.skyla.intro":
+    "J'adore voler, et c'est encore mieux avec mes Pokémon ! Alors, on décolle ? Que ce combat soit le plus haut de tous !",
+  "leader.skyla.won":
+    "Ton équipe et toi, vous volez plus haut que nous ! Le Badge Jet est à toi. Au nord de la Route 7, le Mont Foré mène à Flocombe.",
+  "unova.lock.twist":
+    "Le Mont Foré est fermé : la suite de l'aventure d'Unys n'est pas encore écrite.",
 };
 
 export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -333,8 +372,45 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.gift.fossil.place": "Have the fossil restored at the Museum",
   "unova.gift.fossil.text":
     "The Plume Fossil found in Relic Castle comes back to life in the Museum's machine: it's {pokemon}!",
+  "person.clay": "Clay",
+  "person.skyla": "Skyla",
   "unova.lock.driftveil":
-    "The drawbridge is up: the rest of the Unova adventure hasn't been written yet.",
+    "The drawbridge is up. Elesa, the Nimbasa Gym Leader, has it lowered for those who have the Bolt Badge.",
+  "unova.cheren.route5":
+    "Four Badges each. Let's see who's stronger, {name}! Why get strong? To beat the Champion, of course.",
+  "unova.visit.clay": "Talk to Clay",
+  "unova.clay.welcome":
+    "You the one Elesa sent? I'm Clay, the boss around here. I had the bridge lowered, and Team Plasma used it to slip into town!",
+  "unova.clay.errand":
+    "Find them, and I'll take your Gym challenge. They need a place to hide: try the Cold Storage, south of here.",
+  "unova.lock.coldStorage": "A closed container, freezing cold. Nothing to report for now.",
+  "unova.reward.coldStorage":
+    "A Team Plasma sage was shivering at the back of the container, huddled with the Grunts. Clay's men take them all away: the Driftveil Gym is open.",
+  "unova.lock.driftveilGym": 'Clay, on the doorstep: "Team Plasma first, the Gym after."',
+  "leader.clay.intro":
+    "Here at last! I had to let those Team Plasma folks go, and it's put me in a foul mood. Show me what you're made of!",
+  "leader.clay.won":
+    "You're young, but you hit hard. Take the Quake Badge. I'll clear Chargestone Cave: a Galvantula web is blocking the way in.",
+  "unova.bianca.route6":
+    "{name}! The Professor gave me something for you, but first, a battle! I want to see if I can still keep up with you.",
+  "unova.lock.chargestone":
+    "A huge electric web blocks the cave. Clay, in Driftveil City, would know how to get rid of it.",
+  "unova.n.chargestone":
+    "I like this place: formulas, electricity, Pokémon, and no one to shut them away. Ghetsis wants to know what kind of Trainer you are. So do I.",
+  "unova.lock.mistraltonGym":
+    "The Gym is empty. Skyla has flown to Celestial Tower, up north: she saw an injured Pokémon there.",
+  "unova.visit.celestialBell": "Climb to the top of the tower",
+  "unova.skyla.tower":
+    "The Pokémon I saw is better now, I just healed it. Did you come for the Gym? Ring the bell first: it soothes the spirits of Pokémon.",
+  "unova.celestial.bell": "The bell rings out above the clouds.",
+  "unova.skyla.bell":
+    "What a lovely sound. It says you're strong, and kind. I'm flying back to Mistralton: I'll be waiting at the Gym!",
+  "leader.skyla.intro":
+    "I love flying, and it's even better with my Pokémon! So, ready for takeoff? Let's make this the highest battle ever!",
+  "leader.skyla.won":
+    "You and your team fly higher than us! The Jet Badge is yours. North of Route 7, Twist Mountain leads to Icirrus City.",
+  "unova.lock.twist":
+    "Twist Mountain is closed: the rest of the Unova adventure hasn't been written yet.",
 };
 
 export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -500,6 +576,43 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.gift.fossil.place": "Revivir el fósil en el Museo",
   "unova.gift.fossil.text":
     "El Fósil Pluma hallado en el Castillo Ancestral revive en la máquina del Museo: ¡es {pokemon}!",
+  "person.clay": "Yakón",
+  "person.skyla": "Gerania",
   "unova.lock.driftveil":
-    "El puente levadizo está alzado: el resto de la aventura de Teselia aún no está escrito.",
+    "El puente levadizo está alzado. Camila, la líder de Ciudad Mayólica, manda bajarlo para quien tiene la Medalla Voltio.",
+  "unova.cheren.route5":
+    "Cuatro medallas cada uno. ¡Veamos quién es más fuerte, {name}! ¿Para qué ser fuerte? Para vencer al Campeón, claro.",
+  "unova.visit.clay": "Hablar con Yakón",
+  "unova.clay.welcome":
+    "¿Tú eres quien me manda Camila? Soy Yakón, el que manda aquí. Hice bajar el puente ¡y el Equipo Plasma aprovechó para colarse!",
+  "unova.clay.errand":
+    "Encuéntralos y aceptaré tu desafío. Buscan un escondite: prueba en los Almacenes Frigoríficos, al sur.",
+  "unova.lock.coldStorage": "Un contenedor cerrado y un frío que pela. Nada que señalar por ahora.",
+  "unova.reward.coldStorage":
+    "Un sabio del Equipo Plasma tiritaba al fondo del contenedor, apretujado entre sus reclutas. Los hombres de Yakón se los llevan: el Gimnasio de Ciudad Fayenza está abierto.",
+  "unova.lock.driftveilGym": "Yakón, en la puerta: «Primero el Equipo Plasma, luego el Gimnasio».",
+  "leader.clay.intro":
+    "¡Por fin llegas! Tuve que soltar a los del Equipo Plasma y estoy de mal humor. ¡Enséñame lo que vales!",
+  "leader.clay.won":
+    "Eres joven, pero pegas fuerte. Toma la Medalla Temblor. Voy a despejar la Cueva Electrorroca: una tela de Galvantula tapa la entrada.",
+  "unova.bianca.route6":
+    "¡{name}! La Profesora me dio algo para ti, pero antes, ¡un combate! Quiero ver si aún puedo seguirte el ritmo.",
+  "unova.lock.chargestone":
+    "Una enorme tela eléctrica cierra la cueva. Yakón, en Ciudad Fayenza, sabría cómo quitarla.",
+  "unova.n.chargestone":
+    "Me gusta este sitio: fórmulas, electricidad, Pokémon y nadie que los encierre. Ghechis quiere saber qué clase de Entrenador eres. Yo también.",
+  "unova.lock.mistraltonGym":
+    "El Gimnasio está vacío. Gerania ha volado a la Torre de los Cielos, al norte: vio allí a un Pokémon herido.",
+  "unova.visit.celestialBell": "Subir a lo alto de la torre",
+  "unova.skyla.tower":
+    "El Pokémon que vi ya está mejor, lo acabo de curar. ¿Venías por el Gimnasio? Toca antes la campana: calma el alma de los Pokémon.",
+  "unova.celestial.bell": "La campana resuena por encima de las nubes.",
+  "unova.skyla.bell":
+    "Qué sonido tan bonito. Dice que eres fuerte y amable. Vuelvo a Ciudad Loza: ¡te espero en el Gimnasio!",
+  "leader.skyla.intro":
+    "¡Me encanta volar, y más con mis Pokémon! ¿Despegamos? ¡Que este combate sea el más alto de todos!",
+  "leader.skyla.won":
+    "¡Tu equipo y tú voláis más alto que nosotros! La Medalla Jet es tuya. Al norte de la Ruta 7, el Monte Tuerca lleva a Ciudad Teja.",
+  "unova.lock.twist":
+    "El Monte Tuerca está cerrado: el resto de la aventura de Teselia aún no está escrito.",
 };
