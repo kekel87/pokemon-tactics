@@ -1,6 +1,7 @@
 import {
   type AdventureTrainer,
   type EdgeLock,
+  facesStarter,
   type Gift,
   KantoFlag,
   KantoKeyItem,
@@ -60,14 +61,9 @@ export function starterFlag(starter: string): string {
   return `${STARTER_FLAG}${starter}`;
 }
 
-/** Le rival de ce starter ? Son équipe compte le starter qui bat celui du joueur. */
-export function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): boolean {
-  const starter = starterOf(save);
-  if (starter === null || (trainer.kind !== "rival" && trainer.kind !== "champion")) {
-    return false;
-  }
-  const counters = regionOf(save).story.rivalStarters[starter] ?? [];
-  return trainer.team.some((member) => counters.includes(member.species));
+/** Ce dresseur se bat-il contre ce joueur ? Un rival et certains champions dépendent de son starter. */
+export function facesPlayer(save: AdventureSave, trainer: AdventureTrainer): boolean {
+  return facesStarter(regionOf(save).story, trainer, starterOf(save));
 }
 
 /**
@@ -77,7 +73,10 @@ export function isOwnRival(save: AdventureSave, trainer: AdventureTrainer): bool
 export function rivalAt(save: AdventureSave, nodeId: string): AdventureTrainer | null {
   const rivals = regionOf(save).trainers.filter(
     (trainer) =>
-      trainer.nodeId === nodeId && trainer.site === undefined && isOwnRival(save, trainer),
+      trainer.nodeId === nodeId &&
+      trainer.site === undefined &&
+      (trainer.kind === "rival" || trainer.kind === "champion") &&
+      facesPlayer(save, trainer),
   );
   return rivals.find((trainer) => !defeated(save, trainer.id)) ?? rivals.at(-1) ?? null;
 }
@@ -109,11 +108,13 @@ function defeated(save: AdventureSave, trainerId: string): boolean {
 }
 
 /** Les élèves de l'Arène de cette ville, puis son champion ; vide sans Arène. */
-export function gymLineup(townId: string): AdventureTrainer[] {
+export function gymLineup(save: AdventureSave, townId: string): AdventureTrainer[] {
   const inTown = Object.values(REGIONS).flatMap(({ trainers }) =>
     trainers.filter((trainer) => trainer.nodeId === townId && trainer.site === undefined),
   );
-  const leader = inTown.find((trainer) => trainer.kind === "gym-leader");
+  const leader = inTown.find(
+    (trainer) => trainer.kind === "gym-leader" && facesPlayer(save, trainer),
+  );
   return leader === undefined
     ? []
     : [...inTown.filter((trainer) => trainer.kind === "route"), leader];
@@ -127,7 +128,7 @@ export function gymLock(save: AdventureSave, townId: string): StoryKey | null {
 
 /** Le prochain combat de l'Arène ; vide si le champion est battu ou s'il n'y a pas d'Arène. */
 export function nextGymOpponents(save: AdventureSave, townId: string): AdventureTrainer[] {
-  const lineup = gymLineup(townId);
+  const lineup = gymLineup(save, townId);
   const leader = lineup.at(-1);
   if (leader === undefined || defeated(save, leader.id)) {
     return [];
@@ -166,7 +167,7 @@ export function rematchTrainers(save: AdventureSave, nodeId: string): AdventureT
 /** Dresseurs de route ou de la Team Rocket postés sur ce nœud et pas encore battus. */
 export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
   // Les élèves d'une Arène se défient par l'action « Arène », pas en arrivant en ville.
-  if (gymLineup(nodeId).length > 0) {
+  if (gymLineup(save, nodeId).length > 0) {
     return [];
   }
   const { trainers, story } = regionOf(save);
@@ -201,9 +202,7 @@ export function siteLock(save: AdventureSave, site: StorySite<StoryKey>): StoryK
 /** La file du lieu, dans l'ordre des données, avec le seul rival du starter du joueur. */
 export function siteLineup(save: AdventureSave, siteId: string): AdventureTrainer[] {
   return regionOf(save).trainers.filter(
-    (trainer) =>
-      trainer.site === siteId &&
-      (trainer.kind !== "rival" && trainer.kind !== "champion" ? true : isOwnRival(save, trainer)),
+    (trainer) => trainer.site === siteId && facesPlayer(save, trainer),
   );
 }
 

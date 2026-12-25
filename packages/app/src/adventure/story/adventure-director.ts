@@ -43,7 +43,7 @@ import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
 import { askPendingMoves, giveSiteReward } from "./after-battle";
-import { REGIONS, regionOf } from "./regions";
+import { REGIONS, regionOf, rivalPerson } from "./regions";
 import { receiveGain } from "./story-gain";
 import {
   leaderSpeech,
@@ -329,7 +329,7 @@ export class AdventureDirector {
 
   /** Un élève d'Arène ou un dresseur de lieu battu : le suivant s'affronte sans repasser par la ville. */
   private async offerNext(trainerId: string, nodeId: string): Promise<void> {
-    const nextInGym = gymLineup(nodeId).some((entry) => entry.id === trainerId)
+    const nextInGym = gymLineup(requireAdventure(), nodeId).some((entry) => entry.id === trainerId)
       ? nextGymOpponents(requireAdventure(), nodeId)
       : [];
     if (nextInGym.length > 0) {
@@ -381,7 +381,7 @@ export class AdventureDirector {
             draft.flags = draft.flags.filter((flag) => flag !== rivalFacedFlag(nodeId));
           });
           await this.host.alert();
-          await dialogue.say(rivalLine(save, event.text));
+          await dialogue.say(rivalLine(save, event.trainer, event.text));
           await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [event.trainer.id] });
           return;
         case "trainers":
@@ -636,9 +636,9 @@ export class AdventureDirector {
       return;
     }
     await this.host.alert();
-    const { rival } = regionOf(save).story;
+    const rival = rivalPerson(save, opponent);
     const text = (opponent.kind === "champion" ? rival.champion?.intro : undefined) ?? rival.site;
-    await this.host.dialogue.say(rivalLine(save, text));
+    await this.host.dialogue.say(rivalLine(save, opponent, text));
     await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [opponent.id] });
   }
 

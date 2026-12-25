@@ -183,8 +183,8 @@ export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolea
 
 /** Le combat contre le rival qui finit l'intro de la région (celui du labo de Kanto). */
 export function isIntroBattle(save: AdventureSave, trainer: AdventureTrainer | undefined): boolean {
-  const { intro, home } = regionOf(save).story;
-  return intro.battle !== undefined && trainer?.kind === "rival" && trainer.nodeId === home;
+  const { intro, tutorialTrainer } = regionOf(save).story;
+  return intro.battle !== undefined && trainer?.id.startsWith(tutorialTrainer) === true;
 }
 
 /**

@@ -34,12 +34,16 @@ export { KantoFlag, KantoKeyItem } from "./adventure/kanto-story";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
 export {
+  badgesOf,
   type EdgeLock,
+  facesStarter,
   type Gift,
   type Legend,
   legendFlag,
+  type OtherRival,
   type QuestGoal,
   type QuestStep,
+  type RegionRival,
   type RegionStory,
   type RivalStage,
   type SpokenLine,
