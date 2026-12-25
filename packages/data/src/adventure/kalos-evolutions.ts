@@ -1,3 +1,4 @@
+import { PokemonGender } from "@pokemon-tactic/core";
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Kalos (PokeAPI, pokemon_evolution.csv), avec les règles de
@@ -19,7 +20,8 @@ export const KALOS_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "flabe-be", to: "floette", level: 19 },
   { from: "skiddo", to: "gogoat", level: 32 },
   { from: "pancham", to: "pangoro", level: 32 },
-  { from: "espurr", to: "meowstic", level: 25 },
+  { from: "espurr", to: "meowstic", level: 25, gender: PokemonGender.Male },
+  { from: "espurr", to: "meowstic-f", level: 25, gender: PokemonGender.Female },
   { from: "honedge", to: "doublade", level: 35 },
   { from: "inkay", to: "malamar", level: 30 },
   { from: "binacle", to: "barbaracle", level: 39 },
