@@ -57,13 +57,13 @@ tampon gagné.
 
 | Tampon | Équipe | Plus haut du champion |
 |---|---|---|
-| Mele-Mele | 14 à 20 | 15 (Pectorius) |
-| Akala | 30 à 38 | 27 (Alyxia) |
-| Ula-Ula | 31 à 55 | 39 (Danh) |
-| Poni | 47 à 63 | 48 (Paulie) |
-| Ligue | 63 à 85 | 58 (Prof. Euphorbe) |
+| Mele-Mele | 12 à 19 | 15 (Pectorius) |
+| Akala | 25 à 37 | 27 (Alyxia) |
+| Ula-Ula | 31 à 57 | 39 (Danh) |
+| Poni | 46 à 67 | 48 (Paulie) |
+| Ligue | 66 à 84 | 58 (Prof. Euphorbe) |
 
-Le Prof. Euphorbe est le mur : neuf défaites en quatre parties sur six. Le robot revient plus fort après entraînement.
+Le Prof. Euphorbe est le mur : six défaites, dans cinq parties sur six. Le robot revient plus fort après entraînement.
 
 ## Espèces absentes du jeu
 
