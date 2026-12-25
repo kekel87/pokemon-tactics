@@ -4,7 +4,7 @@ import { InfoPanel } from "../../pages/combatHud";
 
 // Cahier §3.6 / §7 — rendu issu du bundle de sprites (plan 135). Les sprites + portraits ne
 // shippent plus en 4 fichiers par Pokemon mais en un fichier par dizaine de numéros de Pokédex
-// (`sprites-dex-<n>.bin`) + manifeste + `portraits.png`, téléchargés derrière le splash et le voile de combat, puis
+// (`sprites-dex-<n>.bin`) + manifeste + `portraits.webp`, téléchargés derrière le splash et le voile de combat, puis
 // slicés au runtime. On vérifie que ce
 // chemin de slicing produit bien le rendu attendu — billboard en scène + portrait croppé en DOM —
 // sans tester le pixel (couleur/anim = 👁).
@@ -20,7 +20,7 @@ test("bundle : le combat sandbox monte les billboards Pokemon slicés depuis le 
   await expect.poll(() => scene.countByName("pokemon_plane")).toBe(2);
 });
 
-test("bundle : le portrait de l'InfoPanel est croppé depuis la feuille (`portraits.png`)", async ({
+test("bundle : le portrait de l'InfoPanel est croppé depuis la feuille (`portraits.webp`)", async ({
   page,
   bootSandbox,
 }) => {

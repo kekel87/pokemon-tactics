@@ -33,7 +33,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ...Object.entries(spriteManifest.files).map(
     ([key, { hash }]) => [`assets/sprites/sprites-${key}.bin`, hash] as const,
   ),
-  ["assets/sprites/portraits.png", spriteManifest.portraitGrid.hash],
+  ["assets/sprites/portraits.webp", spriteManifest.portraitGrid.hash],
   ["assets/sprites/item-icons.png", spriteManifest.itemIconGrid.hash],
   ...Object.entries(soundManifest.files).map(
     ([key, hash]) => [`assets/audio/sounds-${key}.bin`, hash] as const,
