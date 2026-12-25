@@ -3,6 +3,7 @@ import { StatName } from "../../enums/stat-name";
 import type { BattleEvent } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveBaseSpeed } from "../effective-base-speed";
+import { forgetAuraStages } from "../forget-aura-stages";
 import { computeMovement } from "../stat-modifier";
 import { TRANSFERABLE_STATS } from "./baton-pass-stats";
 
@@ -29,6 +30,8 @@ export function handleTransferStatStages(context: EffectContext): BattleEvent[] 
       continue;
     }
     const previousTarget = target.statStages[stat];
+    forgetAuraStages(target, stat);
+    forgetAuraStages(caster, stat);
     target.statStages[stat] = casterStage;
     caster.statStages[stat] = 0;
 
