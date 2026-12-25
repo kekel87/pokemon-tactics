@@ -2,9 +2,8 @@ import { BattleEventType } from "../../../enums/battle-event-type";
 import { StatName } from "../../../enums/stat-name";
 import { StatusType } from "../../../enums/status-type";
 import type { BattleEvent } from "../../../types/battle-event";
-import { abilityScaledStages } from "../../ability-scaled-stages";
-import { applyStatStage } from "../../apply-stat-stage";
 import type { EffectContext } from "../../effect-handler-registry";
+import { applyOpponentStatDrop } from "../../opponent-stat-drop";
 import { statManipBlockedBySubstitute } from "../../substitute-system";
 
 const DRENCHED_STATS = [StatName.Attack, StatName.SpAttack, StatName.Speed] as const;
@@ -30,13 +29,23 @@ export function handleVenomDrench(context: EffectContext): BattleEvent[] {
 
   const events: BattleEvent[] = [];
   for (const stat of DRENCHED_STATS) {
-    events.push(
-      ...applyStatStage(
-        target,
-        stat,
-        abilityScaledStages(context.abilityRegistry, target, context.attacker, -1, context.move),
-      ).events,
-    );
+    const drop = applyOpponentStatDrop({
+      state: context.state,
+      abilityRegistry: context.abilityRegistry,
+      itemRegistry: context.itemRegistry,
+      target,
+      targetTypes: context.targetTypesMap.get(target.id) ?? [],
+      source: caster,
+      sourceTypes: context.attackerTypes,
+      stat,
+      stages: -1,
+      move: context.move,
+    });
+    events.push(...drop.events);
+    if (drop.actualChange < 0) {
+      context.shared.loweredPokemonIds ??= new Set<string>();
+      context.shared.loweredPokemonIds.add(target.id);
+    }
   }
   return events;
 }

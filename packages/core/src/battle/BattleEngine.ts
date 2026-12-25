@@ -6,6 +6,7 @@ import {
 import { ignoresOrder } from "../adventure/progression/obedience";
 import { ActionError } from "../enums/action-error";
 import { ActionKind } from "../enums/action-kind";
+import { AuraKind } from "../enums/aura-kind";
 import { BattleEventType } from "../enums/battle-event-type";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
 import { Category } from "../enums/category";
@@ -53,7 +54,12 @@ import type {
 import type { Action, ActionResult } from "../types/action";
 import { Arrival } from "../types/arrival";
 import type { BattleEvent } from "../types/battle-event";
-import { AuraDissipatedReason, StatChangeOrigin, TypeChangeReason } from "../types/battle-event";
+import {
+  AuraDissipatedReason,
+  ProtectionReason,
+  StatChangeOrigin,
+  TypeChangeReason,
+} from "../types/battle-event";
 import type { BattleReplay } from "../types/battle-replay";
 import type { BattleState } from "../types/battle-state";
 import type { CtTimelineEntry } from "../types/ct-timeline-entry";
@@ -96,7 +102,11 @@ import {
 import { applyImpactDamage } from "./apply-impact-damage";
 import { applyStatStage } from "./apply-stat-stage";
 import { asRevealed } from "./as-revealed";
-import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
+import {
+  findActiveAurasProtectingTarget,
+  isProtectedFromStatus,
+  removeAurasOfCaster,
+} from "./aura-system";
 import {
   changeBattleForm,
   formChanged,
@@ -112,6 +122,7 @@ import { ChargeTimeTurnSystem } from "./ChargeTimeTurnSystem";
 import { cheekPouchHeals } from "./cheek-pouch";
 import { isCircumstantiallyImmune } from "./circumstantial-immunity";
 import { clearVolatileState } from "./clear-volatile-state";
+import { effectConditionHolds } from "./condition-eval";
 import { isContactNullified } from "./contact-nullified";
 import { dancersAnswering, receiveTalent } from "./copied-talents";
 import { effectiveCritChance } from "./crit-chance";
@@ -122,7 +133,6 @@ import {
   computeCtGain,
   moveOwnCost,
   speedTempoMultiplier,
-import { effectConditionHolds } from "./condition-eval";
 } from "./ct-costs";
 import {
   type SpeedContext,
@@ -157,7 +167,7 @@ import { nextEchoStreak, resolveDynamicPower } from "./dynamic-power-system";
 import { eatHeldBerry } from "./eat-held-berry";
 import { processEffects } from "./effect-processor";
 import { effectiveAbilityId } from "./effective-ability";
-import { effectiveBaseSpeed, turnOrderBaseSpeed } from "./effective-base-speed";
+import { turnOrderBaseSpeed } from "./effective-base-speed";
 import {
   isAirborneAt,
   isAirborneIgnoringZones,
@@ -277,7 +287,7 @@ import { chewAgain, spentItemReactions } from "./spent-items";
 import { foesBeside, splitPartner } from "./split-hits";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
 import { withStatOrigin } from "./stat-change-origin";
-import { clampStages, computeMovement, isMajorStatus } from "./stat-modifier";
+import { isMajorStatus } from "./stat-modifier";
 import { BIDE_WAIT_TURNS, withStoredDamage } from "./stored-damage";
 import { withStrongerCategory } from "./stronger-category";
 import { ownLossOf, shouldSubstituteBlock } from "./substitute-system";
@@ -685,16 +695,6 @@ export class BattleEngine {
     return replay;
   }
 
-  estimateDamage(
-    attackerId: string,
-    moveId: string,
-    defenderId: string,
-    targetPosition?: Position,
-    attackerPosition?: Position,
-  ): DamageEstimate | null {
-    const currentAttacker = this.state.pokemon.get(attackerId);
-    const currentDefender = this.state.pokemon.get(defenderId);
-    const rawMove = this.moveRegistry.get(moveId);
   /** Boule Pollen heals an ally and strikes nobody but a foe. */
   private sparesFromDamage(
     attacker: PokemonInstance,
@@ -708,6 +708,16 @@ export class BattleEngine {
     );
   }
 
+  estimateDamage(
+    attackerId: string,
+    moveId: string,
+    defenderId: string,
+    targetPosition?: Position,
+    attackerPosition?: Position,
+  ): DamageEstimate | null {
+    const currentAttacker = this.state.pokemon.get(attackerId);
+    const currentDefender = this.state.pokemon.get(defenderId);
+    const rawMove = this.moveRegistry.get(moveId);
     if (!currentAttacker || !currentDefender || !rawMove) {
       return null;
     }
@@ -733,6 +743,9 @@ export class BattleEngine {
     if (!this.meetsUsageConditions(currentAttacker, effectiveMove)) {
       return null;
     }
+    if (this.sparesFromDamage(currentAttacker, currentDefender, effectiveMove)) {
+      return null;
+    }
     const attackerTypes = this.effectiveTypesOf(attacker);
     const defenderTypes = this.effectiveTypesOf(currentDefender);
     const priorityGuard = priorityGuardOf(
@@ -743,9 +756,6 @@ export class BattleEngine {
       effectiveMove,
     );
     // Same resolution as the real hit — including a pending CALLED move (Métronome / Blabla Dodo /
-    if (this.sparesFromDamage(currentAttacker, currentDefender, effectiveMove)) {
-      return null;
-    }
     // Photocopie), which is committed before the confirm phase. Resolving only Force Nature here left
     // the preview describing the *caller*: "Métronome, 0 dégât, type Normal" for an incoming
     // Lance-Flammes. `resolveEffectiveMove` already folds in Force Nature and Champlification.
@@ -3912,7 +3922,6 @@ export class BattleEngine {
   private applyGroundingTerrainTick(mon: PokemonInstance, events: BattleEvent[]): void {
     this.applyEntryHazardsOnPath(mon, [{ ...mon.position }], events);
     if (mon.currentHp <= 0) {
-      this.handleKo(mon.id, events);
       return;
     }
     const terrainResult = this.terrainTickHandler(mon.id, this.state);
@@ -5954,10 +5963,10 @@ export class BattleEngine {
         const abilityBlock = this.abilityBlockOf(pokemon, status);
         const blockEvents = abilityBlock.blocked
           ? abilityBlock.events
-          : flowerVeilBlock(
+          : (flowerVeilBlock(
               { state: this.state, target: pokemon, targetTypes: types, source: null },
               status,
-            );
+            ) ?? this.fieldBlockOfHazardStatus(pokemon, types, status));
         if (blockEvents !== undefined) {
           this.report(blockEvents, events);
           return;
@@ -5978,26 +5987,90 @@ export class BattleEngine {
         return;
       }
       case EntryHazardKind.StickyWeb: {
-        const currentStage = pokemon.statStages[StatName.Speed];
-        const newStage = clampStages(currentStage, -1);
-        if (newStage === currentStage) {
-          return;
-        }
-        pokemon.statStages[StatName.Speed] = newStage;
-        pokemon.hasFreshStatDrop = true;
-        pokemon.derivedStats.movement = computeMovement(effectiveBaseSpeed(pokemon), newStage);
-        const webEvent: BattleEvent = {
-          type: BattleEventType.EntryHazardTriggered,
-          pokemonId: pokemon.id,
-          kind: cell.kind,
-          tile: { ...cell.tile },
-          speedStages: newStage - currentStage,
-        };
-        this.emit(webEvent);
-        events.push(webEvent);
+        this.applyStickyWeb(pokemon, cell, types, events);
         return;
       }
     }
+  }
+
+  /** Champ Brumeux and Rune Protect keep the poison of Pics Toxik away; undefined when neither does. */
+  private fieldBlockOfHazardStatus(
+    pokemon: PokemonInstance,
+    types: PokemonType[],
+    status: StatusType,
+  ): BattleEvent[] | undefined {
+    const safeguard = findActiveAurasProtectingTarget(this.state, pokemon, AuraKind.Safeguard)[0];
+    if (safeguard !== undefined) {
+      return [
+        {
+          type: BattleEventType.StatusBlocked,
+          pokemonId: pokemon.id,
+          status,
+          reason: ProtectionReason.Safeguard,
+          protectingCasterId: safeguard.casterPokemonId,
+        },
+      ];
+    }
+    return isOnFieldTerrain(this.state, pokemon, types, FieldTerrain.Misty)
+      ? [
+          {
+            type: BattleEventType.StatusBlocked,
+            pokemonId: pokemon.id,
+            status,
+            reason: ProtectionReason.MistyTerrain,
+          },
+        ]
+      : undefined;
+  }
+
+  /**
+   * Toile Gluante: a trap belongs to nobody, so its victim stands as its own source. Corps Sain and
+   * Talisman Sain hold the drop, Contestation turns it; Armure Miroir has nobody to send it back to.
+   */
+  private applyStickyWeb(
+    pokemon: PokemonInstance,
+    cell: EntryHazardCell,
+    types: PokemonType[],
+    events: BattleEvent[],
+  ): void {
+    const abilityRegistry = this.abilityRegistry ?? undefined;
+    const stages = abilityScaledStages(abilityRegistry, pokemon, pokemon, -1);
+    const block =
+      stages < 0
+        ? resolveOpponentStatDropBlock({
+            state: this.state,
+            abilityRegistry,
+            itemRegistry: this.itemRegistry ?? undefined,
+            target: pokemon,
+            targetTypes: types,
+            source: pokemon,
+            sourceTypes: types,
+            stat: StatName.Speed,
+            stages,
+            isBounced: true,
+          })
+        : undefined;
+    if (block?.blocked) {
+      this.report(block.events, events);
+      return;
+    }
+    const { events: statEvents, actualChange } = applyStatStage(pokemon, StatName.Speed, stages);
+    if (actualChange < 0) {
+      this.report(
+        [
+          {
+            type: BattleEventType.EntryHazardTriggered,
+            pokemonId: pokemon.id,
+            kind: cell.kind,
+            tile: { ...cell.tile },
+            speedStages: actualChange,
+          },
+        ],
+        events,
+      );
+      return;
+    }
+    this.report(statEvents, events);
   }
 
   private dealEntryHazardDamage(
