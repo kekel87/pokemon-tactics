@@ -36,6 +36,8 @@ export function applyStatStage(
   if (actualChange > 0) {
     // Action clock (B3): mark a fresh, un-cashed stat boost (parity with statsRaisedThisTurn).
     pokemon.hasFreshStatBoost = true;
+  } else {
+    pokemon.hasFreshStatDrop = true;
   }
 
   if (stat === StatName.Speed) {

@@ -104,6 +104,12 @@ export interface TacticalOverride {
   uproarAura?: boolean;
   firstActionOnly?: boolean;
   failsUnlessTargetAggressive?: boolean;
+  /** Fizzles on a target that holds nothing (Esprit Frappeur). */
+  requiresTargetItem?: boolean;
+  /** Fizzles on a target standing on no field terrain (Métalliroue). */
+  requiresTargetFieldTerrain?: boolean;
+  /** Stat raised for each foe the move knocks out (Dard Mortel). */
+  boostOnKo?: { stat: StatName; stages: number };
   failsWithoutStockpile?: boolean;
   chargeReaction?: ChargeReaction;
   cannotKo?: boolean;
@@ -2306,12 +2312,12 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     effects: [{ kind: EffectKind.SwapAllyPositions }],
   },
   // --- Content Batch G1 moves (dégâts pur physique, plan 102) ---
-  // Riders complexes différés (cf. plan 102) : throat-chop sound-lock, lash-out/temper-flare/
-  // fury-cutter power conditionnel, ice-spinner/steel-roller terrain, supercell-slam crash,
-  // fell-stinger KO-boost, psychic-fangs/raging-bull screen-break, poltergeist item-check.
   "throat-chop": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [
+      { kind: EffectKind.Damage },
+      { kind: EffectKind.Status, status: StatusType.SoundBlocked, chance: 100 },
+    ],
   },
   trailblaze: {
     targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
@@ -2361,6 +2367,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "lash-out": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.SelfLoweredDouble },
   },
   "flame-charge": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
@@ -2371,7 +2378,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "ice-spinner": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.ClearFieldTerrain }],
   },
   "fire-fang": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -2384,6 +2391,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "temper-flare": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.PreviousMoveFailedDouble },
   },
   "steel-wing": {
     targeting: { kind: TargetingKind.Slash },
@@ -2401,6 +2409,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "supercell-slam": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 3 },
     effects: [{ kind: EffectKind.Damage }],
+    crashOnMiss: { fraction: 0.5 },
   },
   "thunder-fang": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -2437,6 +2446,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "fury-cutter": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    dynamicPower: { kind: DynamicPowerKind.SuccessStreakDouble, maxPower: 160 },
   },
   "hammer-arm": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
@@ -2482,6 +2492,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   poltergeist: {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 3 } },
     effects: [{ kind: EffectKind.Damage }],
+    requiresTargetItem: true,
   },
   "bullet-punch": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
@@ -2490,6 +2501,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "fell-stinger": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    boostOnKo: { stat: StatName.Attack, stages: 3 },
   },
   "mach-punch": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 2 },
@@ -2532,7 +2544,8 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "steel-roller": {
     targeting: { kind: TargetingKind.Dash, maxDistance: 4 },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [{ kind: EffectKind.Damage }, { kind: EffectKind.ClearFieldTerrain }],
+    requiresTargetFieldTerrain: true,
   },
 
   // --- Content Batch G2 moves (dégâts spécial + multi-hit, plan 103) ---

@@ -298,6 +298,8 @@ export type BattleEvent =
       pokemonId: string;
       itemId: string;
       targetIds: string[];
+      /** Esprit Frappeur throws the item at the one that holds it. */
+      turnsOnHolder?: true;
     }
   | {
       type: typeof BattleEventType.HeldItemConsumed;

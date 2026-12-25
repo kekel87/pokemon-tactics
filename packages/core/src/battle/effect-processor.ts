@@ -45,6 +45,7 @@ import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
 import { handleBreakFree } from "./handlers/handle-break-free";
 import { handleBreakProtection } from "./handlers/handle-break-protection";
 import { handleBurnTargetItem } from "./handlers/handle-burn-target-item";
+import { handleClearFieldTerrain } from "./handlers/handle-clear-field-terrain";
 import { handleCureTargetStatus } from "./handlers/handle-cure-target-status";
 import { handleCureTeamStatus } from "./handlers/handle-cure-team-status";
 import { handleDamage } from "./handlers/handle-damage";
@@ -215,6 +216,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.ArmGuaranteedCrit, handleArmGuaranteedCrit);
   registry.register(EffectKind.HalveTargetHp, handleSuperFang);
   registry.register(EffectKind.SmackDown, handleSmackDown);
+  registry.register(EffectKind.ClearFieldTerrain, handleClearFieldTerrain);
   registry.register(EffectKind.SetAbility, handleSetAbility);
   registry.register(EffectKind.SuppressAbility, handleSuppressAbility);
   registry.register(EffectKind.CopyAbility, handleCopyAbility);

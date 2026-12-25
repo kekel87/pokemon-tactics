@@ -9,6 +9,7 @@ const TIMED_VOLATILES = [
   StatusType.Disabled,
   StatusType.Encored,
   StatusType.HealBlocked,
+  StatusType.SoundBlocked,
   StatusType.Telekinesis,
   StatusType.Electrified,
 ] as const;

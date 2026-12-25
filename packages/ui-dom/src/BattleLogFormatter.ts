@@ -170,6 +170,7 @@ const LOGGED_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Frozen,
   StatusType.Grudge,
   StatusType.HealBlocked,
+  StatusType.SoundBlocked,
   StatusType.Infatuated,
   StatusType.Ingrain,
   StatusType.Paralyzed,
@@ -475,10 +476,12 @@ export function formatBattleEvent(
         return null;
       }
       const pokemonName = context.getPokemonName(event.pokemonId);
-      const message = translate("battleLog.heldItemActivated", {
-        itemName,
-        pokemonName,
-      });
+      const message = translate(
+        event.turnsOnHolder === true
+          ? "battleLog.heldItemTurnsOnHolder"
+          : "battleLog.heldItemActivated",
+        { itemName, pokemonName },
+      );
       return { message, color: BattleLogColors.item, pokemonIds: [event.pokemonId] };
     }
 

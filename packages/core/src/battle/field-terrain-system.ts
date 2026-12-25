@@ -97,6 +97,13 @@ export function isOnFieldTerrain(
   return getFieldTerrainAt(state, pokemon.position) === kind;
 }
 
+/** Wipes out every field terrain covering `position`, and returns them. */
+export function removeFieldTerrainsAt(state: BattleState, position: Position): FieldZone[] {
+  const removed = state.fieldTerrains.filter((zone) => zoneContains(zone, position));
+  state.fieldTerrains = state.fieldTerrains.filter((zone) => !removed.includes(zone));
+  return removed;
+}
+
 export function getActiveZonesOfKind(state: BattleState, kind: FieldTerrain): FieldZone[] {
   return state.fieldTerrains.filter((zone) => zone.kind === kind);
 }

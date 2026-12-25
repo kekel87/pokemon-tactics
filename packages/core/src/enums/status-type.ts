@@ -29,6 +29,8 @@ export const StatusType = {
   Imprisoning: "imprisoning",
   /** Heal Block ("Anti-Soin") volatile: 2 turns, blocks using heal moves and receiving any heal. */
   HealBlocked: "heal-blocked",
+  /** Exécu-Son (throat-chop) volatile: 2 turns without sound moves. */
+  SoundBlocked: "sound-blocked",
   /**
    * Lien du Destin (destiny-bond) volatile: set on the caster until its next turn. If the caster is
    * KO'd while it holds, the Pokémon that dealt the killing blow faints too.

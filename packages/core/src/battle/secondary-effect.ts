@@ -10,6 +10,7 @@ const SURE_SECONDARY_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusType.Flinch,
   StatusType.SyrupCovered,
   StatusType.Salted,
+  StatusType.SoundBlocked,
 ]);
 
 /**

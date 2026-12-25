@@ -47,6 +47,7 @@ const VOLATILE_STATUSES: ReadonlySet<StatusType> = new Set([
   StatusTypeEnum.Taunted,
   StatusTypeEnum.Charged,
   StatusTypeEnum.HealBlocked,
+  StatusTypeEnum.SoundBlocked,
   StatusTypeEnum.Tormented,
   StatusTypeEnum.Identified,
   StatusTypeEnum.Telekinesis,
@@ -501,6 +502,7 @@ export function getStatusDuration(
     case StatusTypeEnum.Taunted:
       return 3;
     case StatusTypeEnum.HealBlocked:
+    case StatusTypeEnum.SoundBlocked:
       return 2;
     case StatusTypeEnum.Telekinesis:
     case StatusTypeEnum.SyrupCovered:
