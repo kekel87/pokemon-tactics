@@ -89,10 +89,10 @@ export const SINNOH_MAP: RegionMap = {
     "lake-valor": placeAt(2450, 588),
     "lake-acuity": placeAt(2148, 172),
     "stark-mountain": placeAt(2487.9, 148),
+    "iron-island": placeAt(1989, 376),
     "great-marsh": placeAt(2375, 602),
   },
   elbows: {
-    "route-224-1>route-224-2": [["to", "from"]],
     "route-217-5>snowpoint-city": [["to", "from"]],
     "hearthome-city>route-212-1": [["to", "from"]],
     "eterna-city>route-206-1": [["to", "from"]],
@@ -121,6 +121,17 @@ export const SINNOH_MAP: RegionMap = {
     "route-213-3>lake-valor": [["from", "to"]],
     "route-217-4>lake-acuity": [["from", "to"]],
     "canalave-city>iron-island": [["from", "to"]],
+    // La Route 218 passe par la baie : plus au sud, le prototype n'a pas d'eau.
+    "route-218-2>route-218-1": [
+      ["from", at(0, 536)[1]],
+      ["to", at(0, 536)[1]],
+    ],
+    // La mer au sud de Littorella, jusqu'à la baie du sud-est.
+    "route-219-1>route-220-1": [
+      ["from", at(0, 689)[1]],
+      ["to", at(0, 689)[1]],
+    ],
+    "route-220-1>route-220-2": [["from", "to"]],
     // De part et d'autre du Lac Savoir et du Lac Courage.
     "route-217-4>route-217-5": [
       [at(2120, 0)[0], "from"],
@@ -188,8 +199,20 @@ export const SINNOH_MAP: RegionMap = {
     "route-203-2": at(2066, 570),
     "route-204-1": at(2036.4, 548),
     "route-204-2": at(2036.4, 496),
-    "route-224-1": at(2588.3, 384),
+    "route-218-1": at(1996, 550),
+    "route-218-2": at(1956, 548),
+    "route-219-1": at(2036.4, 681),
+    "route-220-1": at(2002, 705),
+    "route-220-2": at(2030, 735),
+    "route-221-1": at(2090, 735),
+    "route-221-2": at(2090, 715),
+    "route-221-3": at(2090, 696),
+    "route-223-4": at(2563.2, 451),
+    "route-224-1": at(2613.3, 405),
+    "route-226-1": at(2431, 243.9),
   },
+  // Le prototype les croyait à terre.
+  waterSteps: new Set(["route-220-1", "route-220-2", "route-223-1"]),
   addedSteps: [
     // La sortie de la grotte garde le chemin des Colonnes Lances.
     { id: "mt-coronet-exit", route: 208, at: at(2200, 544.9) },
