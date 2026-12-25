@@ -43,6 +43,9 @@ type ParticleOptions = Partial<
   Omit<Particle, "strip" | "from" | "to" | "startMs" | "lifeMs" | "tint" | "sprite" | "frame">
 >;
 
+/** A drop of water on its own: the strip opens on a ball as big as the Pokémon. */
+export const WATER_DROP_FRAMES = [1, 4] as const;
+
 export const UNTINTED = new Color4(1, 1, 1, 1);
 
 export function raised(point: Vector3, height: number): Vector3 {
