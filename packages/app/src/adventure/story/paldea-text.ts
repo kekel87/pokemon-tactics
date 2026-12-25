@@ -29,7 +29,7 @@ export const PALDEA_FR = {
     "Il y a un terrain de combat sur la plage. Tu devines la suite ? En garde !",
   "paldea.nemona.champion":
     "C'est toi qui as gagné une Ligue ailleurs ? Et tu habites à côté de chez moi ? J'ai trop de chance !",
-  "paldea.nemona.wonFirst": "Oh, j'adore ! Ton premier combat, et tu te bats déjà comme ça ?",
+  "paldea.nemona.wonFirst": "Oh, j'adore ! Notre premier combat, et tu te bats déjà comme ça ?",
   "paldea.nemona.lostFirst": "Bien joué quand même ! Tu verras, on progresse vite à deux.",
   "paldea.nemona.afterFirst":
     "Rendez-vous à l'école, à Mesaledo ! En route, les dresseurs ne se battent que si tu les défies. Tiens… tu as entendu ce cri, du côté de la grotte ?",
@@ -110,6 +110,7 @@ export const PALDEA_FR = {
     "Je croyais la piste finie pour moi. Tu m'as rappelé pourquoi j'aimais ça. Prends le badge.",
   "person.rika": "Cayenn",
   "person.sada-ai": "Prof. Olim",
+  "paldea.wording.leagueLost": "Tu as perdu… Il faudra reprendre depuis le premier combat.",
   "paldea.wording.titan": "{pokemon} surgit ! L'épice le rend plus fort.",
   "paldea.wording.titanBack":
     "Le Dominant a fui vers son épice. Il l'avale et revient, plus fort !",
@@ -153,7 +154,7 @@ export const PALDEA_FR = {
   "paldea.herb.sweet":
     "Koraidon vole la moitié de ton sandwich. Ses pattes frémissent : le voilà qui file comme le vent !",
   "paldea.arven.sweetAfter":
-    "L'autre sandwich est pour Dogrino. Il est blessé depuis longtemps, et rien ne le soigne. Regarde… il a ouvert les yeux !",
+    "L'autre sandwich est pour Dogrino. Il est blessé depuis longtemps, et rien ne le soigne. Regarde… il remue la queue !",
   "paldea.arven.bitter": "Amère, celle-là. Il faut du fromage, et beaucoup. Fais-moi confiance.",
   "paldea.herb.bitter":
     "Koraidon avale sa part, court vers l'eau et plonge. Il sait nager de nouveau !",
@@ -170,14 +171,14 @@ export const PALDEA_FR = {
   "paldea.herb.sour":
     "Koraidon grimpe sur un rocher, écarte sa collerette et plane jusqu'à toi, très fier.",
   "paldea.arven.sourAfter":
-    "Dogrino s'est levé ! Il a marché jusqu'à moi ! Il ne manque plus qu'une épice.",
-  "paldea.arven.spicy": "La dernière. Ma meilleure recette. S'il te plaît, Dogrino… goûte.",
+    "Dogrino s'est levé ! Il a marché jusqu'à moi ! Chaque épice lui fait du bien.",
+  "paldea.arven.spicy": "Celle-là, c'est pour ma meilleure recette. S'il te plaît, Dogrino… goûte.",
   "paldea.herb.spicy":
-    "Dogrino se redresse, aboie et renverse Pepper, qui rit et pleure en même temps. Koraidon grimpe à la falaise pour mieux voir.",
+    "Dogrino goûte, aboie et lèche la joue de Pepper, qui rit et pleure en même temps. Koraidon grimpe à la falaise pour mieux voir.",
   "paldea.arven.spicyAfter":
-    "Il est guéri. Grâce à toi. Retrouve-moi au phare de Cuchalaga, j'ai quelque chose à te demander.",
+    "Il va mieux, grâce à toi. Quand il aura goûté les cinq épices, retrouve-moi au phare de Cuchalaga.",
   "leader.paldea-arven-herbs.intro":
-    "Ma mère nous appelle dans la Zone Zéro. C'est dangereux : je veux voir ce que tu vaux. Dogrino nous regarde, alors je donne tout !",
+    "Dogrino est guéri, grâce à toi ! Mais ma mère nous appelle dans la Zone Zéro. C'est dangereux : je veux voir ce que tu vaux.",
   "leader.paldea-arven-herbs.won":
     "Avec toi, je peux y retourner. Dogrino, tu nous attendras ici, au soleil.",
   "paldea.site.segin": "Repaire du Groupe Segin",
@@ -199,7 +200,7 @@ export const PALDEA_FR = {
   "leader.paldea-star-ortega.intro": "Tu salis mon tapis ! Mes Fée vont te raccompagner, et vite !",
   "leader.paldea-star-ortega.won": "Ce n'est pas juste ! J'avais tout réglé au millimètre…",
   "leader.paldea-star-eri.intro":
-    "Mes amis sont tous tombés. Je suis la dernière, et je ne reculerai pas.",
+    "C'est moi qui protège la Team Star. Pour mes amis, je ne reculerai pas.",
   "leader.paldea-star-eri.won": "J'ai tout donné. Pardon, les amis. Pardon, Big Boss…",
   "paldea.reward.segin":
     "Brome te remet son badge Star. Il composait la musique de la bande. « Sans eux, je mangeais tout seul », dit-il.",
@@ -357,7 +358,7 @@ export const PALDEA_EN = {
     "There's a battlefield on the beach. Guess what comes next? Let's battle!",
   "paldea.nemona.champion":
     "You're the one who won a League elsewhere? And you live next door? I'm so lucky!",
-  "paldea.nemona.wonFirst": "Oh, I love it! Your first battle, and you already fight like that?",
+  "paldea.nemona.wonFirst": "Oh, I love it! Our first battle, and you already fight like that?",
   "paldea.nemona.lostFirst": "Well played all the same! You'll see, we improve fast together.",
   "paldea.nemona.afterFirst":
     "See you at school, in Mesagoza! On the way, Trainers only battle if you challenge them. Wait… did you hear that cry, over by the cave?",
@@ -435,6 +436,7 @@ export const PALDEA_EN = {
     "I thought the slopes were over for me. You reminded me why I loved them. Take the Badge.",
   "person.rika": "Rika",
   "person.sada-ai": "Professor Sada",
+  "paldea.wording.leagueLost": "You lost… You'll have to start again from the first battle.",
   "paldea.wording.titan": "{pokemon} appears! The herb makes it stronger.",
   "paldea.wording.titanBack":
     "The Titan has fled to its herb. It gulps it down and comes back stronger!",
@@ -477,7 +479,7 @@ export const PALDEA_EN = {
   "paldea.herb.sweet":
     "Koraidon steals half your sandwich. Its legs quiver: off it goes, fast as the wind!",
   "paldea.arven.sweetAfter":
-    "The other sandwich is for Mabosstiff. He's been hurt for so long, and nothing helps. Look… he opened his eyes!",
+    "The other sandwich is for Mabosstiff. He's been hurt for so long, and nothing helps. Look… he's wagging his tail!",
   "paldea.arven.bitter": "This one's bitter. It needs cheese, and plenty of it. Trust me.",
   "paldea.herb.bitter":
     "Koraidon swallows its share, runs to the water and dives in. It can swim again!",
@@ -493,14 +495,14 @@ export const PALDEA_EN = {
     "A Pokémon like that… That's the kind of beast that hurt Mabosstiff. Come on, let's cook. It'll calm me down.",
   "paldea.herb.sour":
     "Koraidon climbs a rock, spreads its frill and glides down to you, very proud.",
-  "paldea.arven.sourAfter": "Mabosstiff stood up! He walked over to me! Only one herb to go.",
-  "paldea.arven.spicy": "The last one. My best recipe. Please, Mabosstiff… have a bite.",
+  "paldea.arven.sourAfter": "Mabosstiff stood up! He walked over to me! Every herb does him good.",
+  "paldea.arven.spicy": "This one is for my best recipe. Please, Mabosstiff… have a bite.",
   "paldea.herb.spicy":
-    "Mabosstiff springs up, barks and knocks Arven over, who laughs and cries at once. Koraidon climbs the cliff for a better view.",
+    "Mabosstiff takes a bite, barks and licks the cheek of Arven, who laughs and cries at once. Koraidon climbs the cliff for a better view.",
   "paldea.arven.spicyAfter":
-    "He's healed. Thanks to you. Meet me at the lighthouse on Poco Path, there's something I need to ask you.",
+    "He's better, thanks to you. Once he has tasted all five herbs, meet me at the lighthouse on Poco Path.",
   "leader.paldea-arven-herbs.intro":
-    "My mother is calling us down to Area Zero. It's dangerous: I want to see what you've got. Mabosstiff is watching, so I'm giving it my all!",
+    "Mabosstiff is healed, thanks to you! But my mother is calling us down to Area Zero. It's dangerous: I want to see what you've got.",
   "leader.paldea-arven-herbs.won":
     "With you, I can go back there. Mabosstiff, you'll wait for us here, in the sun.",
   "paldea.site.segin": "Segin Squad's Base",
@@ -521,7 +523,7 @@ export const PALDEA_EN = {
     "You're dirtying my carpet! My Fairy types will show you out, and fast!",
   "leader.paldea-star-ortega.won": "It's not fair! I had everything tuned to perfection…",
   "leader.paldea-star-eri.intro":
-    "My friends have all fallen. I'm the last one, and I won't back down.",
+    "I'm the one who protects Team Star. For my friends, I won't back down.",
   "leader.paldea-star-eri.won": "I gave it everything. Sorry, everyone. Sorry, Big Boss…",
   "paldea.reward.segin":
     'Giacomo hands you his Star Badge. He wrote the crew\'s music. "Without them, I ate alone," he says.',
@@ -673,7 +675,7 @@ export const PALDEA_ES = {
     "Hay un campo de combate en la playa. ¿Adivinas lo que sigue? ¡A combatir!",
   "paldea.nemona.champion":
     "¿Has ganado una Liga en otra región y vives al lado de mi casa? ¡Qué suerte tengo!",
-  "paldea.nemona.wonFirst": "¡Me encanta! ¿Tu primer combate y ya luchas así?",
+  "paldea.nemona.wonFirst": "¡Me encanta! ¿Nuestro primer combate y ya luchas así?",
   "paldea.nemona.lostFirst": "¡Bien jugado de todos modos! Ya verás, juntos se mejora rápido.",
   "paldea.nemona.afterFirst":
     "¡Nos vemos en la academia, en Ciudad Meseta! Por el camino, los Entrenadores solo combaten si los retas. Oye… ¿has oído ese grito, por la gruta?",
@@ -752,6 +754,7 @@ export const PALDEA_ES = {
     "Creía que las pistas se habían acabado para mí. Me has recordado por qué me gustaban. Toma la medalla.",
   "person.rika": "Cayena",
   "person.sada-ai": "Prof. Albora",
+  "paldea.wording.leagueLost": "Has perdido… Habrá que volver a empezar desde el primer combate.",
   "paldea.wording.titan": "¡Aparece {pokemon}! La especia lo hace más fuerte.",
   "paldea.wording.titanBack":
     "El dominante ha huido hacia su especia. ¡Se la come y vuelve con más fuerza!",
@@ -795,7 +798,7 @@ export const PALDEA_ES = {
   "paldea.herb.sweet":
     "Koraidon te roba medio bocadillo. Le tiemblan las patas: ¡sale disparado como el viento!",
   "paldea.arven.sweetAfter":
-    "El otro bocadillo es para Mabosstiff. Lleva mucho tiempo herido y nada lo cura. Mira… ¡ha abierto los ojos!",
+    "El otro bocadillo es para Mabosstiff. Lleva mucho tiempo herido y nada lo cura. Mira… ¡mueve la cola!",
   "paldea.arven.bitter": "Esta es amarga. Hace falta queso, y mucho. Confía en mí.",
   "paldea.herb.bitter":
     "Koraidon se traga su parte, corre hacia el agua y se zambulle. ¡Vuelve a nadar!",
@@ -812,14 +815,14 @@ export const PALDEA_ES = {
   "paldea.herb.sour":
     "Koraidon trepa a una roca, abre su gorguera y planea hasta ti, con mucho orgullo.",
   "paldea.arven.sourAfter":
-    "¡Mabosstiff se ha levantado! ¡Ha caminado hasta mí! Solo falta una especia.",
-  "paldea.arven.spicy": "La última. Mi mejor receta. Por favor, Mabosstiff… pruébalo.",
+    "¡Mabosstiff se ha levantado! ¡Ha caminado hasta mí! Cada especia le sienta bien.",
+  "paldea.arven.spicy": "Esta es para mi mejor receta. Por favor, Mabosstiff… pruébalo.",
   "paldea.herb.spicy":
-    "Mabosstiff se levanta, ladra y derriba a Damián, que ríe y llora a la vez. Koraidon trepa por el acantilado para ver mejor.",
+    "Mabosstiff lo prueba, ladra y lame la mejilla de Damián, que ríe y llora a la vez. Koraidon trepa por el acantilado para ver mejor.",
   "paldea.arven.spicyAfter":
-    "Está curado. Gracias a ti. Ven a verme al faro del Sendero de Cahíz, tengo que pedirte algo.",
+    "Está mejor, gracias a ti. Cuando haya probado las cinco especias, ven a verme al faro del Sendero de Cahíz.",
   "leader.paldea-arven-herbs.intro":
-    "Mi madre nos llama desde el Área Cero. Es peligroso: quiero ver de qué eres capaz. Mabosstiff nos mira, ¡así que lo daré todo!",
+    "¡Mabosstiff está curado, gracias a ti! Pero mi madre nos llama desde el Área Cero. Es peligroso: quiero ver de qué eres capaz.",
   "leader.paldea-arven-herbs.won":
     "Contigo puedo volver allí. Mabosstiff, tú nos esperarás aquí, al sol.",
   "paldea.site.segin": "Base del Escuadrón Segin",
@@ -843,7 +846,7 @@ export const PALDEA_ES = {
     "¡Me estás ensuciando la alfombra! ¡Mis Pokémon de tipo Hada te enseñarán la salida!",
   "leader.paldea-star-ortega.won": "¡No es justo! Lo tenía todo medido al milímetro…",
   "leader.paldea-star-eri.intro":
-    "Todos mis amigos han caído. Soy la última, y no voy a retroceder.",
+    "Soy yo quien protege al Team Star. Por mis amigos, no retrocederé.",
   "leader.paldea-star-eri.won": "Lo he dado todo. Perdón, amigos. Perdón, jefa…",
   "paldea.reward.segin":
     "Anán te entrega su medalla Star. Componía la música del grupo. «Sin ellos, comía solo», dice.",

@@ -119,6 +119,7 @@ export const PALDEA_STORY = {
   wording: {
     "trial.next": "paldea.wording.titanBack",
     "trial.totem": "paldea.wording.titan",
+    "league.lost": "paldea.wording.leagueLost",
   },
   home: "cabo-poco",
   gateway: "paldea-league",
