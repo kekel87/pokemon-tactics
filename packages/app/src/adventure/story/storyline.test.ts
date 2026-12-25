@@ -19,6 +19,7 @@ import {
   pendingTrainers,
   rematchLevel,
   rivalAt,
+  rivalGuards,
   rollWildFoes,
   siteById,
   siteLineup,
@@ -56,6 +57,18 @@ describe("storyline", () => {
     expect(
       lockBetween(saveWith([Flag.IntroDone, Flag.ParcelDelivered]), "viridian-city", "route-2-1"),
     ).toBeNull();
+  });
+
+  it("Arven waits at the lighthouse to open the way to Los Platos, until he is fought", () => {
+    const save = newAdventureSave("Red", "paldea");
+    save.team.push(createOwnedPokemon(save, "sprigatito", 5, () => 0));
+    save.flags.push(starterFlag("sprigatito"));
+    expect(lockBetween(save, "poco-path-2", "los-platos")).toBe("paldea.lock.lighthouse");
+    expect(rivalGuards(save, "poco-path-2", "los-platos")).toBe(true);
+    expect(rivalGuards(save, "poco-path-1", "poco-path-2")).toBe(false);
+
+    save.defeatedTrainers.push(rivalAt(save, "poco-path-2")?.id ?? "");
+    expect(rivalGuards(save, "poco-path-2", "los-platos")).toBe(false);
   });
 
   it("Route 3 needs the Boulder Badge, Route 9 needs Cut and the Cascade Badge", () => {

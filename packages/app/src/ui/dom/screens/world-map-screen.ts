@@ -21,6 +21,7 @@ import {
   lockBetween,
   lockedNodes,
   nextQuestNodes,
+  rivalGuards,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
 import { wildSightings } from "../../../adventure/story/wild-sightings";
@@ -246,10 +247,16 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
       current.lockedGuard = (target) => {
         const save = requireAdventure();
         const path = current.pathTo(target) ?? [];
-        let from = current.traveller.node;
+        const start = current.traveller.origin;
+        let from = start;
         for (const step of path) {
           const lock = lockBetween(save, from, step.to);
           if (lock !== null) {
+            // Le rival qui tient le passage attend plus loin sur le chemin : Red va jusqu'à lui.
+            if (from !== start && rivalGuards(save, from, step.to)) {
+              current.travelTo(from);
+              return;
+            }
             director.play({ kind: "lock", text: lock }, from);
             return;
           }

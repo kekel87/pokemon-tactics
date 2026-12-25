@@ -113,7 +113,7 @@ export const GALAR_FR = {
   "galar.hop.tapestry": "Deux héros… comme nous ! Prochaine Arène : Old Chister, par la Route 6 !",
   "galar.visit.noise": "Voir d'où vient ce bruit",
   "galar.visit.heroBath": "Bain des Héros",
-  "galar.visit.home": "Rentrer à la maison",
+  "galar.visit.masterBall": "Voir la Prof. Magnolia",
   "galar.magnolia.masterBall":
     "J'ai connu bien des Maîtres. Peu savaient écouter leurs Pokémon comme toi. Ceci te sera plus utile qu'à moi.",
   "galar.masterBall.got": "Tu reçois une Master Ball !",
@@ -371,7 +371,7 @@ export const GALAR_EN: Record<keyof typeof GALAR_FR, string> = {
   "galar.hop.tapestry": "Two heroes… just like us! Next Gym: Stow-on-Side, along Route 6!",
   "galar.visit.noise": "Find Out What That Noise Is",
   "galar.visit.heroBath": "Hero's Bath",
-  "galar.visit.home": "Go Home",
+  "galar.visit.masterBall": "See Prof. Magnolia",
   "galar.magnolia.masterBall":
     "I have known many Champions. Few listened to their Pokémon as you do. This will be of more use to you than to me.",
   "galar.masterBall.got": "You received a Master Ball!",
@@ -627,7 +627,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
     "Dos héroes… ¡como nosotros! Próximo Gimnasio: Pueblo Ladera, por la Ruta 6.",
   "galar.visit.noise": "Ver de dónde viene el ruido",
   "galar.visit.heroBath": "Baño de los Héroes",
-  "galar.visit.home": "Volver a casa",
+  "galar.visit.masterBall": "Ver a la Prof.ª Magnolia",
   "galar.magnolia.masterBall":
     "He conocido a muchos Campeones. Pocos escuchaban a sus Pokémon como tú. Esto te servirá más que a mí.",
   "galar.masterBall.got": "¡Has recibido una Master Ball!",
