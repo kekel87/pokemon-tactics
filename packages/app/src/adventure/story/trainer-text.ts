@@ -1,4 +1,9 @@
-import { type AdventureTrainer, getTrainerName, trainerCharacterFor } from "@pokemon-tactic/data";
+import {
+  type AdventureTrainer,
+  getPokemonName,
+  getTrainerName,
+  trainerCharacterFor,
+} from "@pokemon-tactic/data";
 import { getLanguage } from "../../i18n";
 import { story } from "./story-text";
 
@@ -10,8 +15,14 @@ export type TrainerLineKey =
   | "trainer.rematch";
 
 /** Le nom d'un dresseur dans la langue du joueur : tout ce qui s'affiche passe par ici. */
-export const trainerName = (trainer: AdventureTrainer): string =>
-  getTrainerName(trainer, getLanguage());
+export function trainerName(trainer: AdventureTrainer): string {
+  if (trainer.kind !== "trial") {
+    return getTrainerName(trainer, getLanguage());
+  }
+  // Une épreuve n'a pas de dresseur : son nom est celui du Pokémon de tête.
+  const pokemon = getPokemonName(trainer.team[0]?.species ?? "", getLanguage());
+  return trainer.classId === "totem" ? story("trial.totemName", { pokemon }) : pokemon;
+}
 
 /** Un dresseur qui est deux personnes : les Jumelles. */
 export function isPlural({ classId, id }: AdventureTrainer): boolean {

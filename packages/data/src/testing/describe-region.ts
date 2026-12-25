@@ -188,8 +188,11 @@ export async function describeRegion(
 
       expect(
         trainers.filter(
-          ({ classId, id }) =>
-            classId !== youngster && trainerCharacterFor(classId, id).id === youngster,
+          ({ classId, id, kind }) =>
+            // Une épreuve n'a pas de dresseur.
+            kind !== "trial" &&
+            classId !== youngster &&
+            trainerCharacterFor(classId, id).id === youngster,
         ),
       ).toEqual([]);
     });
@@ -206,7 +209,7 @@ export async function describeRegion(
       expect(new Set(story.starters.flatMap(against)).size).toBe(rivals.length);
     });
 
-    it("run the eight Gyms", () => {
+    it("run every Gym, or every grand trial", () => {
       const leaders = trainers.filter((trainer) => trainer.kind === "gym-leader");
 
       expect(leaders.map((trainer) => trainer.id).sort()).toEqual(

@@ -19,6 +19,7 @@ const TABLES = [
   "location_areas",
   "locations",
   "location_names",
+  "pokemon",
   "pokemon_species",
   "pokemon_evolution",
 ];

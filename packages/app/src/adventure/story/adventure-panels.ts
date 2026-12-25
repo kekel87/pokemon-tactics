@@ -32,10 +32,11 @@ import {
   raiseInTeam,
 } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
-import { missingObedienceBadge } from "../campaign/obedience";
+import { missingObedience } from "../campaign/obedience";
 import { experienceProgress } from "../campaign/outcome-rewards";
 import { type PokedexEntry, PokedexStatus, regionPokedex } from "../campaign/pokedex";
 import { adventureItemIcons } from "../dialogue/sprite-sheet";
+import { regionalStory } from "./regional-text";
 import { regionOf } from "./regions";
 import { badgeName, itemName, story } from "./story-text";
 import { hasKeyItem, KeyItem } from "./storyline";
@@ -210,7 +211,7 @@ export class AdventurePanels {
           nodes.push(iconRow(keyItemIcon(key), itemName(key), "", []));
         }
       }
-      nodes.push(this.subtitle(story("panel.badgeCase")));
+      nodes.push(this.subtitle(regionalStory(save, "panel.badgeCase")));
       nodes.push(badgeCase(save));
       return nodes;
     });
@@ -432,10 +433,13 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[
 
   const body = el("div", "adv-grow");
   body.append(head, hp, xpBar, moves);
-  const missingBadge = missingObedienceBadge(requireAdventure(), pokemon);
-  if (missingBadge !== null) {
+  const missing = missingObedience(requireAdventure(), pokemon);
+  if (missing !== null) {
     const warning = el("small", "adv-warning", "adv-disobeys");
-    warning.textContent = story("panel.disobeys", { badge: badgeName(missingBadge) });
+    warning.textContent =
+      "badge" in missing
+        ? regionalStory(requireAdventure(), "panel.disobeys", { badge: badgeName(missing.badge) })
+        : story("panel.disobeysLeague");
     body.append(warning);
   }
   const side = el("div", "adv-card-actions");
