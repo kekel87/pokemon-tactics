@@ -17,11 +17,11 @@ import {
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
 import { getLanguage } from "../../i18n";
-import { focusInDirection } from "../../input/focus-navigation";
+import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { getTypeIconUrl } from "../../team/asset-paths";
 import { getPortraitUrl } from "../../team/portrait-sheet";
-import { renderPreservingFocus } from "../../ui/dom/preserve-focus";
+import { focusFromScript, renderPreservingFocus } from "../../ui/dom/preserve-focus";
 import { el } from "../../ui/dom/screens/elements";
 import {
   ADVENTURE_TEAM_SIZE,
@@ -302,9 +302,12 @@ export class AdventurePanels {
         this.element.replaceChildren(...render(), ...(closeAtEnd ? [this.closeButton()] : []));
         this.element.hidden = false;
       });
-      // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va au premier bouton actif.
+      // Un panneau qui s'ouvre (ou un contrôle disparu) : le focus va au premier arrêt, en haut.
       if (!this.element.contains(document.activeElement)) {
-        this.element.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+        const first = focusableWithin(this.element)[0];
+        if (first !== undefined) {
+          focusFromScript(first);
+        }
       }
     };
     this.redraw();
@@ -377,7 +380,7 @@ function portraitImage(species: string): HTMLImageElement {
   return portrait;
 }
 
-function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HTMLElement {
+function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[]): HTMLElement {
   const card = el("div", "adv-card");
   const maxHp = maxHpOf(pokemon);
   card.dataset.fainted = String(pokemon.currentHp <= 0);
@@ -437,7 +440,18 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLElement[]): HT
   const side = el("div", "adv-card-actions");
   side.append(...actions);
   card.append(portrait, body, side);
+  stopWithoutAction(card, actions);
   return card;
+}
+
+/**
+ * Sans bouton actif, la ligne elle-même devient un arrêt du focus : sinon les flèches et la manette ne
+ * feraient jamais défiler une liste plus haute que l'écran.
+ */
+function stopWithoutAction(row: HTMLElement, actions: readonly HTMLButtonElement[]): void {
+  if (actions.every((action) => action.disabled)) {
+    row.tabIndex = 0;
+  }
 }
 
 /** Une jauge de 0 à 1 ; la largeur se calcule à l'exécution, impossible à poser en CSS. */
@@ -491,7 +505,7 @@ function effectText(effect: AdventureItemEffect): string {
 function itemRow(
   itemId: AdventureItemId,
   detail: string,
-  actions: readonly HTMLElement[],
+  actions: readonly HTMLButtonElement[],
 ): HTMLElement {
   return iconRow(
     itemId,
@@ -511,7 +525,7 @@ function iconRow(
   iconId: string,
   label: string,
   detail: string,
-  actions: readonly HTMLElement[],
+  actions: readonly HTMLButtonElement[],
   description?: string,
 ): HTMLElement {
   const row = el("div", "adv-row");
@@ -534,5 +548,6 @@ function iconRow(
   const count = el("small");
   count.textContent = detail;
   row.append(icon, body, count, ...actions);
+  stopWithoutAction(row, actions);
   return row;
 }
