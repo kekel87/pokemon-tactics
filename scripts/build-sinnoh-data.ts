@@ -9,34 +9,33 @@
  *
  * Usage : pnpm build-sinnoh-data --sources <clone de pokeplatinum>
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { existsSync, readdirSync } from "node:fs";
 import type {
   AdventureTrainer,
   AdventureTrainerKind,
 } from "../packages/data/src/adventure/adventure-trainer.js";
 import { sinnohMap } from "../packages/data/src/adventure/sinnoh-map.js";
-import type { WildEncounterSlot } from "../packages/data/src/adventure/wild-encounter.js";
 import {
+  buildEncounters,
   type Draw,
-  mergeDraws,
+  type EncounterSource,
+  GEN4_GRASS_WEIGHTS,
+  GEN4_SURF_WEIGHTS,
+  inPlaceOrder,
+  type Medium,
+  openSources,
   type Placement,
   type PostedTrainer,
   placeAlongPath,
-  routePlacement,
+  placementOf,
+  site,
   speciesId,
-  writeModule,
+  writeRegion,
 } from "./region-data.js";
 
 const POKEPLATINUM_COMMIT = "fe02bc64bbfbb05a09bc08f19827ef176240696c";
 
-const { values: options } = parseArgs({ options: { sources: { type: "string" } } });
-if (options.sources === undefined) {
-  throw new Error("Usage : pnpm build-sinnoh-data --sources <clone de pokeplatinum>");
-}
-const SOURCES = options.sources;
-const read = (path: string): string => readFileSync(resolve(SOURCES, path), "utf8");
+const { path, read, readJson } = openSources("sinnoh");
 const MAPS = "res/field/maps";
 
 // Rencontres sauvages
@@ -53,28 +52,22 @@ interface Encounters {
   }[];
 }
 
-const GRASS = "land";
-const SURF = "surf";
-/** La part de chaque créneau, en % (`src/overlay006/wild_encounters.c`). */
-const GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
-const SURF_WEIGHTS = [60, 30, 5, 4, 1];
 const FIRST_TIMED_SLOT = 2;
 
 const each = <Value>(nodes: readonly string[], value: Value): Record<string, Value> =>
   Object.fromEntries(nodes.map((node) => [node, value]));
-type EncounterSource = readonly [typeof GRASS | typeof SURF, ...string[]];
 
 /** Étape ou lieu → les plans du jeu dont il réunit les rencontres. Les autres routes suivent leur numéro. */
 const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
-  "lake-verity": [GRASS, "lake_verity"],
-  "lake-valor": [GRASS, "lake_valor", "valor_lakefront"],
-  "lake-acuity": [GRASS, "lake_acuity"],
-  "oreburgh-mine": [GRASS, "oreburgh_mine_b1f", "oreburgh_mine_b2f"],
-  "valley-windworks": [GRASS, "valley_windworks_outside"],
-  "fuego-ironworks": [GRASS, "fuego_ironworks_outside"],
-  "wayward-cave": [GRASS, "wayward_cave_1f", "wayward_cave_b1f"],
+  "lake-verity": ["grass", "lake_verity"],
+  "lake-valor": ["grass", "lake_valor", "valor_lakefront"],
+  "lake-acuity": ["grass", "lake_acuity"],
+  "oreburgh-mine": ["grass", "oreburgh_mine_b1f", "oreburgh_mine_b2f"],
+  "valley-windworks": ["grass", "valley_windworks_outside"],
+  "fuego-ironworks": ["grass", "fuego_ironworks_outside"],
+  "wayward-cave": ["grass", "wayward_cave_1f", "wayward_cave_b1f"],
   "lost-tower": [
-    GRASS,
+    "grass",
     "route_209_lost_tower_1f",
     "route_209_lost_tower_2f",
     "route_209_lost_tower_3f",
@@ -82,7 +75,7 @@ const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
     "route_209_lost_tower_5f",
   ],
   "great-marsh": [
-    GRASS,
+    "grass",
     "great_marsh_1",
     "great_marsh_2",
     "great_marsh_3",
@@ -91,7 +84,7 @@ const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
     "great_marsh_6",
   ],
   "iron-island": [
-    GRASS,
+    "grass",
     "iron_island_1f",
     "iron_island_b1f_left_room",
     "iron_island_b1f_right_room",
@@ -99,81 +92,81 @@ const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
     "iron_island_b2f_right_room",
   ],
   "spear-pillar": [
-    GRASS,
+    "grass",
     "mt_coronet_3f",
     "mt_coronet_4f_rooms_1_and_2",
     "mt_coronet_5f",
     "mt_coronet_6f",
   ],
   "stark-mountain": [
-    GRASS,
+    "grass",
     "stark_mountain_outside",
     "stark_mountain_room_1",
     "stark_mountain_room_2",
   ],
   ...each<EncounterSource>(
     ["oreburgh-gate-west", "oreburgh-gate-2", "oreburgh-gate-east"],
-    [GRASS, "oreburgh_gate_1f"],
+    ["grass", "oreburgh_gate_1f"],
   ),
   ...each<EncounterSource>(
     ["ravaged-path-south", "ravaged-path-2", "ravaged-path-north"],
-    [GRASS, "ravaged_path"],
+    ["grass", "ravaged_path"],
   ),
   ...each<EncounterSource>(
     ["eterna-forest-south", "eterna-forest-2", "eterna-forest-north"],
-    [GRASS, "eterna_forest"],
+    ["grass", "eterna_forest"],
   ),
   ...each<EncounterSource>(
     ["mt-coronet-south-west", "mt-coronet-south-2", "mt-coronet-south-east"],
-    [GRASS, "mt_coronet_1f_south"],
+    ["grass", "mt_coronet_1f_south"],
   ),
   ...each<EncounterSource>(
     ["mt-coronet-tunnel-west", "mt-coronet-tunnel-2", "mt-coronet-tunnel-east"],
-    [GRASS, "mt_coronet_1f_tunnel_room"],
+    ["grass", "mt_coronet_1f_tunnel_room"],
   ),
-  "mt-coronet-north-south": [GRASS, "mt_coronet_b1f"],
-  "mt-coronet-north-2": [GRASS, "mt_coronet_1f_north_room_1"],
-  "mt-coronet-north-west": [GRASS, "mt_coronet_1f_north_room_2"],
-  "victory-road-south": [GRASS, "victory_road_1f"],
-  "victory-road-2": [GRASS, "victory_road_b1f"],
-  "victory-road-north": [GRASS, "victory_road_2f"],
-  "route-204-1": [GRASS, "route_204_south"],
-  "route-204-2": [GRASS, "route_204_north"],
+  "mt-coronet-north-south": ["grass", "mt_coronet_b1f"],
+  "mt-coronet-north-2": ["grass", "mt_coronet_1f_north_room_1"],
+  "mt-coronet-north-west": ["grass", "mt_coronet_1f_north_room_2"],
+  "victory-road-south": ["grass", "victory_road_1f"],
+  "victory-road-2": ["grass", "victory_road_b1f"],
+  "victory-road-north": ["grass", "victory_road_2f"],
+  "route-204-1": ["grass", "route_204_south"],
+  "route-204-2": ["grass", "route_204_north"],
   ...each<EncounterSource>(
     ["route-205-1", "route-205-2", "route-205-3"],
-    [GRASS, "route_205_south"],
+    ["grass", "route_205_south"],
   ),
-  "route-205-4": [GRASS, "route_205_north"],
+  "route-205-4": ["grass", "route_205_north"],
   ...each<EncounterSource>(
     ["route-210-1", "route-210-2", "route-210-3", "route-210-4"],
-    [GRASS, "route_210_south"],
+    ["grass", "route_210_south"],
   ),
-  ...each<EncounterSource>(["route-210-5", "route-210-6"], [GRASS, "route_210_north"]),
-  "route-211-1": [GRASS, "route_211_west"],
-  "route-211-2": [GRASS, "route_211_east"],
+  ...each<EncounterSource>(["route-210-5", "route-210-6"], ["grass", "route_210_north"]),
+  "route-211-1": ["grass", "route_211_west"],
+  "route-211-2": ["grass", "route_211_east"],
   ...each<EncounterSource>(
     ["route-212-1", "route-212-2", "route-212-3"],
-    [GRASS, "route_212_north"],
+    ["grass", "route_212_north"],
   ),
   ...each<EncounterSource>(
     ["route-212-4", "route-212-5", "route-212-6", "route-212-7"],
-    [GRASS, "route_212_south"],
+    ["grass", "route_212_south"],
   ),
-  "route-217-5": [GRASS, "acuity_lakefront"],
-  "route-219-1": [SURF, "route_219"],
-  ...each<EncounterSource>(["route-220-1", "route-220-2"], [SURF, "route_220"]),
-  "route-223-1": [SURF, "route_223"],
+  "route-217-5": ["grass", "acuity_lakefront"],
+  "route-219-1": ["surf", "route_219"],
+  ...each<EncounterSource>(["route-220-1", "route-220-2"], ["surf", "route_220"]),
+  "route-223-1": ["surf", "route_223"],
 };
 
-function drawsOf(map: string, medium: EncounterSource[0]): Draw[] {
-  const table = JSON.parse(read(`${MAPS}/${map}/encounters.json`)) as Encounters;
+function drawsOf(map: string, medium: Medium): Draw[] {
+  const table = readJson<Encounters>(`${MAPS}/${map}/encounters.json`);
   const draws =
-    medium === SURF
+    medium === "surf"
       ? table.surf_encounters.map((slot, index) => ({
           species: slot.species,
           min: slot.level_min,
           max: slot.level_max,
-          weight: SURF_WEIGHTS[index] ?? 0,
+          weight: GEN4_SURF_WEIGHTS[index] ?? 0,
         }))
       : table.land_encounters.flatMap(({ species, level }, index) => {
           const timed = [table.day, table.night].map(
@@ -184,7 +177,7 @@ function drawsOf(map: string, medium: EncounterSource[0]): Draw[] {
             species: id,
             min: level,
             max: level,
-            weight: (GRASS_WEIGHTS[index] ?? 0) / (timed.length + 1),
+            weight: (GEN4_GRASS_WEIGHTS[index] ?? 0) / (timed.length + 1),
           }));
         });
   if (draws.some(({ species }) => species === "SPECIES_NONE")) {
@@ -193,23 +186,8 @@ function drawsOf(map: string, medium: EncounterSource[0]): Draw[] {
   return draws.map((draw) => ({ ...draw, species: speciesId(draw.species) }));
 }
 
-function buildEncounters(): Record<string, WildEncounterSlot[]> {
-  const result: Record<string, WildEncounterSlot[]> = {};
-  for (const node of sinnohMap.nodes) {
-    const known = ENCOUNTER_SOURCES[node.id];
-    const route = "route" in node && !("name" in node) ? node.route : undefined;
-    if (known === undefined && route === undefined) {
-      continue;
-    }
-    const [medium, ...maps] = known ?? ["water" in node ? SURF : GRASS, `route_${route}`];
-    result[node.id] = mergeDraws(maps.flatMap((map) => drawsOf(map, medium)));
-  }
-  return result;
-}
-
 // Dresseurs
 
-const site = (node: string, id: string): Placement => ({ nodes: [node], site: id });
 const rooms = (...nodes: string[]): Placement => ({ nodes });
 
 /** Plan du jeu → étapes qui se partagent ses dresseurs, dans l'ordre du chemin. Les routes suivent leur numéro. */
@@ -610,9 +588,7 @@ function buildTrainer(
   place: { readonly node: string; readonly site?: string },
   scriptedId?: string,
 ): AdventureTrainer {
-  const source = JSON.parse(
-    read(`res/trainers/data/${constant.toLowerCase()}.json`),
-  ) as SourceTrainer;
+  const source = readJson<SourceTrainer>(`res/trainers/data/${constant.toLowerCase()}.json`);
   const className = source.class.replace(/^TRAINER_CLASS_/, "");
   const prize = prizeValues.get(className);
   if (source.party.length === 0 || prize === undefined) {
@@ -658,20 +634,12 @@ interface MapEvents {
 }
 
 function postedOn(map: string): PostedTrainer[] {
-  const { object_events } = JSON.parse(read(`${MAPS}/${map}/events.json`)) as MapEvents;
+  const { object_events } = readJson<MapEvents>(`${MAPS}/${map}/events.json`);
   return (object_events ?? [])
     .flatMap(({ trainer, x, z }) =>
       trainer === undefined ? [] : [{ constant: trainer.id.replace(/^TRAINER_/, ""), x, y: z }],
     )
     .filter(({ constant }) => !BEHIND_A_MOVE.has(constant));
-}
-
-function placementOf(map: string): Placement | undefined {
-  const route = /^route_(\d+)$/.exec(map)?.[1];
-  return (
-    TRAINER_PLACES[map] ??
-    (route === undefined ? undefined : routePlacement(sinnohMap, Number(route)))
-  );
 }
 
 function buildScripted(entry: ScriptedTrainer): AdventureTrainer {
@@ -685,15 +653,15 @@ function buildScripted(entry: ScriptedTrainer): AdventureTrainer {
 function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, number> } {
   const leftOut = new Map<string, number>();
   const placed = new Map<string, AdventureTrainer[]>();
-  const maps = readdirSync(resolve(SOURCES, MAPS))
-    .filter((name) => existsSync(resolve(SOURCES, MAPS, name, "events.json")))
+  const maps = readdirSync(path(MAPS))
+    .filter((name) => existsSync(path(`${MAPS}/${name}/events.json`)))
     .sort();
   for (const map of maps) {
     const posted = postedOn(map);
     if (posted.length === 0) {
       continue;
     }
-    const placement = placementOf(map);
+    const placement = placementOf(sinnohMap, TRAINER_PLACES, /^route_(\d+)$/, map);
     if (placement === undefined) {
       if (LEFT_OUT[map] === undefined) {
         throw new Error(`plan sans place : ${map} (${posted.length} dresseurs)`);
@@ -703,55 +671,34 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     }
     placed.set(
       map,
-      placeAlongPath(sinnohMap, posted, placement).map(({ constant, node }) =>
-        buildTrainer(constant, {
-          node,
-          ...(placement.site === undefined ? {} : { site: placement.site }),
-        }),
+      placeAlongPath(sinnohMap, posted, placement).map((trainer) =>
+        buildTrainer(trainer.constant, trainer),
       ),
     );
   }
   const first = SCRIPTED.filter(({ trainer }) => BEFORE_POSTED.has(trainer));
   const after = SCRIPTED.filter(({ trainer }) => !BEFORE_POSTED.has(trainer));
-  const onRoutes = [...placed]
-    .filter(([map]) => TRAINER_PLACES[map] === undefined)
-    .flatMap(([, trainers]) => trainers);
-  const inOrder = Object.keys(TRAINER_PLACES).flatMap((map) => placed.get(map) ?? []);
+  const { onRoutes, inPlaces } = inPlaceOrder(placed, TRAINER_PLACES);
   return {
-    trainers: [...onRoutes, ...first.map(buildScripted), ...inOrder, ...after.map(buildScripted)],
+    trainers: [...onRoutes, ...first.map(buildScripted), ...inPlaces, ...after.map(buildScripted)],
     leftOut,
   };
 }
 
 const source = `Source : pret/pokeplatinum, commit ${POKEPLATINUM_COMMIT.slice(0, 8)}`;
-const encounters = buildEncounters();
-writeModule(
-  "sinnoh-encounters.ts",
-  `// Généré par scripts/build-sinnoh-data.ts, ne pas éditer.
-// Rencontres sauvages de Sinnoh (herbe, grottes et eau). ${source}, encounters.json de chaque plan.
-// Le poids est en %.
-
-import type { WildEncounterSlot } from "./wild-encounter";
-
-export const SINNOH_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = ${JSON.stringify(encounters)};
-`,
-);
 const { trainers, leftOut } = buildTrainers();
-writeModule(
-  "sinnoh-trainers.ts",
-  `// Généré par scripts/build-sinnoh-data.ts, ne pas éditer.
-// Dresseurs de Sinnoh. ${source} : res/trainers/data, plans et scripts (res/field/maps).
-// Récompense = 4 x valeur de la classe x niveau du dernier Pokémon, doublée à deux (formule du jeu).
-// Les prénoms des dresseurs de route sont ceux de la décompilation (EN), comme à Kanto.
-
-import type { AdventureTrainer } from "./adventure-trainer";
-
-export const SINNOH_TRAINERS: readonly AdventureTrainer[] = ${JSON.stringify(trainers)};
-`,
-);
-process.stdout.write(
-  `${Object.keys(encounters).length} étapes avec des sauvages, ${trainers.length} dresseurs.\n`,
-);
-for (const [map, count] of leftOut) {
-  process.stdout.write(`Écarté : ${map}, ${count} dresseurs (${LEFT_OUT[map]})\n`);
-}
+writeRegion({
+  region: "Sinnoh",
+  encounters: buildEncounters(sinnohMap, ENCOUNTER_SOURCES, (route) => `route_${route}`, drawsOf),
+  encounterNotes: [
+    `Rencontres sauvages de Sinnoh (herbe, grottes et eau). ${source}, encounters.json de chaque plan.`,
+    "Le poids est en %.",
+  ],
+  trainers,
+  trainerNotes: [
+    `Dresseurs de Sinnoh. ${source} : res/trainers/data, plans et scripts (res/field/maps).`,
+    "Récompense = 4 x valeur de la classe x niveau du dernier Pokémon, doublée à deux (formule du jeu).",
+  ],
+  leftOut,
+  leftOutReasons: LEFT_OUT,
+});

@@ -9,34 +9,31 @@
  *
  * Usage : pnpm build-johto-data --sources <clone de pokeheartgold>
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { readdirSync } from "node:fs";
 import type {
   AdventureTrainer,
   AdventureTrainerKind,
 } from "../packages/data/src/adventure/adventure-trainer.js";
 import { johtoMap } from "../packages/data/src/adventure/johto-map.js";
-import type { WildEncounterSlot } from "../packages/data/src/adventure/wild-encounter.js";
 import {
+  buildEncounters,
   type Draw,
-  mergeDraws,
+  type EncounterSource,
+  GEN4_GRASS_WEIGHTS,
+  GEN4_SURF_WEIGHTS,
+  inPlaceOrder,
+  type Medium,
+  openSources,
   type Placement,
   placeAlongPath,
-  routePlacement,
+  placementOf,
   speciesId,
-  writeModule,
+  writeRegion,
 } from "./region-data.js";
 
 const POKEHEARTGOLD_COMMIT = "da82c9d3c31ead534cc587721d8ab383fc608006";
 
-const { values: options } = parseArgs({ options: { sources: { type: "string" } } });
-if (options.sources === undefined) {
-  throw new Error("Usage : pnpm build-johto-data --sources <clone de pokeheartgold>");
-}
-const SOURCES = options.sources;
-const read = (path: string): string => readFileSync(resolve(SOURCES, path), "utf8");
-const readJson = <Content>(path: string): Content => JSON.parse(read(path)) as Content;
+const { path, read, readJson } = openSources("johto");
 
 // Rencontres sauvages
 
@@ -57,52 +54,45 @@ interface Encounters {
 }
 
 const VERSIONS: readonly Version[] = ["HEARTGOLD", "SOULSILVER"];
-/** La part de chaque créneau, en % (moteur de la quatrième génération). */
-const GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
-const SURF_WEIGHTS = [60, 30, 5, 4, 1];
-const GRASS = "land";
-const SURF = "surf";
 /** Étape ou lieu → les plans du jeu dont il réunit les rencontres. Les autres routes suivent leur numéro. */
-const ENCOUNTER_SOURCES: Readonly<
-  Record<string, readonly [typeof GRASS | typeof SURF, ...string[]]>
-> = {
-  "sprout-tower": [GRASS, "D15R0102", "D15R0103"],
-  "bell-tower": [GRASS, "D17R0102", "D17R0104", "D17R0106", "D17R0108", "D17R0112"],
-  "burned-tower": [GRASS, "D18R0101", "D18R0102"],
+const ENCOUNTER_SOURCES: Readonly<Record<string, EncounterSource>> = {
+  "sprout-tower": ["grass", "D15R0102", "D15R0103"],
+  "bell-tower": ["grass", "D17R0102", "D17R0104", "D17R0106", "D17R0108", "D17R0112"],
+  "burned-tower": ["grass", "D18R0101", "D18R0102"],
   // Les salles souterraines n'ont que Zarbi, absent du jeu (decision-1272) : restent les hautes herbes.
-  "ruins-of-alph": [GRASS, "D24R0101"],
-  "slowpoke-well": [GRASS, "D26R0102"],
-  "mt-mortar": [GRASS, "D38R0101", "D38R0102"],
-  "whirl-islands": [GRASS, "D40R0101", "D40R0102", "D40R0104", "D40R0106"],
-  "lake-of-rage": [SURF, "T29"],
-  "dragons-den": [SURF, "D44R0102"],
-  "national-park-south": [GRASS, "D22R0101"],
-  "national-park-2": [GRASS, "D22R0101"],
-  "national-park-east": [GRASS, "D22R0101"],
-  "union-cave-north": [GRASS, "D25R0101"],
-  "union-cave-2": [GRASS, "D25R0101", "D25R0102"],
-  "union-cave-south": [GRASS, "D25R0101"],
-  "ilex-forest-east": [GRASS, "D36R0101"],
-  "ilex-forest-2": [GRASS, "D36R0101"],
-  "ilex-forest-north": [GRASS, "D36R0101"],
-  "ice-path-west": [GRASS, "D39R0101"],
-  "ice-path-2": [GRASS, "D39R0102"],
-  "ice-path-3": [GRASS, "D39R0103", "D39R0104"],
-  "ice-path-east": [GRASS, "D39R0101"],
-  "dark-cave-west": [GRASS, "D42R0102"],
-  "dark-cave-2": [GRASS, "D42R0102"],
-  "dark-cave-east": [GRASS, "D42R0101"],
-  "tohjo-falls-west": [GRASS, "D45R0101"],
-  "tohjo-falls-2": [GRASS, "D45R0101"],
-  "tohjo-falls-east": [GRASS, "D45R0101"],
-  "victory-road-south": [GRASS, "D43R0101"],
-  "victory-road-2": [GRASS, "D43R0102"],
-  "victory-road-north": [GRASS, "D43R0103"],
+  "ruins-of-alph": ["grass", "D24R0101"],
+  "slowpoke-well": ["grass", "D26R0102"],
+  "mt-mortar": ["grass", "D38R0101", "D38R0102"],
+  "whirl-islands": ["grass", "D40R0101", "D40R0102", "D40R0104", "D40R0106"],
+  "lake-of-rage": ["surf", "T29"],
+  "dragons-den": ["surf", "D44R0102"],
+  "national-park-south": ["grass", "D22R0101"],
+  "national-park-2": ["grass", "D22R0101"],
+  "national-park-east": ["grass", "D22R0101"],
+  "union-cave-north": ["grass", "D25R0101"],
+  "union-cave-2": ["grass", "D25R0101", "D25R0102"],
+  "union-cave-south": ["grass", "D25R0101"],
+  "ilex-forest-east": ["grass", "D36R0101"],
+  "ilex-forest-2": ["grass", "D36R0101"],
+  "ilex-forest-north": ["grass", "D36R0101"],
+  "ice-path-west": ["grass", "D39R0101"],
+  "ice-path-2": ["grass", "D39R0102"],
+  "ice-path-3": ["grass", "D39R0103", "D39R0104"],
+  "ice-path-east": ["grass", "D39R0101"],
+  "dark-cave-west": ["grass", "D42R0102"],
+  "dark-cave-2": ["grass", "D42R0102"],
+  "dark-cave-east": ["grass", "D42R0101"],
+  "tohjo-falls-west": ["grass", "D45R0101"],
+  "tohjo-falls-2": ["grass", "D45R0101"],
+  "tohjo-falls-east": ["grass", "D45R0101"],
+  "victory-road-south": ["grass", "D43R0101"],
+  "victory-road-2": ["grass", "D43R0102"],
+  "victory-road-north": ["grass", "D43R0103"],
   // La plage de la Route 40 : on n'y surfe pas encore.
-  "route-40-1": [GRASS],
-  ...Object.fromEntries(["route-40-2", "route-40-3"].map((id) => [id, [SURF, "W40"] as const])),
+  "route-40-1": ["grass"],
+  ...Object.fromEntries(["route-40-2", "route-40-3"].map((id) => [id, ["surf", "W40"] as const])),
   ...Object.fromEntries(
-    ["route-41-1", "route-41-2", "route-41-3"].map((id) => [id, [SURF, "W41"] as const]),
+    ["route-41-1", "route-41-2", "route-41-3"].map((id) => [id, ["surf", "W41"] as const]),
   ),
 };
 
@@ -114,19 +104,34 @@ const isPerVersion = <Value>(value: PerVersion<Value>): value is Readonly<Record
 const inVersion = <Value>(value: PerVersion<Value>, version: Version): Value =>
   isPerVersion(value) ? value[version] : value;
 
+const encountersByMap = new Map(
+  readJson<{ encounters: Encounters[] }>(
+    "files/fielddata/encountdata/gs_enc_data.json",
+  ).encounters.map((entry) => [entry.map, entry]),
+);
+
 /** Les tirages d'un plan : les deux versions et les trois moments de la journée à parts égales. */
-function drawsOf(encounters: Encounters, medium: typeof GRASS | typeof SURF): Draw[] {
-  if (medium === SURF) {
-    return VERSIONS.flatMap((version) =>
-      encounters.surf.mons.map((slot, index) => ({
-        species: speciesId(inVersion(slot.species, version)),
-        min: inVersion(slot.level.min, version),
-        max: inVersion(slot.level.max, version),
-        weight: (SURF_WEIGHTS[index] ?? 0) / VERSIONS.length,
-      })),
-    );
+function drawsOf(map: string, medium: Medium): Draw[] {
+  const encounters = encountersByMap.get(map);
+  if (encounters === undefined) {
+    throw new Error(`plan sans rencontres : ${map}`);
   }
-  return VERSIONS.flatMap((version) =>
+  const draws = medium === "surf" ? surfDraws(encounters) : grassDraws(encounters);
+  return draws.filter(({ species }) => !SPECIES_WITHOUT_MOVE.has(species));
+}
+
+const surfDraws = (encounters: Encounters): Draw[] =>
+  VERSIONS.flatMap((version) =>
+    encounters.surf.mons.map((slot, index) => ({
+      species: speciesId(inVersion(slot.species, version)),
+      min: inVersion(slot.level.min, version),
+      max: inVersion(slot.level.max, version),
+      weight: (GEN4_SURF_WEIGHTS[index] ?? 0) / VERSIONS.length,
+    })),
+  );
+
+const grassDraws = (encounters: Encounters): Draw[] =>
+  VERSIONS.flatMap((version) =>
     encounters.land.mons.flatMap((slot, index) => {
       const level = inVersion(slot.level, version);
       const moments = Object.values(slot.species);
@@ -134,42 +139,10 @@ function drawsOf(encounters: Encounters, medium: typeof GRASS | typeof SURF): Dr
         species: speciesId(inVersion(species, version)),
         min: level,
         max: level,
-        weight: (GRASS_WEIGHTS[index] ?? 0) / VERSIONS.length / moments.length,
+        weight: (GEN4_GRASS_WEIGHTS[index] ?? 0) / VERSIONS.length / moments.length,
       }));
     }),
   );
-}
-
-function buildEncounters(): Record<string, WildEncounterSlot[]> {
-  const byMap = new Map(
-    readJson<{ encounters: Encounters[] }>(
-      "files/fielddata/encountdata/gs_enc_data.json",
-    ).encounters.map((entry) => [entry.map, entry]),
-  );
-  const result: Record<string, WildEncounterSlot[]> = {};
-  for (const node of johtoMap.nodes) {
-    const route = "route" in node && !("name" in node) ? node.route : undefined;
-    const [medium, ...maps] =
-      ENCOUNTER_SOURCES[node.id] ?? (route === undefined ? [GRASS] : [GRASS, `R${route}`]);
-    if (maps.length === 0) {
-      continue;
-    }
-    const draws = maps.flatMap((map) => {
-      const encounters = byMap.get(map);
-      if (!encounters) {
-        throw new Error(`plan sans rencontres : ${map} (${node.id})`);
-      }
-      return drawsOf(encounters, medium).filter(
-        ({ species }) => !SPECIES_WITHOUT_MOVE.has(species),
-      );
-    });
-    if (draws.length === 0) {
-      throw new Error(`aucune rencontre pour ${node.id}`);
-    }
-    result[node.id] = mergeDraws(draws);
-  }
-  return result;
-}
 
 // Dresseurs
 
@@ -522,31 +495,21 @@ const EXECUTIVE_NAMES: Readonly<Record<string, string>> = {
   EXECUTIVE_ARCHER: "Amos",
 };
 
-function placementOf(map: string): Placement | undefined {
-  const known = TRAINER_PLACES[map];
-  if (known) {
-    return known;
-  }
-  const route = /^MAP_ROUTE_(\d+)$/.exec(map)?.[1];
-  return routePlacement(johtoMap, Number(route));
-}
-
 /** Les dresseurs postés d'un plan. */
 function placedTrainers(events: ZoneEvents, placement: Placement): AdventureTrainer[] {
   const posted = (events.objects ?? []).flatMap(({ scriptId, x, z }) => {
     const constant = /TRAINER_(\w+)/.exec(String(scriptId))?.[1];
     return constant === undefined ? [] : [{ constant, x, y: z }];
   });
-  const { site } = placement;
-  return placeAlongPath(johtoMap, posted, placement).map(({ constant, node }) =>
-    buildTrainer(constant, { node, ...(site === undefined ? {} : { site }) }),
+  return placeAlongPath(johtoMap, posted, placement).map((trainer) =>
+    buildTrainer(trainer.constant, trainer),
   );
 }
 
 function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, number> } {
   const eventsDirectory = "files/fielddata/eventdata/zone_event";
   const eventFiles = new Map(
-    readdirSync(resolve(SOURCES, eventsDirectory))
+    readdirSync(path(eventsDirectory))
       .filter((file) => file.endsWith(".json"))
       .map((file) => [file.slice(0, 3), file]),
   );
@@ -556,7 +519,7 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     /\[(MAP_\w+)\] = \{(.*?)\n\s*\},/gs,
   )) {
     const file = eventFiles.get(/zone_event_(\d+)/.exec(header)?.[1] ?? "");
-    const placement = placementOf(map);
+    const placement = placementOf(johtoMap, TRAINER_PLACES, /^MAP_ROUTE_(\d+)$/, map);
     if (file === undefined) {
       continue;
     }
@@ -579,7 +542,7 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
       throw new Error(`plan de Johto sans place : ${map} (${count} dresseurs)`);
     }
   }
-  const scripts = readdirSync(resolve(SOURCES, "files/fielddata/script/scr_seq"));
+  const scripts = readdirSync(path("files/fielddata/script/scr_seq"));
   const scripted = SCRIPTED.map((entry) => {
     const file = scripts.find((name) =>
       new RegExp(`^scr_seq_\\d+_${entry.script}\\.s$`).test(name),
@@ -595,42 +558,24 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     return buildTrainer(entry.trainer, entry, entry);
   });
   // Les étages d'un lieu dans l'ordre de `TRAINER_PLACES` ; les combats de script viennent après.
-  const sitesInOrder = Object.keys(TRAINER_PLACES).flatMap((map) => placed.get(map) ?? []);
-  const onRoutes = [...placed]
-    .filter(([map]) => TRAINER_PLACES[map] === undefined)
-    .flatMap(([, trainers]) => trainers);
-  return { trainers: [...onRoutes, ...sitesInOrder, ...scripted], leftOut };
+  const { onRoutes, inPlaces } = inPlaceOrder(placed, TRAINER_PLACES);
+  return { trainers: [...onRoutes, ...inPlaces, ...scripted], leftOut };
 }
 
 const source = `Source : pret/pokeheartgold, commit ${POKEHEARTGOLD_COMMIT.slice(0, 8)}`;
-const encounters = buildEncounters();
-writeModule(
-  "johto-encounters.ts",
-  `// Généré par scripts/build-johto-data.ts, ne pas éditer.
-// Rencontres sauvages de Johto (herbe, grottes et eau). ${source}, gs_enc_data.json.
-// Les deux versions et les trois moments de la journée comptent à parts égales ; le poids est en %.
-
-import type { WildEncounterSlot } from "./wild-encounter";
-
-export const JOHTO_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlot[]>> = ${JSON.stringify(encounters)};
-`,
-);
 const { trainers, leftOut } = buildTrainers();
-writeModule(
-  "johto-trainers.ts",
-  `// Généré par scripts/build-johto-data.ts, ne pas éditer.
-// Dresseurs de Johto. ${source} : trainers.json, zone_event, scr_seq.
-// Récompense = 4 x valeur de la classe x niveau du dernier Pokémon (formule du jeu).
-// Les prénoms des dresseurs de route sont ceux de la décompilation (EN), comme à Kanto.
-
-import type { AdventureTrainer } from "./adventure-trainer";
-
-export const JOHTO_TRAINERS: readonly AdventureTrainer[] = ${JSON.stringify(trainers)};
-`,
-);
-process.stdout.write(
-  `${Object.keys(encounters).length} étapes avec des sauvages, ${trainers.length} dresseurs.\n`,
-);
-for (const [map, count] of leftOut) {
-  process.stdout.write(`Écarté : ${map}, ${count} dresseurs (${LEFT_OUT[map]})\n`);
-}
+writeRegion({
+  region: "Johto",
+  encounters: buildEncounters(johtoMap, ENCOUNTER_SOURCES, (route) => `R${route}`, drawsOf),
+  encounterNotes: [
+    `Rencontres sauvages de Johto (herbe, grottes et eau). ${source}, gs_enc_data.json.`,
+    "Les deux versions et les trois moments de la journée comptent à parts égales ; le poids est en %.",
+  ],
+  trainers,
+  trainerNotes: [
+    `Dresseurs de Johto. ${source} : trainers.json, zone_event, scr_seq.`,
+    "Récompense = 4 x valeur de la classe x niveau du dernier Pokémon (formule du jeu).",
+  ],
+  leftOut,
+  leftOutReasons: LEFT_OUT,
+});
