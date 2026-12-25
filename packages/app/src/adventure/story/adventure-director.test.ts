@@ -218,7 +218,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     const save = requireAdventure();
     expect(save.box.map((pokemon) => pokemon.species)).toEqual(["eevee"]);
     expect(save.box[0]?.level).toBe(25);
-    expect(said.at(-1)).toBe(story("gift.toBox", { pokemon: "Évoli" }));
+    expect(said.at(-1)).toBe(story("outcome.capturedBox", { pokemon: "Évoli" }));
     await expect(runAction(director, "celadon-city", story("gift.eevee.place"))).rejects.toThrow();
   });
 
