@@ -7,6 +7,7 @@ import {
   findWorldMapPath,
   levelForExperience,
   MAX_KNOWN_MOVES,
+  movesLearnedBetween,
   PlayerId,
   type WorldMap,
   WorldMapGraph,
@@ -27,6 +28,7 @@ import {
 } from "../../adventure/campaign/adventure-combat";
 import {
   type AdventureSave,
+  isPlayableMove,
   loadAdventureSave,
   maxHpOf,
   newAdventureSave,
@@ -85,7 +87,15 @@ import {
   wantsRecruit,
   wantsSpecies,
 } from "./robot-policy";
-import { goalLabel, neverGiven, newStage, type RunReport, type StageRecord } from "./robot-report";
+import {
+  type FightRecord,
+  type GrowthRecord,
+  goalLabel,
+  neverGiven,
+  newStage,
+  type RunReport,
+  type StageRecord,
+} from "./robot-report";
 import {
   NO_TRIAL,
   type RuleTrial,
@@ -110,6 +120,8 @@ export interface RobotOptions {
   readonly withStarter?: boolean;
   /** Le joueur se bat sans jamais donner de soin. */
   readonly noPotions?: boolean;
+  /** Combats d'entraînement après une défaite, au-delà desquels le robot retente quand même. */
+  readonly trainingLimit?: number;
   /** Des règles à l'essai, absentes du jeu ; sans elles, celles du jeu. */
   readonly trial?: RuleTrial;
   readonly seed: number;
@@ -167,6 +179,7 @@ export class AdventureRobot {
   private lastLines: string[] = [];
   private stageKey = "";
   private targetLevel = 0;
+  private trainingLeft = Number.POSITIVE_INFINITY;
   private recruitSearches = 0;
   private training = false;
   /** Le jeu a demandé d'ouvrir la carte d'une autre région. */
@@ -368,7 +381,7 @@ export class AdventureRobot {
       return true;
     }
     await this.useTown();
-    if (teamLevel(save.team) < this.targetLevel) {
+    if (this.wantsTraining(save)) {
       await this.train();
       return true;
     }
@@ -378,6 +391,10 @@ export class AdventureRobot {
     }
     await this.advance(target);
     return true;
+  }
+
+  private wantsTraining({ team }: AdventureSave): boolean {
+    return teamLevel(team) < this.targetLevel && this.trainingLeft > 0;
   }
 
   private followStage(save: AdventureSave, target: string): void {
@@ -515,9 +532,11 @@ export class AdventureRobot {
     if (encounter.kind === "trainer") {
       this.logLeader(encounter.trainerIds, foeLevelsOf(battle.state), before, outcome.won);
     }
-    this.recordFight(encounter, before, battle, outcome);
+    const record = this.recordFight(encounter, before, battle, outcome);
     this.countBattle(encounter, foe, battle, outcome);
+    const team = structuredClone(before.team);
     await afterBattle.end(() => undefined);
+    record.growth = growthSince(team, requireAdventure());
     await afterBattle.leave();
     this.checkSave(requireAdventure());
   }
@@ -544,11 +563,11 @@ export class AdventureRobot {
     before: AdventureSave,
     battle: RobotBattle,
     outcome: AdventureBattleOutcome,
-  ): void {
+  ): FightRecord {
     const potions = Object.values(AdventureItemId)
       .filter((id) => ADVENTURE_ITEMS[id].effect.kind === AdventureItemEffectKind.Heal)
       .reduce((sum, id) => sum + (before.bag[id] ?? 0) - (outcome.bag[id] ?? 0), 0);
-    this.report.fights.push({
+    const record: FightRecord = {
       nodeId: encounter.nodeId,
       kind: this.training ? "training" : encounter.kind,
       foes:
@@ -564,7 +583,10 @@ export class AdventureRobot {
       turns: battle.turns,
       potions,
       ignoredOrders: battle.ignoredOrders,
-    });
+      growth: [],
+    };
+    this.report.fights.push(record);
+    return record;
   }
 
   private countBattle(
@@ -578,6 +600,7 @@ export class AdventureRobot {
       stage.trainerBattles++;
     } else if (this.training) {
       stage.trainingBattles++;
+      this.trainingLeft--;
     } else {
       stage.wildBattles++;
     }
@@ -598,6 +621,7 @@ export class AdventureRobot {
     if (losses >= MAX_LOSSES_PER_FOE) {
       throw new RobotStop(`${losses} défaites contre ${foe}`);
     }
+    this.trainingLeft = this.options.trainingLimit ?? Number.POSITIVE_INFINITY;
     this.targetLevel = levelAfterLoss(
       teamLevel(requireAdventure().team),
       Math.max(...foeLevelsOf(battle.state)),
@@ -886,7 +910,7 @@ export class AdventureRobot {
         return true;
       }
       await this.useTown();
-      if (teamLevel(save.team) < this.targetLevel) {
+      if (this.wantsTraining(save)) {
         await this.train();
         return true;
       }
@@ -995,6 +1019,27 @@ function lastReceived(save: AdventureSave): OwnedPokemon {
     throw new RobotStop("le nouveau starter n'est ni dans l'équipe ni au PC");
   }
   return found;
+}
+
+/** Ce qui a changé depuis `team`, l'équipe d'avant le combat. */
+function growthSince(team: readonly OwnedPokemon[], save: AdventureSave): GrowthRecord[] {
+  return team.flatMap((from) => {
+    const to = save.team.find(({ uid }) => uid === from.uid);
+    if (to === undefined || (to.level === from.level && to.species === from.species)) {
+      return [];
+    }
+    const { learnset } = adventureSpecies(from.species);
+    return [
+      {
+        uid: from.uid,
+        from: { species: from.species, level: from.level },
+        to: { species: to.species, level: to.level },
+        offered: movesLearnedBetween(learnset, from.level, to.level, isPlayableMove).filter(
+          (moveId) => !from.moveIds.includes(moveId),
+        ),
+      },
+    ];
+  });
 }
 
 function foeLevelsOf(state: BattleState): number[] {

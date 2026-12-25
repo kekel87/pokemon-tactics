@@ -10,7 +10,7 @@ import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
 import { formatRun, type RunReport, runGoal } from "./robot-report";
-import { EXPERIENCE_TRIALS, FOE_TRIALS, OBEDIENCE_TRIALS } from "./rule-trial";
+import { EXPERIENCE_TRIALS, FOE_TRIALS, LEVELS_ABOVE_LEADER, OBEDIENCE_TRIALS } from "./rule-trial";
 
 const PUBLIC_DIRECTORY = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -37,6 +37,8 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       "trial-foes": { type: "string", default: "canon" },
       "trial-experience": { type: "string", default: "raised" },
       "trial-starter": { type: "boolean", default: false },
+      "trial-above-leader": { type: "string", default: String(LEVELS_ABOVE_LEADER) },
+      "training-limit": { type: "string" },
       fights: { type: "string" },
       "write-saves": { type: "string" },
       seeds: { type: "string", default: "1" },
@@ -103,7 +105,16 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
             : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),
           freshTeam: values["fresh-team"],
           withStarter: values["with-starter"],
-          trial: { obedience, foes, experience, risenStarter: values["trial-starter"] },
+          trial: {
+            obedience,
+            foes,
+            experience,
+            risenStarter: values["trial-starter"],
+            aboveLeader: Number(values["trial-above-leader"]),
+          },
+          ...(values["training-limit"] === undefined
+            ? {}
+            : { trainingLimit: Number(values["training-limit"]) }),
           noPotions: values["no-potions"],
           starter,
           seed,
