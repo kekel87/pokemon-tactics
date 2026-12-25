@@ -100,6 +100,12 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.Surf]: "Surf",
   [HoennFlag.WeatherFreed]: "Centre Météo",
   [HoennFlag.DevonScope]: "Devon Scope",
+  [HoennFlag.MagmaEmblem]: "Sceau Magma",
+  [HoennFlag.MagmaHideoutCleared]: "Planque Magma",
+  [HoennFlag.SubmarineStolen]: "Port de Poivressel",
+  [HoennFlag.AquaHideoutCleared]: "Planque Aqua",
+  [HoennFlag.SpaceCenterFreed]: "Centre Spatial",
+  [HoennFlag.Dive]: "CS Plongée",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

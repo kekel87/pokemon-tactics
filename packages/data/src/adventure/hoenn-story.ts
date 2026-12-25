@@ -29,6 +29,14 @@ export const HoennFlag = {
   AbandonedShip: "hoenn-abandoned-ship",
   WeatherFreed: "hoenn-weather-freed",
   DevonScope: "hoenn-devon-scope",
+  MtPyreFloors: "hoenn-mt-pyre-floors",
+  MagmaEmblem: "hoenn-magma-emblem",
+  MagmaHideoutCleared: "hoenn-magma-hideout",
+  SubmarineStolen: "hoenn-submarine-stolen",
+  AquaHideoutCleared: "hoenn-aqua-hideout",
+  SpaceCenterFreed: "hoenn-space-center",
+  Dive: "hoenn-dive",
+  KyogreAwake: "hoenn-kyogre-awake",
   HallOfFame: "hoenn-hall-of-fame",
 } as const;
 
@@ -48,6 +56,7 @@ const NEEDS_GOGGLES = {
   needs: { flag: HoennFlag.GoGoggles },
   reason: "hoenn.lock.desert",
 } as const;
+const NEEDS_DIVE = { needs: { flag: HoennFlag.Dive }, reason: "hoenn.lock.dive" } as const;
 const ROUTE_103_RIVAL = "hoenn-rival-route-103";
 const STEVEN_LETTER = "steven-letter";
 const DEVON_PARTS = "devon-parts";
@@ -265,6 +274,30 @@ export const HOENN_STORY = {
       gives: { keyItems: ["devon-scope"], flag: HoennFlag.DevonScope, heals: true },
       after: [{ by: STEVEN, text: "hoenn.steven.kecleon" }],
     },
+    {
+      id: "submarine-stolen",
+      nodeId: "slateport-city",
+      label: "hoenn.visit.harbor",
+      needs: { flag: HoennFlag.MagmaHideoutCleared },
+      before: [
+        { by: STERN, text: "hoenn.stern.submarine" },
+        { by: ARCHIE, text: "hoenn.archie.submarine" },
+      ],
+      gives: { flag: HoennFlag.SubmarineStolen },
+      after: [{ by: STERN, text: "hoenn.stern.lilycove" }],
+    },
+    {
+      id: "hoenn-dive",
+      nodeId: "mossdeep-city",
+      label: "hoenn.visit.stevenHouse",
+      needs: { flag: HoennFlag.SpaceCenterFreed },
+      before: [
+        { by: STEVEN, text: "hoenn.steven.home" },
+        { text: "hoenn.dive.got", obtained: true },
+      ],
+      gives: { flag: HoennFlag.Dive, heals: true },
+      after: [{ by: STEVEN, text: "hoenn.steven.dive" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -297,6 +330,11 @@ export const HOENN_STORY = {
       trainerPrefix: "hoenn-rival-route-119",
       text: "hoenn.rival.route119",
       needs: { flag: HoennFlag.WeatherFreed },
+    },
+    {
+      nodeId: "lilycove-city",
+      trainerPrefix: "hoenn-rival-lilycove",
+      text: "hoenn.rival.lilycove",
     },
   ],
   gymLocks: {
@@ -366,6 +404,54 @@ export const HOENN_STORY = {
       label: "hoenn.site.weatherInstitute",
       reward: { flag: HoennFlag.WeatherFreed, text: "hoenn.reward.weatherInstitute" },
     },
+    {
+      id: "mt-pyre",
+      nodeId: "mt-pyre",
+      label: "hoenn.site.mtPyre",
+      reward: { flag: HoennFlag.MtPyreFloors, text: "hoenn.reward.mtPyre" },
+    },
+    {
+      id: "mt-pyre-summit",
+      nodeId: "mt-pyre",
+      label: "hoenn.site.mtPyreSummit",
+      reward: {
+        keyItem: "magma-emblem",
+        flag: HoennFlag.MagmaEmblem,
+        text: "hoenn.reward.mtPyreSummit",
+      },
+    },
+    {
+      id: "magma-hideout",
+      nodeId: "mt-chimney",
+      label: "hoenn.site.magmaHideout",
+      lock: { needs: { flag: HoennFlag.MagmaEmblem }, reason: "hoenn.lock.magmaHideout" },
+      reward: { flag: HoennFlag.MagmaHideoutCleared, text: "hoenn.reward.magmaHideout" },
+    },
+    {
+      // La Master Ball traîne dans la planque, dans Émeraude.
+      id: "aqua-hideout",
+      nodeId: "lilycove-city",
+      label: "hoenn.site.aquaHideout",
+      lock: { needs: { flag: HoennFlag.SubmarineStolen }, reason: "hoenn.lock.aquaHideout" },
+      reward: {
+        flag: HoennFlag.AquaHideoutCleared,
+        item: "master-ball",
+        text: "hoenn.reward.aquaHideout",
+      },
+    },
+    {
+      id: "space-center",
+      nodeId: "mossdeep-city",
+      label: "hoenn.site.spaceCenter",
+      lock: { needs: { badge: "mind-badge" }, reason: "hoenn.lock.spaceCenter" },
+      reward: { flag: HoennFlag.SpaceCenterFreed, text: "hoenn.reward.spaceCenter" },
+    },
+    {
+      id: "seafloor-cavern",
+      nodeId: "seafloor-cavern",
+      label: "hoenn.site.seafloorCavern",
+      reward: { flag: HoennFlag.KyogreAwake, text: "hoenn.reward.seafloorCavern" },
+    },
   ],
   legends: [
     // Invisible sur le pont : le Devon Scope le montre.
@@ -413,7 +499,6 @@ export const HOENN_STORY = {
     { between: ["route-108-1", "abandoned-ship"], ...NEEDS_SURF },
     { between: ["route-110-3", "new-mauville"], ...NEEDS_SURF },
     { between: ["route-118-1", "route-118-2"], ...NEEDS_SURF },
-    { between: ["route-134-1", "slateport-city"], ...NEEDS_SURF },
     {
       between: ["rustboro-city", "route-115-1"],
       needs: { flag: HoennFlag.MeteoriteStolen },
@@ -452,13 +537,26 @@ export const HOENN_STORY = {
       needs: { flag: HoennFlag.DevonScope },
       reason: "hoenn.lock.route120",
     },
+    {
+      between: ["lilycove-city", "route-124-1"],
+      needs: { flag: HoennFlag.AquaHideoutCleared },
+      reason: "hoenn.lock.wailmer",
+    },
+    // Les courants des Routes 132 à 134 ne portent que vers Poivressel.
+    {
+      between: ["route-134-1", "slateport-city"],
+      needs: { flag: HoennFlag.AquaHideoutCleared },
+      reason: "hoenn.lock.currents",
+    },
+    { between: ["route-128-1", "seafloor-cavern"], ...NEEDS_DIVE },
   ],
-  // Tranche 3 du plan 326 : Nénucrique, le Mont Mémoria et la mer viennent ensuite.
+  // Tranche 4 du plan 326 : Atalanopolis, le Pilier Céleste et la Ligue viennent ensuite.
   unfinished: {
     between: [
-      ["route-120-4", "route-121-1"],
-      ["route-123-5", "route-122-2"],
-      ["route-134-1", "slateport-city"],
+      ["route-126-1", "sootopolis-city"],
+      ["route-131-1", "sky-pillar"],
+      ["route-134-1", "sealed-chamber"],
+      ["route-128-2", "victory-road-south"],
       ["route-105-1", "island-cave"],
       ["route-111-3", "desert-ruins"],
       ["route-120-3", "ancient-tomb"],
@@ -488,6 +586,14 @@ export const HOENN_STORY = {
     rivalStep("hoenn-rival-route-119", "route-119-6"),
     flagStep(HoennFlag.DevonScope, "route-120-2"),
     badgeStep("leader-winona", "fortree-city"),
+    flagStep(HoennFlag.MagmaEmblem, "mt-pyre"),
+    flagStep(HoennFlag.MagmaHideoutCleared, "mt-chimney"),
+    flagStep(HoennFlag.SubmarineStolen, "slateport-city"),
+    flagStep(HoennFlag.AquaHideoutCleared, "lilycove-city"),
+    badgeStep("leader-tate-and-liza", "mossdeep-city"),
+    flagStep(HoennFlag.SpaceCenterFreed, "mossdeep-city"),
+    flagStep(HoennFlag.Dive, "mossdeep-city"),
+    flagStep(HoennFlag.KyogreAwake, "seafloor-cavern"),
   ],
   placesWithoutSighting: [
     "granite-cave",
