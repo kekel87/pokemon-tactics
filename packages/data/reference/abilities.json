@@ -1490,14 +1490,14 @@
       "es": "Llovizna"
     },
     "shortDescription": {
-      "en": "Summons rain that lasts indefinitely upon entering battle.",
-      "fr": "Le Pokémon invoque la pluie quand il entre au combat.",
-      "es": "Hace que llueva al entrar en combate."
+      "en": "Summons rain for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque la pluie pour 5 tours quand il entre au combat.",
+      "es": "Hace que llueva durante 5 turnos al entrar en combate."
     },
     "longDescription": {
-      "en": "The weather changes to rain when this Pokémon enters battle and does not end unless replaced by another weather condition.\n\nIf multiple Pokémon with this ability, drought, sand stream, or snow warning are sent out at the same time, the abilities will activate in order of Speed, respecting trick room.  Each ability's weather will cancel the previous weather, and only the weather summoned by the slowest of the Pokémon will stay.",
-      "fr": "Le Pokémon invoque la pluie quand il entre au combat.",
-      "es": "Hace que llueva al entrar en combate."
+      "en": "Summons rain for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque la pluie pour 5 tours quand il entre au combat.",
+      "es": "Hace que llueva durante 5 turnos al entrar en combate."
     },
     "flags": {
       "breakable": false,
@@ -1516,14 +1516,14 @@
       "es": "Sequía"
     },
     "shortDescription": {
-      "en": "Summons strong sunlight that lasts indefinitely upon entering battle.",
-      "fr": "Le Pokémon invoque le soleil quand il entre au combat.",
-      "es": "Cuando entra en combate, el tiempo pasa a ser soleado."
+      "en": "Summons strong sunlight for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
+      "es": "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos."
     },
     "longDescription": {
-      "en": "The weather changes to strong sunlight when this Pokémon enters battle and does not end unless cancelled by another weather condition.\n\nIf multiple Pokémon with this ability, drizzle, sand stream, or snow warning are sent out at the same time, the abilities will activate in order of Speed, respecting trick room.  Each ability's weather will cancel the previous weather, and only the weather summoned by the slowest of the Pokémon will stay.",
-      "fr": "Le Pokémon invoque le soleil quand il entre au combat.",
-      "es": "Cuando entra en combate, el tiempo pasa a ser soleado."
+      "en": "Summons strong sunlight for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque le soleil pour 5 tours quand il entre au combat.",
+      "es": "Cuando entra en combate, el tiempo pasa a ser soleado durante 5 turnos."
     },
     "flags": {
       "breakable": false,
@@ -5572,14 +5572,14 @@
       "es": "Chorro Arena"
     },
     "shortDescription": {
-      "en": "Summons a sandstorm that lasts indefinitely upon entering battle.",
-      "fr": "Le Pokémon invoque une tempête de sable quand il entre au combat.",
-      "es": "Crea una tormenta de arena al entrar en combate."
+      "en": "Summons a sandstorm for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
+      "es": "Crea una tormenta de arena durante 5 turnos al entrar en combate."
     },
     "longDescription": {
-      "en": "The weather changes to a sandstorm when this Pokémon enters battle and does not end unless cancelled by another weather condition.\n\nIf multiple Pokémon with this ability, drizzle, drought, or snow warning are sent out at the same time, the abilities will activate in order of Speed, respecting trick room.  Each ability's weather will cancel the previous weather, and only the weather summoned by the slowest of the Pokémon will stay.\n\nOverworld: If the lead Pokémon has this ability, the wild encounter rate is halved in a sandstorm.",
-      "fr": "Le Pokémon invoque une tempête de sable quand il entre au combat.",
-      "es": "Crea una tormenta de arena al entrar en combate."
+      "en": "Summons a sandstorm for 5 turns upon entering battle.",
+      "fr": "Le Pokémon invoque une tempête de sable pour 5 tours quand il entre au combat.",
+      "es": "Crea una tormenta de arena durante 5 turnos al entrar en combate."
     },
     "flags": {
       "breakable": false,
