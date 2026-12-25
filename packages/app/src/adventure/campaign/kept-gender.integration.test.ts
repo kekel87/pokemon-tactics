@@ -137,4 +137,20 @@ describe("a save written before genders", () => {
       genders(migrateSave(structuredClone(old))),
     );
   });
+
+  it("keeps the evolutions already made, whatever their gender decides today", () => {
+    const save = newAdventureSave("Red");
+    for (const species of ["wormadam", "mothim", "vespiquen"]) {
+      save.box.push(createOwnedPokemon(save, species, 30));
+    }
+    const box = save.box.map(({ gender: _gender, ...pokemon }) => pokemon);
+
+    expect(
+      migrateSave({ ...save, box }).box.map(({ species, gender }) => [species, gender]),
+    ).toEqual([
+      ["wormadam", PokemonGender.Female],
+      ["mothim", PokemonGender.Male],
+      ["vespiquen", PokemonGender.Female],
+    ]);
+  });
 });
