@@ -152,7 +152,7 @@ export {
   DEFAULT_BATTLE_LEVEL,
 } from "./battle/stat-calculator";
 export { withStatOrigin } from "./battle/stat-change-origin";
-export { computeMovement, isMajorStatus } from "./battle/stat-modifier";
+export { computeMovement, getEffectiveStat, isMajorStatus } from "./battle/stat-modifier";
 export { validateStatSpread } from "./battle/stat-spread-validator";
 export {
   battleStateChecksum,
