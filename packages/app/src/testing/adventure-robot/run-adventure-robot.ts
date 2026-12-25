@@ -5,6 +5,7 @@ import { createPrng } from "@pokemon-tactic/core";
 import { AdventureRegionId, badgesOf } from "@pokemon-tactic/data";
 import { migrateSave } from "../../adventure/campaign/adventure-save";
 import { requireAdventure } from "../../adventure/campaign/adventure-store";
+import { BALANCES, isBalanceName, useBalance } from "../../adventure/campaign/balance";
 import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
@@ -32,6 +33,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       "fresh-team": { type: "boolean", default: false },
       "with-starter": { type: "boolean", default: false },
       "no-potions": { type: "boolean", default: false },
+      equilibre: { type: "string", default: "actuel" },
       "trial-obedience": { type: "string", default: "kept" },
       "trial-foes": { type: "string", default: "canon" },
       "trial-experience": { type: "string", default: "raised" },
@@ -73,6 +75,10 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       `Usage : --trial-obedience ${OBEDIENCE_TRIALS.join("|")} --trial-foes ${FOE_TRIALS.join("|")} --trial-experience ${EXPERIENCE_TRIALS.join("|")}`,
     );
   }
+  if (!isBalanceName(values.equilibre)) {
+    throw new Error(`Usage : --equilibre ${Object.keys(BALANCES).join("|")}`);
+  }
+  useBalance(values.equilibre);
   const map = await region.loadWorldMap();
   const print = (text: string): void => void process.stdout.write(`${text}\n`);
   const runs: RunReport[] = [];
