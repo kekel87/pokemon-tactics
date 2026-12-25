@@ -617,6 +617,8 @@ export function runBattle(options: {
   victoryMusicId?: string;
   /** Aventure : ce qui se joue entre la fin du combat et le panneau, qu'il ouvre avec ses gains (plan 311). */
   beforeVictoryPanel?: (showPanel: (rewards: BattleOutcomeRewards | undefined) => void) => void;
+  /** Aventure : à qui va un combat abandonné ; le K.O. final peut déjà être tombé, son animation encore en cours. */
+  winnerIfAbandoned?: () => string;
   /** Une action distante refusée, avec son rang dans le barème (plan 201, décision D1). */
   onRemoteActionRejected?: BattleOrchestratorConfig["onRemoteActionRejected"];
   /** Entrée et sortie de l'attente d'un tour distant — le chien de garde s'y accroche (plan 202). */
@@ -712,6 +714,7 @@ export function runBattle(options: {
     onPresentationCue,
     victoryMusicId,
     beforeVictoryPanel,
+    winnerIfAbandoned,
   } = options;
   const board = backend.createBattleBoardView(combat, handles);
   const inputSystem = getInputSystem();
@@ -833,10 +836,10 @@ export function runBattle(options: {
       // (plan 202, étape 6). Sans effet en local, où `onResign` n'est pas fourni.
       onResign?.();
       onBattleClosed?.();
-      if (battle.state.adventure !== undefined) {
-        // L'écran reste pour les dialogues d'après combat : même fin qu'une défaite.
-        setMusicDim(MusicDim.BattleOver, true);
-        chrome.hideTurnBanner();
+      if (winnerIfAbandoned !== undefined) {
+        // L'écran reste pour l'après-combat : même fin qu'une défaite, panneau compris.
+        orchestrator.abandonBattle(winnerIfAbandoned());
+        return;
       }
       onExit();
     },
@@ -1675,16 +1678,18 @@ function runResolvedBattle(options: {
     onReplay,
     initialLogEvents: options.initialLogEvents,
     ...(adventure === undefined ? {} : { victoryMusicId: victoryMusicOf(adventure) }),
-    ...(afterBattle === null
+    ...(adventure === undefined || afterBattle === null
       ? {}
-      : { beforeVictoryPanel: (showPanel) => void afterBattle.end(showPanel) }),
+      : {
+          beforeVictoryPanel: (showPanel) => void afterBattle.end(showPanel),
+          winnerIfAbandoned: () =>
+            readAdventureOutcome(battle.state, adventure).won ? PlayerId.Player1 : PlayerId.Player2,
+        }),
     onExit: () => {
       if (afterBattle === null) {
         navigate("main-menu", undefined);
         return;
       }
-      // Quitté en plein combat : plus rien ne se joue derrière les dialogues.
-      orchestrator.dispose();
       void afterBattle.leave();
     },
     ...(inputs.setup.adventure?.tutorial === true
