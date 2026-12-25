@@ -95,6 +95,8 @@ export interface RegionMap {
   readonly elbows: Readonly<Record<string, readonly (readonly [Coordinate, Coordinate])[]>>;
   /** Liaisons dessinées en pont, en plus de celles du prototype. */
   readonly bridges: ReadonlySet<string>;
+  /** Liaisons à pied du prototype qui passent en fait l'eau. */
+  readonly surfLinks?: ReadonlySet<string>;
   readonly crossings: readonly Crossing[];
   /**
    * Pour une région dont le prototype ne numérote pas les étapes : route → étapes du prototype, dans l'ordre où

@@ -1,0 +1,71 @@
+# Plan 326 : Aventure, Hoenn en solo
+
+**Statut : en cours** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
+validé · Suite du plan 322, même méthode · Décisions relues : `decision-1211`, `1212`, `1217`, `1222`, `1228`, `1234`,
+`idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`,
+`question-ouverte-trame-du-solo-quete-dialogues-starters`.
+
+## Ce que tu verras à l'écran
+
+- « Nouvelle partie » propose Hoenn : le Prof. Seko donne Arcko, Poussifeu ou Gobou, et tu pars de Bourg-en-Vol.
+- La carte de Hoenn a le style de Kanto et de Johto. Elle est tournée d'un quart de tour, posée sur Kyūshū.
+- Une partie qui a gagné une Ligue peut partir pour l'une ou l'autre des deux autres régions, et revenir.
+- L'histoire est celle d'Émeraude : Flora, le Bois Clémenti, Roxanne, la Team Aqua au Tunnel Mérazon, le bateau de
+  M. Marco, Bastien à Myokara. Un message dit ensuite que la suite n'est pas encore là.
+
+## La carte, faisable avec le prototype P10
+
+Le prototype P10 couvre Hoenn, relief, eau et forêts compris : même chaîne que Johto, sans image générée.
+
+1. `scripts/world-map-hoenn.ts` range les étapes par route : une étape vaut une case de la carte d'Émeraude
+   (`region_map_layout.h`), donc le numéro des routes se lit et ne se devine pas.
+2. `pnpm build-world-map hoenn` écrit le graphe : 120 étapes, villes et lieux, 127 liaisons.
+3. `fillLake` (`world-map-relief.ts`) comble les lacs que le prototype creuse sous cinq villes.
+
+**Le nord d'Émeraude est à droite, son est en bas** : c'est le choix déjà vu par Michaël (P07b à P10), la carte du
+monde suivant la vraie géographie. Les textes ne donnent donc aucun point cardinal.
+
+## Ce qui est écrit
+
+| Donnée | Nombre | Fichier (`packages/data/src/adventure/`) |
+|---|---|---|
+| Étapes, villes et lieux de la carte | 120, reliés par 127 liaisons | `hoenn-map.ts` (généré) |
+| Étapes avec des sauvages | 100 | `hoenn-encounters.ts` (généré) |
+| Dresseurs | 486 : 399 de route, d'Arène ou de lieu, 59 des Teams Aqua et Magma, 15 combats du rival (5 rencontres), 8 Champions, 5 de la Ligue | `hoenn-trainers.ts` (généré) |
+
+## Sources
+
+| Source | Version | Sert à |
+|---|---|---|
+| `pret/pokeemerald` | commit `d2e25d26` | carte, sauvages, dresseurs, équipes, primes, places, obéissance |
+| PokeAPI (CSV) | relevé du 2026-12-25 | évolutions, noms des lieux |
+| Bulbapedia, Poképédia | relevés du 2026-12-25 | noms français des classes et des personnages |
+
+`pnpm build-hoenn-data --sources <clone de pokeemerald>` réécrit les sauvages et les dresseurs. Il partage
+`scripts/region-data.ts` avec Johto.
+
+## Tranches
+
+1. **De Bourg-en-Vol au badge Poing.** Carte et données de toute la région, trame jusqu'à Bastien.
+2. **Jusqu'au badge Chaleur.** Poivressel, Voltère, Mont Chimnée, Adriane.
+3. **Jusqu'au badge Plume.** Norman, Surf, Institut Météo, Alizée.
+4. **Aqua et Magma.** Mont Mémoria, planques, Lévy et Tatia, Caverne Fondmer.
+5. **La Ligue.** Groudon et Kyogre, Rayquaza, Juan, Route Victoire, Marc.
+
+Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto et Johto rendent le même rapport.
+
+## Choix pris par défaut, à relire en recette
+
+- **Émeraude** plutôt que Rubis Oméga et Saphir Alpha : les remakes n'ont pas de décompilation. Rien au graphe ne dit
+  l'inverse.
+- **Le rival est Flora** : le joueur est Red, et Émeraude donne le rival de l'autre genre.
+- **Le bateau de M. Marco** passe par les étapes des Routes 105 et 106. Leurs nageurs (niveau 26) et leurs sauvages
+  (jusqu'au 35) attendent le Surf.
+- **Aucune Méga-Évolution**, Rayquaza compris : pas de décision pour l'Aventure.
+- **Écartés** : Maison des Pièges après la première énigme, Marina, Zone de Combat, Île du Sud, Île Mirage.
+- **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.
+
+## Risques
+
+- La carte tournée peut dérouter qui connaît Hoenn : à dire en recette, la changer demande de refaire le relief.
+- Deux chefs-lieux d'archipel (Caverne Fondmer, Pacifiville) sont posés en pleine mer, comme dans le prototype.
