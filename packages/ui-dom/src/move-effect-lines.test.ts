@@ -72,6 +72,7 @@ describe("effectLines", () => {
     ["moonlight", ["line(who.user heal(50)) healByWeather(67 25)"]],
     ["life-dew", ["line(who.allies(2) heal(25))"]],
     ["hyper-beam", ["recharge"]],
+    ["growth", ["line(who.user attack, spAttack +1 inSun(2))"]],
   ])("%s", (id, lines) => {
     expect(effectLines(moveOf(id), config)).toEqual(lines);
   });

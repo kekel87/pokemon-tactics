@@ -1176,6 +1176,7 @@ const fr: Translations = {
   "moveTooltip.effect.who.targetBoosted": "Cible qui vient de monter une stat",
   "moveTooltip.effect.hits": "👊 Frappe {hits} fois",
   "moveTooltip.effect.heal": "+{percent} % PV",
+  "moveTooltip.effect.inSun": "(soleil +{stages})",
   "moveTooltip.effect.healByWeather": "(soleil {sun} %, autre météo {other} %)",
   "moveTooltip.effect.reviveOrHeal": "✨ Allié : ranimé à {revive} % PV, ou soigné à {heal} %",
   "moveTooltip.effect.bound": "piégée, -1/{divisor} PV par tour",

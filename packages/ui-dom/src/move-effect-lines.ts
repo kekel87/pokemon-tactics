@@ -167,7 +167,7 @@ function statLines(changes: StatChange[], config: UiDomConfig, forcedWho?: strin
     }
     const who = forcedWho ?? recipientOf(change, config);
     const stages = change.stages > 0 ? `+${change.stages}` : String(change.stages);
-    const suffix = stages + chanceSuffix(change.chance);
+    const suffix = stages + sunSuffix(change, config) + chanceSuffix(change.chance);
     const key = `${who}|${suffix}`;
     const group = groups.get(key) ?? { who, suffix, stats: new Set() };
     group.stats.add(change.stat);
@@ -208,6 +208,14 @@ function recipientOf(change: StatChange, { translate, getLanguage }: UiDomConfig
 
 function sentence(who: string, what: string, config: UiDomConfig): string {
   return config.translate("moveTooltip.effect.line", { who, what });
+}
+
+/** Croissance: what it would give in the sun, silent once the stages shown already count it. */
+function sunSuffix(change: StatChange, config: UiDomConfig): string {
+  const stages = change.stagesInWeather?.[Weather.Sun];
+  return stages === undefined || stages === change.stages
+    ? ""
+    : ` ${config.translate("moveTooltip.effect.inSun", { stages })}`;
 }
 
 function chanceSuffix(chance: number | undefined): string {
