@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import pokemonReference from "../reference/pokemon.json" with { type: "json" };
 import { loadData } from "../src";
 import type { AbilityEntry, ItemEntry } from "./build-reference";
 import {
@@ -37,6 +38,34 @@ describe("committed reference abilities.json — game-specific descriptions", ()
       expect(text?.es).toContain(`durante ${turns} turnos`);
     },
   );
+
+  it("an entry talent that a Mega brings says it also acts on Mega Evolving", () => {
+    const { abilityRegistry } = loadData();
+    const megaAbilityIds = new Set(
+      pokemonReference.flatMap((species) =>
+        ("forms" in species ? (species.forms ?? []) : [])
+          .filter((form) => form.formType === "mega")
+          .flatMap((form) => Object.values(form.abilities)),
+      ),
+    );
+    const entryTalents = abilities.filter(({ id }) => {
+      const handler = abilityRegistry.get(id);
+      return (
+        megaAbilityIds.has(id) &&
+        (handler?.onBattleStart ?? handler?.weatherAutoSetter ?? handler?.terrainAutoSetter)
+      );
+    });
+    expect(entryTalents.map(({ id }) => id)).toContain("snow-warning");
+    // Souffle Delta's text names no moment.
+    for (const { id, shortDescription } of entryTalents) {
+      if (id === "delta-stream") {
+        continue;
+      }
+      expect(shortDescription.en, id).toContain("Mega Evolves");
+      expect(shortDescription.fr, id).toContain("méga-évolue");
+      expect(shortDescription.es, id).toContain("megaevoluciona");
+    }
+  });
 
   it("every override targets an ability present in the reference", () => {
     const knownIds = new Set(abilities.map((ability) => ability.id));
