@@ -250,7 +250,12 @@ export const SINNOH_STORY = {
   ],
   shops: {
     everywhere: SHOP_ITEMS,
-    inTown: { "veilstone-city": [...EVOLUTION_ITEMS, ...LATE_ITEMS] },
+    inTown: {
+      "veilstone-city": [...EVOLUTION_ITEMS, ...LATE_ITEMS],
+      "snowpoint-city": LATE_ITEMS,
+      "sunyshore-city": LATE_ITEMS,
+      "pokemon-league": LATE_ITEMS,
+    },
   },
   rivalStages: [
     { nodeId: "route-203-1", trainerPrefix: ROUTE_203_RIVAL, text: "sinnoh.rival.route203" },
