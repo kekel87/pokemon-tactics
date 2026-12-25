@@ -308,6 +308,31 @@ export function openWikiRegion({
     });
   }
 
+  /**
+   * Les tirages d'une page de Bulbapedia (`{{Catch/entry9}}`), pour une région que PokeAPI n'a pas : numéro, espèce,
+   * présence dans la première version, dans la seconde, niveaux, taux.
+   */
+  function pageDraws(page: string, medium: Medium): Draw[] {
+    const marks =
+      medium === "grass" ? /\|(?:land|overland)=yes/ : /\|(?:watersurface|underwater)=yes/;
+    return read(`${page}.txt`)
+      .split("\n")
+      .filter((line) => line.startsWith("{{Catch/entry9|") && marks.test(line))
+      .flatMap((line) => {
+        const cells = line.replace(/^\{\{[^|]*\||\}\}.*$/g, "").split("|");
+        const [, name = "", first, , levels = "", rate] = cells.filter(
+          (cell) => !/^\w+=/.test(cell),
+        );
+        const [min = 0, max = min] = (levels.match(/\d+/g) ?? []).map(Number);
+        const form = /\|form=(Paldean)/.test(line) ? "Paldea" : "";
+        const species = formOf(name.replaceAll("&nbsp;", " "), form);
+        const present = first === "yes" ? presentStage(species, min) : null;
+        return present === null || !(min > 0) || !(Number(rate) > 0)
+          ? []
+          : [{ species: present, min, max, weight: Number(rate) }];
+      });
+  }
+
   /** Les dresseurs d'une page, dans son ordre ; ceux des autres jeux sont écartés. */
   function trainersOn(page: string): PageTrainer[] {
     let part = "";
@@ -331,7 +356,7 @@ export function openWikiRegion({
         part = shown(divider);
         continue;
       }
-      const entry = /^\{\{trainerentry\|(.*)\}\}/i.exec(line)?.[1];
+      const entry = /^\{\{trainerentry(?:\/suffix)?\|(.*)\}\}/i.exec(line)?.[1];
       if (entry === undefined || otherGame.test(entry)) {
         continue;
       }
@@ -365,7 +390,7 @@ export function openWikiRegion({
         part,
         className,
         name,
-        female: / F(?: \w+)?(?: SM)?\.png/.test(sprite),
+        female: / F(?: \w+){0,2}\.png/.test(sprite),
         prize: Number(prize.replace(/\D/g, "")),
         team: present,
       });
@@ -597,6 +622,7 @@ export function openWikiRegion({
 
   return {
     drawsOf,
+    pageDraws,
     partyTrainer,
     starterTrainers,
     placeTrainers,
