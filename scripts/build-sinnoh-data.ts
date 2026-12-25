@@ -444,6 +444,12 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
     "COMMANDER_MARS_SPEAR_PILLAR",
     "COMMANDER_JUPITER_SPEAR_PILLAR",
   ),
+  ...scripted(
+    "distortion_world_b7f",
+    "spear-pillar",
+    "spear-pillar",
+    "GALACTIC_BOSS_CYRUS_DISTORTION_WORLD",
+  ),
   ...scripted("sunyshore_city_gym_room_3", "sunyshore-city", undefined, "LEADER_VOLKNER"),
   ...rival("POKEMON_LEAGUE", "pokemon_league_north_pokecenter_1f", "pokemon-league"),
   ...scripted(
