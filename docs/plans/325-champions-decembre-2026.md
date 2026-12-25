@@ -77,5 +77,6 @@ trois langues (`description-overrides.ts`).
 
 ## Aventure
 
-Les capacités par niveau ne bougent pas : `reference/level-up-moves.json`, qui n'est pas encore sur cette branche, se lit
-avant les listes de Champions. Les précisions et les talents ci-dessus, eux, valent aussi en Aventure.
+Les capacités par niveau ne bougent pas : `reference/level-up-moves.json` ne dépend pas des
+listes de Champions. Une partie dont un Pokémon connaît une capacité retirée s'ouvre et se joue comme avant
+(`lost-moves-save.integration.test.ts`). Les précisions et les talents ci-dessus, eux, valent aussi en Aventure.
