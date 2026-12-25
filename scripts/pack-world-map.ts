@@ -50,7 +50,14 @@ import {
   UNOVA_FRAME,
   WORLD_MAP_SCALE,
 } from "./world-map-frame.js";
-import { carveLake, fillLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
+import {
+  carveLake,
+  fillLake,
+  Relief,
+  type ReliefLayer,
+  raiseShore,
+  raiseVolcano,
+} from "./world-map-relief.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT_DIR = resolve(ROOT, "packages/app/public/assets/world-map");
@@ -137,7 +144,10 @@ function retouchKanto(water: ReliefLayer, land: ReliefLayer): void {
   carveLake(relief, { x: 659.4, y: 333, radiusX: 10, radiusY: 6.5 });
 }
 
-/** Le prototype creuse un lac sous chaque ville posée dans un creux de la Carte d'Émeraude : terre ferme ici. */
+/**
+ * Le prototype creuse un lac sous chaque ville posée dans un creux de la Carte d'Émeraude, et en pose trois à cheval
+ * sur la côte (Clémenti-Ville, Lavandia, Nénucrique) : terre ferme ici.
+ */
 function retouchHoenn(water: ReliefLayer, land: ReliefLayer): void {
   const relief = new Relief(water, land, HOENN_FRAME);
   for (const [x, y] of [
@@ -149,6 +159,9 @@ function retouchHoenn(water: ReliefLayer, land: ReliefLayer): void {
   ] as const) {
     fillLake(relief, { x: x - HOENN_FRAME.x, y: y - HOENN_FRAME.y });
   }
+  raiseShore(relief, { x: 398, y: 123, radiusX: 19, radiusY: 13 });
+  raiseShore(relief, { x: 481, y: 350, radiusX: 13, radiusY: 14 });
+  raiseShore(relief, { x: 569, y: 647, radiusX: 11, radiusY: 15 });
 }
 
 interface RegionAtlas {
