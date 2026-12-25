@@ -13,6 +13,7 @@ import {
   type PokemonInstance,
   type Position,
   SurvivalGuardKind,
+  takesSetLoss,
 } from "@pokemon-tactic/core";
 import { getMoveName } from "@pokemon-tactic/data";
 import {
@@ -108,7 +109,9 @@ function asSeenThroughFog(foe: PokemonInstance, attacker: PokemonInstance): Poke
 
 /** A move that can actually deal damage — the only kind type immunity fully blocks. */
 function isDamagingMove(move: MoveDefinition): boolean {
-  return move.category !== Category.Status && getEffectivePowerFloor(move) > 0;
+  return (
+    move.category !== Category.Status && (getEffectivePowerFloor(move) > 0 || takesSetLoss(move))
+  );
 }
 
 /** Crit odds as displayed: the two certainties read as words, everything else as a whole percent. */
@@ -138,8 +141,8 @@ function buildModifierChips(
   if (!damage || move.category === Category.Status) {
     return chips;
   }
-  // Tout ou Rien takes the caster's HP as they are: of all the multipliers, only immunity counts.
-  const isFixedDamage = move.effects.some((effect) => effect.kind === EffectKind.FinalGambit);
+  // Tout ou Rien, Croc Fatal, Frappe Atlas: of all the multipliers, only immunity counts.
+  const isFixedDamage = takesSetLoss(move) || move.fixedDamage !== undefined;
   if (isFixedDamage ? damage.effectiveness === 0 : damage.effectiveness !== 1) {
     chips.push({
       iconUrls: [context.getTypeIconUrl(damage.resolvedMoveType)],
