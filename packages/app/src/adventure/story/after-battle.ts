@@ -21,6 +21,7 @@ import {
   portraitOf,
   rivalLine,
   spokenLine,
+  visitLines,
 } from "./story-lines";
 import { badgeName, leaderLine, type StoryKey, story } from "./story-text";
 import { nextSiteOpponents, siteOfTrainer } from "./storyline";
@@ -218,12 +219,10 @@ export async function giveSiteReward(
       addItem(draft, site.reward.item);
     }
   });
-  if (site.reward.flag === regionOf(save).story.championFlag) {
+  const { championFlag, congratulations } = regionOf(save).story;
+  if (site.reward.flag === championFlag) {
     await dialogue.sayAll([
-      spokenLine(
-        { by: { portrait: "oak", name: "person.oak" }, text: "oak.hallOfFame" },
-        { name: save.playerName },
-      ),
+      ...visitLines(save, congratulations),
       narrationLine(site.reward.text, {
         team: save.team.map((pokemon) => pokemonName(pokemon.species)).join(", "),
       }),

@@ -211,6 +211,8 @@ export interface RegionStory<Text extends string> {
   readonly obedience: readonly { readonly badge: string; readonly level: number }[];
   /** Posé quand la Ligue de la région est gagnée. */
   readonly championFlag: string;
+  /** Ce qu'on dit au nouveau Maître, juste avant le Hall d'Honneur. */
+  readonly congratulations: readonly SpokenLine<Text>[];
   readonly rival: RegionRival<Text>;
   readonly visits: readonly StoryVisit<Text>[];
   readonly shops: RegionShops;
