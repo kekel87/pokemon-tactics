@@ -468,7 +468,8 @@ async function main(): Promise<void> {
     if (listed) {
       const [x, y] = MAP.movedSteps?.[listed.id] ?? [base.x, base.y];
       ids.set(node.id, listed.id);
-      return { ...listed, kind: "step", x, y, ...(node.water ? { water: true } : {}) };
+      const water = node.water === true || MAP.waterSteps?.has(listed.id) === true;
+      return { ...listed, kind: "step", x, y, ...(water ? { water } : {}) };
     }
     if (node.type === "etape") {
       const route = routeNumber(node.route, node.id);
