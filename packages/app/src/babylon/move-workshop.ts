@@ -178,6 +178,7 @@ export function mountMoveWorkshop(
   /** Attacker + target species of the sprites on the board, reused while they don't change. */
   let spawnedCast: string | null = null;
   let awaitingAttackEnd = false;
+  let awaitingSounds = false;
 
   const title = el("h1", "aw-title");
   title.textContent = t("atelier.title");
@@ -407,6 +408,7 @@ export function mountMoveWorkshop(
       return;
     }
     awaitingAttackEnd = true;
+    awaitingSounds = false;
     timeline.prepare(
       [row.move.id, attacker, target, aimFar, currentSpeed().speed === CombatSpeed.Instant].join(
         "|",
@@ -448,6 +450,7 @@ export function mountMoveWorkshop(
       humanPlayerIds: [PlayerId.Player1],
       getElapsedMs: () => 0,
       onPresentationCue: onCue,
+      onPresentationSettled: () => replayOnceOver(battleSignal),
       turnCries: false,
     });
   }
@@ -456,13 +459,23 @@ export function mountMoveWorkshop(
     timeline.onCue(cue);
     if (cue.kind === PresentationCueKind.AttackEnd && awaitingAttackEnd) {
       awaitingAttackEnd = false;
-      if (loop && !combatClock.isPaused) {
-        setTimeout(() => {
-          if (!signal.aborted) {
-            void play();
-          }
-        }, LOOP_GAP_MS);
-      }
+      awaitingSounds = true;
+    }
+  }
+
+  /** Loop once the attack's sounds are over too: they can outlast its picture, and a replay cuts them. */
+  function replayOnceOver(battleSignal: AbortSignal): void {
+    if (!awaitingSounds || battleSignal.aborted) {
+      return;
+    }
+    awaitingSounds = false;
+    if (loop && !combatClock.isPaused) {
+      setTimeout(() => {
+        // Another attack picked during the gap has its own run: it must not be restarted.
+        if (!signal.aborted && !battleSignal.aborted) {
+          void play();
+        }
+      }, LOOP_GAP_MS);
     }
   }
 
