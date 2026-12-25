@@ -9,6 +9,7 @@ interface BubbleLayer {
 }
 
 export const QUEST_BUBBLE_WIDTH = 14;
+export const QUEST_BUBBLE_HEIGHT = 17;
 
 /** Le signe « ! » seul : une barre et un point, 2 × 9 pixels. */
 const QUEST_SIGN_CELLS: readonly BubbleCell[] = [
