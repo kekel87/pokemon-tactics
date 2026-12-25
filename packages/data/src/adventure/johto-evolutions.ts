@@ -2,10 +2,14 @@
 // `kanto-evolutions.ts` : le bonheur devient un niveau. Attendent un objet du sac qui n'existe pas encore :
 // Héliatronc et Joliflor (Pierre Soleil), Mentali et Noctali (bonheur de jour ou de nuit).
 
+import type { PersonalityHalf } from "./evolution-personality";
+
 export interface LevelEvolution {
   readonly from: string;
   readonly to: string;
   readonly level: number;
+  /** Une branche sur deux, selon le Pokémon. */
+  readonly half?: PersonalityHalf;
 }
 
 export const JOHTO_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [

@@ -248,7 +248,7 @@ export class AdventurePanels {
       const nodes: HTMLElement[] = [this.title(story("panel.useOn", { item: itemName(itemId) }))];
       const grid = el("div", "adv-team");
       for (const pokemon of save.team) {
-        const evolution = itemEvolutionOf(pokemon.species, itemId);
+        const evolution = itemEvolutionOf(pokemon, itemId);
         const pick = this.button(
           evolution === undefined
             ? story("panel.noEffect")
