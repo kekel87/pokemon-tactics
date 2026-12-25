@@ -331,7 +331,7 @@ export const ALOLA_FR = {
   "leader.alola-lusamine-aether-paradise.intro":
     "Regarde ma collection : figée pour toujours, belle pour toujours. Et toi, tu viens salir tout cela. Quelle laideur.",
   "leader.alola-lusamine-ultra-space.intro":
-    "Encore vous ? Ici, il n'y a que mes beautés et moi. Je ne fais plus qu'un avec elle, et vous ne me la prendrez pas !",
+    "Encore vous ? Ici, il n'y a que mes beautés et moi. Je ne fais plus qu'un avec Zéroïd, et vous ne me le prendrez pas !",
   "leader.alola-guzma-shady-house.won": "Guzma ! Encore raté ! Même ici, chez moi…",
   "leader.alola-faba-aether-paradise.won":
     "Moi, Saubohne, dernier rempart du Paradis Æther… La présidente va être furieuse !",
@@ -670,7 +670,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "leader.alola-lusamine-aether-paradise.intro":
     "Look at my collection: frozen forever, beautiful forever. And you come to spoil it all. How ugly.",
   "leader.alola-lusamine-ultra-space.intro":
-    "You again? Here there is only me and my beauties. I am one with her now, and you will not take her from me!",
+    "You again? Here there is only me and my beauties. I am one with Nihilego now, and you will not take it from me!",
   "leader.alola-guzma-shady-house.won": "Guzma! Failed again! Even here, in my own house…",
   "leader.alola-faba-aether-paradise.won":
     "I, Faba, the last line of defense of Aether Paradise… The president will be furious!",
@@ -1011,7 +1011,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "leader.alola-lusamine-aether-paradise.intro":
     "Mira mi colección: inmóvil para siempre, hermosa para siempre. Y tú vienes a mancharla. Qué fealdad.",
   "leader.alola-lusamine-ultra-space.intro":
-    "¿Otra vez aquí? En este lugar solo estamos mis bellezas y yo. Ahora soy una con ella, ¡y no me la quitaréis!",
+    "¿Otra vez aquí? En este lugar solo estamos mis bellezas y yo. Ahora Nihilego y yo somos una, ¡y no me la quitaréis!",
   "leader.alola-guzma-shady-house.won": "¡Guzmán! ¡Otra vez mal! Hasta aquí, en mi propia casa…",
   "leader.alola-faba-aether-paradise.won":
     "Yo, Fabio, el último baluarte del Paraíso Æther… ¡La presidenta se pondrá furiosa!",
