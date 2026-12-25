@@ -7,7 +7,7 @@ await describeRegion(SINNOH_REGION, {
   towns: 18,
   placesCrossed: 7,
   beyondTheSea: "iron-island",
-  sharedNodes: ["victory-road-2", "victory-road-north", "victory-road-south"],
+  sharedNodes: ["pokemon-league", "victory-road-2", "victory-road-north", "victory-road-south"],
   rivalFights: 8,
   stepsWithoutWilds: [],
   neverOpened: [],

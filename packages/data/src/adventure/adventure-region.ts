@@ -17,6 +17,10 @@ import { SINNOH_ENCOUNTERS } from "./sinnoh-encounters";
 import { SINNOH_STORY } from "./sinnoh-story";
 import { SINNOH_TRAINERS } from "./sinnoh-trainers";
 import { loadSinnohWorldMap } from "./sinnoh-world-map";
+import { UNOVA_ENCOUNTERS } from "./unova-encounters";
+import { UNOVA_STORY } from "./unova-story";
+import { UNOVA_TRAINERS } from "./unova-trainers";
+import { loadUnovaWorldMap } from "./unova-world-map";
 import type { WildEncounterSlot } from "./wild-encounter";
 
 export const AdventureRegionId = {
@@ -24,6 +28,7 @@ export const AdventureRegionId = {
   Johto: "johto",
   Hoenn: "hoenn",
   Sinnoh: "sinnoh",
+  Unova: "unova",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -91,4 +96,16 @@ export const SINNOH_REGION = {
   encounters: SINNOH_ENCOUNTERS,
   story: SINNOH_STORY,
   loadWorldMap: loadSinnohWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const UNOVA_REGION = {
+  id: AdventureRegionId.Unova,
+  name: "region.unova",
+  lastDexNumber: 649,
+  // Aucun thème de champion d'Unys dans le paquet : celui de Kanto en attendant.
+  music: { trainer: "bw-trainer", leader: "bw2-kanto-gym-leader" },
+  trainers: UNOVA_TRAINERS,
+  encounters: UNOVA_ENCOUNTERS,
+  story: UNOVA_STORY,
+  loadWorldMap: loadUnovaWorldMap,
 } as const satisfies AdventureRegion<string>;

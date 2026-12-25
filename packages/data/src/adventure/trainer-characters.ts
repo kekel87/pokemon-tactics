@@ -185,6 +185,35 @@ export const TRAINER_CHARACTERS = {
   veteran: { id: "veteran", sprite: "montagnard", portrait: "veteran" },
   waitress: { id: "waitress", sprite: "fillette", portrait: "waitress" },
   worker: { id: "worker", sprite: "montagnard", portrait: "worker" },
+  // Unys (plan 329) : mêmes emprunts.
+  bianca: { id: "bianca", sprite: "fillette", portrait: "bianca" },
+  cheren: { id: "cheren", sprite: "blue", portrait: "cheren" },
+  n: { id: "n", sprite: "gamin", portrait: "n" },
+  ghetsis: { id: "ghetsis", sprite: "montagnard", portrait: "ghetsis" },
+  cilan: { id: "cilan", sprite: "gamin", portrait: "cilan" },
+  chili: { id: "chili", sprite: "gamin", portrait: "chili" },
+  cress: { id: "cress", sprite: "gamin", portrait: "cress" },
+  lenora: { id: "lenora", sprite: "fillette", portrait: "lenora" },
+  burgh: { id: "burgh", sprite: "gamin", portrait: "burgh" },
+  elesa: { id: "elesa", sprite: "fillette", portrait: "elesa" },
+  clay: { id: "clay", sprite: "montagnard", portrait: "clay" },
+  skyla: { id: "skyla", sprite: "fillette", portrait: "skyla" },
+  brycen: { id: "brycen", sprite: "montagnard", portrait: "brycen" },
+  drayden: { id: "drayden", sprite: "montagnard", portrait: "drayden" },
+  shauntal: { id: "shauntal", sprite: "fillette", portrait: "shauntal" },
+  marshal: { id: "marshal", sprite: "montagnard", portrait: "marshal" },
+  grimsley: { id: "grimsley", sprite: "gamin", portrait: "grimsley" },
+  caitlin: { id: "caitlin", sprite: "fillette", portrait: "caitlin" },
+  "plasma-grunt": { id: "plasma-grunt", sprite: "sbire-rocket", portrait: "plasma-grunt" },
+  backpacker: { id: "backpacker", sprite: "campeur", portrait: "backpacker" },
+  dancer: { id: "dancer", sprite: "gamin", portrait: "dancer" },
+  harlequin: { id: "harlequin", sprite: "gamin", portrait: "harlequin" },
+  "nurse-trainer": { id: "nurse-trainer", sprite: "fillette", portrait: "nurse-trainer" },
+  "nursery-aide": { id: "nursery-aide", sprite: "fillette", portrait: "nursery-aide" },
+  pilot: { id: "pilot", sprite: "montagnard", portrait: "pilot" },
+  preschooler: { id: "preschooler", sprite: "scout", portrait: "preschooler" },
+  "unova-clerk": { id: "unova-clerk", sprite: "gamin", portrait: "unova-clerk" },
+  waiter: { id: "waiter", sprite: "gamin", portrait: "waiter" },
   // Showdown n'a pas de Détective : le portrait du gentleman.
   detective: { id: "detective", sprite: "gamin", portrait: "gentleman" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
@@ -200,6 +229,7 @@ const PERSON_PREFIXES = [
   "johto-elite-four-",
   "hoenn-elite-four-",
   "sinnoh-elite-four-",
+  "unova-elite-four-",
 ] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
