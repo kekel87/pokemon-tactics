@@ -285,6 +285,8 @@ export function scoreAction(
         engine,
         profile,
         state,
+        undefined,
+        isAtStandstill,
       );
     case ActionKind.Move:
       if (currentPokemon.isTrainer === true) {
@@ -367,6 +369,7 @@ function scoreUseMove(
   profile: AiProfile,
   state: BattleState,
   isStriking = !engine.isWindingUp(currentPokemon.id, action.moveId),
+  isAtStandstill = false,
 ): number {
   const move = moveRegistry.get(action.moveId);
   if (!move) {
@@ -1194,7 +1197,8 @@ function scoreUseMove(
   }
 
   // Lock-in multi-tour (plan 149) : le verrou retire la flexibilité (+ auto-confusion sauf Brouhaha).
-  if (move.lockIn !== undefined) {
+  // Si plus rien n'avance, mieux vaut se déchaîner que tourner en rond.
+  if (move.lockIn !== undefined && !isAtStandstill) {
     score += scoreLockInCommitment(move, targetsHit, enemies, currentPokemon, engine, weights);
   }
 
