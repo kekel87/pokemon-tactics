@@ -69,6 +69,9 @@ export const TEST_SAVE_NAMES = [
   "sinnoh-jupiter",
   "sinnoh-kimera",
   "sinnoh-melina",
+  "sinnoh-lovis",
+  "sinnoh-helio",
+  "sinnoh-charles",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -196,6 +199,8 @@ const SINNOH_UNTIL_VEILSTONE = [
   "route-210-2",
   "route-215-",
 ];
+const SINNOH_UNTIL_PASTORIA = [...SINNOH_UNTIL_VEILSTONE, "route-214-", "route-213-"];
+const SINNOH_UNTIL_CELESTIC = [...SINNOH_UNTIL_PASTORIA, "route-210-"];
 const SINNOH_SITES_UNTIL_ETERNA = ["jubilife-galactic", "floaroma-meadow", "valley-windworks"];
 const SINNOH_VISITS_UNTIL_ETERNA = [
   "sinnoh-lake-verity",
@@ -1283,6 +1288,86 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     potions: 10,
     sites: [...SINNOH_SITES_UNTIL_ETERNA, "galactic-eterna-building"],
     gymBeforeLeader: "veilstone-city",
+  },
+  // Devant Lovis.
+  "sinnoh-lovis": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "pastoria-city",
+    lastCenter: "pastoria-city",
+    team: [
+      { species: "starter", level: 40 },
+      { species: "staraptor", level: 39 },
+      { species: "luxray", level: 38 },
+      { species: "roselia", level: 37 },
+      { species: "rapidash", level: 40 },
+      { species: "gabite", level: 30 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_PASTORIA,
+    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city"],
+    rivals: [...SINNOH_RIVALS, "route-209-1"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 34000,
+    potions: 10,
+    sites: [...SINNOH_SITES_UNTIL_ETERNA, "galactic-eterna-building", "veilstone-warehouse"],
+    gymBeforeLeader: "pastoria-city",
+  },
+  // Devant Hélio, dans les Ruines de Célestia.
+  "sinnoh-helio": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "celestic-town",
+    lastCenter: "celestic-town",
+    team: [
+      { species: "starter", level: 42 },
+      { species: "staraptor", level: 41 },
+      { species: "luxray", level: 40 },
+      { species: "roselia", level: 39 },
+      { species: "rapidash", level: 41 },
+      { species: "gabite", level: 35 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_CELESTIC,
+    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city", "pastoria-city"],
+    rivals: [...SINNOH_RIVALS, "route-209-1", "route-213-1"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 42000,
+    potions: 10,
+    sites: [
+      ...SINNOH_SITES_UNTIL_ETERNA,
+      "galactic-eterna-building",
+      "veilstone-warehouse",
+      "valor-lakefront",
+    ],
+    siteBeforeLast: "celestic-ruins",
+  },
+  // Devant Charles, avec Surf.
+  "sinnoh-charles": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "canalave-city",
+    lastCenter: "canalave-city",
+    team: [
+      { species: "starter", level: 44 },
+      { species: "staraptor", level: 43 },
+      { species: "luxray", level: 42 },
+      { species: "roselia", level: 41 },
+      { species: "rapidash", level: 43 },
+      { species: "gabite", level: 40 },
+    ],
+    clearedPrefixes: [...SINNOH_UNTIL_CELESTIC, "route-218-"],
+    gyms: ["oreburgh-city", "eterna-city", "hearthome-city", "veilstone-city", "pastoria-city"],
+    rivals: [...SINNOH_RIVALS, "route-209-1", "route-213-1", "canalave-city"],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 50000,
+    potions: 10,
+    sites: [
+      ...SINNOH_SITES_UNTIL_ETERNA,
+      "galactic-eterna-building",
+      "veilstone-warehouse",
+      "valor-lakefront",
+      "celestic-ruins",
+    ],
+    gymBeforeLeader: "canalave-city",
   },
 };
 
