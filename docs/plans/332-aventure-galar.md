@@ -10,7 +10,7 @@ méthode et même socle · Décision relue : `decision-1212` (obéissance).
 - La carte est celle de la Grande-Bretagne, retournée : le départ est au sud, Winscor et la Ligue tout au nord.
 - Le Défi des Arènes : huit champions, huit badges, et trois rivaux qui te coupent la route (Nabil, Travis, Rosemary).
 - Les Terres Sauvages s'ouvrent en deux temps ; la Bicyclette passe le pont de la Route 5, puis roule sur l'eau.
-- La Ligue n'a pas de Conseil des 4 : demi-finales, tour de Shehroz, tournoi des champions, centrale de Kickenham,
+- La Ligue n'a pas de Conseil des 4 : demi-finales, Shehroz Tower, tournoi des champions, centrale de Kickenham,
   Éthernatos, puis Tarak.
 - Après la Ligue : Nabil, les deux frères, Zacian, une Master Ball, Salamèche et Type:0.
 - Une partie qui a gagné une Ligue peut partir pour Galar, et revenir.
@@ -28,8 +28,8 @@ méthode et même socle · Décision relue : `decision-1212` (obéissance).
 `pnpm fetch-galar-sources --out <dossier>` relève les pages, `pnpm build-galar-data --sources <dossier>` écrit les
 sauvages et les dresseurs, `pnpm build-galar-terrain`, `build-world-map` et `pack-world-map` font la carte.
 
-**Trous des sources** : la place exacte des dresseurs (l'ordre des pages en tient lieu) ; le nom français et espagnol
-de la tour, écrits « Tour de Shehroz » et « Torre de Rose » ; le starter que garde Tarak.
+**Trous des sources** : la place exacte des dresseurs (l'ordre des pages en tient lieu) ; le starter que garde Tarak.
+La « Shehroz Tower » porte ce nom en français (Poképédia), « Torre Rose » en espagnol (WikiDex).
 
 ## Ce qui est écrit
 
@@ -61,7 +61,7 @@ gagnée.
 | Chaz | 44 à 51 | 42 |
 | Peterson | 49 à 56 | 46 |
 | Roy | 51 à 58 | 48 |
-| Tour de Shehroz (Liv) | 56 à 66 | 52 |
+| Shehroz Tower (Liv) | 56 à 66 | 52 |
 | Tournoi (Roy) | 59 à 69 | 55 |
 | Centrale (Shehroz) | 61 à 69 | 57 |
 | Tarak | 63 à 83 | 65 |
