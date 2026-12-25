@@ -1,4 +1,4 @@
-import { isAdventureItemId } from "@pokemon-tactic/core";
+import { isAdventureItemId, PokemonGender } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import pokemonReference from "../../reference/pokemon.json";
 import {
@@ -26,8 +26,10 @@ describe("evolutions of the Adventure", () => {
     }
   });
 
-  it("evolves each species by level only once per half", () => {
-    const sources = LEVEL_EVOLUTIONS.map(({ from, half }) => `${from} ${half ?? ""}`);
+  it("evolves each species by level only once per half or gender", () => {
+    const sources = LEVEL_EVOLUTIONS.map(
+      ({ from, half, gender }) => `${from} ${half ?? gender ?? ""}`,
+    );
 
     expect(sources.filter((source, index) => sources.indexOf(source) !== index)).toEqual([]);
   });
@@ -62,5 +64,15 @@ describe("evolutions of the Adventure", () => {
     ]);
     expect([clamperl(4), clamperl(5)]).toEqual(["huntail", "gorebyss"]);
     expect(levelEvolutionOf({ species: "wurmple" }, 7)?.to).toBe("silcoon");
+  });
+
+  it("follows the gender of Burmy and Combee, whatever their personality", () => {
+    const evolved = (species: string, gender: PokemonGender) =>
+      [0, 9].map((personality) => levelEvolutionOf({ species, gender, personality }, 21)?.to);
+
+    expect(evolved("burmy", PokemonGender.Female)).toEqual(["wormadam", "wormadam"]);
+    expect(evolved("burmy", PokemonGender.Male)).toEqual(["mothim", "mothim"]);
+    expect(evolved("combee", PokemonGender.Female)).toEqual(["vespiquen", "vespiquen"]);
+    expect(evolved("combee", PokemonGender.Male)).toEqual([undefined, undefined]);
   });
 });

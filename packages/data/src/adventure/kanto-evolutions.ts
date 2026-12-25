@@ -2,6 +2,7 @@
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
+import type { PokemonGender } from "@pokemon-tactic/core";
 import { ALOLA_LEVEL_EVOLUTIONS } from "./alola-evolutions";
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
@@ -74,10 +75,11 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...ALOLA_LEVEL_EVOLUTIONS,
 ];
 
-/** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */
+/** Ce qui décide de son évolution ; sans `personality`, la moitié basse, sans `gender`, aucune branche d'un sexe. */
 export interface EvolvingPokemon {
   readonly species: string;
   readonly personality?: number;
+  readonly gender?: PokemonGender;
 }
 
 export interface ItemEvolution {
@@ -159,6 +161,7 @@ export function levelEvolutionOf(
     (entry) =>
       entry.from === pokemon.species &&
       level >= entry.level &&
+      (entry.gender === undefined || entry.gender === pokemon.gender) &&
       suitsPersonality(entry.half, pokemon.personality ?? 0),
   );
 }
