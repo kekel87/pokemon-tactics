@@ -135,7 +135,6 @@ const FR = {
   "gift.amber.text":
     "Le scientifique ranime le Vieil Ambre du Musée d'Argenta : c'est un {pokemon} !",
   "gift.received": "{pokemon} rejoint ton équipe !",
-  "gift.toBox": "{pokemon} part dans le PC de Léo.",
   "league.lost": "Tu as perdu… La Ligue reprendra depuis le premier membre du Conseil des 4.",
   "rival.route22Late":
     "{name} ! Toi aussi, tu as les 8 badges ? Voyons qui de nous deux ira à la Ligue !",
@@ -438,7 +437,6 @@ const EN: Partial<Record<StoryKey, string>> = {
   "gift.amber.text":
     "The scientist revives the Old Amber from the Pewter Museum: it's an {pokemon}!",
   "gift.received": "{pokemon} joins your team!",
-  "gift.toBox": "{pokemon} was sent to Bill's PC.",
   "league.lost": "You lost… The League will start over from the first Elite Four member.",
   "rival.route22Late":
     "{name}! You've got all 8 badges too? Let's see which of us goes to the League!",
@@ -815,7 +813,6 @@ const ES: Record<StoryKey, string> = {
   "gift.amber.text":
     "El científico revive el Ámbar Viejo del Museo de la Ciencia de Ciudad Plateada: ¡es un {pokemon}!",
   "gift.received": "¡{pokemon} se une a tu equipo!",
-  "gift.toBox": "{pokemon} va al PC de Bill.",
   "league.lost": "Has perdido… La Liga volverá a empezar desde el primer miembro del Alto Mando.",
   "rival.route22Late":
     "¡{name}! ¿Tú también tienes las 8 medallas? ¡A ver quién de los dos va a la Liga!",
