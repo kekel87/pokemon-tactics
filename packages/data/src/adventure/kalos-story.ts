@@ -508,7 +508,8 @@ export const KALOS_STORY = {
       between: ["camphrier-town", "kalos-route-7-1"],
       sleeper: {
         flag: KalosFlag.SnorlaxAwake,
-        node: "camphrier-town",
+        // Couché à Fort-Vanitas, les maisons le cacheraient.
+        node: "kalos-route-7-1",
         wakeItem: POKE_FLUTE,
         reason: "lock.snorlax",
         readyReason: "lock.snorlaxFlute",
