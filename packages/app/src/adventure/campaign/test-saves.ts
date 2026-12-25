@@ -1888,11 +1888,11 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     potions: 8,
     gymBeforeLeader: "shalour-city",
   },
-  // Tour Maîtrise, avant le combat de Cornélia : son Lucario méga-évolue, puis l'anneau et la Lucarite (plan 334).
+  // Yantreizh, trois badges : à la Tour Maîtrise, Cornélia et son Méga-Lucario, puis l'anneau et la Lucarite (plan 334).
   "kalos-mega": {
     region: AdventureRegionId.Kalos,
     asPlayed: true,
-    position: "tower-of-mastery",
+    position: "shalour-city",
     lastCenter: "shalour-city",
     team: [
       { species: "starter", level: 38 },

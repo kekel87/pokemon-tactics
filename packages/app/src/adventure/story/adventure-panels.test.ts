@@ -1,4 +1,4 @@
-import { getPokemonName } from "@pokemon-tactic/data";
+import { getPokemonName, MEGA_RING } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLanguage } from "../../i18n";
 import { ScreenDirection } from "../../input/input-router";
@@ -142,5 +142,25 @@ describe("adventure panels and the Pokédex", () => {
 
     expect(panels.isOpen).toBe(false);
     expect(root.children).toHaveLength(0);
+  });
+
+  it("shows each Mega Stone once, in its own part of the bag, and lets Charizard switch", () => {
+    const { root, click, panels } = openPanels((save) => {
+      const [first] = save.team;
+      if (first !== undefined) {
+        first.species = "charizard";
+      }
+      save.keyItems.push(MEGA_RING, "charizardite-x", "charizardite-y");
+    });
+    click("adv-menu-bag");
+    expect(root.textContent).toContain(story("panel.megaStones"));
+    expect(root.textContent.split(itemName("charizardite-x"))).toHaveLength(2);
+
+    panels.main({ exportSave: () => undefined, evolve: () => undefined });
+    click("adv-menu-team");
+    const carried = () => root.byTestId("adv-mega-stone")[0]?.textContent;
+    expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-x")}`));
+    click("adv-team-stone");
+    expect(carried()).toMatch(new RegExp(`^${itemName("charizardite-y")}`));
   });
 });
