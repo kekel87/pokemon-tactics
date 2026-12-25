@@ -192,6 +192,49 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     cast: contact.braveBirdCast,
     strike: contact.braveBirdStrike,
   },
+  // Plan 323, sixth lot.
+  poltergeist: {
+    type: PokemonType.Ghost,
+    cast: energy.poltergeistCast,
+    strike: energy.poltergeistStrike,
+  },
+  scald: { type: PokemonType.Water, cast: energy.scaldCast, strike: energy.scaldStrike },
+  "shadow-sneak": {
+    type: PokemonType.Ghost,
+    cast: contact.shadowSneakCast,
+    strike: contact.shadowSneakStrike,
+  },
+  "aqua-jet": {
+    type: PokemonType.Water,
+    cast: contact.aquaJetCast,
+    strike: contact.aquaJetStrike,
+  },
+  "heavy-slam": { type: PokemonType.Steel, strike: contact.heavySlamStrike },
+  "power-whip": { type: PokemonType.Grass, strike: contact.powerWhipStrike },
+  "draining-kiss": {
+    type: PokemonType.Fairy,
+    strike: contact.drainingKissStrike,
+    drain: contact.drainingKissReturn,
+  },
+  "grass-knot": { type: PokemonType.Grass, strike: contact.grassKnotStrike },
+  synthesis: { type: PokemonType.Grass, cast: self.synthesisCast },
+  discharge: {
+    type: PokemonType.Electric,
+    cast: electric.dischargeCast,
+    strike: electric.voltSwitchStrike,
+  },
+  "leaf-storm": {
+    type: PokemonType.Grass,
+    cast: energy.leafStormCast,
+    strike: energy.leafStormStrike,
+  },
+  "triple-axel": { type: PokemonType.Ice, strike: contact.tripleAxelStrike },
+  "power-gem": {
+    type: PokemonType.Rock,
+    cast: energy.powerGemCast,
+    strike: energy.powerGemStrike,
+  },
+  "flip-turn": { type: PokemonType.Water, strike: contact.flipTurnStrike },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
