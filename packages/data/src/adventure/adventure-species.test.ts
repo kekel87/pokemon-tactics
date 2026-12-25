@@ -35,4 +35,11 @@ describe("adventureSpecies", () => {
       adventureSpecies("meowstic").learnset,
     );
   });
+
+  it("never teaches a move named after a mechanic the game refuses", () => {
+    const learned = adventureSpecies("eternatus").learnset.map(({ moveId }) => moveId);
+
+    expect(learned).not.toContain("dynamax-cannon");
+    expect(learned).toContain("dragon-pulse");
+  });
 });

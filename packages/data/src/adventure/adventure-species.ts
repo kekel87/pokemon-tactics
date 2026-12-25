@@ -32,8 +32,13 @@ const formData: Readonly<
   Record<string, { baseExperience?: number; levelUp: readonly ReferenceMove[] }>
 > = adventureForms;
 
+/** Leur nom montre une mécanique que le jeu refuse (`decision-1224`) : personne ne les apprend en Aventure. */
+const REFUSED_MOVES: ReadonlySet<string> = new Set(["dynamax-cannon"]);
+
 const learnsetOf = (moves: readonly ReferenceMove[]): LevelUpMove[] =>
-  moves.map(({ level, move }) => ({ level, moveId: move }));
+  moves
+    .filter(({ move }) => !REFUSED_MOVES.has(move))
+    .map(({ level, move }) => ({ level, moveId: move }));
 
 let cache: Map<string, AdventureSpecies> | null = null;
 
