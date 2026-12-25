@@ -48,6 +48,10 @@ function hasMajorStatus(pokemon: PokemonInstance): boolean {
   return pokemon.statusEffects.some((effect) => isMajorStatus(effect.type));
 }
 
+function isAsleep(pokemon: PokemonInstance): boolean {
+  return pokemon.statusEffects.some((effect) => effect.type === StatusType.Asleep);
+}
+
 function isPoisoned(pokemon: PokemonInstance): boolean {
   return pokemon.statusEffects.some(
     (effect) => effect.type === StatusType.Poisoned || effect.type === StatusType.BadlyPoisoned,
@@ -197,7 +201,8 @@ function faintedAllyCount(attacker: PokemonInstance, battleState?: BattleState):
 const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   [
     DynamicPowerKind.SelfStatusDouble,
-    ({ move, attacker }) => (hasMajorStatus(attacker) ? move.power * 2 : move.power),
+    ({ move, attacker }) =>
+      hasMajorStatus(attacker) && !isAsleep(attacker) ? move.power * 2 : move.power,
   ],
   [
     DynamicPowerKind.TargetStatusDouble,
@@ -209,10 +214,7 @@ const RESOLVERS: ReadonlyMap<DynamicPowerKind, DynamicPowerResolver> = new Map([
   ],
   [
     DynamicPowerKind.TargetAsleepDouble,
-    ({ move, target }) =>
-      target.statusEffects.some((effect) => effect.type === StatusType.Asleep)
-        ? move.power * 2
-        : move.power,
+    ({ move, target }) => (isAsleep(target) ? move.power * 2 : move.power),
   ],
   [
     DynamicPowerKind.TargetActedSinceLastAction,

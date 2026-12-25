@@ -65,6 +65,16 @@ describe("resolveDynamicPower", () => {
     it("stays at base without a major status", () => {
       expect(resolvedPower(DynamicPowerKind.SelfStatusDouble, 70, pokemon(), pokemon())).toBe(70);
     });
+    it("stays at base for a sleeping user (Blabla Dodo), as in the games", () => {
+      expect(
+        resolvedPower(
+          DynamicPowerKind.SelfStatusDouble,
+          70,
+          withStatus(StatusType.Asleep),
+          pokemon(),
+        ),
+      ).toBe(70);
+    });
     it("ignores volatile-only status (confused)", () => {
       expect(
         resolvedPower(
