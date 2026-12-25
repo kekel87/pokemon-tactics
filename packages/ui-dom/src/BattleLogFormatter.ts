@@ -11,6 +11,7 @@ import {
   AbilityChangeReason,
   BallOutcome,
   BattleEventType,
+  DefensiveKind,
   ForfeitReason,
   HitAndRunRetreatFallbackReason,
   MoveFailedReason,
@@ -397,6 +398,10 @@ export function formatBattleEvent(
 
     case BattleEventType.DefenseTriggered: {
       const name = context.getPokemonName(event.defenderId);
+      if (event.defenseKind === DefensiveKind.Endure) {
+        const message = translate("battleLog.defenseTriggered.endured", { name });
+        return { message, color: BattleLogColors.defense, pokemonIds: [event.defenderId] };
+      }
       const defenseName = translate(`battleLog.defense.${event.defenseKind}`);
       const message = event.blocked
         ? translate("battleLog.defenseTriggered.protected", {
