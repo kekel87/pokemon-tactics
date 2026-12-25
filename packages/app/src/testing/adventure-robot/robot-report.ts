@@ -97,6 +97,9 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.MeteoriteStolen]: "Site Météore",
   [HoennFlag.ChimneyFreed]: "Mont Chimnée",
   [HoennFlag.GoGoggles]: "Lunettes Sable",
+  [HoennFlag.Surf]: "Surf",
+  [HoennFlag.WeatherFreed]: "Centre Météo",
+  [HoennFlag.DevonScope]: "Devon Scope",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
