@@ -1,6 +1,7 @@
 import { type PokemonInstance, startingDefinitionId } from "@pokemon-tactic/core";
 import { TRAINER_DEFINITION_PREFIX } from "../adventure/trainer-characters";
 import { getSpeciesId, POKEMON_INDEX } from "../loaders/reference-index";
+import { formLabel, playsUnlikeItsSpecies } from "./form-label";
 import { localizedText } from "./localized-text";
 import locationsEn from "./locations.en.json";
 import locationsEs from "./locations.es.json";
@@ -49,7 +50,7 @@ export function getPokemonName(pokemonId: string, language: string): string {
 
 export interface PokemonNameParts {
   readonly species: string;
-  /** What the full name adds to the species' (`de Paldea, Race Combative`); omitted for a species. */
+  /** The form's own name (`Forme d'Alola`); omitted for a species, and for a form that plays like it. */
   readonly form?: string;
 }
 
@@ -61,8 +62,12 @@ export function getPokemonNameParts(pokemonId: string, language: string): Pokemo
   if (species === fullName || !fullName.includes(species)) {
     return { species: fullName };
   }
+  if (!playsUnlikeItsSpecies(pokemonId)) {
+    return { species };
+  }
   // English puts the form before the species (`Alolan Raichu`), French and Spanish after it.
-  return { species, form: fullName.replace(species, "").replace(/\s+/g, " ").trim() };
+  const addedName = fullName.replace(species, "").replace(/\s+/g, " ").trim();
+  return { species, form: formLabel(pokemonId, addedName, language) };
 }
 
 /**
