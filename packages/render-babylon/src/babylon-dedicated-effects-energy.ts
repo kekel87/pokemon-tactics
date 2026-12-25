@@ -11,6 +11,7 @@ import {
   looped,
   orbit,
   picture,
+  planted,
   raised,
   ringFacing,
   splash,
@@ -45,6 +46,13 @@ const POWDER_TINT = new Color4(0.6, 1, 0.5, 0.75);
 const MOON_TINT = new Color4(1, 0.7, 0.9, 1);
 const PULSE_TINT = new Color4(0.45, 0.25, 0.6, 1);
 const SHOCK_TINT = new Color4(1, 0.4, 0.85, 1);
+const HAUNT_TINT = new Color4(0.82, 0.66, 1, 1);
+const STEAM_TINT = new Color4(1, 1, 1, 0.55);
+const GEM_TINTS = [
+  new Color4(1, 0.5, 0.6, 1),
+  new Color4(1, 0.85, 0.35, 1),
+  new Color4(0.45, 0.85, 1, 1),
+] as const;
 const GLEAM_TINT = new Color4(1, 0.72, 0.9, 1);
 
 /** Lance-Flammes: a roaring cone of fire, then the whole line stays ablaze. */
@@ -1029,4 +1037,269 @@ export function darkPulseCast({ context, origin, tiles }: DedicatedScene): Effec
     ],
     impactMs: 150,
   };
+}
+
+/** What Esprit Frappeur throws about: things lying around, given a will of their own. */
+const HAUNTED_THINGS = ["spoon", "apple", "bell"] as const;
+
+/** Esprit Frappeur: things rise around the target, circle it, then hurl themselves at it in turn. */
+export function poltergeistCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const center = context.worldAt(target);
+  const ground = context.groundAt(target);
+  // The first thing hits just before the blow's sound, the last ones on it.
+  const hitMs = Math.min(
+    untilSound(scene, 1180, 480),
+    flightMs(tileDistance(origin, target)) + 390,
+  );
+  const rushMs = 120;
+  const circlingMs = hitMs - rushMs;
+  const things = HAUNTED_THINGS.flatMap((strip, kind) =>
+    [0, 1].map((copy) => {
+      const rank = kind + copy * HAUNTED_THINGS.length;
+      const lifeMs = hitMs + rank * 25;
+      const leavesMs = lifeMs - rushMs;
+      return particle(strip, center, center, 0, lifeMs, HAUNT_TINT, {
+        track: (progress) => {
+          const ageMs = progress * lifeMs;
+          const circled = Math.min(1, ageMs / leavesMs);
+          const left = 1 - Math.max(0, (ageMs - leavesMs) / rushMs);
+          const angle = (rank / (HAUNTED_THINGS.length * 2) + 0.9 * circled) * Math.PI * 2;
+          // Off the ground first, then bobbing in the air.
+          const height = -0.45 + 0.75 * Math.min(1, circled * 2.5) + 0.1 * Math.sin(angle * 3);
+          return new Vector3(Math.cos(angle) * 0.95, height, Math.sin(angle) * 0.95).scaleInPlace(
+            left,
+          );
+        },
+        loop: looped(strip),
+        frameMs: 60,
+        scale: strip === "spoon" ? 1.1 : 1.4,
+        embedded: true,
+      });
+    }),
+  );
+  const wisps = [0, 1, 2, 3].map((wisp) => {
+    const angle = (wisp / 4) * Math.PI * 2 + 0.6;
+    const spot = ground.add(new Vector3(Math.cos(angle), 0, Math.sin(angle)).scaleInPlace(0.6));
+    return planted("ghost-wisp", spot, wisp * 50, {
+      loop: looped("ghost-wisp"),
+      frameMs: 60,
+      lifeMs: hitMs - wisp * 50,
+      scale: 0.9,
+    });
+  });
+  return {
+    particles: [
+      ...wisps,
+      ...things,
+      picture("ghost-face", raised(center, 1.25), circlingMs * 0.25, {
+        tint: HAUNT_TINT,
+        frameMs: (circlingMs * 0.75) / MOVE_EFFECT_STRIPS["ghost-face"].frames,
+        scale: 1.3,
+        inFront: true,
+      }),
+    ],
+    impactMs: hitMs,
+  };
+}
+
+/** The things bounce off the struck Pokémon, back to being just things. */
+export function poltergeistStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("shadow-burst", point, 0, { scale: 1.1 * strength, frameMs: 40, inFront: true }),
+    ...HAUNTED_THINGS.flatMap((strip, kind) =>
+      splash(strip, point, {
+        count: 2,
+        reach: 1.5,
+        start: 0.35,
+        rise: -0.4,
+        lifeMs: 400,
+        arc: 0.5,
+        loop: looped(strip),
+        frameMs: 45,
+        scale: (strip === "spoon" ? 1.1 : 1.3) * strength,
+        seed: kind * 7,
+        inFront: true,
+      }),
+    ),
+  ];
+}
+
+/** Steam curling up from a point. */
+function steam(point: Vector3, startMs: number, seed: number, scale: number): Particle {
+  const from = point.add(new Vector3(stray(seed) * 0.3, 0, stray(seed + 20) * 0.3));
+  return particle("puff", from, raised(from, 0.75), startMs, 480, STEAM_TINT, {
+    scale: scale * 0.6,
+    scaleTo: scale * 1.3,
+    frameMs: 69,
+    inFront: true,
+  });
+}
+
+/** Ébullition: a jet of boiling water, steaming all the way. */
+export function scaldCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target } = scene;
+  const end = context.worldAt(target);
+  const reachMs = flightMs(tileDistance(origin, target)) * 0.8;
+  const hitMs = untilSound(scene, 350, reachMs);
+  const clouds = 4 + Math.round(tileDistance(origin, target)) * 2;
+  return {
+    particles: [
+      ...jet("water-jet", launch, end, {
+        shots: 20,
+        everyMs: 20,
+        flightMs: reachMs,
+        startMs: hitMs - reachMs,
+        scales: [0.6, 1],
+        frameMs: 40,
+        angle: pointAlong(context.screenAngle(launch, end)),
+      }),
+      ...Array.from({ length: clouds }, (_, cloud) => {
+        const share = (cloud + 1) / clouds;
+        return steam(
+          Vector3.Lerp(launch, end, share),
+          hitMs - reachMs + share * reachMs + (cloud % 3) * 90,
+          cloud,
+          0.7,
+        );
+      }),
+    ],
+    impactMs: hitMs,
+  };
+}
+
+export function scaldStrike(scene: DedicatedScene): Particle[] {
+  const point = scene.context.worldAt(scene.origin);
+  return [
+    ...waterDropsStrike(scene),
+    ...[0, 1, 2, 3, 4].map((cloud) =>
+      steam(raised(point, 0.05), 60 + cloud * 60, cloud + 40, scene.strength),
+    ),
+  ];
+}
+
+/** Tempête Verte: leaves pour out of a green whirl and sweep the whole cone. */
+export function leafStormCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, tiles } = scene;
+  const start = context.worldAt(origin);
+  const reach = Math.max(1, tileDistance(origin, farthestTile(scene)));
+  const heading = tiles
+    .reduce<Vector3>((sum, tile) => sum.addInPlace(context.worldAt(tile)), Vector3.Zero())
+    .scaleInPlace(1 / Math.max(1, tiles.length))
+    .subtractInPlace(start);
+  const middleAngle = Math.atan2(heading.z, heading.x);
+  const leaves = 48;
+  const travelMs = flightMs(reach) * 1.1;
+  return {
+    particles: [
+      picture("leaf-swirl", launch, 0, { scale: 0.75, frameMs: 32, inFront: true }),
+      ...Array.from({ length: leaves }, (_, index) => {
+        const angle = middleAngle + stray(index) * (Math.PI / 4.5);
+        const outwards = new Vector3(Math.cos(angle), 0, Math.sin(angle));
+        const across = new Vector3(-outwards.z, 0, outwards.x);
+        const end = start.add(outwards.scale(reach));
+        const turn = index * 1.7;
+        return particle("leaf", launch, end, 20 + index * 9, travelMs, UNTINTED, {
+          // Corkscrewing around its course, wider as it goes.
+          track: (progress) => {
+            const swirl = turn + progress * Math.PI * 3;
+            const width = 0.45 * progress;
+            return launch
+              .subtract(end)
+              .scaleInPlace(1 - progress)
+              .addInPlace(across.scale(Math.cos(swirl) * width))
+              .addInPlaceFromFloats(0, Math.sin(swirl) * width, 0);
+          },
+          loop: looped("leaf"),
+          frameMs: 30,
+          scale: 1.1 + 0.5 * stray(index + 60),
+          inFront: index % 2 === 0,
+        });
+      }),
+    ],
+    impactMs: 230,
+  };
+}
+
+export function leafStormStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    picture("leaf-hit", point, 0, { scale: strength, frameMs: 28, inFront: true }),
+    ...splash("leaf", point, {
+      count: 7,
+      reach: 1,
+      start: 0.2,
+      lifeMs: 380,
+      startMs: 60,
+      arc: 0.4,
+      loop: looped("leaf"),
+      frameMs: 40,
+      scale: 1.2,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Rayon Gemme: gems of every colour light up, then stream down the line in their own rays. */
+export function powerGemCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch } = scene;
+  const end = farthestTile(scene);
+  const tip = context.worldAt(end);
+  const chargeMs = 180;
+  const reachMs = flightMs(tileDistance(origin, end));
+  const across = context.screenAngle(launch, tip) + Math.PI / 2;
+  return {
+    particles: GEM_TINTS.flatMap((tint, colour) => {
+      const aside = (colour - 1) * 0.2;
+      const lane = context.screenOffset(Math.cos(across) * aside, Math.sin(across) * aside);
+      const seat = launch.add(context.screenOffset((colour - 1) * 0.6, colour === 1 ? 0.75 : 0.45));
+      return [
+        swelling("gem", seat, seat, 0, chargeMs, [0.2, 0.9], { tint, inFront: true }),
+        streak("beam-body", context, seat, tip.add(lane), {
+          startMs: chargeMs,
+          lifeMs: reachMs + 260,
+          travelMs: reachMs,
+          scale: 0.16,
+          scaleTo: 0.03,
+          tint,
+        }),
+        ...jet("gem", seat, tip.add(lane), {
+          shots: 5,
+          everyMs: 55,
+          startMs: chargeMs + colour * 18,
+          flightMs: reachMs,
+          scales: [0.6, 0.95],
+          spread: 0.2,
+          tint,
+          inFront: true,
+        }),
+      ];
+    }),
+    impactMs: chargeMs + reachMs,
+  };
+}
+
+export function powerGemStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return GEM_TINTS.flatMap((tint, colour) => [
+    ...splash("gem", point, {
+      count: 2,
+      reach: 0.9,
+      start: 0.15,
+      lifeMs: 360,
+      arc: 0.45,
+      scale: 0.8 * strength,
+      scaleTo: 0.3,
+      seed: colour * 11,
+      tint,
+      inFront: true,
+    }),
+    picture(
+      "glint",
+      point.add(context.screenOffset((colour - 1) * 0.35, stray(colour + 3) * 0.3)),
+      colour * 60,
+      { scale: 0.9 * strength, frameMs: 45, inFront: true },
+    ),
+  ]);
 }

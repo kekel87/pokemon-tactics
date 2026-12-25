@@ -164,6 +164,31 @@ const SOURCES: Readonly<Record<string, string>> = {
   "meteor-blast": "Particle/Draco_Meteor_Explosion.None.png",
   moon: "Particle/Moonlight_Moon.None.png",
   "turn-hit": "Particle/U_Turn_Hit.None.png",
+  // Sixth lot.
+  "ghost-face": "Particle/Curse.None.png",
+  "ghost-wisp": "Particle/Grudge_Lights.None.png",
+  spoon: "Particle/Kinesis_Spoon.None.png",
+  apple: "Particle/Apple.None.png",
+  bell: "Particle/Heal_Bell_Bell.None.png",
+  "shadow-pool": "Particle/Shadow_Sneak_Shadow.None.png",
+  "shadow-claw": "Particle/Shadow_Claw.None.png",
+  "shadow-stars": "Particle/Shadow_Sneak_Hit.None.png",
+  "iron-ripple": "Particle/Gyro_Ball_Hit.None.png",
+  "whip-lash": "Particle/Power_Whip_Whip.None.png",
+  "whip-hit": "Particle/Power_Whip_Hit_Front.None.png",
+  "whip-flash": "Particle/Power_Whip_Hit_Back.None.png",
+  lips: "Particle/Lovely_Kiss_Hit.None.png",
+  heart: "Particle/Captivate_Heart.None.png",
+  "grass-knot-back": "Particle/Grass_Knot_Back.None.png",
+  "grass-knot-front": "Particle/Grass_Knot_Front.None.png",
+  sun: "Particle/Drought_Orb.None.png",
+  "sun-sparkle": "Particle/Moonlight_Sparkles.None.png",
+  discharge: "Particle/Discharge.None.png",
+  "leaf-swirl": "Particle/Leaf_Storm_Shoot.None.png",
+  leaf: "Particle/Leaf_Storm_Leaf_Rotating.None.png",
+  "leaf-hit": "Particle/Leaf_Storm_Hit.None.png",
+  gem: "Particle/Ice_Ball.None.png",
+  "water-ripple": "Particle/Aqua_Tail_Wave.None.png",
 };
 
 /**
@@ -185,10 +210,15 @@ const GREYED = new Set([
   "stone-spikes",
   "bird-flare",
   "moon",
+  "whip-lash",
+  "gem",
 ]);
 
-/** Greyed strips pale enough as drawn: brightened like the others, the moon would lose its craters. */
-const KEPT_DARK = new Set(["moon"]);
+/**
+ * Greyed strips pale enough as drawn: brightened like the others, the moon would lose its craters
+ * and the gem its facets.
+ */
+const KEPT_DARK = new Set(["moon", "gem"]);
 
 /** Direction rows of a strip, from its RawAsset name: `.None` / `.Dir1` = 1, `.DirN` = N. */
 function rowsOf(path: string): number {
