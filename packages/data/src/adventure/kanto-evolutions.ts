@@ -5,6 +5,7 @@
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
+import { SINNOH_LEVEL_EVOLUTIONS } from "./sinnoh-evolutions";
 
 export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "bulbasaur", to: "ivysaur", level: 16 },
@@ -64,6 +65,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "chansey", to: "blissey", level: 40 },
   ...JOHTO_LEVEL_EVOLUTIONS,
   ...HOENN_LEVEL_EVOLUTIONS,
+  ...SINNOH_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */

@@ -18,6 +18,9 @@ import hoennMapManifest from "../../public/assets/world-map/world-map-hoenn.json
 import johtoMapManifest from "../../public/assets/world-map/world-map-johto.json" with {
   type: "json",
 };
+import sinnohMapManifest from "../../public/assets/world-map/world-map-sinnoh.json" with {
+  type: "json",
+};
 
 const PUBLIC_DIRECTORY = join(import.meta.dirname, "../../public");
 const [moveEffectSheet = "", moveEffectHash = ""] = MOVE_EFFECT_SHEET_URL.split("?v=");
@@ -37,6 +40,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ["assets/world-map/world-map.png", worldMapManifest.imageHash],
   ["assets/world-map/world-map-hoenn.png", hoennMapManifest.imageHash],
   ["assets/world-map/world-map-johto.png", johtoMapManifest.imageHash],
+  ["assets/world-map/world-map-sinnoh.png", sinnohMapManifest.imageHash],
   [moveEffectSheet, moveEffectHash],
 ];
 

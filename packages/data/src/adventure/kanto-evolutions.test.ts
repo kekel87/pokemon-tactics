@@ -16,10 +16,10 @@ const generationOf = new Map(
 );
 
 describe("Kanto evolutions of the Adventure", () => {
-  it("only evolves known species into the first three generations", () => {
+  it("only evolves known species into the first four generations", () => {
     for (const evolution of [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS]) {
       expect(generationOf.get(evolution.from), evolution.from).toBeDefined();
-      expect(generationOf.get(evolution.to), evolution.to).toBeLessThanOrEqual(3);
+      expect(generationOf.get(evolution.to), evolution.to).toBeLessThanOrEqual(4);
     }
   });
 

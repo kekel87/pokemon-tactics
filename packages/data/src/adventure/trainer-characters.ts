@@ -146,6 +146,47 @@ export const TRAINER_CHARACTERS = {
   tuber: { id: "tuber", sprite: "gamin", portrait: "tuber" },
   winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
   "young-couple": { id: "young-couple", sprite: "gamin", portrait: "young-couple", plural: true },
+  // Sinnoh (plan 328) : mêmes emprunts.
+  barry: { id: "barry", sprite: "gamin", portrait: "barry" },
+  roark: { id: "roark", sprite: "gamin", portrait: "roark" },
+  gardenia: { id: "gardenia", sprite: "fillette", portrait: "gardenia" },
+  fantina: { id: "fantina", sprite: "fillette", portrait: "fantina" },
+  maylene: { id: "maylene", sprite: "fillette", portrait: "maylene" },
+  wake: { id: "wake", sprite: "montagnard", portrait: "wake" },
+  byron: { id: "byron", sprite: "montagnard", portrait: "byron" },
+  candice: { id: "candice", sprite: "fillette", portrait: "candice" },
+  volkner: { id: "volkner", sprite: "gamin", portrait: "volkner" },
+  aaron: { id: "aaron", sprite: "gamin", portrait: "aaron" },
+  bertha: { id: "bertha", sprite: "fillette", portrait: "bertha" },
+  flint: { id: "flint", sprite: "montagnard", portrait: "flint" },
+  lucian: { id: "lucian", sprite: "gamin", portrait: "lucian" },
+  cynthia: { id: "cynthia", sprite: "fillette", portrait: "cynthia" },
+  "galactic-grunt": { id: "galactic-grunt", sprite: "sbire-rocket", portrait: "galactic-grunt" },
+  mars: { id: "mars", sprite: "fillette", portrait: "mars" },
+  jupiter: { id: "jupiter", sprite: "fillette", portrait: "jupiter" },
+  saturn: { id: "saturn", sprite: "gamin", portrait: "saturn" },
+  cyrus: { id: "cyrus", sprite: "gamin", portrait: "cyrus" },
+  artist: { id: "artist", sprite: "montagnard", portrait: "artist" },
+  "belle-and-pa": {
+    id: "belle-and-pa",
+    sprite: "montagnard",
+    portrait: "belle-and-pa",
+    plural: true,
+  },
+  cowgirl: { id: "cowgirl", sprite: "fillette", portrait: "cowgirl" },
+  cyclist: { id: "cyclist", sprite: "gamin", portrait: "cyclist" },
+  "double-team": { id: "double-team", sprite: "gamin", portrait: "double-team", plural: true },
+  jogger: { id: "jogger", sprite: "gamin", portrait: "jogger" },
+  maid: { id: "maid", sprite: "fillette", portrait: "maid" },
+  "poke-kid": { id: "poke-kid", sprite: "fillette", portrait: "poke-kid" },
+  rancher: { id: "rancher", sprite: "montagnard", portrait: "rancher" },
+  roughneck: { id: "roughneck", sprite: "montagnard", portrait: "roughneck" },
+  socialite: { id: "socialite", sprite: "fillette", portrait: "socialite" },
+  veteran: { id: "veteran", sprite: "montagnard", portrait: "veteran" },
+  waitress: { id: "waitress", sprite: "fillette", portrait: "waitress" },
+  worker: { id: "worker", sprite: "montagnard", portrait: "worker" },
+  // Showdown n'a pas de Détective : le portrait du gentleman.
+  detective: { id: "detective", sprite: "gamin", portrait: "gentleman" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
@@ -158,6 +199,7 @@ const PERSON_PREFIXES = [
   "elite-four-",
   "johto-elite-four-",
   "hoenn-elite-four-",
+  "sinnoh-elite-four-",
 ] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
