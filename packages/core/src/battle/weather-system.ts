@@ -1,4 +1,5 @@
 import { BattleEventType } from "../enums/battle-event-type";
+import { EffectKind } from "../enums/effect-kind";
 import { HeldItemId } from "../enums/held-item-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { StatName } from "../enums/stat-name";
@@ -121,6 +122,25 @@ export function weatherUnder(heldItemId: HeldItemId | undefined, weather: Weathe
     heldItemId === HeldItemId.UtilityUmbrella &&
     (weather === Weather.Sun || weather === Weather.Rain);
   return isSheltered ? Weather.None : weather;
+}
+
+/** Croissance (growth) as it plays under `weather`: its stages double in the sun. */
+export function withWeatherStages(move: MoveDefinition, weather: Weather): MoveDefinition {
+  const changes = move.effects.some(
+    (effect) =>
+      effect.kind === EffectKind.StatChange && effect.stagesInWeather?.[weather] !== undefined,
+  );
+  if (!changes) {
+    return move;
+  }
+  return {
+    ...move,
+    effects: move.effects.map((effect) =>
+      effect.kind === EffectKind.StatChange
+        ? { ...effect, stages: effect.stagesInWeather?.[weather] ?? effect.stages }
+        : effect,
+    ),
+  };
 }
 
 const SHELTERED_CHARTS = new WeakMap<TypeChart, TypeChart>();

@@ -312,6 +312,7 @@ import {
   shouldBlockFreezeInSun,
   weatherOfMoves,
   weatherUnder,
+  withWeatherStages,
 } from "./weather-system";
 
 type EventHandler = (event: BattleEvent) => void;
@@ -3037,7 +3038,16 @@ export class BattleEngine {
   private shapedByCaster(pokemon: PokemonInstance, move: MoveDefinition): MoveDefinition {
     const typed = withHeldItemType(move, effectiveHeldItem(this.state, pokemon, this.itemRegistry));
     const own = typed.typeFromUser === true ? this.effectiveTypesOf(pokemon)[0] : undefined;
-    return withStrongerCategory(pokemon, own === undefined ? typed : { ...typed, type: own });
+    return withStrongerCategory(
+      pokemon,
+      withWeatherStages(
+        own === undefined ? typed : { ...typed, type: own },
+        weatherOfMoves(
+          this.abilityRegistry?.getForPokemon(pokemon),
+          this.weatherFor(pokemon).feltWeather,
+        ),
+      ),
+    );
   }
 
   /**
