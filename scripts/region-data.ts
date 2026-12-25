@@ -38,8 +38,11 @@ const referenceIds = new Set(
   ).map((entry) => entry.id),
 );
 
-/** Les noms que les décompilations écrivent autrement. */
-const SPECIES_IDS: Readonly<Record<string, string>> = { SPECIES_FARFETCHD: "farfetch-d" };
+/** Les noms que les décompilations et les wikis écrivent autrement. */
+const SPECIES_IDS: Readonly<Record<string, string>> = {
+  SPECIES_FARFETCHD: "farfetch-d",
+  SPECIES_FLABEBE: "flabe-be",
+};
 
 export function speciesId(constant: string): string {
   const id =

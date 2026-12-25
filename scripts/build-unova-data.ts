@@ -166,10 +166,9 @@ const { drawsOf, partyTrainer, starterTrainers, placeTrainers, reportReplaced } 
   partyGame: /\| *game *= *(?:BW|Bl)\s/,
   classes: CLASSES,
   grunts: {
-    className: "Team Plasma Grunt",
+    names: { "Team Plasma Grunt": "Sbire Plasma" },
     team: "plasma",
     classId: "plasma-grunt",
-    name: "Sbire Plasma",
   },
 });
 

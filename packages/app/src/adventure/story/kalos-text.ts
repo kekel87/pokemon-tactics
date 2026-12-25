@@ -1,0 +1,747 @@
+/** Les textes de Kalos (plan 330), dans les trois langues ; `story-text.ts` les ajoute au script commun. */
+export const KALOS_FR = {
+  "region.kalos": "Kalos",
+  "person.sycamore": "Prof. Platane",
+  "person.serena": "Serena",
+  "person.shauna": "Sannah",
+  "person.tierno": "Tierno",
+  "person.trevor": "Trovato",
+  "person.lysandre": "Lysandre",
+  "person.korrina": "Cornélia",
+  "person.gurkinn": "Cornélius",
+  "person.wulfric": "Urup",
+  "person.az": "A.Z.",
+  "badge.bug-badge": "Badge Coléoptère",
+  "badge.cliff-badge": "Badge Mur",
+  "badge.rumble-badge": "Badge Lutte",
+  "badge.plant-badge": "Badge Végétal",
+  "badge.voltage-badge": "Badge Tension",
+  "badge.fairy-badge": "Badge Nymphe",
+  "badge.psychic-badge": "Badge Psychisme",
+  "badge.iceberg-badge": "Badge Iceberg",
+  "kalos.sycamore.hello":
+    "Bonjour et bienvenue à Kalos ! Je suis le Professeur Platane. J'étudie les Pokémon à Illumis, et surtout leurs évolutions.",
+  "kalos.sycamore.world":
+    "Ici, on dirige ses Pokémon sur le terrain, case par case. J'ai choisi cinq jeunes gens pour parcourir la région, et tu en fais partie.",
+  "kalos.sycamore.askName": "Rappelle-moi donc ton nom ?",
+  "kalos.serena.neighbour":
+    "Bonjour, {name} ! Je suis Serena, ta voisine. Le Professeur nous confie quelque chose. Viens, les autres sont là.",
+  "kalos.shauna.hello":
+    "Moi, c'est Sannah ! Et voilà Trovato, et Tierno, avec la mallette. Vite, vite, montre-nous les Pokémon !",
+  "kalos.tierno.gift":
+    "Nous, on a déjà nos Pokémon, et quel moment ! À toi maintenant : choisis, {name}. Je sens que ce sera une belle rencontre.",
+  "kalos.shauna.pick":
+    "Alors moi, je prends {pokemon}, il est trop mignon ! Serena, le dernier est pour toi.",
+  "kalos.shauna.challenge": "{name}, ton premier combat, c'est contre moi ! On y va ?",
+  "kalos.serena.champion":
+    "Quelqu'un qui a gagné une Ligue s'installe à Bourg Croquis ? Je suis Serena, ta voisine. Le Professeur Platane a une mallette pour toi aussi.",
+  "kalos.shauna.wonFirst": "Oh ! Vous vous entendez déjà si bien, tous les deux !",
+  "kalos.shauna.lostFirst": "On a gagné ! Bravo, mon petit cœur !",
+  "kalos.serena.afterFirst":
+    "Beau combat. Viens nous voir avant de partir : Trovato a encore quelque chose pour toi.",
+  "kalos.serena.won":
+    "Je suis née dans une famille de dresseurs, et pourtant… Tu progresses plus vite que moi.",
+  "kalos.serena.lost": "Cette fois, c'est pour moi. À la prochaine, et sans te retenir !",
+  "kalos.serena.site":
+    "{name}, nous y sommes presque. Mesurons-nous une fois encore, pour savoir où nous en sommes.",
+  "kalos.shauna.won": "Tu es tellement fort ! Quel beau souvenir !",
+  "kalos.shauna.lost": "Hi hi ! Tu vois, moi aussi je m'entraîne !",
+  "kalos.tierno.won": "Quel rythme ! Tes Pokémon dansent mieux que les miens.",
+  "kalos.tierno.lost": "Et voilà le travail ! Mon équipe de danse est au point.",
+  "kalos.trevor.won": "Je le note : contre toi, le Pokédex ne suffit pas.",
+  "kalos.trevor.lost": "Oh ! Connaître les Pokémon, ça sert aussi à gagner.",
+  "kalos.sycamore.won":
+    "Magnifique ! J'ai bien fait de croire en toi. Dommage que je ne sois pas meilleur en combat !",
+  "kalos.sycamore.lost": "Ça alors, j'ai gagné ! Ne le prends pas mal, et continue.",
+  "kalos.korrina.won": "Lucario t'aime bien, ça se voit ! Il ressent ton aura.",
+  "kalos.korrina.lost": "On roule, on roule ! Reviens nous défier quand tu veux.",
+  "kalos.az.won":
+    "C'est donc cela, être dresseur… Merci. Trois mille ans que je n'avais pas senti cela.",
+  "kalos.az.lost": "Tu te bats le cœur léger. Je comprends, maintenant.",
+  "kalos.visit.friends": "Retrouver les amis",
+  "kalos.trevor.pokedex":
+    "Le Professeur te confie aussi ceci. Chaque Pokémon que tu croises s'y inscrit… J'espère remplir le mien.",
+  "kalos.trevor.pokedexOwned": "Tu as déjà un Pokédex ? Et si rempli ! Je peux regarder ?",
+  "kalos.serena.balls":
+    "Prends ces Poké Balls. Passé Quarellis, la Forêt de Neuvartault est pleine de Pokémon.",
+  "kalos.balls.got": "Tu obtiens 10 Poké Balls !",
+  "kalos.tierno.leave": "Le Professeur nous attend à Illumis. En route, et en rythme !",
+  "kalos.visit.sycamoreLab": "Entrer au labo du Prof. Platane",
+  "kalos.sycamore.lab": "Te voilà ! On m'a raconté ton voyage. Tu as déjà un badge, dis-moi.",
+  "kalos.sycamore.mega":
+    "Certains Pokémon dépassent leur dernière évolution le temps d'un combat : c'est la Méga-Évolution. Personne n'en connaît encore le secret. Mais d'abord, un combat, pour voir !",
+  "kalos.sycamore.battle": "Montre-moi ce que tu as appris avec tes Pokémon !",
+  "kalos.visit.lysandreCafe": "Aller au Café Lysandre",
+  "kalos.lysandre.hello":
+    "Ainsi, c'est toi que le Professeur a choisi. Je suis Lysandre. Mes Holokits relient tous les habitants de Kalos.",
+  "kalos.lysandre.beauty":
+    "Je veux un monde plus beau. S'il ne tenait qu'à moi, rien n'aurait le temps de se faner. Garde cela en tête.",
+  "kalos.shauna.stones":
+    "Il fait un peu peur, non ? Allons à l'ouest, vers Fort-Vanitas : il y a un château à visiter !",
+  "kalos.tierno.route5":
+    "{name} ! Je monte une équipe de danse, et mon Écrapince a le sens du rythme. Tu veux voir ?",
+  "kalos.visit.palace": "Visiter les jardins du palais",
+  "kalos.shauna.palace":
+    "Que c'est grand ! Tiens, le propriétaire a l'air affolé. Son Couafarel s'est sauvé dans les jardins !",
+  "kalos.palace.furfrou":
+    "Tu suis les haies avec Sannah… Couafarel est là, tout content de sa promenade !",
+  "kalos.palace.owner":
+    "Le propriétaire, ravi, te donne sa Pokéflûte. Elle doit réveiller le Ronflex de la Route 7.",
+  "kalos.palace.owned":
+    "Le propriétaire t'offre une Pokéflûte, mais tu en as déjà une. De quoi réveiller le Ronflex de la Route 7 !",
+  "kalos.shauna.fireworks":
+    "Un feu d'artifice, rien que pour nous ! Je n'oublierai jamais ce soir, {name}.",
+  "kalos.serena.route7":
+    "Bien joué, avec Ronflex. Et si on voyait lequel de nous deux est le plus avancé ?",
+  "kalos.site.flare": "Affronter la Team Flare",
+  "kalos.reward.glittering":
+    "Les sbires en costume rouge s'enfuient avec leurs fossiles. Un chercheur t'en offre un : le labo de Roche-sur-Gliffe peut le ranimer.",
+  "kalos.gift.fossil.place": "Ranimer un fossile",
+  "kalos.gift.fossil.text": "Fossile Mâchoire ou Fossile Nageoire : lequel veux-tu ranimer ?",
+  "kalos.gift.kanto.place": "Choisir un Pokémon du Prof. Platane",
+  "kalos.gift.kanto.text":
+    "Prof. Platane : « Ces trois-là viennent de Kanto. L'un d'eux aimerait partir avec toi. Lequel ? »",
+  "kalos.korrina.geosenge":
+    "Hé ! Mes deux Lucario te suivent des yeux depuis tout à l'heure. Un combat pour savoir lequel te préfère !",
+  "kalos.serena.tower":
+    "Cornélius ne confiera son Méga-Anneau qu'à l'un de nous. Je ne te ferai pas de cadeau, {name}.",
+  "kalos.korrina.tower":
+    "Te voilà au sommet ! Lucario veut se battre avec toi, une fois encore. Allons-y !",
+  "kalos.visit.towerTop": "Parler à Cornélius",
+  "kalos.gurkinn.mega":
+    "Regarde Lucario et Cornélia. Une Gemme Sésame, une Méga-Gemme, et deux cœurs qui battent ensemble : voilà la Méga-Évolution.",
+  "kalos.gurkinn.bond":
+    "Je garde l'anneau encore un peu. Ce lien se construit sur la route, pas au sommet d'une tour. Tu es sur la bonne voie.",
+  "kalos.korrina.lucario":
+    "Lucario ne veut plus te quitter ! S'il te plaît, {name}, emmène-le avec toi.",
+  "kalos.gift.lucario.place": "Accueillir Lucario",
+  "kalos.gift.lucario.text": "Lucario s'avance vers toi et te fixe sans ciller.",
+  "kalos.visit.serenaShalour": "Parler à Serena",
+  "kalos.serena.surf":
+    "Tu l'as bien mérité, ce Lucario. Tiens : avec Surf, tu passeras l'eau de la Route 12.",
+  "kalos.surf.got": "Tu peux maintenant traverser l'eau !",
+  "kalos.gift.lapras.place": "Parler au voyageur",
+  "kalos.gift.lapras.text":
+    "Un voyageur s'arrête ici pour de bon. Il te confie Lokhlass, qui aime tant la mer.",
+  "kalos.serena.coumarine":
+    "{name} ! L'Arène est en haut, au bout du monorail. Avant ça, montre-moi où tu en es.",
+  "kalos.reward.powerPlant":
+    "La Team Flare volait le courant de la région. Les lumières se rallument à Illumis : la Tour Prismatique brille de nouveau.",
+  "kalos.serena.route14":
+    "La Tour Prismatique, c'était toi ? Il faut que je me rattrape. En garde !",
+  "kalos.reward.ballFactory":
+    "Les sbires quittent l'usine les mains vides. Serena, qui les retenait de l'autre côté, te rejoint.",
+  "kalos.serena.factory":
+    "Bon travail d'équipe. Mais je veux comprendre ce qui te rend si fort. Un combat, maintenant !",
+  "kalos.visit.factoryBoss": "Parler au patron de l'usine",
+  "kalos.factory.boss":
+    "« Vous avez sauvé mon usine ! Prenez cette Ball, la plus précieuse de toutes. »",
+  "kalos.masterBall.got": "Tu obtiens une Master Ball !",
+  "kalos.reward.frostCavern":
+    "Myosotis abandonne Blizzaroi, dont elle voulait l'énergie. Le Pokémon te salue et repart dans la neige.",
+  "kalos.serena.anistar": "Aujourd'hui, c'est toute mon équipe qui veut sa revanche, {name}.",
+  "kalos.visit.broadcast": "Écouter l'Holokit",
+  "kalos.lysandre.broadcast":
+    "Habitants de Kalos, ici Lysandre, de la Team Flare. L'arme ultime va se réveiller. Tout ce qui n'est pas des nôtres disparaîtra, et le monde restera beau.",
+  "kalos.serena.broadcast": "Son café à Illumis… C'est là qu'ils se cachent. Allons-y, {name} !",
+  "kalos.site.labs": "Entrer aux Labos Lysandre",
+  "kalos.reward.labs":
+    "Un géant enfermé, A.Z., te raconte tout : il bâtit l'arme il y a trois mille ans, pour ranimer son Floette. Elle dort sous Cromlac'h, et Lysandre y est déjà.",
+  "kalos.site.headquarters": "Entrer au Repaire Team Flare",
+  "kalos.reward.headquarters":
+    "Lysandre déclenche l'arme une dernière fois ; le repaire s'effondre sur lui. Libre, Xerneas s'éveille au fond du cratère.",
+  "kalos.sycamore.couriway":
+    "J'ai travaillé avec Lysandre sans rien voir. Laisse-moi m'excuser à ma façon : par un combat !",
+  "kalos.shauna.route19":
+    "On t'attendait, {name} ! Le premier souvenir, c'était notre combat. J'en veux un autre !",
+  "kalos.tierno.route19": "À moi ! Mes Pokémon ont une nouvelle chorégraphie.",
+  "kalos.trevor.route19":
+    "Et moi le dernier. Je n'aime pas beaucoup les combats, mais je veux savoir.",
+  "kalos.visit.wulfric": "Parler au grand homme",
+  "kalos.wulfric.village":
+    "Ici vivent des Pokémon que des humains ont maltraités. Je viens voir s'ils vont bien. Tu ne leur as fait aucun mal : c'est bien.",
+  "kalos.wulfric.gym":
+    "Je suis Urup, champion d'Auffrac-les-Congères. Je rentre à l'Arène. Viens, si tu n'as pas peur du froid.",
+  "kalos.serena.victoryRoad":
+    "Je savais que tu viendrais. Un dernier combat avant la Ligue : je donnerai tout.",
+  "kalos.sycamore.hallOfFame":
+    "Tu as battu Dianthéa ! Le petit groupe de Bourg Croquis a son Maître. Illumis te prépare une parade.",
+  "kalos.visit.parade": "Aller à la parade",
+  "kalos.sycamore.parade":
+    "Au nom de Kalos, merci ! Vous avez sauvé la région, tous les cinq… Mais qui est ce géant, dans la foule ?",
+  "kalos.az.battle": "Combats-moi. Je veux savoir ce que c'est, être dresseur.",
+  "kalos.serena.kiloude": "Batisques, enfin. Ici, je m'entraîne tous les jours. Et je t'attendais.",
+  "kalos.lock.pokedex": "Les amis ont encore quelque chose à te donner.",
+  "kalos.lock.route4": "La Route 4 mène à Illumis. Gagne d'abord le badge de Neuvartault.",
+  "kalos.lock.route5": "Le Prof. Platane et Lysandre veulent te voir avant ton départ.",
+  "kalos.lock.route8":
+    "La Team Flare occupe la Grotte Étincelante, au bout de la Route 9. Va voir ce qui s'y passe.",
+  "kalos.lock.route10":
+    "Des menhirs, et des costumes rouges… Gagne d'abord le badge de Relifac-le-Haut.",
+  "kalos.lock.route11": "Une jeune fille en rollers et ses deux Lucario t'attendent à Cromlac'h.",
+  "kalos.lock.surf": "Il faut savoir traverser l'eau pour aller plus loin.",
+  "kalos.lock.den":
+    "Le brouillard cache l'antre. On dit qu'un oiseau ne s'y pose que pour un Maître.",
+  "kalos.lock.shalourGym": "Cornélia est à la Tour Maîtrise, avec Cornélius et Serena.",
+  "kalos.lock.route13": "Le vent se lève sur la steppe. Gagne d'abord le badge de Port Tempères.",
+  "kalos.lock.powerPlant": "La Centrale est fermée. Gagne d'abord le badge de Port Tempères.",
+  "kalos.lock.blackout":
+    "Panne de courant : cette porte d'Illumis est fermée tant que la Centrale ne marche pas.",
+  "kalos.lock.lumioseGym":
+    "La Tour Prismatique est dans le noir : sans courant, l'Arène reste fermée.",
+  "kalos.lock.route14":
+    "Le nord d'Illumis reste fermé. Gagne d'abord le badge de la Tour Prismatique.",
+  "kalos.lock.route16": "La Route 16 est fermée. Passe par Romant-sous-Bois, et gagne son badge.",
+  "kalos.lock.ballFactory":
+    "L'usine est fermée sans explication. Gagne d'abord le badge de Romant-sous-Bois.",
+  "kalos.lock.route15":
+    "Des sbires vont et viennent autour de l'Usine de Poké Balls. Va voir avant de partir.",
+  "kalos.lock.route17":
+    "Trop de neige, et le Mammochon qui ouvre la route s'inquiète pour la Caverne Gelée.",
+  "kalos.lock.labs": "Le café est calme. Trop calme.",
+  "kalos.lock.headquarters": "Des pierres dressées, et rien d'autre. Pour l'instant.",
+  "kalos.lock.route18": "La Team Flare menace toute la région. Arrête-la d'abord.",
+  "kalos.lock.snowbelleGym":
+    "L'Arène est vide : le champion est parti au Village Pokémon, au bout de la Route 20.",
+  "kalos.lock.route21":
+    "La Route 21 mène à la Ligue. Gagne d'abord le badge d'Auffrac-les-Congères.",
+  "kalos.lock.badges": "Seuls les dresseurs qui ont les huit badges de Kalos peuvent entrer.",
+  "kalos.lock.tgv": "Il faut un billet de TGV. On dit que le Maître de la Ligue en reçoit un.",
+  "kalos.lock.cave": "Le gardien ne laisse entrer que le Maître de la Ligue.",
+  "leader.viola.intro":
+    "Ne bouge plus… Clic ! Je suis Violette, photographe et championne. Ton expression juste avant de perdre, voilà ma photo préférée !",
+  "leader.viola.won": "Quel cliché ! La lumière, l'instant, tout y est. Ce badge est à toi.",
+  "leader.grant.intro":
+    "Tu as grimpé jusqu'ici ? Bravo. Je suis Lino. Avec mes Pokémon Roche, il reste une paroi à franchir.",
+  "leader.grant.won": "Tu es allé plus haut que moi. Voilà ton badge.",
+  "leader.korrina.intro":
+    "En piste ! Je suis Cornélia, la championne qui roule vers la victoire. Voyons ton équipe !",
+  "leader.korrina.won":
+    "Quel combat ! Rejoins-moi au sommet de la Tour Maîtrise, Lucario voudrait te revoir.",
+  "leader.ramos.intro":
+    "Hé, la jeune pousse ! Moi, c'est Amaro. Soixante ans que je jardine : montre-moi si tes racines tiennent bon.",
+  "leader.ramos.won": "Ho ho ! Solide comme un vieux chêne. Prends ce badge, tu l'as bien cultivé.",
+  "leader.clemont.intro":
+    "Bienvenue à la Tour Prismatique ! Je suis Lem, inventeur. Merci pour le courant : je peux enfin t'accueillir en pleine lumière !",
+  "leader.clemont.won":
+    "Je n'avais pas prévu ce résultat… C'est pour ça que j'aime les combats ! Voici ton badge.",
+  "leader.valerie.intro":
+    "Oh, un nouveau visage… Je suis Valériane. Que ne donnerais-je pour voir, un instant, le monde comme mes Pokémon Fée…",
+  "leader.valerie.won": "Quel joli combat. Je le garderai brodé sur une manche. Voici le badge.",
+  "leader.olympia.intro":
+    "Je suis Astera. J'ai vu ton arrivée dans les étoiles ; l'issue du combat, elles me l'ont cachée.",
+  "leader.olympia.won":
+    "Un chemin s'ouvre devant toi, sombre, puis très clair. Prends ce badge, et presse-toi.",
+  "leader.wulfric.intro":
+    "Te voilà ! La glace est dure, mais elle casse d'un coup. C'est ce que j'aime en elle. Prêt ?",
+  "leader.wulfric.won": "Ha ha ! En mille morceaux ! C'est ton huitième badge. La Ligue t'attend.",
+  "leader.malva.intro":
+    "Malva, journaliste le jour. J'étais de la Team Flare, oui. Et je t'en veux encore : ça va chauffer.",
+  "leader.malva.won": "Quelle flamme tu as… Je déteste ça. Passe.",
+  "leader.siebold.intro":
+    "Je suis Narcisse. Un plat ou un combat, tous deux disparaissent, et tous deux peuvent être de l'art.",
+  "leader.siebold.won": "Un goût que je n'oublierai pas. Mes compliments.",
+  "leader.wikstrom.intro":
+    "Holà, noble adversaire ! Je suis Thyméo, chevalier de l'Acier. Croisons le fer avec honneur !",
+  "leader.wikstrom.won": "Vaincu, et sans regret ! Avance, le front haut.",
+  "leader.drasna.intro":
+    "Oh, bonjour ! Je suis Dracéna. J'aime les dragons depuis toute petite. Tu veux bien jouer avec eux ?",
+  "leader.drasna.won": "Oh, déjà fini ? Pardon, j'espère que tu t'es bien amusé quand même !",
+  "leader.diantha.intro":
+    "Bienvenue, {name}. Je suis Dianthéa, actrice, et Maître de Kalos. J'attendais ce combat, sincèrement.",
+  "leader.diantha.won": "Quel beau final. Mes Pokémon et moi te remercions.",
+};
+
+export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
+  "region.kalos": "Kalos",
+  "person.sycamore": "Prof. Sycamore",
+  "person.serena": "Serena",
+  "person.shauna": "Shauna",
+  "person.tierno": "Tierno",
+  "person.trevor": "Trevor",
+  "person.lysandre": "Lysandre",
+  "person.korrina": "Korrina",
+  "person.gurkinn": "Gurkinn",
+  "person.wulfric": "Wulfric",
+  "person.az": "AZ",
+  "badge.bug-badge": "Bug Badge",
+  "badge.cliff-badge": "Cliff Badge",
+  "badge.rumble-badge": "Rumble Badge",
+  "badge.plant-badge": "Plant Badge",
+  "badge.voltage-badge": "Voltage Badge",
+  "badge.fairy-badge": "Fairy Badge",
+  "badge.psychic-badge": "Psychic Badge",
+  "badge.iceberg-badge": "Iceberg Badge",
+  "kalos.sycamore.hello":
+    "Hello, and welcome to Kalos! I'm Professor Sycamore. I study Pokémon in Lumiose City, their evolutions most of all.",
+  "kalos.sycamore.world":
+    "Here, Trainers lead their Pokémon across the field, tile by tile. I've picked five young people to travel the region, and you're one of them.",
+  "kalos.sycamore.askName": "Remind me, what is your name?",
+  "kalos.serena.neighbour":
+    "Hi, {name}! I'm Serena, your neighbor. The Professor has something for us. Come on, the others are here.",
+  "kalos.shauna.hello":
+    "I'm Shauna! That's Trevor, and that's Tierno with the case. Quick, quick, show us the Pokémon!",
+  "kalos.tierno.gift":
+    "We've already got our Pokémon, and what a moment that was! Your turn: choose, {name}. I can feel a great meeting coming.",
+  "kalos.shauna.pick": "Then I'll take {pokemon}, so cute! Serena, the last one is yours.",
+  "kalos.shauna.challenge": "{name}, your first battle is against me! Shall we, my little partner?",
+  "kalos.serena.champion":
+    "A League winner is moving to Vaniville Town? I'm Serena, your neighbor. Professor Sycamore has a case for you too.",
+  "kalos.shauna.wonFirst": "Oh! You two already get along so well!",
+  "kalos.shauna.lostFirst": "We won! Well done, sweetie!",
+  "kalos.serena.afterFirst":
+    "Good battle. Come see us before you leave: Trevor still has something for you.",
+  "kalos.serena.won":
+    "I was born into a family of Trainers, and yet… You're improving faster than me.",
+  "kalos.serena.lost": "This one is mine. Until next time, and don't hold back!",
+  "kalos.serena.site": "{name}, we're almost there. Let's battle once more, to see where we stand.",
+  "kalos.shauna.won": "You're so strong! What a great memory!",
+  "kalos.shauna.lost": "Hee hee! See, I've been training too!",
+  "kalos.tierno.won": "What rhythm! Your Pokémon dance better than mine.",
+  "kalos.tierno.lost": "And that's how it's done! My dance team is ready.",
+  "kalos.trevor.won": "Noted: against you, a Pokédex isn't enough.",
+  "kalos.trevor.lost": "Oh! So knowing Pokémon helps you win too.",
+  "kalos.sycamore.won":
+    "Wonderful! I was right to believe in you. A shame I'm not better at battling!",
+  "kalos.sycamore.lost": "Well now, I won! Don't take it badly, and keep going.",
+  "kalos.korrina.won": "Lucario likes you, it shows! It can feel your aura.",
+  "kalos.korrina.lost": "We're on a roll! Come challenge us again anytime.",
+  "kalos.az.won":
+    "So this is what it is to be a Trainer… Thank you. I hadn't felt this in three thousand years.",
+  "kalos.az.lost": "You battle with a light heart. I understand now.",
+  "kalos.visit.friends": "Meet your friends",
+  "kalos.trevor.pokedex":
+    "The Professor entrusts you with this too. Every Pokémon you meet gets recorded… I hope to fill mine.",
+  "kalos.trevor.pokedexOwned": "You already have a Pokédex? And so full! May I look?",
+  "kalos.serena.balls":
+    "Take these Poké Balls. Past Aquacorde Town, Santalune Forest is full of Pokémon.",
+  "kalos.balls.got": "You got 10 Poké Balls!",
+  "kalos.tierno.leave": "The Professor is waiting in Lumiose City. Off we go, to the beat!",
+  "kalos.visit.sycamoreLab": "Enter Prof. Sycamore's lab",
+  "kalos.sycamore.lab":
+    "There you are! I've heard about your journey. You already have a badge, I see.",
+  "kalos.sycamore.mega":
+    "Some Pokémon go beyond their final evolution for the length of a battle: that's Mega Evolution. No one knows its secret yet. But first, a battle, to see!",
+  "kalos.sycamore.battle": "Show me what you've learned with your Pokémon!",
+  "kalos.visit.lysandreCafe": "Go to Lysandre Café",
+  "kalos.lysandre.hello":
+    "So you're the one the Professor chose. I am Lysandre. My Holo Casters connect everyone in Kalos.",
+  "kalos.lysandre.beauty":
+    "I want a more beautiful world. If it were up to me, nothing would have time to wither. Keep that in mind.",
+  "kalos.shauna.stones":
+    "He's a bit scary, isn't he? Let's head west to Camphrier Town: there's a castle to visit!",
+  "kalos.tierno.route5":
+    "{name}! I'm putting together a dance team, and my Corphish has rhythm. Want to see?",
+  "kalos.visit.palace": "Visit the palace gardens",
+  "kalos.shauna.palace":
+    "It's so big! Oh, the owner looks frantic. His Furfrou ran off into the gardens!",
+  "kalos.palace.furfrou":
+    "You follow the hedges with Shauna… There's Furfrou, delighted with its walk!",
+  "kalos.palace.owner":
+    "The delighted owner gives you his Poké Flute. It should wake the Snorlax on Route 7.",
+  "kalos.palace.owned":
+    "The owner offers you a Poké Flute, but you already have one. Just the thing to wake the Snorlax on Route 7!",
+  "kalos.shauna.fireworks": "Fireworks, just for us! I'll never forget tonight, {name}.",
+  "kalos.serena.route7": "Nice work with Snorlax. Shall we see which of us is further ahead?",
+  "kalos.site.flare": "Battle Team Flare",
+  "kalos.reward.glittering":
+    "The grunts in red suits run off with their fossils. A researcher offers you one: the lab in Ambrette Town can restore it.",
+  "kalos.gift.fossil.place": "Restore a Fossil",
+  "kalos.gift.fossil.text": "Jaw Fossil or Sail Fossil: which one do you want restored?",
+  "kalos.gift.kanto.place": "Choose one of Prof. Sycamore's Pokémon",
+  "kalos.gift.kanto.text":
+    'Prof. Sycamore: "These three come from Kanto. One of them would like to travel with you. Which one?"',
+  "kalos.korrina.geosenge":
+    "Hey! My two Lucario have been watching you for a while. A battle, to see which one likes you best!",
+  "kalos.serena.tower":
+    "Gurkinn will entrust his Mega Ring to only one of us. I won't go easy on you, {name}.",
+  "kalos.korrina.tower": "You made it to the top! Lucario wants to battle you once more. Let's go!",
+  "kalos.visit.towerTop": "Talk to Gurkinn",
+  "kalos.gurkinn.mega":
+    "Look at Lucario and Korrina. A Key Stone, a Mega Stone, and two hearts beating as one: that is Mega Evolution.",
+  "kalos.gurkinn.bond":
+    "I'll keep the ring a while longer. That bond is built on the road, not atop a tower. You're on the right path.",
+  "kalos.korrina.lucario":
+    "Lucario doesn't want to leave your side! Please, {name}, take it with you.",
+  "kalos.gift.lucario.place": "Welcome Lucario",
+  "kalos.gift.lucario.text": "Lucario steps toward you, its gaze steady.",
+  "kalos.visit.serenaShalour": "Talk to Serena",
+  "kalos.serena.surf":
+    "You earned that Lucario. Here: with Surf, you can cross the water on Route 12.",
+  "kalos.surf.got": "You can now travel across water!",
+  "kalos.gift.lapras.place": "Talk to the traveler",
+  "kalos.gift.lapras.text":
+    "A traveler is settling here for good. He entrusts you with Lapras, who loves the sea so much.",
+  "kalos.serena.coumarine":
+    "{name}! The Gym is up there, at the end of the monorail. Before that, show me how far you've come.",
+  "kalos.reward.powerPlant":
+    "Team Flare was stealing the region's power. The lights come back on in Lumiose City: Prism Tower shines again.",
+  "kalos.serena.route14": "That was you at Prism Tower? I have catching up to do. On guard!",
+  "kalos.reward.ballFactory":
+    "The grunts leave the factory empty-handed. Serena, who was holding them off on the other side, joins you.",
+  "kalos.serena.factory":
+    "Good teamwork. But I want to understand what makes you so strong. A battle, now!",
+  "kalos.visit.factoryBoss": "Talk to the factory boss",
+  "kalos.factory.boss": '"You saved my factory! Take this Ball, the most precious of them all."',
+  "kalos.masterBall.got": "You got a Master Ball!",
+  "kalos.reward.frostCavern":
+    "Mable gives up on Abomasnow, whose energy she wanted. The Pokémon thanks you and heads back into the snow.",
+  "kalos.serena.anistar": "Today it's my whole team that wants a rematch, {name}.",
+  "kalos.visit.broadcast": "Listen to the Holo Caster",
+  "kalos.lysandre.broadcast":
+    "People of Kalos, this is Lysandre, of Team Flare. The ultimate weapon will awaken. All who are not with us will vanish, and the world will stay beautiful.",
+  "kalos.serena.broadcast":
+    "His café in Lumiose City… That's where they're hiding. Let's go, {name}!",
+  "kalos.site.labs": "Enter Lysandre Labs",
+  "kalos.reward.labs":
+    "A captive giant, AZ, tells you everything: he built the weapon three thousand years ago to bring back his Floette. It sleeps under Geosenge Town, and Lysandre is already there.",
+  "kalos.site.headquarters": "Enter the Team Flare Secret HQ",
+  "kalos.reward.headquarters":
+    "Lysandre fires the weapon one last time, and the base collapses on him. Free at last, Xerneas awakens deep in the crater.",
+  "kalos.sycamore.couriway":
+    "I worked with Lysandre and saw nothing. Let me apologize in my own way: with a battle!",
+  "kalos.shauna.route19":
+    "We've been waiting for you, {name}! Our battle was my first memory. I want another!",
+  "kalos.tierno.route19": "My turn! My Pokémon have a new routine.",
+  "kalos.trevor.route19": "And me last. I don't like battling much, but I want to know.",
+  "kalos.visit.wulfric": "Talk to the big man",
+  "kalos.wulfric.village":
+    "Pokémon mistreated by humans live here. I come to see how they're doing. You did them no harm: good.",
+  "kalos.wulfric.gym":
+    "I'm Wulfric, Gym Leader of Snowbelle City. I'm heading back to the Gym. Come, if you don't fear the cold.",
+  "kalos.serena.victoryRoad":
+    "I knew you'd come. One last battle before the League: I'll give it everything.",
+  "kalos.sycamore.hallOfFame":
+    "You beat Diantha! The little group from Vaniville Town has its Champion. Lumiose City is preparing a parade for you.",
+  "kalos.visit.parade": "Go to the parade",
+  "kalos.sycamore.parade":
+    "On behalf of Kalos, thank you! The five of you saved the region… But who is that giant in the crowd?",
+  "kalos.az.battle": "Battle me. I want to know what it is to be a Trainer.",
+  "kalos.serena.kiloude":
+    "Kiloude City at last. I train here every day. And I was waiting for you.",
+  "kalos.lock.pokedex": "Your friends still have something to give you.",
+  "kalos.lock.route4": "Route 4 leads to Lumiose City. Earn the Santalune Gym's badge first.",
+  "kalos.lock.route5": "Prof. Sycamore and Lysandre want to see you before you go.",
+  "kalos.lock.route8":
+    "Team Flare has taken over Glittering Cave, at the end of Route 9. Go see what's happening.",
+  "kalos.lock.route10": "Standing stones, and red suits… Earn the Cyllage Gym's badge first.",
+  "kalos.lock.route11":
+    "A girl on roller skates and her two Lucario are waiting for you in Geosenge Town.",
+  "kalos.lock.surf": "You need a way to cross the water to go further.",
+  "kalos.lock.den": "Fog hides the den. They say a bird lands there only for a Champion.",
+  "kalos.lock.shalourGym": "Korrina is at the Tower of Mastery, with Gurkinn and Serena.",
+  "kalos.lock.route13":
+    "The wind is rising over the badlands. Earn the Coumarine Gym's badge first.",
+  "kalos.lock.powerPlant": "The Power Plant is closed. Earn the Coumarine Gym's badge first.",
+  "kalos.lock.blackout":
+    "Blackout: this gate of Lumiose City stays shut until the Power Plant is running.",
+  "kalos.lock.lumioseGym": "Prism Tower is dark: without power, the Gym stays closed.",
+  "kalos.lock.route14": "North Lumiose is still closed. Earn the Prism Tower badge first.",
+  "kalos.lock.route16": "Route 16 is closed. Go through Laverre City, and earn its badge.",
+  "kalos.lock.ballFactory":
+    "The factory is closed without explanation. Earn the Laverre Gym's badge first.",
+  "kalos.lock.route15":
+    "Grunts are coming and going around the Poké Ball Factory. Take a look before you leave.",
+  "kalos.lock.route17":
+    "Too much snow, and the Mamoswine that clears the road is worried about Frost Cavern.",
+  "kalos.lock.labs": "The café is quiet. Too quiet.",
+  "kalos.lock.headquarters": "Standing stones, and nothing else. For now.",
+  "kalos.lock.route18": "Team Flare is threatening the whole region. Stop them first.",
+  "kalos.lock.snowbelleGym":
+    "The Gym is empty: the Leader has gone to Pokémon Village, at the end of Route 20.",
+  "kalos.lock.route21": "Route 21 leads to the League. Earn the Snowbelle Gym's badge first.",
+  "kalos.lock.badges": "Only Trainers with all eight Kalos badges may enter.",
+  "kalos.lock.tgv": "You need a TMV ticket. They say the League Champion receives one.",
+  "kalos.lock.cave": "The guard only lets the League Champion in.",
+  "leader.viola.intro":
+    "Hold still… Click! I'm Viola, photographer and Gym Leader. Your expression right before you lose is my favorite shot!",
+  "leader.viola.won": "What a shot! The light, the moment, it's all there. This badge is yours.",
+  "leader.grant.intro":
+    "You climbed all the way up? Well done. I'm Grant. With my Rock types, there's one more wall to clear.",
+  "leader.grant.won": "You climbed higher than me. Here's your badge.",
+  "leader.korrina.intro":
+    "Let's roll! I'm Korrina, the Leader who skates to victory. Let's see your team!",
+  "leader.korrina.won":
+    "What a battle! Meet me atop the Tower of Mastery, Lucario wants to see you again.",
+  "leader.ramos.intro":
+    "Hey there, sprout! Name's Ramos. Sixty years of gardening: show me whether your roots hold.",
+  "leader.ramos.won": "Ho ho! Sturdy as an old oak. Take this badge, you grew it well.",
+  "leader.clemont.intro":
+    "Welcome to Prism Tower! I'm Clemont, an inventor. Thanks for the power: I can finally welcome you in full light!",
+  "leader.clemont.won":
+    "I didn't calculate this result… That's why I love battles! Here's your badge.",
+  "leader.valerie.intro":
+    "Oh, a new face… I am Valerie. What I wouldn't give to see the world, for a moment, as my Fairy types do…",
+  "leader.valerie.won":
+    "What a lovely battle. I shall embroider it on a sleeve. Here is the badge.",
+  "leader.olympia.intro":
+    "I am Olympia. The stars showed me your arrival; the battle's outcome, they kept hidden.",
+  "leader.olympia.won":
+    "A path opens before you, dark, then very bright. Take this badge, and make haste.",
+  "leader.wulfric.intro":
+    "There you are! Ice is hard, but it shatters all at once. That's what I love about it. Ready?",
+  "leader.wulfric.won": "Ha ha! Shattered to pieces! That's your eighth badge. The League awaits.",
+  "leader.malva.intro":
+    "Malva, news anchor by day. I was with Team Flare, yes. And I still hold it against you: this will get heated.",
+  "leader.malva.won": "What a flame you have… I hate it. Move along.",
+  "leader.siebold.intro": "I am Siebold. A dish or a battle, both vanish, and both can be art.",
+  "leader.siebold.won": "A flavor I won't forget. My compliments.",
+  "leader.wikstrom.intro":
+    "Hail, noble challenger! I am Wikstrom, knight of Steel. Let us cross blades with honor!",
+  "leader.wikstrom.won": "Defeated, and without regret! Go forth, head held high.",
+  "leader.drasna.intro":
+    "Oh, hello there! I'm Drasna. I've loved dragons since I was little. Would you play with them?",
+  "leader.drasna.won": "Oh, over already? Sorry, I do hope you had fun anyway!",
+  "leader.diantha.intro":
+    "Welcome, {name}. I'm Diantha, an actress, and the Kalos Champion. I have truly looked forward to this battle.",
+  "leader.diantha.won": "What a beautiful finale. My Pokémon and I thank you.",
+};
+
+export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
+  "region.kalos": "Kalos",
+  "person.sycamore": "Prof. Ciprés",
+  "person.serena": "Serena",
+  "person.shauna": "Xana",
+  "person.tierno": "Benigno",
+  "person.trevor": "Trovato",
+  "person.lysandre": "Lysson",
+  "person.korrina": "Corelia",
+  "person.gurkinn": "Cornelio",
+  "person.wulfric": "Édel",
+  "person.az": "A. Z.",
+  "badge.bug-badge": "Medalla Insecto",
+  "badge.cliff-badge": "Medalla Muro",
+  "badge.rumble-badge": "Medalla Lid",
+  "badge.plant-badge": "Medalla Hoja",
+  "badge.voltage-badge": "Medalla Voltio",
+  "badge.fairy-badge": "Medalla Hada",
+  "badge.psychic-badge": "Medalla Psique",
+  "badge.iceberg-badge": "Medalla Iceberg",
+  "kalos.sycamore.hello":
+    "¡Hola, te doy la bienvenida a Kalos! Soy el Profesor Ciprés. Estudio a los Pokémon en Ciudad Luminalia, sobre todo sus evoluciones.",
+  "kalos.sycamore.world":
+    "Aquí los Entrenadores dirigen a sus Pokémon por el campo, casilla a casilla. He elegido a cinco jóvenes para recorrer la región, y tú eres uno de ellos.",
+  "kalos.sycamore.askName": "Recuérdame, ¿cómo te llamas?",
+  "kalos.serena.neighbour":
+    "¡Hola, {name}! Soy Serena, tu vecina. El Profesor tiene algo para nosotros. Ven, los demás ya están aquí.",
+  "kalos.shauna.hello":
+    "¡Yo soy Xana! Él es Trovato, y él es Benigno, con el maletín. ¡Rápido, enséñanos los Pokémon!",
+  "kalos.tierno.gift":
+    "Nosotros ya tenemos los nuestros, ¡y qué momento! Ahora te toca: elige, {name}. Presiento un gran encuentro.",
+  "kalos.shauna.pick":
+    "Entonces yo me quedo con {pokemon}, ¡qué monada! Serena, el último es para ti.",
+  "kalos.shauna.challenge": "¡{name}, tu primer combate es contra mí! ¿Vamos, pequeñín?",
+  "kalos.serena.champion":
+    "¿Alguien que ha ganado una Liga se muda a Pueblo Boceto? Soy Serena, tu vecina. El Profesor Ciprés también tiene un maletín para ti.",
+  "kalos.shauna.wonFirst": "¡Oh! ¡Ya os lleváis de maravilla!",
+  "kalos.shauna.lostFirst": "¡Hemos ganado! ¡Muy bien, cariño!",
+  "kalos.serena.afterFirst":
+    "Buen combate. Ven a vernos antes de irte: Trovato aún tiene algo para ti.",
+  "kalos.serena.won":
+    "Nací en una familia de Entrenadores y, sin embargo… Mejoras más rápido que yo.",
+  "kalos.serena.lost": "Esta vez gano yo. ¡Hasta la próxima, y no te contengas!",
+  "kalos.serena.site": "{name}, ya casi estamos. Midámonos una vez más, para saber dónde estamos.",
+  "kalos.shauna.won": "¡Eres increíble! ¡Qué buen recuerdo!",
+  "kalos.shauna.lost": "¡Ji, ji! ¿Ves? ¡Yo también entreno!",
+  "kalos.tierno.won": "¡Qué ritmo! Tus Pokémon bailan mejor que los míos.",
+  "kalos.tierno.lost": "¡Así se hace! Mi equipo de baile está a punto.",
+  "kalos.trevor.won": "Tomo nota: contra ti no basta con la Pokédex.",
+  "kalos.trevor.lost": "¡Oh! Conocer a los Pokémon también sirve para ganar.",
+  "kalos.sycamore.won":
+    "¡Magnífico! Hice bien en creer en ti. ¡Lástima que combatir no sea lo mío!",
+  "kalos.sycamore.lost": "¡Vaya, he ganado! No te lo tomes a mal y sigue adelante.",
+  "kalos.korrina.won": "¡A Lucario le caes bien, se nota! Siente tu aura.",
+  "kalos.korrina.lost": "¡Vamos sobre ruedas! Vuelve a retarnos cuando quieras.",
+  "kalos.az.won": "Así que esto es ser Entrenador… Gracias. Hacía tres mil años que no lo sentía.",
+  "kalos.az.lost": "Combates con el corazón ligero. Ahora lo entiendo.",
+  "kalos.visit.friends": "Reunirte con los amigos",
+  "kalos.trevor.pokedex":
+    "El Profesor también te confía esto. Cada Pokémon que veas queda anotado… Espero completar la mía.",
+  "kalos.trevor.pokedexOwned": "¿Ya tienes una Pokédex? ¡Y tan llena! ¿Puedo mirar?",
+  "kalos.serena.balls":
+    "Toma estas Poké Balls. Pasado Pueblo Acuarela, el Bosque de Novarte está lleno de Pokémon.",
+  "kalos.balls.got": "¡Has obtenido 10 Poké Balls!",
+  "kalos.tierno.leave": "El Profesor nos espera en Ciudad Luminalia. ¡En marcha, y con ritmo!",
+  "kalos.visit.sycamoreLab": "Entrar en el laboratorio del Prof. Ciprés",
+  "kalos.sycamore.lab":
+    "¡Aquí estás! Me han contado tu viaje. Ya tienes una Medalla, por lo que veo.",
+  "kalos.sycamore.mega":
+    "Algunos Pokémon superan su última evolución mientras dura un combate: es la Megaevolución. Nadie conoce aún su secreto. Pero antes, ¡un combate, a ver qué tal!",
+  "kalos.sycamore.battle": "¡Enséñame lo que has aprendido con tus Pokémon!",
+  "kalos.visit.lysandreCafe": "Ir al Café Lysson",
+  "kalos.lysandre.hello":
+    "Así que a ti te eligió el Profesor. Soy Lysson. Mis Holomisores conectan a todos en Kalos.",
+  "kalos.lysandre.beauty":
+    "Quiero un mundo más bello. Si de mí dependiera, nada tendría tiempo de marchitarse. No lo olvides.",
+  "kalos.shauna.stones":
+    "Da un poco de miedo, ¿no? Vamos al oeste, a Pueblo Vánitas: ¡hay un castillo que visitar!",
+  "kalos.tierno.route5":
+    "¡{name}! Estoy montando un equipo de baile y mi Corphish tiene ritmo. ¿Quieres verlo?",
+  "kalos.visit.palace": "Visitar los jardines del palacio",
+  "kalos.shauna.palace":
+    "¡Qué grande es! Mira, el dueño está desesperado. ¡Su Furfrou se ha escapado por los jardines!",
+  "kalos.palace.furfrou": "Sigues los setos con Xana… ¡Ahí está Furfrou, encantado con su paseo!",
+  "kalos.palace.owner":
+    "El dueño, feliz, te da su Pokéflauta. Debería despertar al Snorlax de la Ruta 7.",
+  "kalos.palace.owned":
+    "El dueño te ofrece una Pokéflauta, pero ya tienes una. ¡Justo lo que hace falta para despertar al Snorlax de la Ruta 7!",
+  "kalos.shauna.fireworks":
+    "¡Fuegos artificiales, solo para nosotros! Nunca olvidaré esta noche, {name}.",
+  "kalos.serena.route7": "Bien hecho con Snorlax. ¿Vemos cuál de los dos va más adelantado?",
+  "kalos.site.flare": "Enfrentarse al Team Flare",
+  "kalos.reward.glittering":
+    "Los reclutas de traje rojo huyen con sus fósiles. Un investigador te ofrece uno: el laboratorio de Pueblo Petroglifo puede revivirlo.",
+  "kalos.gift.fossil.place": "Revivir un fósil",
+  "kalos.gift.fossil.text": "Fósil Mandíbula o Fósil Aleta: ¿cuál quieres revivir?",
+  "kalos.gift.kanto.place": "Elegir un Pokémon del Prof. Ciprés",
+  "kalos.gift.kanto.text":
+    "Prof. Ciprés: «Estos tres vienen de Kanto. A uno le gustaría ir contigo. ¿A cuál?»",
+  "kalos.korrina.geosenge":
+    "¡Eh! Mis dos Lucario no te quitan ojo. ¡Un combate, para saber a cuál le gustas más!",
+  "kalos.serena.tower":
+    "Cornelio solo confiará su Mega-Aro a uno de nosotros. No te lo pondré fácil, {name}.",
+  "kalos.korrina.tower":
+    "¡Has llegado a la cima! Lucario quiere combatir contigo una vez más. ¡Vamos!",
+  "kalos.visit.towerTop": "Hablar con Cornelio",
+  "kalos.gurkinn.mega":
+    "Mira a Lucario y a Corelia. Una Piedra Activadora, una megapiedra y dos corazones que laten juntos: eso es la Megaevolución.",
+  "kalos.gurkinn.bond":
+    "Guardaré el aro un poco más. Ese lazo se forja en el camino, no en lo alto de una torre. Vas por buen camino.",
+  "kalos.korrina.lucario": "¡Lucario no quiere separarse de ti! Por favor, {name}, llévatelo.",
+  "kalos.gift.lucario.place": "Acoger a Lucario",
+  "kalos.gift.lucario.text": "Lucario se acerca a ti y te mira fijamente.",
+  "kalos.visit.serenaShalour": "Hablar con Serena",
+  "kalos.serena.surf":
+    "Te has ganado a ese Lucario. Toma: con Surf podrás cruzar el agua de la Ruta 12.",
+  "kalos.surf.got": "¡Ahora puedes cruzar el agua!",
+  "kalos.gift.lapras.place": "Hablar con el viajero",
+  "kalos.gift.lapras.text":
+    "Un viajero se queda aquí para siempre. Te confía a Lapras, que adora el mar.",
+  "kalos.serena.coumarine":
+    "¡{name}! El Gimnasio está arriba, al final del monorraíl. Antes, enséñame cuánto has avanzado.",
+  "kalos.reward.powerPlant":
+    "El Team Flare robaba la electricidad de la región. Vuelve la luz a Ciudad Luminalia: la Torre Prisma brilla de nuevo.",
+  "kalos.serena.route14":
+    "¿Lo de la Torre Prisma fue cosa tuya? Tengo que ponerme al día. ¡En guardia!",
+  "kalos.reward.ballFactory":
+    "Los reclutas dejan la fábrica con las manos vacías. Serena, que los frenaba al otro lado, se reúne contigo.",
+  "kalos.serena.factory":
+    "Buen trabajo en equipo. Pero quiero entender qué te hace tan fuerte. ¡Un combate, ahora!",
+  "kalos.visit.factoryBoss": "Hablar con el jefe de la fábrica",
+  "kalos.factory.boss": "«¡Has salvado mi fábrica! Toma esta Ball, la más valiosa de todas».",
+  "kalos.masterBall.got": "¡Has obtenido una Master Ball!",
+  "kalos.reward.frostCavern":
+    "Melia renuncia a Abomasnow, cuya energía quería. El Pokémon te da las gracias y vuelve a la nieve.",
+  "kalos.serena.anistar": "Hoy es todo mi equipo el que quiere la revancha, {name}.",
+  "kalos.visit.broadcast": "Escuchar el Holomisor",
+  "kalos.lysandre.broadcast":
+    "Habitantes de Kalos, soy Lysson, del Team Flare. El arma definitiva va a despertar. Todo el que no esté con nosotros desaparecerá, y el mundo seguirá siendo bello.",
+  "kalos.serena.broadcast": "Su café de Ciudad Luminalia… Ahí se esconden. ¡Vamos, {name}!",
+  "kalos.site.labs": "Entrar en los Laboratorios Lysson",
+  "kalos.reward.labs":
+    "Un gigante cautivo, A. Z., te lo cuenta todo: construyó el arma hace tres mil años para revivir a su Floette. Duerme bajo Pueblo Crómlech, y Lysson ya está allí.",
+  "kalos.site.headquarters": "Entrar en la Guarida Team Flare",
+  "kalos.reward.headquarters":
+    "Lysson dispara el arma una última vez y la guarida se derrumba sobre él. Libre, Xerneas despierta en el fondo del cráter.",
+  "kalos.sycamore.couriway":
+    "Trabajé con Lysson sin darme cuenta de nada. Deja que me disculpe a mi manera: ¡con un combate!",
+  "kalos.shauna.route19":
+    "¡Te esperábamos, {name}! Nuestro combate fue el primer recuerdo. ¡Quiero otro!",
+  "kalos.tierno.route19": "¡Me toca! Mis Pokémon tienen una nueva coreografía.",
+  "kalos.trevor.route19": "Y yo el último. No me gusta mucho combatir, pero quiero saberlo.",
+  "kalos.visit.wulfric": "Hablar con el hombretón",
+  "kalos.wulfric.village":
+    "Aquí viven Pokémon maltratados por humanos. Vengo a ver cómo están. No les has hecho daño: bien.",
+  "kalos.wulfric.gym":
+    "Soy Édel, Líder de Ciudad Fractal. Vuelvo al Gimnasio. Ven, si no temes al frío.",
+  "kalos.serena.victoryRoad":
+    "Sabía que vendrías. Un último combate antes de la Liga: lo daré todo.",
+  "kalos.sycamore.hallOfFame":
+    "¡Has vencido a Dianta! El grupito de Pueblo Boceto ya tiene a su Campeón. Ciudad Luminalia te prepara un desfile.",
+  "kalos.visit.parade": "Ir al desfile",
+  "kalos.sycamore.parade":
+    "En nombre de Kalos, ¡gracias! Los cinco habéis salvado la región… Pero ¿quién es ese gigante entre el público?",
+  "kalos.az.battle": "Combate conmigo. Quiero saber qué es ser Entrenador.",
+  "kalos.serena.kiloude":
+    "Ciudad Batik, por fin. Aquí entreno todos los días. Y te estaba esperando.",
+  "kalos.lock.pokedex": "Tus amigos aún tienen algo que darte.",
+  "kalos.lock.route4":
+    "La Ruta 4 lleva a Ciudad Luminalia. Gana antes la Medalla de Ciudad Novarte.",
+  "kalos.lock.route5": "El Prof. Ciprés y Lysson quieren verte antes de que te vayas.",
+  "kalos.lock.route8":
+    "El Team Flare ocupa la Cueva Brillante, al final de la Ruta 9. Ve a ver qué pasa.",
+  "kalos.lock.route10": "Menhires y trajes rojos… Gana antes la Medalla de Ciudad Relieve.",
+  "kalos.lock.route11": "Una chica en patines y sus dos Lucario te esperan en Pueblo Crómlech.",
+  "kalos.lock.surf": "Hace falta poder cruzar el agua para seguir.",
+  "kalos.lock.den":
+    "La niebla oculta la cueva. Dicen que un ave solo se posa allí para un Campeón.",
+  "kalos.lock.shalourGym": "Corelia está en la Torre Maestra, con Cornelio y Serena.",
+  "kalos.lock.route13":
+    "El viento se levanta en el páramo. Gana antes la Medalla de Ciudad Témpera.",
+  "kalos.lock.powerPlant": "La Central está cerrada. Gana antes la Medalla de Ciudad Témpera.",
+  "kalos.lock.blackout":
+    "Apagón: este acceso a Ciudad Luminalia sigue cerrado hasta que funcione la Central.",
+  "kalos.lock.lumioseGym":
+    "La Torre Prisma está a oscuras: sin electricidad, el Gimnasio sigue cerrado.",
+  "kalos.lock.route14":
+    "El norte de Ciudad Luminalia sigue cerrado. Gana antes la Medalla de la Torre Prisma.",
+  "kalos.lock.route16": "La Ruta 16 está cerrada. Pasa por Ciudad Romantis y gana su Medalla.",
+  "kalos.lock.ballFactory":
+    "La fábrica está cerrada sin explicación. Gana antes la Medalla de Ciudad Romantis.",
+  "kalos.lock.route15":
+    "Hay reclutas rondando la Fábrica de Poké Balls. Échales un vistazo antes de irte.",
+  "kalos.lock.route17":
+    "Demasiada nieve, y el Mamoswine que abre camino está preocupado por la Gruta Helada.",
+  "kalos.lock.labs": "El café está tranquilo. Demasiado tranquilo.",
+  "kalos.lock.headquarters": "Piedras erguidas y nada más. Por ahora.",
+  "kalos.lock.route18": "El Team Flare amenaza a toda la región. Detenlos antes.",
+  "kalos.lock.snowbelleGym":
+    "El Gimnasio está vacío: el Líder se ha ido a Villa Pokémon, al final de la Ruta 20.",
+  "kalos.lock.route21": "La Ruta 21 lleva a la Liga. Gana antes la Medalla de Ciudad Fractal.",
+  "kalos.lock.badges": "Solo pueden entrar los Entrenadores con las ocho Medallas de Kalos.",
+  "kalos.lock.tgv": "Hace falta un billete de TMV. Dicen que el Campeón de la Liga recibe uno.",
+  "kalos.lock.cave": "El guardia solo deja entrar al Campeón de la Liga.",
+  "leader.viola.intro":
+    "No te muevas… ¡Clic! Soy Violeta, fotógrafa y Líder. ¡Tu cara justo antes de perder es mi foto favorita!",
+  "leader.viola.won": "¡Qué foto! La luz, el instante, todo. Esta Medalla es tuya.",
+  "leader.grant.intro":
+    "¿Has escalado hasta aquí? Bravo. Soy Lino. Con mis Pokémon de tipo Roca, aún queda una pared.",
+  "leader.grant.won": "Has llegado más alto que yo. Aquí tienes tu Medalla.",
+  "leader.korrina.intro":
+    "¡A rodar! Soy Corelia, la Líder que patina hacia la victoria. ¡Veamos tu equipo!",
+  "leader.korrina.won":
+    "¡Qué combate! Reúnete conmigo en lo alto de la Torre Maestra, Lucario quiere volver a verte.",
+  "leader.ramos.intro":
+    "¡Eh, brote tierno! Soy Amaro. Sesenta años de jardinero: enséñame si tus raíces aguantan.",
+  "leader.ramos.won":
+    "¡Jo, jo! Firme como un viejo roble. Toma esta Medalla, la has cultivado bien.",
+  "leader.clemont.intro":
+    "¡Te doy la bienvenida a la Torre Prisma! Soy Lem, inventor. Gracias por la luz: ¡por fin puedo recibirte como es debido!",
+  "leader.clemont.won":
+    "No había previsto este resultado… ¡Por eso me gustan los combates! Aquí tienes tu Medalla.",
+  "leader.valerie.intro":
+    "Oh, una cara nueva… Soy Valeria. Qué no daría por ver el mundo, un instante, como mis Pokémon de tipo Hada…",
+  "leader.valerie.won": "Qué combate tan bonito. Lo bordaré en una manga. Aquí está la Medalla.",
+  "leader.olympia.intro":
+    "Soy Ástrid. Vi tu llegada en las estrellas; el final del combate me lo ocultaron.",
+  "leader.olympia.won":
+    "Se abre ante ti un camino oscuro, y luego muy claro. Toma esta Medalla y date prisa.",
+  "leader.wulfric.intro":
+    "¡Aquí estás! El hielo es duro, pero se rompe de golpe. Por eso me gusta. ¿Empezamos?",
+  "leader.wulfric.won": "¡Ja, ja! ¡Hecho añicos! Es tu octava Medalla. La Liga te espera.",
+  "leader.malva.intro":
+    "Malva, periodista de día. Sí, era del Team Flare. Y aún te guardo rencor: esto va a arder.",
+  "leader.malva.won": "Qué llama tienes… Lo odio. Pasa.",
+  "leader.siebold.intro":
+    "Soy Narciso. Un plato o un combate: ambos desaparecen y ambos pueden ser arte.",
+  "leader.siebold.won": "Un sabor que no olvidaré. Mis felicitaciones.",
+  "leader.wikstrom.intro":
+    "¡Salve, noble rival! Soy Tileo, caballero del Acero. ¡Crucemos las armas con honor!",
+  "leader.wikstrom.won": "¡Vencido y sin remordimientos! Avanza con la cabeza alta.",
+  "leader.drasna.intro":
+    "¡Oh, hola! Soy Drácena. Me gustan los dragones desde pequeña. ¿Quieres jugar con ellos?",
+  "leader.drasna.won": "Oh, ¿ya ha terminado? Perdona, ¡espero que te hayas divertido!",
+  "leader.diantha.intro":
+    "Te doy la bienvenida, {name}. Soy Dianta, actriz y Campeona de Kalos. De verdad que esperaba este combate.",
+  "leader.diantha.won": "Qué hermoso final. Mis Pokémon y yo te damos las gracias.",
+};

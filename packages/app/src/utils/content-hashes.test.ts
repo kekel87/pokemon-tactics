@@ -18,6 +18,9 @@ import hoennMapManifest from "../../public/assets/world-map/world-map-hoenn.json
 import johtoMapManifest from "../../public/assets/world-map/world-map-johto.json" with {
   type: "json",
 };
+import kalosMapManifest from "../../public/assets/world-map/world-map-kalos.json" with {
+  type: "json",
+};
 import sinnohMapManifest from "../../public/assets/world-map/world-map-sinnoh.json" with {
   type: "json",
 };
@@ -44,6 +47,7 @@ const HASHED_FILES: readonly (readonly [path: string, hash: string])[] = [
   ["assets/world-map/world-map-hoenn.png", hoennMapManifest.imageHash],
   ["assets/world-map/world-map-johto.png", johtoMapManifest.imageHash],
   ["assets/world-map/world-map-sinnoh.png", sinnohMapManifest.imageHash],
+  ["assets/world-map/world-map-kalos.png", kalosMapManifest.imageHash],
   ["assets/world-map/world-map-unova.png", unovaMapManifest.imageHash],
   [moveEffectSheet, moveEffectHash],
 ];

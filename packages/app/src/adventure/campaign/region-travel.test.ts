@@ -12,7 +12,7 @@ import { setFlag } from "./adventure-store";
 import { departuresAt, travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
-const { Hoenn, Johto, Kanto, Sinnoh, Unova } = AdventureRegionId;
+const { Hoenn, Johto, Kalos, Kanto, Sinnoh, Unova } = AdventureRegionId;
 
 /** Kanto fini, puis Johto commencé avec Héricendre. */
 function inJohto() {
@@ -27,7 +27,7 @@ describe("departuresAt", () => {
   it("opens the other regions from Indigo Plateau once the League is won, not before", () => {
     const save = buildTestSave("kanto-fini");
 
-    expect(departuresAt(save, "indigo-plateau")).toEqual([Johto, Hoenn, Sinnoh, Unova]);
+    expect(departuresAt(save, "indigo-plateau")).toEqual([Johto, Hoenn, Sinnoh, Unova, Kalos]);
     expect(departuresAt(save, "pallet-town")).toEqual([]);
     save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
     expect(departuresAt(save, "indigo-plateau")).toEqual([]);
@@ -39,6 +39,7 @@ describe("departuresAt", () => {
       Hoenn,
       Sinnoh,
       Unova,
+      Kalos,
     ]);
   });
 
@@ -48,6 +49,7 @@ describe("departuresAt", () => {
       Johto,
       Sinnoh,
       Unova,
+      Kalos,
     ]);
     expect(departuresAt(buildTestSave("hoenn-ligue"), "ever-grande-city")).toEqual([]);
   });
@@ -153,7 +155,7 @@ describe("the save of a player who travelled", () => {
   });
 
   it("refuses a left region that does not exist or has no place", () => {
-    expect(() => migrateSave({ ...inJohto(), leftRegions: { kalos: {} } })).toThrow("kalos");
+    expect(() => migrateSave({ ...inJohto(), leftRegions: { hisui: {} } })).toThrow("hisui");
     expect(() => migrateSave({ ...inJohto(), leftRegions: { kanto: {} } })).toThrow("position");
   });
 
@@ -163,7 +165,7 @@ describe("the save of a player who travelled", () => {
     const opened = migrateSave(JSON.parse(JSON.stringify(old)));
 
     expect(opened).toEqual({ ...old, region: Kanto });
-    expect(departuresAt(opened, "indigo-plateau")).toEqual([Johto, Hoenn, Sinnoh, Unova]);
+    expect(departuresAt(opened, "indigo-plateau")).toEqual([Johto, Hoenn, Sinnoh, Unova, Kalos]);
   });
 
   it("keeps three regions apart: each one is found as it was left", () => {
