@@ -3,7 +3,7 @@
  * plans 329 et 330) : rencontres de PokeAPI, dresseurs des pages de Bulbapedia, espèces absentes du jeu. Un lieu range
  * ses dresseurs dans l'ordre où sa page les donne, faute de leur position dans le jeu.
  */
-import type { WorldMap } from "../packages/core/src/index.js";
+import type { StatName, WorldMap } from "../packages/core/src/index.js";
 import type {
   AdventureTrainer,
   AdventureTrainerKind,
@@ -41,10 +41,25 @@ export interface WikiRegion {
   readonly methods: Readonly<Record<Medium, readonly string[]>>;
   /** Une fiche `{{Trainerentry}}` d'un autre jeu. */
   readonly otherGame: RegExp;
+  /** Le titre d'une partie de page qui parle d'un autre jeu : ses dresseurs sont laissés. */
+  readonly otherPart?: RegExp;
   /** Le jeu d'une fiche `{{Party}}`. */
   readonly partyGame: RegExp;
   readonly classes: TrainerClasses;
   readonly grunts: Grunts;
+  /** Les employés d'une autre équipe adverse, comme les sbires. */
+  readonly otherGrunts?: Grunts;
+  /** Vrai si les sauvages gardent leur forme (`rattata-alola`). */
+  readonly wildForms?: boolean;
+}
+
+/** Un combat d'une épreuve d'Alola : des Pokémon sans dresseur, lus dans la page du lieu. */
+export interface TrialFight {
+  readonly page: string;
+  readonly id: string;
+  readonly name: string;
+  readonly node: string;
+  readonly site: string;
 }
 
 interface PageTrainer {
@@ -90,7 +105,7 @@ const TEAM_CELLS = 5;
 /** L'espèce sous le nom qu'en donnent les décompilations, que `speciesId` connaît. */
 const wikiSpecies = (name: string): string =>
   speciesId(
-    `SPECIES_${name.normalize("NFD").replace(/\p{M}/gu, "").trim().toUpperCase().replace(/['.]/g, "").replace(/[ -]/g, "_")}`,
+    `SPECIES_${name.normalize("NFD").replace(/\p{M}/gu, "").trim().toUpperCase().replace(/['.:]/g, "").replace(/[ -]/g, "_")}`,
   );
 
 const slug = (text: string): string =>
@@ -100,6 +115,28 @@ const slug = (text: string): string =>
     .trim()
     .replace(/ +/g, "-")
     .toLowerCase();
+
+/** La fin d'un numéro (`105A`, `741Pa`) → la forme, comme l'écrivent les fiches. */
+const FORM_LETTERS: Readonly<Record<string, string>> = {
+  A: "Alola",
+  "741Pa": "Pau",
+  "741Po": "Pom-Pom",
+  "741Se": "Sensu",
+  "745Mn": "Midnight",
+};
+const formOfNumber = (number: string): string | undefined => {
+  const [, digits = "", letter = ""] = /^0?(\d{3,4})([A-Z][a-z]?)$/.exec(number.trim()) ?? [];
+  return FORM_LETTERS[`${digits}${letter}`] ?? FORM_LETTERS[letter];
+};
+
+/** Le nom des hausses de `{{stat}}` → nos statistiques. */
+const STAT_NAMES: Readonly<Record<string, StatName>> = {
+  Attack: "attack",
+  Defense: "defense",
+  "Special Attack": "spAttack",
+  "Special Defense": "spDefense",
+  Speed: "speed",
+};
 
 const POKEAPI_IDS: Readonly<Record<string, string>> = {
   farfetchd: "farfetch-d",
@@ -113,9 +150,12 @@ export function openWikiRegion({
   version,
   methods,
   otherGame,
+  otherPart,
   partyGame,
   classes,
   grunts,
+  otherGrunts,
+  wildForms = false,
 }: WikiRegion) {
   const { read } = openSources(region);
 
@@ -157,6 +197,22 @@ export function openWikiRegion({
   function stageOf({ evolves_from_species_id: parent }: Record<string, string>): number {
     const before = species.find(({ id }) => id === parent);
     return before === undefined ? 0 : stageOf(before) + 1;
+  }
+
+  /** Les Pokémon de PokeAPI ; avec `wildForms`, une forme du jeu garde son id, une autre rend son espèce. */
+  const pokemonNames = new Map(speciesNames);
+  for (const { id, identifier, species_id: ownSpecies } of wildForms ? table("pokemon") : []) {
+    if (id !== undefined && !pokemonNames.has(id)) {
+      const form = identifier ?? "";
+      pokemonNames.set(id, playable.has(form) ? form : (speciesNames.get(ownSpecies) ?? form));
+    }
+  }
+
+  /** L'espèce d'une fiche dans sa forme (`-Alola`, `-Midnight`), si le jeu l'a. */
+  function formOf(name: string, form = ""): string {
+    const own = wikiSpecies(name);
+    const id = `${own}-${slug(form.replace("-", ""))}`;
+    return playable.has(id) ? id : own;
   }
 
   const replaced = new Map<string, Set<string>>();
@@ -211,7 +267,7 @@ export function openWikiRegion({
       const area = areas.get(entry.location_area_id) ?? "";
       const slot = slots.get(entry.encounter_slot_id);
       const inPlace = area === place || area.startsWith(`${place}/`);
-      const wanted = speciesNames.get(entry.pokemon_id);
+      const wanted = pokemonNames.get(entry.pokemon_id);
       if (
         !inPlace ||
         slot === undefined ||
@@ -226,7 +282,7 @@ export function openWikiRegion({
       }
       return [
         {
-          species: speciesId(present),
+          species: playable.has(present) ? present : speciesId(present),
           min: Number(entry.min_level),
           max: Number(entry.max_level),
           weight: Number(slot.rarity),
@@ -238,11 +294,19 @@ export function openWikiRegion({
   /** Les dresseurs d'une page, dans son ordre ; ceux des autres jeux sont écartés. */
   function trainersOn(page: string): PageTrainer[] {
     let part = "";
+    /** Le rang du titre d'un autre jeu : tout est laissé jusqu'au prochain titre du même rang. */
+    let otherRank: number | null = null;
     const found: PageTrainer[] = [];
     for (const line of read(`${page}.txt`).split("\n")) {
-      const title = /^=+\s*(.*?)\s*=+$/.exec(line)?.[1];
-      if (title !== undefined) {
+      const [, rank, title] = /^(=+)\s*(.*?)\s*=+$/.exec(line) ?? [];
+      if (rank !== undefined && title !== undefined) {
         part = title;
+        if (otherRank === null || rank.length <= otherRank) {
+          otherRank = otherPart?.test(title) === true ? rank.length : null;
+        }
+        continue;
+      }
+      if (otherRank !== null) {
         continue;
       }
       const divider = /^\{\{trainerdiv\|[^|}]*\|(.*)\}\}/i.exec(line)?.[1];
@@ -260,14 +324,21 @@ export function openWikiRegion({
       const [sprite = "", className = "", name = "", prize = "", size = ""] = cells;
       const team = Array.from({ length: Number(size) || 0 }, (_, index) => {
         const at = TEAM_START + index * TEAM_CELLS;
-        return { species: cells[at + 1] ?? "", level: Number(cells[at + 3]) };
+        return {
+          number: cells[at] ?? "",
+          species: cells[at + 1] ?? "",
+          level: Number(cells[at + 3]),
+        };
       });
       if (team.length === 0 || team.some(({ species, level }) => !species || !(level > 0))) {
         process.stdout.write(`Équipe illisible : ${page}, ${className} ${name}\n`);
         continue;
       }
       const present = presentTeam(
-        team.map(({ species: wanted, level }) => ({ species: wikiSpecies(wanted), level })),
+        team.map(({ number, species: wanted, level }) => ({
+          species: formOf(wanted, formOfNumber(number)),
+          level,
+        })),
       );
       if (present.length === 0) {
         process.stdout.write(`Équipe absente du jeu : ${page}, ${className} ${name}\n`);
@@ -277,13 +348,23 @@ export function openWikiRegion({
         part,
         className,
         name,
-        female: / F\.png/.test(sprite),
+        female: / F(?: \w+)?(?: SM)?\.png/.test(sprite),
         prize: Number(prize.replace(/\D/g, "")),
         team: present,
       });
     }
     return found;
   }
+
+  /** Le Pokémon d'une fiche (`{{Party}}` ou `{{Pokémon}}`). */
+  const memberOf = (card: string): AdventureTrainer["team"][number] => {
+    const field = (name: string): string =>
+      new RegExp(`^\\| *${name} *= *(.*)`, "m").exec(card)?.[1]?.trim() ?? "";
+    return {
+      species: formOf(field("pokemon"), field("form")),
+      level: Number.parseInt(field("level"), 10),
+    };
+  };
 
   function partyTrainer(entry: PartyTrainer): AdventureTrainer {
     const parties = read(`${entry.page}.txt`)
@@ -296,9 +377,10 @@ export function openWikiRegion({
       throw new Error(`fiche introuvable : ${entry.person}, ${entry.page}, ${entry.rank ?? 0}`);
     }
     const team = presentTeam(
-      [...party.matchAll(/\| *pokemon *= *([A-Za-z][^\n]*)[\s\S]*?\| *level *= *(\d+)/g)].map(
-        ([, wanted = "", level]) => ({ species: wikiSpecies(wanted), level: Number(level) }),
-      ),
+      party
+        .split(/^(?=\| *pokemon *= *[A-Za-z])/m)
+        .slice(1)
+        .map(memberOf),
     );
     return {
       id: entry.id,
@@ -319,13 +401,13 @@ export function openWikiRegion({
     const count = (ids.get(key) ?? 0) + 1;
     ids.set(key, count);
     const id = count === 1 ? key : `${key}-${count}`;
-    const gruntName = grunts.names[className];
-    if (gruntName !== undefined) {
+    const own = [grunts, otherGrunts].find((entry) => entry && className in entry.names);
+    if (own !== undefined) {
       return {
         id,
         kind: "rocket",
-        classId: grunts.classId,
-        name: gruntName,
+        classId: own.classId,
+        name: own.names[className] ?? className,
         team,
         reward,
       };
@@ -343,7 +425,7 @@ export function openWikiRegion({
       id,
       kind: "route",
       classId,
-      name: `${label} ${name.replace(" & ", " et ")}`,
+      name: `${label} ${name.replace(/ (?:&|and) /, " et ")}`,
       team,
       reward,
     };
@@ -375,8 +457,9 @@ export function openWikiRegion({
       const partKey = keys.find(
         (key) => key.startsWith(`${page}#`) && part.startsWith(key.split("#")[1] ?? ""),
       );
-      const team = `${page}@${grunts.team}`;
-      return partKey ?? (className in grunts.names && team in places ? team : page);
+      const own = [grunts, otherGrunts].find((entry) => entry && className in entry.names);
+      const team = `${page}@${own?.team}`;
+      return partKey ?? (team in places ? team : page);
     }
 
     const placed = new Map<string, AdventureTrainer[]>();
@@ -446,7 +529,64 @@ export function openWikiRegion({
     });
   }
 
-  return { drawsOf, partyTrainer, starterTrainers, placeTrainers, reportReplaced };
+  /**
+   * Le Pokémon Dominant d'une épreuve et ses alliés : la fiche dont la légende dit « Totem `totem` », et les « Ally »
+   * qui la suivent. Son aura (« Aura: +1 Defense ») donne ses hausses.
+   */
+  function totemFight(totem: string, entry: TrialFight): AdventureTrainer {
+    const cards = read(`${entry.page}.txt`).split(/^\{\{Pokémon\s*$/m);
+    const caption = (card: string): string => /\| *caption *= *(.*)/.exec(card)?.[1] ?? "";
+    const start = cards.findIndex((card) => caption(card).includes(`Totem ${totem}<br>Aura`));
+    if (start < 0) {
+      throw new Error(`Pokémon Dominant introuvable : ${totem}, ${entry.page}`);
+    }
+    const rest = cards.slice(start + 1);
+    const end = rest.findIndex((card) => !caption(card).includes("Ally"));
+    const own = [cards[start] ?? "", ...rest.slice(0, end < 0 ? rest.length : end)];
+    const aura = shown(caption(own[0] ?? "").replace(/\{\{stat\|([^|{}]*)[^{}]*\}\}/g, "$1"));
+    const [, stages, stats = ""] = /Aura: \+(\d) ([^']*)/.exec(aura) ?? [];
+    const boosts = Object.fromEntries(
+      stats.split(", ").map((name) => {
+        const stat = STAT_NAMES[name.trim()];
+        if (stat === undefined) {
+          throw new Error(`aura illisible : ${aura}`);
+        }
+        return [stat, Number(stages)];
+      }),
+    );
+    return {
+      ...trialFight(entry, own.map(memberOf)),
+      classId: "totem",
+      boosts,
+    };
+  }
+
+  /** Des Pokémon sauvages d'une épreuve, avant le Dominant. */
+  function trialFight(
+    { id, name, node, site }: TrialFight,
+    team: AdventureTrainer["team"],
+  ): AdventureTrainer {
+    return {
+      id,
+      kind: "trial",
+      classId: "trial",
+      name,
+      nodeId: node,
+      site,
+      team: presentTeam(team),
+      reward: 0,
+    };
+  }
+
+  return {
+    drawsOf,
+    partyTrainer,
+    starterTrainers,
+    placeTrainers,
+    totemFight,
+    trialFight,
+    reportReplaced,
+  };
 }
 
 /** La même valeur pour chacune de ces étapes. */

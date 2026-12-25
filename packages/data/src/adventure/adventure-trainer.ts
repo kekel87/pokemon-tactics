@@ -1,10 +1,14 @@
+import type { StatName } from "@pokemon-tactic/core";
+
 export type AdventureTrainerKind =
   | "route"
   | "rival"
   | "gym-leader"
   | "rocket"
   | "elite-four"
-  | "champion";
+  | "champion"
+  /** Des Pokémon sans dresseur, dans une épreuve d'Alola (plan 331) : ils se battent, sans capture. */
+  | "trial";
 
 export interface AdventureTrainerMember {
   readonly species: string;
@@ -22,4 +26,6 @@ export interface AdventureTrainer {
   readonly site?: string;
   readonly team: readonly AdventureTrainerMember[];
   readonly reward: number;
+  /** L'aura d'un Pokémon Dominant : les crans de hausse du premier de l'équipe, dès le début du combat. */
+  readonly boosts?: Partial<Readonly<Record<StatName, number>>>;
 }

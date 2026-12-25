@@ -11,7 +11,10 @@ describe.each(ALL_REGIONS)("bag icons of $id", ({ story }) => {
   it("has one for every badge", () => {
     const badges = badgesOf(story);
 
-    expect(badges).toHaveLength(8);
+    // Une Arène par badge ; Alola n'a que ses quatre grandes épreuves.
+    expect(badges).toHaveLength(
+      story.questSteps.filter(({ goal }) => goal.kind === "badge").length,
+    );
     expect(withoutIcon(badges)).toEqual([]);
   });
 
