@@ -5,6 +5,9 @@ import { siteIconKey } from "./world-map-atlas";
 /** Gauche, haut, droite, bas, en pixels de canvas. */
 export type Box = readonly [number, number, number, number];
 
+export const overlaps = (first: Box, second: Box): boolean =>
+  first[0] < second[2] && first[2] > second[0] && first[1] < second[3] && first[3] > second[1];
+
 /** Ce qui se vise pour un nœud : son icône, son nom, ou le sauvage qui s'y tient. */
 export interface HitBox {
   readonly id: string;
