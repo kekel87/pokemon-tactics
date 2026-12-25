@@ -2142,6 +2142,8 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
       },
     ],
     targetsAlly: true,
+    // Pokémon Champions makes it a sound move (Showdown, mod `champions`).
+    flags: { sound: true },
   },
   "storm-throw": {
     // Yama Arashi: Combat Phys, contact mono-cible, crit toujours garanti. Hors-pool Gen 1.
