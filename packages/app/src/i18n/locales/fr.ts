@@ -1318,6 +1318,7 @@ const fr: Translations = {
   "battleLog.defense.spiky_shield": "Pico-Défense",
   "battleLog.defense.wide_guard": "Garde Large",
   "battleLog.defenseActivated": "{name} se protège avec {defenseName} !",
+  "battleLog.defenseTriggered.endured": "{name} encaisse le coup !",
   "battleLog.defenseTriggered.protected": "{defenseName} protège {name} !",
   "battleLog.defenseTriggered.reflected": "{defenseName} renvoie les dégâts !",
   "battleLog.destinyBondPosted": "{name} tisse un lien du destin...",

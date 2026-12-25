@@ -1331,6 +1331,7 @@ const es: Translations = {
   "battleLog.defense.spiky_shield": "Barrera Espinosa",
   "battleLog.defense.wide_guard": "Vastaguardia",
   "battleLog.defenseActivated": "¡{name} ha usado {defenseName}!",
+  "battleLog.defenseTriggered.endured": "¡{name} ha aguantado el golpe!",
   "battleLog.defenseTriggered.protected": "¡{defenseName} de {name} ha bloqueado el ataque!",
   "battleLog.defenseTriggered.reflected": "¡{defenseName} ha devuelto el daño!",
   "battleLog.destinyBondPosted": "¡{name} intenta llevarse a su rival con él!",

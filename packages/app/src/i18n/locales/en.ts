@@ -1307,6 +1307,7 @@ const en: Translations = {
   "battleLog.defense.spiky_shield": "Spiky Shield",
   "battleLog.defense.wide_guard": "Wide Guard",
   "battleLog.defenseActivated": "{name} used {defenseName}!",
+  "battleLog.defenseTriggered.endured": "{name} endured the hit!",
   "battleLog.defenseTriggered.protected": "{name}'s {defenseName} blocked the attack!",
   "battleLog.defenseTriggered.reflected": "{defenseName} reflected the damage!",
   "battleLog.destinyBondPosted": "{name} is trying to take its foe down with it!",
