@@ -501,6 +501,8 @@ const en: Translations = {
   "replay.bar.position": "Action {current} / {total}",
   "menu.resumeBattle": "Resume battle",
   "menu.resumeBattle.connecting": "Reconnecting…",
+  "menu.resumeBattle.lost":
+    "The interrupted battle can no longer be resumed: it comes from another version of the game, or its save is damaged.",
   "menu.resumeBattle.error.addressBusy": "Your seat is not free yet. Try again in a few seconds.",
   "menu.settings": "Settings",
   "menu.credits": "Credits",
@@ -1224,6 +1226,9 @@ const en: Translations = {
     "{first} and {second} share the same Pokédex number: one spot per species on a team, forms included.",
   "teamBuilder.lostMove": "This species no longer learns this move",
   "teamBuilder.lostMoves": "{pokemon} no longer learns: {moves}.",
+  "teamBuilder.unreadable": "Some saved teams could not be opened. A copy is kept on this device.",
+  "teamBuilder.exportUnreadable": "Export the copy",
+  "teamBuilder.exportUnreadableNumbered": "Export copy no. {number}",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Clear All",
   "teamBuilder.clearAllConfirmTitle": "Clear team",

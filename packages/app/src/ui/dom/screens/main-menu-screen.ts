@@ -165,6 +165,7 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
   /** Pourquoi la dernière tentative de reprise en ligne a échoué. `null` = rien à dire. */
   let resumeFailure: NetworkErrorCode | null = null;
   let loadFailure: LoadFailure | null = null;
+  let isBattleLost = false;
 
   const showResumeFailure = (code: NetworkErrorCode): void => {
     resumeFailure = code;
@@ -197,6 +198,11 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
     if (save && (!isOnlineSave(save) || isResumableOnlineSave(save))) {
       countAction(TelemetryAction.ResumeOffered);
       buttons.append(resumeEntry(save, navigate, showResumeFailure));
+    }
+    if (isBattleLost) {
+      const lost = el("p", "mn-error", "battle-lost");
+      lost.textContent = t("menu.resumeBattle.lost");
+      buttons.append(lost);
     }
     if (loadFailure !== null) {
       const failure = el("p", "mn-error", "load-error");
@@ -247,6 +253,7 @@ export function createMainMenuScreen(navigate: Navigate): Screen<"main-menu"> {
     mount(host, params) {
       countScreen(TelemetryScreen.MainMenu);
       loadFailure = params?.loadFailure ?? null;
+      isBattleLost = battleResumeStore().takeLost();
       /*
        * Toute retombée au menu principal met fin à une éventuelle session en ligne (plan 199).
        *

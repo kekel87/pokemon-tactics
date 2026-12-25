@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub, type LocalStorageStub } from "../testing/local-storage-stub";
 import { MockBattleResume } from "../testing/mock-battle-resume";
+import oldBattle from "../testing/old-saves/battle-v2026.12.1.json";
 import { createBattleResumeStore } from "./battle-persistence";
 
 const STORAGE_KEY = "pt-battle-resume";
@@ -62,6 +63,26 @@ describe("battle persistence", () => {
     stub.entries.set(STORAGE_KEY, "{not json");
 
     expect(createBattleResumeStore(BUILD).load()).toBeNull();
+  });
+
+  it.each([
+    ["written by v2026.12.1", JSON.stringify(oldBattle)],
+    ["cut short", JSON.stringify(oldBattle).slice(0, 200)],
+  ])("reports once a battle that can no longer be resumed: %s", (_label, text) => {
+    stub.entries.set(STORAGE_KEY, text);
+    const store = createBattleResumeStore(BUILD);
+
+    expect(store.takeLost()).toBe(true);
+    expect(store.takeLost()).toBe(false);
+  });
+
+  it("reports nothing lost without a battle, nor with one it can resume", () => {
+    const store = createBattleResumeStore(BUILD);
+    expect(store.takeLost()).toBe(false);
+    store.save(progress);
+
+    expect(store.takeLost()).toBe(false);
+    expect(store.load()).not.toBeNull();
   });
 
   it("clears the save", () => {

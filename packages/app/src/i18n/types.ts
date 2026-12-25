@@ -492,6 +492,7 @@ export interface Translations {
   "replay.bar.position": string;
   "menu.resumeBattle": string;
   "menu.resumeBattle.connecting": string;
+  "menu.resumeBattle.lost": string;
   "menu.resumeBattle.error.addressBusy": string;
   "menu.settings": string;
   "menu.credits": string;
@@ -1201,6 +1202,9 @@ export interface Translations {
   "teamBuilder.duplicateSpecies": string;
   "teamBuilder.lostMove": string;
   "teamBuilder.lostMoves": string;
+  "teamBuilder.unreadable": string;
+  "teamBuilder.exportUnreadable": string;
+  "teamBuilder.exportUnreadableNumbered": string;
   "teamBuilder.showdown": string;
   "teamBuilder.clearAll": string;
   "teamBuilder.clearAllConfirmTitle": string;

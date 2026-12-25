@@ -501,6 +501,8 @@ const fr: Translations = {
   "replay.bar.position": "Action {current} / {total}",
   "menu.resumeBattle": "Reprendre le combat",
   "menu.resumeBattle.connecting": "Reconnexion…",
+  "menu.resumeBattle.lost":
+    "Le combat interrompu ne peut plus être repris : il vient d'une autre version du jeu, ou sa sauvegarde est abîmée.",
   "menu.resumeBattle.error.addressBusy":
     "Votre place n'est pas encore libérée. Réessayez dans une minute.",
   "menu.settings": "Paramètres",
@@ -1233,6 +1235,10 @@ const fr: Translations = {
     "{first} et {second} portent le même numéro de Pokédex : une seule place par espèce dans une équipe, formes comprises.",
   "teamBuilder.lostMove": "Cette espèce n'apprend plus cette capacité",
   "teamBuilder.lostMoves": "{pokemon} n'apprend plus : {moves}.",
+  "teamBuilder.unreadable":
+    "Des équipes enregistrées n'ont pas pu être ouvertes. Une copie est gardée sur cet appareil.",
+  "teamBuilder.exportUnreadable": "Exporter la copie",
+  "teamBuilder.exportUnreadableNumbered": "Exporter la copie n° {number}",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Tout vider",
   "teamBuilder.clearAllConfirmTitle": "Vider l'équipe",

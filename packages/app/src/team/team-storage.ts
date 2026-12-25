@@ -1,4 +1,5 @@
 import type { TeamSet } from "@pokemon-tactic/core";
+import { unreadableCopies } from "../app/unreadable-copies";
 
 const STORAGE_KEY = "pokemon-tactics:teams";
 const SCHEMA_VERSION = 1;
@@ -15,20 +16,57 @@ export interface TeamSummary {
   updatedAt: number;
 }
 
-function readStorage(): TeamStorageSchema {
-  const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
-  if (raw === null || raw === undefined) {
-    return { version: SCHEMA_VERSION, teams: {} };
-  }
+/** Les équipes que le jeu n'a pas pu ouvrir, avec tout ce que le stockage contenait alors. */
+export const unreadableTeams = unreadableCopies(STORAGE_KEY);
+
+/** Ce que les écrans lisent d'une équipe sans précaution ; un id inconnu, lui, ne les gêne pas. */
+function isReadableTeam(value: unknown): value is TeamSet {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    Array.isArray(value.slots) &&
+    value.slots.every(
+      (slot: unknown) =>
+        isRecord(slot) &&
+        typeof slot.pokemonId === "string" &&
+        Array.isArray(slot.moveIds) &&
+        isRecord(slot.statSpread),
+    )
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function parseTeams(raw: string): Record<string, unknown> | null {
   try {
-    const parsed = JSON.parse(raw) as TeamStorageSchema;
-    if (parsed.version !== SCHEMA_VERSION) {
-      return { version: SCHEMA_VERSION, teams: {} };
-    }
-    return parsed;
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) && parsed.version === SCHEMA_VERSION && isRecord(parsed.teams)
+      ? parsed.teams
+      : null;
   } catch {
-    return { version: SCHEMA_VERSION, teams: {} };
+    return null;
   }
+}
+
+/** Une équipe abîmée ne cache pas les autres ; ce qui ne se lit pas est mis de côté avant toute écriture. */
+function readStorage(): TeamStorageSchema {
+  const teams: Record<string, TeamSet> = {};
+  const raw = globalThis.localStorage?.getItem(STORAGE_KEY) ?? null;
+  if (raw !== null) {
+    const stored = parseTeams(raw);
+    for (const [id, team] of Object.entries(stored ?? {})) {
+      if (isReadableTeam(team)) {
+        teams[id] = team;
+      }
+    }
+    if (stored === null || Object.keys(teams).length < Object.keys(stored).length) {
+      unreadableTeams.keep(raw);
+    }
+  }
+  return { version: SCHEMA_VERSION, teams };
 }
 
 function writeStorage(data: TeamStorageSchema): void {

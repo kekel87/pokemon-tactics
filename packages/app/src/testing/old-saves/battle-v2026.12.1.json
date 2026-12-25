@@ -1,0 +1,410 @@
+{
+  "mapUrl": "assets/maps/volcano.tmj",
+  "setup": {
+    "teams": [
+      {
+        "playerId": "player-1",
+        "pokemonDefinitionIds": [
+          "venusaur",
+          "charizard",
+          "snorlax",
+          "gengar",
+          "dragonite",
+          "mewtwo"
+        ],
+        "controller": "human",
+        "slots": [
+          {
+            "pokemonId": "venusaur",
+            "ability": "overgrow",
+            "nature": "bold",
+            "moveIds": ["giga-drain", "sludge-bomb", "sleep-powder", "leech-seed"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "black-sludge",
+            "gender": "female"
+          },
+          {
+            "pokemonId": "charizard",
+            "ability": "blaze",
+            "nature": "timid",
+            "moveIds": ["flamethrower", "air-slash"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "choice-scarf",
+            "gender": "male"
+          },
+          {
+            "pokemonId": "snorlax",
+            "ability": "immunity",
+            "nature": "adamant",
+            "moveIds": ["body-slam", "rest", "crunch", "curse"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "chesto-berry"
+          },
+          {
+            "pokemonId": "gengar",
+            "ability": "cursed-body",
+            "nature": "timid",
+            "moveIds": ["shadow-ball", "sludge-bomb"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "focus-sash"
+          },
+          {
+            "pokemonId": "dragonite",
+            "ability": "inner-focus",
+            "nature": "adamant",
+            "moveIds": ["dragon-claw", "extreme-speed"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "lum-berry"
+          },
+          {
+            "pokemonId": "mewtwo",
+            "ability": "pressure",
+            "nature": "modest",
+            "moveIds": ["psychic", "ice-beam"],
+            "statSpread": {
+              "hp": 2,
+              "attack": 32,
+              "speed": 32
+            },
+            "heldItemId": "leftovers"
+          }
+        ]
+      },
+      {
+        "playerId": "player-2",
+        "pokemonDefinitionIds": [
+          "golduck",
+          "starmie",
+          "electrode",
+          "rhydon",
+          "fearow",
+          "tentacruel"
+        ],
+        "aiDifficulty": "medium",
+        "controller": "ai",
+        "slots": [
+          {
+            "pokemonId": "golduck",
+            "ability": "cloud-nine",
+            "nature": "timid",
+            "moveIds": ["nasty-plot", "surf", "ice-beam", "psychic"],
+            "statSpread": {
+              "spAttack": 31,
+              "spDefense": 0,
+              "speed": 31
+            },
+            "heldItemId": "life-orb",
+            "gender": "male"
+          },
+          {
+            "pokemonId": "starmie",
+            "ability": "natural-cure",
+            "nature": "timid",
+            "moveIds": ["recover", "surf", "ice-beam", "psychic"],
+            "statSpread": {
+              "hp": 4,
+              "spAttack": 31,
+              "speed": 31
+            },
+            "heldItemId": "leftovers",
+            "gender": "genderless"
+          },
+          {
+            "pokemonId": "electrode",
+            "ability": "static",
+            "nature": "timid",
+            "moveIds": ["thunder-wave", "thunderbolt", "discharge", "self-destruct"],
+            "statSpread": {
+              "spAttack": 0,
+              "spDefense": 0,
+              "speed": 31
+            },
+            "heldItemId": "heavy-duty-boots",
+            "gender": "genderless"
+          },
+          {
+            "pokemonId": "rhydon",
+            "ability": "lightning-rod",
+            "nature": "adamant",
+            "moveIds": ["earthquake", "rock-slide", "crunch", "iron-defense"],
+            "statSpread": {
+              "attack": 31,
+              "spDefense": 0,
+              "speed": 4
+            },
+            "heldItemId": "choice-band",
+            "gender": "male"
+          },
+          {
+            "pokemonId": "fearow",
+            "ability": "keen-eye",
+            "nature": "adamant",
+            "moveIds": ["drill-peck", "aerial-ace", "quick-attack", "agility"],
+            "statSpread": {
+              "attack": 31,
+              "spDefense": 0,
+              "speed": 31
+            },
+            "heldItemId": "choice-scarf",
+            "gender": "male"
+          },
+          {
+            "pokemonId": "tentacruel",
+            "ability": "clear-body",
+            "nature": "bold",
+            "moveIds": ["surf", "toxic", "sludge-wave", "icy-wind"],
+            "statSpread": {
+              "hp": 31,
+              "defense": 0,
+              "spDefense": 31
+            },
+            "heldItemId": "black-sludge",
+            "gender": "male"
+          }
+        ]
+      }
+    ],
+    "formatKey": "2v6",
+    "autoPlacement": true,
+    "damagePreview": false,
+    "musicId": "swsh-champion",
+    "musicChoiceId": "random",
+    "telemetryTeams": [
+      {
+        "side": 0,
+        "source": "human-built",
+        "generated": false,
+        "members": [
+          {
+            "species": "venusaur",
+            "ability": "overgrow",
+            "item": "black-sludge",
+            "nature": "bold",
+            "moves": ["giga-drain", "sludge-bomb", "sleep-powder", "leech-seed"]
+          },
+          {
+            "species": "charizard",
+            "ability": "blaze",
+            "item": "choice-scarf",
+            "nature": "timid",
+            "moves": ["flamethrower", "air-slash"]
+          },
+          {
+            "species": "snorlax",
+            "ability": "immunity",
+            "item": "chesto-berry",
+            "nature": "adamant",
+            "moves": ["body-slam", "rest", "crunch", "curse"]
+          },
+          {
+            "species": "gengar",
+            "ability": "cursed-body",
+            "item": "focus-sash",
+            "nature": "timid",
+            "moves": ["shadow-ball", "sludge-bomb"]
+          },
+          {
+            "species": "dragonite",
+            "ability": "inner-focus",
+            "item": "lum-berry",
+            "nature": "adamant",
+            "moves": ["dragon-claw", "extreme-speed"]
+          },
+          {
+            "species": "mewtwo",
+            "ability": "pressure",
+            "item": "leftovers",
+            "nature": "modest",
+            "moves": ["psychic", "ice-beam"]
+          }
+        ]
+      },
+      {
+        "side": 1,
+        "source": "ai-random"
+      }
+    ]
+  },
+  "placementTeams": [
+    {
+      "playerId": "player-1",
+      "availablePokemonIds": [
+        "p1-venusaur",
+        "p1-charizard",
+        "p1-snorlax",
+        "p1-gengar",
+        "p1-dragonite",
+        "p1-mewtwo"
+      ],
+      "controller": "human"
+    },
+    {
+      "playerId": "player-2",
+      "availablePokemonIds": [
+        "p2-golduck",
+        "p2-starmie",
+        "p2-electrode",
+        "p2-rhydon",
+        "p2-fearow",
+        "p2-tentacruel"
+      ],
+      "controller": "ai",
+      "aiDifficulty": "medium"
+    }
+  ],
+  "placements": [
+    {
+      "pokemonId": "p1-venusaur",
+      "position": {
+        "x": 4,
+        "y": 1
+      },
+      "direction": "south"
+    },
+    {
+      "pokemonId": "p2-golduck",
+      "position": {
+        "x": 4,
+        "y": 12
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p2-starmie",
+      "position": {
+        "x": 9,
+        "y": 13
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p1-charizard",
+      "position": {
+        "x": 5,
+        "y": 1
+      },
+      "direction": "south"
+    },
+    {
+      "pokemonId": "p1-snorlax",
+      "position": {
+        "x": 6,
+        "y": 0
+      },
+      "direction": "south"
+    },
+    {
+      "pokemonId": "p2-electrode",
+      "position": {
+        "x": 6,
+        "y": 13
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p2-rhydon",
+      "position": {
+        "x": 8,
+        "y": 12
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p1-gengar",
+      "position": {
+        "x": 9,
+        "y": 0
+      },
+      "direction": "south"
+    },
+    {
+      "pokemonId": "p1-dragonite",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "direction": "south"
+    },
+    {
+      "pokemonId": "p2-fearow",
+      "position": {
+        "x": 5,
+        "y": 13
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p2-tentacruel",
+      "position": {
+        "x": 7,
+        "y": 13
+      },
+      "direction": "north"
+    },
+    {
+      "pokemonId": "p1-mewtwo",
+      "position": {
+        "x": 6,
+        "y": 1
+      },
+      "direction": "south"
+    }
+  ],
+  "seed": 1320442836,
+  "actions": [
+    {
+      "kind": "end_turn",
+      "pokemonId": "p1-charizard",
+      "direction": "south"
+    },
+    {
+      "kind": "move",
+      "pokemonId": "p2-fearow",
+      "path": [
+        {
+          "x": 5,
+          "y": 12
+        },
+        {
+          "x": 5,
+          "y": 11
+        },
+        {
+          "x": 5,
+          "y": 10
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ]
+    }
+  ],
+  "elapsedMs": 4977,
+  "version": 2,
+  "buildVersion": "v2026.12.1"
+}

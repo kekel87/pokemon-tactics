@@ -17,6 +17,7 @@ import {
   PERSONALITY_VALUES,
 } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
+import { readStored, unreadableCopies, writeStored } from "../../app/unreadable-copies";
 import { REGIONS } from "../story/regions";
 
 /** Un Pokémon du joueur, dans l'équipe ou au PC (plan 255). */
@@ -129,8 +130,8 @@ export function syncPokedex(save: AdventureSave): void {
 
 const ADVENTURE_SAVE_VERSION = 1;
 const STORAGE_KEY = "pt-adventure-save";
-/** Copies des sauvegardes illisibles (`…`, puis `…-2`, `…-3`) : la partie suivante écrase l'originale, pas elles. */
-const UNREADABLE_STORAGE_KEY = "pt-adventure-save-unreadable";
+/** Les parties que le jeu n'a pas pu ouvrir. */
+export const unreadableSaves = unreadableCopies(STORAGE_KEY);
 
 const NATURES: readonly Nature[] = Object.values(Nature);
 
@@ -396,47 +397,6 @@ function assertPlaceShape(place: RegionPlace): void {
   }
 }
 
-function readStored(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage refusé doit laisser une trace
-    console.error("adventure storage unavailable", error);
-    return null;
-  }
-}
-
-function writeStored(key: string, text: string): void {
-  try {
-    localStorage.setItem(key, text);
-  } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
-    console.error("adventure save failed", error);
-  }
-}
-
-function unreadableKey(index: number): string {
-  return index === 0 ? UNREADABLE_STORAGE_KEY : `${UNREADABLE_STORAGE_KEY}-${index + 1}`;
-}
-
-/** Les sauvegardes que le jeu n'a pas pu ouvrir, telles quelles, de la plus ancienne à la plus récente. */
-export function unreadableSaves(): string[] {
-  const texts: string[] = [];
-  for (let text = readStored(unreadableKey(0)); text !== null; ) {
-    texts.push(text);
-    text = readStored(unreadableKey(texts.length));
-  }
-  return texts;
-}
-
-/** Une copie n'en remplace jamais une autre ; la même partie relue n'est gardée qu'une fois. */
-function keepUnreadable(text: string): void {
-  const kept = unreadableSaves();
-  if (!kept.includes(text)) {
-    writeStored(unreadableKey(kept.length), text);
-  }
-}
-
 export function loadAdventureSave(): AdventureSave | null {
   const text = readStored(STORAGE_KEY);
   if (text === null) {
@@ -447,7 +407,7 @@ export function loadAdventureSave(): AdventureSave | null {
   } catch (error) {
     // biome-ignore lint/suspicious/noConsole: une sauvegarde illisible doit laisser une trace
     console.error("adventure save unreadable", error);
-    keepUnreadable(text);
+    unreadableSaves.keep(text);
     return null;
   }
 }
@@ -461,15 +421,6 @@ export function exportAdventureSave(save: AdventureSave): void {
   downloadTextFile(
     `pokemon-tactics-aventure-${save.playerName || "partie"}.json`,
     JSON.stringify(save, null, 2),
-    "application/json",
-  );
-}
-
-/** Télécharge une sauvegarde illisible sans y toucher ; `index` : son rang dans `unreadableSaves`. */
-export function exportUnreadableSave(text: string, index: number): void {
-  downloadTextFile(
-    `pokemon-tactics-aventure-illisible-${index + 1}.json`,
-    text,
     "application/json",
   );
 }

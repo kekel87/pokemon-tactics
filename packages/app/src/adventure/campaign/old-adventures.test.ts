@@ -1,0 +1,42 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLocalStorageStub, type LocalStorageStub } from "../../testing/local-storage-stub";
+import johtoGame from "../../testing/old-saves/adventure-aventure-johto.json";
+import kantoGame from "../../testing/old-saves/adventure-aventure-jouable.json";
+import { loadAdventureSave, unreadableSaves, writeAdventureSave } from "./adventure-save";
+
+const STORAGE_KEY = "pt-adventure-save";
+
+/** Des parties écrites par les branches aventure-jouable et aventure-johto, au milieu de leur trame. */
+describe("adventures saved by older versions", () => {
+  let stub: LocalStorageStub;
+
+  beforeEach(() => {
+    stub = createLocalStorageStub();
+    vi.stubGlobal("localStorage", stub.storage);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ["aventure-jouable", kantoGame],
+    ["aventure-johto", johtoGame],
+  ])("keep every field of a game from %s once written again", (_version, game) => {
+    stub.entries.set(STORAGE_KEY, JSON.stringify(game));
+
+    const loaded = loadAdventureSave();
+    expect(loaded).toMatchObject(game);
+    if (loaded !== null) {
+      writeAdventureSave(loaded);
+    }
+    expect(loadAdventureSave()).toEqual(loaded);
+    expect(unreadableSaves.list()).toEqual([]);
+  });
+
+  it("gain only the fields that did not exist yet", () => {
+    stub.entries.set(STORAGE_KEY, JSON.stringify(kantoGame));
+
+    const added = Object.keys(loadAdventureSave() ?? {}).filter((key) => !(key in kantoGame));
+    expect(added.sort()).toEqual(["pendingMoves", "region"]);
+  });
+});
