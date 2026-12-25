@@ -1,7 +1,7 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
 import { describe, expect, it } from "vitest";
 import { createOwnedPokemon, newAdventureSave } from "../../adventure/campaign/adventure-save";
-import { moveToForget, nextPurchase, wantsSpecies } from "./robot-policy";
+import { levelAfterLoss, moveToForget, nextPurchase, wantsSpecies } from "./robot-policy";
 
 function saveWith(...team: [species: string, level: number][]) {
   const save = newAdventureSave("Red");
@@ -47,5 +47,10 @@ describe("simulated player of the Adventure", () => {
     expect(next()).toBe(AdventureItemId.LeafStone);
     save.money = 100;
     expect(next()).toBeNull();
+  });
+
+  it("trains after a loss, unless its team was already far above the foe", () => {
+    expect(levelAfterLoss(62, 60)).toBe(64);
+    expect(levelAfterLoss(65, 14)).toBe(0);
   });
 });
