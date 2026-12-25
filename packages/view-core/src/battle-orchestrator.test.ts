@@ -1630,6 +1630,42 @@ describe("BattleOrchestrator — un combat abandonné", () => {
     expect(harness.forfeited).toEqual([]);
     expect(harness.interruptionClosures()).toBe(0);
   });
+
+  it("ne prononce pas un second verdict quand le dernier K.O. finissait de se jouer", async () => {
+    vi.useFakeTimers();
+    const staging = stageEvents([
+      moveStarted(),
+      damageDealt(TARGET_ID),
+      { type: BattleEventType.BattleEnded, winnerId: "player-1" },
+    ]);
+    staging.harness.orchestrator.abandonBattle("player-2");
+    staging.impact.resolve();
+    staging.done.resolve();
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+
+    expect(staging.harness.verdicts).toEqual([
+      { winnerId: "player-2", kind: BattleOutcomeKind.Decided },
+    ]);
+  });
+
+  it("ne lance plus ni effet ni repère de son une fois quitté en plein élan", async () => {
+    vi.useFakeTimers();
+    const playMoveEffect = vi.fn(() => SETTLED_MOVE_EFFECT);
+    const staging = stageEvents([moveStarted("flamethrower"), damageDealt(TARGET_ID)], {
+      move: gameMove("flamethrower"),
+      board: { playMoveEffect },
+    });
+    staging.harness.orchestrator.abandonBattle("player-2");
+    const cuesBefore = staging.cues.length;
+    staging.impact.resolve();
+    staging.done.resolve();
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+
+    expect(playMoveEffect).not.toHaveBeenCalled();
+    expect(staging.cues).toHaveLength(cuesBefore);
+  });
 });
 
 describe("BattleOrchestrator — une action distante hors de notre attente est gardée", () => {
@@ -2845,6 +2881,20 @@ describe("BattleOrchestrator — le dresseur de l'Aventure (plan 255)", () => {
     harness.orchestrator.onTileClick(WILD_POSITION);
     expect(harness.orchestrator.onBoardConfirm(null)).toBe(true);
     expect(harness.submitted).toEqual([throwBall("poke-ball")]);
+  });
+
+  it("wipes the capture chance when Escape goes back to the bag", () => {
+    const shown: number[] = [];
+    const harness = trainerSetup([throwBall("poke-ball")], {
+      board: { setDamageEstimates: (estimates) => shown.push(estimates.length) },
+    });
+    harness.orchestrator.start();
+    harness.lastActionMenu().trainer?.onBall();
+    harness.lastItemSubmenu().onSelect("poke-ball");
+    harness.orchestrator.onTileHover(WILD_POSITION);
+    expect(shown.at(-1)).toBe(1);
+    harness.orchestrator.onEscape();
+    expect(shown.at(-1)).toBe(0);
   });
 
   it("plays the trainer's throw toward the wild Pokémon before the ball shakes", async () => {
