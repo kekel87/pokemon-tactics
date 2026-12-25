@@ -1050,7 +1050,7 @@ export function poltergeistCast(scene: DedicatedScene): EffectLayout {
   // The first thing hits just before the blow's sound, the last ones on it.
   const hitMs = Math.min(
     untilSound(scene, 1180, 480),
-    flightMs(tileDistance(origin, target)) + 390,
+    flightMs(tileDistance(origin, target)) + 370,
   );
   const rushMs = 120;
   const circlingMs = hitMs - rushMs;
