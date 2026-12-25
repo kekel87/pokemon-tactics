@@ -1,11 +1,9 @@
 import { BattleEventType } from "../../enums/battle-event-type";
 import { StatusType } from "../../enums/status-type";
 import type { BattleEvent } from "../../types/battle-event";
-import { ProtectionReason } from "../../types/battle-event";
 import type { EffectContext } from "../effect-handler-registry";
 import { effectiveMoveIds } from "../effective-move-ids";
 import { tryMentalHerbCure } from "../mental-herb";
-import { hasSubstitute } from "../substitute-system";
 import { statusVeilBlock } from "../veil-system";
 
 const ENCORE_TURNS = 3;
@@ -15,16 +13,6 @@ export function handleEncore(context: EffectContext): BattleEvent[] {
   const attacker = context.attacker;
 
   for (const target of context.targets) {
-    if (hasSubstitute(target) && attacker.id !== target.id) {
-      events.push({
-        type: BattleEventType.StatusBlocked,
-        pokemonId: target.id,
-        status: StatusType.Encored,
-        reason: ProtectionReason.Substitute,
-      });
-      continue;
-    }
-
     // Aroma-Voile: a veil holder within r2 keeps it off its side.
     const veilBlock = statusVeilBlock(
       context.state,
