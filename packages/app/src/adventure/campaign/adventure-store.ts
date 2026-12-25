@@ -18,9 +18,28 @@ export function onAdventureChanged(listener: (save: AdventureSave) => void): () 
   return () => listeners.delete(listener);
 }
 
+/** La partie ne s'enregistre plus. Dit une seule fois, même si l'échec précède l'écran qui le dira. */
+const unsaved: { hasFailed: boolean; tell: (() => void) | null } = { hasFailed: false, tell: null };
+
+function noticeUnsaved(): void {
+  if (unsaved.hasFailed && unsaved.tell !== null) {
+    unsaved.tell();
+    unsaved.tell = () => undefined;
+  }
+}
+
+/** Appelle `tell` au premier enregistrement refusé (stockage plein ou interdit), et plus jamais ensuite. */
+export function onAdventureUnsaved(tell: () => void): void {
+  unsaved.tell ??= tell;
+  noticeUnsaved();
+}
+
 function changed(save: AdventureSave): void {
   syncPokedex(save);
-  writeAdventureSave(save);
+  if (!writeAdventureSave(save)) {
+    unsaved.hasFailed = true;
+    noticeUnsaved();
+  }
   for (const listener of listeners) {
     listener(save);
   }
