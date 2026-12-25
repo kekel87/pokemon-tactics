@@ -176,23 +176,42 @@ const companion = (
   ...more,
 });
 
-/** Les fiches du rival sont au nom de Kalem, la même équipe que Serena ; `fight`, le rang du combat sur sa page. */
-const serena = (fight: number, node: string, siteId?: string): AdventureTrainer[] =>
+/**
+ * Les fiches du rival sont au nom de Kalem, la même équipe que Serena ; `fight`, le rang du combat sur sa page.
+ * Les rangs 0, 1, 5 et 7 (sans prime) sont des combats en équipe : Serena s'y bat aux côtés du joueur, donc ils
+ * ne sont pas repris.
+ */
+const serena = (fight: number, node: string): AdventureTrainer[] =>
   starterTrainers(
     {
       page: "Calem_(game)",
       person: "Calem",
       // La première fiche est un Passerouge sans starter, à la Route 2.
       rank: 1 + fight * 3,
-      id: `kalos-serena-${siteId ?? node.replace(/^kalos-/, "")}`,
+      id: `kalos-serena-${node.replace(/^kalos-/, "")}`,
       kind: "rival",
       classId: "serena",
       name: "Serena",
       node,
-      ...(siteId === undefined ? {} : { site: siteId }),
     },
     RIVAL_STARTERS,
   );
+
+/**
+ * Trovato et Tierno se battent ensemble sur la Route 7 : une fiche pour deux, les Pokémon de Trovato d'abord, et une
+ * seule prime, donnée par le dernier battu.
+ */
+const route7Duo = partyTrainer(companion("Trevor", "Trovato", "Kalos_Route_7", "kalos-route-7-1"));
+const ROUTE_7_FRIENDS: readonly AdventureTrainer[] = [
+  { ...route7Duo, team: route7Duo.team.slice(0, 2), reward: 0 },
+  {
+    ...route7Duo,
+    id: "kalos-tierno-route-7-1",
+    classId: "tierno",
+    name: "Tierno",
+    team: route7Duo.team.slice(2),
+  },
+];
 
 const leader = (page: string, person: string, name: string, node: string): AdventureTrainer =>
   partyTrainer({
@@ -256,8 +275,7 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   leader("Santalune_Gym", "Viola", "Violette", "santalune-city"),
   partyTrainer(companion("Sycamore", "Prof. Platane", "Professor_Sycamore", "lumiose-city")),
   partyTrainer(companion("Tierno", "Tierno", "Kalos_Route_5", "kalos-route-5-1")),
-  ...serena(0, "kalos-route-7-1"),
-  ...serena(1, "glittering-cave", "glittering-flare"),
+  ...ROUTE_7_FRIENDS,
   leader("Cyllage_Gym", "Grant", "Lino", "cyllage-city"),
   partyTrainer(companion("Korrina", "Cornélia", "Geosenge_Town", "geosenge-town")),
   ...serena(2, "tower-of-mastery"),
@@ -273,7 +291,6 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   leader("Lumiose_Gym", "Clemont", "Lem", "lumiose-city"),
   ...serena(4, "kalos-route-14-1"),
   leader("Laverre_Gym", "Valerie", "Valériane", "laverre-city"),
-  ...serena(5, "poke-ball-factory"),
   flare({ page: "Frost_Cavern", node: "frost-cavern", site: "frost-flare" }, "Mable", "Myosotis"),
   ...serena(6, "anistar-city"),
   leader("Anistar_Gym", "Olympia", "Astera", "anistar-city"),
@@ -284,7 +301,6 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   flare(LABS, "Mable", "Myosotis"),
   flare(LABS, "Xerosic", "Xanthin"),
   flare(HEADQUARTERS, "Lysandre", "Lysandre"),
-  ...serena(7, "geosenge-town", "flare-hq"),
   flare(HEADQUARTERS, "Lysandre", "Lysandre", 1),
   partyTrainer(companion("Sycamore", "Prof. Platane", "Couriway_Town", "couriway-town")),
   ...starterTrainers(

@@ -91,8 +91,9 @@ export const KALOS_FR = {
     "Le majordome te tend une Pokéflûte, mais tu en as déjà une. De quoi réveiller le Ronflex de la Route 7 !",
   "kalos.shauna.fireworks":
     "Un feu d'artifice, rien que pour nous ! Je n'oublierai jamais ce soir, {name}.",
-  "kalos.serena.route7":
-    "Bien joué, avec Ronflex. Et si on voyait lequel de nous deux est le plus avancé ?",
+  "kalos.trevor.route7":
+    "Ronflex debout, bravo ! Je note tout. Tu veux bien m'aider à voir ce que mes Pokémon savent faire ?",
+  "kalos.tierno.route7": "Après Trovato, c'est mon tour ! Écrapince a répété un nouveau pas.",
   "kalos.site.flare": "Affronter la Team Flare",
   "kalos.reward.glittering":
     "Les sbires en costume rouge s'enfuient avec leurs fossiles. Un chercheur t'en offre un : le labo de Roche-sur-Gliffe peut le ranimer.",
@@ -130,9 +131,7 @@ export const KALOS_FR = {
   "kalos.serena.route14":
     "La Tour Prismatique, c'était toi ? Il faut que je me rattrape. En garde !",
   "kalos.reward.ballFactory":
-    "Les sbires quittent l'usine les mains vides. Serena, qui les retenait de l'autre côté, te rejoint.",
-  "kalos.serena.factory":
-    "Bon travail d'équipe. Mais je veux comprendre ce qui te rend si fort. Un combat, maintenant !",
+    "Les sbires quittent l'usine les mains vides. Serena, qui les retenait de l'autre côté, te rejoint. Le patron voudrait te parler.",
   "kalos.visit.factoryBoss": "Parler au patron de l'usine",
   "kalos.factory.boss":
     "« Vous avez sauvé mon usine ! Prenez cette Ball, la plus précieuse de toutes. »",
@@ -253,7 +252,7 @@ export const KALOS_FR = {
   "leader.kalos-lysandre-lysandre-labs.won":
     "Quelle volonté… Mais tu arrives trop tard. L'arme attend sous Cromlac'h.",
   "leader.kalos-lysandre-flare-hq.won":
-    "Xerneas te suit ? Alors je me battrai avec ce qu'il me reste.",
+    "Tu m'as fait reculer d'un pas. Un seul. Je t'attends plus bas.",
   "leader.kalos-lysandre-flare-hq-2.won":
     "Un monde qui ne change pas… C'était tout ce que je voulais.",
   "leader.kalos-lysandre-lysandre-labs.intro":
@@ -354,7 +353,9 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.palace.owned":
     "The butler offers you a Poké Flute, but you already have one. Just the thing to wake the Snorlax on Route 7!",
   "kalos.shauna.fireworks": "Fireworks, just for us! I'll never forget tonight, {name}.",
-  "kalos.serena.route7": "Nice work with Snorlax. Shall we see which of us is further ahead?",
+  "kalos.trevor.route7":
+    "Snorlax is up, well done! I'm writing it all down. Would you help me see what my Pokémon can do?",
+  "kalos.tierno.route7": "After Trevor, it's my turn! Corphish has been practicing a new step.",
   "kalos.site.flare": "Battle Team Flare",
   "kalos.reward.glittering":
     "The grunts in red suits run off with their fossils. A researcher offers you one: the lab in Ambrette Town can restore it.",
@@ -390,9 +391,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "Team Flare was stealing the region's power. The lights come back on in Lumiose City: Prism Tower shines again.",
   "kalos.serena.route14": "That was you at Prism Tower? I have catching up to do. On guard!",
   "kalos.reward.ballFactory":
-    "The grunts leave the factory empty-handed. Serena, who was holding them off on the other side, joins you.",
-  "kalos.serena.factory":
-    "Good teamwork. But I want to understand what makes you so strong. A battle, now!",
+    "The grunts leave the factory empty-handed. Serena, who was holding them off on the other side, joins you. The boss would like a word.",
   "kalos.visit.factoryBoss": "Talk to the factory boss",
   "kalos.factory.boss": '"You saved my factory! Take this Ball, the most precious of them all."',
   "kalos.masterBall.got": "You got a Master Ball!",
@@ -510,7 +509,7 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "leader.kalos-lysandre-lysandre-labs.won":
     "Such will… But you are too late. The weapon waits beneath Geosenge Town.",
   "leader.kalos-lysandre-flare-hq.won":
-    "Xerneas would follow you? Then I shall fight with what I have left.",
+    "You made me take one step back. Only one. I will be waiting below.",
   "leader.kalos-lysandre-flare-hq-2.won": "A world that never changes… That was all I wanted.",
   "leader.kalos-lysandre-lysandre-labs.intro":
     "So you have come. I have chosen a world for the best, and only them. Show me whether you deserve to live in it.",
@@ -536,7 +535,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "badge.cliff-badge": "Medalla Muro",
   "badge.rumble-badge": "Medalla Lid",
   "badge.plant-badge": "Medalla Hoja",
-  "badge.voltage-badge": "Medalla Voltio",
+  "badge.voltage-badge": "Medalla Voltaje",
   "badge.fairy-badge": "Medalla Hada",
   "badge.psychic-badge": "Medalla Psique",
   "badge.iceberg-badge": "Medalla Iceberg",
@@ -610,7 +609,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
     "El mayordomo te ofrece una Pokéflauta, pero ya tienes una. ¡Justo lo que hace falta para despertar al Snorlax de la Ruta 7!",
   "kalos.shauna.fireworks":
     "¡Fuegos artificiales, solo para nosotros! Nunca olvidaré esta noche, {name}.",
-  "kalos.serena.route7": "Bien hecho con Snorlax. ¿Vemos cuál de los dos va más adelantado?",
+  "kalos.trevor.route7":
+    "¡Snorlax en pie, bravo! Lo apunto todo. ¿Me ayudas a ver de qué son capaces mis Pokémon?",
+  "kalos.tierno.route7": "¡Después de Trovato, me toca! Corphish ha ensayado un paso nuevo.",
   "kalos.site.flare": "Enfrentarse al Team Flare",
   "kalos.reward.glittering":
     "Los reclutas de traje rojo huyen con sus fósiles. Un investigador te ofrece uno: el laboratorio de Pueblo Petroglifo puede revivirlo.",
@@ -647,9 +648,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.serena.route14":
     "¿Lo de la Torre Prisma fue cosa tuya? Tengo que ponerme al día. ¡En guardia!",
   "kalos.reward.ballFactory":
-    "Los reclutas dejan la fábrica con las manos vacías. Serena, que los frenaba al otro lado, se reúne contigo.",
-  "kalos.serena.factory":
-    "Buen trabajo en equipo. Pero quiero entender qué te hace tan fuerte. ¡Un combate, ahora!",
+    "Los reclutas dejan la fábrica con las manos vacías. Serena, que los frenaba al otro lado, se reúne contigo. El jefe quiere hablarte.",
   "kalos.visit.factoryBoss": "Hablar con el jefe de la fábrica",
   "kalos.factory.boss": "«¡Has salvado mi fábrica! Toma esta Ball, la más valiosa de todas».",
   "kalos.masterBall.got": "¡Has obtenido una Master Ball!",
@@ -712,7 +711,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.lock.ballFactory":
     "La fábrica está cerrada sin explicación. Gana antes la Medalla de Ciudad Romantis.",
   "kalos.lock.route15":
-    "Hay reclutas rondando la Fábrica de Poké Balls. Échales un vistazo antes de irte.",
+    "Hay reclutas rondando la Fábrica Poké Balls. Échales un vistazo antes de irte.",
   "kalos.lock.route17":
     "Demasiada nieve, y el Mamoswine que abre camino está preocupado por la Gruta Helada.",
   "kalos.lock.labs": "El café está tranquilo. Demasiado tranquilo.",
@@ -770,7 +769,7 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "leader.kalos-lysandre-lysandre-labs.won":
     "Cuánta voluntad… Pero llegas tarde. El arma espera bajo Pueblo Crómlech.",
   "leader.kalos-lysandre-flare-hq.won":
-    "¿Xerneas te sigue a ti? Entonces lucharé con lo que me queda.",
+    "Me has hecho dar un paso atrás. Solo uno. Te espero más abajo.",
   "leader.kalos-lysandre-flare-hq-2.won": "Un mundo que no cambia… Era todo lo que quería.",
   "leader.kalos-lysandre-lysandre-labs.intro":
     "Así que has venido. He elegido un mundo para los mejores, y solo para ellos. Demuéstrame si mereces vivir en él.",
