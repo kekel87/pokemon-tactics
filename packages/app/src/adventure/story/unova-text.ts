@@ -205,8 +205,54 @@ export const UNOVA_FR = {
     "J'adore voler, et c'est encore mieux avec mes Pokémon ! Alors, on décolle ? Que ce combat soit le plus haut de tous !",
   "leader.skyla.won":
     "Ton équipe et toi, vous volez plus haut que nous ! Le Badge Jet est à toi. Au nord de la Route 7, le Mont Foré mène à Flocombe.",
+  "person.alder": "Goyah",
+  "person.lenora": "Aloé",
+  "person.drayden": "Watson",
   "unova.lock.twist":
-    "Le Mont Foré est fermé : la suite de l'aventure d'Unys n'est pas encore écrite.",
+    "Des ouvriers déblaient l'entrée du Mont Foré. « Seulement avec le Badge Jet : il faut avoir les reins solides, là-dedans ! »",
+  "unova.cheren.twist":
+    "{name}. Goyah dit que la force ne suffit pas. Moi, je veux savoir ce que vaut la mienne. En garde !",
+  "unova.visit.alder": "Parler à Goyah",
+  "unova.alder.strength":
+    "Je suis Goyah, le Maître d'Unys. Ton ami court après la force, comme moi autrefois. Dis-lui de regarder aussi ses Pokémon.",
+  "unova.alder.surf":
+    "Tiens, prends cette CS : avec Surf, un Pokémon te porte sur l'eau. Unys est vaste, va le voir !",
+  "unova.surf.got": "Tu obtiens la CS Surf !",
+  "leader.brycen.intro":
+    "Je suis Zhu. J'ai beaucoup appris de mes Pokémon, et du froid. Que nos forces se répondent, dans le calme.",
+  "leader.brycen.won":
+    "Voilà une belle force, partagée avec tes Pokémon. Reçois le Badge Stalactite. … Tu entends ? La Team Plasma perce le mur de la Tour Dragospire !",
+  "unova.lock.dragonspiral":
+    "La tour, entourée d'eau, n'a aucune entrée. Personne n'y est monté depuis très longtemps.",
+  "unova.reward.dragonspiral":
+    "Au sommet, Zekrom s'est éveillé, et il a choisi N. « Trouve la pierre où dort l'autre dragon, dit-il, et viens m'arrêter. » Zekrom l'emporte vers la Ligue. Goyah pense au Château Enfoui, dans le désert.",
+  "unova.reward.relic":
+    "Au plus profond du château, Ghetis rit : la pierre n'est pas ici. Goyah reçoit alors un appel d'Aloé : elle l'a retrouvée, dans son Musée de Maillard !",
+  "unova.visit.museum": "Retrouver Aloé au Musée",
+  "unova.lenora.stone":
+    "On l'a trouvé dans le désert, et je l'exposais comme un joli caillou… C'est le Galet Blanc : Reshiram y dort.",
+  "unova.lightStone.got": "Tu obtiens le Galet Blanc !",
+  "unova.alder.opelucid":
+    "Il est à toi maintenant. Va à Janusia, par la Route 8 et le Pont Tubulaire : Watson connaît la légende des dragons.",
+  "unova.lock.tubeline":
+    "Deux sbires de la Team Plasma barrent le pont : « Pas de pierre, pas de passage ! »",
+  "unova.bianca.route8":
+    "Tu as la pierre, {name} ! Je ne serai jamais aussi forte que toi, je le sais. Mais montre-moi jusqu'où je suis arrivée !",
+  "unova.visit.draydenHouse": "Maison de Watson",
+  "unova.drayden.legend":
+    "Ghetis vient de parler sur la place, et des gens ont libéré leurs Pokémon… Écoute : autrefois, un seul dragon veillait sur Unys. Deux frères le séparèrent en deux, l'un pour la vérité, l'autre pour l'idéal.",
+  "unova.drayden.gym":
+    "Reshiram s'éveillera pour qui le mérite. Je t'attends à l'Arène : voyons si c'est toi.",
+  "unova.lock.opelucidGym":
+    "L'Arène est fermée. Watson, le maire, est chez lui après le discours de Ghetis.",
+  "leader.drayden.intro":
+    "Je suis Watson, le champion de Janusia. Quand on se bat, rien d'autre ne compte. Toi, tes Pokémon et moi : allons-y !",
+  "leader.drayden.won":
+    "Merci. Un combat pareil donne envie de croire aux jeunes. Reçois le Badge Mythe, et va à la Ligue : N t'y attend.",
+  "unova.lock.route10":
+    "Les grilles de la Route 10 sont closes : la suite de l'aventure d'Unys n'est pas encore écrite.",
+  "unova.lock.east":
+    "Le garde secoue la tête : « L'est d'Unys, c'est pour le Maître de la Ligue. »",
 };
 
 export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -409,8 +455,52 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "I love flying, and it's even better with my Pokémon! So, ready for takeoff? Let's make this the highest battle ever!",
   "leader.skyla.won":
     "You and your team fly higher than us! The Jet Badge is yours. North of Route 7, Twist Mountain leads to Icirrus City.",
+  "person.alder": "Alder",
+  "person.lenora": "Lenora",
+  "person.drayden": "Drayden",
   "unova.lock.twist":
-    "Twist Mountain is closed: the rest of the Unova adventure hasn't been written yet.",
+    'Workers are clearing the entrance to Twist Mountain. "Only with the Jet Badge: you need to be tough in there!"',
+  "unova.cheren.twist":
+    "{name}. Alder says strength isn't everything. I want to know what mine is worth. Get ready!",
+  "unova.visit.alder": "Talk to Alder",
+  "unova.alder.strength":
+    "I'm Alder, the Unova Champion. Your friend is chasing strength, just as I once did. Tell him to look at his Pokémon, too.",
+  "unova.alder.surf":
+    "Here, take this HM: with Surf, a Pokémon can carry you over water. Unova is vast, go and see it!",
+  "unova.surf.got": "You got HM Surf!",
+  "leader.brycen.intro":
+    "I am Brycen. I have learned much from my Pokémon, and from the cold. Let our strengths answer one another, calmly.",
+  "leader.brycen.won":
+    "A fine strength, one you share with your Pokémon. Receive the Freeze Badge. … Do you hear? Team Plasma is breaking through the wall of Dragonspiral Tower!",
+  "unova.lock.dragonspiral":
+    "The tower, surrounded by water, has no way in. No one has climbed it for a very long time.",
+  "unova.reward.dragonspiral":
+    'At the top, Zekrom has awakened, and it has chosen N. "Find the stone where the other dragon sleeps," he says, "and come stop me." Zekrom carries him off to the League. Alder thinks of Relic Castle, in the desert.',
+  "unova.reward.relic":
+    "In the depths of the castle, Ghetsis laughs: the stone isn't here. Then Alder gets a call from Lenora: she's found it, in her Nacrene Museum!",
+  "unova.visit.museum": "Meet Lenora at the Museum",
+  "unova.lenora.stone":
+    "It was found in the desert, and I had it on display as a pretty rock… It's the Light Stone: Reshiram is asleep inside.",
+  "unova.lightStone.got": "You got the Light Stone!",
+  "unova.alder.opelucid":
+    "It's yours now. Head for Opelucid City, by Route 8 and Tubeline Bridge: Drayden knows the legend of the dragons.",
+  "unova.lock.tubeline": 'Two Team Plasma Grunts block the bridge: "No stone, no crossing!"',
+  "unova.bianca.route8":
+    "You've got the stone, {name}! I'll never be as strong as you, I know that. But show me how far I've come!",
+  "unova.visit.draydenHouse": "Drayden's House",
+  "unova.drayden.legend":
+    "Ghetsis has just spoken in the square, and people have released their Pokémon… Listen: long ago, a single dragon watched over Unova. Two brothers split it in two, one for truth, the other for ideals.",
+  "unova.drayden.gym":
+    "Reshiram will awaken for someone worthy. I'll be waiting at the Gym: let's see if that's you.",
+  "unova.lock.opelucidGym":
+    "The Gym is closed. Drayden, the mayor, has gone home after Ghetsis's speech.",
+  "leader.drayden.intro":
+    "I'm Drayden, the Opelucid Gym Leader. In a battle, nothing else matters. You, your Pokémon, and me: let's go!",
+  "leader.drayden.won":
+    "Thank you. A battle like that makes me believe in the young. Receive the Legend Badge, and go to the League: N is waiting.",
+  "unova.lock.route10":
+    "The Route 10 gates are shut: the rest of the Unova adventure hasn't been written yet.",
+  "unova.lock.east": 'The guard shakes his head: "Eastern Unova is for the League Champion."',
 };
 
 export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -613,6 +703,52 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "¡Me encanta volar, y más con mis Pokémon! ¿Despegamos? ¡Que este combate sea el más alto de todos!",
   "leader.skyla.won":
     "¡Tu equipo y tú voláis más alto que nosotros! La Medalla Jet es tuya. Al norte de la Ruta 7, el Monte Tuerca lleva a Ciudad Teja.",
+  "person.alder": "Mirto",
+  "person.lenora": "Aloe",
+  "person.drayden": "Lirio",
   "unova.lock.twist":
-    "El Monte Tuerca está cerrado: el resto de la aventura de Teselia aún no está escrito.",
+    "Unos operarios despejan la entrada del Monte Tuerca. «Solo con la Medalla Jet: ¡ahí dentro hay que ser duro!»",
+  "unova.cheren.twist":
+    "{name}. Mirto dice que la fuerza no basta. Yo quiero saber cuánto vale la mía. ¡En guardia!",
+  "unova.visit.alder": "Hablar con Mirto",
+  "unova.alder.strength":
+    "Soy Mirto, el Campeón de Teselia. Tu amigo persigue la fuerza, como yo antaño. Dile que mire también a sus Pokémon.",
+  "unova.alder.surf":
+    "Ten, toma esta MO: con Surf, un Pokémon te lleva sobre el agua. Teselia es inmensa, ¡ve a verla!",
+  "unova.surf.got": "¡Has obtenido la MO Surf!",
+  "leader.brycen.intro":
+    "Soy Junco. He aprendido mucho de mis Pokémon y del frío. Que nuestras fuerzas se respondan, con calma.",
+  "leader.brycen.won":
+    "Una hermosa fuerza, compartida con tus Pokémon. Recibe la Medalla Candelizo. … ¿Lo oyes? ¡El Equipo Plasma está abriendo el muro de la Torre Duodraco!",
+  "unova.lock.dragonspiral":
+    "La torre, rodeada de agua, no tiene entrada. Nadie sube desde hace muchísimo tiempo.",
+  "unova.reward.dragonspiral":
+    "En la cima, Zekrom ha despertado y ha elegido a N. «Encuentra la piedra donde duerme el otro dragón y ven a detenerme», dice. Zekrom se lo lleva hacia la Liga. Mirto piensa en el Castillo Ancestral, en el desierto.",
+  "unova.reward.relic":
+    "En lo más hondo del castillo, Ghechis se ríe: la piedra no está aquí. Mirto recibe entonces una llamada de Aloe: ¡la ha encontrado en su museo!",
+  "unova.visit.museum": "Reunirse con Aloe en el Museo",
+  "unova.lenora.stone":
+    "La hallaron en el desierto y yo la exponía como una piedra bonita… Es el Orbe Claro: Reshiram duerme dentro.",
+  "unova.lightStone.got": "¡Has obtenido el Orbe Claro!",
+  "unova.alder.opelucid":
+    "Ahora es tuya. Ve a Ciudad Caolín por la Ruta 8: Lirio conoce la leyenda de los dragones.",
+  "unova.lock.tubeline":
+    "Dos reclutas del Equipo Plasma cortan el puente: «¡Sin piedra no se pasa!»",
+  "unova.bianca.route8":
+    "¡Tienes la piedra, {name}! Sé que nunca seré tan fuerte como tú. ¡Pero enséñame hasta dónde he llegado!",
+  "unova.visit.draydenHouse": "Casa de Lirio",
+  "unova.drayden.legend":
+    "Ghechis acaba de hablar en la plaza y algunos han liberado a sus Pokémon… Escucha: antaño un solo dragón velaba por Teselia. Dos hermanos lo dividieron: uno por la verdad y otro por los ideales.",
+  "unova.drayden.gym":
+    "Reshiram despertará ante quien lo merezca. Te espero en el Gimnasio: veamos si eres tú.",
+  "unova.lock.opelucidGym":
+    "El Gimnasio está cerrado. Lirio, el alcalde, está en casa tras el discurso de Ghechis.",
+  "leader.drayden.intro":
+    "Soy Lirio, el líder de Ciudad Caolín. En un combate no importa nada más. Tú, tus Pokémon y yo: ¡adelante!",
+  "leader.drayden.won":
+    "Gracias. Un combate así hace creer en los jóvenes. Recibe la Medalla Leyenda y ve a la Liga: N te espera.",
+  "unova.lock.route10":
+    "Las verjas de la Ruta 10 están cerradas: el resto de la aventura de Teselia aún no está escrito.",
+  "unova.lock.east":
+    "El guardia niega con la cabeza: «El este de Teselia es para el Campeón de la Liga».",
 };

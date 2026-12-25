@@ -3,6 +3,7 @@ import {
   badgeStep,
   flagStep,
   leagueSite,
+  legendFlag,
   POKEDEX,
   pokedexLines,
   type RegionStory,
@@ -13,7 +14,7 @@ import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
- * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Jet ; `StoryContinues` ferme la suite et n'est encore donné par rien.
+ * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Mythe ; `StoryContinues` ferme la suite et n'est encore donné par rien.
  */
 export const UnovaFlag = {
   IntroDone: "unova-intro-done",
@@ -33,12 +34,16 @@ export const UnovaFlag = {
   NimbasaFreed: "unova-nimbasa-freed",
   ClayMet: "unova-clay-met",
   BellRung: "unova-bell-rung",
+  LightStone: "unova-light-stone",
+  DragonLegend: "unova-dragon-legend",
   ColdStorageFreed: "unova-cold-storage-freed",
   DragonspiralFreed: "unova-dragonspiral-freed",
   HallOfFame: "unova-hall-of-fame",
 } as const;
 
 const NEEDS_SURF = { needs: { flag: UnovaFlag.Surf }, reason: "unova.lock.surf" } as const;
+
+const AFTER_COBALION = { flag: legendFlag("cobalion") } as const;
 
 const BIANCA_NUVEMA = "unova-bianca-nuvema";
 const CHEREN_NUVEMA = "unova-cheren-nuvema";
@@ -53,6 +58,8 @@ const N_NIMBASA = "unova-n-nimbasa-city";
 const CHEREN_ROUTE_5 = "unova-cheren-route-5";
 const BIANCA_ROUTE_6 = "unova-bianca-route-6";
 const N_CHARGESTONE = "unova-n-chargestone-cave-north";
+const CHEREN_TWIST = "unova-cheren-twist-mountain";
+const BIANCA_ROUTE_8 = "unova-bianca-route-8";
 
 const JUNIPER = {
   portrait: "juniper",
@@ -79,6 +86,15 @@ const N = {
 const CLAY = {
   portrait: TRAINER_CHARACTERS.clay.portrait,
   name: "person.clay",
+} as const satisfies StoryPerson<string>;
+const ALDER = { portrait: "alder", name: "person.alder" } as const satisfies StoryPerson<string>;
+const LENORA = {
+  portrait: TRAINER_CHARACTERS.lenora.portrait,
+  name: "person.lenora",
+} as const satisfies StoryPerson<string>;
+const DRAYDEN = {
+  portrait: TRAINER_CHARACTERS.drayden.portrait,
+  name: "person.drayden",
 } as const satisfies StoryPerson<string>;
 const SKYLA = {
   portrait: TRAINER_CHARACTERS.skyla.portrait,
@@ -247,6 +263,40 @@ export const UNOVA_STORY = {
       gives: { flag: UnovaFlag.BellRung, heals: true },
       after: [{ by: SKYLA, text: "unova.skyla.bell" }],
     },
+    {
+      id: "unova-alder",
+      nodeId: "twist-mountain-west",
+      label: "unova.visit.alder",
+      needs: { rivalFought: CHEREN_TWIST },
+      before: [
+        { by: ALDER, text: "unova.alder.strength" },
+        { by: ALDER, text: "unova.alder.surf" },
+      ],
+      gives: { flag: UnovaFlag.Surf, heals: true },
+      after: [{ text: "unova.surf.got", obtained: true }],
+    },
+    {
+      id: "unova-light-stone",
+      nodeId: "nacrene-city",
+      label: "unova.visit.museum",
+      needs: { flag: UnovaFlag.RelicCastleFreed },
+      before: [{ by: LENORA, text: "unova.lenora.stone" }],
+      gives: { flag: UnovaFlag.LightStone },
+      after: [
+        { text: "unova.lightStone.got", obtained: true },
+        { by: ALDER, text: "unova.alder.opelucid" },
+      ],
+    },
+    {
+      id: "unova-dragon-legend",
+      nodeId: "opelucid-city",
+      label: "unova.visit.draydenHouse",
+      before: [
+        { by: DRAYDEN, text: "unova.drayden.legend" },
+        { by: DRAYDEN, text: "unova.drayden.gym" },
+      ],
+      gives: { flag: UnovaFlag.DragonLegend },
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -296,6 +346,13 @@ export const UNOVA_STORY = {
       trainerPrefix: N_CHARGESTONE,
       text: "unova.n.chargestone",
     },
+    { nodeId: "twist-mountain-west", trainerPrefix: CHEREN_TWIST, text: "unova.cheren.twist" },
+    {
+      nodeId: "unova-route-8-3",
+      trainerPrefix: BIANCA_ROUTE_8,
+      text: "unova.bianca.route8",
+      needs: { flag: UnovaFlag.LightStone },
+    },
   ],
   gymLocks: {
     "castelia-city": {
@@ -310,6 +367,10 @@ export const UNOVA_STORY = {
     "mistralton-city": {
       needs: { flag: UnovaFlag.BellRung },
       reason: "unova.lock.mistraltonGym",
+    },
+    "opelucid-city": {
+      needs: { flag: UnovaFlag.DragonLegend },
+      reason: "unova.lock.opelucidGym",
     },
   },
   sites: [
@@ -362,7 +423,7 @@ export const UNOVA_STORY = {
       nodeId: "relic-castle",
       label: "unova.site.plasma",
       lock: { needs: { flag: UnovaFlag.DragonspiralFreed }, reason: "unova.lock.relic" },
-      reward: { flag: UnovaFlag.RelicCastleFreed, text: "unova.reward.plasma" },
+      reward: { flag: UnovaFlag.RelicCastleFreed, text: "unova.reward.relic" },
     },
     {
       id: "nimbasa-plasma",
@@ -381,7 +442,8 @@ export const UNOVA_STORY = {
       id: "dragonspiral-plasma",
       nodeId: "dragonspiral-tower",
       label: "unova.site.plasma",
-      reward: { flag: UnovaFlag.DragonspiralFreed, text: "unova.reward.plasma" },
+      lock: { needs: { badge: "freeze-badge" }, reason: "unova.lock.dragonspiral" },
+      reward: { flag: UnovaFlag.DragonspiralFreed, text: "unova.reward.dragonspiral" },
     },
     leagueSite({
       id: "unova-elite-four",
@@ -399,6 +461,16 @@ export const UNOVA_STORY = {
     },
     // Un évènement dans le jeu : ici il attend, comme les autres.
     { species: "zoroark", level: 25, nodeId: "lostlorn-forest" },
+    // Le chef des trois épéistes ouvre la voie aux deux autres.
+    { species: "cobalion", level: 42, nodeId: "mistralton-cave" },
+    { species: "virizion", level: 42, nodeId: "pinwheel-forest-2", needs: AFTER_COBALION },
+    // Dans le jeu il parcourt la région, à partir de l'orage de cette route.
+    {
+      species: "tornadus",
+      level: 40,
+      nodeId: "unova-route-7-2",
+      needs: { badge: "legend-badge" },
+    },
   ],
   gifts: [
     monkey("snivy", "panpour"),
@@ -469,8 +541,23 @@ export const UNOVA_STORY = {
     },
     {
       between: ["unova-route-7-3", "twist-mountain-west"],
-      needs: { flag: UnovaFlag.StoryContinues },
+      needs: { badge: "jet-badge" },
       reason: "unova.lock.twist",
+    },
+    {
+      between: ["unova-route-8-3", "unova-route-9-1"],
+      needs: { flag: UnovaFlag.LightStone },
+      reason: "unova.lock.tubeline",
+    },
+    {
+      between: ["opelucid-city", "unova-route-11-1"],
+      needs: { flag: UnovaFlag.HallOfFame },
+      reason: "unova.lock.east",
+    },
+    {
+      between: ["opelucid-city", "unova-route-10-1"],
+      needs: { flag: UnovaFlag.StoryContinues },
+      reason: "unova.lock.route10",
     },
     { between: ["unova-route-6-2", "mistralton-cave"], ...NEEDS_SURF },
     { between: ["undella-town", "undella-bay"], ...NEEDS_SURF },
@@ -505,6 +592,15 @@ export const UNOVA_STORY = {
     rivalStep(N_CHARGESTONE, "chargestone-cave-north"),
     flagStep(UnovaFlag.BellRung, "celestial-tower"),
     badgeStep("leader-skyla", "mistralton-city"),
+    rivalStep(CHEREN_TWIST, "twist-mountain-west"),
+    flagStep(UnovaFlag.Surf, "twist-mountain-west"),
+    badgeStep("leader-brycen", "icirrus-city"),
+    flagStep(UnovaFlag.DragonspiralFreed, "dragonspiral-tower"),
+    flagStep(UnovaFlag.RelicCastleFreed, "relic-castle"),
+    flagStep(UnovaFlag.LightStone, "nacrene-city"),
+    rivalStep(BIANCA_ROUTE_8, "unova-route-8-3"),
+    flagStep(UnovaFlag.DragonLegend, "opelucid-city"),
+    badgeStep("leader-drayden", "opelucid-city"),
   ],
   placesWithoutSighting: [
     "dreamyard",
