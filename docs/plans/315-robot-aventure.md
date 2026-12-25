@@ -23,6 +23,10 @@ camps, PV à l'entrée, tours, soins, résultat) ; `--no-potions` interdit les s
 de la même région ou, venue d'une autre, la fait voyager, avec l'ancienne équipe, avec `--fresh-team` (le nouveau starter
 seul) ou `--with-starter` (il remplace le plus faible).
 
+`--equilibre <nom>` joue les règles que la page prend avec `?equilibre=<nom>` (`campaign/balance.ts`) : `actuel`, `essai`,
+`essai-ecart`, `essai-doux`, `essai-doux-ecart`. À l'essai, rien n'est tranché. Sans l'option, le robot joue `actuel` ;
+la page, sur la branche `essai-equilibre`, joue `essai`. Les options `--trial-*` ajoutent des règles que le jeu n'a pas.
+
 ## Ce qui est vrai, ce qui est simulé
 
 Le robot ne connaît aucune règle. Il passe par ce que les écrans appellent : `AdventureDirector` (actions des lieux,
