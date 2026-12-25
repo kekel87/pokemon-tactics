@@ -1091,6 +1091,7 @@ const baseItemHandlers: HeldItemHandler[] = [
     id: HeldItemId.AirBalloon,
     leavesNothing: true,
     onTypeImmunity: ({ moveType, hitsAirborne }) => ({
+    popsBehindClone: true,
       blocked: moveType === PokemonType.Ground && hitsAirborne !== true,
       events: [],
     }),

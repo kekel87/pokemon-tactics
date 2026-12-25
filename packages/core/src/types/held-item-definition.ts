@@ -135,6 +135,8 @@ export interface HeldItemHandler {
   onDrainHealModify?: () => number;
   /** When true, a spent item is gone for good: nothing to recycle nor to pick up (Ballon). */
   leavesNothing?: boolean;
+  /** When true, a hit taken by the Clone of its holder uses the item up all the same (Ballon). */
+  popsBehindClone?: boolean;
   /** When true, the holder cannot select status-category moves (Assault Vest). */
   forbidsStatusMoves?: boolean;
   /** When true, a move-restricting volatile inflicted on the holder is cured at once (Mental Herb). */

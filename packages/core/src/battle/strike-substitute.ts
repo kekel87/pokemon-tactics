@@ -2,6 +2,8 @@ import { BattleEventType } from "../enums/battle-event-type";
 import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { EffectContext } from "./effect-handler-registry";
+import { effectiveHeldItem } from "./effective-held-item";
+import { removeHeldItem } from "./held-item-transfer";
 import { applySubstituteAbsorption, shouldSubstituteBlock } from "./substitute-system";
 
 /** The Clone of `target` takes `damage`, whether it survives or not. */
@@ -37,6 +39,19 @@ export function strikeSubstitute(
       breakerId: context.attacker.id,
       breakerMoveId: context.move.id,
     });
+  }
+  const held = effectiveHeldItem(context.state, target, context.itemRegistry);
+  if (absorbed > 0 && held?.popsBehindClone === true) {
+    removeHeldItem(target);
+    events.push(
+      {
+        type: BattleEventType.HeldItemActivated,
+        pokemonId: target.id,
+        itemId: held.id,
+        targetIds: [target.id],
+      },
+      { type: BattleEventType.HeldItemConsumed, pokemonId: target.id, itemId: held.id },
+    );
   }
   return { absorbed, events };
 }
