@@ -3,6 +3,7 @@ import type { BattleState } from "../types/battle-state";
 import type { MoveDefinition } from "../types/move-definition";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { beatUpPowers } from "./beat-up-powers";
+import { MAGNITUDE_POWERS, USUAL_MAGNITUDE_POWER } from "./magnitude-powers";
 import { loadedDiceDraw, type MultiHitLuck } from "./multi-hit-luck";
 import { MULTI_HIT_PROBABILITIES } from "./multi-hit-probabilities";
 import { PRESENT_POWERS } from "./present-powers";
@@ -33,6 +34,23 @@ function presentPowerRange(): HitPowerRange {
   return { worst: [], best: [strongest], averageShare: average / strongest };
 }
 
+/** `factor` is what a talent makes of the power (Peau Gelée). */
+function magnitudePowerRange(factor: number): HitPowerRange {
+  const powers = MAGNITUDE_POWERS.map(({ power }) => power);
+  const strongest = Math.max(...powers);
+  let previous = 0;
+  let average = 0;
+  for (const { below, power } of MAGNITUDE_POWERS) {
+    average += ((below - previous) / 100) * power;
+    previous = below;
+  }
+  return {
+    worst: [Math.min(...powers) * factor],
+    best: [strongest * factor],
+    averageShare: average / strongest,
+  };
+}
+
 /**
  * What the forecast must add up: a single value for an ordinary move, one per hit for a multi-hit
  * move. `luck` is Multi-Coups / Dé Pipé, which land the maximum number of hits;
@@ -61,6 +79,10 @@ export function hitPowerRange(
       best: [move.power * 2],
       averageShare: (1 + damage.doublePowerChance / 100) / 2,
     };
+  }
+
+  if (damage?.drawnPower === "magnitude") {
+    return magnitudePowerRange(move.power / USUAL_MAGNITUDE_POWER);
   }
 
   const hits = damage?.hits ?? 1;

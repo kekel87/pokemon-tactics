@@ -241,6 +241,7 @@ export type BattleEvent =
       reason: string;
     }
   | { type: typeof BattleEventType.AllOutAttack; attackerId: string; moveId: string }
+  | { type: typeof BattleEventType.MagnitudeDrawn; attackerId: string; level: number }
   | {
       type: typeof BattleEventType.MultiHitComplete;
       attackerId: string;

@@ -104,6 +104,8 @@ export interface TacticalOverride {
   uproarAura?: boolean;
   firstActionOnly?: boolean;
   failsUnlessTargetAggressive?: boolean;
+  /** Takes as many HP as the user has levels (Frappe Atlas, Ombre Nocturne). */
+  damageFromLevel?: boolean;
   /** Fizzles on a target that holds nothing (Esprit Frappeur). */
   requiresTargetItem?: boolean;
   /** Fizzles on a target standing on no field terrain (Métalliroue). */
@@ -531,6 +533,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "seismic-toss": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.Damage }],
+    damageFromLevel: true,
   },
   "bulk-up": {
     targeting: { kind: TargetingKind.Self },
@@ -613,6 +616,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   "night-shade": {
     targeting: { kind: TargetingKind.Cross, size: 3 },
     effects: [{ kind: EffectKind.Damage }],
+    damageFromLevel: true,
   },
   minimize: {
     targeting: { kind: TargetingKind.Self },
@@ -629,7 +633,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   magnitude: {
     targeting: { kind: TargetingKind.Zone, radius: 2 },
-    effects: [{ kind: EffectKind.Damage }],
+    effects: [{ kind: EffectKind.Damage, drawnPower: "magnitude" }],
   },
   "defense-curl": {
     targeting: { kind: TargetingKind.Self },
@@ -1203,7 +1207,13 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   "heal-pulse": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
-    effects: [{ kind: EffectKind.HealTarget, percent: 0.5 }],
+    effects: [
+      {
+        kind: EffectKind.HealTarget,
+        percent: 0.5,
+        percentWithAbility: { abilityId: "mega-launcher", percent: 0.75 },
+      },
+    ],
   },
   "life-dew": {
     targeting: { kind: TargetingKind.Self },
@@ -1829,7 +1839,10 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
   },
   defog: {
     targeting: { kind: TargetingKind.Self },
-    effects: [{ kind: EffectKind.RemoveEntryHazards, radius: 2 }],
+    effects: [
+      { kind: EffectKind.RemoveEntryHazards, radius: 2 },
+      { kind: EffectKind.BlowAwayAuras, radius: 2 },
+    ],
   },
   "weather-ball": {
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
@@ -4926,9 +4939,15 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     recharge: true,
   },
   "floral-healing": {
-    // Soin Floral : soigne la moitié des PV d'une cible à distance, comme Vibra Soin.
+    // Soin Floral : à distance, comme Vibra Soin.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 4 } },
-    effects: [{ kind: EffectKind.HealTarget, percent: 0.5 }],
+    effects: [
+      {
+        kind: EffectKind.HealTarget,
+        percent: 0.5,
+        percentOnFieldTerrain: { terrain: FieldTerrain.Grassy, percent: 2 / 3 },
+      },
+    ],
   },
   "clanging-scales": {
     // Vibrécaille : écailles vibrantes sur les adversaires devant (canon « adversaires adjacents »),

@@ -245,7 +245,9 @@ export interface MoveDefinition {
    * (`battle/charge-reaction.ts`) and the T2 fire gate. The three values are mutually exclusive.
    */
   chargeReaction?: ChargeReaction;
-  /** Patience (bide), resolved as it strikes: this many HP, whatever the types, stats and stages. */
+  /** Frappe Atlas, Ombre Nocturne: takes as many HP as its user has levels. Its `power` only prices it. */
+  damageFromLevel?: boolean;
+  /** Patience (bide), resolved as it strikes: this many HP, whatever the stats and stages. */
   fixedDamage?: number;
   /** Patience (bide), resolved as it strikes: it can only aim at this mon. */
   onlyTargetId?: string;

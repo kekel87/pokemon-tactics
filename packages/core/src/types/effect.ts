@@ -23,6 +23,8 @@ export type Effect =
       teamBeatUp?: boolean;
       /** Chance (0-100) that the move strikes with twice its power (fickle-beam). */
       doublePowerChance?: number;
+      /** One draw for the whole move gives its power (magnitude). `move.power` stands for its usual one. */
+      drawnPower?: "magnitude";
       /** Only deal damage when the predicate holds (pollen-puff: target_is_enemy). */
       appliesIf?: ConditionKind;
     }
@@ -118,6 +120,10 @@ export type Effect =
   | {
       kind: typeof EffectKind.HealTarget;
       percent: number;
+      /** Vibra Soin: another share when the user has that talent (Méga Blaster). */
+      percentWithAbility?: { abilityId: string; percent: number };
+      /** Soin Floral: another share for a target standing on that field terrain. */
+      percentOnFieldTerrain?: { terrain: FieldTerrain; percent: number };
       /** Only heal when the predicate holds (pollen-puff: target_is_ally). */
       appliesIf?: ConditionKind;
       /** When set, heal all living allies within this Manhattan radius of the caster (life-dew). */
@@ -216,6 +222,7 @@ export type Effect =
     }
   | { kind: typeof EffectKind.SmackDown }
   | { kind: typeof EffectKind.ClearFieldTerrain }
+  | { kind: typeof EffectKind.BlowAwayAuras; radius: number }
   | { kind: typeof EffectKind.SetAbility; abilityId: string }
   | {
       kind: typeof EffectKind.SuppressAbility;
