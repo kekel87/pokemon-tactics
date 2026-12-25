@@ -15,6 +15,7 @@ export interface AdventureTrainer {
   readonly id: string;
   readonly kind: AdventureTrainerKind;
   readonly classId: string;
+  /** Le nom français ; à l'écran, `getTrainerName` le rend dans la langue du joueur. */
   readonly name: string;
   readonly nodeId: string;
   /** Bâtiment d'une ville ou lieu à étapes (`ss-anne`, `rocket-hideout`, `silph-co`...) ; absent pour un dresseur de route. */

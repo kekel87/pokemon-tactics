@@ -1,6 +1,7 @@
 import type { AdventureTrainer } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { largestGroupedFoeTeam } from "../campaign/deployment";
+import { trainerName } from "./trainer-text";
 
 /** Champions, rival, Conseil des 4, Maître et chefs des Teams gardent leur combat à eux ; pas leurs sbires. */
 export function fightsAlone(trainer: AdventureTrainer): boolean {
@@ -12,9 +13,10 @@ export function fightsAlone(trainer: AdventureTrainer): boolean {
  * Team Rocket 1 », « Sbire de la Team Rocket 2 »), les autres gardent leur nom seul.
  */
 export function battleNames(trainers: readonly AdventureTrainer[]): string[] {
-  return trainers.map(({ name }, index) => {
-    const namesakes = trainers.filter((trainer) => trainer.name === name);
-    const rank = trainers.slice(0, index + 1).filter((trainer) => trainer.name === name).length;
+  const names = trainers.map(trainerName);
+  return names.map((name, index) => {
+    const namesakes = names.filter((other) => other === name);
+    const rank = names.slice(0, index + 1).filter((other) => other === name).length;
     return namesakes.length > 1 ? `${name} ${rank}` : name;
   });
 }
