@@ -6,6 +6,7 @@ export {
   JOHTO_REGION,
   KANTO_REGION,
   SINNOH_REGION,
+  UNOVA_REGION,
 } from "./adventure/adventure-region";
 export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
 export type {
@@ -67,6 +68,7 @@ export {
   trainerCharacterFor,
   trainerDefinition,
 } from "./adventure/trainer-characters";
+export { UnovaFlag } from "./adventure/unova-story";
 export { loadUnovaWorldMap } from "./adventure/unova-world-map";
 export type { WildEncounterSlot } from "./adventure/wild-encounter";
 export {

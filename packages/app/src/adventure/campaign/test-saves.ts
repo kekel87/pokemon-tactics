@@ -85,6 +85,10 @@ export const TEST_SAVE_NAMES = [
   "sinnoh-tanguy",
   "sinnoh-cynthia",
   "sinnoh-mont-abrupt",
+  "unova-depart",
+  "unova-ogoesse",
+  "unova-vestiges",
+  "unova-aloe",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -253,6 +257,15 @@ const SINNOH_VISITS_UNTIL_ETERNA = [
   "cheryl",
   "eterna-statue",
 ];
+/** Bianca et Tcheren attendent tous les deux à Renouet. */
+const UNOVA_RIVALS_UNTIL_STRIATON = [
+  "nuvema-town",
+  "nuvema-town",
+  "accumula-town",
+  "unova-route-2-3",
+  "striaton-city",
+];
+const UNOVA_VISITS_UNTIL_STRIATON = ["unova-pokedex", "unova-accumula-speech"];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
 const UNTIL_GOLDENROD = [
@@ -1119,6 +1132,80 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     position: "route-115-2",
     lastCenter: "rustboro-city",
     visits: [...HOENN_VISITS_UNTIL_LEAGUE, "weather-report"],
+  },
+  // Le starter en main, Bianca et Tcheren battus, avant le labo.
+  "unova-depart": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "nuvema-town",
+    lastCenter: "nuvema-town",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: 0,
+    rivals: ["nuvema-town", "nuvema-town"],
+    visits: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Devant le champion d'Ogoesse que désigne le starter.
+  "unova-ogoesse": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "striaton-city",
+    lastCenter: "striaton-city",
+    team: [
+      { species: "starter", level: 13 },
+      { species: "lillipup", level: 11 },
+      { species: "purrloin", level: 11 },
+      { species: "munna", level: 11 },
+    ],
+    clearedPrefixes: ["unova-route-2-", "dreamyard"],
+    gyms: 0,
+    rivals: UNOVA_RIVALS_UNTIL_STRIATON,
+    visits: UNOVA_VISITS_UNTIL_STRIATON,
+    money: 4000,
+    potions: 4,
+    gymBeforeLeader: "striaton-city",
+  },
+  // Aux Vestiges du Rêve, devant les deux sbires de la Team Plasma.
+  "unova-vestiges": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "dreamyard",
+    lastCenter: "striaton-city",
+    team: [
+      { species: "starter", level: 15 },
+      { species: "lillipup", level: 13 },
+      { species: "purrloin", level: 13 },
+      { species: "munna", level: 13 },
+    ],
+    clearedPrefixes: ["unova-route-2-", "dreamyard"],
+    gyms: 1,
+    rivals: UNOVA_RIVALS_UNTIL_STRIATON,
+    visits: [...UNOVA_VISITS_UNTIL_STRIATON, "unova-fennel"],
+    money: 5000,
+    potions: 4,
+  },
+  // Devant Aloé : N est battu, ses élèves aussi.
+  "unova-aloe": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "nacrene-city",
+    lastCenter: "nacrene-city",
+    team: [
+      { species: "starter", level: 19 },
+      { species: "lillipup", level: 18 },
+      { species: "roggenrola", level: 17 },
+      { species: "timburr", level: 18 },
+    ],
+    clearedPrefixes: ["unova-route-2-", "dreamyard", "unova-route-3-"],
+    gyms: 1,
+    rivals: [...UNOVA_RIVALS_UNTIL_STRIATON, "unova-route-3-2", "nacrene-city"],
+    visits: [...UNOVA_VISITS_UNTIL_STRIATON, "unova-fennel"],
+    sites: ["dreamyard-plasma", "wellspring-plasma"],
+    money: 7000,
+    potions: 5,
+    gymBeforeLeader: "nacrene-city",
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {
