@@ -21,7 +21,14 @@ export function trainerName(trainer: AdventureTrainer): string {
   }
   // Une épreuve n'a pas de dresseur : son nom est celui du Pokémon de tête.
   const pokemon = getPokemonName(trainer.team[0]?.species ?? "", getLanguage());
-  return trainer.classId === "totem" ? story("trial.totemName", { pokemon }) : pokemon;
+  switch (trainer.classId) {
+    case "totem":
+      return story("trial.totemName", { pokemon });
+    case "titan":
+      return story("trial.titanName", { pokemon });
+    default:
+      return pokemon;
+  }
 }
 
 /** Un dresseur qui est deux personnes : les Jumelles. */

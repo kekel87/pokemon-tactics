@@ -360,10 +360,10 @@ export class AdventureDirector {
   /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
   private async keepGoing(opponents: readonly AdventureTrainer[]): Promise<boolean> {
     if (opponents[0]?.kind === "trial") {
-      const choice = await this.host.dialogue.choose(narrationLine("trial.next"), [
-        story("trial.continue"),
-        story("site.leave"),
-      ]);
+      const choice = await this.host.dialogue.choose(
+        narrationLine(regionalKey(requireAdventure(), "trial.next")),
+        [story("trial.continue"), story("site.leave")],
+      );
       return choice === 0;
     }
     const several = opponents.length > 1 || opponents.some(isPlural);
