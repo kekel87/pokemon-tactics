@@ -89,6 +89,8 @@ export const TEST_SAVE_NAMES = [
   "unova-ogoesse",
   "unova-vestiges",
   "unova-aloe",
+  "unova-artie",
+  "unova-meanville",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -266,6 +268,25 @@ const UNOVA_RIVALS_UNTIL_STRIATON = [
   "striaton-city",
 ];
 const UNOVA_VISITS_UNTIL_STRIATON = ["unova-pokedex", "unova-accumula-speech"];
+const UNOVA_UNTIL_CASTELIA = [
+  "unova-route-2-",
+  "unova-route-3-",
+  "dreamyard",
+  "pinwheel-forest-",
+  "castelia-city",
+];
+const UNOVA_RIVALS_UNTIL_CASTELIA = [
+  ...UNOVA_RIVALS_UNTIL_STRIATON,
+  "unova-route-3-2",
+  "nacrene-city",
+];
+const UNOVA_VISITS_UNTIL_CASTELIA = [...UNOVA_VISITS_UNTIL_STRIATON, "unova-fennel"];
+const UNOVA_SITES_UNTIL_CASTELIA = [
+  "dreamyard-plasma",
+  "wellspring-plasma",
+  "pinwheel-plasma",
+  "castelia-plasma",
+];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
 const UNTIL_GOLDENROD = [
@@ -1200,12 +1221,55 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     ],
     clearedPrefixes: ["unova-route-2-", "dreamyard", "unova-route-3-"],
     gyms: 1,
-    rivals: [...UNOVA_RIVALS_UNTIL_STRIATON, "unova-route-3-2", "nacrene-city"],
-    visits: [...UNOVA_VISITS_UNTIL_STRIATON, "unova-fennel"],
+    rivals: UNOVA_RIVALS_UNTIL_CASTELIA,
+    visits: UNOVA_VISITS_UNTIL_CASTELIA,
     sites: ["dreamyard-plasma", "wellspring-plasma"],
     money: 7000,
     potions: 5,
     gymBeforeLeader: "nacrene-city",
+  },
+  // Devant Artie : le Munna de Bianca est rendu, ses élèves sont battus.
+  "unova-artie": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "castelia-city",
+    lastCenter: "castelia-city",
+    team: [
+      { species: "starter", level: 23 },
+      { species: "herdier", level: 22 },
+      { species: "roggenrola", level: 21 },
+      { species: "timburr", level: 22 },
+      { species: "darumaka", level: 21 },
+    ],
+    clearedPrefixes: UNOVA_UNTIL_CASTELIA,
+    gyms: 2,
+    rivals: UNOVA_RIVALS_UNTIL_CASTELIA,
+    visits: UNOVA_VISITS_UNTIL_CASTELIA,
+    sites: UNOVA_SITES_UNTIL_CASTELIA,
+    money: 12000,
+    potions: 6,
+    gymBeforeLeader: "castelia-city",
+  },
+  // À Méanville, les sbires de la Pension devant soi : N suit, puis Inezia.
+  "unova-meanville": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "nimbasa-city",
+    lastCenter: "nimbasa-city",
+    team: [
+      { species: "starter", level: 27 },
+      { species: "herdier", level: 25 },
+      { species: "boldore", level: 26 },
+      { species: "gurdurr", level: 26 },
+      { species: "sandile", level: 25 },
+    ],
+    clearedPrefixes: [...UNOVA_UNTIL_CASTELIA, "unova-route-4-", "nimbasa-city"],
+    gyms: 3,
+    rivals: [...UNOVA_RIVALS_UNTIL_CASTELIA, "unova-route-4-1", "unova-route-4-3"],
+    visits: UNOVA_VISITS_UNTIL_CASTELIA,
+    sites: UNOVA_SITES_UNTIL_CASTELIA,
+    money: 18000,
+    potions: 8,
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {

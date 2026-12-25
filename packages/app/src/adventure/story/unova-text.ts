@@ -115,19 +115,59 @@ export const UNOVA_FR = {
     "Bienvenue au Musée de Maillard ! Je suis Aloé, sa directrice, et la championne de l'Arène. Voyons un peu comment tu te bats avec les Pokémon que tu élèves avec tant de soin !",
   "leader.lenora.won":
     "Quel talent ! Ta façon de combattre m'a fascinée. Le Badge Basique est à toi, tu l'as mérité.",
-  "unova.lock.pinwheel":
-    "Le cœur de la Forêt d'Empoigne est fermé : la suite de l'aventure d'Unys n'est pas encore écrite.",
   "unova.lock.badges": "Seuls les dresseurs qui ont les huit badges d'Unys peuvent entrer.",
   "unova.juniper.hallOfFame":
     "Je t'ai confié un Pokémon à Renouet, et te voilà au sommet d'Unys. Merci pour ce voyage, {name}.",
   "unova.site.plasma": "Affronter la Team Plasma",
-  "unova.reward.pinwheel": "Les sbires rendent le crâne de dragon volé au Musée de Maillard.",
   "unova.reward.plasma": "Les sbires de la Team Plasma s'enfuient.",
   "unova.site.battleCompany": "Défier les employés de l'immeuble",
   "unova.reward.battleCompany":
     "Tous les employés de l'immeuble ont perdu : ils retournent au travail.",
   "unova.site.casteliaDancers": "Défier les danseurs",
   "unova.reward.casteliaDancers": "Les danseurs forment enfin leur trio et dansent pour toi.",
+  "unova.lock.pinwheelForest":
+    "Des sbires de la Team Plasma barrent le sentier : personne n'entre dans la forêt. Il faudrait le Badge Basique pour les déloger.",
+  "unova.lock.skyarrow":
+    "Artie garde l'accès au Pont Sagiciel. « Les voleurs du crâne de dragon sont encore dans la forêt. Ne les laissons pas passer ! »",
+  "unova.reward.pinwheel":
+    "Les sbires rendent le crâne de dragon volé au Musée, et un vieux sage les emmène. Aloé te remercie ; Artie, le champion de Volucité, t'attend dans son Arène.",
+  "unova.lock.casteliaGym":
+    "L'Arène est vide : Artie est parti sur les quais avec Bianca. La Team Plasma vient de lui voler son Munna !",
+  "unova.reward.castelia":
+    "Le repaire de la Team Plasma était juste en face de l'Arène ! Ghetis fait rendre son Munna à Bianca, puis tous s'en vont. Artie retourne à son Arène.",
+  "leader.burgh.intro":
+    "Tu es là ! Après cette histoire de voleurs, j'avais hâte de me battre avec toi. Mes Pokémon Insecte aussi : ils trépignent !",
+  "leader.burgh.won":
+    "Quelle équipe ! J'en ferais bien un tableau. Prends le Badge Élytre. Et ce laissez-passer : au port, un bateau part pour l'Île Liberté.",
+  "unova.lock.liberty":
+    "Le bateau de l'Île Liberté ne prend que les gens qui ont un laissez-passer. Artie, le champion, en donne parfois.",
+  "unova.reward.liberty":
+    "La Team Plasma quitte l'île. Le Pokémon qu'elle cherchait, enfermé sous le phare depuis deux cents ans, est libre de sortir.",
+  "unova.lock.route4":
+    "Un ouvrier t'arrête : « La route est en travaux. Avec le Badge Élytre de Volucité, je te laisse passer. »",
+  "unova.bianca.route4":
+    "{name}, attends ! Tu m'as aidée à retrouver mon Munna. Regarde comme on s'est entraînés, lui et moi !",
+  "unova.cheren.route4":
+    "Tu as aussi le Badge Élytre. Le Maître est le plus fort de tous : pour le devenir, je dois d'abord te battre, {name}.",
+  "unova.lock.relic":
+    "Le sable a englouti les étages du dessous. Impossible de descendre pour le moment.",
+  "unova.reward.nimbasa":
+    "Le vieil homme de la Pension est sauvé, et les sbires filent vers le parc d'attractions. Près de la grande roue, quelqu'un t'attend.",
+  "unova.n.nimbasa":
+    "Tu cherches la Team Plasma ? Je suis son roi. Ghetis m'a demandé de sauver les Pokémon avec lui. Je vais te retenir pendant que mes amis s'échappent.",
+  "unova.lock.nimbasaGym":
+    "Inezia défile sur le podium du parc et l'Arène est fermée. Il paraît que la Team Plasma rôde près de la grande roue.",
+  "leader.elesa.intro":
+    "Voilà qui brille ! Mes Pokémon Électrik vont te donner le vertige. Prépare-toi à être ébloui.",
+  "leader.elesa.won":
+    "Oh là là… C'est moi que tu as éblouie ! Le Badge Volt est à toi : il te va à merveille.",
+  "unova.lock.marvelousBridge":
+    "Le pont est fermé : l'est d'Unys n'ouvre qu'au Maître de la Ligue.",
+  "unova.gift.fossil.place": "Faire ranimer le fossile au Musée",
+  "unova.gift.fossil.text":
+    "Le Fossile Plume trouvé au Château Enfoui reprend vie dans la machine du Musée : c'est un {pokemon} !",
+  "unova.lock.driftveil":
+    "Le pont mobile est levé : la suite de l'aventure d'Unys n'est pas encore écrite.",
 };
 
 export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -244,18 +284,57 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "Welcome to the Nacrene Museum! I'm Lenora, its director and the Gym Leader here. Let's see how you battle with the Pokémon you've so lovingly raised!",
   "leader.lenora.won":
     "What talent! The way you battle is fascinating. The Basic Badge is yours, you've earned it.",
-  "unova.lock.pinwheel":
-    "The heart of Pinwheel Forest is closed: the rest of the Unova adventure isn't written yet.",
   "unova.lock.badges": "Only Trainers with all eight Unova Badges may enter.",
   "unova.juniper.hallOfFame":
     "I entrusted you with a Pokémon in Nuvema Town, and here you are at the top of Unova. Thank you for this journey, {name}.",
   "unova.site.plasma": "Face Team Plasma",
-  "unova.reward.pinwheel": "The Grunts give back the dragon skull stolen from the Nacrene Museum.",
   "unova.reward.plasma": "The Team Plasma Grunts run away.",
   "unova.site.battleCompany": "Challenge the office workers",
   "unova.reward.battleCompany": "Every employee in the building has lost: they go back to work.",
   "unova.site.casteliaDancers": "Challenge the dancers",
   "unova.reward.casteliaDancers": "The dancers finally form their trio and dance for you.",
+  "unova.lock.pinwheelForest":
+    "Team Plasma Grunts block the path: nobody gets into the forest. You'd need the Basic Badge to drive them out.",
+  "unova.lock.skyarrow":
+    'Burgh is guarding the way to Skyarrow Bridge. "The dragon skull thieves are still in the forest. Let\'s not let them through!"',
+  "unova.reward.pinwheel":
+    "The Grunts give back the dragon skull stolen from the Museum, and an old sage leads them away. Lenora thanks you; Burgh, the Castelia Gym Leader, will be waiting in his Gym.",
+  "unova.lock.casteliaGym":
+    "The Gym is empty: Burgh has gone to the piers with Bianca. Team Plasma has just stolen her Munna!",
+  "unova.reward.castelia":
+    "Team Plasma's hideout was right across from the Gym! Ghetsis has Bianca's Munna returned to her, then they all leave. Burgh heads back to his Gym.",
+  "leader.burgh.intro":
+    "There you are! After all that business with the thieves, I couldn't wait to battle you. Neither could my Bug-type Pokémon: they're buzzing!",
+  "leader.burgh.won":
+    "What a team! I ought to paint it. Take the Insect Badge. And this pass: a boat leaves the harbor for Liberty Garden.",
+  "unova.lock.liberty":
+    "The Liberty Garden boat only takes people with a pass. Burgh, the Gym Leader, sometimes gives them out.",
+  "unova.reward.liberty":
+    "Team Plasma leaves the island. The Pokémon they were after, shut under the lighthouse for two hundred years, is free to come out.",
+  "unova.lock.route4":
+    'A worker stops you: "Roadworks ahead. I\'ll let you through with the Insect Badge from Castelia City."',
+  "unova.bianca.route4":
+    "{name}, wait! You helped me get my Munna back. Look how much the two of us have trained!",
+  "unova.cheren.route4":
+    "You've got the Insect Badge too. The Champion is the strongest of all: to become one, I have to beat you first, {name}.",
+  "unova.lock.relic": "Sand has swallowed the lower floors. There's no way down for now.",
+  "unova.reward.nimbasa":
+    "The old Day Care man is safe, and the Grunts run off to the amusement park. Someone is waiting for you by the Ferris wheel.",
+  "unova.n.nimbasa":
+    "Looking for Team Plasma? I am their king. Ghetsis asked me to save Pokémon with him. I'll hold you back while my friends get away.",
+  "unova.lock.nimbasaGym":
+    "Elesa is on the park's catwalk and the Gym is closed. They say Team Plasma is prowling around the Ferris wheel.",
+  "leader.elesa.intro":
+    "Now that's dazzling! My Electric-type Pokémon will make your head spin. Get ready for a shining show.",
+  "leader.elesa.won":
+    "My oh my… I'm the one who was dazzled! The Bolt Badge is yours: it looks wonderful on you.",
+  "unova.lock.marvelousBridge":
+    "The bridge is closed: eastern Unova is only open to the League Champion.",
+  "unova.gift.fossil.place": "Have the fossil restored at the Museum",
+  "unova.gift.fossil.text":
+    "The Plume Fossil found in Relic Castle comes back to life in the Museum's machine: it's {pokemon}!",
+  "unova.lock.driftveil":
+    "The drawbridge is up: the rest of the Unova adventure hasn't been written yet.",
 };
 
 export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -372,16 +451,55 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "¡Te doy la bienvenida al Museo Esmalte! Soy Aloe, la directora y también la Líder del Gimnasio. ¡Veamos cómo combates con los Pokémon que has criado con tanto cariño!",
   "leader.lenora.won":
     "¡Qué talento! Tu forma de combatir me ha fascinado. La Medalla Base es tuya, te la has ganado.",
-  "unova.lock.pinwheel":
-    "El corazón del Bosque Azulejo está cerrado: el resto de la aventura de Teselia aún no está escrito.",
   "unova.lock.badges": "Solo pueden entrar los Entrenadores con las ocho medallas de Teselia.",
   "unova.juniper.hallOfFame":
     "Te confié un Pokémon en Pueblo Arcilla y ahora estás en la cima de Teselia. Gracias por este viaje, {name}.",
   "unova.site.plasma": "Enfrentarse al Equipo Plasma",
-  "unova.reward.pinwheel": "Los reclutas devuelven el cráneo de dragón robado del Museo Esmalte.",
   "unova.reward.plasma": "Los reclutas del Equipo Plasma huyen.",
   "unova.site.battleCompany": "Desafiar a los oficinistas",
   "unova.reward.battleCompany": "Todos los empleados del edificio han perdido: vuelven al trabajo.",
   "unova.site.casteliaDancers": "Desafiar a los bailarines",
   "unova.reward.casteliaDancers": "Los bailarines forman por fin su trío y bailan para ti.",
+  "unova.lock.pinwheelForest":
+    "Unos reclutas del Equipo Plasma cortan el sendero: nadie entra en el bosque. Haría falta la Medalla Base para echarlos.",
+  "unova.lock.skyarrow":
+    "Camus vigila el acceso al puente. «Los ladrones del cráneo de dragón siguen en el bosque. ¡Que no pasen!»",
+  "unova.reward.pinwheel":
+    "Los reclutas devuelven el cráneo de dragón robado del Museo y un viejo sabio se los lleva. Aloe te da las gracias; Camus, el líder de Ciudad Porcelana, te espera en su Gimnasio.",
+  "unova.lock.casteliaGym":
+    "El Gimnasio está vacío: Camus se ha ido a los muelles con Bel. ¡El Equipo Plasma acaba de robarle su Munna!",
+  "unova.reward.castelia":
+    "¡La guarida del Equipo Plasma estaba justo enfrente del Gimnasio! Ghechis hace que devuelvan Munna a Bel y todos se marchan. Camus vuelve a su Gimnasio.",
+  "leader.burgh.intro":
+    "¡Ya estás aquí! Tras el asunto de los ladrones, tenía muchas ganas de combatir contigo. ¡Y mis Pokémon de tipo Bicho también!",
+  "leader.burgh.won":
+    "¡Menudo equipo! Tengo que pintarlo. Toma la Medalla Élitro. Y este pase: del puerto sale un barco hacia la Isla Libertad.",
+  "unova.lock.liberty":
+    "El barco a la Isla Libertad solo lleva a quien tiene un pase. Camus, el líder, a veces los regala.",
+  "unova.reward.liberty":
+    "El Equipo Plasma abandona la isla. El Pokémon que buscaban, encerrado bajo el faro desde hace doscientos años, ya puede salir.",
+  "unova.lock.route4":
+    "Un operario te detiene: «Hay obras en la carretera. Con la Medalla Élitro de Ciudad Porcelana, te dejo pasar».",
+  "unova.bianca.route4":
+    "¡{name}, espera! Me ayudaste a recuperar a Munna. ¡Mira cuánto hemos entrenado los dos!",
+  "unova.cheren.route4":
+    "Tú también tienes la Medalla Élitro. El Campeón es el más fuerte de todos: para serlo, antes debo vencerte, {name}.",
+  "unova.lock.relic": "La arena se ha tragado los pisos inferiores. Por ahora no se puede bajar.",
+  "unova.reward.nimbasa":
+    "El anciano de la Guardería está a salvo y los reclutas huyen hacia el parque de atracciones. Junto a la noria, alguien te espera.",
+  "unova.n.nimbasa":
+    "¿Buscas al Equipo Plasma? Yo soy su rey. Ghechis me pidió que salvara a los Pokémon con él. Te entretendré mientras mis amigos escapan.",
+  "unova.lock.nimbasaGym":
+    "Camila desfila en la pasarela del parque y el Gimnasio está cerrado. Dicen que el Equipo Plasma ronda la noria.",
+  "leader.elesa.intro":
+    "¡Eso sí que brilla! Mis Pokémon de tipo Eléctrico te van a deslumbrar. Que empiece el espectáculo.",
+  "leader.elesa.won":
+    "Vaya, vaya… ¡La deslumbrada he sido yo! La Medalla Voltio es tuya: te sienta de maravilla.",
+  "unova.lock.marvelousBridge":
+    "El puente está cerrado: el este de Teselia solo se abre al Campeón de la Liga.",
+  "unova.gift.fossil.place": "Revivir el fósil en el Museo",
+  "unova.gift.fossil.text":
+    "El Fósil Pluma hallado en el Castillo Ancestral revive en la máquina del Museo: ¡es {pokemon}!",
+  "unova.lock.driftveil":
+    "El puente levadizo está alzado: el resto de la aventura de Teselia aún no está escrito.",
 };
