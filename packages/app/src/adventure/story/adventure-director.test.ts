@@ -252,6 +252,7 @@ describe("AdventureDirector, several trainers in one battle (plan 313)", () => {
     vi.unstubAllGlobals();
   });
 
+  const LYSANDRE = "kalos-lysandre-lysandre-labs";
   const idsOf = (fights: readonly AdventureEncounter[]) =>
     fights.map((fight) => (fight.kind === "trainer" ? fight.trainerIds : []));
 
@@ -273,6 +274,19 @@ describe("AdventureDirector, several trainers in one battle (plan 313)", () => {
     await finish({ director, dialogue }, fights.at(-1), true);
 
     expect(idsOf(fights)).toEqual([[lass.id, picnicker.id], [beauty?.id], [erika?.id]]);
+  });
+
+  it("lets the chief of a team say his own line before the battle", async () => {
+    start("kalos-labos");
+    const { director, said } = harness();
+    updateAdventure((save) => {
+      const lineup = siteLineup(save, "lysandre-labs").map(({ id }) => id);
+      save.defeatedTrainers.push(...lineup.slice(0, lineup.indexOf(LYSANDRE)));
+    });
+
+    await runAction(director, "lumiose-city", story("kalos.site.labs"));
+
+    expect(said).toEqual([story(`leader.${LYSANDRE}.intro`)]);
   });
 
   it("keeps the whole group waiting after a defeat", async () => {
