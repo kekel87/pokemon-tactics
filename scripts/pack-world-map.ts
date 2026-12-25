@@ -32,18 +32,20 @@ import type { WorldMap } from "../packages/core/src/index.js";
 import { WorldMapNodeKind } from "../packages/core/src/index.js";
 import {
   AdventureRegionId,
+  loadHoennWorldMap,
   loadJohtoWorldMap,
   loadKantoWorldMap,
 } from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
 import {
+  HOENN_FRAME,
   JOHTO_FRAME,
   KANTO_FRAME,
   P10_DIR,
   P11_SPRITES_DIR,
   WORLD_MAP_SCALE,
 } from "./world-map-frame.js";
-import { carveLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
+import { carveLake, fillLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const OUT_DIR = resolve(ROOT, "packages/app/public/assets/world-map");
@@ -130,6 +132,20 @@ function retouchKanto(water: ReliefLayer, land: ReliefLayer): void {
   carveLake(relief, { x: 659.4, y: 333, radiusX: 10, radiusY: 6.5 });
 }
 
+/** Le prototype creuse un lac sous chaque ville posée dans un creux de la Carte d'Émeraude : terre ferme ici. */
+function retouchHoenn(water: ReliefLayer, land: ReliefLayer): void {
+  const relief = new Relief(water, land, HOENN_FRAME);
+  for (const [x, y] of [
+    [339, 2297],
+    [399, 2297],
+    [489, 2297],
+    [579, 2327],
+    [669, 2267],
+  ] as const) {
+    fillLake(relief, { x: x - HOENN_FRAME.x, y: y - HOENN_FRAME.y });
+  }
+}
+
 interface RegionAtlas {
   readonly frame: Frame;
   readonly loadMap: () => Promise<WorldMap>;
@@ -146,6 +162,12 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     decor: ["ship", "smoke"],
   },
   [AdventureRegionId.Johto]: { frame: JOHTO_FRAME, loadMap: loadJohtoWorldMap, decor: [] },
+  [AdventureRegionId.Hoenn]: {
+    frame: HOENN_FRAME,
+    loadMap: loadHoennWorldMap,
+    retouch: retouchHoenn,
+    decor: ["smoke"],
+  },
 };
 
 async function terrainLayers({ frame, retouch }: RegionAtlas): Promise<Piece[]> {

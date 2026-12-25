@@ -2,6 +2,7 @@
 // l'Aventure (décision de l'humain du 2026-12-08) : pas d'évolution « bizarre ». L'échange passe par
 // le Fil de Liaison, le bonheur devient un niveau. Cibles limitées aux générations 1 et 2.
 
+import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 
 export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
@@ -61,6 +62,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "golbat", to: "crobat", level: 40 },
   { from: "chansey", to: "blissey", level: 40 },
   ...JOHTO_LEVEL_EVOLUTIONS,
+  ...HOENN_LEVEL_EVOLUTIONS,
 ];
 
 export interface ItemEvolution {
@@ -87,6 +89,9 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "eevee", to: "vaporeon", item: "water-stone" },
   { from: "eevee", to: "jolteon", item: "thunder-stone" },
   { from: "eevee", to: "flareon", item: "fire-stone" },
+  { from: "lombre", to: "ludicolo", item: "water-stone" },
+  { from: "nuzleaf", to: "shiftry", item: "leaf-stone" },
+  { from: "skitty", to: "delcatty", item: "moon-stone" },
   // Par échange dans le jeu, avec ou sans objet tenu.
   { from: "kadabra", to: "alakazam", item: "linking-cord" },
   { from: "machoke", to: "machamp", item: "linking-cord" },

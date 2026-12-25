@@ -91,4 +91,20 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
       },
     ],
   },
+  [AdventureRegionId.Hoenn]: {
+    atlas: "world-map-hoenn",
+    siteLabels: {},
+    mistSeams: [
+      // En haut à droite : la Johto du prototype contre la vraie terre.
+      {
+        points: [
+          [2060, 185],
+          [2420, 185],
+        ],
+        radius: 44,
+      },
+    ],
+    // Le cratère du Mont Chimnée, déjà peint par le prototype.
+    volcano: { x: 1237, y: 588 },
+  },
 };

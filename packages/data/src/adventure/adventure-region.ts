@@ -1,5 +1,9 @@
 import type { WorldMap } from "@pokemon-tactic/core";
 import type { AdventureTrainer } from "./adventure-trainer";
+import { HOENN_ENCOUNTERS } from "./hoenn-encounters";
+import { HOENN_STORY } from "./hoenn-story";
+import { HOENN_TRAINERS } from "./hoenn-trainers";
+import { loadHoennWorldMap } from "./hoenn-world-map";
 import { JOHTO_ENCOUNTERS } from "./johto-encounters";
 import { JOHTO_STORY } from "./johto-story";
 import { JOHTO_TRAINERS } from "./johto-trainers";
@@ -14,6 +18,7 @@ import type { WildEncounterSlot } from "./wild-encounter";
 export const AdventureRegionId = {
   Kanto: "kanto",
   Johto: "johto",
+  Hoenn: "hoenn",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -57,4 +62,16 @@ export const JOHTO_REGION = {
   encounters: JOHTO_ENCOUNTERS,
   story: JOHTO_STORY,
   loadWorldMap: loadJohtoWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const HOENN_REGION = {
+  id: AdventureRegionId.Hoenn,
+  name: "region.hoenn",
+  lastDexNumber: 386,
+  // Aucun thème de champion de Hoenn dans le paquet : celui de Kanto en attendant.
+  music: { trainer: "oras-trainer", leader: "bw2-kanto-gym-leader" },
+  trainers: HOENN_TRAINERS,
+  encounters: HOENN_ENCOUNTERS,
+  story: HOENN_STORY,
+  loadWorldMap: loadHoennWorldMap,
 } as const satisfies AdventureRegion<string>;

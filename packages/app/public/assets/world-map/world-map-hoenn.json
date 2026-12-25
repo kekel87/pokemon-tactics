@@ -1,0 +1,425 @@
+{
+  "imageHash": "440385c4",
+  "sprites": {
+    "bird-butterfree": {
+      "x": 50,
+      "y": 4539,
+      "w": 78,
+      "h": 26,
+      "frames": 3
+    },
+    "bird-pidgeotto": {
+      "x": 2533,
+      "y": 4482,
+      "w": 48,
+      "h": 27,
+      "frames": 2
+    },
+    "bird-zubat": {
+      "x": 160,
+      "y": 4539,
+      "w": 80,
+      "h": 25,
+      "frames": 4
+    },
+    "cloud-cloud-1": {
+      "x": 775,
+      "y": 4539,
+      "w": 63,
+      "h": 13,
+      "frames": 1
+    },
+    "cloud-cloud-2": {
+      "x": 284,
+      "y": 4482,
+      "w": 81,
+      "h": 42,
+      "frames": 1
+    },
+    "cloud-cloud-3": {
+      "x": 839,
+      "y": 4539,
+      "w": 22,
+      "h": 11,
+      "frames": 1
+    },
+    "cloud-cloud-4": {
+      "x": 494,
+      "y": 4539,
+      "w": 46,
+      "h": 22,
+      "frames": 1
+    },
+    "cloud-cloud-5": {
+      "x": 241,
+      "y": 4539,
+      "w": 62,
+      "h": 24,
+      "frames": 1
+    },
+    "cloud-cloud-6": {
+      "x": 862,
+      "y": 4539,
+      "w": 30,
+      "h": 9,
+      "frames": 1
+    },
+    "critter-diglett": {
+      "x": 366,
+      "y": 4539,
+      "w": 110,
+      "h": 23,
+      "frames": 5
+    },
+    "critter-magikarp": {
+      "x": 1763,
+      "y": 4482,
+      "w": 216,
+      "h": 34,
+      "frames": 8
+    },
+    "decor-smoke": {
+      "x": 734,
+      "y": 4539,
+      "w": 40,
+      "h": 16,
+      "frames": 4
+    },
+    "land": {
+      "x": 0,
+      "y": 2241,
+      "w": 2600,
+      "h": 2240,
+      "frames": 1
+    },
+    "place-cave": {
+      "x": 541,
+      "y": 4539,
+      "w": 28,
+      "h": 22,
+      "frames": 1
+    },
+    "place-forest": {
+      "x": 129,
+      "y": 4539,
+      "w": 30,
+      "h": 26,
+      "frames": 1
+    },
+    "place-plant": {
+      "x": 304,
+      "y": 4539,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-ruins": {
+      "x": 335,
+      "y": 4539,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-tower": {
+      "x": 1980,
+      "y": 4482,
+      "w": 18,
+      "h": 34,
+      "frames": 1
+    },
+    "red": {
+      "x": 1999,
+      "y": 4482,
+      "w": 144,
+      "h": 32,
+      "frames": 9
+    },
+    "seagull": {
+      "x": 637,
+      "y": 4539,
+      "w": 96,
+      "h": 16,
+      "frames": 6
+    },
+    "sleeper-snorlax": {
+      "x": 570,
+      "y": 4539,
+      "w": 66,
+      "h": 19,
+      "frames": 2
+    },
+    "surf": {
+      "x": 2144,
+      "y": 4482,
+      "w": 192,
+      "h": 32,
+      "frames": 6
+    },
+    "town-dewford-town": {
+      "x": 1555,
+      "y": 4482,
+      "w": 46,
+      "h": 35,
+      "frames": 1
+    },
+    "town-dewford-town-lights": {
+      "x": 1602,
+      "y": 4482,
+      "w": 46,
+      "h": 35,
+      "frames": 1
+    },
+    "town-ever-grande-city": {
+      "x": 2431,
+      "y": 4482,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-ever-grande-city-lights": {
+      "x": 2482,
+      "y": 4482,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-fallarbor-town": {
+      "x": 854,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-fallarbor-town-lights": {
+      "x": 911,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-fortree-city": {
+      "x": 968,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-fortree-city-lights": {
+      "x": 1025,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-lavaridge-town": {
+      "x": 1082,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-lavaridge-town-lights": {
+      "x": 1139,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-lilycove-city": {
+      "x": 154,
+      "y": 4482,
+      "w": 64,
+      "h": 48,
+      "frames": 1
+    },
+    "town-lilycove-city-lights": {
+      "x": 219,
+      "y": 4482,
+      "w": 64,
+      "h": 48,
+      "frames": 1
+    },
+    "town-littleroot-town": {
+      "x": 2337,
+      "y": 4482,
+      "w": 46,
+      "h": 32,
+      "frames": 1
+    },
+    "town-littleroot-town-lights": {
+      "x": 2384,
+      "y": 4482,
+      "w": 46,
+      "h": 32,
+      "frames": 1
+    },
+    "town-mauville-city": {
+      "x": 496,
+      "y": 4482,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-mauville-city-lights": {
+      "x": 561,
+      "y": 4482,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-mossdeep-city": {
+      "x": 626,
+      "y": 4482,
+      "w": 56,
+      "h": 39,
+      "frames": 1
+    },
+    "town-mossdeep-city-lights": {
+      "x": 683,
+      "y": 4482,
+      "w": 56,
+      "h": 39,
+      "frames": 1
+    },
+    "town-oldale-town": {
+      "x": 1196,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-oldale-town-lights": {
+      "x": 1253,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-pacifidlog-town": {
+      "x": 1649,
+      "y": 4482,
+      "w": 56,
+      "h": 35,
+      "frames": 1
+    },
+    "town-pacifidlog-town-lights": {
+      "x": 1706,
+      "y": 4482,
+      "w": 56,
+      "h": 35,
+      "frames": 1
+    },
+    "town-petalburg-city": {
+      "x": 1310,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-petalburg-city-lights": {
+      "x": 1367,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-rustboro-city": {
+      "x": 0,
+      "y": 4482,
+      "w": 76,
+      "h": 56,
+      "frames": 1
+    },
+    "town-rustboro-city-lights": {
+      "x": 77,
+      "y": 4482,
+      "w": 76,
+      "h": 56,
+      "frames": 1
+    },
+    "town-slateport-city": {
+      "x": 366,
+      "y": 4482,
+      "w": 64,
+      "h": 41,
+      "frames": 1
+    },
+    "town-slateport-city-lights": {
+      "x": 431,
+      "y": 4482,
+      "w": 64,
+      "h": 41,
+      "frames": 1
+    },
+    "town-sootopolis-city": {
+      "x": 740,
+      "y": 4482,
+      "w": 56,
+      "h": 38,
+      "frames": 1
+    },
+    "town-sootopolis-city-lights": {
+      "x": 797,
+      "y": 4482,
+      "w": 56,
+      "h": 38,
+      "frames": 1
+    },
+    "town-verdanturf-town": {
+      "x": 1424,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-verdanturf-town-lights": {
+      "x": 1481,
+      "y": 4482,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "tree-broadleaf": {
+      "x": 1538,
+      "y": 4482,
+      "w": 16,
+      "h": 35,
+      "frames": 1
+    },
+    "tree-palm": {
+      "x": 2582,
+      "y": 4482,
+      "w": 15,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-pine": {
+      "x": 0,
+      "y": 4539,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-round-broadleaf": {
+      "x": 477,
+      "y": 4539,
+      "w": 16,
+      "h": 22,
+      "frames": 1
+    },
+    "tree-snowy-pine": {
+      "x": 25,
+      "y": 4539,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "water": {
+      "x": 0,
+      "y": 0,
+      "w": 2600,
+      "h": 2240,
+      "frames": 1
+    }
+  }
+}
