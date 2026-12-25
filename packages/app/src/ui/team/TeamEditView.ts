@@ -21,7 +21,7 @@ import {
   speciesTakenIn,
 } from "../../team/species-clause";
 import { getOpSetsByPokemonId } from "../../team/team-builder-data";
-import { SaveDebouncer, slotFromOpSet, touchTeam } from "../../team/team-helpers";
+import { SaveDebouncer, slotWithOpSet, touchTeam } from "../../team/team-helpers";
 import { createTeamNoticeElement } from "../../team/team-notice";
 import { loadTeam, saveTeam } from "../../team/team-storage";
 import { renderPreservingFocus } from "../dom/preserve-focus";
@@ -432,10 +432,7 @@ export class TeamEditView {
     this.updateActiveSlot((slot) => {
       const sets = getOpSetsByPokemonId(slot.pokemonId);
       const set = sets.find((s) => s.id === setId);
-      if (set === undefined) {
-        return slot;
-      }
-      return slotFromOpSet(set, slot.gender);
+      return set === undefined ? slot : slotWithOpSet(slot, set);
     });
   }
 
