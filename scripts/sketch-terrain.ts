@@ -70,6 +70,8 @@ interface TerrainLook {
   readonly desert?: Ellipse;
   /** Les montagnes que le pays réel n'a pas. */
   readonly peaks: readonly (Ellipse & { readonly altitude: number })[];
+  /** Creuse ces montagnes de vallées et de crêtes ; sans lui, chacune est un cône lisse. */
+  readonly ruggedPeaks?: true;
   /** Les îlots que l'esquisse n'a pas ou à peine. */
   readonly islets: readonly Ellipse[];
   /** Les terres d'une autre région, laissées à la mer. */
@@ -233,6 +235,12 @@ export async function buildSketchTerrain({
     );
   };
 
+  /** Une crête par ligne où le bruit passe par son milieu, sur deux mailles : de 0,3 en vallée à 1,2 en crête. */
+  const ridge = (x: number, y: number): number => {
+    const crest = (cell: number): number => 1 - Math.abs(2 * noise(x / cell, y / cell) - 1);
+    return 0.3 + 0.55 * crest(3) + 0.35 * crest(1.5);
+  };
+
   const land = (x: number, y: number): boolean => {
     if (x < 0 || y < 0 || x >= width || y >= height) {
       return false;
@@ -251,9 +259,12 @@ export async function buildSketchTerrain({
   const altitude = (x: number, y: number): number => {
     const [r, g, b] = terrarium(x, y);
     const real = Math.max(0, r * 256 + g + b / 256 - 32768) * (pieceAt(x, y)?.exaggeration ?? 1);
+    const rugged = SKETCH.ruggedPeaks === true;
+    const ridges = rugged ? ridge(x, y) : 1;
+    const foot = rugged ? 0.6 + 0.8 * noise(x / 2.5, y / 2.5) : 1;
     const raised = SKETCH.peaks.map((peak) => {
-      const slope = Math.max(0, 1 - inEllipse(x, y, peak));
-      return real * 0.7 + peak.altitude * slope ** 0.8;
+      const slope = Math.max(0, 1 - inEllipse(x, y, peak) * foot);
+      return real * 0.7 + peak.altitude * slope ** 0.8 * ridges;
     });
     return Math.max(real, ...raised);
   };
