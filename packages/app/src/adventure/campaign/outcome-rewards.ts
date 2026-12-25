@@ -1,6 +1,7 @@
 import { experienceForLevel, MAX_LEVEL } from "@pokemon-tactic/core";
-import { adventureSpecies } from "@pokemon-tactic/data";
+import { type AdventureTrainer, adventureSpecies } from "@pokemon-tactic/data";
 import type { BattleOutcomeGrowth, BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
+import { regionOf } from "../story/regions";
 import { trainerName } from "../story/trainer-text";
 import {
   type AdventureBattleOutcome,
@@ -18,6 +19,20 @@ export function experienceProgress(species: string, level: number, experience: n
   const floor = experienceForLevel(rate, level);
   const ceiling = experienceForLevel(rate, level + 1);
   return Math.min(1, Math.max(0, (experience - floor) / Math.max(1, ceiling - floor)));
+}
+
+/**
+ * Le Pokémon qui se nomme au bilan : un Dominant, dès son premier combat, avant qu'il ne mange l'herbe ;
+ * ou celui qui se bat à côté de lui (Oyacata pour Nigirigon). Les étapes d'une épreuve d'Alola restent des sauvages.
+ */
+function dominantFaced(save: AdventureSave, lead: AdventureTrainer): AdventureTrainer | undefined {
+  if (lead.boosts !== undefined) {
+    return lead;
+  }
+  const titan = regionOf(save).trainers.find(
+    ({ site, classId }) => classId === "titan" && site === lead.site,
+  );
+  return titan?.team[0]?.species === lead.team[0]?.species ? titan : titan && lead;
 }
 
 /**
@@ -65,12 +80,13 @@ export function buildOutcomeRewards(
     });
   }
   const [lead] = encounterTrainers(outcome.encounter);
+  const dominant = lead && dominantFaced(save, lead);
   return {
     experience,
     money,
     ...(moneyLost === undefined ? {} : { moneyLost }),
     balance: after.money,
-    ...(lead?.boosts === undefined ? {} : { wildSide: trainerName(lead) }),
+    ...(dominant === undefined ? {} : { wildSide: trainerName(dominant) }),
     pokemon,
   };
 }

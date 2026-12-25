@@ -79,4 +79,23 @@ describe("buildOutcomeRewards", () => {
     expect(totem?.wildSide).toBe("Rattatac d'Alola Dominant");
     expect(step?.wildSide).toBeUndefined();
   });
+
+  it("names a Titan of Paldea from its first battle", () => {
+    setLanguage("fr");
+    const save = newAdventureSave("Red", AdventureRegionId.Paldea);
+    save.team.push(createOwnedPokemon(save, "sprigatito", 20, () => 0));
+    const sideAgainst = (trainerId: string): string | undefined =>
+      buildOutcomeRewards(
+        save,
+        {
+          ...wildWin(16),
+          encounter: { kind: "trainer", nodeId: "south-three-5", trainerIds: [trainerId] },
+        },
+        (moveId) => moveId,
+      )?.wildSide;
+
+    expect(sideAgainst("paldea-titan-cliff-1")).toBe("Crabagarre Dominant");
+    expect(sideAgainst("paldea-titan-cliff-2")).toBe("Crabagarre Dominant");
+    expect(sideAgainst("paldea-titan-dragon-1")).toBe("Oyacata");
+  });
 });
