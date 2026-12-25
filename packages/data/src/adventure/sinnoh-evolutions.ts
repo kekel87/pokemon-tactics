@@ -1,3 +1,4 @@
+import { PokemonGender } from "@pokemon-tactic/core";
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Sinnoh (PokeAPI, pokemon_evolution.csv), avec les règles de
@@ -17,11 +18,9 @@ export const SINNOH_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "luxio", to: "luxray", level: 30 },
   { from: "cranidos", to: "rampardos", level: 30 },
   { from: "shieldon", to: "bastiodon", level: 30 },
-  // Selon le sexe dans le jeu, que l'Aventure ne tient pas : la personnalité du Pokémon décide.
-  { from: "burmy", to: "wormadam", level: 20, half: "low" },
-  { from: "burmy", to: "mothim", level: 20, half: "high" },
-  // Seules les femelles dans le jeu.
-  { from: "combee", to: "vespiquen", level: 21 },
+  { from: "burmy", to: "wormadam", level: 20, gender: PokemonGender.Female },
+  { from: "burmy", to: "mothim", level: 20, gender: PokemonGender.Male },
+  { from: "combee", to: "vespiquen", level: 21, gender: PokemonGender.Female },
   { from: "buizel", to: "floatzel", level: 26 },
   { from: "cherubi", to: "cherrim", level: 25 },
   { from: "shellos", to: "gastrodon", level: 30 },
