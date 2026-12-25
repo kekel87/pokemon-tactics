@@ -42,6 +42,7 @@ const referenceIds = new Set(
 const SPECIES_IDS: Readonly<Record<string, string>> = {
   SPECIES_FARFETCHD: "farfetch-d",
   SPECIES_FLABEBE: "flabe-be",
+  SPECIES_SIRFETCHD: "sirfetch-d",
   "SPECIES_NIDORAN♀": "nidoran-f",
   "SPECIES_NIDORAN♂": "nidoran-m",
 };
