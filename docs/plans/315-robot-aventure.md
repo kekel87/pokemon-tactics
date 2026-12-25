@@ -28,7 +28,13 @@ seul) ou `--with-starter` (il remplace le plus faible).
 la page, sur la branche `essai-equilibre`, joue `essai`. Les options `--trial-*` ajoutent des règles que le jeu n'a pas.
 `--training-limit <n>` : après une défaite, au plus `n` combats d'entraînement avant de retenter.
 
-Les réglages en pente (branche `essai-pente`, à l'essai aussi) étalent la montée jusqu'au niveau 100 sur neuf régions. La
+Deux réglages gardent entière l'expérience gagnée et rendent les niveaux de plus en plus chers (branche `essai-pente`, à
+l'essai aussi) ; les ennemis suivent, pour finir vers le niveau 100 avec la neuvième région, Paldea comprise :
+
+- `essai-cout` : la première région ne change pas ; ensuite, au-delà du niveau 65, chaque niveau coûte 11 % de plus.
+- `essai-cout-bas` : la première région finit vers le niveau 37 à 40, ennemis abaissés ; chaque niveau coûte 1,3 % de plus.
+
+Les autres réglages en pente servent de comparaison : ils réduisent l'expérience gagnée. Ils étalent la montée jusqu'au niveau 100 sur neuf régions. La
 première région ne change pas ; ensuite chaque région tient dans une bande de niveaux, et l'expérience reçue est divisée :
 
 - `essai-pente` : chaque niveau coûte une fois et demie le précédent, et la pente repart un peu plus haut à chaque région.
