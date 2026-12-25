@@ -863,6 +863,14 @@ export class WorldMapRenderer {
     context.lineCap = "round";
     // Bord brun puis sable, en deux passes pour que les croisements restent propres.
     for (const top of [false, true]) {
+      for (const { landing } of visible) {
+        if (landing !== undefined) {
+          this.polyline(landing);
+          context.strokeStyle = top ? WORLD_MAP_ROAD_COLOR : WORLD_MAP_ROAD_EDGE_COLOR;
+          context.lineWidth = (top ? 4.5 : 7.5) * unit;
+          context.stroke();
+        }
+      }
       for (const edge of land) {
         const access = edge.kind === WorldMapEdgeKind.Access;
         this.polyline(edge.points);
@@ -1254,7 +1262,7 @@ export class WorldMapRenderer {
     const surfing =
       traveller.segment === null
         ? stop.kind === WorldMapNodeKind.Step && stop.water === true
-        : traveller.segment.edge.kind === WorldMapEdgeKind.Surf;
+        : traveller.segment.edge.kind === WorldMapEdgeKind.Surf && !traveller.onLanding;
     const scale = this.spriteScale;
     const [screenX, screenY] = this.screen(traveller.x, traveller.y);
     const flip = traveller.direction === ScreenDirection.Right;

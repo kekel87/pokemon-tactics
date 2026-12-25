@@ -109,6 +109,12 @@ function bridgeOf(from: string, to: string): { bridge?: true; deck?: readonly Po
   return MAP.bridges.has(key) ? { bridge: true, ...(deck === undefined ? {} : { deck }) } : {};
 }
 
+/** Le chemin à pied d'une liaison d'eau, de la ville au rivage. */
+function landingOf(from: string, to: string): { landing?: readonly Point[] } {
+  const landing = MAP.landings?.[`${from}>${to}`];
+  return landing === undefined ? {} : { landing };
+}
+
 const round = (value: number): number => Math.round(value * 10) / 10;
 const inFrameX = (x: number): number => round((x - MAP.frame.x) * WORLD_MAP_SCALE);
 const inFrameY = (y: number): number => round((y - MAP.frame.y) * WORLD_MAP_SCALE);
@@ -181,6 +187,7 @@ interface MapEdge {
   readonly points: readonly Point[];
   readonly bridge?: boolean;
   readonly deck?: readonly Point[];
+  readonly landing?: readonly Point[];
 }
 
 /** Distance le long de `path` jusqu'à `at`, qui doit être sur le tracé (segments alignés sur les axes). */
@@ -579,6 +586,7 @@ async function main(): Promise<void> {
       length: round(pathLength(points)),
       points,
       ...bridgeOf(from, to),
+      ...landingOf(from, to),
     });
   }
 
