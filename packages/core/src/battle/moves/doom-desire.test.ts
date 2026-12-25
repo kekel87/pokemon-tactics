@@ -80,6 +80,16 @@ describe("doom-desire", () => {
     expect(state.pokemon.get("foe")?.currentHp).toBeLessThan(300);
   });
 
+  it("promises no damage on a tile that already awaits a strike", () => {
+    const { engine } = setup({ x: 2, y: 0 });
+    const foreseen = (aim: { x: number; y: number }) =>
+      engine.previewMove("caster", "doom-desire", "foe", aim)?.damage?.max;
+    expect(foreseen({ x: 2, y: 0 })).toBeGreaterThan(0);
+    cast(engine, { x: 2, y: 0 });
+    expect(foreseen({ x: 2, y: 0 })).toBe(0);
+    expect(foreseen({ x: 2, y: 1 })).toBeGreaterThan(0);
+  });
+
   it("does not strike a foe outside the radius", () => {
     const { engine, state } = setup({ x: 5, y: 5 });
     cast(engine, { x: 2, y: 0 });
