@@ -33,7 +33,7 @@ const FR = {
   "panel.disobeysLeague": "Il n'obéit pas toujours : il te faut gagner la Ligue.",
   "travel.open": "Depuis la Ligue Pokémon, tu peux maintenant partir pour une autre région.",
   "starter.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
-  "starter.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
+  "starter.confirm": "{pokemon} ? C'est vraiment ton choix ?",
   "starter.lesson":
     "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "pokedex.got": "Tu obtiens le Pokédex !",
@@ -53,7 +53,8 @@ const FR = {
   "oak.askName": "Mais dis-moi d'abord… comment t'appelles-tu ?",
   "oak.rival":
     "{name}, c'est ça ! Et voici mon petit-fils, Blue. Vous êtes rivaux depuis toujours.",
-  "oak.champion": "{name}, le Maître de la Ligue, à Bourg Palette ! Voici mon petit-fils, Blue.",
+  "oak.champion":
+    "{name}, qui a gagné la Ligue Pokémon, à Bourg Palette ! Voici mon petit-fils, Blue.",
   "blue.hey": "Grand-père ! J'en ai marre d'attendre ! Il est où, mon Pokémon ?",
   "oak.choose":
     "Patience, Blue ! {name}, à toi l'honneur. Il y a trois Poké Balls sur cette table. Lequel choisis-tu ?",
@@ -155,7 +156,7 @@ const FR = {
   "rival.champion":
     "{name} ! Je suis le nouveau Maître de la Ligue ! Tu arrives trop tard… à moins de me battre !",
   "champion.won": "Non… J'ai perdu ? Je suis resté Maître si peu de temps…",
-  "oak.hallOfFame": "Bravo, {name} ! Tu es le nouveau Maître de la Ligue Pokémon !",
+  "oak.hallOfFame": "Bravo, {name} ! La Ligue Pokémon est à toi !",
   "item.ss-ticket": "Passe Bateau",
   "item.hm-cut": "CS Coupe",
   "item.silph-scope": "Scope Sylphe",
@@ -168,9 +169,9 @@ const FR = {
   "leader.brock.won": "J'ai sous-estimé ta force. Voici le Badge Roche, la preuve de ta victoire.",
   "leader.misty.intro":
     "Je suis Ondine, championne de l'Arène d'Azuria. Mes Pokémon Eau vont te noyer !",
-  "leader.misty.won": "Tu es vraiment fort… Voici le Badge Cascade.",
+  "leader.misty.won": "Quelle force… Voici le Badge Cascade.",
   "leader.lt-surge.intro":
-    "Hé, le bleu ! Je suis Major Bob. Mes Pokémon Électrik m'ont sauvé à la guerre : ils vont te griller !",
+    "Hé, bleusaille ! Je suis Major Bob. Mes Pokémon Électrik m'ont sauvé à la guerre : ils vont te griller !",
   "leader.lt-surge.won": "Wow ! Tu es électrisant ! Prends le Badge Foudre.",
   "leader.erika.intro":
     "Bonjour… Je suis Érika, championne de Céladopole. J'aime les fleurs et les Pokémon Plante. Je ne perdrai pas.",
@@ -189,7 +190,7 @@ const FR = {
     "Ha ! Une vraie défaite… Prends le Badge Terre. La Team Rocket est dissoute.",
   "leader.lorelei.intro":
     "Je suis Olga, du Conseil des 4. Personne ne résiste à mes Pokémon Glace !",
-  "leader.lorelei.won": "Tu es fort… Va, le suivant t'attend.",
+  "leader.lorelei.won": "Quelle force… Va, le suivant t'attend.",
   "leader.bruno.intro":
     "Je suis Aldo, du Conseil des 4 ! Mes Pokémon et moi nous entraînons chaque jour. Hoo hah !",
   "leader.bruno.won": "Je ne regrette rien. Passe !",
@@ -199,11 +200,11 @@ const FR = {
   "leader.lance.intro":
     "Je suis Peter, le dernier du Conseil des 4. Les dragons sont des Pokémon mythiques : tu vas voir leur puissance !",
   "leader.lance.won": "Tu m'as battu… Mais un dernier défi t'attend : le Maître de la Ligue.",
-  "trainer.spotted": "{trainer} t'a repéré !",
+  "trainer.spotted": "{trainer} te repère !",
   "trainer.challenge": "{trainer} veut se battre !",
   "trainer.joins": "{trainer} se joint au combat !",
   "trainer.rematch": "{trainer} veut sa revanche, avec des Pokémon bien plus forts !",
-  "trainer.spottedPlural": "{trainer} t'ont repéré !",
+  "trainer.spottedPlural": "{trainer} te repèrent !",
   "trainer.challengePlural": "{trainer} veulent se battre !",
   "trainer.joinsPlural": "{trainer} se joignent au combat !",
   "trainer.rematchPlural": "{trainer} veulent leur revanche, avec des Pokémon bien plus forts !",
@@ -224,7 +225,7 @@ const FR = {
   "gym.trainer": "Avant de défier le champion, il faudra battre ses élèves !",
   "nurse.hello": "Bienvenue au Centre Pokémon ! Nous allons soigner tes Pokémon.",
   "nurse.heal": "Voilà ! Tes Pokémon sont en pleine forme. À bientôt !",
-  "mom.hello": "Tu as l'air fatigué. Repose-toi un peu…",
+  "mom.hello": "Quelle petite mine ! Repose-toi un peu…",
   "mom.heal": "Tes Pokémon sont en pleine forme ! Fais attention à toi.",
   "clerk.hello": "Bienvenue à la Boutique Pokémon ! Que désires-tu ?",
   "clerk.thanks": "Merci !",
@@ -697,7 +698,7 @@ const ES: Record<StoryKey, string> = {
   "outcome.defeat": "Corres al último Centro Pokémon que visitaste…",
   "menu.challenge": "Desafiar a {trainer}",
   "menu.rematch": "Revancha: {trainer}",
-  "oak.hello": "¡Hola! ¡Bienvenido al mundo de los Pokémon!",
+  "oak.hello": "¡Hola! ¡Te doy la bienvenida al mundo de los Pokémon!",
   "oak.me": "Me llamo Oak. La gente me llama el Profesor Pokémon.",
   "oak.askName": "Pero antes dime… ¿cómo te llamas?",
   "oak.champion": "¡{name}, quien ganó la Liga Pokémon, en Pueblo Paleta! Este es mi nieto, Azul.",
@@ -866,7 +867,7 @@ const ES: Record<StoryKey, string> = {
     "Soy Misty, la líder del Gimnasio de Ciudad Celeste. ¡Mis Pokémon de tipo Agua te van a ahogar!",
   "leader.misty.won": "Eres muy fuerte… Toma la Medalla Cascada.",
   "leader.lt-surge.intro":
-    "¡Eh, novato! Soy el Teniente Surge. Mis Pokémon Eléctricos me salvaron en la guerra: ¡te van a freír!",
+    "¡Eh, recluta! Soy el Teniente Surge. Mis Pokémon Eléctricos me salvaron en la guerra: ¡te van a freír!",
   "leader.lt-surge.won": "¡Guau! ¡Eres electrizante! Toma la Medalla Trueno.",
   "leader.erika.intro":
     "Hola… Soy Erika, la líder del Gimnasio de Ciudad Azulona. Me gustan las flores y los Pokémon de tipo Planta. No perderé.",
@@ -901,7 +902,7 @@ const ES: Record<StoryKey, string> = {
   "rival.lost": "¡Ja! Como siempre, soy el más fuerte.",
   "nurse.hello": "¡Te damos la bienvenida al Centro Pokémon! Vamos a curar a tus Pokémon.",
   "nurse.heal": "¡Listo! Tus Pokémon están en plena forma. ¡Hasta pronto!",
-  "mom.hello": "Pareces cansado. Descansa un poco…",
+  "mom.hello": "Qué mala cara traes. Descansa un poco…",
   "mom.heal": "¡Tus Pokémon están en plena forma! Cuídate mucho.",
   "clerk.hello": "¡Te damos la bienvenida a la Tienda Pokémon! ¿Qué deseas?",
   "clerk.thanks": "¡Gracias!",
