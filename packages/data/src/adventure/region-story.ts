@@ -248,3 +248,42 @@ export const rivalStep = (trainerPrefix: string, nodeId: string): QuestStep => (
   goal: { kind: "rival", trainerPrefix },
   nodeId,
 });
+
+/** L'objet clé que chaque professeur donne une fois pour toutes : un Maître venu d'ailleurs garde le sien. */
+export const POKEDEX = "pokedex";
+
+/** Le professeur remet le Pokédex ; à qui l'a déjà, `owned` et pas de jingle. */
+export const pokedexLines = <const Text extends string>(
+  by: StoryPerson<Text>,
+  text: Text,
+  owned: Text,
+) =>
+  [
+    { by, text, ifOwned: { item: POKEDEX, text: owned } },
+    { text: "pokedex.got", obtained: true, ifOwned: { item: POKEDEX } },
+  ] as const;
+
+/** Tous les badges d'une région : ce que demandent sa Ligue et la route qui y mène. */
+export const BADGE_COUNT_FOR_LEAGUE = 8;
+
+/** La Ligue d'une région : le même lieu à étapes partout, ses membres et son garde mis à part. */
+export const leagueSite = <const Text extends string>({
+  id,
+  nodeId,
+  flag,
+  reason,
+}: {
+  readonly id: string;
+  readonly nodeId: string;
+  /** Le `championFlag` de la région. */
+  readonly flag: string;
+  readonly reason: Text;
+}) =>
+  ({
+    id,
+    nodeId,
+    label: "site.elite-four",
+    restartsOnDefeat: true,
+    lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason },
+    reward: { flag, text: "reward.hallOfFame" },
+  }) as const;

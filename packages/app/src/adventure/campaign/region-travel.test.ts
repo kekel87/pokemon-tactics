@@ -88,7 +88,7 @@ describe("travelToRegion", () => {
     expect(said(arrived)).toEqual([story("hoenn.birch.pokedexOwned", { name: "Red" })]);
     expect(said(buildTestSave("hoenn-depart"))).toEqual([
       story("hoenn.birch.pokedex", { name: "Red" }),
-      story("hoenn.pokedex.got"),
+      story("pokedex.got"),
     ]);
     receiveGain(arrived, visit?.gives ?? {});
     expect(arrived.keyItems.filter((item) => item === KeyItem.Pokedex)).toHaveLength(1);

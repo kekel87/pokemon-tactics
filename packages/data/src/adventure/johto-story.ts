@@ -1,9 +1,12 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
-import { KantoKeyItem } from "./kanto-story";
 import {
+  BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
   flagStep,
+  leagueSite,
   legendFlag,
+  POKEDEX,
+  pokedexLines,
   type RegionStory,
   type StoryPerson,
 } from "./region-story";
@@ -38,7 +41,6 @@ export const JohtoFlag = {
 } as const;
 
 const BADGE_COUNT_FOR_ROCKET = 7;
-const BADGE_COUNT_FOR_LEAGUE = 8;
 
 const NEEDS_SURF = {
   needs: { flag: JohtoFlag.Surf, badge: "fog-badge" },
@@ -83,7 +85,7 @@ export const JOHTO_STORY = {
     choose: { by: ELM, text: "johto.elm.choose" },
     confirm: { by: ELM, text: "johto.elm.confirm" },
     end: [
-      { by: ELM, text: "johto.elm.trainer" },
+      { by: ELM, text: "starter.lesson" },
       { by: ELM, text: "johto.elm.go" },
     ],
     champion: {
@@ -139,20 +141,11 @@ export const JOHTO_STORY = {
       before: [
         { by: MR_POKEMON, text: "johto.mrPokemon.egg" },
         { text: "johto.egg.got", obtained: true },
-        {
-          by: OAK,
-          text: "johto.oak.pokedex",
-          ifOwned: { item: KantoKeyItem.Pokedex, text: "johto.oak.pokedexOwned" },
-        },
-        {
-          text: "johto.pokedex.got",
-          obtained: true,
-          ifOwned: { item: KantoKeyItem.Pokedex },
-        },
+        ...pokedexLines(OAK, "johto.oak.pokedex", "johto.oak.pokedexOwned"),
         { by: MR_POKEMON, text: "johto.mrPokemon.rest" },
       ],
       gives: {
-        keyItems: [MYSTERY_EGG, KantoKeyItem.Pokedex],
+        keyItems: [MYSTERY_EGG, POKEDEX],
         flag: JohtoFlag.EggReceived,
         heals: true,
       },
@@ -165,7 +158,7 @@ export const JOHTO_STORY = {
       before: [{ by: ELM, text: "johto.elm.egg" }],
       gives: { takes: MYSTERY_EGG, items: { "poke-ball": 5 }, flag: JohtoFlag.EggDelivered },
       after: [
-        { text: "johto.balls.got", obtained: true },
+        { text: "balls.got", obtained: true },
         { by: ELM, text: "johto.elm.gyms" },
       ],
     },
@@ -326,14 +319,12 @@ export const JOHTO_STORY = {
       lock: { needs: { badge: "rising-badge" }, reason: "johto.lock.kimonoGirls" },
       reward: { flag: JohtoFlag.KimonoGirlsBeaten, text: "johto.reward.kimonoGirls" },
     },
-    {
+    leagueSite({
       id: "johto-elite-four",
       nodeId: "indigo-plateau",
-      label: "johto.site.eliteFour",
-      restartsOnDefeat: true,
-      lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "johto.lock.badges" },
-      reward: { flag: JohtoFlag.HallOfFame, text: "reward.hallOfFame" },
-    },
+      flag: JohtoFlag.HallOfFame,
+      reason: "johto.lock.badges",
+    }),
   ],
   // Niveaux de HeartGold. Raikou, Entei, Suicune et Celebi ne sont pas là (plan 322).
   legends: [

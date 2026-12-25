@@ -1,9 +1,12 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
-import { KantoKeyItem } from "./kanto-story";
 import {
+  BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
   flagStep,
+  leagueSite,
   legendFlag,
+  POKEDEX,
+  pokedexLines,
   type RegionStory,
   rivalStep,
   type StoryPerson,
@@ -53,8 +56,6 @@ export const HoennFlag = {
   SealedChamber: "hoenn-sealed-chamber",
   StevenBeaten: "hoenn-steven-beaten",
 } as const;
-
-const BADGE_COUNT_FOR_LEAGUE = 8;
 
 const SURF = { flag: HoennFlag.Surf, badge: "balance-badge" } as const;
 /** Les étapes que le bateau de M. Marco traverse : leurs nageurs et leurs sauvages ont dix niveaux d'avance. */
@@ -132,11 +133,11 @@ export const HOENN_STORY = {
     ],
     askName: { by: BIRCH, text: "hoenn.birch.askName" },
     beforeChoice: [{ text: "hoenn.birch.attacked" }, { by: BIRCH, text: "hoenn.birch.help" }],
-    choose: { by: BIRCH, text: "hoenn.birch.choose" },
-    confirm: { by: BIRCH, text: "hoenn.birch.confirm" },
+    choose: { by: BIRCH, text: "starter.choose" },
+    confirm: { by: BIRCH, text: "starter.confirm" },
     end: [
       { by: BIRCH, text: "hoenn.birch.saved" },
-      { by: BIRCH, text: "hoenn.birch.trainer" },
+      { by: BIRCH, text: "starter.lesson" },
       { by: BIRCH, text: "hoenn.birch.go" },
     ],
     champion: {
@@ -187,23 +188,16 @@ export const HOENN_STORY = {
       nodeId: "littleroot-town",
       label: "hoenn.visit.birchLab",
       needs: { rivalFought: ROUTE_103_RIVAL },
-      before: [
-        {
-          by: BIRCH,
-          text: "hoenn.birch.pokedex",
-          ifOwned: { item: KantoKeyItem.Pokedex, text: "hoenn.birch.pokedexOwned" },
-        },
-        { text: "hoenn.pokedex.got", obtained: true, ifOwned: { item: KantoKeyItem.Pokedex } },
-      ],
+      before: pokedexLines(BIRCH, "hoenn.birch.pokedex", "hoenn.birch.pokedexOwned"),
       gives: {
-        keyItems: [KantoKeyItem.Pokedex],
+        keyItems: [POKEDEX],
         items: { "poke-ball": 5 },
         flag: HoennFlag.PokedexReceived,
         heals: true,
       },
       after: [
         { by: MAY, text: "hoenn.may.balls" },
-        { text: "hoenn.balls.got", obtained: true },
+        { text: "balls.got", obtained: true },
         { by: BIRCH, text: "hoenn.birch.gyms" },
       ],
     },
@@ -559,14 +553,12 @@ export const HOENN_STORY = {
       label: "hoenn.site.wallyVictoryRoad",
       reward: { flag: HoennFlag.WallyVictoryRoad, text: "hoenn.reward.wallyVictoryRoad" },
     },
-    {
+    leagueSite({
       id: "hoenn-elite-four",
       nodeId: "ever-grande-city",
-      label: "site.elite-four",
-      restartsOnDefeat: true,
-      lock: NEEDS_ALL_BADGES,
-      reward: { flag: HoennFlag.HallOfFame, text: "reward.hallOfFame" },
-    },
+      flag: HoennFlag.HallOfFame,
+      reason: "hoenn.lock.badges",
+    }),
     {
       id: "steven-cave",
       nodeId: "meteor-falls-2",

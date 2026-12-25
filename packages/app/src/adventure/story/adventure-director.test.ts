@@ -199,7 +199,7 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     const league = siteLineup(requireAdventure(), "johto-elite-four");
 
     for (const _trainer of league) {
-      await runAction(director, "indigo-plateau", story("johto.site.eliteFour"));
+      await runAction(director, "indigo-plateau", story("site.elite-four"));
       await finish({ director, dialogue }, fights.at(-1), true);
     }
 
@@ -663,7 +663,7 @@ describe("the Pokédex, given only once whatever the region", () => {
       story("johto.mrPokemon.egg"),
       story("johto.egg.got"),
       story("johto.oak.pokedex"),
-      story("johto.pokedex.got"),
+      story("pokedex.got"),
       story("johto.mrPokemon.rest"),
     ]);
     expect(requireAdventure().keyItems).toEqual(["mystery-egg", KeyItem.Pokedex]);
@@ -697,7 +697,7 @@ describe("the Pokédex, given only once whatever the region", () => {
 
     expect(await receivePokedex(save)).toEqual([
       story("oak.parcelOwned", red),
-      story("parcel.balls"),
+      story("balls.got"),
       story("oak.go"),
     ]);
     const { keyItems, bag, flags } = requireAdventure();
