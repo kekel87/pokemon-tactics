@@ -991,7 +991,7 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     );
   });
 
-  it("gives up Interversion when its ally couldn't stand on its tile", () => {
+  it("gives up Interversion when its ally would be stuck or knocked out on its tile", () => {
     const worthOn = (terrain: TerrainType) => {
       const { engine, state } = setupMove("ally-switch", {
         caster: { ...dying, typeOverride: [PokemonType.Flying] },
@@ -1018,6 +1018,7 @@ describe("the AI on attacks whose worth depends on the moment", () => {
 
     expect(worthOn(TerrainType.Normal)).toBeGreaterThan(0);
     expect(worthOn(TerrainType.Obstacle)).toBeLessThan(0);
+    expect(worthOn(TerrainType.Lava)).toBeLessThan(0);
   });
 
   it("prefers Fulgurayon when the rain lets it strike at once", () => {
