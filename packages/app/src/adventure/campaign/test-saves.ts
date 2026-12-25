@@ -118,6 +118,13 @@ export const TEST_SAVE_NAMES = [
   "alola-autel",
   "alola-ligue",
   "alola-maitre",
+  "galar-depart",
+  "galar-percy",
+  "galar-kabu",
+  "galar-sally",
+  "galar-ligue",
+  "galar-tarak",
+  "galar-maitre",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -321,6 +328,66 @@ const ALOLA_RIVALS_UNTIL_LIGUE = [
   "mount-lanakila-summit",
 ];
 const ALOLA_SITES_UNTIL_LIGUE = [...ALOLA_SITES_UNTIL_AUTEL, "ultra-space"];
+
+/** L'avancée de Galar : chaque liste reprend la précédente. */
+const GALAR_UNTIL_PERCY = ["galar-route-2-", "galar-route-3-", "galar-mine-", "galar-route-4-"];
+const GALAR_VISITS_UNTIL_PERCY = ["galar-weald", "galar-pokedex", "galar-letter", "galar-ceremony"];
+const GALAR_RIVALS_UNTIL_PERCY = ["postwick", "galar-route-2-4", "motostoke", "galar-mine-north"];
+
+const GALAR_UNTIL_KABU = [
+  ...GALAR_UNTIL_PERCY,
+  "galar-route-5-",
+  "galar-mine-no-2-",
+  "motostoke-outskirts",
+];
+const GALAR_VISITS_UNTIL_KABU = [...GALAR_VISITS_UNTIL_PERCY, "galar-bike", "galar-rose"];
+const GALAR_RIVALS_UNTIL_KABU = [
+  ...GALAR_RIVALS_UNTIL_PERCY,
+  "galar-route-5-4",
+  "galar-mine-no-2-south",
+];
+
+const GALAR_UNTIL_SALLY = [...GALAR_UNTIL_KABU, "galar-route-6-", "glimwood-tangle-"];
+const GALAR_VISITS_UNTIL_SALLY = [
+  ...GALAR_VISITS_UNTIL_KABU,
+  "galar-vault",
+  "galar-noise",
+  "galar-mural",
+];
+const GALAR_RIVALS_UNTIL_SALLY = [
+  ...GALAR_RIVALS_UNTIL_KABU,
+  "motostoke",
+  "stow-on-side",
+  "stow-on-side",
+];
+
+const GALAR_UNTIL_LIGUE = [
+  ...GALAR_UNTIL_SALLY,
+  "galar-route-7-",
+  "galar-route-8-",
+  "galar-route-9-",
+  "galar-route-10-",
+];
+const GALAR_VISITS_UNTIL_LIGUE = [
+  ...GALAR_VISITS_UNTIL_SALLY,
+  "galar-heir",
+  "galar-hero-bath",
+  "galar-water-bike",
+];
+const GALAR_RIVALS_UNTIL_LIGUE = [
+  ...GALAR_RIVALS_UNTIL_SALLY,
+  "galar-route-7-3",
+  "circhester",
+  "galar-route-9-7",
+];
+const GALAR_SITES_UNTIL_TARAK = [
+  "budew-inn",
+  "spikemuth-yell",
+  "galar-semifinals",
+  "rose-tower",
+  "galar-finals",
+  "energy-plant",
+];
 
 const SINNOH_UNTIL_OREBURGH = ["route-202-", "route-203-", "oreburgh-gate-", "oreburgh-mine"];
 const SINNOH_UNTIL_WINDWORKS = [...SINNOH_UNTIL_OREBURGH, "route-204-", "route-205-1"];
@@ -2122,6 +2189,152 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     sites: [...ALOLA_SITES_UNTIL_LIGUE, "alola-elite-four"],
     money: 150000,
     potions: 15,
+  },
+  // Paddoxton, le starter choisi : Nabil et la Forêt de Sleepwood.
+  "galar-depart": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "slumbering-weald",
+    lastCenter: "postwick",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: 0,
+    rivals: ["postwick"],
+    visits: [],
+    sites: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Greenbury, devant Percy : la première Arène.
+  "galar-percy": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "turffield",
+    lastCenter: "turffield",
+    team: [
+      { species: "starter", level: 18 },
+      { species: "corvisquire", level: 18 },
+      { species: "yamper", level: 17 },
+      { species: "chewtle", level: 17 },
+    ],
+    clearedPrefixes: [...GALAR_UNTIL_PERCY, "turffield"],
+    gyms: 0,
+    rivals: GALAR_RIVALS_UNTIL_PERCY,
+    visits: GALAR_VISITS_UNTIL_PERCY,
+    sites: ["budew-inn"],
+    money: 8000,
+    potions: 5,
+  },
+  // Motorby, devant Kabu : Rosemary attend d'abord.
+  "galar-kabu": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "motostoke",
+    lastCenter: "motostoke",
+    team: [
+      { species: "starter", level: 28 },
+      { species: "corvisquire", level: 27 },
+      { species: "boltund", level: 27 },
+      { species: "drednaw", level: 27 },
+      { species: "perrserker", level: 28 },
+    ],
+    clearedPrefixes: GALAR_UNTIL_KABU,
+    gyms: 2,
+    rivals: GALAR_RIVALS_UNTIL_KABU,
+    visits: GALAR_VISITS_UNTIL_KABU,
+    sites: ["budew-inn"],
+    money: 22000,
+    potions: 8,
+  },
+  // Corrifey, devant Sally : l'Arène du milieu.
+  "galar-sally": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "ballonlea",
+    lastCenter: "ballonlea",
+    team: [
+      { species: "starter", level: 38 },
+      { species: "corviknight", level: 38 },
+      { species: "boltund", level: 37 },
+      { species: "perrserker", level: 38 },
+      { species: "drednaw", level: 37 },
+      { species: "hattrem", level: 37 },
+    ],
+    clearedPrefixes: [...GALAR_UNTIL_SALLY, "ballonlea"],
+    gyms: 4,
+    rivals: GALAR_RIVALS_UNTIL_SALLY,
+    visits: GALAR_VISITS_UNTIL_SALLY,
+    sites: ["budew-inn"],
+    money: 45000,
+    potions: 10,
+  },
+  // Winscor, avant les demi-finales : le début de la Ligue.
+  "galar-ligue": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "wyndon",
+    lastCenter: "wyndon",
+    team: [
+      { species: "starter", level: 52 },
+      { species: "corviknight", level: 51 },
+      { species: "boltund", level: 51 },
+      { species: "perrserker", level: 51 },
+      { species: "drednaw", level: 51 },
+      { species: "hatterene", level: 51 },
+    ],
+    clearedPrefixes: GALAR_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: GALAR_RIVALS_UNTIL_LIGUE,
+    visits: GALAR_VISITS_UNTIL_LIGUE,
+    sites: ["budew-inn", "spikemuth-yell"],
+    money: 90000,
+    potions: 15,
+  },
+  // Winscor, avant Tarak : Éthernatos est rencontré.
+  "galar-tarak": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "wyndon",
+    lastCenter: "wyndon",
+    team: [
+      { species: "starter", level: 66 },
+      { species: "corviknight", level: 65 },
+      { species: "boltund", level: 65 },
+      { species: "perrserker", level: 65 },
+      { species: "drednaw", level: 65 },
+      { species: "hatterene", level: 65 },
+    ],
+    clearedPrefixes: GALAR_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: GALAR_RIVALS_UNTIL_LIGUE,
+    visits: [...GALAR_VISITS_UNTIL_LIGUE, "galar-heroes"],
+    sites: GALAR_SITES_UNTIL_TARAK,
+    flags: [legendFlag("eternatus")],
+    money: 120000,
+    potions: 20,
+  },
+  // Forêt de Sleepwood, Maître de Galar : Nabil, les deux frères, puis Zacian.
+  "galar-maitre": {
+    region: AdventureRegionId.Galar,
+    asPlayed: true,
+    position: "slumbering-weald",
+    lastCenter: "postwick",
+    team: [
+      { species: "starter", level: 70 },
+      { species: "corviknight", level: 69 },
+      { species: "boltund", level: 69 },
+      { species: "perrserker", level: 69 },
+      { species: "drednaw", level: 69 },
+      { species: "hatterene", level: 69 },
+    ],
+    clearedPrefixes: GALAR_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: GALAR_RIVALS_UNTIL_LIGUE,
+    visits: [...GALAR_VISITS_UNTIL_LIGUE, "galar-heroes"],
+    sites: [...GALAR_SITES_UNTIL_TARAK, "galar-champion"],
+    flags: [legendFlag("eternatus")],
+    money: 150000,
+    potions: 20,
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {

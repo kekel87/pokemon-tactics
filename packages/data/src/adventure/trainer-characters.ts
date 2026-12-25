@@ -291,6 +291,37 @@ export const TRAINER_CHARACTERS = {
   celosia: { id: "celosia", sprite: "sbire-rocket", portrait: "flare-grunt" },
   // Showdown n'a pas de Détective : le portrait du gentleman.
   detective: { id: "detective", sprite: "gamin", portrait: "gentleman" },
+  hop: { id: "hop", sprite: "gamin", portrait: "hop" },
+  bede: { id: "bede", sprite: "gamin", portrait: "bede" },
+  marnie: { id: "marnie", sprite: "fillette", portrait: "marnie" },
+  leon: { id: "leon", sprite: "gamin", portrait: "leon" },
+  sonia: { id: "sonia", sprite: "fillette", portrait: "sonia" },
+  magnolia: { id: "magnolia", sprite: "red", portrait: "magnolia" },
+  rose: { id: "rose", sprite: "sbire-rocket", portrait: "rose" },
+  oleana: { id: "oleana", sprite: "sbire-rocket", portrait: "oleana" },
+  milo: { id: "milo", sprite: "montagnard", portrait: "milo" },
+  nessa: { id: "nessa", sprite: "ondine", portrait: "nessa" },
+  kabu: { id: "kabu", sprite: "montagnard", portrait: "kabu" },
+  bea: { id: "bea", sprite: "fillette", portrait: "bea" },
+  opal: { id: "opal", sprite: "morgane", portrait: "opal" },
+  gordie: { id: "gordie", sprite: "montagnard", portrait: "gordie" },
+  piers: { id: "piers", sprite: "gamin", portrait: "piers" },
+  raihan: { id: "raihan", sprite: "gamin", portrait: "raihan" },
+  sordward: { id: "sordward", sprite: "gamin", portrait: "sordward" },
+  cabbie: { id: "cabbie", sprite: "montagnard", portrait: "cabbie" },
+  doctor: { id: "doctor", sprite: "gamin", portrait: "doctor" },
+  "gym-trainer": { id: "gym-trainer", sprite: "gamin", portrait: "gym-trainer" },
+  model: { id: "model", sprite: "erika", portrait: "model" },
+  musician: { id: "musician", sprite: "gamin", portrait: "musician" },
+  postman: { id: "postman", sprite: "gamin", portrait: "postman" },
+  "rail-staff": { id: "rail-staff", sprite: "montagnard", portrait: "rail-staff" },
+  "yell-grunt": { id: "yell-grunt", sprite: "sbire-rocket", portrait: "yell-grunt" },
+  // Showdown n'a pas d'employé de Macro Cosmos : le portrait de l'employé de bureau.
+  "macro-cosmos-grunt": {
+    id: "macro-cosmos-grunt",
+    sprite: "sbire-rocket",
+    portrait: "office-worker",
+  },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
@@ -307,6 +338,7 @@ const PERSON_PREFIXES = [
   "unova-elite-four-",
   "kalos-elite-four-",
   "alola-elite-four-",
+  "galar-elite-four-",
 ] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
