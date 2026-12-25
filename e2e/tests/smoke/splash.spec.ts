@@ -3,7 +3,7 @@ import { MainMenu } from "../../pages/MainMenu";
 import { Splash } from "../../pages/Splash";
 
 // Cahier §6.0 — splash de boot (plan 135). Au démarrage, un overlay plein écran télécharge le
-// fichier de base des sprites (`sprites-base.bin` + manifeste + `portraits.png`) AVANT que le moindre écran ne
+// fichier de base des sprites (`sprites-base.bin` + manifeste + `portraits.webp`) AVANT que le moindre écran ne
 // rende un Pokemon, puis se retire. Toute voie de boot (menu/combat/preview/sandbox) passe ce gate
 // une fois. On vérifie le SENS DOM (présence → retrait + écran monté), pas le fade pixel (👁).
 

@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "portraitGrid": { "cols": 32, "cell": 40, "hash": "350c020a" },
+  "portraitGrid": { "cols": 32, "cell": 40, "hash": "d59d6e13" },
   "itemIconGrid": { "cols": 16, "cell": 24, "hash": "b15e8223" },
   "files": {
     "base": { "json": [807832, 18526], "hash": "8d98dd38" },

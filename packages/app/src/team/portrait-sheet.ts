@@ -1,5 +1,5 @@
 /**
- * Portrait sheet helper (plan 135). Portraits ship as a single `portraits.png` grid
+ * Portrait sheet helper (plan 135). Portraits ship as a single `portraits.webp` grid
  * inside the sprite bundle (one file, not one per Pokemon). To keep the existing
  * `getPortraitUrl(id) => string` seam (consumed by `<img src>` in the InfoPanel AND by
  * `background-image: url(...)` divs in the Team Builder), this crops a Pokemon's 40x40

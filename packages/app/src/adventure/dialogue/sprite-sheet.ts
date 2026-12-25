@@ -106,7 +106,7 @@ export const adventureItemIcons = new SpriteSheet(
   "assets/sprites/adventure-items.json",
 );
 
-/** Taille d'un portrait de combat : celle des portraits de Pokémon (`portraits.png`). */
+/** Taille d'un portrait de combat : celle des portraits de Pokémon (`portraits.webp`). */
 const BATTLE_PORTRAIT_SIZE = 40;
 
 /**
@@ -136,7 +136,7 @@ const BATTLE_PORTRAIT_ORIGIN: Readonly<Record<string, readonly [number, number]>
 };
 
 /**
- * Fond des bustes, relevé pixel par pixel sur les portraits de Pokémon (PMDCollab, `portraits.png`)
+ * Fond des bustes, relevé pixel par pixel sur les portraits de Pokémon (PMDCollab, `portraits.webp`)
  * pour que les deux se lisent ensemble dans la frise : cinq teintes du ciel à l'herbe pâle, reliées
  * par deux ou trois rangées en damier. Une entrée par rangée, 40 en tout.
  */
