@@ -310,6 +310,8 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
     "hoenn-wally-victory-road",
     "wally-victory-road",
   ),
+  // Posté à la sortie une fois le Hall d'Honneur atteint.
+  wally("WALLY_VR_2", "VictoryRoad_1F", "victory-road-north", "hoenn-wally-vr-2", "wally-rematch"),
 ];
 
 /** Champions, Conseil et Maître : postés ou lancés par un script, leur personne donne leur id. */
@@ -564,7 +566,9 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
   const placed = new Map<string, AdventureTrainer[]>();
   for (const map of gameMaps) {
     const { name } = map.events;
-    const posted = postedOn(map);
+    const posted = postedOn(map).filter(
+      ({ constant }) => !SCRIPTED.some(({ trainer }) => trainer === constant),
+    );
     const all = [...posted, ...hiddenOn(map, posted)];
     if (all.length === 0 || /Battle(?!s)/.test(name)) {
       continue;
