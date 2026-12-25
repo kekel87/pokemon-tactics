@@ -1329,6 +1329,8 @@ export interface Translations {
   "battleLog.bellyDrumUsed": string;
   "battleLog.berryEaten": string;
   "battleLog.confusionTriggered": string;
+  "battleLog.confusionRedirected": string;
+  "battleLog.confusionFailed": string;
   "battleLog.critStageRaised": string;
   "battleLog.criticalHit": string;
   "battleLog.curseDamage": string;

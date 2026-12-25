@@ -1367,6 +1367,9 @@ const fr: Translations = {
   "battleLog.bellyDrumUsed": "{name} se tape le bidon ! (-{hpLost} PV)",
   "battleLog.berryEaten": "{eaterName} dévore la {itemName} !",
   "battleLog.confusionTriggered": "{name} est confus...",
+  "battleLog.confusionRedirected":
+    "{name} est trop confus pour viser : son attaque part ailleurs !",
+  "battleLog.confusionFailed": "{name} est trop confus : son attaque ne trouve personne...",
   "battleLog.critStageRaised": "{name} est plus enclin aux coups critiques !",
   "battleLog.criticalHit": "Coup critique sur {pokemonName} !",
   "battleLog.curseDamage": "{target} souffre de la malédiction ! (-{amount} PV)",

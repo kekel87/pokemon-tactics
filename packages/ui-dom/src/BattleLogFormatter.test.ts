@@ -51,6 +51,24 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
     );
   });
 
+  it("dit pourquoi l'attaque d'un Pokémon confus ne part pas où elle visait", () => {
+    expect(
+      traceOf({
+        type: BattleEventType.ConfusionRedirected,
+        pokemonId: "pika",
+        originalTarget: "2,3",
+        newTarget: "bulba",
+      }),
+    ).toBe("battleLog.confusionRedirected|name=Pikachu");
+    expect(
+      traceOf({
+        type: BattleEventType.ConfusionFailed,
+        pokemonId: "pika",
+        reason: "no_ally_in_range",
+      }),
+    ).toBe("battleLog.confusionFailed|name=Pikachu");
+  });
+
   it("annonce une Méga une seule fois, par son propre événement", () => {
     expect(
       traceOf({

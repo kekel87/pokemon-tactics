@@ -413,6 +413,15 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
     }
 
+    case BattleEventType.ConfusionRedirected:
+    case BattleEventType.ConfusionFailed: {
+      const name = context.getPokemonName(event.pokemonId);
+      const outcome =
+        event.type === BattleEventType.ConfusionFailed ? "confusionFailed" : "confusionRedirected";
+      const message = translate(`battleLog.${outcome}`, { name });
+      return { message, color: BattleLogColors.status, pokemonIds: [event.pokemonId] };
+    }
+
     case BattleEventType.OrderIgnored: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.orderIgnored", { name });
