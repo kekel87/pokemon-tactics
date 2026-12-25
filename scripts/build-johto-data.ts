@@ -9,8 +9,7 @@
  *
  * Usage : pnpm build-johto-data --sources <clone de pokeheartgold>
  */
-import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import type {
@@ -19,11 +18,18 @@ import type {
 } from "../packages/data/src/adventure/adventure-trainer.js";
 import { johtoMap } from "../packages/data/src/adventure/johto-map.js";
 import type { WildEncounterSlot } from "../packages/data/src/adventure/wild-encounter.js";
+import {
+  type Draw,
+  mergeDraws,
+  type Placement,
+  placeAlongPath,
+  routePlacement,
+  speciesId,
+  writeModule,
+} from "./region-data.js";
 
 const POKEHEARTGOLD_COMMIT = "da82c9d3c31ead534cc587721d8ab383fc608006";
 
-const ROOT = resolve(import.meta.dirname, "..");
-const OUTPUT = resolve(ROOT, "packages/data/src/adventure");
 const { values: options } = parseArgs({ options: { sources: { type: "string" } } });
 if (options.sources === undefined) {
   throw new Error("Usage : pnpm build-johto-data --sources <clone de pokeheartgold>");
@@ -54,9 +60,6 @@ const VERSIONS: readonly Version[] = ["HEARTGOLD", "SOULSILVER"];
 /** La part de chaque créneau, en % (moteur de la quatrième génération). */
 const GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1];
 const SURF_WEIGHTS = [60, 30, 5, 4, 1];
-/** En dessous, l'espèce n'est qu'un créneau rare d'une seule version à une seule heure. */
-const MIN_WEIGHT = 1;
-
 const GRASS = "land";
 const SURF = "surf";
 /** Étape ou lieu → les plans du jeu dont il réunit les rencontres. Les autres routes suivent leur numéro. */
@@ -111,37 +114,6 @@ const isPerVersion = <Value>(value: PerVersion<Value>): value is Readonly<Record
 const inVersion = <Value>(value: PerVersion<Value>, version: Version): Value =>
   isPerVersion(value) ? value[version] : value;
 
-const referenceIds = new Set(
-  (
-    JSON.parse(readFileSync(resolve(ROOT, "packages/data/reference/pokemon.json"), "utf8")) as {
-      id: string;
-    }[]
-  ).map((entry) => entry.id),
-);
-
-/** Les noms que la décompilation écrit autrement. */
-const SPECIES_IDS: Readonly<Record<string, string>> = { SPECIES_FARFETCHD: "farfetch-d" };
-
-function speciesId(constant: string): string {
-  const id =
-    SPECIES_IDS[constant] ??
-    constant
-      .replace(/^SPECIES_/, "")
-      .toLowerCase()
-      .replaceAll("_", "-");
-  if (!referenceIds.has(id)) {
-    throw new Error(`espèce inconnue : ${constant}`);
-  }
-  return id;
-}
-
-interface Draw {
-  readonly species: string;
-  readonly min: number;
-  readonly max: number;
-  readonly weight: number;
-}
-
 /** Les tirages d'un plan : les deux versions et les trois moments de la journée à parts égales. */
 function drawsOf(encounters: Encounters, medium: typeof GRASS | typeof SURF): Draw[] {
   if (medium === SURF) {
@@ -166,20 +138,6 @@ function drawsOf(encounters: Encounters, medium: typeof GRASS | typeof SURF): Dr
       }));
     }),
   );
-}
-
-function mergeDraws(draws: readonly Draw[]): WildEncounterSlot[] {
-  const total = draws.reduce((sum, draw) => sum + draw.weight, 0);
-  const bySpecies = Map.groupBy(draws, (draw) => draw.species);
-  return [...bySpecies]
-    .map(([species, own]) => ({
-      species,
-      minLevel: Math.min(...own.map((draw) => draw.min)),
-      maxLevel: Math.max(...own.map((draw) => draw.max)),
-      weight: Math.round((own.reduce((sum, draw) => sum + draw.weight, 0) / total) * 100),
-    }))
-    .filter((slot) => slot.weight >= MIN_WEIGHT)
-    .sort((first, second) => second.weight - first.weight);
 }
 
 function buildEncounters(): Record<string, WildEncounterSlot[]> {
@@ -214,11 +172,6 @@ function buildEncounters(): Record<string, WildEncounterSlot[]> {
 }
 
 // Dresseurs
-
-interface Placement {
-  readonly nodes: readonly string[];
-  readonly site?: string;
-}
 
 /** Plan du jeu → étapes qui se partagent ses dresseurs, dans l'ordre du chemin. Les routes suivent leur numéro. */
 const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
@@ -575,40 +528,19 @@ function placementOf(map: string): Placement | undefined {
     return known;
   }
   const route = /^MAP_ROUTE_(\d+)$/.exec(map)?.[1];
-  const nodes = johtoMap.nodes
-    .filter((node) => !("name" in node) && "route" in node && node.route === Number(route))
-    .map((node) => node.id);
-  return nodes.length === 0 ? undefined : { nodes };
+  return routePlacement(johtoMap, Number(route));
 }
 
-/** Les dresseurs postés d'un plan, dans l'ordre où le chemin les croise, répartis entre ses étapes. */
-function placedTrainers(events: ZoneEvents, { nodes, site }: Placement): AdventureTrainer[] {
-  const positions = nodes.map((id) => {
-    const node = johtoMap.nodes.find((entry) => entry.id === id);
-    if (!node) {
-      throw new Error(`lieu absent de la carte : ${id}`);
-    }
-    return node;
+/** Les dresseurs postés d'un plan. */
+function placedTrainers(events: ZoneEvents, placement: Placement): AdventureTrainer[] {
+  const posted = (events.objects ?? []).flatMap(({ scriptId, x, z }) => {
+    const constant = /TRAINER_(\w+)/.exec(String(scriptId))?.[1];
+    return constant === undefined ? [] : [{ constant, x, y: z }];
   });
-  const first = positions[0];
-  const last = positions.at(-1);
-  const dx = (last?.x ?? 0) - (first?.x ?? 0);
-  const dy = (last?.y ?? 0) - (first?.y ?? 0);
-  const alongPath = ({ x, z }: { readonly x: number; readonly z: number }): number =>
-    Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) * x : Math.sign(dy) * z;
-  const standing = new Map<string, number>();
-  for (const object of events.objects ?? []) {
-    const constant = /TRAINER_(\w+)/.exec(String(object.scriptId))?.[1];
-    // Des jumelles sont deux personnes pour un seul combat.
-    if (constant !== undefined && !standing.has(constant)) {
-      standing.set(constant, alongPath(object));
-    }
-  }
-  const ordered = [...standing].sort(([, left], [, right]) => left - right);
-  return ordered.map(([constant], index) => {
-    const node = nodes[Math.floor((index * nodes.length) / ordered.length)] ?? "";
-    return buildTrainer(constant, { node, ...(site === undefined ? {} : { site }) });
-  });
+  const { site } = placement;
+  return placeAlongPath(johtoMap, posted, placement).map(({ constant, node }) =>
+    buildTrainer(constant, { node, ...(site === undefined ? {} : { site }) }),
+  );
 }
 
 function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, number> } {
@@ -668,15 +600,6 @@ function buildTrainers(): { trainers: AdventureTrainer[]; leftOut: Map<string, n
     .filter(([map]) => TRAINER_PLACES[map] === undefined)
     .flatMap(([, trainers]) => trainers);
   return { trainers: [...onRoutes, ...sitesInOrder, ...scripted], leftOut };
-}
-
-function writeModule(file: string, content: string): void {
-  const path = resolve(OUTPUT, file);
-  writeFileSync(path, content);
-  execFileSync("pnpm", ["exec", "biome", "check", "--write", path], {
-    cwd: ROOT,
-    stdio: "inherit",
-  });
 }
 
 const source = `Source : pret/pokeheartgold, commit ${POKEHEARTGOLD_COMMIT.slice(0, 8)}`;
