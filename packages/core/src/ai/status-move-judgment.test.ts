@@ -1106,6 +1106,17 @@ describe("the AI on attacks whose worth depends on the moment", () => {
       abilityId: "no-guard",
     };
     expect(score("night-slash", { foe }, FOE_TILE, MEDIUM_PROFILE)).toBeLessThanOrEqual(0);
+  it("doesn't let Blockhaus betray an unseen Vaccin in Moyenne", () => {
+    const worth = (foe: Mon, profile: AiProfile) =>
+      score("baneful-bunker", { foe: { moveIds: ["tackle"], ...foe } }, CASTER_TILE, profile);
+    const immune = { abilityId: "immunity" };
+    expect(worth(immune, HARD_PROFILE)).toBeLessThan(worth({}, HARD_PROFILE));
+    expect(worth(immune, MEDIUM_PROFILE)).toBe(worth({}, MEDIUM_PROFILE));
+    expect(worth({ ...immune, revealedAbility: true }, MEDIUM_PROFILE)).toBeLessThan(
+      worth({}, MEDIUM_PROFILE),
+    );
+  });
+
     expect(score("night-slash", { foe })).toBeGreaterThan(0);
   });
 
