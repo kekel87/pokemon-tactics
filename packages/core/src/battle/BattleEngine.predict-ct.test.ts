@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildCtTestEngine } from "../testing/build-ct-test-engine";
 import { MockBattle } from "../testing/mock-battle";
 import { MockMove } from "../testing/mock-move";
+import { endTurnsUntil, playMove, setupMove } from "../testing/play-move";
 import { BattleEngine } from "./BattleEngine";
 
 const TACKLE_ID = MockMove.physical.id;
@@ -92,4 +93,18 @@ describe("BattleEngine.predictCtTimeline", () => {
       expect(validIds).toContain(entry.pokemonId);
     }
   });
+
+  it.each(["swords-dance", "hyper-beam"])(
+    "%s once played weighs on the timeline before the turn ends, as announced and as billed",
+    (moveId) => {
+      const options = { foe: { currentHp: 9999, maxHp: 9999 } };
+      const announced = setupMove(moveId, options).engine.predictCtTimeline(12, moveId);
+      const battle = playMove(moveId, options);
+      const told = battle.engine.predictCtTimeline(12);
+
+      expect(told).toEqual(announced);
+      const order = told.map(({ pokemonId }) => pokemonId);
+      expect(endTurnsUntil(battle, "caster")).toEqual(order.slice(0, order.indexOf("caster")));
+    },
+  );
 });
