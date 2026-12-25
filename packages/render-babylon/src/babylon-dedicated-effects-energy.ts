@@ -21,6 +21,7 @@ import {
   tileDelayMs,
   UNTINTED,
   untilSound,
+  WATER_DROP_FRAMES,
 } from "./babylon-effect-bricks.js";
 import {
   directionRowForAngle,
@@ -224,8 +225,7 @@ export function waterDropsStrike({ context, origin, strength }: DedicatedScene):
     lifeMs: 330,
     arc: 0.4,
     scale: 0.55 * strength,
-    // Past the strip's first picture, a ball as big as the Pokémon.
-    loop: [1, 4],
+    loop: WATER_DROP_FRAMES,
     frameMs: 82,
     inFront: true,
   });

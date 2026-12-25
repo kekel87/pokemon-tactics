@@ -16,6 +16,7 @@ import {
   streak,
   swelling,
   UNTINTED,
+  WATER_DROP_FRAMES,
 } from "./babylon-effect-bricks.js";
 import {
   directionRowForAngle,
@@ -471,8 +472,7 @@ export function waterfallStrike({ context, origin, strength }: DedicatedScene): 
       startMs: 120,
       arc: 0.6,
       scale: 0.5 * strength,
-      // Past the strip's first picture, a ball as big as the Pokémon.
-      loop: [1, 4],
+      loop: WATER_DROP_FRAMES,
       frameMs: 95,
       inFront: true,
     }),
@@ -705,8 +705,7 @@ export function liquidationStrike(scene: DedicatedScene): Particle[] {
       return particle("water-drop", point, end, 90 + (drop % 3) * 35, 380, UNTINTED, {
         arc: 0.35,
         scale: 0.55 * strength,
-        // Past the strip's first picture, a ball as big as the Pokémon.
-        loop: [1, 4],
+        loop: WATER_DROP_FRAMES,
         frameMs: 95,
         inFront: true,
       });
@@ -899,8 +898,7 @@ export function aquaJetCast(scene: DedicatedScene): EffectLayout {
             const turn = Math.sin(progress * Math.PI * 4 + drop * 0.5) * side;
             return back.scale(1 - progress).addInPlace(across.scale(turn * 0.5));
           },
-          // Past the strip's first picture, a ball as big as the Pokémon.
-          loop: [1, 4],
+          loop: WATER_DROP_FRAMES,
           frameMs: 70,
           scale: 0.6,
           inFront: side > 0,
@@ -936,7 +934,7 @@ export function aquaJetStrike({ context, origin, strength }: DedicatedScene): Pa
       lifeMs: 340,
       arc: 0.5,
       scale: 0.55 * strength,
-      loop: [1, 4],
+      loop: WATER_DROP_FRAMES,
       frameMs: 85,
       inFront: true,
     }),
@@ -1153,7 +1151,7 @@ export function flipTurnStrike({ context, origin, strength }: DedicatedScene): P
             .scale(Math.cos(angle) * 0.85 * strength)
             .addInPlace(up.scale((Math.sin(angle) * 0.85 + 0.15) * strength));
         },
-        loop: [1, 4],
+        loop: WATER_DROP_FRAMES,
         frameMs: 65,
         scale: (0.95 - drop * 0.035) * strength,
         inFront: true,
