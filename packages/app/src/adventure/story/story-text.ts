@@ -613,7 +613,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "badge.earth-badge": "Earth Badge",
 };
 
-const ES: Partial<Record<StoryKey, string>> = {
+const ES: Record<StoryKey, string> = {
   ...JOHTO_ES,
   ...HOENN_ES,
   ...SINNOH_ES,
@@ -667,7 +667,7 @@ const ES: Partial<Record<StoryKey, string>> = {
   "oak.hello": "¡Hola! ¡Bienvenido al mundo de los Pokémon!",
   "oak.me": "Me llamo Oak. La gente me llama el Profesor Pokémon.",
   "oak.askName": "Pero antes dime… ¿cómo te llamas?",
-  "oak.champion": "¡{name}, quien ganó la Liga Pokémon, en Pueblo Paleta! Este es mi nieto, Blue.",
+  "oak.champion": "¡{name}, quien ganó la Liga Pokémon, en Pueblo Paleta! Este es mi nieto, Azul.",
   "blue.hey": "¡Abuelo! ¡Estoy harto de esperar! ¿Dónde está mi Pokémon?",
   "wild.fight": "Luchar",
   "wild.appears": "¡Unos Pokémon salvajes te sorprenden!",
@@ -722,6 +722,208 @@ const ES: Partial<Record<StoryKey, string>> = {
   "badge.marsh-badge": "Medalla Pantano",
   "badge.volcano-badge": "Medalla Volcán",
   "badge.earth-badge": "Medalla Tierra",
+  "region.kanto": "Kanto",
+  "region.johto": "Johto",
+  "region.hoenn": "Hoenn",
+  "region.sinnoh": "Sinnoh",
+  "person.blue": "Azul",
+  "oak.world":
+    "Este mundo está habitado por unas criaturas llamadas Pokémon. Aquí se las dirige en el terreno, casilla a casilla, como a un comando de élite.",
+  "oak.rival": "¡{name}, eso es! Y este es mi nieto, Azul. Sois rivales desde siempre.",
+  "oak.choose":
+    "¡Paciencia, Azul! {name}, tú primero. Hay tres Poké Balls en esta mesa. ¿Cuál eliges?",
+  "oak.confirm": "¿Eliges a {pokemon}? ¡Una elección excelente!",
+  "blue.pick": "¡Pues yo me quedo con este! {pokemon} es mucho más fuerte que el tuyo.",
+  "blue.challenge": "¡Espera, {name}! Vamos a ver lo que valen. ¡Ven a luchar!",
+  "blue.wonLab": "¡¿Qué?! ¿He perdido? Bah… Lo voy a entrenar, ¡ya lo verás!",
+  "blue.lostLab": "¡Ja! ¡He ganado! ¡Mi Pokémon es el mejor!",
+  "oak.afterLab":
+    "Bien hecho, los dos. Id a Ciudad Verde, al norte, por la Ruta 1. Y vuelve a verme: puede que tenga un recado para ti.",
+  "clerk.parcel":
+    "¿Vienes de Pueblo Paleta? ¿Conoces al Prof. Oak? Ha llegado el pedido que hizo. ¿Puedes llevárselo?",
+  "parcel.got": "¡Has obtenido el Paquete de Oak!",
+  "oak.parcel":
+    "¡Ah, mi paquete! Gracias, {name}. Toma, a cambio: una Pokédex y cinco Poké Balls para capturar Pokémon salvajes.",
+  "oak.parcelOwned":
+    "¡Ah, mi paquete! Gracias, {name}. ¿Ya tienes una Pokédex? Entonces toma cinco Poké Balls para seguir completándola.",
+  "parcel.reward": "¡Has obtenido la Pokédex y 5 Poké Balls!",
+  "oak.go":
+    "¡El mundo te espera! Los Pokémon salvajes viven en la hierba alta: búscalos en las rutas.",
+  "lock.north":
+    "Un anciano bloquea el paso: «¡Por aquí no se pasa! Todavía no me he tomado el café».",
+  "lock.parcel": "Tienes un recado que hacer para el Prof. Oak antes de alejarte.",
+  "lock.badge":
+    "Un chico te detiene: «Los entrenadores sin la Medalla Roca no pintan nada en la Ruta 3. ¡Ve a ver a Brock al Gimnasio!».",
+  "lock.unreachable": "Todavía no puedes llegar hasta allí.",
+  "lock.cut":
+    "Un arbolito bloquea el camino. Con la MO Corte y la Medalla Cascada, se podría cortar.",
+  "lock.surf":
+    "El mar corta el paso. Con la MO Surf y la Medalla Alma, un Pokémon podría llevarte.",
+  "lock.strength":
+    "Unas rocas enormes bloquean la entrada. Con la MO Fuerza y la Medalla Arcoíris, se podrían empujar.",
+  "lock.ghosts":
+    "Hay fantasmas en la Torre Pokémon. Sin el Visor Silph, es imposible ver nada claro.",
+  "lock.snorlax": "Un Snorlax dormido bloquea el camino. Haría falta algo para despertarlo…",
+  "lock.snorlaxFlute": "Un Snorlax dormido bloquea el camino. ¿Y si tocas la Pokéflauta?",
+  "lock.badges":
+    "Un guardia: «Solo pueden pasar los entrenadores que tengan las 8 medallas de Kanto».",
+  "lock.cave":
+    "Un guardia: «Esta cueva es demasiado peligrosa. Solo puede entrar quien haya ganado la Liga».",
+  "lock.ssTicket": "Un marinero: «¡Sin Ticket del Barco no se sube al S. S. Anne!».",
+  "lock.silph":
+    "El Team Rocket ha ocupado Silph S. A. Un recluta vigila la puerta: «¡Aquí no entra nadie!».",
+  "site.ss-anne": "Subir a bordo del S. S. Anne",
+  "site.rocket-hideout": "Guarida Rocket",
+  "site.pokemon-tower": "Subir a la Torre",
+  "site.silph-co": "Silph S. A.",
+  "site.pokemon-mansion": "Explorar la Mansión",
+  "reward.cut": "El Capitán, ya recuperado del mareo, ¡te da la MO Corte!",
+  "reward.silphScope": "Giovanni huye y se deja el Visor Silph. ¡Lo recoges!",
+  "reward.pokeFlute": "El Sr. Fuji está libre. Para darte las gracias, ¡te regala la Pokéflauta!",
+  "reward.silph":
+    "Giovanni huye: ¡Silph S. A. es libre! Para darte las gracias, el presidente te regala una Master Ball.",
+  "reward.secretKey":
+    "Al fondo de la Mansión, ¡encuentras la Llave Secreta del Gimnasio de Isla Canela!",
+  "reward.hallOfFame": "Tu equipo entra en el Hall de la Fama: {team}.",
+  "bill.place": "Casa del Mar",
+  "bill.thanks":
+    "¡Uf, gracias! Soy Bill, el Pokémaníaco. ¡Toma este Ticket del Barco para el S. S. Anne, en Ciudad Carmín!",
+  "bill.done": "Bill: «¡Vuelve cuando quieras!».",
+  "bill.busy": "Unos entrenadores rondan la Casa del Mar.",
+  "safari.place": "Explorar la Zona Safari",
+  "safari.reward":
+    "Al fondo de la Zona, encuentras la MO Surf y la Dentadura de Oro del guarda. Para darte las gracias, ¡te da la MO Fuerza!",
+  "snorlax.wake": "Tocas la Pokéflauta… ¡Snorlax se despierta de mal humor!",
+  "snorlax.action": "Tocar la Pokéflauta",
+  "legend.action": "Acercarse a {pokemon}",
+  "legend.appears": "¡Aparece {pokemon}! Es tu única oportunidad.",
+  "gift.eevee.place": "Edificio Azulona",
+  "gift.eevee.text":
+    "En la última planta del Edificio Azulona hay una Poké Ball sobre una mesa: ¡es un {pokemon}!",
+  "gift.dojo.place": "Dojo Karate",
+  "gift.dojo.text":
+    "El Maestro Karateka hace una reverencia: «¡Llévate a uno de mis dos discípulos!».",
+  "gift.lapras.place": "Silph S. A., 7.ª planta",
+  "gift.lapras.text": "Un empleado de Silph te confía un {pokemon} para darte las gracias.",
+  "gift.fossil.place": "Laboratorio Pokémon",
+  "gift.fossil.text": "El científico revive el fósil hallado en el Monte Moon. ¿Cuál?",
+  "gift.amber.place": "Ámbar Viejo",
+  "gift.amber.text":
+    "El científico revive el Ámbar Viejo del Museo de la Ciencia de Ciudad Plateada: ¡es un {pokemon}!",
+  "gift.received": "¡{pokemon} se une a tu equipo!",
+  "gift.toBox": "{pokemon} va al PC de Bill.",
+  "league.lost": "Has perdido… La Liga volverá a empezar desde el primer miembro del Alto Mando.",
+  "rival.route22Late":
+    "¡{name}! ¿Tú también tienes las 8 medallas? ¡A ver quién de los dos va a la Liga!",
+  "rival.site": "¡{name}! ¿Otra vez tú? ¡Aparta, que tengo cosas que hacer aquí!",
+  "rival.champion":
+    "¡{name}! ¡Soy el nuevo Campeón de la Liga! Llegas tarde… ¡a menos que me ganes!",
+  "champion.won": "No… ¿He perdido? Qué poco me ha durado el título…",
+  "oak.hallOfFame": "¡Bravo, {name}! ¡La Liga Pokémon ya es tuya!",
+  "item.ss-ticket": "Ticket del Barco",
+  "item.hm-cut": "MO Corte",
+  "item.silph-scope": "Visor Silph",
+  "item.poke-flute": "Pokéflauta",
+  "item.hm-surf": "MO Surf",
+  "item.hm-strength": "MO Fuerza",
+  "item.secret-key": "Llave Secreta",
+  "leader.brock.intro":
+    "Soy Brock, el líder del Gimnasio de Ciudad Plateada. ¡Mi voluntad es dura como una roca!",
+  "leader.brock.won": "He subestimado tu fuerza. Toma la Medalla Roca, la prueba de tu victoria.",
+  "leader.misty.intro":
+    "Soy Misty, la líder del Gimnasio de Ciudad Celeste. ¡Mis Pokémon de tipo Agua te van a ahogar!",
+  "leader.misty.won": "Eres muy fuerte… Toma la Medalla Cascada.",
+  "leader.lt-surge.intro":
+    "¡Eh, novato! Soy el Teniente Surge. Mis Pokémon Eléctricos me salvaron en la guerra: ¡te van a freír!",
+  "leader.lt-surge.won": "¡Guau! ¡Eres electrizante! Toma la Medalla Trueno.",
+  "leader.erika.intro":
+    "Hola… Soy Erika, la líder del Gimnasio de Ciudad Azulona. Me gustan las flores y los Pokémon de tipo Planta. No perderé.",
+  "leader.erika.won": "Oh… He perdido. Toma la Medalla Arcoíris.",
+  "leader.koga.intro":
+    "¡Fuajajaja! Soy Koga, maestro ninja. ¡El veneno y la astucia te van a desbordar!",
+  "leader.koga.won": "¡Mmm! Has demostrado lo que vales. ¡Toma la Medalla Alma!",
+  "leader.sabrina.intro": "Soy Sabrina. Había previsto tu llegada… y tu derrota.",
+  "leader.sabrina.won": "No había previsto esto… Toma la Medalla Pantano.",
+  "leader.blaine.intro": "¡Ja! ¡Soy Blaine, el líder más ardiente! ¡Espero que lleves Antiquemar!",
+  "leader.blaine.won": "¡Me has dejado hecho cenizas! Toma la Medalla Volcán.",
+  "leader.giovanni.intro":
+    "Así que has venido… Soy Giovanni, jefe del Team Rocket y líder de Ciudad Verde. Se acabó el juego.",
+  "leader.giovanni.won":
+    "¡Ja! Una derrota en toda regla… Toma la Medalla Tierra. El Team Rocket queda disuelto.",
+  "leader.lorelei.intro":
+    "Soy Lorelei, del Alto Mando. ¡Nadie resiste a mis Pokémon de tipo Hielo!",
+  "leader.lorelei.won": "Eres fuerte… Adelante, te espera el siguiente.",
+  "leader.bruno.intro":
+    "¡Soy Bruno, del Alto Mando! Mis Pokémon y yo entrenamos cada día. ¡Uh, ja!",
+  "leader.bruno.won": "No me arrepiento de nada. ¡Pasa!",
+  "leader.agatha.intro":
+    "Soy Agatha, del Alto Mando. Oak me ha hablado de ti… ¡Mis fantasmas te enseñarán quién manda!",
+  "leader.agatha.won": "Has ganado… Ya entiendo por qué Oak te aprecia.",
+  "leader.lance.intro":
+    "Soy Lance, el último del Alto Mando. Los dragones son Pokémon míticos: ¡vas a ver su poder!",
+  "leader.lance.won": "Me has vencido… Pero te espera un último reto: el Campeón de la Liga.",
+  "wild.none": "Por aquí no se mueve nada.",
+  "rival.route22": "¡Eh, {name}! ¿Vas a la Liga? ¡No sin haberme ganado antes!",
+  "rival.cerulean": "¡Eh, {name}! ¿Aún en pie? ¡A ver cuánto has mejorado!",
+  "rival.won": "Bah… Has tenido suerte.",
+  "rival.lost": "¡Ja! Como siempre, soy el más fuerte.",
+  "nurse.hello": "¡Te damos la bienvenida al Centro Pokémon! Vamos a curar a tus Pokémon.",
+  "nurse.heal": "¡Listo! Tus Pokémon están en plena forma. ¡Hasta pronto!",
+  "mom.hello": "Pareces cansado. Descansa un poco…",
+  "mom.heal": "¡Tus Pokémon están en plena forma! Cuídate mucho.",
+  "clerk.hello": "¡Te damos la bienvenida a la Tienda Pokémon! ¿Qué deseas?",
+  "clerk.thanks": "¡Gracias!",
+  "clerk.broke": "No tienes suficiente dinero.",
+  "outcome.forgot": "¡{pokemon} olvida {old} y aprende {move}!",
+  "outcome.evolving": "¿Qué? ¡{from} está evolucionando!",
+  "outcome.evolved": "¡Enhorabuena! ¡{from} ha evolucionado a {to}!",
+  "panel.evolutionItems": "Objetos evolutivos",
+  "panel.use": "Usar",
+  "panel.useOn": "¿En quién usar: {item}?",
+  "panel.noEffect": "No tiene efecto",
+  "panel.evolves": "Hace evolucionar a ciertos Pokémon",
+  "panel.back": "Volver",
+  "outcome.wantsToLearn":
+    "{pokemon} quiere aprender {move}, pero ya conoce cuatro movimientos. ¿Cuál debe olvidar?",
+  "outcome.dontLearn": "No aprender",
+  "outcome.didNotLearn": "{pokemon} no aprende {move}.",
+  "outcome.captured": "¡{pokemon} se une a tu equipo!",
+  "outcome.capturedBox": "{pokemon} ha sido enviado al PC.",
+  "outcome.defeatRival": "Tus Pokémon han sido curados.",
+  "menu.home": "Casa",
+  "menu.lab": "Laboratorio del Prof. Oak",
+  "menu.export": "Exportar la partida",
+  "panel.money": "Dinero: {amount} ₽",
+  "panel.toTeam": "Al equipo",
+  "panel.toBox": "Al PC",
+  "panel.box": "PC",
+  "panel.empty": "Vacío",
+  "panel.level": "Nv. {level}",
+  "panel.buy": "Comprar ({price} ₽)",
+  "panel.keyItems": "Objetos clave",
+  "panel.healItems": "Medicinas",
+  "panel.balls": "Poké Balls",
+  "panel.badgeCase": "Medallas",
+  "panel.heals": "Restaura {hp} PS",
+  "panel.cures.poison": "Cura el envenenamiento",
+  "panel.cures.paralysis": "Cura la parálisis",
+  "panel.cures.burn": "Cura las quemaduras",
+  "panel.cures.freeze": "Descongela",
+  "panel.cures.sleep": "Despierta",
+  "panel.cures.all": "Cura todos los problemas de estado",
+  "panel.catchRate": "Captura ×{bonus}",
+  "panel.fainted": "Debilitado",
+  "panel.toNext": "Faltan {amount} Exp. para el siguiente nivel",
+  "adventure.newConfirm": "Nueva partida (borra la guardada)",
+  "adventure.import": "Importar una partida",
+  "adventure.importError": "Este archivo no es una partida de Aventura legible.",
+  "adventure.newSure": "¿Borrar la partida actual? Confirmar",
+  "adventure.export": "Exportar la partida",
+  "adventure.saveSummary": "{name} · {badges} medalla(s) · {team} Pokémon",
+  "item.ultra-ball": "Ultra Ball",
+  "item.master-ball": "Master Ball",
+  "item.parcel": "Paquete de Oak",
+  "item.pokedex": "Pokédex",
 };
 
 export function story(key: StoryKey, params: Record<string, string | number> = {}): string {

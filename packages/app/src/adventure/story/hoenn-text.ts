@@ -689,7 +689,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "badge.rain-badge": "Rain Badge",
 };
 
-export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
+export const HOENN_ES: Record<keyof typeof HOENN_FR, string> = {
   "person.birch": "Prof. Abedul",
   "person.may": "Aura",
   "person.steven": "Máximo Peñas",
