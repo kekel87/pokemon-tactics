@@ -177,14 +177,31 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
     scrollHintBottom.hidden = !overflowing;
   };
 
+  /** La hauteur de la liste à sa dernière mesure ; 0 tant que le panneau est replié ou hors flux. */
+  let measuredHeight = 0;
+
+  /**
+   * Le joueur suit-il la dernière ligne ? Quand le menu d'actions grandit, la liste raccourcit sans
+   * défiler : la plus grande des deux hauteurs dit si elle était en bas AVANT de raccourcir.
+   */
+  const followsBottom = (): boolean =>
+    distanceFromBottom(list) - Math.max(0, measuredHeight - list.clientHeight) <=
+    BOTTOM_STICK_TOLERANCE_PX;
+
   /*
-   * `clientHeight` vaut 0 tant que le panneau est replié ou hors flux : sans cet observateur, l'indice
-   * resterait masqué au premier dépliage, moment où il est le plus utile.
+   * L'indice aussi a besoin de cet observateur : il resterait masqué au premier dépliage, moment où il
+   * est le plus utile.
    */
   const resizeObserver =
-    hasScrollHint && typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(() => refreshScrollHint())
-      : null;
+    typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver(() => {
+          if (followsBottom()) {
+            list.scrollTop = list.scrollHeight;
+          }
+          measuredHeight = list.clientHeight;
+          refreshScrollHint();
+        });
   resizeObserver?.observe(list);
 
   root.append(header, scrollHintTop, list, scrollHintBottom);
@@ -269,7 +286,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
      * Mesuré AVANT l'insertion : après, `scrollHeight` a déjà grandi et la comparaison croit
      * toujours qu'on a décollé du bas.
      */
-    const wasAtBottom = distanceFromBottom(list) <= BOTTOM_STICK_TOLERANCE_PX;
+    const wasAtBottom = followsBottom();
     list.append(item);
     if (wasAtBottom) {
       list.scrollTop = list.scrollHeight;
@@ -292,7 +309,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
       // Le joueur qui lisait le début du combat le retrouve : on rend la même distance au bas de la
       // liste, pas le même `scrollTop` — les lignes traduites n'ont pas la même hauteur.
       const distance = distanceFromBottom(list);
-      const wasAtBottom = distance <= BOTTOM_STICK_TOLERANCE_PX;
+      const wasAtBottom = followsBottom();
       // Un seul remplacement : reposer les lignes une à une forçait une mise en page par ligne. La
       // région live est coupée le temps de la réécriture, sinon un lecteur d'écran relirait tout le
       // combat — ce ne sont pas des lignes nouvelles.
