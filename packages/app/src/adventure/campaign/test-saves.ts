@@ -2229,7 +2229,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "galar-kabu": {
     region: AdventureRegionId.Galar,
     asPlayed: true,
-    position: "motostoke",
+    position: "motostoke-outskirts",
     lastCenter: "motostoke",
     team: [
       { species: "starter", level: 28 },
@@ -2317,7 +2317,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "galar-maitre": {
     region: AdventureRegionId.Galar,
     asPlayed: true,
-    position: "slumbering-weald",
+    position: "postwick",
     lastCenter: "postwick",
     team: [
       { species: "starter", level: 70 },
