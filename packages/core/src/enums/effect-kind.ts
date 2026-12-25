@@ -36,6 +36,8 @@ export const EffectKind = {
   RemoveEntryHazards: "remove_entry_hazards",
   /** Cryo-Pirouette, Métalliroue: wipes out the field terrains the target stands on. */
   ClearFieldTerrain: "clear_field_terrain",
+  /** Anti-Brume: the auras of the foes around the user, and the field terrains it stands on, are gone. */
+  BlowAwayAuras: "blow_away_auras",
   /** Tour Rapide, Toupie Éclat: the user shakes off Vampigraine and the traps that hurt. */
   BreakFree: "break_free",
   /** Grand Nettoyage (tidy-up): every Clone around the user goes, on both sides. */

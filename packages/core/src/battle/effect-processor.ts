@@ -42,6 +42,7 @@ import { handleActLast } from "./handlers/grid-targeting/handle-act-last";
 import { handleDrawAttention } from "./handlers/grid-targeting/handle-draw-attention";
 import { handleSwapAllyPositions } from "./handlers/grid-targeting/handle-swap-ally-positions";
 import { handleArmGuaranteedCrit } from "./handlers/handle-arm-guaranteed-crit";
+import { handleBlowAwayAuras } from "./handlers/handle-blow-away-auras";
 import { handleBreakFree } from "./handlers/handle-break-free";
 import { handleBreakProtection } from "./handlers/handle-break-protection";
 import { handleBurnTargetItem } from "./handlers/handle-burn-target-item";
@@ -217,6 +218,7 @@ export function createDefaultEffectRegistry(): EffectHandlerRegistry {
   registry.register(EffectKind.HalveTargetHp, handleSuperFang);
   registry.register(EffectKind.SmackDown, handleSmackDown);
   registry.register(EffectKind.ClearFieldTerrain, handleClearFieldTerrain);
+  registry.register(EffectKind.BlowAwayAuras, handleBlowAwayAuras);
   registry.register(EffectKind.SetAbility, handleSetAbility);
   registry.register(EffectKind.SuppressAbility, handleSuppressAbility);
   registry.register(EffectKind.CopyAbility, handleCopyAbility);

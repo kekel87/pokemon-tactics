@@ -89,6 +89,23 @@ export function postAura(state: BattleState, caster: PokemonInstance, kind: Aura
   return aura;
 }
 
+/** The foes of `pokemon` within `radius` of it that hold an aura up. */
+export function auraCastersNear(
+  state: BattleState,
+  pokemon: PokemonInstance,
+  radius: number,
+): string[] {
+  const casterIds = new Set(state.auras.map(({ casterPokemonId }) => casterPokemonId));
+  return [...casterIds].filter((id) => {
+    const caster = state.pokemon.get(id);
+    return (
+      caster !== undefined &&
+      caster.playerId !== pokemon.playerId &&
+      manhattanDistance(caster.position, pokemon.position) <= radius
+    );
+  });
+}
+
 export function removeAurasOfCaster(state: BattleState, casterId: string): TeamAura[] {
   const removed: TeamAura[] = [];
   for (let i = state.auras.length - 1; i >= 0; i--) {

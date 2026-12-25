@@ -7,6 +7,7 @@ import { manhattanDistance } from "../../utils/manhattan-distance";
 import { effectConditionHolds } from "../condition-eval";
 import type { EffectContext } from "../effect-handler-registry";
 import { isHealBlocked } from "../heal-block-system";
+import { healTargetShare } from "../heal-target-share";
 
 /**
  * Heals the move's resolved target(s) by a percent of each target's max HP (heal-pulse, pollen-puff
@@ -42,7 +43,9 @@ export function handleHealTarget(context: EffectContext): BattleEvent[] {
     }
     const healed = Math.min(
       recipient.maxHp - recipient.currentHp,
-      Math.floor(recipient.maxHp * effect.percent),
+      Math.floor(
+        recipient.maxHp * healTargetShare(context.state, context.attacker, recipient, effect),
+      ),
     );
     if (healed <= 0) {
       continue;

@@ -43,6 +43,7 @@ import { resistsForcedDisplacement } from "../forced-displacement";
 import { ejectToSpawn } from "../forced-teleport";
 import { consumeHeldItem, removeHeldItem } from "../held-item-transfer";
 import { isSureToBeHit } from "../is-sure-to-be-hit";
+import { drawMagnitude, USUAL_MAGNITUDE_POWER } from "../magnitude-powers";
 import { tryMentalHerbCure } from "../mental-herb";
 import { moveEffectiveness } from "../move-effectiveness";
 import { loadedDiceDraw, type MultiHitLuck, multiHitLuck } from "../multi-hit-luck";
@@ -702,11 +703,23 @@ export function handleDamage(context: EffectContext): BattleEvent[] {
   const moveDamageAccumulator: MoveDamage = { total: 0, hasLanded: false, hasStruckClone: false };
   const strikes = prepareStrikes(context);
   // Laser Hasard: one draw for the whole move.
-  const powerFactor =
-    effect.doublePowerChance !== undefined && context.random() * 100 < effect.doublePowerChance
-      ? 2
-      : 1;
-  if (powerFactor > 1 && context.targets.length > 0) {
+  const isAllOut =
+    effect.doublePowerChance !== undefined && context.random() * 100 < effect.doublePowerChance;
+  // Ampleur too, and nobody hears of it when there is nobody to shake.
+  const magnitude =
+    effect.drawnPower === "magnitude" && context.targets.length > 0
+      ? drawMagnitude(context.random)
+      : undefined;
+  const drawnFactor = magnitude === undefined ? 1 : magnitude.power / USUAL_MAGNITUDE_POWER;
+  const powerFactor = isAllOut ? 2 : drawnFactor;
+  if (magnitude !== undefined) {
+    events.push({
+      type: BattleEventType.MagnitudeDrawn,
+      attackerId: context.attacker.id,
+      level: magnitude.level,
+    });
+  }
+  if (isAllOut && context.targets.length > 0) {
     events.push({
       type: BattleEventType.AllOutAttack,
       attackerId: context.attacker.id,

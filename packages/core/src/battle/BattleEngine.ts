@@ -241,6 +241,7 @@ import { collectImprisonedMoveIds } from "./imprison-system";
 import { withIonDelugeType } from "./ion-deluge";
 import { isSureToBeHit, neverMisses } from "./is-sure-to-be-hit";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
+import { withLevelDamage } from "./level-damage";
 import { isLockInMove, resolveLockIn } from "./lock-in";
 import {
   isAssistCallable,
@@ -865,10 +866,14 @@ export class BattleEngine {
       ) {
         return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
       }
+      if (move.damageFromLevel === true && estimate.effectiveness === 0) {
+        return estimate;
+      }
       if (move.fixedDamage !== undefined) {
         const taken = shellLoss ?? move.fixedDamage;
         return {
           ...estimate,
+          ...(move.damageFromLevel === true ? { effectiveness: 1 } : {}),
           min: taken,
           max: taken,
           likely: taken,
@@ -3016,15 +3021,18 @@ export class BattleEngine {
         source = called;
       }
     }
-    const morphed = withUserFormType(
-      resolveNaturePowerMove(
-        (id) => this.moveRegistry.get(id),
-        this.state,
-        this.grid,
+    const morphed = withLevelDamage(
+      withUserFormType(
+        resolveNaturePowerMove(
+          (id) => this.moveRegistry.get(id),
+          this.state,
+          this.grid,
+          pokemon,
+          source,
+        ),
         pokemon,
-        source,
       ),
-      pokemon,
+      pokemon.level,
     );
     const swapped = withStoredDamage(
       pokemon,

@@ -1,6 +1,7 @@
 import { trainerDamage } from "../adventure/battle/adventure-battle-state";
 import { holdsAbilityShield } from "../battle/ability-shield";
 import {
+  auraCastersNear,
   breaksScreens,
   computeBrickBreakInteraction,
   findAurasByCaster,
@@ -33,6 +34,7 @@ import { MAX_STOCKPILE_LAYERS } from "../battle/handlers/stockpile/handle-stockp
 import { swallowHealPercent } from "../battle/handlers/stockpile/handle-swallow-heal";
 import { happenedSinceLastAction } from "../battle/happened-since-last-action";
 import { isHealBlocked } from "../battle/heal-block-system";
+import { healTargetShare } from "../battle/heal-target-share";
 import { isBindingStatus } from "../battle/is-binding-status";
 import { isPaidRecoil } from "../battle/paid-recoil";
 import { isOffensiveMove } from "../battle/pressure";
@@ -802,7 +804,12 @@ function scoreUseMove(
       effect.kind === EffectKind.HealTarget && effect.radius === undefined,
   );
   if (!hasDamageFloor && targetedHeal !== undefined) {
-    return scoreTargetedHeal(action, allies, enemies, targetedHeal.percent, weights);
+    const healed = findAt(allies, action.targetPosition);
+    const share =
+      healed === undefined
+        ? targetedHeal.percent
+        : healTargetShare(state, currentPokemon, healed, targetedHeal);
+    return scoreTargetedHeal(action, allies, enemies, share, weights);
   }
 
   // Purification : guérit un allié, et rend des PV au lanceur ; jamais un ennemi.
@@ -2203,6 +2210,27 @@ function scoreTargetedHeal(
   return enemy === undefined ? -1 : -weights.killPotential;
 }
 
+/** Anti-Brume : une protection adverse de moins vaut un cran, un champ adverse aussi ; le nôtre coûte. */
+function scoreBlowAway(
+  user: PokemonInstance,
+  move: MoveDefinition,
+  state: BattleState,
+  weights: AiProfile["scoringWeights"],
+): number | undefined {
+  const wind = move.effects.find((effect) => effect.kind === EffectKind.BlowAwayAuras);
+  if (wind === undefined) {
+    return undefined;
+  }
+  const casterIds = new Set(auraCastersNear(state, user, wind.radius));
+  const broken = state.auras.filter(({ casterPokemonId }) => casterIds.has(casterPokemonId));
+  const fields = state.fieldTerrains
+    .filter(({ tiles }) => isOnTiles(user.position, tiles))
+    .map(({ casterId }) => (state.pokemon.get(casterId)?.playerId === user.playerId ? -1 : 1));
+  return (
+    (broken.length * 1.5 + fields.reduce((total, value) => total + value, 0)) * weights.statChanges
+  );
+}
+
 function scoreSelfMove(
   currentPokemon: PokemonInstance,
   enemies: PokemonInstance[],
@@ -2242,6 +2270,10 @@ function scoreSelfMove(
       (cell) => manhattanDistance(cell.tile, currentPokemon.position) <= hazardRemoval.radius,
     );
     const cleaning = hazardNearby ? weights.statChanges * 1.5 : 0;
+    const blowing = scoreBlowAway(currentPokemon, move, state, weights);
+    if (blowing !== undefined) {
+      return cleaning + blowing > 0 ? cleaning + blowing : -1;
+    }
     if (!hasSelfBuff) {
       return hazardNearby ? cleaning : -1;
     }
