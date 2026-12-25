@@ -5,6 +5,7 @@
 import type { PokemonGender } from "@pokemon-tactic/core";
 import { ALOLA_LEVEL_EVOLUTIONS } from "./alola-evolutions";
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
+import { GALAR_LEVEL_EVOLUTIONS } from "./galar-evolutions";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 import { KALOS_LEVEL_EVOLUTIONS } from "./kalos-evolutions";
@@ -73,6 +74,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...UNOVA_LEVEL_EVOLUTIONS,
   ...KALOS_LEVEL_EVOLUTIONS,
   ...ALOLA_LEVEL_EVOLUTIONS,
+  ...GALAR_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse, sans `gender`, aucune branche d'un sexe. */
@@ -140,6 +142,11 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   // Deux objets tenus dans le jeu (Dent Océan, Écaille Océan), un seul fil ici : la personnalité décide.
   { from: "clamperl", to: "huntail", item: "linking-cord", half: "low" },
   { from: "clamperl", to: "gorebyss", item: "linking-cord", half: "high" },
+  // Deux pommes dans le jeu, une seule pierre ici ; une théière et une sucrerie, la Pierre Lune.
+  { from: "applin", to: "flapple", item: "leaf-stone", half: "low" },
+  { from: "applin", to: "appletun", item: "leaf-stone", half: "high" },
+  { from: "sinistea", to: "polteageist", item: "moon-stone" },
+  { from: "milcery", to: "alcremie", item: "moon-stone" },
 ];
 
 /** L'évolution qu'un objet déclenche sur ce Pokémon, s'il en déclenche une. */

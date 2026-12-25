@@ -20,10 +20,10 @@ describe("evolutions of the Adventure", () => {
   /** Une forme compte pour son espèce. */
   const generation = (species: string) => generationOf.get(getSpeciesId(species));
 
-  it("only evolves known species into the first seven generations", () => {
+  it("only evolves known species into the first eight generations", () => {
     for (const evolution of [...LEVEL_EVOLUTIONS, ...ITEM_EVOLUTIONS]) {
       expect(generation(evolution.from), evolution.from).toBeDefined();
-      expect(generation(evolution.to), evolution.to).toBeLessThanOrEqual(7);
+      expect(generation(evolution.to), evolution.to).toBeLessThanOrEqual(8);
     }
   });
 
