@@ -199,6 +199,7 @@ export const UNOVA_STORY = {
       ],
       gives: { flag: UnovaFlag.AccumulaSpeech },
       after: [{ by: CHEREN, text: "unova.cheren.speech" }],
+      rivalStepsIn: true,
     },
     {
       id: "unova-fennel",

@@ -60,7 +60,8 @@ montagne au nord de Janusia : le Désert Délassant et la montagne de la Route V
 `unova-story.ts` et `unova-text.ts` (français, anglais, espagnol). Le socle commun a gagné, pour toutes les régions :
 
 - `otherRivals` : des rivaux en plus du premier, reconnus à leur classe. Bianca dépend du starter, N est le même pour
-  tous. Un rival qu'une visite ou le combat d'un autre fait venir s'avance aussitôt.
+  tous. Un rival que le combat d'un autre fait venir s'avance aussitôt ; après une visite,
+  seulement si elle porte `rivalStepsIn`.
 - `leaderAgainst` : le champion que désigne le starter. Les trois d'Ogoesse donnent le même badge (`badgesOf` compte
   chaque badge une fois).
 - `deck` sur une liaison : la partie de la route que porte le pont.
