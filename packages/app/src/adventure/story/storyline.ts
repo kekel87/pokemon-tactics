@@ -185,6 +185,13 @@ export function pendingTrainers(save: AdventureSave, nodeId: string): AdventureT
   );
 }
 
+/** Le premier combat que ces dresseurs imposent au joueur de passage ; vide là où ils attendent qu'on les défie. */
+export function blockingTrainers(save: AdventureSave, nodeId: string): AdventureTrainer[] {
+  return regionOf(save).story.trainersOnRequest === true
+    ? []
+    : nextFight(save, pendingTrainers(save, nodeId));
+}
+
 export function siteById(siteId: string): StorySite<StoryKey> | undefined {
   return Object.values(REGIONS)
     .flatMap(({ story }) => story.sites)
@@ -418,7 +425,7 @@ export function departureEvent(save: AdventureSave, from: string, to: string): S
     if (rival !== null) {
       return rival;
     }
-    const trainers = nextFight(save, pendingTrainers(save, from));
+    const trainers = blockingTrainers(save, from);
     if (trainers.length > 0) {
       return { kind: "trainers", trainers };
     }
@@ -450,7 +457,7 @@ export function arrivalEvent(
   if (rival !== null) {
     return rival;
   }
-  const trainers = nextFight(save, pendingTrainers(save, nodeId));
+  const trainers = blockingTrainers(save, nodeId);
   if (trainers.length > 0) {
     return { kind: "trainers", trainers };
   }
