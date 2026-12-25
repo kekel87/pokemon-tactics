@@ -130,6 +130,9 @@ export const TEST_SAVE_NAMES = [
   "johto-apres-kanto",
   "albert-apres-kanto",
   "pierre-apres-johto",
+  "johto-fini-apres-kanto",
+  "hoenn-troisieme-region",
+  "marc-troisieme-region",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -141,7 +144,7 @@ interface Checkpoint {
   /** Sans elle, Kanto. */
   region?: AdventureRegionId;
   /** La partie vient de cette autre région, finie : son équipe et ses badges ont fait le voyage. */
-  after?: keyof typeof STORY_CHECKPOINTS;
+  after?: TestSaveName;
   /** L'équipe d'une partie vraiment jouée : ni niveaux en plus, ni attaques choisies. */
   asPlayed?: true;
   position: string;
@@ -2699,6 +2702,17 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   "johto-apres-kanto": { ...STORY_CHECKPOINTS["johto-depart"], after: "kanto-fini" },
   "albert-apres-kanto": { ...STORY_CHECKPOINTS["johto-albert"], after: "kanto-fini" },
   "pierre-apres-johto": { ...STORY_CHECKPOINTS.argenta, after: "johto-lugia" },
+  // La troisième région, Kanto puis Johto finis : au départ, puis devant le Maître.
+  "johto-fini-apres-kanto": { ...STORY_CHECKPOINTS["johto-lugia"], after: "kanto-fini" },
+  "hoenn-troisieme-region": {
+    ...STORY_CHECKPOINTS["hoenn-depart"],
+    after: "johto-fini-apres-kanto",
+  },
+  "marc-troisieme-region": {
+    ...STORY_CHECKPOINTS["hoenn-ligue"],
+    siteBeforeLast: "hoenn-elite-four",
+    after: "johto-fini-apres-kanto",
+  },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
