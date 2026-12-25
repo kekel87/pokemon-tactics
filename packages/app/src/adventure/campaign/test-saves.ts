@@ -72,6 +72,8 @@ export const TEST_SAVE_NAMES = [
   "sinnoh-lovis",
   "sinnoh-helio",
   "sinnoh-charles",
+  "sinnoh-gladys",
+  "sinnoh-colonnes-lances",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -201,6 +203,22 @@ const SINNOH_UNTIL_VEILSTONE = [
 ];
 const SINNOH_UNTIL_PASTORIA = [...SINNOH_UNTIL_VEILSTONE, "route-214-", "route-213-"];
 const SINNOH_UNTIL_CELESTIC = [...SINNOH_UNTIL_PASTORIA, "route-210-"];
+const SINNOH_UNTIL_SNOWPOINT = [
+  ...SINNOH_UNTIL_CELESTIC,
+  "route-218-",
+  "route-211-",
+  "route-216-",
+  "route-217-",
+];
+const SINNOH_RIVALS_UNTIL_CANALAVE = ["route-209-1", "route-213-1", "canalave-city"];
+const SINNOH_SITES_UNTIL_LAKES = [
+  "galactic-eterna-building",
+  "veilstone-warehouse",
+  "valor-lakefront",
+  "celestic-ruins",
+  "lake-valor-galactic",
+  "lake-verity-galactic",
+];
 const SINNOH_SITES_UNTIL_ETERNA = ["jubilife-galactic", "floaroma-meadow", "valley-windworks"];
 const SINNOH_VISITS_UNTIL_ETERNA = [
   "sinnoh-lake-verity",
@@ -1368,6 +1386,67 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       "celestic-ruins",
     ],
     gymBeforeLeader: "canalave-city",
+  },
+  // Devant Gladys, les deux premiers lacs passés.
+  "sinnoh-gladys": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "snowpoint-city",
+    lastCenter: "snowpoint-city",
+    team: [
+      { species: "starter", level: 50 },
+      { species: "staraptor", level: 49 },
+      { species: "luxray", level: 48 },
+      { species: "roselia", level: 47 },
+      { species: "rapidash", level: 49 },
+      { species: "garchomp", level: 50 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_SNOWPOINT,
+    gyms: [
+      "oreburgh-city",
+      "eterna-city",
+      "hearthome-city",
+      "veilstone-city",
+      "pastoria-city",
+      "canalave-city",
+    ],
+    rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet"],
+    money: 60000,
+    potions: 12,
+    sites: [...SINNOH_SITES_UNTIL_ETERNA, ...SINNOH_SITES_UNTIL_LAKES],
+    gymBeforeLeader: "snowpoint-city",
+  },
+  // Devant Hélio, au bout des Colonnes Lances.
+  "sinnoh-colonnes-lances": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "spear-pillar",
+    lastCenter: "hearthome-city",
+    team: [
+      { species: "starter", level: 54 },
+      { species: "staraptor", level: 53 },
+      { species: "luxray", level: 52 },
+      { species: "roselia", level: 51 },
+      { species: "rapidash", level: 53 },
+      { species: "garchomp", level: 54 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_SNOWPOINT,
+    gyms: [
+      "oreburgh-city",
+      "eterna-city",
+      "hearthome-city",
+      "veilstone-city",
+      "pastoria-city",
+      "canalave-city",
+      "snowpoint-city",
+    ],
+    rivals: [...SINNOH_RIVALS, ...SINNOH_RIVALS_UNTIL_CANALAVE],
+    visits: [...SINNOH_VISITS_UNTIL_ETERNA, "cyrus-coronet", "lake-acuity"],
+    money: 80000,
+    potions: 12,
+    sites: [...SINNOH_SITES_UNTIL_ETERNA, ...SINNOH_SITES_UNTIL_LAKES, "galactic-hq"],
+    siteBeforeLast: "spear-pillar",
   },
 };
 

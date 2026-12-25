@@ -172,9 +172,36 @@ export const SINNOH_FR = {
   "leader.byron.intro":
     "Tiens, le Badge Charbon ! Tu as donc battu mon fils, Pierrick. Il a encore beaucoup à apprendre. Moi, Charles, je relève ton défi à sa place !",
   "leader.byron.won":
-    "Tu as fait tomber l'équipe dont je suis si fier. Reçois le Badge Mine !\nAvec lui et la CS Force, tu peux pousser les rochers : le tunnel du Mont Couronné, à l'est de Vestigion, t'est ouvert.",
+    "Tu as fait tomber l'équipe dont je suis si fier. Reçois le Badge Mine !\nAvec lui et la CS Force, tu peux pousser les rochers : le tunnel du Mont Couronné t'est ouvert.\nUne secousse ébranle la ville : une explosion, du côté du Lac Courage !",
   "sinnoh.lock.strength":
     "De gros rochers bouchent le tunnel. Avec la CS Force et le Badge Mine, on pourrait les pousser.",
+  "person.jupiter": "Jupiter",
+  "sinnoh.lock.lakeValor": "Le chemin du Lac Courage est fermé au public.",
+  "sinnoh.site.lakeValor": "Grotte du Lac Courage",
+  "sinnoh.reward.lakeValor":
+    "Saturne recule : « J'ai gagné du temps, c'est tout ce qu'il fallait. Mars est déjà au Lac Vérité, et Jupiter part pour le Lac Savoir ! » Créfadet a été emporté.",
+  "sinnoh.site.lakeVerity": "Secourir Aurore",
+  "sinnoh.lock.lakeVerity": "Le lac est calme. Le Prof. Sorbier et Aurore veillent dessus.",
+  "sinnoh.reward.lakeVerity":
+    "Mars s'enfuit avec Créfollet. « Aurore est sauve, merci ! », dit le Prof. Sorbier. « René est parti seul au Lac Savoir, près de Frimapic. Passe par le nord du Mont Couronné ! »",
+  "leader.candice.intro":
+    "Tu veux défier Gladys ? Avec plaisir, j'attendais quelqu'un de costaud ! Moi, je suis forte parce que je sais me concentrer : Pokémon, mode, amour… tout est là !",
+  "leader.candice.won":
+    "Waouh, tu es génial ! Tu as gagné mon respect, et le Badge Glaçon !\nAvec lui et la CS Escalade, tu peux grimper jusqu'au Lac Savoir.",
+  "sinnoh.visit.lakeAcuity": "Rejoindre René",
+  "sinnoh.jupiter.acuity":
+    "Tiens, encore un ! Ton ami croyait sauver le Pokémon du lac, le pauvre. Il fait trop froid ici : je rentre au QG, à Voilaroc.",
+  "sinnoh.barry.acuity":
+    "… Eh ouais, je n'ai rien pu faire. Ils ont aussi pris Créhelf. Je vais devenir plus fort, tu verras ! Toi, fonce à Voilaroc.",
+  "sinnoh.site.galacticHq": "Centre Galaxie de Voilaroc",
+  "sinnoh.lock.galacticHq": "La porte est verrouillée. Un sbire de garde te regarde de travers.",
+  "sinnoh.reward.galacticHq":
+    "Hélio t'a laissé une Master Ball dont il n'a que faire, et Saturne te laisse libérer Créhelf, Créfollet et Créfadet. Mais la Chaîne Rouge est prête : Hélio monte au sommet du Mont Couronné !",
+  "sinnoh.lock.spearPillar":
+    "Le chemin du sommet se perd dans le brouillard. Rien ne t'y appelle pour l'instant.",
+  "sinnoh.site.spearPillar": "Arrêter Hélio",
+  "sinnoh.reward.spearPillar":
+    "Dans le Monde Distorsion, Hélio s'incline et disparaît. Dialga et Palkia sont repartis, Sinnoh est sauvée. Mais l'ombre qui a tout emporté est encore là : Giratina t'observe.",
   "sinnoh.lock.lake":
     "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
   "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
@@ -374,9 +401,36 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "leader.byron.intro":
     "Ah! That's Oreburgh's Gym Badge! So you've defeated my son, Roark. He still has much to learn. In his place, I, Byron, will take your challenge!",
   "leader.byron.won":
-    "You took down the team I'm so proud of. Take the Mine Badge!\nWith it and HM Strength, you can push boulders: the Mt. Coronet tunnel, east of Eterna City, is open to you.",
+    "You took down the team I'm so proud of. Take the Mine Badge!\nWith it and HM Strength, you can push boulders: the Mt. Coronet tunnel is open to you.\nA tremor shakes the city: an explosion, over at Lake Valor!",
   "sinnoh.lock.strength":
     "Big boulders block the tunnel. With HM Strength and the Mine Badge, you could push them.",
+  "person.jupiter": "Jupiter",
+  "sinnoh.lock.lakeValor": "The path to Lake Valor is closed to the public.",
+  "sinnoh.site.lakeValor": "Lake Valor cavern",
+  "sinnoh.reward.lakeValor":
+    'Saturn steps back: "I bought us time, that\'s all we needed. Mars is already at Lake Verity, and Jupiter is off to Lake Acuity!" Azelf has been taken away.',
+  "sinnoh.site.lakeVerity": "Rescue Dawn",
+  "sinnoh.lock.lakeVerity": "The lake is quiet. Prof. Rowan and Dawn are watching over it.",
+  "sinnoh.reward.lakeVerity":
+    'Mars escapes with Mesprit. "Dawn is safe, thank you!" says Prof. Rowan. "Barry went to Lake Acuity alone, near Snowpoint City. Go through the north of Mt. Coronet!"',
+  "leader.candice.intro":
+    "You want to challenge Candice? Sure thing! I was waiting for someone tough! I'm tough because I know how to focus: Pokémon, fashion, romance… It's all about focus!",
+  "leader.candice.won":
+    "Wow, you're great! You've earned my respect, and the Icicle Badge!\nWith it and HM Rock Climb, you can climb up to Lake Acuity.",
+  "sinnoh.visit.lakeAcuity": "Join Barry",
+  "sinnoh.jupiter.acuity":
+    "Oh, another one! Your friend thought he could save the Pokémon of the lake, poor thing. It's too cold here: I'm going back to HQ, in Veilstone.",
+  "sinnoh.barry.acuity":
+    "…Yeah, that's right, I couldn't do anything. They took Uxie too. I'm going to get stronger, you'll see! You, hurry to Veilstone.",
+  "sinnoh.site.galacticHq": "Galactic HQ",
+  "sinnoh.lock.galacticHq": "The door is locked. A Grunt on guard gives you a nasty look.",
+  "sinnoh.reward.galacticHq":
+    "Cyrus left you a Master Ball he has no use for, and Saturn lets you free Uxie, Mesprit and Azelf. But the Red Chain is ready: Cyrus is climbing to the peak of Mt. Coronet!",
+  "sinnoh.lock.spearPillar":
+    "The path to the peak is lost in the fog. Nothing calls you there for now.",
+  "sinnoh.site.spearPillar": "Stop Cyrus",
+  "sinnoh.reward.spearPillar":
+    "In the Distortion World, Cyrus is beaten and vanishes. Dialga and Palkia are gone, Sinnoh is saved. But the shadow that swept everything away is still here: Giratina is watching you.",
   "sinnoh.lock.lake": 'Barry grabs your arm: "Not that way! Lake Verity first, you promised!"',
   "sinnoh.lock.pokedex": 'Dawn waves at you: "The Professor is waiting for you at the lab!"',
   "sinnoh.lock.surf":
@@ -574,9 +628,36 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "leader.byron.intro":
     "¡Vaya, la Medalla Lignito! Así que has vencido a mi hijo, Roco. Aún tiene mucho que aprender. ¡En su lugar, yo, Acerón, acepto tu desafío!",
   "leader.byron.won":
-    "Has derrotado al equipo del que estoy tan orgulloso. ¡Toma la Medalla Mina!\nCon ella y la MO Fuerza podrás empujar rocas: el túnel del Monte Corona, al este de Ciudad Vetusta, está abierto para ti.",
+    "Has derrotado al equipo del que estoy tan orgulloso. ¡Toma la Medalla Mina!\nCon ella y la MO Fuerza podrás empujar rocas: el túnel del Monte Corona está abierto para ti.\nUn temblor sacude la ciudad: ¡una explosión, por la zona del Lago Valor!",
   "sinnoh.lock.strength":
     "Unas rocas enormes tapan el túnel. Con la MO Fuerza y la Medalla Mina, se podrían empujar.",
+  "person.jupiter": "Ceres",
+  "sinnoh.lock.lakeValor": "El camino al Lago Valor está cerrado al público.",
+  "sinnoh.site.lakeValor": "Gruta del Lago Valor",
+  "sinnoh.reward.lakeValor":
+    "Saturno retrocede: «He ganado tiempo, no hacía falta más. ¡Venus ya está en el Lago Veraz, y Ceres va hacia el Lago Agudeza!». Se han llevado a Azelf.",
+  "sinnoh.site.lakeVerity": "Socorrer a Maya",
+  "sinnoh.lock.lakeVerity": "El lago está tranquilo. El Prof. Serbal y Maya lo vigilan.",
+  "sinnoh.reward.lakeVerity":
+    "Venus huye con Mesprit. «¡Maya está a salvo, gracias!», dice el Prof. Serbal. «Israel se ha ido solo al Lago Agudeza, cerca de Ciudad Puntaneva. ¡Ve por el norte del Monte Corona!».",
+  "leader.candice.intro":
+    "¿Quieres desafiar a Inverna? ¡Claro, esperaba a alguien fuerte! Yo soy fuerte porque sé concentrarme: Pokémon, moda, amor… ¡todo es cuestión de concentración!",
+  "leader.candice.won":
+    "¡Hala, eres genial! ¡Te has ganado mi respeto y la Medalla Carámbano!\nCon ella y la MO Treparrocas podrás subir hasta el Lago Agudeza.",
+  "sinnoh.visit.lakeAcuity": "Reunirse con Israel",
+  "sinnoh.jupiter.acuity":
+    "¡Vaya, otro más! Tu amigo creía que podía salvar al Pokémon del lago, pobrecillo. Aquí hace demasiado frío: me vuelvo a la base, en Rocavelo.",
+  "sinnoh.barry.acuity":
+    "… Pues sí, no he podido hacer nada. También se han llevado a Uxie. ¡Me haré más fuerte, ya verás! Tú corre a Rocavelo.",
+  "sinnoh.site.galacticHq": "Edificio Galaxia de Ciudad Rocavelo",
+  "sinnoh.lock.galacticHq": "La puerta está cerrada con llave. Un recluta de guardia te mira mal.",
+  "sinnoh.reward.galacticHq":
+    "Helio te ha dejado una Master Ball que no le sirve de nada, y Saturno te deja liberar a Uxie, Mesprit y Azelf. Pero la Cadena Roja está lista: ¡Helio sube a la cima del Monte Corona!",
+  "sinnoh.lock.spearPillar":
+    "El camino a la cima se pierde en la niebla. De momento, nada te llama allí.",
+  "sinnoh.site.spearPillar": "Detener a Helio",
+  "sinnoh.reward.spearPillar":
+    "En el Mundo Distorsión, Helio cae derrotado y desaparece. Dialga y Palkia se han ido, Sinnoh está a salvo. Pero la sombra que se lo llevó todo sigue aquí: Giratina te observa.",
   "sinnoh.lock.lake":
     "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
   "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",

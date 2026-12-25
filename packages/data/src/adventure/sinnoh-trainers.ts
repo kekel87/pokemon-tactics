@@ -5328,6 +5328,22 @@ export const SINNOH_TRAINERS: readonly AdventureTrainer[] = [
     reward: 3680,
   },
   {
+    id: "sinnoh-galactic-boss-cyrus-distortion-world",
+    kind: "rocket",
+    classId: "cyrus",
+    name: "Boss Hélio",
+    nodeId: "spear-pillar",
+    site: "spear-pillar",
+    team: [
+      { species: "houndoom", level: 45 },
+      { species: "honchkrow", level: 47 },
+      { species: "crobat", level: 46 },
+      { species: "gyarados", level: 46 },
+      { species: "weavile", level: 48 },
+    ],
+    reward: 8640,
+  },
+  {
     id: "leader-volkner",
     kind: "gym-leader",
     classId: "leader",
