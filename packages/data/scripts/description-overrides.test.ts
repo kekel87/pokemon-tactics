@@ -26,6 +26,18 @@ describe("committed reference abilities.json — game-specific descriptions", ()
     expect(healer?.longDescription).toEqual(expected);
   });
 
+  it.each(["drizzle", "drought", "sand-stream", "snow-warning"])(
+    "%s tells how long its weather lasts, in fr/en/es",
+    (id) => {
+      const turns = loadData().abilityRegistry.get(id)?.weatherAutoSetter?.turns;
+      const text = abilities.find((ability) => ability.id === id)?.shortDescription;
+      expect(turns).toBeGreaterThan(0);
+      expect(text?.en).toContain(`for ${turns} turns`);
+      expect(text?.fr).toContain(`pour ${turns} tours`);
+      expect(text?.es).toContain(`durante ${turns} turnos`);
+    },
+  );
+
   it("every override targets an ability present in the reference", () => {
     const knownIds = new Set(abilities.map((ability) => ability.id));
     expect(Object.keys(ABILITY_DESCRIPTION_OVERRIDES).filter((id) => !knownIds.has(id))).toEqual(
