@@ -1,4 +1,5 @@
 import type { AdventureItemId } from "@pokemon-tactic/core";
+import type { AdventureTrainer } from "./adventure-trainer";
 
 /**
  * La trame d'une région en données (plan 322) : le moteur (`packages/app/src/adventure/story/storyline.ts`)
@@ -162,6 +163,12 @@ export interface RegionRival<Text extends string> extends StoryPerson<Text> {
   readonly champion?: { readonly intro: Text; readonly won: Text };
 }
 
+/** Un autre rival de la région (Bianca, N) : ses combats portent sa classe. */
+export interface OtherRival<Text extends string> extends RegionRival<Text> {
+  /** Comme `RegionStory.rivalStarters` ; sans lui, son équipe est la même pour tous les joueurs. */
+  readonly starters?: Readonly<Record<string, readonly string[]>>;
+}
+
 /** Ce que vendent les Boutiques. */
 export interface RegionShops {
   readonly everywhere: readonly AdventureItemId[];
@@ -195,8 +202,10 @@ export interface RegionStory<Text extends string> {
   readonly starters: readonly string[];
   /** Le starter du joueur → celui du rival, avec ses évolutions. */
   readonly rivalStarters: Readonly<Record<string, readonly string[]>>;
-  /** Les champions dans l'ordre du jeu, avec leur badge. */
+  /** Les champions dans l'ordre du jeu, avec leur badge ; ceux d'une même Arène donnent le même (`leaderAgainst`). */
   readonly badgeOfLeader: Readonly<Record<string, string>>;
+  /** Le starter du joueur → le champion qu'il affronte, dans une Arène qui en a plusieurs. */
+  readonly leaderAgainst?: Readonly<Record<string, string>>;
   /**
    * Badge → niveau jusqu'où il fait obéir un Pokémon venu d'une autre région (decision-1212), du plus bas
    * au plus haut ; le dernier les fait tous obéir.
@@ -207,6 +216,8 @@ export interface RegionStory<Text extends string> {
   /** Ce qu'on dit au nouveau Maître, juste avant le Hall d'Honneur. */
   readonly congratulations: readonly SpokenLine<Text>[];
   readonly rival: RegionRival<Text>;
+  /** Classe de dresseur → les rivaux en plus du premier. */
+  readonly otherRivals?: Readonly<Record<string, OtherRival<Text>>>;
   readonly visits: readonly StoryVisit<Text>[];
   readonly shops: RegionShops;
   readonly rivalStages: readonly RivalStage<Text>[];
@@ -224,6 +235,33 @@ export interface RegionStory<Text extends string> {
   readonly questSteps: readonly QuestStep[];
   /** Les lieux en cul-de-sac : personne ne les traverse, on n'y voit aucun sauvage de loin. */
   readonly placesWithoutSighting: readonly string[];
+}
+
+/** Les badges de la région, une fois chacun, dans l'ordre du jeu. */
+export const badgesOf = ({
+  badgeOfLeader,
+}: Pick<RegionStory<string>, "badgeOfLeader">): readonly string[] => [
+  ...new Set(Object.values(badgeOfLeader)),
+];
+
+/** Ce dresseur se bat-il contre un joueur qui a pris ce starter ? Seuls les rivaux et certains champions choisissent. */
+export function facesStarter(
+  { rivalStarters, otherRivals, leaderAgainst = {} }: RegionStory<string>,
+  { id, kind, classId, team }: AdventureTrainer,
+  starter: string | null,
+): boolean {
+  if (kind === "gym-leader") {
+    return !Object.values(leaderAgainst).includes(id) || leaderAgainst[starter ?? ""] === id;
+  }
+  if (kind !== "rival" && kind !== "champion") {
+    return true;
+  }
+  const other = otherRivals?.[classId];
+  if (other !== undefined && other.starters === undefined) {
+    return true;
+  }
+  const own = (other?.starters ?? rivalStarters)[starter ?? ""] ?? [];
+  return team.some((member) => own.includes(member.species));
 }
 
 /** Le drapeau d'un légendaire rencontré. */

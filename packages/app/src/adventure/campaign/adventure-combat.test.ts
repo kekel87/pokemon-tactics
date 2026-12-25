@@ -85,7 +85,7 @@ describe("buildAdventureCombat, portraits of the trainers", () => {
 });
 
 describe("a battle against several trainers (plan 313)", () => {
-  const pair = gymLineup("celadon-city").slice(0, 2);
+  const pair = gymLineup(newAdventureSave("Red"), "celadon-city").slice(0, 2);
   const encounter = {
     kind: "trainer",
     nodeId: "celadon-city",

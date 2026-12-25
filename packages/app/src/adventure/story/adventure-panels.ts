@@ -9,6 +9,7 @@ import {
 } from "@pokemon-tactic/core";
 import {
   adventureSpecies,
+  badgesOf,
   getMoveName,
   getPokemonName,
   getTypeName,
@@ -472,7 +473,7 @@ function textChip(label: string): HTMLElement {
 /** Les badges de la région en cours ; ceux qui manquent restent en creux. */
 function badgeCase(save: AdventureSave): HTMLElement {
   const row = el("div", "adv-badges");
-  for (const badge of Object.values(regionOf(save).story.badgeOfLeader)) {
+  for (const badge of badgesOf(regionOf(save).story)) {
     const owned = save.badges.includes(badge);
     const slot = el("span", "adv-badge");
     slot.title = badgeName(badge);
