@@ -2,7 +2,7 @@ import {
   ADVENTURE_ITEMS,
   type AdventureItemEffect,
   AdventureItemEffectKind,
-  type AdventureItemId,
+  AdventureItemId,
   experienceForLevel,
   isAdventureItemId,
   MAX_LEVEL,
@@ -17,7 +17,7 @@ import {
   loadData,
 } from "@pokemon-tactic/data";
 import { createTypeChip } from "@pokemon-tactic/ui-dom";
-import { getLanguage } from "../../i18n";
+import { getLanguage, t } from "../../i18n";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
 import { getTypeIconUrl } from "../../team/asset-paths";
@@ -490,14 +490,16 @@ function badgeCase(save: AdventureSave): HTMLElement {
   return row;
 }
 
-function effectText(effect: AdventureItemEffect): string {
+function effectText(itemId: AdventureItemId, effect: AdventureItemEffect): string {
   switch (effect.kind) {
     case AdventureItemEffectKind.Heal:
       return story("panel.heals", { hp: effect.hp });
     case AdventureItemEffectKind.Cure:
       return story(`panel.cures.${effect.cures}`);
     case AdventureItemEffectKind.Ball:
-      return story("panel.catchRate", { bonus: effect.ballBonus });
+      return itemId === AdventureItemId.MasterBall
+        ? t("item.effect.sureCatch")
+        : story("panel.catchRate", { bonus: effect.ballBonus });
     case AdventureItemEffectKind.Evolve:
       return story("panel.evolves");
   }
@@ -513,7 +515,7 @@ function itemRow(
     itemName(itemId),
     detail,
     actions,
-    effectText(ADVENTURE_ITEMS[itemId].effect),
+    effectText(itemId, ADVENTURE_ITEMS[itemId].effect),
   );
 }
 
