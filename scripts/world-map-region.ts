@@ -48,6 +48,12 @@ export interface AddedStep {
   readonly water?: true;
 }
 
+/** Une ville ou un lieu posé à la main, en pixels de carte. */
+export type AddedSite = { readonly id: string; readonly at: Point } & (
+  | { readonly size: TownSize }
+  | { readonly style: PlaceStyle }
+);
+
 /** Une liaison posée à la main ; droite, ou coudée par `elbows`. */
 export interface AddedLink {
   readonly from: string;
@@ -56,6 +62,8 @@ export interface AddedLink {
 }
 
 export interface RegionMap {
+  /** Dossier hors git du prototype de la région, quand ce n'est pas le P10. */
+  readonly sources?: string;
   /** Le nom de la région dans le prototype. */
   readonly name: string;
   readonly start: string;
@@ -107,6 +115,7 @@ export interface RegionMap {
    */
   readonly stepsOfRoute?: Readonly<Record<number, readonly number[]>>;
   readonly movedSteps?: Readonly<Record<string, Point>>;
+  readonly addedSites?: readonly AddedSite[];
   readonly addedSteps?: readonly AddedStep[];
   readonly addedLinks?: readonly AddedLink[];
 }

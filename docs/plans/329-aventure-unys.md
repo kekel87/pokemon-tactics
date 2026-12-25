@@ -1,6 +1,6 @@
 # Plan 329 : Aventure, Unys en solo
 
-**Statut : en cours** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
+**Statut : carte et données écrites, trame à écrire ; Unys n'est pas encore jouable** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
 328, même méthode et même socle · Décisions relues : `decision-1212`, `1217`, `1222`, `1228`, `1234`,
 `journal-iterations-carte-du-monde`, `question-ouverte-carte-souterrains-vol-bicyclette-etapes`.
 
@@ -31,6 +31,9 @@ données sont des fichiers binaires extraits de la ROM (`files/`), que nous ne p
 sauvages et les dresseurs. Bulbapedia refuse les demandes page par page : le script passe par son API, vingt pages par
 appel.
 
+**Trous des sources** : la place exacte des dresseurs (l'ordre des pages en tient lieu) ; les dresseurs de la Route
+Victoire, absents de sa page ; l'espagnol des lieux, absent de PokeAPI, à lire dans les liens de Poképédia.
+
 **Noir ou Blanc** : Noir est la base. Blanc change des sauvages, donne Zekrom au joueur et Reshiram à N, remplace la
 Ville Noire par la Forêt Blanche, et Watson par Iris à l'Arène de Janusia.
 
@@ -40,6 +43,32 @@ Le prototype P10 s'arrête au Japon. `pnpm build-unova-terrain` peint les deux c
 P10 (`world-map-relief.ts`), puis `build-world-map` et `pack-world-map` travaillent comme ailleurs. Aucune image
 générée : la côte vient de l'esquisse, l'altitude et les forêts de mesures réelles. New York n'a ni désert ni haute
 montagne au nord de Janusia : le Désert Délassant et la montagne de la Route Victoire sont peints à leur place du jeu.
+
+106 étapes, villes et lieux, 106 liaisons (`unova-map.ts`). Les villes et les routes sont posées à la main dans
+`world-map-unova.ts`.
+
+## Ce qui est écrit
+
+| Donnée | Nombre | Fichier (`packages/data/src/adventure/`) |
+|---|---|---|
+| Étapes, villes et lieux de la carte | 106, reliés par 106 liaisons | `unova-map.ts` (généré) |
+| Étapes avec des sauvages | 90 | `unova-encounters.ts` (généré) |
+| Dresseurs | 345, dont 10 Champions, 6 de la Ligue et les combats de Bianca, Tcheren et N de la tranche 1 | `unova-trainers.ts` (généré) |
+
+## Reste à faire pour la tranche 1
+
+1. **Treize espèces des tables n'existent pas dans le jeu** (ni fiche jouable, ni sprite) : amoonguss, blitzle,
+   bouffalant, carracosta, crustle, frillish, shelmet, simipour, simisear, throh, tirtouga, tranquill, zebstrika.
+   Blitzle vit dès la Route 3. Les ajouter au jeu ou les retirer des tables : à trancher.
+2. Brancher la région : `AdventureRegionId.Unova`, `UNOVA_REGION`, l'allure de la carte, l'atlas (`pack-world-map`).
+3. Écrire `unova-story.ts`, `unova-text.ts`, `unova-evolutions.ts`, les sauvegardes d'essai, et ajouter Unys à
+   `ALL_REGIONS`.
+4. Étendre la trame commune, dans un commit à part : **deux rivaux** (`RegionStory.rival` et `rivalStarters` n'en
+   connaissent qu'un) et **le premier champion choisi par le starter** (`badgeOfLeader` en attend un par badge) :
+   Armando contre Vipélierre, Noa contre Gruikui, Rachid contre Moustillon.
+5. Donner un personnage aux classes nouvelles (`trainer-characters.ts`) : backpacker, bianca, cheren, dancer, harlequin,
+   n, nurse-trainer, nursery-aide, pilot, plasma-grunt, preschooler, unova-clerk, waiter ; vérifier leurs noms français,
+   écrits dans `build-unova-data.ts` sans source relevée.
 
 ## Tranches
 
@@ -57,3 +86,8 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre
 - **La carte suit les trois pistes laissées sans réponse** sur Unys : Volucité en vraie ville, les ponts, plus de relief.
 - **L'altitude réelle est exagérée** ×2,4, car les collines de New York sont basses à cette échelle.
 - **Pas de saisons** : les lieux et les sauvages sont ceux que toutes les saisons partagent, à parts égales.
+- **Les places de la carte** : Vaguelone et Ville Noire glissent un peu pour des routes en angles droits ; l'îlot du
+  Labo P2 est ajouté, l'esquisse ne l'avait pas.
+- **Écartés** : les dresseurs qui changent chaque jour (Méanville, Vaguelone, Ville Noire), la Maison des Combats, trois
+  combats après un échange, le sous-sol des Vestiges du Rêve et celui de la Veine Souterraine, une éleveuse derrière l'eau
+  de la Route 3, deux sbires d'après la Ligue.

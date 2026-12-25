@@ -15,7 +15,7 @@ const OUTPUT = resolve(ROOT, "packages/data/src/adventure");
 /** En dessous, l'espèce n'est qu'un créneau rare d'une seule version à une seule heure. */
 const MIN_WEIGHT = 1;
 
-/** Le clone de la décompilation donné par `--sources`. */
+/** Le clone de la décompilation, ou le relevé des wikis, donné par `--sources`. */
 export function openSources(region: string): {
   readonly path: (path: string) => string;
   readonly read: (path: string) => string;
@@ -23,7 +23,7 @@ export function openSources(region: string): {
 } {
   const { sources } = parseArgs({ options: { sources: { type: "string" } } }).values;
   if (sources === undefined) {
-    throw new Error(`Usage : pnpm build-${region}-data --sources <clone de la décompilation>`);
+    throw new Error(`Usage : pnpm build-${region}-data --sources <dossier des sources>`);
   }
   const path = (inside: string): string => resolve(sources, inside);
   const read = (inside: string): string => readFileSync(path(inside), "utf8");
@@ -179,8 +179,18 @@ export function placeAlongPath(
       standing.set(trainer.constant, alongPath(trainer));
     }
   }
-  const ordered = [...standing].sort(([, left], [, right]) => left - right);
-  return ordered.map(([constant], index) => ({
+  return shareOut(
+    [...standing].sort(([, left], [, right]) => left - right).map(([constant]) => constant),
+    { nodes, ...(siteId === undefined ? {} : { site: siteId }) },
+  );
+}
+
+/** Des dresseurs déjà dans l'ordre du chemin, répartis entre les étapes de leur place. */
+export function shareOut(
+  ordered: readonly string[],
+  { nodes, site: siteId }: Placement,
+): PlacedTrainer[] {
+  return ordered.map((constant, index) => ({
     constant,
     node: nodes[Math.floor((index * nodes.length) / ordered.length)] ?? "",
     ...(siteId === undefined ? {} : { site: siteId }),
@@ -214,6 +224,7 @@ export function writeRegion({
   encounterNotes,
   trainers,
   trainerNotes,
+  nameSource = "la décompilation",
   leftOut,
   leftOutReasons,
 }: {
@@ -223,6 +234,7 @@ export function writeRegion({
   readonly encounterNotes: readonly string[];
   readonly trainers: readonly AdventureTrainer[];
   readonly trainerNotes: readonly string[];
+  readonly nameSource?: string;
   /** Plan laissé → ses dresseurs. */
   readonly leftOut: ReadonlyMap<string, number>;
   readonly leftOutReasons: Readonly<Record<string, string>>;
@@ -242,7 +254,7 @@ export const ${region.toUpperCase()}_ENCOUNTERS: Readonly<Record<string, readonl
   );
   writeModule(
     `${id}-trainers.ts`,
-    `${header([...trainerNotes, "Les prénoms des dresseurs de route sont ceux de la décompilation (EN), comme à Kanto."])}
+    `${header([...trainerNotes, `Les prénoms des dresseurs de route sont ceux de ${nameSource} (EN), comme à Kanto.`])}
 import type { AdventureTrainer } from "./adventure-trainer";
 
 export const ${region.toUpperCase()}_TRAINERS: readonly AdventureTrainer[] = ${JSON.stringify(trainers)};

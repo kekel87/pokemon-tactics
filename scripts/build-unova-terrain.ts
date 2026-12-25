@@ -151,7 +151,11 @@ const land = (x: number, y: number): boolean => {
   if (x < 0 || y < 0 || x >= width || y >= height) {
     return false;
   }
-  return sketch(x, y) > 0.5 + (noise(x, y) - 0.5) * 0.45;
+  const rough = (noise(x, y) - 0.5) * 0.45;
+  return (
+    sketch(x, y) > 0.5 + rough ||
+    UNOVA_SKETCH.islets.some((islet) => inEllipse(x, y, islet) + rough < 1)
+  );
 };
 const isDesert = (x: number, y: number): boolean =>
   inEllipse(x, y, UNOVA_SKETCH.desert) + (noise(x, y) - 0.5) * 0.35 < 1;
@@ -181,10 +185,12 @@ const FORESTS: Readonly<Record<string, string>> = {
   "141,186,141": "sapin",
 };
 const SPECIES = ["sapin-enneige", "sapin", "feuillu", "feuillu-rond", "palmier"];
-const TREE_SPACING = 21;
+const TREE_SPACING = 12;
+/** Des bosquets, comme au P10 : la part d'une forêt où des arbres sont dessinés. */
+const inGrove = (x: number, y: number): boolean => noise(x / 7, y / 7) > 0.7;
 /** Au-dessus, la roche (limite des arbres du P10). */
 const TREE_LINE = 1900;
-const TREE_SCALE = 0.6;
+const TREE_SCALE = 1;
 const trees: [number, number, number, number][] = [];
 for (let y = TREE_SPACING; y < height; y += TREE_SPACING) {
   for (let x = TREE_SPACING; x < width; x += TREE_SPACING) {
@@ -192,7 +198,13 @@ for (let y = TREE_SPACING; y < height; y += TREE_SPACING) {
     const py = Math.round(y + (random() - 0.5) * TREE_SPACING * 0.8);
     const species = FORESTS[landCover(px, py).join(",")];
     const inland = [-4, 4].every((shift) => land(px + shift, py) && land(px, py + shift));
-    if (species !== undefined && inland && !isDesert(px, py) && altitude(px, py) < TREE_LINE) {
+    if (
+      species !== undefined &&
+      inland &&
+      inGrove(px, py) &&
+      !isDesert(px, py) &&
+      altitude(px, py) < TREE_LINE
+    ) {
       trees.push([px, py, SPECIES.indexOf(species), TREE_SCALE]);
     }
   }
