@@ -3,6 +3,7 @@ import {
   type AdventureRegion,
   getLocationName,
   getPokemonName,
+  HoennFlag,
   JohtoFlag,
   legendFlag,
   type QuestGoal,
@@ -85,6 +86,11 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [JohtoFlag.CardKey]: "Carte Magnétique",
   [JohtoFlag.KimonoGirlsBeaten]: "Kimonos",
   [JohtoFlag.HallOfFame]: "Ligue Pokémon",
+  [HoennFlag.PokedexReceived]: "Pokédex",
+  [HoennFlag.DevonPartsSaved]: "Pack Devon",
+  [HoennFlag.LetterReceived]: "Lettre reçue",
+  [HoennFlag.BrineyBoat]: "Bateau de M. Marco",
+  [HoennFlag.LetterDelivered]: "Lettre livrée",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

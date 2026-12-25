@@ -11,6 +11,7 @@ import {
   type StoryCondition,
   type StorySite,
   type StoryVisit,
+  type WildEncounterSlot,
 } from "@pokemon-tactic/data";
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
@@ -281,10 +282,14 @@ function lockReason(save: AdventureSave, lock: EdgeLock<StoryKey>): StoryKey | n
 
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
-  const lock = regionOf(save).story.edgeLocks.find(
-    ({ between }) => between.includes(from) && between.includes(to),
-  );
-  return lock === undefined ? null : lockReason(save, lock);
+  const { edgeLocks, unfinished } = regionOf(save).story;
+  const isHere = (between: readonly string[]) => between.includes(from) && between.includes(to);
+  const lock = edgeLocks.find(({ between }) => isHere(between));
+  const reason = lock === undefined ? null : lockReason(save, lock);
+  if (reason !== null || unfinished === undefined) {
+    return reason;
+  }
+  return unfinished.between.some(isHere) ? unfinished.reason : null;
 }
 
 /** Le joueur a-t-il déjà eu ce que donne cette visite ? */
@@ -442,8 +447,17 @@ function wildCount(teamSize: number, random: () => number): number {
   return 1 + Math.floor(random() * most);
 }
 
+/** Les sauvages de cette étape, ou `undefined` quand elle n'en a pas, ou pas encore. */
+export function wildTableAt(
+  save: AdventureSave,
+  nodeId: string,
+): readonly WildEncounterSlot[] | undefined {
+  const { encounters, story } = regionOf(save);
+  return meets(save, story.wildsWaitFor?.[nodeId]) ? encounters[nodeId] : undefined;
+}
+
 export function hasWildPokemon(save: AdventureSave, nodeId: string): boolean {
-  return regionOf(save).encounters[nodeId] !== undefined;
+  return wildTableAt(save, nodeId) !== undefined;
 }
 
 export function rollWildFoes(
@@ -451,7 +465,7 @@ export function rollWildFoes(
   nodeId: string,
   random: () => number = Math.random,
 ): WildFoe[] {
-  const table = regionOf(save).encounters[nodeId];
+  const table = wildTableAt(save, nodeId);
   if (table === undefined || table.length === 0) {
     return [];
   }

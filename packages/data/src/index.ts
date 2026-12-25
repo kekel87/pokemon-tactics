@@ -2,6 +2,7 @@ export { abilityHandlers } from "./abilities/ability-definitions";
 export {
   type AdventureRegion,
   AdventureRegionId,
+  HOENN_REGION,
   JOHTO_REGION,
   KANTO_REGION,
 } from "./adventure/adventure-region";
@@ -11,6 +12,9 @@ export type {
   AdventureTrainerKind,
   AdventureTrainerMember,
 } from "./adventure/adventure-trainer";
+export { HoennFlag } from "./adventure/hoenn-story";
+export { HOENN_TRAINERS } from "./adventure/hoenn-trainers";
+export { loadHoennWorldMap } from "./adventure/hoenn-world-map";
 export type { LevelEvolution } from "./adventure/johto-evolutions";
 export { JohtoFlag } from "./adventure/johto-story";
 export { JOHTO_TRAINERS } from "./adventure/johto-trainers";

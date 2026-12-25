@@ -8,6 +8,7 @@ import {
   rollWildFoes,
   type StoryEvent,
   sleepingSnorlaxes,
+  wildTableAt,
 } from "./storyline";
 
 /**
@@ -29,7 +30,10 @@ const WINS_PER_RENEWAL = 5;
 /** Les étapes où un sauvage peut se voir de loin : celles qu'on traverse. */
 function sightingNodes(save: AdventureSave): string[] {
   const { encounters, story } = regionOf(save);
-  return Object.keys(encounters).filter((nodeId) => !story.placesWithoutSighting.includes(nodeId));
+  return Object.keys(encounters).filter(
+    (nodeId) =>
+      !story.placesWithoutSighting.includes(nodeId) && wildTableAt(save, nodeId) !== undefined,
+  );
 }
 
 /** Un sauvage à dessiner sur son étape : l'espèce du premier du groupe. */
@@ -90,7 +94,7 @@ export function recordCrossing(save: AdventureSave): void {
 
 /** Les sauvages qui surprennent Red sur l'étape qu'il traverse, ou `null`. */
 export function ambushAt(save: AdventureSave, nodeId: string): WildFoe[] | null {
-  const table = regionOf(save).encounters[nodeId];
+  const table = wildTableAt(save, nodeId);
   const random = createPrng(
     seedOf(`${save.createdAt}|${nodeId}|crossing|${save.wilds?.crossings ?? 0}`),
   );

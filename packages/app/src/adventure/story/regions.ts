@@ -2,6 +2,7 @@ import {
   type AdventureRegion,
   AdventureRegionId,
   type AdventureTrainer,
+  HOENN_REGION,
   JOHTO_REGION,
   KANTO_REGION,
 } from "@pokemon-tactic/data";
@@ -12,6 +13,7 @@ import type { StoryKey } from "./story-text";
 export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKey>>> = {
   [AdventureRegionId.Kanto]: KANTO_REGION,
   [AdventureRegionId.Johto]: JOHTO_REGION,
+  [AdventureRegionId.Hoenn]: HOENN_REGION,
 };
 
 export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);
