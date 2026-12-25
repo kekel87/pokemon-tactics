@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "teams": {
+    "9d6963f3-0b54-4b39-9806-2e94af8fadbb": {
+      "id": "9d6963f3-0b54-4b39-9806-2e94af8fadbb",
+      "name": "Équipe à l'arraché « 1 » 🐉 <b>",
+      "slots": [
+        {
+          "pokemonId": "persian",
+          "ability": "technician",
+          "nature": "jolly",
+          "moveIds": ["slash", "fury-swipes", "bite", "nasty-plot"],
+          "statSpread": {
+            "attack": 31,
+            "spDefense": 0,
+            "speed": 31
+          },
+          "heldItemId": "life-orb",
+          "gender": "female"
+        },
+        {
+          "pokemonId": "lapras",
+          "ability": "water-absorb",
+          "nature": "modest",
+          "moveIds": ["ice-beam", "surf", "thunderbolt", "sing"],
+          "statSpread": {
+            "hp": 4,
+            "spAttack": 31,
+            "speed": 31
+          },
+          "heldItemId": "leftovers",
+          "gender": "male"
+        },
+        {
+          "pokemonId": "electrode",
+          "ability": "static",
+          "nature": "timid",
+          "moveIds": ["thunder-wave", "thunderbolt", "discharge", "self-destruct"],
+          "statSpread": {
+            "spAttack": 0,
+            "spDefense": 0,
+            "speed": 31
+          },
+          "heldItemId": "heavy-duty-boots",
+          "gender": "genderless"
+        }
+      ],
+      "createdAt": 1798191609909,
+      "updatedAt": 1798191610044
+    },
+    "capacites-perdues": {
+      "id": "capacites-perdues",
+      "name": "Capacités perdues",
+      "slots": [
+        {
+          "pokemonId": "kecleon",
+          "ability": "color-change",
+          "nature": "calm",
+          "moveIds": ["toxic", "scratch", "psybeam", "shadow-claw"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          },
+          "heldItemId": "leftovers"
+        },
+        {
+          "pokemonId": "zangoose",
+          "ability": "immunity",
+          "nature": "adamant",
+          "moveIds": ["take-down", "false-swipe", "crush-claw", "swords-dance"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          },
+          "heldItemId": "life-orb"
+        },
+        {
+          "pokemonId": "registeel",
+          "ability": "clear-body",
+          "nature": "adamant",
+          "moveIds": ["stomp", "metal-claw", "take-down", "iron-head"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          }
+        }
+      ],
+      "createdAt": 1766000001000,
+      "updatedAt": 1766000001000
+    },
+    "incomplete": {
+      "id": "incomplete",
+      "name": "Incomplète",
+      "slots": [
+        {
+          "pokemonId": "pikachu",
+          "ability": "static",
+          "nature": "adamant",
+          "moveIds": [],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          }
+        },
+        {
+          "pokemonId": "ditto",
+          "ability": "limber",
+          "nature": "adamant",
+          "moveIds": ["transform"],
+          "statSpread": {}
+        }
+      ],
+      "createdAt": 1766000003000,
+      "updatedAt": 1766000003000
+    },
+    "doublons": {
+      "id": "doublons",
+      "name": "Doublons",
+      "slots": [
+        {
+          "pokemonId": "raichu",
+          "ability": "static",
+          "nature": "adamant",
+          "moveIds": ["thunderbolt"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          }
+        },
+        {
+          "pokemonId": "raichu",
+          "ability": "static",
+          "nature": "adamant",
+          "moveIds": ["thunder"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          }
+        },
+        {
+          "pokemonId": "abra",
+          "ability": "synchronize",
+          "nature": "adamant",
+          "moveIds": ["teleport"],
+          "statSpread": {
+            "hp": 2,
+            "attack": 32,
+            "speed": 32
+          }
+        }
+      ],
+      "createdAt": 1766000004000,
+      "updatedAt": 1766000004000
+    }
+  }
+}

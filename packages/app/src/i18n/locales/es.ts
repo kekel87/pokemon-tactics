@@ -447,6 +447,8 @@ const es: Translations = {
   "replay.bar.position": "Acción {current} / {total}",
   "menu.resumeBattle": "Reanudar combate",
   "menu.resumeBattle.connecting": "Reconectando…",
+  "menu.resumeBattle.lost":
+    "El combate interrumpido ya no se puede reanudar: viene de otra versión del juego o su partida guardada está dañada.",
   "menu.resumeBattle.error.addressBusy":
     "Tu puesto aún no está libre. Vuelve a intentarlo en unos segundos.",
   "menu.settings": "Ajustes",
@@ -1178,6 +1180,10 @@ const es: Translations = {
     "{first} y {second} tienen el mismo número de Pokédex: un solo puesto por especie en un equipo, formas incluidas.",
   "teamBuilder.lostMove": "Esta especie ya no aprende este movimiento",
   "teamBuilder.lostMoves": "{pokemon} ya no aprende: {moves}.",
+  "teamBuilder.unreadable":
+    "Algunos equipos guardados no se han podido abrir. Se conserva una copia en este dispositivo.",
+  "teamBuilder.exportUnreadable": "Exportar la copia",
+  "teamBuilder.exportUnreadableNumbered": "Exportar la copia n.º {number}",
   "teamBuilder.showdown": "⇄ Showdown",
   "teamBuilder.clearAll": "Vaciar todo",
   "teamBuilder.clearAllConfirmTitle": "Vaciar equipo",
