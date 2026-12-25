@@ -555,10 +555,10 @@ describe("journal de combat — rendu FR/EN avec les vraies locales", () => {
       ).toBeNull();
     });
 
-    it("returns null for ConfusionRedirected", () => {
+    it("returns null for ConfusionResisted", () => {
       expect(
         formatBattleEvent(
-          { type: BattleEventType.ConfusionRedirected, pokemonId: "pika" },
+          { type: BattleEventType.ConfusionResisted, pokemonId: "pika" },
           frContext,
         ),
       ).toBeNull();
