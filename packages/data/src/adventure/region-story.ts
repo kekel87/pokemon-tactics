@@ -261,6 +261,8 @@ export interface RegionStory<Text extends string> {
   readonly sites: readonly StorySite<Text>[];
   readonly legends: readonly Legend[];
   readonly gifts: readonly Gift<Text>[];
+  /** Les dresseurs des routes n'arrêtent personne : ils se battent si le joueur les défie, comme à Paldea. */
+  readonly trainersOnRequest?: true;
   /** Étapes dont les dresseurs ne défient le joueur qu'une fois la condition remplie. */
   readonly trainersWaitFor?: Readonly<Record<string, StoryCondition>>;
   /** Étapes sans aucun sauvage tant que la condition n'est pas remplie. */
