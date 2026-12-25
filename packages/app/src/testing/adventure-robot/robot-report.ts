@@ -62,6 +62,8 @@ export interface FightRecord {
   readonly foeLevels: readonly number[];
   /** Toute l'équipe, à l'entrée du combat. */
   readonly teamLevels: readonly number[];
+  /** Part des PV de l'équipe à l'entrée du combat, de 0 à 1. */
+  readonly health: number;
   readonly won: boolean;
   readonly stalled: boolean;
   /** Tours d'un combattant, tous camps confondus. */
