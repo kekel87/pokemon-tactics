@@ -2,7 +2,7 @@ import { describeRegion } from "../testing/describe-region";
 import { UNOVA_REGION } from "./adventure-region";
 import { unovaMap } from "./unova-map";
 
-/** La première tranche (plan 329) s'arrête à l'entrée de la Forêt d'Empoigne. */
+/** Écrite jusqu'au badge Volt (plan 329) : la suite commence à Port Yoneuve. */
 const OPENED = new Set([
   "nuvema-town",
   "accumula-town",
@@ -11,8 +11,16 @@ const OPENED = new Set([
   "wellspring-cave",
   "nacrene-city",
   "pinwheel-forest-east",
+  "pinwheel-forest-2",
+  "pinwheel-forest-west",
+  "castelia-city",
+  "liberty-garden",
+  "desert-resort",
+  "relic-castle",
+  "nimbasa-city",
+  "lostlorn-forest",
 ]);
-const isOpened = (id: string): boolean => OPENED.has(id) || /^unova-route-[123]-/.test(id);
+const isOpened = (id: string): boolean => OPENED.has(id) || /^unova-route-([1-5]|16)-/.test(id);
 
 await describeRegion(UNOVA_REGION, {
   nodes: 106,
@@ -21,7 +29,7 @@ await describeRegion(UNOVA_REGION, {
   placesCrossed: 4,
   beyondTheSea: "liberty-garden",
   sharedNodes: ["pokemon-league", "victory-road-2", "victory-road-north", "victory-road-south"],
-  rivalFights: 7,
+  rivalFights: 10,
   stepsWithoutWilds: [],
   neverOpened: unovaMap.nodes
     .map(({ id }) => id)
