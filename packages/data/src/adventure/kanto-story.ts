@@ -120,6 +120,7 @@ export const KANTO_STORY = {
     { badge: "earth-badge", level: MAX_LEVEL },
   ],
   championFlag: KantoFlag.HallOfFame,
+  congratulations: [{ by: OAK, text: "oak.hallOfFame" }],
   rival: {
     ...BLUE,
     won: "rival.won",
