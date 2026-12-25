@@ -202,6 +202,59 @@ export const SINNOH_FR = {
   "sinnoh.site.spearPillar": "Arrêter Hélio",
   "sinnoh.reward.spearPillar":
     "Dans le Monde Distorsion, Hélio s'incline et disparaît. Dialga et Palkia sont repartis, Sinnoh est sauvée. Mais l'ombre qui a tout emporté est encore là : Giratina t'observe.",
+  "person.volkner": "Tanguy",
+  "sinnoh.lock.sunyshore":
+    "La route de Rivamar est coupée : la ville est en panne de courant. Reviens plus tard.",
+  "sinnoh.visit.volkner": "Phare Panorama",
+  "sinnoh.volkner.lighthouse":
+    "… Alors c'est toi, le nouveau challenger ? Mes combats ne me font plus rien. Si tu me déçois, je pars défier la Ligue. Mais le plus fort des champions de Sinnoh va tout donner !",
+  "sinnoh.volkner.gone":
+    "Tanguy rentre à son Arène. Son ami Adrien, du Conseil 4, te glisse : « Offre-lui un combat brûlant ! »",
+  "sinnoh.lock.gymVolkner": "L'Arène est vide. Tanguy contemple la mer depuis le phare.",
+  "leader.volkner.intro":
+    "… Bon. Je suis Tanguy, le champion de Rivamar. On me dit le meilleur de Sinnoh, mais tout m'ennuie. Fais-moi retrouver la joie de combattre !",
+  "leader.volkner.won":
+    "Ha, ha, ha ! Je ne m'étais pas autant amusé depuis une éternité ! Voici le Badge Phare, ton huitième.\nAvec lui et la CS Cascade, la Route 223 te mène à la Ligue.",
+  "sinnoh.lock.waterfall":
+    "Une cascade ferme la route de la Ligue. Il faudrait la CS Cascade et le Badge Phare.",
+  "sinnoh.rival.league":
+    "Une minute, {name} ! Tu vas défier la Ligue, hein ? Moi aussi ! Voyons lequel de nous deux le mérite !",
+  "sinnoh.lock.badges":
+    "Le gardien compte tes Badges de Sinnoh : il en faut huit pour défier la Ligue.",
+  "leader.aaron.intro":
+    "Bienvenue à la Ligue Pokémon ! Je suis Aaron, du Conseil 4. J'adore les Pokémon Insecte : ils sont redoutables, et si beaux !",
+  "leader.aaron.won":
+    "J'ai perdu avec les plus beaux des Insectes… C'est moi qui n'étais pas à la hauteur. Allez, à l'entraînement ! Continue, on t'attend.",
+  "leader.bertha.intro":
+    "Tiens, tiens ! Quel adorable dresseur, et du cran, avec ça ! Je suis Terry, j'ai un faible pour les Pokémon Sol. Montre donc à une vieille dame ce que tu as appris.",
+  "leader.bertha.won":
+    "Tu es quelqu'un, mon petit ! Tes Pokémon et toi ne faites qu'un, voilà ta force. Tu iras aussi loin que tu voudras.",
+  "leader.flint.intro":
+    "Yo ! Je comptais les jours ! Tanguy m'a raconté Rivamar : tu as rallumé la flamme. Moi, c'est Adrien, et mon type, c'est le Feu. Fais voir comme tu brûles !",
+  "leader.flint.won": "… Ouf. Brûlé jusqu'à la dernière braise !",
+  "leader.lucian.intro":
+    "Tu tombes bien, je viens de finir mon livre. Je suis Lucio, et j'emploie le type Psy. On me dit le plus fort du Conseil 4 : j'y mettrai donc tout mon talent.",
+  "leader.lucian.won":
+    "Félicitations, tu as vaincu le Conseil 4. Mais il reste le Maître de la Ligue, bien plus fort que nous. Avance.",
+  "leader.cynthia.intro":
+    "Te voilà ! Merci pour le Mont Couronné, et pour le Monde Distorsion. Tes Pokémon et toi avez franchi chaque épreuve, et je le sens. Assez parlé : moi, Cynthia, Maître de la Ligue, j'accepte ton défi !",
+  "leader.cynthia.won":
+    "Quel combat exceptionnel ! Tu as la passion et le sang-froid. Ensemble, vous surmonterez tout. Tu es le nouveau Maître de la Ligue : suis-moi !",
+  "sinnoh.site.victoryRoadDepths": "Fond de la Route Victoire",
+  "sinnoh.lock.victoryRoadDepths":
+    "Un dresseur barre l'accès : « Seul un Maître de la Ligue passe par ici. »",
+  "sinnoh.reward.victoryRoadDepths":
+    "Plus personne ne se dresse devant toi, jusqu'au fond de la grotte.",
+  "sinnoh.lock.route224": "La Route 224 est réservée aux Maîtres de la Ligue.",
+  "sinnoh.lock.boat":
+    "Le marin attend au port : « Mon bateau pour l'Aire de Combat ? Seulement pour un Maître de la Ligue ! »",
+  "sinnoh.rival.fightArea":
+    "{name} ! T'en as mis du temps, je te colle cent millions d'amende ! Bon, oublie. Un Maître de la Ligue, ça se combat !",
+  "sinnoh.site.starkMountain": "Suivre la Team Galaxie",
+  "sinnoh.reward.starkMountain":
+    "Mars et Jupiter rendent leur uniforme, et le vieux Pluton est arrêté. La Pierre Magma est remise à sa place, mais trop tard : au fond du volcan, Heatran s'est réveillé !",
+  "sinnoh.rival.survivalArea":
+    "Hé, {name} ! Tu n'es pas le seul à devenir plus fort. Je vais te le prouver, on y va !",
   "sinnoh.lock.lake":
     "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
   "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
@@ -217,8 +270,6 @@ export const SINNOH_FR = {
     "Impossible de passer à pied : il faut un vélo. À Vestigion, le patron du magasin de vélos a disparu dans l'immeuble de la Team Galaxie.",
   "sinnoh.lock.route205":
     "Un sbire de la Team Galaxie bloque la Route 205 : « On ne passe pas tant qu'on n'a pas fini, au Parc Éolien ! »",
-  "sinnoh.lock.unfinished":
-    "Sinnoh s'arrête ici pour l'instant : la suite arrivera avec le reste de l'Aventure.",
   "item.works-key": "Clé Parc Éolien",
   "badge.coal-badge": "Badge Charbon",
   "badge.forest-badge": "Badge Forêt",
@@ -431,6 +482,59 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.site.spearPillar": "Stop Cyrus",
   "sinnoh.reward.spearPillar":
     "In the Distortion World, Cyrus is beaten and vanishes. Dialga and Palkia are gone, Sinnoh is saved. But the shadow that swept everything away is still here: Giratina is watching you.",
+  "person.volkner": "Volkner",
+  "sinnoh.lock.sunyshore":
+    "The road to Sunyshore is closed: the city has lost its power. Come back later.",
+  "sinnoh.visit.volkner": "Vista Lighthouse",
+  "sinnoh.volkner.lighthouse":
+    "…So you're the latest challenger? My battles don't thrill me anymore. If you let me down, I'll go challenge the League. But the toughest Gym Leader in Sinnoh will unleash everything on you!",
+  "sinnoh.volkner.gone":
+    'Volkner heads back to his Gym. His friend Flint, of the Elite Four, tells you: "Give him a battle that\'s red-hot!"',
+  "sinnoh.lock.gymVolkner": "The Gym is empty. Volkner is watching the sea from the lighthouse.",
+  "leader.volkner.intro":
+    "…All right. I'm Volkner, the Sunyshore Gym Leader. They say I'm the best in Sinnoh, but everything bores me. Make me feel the joy of battle again!",
+  "leader.volkner.won":
+    "Hahahah! I haven't had that much fun in ages! Here is the Beacon Badge, your eighth.\nWith it and HM Waterfall, Route 223 leads you to the League.",
+  "sinnoh.lock.waterfall":
+    "A waterfall closes the way to the League. You'd need HM Waterfall and the Beacon Badge.",
+  "sinnoh.rival.league":
+    "Hold it, {name}! You're challenging the League, aren't you? So am I! Let's see which of us deserves it!",
+  "sinnoh.lock.badges":
+    "The guard counts your Sinnoh Badges: you need eight to challenge the League.",
+  "leader.aaron.intro":
+    "Welcome to the Pokémon League! I'm Aaron of the Elite Four. I love Bug Pokémon: they're nasty, and so beautiful!",
+  "leader.aaron.won":
+    "I lost with the most beautiful Bug Pokémon… I'm the one who wasn't good enough. Back to training! Go on, they're waiting for you.",
+  "leader.bertha.intro":
+    "Well, well. You're quite the adorable Trainer, and you've got a spine too! I'm Bertha, and I have a preference for Ground Pokémon. Show this old lady what you've learned.",
+  "leader.bertha.won":
+    "You're quite something, youngster! You and your Pokémon work as one, that's your strength. You can go as far as you want.",
+  "leader.flint.intro":
+    "Yo! I was counting the days! Volkner told me about Sunyshore: you lit his fire again. I'm Flint, and my type is Fire. Show me how hot you burn!",
+  "leader.flint.won": "…Whew. Burnt right down to cinders!",
+  "leader.lucian.intro":
+    "You timed your arrival well, I've just finished my book. I am Lucian, and I use the Psychic type. They say I'm the toughest of the Elite Four, so I shall give it my all.",
+  "leader.lucian.won":
+    "Congratulations, you've beaten the Elite Four. But there remains the Champion, far stronger than us. Go on.",
+  "leader.cynthia.intro":
+    "There you are! Thank you for Mt. Coronet, and for the Distortion World. You and your Pokémon overcame every challenge, and I can feel it. Enough talking: I, Cynthia, the Champion, accept your challenge!",
+  "leader.cynthia.won":
+    "What an outstanding battle! You have both passion and coolness. Together, you can overcome anything. You are the new Champion: come with me!",
+  "sinnoh.site.victoryRoadDepths": "Victory Road depths",
+  "sinnoh.lock.victoryRoadDepths":
+    'A trainer blocks the way: "Only a Champion may come through here."',
+  "sinnoh.reward.victoryRoadDepths":
+    "No one stands in your way anymore, all the way to the back of the cave.",
+  "sinnoh.lock.route224": "Route 224 is for Champions only.",
+  "sinnoh.lock.boat":
+    'The sailor is waiting at the harbor: "My boat to the Fight Area? Only for a Champion!"',
+  "sinnoh.rival.fightArea":
+    "{name}! What took you so long? I'm fining you $100 million! Never mind. A Champion is made to be battled!",
+  "sinnoh.site.starkMountain": "Follow Team Galactic",
+  "sinnoh.reward.starkMountain":
+    "Mars and Jupiter quit, and old Charon is arrested. The Magma Stone is back in its place, but too late: deep in the volcano, Heatran has awoken!",
+  "sinnoh.rival.survivalArea":
+    "Hey, {name}! You aren't the only one getting tougher! I'll prove it to you, let's go!",
   "sinnoh.lock.lake": 'Barry grabs your arm: "Not that way! Lake Verity first, you promised!"',
   "sinnoh.lock.pokedex": 'Dawn waves at you: "The Professor is waiting for you at the lab!"',
   "sinnoh.lock.surf":
@@ -445,8 +549,6 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "You can't get through on foot: you need a bicycle. In Eterna City, the bike shop owner went missing in Team Galactic's building.",
   "sinnoh.lock.route205":
     'A Team Galactic Grunt blocks Route 205: "No one gets through until we\'re done at the Valley Windworks!"',
-  "sinnoh.lock.unfinished":
-    "Sinnoh stops here for now: what lies beyond will come with the rest of the Adventure.",
   "item.works-key": "Works Key",
   "badge.coal-badge": "Coal Badge",
   "badge.forest-badge": "Forest Badge",
@@ -658,6 +760,58 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.site.spearPillar": "Detener a Helio",
   "sinnoh.reward.spearPillar":
     "En el Mundo Distorsión, Helio cae derrotado y desaparece. Dialga y Palkia se han ido, Sinnoh está a salvo. Pero la sombra que se lo llevó todo sigue aquí: Giratina te observa.",
+  "person.volkner": "Lectro",
+  "sinnoh.lock.sunyshore":
+    "El camino a Ciudad Marina está cortado: la ciudad se ha quedado sin luz. Vuelve más tarde.",
+  "sinnoh.visit.volkner": "Faro Visión",
+  "sinnoh.volkner.lighthouse":
+    "… ¿Así que eres mi nuevo rival? Los combates ya no me emocionan. Si me decepcionas, me iré a desafiar a la Liga. ¡Pero el líder más fuerte de Sinnoh lo dará todo!",
+  "sinnoh.volkner.gone":
+    "Lectro vuelve a su Gimnasio. Su amigo Fausto, del Alto Mando, te dice: «¡Dale un combate que eche chispas!».",
+  "sinnoh.lock.gymVolkner": "El Gimnasio está vacío. Lectro contempla el mar desde el faro.",
+  "leader.volkner.intro":
+    "… Bueno. Soy Lectro, el líder de Ciudad Marina. Dicen que soy el mejor de Sinnoh, pero todo me aburre. ¡Hazme recuperar la alegría de combatir!",
+  "leader.volkner.won":
+    "¡Ja, ja, ja! ¡Hacía siglos que no me divertía tanto! Aquí tienes la Medalla Faro, la octava.\nCon ella y la MO Cascada, la Ruta 223 te llevará a la Liga.",
+  "sinnoh.lock.waterfall":
+    "Una cascada cierra el camino a la Liga. Harían falta la MO Cascada y la Medalla Faro.",
+  "sinnoh.rival.league":
+    "¡Un momento, {name}! Vas a desafiar a la Liga, ¿eh? ¡Yo también! ¡A ver quién de los dos lo merece!",
+  "sinnoh.lock.badges":
+    "El guardia cuenta tus Medallas de Sinnoh: hacen falta ocho para desafiar a la Liga.",
+  "leader.aaron.intro":
+    "¡Bienvenido a la Liga Pokémon! Soy Alecrán, del Alto Mando. Adoro los Pokémon de tipo Bicho: ¡son temibles, y muy bellos!",
+  "leader.aaron.won":
+    "He perdido con los Bicho más bellos… Soy yo quien no ha estado a la altura. ¡A entrenar! Sigue, te están esperando.",
+  "leader.bertha.intro":
+    "¡Vaya, vaya! ¡Qué entrenador tan adorable, y con agallas! Soy Gaia, y tengo debilidad por los Pokémon de tipo Tierra. Enséñale a esta anciana lo que has aprendido.",
+  "leader.bertha.won":
+    "¡Eres todo un personaje, jovencito! Tus Pokémon y tú sois uno, esa es tu fuerza. Llegarás tan lejos como quieras.",
+  "leader.flint.intro":
+    "¡Eh! ¡Contaba los días! Lectro me contó lo de Marina: has reavivado su llama. Yo soy Fausto, y lo mío es el Fuego. ¡Enséñame cómo ardes!",
+  "leader.flint.won": "… Uf. ¡Quemado hasta las cenizas!",
+  "leader.lucian.intro":
+    "Llegas en buen momento, acabo de terminar mi libro. Soy Delos, y uso el tipo Psíquico. Dicen que soy el más fuerte del Alto Mando, así que lo daré todo.",
+  "leader.lucian.won":
+    "Enhorabuena, has vencido al Alto Mando. Pero queda la campeona, mucho más fuerte que nosotros. Adelante.",
+  "leader.cynthia.intro":
+    "¡Aquí estás! Gracias por lo del Monte Corona, y por lo del Mundo Distorsión. Tus Pokémon y tú habéis superado cada prueba, y lo noto. Basta de charla: ¡yo, Cintia, la campeona, acepto tu desafío!",
+  "leader.cynthia.won":
+    "¡Qué combate tan excepcional! Tienes pasión y sangre fría. Juntos lo superaréis todo. Eres el nuevo campeón: ¡ven conmigo!",
+  "sinnoh.site.victoryRoadDepths": "Fondo de la Calle Victoria",
+  "sinnoh.lock.victoryRoadDepths": "Un entrenador cierra el paso: «Por aquí solo pasa un campeón».",
+  "sinnoh.reward.victoryRoadDepths":
+    "Ya nadie se interpone en tu camino, hasta el fondo de la cueva.",
+  "sinnoh.lock.route224": "La Ruta 224 está reservada a los campeones.",
+  "sinnoh.lock.boat":
+    "El marinero espera en el puerto: «¿Mi barco a la Zona Combate? ¡Solo para un campeón!».",
+  "sinnoh.rival.fightArea":
+    "¡{name}! ¡Cuánto has tardado, te pongo cien millones de multa! Bah, olvídalo. ¡A un campeón hay que combatirlo!",
+  "sinnoh.site.starkMountain": "Seguir al Equipo Galaxia",
+  "sinnoh.reward.starkMountain":
+    "Venus y Ceres dejan el equipo, y el viejo Plutón es detenido. La Piedra Magma vuelve a su sitio, pero demasiado tarde: ¡en el fondo del volcán, Heatran ha despertado!",
+  "sinnoh.rival.survivalArea":
+    "¡Eh, {name}! No eres el único que se hace más fuerte. Te lo voy a demostrar, ¡vamos!",
   "sinnoh.lock.lake":
     "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
   "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",
@@ -673,8 +827,6 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "No se puede pasar a pie: hace falta una bici. En Ciudad Vetusta, el dueño de la tienda de bicis ha desaparecido en el edificio del Equipo Galaxia.",
   "sinnoh.lock.route205":
     "Un recluta del Equipo Galaxia corta la Ruta 205: «¡Nadie pasa hasta que acabemos en Valle Eólico!».",
-  "sinnoh.lock.unfinished":
-    "Sinnoh termina aquí por ahora: lo que sigue llegará con el resto de la Aventura.",
   "item.works-key": "Llave de la Central",
   "badge.coal-badge": "Medalla Lignito",
   "badge.forest-badge": "Medalla Bosque",

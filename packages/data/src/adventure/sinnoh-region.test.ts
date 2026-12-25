@@ -133,8 +133,7 @@ describe("Sinnoh trainers", () => {
     expect(
       SINNOH_TRAINERS.filter(
         ({ nodeId, site }) =>
-          !nodeIds.has(nodeId) ||
-          (site !== undefined && (siteNodes.get(site) ?? nodeId) !== nodeId),
+          !nodeIds.has(nodeId) || (site !== undefined && siteNodes.get(site) !== nodeId),
       ),
     ).toEqual([]);
   });
@@ -261,8 +260,7 @@ describe("Sinnoh story", () => {
       ...story.visits,
     ].map((entry) => entry.nodeId);
 
-    const closed = [...story.edgeLocks.map(({ between }) => between), ...story.unfinished.between];
-    expect(closed.filter((between) => !links.has(between.join(">")))).toEqual([]);
+    expect(story.edgeLocks.filter(({ between }) => !links.has(between.join(">")))).toEqual([]);
     expect(
       [
         ...places,
