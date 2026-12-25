@@ -35,6 +35,8 @@
     "build-audio": "tsx scripts/build-audio.ts",
     "build-music": "tsx scripts/build-music.ts",
     "pack-sprites": "tsx scripts/pack-sprites.ts",
+    "fetch-unova-sources": "tsx scripts/fetch-unova-sources.ts",
+    "build-unova-terrain": "tsx scripts/build-unova-terrain.ts",
     "build-world-map": "tsx scripts/build-world-map.ts",
     "build-johto-data": "tsx scripts/build-johto-data.ts",
     "build-hoenn-data": "tsx scripts/build-hoenn-data.ts",

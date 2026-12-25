@@ -49,7 +49,7 @@ const SEA_BANDS: readonly Rgb[] = [
   [96, 168, 232],
   [136, 200, 240],
 ];
-const SEA_LIMITS = [62, 28, 10, 4];
+const SEA_LIMITS = [62, 28, 10, 4] as const;
 /** Vaguelettes du P10, une par bande : elles comptent pour la bande où elles sont peintes. */
 const WAVES: readonly Rgb[] = [
   [72, 128, 216],
@@ -292,6 +292,130 @@ function reshoreSea(relief: Relief, box: Box, wasLand: (x: number, y: number) =>
   }
 }
 
+/**
+ * La couleur d'un terrain de la fenêtre d'après son altitude (0 en mer) et sa distance à la mer : rampe, ombrage
+ * au nord-ouest, courbes de niveau tramées, plage basse ou falaise haute, comme au P10.
+ */
+function terrainColors(
+  relief: Relief,
+  box: Box,
+  height: Float32Array,
+  coast: Int16Array,
+): (i: number, j: number) => Rgb {
+  const smooth = blur(height, box.w, box.h, 1.6);
+  const coastHeight = blur(height, box.w, box.h, 3);
+  const at = (field: Float32Array | Int16Array, i: number, j: number) =>
+    field[Math.min(box.h - 1, Math.max(0, j)) * box.w + Math.min(box.w - 1, Math.max(0, i))] ?? 0;
+  return (i, j) => {
+    const value = height[j * box.w + i] ?? 0;
+    // pente tournée vers le nord-ouest : éclairée ; vers le sud-est : à l'ombre
+    const gradeX = (at(smooth, i + 1, j) - at(smooth, i - 1, j)) / 2;
+    const gradeY = (at(smooth, i, j + 1) - at(smooth, i, j - 1)) / 2;
+    const grade = (gradeX + gradeY) / METERS_PER_PIXEL;
+    const tone = grade > 0.018 ? 0 : grade < -0.07 ? 3 : grade < -0.018 ? 2 : 1;
+    const level = levelOf(value);
+    const above = levelOf(value * 1.05 + 18);
+    const checker = relief.checker(box.x0 + i, box.y0 + j);
+    const shown = above !== level && checker ? above : level;
+    const levelAt = (di: number, dj: number) => levelOf(at(height, i + di, j + dj));
+    const contour = (j > 0 && levelAt(0, -1) !== level) || (i > 0 && levelAt(-1, 0) !== level);
+    const distance = coast[j * box.w + i] ?? 0;
+    const shore = coastHeight[j * box.w + i] ?? 0;
+    if (distance <= 3 && shore < 140) {
+      return distance === 1 ? SAND_DARK : SAND;
+    }
+    if (distance <= 2 && shore >= 260) {
+      return distance === 1 ? CLIFF_DARK : CLIFF;
+    }
+    if (distance === 1) {
+      return PALETTE[level]?.[3] ?? SAND;
+    }
+    // courbe en demi-teinte tramée, sauf sur un flanc raide où les bandes n'ont qu'un pixel : la trame les noierait
+    if (contour && checker && Math.abs(grade) < 0.07) {
+      const normal = PALETTE[level]?.[1] ?? SAND;
+      const shade = PALETTE[level]?.[2] ?? SAND;
+      return [
+        Math.trunc((normal[0] + shade[0]) / 2),
+        Math.trunc((normal[1] + shade[1]) / 2),
+        Math.trunc((normal[2] + shade[2]) / 2),
+      ];
+    }
+    return PALETTE[shown]?.[tone] ?? SAND;
+  };
+}
+
+/** Un terrain entier à peindre, à la résolution des calques : altitude en mètres, et la mer là où `land` est faux. */
+export interface Terrain {
+  readonly width: number;
+  readonly height: number;
+  readonly land: (x: number, y: number) => boolean;
+  readonly altitude: (x: number, y: number) => number;
+  /** Le sable d'un désert, à la place de la teinte d'altitude. */
+  readonly desert: (x: number, y: number) => boolean;
+}
+
+/** Lissage de l'altitude, pour les grandes formes du P10 plutôt que chaque ravin. */
+const TERRAIN_SMOOTHING = 3;
+/** Une vaguelette, et l'écart moyen de l'une à l'autre. */
+const WAVE_SHAPE = [
+  [0, 0],
+  [1, -1],
+  [2, 0],
+  [3, 0],
+  [4, -1],
+] as const;
+const WAVE_SPACING = 17;
+
+/** Portée de la mer peinte par sa distance à la terre : au-delà, les abysses. */
+const SEA_REACH = 90;
+
+/** Peint un terrain que le prototype P10 n'a pas (Unys, plan 329), avec les mêmes règles. */
+export function paintTerrain(terrain: Terrain): { water: ReliefLayer; land: ReliefLayer } {
+  const { width, height } = terrain;
+  const blank = (): ReliefLayer => ({ data: Buffer.alloc(width * height * 4), width, height });
+  const water = blank();
+  const land = blank();
+  const relief = new Relief(water, land, { x: 0, y: 0 });
+  const box: Box = { x0: 0, y0: 0, w: width, h: height };
+  const coast = distanceTo(box, (x, y) => !terrain.land(x, y), 4);
+  const toLand = distanceTo(box, terrain.land, SEA_REACH);
+  const raw = new Float32Array(width * height).map((_, index) =>
+    terrain.altitude(index % width, Math.floor(index / width)),
+  );
+  const altitudes = blur(raw, width, height, TERRAIN_SMOOTHING).map((value, index) => {
+    const distance = coast[index] ?? 0;
+    const slope = distance === 0 ? 0 : distance <= 3 ? 0.55 + 0.15 * distance : 1;
+    return Math.max(LOWLAND, value) * slope;
+  });
+  const colorAt = terrainColors(relief, box, altitudes, coast);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const distance = toLand[y * width + x] ?? 0;
+      if (distance > 0) {
+        relief.setWater(x, y, seaColor(relief, x, y, distance).color);
+        continue;
+      }
+      const color = colorAt(x, y);
+      const dune = relief.noise(x, y, 7, 61) > 0.62;
+      relief.setLand(x, y, terrain.desert(x, y) ? (dune ? SAND_DARK : SAND) : color);
+    }
+  }
+  for (let row = 1; row * WAVE_SPACING < height; row++) {
+    for (let column = 0; column * WAVE_SPACING < width; column++) {
+      const x = Math.round((column + hash(column, row, 34)) * WAVE_SPACING);
+      const y = Math.round((row + hash(column, row, 35) * 0.8) * WAVE_SPACING);
+      const open = (toLand[y * width + x] ?? 0) > SEA_LIMITS[3] + 6 && x + 5 < width && y < height;
+      const color = open ? WAVES[relief.seaBand(x, y)] : undefined;
+      if (color !== undefined && hash(column, row, 36) > 0.35) {
+        for (const [dx, dy] of WAVE_SHAPE) {
+          relief.setWater(x + dx, y + dy, color);
+        }
+      }
+    }
+  }
+  return { water, land };
+}
+
 /** Le volcan : un cône à cratère, en pixels de calque. */
 export interface Volcano {
   /** Centre du cratère. */
@@ -399,7 +523,6 @@ export function raiseVolcano(relief: Relief, volcano: Volcano): void {
   const coast = distanceTo(box, (x, y) => !isLand(x, y), 4);
 
   const height = new Float32Array(box.w * box.h);
-  const landHeight = new Float32Array(box.w * box.h);
   for (let j = 0; j < box.h; j++) {
     for (let i = 0; i < box.w; i++) {
       const x = box.x0 + i;
@@ -418,14 +541,9 @@ export function raiseVolcano(relief: Relief, volcano: Volcano): void {
         value *= 0.55 + 0.15 * distance;
       }
       height[j * box.w + i] = value;
-      landHeight[j * box.w + i] = value;
     }
   }
-  const smooth = blur(height, box.w, box.h, 1.6);
-  const coastHeight = blur(landHeight, box.w, box.h, 3);
-  const at = (field: Float32Array | Int16Array, i: number, j: number) =>
-    field[Math.min(box.h - 1, Math.max(0, j)) * box.w + Math.min(box.w - 1, Math.max(0, i))] ?? 0;
-
+  const colorAt = terrainColors(relief, box, height, coast);
   for (let j = 0; j < box.h; j++) {
     for (let i = 0; i < box.w; i++) {
       const x = box.x0 + i;
@@ -433,38 +551,7 @@ export function raiseVolcano(relief: Relief, volcano: Volcano): void {
       if (!onVolcano(x, y)) {
         continue;
       }
-      const value = height[j * box.w + i] ?? 0;
-      // pente tournée vers le nord-ouest : éclairée ; vers le sud-est : à l'ombre
-      const gradeX = (at(smooth, i + 1, j) - at(smooth, i - 1, j)) / 2;
-      const gradeY = (at(smooth, i, j + 1) - at(smooth, i, j - 1)) / 2;
-      const grade = (gradeX + gradeY) / METERS_PER_PIXEL;
-      const tone = grade > 0.018 ? 0 : grade < -0.07 ? 3 : grade < -0.018 ? 2 : 1;
-      const level = levelOf(value);
-      const above = levelOf(value * 1.05 + 18);
-      const checker = relief.checker(x, y);
-      const shown = above !== level && checker ? above : level;
-      let color = PALETTE[shown]?.[tone] ?? SAND;
-      const levelAt = (di: number, dj: number) => levelOf(at(height, i + di, j + dj));
-      const contour = (j > 0 && levelAt(0, -1) !== level) || (i > 0 && levelAt(-1, 0) !== level);
-      // courbe en demi-teinte tramée, sauf sur un flanc raide où les bandes n'ont qu'un pixel : la trame les noierait
-      if (contour && checker && Math.abs(grade) < 0.07) {
-        const normal = PALETTE[level]?.[1] ?? SAND;
-        const shade = PALETTE[level]?.[2] ?? SAND;
-        color = [
-          Math.trunc((normal[0] + shade[0]) / 2),
-          Math.trunc((normal[1] + shade[1]) / 2),
-          Math.trunc((normal[2] + shade[2]) / 2),
-        ];
-      }
-      const distance = coast[j * box.w + i] ?? 0;
-      const shore = coastHeight[j * box.w + i] ?? 0;
-      if (distance <= 3 && shore < 140) {
-        color = distance === 1 ? SAND_DARK : SAND;
-      } else if (distance <= 2 && shore >= 260) {
-        color = distance === 1 ? CLIFF_DARK : CLIFF;
-      } else if (distance === 1) {
-        color = PALETTE[level]?.[3] ?? SAND;
-      }
+      let color = colorAt(i, j);
       // cratère : paroi intérieure éclairée au sud-est (elle regarde le nord-ouest), à l'ombre au nord-ouest ;
       // fond dans l'ombre forte, la lave luit au centre
       const { r } = polar(x, y);
