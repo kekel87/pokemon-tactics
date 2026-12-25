@@ -185,7 +185,10 @@ export const UNOVA_STORY = {
     { badge: "legend-badge", level: MAX_LEVEL },
   ],
   championFlag: UnovaFlag.HallOfFame,
-  congratulations: [{ by: JUNIPER, text: "unova.juniper.hallOfFame" }],
+  congratulations: [
+    { text: "unova.ghetsis.taken" },
+    { by: JUNIPER, text: "unova.juniper.hallOfFame" },
+  ],
   rival: {
     ...CHEREN,
     won: "unova.cheren.won",
