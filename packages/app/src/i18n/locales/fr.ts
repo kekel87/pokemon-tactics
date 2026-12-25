@@ -1073,6 +1073,12 @@ const fr: Translations = {
   "moveTooltip.tag.eachHitCanMiss": "🎯 Chaque coup peut rater et arrête la série",
   "moveTooltip.tag.strongInSun": "☀ Renforcé par le Soleil au lieu d'être affaibli",
   "moveTooltip.tag.superEffectiveBoost": "⬆ Dégâts x1,33 si super efficace",
+  "moveTooltip.tag.damageFromLevel": "🎚️ Dégâts égaux au niveau du lanceur",
+  "moveTooltip.tag.magnitude": "🎲 Puissance tirée au sort, de 10 à 150",
+  "moveTooltip.tag.healsMoreWithMegaLauncher": "✨ Rend 3/4 des PV avec Méga Blaster",
+  "moveTooltip.tag.healsMoreOnGrassyTerrain": "🌿 Rend 2/3 des PV sur Champ Herbu",
+  "moveTooltip.tag.blowsAwayAuras":
+    "🌬️ Dissipe les protections des adversaires proches et le champ sous soi",
   "moveTooltip.tag.fickleBeam": "🎲 3 chances sur 10 de doubler la puissance",
   "moveTooltip.tag.shareTargetAbility":
     "🧬 Le lanceur et ses alliés proches copient le talent de la cible",
@@ -1471,6 +1477,7 @@ const fr: Translations = {
   "battleLog.moveEncored": "{name} doit répéter {moveName} !",
   "battleLog.moveFailed.focusLost": "{name} perd sa concentration !",
   "battleLog.moveFailed.generic": "Mais cela échoue ({name}) !",
+  "battleLog.magnitude": "Ampleur {level} !",
   "battleLog.allOutAttack": "{name} se donne à fond !",
   "battleLog.moveFailed.nothingToGiveBack": "{name} n'a aucun coup à rendre !",
   "battleLog.moveFailed.trapNotTriggered": "Le piège de {name} ne s'est pas déclenché !",

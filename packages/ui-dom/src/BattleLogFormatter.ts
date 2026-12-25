@@ -644,6 +644,11 @@ export function formatBattleEvent(
       return { message, color: BattleLogColors.move, pokemonIds: [event.attackerId] };
     }
 
+    case BattleEventType.MagnitudeDrawn: {
+      const message = translate("battleLog.magnitude", { level: event.level });
+      return { message, color: BattleLogColors.move, pokemonIds: [event.attackerId] };
+    }
+
     case BattleEventType.FocusInterrupted: {
       const name = context.getPokemonName(event.pokemonId);
       const message = translate("battleLog.focusInterrupted", { name });

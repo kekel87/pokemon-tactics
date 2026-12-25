@@ -74,8 +74,8 @@ Aucun Pokémon jouable n'a donc de capacité, de talent ou d'objet absent, hors 
 | Vibra Soin | 5G | 0 | 3/4 des PV avec Méga Blaster | 1/2 toujours | C |
 | Soin Floral | 7G | 0 | 2/3 des PV sur Champ Herbu | 1/2 toujours | C |
 
-Talents approximatifs trouvés : **Contestation** et **Simple** ne changent rien à Intimidation (les jeux l'inversent ou
-la doublent), **Light Metal** et **Heavy Metal** ne cèdent pas à Brise Moule. Lot C.
+Talents : aucun écart dans le code. `docs/abilities-system.md` en annonçait quatre qui n'existent plus (Contestation et
+Simple face à Intimidation, Light Metal et Heavy Metal face à Brise Moule) ; la page est corrigée.
 
 Origine : les lots 102 et 103 ont livré ces capacités sans leur effet, en l'écrivant (« Riders complexes différés ») ;
 aucune décision ne valide l'état actuel.
@@ -102,9 +102,25 @@ déjà leurs capacités et leurs talents codés, sauf ceux du tableau « Absent 
 
 ## Lots
 
+Les trois lots sont codés.
+
 - **A** : effets ajoutés manquants ou trop sûrs (16 capacités).
 - **B** : effets propres laissés de côté par les plans 102 et 103 (11 capacités).
-- **C** : dégâts fixes, Ampleur, Anti-Brume, soins renforcés, quatre talents (6 capacités, 4 talents).
+- **C** : dégâts fixes, Ampleur, Anti-Brume, soins renforcés (6 capacités).
+
+## Choix par défaut, à valider
+
+- **Exécu-Son** dure comme Anti-Soin : la cible est muette pendant un de ses tours.
+- **Psycho-Croc, Taurogne** suivent la règle de Casse-Brique (`decision-374`) sans le ×2 : les écrans tombent si la cible en
+  est le lanceur, et toutes ses auras avec.
+- **Cryo-Pirouette, Métalliroue** ne regardent et n'effacent que le champ sous la cible.
+- **Esprit Frappeur** : l'aperçu n'annonce l'échec que si l'absence d'objet est déjà connue.
+- **Cent Rancunes** compte une baisse subie depuis la fin du dernier tour du lanceur.
+- **Taillade** repart de zéro après un échec ou une autre capacité.
+- **Volt Assaut** lancé sans personne sur sa trajectoire est un déplacement : il ne coûte rien.
+- **Frappe Atlas, Ombre Nocturne** gardent leur portée et leur coût en temps ; les types immunisés restent immunisés.
+- **Ampleur** : un seul tirage pour toutes les cibles.
+- **Anti-Brume** agit à 2 cases autour du lanceur : pièges, auras des adversaires, et champs posés sur sa propre case.
 
 ## Décisions à poser
 
@@ -117,3 +133,6 @@ déjà leurs capacités et leurs talents codés, sauf ceux du tableau « Absent 
    deux fois le même Pokémon apparaît ; B, défaut conseillé, attendre un vrai choix sur l'information cachée ; C, un
    bonus de remplacement.
 3. **Sommation** : un allié rejoue aussitôt sa dernière capacité. Défaut conseillé : attendre le sprite de Gouroutan.
+4. **Croc Fatal, Ire de la Nature, Cataclysme** traversent Protection, et Croc Fatal touche les Spectres (comportement écrit
+   dans `handle-super-fang.ts`). Dans les jeux récents, Protection les arrête et Croc Fatal ne fait rien à un Spectre.
+   Options : A, défaut conseillé, comme les jeux ; B, rien ne change.

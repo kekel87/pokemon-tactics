@@ -1055,6 +1055,11 @@ export interface Translations {
   "moveTooltip.tag.eachHitCanMiss": string;
   "moveTooltip.tag.strongInSun": string;
   "moveTooltip.tag.superEffectiveBoost": string;
+  "moveTooltip.tag.damageFromLevel": string;
+  "moveTooltip.tag.magnitude": string;
+  "moveTooltip.tag.healsMoreWithMegaLauncher": string;
+  "moveTooltip.tag.healsMoreOnGrassyTerrain": string;
+  "moveTooltip.tag.blowsAwayAuras": string;
   "moveTooltip.tag.fickleBeam": string;
   "moveTooltip.tag.shareTargetAbility": string;
   "moveTooltip.tag.removeSubstitutes": string;
@@ -1433,6 +1438,7 @@ export interface Translations {
   "battleLog.moveEncored": string;
   "battleLog.moveFailed.focusLost": string;
   "battleLog.moveFailed.generic": string;
+  "battleLog.magnitude": string;
   "battleLog.allOutAttack": string;
   "battleLog.moveFailed.nothingToGiveBack": string;
   "battleLog.moveFailed.trapNotTriggered": string;

@@ -182,6 +182,11 @@ export interface MoveTooltip {
   hide(): void;
 }
 
+/** Frappe Atlas has none, Ampleur draws it: the tags say so. */
+function hidesPower(move: MoveDefinition): boolean {
+  return move.damageFromLevel === true || move.effects.some((effect) => "drawnPower" in effect);
+}
+
 function inflicts(move: MoveDefinition, status: StatusType): boolean {
   return move.effects.some(
     (effect) =>
@@ -282,6 +287,15 @@ export function tagLines(
       keys.push("moveTooltip.tag.superFang");
     } else if (effect.kind === EffectKind.SmackDown) {
       keys.push("moveTooltip.tag.smackDown");
+    } else if (effect.kind === EffectKind.HealTarget) {
+      if (effect.percentWithAbility !== undefined) {
+        keys.push("moveTooltip.tag.healsMoreWithMegaLauncher");
+      }
+      if (effect.percentOnFieldTerrain !== undefined) {
+        keys.push("moveTooltip.tag.healsMoreOnGrassyTerrain");
+      }
+    } else if (effect.kind === EffectKind.BlowAwayAuras) {
+      keys.push("moveTooltip.tag.blowsAwayAuras");
     } else if (effect.kind === EffectKind.ClearFieldTerrain) {
       keys.push("moveTooltip.tag.clearFieldTerrain");
     } else if (effect.kind === EffectKind.SetAbility) {
@@ -417,6 +431,12 @@ export function tagLines(
     )
   ) {
     keys.push("moveTooltip.tag.escalatingHits");
+  }
+  if (move.damageFromLevel === true) {
+    keys.push("moveTooltip.tag.damageFromLevel");
+  }
+  if (move.effects.some((effect) => "drawnPower" in effect)) {
+    keys.push("moveTooltip.tag.magnitude");
   }
   if (move.effects.some((effect) => "doublePowerChance" in effect)) {
     keys.push("moveTooltip.tag.fickleBeam");
@@ -806,8 +826,8 @@ export function createMoveTooltip(config: UiDomConfig): MoveTooltip {
       stats.append(
         statCell(
           config.translate("move.power.label"),
-          move.power > 0 ? `${move.power}` : "—",
-          contextual?.power,
+          move.power > 0 && !hidesPower(move) ? `${move.power}` : "—",
+          hidesPower(move) ? null : contextual?.power,
           "move-tooltip-power",
         ),
         statCell(

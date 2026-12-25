@@ -173,6 +173,7 @@ export function loadData(): GameData {
       ...(merged.uproarAura ? { uproarAura: true } : {}),
       ...(merged.firstActionOnly ? { firstActionOnly: true } : {}),
       ...(merged.failsUnlessTargetAggressive ? { failsUnlessTargetAggressive: true } : {}),
+      ...(merged.damageFromLevel ? { damageFromLevel: true } : {}),
       ...(merged.requiresTargetItem ? { requiresTargetItem: true } : {}),
       ...(merged.requiresTargetFieldTerrain ? { requiresTargetFieldTerrain: true } : {}),
       ...(merged.boostOnKo ? { boostOnKo: merged.boostOnKo } : {}),
