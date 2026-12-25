@@ -72,7 +72,7 @@ export const SINNOH_FR = {
     "Les deux sbires de la Team Galaxie filent. « Quand un Pokémon évolue, il libère de l'énergie : ils voulaient me voler mes recherches », dit le Prof. Sorbier. « Merci à toi. »",
   "sinnoh.site.floaromaMeadow": "Pré de Floraville",
   "sinnoh.reward.floaromaMeadow":
-    "Les sbires de la Team Galaxie lâchent le miel et une clé. Tu obtiens la Clé Parc Éolien !",
+    "Les sbires de la Team Galaxie lâchent le miel et une clé. Tu obtiens la Clé Centrale !",
   "sinnoh.site.valleyWindworks": "Entrer dans la centrale",
   "sinnoh.lock.windworks":
     "La porte est fermée à clé. Un sbire de la Team Galaxie ricane : « La clé ? Les copains l'ont, au Pré de Floraville. Euh… oublie ça ! »",
@@ -133,7 +133,7 @@ export const SINNOH_FR = {
     "Bonjour. Je suis Mélina, la championne de Voilaroc. Je ne sais pas trop ce que veut dire être forte… mais je prends les combats très au sérieux !",
   "leader.maylene.won":
     "D'accord, tu gagnes. C'est dur, mais j'ai beaucoup appris. Prends le Badge Pavé.\nQuelqu'un t'appelle, dehors : c'est Aurore, on lui a volé son Pokédex !",
-  "sinnoh.site.veilstoneWarehouse": "Aider Aurore",
+  "sinnoh.site.veilstoneWarehouse": "Entrepôt Galaxie",
   "sinnoh.lock.veilstoneWarehouse":
     "Deux sbires de la Team Galaxie gardent l'entrepôt : « C'est pas un terrain de jeu ! Va plutôt à l'Arène ! »",
   "sinnoh.reward.veilstoneWarehouse":
@@ -148,9 +148,8 @@ export const SINNOH_FR = {
   "sinnoh.rival.pastoria":
     "{name} ! T'as vu ce type de la Team Galaxie détaler ? Avant de lui courir après, montre-moi que tu es prêt !",
   "sinnoh.site.valorLakefront": "Rattraper le sbire",
-  "sinnoh.lock.valorLakefront": "La rive est calme. Le chemin du Lac Courage est fermé au public.",
   "sinnoh.reward.valorLakefront":
-    "Le sbire n'en peut plus et file rejoindre son chef. Cynthia, qui étudiait les légendes du lac, te donne un Remède Secret : « Il soignera les Psykokwak de la Route 210. Porte aussi ce Vieux Grigri à ma grand-mère, à Célestia. »",
+    "Le sbire n'en peut plus et file rejoindre son chef. Cynthia, qui étudiait les légendes du lac, te donne une Potion Secrète : « Elle soignera les Psykokwak de la Route 210. Porte aussi ce Vieux Grigri à ma grand-mère, à Célestia. »",
   "sinnoh.lock.psyduck":
     "Quatre Psykokwak se tiennent la tête et bouchent le passage. Il leur faudrait un remède.",
   "sinnoh.site.celesticRuins": "Ruines de Célestia",
@@ -175,7 +174,6 @@ export const SINNOH_FR = {
   "sinnoh.reward.lakeValor":
     "Saturne recule : « J'ai gagné du temps, c'est tout ce qu'il fallait. Mars est déjà au Lac Vérité, et Jupiter part pour le Lac Savoir ! » Créfadet a été emporté.",
   "sinnoh.site.lakeVerity": "Secourir Aurore",
-  "sinnoh.lock.lakeVerity": "Le lac est calme. Le Prof. Sorbier et Aurore veillent dessus.",
   "sinnoh.reward.lakeVerity":
     "Mars s'enfuit avec Créfollet. « Aurore est sauve, merci ! », dit le Prof. Sorbier. « René est parti seul au Lac Savoir, près de Frimapic. Passe par le nord du Mont Couronné ! »",
   "leader.candice.intro":
@@ -264,7 +262,7 @@ export const SINNOH_FR = {
     "Impossible de passer à pied : il faut un vélo. À Vestigion, le patron du magasin de vélos a disparu dans l'immeuble de la Team Galaxie.",
   "sinnoh.lock.route205":
     "Un sbire de la Team Galaxie bloque la Route 205 : « On ne passe pas tant qu'on n'a pas fini, au Parc Éolien ! »",
-  "item.works-key": "Clé Parc Éolien",
+  "item.works-key": "Clé Centrale",
   "badge.coal-badge": "Badge Charbon",
   "badge.forest-badge": "Badge Forêt",
   "badge.relic-badge": "Badge Fantôme",
@@ -407,7 +405,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Hello. I'm Maylene, the Veilstone Gym Leader. I don't really know what it means to be strong… but I take battling very seriously!",
   "leader.maylene.won":
     "OK. You win. That was a tough loss, but I learned a lot. Take the Cobble Badge.\nSomeone is calling you outside: it's Dawn, her Pokédex has been stolen!",
-  "sinnoh.site.veilstoneWarehouse": "Help Dawn",
+  "sinnoh.site.veilstoneWarehouse": "Galactic Warehouse",
   "sinnoh.lock.veilstoneWarehouse":
     'Two Team Galactic Grunts guard the warehouse: "This ain\'t no playground! Go to the Gym instead!"',
   "sinnoh.reward.veilstoneWarehouse":
@@ -421,10 +419,8 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.rival.pastoria":
     "{name}! Did you see that Team Galactic guy bolt? Before you chase him, show me you're ready!",
   "sinnoh.site.valorLakefront": "Catch up with the Grunt",
-  "sinnoh.lock.valorLakefront":
-    "The lakefront is quiet. The path to Lake Valor is closed to the public.",
   "sinnoh.reward.valorLakefront":
-    'The worn-out Grunt runs off to find the Commander. Cynthia, who was studying the lake\'s folklore, gives you some Secret Medicine: "It will cure the Psyduck on Route 210. And take this Old Charm to my grandma in Celestic Town."',
+    'The worn-out Grunt runs off to find the Commander. Cynthia, who was studying the lake\'s folklore, gives you a Secret Potion: "It will cure the Psyduck on Route 210. And take this Old Charm to my grandma in Celestic Town."',
   "sinnoh.lock.psyduck":
     "Four Psyduck are clutching their heads and blocking the way. They need some medicine.",
   "sinnoh.site.celesticRuins": "Celestic Ruins",
@@ -449,7 +445,6 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.reward.lakeValor":
     'Saturn steps back: "I bought us time, that\'s all we needed. Mars is already at Lake Verity, and Jupiter is off to Lake Acuity!" Azelf has been taken away.',
   "sinnoh.site.lakeVerity": "Rescue Dawn",
-  "sinnoh.lock.lakeVerity": "The lake is quiet. Prof. Rowan and Dawn are watching over it.",
   "sinnoh.reward.lakeVerity":
     'Mars escapes with Mesprit. "Dawn is safe, thank you!" says Prof. Rowan. "Barry went to Lake Acuity alone, near Snowpoint City. Go through the north of Mt. Coronet!"',
   "leader.candice.intro":
@@ -619,7 +614,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "Los dos reclutas del Equipo Galaxia se largan. «Cuando un Pokémon evoluciona, libera energía: querían robarme mi investigación», dice el Prof. Serbal. «Gracias».",
   "sinnoh.site.floaromaMeadow": "Prado Aromaflor",
   "sinnoh.reward.floaromaMeadow":
-    "Los reclutas del Equipo Galaxia sueltan la miel y una llave. ¡Has obtenido la Llave de la Central!",
+    "Los reclutas del Equipo Galaxia sueltan la miel y una llave. ¡Has obtenido la Llave Central!",
   "sinnoh.site.valleyWindworks": "Entrar en la central",
   "sinnoh.lock.windworks":
     "La puerta está cerrada con llave. Un recluta del Equipo Galaxia se burla: «¿La llave? La tienen mis colegas, en el Prado Aromaflor. Eh… ¡olvídalo!».",
@@ -679,7 +674,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "Hola. Soy Brega, la líder de Ciudad Rocavelo. No sé muy bien qué significa ser fuerte… ¡pero me tomo los combates muy en serio!",
   "leader.maylene.won":
     "De acuerdo, tú ganas. Es duro, pero he aprendido mucho. Toma la Medalla Adoquín.\nAlguien te llama fuera: es Maya, ¡le han robado la Pokédex!",
-  "sinnoh.site.veilstoneWarehouse": "Ayudar a Maya",
+  "sinnoh.site.veilstoneWarehouse": "Almacén Galaxia",
   "sinnoh.lock.veilstoneWarehouse":
     "Dos reclutas del Equipo Galaxia vigilan el almacén: «¡Esto no es un patio de recreo! ¡Vete al Gimnasio!».",
   "sinnoh.reward.veilstoneWarehouse":
@@ -693,10 +688,8 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.rival.pastoria":
     "¡{name}! ¿Has visto salir corriendo a ese tipo del Equipo Galaxia? Antes de perseguirlo, ¡demuéstrame que puedes con él!",
   "sinnoh.site.valorLakefront": "Alcanzar al recluta",
-  "sinnoh.lock.valorLakefront":
-    "La orilla está tranquila. El camino al Lago Valor está cerrado al público.",
   "sinnoh.reward.valorLakefront":
-    "El recluta, agotado, corre a buscar a su jefe. Cintia, que estudiaba las leyendas del lago, te da una Medicina Secreta: «Curará a los Psyduck de la Ruta 210. Y lleva este Talismán a mi abuela, en Pueblo Caelestis».",
+    "El recluta, agotado, corre a buscar a su jefe. Cintia, que estudiaba las leyendas del lago, te da una Poción Secreta: «Curará a los Psyduck de la Ruta 210. Y lleva este Talismán a mi abuela, en Pueblo Caelestis».",
   "sinnoh.lock.psyduck":
     "Cuatro Psyduck se agarran la cabeza y bloquean el paso. Necesitan una medicina.",
   "sinnoh.site.celesticRuins": "Ruinas de Caelestis",
@@ -721,7 +714,6 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "sinnoh.reward.lakeValor":
     "Saturno retrocede: «He ganado tiempo, no hacía falta más. ¡Venus ya está en el Lago Veraz, y Ceres va hacia el Lago Agudeza!». Se han llevado a Azelf.",
   "sinnoh.site.lakeVerity": "Socorrer a Maya",
-  "sinnoh.lock.lakeVerity": "El lago está tranquilo. El Prof. Serbal y Maya lo vigilan.",
   "sinnoh.reward.lakeVerity":
     "Venus huye con Mesprit. «¡Maya está a salvo, gracias!», dice el Prof. Serbal. «Israel se ha ido solo al Lago Agudeza, cerca de Ciudad Puntaneva. ¡Ve por el norte del Monte Corona!».",
   "leader.candice.intro":
@@ -809,7 +801,7 @@ export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
     "No se puede pasar a pie: hace falta una bici. En Ciudad Vetusta, el dueño de la tienda de bicis ha desaparecido en el edificio del Equipo Galaxia.",
   "sinnoh.lock.route205":
     "Un recluta del Equipo Galaxia corta la Ruta 205: «¡Nadie pasa hasta que acabemos en Valle Eólico!».",
-  "item.works-key": "Llave de la Central",
+  "item.works-key": "Llave Central",
   "badge.coal-badge": "Medalla Lignito",
   "badge.forest-badge": "Medalla Bosque",
   "badge.relic-badge": "Medalla Reliquia",
