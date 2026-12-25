@@ -1084,7 +1084,7 @@ function scoreUseMove(
     const silenced = targetsHit.filter(
       (target) =>
         !target.volatileStatuses.some(({ type }) => type === StatusType.SoundBlocked) &&
-        target.moveIds.some((id) => moveRegistry.get(id)?.flags?.sound === true),
+        effectiveMoveIds(target).some((id) => moveRegistry.get(id)?.flags?.sound === true),
     );
     score += securesKo ? 0 : statusOdds * silenced.length * weights.statChanges;
   } else if (isSpiteApplication) {
@@ -2693,7 +2693,7 @@ function scoreSelfMove(
       if (enemy.currentHp <= 0) {
         continue;
       }
-      const shared = enemy.moveIds.filter((id) => myMoves.has(id)).length;
+      const shared = effectiveMoveIds(enemy).filter((id) => myMoves.has(id)).length;
       if (shared > maxShared) {
         maxShared = shared;
       }

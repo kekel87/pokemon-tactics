@@ -3522,7 +3522,7 @@ export class BattleEngine {
       }
       // Last Resort (B3): only usable once every other move has been used at least once.
       if (move.requiresAllOtherMovesUsed === true) {
-        const otherMoveIds = pokemon.moveIds.filter((id) => id !== move.id);
+        const otherMoveIds = effectiveMoveIds(pokemon).filter((id) => id !== move.id);
         const allOthersUsed =
           otherMoveIds.length > 0 &&
           otherMoveIds.every((id) => pokemon.usedMoveIds?.includes(id) === true);
@@ -4455,7 +4455,7 @@ export class BattleEngine {
       return { success: false, events: [], error: ActionError.InvalidAction };
     }
     if (move.requiresAllOtherMovesUsed === true) {
-      const otherMoveIds = pokemon.moveIds.filter((id) => id !== moveId);
+      const otherMoveIds = effectiveMoveIds(pokemon).filter((id) => id !== moveId);
       const allOthersUsed =
         otherMoveIds.length > 0 &&
         otherMoveIds.every((id) => pokemon.usedMoveIds?.includes(id) === true);
@@ -6600,7 +6600,7 @@ export class BattleEngine {
     if (pokemon === undefined || !pokemon.statusEffects.some((s) => s.type === StatusType.Asleep)) {
       return false;
     }
-    return pokemon.moveIds.some((moveId) => {
+    return effectiveMoveIds(pokemon).some((moveId) => {
       const move = this.moveRegistry.get(moveId);
       return move?.requiresAsleep === true;
     });

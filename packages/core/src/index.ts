@@ -75,6 +75,7 @@ export { createDefaultEffectRegistry } from "./battle/effect-processor";
 export { carriedAbilityId, effectiveAbilityId } from "./battle/effective-ability";
 export { effectiveCombatStats } from "./battle/effective-combat-stats";
 export { isEffectivelyFlying, resolveBaseTypes } from "./battle/effective-flying";
+export { areOppositeGenders, effectiveGender } from "./battle/effective-gender";
 export { effectiveHeldItem } from "./battle/effective-held-item";
 export { effectiveMoveIds } from "./battle/effective-move-ids";
 export {
@@ -106,6 +107,7 @@ export { fightersOf } from "./battle/fighters";
 export { shrugsOffAddedFlinch } from "./battle/flinch-guard";
 export { isHome } from "./battle/forced-teleport";
 export { applyAbilityChange } from "./battle/handlers/ability-manip/apply-ability-change";
+export { isAbilityUncopyable } from "./battle/handlers/ability-manip/is-ability-uncopyable";
 export { isAbilityUntransferable } from "./battle/handlers/ability-manip/is-ability-untransferable";
 export { applyStageWrite } from "./battle/handlers/stat-manip/apply-stage-write";
 export { resetStatStages } from "./battle/handlers/stat-manip/reset-stat-stages";
