@@ -223,7 +223,6 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
       }),
     ).toBe("battleLog.defenseTriggered.endured|name=Pikachu");
   });
-  });
 
   it("choisit la clé selon la gravité de l'empoisonnement par piège d'entrée", () => {
     const badly = traceOf({
