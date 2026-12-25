@@ -186,6 +186,12 @@
     display: flex;
     flex-direction: column;
     min-inline-size: 190px;
+    /* Une ville de départ vers chaque région dépasse l'écran d'un téléphone : la liste défile. */
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 16px);
+    max-block-size: calc(100% - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--spacing-xs) 0;
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border-surface);
@@ -212,6 +218,7 @@
   }
 
   .wm-menu-item {
+    flex: none;
     min-block-size: var(--target-min);
     padding: var(--spacing-xxs) var(--spacing-md);
     background: none;
