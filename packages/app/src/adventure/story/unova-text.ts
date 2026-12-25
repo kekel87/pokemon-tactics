@@ -291,6 +291,10 @@ export const UNOVA_FR = {
   "leader.unova-elite-four-cynthia.intro":
     "Je passe mes vacances ici, invitée par Percila. Mais une dresseuse ne se repose jamais tout à fait… Je suis Cynthia, de Sinnoh. Un combat ?",
   "leader.unova-elite-four-cynthia.won": "Magnifique. J'ai bien fait de venir jusqu'à Unys.",
+  "unova.visit.juniperOpelucid": "Parler à la Prof. Keteleeria",
+  "unova.juniper.masterBall":
+    "Huit badges ! Voici de quoi attraper n'importe quel Pokémon, sans faute. Il n'y en a qu'une : choisis bien.",
+  "unova.masterBall.got": "Tu obtiens une Master Ball !",
 };
 
 export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -577,6 +581,10 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "leader.unova-elite-four-cynthia.intro":
     "I'm on vacation here, as Caitlin's guest. But a Trainer never quite rests… I'm Cynthia, from Sinnoh. Shall we battle?",
   "leader.unova-elite-four-cynthia.won": "Magnificent. I was right to come all the way to Unova.",
+  "unova.visit.juniperOpelucid": "Talk to Professor Juniper",
+  "unova.juniper.masterBall":
+    "Eight Badges! Here's something that catches any Pokémon without fail. There's only one: choose well.",
+  "unova.masterBall.got": "You got a Master Ball!",
 };
 
 export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -862,4 +870,8 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "leader.unova-elite-four-cynthia.intro":
     "Paso aquí las vacaciones, invitada por Catleya. Pero una Entrenadora nunca descansa del todo… Soy Cintia, de Sinnoh. ¿Un combate?",
   "leader.unova-elite-four-cynthia.won": "Magnífico. Hice bien en venir hasta Teselia.",
+  "unova.visit.juniperOpelucid": "Hablar con la Prof. Encina",
+  "unova.juniper.masterBall":
+    "¡Ocho Medallas! Esto atrapa a cualquier Pokémon sin fallar. Solo hay una: elige bien.",
+  "unova.masterBall.got": "¡Has obtenido una Master Ball!",
 };
