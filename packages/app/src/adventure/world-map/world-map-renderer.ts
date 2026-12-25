@@ -102,7 +102,7 @@ import {
   WORLD_MAP_WALK_FPS,
 } from "./constants";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
-import { QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
+import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
 import { restingSprite } from "./resting-sprite";
 import { SiteLabelPlacement } from "./site-label-placement";
@@ -320,6 +320,10 @@ interface InkRows {
   readonly top: number;
   readonly bottom: number;
 }
+
+/** Hauteur de la bulle « ! » de la quête au-dessus du nœud et son balancement, en pixels du signe. */
+const QUEST_MARK_LIFT = 30;
+const QUEST_MARK_SWAY = 2;
 
 /** Les plus hautes et les plus basses lettres des noms (majuscules accentuées, jambages) : la hauteur commune. */
 const LABEL_INK_REFERENCE = "ÉÎÀgjpqy";
@@ -1000,7 +1004,25 @@ export class WorldMapRenderer {
     }
     const [screenX, screenY] = this.screen(node.x, node.y);
     const unit = this.exclamationUnit();
-    this.drawExclamation(screenX, screenY - 30 * unit + Math.sin(time * 3) * 2 * unit);
+    this.drawExclamation(
+      screenX,
+      screenY - QUEST_MARK_LIFT * unit + Math.sin(time * 3) * QUEST_MARK_SWAY * unit,
+    );
+  }
+
+  /** La place de la bulle « ! » de la quête, balancement compris : aucun nom ne s'y pose. */
+  private questMarkBox(id: string): Box {
+    const node = this.graph.node(id);
+    const [screenX, screenY] = this.screen(node.x, node.y);
+    const unit = this.exclamationUnit();
+    const halfWidth = (QUEST_BUBBLE_WIDTH / 2) * unit;
+    const top = screenY - QUEST_MARK_LIFT * unit;
+    return [
+      screenX - halfWidth,
+      top - QUEST_MARK_SWAY * unit,
+      screenX + halfWidth,
+      top + (QUEST_BUBBLE_HEIGHT + QUEST_MARK_SWAY) * unit,
+    ];
   }
 
   /** Jamais moins de 2 px par pixel du signe : lisible même dézoomé. */
@@ -1720,7 +1742,11 @@ export class WorldMapRenderer {
    */
   private drawLabels(frame: WorldMapFrame): void {
     const red = this.redBox(frame.traveller);
-    const taken: Box[] = [red, ...this.sightingHits.map((hit) => hit.box)];
+    const taken: Box[] = [
+      red,
+      ...this.sightingHits.map((hit) => hit.box),
+      ...(frame.quest === null ? [] : [this.questMarkBox(frame.quest)]),
+    ];
     // Un nom évite aussi les icônes voisines (la Grotte Taupiqueur sous le nom d'Argenta), pas la sienne.
     const icons = this.siteBoxes();
     const free = (box: Box, node: WorldMapNode): boolean =>
