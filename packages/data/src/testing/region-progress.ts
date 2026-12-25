@@ -6,6 +6,7 @@ export class RegionProgress {
   private readonly badges = new Set<string>();
   private readonly flags = new Set<string>();
   private readonly rivals = new Set<string>();
+  private readonly keyItems = new Set<string>();
 
   constructor(
     private readonly map: WorldMap,
@@ -17,8 +18,15 @@ export class RegionProgress {
       this.badges.add(this.story.badgeOfLeader[goal.leaderId] ?? "");
     } else if (goal.kind === "flag") {
       this.flags.add(goal.flag);
+      const visit = this.story.visits.find(({ gives }) => gives.flag === goal.flag);
+      const site = this.story.sites.find(({ reward }) => reward.flag === goal.flag);
+      for (const item of [visit?.gives.keyItems ?? [], site?.reward.keyItem ?? []].flat()) {
+        this.keyItems.add(item);
+      }
     } else if (goal.kind === "rival") {
       this.rivals.add(goal.trainerPrefix);
+    } else {
+      this.keyItems.add(goal.item);
     }
   }
 
@@ -28,7 +36,7 @@ export class RegionProgress {
       (needs?.badgeCount === undefined || this.badges.size >= needs.badgeCount) &&
       (needs?.flag === undefined || this.flags.has(needs.flag)) &&
       (needs?.rivalFought === undefined || this.rivals.has(needs.rivalFought)) &&
-      needs?.keyItem === undefined
+      (needs?.keyItem === undefined || this.keyItems.has(needs.keyItem))
     );
   }
 
@@ -42,7 +50,8 @@ export class RegionProgress {
         const lock = this.story.edgeLocks.find(
           ({ between }) => between.includes(edge.from) && between.includes(edge.to),
         );
-        const open = lock === undefined || (lock.sleeper === undefined && this.meets(lock.needs));
+        const needs = lock?.sleeper ? { keyItem: lock.sleeper.wakeItem } : lock?.needs;
+        const open = this.meets(needs);
         if (next !== undefined && open && !seen.has(next)) {
           seen.add(next);
           queue.push(next);
