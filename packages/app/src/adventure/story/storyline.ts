@@ -298,12 +298,23 @@ function lockReason(save: AdventureSave, lock: EdgeLock<StoryKey>): StoryKey | n
   return hasKeyItem(save, sleeper.wakeItem) ? sleeper.readyReason : sleeper.reason;
 }
 
-/** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
-export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
-  const lock = regionOf(save).story.edgeLocks.find(
+function lockOn(save: AdventureSave, from: string, to: string): EdgeLock<StoryKey> | undefined {
+  return regionOf(save).story.edgeLocks.find(
     ({ between }) => between.includes(from) && between.includes(to),
   );
+}
+
+/** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
+export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
+  const lock = lockOn(save, from, to);
   return lock === undefined ? null : lockReason(save, lock);
+}
+
+/** Le rival que Red doit affronter pour passer de `from` à `to` l'attend-il à `from` ? */
+export function rivalGuards(save: AdventureSave, from: string, to: string): boolean {
+  const lock = lockOn(save, from, to);
+  const prefix = lock?.sleeper === undefined ? lock?.needs.rivalFought : undefined;
+  return prefix !== undefined && pendingRival(save, from)?.trainer.id.startsWith(prefix) === true;
 }
 
 /** Le joueur a-t-il déjà eu ce que donne cette visite ? */

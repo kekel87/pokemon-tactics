@@ -521,6 +521,24 @@ describe("AdventureDirector, wild Pokémon in sight (plan 310)", () => {
     expect(wildSightingAt(requireAdventure(), node)).toEqual(foes);
   });
 
+  it("joins the species of a group with a real « et »", async () => {
+    const { director, dialogue } = harness(1);
+    const choose = vi.spyOn(dialogue, "choose");
+    director.play(
+      {
+        kind: "wild",
+        foes: [
+          { species: "pidgey", level: 3 },
+          { species: "pidgey", level: 3 },
+          { species: "rattata", level: 3 },
+        ],
+      },
+      sightedNode(),
+    );
+    await flush();
+    expect(choose.mock.calls[0]?.[0].text).toContain("Roucool ×2 et Rattata");
+  });
+
   it("does not open its box over an evolution", async () => {
     const { director, dialogue, fights } = harness();
     const { node, foes, encounter } = firstSighting(requireAdventure());

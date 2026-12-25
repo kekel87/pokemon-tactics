@@ -135,17 +135,17 @@ interface DirectorHost {
   openRegion(): void;
 }
 
-/** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2, Rattata ». */
+/** Les sauvages d'un groupe, chaque espèce une fois : « Roucool ×2 et Rattata ». */
 function foesLabel(foes: readonly WildFoe[]): string {
   const counts = new Map<string, number>();
   for (const foe of foes) {
     counts.set(foe.species, (counts.get(foe.species) ?? 0) + 1);
   }
-  return [...counts]
-    .map(([species, count]) =>
+  return nameList(
+    [...counts].map(([species, count]) =>
       count > 1 ? `${pokemonName(species)} ×${count}` : pokemonName(species),
-    )
-    .join(", ");
+    ),
+  );
 }
 
 /** La carte d'un starter : son portrait, son nom et ses types. */

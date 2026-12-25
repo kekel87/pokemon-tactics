@@ -314,7 +314,7 @@ export const GALAR_STORY = {
     {
       id: "galar-master-ball",
       nodeId: "postwick",
-      label: "galar.visit.home",
+      label: "galar.visit.masterBall",
       needs: CHAMPION,
       before: [{ by: MAGNOLIA, text: "galar.magnolia.masterBall" }],
       gives: { flag: "galar-master-ball", items: { "master-ball": 1 } },
