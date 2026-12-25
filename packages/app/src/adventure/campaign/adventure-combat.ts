@@ -62,7 +62,7 @@ import {
   trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
-import { experienceAfter, experienceFor, risenFoe } from "./balance";
+import { experienceCatchingUp, experienceFor, risenFoe, teamLevel } from "./balance";
 import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
@@ -449,12 +449,19 @@ function grow(
   save: AdventureSave,
   pokemon: OwnedPokemon,
   gained: number,
+  reference: number,
   lines: OutcomeLine[],
 ): void {
   const species = adventureSpecies(pokemon.species);
   const before = pokemon.level;
   const maxBefore = maxHpOf(pokemon);
-  pokemon.experience = experienceAfter(save, species.growthRate, pokemon.experience, gained);
+  pokemon.experience = experienceCatchingUp(
+    save,
+    species.growthRate,
+    pokemon.experience,
+    gained,
+    reference,
+  );
   const after = levelForExperience(species.growthRate, pokemon.experience);
   if (after <= before) {
     return;
@@ -635,8 +642,9 @@ export function applyAdventureOutcome(
     if (growing.length > 0) {
       lines.push({ kind: "experience", amount: Math.max(...growing.map(({ gained }) => gained)) });
     }
+    const reference = teamLevel(save.team);
     for (const { pokemon, gained } of gains) {
-      grow(save, pokemon, gained, lines);
+      grow(save, pokemon, gained, reference, lines);
     }
   }
 

@@ -31,6 +31,15 @@ export interface Balance {
   readonly band?: Band;
   /** L'expérience gagnée reste entière : ce sont les niveaux qui coûtent de plus en plus cher. */
   readonly climb?: Climb;
+  /** Après la première région, les Pokémon en retard sur l'équipe gagnent davantage. */
+  readonly catchUp?: CatchUp;
+}
+
+export interface CatchUp {
+  /** Part de gain en plus par niveau de retard sur les trois plus forts : 0,2 fait 3 fois le gain à 10 niveaux. */
+  readonly bonusPerLevel: number;
+  /** Le coup de pouce ne fait pas gagner plus de niveaux que cela en un combat. */
+  readonly levelsPerBattle: number;
 }
 
 export interface Climb {
@@ -60,6 +69,13 @@ export interface Band {
   /** La pente repart à chaque région (`band`), ou une fois pour toutes après la première (`fixed`). */
   readonly slope: "band" | "fixed";
 }
+
+const LOW_CLIMB = {
+  from: -70,
+  growth: 1.013,
+  firstEnd: 37,
+  later: [53, 65, 73, 79, 85, 91, 95, 99],
+} as const satisfies Climb;
 
 export const BALANCES = {
   actuel: { disobedience: true, foeRise: 0, experience: "flat" },
@@ -107,7 +123,21 @@ export const BALANCES = {
     disobedience: false,
     foeRise: 0,
     experience: "flat",
-    climb: { from: -70, growth: 1.013, firstEnd: 37, later: [53, 65, 73, 79, 85, 91, 95, 99] },
+    climb: LOW_CLIMB,
+  },
+  "essai-cout-bas-pouce": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: LOW_CLIMB,
+    catchUp: { bonusPerLevel: 0.2, levelsPerBattle: 5 },
+  },
+  "essai-cout-bas-pouce-doux": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: LOW_CLIMB,
+    catchUp: { bonusPerLevel: 0.15, levelsPerBattle: 5 },
   },
 } as const satisfies Record<string, Balance>;
 
@@ -266,6 +296,46 @@ export function experienceAfter(
     total = next;
   }
   return Math.round(total + left);
+}
+
+const CORE_SIZE = 3;
+
+/** Le niveau de l'équipe : la moyenne de ses trois plus forts. */
+export function teamLevel(team: readonly { readonly level: number }[]): number {
+  const core = team
+    .map(({ level }) => level)
+    .sort((a, b) => b - a)
+    .slice(0, CORE_SIZE);
+  return core.reduce((sum, level) => sum + level, 0) / Math.max(1, core.length);
+}
+
+/**
+ * L'expérience totale après un gain, coup de pouce compris pour qui est sous `reference`, le niveau de
+ * l'équipe avant le combat. Jamais moins que le gain normal ; le coup de pouce seul ne fait ni dépasser
+ * l'équipe ni sauter plus de `levelsPerBattle` niveaux.
+ */
+export function experienceCatchingUp(
+  save: AdventureSave,
+  rate: GrowthRate,
+  experience: number,
+  gained: number,
+  reference: number,
+): number {
+  const normal = experienceAfter(save, rate, experience, gained);
+  const { catchUp } = current;
+  const level = levelForExperience(rate, experience);
+  if (catchUp === undefined || badgesElsewhere(save) === 0 || level >= reference) {
+    return normal;
+  }
+  const factor = 1 + catchUp.bonusPerLevel * (reference - level);
+  const highest = Math.min(level + catchUp.levelsPerBattle, Math.floor(reference));
+  return Math.max(
+    normal,
+    Math.min(
+      experienceForLevel(rate, highest),
+      experienceAfter(save, rate, experience, gained * factor),
+    ),
+  );
 }
 
 /** Le niveau d'un ennemi que le jeu place à `level`. */
