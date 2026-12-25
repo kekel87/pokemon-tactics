@@ -126,6 +126,9 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [SinnohFlag.JubilifeFreed]: "Sbires à Féli-Cité",
   [SinnohFlag.WorksKey]: "Clé Parc Éolien",
   [SinnohFlag.EternaStatue]: "Statue de Vestigion",
+  [SinnohFlag.EternaBuildingFreed]: "Centre Galaxie",
+  [SinnohFlag.CyrusCoronet]: "Hélio au Mt Couronné",
+  [SinnohFlag.WarehouseFreed]: "Pokédex d'Aurore",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

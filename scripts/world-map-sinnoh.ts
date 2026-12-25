@@ -6,7 +6,7 @@ const { at, placeAt } = zonePoints(SINNOH_FRAME);
 
 /**
  * La carte de Sinnoh (plan 328), posée sur Hokkaidō par le prototype P10, le nord en haut. Ses étapes suivent la
- * grille de Platine, une case du jeu pour 25,09 pixels de zone (Bonaugure en colonne 3, Littorella en ligne 26) :
+ * grille de Platine, un plan de 32 cases pour 25,09 pixels de zone (Bonaugure en colonne 3, Littorella en ligne 26) :
  * `stepsOfRoute` les range par route d'après la position des événements de chaque plan (`events.json`,
  * pret/pokeplatinum).
  */

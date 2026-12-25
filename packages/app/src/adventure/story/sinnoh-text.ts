@@ -100,6 +100,50 @@ export const SINNOH_FR = {
     "Tu m'as trouvée ! Je suis Flo, la championne de Vestigion, et je connais les Pokémon Plante sur le bout des doigts. On y va ?",
   "leader.gardenia.won":
     "Waouh ! Tu es vraiment doué ! Ça a dû être dur d'élever tes Pokémon aussi bien. Prends le Badge Forêt : tu l'as mérité !",
+  "sinnoh.site.eternaBuilding": "Centre Galaxie de Vestigion",
+  "sinnoh.lock.eternaBuilding":
+    "Un arbuste épineux barre l'entrée de l'immeuble. Avec la CS Coupe et le Badge Forêt, on pourrait passer.",
+  "sinnoh.reward.eternaBuilding":
+    "Jupiter s'en va : « Notre Boss étudie les mythes. Avec le pouvoir d'un Pokémon de légende, il dominera Sinnoh. » Mélofée est libre, et le patron du magasin de vélos aussi : il t'offre une Bicyclette !",
+  "sinnoh.gift.togepi.place": "L'Œuf de Cynthia",
+  "sinnoh.gift.togepi.text":
+    "Cynthia te cherchait : « Voyage avec lui, il t'aidera à remplir ton Pokédex. » L'Œuf bouge… {pokemon} en sort !",
+  "sinnoh.visit.cyrusCoronet": "Parler à Hélio",
+  "sinnoh.cyrus.coronet":
+    "On dit que Sinnoh est née ici, au Mont Couronné. Dans ce monde tout neuf, seuls le temps coulait et l'espace grandissait. Il n'y avait aucun conflit.",
+  "sinnoh.cyrus.strife":
+    "Et qu'est-il devenu ? L'esprit humain est faible, incomplet : ses querelles ruinent le monde. Je trouve cela déplorable.",
+  "sinnoh.cyrus.gone":
+    "Hélio disparaît dans le noir de la grotte. Unionpolis est de l'autre côté de la Route 208.",
+  "sinnoh.gift.eevee.place": "L'amie des Évoli",
+  "sinnoh.gift.eevee.text":
+    "La responsable des Boîtes du PC de Sinnoh te sourit : « J'ai trop d'Évoli à la maison. Tu t'occuperais bien de celui-ci ? » Tu reçois {pokemon} !",
+  "leader.fantina.intro":
+    "Oh, oh, oh ! Enfin, te voilà ! Je suis Kiméra, la championne d'Unionpolis : je brille aux Concours comme à l'Arène. En garde !",
+  "leader.fantina.won":
+    "Je suis stupéfaite ! Toi et tes Pokémon, quelle force admirable ! Voici de quoi l'honorer : le Badge Fantôme !",
+  "sinnoh.rival.route209":
+    "{name} ! Le Badge Fantôme, déjà ? Alors montre-moi si tu le mérites. Un combat, et je file à Voilaroc !",
+  "sinnoh.lock.route209":
+    "La sortie vers la Route 209 est fermée pour l'instant. Kiméra t'attend à l'Arène.",
+  "sinnoh.site.cafeCabin": "Café Cabane",
+  "sinnoh.reward.cafeCabin":
+    "Toute la salle applaudit. On t'offre un verre de Lait Meumeu bien frais !",
+  "sinnoh.site.pokemonMansion": "Manoir Pokémon",
+  "sinnoh.reward.pokemonMansion":
+    "Les gouvernantes s'inclinent : « Quel combat ! Revenez quand vous voudrez. »",
+  "sinnoh.gift.porygon.place": "L'homme à la Poké Ball",
+  "sinnoh.gift.porygon.text":
+    "« Je l'ai eu au Casino, mais je ne sais pas m'en servir. Il sera mieux avec toi. » Tu reçois {pokemon} !",
+  "leader.maylene.intro":
+    "Bonjour. Je suis Mélina, la championne de Voilaroc. Je ne sais pas trop ce que veut dire être forte… mais je prends les combats très au sérieux !",
+  "leader.maylene.won":
+    "D'accord, tu gagnes. C'est dur, mais j'ai beaucoup appris. Prends le Badge Pavé.\nQuelqu'un t'appelle, dehors : c'est Aurore, on lui a volé son Pokédex !",
+  "sinnoh.site.veilstoneWarehouse": "Aider Aurore",
+  "sinnoh.lock.veilstoneWarehouse":
+    "Deux sbires de la Team Galaxie gardent l'entrepôt : « C'est pas un terrain de jeu ! Va plutôt à l'Arène ! »",
+  "sinnoh.reward.veilstoneWarehouse":
+    "Les sbires rendent le Pokédex d'Aurore : « De toute façon, ce qu'on gardait ici est déjà parti pour Verchamps ! » Aurore te remercie mille fois.",
   "sinnoh.lock.lake":
     "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
   "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
@@ -111,7 +155,8 @@ export const SINNOH_FR = {
     "Des rochers bouchent la grotte. Avec la CS Éclate-Roc et le Badge Charbon, on pourrait les casser.",
   "sinnoh.lock.jubilife":
     "Aurore t'appelle, essoufflée : « Des types bizarres embêtent le professeur, à Féli-Cité ! Viens nous aider ! »",
-  "sinnoh.lock.bicycle": "Une pente boueuse, impossible à monter à pied. Il faudrait un vélo.",
+  "sinnoh.lock.bicycle":
+    "Impossible de passer à pied : il faut un vélo. À Vestigion, le patron du magasin de vélos a disparu dans l'immeuble de la Team Galaxie.",
   "sinnoh.lock.route205":
     "Un sbire de la Team Galaxie bloque la Route 205 : « On ne passe pas tant qu'on n'a pas fini, au Parc Éolien ! »",
   "sinnoh.lock.unfinished":
@@ -227,6 +272,49 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "You found me! I'm Gardenia, the Eterna Gym Leader, and I know Grass-type Pokémon inside out. Shall we?",
   "leader.gardenia.won":
     "Wow! You're really good! It must have been hard work to raise your Pokémon so well. Take the Forest Badge: you've earned it!",
+  "sinnoh.site.eternaBuilding": "Galactic Eterna Building",
+  "sinnoh.lock.eternaBuilding":
+    "A thorny shrub blocks the way into the building. With HM Cut and the Forest Badge, you could get through.",
+  "sinnoh.reward.eternaBuilding":
+    'Jupiter leaves: "Our boss studies the myths. With the power of a legendary Pokémon, he will rule Sinnoh." Clefairy is free, and so is the owner of the bike shop: he gives you a Bicycle!',
+  "sinnoh.gift.togepi.place": "Cynthia's Egg",
+  "sinnoh.gift.togepi.text":
+    'Cynthia was looking for you: "Travel with it, it will help you fill your Pokédex." The Egg moves… {pokemon} hatches!',
+  "sinnoh.visit.cyrusCoronet": "Talk to Cyrus",
+  "sinnoh.cyrus.coronet":
+    "They say Sinnoh began here, at Mt. Coronet. In that brand new world, only time flowed and space expanded. There was no strife.",
+  "sinnoh.cyrus.strife":
+    "And what became of it? The human spirit is weak and incomplete: its strife is ruining the world. I find that deplorable.",
+  "sinnoh.cyrus.gone":
+    "Cyrus vanishes into the dark of the cave. Hearthome City is at the other end of Route 208.",
+  "sinnoh.gift.eevee.place": "The Eevee fan",
+  "sinnoh.gift.eevee.text":
+    'The woman who runs Sinnoh\'s PC Boxes smiles at you: "I have too many Eevee at home. Would you look after this one?" You receive {pokemon}!',
+  "leader.fantina.intro":
+    "Ohohoho! Finally, you have arrived! I am Fantina, the Hearthome Gym Leader: I shine in Contests as I do in my Gym. En garde!",
+  "leader.fantina.won":
+    "I am dumbfounded! You and your Pokémon, what admirable power! Let me honor it: the Relic Badge!",
+  "sinnoh.rival.route209":
+    "{name}! The Relic Badge, already? Then show me you deserve it. One battle, and I'm off to Veilstone!",
+  "sinnoh.lock.route209":
+    "The exit to Route 209 is closed for now. Fantina is waiting for you at the Gym.",
+  "sinnoh.site.cafeCabin": "Café Cabin",
+  "sinnoh.reward.cafeCabin":
+    "The whole room applauds. They treat you to a glass of cold Moomoo Milk!",
+  "sinnoh.site.pokemonMansion": "Pokémon Mansion",
+  "sinnoh.reward.pokemonMansion": 'The maids bow: "What a battle! Come back whenever you like."',
+  "sinnoh.gift.porygon.place": "The man with the Poké Ball",
+  "sinnoh.gift.porygon.text":
+    "\"I got it at the Game Corner, but I don't know what to do with it. It'll be better off with you.\" You receive {pokemon}!",
+  "leader.maylene.intro":
+    "Hello. I'm Maylene, the Veilstone Gym Leader. I don't really know what it means to be strong… but I take battling very seriously!",
+  "leader.maylene.won":
+    "OK. You win. That was a tough loss, but I learned a lot. Take the Cobble Badge.\nSomeone is calling you outside: it's Dawn, her Pokédex has been stolen!",
+  "sinnoh.site.veilstoneWarehouse": "Help Dawn",
+  "sinnoh.lock.veilstoneWarehouse":
+    'Two Team Galactic Grunts guard the warehouse: "This ain\'t no playground! Go to the Gym instead!"',
+  "sinnoh.reward.veilstoneWarehouse":
+    'The Grunts give Dawn\'s Pokédex back: "Whatever we had in here has already gone to Pastoria anyway!" Dawn thanks you a thousand times.',
   "sinnoh.lock.lake": 'Barry grabs your arm: "Not that way! Lake Verity first, you promised!"',
   "sinnoh.lock.pokedex": 'Dawn waves at you: "The Professor is waiting for you at the lab!"',
   "sinnoh.lock.surf":
@@ -237,7 +325,8 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Boulders block the cave. With HM Rock Smash and the Coal Badge, they could be broken.",
   "sinnoh.lock.jubilife":
     'Dawn calls you, out of breath: "Some strange people are bothering the Professor in Jubilife City! Come help us!"',
-  "sinnoh.lock.bicycle": "A muddy slope, too slippery to climb on foot. You'd need a bicycle.",
+  "sinnoh.lock.bicycle":
+    "You can't get through on foot: you need a bicycle. In Eterna City, the bike shop owner went missing in Team Galactic's building.",
   "sinnoh.lock.route205":
     'A Team Galactic Grunt blocks Route 205: "No one gets through until we\'re done at the Valley Windworks!"',
   "sinnoh.lock.unfinished":
@@ -352,6 +441,49 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "¡Me has encontrado! Soy Gardenia, la líder de Ciudad Vetusta, y conozco a los Pokémon Planta como la palma de mi mano. ¿Empezamos?",
   "leader.gardenia.won":
     "¡Vaya! ¡Eres buenísimo! Habrá sido duro criar tan bien a tus Pokémon. Toma la Medalla Bosque: ¡te la has ganado!",
+  "sinnoh.site.eternaBuilding": "Edificio Galaxia de Ciudad Vetusta",
+  "sinnoh.lock.eternaBuilding":
+    "Un arbusto espinoso tapa la entrada del edificio. Con la MO Corte y la Medalla Bosque, se podría pasar.",
+  "sinnoh.reward.eternaBuilding":
+    "Ceres se marcha: «Nuestro jefe estudia los mitos. Con el poder de un Pokémon de leyenda, dominará Sinnoh». Clefairy es libre, y el dueño de la tienda de bicis también: ¡te regala una Bici!",
+  "sinnoh.gift.togepi.place": "El Huevo de Cintia",
+  "sinnoh.gift.togepi.text":
+    "Cintia te buscaba: «Viaja con él, te ayudará a completar la Pokédex». El Huevo se mueve… ¡Nace {pokemon}!",
+  "sinnoh.visit.cyrusCoronet": "Hablar con Helio",
+  "sinnoh.cyrus.coronet":
+    "Dicen que Sinnoh nació aquí, en el Monte Corona. En aquel mundo nuevo solo fluía el tiempo y se expandía el espacio. No había conflictos.",
+  "sinnoh.cyrus.strife":
+    "¿Y en qué se ha convertido? El espíritu humano es débil e incompleto: sus conflictos arruinan el mundo. Me parece deplorable.",
+  "sinnoh.cyrus.gone":
+    "Helio desaparece en la oscuridad de la cueva. Ciudad Corazón está al otro lado de la Ruta 208.",
+  "sinnoh.gift.eevee.place": "La amiga de los Eevee",
+  "sinnoh.gift.eevee.text":
+    "La encargada de las Cajas del PC de Sinnoh te sonríe: «Tengo demasiados Eevee en casa. ¿Cuidarías de este?». ¡Recibes a {pokemon}!",
+  "leader.fantina.intro":
+    "¡Jo, jo, jo! ¡Por fin has llegado! Soy Fantina, la líder de Ciudad Corazón: brillo en los Concursos tanto como en mi Gimnasio. ¡En guardia!",
+  "leader.fantina.won":
+    "¡Estoy pasmada! ¡Tú y tus Pokémon, qué fuerza tan admirable! Para honrarla, ¡la Medalla Reliquia!",
+  "sinnoh.rival.route209":
+    "¡{name}! ¿Ya tienes la Medalla Reliquia? Pues demuéstrame que la mereces. ¡Un combate y me voy a Rocavelo!",
+  "sinnoh.lock.route209":
+    "La salida a la Ruta 209 está cerrada por ahora. Fantina te espera en el Gimnasio.",
+  "sinnoh.site.cafeCabin": "Café Rodeo",
+  "sinnoh.reward.cafeCabin":
+    "Toda la sala aplaude. ¡Te invitan a un vaso de Leche Mu-mu bien fría!",
+  "sinnoh.site.pokemonMansion": "Mansión Pokémon",
+  "sinnoh.reward.pokemonMansion": "Las criadas se inclinan: «¡Qué combate! Vuelva cuando quiera».",
+  "sinnoh.gift.porygon.place": "El hombre de la Poké Ball",
+  "sinnoh.gift.porygon.text":
+    "«Lo gané en el Casino, pero no sé qué hacer con él. Estará mejor contigo». ¡Recibes a {pokemon}!",
+  "leader.maylene.intro":
+    "Hola. Soy Brega, la líder de Ciudad Rocavelo. No sé muy bien qué significa ser fuerte… ¡pero me tomo los combates muy en serio!",
+  "leader.maylene.won":
+    "De acuerdo, tú ganas. Es duro, pero he aprendido mucho. Toma la Medalla Adoquín.\nAlguien te llama fuera: es Maya, ¡le han robado la Pokédex!",
+  "sinnoh.site.veilstoneWarehouse": "Ayudar a Maya",
+  "sinnoh.lock.veilstoneWarehouse":
+    "Dos reclutas del Equipo Galaxia vigilan el almacén: «¡Esto no es un patio de recreo! ¡Vete al Gimnasio!».",
+  "sinnoh.reward.veilstoneWarehouse":
+    "Los reclutas devuelven la Pokédex de Maya: «¡Total, lo que guardábamos ya va camino de Ciudad Pradera!». Maya te da mil gracias.",
   "sinnoh.lock.lake":
     "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
   "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",
@@ -363,7 +495,8 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Unas rocas tapan la cueva. Con la MO Golpe Roca y la Medalla Lignito, se podrían romper.",
   "sinnoh.lock.jubilife":
     "Maya te llama, sin aliento: «¡Unos tipos raros molestan al profesor en Ciudad Jubileo! ¡Ven a ayudarnos!».",
-  "sinnoh.lock.bicycle": "Una cuesta embarrada, imposible de subir a pie. Haría falta una bici.",
+  "sinnoh.lock.bicycle":
+    "No se puede pasar a pie: hace falta una bici. En Ciudad Vetusta, el dueño de la tienda de bicis ha desaparecido en el edificio del Equipo Galaxia.",
   "sinnoh.lock.route205":
     "Un recluta del Equipo Galaxia corta la Ruta 205: «¡Nadie pasa hasta que acabemos en Valle Eólico!».",
   "sinnoh.lock.unfinished":

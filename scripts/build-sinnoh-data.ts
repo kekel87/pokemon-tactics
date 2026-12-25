@@ -282,6 +282,9 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   solaceon_ruins_room_3: "un seul dresseur, dans des ruines où ne vit que Zarbi",
 };
 
+/** Bien plus forts que leur étape : le jeu les met là où l'on ne passe qu'avec Surf ou Escalade. */
+const BEHIND_A_MOVE: ReadonlySet<string> = new Set(["HIKER_ALEXANDER", "FISHERMAN_CODY"]);
+
 interface ScriptedTrainer {
   readonly trainer: string;
   /** Le plan du jeu dont le script lance le combat. */
@@ -368,11 +371,11 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
     "COMMANDER_JUPITER_TEAM_GALACTIC_ETERNA_BUILDING",
   ),
   ...scripted("hearthome_city_gym_leader_room", "hearthome-city", undefined, "LEADER_FANTINA"),
-  ...rival("ROUTE_209", "route_209_gate_to_hearthome_city", "hearthome-city"),
+  ...rival("ROUTE_209", "route_209_gate_to_hearthome_city", "route-209-1"),
   ...scripted(
     "pokemon_mansion",
     "route-212-1",
-    "pokemon-mansion",
+    "sinnoh-mansion",
     "MAID_BELINDA",
     "MAID_SOPHIE",
     "MAID_EMILY",
@@ -650,9 +653,11 @@ interface MapEvents {
 
 function postedOn(map: string): PostedTrainer[] {
   const { object_events } = JSON.parse(read(`${MAPS}/${map}/events.json`)) as MapEvents;
-  return (object_events ?? []).flatMap(({ trainer, x, z }) =>
-    trainer === undefined ? [] : [{ constant: trainer.id.replace(/^TRAINER_/, ""), x, y: z }],
-  );
+  return (object_events ?? [])
+    .flatMap(({ trainer, x, z }) =>
+      trainer === undefined ? [] : [{ constant: trainer.id.replace(/^TRAINER_/, ""), x, y: z }],
+    )
+    .filter(({ constant }) => !BEHIND_A_MOVE.has(constant));
 }
 
 function placementOf(map: string): Placement | undefined {

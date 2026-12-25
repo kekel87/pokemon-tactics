@@ -107,7 +107,7 @@ Ces deux lots, le placement à la main (plan 308) et l'après-combat (plan 311) 
 **Robot de test** (plan 315) : `pnpm adventure:robot` joue Kanto du starter à Mewtwo sans écran, avec les vraies règles
 et la vraie sauvegarde, et rend un rapport : blocages, défaites, niveaux par étape, récompenses jamais données.
 Johto (plan 322) : `--region johto --until <badge>`, `--sweep` pour ramasser aussi le facultatif. Hoenn
-(plan 326) : `--region hoenn`, jusqu'à Kyogre. Changer de région :
+(plan 326) : `--region hoenn`, jusqu'à Kyogre. Sinnoh (plan 328, en cours) : `--region sinnoh`. Changer de région :
 `--write-saves <dossier>` garde les parties finies, `--save <partie.json> --region <l'autre>` repart de l'une d'elles, et
 `--fresh-team` n'y joue que le nouveau starter.
 
