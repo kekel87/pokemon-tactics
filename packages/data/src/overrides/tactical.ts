@@ -2163,7 +2163,7 @@ export const tacticalOverrides: Record<string, TacticalOverride> = {
     cannotKo: true,
   },
   "super-fang": {
-    // Croc Fatal: dégâts fixes = ⌊PV actuels cible / 2⌋ (min 1), ignore le typechart. Effet non-dégâts → ignore Protection (comme Effort/Balance).
+    // Croc Fatal: dégâts fixes = ⌊PV actuels cible / 2⌋ (min 1), sans faiblesse ni résistance. Une immunité de type et Protection l'arrêtent.
     targeting: { kind: TargetingKind.Single, range: { min: 1, max: 1 } },
     effects: [{ kind: EffectKind.HalveTargetHp }],
   },

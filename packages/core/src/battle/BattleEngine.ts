@@ -209,7 +209,6 @@ import {
   createFieldTerrainHealHandler,
   fieldTerrainDecrementHandler,
 } from "./handlers/field-terrain-tick-handler";
-import { finalGambitDamage } from "./handlers/handle-final-gambit";
 import { corrodesTypeImmunity, isImmuneToStatusByType } from "./handlers/handle-status";
 import { stealStatBoosts } from "./handlers/handle-steal-stat-boosts";
 import { hotTickHandler } from "./handlers/hot-tick-handler";
@@ -259,7 +258,7 @@ import { settleParadoxStat } from "./paradox-boost";
 import { paysLifeOrb, silencesAfterEffects } from "./pays-life-orb";
 import { checkPositionLinkedStatuses } from "./position-linked-statuses";
 import { isImmuneToPowderMove } from "./powder-immunity";
-import { computePressureBonus, isOffensiveMove } from "./pressure";
+import { computePressureBonus, isOffensiveMove, isStoppedByTypeImmunity } from "./pressure";
 import { slipsThroughTrap } from "./pure-trap";
 import { raisedMon } from "./raised-mon";
 import { isRepeatBlocked } from "./repeat-block";
@@ -1691,21 +1690,14 @@ export class BattleEngine {
       !move.effects.some((effect) => effect.kind === EffectKind.FinalGambit) ||
       shieldAgainst(attacker, defender, move, defender.position, this.state) !== null ||
       shouldSubstituteBlock(attacker, defender, move) ||
-      this.isOutOfReach(attacker, defender, move)
+      this.isOutOfReach(attacker, defender, move) ||
+      this.isImmuneByType(attacker, defender, move) ||
+      this.isStoppedByAbility(attacker, defender, move)
     ) {
       return false;
     }
-    const effectiveness = moveEffectiveness(
-      this.state,
-      this.typeChart,
-      move,
-      this.abilityRegistry?.getForPokemon(attacker)?.id,
-      defender,
-      this.effectiveTypesOf(defender),
-    );
-    const dealt = finalGambitDamage(attacker, effectiveness);
-    const lost = trainerDamage(defender, this.shellLossOf(attacker, defender, move) ?? dealt);
-    return dealt > 0 && lost >= defender.currentHp;
+    const dealt = this.shellLossOf(attacker, defender, move) ?? attacker.currentHp;
+    return trainerDamage(defender, dealt) >= defender.currentHp;
   }
 
   /** Where a two-turn move could be aimed if it struck now: the turn it winds up, it aims at nobody. */
@@ -2220,7 +2212,7 @@ export class BattleEngine {
       (move.requiresTargetAsleep === true && isAwake) ||
       // Faux-Chage has nothing left to take.
       (move.cannotKo === true && target.currentHp === 1 && target.substituteHp === undefined) ||
-      ((isOffensive || move.respectsTypeImmunity === true) &&
+      ((isStoppedByTypeImmunity(move) || move.respectsTypeImmunity === true) &&
         this.isImmuneByType(attacker, target, move)) ||
       (isOffensive &&
         !this.leavesTargetUntouched(attacker, move) &&
@@ -2271,7 +2263,7 @@ export class BattleEngine {
     if (ability?.onMoveImmunity?.({ self: disposableCopy(target), move }).blocked === true) {
       return true;
     }
-    if (!isOffensiveMove(move)) {
+    if (!isStoppedByTypeImmunity(move)) {
       return false;
     }
     if (

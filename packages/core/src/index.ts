@@ -137,6 +137,7 @@ export { PlacementError, PlacementPhase } from "./battle/PlacementPhase";
 export { settleParadoxStat } from "./battle/paradox-boost";
 export { paysLifeOrb, silencesAfterEffects } from "./battle/pays-life-orb";
 export { isImmuneToPowderMove } from "./battle/powder-immunity";
+export { takesSetLoss } from "./battle/pressure";
 export type { EngineFactory } from "./battle/replay-runner";
 export { dueForfeit, type ReplayActionObserver, runReplay } from "./battle/replay-runner";
 export { restoreHp } from "./battle/restore-hp";

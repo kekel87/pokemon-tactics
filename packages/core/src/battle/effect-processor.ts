@@ -133,7 +133,7 @@ import { moveEffectiveness } from "./move-effectiveness";
 import { moveFailed } from "./move-failed";
 import { isPaidRecoil } from "./paid-recoil";
 import { puppeteerConfusions } from "./poison-puppeteer";
-import { isOffensiveMove } from "./pressure";
+import { isOffensiveMove, isStoppedByTypeImmunity } from "./pressure";
 import { restoreLoweredStats } from "./restore-lowered-stats";
 import { isSecondaryEffect } from "./secondary-effect";
 import { shieldContactCost } from "./shields";
@@ -393,13 +393,13 @@ export function processEffects(
     }
   }
 
-  // Move-type immunity (Normal vs Ghost, ability absorbs, …) only excludes targets of a DAMAGING
-  // move. Status / heal moves (heal-pulse, wish, aromatherapy) ignore type effectiveness, so a
+  // Move-type immunity (Normal vs Ghost, ability absorbs, …) only excludes targets of a blow, Croc
+  // Fatal and Effort included. Status / heal moves (heal-pulse, wish, aromatherapy) ignore type effectiveness, so a
   // Ghost ally can still receive a Normal-type Wish.
   const casterAbilityId = context.abilityRegistry?.getForPokemon(context.attacker)?.id;
 
   let nonImmuneTargets: PokemonInstance[];
-  if (moveHasDamage) {
+  if (isStoppedByTypeImmunity(context.move)) {
     nonImmuneTargets = [];
     for (const target of context.targets) {
       if (moveImmuneIds.has(target.id)) {
