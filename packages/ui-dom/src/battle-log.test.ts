@@ -50,15 +50,16 @@ class FakeElement {
   }
 }
 
-type Language = "fr" | "en";
+type Language = "fr" | "en" | "es";
 
 let currentLanguage: Language = "fr";
 
 const pendingFrames: (() => void)[] = [];
 
 const POKEMON_NAMES: Record<Language, Record<string, string>> = {
-  fr: { "p1-bulbasaur": "Bulbizarre", "p2-charmander": "Salamèche" },
-  en: { "p1-bulbasaur": "Bulbasaur", "p2-charmander": "Charmander" },
+  fr: { "p1-bulbasaur": "Bulbizarre", "p2-charmander": "Salamèche", "p1-charizard": "Dracaufeu" },
+  en: { "p1-bulbasaur": "Bulbasaur", "p2-charmander": "Charmander", "p1-charizard": "Charizard" },
+  es: { "p1-bulbasaur": "Bulbasaur", "p2-charmander": "Charmander", "p1-charizard": "Charizard" },
 };
 
 const translate = (key: string, params?: Record<string, string | number>): string => {
@@ -92,21 +93,80 @@ function mountLog(teamOf: (pokemonId: string) => number | null = () => null): {
   return { log, root: log.element as unknown as FakeElement };
 }
 
-describe("createBattleLog — relocalize (plan 221)", () => {
-  beforeEach(() => {
-    currentLanguage = "fr";
-    vi.stubGlobal("document", { createElement: () => new FakeElement() });
-    pendingFrames.length = 0;
-    vi.stubGlobal("requestAnimationFrame", (callback: () => void) => {
-      pendingFrames.push(callback);
-      return pendingFrames.length;
+beforeEach(() => {
+  currentLanguage = "fr";
+  vi.stubGlobal("document", { createElement: () => new FakeElement() });
+  pendingFrames.length = 0;
+  vi.stubGlobal("requestAnimationFrame", (callback: () => void) => {
+    pendingFrames.push(callback);
+    return pendingFrames.length;
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("createBattleLog — names of the battle forms", () => {
+  const charizardId = "p1-charizard";
+  const formChangedTo = (formId: string) =>
+    ({ type: BattleEventType.FormChanged, pokemonId: charizardId, formId }) as const;
+
+  it("names the Mega on every line after its evolution, and the base again after a K.O.", () => {
+    const { log, root } = mountLog();
+    log.report(turnOf(charizardId));
+    log.report({
+      type: BattleEventType.MegaEvolved,
+      pokemonId: charizardId,
+      definitionId: "charizard-mega-x",
     });
+    log.report(formChangedTo("charizard-mega-x"));
+    log.report(turnOf(charizardId));
+    log.report(turnOf("p2-charmander"));
+    log.report({ ...formChangedTo("charizard"), isAfterKo: true });
+    log.report(turnOf(charizardId));
+
+    expect(entryTexts(root)).toEqual([
+      "fr:battleLog.turnStarted(Dracaufeu)",
+      "fr:battleLog.megaEvolved(Dracaufeu,Méga-Dracaufeu X)",
+      "fr:battleLog.turnStarted(Méga-Dracaufeu X)",
+      "fr:battleLog.turnStarted(Salamèche)",
+      "fr:battleLog.turnStarted(Dracaufeu)",
+    ]);
+
+    for (const [language, megaName] of [
+      ["en", "Mega Charizard X"],
+      ["es", "Mega-Charizard X"],
+    ] as const) {
+      currentLanguage = language;
+      log.relocalize();
+      expect(entryTexts(root)).toEqual([
+        `${language}:battleLog.turnStarted(Charizard)`,
+        `${language}:battleLog.megaEvolved(Charizard,${megaName})`,
+        `${language}:battleLog.turnStarted(${megaName})`,
+        `${language}:battleLog.turnStarted(Charmander)`,
+        `${language}:battleLog.turnStarted(Charizard)`,
+      ]);
+    }
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  it("keeps the species name of a form that is no Mega, like the info panel", () => {
+    const { log, root } = mountLog();
+    log.report({
+      type: BattleEventType.FormChanged,
+      pokemonId: "p1-bulbasaur",
+      formId: "aegislash-blade",
+    });
+    log.report(turnOf("p1-bulbasaur"));
 
+    expect(entryTexts(root)).toEqual([
+      "fr:battleLog.formChanged(Bulbizarre,Forme Assaut)",
+      "fr:battleLog.turnStarted(Bulbizarre)",
+    ]);
+  });
+});
+
+describe("createBattleLog — relocalize (plan 221)", () => {
   it("rewrites every existing line in the new language, keeping order and count", () => {
     const { log, root } = mountLog(() => 1);
     log.report(turnOf("p1-bulbasaur"));
