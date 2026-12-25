@@ -82,6 +82,13 @@ export const KANTO_STORY = {
       { by: BLUE, text: "blue.challenge" },
       { by: OAK, text: "oak.trainer" },
     ],
+    champion: {
+      hello: [
+        { by: OAK, text: "oak.champion" },
+        { by: BLUE, text: "blue.hey" },
+      ],
+      end: [{ by: BLUE, text: "blue.challenge" }],
+    },
     battle: {
       won: "blue.wonLab",
       lost: "blue.lostLab",
