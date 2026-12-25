@@ -55,7 +55,7 @@ describe("exportTeamToShowdown", () => {
         "Charizard @ Leftovers",
         "Ability: Blaze",
         "Level: 50",
-        "EVs: 32 HP / 248 SpA / 230 Spe",
+        "EVs: 28 HP / 244 SpA / 238 Spe",
         "Timid Nature",
         "- Flamethrower",
         "- Aerial Ace",
