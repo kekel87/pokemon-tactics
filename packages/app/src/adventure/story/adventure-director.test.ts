@@ -172,6 +172,17 @@ describe("AdventureDirector, buildings of the story (plan 259)", () => {
     expect(fights).toEqual([]);
   });
 
+  it("says a lost League match in Galar's own words, which has no Elite Four", async () => {
+    start("galar-tarak");
+    const { director, dialogue, said, fights } = harness();
+
+    await runAction(director, "wyndon", story("galar.site.champion"));
+    await finish({ director, dialogue }, fights.at(-1), false);
+
+    expect(said).toContain(story("galar.wording.leagueLost"));
+    expect(said).not.toContain(story("league.lost"));
+  });
+
   it("starts the League over after a defeat, and enters the Hall of Fame after the Champion", async () => {
     start("ligue");
     const { director, dialogue, said, fights } = harness();
