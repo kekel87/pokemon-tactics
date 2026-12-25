@@ -379,6 +379,36 @@ describe("what the reactions to stat changes must see, or not", () => {
     expect(ally().statStages.attack).toBe(0);
   });
 
+  /** An intimidating caster steps next to `foe`, two tiles away from an ally that copies. */
+  const intimidate = (foe: Partial<PokemonInstance>, copier: Partial<PokemonInstance>) => {
+    const { engine, state } = setupMove("tackle", {
+      caster: { abilityId: "intimidate", position: { x: 1, y: 2 } },
+      foe,
+      ally: { position: { x: 3, y: 4 }, ...copier },
+    });
+    engine.submitAction(PlayerId.Player1, {
+      kind: ActionKind.Move,
+      pokemonId: "caster",
+      path: [{ x: 2, y: 2 }],
+    });
+    return { foe: state.pokemon.get("foe"), ally: state.pokemon.get("ally") };
+  };
+
+  it.each([
+    ["Feuille Copieuse", herb],
+    ["Opportuniste", { abilityId: "opportunist" }],
+  ])("copies with %s the Speed that Orbe Frousse gives", (_name, copier) => {
+    const { foe, ally } = intimidate({ heldItemId: HeldItemId.AdrenalineOrb }, copier);
+    expect(foe?.statStages).toMatchObject({ attack: -1, speed: 1 });
+    expect(ally?.statStages).toMatchObject({ attack: 0, speed: 1 });
+  });
+
+  it("copies no Attack that Intimidation lends through Contestation", () => {
+    const { foe, ally } = intimidate({ abilityId: "contrary" }, herb);
+    expect(foe?.statStages.attack).toBe(1);
+    expect(ally?.statStages.attack).toBe(0);
+  });
+
   it("copies no reset by Herbe Blanche", () => {
     const { caster, foe } = playMove("close-combat", {
       caster: { heldItemId: HeldItemId.WhiteHerb },
