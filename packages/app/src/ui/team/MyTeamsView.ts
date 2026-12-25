@@ -1,9 +1,17 @@
 import type { TeamSet } from "@pokemon-tactic/core";
 import { countAction, TelemetryAction } from "../../analytics/telemetry";
+import { exportUnreadableCopy } from "../../app/unreadable-copies";
 import { t } from "../../i18n";
 import { generateRandomTeam } from "../../team/team-generator";
 import { createSavedEmptyTeam } from "../../team/team-helpers";
-import { deleteTeam, listTeamSummaries, loadTeam, saveTeam } from "../../team/team-storage";
+import { createTeamNoticeElement } from "../../team/team-notice";
+import {
+  deleteTeam,
+  listTeamSummaries,
+  loadTeam,
+  saveTeam,
+  unreadableTeams,
+} from "../../team/team-storage";
 import { renderPreservingFocus } from "../dom/preserve-focus";
 import { screenHeader, screenHeaderSpacer, screenHeaderTitle } from "../dom/screens/elements";
 import { openDeleteConfirmModal } from "./DeleteConfirmModal";
@@ -83,6 +91,7 @@ export class MyTeamsView {
     );
     header.appendChild(headerTitle);
     this.content.appendChild(header);
+    this.renderUnreadable();
 
     if (summaries.length === 0) {
       const empty = document.createElement("div");
@@ -110,6 +119,31 @@ export class MyTeamsView {
       });
       this.content.appendChild(card);
     }
+  }
+
+  /** Les équipes que le jeu n'a pas pu lire : dites, et leur copie s'exporte. */
+  private renderUnreadable(): void {
+    const copies = unreadableTeams.list();
+    if (copies.length === 0) {
+      return;
+    }
+    const notice = createTeamNoticeElement(
+      "div",
+      "teams-unreadable-notice",
+      t("teamBuilder.unreadable"),
+    );
+    copies.forEach((text, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tb-btn";
+      button.textContent =
+        copies.length === 1
+          ? t("teamBuilder.exportUnreadable")
+          : t("teamBuilder.exportUnreadableNumbered", { number: index + 1 });
+      button.addEventListener("click", () => exportUnreadableCopy("equipes", text, index));
+      notice.append(" ", button);
+    });
+    this.content.appendChild(notice);
   }
 
   private createNewTeam(): void {

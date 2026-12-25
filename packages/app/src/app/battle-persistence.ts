@@ -21,6 +21,7 @@
 import type { Action, PlacementEntry, PlacementTeam, ReplayForfeit } from "@pokemon-tactic/core";
 import { isReplayData } from "./replay-code";
 import type { CombatSetup } from "./screens";
+import { readStored } from "./unreadable-copies";
 
 const STORAGE_KEY = "pt-battle-resume";
 
@@ -101,6 +102,11 @@ export interface BattleResumeStore {
   load(): BattleResumeSave | null;
   save(entry: Omit<BattleResumeSave, "version" | "buildVersion">): void;
   clear(): void;
+  /**
+   * Y avait-il un combat que ce build ne sait pas reprendre ? Il est alors retiré : l'appelant le dit
+   * au joueur, une seule fois.
+   */
+  takeLost(): boolean;
 }
 
 /** Narrows arbitrary stored text to a save this build can actually replay. */
@@ -115,7 +121,7 @@ function isValidSave(parsed: unknown, buildVersion: string): parsed is BattleRes
 }
 
 export function createBattleResumeStore(buildVersion: string): BattleResumeStore {
-  return {
+  const store: BattleResumeStore = {
     load() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
@@ -158,7 +164,15 @@ export function createBattleResumeStore(buildVersion: string): BattleResumeStore
         // Same reasoning as `save`.
       }
     },
+    takeLost() {
+      const isLost = readStored(STORAGE_KEY) !== null && store.load() === null;
+      if (isLost) {
+        store.clear();
+      }
+      return isLost;
+    },
   };
+  return store;
 }
 
 let sharedStore: BattleResumeStore | null = null;
