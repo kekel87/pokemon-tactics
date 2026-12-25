@@ -154,4 +154,4 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre
 - **L'est ne s'ouvre qu'au Maître**, par le pont de Volucité comme par Janusia. Goyah et Cynthia ne se battent qu'une fois.
 - **Les répliques sont écrites d'après les scènes du jeu**, jamais recopiées.
 - **La Boutique de Volucité vend aussi les objets d'évolution**, pour qu'aucune évolution ne reste hors d'atteinte.
-- **Le Darumacho immobile du désert est écarté** : dans le jeu, il ne se réveille qu'avec un Bonbon Rage, absent du jeu.
+- **Le Darumacho immobile du désert est écarté** : dans le jeu, il ne se réveille qu'avec un Bonbon Rage, absent du sac de l'Aventure.
