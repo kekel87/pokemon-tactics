@@ -315,9 +315,9 @@ export function createBattleFromPlacements(config: BattleSetupConfig): BattleSet
         ...lockedMegaStones(definitionId, heldItemIds),
       ],
     };
-    // No Mega Evolution in Adventure, not even Rayquaza's, which needs a move and no stone.
+    // In Adventure a Mega Evolution takes a stone: Rayquaza's, which only needs a move, stays out of reach.
     const evolution =
-      config.adventure === undefined
+      config.adventure === undefined || heldItemId !== undefined
         ? megaEvolutionWith(
             definitionId,
             heldItemId,
