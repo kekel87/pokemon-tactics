@@ -7251,7 +7251,11 @@ export class BattleEngine {
 
     let actionCost: number;
     if (moveId === undefined) {
-      actionCost = computeCtActionCost(this.turnState.hasMoved, false, 0);
+      actionCost = computeCtActionCost(
+        this.turnState.hasMoved,
+        this.turnState.hasActed,
+        this.computeCurrentMoveCost(),
+      );
     } else {
       const move = this.moveRegistry.get(moveId);
       const moveCost = move
