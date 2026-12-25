@@ -322,6 +322,16 @@ export const ALOLA_FR = {
   "leader.kahili.intro":
     "Je suis Kahili, golfeuse. J'ai fait le tour des îles, puis celui du monde. Voyons si tu vises juste.",
   "leader.kahili.won": "En plein dans le trou. Le dernier siège t'attend, tout en haut.",
+  "leader.alola-guzma-shady-house.intro":
+    "Kokohio, c'est chez moi, et mon trône aussi ! Tu veux ce Manglouton ? Viens le prendre, que je te casse en deux !",
+  "leader.alola-faba-aether-paradise.intro":
+    "Halte ! Je suis Saubohne, le directeur de la Fondation. Personne ne passe sans mon autorisation, et je ne la donne pas.",
+  "leader.alola-guzma-aether-paradise.intro":
+    "La présidente, elle, elle a vu ce que je vaux. Alors tu restes ici, avec Guzma !",
+  "leader.alola-lusamine-aether-paradise.intro":
+    "Regarde ma collection : figée pour toujours, belle pour toujours. Et toi, tu viens salir tout cela. Quelle laideur.",
+  "leader.alola-lusamine-ultra-space.intro":
+    "Encore vous ? Ici, il n'y a que mes beautés et moi. Je ne fais plus qu'un avec elle, et vous ne me la prendrez pas !",
   "leader.alola-guzma-shady-house.won": "Guzma ! Encore raté ! Même ici, chez moi…",
   "leader.alola-faba-aether-paradise.won":
     "Moi, Saubohne, dernier rempart du Paradis Æther… La présidente va être furieuse !",
@@ -651,6 +661,16 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "leader.kahili.intro":
     "I'm Kahili, a golfer. I did the island challenge, then toured the world. Let's see how good your aim is.",
   "leader.kahili.won": "Hole in one. The last seat awaits you, at the very top.",
+  "leader.alola-guzma-shady-house.intro":
+    "Po Town is my turf, and this throne is mine too! You want that Yungoos? Come and get it, so I can break you in two!",
+  "leader.alola-faba-aether-paradise.intro":
+    "Halt! I am Faba, the Foundation's branch chief. Nobody passes without my permission, and I do not give it.",
+  "leader.alola-guzma-aether-paradise.intro":
+    "The president saw what I'm worth. So you're staying right here, with Guzma!",
+  "leader.alola-lusamine-aether-paradise.intro":
+    "Look at my collection: frozen forever, beautiful forever. And you come to spoil it all. How ugly.",
+  "leader.alola-lusamine-ultra-space.intro":
+    "You again? Here there is only me and my beauties. I am one with her now, and you will not take her from me!",
   "leader.alola-guzma-shady-house.won": "Guzma! Failed again! Even here, in my own house…",
   "leader.alola-faba-aether-paradise.won":
     "I, Faba, the last line of defense of Aether Paradise… The president will be furious!",
@@ -845,7 +865,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
     "Nadie guarda esta prueba: solo decide el dominante, y te deja pasar. El Altar del Sol está ante ti.",
   "alola.visit.altar": "Tocar las dos flautas",
   "alola.lillie.flutes":
-    "Toma la Flauta Solar, yo me quedo con la Lunar. Juntos, {name}. ¡Por Nebulilla!",
+    "Toma la Flauta Solar, yo me quedo con la Lunar. A la vez, {name}. ¡Por Nebulilla!",
   "alola.altar.solgaleo":
     "Las dos flautas resuenan en el altar. El capullo se agrieta, brota la luz: ¡Nebulilla se ha convertido en Solgaleo!",
   "alola.lillie.solgaleo":
@@ -969,7 +989,7 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "leader.hapu.intro":
     "¡Mi primera gran prueba como kahuna! Con Mudsdale a mi lado, no cederé ni un palmo de tierra.",
   "leader.hapu.won":
-    "La tierra de Poni te reconoce. El altar está al final del cañón. Mucha suerte a los dos.",
+    "La tierra de Poni te reconoce. El altar está al final del cañón. ¡Mucha suerte!",
   "leader.alola-elite-four-hala.intro":
     "¡Ja, ja! El Alto Mando me llamó y no pude decir que no. ¡Esta vez lucharé sin contenerme!",
   "leader.alola-elite-four-hala.won": "Tapu Koko no se equivocaba. ¡Adelante!",
@@ -982,6 +1002,16 @@ export const ALOLA_ES: Record<keyof typeof ALOLA_FR, string> = {
   "leader.kahili.intro":
     "Soy Kahili, golfista. Hice el recorrido insular y luego el del mundo. Veamos qué tal apuntas.",
   "leader.kahili.won": "Directo al hoyo. El último asiento te espera, en lo más alto.",
+  "leader.alola-guzma-shady-house.intro":
+    "¡Pueblo Po es mío, y este trono también! ¿Quieres ese Yungoos? ¡Ven a por él, que te voy a hacer trizas!",
+  "leader.alola-faba-aether-paradise.intro":
+    "¡Alto! Soy Fabio, el director de la Fundación. Nadie pasa sin mi permiso, y no pienso darlo.",
+  "leader.alola-guzma-aether-paradise.intro":
+    "La presidenta sí vio lo que valgo. ¡Así que tú te quedas aquí, con Guzmán!",
+  "leader.alola-lusamine-aether-paradise.intro":
+    "Mira mi colección: inmóvil para siempre, hermosa para siempre. Y tú vienes a mancharla. Qué fealdad.",
+  "leader.alola-lusamine-ultra-space.intro":
+    "¿Otra vez aquí? En este lugar solo estamos mis bellezas y yo. Ahora soy una con ella, ¡y no me la quitaréis!",
   "leader.alola-guzma-shady-house.won": "¡Guzmán! ¡Otra vez mal! Hasta aquí, en mi propia casa…",
   "leader.alola-faba-aether-paradise.won":
     "Yo, Fabio, el último baluarte del Paraíso Æther… ¡La presidenta se pondrá furiosa!",
