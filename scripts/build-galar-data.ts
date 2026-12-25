@@ -97,20 +97,20 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
 
 /**
  * Classe → la nôtre (`trainer-characters.ts`), puis son nom français au masculin et au féminin : celui d'Épée et
- * Bouclier d'après la page de chaque classe sur Bulbapedia (relevé du 2026-12-25).
+ * Bouclier d'après la page de chaque classe sur Bulbapedia (relevé du 2026-12-25). Randonneuses, danseuses et pêcheuses : à Galar, ce sont toutes des femmes.
  */
 const CLASSES: TrainerClasses = {
   Artist: ["artist", "Artiste"],
-  Backpacker: ["backpacker", "Randonneur", "Randonneuse"],
+  Backpacker: ["backpacker-galar", "Randonneuse"],
   Beauty: ["beauty", "Canon"],
   "Black Belt": ["black-belt", "Karatéka"],
   Cabbie: ["cabbie", "Chauffeur de Taxi"],
   Colleagues: ["office-worker", "Collègues de Bureau"],
   Cook: ["chef", "Cuisinier"],
-  Dancer: ["dancer", "Danseur", "Danseuse"],
+  Dancer: ["dancer-galar", "Danseuse"],
   "Daring Couple": ["young-couple", "Intrépides"],
   Doctor: ["doctor", "Docteur", "Docteure"],
-  Fisher: ["fisherman", "Pêcheur"],
+  Fisher: ["fisher-galar", "Pêcheuse"],
   Gentleman: ["gentleman", "Gentleman"],
   "Gym Trainer": ["gym-trainer", "Dresseur d'Arène", "Dresseuse d'Arène"],
   Hiker: ["hiker", "Montagnard"],
