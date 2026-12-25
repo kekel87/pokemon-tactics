@@ -87,6 +87,8 @@ describe("Eject items", () => {
 
       expect(state.pokemon.get("attacker")?.position).toEqual({ x: 5, y: 5 });
       expect(state.pokemon.get("holder")?.heldItemId).toBeUndefined();
+      // Used up, not lost: Recyclage can bring it back.
+      expect(state.pokemon.get("holder")?.consumedItemId).toBe(HeldItemId.RedCard);
     });
   });
 });

@@ -668,7 +668,7 @@ function dealSingleHit(
           pokemonId: target.id,
           itemId,
         });
-        target.heldItemId = undefined;
+        consumeHeldItem(target);
       }
     }
   }
