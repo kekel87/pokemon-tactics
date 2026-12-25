@@ -2000,10 +2000,10 @@ export const KALOS_TRAINERS: readonly AdventureTrainer[] = [
     reward: 2664,
   },
   {
-    id: "kalos-furisode-girl",
+    id: "kalos-furisode-girl-katherine",
     kind: "route",
     classId: "furisode-girl",
-    name: "Fille en Kimono ",
+    name: "Fille en Kimono Katherine",
     nodeId: "laverre-city",
     team: [{ species: "slurpuff", level: 40 }],
     reward: 2880,
