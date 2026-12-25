@@ -1,9 +1,10 @@
 # Plan 328 : Aventure, Sinnoh en solo
 
-**Statut : tranche 1 en cours** · Branche `aventure-sinnoh`, partie de `aventure-hoenn`, facile à jeter : ni Johto ni
-Hoenn ne sont encore validés · Suite des plans 322 et 326, même méthode · Choisi par Calcifer dans le mandat de
-Michaël, pas validé par lui · Décisions relues : `decision-1211`, `1212`, `1217`, `1222`, `1228`, `1234`,
-`idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`.
+**Statut : tranches 1 et 2 faites, jouable jusqu'au badge Pavé** · Branche `aventure-sinnoh`, partie de
+`aventure-hoenn`, facile à jeter : ni Johto ni Hoenn ne sont encore validés · Suite des plans 322 et 326, même méthode
+· Choisi par Calcifer dans le mandat de Michaël, pas validé par lui · Décisions relues : `decision-1211`, `1212`,
+`1217`, `1222`, `1228`, `1234`, `idee-reprendre-les-regions-telles-quelles`,
+`question-ouverte-courbe-de-progression-multi-regions`.
 
 ## Ce que tu verras à l'écran
 
@@ -17,7 +18,7 @@ Michaël, pas validé par lui · Décisions relues : `decision-1211`, `1212`, `1
 
 Le prototype P10 couvre Sinnoh, relief, neige, eau et arbres compris : même chaîne que Johto et Hoenn, sans image générée.
 
-1. `scripts/world-map-sinnoh.ts` range les étapes par route. Le prototype suit la grille de Platine (une case du jeu pour
+1. `scripts/world-map-sinnoh.ts` range les étapes par route. Le prototype suit la grille de Platine (un plan de 32 cases pour
    25,09 pixels) : la position des événements de chaque plan (`events.json`) donne le numéro de route, rien ne se devine.
 2. `pnpm build-world-map sinnoh` écrit le graphe : 139 étapes, villes et lieux, 142 liaisons.
 3. Le Mont Couronné coupe la région en deux : trois passages (Routes 207 et 208, Route 211, Route 216), chacun ses salles.
@@ -50,6 +51,30 @@ La carte et les données couvrent toute la région dès la tranche 1 ; la Zone d
 
 Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto, Johto et Hoenn rendent le même rapport.
 
+## Résultat au robot
+
+Tranches 1 et 2, trois starters, graines 1 et 2 : 6 parties sur 6 jusqu'au Pokédex d'Aurore, aucun constat, 67 à 98
+combats, 1 à 4 défaites. Une partie de Kanto finie, repartie avec le seul nouveau starter, y arrive aussi. Kanto et
+Johto (graine 1) et Hoenn (graines 1 et 2) rendent le même rapport qu'avant.
+
+| Badge | Niveaux de l'équipe | Plus haut du Champion |
+|---|---|---|
+| Charbon (Pierrick) | 10 à 17 | 14 |
+| Forêt (Flo) | 21 à 28 | 22 |
+| Fantôme (Kiméra) | 24 à 36 | 26 |
+| Pavé (Mélina) | 33 à 43 | 32 |
+
+L'écart se creuse dès Kiméra. Niveaux canon, non retouchés : c'est la question de la courbe, déjà ouverte.
+
+## Pour la suite
+
+- `unfinished` (`sinnoh-story.ts`) ferme Verchamps, Célestia, la Route 214 et les Colonnes Lances : à ouvrir tranche par
+  tranche, à retirer avec la dernière.
+- Les dresseurs de toute la région sont déjà posés, dans des lieux (`site`) que la trame n'a pas encore tous : le test
+  « site » de `sinnoh-region.test.ts` les tolère, à resserrer à la fin.
+- Un rival se place sur un lieu où l'on arrive, jamais dans la ville de l'Arène que l'on vient de battre : tout combat
+  fini là pose `rivalFacedFlag` s'il attend déjà, et le départ ne le propose plus. Règle commune, même cas à Écorcia.
+
 ## Choix pris par défaut, à relire en recette
 
 - **Platine** plutôt que Diamant et Perle ou leurs remakes : même règle qu'à Hoenn, la dernière version décompilée. Les
@@ -57,4 +82,14 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto, Joh
 - **Le rival est René**, l'assistante du Prof. Sorbier est Aurore : le joueur est Red, un garçon.
 - **Obéissance** : Platine compte les badges (2, 4, 6, 8) ; la trame n'a qu'un ordre, le badge de ce rang vaut le nombre.
 - **La Route 224** part de la Ligue, pas d'une salle de la Route Victoire.
+- **La Team Galaxie à deux** : Aurore ne se bat pas à tes côtés à Féli-Cité ni à Voilaroc, les sbires se groupent selon
+  la règle commune. Sara te soigne à l'entrée de la forêt, elle ne t'accompagne pas.
+- **La Bicyclette** vient avec le Centre Galaxie de Vestigion, sans repasser par le magasin.
+- **Les Poké Balls** d'Aurore se reçoivent au labo, pas sur la Route 202.
+- **Écartés** : l'Arène d'Unionpolis de Diamant et Perle, restée dans les fichiers ; un dresseur seul dans les Ruines
+  Bonville et un autre au sous-sol de l'Entrée de Charbourg ; deux dresseurs de la Route 208 (niveaux 33 et 40) que le
+  jeu met derrière Surf ou Escalade.
+- **Évolutions** : le bonheur et les capacités apprises deviennent un niveau, comme avant. Cheniti devient Cheniselle ou
+  Papilord selon sa personnalité, tout Apitrini évolue. Les espèces plus anciennes n'ont pas leur évolution de Sinnoh
+  (Magnézone, Roserade, Élekable…) : l'ajouter changerait aussi Kanto, Johto et Hoenn.
 - **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.

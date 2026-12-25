@@ -1,7 +1,7 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { KantoKeyItem } from "./kanto-story";
 import { badgeStep, flagStep, type RegionStory, rivalStep, type StoryPerson } from "./region-story";
-import { SHOP_ITEMS } from "./shop-items";
+import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
@@ -19,15 +19,25 @@ export const SinnohFlag = {
   WindworksFreed: "sinnoh-windworks-freed",
   CherylMet: "sinnoh-cheryl-met",
   EternaStatue: "sinnoh-eterna-statue",
+  EternaBuildingFreed: "sinnoh-eterna-building",
+  CyrusCoronet: "sinnoh-cyrus-coronet",
+  CafeCabin: "sinnoh-cafe-cabin",
+  PokemonMansion: "sinnoh-pokemon-mansion",
+  WarehouseFreed: "sinnoh-veilstone-warehouse",
   Surf: "sinnoh-surf",
-  Bicycle: "sinnoh-bicycle",
   HallOfFame: "sinnoh-hall-of-fame",
 } as const;
 
 const SURF = { flag: SinnohFlag.Surf, badge: "fen-badge" } as const;
 const NEEDS_SURF = { needs: SURF, reason: "sinnoh.lock.surf" } as const;
+/** La Bicyclette vient avec le Centre Galaxie de Vestigion. */
+const NEEDS_BICYCLE = {
+  needs: { flag: SinnohFlag.EternaBuildingFreed },
+  reason: "sinnoh.lock.bicycle",
+} as const;
 const ROUTE_201_RIVAL = "sinnoh-rival-route-201";
 const ROUTE_203_RIVAL = "sinnoh-rival-route-203";
+const ROUTE_209_RIVAL = "sinnoh-rival-route-209";
 const WORKS_KEY = "works-key";
 
 const ROWAN = { portrait: "rowan", name: "person.rowan" } as const satisfies StoryPerson<string>;
@@ -178,10 +188,29 @@ export const SINNOH_STORY = {
       gives: { flag: SinnohFlag.EternaStatue },
       after: [{ by: CYNTHIA, text: "sinnoh.cynthia.statue" }],
     },
+    {
+      id: "cyrus-coronet",
+      nodeId: "mt-coronet-south-2",
+      label: "sinnoh.visit.cyrusCoronet",
+      before: [
+        { by: CYRUS, text: "sinnoh.cyrus.coronet" },
+        { by: CYRUS, text: "sinnoh.cyrus.strife" },
+      ],
+      gives: { flag: SinnohFlag.CyrusCoronet },
+      after: [{ text: "sinnoh.cyrus.gone" }],
+    },
   ],
-  shops: { everywhere: SHOP_ITEMS, inTown: {} },
+  shops: {
+    everywhere: SHOP_ITEMS,
+    inTown: { "veilstone-city": [...EVOLUTION_ITEMS, ...LATE_ITEMS] },
+  },
   rivalStages: [
     { nodeId: "route-203-1", trainerPrefix: ROUTE_203_RIVAL, text: "sinnoh.rival.route203" },
+    {
+      nodeId: "route-209-1",
+      trainerPrefix: ROUTE_209_RIVAL,
+      text: "sinnoh.rival.route209",
+    },
   ],
   gymLocks: {
     "oreburgh-city": {
@@ -224,9 +253,62 @@ export const SINNOH_STORY = {
       lock: { needs: { flag: SinnohFlag.WorksKey }, reason: "sinnoh.lock.windworks" },
       reward: { flag: SinnohFlag.WindworksFreed, text: "sinnoh.reward.valleyWindworks" },
     },
+    {
+      id: "galactic-eterna-building",
+      nodeId: "eterna-city",
+      label: "sinnoh.site.eternaBuilding",
+      lock: { needs: { badge: "forest-badge" }, reason: "sinnoh.lock.eternaBuilding" },
+      reward: { flag: SinnohFlag.EternaBuildingFreed, text: "sinnoh.reward.eternaBuilding" },
+    },
+    {
+      id: "cafe-cabin",
+      nodeId: "route-210-2",
+      label: "sinnoh.site.cafeCabin",
+      reward: { flag: SinnohFlag.CafeCabin, text: "sinnoh.reward.cafeCabin" },
+    },
+    {
+      id: "sinnoh-mansion",
+      nodeId: "route-212-1",
+      label: "sinnoh.site.pokemonMansion",
+      reward: { flag: SinnohFlag.PokemonMansion, text: "sinnoh.reward.pokemonMansion" },
+    },
+    {
+      id: "veilstone-warehouse",
+      nodeId: "veilstone-city",
+      label: "sinnoh.site.veilstoneWarehouse",
+      lock: { needs: { badge: "cobble-badge" }, reason: "sinnoh.lock.veilstoneWarehouse" },
+      reward: { flag: SinnohFlag.WarehouseFreed, text: "sinnoh.reward.veilstoneWarehouse" },
+    },
   ],
   legends: [],
-  gifts: [],
+  gifts: [
+    {
+      // Un œuf dans le jeu : il éclot tout de suite, comme à Johto.
+      id: "sinnoh-togepi",
+      nodeId: "eterna-city",
+      label: "sinnoh.gift.togepi.place",
+      text: "sinnoh.gift.togepi.text",
+      choices: ["togepi"],
+      level: 5,
+      needs: { flag: SinnohFlag.EternaBuildingFreed },
+    },
+    {
+      id: "sinnoh-eevee",
+      nodeId: "hearthome-city",
+      label: "sinnoh.gift.eevee.place",
+      text: "sinnoh.gift.eevee.text",
+      choices: ["eevee"],
+      level: 20,
+    },
+    {
+      id: "sinnoh-porygon",
+      nodeId: "veilstone-city",
+      label: "sinnoh.gift.porygon.place",
+      text: "sinnoh.gift.porygon.text",
+      choices: ["porygon"],
+      level: 25,
+    },
+  ],
   edgeLocks: [
     {
       between: ["route-201-2", "sandgem-town"],
@@ -250,10 +332,12 @@ export const SINNOH_STORY = {
       needs: { flag: SinnohFlag.JubilifeFreed },
       reason: "sinnoh.lock.jubilife",
     },
+    { between: ["oreburgh-city", "route-207-1"], ...NEEDS_BICYCLE },
+    { between: ["eterna-city", "route-206-1"], ...NEEDS_BICYCLE },
     {
-      between: ["oreburgh-city", "route-207-1"],
-      needs: { flag: SinnohFlag.Bicycle },
-      reason: "sinnoh.lock.bicycle",
+      between: ["hearthome-city", "route-209-1"],
+      needs: { badge: "relic-badge" },
+      reason: "sinnoh.lock.route209",
     },
     {
       between: ["route-205-1", "route-205-2"],
@@ -264,7 +348,10 @@ export const SINNOH_STORY = {
   ],
   unfinished: {
     between: [
-      ["eterna-city", "route-206-1"],
+      ["mt-coronet-exit", "spear-pillar"],
+      ["route-212-3", "route-212-4"],
+      ["route-210-2", "route-210-3"],
+      ["veilstone-city", "route-214-1"],
       ["route-211-1", "mt-coronet-tunnel-west"],
     ],
     reason: "sinnoh.lock.unfinished",
@@ -280,6 +367,12 @@ export const SINNOH_STORY = {
     flagStep(SinnohFlag.WindworksFreed, "valley-windworks"),
     flagStep(SinnohFlag.EternaStatue, "eterna-city"),
     badgeStep("leader-gardenia", "eterna-city"),
+    flagStep(SinnohFlag.EternaBuildingFreed, "eterna-city"),
+    flagStep(SinnohFlag.CyrusCoronet, "mt-coronet-south-2"),
+    badgeStep("leader-fantina", "hearthome-city"),
+    rivalStep(ROUTE_209_RIVAL, "route-209-1"),
+    badgeStep("leader-maylene", "veilstone-city"),
+    flagStep(SinnohFlag.WarehouseFreed, "veilstone-city"),
   ],
   placesWithoutSighting: [
     "lake-verity",
