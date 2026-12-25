@@ -9,7 +9,8 @@ export const TOLERATED_TURNS_PER_POKEMON = 6;
  * The repetition guard is blind to the first, as damage rolls and steps make every position new, and
  * only swaps one play for another in the second.
  *
- * Progress is a Pokemon falling lower than ever before. Healing cannot undo it, so it runs out.
+ * Progress is a Pokemon falling lower than ever before. Healing cannot undo it, so it runs out. A trainer
+ * of Aventure is no Pokemon: they always come back, and hitting them forever would pass for progress.
  *
  * Reads the battle state only: online, each peer replays the AI and must reach the same answer.
  */
@@ -28,14 +29,17 @@ export function createHealingGuard(): HealingGuard {
       const now = state.actionCounter ?? 0;
       let standing = 0;
       for (const mon of state.pokemon.values()) {
+        if (mon.currentHp > 0) {
+          standing += 1;
+        }
+        if (mon.isTrainer === true) {
+          continue;
+        }
         const lowest = lowestHp.get(mon.id);
         const isRevived = lowest === 0 && mon.currentHp > 0;
         if (lowest === undefined || isRevived || mon.currentHp < lowest) {
           lowestHp.set(mon.id, mon.currentHp);
           lastProgressAt = now;
-        }
-        if (mon.currentHp > 0) {
-          standing += 1;
         }
       }
       return now - lastProgressAt > standing * TOLERATED_TURNS_PER_POKEMON;
