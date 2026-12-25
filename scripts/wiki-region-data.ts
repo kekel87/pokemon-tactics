@@ -368,7 +368,7 @@ export function openWikiRegion({
 
   function partyTrainer(entry: PartyTrainer): AdventureTrainer {
     const parties = read(`${entry.page}.txt`)
-      .split(/^\{\{Party\s*$/m)
+      .split(/^\{\{Party(?:\/2)?\s*$/m)
       .slice(1)
       .map((text) => text.split("{{Party/end}}")[0] ?? "")
       .filter((text) => /\| *name *= *(.*)/.exec(text)?.[1]?.includes(entry.person));

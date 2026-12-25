@@ -480,6 +480,7 @@ const KALOS_RIVALS_UNTIL_RELIFAC = [
   "lumiose-city",
   "kalos-route-5-1",
   "kalos-route-7-1",
+  "kalos-route-7-1",
 ];
 const KALOS_VISITS_UNTIL_RELIFAC = [
   "kalos-pokedex",
@@ -523,7 +524,6 @@ const KALOS_UNTIL_LABOS = [
 const KALOS_RIVALS_UNTIL_LABOS = [
   ...KALOS_RIVALS_UNTIL_ILLUMIS,
   "kalos-route-14-1",
-  "poke-ball-factory",
   "anistar-city",
 ];
 const KALOS_VISITS_UNTIL_LABOS = [
