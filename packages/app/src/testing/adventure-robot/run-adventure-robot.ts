@@ -9,6 +9,7 @@ import { ALL_REGIONS } from "../../adventure/story/regions";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot } from "./adventure-robot";
 import { formatRun, type RunReport, runGoal } from "./robot-report";
+import { FOE_TRIALS, OBEDIENCE_TRIALS } from "./rule-trial";
 
 const PUBLIC_DIRECTORY = fileURLToPath(new URL("../../../public/", import.meta.url));
 
@@ -31,6 +32,9 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       "fresh-team": { type: "boolean", default: false },
       "with-starter": { type: "boolean", default: false },
       "no-potions": { type: "boolean", default: false },
+      "trial-obedience": { type: "string", default: "kept" },
+      "trial-foes": { type: "string", default: "canon" },
+      "trial-starter": { type: "boolean", default: false },
       fights: { type: "string" },
       "write-saves": { type: "string" },
       seeds: { type: "string", default: "1" },
@@ -60,6 +64,13 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       `Usage : --starters ${story.starters.join(",")} --seeds 1,2 --max-battles 2500`,
     );
   }
+  const obedience = OBEDIENCE_TRIALS.find((name) => name === values["trial-obedience"]);
+  const foes = FOE_TRIALS.find((name) => name === values["trial-foes"]);
+  if (obedience === undefined || foes === undefined) {
+    throw new Error(
+      `Usage : --trial-obedience ${OBEDIENCE_TRIALS.join("|")} --trial-foes ${FOE_TRIALS.join("|")}`,
+    );
+  }
   const map = await region.loadWorldMap();
   const print = (text: string): void => void process.stdout.write(`${text}\n`);
   const runs: RunReport[] = [];
@@ -86,6 +97,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
             : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),
           freshTeam: values["fresh-team"],
           withStarter: values["with-starter"],
+          trial: { obedience, foes, risenStarter: values["trial-starter"] },
           noPotions: values["no-potions"],
           starter,
           seed,
