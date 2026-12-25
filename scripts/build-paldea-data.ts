@@ -11,6 +11,7 @@ import type { AdventureTrainer } from "../packages/data/src/adventure/adventure-
 import { paldeaMap } from "../packages/data/src/adventure/paldea-map.js";
 import {
   buildEncounters,
+  type Draw,
   type EncounterSource,
   type Placement,
   site,
@@ -105,20 +106,21 @@ const CLASSES: TrainerClasses = {
   Youngster: ["youngster", "Gamin"],
 };
 
-const { pageDraws, partyTrainer, starterTrainers, placeTrainers, reportReplaced } = openWikiRegion({
-  region: "paldea",
-  map: paldeaMap,
-  version: "40",
-  methods: { grass: [], surf: [] },
-  otherGame: /^(?!.*game=9)/,
-  partyGame: /\| *game *= *S[cV]/,
-  classes: CLASSES,
-  grunts: {
-    names: { "Team Star Grunt": "Sbire de la Team Star" },
-    team: "star",
-    classId: "star-grunt",
-  },
-});
+const { pageDraws, partyTrainer, starterTrainers, placeTrainers, trialFight, reportReplaced } =
+  openWikiRegion({
+    region: "paldea",
+    map: paldeaMap,
+    version: "40",
+    methods: { grass: [], surf: [] },
+    otherGame: /^(?!.*game=9)/,
+    partyGame: /\| *game *= *S[cV]/,
+    classes: CLASSES,
+    grunts: {
+      names: { "Team Star Grunt": "Sbire de la Team Star" },
+      team: "star",
+      classId: "star-grunt",
+    },
+  });
 
 /** Menzi a le starter faible contre celui du joueur. */
 const NEMONA_STARTERS = {
@@ -141,17 +143,102 @@ const nemona = (battle: number, node: string): AdventureTrainer[] =>
     },
     NEMONA_STARTERS,
   );
-const arven = (rank: number, node: string, id: string): AdventureTrainer =>
-  partyTrainer({
-    page: "Arven",
-    person: "Arven",
-    rank,
-    id: `paldea-arven-${id}`,
-    kind: "rival",
-    classId: "arven",
-    name: "Pepper",
-    node,
-  } satisfies PartyTrainer);
+/** Clavel a le starter qui reste. */
+const CLAVELL_STARTERS = {
+  sprigatito: ["fuecoco", "crocalor", "skeledirge"],
+  fuecoco: ["quaxly", "quaxwell", "quaquaval"],
+  quaxly: ["sprigatito", "floragato", "meowscarada"],
+};
+
+/** Quelqu'un qui se bat seul, avec ses propres répliques (`leader.<id>`). */
+const person = (
+  id: string,
+  classId: string,
+  name: string,
+  card: Pick<PartyTrainer, "page" | "person" | "rank">,
+  node: string,
+  site: string,
+): AdventureTrainer =>
+  partyTrainer({ ...card, id: `paldea-${id}`, kind: "elite-four", classId, name, node, site });
+const card = (name: string, rank = 0) => ({ page: name, person: name, rank });
+
+/** Le Conseil 4 et la Maître, dans l'ordre du jeu ; Okuba y revient avec son équipe de type Vol. */
+const league = (name: string, french: string, rank = 0): AdventureTrainer =>
+  person(
+    `elite-four-${name.toLowerCase()}`,
+    "elite-four",
+    french,
+    card(name, rank),
+    "paldea-league",
+    "paldea-elite-four",
+  );
+
+type Team = AdventureTrainer["team"];
+const pokemon = (...team: readonly (readonly [species: string, level: number])[]): Team =>
+  team.map(([species, level]) => ({ species, level }));
+
+/** Des Pokémon sans dresseur, dans un lieu de la trame. */
+const wildFight = (id: string, name: string, node: string, site: string, team: Team) =>
+  trialFight({ page: "", id: `paldea-${id}`, name, node, site }, team);
+
+/**
+ * Un Pokémon dominant (Bulbapedia, « Titan Pokémon ») se bat deux fois : tel quel, puis avec deux fois plus de PV
+ * une fois l'épice mangée. Deux crans dans chaque défense font le même effet.
+ */
+function titan(
+  id: string,
+  node: string,
+  [first, second = first]: readonly (readonly [species: string, name: string, level: number])[],
+): AdventureTrainer[] {
+  if (first === undefined || second === undefined) {
+    throw new Error(`dominant sans Pokémon : ${id}`);
+  }
+  const site = `titan-${id}`;
+  return [
+    wildFight(`${site}-1`, first[1], node, site, pokemon([first[0], first[2]])),
+    {
+      ...wildFight(`${site}-2`, second[1], node, site, pokemon([second[0], second[2]])),
+      classId: "titan",
+      boosts: { defense: 2, spDefense: 2 },
+    },
+  ];
+}
+
+/** Ce que rapporte un sbire de la Team Star, par niveau : 988 pour le niveau 19, 1300 pour le 25. */
+const GRUNT_PRIZE_PER_LEVEL = 52;
+/** Une base de la Team Star : deux sbires, puis le boss, sans sa Starmobile. */
+const starBase = (
+  squad: string,
+  node: string,
+  grunts: readonly Team[],
+  boss: string,
+  name: string,
+): AdventureTrainer[] => {
+  const site = `star-${squad}`;
+  return [
+    ...grunts.map((team, index): AdventureTrainer => {
+      const id = `${site}-grunt-${index + 1}`;
+      return {
+        ...wildFight(id, "Sbire de la Team Star", node, site, team),
+        kind: "rocket",
+        classId: "star-grunt",
+        reward: Math.max(...team.map(({ level }) => level)) * GRUNT_PRIZE_PER_LEVEL,
+      };
+    }),
+    withoutStarmobile({
+      ...person(`star-${boss.toLowerCase()}`, boss.toLowerCase(), name, card(boss), node, site),
+      kind: "rocket",
+    }),
+  ];
+};
+/** Le dernier Vrombotor de chaque boss est la Starmobile, un véhicule : il n'est pas repris. */
+const withoutStarmobile = (trainer: AdventureTrainer): AdventureTrainer => {
+  const last = trainer.team.at(-1);
+  if (last?.species !== "revavroom") {
+    throw new Error(`Starmobile introuvable : ${trainer.name}`);
+  }
+  return { ...trainer, team: trainer.team.slice(0, -1) };
+};
 
 const leader = (person: string, name: string, node: string): AdventureTrainer =>
   partyTrainer({
@@ -174,7 +261,14 @@ const { trainers, leftOut } = placeTrainers({
 /** Les combats de la trame, dans l'ordre du jeu. */
 const STORY_TRAINERS: readonly AdventureTrainer[] = [
   ...nemona(0, "cabo-poco"),
-  arven(0, "poco-path-2", "lighthouse"),
+  partyTrainer({
+    ...card("Arven"),
+    id: "paldea-arven-lighthouse",
+    kind: "rival",
+    classId: "arven",
+    name: "Pepper",
+    node: "poco-path-2",
+  }),
   ...nemona(1, "south-one-3"),
   leader("Katy", "Éra", "cortondo"),
   leader("Brassius", "Colza", "artazon"),
@@ -184,7 +278,126 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   leader("Ryme", "Laïm", "montenevera"),
   leader("Tulip", "Tully", "alfornada"),
   leader("Grusha", "Grusha", "glaseado-gym"),
+  ...nemona(2, "mesagoza"),
+  ...nemona(3, "medali"),
+  ...nemona(4, "alfornada"),
+  // Craparoi n'est pas dans le jeu : Crabagarre, un crabe de la même zone, prend sa place.
+  ...titan("cliff", "south-three-5", [["crabrawler", "Crabagarre", 16]]),
+  ...titan("sky", "west-one-2", [["bombirdier", "Lestombaile", 20]]),
+  ...titan("steel", "east-three-3", [["orthworm", "Ferdeter", 29]]),
+  ...titan("quake", "asado-desert-3", [["great-tusk", "Fort-Ivoire", 45]]),
+  ...titan("dragon", "casseroya-lake-6", [
+    ["dondozo", "Oyacata", 56],
+    ["tatsugiri", "Nigirigon", 57],
+  ]),
+  person("arven-herbs", "arven", "Pepper", card("Arven", 6), "poco-path-2", "titan-finale"),
+  // Le premier sbire de chaque base est celui qui en garde l'entrée dans le jeu, le second vient de la zone.
+  ...starBase(
+    "segin",
+    "west-one-4",
+    [pokemon(["murkrow", 19]), pokemon(["sableye", 18], ["pawniard", 19])],
+    "Giacomo",
+    "Brome",
+  ),
+  ...starBase(
+    "schedar",
+    "east-one-2",
+    [pokemon(["houndour", 25]), pokemon(["oricorio", 24], ["litleo", 25])],
+    "Mela",
+    "Meloco",
+  ),
+  ...starBase(
+    "tsih",
+    "tagtree-thicket-2",
+    [pokemon(["gulpin", 30], ["shroodle", 31]), pokemon(["foongus", 30], ["clodsire", 31])],
+    "Atticus",
+    "Erio",
+  ),
+  ...starBase(
+    "ruchbah",
+    "north-three-3",
+    [pokemon(["morgrem", 48], ["hattrem", 49]), pokemon(["dedenne", 48], ["floette", 49])],
+    "Ortega",
+    "Ortiga",
+  ),
+  ...starBase(
+    "caph",
+    "north-two-2",
+    [pokemon(["croagunk", 54], ["primeape", 55]), pokemon(["hawlucha", 54], ["heracross", 54])],
+    "Eri",
+    "Nèflie",
+  ),
+  ...starterTrainers(
+    {
+      ...card("Clavell"),
+      id: "paldea-clavell",
+      kind: "rival",
+      classId: "clavell",
+      name: "Clavel",
+      node: "mesagoza",
+      site: "star-finale",
+    },
+    CLAVELL_STARTERS,
+  ),
+  person("penny", "penny", "Pania", card("Penny"), "mesagoza", "star-finale"),
+  league("Rika", "Cayenn"),
+  league("Poppy", "Popi"),
+  league("Larry", "Okuba", 1),
+  league("Hassel", "Hassa"),
+  league("Geeta", "Alisma"),
+  ...nemona(5, "mesagoza"),
+  // Les Pokémon du passé que le jeu a, aux niveaux de la zone.
+  wildFight(
+    "area-zero-station",
+    "Hurle-Queue",
+    "area-zero-2",
+    "area-zero-station",
+    pokemon(["scream-tail", 58], ["great-tusk", 58]),
+  ),
+  wildFight(
+    "zero-lab-door",
+    "Flotte-Mèche",
+    "area-zero-3",
+    "zero-lab-door",
+    pokemon(["flutter-mane", 60], ["slither-wing", 60], ["sandy-shocks", 60]),
+  ),
+  person(
+    "olim",
+    "sada-ai",
+    "Prof. Olim",
+    { page: "Professor_Sada", person: "AI Sada" },
+    "area-zero-3",
+    "zero-lab",
+  ),
+  // Les adversaires du premier tournoi, dans l'ordre du jeu  ; Élige, sans portrait, est écartée.
+  ...[
+    person("tournament-arven", "arven", "Pepper", card("Arven", 8), "mesagoza", "academy-ace"),
+    person(
+      "tournament-jacq",
+      "jacq",
+      "Prof. Jacq",
+      { page: "Academy_Ace_Tournament", person: "Jacq" },
+      "mesagoza",
+      "academy-ace",
+    ),
+    person(
+      "tournament-geeta",
+      "geeta",
+      "Alisma",
+      { page: "Academy_Ace_Tournament", person: "Geeta" },
+      "mesagoza",
+      "academy-ace",
+    ),
+  ],
 ];
+
+/** Charbambin est partout à moins de 1 %, sous le seuil des tables : il y garde 1 %, ou il ne s'attraperait jamais. */
+function keepCharcadet(draws: readonly Draw[]): Draw[] {
+  const total = draws.reduce((sum, draw) => sum + draw.weight, 0);
+  return draws.map((draw) =>
+    draw.species === "charcadet" ? { ...draw, weight: Math.max(draw.weight, total / 100) } : draw,
+  );
+}
 
 writeRegion({
   region: "Paldea",
@@ -192,7 +405,7 @@ writeRegion({
     paldeaMap,
     ENCOUNTER_SOURCES,
     (route) => AREA_PAGES.get(route) ?? "",
-    pageDraws,
+    (page, medium) => keepCharcadet(pageDraws(page, medium)),
   ),
   encounterNotes: [
     "Rencontres sauvages de Paldea (à terre et sur l'eau), version Écarlate. Source : Bulbapedia, relevé du 2026-12-25.",
