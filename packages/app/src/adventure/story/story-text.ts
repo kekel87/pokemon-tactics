@@ -1,5 +1,6 @@
 import { personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
+import { elideBeforeParam } from "../../i18n/french-elision";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
 import { GALAR_EN, GALAR_ES, GALAR_FR } from "./galar-text";
 import { HOENN_EN, HOENN_ES, HOENN_FR } from "./hoenn-text";
@@ -967,7 +968,14 @@ export function story(key: StoryKey, params: Record<string, string | number> = {
   // Les nombres suivent la langue : « 15 000 ₽ », « 15,000 ₽ ».
   const format = (value: string | number): string =>
     typeof value === "number" ? value.toLocaleString(language) : value;
-  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+  const elided =
+    language === Language.French
+      ? Object.entries(params).reduce(
+          (text, [name, value]) => elideBeforeParam(text, name, String(value)),
+          template,
+        )
+      : template;
+  return elided.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = params[name];
     return value === undefined ? match : format(value);
   });
