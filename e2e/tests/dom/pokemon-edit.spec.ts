@@ -133,6 +133,28 @@ test("§7.3 fiche : la description du talent et de l'objet choisis est écrite s
   await expect(edit.itemDescription).toContainText("capacités de type Feu");
 });
 
+test("§7.3 fiche : un build garde la Méga-Gemme de Florizarre et remplace tout autre objet", async ({
+  page,
+}) => {
+  await openFlorizarreEdit(page);
+  const edit = new PokemonEdit(page);
+  const picker = new ItemPicker(page);
+  const holdThenApplyBuild = async (itemId: string): Promise<void> => {
+    await edit.itemValue.click();
+    await picker.row(itemId).click();
+    await expect(picker.dialog).toBeHidden();
+    await edit.build.click();
+    await page.getByTestId("pokemon-edit-build-row").filter({ hasText: "Defensive" }).click();
+  };
+
+  await holdThenApplyBuild("venusaurite");
+  await expect(edit.moveRows.filter({ hasText: "Vampigraine" })).toHaveCount(1);
+  await expect(edit.itemValue).toHaveText("Florizarrite");
+
+  await holdThenApplyBuild("charcoal");
+  await expect(edit.itemValue).toHaveText("Restes");
+});
+
 test("§7.1 édition : compteur N/6 + « Vider ce slot » remet le slot à vide", async ({ page }) => {
   const slots = new TeamEditScreen(page);
   await openFlorizarreEdit(page);

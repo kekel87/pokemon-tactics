@@ -1,8 +1,8 @@
-import { PokemonGender } from "@pokemon-tactic/core";
+import { HeldItemId, PokemonGender } from "@pokemon-tactic/core";
 import type { OpSet } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { getAllOpSetsRaw } from "./team-builder-data";
-import { slotFromOpSet } from "./team-helpers";
+import { slotFromOpSet, slotWithOpSet } from "./team-helpers";
 
 function opSetById(id: string): OpSet {
   const opSet = getAllOpSetsRaw().find((candidate) => candidate.id === id);
@@ -51,6 +51,35 @@ describe("slotFromOpSet", () => {
     "draws the gender of Papilusion with rng %s when neither slot nor build sets it",
     (roll, expected) => {
       expect(slotFromOpSet(butterfreeQuiverDance, undefined, () => roll).gender).toBe(expected);
+    },
+  );
+});
+
+describe("slotWithOpSet", () => {
+  const charizardWallbreaker = opSetById("charizard-sun-wallbreaker");
+  const holding = (heldItemId?: HeldItemId) => ({
+    ...slotFromOpSet({ ...charizardWallbreaker, heldItemId: null, moveIds: [] }, undefined),
+    ...(heldItemId === undefined ? {} : { heldItemId }),
+  });
+
+  it.each([HeldItemId.CharizarditeX, HeldItemId.CharizarditeY])(
+    "keeps %s on Dracaufeu and applies the rest of the build",
+    (stone) => {
+      const slot = holding(stone);
+
+      expect(slotWithOpSet(slot, charizardWallbreaker)).toEqual({
+        ...slotFromOpSet(charizardWallbreaker, slot.gender),
+        heldItemId: stone,
+      });
+    },
+  );
+
+  it.each([undefined, HeldItemId.Leftovers, HeldItemId.Venusaurite])(
+    "replaces %s with the item of the build",
+    (heldItemId) => {
+      expect(slotWithOpSet(holding(heldItemId), charizardWallbreaker).heldItemId).toBe(
+        charizardWallbreaker.heldItemId,
+      );
     },
   );
 });
