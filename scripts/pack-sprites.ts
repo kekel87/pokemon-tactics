@@ -7,7 +7,8 @@
  * and packs them into shipped files under `packages/app/public/assets/sprites/`, so the
  * itch.io 1000-file limit no longer scales with the roster size:
  *
- *   - `sprites-base.bin`       — the Clonage doll (`dummy`) and the trainers, loaded at boot.
+ *   - `sprites-base.bin`       — the Clonage doll (`dummy`), loaded at boot.
+ *   - `sprites-trainer-<id>.bin` — one per trainer, loaded when a battle shows it.
  *   - `sprites-dex-<n>.bin`    — one per ten Pokédex numbers from <n> on (a form follows its
  *                                species), loaded when a battle needs it. Each file holds its atlases as
  *                                lossless WebP end to end, then ONE gzip block with the pruned JSON
@@ -42,7 +43,7 @@ interface SpriteConfig {
 type ByteRange = [number, number];
 
 interface ManifestEntry {
-  /** Sprite file key: `base` or `dex-<n>` (`sprites-<file>.bin`). */
+  /** Sprite file key: `base`, `dex-<n>` or `trainer-<id>` (`sprites-<file>.bin`). */
   file: string;
   /** The lossless WebP atlas. */
   image: ByteRange;
@@ -96,7 +97,7 @@ const TRAINERS_DIR = join(ROOT_DIR, "assets-src/sprites/trainers");
 const TRAINER_FOOT_SINK_PX = 4;
 /** Medium shadow: a trainer stands about as wide as a mid-sized Pokémon. */
 const TRAINER_SHADOW_SIZE = 1;
-/** The always-loaded file: the Clonage doll and the trainers. */
+/** The always-loaded file: the Clonage doll. */
 const BASE_FILE = "base";
 /** Lossless WebP: decodes to the same pixels as the PNG; effort 6 gains 0.1 % for 28× the time. */
 const WEBP_OPTIONS: sharp.WebpOptions = { lossless: true, quality: 100, effort: 4 };
@@ -313,8 +314,8 @@ async function main(): Promise<void> {
       readFileSync(join(trainerDirectory, "atlas.json"), "utf-8"),
     ) as SpriteKilnAtlas;
     const id = `${TRAINER_SPRITE_ID_PREFIX}${trainerId}`;
-    const file = fileFor(BASE_FILE);
-    atlas[id] = { file: BASE_FILE, image: file.append(await encodeWebp(pngBuffer)) };
+    const file = fileFor(id);
+    atlas[id] = { file: id, image: file.append(await encodeWebp(pngBuffer)) };
     file.jsonById[id] = pruneAtlasJson(convertSpriteKilnAtlas(source));
     offsets[id] = await measureTrainerOffsets(pngBuffer, source);
   }
