@@ -298,8 +298,8 @@ export const GALAR_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "galar-backpacker-diane",
     kind: "route",
-    classId: "backpacker",
-    name: "Randonneur Diane",
+    classId: "backpacker-galar",
+    name: "Randonneuse Diane",
     nodeId: "galar-route-6-2",
     team: [{ species: "sawk", level: 31 }],
     reward: 2232,
@@ -367,8 +367,8 @@ export const GALAR_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "galar-backpacker-barbara",
     kind: "route",
-    classId: "backpacker",
-    name: "Randonneur Barbara",
+    classId: "backpacker-galar",
+    name: "Randonneuse Barbara",
     nodeId: "galar-route-8-2",
     team: [
       { species: "dreepy", level: 36 },
@@ -929,8 +929,8 @@ export const GALAR_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "galar-fisher-marina",
     kind: "route",
-    classId: "fisherman",
-    name: "Pêcheur Marina",
+    classId: "fisher-galar",
+    name: "Pêcheuse Marina",
     nodeId: "galar-route-9-4",
     team: [
       { species: "qwilfish", level: 39 },
@@ -996,8 +996,8 @@ export const GALAR_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "galar-fisher-harriet",
     kind: "route",
-    classId: "fisherman",
-    name: "Pêcheur Harriet",
+    classId: "fisher-galar",
+    name: "Pêcheuse Harriet",
     nodeId: "galar-route-9-1",
     team: [
       { species: "barraskewda", level: 39 },
@@ -1008,8 +1008,8 @@ export const GALAR_TRAINERS: readonly AdventureTrainer[] = [
   {
     id: "galar-dancer-zoe",
     kind: "route",
-    classId: "dancer",
-    name: "Danseur Zoe",
+    classId: "dancer-galar",
+    name: "Danseuse Zoe",
     nodeId: "galar-route-9-2",
     team: [
       { species: "darumaka-galar", level: 39 },
