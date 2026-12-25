@@ -15,6 +15,8 @@ import {
   adventureSpecies,
   getPokemonName,
   itemEvolutionOf,
+  type QuestGoal,
+  type QuestStep,
 } from "@pokemon-tactic/data";
 import {
   type AdventureBattleOutcome,
@@ -53,10 +55,9 @@ import {
   legendAt,
   lockBetween,
   lockedNodes,
-  nextQuestNode,
+  nextQuestSteps,
   pendingRival,
   pendingTrainers,
-  questGoalAt,
   siteCleared,
   siteLock,
   sitesAt,
@@ -87,6 +88,8 @@ export interface RobotOptions {
   readonly until?: string;
   /** Avec `until` : le but atteint, ramasser aussi ce qui reste sur la partie ouverte de la carte. */
   readonly sweep?: boolean;
+  /** L'ordre des routes ouvertes ensemble (`QuestStep.route`) ; sans lui, celui que la région conseille. */
+  readonly routes?: readonly string[];
   /** Une partie déjà jouée ailleurs : le robot voyage jusqu'à `region` avant de commencer. */
   readonly save?: AdventureSave;
   /** À l'arrivée, seul le nouveau starter reste dans l'équipe ; les autres attendent au PC. */
@@ -316,13 +319,13 @@ export class AdventureRobot {
   /** Un pas de la partie : se préparer, s'entraîner ou avancer. Faux une fois la trame finie. */
   private async step(): Promise<boolean> {
     const save = requireAdventure();
-    const target = nextQuestNode(save);
+    const target = this.chosenStep(save);
     const { until } = this.options;
     const reached = until !== undefined && (save.badges.includes(until) || hasFlag(save, until));
     if (target === null || reached) {
       return false;
     }
-    this.followStage(save, target);
+    this.followStage(save, target.goal);
     if (!isFit(save)) {
       await this.heal();
       return true;
@@ -336,14 +339,22 @@ export class AdventureRobot {
     if (await this.recruit()) {
       return true;
     }
-    await this.advance(target);
+    await this.advance(target.nodeId);
     return true;
   }
 
-  private followStage(save: AdventureSave, target: string): void {
-    const goal = questGoalAt(save, target);
+  /** L'étape que le robot joue : parmi les routes ouvertes, la première de `routes`, sinon celle que la région conseille. */
+  private chosenStep(save: AdventureSave): QuestStep | null {
+    const open = nextQuestSteps(save);
+    const wanted = this.options.routes?.flatMap((route) =>
+      open.filter((step) => step.route === route),
+    );
+    return wanted?.[0] ?? open[0] ?? null;
+  }
+
+  private followStage(save: AdventureSave, goal: QuestGoal): void {
     const key = JSON.stringify(goal);
-    if (goal === null || key === this.stageKey) {
+    if (key === this.stageKey) {
       return;
     }
     if (this.stageKey !== "") {

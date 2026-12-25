@@ -22,7 +22,7 @@ import {
   UNOVA_REGION,
 } from "../adventure/adventure-region";
 import { adventureSpecies } from "../adventure/adventure-species";
-import { facesStarter, type RegionStory } from "../adventure/region-story";
+import { facesStarter, openQuestSteps, type RegionStory } from "../adventure/region-story";
 import { TRAINER_CHARACTERS, trainerCharacterFor } from "../adventure/trainer-characters";
 import locationsEn from "../i18n/locations.en.json";
 import locationsEs from "../i18n/locations.es.json";
@@ -40,6 +40,14 @@ const ALL_REGIONS: readonly AdventureRegion<string>[] = [
   ALOLA_REGION,
   GALAR_REGION,
 ];
+
+/** Tous les ordres de ces routes ; un seul, vide, quand la région n'en a pas. */
+const ordersOf = (routes: readonly string[]): string[][] =>
+  routes.length === 0
+    ? [[]]
+    : routes.flatMap((first) =>
+        ordersOf(routes.filter((route) => route !== first)).map((rest) => [first, ...rest]),
+      );
 
 /** Ce qu'une région a de propre ; les listes d'étapes sont triées. */
 export interface RegionExpectations {
@@ -329,9 +337,17 @@ export async function describeRegion(
       expect(items.filter((item) => !isAdventureItemId(item))).toEqual([]);
     });
 
-    it("opens each step of the quest with the steps before it", () => {
+    /** Joue la trame en prenant toujours, parmi les routes ouvertes ensemble, la première de `routes`. */
+    const playQuest = (routes: readonly string[]): RegionProgress => {
       const progress = new RegionProgress(map, story);
-      for (const { goal, nodeId } of story.questSteps) {
+      for (;;) {
+        const open = openQuestSteps(story.questSteps, (goal) => progress.isDone(goal));
+        const step =
+          routes.flatMap((route) => open.filter((entry) => entry.route === route))[0] ?? open[0];
+        if (step === undefined) {
+          return progress;
+        }
+        const { goal, nodeId } = step;
         const label = goal.kind === "badge" ? goal.leaderId : goal.kind === "flag" ? goal.flag : "";
         expect(progress.reachable().has(nodeId), `${label} : ${nodeId}`).toBe(true);
         if (goal.kind === "badge") {
@@ -347,10 +363,19 @@ export async function describeRegion(
           expect(progress.meets(legend?.needs), label).toBe(true);
         }
         progress.reach(goal);
+        if (!progress.isDone(goal)) {
+          throw new Error(`step never done: ${label} (${nodeId})`);
+        }
       }
+    };
 
-      const reached = progress.reachable();
-      expect([...nodeIds].filter((id) => !reached.has(id)).sort()).toEqual(expected.neverOpened);
+    it("opens each step of the quest with the steps before it, whatever the order of the routes", () => {
+      const routes = [...new Set(story.questSteps.flatMap(({ route }) => route ?? []))];
+
+      for (const order of ordersOf(routes)) {
+        const reached = playQuest(order).reachable();
+        expect([...nodeIds].filter((id) => !reached.has(id)).sort()).toEqual(expected.neverOpened);
+      }
     });
 
     it("keeps the player near home until the first errand is done", () => {

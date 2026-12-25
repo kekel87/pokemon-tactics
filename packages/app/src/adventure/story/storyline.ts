@@ -7,6 +7,7 @@ import {
   KantoKeyItem,
   type Legend,
   legendFlag,
+  openQuestSteps,
   type QuestGoal,
   type QuestStep,
   type StoryCondition,
@@ -36,12 +37,13 @@ export function hasKeyItem(save: AdventureSave, item: string): boolean {
 
 /** Tout ce que demande `condition` est-il rempli ? */
 function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
-  const { badge, badgeCount, keyItem, flag, rivalFought } = condition ?? {};
+  const { badge, badgeCount, keyItem, flag, flags = [], rivalFought } = condition ?? {};
   return (
     (badge === undefined || save.badges.includes(badge)) &&
     (badgeCount === undefined || regionBadgeCount(save) >= badgeCount) &&
     (keyItem === undefined || hasKeyItem(save, keyItem)) &&
     (flag === undefined || hasFlag(save, flag)) &&
+    flags.every((each) => hasFlag(save, each)) &&
     (rivalFought === undefined || hasFoughtRival(save, rivalFought))
   );
 }
@@ -330,19 +332,26 @@ function questDone(save: AdventureSave, goal: QuestGoal): boolean {
   }
 }
 
-/** Le lieu de la prochaine étape de la trame, marqué d'un « ! » sur la carte ; `null` à la fin. */
+/** Les prochaines étapes de la trame : une seule, ou une par route ouverte. */
+export function nextQuestSteps(save: AdventureSave): QuestStep[] {
+  return openQuestSteps(regionOf(save).story.questSteps, (goal) => questDone(save, goal));
+}
+
+/** Les lieux des prochaines étapes de la trame, marqués d'un « ! » sur la carte ; aucun à la fin. */
+export function nextQuestNodes(save: AdventureSave): string[] {
+  return [...new Set(nextQuestSteps(save).map(({ nodeId }) => nodeId))];
+}
+
+/** Le lieu de la première de ces étapes : celle que la région conseille ; `null` à la fin. */
 export function nextQuestNode(save: AdventureSave): string | null {
-  return nextQuestStep(save)?.nodeId ?? null;
+  return nextQuestNodes(save)[0] ?? null;
 }
 
-function nextQuestStep(save: AdventureSave): QuestStep | undefined {
-  return regionOf(save).story.questSteps.find((step) => !questDone(save, step.goal));
-}
-
-/** Ce que demande la prochaine étape si elle se joue à ce nœud : son action porte un « ! » au menu. */
-export function questGoalAt(save: AdventureSave, nodeId: string): QuestGoal | null {
-  const step = nextQuestStep(save);
-  return step?.nodeId === nodeId ? step.goal : null;
+/** Ce que demandent les prochaines étapes qui se jouent à ce nœud : leur action porte un « ! » au menu. */
+export function questGoalsAt(save: AdventureSave, nodeId: string): QuestGoal[] {
+  return nextQuestSteps(save)
+    .filter((step) => step.nodeId === nodeId)
+    .map(({ goal }) => goal);
 }
 
 /** Vrai si l'étape demande ce que donne un lieu à étapes (objet clé ou drapeau). */

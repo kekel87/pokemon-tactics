@@ -69,7 +69,7 @@ import {
   nextSiteOpponents,
   pendingRival,
   pendingTrainers,
-  questGoalAt,
+  questGoalsAt,
   rematchTrainers,
   rivalAt,
   rivalFacedFlag,
@@ -498,7 +498,7 @@ export class AdventureDirector {
   ): WorldMapActionItem[] {
     const save = requireAdventure();
     const items: WorldMapActionItem[] = [];
-    const goal = questGoalAt(save, node.id);
+    const goals = questGoalsAt(save, node.id);
     if (node.kind === WorldMapNodeKind.Town) {
       if (node.id === regionOf(save).story.home) {
         items.push({ label: story("menu.home"), run: () => this.heal("mom", node.id) });
@@ -513,7 +513,7 @@ export class AdventureDirector {
     if (opponents.length > 0) {
       items.push({
         label: regionalStory(save, "menu.gym"),
-        quest: goal?.kind === "badge",
+        quest: goals.some(({ kind }) => kind === "badge"),
         run: () => this.gym(opponents, node.id),
       });
     }
@@ -521,7 +521,7 @@ export class AdventureDirector {
       if (!siteCleared(save, site)) {
         items.push({
           label: story(site.label),
-          quest: siteMeetsGoal(site, goal),
+          quest: goals.some((goal) => siteMeetsGoal(site, goal)),
           run: () => this.site(site, node.id),
         });
       }
@@ -529,7 +529,7 @@ export class AdventureDirector {
     for (const visit of visitsAt(save, node.id)) {
       const action: WorldMapActionItem = {
         label: story(visit.label),
-        quest: visitMeetsGoal(visit, goal),
+        quest: goals.some((goal) => visitMeetsGoal(visit, goal)),
         run: () => this.visit(visit),
       };
       const replaced = items.findIndex((item) => item.label === action.label);
@@ -548,7 +548,9 @@ export class AdventureDirector {
     if (legend !== null) {
       items.push({
         label: story("legend.action", { pokemon: pokemonName(legend.species) }),
-        quest: goal?.kind === "flag" && goal.flag === legendFlag(legend.species),
+        quest: goals.some(
+          (goal) => goal.kind === "flag" && goal.flag === legendFlag(legend.species),
+        ),
         run: () => this.legend(legend, node.id),
       });
     }
