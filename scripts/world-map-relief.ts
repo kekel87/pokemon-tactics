@@ -572,7 +572,7 @@ export function raiseVolcano(relief: Relief, volcano: Volcano): void {
   );
 }
 
-/** Un petit lac ovale, en pixels de calque. */
+/** Un petit lac ovale, ou un bout de côte gagné sur la mer, en pixels de calque. */
 export interface Lake {
   readonly x: number;
   readonly y: number;
@@ -684,4 +684,35 @@ export function fillLake(relief: Relief, { x: seedX, y: seedY }: { x: number; y:
     const tone = contour && relief.checker(x, y) ? 2 : 1;
     relief.setLand(x, y, PALETTE[level]?.[tone] ?? SAND);
   }
+}
+
+/** Portée de la mer à repeindre autour d'une côte avancée. */
+const SHORE_REACH = 34;
+
+/** Avance la côte sur la mer dans un ovale : une plaine basse sous une ville que le prototype pose à cheval sur l'eau. */
+export function raiseShore(relief: Relief, shore: Lake): void {
+  const inShore = (x: number, y: number) =>
+    ((x - shore.x) / shore.radiusX) ** 2 + ((y - shore.y) / shore.radiusY) ** 2 < 1;
+  const box = boxAround(shore.x, shore.y, shore.radiusX + SHORE_REACH, shore.radiusY + SHORE_REACH);
+  const before = distanceTo(box, (x, y) => relief.isLand(x, y), 1);
+  const wasLand = (x: number, y: number): boolean =>
+    before[(y - box.y0) * box.w + x - box.x0] === 0;
+  const gained = (x: number, y: number): boolean => inShore(x, y) && !wasLand(x, y);
+  const toGained = distanceTo(box, gained, LAKE_SHORE);
+  const coast = distanceTo(box, (x, y) => !wasLand(x, y) && !gained(x, y), 4);
+  const height = Float32Array.from(toGained, (_, index) => {
+    const x = box.x0 + (index % box.w);
+    const y = box.y0 + Math.floor(index / box.w);
+    return coast[index] === 0 ? 0 : (relief.landHeight(x, y) ?? LOWLAND);
+  });
+  const colorAt = terrainColors(relief, box, height, coast);
+  for (let j = 0; j < box.h; j++) {
+    for (let i = 0; i < box.w; i++) {
+      const index = j * box.w + i;
+      if (coast[index] !== 0 && (toGained[index] ?? 0) <= LAKE_SHORE) {
+        relief.setLand(box.x0 + i, box.y0 + j, colorAt(i, j));
+      }
+    }
+  }
+  reshoreSea(relief, box, wasLand);
 }

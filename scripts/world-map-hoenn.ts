@@ -79,8 +79,9 @@ export const HOENN_MAP: RegionMap = {
     "Grotte Zénith",
   ]),
   movedPlaces: {
-    // Le prototype pose ces deux villes au bord de leur île.
+    // Le prototype pose ces trois villes au bord de leur île.
     "dewford-town": placeAt(238, 2219),
+    "mossdeep-city": placeAt(533, 2911.9),
     "ever-grande-city": placeAt(358, 3031),
     "granite-cave": placeAt(238, 2184),
     "mt-chimney": placeAt(612, 2356.9),
@@ -118,13 +119,20 @@ export const HOENN_MAP: RegionMap = {
     "route-105-1>route-106-1": [["from", "to"]],
     "verdanturf-town>route-117-1": [["from", "to"]],
     "lilycove-city>route-124-1": [["from", "to"]],
-    "route-124-1>mossdeep-city": [["to", "from"]],
+    // Par la côte de l'île, sans passer sur la Grotte Tréfonds.
+    "route-124-1>mossdeep-city": [
+      [1032, "from"],
+      [1032, "to"],
+    ],
     "route-124-1>route-126-1": [["to", "from"]],
     "route-126-1>sootopolis-city": [["from", "to"]],
     "route-126-1>route-127-1": [["from", "to"]],
     "mossdeep-city>route-125-1": [["to", "from"]],
     "route-125-1>shoal-cave": [["from", "to"]],
-    "mossdeep-city>route-127-1": [["from", "to"]],
+    "mossdeep-city>route-127-1": [
+      [1032, "from"],
+      [1032, "to"],
+    ],
     "route-127-1>route-128-1": [["from", "to"]],
     "route-128-1>route-129-1": [["to", "from"]],
     "route-131-1>sky-pillar": [["from", "to"]],
