@@ -699,7 +699,7 @@ export class AdventureRobot {
       this.offered.add(item);
     }
     const evolver = (itemId: AdventureItemId) =>
-      requireAdventure().team.find((pokemon) => itemEvolutionOf(pokemon.species, itemId));
+      requireAdventure().team.find((pokemon) => itemEvolutionOf(pokemon, itemId));
     for (;;) {
       const item = nextPurchase(requireAdventure(), stock, (id) => evolver(id) !== undefined);
       if (item === null) {

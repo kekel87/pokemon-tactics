@@ -9,7 +9,13 @@ import {
   Nature,
   trainerMovesAtLevel,
 } from "@pokemon-tactic/core";
-import { AdventureRegionId, adventureSpecies, loadData } from "@pokemon-tactic/data";
+import {
+  AdventureRegionId,
+  adventureSpecies,
+  hasPersonality,
+  loadData,
+  PERSONALITY_VALUES,
+} from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
 import { REGIONS } from "../story/regions";
 
@@ -27,6 +33,8 @@ export interface OwnedPokemon {
   nature: Nature;
   /** La région où il a été reçu ou capturé : ailleurs, il n'obéit pas toujours (`obedience.ts`). */
   origin: AdventureRegionId;
+  /** Pour les seules espèces à deux branches (Chenipotte, Coquiperl) : laquelle il suivra. */
+  personality?: number;
 }
 
 /** Une capacité proposée à un Pokémon qui en connaît déjà quatre, en attente de la réponse du joueur. */
@@ -244,6 +252,7 @@ export function createOwnedPokemon(
     moveIds: startingMoves(species, level),
     nature,
     origin: save.region,
+    ...(hasPersonality(species) ? { personality: Math.floor(random() * PERSONALITY_VALUES) } : {}),
   };
   owned.currentHp = maxHpOf(owned);
   save.nextUid++;

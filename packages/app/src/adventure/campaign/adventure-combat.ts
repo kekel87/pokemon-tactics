@@ -27,7 +27,7 @@ import {
   type AdventureTrainer,
   adventureSpecies,
   itemEvolutionOf,
-  LEVEL_EVOLUTIONS,
+  levelEvolutionOf,
   loadData,
   TRAINER_CHARACTERS,
   TRAINER_DEFINITION_PREFIX,
@@ -456,9 +456,9 @@ function grow(
   const evolutions: EvolvedLine[] = [];
   // En chaîne : Chenipan qui passe du niveau 6 au 10 devient Chrysacier puis Papilusion.
   for (
-    let evolution = evolutionAt(pokemon.species, after);
+    let evolution = levelEvolutionOf(pokemon, after);
     evolution !== undefined;
-    evolution = evolutionAt(pokemon.species, after)
+    evolution = levelEvolutionOf(pokemon, after)
   ) {
     registerCaught(save, [pokemon.species, evolution.to]);
     evolutions.push(evolveInto(save, pokemon, evolution.to));
@@ -515,7 +515,7 @@ export function evolveWithItem(
 ): EvolvedLine | null {
   const pokemon = [...save.team, ...save.box].find((entry) => entry.uid === uid);
   const owned = save.bag[itemId] ?? 0;
-  const evolution = pokemon === undefined ? undefined : itemEvolutionOf(pokemon.species, itemId);
+  const evolution = pokemon === undefined ? undefined : itemEvolutionOf(pokemon, itemId);
   if (pokemon === undefined || evolution === undefined || owned <= 0) {
     return null;
   }
@@ -526,10 +526,6 @@ export function evolveWithItem(
   }
   save.bag[itemId] = owned - 1;
   return evolved;
-}
-
-function evolutionAt(species: string, level: number) {
-  return LEVEL_EVOLUTIONS.find((entry) => entry.from === species && level >= entry.level);
 }
 
 export function healTeam(save: AdventureSave): void {

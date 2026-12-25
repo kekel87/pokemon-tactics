@@ -1,9 +1,7 @@
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon de Hoenn (PokeAPI, pokemon_evolution.csv), avec les règles de
-// `kanto-evolutions.ts`. Chenipotte devient toujours Armulys (au hasard dans le jeu), et Ningale Ninjask sans
-// laisser de Munja. Attendent une règle à elles : Milobellus (beauté), Serpang et Rosabyss (objets tenus),
-// Delcatty se fait à la Pierre Lune.
+// `kanto-evolutions.ts`. Ningale devient Ninjask sans laisser de Munja.
 export const HOENN_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "treecko", to: "grovyle", level: 16 },
   { from: "grovyle", to: "sceptile", level: 36 },
@@ -13,7 +11,9 @@ export const HOENN_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "marshtomp", to: "swampert", level: 36 },
   { from: "poochyena", to: "mightyena", level: 18 },
   { from: "zigzagoon", to: "linoone", level: 20 },
-  { from: "wurmple", to: "silcoon", level: 7 },
+  // Au hasard dans le jeu : la personnalité du Pokémon décide.
+  { from: "wurmple", to: "silcoon", level: 7, half: "low" },
+  { from: "wurmple", to: "cascoon", level: 7, half: "high" },
   { from: "silcoon", to: "beautifly", level: 10 },
   { from: "cascoon", to: "dustox", level: 10 },
   { from: "lotad", to: "lombre", level: 14 },

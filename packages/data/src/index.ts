@@ -12,6 +12,7 @@ export type {
   AdventureTrainerKind,
   AdventureTrainerMember,
 } from "./adventure/adventure-trainer";
+export { PERSONALITY_VALUES } from "./adventure/evolution-personality";
 export { HoennFlag } from "./adventure/hoenn-story";
 export { HOENN_TRAINERS } from "./adventure/hoenn-trainers";
 export { loadHoennWorldMap } from "./adventure/hoenn-world-map";
@@ -21,10 +22,12 @@ export { JOHTO_TRAINERS } from "./adventure/johto-trainers";
 export { loadJohtoWorldMap } from "./adventure/johto-world-map";
 export { KANTO_ENCOUNTERS } from "./adventure/kanto-encounters";
 export {
+  hasPersonality,
   ITEM_EVOLUTIONS,
   type ItemEvolution,
   itemEvolutionOf,
   LEVEL_EVOLUTIONS,
+  levelEvolutionOf,
 } from "./adventure/kanto-evolutions";
 export { KantoFlag, KantoKeyItem } from "./adventure/kanto-story";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
