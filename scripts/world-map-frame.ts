@@ -13,6 +13,26 @@ export const HOENN_FRAME = { x: 0, y: 2075, width: 1300, height: 1120 } as const
 /** Le cadre de Sinnoh (plan 328) : il touche les bords haut et droit de la zone, où il n'y a que la mer. */
 export const SINNOH_FRAME = { x: 1550, y: 0, width: 1300, height: 1000 } as const;
 
+/** Le cadre d'Unys (plan 329) : le prototype ne l'a pas, `build-unova-terrain` peint ses calques à cette taille. */
+export const UNOVA_FRAME = { x: 0, y: 0, width: 1300, height: 960 } as const;
+
+/**
+ * L'esquisse P07c d'Unys (hors git) et la part que la carte en garde : les villes de Noir et Blanc, sans celles de
+ * leurs suites. `x`, `y` : son coin dans l'esquisse ; `scale` : pixels de calque par pixel d'esquisse ; `anchor` :
+ * Volucité sur Manhattan. `desert` et `victoryRoad` sont en pixels de calque.
+ */
+export const UNOVA_SKETCH = {
+  landLayer:
+    "assets-src/references/aventure/poc-carte/iterations/p07c-zones/layers/unys/02-terre.png",
+  x: 260,
+  y: 40,
+  scale: 0.75,
+  kmPerPixel: 0.155,
+  anchor: { x: 1027, y: 960, longitude: -73.97, latitude: 40.75 },
+  desert: { x: 545, y: 590, radiusX: 48, radiusY: 40 },
+  victoryRoad: { x: 590, y: 95, radiusX: 85, radiusY: 130, altitude: 1500 },
+} as const;
+
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
 export const WORLD_MAP_SCALE = 2;
 
