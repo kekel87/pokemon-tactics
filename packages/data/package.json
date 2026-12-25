@@ -2,6 +2,7 @@
   "name": "@pokemon-tactic/data",
   "version": "0.0.1",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "import": "./src/index.ts",
