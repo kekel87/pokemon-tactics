@@ -1190,6 +1190,7 @@ const es: Translations = {
   "moveTooltip.effect.who.targetBoosted": "Objetivo que acaba de subir una característica",
   "moveTooltip.effect.hits": "👊 Golpea {hits} veces",
   "moveTooltip.effect.heal": "+{percent} % PS",
+  "moveTooltip.effect.inSun": "(sol +{stages})",
   "moveTooltip.effect.healByWeather": "(sol {sun} %, otro clima {other} %)",
   "moveTooltip.effect.reviveOrHeal": "✨ Aliado: revive con {revive} % PS, o recupera {heal} %",
   "moveTooltip.effect.bound": "atrapado, -1/{divisor} PS por turno",

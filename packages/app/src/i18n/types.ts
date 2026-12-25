@@ -1146,6 +1146,7 @@ export interface Translations {
   "moveTooltip.effect.who.targetBoosted": string;
   "moveTooltip.effect.hits": string;
   "moveTooltip.effect.heal": string;
+  "moveTooltip.effect.inSun": string;
   "moveTooltip.effect.healByWeather": string;
   "moveTooltip.effect.reviveOrHeal": string;
   "moveTooltip.effect.bound": string;
