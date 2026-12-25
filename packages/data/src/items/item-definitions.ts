@@ -922,29 +922,16 @@ const baseItemHandlers: HeldItemHandler[] = [
 
   {
     id: HeldItemId.WhiteHerb,
-    onStatLowered: ({ pokemon, stat, stages }) => {
-      const negativeStages: { stat: StatName; stages: number }[] = [];
-      for (const [statName, stageValue] of Object.entries(pokemon.statStages) as [
-        StatName,
-        number,
-      ][]) {
-        if (stageValue < 0) {
-          negativeStages.push({ stat: statName, stages: stageValue });
-        }
-      }
-      if (!negativeStages.some((entry) => entry.stat === stat)) {
-        negativeStages.push({ stat, stages });
-      }
-      if (negativeStages.length === 0) {
-        return { events: [], consumeItem: false };
-      }
+    onStatLowered: (pokemon) => {
       const events: BattleEvent[] = [emitItemActivated(pokemon, HeldItemId.WhiteHerb)];
-      for (const entry of negativeStages) {
-        events.push(
-          ...applyStageWrite(pokemon, entry.stat, 0).map((event) =>
-            withStatOrigin(event, StatChangeOrigin.GivenBack),
-          ),
-        );
+      for (const [stat, stages] of Object.entries(pokemon.statStages) as [StatName, number][]) {
+        if (stages < 0) {
+          events.push(
+            ...applyStageWrite(pokemon, stat, 0).map((event) =>
+              withStatOrigin(event, StatChangeOrigin.GivenBack),
+            ),
+          );
+        }
       }
       events.push({
         type: BattleEventType.HeldItemConsumed,
