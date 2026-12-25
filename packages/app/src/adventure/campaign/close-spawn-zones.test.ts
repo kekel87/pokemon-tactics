@@ -62,6 +62,18 @@ describe("closeSpawnZones", () => {
     expect(closed.spawnZones[0]?.positions).toEqual(row(6).slice(1));
   });
 
+  it("keeps both sides off the ground that burns or poisons", () => {
+    const map = flatMap();
+    const burning = {
+      ...map,
+      tiles: map.tiles.map((tiles, y) =>
+        tiles.map((tile) => (y >= 5 && y <= 14 ? { ...tile, terrain: TerrainType.Magma } : tile)),
+      ),
+    };
+
+    expect(rowsOf(closeSpawnZones(format(0, 19), burning))).toEqual([[4], [15]]);
+  });
+
   it("only handles two sides", () => {
     const free = { ...format(0, 19), spawnZones: [{ positions: row(0) }] };
 

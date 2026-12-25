@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import {
+  getTerrainDotFraction,
+  getTerrainStatusOnStop,
   isTerrainPassable,
   type MapDefinition,
   manhattanDistance,
@@ -9,16 +11,19 @@ import {
   WorldMapGraph,
 } from "@pokemon-tactic/core";
 import {
-  KANTO_TRAINERS,
+  AdventureRegionId,
+  type AdventureTrainer,
   loadKantoWorldMap,
   parseTiledMap,
   type TiledMap,
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { combatInstanceIds } from "../../babylon/placement-flow";
+import { ALL_REGIONS, regionOf } from "../story/regions";
 import { trainerGroups } from "../story/trainer-groups";
 import { type AdventureEncounter, buildAdventureCombat } from "./adventure-combat";
 import { assistedPlacementFor } from "./assisted-placement";
+import { SCENERY_MAPS } from "./battle-map";
 import { adventureFormat } from "./close-spawn-zones";
 import { buildTestSave } from "./test-saves";
 
@@ -54,11 +59,17 @@ function loadMap(url: string): MapDefinition {
   return result.map;
 }
 
-/** Tous les combats de dresseurs de Kanto contre une équipe complète. */
-function everyTrainerBattle(): AdventureEncounter[] {
-  const save = buildTestSave("ligue");
-  const lineups = new Map<string, typeof KANTO_TRAINERS>();
-  for (const trainer of KANTO_TRAINERS) {
+/** Une équipe complète, dans cette région. */
+const fullTeamIn = (region: AdventureRegionId) => ({ ...buildTestSave("ligue"), region });
+
+/** Tous les combats de dresseurs d'une région contre une équipe complète. */
+function everyTrainerBattle(
+  region: AdventureRegionId = AdventureRegionId.Kanto,
+): AdventureEncounter[] {
+  const save = fullTeamIn(region);
+  const { trainers } = regionOf(save);
+  const lineups = new Map<string, AdventureTrainer[]>();
+  for (const trainer of trainers) {
     const place = `${trainer.nodeId}|${trainer.site ?? ""}`;
     lineups.set(place, [...(lineups.get(place) ?? []), trainer]);
   }
@@ -71,9 +82,14 @@ function everyTrainerBattle(): AdventureEncounter[] {
   );
 }
 
-function placeAuto(encounter: AdventureEncounter, graph: WorldMapGraph, seed: number) {
+function placeAuto(
+  encounter: AdventureEncounter,
+  graph: WorldMapGraph,
+  seed: number,
+  region: AdventureRegionId = AdventureRegionId.Kanto,
+) {
   const { mapUrl, setup } = buildAdventureCombat(
-    buildTestSave("ligue"),
+    fullTeamIn(region),
     encounter,
     graph.node(encounter.nodeId),
     () => 0,
@@ -101,7 +117,7 @@ function placeAuto(encounter: AdventureEncounter, graph: WorldMapGraph, seed: nu
   ).autoPlaceAll({ x: Math.floor(map.width / 2), y: Math.floor(map.height / 2) });
   const teamIndexOf = (id: string): number => (id.startsWith("p1-") ? 0 : 1);
   const placed = assistedPlacementFor(trainerIds, format, map).arrange(drawn, teamIndexOf);
-  return { map, format, teams, placed, teamIndexOf };
+  return { mapUrl, map, format, teams, placed, teamIndexOf };
 }
 
 describe("adventureFormat, on the real battle maps", () => {
@@ -139,6 +155,36 @@ describe("adventureFormat, on the real battle maps", () => {
       "assets/maps/naval-arena.tmj",
       "assets/maps/simple-arena.tmj",
     ]);
+  });
+
+  it("puts no one on burning, poisoned or deadly ground, in any region", async () => {
+    const played = new Set<string>();
+    const harmed: string[] = [];
+    for (const region of ALL_REGIONS) {
+      const graph = new WorldMapGraph(await region.loadWorldMap());
+      for (const encounter of everyTrainerBattle(region.id)) {
+        const { mapUrl, map, teams, placed } = placeAuto(encounter, graph, 1, region.id);
+        played.add(mapUrl);
+        expect(new Set(placed.map(({ position }) => `${position.x},${position.y}`)).size).toBe(
+          teams.flatMap((team) => team.availablePokemonIds).length,
+        );
+        const unsafe = placed.some(({ position }) => {
+          const terrain = map.tiles[position.y]?.[position.x]?.terrain;
+          return (
+            terrain === undefined ||
+            !isTerrainPassable(terrain) ||
+            getTerrainStatusOnStop(terrain, []) !== null ||
+            getTerrainDotFraction(terrain) !== null
+          );
+        });
+        if (unsafe) {
+          harmed.push(`${mapUrl} ${encounter.nodeId}`);
+        }
+      }
+    }
+
+    expect(harmed).toEqual([]);
+    expect(played.size).toBe(Object.keys(SCENERY_MAPS).length);
   });
 
   it("draws the same tiles again from the same seed", async () => {

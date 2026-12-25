@@ -1,4 +1,5 @@
 import {
+  getTerrainStatusOnStop,
   isTerrainPassable,
   type MapDefinition,
   type MapFormat,
@@ -50,8 +51,9 @@ export function adventureFormat(
 /**
  * Rapproche les deux zones de départ d'un combat d'Aventure : chacune glisse vers l'autre sur l'axe
  * qui les sépare, jusqu'à `ADVENTURE_FRONT_GAP` cases entre les fronts. Une case hors carte,
- * impraticable ou prise par l'autre camp est écartée ; s'il en reste moins que le format n'aligne
- * de Pokémon, le décalage recule d'un cran, et la zone d'origine reste au pire.
+ * impraticable, prise par l'autre camp ou qui brûle ou empoisonne qui s'y tient (magma, marais) est
+ * écartée ; s'il en reste moins que le format n'aligne de Pokémon, le décalage recule d'un cran, et la
+ * zone d'origine reste au pire.
  */
 export function closeSpawnZones(format: MapFormat, map: MapDefinition): MapFormat {
   const [first, second] = format.spawnZones;
@@ -84,12 +86,16 @@ export function closeSpawnZones(format: MapFormat, map: MapDefinition): MapForma
       : Math.max(...second.positions.map(coordinate));
   const gap = Math.abs(secondFront - firstFront);
 
-  const passable = (position: Position) => {
+  const safe = (position: Position) => {
     if (position.x < 0 || position.y < 0 || position.x >= map.width || position.y >= map.height) {
       return false;
     }
     const tile = map.tiles[position.y]?.[position.x];
-    return tile !== undefined && isTerrainPassable(tile.terrain);
+    return (
+      tile !== undefined &&
+      isTerrainPassable(tile.terrain) &&
+      getTerrainStatusOnStop(tile.terrain, []) === null
+    );
   };
   const shift = (positions: readonly Position[], step: number): Position[] =>
     positions.map((position) =>
@@ -97,10 +103,10 @@ export function closeSpawnZones(format: MapFormat, map: MapDefinition): MapForma
     );
 
   for (let offset = Math.ceil(Math.max(0, gap - ADVENTURE_FRONT_GAP) / 2); offset > 0; offset--) {
-    const movedFirst = shift(first.positions, offset * direction).filter(passable);
+    const movedFirst = shift(first.positions, offset * direction).filter(safe);
     const taken = new Set(movedFirst.map((position) => `${position.x},${position.y}`));
     const movedSecond = shift(second.positions, -offset * direction).filter(
-      (position) => passable(position) && !taken.has(`${position.x},${position.y}`),
+      (position) => safe(position) && !taken.has(`${position.x},${position.y}`),
     );
     if (
       movedFirst.length >= format.maxPokemonPerTeam &&
