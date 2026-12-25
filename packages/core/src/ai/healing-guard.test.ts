@@ -60,4 +60,32 @@ describe("createHealingGuard", () => {
     observeAt(DUEL_PATIENCE);
     expect(observeAt(DUEL_PATIENCE * 2)).toBe(false);
   });
+
+  it("sees no progress in a trainer hit, knocked down, then back on their feet", () => {
+    const { state, observeAt } = setup();
+    const trainer = MockPokemon.fresh(MockPokemon.base, {
+      id: "trainer",
+      isTrainer: true,
+      currentHp: 3,
+      position: { x: 2, y: 0 },
+    });
+    state.pokemon.set(trainer.id, trainer);
+    const patience = TOLERATED_TURNS_PER_POKEMON * 3;
+    observeAt(1);
+
+    trainer.currentHp = 0;
+    observeAt(4);
+    trainer.currentHp = 3;
+    expect(observeAt(patience)).toBe(false);
+    trainer.currentHp = 2;
+    expect(observeAt(patience + 1)).toBe(true);
+  });
+
+  it("counts a captured Pokemon as progress, like a knocked out one", () => {
+    const { foe, observeAt } = setup();
+    expect(observeAt(DUEL_PATIENCE + 1)).toBe(true);
+
+    foe.currentHp = 0;
+    expect(observeAt(DUEL_PATIENCE + 2)).toBe(false);
+  });
 });
