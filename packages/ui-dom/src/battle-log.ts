@@ -191,6 +191,10 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
   const setCollapsed = (collapsed: boolean): void => {
     root.dataset.collapsed = String(collapsed);
     header.setAttribute("aria-expanded", String(!collapsed));
+    if (!collapsed) {
+      // Repliée, la liste n'a pas de hauteur : aucune ligne écrite entre-temps n'a pu la recoller en bas.
+      list.scrollTop = list.scrollHeight;
+    }
   };
   setCollapsed(!startExpanded);
   header.addEventListener("click", () => setCollapsed(root.dataset.collapsed !== "true"));

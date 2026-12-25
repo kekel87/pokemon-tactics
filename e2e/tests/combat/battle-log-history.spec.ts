@@ -135,3 +135,43 @@ test("§4.9 journal : une nouvelle ligne ne ramène pas en bas quand on a remont
 
   expect((await readScroll()).scrollTop).toBe(parkedScrollTop);
 });
+
+test("§4.9 journal : ouvert en plein combat, il montre la dernière ligne, au clic comme au clavier", async ({
+  page,
+  bootSandbox,
+}) => {
+  const scene = await bootSandbox(BATTLE_LOG_LONG_HISTORY);
+  const panel = page.getByTestId("battle-log");
+  const toggle = page.getByTestId("battle-log-toggle");
+  const entries = page.getByTestId("battle-log-entry");
+  const list = panel.getByRole("list");
+  const readScroll = (): Promise<{ scrollTop: number; maxScrollTop: number }> =>
+    list.evaluate((node) => ({
+      scrollTop: node.scrollTop,
+      maxScrollTop: node.scrollHeight - node.clientHeight,
+    }));
+  const expectAtBottom = async (): Promise<void> => {
+    const { scrollTop, maxScrollTop } = await readScroll();
+    expect(maxScrollTop).toBeGreaterThan(0);
+    expect(maxScrollTop - scrollTop).toBeLessThanOrEqual(BOTTOM_STICK_TOLERANCE_PX);
+  };
+
+  // Le journal se remplit replié ; « Tour de Florizarre » rend la main au joueur, donc les touches.
+  await scene.endTurn();
+  await expect(entries.last()).toHaveText("Tour de Florizarre", LOG_POLL);
+  await toggle.click();
+  await expect(panel).toHaveAttribute("data-collapsed", "false");
+  await expectAtBottom();
+
+  await expect
+    .poll(async () => {
+      await page.keyboard.press("Shift+PageUp");
+      return (await readScroll()).scrollTop;
+    }, LOG_POLL)
+    .toBe(0);
+  await page.keyboard.press("j");
+  await expect(panel).toHaveAttribute("data-collapsed", "true");
+  await page.keyboard.press("j");
+  await expect(panel).toHaveAttribute("data-collapsed", "false");
+  await expectAtBottom();
+});
