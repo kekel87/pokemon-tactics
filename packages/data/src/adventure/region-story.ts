@@ -141,6 +141,11 @@ export interface StoryIntro<Text extends string> {
   /** `{pokemon}` : celui que prend le rival, quand l'intro finit par un combat. */
   readonly rivalPick?: SpokenLine<Text>;
   readonly end: readonly SpokenLine<Text>[];
+  /** Pour qui arrive en Maître d'une autre région : `hello` remplace tout jusqu'au choix, `end` la fin. */
+  readonly champion: {
+    readonly hello: readonly SpokenLine<Text>[];
+    readonly end: readonly SpokenLine<Text>[];
+  };
   /** Le combat contre le rival qui finit l'intro ; sans lui, le joueur part aussitôt. */
   readonly battle?: { readonly won: Text; readonly lost: Text; readonly after: SpokenLine<Text> };
 }

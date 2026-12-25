@@ -31,6 +31,7 @@ const FR = {
   "oak.askName": "Mais dis-moi d'abord… comment t'appelles-tu ?",
   "oak.rival":
     "{name}, c'est ça ! Et voici mon petit-fils, Blue. Vous êtes rivaux depuis toujours.",
+  "oak.champion": "{name}, le Maître de la Ligue, à Bourg Palette ! Voici mon petit-fils, Blue.",
   "blue.hey": "Grand-père ! J'en ai marre d'attendre ! Il est où, mon Pokémon ?",
   "oak.choose":
     "Patience, Blue ! {name}, à toi l'honneur. Il y a trois Poké Balls sur cette table. Lequel choisis-tu ?",
@@ -335,6 +336,7 @@ const EN: Partial<Record<StoryKey, string>> = {
     "This world is inhabited by creatures called Pokémon. Here, you lead them on the field, tile by tile, like an elite squad.",
   "oak.askName": "But first, tell me… what is your name?",
   "oak.rival": "{name}, right! And this is my grandson, Blue. You two have been rivals forever.",
+  "oak.champion": "{name}, the League Champion, here in Pallet Town! This is my grandson, Blue.",
   "blue.hey": "Gramps! I'm sick of waiting! Where's my Pokémon?",
   "oak.choose":
     "Be patient, Blue! {name}, you go first. There are three Poké Balls on this table. Which one do you choose?",
@@ -651,6 +653,7 @@ const ES: Partial<Record<StoryKey, string>> = {
   "oak.hello": "¡Hola! ¡Bienvenido al mundo de los Pokémon!",
   "oak.me": "Me llamo Oak. La gente me llama el Profesor Pokémon.",
   "oak.askName": "Pero antes dime… ¿cómo te llamas?",
+  "oak.champion": "¡{name}, quien ganó la Liga Pokémon, en Pueblo Paleta! Este es mi nieto, Blue.",
   "blue.hey": "¡Abuelo! ¡Estoy harto de esperar! ¿Dónde está mi Pokémon?",
   "wild.fight": "Luchar",
   "wild.appears": "¡Unos Pokémon salvajes te sorprenden!",

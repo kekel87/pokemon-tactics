@@ -211,7 +211,7 @@ sprites de grille restent empruntés à des personnages proches (`trainer-charac
 
 - **Partir** : au Plateau Indigo, une fois la Ligue de la région gagnée. **Revenir** : au même endroit, ou depuis la
   ville de départ, sans attendre d'avoir fini la seconde région. L'équipe est soignée à chaque voyage.
-- **Seconde région** : l'intro du professeur se rejoue sans redemander le nom, et sans tutoriel de combat.
+- **Seconde région** : l'intro du professeur est courte et salue le Maître de la Ligue ; ni nom, ni leçon, ni tutoriel de combat.
 - **Équipe pleine** : le starter va au PC, à prendre au premier Centre Pokémon.
 - **Obéissance** (`decision-1212`) : seuls les Pokémon reçus ou capturés dans une autre région sont visés, et seuls
   comptent les badges de la région en cours, comme dans les jeux.

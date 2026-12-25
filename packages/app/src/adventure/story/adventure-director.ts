@@ -12,6 +12,7 @@ import {
   type Legend,
   legendFlag,
   loadData,
+  type SpokenLine,
   type StorySite,
   type StoryVisit,
 } from "@pokemon-tactic/data";
@@ -215,17 +216,23 @@ export class AdventureDirector {
     const dialogue = this.host.dialogue;
     let save = requireAdventure();
     const { intro, starters, home } = regionOf(save).story;
+    // On ne quitte une région qu'en Maître de sa Ligue : pas de leçon de débutant à l'arrivée.
+    const champion = hasTravelled(save);
+    const sayAll = (lines: readonly SpokenLine<StoryKey>[]): Promise<void> =>
+      dialogue.sayAll(lines.map((line) => spokenLine(line, { name: save.playerName })));
     if (starterOf(save) === null) {
-      await dialogue.sayAll(intro.hello.map((line) => spokenLine(line)));
-      const name = hasTravelled(save)
-        ? save.playerName
-        : await dialogue.ask(spokenLine(intro.askName), save.playerName);
-      save = updateAdventure((draft) => {
-        draft.playerName = name;
-      });
-      await dialogue.sayAll(intro.beforeChoice.map((line) => spokenLine(line, { name })));
+      if (champion) {
+        await sayAll(intro.champion.hello);
+      } else {
+        await sayAll(intro.hello);
+        const name = await dialogue.ask(spokenLine(intro.askName), save.playerName);
+        save = updateAdventure((draft) => {
+          draft.playerName = name;
+        });
+        await sayAll(intro.beforeChoice);
+      }
       const index = await dialogue.chooseCard(
-        spokenLine(intro.choose, { name }),
+        spokenLine(intro.choose, { name: save.playerName }),
         starters.map(starterCard),
       );
       const starter = starters[index] ?? starters[0] ?? "";
@@ -243,7 +250,7 @@ export class AdventureDirector {
         await dialogue.say(spokenLine(intro.rivalPick, { pokemon: pokemonName(rivalPokemon) }));
       }
     }
-    await dialogue.sayAll(intro.end.map((line) => spokenLine(line, { name: save.playerName })));
+    await sayAll(champion ? intro.champion.end : intro.end);
     const rival = intro.battle === undefined ? null : rivalAt(save, home);
     if (rival === null) {
       updateAdventure((draft) => setFlag(draft, intro.doneFlag));
