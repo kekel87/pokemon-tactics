@@ -1,6 +1,7 @@
 import { AdventureItemId } from "@pokemon-tactic/core";
 import {
   type AdventureRegion,
+  badgesOf,
   getLocationName,
   getPokemonName,
   HoennFlag,
@@ -20,8 +21,8 @@ import {
 } from "../../adventure/story/story-text";
 import {
   Flag,
+  facesPlayer,
   giftFlag,
-  isOwnRival,
   siteCleared,
   visitDone,
 } from "../../adventure/story/storyline";
@@ -154,9 +155,7 @@ function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {
 /** Le but de la partie, en clair : le badge ou le drapeau demandé, sinon la dernière étape de la trame. */
 export function runGoal({ region, until }: Pick<RunReport, "region" | "until">): string {
   if (until !== undefined) {
-    return Object.values(region.story.badgeOfLeader).includes(until)
-      ? badgeName(until)
-      : flagLabel(region, until);
+    return badgesOf(region.story).includes(until) ? badgeName(until) : flagLabel(region, until);
   }
   const last = region.story.questSteps.at(-1);
   return last === undefined ? "" : goalLabel(region, last.goal);
@@ -179,8 +178,11 @@ export function goalLabel(region: AdventureRegion<StoryKey>, goal: QuestGoal): s
 export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): string[] {
   const { trainers, story } = regionOf(save);
   const missing: string[] = [];
+  const leaders = trainers.filter(
+    (trainer) => trainer.id in story.badgeOfLeader && facesPlayer(save, trainer),
+  );
   for (const [leader, badge] of Object.entries(story.badgeOfLeader)) {
-    if (!save.badges.includes(badge)) {
+    if (leaders.some(({ id }) => id === leader) && !save.badges.includes(badge)) {
       missing.push(`${badgeName(badge)} (${leader})`);
     }
   }
@@ -220,9 +222,7 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
     }
   }
   const standing = trainers.filter(
-    (trainer) =>
-      !save.defeatedTrainers.includes(trainer.id) &&
-      ((trainer.kind !== "rival" && trainer.kind !== "champion") || isOwnRival(save, trainer)),
+    (trainer) => !save.defeatedTrainers.includes(trainer.id) && facesPlayer(save, trainer),
   );
   if (standing.length > 0) {
     const who = standing.map((trainer) => `${trainer.name}, ${trainer.site ?? trainer.nodeId}`);

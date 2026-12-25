@@ -2,13 +2,22 @@ import { AdventureItemId } from "@pokemon-tactic/core";
 import {
   AdventureRegionId,
   adventureSpecies,
+  badgesOf,
   LEVEL_EVOLUTIONS,
   legendFlag,
   loadData,
 } from "@pokemon-tactic/data";
-import { findTrainer, REGIONS } from "../story/regions";
+import { REGIONS } from "../story/regions";
 import { receiveGain, receiveSiteReward } from "../story/story-gain";
-import { Flag, gymLineup, rivalAt, siteById, siteLineup, starterFlag } from "../story/storyline";
+import {
+  Flag,
+  facesPlayer,
+  gymLineup,
+  rivalAt,
+  siteById,
+  siteLineup,
+  starterFlag,
+} from "../story/storyline";
 import {
   type AdventureSave,
   createOwnedPokemon,
@@ -1563,8 +1572,11 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
       save.defeatedTrainers.push(rival.id);
     }
   }
-  for (const [leaderId, badge] of Object.entries(story.badgeOfLeader).slice(0, checkpoint.gyms)) {
-    const lineup = gymLineup(findTrainer(leaderId)?.nodeId ?? "");
+  for (const badge of badgesOf(story).slice(0, checkpoint.gyms)) {
+    const leader = trainers.find(
+      (trainer) => story.badgeOfLeader[trainer.id] === badge && facesPlayer(save, trainer),
+    );
+    const lineup = gymLineup(save, leader?.nodeId ?? "");
     save.defeatedTrainers.push(...lineup.map((trainer) => trainer.id));
     save.badges.push(badge);
   }
@@ -1583,7 +1595,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
     save.defeatedTrainers.push(...lineup.slice(0, -1).map((trainer) => trainer.id));
   }
   if (checkpoint.gymBeforeLeader !== undefined) {
-    const students = gymLineup(checkpoint.gymBeforeLeader).slice(0, -1);
+    const students = gymLineup(save, checkpoint.gymBeforeLeader).slice(0, -1);
     save.defeatedTrainers.push(...students.map((trainer) => trainer.id));
   }
   save.position = checkpoint.position;

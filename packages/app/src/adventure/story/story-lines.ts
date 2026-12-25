@@ -9,7 +9,7 @@ import { getLanguage } from "../../i18n";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
 import type { DialogueLine } from "../dialogue/dialogue-box";
-import { regionOf } from "./regions";
+import { rivalPerson } from "./regions";
 import { leaderLine, type StoryKey, story } from "./story-text";
 
 /** Le jingle d'un objet obtenu (paquet de sons, `scripts/build-audio.ts`). */
@@ -46,9 +46,13 @@ export function visitLines(
   });
 }
 
-/** Une réplique du rival de la région. */
-export function rivalLine(save: AdventureSave, text: StoryKey): DialogueLine {
-  return spokenLine({ by: regionOf(save).story.rival, text }, { name: save.playerName });
+/** Une réplique d'un rival de la région. */
+export function rivalLine(
+  save: AdventureSave,
+  trainer: AdventureTrainer,
+  text: StoryKey,
+): DialogueLine {
+  return spokenLine({ by: rivalPerson(save, trainer), text }, { name: save.playerName });
 }
 
 export const narrationLine: StoryLine = (key, params = {}) => ({

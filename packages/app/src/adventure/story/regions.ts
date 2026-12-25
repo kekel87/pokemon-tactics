@@ -2,9 +2,11 @@ import {
   type AdventureRegion,
   AdventureRegionId,
   type AdventureTrainer,
+  badgesOf,
   HOENN_REGION,
   JOHTO_REGION,
   KANTO_REGION,
+  type RegionRival,
   SINNOH_REGION,
 } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
@@ -45,7 +47,11 @@ export function badgeOfLeader(trainerId: string): string | undefined {
 
 /** Les badges de la région en cours que possède le joueur : ceux d'ailleurs n'ouvrent rien ici. */
 export function regionBadgeCount(save: AdventureSave): number {
-  return Object.values(regionOf(save).story.badgeOfLeader).filter((badge) =>
-    save.badges.includes(badge),
-  ).length;
+  return badgesOf(regionOf(save).story).filter((badge) => save.badges.includes(badge)).length;
+}
+
+/** Qui est ce rival : une région peut en avoir plusieurs. */
+export function rivalPerson(save: AdventureSave, trainer: AdventureTrainer): RegionRival<StoryKey> {
+  const { rival, otherRivals } = regionOf(save).story;
+  return otherRivals?.[trainer.classId] ?? rival;
 }

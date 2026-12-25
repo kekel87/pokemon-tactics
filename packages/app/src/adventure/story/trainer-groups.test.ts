@@ -86,25 +86,24 @@ describe("trainerGroups", () => {
   });
 
   it("keeps the pupils before their leader", () => {
-    const groups = trainerGroups(saveWithTeam(6), gymLineup("saffron-city"));
+    const groups = trainerGroups(saveWithTeam(6), gymLineup(saveWithTeam(6), "saffron-city"));
 
     expect(sizes(groups)).toEqual([[1, 1, 3], [4]]);
     expect(groups.at(-1)?.[0]?.kind).toBe("gym-leader");
   });
 
   it.each([5, 6])("never lets a pupil join the leader's battle: %i standing", (standing) => {
-    const [liam, brock] = gymLineup("pewter-city");
+    const [liam, brock] = gymLineup(saveWithTeam(6), "pewter-city");
 
-    expect(trainerGroups(saveWithTeam(standing), gymLineup("pewter-city"))).toEqual([
-      [liam],
-      [brock],
-    ]);
+    expect(
+      trainerGroups(saveWithTeam(standing), gymLineup(saveWithTeam(6), "pewter-city")),
+    ).toEqual([[liam], [brock]]);
     expect(brock?.kind).toBe("gym-leader");
   });
 
   it("lets nobody cross a trainer who fights alone", () => {
     const [before, after] = at("route-10-2");
-    const leader = gymLineup("pewter-city").at(-1);
+    const leader = gymLineup(saveWithTeam(6), "pewter-city").at(-1);
     if (before === undefined || after === undefined || leader === undefined) {
       throw new Error("missing trainers");
     }
@@ -121,7 +120,7 @@ describe("trainerGroups", () => {
 describe("battleNames", () => {
   it("numbers namesakes only", () => {
     const [grunt, other] = KANTO_TRAINERS.filter((trainer) => trainer.site === "rocket-hideout");
-    const [liam] = gymLineup("pewter-city");
+    const [liam] = gymLineup(saveWithTeam(6), "pewter-city");
     if (grunt === undefined || other === undefined || liam === undefined) {
       throw new Error("missing trainers");
     }

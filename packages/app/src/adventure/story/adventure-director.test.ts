@@ -258,7 +258,7 @@ describe("AdventureDirector, several trainers in one battle (plan 313)", () => {
   it("groups Celadon's pupils, lets each one speak, and leaves Erika alone", async () => {
     start("celadopole");
     const { director, dialogue, said, fights } = harness();
-    const [lass, picnicker, beauty, erika] = gymLineup("celadon-city");
+    const [lass, picnicker, beauty, erika] = gymLineup(requireAdventure(), "celadon-city");
     if (lass === undefined || picnicker === undefined) {
       throw new Error("Celadon Gym has no pupils");
     }
