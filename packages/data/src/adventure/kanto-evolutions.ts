@@ -6,6 +6,7 @@ import { type PersonalityHalf, suitsPersonality } from "./evolution-personality"
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
 import { SINNOH_LEVEL_EVOLUTIONS } from "./sinnoh-evolutions";
+import { UNOVA_LEVEL_EVOLUTIONS } from "./unova-evolutions";
 
 export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "bulbasaur", to: "ivysaur", level: 16 },
@@ -66,6 +67,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...JOHTO_LEVEL_EVOLUTIONS,
   ...HOENN_LEVEL_EVOLUTIONS,
   ...SINNOH_LEVEL_EVOLUTIONS,
+  ...UNOVA_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */
@@ -113,6 +115,12 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "seadra", to: "kingdra", item: "linking-cord" },
   { from: "scyther", to: "scizor", item: "linking-cord" },
   { from: "porygon", to: "porygon2", item: "linking-cord" },
+  { from: "boldore", to: "gigalith", item: "linking-cord" },
+  { from: "gurdurr", to: "conkeldurr", item: "linking-cord" },
+  { from: "karrablast", to: "escavalier", item: "linking-cord" },
+  { from: "pansage", to: "simisage", item: "leaf-stone" },
+  { from: "munna", to: "musharna", item: "moon-stone" },
+  { from: "eelektrik", to: "eelektross", item: "thunder-stone" },
   // Beauté dans Émeraude, échange avec la Bel'Écaille ensuite.
   { from: "feebas", to: "milotic", item: "linking-cord" },
   // Deux objets tenus dans le jeu (Dent Océan, Écaille Océan), un seul fil ici : la personnalité décide.
