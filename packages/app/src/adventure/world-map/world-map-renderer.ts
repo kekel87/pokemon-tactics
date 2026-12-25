@@ -101,6 +101,7 @@ import {
   WORLD_MAP_UNDERGROUND_TINT,
   WORLD_MAP_WALK_FPS,
 } from "./constants";
+import { leastCovering } from "./label-choice";
 import { type LoadedWorldMapAtlas, spriteCanvas } from "./load-world-map-atlas";
 import { QUEST_BUBBLE_HEIGHT, QUEST_BUBBLE_LAYERS, QUEST_BUBBLE_WIDTH } from "./quest-bubble";
 import type { RegionMapLook } from "./region-map-look";
@@ -110,7 +111,7 @@ import { siteIconKey, type WorldMapAtlasRect } from "./world-map-atlas";
 import type { WorldMapCamera, WorldMapOrigin, WorldMapView } from "./world-map-camera";
 import { worldMapDaylight } from "./world-map-daylight";
 import { nodeLabel, siteLabel } from "./world-map-labels";
-import { type Box, type HitBox, sightingOnLeft } from "./world-map-picking";
+import { type Box, type HitBox, overlaps, sightingOnLeft } from "./world-map-picking";
 import type { Critter, SceneryTree, WorldMapScenery } from "./world-map-scenery";
 import type { WorldMapTraveller } from "./world-map-traveller";
 
@@ -334,9 +335,6 @@ function labelBox(x: number, y: number, width: number, height: number): Box {
   const top = Math.round(y);
   return [left, top, left + width, top + height];
 }
-
-const overlaps = (first: Box, second: Box): boolean =>
-  first[0] < second[2] && first[2] > second[0] && first[1] < second[3] && first[3] > second[1];
 
 interface RenderPass {
   readonly depth: number;
@@ -1750,16 +1748,18 @@ export class WorldMapRenderer {
    */
   private drawLabels(frame: WorldMapFrame): void {
     const red = this.redBox(frame.traveller);
-    const taken: Box[] = [
-      red,
-      ...this.sightingHits.map((hit) => hit.box),
-      ...frame.quests.map((quest) => this.questMarkBox(quest)),
-    ];
+    // Les bulles « ! » se dessinent par-dessus les noms : les croiser cache autant que croiser un nom.
+    const names: Box[] = frame.quests.map((quest) => this.questMarkBox(quest));
+    const scenery: Box[] = [red, ...this.sightingHits.map((hit) => hit.box)];
     // Un nom évite aussi les icônes voisines (la Grotte Taupiqueur sous le nom d'Argenta), pas la sienne.
     const icons = this.siteBoxes();
     const free = (box: Box, node: WorldMapNode): boolean =>
-      taken.every((other) => !overlaps(box, other)) &&
+      [...scenery, ...names].every((other) => !overlaps(box, other)) &&
       icons.every((icon) => icon.node === node || !overlaps(box, icon.box));
+    const sceneryAround = (node: WorldMapNode): Box[] => [
+      ...scenery,
+      ...icons.filter((icon) => icon.node !== node).map((icon) => icon.box),
+    ];
     const zoom = frame.camera.zoom;
     const devicePixelRatio = this.devicePixelRatio;
     // Un nœud à icône se nomme ; un lieu traversé, là où le place `placeSiteLabels`.
@@ -1783,12 +1783,14 @@ export class WorldMapRenderer {
           : `${nodeLabel(node)} · ${getPokemonName(sighting.species, getLanguage())}`;
       const { width, height, baseline } = this.labelSize(text, size);
       const options = this.labelOptions(node, width, height);
-      const chosen = options.find((box) => free(box, node)) ?? (always ? options[0] : undefined);
+      const chosen =
+        options.find((box) => free(box, node)) ??
+        (always ? leastCovering(options, names, sceneryAround(node)) : undefined);
       if (!chosen) {
         return;
       }
       const highlight = node.id === frame.highlighted;
-      taken.push(
+      names.push(
         this.cartouche(
           text,
           chosen,
