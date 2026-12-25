@@ -1,7 +1,8 @@
 # Plan 323 : la suite des effets propres aux attaques
 
-Statut : reprises et lots 1 à 6 codés, à montrer (2026-12-25). Lots 1 à 5 : branche `effets-suite`, partie de
-`combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion`.
+Statut : reprises et lots 1 à 7 codés, à montrer (2026-12-25). Lots 1 à 5 : branche `effets-suite`, partie de
+`combat-suite` ; lot 6 : branche `effets-lot-6`, partie de `grande-reunion` ; lot 7 : branche `effets-lot-7`, partie
+de `reunion-suite`.
 Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effet ? »
 
 ## Ce que tu verras à l'écran
@@ -85,13 +86,22 @@ Suite du plan 319. Demande de Michaël : « Pk que 4 attaque on leur propre effe
 | Triple Axel | à chaque coup, un croissant de glace tourne et des éclats partent |
 | Rayon Gemme | trois gemmes, rose, or et bleue, s'allument puis filent le long de la ligne avec leurs rayons |
 | Eau Revoir | un cerceau d'eau suit la pirouette, puis retombe en gerbe |
+| Surpuissance | le choc soulève des pierres autour de la cible, puis un poing géant s'abat et éclate en étoile rouge |
+| Façade | un premier coup qui ne paie pas de mine, puis un grand éclat rouge et sa poussière |
+| Psykoud'Boul | deux anneaux roses se referment sur la cible, un éclat bleu, des étoiles |
+| Queue de Fer | une queue d'acier passe par-dessus la cible et s'abat, le métal lance des éclairs et résonne |
+| Tour Rapide | des anneaux de vent tournent autour du lanceur et chassent la poussière des cases voisines |
+| Toile Gluante | un fil et des pelotes filent vers la case, une grande toile s'y étale au sol |
+| Chute Glace | cinq stalactites tombent du ciel l'une après l'autre et se brisent |
+| Toxik | une flaque violette s'ouvre sous la cible, des bulles de venin grimpent sur elle et éclatent |
+| Aurasphère | une aura bleue s'amasse en boule tournoyante, part, et éclate en perles bleues |
 
 Tonnerre et Surf ne changent pas. Les sons, les dégâts et les autres attaques non plus.
 
 ## Classement
 
 Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, puis la notoriété à égalité. Les lots 1
-à 4 suivent les sets d'avant la 5G ; les lots 5 et 6 suivent ceux de `combat-suite`, jusqu'à la 9G.
+à 4 suivent les sets d'avant la 5G ; les lots 5 à 7 suivent ceux de `combat-suite`, jusqu'à la 9G.
 
 | Lot | Attaques |
 |---|---|
@@ -101,6 +111,7 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
 | 4, fait | Hypnose, Change Éclair, Bourdon, Lame de Roc, Exuviation, Poudre Dodo, Vitesse Extrême, Clonage, Picots, Éclat Magique, Ball'Météo, Bec Vrille |
 | 5, fait | Demi-Tour, Big Splash, Pouvoir Lunaire, Éco-Sphère, Draco-Météore, Câlinerie, Aqua-Brèche, Vibrobscur, Boutefeu, Choc Psy, Tête de Fer, Rapace |
 | 6, fait | Esprit Frappeur, Ébullition, Ombre Portée, Aqua-Jet, Tacle Lourd, Mégafouet, Vampibaiser, Nœud Herbe, Synthèse, Coup d'Jus, Tempête Verte, Triple Axel, Rayon Gemme, Eau Revoir |
+| 7, fait | Surpuissance, Façade, Psykoud'Boul, Queue de Fer, Tour Rapide, Toile Gluante, Chute Glace, Toxik, Aurasphère |
 
 ## Comment c'est fait
 
@@ -132,6 +143,15 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
   loin, c'est 80 ms avant le bruit du choc ; au contact, 270 ms avant, et le dernier objet 140 ms avant.
 - Une attaque de contact ne sait pas d'où vient son coup : les lianes, le baiser ou la pirouette du lot 6 sont donc
   dessinés pareil dans toutes les directions.
+- Surpuissance porte son grand coup au second bruit, 750 ms après les dégâts, et Façade 340 ms après ; l'attaque ne dure
+  pas plus longtemps, les sons l'occupaient déjà.
+- Queue de Fer ne montre que du métal qui résonne : rien ne dit que la Défense baisse, puisqu'elle ne baisse que
+  parfois. Quand elle baisse, les traits de baisse habituels suivent, comme les traits de hausse pour la Vitesse de
+  Tour Rapide.
+- Tour Rapide garde l'étincelle de sa famille sur chaque touché : un effet de plus cachait tout le monde.
+- Aurasphère est bleue, comme dans la série, et non orange comme son type.
+- Deux images à la même profondeur se recouvrent dans un ordre imprévisible : le poing et l'étoile de Surpuissance se
+  suivent au lieu de se superposer.
 - Clonage : la poupée remplace le Pokémon à l'instant où l'effet démarre. La fumée part donc tout de suite, la
   chronologie du combat ne change pas. L'atelier gardait la poupée d'une lecture à l'autre, c'est corrigé.
 - En vitesse Instantanée, aucun effet ne joue : c'est la règle du plan 234, inchangée.
@@ -147,22 +167,19 @@ Nombre de fois où l'attaque figure dans `packages/data/op-sets/op-sets.json`, p
    Ball'Météo sous soleil, pluie, neige et tempête de sable.
    Lot 6 : quatre directions pour Ébullition, Ombre Portée, Aqua-Jet, Tempête Verte et Rayon Gemme ; marche d'un cran
    pour dix attaques ; Steelix pour cible (pour lanceur, Synthèse et Coup d'Jus) ; en direct à 60 images par seconde.
+   Lot 7 : de face et de dos (Tour Rapide, pareil de partout, dans un seul sens), marche d'un cran pour les quatre
+   effets posés au sol, vue réduite à 844 sur 390.
 3. Reste à faire par l'humain : les regarder avec le son.
 
 ## Couverture
 
-Relevé du 2026-12-25 sur les sets de `grande-reunion` (754 sets, 3013 places, 400 attaques) : les 79 attaques à effet
-propre tiennent 2088 places, soit 69 % (64 % avant le lot 6). 741 sets en ont au moins une, 181 n'ont que ça.
+Relevé du 2026-12-25 sur les sets de `reunion-suite` (754 sets, 3013 places, 400 attaques) : les 88 attaques à effet
+propre tiennent 2160 places, soit 72 % (69 % avant le lot 7). 745 sets en ont au moins une, 203 n'ont que ça.
 
-Les 26 attaques qui restent en effet de famille parmi les 40 du relevé précédent, toutes filmées, avec leur nombre de
-places :
+Les attaques filmées qui restent en effet de famille, avec leur nombre de places :
 
 - **L'effet de famille suffit** : Vampi-Poing (21), Mégaphone (16), Détricanon (16), Lame Feuille (15), Luminocanon
   (15), Vent Violent (15), Cradovague (13), Canicule (13), Draco-Griffe (12), Blizzard (12), Vampirisme (11), Exécu-Son
   (10), Psycho-Croc (9), Lyophilisation (9), Draco-Choc (8), Morsure (7). Le rayon, la vague, les tourbillons, les
   griffes, les crocs de la couleur du type, le bloc de glace ou les ondes disent déjà l'attaque.
-- **À faire ensuite, si Michaël en veut d'autres** : Surpuissance (9), Façade (8), Psykoud'Boul (8) et Queue de Fer (7)
-  n'ont qu'une étincelle ; Tour Rapide (8) n'est que fumée grise ; Toile Gluante (8) lance une boule sans toile ; Chute
-  Glace (8) vole droit au lieu de tomber ; Toxik (8) n'a qu'un scintillement ; Aurasphère (8) est une boule orange, bleue
-  dans la série.
 - **Pas jugée** : Repos (7), qui échoue à pleins PV dans l'atelier.
