@@ -54,6 +54,8 @@ const GEM_TINTS = [
   new Color4(0.45, 0.85, 1, 1),
 ] as const;
 const GLEAM_TINT = new Color4(1, 0.72, 0.9, 1);
+const VENOM_TINT = new Color4(0.62, 0.2, 0.75, 0.85);
+const AURA_TINT = new Color4(0.35, 0.7, 1, 1);
 
 /** Lance-Flammes: a roaring cone of fire, then the whole line stays ablaze. */
 export function flamethrowerCast(scene: DedicatedScene): EffectLayout {
@@ -1302,4 +1304,103 @@ export function powerGemStrike({ context, origin, strength }: DedicatedScene): P
       { scale: 0.9 * strength, frameMs: 45, inFront: true },
     ),
   ]);
+}
+
+/** Aurasphère: blue aura drawn in from all around, rolled into a whirling ball, then let go. */
+export function auraSphereCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target } = scene;
+  const end = context.worldAt(target);
+  const flight = flightMs(tileDistance(origin, target));
+  // On the blow's sound, unless that would hold the blow back too long.
+  const hitMs = Math.min(untilSound(scene, 700, flight + 200), flight + 370);
+  const chargeMs = hitMs - flight;
+  const ball = { frameMs: 35, inFront: true };
+  const row = directionRowForAngle(context.screenAngle(launch, end));
+  return {
+    particles: [
+      ...gather("orb", launch, {
+        count: 10,
+        radius: 0.95,
+        everyMs: (chargeMs * 0.6) / 10,
+        lifeMs: chargeMs * 0.4,
+        scale: 0.25,
+        scaleTo: 0.08,
+        loop: ORB_MIDDLE_FRAMES,
+        tint: AURA_TINT,
+      }),
+      swelling("aura", launch, launch, 0, chargeMs, [0.25, 1.05], ball),
+      picture("aura-burst", launch, chargeMs, { row, scale: 1.4, frameMs: 40, inFront: true }),
+      ...jet("aura", launch, end, {
+        shots: 4,
+        everyMs: 28,
+        startMs: chargeMs + 28,
+        flightMs: flight,
+        scales: [0.8, 0.5],
+        frameMs: 35,
+        tint: new Color4(1, 1, 1, 0.55),
+      }),
+      swelling("aura", launch, end, chargeMs, flight, [1.05, 1.15], ball),
+    ],
+    impactMs: hitMs,
+  };
+}
+
+export function auraSphereStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  return [
+    swelling("aura", point, point, 0, 180, [1.2 * strength, 1.8 * strength], {
+      frameMs: 30,
+      inFront: true,
+    }),
+    ...[0, 2, 4, 6].map((row) =>
+      picture("aura-burst", point, 90, { row, scale: 1.4 * strength, frameMs: 48, inFront: true }),
+    ),
+    ...[60, 150].map((startMs) =>
+      swelling("ring", point, point, startMs, 300, [0.4, 1.6 * strength], {
+        loop: null,
+        heldFrame: 5,
+        tint: AURA_TINT,
+        inFront: true,
+      }),
+    ),
+  ];
+}
+
+/** Toxik: a pool of venom opens under the target, whose bubbles climb over it and burst. */
+export function toxicCast(scene: DedicatedScene): EffectLayout {
+  const ground = scene.context.groundAt(scene.target);
+  const lifeMs = 620;
+  const bubbles = 5;
+  return {
+    particles: [
+      ...[1, 0.7].map((share) =>
+        particle("orb", ground, ground, 0, lifeMs, VENOM_TINT, {
+          heldFrame: 9,
+          scale: 0.2 * share,
+          scaleTo: 0.48 * share,
+          squash: 0.5,
+        }),
+      ),
+      // One batch per sound of its bubbling.
+      ...Array.from({ length: bubbles }, (_, batch) => {
+        const side = scene.context.screenOffset(stray(batch) * 0.45, 0);
+        const foot = ground.add(side);
+        return [
+          particle("poison-blob", foot, raised(foot, 0.95), batch * 70, 340, UNTINTED, {
+            loop: looped("poison-blob"),
+            frameMs: 60,
+            scale: 0.5,
+            scaleTo: 0.9,
+            inFront: true,
+          }),
+          picture("status-poisoned", raised(foot, 0.95), batch * 70 + 340, {
+            scale: 1.6,
+            frameMs: 26,
+            inFront: true,
+          }),
+        ];
+      }).flat(),
+    ],
+    impactMs: 300,
+  };
 }

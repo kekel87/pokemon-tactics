@@ -4,12 +4,14 @@ import type { Position } from "@pokemon-tactic/core";
 import {
   type DedicatedScene,
   fall,
+  jet,
   looped,
   picture,
   planted,
   raised,
   splash,
   stray,
+  streak,
   swelling,
   tileDelayMs,
   UNTINTED,
@@ -34,6 +36,11 @@ const DUST_TINT = new Color4(0.86, 0.76, 0.62, 1);
 const MAGMA_TINT = new Color4(1, 0.55, 0.2, 1);
 const DRAGON_TINT = new Color4(0.62, 0.45, 1, 1);
 const CALTROP_TINT = new Color4(0.85, 0.85, 0.95, 1);
+const SPIN_TINT = new Color4(0.75, 0.93, 1, 1);
+const THREAD_TINT = new Color4(1, 1, 1, 0.8);
+const ICE_TINT = new Color4(0.62, 0.92, 1, 1);
+/** The gust's widest turn; its first pictures are still opening out. */
+const SPIN_FRAMES = [8, 11] as const;
 
 /** Séisme: its three shocks' sounds, after the attack starts. */
 const QUAKE_SHOCKS_AT_MS = [450, 850, 1250] as const;
@@ -435,4 +442,125 @@ export function dracoMeteorCast(scene: DedicatedScene): EffectLayout {
     ],
     impactMs: firstMs,
   };
+}
+
+/** Tour Rapide: the caster spins like a top, sweeping the dust off every tile around it. */
+export function rapidSpinCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, tiles } = scene;
+  const ground = context.groundAt(origin);
+  const spinMs = 560;
+  return {
+    particles: [
+      ...[0.15, 0.5, 0.85].map((height, turn) =>
+        picture("gust", raised(ground, height), turn * 25, {
+          loop: SPIN_FRAMES,
+          frameMs: 30,
+          lifeMs: spinMs,
+          scale: 0.95 + turn * 0.2,
+          mirrored: turn === 1,
+          tint: turn === 1 ? SPIN_TINT : UNTINTED,
+          inFront: true,
+        }),
+      ),
+      ...tiles.flatMap((tile, index) => {
+        const spot = raised(context.groundAt(tile), 0.12);
+        return [0, 200].map((delay) =>
+          particle(
+            "dust-cloud",
+            Vector3.Lerp(ground, spot, 0.45),
+            Vector3.Lerp(ground, spot, 1.3),
+            delay + (index % 3) * 35,
+            340,
+            DUST_TINT,
+            { frameMs: 68, scale: 0.42 },
+          ),
+        );
+      }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Toile Gluante: threads spat at the tile, that a whole web spreads out from. */
+export function stickyWebCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, launch, target } = scene;
+  const ground = raised(context.groundAt(target), 0.05);
+  const flight = flightMs(tileDistance(origin, target));
+  // On the second of its sounds, unless that would hold the web back too long.
+  const landsAtMs = Math.min(untilSound(scene, 500, flight), flight + 200);
+  const spinMs = landsAtMs - flight;
+  const frameMs = 75;
+  return {
+    particles: [
+      ...jet("thread", launch, ground, {
+        shots: 12,
+        everyMs: Math.max(12, spinMs / 12),
+        flightMs: flight,
+        scales: [0.8, 1.3],
+        frameMs: 40,
+        inFront: true,
+      }),
+      streak("beam-body", context, launch, ground, {
+        startMs: 0,
+        lifeMs: landsAtMs + 60,
+        travelMs: flight,
+        scale: 0.06,
+        tint: THREAD_TINT,
+      }),
+      picture("web", ground, landsAtMs, { scale: 2, squash: 0.55, frameMs }),
+    ],
+    impactMs: landsAtMs,
+  };
+}
+
+/** Chute Glace: icicles drop from the sky in a row, and stand a beat where they struck. */
+export function icicleCrashCast(scene: DedicatedScene): EffectLayout {
+  const { context, origin, target } = scene;
+  const ground = context.groundAt(target);
+  const hitMs = Math.min(untilSound(scene, 450, 220), flightMs(tileDistance(origin, target)) + 370);
+  const icicles = [
+    { side: 0, delayMs: 0, scale: 2.7 },
+    { side: -0.45, delayMs: 70, scale: 2.2 },
+    { side: 0.45, delayMs: 120, scale: 2.2 },
+    { side: -0.2, delayMs: 180, scale: 2 },
+    { side: 0.25, delayMs: 230, scale: 2 },
+  ];
+  return {
+    particles: icicles.flatMap(({ side, delayMs, scale }) => {
+      const spot = raised(ground, 0.4).add(context.screenOffset(side, 0));
+      const landsAtMs = hitMs + delayMs;
+      return [
+        fall("icicle", spot, { landsAtMs, fallMs: 200, height: 2.6, scale, inFront: true }),
+        picture("icicle", spot, landsAtMs, { scale, lifeMs: 110, inFront: true }),
+        ...splash("status-frozen", spot, {
+          count: 4,
+          reach: 0.7,
+          start: 0.15,
+          lifeMs: 280,
+          startMs: landsAtMs + 90,
+          arc: 0.4,
+          variants: true,
+          seed: delayMs,
+          inFront: true,
+        }),
+      ];
+    }),
+    impactMs: hitMs,
+  };
+}
+
+export function icicleCrashStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  return [
+    picture("ring", context.groundAt(origin), 0, {
+      scale: 1.5 * strength,
+      squash: 0.5,
+      frameMs: 42,
+      tint: ICE_TINT,
+    }),
+    picture("ice-sparkle", context.worldAt(origin), 60, {
+      scale: 2 * strength,
+      frameMs: 45,
+      inFront: true,
+    }),
+  ];
 }

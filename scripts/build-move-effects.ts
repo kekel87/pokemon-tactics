@@ -189,6 +189,15 @@ const SOURCES: Readonly<Record<string, string>> = {
   "leaf-hit": "Particle/Leaf_Storm_Hit.None.png",
   gem: "Particle/Ice_Ball.None.png",
   "water-ripple": "Particle/Aqua_Tail_Wave.None.png",
+  // Seventh lot.
+  "huge-fist": "Particle/Hammer_Arm_Fist.None.png",
+  "rage-star": "Particle/Force_Palm_Hit.None.png",
+  "zen-hit": "Particle/Zen_Headbutt_Hit.None.png",
+  thread: "Particle/String_Shot_Ball.None.png",
+  web: "Particle/String_Shot_Web.None.png",
+  icicle: "Particle/Icicle_Spear.Dir8.png",
+  aura: "Particle/Aura_Sphere.None.png",
+  "aura-burst": "Particle/Aura_Sphere_Shoot.Dir8.png",
 };
 
 /**
@@ -212,6 +221,7 @@ const GREYED = new Set([
   "moon",
   "whip-lash",
   "gem",
+  "huge-fist",
 ]);
 
 /**

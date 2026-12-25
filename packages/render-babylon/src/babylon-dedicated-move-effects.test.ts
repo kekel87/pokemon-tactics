@@ -268,15 +268,37 @@ describe("effets propres à une attaque (plans 319 et 323)", () => {
     expect(hearts.every((item) => item.from.x === 6 && item.to.x === CASTER.x)).toBe(true);
   });
 
-  it.each([1, 2, 3])(
-    "Esprit Frappeur ne retarde pas le coup de plus de 400 ms à %i cases",
-    (reach) => {
-      const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
-      const effect = layout("poltergeist", { type: PokemonType.Ghost, targetPosition });
+  it.each(["poltergeist", "sticky-web", "icicle-crash", "aura-sphere"])(
+    "%s ne retarde pas le coup de plus de 400 ms, de près comme de loin",
+    (moveId) => {
+      for (const reach of [1, 2, 3, 4]) {
+        const targetPosition = { x: CASTER.x + reach, y: CASTER.y };
+        const effect = layout(moveId, { ...lineCast(moveId), targetPosition });
 
-      expect(effect?.impactMs).toBeLessThanOrEqual(flightMs(reach) + 400);
+        expect(effect?.impactMs).toBeLessThanOrEqual(flightMs(reach) + 400);
+      }
     },
   );
+
+  it("Chute Glace tombe du ciel, le premier glaçon avec le coup", () => {
+    const effect = layout("icicle-crash", lineCast("icicle-crash"));
+    const falling =
+      effect?.particles.filter((item) => item.strip === "icicle" && item.track !== null) ?? [];
+
+    expect(falling.every((item) => item.from.y > item.to.y + 1)).toBe(true);
+    expect(Math.min(...falling.map((item) => item.startMs + item.lifeMs))).toBe(effect?.impactMs);
+  });
+
+  it("Tour Rapide chasse la poussière du lanceur vers les cases autour, pas l'inverse", () => {
+    const dust =
+      layout("rapid-spin", { type: PokemonType.Normal, affectedTiles: zone(1) })?.particles.filter(
+        (item) => item.strip === "dust-cloud",
+      ) ?? [];
+    const away = (point: Vector3): number => Math.hypot(point.x - CASTER.x, point.z - CASTER.y);
+
+    expect(dust.length).toBeGreaterThan(0);
+    expect(dust.every((item) => away(item.to) > away(item.from))).toBe(true);
+  });
 
   it("garde des durées justes, quelle que soit la pose", () => {
     for (const moveId of ALL_CASTS) {

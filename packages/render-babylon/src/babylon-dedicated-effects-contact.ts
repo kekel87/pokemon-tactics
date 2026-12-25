@@ -43,6 +43,8 @@ const SPROUT_TINT = new Color4(0.9, 1, 0.65, 1);
 const LEAF_TINT = new Color4(0.6, 1, 0.3, 1);
 const KISS_TINT = new Color4(1, 0.6, 0.8, 1);
 const SKY_TINT = new Color4(0.75, 0.93, 1, 1);
+const BRAWN_TINT = new Color4(1, 0.72, 0.55, 1);
+const MIND_TINT = new Color4(1, 0.55, 0.85, 1);
 
 /** On-screen angle of a blow, from the caster to the Pokémon it strikes. */
 function blowAngle({ context, launch, target }: DedicatedScene): number {
@@ -1168,6 +1170,157 @@ export function flipTurnStrike({ context, origin, strength }: DedicatedScene): P
       picture("water-ripple", ground, flipMs - 60 + delay, {
         scale: 1.7 * strength,
         frameMs: 45,
+        inFront: true,
+      }),
+    ),
+  ];
+}
+
+/** Surpuissance: the shock lifts the ground's rubble, then one huge fist blasts it all away. */
+export function superpowerStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const ground = context.groundAt(origin);
+  // On the second of its sounds.
+  const fistMs = 750;
+  const growMs = 110;
+  const holdMs = 90;
+  const fist = { heldFrame: 10, tint: BRAWN_TINT, inFront: true };
+  return [
+    picture("hit", point, 0, { scale: strength, frameMs: 40, inFront: true }),
+    ...splash("projectile-rock", ground, {
+      count: 10,
+      reach: 0.7,
+      start: 0.65,
+      rise: 1.1,
+      lifeMs: fistMs - 260,
+      startMs: 60,
+      scale: 0.9,
+      variants: true,
+    }),
+    ...[0, 200, 400].map((delay) =>
+      swelling("ring", ground, ground, delay, 340, [1.1, 0.4], {
+        loop: null,
+        heldFrame: 5,
+        squash: 0.5,
+        tint: EMBER_TINT,
+      }),
+    ),
+    // In the fist's place, not over it: sprites of one depth overlap in no set order.
+    picture("fist-barrage", point, fistMs, {
+      heldFrame: 12,
+      lifeMs: 180,
+      scale: 1.25 * strength,
+      inFront: true,
+    }),
+    swelling("huge-fist", point, point, fistMs - growMs - holdMs, growMs, [0.4, strength], fist),
+    picture("huge-fist", point, fistMs - holdMs, { ...fist, lifeMs: holdMs, scale: strength }),
+    picture("ring", ground, fistMs, {
+      scale: 1.6 * strength,
+      squash: 0.5,
+      frameMs: 42,
+      tint: EMBER_TINT,
+    }),
+    ...splash("projectile-rock", point, {
+      count: 10,
+      reach: 1.4,
+      start: 0.5,
+      rise: -0.4,
+      lifeMs: 380,
+      startMs: fistMs,
+      arc: 0.4,
+      scale: 0.9,
+      variants: true,
+      seed: 30,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Façade: a first knock that gives nothing away, then the real one, with all the anger held back. */
+export function facadeStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  // On the second of its sounds.
+  const angerMs = 340;
+  return [
+    picture("hit", point.add(context.screenOffset(-0.3, 0.15)), 0, {
+      scale: 0.7,
+      frameMs: 40,
+      inFront: true,
+    }),
+    picture("rage-star", point, angerMs, {
+      scale: 0.95 * strength,
+      frameMs: 40,
+      inFront: true,
+    }),
+    picture("ring", point, angerMs + 80, {
+      scale: 1.4 * strength,
+      frameMs: 36,
+      tint: EMBER_TINT,
+      inFront: true,
+    }),
+    ...splash("puff", point, {
+      count: 7,
+      reach: 1.1,
+      start: 0.35,
+      lifeMs: 320,
+      startMs: angerMs + 60,
+      frameMs: 46,
+      scale: 0.5 * strength,
+      tint: DUST_TINT,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Psykoud'Boul: the mind gathers to a point on the target, and bursts there in stars. */
+export function zenHeadbuttStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const burstMs = 130;
+  return [
+    ...[0, 50].map((startMs) =>
+      swelling("wave", point, point, startMs, burstMs, [2 * strength, 0.3], {
+        loop: null,
+        heldFrame: 8,
+        tint: MIND_TINT,
+        inFront: true,
+      }),
+    ),
+    picture("zen-hit", point, burstMs, { scale: 1.35 * strength, frameMs: 34, inFront: true }),
+    swelling("ring", point, point, burstMs + 40, 300, [0.4, 1.5 * strength], {
+      loop: null,
+      heldFrame: 5,
+      tint: MIND_TINT,
+      inFront: true,
+    }),
+  ];
+}
+
+/** Queue de Fer: a tail of steel swung down, that rings and sparks as metal does. */
+export function ironTailStrike({ context, origin, strength }: DedicatedScene): Particle[] {
+  const point = context.worldAt(origin);
+  const slamMs = 240;
+  const segments = 16;
+  return [
+    ...Array.from({ length: segments }, (_, segment) =>
+      particle("projectile-steel", point, point, segment * 6, slamMs + 30, UNTINTED, {
+        travelMs: slamMs,
+        track: (progress) => {
+          const angle = Math.PI * (0.95 - 0.95 * progress);
+          return context.screenOffset(
+            Math.cos(angle) * 1.1 * strength,
+            (Math.sin(angle) * 1.1 - 0.05) * strength,
+          );
+        },
+        scale: (0.95 - segment * 0.045) * strength,
+        inFront: true,
+      }),
+    ),
+    picture("steel-burst", point, slamMs, { scale: 1.1 * strength, frameMs: 26, inFront: true }),
+    ...[0, 90].map((delay) =>
+      picture("ring", point, slamMs + delay, {
+        scale: 1.1 * strength,
+        frameMs: 36,
+        tint: STEEL_TINT,
         inFront: true,
       }),
     ),

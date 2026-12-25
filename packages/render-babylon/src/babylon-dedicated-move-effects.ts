@@ -235,6 +235,24 @@ export const DEDICATED_MOVE_EFFECTS: Readonly<Record<string, DedicatedMoveEffect
     strike: energy.powerGemStrike,
   },
   "flip-turn": { type: PokemonType.Water, strike: contact.flipTurnStrike },
+  // Plan 323, seventh lot.
+  superpower: { type: PokemonType.Fighting, strike: contact.superpowerStrike },
+  facade: { type: PokemonType.Normal, strike: contact.facadeStrike },
+  "zen-headbutt": { type: PokemonType.Psychic, strike: contact.zenHeadbuttStrike },
+  "iron-tail": { type: PokemonType.Steel, strike: contact.ironTailStrike },
+  "rapid-spin": { type: PokemonType.Normal, cast: ground.rapidSpinCast },
+  "sticky-web": { type: PokemonType.Bug, cast: ground.stickyWebCast },
+  "icicle-crash": {
+    type: PokemonType.Ice,
+    cast: ground.icicleCrashCast,
+    strike: ground.icicleCrashStrike,
+  },
+  toxic: { type: PokemonType.Poison, cast: energy.toxicCast },
+  "aura-sphere": {
+    type: PokemonType.Fighting,
+    cast: energy.auraSphereCast,
+    strike: energy.auraSphereStrike,
+  },
 };
 
 /** The move's own effect, or null when it has none: its family's then plays (`layoutMoveEffect`). */
