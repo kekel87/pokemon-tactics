@@ -59,8 +59,8 @@ export const HOENN_FR = {
   "hoenn.rival.rustboro":
     "Te voilà, {name} ! Ton Pokédex avance ? Le mien, oui. Voyons voir comment tes Pokémon ont grandi !",
   "hoenn.rival.site": "{name} ! Un petit combat, pour voir où tu en es ?",
-  "hoenn.rival.won": "Waouh, {name}, tu es fort ! Je comprends pourquoi mon père croit en toi.",
-  "hoenn.rival.lost": "J'ai gagné ! Soigne tes Pokémon, {name}, et on recommencera.",
+  "hoenn.rival.won": "Waouh, tu es fort ! Je comprends pourquoi mon père croit en toi.",
+  "hoenn.rival.lost": "J'ai gagné ! Soigne tes Pokémon, et on recommencera.",
   "hoenn.lock.footprints":
     "Un homme dessine des traces de pas en travers du chemin : « Une découverte ! N'approche pas ! » Flora t'attend sur la Route 103.",
   "hoenn.lock.boat":
@@ -152,8 +152,8 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.rival.rustboro":
     "There you are, {name}! How's your Pokédex coming along? Mine's going well. Let's see how your Pokémon have grown!",
   "hoenn.rival.site": "{name}! How about a battle, to see how you're doing?",
-  "hoenn.rival.won": "Wow, {name}, you're strong! I see why my dad believes in you.",
-  "hoenn.rival.lost": "I won! Heal your Pokémon, {name}, and we'll do it again.",
+  "hoenn.rival.won": "Wow, you're strong! I see why my dad believes in you.",
+  "hoenn.rival.lost": "I won! Heal your Pokémon, and we'll do it again.",
   "hoenn.lock.footprints":
     'A man is sketching footprints across the path: "A discovery! Don\'t come any closer!" May is waiting on Route 103.',
   "hoenn.lock.boat":
@@ -247,8 +247,8 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.rival.rustboro":
     "¡Aquí estás, {name}! ¿Avanza tu Pokédex? La mía sí. ¡Veamos cuánto han crecido tus Pokémon!",
   "hoenn.rival.site": "¡{name}! ¿Un combate, para ver cómo vas?",
-  "hoenn.rival.won": "¡Vaya, {name}, qué fuerte eres! Ya entiendo por qué mi padre cree en ti.",
-  "hoenn.rival.lost": "¡He ganado! Cura a tus Pokémon, {name}, y repetiremos.",
+  "hoenn.rival.won": "¡Vaya, qué fuerte eres! Ya entiendo por qué mi padre cree en ti.",
+  "hoenn.rival.lost": "¡He ganado! Cura a tus Pokémon, y repetiremos.",
   "hoenn.lock.footprints":
     "Un hombre dibuja unas huellas en medio del camino: «¡Un descubrimiento! ¡No te acerques!» Aura te espera en la Ruta 103.",
   "hoenn.lock.boat":

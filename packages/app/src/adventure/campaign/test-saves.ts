@@ -47,6 +47,9 @@ export const TEST_SAVE_NAMES = [
   "johto-sandra",
   "johto-ligue",
   "johto-lugia",
+  "hoenn-depart",
+  "hoenn-roxanne",
+  "hoenn-bastien",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -126,6 +129,8 @@ const UNTIL_CINNABAR = [
 const UNTIL_LEAGUE = [...UNTIL_CINNABAR, "route-23-", "victory-road-"];
 
 const MYSTERY_EGG_VISITS = ["mystery-egg", "mystery-egg-delivery"];
+
+const HOENN_UNTIL_RUSTBORO = ["route-102-", "route-104-", "petalburg-woods-"];
 
 const UNTIL_GOLDENROD = [
   "route-30-",
@@ -462,6 +467,60 @@ const STORY_CHECKPOINTS = {
     items: { [AdventureItemId.GreatBall]: 10, [AdventureItemId.HyperPotion]: 8 },
   },
   // Le starter en main, avant la Route 29.
+  "hoenn-depart": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "littleroot-town",
+    lastCenter: "littleroot-town",
+    team: [{ species: "starter", level: 5 }],
+    clearedPrefixes: [],
+    gyms: [],
+    rivals: [],
+    visits: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Devant Roxanne : le Bois Clémenti et les élèves de l'Arène sont faits.
+  "hoenn-roxanne": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "rustboro-city",
+    lastCenter: "rustboro-city",
+    team: [
+      { species: "starter", level: 15 },
+      { species: "ralts", level: 12 },
+      { species: "wingull", level: 12 },
+      { species: "shroomish", level: 12 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_RUSTBORO,
+    gyms: [],
+    rivals: ["route-103-1"],
+    visits: ["hoenn-pokedex"],
+    money: 4000,
+    potions: 4,
+    gymBeforeLeader: "rustboro-city",
+  },
+  // Devant Bastien : la lettre est livrée.
+  "hoenn-bastien": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "dewford-town",
+    lastCenter: "dewford-town",
+    team: [
+      { species: "starter", level: 19 },
+      { species: "ralts", level: 17 },
+      { species: "wingull", level: 17 },
+      { species: "shroomish", level: 17 },
+    ],
+    clearedPrefixes: [...HOENN_UNTIL_RUSTBORO, "route-116-", "granite-cave"],
+    gyms: ["rustboro-city"],
+    rivals: ["route-103-1", "rustboro-city"],
+    visits: ["hoenn-pokedex", "devon-letter", "briney-cottage", "steven-letter-delivery"],
+    money: 6000,
+    potions: 6,
+    sites: ["rusturf-tunnel"],
+    gymBeforeLeader: "dewford-town",
+  },
   "johto-depart": {
     region: AdventureRegionId.Johto,
     asPlayed: true,
