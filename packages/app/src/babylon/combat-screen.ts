@@ -944,6 +944,7 @@ export function runBattle(options: {
       options.replayInput !== undefined &&
       !window.matchMedia("(height < 500px), (width < 900px)").matches,
   });
+  signal.addEventListener("abort", () => battleLog.destroy(), { once: true });
   // Bouton plein écran à gauche du journal (plan 180-a) : second point d'entrée, celui des
   // réglages obligeant à quitter le combat — or c'est en plein combat, sur téléphone, que la barre
   // d'URL coûte le plus. Il vit dans la même rangée que le journal pour rester collé à son bord
