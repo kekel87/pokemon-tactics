@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createPrng } from "@pokemon-tactic/core";
@@ -29,6 +29,9 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       sweep: { type: "boolean", default: false },
       save: { type: "string" },
       "fresh-team": { type: "boolean", default: false },
+      "with-starter": { type: "boolean", default: false },
+      "no-potions": { type: "boolean", default: false },
+      fights: { type: "string" },
       "write-saves": { type: "string" },
       seeds: { type: "string", default: "1" },
       "max-battles": { type: "string", default: "2500" },
@@ -82,6 +85,8 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
             ? {}
             : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),
           freshTeam: values["fresh-team"],
+          withStarter: values["with-starter"],
+          noPotions: values["no-potions"],
           starter,
           seed,
           maxBattles,
@@ -92,6 +97,21 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
           run.findings.set(`erreur en console : ${text}`, 1);
         }
         runs.push(run);
+        if (values.fights !== undefined) {
+          const { finished, stop, battles, team, fights, findings } = run;
+          const line = {
+            region: region.id,
+            starter,
+            seed,
+            finished,
+            stop,
+            battles,
+            team,
+            findings: Object.fromEntries(findings),
+            fights,
+          };
+          appendFileSync(values.fights, `${JSON.stringify(line)}\n`);
+        }
         if (values["write-saves"] !== undefined) {
           writeFileSync(
             `${values["write-saves"]}/${region.id}-${starter}-${seed}.json`,

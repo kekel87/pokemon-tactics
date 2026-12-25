@@ -1,18 +1,21 @@
 import { BattleEngine, BattleEventType, createPrng } from "@pokemon-tactic/core";
 import { AdventureRegionId, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, expect, it, vi } from "vitest";
+import { requireAdventure } from "../../adventure/campaign/adventure-store";
 import { buildTestSave } from "../../adventure/campaign/test-saves";
 import { AdventureDirector } from "../../adventure/story/adventure-director";
 import { story } from "../../adventure/story/story-text";
 import { createLocalStorageStub } from "../local-storage-stub";
 import { AdventureRobot, type RobotOptions } from "./adventure-robot";
-import { formatRun } from "./robot-report";
+import { formatRun, type RunReport } from "./robot-report";
 import { fetchPublicFile } from "./run-adventure-robot";
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+let lastRun: RunReport | null = null;
 
 async function play(options: Partial<RobotOptions> = {}, random = createPrng(1)): Promise<string> {
   vi.stubGlobal("localStorage", createLocalStorageStub().storage);
@@ -26,7 +29,8 @@ async function play(options: Partial<RobotOptions> = {}, random = createPrng(1))
     log: () => undefined,
     ...options,
   });
-  return formatRun(await robot.play());
+  lastRun = await robot.play();
+  return formatRun(lastRun);
 }
 
 it("plays the first battle and the parcel errand, the same way for the same seed", async () => {
@@ -92,4 +96,32 @@ it("leaves a finished region for the other one, with the new starter alone", asy
   expect(report).toContain("Arrêt : limite de 0 combats atteinte");
   expect(report).toContain("Équipe : Kaiminus 5");
   expect(report).toContain("Constats : aucun");
+});
+
+it("brings the new starter into the old team", async () => {
+  const report = await play({
+    region: AdventureRegionId.Johto,
+    starter: "totodile",
+    save: buildTestSave("kanto-fini"),
+    withStarter: true,
+    maxBattles: 0,
+  });
+
+  expect(report).toMatch(/Équipe : .*, Kaiminus 5/);
+});
+
+it("writes down each battle for the balance measures, and gives no healing when told so", async () => {
+  await play({ maxBattles: 3, noPotions: true });
+  const [first, ...others] = lastRun?.fights ?? [];
+
+  expect(first).toMatchObject({ kind: "trainer", badges: 0, foeLevels: [5], teamLevels: [5] });
+  expect(others.length).toBe(2);
+  expect(others.every(({ potions }) => potions === 0)).toBe(true);
+});
+
+it("goes on with a game of the same region without travelling", async () => {
+  await play({ save: buildTestSave("kanto-fini"), maxBattles: 0 });
+
+  expect(lastRun?.stop ?? "").not.toContain("voyage");
+  expect(requireAdventure().region).toBe(AdventureRegionId.Kanto);
 });
