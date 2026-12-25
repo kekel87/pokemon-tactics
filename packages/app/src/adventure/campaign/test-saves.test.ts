@@ -5,6 +5,7 @@ import {
   loadHoennWorldMap,
   loadJohtoWorldMap,
   loadKantoWorldMap,
+  MEGA_RING,
 } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -20,6 +21,7 @@ import {
   visitsAt,
 } from "../story/storyline";
 import { migrateSave } from "./adventure-save";
+import { carriedMegaStones } from "./mega-stones";
 import { buildTestSave, TEST_SAVE_NAMES } from "./test-saves";
 
 describe("test saves", () => {
@@ -70,6 +72,17 @@ describe("test saves", () => {
 
   it("after the League: Mewtwo waits in Cerulean Cave", () => {
     expect(legendAt(buildTestSave("apres-ligue"), "cerulean-cave")?.species).toBe("mewtwo");
+  });
+
+  it("Tower of Mastery: Korrina waits, the ring is not there yet", () => {
+    const save = buildTestSave("kalos-mega");
+    expect(rivalAt(save, "tower-of-mastery")?.classId).toBe("korrina");
+    expect(save.keyItems).not.toContain(MEGA_RING);
+  });
+
+  it("Alola with the ring: Lucario and Charizard carry their stones", () => {
+    const save = buildTestSave("alola-mega");
+    expect([...carriedMegaStones(save).values()]).toEqual(["lucarionite", "charizardite-x"]);
   });
 
   it("start of Johto: at home with the starter, the quest goes to Mr. Pokémon", () => {

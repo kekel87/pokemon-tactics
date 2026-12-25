@@ -6,6 +6,7 @@ import {
   LEVEL_EVOLUTIONS,
   legendFlag,
   loadData,
+  MEGA_RING,
 } from "@pokemon-tactic/data";
 import { REGIONS } from "../story/regions";
 import { receiveGain, receiveSiteReward } from "../story/story-gain";
@@ -102,6 +103,7 @@ export const TEST_SAVE_NAMES = [
   "kalos-platane",
   "kalos-lino",
   "kalos-cornelia",
+  "kalos-mega",
   "kalos-lem",
   "kalos-labos",
   "kalos-repaire",
@@ -118,6 +120,7 @@ export const TEST_SAVE_NAMES = [
   "alola-autel",
   "alola-ligue",
   "alola-maitre",
+  "alola-mega",
   "galar-depart",
   "galar-percy",
   "galar-kabu",
@@ -1885,6 +1888,27 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     potions: 8,
     gymBeforeLeader: "shalour-city",
   },
+  // Tour Maîtrise, avant le combat de Cornélia : son Lucario méga-évolue, puis l'anneau et la Lucarite (plan 334).
+  "kalos-mega": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "tower-of-mastery",
+    lastCenter: "shalour-city",
+    team: [
+      { species: "starter", level: 38 },
+      { species: "lucario", level: 38 },
+      { species: "raichu", level: 36 },
+      { species: "venusaur", level: 37 },
+      { species: "floette", level: 36 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_YANTREIZH,
+    gyms: 3,
+    rivals: KALOS_RIVALS_UNTIL_YANTREIZH,
+    visits: KALOS_VISITS_UNTIL_YANTREIZH,
+    sites: KALOS_SITES_UNTIL_YANTREIZH,
+    money: 38000,
+    potions: 8,
+  },
   // Devant Lem, au sommet de la Tour Prismatique.
   "kalos-lem": {
     region: AdventureRegionId.Kalos,
@@ -2235,6 +2259,26 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     sites: [...ALOLA_SITES_UNTIL_LIGUE, "alola-elite-four"],
     money: 150000,
     potions: 15,
+  },
+  // La même, avec l'anneau et des gemmes rapportés de Kalos (plan 334).
+  "alola-mega": {
+    region: AdventureRegionId.Alola,
+    asPlayed: true,
+    position: "hauoli-city",
+    lastCenter: "hauoli-city",
+    team: [
+      { species: "lucario", level: 72 },
+      { species: "charizard", level: 72 },
+      { species: "starter", level: 72 },
+    ],
+    clearedPrefixes: ALOLA_UNTIL_AUTEL,
+    gyms: 4,
+    rivals: ALOLA_RIVALS_UNTIL_LIGUE,
+    visits: ALOLA_VISITS_UNTIL_AUTEL,
+    sites: [...ALOLA_SITES_UNTIL_LIGUE, "alola-elite-four"],
+    money: 150000,
+    potions: 15,
+    keyItems: [MEGA_RING, "lucarionite", "charizardite-x", "charizardite-y"],
   },
   // Cuchalaga, le starter choisi : la Caverne de la Crique et Koraidon.
   "paldea-depart": {
