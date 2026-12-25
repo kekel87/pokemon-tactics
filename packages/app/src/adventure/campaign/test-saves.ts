@@ -93,6 +93,8 @@ export const TEST_SAVE_NAMES = [
   "unova-meanville",
   "unova-bardane",
   "unova-carolina",
+  "unova-dragospire",
+  "unova-watson",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -309,6 +311,27 @@ const UNOVA_SITES_UNTIL_DRIFTVEIL = [
   ...UNOVA_SITES_UNTIL_CASTELIA,
   "nimbasa-plasma",
   "cold-storage-plasma",
+];
+const UNOVA_UNTIL_ICIRRUS = [
+  ...UNOVA_UNTIL_DRIFTVEIL,
+  "unova-route-6-",
+  "chargestone-cave-",
+  "unova-route-7-",
+  "celestial-tower",
+  "mistralton-city",
+  "twist-mountain-",
+  "icirrus-city",
+];
+const UNOVA_RIVALS_UNTIL_ICIRRUS = [
+  ...UNOVA_RIVALS_UNTIL_DRIFTVEIL,
+  "unova-route-6-1",
+  "chargestone-cave-north",
+  "twist-mountain-west",
+];
+const UNOVA_VISITS_UNTIL_ICIRRUS = [
+  ...UNOVA_VISITS_UNTIL_DRIFTVEIL,
+  "unova-celestial-bell",
+  "unova-alder",
 ];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
@@ -1346,6 +1369,59 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     money: 32000,
     potions: 10,
     gymBeforeLeader: "mistralton-city",
+  },
+  // Au pied de la Tour Dragospire, que la Team Plasma vient de percer.
+  "unova-dragospire": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "dragonspiral-tower",
+    lastCenter: "icirrus-city",
+    team: [
+      { species: "starter", level: 42 },
+      { species: "stoutland", level: 41 },
+      { species: "boldore", level: 40 },
+      { species: "gurdurr", level: 40 },
+      { species: "krookodile", level: 41 },
+      { species: "galvantula", level: 41 },
+    ],
+    clearedPrefixes: [...UNOVA_UNTIL_ICIRRUS, "dragonspiral-tower"],
+    gyms: 7,
+    rivals: UNOVA_RIVALS_UNTIL_ICIRRUS,
+    visits: UNOVA_VISITS_UNTIL_ICIRRUS,
+    sites: UNOVA_SITES_UNTIL_DRIFTVEIL,
+    money: 40000,
+    potions: 12,
+  },
+  // Devant Watson, le Galet Blanc en poche.
+  "unova-watson": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "opelucid-city",
+    lastCenter: "opelucid-city",
+    team: [
+      { species: "starter", level: 47 },
+      { species: "stoutland", level: 46 },
+      { species: "boldore", level: 45 },
+      { species: "gurdurr", level: 45 },
+      { species: "krookodile", level: 46 },
+      { species: "galvantula", level: 46 },
+    ],
+    clearedPrefixes: [
+      ...UNOVA_UNTIL_ICIRRUS,
+      "dragonspiral-tower",
+      "desert-resort",
+      "relic-castle",
+      "unova-route-8-",
+      "unova-route-9-",
+      "opelucid-city",
+    ],
+    gyms: 7,
+    rivals: [...UNOVA_RIVALS_UNTIL_ICIRRUS, "unova-route-8-3"],
+    visits: [...UNOVA_VISITS_UNTIL_ICIRRUS, "unova-light-stone", "unova-dragon-legend"],
+    sites: [...UNOVA_SITES_UNTIL_DRIFTVEIL, "dragonspiral-plasma", "relic-plasma"],
+    money: 48000,
+    potions: 14,
+    gymBeforeLeader: "opelucid-city",
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {
