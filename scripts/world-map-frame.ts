@@ -161,12 +161,15 @@ export const GALAR_SKETCH = {
   exaggeration: 1.5,
   /** Les monts enneigés de la Route 10. */
   peaks: [
-    { x: 565, y: 292, radiusX: 62, radiusY: 58, altitude: 2300 },
-    { x: 616, y: 318, radiusX: 72, radiusY: 82, altitude: 3300 },
-    { x: 742, y: 262, radiusX: 74, radiusY: 66, altitude: 3300 },
-    { x: 792, y: 322, radiusX: 88, radiusY: 62, altitude: 2900 },
-    { x: 880, y: 340, radiusX: 78, radiusY: 52, altitude: 2300 },
+    { x: 556, y: 280, radiusX: 50, radiusY: 40, altitude: 2500 },
+    { x: 606, y: 306, radiusX: 50, radiusY: 46, altitude: 3900 },
+    { x: 626, y: 344, radiusX: 40, radiusY: 42, altitude: 3300 },
+    { x: 732, y: 250, radiusX: 44, radiusY: 40, altitude: 3300 },
+    { x: 766, y: 284, radiusX: 48, radiusY: 40, altitude: 4000 },
+    { x: 814, y: 318, radiusX: 58, radiusY: 38, altitude: 3700 },
+    { x: 882, y: 338, radiusX: 54, radiusY: 32, altitude: 2900 },
   ],
+  ruggedPeaks: true,
   islets: [],
   /** La côte de Kalos. */
   drowned: [{ x: 1150, y: 1330, radiusX: 420, radiusY: 270 }],
