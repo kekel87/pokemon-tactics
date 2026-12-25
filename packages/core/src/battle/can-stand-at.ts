@@ -1,19 +1,21 @@
 import type { PokemonType } from "../enums/pokemon-type";
+import { TerrainType } from "../enums/terrain-type";
 import type { BattleState } from "../types/battle-state";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import type { TileState } from "../types/tile-state";
-import { isAirborneAt, terrainTypesAt } from "./effective-flying";
-import { canStopOn } from "./height-traversal";
-import { getImmuneTerrains } from "./terrain-effects";
+import { isAirborneAt } from "./effective-flying";
 
-/** The mon could end its move on that tile, whoever stands there now. */
+/**
+ * The mon wouldn't be stuck on that tile, whoever is there now: only a flyer comes down from a tree or a wall. Lava and
+ * deep water hold it, with their own consequences (`decision-642`).
+ */
 export function canStandAt(
   state: BattleState,
   pokemon: PokemonInstance,
   types: PokemonType[],
   tile: TileState,
 ): boolean {
-  const isFlying = isAirborneAt(state, pokemon, types, tile.position);
-  const terrainTypes = terrainTypesAt(state, pokemon, types, tile.position);
-  return canStopOn(tile.terrain, isFlying, getImmuneTerrains(terrainTypes, isFlying));
+  return (
+    tile.terrain !== TerrainType.Obstacle || isAirborneAt(state, pokemon, types, tile.position)
+  );
 }

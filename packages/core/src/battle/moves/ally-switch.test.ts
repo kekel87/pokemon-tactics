@@ -65,12 +65,6 @@ describe("ally-switch", () => {
   it.each([
     ["an ally on foot into a tree", TerrainType.Obstacle, { caster: flying }, CASTER_TILE],
     ["its user on foot into a tree", TerrainType.Obstacle, { ally: flying }, ALLY_TILE],
-    [
-      "an ally that can't swim into the deep",
-      TerrainType.DeepWater,
-      { caster: water },
-      CASTER_TILE,
-    ],
   ])("fails, and is foreseen to, rather than put %s", (_case, terrain, mons, raised) => {
     const { engine, state, swap } = setupOver(terrain, mons, raised);
 
@@ -84,6 +78,14 @@ describe("ally-switch", () => {
     expect(state.pokemon.get("caster")?.position).toEqual(CASTER_TILE);
     expect(state.pokemon.get("ally")?.position).toEqual(ALLY_TILE);
     expect(state.grid[CASTER_TILE.y]?.[CASTER_TILE.x]?.occupantId).toBe("caster");
+  });
+
+  it("still drops an ally that can't swim into the deep, and drowns it (decision 642)", () => {
+    const { engine, state, swap } = setupOver(TerrainType.DeepWater, { caster: water });
+
+    expect(engine.isStatusMoveIdleOn("caster", "ally-switch", "ally")).toBe(false);
+    swap();
+    expect(state.pokemon.get("ally")?.currentHp).toBe(0);
   });
 
   it("swaps two flyers above a tree", () => {
