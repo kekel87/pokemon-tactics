@@ -42,12 +42,7 @@ export class RegionProgress {
         const lock = this.story.edgeLocks.find(
           ({ between }) => between.includes(edge.from) && between.includes(edge.to),
         );
-        const closed = this.story.unfinished?.between.some(
-          (between) => between.includes(edge.from) && between.includes(edge.to),
-        );
-        const open =
-          closed !== true &&
-          (lock === undefined || (lock.sleeper === undefined && this.meets(lock.needs)));
+        const open = lock === undefined || (lock.sleeper === undefined && this.meets(lock.needs));
         if (next !== undefined && open && !seen.has(next)) {
           seen.add(next);
           queue.push(next);

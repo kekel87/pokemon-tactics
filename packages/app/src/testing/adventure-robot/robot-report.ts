@@ -112,6 +112,13 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.AquaHideoutCleared]: "Planque Aqua",
   [HoennFlag.SpaceCenterFreed]: "Centre Spatial",
   [HoennFlag.Dive]: "CS Plongée",
+  [HoennFlag.TitansSeen]: "Groudon et Kyogre",
+  [HoennFlag.WallaceMet]: "Marc à la Grotte Origine",
+  [HoennFlag.RayquazaAwake]: "Éveil de Rayquaza",
+  [HoennFlag.SootopolisSaved]: "Atalanopolis sauvée",
+  [HoennFlag.WallyVictoryRoad]: "Timmy, Route Victoire",
+  [HoennFlag.HallOfFame]: "Ligue Pokémon",
+  [HoennFlag.WeatherReport]: "Relevés météo",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

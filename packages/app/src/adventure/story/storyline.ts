@@ -290,14 +290,10 @@ function lockReason(save: AdventureSave, lock: EdgeLock<StoryKey>): StoryKey | n
 
 /** La raison qui empêche d'aller de `from` à `to`, ou `null` si la voie est libre. */
 export function lockBetween(save: AdventureSave, from: string, to: string): StoryKey | null {
-  const { edgeLocks, unfinished } = regionOf(save).story;
-  const isHere = (between: readonly string[]) => between.includes(from) && between.includes(to);
-  const lock = edgeLocks.find(({ between }) => isHere(between));
-  const reason = lock === undefined ? null : lockReason(save, lock);
-  if (reason !== null || unfinished === undefined) {
-    return reason;
-  }
-  return unfinished.between.some(isHere) ? unfinished.reason : null;
+  const lock = regionOf(save).story.edgeLocks.find(
+    ({ between }) => between.includes(from) && between.includes(to),
+  );
+  return lock === undefined ? null : lockReason(save, lock);
 }
 
 /** Le joueur a-t-il déjà eu ce que donne cette visite ? */
