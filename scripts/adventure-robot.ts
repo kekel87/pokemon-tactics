@@ -10,6 +10,8 @@
  *   pnpm adventure:robot --region johto --save <partie.json> --with-starter # le starter rejoint l'ancienne équipe
  *   pnpm adventure:robot --save <partie.json> --no-potions  # la suite d'une partie, sans donner de soin
  *   pnpm adventure:robot --fights <fichier.jsonl>           # chaque combat, une partie par ligne, pour les mesures
+ *   pnpm adventure:robot … --trial-obedience none|synced --trial-foes added|squeezed|floor [--trial-starter]
+ *                                                           # règles à l'essai, absentes du jeu (rule-trial.ts)
  *   pnpm adventure:robot --verbose                          # le journal des étapes et des défaites
  */
 import { runAdventureRobot } from "../packages/app/src/testing/adventure-robot/run-adventure-robot";
