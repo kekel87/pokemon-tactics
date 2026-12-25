@@ -125,6 +125,9 @@ export const TEST_SAVE_NAMES = [
   "galar-ligue",
   "galar-tarak",
   "galar-maitre",
+  "paldea-depart",
+  "paldea-chasse",
+  "paldea-mashynn",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -2189,6 +2192,69 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     sites: [...ALOLA_SITES_UNTIL_LIGUE, "alola-elite-four"],
     money: 150000,
     potions: 15,
+  },
+  // Cuchalaga, le starter choisi : la Caverne de la Crique et Koraidon.
+  "paldea-depart": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "inlet-grotto",
+    lastCenter: "cabo-poco",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: 0,
+    rivals: ["cabo-poco"],
+    visits: [],
+    sites: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Mesaledo, la Chasse aux Trésors lancée : les routes s'ouvrent.
+  "paldea-chasse": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "mesagoza",
+    lastCenter: "mesagoza",
+    team: [
+      { species: "starter", level: 14 },
+      { species: "lechonk", level: 13 },
+      { species: "pawmi", level: 13 },
+    ],
+    clearedPrefixes: ["poco-path", "south-one"],
+    gyms: 0,
+    rivals: ["cabo-poco", "poco-path-2", "south-one-3"],
+    visits: ["paldea-koraidon", "paldea-academy"],
+    sites: ["academy-gate"],
+    money: 5000,
+    potions: 5,
+  },
+  // Levalendura, devant Mashynn : une Arène du milieu.
+  "paldea-mashynn": {
+    region: AdventureRegionId.Paldea,
+    asPlayed: true,
+    position: "levincia",
+    lastCenter: "levincia",
+    team: [
+      { species: "starter", level: 26 },
+      { species: "oinkologne", level: 25 },
+      { species: "pawmo", level: 25 },
+      { species: "naclstack", level: 25 },
+      { species: "dachsbun", level: 26 },
+    ],
+    clearedPrefixes: [
+      "poco-path",
+      "south-one",
+      "south-two",
+      "south-three",
+      "east-one",
+      "east-two",
+      "levincia",
+    ],
+    gyms: 2,
+    rivals: ["cabo-poco", "poco-path-2", "south-one-3"],
+    visits: ["paldea-koraidon", "paldea-academy"],
+    sites: ["academy-gate"],
+    money: 18000,
+    potions: 8,
   },
   // Paddoxton, le starter choisi : Nabil et la Forêt de Sleepwood.
   "galar-depart": {

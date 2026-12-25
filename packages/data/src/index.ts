@@ -8,6 +8,7 @@ export {
   JOHTO_REGION,
   KALOS_REGION,
   KANTO_REGION,
+  PALDEA_REGION,
   SINNOH_REGION,
   UNOVA_REGION,
 } from "./adventure/adventure-region";
@@ -43,6 +44,8 @@ export {
 export { KantoFlag, KantoKeyItem } from "./adventure/kanto-story";
 export { KANTO_TRAINERS } from "./adventure/kanto-trainers";
 export { loadKantoWorldMap } from "./adventure/kanto-world-map";
+export { PaldeaFlag } from "./adventure/paldea-story";
+export { loadPaldeaWorldMap } from "./adventure/paldea-world-map";
 export {
   badgesOf,
   type EdgeLock,

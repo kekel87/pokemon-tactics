@@ -173,6 +173,56 @@ export const GALAR_SKETCH = {
   groves: 0.5,
 } as const satisfies TerrainSketch;
 
+/** Le cadre de Paldea (plan 333), peint par `build-paldea-terrain`. */
+export const PALDEA_FRAME = { x: 0, y: 0, width: 1420, height: 1160 } as const;
+
+/**
+ * L'esquisse P07c de l'Europe (hors git) et la part de Paldea, sur toute la péninsule Ibérique ; un seul morceau posé à
+ * l'écart du bord gauche, l'esquisse n'y ayant presque pas de mer. `anchor` : le centre de la péninsule.
+ */
+export const PALDEA_SKETCH = {
+  landLayer: KALOS_SKETCH.landLayer,
+  islands: [
+    {
+      x: 0,
+      y: 1700,
+      scale: 1.15,
+      kmPerPixel: 1.1,
+      anchor: { x: 530, y: 2175, longitude: -3.7, latitude: 39.95 },
+      exaggeration: 1.1,
+      area: { left: 150, top: 40, width: 1270, height: 1102 },
+    },
+  ],
+  groves: 0.4,
+  /** Le Désert Rôtissable. */
+  desert: { x: 440, y: 575, radiusX: 92, radiusY: 50 },
+  peaks: [
+    // Le Mont Nappé.
+    { x: 720, y: 300, radiusX: 95, radiusY: 90, altitude: 3000 },
+    { x: 810, y: 370, radiusX: 120, radiusY: 80, altitude: 3300 },
+    { x: 850, y: 230, radiusX: 120, radiusY: 95, altitude: 3000 },
+    // Le bord du grand cratère.
+    { x: 760, y: 566, radiusX: 78, radiusY: 42, altitude: 2500 },
+    { x: 838, y: 596, radiusX: 62, radiusY: 54, altitude: 2500 },
+    { x: 874, y: 658, radiusX: 48, radiusY: 66, altitude: 2500 },
+    { x: 840, y: 722, radiusX: 62, radiusY: 52, altitude: 2500 },
+    { x: 760, y: 752, radiusX: 80, radiusY: 40, altitude: 2500 },
+    { x: 682, y: 722, radiusX: 62, radiusY: 52, altitude: 2500 },
+    { x: 648, y: 658, radiusX: 48, radiusY: 66, altitude: 2500 },
+    { x: 684, y: 596, radiusX: 62, radiusY: 54, altitude: 2500 },
+  ],
+  /** Un étang sous la route de Mesaledo à Sevaro, comblé. */
+  islets: [{ x: 687, y: 820, radiusX: 34, radiusY: 34 }],
+  /** Le sud de Kalos, au-delà des Pyrénées, et l'Afrique. */
+  drowned: [
+    { x: 1254, y: 40, radiusX: 299, radiusY: 173 },
+    { x: 968, y: 82, radiusX: 60, radiusY: 42 },
+    { x: 1320, y: 225, radiusX: 150, radiusY: 66 },
+    { x: 1330, y: 1140, radiusX: 370, radiusY: 185 },
+    { x: 600, y: 1125, radiusX: 60, radiusY: 40 },
+  ],
+} as const satisfies TerrainSketch;
+
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
 export const WORLD_MAP_SCALE = 2;
 
@@ -190,6 +240,9 @@ export const P14_ALOLA_DIR = "assets-src/references/aventure/poc-carte/iteration
 
 /** Dossier hors git du terrain de Galar, écrit par `build-galar-terrain` aux formats du P10. */
 export const P15_GALAR_DIR = "assets-src/references/aventure/poc-carte/iterations/p15-galar";
+
+/** Dossier hors git du terrain de Paldea, écrit par `build-paldea-terrain` aux formats du P10. */
+export const P16_PALDEA_DIR = "assets-src/references/aventure/poc-carte/iterations/p16-paldea";
 
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =

@@ -130,6 +130,7 @@ describe("test saves", () => {
     ["alola-danh", "malie-city", "leader-nanu"],
     ["galar-percy", "turffield", "leader-milo"],
     ["galar-sally", "ballonlea", "leader-opal"],
+    ["paldea-mashynn", "levincia", "leader-iono"],
     ["sinnoh-pierrick", "oreburgh-city", "leader-roark"],
     ["sinnoh-flo", "eterna-city", "leader-gardenia"],
     ["sinnoh-kimera", "hearthome-city", "leader-fantina"],
@@ -176,6 +177,8 @@ describe("test saves", () => {
   it.each([
     ["alola-depart", "iki-town"],
     ["galar-depart", "slumbering-weald"],
+    ["paldea-depart", "inlet-grotto"],
+    ["paldea-chasse", "cortondo"],
     ["galar-kabu", "motostoke"],
     ["galar-ligue", "wyndon"],
     ["galar-tarak", "wyndon"],

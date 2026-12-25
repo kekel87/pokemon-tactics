@@ -9,6 +9,7 @@ import {
   JOHTO_REGION,
   KALOS_REGION,
   KANTO_REGION,
+  PALDEA_REGION,
   type RegionRival,
   SINNOH_REGION,
   UNOVA_REGION,
@@ -26,6 +27,7 @@ export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKe
   [AdventureRegionId.Kalos]: KALOS_REGION,
   [AdventureRegionId.Alola]: ALOLA_REGION,
   [AdventureRegionId.Galar]: GALAR_REGION,
+  [AdventureRegionId.Paldea]: PALDEA_REGION,
 };
 
 export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);
