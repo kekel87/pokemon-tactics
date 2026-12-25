@@ -373,12 +373,7 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     await afterBattle.leave();
 
     const lost = Math.floor(money / 2);
-    expect(steps).toEqual([
-      story("outcome.lost"),
-      story("outcome.defeat", { amount: lost }),
-      "panel",
-      "map",
-    ]);
+    expect(steps).toEqual([story("outcome.lost"), story("outcome.defeat"), "panel", "map"]);
     expect(requireAdventure()).toMatchObject({
       money: money - lost,
       position: lastCenter,
@@ -426,11 +421,11 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
     async (_how, changes, gone) => {
       start("azuria");
       const { node, encounter } = firstSighting(requireAdventure());
-      const { afterBattle, end } = harness(outcomeOf(encounter, changes), {
+      const { end } = harness(outcomeOf(encounter, changes), {
         closePageAt: story(changes.won === false ? "outcome.lost" : "outcome.won"),
       });
 
-      void (changes.fled === true ? afterBattle.leave() : end());
+      void end();
       await flush();
       reopenSave();
 
@@ -462,39 +457,27 @@ describe("AfterBattle, everything after a fight on the combat screen (plan 311)"
 
   it("goes straight back to the map after fleeing a wild Pokemon", async () => {
     start("argenta");
-    const { afterBattle, steps } = harness(outcomeOf(wild, { won: false, fled: true, quit: true }));
+    const { end, steps } = harness(outcomeOf(wild, { won: false, fled: true, quit: true }));
 
-    await afterBattle.leave();
+    await end();
 
     expect(steps).toEqual(["map"]);
   });
 
-  it("tells what the missing panel would have shown when the player quits a trainer battle", async () => {
+  it("shows the same panel as a defeat when the player quits a trainer battle", async () => {
     start("argenta");
-    soloStarterKnowingFourMoves();
-    const { afterBattle, end, steps, returns } = harness(
-      outcomeOf(trainer(BROCK, "pewter-city"), {
-        won: false,
-        quit: true,
-        defeated: manyFoes,
-      }),
+    const { money } = requireAdventure();
+    const { afterBattle, end, steps, panels } = harness(
+      outcomeOf(trainer(BROCK, "pewter-city"), { won: false, quit: true, defeated: manyFoes }),
     );
 
-    await afterBattle.leave();
     await end();
+    await afterBattle.leave();
 
-    const lines = returns[0]?.lines ?? [];
-    const experience = lines.flatMap((line) => (line.kind === "experience" ? [line.amount] : []));
-    expect(experience).toHaveLength(1);
-    expect(steps[0]).toBe(story("outcome.lost"));
-    expect(steps[1]).toBe(story("outcome.experience", { amount: experience[0] ?? 0 }));
-    expect(steps[2]).toBe(
-      story("outcome.level", {
-        pokemon: pokemonName("charmander"),
-        level: requireAdventure().team[0]?.level ?? 0,
-      }),
-    );
-    expect(steps).not.toContain("panel");
+    const moneyLost = Math.floor(money / 2);
+    expect(steps.slice(0, 3)).toEqual([story("outcome.lost"), story("outcome.defeat"), "panel"]);
+    expect(panels[0]).toMatchObject({ moneyLost, balance: money - moneyLost });
+    expect(panels[0]?.experience).toBeGreaterThan(0);
     expect(steps.at(-1)).toBe("map");
   });
 

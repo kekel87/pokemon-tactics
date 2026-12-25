@@ -468,9 +468,7 @@ export class AdventureRobot {
       this.logLeader(encounter.trainerIds, before, outcome.won);
     }
     this.countBattle(encounter, foe, battle, outcome);
-    if (!battle.stalled) {
-      await afterBattle.end(() => undefined);
-    }
+    await afterBattle.end(() => undefined);
     await afterBattle.leave();
     this.checkSave(requireAdventure());
   }

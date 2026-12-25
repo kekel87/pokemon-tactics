@@ -3839,6 +3839,19 @@ export class BattleOrchestrator {
     return true;
   }
 
+  /**
+   * Le joueur quitte un combat d'Aventure : `winnerId` l'emporte à l'écran, sans que le moteur prononce
+   * rien, et plus rien ne se joue derrière. Renvoie false si la partie est déjà finie.
+   */
+  abandonBattle(winnerId: string): boolean {
+    if (this.disposed || this.inputState.phase === "battle_over") {
+      return false;
+    }
+    this.enterBattleOver(winnerId);
+    this.dispose();
+    return true;
+  }
+
   private enterBattleOver(winnerId: string | null, kind?: BattleOutcomeKind): void {
     this.setInputState({ phase: "battle_over", winnerId });
     // Plus personne n'a de tour à jouer : le compteur doit disparaître, pas se figer sur un reste.
