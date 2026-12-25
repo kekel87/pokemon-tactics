@@ -548,7 +548,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "badge.beacon-badge": "Beacon Badge",
 };
 
-export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
+export const SINNOH_ES: Record<keyof typeof SINNOH_FR, string> = {
   "person.rowan": "Prof. Serbal",
   "person.dawn": "Maya",
   "person.barry": "Israel",
