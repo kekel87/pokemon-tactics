@@ -720,7 +720,8 @@ scripts/pack-sprites.ts
         │  (atlas en WebP sans perte, JSON élagué et gzippé, sheet portraits, manifeste)
         ▼
 packages/app/public/assets/sprites/  ← commités/shippés
-  ├── sprites-base.bin         # Mannequin + dresseurs, toujours chargé (< 1 Mo)
+  ├── sprites-base.bin         # Mannequin (Clonage), chargé au démarrage
+  ├── sprites-trainer-<id>.bin # Un fichier par dresseur, chargé par le combat qui le montre
   ├── sprites-dex-<n>.bin      # Un fichier par dizaine de numéros de Pokédex (≈ 0,4 Mo), formes avec leur espèce
   ├── sprites-manifest.json    # Index v4 : fichier et plage de chaque atlas, empreintes, offsets PMD, index portraits
   └── portraits.webp            # Sheet unique 40×40, grille 32 cols
@@ -746,7 +747,7 @@ packages/app/public/assets/sprites/  ← commités/shippés
 - **Portraits** : `getPortraitStyle(id)` retourne `{backgroundImage, backgroundPosition, backgroundSize}` pointant vers `portraits.webp` à l'index du manifeste — remplace les anciennes URLs `portrait-normal.png` individuelles.
 - **Dresseurs (plan 252)** : sources SpriteKiln hors git dans `assets-src/sprites/trainers/<id>/atlas.{png,json}`.
   `scripts/trainer-atlas.ts` renomme les images au format PMD (`idle_s_0` → `Idle-South-0`, durées en ticks
-  de 24 ms) et `pack-sprites.ts` les range dans `sprites-base.bin` sous l'id `trainer-<id>`
+  de 24 ms) et `pack-sprites.ts` les range chacun dans son fichier `sprites-trainer-<id>.bin`, sous l'id `trainer-<id>`
   (`TRAINER_SPRITE_ID_PREFIX`), avec des offsets mesurés sur l'alpha de l'attente sud, pied enfoncé de 4 px
   (l'ancrage PMD est le centre de l'ombre). Un dresseur passe ainsi par le même billboard qu'un Pokémon.
 - **Icônes d'objets tenus (plan 168)** : pipeline miroir, source [Showdown itemicons](https://play.pokemonshowdown.com/sprites/itemicons/) plutôt que PMDCollab. `scripts/extract-item-icons.ts` fetch la spritesheet `itemicons-sheet.png` et découpe 117 icônes 24×24 par `spritenum` ; `pack-sprites.ts` compose `item-icons.png` (grid 16×24) + `itemIconGrid`/`itemIcons` dans le manifeste (`MANIFEST_VERSION` 1→2). `getItemIconUrl(itemId)` (`packages/app/src/team/item-icon-sheet.ts`, mirror `portrait-sheet.ts`) crop→dataURL, câblé `I18nContext`/`PresentationContext` → `InfoPanelData.itemIconUrl` → `InfoPanel` (icône officielle + nom FR, remplace l'emoji 🎒).

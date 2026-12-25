@@ -4,9 +4,10 @@
  * Built by `scripts/pack-sprites.ts`:
  *   - `sprites-manifest.json` — file + byte range per atlas, JSON block per file, PMD offsets,
  *                               portrait cell index.
- *   - `sprites-base.bin`      — the Clonage doll and the trainers, downloaded at boot (splash).
+ *   - `sprites-base.bin`      — the Clonage doll, downloaded at boot (splash).
  *   - `sprites-dex-<n>.bin`   — one per ten Pokédex numbers, downloaded when a battle needs it
  *                               (`loadSprites`), once per session.
+ *   - `sprites-trainer-<id>.bin` — one per trainer, downloaded the same way.
  *   - `portraits.webp`, `item-icons.png` — single sheets.
  *
  * A sprite file holds its atlases as lossless WebP, then one gzip block with their JSON, inflated
@@ -26,7 +27,7 @@ import type { AtlasJson } from "./pmd-animation-controller.js";
 type ByteRange = [number, number];
 
 interface SpriteManifestEntry {
-  /** Sprite file key (`base`, `dex-<n>`): the atlas lives in `sprites-<file>.bin`. */
+  /** Sprite file key (`base`, `dex-<n>`, `trainer-<id>`): the atlas lives in `sprites-<file>.bin`. */
   file: string;
   /** The lossless WebP atlas. */
   image: ByteRange;
@@ -97,7 +98,7 @@ export type SpriteBundleProgress = (fraction: number) => void;
 export class SpriteFilesOutdatedError extends Error {}
 
 const DEFAULT_BASE_PATH = "assets/sprites";
-/** The file loaded at boot: the Clonage doll and the trainers. */
+/** The file loaded at boot: the Clonage doll. */
 const BASE_FILE = "base";
 
 let bundle: LoadedBundle | null = null;
@@ -283,9 +284,9 @@ function loadSpriteFile(
 }
 
 /**
- * Download the manifest and the base file (doll + trainers) once. Idempotent: concurrent / repeat
+ * Download the manifest and the base file (the doll) once. Idempotent: concurrent / repeat
  * calls share the same in-flight promise. Rejects on network/parse failure (the splash surfaces a
- * retry). The species files come later, through `loadSprites`.
+ * retry). The other files come later, through `loadSprites`.
  */
 export function loadSpriteBundle(options: {
   /** The game's version, for the manifest's URL. */

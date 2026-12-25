@@ -24,7 +24,7 @@ import type { PointerSource } from "../input/pointer-source.js";
 import type { RendererBackend } from "../renderer-backend.js";
 import { initSandboxStudioDom, teardownSandboxStudioDom } from "../sandbox-studio-dom.js";
 import { getSettings } from "../settings/index.js";
-import type { AiProfileKey, SandboxConfig } from "../types/SandboxConfig.js";
+import { type AiProfileKey, type SandboxConfig, trainerSpriteId } from "../types/SandboxConfig.js";
 import { type LoadingOverlayHandle, showLoadingOverlay } from "../ui/LoadingOverlay.js";
 import { SandboxPanel } from "../ui/SandboxPanel.js";
 import {
@@ -279,7 +279,10 @@ export function mountSandboxStudio(
     overlay.setProgress(0.2);
     // The teams' generations download behind the veil: the billboards read their atlases at spawn.
     const fighters = config.teams.flatMap((team) => team.members.map((member) => member.pokemon));
-    const spritesReady = preloadCombatSprites(fighters);
+    const trainerSprites = config.teams.flatMap((team) =>
+      team.trainer ? [trainerSpriteId(team.trainer)] : [],
+    );
+    const spritesReady = preloadCombatSprites([...fighters, ...trainerSprites]);
     const [loaded] = await Promise.all([
       loadTiledMap(mapUrl),
       activeCombat.ready,
