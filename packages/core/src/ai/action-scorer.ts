@@ -2412,7 +2412,7 @@ function scoreSelfMove(
     const poisonable = enemies.filter((enemy) =>
       engine.canReceiveStatus(
         currentPokemon,
-        enemy,
+        asKnown(enemy, capabilities),
         move,
         StatusType.Poisoned,
         capabilities.readsDamage,
