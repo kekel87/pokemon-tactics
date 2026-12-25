@@ -91,13 +91,14 @@ export function buildBattle(inputs: BattleInputs, map: MapDefinition): BattleSet
 
 /**
  * L'Aventure (plan 255) laisse chaque Pokémon à son niveau : pas de `formatRules`, et ce qui vient
- * de la sauvegarde (niveaux, capacités, natures, PV) passe par les surcharges par emplacement.
+ * de la sauvegarde (niveaux, capacités, natures, sexes, PV) passe par les surcharges par emplacement.
  */
 function adventureOverrides(adventure: AdventureCombatContext) {
   return {
     levelOverrides: adventure.levels,
     moveOverrides: adventure.moves,
     natureOverrides: adventure.natures,
+    genderOverrides: adventure.genders,
     adventure: {
       battle: adventure.battle,
       currentHp: adventure.currentHp,
