@@ -186,13 +186,6 @@
     display: flex;
   }
 
-  .cl-hint-modifier {
-    align-self: center;
-    line-height: 1;
-    font-size: calc(var(--cl-size) * 0.55);
-    font-weight: bold;
-  }
-
   /*
    * Le « + » d'une combinaison : accolé aux capuchons, jamais dessiné comme une touche.
    *

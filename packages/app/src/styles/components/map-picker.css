@@ -14,7 +14,6 @@
 @layer components {
   .ms-screen {
     --ms-gap: clamp(8px, 1.5vmin, 20px);
-    --ms-padding: clamp(12px, 2vmin, 32px);
     display: grid;
     grid-template-columns: clamp(180px, 24vw, 420px) 1fr;
     /* The implicit row is `auto`-sized, whose minimum is the columns' min-content — so on a
@@ -39,7 +38,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--ms-gap);
-    /* Plus de `--ms-padding` latéral : la modale porte le sien, et l'empiler donnait une liste
+    /* Pas de marge latérale : la modale porte la sienne, et l'empiler donnait une liste
        enfoncée de deux gouttières dans un cadre déjà étroit en paysage téléphone. */
     padding-block: var(--spacing-xs);
     background: var(--color-bg-surface);
@@ -242,7 +241,6 @@
   @media (height < 500px), (width < 900px) {
     .ms-screen {
       --ms-gap: 6px;
-      --ms-padding: 8px;
       grid-template-columns: clamp(120px, 30vw, 420px) 1fr;
     }
 
