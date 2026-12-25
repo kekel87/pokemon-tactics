@@ -1,4 +1,5 @@
 import {
+  isAudioSilent,
   isMusicAudible,
   isMusicWanted,
   MusicBus,
@@ -441,13 +442,27 @@ export function duckMusic(level: number, durationMs: number): void {
 }
 
 /**
+ * A sound the music makes way for: with the effects muted nothing would be heard in its place, and
+ * its file still on its way is fetched for the next time.
+ */
+function canPlayOverMusic(soundId: string): boolean {
+  if (isAudioSilent()) {
+    return false;
+  }
+  if (!isSoundLoaded(soundId)) {
+    preloadSoundBundle();
+    return false;
+  }
+  return true;
+}
+
+/**
  * Play a jingle of the Adventure (a heal, an item obtained) whole, the music silenced while it
  * plays and coming back after, as in the games — on the map's music as well as a battle's. Its file
  * still on its way, the jingle is skipped: late, it would play over another line.
  */
 export async function playJingle(soundId: string): Promise<void> {
-  if (!isSoundLoaded(soundId)) {
-    preloadSoundBundle();
+  if (!canPlayOverMusic(soundId)) {
     return;
   }
   const durationMs = await soundDurationMs(soundId);
@@ -461,8 +476,7 @@ export async function playJingle(soundId: string): Promise<void> {
  * the map's music back up. Its file still on its way, the map's music goes on.
  */
 export async function playSceneMusic(soundId: string): Promise<() => void> {
-  if (!isSoundLoaded(soundId)) {
-    preloadSoundBundle();
+  if (!canPlayOverMusic(soundId)) {
     return () => undefined;
   }
   const durationMs = await soundDurationMs(soundId);

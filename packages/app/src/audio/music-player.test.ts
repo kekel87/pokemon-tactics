@@ -11,15 +11,24 @@ import {
 import { createMedleyOrder, MEDLEY_MUSIC_ID } from "./music-tracks";
 
 let engine: FakeMusicEngine;
+let effectsSilent = false;
 
 vi.mock("./audio-player", () => ({
   MusicBus: { Battle: "battle", Menu: "menu" },
+  isAudioSilent: () => effectsSilent,
+  playSound: () => ({ stop: () => undefined }),
   isMusicAudible: (bus: MusicBus) => engine.isAudible(bus),
   isMusicWanted: (bus: MusicBus) => engine.isWanted(bus),
   musicOutput: () => engine.output(),
   onMusicAudible: (listener: () => void) => {
     engine.audibleListener = listener;
   },
+}));
+
+vi.mock("./sound-bank", () => ({
+  isSoundLoaded: () => true,
+  preloadSoundBundle: () => undefined,
+  soundDurationMs: () => Promise.resolve(3000),
 }));
 
 function trackUrl(id: string): string {
@@ -77,6 +86,7 @@ describe("music player", () => {
 
   beforeEach(async () => {
     engine = new FakeMusicEngine();
+    effectsSilent = false;
     vi.useFakeTimers();
     vi.stubGlobal("window", globalThis);
     vi.stubGlobal("fetch", engine.fetch);
@@ -539,6 +549,29 @@ describe("music player", () => {
       player.duckMusic(0.5, 900);
 
       expect(engine.duck.calls).toEqual([]);
+    });
+  });
+
+  describe("scene sounds", () => {
+    it("silences the music for a jingle and for a scene's own music", async () => {
+      await playTrack();
+      const before = engine.duck.calls.length;
+
+      await player.playJingle("jingle:heal");
+      await player.playSceneMusic("jingle:evolution");
+
+      expect(engine.duck.calls.length).toBeGreaterThan(before);
+    });
+
+    it("leaves the music playing when the effects are muted: nothing would be heard over it", async () => {
+      await playTrack();
+      effectsSilent = true;
+      const before = engine.duck.calls.length;
+
+      await player.playJingle("jingle:heal");
+      await player.playSceneMusic("jingle:evolution");
+
+      expect(engine.duck.calls).toHaveLength(before);
     });
   });
 
