@@ -189,9 +189,11 @@ export function siteById(siteId: string): StorySite<StoryKey> | undefined {
     .find((site) => site.id === siteId);
 }
 
-/** Les lieux à étapes de ce nœud. */
+/** Les lieux à étapes que ce nœud annonce. */
 export function sitesAt(save: AdventureSave, nodeId: string): StorySite<StoryKey>[] {
-  return regionOf(save).story.sites.filter((site) => site.nodeId === nodeId);
+  return regionOf(save).story.sites.filter(
+    (site: StorySite<StoryKey>) => site.nodeId === nodeId && meets(save, site.appears),
+  );
 }
 
 /** Ce qui ferme encore ce lieu, ou `null`. */
