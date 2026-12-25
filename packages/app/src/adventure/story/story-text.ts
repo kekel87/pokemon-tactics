@@ -168,6 +168,7 @@ const FR = {
   "item.hm-surf": "CS Surf",
   "item.hm-strength": "CS Force",
   "item.secret-key": "Clé Secrète",
+  "item.mega-ring": "Méga-Anneau",
   "leader.brock.intro":
     "Je suis Pierre, champion de l'Arène d'Argenta. Ma volonté est dure comme la roche !",
   "leader.brock.won": "J'ai sous-estimé ta force. Voici le Badge Roche, la preuve de ta victoire.",
@@ -483,6 +484,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   "item.hm-surf": "HM Surf",
   "item.hm-strength": "HM Strength",
   "item.secret-key": "Secret Key",
+  "item.mega-ring": "Mega Ring",
   "leader.brock.intro": "I'm Brock, Pewter's Gym Leader. My will is as hard as rock!",
   "leader.brock.won":
     "I underestimated you. Here, take the Boulder Badge as proof of your victory.",
@@ -876,6 +878,7 @@ const ES: Record<StoryKey, string> = {
   "item.hm-surf": "MO Surf",
   "item.hm-strength": "MO Fuerza",
   "item.secret-key": "Llave Secreta",
+  "item.mega-ring": "Mega-Aro",
   "leader.brock.intro":
     "Soy Brock, el líder del Gimnasio de Ciudad Plateada. ¡Mi voluntad es dura como una roca!",
   "leader.brock.won": "He subestimado tu fuerza. Toma la Medalla Roca, la prueba de tu victoria.",

@@ -53,6 +53,7 @@ export {
   type Gift,
   type Legend,
   legendFlag,
+  MEGA_RING,
   type ObedienceStep,
   type OtherRival,
   onRoute,

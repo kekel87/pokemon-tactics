@@ -16,7 +16,9 @@ import {
   AdventureRegionId,
   adventureSpecies,
   hasPersonality,
+  KalosFlag,
   loadData,
+  MEGA_RING,
   PERSONALITY_VALUES,
 } from "@pokemon-tactic/data";
 import { downloadTextFile } from "../../app/download-file";
@@ -318,6 +320,14 @@ const MIGRATIONS: Readonly<
   Record<number, (save: Record<string, unknown>) => Record<string, unknown>>
 > = {};
 
+/** Moment de la trame → l'objet clé qu'il donne depuis peu : une partie qui l'a déjà vécu le reçoit en s'ouvrant. */
+const LATE_KEY_ITEMS: Readonly<Record<string, string>> = { [KalosFlag.MegaScene]: MEGA_RING };
+
+function withLateKeyItems({ flags, keyItems }: AdventureSave): string[] {
+  const late = flags.flatMap((flag) => LATE_KEY_ITEMS[flag] ?? []);
+  return [...keyItems, ...late.filter((item) => !keyItems.includes(item))];
+}
+
 export function migrateSave(raw: unknown): AdventureSave {
   if (typeof raw !== "object" || raw === null) {
     throw new Error("save is not an object");
@@ -354,6 +364,7 @@ export function migrateSave(raw: unknown): AdventureSave {
   return {
     ...merged,
     ...unique,
+    keyItems: withLateKeyItems(merged),
     team: merged.team.map(completed),
     box: merged.box.map(completed),
   };
