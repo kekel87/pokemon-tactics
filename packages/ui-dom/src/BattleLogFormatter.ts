@@ -646,6 +646,8 @@ export function formatBattleEvent(
         message = translate("battleLog.moveFailed.trapNotTriggered", { name });
       } else if (event.reason === MoveFailedReason.Bide) {
         message = translate("battleLog.moveFailed.nothingToGiveBack", { name });
+      } else if (event.reason === MoveFailedReason.NoFooting) {
+        message = translate("battleLog.moveFailed.noFooting");
       } else {
         message = translate("battleLog.moveFailed.generic", { name });
       }

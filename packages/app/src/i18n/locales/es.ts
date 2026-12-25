@@ -1425,6 +1425,7 @@ const es: Translations = {
   "battleLog.moveFailed.generic": "¡Pero ha fallado ({name})!",
   "battleLog.magnitude": "¡Magnitud {level}!",
   "battleLog.allOutAttack": "¡{name} va con todo en este ataque!",
+  "battleLog.moveFailed.noFooting":
   "battleLog.moveFailed.nothingToGiveBack": "¡{name} no tiene ningún golpe que devolver!",
   "battleLog.moveFailed.trapNotTriggered": "¡La trampa de {name} no se ha activado!",
   "battleLog.moveMissed": "¡El ataque de {name} ha fallado!",
