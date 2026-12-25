@@ -1356,6 +1356,8 @@ const en: Translations = {
   "battleLog.bellyDrumUsed": "{name} drummed on its belly! (-{hpLost} HP)",
   "battleLog.berryEaten": "{eaterName} ate the {itemName}!",
   "battleLog.confusionTriggered": "{name} is confused...",
+  "battleLog.confusionRedirected": "{name} is too confused to aim: its attack goes elsewhere!",
+  "battleLog.confusionFailed": "{name} is too confused: its attack finds no one...",
   "battleLog.critStageRaised": "{name} is getting pumped for critical hits!",
   "battleLog.criticalHit": "Critical hit on {pokemonName}!",
   "battleLog.curseDamage": "{target} is afflicted by the curse! (-{amount} HP)",
