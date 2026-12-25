@@ -1,0 +1,355 @@
+{
+  "imageHash": "dc28fd24",
+  "sprites": {
+    "bird-butterfree": {
+      "x": 2228,
+      "y": 4642,
+      "w": 78,
+      "h": 26,
+      "frames": 3
+    },
+    "bird-pidgeotto": {
+      "x": 2113,
+      "y": 4642,
+      "w": 48,
+      "h": 27,
+      "frames": 2
+    },
+    "bird-zubat": {
+      "x": 2338,
+      "y": 4642,
+      "w": 80,
+      "h": 25,
+      "frames": 4
+    },
+    "cloud-cloud-1": {
+      "x": 97,
+      "y": 4695,
+      "w": 63,
+      "h": 13,
+      "frames": 1
+    },
+    "cloud-cloud-2": {
+      "x": 154,
+      "y": 4642,
+      "w": 81,
+      "h": 42,
+      "frames": 1
+    },
+    "cloud-cloud-3": {
+      "x": 161,
+      "y": 4695,
+      "w": 22,
+      "h": 11,
+      "frames": 1
+    },
+    "cloud-cloud-4": {
+      "x": 2641,
+      "y": 4642,
+      "w": 46,
+      "h": 22,
+      "frames": 1
+    },
+    "cloud-cloud-5": {
+      "x": 2419,
+      "y": 4642,
+      "w": 62,
+      "h": 24,
+      "frames": 1
+    },
+    "cloud-cloud-6": {
+      "x": 184,
+      "y": 4695,
+      "w": 30,
+      "h": 9,
+      "frames": 1
+    },
+    "critter-diglett": {
+      "x": 2513,
+      "y": 4642,
+      "w": 110,
+      "h": 23,
+      "frames": 5
+    },
+    "critter-magikarp": {
+      "x": 1425,
+      "y": 4642,
+      "w": 216,
+      "h": 34,
+      "frames": 8
+    },
+    "land": {
+      "x": 0,
+      "y": 2321,
+      "w": 2840,
+      "h": 2320,
+      "frames": 1
+    },
+    "place-cave": {
+      "x": 2688,
+      "y": 4642,
+      "w": 28,
+      "h": 22,
+      "frames": 1
+    },
+    "place-forest": {
+      "x": 2307,
+      "y": 4642,
+      "w": 30,
+      "h": 26,
+      "frames": 1
+    },
+    "place-ruins": {
+      "x": 2482,
+      "y": 4642,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-tower": {
+      "x": 1756,
+      "y": 4642,
+      "w": 18,
+      "h": 34,
+      "frames": 1
+    },
+    "red": {
+      "x": 1775,
+      "y": 4642,
+      "w": 144,
+      "h": 32,
+      "frames": 9
+    },
+    "seagull": {
+      "x": 0,
+      "y": 4695,
+      "w": 96,
+      "h": 16,
+      "frames": 6
+    },
+    "sleeper-snorlax": {
+      "x": 2717,
+      "y": 4642,
+      "w": 66,
+      "h": 19,
+      "frames": 2
+    },
+    "surf": {
+      "x": 1920,
+      "y": 4642,
+      "w": 192,
+      "h": 32,
+      "frames": 6
+    },
+    "town-alfornada": {
+      "x": 496,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-alfornada-lights": {
+      "x": 553,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-artazon": {
+      "x": 610,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-artazon-lights": {
+      "x": 667,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-cabo-poco": {
+      "x": 1642,
+      "y": 4642,
+      "w": 56,
+      "h": 34,
+      "frames": 1
+    },
+    "town-cabo-poco-lights": {
+      "x": 1699,
+      "y": 4642,
+      "w": 56,
+      "h": 34,
+      "frames": 1
+    },
+    "town-cascarrafa": {
+      "x": 724,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-cascarrafa-lights": {
+      "x": 781,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-cortondo": {
+      "x": 838,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-cortondo-lights": {
+      "x": 895,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-levincia": {
+      "x": 236,
+      "y": 4642,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-levincia-lights": {
+      "x": 301,
+      "y": 4642,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-los-platos": {
+      "x": 952,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-los-platos-lights": {
+      "x": 1009,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-medali": {
+      "x": 1066,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-medali-lights": {
+      "x": 1123,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-mesagoza": {
+      "x": 0,
+      "y": 4642,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-mesagoza-lights": {
+      "x": 77,
+      "y": 4642,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-montenevera": {
+      "x": 1180,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-montenevera-lights": {
+      "x": 1237,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-porto-marinada": {
+      "x": 366,
+      "y": 4642,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-porto-marinada-lights": {
+      "x": 431,
+      "y": 4642,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-zapapico": {
+      "x": 1294,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-zapapico-lights": {
+      "x": 1351,
+      "y": 4642,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "tree-broadleaf": {
+      "x": 1408,
+      "y": 4642,
+      "w": 16,
+      "h": 35,
+      "frames": 1
+    },
+    "tree-palm": {
+      "x": 2162,
+      "y": 4642,
+      "w": 15,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-pine": {
+      "x": 2178,
+      "y": 4642,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-round-broadleaf": {
+      "x": 2624,
+      "y": 4642,
+      "w": 16,
+      "h": 22,
+      "frames": 1
+    },
+    "tree-snowy-pine": {
+      "x": 2203,
+      "y": 4642,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "water": {
+      "x": 0,
+      "y": 0,
+      "w": 2840,
+      "h": 2320,
+      "frames": 1
+    }
+  }
+}

@@ -24,6 +24,10 @@ import { KANTO_ENCOUNTERS } from "./kanto-encounters";
 import { KANTO_STORY } from "./kanto-story";
 import { KANTO_TRAINERS } from "./kanto-trainers";
 import { loadKantoWorldMap } from "./kanto-world-map";
+import { PALDEA_ENCOUNTERS } from "./paldea-encounters";
+import { PALDEA_STORY } from "./paldea-story";
+import { PALDEA_TRAINERS } from "./paldea-trainers";
+import { loadPaldeaWorldMap } from "./paldea-world-map";
 import type { RegionStory } from "./region-story";
 import { SINNOH_ENCOUNTERS } from "./sinnoh-encounters";
 import { SINNOH_STORY } from "./sinnoh-story";
@@ -44,6 +48,7 @@ export const AdventureRegionId = {
   Kalos: "kalos",
   Alola: "alola",
   Galar: "galar",
+  Paldea: "paldea",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -156,4 +161,15 @@ export const GALAR_REGION = {
   encounters: GALAR_ENCOUNTERS,
   story: GALAR_STORY,
   loadWorldMap: loadGalarWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const PALDEA_REGION = {
+  id: AdventureRegionId.Paldea,
+  name: "region.paldea",
+  lastDexNumber: 1010,
+  music: { trainer: "sv-gym", leader: "sv-gym" },
+  trainers: PALDEA_TRAINERS,
+  encounters: PALDEA_ENCOUNTERS,
+  story: PALDEA_STORY,
+  loadWorldMap: loadPaldeaWorldMap,
 } as const satisfies AdventureRegion<string>;

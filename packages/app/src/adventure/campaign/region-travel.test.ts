@@ -12,7 +12,7 @@ import { setFlag } from "./adventure-store";
 import { departuresAt, travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
-const { Alola, Galar, Hoenn, Johto, Kalos, Kanto, Sinnoh, Unova } = AdventureRegionId;
+const { Alola, Galar, Hoenn, Johto, Kalos, Kanto, Paldea, Sinnoh, Unova } = AdventureRegionId;
 
 /** Kanto fini, puis Johto commencé avec Héricendre. */
 function inJohto() {
@@ -35,6 +35,7 @@ describe("departuresAt", () => {
       Kalos,
       Alola,
       Galar,
+      Paldea,
     ]);
     expect(departuresAt(save, "pallet-town")).toEqual([]);
     save.flags = save.flags.filter((flag) => flag !== Flag.HallOfFame);
@@ -50,6 +51,7 @@ describe("departuresAt", () => {
       Kalos,
       Alola,
       Galar,
+      Paldea,
     ]);
   });
 
@@ -62,6 +64,7 @@ describe("departuresAt", () => {
       Kalos,
       Alola,
       Galar,
+      Paldea,
     ]);
     expect(departuresAt(buildTestSave("hoenn-ligue"), "ever-grande-city")).toEqual([]);
   });
@@ -185,6 +188,7 @@ describe("the save of a player who travelled", () => {
       Kalos,
       Alola,
       Galar,
+      Paldea,
     ]);
   });
 
