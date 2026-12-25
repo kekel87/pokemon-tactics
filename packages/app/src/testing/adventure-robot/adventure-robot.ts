@@ -49,6 +49,7 @@ import { findTrainer, REGIONS, regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
 import {
+  blockingTrainers,
   departureEvent,
   giftsAt,
   hasWildPokemon,
@@ -339,6 +340,9 @@ export class AdventureRobot {
     if (await this.recruit()) {
       return true;
     }
+    if (this.worthFighting(save.position)) {
+      return this.challenge(save.position);
+    }
     await this.advance(target.nodeId);
     return true;
   }
@@ -391,6 +395,17 @@ export class AdventureRobot {
     const save = requireAdventure();
     const [group] = trainerGroups(save, pendingTrainers(save, nodeId));
     return group !== undefined && this.actLabelled(trainersActionLabel("menu.challenge", group));
+  }
+
+  /** Là où les dresseurs attendent qu'on les défie, le robot prend ceux qui valent son équipe et laisse les autres. */
+  private worthFighting(nodeId: string): boolean {
+    const save = requireAdventure();
+    if (regionOf(save).story.trainersOnRequest !== true) {
+      return false;
+    }
+    const [group = []] = trainerGroups(save, pendingTrainers(save, nodeId));
+    const highest = Math.max(0, ...group.flatMap(({ team }) => team.map(({ level }) => level)));
+    return highest >= teamLevel(save.team);
   }
 
   private actionsHere(openShop: (items: readonly AdventureItemId[]) => void = () => undefined) {
@@ -610,7 +625,8 @@ export class AdventureRobot {
       this.director.play(event, node);
       return true;
     };
-    traveller.follow(path);
+    const stop = path.findIndex(({ to }) => this.worthFighting(to));
+    traveller.follow(stop < 0 ? path : path.slice(0, stop + 1));
     while (traveller.moving) {
       traveller.update(ONE_HOP_SECONDS);
     }
@@ -747,7 +763,7 @@ export class AdventureRobot {
         ([node, path]) =>
           hasWildPokemon(save, node) &&
           legendAt(save, node) === null &&
-          path.every((step) => pendingTrainers(save, step.to).length === 0),
+          path.every((step) => blockingTrainers(save, step.to).length === 0),
       )
       .map(([node, path]) => ({ node, distance: path.length }));
     const node = trainingNode(regionOf(save).encounters, candidates, teamLevel(save.team));
