@@ -156,6 +156,16 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
           found = true;
         }
       }
+      // Une visite hors de la trame aussi : le cours d'histoire de Paldea ouvre les sanctuaires.
+      for (const visit of trame.visits) {
+        const save = requireAdventure();
+        const inQuest = trame.questSteps.some(({ goal }) => visitMeetsGoal(visit, goal));
+        const free = !inQuest && visitsAt(save, visit.nodeId).includes(visit);
+        if (free && isOpen(visit.nodeId)) {
+          updateAdventure((draft) => receiveGain(draft, visit.gives));
+          found = true;
+        }
+      }
       // Un combat hors de la trame peut ouvrir la suite : Anabel lance la traque des Ultra-Chimères.
       for (const { nodeId, trainerPrefix } of trame.rivalStages) {
         const inQuest = trame.questSteps.some(

@@ -305,6 +305,15 @@ export const TRAINER_CHARACTERS = {
   ryme: { id: "ryme", sprite: "morgane", portrait: "ryme" },
   tulip: { id: "tulip", sprite: "erika", portrait: "tulip" },
   grusha: { id: "grusha", sprite: "gamin", portrait: "grusha" },
+  rika: { id: "rika", sprite: "gamin", portrait: "rika" },
+  poppy: { id: "poppy", sprite: "fillette", portrait: "poppy" },
+  hassel: { id: "hassel", sprite: "montagnard", portrait: "hassel" },
+  "sada-ai": { id: "sada-ai", sprite: "erika", portrait: "sada-ai" },
+  giacomo: { id: "giacomo", sprite: "sbire-rocket", portrait: "giacomo" },
+  mela: { id: "mela", sprite: "sbire-rocket", portrait: "mela" },
+  atticus: { id: "atticus", sprite: "sbire-rocket", portrait: "atticus" },
+  ortega: { id: "ortega", sprite: "sbire-rocket", portrait: "ortega" },
+  eri: { id: "eri", sprite: "sbire-rocket", portrait: "eri" },
   "star-grunt": { id: "star-grunt", sprite: "sbire-rocket", portrait: "star-grunt" },
   hop: { id: "hop", sprite: "gamin", portrait: "hop" },
   bede: { id: "bede", sprite: "gamin", portrait: "bede" },
@@ -357,6 +366,7 @@ const PERSON_PREFIXES = [
   "kalos-elite-four-",
   "alola-elite-four-",
   "galar-elite-four-",
+  "paldea-elite-four-",
 ] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */

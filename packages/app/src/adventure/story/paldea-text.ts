@@ -108,6 +108,222 @@ export const PALDEA_FR = {
   "leader.grusha.intro": "La montagne ne fait pas de cadeau, et moi non plus. Ne prends pas froid.",
   "leader.grusha.won":
     "Je croyais la piste finie pour moi. Tu m'as rappelé pourquoi j'aimais ça. Prends le badge.",
+  "person.rika": "Cayenn",
+  "person.sada-ai": "Prof. Olim",
+  "paldea.wording.titanBack":
+    "Le Dominant a fui vers son épice. Il l'avale et revient, plus fort !",
+  "paldea.arven.titans":
+    "Hé, c'est toi qui as Koraidon ! Cinq Pokémon dominants gardent des Épices Secrètes. Aide-moi à les trouver, et je cuisine pour toi.",
+  "paldea.cassiopeia.call":
+    "Ton Motismart sonne. « Ici Cassiopée. Je veux mettre fin à la Team Star. Bats ses cinq boss, chacun dans son repaire. »",
+  "paldea.nemona.thirdBadge":
+    "Trois badges, déjà ? Mon équipe a grandi aussi. Tu me montres la tienne ?",
+  "paldea.nemona.fifthBadge":
+    "Cinq badges ! J'en ai rêvé cette nuit. Allez, un combat, ici, tout de suite !",
+  "paldea.nemona.seventhBadge":
+    "Plus qu'un badge avant la Ligue ! Voyons si tu tiens encore devant moi.",
+  "paldea.nemona.champions":
+    "Tu as réussi ! On porte le même rang, maintenant. Enfin un combat où je n'ai pas à me retenir !",
+  "paldea.site.cliff": "Dominant Roche-Falaise",
+  "paldea.site.sky": "Dominant Vaste-Ciel",
+  "paldea.site.steel": "Dominant Acier-Tranché",
+  "paldea.site.quake": "Dominant Tremble-Terre",
+  "paldea.site.dragon": "Dominant Fourbe-Dragon",
+  "paldea.site.lighthouse": "Pepper, au phare",
+  "paldea.reward.cliff":
+    "Crabagarre s'effondre contre la falaise. Une herbe brille dans la grotte qu'il gardait.",
+  "paldea.reward.sky":
+    "Lestombaile lâche son dernier rocher et s'enfuit. Son nid cache une herbe amère.",
+  "paldea.reward.steel":
+    "Ferdeter s'enfonce sous terre pour de bon. Il laisse un tunnel, et une herbe salée au bout.",
+  "paldea.reward.quake":
+    "Fort-Ivoire ne bouge plus. D'où vient un Pokémon pareil ? L'herbe acide pousse juste derrière lui.",
+  "paldea.reward.dragon":
+    "Le vrai Dominant, c'était le petit Nigirigon ! Il te laisse la dernière herbe, sur l'île.",
+  "paldea.reward.lighthouse":
+    "Pepper reçoit un appel : sa mère, la Prof. Olim, vous attend au fond de la Zone Zéro. Il ira avec toi.",
+  "paldea.visit.sweet": "Goûter l'Épice Secrète Sucrée",
+  "paldea.visit.bitter": "Goûter l'Épice Secrète Amère",
+  "paldea.visit.salty": "Goûter l'Épice Secrète Salée",
+  "paldea.visit.sour": "Goûter l'Épice Secrète Acide",
+  "paldea.visit.spicy": "Goûter l'Épice Secrète Corsée",
+  "paldea.arven.sweet":
+    "Une Épice Secrète ! Le Livre Écarlate disait vrai. Attends, je sors le pain et le couteau.",
+  "paldea.herb.sweet":
+    "Koraidon vole la moitié de ton sandwich. Ses pattes frémissent : le voilà qui file comme le vent !",
+  "paldea.arven.sweetAfter":
+    "L'autre sandwich est pour Dogrino. Il est blessé depuis longtemps, et rien ne le soigne. Regarde… il a ouvert les yeux !",
+  "paldea.arven.bitter": "Amère, celle-là. Il faut du fromage, et beaucoup. Fais-moi confiance.",
+  "paldea.herb.bitter":
+    "Koraidon avale sa part, court vers l'eau et plonge. Il sait nager de nouveau !",
+  "paldea.arven.bitterAfter":
+    "Dogrino a tout mangé, tout seul ! Ça faisait des mois. Le Lac Asrol cache un autre Dominant, tu pourras le traverser.",
+  "paldea.arven.salty":
+    "Du sel, enfin ! Avec du jambon grillé, ce sera parfait. Assieds-toi, je m'occupe de tout.",
+  "paldea.herb.salty":
+    "Koraidon bondit par-dessus Pepper pour attraper son sandwich. Il n'avait jamais sauté si haut.",
+  "paldea.arven.saltyAfter":
+    "Dogrino a été blessé dans la Zone Zéro. C'est moi qui l'y ai emmené. Aujourd'hui, il a aboyé. Merci.",
+  "paldea.arven.sour":
+    "Un Pokémon comme celui-là… C'est ce genre de monstre qui a blessé Dogrino. Allez, on cuisine. Ça me calmera.",
+  "paldea.herb.sour":
+    "Koraidon grimpe sur un rocher, écarte sa collerette et plane jusqu'à toi, très fier.",
+  "paldea.arven.sourAfter":
+    "Dogrino s'est levé ! Il a marché jusqu'à moi ! Il ne manque plus qu'une épice.",
+  "paldea.arven.spicy": "La dernière. Ma meilleure recette. S'il te plaît, Dogrino… goûte.",
+  "paldea.herb.spicy":
+    "Dogrino se redresse, aboie et renverse Pepper, qui rit et pleure en même temps. Koraidon grimpe à la falaise pour mieux voir.",
+  "paldea.arven.spicyAfter":
+    "Il est guéri. Grâce à toi. Retrouve-moi au phare de Cuchalaga, j'ai quelque chose à te demander.",
+  "leader.paldea-arven-herbs.intro":
+    "Ma mère nous appelle dans la Zone Zéro. C'est dangereux : je veux voir ce que tu vaux. Dogrino nous regarde, alors je donne tout !",
+  "leader.paldea-arven-herbs.won":
+    "Avec toi, je peux y retourner. Dogrino, tu nous attendras ici, au soleil.",
+  "paldea.site.segin": "Repaire du Groupe Segin",
+  "paldea.site.schedar": "Repaire du Groupe Schedar",
+  "paldea.site.tsih": "Repaire du Groupe Tsih",
+  "paldea.site.ruchbah": "Repaire du Groupe Ruchbah",
+  "paldea.site.caph": "Repaire du Groupe Caph",
+  "paldea.site.yard": "Cour de l'école, la nuit",
+  "leader.paldea-star-giacomo.intro":
+    "Qui a coupé ma musique ? Tu veux mon badge Star ? Viens danser dans le noir !",
+  "leader.paldea-star-giacomo.won": "Fin du morceau… La règle est la règle : je ne suis plus boss.",
+  "leader.paldea-star-mela.intro": "Tu as du cran de venir ici. Je vais réchauffer l'ambiance !",
+  "leader.paldea-star-mela.won":
+    "Éteinte… Bon. Tu te bats bien, pour quelqu'un que je voulais détester.",
+  "leader.paldea-star-atticus.intro":
+    "Halte-là ! Nul ne franchit ce bois sans goûter à mon poison.",
+  "leader.paldea-star-atticus.won":
+    "Ma lame est brisée. Prends mon badge, et que l'honneur soit sauf.",
+  "leader.paldea-star-ortega.intro": "Tu salis mon tapis ! Mes Fée vont te raccompagner, et vite !",
+  "leader.paldea-star-ortega.won": "Ce n'est pas juste ! J'avais tout réglé au millimètre…",
+  "leader.paldea-star-eri.intro":
+    "Mes amis sont tous tombés. Je suis la dernière, et je ne reculerai pas.",
+  "leader.paldea-star-eri.won": "J'ai tout donné. Pardon, les amis. Pardon, Big Boss…",
+  "paldea.reward.segin":
+    "Brome te remet son badge Star. Il composait la musique de la bande. « Sans eux, je mangeais tout seul », dit-il.",
+  "paldea.reward.schedar":
+    "Meloco te remet son badge Star. Elle attend encore le retour du « Big Boss », que personne n'a jamais vu.",
+  "paldea.reward.tsih":
+    "Erio te remet son badge Star. À l'école, on se moquait de ses goûts ; la bande, elle, portait ses tenues.",
+  "paldea.reward.ruchbah":
+    "Ortiga te remet son badge Star. Un jour, les cinq ont tenu tête à ceux qui les harcelaient. On n'a retenu que le bruit.",
+  "paldea.reward.caph":
+    "Nèflie te remet le dernier badge Star qui lui restait à défendre. La Team Star n'a plus de boss à cette porte.",
+  "paldea.clavell.yard":
+    "Cassiopée t'a donné rendez-vous ici, je le sais. J'ai mené mon enquête, moi aussi. Avant de juger ces élèves, je veux comprendre pourquoi tu te bats.",
+  "paldea.clavell.won":
+    "Je vois. Tu as écouté ces élèves mieux que nous. Quelqu'un d'autre t'attend, dans l'ombre.",
+  "paldea.clavell.lost": "Prends le temps de souffler. Je reste ici, la nuit est encore longue.",
+  "leader.paldea-penny.intro":
+    "Cassiopée… c'est moi. La Team Star, c'était mon idée. Je veux protéger les autres du renvoi. Alors bats-moi, qu'on en finisse.",
+  "leader.paldea-penny.won":
+    "C'est fini, alors. Ils étaient ce que j'avais de plus précieux, tu sais.",
+  "paldea.reward.yard":
+    "Clavel fait entrer les cinq boss. Ils reconnaissent la voix de Pania. Personne ne sera renvoyé, et la Team Star continue.",
+  "paldea.visit.interview": "Passer l'oral de la Ligue",
+  "paldea.rika.interview":
+    "Assieds-toi, on va causer un peu. Pourquoi veux-tu devenir Maître ? Et qui t'a donné le plus de mal en chemin ?",
+  "paldea.interview.answer":
+    "Tu parles de tes huit badges, de tes Pokémon et des combats perdus. Cayenn écoute sans rien noter.",
+  "paldea.rika.passed":
+    "C'est clair, et c'est sincère. L'oral est réussi ! La pratique, maintenant : c'est moi que tu affrontes en premier.",
+  "paldea.lock.interview": "L'oral d'abord : Cayenn t'attend dans la première salle.",
+  "leader.paldea-elite-four-rika.intro":
+    "Fini les questions ! Mes Pokémon Sol vont voir si tu as les pieds sur terre.",
+  "leader.paldea-elite-four-rika.won":
+    "Ça, c'est une réponse ! Va, Popi t'attend. Ne te fie pas à sa taille.",
+  "leader.paldea-elite-four-poppy.intro":
+    "Bonjour ! Moi, c'est Popi ! Mes Pokémon sont tout en acier, alors attention à tes doigts !",
+  "leader.paldea-elite-four-poppy.won":
+    "Oh… J'ai perdu. Je ne pleure pas ! Je vais chercher le monsieur d'après.",
+  "leader.paldea-elite-four-larry.intro":
+    "Encore moi. Oui, j'ai deux postes. Ici, c'est le type Vol. Ne me demandez pas pourquoi.",
+  "leader.paldea-elite-four-larry.won":
+    "Bien. Je peux donc rentrer à l'heure. Hassa est dans la salle suivante.",
+  "leader.paldea-elite-four-hassel.intro":
+    "En classe, j'enseigne l'art. Ici, mes dragons peignent à grands coups de griffes !",
+  "leader.paldea-elite-four-hassel.won":
+    "Quel élan… Excuse-moi, je pleure toujours devant les belles choses.",
+  "leader.paldea-elite-four-geeta.intro":
+    "Je suis Alisma, à la tête de la Ligue. L'examen se termine avec moi. Ne me cache rien de ton talent.",
+  "leader.paldea-elite-four-geeta.won": "Voilà ce que Paldea attendait. L'examen est terminé.",
+  "paldea.visit.gathering": "Retrouver les autres",
+  "paldea.olim.call":
+    "Ici la Prof. Olim. Le Laboratoire Zéro est tout au fond du cratère. Venez, et amenez Koraidon.",
+  "paldea.arven.gathering":
+    "Ma mère ne m'a pas parlé depuis des années. J'ai deux mots à lui dire.",
+  "paldea.nemona.gathering":
+    "Un endroit interdit, plein de Pokémon très forts ? Évidemment que je viens !",
+  "paldea.penny.gathering":
+    "Je m'occupe des portes et des ordinateurs. Ne me demandez pas de courir.",
+  "paldea.gathering.descent":
+    "La porte s'ouvre. Koraidon vous prend tous les quatre sur son dos et plane vers le fond du cratère.",
+  "paldea.visit.station": "Poste d'observation",
+  "paldea.station.journal":
+    "Un journal traîne sur une table. Olim y raconte une machine qui va chercher des Pokémon dans le passé.",
+  "paldea.penny.station":
+    "Premier verrou du laboratoire levé. Bizarre… cette page date d'il y a des années, et après, plus rien.",
+  "paldea.olim.station":
+    "Bien. Avancez jusqu'au poste suivant. Méfiez-vous : ce qui vit ici n'a jamais vu d'humains.",
+  "paldea.arven.station":
+    "Elle ne m'a même pas dit bonjour. Elle parle comme si elle lisait une fiche.",
+  "paldea.site.station": "Forcer le passage",
+  "paldea.lock.station":
+    "Les verrous du laboratoire s'ouvrent poste après poste. Il en reste un derrière toi.",
+  "paldea.reward.station":
+    "Les deux Pokémon du passé reculent. Pania lève les derniers verrous : le laboratoire est juste en dessous.",
+  "paldea.site.labDoor": "Porte du Laboratoire Zéro",
+  "paldea.reward.labDoor":
+    "D'autres Pokémon surgissent ! Menzi, Pania et Pepper les retiennent. « Entre, vite ! » crie Pepper.",
+  "paldea.site.lab": "Laboratoire Zéro",
+  "leader.paldea-olim.intro":
+    "Je ne suis pas Olim. Je suis une machine qu'elle a faite à son image ; elle est morte ici, en protégeant ton Koraidon. Aide-moi à éteindre son invention… même si elle m'oblige à te combattre.",
+  "leader.paldea-olim.won":
+    "Merci. La machine ralentit… Non. Elle avait prévu un dernier gardien. Recule !",
+  "paldea.reward.lab":
+    "Tes amis te rejoignent en courant. Au fond de la salle, quelque chose rugit.",
+  "paldea.visit.farewell": "Faire face au gardien",
+  "paldea.farewell.rival":
+    "Un autre Koraidon, plus grand, sort de l'ombre. La machine bloque toutes vos Poké Balls. Toutes, sauf une.",
+  "paldea.farewell.koraidon":
+    "Ton Koraidon tremble, puis se dresse. Il retrouve sa forme de combat, et cette fois, c'est l'autre qui tombe.",
+  "paldea.olim.sorry":
+    "Pepper, j'ai tous ses souvenirs. Elle t'aimait, et elle n'a pas su te le dire. Je te demande pardon pour elle.",
+  "paldea.olim.farewell":
+    "Tant que je suis là, la machine tournera. Alors je pars avec elle, voir ce passé dont elle rêvait. Adieu, et merci.",
+  "paldea.arven.farewell":
+    "Au revoir, maman… Bon. Qui a faim ? Je connais un raccourci… enfin, un très long raccourci.",
+  "paldea.nemona.farewell":
+    "On rentre à pied, tous les quatre ! Et on fait un combat à chaque virage !",
+  "paldea.gift.koraidon.place": "Appeler Koraidon",
+  "paldea.gift.koraidon.text":
+    "Koraidon a retrouvé son courage. Il pose sa tête contre toi : il veut se battre à tes côtés.",
+  "paldea.visit.celebration": "Parler à Clavel",
+  "paldea.clavell.secret":
+    "Ce que vous avez fait dans la Zone Zéro doit rester entre nous. Mais je tiens à te remercier.",
+  "paldea.clavell.tournament":
+    "Menzi organise un tournoi devant l'école. Pepper, le Prof. Jacq et Alisma ont déjà mis leur nom sur la liste.",
+  "paldea.masterBall.got": "Tu reçois une Master Ball !",
+  "paldea.site.tournament": "Tournoi de l'Académie",
+  "leader.paldea-tournament-arven.intro":
+    "Dogrino est dans les gradins, il a pris toute la place. Allez, on régale le public !",
+  "leader.paldea-tournament-arven.won":
+    "Bien joué. Je retourne en cuisine : il y aura des sandwichs pour la finale.",
+  "leader.paldea-tournament-jacq.intro":
+    "Ton Pokédex se remplit bien ! Voyons si tu as aussi compris le cours pratique.",
+  "leader.paldea-tournament-jacq.won": "Vingt sur vingt. Je vais devoir revoir mes propres leçons.",
+  "leader.paldea-tournament-geeta.intro":
+    "Une finale devant toute l'école. Je n'aurais manqué cela pour rien au monde.",
+  "leader.paldea-tournament-geeta.won":
+    "Tu continues de grandir. Paldea a de beaux jours devant elle.",
+  "paldea.reward.tournament":
+    "Le tournoi est à toi ! Toute l'école crie ton nom, et Menzi réclame déjà la revanche.",
+  "paldea.visit.shrines": "Écouter le cours d'histoire",
+  "paldea.shrines.lesson":
+    "La leçon parle d'un roi de Paldea et de trésors si convoités qu'ils sont devenus des Pokémon. On les a enfermés dans des sanctuaires.",
+  "paldea.shrines.places":
+    "Deux sceaux viennent de céder : l'un dans la Forêt Toastée, au nord du Lac Asrol, l'autre dans la Zone Nord n° 2.",
 } as const;
 
 export const PALDEA_EN = {
@@ -216,6 +432,213 @@ export const PALDEA_EN = {
   "leader.grusha.intro": "The mountain gives no favours, and neither do I. Don't catch a chill.",
   "leader.grusha.won":
     "I thought the slopes were over for me. You reminded me why I loved them. Take the Badge.",
+  "person.rika": "Rika",
+  "person.sada-ai": "Professor Sada",
+  "paldea.wording.titanBack":
+    "The Titan has fled to its herb. It gulps it down and comes back stronger!",
+  "paldea.arven.titans":
+    "Hey, you're the one with Koraidon! Five Titan Pokémon guard the Herba Mystica. Help me find them, and I'll cook for you.",
+  "paldea.cassiopeia.call":
+    'Your Rotom Phone rings. "This is Cassiopeia. I want to end Team Star. Defeat its five bosses, each in their own base."',
+  "paldea.nemona.thirdBadge": "Three Badges already? My team has grown too. Show me yours?",
+  "paldea.nemona.fifthBadge":
+    "Five Badges! I dreamed about it last night. Come on, a battle, right here, right now!",
+  "paldea.nemona.seventhBadge":
+    "One more Badge before the League! Let's see if you can still stand up to me.",
+  "paldea.nemona.champions":
+    "You did it! We hold the same rank now. At last, a battle where I don't have to hold back!",
+  "paldea.site.cliff": "The Stony Cliff Titan",
+  "paldea.site.sky": "The Open Sky Titan",
+  "paldea.site.steel": "The Lurking Steel Titan",
+  "paldea.site.quake": "The Quaking Earth Titan",
+  "paldea.site.dragon": "The False Dragon Titan",
+  "paldea.site.lighthouse": "Arven, at the lighthouse",
+  "paldea.reward.cliff":
+    "Crabrawler slumps against the cliff. A herb glows in the cave it was guarding.",
+  "paldea.reward.sky":
+    "Bombirdier drops its last boulder and flies off. Its nest hides a bitter herb.",
+  "paldea.reward.steel":
+    "Orthworm burrows away for good. It leaves a tunnel, with a salty herb at the end.",
+  "paldea.reward.quake":
+    "Great Tusk stops moving. Where does such a Pokémon come from? The sour herb grows right behind it.",
+  "paldea.reward.dragon":
+    "The true Titan was little Tatsugiri! It leaves you the last herb, on the island.",
+  "paldea.reward.lighthouse":
+    "Arven gets a call: his mother, Professor Sada, is waiting for you deep in Area Zero. He'll go with you.",
+  "paldea.visit.sweet": "Taste the Sweet Herba Mystica",
+  "paldea.visit.bitter": "Taste the Bitter Herba Mystica",
+  "paldea.visit.salty": "Taste the Salty Herba Mystica",
+  "paldea.visit.sour": "Taste the Sour Herba Mystica",
+  "paldea.visit.spicy": "Taste the Spicy Herba Mystica",
+  "paldea.arven.sweet":
+    "A Herba Mystica! The Scarlet Book was right. Wait, let me get the bread and the knife.",
+  "paldea.herb.sweet":
+    "Koraidon steals half your sandwich. Its legs quiver: off it goes, fast as the wind!",
+  "paldea.arven.sweetAfter":
+    "The other sandwich is for Mabosstiff. He's been hurt for so long, and nothing helps. Look… he opened his eyes!",
+  "paldea.arven.bitter": "This one's bitter. It needs cheese, and plenty of it. Trust me.",
+  "paldea.herb.bitter":
+    "Koraidon swallows its share, runs to the water and dives in. It can swim again!",
+  "paldea.arven.bitterAfter":
+    "Mabosstiff ate it all by himself! It's been months. Casseroya Lake hides another Titan, and now you can cross it.",
+  "paldea.arven.salty":
+    "Salt, at last! With grilled ham it'll be perfect. Sit down, I'll handle everything.",
+  "paldea.herb.salty":
+    "Koraidon leaps right over Arven to grab its sandwich. It had never jumped so high.",
+  "paldea.arven.saltyAfter":
+    "Mabosstiff was hurt in Area Zero. I'm the one who took him there. Today, he barked. Thank you.",
+  "paldea.arven.sour":
+    "A Pokémon like that… That's the kind of beast that hurt Mabosstiff. Come on, let's cook. It'll calm me down.",
+  "paldea.herb.sour":
+    "Koraidon climbs a rock, spreads its frill and glides down to you, very proud.",
+  "paldea.arven.sourAfter": "Mabosstiff stood up! He walked over to me! Only one herb to go.",
+  "paldea.arven.spicy": "The last one. My best recipe. Please, Mabosstiff… have a bite.",
+  "paldea.herb.spicy":
+    "Mabosstiff springs up, barks and knocks Arven over, who laughs and cries at once. Koraidon climbs the cliff for a better view.",
+  "paldea.arven.spicyAfter":
+    "He's healed. Thanks to you. Meet me at the lighthouse on Poco Path, there's something I need to ask you.",
+  "leader.paldea-arven-herbs.intro":
+    "My mother is calling us down to Area Zero. It's dangerous: I want to see what you've got. Mabosstiff is watching, so I'm giving it my all!",
+  "leader.paldea-arven-herbs.won":
+    "With you, I can go back there. Mabosstiff, you'll wait for us here, in the sun.",
+  "paldea.site.segin": "Segin Squad's Base",
+  "paldea.site.schedar": "Schedar Squad's Base",
+  "paldea.site.tsih": "Navi Squad's Base",
+  "paldea.site.ruchbah": "Ruchbah Squad's Base",
+  "paldea.site.caph": "Caph Squad's Base",
+  "paldea.site.yard": "The schoolyard, at night",
+  "leader.paldea-star-giacomo.intro":
+    "Who cut my music? You want my Star Badge? Come and dance in the dark!",
+  "leader.paldea-star-giacomo.won": "End of the track… Rules are rules: I'm not a boss any more.",
+  "leader.paldea-star-mela.intro": "You've got nerve coming here. Let me turn up the heat!",
+  "leader.paldea-star-mela.won": "Burnt out… Fine. You fight well for someone I wanted to hate.",
+  "leader.paldea-star-atticus.intro":
+    "Halt! None shall cross this wood without a taste of my poison.",
+  "leader.paldea-star-atticus.won": "My blade is broken. Take my badge, and let honour be saved.",
+  "leader.paldea-star-ortega.intro":
+    "You're dirtying my carpet! My Fairy types will show you out, and fast!",
+  "leader.paldea-star-ortega.won": "It's not fair! I had everything tuned to perfection…",
+  "leader.paldea-star-eri.intro":
+    "My friends have all fallen. I'm the last one, and I won't back down.",
+  "leader.paldea-star-eri.won": "I gave it everything. Sorry, everyone. Sorry, Big Boss…",
+  "paldea.reward.segin":
+    'Giacomo hands you his Star Badge. He wrote the crew\'s music. "Without them, I ate alone," he says.',
+  "paldea.reward.schedar":
+    'Mela hands you her Star Badge. She\'s still waiting for the "big boss", whom no one has ever seen.',
+  "paldea.reward.tsih":
+    "Atticus hands you his Star Badge. At school, people mocked his tastes; the crew wore the outfits he made.",
+  "paldea.reward.ruchbah":
+    "Ortega hands you his Star Badge. One day, the five stood up to their bullies. People only remembered the noise.",
+  "paldea.reward.caph":
+    "Eri hands you the Star Badge she was defending. No boss stands at this gate any more.",
+  "paldea.clavell.yard":
+    "Cassiopeia asked you to meet here, I know. I've been investigating too. Before I judge these students, I want to understand why you fight.",
+  "paldea.clavell.won":
+    "I see. You listened to these students better than we did. Someone else is waiting for you in the shadows.",
+  "paldea.clavell.lost":
+    "Take time to catch your breath. I'll stay here, the night is still young.",
+  "leader.paldea-penny.intro":
+    "I'm… Cassiopeia. Team Star was my idea. I want to keep the others from being expelled. So beat me, and let's end this.",
+  "leader.paldea-penny.won": "It's over, then. They were the most precious thing I had, you know.",
+  "paldea.reward.yard":
+    "Clavell brings in the five bosses. They recognise Penny's voice. No one will be expelled, and Team Star lives on.",
+  "paldea.visit.interview": "Take the League interview",
+  "paldea.rika.interview":
+    "Have a seat, let's chat. Why do you want to be a Champion? And who gave you the most trouble on the way?",
+  "paldea.interview.answer":
+    "You talk about your eight Badges, your Pokémon and the battles you lost. Rika listens without taking notes.",
+  "paldea.rika.passed":
+    "Clear and honest. You passed! Now for the practical part: I'm your first opponent.",
+  "paldea.lock.interview": "The interview comes first: Rika is waiting in the first room.",
+  "leader.paldea-elite-four-rika.intro":
+    "No more questions! My Ground types will see if your feet are on solid ground.",
+  "leader.paldea-elite-four-rika.won":
+    "Now that's an answer! Go on, Poppy's next. Don't be fooled by her size.",
+  "leader.paldea-elite-four-poppy.intro":
+    "Hello! I'm Poppy! My Pokémon are all made of steel, so mind your fingers!",
+  "leader.paldea-elite-four-poppy.won": "Oh… I lost. I'm not crying! I'll go and get the next man.",
+  "leader.paldea-elite-four-larry.intro":
+    "Me again. Yes, I have two jobs. Here, it's Flying types. Don't ask me why.",
+  "leader.paldea-elite-four-larry.won":
+    "Good. That means I can leave on time. Hassel is in the next room.",
+  "leader.paldea-elite-four-hassel.intro":
+    "In class, I teach art. Here, my dragons paint with great strokes of their claws!",
+  "leader.paldea-elite-four-hassel.won":
+    "What passion… Forgive me, I always cry when I see something beautiful.",
+  "leader.paldea-elite-four-geeta.intro":
+    "I am Geeta, head of the League. The exam ends with me. Hide none of your talent.",
+  "leader.paldea-elite-four-geeta.won": "This is what Paldea was waiting for. The exam is over.",
+  "paldea.visit.gathering": "Meet the others",
+  "paldea.olim.call":
+    "Professor Sada speaking. The Zero Lab is at the very bottom of the crater. Come, and bring Koraidon.",
+  "paldea.arven.gathering":
+    "My mother hasn't spoken to me in years. I have a few things to tell her.",
+  "paldea.nemona.gathering": "A forbidden place full of very strong Pokémon? Of course I'm coming!",
+  "paldea.penny.gathering": "I'll handle the doors and the computers. Just don't ask me to run.",
+  "paldea.gathering.descent":
+    "The gate opens. Koraidon takes all four of you on its back and glides down into the crater.",
+  "paldea.visit.station": "Research station",
+  "paldea.station.journal":
+    "A journal lies on a table. In it, Sada describes a machine that brings Pokémon from the past.",
+  "paldea.penny.station":
+    "First lab lock released. Weird… this page is years old, and after it, nothing.",
+  "paldea.olim.station":
+    "Good. Move on to the next station. Be careful: what lives here has never known people.",
+  "paldea.arven.station":
+    "She didn't even say hello to me. She talks as if she were reading from a card.",
+  "paldea.site.station": "Force your way through",
+  "paldea.lock.station": "The lab's locks open station by station. There's still one behind you.",
+  "paldea.reward.station":
+    "The two Pokémon from the past back off. Penny releases the last locks: the lab is just below.",
+  "paldea.site.labDoor": "Zero Lab entrance",
+  "paldea.reward.labDoor":
+    'More Pokémon burst out! Nemona, Penny and Arven hold them back. "Get in, quick!" shouts Arven.',
+  "paldea.site.lab": "Zero Lab",
+  "leader.paldea-olim.intro":
+    "I'm not Sada. I'm a machine she made in her image; she died here, protecting your Koraidon. Help me shut down her invention… even if it forces me to fight you.",
+  "leader.paldea-olim.won":
+    "Thank you. The machine is slowing… No. She had planned one last guardian. Get back!",
+  "paldea.reward.lab":
+    "Your friends come running to join you. At the back of the room, something roars.",
+  "paldea.visit.farewell": "Face the guardian",
+  "paldea.farewell.rival":
+    "Another Koraidon, a larger one, steps out of the shadows. The machine locks all your Poké Balls. All but one.",
+  "paldea.farewell.koraidon":
+    "Your Koraidon trembles, then rises. It regains its battle form, and this time, the other one falls.",
+  "paldea.olim.sorry":
+    "Arven, I have all her memories. She loved you, and she never knew how to say it. I ask your forgiveness on her behalf.",
+  "paldea.olim.farewell":
+    "As long as I'm here, the machine will run. So I'm leaving with it, to see the past she dreamed of. Farewell, and thank you.",
+  "paldea.arven.farewell":
+    "Goodbye, Mum… Right. Who's hungry? I know a short cut… well, a very long short cut.",
+  "paldea.nemona.farewell": "Let's walk home, all four of us! With a battle at every bend!",
+  "paldea.gift.koraidon.place": "Call Koraidon",
+  "paldea.gift.koraidon.text":
+    "Koraidon has found its courage again. It rests its head against you: it wants to battle by your side.",
+  "paldea.visit.celebration": "Talk to Clavell",
+  "paldea.clavell.secret":
+    "What you did in Area Zero must stay between us. But I do want to thank you.",
+  "paldea.clavell.tournament":
+    "Nemona is organising a tournament in front of the academy. Arven, Mr. Jacq and Geeta have already signed up.",
+  "paldea.masterBall.got": "You received a Master Ball!",
+  "paldea.site.tournament": "Academy Ace Tournament",
+  "leader.paldea-tournament-arven.intro":
+    "Mabosstiff is in the stands, taking up all the room. Come on, let's give the crowd a treat!",
+  "leader.paldea-tournament-arven.won":
+    "Well played. I'm off to the kitchen: there'll be sandwiches for the final.",
+  "leader.paldea-tournament-jacq.intro":
+    "Your Pokédex is filling up nicely! Let's see if you followed the practical class too.",
+  "leader.paldea-tournament-jacq.won": "Full marks. I'll have to go over my own lessons again.",
+  "leader.paldea-tournament-geeta.intro":
+    "A final in front of the whole academy. I wouldn't have missed this for the world.",
+  "leader.paldea-tournament-geeta.won": "You keep on growing. Paldea has bright days ahead.",
+  "paldea.reward.tournament":
+    "The tournament is yours! The whole academy shouts your name, and Nemona already wants a rematch.",
+  "paldea.visit.shrines": "Attend history class",
+  "paldea.shrines.lesson":
+    "The lesson is about a king of Paldea and treasures so coveted that they became Pokémon. They were sealed away in shrines.",
+  "paldea.shrines.places":
+    "Two seals have just broken: one in Socarrat Trail, north of Casseroya Lake, the other in North Province (Area Two).",
 } as const satisfies Record<keyof typeof PALDEA_FR, string>;
 
 export const PALDEA_ES = {
@@ -325,4 +748,215 @@ export const PALDEA_ES = {
   "leader.grusha.intro": "La montaña no regala nada, y yo tampoco. No cojas frío.",
   "leader.grusha.won":
     "Creía que las pistas se habían acabado para mí. Me has recordado por qué me gustaban. Toma la medalla.",
+  "person.rika": "Cayena",
+  "person.sada-ai": "Prof. Albora",
+  "paldea.wording.titanBack":
+    "El dominante ha huido hacia su especia. ¡Se la come y vuelve con más fuerza!",
+  "paldea.arven.titans":
+    "¡Eh, tú tienes a Koraidon! Cinco Pokémon dominantes guardan las Especias Ocultas. Ayúdame a encontrarlas y cocinaré para ti.",
+  "paldea.cassiopeia.call":
+    "Suena tu SmartRotom. «Soy Casiopea. Quiero acabar con el Team Star. Vence a sus cinco líderes, cada cual en su base».",
+  "paldea.nemona.thirdBadge":
+    "¿Ya tienes tres medallas? Mi equipo también ha crecido. ¿Me enseñas el tuyo?",
+  "paldea.nemona.fifthBadge":
+    "¡Cinco medallas! Anoche soñé con esto. ¡Venga, un combate, aquí y ahora!",
+  "paldea.nemona.seventhBadge":
+    "¡Solo te falta una medalla para la Liga! A ver si aún me aguantas el ritmo.",
+  "paldea.nemona.champions":
+    "¡Lo has logrado! Ahora tenemos el mismo rango. ¡Por fin un combate en el que no tengo que contenerme!",
+  "paldea.site.cliff": "La Roca en el Muro",
+  "paldea.site.sky": "El Terror Volador",
+  "paldea.site.steel": "El Excavador de Acero",
+  "paldea.site.quake": "El Temblor de Tierra",
+  "paldea.site.dragon": "El Dragón Engañoso",
+  "paldea.site.lighthouse": "Damián, en el faro",
+  "paldea.reward.cliff":
+    "Crabrawler se desploma contra el acantilado. Una hierba brilla en la cueva que guardaba.",
+  "paldea.reward.sky":
+    "Bombirdier suelta su última roca y huye. Su nido esconde una hierba amarga.",
+  "paldea.reward.steel":
+    "Orthworm se hunde en la tierra para siempre. Deja un túnel y, al fondo, una hierba salada.",
+  "paldea.reward.quake":
+    "Colmilargo ya no se mueve. ¿De dónde sale un Pokémon así? La hierba ácida crece justo detrás.",
+  "paldea.reward.dragon":
+    "¡El verdadero dominante era el pequeño Tatsugiri! Te deja la última hierba, en la isla.",
+  "paldea.reward.lighthouse":
+    "Damián recibe una llamada: su madre, la Prof. Albora, os espera en el fondo del Área Cero. Irá contigo.",
+  "paldea.visit.sweet": "Probar la Especia Oculta Dulce",
+  "paldea.visit.bitter": "Probar la Especia Oculta Amarga",
+  "paldea.visit.salty": "Probar la Especia Oculta Salada",
+  "paldea.visit.sour": "Probar la Especia Oculta Ácida",
+  "paldea.visit.spicy": "Probar la Especia Oculta Picante",
+  "paldea.arven.sweet":
+    "¡Una Especia Oculta! El Libro Escarlata decía la verdad. Espera, saco el pan y el cuchillo.",
+  "paldea.herb.sweet":
+    "Koraidon te roba medio bocadillo. Le tiemblan las patas: ¡sale disparado como el viento!",
+  "paldea.arven.sweetAfter":
+    "El otro bocadillo es para Mabosstiff. Lleva mucho tiempo herido y nada lo cura. Mira… ¡ha abierto los ojos!",
+  "paldea.arven.bitter": "Esta es amarga. Hace falta queso, y mucho. Confía en mí.",
+  "paldea.herb.bitter":
+    "Koraidon se traga su parte, corre hacia el agua y se zambulle. ¡Vuelve a nadar!",
+  "paldea.arven.bitterAfter":
+    "¡Mabosstiff se lo ha comido todo él solo! Hacía meses. El Lago Cazola esconde otro dominante, y ahora podrás cruzarlo.",
+  "paldea.arven.salty":
+    "¡Sal, por fin! Con jamón a la plancha quedará perfecto. Siéntate, yo me encargo.",
+  "paldea.herb.salty":
+    "Koraidon salta por encima de Damián para coger su bocadillo. Nunca había saltado tan alto.",
+  "paldea.arven.saltyAfter":
+    "Mabosstiff resultó herido en el Área Cero. Fui yo quien lo llevó. Hoy ha ladrado. Gracias.",
+  "paldea.arven.sour":
+    "Un Pokémon así… Fue una bestia de esas la que hirió a Mabosstiff. Venga, a cocinar. Eso me calmará.",
+  "paldea.herb.sour":
+    "Koraidon trepa a una roca, abre su gorguera y planea hasta ti, con mucho orgullo.",
+  "paldea.arven.sourAfter":
+    "¡Mabosstiff se ha levantado! ¡Ha caminado hasta mí! Solo falta una especia.",
+  "paldea.arven.spicy": "La última. Mi mejor receta. Por favor, Mabosstiff… pruébalo.",
+  "paldea.herb.spicy":
+    "Mabosstiff se levanta, ladra y derriba a Damián, que ríe y llora a la vez. Koraidon trepa por el acantilado para ver mejor.",
+  "paldea.arven.spicyAfter":
+    "Está curado. Gracias a ti. Ven a verme al faro del Sendero de Cahíz, tengo que pedirte algo.",
+  "leader.paldea-arven-herbs.intro":
+    "Mi madre nos llama desde el Área Cero. Es peligroso: quiero ver de qué eres capaz. Mabosstiff nos mira, ¡así que lo daré todo!",
+  "leader.paldea-arven-herbs.won":
+    "Contigo puedo volver allí. Mabosstiff, tú nos esperarás aquí, al sol.",
+  "paldea.site.segin": "Base del Escuadrón Segin",
+  "paldea.site.schedar": "Base del Escuadrón Schedar",
+  "paldea.site.tsih": "Base del Escuadrón Tsih",
+  "paldea.site.ruchbah": "Base del Escuadrón Ruchbah",
+  "paldea.site.caph": "Base del Escuadrón Caph",
+  "paldea.site.yard": "El patio, de noche",
+  "leader.paldea-star-giacomo.intro":
+    "¿Quién ha parado mi música? ¿Quieres mi medalla Star? ¡Ven a bailar en la oscuridad!",
+  "leader.paldea-star-giacomo.won":
+    "Fin de la canción… Las reglas son las reglas: ya no soy el líder.",
+  "leader.paldea-star-mela.intro":
+    "Hay que tener valor para venir aquí. ¡Voy a caldear el ambiente!",
+  "leader.paldea-star-mela.won":
+    "Me he apagado… Bueno. Luchas bien para ser alguien a quien quería odiar.",
+  "leader.paldea-star-atticus.intro": "¡Alto ahí! Nadie cruza este bosque sin probar mi veneno.",
+  "leader.paldea-star-atticus.won":
+    "Mi acero se ha quebrado. Toma mi medalla, y quede a salvo el honor.",
+  "leader.paldea-star-ortega.intro":
+    "¡Me estás ensuciando la alfombra! ¡Mis Pokémon de tipo Hada te enseñarán la salida!",
+  "leader.paldea-star-ortega.won": "¡No es justo! Lo tenía todo medido al milímetro…",
+  "leader.paldea-star-eri.intro":
+    "Todos mis amigos han caído. Soy la última, y no voy a retroceder.",
+  "leader.paldea-star-eri.won": "Lo he dado todo. Perdón, amigos. Perdón, jefa…",
+  "paldea.reward.segin":
+    "Anán te entrega su medalla Star. Componía la música del grupo. «Sin ellos, comía solo», dice.",
+  "paldea.reward.schedar":
+    "Melo te entrega su medalla Star. Aún espera el regreso de su «gran jefa», a la que nadie ha visto nunca.",
+  "paldea.reward.tsih":
+    "Henzo te entrega su medalla Star. En la academia se burlaban de sus gustos; el grupo llevaba la ropa que él hacía.",
+  "paldea.reward.ruchbah":
+    "Gus te entrega su medalla Star. Un día, los cinco plantaron cara a sus acosadores. La gente solo recordó el ruido.",
+  "paldea.reward.caph":
+    "Erin te entrega la medalla Star que defendía. Ya no queda líder en esta puerta.",
+  "paldea.clavell.yard":
+    "Casiopea te ha citado aquí, lo sé. Yo también he investigado. Antes de juzgar a estos estudiantes, quiero entender por qué luchas.",
+  "paldea.clavell.won":
+    "Ya veo. Has escuchado a estos estudiantes mejor que nosotros. Alguien más te espera en la sombra.",
+  "paldea.clavell.lost": "Tómate un respiro. Me quedo aquí, la noche aún es larga.",
+  "leader.paldea-penny.intro":
+    "Casiopea… soy yo. El Team Star fue idea mía. Quiero evitar que expulsen a los demás. Así que vénceme y acabemos con esto.",
+  "leader.paldea-penny.won": "Entonces se acabó. Eran lo más valioso que tenía, ¿sabes?",
+  "paldea.reward.yard":
+    "Clavel hace pasar a los cinco líderes. Reconocen la voz de Noa. No habrá expulsiones, y el Team Star continúa.",
+  "paldea.visit.interview": "Hacer la entrevista de la Liga",
+  "paldea.rika.interview":
+    "Siéntate, vamos a charlar. ¿Por qué quieres superar la Liga? ¿Y quién te lo puso más difícil por el camino?",
+  "paldea.interview.answer":
+    "Hablas de tus ocho medallas, de tus Pokémon y de los combates perdidos. Cayena escucha sin apuntar nada.",
+  "paldea.rika.passed":
+    "Claro y sincero. ¡Entrevista superada! Ahora, la práctica: primero te enfrentas a mí.",
+  "paldea.lock.interview": "Primero la entrevista: Cayena te espera en la primera sala.",
+  "leader.paldea-elite-four-rika.intro":
+    "¡Se acabaron las preguntas! Mis Pokémon de tipo Tierra verán si tienes los pies en el suelo.",
+  "leader.paldea-elite-four-rika.won":
+    "¡Eso sí que es una respuesta! Sigue, te espera Pola. No te fíes de su tamaño.",
+  "leader.paldea-elite-four-poppy.intro":
+    "¡Hola! ¡Soy Pola! Mis Pokémon son de acero, ¡así que cuidado con los dedos!",
+  "leader.paldea-elite-four-poppy.won":
+    "Oh… He perdido. ¡No estoy llorando! Voy a buscar al señor siguiente.",
+  "leader.paldea-elite-four-larry.intro":
+    "Otra vez yo. Sí, tengo dos trabajos. Aquí me toca el tipo Volador. No me pregunte por qué.",
+  "leader.paldea-elite-four-larry.won":
+    "Bien. Así podré salir a mi hora. Hesperio está en la sala siguiente.",
+  "leader.paldea-elite-four-hassel.intro":
+    "En clase enseño arte. ¡Aquí, mis dragones pintan a zarpazos!",
+  "leader.paldea-elite-four-hassel.won":
+    "Qué ímpetu… Perdona, siempre lloro ante las cosas bellas.",
+  "leader.paldea-elite-four-geeta.intro":
+    "Soy Ságita, al frente de la Liga. El examen termina conmigo. No me escondas nada de tu talento.",
+  "leader.paldea-elite-four-geeta.won": "Esto es lo que Paldea esperaba. El examen ha terminado.",
+  "paldea.visit.gathering": "Reunirte con los demás",
+  "paldea.olim.call":
+    "Aquí la Prof. Albora. El Laboratorio Cero está en el fondo del foso. Venid, y traed a Koraidon.",
+  "paldea.arven.gathering": "Mi madre lleva años sin hablarme. Tengo un par de cosas que decirle.",
+  "paldea.nemona.gathering": "¿Un sitio prohibido, lleno de Pokémon fortísimos? ¡Claro que voy!",
+  "paldea.penny.gathering": "Yo me ocupo de las puertas y los ordenadores. No me pidáis que corra.",
+  "paldea.gathering.descent":
+    "La puerta se abre. Koraidon os lleva a los cuatro en el lomo y planea hacia el fondo del foso.",
+  "paldea.visit.station": "Unidad de observación",
+  "paldea.station.journal":
+    "Hay un diario en una mesa. En él, Albora habla de una máquina que trae Pokémon del pasado.",
+  "paldea.penny.station":
+    "Primer cierre del laboratorio abierto. Qué raro… esta página es de hace años, y después, nada más.",
+  "paldea.olim.station":
+    "Bien. Avanzad hasta la siguiente unidad. Tened cuidado: lo que vive aquí no conoce a los humanos.",
+  "paldea.arven.station": "Ni siquiera me ha saludado. Habla como si leyera una ficha.",
+  "paldea.site.station": "Abrirse paso",
+  "paldea.lock.station":
+    "Los cierres del laboratorio se abren unidad por unidad. Aún queda uno detrás de ti.",
+  "paldea.reward.station":
+    "Los dos Pokémon del pasado retroceden. Noa abre los últimos cierres: el laboratorio está justo debajo.",
+  "paldea.site.labDoor": "Entrada del Laboratorio Cero",
+  "paldea.reward.labDoor":
+    "¡Salen más Pokémon! Mencía, Noa y Damián los contienen. «¡Entra, rápido!», grita Damián.",
+  "paldea.site.lab": "Laboratorio Cero",
+  "leader.paldea-olim.intro":
+    "No soy Albora. Soy una máquina que hizo a su imagen; ella murió aquí, protegiendo a tu Koraidon. Ayúdame a apagar su invento… aunque me obligue a combatir contra ti.",
+  "leader.paldea-olim.won":
+    "Gracias. La máquina se detiene… No. Había previsto un último guardián. ¡Atrás!",
+  "paldea.reward.lab": "Tus amigos llegan corriendo. Al fondo de la sala, algo ruge.",
+  "paldea.visit.farewell": "Plantar cara al guardián",
+  "paldea.farewell.rival":
+    "Otro Koraidon, más grande, sale de la sombra. La máquina bloquea todas vuestras Poké Balls. Todas menos una.",
+  "paldea.farewell.koraidon":
+    "Tu Koraidon tiembla, y luego se alza. Recupera su forma de combate, y esta vez es el otro quien cae.",
+  "paldea.olim.sorry":
+    "Damián, tengo todos sus recuerdos. Te quería, y no supo decírtelo. Te pido perdón por ella.",
+  "paldea.olim.farewell":
+    "Mientras yo esté aquí, la máquina seguirá en marcha. Así que me voy con ella, a ver ese pasado con el que soñaba. Adiós, y gracias.",
+  "paldea.arven.farewell":
+    "Adiós, mamá… Bueno. ¿Quién tiene hambre? Conozco un atajo… bueno, un atajo muy largo.",
+  "paldea.nemona.farewell": "¡Volvemos a pie, los cuatro! ¡Y un combate en cada curva!",
+  "paldea.gift.koraidon.place": "Llamar a Koraidon",
+  "paldea.gift.koraidon.text":
+    "Koraidon ha recuperado el valor. Apoya la cabeza en ti: quiere combatir a tu lado.",
+  "paldea.visit.celebration": "Hablar con Clavel",
+  "paldea.clavell.secret":
+    "Lo que hicisteis en el Área Cero debe quedar entre nosotros. Pero quiero darte las gracias.",
+  "paldea.clavell.tournament":
+    "Mencía organiza un torneo ante la academia. Damián, Cinio y Ságita ya se han apuntado.",
+  "paldea.masterBall.got": "¡Recibes una Master Ball!",
+  "paldea.site.tournament": "Torneo de la academia",
+  "leader.paldea-tournament-arven.intro":
+    "Mabosstiff está en las gradas y ocupa todo el sitio. ¡Venga, demos un festín al público!",
+  "leader.paldea-tournament-arven.won":
+    "Bien jugado. Vuelvo a la cocina: habrá bocadillos para la final.",
+  "leader.paldea-tournament-jacq.intro":
+    "¡Tu Pokédex se llena bien! Veamos si también entendiste la clase práctica.",
+  "leader.paldea-tournament-jacq.won":
+    "Matrícula de honor. Tendré que repasar mis propias lecciones.",
+  "leader.paldea-tournament-geeta.intro":
+    "Una final ante toda la academia. No me lo habría perdido por nada del mundo.",
+  "leader.paldea-tournament-geeta.won": "Sigues creciendo. A Paldea le esperan días brillantes.",
+  "paldea.reward.tournament":
+    "¡El torneo es tuyo! Toda la academia grita tu nombre, y Mencía ya pide la revancha.",
+  "paldea.visit.shrines": "Ir a clase de Historia",
+  "paldea.shrines.lesson":
+    "La lección habla de un rey de Paldea y de unos tesoros tan codiciados que se volvieron Pokémon. Los encerraron en santuarios.",
+  "paldea.shrines.places":
+    "Dos sellos acaban de ceder: uno en la Alameda Socarrada, al norte del Lago Cazola, y otro en el Área 2 del norte.",
 } as const satisfies Record<keyof typeof PALDEA_FR, string>;
