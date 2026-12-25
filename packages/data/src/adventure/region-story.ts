@@ -209,7 +209,7 @@ export type ObedienceStep = { readonly level: number } & (
   | { readonly flag: string }
 );
 
-/** Les textes communs qu'une région peut dire à sa façon : les épreuves et les tampons d'Alola, les dominants de Paldea. */
+/** Les textes communs qu'une région dit à sa façon : les épreuves d'Alola, la Ligue de Galar, les dominants de Paldea. */
 export type RegionWording =
   | "menu.gym"
   | "gym.trainer"
@@ -219,7 +219,8 @@ export type RegionWording =
   | "adventure.saveSummary"
   | "travel.first"
   | "trial.next"
-  | "trial.totem";
+  | "trial.totem"
+  | "league.lost";
 
 export interface RegionStory<Text extends string> {
   /** Ce qui remplace un texte commun dans cette région. */
