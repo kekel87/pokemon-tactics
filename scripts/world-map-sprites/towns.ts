@@ -1,5 +1,5 @@
 /**
- * Icônes des villes de Kanto, de Johto et de Hoenn (plans 253, 322 et 326), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
+ * Icônes des villes de Kanto, de Johto, de Hoenn et de Sinnoh (plans 253, 322, 326 et 328), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
  * socle, en vue de face légèrement plongeante. Codes : Centre Pokémon = toit rouge et Poké Ball, Boutique = toit
  * bleu et « M », Arène = toit orange et insigne doré. Le pied (bas centre) se pose un peu sous le nœud ; le rang de
  * devant laisse un passage de 6 pixels sur l'axe, les routes passant par-dessus l'icône.
@@ -670,5 +670,114 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 31, 17),
     ]),
     "ever-grande-city": compose(50, [at(league(), 0, 0)]),
+    "twinleaf-town": compose(46, [
+      at(shrub(), 0, 3),
+      at(houseWide("red"), 10, 0),
+      at(house("red"), 0, 16),
+      at(house("red"), 28, 16),
+    ]),
+    "sandgem-town": compose(56, [
+      at(oakLab(), 14, 0),
+      at(shrub(), 2, 5),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "jubilife-city": compose(76, [
+      at(silphTower(), 25, 0),
+      at(departmentStore(), 0, 4),
+      at(houseWide("teal"), 50, 14),
+      at(center, 8, 36),
+      at(shop, 42, 38),
+    ]),
+    "oreburgh-city": compose(56, [
+      at(arena, 0, 0),
+      at(charcoalKiln(), 34, 2),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "floaroma-town": compose(56, [
+      at(shrub(), 3, 5),
+      at(houseWide("green"), 16, 0),
+      at(shrub(), 43, 5),
+      at(center, 0, 17),
+      at(shop, 32, 19),
+    ]),
+    "eterna-city": compose(56, [
+      at(arena, 0, 0),
+      at(house("slate"), 34, 2),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "hearthome-city": compose(64, [
+      at(danceTheater(), 15, 0),
+      at(arena, 0, 19),
+      at(center, 38, 19),
+    ]),
+    "solaceon-town": compose(56, [
+      at(house("straw"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("straw"), 34, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "veilstone-city": compose(64, [
+      at(departmentStore(), 0, 0),
+      at(arena, 34, 6),
+      at(center, 3, 30),
+      at(houseWide("slate"), 37, 31),
+    ]),
+    "pastoria-city": compose(64, [
+      at(arena, 0, 2),
+      at(safariGate(), 34, 2),
+      at(center, 3, 22),
+      at(shop, 36, 24),
+    ]),
+    "celestic-town": compose(56, [
+      at(house("brown"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("brown"), 34, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "canalave-city": compose(64, [
+      at(arena, 0, 0),
+      at(harborOffice(), 32, 2),
+      at(center, 4, 21),
+      at(shop, 35, 23),
+    ]),
+    "snowpoint-city": compose(56, [
+      at(arena, 15, 0),
+      at(house("slate"), 0, 4),
+      at(house("slate"), 38, 4),
+      at(center, 0, 20),
+      at(shop, 32, 22),
+    ]),
+    "sunyshore-city": compose(64, [
+      at(arena, 0, 2),
+      at(windTurbine(), 38, 0),
+      at(center, 3, 22),
+      at(shop, 36, 24),
+    ]),
+    "pokemon-league": compose(50, [at(league(), 0, 0)]),
+    "fight-area": compose(56, [
+      at(houseWide("red"), 0, 2),
+      at(harborOffice(), 28, 0),
+      at(center, 0, 19),
+      at(shop, 32, 21),
+    ]),
+    "survival-area": compose(56, [
+      at(house("brown"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("slate"), 34, 1),
+      at(shop, 3, 20),
+      at(center, 31, 18),
+    ]),
+    "resort-area": compose(56, [
+      at(houseWide("teal"), 0, 2),
+      at(shrub(), 30, 5),
+      at(shrub(), 43, 5),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
   };
 }

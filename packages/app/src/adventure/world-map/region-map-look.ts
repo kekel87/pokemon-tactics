@@ -107,4 +107,5 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
     // Le cratère du Mont Chimnée, déjà peint par le prototype.
     volcano: { x: 1237, y: 588 },
   },
+  [AdventureRegionId.Sinnoh]: { atlas: "world-map-sinnoh", siteLabels: {}, mistSeams: [] },
 };

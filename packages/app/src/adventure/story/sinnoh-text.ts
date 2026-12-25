@@ -1,0 +1,381 @@
+/** Les textes de Sinnoh (plan 328), dans les trois langues ; `story-text.ts` les ajoute au script commun. */
+export const SINNOH_FR = {
+  "person.rowan": "Prof. Sorbier",
+  "person.dawn": "Aurore",
+  "person.barry": "René",
+  "person.cyrus": "Hélio",
+  "person.roark": "Pierrick",
+  "person.cheryl": "Sara",
+  "person.cynthia": "Cynthia",
+  "sinnoh.rowan.hello": "Bienvenue à Sinnoh, dans le monde des Pokémon !",
+  "sinnoh.rowan.me":
+    "Je m'appelle Sorbier. J'étudie l'évolution des Pokémon, et je rentre de quatre ans à Kanto.",
+  "sinnoh.rowan.world":
+    "Ici, les dresseurs dirigent leurs Pokémon sur le terrain, case par case. Il faut les comprendre autant que les commander.",
+  "sinnoh.rowan.askName": "Mais dis-moi, quel est ton nom ?",
+  "sinnoh.barry.lake":
+    "Dis, {name}, tu as vu la télé ? Le Prof. Sorbier est de retour ! On va lui demander un Pokémon. Tu traînes, et tu me dois dix millions !",
+  "sinnoh.rowan.grass":
+    "Halte ! Vous alliez entrer dans les hautes herbes sans Pokémon ? … Hum. Vous aimez vraiment les Pokémon, tous les deux ?",
+  "sinnoh.rowan.briefcase": "Alors je vous en confie un chacun. Ouvre cette mallette, {name}.",
+  "sinnoh.rowan.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
+  "sinnoh.rowan.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
+  "sinnoh.barry.pick": "Tu as fini ? Alors moi, je prends {pokemon} !",
+  "sinnoh.rowan.trainer":
+    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
+  "sinnoh.barry.challenge":
+    "{name}, on a chacun notre Pokémon. Tu sais ce que ça veut dire ? Je te défie, tout de suite !",
+  "sinnoh.rowan.champion":
+    "{name}, le Maître de la Ligue ? Ta réputation a traversé la mer. J'ai trois Pokémon de Sinnoh dans cette mallette : prends-en un.",
+  "sinnoh.barry.hey":
+    "Un Maître, ici ? Prof, moi aussi j'en veux un ! Je vais le battre, et ce sera moi, le plus grand !",
+  "sinnoh.barry.wonFirst":
+    "Quoi ? J'ai perdu ? … Bon, c'est décidé : je serai le plus grand dresseur du monde, et vite !",
+  "sinnoh.barry.lostFirst": "J'ai gagné ! Mon Pokémon et moi, on ira loin. Entraîne-toi, {name} !",
+  "sinnoh.barry.afterFirst":
+    "Au fait, on dit qu'un Pokémon mystérieux dort au Lac Vérité, juste à côté. On va voir ? Le dernier arrivé paie l'amende !",
+  "sinnoh.rowan.hallOfFame":
+    "Je t'ai confié un Pokémon sur la Route 201, et te voilà Maître de la Ligue. J'étudie depuis soixante ans, et j'apprends encore : merci, {name}.",
+  "sinnoh.visit.lakeVerity": "Aller au bord de l'eau",
+  "sinnoh.cyrus.lake":
+    "Le temps qui coule, l'espace qui s'étend… Un jour, tout cela sera à moi. En attendant, dors au fond de ton lac, Pokémon de légende.",
+  "sinnoh.cyrus.leave": "Je m'appelle Hélio. Écarte-toi, laisse-moi passer.",
+  "sinnoh.barry.afterLake":
+    "C'était qui, ce type ? Bizarre… Bon, moi je file remercier le Prof. Sorbier, à Littorella. Dépêche-toi, {name} !",
+  "sinnoh.visit.rowanLab": "Labo du Prof. Sorbier",
+  "sinnoh.rowan.pokedex":
+    "Ton Pokémon a l'air heureux : il est à toi. J'ai une demande, {name}. Je veux voir tous les Pokémon de Sinnoh. Prends ce Pokédex et va les rencontrer !",
+  "sinnoh.rowan.pokedexOwned":
+    "Ton Pokémon a l'air heureux : il est à toi. Et tu as déjà un Pokédex ? Parfait. Je veux voir tous les Pokémon de Sinnoh : va les rencontrer, {name} !",
+  "sinnoh.pokedex.got": "Tu obtiens le Pokédex !",
+  "sinnoh.dawn.balls":
+    "Moi, c'est Aurore : j'aide le professeur, avec le même Pokédex que toi. Affaiblis un Pokémon sauvage, puis lance une Poké Ball. Tiens, en voilà quelques-unes !",
+  "sinnoh.balls.got": "Tu obtiens 5 Poké Balls !",
+  "sinnoh.dawn.jubilife":
+    "Féli-Cité est après la Route 202. Et si tu cherches une Arène, la première est à Charbourg, de l'autre côté de la Route 203.",
+  "sinnoh.rival.route203":
+    "{name} ! Tu as progressé, depuis la Route 201 ? Moi oui ! Je m'entraîne pour l'Arène de Charbourg, et tu vas me servir d'échauffement !",
+  "sinnoh.rival.won":
+    "Quoi ? C'est déjà fini ? … La prochaine fois, je gagne. Et je ne serai pas en retard !",
+  "sinnoh.rival.lost":
+    "J'ai gagné ! Normal, je serai le plus grand dresseur du monde. Va te soigner, {name} !",
+  "sinnoh.rival.site": "{name} ! Tu tombes bien, un combat, vite !",
+  "sinnoh.site.trainersSchool": "École des Dresseurs",
+  "sinnoh.reward.trainersSchool":
+    "Les élèves notent tout au tableau. Pour te remercier de la leçon, ils te donnent une Super Potion.",
+  "sinnoh.visit.roark": "Parler au jeune mineur",
+  "sinnoh.roark.mine":
+    "Attention, je casse un rocher ! Voilà : avec Éclate-Roc, un Pokémon ouvre les passages bouchés. Tu me cherchais ? Je suis Pierrick, le champion de Charbourg.",
+  "sinnoh.roark.back": "Je remonte à l'Arène. Viens me défier quand tu te sens prêt !",
+  "leader.roark.intro":
+    "Bienvenue à l'Arène de Charbourg ! Je suis Pierrick, un champion parmi d'autres. Montre-moi ta force, et le cran de tes Pokémon !",
+  "leader.roark.won":
+    "Quoi ? Mes Pokémon ont perdu ? C'est gênant, devant un dresseur sans badge… mais tu étais plus fort. Prends le Badge Charbon !\nAvec lui et Éclate-Roc, tu passeras le Chemin Rocheux, après Féli-Cité.",
+  "sinnoh.site.jubilifeGalactic": "Aider le Prof. Sorbier",
+  "sinnoh.lock.jubilifeGalactic":
+    "Le Prof. Sorbier discute avec deux drôles de types en combinaison. L'Arène de Charbourg d'abord.",
+  "sinnoh.reward.jubilifeGalactic":
+    "Les deux sbires de la Team Galaxie filent. « Quand un Pokémon évolue, il libère de l'énergie : ils voulaient me voler mes recherches », dit le Prof. Sorbier. « Merci, {name}. »",
+  "sinnoh.site.floaromaMeadow": "Pré de Floraville",
+  "sinnoh.reward.floaromaMeadow":
+    "Les sbires de la Team Galaxie lâchent le miel et une clé. Tu obtiens la Clé Parc Éolien !",
+  "sinnoh.site.valleyWindworks": "Entrer dans la centrale",
+  "sinnoh.lock.windworks":
+    "La porte est fermée à clé. Un sbire de la Team Galaxie ricane : « La clé ? Les copains l'ont, au Pré de Floraville. Euh… oublie ça ! »",
+  "sinnoh.reward.valleyWindworks":
+    "Mars soupire : « Bon, la Team Galaxie s'en va. Notre Boss veut créer un nouveau monde, et il lui faut beaucoup d'énergie… » Une fillette court embrasser son papa : le Parc Éolien est libre !",
+  "sinnoh.visit.cheryl": "Parler à la voyageuse",
+  "sinnoh.cheryl.hello":
+    "Je m'appelle Sara. Je n'osais pas traverser la forêt toute seule : on dit que la Team Galaxie y rôde… Laisse-moi soigner tes Pokémon !",
+  "sinnoh.cheryl.moss":
+    "Un rocher couvert de mousse pousse au cœur de cette forêt. Il paraît qu'Évoli y change… Bonne route, {name} !",
+  "sinnoh.visit.eternaStatue": "Voir la statue",
+  "sinnoh.barry.statue":
+    "{name}, viens voir la statue ! C'est un Pokémon très ancien… Oh, le type du lac est encore là !",
+  "sinnoh.cyrus.statue":
+    "Dialga et Palkia, maîtres du temps et de l'espace, réunis en une seule statue… Une légende. Mais il me la faut.",
+  "sinnoh.cynthia.statue":
+    "Je m'appelle Cynthia, j'étudie les mythes des Pokémon. Toi qui portes un Pokédex, tu les rencontreras peut-être un jour. L'Arène est à deux pas : Flo t'y attend.",
+  "leader.gardenia.intro":
+    "Tu m'as trouvée ! Je suis Flo, la championne de Vestigion, et je connais les Pokémon Plante sur le bout des doigts. On y va ?",
+  "leader.gardenia.won":
+    "Waouh ! Tu es vraiment doué ! Ça a dû être dur d'élever tes Pokémon aussi bien. Prends le Badge Forêt : tu l'as mérité !",
+  "sinnoh.lock.lake":
+    "René t'attrape par le bras : « Pas par là ! Le Lac Vérité d'abord, tu as promis ! »",
+  "sinnoh.lock.pokedex": "Aurore te fait signe : « Le professeur t'attend au labo ! »",
+  "sinnoh.lock.surf":
+    "L'eau barre la route. Avec la CS Surf et le Badge Palustre, un Pokémon pourrait te porter.",
+  "sinnoh.lock.gymRoark":
+    "L'Arène est vide. Un mineur te renseigne : « Pierrick, le champion ? Il est au travail, à la Mine de Charbourg. »",
+  "sinnoh.lock.rockSmash":
+    "Des rochers bouchent la grotte. Avec la CS Éclate-Roc et le Badge Charbon, on pourrait les casser.",
+  "sinnoh.lock.jubilife":
+    "Aurore t'appelle, essoufflée : « Des types bizarres embêtent le professeur, à Féli-Cité ! Viens nous aider ! »",
+  "sinnoh.lock.bicycle": "Une pente boueuse, impossible à monter à pied. Il faudrait un vélo.",
+  "sinnoh.lock.route205":
+    "Un sbire de la Team Galaxie bloque la Route 205 : « On ne passe pas tant qu'on n'a pas fini, au Parc Éolien ! »",
+  "sinnoh.lock.unfinished":
+    "Sinnoh s'arrête ici pour l'instant : la suite arrivera avec le reste de l'Aventure.",
+  "item.works-key": "Clé Parc Éolien",
+  "badge.coal-badge": "Badge Charbon",
+  "badge.forest-badge": "Badge Forêt",
+  "badge.relic-badge": "Badge Fantôme",
+  "badge.cobble-badge": "Badge Pavé",
+  "badge.fen-badge": "Badge Palustre",
+  "badge.mine-badge": "Badge Mine",
+  "badge.icicle-badge": "Badge Glaçon",
+  "badge.beacon-badge": "Badge Phare",
+};
+
+export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
+  "person.rowan": "Prof. Rowan",
+  "person.dawn": "Dawn",
+  "person.barry": "Barry",
+  "person.cyrus": "Cyrus",
+  "person.roark": "Roark",
+  "person.cheryl": "Cheryl",
+  "person.cynthia": "Cynthia",
+  "sinnoh.rowan.hello": "Welcome to Sinnoh, in the world of Pokémon!",
+  "sinnoh.rowan.me":
+    "My name is Rowan. I study how Pokémon evolve, and I'm just back from four years in Kanto.",
+  "sinnoh.rowan.world":
+    "Here, trainers lead their Pokémon on the field, tile by tile. You must understand them as much as command them.",
+  "sinnoh.rowan.askName": "Now tell me, what is your name?",
+  "sinnoh.barry.lake":
+    "Hey, {name}, did you see the TV? Prof. Rowan is back! Let's go ask him for a Pokémon. If you're late, you owe me ten million!",
+  "sinnoh.rowan.grass":
+    "Stop! You were about to walk into the tall grass without a Pokémon? … Hm. Do you two truly love Pokémon?",
+  "sinnoh.rowan.briefcase": "Then I will entrust you with one each. Open this briefcase, {name}.",
+  "sinnoh.rowan.choose": "{name}, which of these three Pokémon do you choose?",
+  "sinnoh.rowan.confirm": "{pokemon}? Is that your final choice?",
+  "sinnoh.barry.pick": "Are you done? Then I'm taking {pokemon}!",
+  "sinnoh.rowan.trainer":
+    "On the field, you're there too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
+  "sinnoh.barry.challenge":
+    "{name}, we each have a Pokémon now. You know what that means? I challenge you, right now!",
+  "sinnoh.rowan.champion":
+    "{name}, the League Champion? Your fame has crossed the sea. I have three Pokémon of Sinnoh in this briefcase: take one.",
+  "sinnoh.barry.hey":
+    "A Champion, here? Professor, I want one too! I'll beat him, and then I'll be the greatest!",
+  "sinnoh.barry.wonFirst":
+    "What? I lost? … Fine, it's settled: I'll be the greatest trainer in the world, and fast!",
+  "sinnoh.barry.lostFirst": "I won! My Pokémon and I will go far. Keep training, {name}!",
+  "sinnoh.barry.afterFirst":
+    "By the way, they say a mysterious Pokémon sleeps in Lake Verity, right nearby. Shall we look? Last one there pays the fine!",
+  "sinnoh.rowan.hallOfFame":
+    "I entrusted you with a Pokémon on Route 201, and now you are the League Champion. After sixty years of study, I am still learning: thank you, {name}.",
+  "sinnoh.visit.lakeVerity": "Walk to the shore",
+  "sinnoh.cyrus.lake":
+    "The flowing time, the expanding space… One day, it will all be mine. Until then, sleep at the bottom of your lake, Pokémon of legend.",
+  "sinnoh.cyrus.leave": "My name is Cyrus. Step aside and let me pass.",
+  "sinnoh.barry.afterLake":
+    "Who was that guy? Weird… Anyway, I'm off to thank Prof. Rowan in Sandgem Town. Hurry up, {name}!",
+  "sinnoh.visit.rowanLab": "Prof. Rowan's Lab",
+  "sinnoh.rowan.pokedex":
+    "Your Pokémon looks happy: it is yours. I have a request, {name}. I want to see every Pokémon in Sinnoh. Take this Pokédex and go meet them!",
+  "sinnoh.rowan.pokedexOwned":
+    "Your Pokémon looks happy: it is yours. And you already have a Pokédex? Perfect. I want to see every Pokémon in Sinnoh: go meet them, {name}!",
+  "sinnoh.pokedex.got": "You got the Pokédex!",
+  "sinnoh.dawn.balls":
+    "I'm Dawn: I help the Professor, with the same Pokédex as you. Weaken a wild Pokémon, then throw a Poké Ball. Here, take a few!",
+  "sinnoh.balls.got": "You got 5 Poké Balls!",
+  "sinnoh.dawn.jubilife":
+    "Jubilife City is past Route 202. And if you're looking for a Gym, the first one is in Oreburgh City, on the far side of Route 203.",
+  "sinnoh.rival.route203":
+    "{name}! Have you improved since Route 201? I have! I'm training for the Oreburgh Gym, and you'll be my warm-up!",
+  "sinnoh.rival.won": "What? It's over already? … Next time, I win. And I won't be late!",
+  "sinnoh.rival.lost":
+    "I won! Of course, I'm going to be the greatest trainer in the world. Go heal up, {name}!",
+  "sinnoh.rival.site": "{name}! Perfect timing. A battle, quick!",
+  "sinnoh.site.trainersSchool": "Trainers' School",
+  "sinnoh.reward.trainersSchool":
+    "The students write it all on the blackboard. To thank you for the lesson, they give you a Super Potion.",
+  "sinnoh.visit.roark": "Talk to the young miner",
+  "sinnoh.roark.mine":
+    "Careful, I'm smashing a rock! There: with Rock Smash, a Pokémon can clear blocked paths. You were looking for me? I'm Roark, the Oreburgh Gym Leader.",
+  "sinnoh.roark.back": "I'm heading back up to the Gym. Come challenge me when you feel ready!",
+  "leader.roark.intro":
+    "Welcome to the Oreburgh Gym! I'm Roark, just one Gym Leader among others. Show me your strength, and your Pokémon's grit!",
+  "leader.roark.won":
+    "What? My Pokémon lost? That's embarrassing, against a trainer with no badges… but you were stronger. Take the Coal Badge!\nWith it and Rock Smash, you can cross the Ravaged Path, past Jubilife City.",
+  "sinnoh.site.jubilifeGalactic": "Help Prof. Rowan",
+  "sinnoh.lock.jubilifeGalactic":
+    "Prof. Rowan is talking with two odd people in jumpsuits. The Oreburgh Gym comes first.",
+  "sinnoh.reward.jubilifeGalactic":
+    'The two Team Galactic Grunts run off. "When a Pokémon evolves, it releases energy: they wanted to steal my research," says Prof. Rowan. "Thank you, {name}."',
+  "sinnoh.site.floaromaMeadow": "Floaroma Meadow",
+  "sinnoh.reward.floaromaMeadow":
+    "The Team Galactic Grunts drop the honey and a key. You got the Works Key!",
+  "sinnoh.site.valleyWindworks": "Enter the power plant",
+  "sinnoh.lock.windworks":
+    'The door is locked. A Team Galactic Grunt sneers: "The key? My pals have it, in Floaroma Meadow. Er… forget that!"',
+  "sinnoh.reward.valleyWindworks":
+    'Mars sighs: "Fine, Team Galactic is leaving. Our boss wants to create a new world, and he needs a lot of energy…" A little girl runs to hug her dad: the Valley Windworks is free!',
+  "sinnoh.visit.cheryl": "Talk to the traveler",
+  "sinnoh.cheryl.hello":
+    "My name is Cheryl. I didn't dare cross the forest alone: they say Team Galactic prowls here… Let me heal your Pokémon!",
+  "sinnoh.cheryl.moss":
+    "There's a moss-covered rock in the heart of this forest. They say Eevee changes near it… Safe travels, {name}!",
+  "sinnoh.visit.eternaStatue": "See the statue",
+  "sinnoh.barry.statue":
+    "{name}, come see the statue! It's a really ancient Pokémon… Oh, the guy from the lake is here again!",
+  "sinnoh.cyrus.statue":
+    "Dialga and Palkia, masters of time and space, joined in a single statue… A legend. But I need it.",
+  "sinnoh.cynthia.statue":
+    "My name is Cynthia. I study the myths about Pokémon. With that Pokédex, you may meet them one day. The Gym is close by: Gardenia is waiting for you.",
+  "leader.gardenia.intro":
+    "You found me! I'm Gardenia, the Eterna Gym Leader, and I know Grass-type Pokémon inside out. Shall we?",
+  "leader.gardenia.won":
+    "Wow! You're really good! It must have been hard work to raise your Pokémon so well. Take the Forest Badge: you've earned it!",
+  "sinnoh.lock.lake": 'Barry grabs your arm: "Not that way! Lake Verity first, you promised!"',
+  "sinnoh.lock.pokedex": 'Dawn waves at you: "The Professor is waiting for you at the lab!"',
+  "sinnoh.lock.surf":
+    "Water blocks the way. With HM Surf and the Fen Badge, a Pokémon could carry you.",
+  "sinnoh.lock.gymRoark":
+    'The Gym is empty. A miner tells you: "Roark, the Leader? He\'s at work, down in Oreburgh Mine."',
+  "sinnoh.lock.rockSmash":
+    "Boulders block the cave. With HM Rock Smash and the Coal Badge, they could be broken.",
+  "sinnoh.lock.jubilife":
+    'Dawn calls you, out of breath: "Some strange people are bothering the Professor in Jubilife City! Come help us!"',
+  "sinnoh.lock.bicycle": "A muddy slope, too slippery to climb on foot. You'd need a bicycle.",
+  "sinnoh.lock.route205":
+    'A Team Galactic Grunt blocks Route 205: "No one gets through until we\'re done at the Valley Windworks!"',
+  "sinnoh.lock.unfinished":
+    "Sinnoh stops here for now: what lies beyond will come with the rest of the Adventure.",
+  "item.works-key": "Works Key",
+  "badge.coal-badge": "Coal Badge",
+  "badge.forest-badge": "Forest Badge",
+  "badge.relic-badge": "Relic Badge",
+  "badge.cobble-badge": "Cobble Badge",
+  "badge.fen-badge": "Fen Badge",
+  "badge.mine-badge": "Mine Badge",
+  "badge.icicle-badge": "Icicle Badge",
+  "badge.beacon-badge": "Beacon Badge",
+};
+
+export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
+  "person.rowan": "Prof. Serbal",
+  "person.dawn": "Maya",
+  "person.barry": "Israel",
+  "person.cyrus": "Helio",
+  "person.roark": "Roco",
+  "person.cheryl": "Malta",
+  "person.cynthia": "Cintia",
+  "sinnoh.rowan.hello": "¡Te doy la bienvenida a Sinnoh, al mundo de los Pokémon!",
+  "sinnoh.rowan.me":
+    "Me llamo Serbal. Estudio la evolución de los Pokémon y acabo de volver tras cuatro años en Kanto.",
+  "sinnoh.rowan.world":
+    "Aquí, los entrenadores dirigen a sus Pokémon en el campo, casilla a casilla. Hay que comprenderlos tanto como mandarlos.",
+  "sinnoh.rowan.askName": "Pero dime, ¿cómo te llamas?",
+  "sinnoh.barry.lake":
+    "Oye, {name}, ¿has visto la tele? ¡El Prof. Serbal ha vuelto! Vamos a pedirle un Pokémon. ¡Como tardes, me debes diez millones!",
+  "sinnoh.rowan.grass":
+    "¡Alto! ¿Ibais a entrar en la hierba alta sin Pokémon? … Hum. ¿De verdad os gustan los Pokémon a los dos?",
+  "sinnoh.rowan.briefcase": "Entonces os confiaré uno a cada uno. Abre este maletín, {name}.",
+  "sinnoh.rowan.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
+  "sinnoh.rowan.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
+  "sinnoh.barry.pick": "¿Has acabado? ¡Pues yo me quedo con {pokemon}!",
+  "sinnoh.rowan.trainer":
+    "En el campo, tú también estás presente: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte K.O.!",
+  "sinnoh.barry.challenge":
+    "{name}, ya tenemos un Pokémon cada uno. ¿Sabes lo que significa? ¡Te desafío, ahora mismo!",
+  "sinnoh.rowan.champion":
+    "¿{name}, el Campeón de la Liga? Tu fama ha cruzado el mar. En este maletín tengo tres Pokémon de Sinnoh: elige uno.",
+  "sinnoh.barry.hey":
+    "¿Un Campeón, aquí? ¡Profesor, yo también quiero uno! ¡Le ganaré y el mejor seré yo!",
+  "sinnoh.barry.wonFirst":
+    "¿Qué? ¿He perdido? … Bueno, está decidido: ¡seré el mejor entrenador del mundo, y rápido!",
+  "sinnoh.barry.lostFirst": "¡He ganado! Mi Pokémon y yo llegaremos lejos. ¡Entrena, {name}!",
+  "sinnoh.barry.afterFirst":
+    "Por cierto, dicen que un Pokémon misterioso duerme en el Lago Veraz, aquí al lado. ¿Vamos a ver? ¡El último paga la multa!",
+  "sinnoh.rowan.hallOfFame":
+    "Te confié un Pokémon en la Ruta 201, y ahora eres el Campeón de la Liga. Llevo sesenta años estudiando y aún aprendo: gracias, {name}.",
+  "sinnoh.visit.lakeVerity": "Ir a la orilla",
+  "sinnoh.cyrus.lake":
+    "El tiempo que fluye, el espacio que se expande… Algún día, todo será mío. Hasta entonces, duerme en el fondo del lago, Pokémon de leyenda.",
+  "sinnoh.cyrus.leave": "Me llamo Helio. Apártate y déjame pasar.",
+  "sinnoh.barry.afterLake":
+    "¿Quién era ese tipo? Qué raro… Bueno, me voy a Pueblo Arena a dar las gracias al Prof. Serbal. ¡Date prisa, {name}!",
+  "sinnoh.visit.rowanLab": "Laboratorio del Prof. Serbal",
+  "sinnoh.rowan.pokedex":
+    "Tu Pokémon parece feliz: es tuyo. Tengo que pedirte algo, {name}. Quiero ver a todos los Pokémon de Sinnoh. ¡Toma esta Pokédex y ve a conocerlos!",
+  "sinnoh.rowan.pokedexOwned":
+    "Tu Pokémon parece feliz: es tuyo. ¿Y ya tienes una Pokédex? Perfecto. Quiero ver a todos los Pokémon de Sinnoh: ¡ve a conocerlos, {name}!",
+  "sinnoh.pokedex.got": "¡Has obtenido la Pokédex!",
+  "sinnoh.dawn.balls":
+    "Yo soy Maya: ayudo al profesor, con la misma Pokédex que tú. Debilita a un Pokémon salvaje y lanza una Poké Ball. ¡Toma, aquí tienes unas cuantas!",
+  "sinnoh.balls.got": "¡Has obtenido 5 Poké Balls!",
+  "sinnoh.dawn.jubilife":
+    "Ciudad Jubileo está pasada la Ruta 202. Y si buscas un Gimnasio, el primero está en Ciudad Pirita, al otro lado de la Ruta 203.",
+  "sinnoh.rival.route203":
+    "¡{name}! ¿Has mejorado desde la Ruta 201? ¡Yo sí! Me entreno para el Gimnasio de Pirita, ¡y tú me servirás de calentamiento!",
+  "sinnoh.rival.won": "¿Qué? ¿Ya se ha acabado? … La próxima vez ganaré yo. ¡Y no llegaré tarde!",
+  "sinnoh.rival.lost":
+    "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Ve a curarte, {name}!",
+  "sinnoh.rival.site": "¡{name}! Justo a tiempo. ¡Un combate, rápido!",
+  "sinnoh.site.trainersSchool": "Escuela Pokémon",
+  "sinnoh.reward.trainersSchool":
+    "Los alumnos lo apuntan todo en la pizarra. Para agradecerte la lección, te dan una Superpoción.",
+  "sinnoh.visit.roark": "Hablar con el joven minero",
+  "sinnoh.roark.mine":
+    "¡Cuidado, voy a romper una roca! Listo: con Golpe Roca, un Pokémon abre los pasos bloqueados. ¿Me buscabas? Soy Roco, el líder de Ciudad Pirita.",
+  "sinnoh.roark.back": "Vuelvo al Gimnasio. ¡Ven a desafiarme cuando te sientas listo!",
+  "leader.roark.intro":
+    "¡Bienvenido al Gimnasio de Ciudad Pirita! Soy Roco, un líder entre otros. ¡Muéstrame tu fuerza y el temple de tus Pokémon!",
+  "leader.roark.won":
+    "¿Qué? ¿Mis Pokémon han perdido? Qué vergüenza, ante un entrenador sin medallas… pero has sido más fuerte. ¡Toma la Medalla Lignito!\nCon ella y Golpe Roca, podrás cruzar la Senda Desolada, pasada Ciudad Jubileo.",
+  "sinnoh.site.jubilifeGalactic": "Ayudar al Prof. Serbal",
+  "sinnoh.lock.jubilifeGalactic":
+    "El Prof. Serbal habla con dos tipos raros con mono espacial. Primero, el Gimnasio de Ciudad Pirita.",
+  "sinnoh.reward.jubilifeGalactic":
+    "Los dos reclutas del Equipo Galaxia se largan. «Cuando un Pokémon evoluciona, libera energía: querían robarme mi investigación», dice el Prof. Serbal. «Gracias, {name}».",
+  "sinnoh.site.floaromaMeadow": "Prado Aromaflor",
+  "sinnoh.reward.floaromaMeadow":
+    "Los reclutas del Equipo Galaxia sueltan la miel y una llave. ¡Has obtenido la Llave de la Central!",
+  "sinnoh.site.valleyWindworks": "Entrar en la central",
+  "sinnoh.lock.windworks":
+    "La puerta está cerrada con llave. Un recluta del Equipo Galaxia se burla: «¿La llave? La tienen mis colegas, en el Prado Aromaflor. Eh… ¡olvídalo!».",
+  "sinnoh.reward.valleyWindworks":
+    "Venus suspira: «Bueno, el Equipo Galaxia se marcha. Nuestro jefe quiere crear un mundo nuevo y necesita mucha energía…». Una niña corre a abrazar a su papá: ¡Valle Eólico es libre!",
+  "sinnoh.visit.cheryl": "Hablar con la viajera",
+  "sinnoh.cheryl.hello":
+    "Me llamo Malta. No me atrevía a cruzar sola el bosque: dicen que ronda el Equipo Galaxia… ¡Déjame curar a tus Pokémon!",
+  "sinnoh.cheryl.moss":
+    "En el corazón de este bosque hay una roca cubierta de musgo. Dicen que Eevee cambia a su lado… ¡Buen viaje, {name}!",
+  "sinnoh.visit.eternaStatue": "Ver la estatua",
+  "sinnoh.barry.statue":
+    "¡{name}, ven a ver la estatua! Es un Pokémon muy antiguo… ¡Oh, ahí está otra vez el tipo del lago!",
+  "sinnoh.cyrus.statue":
+    "Dialga y Palkia, señores del tiempo y del espacio, unidos en una sola estatua… Una leyenda. Pero la necesito.",
+  "sinnoh.cynthia.statue":
+    "Me llamo Cintia y estudio los mitos de los Pokémon. Con esa Pokédex, quizá los conozcas algún día. El Gimnasio está a dos pasos: Gardenia te espera.",
+  "leader.gardenia.intro":
+    "¡Me has encontrado! Soy Gardenia, la líder de Ciudad Vetusta, y conozco a los Pokémon Planta como la palma de mi mano. ¿Empezamos?",
+  "leader.gardenia.won":
+    "¡Vaya! ¡Eres buenísimo! Habrá sido duro criar tan bien a tus Pokémon. Toma la Medalla Bosque: ¡te la has ganado!",
+  "sinnoh.lock.lake":
+    "Israel te agarra del brazo: «¡Por ahí no! Primero el Lago Veraz, ¡lo has prometido!».",
+  "sinnoh.lock.pokedex": "Maya te hace señas: «¡El profesor te espera en el laboratorio!».",
+  "sinnoh.lock.surf":
+    "El agua corta el paso. Con la MO Surf y la Medalla Ciénaga, un Pokémon podría llevarte.",
+  "sinnoh.lock.gymRoark":
+    "El Gimnasio está vacío. Un minero te informa: «¿Roco, el líder? Está trabajando, en la Mina Pirita».",
+  "sinnoh.lock.rockSmash":
+    "Unas rocas tapan la cueva. Con la MO Golpe Roca y la Medalla Lignito, se podrían romper.",
+  "sinnoh.lock.jubilife":
+    "Maya te llama, sin aliento: «¡Unos tipos raros molestan al profesor en Ciudad Jubileo! ¡Ven a ayudarnos!».",
+  "sinnoh.lock.bicycle": "Una cuesta embarrada, imposible de subir a pie. Haría falta una bici.",
+  "sinnoh.lock.route205":
+    "Un recluta del Equipo Galaxia corta la Ruta 205: «¡Nadie pasa hasta que acabemos en Valle Eólico!».",
+  "sinnoh.lock.unfinished":
+    "Sinnoh termina aquí por ahora: lo que sigue llegará con el resto de la Aventura.",
+  "item.works-key": "Llave de la Central",
+  "badge.coal-badge": "Medalla Lignito",
+  "badge.forest-badge": "Medalla Bosque",
+  "badge.relic-badge": "Medalla Reliquia",
+  "badge.cobble-badge": "Medalla Adoquín",
+  "badge.fen-badge": "Medalla Ciénaga",
+  "badge.mine-badge": "Medalla Mina",
+  "badge.icicle-badge": "Medalla Carámbano",
+  "badge.beacon-badge": "Medalla Faro",
+};

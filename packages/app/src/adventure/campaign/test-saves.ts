@@ -62,6 +62,10 @@ export const TEST_SAVE_NAMES = [
   "hoenn-marc",
   "hoenn-fini",
   "hoenn-groudon",
+  "sinnoh-depart",
+  "sinnoh-pierrick",
+  "sinnoh-mars",
+  "sinnoh-flo",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -177,6 +181,11 @@ const HOENN_VISITS = [
   "steven-letter-delivery",
   "devon-parts-delivery",
 ];
+
+const SINNOH_UNTIL_OREBURGH = ["route-202-", "route-203-", "oreburgh-gate-", "oreburgh-mine"];
+const SINNOH_UNTIL_WINDWORKS = [...SINNOH_UNTIL_OREBURGH, "route-204-", "route-205-1"];
+const SINNOH_UNTIL_ETERNA = [...SINNOH_UNTIL_WINDWORKS, "route-205-", "eterna-forest-"];
+const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
 const UNTIL_GOLDENROD = [
   "route-30-",
@@ -1111,6 +1120,83 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     position: "route-115-2",
     lastCenter: "rustboro-city",
     visits: [...HOENN_VISITS_UNTIL_LEAGUE, "weather-report"],
+  },
+  // Le starter en main, René battu, avant le Lac Vérité.
+  "sinnoh-depart": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "twinleaf-town",
+    lastCenter: "twinleaf-town",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: [],
+    rivals: ["twinleaf-town"],
+    visits: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Devant Pierrick, remonté de la mine.
+  "sinnoh-pierrick": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "oreburgh-city",
+    lastCenter: "oreburgh-city",
+    team: [
+      { species: "starter", level: 13 },
+      { species: "starly", level: 11 },
+      { species: "shinx", level: 11 },
+      { species: "budew", level: 11 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_OREBURGH,
+    gyms: [],
+    rivals: SINNOH_RIVALS,
+    visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine"],
+    money: 4000,
+    potions: 4,
+    gymBeforeLeader: "oreburgh-city",
+  },
+  // Devant Mars : les sbires du Parc Éolien sont battus.
+  "sinnoh-mars": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "valley-windworks",
+    lastCenter: "floaroma-town",
+    team: [
+      { species: "starter", level: 18 },
+      { species: "staravia", level: 17 },
+      { species: "luxio", level: 17 },
+      { species: "roselia", level: 16 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_WINDWORKS,
+    gyms: ["oreburgh-city"],
+    rivals: SINNOH_RIVALS,
+    visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine"],
+    money: 6000,
+    potions: 5,
+    sites: ["jubilife-galactic", "floaroma-meadow"],
+    siteBeforeLast: "valley-windworks",
+  },
+  // Devant Flo.
+  "sinnoh-flo": {
+    region: AdventureRegionId.Sinnoh,
+    asPlayed: true,
+    position: "eterna-city",
+    lastCenter: "eterna-city",
+    team: [
+      { species: "starter", level: 23 },
+      { species: "staravia", level: 21 },
+      { species: "luxio", level: 21 },
+      { species: "roselia", level: 20 },
+      { species: "ponyta", level: 20 },
+    ],
+    clearedPrefixes: SINNOH_UNTIL_ETERNA,
+    gyms: ["oreburgh-city"],
+    rivals: SINNOH_RIVALS,
+    visits: ["sinnoh-lake-verity", "sinnoh-pokedex", "roark-mine", "cheryl", "eterna-statue"],
+    money: 9000,
+    potions: 6,
+    sites: ["jubilife-galactic", "floaroma-meadow", "valley-windworks"],
+    gymBeforeLeader: "eterna-city",
   },
 };
 

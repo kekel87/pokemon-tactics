@@ -2,6 +2,7 @@ import { personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
 import { HOENN_EN, HOENN_ES, HOENN_FR } from "./hoenn-text";
 import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
+import { SINNOH_EN, SINNOH_ES, SINNOH_FR } from "./sinnoh-text";
 
 /**
  * Les textes de la trame de l'Aventure (plan 255) : dialogues, bilans, menus propres au solo.
@@ -11,6 +12,7 @@ import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
 const FR = {
   ...JOHTO_FR,
   ...HOENN_FR,
+  ...SINNOH_FR,
   "region.choose": "Dans quelle région commence ton aventure ?",
   "menu.travel": "Partir pour {region}",
   "travel.first":
@@ -24,6 +26,7 @@ const FR = {
   "region.kanto": "Kanto",
   "region.johto": "Johto",
   "region.hoenn": "Hoenn",
+  "region.sinnoh": "Sinnoh",
   "person.oak": "Prof. Chen",
   "person.blue": "Blue",
   "person.bill": "Léo",
@@ -319,6 +322,7 @@ export type StoryKey = keyof typeof FR;
 const EN: Partial<Record<StoryKey, string>> = {
   ...JOHTO_EN,
   ...HOENN_EN,
+  ...SINNOH_EN,
   "region.choose": "In which region does your adventure begin?",
   "menu.travel": "Leave for {region}",
   "travel.first":
@@ -606,6 +610,7 @@ const EN: Partial<Record<StoryKey, string>> = {
 const ES: Partial<Record<StoryKey, string>> = {
   ...JOHTO_ES,
   ...HOENN_ES,
+  ...SINNOH_ES,
   "region.choose": "¿En qué región empieza tu aventura?",
   "menu.travel": "Partir hacia {region}",
   "travel.first":

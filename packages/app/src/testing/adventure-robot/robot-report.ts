@@ -7,6 +7,7 @@ import {
   JohtoFlag,
   legendFlag,
   type QuestGoal,
+  SinnohFlag,
 } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
@@ -119,6 +120,12 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [HoennFlag.WallyVictoryRoad]: "Timmy, Route Victoire",
   [HoennFlag.HallOfFame]: "Ligue Pokémon",
   [HoennFlag.WeatherReport]: "Relevés météo",
+  [SinnohFlag.LakeVerity]: "Lac Vérité",
+  [SinnohFlag.PokedexReceived]: "Pokédex",
+  [SinnohFlag.RoarkFound]: "Pierrick à la mine",
+  [SinnohFlag.JubilifeFreed]: "Sbires à Féli-Cité",
+  [SinnohFlag.WorksKey]: "Clé Parc Éolien",
+  [SinnohFlag.EternaStatue]: "Statue de Vestigion",
 };
 
 function flagLabel(region: AdventureRegion<StoryKey>, flag: string): string {

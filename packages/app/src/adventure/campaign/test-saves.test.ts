@@ -87,6 +87,14 @@ describe("test saves", () => {
     expect(arrivalEvent(save, "route-103-1", null)?.kind).toBe("rival");
   });
 
+  it("start of Sinnoh: Barry is beaten, the quest goes to Lake Verity", () => {
+    const save = buildTestSave("sinnoh-depart", "piplup");
+    expect(save.region).toBe(AdventureRegionId.Sinnoh);
+    expect(save.team.map((pokemon) => pokemon.species)).toEqual(["piplup"]);
+    expect(nextQuestNode(save)).toBe("lake-verity");
+    expect(arrivalEvent(save, "twinleaf-town", null)).toBeNull();
+  });
+
   it("before Falkner: only the leader is left in the gym, the egg is back at the lab", () => {
     const save = buildTestSave("johto-albert");
     expect(nextQuestNode(save)).toBe("violet-city");
@@ -105,6 +113,8 @@ describe("test saves", () => {
     ["hoenn-alizee", "fortree-city", "leader-winona"],
     ["hoenn-levy-tatia", "mossdeep-city", "leader-tate-and-liza"],
     ["hoenn-juan", "sootopolis-city", "leader-juan"],
+    ["sinnoh-pierrick", "oreburgh-city", "leader-roark"],
+    ["sinnoh-flo", "eterna-city", "leader-gardenia"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],

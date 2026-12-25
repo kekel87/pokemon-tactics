@@ -35,6 +35,7 @@ import {
   loadHoennWorldMap,
   loadJohtoWorldMap,
   loadKantoWorldMap,
+  loadSinnohWorldMap,
 } from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
 import {
@@ -43,6 +44,7 @@ import {
   KANTO_FRAME,
   P10_DIR,
   P11_SPRITES_DIR,
+  SINNOH_FRAME,
   WORLD_MAP_SCALE,
 } from "./world-map-frame.js";
 import { carveLake, fillLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
@@ -168,6 +170,7 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     retouch: retouchHoenn,
     decor: ["smoke"],
   },
+  [AdventureRegionId.Sinnoh]: { frame: SINNOH_FRAME, loadMap: loadSinnohWorldMap, decor: [] },
 };
 
 async function terrainLayers({ frame, retouch }: RegionAtlas): Promise<Piece[]> {
