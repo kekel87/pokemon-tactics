@@ -1,5 +1,5 @@
 /**
- * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322, 326 et 328) : graphe, arbres, cadre.
+ * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322, 326, 328 et 329) : graphe, arbres, cadre.
  *
  * Source (hors git) : `assets-src/references/aventure/poc-carte/iterations/p10-kanto/japon.json`, produit par
  * `assets-src/poc-carte/iterations/p10-kanto/outils/kanto_p10.py`. Sortie commitée : le module TypeScript
@@ -7,7 +7,7 @@
  * (pixels de carte), chaque tracé coudé à angle droit (`elbows`). Ses forêts traversées reçoivent des arbres de plus,
  * tirés ici sur la terre et hors des tracés.
  *
- * Usage : pnpm build-world-map kanto|johto|hoenn|sinnoh [--sources <dossier du prototype P10>]
+ * Usage : pnpm build-world-map kanto|johto|hoenn|sinnoh|unova [--sources <dossier du prototype>]
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -24,18 +24,20 @@ import { JOHTO_MAP } from "./world-map-johto.js";
 import { KANTO_MAP } from "./world-map-kanto.js";
 import type { Coordinate, Crossing, Entrance, Point, RegionMap } from "./world-map-region.js";
 import { SINNOH_MAP } from "./world-map-sinnoh.js";
+import { UNOVA_MAP } from "./world-map-unova.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   // Le dossier du prototype est hors git : un worktree lit celui du dépôt principal.
-  options: { sources: { type: "string", default: resolve(ROOT, P10_DIR) } },
+  options: { sources: { type: "string" } },
 });
 const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
   kanto: KANTO_MAP,
   johto: JOHTO_MAP,
   hoenn: HOENN_MAP,
   sinnoh: SINNOH_MAP,
+  unova: UNOVA_MAP,
 };
 const MAP = regionMap(positionals[0]);
 
@@ -47,7 +49,8 @@ function regionMap(region: string | undefined): RegionMap {
   return map;
 }
 
-const SOURCE = resolve(options.sources, "japon.json");
+const SOURCES = resolve(ROOT, options.sources ?? MAP.sources ?? P10_DIR);
+const SOURCE = resolve(SOURCES, "japon.json");
 const OUTPUT = resolve(ROOT, "packages/data/src/adventure", MAP.module);
 
 interface SourceNode {
@@ -104,7 +107,7 @@ const inFrameY = (y: number): number => round((y - MAP.frame.y) * WORLD_MAP_SCAL
 
 /** L'opacité du calque de terre P10 : la terre est là où il est opaque. */
 async function readLand(): Promise<(x: number, y: number) => boolean> {
-  const { data, info } = await sharp(resolve(options.sources, "layers", "02-terre.png"))
+  const { data, info } = await sharp(resolve(SOURCES, "layers", "02-terre.png"))
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -258,6 +261,7 @@ function applyCrossing(
       unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
       length: round(pathLength(points)),
       points,
+      ...(MAP.bridges.has(`${previous.id}>${stop.id}`) ? { bridge: true } : {}),
     };
   });
   const gone = new Set([...removed, ...taken.keys()]);
@@ -330,6 +334,29 @@ function hidesCrossingStep(x: number, y: number, species: string): boolean {
   );
 }
 
+/** Un arbre qui touche un tracé : sa boîte, élargie de l'écart, en coupe un segment. */
+const touchesPath = (
+  edges: readonly MapEdge[],
+  x: number,
+  y: number,
+  [half, height]: readonly [number, number],
+): boolean =>
+  edges.some((edge) =>
+    edge.points.some((point, index) => {
+      const next = edge.points[index + 1];
+      if (!next) {
+        return false;
+      }
+      const gap = FOREST.pathGap;
+      return (
+        Math.max(point[0], next[0]) > x - half - gap &&
+        Math.min(point[0], next[0]) < x + half + gap &&
+        Math.max(point[1], next[1]) > y - height - gap &&
+        Math.min(point[1], next[1]) < y + gap
+      );
+    }),
+  );
+
 /** Des arbres de plus dans une forêt qu'on traverse, sur la terre, hors des tracés et des étapes (pixels de carte). */
 function forestTrees(
   forest: Crossing,
@@ -344,23 +371,6 @@ function forestTrees(
   if (!center) {
     throw new Error(`salle du milieu introuvable : ${forest.name}`);
   }
-  // Un arbre ne touche aucun tracé : sa boîte, élargie de l'écart, ne coupe aucun segment.
-  const onPath = (x: number, y: number, [half, height]: readonly [number, number]): boolean =>
-    edges.some((edge) =>
-      edge.points.some((point, index) => {
-        const next = edge.points[index + 1];
-        if (!next) {
-          return false;
-        }
-        const gap = FOREST.pathGap;
-        return (
-          Math.max(point[0], next[0]) > x - half - gap &&
-          Math.min(point[0], next[0]) < x + half + gap &&
-          Math.max(point[1], next[1]) > y - height - gap &&
-          Math.min(point[1], next[1]) < y + gap
-        );
-      }),
-    );
   const nearStep = (x: number, y: number): boolean =>
     nodes.some(
       (node) => node.kind === "step" && Math.hypot(node.x - x, node.y - y) < FOREST.stepGap,
@@ -382,7 +392,7 @@ function forestTrees(
         random() > 1.05 - edge * edge ||
         !footprint ||
         !land(x, footY) ||
-        onPath(x, footY, footprint) ||
+        touchesPath(edges, x, footY, footprint) ||
         nearStep(x, footY)
       ) {
         continue;
@@ -484,6 +494,10 @@ async function main(): Promise<void> {
     return { id, kind: "place", ...base, name, style };
   });
 
+  for (const { id, at, ...look } of MAP.addedSites ?? []) {
+    const kind = "size" in look ? "town" : "place";
+    nodes.push({ id, kind, x: at[0], y: at[1], name: id, ...look });
+  }
   for (const { id, route, at, water } of MAP.addedSteps ?? []) {
     nodes.push({ id, kind: "step", x: at[0], y: at[1], route, ...(water ? { water } : {}) });
   }
@@ -555,6 +569,7 @@ async function main(): Promise<void> {
       unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
       length: round(pathLength(points)),
       points,
+      ...(MAP.bridges.has(`${from}>${to}`) ? { bridge: true } : {}),
     });
   }
 
@@ -592,6 +607,17 @@ async function main(): Promise<void> {
         ([x, y, species]) =>
           !hidesCrossingStep(inFrameX(x), inFrameY(y), source.sprites_arbres[species] ?? ""),
       )
+      // Le P10 a déjà écarté les siens des tracés ; un terrain peint avant sa carte ne les connaît pas.
+      .filter(
+        ([x, y, species]) =>
+          MAP.sources === undefined ||
+          !touchesPath(
+            crossed.edges,
+            inFrameX(x),
+            inFrameY(y),
+            TREE_FOOTPRINT[source.sprites_arbres[species] ?? ""] ?? [18, 41],
+          ),
+      )
       .map(([x, y, species, scale]): [number, number, number, number] => [
         inFrameX(x),
         inFrameY(y),
@@ -622,7 +648,7 @@ async function main(): Promise<void> {
     "// Généré par scripts/build-world-map.ts, ne pas éditer.",
     'import type { WorldMap } from "@pokemon-tactic/core";',
     "",
-    `/** La carte du monde de ${MAP.name}, extraite du prototype P10. */`,
+    `/** La carte du monde de ${MAP.name}, ${MAP.sources === undefined ? "extraite du prototype P10" : "posée sur son terrain (`build-unova-terrain`)"}. */`,
   ].join("\n");
   writeFileSync(
     OUTPUT,
