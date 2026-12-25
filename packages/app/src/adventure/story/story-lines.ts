@@ -19,10 +19,8 @@ type StoryParams = Record<string, string | number>;
 type StoryLine = (key: StoryKey, params?: StoryParams) => DialogueLine;
 
 /** Dans toute réplique, `{name}` est le joueur : aucun appelant n'a à y penser. */
-const withPlayer = (params: StoryParams): StoryParams => ({
-  name: requireAdventure().playerName,
-  ...params,
-});
+const withPlayer = (params: StoryParams): StoryParams =>
+  "name" in params ? params : { ...params, name: requireAdventure().playerName };
 
 /** Une réplique de la trame, dite par son personnage. */
 export function spokenLine(line: SpokenLine<StoryKey>, params: StoryParams = {}): DialogueLine {
@@ -38,18 +36,19 @@ export function visitLines(
   save: AdventureSave,
   lines: readonly SpokenLine<StoryKey>[] = [],
 ): DialogueLine[] {
+  const player = { name: save.playerName };
   return lines.flatMap((line) => {
     const owned = line.ifOwned;
     if (owned === undefined || !save.keyItems.includes(owned.item)) {
-      return [spokenLine(line)];
+      return [spokenLine(line, player)];
     }
-    return owned.text === undefined ? [] : [spokenLine({ ...line, text: owned.text })];
+    return owned.text === undefined ? [] : [spokenLine({ ...line, text: owned.text }, player)];
   });
 }
 
 /** Une réplique du rival de la région. */
 export function rivalLine(save: AdventureSave, text: StoryKey): DialogueLine {
-  return spokenLine({ by: regionOf(save).story.rival, text });
+  return spokenLine({ by: regionOf(save).story.rival, text }, { name: save.playerName });
 }
 
 export const narrationLine: StoryLine = (key, params = {}) => ({
