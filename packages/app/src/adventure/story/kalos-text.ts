@@ -112,7 +112,9 @@ export const KALOS_FR = {
   "kalos.gurkinn.mega":
     "Regarde Lucario et Cornélia. Une Gemme Sésame, une Méga-Gemme, et deux cœurs qui battent ensemble : voilà la Méga-Évolution.",
   "kalos.gurkinn.bond":
-    "Je garde l'anneau encore un peu. Ce lien se construit sur la route, pas au sommet d'une tour. Tu es sur la bonne voie.",
+    "Ce lien, Lucario l'a senti chez toi. Ce Méga-Anneau te revient, {name}. Porte-le sur toutes les routes du monde.",
+  "kalos.megaRing.got":
+    "Tu obtiens le Méga-Anneau ! Un Pokémon qui porte sa Méga-Gemme peut maintenant méga-évoluer en combat.",
   "kalos.korrina.lucario":
     "Lucario ne veut plus te quitter ! S'il te plaît, {name}, emmène-le avec toi.",
   "kalos.gift.lucario.place": "Accueillir Lucario",
@@ -373,7 +375,9 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gurkinn.mega":
     "Look at Lucario and Korrina. A Key Stone, a Mega Stone, and two hearts beating as one: that is Mega Evolution.",
   "kalos.gurkinn.bond":
-    "I'll keep the ring a while longer. That bond is built on the road, not atop a tower. You're on the right path.",
+    "Lucario felt that bond in you. This Mega Ring is yours, {name}. Wear it on every road in the world.",
+  "kalos.megaRing.got":
+    "You got the Mega Ring! A Pokémon holding its Mega Stone can now Mega Evolve in battle.",
   "kalos.korrina.lucario":
     "Lucario doesn't want to leave your side! Please, {name}, take it with you.",
   "kalos.gift.lucario.place": "Welcome Lucario",
@@ -630,7 +634,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.gurkinn.mega":
     "Mira a Lucario y a Corelia. Una Piedra Activadora, una megapiedra y dos corazones que laten juntos: eso es la Megaevolución.",
   "kalos.gurkinn.bond":
-    "Guardaré el aro un poco más. Ese lazo se forja en el camino, no en lo alto de una torre. Vas por buen camino.",
+    "Lucario ha sentido ese lazo en ti. Este Mega-Aro es tuyo, {name}. Llévalo por todos los caminos del mundo.",
+  "kalos.megaRing.got":
+    "¡Has obtenido el Mega-Aro! Un Pokémon que lleve su megapiedra ya puede megaevolucionar en combate.",
   "kalos.korrina.lucario": "¡Lucario no quiere separarse de ti! Por favor, {name}, llévatelo.",
   "kalos.gift.lucario.place": "Acoger a Lucario",
   "kalos.gift.lucario.text": "Lucario se acerca a ti y te mira fijamente.",

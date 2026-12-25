@@ -1,5 +1,11 @@
 import { Category } from "@pokemon-tactic/core";
-import { AdventureRegionId, KANTO_TRAINERS, loadData } from "@pokemon-tactic/data";
+import {
+  AdventureRegionId,
+  KANTO_TRAINERS,
+  KalosFlag,
+  loadData,
+  MEGA_RING,
+} from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -194,6 +200,20 @@ describe("the import check", () => {
     const { seen, caught, pendingMoves, ...older } = save;
 
     expect(migrateSave(older)).toEqual({ ...save, seen: [], caught: [], pendingMoves: [] });
+  });
+
+  it("hands the Mega Ring, once, to a save that saw the tower's scene before it was given", () => {
+    const written = {
+      ...saveWithStarter(),
+      flags: [KalosFlag.MegaScene],
+      keyItems: ["poke-flute"],
+    };
+
+    const opened = migrateSave(JSON.parse(JSON.stringify(written)));
+
+    expect(opened).toEqual({ ...written, keyItems: ["poke-flute", MEGA_RING] });
+    expect(migrateSave(opened)).toEqual(opened);
+    expect(migrateSave({ ...written, flags: [] }).keyItems).toEqual(["poke-flute"]);
   });
 
   it("keeps a single question when an older save holds the same one twice", () => {

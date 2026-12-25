@@ -5,6 +5,7 @@ import {
   flagStep,
   keyStep,
   leagueSite,
+  MEGA_RING,
   POKEDEX,
   pokedexLines,
   type RegionStory,
@@ -261,8 +262,11 @@ export const KALOS_STORY = {
         { by: GURKINN, text: "kalos.gurkinn.mega" },
         { by: GURKINN, text: "kalos.gurkinn.bond" },
       ],
-      gives: { flag: KalosFlag.MegaScene, heals: true },
-      after: [{ by: KORRINA, text: "kalos.korrina.lucario" }],
+      gives: { keyItems: [MEGA_RING], flag: KalosFlag.MegaScene, heals: true },
+      after: [
+        { text: "kalos.megaRing.got", obtained: true },
+        { by: KORRINA, text: "kalos.korrina.lucario" },
+      ],
     },
     {
       id: "kalos-surf",
