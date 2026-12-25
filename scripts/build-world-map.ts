@@ -74,6 +74,7 @@ interface SourceEdge {
   length: number;
   points: [number, number][];
   bridge?: boolean;
+  deck?: readonly Point[];
 }
 
 interface SourceMap {
@@ -100,6 +101,13 @@ const EDGE_KINDS: Record<string, WorldMapEdgeKind> = {
 };
 
 const PLACE_STYLES: ReadonlySet<string> = new Set(Object.values(PlaceStyle));
+
+/** Le pont d'une liaison, et la partie de son tracé qu'il porte. */
+function bridgeOf(from: string, to: string): { bridge?: true; deck?: readonly Point[] } {
+  const key = `${from}>${to}`;
+  const deck = MAP.bridgeDecks?.[key];
+  return MAP.bridges.has(key) ? { bridge: true, ...(deck === undefined ? {} : { deck }) } : {};
+}
 
 const round = (value: number): number => Math.round(value * 10) / 10;
 const inFrameX = (x: number): number => round((x - MAP.frame.x) * WORLD_MAP_SCALE);
@@ -172,6 +180,7 @@ interface MapEdge {
   readonly length: number;
   readonly points: readonly Point[];
   readonly bridge?: boolean;
+  readonly deck?: readonly Point[];
 }
 
 /** Distance le long de `path` jusqu'à `at`, qui doit être sur le tracé (segments alignés sur les axes). */
@@ -261,7 +270,7 @@ function applyCrossing(
       unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
       length: round(pathLength(points)),
       points,
-      ...(MAP.bridges.has(`${previous.id}>${stop.id}`) ? { bridge: true } : {}),
+      ...bridgeOf(previous.id, stop.id),
     };
   });
   const gone = new Set([...removed, ...taken.keys()]);
@@ -569,7 +578,7 @@ async function main(): Promise<void> {
       unlock: kind === WorldMapEdgeKind.Surf ? WorldMapUnlock.Surf : WorldMapUnlock.Start,
       length: round(pathLength(points)),
       points,
-      ...(MAP.bridges.has(`${from}>${to}`) ? { bridge: true } : {}),
+      ...bridgeOf(from, to),
     });
   }
 

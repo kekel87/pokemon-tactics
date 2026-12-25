@@ -108,107 +108,107 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "bronzong", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "murkrow", minLevel: 48, maxLevel: 48, weight: 5 },
   ],
-  "route-1-1": [
+  "unova-route-1-1": [
     { species: "patrat", minLevel: 2, maxLevel: 4, weight: 50 },
     { species: "lillipup", minLevel: 2, maxLevel: 4, weight: 50 },
   ],
-  "route-1-2": [
+  "unova-route-1-2": [
     { species: "patrat", minLevel: 2, maxLevel: 4, weight: 50 },
     { species: "lillipup", minLevel: 2, maxLevel: 4, weight: 50 },
   ],
-  "route-1-3": [
+  "unova-route-1-3": [
     { species: "patrat", minLevel: 2, maxLevel: 4, weight: 50 },
     { species: "lillipup", minLevel: 2, maxLevel: 4, weight: 50 },
   ],
-  "route-2-1": [
+  "unova-route-2-1": [
     { species: "patrat", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "lillipup", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "purrloin", minLevel: 4, maxLevel: 5, weight: 20 },
   ],
-  "route-2-2": [
+  "unova-route-2-2": [
     { species: "patrat", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "lillipup", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "purrloin", minLevel: 4, maxLevel: 5, weight: 20 },
   ],
-  "route-2-3": [
+  "unova-route-2-3": [
     { species: "patrat", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "lillipup", minLevel: 4, maxLevel: 7, weight: 40 },
     { species: "purrloin", minLevel: 4, maxLevel: 5, weight: 20 },
   ],
-  "route-3-1": [
+  "unova-route-3-1": [
     { species: "pidove", minLevel: 8, maxLevel: 11, weight: 50 },
     { species: "patrat", minLevel: 8, maxLevel: 8, weight: 25 },
     { species: "lillipup", minLevel: 9, maxLevel: 9, weight: 13 },
     { species: "purrloin", minLevel: 9, maxLevel: 9, weight: 13 },
   ],
-  "route-3-2": [
+  "unova-route-3-2": [
     { species: "pidove", minLevel: 8, maxLevel: 11, weight: 50 },
     { species: "patrat", minLevel: 8, maxLevel: 8, weight: 25 },
     { species: "lillipup", minLevel: 9, maxLevel: 9, weight: 13 },
     { species: "purrloin", minLevel: 9, maxLevel: 9, weight: 13 },
   ],
-  "route-3-3": [
+  "unova-route-3-3": [
     { species: "pidove", minLevel: 8, maxLevel: 11, weight: 50 },
     { species: "patrat", minLevel: 8, maxLevel: 8, weight: 25 },
     { species: "lillipup", minLevel: 9, maxLevel: 9, weight: 13 },
     { species: "purrloin", minLevel: 9, maxLevel: 9, weight: 13 },
   ],
-  "route-3-4": [
+  "unova-route-3-4": [
     { species: "pidove", minLevel: 8, maxLevel: 11, weight: 50 },
     { species: "patrat", minLevel: 8, maxLevel: 8, weight: 25 },
     { species: "lillipup", minLevel: 9, maxLevel: 9, weight: 13 },
     { species: "purrloin", minLevel: 9, maxLevel: 9, weight: 13 },
   ],
-  "route-3-5": [
+  "unova-route-3-5": [
     { species: "pidove", minLevel: 8, maxLevel: 11, weight: 50 },
     { species: "patrat", minLevel: 8, maxLevel: 8, weight: 25 },
     { species: "lillipup", minLevel: 9, maxLevel: 9, weight: 13 },
     { species: "purrloin", minLevel: 9, maxLevel: 9, weight: 13 },
   ],
-  "route-4-1": [
+  "unova-route-4-1": [
     { species: "sandile", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "darumaka", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "scraggy", minLevel: 16, maxLevel: 17, weight: 20 },
   ],
-  "route-4-2": [
+  "unova-route-4-2": [
     { species: "sandile", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "darumaka", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "scraggy", minLevel: 16, maxLevel: 17, weight: 20 },
   ],
-  "route-4-3": [
+  "unova-route-4-3": [
     { species: "sandile", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "darumaka", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "scraggy", minLevel: 16, maxLevel: 17, weight: 20 },
   ],
-  "route-4-4": [
+  "unova-route-4-4": [
     { species: "sandile", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "darumaka", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "scraggy", minLevel: 16, maxLevel: 17, weight: 20 },
   ],
-  "route-4-5": [
+  "unova-route-4-5": [
     { species: "sandile", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "darumaka", minLevel: 15, maxLevel: 18, weight: 40 },
     { species: "scraggy", minLevel: 16, maxLevel: 17, weight: 20 },
   ],
-  "route-5-1": [
+  "unova-route-5-1": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-5-2": [
+  "unova-route-5-2": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-5-3": [
+  "unova-route-5-3": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-6-1": [
+  "unova-route-6-1": [
     { species: "pidove", minLevel: 23, maxLevel: 25, weight: 31 },
     { species: "deerling", minLevel: 22, maxLevel: 24, weight: 24 },
     { species: "karrablast", minLevel: 22, maxLevel: 24, weight: 17 },
@@ -216,7 +216,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "foongus", minLevel: 23, maxLevel: 25, weight: 10 },
     { species: "swadloon", minLevel: 23, maxLevel: 23, weight: 7 },
   ],
-  "route-6-2": [
+  "unova-route-6-2": [
     { species: "pidove", minLevel: 23, maxLevel: 25, weight: 31 },
     { species: "deerling", minLevel: 22, maxLevel: 24, weight: 24 },
     { species: "karrablast", minLevel: 22, maxLevel: 24, weight: 17 },
@@ -224,7 +224,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "foongus", minLevel: 23, maxLevel: 25, weight: 10 },
     { species: "swadloon", minLevel: 23, maxLevel: 23, weight: 7 },
   ],
-  "route-6-3": [
+  "unova-route-6-3": [
     { species: "pidove", minLevel: 23, maxLevel: 25, weight: 31 },
     { species: "deerling", minLevel: 22, maxLevel: 24, weight: 24 },
     { species: "karrablast", minLevel: 22, maxLevel: 24, weight: 17 },
@@ -232,88 +232,88 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "foongus", minLevel: 23, maxLevel: 25, weight: 10 },
     { species: "swadloon", minLevel: 23, maxLevel: 23, weight: 7 },
   ],
-  "route-7-1": [
+  "unova-route-7-1": [
     { species: "pidove", minLevel: 26, maxLevel: 28, weight: 53 },
     { species: "cubchoo", minLevel: 26, maxLevel: 28, weight: 18 },
     { species: "deerling", minLevel: 26, maxLevel: 26, weight: 12 },
     { species: "watchog", minLevel: 27, maxLevel: 29, weight: 12 },
     { species: "foongus", minLevel: 27, maxLevel: 29, weight: 6 },
   ],
-  "route-7-2": [
+  "unova-route-7-2": [
     { species: "pidove", minLevel: 26, maxLevel: 28, weight: 53 },
     { species: "cubchoo", minLevel: 26, maxLevel: 28, weight: 18 },
     { species: "deerling", minLevel: 26, maxLevel: 26, weight: 12 },
     { species: "watchog", minLevel: 27, maxLevel: 29, weight: 12 },
     { species: "foongus", minLevel: 27, maxLevel: 29, weight: 6 },
   ],
-  "route-7-3": [
+  "unova-route-7-3": [
     { species: "pidove", minLevel: 26, maxLevel: 28, weight: 53 },
     { species: "cubchoo", minLevel: 26, maxLevel: 28, weight: 18 },
     { species: "deerling", minLevel: 26, maxLevel: 26, weight: 12 },
     { species: "watchog", minLevel: 27, maxLevel: 29, weight: 12 },
     { species: "foongus", minLevel: 27, maxLevel: 29, weight: 6 },
   ],
-  "route-8-1": [
+  "unova-route-8-1": [
     { species: "palpitoad", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "accelgor", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "stunfisk", minLevel: 31, maxLevel: 32, weight: 20 },
   ],
-  "route-8-2": [
+  "unova-route-8-2": [
     { species: "palpitoad", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "accelgor", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "stunfisk", minLevel: 31, maxLevel: 32, weight: 20 },
   ],
-  "route-8-3": [
+  "unova-route-8-3": [
     { species: "palpitoad", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "accelgor", minLevel: 30, maxLevel: 33, weight: 40 },
     { species: "stunfisk", minLevel: 31, maxLevel: 32, weight: 20 },
   ],
-  "route-9-1": [
+  "unova-route-9-1": [
     { species: "gothorita", minLevel: 31, maxLevel: 34, weight: 30 },
     { species: "minccino", minLevel: 32, maxLevel: 32, weight: 20 },
     { species: "garbodor", minLevel: 31, maxLevel: 33, weight: 20 },
     { species: "pawniard", minLevel: 31, maxLevel: 34, weight: 20 },
     { species: "liepard", minLevel: 33, maxLevel: 33, weight: 10 },
   ],
-  "route-9-2": [
+  "unova-route-9-2": [
     { species: "gothorita", minLevel: 31, maxLevel: 34, weight: 30 },
     { species: "minccino", minLevel: 32, maxLevel: 32, weight: 20 },
     { species: "garbodor", minLevel: 31, maxLevel: 33, weight: 20 },
     { species: "pawniard", minLevel: 31, maxLevel: 34, weight: 20 },
     { species: "liepard", minLevel: 33, maxLevel: 33, weight: 10 },
   ],
-  "route-9-3": [
+  "unova-route-9-3": [
     { species: "gothorita", minLevel: 31, maxLevel: 34, weight: 30 },
     { species: "minccino", minLevel: 32, maxLevel: 32, weight: 20 },
     { species: "garbodor", minLevel: 31, maxLevel: 33, weight: 20 },
     { species: "pawniard", minLevel: 31, maxLevel: 34, weight: 20 },
     { species: "liepard", minLevel: 33, maxLevel: 33, weight: 10 },
   ],
-  "route-10-1": [
+  "unova-route-10-1": [
     { species: "herdier", minLevel: 33, maxLevel: 34, weight: 38 },
     { species: "vullaby", minLevel: 34, maxLevel: 36, weight: 38 },
     { species: "foongus", minLevel: 33, maxLevel: 35, weight: 13 },
     { species: "sawk", minLevel: 33, maxLevel: 36, weight: 13 },
   ],
-  "route-10-2": [
+  "unova-route-10-2": [
     { species: "herdier", minLevel: 33, maxLevel: 34, weight: 38 },
     { species: "vullaby", minLevel: 34, maxLevel: 36, weight: 38 },
     { species: "foongus", minLevel: 33, maxLevel: 35, weight: 13 },
     { species: "sawk", minLevel: 33, maxLevel: 36, weight: 13 },
   ],
-  "route-10-3": [
+  "unova-route-10-3": [
     { species: "herdier", minLevel: 33, maxLevel: 34, weight: 38 },
     { species: "vullaby", minLevel: 34, maxLevel: 36, weight: 38 },
     { species: "foongus", minLevel: 33, maxLevel: 35, weight: 13 },
     { species: "sawk", minLevel: 33, maxLevel: 36, weight: 13 },
   ],
-  "route-10-4": [
+  "unova-route-10-4": [
     { species: "herdier", minLevel: 33, maxLevel: 34, weight: 38 },
     { species: "vullaby", minLevel: 34, maxLevel: 36, weight: 38 },
     { species: "foongus", minLevel: 33, maxLevel: 35, weight: 13 },
     { species: "sawk", minLevel: 33, maxLevel: 36, weight: 13 },
   ],
-  "route-11-1": [
+  "unova-route-11-1": [
     { species: "vullaby", minLevel: 48, maxLevel: 50, weight: 25 },
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "gligar", minLevel: 47, maxLevel: 50, weight: 15 },
@@ -323,7 +323,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "karrablast", minLevel: 49, maxLevel: 49, weight: 5 },
     { species: "pawniard", minLevel: 50, maxLevel: 50, weight: 5 },
   ],
-  "route-11-2": [
+  "unova-route-11-2": [
     { species: "vullaby", minLevel: 48, maxLevel: 50, weight: 25 },
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "gligar", minLevel: 47, maxLevel: 50, weight: 15 },
@@ -333,7 +333,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "karrablast", minLevel: 49, maxLevel: 49, weight: 5 },
     { species: "pawniard", minLevel: 50, maxLevel: 50, weight: 5 },
   ],
-  "route-11-3": [
+  "unova-route-11-3": [
     { species: "vullaby", minLevel: 48, maxLevel: 50, weight: 25 },
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "gligar", minLevel: 47, maxLevel: 50, weight: 15 },
@@ -343,7 +343,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "karrablast", minLevel: 49, maxLevel: 49, weight: 5 },
     { species: "pawniard", minLevel: 50, maxLevel: 50, weight: 5 },
   ],
-  "route-12-1": [
+  "unova-route-12-1": [
     { species: "combee", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "sunkern", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "unfezant", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -354,7 +354,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "pinsir", minLevel: 50, maxLevel: 50, weight: 5 },
     { species: "dunsparce", minLevel: 48, maxLevel: 48, weight: 5 },
   ],
-  "route-12-2": [
+  "unova-route-12-2": [
     { species: "combee", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "sunkern", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "unfezant", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -365,7 +365,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "pinsir", minLevel: 50, maxLevel: 50, weight: 5 },
     { species: "dunsparce", minLevel: 48, maxLevel: 48, weight: 5 },
   ],
-  "route-12-3": [
+  "unova-route-12-3": [
     { species: "combee", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "sunkern", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "unfezant", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -376,7 +376,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "pinsir", minLevel: 50, maxLevel: 50, weight: 5 },
     { species: "dunsparce", minLevel: 48, maxLevel: 48, weight: 5 },
   ],
-  "route-13-1": [
+  "unova-route-13-1": [
     { species: "tangela", minLevel: 47, maxLevel: 49, weight: 25 },
     { species: "swellow", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "golbat", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -385,7 +385,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "drifblim", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "absol", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-13-2": [
+  "unova-route-13-2": [
     { species: "tangela", minLevel: 47, maxLevel: 49, weight: 25 },
     { species: "swellow", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "golbat", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -394,7 +394,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "drifblim", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "absol", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-13-3": [
+  "unova-route-13-3": [
     { species: "tangela", minLevel: 47, maxLevel: 49, weight: 25 },
     { species: "swellow", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "golbat", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -403,7 +403,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "drifblim", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "absol", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-13-4": [
+  "unova-route-13-4": [
     { species: "tangela", minLevel: 47, maxLevel: 49, weight: 25 },
     { species: "swellow", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "golbat", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -412,7 +412,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "drifblim", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "absol", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-14-1": [
+  "unova-route-14-1": [
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "jigglypuff", minLevel: 48, maxLevel: 48, weight: 20 },
     { species: "tropius", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -422,7 +422,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "beheeyem", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "shuckle", minLevel: 49, maxLevel: 49, weight: 5 },
   ],
-  "route-14-2": [
+  "unova-route-14-2": [
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "jigglypuff", minLevel: 48, maxLevel: 48, weight: 20 },
     { species: "tropius", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -432,7 +432,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "beheeyem", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "shuckle", minLevel: 49, maxLevel: 49, weight: 5 },
   ],
-  "route-14-3": [
+  "unova-route-14-3": [
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "jigglypuff", minLevel: 48, maxLevel: 48, weight: 20 },
     { species: "tropius", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -442,7 +442,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "beheeyem", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "shuckle", minLevel: 49, maxLevel: 49, weight: 5 },
   ],
-  "route-14-4": [
+  "unova-route-14-4": [
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "jigglypuff", minLevel: 48, maxLevel: 48, weight: 20 },
     { species: "tropius", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -452,7 +452,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "beheeyem", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "shuckle", minLevel: 49, maxLevel: 49, weight: 5 },
   ],
-  "route-14-5": [
+  "unova-route-14-5": [
     { species: "golduck", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "jigglypuff", minLevel: 48, maxLevel: 48, weight: 20 },
     { species: "tropius", minLevel: 48, maxLevel: 50, weight: 15 },
@@ -462,7 +462,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "beheeyem", minLevel: 48, maxLevel: 50, weight: 10 },
     { species: "shuckle", minLevel: 49, maxLevel: 49, weight: 5 },
   ],
-  "route-15-1": [
+  "unova-route-15-1": [
     { species: "fearow", minLevel: 48, maxLevel: 50, weight: 30 },
     { species: "marowak", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "gligar", minLevel: 47, maxLevel: 49, weight: 15 },
@@ -470,7 +470,7 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "kangaskhan", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "pupitar", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-15-2": [
+  "unova-route-15-2": [
     { species: "fearow", minLevel: 48, maxLevel: 50, weight: 30 },
     { species: "marowak", minLevel: 47, maxLevel: 47, weight: 20 },
     { species: "gligar", minLevel: 47, maxLevel: 49, weight: 15 },
@@ -478,46 +478,46 @@ export const UNOVA_ENCOUNTERS: Readonly<Record<string, readonly WildEncounterSlo
     { species: "kangaskhan", minLevel: 49, maxLevel: 49, weight: 10 },
     { species: "pupitar", minLevel: 48, maxLevel: 50, weight: 10 },
   ],
-  "route-16-1": [
+  "unova-route-16-1": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-16-2": [
+  "unova-route-16-2": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-16-3": [
+  "unova-route-16-3": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-16-4": [
+  "unova-route-16-4": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-16-5": [
+  "unova-route-16-5": [
     { species: "gothita", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "minccino", minLevel: 19, maxLevel: 22, weight: 30 },
     { species: "trubbish", minLevel: 19, maxLevel: 21, weight: 20 },
     { species: "liepard", minLevel: 20, maxLevel: 22, weight: 20 },
   ],
-  "route-17-1": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
-  "route-17-2": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
-  "route-17-3": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
-  "route-18-1": [
+  "unova-route-17-1": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
+  "unova-route-17-2": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
+  "unova-route-17-3": [{ species: "jellicent", minLevel: 5, maxLevel: 15, weight: 100 }],
+  "unova-route-18-1": [
     { species: "scraggy", minLevel: 28, maxLevel: 31, weight: 40 },
     { species: "dwebble", minLevel: 30, maxLevel: 31, weight: 30 },
     { species: "watchog", minLevel: 28, maxLevel: 30, weight: 20 },
     { species: "sawk", minLevel: 29, maxLevel: 31, weight: 10 },
   ],
-  "route-18-2": [
+  "unova-route-18-2": [
     { species: "scraggy", minLevel: 28, maxLevel: 31, weight: 40 },
     { species: "dwebble", minLevel: 30, maxLevel: 31, weight: 30 },
     { species: "watchog", minLevel: 28, maxLevel: 30, weight: 20 },

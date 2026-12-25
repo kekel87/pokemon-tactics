@@ -180,7 +180,7 @@ const rooms = (...nodes: string[]): Placement => ({ nodes });
  * `page@plasma` : les sbires de la Team Plasma. Les autres routes suivent leur numéro.
  */
 const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
-  Unova_Route_1: rooms("route-17-1"),
+  Unova_Route_1: rooms("unova-route-17-1"),
   "Dreamyard@plasma": site("dreamyard", "dreamyard-plasma"),
   Dreamyard: rooms("dreamyard"),
   Striaton_Gym: rooms("striaton-city"),
@@ -213,13 +213,13 @@ const TRAINER_PLACES: Readonly<Record<string, Placement>> = {
   Dragonspiral_Tower: rooms("dragonspiral-tower"),
   Moor_of_Icirrus: rooms("moor-of-icirrus"),
   Icirrus_Gym: rooms("icirrus-city"),
-  Tubeline_Bridge: rooms("route-9-1"),
+  Tubeline_Bridge: rooms("unova-route-9-1"),
   "Challenger's_Cave": rooms("challengers-cave"),
   Opelucid_Gym: rooms("opelucid-city"),
-  Village_Bridge: rooms("route-11-3"),
+  Village_Bridge: rooms("unova-route-11-3"),
   Undella_Bay: rooms("undella-bay"),
   Abundant_Shrine: rooms("abundant-shrine"),
-  Marvelous_Bridge: rooms("route-15-2"),
+  Marvelous_Bridge: rooms("unova-route-15-2"),
   P2_Laboratory: rooms("p2-laboratory"),
 };
 
@@ -489,12 +489,12 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   ...friend("Bianca", "Nuvema_Town", "nuvema", "nuvema-town"),
   ...friend("Cheren", "Nuvema_Town", "nuvema", "nuvema-town"),
   teamPlasmaN("Accumula_Town", "accumula-town"),
-  ...friend("Bianca", "Unova_Route_2", "route-2", "route-2-3"),
+  ...friend("Bianca", "Unova_Route_2", "route-2", "unova-route-2-3"),
   ...friend("Cheren", "Striaton_City", "striaton", "striaton-city"),
   leader("Striaton_Gym", "Cilan", "Rachid", "striaton-city"),
   leader("Striaton_Gym", "Chili", "Armando", "striaton-city"),
   leader("Striaton_Gym", "Cress", "Noa", "striaton-city"),
-  ...friend("Cheren", "Unova_Route_3", "route-3", "route-3-2"),
+  ...friend("Cheren", "Unova_Route_3", "route-3", "unova-route-3-2"),
   teamPlasmaN("Nacrene_City", "nacrene-city"),
   leader("Nacrene_Gym", "Lenora", "Aloé", "nacrene-city"),
   leader("Castelia_Gym", "Burgh", "Artie", "castelia-city"),
