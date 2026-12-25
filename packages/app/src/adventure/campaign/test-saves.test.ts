@@ -143,6 +143,8 @@ describe("test saves", () => {
   it("before Rayquaza: the city is saved, and it waits at the Sky Pillar", () => {
     expect(legendAt(buildTestSave("hoenn-rayquaza"), "sky-pillar")?.species).toBe("rayquaza");
     expect(legendAt(buildTestSave("hoenn-atalanopolis"), "sky-pillar")).toBeNull();
+    expect(legendAt(buildTestSave("hoenn-fini"), "route-115-2")).toBeNull();
+    expect(legendAt(buildTestSave("hoenn-groudon"), "route-115-2")?.species).toBe("groudon");
   });
 
   it("before Lugia: the League of Johto is won, Lugia waits", () => {
