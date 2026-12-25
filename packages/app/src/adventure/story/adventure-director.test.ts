@@ -1,5 +1,5 @@
 import { WorldMapGraph } from "@pokemon-tactic/core";
-import { JohtoFlag, loadKantoWorldMap } from "@pokemon-tactic/data";
+import { AdventureRegionId, JohtoFlag, loadKantoWorldMap } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { adventureOutcome, firstSighting } from "../../testing/adventure-outcome";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
@@ -9,12 +9,14 @@ import {
   applyAdventureOutcome,
   beginEncounter,
 } from "../campaign/adventure-combat";
-import { createOwnedPokemon } from "../campaign/adventure-save";
+import { type AdventureSave, createOwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, startAdventure, updateAdventure } from "../campaign/adventure-store";
+import { travelToRegion } from "../campaign/region-travel";
 import { buildTestSave, type TestSaveName } from "../campaign/test-saves";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { AdventureDirector, type DirectorDialogue } from "./adventure-director";
 import { AfterBattle } from "./after-battle";
+import { regionOf } from "./regions";
 import { story } from "./story-text";
 import {
   arrivalEvent,
@@ -68,7 +70,7 @@ function harness(choice = 0) {
 }
 
 async function runAction(director: AdventureDirector, nodeId: string, label: string) {
-  const graph = new WorldMapGraph(await loadKantoWorldMap());
+  const graph = new WorldMapGraph(await regionOf(requireAdventure()).loadWorldMap());
   const action = director
     .actionsAt(graph.node(nodeId), () => undefined)
     .find((item) => item.label === label);
@@ -600,5 +602,79 @@ describe("leaving for another region", () => {
 
     expect(opened.count).toBe(0);
     expect(requireAdventure()).toEqual(before);
+  });
+});
+
+describe("the Pokédex, given only once whatever the region", () => {
+  const red = { name: "Red" };
+
+  /** Va chercher ce qui donne le Pokédex dans la région de `save`, et rend ce qui s'y dit. */
+  async function receivePokedex(save: AdventureSave): Promise<string[]> {
+    startAdventure(save);
+    const { director, said } = harness();
+    if (save.region === AdventureRegionId.Johto) {
+      await runAction(director, "route-30-3", story("johto.visit.mrPokemon"));
+    } else {
+      updateAdventure((draft) => {
+        draft.flags.push(Flag.ParcelReceived);
+        draft.keyItems.push("parcel");
+      });
+      await runAction(director, "pallet-town", story("menu.lab"));
+    }
+    return said;
+  }
+
+  function arriving(from: TestSaveName, to: AdventureRegionId): AdventureSave {
+    const save = buildTestSave(from);
+    travelToRegion(save, to);
+    return save;
+  }
+
+  it("is given in a game begun in Johto, as in one begun in Kanto", async () => {
+    expect(await receivePokedex(buildTestSave("johto-depart"))).toEqual([
+      story("johto.mrPokemon.egg"),
+      story("johto.egg.got"),
+      story("johto.oak.pokedex"),
+      story("johto.pokedex.got"),
+      story("johto.mrPokemon.rest"),
+    ]);
+    expect(requireAdventure().keyItems).toEqual(["mystery-egg", KeyItem.Pokedex]);
+
+    expect(await receivePokedex(buildTestSave("apres-labo"))).toEqual([
+      story("oak.parcel", red),
+      story("parcel.reward"),
+      story("oak.go"),
+    ]);
+    expect(requireAdventure().keyItems).toEqual([KeyItem.Pokedex]);
+  });
+
+  it("is not given again in Johto to a player from Kanto, who still gets the egg", async () => {
+    const said = await receivePokedex(arriving("kanto-fini", AdventureRegionId.Johto));
+
+    expect(said).toEqual([
+      story("johto.mrPokemon.egg"),
+      story("johto.egg.got"),
+      story("johto.oak.pokedexOwned", red),
+      story("johto.mrPokemon.rest"),
+    ]);
+    const { keyItems, flags } = requireAdventure();
+    expect(keyItems.filter((item) => item === KeyItem.Pokedex)).toHaveLength(1);
+    expect(keyItems).toContain("mystery-egg");
+    expect(flags).toContain(JohtoFlag.EggReceived);
+  });
+
+  it("is not given again in Kanto to a player from Johto, who still gets the Poké Balls", async () => {
+    const save = arriving("johto-lugia", AdventureRegionId.Kanto);
+    const balls = save.bag["poke-ball"] ?? 0;
+
+    expect(await receivePokedex(save)).toEqual([
+      story("oak.parcelOwned", red),
+      story("parcel.balls"),
+      story("oak.go"),
+    ]);
+    const { keyItems, bag, flags } = requireAdventure();
+    expect(keyItems.filter((item) => item === KeyItem.Pokedex)).toHaveLength(1);
+    expect(bag["poke-ball"]).toBe(balls + 5);
+    expect(flags).toContain(Flag.ParcelDelivered);
   });
 });

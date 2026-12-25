@@ -52,6 +52,7 @@ import {
   portraitOf,
   rivalLine,
   spokenLine,
+  visitLines,
 } from "./story-lines";
 import { leaderLine, nameList, type StoryKey, story } from "./story-text";
 import {
@@ -653,18 +654,19 @@ export class AdventureDirector {
     void this.scene(async () => {
       const { dialogue } = this.host;
       const save = requireAdventure();
-      const params = { name: save.playerName };
       if (visit.busy !== undefined && pendingTrainers(save, visit.nodeId).length > 0) {
         await dialogue.say(narrationLine(visit.busy));
         return;
       }
       if (visit.again !== undefined && visitDone(save, visit)) {
-        await dialogue.say(spokenLine(visit.again, params));
+        await dialogue.say(spokenLine(visit.again, { name: save.playerName }));
         return;
       }
-      await dialogue.sayAll((visit.before ?? []).map((line) => spokenLine(line, params)));
+      const before = visitLines(save, visit.before);
+      const after = visitLines(save, visit.after);
+      await dialogue.sayAll(before);
       updateAdventure((draft) => receiveGain(draft, visit.gives));
-      await dialogue.sayAll((visit.after ?? []).map((line) => spokenLine(line, params)));
+      await dialogue.sayAll(after);
     });
   }
 
