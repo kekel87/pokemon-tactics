@@ -696,7 +696,9 @@ export class AdventureDirector {
       await dialogue.sayAll(before);
       updateAdventure((draft) => receiveGain(draft, visit.gives));
       await dialogue.sayAll(after);
-      await this.rivalSteppingIn(visit.nodeId);
+      if (visit.rivalStepsIn === true) {
+        await this.rivalSteppingIn(visit.nodeId);
+      }
     });
   }
 

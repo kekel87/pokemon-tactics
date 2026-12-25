@@ -128,6 +128,8 @@ export interface StoryVisit<Text extends string> {
   readonly before?: readonly SpokenLine<Text>[];
   readonly gives: StoryGain;
   readonly after?: readonly SpokenLine<Text>[];
+  /** Le rival que la visite fait venir se bat aussitôt ; sans lui, il attend que le joueur reparte. */
+  readonly rivalStepsIn?: true;
   /** Dit aux visites suivantes ; sans lui, l'action disparaît. */
   readonly again?: SpokenLine<Text>;
 }
