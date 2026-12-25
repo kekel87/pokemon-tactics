@@ -28,6 +28,7 @@ describe("report of the simulated player", () => {
       starter: "squirtle",
       seed: 1,
       stages: [newStage("Labo")],
+      fights: [],
       finished: true,
       stop: "limite de 3 combats atteinte",
       findings: new Map(),
