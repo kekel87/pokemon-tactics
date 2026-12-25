@@ -31,6 +31,11 @@ export const UNOVA_SKETCH = {
   anchor: { x: 1027, y: 960, longitude: -73.97, latitude: 40.75 },
   desert: { x: 545, y: 590, radiusX: 48, radiusY: 40 },
   victoryRoad: { x: 590, y: 95, radiusX: 85, radiusY: 130, altitude: 1500 },
+  /** Les îlots de la Route 18 et de l'Île Liberté, que l'esquisse n'a pas ou à peine. */
+  islets: [
+    { x: 912, y: 834, radiusX: 58, radiusY: 24 },
+    { x: 430, y: 817, radiusX: 17, radiusY: 13 },
+  ],
 } as const;
 
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
@@ -38,6 +43,9 @@ export const WORLD_MAP_SCALE = 2;
 
 /** Dossier hors git du prototype P10 (calques, sprites, `japon.json`). */
 export const P10_DIR = "assets-src/references/aventure/poc-carte/iterations/p10-kanto";
+
+/** Dossier hors git du terrain d'Unys, écrit par `build-unova-terrain` aux formats du P10. */
+export const P12_UNOVA_DIR = "assets-src/references/aventure/poc-carte/iterations/p12-unys";
 
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =

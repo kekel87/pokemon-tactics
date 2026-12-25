@@ -63,6 +63,7 @@ export {
   trainerCharacterFor,
   trainerDefinition,
 } from "./adventure/trainer-characters";
+export { loadUnovaWorldMap } from "./adventure/unova-world-map";
 export type { WildEncounterSlot } from "./adventure/wild-encounter";
 export {
   getLocationName,
