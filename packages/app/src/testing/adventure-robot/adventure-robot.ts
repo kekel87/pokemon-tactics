@@ -39,6 +39,7 @@ import {
   startAdventure,
   updateAdventure,
 } from "../../adventure/campaign/adventure-store";
+import { risenEncounters } from "../../adventure/campaign/balance";
 import type { DialogueLine } from "../../adventure/dialogue/dialogue-box";
 import {
   AdventureDirector,
@@ -836,7 +837,7 @@ export class AdventureRobot {
           path.every((step) => pendingTrainers(save, step.to).length === 0),
       )
       .map(([node, path]) => ({ node, distance: path.length }));
-    const encounters = trialEncounters(this.trial, save, regionOf(save).encounters);
+    const encounters = trialEncounters(this.trial, save, risenEncounters(save));
     const node = trainingNode(encounters, candidates, teamLevel(save.team));
     if (node === null) {
       // Rien d'ouvert, comme à Renouet avant le Pokédex : la trame d'abord.

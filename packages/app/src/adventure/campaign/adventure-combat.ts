@@ -6,7 +6,6 @@ import {
   Category,
   countsForSide,
   EASY_PROFILE,
-  experienceYield,
   isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
@@ -64,6 +63,7 @@ import {
   trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
+import { experienceFor, risenFoe } from "./balance";
 import { deployedTeam } from "./deployment";
 import { mayDisobey, obedienceCap } from "./obedience";
 
@@ -183,6 +183,19 @@ export function encounterTrainers(encounter: AdventureEncounter): AdventureTrain
   return encounter.kind === "trainer" ? encounter.trainerIds.map(trainerById) : [];
 }
 
+/** Les Pokémon de ces dresseurs, au niveau où ils se battent. */
+function trainerFoes(
+  save: AdventureSave,
+  trainers: readonly AdventureTrainer[],
+  rematch: boolean,
+): WildFoe[] {
+  return trainers.flatMap(({ team }) =>
+    team.map(({ species, level }) =>
+      risenFoe(save, { species, level: rematch ? rematchLevel(level) : level }),
+    ),
+  );
+}
+
 /** Le combat qui sert de tutoriel : le premier que la région impose, dans la première région jouée. */
 export function isTutorialTrainer(trainer: AdventureTrainer | undefined): boolean {
   return ALL_REGIONS.some(({ story }) => trainer?.id.startsWith(story.tutorialTrainer) === true);
@@ -249,12 +262,7 @@ export function buildAdventureCombat(
   const foes: WildFoe[] =
     encounter.kind === "wild"
       ? encounter.foes
-      : trainers.flatMap((trainer) =>
-          trainer.team.map((member) => ({
-            species: member.species,
-            level: encounter.rematch === true ? rematchLevel(member.level) : member.level,
-          })),
-        );
+      : trainerFoes(save, trainers, encounter.rematch === true);
   const deployed = deployedTeam(save, foes.length, wild);
   const tutorial = isTutorialTrainer(lead) && save.leftRegions === undefined;
   const movesFor = (moveIds: readonly string[]): string[] =>
@@ -432,14 +440,6 @@ export interface AdventureReturn {
   readonly lines: readonly OutcomeLine[];
 }
 
-function experienceFor(foes: readonly WildFoe[], fromTrainer: boolean): number {
-  return foes.reduce(
-    (total, foe) =>
-      total + experienceYield(adventureSpecies(foe.species).baseExperience, foe.level, fromTrainer),
-    0,
-  );
-}
-
 function grow(
   save: AdventureSave,
   pokemon: OwnedPokemon,
@@ -602,7 +602,7 @@ export function applyAdventureOutcome(
     save,
     outcome.encounter.kind === "wild"
       ? outcome.encounter.foes.map((foe) => foe.species)
-      : trainers.flatMap((trainer) => trainer.team.map((member) => member.species)),
+      : trainerFoes(save, trainers, outcome.encounter.rematch === true).map((foe) => foe.species),
   );
   recordWildSighting(save, outcome);
   for (const pokemon of save.team) {
@@ -616,16 +616,22 @@ export function applyAdventureOutcome(
   const fromTrainer = lead !== undefined && lead.kind !== "trial";
   // Une capture rapporte l'XP d'un K.O. (relecture game-designer du plan 255) ; distribuée avant
   // d'ajouter les capturés, qui ne gagnent pas l'XP de leur propre capture.
-  const gained = experienceFor([...outcome.defeated, ...outcome.captured], fromTrainer);
-  if (gained > 0) {
-    // Une équipe à terre ou toute au niveau maximal n'en reçoit pas : rien à annoncer.
-    if (save.team.some((pokemon) => pokemon.currentHp > 0 && pokemon.level < MAX_LEVEL)) {
-      lines.push({ kind: "experience", amount: gained });
+  const beaten = [...outcome.defeated, ...outcome.captured];
+  if (beaten.length > 0) {
+    const gains = save.team
+      .filter((pokemon) => pokemon.currentHp > 0)
+      .map((pokemon) => ({
+        pokemon,
+        gained: experienceFor(save, beaten, fromTrainer, pokemon.level),
+      }));
+    // Une équipe à terre ou toute au niveau maximal n'en reçoit pas : rien à annoncer. Si l'écart de
+    // niveau compte, chacun reçoit sa part : le bilan annonce la plus grande.
+    const growing = gains.filter(({ pokemon }) => pokemon.level < MAX_LEVEL);
+    if (growing.length > 0) {
+      lines.push({ kind: "experience", amount: Math.max(...growing.map(({ gained }) => gained)) });
     }
-    for (const pokemon of save.team) {
-      if (pokemon.currentHp > 0) {
-        grow(save, pokemon, gained, lines);
-      }
+    for (const { pokemon, gained } of gains) {
+      grow(save, pokemon, gained, lines);
     }
   }
 
