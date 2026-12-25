@@ -2,9 +2,10 @@
  * The sound bundle (plan 238), built by `pnpm build-audio` and split like the sprites (plan 267):
  *   - `sounds-manifest.json` — file, byte range and duration of each sound, each move's timed sounds;
  *   - `sounds-base.bin`      — every sound any battle may play: moves, hits, effects;
- *   - `sounds-gen-<n>.bin`   — the cries of one generation's species.
+ *   - `sounds-dex-<n>.bin`   — the cries of ten species, by Pokédex number;
+ *   - `sounds-adventure.bin` — the Adventure's jingles and thrown ball.
  * Each `.bin` is small mp3 files end to end. A battle fetches the base file and its Pokémon's
- * generations as it mounts — its loading veil waits for them, the splash screen never does — and any
+ * cries as it mounts — its loading veil waits for them, the splash screen never does — and any
  * other cry brings its file in when asked for. Then each sound is decoded on demand and kept.
  *
  * Sound ids: `move:<PokeRogue sound name>`, `hit:normal|strong|weak`, `cry:<species id>`,
@@ -20,6 +21,8 @@ const BUNDLE_PATH = "assets/audio";
 const INTERFACE_PREFIX = "ui:";
 /** The file of the sounds any battle may play. */
 const BASE_FILE = "base";
+/** Preloading one sound brings its whole file in: this one, all the Adventure's jingles and ball. */
+export const ADVENTURE_SOUND_IDS: readonly string[] = ["jingle:item"];
 
 /** One timed sound of a move: `[atMs, soundId, volume, rate]`, `atMs` from the attack's start. */
 export type MoveSoundEvent = readonly [atMs: number, soundId: string, volume: number, rate: number];

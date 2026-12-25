@@ -2,7 +2,7 @@ import { getResolvedAtlas, hasSprite, loadSprites } from "./sprite-bundle.js";
 
 /**
  * Warm a battle's sprites before combat starts (plans 135, 267): downloads the sprite files of the
- * combatants' generations not in memory yet, then pre-mints each combatant's atlas blob URL so the
+ * combatants' sprite files not in memory yet, then pre-mints each combatant's atlas blob URL so the
  * per-billboard `load()` resolves synchronously instead of slicing on first frame. Combined with
  * the renderer hiding a billboard until its atlas binds, this removes the white-plane FOUC when
  * sprites are placed. A form shares its species' file, so the battle forms come in with it.

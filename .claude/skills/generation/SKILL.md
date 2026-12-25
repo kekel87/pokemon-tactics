@@ -52,8 +52,8 @@ trait, arrêt 1, `/recette`, arrêt 2) ; le plan de la génération garde l'éta
 - Tests qui comptent le roster : `BattleEngine.integration.test.ts` (nombre d'espèces) et `slot-state.test.ts`
   (tirage graine dans le vivier des dernières évolutions, qui change dès qu'une espèce du roster gagne une
   évolution ou une pré-évolution).
-- Chaque génération a son fichier `sprites-gen-<n>.bin` (plan 267), environ 0,035 Mo par espèce en WebP
-  (Kanto : 4,8 Mo) ; le dire à l'humain avant le lot A.
+- Les sprites tiennent en un fichier `sprites-dex-<n>.bin` par dizaine de numéros de Pokédex, environ 0,035 Mo par
+  espèce en WebP ; dire à l'humain le poids ajouté avant le lot A.
 - Le tri de l'inventaire est un premier tri par gabarit de description : un jumeau peut être faux, une capacité
   « nouvelle » peut s'exprimer avec des briques existantes. Le confirmer au cadrage de chaque lot.
 - La référence date les objets de Gen 2 et 3 en 3, ceux de Gen 9 en 0 : le script en tient compte.

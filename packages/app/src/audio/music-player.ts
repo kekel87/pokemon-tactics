@@ -447,7 +447,7 @@ export function duckMusic(level: number, durationMs: number): void {
  */
 export async function playJingle(soundId: string): Promise<void> {
   if (!isSoundLoaded(soundId)) {
-    preloadSoundBundle();
+    preloadSoundBundle([soundId]);
     return;
   }
   const durationMs = await soundDurationMs(soundId);
@@ -462,7 +462,7 @@ export async function playJingle(soundId: string): Promise<void> {
  */
 export async function playSceneMusic(soundId: string): Promise<() => void> {
   if (!isSoundLoaded(soundId)) {
-    preloadSoundBundle();
+    preloadSoundBundle([soundId]);
     return () => undefined;
   }
   const durationMs = await soundDurationMs(soundId);

@@ -12,7 +12,7 @@ const FADE_MS = 320;
  * BEFORE any screen that renders a Pokemon. Downloads the sprite manifest and the base file
  * (`sprites-base.bin`: Clonage doll and trainers, under 1 MB) with a real progress bar, decodes the
  * portrait sheet, then fades out and resolves. Every boot path (menu / combat / preview / sandbox)
- * awaits this once; a battle then downloads its generations' files behind its own loading veil
+ * awaits this once; a battle then downloads its species' files behind its own loading veil
  * (plan 267). The browser caches every file, making later loads instant. On failure it surfaces a retry button (no game without sprites);
  * a browser too old to run the game gets a message instead (`browser-support.ts`).
  *
