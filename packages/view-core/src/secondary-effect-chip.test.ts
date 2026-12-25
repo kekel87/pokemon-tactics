@@ -6,7 +6,6 @@ import { buildSecondaryEffectChip } from "./secondary-effect-chip.js";
 
 const context = {
   translate: (key: string) => key,
-  getStatusIconUrl: (kind: string) => `assets/ui/statuses/icon-${kind}.png`,
   getStatusLabelUrl: (kind: string) => `assets/ui/statuses/label-${kind}.png`,
 } as unknown as PresentationContext;
 
@@ -50,14 +49,18 @@ describe("buildSecondaryEffectChip", () => {
     expect(chip?.text).toBe("10 %");
   });
 
-  it("falls back to the glyph for a status without chip art", () => {
+  it.each([
+    ["confused", "status.confused"],
+    ["flinch", "status.flinched"],
+  ])("writes out %s, which has no art at all", (status, name) => {
     const chip = buildSecondaryEffectChip(
       context,
-      move([{ kind: EffectKind.Status, status: "confused", chance: 20 } as never]),
+      move([{ kind: EffectKind.Status, status, chance: 20 } as never]),
     );
 
     expect(chip?.statusLabelUrl).toBeUndefined();
-    expect(chip?.iconUrls).toEqual(["assets/ui/statuses/icon-confused.png"]);
+    expect(chip?.iconUrls).toBeUndefined();
+    expect(chip?.text).toBe(`${name} · 20 %`);
   });
 
   it("names the stat and its direction for a stat-change effect", () => {

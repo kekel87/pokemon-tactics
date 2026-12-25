@@ -22,8 +22,7 @@ import type { PresentationContext, TileInfoChip } from "@pokemon-tactic/render-p
 
 /**
  * Statuses that ship `label-<status>.png` chip art → localisation key of their name (for a11y, since
- * the visible name is baked into the image). A status absent from this map has no chip art (ex.
- * Confusion) and falls back to the bare `icon-*` glyph rather than requesting a missing file.
+ * the visible name is baked into the image).
  */
 const STATUS_CHIP_LABEL_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Burned]: "status.burned",
@@ -33,6 +32,17 @@ const STATUS_CHIP_LABEL_KEY: Partial<Record<StatusType, string>> = {
   [StatusType.Frozen]: "status.frozen",
   [StatusType.Asleep]: "status.asleep",
 };
+
+/** Statuses a move may inflict by chance without any art of their own: the chip writes their name. */
+const STATUS_WITHOUT_ART_KEY: Partial<Record<StatusType, string>> = {
+  [StatusType.Confused]: "status.confused",
+  [StatusType.Flinch]: "status.flinched",
+};
+
+function statusName(context: PresentationContext, status: StatusType): string {
+  const key = STATUS_CHIP_LABEL_KEY[status] ?? STATUS_WITHOUT_ART_KEY[status];
+  return key === undefined ? status : context.translate(key);
+}
 
 const STAT_LABEL: Record<string, string> = {
   [StatName.Attack]: "stat.atk",
@@ -83,24 +93,19 @@ export function buildSecondaryEffectChip(
   if (effect.kind === EffectKind.Status) {
     // One of several ailments (Triplattaque): no art names them all.
     if ("statuses" in effect && effect.statuses.length > 1) {
-      const names = effect.statuses.map((status) => {
-        const key = STATUS_CHIP_LABEL_KEY[status];
-        return key === undefined ? status : context.translate(key);
-      });
+      const names = effect.statuses.map((status) => statusName(context, status));
       return { text: `${names.join(" / ")} · ${effect.chance} %`, title, tone: "info" };
     }
     const status = "status" in effect ? effect.status : effect.statuses[0];
     // Status CHIP (plan 178), not the bare glyph: the `label-*` art names the status itself, so the
-    // player reads "BRÛLÉ 10 %" instead of decoding a pictogram. Statuses without chip art keep the
-    // glyph — better a pictogram than a request for a file that does not exist.
-    const chipLabelKey = STATUS_CHIP_LABEL_KEY[status];
+    // player reads "BRÛLÉ 10 %" instead of decoding a pictogram. Statuses without chip art are
+    // written out: they have no glyph either.
+    if (STATUS_CHIP_LABEL_KEY[status] === undefined) {
+      return { text: `${statusName(context, status)} · ${effect.chance} %`, title, tone: "info" };
+    }
     return {
-      ...(chipLabelKey === undefined
-        ? { iconUrls: [context.getStatusIconUrl(status)] }
-        : {
-            statusLabelUrl: context.getStatusLabelUrl(status),
-            statusLabelAlt: context.translate(chipLabelKey),
-          }),
+      statusLabelUrl: context.getStatusLabelUrl(status),
+      statusLabelAlt: statusName(context, status),
       text: `${effect.chance} %`,
       title,
       tone: "info",

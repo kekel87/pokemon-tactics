@@ -114,6 +114,11 @@ function isDamagingMove(move: MoveDefinition): boolean {
   );
 }
 
+/** The same loss whatever the stats, the position or a critical hit: Croc Fatal, Frappe Atlas. */
+function takesFixedLoss(move: MoveDefinition): boolean {
+  return takesSetLoss(move) || move.damageFromLevel === true || move.fixedDamage !== undefined;
+}
+
 /** Crit odds as displayed: the two certainties read as words, everything else as a whole percent. */
 function critValueOf(context: PresentationContext, critChance: number): string {
   if (critChance === 1) {
@@ -142,7 +147,7 @@ function buildModifierChips(
     return chips;
   }
   // Tout ou Rien, Croc Fatal, Frappe Atlas: of all the multipliers, only immunity counts.
-  const isFixedDamage = takesSetLoss(move) || move.fixedDamage !== undefined;
+  const isFixedDamage = takesFixedLoss(move);
   if (isFixedDamage ? damage.effectiveness === 0 : damage.effectiveness !== 1) {
     chips.push({
       iconUrls: [context.getTypeIconUrl(damage.resolvedMoveType)],
@@ -479,12 +484,13 @@ export function buildCombatPreviewView(
       }),
       // Rounded to a whole percent (human decision 2026-07-25): the genre standard is a percentage,
       // but a decimal like "6.25 %" is false precision next to this panel's short numbers.
-      // A status move never crits — the line would be pure noise there.
-      critText: isDamagingMove(displayMove)
-        ? context.translate("combatPreview.crit.short", {
-            value: critValueOf(context, preview.critChance),
-          })
-        : "",
+      // A status move never crits, nor does a fixed loss: the line would be pure noise there.
+      critText:
+        isDamagingMove(displayMove) && !takesFixedLoss(displayMove)
+          ? context.translate("combatPreview.crit.short", {
+              value: critValueOf(context, preview.critChance),
+            })
+          : "",
       damageValue:
         (preview.isOhko && damage?.pastClone === undefined) || preview.isFatalGambit
           ? context.translate("combatPreview.ohko.headline")
