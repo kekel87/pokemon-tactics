@@ -3,6 +3,7 @@ import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
 import { PlayerId } from "../../enums/player-id";
 import { buildMoveTestEngine, damageTo, MockPokemon } from "../../testing";
+import { setupMove } from "../../testing/play-move";
 
 describe("pollen-puff", () => {
   it("deals damage to an enemy target and does not heal them", () => {
@@ -107,5 +108,11 @@ describe("pollen-puff", () => {
     });
 
     expect(state.pokemon.get(ally.id)?.currentHp).toBe(200);
+  });
+
+  it("foresees damage on a foe and none on an ally", () => {
+    const { engine } = setupMove("pollen-puff", { ally: {} });
+    expect(engine.estimateDamage("caster", "pollen-puff", "ally")).toBeNull();
+    expect(engine.estimateDamage("caster", "pollen-puff", "foe")?.min).toBeGreaterThan(0);
   });
 });
