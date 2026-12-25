@@ -114,6 +114,9 @@ describe("getTrainerName", () => {
     ["leader-tate-and-liza", "Tate and Liza", "Vito y Leti"],
     ["leader-brock", "Brock", "Brock"],
     ["galar-artist-duncan", "Artist Duncan", "Artista Duncan"],
+    ["galar-worker-georgia", "Worker Georgia", "Operaria Georgia"],
+    ["galar-poke-kid-shane", "Poké Kid Shane", "Pokéchico Shane"],
+    ["galar-poke-kid-mia", "Poké Kid Mia", "Pokéchica Mia"],
     ["hoenn-elite-four-steven", "Steven Stone", "Máximo Peñas"],
   ])("%s: %s, %s", (id, english, spanish) => {
     expect(nameOf(id, "en")).toBe(english);
