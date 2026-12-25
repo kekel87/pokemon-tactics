@@ -1,5 +1,5 @@
 /**
- * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322 et 326) : graphe, arbres, cadre.
+ * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322, 326 et 328) : graphe, arbres, cadre.
  *
  * Source (hors git) : `assets-src/references/aventure/poc-carte/iterations/p10-kanto/japon.json`, produit par
  * `assets-src/poc-carte/iterations/p10-kanto/outils/kanto_p10.py`. Sortie commitée : le module TypeScript
@@ -7,7 +7,7 @@
  * (pixels de carte), chaque tracé coudé à angle droit (`elbows`). Ses forêts traversées reçoivent des arbres de plus,
  * tirés ici sur la terre et hors des tracés.
  *
- * Usage : pnpm build-world-map kanto|johto|hoenn [--sources <dossier du prototype P10>]
+ * Usage : pnpm build-world-map kanto|johto|hoenn|sinnoh [--sources <dossier du prototype P10>]
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +23,7 @@ import { HOENN_MAP } from "./world-map-hoenn.js";
 import { JOHTO_MAP } from "./world-map-johto.js";
 import { KANTO_MAP } from "./world-map-kanto.js";
 import type { Coordinate, Crossing, Entrance, Point, RegionMap } from "./world-map-region.js";
+import { SINNOH_MAP } from "./world-map-sinnoh.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const { values: options, positionals } = parseArgs({
@@ -34,6 +35,7 @@ const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
   kanto: KANTO_MAP,
   johto: JOHTO_MAP,
   hoenn: HOENN_MAP,
+  sinnoh: SINNOH_MAP,
 };
 const MAP = regionMap(positionals[0]);
 
@@ -498,6 +500,7 @@ async function main(): Promise<void> {
     .filter((edge) => keptIds.has(edge.a) && keptIds.has(edge.b))
     .filter((edge) => listedSteps === null || edge.kind === "route")
     .filter((edge) => !crossingBetween(ids.get(edge.a), ids.get(edge.b)))
+    .filter((edge) => !MAP.removedLinks?.has(`${ids.get(edge.a)}>${ids.get(edge.b)}`))
     .map((edge) => {
       if (MAP.movedPlaces[ids.get(edge.a) ?? ""]) {
         throw new Error(
