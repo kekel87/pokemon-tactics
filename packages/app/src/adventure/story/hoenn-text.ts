@@ -76,7 +76,7 @@ export const HOENN_FR = {
   "hoenn.lock.rusturfTunnel":
     "Le chantier du tunnel est à l'arrêt. Rien ne presse : l'Arène de Mérouville d'abord.",
   "hoenn.lock.unfinished":
-    "Hoenn s'arrête ici pour l'instant : l'autre rive de la Route 118 arrivera avec la suite de l'Aventure.",
+    "Hoenn s'arrête ici pour l'instant : la suite arrivera avec le reste de l'Aventure.",
   "hoenn.site.rusturfTunnel": "Poursuivre le voleur",
   "hoenn.reward.rusturfTunnel":
     "Le sbire de la Team Aqua s'enfuit. Tu récupères le Pack Devon, et Piko, le Goélise de M. Marco, est libre !",
@@ -151,6 +151,53 @@ export const HOENN_FR = {
     "Bienvenue… Non, attends. Je suis Adriane, la championne de Vermilava ! Je débute, mais ma flamme brûle aussi fort que ce volcan !",
   "leader.flannery.won":
     "J'ai voulu en faire trop… Je dois rester moi-même. Prends le Badge Chaleur, tu l'as mérité.",
+  "item.devon-scope": "Devon Scope",
+  "person.wally": "Timmy",
+  "person.norman": "Norman",
+  "person.wallyFather": "Père de Timmy",
+  "hoenn.visit.norman": "Norman",
+  "hoenn.norman.welcome":
+    "Bienvenue à l'Arène de Clémenti-Ville, {name}. Ce garçon s'appelle Timmy : il aimerait attraper son premier Pokémon.",
+  "hoenn.wally.ralts":
+    "Tu… tu veux bien venir avec moi dans les hautes herbes ? … Un Tarsal ! Je l'ai attrapé ! Merci, {name} !",
+  "hoenn.norman.four":
+    "Si tu veux devenir un grand dresseur, commence par Roxanne, à Mérouville. Je t'affronterai quand tu auras quatre badges.",
+  "hoenn.visit.wallyHouse": "Maison de Timmy",
+  "hoenn.wallyFather.surf":
+    "Depuis que Timmy est à Vergazon avec son Tarsal, il rit de nouveau. C'est grâce à toi, {name}. Prends ceci, tu en auras plus besoin que moi.",
+  "hoenn.surf.got":
+    "Tu obtiens la CS Surf ! Avec le Badge Balancier, un Pokémon peut te porter sur l'eau.",
+  "hoenn.wallyFather.route118":
+    "De l'autre côté de l'eau, après Lavandia, la Route 119 monte vers Cimetronelle.",
+  "hoenn.site.abandonedShip": "Explorer l'Épave",
+  "hoenn.reward.abandonedShip": "Plus personne ne te défie dans l'Épave.",
+  "hoenn.site.weatherInstitute": "Centre Météo",
+  "hoenn.reward.weatherInstitute":
+    "Sarah rappelle ses sbires : « La Team Magma part pour le Mont Mémoria, il faut y être avant elle ! » Le Centre Météo est libre.",
+  "hoenn.gift.castform.place": "Chercheur du Centre Météo",
+  "hoenn.gift.castform.text":
+    "Pour te remercier, le chercheur te confie un {pokemon} : il change de forme avec le temps qu'il fait.",
+  "hoenn.rival.route119":
+    "{name} ! J'ai vu la Team Aqua filer du Centre Météo : c'était toi ? Montre-moi à quel point tu es devenu fort !",
+  "hoenn.lock.route119":
+    "La Team Aqua occupe le Centre Météo et garde le pont qui mène à Cimetronelle.",
+  "hoenn.lock.gymKecleon":
+    "Quelque chose d'invisible bloque l'entrée de l'Arène. Il faudrait un objet pour le voir : quelqu'un, sur la Route 120, en saurait plus.",
+  "hoenn.lock.route120":
+    "Quelque chose d'invisible barre le pont de la Route 120. Pierre Rochard l'observe.",
+  "hoenn.steven.scope":
+    "{name}, on se retrouve ! Il y a un Pokémon ici, sur le pont, que personne ne voit. Avec ce Devon Scope, il ne se cachera plus. Tiens, il est à toi.",
+  "hoenn.scope.got": "Tu obtiens le Devon Scope !",
+  "hoenn.steven.kecleon":
+    "C'est un Kecleon ! Il y en a sûrement un autre devant l'Arène de Cimetronelle. J'ai confiance en toi, {name}.",
+  "leader.norman.intro":
+    "Te voilà avec quatre badges. J'ai tenu ma promesse : je t'affronte. Je me battrai de toutes mes forces !",
+  "leader.norman.won":
+    "J'ai perdu… et j'en suis fier. Prends le Badge Balancier.\nVa voir les parents de Timmy, en ville : ils veulent te remercier.",
+  "leader.winona.intro":
+    "Je suis Alizée, la championne de Cimetronelle. Mes Pokémon Vol dansent dans le ciel : sauras-tu les suivre ?",
+  "leader.winona.won":
+    "Jamais je n'ai vu un dresseur diriger ses Pokémon avec autant de grâce. Prends le Badge Plume.",
   "badge.stone-badge": "Badge Roche",
   "badge.knuckle-badge": "Badge Poing",
   "badge.dynamo-badge": "Badge Dynamo",
@@ -232,7 +279,7 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.lock.rusturfTunnel":
     "Work on the tunnel has stopped. No rush: Rustboro's Gym comes first.",
   "hoenn.lock.unfinished":
-    "Hoenn stops here for now: the far shore of Route 118 will come with the rest of the Adventure.",
+    "Hoenn stops here for now: what lies beyond will come with the rest of the Adventure.",
   "hoenn.site.rusturfTunnel": "Chase the thief",
   "hoenn.reward.rusturfTunnel":
     "The Team Aqua Grunt runs away. You recover the Devon Goods, and Peeko, Mr. Briney's Wingull, is free!",
@@ -304,6 +351,53 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Welcome… No, wait. I'm Flannery, the Lavaridge Gym Leader! I'm new, but my flame burns as hot as this volcano!",
   "leader.flannery.won":
     "I tried too hard… I should just be myself. Take the Heat Badge, you've earned it.",
+  "item.devon-scope": "Devon Scope",
+  "person.wally": "Wally",
+  "person.norman": "Norman",
+  "person.wallyFather": "Wally's Father",
+  "hoenn.visit.norman": "Norman",
+  "hoenn.norman.welcome":
+    "Welcome to the Petalburg Gym, {name}. This boy is Wally: he'd like to catch his first Pokémon.",
+  "hoenn.wally.ralts":
+    "W-would you come into the tall grass with me? … A Ralts! I caught it! Thank you, {name}!",
+  "hoenn.norman.four":
+    "If you want to be a great trainer, start with Roxanne, in Rustboro City. I'll battle you when you have four Badges.",
+  "hoenn.visit.wallyHouse": "Wally's House",
+  "hoenn.wallyFather.surf":
+    "Ever since Wally went to Verdanturf with his Ralts, he laughs again. That's thanks to you, {name}. Take this, you'll need it more than I do.",
+  "hoenn.surf.got":
+    "You got HM Surf! With the Balance Badge, a Pokémon can carry you across water.",
+  "hoenn.wallyFather.route118":
+    "Across the water, past Mauville City, Route 119 climbs to Fortree City.",
+  "hoenn.site.abandonedShip": "Explore the Abandoned Ship",
+  "hoenn.reward.abandonedShip": "No one is left to challenge you on the Abandoned Ship.",
+  "hoenn.site.weatherInstitute": "Weather Institute",
+  "hoenn.reward.weatherInstitute":
+    'Shelly calls back her Grunts: "Team Magma is heading for Mt. Pyre, we have to get there first!" The Weather Institute is free.',
+  "hoenn.gift.castform.place": "Weather Institute Scientist",
+  "hoenn.gift.castform.text":
+    "To thank you, the scientist gives you a {pokemon}: it changes form with the weather.",
+  "hoenn.rival.route119":
+    "{name}! I saw Team Aqua run from the Weather Institute: was that you? Show me how strong you've become!",
+  "hoenn.lock.route119":
+    "Team Aqua has taken over the Weather Institute and guards the bridge to Fortree City.",
+  "hoenn.lock.gymKecleon":
+    "Something unseeable blocks the Gym door. You'd need a tool to see it: someone on Route 120 may know more.",
+  "hoenn.lock.route120":
+    "Something unseeable blocks the bridge on Route 120. Steven Stone is watching it.",
+  "hoenn.steven.scope":
+    "{name}, we meet again! There's a Pokémon here on the bridge that no one can see. With this Devon Scope, it can't hide. Here, it's yours.",
+  "hoenn.scope.got": "You got the Devon Scope!",
+  "hoenn.steven.kecleon":
+    "It's a Kecleon! There's probably another one in front of the Fortree Gym. I believe in you, {name}.",
+  "leader.norman.intro":
+    "Here you are with four Badges. I keep my promise: we'll battle. I'll give it everything I have!",
+  "leader.norman.won":
+    "I lost… and I'm proud of it. Take the Balance Badge.\nGo see Wally's parents, here in town: they want to thank you.",
+  "leader.winona.intro":
+    "I'm Winona, the Fortree Gym Leader. My Flying Pokémon dance in the sky: can you keep up?",
+  "leader.winona.won":
+    "I've never seen a trainer lead Pokémon with such grace. Take the Feather Badge.",
   "badge.stone-badge": "Stone Badge",
   "badge.knuckle-badge": "Knuckle Badge",
   "badge.dynamo-badge": "Dynamo Badge",
@@ -387,7 +481,7 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.lock.rusturfTunnel":
     "Las obras del túnel están paradas. No hay prisa: primero, el Gimnasio de Férrica.",
   "hoenn.lock.unfinished":
-    "Hoenn termina aquí por ahora: la otra orilla de la Ruta 118 llegará con el resto de la Aventura.",
+    "Hoenn termina aquí por ahora: lo que sigue llegará con el resto de la Aventura.",
   "hoenn.site.rusturfTunnel": "Perseguir al ladrón",
   "hoenn.reward.rusturfTunnel":
     "El recluta del Equipo Aqua huye. ¡Recuperas las Piezas Devon, y Peeko, el Wingull del Sr. Arenque, es libre!",
@@ -460,6 +554,52 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Bienvenido… No, espera. ¡Soy Candela, la líder de Pueblo Lavacalda! Soy nueva, pero mi llama arde tanto como este volcán.",
   "leader.flannery.won":
     "He querido hacer demasiado… Debo ser yo misma. Toma la Medalla Calor, te la mereces.",
+  "item.devon-scope": "Detector Devon",
+  "person.wally": "Blasco",
+  "person.norman": "Norman",
+  "person.wallyFather": "Padre de Blasco",
+  "hoenn.visit.norman": "Norman",
+  "hoenn.norman.welcome":
+    "Bienvenido al Gimnasio de Ciudad Petalia, {name}. Este chico es Blasco: quiere atrapar su primer Pokémon.",
+  "hoenn.wally.ralts":
+    "¿Me… me acompañas a la hierba alta? … ¡Un Ralts! ¡Lo he atrapado! ¡Gracias, {name}!",
+  "hoenn.norman.four":
+    "Si quieres ser un gran entrenador, empieza por Petra, en Ciudad Férrica. Lucharé contigo cuando tengas cuatro medallas.",
+  "hoenn.visit.wallyHouse": "Casa de Blasco",
+  "hoenn.wallyFather.surf":
+    "Desde que Blasco está en Pueblo Verdegal con su Ralts, vuelve a reír. Es gracias a ti, {name}. Toma esto, lo necesitarás más que yo.",
+  "hoenn.surf.got":
+    "¡Has obtenido la MO Surf! Con la Medalla Equilibrio, un Pokémon puede llevarte por el agua.",
+  "hoenn.wallyFather.route118":
+    "Al otro lado del agua, pasada Ciudad Malvalona, la Ruta 119 sube hasta Ciudad Arborada.",
+  "hoenn.site.abandonedShip": "Explorar la Nao Abandonada",
+  "hoenn.reward.abandonedShip": "Ya nadie te desafía en la Nao Abandonada.",
+  "hoenn.site.weatherInstitute": "Instituto Meteorológico",
+  "hoenn.reward.weatherInstitute":
+    "Silvina llama a sus reclutas: «El Equipo Magma va hacia el Monte Pírico, ¡hay que llegar antes!». El Instituto Meteorológico es libre.",
+  "hoenn.gift.castform.place": "Científico del Instituto Meteorológico",
+  "hoenn.gift.castform.text":
+    "Para darte las gracias, el científico te confía un {pokemon}: cambia de forma según el tiempo.",
+  "hoenn.rival.route119":
+    "¡{name}! He visto huir al Equipo Aqua del Instituto Meteorológico: ¿has sido tú? ¡Enséñame lo fuerte que te has vuelto!",
+  "hoenn.lock.route119":
+    "El Equipo Aqua ocupa el Instituto Meteorológico y vigila el puente que lleva a Ciudad Arborada.",
+  "hoenn.lock.gymKecleon":
+    "Algo invisible bloquea la entrada del Gimnasio. Haría falta un objeto para verlo: alguien, en la Ruta 120, quizá sepa más.",
+  "hoenn.lock.route120": "Algo invisible corta el puente de la Ruta 120. Máximo Peñas lo observa.",
+  "hoenn.steven.scope":
+    "¡{name}, volvemos a vernos! Aquí, en el puente, hay un Pokémon que nadie ve. Con este Detector Devon ya no se esconderá. Toma, es tuyo.",
+  "hoenn.scope.got": "¡Has obtenido el Detector Devon!",
+  "hoenn.steven.kecleon":
+    "¡Es un Kecleon! Seguro que hay otro ante el Gimnasio de Ciudad Arborada. Confío en ti, {name}.",
+  "leader.norman.intro":
+    "Aquí estás con cuatro medallas. Cumplo mi promesa: lucharemos. ¡Lo daré todo!",
+  "leader.norman.won":
+    "He perdido… y estoy orgulloso. Toma la Medalla Equilibrio.\nVe a ver a los padres de Blasco, en la ciudad: quieren darte las gracias.",
+  "leader.winona.intro":
+    "Soy Alana, la líder de Ciudad Arborada. Mis Pokémon Volador danzan en el cielo: ¿podrás seguirlos?",
+  "leader.winona.won":
+    "Nunca había visto a un entrenador dirigir a sus Pokémon con tanta elegancia. Toma la Medalla Pluma.",
   "badge.stone-badge": "Medalla Piedra",
   "badge.knuckle-badge": "Medalla Puño",
   "badge.dynamo-badge": "Medalla Dinamo",

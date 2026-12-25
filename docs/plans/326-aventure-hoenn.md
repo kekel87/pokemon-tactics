@@ -1,6 +1,6 @@
 # Plan 326 : Aventure, Hoenn en solo
 
-**Statut : tranches 1 et 2 codées, en attente de recette** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
+**Statut : tranches 1 à 3 codées, en attente de recette** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
 validé · Suite du plan 322, même méthode · Décisions relues : `decision-1211`, `1212`, `1217`, `1222`, `1228`, `1234`,
 `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`,
 `question-ouverte-trame-du-solo-quete-dialogues-starters`.
@@ -11,7 +11,8 @@ validé · Suite du plan 322, même méthode · Décisions relues : `decision-12
 - La carte de Hoenn a le style de Kanto et de Johto. Elle est tournée d'un quart de tour, posée sur Kyūshū.
 - Une partie qui a gagné une Ligue peut partir pour l'une ou l'autre des deux autres régions, et revenir.
 - L'histoire est celle d'Émeraude : Flora, le Bois Clémenti, Roxanne, la Team Aqua au Tunnel Mérazon, le bateau de
-  M. Marco, Bastien à Myokara. Un message dit ensuite que la suite n'est pas encore là.
+  M. Marco, puis les Teams au Site Météore et au Mont Chimnée, le Centre Météo, et six Arènes jusqu'à Alizée. Un
+  message dit ensuite que la suite n'est pas encore là.
 
 ## La carte, faisable avec le prototype P10
 
@@ -76,13 +77,28 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto et J
 - **Écartés** : Maison des Pièges après la première énigme, Marina, Zone de Combat, Île du Sud, Île Mirage.
 - **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.
 
-## Résultat au robot, tranche 1
+## Résultat au robot, tranches 1 à 3
 
-Trois starters, graines 1 et 2, jusqu'au badge Poing : six parties sur six, de 27 à 57 combats, aucun constat (contrôles
-connus, non exhaustifs). Kanto (jusqu'à Mewtwo) et Johto (jusqu'à Lugia) rendent le même rapport qu'avant, ligne pour
-ligne. Sauvegardes de test : `hoenn-depart`, `hoenn-roxanne`, `hoenn-bastien`.
+Trois starters, graines 1 et 2, jusqu'au badge Plume : six parties sur six, de 105 à 133 combats, aucun constat
+(contrôles connus, non exhaustifs). Kanto (jusqu'à Mewtwo) et Johto (jusqu'à Lugia) rendent le même rapport qu'avant,
+ligne pour ligne. Une sauvegarde de test par Arène : `hoenn-roxanne`, `-bastien`, `-voltere`, `-adriane`, `-norman`,
+`-alizee`, et `hoenn-depart`.
 
-Le point dur est le groupe de cinq élèves de l'Arène de Myokara : il bat quatre des six parties, une fois chacune.
+| Badge | Niveaux de l'équipe | Plus haut niveau du Champion |
+|---|---|---|
+| Roche | 10 à 17 | 15 |
+| Poing | 12 à 22 | 19 |
+| Dynamo | 17 à 29 | 24 |
+| Chaleur | 29 à 39 | 29 |
+| Balancier | 33 à 42 | 31 |
+| Plume | 42 à 50 | 33 |
+
+L'équipe dépasse les Champions dès le badge Chaleur : les niveaux adverses sont ceux du jeu, l'écart vient de l'XP
+partagée. À trancher avec la courbe de Kanto et Johto, pas ici.
+
+Les élèves de Myokara suivent la règle commune des groupes : six élèves à un seul Pokémon remplissent d'un coup le
+plafond (un adverse de plus que les Pokémon debout). Ni la règle ni leurs niveaux ne bougent. Les sbires d'Aqua et de
+Magma, eux, se battaient toujours seuls : corrigé, ils se groupent comme ceux de la Team Rocket.
 
 ## Risques
 

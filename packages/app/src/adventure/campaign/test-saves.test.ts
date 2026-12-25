@@ -96,6 +96,8 @@ describe("test saves", () => {
     ["hoenn-bastien", "dewford-town", "leader-brawly"],
     ["hoenn-voltere", "mauville-city", "leader-wattson"],
     ["hoenn-adriane", "lavaridge-town", "leader-flannery"],
+    ["hoenn-norman", "petalburg-city", "leader-norman"],
+    ["hoenn-alizee", "fortree-city", "leader-winona"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],
