@@ -245,7 +245,9 @@ export class AdventureDirector {
       if (toBox) {
         await dialogue.say(narrationLine("starter.toBox", { pokemon: pokemonName(starter) }));
       }
-      const rivalPokemon = rivalAt(save, home)?.team[0]?.species;
+      const rivalPokemon = rivalAt(save, home)?.team.find(({ species }) =>
+        starters.includes(species),
+      )?.species;
       if (intro.rivalPick !== undefined && rivalPokemon !== undefined) {
         await dialogue.say(spokenLine(intro.rivalPick, { pokemon: pokemonName(rivalPokemon) }));
       }
