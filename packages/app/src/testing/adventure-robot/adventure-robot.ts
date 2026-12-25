@@ -889,9 +889,9 @@ export class AdventureRobot {
     if (options[0] === story("travel.go")) {
       return 0;
     }
-    const isFight = (["site.fight", "site.fightGroup", "wild.fight"] as const).some(
-      (key) => options[0] === story(key),
-    );
+    const isFight = (
+      ["site.fight", "site.fightGroup", "trial.continue", "wild.fight"] as const
+    ).some((key) => options[0] === story(key));
     if (isFight) {
       return isFit(save) ? 0 : 1;
     }
