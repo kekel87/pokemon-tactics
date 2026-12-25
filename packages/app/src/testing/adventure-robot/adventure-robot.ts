@@ -7,7 +7,6 @@ import {
   findWorldMapPath,
   levelForExperience,
   MAX_KNOWN_MOVES,
-  MAX_LEVEL,
   PlayerId,
   type WorldMap,
   WorldMapGraph,
@@ -81,6 +80,7 @@ import {
   hasSpareBall,
   healthOf,
   isFit,
+  levelAfterLoss,
   moveToForget,
   nextPurchase,
   teamLevel,
@@ -134,8 +134,6 @@ export interface RobotOptions {
 const MAX_LOSSES_PER_FOE = 12;
 /** Un personnage de la carte se voit venir de là. */
 const NEARBY_STEPS = 3;
-/** Niveaux gagnés à l'entraînement après une défaite. */
-const LEVELS_PER_LOSS = 2;
 /** Pas de suite sans combat ni rien de neuf dans la partie, trajets non compris. */
 const MAX_IDLE_STEPS = 20;
 /** Passages au même lieu, une fois la trame finie, avant de le laisser. */
@@ -664,8 +662,10 @@ export class AdventureRobot {
     if (losses >= MAX_LOSSES_PER_FOE) {
       throw new RobotStop(`${losses} défaites contre ${foe}`);
     }
-    // Au-delà du niveau 100, l'entraînement ne finirait jamais.
-    this.targetLevel = Math.min(MAX_LEVEL, teamLevel(requireAdventure().team) + LEVELS_PER_LOSS);
+    this.targetLevel = levelAfterLoss(
+      teamLevel(requireAdventure().team),
+      Math.max(...foeLevelsOf(battle.state)),
+    );
   }
 
   /** Écrit, relit et rouvre la partie comme un joueur qui ferme l'onglet. */

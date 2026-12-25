@@ -49,6 +49,16 @@ export function teamLevel(team: readonly OwnedPokemon[]): number {
   return strongest.reduce((sum, level) => sum + level, 0) / Math.max(1, strongest.length);
 }
 
+/** Niveaux gagnés à l'entraînement après une défaite. */
+const LEVELS_PER_LOSS = 2;
+/** Aussi loin au-dessus de l'adversaire, ce n'est pas le niveau qui a manqué. */
+const USELESS_TRAINING_GAP = 20;
+
+/** Le niveau à atteindre avant de retenter ce combat ; 0 : le retenter tel quel. */
+export function levelAfterLoss(level: number, foeLevel: number): number {
+  return level >= foeLevel + USELESS_TRAINING_GAP ? 0 : level + LEVELS_PER_LOSS;
+}
+
 /** Part des PV qui reste à l'équipe, de 0 à 1. */
 export function healthOf(team: readonly OwnedPokemon[]): number {
   const total = team.reduce((sum, pokemon) => sum + maxHpOf(pokemon), 0);
