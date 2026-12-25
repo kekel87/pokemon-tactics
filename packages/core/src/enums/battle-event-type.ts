@@ -36,6 +36,8 @@ export const BattleEventType = {
   KnockbackBlocked: "knockback_blocked",
   /** Laser Hasard (fickle-beam) drew its double power. */
   AllOutAttack: "all_out_attack",
+  /** Ampleur: how hard the ground shakes this time. */
+  MagnitudeDrawn: "magnitude_drawn",
   MultiHitComplete: "multi_hit_complete",
   RechargeStarted: "recharge_started",
   RechargeEnded: "recharge_ended",

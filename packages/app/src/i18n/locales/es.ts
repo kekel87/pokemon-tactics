@@ -1078,6 +1078,12 @@ const es: Translations = {
   "moveTooltip.tag.eachHitCanMiss": "🎯 Cada golpe puede fallar y detener la serie",
   "moveTooltip.tag.strongInSun": "☀ El sol lo potencia en lugar de debilitarlo",
   "moveTooltip.tag.superEffectiveBoost": "⬆ Daño x1,33 si es supereficaz",
+  "moveTooltip.tag.damageFromLevel": "🎚️ Daño igual al nivel del usuario",
+  "moveTooltip.tag.magnitude": "🎲 Potencia al azar, de 10 a 150",
+  "moveTooltip.tag.healsMoreWithMegaLauncher": "✨ Restaura 3/4 de los PS con Megadisparador",
+  "moveTooltip.tag.healsMoreOnGrassyTerrain": "🌿 Restaura 2/3 de los PS en Campo de Hierba",
+  "moveTooltip.tag.blowsAwayAuras":
+    "🌬️ Disipa las protecciones de los rivales cercanos y el campo bajo el usuario",
   "moveTooltip.tag.fickleBeam": "🎲 30 % de probabilidad de duplicar su potencia",
   "moveTooltip.tag.shareTargetAbility":
     "🧬 El usuario y sus aliados cercanos copian la habilidad del objetivo",
@@ -1486,6 +1492,7 @@ const es: Translations = {
   "battleLog.moveEncored": "¡{name} debe repetir {moveName}!",
   "battleLog.moveFailed.focusLost": "¡{name} ha perdido la concentración!",
   "battleLog.moveFailed.generic": "¡Pero ha fallado ({name})!",
+  "battleLog.magnitude": "¡Magnitud {level}!",
   "battleLog.allOutAttack": "¡{name} va con todo en este ataque!",
   "battleLog.moveFailed.nothingToGiveBack": "¡{name} no tiene ningún golpe que devolver!",
   "battleLog.moveFailed.trapNotTriggered": "¡La trampa de {name} no se ha activado!",
