@@ -1,6 +1,5 @@
 import type { AdventureTrainer, StorySite } from "@pokemon-tactic/data";
 import type { BattleOutcomeRewards } from "@pokemon-tactic/render-ports";
-import { getLanguage, t } from "../../i18n";
 import {
   type AdventureBattleOutcome,
   type AdventureReturn,
@@ -41,16 +40,6 @@ interface SettledBattle extends AdventureReturn {
   readonly rewards: BattleOutcomeRewards | undefined;
 }
 
-type ToldLine = Exclude<OutcomeLine, { kind: "wantsToLearn" | "evolved" }>;
-
-/** Ce que le panneau de fin montre déjà (plan 258) ; sans panneau, le dialogue raconte tout. */
-const PANEL_LINES: ReadonlySet<OutcomeLine["kind"]> = new Set([
-  "experience",
-  "level",
-  "learned",
-  "money",
-]);
-
 /**
  * L'après-combat de l'Aventure, sur l'écran de combat (plan 311) : dialogues, panneau de fin,
  * capacités à apprendre, puis la carte. Le résultat s'écrit d'un seul coup avant la première
@@ -62,28 +51,28 @@ export class AfterBattle {
 
   constructor(private readonly host: AfterBattleHost) {}
 
-  /** Le combat est fini : les dialogues, puis le panneau de fin. */
+  /** Le combat est fini, ou abandonné : les dialogues, puis le panneau de fin. Une fuite rentre droit à la carte. */
   async end(showPanel: (rewards: BattleOutcomeRewards | undefined) => void): Promise<void> {
     if (this.settled !== null) {
       return;
     }
     const settled = this.settle();
-    await this.tell(settled, true);
+    if (settled.outcome.fled) {
+      await this.leave();
+      return;
+    }
+    await this.tell(settled);
     this.host.dialogue.close();
     showPanel(settled.rewards);
   }
 
-  /** « Continuer » sur le panneau, ou combat quitté avant la fin (sans panneau). */
+  /** « Continuer » sur le panneau. */
   async leave(): Promise<void> {
-    if (this.leaving) {
+    const settled = this.settled;
+    if (this.leaving || settled === null) {
       return;
     }
     this.leaving = true;
-    let settled = this.settled;
-    if (settled === null) {
-      settled = this.settle();
-      await this.tell(settled, false);
-    }
     await askPendingMoves(this.host.dialogue, settled.lines);
     this.host.dialogue.close();
     this.host.leave({ outcome: settled.outcome, lines: settled.lines });
@@ -101,22 +90,19 @@ export class AfterBattle {
     return this.settled;
   }
 
-  private async tell({ outcome, lines }: SettledBattle, panelFollows: boolean): Promise<void> {
+  private async tell({ outcome, lines }: SettledBattle): Promise<void> {
     const dialogue = this.host.dialogue;
-    if (!outcome.fled) {
-      await dialogue.say(narrationLine(outcome.won ? "outcome.won" : "outcome.lost"));
-    }
+    await dialogue.say(narrationLine(outcome.won ? "outcome.won" : "outcome.lost"));
+    // Expérience, niveaux, capacités et argent sont sur le panneau (plan 258) : ils ne se disent pas ici.
     for (const line of lines) {
-      if (
-        line.kind !== "wantsToLearn" &&
-        line.kind !== "evolved" &&
-        !(panelFollows && PANEL_LINES.has(line.kind))
-      ) {
-        await dialogue.say({ text: outcomeText(line) });
-      }
-      if (line.kind === "defeat" && !panelFollows) {
-        const amount = requireAdventure().money.toLocaleString(getLanguage());
-        await dialogue.say({ text: t("battle.moneyLeft", { amount }) });
+      if (line.kind === "captured") {
+        await dialogue.say(
+          narrationLine(line.toBox ? "outcome.capturedBox" : "outcome.captured", {
+            pokemon: pokemonName(line.species),
+          }),
+        );
+      } else if (line.kind === "defeat") {
+        await dialogue.say(narrationLine(line.lost > 0 ? "outcome.defeat" : "outcome.defeatRival"));
       }
     }
     // Seuls ceux qui se battent seuls ont une réplique : le premier du groupe suffit.
@@ -216,30 +202,6 @@ export async function askPendingMoves(
 
 function ownedByUid(save: AdventureSave, uid: string): OwnedPokemon | undefined {
   return [...save.team, ...save.box].find((pokemon) => pokemon.uid === uid);
-}
-
-function outcomeText(line: ToldLine): string {
-  switch (line.kind) {
-    case "experience":
-      return story("outcome.experience", { amount: line.amount });
-    case "level":
-      return story("outcome.level", { pokemon: pokemonName(line.species), level: line.level });
-    case "learned":
-      return story("outcome.learned", {
-        pokemon: pokemonName(line.species),
-        move: moveName(line.moveId),
-      });
-    case "captured":
-      return story(line.toBox ? "outcome.capturedBox" : "outcome.captured", {
-        pokemon: pokemonName(line.species),
-      });
-    case "money":
-      return story("outcome.money", { amount: line.amount });
-    case "defeat":
-      return line.lost > 0
-        ? story("outcome.defeat", { amount: line.lost })
-        : story("outcome.defeatRival");
-  }
 }
 
 /** Tous les dresseurs d'un lieu sont battus : sa récompense, écrite avant d'être annoncée. */
