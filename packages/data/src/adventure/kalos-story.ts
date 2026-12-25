@@ -142,6 +142,7 @@ export const KALOS_STORY = {
     "leader-wulfric": "iceberg-badge",
   },
   // Dix niveaux de plus à chaque badge (Bulbapedia, « Badge », relevé du 2026-12-25).
+  obedienceAtStart: 20,
   obedience: [
     { badge: "bug-badge", level: 30 },
     { badge: "cliff-badge", level: 40 },
