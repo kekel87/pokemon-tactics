@@ -17,6 +17,7 @@ export const MoveBlockReason = {
   Gravity: "gravity",
   Imprison: "imprison",
   HealBlock: "heal-block",
+  SoundBlock: "sound-block",
   Grudge: "grudge",
   ChoiceLock: "choice-lock",
   LockIn: "lock-in",

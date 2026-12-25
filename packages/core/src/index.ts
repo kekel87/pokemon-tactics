@@ -20,6 +20,7 @@ export {
   AURA_EXTENDED_DURATION,
   AURA_RADIUS,
   auraDurationForCaster,
+  breaksScreens,
   computeBrickBreakInteraction,
   computeScreenMultiplier,
   decrementAurasTimer,

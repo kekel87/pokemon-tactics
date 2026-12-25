@@ -870,6 +870,7 @@ const fr: Translations = {
   "infoPanel.volatile.imprison": "Possessif",
   "infoPanel.volatile.destinyBond": "Lien du Destin",
   "infoPanel.volatile.grudge": "Rancune",
+  "infoPanel.volatile.soundBlock": "Exécu-Son {turns}t",
   "infoPanel.volatile.healBlock": "Anti-Soin {turns}t",
   "infoPanel.volatile.slowStart": "Début Calme {turns}t",
   "infoPanel.volatile.wish": "Vœu",
@@ -965,6 +966,11 @@ const fr: Translations = {
   "moveTooltip.tag.actAfterUser": "⏫ La cible alliée joue juste après toi",
   "moveTooltip.tag.swapAllyPositions": "⇄ Échange de place avec un allié",
   "moveTooltip.tag.markDefenseCurl": "🌀 Double la puissance de Roulade / Ball'Glace ensuite",
+  "moveTooltip.tag.soundBlock": "🔇 Pas de capacité sonore (2 tours)",
+  "moveTooltip.tag.requiresTargetItem": "🎒 Échoue si la cible ne tient pas d'objet",
+  "moveTooltip.tag.requiresTargetFieldTerrain": "🌱 Échoue si la cible n'est pas sur un champ",
+  "moveTooltip.tag.breaksScreens": "🧱 Brise les écrans lancés par la cible",
+  "moveTooltip.tag.clearFieldTerrain": "🧹 Efface le champ sous la cible",
   "moveTooltip.tag.healBlock": "🚫 Anti-Soin (2 tours)",
   "moveTooltip.tag.spite": "⏳ Retarde le prochain tour de la cible",
   "moveTooltip.tag.removesItem": "🗑️ Retire l'objet de la cible",
@@ -1011,6 +1017,7 @@ const fr: Translations = {
   "moveTooltip.blocked.heldItem": "⛔ Interdite par l'objet tenu",
   "moveTooltip.blocked.gravity": "⛔ Bloquée par Gravité",
   "moveTooltip.blocked.imprison": "⛔ Bloquée par Possessif",
+  "moveTooltip.blocked.soundBlock": "⛔ Bloquée par Exécu-Son",
   "moveTooltip.blocked.healBlock": "⛔ Bloquée par Anti-Soin",
   "moveTooltip.blocked.grudge": "⛔ Bloquée par Rancune jusqu'à la fin du combat",
   "moveTooltip.blocked.choiceLock": "⛔ Le lanceur est limité à une seule capacité",
@@ -1177,6 +1184,7 @@ const fr: Translations = {
   "moveTooltip.effect.hits": "👊 Frappe {hits} fois",
   "moveTooltip.effect.heal": "+{percent} % PV",
   "moveTooltip.effect.inSun": "(soleil +{stages})",
+  "moveTooltip.effect.onKo": "⚔️ {stat} {stages} si la cible tombe K.O.",
   "moveTooltip.effect.healByWeather": "(soleil {sun} %, autre météo {other} %)",
   "moveTooltip.effect.reviveOrHeal": "✨ Allié : ranimé à {revive} % PV, ou soigné à {heal} %",
   "moveTooltip.effect.bound": "piégée, -1/{divisor} PV par tour",
@@ -1434,6 +1442,8 @@ const fr: Translations = {
   "battleLog.guardSplit": "{casterName} partage sa Garde avec {targetName} !",
   "battleLog.powerSplit": "{casterName} partage sa Force avec {targetName} !",
   "battleLog.healPrevented": "Le soin de {name} est bloqué !",
+  "battleLog.heldItemTurnsOnHolder":
+    "{pokemonName} va être attaqué par son propre objet : {itemName} !",
   "battleLog.heldItemActivated": "{itemName} de {pokemonName} s'active !",
   "battleLog.heldItemConsumed": "{pokemonName} utilise l'objet {itemName}",
   "battleLog.helpingHandPosted": "{caster} encourage {target} !",
@@ -1544,6 +1554,8 @@ const fr: Translations = {
   "battleLog.status.frozen.removed": "{name} n'est plus gelé",
   "battleLog.status.grudge.applied": "{name} nourrit une rancune !",
   "battleLog.status.grudge.removed": "La rancune de {name} se dissipe.",
+  "battleLog.status.sound-blocked.applied": "{name} ne peut plus lancer de capacité sonore !",
+  "battleLog.status.sound-blocked.removed": "{name} peut à nouveau lancer des capacités sonores.",
   "battleLog.status.heal-blocked.applied": "{name} ne peut plus être soigné !",
   "battleLog.status.heal-blocked.removed": "{name} peut à nouveau être soigné.",
   "battleLog.status.infatuated.applied": "{name} tombe amoureux !",
@@ -1690,6 +1702,8 @@ const fr: Translations = {
     "Une de ses attaques est inutilisable. Le compteur baisse à chacun de ses tours.",
   "describe.infoPanel.volatile.encored":
     "Ne peut que répéter sa dernière attaque. Le compteur baisse à chacun de ses tours.",
+  "describe.infoPanel.volatile.soundBlock":
+    "Ne peut lancer aucune capacité sonore. Le compteur baisse à chacun de ses tours.",
   "describe.infoPanel.volatile.healBlock":
     "Ne peut recevoir aucun soin ni utiliser d'attaque de soin. Le compteur baisse à chacun de ses tours.",
   "describe.infoPanel.volatile.lockIn":

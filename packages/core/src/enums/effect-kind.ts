@@ -34,6 +34,8 @@ export const EffectKind = {
   PostEntryHazard: "post_entry_hazard",
   /** Clear entry-hazard traps within a radius of the user (Tour Rapide / Anti-Brume). */
   RemoveEntryHazards: "remove_entry_hazards",
+  /** Cryo-Pirouette, Métalliroue: wipes out the field terrains the target stands on. */
+  ClearFieldTerrain: "clear_field_terrain",
   /** Tour Rapide, Toupie Éclat: the user shakes off Vampigraine and the traps that hurt. */
   BreakFree: "break_free",
   /** Grand Nettoyage (tidy-up): every Clone around the user goes, on both sides. */

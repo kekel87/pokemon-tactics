@@ -215,6 +215,7 @@ export type Effect =
       hits?: number;
     }
   | { kind: typeof EffectKind.SmackDown }
+  | { kind: typeof EffectKind.ClearFieldTerrain }
   | { kind: typeof EffectKind.SetAbility; abilityId: string }
   | {
       kind: typeof EffectKind.SuppressAbility;

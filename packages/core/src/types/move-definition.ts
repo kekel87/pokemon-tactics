@@ -7,6 +7,7 @@ import type { FieldTerrain } from "../enums/field-terrain";
 import type { FieldTerrainBonusWho } from "../enums/field-terrain-bonus-who";
 import type { HeldItemTypeSource } from "../enums/held-item-type-source";
 import type { PokemonType } from "../enums/pokemon-type";
+import type { StatName } from "../enums/stat-name";
 import type { Weather } from "../enums/weather";
 import type { DynamicPowerSpec } from "./dynamic-power-spec";
 import type { Effect } from "./effect";
@@ -225,6 +226,12 @@ export interface MoveDefinition {
    * target.lastActedAtAction` (its most recent action was a damaging move — not merely "attacked once").
    */
   failsUnlessTargetAggressive?: boolean;
+  /** Esprit Frappeur (poltergeist): fizzles on a target that holds nothing, and shows what it holds. */
+  requiresTargetItem?: boolean;
+  /** Métalliroue (steel-roller): fizzles on a target standing on no field terrain. */
+  requiresTargetFieldTerrain?: boolean;
+  /** Dard Mortel (fell-stinger): what the user gains for each foe the move knocks out. */
+  boostOnKo?: { stat: StatName; stages: number };
   /**
    * Relâche / Avale (spit-up / swallow, plan 162): the move fizzles (0 effect, CT paid) unless the
    * caster has at least one stockpile layer (`stockpileCount > 0`). Mirrors the
