@@ -97,6 +97,16 @@ export const TEST_SAVE_NAMES = [
   "unova-watson",
   "unova-ghetis",
   "unova-goyah",
+  "kalos-depart",
+  "kalos-violette",
+  "kalos-platane",
+  "kalos-lino",
+  "kalos-cornelia",
+  "kalos-lem",
+  "kalos-labos",
+  "kalos-repaire",
+  "kalos-ligue",
+  "kalos-maitre",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -355,6 +365,92 @@ const UNOVA_SITES_UNTIL_OPELUCID = [
   "dragonspiral-plasma",
   "relic-plasma",
 ];
+const KALOS_UNTIL_RELIFAC = [
+  "kalos-route-2-",
+  "kalos-route-3-",
+  "santalune-forest-",
+  "kalos-route-4-",
+  "kalos-route-5-",
+  "kalos-route-6-",
+  "connecting-cave-",
+  "kalos-route-8-",
+  "kalos-route-9-",
+];
+const KALOS_RIVALS_UNTIL_RELIFAC = [
+  "vaniville-town",
+  "lumiose-city",
+  "kalos-route-5-1",
+  "kalos-route-7-1",
+];
+const KALOS_VISITS_UNTIL_RELIFAC = [
+  "kalos-pokedex",
+  "kalos-sycamore",
+  "kalos-lysandre",
+  "kalos-poke-flute",
+];
+const KALOS_SITES_UNTIL_RELIFAC = ["glittering-flare"];
+const KALOS_UNTIL_YANTREIZH = [
+  ...KALOS_UNTIL_RELIFAC,
+  "kalos-route-10-",
+  "kalos-route-11-",
+  "reflection-cave-",
+];
+const KALOS_RIVALS_UNTIL_YANTREIZH = [
+  ...KALOS_RIVALS_UNTIL_RELIFAC,
+  "geosenge-town",
+  "tower-of-mastery",
+];
+const KALOS_VISITS_UNTIL_YANTREIZH = [...KALOS_VISITS_UNTIL_RELIFAC];
+const KALOS_SITES_UNTIL_YANTREIZH = [...KALOS_SITES_UNTIL_RELIFAC];
+const KALOS_UNTIL_ILLUMIS = [...KALOS_UNTIL_YANTREIZH, "kalos-route-12-", "kalos-route-13-"];
+const KALOS_RIVALS_UNTIL_ILLUMIS = [
+  ...KALOS_RIVALS_UNTIL_YANTREIZH,
+  "tower-of-mastery",
+  "coumarine-city",
+];
+const KALOS_VISITS_UNTIL_ILLUMIS = [
+  ...KALOS_VISITS_UNTIL_YANTREIZH,
+  "kalos-mega-scene",
+  "kalos-surf",
+];
+const KALOS_SITES_UNTIL_ILLUMIS = [...KALOS_SITES_UNTIL_YANTREIZH, "power-plant-flare"];
+const KALOS_UNTIL_LABOS = [
+  ...KALOS_UNTIL_ILLUMIS,
+  "kalos-route-14-",
+  "kalos-route-15-",
+  "kalos-route-17-",
+  "frost-cavern",
+];
+const KALOS_RIVALS_UNTIL_LABOS = [
+  ...KALOS_RIVALS_UNTIL_ILLUMIS,
+  "kalos-route-14-1",
+  "poke-ball-factory",
+  "anistar-city",
+];
+const KALOS_VISITS_UNTIL_LABOS = [
+  ...KALOS_VISITS_UNTIL_ILLUMIS,
+  "kalos-master-ball",
+  "kalos-flare-broadcast",
+];
+const KALOS_SITES_UNTIL_LABOS = [...KALOS_SITES_UNTIL_ILLUMIS, "ball-factory-flare", "frost-flare"];
+const KALOS_UNTIL_LIGUE = [
+  ...KALOS_UNTIL_LABOS,
+  "kalos-route-18-",
+  "kalos-route-19-",
+  "kalos-route-20-",
+  "kalos-route-21-",
+  "victory-road-",
+];
+const KALOS_RIVALS_UNTIL_LIGUE = [
+  ...KALOS_RIVALS_UNTIL_LABOS,
+  "couriway-town",
+  "kalos-route-19-1",
+  "kalos-route-19-1",
+  "kalos-route-19-1",
+  "victory-road-south",
+];
+const KALOS_VISITS_UNTIL_LIGUE = [...KALOS_VISITS_UNTIL_LABOS, "kalos-wulfric"];
+const KALOS_SITES_UNTIL_LIGUE = [...KALOS_SITES_UNTIL_LABOS, "lysandre-labs", "flare-hq"];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
 const UNTIL_GOLDENROD = [
@@ -1480,6 +1576,212 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     visits: UNOVA_VISITS_UNTIL_OPELUCID,
     sites: [...UNOVA_SITES_UNTIL_OPELUCID, "unova-elite-four"],
     money: 90000,
+    potions: 15,
+  },
+  // Bourg Croquis, le premier combat fait.
+  "kalos-depart": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "vaniville-town",
+    lastCenter: "vaniville-town",
+    team: [{ species: "starter", level: 6 }],
+    clearedPrefixes: [],
+    gyms: 0,
+    rivals: ["vaniville-town"],
+    visits: [],
+    money: 3000,
+    potions: 2,
+  },
+  // Devant Violette, ses élèves battus.
+  "kalos-violette": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "santalune-city",
+    lastCenter: "santalune-city",
+    team: [
+      { species: "starter", level: 13 },
+      { species: "fletchling", level: 11 },
+      { species: "pikachu", level: 11 },
+    ],
+    clearedPrefixes: ["kalos-route-2-", "kalos-route-3-", "santalune-forest-"],
+    gyms: 0,
+    rivals: ["vaniville-town"],
+    visits: ["kalos-pokedex"],
+    money: 4000,
+    potions: 4,
+    gymBeforeLeader: "santalune-city",
+  },
+  // Illumis, devant le labo du Prof. Platane.
+  "kalos-platane": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "lumiose-city",
+    lastCenter: "lumiose-city",
+    team: [
+      { species: "starter", level: 17 },
+      { species: "fletchinder", level: 17 },
+      { species: "pikachu", level: 15 },
+    ],
+    clearedPrefixes: ["kalos-route-2-", "kalos-route-3-", "santalune-forest-", "kalos-route-4-"],
+    gyms: 1,
+    rivals: ["vaniville-town"],
+    visits: ["kalos-pokedex"],
+    money: 6000,
+    potions: 5,
+  },
+  // Devant Lino, ses élèves battus.
+  "kalos-lino": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "cyllage-city",
+    lastCenter: "cyllage-city",
+    team: [
+      { species: "starter", level: 28 },
+      { species: "fletchinder", level: 27 },
+      { species: "pikachu", level: 26 },
+      { species: "ivysaur", level: 26 },
+      { species: "floette", level: 26 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_RELIFAC,
+    gyms: 1,
+    rivals: KALOS_RIVALS_UNTIL_RELIFAC,
+    visits: KALOS_VISITS_UNTIL_RELIFAC,
+    sites: KALOS_SITES_UNTIL_RELIFAC,
+    money: 18000,
+    potions: 6,
+    gymBeforeLeader: "cyllage-city",
+  },
+  // Devant Cornélia ; la Tour Maîtrise vient après.
+  "kalos-cornelia": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "shalour-city",
+    lastCenter: "shalour-city",
+    team: [
+      { species: "starter", level: 36 },
+      { species: "talonflame", level: 35 },
+      { species: "raichu", level: 34 },
+      { species: "venusaur", level: 35 },
+      { species: "floette", level: 34 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_YANTREIZH,
+    gyms: 2,
+    rivals: KALOS_RIVALS_UNTIL_YANTREIZH,
+    visits: KALOS_VISITS_UNTIL_YANTREIZH,
+    sites: KALOS_SITES_UNTIL_YANTREIZH,
+    money: 35000,
+    potions: 8,
+    gymBeforeLeader: "shalour-city",
+  },
+  // Devant Lem, au sommet de la Tour Prismatique.
+  "kalos-lem": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "lumiose-city",
+    lastCenter: "lumiose-city",
+    team: [
+      { species: "starter", level: 43 },
+      { species: "talonflame", level: 42 },
+      { species: "raichu", level: 41 },
+      { species: "venusaur", level: 42 },
+      { species: "floette", level: 41 },
+      { species: "lucario", level: 41 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_ILLUMIS,
+    gyms: 4,
+    rivals: KALOS_RIVALS_UNTIL_ILLUMIS,
+    visits: KALOS_VISITS_UNTIL_ILLUMIS,
+    sites: KALOS_SITES_UNTIL_ILLUMIS,
+    money: 60000,
+    potions: 10,
+    gymBeforeLeader: "lumiose-city",
+  },
+  // Illumis, devant les Labos Lysandre.
+  "kalos-labos": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "lumiose-city",
+    lastCenter: "lumiose-city",
+    team: [
+      { species: "starter", level: 54 },
+      { species: "talonflame", level: 53 },
+      { species: "raichu", level: 52 },
+      { species: "venusaur", level: 53 },
+      { species: "floette", level: 52 },
+      { species: "lucario", level: 52 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_LABOS,
+    gyms: 7,
+    rivals: KALOS_RIVALS_UNTIL_LABOS,
+    visits: KALOS_VISITS_UNTIL_LABOS,
+    sites: KALOS_SITES_UNTIL_LABOS,
+    money: 80000,
+    potions: 12,
+  },
+  // Cromlac'h, devant le Repaire Team Flare.
+  "kalos-repaire": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "geosenge-town",
+    lastCenter: "geosenge-town",
+    team: [
+      { species: "starter", level: 58 },
+      { species: "talonflame", level: 57 },
+      { species: "raichu", level: 56 },
+      { species: "venusaur", level: 57 },
+      { species: "floette", level: 56 },
+      { species: "lucario", level: 56 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_LABOS,
+    gyms: 7,
+    rivals: KALOS_RIVALS_UNTIL_LABOS,
+    visits: KALOS_VISITS_UNTIL_LABOS,
+    sites: [...KALOS_SITES_UNTIL_LABOS, "lysandre-labs"],
+    money: 90000,
+    potions: 12,
+  },
+  // Huit badges, devant le Conseil des 4.
+  "kalos-ligue": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "pokemon-league",
+    lastCenter: "pokemon-league",
+    team: [
+      { species: "starter", level: 70 },
+      { species: "talonflame", level: 69 },
+      { species: "raichu", level: 68 },
+      { species: "venusaur", level: 69 },
+      { species: "floette", level: 68 },
+      { species: "lucario", level: 68 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: KALOS_RIVALS_UNTIL_LIGUE,
+    visits: KALOS_VISITS_UNTIL_LIGUE,
+    sites: KALOS_SITES_UNTIL_LIGUE,
+    money: 90000,
+    potions: 15,
+  },
+  // Maître de Kalos : la parade, A.Z., les légendaires.
+  "kalos-maitre": {
+    region: AdventureRegionId.Kalos,
+    asPlayed: true,
+    position: "lumiose-city",
+    lastCenter: "lumiose-city",
+    team: [
+      { species: "starter", level: 74 },
+      { species: "talonflame", level: 73 },
+      { species: "raichu", level: 72 },
+      { species: "venusaur", level: 73 },
+      { species: "floette", level: 72 },
+      { species: "lucario", level: 72 },
+    ],
+    clearedPrefixes: KALOS_UNTIL_LIGUE,
+    gyms: 8,
+    rivals: KALOS_RIVALS_UNTIL_LIGUE,
+    visits: KALOS_VISITS_UNTIL_LIGUE,
+    sites: [...KALOS_SITES_UNTIL_LIGUE, "kalos-elite-four"],
+    money: 150000,
     potions: 15,
   },
   // Le starter en main, René battu, avant le Lac Vérité.

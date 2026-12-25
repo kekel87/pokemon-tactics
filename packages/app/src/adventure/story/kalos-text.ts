@@ -144,10 +144,10 @@ export const KALOS_FR = {
   "kalos.lysandre.broadcast":
     "Habitants de Kalos, ici Lysandre, de la Team Flare. L'arme ultime va se réveiller. Tout ce qui n'est pas des nôtres disparaîtra, et le monde restera beau.",
   "kalos.serena.broadcast": "Son café à Illumis… C'est là qu'ils se cachent. Allons-y, {name} !",
-  "kalos.site.labs": "Entrer aux Labos Lysandre",
+  "kalos.site.labs": "Arrière-salle du Café Lysandre",
   "kalos.reward.labs":
     "Un géant enfermé, A.Z., te raconte tout : il bâtit l'arme il y a trois mille ans, pour ranimer son Floette. Elle dort sous Cromlac'h, et Lysandre y est déjà.",
-  "kalos.site.headquarters": "Entrer au Repaire Team Flare",
+  "kalos.site.headquarters": "Fouiller les menhirs",
   "kalos.reward.headquarters":
     "Lysandre déclenche l'arme une dernière fois ; le repaire s'effondre sur lui. Libre, Xerneas s'éveille au fond du cratère.",
   "kalos.sycamore.couriway":
@@ -392,10 +392,10 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
     "People of Kalos, this is Lysandre, of Team Flare. The ultimate weapon will awaken. All who are not with us will vanish, and the world will stay beautiful.",
   "kalos.serena.broadcast":
     "His café in Lumiose City… That's where they're hiding. Let's go, {name}!",
-  "kalos.site.labs": "Enter Lysandre Labs",
+  "kalos.site.labs": "Back room of Lysandre Café",
   "kalos.reward.labs":
     "A captive giant, AZ, tells you everything: he built the weapon three thousand years ago to bring back his Floette. It sleeps under Geosenge Town, and Lysandre is already there.",
-  "kalos.site.headquarters": "Enter the Team Flare Secret HQ",
+  "kalos.site.headquarters": "Search the standing stones",
   "kalos.reward.headquarters":
     "Lysandre fires the weapon one last time, and the base collapses on him. Free at last, Xerneas awakens deep in the crater.",
   "kalos.sycamore.couriway":
@@ -637,10 +637,10 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.lysandre.broadcast":
     "Habitantes de Kalos, soy Lysson, del Team Flare. El arma definitiva va a despertar. Todo el que no esté con nosotros desaparecerá, y el mundo seguirá siendo bello.",
   "kalos.serena.broadcast": "Su café de Ciudad Luminalia… Ahí se esconden. ¡Vamos, {name}!",
-  "kalos.site.labs": "Entrar en los Laboratorios Lysson",
+  "kalos.site.labs": "Trastienda del Café Lysson",
   "kalos.reward.labs":
     "Un gigante cautivo, A. Z., te lo cuenta todo: construyó el arma hace tres mil años para revivir a su Floette. Duerme bajo Pueblo Crómlech, y Lysson ya está allí.",
-  "kalos.site.headquarters": "Entrar en la Guarida Team Flare",
+  "kalos.site.headquarters": "Registrar los menhires",
   "kalos.reward.headquarters":
     "Lysson dispara el arma una última vez y la guarida se derrumba sobre él. Libre, Xerneas despierta en el fondo del cráter.",
   "kalos.sycamore.couriway":
