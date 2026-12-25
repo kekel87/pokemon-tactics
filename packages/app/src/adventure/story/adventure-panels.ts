@@ -6,6 +6,7 @@ import {
   experienceForLevel,
   isAdventureItemId,
   MAX_LEVEL,
+  PokemonGender,
 } from "@pokemon-tactic/core";
 import {
   adventureSpecies,
@@ -16,7 +17,7 @@ import {
   itemEvolutionOf,
   loadData,
 } from "@pokemon-tactic/data";
-import { createTypeChip } from "@pokemon-tactic/ui-dom";
+import { createTypeChip, GENDER_SYMBOL } from "@pokemon-tactic/ui-dom";
 import { getLanguage, t } from "../../i18n";
 import { focusableWithin, focusInDirection } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
@@ -400,7 +401,14 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[
       createTypeChip(type, getTypeName(type, getLanguage()), { iconUrl: getTypeIconUrl(type) }),
     );
   }
-  head.append(name, level, types);
+  head.append(name);
+  if (pokemon.gender !== PokemonGender.Genderless) {
+    const gender = el("span", "adv-gender", "adv-gender");
+    gender.dataset.gender = pokemon.gender;
+    gender.textContent = GENDER_SYMBOL[pokemon.gender];
+    head.append(gender);
+  }
+  head.append(level, types);
 
   const hp = el("div", "adv-meter");
   const hpBar = gauge("adv-hp", pokemon.currentHp / Math.max(1, maxHp));
