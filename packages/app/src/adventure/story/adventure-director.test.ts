@@ -593,6 +593,34 @@ describe("leaving for another region", () => {
     expect(save.flags).toContain(JohtoFlag.IntroDone);
   });
 
+  it("welcomes a League Champion in either region, without a beginner's lesson", async () => {
+    const red = { name: "Red" };
+    const arrive = async (from: TestSaveName, to: AdventureRegionId): Promise<string[]> => {
+      const save = buildTestSave(from);
+      travelToRegion(save, to);
+      startAdventure(save);
+      const { director, said } = harness();
+      director.start();
+      await flush();
+      return said;
+    };
+
+    expect(await arrive("kanto-fini", AdventureRegionId.Johto)).toEqual([
+      story("johto.elm.champion", red),
+      story("johto.elm.confirm", { pokemon: "Germignon" }),
+      story("starter.toBox", { pokemon: "Germignon" }),
+      story("johto.elm.go", red),
+    ]);
+    expect(await arrive("johto-lugia", AdventureRegionId.Kanto)).toEqual([
+      story("oak.champion", red),
+      story("blue.hey"),
+      story("oak.confirm", { pokemon: "Bulbizarre" }),
+      story("starter.toBox", { pokemon: "Bulbizarre" }),
+      story("blue.pick", { pokemon: "Salamèche" }),
+      story("blue.challenge", red),
+    ]);
+  });
+
   it("changes nothing when the player stays", async () => {
     startAdventure(buildTestSave("kanto-fini"));
     const before = structuredClone(requireAdventure());
