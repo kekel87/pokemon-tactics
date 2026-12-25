@@ -108,4 +108,5 @@ export const REGION_MAP_LOOKS: Readonly<Record<AdventureRegionId, RegionMapLook>
     volcano: { x: 1237, y: 588 },
   },
   [AdventureRegionId.Sinnoh]: { atlas: "world-map-sinnoh", siteLabels: {}, mistSeams: [] },
+  [AdventureRegionId.Unova]: { atlas: "world-map-unova", siteLabels: {}, mistSeams: [] },
 };

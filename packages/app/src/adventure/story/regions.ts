@@ -8,6 +8,7 @@ import {
   KANTO_REGION,
   type RegionRival,
   SINNOH_REGION,
+  UNOVA_REGION,
 } from "@pokemon-tactic/data";
 import type { AdventureSave } from "../campaign/adventure-save";
 import type { StoryKey } from "./story-text";
@@ -18,6 +19,7 @@ export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKe
   [AdventureRegionId.Johto]: JOHTO_REGION,
   [AdventureRegionId.Hoenn]: HOENN_REGION,
   [AdventureRegionId.Sinnoh]: SINNOH_REGION,
+  [AdventureRegionId.Unova]: UNOVA_REGION,
 };
 
 export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);

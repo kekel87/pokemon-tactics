@@ -1,0 +1,387 @@
+/** Les textes d'Unys (plan 329), dans les trois langues ; `story-text.ts` les ajoute au script commun. */
+export const UNOVA_FR = {
+  "region.unova": "Unys",
+  "person.juniper": "Prof. Keteleeria",
+  "person.bianca": "Bianca",
+  "person.cheren": "Tcheren",
+  "person.n": "N",
+  "person.ghetsis": "Ghetis",
+  "person.fennel": "Oryse",
+  "badge.trio-badge": "Badge Triple",
+  "badge.basic-badge": "Badge Basique",
+  "badge.insect-badge": "Badge Élytre",
+  "badge.bolt-badge": "Badge Volt",
+  "badge.quake-badge": "Badge Sismique",
+  "badge.jet-badge": "Badge Jet",
+  "badge.freeze-badge": "Badge Stalactite",
+  "badge.legend-badge": "Badge Mythe",
+  "unova.juniper.hello":
+    "Bienvenue à Unys ! Je suis la Professeure Keteleeria. J'étudie l'origine des Pokémon : quand et comment ils sont apparus.",
+  "unova.juniper.world":
+    "Ici, les dresseurs dirigent leurs Pokémon sur le terrain, case par case. On vit avec eux, on se bat à leurs côtés, on apprend d'eux.",
+  "unova.juniper.askName": "Et toi, comment t'appelles-tu ?",
+  "unova.cheren.gift":
+    "{name}, la Professeure Keteleeria a laissé ce paquet chez toi. Il y a trois Pokémon dedans : un pour chacun de nous. On n'attend plus que Bianca.",
+  "unova.bianca.late":
+    "Pardon, je suis encore en retard… Le paquet est chez toi, {name} : à toi de choisir en premier !",
+  "unova.bianca.pick": "Alors moi, je prends {pokemon} ! Tcheren, le dernier est pour toi.",
+  "unova.bianca.challenge":
+    "Dis, {name} ! Si on faisait un combat ? Nos Pokémon sont encore petits, il faut bien qu'ils s'entraînent !",
+  "unova.juniper.champion":
+    "{name}, tu as gagné une Ligue Pokémon ? Quel honneur ! J'ai préparé trois Pokémon d'Unys pour Bianca, Tcheren et toi. Choisis le premier.",
+  "unova.bianca.champion":
+    "Quelqu'un qui a gagné une Ligue, à Renouet ! Tu vas voir, moi aussi je pars à l'aventure !",
+  "unova.bianca.wonFirst": "Oh, tu es déjà drôlement fort, {name} ! Je n'ai rien vu venir.",
+  "unova.bianca.lostFirst": "J'ai gagné ? J'ai vraiment gagné ? Bravo, mon Pokémon !",
+  "unova.cheren.afterFirst":
+    "Regardez-moi cette chambre… Je soigne ton Pokémon, {name}. Ensuite, c'est mon tour.",
+  "unova.cheren.nuvema":
+    "Je connais la théorie par cœur. Voyons ce que donne mon premier combat, {name} !",
+  "unova.cheren.won":
+    "J'ai perdu… mais j'ai compris pourquoi. Je serai le Maître, et cette défaite m'y aidera.",
+  "unova.cheren.lost": "Mon plan a marché. Soigne tes Pokémon et réfléchis à leurs types.",
+  "unova.cheren.site": "{name} ! Voyons lequel de nous deux a le plus progressé.",
+  "unova.bianca.won": "Tes Pokémon sont si bien élevés ! Je vais m'occuper encore mieux des miens.",
+  "unova.bianca.lost": "Youpi ! Tu as vu, {name} ? On a fait des progrès, tous les deux !",
+  "unova.bianca.site": "{name} ! Tu veux bien faire un combat avec moi ?",
+  "unova.n.won":
+    "Un tel combat… Je n'avais jamais entendu un Pokémon parler ainsi de son dresseur.",
+  "unova.n.lost":
+    "Tant que les Pokémon seront enfermés dans des Poké Balls, ils ne seront jamais des êtres parfaits.",
+  "unova.n.site": "Laisse-moi entendre encore la voix de tes Pokémon.",
+  "unova.visit.juniperLab": "Labo du Prof. Keteleeria",
+  "unova.juniper.pokedex":
+    "Vous avez déjà combattu ? Alors vos Pokémon vous font confiance. J'ai une demande : parcourez Unys et rencontrez tous ses Pokémon. Voici de quoi les noter, {name} : un Pokédex !",
+  "unova.juniper.pokedexOwned":
+    "Vous avez déjà combattu ? Alors vos Pokémon vous font confiance. Et tu as déjà un Pokédex, {name} : parfait ! Parcours Unys et rencontre tous ses Pokémon.",
+  "unova.juniper.balls":
+    "Affaiblis un Pokémon sauvage, puis lance-lui une Poké Ball. Je t'attends à Arabelle, au bout de la Route 1 !",
+  "unova.bianca.route1": "On fait le premier pas sur la Route 1 tous ensemble ? Un, deux, trois !",
+  "unova.lock.pokedex":
+    "La Professeure Keteleeria nous attend à son labo. On ne part pas sans la voir !",
+  "unova.lock.surf": "Il faut la CS Surf pour aller plus loin sur l'eau.",
+  "unova.visit.accumulaSquare": "Écouter le discours sur la place",
+  "unova.ghetsis.speech":
+    "Je m'appelle Ghetis, et je parle au nom de la Team Plasma. Les humains croient vivre en harmonie avec les Pokémon. Et si ce n'était pas la vérité ?",
+  "unova.ghetsis.free":
+    "Que devons-nous faire pour eux ? Les libérer ! Réfléchissez-y, habitants d'Arabelle.",
+  "unova.cheren.speech":
+    "Libérer les Pokémon ? Drôle d'idée. {name}, quelqu'un te regarde, là-bas. Il dit qu'il entend parler ton Pokémon.",
+  "unova.lock.accumula":
+    "Des gens en uniforme bloquent la route : ils préparent un discours sur la place d'Arabelle.",
+  "unova.n.accumula":
+    "Ton Pokémon… il vient de dire quelque chose. Toi, tu ne l'entends pas ? Je m'appelle N. Fais-moi entendre encore sa voix !",
+  "unova.bianca.route2":
+    "Hé, {name} ! J'ai attrapé un nouveau Pokémon. Attends un peu de voir comme on est forts, maintenant !",
+  "unova.cheren.striaton":
+    "{name}, tu tombes bien : l'École des Dresseurs d'Ogoesse explique l'effet des objets en combat. Je veux vérifier avec toi.",
+  "unova.gift.monkey.place": "Parler à la fille des Vestiges",
+  "unova.gift.monkey.text":
+    "« Tu vas défier l'Arène d'Ogoesse ? Son champion choisit le type qui bat ton premier Pokémon. Prends celui-ci avec toi, il t'aidera ! »",
+  "leader.cilan.intro":
+    "Bienvenue à l'Arène d'Ogoesse ! Je suis Rachid, j'aime les Pokémon Plante. Nous sommes trois frères, et comme tu as choisi le type Eau… c'est moi que tu affrontes.",
+  "leader.chili.intro":
+    "Bienvenue à l'Arène d'Ogoesse ! Je suis Armando, le frère qui brûle pour les Pokémon Feu ! Tu as choisi le type Plante ? Alors c'est moi, ton adversaire !",
+  "leader.cress.intro":
+    "Bienvenue à l'Arène d'Ogoesse. Je suis Noa, et le type Eau est ma spécialité. Tu as choisi le type Feu : ce sera donc moi, et je compte bien gagner.",
+  "leader.cilan.won":
+    "Oh… Tes Pokémon et toi formez une belle équipe. Le Badge Triple est à toi ! Une chercheuse, Oryse, te cherchait devant l'Arène.",
+  "leader.chili.won":
+    "Quoi ? Moi, éteint ? Mes frères vont bien rire. Le Badge Triple est à toi ! Une chercheuse, Oryse, te cherchait devant l'Arène.",
+  "leader.cress.won":
+    "Perdre ainsi, moi… Il faut le reconnaître, c'était mérité. Le Badge Triple est à toi ! Une chercheuse, Oryse, te cherchait devant l'Arène.",
+  "unova.visit.fennel": "Labo d'Oryse",
+  "unova.fennel.hello":
+    "Le Badge Triple ? Bravo ! Je suis Oryse, une amie de la Professeure Keteleeria. J'étudie le pouvoir caché des dresseurs… et les rêves des Pokémon.",
+  "unova.fennel.mist":
+    "Il me faut un peu de la Brume des Rêves que produit Munna. On en a vu un aux Vestiges du Rêve, juste à l'est. Tu veux bien y aller pour moi ?",
+  "unova.bianca.dreamyard":
+    "Un Munna ? Je veux le voir ! Je pars devant, {name}, rejoins-moi aux Vestiges du Rêve !",
+  "unova.site.dreamyard": "Chercher Munna dans les ruines",
+  "unova.lock.dreamyard": "Les ruines sont vides et silencieuses. Rien à faire ici pour le moment.",
+  "unova.reward.dreamyard":
+    "Une illusion de Ghetis apparaît, furieuse : les deux sbires s'enfuient ! C'était un rêve de Mushana, venu protéger Munna. Bianca rapporte la Brume des Rêves à Oryse : la Route 3 est ouverte.",
+  "unova.lock.route3":
+    "Un homme barre la Route 3. « Tu as déjà le Badge Triple ? Oryse, la chercheuse, a besoin d'aide aux Vestiges du Rêve ! »",
+  "unova.cheren.route3":
+    "{name} ! Tu as aussi le Badge Triple. Voyons lequel de nous deux s'en sert le mieux.",
+  "unova.site.wellspring": "Poursuivre les sbires de la Team Plasma",
+  "unova.lock.wellspring": "L'eau goutte dans le noir. Personne à l'entrée de la grotte.",
+  "unova.reward.wellspring":
+    "Les sbires rendent le Pokémon volé à une petite fille. « Nous le libérions des humains ! » disent-ils en fuyant. Tcheren le ramène à Bianca et à l'enfant.",
+  "unova.n.nacrene":
+    "Je veux voir ce que personne ne peut voir : la vérité des Pokémon dans leur Ball, l'idéal du dresseur. Mes amis et moi allons vérifier si tu en es capable.",
+  "leader.lenora.intro":
+    "Bienvenue au Musée de Maillard ! Je suis Aloé, sa directrice, et la championne de l'Arène. Voyons un peu comment tu te bats avec les Pokémon que tu élèves avec tant de soin !",
+  "leader.lenora.won":
+    "Quel talent ! Ta façon de combattre m'a fascinée. Le Badge Basique est à toi, tu l'as mérité.",
+  "unova.lock.pinwheel":
+    "Le cœur de la Forêt d'Empoigne est fermé : la suite de l'aventure d'Unys n'est pas encore écrite.",
+  "unova.lock.badges": "Seuls les dresseurs qui ont les huit badges d'Unys peuvent entrer.",
+  "unova.juniper.hallOfFame":
+    "Je t'ai confié un Pokémon à Renouet, et te voilà au sommet d'Unys. Merci pour ce voyage, {name}.",
+  "unova.site.plasma": "Affronter la Team Plasma",
+  "unova.reward.pinwheel": "Les sbires rendent le crâne de dragon volé au Musée de Maillard.",
+  "unova.reward.plasma": "Les sbires de la Team Plasma s'enfuient.",
+  "unova.site.battleCompany": "Défier les employés de l'immeuble",
+  "unova.reward.battleCompany":
+    "Tous les employés de l'immeuble ont perdu : ils retournent au travail.",
+  "unova.site.casteliaDancers": "Défier les danseurs",
+  "unova.reward.casteliaDancers": "Les danseurs forment enfin leur trio et dansent pour toi.",
+};
+
+export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
+  "region.unova": "Unova",
+  "person.juniper": "Prof. Juniper",
+  "person.bianca": "Bianca",
+  "person.cheren": "Cheren",
+  "person.n": "N",
+  "person.ghetsis": "Ghetsis",
+  "person.fennel": "Fennel",
+  "badge.trio-badge": "Trio Badge",
+  "badge.basic-badge": "Basic Badge",
+  "badge.insect-badge": "Insect Badge",
+  "badge.bolt-badge": "Bolt Badge",
+  "badge.quake-badge": "Quake Badge",
+  "badge.jet-badge": "Jet Badge",
+  "badge.freeze-badge": "Freeze Badge",
+  "badge.legend-badge": "Legend Badge",
+  "unova.juniper.hello":
+    "Welcome to Unova! I'm Professor Juniper. I study the origins of Pokémon: when and how they came to be.",
+  "unova.juniper.world":
+    "Here, Trainers lead their Pokémon on the field, tile by tile. We live with them, fight beside them and learn from them.",
+  "unova.juniper.askName": "And you, what is your name?",
+  "unova.cheren.gift":
+    "{name}, Professor Juniper left this gift box at your place. There are three Pokémon inside, one for each of us. We're only waiting for Bianca.",
+  "unova.bianca.late":
+    "Sorry, I'm late again… The box is at your house, {name}, so you get first pick!",
+  "unova.bianca.pick": "Then I'll take {pokemon}! Cheren, the last one is yours.",
+  "unova.bianca.challenge":
+    "Hey, {name}! Let's have a battle! Our Pokémon are still little, so they need the practice!",
+  "unova.juniper.champion":
+    "{name}, the League Champion? What an honor! I've set aside three Unova Pokémon for Bianca, Cheren and you. You pick first.",
+  "unova.bianca.champion":
+    "Someone who won a League, here in Nuvema Town! Just you watch, I'm going on an adventure too!",
+  "unova.bianca.wonFirst": "Wow, {name}, you're already amazing! I never saw that coming.",
+  "unova.bianca.lostFirst": "I won? I really won? Well done, my Pokémon!",
+  "unova.cheren.afterFirst":
+    "Just look at this room… Let me heal your Pokémon, {name}. Then it's my turn.",
+  "unova.cheren.nuvema": "I know all the theory. Let's see how my first battle goes, {name}!",
+  "unova.cheren.won":
+    "I lost… but I understand why. I will be the Champion, and this defeat will help me.",
+  "unova.cheren.lost": "My plan worked. Heal your Pokémon and think about their types.",
+  "unova.cheren.site": "{name}! Let's see which of us has improved more.",
+  "unova.bianca.won": "Your Pokémon are raised so well! I'll take even better care of mine.",
+  "unova.bianca.lost": "Yay! Did you see that, {name}? We've both gotten better!",
+  "unova.bianca.site": "{name}! Will you battle with me?",
+  "unova.n.won": "Such a battle… I had never heard a Pokémon speak of its Trainer that way.",
+  "unova.n.lost":
+    "As long as Pokémon are confined in Poké Balls, they will never become perfect beings.",
+  "unova.n.site": "Let me hear the voices of your Pokémon again.",
+  "unova.visit.juniperLab": "Prof. Juniper's Lab",
+  "unova.juniper.pokedex":
+    "You've already battled? Then your Pokémon trust you. I have a request: travel Unova and meet every Pokémon. Here's something to record them, {name}: a Pokédex!",
+  "unova.juniper.pokedexOwned":
+    "You've already battled? Then your Pokémon trust you. And you already have a Pokédex, {name}: perfect! Travel Unova and meet every Pokémon.",
+  "unova.juniper.balls":
+    "Weaken a wild Pokémon, then throw a Poké Ball at it. I'll be waiting in Accumula Town, at the end of Route 1!",
+  "unova.bianca.route1": "Shall we all take our first step onto Route 1 together? One, two, three!",
+  "unova.lock.pokedex":
+    "Professor Juniper is waiting at her lab. We can't leave without seeing her!",
+  "unova.lock.surf": "You need the HM Surf to go farther on the water.",
+  "unova.visit.accumulaSquare": "Listen to the speech in the square",
+  "unova.ghetsis.speech":
+    "My name is Ghetsis, and I speak for Team Plasma. Humans believe they live in harmony with Pokémon. But what if that isn't the truth?",
+  "unova.ghetsis.free":
+    "What must we do for them? Liberate them! Think about it, people of Accumula Town.",
+  "unova.cheren.speech":
+    "Liberate Pokémon? What an odd idea. {name}, someone over there is watching you. He says he can hear your Pokémon talking.",
+  "unova.lock.accumula":
+    "People in uniform are blocking the road: they are getting ready for a speech in Accumula Town's square.",
+  "unova.n.accumula":
+    "Your Pokémon… just now, it was saying something. You can't hear it? My name is N. Let me hear its voice again!",
+  "unova.bianca.route2":
+    "Hey, {name}! I caught a new Pokémon. Just wait until you see how strong we are now!",
+  "unova.cheren.striaton":
+    "{name}, good timing: the Trainers' School in Striaton City teaches how items work in battle. I want to test it on you.",
+  "unova.gift.monkey.place": "Talk to the girl in the Dreamyard",
+  "unova.gift.monkey.text":
+    '"Are you taking on the Striaton Gym? Its Leader picks the type that beats your first Pokémon. Take this one along, it will help!"',
+  "leader.cilan.intro":
+    "Welcome to the Striaton Gym! I'm Cilan, and I like Grass-type Pokémon. We are three brothers, and since you chose the Water type… you'll be facing me.",
+  "leader.chili.intro":
+    "Welcome to the Striaton Gym! I'm Chili, the brother who burns for Fire-type Pokémon! You chose the Grass type? Then I'm your opponent!",
+  "leader.cress.intro":
+    "Welcome to the Striaton Gym. I'm Cress, and Water types are my specialty. You chose the Fire type, so it will be me, and I intend to win.",
+  "leader.cilan.won":
+    "Oh… You and your Pokémon make a fine team. The Trio Badge is yours! A researcher named Fennel was looking for you outside the Gym.",
+  "leader.chili.won":
+    "What? Me, snuffed out? My brothers will have a laugh. The Trio Badge is yours! A researcher named Fennel was looking for you outside the Gym.",
+  "leader.cress.won":
+    "For me to lose like that… I must admit, you earned it. The Trio Badge is yours! A researcher named Fennel was looking for you outside the Gym.",
+  "unova.visit.fennel": "Fennel's lab",
+  "unova.fennel.hello":
+    "The Trio Badge? Well done! I'm Fennel, a friend of Professor Juniper's. I study Trainers' hidden power… and the dreams of Pokémon.",
+  "unova.fennel.mist":
+    "I need some of the Dream Mist that Munna gives off. One was seen in the Dreamyard, just east of here. Would you go for me?",
+  "unova.bianca.dreamyard":
+    "A Munna? I want to see it! I'll go ahead, {name}. Meet me in the Dreamyard!",
+  "unova.site.dreamyard": "Look for Munna in the ruins",
+  "unova.lock.dreamyard": "The ruins are empty and silent. There is nothing to do here for now.",
+  "unova.reward.dreamyard":
+    "An illusion of Ghetsis appears, furious: the two Grunts run away! It was a dream made by Musharna, who came to protect Munna. Bianca takes the Dream Mist to Fennel: Route 3 is open.",
+  "unova.lock.route3":
+    'A man blocks Route 3. "Do you have the Trio Badge yet? Fennel, the researcher, needs help in the Dreamyard!"',
+  "unova.cheren.route3":
+    "{name}! So you have the Trio Badge too. Let's see which of us makes better use of it.",
+  "unova.site.wellspring": "Chase the Team Plasma Grunts",
+  "unova.lock.wellspring": "Water drips in the dark. There is nobody at the cave entrance.",
+  "unova.reward.wellspring":
+    'The Grunts give back the Pokémon they stole from a little girl. "We were freeing it from humans!" they say as they flee. Cheren takes it back to Bianca and the child.',
+  "unova.n.nacrene":
+    "I want to see what no one can see: the truth of Pokémon inside Poké Balls, the ideals of how Trainers should be. My friends and I will test whether you can.",
+  "leader.lenora.intro":
+    "Welcome to the Nacrene Museum! I'm Lenora, its director and the Gym Leader here. Let's see how you battle with the Pokémon you've so lovingly raised!",
+  "leader.lenora.won":
+    "What talent! The way you battle is fascinating. The Basic Badge is yours, you've earned it.",
+  "unova.lock.pinwheel":
+    "The heart of Pinwheel Forest is closed: the rest of the Unova adventure isn't written yet.",
+  "unova.lock.badges": "Only Trainers with all eight Unova Badges may enter.",
+  "unova.juniper.hallOfFame":
+    "I entrusted you with a Pokémon in Nuvema Town, and here you are at the top of Unova. Thank you for this journey, {name}.",
+  "unova.site.plasma": "Face Team Plasma",
+  "unova.reward.pinwheel": "The Grunts give back the dragon skull stolen from the Nacrene Museum.",
+  "unova.reward.plasma": "The Team Plasma Grunts run away.",
+  "unova.site.battleCompany": "Challenge the office workers",
+  "unova.reward.battleCompany": "Every employee in the building has lost: they go back to work.",
+  "unova.site.casteliaDancers": "Challenge the dancers",
+  "unova.reward.casteliaDancers": "The dancers finally form their trio and dance for you.",
+};
+
+export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
+  "region.unova": "Teselia",
+  "person.juniper": "Prof. Encina",
+  "person.bianca": "Bel",
+  "person.cheren": "Cheren",
+  "person.n": "N",
+  "person.ghetsis": "Ghechis",
+  "person.fennel": "Oryza",
+  "badge.trio-badge": "Medalla Trío",
+  "badge.basic-badge": "Medalla Base",
+  "badge.insect-badge": "Medalla Élitro",
+  "badge.bolt-badge": "Medalla Voltio",
+  "badge.quake-badge": "Medalla Temblor",
+  "badge.jet-badge": "Medalla Jet",
+  "badge.freeze-badge": "Medalla Candelizo",
+  "badge.legend-badge": "Medalla Leyenda",
+  "unova.juniper.hello":
+    "¡Hola y bienvenida al mundo de Teselia! Soy la Profesora Encina. Estudio el origen de los Pokémon: cuándo y cómo aparecieron.",
+  "unova.juniper.world":
+    "Aquí, los Entrenadores dirigen a sus Pokémon en el terreno, casilla a casilla. Vivimos con ellos, luchamos a su lado y aprendemos de ellos.",
+  "unova.juniper.askName": "Y tú, ¿cómo te llamas?",
+  "unova.cheren.gift":
+    "{name}, la Profesora Encina ha dejado este paquete en tu casa. Dentro hay tres Pokémon: uno para cada uno. Solo falta Bel.",
+  "unova.bianca.late":
+    "Perdón, otra vez llego tarde… El paquete está en tu casa, {name}: ¡te toca elegir primero!",
+  "unova.bianca.pick": "¡Entonces yo me quedo con {pokemon}! Cheren, el último es para ti.",
+  "unova.bianca.challenge":
+    "¡Oye, {name}! ¿Y si combatimos? Nuestros Pokémon aún son pequeños, ¡tienen que entrenar!",
+  "unova.juniper.champion":
+    "{name}, ¿has ganado una Liga Pokémon? ¡Qué honor! He preparado tres Pokémon de Teselia para Bel, Cheren y para ti. Elige primero.",
+  "unova.bianca.champion":
+    "¡Alguien que ha ganado una Liga, en Pueblo Arcilla! Ya verás, ¡yo también me voy de aventura!",
+  "unova.bianca.wonFirst": "¡Hala, {name}, qué bien se te da! No lo he visto venir.",
+  "unova.bianca.lostFirst": "¿He ganado? ¿De verdad he ganado? ¡Muy bien, Pokémon mío!",
+  "unova.cheren.afterFirst":
+    "Mirad cómo ha quedado la habitación… Curaré a tu Pokémon, {name}. Luego me toca a mí.",
+  "unova.cheren.nuvema": "Me sé la teoría de memoria. ¡A ver cómo va mi primer combate, {name}!",
+  "unova.cheren.won": "He perdido… pero ya sé por qué. Seré el Campeón, y esta derrota me ayudará.",
+  "unova.cheren.lost": "Mi plan ha funcionado. Cura a tus Pokémon y piensa en sus tipos.",
+  "unova.cheren.site": "¡{name}! Veamos quién de los dos ha mejorado más.",
+  "unova.bianca.won": "¡Qué bien criados están tus Pokémon! Voy a cuidar aún mejor de los míos.",
+  "unova.bianca.lost": "¡Yupi! ¿Has visto, {name}? ¡Hemos mejorado!",
+  "unova.bianca.site": "¡{name}! ¿Combates conmigo?",
+  "unova.n.won": "Qué combate… Nunca había oído a un Pokémon hablar así de su Entrenador.",
+  "unova.n.lost":
+    "Mientras los Pokémon sigan encerrados en Poké Balls, nunca serán seres perfectos.",
+  "unova.n.site": "Déjame oír otra vez la voz de tus Pokémon.",
+  "unova.visit.juniperLab": "Laboratorio de la Prof. Encina",
+  "unova.juniper.pokedex":
+    "¿Ya habéis combatido? Entonces vuestros Pokémon confían en vosotros. Os pido una cosa: recorred Teselia y conoced a todos sus Pokémon. Toma, {name}, para registrarlos: ¡una Pokédex!",
+  "unova.juniper.pokedexOwned":
+    "¿Ya habéis combatido? Entonces vuestros Pokémon confían en vosotros. Y ya tienes una Pokédex, {name}: ¡perfecto! Recorre Teselia y conoce a todos sus Pokémon.",
+  "unova.juniper.balls":
+    "Debilita a un Pokémon salvaje y lánzale una Poké Ball. ¡Te espero en Pueblo Terracota, al final de la Ruta 1!",
+  "unova.bianca.route1": "¿Damos juntos el primer paso en la Ruta 1? ¡Una, dos y tres!",
+  "unova.lock.pokedex":
+    "La Profesora Encina nos espera en su laboratorio. ¡No podemos irnos sin verla!",
+  "unova.lock.surf": "Necesitas la MO Surf para seguir por el agua.",
+  "unova.visit.accumulaSquare": "Escuchar el discurso en la plaza",
+  "unova.ghetsis.speech":
+    "Me llamo Ghechis y hablo en nombre del Equipo Plasma. Los humanos creen vivir en armonía con los Pokémon. ¿Y si no fuera verdad?",
+  "unova.ghetsis.free":
+    "¿Qué debemos hacer por ellos? ¡Liberarlos! Pensadlo, habitantes de Pueblo Terracota.",
+  "unova.cheren.speech":
+    "¿Liberar a los Pokémon? Qué idea tan rara. {name}, alguien te está mirando. Dice que oye hablar a tu Pokémon.",
+  "unova.lock.accumula":
+    "Gente de uniforme bloquea el camino: preparan un discurso en la plaza de Pueblo Terracota.",
+  "unova.n.accumula":
+    "Tu Pokémon… acaba de decir algo. ¿No lo oyes? Me llamo N. ¡Déjame oír su voz otra vez!",
+  "unova.bianca.route2":
+    "¡Eh, {name}! He atrapado un Pokémon nuevo. ¡Ya verás lo fuertes que somos ahora!",
+  "unova.cheren.striaton":
+    "{name}, qué oportuno: la Escuela de Entrenadores de Ciudad Gres enseña el efecto de los objetos en combate. Quiero probarlo contigo.",
+  "unova.gift.monkey.place": "Hablar con la chica del solar",
+  "unova.gift.monkey.text":
+    "«¿Vas a desafiar el Gimnasio de Ciudad Gres? Su Líder elige el tipo que vence a tu primer Pokémon. Llévate este, ¡te ayudará!»",
+  "leader.cilan.intro":
+    "¡Te damos la bienvenida al Gimnasio de Ciudad Gres! Soy Millo y me gustan los Pokémon de tipo Planta. Somos tres hermanos y, como elegiste el tipo Agua…, te enfrentas a mí.",
+  "leader.chili.intro":
+    "¡Te damos la bienvenida al Gimnasio de Ciudad Gres! ¡Soy Zeo, el hermano que arde por los Pokémon de tipo Fuego! ¿Elegiste el tipo Planta? ¡Pues tu rival soy yo!",
+  "leader.cress.intro":
+    "Te doy la bienvenida al Gimnasio de Ciudad Gres. Soy Maíz y mi especialidad es el tipo Agua. Elegiste el tipo Fuego, así que seré yo, y pienso ganar.",
+  "leader.cilan.won":
+    "Oh… Tus Pokémon y tú formáis un gran equipo. ¡La Medalla Trío es tuya! Una investigadora, Oryza, te buscaba delante del Gimnasio.",
+  "leader.chili.won":
+    "¿Qué? ¿Yo, apagado? Cómo se van a reír mis hermanos. ¡La Medalla Trío es tuya! Una investigadora, Oryza, te buscaba delante del Gimnasio.",
+  "leader.cress.won":
+    "Perder así, yo… Hay que reconocerlo, te lo has ganado. ¡La Medalla Trío es tuya! Una investigadora, Oryza, te buscaba delante del Gimnasio.",
+  "unova.visit.fennel": "Laboratorio de Oryza",
+  "unova.fennel.hello":
+    "¿La Medalla Trío? ¡Enhorabuena! Soy Oryza, amiga de la Profesora Encina. Estudio el poder oculto de los Entrenadores… y los sueños de los Pokémon.",
+  "unova.fennel.mist":
+    "Necesito un poco del Humo Onírico que desprende Munna. Han visto uno en el Solar de los Sueños, justo al este. ¿Irías por mí?",
+  "unova.bianca.dreamyard":
+    "¿Un Munna? ¡Quiero verlo! Me adelanto, {name}, ¡nos vemos en el Solar de los Sueños!",
+  "unova.site.dreamyard": "Buscar a Munna en las ruinas",
+  "unova.lock.dreamyard":
+    "Las ruinas están vacías y en silencio. Por ahora no hay nada que hacer aquí.",
+  "unova.reward.dreamyard":
+    "Aparece una ilusión de Ghechis, furioso: ¡los dos reclutas huyen! Era un sueño de Musharna, que venía a proteger a Munna. Bel le lleva el Humo Onírico a Oryza: la Ruta 3 está abierta.",
+  "unova.lock.route3":
+    "Un hombre corta la Ruta 3. «¿Ya tienes la Medalla Trío? ¡Oryza, la investigadora, necesita ayuda en el Solar de los Sueños!»",
+  "unova.cheren.route3":
+    "¡{name}! Tú también tienes la Medalla Trío. A ver quién de los dos la aprovecha mejor.",
+  "unova.site.wellspring": "Perseguir a los reclutas del Equipo Plasma",
+  "unova.lock.wellspring": "El agua gotea en la oscuridad. No hay nadie en la entrada de la cueva.",
+  "unova.reward.wellspring":
+    "Los reclutas devuelven el Pokémon que robaron a una niña. «¡Lo liberábamos de los humanos!», dicen al huir. Cheren se lo lleva a Bel y a la niña.",
+  "unova.n.nacrene":
+    "Quiero ver lo que nadie puede ver: la verdad de los Pokémon en sus Poké Balls, el ideal del Entrenador. Mis amigos y yo comprobaremos si eres capaz.",
+  "leader.lenora.intro":
+    "¡Te doy la bienvenida al Museo Esmalte! Soy Aloe, la directora y también la Líder del Gimnasio. ¡Veamos cómo combates con los Pokémon que has criado con tanto cariño!",
+  "leader.lenora.won":
+    "¡Qué talento! Tu forma de combatir me ha fascinado. La Medalla Base es tuya, te la has ganado.",
+  "unova.lock.pinwheel":
+    "El corazón del Bosque Azulejo está cerrado: el resto de la aventura de Teselia aún no está escrito.",
+  "unova.lock.badges": "Solo pueden entrar los Entrenadores con las ocho medallas de Teselia.",
+  "unova.juniper.hallOfFame":
+    "Te confié un Pokémon en Pueblo Arcilla y ahora estás en la cima de Teselia. Gracias por este viaje, {name}.",
+  "unova.site.plasma": "Enfrentarse al Equipo Plasma",
+  "unova.reward.pinwheel": "Los reclutas devuelven el cráneo de dragón robado del Museo Esmalte.",
+  "unova.reward.plasma": "Los reclutas del Equipo Plasma huyen.",
+  "unova.site.battleCompany": "Desafiar a los oficinistas",
+  "unova.reward.battleCompany": "Todos los empleados del edificio han perdido: vuelven al trabajo.",
+  "unova.site.casteliaDancers": "Desafiar a los bailarines",
+  "unova.reward.casteliaDancers": "Los bailarines forman por fin su trío y bailan para ti.",
+};
