@@ -4,6 +4,10 @@ import { ALOLA_ENCOUNTERS } from "./alola-encounters";
 import { ALOLA_STORY } from "./alola-story";
 import { ALOLA_TRAINERS } from "./alola-trainers";
 import { loadAlolaWorldMap } from "./alola-world-map";
+import { GALAR_ENCOUNTERS } from "./galar-encounters";
+import { GALAR_STORY } from "./galar-story";
+import { GALAR_TRAINERS } from "./galar-trainers";
+import { loadGalarWorldMap } from "./galar-world-map";
 import { HOENN_ENCOUNTERS } from "./hoenn-encounters";
 import { HOENN_STORY } from "./hoenn-story";
 import { HOENN_TRAINERS } from "./hoenn-trainers";
@@ -39,6 +43,7 @@ export const AdventureRegionId = {
   Unova: "unova",
   Kalos: "kalos",
   Alola: "alola",
+  Galar: "galar",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -140,4 +145,15 @@ export const ALOLA_REGION = {
   encounters: ALOLA_ENCOUNTERS,
   story: ALOLA_STORY,
   loadWorldMap: loadAlolaWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const GALAR_REGION = {
+  id: AdventureRegionId.Galar,
+  name: "region.galar",
+  lastDexNumber: 890,
+  music: { trainer: "swsh-champion", leader: "swsh-champion" },
+  trainers: GALAR_TRAINERS,
+  encounters: GALAR_ENCOUNTERS,
+  story: GALAR_STORY,
+  loadWorldMap: loadGalarWorldMap,
 } as const satisfies AdventureRegion<string>;

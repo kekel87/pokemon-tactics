@@ -20,6 +20,7 @@ import { WorldMapUnlock } from "../packages/core/src/adventure/world-map-unlock.
 import { createPrng } from "../packages/core/src/utils/prng.js";
 import { ALOLA_MAP } from "./world-map-alola.js";
 import { P10_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
+import { GALAR_MAP } from "./world-map-galar.js";
 import { HOENN_MAP } from "./world-map-hoenn.js";
 import { JOHTO_MAP } from "./world-map-johto.js";
 import { KALOS_MAP } from "./world-map-kalos.js";
@@ -42,6 +43,7 @@ const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
   unova: UNOVA_MAP,
   kalos: KALOS_MAP,
   alola: ALOLA_MAP,
+  galar: GALAR_MAP,
 };
 const MAP = regionMap(positionals[0]);
 

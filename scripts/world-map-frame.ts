@@ -143,6 +143,36 @@ export const ALOLA_SKETCH = {
   islets: [],
 } as const satisfies TerrainSketch;
 
+/** Le cadre de Galar (plan 332), peint par `build-galar-terrain`. */
+export const GALAR_FRAME = { x: 0, y: 0, width: 1300, height: 1380 } as const;
+
+/**
+ * L'esquisse P07c de l'Europe (hors git) et la part de Galar : la Grande-Bretagne retournée, le sud en haut.
+ * `anchor` : Winscor sur Londres.
+ */
+export const GALAR_SKETCH = {
+  landLayer: KALOS_SKETCH.landLayer,
+  x: 160,
+  y: 30,
+  scale: 1.35,
+  kmPerPixel: 0.95,
+  anchor: { x: 657, y: 127, longitude: -0.6, latitude: 51.5 },
+  southUp: true,
+  exaggeration: 1.5,
+  /** Les monts enneigés de la Route 10. */
+  peaks: [
+    { x: 565, y: 292, radiusX: 62, radiusY: 58, altitude: 2300 },
+    { x: 616, y: 318, radiusX: 72, radiusY: 82, altitude: 3300 },
+    { x: 742, y: 262, radiusX: 74, radiusY: 66, altitude: 3300 },
+    { x: 792, y: 322, radiusX: 88, radiusY: 62, altitude: 2900 },
+    { x: 880, y: 340, radiusX: 78, radiusY: 52, altitude: 2300 },
+  ],
+  islets: [],
+  /** La côte de Kalos. */
+  drowned: [{ x: 1150, y: 1330, radiusX: 420, radiusY: 270 }],
+  groves: 0.5,
+} as const satisfies TerrainSketch;
+
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
 export const WORLD_MAP_SCALE = 2;
 
@@ -157,6 +187,9 @@ export const P13_KALOS_DIR = "assets-src/references/aventure/poc-carte/iteration
 
 /** Dossier hors git du terrain d'Alola, écrit par `build-alola-terrain` aux formats du P10. */
 export const P14_ALOLA_DIR = "assets-src/references/aventure/poc-carte/iterations/p14-alola";
+
+/** Dossier hors git du terrain de Galar, écrit par `build-galar-terrain` aux formats du P10. */
+export const P15_GALAR_DIR = "assets-src/references/aventure/poc-carte/iterations/p15-galar";
 
 /** Dossier hors git des sprites refaits pour le jeu (arbres, nuages, villes, lieux). */
 export const P11_SPRITES_DIR =
