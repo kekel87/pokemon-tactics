@@ -256,6 +256,12 @@ export const KALOS_FR = {
     "Xerneas te suit ? Alors je me battrai avec ce qu'il me reste.",
   "leader.kalos-lysandre-flare-hq-2.won":
     "Un monde qui ne change pas… C'était tout ce que je voulais.",
+  "leader.kalos-lysandre-lysandre-labs.intro":
+    "Te voilà donc. J'ai choisi un monde pour les meilleurs, et lui seul. Montre-moi si tu mérites d'y vivre.",
+  "leader.kalos-lysandre-flare-hq.intro":
+    "Il ne manque plus rien à l'arme, sinon le temps que tu me fais perdre. Je ne te laisserai pas passer.",
+  "leader.kalos-lysandre-flare-hq-2.intro":
+    "Je ne céderai pas. Si ce monde doit se faner, que ce soit après ce combat !",
 };
 
 export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
@@ -506,6 +512,12 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "leader.kalos-lysandre-flare-hq.won":
     "Xerneas would follow you? Then I shall fight with what I have left.",
   "leader.kalos-lysandre-flare-hq-2.won": "A world that never changes… That was all I wanted.",
+  "leader.kalos-lysandre-lysandre-labs.intro":
+    "So you have come. I have chosen a world for the best, and only them. Show me whether you deserve to live in it.",
+  "leader.kalos-lysandre-flare-hq.intro":
+    "The weapon lacks nothing now but the time you are making me waste. I will not let you through.",
+  "leader.kalos-lysandre-flare-hq-2.intro":
+    "I will not yield. If this world must wither, let it be after this battle!",
 };
 
 export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
@@ -760,4 +772,10 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "leader.kalos-lysandre-flare-hq.won":
     "¿Xerneas te sigue a ti? Entonces lucharé con lo que me queda.",
   "leader.kalos-lysandre-flare-hq-2.won": "Un mundo que no cambia… Era todo lo que quería.",
+  "leader.kalos-lysandre-lysandre-labs.intro":
+    "Así que has venido. He elegido un mundo para los mejores, y solo para ellos. Demuéstrame si mereces vivir en él.",
+  "leader.kalos-lysandre-flare-hq.intro":
+    "Al arma ya no le falta nada, salvo el tiempo que me haces perder. No te dejaré pasar.",
+  "leader.kalos-lysandre-flare-hq-2.intro":
+    "No cederé. Si este mundo ha de marchitarse, ¡que sea después de este combate!",
 };

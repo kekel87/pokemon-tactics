@@ -220,7 +220,7 @@ export const TRAINER_CHARACTERS = {
   shauna: { id: "shauna", sprite: "fillette", portrait: "shauna" },
   tierno: { id: "tierno", sprite: "gamin", portrait: "tierno" },
   trevor: { id: "trevor", sprite: "gamin", portrait: "trevor" },
-  lysandre: { id: "lysandre", sprite: "montagnard", portrait: "lysandre" },
+  lysandre: { id: "lysandre", sprite: "sbire-rocket", portrait: "lysandre" },
   korrina: { id: "korrina", sprite: "fillette", portrait: "korrina" },
   viola: { id: "viola", sprite: "fillette", portrait: "viola" },
   grant: { id: "grant", sprite: "gamin", portrait: "grant" },
@@ -235,9 +235,9 @@ export const TRAINER_CHARACTERS = {
   drasna: { id: "drasna", sprite: "fillette", portrait: "drasna" },
   diantha: { id: "diantha", sprite: "fillette", portrait: "diantha" },
   az: { id: "az", sprite: "montagnard", portrait: "az" },
-  bryony: { id: "bryony", sprite: "fillette", portrait: "bryony" },
-  mable: { id: "mable", sprite: "fillette", portrait: "mable" },
-  xerosic: { id: "xerosic", sprite: "montagnard", portrait: "xerosic" },
+  bryony: { id: "bryony", sprite: "sbire-rocket", portrait: "bryony" },
+  mable: { id: "mable", sprite: "sbire-rocket", portrait: "mable" },
+  xerosic: { id: "xerosic", sprite: "sbire-rocket", portrait: "xerosic" },
   butler: { id: "butler", sprite: "gamin", portrait: "butler" },
   chef: { id: "chef", sprite: "gamin", portrait: "chef" },
   "fairy-tale-girl": { id: "fairy-tale-girl", sprite: "fillette", portrait: "fairy-tale-girl" },
@@ -287,8 +287,8 @@ export const TRAINER_CHARACTERS = {
   "skull-grunt": { id: "skull-grunt", sprite: "sbire-rocket", portrait: "skull-grunt" },
   "aether-grunt": { id: "aether-grunt", sprite: "sbire-rocket", portrait: "aether-grunt" },
   // Showdown n'a ni Ancolie ni Cyane : la tenue de la Team Flare.
-  aliana: { id: "aliana", sprite: "fillette", portrait: "flare-grunt" },
-  celosia: { id: "celosia", sprite: "fillette", portrait: "flare-grunt" },
+  aliana: { id: "aliana", sprite: "sbire-rocket", portrait: "flare-grunt" },
+  celosia: { id: "celosia", sprite: "sbire-rocket", portrait: "flare-grunt" },
   // Showdown n'a pas de Détective : le portrait du gentleman.
   detective: { id: "detective", sprite: "gamin", portrait: "gentleman" },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
