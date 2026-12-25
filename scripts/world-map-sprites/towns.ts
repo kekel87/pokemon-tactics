@@ -123,6 +123,41 @@ function houseWide(roof: RoofName): Sprite {
   });
 }
 
+/** La Tour Prisme d'Illumis : quatre pieds de fer, deux étages, un fût ajouré et son prisme allumé. */
+function prismTower(): Sprite {
+  const sprite = createSprite(37, 76);
+  const middle = 18;
+  const iron = hex("#8c96a8");
+  const shade = hex("#5a6478");
+  const bright = hex("#d0d8e4");
+  // La demi-largeur de la tour à chaque ligne, du sommet (7) au sol.
+  const halfAt = (y: number): number => Math.round(1.5 + 15 * ((y - 7) / 68) ** 2.1);
+  for (let y = 7; y < 75; y++) {
+    const half = halfAt(y);
+    // L'arche entre les pieds.
+    const arch = y > 58 ? Math.round(half - 5 - (74 - y) / 8) : -1;
+    for (let dx = -half; dx <= half; dx++) {
+      if (Math.abs(dx) <= arch) {
+        continue;
+      }
+      const edge = Math.abs(dx) === half || Math.abs(dx) === arch + 1;
+      const lattice = (y + dx) % 4 === 0 || (y - dx) % 4 === 0;
+      setPixel(sprite, middle + dx, y, edge ? INK : lattice ? bright : dx > 0 ? shade : iron);
+    }
+  }
+  for (const [y, half] of [
+    [36, 7],
+    [56, 13],
+  ] as const) {
+    fillRect(sprite, middle - half, y, half * 2 + 1, 4, INK);
+    fillRect(sprite, middle - half + 1, y + 1, half * 2 - 1, 2, bright);
+    drawWindow(sprite, middle - 3, y - 1, 7, 4);
+  }
+  drawWindow(sprite, middle - 3, 1, 7, 7);
+  fillRect(sprite, middle, 0, 1, 1, INK);
+  return sprite;
+}
+
 /** Labo du Pr Chen : long toit gris, rangée de fenêtres, porte au milieu. */
 function oakLab(): Sprite {
   return building({
@@ -770,6 +805,109 @@ export function buildTowns(): Record<string, Sprite> {
       at(silphTower(), 33, 4),
       at(center, 2, 36),
       at(shop, 34, 38),
+    ]),
+    // Illumis, la capitale de Kalos : la Tour Prisme au milieu de ses immeubles.
+    "lumiose-city": compose(176, [
+      at(silphTower(), 22, 16),
+      at(silphTower(), 46, 8),
+      at(silphTower(), 104, 8),
+      at(silphTower(), 128, 16),
+      at(prismTower(), 68, 0),
+      at(departmentStore(), 2, 38),
+      at(silphTower(), 34, 30),
+      at(silphTower(), 116, 30),
+      at(departmentStore(), 142, 40),
+      at(houseWide("slate"), 4, 64),
+      at(center, 38, 72),
+      at(arena, 75, 74),
+      at(shop, 112, 76),
+      at(houseWide("slate"), 146, 66),
+    ]),
+    "vaniville-town": compose(56, [
+      at(house("red"), 3, 2),
+      at(shrub(), 23, 5),
+      at(house("blue"), 34, 2),
+      at(houseWide("brown"), 17, 20),
+    ]),
+    "aquacorde-town": compose(56, [
+      at(houseWide("orange"), 2, 1),
+      at(house("brown"), 34, 0),
+      at(house("red"), 4, 20),
+      at(shop, 32, 20),
+    ]),
+    "santalune-city": compose(56, [
+      at(arena, 0, 0),
+      at(shrub(), 38, 5),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "camphrier-town": compose(56, [
+      at(houseWide("brown"), 2, 1),
+      at(house("slate"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "ambrette-town": compose(56, [at(museum(), 8, 0), at(center, 0, 20), at(shop, 32, 22)]),
+    "cyllage-city": compose(64, [
+      at(arena, 0, 2),
+      at(houseWide("teal"), 36, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    "geosenge-town": compose(56, [
+      at(house("straw"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("straw"), 34, 1),
+      at(center, 16, 18),
+    ]),
+    "shalour-city": compose(56, [
+      at(arena, 0, 0),
+      at(house("slate"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "coumarine-city": compose(64, [
+      at(harborOffice(), 0, 0),
+      at(arena, 32, 2),
+      at(center, 4, 20),
+      at(shop, 36, 22),
+    ]),
+    "laverre-city": compose(56, [
+      at(arena, 0, 0),
+      at(house("purple"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "dendemille-town": compose(56, [
+      at(windTurbine(), 2, 0),
+      at(houseWide("brown"), 28, 6),
+      at(center, 0, 26),
+      at(shop, 32, 27),
+    ]),
+    "anistar-city": compose(64, [
+      at(arena, 0, 2),
+      at(pokemonTower(1), 34, 0),
+      at(center, 4, 24),
+      at(shop, 36, 26),
+    ]),
+    "couriway-town": compose(56, [
+      at(houseWide("teal"), 2, 1),
+      at(house("green"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "snowbelle-city": compose(56, [
+      at(arena, 15, 0),
+      at(house("slate"), 0, 4),
+      at(house("slate"), 38, 4),
+      at(center, 0, 20),
+      at(shop, 32, 22),
+    ]),
+    "kiloude-city": compose(64, [
+      at(danceTheater(), 0, 0),
+      at(houseWide("red"), 36, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
     ]),
     "jubilife-city": compose(76, [
       at(silphTower(), 25, 0),

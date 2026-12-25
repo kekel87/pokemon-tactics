@@ -149,3 +149,21 @@ const link =
 export const road = link(WorldMapEdgeKind.Road);
 export const access = link(WorldMapEdgeKind.Access);
 export const surf = link(WorldMapEdgeKind.Surf);
+export const tunnel = link(WorldMapEdgeKind.Tunnel);
+
+/** Les étapes d'une route, dans l'ordre où le jeu la fait suivre ; `prefix` : la région, dont les numéros repartent de 1. */
+export const routeSteps =
+  (prefix: string) =>
+  (number: number, points: readonly Point[], water?: true): AddedStep[] =>
+    points.map((point, index) => ({
+      id: `${prefix}-route-${number}-${index + 1}`,
+      route: number,
+      at: point,
+      ...(water ? { water } : {}),
+    }));
+
+/** Ces étapes reliées l'une après l'autre. */
+export const chain = (
+  kind: (from: string, to: string) => AddedLink,
+  ...ids: readonly string[]
+): AddedLink[] => ids.slice(1).map((id, index) => kind(ids[index] ?? id, id));

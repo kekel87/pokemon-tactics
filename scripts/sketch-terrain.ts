@@ -1,0 +1,264 @@
+/**
+ * Peint le terrain d'une région que le prototype P10 n'a pas (plans 329 et 330) : ses calques d'eau et de terre et ses
+ * arbres, aux formats du P10, pour `build-world-map` et `pack-world-map`.
+ *
+ * Sources :
+ *   - la côte, celle de l'esquisse P07c (hors git), posée sur son pays réel par `anchor` ;
+ *   - l'altitude, le modèle de terrain Terrarium (AWS Open Data, le même que le P10), exagérée ×`exaggeration` ;
+ *   - les forêts, l'occupation du sol MODIS (classes IGBP, NASA GIBS) : un arbre ne pousse que là où il y en a ;
+ *   - `desert` et `peaks`, ce que le jeu a et que le pays réel n'a pas, à leur place du jeu.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseArgs } from "node:util";
+import sharp from "sharp";
+import { createPrng } from "../packages/core/src/utils/prng.js";
+import { paintTerrain, type ReliefLayer } from "./world-map-relief.js";
+
+const ROOT = resolve(import.meta.dirname, "..");
+
+export interface Ellipse {
+  readonly x: number;
+  readonly y: number;
+  readonly radiusX: number;
+  readonly radiusY: number;
+}
+
+/** L'esquisse d'une région et la part que la carte en garde. */
+export interface TerrainSketch {
+  /** Le calque de terre de l'esquisse. */
+  readonly landLayer: string;
+  /** Le coin de la carte dans l'esquisse. */
+  readonly x: number;
+  readonly y: number;
+  /** Pixels de calque par pixel d'esquisse. */
+  readonly scale: number;
+  readonly kmPerPixel: number;
+  /** Un point de l'esquisse dont on connaît la place réelle. */
+  readonly anchor: {
+    readonly x: number;
+    readonly y: number;
+    readonly longitude: number;
+    readonly latitude: number;
+  };
+  readonly exaggeration: number;
+  /** Des arbres ne poussent que là où un bruit de 0 à 1 dépasse ce seuil. */
+  readonly groves: number;
+  /** Les zones qui suivent sont en pixels de calque. */
+  readonly desert: Ellipse;
+  /** Les montagnes que le pays réel n'a pas. */
+  readonly peaks: readonly (Ellipse & { readonly altitude: number })[];
+  /** Les îlots que l'esquisse n'a pas ou à peine. */
+  readonly islets: readonly Ellipse[];
+  /** Les terres d'une autre région, laissées à la mer. */
+  readonly drowned?: readonly Ellipse[];
+}
+
+/** `region` : le nom des commandes ; `seed` : celle du tirage des côtes et des arbres. */
+export async function buildSketchTerrain({
+  region,
+  frame: { width, height },
+  sketch: SKETCH,
+  seed,
+}: {
+  readonly region: string;
+  readonly frame: { readonly width: number; readonly height: number };
+  readonly sketch: TerrainSketch;
+  readonly seed: number;
+}): Promise<void> {
+  const { values } = parseArgs({
+    options: {
+      out: { type: "string" },
+      sketch: { type: "string", default: resolve(ROOT, SKETCH.landLayer) },
+    },
+  });
+  if (values.out === undefined) {
+    throw new Error(`Usage : pnpm build-${region}-terrain --out <dossier>`);
+  }
+  const OUT = values.out;
+  /** Degrés par pixel de calque ; le nord en haut. */
+  const KM_PER_PIXEL = SKETCH.kmPerPixel / SKETCH.scale;
+  const LATITUDE_KM = 111.2;
+  const { anchor } = SKETCH;
+  const LONGITUDE_KM = LATITUDE_KM * Math.cos((anchor.latitude * Math.PI) / 180);
+
+  /** La place d'un pixel de calque dans la projection des tuiles, de 0 à 1. */
+  function mercator(x: number, y: number): readonly [number, number] {
+    const sketchX = SKETCH.x + x / SKETCH.scale;
+    const sketchY = SKETCH.y + y / SKETCH.scale;
+    const longitude = anchor.longitude + ((sketchX - anchor.x) * SKETCH.kmPerPixel) / LONGITUDE_KM;
+    const latitude =
+      ((anchor.latitude - ((sketchY - anchor.y) * SKETCH.kmPerPixel) / LATITUDE_KM) * Math.PI) /
+      180;
+    return [(longitude + 180) / 360, (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2];
+  }
+
+  type Sample = (x: number, y: number) => readonly [number, number, number];
+
+  /** Une mosaïque de tuiles 256 × 256 au zoom `zoom`, gardées en cache dans le dossier de sortie. */
+  async function tiles(
+    name: string,
+    zoom: number,
+    url: (x: number, y: number) => string,
+  ): Promise<Sample> {
+    const size = 2 ** zoom;
+    const [west, north] = mercator(0, 0).map((value) => Math.floor(value * size)) as [
+      number,
+      number,
+    ];
+    const [east, south] = mercator(width, height).map((value) => Math.floor(value * size)) as [
+      number,
+      number,
+    ];
+    const cache = resolve(OUT, "tuiles");
+    mkdirSync(cache, { recursive: true });
+    const loaded = new Map<string, Buffer>();
+    for (let ty = north; ty <= south; ty++) {
+      for (let tx = west; tx <= east; tx++) {
+        const file = resolve(cache, `${name}-${zoom}-${tx}-${ty}.png`);
+        if (!existsSync(file)) {
+          const response = await fetch(url(tx, ty));
+          if (!response.ok) {
+            throw new Error(`${response.status} ${url(tx, ty)}`);
+          }
+          writeFileSync(file, Buffer.from(await response.arrayBuffer()));
+        }
+        loaded.set(`${tx},${ty}`, await sharp(file).ensureAlpha().raw().toBuffer());
+      }
+    }
+    return (x, y) => {
+      const [mx, my] = mercator(x, y);
+      const px = Math.floor(mx * size * 256);
+      const py = Math.floor(my * size * 256);
+      const tile = loaded.get(`${Math.floor(px / 256)},${Math.floor(py / 256)}`);
+      const offset = ((py % 256) * 256 + (px % 256)) * 4;
+      return [tile?.[offset] ?? 0, tile?.[offset + 1] ?? 0, tile?.[offset + 2] ?? 0];
+    };
+  }
+
+  /** La terre de l'esquisse à l'échelle de la carte : adoucie, ses îlots rectangulaires reprennent une côte. */
+  async function sketchLand(): Promise<(x: number, y: number) => number> {
+    const { x, y, scale } = SKETCH;
+    const { data } = await sharp(readFileSync(values.sketch))
+      .ensureAlpha()
+      .extractChannel(3)
+      .extract({
+        left: x,
+        top: y,
+        width: Math.floor(width / scale),
+        height: Math.floor(height / scale),
+      })
+      .resize(width, height, { fit: "fill" })
+      .blur(4.5)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return (px, py) => (data[py * width + px] ?? 0) / 255;
+  }
+
+  const inEllipse = (x: number, y: number, area: Ellipse): number =>
+    Math.hypot((x - area.x) / area.radiusX, (y - area.y) / area.radiusY);
+
+  const terrarium = await tiles(
+    "terrarium",
+    9,
+    (x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/${x}/${y}.png`,
+  );
+  const landCover = await tiles(
+    "igbp",
+    8,
+    (x, y) =>
+      `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_L3_IGBP_Land_Cover_Type_Annual/default/2022-01-01/GoogleMapsCompatible_Level8/8/${y}/${x}.png`,
+  );
+  const sketch = await sketchLand();
+  const random = createPrng(seed);
+  const wobble = Array.from(
+    { length: Math.ceil(width / 6 + 2) * Math.ceil(height / 6 + 2) },
+    random,
+  );
+  /** Un bruit lissé, maille de six pixels, pour rendre une côte aux bords droits de l'esquisse. */
+  const noise = (x: number, y: number): number => {
+    const columns = Math.ceil(width / 6 + 2);
+    const [gx, gy] = [Math.floor(x / 6), Math.floor(y / 6)];
+    const [fx, fy] = [x / 6 - gx, y / 6 - gy];
+    const at = (i: number, j: number): number => wobble[j * columns + i] ?? 0.5;
+    return (
+      (at(gx, gy) * (1 - fx) + at(gx + 1, gy) * fx) * (1 - fy) +
+      (at(gx, gy + 1) * (1 - fx) + at(gx + 1, gy + 1) * fx) * fy
+    );
+  };
+
+  const land = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0 || x >= width || y >= height) {
+      return false;
+    }
+    if (SKETCH.drowned?.some((area) => inEllipse(x, y, area) < 1)) {
+      return false;
+    }
+    const rough = (noise(x, y) - 0.5) * 0.45;
+    return (
+      sketch(x, y) > 0.5 + rough ||
+      SKETCH.islets.some((islet) => inEllipse(x, y, islet) + rough < 1)
+    );
+  };
+  const isDesert = (x: number, y: number): boolean =>
+    inEllipse(x, y, SKETCH.desert) + (noise(x, y) - 0.5) * 0.35 < 1;
+  const altitude = (x: number, y: number): number => {
+    const [r, g, b] = terrarium(x, y);
+    const real = Math.max(0, r * 256 + g + b / 256 - 32768) * SKETCH.exaggeration;
+    const raised = SKETCH.peaks.map((peak) => {
+      const slope = Math.max(0, 1 - inEllipse(x, y, peak));
+      return real * 0.7 + peak.altitude * slope ** 0.8;
+    });
+    return Math.max(real, ...raised);
+  };
+
+  const layers = paintTerrain({ width, height, land, altitude, desert: isDesert });
+  mkdirSync(resolve(OUT, "layers"), { recursive: true });
+  const save = (file: string, { data }: ReliefLayer): Promise<unknown> =>
+    sharp(data, { raw: { width, height, channels: 4 } })
+      .png()
+      .toFile(resolve(OUT, "layers", file));
+  await save("01-eau.png", layers.water);
+  await save("02-terre.png", layers.land);
+
+  /** Les classes IGBP boisées, par leur teinte dans la légende de GIBS → l'essence. */
+  const FORESTS: Readonly<Record<string, string>> = {
+    "33,138,33": "sapin",
+    "49,204,49": "sapin",
+    "152,204,49": "feuillu",
+    "150,250,150": "feuillu-rond",
+    "141,186,141": "sapin",
+  };
+  const SPECIES = ["sapin-enneige", "sapin", "feuillu", "feuillu-rond", "palmier"];
+  const TREE_SPACING = 12;
+  /** Des bosquets, comme au P10 : la part d'une forêt où des arbres sont dessinés. */
+  const inGrove = (x: number, y: number): boolean => noise(x / 7, y / 7) > SKETCH.groves;
+  /** Au-dessus, la roche (limite des arbres du P10). */
+  const TREE_LINE = 1900;
+  const TREE_SCALE = 1;
+  const trees: [number, number, number, number][] = [];
+  for (let y = TREE_SPACING; y < height; y += TREE_SPACING) {
+    for (let x = TREE_SPACING; x < width; x += TREE_SPACING) {
+      const px = Math.round(x + (random() - 0.5) * TREE_SPACING * 0.8);
+      const py = Math.round(y + (random() - 0.5) * TREE_SPACING * 0.8);
+      const species = FORESTS[landCover(px, py).join(",")];
+      const inland = [-4, 4].every((shift) => land(px + shift, py) && land(px, py + shift));
+      if (
+        species !== undefined &&
+        inland &&
+        inGrove(px, py) &&
+        !isDesert(px, py) &&
+        altitude(px, py) < TREE_LINE
+      ) {
+        trees.push([px, py, SPECIES.indexOf(species), TREE_SCALE]);
+      }
+    }
+  }
+  writeFileSync(
+    resolve(OUT, "japon.json"),
+    JSON.stringify({ sprites_arbres: SPECIES, arbres: trees, noeuds: [], aretes: [] }),
+  );
+  process.stdout.write(
+    `${width} × ${height}, ${trees.length} arbres, ${KM_PER_PIXEL} km/px → ${OUT}\n`,
+  );
+}

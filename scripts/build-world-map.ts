@@ -1,5 +1,5 @@
 /**
- * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322, 326, 328 et 329) : graphe, arbres, cadre.
+ * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322, 326, 328, 329 et 330) : graphe, arbres, cadre.
  *
  * Source (hors git) : `assets-src/references/aventure/poc-carte/iterations/p10-kanto/japon.json`, produit par
  * `assets-src/poc-carte/iterations/p10-kanto/outils/kanto_p10.py`. Sortie commitée : le module TypeScript
@@ -7,7 +7,7 @@
  * (pixels de carte), chaque tracé coudé à angle droit (`elbows`). Ses forêts traversées reçoivent des arbres de plus,
  * tirés ici sur la terre et hors des tracés.
  *
- * Usage : pnpm build-world-map kanto|johto|hoenn|sinnoh|unova [--sources <dossier du prototype>]
+ * Usage : pnpm build-world-map kanto|johto|hoenn|sinnoh|unova|kalos [--sources <dossier du prototype>]
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +21,7 @@ import { createPrng } from "../packages/core/src/utils/prng.js";
 import { P10_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
 import { HOENN_MAP } from "./world-map-hoenn.js";
 import { JOHTO_MAP } from "./world-map-johto.js";
+import { KALOS_MAP } from "./world-map-kalos.js";
 import { KANTO_MAP } from "./world-map-kanto.js";
 import type { Coordinate, Crossing, Entrance, Point, RegionMap } from "./world-map-region.js";
 import { SINNOH_MAP } from "./world-map-sinnoh.js";
@@ -38,6 +39,7 @@ const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
   hoenn: HOENN_MAP,
   sinnoh: SINNOH_MAP,
   unova: UNOVA_MAP,
+  kalos: KALOS_MAP,
 };
 const MAP = regionMap(positionals[0]);
 
