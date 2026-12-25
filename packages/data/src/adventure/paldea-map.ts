@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Paldea, posée sur son terrain (`build-unova-terrain`). */
+/** La carte du monde de Paldea, posée sur son terrain peint. */
 export const paldeaMap = {
   frame: { width: 2840, height: 2320 },
   start: "cabo-poco",
@@ -74,11 +74,11 @@ export const paldeaMap = {
     { id: "casseroya-lake-2", kind: "step", x: 1236, y: 892, route: 17, area: "casseroya-lake" },
     { id: "casseroya-lake-3", kind: "step", x: 1160, y: 892, route: 17, area: "casseroya-lake" },
     { id: "casseroya-lake-4", kind: "step", x: 1160, y: 820, route: 17, area: "casseroya-lake" },
-    { id: "casseroya-lake-5", kind: "step", x: 1160, y: 720, route: 17, area: "casseroya-lake" },
-    { id: "casseroya-lake-6", kind: "step", x: 1050, y: 720, route: 17, area: "casseroya-lake" },
-    { id: "casseroya-lake-7", kind: "step", x: 940, y: 660, route: 17, area: "casseroya-lake" },
-    { id: "socarrat-trail-1", kind: "step", x: 940, y: 410, route: 22, area: "socarrat-trail" },
-    { id: "socarrat-trail-2", kind: "step", x: 940, y: 344, route: 22, area: "socarrat-trail" },
+    { id: "casseroya-lake-5", kind: "step", x: 1160, y: 654, route: 17, area: "casseroya-lake" },
+    { id: "casseroya-lake-6", kind: "step", x: 1050, y: 654, route: 17, area: "casseroya-lake" },
+    { id: "casseroya-lake-7", kind: "step", x: 920, y: 654, route: 17, area: "casseroya-lake" },
+    { id: "socarrat-trail-1", kind: "step", x: 920, y: 410, route: 22, area: "socarrat-trail" },
+    { id: "socarrat-trail-2", kind: "step", x: 920, y: 344, route: 22, area: "socarrat-trail" },
     { id: "socarrat-trail-3", kind: "step", x: 870, y: 344, route: 22, area: "socarrat-trail" },
     {
       id: "dalizapa-passage-1",
@@ -891,14 +891,16 @@ export const paldeaMap = {
       to: "casseroya-lake-5",
       kind: "surf",
       unlock: "surf",
-      length: 100,
+      length: 166,
       points: [
         [1160, 820],
-        [1160, 720],
+        [1160, 654],
       ],
-      landing: [
-        [1160, 820],
-        [1160, 760],
+      landings: [
+        [
+          [1160, 820],
+          [1160, 714],
+        ],
       ],
     },
     {
@@ -908,8 +910,8 @@ export const paldeaMap = {
       unlock: "surf",
       length: 110,
       points: [
-        [1160, 720],
-        [1050, 720],
+        [1160, 654],
+        [1050, 654],
       ],
     },
     {
@@ -917,11 +919,11 @@ export const paldeaMap = {
       to: "casseroya-lake-7",
       kind: "surf",
       unlock: "surf",
-      length: 170,
+      length: 130,
       points: [
-        [1050, 720],
-        [940, 720],
-        [940, 660],
+        [1050, 654],
+        [920, 654],
+        [920, 654],
       ],
     },
     {
@@ -929,14 +931,16 @@ export const paldeaMap = {
       to: "socarrat-trail-1",
       kind: "surf",
       unlock: "surf",
-      length: 250,
+      length: 244,
       points: [
-        [940, 660],
-        [940, 410],
+        [920, 654],
+        [920, 410],
       ],
-      landing: [
-        [940, 448],
-        [940, 410],
+      landings: [
+        [
+          [920, 468],
+          [920, 410],
+        ],
       ],
     },
     {
@@ -946,8 +950,8 @@ export const paldeaMap = {
       unlock: "start",
       length: 66,
       points: [
-        [940, 410],
-        [940, 344],
+        [920, 410],
+        [920, 344],
       ],
     },
     {
@@ -955,9 +959,9 @@ export const paldeaMap = {
       to: "socarrat-trail-3",
       kind: "road",
       unlock: "start",
-      length: 70,
+      length: 50,
       points: [
-        [940, 344],
+        [920, 344],
         [870, 344],
       ],
     },
