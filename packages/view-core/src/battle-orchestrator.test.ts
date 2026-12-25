@@ -1619,6 +1619,19 @@ describe("BattleOrchestrator — la partie ARRÊTÉE sans conclure (2026-09-15)"
   });
 });
 
+describe("BattleOrchestrator — un combat abandonné", () => {
+  it("donne la victoire à l'adversaire une seule fois, sans rien demander au moteur", () => {
+    const harness = remoteHarness();
+
+    expect(harness.orchestrator.abandonBattle("player-2")).toBe(true);
+    expect(harness.orchestrator.abandonBattle("player-2")).toBe(false);
+
+    expect(harness.verdicts).toEqual([{ winnerId: "player-2", kind: BattleOutcomeKind.Decided }]);
+    expect(harness.forfeited).toEqual([]);
+    expect(harness.interruptionClosures()).toBe(0);
+  });
+});
+
 describe("BattleOrchestrator — une action distante hors de notre attente est gardée", () => {
   it("ne la refuse pas, et ne compte aucun refus", () => {
     const harness = setup([endTurnAction()], undefined, {
