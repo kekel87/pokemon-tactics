@@ -1,3 +1,4 @@
+import { PokemonGender } from "@pokemon-tactic/core";
 import type { LevelEvolution } from "./johto-evolutions";
 
 // Évolutions par niveau des Pokémon d'Alola (PokeAPI, pokemon_evolution.csv), formes d'Alola comprises, avec les règles
@@ -19,7 +20,7 @@ export const ALOLA_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   { from: "mudbray", to: "mudsdale", level: 30 },
   { from: "dewpider", to: "araquanid", level: 22 },
   { from: "fomantis", to: "lurantis", level: 34 },
-  { from: "salandit", to: "salazzle", level: 33 },
+  { from: "salandit", to: "salazzle", level: 33, gender: PokemonGender.Female },
   { from: "stufful", to: "bewear", level: 27 },
   { from: "bounsweet", to: "steenee", level: 18 },
   // Quand il connaît Écrasement dans le jeu : le niveau où il l'apprend.
