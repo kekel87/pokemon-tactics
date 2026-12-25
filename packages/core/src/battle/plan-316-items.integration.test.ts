@@ -231,11 +231,14 @@ describe("Garde-Talent (ability-shield)", () => {
   });
 
   it("keeps Calque from becoming another ability", () => {
-    const copied = (item?: HeldItemId) =>
-      setupMove("tackle", {
+    const copied = (item?: HeldItemId) => {
+      const { state } = setupMove("tackle", {
         caster: { abilityId: "trace", heldItemId: item },
         foe: { abilityId: "static" },
-      }).state.pokemon.get("caster")?.abilityId;
+      });
+      const caster = state.pokemon.get("caster");
+      return caster && effectiveAbilityId(caster);
+    };
     expect(copied()).toBe("static");
     expect(copied(heldItemId)).toBe("trace");
   });
