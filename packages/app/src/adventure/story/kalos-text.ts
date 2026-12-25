@@ -172,6 +172,37 @@ export const KALOS_FR = {
     "Au nom de Kalos, merci ! Vous avez sauvé la région, tous les cinq… Mais qui est ce géant, dans la foule ?",
   "kalos.az.battle": "Combats-moi. Je veux savoir ce que c'est, être dresseur.",
   "kalos.serena.kiloude": "Batisques, enfin. Ici, je m'entraîne tous les jours. Et je t'attendais.",
+  "person.diantha": "Dianthéa",
+  "kalos.visit.sycamoreStone": "Parler de Méga-Gemmes au Prof. Platane",
+  "kalos.sycamore.stone":
+    "Ton Pokémon de Kanto cache une force que j'étudie depuis des années. Prends cette Méga-Gemme : elle est faite pour les siens.",
+  "kalos.visit.fossilScientist": "Parler au scientifique",
+  "kalos.scientist.stone":
+    "« Vous revenez de la Grotte Étincelante ? Cette pierre dormait avec nos fossiles. Elle est pour Ptéra, j'en suis sûr. »",
+  "kalos.visit.korrinaStone": "Parler à Cornélia",
+  "kalos.korrina.stone":
+    "J'allais oublier ! Voici la Méga-Gemme de Lucario. Sans elle, ton anneau ne lui sert à rien.",
+  "kalos.visit.oldMan": "Parler au vieil homme",
+  "kalos.oldMan.stone":
+    "« Personne ne vient jamais jusqu'ici. Prends cette pierre : elle luit la nuit, comme la queue d'un Pharamp. »",
+  "kalos.visit.hexManiac": "Parler à la Mystimaniac",
+  "kalos.hexManiac.stone":
+    "« Tu as croisé le regard d'un Spectre… Je le sens sur toi. Cette pierre t'attendait. »",
+  "kalos.visit.abomasnow": "Retrouver Blizzaroi",
+  "kalos.abomasnow.stone":
+    "Blizzaroi te reconnaît. Il pose devant toi une pierre couverte de givre.",
+  "kalos.visit.diantha": "Retrouver Dianthéa au Café Soleil",
+  "kalos.diantha.stone":
+    "{name} ! Ici, on me laisse boire mon café tranquille. Gardevoir et moi voulions t'offrir ceci, en souvenir de notre combat.",
+  "kalos.mewtwo.stone": "Là où se tenait Mewtwo, deux pierres luisent encore.",
+  "kalos.visit.serenaStone": "Reparler à Serena",
+  "kalos.serena.stone":
+    "Je la gardais pour moi. Mais sans toi, je n'aurais pas autant progressé. Elle est à toi, {name}.",
+  "kalos.visit.sundial": "Rejoindre le Prof. Platane au cadran solaire",
+  "kalos.sycamore.sundial":
+    "Ce cadran solaire et ton anneau brillent de la même lumière. Approche-le… Voilà ! Il sent maintenant les Méga-Gemmes cachées dans tout Kalos.",
+  "kalos.megaRing.upgraded":
+    "Le Méga-Anneau brille plus fort ! Des Méga-Gemmes t'attendent dans les lieux de Kalos.",
   "kalos.lock.pokedex": "Les amis ont encore quelque chose à te donner.",
   "kalos.lock.route4": "La Route 4 mène à Illumis. Gagne d'abord le badge de Neuvartault.",
   "kalos.lock.route5": "Le Prof. Platane et Lysandre veulent te voir avant ton départ.",
@@ -434,6 +465,37 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.az.battle": "Battle me. I want to know what it is to be a Trainer.",
   "kalos.serena.kiloude":
     "Kiloude City at last. I train here every day. And I was waiting for you.",
+  "person.diantha": "Diantha",
+  "kalos.visit.sycamoreStone": "Ask Prof. Sycamore about Mega Stones",
+  "kalos.sycamore.stone":
+    "Your Kanto Pokémon hides a power I've been studying for years. Take this Mega Stone: it was made for its kind.",
+  "kalos.visit.fossilScientist": "Talk to the scientist",
+  "kalos.scientist.stone":
+    "\"Back from Glittering Cave? This stone was lying among our fossils. It's meant for Aerodactyl, I'm sure of it.\"",
+  "kalos.visit.korrinaStone": "Talk to Korrina",
+  "kalos.korrina.stone":
+    "I almost forgot! Here's Lucario's Mega Stone. Without it, your ring won't do it any good.",
+  "kalos.visit.oldMan": "Talk to the old man",
+  "kalos.oldMan.stone":
+    '"Nobody ever comes all the way out here. Take this stone: it glows at night, like an Ampharos\'s tail."',
+  "kalos.visit.hexManiac": "Talk to the Hex Maniac",
+  "kalos.hexManiac.stone":
+    '"A Ghost has looked you in the eye… I can feel it on you. This stone was waiting for you."',
+  "kalos.visit.abomasnow": "Meet Abomasnow again",
+  "kalos.abomasnow.stone":
+    "Abomasnow recognizes you. It sets a frost-covered stone down in front of you.",
+  "kalos.visit.diantha": "Meet Diantha at Café Soleil",
+  "kalos.diantha.stone":
+    "{name}! They let me drink my coffee in peace here. Gardevoir and I wanted you to have this, to remember our battle.",
+  "kalos.mewtwo.stone": "Where Mewtwo stood, two stones are still glowing.",
+  "kalos.visit.serenaStone": "Talk to Serena again",
+  "kalos.serena.stone":
+    "I was keeping it for myself. But I'd never have come this far without you. It's yours, {name}.",
+  "kalos.visit.sundial": "Join Prof. Sycamore at the sundial",
+  "kalos.sycamore.sundial":
+    "This sundial and your ring shine with the same light. Bring it closer… There! Now it can sense the Mega Stones hidden all over Kalos.",
+  "kalos.megaRing.upgraded":
+    "The Mega Ring shines brighter! Mega Stones are waiting for you around Kalos.",
   "kalos.lock.pokedex": "Your friends still have something to give you.",
   "kalos.lock.route4": "Route 4 leads to Lumiose City. Earn the Santalune Gym's badge first.",
   "kalos.lock.route5": "Prof. Sycamore and Lysandre want to see you before you go.",
@@ -692,6 +754,36 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "kalos.az.battle": "Combate conmigo. Quiero saber qué es ser Entrenador.",
   "kalos.serena.kiloude":
     "Ciudad Batik, por fin. Aquí entreno todos los días. Y te estaba esperando.",
+  "person.diantha": "Dianta",
+  "kalos.visit.sycamoreStone": "Hablar de megapiedras con el Prof. Ciprés",
+  "kalos.sycamore.stone":
+    "Tu Pokémon de Kanto esconde una fuerza que estudio desde hace años. Toma esta megapiedra: está hecha para los suyos.",
+  "kalos.visit.fossilScientist": "Hablar con el científico",
+  "kalos.scientist.stone":
+    "«¿Vienes de la Cueva Brillante? Esta piedra dormía entre nuestros fósiles. Es para Aerodactyl, no me cabe duda».",
+  "kalos.visit.korrinaStone": "Hablar con Corelia",
+  "kalos.korrina.stone":
+    "¡Casi se me olvida! Esta es la megapiedra de Lucario. Sin ella, tu aro no le sirve de nada.",
+  "kalos.visit.oldMan": "Hablar con el anciano",
+  "kalos.oldMan.stone":
+    "«Nadie viene nunca hasta aquí. Toma esta piedra: brilla de noche, como la cola de un Ampharos».",
+  "kalos.visit.hexManiac": "Hablar con la Bruja",
+  "kalos.hexManiac.stone":
+    "«Has cruzado la mirada con un Fantasma… Lo noto en ti. Esta piedra te esperaba».",
+  "kalos.visit.abomasnow": "Volver a ver a Abomasnow",
+  "kalos.abomasnow.stone": "Abomasnow te reconoce. Deja ante ti una piedra cubierta de escarcha.",
+  "kalos.visit.diantha": "Ver a Dianta en su café",
+  "kalos.diantha.stone":
+    "¡{name}! Aquí me dejan tomar el café en paz. Gardevoir y yo queríamos darte esto, como recuerdo de nuestro combate.",
+  "kalos.mewtwo.stone": "Donde estaba Mewtwo, dos piedras brillan todavía.",
+  "kalos.visit.serenaStone": "Volver a hablar con Serena",
+  "kalos.serena.stone":
+    "La guardaba para mí. Pero sin ti no habría avanzado tanto. Es tuya, {name}.",
+  "kalos.visit.sundial": "Ir con el Prof. Ciprés al reloj de sol",
+  "kalos.sycamore.sundial":
+    "Este reloj de sol y tu aro brillan con la misma luz. Acércalo… ¡Eso es! Ahora percibe las megapiedras escondidas por todo Kalos.",
+  "kalos.megaRing.upgraded":
+    "¡El Mega-Aro brilla con más fuerza! Te esperan megapiedras por todo Kalos.",
   "kalos.lock.pokedex": "Tus amigos aún tienen algo que darte.",
   "kalos.lock.route4":
     "La Ruta 4 lleva a Ciudad Luminalia. Gana antes la Medalla de Ciudad Novarte.",

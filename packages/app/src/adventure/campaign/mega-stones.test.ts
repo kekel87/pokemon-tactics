@@ -1,0 +1,52 @@
+import { createPrng } from "@pokemon-tactic/core";
+import { MEGA_RING } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
+import { carriedMegaStones, giveMegaStone, otherMegaStone } from "./mega-stones";
+
+function teamOf(species: readonly string[], keyItems: readonly string[]) {
+  const save = newAdventureSave("Red");
+  save.team = species.map((id) => createOwnedPokemon(save, id, 50, createPrng(1)));
+  save.keyItems = [...keyItems];
+  return save;
+}
+
+const carriedBy = (save: ReturnType<typeof teamOf>) =>
+  save.team.map(({ uid }) => carriedMegaStones(save).get(uid));
+
+describe("who carries the Mega Stones of the bag", () => {
+  it("nobody without the Mega Ring", () => {
+    expect(carriedBy(teamOf(["lucario"], ["lucarionite"]))).toEqual([undefined]);
+  });
+
+  it("the first of its species, and nobody else", () => {
+    const save = teamOf(["riolu", "lucario", "lucario"], [MEGA_RING, "lucarionite", "gengarite"]);
+
+    expect(carriedBy(save)).toEqual([undefined, "lucarionite", undefined]);
+  });
+
+  it("Charizard switches between its two stones, and a second one takes what is left", () => {
+    const save = teamOf(["charizard"], [MEGA_RING, "charizardite-x", "charizardite-y"]);
+    const [first] = save.team;
+    if (first === undefined) {
+      throw new Error("no Charizard");
+    }
+    expect(carriedBy(save)).toEqual(["charizardite-x"]);
+    expect(otherMegaStone(save, first)).toBe("charizardite-y");
+
+    giveMegaStone(save, first.uid, "charizardite-y");
+    expect(carriedBy(save)).toEqual(["charizardite-y"]);
+
+    const second = createOwnedPokemon(save, "charizard", 50, createPrng(2));
+    save.team.push(second);
+    expect(carriedBy(save)).toEqual(["charizardite-y", "charizardite-x"]);
+    giveMegaStone(save, second.uid, "charizardite-y");
+    expect(carriedBy(save)).toEqual(["charizardite-x", "charizardite-y"]);
+  });
+
+  it("offers no switch to a species with a single stone", () => {
+    const save = teamOf(["lucario"], [MEGA_RING, "lucarionite"]);
+
+    expect(save.team.map((pokemon) => otherMegaStone(save, pokemon))).toEqual([undefined]);
+  });
+});

@@ -431,6 +431,17 @@
     &[data-gender="female"] { color: var(--color-gender-female); }
   }
 
+  .adv-mega-stone {
+    display: flex;
+    gap: var(--spacing-xxs);
+    align-items: center;
+
+    & img {
+      inline-size: 1.5em;
+      block-size: 1.5em;
+    }
+  }
+
   .adv-types {
     display: inline-flex;
     gap: var(--spacing-xxs);
