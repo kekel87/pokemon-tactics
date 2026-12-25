@@ -119,7 +119,7 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre
 - **Le singe des Vestiges du Rêve est facultatif** et dépend du starter.
 - **La Veine Souterraine ne ferme rien** : aucune source lue ne dit que la route de Maillard attend sa fin.
 - **Ville Noire passe à deux tours**, pour que Volucité domine.
-- **L'obéissance** suit le palier tous les deux badges de la page « Badge » de Bulbapedia.
+- **L'obéissance** monte de dix niveaux par badge, comme dans Noir et Blanc.
 - **Noms espagnols** : ceux d'Espagne quand l'Amérique latine en a un autre.
 - **La carte suit les trois pistes laissées sans réponse** sur Unys : Volucité en vraie ville, les ponts, plus de relief.
 - **L'altitude réelle est exagérée** ×2,4, car les collines de New York sont basses à cette échelle.

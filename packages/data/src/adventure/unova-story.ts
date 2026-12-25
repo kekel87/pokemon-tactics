@@ -136,11 +136,15 @@ export const UNOVA_STORY = {
     "leader-drayden": "legend-badge",
   },
   leaderAgainst: { snivy: "leader-chili", tepig: "leader-cress", oshawott: "leader-cilan" },
-  // Un palier tous les deux badges (Bulbapedia, « Badge », relevé du 2026-12-25).
+  // Dix niveaux de plus à chaque badge (Bulbapedia et Poképédia, « Badge », relevé du 2026-12-25).
   obedience: [
+    { badge: "trio-badge", level: 20 },
     { badge: "basic-badge", level: 30 },
+    { badge: "insect-badge", level: 40 },
     { badge: "bolt-badge", level: 50 },
+    { badge: "quake-badge", level: 60 },
     { badge: "jet-badge", level: 70 },
+    { badge: "freeze-badge", level: 80 },
     { badge: "legend-badge", level: MAX_LEVEL },
   ],
   championFlag: UnovaFlag.HallOfFame,
