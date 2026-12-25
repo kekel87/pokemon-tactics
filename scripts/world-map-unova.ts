@@ -220,8 +220,8 @@ export const UNOVA_MAP: RegionMap = {
     "pinwheel-forest-west>castelia-city": [at(851, 628), at(777, 628)],
   },
   landings: {
-    "castelia-city>liberty-garden": [at(575, 690), at(461, 690)],
-    "undella-town>undella-bay": [at(1015, 369), at(1064, 369)],
+    "castelia-city>liberty-garden": [[at(575, 690), at(461, 690)]],
+    "undella-town>undella-bay": [[at(1015, 369), at(1064, 369)]],
   },
   crossings: [
     {

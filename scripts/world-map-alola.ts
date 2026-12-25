@@ -280,6 +280,42 @@ export const ALOLA_MAP: RegionMap = {
     ],
   },
   bridges: new Set(["iki-town>ruins-of-conflict"]),
+  landings: {
+    "seaward-cave>kalae-bay": [[at(435, 182), at(435, 162)]],
+    "hauoli-city>melemele-sea": [[at(262, 352), at(223, 352)]],
+    "hauoli-city>heahea-city": [
+      [at(262, 352), at(262, 396)],
+      [at(872, 418), at(843, 418)],
+    ],
+    "heahea-city>aether-paradise": [
+      [at(872, 418), at(843, 418)],
+      [at(700, 660), at(700, 617)],
+    ],
+    "aether-paradise>malie-city": [
+      [at(700, 660), at(700, 617)],
+      [at(1130, 850), at(1154, 850)],
+    ],
+    "malie-city>seafolk-village": [
+      [at(1130, 850), at(1154, 850)],
+      [at(330, 922), at(330, 952)],
+    ],
+    "seafolk-village>exeggutor-island": [
+      [at(330, 922), at(294, 922)],
+      [at(230, 880), at(230, 893)],
+    ],
+    "tapu-village>alola-route-15-1": [
+      [at(925, 985), at(918, 985)],
+      [at(862, 985), at(892, 985)],
+    ],
+    "alola-route-15-1>alola-route-15-2": [
+      [at(862, 985), at(862, 972)],
+      [at(862, 946), at(862, 956)],
+    ],
+    "alola-route-15-2>alola-route-15-3": [
+      [at(862, 946), at(862, 937)],
+      [at(862, 905), at(862, 925)],
+    ],
+  },
   crossings: [
     {
       name: "alola-digletts-tunnel",
