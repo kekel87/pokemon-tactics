@@ -13,10 +13,11 @@ import type { EffectContext } from "../../effect-handler-registry";
  * grid-native reinterpretation of the canon doubles repositioning tool — the most natural of Batch E.
  *
  * The handler mutates the grid occupancy and both `position`s, then emits `AlliesSwapped`. The
- * `BattleEngine` scans for that event post-effect and re-triggers the tile's terrain and hazards on
- * each mon — mirror of the Anti-Air / ability-manip grounding tick. Orientations are kept. Fails if
- * either can't stand on the other's tile: a mon on foot left in a tree never comes down. No-op if
- * there is no living ally target other than the caster.
+ * `BattleEngine` scans for that event post-effect and re-triggers the tile's terrain on each mon
+ * (lava / deep water / hazards), so swapping a grounded mon onto lethal terrain has consequences —
+ * mirror of the Anti-Air / ability-manip grounding tick. Orientations are kept. Fails if either
+ * would be left on foot in a tree or on a wall, where it never comes down. No-op if there is no
+ * living ally target other than the caster.
  */
 export function handleSwapAllyPositions(context: EffectContext): BattleEvent[] {
   const caster = context.attacker;
