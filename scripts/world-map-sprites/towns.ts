@@ -909,6 +909,69 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 4, 22),
       at(shop, 36, 24),
     ]),
+    // Galar.
+    postwick: compose(56, [
+      at(house("slate"), 3, 2),
+      at(shrub(), 23, 5),
+      at(house("brown"), 34, 2),
+      at(houseWide("brown"), 17, 20),
+    ]),
+    wedgehurst: compose(56, [
+      at(houseWide("purple"), 2, 1),
+      at(house("slate"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    motostoke: compose(76, [
+      at(departmentStore(), 0, 0),
+      at(houseWide("red"), 42, 4),
+      at(center, 8, 34),
+      at(shop, 42, 36),
+    ]),
+    turffield: compose(56, [
+      at(house("straw"), 3, 0),
+      at(houseWide("brown"), 28, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    hulbury: compose(64, [
+      at(harborOffice(), 0, 0),
+      at(houseWide("blue"), 34, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    hammerlocke: compose(76, [
+      at(departmentStore(), 0, 0),
+      at(houseWide("slate"), 42, 4),
+      at(center, 8, 34),
+      at(shop, 42, 36),
+    ]),
+    "stow-on-side": compose(56, [
+      at(house("orange"), 3, 1),
+      at(houseWide("orange"), 28, 2),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    ballonlea: compose(56, [
+      at(house("purple"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("teal"), 34, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    circhester: compose(56, [
+      at(houseWide("slate"), 2, 1),
+      at(house("blue"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    spikemuth: compose(56, [at(danceTheater(), 11, 0), at(center, 0, 20), at(shop, 32, 22)]),
+    wyndon: compose(76, [
+      at(departmentStore(), 0, 0),
+      at(danceTheater(), 40, 0),
+      at(center, 8, 34),
+      at(shop, 42, 36),
+    ]),
     // Alola.
     "iki-town": compose(56, [
       at(house("straw"), 3, 2),

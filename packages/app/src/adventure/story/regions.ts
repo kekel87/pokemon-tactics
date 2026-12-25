@@ -4,6 +4,7 @@ import {
   type AdventureTrainer,
   ALOLA_REGION,
   badgesOf,
+  GALAR_REGION,
   HOENN_REGION,
   JOHTO_REGION,
   KALOS_REGION,
@@ -24,6 +25,7 @@ export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKe
   [AdventureRegionId.Unova]: UNOVA_REGION,
   [AdventureRegionId.Kalos]: KALOS_REGION,
   [AdventureRegionId.Alola]: ALOLA_REGION,
+  [AdventureRegionId.Galar]: GALAR_REGION,
 };
 
 export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);
