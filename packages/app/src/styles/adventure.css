@@ -26,6 +26,27 @@
     }
   }
 
+  /* La partie ne s'enregistre plus : par-dessus la carte comme le combat, sans rien bloquer. */
+  .adv-unsaved-notice {
+    position: fixed;
+    inset-block-start: max(var(--spacing-md), env(safe-area-inset-top));
+    inset-inline-start: 50%;
+    z-index: var(--z-encounter);
+    inline-size: max-content;
+    max-inline-size: min(90vw, 640px);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-md);
+    line-height: 1.4;
+    color: var(--color-text-primary);
+    text-align: center;
+    pointer-events: none;
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-accent, var(--color-border-surface));
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-adventure-panel);
+    transform: translateX(-50%);
+  }
+
   /* L'après-combat (plan 311) : la boîte de dialogue sur l'écran de combat, à l'échelle de l'interface
      comme sur la carte. Le calque voile le combat et arrête clics et doigts. */
   .adv-after-battle {

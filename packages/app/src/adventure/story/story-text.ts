@@ -301,6 +301,8 @@ const FR = {
   "loadFailure.retry": "Réessayer",
   "loadFailure.leave": "Retour au menu",
   "adventure.export": "Exporter la sauvegarde",
+  "adventure.unsaved":
+    "Ta partie ne s'enregistre plus : le stockage du navigateur est plein ou refusé. Tu peux continuer, mais garde-la avec « {export} », dans le menu.",
   "adventure.unreadable":
     "Une partie n'a pas pu être ouverte. Une copie est gardée sur cet appareil.",
   "adventure.unreadableSeveral":
@@ -607,6 +609,8 @@ const EN: Partial<Record<StoryKey, string>> = {
   "loadFailure.retry": "Try again",
   "loadFailure.leave": "Back to the menu",
   "adventure.export": "Export the save",
+  "adventure.unsaved":
+    "Your game is no longer being saved: the browser's storage is full or blocked. You can go on, but keep it with “{export}” in the menu.",
   "adventure.unreadable": "A game could not be opened. A copy is kept on this device.",
   "adventure.unreadableSeveral":
     "{count} games could not be opened. A copy of each is kept on this device.",
@@ -735,6 +739,8 @@ const ES: Record<StoryKey, string> = {
   "adventure.importSure": "Reemplazar la partida por este archivo",
   "loadFailure.retry": "Reintentar",
   "loadFailure.leave": "Volver al menú",
+  "adventure.unsaved":
+    "Tu partida ya no se guarda: el almacenamiento del navegador está lleno o bloqueado. Puedes seguir, pero consérvala con «{export}», en el menú.",
   "adventure.unreadable":
     "No se ha podido abrir una partida. Se guarda una copia en este dispositivo.",
   "adventure.unreadableSeveral":

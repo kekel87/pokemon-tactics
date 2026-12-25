@@ -436,8 +436,8 @@ export function loadAdventureSave(): AdventureSave | null {
   }
 }
 
-export function writeAdventureSave(save: AdventureSave): void {
-  writeStored(STORAGE_KEY, JSON.stringify(save));
+export function writeAdventureSave(save: AdventureSave): boolean {
+  return writeStored(STORAGE_KEY, JSON.stringify(save));
 }
 
 /** Télécharge la sauvegarde en fichier JSON (export obligatoire, decision-1208). */

@@ -5,8 +5,10 @@ import { exportAdventureSave } from "../../../adventure/campaign/adventure-save"
 import {
   currentAdventure,
   onAdventureChanged,
+  onAdventureUnsaved,
   requireAdventure,
 } from "../../../adventure/campaign/adventure-store";
+import { showUnsavedNotice } from "../../../adventure/campaign/unsaved-notice";
 import { DialogueBox } from "../../../adventure/dialogue/dialogue-box";
 import { trainerPortraits } from "../../../adventure/dialogue/sprite-sheet";
 import { AdventureDirector } from "../../../adventure/story/adventure-director";
@@ -72,6 +74,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
         goBack();
         return;
       }
+      onAdventureUnsaved(showUnsavedNotice);
       const region = regionOf(save);
       const look = REGION_MAP_LOOKS[region.id];
       const screenRoot = el("div", "scr-root wm-screen", "world-map-screen");
