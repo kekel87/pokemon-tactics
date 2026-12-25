@@ -523,7 +523,8 @@ async function main(): Promise<void> {
     const kind = "size" in look ? "town" : "place";
     nodes.push({ id, kind, x: at[0], y: at[1], name: id, ...look });
   }
-  for (const { id, route, area, at, water } of MAP.addedSteps ?? []) {
+  for (const { id, route, area, at, water: atSea } of MAP.addedSteps ?? []) {
+    const water = atSea === true || MAP.waterSteps?.has(id) === true;
     nodes.push({
       id,
       kind: "step",
