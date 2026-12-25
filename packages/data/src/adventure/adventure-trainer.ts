@@ -1,4 +1,4 @@
-import type { StatName } from "@pokemon-tactic/core";
+import type { HeldItemId, StatName } from "@pokemon-tactic/core";
 
 export type AdventureTrainerKind =
   | "route"
@@ -13,6 +13,8 @@ export type AdventureTrainerKind =
 export interface AdventureTrainerMember {
   readonly species: string;
   readonly level: number;
+  /** La Méga-Gemme qu'il tient dans le jeu : il méga-évolue en combat. */
+  readonly megaStone?: HeldItemId;
 }
 
 export interface AdventureTrainer {
