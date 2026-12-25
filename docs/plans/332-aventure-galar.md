@@ -95,7 +95,7 @@ La Randonneuse Ruth, Route 6, sort faute d'équipe.
 
 - **Version Épée**, extensions écartées.
 - **La carte** : les monts de la Route 10 sont ajoutés au relief ; les trajets en train sont en pointillés.
-- **Obéissance** : de 30 à 100, dix niveaux par badge.
+- **Obéissance** : comme dans Épée, 20 sans badge, puis 25 à 55, cinq niveaux par badge ; tous au huitième.
 - **Nabil prend le starter faible face au tien**, Tarak garde le fort.
 - **Terres Sauvages** : onze étapes, aux niveaux de la première visite, qui ne montent pas avec les badges.
 - **Bicyclette et traversée de l'eau** sont des étapes de la trame, sans objet dans le sac.
