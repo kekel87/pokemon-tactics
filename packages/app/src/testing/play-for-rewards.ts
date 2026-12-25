@@ -213,6 +213,10 @@ export async function playForRewards(region: AdventureRegion<StoryKey>, starter:
   await takeWhatIsOpen("start");
   for (const { nodeId, goal } of trame.questSteps) {
     expect(openPlaces(edges)(nodeId), nameOf(goal)).toBe(true);
+    if (goal.kind === "flag" && requireAdventure().flags.includes(goal.flag)) {
+      // Un légendaire de la trame, rencontré dès qu'il s'est ouvert.
+      continue;
+    }
     updateAdventure((draft) => {
       achieve(region, draft, nodeId, goal);
       wakeSleepers(draft);
