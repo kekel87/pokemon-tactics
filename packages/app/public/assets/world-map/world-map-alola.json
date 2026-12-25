@@ -1,0 +1,341 @@
+{
+  "imageHash": "4523f490",
+  "sprites": {
+    "bird-butterfree": {
+      "x": 1988,
+      "y": 4802,
+      "w": 78,
+      "h": 26,
+      "frames": 3
+    },
+    "bird-pidgeotto": {
+      "x": 1873,
+      "y": 4802,
+      "w": 48,
+      "h": 27,
+      "frames": 2
+    },
+    "bird-zubat": {
+      "x": 2135,
+      "y": 4802,
+      "w": 80,
+      "h": 25,
+      "frames": 4
+    },
+    "cloud-cloud-1": {
+      "x": 2709,
+      "y": 4802,
+      "w": 63,
+      "h": 13,
+      "frames": 1
+    },
+    "cloud-cloud-2": {
+      "x": 154,
+      "y": 4802,
+      "w": 81,
+      "h": 42,
+      "frames": 1
+    },
+    "cloud-cloud-3": {
+      "x": 2773,
+      "y": 4802,
+      "w": 22,
+      "h": 11,
+      "frames": 1
+    },
+    "cloud-cloud-4": {
+      "x": 2469,
+      "y": 4802,
+      "w": 46,
+      "h": 22,
+      "frames": 1
+    },
+    "cloud-cloud-5": {
+      "x": 2216,
+      "y": 4802,
+      "w": 62,
+      "h": 24,
+      "frames": 1
+    },
+    "cloud-cloud-6": {
+      "x": 0,
+      "y": 4855,
+      "w": 30,
+      "h": 9,
+      "frames": 1
+    },
+    "critter-diglett": {
+      "x": 2341,
+      "y": 4802,
+      "w": 110,
+      "h": 23,
+      "frames": 5
+    },
+    "critter-magikarp": {
+      "x": 1083,
+      "y": 4802,
+      "w": 216,
+      "h": 34,
+      "frames": 8
+    },
+    "land": {
+      "x": 0,
+      "y": 2401,
+      "w": 2800,
+      "h": 2400,
+      "frames": 1
+    },
+    "place-cave": {
+      "x": 2516,
+      "y": 4802,
+      "w": 28,
+      "h": 22,
+      "frames": 1
+    },
+    "place-forest": {
+      "x": 2067,
+      "y": 4802,
+      "w": 30,
+      "h": 26,
+      "frames": 1
+    },
+    "place-lake": {
+      "x": 2098,
+      "y": 4802,
+      "w": 36,
+      "h": 26,
+      "frames": 1
+    },
+    "place-plant": {
+      "x": 2279,
+      "y": 4802,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-ruins": {
+      "x": 2310,
+      "y": 4802,
+      "w": 30,
+      "h": 24,
+      "frames": 1
+    },
+    "place-tower": {
+      "x": 1414,
+      "y": 4802,
+      "w": 18,
+      "h": 34,
+      "frames": 1
+    },
+    "red": {
+      "x": 1433,
+      "y": 4802,
+      "w": 144,
+      "h": 32,
+      "frames": 9
+    },
+    "seagull": {
+      "x": 2612,
+      "y": 4802,
+      "w": 96,
+      "h": 16,
+      "frames": 6
+    },
+    "sleeper-snorlax": {
+      "x": 2545,
+      "y": 4802,
+      "w": 66,
+      "h": 19,
+      "frames": 2
+    },
+    "surf": {
+      "x": 1578,
+      "y": 4802,
+      "w": 192,
+      "h": 32,
+      "frames": 6
+    },
+    "town-hauoli-city": {
+      "x": 0,
+      "y": 4802,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-hauoli-city-lights": {
+      "x": 77,
+      "y": 4802,
+      "w": 76,
+      "h": 52,
+      "frames": 1
+    },
+    "town-heahea-city": {
+      "x": 236,
+      "y": 4802,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-heahea-city-lights": {
+      "x": 301,
+      "y": 4802,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-iki-town": {
+      "x": 1300,
+      "y": 4802,
+      "w": 56,
+      "h": 34,
+      "frames": 1
+    },
+    "town-iki-town-lights": {
+      "x": 1357,
+      "y": 4802,
+      "w": 56,
+      "h": 34,
+      "frames": 1
+    },
+    "town-konikoni-city": {
+      "x": 610,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-konikoni-city-lights": {
+      "x": 667,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-malie-city": {
+      "x": 366,
+      "y": 4802,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-malie-city-lights": {
+      "x": 431,
+      "y": 4802,
+      "w": 64,
+      "h": 40,
+      "frames": 1
+    },
+    "town-paniola-town": {
+      "x": 724,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-paniola-town-lights": {
+      "x": 781,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-pokemon-league": {
+      "x": 1771,
+      "y": 4802,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-pokemon-league-lights": {
+      "x": 1822,
+      "y": 4802,
+      "w": 50,
+      "h": 28,
+      "frames": 1
+    },
+    "town-royal-avenue": {
+      "x": 496,
+      "y": 4802,
+      "w": 56,
+      "h": 38,
+      "frames": 1
+    },
+    "town-royal-avenue-lights": {
+      "x": 553,
+      "y": 4802,
+      "w": 56,
+      "h": 38,
+      "frames": 1
+    },
+    "town-seafolk-village": {
+      "x": 838,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-seafolk-village-lights": {
+      "x": 895,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-tapu-village": {
+      "x": 952,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "town-tapu-village-lights": {
+      "x": 1009,
+      "y": 4802,
+      "w": 56,
+      "h": 36,
+      "frames": 1
+    },
+    "tree-broadleaf": {
+      "x": 1066,
+      "y": 4802,
+      "w": 16,
+      "h": 35,
+      "frames": 1
+    },
+    "tree-palm": {
+      "x": 1922,
+      "y": 4802,
+      "w": 15,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-pine": {
+      "x": 1938,
+      "y": 4802,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "tree-round-broadleaf": {
+      "x": 2452,
+      "y": 4802,
+      "w": 16,
+      "h": 22,
+      "frames": 1
+    },
+    "tree-snowy-pine": {
+      "x": 1963,
+      "y": 4802,
+      "w": 24,
+      "h": 27,
+      "frames": 1
+    },
+    "water": {
+      "x": 0,
+      "y": 0,
+      "w": 2800,
+      "h": 2400,
+      "frames": 1
+    }
+  }
+}

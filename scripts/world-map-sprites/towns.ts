@@ -909,6 +909,56 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 4, 22),
       at(shop, 36, 24),
     ]),
+    // Alola.
+    "iki-town": compose(56, [
+      at(house("straw"), 3, 2),
+      at(shrub(), 23, 5),
+      at(house("straw"), 34, 2),
+      at(houseWide("brown"), 17, 20),
+    ]),
+    "hauoli-city": compose(76, [
+      at(departmentStore(), 0, 0),
+      at(harborOffice(), 42, 4),
+      at(center, 8, 34),
+      at(shop, 42, 36),
+    ]),
+    "heahea-city": compose(64, [
+      at(harborOffice(), 0, 0),
+      at(houseWide("orange"), 34, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    "paniola-town": compose(56, [
+      at(houseWide("brown"), 2, 1),
+      at(house("red"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "royal-avenue": compose(56, [at(danceTheater(), 11, 0), at(center, 0, 20), at(shop, 32, 22)]),
+    "konikoni-city": compose(56, [
+      at(houseWide("red"), 2, 1),
+      at(house("orange"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "malie-city": compose(64, [
+      at(danceTheater(), 0, 0),
+      at(houseWide("purple"), 36, 4),
+      at(center, 4, 22),
+      at(shop, 36, 24),
+    ]),
+    "tapu-village": compose(56, [
+      at(house("slate"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("slate"), 34, 1),
+      at(center, 16, 18),
+    ]),
+    "seafolk-village": compose(56, [
+      at(house("teal"), 2, 0),
+      at(house("blue"), 34, 0),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
     "jubilife-city": compose(76, [
       at(silphTower(), 25, 0),
       at(departmentStore(), 0, 4),
