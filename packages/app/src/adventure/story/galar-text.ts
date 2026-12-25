@@ -138,10 +138,10 @@ export const GALAR_FR = {
   "galar.site.semifinals": "Demi-finales",
   "galar.reward.semifinals":
     "« On fête ça avec mon frère ! » Mais Tarak ne vient pas : Shehroz le retient dans sa tour. Nabil veut aller le chercher.",
-  "galar.site.roseTower": "Tour de Shehroz",
+  "galar.site.roseTower": "Shehroz Tower",
   "galar.reward.roseTower":
     "Tarak rejoint Shehroz au sommet. « Attendez demain, Président. La finale d'abord. » Shehroz ne sourit plus.",
-  "galar.site.finals": "Tournoi des champions",
+  "galar.site.finals": "Tournoi des Champions",
   "galar.reward.finals":
     "Shehroz apparaît sur tous les écrans : il réveille la Nuit Noire, pour l'énergie des mille ans à venir. Tarak part l'arrêter à Kickenham. Nabil pense à la forêt.",
   "galar.visit.altar": "Au cœur du brouillard",
@@ -203,7 +203,7 @@ export const GALAR_FR = {
   "galar.lock.spikemuthGym": "La Team Yell barre la grande rue.",
   "galar.lock.hammerlockeGym": "Roy ne reçoit que ceux qui ont déjà sept badges.",
   "galar.lock.roseTower": "La tour est fermée aux visiteurs. Joue d'abord ta demi-finale.",
-  "galar.lock.finals": "Nabil est parti chercher Tarak à la tour de Shehroz. Rejoins-le.",
+  "galar.lock.finals": "Nabil est parti chercher Tarak à la Shehroz Tower. Rejoins-le.",
   "galar.lock.energyPlant":
     "La porte résiste. La légende parle d'une épée et d'un bouclier : pense à la Forêt de Sleepwood.",
   "galar.lock.champion": "Le stade est vide : Tarak est à Kickenham, face à la Nuit Noire.",
@@ -616,7 +616,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.rose.dinner":
     "Galar brilla gracias a la energía que sacamos del suelo. ¿Y dentro de mil años? Yo lo pienso cada noche.",
   "galar.sonia.darkestDay":
-    "La Noche Oscura, hace tres mil años: un cielo negro y un héroe que la detuvo. Yo busco el resto. Ve por la mina hasta Ciudad Pistón.",
+    "La Negra Noche, hace tres mil años: un cielo negro y un héroe que la detuvo. Yo busco el resto. Ve por la mina hasta Ciudad Pistón.",
   "galar.visit.vault": "Sala del tesoro",
   "galar.sonia.tapestry":
     "En estos tapices hay dos, no uno. Dos jóvenes, una espada y un escudo. Y la estatua de Ciudad Pistón solo muestra a uno.",
@@ -650,12 +650,12 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.site.semifinals": "Semifinales",
   "galar.reward.semifinals":
     "«¡Vamos a celebrarlo con mi hermano!». Pero Lionel no llega: Rose lo retiene en su torre. Paul quiere ir a buscarlo.",
-  "galar.site.roseTower": "Torre de Rose",
+  "galar.site.roseTower": "Torre Rose",
   "galar.reward.roseTower":
     "Lionel está con Rose en lo alto. «Espere a mañana, presidente. Primero, la final». Rose ya no sonríe.",
-  "galar.site.finals": "Torneo de Líderes",
+  "galar.site.finals": "Torneo de Finalistas",
   "galar.reward.finals":
-    "Rose aparece en todas las pantallas: despierta la Noche Oscura, por la energía de los próximos mil años. Lionel va a detenerlo a Ciudad Artejo. Paul piensa en el bosque.",
+    "Rose aparece en todas las pantallas: despierta la Negra Noche, por la energía de los próximos mil años. Lionel va a detenerlo a Ciudad Artejo. Paul piensa en el bosque.",
   "galar.visit.altar": "En el corazón de la niebla",
   "galar.hop.altar": "Aquí los ataques lo atravesaban. Mira, bajo los árboles… ¡un altar!",
   "galar.altar.relics":
@@ -715,11 +715,11 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
   "galar.lock.spikemuthGym": "El Team Yell corta la calle mayor.",
   "galar.lock.hammerlockeGym": "Roy solo recibe a quien ya tiene siete Medallas.",
   "galar.lock.roseTower": "La torre está cerrada a las visitas. Juega antes tu semifinal.",
-  "galar.lock.finals": "Paul ha ido a buscar a Lionel a la torre de Rose. Ve con él.",
+  "galar.lock.finals": "Paul ha ido a buscar a Lionel a la Torre Rose. Ve con él.",
   "galar.lock.energyPlant":
     "La puerta resiste. La leyenda habla de una espada y un escudo: piensa en el Bosque Oniria.",
   "galar.lock.champion":
-    "El estadio está vacío: Lionel está en Ciudad Artejo, ante la Noche Oscura.",
+    "El estadio está vacío: Lionel está en Ciudad Artejo, ante la Negra Noche.",
   "galar.lock.brothers": "Paul te espera ante el altar.",
   "leader.milo.intro":
     "Aquí dejamos crecer las cosas con calma. ¡Mis Pokémon Planta son lentos, pero no ceden!",
