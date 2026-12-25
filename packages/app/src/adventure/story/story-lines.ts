@@ -11,6 +11,7 @@ import { requireAdventure } from "../campaign/adventure-store";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { rivalPerson } from "./regions";
 import { leaderLine, type StoryKey, story } from "./story-text";
+import { trainerName } from "./trainer-text";
 
 /** Le jingle d'un objet obtenu (paquet de sons, `scripts/build-audio.ts`). */
 export const ITEM_JINGLE = "jingle:item";
@@ -75,7 +76,7 @@ export function leaderSpeech(
   part: "intro" | "won",
 ): DialogueLine | null {
   const text = leaderLine(trainer.id, part, withPlayer({}));
-  return text === null ? null : { portrait: portraitOf(trainer), name: trainer.name, text };
+  return text === null ? null : { portrait: portraitOf(trainer), name: trainerName(trainer), text };
 }
 
 export function portraitOf(trainer: AdventureTrainer): string {

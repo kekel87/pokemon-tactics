@@ -79,6 +79,7 @@ export {
   getMoveName,
   getPokemonName,
   getPokemonNameParts,
+  getTrainerName,
   getTypeName,
   getUnitName,
   localizedText,
