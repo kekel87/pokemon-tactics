@@ -358,6 +358,9 @@ export function openQuestSteps(
 /** L'objet clé que chaque professeur donne une fois pour toutes : un Maître venu d'ailleurs garde le sien. */
 export const POKEDEX = "pokedex";
 
+/** L'objet clé qui permet de méga-évoluer, dans toutes les régions (plan 334). */
+export const MEGA_RING = "mega-ring";
+
 /** Le professeur remet le Pokédex ; à qui l'a déjà, `owned` et pas de jingle. */
 export const pokedexLines = <const Text extends string>(
   by: StoryPerson<Text>,
