@@ -7,7 +7,6 @@ import type { AbilityHandlerRegistry } from "./ability-handler-registry";
 import { resolveBaseTypes } from "./effective-flying";
 import type { HeldItemHandlerRegistry } from "./held-item-handler-registry";
 import { applyOpponentStatDrop } from "./opponent-stat-drop";
-import { restoreLoweredStats } from "./restore-lowered-stats";
 
 export interface WearDownDependencies {
   pokemonTypesMap: Map<string, PokemonType[]>;
@@ -30,22 +29,18 @@ export function wearDown(
   if (source === undefined) {
     return [];
   }
-  const outcomes = drops.map(({ stat, stages }) =>
-    applyOpponentStatDrop({
-      state,
-      abilityRegistry,
-      itemRegistry,
-      target: pokemon,
-      targetTypes: resolveBaseTypes(pokemon, pokemonTypesMap),
-      source,
-      sourceTypes: resolveBaseTypes(source, pokemonTypesMap),
-      stat,
-      stages,
-    }),
+  return drops.flatMap(
+    ({ stat, stages }) =>
+      applyOpponentStatDrop({
+        state,
+        abilityRegistry,
+        itemRegistry,
+        target: pokemon,
+        targetTypes: resolveBaseTypes(pokemon, pokemonTypesMap),
+        source,
+        sourceTypes: resolveBaseTypes(source, pokemonTypesMap),
+        stat,
+        stages,
+      }).events,
   );
-  const events = outcomes.flatMap((outcome) => outcome.events);
-  if (outcomes.some(({ actualChange }) => actualChange < 0)) {
-    events.push(...restoreLoweredStats(state, pokemon, itemRegistry));
-  }
-  return events;
 }
