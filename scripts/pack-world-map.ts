@@ -36,6 +36,7 @@ import {
   loadJohtoWorldMap,
   loadKantoWorldMap,
   loadSinnohWorldMap,
+  loadUnovaWorldMap,
 } from "../packages/data/src/index.js";
 import { contentHash } from "./content-hash.js";
 import {
@@ -44,7 +45,9 @@ import {
   KANTO_FRAME,
   P10_DIR,
   P11_SPRITES_DIR,
+  P12_UNOVA_DIR,
   SINNOH_FRAME,
+  UNOVA_FRAME,
   WORLD_MAP_SCALE,
 } from "./world-map-frame.js";
 import { carveLake, fillLake, Relief, type ReliefLayer, raiseVolcano } from "./world-map-relief.js";
@@ -86,8 +89,8 @@ interface Frame {
 }
 
 /** Un calque P10 recadré sur la région, en RGBA brut à la résolution du prototype. */
-async function frameLayer(file: string, frame: Frame): Promise<ReliefLayer> {
-  const { data, info } = await sharp(requireFile(resolve(ROOT, P10_DIR, "layers", file)))
+async function frameLayer(file: string, frame: Frame, sources = P10_DIR): Promise<ReliefLayer> {
+  const { data, info } = await sharp(requireFile(resolve(ROOT, sources, "layers", file)))
     .extract({
       left: frame.x,
       top: frame.y,
@@ -149,6 +152,8 @@ function retouchHoenn(water: ReliefLayer, land: ReliefLayer): void {
 }
 
 interface RegionAtlas {
+  /** Dossier des calques, quand ce n'est pas celui du P10. */
+  readonly sources?: string;
   readonly frame: Frame;
   readonly loadMap: () => Promise<WorldMap>;
   readonly retouch?: (water: ReliefLayer, land: ReliefLayer) => void;
@@ -171,11 +176,17 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     decor: ["smoke"],
   },
   [AdventureRegionId.Sinnoh]: { frame: SINNOH_FRAME, loadMap: loadSinnohWorldMap, decor: [] },
+  [AdventureRegionId.Unova]: {
+    sources: P12_UNOVA_DIR,
+    frame: UNOVA_FRAME,
+    loadMap: loadUnovaWorldMap,
+    decor: [],
+  },
 };
 
-async function terrainLayers({ frame, retouch }: RegionAtlas): Promise<Piece[]> {
-  const water = await frameLayer("01-eau.png", frame);
-  const land = await frameLayer("02-terre.png", frame);
+async function terrainLayers({ frame, retouch, sources }: RegionAtlas): Promise<Piece[]> {
+  const water = await frameLayer("01-eau.png", frame, sources);
+  const land = await frameLayer("02-terre.png", frame, sources);
   retouch?.(water, land);
   return Promise.all([layer("water", water), layer("land", land)]);
 }
