@@ -171,8 +171,8 @@ async function adventureBattle(save: AdventureSave, species: string, level: numb
   return () => buildBattle({ setup, placementTeams, placements, seed: 1 }, pocArena);
 }
 
-describe("Mega Evolution in Adventure", () => {
-  it("is out of reach of Rayquaza too, wild or owned, even with Dragon Ascent", async () => {
+describe("Mega Evolution in Adventure takes a stone", () => {
+  it("so it is out of reach of Rayquaza, wild or owned, even with Dragon Ascent", async () => {
     expect(megaEvolutionWith("rayquaza", undefined, ["dragon-ascent"])).toBeDefined();
     const save = newAdventureSave("Red");
     save.team.push({
@@ -187,7 +187,7 @@ describe("Mega Evolution in Adventure", () => {
     expect(dragons.map((mon) => mon.megaEvolution)).toEqual([undefined, undefined]);
   });
 
-  it("is out of reach of every Pokémon met, which holds nothing", () => {
+  it("and of every Pokémon met that holds none", () => {
     const met = new Set(
       ALL_REGIONS.flatMap(({ trainers, encounters }) =>
         [...trainers.flatMap(({ team }) => team), ...Object.values(encounters).flat()].map(

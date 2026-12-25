@@ -8,6 +8,7 @@ import type {
   AdventureTrainer,
   AdventureTrainerKind,
 } from "../packages/data/src/adventure/adventure-trainer.js";
+import { MEGA_STONES } from "../packages/data/src/playable/mega-stones.js";
 import { playablePokemon } from "../packages/data/src/playable/playable-pokemon.js";
 import {
   type Draw,
@@ -276,9 +277,9 @@ export function openWikiRegion({
   }
 
   const presentTeam = (team: AdventureTrainer["team"]): AdventureTrainer["team"] =>
-    team.flatMap(({ species: wanted, level }) => {
-      const present = presentStage(wanted, level);
-      return present === null ? [] : [{ species: present, level }];
+    team.flatMap((member) => {
+      const present = presentStage(member.species, member.level);
+      return present === null ? [] : [{ ...member, species: present }];
     });
 
   /** Les tirages d'un lieu de PokeAPI (`lieu` ou `lieu/zone`) ; les saisons s'y mêlent à parts égales. */
@@ -405,9 +406,11 @@ export function openWikiRegion({
   const memberOf = (card: string): AdventureTrainer["team"][number] => {
     const field = (name: string): string =>
       new RegExp(`^\\| *${name} *= *(.*)`, "m").exec(card)?.[1]?.trim() ?? "";
+    const held = [...MEGA_STONES.keys()].find((stone) => stone === slug(field("held")));
     return {
       species: formOf(field("pokemon"), field("form")),
       level: Number.parseInt(field("level"), 10),
+      ...(held === undefined ? {} : { megaStone: held }),
     };
   };
 
