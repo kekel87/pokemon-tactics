@@ -867,8 +867,8 @@ export class WorldMapRenderer {
     context.lineCap = "round";
     // Bord brun puis sable, en deux passes pour que les croisements restent propres.
     for (const top of [false, true]) {
-      for (const { landing } of visible) {
-        if (landing !== undefined) {
+      for (const { landings } of visible) {
+        for (const landing of landings ?? []) {
           this.polyline(landing);
           context.strokeStyle = top ? WORLD_MAP_ROAD_COLOR : WORLD_MAP_ROAD_EDGE_COLOR;
           context.lineWidth = (top ? 4.5 : 7.5) * unit;

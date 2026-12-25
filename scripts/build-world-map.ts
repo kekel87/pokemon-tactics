@@ -117,10 +117,10 @@ function bridgeOf(from: string, to: string): { bridge?: true; deck?: readonly Po
   return MAP.bridges.has(key) ? { bridge: true, ...(deck === undefined ? {} : { deck }) } : {};
 }
 
-/** Le chemin à pied d'une liaison d'eau, de la ville au rivage. */
-function landingOf(from: string, to: string): { landing?: readonly Point[] } {
-  const landing = MAP.landings?.[`${from}>${to}`];
-  return landing === undefined ? {} : { landing };
+/** Les chemins à pied d'une liaison d'eau, entre un lieu et son rivage. */
+function landingsOf(from: string, to: string): Pick<MapEdge, "landings"> {
+  const landings = MAP.landings?.[`${from}>${to}`];
+  return landings === undefined ? {} : { landings };
 }
 
 const round = (value: number): number => Math.round(value * 10) / 10;
@@ -195,7 +195,7 @@ interface MapEdge {
   readonly points: readonly Point[];
   readonly bridge?: boolean;
   readonly deck?: readonly Point[];
-  readonly landing?: readonly Point[];
+  readonly landings?: readonly (readonly Point[])[];
 }
 
 /** Distance le long de `path` jusqu'à `at`, qui doit être sur le tracé (segments alignés sur les axes). */
@@ -603,7 +603,7 @@ async function main(): Promise<void> {
       length: round(pathLength(points)),
       points,
       ...bridgeOf(from, to),
-      ...landingOf(from, to),
+      ...landingsOf(from, to),
     });
   }
 
@@ -682,7 +682,7 @@ async function main(): Promise<void> {
     "// Généré par scripts/build-world-map.ts, ne pas éditer.",
     'import type { WorldMap } from "@pokemon-tactic/core";',
     "",
-    `/** La carte du monde de ${MAP.name}, ${MAP.sources === undefined ? "extraite du prototype P10" : "posée sur son terrain (`build-unova-terrain`)"}. */`,
+    `/** La carte du monde de ${MAP.name}, ${MAP.sources === undefined ? "extraite du prototype P10" : "posée sur son terrain peint"}. */`,
   ].join("\n");
   writeFileSync(
     OUTPUT,

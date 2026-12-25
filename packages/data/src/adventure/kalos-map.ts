@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Kalos, posée sur son terrain (`build-unova-terrain`). */
+/** La carte du monde de Kalos, posée sur son terrain peint. */
 export const kalosMap = {
   frame: { width: 2600, height: 1920 },
   start: "vaniville-town",

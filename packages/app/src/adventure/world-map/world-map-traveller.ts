@@ -76,16 +76,16 @@ export class WorldMapTraveller {
       : this.graph.isUnderground(this.node);
   }
 
-  /** Encore à pied sur une liaison d'eau, entre la ville et le rivage. */
+  /** Encore à pied sur une liaison d'eau, entre un lieu et son rivage. */
   get onLanding(): boolean {
-    const [town, shore] = this.segment?.edge.landing ?? [];
-    return (
-      town !== undefined &&
-      shore !== undefined &&
-      this.x >= Math.min(town[0], shore[0]) &&
-      this.x <= Math.max(town[0], shore[0]) &&
-      this.y >= Math.min(town[1], shore[1]) &&
-      this.y <= Math.max(town[1], shore[1])
+    return (this.segment?.edge.landings ?? []).some(
+      ([town, shore]) =>
+        town !== undefined &&
+        shore !== undefined &&
+        this.x >= Math.min(town[0], shore[0]) &&
+        this.x <= Math.max(town[0], shore[0]) &&
+        this.y >= Math.min(town[1], shore[1]) &&
+        this.y <= Math.max(town[1], shore[1]),
     );
   }
 
