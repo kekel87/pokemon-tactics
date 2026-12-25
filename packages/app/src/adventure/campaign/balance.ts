@@ -28,6 +28,10 @@ export interface Balance {
 export interface Band {
   /** Où commence la seconde région : au niveau d'une équipe qui finit la première, ou au même pour toutes. */
   readonly start: "first-region" | number;
+  /** De combien les plus faibles d'une région partent sous la bande. */
+  readonly spread: number;
+  /** De combien une équipe qui finit la région dépasse son Maître. */
+  readonly lead: number;
   /** Un niveau de plus coûte `growth` fois le précédent... */
   readonly growth: number;
   /** ... à partir d'autant de niveaux sous le début de la bande. */
@@ -46,25 +50,31 @@ export const BALANCES = {
     disobedience: false,
     foeRise: 0,
     experience: "gap",
-    band: { start: "first-region", growth: 1.5, ease: 5, slope: "band" },
+    band: { start: "first-region", spread: 30, lead: 15, growth: 1.5, ease: 2, slope: "band" },
   },
   "essai-pente-raide": {
     disobedience: false,
     foeRise: 0,
     experience: "gap",
-    band: { start: "first-region", growth: 2, ease: 1, slope: "band" },
+    band: { start: "first-region", spread: 30, lead: 15, growth: 2, ease: 0, slope: "band" },
   },
   "essai-pente-unique": {
     disobedience: false,
     foeRise: 0,
     experience: "gap",
-    band: { start: "first-region", growth: 1.25, ease: 0, slope: "fixed" },
+    band: { start: "first-region", spread: 30, lead: 15, growth: 1.25, ease: 0, slope: "fixed" },
+  },
+  "essai-pente-etroite": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "gap",
+    band: { start: "first-region", spread: 6, lead: 3, growth: 1.5, ease: 5, slope: "band" },
   },
   "essai-pente-depart-fixe": {
     disobedience: false,
     foeRise: 0,
     experience: "gap",
-    band: { start: 69, growth: 1.5, ease: 5, slope: "band" },
+    band: { start: 69, spread: 30, lead: 15, growth: 1.5, ease: 2, slope: "band" },
   },
 } as const satisfies Record<string, Balance>;
 
@@ -115,9 +125,6 @@ const FIRST_REGION_END: Readonly<Record<AdventureRegionId, number>> = {
 };
 /** Paldea comprise. */
 const PLANNED_REGIONS = 9;
-/** Les plus faibles d'une région partent d'autant sous la bande, et son Maître finit d'autant sous elle. */
-const WEAKEST_BELOW_BAND = 6;
-const MASTER_BELOW_BAND = 3;
 
 /** Les autres régions finies ; une région commencée compte pour la part de ses badges. */
 export function regionsDone(save: AdventureSave): number {
@@ -154,8 +161,8 @@ export function masterLevel(save: AdventureSave): number {
 function bandLevel(save: AdventureSave, band: Band, level: number): number {
   const done = regionsDone(save);
   const region = Math.max(1, done);
-  const low = expectedLevel(save, band, region) - WEAKEST_BELOW_BAND;
-  const high = expectedLevel(save, band, region + 1) - MASTER_BELOW_BAND;
+  const low = expectedLevel(save, band, region) - band.spread;
+  const high = expectedLevel(save, band, region + 1) - band.lead;
   const risen = low + ((high - low) * level) / masterLevel(save);
   return Math.min(TOP_LEVEL, Math.round(level + (risen - level) * Math.min(1, done)));
 }
