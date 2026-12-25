@@ -137,6 +137,12 @@ const JUDGMENTS: Judgment[] = [
     pointless: { "for a healthy ally": { ally: {} } },
   },
   {
+    moveId: "wish",
+    at: CASTER_TILE,
+    worthIt: { caster: { currentHp: 100 } },
+    pointless: { "when unhurt": {} },
+  },
+  {
     moveId: "heal-pulse",
     at: ALLY_TILE,
     worthIt: { ally: { currentHp: 100 } },
@@ -1100,12 +1106,6 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     expect(score("future-sight", { foe })).toBeGreaterThan(0);
   });
 
-  it("only counts on an unseen Annule Garde in Difficile", () => {
-    const foe = {
-      semiInvulnerableState: SemiInvulnerableState.Flying,
-      abilityId: "no-guard",
-    };
-    expect(score("night-slash", { foe }, FOE_TILE, MEDIUM_PROFILE)).toBeLessThanOrEqual(0);
   it("doesn't let Blockhaus betray an unseen Vaccin in Moyenne", () => {
     const worth = (foe: Mon, profile: AiProfile) =>
       score("baneful-bunker", { foe: { moveIds: ["tackle"], ...foe } }, CASTER_TILE, profile);
@@ -1117,6 +1117,12 @@ describe("the AI on attacks whose worth depends on the moment", () => {
     );
   });
 
+  it("only counts on an unseen Annule Garde in Difficile", () => {
+    const foe = {
+      semiInvulnerableState: SemiInvulnerableState.Flying,
+      abilityId: "no-guard",
+    };
+    expect(score("night-slash", { foe }, FOE_TILE, MEDIUM_PROFILE)).toBeLessThanOrEqual(0);
     expect(score("night-slash", { foe })).toBeGreaterThan(0);
   });
 
