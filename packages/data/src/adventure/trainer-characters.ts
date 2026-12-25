@@ -147,7 +147,7 @@ export const TRAINER_CHARACTERS = {
   winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
   "young-couple": { id: "young-couple", sprite: "gamin", portrait: "young-couple", plural: true },
   // Sinnoh (plan 328) : mêmes emprunts.
-  barry: { id: "barry", sprite: "gamin", portrait: "barry" },
+  barry: { id: "barry", sprite: "blue", portrait: "barry" },
   roark: { id: "roark", sprite: "gamin", portrait: "roark" },
   gardenia: { id: "gardenia", sprite: "fillette", portrait: "gardenia" },
   fantina: { id: "fantina", sprite: "fillette", portrait: "fantina" },

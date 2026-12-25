@@ -31,7 +31,7 @@ export const SINNOH_FR = {
     "Un Maître, ici ? Prof, moi aussi j'en veux un ! Je vais le battre, et ce sera moi, le plus grand !",
   "sinnoh.barry.wonFirst":
     "Quoi ? J'ai perdu ? … Bon, c'est décidé : je serai le plus grand dresseur du monde, et vite !",
-  "sinnoh.barry.lostFirst": "J'ai gagné ! Mon Pokémon et moi, on ira loin. Entraîne-toi, {name} !",
+  "sinnoh.barry.lostFirst": "J'ai gagné ! Mon Pokémon et moi, on ira loin. Entraîne-toi !",
   "sinnoh.barry.afterFirst":
     "Au fait, on dit qu'un Pokémon mystérieux dort au Lac Vérité, juste à côté. On va voir ? Le dernier arrivé paie l'amende !",
   "sinnoh.rowan.hallOfFame":
@@ -58,7 +58,7 @@ export const SINNOH_FR = {
   "sinnoh.rival.won":
     "Quoi ? C'est déjà fini ? … La prochaine fois, je gagne. Et je ne serai pas en retard !",
   "sinnoh.rival.lost":
-    "J'ai gagné ! Normal, je serai le plus grand dresseur du monde. Va te soigner, {name} !",
+    "J'ai gagné ! Normal, je serai le plus grand dresseur du monde. Va te soigner !",
   "sinnoh.rival.site": "{name} ! Tu tombes bien, un combat, vite !",
   "sinnoh.site.trainersSchool": "École des Dresseurs",
   "sinnoh.reward.trainersSchool":
@@ -75,7 +75,7 @@ export const SINNOH_FR = {
   "sinnoh.lock.jubilifeGalactic":
     "Le Prof. Sorbier discute avec deux drôles de types en combinaison. L'Arène de Charbourg d'abord.",
   "sinnoh.reward.jubilifeGalactic":
-    "Les deux sbires de la Team Galaxie filent. « Quand un Pokémon évolue, il libère de l'énergie : ils voulaient me voler mes recherches », dit le Prof. Sorbier. « Merci, {name}. »",
+    "Les deux sbires de la Team Galaxie filent. « Quand un Pokémon évolue, il libère de l'énergie : ils voulaient me voler mes recherches », dit le Prof. Sorbier. « Merci à toi. »",
   "sinnoh.site.floaromaMeadow": "Pré de Floraville",
   "sinnoh.reward.floaromaMeadow":
     "Les sbires de la Team Galaxie lâchent le miel et une clé. Tu obtiens la Clé Parc Éolien !",
@@ -159,7 +159,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "A Champion, here? Professor, I want one too! I'll beat him, and then I'll be the greatest!",
   "sinnoh.barry.wonFirst":
     "What? I lost? … Fine, it's settled: I'll be the greatest trainer in the world, and fast!",
-  "sinnoh.barry.lostFirst": "I won! My Pokémon and I will go far. Keep training, {name}!",
+  "sinnoh.barry.lostFirst": "I won! My Pokémon and I will go far. Keep training!",
   "sinnoh.barry.afterFirst":
     "By the way, they say a mysterious Pokémon sleeps in Lake Verity, right nearby. Shall we look? Last one there pays the fine!",
   "sinnoh.rowan.hallOfFame":
@@ -185,7 +185,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "{name}! Have you improved since Route 201? I have! I'm training for the Oreburgh Gym, and you'll be my warm-up!",
   "sinnoh.rival.won": "What? It's over already? … Next time, I win. And I won't be late!",
   "sinnoh.rival.lost":
-    "I won! Of course, I'm going to be the greatest trainer in the world. Go heal up, {name}!",
+    "I won! Of course, I'm going to be the greatest trainer in the world. Go heal up!",
   "sinnoh.rival.site": "{name}! Perfect timing. A battle, quick!",
   "sinnoh.site.trainersSchool": "Trainers' School",
   "sinnoh.reward.trainersSchool":
@@ -202,7 +202,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.lock.jubilifeGalactic":
     "Prof. Rowan is talking with two odd people in jumpsuits. The Oreburgh Gym comes first.",
   "sinnoh.reward.jubilifeGalactic":
-    'The two Team Galactic Grunts run off. "When a Pokémon evolves, it releases energy: they wanted to steal my research," says Prof. Rowan. "Thank you, {name}."',
+    'The two Team Galactic Grunts run off. "When a Pokémon evolves, it releases energy: they wanted to steal my research," says Prof. Rowan. "Thank you."',
   "sinnoh.site.floaromaMeadow": "Floaroma Meadow",
   "sinnoh.reward.floaromaMeadow":
     "The Team Galactic Grunts drop the honey and a key. You got the Works Key!",
@@ -285,7 +285,7 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "¿Un Campeón, aquí? ¡Profesor, yo también quiero uno! ¡Le ganaré y el mejor seré yo!",
   "sinnoh.barry.wonFirst":
     "¿Qué? ¿He perdido? … Bueno, está decidido: ¡seré el mejor entrenador del mundo, y rápido!",
-  "sinnoh.barry.lostFirst": "¡He ganado! Mi Pokémon y yo llegaremos lejos. ¡Entrena, {name}!",
+  "sinnoh.barry.lostFirst": "¡He ganado! Mi Pokémon y yo llegaremos lejos. ¡Entrena!",
   "sinnoh.barry.afterFirst":
     "Por cierto, dicen que un Pokémon misterioso duerme en el Lago Veraz, aquí al lado. ¿Vamos a ver? ¡El último paga la multa!",
   "sinnoh.rowan.hallOfFame":
@@ -310,8 +310,7 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.rival.route203":
     "¡{name}! ¿Has mejorado desde la Ruta 201? ¡Yo sí! Me entreno para el Gimnasio de Pirita, ¡y tú me servirás de calentamiento!",
   "sinnoh.rival.won": "¿Qué? ¿Ya se ha acabado? … La próxima vez ganaré yo. ¡Y no llegaré tarde!",
-  "sinnoh.rival.lost":
-    "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Ve a curarte, {name}!",
+  "sinnoh.rival.lost": "¡He ganado! Normal, seré el mejor entrenador del mundo. ¡Ve a curarte!",
   "sinnoh.rival.site": "¡{name}! Justo a tiempo. ¡Un combate, rápido!",
   "sinnoh.site.trainersSchool": "Escuela Pokémon",
   "sinnoh.reward.trainersSchool":
@@ -328,7 +327,7 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.lock.jubilifeGalactic":
     "El Prof. Serbal habla con dos tipos raros con mono espacial. Primero, el Gimnasio de Ciudad Pirita.",
   "sinnoh.reward.jubilifeGalactic":
-    "Los dos reclutas del Equipo Galaxia se largan. «Cuando un Pokémon evoluciona, libera energía: querían robarme mi investigación», dice el Prof. Serbal. «Gracias, {name}».",
+    "Los dos reclutas del Equipo Galaxia se largan. «Cuando un Pokémon evoluciona, libera energía: querían robarme mi investigación», dice el Prof. Serbal. «Gracias».",
   "sinnoh.site.floaromaMeadow": "Prado Aromaflor",
   "sinnoh.reward.floaromaMeadow":
     "Los reclutas del Equipo Galaxia sueltan la miel y una llave. ¡Has obtenido la Llave de la Central!",
