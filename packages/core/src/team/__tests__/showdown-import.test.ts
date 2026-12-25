@@ -57,7 +57,7 @@ describe("importShowdownTeam — basic parsing", () => {
     expect(slot.heldItemId).toBe(HeldItemId.Leftovers);
     expect(slot.nature).toBe(Nature.Timid);
     expect(slot.moveIds).toEqual(["flamethrower", "aerial-ace", "dragon-claw", "roost"]);
-    expect(slot.statSpread).toEqual({ spAttack: 31, speed: 31 });
+    expect(slot.statSpread).toEqual({ hp: 1, spAttack: 32, speed: 32 });
   });
 
   it("parses multi-mon team with blank line separator", () => {
