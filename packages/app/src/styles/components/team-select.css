@@ -399,8 +399,7 @@
     flex: 1;
   }
 
-  .ts-footer-toggle,
-  .ts-footer-turn {
+  .ts-footer-toggle {
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
@@ -410,8 +409,7 @@
 
   /* Le `<label>` enveloppe la case ET son texte, donc c'est LUI qu'on tape — et lui qu'on mesure
      (`.claude/rules/multi-input.md`). Sans plancher il retombait sur la hauteur de ligne du texte :
-     19 px en paysage téléphone, 23 px en 4K, pour une case native de 13 px. `.ts-footer-turn` est
-     du texte, pas un contrôle : il reste hors de cette règle. */
+     19 px en paysage téléphone, 23 px en 4K, pour une case native de 13 px. */
   .ts-footer-toggle {
     min-block-size: var(--target-min);
   }

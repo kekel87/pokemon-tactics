@@ -82,35 +82,4 @@
   :where(.ui-screen) > * {
     pointer-events: auto;
   }
-
-  /*
-   * Demo world-anchored HP bar (Jalon 2a projection proof). Anchored at the
-   * sprite head; the transform comes from `world-projection.ts`. Sized via
-   * --ui-scale to prove category-A elements track the game size, not the browser.
-   * Throwaway placeholder — the real combat HP bar is ported with the chrome HUD.
-   */
-  .world-healthbar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    /* Center horizontally on the anchor. */
-    margin-left: calc(-28px * var(--ui-scale));
-    width: calc(56px * var(--ui-scale));
-    /* translate3d set per frame; promote to its own GPU layer. */
-    will-change: transform;
-  }
-
-  .world-healthbar-track {
-    height: calc(6px * var(--ui-scale));
-    border: calc(1px * var(--ui-scale)) solid var(--blue-1000);
-    background: var(--blue-950);
-    border-radius: calc(2px * var(--ui-scale));
-    overflow: hidden;
-  }
-
-  .world-healthbar-fill {
-    height: 100%;
-    background: linear-gradient(var(--green-500), var(--green-600));
-  }
-
 }
