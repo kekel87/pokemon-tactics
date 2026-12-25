@@ -740,7 +740,9 @@ export class AdventureRobot {
       .map(([node, path]) => ({ node, distance: path.length }));
     const node = trainingNode(regionOf(save).encounters, candidates, teamLevel(save.team));
     if (node === null) {
-      throw new RobotStop(`aucun lieu d'entraînement ouvert depuis ${save.position}`);
+      // Rien d'ouvert, comme à Renouet avant le Pokédex : la trame d'abord.
+      this.targetLevel = 0;
+      return;
     }
     if (save.position !== node) {
       await this.travel(node);
