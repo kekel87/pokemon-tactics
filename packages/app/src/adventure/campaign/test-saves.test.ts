@@ -81,6 +81,15 @@ describe("test saves", () => {
     expect(pendingTrainers(save, "route-30-1")).toEqual([]);
   });
 
+  it("start of Johto after a lowered Kanto: the new starter joins the old team at level 5", () => {
+    const save = buildTestSave("johto-apres-kanto-bas", "cyndaquil");
+    expect(save.region).toBe(AdventureRegionId.Johto);
+    expect(save.team.map(({ level }) => level)).toEqual([40, 41, 40, 37, 37, 5]);
+    expect(save.team.at(-1)?.species).toBe("cyndaquil");
+    expect(save.badges).toHaveLength(8);
+    expect(nextQuestNode(save)).toBe("route-30-3");
+  });
+
   it("start of Hoenn: at home with the starter, the quest goes to May", () => {
     const save = buildTestSave("hoenn-depart", "mudkip");
     expect(save.region).toBe(AdventureRegionId.Hoenn);

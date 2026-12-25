@@ -133,6 +133,8 @@ export const TEST_SAVE_NAMES = [
   "johto-fini-apres-kanto",
   "hoenn-troisieme-region",
   "marc-troisieme-region",
+  "kanto-fini-bas",
+  "johto-apres-kanto-bas",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -2713,6 +2715,18 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
     siteBeforeLast: "hoenn-elite-four",
     after: "johto-fini-apres-kanto",
   },
+  // Les mêmes aux niveaux de `essai-cout-bas` ; cinq Pokémon, pour que le nouveau starter entre dans l'équipe.
+  "kanto-fini-bas": {
+    ...STORY_CHECKPOINTS["kanto-fini"],
+    team: [
+      { species: "starter", level: 40 },
+      { species: "flareon", level: 41 },
+      { species: "pidgey", level: 40 },
+      { species: "rattata", level: 37 },
+      { species: "spearow", level: 37 },
+    ],
+  },
+  "johto-apres-kanto-bas": { ...STORY_CHECKPOINTS["johto-depart"], after: "kanto-fini-bas" },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
