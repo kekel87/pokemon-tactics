@@ -2089,16 +2089,6 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1400,
   },
   {
-    id: "unova-team-plasma-grunt-23",
-    kind: "rocket",
-    classId: "plasma-grunt",
-    name: "Sbire Plasma",
-    nodeId: "relic-castle",
-    site: "relic-plasma",
-    team: [{ species: "krookodile", level: 64 }],
-    reward: 2560,
-  },
-  {
     id: "unova-psychic-perry",
     kind: "route",
     classId: "psychic",
@@ -2120,7 +2110,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 736,
   },
   {
-    id: "unova-team-plasma-grunt-24",
+    id: "unova-team-plasma-grunt-23",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2154,7 +2144,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 4000,
   },
   {
-    id: "unova-team-plasma-grunt-25",
+    id: "unova-team-plasma-grunt-24",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2167,7 +2157,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 920,
   },
   {
-    id: "unova-team-plasma-grunt-26",
+    id: "unova-team-plasma-grunt-25",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2177,7 +2167,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 960,
   },
   {
-    id: "unova-team-plasma-grunt-27",
+    id: "unova-team-plasma-grunt-26",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2187,7 +2177,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 960,
   },
   {
-    id: "unova-team-plasma-grunt-28",
+    id: "unova-team-plasma-grunt-27",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2415,7 +2405,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1740,
   },
   {
-    id: "unova-team-plasma-grunt-29",
+    id: "unova-team-plasma-grunt-28",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2428,7 +2418,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1040,
   },
   {
-    id: "unova-team-plasma-grunt-30",
+    id: "unova-team-plasma-grunt-29",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2437,7 +2427,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1120,
   },
   {
-    id: "unova-team-plasma-grunt-31",
+    id: "unova-team-plasma-grunt-30",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2449,7 +2439,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1080,
   },
   {
-    id: "unova-team-plasma-grunt-32",
+    id: "unova-team-plasma-grunt-31",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2462,7 +2452,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1040,
   },
   {
-    id: "unova-team-plasma-grunt-33",
+    id: "unova-team-plasma-grunt-32",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2474,7 +2464,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1080,
   },
   {
-    id: "unova-team-plasma-grunt-34",
+    id: "unova-team-plasma-grunt-33",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2483,7 +2473,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1120,
   },
   {
-    id: "unova-team-plasma-grunt-35",
+    id: "unova-team-plasma-grunt-34",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2852,7 +2842,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 2100,
   },
   {
-    id: "unova-team-plasma-grunt-36",
+    id: "unova-team-plasma-grunt-35",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2862,7 +2852,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1360,
   },
   {
-    id: "unova-team-plasma-grunt-37",
+    id: "unova-team-plasma-grunt-36",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2872,7 +2862,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1360,
   },
   {
-    id: "unova-team-plasma-grunt-38",
+    id: "unova-team-plasma-grunt-37",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2882,7 +2872,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1360,
   },
   {
-    id: "unova-team-plasma-grunt-39",
+    id: "unova-team-plasma-grunt-38",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2895,7 +2885,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1320,
   },
   {
-    id: "unova-team-plasma-grunt-40",
+    id: "unova-team-plasma-grunt-39",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2909,7 +2899,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1280,
   },
   {
-    id: "unova-team-plasma-grunt-41",
+    id: "unova-team-plasma-grunt-40",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2922,7 +2912,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1320,
   },
   {
-    id: "unova-team-plasma-grunt-42",
+    id: "unova-team-plasma-grunt-41",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2932,7 +2922,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1360,
   },
   {
-    id: "unova-team-plasma-grunt-43",
+    id: "unova-team-plasma-grunt-42",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -2945,7 +2935,7 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 1320,
   },
   {
-    id: "unova-team-plasma-grunt-44",
+    id: "unova-team-plasma-grunt-43",
     kind: "rocket",
     classId: "plasma-grunt",
     name: "Sbire Plasma",
@@ -3668,6 +3658,48 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
     reward: 2400,
   },
   {
+    id: "unova-bianca-route-4-vs-snivy",
+    kind: "rival",
+    classId: "bianca",
+    name: "Bianca",
+    nodeId: "unova-route-4-1",
+    team: [
+      { species: "herdier", level: 18 },
+      { species: "pansear", level: 18 },
+      { species: "munna", level: 18 },
+      { species: "dewott", level: 20 },
+    ],
+    reward: 2000,
+  },
+  {
+    id: "unova-bianca-route-4-vs-tepig",
+    kind: "rival",
+    classId: "bianca",
+    name: "Bianca",
+    nodeId: "unova-route-4-1",
+    team: [
+      { species: "herdier", level: 18 },
+      { species: "panpour", level: 18 },
+      { species: "munna", level: 18 },
+      { species: "servine", level: 20 },
+    ],
+    reward: 2000,
+  },
+  {
+    id: "unova-bianca-route-4-vs-oshawott",
+    kind: "rival",
+    classId: "bianca",
+    name: "Bianca",
+    nodeId: "unova-route-4-1",
+    team: [
+      { species: "herdier", level: 18 },
+      { species: "pansage", level: 18 },
+      { species: "munna", level: 18 },
+      { species: "pignite", level: 20 },
+    ],
+    reward: 2000,
+  },
+  {
     id: "leader-burgh",
     kind: "gym-leader",
     classId: "leader",
@@ -3679,6 +3711,62 @@ export const UNOVA_TRAINERS: readonly AdventureTrainer[] = [
       { species: "leavanny", level: 23 },
     ],
     reward: 2760,
+  },
+  {
+    id: "unova-cheren-route-4-vs-snivy",
+    kind: "rival",
+    classId: "cheren",
+    name: "Tcheren",
+    nodeId: "unova-route-4-3",
+    team: [
+      { species: "pidove", level: 20 },
+      { species: "pansage", level: 20 },
+      { species: "liepard", level: 20 },
+      { species: "pignite", level: 22 },
+    ],
+    reward: 2200,
+  },
+  {
+    id: "unova-cheren-route-4-vs-tepig",
+    kind: "rival",
+    classId: "cheren",
+    name: "Tcheren",
+    nodeId: "unova-route-4-3",
+    team: [
+      { species: "pidove", level: 20 },
+      { species: "pansear", level: 20 },
+      { species: "liepard", level: 20 },
+      { species: "dewott", level: 22 },
+    ],
+    reward: 2200,
+  },
+  {
+    id: "unova-cheren-route-4-vs-oshawott",
+    kind: "rival",
+    classId: "cheren",
+    name: "Tcheren",
+    nodeId: "unova-route-4-3",
+    team: [
+      { species: "pidove", level: 20 },
+      { species: "panpour", level: 20 },
+      { species: "liepard", level: 20 },
+      { species: "servine", level: 22 },
+    ],
+    reward: 2200,
+  },
+  {
+    id: "unova-n-nimbasa-city",
+    kind: "rival",
+    classId: "n",
+    name: "N",
+    nodeId: "nimbasa-city",
+    team: [
+      { species: "sandile", level: 22 },
+      { species: "scraggy", level: 22 },
+      { species: "darumaka", level: 22 },
+      { species: "sigilyph", level: 22 },
+    ],
+    reward: 2200,
   },
   {
     id: "leader-elesa",

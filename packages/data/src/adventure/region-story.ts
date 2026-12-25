@@ -58,6 +58,8 @@ export interface StorySite<Text extends string> {
     /** Un objet du sac en plus (la Master Ball de Sylphe SARL). */
     readonly item?: AdventureItemId;
     readonly text: Text;
+    /** Comme pour une visite : le rival que la victoire fait venir se bat aussitôt. */
+    readonly rivalStepsIn?: true;
   };
 }
 
