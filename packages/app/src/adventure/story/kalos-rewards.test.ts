@@ -32,7 +32,7 @@ describe("Kalos, one-time Pokemon and gifts (plan 330)", () => {
         bulbasaur: ["kalos-sycamore-lumiose-city", 10],
         tyrunt: ["kalos-glittering-freed", 20],
         lucario: ["kalos-mega-scene", 32],
-        lapras: ["kalos-korrina-geosenge-town", 30],
+        lapras: ["leader-korrina", 30],
       });
     },
   );

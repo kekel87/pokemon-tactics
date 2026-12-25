@@ -86,9 +86,9 @@ export const KALOS_FR = {
   "kalos.palace.furfrou":
     "Tu suis les haies avec Sannah… Couafarel est là, tout content de sa promenade !",
   "kalos.palace.owner":
-    "Le propriétaire, ravi, te donne sa Pokéflûte. Elle doit réveiller le Ronflex de la Route 7.",
+    "Son maître est ravi, et le majordome te remet la Pokéflûte du palais. Elle doit réveiller le Ronflex de la Route 7.",
   "kalos.palace.owned":
-    "Le propriétaire t'offre une Pokéflûte, mais tu en as déjà une. De quoi réveiller le Ronflex de la Route 7 !",
+    "Le majordome te tend une Pokéflûte, mais tu en as déjà une. De quoi réveiller le Ronflex de la Route 7 !",
   "kalos.shauna.fireworks":
     "Un feu d'artifice, rien que pour nous ! Je n'oublierai jamais ce soir, {name}.",
   "kalos.serena.route7":
@@ -250,6 +250,12 @@ export const KALOS_FR = {
   "leader.diantha.intro":
     "Bienvenue, {name}. Je suis Dianthéa, actrice, et Maître de Kalos. J'attendais ce combat, sincèrement.",
   "leader.diantha.won": "Quel beau final. Mes Pokémon et moi te remercions.",
+  "leader.kalos-lysandre-lysandre-labs.won":
+    "Quelle volonté… Mais tu arrives trop tard. L'arme attend sous Cromlac'h.",
+  "leader.kalos-lysandre-flare-hq.won":
+    "Xerneas te suit ? Alors je me battrai avec ce qu'il me reste.",
+  "leader.kalos-lysandre-flare-hq-2.won":
+    "Un monde qui ne change pas… C'était tout ce que je voulais.",
 };
 
 export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
@@ -338,9 +344,9 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "kalos.palace.furfrou":
     "You follow the hedges with Shauna… There's Furfrou, delighted with its walk!",
   "kalos.palace.owner":
-    "The delighted owner gives you his Poké Flute. It should wake the Snorlax on Route 7.",
+    "Its owner is delighted, and the butler hands you the palace's Poké Flute. It should wake the Snorlax on Route 7.",
   "kalos.palace.owned":
-    "The owner offers you a Poké Flute, but you already have one. Just the thing to wake the Snorlax on Route 7!",
+    "The butler offers you a Poké Flute, but you already have one. Just the thing to wake the Snorlax on Route 7!",
   "kalos.shauna.fireworks": "Fireworks, just for us! I'll never forget tonight, {name}.",
   "kalos.serena.route7": "Nice work with Snorlax. Shall we see which of us is further ahead?",
   "kalos.site.flare": "Battle Team Flare",
@@ -495,6 +501,11 @@ export const KALOS_EN: Record<keyof typeof KALOS_FR, string> = {
   "leader.diantha.intro":
     "Welcome, {name}. I'm Diantha, an actress, and the Kalos Champion. I have truly looked forward to this battle.",
   "leader.diantha.won": "What a beautiful finale. My Pokémon and I thank you.",
+  "leader.kalos-lysandre-lysandre-labs.won":
+    "Such will… But you are too late. The weapon waits beneath Geosenge Town.",
+  "leader.kalos-lysandre-flare-hq.won":
+    "Xerneas would follow you? Then I shall fight with what I have left.",
+  "leader.kalos-lysandre-flare-hq-2.won": "A world that never changes… That was all I wanted.",
 };
 
 export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
@@ -582,9 +593,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
     "¡Qué grande es! Mira, el dueño está desesperado. ¡Su Furfrou se ha escapado por los jardines!",
   "kalos.palace.furfrou": "Sigues los setos con Xana… ¡Ahí está Furfrou, encantado con su paseo!",
   "kalos.palace.owner":
-    "El dueño, feliz, te da su Pokéflauta. Debería despertar al Snorlax de la Ruta 7.",
+    "Su dueño está encantado, y el mayordomo te entrega la Pokéflauta del palacio. Debería despertar al Snorlax de la Ruta 7.",
   "kalos.palace.owned":
-    "El dueño te ofrece una Pokéflauta, pero ya tienes una. ¡Justo lo que hace falta para despertar al Snorlax de la Ruta 7!",
+    "El mayordomo te ofrece una Pokéflauta, pero ya tienes una. ¡Justo lo que hace falta para despertar al Snorlax de la Ruta 7!",
   "kalos.shauna.fireworks":
     "¡Fuegos artificiales, solo para nosotros! Nunca olvidaré esta noche, {name}.",
   "kalos.serena.route7": "Bien hecho con Snorlax. ¿Vemos cuál de los dos va más adelantado?",
@@ -744,4 +755,9 @@ export const KALOS_ES: Record<keyof typeof KALOS_FR, string> = {
   "leader.diantha.intro":
     "Te doy la bienvenida, {name}. Soy Dianta, actriz y Campeona de Kalos. De verdad que esperaba este combate.",
   "leader.diantha.won": "Qué hermoso final. Mis Pokémon y yo te damos las gracias.",
+  "leader.kalos-lysandre-lysandre-labs.won":
+    "Cuánta voluntad… Pero llegas tarde. El arma espera bajo Pueblo Crómlech.",
+  "leader.kalos-lysandre-flare-hq.won":
+    "¿Xerneas te sigue a ti? Entonces lucharé con lo que me queda.",
+  "leader.kalos-lysandre-flare-hq-2.won": "Un mundo que no cambia… Era todo lo que quería.",
 };
