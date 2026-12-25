@@ -644,6 +644,10 @@ describe("leaving for another region", () => {
       story("blue.pick", { pokemon: "Salamèche" }),
       story("blue.challenge", red),
     ]);
+    // Nabil a déjà son Moumouton : c'est le starter qu'il prend qui est nommé.
+    expect(await arrive("kanto-fini", AdventureRegionId.Galar)).toContain(
+      story("galar.hop.pick", { pokemon: "Larméléon" }),
+    );
   });
 
   it("changes nothing when the player stays", async () => {
