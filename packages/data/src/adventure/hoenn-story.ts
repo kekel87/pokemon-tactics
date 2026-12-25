@@ -6,7 +6,7 @@ import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
  * La trame de Hoenn (plan 326) : celle d'Émeraude, réduite à ses verrous. Elle se joue de Bourg-en-Vol au badge
- * de Bastien ; `unfinished` ferme la suite. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
+ * Chaleur ; `unfinished` ferme la suite. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
  */
 export const HoennFlag = {
   IntroDone: "hoenn-intro-done",
@@ -15,12 +15,35 @@ export const HoennFlag = {
   LetterReceived: "hoenn-letter-received",
   BrineyBoat: "hoenn-briney-boat",
   LetterDelivered: "hoenn-letter-delivered",
+  DevonPartsDelivered: "hoenn-devon-parts-delivered",
+  MuseumFreed: "hoenn-museum-freed",
+  SlateportBeach: "hoenn-slateport-beach",
+  TrickHouse: "hoenn-trick-house",
+  WallyMauville: "hoenn-wally-mauville",
+  MeteoriteStolen: "hoenn-meteorite-stolen",
+  ChimneyFreed: "hoenn-chimney-freed",
+  JaggedPass: "hoenn-jagged-pass",
+  GoGoggles: "hoenn-go-goggles",
   Surf: "hoenn-surf",
   HallOfFame: "hoenn-hall-of-fame",
 } as const;
 
 const SURF = { flag: HoennFlag.Surf, badge: "balance-badge" } as const;
+/** Les étapes que le bateau de M. Marco traverse : leurs nageurs et leurs sauvages ont dix niveaux d'avance. */
+const BOAT_STEPS = {
+  "route-105-1": SURF,
+  "route-106-1": SURF,
+  "route-107-1": SURF,
+  "route-108-1": SURF,
+  "route-109-1": SURF,
+} as const;
+/** Le haut de la Route 115, de l'autre côté de l'eau ; on ne fait que longer le bas. */
+const ROUTE_115 = { "route-115-1": SURF, "route-115-2": SURF } as const;
 const NEEDS_SURF = { needs: SURF, reason: "hoenn.lock.surf" } as const;
+const NEEDS_GOGGLES = {
+  needs: { flag: HoennFlag.GoGoggles },
+  reason: "hoenn.lock.desert",
+} as const;
 const ROUTE_103_RIVAL = "hoenn-rival-route-103";
 const STEVEN_LETTER = "steven-letter";
 const DEVON_PARTS = "devon-parts";
@@ -31,7 +54,7 @@ const MAY = {
   name: "person.may",
 } as const satisfies StoryPerson<string>;
 const STEVEN = { portrait: "steven", name: "person.steven" } as const satisfies StoryPerson<string>;
-// Showdown n'a pas M. Rochard : le portrait du gentleman.
+// Showdown n'a ni M. Rochard ni le Capitaine Poupe : les portraits du gentleman et du capitaine.
 const MR_STONE = {
   portrait: "gentleman",
   name: "person.mrStone",
@@ -40,6 +63,13 @@ const MR_BRINEY = {
   portrait: "mr-briney",
   name: "person.mrBriney",
 } as const satisfies StoryPerson<string>;
+
+const STERN = { portrait: "captain", name: "person.stern" } as const satisfies StoryPerson<string>;
+const MAGMA_GRUNT = {
+  portrait: "magma-grunt",
+  name: "person.magmaGrunt",
+} as const satisfies StoryPerson<string>;
+const ARCHIE = { portrait: "archie", name: "person.archie" } as const satisfies StoryPerson<string>;
 
 export const HOENN_STORY = {
   home: "littleroot-town",
@@ -66,9 +96,13 @@ export const HOENN_STORY = {
     },
   },
   tutorialTrainer: ROUTE_103_RIVAL,
-  // À bord du bateau de M. Marco, on passe les nageurs (niveau 26) et les sauvages (jusqu'au 35) sans s'arrêter.
-  trainersWaitFor: { "route-105-1": SURF, "route-106-1": SURF },
-  wildsWaitFor: { "route-105-1": SURF, "route-106-1": SURF },
+  trainersWaitFor: {
+    ...BOAT_STEPS,
+    ...ROUTE_115,
+    // Au fond du Site Météore, derrière la cascade.
+    "meteor-falls-2": { badge: "rain-badge" },
+  },
+  wildsWaitFor: { ...BOAT_STEPS, ...ROUTE_115 },
   starters: ["treecko", "torchic", "mudkip"],
   rivalStarters: {
     treecko: ["torchic", "combusken", "blaziken"],
@@ -150,6 +184,38 @@ export const HOENN_STORY = {
       gives: { takes: STEVEN_LETTER, flag: HoennFlag.LetterDelivered },
       after: [{ by: STEVEN, text: "hoenn.steven.bye" }],
     },
+    {
+      id: "devon-parts-delivery",
+      nodeId: "slateport-city",
+      label: "hoenn.visit.stern",
+      needs: { flag: HoennFlag.MuseumFreed },
+      before: [{ by: STERN, text: "hoenn.stern.thanks" }],
+      gives: { takes: DEVON_PARTS, flag: HoennFlag.DevonPartsDelivered, heals: true },
+      after: [{ by: STERN, text: "hoenn.stern.wattson" }],
+    },
+    {
+      id: "meteorite",
+      nodeId: "meteor-falls-2",
+      label: "hoenn.visit.meteorFalls",
+      before: [
+        { by: MAGMA_GRUNT, text: "hoenn.magma.meteorite" },
+        { by: ARCHIE, text: "hoenn.archie.chase" },
+      ],
+      gives: { flag: HoennFlag.MeteoriteStolen },
+      after: [{ text: "hoenn.meteorite.after" }],
+    },
+    {
+      id: "go-goggles",
+      nodeId: "lavaridge-town",
+      label: "hoenn.visit.may",
+      needs: { badge: "heat-badge" },
+      before: [
+        { by: MAY, text: "hoenn.may.goggles" },
+        { text: "hoenn.goggles.got", obtained: true },
+      ],
+      gives: { keyItems: ["go-goggles"], flag: HoennFlag.GoGoggles },
+      after: [{ by: MAY, text: "hoenn.may.norman" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -172,8 +238,14 @@ export const HOENN_STORY = {
       text: "hoenn.rival.rustboro",
       needs: { flag: HoennFlag.LetterReceived },
     },
+    {
+      nodeId: "route-110-2",
+      trainerPrefix: "hoenn-rival-route-110",
+      text: "hoenn.rival.route110",
+    },
   ],
   gymLocks: {
+    "mauville-city": { needs: { flag: HoennFlag.WallyMauville }, reason: "hoenn.lock.gymWally" },
     // Norman ne se bat contre son enfant, dans le jeu, qu'à partir de quatre badges.
     "petalburg-city": { needs: { badgeCount: 4 }, reason: "hoenn.lock.gymNorman" },
   },
@@ -188,6 +260,43 @@ export const HOENN_STORY = {
         flag: HoennFlag.DevonPartsSaved,
         text: "hoenn.reward.rusturfTunnel",
       },
+    },
+    {
+      id: "oceanic-museum",
+      nodeId: "slateport-city",
+      label: "hoenn.site.oceanicMuseum",
+      reward: { flag: HoennFlag.MuseumFreed, text: "hoenn.reward.oceanicMuseum" },
+    },
+    {
+      id: "seashore-house",
+      nodeId: "slateport-city",
+      label: "hoenn.site.slateportBeach",
+      reward: { flag: HoennFlag.SlateportBeach, text: "hoenn.reward.slateportBeach" },
+    },
+    {
+      id: "trick-house",
+      nodeId: "route-110-2",
+      label: "hoenn.site.trickHouse",
+      reward: { flag: HoennFlag.TrickHouse, text: "hoenn.reward.trickHouse" },
+    },
+    {
+      id: "wally-mauville",
+      nodeId: "mauville-city",
+      label: "hoenn.site.wallyMauville",
+      reward: { flag: HoennFlag.WallyMauville, text: "hoenn.reward.wallyMauville" },
+    },
+    {
+      id: "mt-chimney",
+      nodeId: "mt-chimney",
+      label: "hoenn.site.mtChimney",
+      reward: { flag: HoennFlag.ChimneyFreed, text: "hoenn.reward.mtChimney" },
+    },
+    {
+      id: "jagged-pass",
+      nodeId: "mt-chimney",
+      label: "hoenn.site.jaggedPass",
+      lock: { needs: { flag: HoennFlag.ChimneyFreed }, reason: "hoenn.lock.jaggedPass" },
+      reward: { flag: HoennFlag.JaggedPass, text: "hoenn.reward.jaggedPass" },
     },
   ],
   legends: [],
@@ -215,11 +324,42 @@ export const HOENN_STORY = {
     },
     { between: ["route-103-2", "route-103-3"], ...NEEDS_SURF },
     { between: ["route-105-1", "island-cave"], ...NEEDS_SURF },
-    { between: ["rustboro-city", "route-115-1"], ...NEEDS_SURF },
+    { between: ["route-108-1", "abandoned-ship"], ...NEEDS_SURF },
+    { between: ["route-110-3", "new-mauville"], ...NEEDS_SURF },
+    { between: ["route-118-1", "route-118-2"], ...NEEDS_SURF },
+    { between: ["route-134-1", "slateport-city"], ...NEEDS_SURF },
+    {
+      between: ["rustboro-city", "route-115-1"],
+      needs: { flag: HoennFlag.MeteoriteStolen },
+      reason: "hoenn.lock.route115",
+    },
+    {
+      between: ["meteor-falls-2", "meteor-falls-west"],
+      needs: { flag: HoennFlag.MeteoriteStolen },
+      reason: "hoenn.lock.meteorFalls",
+    },
+    {
+      between: ["route-111-1", "route-111-2"],
+      needs: { badge: "dynamo-badge" },
+      reason: "hoenn.lock.route111",
+    },
+    { between: ["route-111-3", "route-111-4"], ...NEEDS_GOGGLES },
+    { between: ["route-111-4", "route-111-5"], ...NEEDS_GOGGLES },
+    { between: ["route-111-3", "desert-ruins"], ...NEEDS_GOGGLES },
+    {
+      between: ["route-112-2", "mt-chimney"],
+      needs: { flag: HoennFlag.MeteoriteStolen },
+      reason: "hoenn.lock.cableCar",
+    },
+    {
+      between: ["route-112-2", "lavaridge-town"],
+      needs: { flag: HoennFlag.ChimneyFreed },
+      reason: "hoenn.lock.lavaridge",
+    },
   ],
-  // Tranche 1 du plan 326 : Poivressel vient ensuite.
+  // Tranche 2 du plan 326 : Norman et le Surf viennent ensuite.
   unfinished: {
-    between: [["dewford-town", "route-107-1"]],
+    between: [["route-118-1", "route-118-2"]],
     reason: "hoenn.lock.unfinished",
   },
   questSteps: [
@@ -231,6 +371,14 @@ export const HOENN_STORY = {
     flagStep(HoennFlag.BrineyBoat, "route-104-1"),
     badgeStep("leader-brawly", "dewford-town"),
     flagStep(HoennFlag.LetterDelivered, "granite-cave"),
+    flagStep(HoennFlag.MuseumFreed, "slateport-city"),
+    flagStep(HoennFlag.DevonPartsDelivered, "slateport-city"),
+    flagStep(HoennFlag.WallyMauville, "mauville-city"),
+    badgeStep("leader-wattson", "mauville-city"),
+    flagStep(HoennFlag.MeteoriteStolen, "meteor-falls-2"),
+    flagStep(HoennFlag.ChimneyFreed, "mt-chimney"),
+    badgeStep("leader-flannery", "lavaridge-town"),
+    flagStep(HoennFlag.GoGoggles, "lavaridge-town"),
   ],
   placesWithoutSighting: [
     "granite-cave",

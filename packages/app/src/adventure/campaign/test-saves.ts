@@ -50,6 +50,8 @@ export const TEST_SAVE_NAMES = [
   "hoenn-depart",
   "hoenn-roxanne",
   "hoenn-bastien",
+  "hoenn-voltere",
+  "hoenn-adriane",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -131,6 +133,32 @@ const UNTIL_LEAGUE = [...UNTIL_CINNABAR, "route-23-", "victory-road-"];
 const MYSTERY_EGG_VISITS = ["mystery-egg", "mystery-egg-delivery"];
 
 const HOENN_UNTIL_RUSTBORO = ["route-102-", "route-104-", "petalburg-woods-"];
+
+const HOENN_UNTIL_MAUVILLE = [
+  ...HOENN_UNTIL_RUSTBORO,
+  "route-116-",
+  "granite-cave",
+  "route-110-",
+  "route-117-",
+];
+const HOENN_UNTIL_LAVARIDGE = [
+  ...HOENN_UNTIL_MAUVILLE,
+  "rusturf-tunnel-",
+  "route-111-1",
+  "route-111-2",
+  "route-111-6",
+  "route-112-",
+  "route-113-",
+  "route-114-",
+];
+const HOENN_RIVALS = ["route-103-1", "rustboro-city", "route-110-2"];
+const HOENN_VISITS = [
+  "hoenn-pokedex",
+  "devon-letter",
+  "briney-cottage",
+  "steven-letter-delivery",
+  "devon-parts-delivery",
+];
 
 const UNTIL_GOLDENROD = [
   "route-30-",
@@ -520,6 +548,51 @@ const STORY_CHECKPOINTS = {
     potions: 6,
     sites: ["rusturf-tunnel"],
     gymBeforeLeader: "dewford-town",
+  },
+  // Devant Voltère : le Pack Devon est livré, Timmy est battu.
+  "hoenn-voltere": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "mauville-city",
+    lastCenter: "mauville-city",
+    team: [
+      { species: "starter", level: 25 },
+      { species: "ralts", level: 23 },
+      { species: "wingull", level: 23 },
+      { species: "shroomish", level: 23 },
+      { species: "poochyena", level: 23 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_MAUVILLE,
+    gyms: ["rustboro-city", "dewford-town"],
+    rivals: HOENN_RIVALS,
+    visits: HOENN_VISITS,
+    money: 14000,
+    potions: 8,
+    sites: ["rusturf-tunnel", "oceanic-museum", "wally-mauville"],
+    gymBeforeLeader: "mauville-city",
+  },
+  // Devant Adriane : la Team Magma a quitté le Mont Chimnée.
+  "hoenn-adriane": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "lavaridge-town",
+    lastCenter: "lavaridge-town",
+    team: [
+      { species: "starter", level: 34 },
+      { species: "ralts", level: 32 },
+      { species: "wingull", level: 32 },
+      { species: "shroomish", level: 32 },
+      { species: "poochyena", level: 32 },
+      { species: "numel", level: 31 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_LAVARIDGE,
+    gyms: ["rustboro-city", "dewford-town", "mauville-city"],
+    rivals: HOENN_RIVALS,
+    visits: [...HOENN_VISITS, "meteorite"],
+    money: 30000,
+    potions: 8,
+    sites: ["rusturf-tunnel", "oceanic-museum", "wally-mauville", "mt-chimney"],
+    gymBeforeLeader: "lavaridge-town",
   },
   "johto-depart": {
     region: AdventureRegionId.Johto,
