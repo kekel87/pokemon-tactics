@@ -423,6 +423,8 @@ export interface BattleOutcomeRewards {
   readonly moneyLost?: number;
   /** Argent du joueur une fois le combat compté. */
   readonly balance: number;
+  /** Nom du camp adverse sans dresseur, quand il en a un : un Pokémon Dominant. */
+  readonly wildSide?: string;
   readonly pokemon: readonly BattleOutcomeGrowth[];
 }
 

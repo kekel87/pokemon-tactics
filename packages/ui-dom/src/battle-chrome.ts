@@ -130,6 +130,7 @@ function buildVersus(
   perspectivePlayerId: string | undefined,
   config: UiDomConfig,
   rosterOf: (members: readonly BattleOutcomeMember[]) => HTMLElement,
+  wildSide: string,
 ): HTMLElement {
   const ordered = [...sides].sort(
     (a, b) =>
@@ -155,9 +156,7 @@ function buildVersus(
       column.append(busts);
     }
     const names =
-      side.trainers.length > 0
-        ? side.trainers.map((trainer) => trainer.name)
-        : [config.translate("battle.wildSide")];
+      side.trainers.length > 0 ? side.trainers.map((trainer) => trainer.name) : [wildSide];
     for (const text of names) {
       const name = el("span", "bc-versus-name");
       name.textContent = text;
@@ -205,7 +204,10 @@ function buildVictorySummary(
   };
 
   if (summary.sides !== undefined) {
-    parts.push(buildVersus(summary.sides, winnerId, perspectivePlayerId, config, rosterOf));
+    const wildSide = summary.rewards?.wildSide ?? config.translate("battle.wildSide");
+    parts.push(
+      buildVersus(summary.sides, winnerId, perspectivePlayerId, config, rosterOf, wildSide),
+    );
   } else if (summary.winnerTeam.length > 0) {
     parts.push(rosterOf(summary.winnerTeam));
   }
