@@ -48,7 +48,10 @@ const FR = {
   "parcel.got": "Tu obtiens le Colis de Chen.",
   "oak.parcel":
     "Ah, mon colis ! Merci, {name}. Tiens, en échange : un Pokédex, et cinq Poké Balls pour attraper des Pokémon sauvages.",
+  "oak.parcelOwned":
+    "Ah, mon colis ! Merci, {name}. Tu as déjà un Pokédex ? Alors voici cinq Poké Balls pour continuer à le remplir.",
   "parcel.reward": "Tu obtiens le Pokédex et 5 Poké Balls !",
+  "parcel.balls": "Tu obtiens 5 Poké Balls !",
   "oak.go":
     "Le monde t'attend ! Les Pokémon sauvages vivent dans les hautes herbes : cherche-les sur les routes.",
   "lock.north":
@@ -345,7 +348,10 @@ const EN: Partial<Record<StoryKey, string>> = {
   "parcel.got": "You obtained Oak's Parcel.",
   "oak.parcel":
     "Ah, my parcel! Thank you, {name}. Here, in exchange: a Pokédex, and five Poké Balls to catch wild Pokémon.",
+  "oak.parcelOwned":
+    "Ah, my parcel! Thank you, {name}. You already have a Pokédex? Then here are five Poké Balls to keep filling it.",
   "parcel.reward": "You obtained the Pokédex and 5 Poké Balls!",
+  "parcel.balls": "You obtained 5 Poké Balls!",
   "oak.go": "The world awaits! Wild Pokémon live in tall grass: search for them along the routes.",
   "lock.north": "An old man blocks the way: \"You can't pass! I haven't had my coffee yet.\"",
   "lock.parcel": "You have an errand to run for Prof. Oak before going further.",

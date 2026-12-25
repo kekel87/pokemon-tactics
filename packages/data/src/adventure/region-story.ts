@@ -99,6 +99,8 @@ export interface SpokenLine<Text extends string> {
   readonly text: Text;
   /** Un objet ou un Pokémon obtenu : la réplique joue le jingle des jeux. */
   readonly obtained?: true;
+  /** L'objet clé `item` déjà en poche (reçu dans une autre région), `text` remplace la réplique ; sans lui, elle saute. */
+  readonly ifOwned?: { readonly item: string; readonly text?: Text };
 }
 
 /** Ce qu'une visite change dans la partie. */
