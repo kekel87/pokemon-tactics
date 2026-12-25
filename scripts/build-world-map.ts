@@ -1,5 +1,5 @@
 /**
- * Extrait la carte du monde d'une région du prototype P10 (plans 253 et 322) : graphe, arbres, cadre.
+ * Extrait la carte du monde d'une région du prototype P10 (plans 253, 322 et 326) : graphe, arbres, cadre.
  *
  * Source (hors git) : `assets-src/references/aventure/poc-carte/iterations/p10-kanto/japon.json`, produit par
  * `assets-src/poc-carte/iterations/p10-kanto/outils/kanto_p10.py`. Sortie commitée : le module TypeScript
@@ -7,7 +7,7 @@
  * (pixels de carte), chaque tracé coudé à angle droit (`elbows`). Ses forêts traversées reçoivent des arbres de plus,
  * tirés ici sur la terre et hors des tracés.
  *
- * Usage : pnpm build-world-map kanto|johto [--sources <dossier du prototype P10>]
+ * Usage : pnpm build-world-map kanto|johto|hoenn [--sources <dossier du prototype P10>]
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +19,7 @@ import { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-
 import { WorldMapUnlock } from "../packages/core/src/adventure/world-map-unlock.js";
 import { createPrng } from "../packages/core/src/utils/prng.js";
 import { P10_DIR, WORLD_MAP_SCALE } from "./world-map-frame.js";
+import { HOENN_MAP } from "./world-map-hoenn.js";
 import { JOHTO_MAP } from "./world-map-johto.js";
 import { KANTO_MAP } from "./world-map-kanto.js";
 import type { Coordinate, Crossing, Entrance, Point, RegionMap } from "./world-map-region.js";
@@ -29,7 +30,11 @@ const { values: options, positionals } = parseArgs({
   // Le dossier du prototype est hors git : un worktree lit celui du dépôt principal.
   options: { sources: { type: "string", default: resolve(ROOT, P10_DIR) } },
 });
-const REGION_MAPS: Readonly<Record<string, RegionMap>> = { kanto: KANTO_MAP, johto: JOHTO_MAP };
+const REGION_MAPS: Readonly<Record<string, RegionMap>> = {
+  kanto: KANTO_MAP,
+  johto: JOHTO_MAP,
+  hoenn: HOENN_MAP,
+};
 const MAP = regionMap(positionals[0]);
 
 function regionMap(region: string | undefined): RegionMap {
@@ -501,7 +506,11 @@ async function main(): Promise<void> {
       }
       const original = ids.get(edge.b);
       const moved = original === undefined ? undefined : MAP.movedPlaces[original];
-      const kind = moved?.from ? (moved.kind ?? "access") : EDGE_KINDS[edge.kind];
+      const kind = MAP.surfLinks?.has(`${ids.get(edge.a)}>${original}`)
+        ? WorldMapEdgeKind.Surf
+        : moved?.from
+          ? (moved.kind ?? "access")
+          : EDGE_KINDS[edge.kind];
       if (!kind) {
         throw new Error(`type de liaison hors région : ${edge.kind}`);
       }

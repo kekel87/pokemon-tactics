@@ -1,6 +1,7 @@
 /**
- * Retouches du relief de Kanto (plan 253), peintes à l'empaquetage dans les calques d'eau et de terre du prototype
- * P10 recadrés, avant leur agrandissement : le volcan de Cramois'Île et le lac devant la Caverne Azurée.
+ * Retouches du relief (plans 253 et 326), peintes à l'empaquetage dans les calques d'eau et de terre du prototype P10
+ * recadrés, avant leur agrandissement : le volcan de Cramois'Île, le lac devant la Caverne Azurée et les lacs que le
+ * prototype creuse sous cinq villes de Hoenn.
  *
  * Les règles reprennent celles qui ont peint le P10 (`outils/zones_p10.py`, hors git) pour que la retouche ne se
  * distingue pas du reste : rampe hypsométrique et ses quatre tons (éclairé au nord-ouest, normal, ombre, ombre
@@ -224,6 +225,15 @@ export class Relief {
     }
     const wave = WAVES.findIndex(same);
     return wave >= 0 ? wave : SEA_BANDS.length;
+  }
+
+  /** L'altitude d'un terrain déjà peint, au milieu de sa bande ; `null` pour l'eau, la plage et les courbes. */
+  landHeight(x: number, y: number): number | null {
+    const offset = (y * this.land.width + x) * 4;
+    const level = PALETTE.findIndex((shades) =>
+      shades.some((shade) => shade.every((value, c) => value === this.land.data[offset + c])),
+    );
+    return this.isLand(x, y) ? (LEVEL_HEIGHTS[level] ?? null) : null;
   }
 
   private put(layer: ReliefLayer, x: number, y: number, [r, g, b]: Rgb, alpha: number): void {
@@ -508,5 +518,83 @@ export function carveLake(relief: Relief, lake: Lake): void {
         relief.setLand(x, y, shore === 1 ? SAND_DARK : SAND);
       }
     }
+  }
+}
+
+/** Pixels d'un lac à combler, au plus : au-delà, ce n'est plus un lac mais la mer. */
+const LAKE_LIMIT = 4000;
+/** Largeur de plage à repeindre autour du lac comblé. */
+const LAKE_SHORE = 5;
+/** Passes de lissage du terrain gagné : la pente des bords gagne le milieu. */
+const LAKE_RELAX_STEPS = 400;
+
+/** L'altitude du milieu de chaque bande de la rampe, pour relire un terrain déjà peint. */
+const LEVEL_HEIGHTS = PALETTE.map((_, level) => {
+  const low = LIMITS[level - 1] ?? 0;
+  return (low + (LIMITS[level] ?? low + 800)) / 2;
+});
+
+/** Comble le lac qui contient ce point : le terrain des bords se prolonge jusqu'au milieu, plage comprise. */
+export function fillLake(relief: Relief, { x: seedX, y: seedY }: { x: number; y: number }): void {
+  const key = (x: number, y: number): string => `${x},${y}`;
+  const start: readonly [number, number] = [Math.round(seedX), Math.round(seedY)];
+  if (relief.isLand(...start)) {
+    throw new Error(`pas de lac en (${start})`);
+  }
+  const lake = new Map([[key(...start), start]]);
+  for (const [x, y] of lake.values()) {
+    for (const next of [
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ] as const) {
+      if (!relief.isLand(...next)) {
+        lake.set(key(...next), next);
+      }
+    }
+    if (lake.size > LAKE_LIMIT) {
+      throw new Error(`l'eau en (${start}) n'est pas un lac`);
+    }
+  }
+  const spots = [...lake.values()];
+  const xs = spots.map(([x]) => x);
+  const ys = spots.map(([, y]) => y);
+  const margin = LAKE_SHORE + 2;
+  const box: Box = {
+    x0: Math.min(...xs) - margin,
+    y0: Math.min(...ys) - margin,
+    w: Math.max(...xs) - Math.min(...xs) + 2 * margin + 1,
+    h: Math.max(...ys) - Math.min(...ys) + 2 * margin + 1,
+  };
+  const distance = distanceTo(box, (x, y) => lake.has(key(x, y)), LAKE_SHORE);
+  const repainted = (index: number): boolean => (distance[index] ?? 0) <= LAKE_SHORE;
+  let height: Float32Array = new Float32Array(box.w * box.h);
+  for (let index = 0; index < height.length; index++) {
+    const x = box.x0 + (index % box.w);
+    const y = box.y0 + Math.floor(index / box.w);
+    height[index] = repainted(index) ? LOWLAND : (relief.landHeight(x, y) ?? LOWLAND);
+  }
+  for (let step = 0; step < LAKE_RELAX_STEPS; step++) {
+    const smooth = blur(height, box.w, box.h, 1.6);
+    height = height.map((value, index) => (repainted(index) ? (smooth[index] ?? value) : value));
+  }
+  const levels = height.map((value, index) =>
+    levelOf(
+      value *
+        (1 +
+          0.3 * (relief.noise(box.x0 + (index % box.w), Math.floor(index / box.w), 9, 71) - 0.5)),
+    ),
+  );
+  for (let index = 0; index < height.length; index++) {
+    if (!repainted(index)) {
+      continue;
+    }
+    const x = box.x0 + (index % box.w);
+    const y = box.y0 + Math.floor(index / box.w);
+    const level = levels[index] ?? 0;
+    const contour = levels[index - 1] !== level || levels[index - box.w] !== level;
+    const tone = contour && relief.checker(x, y) ? 2 : 1;
+    relief.setLand(x, y, PALETTE[level]?.[tone] ?? SAND);
   }
 }

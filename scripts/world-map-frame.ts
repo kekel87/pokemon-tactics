@@ -7,6 +7,9 @@ export const KANTO_FRAME = { x: 1150, y: 1400, width: 1300, height: 960 } as con
 /** Le cadre de Johto (plan 322), avec les mêmes marges que Kanto autour des villes et de la Ligue. */
 export const JOHTO_FRAME = { x: 550, y: 1450, width: 1320, height: 1000 } as const;
 
+/** Le cadre de Hoenn (plan 326) : il touche les bords gauche et bas de la zone, où il n'y a que la mer. */
+export const HOENN_FRAME = { x: 0, y: 2075, width: 1300, height: 1120 } as const;
+
 /** Pixels de carte par pixel de zone P10 : la carte est deux fois plus grande que Red et les icônes. */
 export const WORLD_MAP_SCALE = 2;
 
