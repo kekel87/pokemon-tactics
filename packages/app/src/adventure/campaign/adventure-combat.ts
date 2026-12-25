@@ -135,7 +135,7 @@ export interface AdventureBattleOutcome {
 }
 
 const PLAYER_SPRITE = "red";
-/** Sprites de dresseurs empaquetés dans `sprites-base.bin` ; un absent retombe sur `gamin`. */
+/** Sprites de dresseurs empaquetés (`sprites-trainer-<id>.bin`) ; un absent retombe sur `gamin`. */
 const PACKED_TRAINER_SPRITES: ReadonlySet<string> = new Set([
   "red",
   "pierre",
