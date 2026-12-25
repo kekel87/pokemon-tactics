@@ -87,7 +87,7 @@ import {
   visitsAt,
 } from "./storyline";
 import { battleNames, trainerGroups } from "./trainer-groups";
-import { isPlural, type TrainerLineKey, trainerText } from "./trainer-text";
+import { isPlural, type TrainerLineKey, trainerName, trainerText } from "./trainer-text";
 import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
@@ -454,7 +454,7 @@ export class AdventureDirector {
     const names = battleNames(trainers);
     await this.host.dialogue.sayAll(
       trainers.map((trainer, index) => {
-        const name = names[index] ?? trainer.name;
+        const name = names[index] ?? trainerName(trainer);
         return {
           portrait: portraitOf(trainer),
           name,
@@ -675,8 +675,8 @@ export class AdventureDirector {
     await this.host.dialogue.say(
       leaderSpeech(leader, "intro") ?? {
         portrait: portraitOf(leader),
-        name: leader.name,
-        text: story("trainer.challenge", { trainer: leader.name }),
+        name: trainerName(leader),
+        text: story("trainer.challenge", { trainer: trainerName(leader) }),
       },
     );
     await this.fightIfAble({ kind: "trainer", nodeId, trainerIds: [leader.id] });
