@@ -1,6 +1,6 @@
 # Plan 326 : Aventure, Hoenn en solo
 
-**Statut : en cours** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
+**Statut : tranche 1 codée, en attente de recette** · Branche `aventure-hoenn`, partie de `grande-reunion`, facile à jeter : Johto n'est pas encore
 validé · Suite du plan 322, même méthode · Décisions relues : `decision-1211`, `1212`, `1217`, `1222`, `1228`, `1234`,
 `idee-reprendre-les-regions-telles-quelles`, `question-ouverte-courbe-de-progression-multi-regions`,
 `question-ouverte-trame-du-solo-quete-dialogues-starters`.
@@ -61,9 +61,20 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; Kanto et J
 - **Le rival est Flora** : le joueur est Red, et Émeraude donne le rival de l'autre genre.
 - **Le bateau de M. Marco** passe par les étapes des Routes 105 et 106. Leurs nageurs (niveau 26) et leurs sauvages
   (jusqu'au 35) attendent le Surf.
+- **Perdre contre Flora fait avancer la trame**, comme pour le rival de Kanto ; dans Émeraude il faut la battre.
+- **Red voyage sur sa monture de Surf** à bord du bateau : aucun sprite de bateau.
+- **Chenipotte devient toujours Armulys** : le jeu tire au sort.
 - **Aucune Méga-Évolution**, Rayquaza compris : pas de décision pour l'Aventure.
 - **Écartés** : Maison des Pièges après la première énigme, Marina, Zone de Combat, Île du Sud, Île Mirage.
 - **Emprunts** : sprites de grille de personnages proches, musiques de combat en place.
+
+## Résultat au robot, tranche 1
+
+Trois starters, graines 1 et 2, jusqu'au badge Poing : six parties sur six, de 27 à 57 combats, aucun constat (contrôles
+connus, non exhaustifs). Kanto (jusqu'à Mewtwo) et Johto (jusqu'à Lugia) rendent le même rapport qu'avant, ligne pour
+ligne. Sauvegardes de test : `hoenn-depart`, `hoenn-roxanne`, `hoenn-bastien`.
+
+Le point dur est le groupe de cinq élèves de l'Arène de Myokara : il bat quatre des six parties, une fois chacune.
 
 ## Risques
 
