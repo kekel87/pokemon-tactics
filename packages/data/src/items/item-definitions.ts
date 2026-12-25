@@ -293,9 +293,10 @@ function lansatBerry(): HeldItemHandler {
   };
 }
 
-function pickFristaStat(seed: number): StatName {
-  const index = Math.abs(Math.trunc(seed)) % FRISTA_STATS.length;
-  return FRISTA_STATS[index] ?? StatName.Attack;
+/** Among the stats that can still rise. */
+function pickFristaStat(pokemon: PokemonInstance, seed: number): StatName {
+  const raisable = FRISTA_STATS.filter((stat) => pokemon.statStages[stat] < 6);
+  return raisable[Math.abs(Math.trunc(seed)) % raisable.length] ?? StatName.Attack;
 }
 
 /** Baie Frista: at ≤25% HP (or 50% with Gloutonnerie) the holder gains +2 to a deterministic stat. */
@@ -304,7 +305,7 @@ function starfBerry(): HeldItemHandler {
   const boost = (pokemon: PokemonInstance, seed: number) =>
     raiseHolderStat(
       pokemon,
-      pickFristaStat(seed),
+      pickFristaStat(pokemon, seed),
       PINCH_BERRY_SPECIAL_STAGES * berryPotency(pokemon),
     );
   return {
@@ -1090,8 +1091,8 @@ const baseItemHandlers: HeldItemHandler[] = [
     // damaging hit, after which the holder is grounded again.
     id: HeldItemId.AirBalloon,
     leavesNothing: true,
-    onTypeImmunity: ({ moveType, hitsAirborne }) => ({
     popsBehindClone: true,
+    onTypeImmunity: ({ moveType, hitsAirborne }) => ({
       blocked: moveType === PokemonType.Ground && hitsAirborne !== true,
       events: [],
     }),

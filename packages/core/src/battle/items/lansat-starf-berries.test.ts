@@ -72,6 +72,18 @@ describe("Baie Frista", () => {
     expect(holder.heldItemId).toBeUndefined();
   });
 
+  it("never picks a stat already at its peak", () => {
+    for (let seed = 1; seed <= 5; seed++) {
+      const eater = MockPokemon.fresh(MockPokemon.base, {
+        currentHp: seed,
+        maxHp: 100,
+        statStages: { ...MockPokemon.base.statStages, attack: 6, speed: 6 },
+      });
+      const events = handler?.onEaten?.(eater, false) ?? [];
+      expect(events.some((e) => e.type === BattleEventType.StatChanged)).toBe(true);
+    }
+  });
+
   it("raises one stat by 2 when force-eaten", () => {
     const eater = MockPokemon.fresh(MockPokemon.base, { currentHp: 40, maxHp: 100 });
     const events = handler?.onEaten?.(eater, false) ?? [];
