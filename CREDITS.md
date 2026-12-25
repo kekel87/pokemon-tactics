@@ -41,9 +41,9 @@ Custom isometric tiles generated from Pokémon Mystery Dungeon textures — same
 - Flying and decorative Pokémon: PMDCollab sprites (above). Town, place, tree and cloud icons: drawn for
   this project.
 - Dialogue portraits (Prof. Oak, Red, Blue, Silver, Gym Leaders, Elite Four, Team Rocket and its executives,
-  Hoenn's characters, Team Aqua, Team Magma, trainer classes): Game Freak trainer sprites served by
-  [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/); the Mom, Prof. Elm and Mr. Briney
-  portraits are by kyledove, also via Showdown.
+  Hoenn's characters, Team Aqua, Team Magma, Sinnoh's characters, Team Galactic, trainer classes): Game Freak
+  trainer sprites served by [Pokémon Showdown](https://play.pokemonshowdown.com/sprites/trainers/); the Mom,
+  Prof. Elm, Mr. Briney, Prof. Rowan and Charon portraits are by kyledove, also via Showdown.
 - Adventure item and badge icons: [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (© Nintendo / Game
   Freak).
 - Trainer data, wild encounters and evolutions: [pret/pokefirered](https://github.com/pret/pokefirered);
