@@ -61,6 +61,7 @@ export const TEST_SAVE_NAMES = [
   "hoenn-ligue",
   "hoenn-marc",
   "hoenn-fini",
+  "hoenn-groudon",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -827,12 +828,12 @@ const STORY_CHECKPOINTS = {
     position: "ever-grande-city",
     lastCenter: "ever-grande-city",
     team: [
-      { species: "starter", level: 68 },
-      { species: "ralts", level: 67 },
-      { species: "wingull", level: 66 },
-      { species: "shroomish", level: 65 },
-      { species: "poochyena", level: 65 },
-      { species: "numel", level: 64 },
+      { species: "starter", level: 73 },
+      { species: "ralts", level: 72 },
+      { species: "wingull", level: 71 },
+      { species: "shroomish", level: 70 },
+      { species: "poochyena", level: 70 },
+      { species: "numel", level: 69 },
     ],
     clearedPrefixes: [...HOENN_UNTIL_SKY_PILLAR, "victory-road-"],
     gyms: HOENN_GYMS,
@@ -1104,6 +1105,13 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   // Le Conseil des 4 battu, devant le Maître.
   champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
   "hoenn-marc": { ...STORY_CHECKPOINTS["hoenn-ligue"], siteBeforeLast: "hoenn-elite-four" },
+  // Devant Groudon : le Centre Météo a dit où il se cache, et Kyogre aussi.
+  "hoenn-groudon": {
+    ...STORY_CHECKPOINTS["hoenn-fini"],
+    position: "route-115-2",
+    lastCenter: "rustboro-city",
+    visits: [...HOENN_VISITS_UNTIL_LEAGUE, "weather-report"],
+  },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
