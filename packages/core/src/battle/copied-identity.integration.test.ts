@@ -102,6 +102,7 @@ describe("talents read what a mon presents, not what it is underneath", () => {
     };
     expect(raised(10, 90)?.[StatName.Attack]).toBe(1);
     expect(raised(90, 10)?.[StatName.SpAttack]).toBe(1);
+    expect(raised(50, 50)?.[StatName.SpAttack]).toBe(1);
   });
 });
 
