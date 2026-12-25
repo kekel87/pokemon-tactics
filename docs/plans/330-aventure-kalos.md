@@ -37,7 +37,7 @@ sauvages et les dresseurs, `pnpm build-kalos-terrain` puis `build-world-map` et 
 |---|---|---|
 | Étapes, villes et lieux | 129, reliés par 131 liaisons | `kalos-map.ts` (généré) |
 | Étapes avec des sauvages | 104 | `kalos-encounters.ts` (généré) |
-| Dresseurs | 336 | `kalos-trainers.ts` (généré) |
+| Dresseurs | 326 | `kalos-trainers.ts` (généré) |
 | Trame | 38 étapes de quête, 7 lieux à étapes | `kalos-story.ts` ; textes dans `packages/app/src/adventure/story/kalos-text.ts` |
 
 Socle partagé, à réutiliser pour les régions suivantes : `scripts/wiki-sources.ts` (relevé), `sketch-terrain.ts`
@@ -99,8 +99,8 @@ Gelée) et Vincent (Route Victoire).
 - **L'oiseau légendaire attend à l'Antre Néréen** dès la Ligue, sans parcourir la région d'abord.
 - **Les fossiles** se choisissent au labo de Roche-sur-Gliffe, sans passer par l'objet.
 - **Verrous ajoutés** pour garder l'ordre du jeu : Routes 4, 10, 13, 16 et 21 attendent le badge d'avant.
-- **Lysandre n'a pas de réplique propre avant ses combats**, seulement après : le socle ne la prévoit pas pour un chef
-  d'équipe.
+- **Les combats en équipe avec Serena** (Route 7, Grotte Étincelante, Usine de Poké Balls, Repaire Team Flare) se
+  jouent seul : elle n'y est pas une adversaire. Sur la Route 7, Trovato puis Tierno te défient l'un après l'autre.
 - **Le TGV** est en pointillés, d'Illumis à Batisques.
 - **La carte** : le désert de la Route 13 et le mont de la Route Victoire sont ajoutés au relief réel.
 - **Portraits** : ceux de Showdown ; Ancolie et Cyane, absentes, portent la tenue de la Team Flare.
