@@ -34,6 +34,7 @@ import {
   AdventureRegionId,
   loadHoennWorldMap,
   loadJohtoWorldMap,
+  loadKalosWorldMap,
   loadKantoWorldMap,
   loadSinnohWorldMap,
   loadUnovaWorldMap,
@@ -42,10 +43,12 @@ import { contentHash } from "./content-hash.js";
 import {
   HOENN_FRAME,
   JOHTO_FRAME,
+  KALOS_FRAME,
   KANTO_FRAME,
   P10_DIR,
   P11_SPRITES_DIR,
   P12_UNOVA_DIR,
+  P13_KALOS_DIR,
   SINNOH_FRAME,
   UNOVA_FRAME,
   WORLD_MAP_SCALE,
@@ -180,6 +183,12 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     sources: P12_UNOVA_DIR,
     frame: UNOVA_FRAME,
     loadMap: loadUnovaWorldMap,
+    decor: [],
+  },
+  [AdventureRegionId.Kalos]: {
+    sources: P13_KALOS_DIR,
+    frame: KALOS_FRAME,
+    loadMap: loadKalosWorldMap,
     decor: [],
   },
 };

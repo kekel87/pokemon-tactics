@@ -14,6 +14,7 @@ import {
   type AdventureRegion,
   HOENN_REGION,
   JOHTO_REGION,
+  KALOS_REGION,
   KANTO_REGION,
   SINNOH_REGION,
   UNOVA_REGION,
@@ -33,6 +34,7 @@ const ALL_REGIONS: readonly AdventureRegion<string>[] = [
   HOENN_REGION,
   SINNOH_REGION,
   UNOVA_REGION,
+  KALOS_REGION,
 ];
 
 /** Ce qu'une région a de propre ; les listes d'étapes sont triées. */

@@ -8,6 +8,10 @@ import { JOHTO_ENCOUNTERS } from "./johto-encounters";
 import { JOHTO_STORY } from "./johto-story";
 import { JOHTO_TRAINERS } from "./johto-trainers";
 import { loadJohtoWorldMap } from "./johto-world-map";
+import { KALOS_ENCOUNTERS } from "./kalos-encounters";
+import { KALOS_STORY } from "./kalos-story";
+import { KALOS_TRAINERS } from "./kalos-trainers";
+import { loadKalosWorldMap } from "./kalos-world-map";
 import { KANTO_ENCOUNTERS } from "./kanto-encounters";
 import { KANTO_STORY } from "./kanto-story";
 import { KANTO_TRAINERS } from "./kanto-trainers";
@@ -29,6 +33,7 @@ export const AdventureRegionId = {
   Hoenn: "hoenn",
   Sinnoh: "sinnoh",
   Unova: "unova",
+  Kalos: "kalos",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -108,4 +113,15 @@ export const UNOVA_REGION = {
   encounters: UNOVA_ENCOUNTERS,
   story: UNOVA_STORY,
   loadWorldMap: loadUnovaWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const KALOS_REGION = {
+  id: AdventureRegionId.Kalos,
+  name: "region.kalos",
+  lastDexNumber: 721,
+  music: { trainer: "xy-trainer", leader: "xy-gym" },
+  trainers: KALOS_TRAINERS,
+  encounters: KALOS_ENCOUNTERS,
+  story: KALOS_STORY,
+  loadWorldMap: loadKalosWorldMap,
 } as const satisfies AdventureRegion<string>;

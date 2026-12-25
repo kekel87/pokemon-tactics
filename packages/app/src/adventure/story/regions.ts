@@ -5,6 +5,7 @@ import {
   badgesOf,
   HOENN_REGION,
   JOHTO_REGION,
+  KALOS_REGION,
   KANTO_REGION,
   type RegionRival,
   SINNOH_REGION,
@@ -20,6 +21,7 @@ export const REGIONS: Readonly<Record<AdventureRegionId, AdventureRegion<StoryKe
   [AdventureRegionId.Hoenn]: HOENN_REGION,
   [AdventureRegionId.Sinnoh]: SINNOH_REGION,
   [AdventureRegionId.Unova]: UNOVA_REGION,
+  [AdventureRegionId.Kalos]: KALOS_REGION,
 };
 
 export const ALL_REGIONS: readonly AdventureRegion<StoryKey>[] = Object.values(REGIONS);

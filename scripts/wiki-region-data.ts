@@ -25,10 +25,10 @@ export type TrainerClasses = Readonly<Record<string, readonly [string, string, s
 
 /** Les sbires de l'équipe adverse : ils ont leur clé de place (`page@team`) et un nom sans prénom. */
 export interface Grunts {
-  readonly className: string;
+  /** Classe de Bulbapedia → le nom affiché. */
+  readonly names: Readonly<Record<string, string>>;
   readonly team: string;
   readonly classId: string;
-  readonly name: string;
 }
 
 export interface WikiRegion {
@@ -81,13 +81,17 @@ const shown = (text: string): string =>
     .replace(/<br ?\/?>.*?(?=\|)/g, "")
     .replace(/<[^>]*>/g, "");
 
+/** Un paramètre nommé (`game=6`), hors des cases de la fiche. */
+const NAMED_CELL = /^\w+=/;
 const TEAM_START = 5;
 /** Numéro, espèce, sexe, niveau, objet. */
 const TEAM_CELLS = 5;
 
 /** L'espèce sous le nom qu'en donnent les décompilations, que `speciesId` connaît. */
 const wikiSpecies = (name: string): string =>
-  speciesId(`SPECIES_${name.trim().toUpperCase().replace(/['.]/g, "").replace(/[ -]/g, "_")}`);
+  speciesId(
+    `SPECIES_${name.normalize("NFD").replace(/\p{M}/gu, "").trim().toUpperCase().replace(/['.]/g, "").replace(/[ -]/g, "_")}`,
+  );
 
 const slug = (text: string): string =>
   text
@@ -96,6 +100,11 @@ const slug = (text: string): string =>
     .trim()
     .replace(/ +/g, "-")
     .toLowerCase();
+
+const POKEAPI_IDS: Readonly<Record<string, string>> = {
+  farfetchd: "farfetch-d",
+  flabebe: "flabe-be",
+};
 
 /** Les outils d'une région : tout se lit dans le relevé donné par `--sources`. */
 export function openWikiRegion({
@@ -128,12 +137,15 @@ export function openWikiRegion({
       `${locations.get(area.location_id)}${area.identifier ? `/${area.identifier}` : ""}`,
     ]),
   );
-  const speciesNames = new Map(
-    table("pokemon_species").map(({ id, identifier }) => [id, identifier]),
-  );
+  /** Les espèces sous leur id du jeu, que PokeAPI écrit parfois autrement. */
+  const species = table("pokemon_species").map((entry) => ({
+    ...entry,
+    identifier: POKEAPI_IDS[entry.identifier ?? ""] ?? entry.identifier ?? "",
+    id: entry.id ?? "",
+  }));
+  const speciesNames = new Map(species.map(({ id, identifier }) => [id, identifier]));
   const encounters = table("encounters").filter(({ version_id }) => version_id === version);
   const playable = new Set(playablePokemon.map(({ id }) => id));
-  const species = table("pokemon_species");
   const evolutionLevels = new Map(
     table("pokemon_evolution").map((entry) => [
       speciesNames.get(entry.evolved_species_id) ?? "",
@@ -242,7 +254,9 @@ export function openWikiRegion({
       if (entry === undefined || otherGame.test(entry)) {
         continue;
       }
-      const cells = shown(entry).split("|");
+      const cells = shown(entry)
+        .split("|")
+        .filter((cell) => !NAMED_CELL.test(cell));
       const [sprite = "", className = "", name = "", prize = "", size = ""] = cells;
       const team = Array.from({ length: Number(size) || 0 }, (_, index) => {
         const at = TEAM_START + index * TEAM_CELLS;
@@ -305,12 +319,13 @@ export function openWikiRegion({
     const count = (ids.get(key) ?? 0) + 1;
     ids.set(key, count);
     const id = count === 1 ? key : `${key}-${count}`;
-    if (className === grunts.className) {
+    const gruntName = grunts.names[className];
+    if (gruntName !== undefined) {
       return {
         id,
         kind: "rocket",
         classId: grunts.classId,
-        name: grunts.name,
+        name: gruntName,
         team,
         reward,
       };
@@ -358,7 +373,7 @@ export function openWikiRegion({
         (key) => key.startsWith(`${page}#`) && part.startsWith(key.split("#")[1] ?? ""),
       );
       const team = `${page}@${grunts.team}`;
-      return partKey ?? (className === grunts.className && team in places ? team : page);
+      return partKey ?? (className in grunts.names && team in places ? team : page);
     }
 
     const placed = new Map<string, AdventureTrainer[]>();

@@ -5,6 +5,7 @@
 import { type PersonalityHalf, suitsPersonality } from "./evolution-personality";
 import { HOENN_LEVEL_EVOLUTIONS } from "./hoenn-evolutions";
 import { JOHTO_LEVEL_EVOLUTIONS, type LevelEvolution } from "./johto-evolutions";
+import { KALOS_LEVEL_EVOLUTIONS } from "./kalos-evolutions";
 import { SINNOH_LEVEL_EVOLUTIONS } from "./sinnoh-evolutions";
 import { UNOVA_LEVEL_EVOLUTIONS } from "./unova-evolutions";
 
@@ -68,6 +69,7 @@ export const LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
   ...HOENN_LEVEL_EVOLUTIONS,
   ...SINNOH_LEVEL_EVOLUTIONS,
   ...UNOVA_LEVEL_EVOLUTIONS,
+  ...KALOS_LEVEL_EVOLUTIONS,
 ];
 
 /** Ce qui décide de son évolution ; sans `personality`, la moitié basse. */
@@ -117,6 +119,11 @@ export const ITEM_EVOLUTIONS: readonly ItemEvolution[] = [
   { from: "porygon", to: "porygon2", item: "linking-cord" },
   { from: "boldore", to: "gigalith", item: "linking-cord" },
   { from: "gurdurr", to: "conkeldurr", item: "linking-cord" },
+  // Tenus en échange dans le jeu : Sachet Senteur et Chantibonbon.
+  { from: "spritzee", to: "aromatisse", item: "linking-cord" },
+  { from: "swirlix", to: "slurpuff", item: "linking-cord" },
+  { from: "phantump", to: "trevenant", item: "linking-cord" },
+  { from: "pumpkaboo", to: "gourgeist", item: "linking-cord" },
   { from: "karrablast", to: "escavalier", item: "linking-cord" },
   { from: "pansage", to: "simisage", item: "leaf-stone" },
   { from: "munna", to: "musharna", item: "moon-stone" },
