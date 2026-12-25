@@ -1,4 +1,9 @@
-import { AdventureRegionId, loadJohtoWorldMap, loadKantoWorldMap } from "@pokemon-tactic/data";
+import {
+  AdventureRegionId,
+  loadHoennWorldMap,
+  loadJohtoWorldMap,
+  loadKantoWorldMap,
+} from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import {
   arrivalEvent,
@@ -98,6 +103,8 @@ describe("test saves", () => {
     ["hoenn-adriane", "lavaridge-town", "leader-flannery"],
     ["hoenn-norman", "petalburg-city", "leader-norman"],
     ["hoenn-alizee", "fortree-city", "leader-winona"],
+    ["hoenn-levy-tatia", "mossdeep-city", "leader-tate-and-liza"],
+    ["hoenn-juan", "sootopolis-city", "leader-juan"],
     ["johto-blanche", "goldenrod-city", "leader-whitney"],
     ["johto-mortimer", "ecruteak-city", "leader-morty"],
     ["johto-jasmine", "olivine-city", "leader-jasmine"],
@@ -121,16 +128,37 @@ describe("test saves", () => {
     expect(lockedNodes(save, (await loadJohtoWorldMap()).edges).has(quest)).toBe(false);
   });
 
+  it.each([
+    ["hoenn-atalanopolis", "sootopolis-city"],
+    ["hoenn-rayquaza", "victory-road-south"],
+    ["hoenn-ligue", "ever-grande-city"],
+    ["hoenn-marc", "ever-grande-city"],
+    ["hoenn-fini", "sky-pillar"],
+  ] as const)("%s: the quest marker points at %s, reachable from there", async (name, quest) => {
+    const save = buildTestSave(name);
+    expect(nextQuestNode(save)).toBe(quest);
+    expect(lockedNodes(save, (await loadHoennWorldMap()).edges).has(quest)).toBe(false);
+  });
+
+  it("before Rayquaza: the city is saved, and it waits at the Sky Pillar", () => {
+    expect(legendAt(buildTestSave("hoenn-rayquaza"), "sky-pillar")?.species).toBe("rayquaza");
+    expect(legendAt(buildTestSave("hoenn-atalanopolis"), "sky-pillar")).toBeNull();
+  });
+
   it("before Lugia: the League of Johto is won, Lugia waits", () => {
     expect(legendAt(buildTestSave("johto-lugia"), "whirl-islands")?.species).toBe("lugia");
   });
 
-  it.each(["cramois-ile", "kanto-fini", "johto-ligue", "johto-lugia"] as const)(
-    "%s holds the Master Ball its finished places gave",
-    (name) => {
-      expect(buildTestSave(name).bag["master-ball"]).toBe(1);
-    },
-  );
+  it.each([
+    "cramois-ile",
+    "kanto-fini",
+    "johto-ligue",
+    "johto-lugia",
+    "hoenn-levy-tatia",
+    "hoenn-fini",
+  ] as const)("%s holds the Master Ball its finished places gave", (name) => {
+    expect(buildTestSave(name).bag["master-ball"]).toBe(1);
+  });
 
   it("Johto saves keep the levels and the moves of a played game", () => {
     const [starter] = buildTestSave("johto-albert").team;

@@ -79,8 +79,6 @@ export const HOENN_FR = {
     "Norman t'arrête à la porte : « Reviens me défier quand tu auras quatre badges. Commence par Roxanne, à Mérouville. »",
   "hoenn.lock.rusturfTunnel":
     "Le chantier du tunnel est à l'arrêt. Rien ne presse : l'Arène de Mérouville d'abord.",
-  "hoenn.lock.unfinished":
-    "Hoenn s'arrête ici pour l'instant : la suite arrivera avec le reste de l'Aventure.",
   "hoenn.site.rusturfTunnel": "Poursuivre le voleur",
   "hoenn.reward.rusturfTunnel":
     "Le sbire de la Team Aqua s'enfuit. Tu récupères le Pack Devon, et Piko, le Goélise de M. Marco, est libre !",
@@ -252,6 +250,101 @@ export const HOENN_FR = {
     "Lévy : Hé hé… Surpris ? Tatia : Il y a deux champions ! Lévy : On est jumeaux ! Tatia : On n'a pas besoin de parler… Lévy : … pour savoir ce que pense l'autre ! Tatia : Sauras-tu battre notre duo ?",
   "leader.tate-and-liza.won":
     "Lévy : Quoi ?! Notre duo… Tatia : … a été brisé ! Lévy : Tant pis, tu as gagné… Tatia : Prends le Badge Esprit !\nDevant le Centre Spatial, des sbires de la Team Magma viennent d'arriver…",
+  "person.wallace": "Marc",
+  "hoenn.visit.titans": "Rejoindre le lac",
+  "hoenn.titans.fight":
+    "Au milieu d'Atalanopolis, Groudon et Kyogre se battent ! Le soleil brûle, puis des trombes d'eau s'abattent sur la ville.",
+  "hoenn.maxie.titans":
+    "L'Orbe Bleu ne calme pas Groudon… Nous avons éveillé ce que personne ne peut diriger.",
+  "hoenn.archie.titans":
+    "L'Orbe Rouge ne sert à rien non plus ! Si cette pluie continue, il n'y aura bientôt plus de terre du tout…",
+  "hoenn.steven.titans":
+    "{name}, tu es là ! La Grotte Origine s'ouvre au fond de la ville. Un certain Marc t'y attend : je crois que tu peux l'aider.",
+  "hoenn.lock.caveOfOrigin":
+    "Personne n'entre dans la Grotte Origine : c'est un lieu sacré d'Atalanopolis.",
+  "hoenn.visit.wallace": "Parler à Marc",
+  "hoenn.wallace.third":
+    "Alors c'est toi, {name} ? Je suis Marc, l'ancien champion d'Atalanopolis. Groudon et Kyogre ne sont pas seuls : il existe un troisième Pokémon de l'ancien temps, Rayquaza. Lui seul peut les apaiser.",
+  "hoenn.wallace.where":
+    "Mais où dort-il ? … Une tour, en pleine mer, sur la Route 131 ? Mais oui, le Pilier Céleste !",
+  "hoenn.wallace.skyPillar":
+    "Il n'y a pas une seconde à perdre : je pars devant et j'ouvre la porte. Rejoins-moi au Pilier Céleste !",
+  "hoenn.lock.skyPillar": "Une tour immense se dresse sur la mer. Sa porte est close.",
+  "hoenn.visit.skyPillar": "Monter au sommet",
+  "hoenn.rayquaza.sleeps":
+    "Au sommet du Pilier Céleste, un immense Pokémon vert dort, enroulé sur lui-même. Tu t'approches…",
+  "hoenn.rayquaza.flies":
+    "Rayquaza ouvre les yeux, pousse un cri et s'envole dans les nuages, droit vers Atalanopolis !",
+  "hoenn.rayquaza.descends":
+    "Rayquaza descend du ciel ! À son cri, Groudon et Kyogre cessent le combat et disparaissent, l'un sous la terre, l'autre au fond de la mer. Le ciel redevient bleu.",
+  "hoenn.maxie.orbs":
+    "La terre et la mer se valent… Arthur et moi, nous rapportons les Orbes au Mont Mémoria. C'est là qu'est leur place.",
+  "hoenn.wallace.thanks":
+    "{name}, Atalanopolis te doit beaucoup. Accepte ceci, de la part de toute la ville.",
+  "hoenn.waterfall.got":
+    "Tu obtiens la CS Cascade ! Avec le Badge Pluie, un Pokémon peut remonter une cascade.",
+  "hoenn.wallace.juan":
+    "L'Arène rouvre : Juan, mon maître, t'y attend. Quant à Rayquaza, il est reparti vers le Pilier Céleste. Si tu te sens de taille…",
+  "hoenn.lock.gymTitans":
+    "L'Arène d'Atalanopolis est fermée, et les habitants sont enfermés chez eux : Groudon et Kyogre se battent sur le lac !",
+  "leader.juan.intro":
+    "Sais-tu que c'est moi qui ai tout appris à Marc ? Je lui avais laissé l'Arène, et me voilà de retour. Mais assez parlé : sois témoin de notre art, une grande illusion sculptée dans l'eau !",
+  "leader.juan.won":
+    "Ahahaha, excellent ! Il te manque juste un peu d'élégance. Veux-tu que je te prête ma tenue ? … Je plaisante ! Voici le Badge Pluie.\nTu as les huit badges de Hoenn ? Alors, remonte la cascade de la Route 128 : la Ligue est à Éternara.",
+  "hoenn.lock.badges":
+    "Une cascade ferme le chemin de la Ligue. Seuls passent les dresseurs qui ont les huit badges de Hoenn.",
+  "hoenn.site.wallyVictoryRoad": "Timmy",
+  "hoenn.lock.wallyVictoryRoad":
+    "Timmy t'attend, son Gardevoir à ses côtés : « Cette fois, je ne perdrai pas. Pour les Pokémon qui m'ont donné du courage ! »",
+  "hoenn.reward.wallyVictoryRoad":
+    "Timmy sourit : « Tu es vraiment trop fort ! Mais un jour, je te rattraperai. Va, la Ligue est au bout de la Route Victoire ! »",
+  "leader.sidney.intro":
+    "Bienvenue ! Je suis Damien, du Conseil des 4. J'aime bien ton regard : tu vas m'offrir un beau combat. Allez, on s'amuse comme on ne peut le faire qu'à la Ligue !",
+  "leader.sidney.won":
+    "Ça alors, j'ai perdu ! Bah, c'était amusant, alors peu importe. File voir la suite !",
+  "leader.phoebe.intro":
+    "Ahahaha ! Je suis Spectra, du Conseil des 4. Je me suis entraînée au Mont Mémoria, et j'y ai appris à parler aux Pokémon Spectre. Essaie un peu de toucher les miens !",
+  "leader.phoebe.won": "Oh, zut. J'ai perdu… Vous êtes très liés, tes Pokémon et toi, ça se voit.",
+  "leader.glacia.intro":
+    "Je suis Glacia, du Conseil des 4. Je suis venue de loin jusqu'à Hoenn pour parfaire mon art de la glace, et je n'y ai trouvé que des adversaires trop faibles. Et toi ? J'aimerais tant me donner à fond !",
+  "leader.glacia.won":
+    "Tes Pokémon et toi… Quelle chaleur dans vos cœurs ! Ma glace ne pouvait pas y résister.",
+  "leader.drake.intro":
+    "Je suis Aragon, maître des dragons et dernier du Conseil des 4. Les Pokémon sont sauvages et libres : pour se battre à leurs côtés, sais-tu ce qu'il faut ? Si tu l'ignores, tu ne me battras jamais !",
+  "leader.drake.won":
+    "Superbe ! Il faut un cœur juste, et tu l'as. Avance : le Maître de la Ligue t'attend.",
+  "leader.wallace.intro":
+    "Je t'attendais. À Atalanopolis, tu as mis fin au désastre, tes Pokémon et toi d'un même élan. Alors voyons : à Hoenn, qui danse avec le plus d'élégance aux côtés de ses Pokémon ? Montre-le-moi, ici et maintenant !",
+  "leader.wallace.won":
+    "Moi, le Maître, je m'incline… C'était élégant, à en être agaçant, et absolument glorieux ! Tu es un grand dresseur.",
+  "hoenn.visit.weatherReport": "Relevés du Centre Météo",
+  "hoenn.weather.sun":
+    "Le chercheur te montre une carte : « Une sécheresse, au bord de la Route 115. Une grotte s'y est ouverte, et le sol tremble : Groudon, sans doute. »",
+  "hoenn.weather.rain":
+    "« Et il pleut sans arrêt sur la Route 127, au-dessus d'une fosse marine. Ce serait Kyogre que ça ne m'étonnerait pas. »",
+  "hoenn.visit.sealedChamber": "Lire les inscriptions",
+  "hoenn.sealed.braille":
+    "Des points en relief couvrent le mur : ils parlent de trois Pokémon de pierre, de glace et d'acier, enfermés il y a longtemps.",
+  "hoenn.sealed.open":
+    "Le sol tremble. Au loin, trois portes viennent de s'ouvrir : dans le désert, sur un îlot de la Route 105 et sur la Route 120.",
+  "hoenn.lock.sealed":
+    "De la pierre nue, sans porte ni fissure. Des points en relief y sont gravés, impossibles à comprendre.",
+  "hoenn.site.stevenCave": "Derrière la cascade",
+  "hoenn.lock.stevenCave":
+    "Une salle s'ouvre derrière la cascade. Personne, pour l'instant ; mais quelqu'un collectionne des pierres ici.",
+  "hoenn.reward.stevenCave":
+    "Pierre Rochard reprend sa route, à la recherche d'autres pierres rares.",
+  "leader.steven.intro":
+    "Tiens, c'est toi ? Je m'étonne que tu m'aies trouvé ici. Tu me prends peut-être pour un simple fou de pierres… Si tu viens me défier pour de bon, attends-toi au pire !",
+  "leader.steven.won":
+    "Je ne pensais pas que tu étais devenu si fort… Dès la Grotte Granite, j'ai senti que tu serais Maître un jour. J'ai souvent raison.",
+  "hoenn.gift.wynaut.place": "Vieille dame des bains",
+  "hoenn.gift.wynaut.text":
+    "La vieille dame des sources te confie un œuf… qui éclot aussitôt : c'est un {pokemon} !",
+  "hoenn.gift.fossil.place": "Labo des fossiles, Devon SARL",
+  "hoenn.gift.fossil.text": "Le chercheur ranime le fossile trouvé dans le désert. Lequel ?",
+  "hoenn.gift.beldum.text":
+    "Pierre Rochard est parti voyager. Sur la table, une lettre et une Poké Ball : il te confie son {pokemon}, son Pokémon préféré.",
   "badge.stone-badge": "Badge Roche",
   "badge.knuckle-badge": "Badge Poing",
   "badge.dynamo-badge": "Badge Dynamo",
@@ -336,8 +429,6 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     'Norman stops you at the door: "Come back when you have four Badges. Start with Roxanne, in Rustboro City."',
   "hoenn.lock.rusturfTunnel":
     "Work on the tunnel has stopped. No rush: Rustboro's Gym comes first.",
-  "hoenn.lock.unfinished":
-    "Hoenn stops here for now: what lies beyond will come with the rest of the Adventure.",
   "hoenn.site.rusturfTunnel": "Chase the thief",
   "hoenn.reward.rusturfTunnel":
     "The Team Aqua Grunt runs away. You recover the Devon Goods, and Peeko, Mr. Briney's Wingull, is free!",
@@ -505,6 +596,101 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Tate: Hehehe… Surprised? Liza: There are two Gym Leaders! Tate: We're twins! Liza: We don't need to talk… Tate: … to know what the other is thinking! Liza: Can you beat our combination?",
   "leader.tate-and-liza.won":
     "Tate: What?! Our combination… Liza: … was shattered! Tate: Oh well, you've won… Liza: Take the Mind Badge!\nTeam Magma Grunts have just shown up at the Space Center…",
+  "person.wallace": "Wallace",
+  "hoenn.visit.titans": "Go to the lake",
+  "hoenn.titans.fight":
+    "In the middle of Sootopolis City, Groudon and Kyogre are fighting! The sun scorches the city, then torrents of rain pour down.",
+  "hoenn.maxie.titans":
+    "The Blue Orb won't calm Groudon… We awakened something no one can control.",
+  "hoenn.archie.titans":
+    "The Red Orb is useless too! If this rain keeps up, soon there won't be any land left at all…",
+  "hoenn.steven.titans":
+    "{name}, you're here! The Cave of Origin lies at the back of the city. A man named Wallace is waiting inside: I think you can help him.",
+  "hoenn.lock.caveOfOrigin":
+    "No one may enter the Cave of Origin: it's a sacred place in Sootopolis City.",
+  "hoenn.visit.wallace": "Talk to Wallace",
+  "hoenn.wallace.third":
+    "So you're {name}? I'm Wallace, the former Sootopolis Gym Leader. Groudon and Kyogre aren't alone: there's a third Pokémon from ancient times, Rayquaza. Only it can calm them.",
+  "hoenn.wallace.where":
+    "But where does it sleep? … A tower out at sea, on Route 131? Of course, the Sky Pillar!",
+  "hoenn.wallace.skyPillar":
+    "There's not a moment to lose: I'll go ahead and open the door. Meet me at the Sky Pillar!",
+  "hoenn.lock.skyPillar": "A huge tower rises from the sea. Its door is sealed.",
+  "hoenn.visit.skyPillar": "Climb to the top",
+  "hoenn.rayquaza.sleeps":
+    "At the top of the Sky Pillar, a huge green Pokémon sleeps, coiled around itself. You step closer…",
+  "hoenn.rayquaza.flies":
+    "Rayquaza opens its eyes, lets out a cry and flies up into the clouds, straight toward Sootopolis City!",
+  "hoenn.rayquaza.descends":
+    "Rayquaza comes down from the sky! At its cry, Groudon and Kyogre stop fighting and vanish, one under the earth, the other to the bottom of the sea. The sky turns blue again.",
+  "hoenn.maxie.orbs":
+    "The land and the sea both matter… Archie and I will take the Orbs back to Mt. Pyre. That's where they belong.",
+  "hoenn.wallace.thanks":
+    "{name}, Sootopolis City owes you a great deal. Accept this, from the whole city.",
+  "hoenn.waterfall.got":
+    "You got HM Waterfall! With the Rain Badge, a Pokémon can climb a waterfall.",
+  "hoenn.wallace.juan":
+    "The Gym is open again: Juan, my mentor, is waiting for you. As for Rayquaza, it has gone back to the Sky Pillar. If you feel up to it…",
+  "hoenn.lock.gymTitans":
+    "The Sootopolis Gym is closed, and everyone is shut in at home: Groudon and Kyogre are fighting on the lake!",
+  "leader.juan.intro":
+    "Did you know it was I who taught Wallace everything? I had left him the Gym, and here I am again. But enough chatter: bear witness to our artistry, a grand illusion sculpted from water!",
+  "leader.juan.won":
+    "Ahahaha, excellent! You only lack a little elegance. Shall I lend you my outfit? … I jest! Here's the Rain Badge.\nDo you have all eight Hoenn Badges? Then climb the waterfall on Route 128: the League is in Ever Grande City.",
+  "hoenn.lock.badges":
+    "A waterfall closes the way to the League. Only trainers with all eight Hoenn Badges may pass.",
+  "hoenn.site.wallyVictoryRoad": "Wally",
+  "hoenn.lock.wallyVictoryRoad":
+    'Wally is waiting, Gardevoir at his side: "This time, I won\'t lose. For the Pokémon that gave me courage!"',
+  "hoenn.reward.wallyVictoryRoad":
+    'Wally smiles: "You really are strong! But one day, I\'ll catch up to you. Go on, the League is at the end of Victory Road!"',
+  "leader.sidney.intro":
+    "Welcome! I'm Sidney of the Elite Four. I like that look you're giving me: you'll give me a good match. Come on, let's enjoy a battle that can only happen at the League!",
+  "leader.sidney.won":
+    "Well, how do you like that? I lost! Eh, it was fun, so it doesn't matter. Go on ahead!",
+  "leader.phoebe.intro":
+    "Ahahaha! I'm Phoebe of the Elite Four. I trained on Mt. Pyre, where I learned to commune with Ghost-type Pokémon. Just try to land a hit on mine!",
+  "leader.phoebe.won":
+    "Oh, darn. I've gone and lost… You and your Pokémon share a strong bond, I can tell.",
+  "leader.glacia.intro":
+    "My name is Glacia, of the Elite Four. I traveled from afar to Hoenn to hone my ice skills, and I've only met weak challengers. What about you? I would so love to go all out!",
+  "leader.glacia.won":
+    "You and your Pokémon… How hot your spirits burn! My ice never stood a chance.",
+  "leader.drake.intro":
+    "I am Drake the Dragon master, last of the Elite Four. Pokémon are wild and free: do you know what it takes to battle alongside them? If you don't, you will never prevail over me!",
+  "leader.drake.won":
+    "Superb! It takes a virtuous heart, and you have one. Go on: the Champion is waiting for you.",
+  "leader.wallace.intro":
+    "Welcome, challenger. In Sootopolis City, you and your Pokémon put an end to the crisis as one. Now then: who in Hoenn can most elegantly dance with their Pokémon? Show me, right here and now!",
+  "leader.wallace.won":
+    "I, the Champion, fall in defeat… You were elegant, infuriatingly so, and utterly glorious! You are a truly noble trainer.",
+  "hoenn.visit.weatherReport": "Weather Institute readings",
+  "hoenn.weather.sun":
+    'The scientist shows you a map: "There\'s a drought by Route 115. A cave has opened there, and the ground is shaking: Groudon, no doubt."',
+  "hoenn.weather.rain":
+    '"And it never stops raining over Route 127, above a deep trench. I wouldn\'t be surprised if that were Kyogre."',
+  "hoenn.visit.sealedChamber": "Read the inscriptions",
+  "hoenn.sealed.braille":
+    "Raised dots cover the wall: they tell of three Pokémon of rock, ice and steel, sealed away long ago.",
+  "hoenn.sealed.open":
+    "The ground shakes. Far away, three doors have just opened: in the desert, on an islet of Route 105, and on Route 120.",
+  "hoenn.lock.sealed":
+    "Bare stone, with no door or crack. Raised dots are carved into it, impossible to understand.",
+  "hoenn.site.stevenCave": "Behind the waterfall",
+  "hoenn.lock.stevenCave":
+    "A chamber opens behind the waterfall. No one's here for now, but someone has been collecting stones.",
+  "hoenn.reward.stevenCave": "Steven Stone sets off again, in search of more rare stones.",
+  "leader.steven.intro":
+    "I'm amazed you knew where to find me. Maybe you think of me as just a rock maniac… If you're here for a serious challenge, expect the worst!",
+  "leader.steven.won":
+    "I had no idea you'd become so strong… Ever since Granite Cave, I had a feeling you'd be Champion one day. My predictions usually come true.",
+  "hoenn.gift.wynaut.place": "Old lady at the springs",
+  "hoenn.gift.wynaut.text":
+    "The old lady at the hot springs hands you an egg… which hatches right away: it's a {pokemon}!",
+  "hoenn.gift.fossil.place": "Devon fossil lab",
+  "hoenn.gift.fossil.text": "The scientist revives the fossil found in the desert. Which one?",
+  "hoenn.gift.beldum.text":
+    "Steven Stone is away on a journey. On the table, a letter and a Poké Ball: he leaves you his {pokemon}, his favorite Pokémon.",
   "badge.stone-badge": "Stone Badge",
   "badge.knuckle-badge": "Knuckle Badge",
   "badge.dynamo-badge": "Dynamo Badge",
@@ -591,8 +777,6 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Norman te detiene en la puerta: «Vuelve cuando tengas cuatro medallas. Empieza por Petra, en Ciudad Férrica».",
   "hoenn.lock.rusturfTunnel":
     "Las obras del túnel están paradas. No hay prisa: primero, el Gimnasio de Férrica.",
-  "hoenn.lock.unfinished":
-    "Hoenn termina aquí por ahora: lo que sigue llegará con el resto de la Aventura.",
   "hoenn.site.rusturfTunnel": "Perseguir al ladrón",
   "hoenn.reward.rusturfTunnel":
     "El recluta del Equipo Aqua huye. ¡Recuperas las Piezas Devon, y Peeko, el Wingull del Sr. Arenque, es libre!",
@@ -761,6 +945,100 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
     "Vito: Je, je… ¿Sorpresa? Leti: ¡Hay dos Líderes! Vito: ¡Somos mellizos! Leti: No nos hace falta hablar… Vito: … ¡para saber qué piensa el otro! Leti: ¿Podrás con nuestra combinación?",
   "leader.tate-and-liza.won":
     "Vito: ¡¿Qué?! Nuestra combinación… Leti: … ¡se ha roto! Vito: Qué remedio, has ganado… Leti: ¡Toma la Medalla Mente!\nUnos reclutas del Equipo Magma acaban de llegar al Centro Espacial…",
+  "person.wallace": "Plubio",
+  "hoenn.visit.titans": "Ir al lago",
+  "hoenn.titans.fight":
+    "¡En medio de Arrecípolis, Groudon y Kyogre luchan! El sol abrasa la ciudad y luego caen trombas de agua.",
+  "hoenn.maxie.titans":
+    "El Orbe Azul no calma a Groudon… Hemos despertado algo que nadie puede dominar.",
+  "hoenn.archie.titans":
+    "¡El Orbe Rojo tampoco sirve! Si sigue lloviendo así, pronto no quedará nada de tierra…",
+  "hoenn.steven.titans":
+    "¡{name}, has venido! La Cueva Ancestral está al fondo de la ciudad. Allí te espera un tal Plubio: creo que puedes ayudarle.",
+  "hoenn.lock.caveOfOrigin":
+    "Nadie entra en la Cueva Ancestral: es un lugar sagrado de Arrecípolis.",
+  "hoenn.visit.wallace": "Hablar con Plubio",
+  "hoenn.wallace.third":
+    "¿Así que tú eres {name}? Soy Plubio, el antiguo Líder de Arrecípolis. Groudon y Kyogre no están solos: hay un tercer Pokémon de tiempos remotos, Rayquaza. Solo él puede calmarlos.",
+  "hoenn.wallace.where":
+    "Pero ¿dónde duerme? … ¿Una torre en alta mar, en la Ruta 131? ¡Claro, el Pilar Celeste!",
+  "hoenn.wallace.skyPillar":
+    "No hay un segundo que perder: me adelanto y abro la puerta. ¡Nos vemos en el Pilar Celeste!",
+  "hoenn.lock.skyPillar": "Una torre inmensa se alza sobre el mar. Su puerta está cerrada.",
+  "hoenn.visit.skyPillar": "Subir a la cima",
+  "hoenn.rayquaza.sleeps":
+    "En la cima del Pilar Celeste, un enorme Pokémon verde duerme enroscado. Te acercas…",
+  "hoenn.rayquaza.flies":
+    "¡Rayquaza abre los ojos, lanza un grito y sale volando entre las nubes, directo hacia Arrecípolis!",
+  "hoenn.rayquaza.descends":
+    "¡Rayquaza baja del cielo! Al oír su grito, Groudon y Kyogre dejan de luchar y desaparecen, uno bajo tierra y el otro en el fondo del mar. El cielo vuelve a ser azul.",
+  "hoenn.maxie.orbs":
+    "La tierra y el mar valen lo mismo… Aquiles y yo devolveremos los Orbes al Monte Pírico. Ese es su sitio.",
+  "hoenn.wallace.thanks":
+    "{name}, Arrecípolis te debe mucho. Acepta esto, de parte de toda la ciudad.",
+  "hoenn.waterfall.got":
+    "¡Obtienes la MO Cascada! Con la Medalla Lluvia, un Pokémon puede remontar una cascada.",
+  "hoenn.wallace.juan":
+    "El Gimnasio vuelve a abrir: Galano, mi maestro, te espera. En cuanto a Rayquaza, ha regresado al Pilar Celeste. Si te ves capaz…",
+  "hoenn.lock.gymTitans":
+    "El Gimnasio de Arrecípolis está cerrado, y la gente se ha encerrado en casa: ¡Groudon y Kyogre luchan en el lago!",
+  "leader.juan.intro":
+    "¿Sabías que fui yo quien se lo enseñó todo a Plubio? Le había dejado el Gimnasio, y aquí estoy de nuevo. Pero basta de charla: ¡contempla nuestro arte, una gran ilusión esculpida en agua!",
+  "leader.juan.won":
+    "¡Ja, ja, ja, excelente! Solo te falta un poco de elegancia. ¿Te presto mi traje? … ¡Es broma! Aquí tienes la Medalla Lluvia.\n¿Tienes las ocho Medallas de Hoenn? Entonces remonta la cascada de la Ruta 128: la Liga está en Ciudad Colosalia.",
+  "hoenn.lock.badges":
+    "Una cascada cierra el camino a la Liga. Solo pasan quienes tienen las ocho Medallas de Hoenn.",
+  "hoenn.site.wallyVictoryRoad": "Blasco",
+  "hoenn.lock.wallyVictoryRoad":
+    "Blasco te espera, con Gardevoir a su lado: «Esta vez no perderé. ¡Por los Pokémon que me dieron valor!».",
+  "hoenn.reward.wallyVictoryRoad":
+    "Blasco sonríe: «¡Eres increíble! Pero algún día te alcanzaré. ¡Adelante, la Liga está al final de la Calle Victoria!».",
+  "leader.sidney.intro":
+    "¡Te doy la bienvenida! Soy Sixto, del Alto Mando. Me gusta esa mirada: me darás un buen combate. ¡Vamos a disfrutar como solo se puede en la Liga!",
+  "leader.sidney.won":
+    "¡Anda, he perdido! Bah, ha sido divertido, así que da igual. ¡Sigue adelante!",
+  "leader.phoebe.intro":
+    "¡Ja, ja, ja! Soy Fátima, del Alto Mando. Me entrené en el Monte Pírico, y allí aprendí a hablar con los Pokémon Fantasma. ¡A ver si consigues tocar a los míos!",
+  "leader.phoebe.won": "Vaya, he perdido… Se nota que tus Pokémon y tú estáis muy unidos.",
+  "leader.glacia.intro":
+    "Soy Nívea, del Alto Mando. Vine de lejos a Hoenn para perfeccionar mi arte del hielo, y solo he encontrado rivales débiles. ¿Y tú? ¡Me encantaría darlo todo!",
+  "leader.glacia.won":
+    "Tus Pokémon y tú… ¡Qué calor hay en vuestros corazones! Mi hielo no podía resistirlo.",
+  "leader.drake.intro":
+    "Soy Dracón, maestro de los dragones y último del Alto Mando. Los Pokémon son salvajes y libres: ¿sabes qué hace falta para luchar a su lado? ¡Si no lo sabes, nunca me vencerás!",
+  "leader.drake.won":
+    "¡Soberbio! Hace falta un corazón noble, y tú lo tienes. Avanza: te espera el Campeón de la Liga.",
+  "leader.wallace.intro":
+    "Te doy la bienvenida. En Arrecípolis, tus Pokémon y tú pusisteis fin al desastre. Veamos: ¿quién baila en Hoenn con más elegancia junto a sus Pokémon? ¡Demuéstramelo, aquí y ahora!",
+  "leader.wallace.won":
+    "Yo, el Campeón, me inclino ante ti… Ha sido elegante hasta dar rabia, ¡y absolutamente glorioso! Tu talento es admirable.",
+  "hoenn.visit.weatherReport": "Datos del Instituto Meteorológico",
+  "hoenn.weather.sun":
+    "El científico te enseña un mapa: «Hay sequía junto a la Ruta 115. Se ha abierto una cueva y el suelo tiembla: será Groudon».",
+  "hoenn.weather.rain":
+    "«Y no para de llover en la Ruta 127, sobre una fosa marina. No me extrañaría que fuera Kyogre».",
+  "hoenn.visit.sealedChamber": "Leer las inscripciones",
+  "hoenn.sealed.braille":
+    "Unos puntos en relieve cubren la pared: hablan de tres Pokémon de roca, hielo y acero, encerrados hace mucho.",
+  "hoenn.sealed.open":
+    "El suelo tiembla. A lo lejos se acaban de abrir tres puertas: en el desierto, en un islote de la Ruta 105 y en la Ruta 120.",
+  "hoenn.lock.sealed":
+    "Piedra lisa, sin puerta ni grieta. Tiene grabados unos puntos en relieve, imposibles de entender.",
+  "hoenn.site.stevenCave": "Tras la cascada",
+  "hoenn.lock.stevenCave":
+    "Tras la cascada se abre una sala. De momento no hay nadie, pero alguien colecciona piedras aquí.",
+  "hoenn.reward.stevenCave": "Máximo Peñas retoma su camino, en busca de más piedras raras.",
+  "leader.steven.intro":
+    "Me sorprende que me hayas encontrado aquí. Quizá pienses que solo soy un loco de las piedras… Si vienes a retarme en serio, ¡prepárate para lo peor!",
+  "leader.steven.won":
+    "No imaginaba que fueras tan fuerte… Desde la Cueva Granito tuve la corazonada de que llegarías a lo más alto. Suelo acertar.",
+  "hoenn.gift.wynaut.place": "Anciana de los baños",
+  "hoenn.gift.wynaut.text":
+    "La anciana de las termas te confía un huevo… que se abre enseguida: ¡es un {pokemon}!",
+  "hoenn.gift.fossil.place": "Laboratorio de fósiles de Devon",
+  "hoenn.gift.fossil.text": "El científico revive el fósil hallado en el desierto. ¿Cuál?",
+  "hoenn.gift.beldum.text":
+    "Máximo Peñas se ha ido de viaje. En la mesa hay una carta y una Poké Ball: te confía su {pokemon}, su Pokémon favorito.",
   "badge.stone-badge": "Medalla Piedra",
   "badge.knuckle-badge": "Medalla Puño",
   "badge.dynamo-badge": "Medalla Dinamo",
