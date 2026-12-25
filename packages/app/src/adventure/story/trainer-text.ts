@@ -1,4 +1,5 @@
-import { type AdventureTrainer, trainerCharacterFor } from "@pokemon-tactic/data";
+import { type AdventureTrainer, getTrainerName, trainerCharacterFor } from "@pokemon-tactic/data";
+import { getLanguage } from "../../i18n";
 import { story } from "./story-text";
 
 /** Les annonces d'un dresseur ; chacune a sa forme au pluriel (`…Plural`). */
@@ -7,6 +8,10 @@ export type TrainerLineKey =
   | "trainer.challenge"
   | "trainer.joins"
   | "trainer.rematch";
+
+/** Le nom d'un dresseur dans la langue du joueur : tout ce qui s'affiche passe par ici. */
+export const trainerName = (trainer: AdventureTrainer): string =>
+  getTrainerName(trainer, getLanguage());
 
 /** Un dresseur qui est deux personnes : les Jumelles. */
 export function isPlural({ classId, id }: AdventureTrainer): boolean {

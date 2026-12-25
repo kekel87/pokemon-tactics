@@ -46,6 +46,7 @@ import {
   siteOfTrainer,
 } from "../story/storyline";
 import { battleNames } from "../story/trainer-groups";
+import { trainerName } from "../story/trainer-text";
 import { recordWildSighting } from "../story/wild-sightings";
 import {
   type AdventureSave,
@@ -334,7 +335,7 @@ export function buildAdventureCombat(
       return;
     }
     context.trainerIds.push(id);
-    context.trainerNames[id] = names[index] ?? trainer.name;
+    context.trainerNames[id] = names[index] ?? trainerName(trainer);
     context.trainerPortraits[id] = portraitId(characterOf(trainer).portrait);
     context.levels[id] = Math.max(1, ...foes.map((foe) => foe.level));
   });
