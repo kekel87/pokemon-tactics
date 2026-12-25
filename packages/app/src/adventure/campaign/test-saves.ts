@@ -1914,7 +1914,8 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
     }
     save.team.push(owned);
   }
-  for (const visit of story.visits.filter(({ id }) => checkpoint.visits.includes(id))) {
+  const visits = story.visits.filter(({ id }) => checkpoint.visits.includes(id));
+  for (const visit of visits) {
     receiveGain(save, visit.gives);
   }
   save.bag[AdventureItemId.Potion] = checkpoint.potions;
@@ -1952,6 +1953,9 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
     save.defeatedTrainers.push(...siteLineup(save, siteId).map((trainer) => trainer.id));
     receiveSiteReward(save, site);
   }
+  // Un objet gagné dans un lieu, puis remis à quelqu'un, n'est plus en poche (le Pack Devon).
+  const handedOver = visits.map(({ gives }) => gives.takes);
+  save.keyItems = save.keyItems.filter((item) => !handedOver.includes(item));
   if (checkpoint.siteBeforeLast !== undefined) {
     const lineup = siteLineup(save, checkpoint.siteBeforeLast);
     save.defeatedTrainers.push(...lineup.slice(0, -1).map((trainer) => trainer.id));
