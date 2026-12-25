@@ -520,7 +520,7 @@ function itemRow(
 }
 
 /** L'icône d'un objet rare : toutes les CS partagent la même disquette. */
-function keyItemIcon(key: string): string {
+export function keyItemIcon(key: string): string {
   return key.startsWith("hm-") ? "hm" : key;
 }
 
