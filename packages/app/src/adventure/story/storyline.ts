@@ -37,14 +37,25 @@ export function hasKeyItem(save: AdventureSave, item: string): boolean {
 
 /** Tout ce que demande `condition` est-il rempli ? */
 function meets(save: AdventureSave, condition: StoryCondition | undefined): boolean {
-  const { badge, badgeCount, keyItem, flag, flags = [], rivalFought } = condition ?? {};
+  const {
+    badge,
+    badgeCount,
+    keyItem,
+    flag,
+    flags = [],
+    rivalFought,
+    seen,
+    caught,
+  } = condition ?? {};
   return (
     (badge === undefined || save.badges.includes(badge)) &&
     (badgeCount === undefined || regionBadgeCount(save) >= badgeCount) &&
     (keyItem === undefined || hasKeyItem(save, keyItem)) &&
     (flag === undefined || hasFlag(save, flag)) &&
     flags.every((each) => hasFlag(save, each)) &&
-    (rivalFought === undefined || hasFoughtRival(save, rivalFought))
+    (rivalFought === undefined || hasFoughtRival(save, rivalFought)) &&
+    (seen === undefined || seen.some((species) => save.seen.includes(species))) &&
+    (caught === undefined || caught.some((species) => save.caught.includes(species)))
   );
 }
 

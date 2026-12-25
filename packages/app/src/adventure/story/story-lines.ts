@@ -10,7 +10,7 @@ import type { AdventureSave } from "../campaign/adventure-save";
 import { requireAdventure } from "../campaign/adventure-store";
 import type { DialogueLine } from "../dialogue/dialogue-box";
 import { rivalPerson } from "./regions";
-import { leaderLine, type StoryKey, story } from "./story-text";
+import { itemName, leaderLine, type StoryKey, story } from "./story-text";
 import { trainerName } from "./trainer-text";
 
 /** Le jingle d'un objet obtenu (paquet de sons, `scripts/build-audio.ts`). */
@@ -27,7 +27,10 @@ const withPlayer = (params: StoryParams): StoryParams =>
 export function spokenLine(line: SpokenLine<StoryKey>, params: StoryParams = {}): DialogueLine {
   return {
     ...(line.by === undefined ? {} : { portrait: line.by.portrait, name: story(line.by.name) }),
-    text: story(line.text, withPlayer(params)),
+    text: story(
+      line.text,
+      withPlayer(line.item === undefined ? params : { ...params, item: itemName(line.item) }),
+    ),
     ...(line.obtained === true ? { jingle: ITEM_JINGLE } : {}),
   };
 }

@@ -1,4 +1,5 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
+import { kalosStoneVisits } from "./kalos-mega-stones";
 import {
   BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
@@ -316,6 +317,14 @@ export const KALOS_STORY = {
       gives: { flag: "kalos-parade" },
       rivalStepsIn: true,
     },
+    ...kalosStoneVisits({
+      sycamoreFought: SYCAMORE_LUMIOSE,
+      serenaFought: SERENA_KILOUDE,
+      glitteringFreed: KalosFlag.GlitteringFreed,
+      megaScene: KalosFlag.MegaScene,
+      frostCavernFreed: KalosFlag.FrostCavernFreed,
+      champion: KalosFlag.HallOfFame,
+    }),
   ],
   shops: {
     everywhere: SHOP_ITEMS,

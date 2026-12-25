@@ -17,6 +17,9 @@ export interface StoryCondition {
   readonly flags?: readonly string[];
   /** Début de l'id des dresseurs d'un combat du rival, gagné ou perdu (`RivalStage.trainerPrefix`). */
   readonly rivalFought?: string;
+  /** Au Pokédex, au moins une de ces espèces : croisée en combat (`seen`), ou possédée un jour (`caught`). */
+  readonly seen?: readonly string[];
+  readonly caught?: readonly string[];
 }
 
 /** Une condition et ce qu'on dit au joueur tant qu'elle manque. */
@@ -106,6 +109,8 @@ export interface StoryPerson<Text extends string> {
 export interface SpokenLine<Text extends string> {
   readonly by?: StoryPerson<Text>;
   readonly text: Text;
+  /** L'objet que nomme `{item}`. */
+  readonly item?: string;
   /** Un objet ou un Pokémon obtenu : la réplique joue le jingle des jeux. */
   readonly obtained?: true;
   /** L'objet clé `item` déjà en poche (reçu dans une autre région), `text` remplace la réplique ; sans lui, elle saute. */

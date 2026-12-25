@@ -1,7 +1,12 @@
-import { KALOS_REGION } from "@pokemon-tactic/data";
+import { KALOS_REGION, MEGA_RING } from "@pokemon-tactic/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLocalStorageStub } from "../../testing/local-storage-stub";
 import { playForRewards } from "../../testing/play-for-rewards";
+import { type AdventureSave, registerCaught, registerSeen } from "../campaign/adventure-save";
+import { requireAdventure } from "../campaign/adventure-store";
+import { isMegaStone } from "../campaign/mega-stones";
+import { receiveGain } from "./story-gain";
+import { visitsAt } from "./storyline";
 
 /** L'étape de la trame après laquelle chaque Pokémon unique s'ouvre, avec son niveau. */
 const LEGENDS_AFTER = {
@@ -36,4 +41,24 @@ describe("Kalos, one-time Pokemon and gifts (plan 330)", () => {
       });
     },
   );
+
+  it("every Mega Stone of X and Y is given once, the last ones to whoever knows the right Pokémon", async () => {
+    await playForRewards(KALOS_REGION, "froakie");
+    const story = requireAdventure();
+    const stonesIn = (save: AdventureSave) => save.keyItems.filter(isMegaStone);
+    const places = new Set(KALOS_REGION.story.visits.map(({ nodeId }) => nodeId));
+
+    expect(story.keyItems).toContain(MEGA_RING);
+    expect(stonesIn(story)).toHaveLength(21);
+
+    registerSeen(story, ["gastly"]);
+    registerCaught(story, ["charmeleon", "squirtle", "mewtwo"]);
+    for (const visit of [...places].flatMap((nodeId) => visitsAt(story, nodeId))) {
+      receiveGain(story, visit.gives);
+    }
+    const stones = stonesIn(story);
+    expect(stones).toHaveLength(27);
+    expect(new Set(stones).size).toBe(27);
+    expect([...places].flatMap((nodeId) => visitsAt(story, nodeId))).toEqual([]);
+  });
 });

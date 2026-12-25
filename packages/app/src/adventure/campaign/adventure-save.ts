@@ -5,6 +5,7 @@ import {
   computeCombatStats,
   createPrng,
   experienceForLevel,
+  type HeldItemId,
   type LevelUpMove,
   movesKnownAtLevel,
   Nature,
@@ -43,6 +44,8 @@ export interface OwnedPokemon {
   origin: AdventureRegionId;
   /** Pour les seules espèces à deux branches (Chenipotte, Coquiperl) : laquelle il suivra. */
   personality?: number;
+  /** La Méga-Gemme choisie parmi celles du Sac, pour une espèce qui en a deux (`mega-stones.ts`). */
+  megaStone?: HeldItemId;
 }
 
 /** Une capacité proposée à un Pokémon qui en connaît déjà quatre, en attente de la réponse du joueur. */

@@ -1,4 +1,5 @@
-import { personIdOf } from "@pokemon-tactic/data";
+import type { HeldItemId } from "@pokemon-tactic/core";
+import { loadData, personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
 import { elideBeforeParam } from "../../i18n/french-elision";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
@@ -169,6 +170,9 @@ const FR = {
   "item.hm-strength": "CS Force",
   "item.secret-key": "Clé Secrète",
   "item.mega-ring": "Méga-Anneau",
+  "megaStone.pickUp": "Ramasser la Méga-Gemme",
+  "megaStone.shines": "Une pierre brille par terre. Le Méga-Anneau lui répond.",
+  "megaStone.got": "Tu obtiens une {item} !",
   "leader.brock.intro":
     "Je suis Pierre, champion de l'Arène d'Argenta. Ma volonté est dure comme la roche !",
   "leader.brock.won": "J'ai sous-estimé ta force. Voici le Badge Roche, la preuve de ta victoire.",
@@ -280,6 +284,8 @@ const FR = {
   "panel.level": "N. {level}",
   "panel.buy": "Acheter ({price} ₽)",
   "panel.keyItems": "Objets rares",
+  "panel.megaStones": "Méga-Gemmes",
+  "panel.takeStone": "Prendre la {item}",
   "panel.healItems": "Soins",
   "panel.balls": "Poké Balls",
   "panel.badgeCase": "Badges",
@@ -485,6 +491,9 @@ const EN: Partial<Record<StoryKey, string>> = {
   "item.hm-strength": "HM Strength",
   "item.secret-key": "Secret Key",
   "item.mega-ring": "Mega Ring",
+  "megaStone.pickUp": "Pick up the Mega Stone",
+  "megaStone.shines": "A stone shines on the ground. Your Mega Ring responds to it.",
+  "megaStone.got": "You obtained the {item}!",
   "leader.brock.intro": "I'm Brock, Pewter's Gym Leader. My will is as hard as rock!",
   "leader.brock.won":
     "I underestimated you. Here, take the Boulder Badge as proof of your victory.",
@@ -589,6 +598,8 @@ const EN: Partial<Record<StoryKey, string>> = {
   "panel.level": "Lv. {level}",
   "panel.buy": "Buy ({price} ₽)",
   "panel.keyItems": "Key items",
+  "panel.megaStones": "Mega Stones",
+  "panel.takeStone": "Take the {item}",
   "panel.healItems": "Medicine",
   "panel.balls": "Poké Balls",
   "panel.badgeCase": "Badges",
@@ -879,6 +890,9 @@ const ES: Record<StoryKey, string> = {
   "item.hm-strength": "MO Fuerza",
   "item.secret-key": "Llave Secreta",
   "item.mega-ring": "Mega-Aro",
+  "megaStone.pickUp": "Recoger la megapiedra",
+  "megaStone.shines": "Una piedra brilla en el suelo. El Mega-Aro le responde.",
+  "megaStone.got": "¡Has obtenido una {item}!",
   "leader.brock.intro":
     "Soy Brock, el líder del Gimnasio de Ciudad Plateada. ¡Mi voluntad es dura como una roca!",
   "leader.brock.won": "He subestimado tu fuerza. Toma la Medalla Roca, la prueba de tu victoria.",
@@ -953,6 +967,8 @@ const ES: Record<StoryKey, string> = {
   "panel.level": "Nv. {level}",
   "panel.buy": "Comprar ({price} ₽)",
   "panel.keyItems": "Objetos clave",
+  "panel.megaStones": "Megapiedras",
+  "panel.takeStone": "Coger la {item}",
   "panel.healItems": "Medicinas",
   "panel.balls": "Poké Balls",
   "panel.badgeCase": "Medallas",
@@ -1010,10 +1026,12 @@ function isStoryKey(key: string): key is StoryKey {
   return Object.hasOwn(FR, key);
 }
 
-/** Nom d'un objet du sac ou d'un objet rare ; l'id brut si le script ne le connaît pas. */
+/** Nom d'un objet du sac, d'un objet rare ou d'une Méga-Gemme ; l'id brut si le jeu ne le connaît pas. */
 export function itemName(itemId: string): string {
   const key = `item.${itemId}`;
-  return isStoryKey(key) ? story(key) : itemId;
+  return isStoryKey(key)
+    ? story(key)
+    : (loadData().itemRegistry.get(itemId as HeldItemId)?.name[getLanguage()] ?? itemId);
 }
 
 export function badgeName(badgeId: string): string {
