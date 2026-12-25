@@ -2643,32 +2643,30 @@ function isUnsuppressable(context: AfterDamageContext, pokemon: PokemonInstance)
   return context.abilityRegistry?.getForPokemon(pokemon)?.unsuppressable === true;
 }
 
-// Momie (mummy): a contact attacker's ability becomes Momie (as Soucigraine would set it).
-const mummy: AbilityHandler = {
-  id: "mummy",
+// Momie, Odeur Tenace (mummy, lingering-aroma): a contact attacker's ability becomes the holder's (as
+// Soucigraine would set it).
+const spreadsOnContact = (id: string): AbilityHandler => ({
+  id,
   onAfterDamageReceived: (context) => {
+    const { attacker } = context;
     if (
-      context.move.flags?.contact !== true ||
-      context.contactNullified ||
-      context.attacker.currentHp <= 0 ||
-      // Suc Digestif keeps the attacker's ability suppressed: Momie does not revive it.
-      context.attacker.abilitySuppressed === true ||
-      effectiveAbilityId(context.attacker) === "mummy" ||
-      isUnsuppressable(context, context.attacker)
+      !isTouched(context) ||
+      attacker.currentHp <= 0 ||
+      // Suc Digestif keeps the attacker's ability suppressed: nothing revives it.
+      attacker.abilitySuppressed === true ||
+      effectiveAbilityId(attacker) === id ||
+      isUnsuppressable(context, attacker)
     ) {
       return [];
     }
     return [
-      {
-        type: BattleEventType.AbilityActivated,
-        pokemonId: context.self.id,
-        abilityId: "mummy",
-        targetIds: [context.attacker.id],
-      },
-      ...applyAbilityChange(context.attacker, "mummy", AbilityChangeReason.SetByMove),
+      abilityEvent(context.self, id, [attacker.id]),
+      ...applyAbilityChange(attacker, id, AbilityChangeReason.SetByMove),
     ];
   },
-};
+});
+const mummy = spreadsOnContact("mummy");
+const lingeringAroma = spreadsOnContact("lingering-aroma");
 
 // Victorieux (victory-star): marker. The holder and its allies within 2 tiles are ×1.1 accurate
 // (`accuracy-check`, core).
@@ -3812,28 +3810,6 @@ const angerShell: AbilityHandler = {
       { stat: StatName.SpAttack, delta: 1 },
       { stat: StatName.Speed, delta: 1 },
     ]);
-  },
-};
-
-// Odeur Tenace (lingering-aroma): a contact hit passes the ability on to the attacker, like Momie.
-const lingeringAroma: AbilityHandler = {
-  id: "lingering-aroma",
-  onAfterDamageReceived: (context) => {
-    if (
-      context.move.flags?.contact !== true ||
-      context.contactNullified ||
-      context.attacker.currentHp <= 0 ||
-      // Suc Digestif keeps the attacker's ability suppressed, as with Momie.
-      context.attacker.abilitySuppressed === true ||
-      effectiveAbilityId(context.attacker) === "lingering-aroma" ||
-      isUnsuppressable(context, context.attacker)
-    ) {
-      return [];
-    }
-    return [
-      abilityEvent(context.self, "lingering-aroma", [context.attacker.id]),
-      ...applyAbilityChange(context.attacker, "lingering-aroma", AbilityChangeReason.SetByMove),
-    ];
   },
 };
 
