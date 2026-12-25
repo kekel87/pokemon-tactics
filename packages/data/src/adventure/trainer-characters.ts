@@ -92,6 +92,59 @@ export const TRAINER_CHARACTERS = {
   boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
   skier: { id: "skier", sprite: "fillette", portrait: "skier" },
   policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
+  // Hoenn (plan 326) : mêmes emprunts.
+  may: { id: "may", sprite: "fillette", portrait: "may" },
+  wally: { id: "wally", sprite: "gamin", portrait: "wally" },
+  roxanne: { id: "roxanne", sprite: "fillette", portrait: "roxanne" },
+  brawly: { id: "brawly", sprite: "gamin", portrait: "brawly" },
+  wattson: { id: "wattson", sprite: "montagnard", portrait: "wattson" },
+  flannery: { id: "flannery", sprite: "fillette", portrait: "flannery" },
+  norman: { id: "norman", sprite: "gamin", portrait: "norman" },
+  winona: { id: "winona", sprite: "fillette", portrait: "winona" },
+  "tate-and-liza": {
+    id: "tate-and-liza",
+    sprite: "fillette",
+    portrait: "tate-and-liza",
+    plural: true,
+  },
+  juan: { id: "juan", sprite: "gamin", portrait: "juan" },
+  sidney: { id: "sidney", sprite: "gamin", portrait: "sidney" },
+  phoebe: { id: "phoebe", sprite: "fillette", portrait: "phoebe" },
+  glacia: { id: "glacia", sprite: "fillette", portrait: "glacia" },
+  drake: { id: "drake", sprite: "montagnard", portrait: "drake" },
+  wallace: { id: "wallace", sprite: "gamin", portrait: "wallace" },
+  "aqua-grunt": { id: "aqua-grunt", sprite: "sbire-rocket", portrait: "aqua-grunt" },
+  "magma-grunt": { id: "magma-grunt", sprite: "sbire-rocket", portrait: "magma-grunt" },
+  matt: { id: "matt", sprite: "montagnard", portrait: "matt" },
+  shelly: { id: "shelly", sprite: "fillette", portrait: "shelly" },
+  archie: { id: "archie", sprite: "montagnard", portrait: "archie" },
+  tabitha: { id: "tabitha", sprite: "montagnard", portrait: "tabitha" },
+  courtney: { id: "courtney", sprite: "fillette", portrait: "courtney" },
+  maxie: { id: "maxie", sprite: "gamin", portrait: "maxie" },
+  "aroma-lady": { id: "aroma-lady", sprite: "fillette", portrait: "aroma-lady" },
+  "battle-girl": { id: "battle-girl", sprite: "fillette", portrait: "battle-girl" },
+  "bug-maniac": { id: "bug-maniac", sprite: "scout", portrait: "bug-maniac" },
+  collector: { id: "collector", sprite: "gamin", portrait: "collector" },
+  "dragon-tamer": { id: "dragon-tamer", sprite: "gamin", portrait: "dragon-tamer" },
+  expert: { id: "expert", sprite: "montagnard", portrait: "expert" },
+  guitarist: { id: "guitarist", sprite: "gamin", portrait: "guitarist" },
+  "hex-maniac": { id: "hex-maniac", sprite: "fillette", portrait: "hex-maniac" },
+  interviewers: { id: "interviewers", sprite: "gamin", portrait: "interviewers", plural: true },
+  kindler: { id: "kindler", sprite: "montagnard", portrait: "kindler" },
+  lady: { id: "lady", sprite: "fillette", portrait: "lady" },
+  "ninja-boy": { id: "ninja-boy", sprite: "scout", portrait: "ninja-boy" },
+  "old-couple": { id: "old-couple", sprite: "montagnard", portrait: "old-couple", plural: true },
+  "parasol-lady": { id: "parasol-lady", sprite: "fillette", portrait: "parasol-lady" },
+  "pokemon-breeder": { id: "pokemon-breeder", sprite: "fillette", portrait: "pokemon-breeder" },
+  "pokemon-ranger": { id: "pokemon-ranger", sprite: "campeur", portrait: "pokemon-ranger" },
+  "rich-boy": { id: "rich-boy", sprite: "gamin", portrait: "rich-boy" },
+  "ruin-maniac": { id: "ruin-maniac", sprite: "montagnard", portrait: "ruin-maniac" },
+  "sis-and-bro": { id: "sis-and-bro", sprite: "fillette", portrait: "sis-and-bro", plural: true },
+  "sr-and-jr": { id: "sr-and-jr", sprite: "fillette", portrait: "sr-and-jr", plural: true },
+  triathlete: { id: "triathlete", sprite: "gamin", portrait: "triathlete" },
+  tuber: { id: "tuber", sprite: "gamin", portrait: "tuber" },
+  winstrate: { id: "winstrate", sprite: "fillette", portrait: "winstrate" },
+  "young-couple": { id: "young-couple", sprite: "gamin", portrait: "young-couple", plural: true },
 } as const satisfies Readonly<Record<string, TrainerCharacter>>;
 
 const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
@@ -99,7 +152,12 @@ const CHARACTERS_BY_ID: ReadonlyMap<string, TrainerCharacter> = new Map(
 );
 
 /** Champions et Conseil des 4 : le personnage se lit dans l'id (`leader-misty`, `elite-four-lance`). */
-const PERSON_PREFIXES = ["leader-", "elite-four-", "johto-elite-four-"] as const;
+const PERSON_PREFIXES = [
+  "leader-",
+  "elite-four-",
+  "johto-elite-four-",
+  "hoenn-elite-four-",
+] as const;
 
 /** La personne derrière un champion ou un membre du Conseil (`leader-misty` → `misty`), sinon `null`. */
 export function personIdOf(trainerId: string): string | null {

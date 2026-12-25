@@ -1,5 +1,5 @@
 /**
- * Icônes des villes de Kanto et de Johto (plans 253 et 322), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
+ * Icônes des villes de Kanto, de Johto et de Hoenn (plans 253, 322 et 326), à la résolution de la carte ×2 : bâtiments seuls sur fond transparent, sans
  * socle, en vue de face légèrement plongeante. Codes : Centre Pokémon = toit rouge et Poké Ball, Boutique = toit
  * bleu et « M », Arène = toit orange et insigne doré. Le pied (bas centre) se pose un peu sous le nœud ; le rang de
  * devant laisse un passage de 6 pixels sur l'axe, les routes passant par-dessus l'icône.
@@ -577,5 +577,98 @@ export function buildTowns(): Record<string, Sprite> {
       at(center, 0, 20),
       at(shop, 32, 22),
     ]),
+    "littleroot-town": compose(46, [
+      at(oakLab(), 8, 0),
+      at(house("brown"), 0, 16),
+      at(house("brown"), 28, 16),
+    ]),
+    "oldale-town": compose(56, [
+      at(shrub(), 22, 4),
+      at(house("straw"), 2, 1),
+      at(house("straw"), 34, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "petalburg-city": compose(56, [
+      at(arena, 15, 0),
+      at(shrub(), 2, 6),
+      at(shrub(), 43, 6),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "rustboro-city": compose(76, [
+      at(silphTower(), 25, 0),
+      at(houseWide("slate"), 0, 18),
+      at(houseWide("slate"), 50, 18),
+      at(arena, 0, 36),
+      at(center, 42, 38),
+    ]),
+    "dewford-town": compose(46, [at(arena, 8, 0), at(house("straw"), 0, 18), at(center, 21, 17)]),
+    "slateport-city": compose(64, [
+      at(harborOffice(), 0, 2),
+      at(museum(), 32, 0),
+      at(center, 4, 23),
+      at(shop, 35, 25),
+    ]),
+    "mauville-city": compose(64, [
+      at(arena, 0, 2),
+      at(houseWide("teal"), 38, 2),
+      at(shrub(), 27, 6),
+      at(center, 3, 22),
+      at(shop, 36, 24),
+    ]),
+    "verdanturf-town": compose(56, [
+      at(house("green"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("green"), 34, 1),
+      at(center, 0, 18),
+      at(shop, 32, 20),
+    ]),
+    "lavaridge-town": compose(56, [
+      at(arena, 0, 0),
+      at(house("red"), 34, 3),
+      at(shop, 3, 20),
+      at(center, 31, 18),
+    ]),
+    "fallarbor-town": compose(56, [
+      at(house("slate"), 3, 1),
+      at(shrub(), 22, 4),
+      at(house("brown"), 34, 1),
+      at(shop, 3, 20),
+      at(center, 31, 18),
+    ]),
+    "fortree-city": compose(56, [
+      at(shrub(), 0, 2),
+      at(arena, 15, 0),
+      at(shrub(), 44, 2),
+      at(house("green"), 3, 19),
+      at(center, 31, 18),
+    ]),
+    "lilycove-city": compose(64, [
+      at(departmentStore(), 0, 0),
+      at(harborOffice(), 34, 8),
+      at(center, 3, 30),
+      at(houseWide("teal"), 37, 31),
+    ]),
+    "mossdeep-city": compose(56, [
+      at(arena, 0, 2),
+      at(windTurbine(), 36, 0),
+      at(center, 0, 21),
+      at(shop, 32, 23),
+    ]),
+    "sootopolis-city": compose(56, [
+      at(house("slate"), 0, 3),
+      at(arena, 15, 0),
+      at(house("slate"), 38, 3),
+      at(center, 0, 20),
+      at(shop, 32, 22),
+    ]),
+    "pacifidlog-town": compose(56, [
+      at(house("straw"), 2, 1),
+      at(house("straw"), 34, 1),
+      at(house("brown"), 4, 18),
+      at(center, 31, 17),
+    ]),
+    "ever-grande-city": compose(50, [at(league(), 0, 0)]),
   };
 }
