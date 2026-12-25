@@ -33,6 +33,7 @@ import { WorldMapNodeKind } from "../packages/core/src/index.js";
 import {
   AdventureRegionId,
   loadAlolaWorldMap,
+  loadGalarWorldMap,
   loadHoennWorldMap,
   loadJohtoWorldMap,
   loadKalosWorldMap,
@@ -43,6 +44,7 @@ import {
 import { contentHash } from "./content-hash.js";
 import {
   ALOLA_FRAME,
+  GALAR_FRAME,
   HOENN_FRAME,
   JOHTO_FRAME,
   KALOS_FRAME,
@@ -52,6 +54,7 @@ import {
   P12_UNOVA_DIR,
   P13_KALOS_DIR,
   P14_ALOLA_DIR,
+  P15_GALAR_DIR,
   SINNOH_FRAME,
   UNOVA_FRAME,
   WORLD_MAP_SCALE,
@@ -211,6 +214,12 @@ const REGION_ATLASES: Readonly<Record<AdventureRegionId, RegionAtlas>> = {
     sources: P14_ALOLA_DIR,
     frame: ALOLA_FRAME,
     loadMap: loadAlolaWorldMap,
+    decor: [],
+  },
+  [AdventureRegionId.Galar]: {
+    sources: P15_GALAR_DIR,
+    frame: GALAR_FRAME,
+    loadMap: loadGalarWorldMap,
     decor: [],
   },
 };

@@ -3,6 +3,7 @@ export {
   type AdventureRegion,
   AdventureRegionId,
   ALOLA_REGION,
+  GALAR_REGION,
   HOENN_REGION,
   JOHTO_REGION,
   KALOS_REGION,
@@ -19,6 +20,8 @@ export type {
 export { AlolaFlag } from "./adventure/alola-story";
 export { loadAlolaWorldMap } from "./adventure/alola-world-map";
 export { PERSONALITY_VALUES } from "./adventure/evolution-personality";
+export { GalarFlag } from "./adventure/galar-story";
+export { loadGalarWorldMap } from "./adventure/galar-world-map";
 export { HoennFlag } from "./adventure/hoenn-story";
 export { HOENN_TRAINERS } from "./adventure/hoenn-trainers";
 export { loadHoennWorldMap } from "./adventure/hoenn-world-map";

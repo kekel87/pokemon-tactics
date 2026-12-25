@@ -1,6 +1,7 @@
 import { personIdOf } from "@pokemon-tactic/data";
 import { getLanguage, Language } from "../../i18n";
 import { ALOLA_EN, ALOLA_ES, ALOLA_FR } from "./alola-text";
+import { GALAR_EN, GALAR_ES, GALAR_FR } from "./galar-text";
 import { HOENN_EN, HOENN_ES, HOENN_FR } from "./hoenn-text";
 import { JOHTO_EN, JOHTO_ES, JOHTO_FR } from "./johto-text";
 import { KALOS_EN, KALOS_ES, KALOS_FR } from "./kalos-text";
@@ -19,6 +20,7 @@ const FR = {
   ...UNOVA_FR,
   ...KALOS_FR,
   ...ALOLA_FR,
+  ...GALAR_FR,
   "region.choose": "Dans quelle région commence ton aventure ?",
   "menu.travel": "Partir pour {region}",
   "travel.first":
@@ -340,6 +342,7 @@ const EN: Partial<Record<StoryKey, string>> = {
   ...UNOVA_EN,
   ...KALOS_EN,
   ...ALOLA_EN,
+  ...GALAR_EN,
   "region.choose": "In which region does your adventure begin?",
   "menu.travel": "Leave for {region}",
   "travel.first":
@@ -639,6 +642,7 @@ const ES: Record<StoryKey, string> = {
   ...UNOVA_ES,
   ...KALOS_ES,
   ...ALOLA_ES,
+  ...GALAR_ES,
   "region.choose": "¿En qué región empieza tu aventura?",
   "menu.travel": "Partir hacia {region}",
   "travel.first":
