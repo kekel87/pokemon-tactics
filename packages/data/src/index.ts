@@ -5,6 +5,7 @@ export {
   HOENN_REGION,
   JOHTO_REGION,
   KANTO_REGION,
+  SINNOH_REGION,
 } from "./adventure/adventure-region";
 export { type AdventureSpecies, adventureSpecies } from "./adventure/adventure-species";
 export type {
@@ -49,6 +50,9 @@ export {
   type StorySite,
   type StoryVisit,
 } from "./adventure/region-story";
+export { SinnohFlag } from "./adventure/sinnoh-story";
+export { SINNOH_TRAINERS } from "./adventure/sinnoh-trainers";
+export { loadSinnohWorldMap } from "./adventure/sinnoh-world-map";
 export {
   allTrainerDefinitions,
   personIdOf,

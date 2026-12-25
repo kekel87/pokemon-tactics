@@ -69,7 +69,12 @@ export const SINNOH_MAP: RegionMap = {
     "jubilife-city": "metropolis",
   },
   // Les lieux qu'on traverse deviennent des salles (`crossings`) ; le Parc des Amis n'a aucun combat.
-  removedPlaces: new Set(["Forêt de Vestigion", "Mont Couronné", "Route Victoire", "Parc des Amis"]),
+  removedPlaces: new Set([
+    "Forêt de Vestigion",
+    "Mont Couronné",
+    "Route Victoire",
+    "Parc des Amis",
+  ]),
   movedPlaces: {
     // Dans l'axe de l'Entrée de Charbourg et de la Route 207.
     "oreburgh-city": placeAt(2136.8, 570),

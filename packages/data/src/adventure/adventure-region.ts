@@ -13,12 +13,17 @@ import { KANTO_STORY } from "./kanto-story";
 import { KANTO_TRAINERS } from "./kanto-trainers";
 import { loadKantoWorldMap } from "./kanto-world-map";
 import type { RegionStory } from "./region-story";
+import { SINNOH_ENCOUNTERS } from "./sinnoh-encounters";
+import { SINNOH_STORY } from "./sinnoh-story";
+import { SINNOH_TRAINERS } from "./sinnoh-trainers";
+import { loadSinnohWorldMap } from "./sinnoh-world-map";
 import type { WildEncounterSlot } from "./wild-encounter";
 
 export const AdventureRegionId = {
   Kanto: "kanto",
   Johto: "johto",
   Hoenn: "hoenn",
+  Sinnoh: "sinnoh",
 } as const;
 export type AdventureRegionId = (typeof AdventureRegionId)[keyof typeof AdventureRegionId];
 
@@ -74,4 +79,16 @@ export const HOENN_REGION = {
   encounters: HOENN_ENCOUNTERS,
   story: HOENN_STORY,
   loadWorldMap: loadHoennWorldMap,
+} as const satisfies AdventureRegion<string>;
+
+export const SINNOH_REGION = {
+  id: AdventureRegionId.Sinnoh,
+  name: "region.sinnoh",
+  lastDexNumber: 493,
+  // Aucun thème de champion de Sinnoh dans le paquet : celui de Kanto en attendant.
+  music: { trainer: "dpp-trainer", leader: "bw2-kanto-gym-leader" },
+  trainers: SINNOH_TRAINERS,
+  encounters: SINNOH_ENCOUNTERS,
+  story: SINNOH_STORY,
+  loadWorldMap: loadSinnohWorldMap,
 } as const satisfies AdventureRegion<string>;

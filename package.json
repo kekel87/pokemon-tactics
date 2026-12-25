@@ -38,6 +38,7 @@
     "build-world-map": "tsx scripts/build-world-map.ts",
     "build-johto-data": "tsx scripts/build-johto-data.ts",
     "build-hoenn-data": "tsx scripts/build-hoenn-data.ts",
+    "build-sinnoh-data": "tsx scripts/build-sinnoh-data.ts",
     "pack-world-map": "tsx scripts/pack-world-map.ts",
     "pack-trainer-portraits": "tsx scripts/pack-trainer-portraits.ts",
     "download-status-icons": "tsx scripts/download-status-icons.ts",

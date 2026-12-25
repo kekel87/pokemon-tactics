@@ -7,7 +7,7 @@ import { mayDisobey, missingObedienceBadge, obedienceCap } from "./obedience";
 import { travelToRegion } from "./region-travel";
 import { buildTestSave } from "./test-saves";
 
-const { Hoenn, Johto, Kanto } = AdventureRegionId;
+const { Hoenn, Johto, Kanto, Sinnoh } = AdventureRegionId;
 
 function kantoTeamInJohto() {
   const save = buildTestSave("kanto-fini");
@@ -39,10 +39,12 @@ describe("obedience", () => {
     expect(obedienceCap(save)).toBe(100);
   });
 
-  it("follows the caps of Emerald in Hoenn: every other badge", () => {
+  it.each([
+    [Hoenn, ["stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain"]],
+    [Sinnoh, ["coal", "forest", "relic", "cobble", "fen", "mine", "icicle", "beacon"]],
+  ] as const)("raises the cap every other badge in %s", (region, badges) => {
     const save = kantoTeamInJohto();
-    travelToRegion(save, Hoenn);
-    const badges = ["stone", "knuckle", "dynamo", "heat", "balance", "feather", "mind", "rain"];
+    travelToRegion(save, region);
     const caps = badges.map((badge) => {
       save.badges.push(`${badge}-badge`);
       return obedienceCap(save);
