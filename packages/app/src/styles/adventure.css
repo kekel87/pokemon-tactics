@@ -454,6 +454,7 @@
 
   .adv-mega-stone {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-xxs);
     align-items: center;
 
