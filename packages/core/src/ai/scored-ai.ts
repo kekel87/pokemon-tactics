@@ -1,7 +1,10 @@
 import type { BattleEngine } from "../battle/BattleEngine";
+import { getEffectivePowerFloor } from "../battle/dynamic-power-system";
 import { isHealingMove } from "../battle/heal-block-system";
 import { ActionKind } from "../enums/action-kind";
 import { CallMoveSourceKind } from "../enums/call-move-source-kind";
+import { EffectKind } from "../enums/effect-kind";
+import { FieldTerrain } from "../enums/field-terrain";
 import { TargetingKind } from "../enums/targeting-kind";
 import type { Action } from "../types/action";
 import type { AiProfile } from "../types/ai-profile";
@@ -39,7 +42,7 @@ export function pickScoredAction(
    * l'optimum qui l'a ramenée ici. Omis : aucun filet, comportement d'avant le plan 214.
    */
   repetitions = 0,
-  /** Verdict of `HealingGuard.observe`: nobody weakens any more, so stop healing and walk to the foe. */
+  /** Verdict of `HealingGuard.observe`: nobody weakens any more, so stop healing, strike or walk to the foe. */
   isGoingNowhere = false,
 ): Action {
   // Taking a step back is for a player who thinks aloud: the AI would step out again, forever.
@@ -101,7 +104,10 @@ export function pickScoredAction(
 
   const isIdle = picked.kind === ActionKind.EndTurn || picked.kind === ActionKind.Move;
   if (isGoingNowhere && isIdle) {
-    picked = stepTowardsTheFoe(choices, state, moveRegistry, engine, profile) ?? picked;
+    picked =
+      rank(true).find((entry) => entry.score > 0 && isAttack(entry.action, moveRegistry))?.action ??
+      stepTowardsTheFoe(choices, state, moveRegistry, engine, profile) ??
+      picked;
   }
 
   return enrichHitAndRunRetreat(
@@ -132,9 +138,22 @@ function stepTowardsTheFoe(
   });
 }
 
+function isAttack(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
+  const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
+  return move !== undefined && getEffectivePowerFloor(move) > 0;
+}
+
+/** Champ Herbu heals whoever stands on it, foe included. */
+function growsGrass(move: MoveDefinition): boolean {
+  return move.effects.some(
+    (effect) =>
+      effect.kind === EffectKind.PostFieldTerrain && effect.terrain === FieldTerrain.Grassy,
+  );
+}
+
 function isHealing(action: Action, moveRegistry: Map<string, MoveDefinition>): boolean {
   const move = action.kind === ActionKind.UseMove ? moveRegistry.get(action.moveId) : undefined;
-  return move !== undefined && isHealingMove(move);
+  return move !== undefined && (isHealingMove(move) || growsGrass(move));
 }
 
 /** Passing whichever way it faces, the same move wherever it aims, the same step. */
