@@ -55,6 +55,7 @@ export const HoennFlag = {
   WeatherReport: "hoenn-weather-report",
   SealedChamber: "hoenn-sealed-chamber",
   StevenBeaten: "hoenn-steven-beaten",
+  WallyRematch: "hoenn-wally-rematch",
 } as const;
 
 const SURF = { flag: HoennFlag.Surf, badge: "balance-badge" } as const;
@@ -559,6 +560,14 @@ export const HOENN_STORY = {
       flag: HoennFlag.HallOfFame,
       reason: "hoenn.lock.badges",
     }),
+    {
+      // Dans Émeraude, Timmy attend à la sortie une fois le Hall d'Honneur atteint.
+      id: "wally-rematch",
+      nodeId: "victory-road-north",
+      label: "hoenn.site.wallyVictoryRoad",
+      lock: { needs: { flag: HoennFlag.HallOfFame }, reason: "hoenn.lock.wallyRematch" },
+      reward: { flag: HoennFlag.WallyRematch, text: "hoenn.reward.wallyRematch" },
+    },
     {
       id: "steven-cave",
       nodeId: "meteor-falls-2",
