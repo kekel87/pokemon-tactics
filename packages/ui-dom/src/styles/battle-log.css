@@ -59,6 +59,7 @@
     flex-direction: column;
     align-items: center;
     gap: calc(2px * var(--ui-scale));
+    max-block-size: 100%;
     pointer-events: none;
   }
 
@@ -66,6 +67,11 @@
     position: absolute;
     inset-block-start: max(var(--spacing-lg), env(safe-area-inset-top));
     inset-inline-end: max(var(--spacing-lg), env(safe-area-inset-right));
+    /* Descend jusqu'au menu d'actions, pas plus : le journal ouvert ne le recouvre pas. `battle-chrome.ts`
+       mesure le menu (`--bc-menu-block-size`), dont la hauteur change avec ses entrées. */
+    inset-block-end: calc(
+      var(--bc-menu-block-size, 0px) + 2 * max(var(--spacing-lg), env(safe-area-inset-bottom))
+    );
     display: flex;
     /* Aligné en haut : le journal déplié est bien plus haut que le bouton, qui doit rester
        au niveau de son en-tête plutôt que de flotter au milieu. */
@@ -113,6 +119,9 @@
     pointer-events: auto;
     inline-size: calc(288px * var(--ui-scale));
     max-inline-size: 40vw;
+    max-block-size: 100%;
+    /* Garde un corps lisible avec peu de lignes. */
+    min-block-size: calc(var(--bl-header-size) + 112px * var(--ui-scale));
 
     /* Sur téléphone le journal était à la fois trop étroit et trop petit à lire (humain,
        2026-08-06) : le contenu est la raison d'être du panneau, il gagne en largeur et en corps.
@@ -133,10 +142,12 @@
 
     &[data-collapsed="true"] {
       inline-size: auto;
+      min-block-size: var(--bl-header-size);
     }
   }
 
   .bl-header {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -189,8 +200,9 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    /* Min so the panel keeps a readable body with few lines; max then scrolls. */
-    min-block-size: calc(112px * var(--ui-scale));
+    /* The panel sets the least height; past the most, or past the room above the menu, it scrolls. */
+    flex: 1 1 auto;
+    min-block-size: 0;
     max-block-size: 30vh;
     overflow-y: auto;
     /* Scroll affordance: a visible coloured thumb + an inset top/bottom shadow so
