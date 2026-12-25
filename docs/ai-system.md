@@ -328,7 +328,8 @@ Deux camps qui se soignent plus qu'ils ne perdent ne finiraient jamais, et le fi
 les dégâts tirés au sort et les pas de côté rendent chaque position nouvelle. La garde regarde donc le progrès :
 un Pokémon qui tombe plus bas que jamais dans ce combat. Après 6 tours sans progrès par Pokémon encore debout,
 les capacités de soin (`isHealingMove`) sortent du choix, à tous les niveaux. Elles reviennent au progrès suivant.
-Une attaque qui draine reste permise.
+Une attaque qui draine reste permise. En Aventure, un dresseur frappé, à terre ou de retour ne compte pas comme un
+progrès, car il revient toujours ; une capture, si.
 
 Le même signal fait **marcher vers l'adversaire** (`stepTowardsTheFoe`, `BattleEngine.firstStopTowards`). La note d'un
 déplacement compte les pas jusqu'à l'adversaire, à travers les corps. Or on ne s'arrête pas sur un Pokémon K.O., et le
