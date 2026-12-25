@@ -33,6 +33,13 @@ l'essai aussi) ; les ennemis suivent, pour finir vers le niveau 100 avec la neuv
 
 - `essai-cout` : la première région ne change pas ; ensuite, au-delà du niveau 65, chaque niveau coûte 11 % de plus.
 - `essai-cout-bas` : la première région finit vers le niveau 37 à 40, ennemis abaissés ; chaque niveau coûte 1,3 % de plus.
+- `essai-cout-bas-pouce` : le même, avec un coup de pouce après la première région. Chaque niveau de retard sur la
+  moyenne des trois plus forts de l'équipe ajoute 20 % au gain (10 niveaux de retard : trois fois plus), sans faire
+  gagner plus de 5 niveaux par combat ni dépasser l'équipe. Personne ne gagne moins qu'avant.
+- `essai-cout-bas-pouce-doux` : 15 % par niveau de retard.
+
+Pour y jouer : `?aventure=1&equilibre=essai-cout-bas-pouce&sauvegarde=johto-apres-kanto-bas`, au début de Johto avec
+l'équipe de Kanto aux niveaux 37 à 41 et le nouveau starter au niveau 5.
 
 Les autres réglages en pente servent de comparaison : ils réduisent l'expérience gagnée. Ils étalent la montée jusqu'au niveau 100 sur neuf régions. La
 première région ne change pas ; ensuite chaque région tient dans une bande de niveaux, et l'expérience reçue est divisée :
