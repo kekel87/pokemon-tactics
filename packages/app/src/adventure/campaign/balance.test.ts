@@ -1,12 +1,14 @@
 import { experienceForLevel, GrowthRate, levelForExperience } from "@pokemon-tactic/core";
 import { AdventureRegionId, ALOLA_REGION, badgesOf, KANTO_REGION } from "@pokemon-tactic/data";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { rollWildFoes } from "../story/storyline";
 import { applyAdventureOutcome } from "./adventure-combat";
+import { createOwnedPokemon } from "./adventure-save";
 import {
   BALANCES,
   type BalanceName,
   experienceAfter,
+  experienceCatchingUp,
   experienceDivisor,
   experienceFor,
   foeLevel,
@@ -15,6 +17,7 @@ import {
   requirementFactor,
   risenFoe,
   squeezedLevel,
+  teamLevel,
   useBalance,
 } from "./balance";
 import { mayDisobey } from "./obedience";
@@ -26,7 +29,7 @@ const NAMES = Object.keys(BALANCES) as BalanceName[];
 afterEach(() => useBalance("actuel"));
 
 describe("balance under trial", () => {
-  it.each(NAMES.filter((name) => name !== "essai-cout-bas"))(
+  it.each(NAMES.filter((name) => !name.startsWith("essai-cout-bas")))(
     "%s changes nothing in a first region",
     (name) => {
       const save = buildTestSave("johto-sandra");
@@ -111,6 +114,85 @@ describe("balance under trial", () => {
 
     expect(foeLevel(save, 5)).toBe(5);
     expect(foeLevel(save, 50)).toBe(28);
+  });
+
+  describe("helping the late ones catch up", () => {
+    const rate = GrowthRate.Medium;
+    const TEAM = 40;
+    const after = (level: number, gained: number, save = buildTestSave("johto-apres-kanto")) =>
+      experienceCatchingUp(save, rate, experienceForLevel(rate, level), gained, TEAM);
+    const normal = (level: number, gained: number) =>
+      experienceAfter(
+        buildTestSave("johto-apres-kanto"),
+        rate,
+        experienceForLevel(rate, level),
+        gained,
+      );
+    beforeEach(() => useBalance("essai-cout-bas-pouce"));
+
+    it("takes the mean of the three strongest as the level of the team", () => {
+      expect(teamLevel([5, 42, 30, 39, 39].map((level) => ({ level })))).toBe(40);
+      expect(teamLevel([{ level: 5 }])).toBe(5);
+    });
+
+    it("multiplies the gain by the gap, 20 % a level", () => {
+      expect(after(30, 1000)).toBe(normal(30, 3000));
+      expect(after(35, 1000)).toBe(normal(35, 2000));
+    });
+
+    it("gives nothing more to those at the level of the team or above", () => {
+      expect(after(40, 1000)).toBe(normal(40, 1000));
+      expect(after(60, 1000)).toBe(normal(60, 1000));
+    });
+
+    it("never lifts anyone by more than five levels a battle, nor above the team", () => {
+      expect(levelForExperience(rate, after(5, 3000))).toBe(10);
+      expect(levelForExperience(rate, after(38, 30_000))).toBe(40);
+    });
+
+    it("never gives less than the normal gain", () => {
+      for (const level of [5, 20, 39, 40, 80]) {
+        for (const gained of [0, 10, 5000, 1_000_000]) {
+          expect(after(level, gained)).toBeGreaterThanOrEqual(normal(level, gained));
+        }
+      }
+    });
+
+    it("leaves a first region as it is without the help", () => {
+      const save = buildTestSave("johto-sandra");
+      const helped = after(5, 1000, save);
+      useBalance("essai-cout-bas");
+      expect(helped).toBe(after(5, 1000, save));
+    });
+
+    it("lifts a newcomer after a real battle and leaves the leaders their gain", () => {
+      const levelsAfter = (name: BalanceName) => {
+        useBalance(name);
+        const save = buildTestSave("johto-apres-kanto");
+        const newcomer = createOwnedPokemon(save, "cyndaquil", 5, () => 0.5);
+        save.team = [...save.team.slice(0, 5), newcomer];
+        applyAdventureOutcome(save, {
+          encounter: { kind: "wild", nodeId: "route-29-1", foes: [] },
+          won: true,
+          fled: false,
+          quit: false,
+          playerHp: {},
+          defeated: [{ species: "hoothoot", level: 26 }],
+          captured: [],
+          bag: {},
+        });
+        const strongest = save.team
+          .filter((pokemon) => pokemon !== newcomer)
+          .sort((a, b) => b.level - a.level)[0];
+        return { newcomer: newcomer.level, strongest: strongest?.experience };
+      };
+      const without = levelsAfter("essai-cout-bas");
+      const helped = levelsAfter("essai-cout-bas-pouce");
+
+      expect(helped.newcomer).toBe(10);
+      expect(helped.newcomer).toBeGreaterThan(without.newcomer);
+      expect(helped.strongest).toBe(without.strongest);
+    });
   });
 
   it("scales experience with the level gap, as the recent games do", () => {
