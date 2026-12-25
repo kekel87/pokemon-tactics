@@ -1,7 +1,7 @@
 // Généré par scripts/build-world-map.ts, ne pas éditer.
 import type { WorldMap } from "@pokemon-tactic/core";
 
-/** La carte du monde de Galar, posée sur son terrain (`build-unova-terrain`). */
+/** La carte du monde de Galar, posée sur son terrain peint. */
 export const galarMap = {
   frame: { width: 2600, height: 2760 },
   start: "postwick",
@@ -137,9 +137,9 @@ export const galarMap = {
     { id: "galar-route-9-1", kind: "step", x: 1770, y: 800, route: 9 },
     { id: "galar-route-9-2", kind: "step", x: 1842, y: 800, route: 9 },
     { id: "galar-route-9-3", kind: "step", x: 1914, y: 800, route: 9 },
-    { id: "galar-route-9-4", kind: "step", x: 2020, y: 800, route: 9 },
-    { id: "galar-route-9-5", kind: "step", x: 2020, y: 904, route: 9 },
-    { id: "galar-route-9-6", kind: "step", x: 2020, y: 1010, route: 9 },
+    { id: "galar-route-9-4", kind: "step", x: 2020, y: 800, route: 9, water: true },
+    { id: "galar-route-9-5", kind: "step", x: 2020, y: 904, route: 9, water: true },
+    { id: "galar-route-9-6", kind: "step", x: 2020, y: 1010, route: 9, water: true },
     { id: "galar-route-9-7", kind: "step", x: 1828, y: 1010, route: 9 },
     { id: "galar-route-10-1", kind: "step", x: 1360, y: 740, route: 10 },
     { id: "galar-route-10-2", kind: "step", x: 1360, y: 672, route: 10 },
