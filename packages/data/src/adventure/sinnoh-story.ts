@@ -361,7 +361,7 @@ export const SINNOH_STORY = {
       id: "valor-lakefront",
       nodeId: "route-213-3",
       label: "sinnoh.site.valorLakefront",
-      lock: { needs: { rivalFought: PASTORIA_RIVAL }, reason: "sinnoh.lock.valorLakefront" },
+      appears: { rivalFought: PASTORIA_RIVAL },
       reward: { flag: SinnohFlag.SecretMedicine, text: "sinnoh.reward.valorLakefront" },
     },
     {
@@ -386,7 +386,7 @@ export const SINNOH_STORY = {
       id: "lake-verity-galactic",
       nodeId: "lake-verity",
       label: "sinnoh.site.lakeVerity",
-      lock: { needs: { flag: SinnohFlag.LakeValorFreed }, reason: "sinnoh.lock.lakeVerity" },
+      appears: { flag: SinnohFlag.LakeValorFreed },
       reward: { flag: SinnohFlag.LakeVerityFreed, text: "sinnoh.reward.lakeVerity" },
     },
     {

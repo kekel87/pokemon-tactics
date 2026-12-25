@@ -50,6 +50,8 @@ export interface StorySite<Text extends string> {
   readonly label: Text;
   /** La Ligue : une défaite fait tout recommencer. */
   readonly restartsOnDefeat?: true;
+  /** Quand le lieu s'annonce au menu ; sans lui, toujours. Pour un événement que son nom raconterait trop tôt. */
+  readonly appears?: StoryCondition;
   /** Ce qui ferme le lieu ; sans lui, il est ouvert. */
   readonly lock?: StoryLock<Text>;
   readonly reward: {
