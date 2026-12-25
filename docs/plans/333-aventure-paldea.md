@@ -90,8 +90,8 @@ toutes finies. Une septième partie prend la Team Star, puis les dominants, puis
 | Clavel puis Pania, à Mesaledo | 61, 63 | 69 à 100 |
 
 **À régler** : la Ligue est un mur pour le robot (2 à 7 défaites par partie, surtout Popi) ; il s'entraîne alors bien
-au-dessus de la suite. Fort-Ivoire l'a arrêté cinq fois dans une partie. Au tournoi, une équipe de niveau 95 à 100 a
-perdu quatre fois contre le Prof. Jacq (65, 66) : à regarder.
+au-dessus de la suite. Fort-Ivoire l'a arrêté cinq fois dans une partie. Au tournoi, une équipe montée jusqu'au
+niveau 100 a perdu trois fois contre le Prof. Jacq (65, 66) : à regarder.
 
 **Seconds sbires**, tirés de la zone : Ténéfix 18 et Scalpion 19 ; Plumeline 24 et Hélionceau 25 ; Trompignon 30 et
 Terraiste 31 ; Dedenne 48 et Floette 49 ; Brutalibré et Scarhino 54. Le premier vient du jeu : Cornèbre 19 ; Malosse 25 ;
