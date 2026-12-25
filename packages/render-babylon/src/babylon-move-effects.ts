@@ -268,7 +268,8 @@ export function createMoveEffects(
       const done = new Promise<void>((resolve) => {
         finish = resolve;
       });
-      if (impactMs <= 0) {
+      // Nothing drawn never lands on its own: whoever waits for the blow would wait for ever.
+      if (impactMs <= 0 || durationMs <= 0) {
         landImpact();
       }
       if (durationMs <= 0) {
