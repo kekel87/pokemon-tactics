@@ -8,14 +8,12 @@ import {
   EASY_PROFILE,
   experienceYield,
   type HeldItemId,
-  isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
   MAX_LEVEL,
   movesLearnedBetween,
   movesLearnedOnEvolving,
   type Nature,
-  PlaceStyle,
   PlayerController,
   PlayerId,
   type PokemonGender,
@@ -23,7 +21,6 @@ import {
   resolveAiDifficulty,
   type TeamSelection,
   type WorldMapNode,
-  WorldMapNodeKind,
 } from "@pokemon-tactic/core";
 import {
   type AdventureTrainer,
@@ -66,6 +63,7 @@ import {
   trainerMoves,
 } from "./adventure-save";
 import { setFlag, updateAdventure } from "./adventure-store";
+import { battleMapFor } from "./battle-map";
 import { deployedTeam } from "./deployment";
 import { carriedMegaStones } from "./mega-stones";
 import { mayDisobey, obedienceCap } from "./obedience";
@@ -170,17 +168,6 @@ function trainerById(trainerId: string): AdventureTrainer {
     throw new Error(`Unknown trainer: ${trainerId}`);
   }
   return trainer;
-}
-
-/** La carte de combat d'un lieu (`question-ouverte-cartes-de-combat-du-solo` reste ouverte). */
-function combatMapFor(node: WorldMapNode): string {
-  if (isSiteStep(node)) {
-    return node.style === PlaceStyle.Cave ? "cramped-cave" : "forest";
-  }
-  if (node.kind === WorldMapNodeKind.Step) {
-    return node.water === true ? "naval-arena" : "forest";
-  }
-  return "simple-arena";
 }
 
 /** Les dresseurs d'une rencontre, dans l'ordre où ils se présentent ; vide contre des sauvages. */
@@ -390,7 +377,7 @@ export function buildAdventureCombat(
       controller: PlayerController.Ai,
     },
   ];
-  const mapUrl = mapUrlFromId(combatMapFor(node)) ?? mapUrlFromId("simple-arena") ?? "";
+  const mapUrl = mapUrlFromId(battleMapFor(regionOf(save).battleSceneries, node)) ?? "";
   return {
     mapUrl,
     setup: {

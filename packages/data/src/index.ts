@@ -20,6 +20,12 @@ export type {
 } from "./adventure/adventure-trainer";
 export { AlolaFlag } from "./adventure/alola-story";
 export { loadAlolaWorldMap } from "./adventure/alola-world-map";
+export {
+  type BattleSceneries,
+  BattleScenery,
+  battleSceneryException,
+  battleSceneryPlace,
+} from "./adventure/battle-scenery";
 export { PERSONALITY_VALUES } from "./adventure/evolution-personality";
 export { GalarFlag } from "./adventure/galar-story";
 export { loadGalarWorldMap } from "./adventure/galar-world-map";
