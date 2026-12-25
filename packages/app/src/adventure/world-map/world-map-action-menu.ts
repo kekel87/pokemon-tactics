@@ -1,9 +1,9 @@
 import { focusableWithin } from "../../input/focus-navigation";
 import { ScreenDirection } from "../../input/input-router";
-import { appendComingSoon, el } from "../../ui/dom/screens/elements";
+import { el } from "../../ui/dom/screens/elements";
 import { questMarkSvg } from "./quest-bubble";
 
-/** Une entrée du menu d'actions ; sans `run`, elle est grisée « Bientôt ». */
+/** Une entrée du menu d'actions ; sans `run`, elle est grisée. */
 export interface WorldMapActionItem {
   readonly label: string;
   readonly run?: () => void;
@@ -63,7 +63,6 @@ export class WorldMapActionMenu {
         });
       } else {
         button.disabled = true;
-        appendComingSoon(button);
       }
       menu.append(button);
     }

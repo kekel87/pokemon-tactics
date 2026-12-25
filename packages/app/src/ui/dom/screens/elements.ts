@@ -43,7 +43,7 @@ export function menuButton(label: string, action?: () => void): HTMLButtonElemen
 }
 
 /** Ajoute le badge « Bientôt » à un bouton. */
-export function appendComingSoon(button: HTMLButtonElement): void {
+function appendComingSoon(button: HTMLButtonElement): void {
   const soon = el("span", "mn-soon");
   soon.textContent = t("menu.comingSoon");
   // L'espace entre dans le nom accessible (« Aventure Bientôt ») : la marge CSS ne sépare qu'à l'écran.
