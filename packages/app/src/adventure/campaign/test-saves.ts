@@ -95,6 +95,8 @@ export const TEST_SAVE_NAMES = [
   "unova-carolina",
   "unova-dragospire",
   "unova-watson",
+  "unova-ghetis",
+  "unova-goyah",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -332,6 +334,26 @@ const UNOVA_VISITS_UNTIL_ICIRRUS = [
   ...UNOVA_VISITS_UNTIL_DRIFTVEIL,
   "unova-celestial-bell",
   "unova-alder",
+];
+const UNOVA_UNTIL_OPELUCID = [
+  ...UNOVA_UNTIL_ICIRRUS,
+  "dragonspiral-tower",
+  "desert-resort",
+  "relic-castle",
+  "unova-route-8-",
+  "unova-route-9-",
+  "opelucid-city",
+];
+const UNOVA_RIVALS_UNTIL_OPELUCID = [...UNOVA_RIVALS_UNTIL_ICIRRUS, "unova-route-8-3"];
+const UNOVA_VISITS_UNTIL_OPELUCID = [
+  ...UNOVA_VISITS_UNTIL_ICIRRUS,
+  "unova-light-stone",
+  "unova-dragon-legend",
+];
+const UNOVA_SITES_UNTIL_OPELUCID = [
+  ...UNOVA_SITES_UNTIL_DRIFTVEIL,
+  "dragonspiral-plasma",
+  "relic-plasma",
 ];
 const SINNOH_RIVALS = ["twinleaf-town", "route-203-1"];
 
@@ -1406,22 +1428,59 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
       { species: "krookodile", level: 46 },
       { species: "galvantula", level: 46 },
     ],
-    clearedPrefixes: [
-      ...UNOVA_UNTIL_ICIRRUS,
-      "dragonspiral-tower",
-      "desert-resort",
-      "relic-castle",
-      "unova-route-8-",
-      "unova-route-9-",
-      "opelucid-city",
-    ],
+    clearedPrefixes: UNOVA_UNTIL_OPELUCID,
     gyms: 7,
-    rivals: [...UNOVA_RIVALS_UNTIL_ICIRRUS, "unova-route-8-3"],
-    visits: [...UNOVA_VISITS_UNTIL_ICIRRUS, "unova-light-stone", "unova-dragon-legend"],
-    sites: [...UNOVA_SITES_UNTIL_DRIFTVEIL, "dragonspiral-plasma", "relic-plasma"],
+    rivals: UNOVA_RIVALS_UNTIL_OPELUCID,
+    visits: UNOVA_VISITS_UNTIL_OPELUCID,
+    sites: UNOVA_SITES_UNTIL_OPELUCID,
     money: 48000,
     potions: 14,
     gymBeforeLeader: "opelucid-city",
+  },
+  // À la Ligue d'Unys, devant Ghetis : le Conseil des 4 et N sont battus.
+  "unova-ghetis": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "pokemon-league",
+    lastCenter: "pokemon-league",
+    team: [
+      { species: "starter", level: 58 },
+      { species: "stoutland", level: 57 },
+      { species: "excadrill", level: 56 },
+      { species: "scolipede", level: 56 },
+      { species: "krookodile", level: 57 },
+      { species: "galvantula", level: 57 },
+    ],
+    clearedPrefixes: [...UNOVA_UNTIL_OPELUCID, "unova-route-10-", "victory-road-"],
+    gyms: 8,
+    rivals: [...UNOVA_RIVALS_UNTIL_OPELUCID, "unova-route-10-1"],
+    visits: UNOVA_VISITS_UNTIL_OPELUCID,
+    sites: UNOVA_SITES_UNTIL_OPELUCID,
+    siteBeforeLast: "unova-elite-four",
+    money: 90000,
+    potions: 15,
+  },
+  // Maître d'Unys, devant Goyah ; l'est de la région est ouvert.
+  "unova-goyah": {
+    region: AdventureRegionId.Unova,
+    asPlayed: true,
+    position: "pokemon-league",
+    lastCenter: "pokemon-league",
+    team: [
+      { species: "starter", level: 72 },
+      { species: "stoutland", level: 71 },
+      { species: "excadrill", level: 70 },
+      { species: "scolipede", level: 70 },
+      { species: "krookodile", level: 71 },
+      { species: "galvantula", level: 71 },
+    ],
+    clearedPrefixes: [...UNOVA_UNTIL_OPELUCID, "unova-route-10-", "victory-road-"],
+    gyms: 8,
+    rivals: [...UNOVA_RIVALS_UNTIL_OPELUCID, "unova-route-10-1"],
+    visits: UNOVA_VISITS_UNTIL_OPELUCID,
+    sites: [...UNOVA_SITES_UNTIL_OPELUCID, "unova-elite-four"],
+    money: 90000,
+    potions: 15,
   },
   // Le starter en main, René battu, avant le Lac Vérité.
   "sinnoh-depart": {

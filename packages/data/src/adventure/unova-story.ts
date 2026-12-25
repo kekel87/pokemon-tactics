@@ -13,9 +13,7 @@ import {
 import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
-/**
- * La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. Écrite jusqu'au badge Mythe ; `StoryContinues` ferme la suite et n'est encore donné par rien.
- */
+/** La trame d'Unys (plan 329) : celle de Pokémon Noir, réduite à ses verrous. */
 export const UnovaFlag = {
   IntroDone: "unova-intro-done",
   PokedexReceived: "unova-pokedex-received",
@@ -23,7 +21,6 @@ export const UnovaFlag = {
   FennelMet: "unova-fennel-met",
   DreamyardFreed: "unova-dreamyard-freed",
   WellspringFreed: "unova-wellspring-freed",
-  StoryContinues: "unova-story-continues",
   Surf: "unova-surf",
   PinwheelFreed: "unova-pinwheel-freed",
   CasteliaFreed: "unova-castelia-freed",
@@ -39,10 +36,13 @@ export const UnovaFlag = {
   ColdStorageFreed: "unova-cold-storage-freed",
   DragonspiralFreed: "unova-dragonspiral-freed",
   HallOfFame: "unova-hall-of-fame",
+  AlderBeaten: "unova-alder-beaten",
+  CynthiaBeaten: "unova-cynthia-beaten",
 } as const;
 
 const NEEDS_SURF = { needs: { flag: UnovaFlag.Surf }, reason: "unova.lock.surf" } as const;
 
+const CHAMPION = { flag: UnovaFlag.HallOfFame } as const;
 const AFTER_COBALION = { flag: legendFlag("cobalion") } as const;
 
 const BIANCA_NUVEMA = "unova-bianca-nuvema";
@@ -60,6 +60,7 @@ const BIANCA_ROUTE_6 = "unova-bianca-route-6";
 const N_CHARGESTONE = "unova-n-chargestone-cave-north";
 const CHEREN_TWIST = "unova-cheren-twist-mountain";
 const BIANCA_ROUTE_8 = "unova-bianca-route-8";
+const CHEREN_ROUTE_10 = "unova-cheren-route-10";
 
 const JUNIPER = {
   portrait: "juniper",
@@ -87,7 +88,10 @@ const CLAY = {
   portrait: TRAINER_CHARACTERS.clay.portrait,
   name: "person.clay",
 } as const satisfies StoryPerson<string>;
-const ALDER = { portrait: "alder", name: "person.alder" } as const satisfies StoryPerson<string>;
+const ALDER = {
+  portrait: TRAINER_CHARACTERS.alder.portrait,
+  name: "person.alder",
+} as const satisfies StoryPerson<string>;
 const LENORA = {
   portrait: TRAINER_CHARACTERS.lenora.portrait,
   name: "person.lenora",
@@ -353,6 +357,13 @@ export const UNOVA_STORY = {
       text: "unova.bianca.route8",
       needs: { flag: UnovaFlag.LightStone },
     },
+    { nodeId: "unova-route-10-1", trainerPrefix: CHEREN_ROUTE_10, text: "unova.cheren.route10" },
+    {
+      nodeId: "nuvema-town",
+      trainerPrefix: "unova-bianca-hall-of-fame",
+      text: "unova.bianca.hallOfFame",
+      needs: CHAMPION,
+    },
   ],
   gymLocks: {
     "castelia-city": {
@@ -451,6 +462,20 @@ export const UNOVA_STORY = {
       flag: UnovaFlag.HallOfFame,
       reason: "unova.lock.badges",
     }),
+    {
+      id: "unova-alder-rematch",
+      nodeId: "pokemon-league",
+      label: "unova.site.alder",
+      lock: { needs: CHAMPION, reason: "unova.lock.alder" },
+      reward: { flag: UnovaFlag.AlderBeaten, text: "unova.reward.alder" },
+    },
+    {
+      id: "unova-cynthia-villa",
+      nodeId: "undella-town",
+      label: "unova.site.cynthia",
+      lock: { needs: CHAMPION, reason: "unova.lock.cynthia" },
+      reward: { flag: UnovaFlag.CynthiaBeaten, text: "unova.reward.cynthia" },
+    },
   ],
   legends: [
     {
@@ -464,12 +489,24 @@ export const UNOVA_STORY = {
     // Le chef des trois épéistes ouvre la voie aux deux autres.
     { species: "cobalion", level: 42, nodeId: "mistralton-cave" },
     { species: "virizion", level: 42, nodeId: "pinwheel-forest-2", needs: AFTER_COBALION },
+    { species: "terrakion", level: 42, nodeId: "victory-road-2", needs: AFTER_COBALION },
     // Dans le jeu il parcourt la région, à partir de l'orage de cette route.
     {
       species: "tornadus",
       level: 40,
       nodeId: "unova-route-7-2",
       needs: { badge: "legend-badge" },
+    },
+    // Il s'éveille dans la salle de N ; quand il n'y est pas capturé, le jeu le fait attendre au sommet de la tour.
+    { species: "reshiram", level: 50, nodeId: "dragonspiral-tower", needs: CHAMPION },
+    { species: "volcarona", level: 70, nodeId: "relic-castle", needs: CHAMPION },
+    { species: "kyurem", level: 75, nodeId: "giant-chasm" },
+    // Dans le jeu, il faut aussi le Fulguris de l'autre version.
+    {
+      species: "landorus",
+      level: 70,
+      nodeId: "abundant-shrine",
+      needs: { flag: legendFlag("tornadus") },
     },
   ],
   gifts: [
@@ -526,7 +563,7 @@ export const UNOVA_STORY = {
     },
     {
       between: ["unova-route-16-1", "unova-route-15-2"],
-      needs: { flag: UnovaFlag.HallOfFame },
+      needs: CHAMPION,
       reason: "unova.lock.marvelousBridge",
     },
     {
@@ -551,12 +588,12 @@ export const UNOVA_STORY = {
     },
     {
       between: ["opelucid-city", "unova-route-11-1"],
-      needs: { flag: UnovaFlag.HallOfFame },
+      needs: CHAMPION,
       reason: "unova.lock.east",
     },
     {
       between: ["opelucid-city", "unova-route-10-1"],
-      needs: { flag: UnovaFlag.StoryContinues },
+      needs: { badge: "legend-badge" },
       reason: "unova.lock.route10",
     },
     { between: ["unova-route-6-2", "mistralton-cave"], ...NEEDS_SURF },
@@ -601,6 +638,8 @@ export const UNOVA_STORY = {
     rivalStep(BIANCA_ROUTE_8, "unova-route-8-3"),
     flagStep(UnovaFlag.DragonLegend, "opelucid-city"),
     badgeStep("leader-drayden", "opelucid-city"),
+    rivalStep(CHEREN_ROUTE_10, "unova-route-10-1"),
+    flagStep(UnovaFlag.HallOfFame, "pokemon-league"),
   ],
   placesWithoutSighting: [
     "dreamyard",
