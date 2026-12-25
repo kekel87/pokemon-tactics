@@ -51,7 +51,7 @@ test("Méga-Dracaufeu Y : aperçu, transformation, tour gardé, puis refus expli
 
   await megaEntry(page).click();
   await page.getByTestId("mega-confirm").click();
-  await expect(megaLog(page)).toHaveText(/Dracaufeu méga-évolue en Méga-Dracaufeu Y/);
+  await expect(megaLog(page)).toHaveText(/^Dracaufeu méga-évolue en Méga-Dracaufeu Y/);
 
   // Le tour est intact, la fiche et la frise portent la Méga, les PV n'ont pas bougé.
   await expect(attack(page)).toBeEnabled();
@@ -59,6 +59,12 @@ test("Méga-Dracaufeu Y : aperçu, transformation, tour gardé, puis refus expli
   await expect(info.panel.getByTestId("info-panel-mega")).toBeVisible();
   await expect(info.hpText).toHaveText(hpBefore ?? "");
   await expect(page.getByTestId("timeline-mega").first()).toBeAttached();
+
+  // Le journal la nomme comme la fiche.
+  await scene.castMoveNamed("Lance-Flammes", 1, 2);
+  await expect(
+    page.getByTestId("battle-log-entry").filter({ hasText: "utilise Lance-Flammes" }),
+  ).toHaveText(/^Méga-Dracaufeu Y utilise/);
 
   await scene.endTurn();
   await expect(info.name).toHaveText("Mysdibule");

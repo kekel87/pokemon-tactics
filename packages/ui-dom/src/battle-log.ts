@@ -1,4 +1,5 @@
-import type { BattleEvent } from "@pokemon-tactic/core";
+import { type BattleEvent, BattleEventType } from "@pokemon-tactic/core";
+import { getMegaName } from "@pokemon-tactic/data";
 import type { BattleFeedback } from "@pokemon-tactic/view-core";
 import {
   type BattleLogContext,
@@ -224,9 +225,30 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
     return item;
   }
 
-  /** Les lignes d'un événement — aucune quand il n'en mérite pas. */
+  /**
+   * La forme de chacun à la ligne en cours d'écriture, lue dans les événements : l'état du combat est
+   * déjà en avance sur eux, et `relocalize` réécrit des lignes d'avant la transformation.
+   */
+  const formIds = new Map<string, string>();
+  const lineContext: BattleLogContext = {
+    ...context,
+    get language() {
+      return context.language;
+    },
+    // Même règle que la fiche : seule une Méga a un nom à elle, une autre forme garde celui de l'espèce.
+    getPokemonName: (id) => {
+      const formId = formIds.get(id);
+      const megaName = formId === undefined ? null : getMegaName(formId, context.language);
+      return megaName ?? context.getPokemonName(id);
+    },
+  };
+
+  /** Les lignes d'un événement — aucune quand il n'en mérite pas. À appeler dans l'ordre du combat. */
   const entriesOf = (event: BattleEvent): readonly BattleLogEntry[] => {
-    const result = formatBattleEvent(event, context);
+    if (event.type === BattleEventType.FormChanged) {
+      formIds.set(event.pokemonId, event.formId);
+    }
+    const result = formatBattleEvent(event, lineContext);
     if (!result) {
       return [];
     }
@@ -275,6 +297,7 @@ export function createBattleLog(options: BattleLogOptions): BattleLog {
       // région live est coupée le temps de la réécriture, sinon un lecteur d'écran relirait tout le
       // combat — ce ne sont pas des lignes nouvelles.
       list.removeAttribute("aria-live");
+      formIds.clear();
       list.replaceChildren(...events.flatMap(entriesOf).map(buildEntry));
       requestAnimationFrame(() => list.setAttribute("aria-live", "polite"));
       list.scrollTop = wasAtBottom
