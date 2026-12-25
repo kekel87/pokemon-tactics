@@ -11,6 +11,8 @@ export interface TrainerCharacter {
   /** Sprite de grille ; absent du paquet → repli sur `red` au chargement. */
   readonly sprite: string;
   readonly portrait: string;
+  /** Deux personnes sous un même nom (les Jumelles) : le verbe s'accorde. */
+  readonly plural?: true;
 }
 
 export const TRAINER_CHARACTERS = {
@@ -86,7 +88,7 @@ export const TRAINER_CHARACTERS = {
   firebreather: { id: "firebreather", sprite: "montagnard", portrait: "firebreather" },
   "school-kid": { id: "school-kid", sprite: "gamin", portrait: "school-kid" },
   pokefan: { id: "pokefan", sprite: "montagnard", portrait: "pokefan" },
-  twins: { id: "twins", sprite: "fillette", portrait: "twins" },
+  twins: { id: "twins", sprite: "fillette", portrait: "twins", plural: true },
   boarder: { id: "boarder", sprite: "gamin", portrait: "boarder" },
   skier: { id: "skier", sprite: "fillette", portrait: "skier" },
   policeman: { id: "policeman", sprite: "montagnard", portrait: "policeman" },
