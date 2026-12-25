@@ -4102,12 +4102,6 @@ export class BattleEngine {
       }
     }
     this.applyDistortionItems(events);
-  }
-
-  /** Sac Fuite and Feuille Copieuse answer the stat changes just resolved. True if one did. */
-  private applyStatChangeItems(resolved: readonly BattleEvent[], events: BattleEvent[]): boolean {
-    const actor = this.state.pokemon.get(this.state.activePokemonId);
-    const reactions = statChangeItemReactions(
     this.restoreLoweredStats(events);
   }
 
@@ -4121,6 +4115,12 @@ export class BattleEngine {
         );
       }
     }
+  }
+
+  /** Sac Fuite and Feuille Copieuse answer the stat changes just resolved. True if one did. */
+  private applyStatChangeItems(resolved: readonly BattleEvent[], events: BattleEvent[]): boolean {
+    const actor = this.state.pokemon.get(this.state.activePokemonId);
+    const reactions = statChangeItemReactions(
       {
         state: this.state,
         grid: this.grid,
@@ -6732,13 +6732,13 @@ export class BattleEngine {
     this.runEndTurnHooks(pokemonId, events);
     if (!this.battleOver) {
       this.settleStatChanges(endTurnStart, events);
+      this.restoreLoweredStats(events);
       this.settleStep(events);
       this.payCtActionCost(pokemonId, events);
       this.settleStep(events);
       this.advanceTurn(events);
     }
   }
-      this.restoreLoweredStats(events);
 
   /**
    * What closes a turn, played or skipped (sleep, freeze, infatuation): one-turn boosts, Prescience,
@@ -7675,9 +7675,7 @@ export class BattleEngine {
     const ctSystem = this.chargeTimeTurnSystem;
 
     // Gaz Inhibiteur (plan 163): refresh the r2 suppression each turn so it tracks movement and KOs.
-    for (const trapEvent of this.recomputeGasSuppression()) {
-      this.emit(trapEvent);
-    }
+    this.report(this.recomputeGasSuppression(), events);
 
     // Après Vous (after-you, plan 155): consume any pending CT promotion before picking the next
     // actor. The just-acted caster's cost is already applied (onActionComplete ran before this), so
@@ -7838,11 +7836,11 @@ export class BattleEngine {
           return;
         }
         this.settleStatChanges(endTurnStart, events);
+        this.restoreLoweredStats(events);
         this.settleStep(events);
 
         ctSystem.onActionComplete(nextPokemonId, CT_START);
         this.syncCtSnapshot();
-        this.restoreLoweredStats(events);
         iterations++;
         continue;
       }
