@@ -4,6 +4,18 @@ import { ALOLA_ENCOUNTERS } from "./alola-encounters";
 import { ALOLA_STORY } from "./alola-story";
 import { ALOLA_TRAINERS } from "./alola-trainers";
 import { loadAlolaWorldMap } from "./alola-world-map";
+import {
+  ALOLA_SCENERIES,
+  type BattleSceneries,
+  GALAR_SCENERIES,
+  HOENN_SCENERIES,
+  JOHTO_SCENERIES,
+  KALOS_SCENERIES,
+  KANTO_SCENERIES,
+  PALDEA_SCENERIES,
+  SINNOH_SCENERIES,
+  UNOVA_SCENERIES,
+} from "./battle-scenery";
 import { GALAR_ENCOUNTERS } from "./galar-encounters";
 import { GALAR_STORY } from "./galar-story";
 import { GALAR_TRAINERS } from "./galar-trainers";
@@ -67,6 +79,8 @@ export interface AdventureRegion<Text extends string> {
   readonly trainers: readonly AdventureTrainer[];
   /** Par nœud de la carte. */
   readonly encounters: Readonly<Record<string, readonly WildEncounterSlot[]>>;
+  /** Les décors de combat qui sortent de l'ordinaire. */
+  readonly battleSceneries: BattleSceneries;
   readonly story: RegionStory<Text>;
   readonly loadWorldMap: () => Promise<WorldMap>;
 }
@@ -78,6 +92,7 @@ export const KANTO_REGION = {
   music: { trainer: "hgss-kanto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: KANTO_TRAINERS,
   encounters: KANTO_ENCOUNTERS,
+  battleSceneries: KANTO_SCENERIES,
   story: KANTO_STORY,
   loadWorldMap: loadKantoWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -90,6 +105,7 @@ export const JOHTO_REGION = {
   music: { trainer: "hgss-johto-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: JOHTO_TRAINERS,
   encounters: JOHTO_ENCOUNTERS,
+  battleSceneries: JOHTO_SCENERIES,
   story: JOHTO_STORY,
   loadWorldMap: loadJohtoWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -102,6 +118,7 @@ export const HOENN_REGION = {
   music: { trainer: "oras-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: HOENN_TRAINERS,
   encounters: HOENN_ENCOUNTERS,
+  battleSceneries: HOENN_SCENERIES,
   story: HOENN_STORY,
   loadWorldMap: loadHoennWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -114,6 +131,7 @@ export const SINNOH_REGION = {
   music: { trainer: "dpp-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: SINNOH_TRAINERS,
   encounters: SINNOH_ENCOUNTERS,
+  battleSceneries: SINNOH_SCENERIES,
   story: SINNOH_STORY,
   loadWorldMap: loadSinnohWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -126,6 +144,7 @@ export const UNOVA_REGION = {
   music: { trainer: "bw-trainer", leader: "bw2-kanto-gym-leader" },
   trainers: UNOVA_TRAINERS,
   encounters: UNOVA_ENCOUNTERS,
+  battleSceneries: UNOVA_SCENERIES,
   story: UNOVA_STORY,
   loadWorldMap: loadUnovaWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -137,6 +156,7 @@ export const KALOS_REGION = {
   music: { trainer: "xy-trainer", leader: "xy-gym" },
   trainers: KALOS_TRAINERS,
   encounters: KALOS_ENCOUNTERS,
+  battleSceneries: KALOS_SCENERIES,
   story: KALOS_STORY,
   loadWorldMap: loadKalosWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -148,6 +168,7 @@ export const ALOLA_REGION = {
   music: { trainer: "sm-trainer", leader: "sm-elite" },
   trainers: ALOLA_TRAINERS,
   encounters: ALOLA_ENCOUNTERS,
+  battleSceneries: ALOLA_SCENERIES,
   story: ALOLA_STORY,
   loadWorldMap: loadAlolaWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -159,6 +180,7 @@ export const GALAR_REGION = {
   music: { trainer: "swsh-champion", leader: "swsh-champion" },
   trainers: GALAR_TRAINERS,
   encounters: GALAR_ENCOUNTERS,
+  battleSceneries: GALAR_SCENERIES,
   story: GALAR_STORY,
   loadWorldMap: loadGalarWorldMap,
 } as const satisfies AdventureRegion<string>;
@@ -170,6 +192,7 @@ export const PALDEA_REGION = {
   music: { trainer: "sv-gym", leader: "sv-gym" },
   trainers: PALDEA_TRAINERS,
   encounters: PALDEA_ENCOUNTERS,
+  battleSceneries: PALDEA_SCENERIES,
   story: PALDEA_STORY,
   loadWorldMap: loadPaldeaWorldMap,
 } as const satisfies AdventureRegion<string>;
