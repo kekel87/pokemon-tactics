@@ -25,7 +25,7 @@ export const ALOLA_FR = {
   "badge.poni-stamp": "Tampon de Poni",
   "alola.wording.grandTrial": "Grande épreuve",
   "alola.wording.trainer": "Avant la grande épreuve, il faudra battre ceux qui la préparent !",
-  "alola.wording.stampGot": "Tu obtiens le {badge} sur ton Passe Épreuves !",
+  "alola.wording.stampGot": "Tu obtiens le {badge} sur ta Carte Dresseur !",
   "alola.wording.stamps": "Tampons",
   "alola.wording.disobeys": "Il n'obéit pas toujours : il te faut le {badge}.",
   "alola.wording.saveSummary": "{name} · {badges} badge(s) et tampon(s) · {team} Pokémon",
@@ -107,9 +107,9 @@ export const ALOLA_FR = {
   "alola.site.mallow": "Épreuve de Barbara",
   "alola.reward.mallow":
     "Le parfum du plat a attiré le Dominant, et tu l'as battu ! Barbara te sert une assiette. Le Tunnel Taupiqueur rouvre à Ho'ohale.",
-  "alola.visit.burnet": "Laboratoire de recherche",
+  "alola.visit.burnet": "Centre de Recherche Interdimensionnelle",
   "alola.kukui.burnet":
-    "Ma femme, le Professeur Pimprenelle, étudie les Ultra-Brèches : des trous dans le ciel, par où viendraient des créatures d'un autre monde. On les appelle Ultra-Chimères.",
+    "Ma femme, la Professeure Pimprenelle, étudie les Ultra-Brèches : des trous dans le ciel, par où viendraient des créatures d'un autre monde. On les appelle Ultra-Chimères.",
   "alola.lillie.altar":
     "Un Pokémon des légendes, le Soleil, aurait ouvert une telle brèche… Peut-être que Doudou vient de là-bas, lui aussi.",
   "alola.plumeria.akala":
@@ -450,7 +450,7 @@ export const ALOLA_EN: Record<keyof typeof ALOLA_FR, string> = {
   "alola.site.mallow": "Mallow's trial",
   "alola.reward.mallow":
     "The smell of the dish drew the Totem, and you beat it! Mallow serves you a plate. Diglett's Tunnel reopens in Heahea City.",
-  "alola.visit.burnet": "Research lab",
+  "alola.visit.burnet": "Dimensional Research Lab",
   "alola.kukui.burnet":
     "My wife, Professor Burnet, studies Ultra Wormholes: holes in the sky that creatures from another world may come through. They're called Ultra Beasts.",
   "alola.lillie.altar":
