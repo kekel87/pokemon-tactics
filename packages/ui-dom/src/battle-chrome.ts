@@ -240,7 +240,9 @@ function markHiddenRest(dialog: HTMLElement): void {
   };
   dialog.addEventListener("scroll", refresh, { passive: true });
   if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(refresh).observe(dialog);
+    const observer = new ResizeObserver(refresh);
+    observer.observe(dialog);
+    dialog.addEventListener("close", () => observer.disconnect(), { once: true });
   }
   refresh();
 }
