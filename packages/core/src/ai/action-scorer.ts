@@ -2086,10 +2086,9 @@ function scoreAllyTargetMove(
   engine: BattleEngine,
   weights: AiProfile["scoringWeights"],
 ): number {
-  const target = allies.find(
-    (ally) =>
-      ally.position.x === action.targetPosition.x && ally.position.y === action.targetPosition.y,
-  );
+  // Vœu may also be made for oneself.
+  const candidates = move.targetsAllyOrSelf === true ? [currentPokemon, ...allies] : allies;
+  const target = findAt(candidates, action.targetPosition);
   if (!target) {
     return -1;
   }
