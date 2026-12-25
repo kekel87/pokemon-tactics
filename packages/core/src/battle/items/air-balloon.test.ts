@@ -91,6 +91,42 @@ describe("Air Balloon", () => {
     });
   });
 
+  describe("behind a Clone", () => {
+    it("Given a Clone takes the hit, Then the balloon pops all the same", () => {
+      vi.spyOn(Math, "random").mockReturnValue(0.5);
+      const attacker = MockPokemon.fresh(MockPokemon.squirtle, {
+        id: "attacker",
+        playerId: PlayerId.Player1,
+        position: { x: 0, y: 0 },
+        moveIds: ["tackle"],
+        derivedStats: { movement: 3, jump: 1, initiative: 100 },
+      });
+      const holder = MockPokemon.fresh(MockPokemon.base, {
+        id: "holder",
+        playerId: PlayerId.Player2,
+        position: { x: 1, y: 0 },
+        currentHp: 200,
+        maxHp: 200,
+        substituteHp: 150,
+        derivedStats: { movement: 3, jump: 1, initiative: 10 },
+        heldItemId: HeldItemId.AirBalloon,
+      });
+      const { engine, state } = buildItemTestEngine([attacker, holder]);
+
+      const result = engine.submitAction(PlayerId.Player1, {
+        kind: ActionKind.UseMove,
+        pokemonId: "attacker",
+        moveId: "tackle",
+        targetPosition: { x: 1, y: 0 },
+      });
+
+      expect(state.pokemon.get("holder")?.currentHp).toBe(200);
+      expect(state.pokemon.get("holder")?.heldItemId).toBeUndefined();
+      expect(state.pokemon.get("holder")?.consumedItemId).toBeUndefined();
+      expect(result.events.map((e) => e.type)).toContain(BattleEventType.HeldItemConsumed);
+    });
+  });
+
   describe("grounded again once popped", () => {
     it("Given the balloon has already popped, When a Ground move hits, Then it deals damage", () => {
       vi.spyOn(Math, "random").mockReturnValue(0);
