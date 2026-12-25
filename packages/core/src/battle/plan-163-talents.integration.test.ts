@@ -1,11 +1,14 @@
 import { abilityHandlers } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
 import { ActionKind } from "../enums/action-kind";
+import { BattleEventType } from "../enums/battle-event-type";
 import { HeldItemId } from "../enums/held-item-id";
 import { PlayerId } from "../enums/player-id";
 import { PokemonType } from "../enums/pokemon-type";
 import { Weather } from "../enums/weather";
 import { buildMoveTestEngine, MockPokemon } from "../testing";
+import { CASTER_TILE, eventTypes, playMove } from "../testing/play-move";
+import type { BattleEvent } from "../types/battle-event";
 import type { PokemonInstance } from "../types/pokemon-instance";
 import { effectiveAbilityId } from "./effective-ability";
 import { effectiveBaseSpeed } from "./effective-base-speed";
@@ -168,5 +171,27 @@ describe("info-reveal abilities", () => {
   it("Anticipation reveals the enemy's ability", () => {
     const { state } = setup({ abilityId: "anticipation" }, { abilityId: "guts" });
     expect(state.pokemon.get("foe")?.revealedAbility).toBe(true);
+  });
+});
+
+describe("Piège Sable, once Gravité ends", () => {
+  it("tells whoever plays the turn that the flier is free again", () => {
+    const battle = playMove("gravity", {
+      caster: { abilityId: "levitate" },
+      foe: { abilityId: "arena-trap" },
+      at: CASTER_TILE,
+    });
+    expect(battle.caster.arenaTrapped).toBe(true);
+    const returned: BattleEvent[] = [];
+    for (let turn = 0; turn < 20 && battle.caster.arenaTrapped === true; turn++) {
+      const active = battle.state.activePokemonId === "foe" ? battle.foe : battle.caster;
+      const { events } = battle.engine.submitAction(active.playerId, {
+        kind: ActionKind.EndTurn,
+        pokemonId: active.id,
+        direction: active.orientation,
+      });
+      returned.push(...events);
+    }
+    expect(eventTypes(returned)).toContain(BattleEventType.ArenaReleased);
   });
 });
