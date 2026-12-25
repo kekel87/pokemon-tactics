@@ -111,6 +111,13 @@ describe("test saves", () => {
     expect(legendAt(buildTestSave("johto-lugia"), "whirl-islands")?.species).toBe("lugia");
   });
 
+  it.each(["cramois-ile", "kanto-fini", "johto-ligue", "johto-lugia"] as const)(
+    "%s holds the Master Ball its finished places gave",
+    (name) => {
+      expect(buildTestSave(name).bag["master-ball"]).toBe(1);
+    },
+  );
+
   it("Johto saves keep the levels and the moves of a played game", () => {
     const [starter] = buildTestSave("johto-albert").team;
 
