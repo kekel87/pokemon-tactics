@@ -20,8 +20,11 @@ import {
   speciesId,
 } from "./region-data.js";
 
-/** Classe de Bulbapedia → la nôtre (`trainer-characters.ts`), puis son nom français au masculin et au féminin. */
-export type TrainerClasses = Readonly<Record<string, readonly [string, string, string?]>>;
+/**
+ * Classe de Bulbapedia → la nôtre (`trainer-characters.ts`), puis son nom français au masculin et au féminin, et la
+ * classe des femmes quand elles ont un autre portrait.
+ */
+export type TrainerClasses = Readonly<Record<string, readonly [string, string, string?, string?]>>;
 
 /** Les sbires de l'équipe adverse : ils ont leur clé de place (`page@team`) et un nom sans prénom. */
 export interface Grunts {
@@ -461,8 +464,8 @@ export function openWikiRegion({
     if (known === undefined) {
       throw new Error(`classe sans traduction : ${className} (${page})`);
     }
-    const [classId, male, woman = male] = known;
-    const label = female ? woman : male;
+    const [classOfMan, man, woman = man, classOfWoman = classOfMan] = known;
+    const [classId, label] = female ? [classOfWoman, woman] : [classOfMan, man];
     return {
       id,
       kind: "route",
