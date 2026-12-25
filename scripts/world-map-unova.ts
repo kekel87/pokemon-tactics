@@ -1,29 +1,18 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
 import { P12_UNOVA_DIR, UNOVA_FRAME } from "./world-map-frame.js";
 import {
-  type AddedStep,
   access,
-  type Point,
+  chain,
   type RegionMap,
   road,
+  routeSteps,
   surf,
   zonePoints,
 } from "./world-map-region.js";
 
 const { at } = zonePoints(UNOVA_FRAME);
 
-/** Les étapes d'une route, dans l'ordre où le jeu la fait suivre. */
-const route = (number: number, points: readonly Point[], water?: true): AddedStep[] =>
-  points.map((point, index) => ({
-    id: `unova-route-${number}-${index + 1}`,
-    route: number,
-    at: point,
-    ...(water ? { water } : {}),
-  }));
-
-/** Les étapes de la route, l'une après l'autre. */
-const chain = (kind: typeof road, ...ids: readonly string[]) =>
-  ids.slice(1).map((id, index) => kind(ids[index] ?? id, id));
+const route = routeSteps("unova");
 
 /**
  * La carte d'Unys (plan 329) : le prototype P10 s'arrête au Japon, tout est donc posé à la main sur le terrain de
