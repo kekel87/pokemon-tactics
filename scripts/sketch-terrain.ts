@@ -41,6 +41,8 @@ export interface SketchPiece {
     readonly latitude: number;
   };
   readonly exaggeration: number;
+  /** Le pays réel est retourné : son sud est en haut de l'esquisse (Galar). */
+  readonly southUp?: true;
 }
 
 /** Un morceau qui n'occupe qu'une part de la carte, en pixels de calque. */
@@ -109,8 +111,9 @@ export async function buildSketchTerrain({
     const sketchX = piece.x + (x - area.left) / scale;
     const sketchY = piece.y + (y - area.top) / scale;
     const longitude = anchor.longitude + ((sketchX - anchor.x) * kmPerPixel) / longitudeKm;
+    const southward = ((sketchY - anchor.y) * kmPerPixel) / LATITUDE_KM;
     const latitude =
-      ((anchor.latitude - ((sketchY - anchor.y) * kmPerPixel) / LATITUDE_KM) * Math.PI) / 180;
+      ((anchor.latitude + (piece.southUp === true ? southward : -southward)) * Math.PI) / 180;
     return [(longitude + 180) / 360, (1 - Math.asinh(Math.tan(latitude)) / Math.PI) / 2];
   }
 
@@ -135,8 +138,9 @@ export async function buildSketchTerrain({
     const tileOf = (value: number): number => Math.floor(value * size);
     for (const piece of pieces) {
       const { left, top, width: across, height: down } = piece.area;
-      const [west, north] = mercator(piece, left, top);
-      const [east, south] = mercator(piece, left + across, top + down);
+      const [west, first] = mercator(piece, left, top);
+      const [east, last] = mercator(piece, left + across, top + down);
+      const [north, south] = [Math.min(first, last), Math.max(first, last)];
       for (let ty = tileOf(north); ty <= tileOf(south); ty++) {
         for (let tx = tileOf(west); tx <= tileOf(east); tx++) {
           const file = resolve(cache, `${name}-${zoom}-${tx}-${ty}.png`);

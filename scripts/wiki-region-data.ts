@@ -51,6 +51,10 @@ export interface WikiRegion {
   readonly otherGrunts?: Grunts;
   /** Vrai si les sauvages gardent leur forme (`rattata-alola`). */
   readonly wildForms?: boolean;
+  /** Une espèce absente du jeu → la forme régionale qui la remplace, quand la lignée ordinaire n'est pas la sienne. */
+  readonly standIns?: Readonly<Record<string, string>>;
+  /** Un sauvage de ce niveau ou plus n'apparaît qu'après la Ligue : il est laissé. */
+  readonly wildLevelLimit?: number;
 }
 
 /** Un combat d'une épreuve d'Alola : des Pokémon sans dresseur, lus dans la page du lieu. */
@@ -119,6 +123,7 @@ const slug = (text: string): string =>
 /** La fin d'un numéro (`105A`, `741Pa`) → la forme, comme l'écrivent les fiches. */
 const FORM_LETTERS: Readonly<Record<string, string>> = {
   A: "Alola",
+  G: "Galar",
   "741Pa": "Pau",
   "741Po": "Pom-Pom",
   "741Se": "Sensu",
@@ -141,6 +146,9 @@ const STAT_NAMES: Readonly<Record<string, StatName>> = {
 const POKEAPI_IDS: Readonly<Record<string, string>> = {
   farfetchd: "farfetch-d",
   flabebe: "flabe-be",
+  sirfetchd: "sirfetch-d",
+  "farfetchd-galar": "farfetch-d-galar",
+  "darmanitan-galar-standard": "darmanitan-galar",
 };
 
 /** Les outils d'une région : tout se lit dans le relevé donné par `--sources`. */
@@ -156,6 +164,8 @@ export function openWikiRegion({
   grunts,
   otherGrunts,
   wildForms = false,
+  standIns = {},
+  wildLevelLimit = Number.POSITIVE_INFINITY,
 }: WikiRegion) {
   const { read } = openSources(region);
 
@@ -184,7 +194,9 @@ export function openWikiRegion({
     id: entry.id ?? "",
   }));
   const speciesNames = new Map(species.map(({ id, identifier }) => [id, identifier]));
-  const encounters = table("encounters").filter(({ version_id }) => version_id === version);
+  const encounters = table("encounters").filter(
+    ({ version_id, min_level }) => version_id === version && Number(min_level) < wildLevelLimit,
+  );
   const playable = new Set(playablePokemon.map(({ id }) => id));
   const evolutionLevels = new Map(
     table("pokemon_evolution").map((entry) => [
@@ -203,7 +215,7 @@ export function openWikiRegion({
   const pokemonNames = new Map(speciesNames);
   for (const { id, identifier, species_id: ownSpecies } of wildForms ? table("pokemon") : []) {
     if (id !== undefined && !pokemonNames.has(id)) {
-      const form = identifier ?? "";
+      const form = POKEAPI_IDS[identifier ?? ""] ?? identifier ?? "";
       pokemonNames.set(id, playable.has(form) ? form : (speciesNames.get(ownSpecies) ?? form));
     }
   }
@@ -225,6 +237,11 @@ export function openWikiRegion({
     const own = species.find(({ identifier }) => identifier === wanted);
     if (playable.has(wanted) || own === undefined) {
       return wanted;
+    }
+    const standIn = standIns[wanted];
+    if (standIn !== undefined) {
+      replaced.set(wanted, new Set([standIn]));
+      return standIn;
     }
     const stage = stageOf(own);
     const [closest] = species
