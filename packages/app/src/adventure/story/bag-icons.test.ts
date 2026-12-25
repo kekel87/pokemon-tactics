@@ -1,0 +1,26 @@
+import { badgesOf } from "@pokemon-tactic/data";
+import { describe, expect, it } from "vitest";
+import { frames } from "../../../public/assets/sprites/adventure-items.json" with { type: "json" };
+import { keyItemIcon } from "./adventure-panels";
+import { ALL_REGIONS } from "./regions";
+import { KeyItem } from "./storyline";
+
+const withoutIcon = (ids: readonly string[]): string[] => ids.filter((id) => !(id in frames));
+
+describe.each(ALL_REGIONS)("bag icons of $id", ({ story }) => {
+  it("has one for every badge", () => {
+    const badges = badgesOf(story);
+
+    expect(badges).toHaveLength(8);
+    expect(withoutIcon(badges)).toEqual([]);
+  });
+
+  it("has one for every key item the bag shows", () => {
+    const keyItems = [
+      ...story.visits.flatMap((visit) => visit.gives.keyItems ?? []),
+      ...story.sites.flatMap((site) => site.reward.keyItem ?? []),
+    ].filter((item) => item !== KeyItem.Pokedex);
+
+    expect(withoutIcon(keyItems.map(keyItemIcon))).toEqual([]);
+  });
+});
