@@ -84,6 +84,7 @@ import {
   visitsAt,
 } from "./storyline";
 import { battleNames, trainerGroups } from "./trainer-groups";
+import { isPlural, type TrainerLineKey, trainerText } from "./trainer-text";
 import { wildSightingAt } from "./wild-sightings";
 
 /** Le jingle du soin des jeux (paquet de sons, `scripts/build-audio.ts`). */
@@ -344,7 +345,7 @@ export class AdventureDirector {
 
   /** « Plus loin, un autre dresseur t'attend » : l'affronter tout de suite, ou sortir. */
   private async keepGoing(opponents: readonly AdventureTrainer[]): Promise<boolean> {
-    const several = opponents.length > 1;
+    const several = opponents.length > 1 || opponents.some(isPlural);
     const choice = await this.host.dialogue.choose(
       narrationLine(several ? "site.nextGroup" : "site.next"),
       [story(several ? "site.fightGroup" : "site.fight"), story("site.leave")],
@@ -414,7 +415,7 @@ export class AdventureDirector {
   private async challenge(
     trainers: readonly AdventureTrainer[],
     nodeId: string,
-    key: StoryKey,
+    key: TrainerLineKey,
     rematch = false,
   ): Promise<void> {
     await this.host.alert();
@@ -425,7 +426,7 @@ export class AdventureDirector {
         return {
           portrait: portraitOf(trainer),
           name,
-          text: story(index === 0 ? key : "trainer.joins", { trainer: name }),
+          text: trainerText(index === 0 ? key : "trainer.joins", trainer, name),
         };
       }),
     );
