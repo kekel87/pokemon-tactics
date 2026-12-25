@@ -7,7 +7,6 @@ import {
   countsForSide,
   EASY_PROFILE,
   type HeldItemId,
-  isSiteStep,
   levelForExperience,
   MAX_KNOWN_MOVES,
   MAX_LEVEL,

@@ -8,7 +8,13 @@ import {
   startingMoves,
   trainerMoves,
 } from "../../adventure/campaign/adventure-save";
-import { badgesElsewhere, grownForm, squeezedLevel } from "../../adventure/campaign/balance";
+import {
+  badgesElsewhere,
+  foeLevel,
+  grownForm,
+  masterLevel,
+  squeezedLevel,
+} from "../../adventure/campaign/balance";
 import { obedienceCap } from "../../adventure/campaign/obedience";
 import { regionOf } from "../../adventure/story/regions";
 import type { CombatSetup } from "../../app/screens";
@@ -40,13 +46,18 @@ export interface RuleTrial {
   readonly experience: (typeof EXPERIENCE_TRIALS)[number];
   /** Le nouveau starter arrive au niveau que la formule donne aux ennemis du même niveau que lui. */
   readonly risenStarter: boolean;
+  /** Avec `leader`, de combien le plafond dépasse le plus fort Pokémon du prochain Champion. */
+  readonly aboveLeader: number;
 }
+
+export const LEVELS_ABOVE_LEADER = 5;
 
 export const NO_TRIAL: RuleTrial = {
   obedience: "kept",
   foes: "canon",
   experience: "raised",
   risenStarter: false,
+  aboveLeader: LEVELS_ABOVE_LEADER,
 };
 
 const LEVELS_PER_BADGE = 5;
@@ -54,7 +65,6 @@ const BADGES_PER_REGION = 8;
 const SQUEEZED_RISE = 1 / 2;
 const FLOOR_AFTER_ONE_REGION = 50;
 const FLOOR_PER_BADGE = 2;
-const LEVELS_ABOVE_LEADER = 5;
 
 /** Sans badge d'une autre région, toujours le niveau du jeu : la première région ne change pas. */
 export function trialLevel({ foes }: RuleTrial, save: AdventureSave, level: number): number {
@@ -103,7 +113,8 @@ function withTrialObedience(trial: RuleTrial, save: AdventureSave, setup: Combat
   const levels = { ...adventure.levels };
   const currentHp = { ...adventure.currentHp };
   if (trial.obedience !== "none") {
-    const cap = trial.obedience === "leader" ? leaderCap(save) : obedienceCap(save);
+    const cap =
+      trial.obedience === "leader" ? leaderCap(save) + trial.aboveLeader : obedienceCap(save);
     for (const [id, uid] of Object.entries(adventure.playerUids)) {
       const pokemon = save.team.find((entry) => entry.uid === uid);
       if (pokemon !== undefined && pokemon.origin !== save.region && pokemon.level > cap) {
@@ -118,18 +129,16 @@ function withTrialObedience(trial: RuleTrial, save: AdventureSave, setup: Combat
   return { ...setup, adventure: { ...adventure, battle, levels, currentHp } };
 }
 
-/** D'après le prochain Champion de la région, puis le plus fort de sa Ligue. */
+/** D'après le prochain Champion de la région, puis son Maître. */
 function leaderCap(save: AdventureSave): number {
   const { story, trainers } = regionOf(save);
   const next = Object.entries(story.badgeOfLeader).find(
     ([, badge]) => !save.badges.includes(badge),
   )?.[0];
-  const levels = trainers
-    .filter(({ id, kind }) =>
-      next === undefined ? kind === "elite-four" || kind === "champion" : id === next,
-    )
-    .flatMap(({ team }) => team.map(({ level }) => level));
-  return Math.max(...levels) + LEVELS_ABOVE_LEADER;
+  const leader = trainers.find(({ id }) => id === next);
+  return leader === undefined
+    ? masterLevel(save)
+    : Math.max(...leader.team.map(({ level }) => level));
 }
 
 function rescaledHp(ratio: number, maxHp: number): number {
@@ -262,7 +271,7 @@ export function raiseStarter(trial: RuleTrial, save: AdventureSave, starter: Own
   if (!trial.risenStarter) {
     return;
   }
-  starter.level = trialLevel(trial, save, starter.level);
+  starter.level = foeLevel(save, trialLevel(trial, save, starter.level));
   starter.species = grownForm(starter.species, starter.level);
   starter.experience = experienceForLevel(
     adventureSpecies(starter.species).growthRate,

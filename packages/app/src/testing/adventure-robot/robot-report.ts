@@ -74,6 +74,15 @@ export interface FightRecord {
   readonly turns: number;
   readonly potions: number;
   readonly ignoredOrders: number;
+  /** Ce que l'équipe y gagne : qui monte, évolue ou se voit proposer des attaques. */
+  growth: readonly GrowthRecord[];
+}
+
+export interface GrowthRecord {
+  readonly uid: string;
+  readonly from: { readonly species: string; readonly level: number };
+  readonly to: { readonly species: string; readonly level: number };
+  readonly offered: readonly string[];
 }
 
 export interface RunReport {
