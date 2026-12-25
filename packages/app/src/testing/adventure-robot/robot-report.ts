@@ -138,6 +138,7 @@ const FLAG_LABELS: Readonly<Record<string, string>> = {
   [UnovaFlag.RelicCastleFreed]: "Château Enfoui",
   [UnovaFlag.LightStone]: "Galet Blanc",
   [UnovaFlag.DragonLegend]: "Légende des dragons",
+  [UnovaFlag.HallOfFame]: "Ligue Pokémon",
   [SinnohFlag.LakeVerity]: "Lac Vérité",
   [SinnohFlag.PokedexReceived]: "Pokédex",
   [SinnohFlag.RoarkFound]: "Pierrick à la mine",

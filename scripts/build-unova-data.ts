@@ -429,17 +429,27 @@ const LINES: Readonly<Record<string, readonly string[]>> = {
   oshawott: ["oshawott", "dewott", "samurott"],
 };
 
-/** Un combat de Bianca ou Tcheren : une fiche par starter, reconnue à celui de son équipe. */
+/** Un combat de Bianca ou Tcheren : une fiche par starter, reconnue à celui de son équipe ; `firstRank`, la première. */
 function friend(
   person: keyof typeof FRIEND_STARTERS,
   page: string,
   place: string,
   node: string,
+  firstRank = 0,
 ): AdventureTrainer[] {
   const name = person === "Bianca" ? "Bianca" : "Tcheren";
   const classId = person.toLowerCase();
-  const parties = [0, 1, 2].map((rank) =>
-    partyTrainer({ page, person, rank, id: "", kind: "rival", classId, name, node }),
+  const parties = [0, 1, 2].map((offset) =>
+    partyTrainer({
+      page,
+      person,
+      rank: firstRank + offset,
+      id: "",
+      kind: "rival",
+      classId,
+      name,
+      node,
+    }),
   );
   return STARTERS.map((starter) => {
     const line = LINES[FRIEND_STARTERS[person][starter]] ?? [];
@@ -463,9 +473,14 @@ const leader = (page: string, person: string, name: string, node: string): Adven
   });
 
 const LEAGUE = { node: "pokemon-league", site: "unova-elite-four" } as const;
-const member = (page: string, person: string, name: string): AdventureTrainer =>
+const member = (
+  page: string,
+  person: string,
+  name: string,
+  place: { readonly node: string; readonly site: string } = LEAGUE,
+): AdventureTrainer =>
   partyTrainer({
-    ...LEAGUE,
+    ...place,
     page,
     person,
     id: `unova-elite-four-${person.toLowerCase()}`,
@@ -485,7 +500,7 @@ const teamPlasmaN = (page: string, node: string): AdventureTrainer =>
     node,
   });
 
-/** Les combats de la trame, dans l'ordre du jeu ; ceux des tranches 2 à 5 s'ajoutent avec elles (plan 329). */
+/** Les combats de la trame, dans l'ordre du jeu. */
 const STORY_TRAINERS: readonly AdventureTrainer[] = [
   ...friend("Bianca", "Nuvema_Town", "nuvema", "nuvema-town"),
   ...friend("Cheren", "Nuvema_Town", "nuvema", "nuvema-town"),
@@ -512,12 +527,19 @@ const STORY_TRAINERS: readonly AdventureTrainer[] = [
   leader("Icirrus_Gym", "Brycen", "Zhu", "icirrus-city"),
   ...friend("Bianca", "Unova_Route_8", "route-8", "unova-route-8-3"),
   leader("Opelucid_Gym", "Drayden", "Watson", "opelucid-city"),
+  ...friend("Cheren", "Unova_Route_10", "route-10", "unova-route-10-1"),
   member("Pokémon_League_(Unova)", "Shauntal", "Anis"),
   member("Pokémon_League_(Unova)", "Marshal", "Kunz"),
   member("Pokémon_League_(Unova)", "Grimsley", "Pieris"),
   member("Pokémon_League_(Unova)", "Caitlin", "Percila"),
   member("N's_Castle", "N", "N"),
   member("N's_Castle", "Ghetsis", "Ghetis"),
+  member("Alder", "Alder", "Goyah", { node: "pokemon-league", site: "unova-alder-rematch" }),
+  member("Undella_Town", "Cynthia", "Cynthia", {
+    node: "undella-town",
+    site: "unova-cynthia-villa",
+  }),
+  ...friend("Bianca", "Nuvema_Town", "hall-of-fame", "nuvema-town", 3),
 ];
 
 const PAGES = [

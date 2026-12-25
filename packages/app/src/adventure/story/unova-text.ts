@@ -119,7 +119,6 @@ export const UNOVA_FR = {
   "unova.juniper.hallOfFame":
     "Je t'ai confié un Pokémon à Renouet, et te voilà au sommet d'Unys. Merci pour ce voyage, {name}.",
   "unova.site.plasma": "Affronter la Team Plasma",
-  "unova.reward.plasma": "Les sbires de la Team Plasma s'enfuient.",
   "unova.site.battleCompany": "Défier les employés de l'immeuble",
   "unova.reward.battleCompany":
     "Tous les employés de l'immeuble ont perdu : ils retournent au travail.",
@@ -249,10 +248,49 @@ export const UNOVA_FR = {
     "Je suis Watson, le champion de Janusia. Quand on se bat, rien d'autre ne compte. Toi, tes Pokémon et moi : allons-y !",
   "leader.drayden.won":
     "Merci. Un combat pareil donne envie de croire aux jeunes. Reçois le Badge Mythe, et va à la Ligue : N t'y attend.",
-  "unova.lock.route10":
-    "Les grilles de la Route 10 sont closes : la suite de l'aventure d'Unys n'est pas encore écrite.",
   "unova.lock.east":
     "Le garde secoue la tête : « L'est d'Unys, c'est pour le Maître de la Ligue. »",
+  "unova.lock.route10":
+    "Les grilles de la Route 10 ne s'ouvrent qu'aux dresseurs qui ont le Badge Mythe.",
+  "unova.cheren.route10":
+    "N t'attend là-haut, {name}. Bianca et moi, on ne peut plus rien faire pour toi, sauf ça : un dernier combat, pour que tu arrives en forme.",
+  "leader.shauntal.intro":
+    "Un instant, j'écris… « Le défi entre dans la pièce, les yeux brillants. » Je suis Anis, du Conseil des 4. Voyons comment finit ce chapitre.",
+  "leader.shauntal.won": "Quelle histoire ! Je n'aurais pas inventé mieux. Continue, je note tout.",
+  "leader.marshal.intro":
+    "Je suis Kunz. Mon maître, Goyah, m'a appris à me battre. Je veux connaître la vraie force : montre-moi la tienne !",
+  "leader.marshal.won": "J'ai perdu, et j'ai appris. Merci. Va, et ne recule pas.",
+  "leader.grimsley.intro":
+    "La vie est un jeu sérieux : on gagne ou on perd tout. Je suis Pieris, et j'emploie le type Ténèbres. À quoi joue-t-on ?",
+  "leader.grimsley.won": "Tout misé, tout perdu… et sans regret. C'est ça, savoir jouer. Passe.",
+  "leader.caitlin.intro":
+    "Tu m'as réveillée… Je suis Percila. Mes Pokémon Psy et moi visons un combat élégant. Sauras-tu nous suivre ?",
+  "leader.caitlin.won":
+    "Quelle grâce, tes Pokémon et toi. Le Maître est tout en haut… mais quelqu'un est passé avant toi. Hâte-toi.",
+  "leader.n.intro":
+    "Goyah a perdu, et mon château entoure la Ligue. Je vais séparer les Pokémon des humains. Si tu crois à la vérité, si le Galet Blanc s'éveille pour toi, alors affronte-moi, et Zekrom avec moi !",
+  "leader.n.won":
+    "Zekrom et moi, battus… Ta vérité est plus forte que mon idéal. Et si les deux pouvaient exister ensemble ?",
+  "leader.ghetsis.intro":
+    "Pitoyable ! N n'était qu'un pion. Libérer les Pokémon ? Je voulais être le seul à en avoir ! Personne ne m'arrêtera, et je vais te faire taire ici même !",
+  "leader.ghetsis.won":
+    "Mon plan… parfait… Moi, perdre ? Moi ?! Goyah et Tcheren l'emmènent. N te dit adieu, et s'envole sur Zekrom.",
+  "unova.bianca.hallOfFame":
+    "{name} ! Je suis l'assistante de la Professeure, maintenant ! Fais un combat avec moi, comme au premier jour.",
+  "unova.site.alder": "Défier Goyah",
+  "unova.lock.alder":
+    "Les appartements du Maître sont vides. Il faut d'abord aller au bout de la Ligue.",
+  "unova.reward.alder":
+    "Goyah rit de bon cœur : « Voilà ce que je cherchais ! » Il te serre la main.",
+  "leader.alder.intro":
+    "On n'a pas pu se battre, l'autre jour ! Mes Pokémon et moi avons repris la route, et le goût du combat. Je suis Goyah, d'Unys : à toi l'honneur !",
+  "leader.alder.won": "Bien joué ! Ta force vient de ce lien, avec eux. Ne l'oublie jamais.",
+  "unova.site.cynthia": "Villa de Percila",
+  "unova.lock.cynthia": "La villa est fermée pour la saison.",
+  "unova.reward.cynthia": "Cynthia reste encore un peu à Vaguelone, au bord de la mer.",
+  "leader.unova-elite-four-cynthia.intro":
+    "Je passe mes vacances ici, invitée par Percila. Mais une dresseuse ne se repose jamais tout à fait… Je suis Cynthia, de Sinnoh. Un combat ?",
+  "leader.unova-elite-four-cynthia.won": "Magnifique. J'ai bien fait de venir jusqu'à Unys.",
 };
 
 export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -373,7 +411,6 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.juniper.hallOfFame":
     "I entrusted you with a Pokémon in Nuvema Town, and here you are at the top of Unova. Thank you for this journey, {name}.",
   "unova.site.plasma": "Face Team Plasma",
-  "unova.reward.plasma": "The Team Plasma Grunts run away.",
   "unova.site.battleCompany": "Challenge the office workers",
   "unova.reward.battleCompany": "Every employee in the building has lost: they go back to work.",
   "unova.site.casteliaDancers": "Challenge the dancers",
@@ -498,9 +535,48 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "I'm Drayden, the Opelucid Gym Leader. In a battle, nothing else matters. You, your Pokémon, and me: let's go!",
   "leader.drayden.won":
     "Thank you. A battle like that makes me believe in the young. Receive the Legend Badge, and go to the League: N is waiting.",
-  "unova.lock.route10":
-    "The Route 10 gates are shut: the rest of the Unova adventure hasn't been written yet.",
   "unova.lock.east": 'The guard shakes his head: "Eastern Unova is for the League Champion."',
+  "unova.lock.route10": "The Route 10 gates only open to Trainers who have the Legend Badge.",
+  "unova.cheren.route10":
+    "N is waiting for you up there, {name}. There's only one thing Bianca and I can still do for you: one last battle, so you get there in top shape.",
+  "leader.shauntal.intro":
+    "One moment, I'm writing… \"The challenger enters the room, eyes shining.\" I'm Shauntal, of the Elite Four. Let's see how this chapter ends.",
+  "leader.shauntal.won":
+    "What a story! I couldn't have made up a better one. Go on, I'm writing it all down.",
+  "leader.marshal.intro":
+    "I am Marshal. My master, Alder, taught me to fight. I seek true strength: show me yours!",
+  "leader.marshal.won": "I lost, and I learned. Thank you. Go, and don't back down.",
+  "leader.grimsley.intro":
+    "Life is a serious game: you win it all or lose it all. I'm Grimsley, and I use the Dark type. Shall we play?",
+  "leader.grimsley.won": "Bet it all, lost it all… and no regrets. That's how you play. Go ahead.",
+  "leader.caitlin.intro":
+    "You woke me up… I am Caitlin. My Psychic-type Pokémon and I aim for an elegant battle. Can you keep up?",
+  "leader.caitlin.won":
+    "Such grace, you and your Pokémon. The Champion is at the very top… but someone went in before you. Hurry.",
+  "leader.n.intro":
+    "Alder has lost, and my castle surrounds the League. I will separate Pokémon from people. If you believe in the truth, if the Light Stone awakens for you, then face me, and Zekrom with me!",
+  "leader.n.won":
+    "Zekrom and I, beaten… Your truth is stronger than my ideals. What if both could exist together?",
+  "leader.ghetsis.intro":
+    "Pathetic! N was only ever a pawn. Free Pokémon? I wanted to be the only one to have them! No one will stop me, and I will silence you right here!",
+  "leader.ghetsis.won":
+    "My plan… my perfect plan… Me, lose? Me?! Alder and Cheren take him away. N bids you farewell, and flies off on Zekrom.",
+  "unova.bianca.hallOfFame":
+    "{name}! I'm the Professor's assistant now! Battle me, just like on the first day.",
+  "unova.site.alder": "Challenge Alder",
+  "unova.lock.alder":
+    "The Champion's chamber is empty. You have to make it to the end of the League first.",
+  "unova.reward.alder":
+    'Alder laughs heartily: "That\'s what I was looking for!" He shakes your hand.',
+  "leader.alder.intro":
+    "We never got to battle that day! My Pokémon and I are back on the road, and we've got our taste for battle again. I'm Alder, of Unova: after you!",
+  "leader.alder.won": "Well fought! Your strength comes from that bond with them. Never forget it.",
+  "unova.site.cynthia": "Caitlin's Villa",
+  "unova.lock.cynthia": "The villa is closed for the season.",
+  "unova.reward.cynthia": "Cynthia will stay a little longer in Undella Town, by the sea.",
+  "leader.unova-elite-four-cynthia.intro":
+    "I'm on vacation here, as Caitlin's guest. But a Trainer never quite rests… I'm Cynthia, from Sinnoh. Shall we battle?",
+  "leader.unova-elite-four-cynthia.won": "Magnificent. I was right to come all the way to Unova.",
 };
 
 export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
@@ -621,7 +697,6 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.juniper.hallOfFame":
     "Te confié un Pokémon en Pueblo Arcilla y ahora estás en la cima de Teselia. Gracias por este viaje, {name}.",
   "unova.site.plasma": "Enfrentarse al Equipo Plasma",
-  "unova.reward.plasma": "Los reclutas del Equipo Plasma huyen.",
   "unova.site.battleCompany": "Desafiar a los oficinistas",
   "unova.reward.battleCompany": "Todos los empleados del edificio han perdido: vuelven al trabajo.",
   "unova.site.casteliaDancers": "Desafiar a los bailarines",
@@ -747,8 +822,44 @@ export const UNOVA_ES: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "Soy Lirio, el líder de Ciudad Caolín. En un combate no importa nada más. Tú, tus Pokémon y yo: ¡adelante!",
   "leader.drayden.won":
     "Gracias. Un combate así hace creer en los jóvenes. Recibe la Medalla Leyenda y ve a la Liga: N te espera.",
-  "unova.lock.route10":
-    "Las verjas de la Ruta 10 están cerradas: el resto de la aventura de Teselia aún no está escrito.",
   "unova.lock.east":
     "El guardia niega con la cabeza: «El este de Teselia es para el Campeón de la Liga».",
+  "unova.lock.route10": "Las verjas de la Ruta 10 solo se abren a quien tiene la Medalla Leyenda.",
+  "unova.cheren.route10":
+    "N te espera allá arriba, {name}. Bel y yo solo podemos hacer una cosa más por ti: un último combate, para que llegues en plena forma.",
+  "leader.shauntal.intro":
+    "Un momento, estoy escribiendo… «El desafío entra en la sala con los ojos brillantes». Soy Anís, del Alto Mando. Veamos cómo acaba este capítulo.",
+  "leader.shauntal.won": "¡Qué historia! No habría inventado una mejor. Sigue, lo apunto todo.",
+  "leader.marshal.intro":
+    "Soy Lotto. Mi maestro, Mirto, me enseñó a luchar. Busco la verdadera fuerza: ¡muéstrame la tuya!",
+  "leader.marshal.won": "He perdido y he aprendido. Gracias. Ve y no retrocedas.",
+  "leader.grimsley.intro":
+    "La vida es un juego serio: o lo ganas todo o lo pierdes todo. Soy Aza y uso el tipo Siniestro. ¿Jugamos?",
+  "leader.grimsley.won": "Todo apostado, todo perdido… y sin pena. Eso es saber jugar. Adelante.",
+  "leader.caitlin.intro":
+    "Me has despertado… Soy Catleya. Mis Pokémon de tipo Psíquico y yo buscamos un combate elegante. ¿Podrás seguirnos?",
+  "leader.caitlin.won":
+    "Qué elegancia, tus Pokémon y tú. El Campeón está en lo más alto… pero alguien ha pasado antes. Date prisa.",
+  "leader.n.intro":
+    "Mirto ha perdido y mi castillo rodea la Liga. Separaré a los Pokémon de los humanos. Si crees en la verdad, si el Orbe Claro despierta por ti, ¡enfréntate a mí, y a Zekrom conmigo!",
+  "leader.n.won":
+    "Zekrom y yo, vencidos… Tu verdad es más fuerte que mis ideales. ¿Y si ambas cosas pudieran convivir?",
+  "leader.ghetsis.intro":
+    "¡Patético! N no era más que un peón. ¿Liberar a los Pokémon? ¡Yo quería ser el único en tenerlos! ¡Nadie me detendrá y voy a hacerte callar aquí mismo!",
+  "leader.ghetsis.won":
+    "Mi plan… perfecto… ¿Perder, yo? ¡¿Yo?! Mirto y Cheren se lo llevan. N se despide de ti y se va volando sobre Zekrom.",
+  "unova.bianca.hallOfFame":
+    "¡{name}! ¡Ahora soy la ayudante de la Profesora! Combate conmigo, como el primer día.",
+  "unova.site.alder": "Desafiar a Mirto",
+  "unova.lock.alder": "La sala del Campeón está vacía. Antes hay que llegar al final de la Liga.",
+  "unova.reward.alder": "Mirto se ríe con ganas: «¡Esto es lo que buscaba!». Te estrecha la mano.",
+  "leader.alder.intro":
+    "¡El otro día no pudimos combatir! Mis Pokémon y yo hemos vuelto al camino, y con ganas. Soy Mirto, de Teselia: ¡tú primero!",
+  "leader.alder.won": "¡Bien hecho! Tu fuerza nace de ese lazo con ellos. No lo olvides nunca.",
+  "unova.site.cynthia": "Villa de Catleya",
+  "unova.lock.cynthia": "La villa está cerrada por temporada.",
+  "unova.reward.cynthia": "Cintia se quedará un poco más en Pueblo Arenisca, junto al mar.",
+  "leader.unova-elite-four-cynthia.intro":
+    "Paso aquí las vacaciones, invitada por Catleya. Pero una Entrenadora nunca descansa del todo… Soy Cintia, de Sinnoh. ¿Un combate?",
+  "leader.unova-elite-four-cynthia.won": "Magnífico. Hice bien en venir hasta Teselia.",
 };
