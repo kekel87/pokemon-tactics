@@ -112,6 +112,7 @@ export const TRAINER_CHARACTERS = {
   phoebe: { id: "phoebe", sprite: "fillette", portrait: "phoebe" },
   glacia: { id: "glacia", sprite: "fillette", portrait: "glacia" },
   drake: { id: "drake", sprite: "montagnard", portrait: "drake" },
+  steven: { id: "steven", sprite: "gamin", portrait: "steven" },
   wallace: { id: "wallace", sprite: "gamin", portrait: "wallace" },
   "aqua-grunt": { id: "aqua-grunt", sprite: "sbire-rocket", portrait: "aqua-grunt" },
   "magma-grunt": { id: "magma-grunt", sprite: "sbire-rocket", portrait: "magma-grunt" },
