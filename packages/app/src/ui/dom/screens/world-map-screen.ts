@@ -1,5 +1,5 @@
 import "../../../styles/world-map.css";
-import { type WorldMap, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
+import type { WorldMap, WorldMapNode } from "@pokemon-tactic/core";
 import { uiScaleFor } from "@pokemon-tactic/ui-dom";
 import { exportAdventureSave } from "../../../adventure/campaign/adventure-save";
 import {
@@ -35,7 +35,6 @@ import {
 } from "../../../adventure/world-map/world-map-action-menu";
 import { createWorldMapCommands } from "../../../adventure/world-map/world-map-commands";
 import {
-  exploreLabel,
   linkLabel,
   nodeKindLabel,
   nodeLabel,
@@ -327,14 +326,9 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
             panels.shop(items, (itemId) => director.buy(itemId)),
           ),
         );
-        if (items.length > 0) {
-          return items;
-        }
-        // Une ville a toujours au moins son Centre ou sa maison : seuls un lieu ou une étape arrivent ici.
-        if (node.kind === WorldMapNodeKind.Place) {
-          items.push({ label: exploreLabel(node.style) });
-        } else if (node.kind === WorldMapNodeKind.Step) {
-          items.push({ label: node.water ? t("worldMap.fish") : t("worldMap.searchPokemon") });
+        // Un lieu vidé, ou une étape que rien n'anime encore : le menu le dit, plutôt que de s'ouvrir vide.
+        if (items.length === 0) {
+          items.push({ label: t("worldMap.nothingHere") });
         }
         return items;
       };

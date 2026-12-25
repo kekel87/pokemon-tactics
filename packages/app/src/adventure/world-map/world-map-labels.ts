@@ -1,7 +1,6 @@
 import { isSiteStep, PlaceStyle, type WorldMapNode, WorldMapNodeKind } from "@pokemon-tactic/core";
 import { getLocationName } from "@pokemon-tactic/data";
 import { getLanguage, t } from "../../i18n";
-import type { TranslationKey } from "../../i18n/types";
 
 /**
  * Nom d'un nœud sans son rang : nom officiel du lieu, « Route N » pour une étape de route, le lieu traversé pour
@@ -42,18 +41,4 @@ export function nodeKindLabel(node: WorldMapNode): string {
     case WorldMapNodeKind.Step:
       return t("worldMap.kind.step");
   }
-}
-
-const EXPLORE_KEYS: Readonly<Record<PlaceStyle, TranslationKey>> = {
-  [PlaceStyle.Cave]: "worldMap.explore.cave",
-  [PlaceStyle.Forest]: "worldMap.explore.forest",
-  [PlaceStyle.Tower]: "worldMap.explore.tower",
-  [PlaceStyle.Plant]: "worldMap.explore.plant",
-  [PlaceStyle.Ruins]: "worldMap.explore.ruins",
-  [PlaceStyle.Lake]: "worldMap.explore.lake",
-};
-
-/** Libellé de l'exploration d'un lieu, selon son style (« Explorer la grotte »). */
-export function exploreLabel(style: PlaceStyle): string {
-  return t(EXPLORE_KEYS[style]);
 }

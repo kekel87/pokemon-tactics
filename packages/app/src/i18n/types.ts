@@ -379,17 +379,10 @@ export interface Translations {
   "worldMap.caveFloor": string;
   "worldMap.siteFloor": string;
   "worldMap.goHere": string;
-  "worldMap.searchPokemon": string;
-  "worldMap.fish": string;
   "worldMap.kind.town": string;
   "worldMap.kind.place": string;
   "worldMap.kind.step": string;
-  "worldMap.explore.cave": string;
-  "worldMap.explore.forest": string;
-  "worldMap.explore.tower": string;
-  "worldMap.explore.plant": string;
-  "worldMap.explore.ruins": string;
-  "worldMap.explore.lake": string;
+  "worldMap.nothingHere": string;
   "worldMap.legend.click": string;
   "worldMap.legend.rightClick": string;
   "worldMap.legend.wheel": string;
