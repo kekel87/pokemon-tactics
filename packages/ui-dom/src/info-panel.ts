@@ -32,7 +32,7 @@ export interface InfoPanel {
   destroy(): void;
 }
 
-const GENDER_SYMBOL: Record<"male" | "female", string> = {
+export const GENDER_SYMBOL: Record<"male" | "female", string> = {
   male: "♂", // ♂
   female: "♀", // ♀
 };
