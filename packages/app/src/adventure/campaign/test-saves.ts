@@ -54,6 +54,13 @@ export const TEST_SAVE_NAMES = [
   "hoenn-adriane",
   "hoenn-norman",
   "hoenn-alizee",
+  "hoenn-levy-tatia",
+  "hoenn-atalanopolis",
+  "hoenn-juan",
+  "hoenn-rayquaza",
+  "hoenn-ligue",
+  "hoenn-marc",
+  "hoenn-fini",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -222,6 +229,62 @@ const SITES_UNTIL_BLACKTHORN = [
   "radio-tower-top",
 ];
 const SITES_UNTIL_JOHTO_LEAGUE = [...SITES_UNTIL_BLACKTHORN, "dragons-den", "kimono-girls"];
+
+const HOENN_UNTIL_MOSSDEEP = [
+  ...HOENN_UNTIL_FORTREE,
+  "route-120-",
+  "route-121-",
+  "route-122-",
+  "route-124-",
+];
+const HOENN_UNTIL_SOOTOPOLIS = [...HOENN_UNTIL_MOSSDEEP, "route-126-", "route-127-", "route-128-"];
+const HOENN_UNTIL_SKY_PILLAR = [
+  ...HOENN_UNTIL_SOOTOPOLIS,
+  "route-129-",
+  "route-130-",
+  "route-131-",
+];
+const HOENN_GYMS_UNTIL_WINONA = [
+  "rustboro-city",
+  "dewford-town",
+  "mauville-city",
+  "lavaridge-town",
+  "petalburg-city",
+  "fortree-city",
+];
+const HOENN_GYMS = [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city", "sootopolis-city"];
+const HOENN_VISITS_UNTIL_MOSSDEEP = [
+  ...HOENN_VISITS,
+  "meteorite",
+  "go-goggles",
+  "wally-ralts",
+  "hoenn-surf",
+  "devon-scope",
+  "submarine-stolen",
+];
+const HOENN_VISITS_UNTIL_LEAGUE = [
+  ...HOENN_VISITS_UNTIL_MOSSDEEP,
+  "hoenn-dive",
+  "hoenn-titans",
+  "wallace-cave-of-origin",
+  "rayquaza-awakening",
+  "sootopolis-saved",
+];
+const HOENN_SITES_UNTIL_MOSSDEEP = [
+  "rusturf-tunnel",
+  "oceanic-museum",
+  "wally-mauville",
+  "mt-chimney",
+  "weather-institute",
+  "mt-pyre-summit",
+  "magma-hideout",
+  "aqua-hideout",
+];
+const HOENN_SITES_UNTIL_SOOTOPOLIS = [
+  ...HOENN_SITES_UNTIL_MOSSDEEP,
+  "space-center",
+  "seafloor-cavern",
+];
 
 const STORY_CHECKPOINTS = {
   "apres-labo": {
@@ -663,6 +726,146 @@ const STORY_CHECKPOINTS = {
     ],
     gymBeforeLeader: "fortree-city",
   },
+  // Devant Lévy et Tatia : le large de Nénucrique est ouvert.
+  "hoenn-levy-tatia": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "mossdeep-city",
+    lastCenter: "mossdeep-city",
+    team: [
+      { species: "starter", level: 58 },
+      { species: "ralts", level: 57 },
+      { species: "wingull", level: 56 },
+      { species: "shroomish", level: 55 },
+      { species: "poochyena", level: 55 },
+      { species: "numel", level: 54 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_MOSSDEEP,
+    gyms: HOENN_GYMS_UNTIL_WINONA,
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: HOENN_VISITS_UNTIL_MOSSDEEP,
+    money: 200000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: HOENN_SITES_UNTIL_MOSSDEEP,
+    gymBeforeLeader: "mossdeep-city",
+  },
+  // Kyogre vient de s'éveiller : Groudon et lui se battent à Atalanopolis.
+  "hoenn-atalanopolis": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "sootopolis-city",
+    lastCenter: "sootopolis-city",
+    team: [
+      { species: "starter", level: 62 },
+      { species: "ralts", level: 61 },
+      { species: "wingull", level: 60 },
+      { species: "shroomish", level: 59 },
+      { species: "poochyena", level: 59 },
+      { species: "numel", level: 58 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_SOOTOPOLIS,
+    gyms: [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city"],
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: [...HOENN_VISITS_UNTIL_MOSSDEEP, "hoenn-dive"],
+    money: 240000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: HOENN_SITES_UNTIL_SOOTOPOLIS,
+  },
+  // Devant Juan : Rayquaza a calmé Groudon et Kyogre.
+  "hoenn-juan": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "sootopolis-city",
+    lastCenter: "sootopolis-city",
+    team: [
+      { species: "starter", level: 65 },
+      { species: "ralts", level: 64 },
+      { species: "wingull", level: 63 },
+      { species: "shroomish", level: 62 },
+      { species: "poochyena", level: 62 },
+      { species: "numel", level: 61 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_SKY_PILLAR,
+    gyms: [...HOENN_GYMS_UNTIL_WINONA, "mossdeep-city"],
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: HOENN_VISITS_UNTIL_LEAGUE,
+    money: 260000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: HOENN_SITES_UNTIL_SOOTOPOLIS,
+    gymBeforeLeader: "sootopolis-city",
+  },
+  // Juan battu, Rayquaza attend au Pilier Céleste.
+  "hoenn-rayquaza": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "sky-pillar",
+    lastCenter: "pacifidlog-town",
+    team: [
+      { species: "starter", level: 65 },
+      { species: "ralts", level: 64 },
+      { species: "wingull", level: 63 },
+      { species: "shroomish", level: 62 },
+      { species: "poochyena", level: 62 },
+      { species: "numel", level: 61 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_SKY_PILLAR,
+    gyms: HOENN_GYMS,
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: HOENN_VISITS_UNTIL_LEAGUE,
+    money: 270000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: HOENN_SITES_UNTIL_SOOTOPOLIS,
+  },
+  // Au seuil de la Ligue : la Route Victoire est passée.
+  "hoenn-ligue": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "ever-grande-city",
+    lastCenter: "ever-grande-city",
+    team: [
+      { species: "starter", level: 68 },
+      { species: "ralts", level: 67 },
+      { species: "wingull", level: 66 },
+      { species: "shroomish", level: 65 },
+      { species: "poochyena", level: 65 },
+      { species: "numel", level: 64 },
+    ],
+    clearedPrefixes: [...HOENN_UNTIL_SKY_PILLAR, "victory-road-"],
+    gyms: HOENN_GYMS,
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: HOENN_VISITS_UNTIL_LEAGUE,
+    money: 330000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: [...HOENN_SITES_UNTIL_SOOTOPOLIS, "wally-victory-road"],
+  },
+  // La Ligue gagnée : restent Rayquaza, Groudon, Kyogre et Pierre Rochard, ou une autre région.
+  "hoenn-fini": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "ever-grande-city",
+    lastCenter: "ever-grande-city",
+    team: [
+      { species: "starter", level: 75 },
+      { species: "ralts", level: 74 },
+      { species: "wingull", level: 73 },
+      { species: "shroomish", level: 72 },
+      { species: "poochyena", level: 72 },
+      { species: "numel", level: 71 },
+    ],
+    clearedPrefixes: [...HOENN_UNTIL_SKY_PILLAR, "victory-road-"],
+    gyms: HOENN_GYMS,
+    rivals: [...HOENN_RIVALS, "route-119-6", "lilycove-city"],
+    visits: HOENN_VISITS_UNTIL_LEAGUE,
+    money: 400000,
+    potions: 12,
+    items: { [AdventureItemId.UltraBall]: 10 },
+    sites: [...HOENN_SITES_UNTIL_SOOTOPOLIS, "wally-victory-road", "hoenn-elite-four"],
+  },
   "johto-depart": {
     region: AdventureRegionId.Johto,
     asPlayed: true,
@@ -900,6 +1103,7 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   },
   // Le Conseil des 4 battu, devant le Maître.
   champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
+  "hoenn-marc": { ...STORY_CHECKPOINTS["hoenn-ligue"], siteBeforeLast: "hoenn-elite-four" },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */

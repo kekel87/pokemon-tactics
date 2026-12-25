@@ -128,16 +128,9 @@ describe("Hoenn trainers", () => {
     expect(
       HOENN_TRAINERS.filter(
         ({ nodeId, site }) =>
-          !nodeIds.has(nodeId) ||
-          (site !== undefined && siteNodes.has(site) && siteNodes.get(site) !== nodeId),
+          !nodeIds.has(nodeId) || (site !== undefined && siteNodes.get(site) !== nodeId),
       ),
     ).toEqual([]);
-    // Leurs lieux viennent avec la tranche 5 du plan 326 ; personne ne les croise d'ici là.
-    expect(
-      [...new Set(HOENN_TRAINERS.flatMap(({ site }) => site ?? []))]
-        .filter((site) => !siteNodes.has(site))
-        .sort(),
-    ).toEqual(["hoenn-elite-four", "steven-cave", "wally-victory-road"]);
   });
 
   it("have a unique id, across regions too", () => {
@@ -262,12 +255,7 @@ describe("Hoenn story", () => {
       ...story.visits,
     ].map((entry) => entry.nodeId);
 
-    const closed = [
-      ...story.edgeLocks.map(({ between }) => between),
-      ...(story.unfinished?.between ?? []),
-    ];
-
-    expect(closed.filter((between) => !links.has(between.join(">")))).toEqual([]);
+    expect(story.edgeLocks.filter(({ between }) => !links.has(between.join(">")))).toEqual([]);
     expect(
       [
         ...places,
@@ -319,9 +307,13 @@ describe("Hoenn story", () => {
       progress.reach(goal);
     }
 
-    // La suite de Hoenn reste fermée (`unfinished`) : Atalanopolis attend la tranche 5.
-    expect(progress.reachable().has("pacifidlog-town")).toBe(true);
-    expect(progress.reachable().has("sootopolis-city")).toBe(false);
+    // La trame finie, il ne reste que les trois salles que le Sanctuaire scelle : il est facultatif.
+    const reached = progress.reachable();
+    expect([...nodeIds].filter((id) => !reached.has(id)).sort()).toEqual([
+      "ancient-tomb",
+      "desert-ruins",
+      "island-cave",
+    ]);
   });
 
   it("keeps the player in the first towns until the errand is done", () => {

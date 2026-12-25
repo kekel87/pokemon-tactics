@@ -1,12 +1,18 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import { KantoKeyItem } from "./kanto-story";
-import { badgeStep, flagStep, type RegionStory, rivalStep, type StoryPerson } from "./region-story";
+import {
+  badgeStep,
+  flagStep,
+  legendFlag,
+  type RegionStory,
+  rivalStep,
+  type StoryPerson,
+} from "./region-story";
 import { EVOLUTION_ITEMS, LATE_ITEMS, SHOP_ITEMS } from "./shop-items";
 import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
- * La trame de Hoenn (plan 326) : celle d'Émeraude, réduite à ses verrous. Elle se joue de Bourg-en-Vol au badge
- * Plume ; `unfinished` ferme la suite. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
+ * La trame de Hoenn (plan 326), de Bourg-en-Vol à la Ligue : celle d'Émeraude, réduite à ses verrous. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
  */
 export const HoennFlag = {
   IntroDone: "hoenn-intro-done",
@@ -37,8 +43,18 @@ export const HoennFlag = {
   SpaceCenterFreed: "hoenn-space-center",
   Dive: "hoenn-dive",
   KyogreAwake: "hoenn-kyogre-awake",
+  TitansSeen: "hoenn-titans-seen",
+  WallaceMet: "hoenn-wallace-met",
+  RayquazaAwake: "hoenn-rayquaza-awake",
+  SootopolisSaved: "hoenn-sootopolis-saved",
+  WallyVictoryRoad: "hoenn-wally-victory-road",
   HallOfFame: "hoenn-hall-of-fame",
+  WeatherReport: "hoenn-weather-report",
+  SealedChamber: "hoenn-sealed-chamber",
+  StevenBeaten: "hoenn-steven-beaten",
 } as const;
+
+const BADGE_COUNT_FOR_LEAGUE = 8;
 
 const SURF = { flag: HoennFlag.Surf, badge: "balance-badge" } as const;
 /** Les étapes que le bateau de M. Marco traverse : leurs nageurs et leurs sauvages ont dix niveaux d'avance. */
@@ -57,6 +73,15 @@ const NEEDS_GOGGLES = {
   reason: "hoenn.lock.desert",
 } as const;
 const NEEDS_DIVE = { needs: { flag: HoennFlag.Dive }, reason: "hoenn.lock.dive" } as const;
+const NEEDS_ALL_BADGES = {
+  needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE },
+  reason: "hoenn.lock.badges",
+} as const;
+/** Les trois salles que scelle le Sanctuaire. */
+const NEEDS_SEALED_CHAMBER = {
+  needs: { flag: HoennFlag.SealedChamber },
+  reason: "hoenn.lock.sealed",
+} as const;
 const ROUTE_103_RIVAL = "hoenn-rival-route-103";
 const STEVEN_LETTER = "steven-letter";
 const DEVON_PARTS = "devon-parts";
@@ -89,6 +114,11 @@ const WALLY_FATHER = {
   name: "person.wallyFather",
 } as const satisfies StoryPerson<string>;
 const ARCHIE = { portrait: "archie", name: "person.archie" } as const satisfies StoryPerson<string>;
+const MAXIE = { portrait: "maxie", name: "person.maxie" } as const satisfies StoryPerson<string>;
+const WALLACE = {
+  portrait: "wallace",
+  name: "person.wallace",
+} as const satisfies StoryPerson<string>;
 
 export const HOENN_STORY = {
   home: "littleroot-town",
@@ -298,6 +328,73 @@ export const HOENN_STORY = {
       gives: { flag: HoennFlag.Dive, heals: true },
       after: [{ by: STEVEN, text: "hoenn.steven.dive" }],
     },
+    {
+      id: "hoenn-titans",
+      nodeId: "sootopolis-city",
+      label: "hoenn.visit.titans",
+      needs: { flag: HoennFlag.KyogreAwake },
+      before: [
+        { text: "hoenn.titans.fight" },
+        { by: MAXIE, text: "hoenn.maxie.titans" },
+        { by: ARCHIE, text: "hoenn.archie.titans" },
+      ],
+      gives: { flag: HoennFlag.TitansSeen, heals: true },
+      after: [{ by: STEVEN, text: "hoenn.steven.titans" }],
+    },
+    {
+      id: "wallace-cave-of-origin",
+      nodeId: "cave-of-origin",
+      label: "hoenn.visit.wallace",
+      needs: { flag: HoennFlag.TitansSeen },
+      before: [
+        { by: WALLACE, text: "hoenn.wallace.third" },
+        { by: WALLACE, text: "hoenn.wallace.where" },
+      ],
+      gives: { flag: HoennFlag.WallaceMet },
+      after: [{ by: WALLACE, text: "hoenn.wallace.skyPillar" }],
+    },
+    {
+      // Dans Émeraude, Rayquaza s'éveille ici sans combat ; il revient se battre une fois la ville sauvée.
+      id: "rayquaza-awakening",
+      nodeId: "sky-pillar",
+      label: "hoenn.visit.skyPillar",
+      needs: { flag: HoennFlag.WallaceMet },
+      before: [{ text: "hoenn.rayquaza.sleeps" }],
+      gives: { flag: HoennFlag.RayquazaAwake },
+      after: [{ text: "hoenn.rayquaza.flies" }],
+    },
+    {
+      id: "sootopolis-saved",
+      nodeId: "sootopolis-city",
+      label: "hoenn.visit.titans",
+      needs: { flag: HoennFlag.RayquazaAwake },
+      before: [
+        { text: "hoenn.rayquaza.descends" },
+        { by: MAXIE, text: "hoenn.maxie.orbs" },
+        { by: WALLACE, text: "hoenn.wallace.thanks" },
+        { text: "hoenn.waterfall.got", obtained: true },
+      ],
+      gives: { flag: HoennFlag.SootopolisSaved, heals: true },
+      after: [{ by: WALLACE, text: "hoenn.wallace.juan" }],
+    },
+    {
+      // Dans le jeu, la météo déréglée passe d'une route à l'autre ; ici, chacun reste sur la sienne.
+      id: "weather-report",
+      nodeId: "route-119-5",
+      label: "hoenn.visit.weatherReport",
+      needs: { flag: HoennFlag.HallOfFame },
+      before: [{ text: "hoenn.weather.sun" }, { text: "hoenn.weather.rain" }],
+      gives: { flag: HoennFlag.WeatherReport },
+    },
+    {
+      // Émeraude demande un Relicanth et un Wailord dans l'équipe.
+      id: "sealed-chamber",
+      nodeId: "sealed-chamber",
+      label: "hoenn.visit.sealedChamber",
+      before: [{ text: "hoenn.sealed.braille" }],
+      gives: { flag: HoennFlag.SealedChamber },
+      after: [{ text: "hoenn.sealed.open" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -342,6 +439,10 @@ export const HOENN_STORY = {
     // Norman ne se bat contre son enfant, dans le jeu, qu'à partir de quatre badges.
     "petalburg-city": { needs: { badgeCount: 4 }, reason: "hoenn.lock.gymNorman" },
     "fortree-city": { needs: { flag: HoennFlag.DevonScope }, reason: "hoenn.lock.gymKecleon" },
+    "sootopolis-city": {
+      needs: { flag: HoennFlag.SootopolisSaved },
+      reason: "hoenn.lock.gymTitans",
+    },
   },
   sites: [
     {
@@ -452,6 +553,27 @@ export const HOENN_STORY = {
       label: "hoenn.site.seafloorCavern",
       reward: { flag: HoennFlag.KyogreAwake, text: "hoenn.reward.seafloorCavern" },
     },
+    {
+      id: "wally-victory-road",
+      nodeId: "victory-road-south",
+      label: "hoenn.site.wallyVictoryRoad",
+      reward: { flag: HoennFlag.WallyVictoryRoad, text: "hoenn.reward.wallyVictoryRoad" },
+    },
+    {
+      id: "hoenn-elite-four",
+      nodeId: "ever-grande-city",
+      label: "site.elite-four",
+      restartsOnDefeat: true,
+      lock: NEEDS_ALL_BADGES,
+      reward: { flag: HoennFlag.HallOfFame, text: "reward.hallOfFame" },
+    },
+    {
+      id: "steven-cave",
+      nodeId: "meteor-falls-2",
+      label: "hoenn.site.stevenCave",
+      lock: { needs: { flag: HoennFlag.HallOfFame }, reason: "hoenn.lock.stevenCave" },
+      reward: { flag: HoennFlag.StevenBeaten, text: "hoenn.reward.stevenCave" },
+    },
   ],
   legends: [
     // Invisible sur le pont : le Devon Scope le montre.
@@ -461,8 +583,48 @@ export const HOENN_STORY = {
       nodeId: "route-120-2",
       needs: { flag: HoennFlag.DevonScope },
     },
+    { species: "regirock", level: 40, nodeId: "desert-ruins" },
+    { species: "regice", level: 40, nodeId: "island-cave" },
+    { species: "registeel", level: 40, nodeId: "ancient-tomb" },
+    {
+      species: "rayquaza",
+      level: 70,
+      nodeId: "sky-pillar",
+      needs: { flag: HoennFlag.SootopolisSaved },
+    },
+    {
+      species: "groudon",
+      level: 70,
+      nodeId: "route-115-2",
+      needs: { flag: HoennFlag.WeatherReport },
+    },
+    {
+      species: "kyogre",
+      level: 70,
+      nodeId: "route-127-1",
+      needs: { flag: HoennFlag.WeatherReport },
+    },
   ],
   gifts: [
+    {
+      // Un œuf dans le jeu : il éclot tout de suite, l'Aventure n'a pas d'œufs.
+      id: "wynaut",
+      nodeId: "lavaridge-town",
+      label: "hoenn.gift.wynaut.place",
+      text: "hoenn.gift.wynaut.text",
+      choices: ["wynaut"],
+      level: 5,
+    },
+    {
+      // Le fossile de la Tour Mirage, dans le désert, sans passer par l'objet.
+      id: "hoenn-fossil",
+      nodeId: "rustboro-city",
+      label: "hoenn.gift.fossil.place",
+      text: "hoenn.gift.fossil.text",
+      choices: ["lileep", "anorith"],
+      level: 20,
+      needs: { flag: HoennFlag.GoGoggles },
+    },
     {
       id: "castform",
       nodeId: "route-119-5",
@@ -471,6 +633,15 @@ export const HOENN_STORY = {
       choices: ["castform"],
       level: 25,
       needs: { flag: HoennFlag.WeatherFreed },
+    },
+    {
+      id: "beldum",
+      nodeId: "mossdeep-city",
+      label: "hoenn.visit.stevenHouse",
+      text: "hoenn.gift.beldum.text",
+      choices: ["beldum"],
+      level: 5,
+      needs: { flag: HoennFlag.HallOfFame },
     },
   ],
   edgeLocks: [
@@ -495,7 +666,8 @@ export const HOENN_STORY = {
       reason: "hoenn.lock.rockSmash",
     },
     { between: ["route-103-2", "route-103-3"], ...NEEDS_SURF },
-    { between: ["route-105-1", "island-cave"], ...NEEDS_SURF },
+    { between: ["route-105-1", "island-cave"], ...NEEDS_SEALED_CHAMBER },
+    { between: ["route-120-3", "ancient-tomb"], ...NEEDS_SEALED_CHAMBER },
     { between: ["route-108-1", "abandoned-ship"], ...NEEDS_SURF },
     { between: ["route-110-3", "new-mauville"], ...NEEDS_SURF },
     { between: ["route-118-1", "route-118-2"], ...NEEDS_SURF },
@@ -516,7 +688,7 @@ export const HOENN_STORY = {
     },
     { between: ["route-111-3", "route-111-4"], ...NEEDS_GOGGLES },
     { between: ["route-111-4", "route-111-5"], ...NEEDS_GOGGLES },
-    { between: ["route-111-3", "desert-ruins"], ...NEEDS_GOGGLES },
+    { between: ["route-111-3", "desert-ruins"], ...NEEDS_SEALED_CHAMBER },
     {
       between: ["route-112-2", "mt-chimney"],
       needs: { flag: HoennFlag.MeteoriteStolen },
@@ -549,20 +721,25 @@ export const HOENN_STORY = {
       reason: "hoenn.lock.currents",
     },
     { between: ["route-128-1", "seafloor-cavern"], ...NEEDS_DIVE },
+    { between: ["route-126-1", "sootopolis-city"], ...NEEDS_DIVE },
+    { between: ["route-134-1", "sealed-chamber"], ...NEEDS_DIVE },
+    {
+      between: ["sootopolis-city", "cave-of-origin"],
+      needs: { flag: HoennFlag.TitansSeen },
+      reason: "hoenn.lock.caveOfOrigin",
+    },
+    {
+      between: ["route-131-1", "sky-pillar"],
+      needs: { flag: HoennFlag.WallaceMet },
+      reason: "hoenn.lock.skyPillar",
+    },
+    { between: ["route-128-2", "victory-road-south"], ...NEEDS_ALL_BADGES },
+    {
+      between: ["victory-road-south", "victory-road-2"],
+      needs: { flag: HoennFlag.WallyVictoryRoad },
+      reason: "hoenn.lock.wallyVictoryRoad",
+    },
   ],
-  // Tranche 4 du plan 326 : Atalanopolis, le Pilier Céleste et la Ligue viennent ensuite.
-  unfinished: {
-    between: [
-      ["route-126-1", "sootopolis-city"],
-      ["route-131-1", "sky-pillar"],
-      ["route-134-1", "sealed-chamber"],
-      ["route-128-2", "victory-road-south"],
-      ["route-105-1", "island-cave"],
-      ["route-111-3", "desert-ruins"],
-      ["route-120-3", "ancient-tomb"],
-    ],
-    reason: "hoenn.lock.unfinished",
-  },
   questSteps: [
     rivalStep(ROUTE_103_RIVAL, "route-103-1"),
     flagStep(HoennFlag.PokedexReceived, "littleroot-town"),
@@ -594,8 +771,23 @@ export const HOENN_STORY = {
     flagStep(HoennFlag.SpaceCenterFreed, "mossdeep-city"),
     flagStep(HoennFlag.Dive, "mossdeep-city"),
     flagStep(HoennFlag.KyogreAwake, "seafloor-cavern"),
+    flagStep(HoennFlag.TitansSeen, "sootopolis-city"),
+    flagStep(HoennFlag.WallaceMet, "cave-of-origin"),
+    flagStep(HoennFlag.RayquazaAwake, "sky-pillar"),
+    flagStep(HoennFlag.SootopolisSaved, "sootopolis-city"),
+    badgeStep("leader-juan", "sootopolis-city"),
+    flagStep(HoennFlag.WallyVictoryRoad, "victory-road-south"),
+    flagStep(HoennFlag.HallOfFame, "ever-grande-city"),
+    flagStep(legendFlag("rayquaza"), "sky-pillar"),
+    flagStep(HoennFlag.WeatherReport, "route-119-5"),
+    flagStep(legendFlag("groudon"), "route-115-2"),
+    flagStep(legendFlag("kyogre"), "route-127-1"),
   ],
   placesWithoutSighting: [
+    "sealed-chamber",
+    "island-cave",
+    "desert-ruins",
+    "ancient-tomb",
     "granite-cave",
     "mt-chimney",
     "hoenn-safari-zone",
