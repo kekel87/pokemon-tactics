@@ -31,7 +31,7 @@ export const UNOVA_MAP: RegionMap = {
   removedPlaces: new Set(),
   movedPlaces: {},
   addedSites: [
-    { id: "nuvema-town", at: at(1085, 818), size: "village" },
+    { id: "nuvema-town", at: at(1085, 804), size: "village" },
     { id: "accumula-town", at: at(1085, 724), size: "village" },
     { id: "striaton-city", at: at(1085, 628), size: "town" },
     { id: "nacrene-city", at: at(937, 628), size: "town" },
@@ -48,8 +48,8 @@ export const UNOVA_MAP: RegionMap = {
     { id: "dreamyard", at: at(1127, 628), style: PlaceStyle.Ruins },
     { id: "wellspring-cave", at: at(1011, 662), style: PlaceStyle.Cave },
     { id: "liberty-garden", at: at(430, 817), style: PlaceStyle.Tower },
-    { id: "desert-resort", at: at(535, 595), style: PlaceStyle.Ruins },
-    { id: "relic-castle", at: at(502, 595), style: PlaceStyle.Ruins },
+    { id: "desert-resort", at: at(541, 595), style: PlaceStyle.Ruins },
+    { id: "relic-castle", at: at(510, 595), style: PlaceStyle.Ruins },
     { id: "lostlorn-forest", at: at(675, 455), style: PlaceStyle.Forest },
     { id: "cold-storage", at: at(278, 540), style: PlaceStyle.Plant },
     { id: "mistralton-cave", at: at(222, 455), style: PlaceStyle.Cave },
@@ -63,10 +63,11 @@ export const UNOVA_MAP: RegionMap = {
     { id: "p2-laboratory", at: at(880, 838), style: PlaceStyle.Plant },
   ],
   addedSteps: [
-    ...route(1, [at(1085, 794), at(1085, 771), at(1085, 748)]),
+    ...route(1, [at(1085, 784), at(1085, 764), at(1085, 744)]),
     ...route(2, [at(1085, 700), at(1085, 676), at(1085, 652)]),
     ...route(3, [at(1060, 628), at(1035, 628), at(1011, 628), at(986, 628), at(962, 628)]),
-    ...route(4, [at(575, 660), at(575, 628), at(575, 595), at(575, 562), at(575, 526)]),
+    // Les deux premières étapes passent au nord des tours de Volucité, qui les cacheraient.
+    ...route(4, [at(575, 640), at(575, 618), at(575, 595), at(575, 562), at(575, 526)]),
     ...route(5, [at(543, 490), at(511, 490), at(479, 490)]),
     ...route(6, [at(250, 490), at(222, 490), at(194, 490)]),
     ...route(7, [at(106, 378), at(106, 356), at(106, 334)]),
@@ -217,6 +218,10 @@ export const UNOVA_MAP: RegionMap = {
   ]),
   bridgeDecks: {
     "pinwheel-forest-west>castelia-city": [at(851, 628), at(777, 628)],
+  },
+  landings: {
+    "castelia-city>liberty-garden": [at(575, 690), at(461, 690)],
+    "undella-town>undella-bay": [at(1015, 369), at(1064, 369)],
   },
   crossings: [
     {
