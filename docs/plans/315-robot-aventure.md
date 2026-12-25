@@ -26,6 +26,19 @@ seul) ou `--with-starter` (il remplace le plus faible).
 `--equilibre <nom>` joue les règles que la page prend avec `?equilibre=<nom>` (`campaign/balance.ts`) : `actuel`, `essai`,
 `essai-ecart`, `essai-doux`, `essai-doux-ecart`. À l'essai, rien n'est tranché. Sans l'option, le robot joue `actuel` ;
 la page, sur la branche `essai-equilibre`, joue `essai`. Les options `--trial-*` ajoutent des règles que le jeu n'a pas.
+`--training-limit <n>` : après une défaite, au plus `n` combats d'entraînement avant de retenter.
+
+Les réglages en pente (branche `essai-pente`, à l'essai aussi) étalent la montée jusqu'au niveau 100 sur neuf régions. La
+première région ne change pas ; ensuite chaque région tient dans une bande de niveaux, et l'expérience reçue est divisée :
+
+- `essai-pente` : chaque niveau coûte une fois et demie le précédent, et la pente repart un peu plus haut à chaque région.
+- `essai-pente-raide` : la même bande, chaque niveau coûte le double du précédent.
+- `essai-pente-unique` : une seule pente pour toute l'aventure, chaque niveau un quart plus cher ; l'équipe finit par caler.
+- `essai-pente-etroite` : la bande serrée du premier essai (6 niveaux sous l'équipe, Maître 3 sous elle), trop dure.
+- `essai-pente-depart-fixe` : la bande part du niveau 69 quelle que soit la première région jouée.
+
+Pour y jouer : `?aventure=1&equilibre=essai-pente&sauvegarde=hoenn-troisieme-region`, ou `marc-troisieme-region`, devant le
+Maître. Kanto et Johto y sont finis.
 
 ## Ce qui est vrai, ce qui est simulé
 
