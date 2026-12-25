@@ -13,6 +13,8 @@ interface StepNodeBase {
 /** Une étape sur une route : là où l'on s'arrête, chercher des Pokémon ou pêcher. */
 export interface RouteStepNode extends StepNodeBase {
   readonly route: number;
+  /** La clé de nom d'une route sans numéro (les zones de Paldea) ; sans elle, « Route N ». */
+  readonly area?: string;
 }
 
 /**

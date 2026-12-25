@@ -45,6 +45,8 @@ export interface AddedStep {
   readonly id: string;
   readonly route: number;
   readonly at: Point;
+  /** La clé de nom d'une route sans numéro. */
+  readonly area?: string;
   readonly water?: true;
 }
 
@@ -165,6 +167,21 @@ export const routeSteps =
       at: point,
       ...(water ? { water } : {}),
     }));
+
+/** Les étapes d'une zone nommée, `route` ne servant qu'à les réunir. */
+export const areaSteps = (
+  area: string,
+  route: number,
+  points: readonly Point[],
+  water?: true,
+): AddedStep[] =>
+  points.map((point, index) => ({
+    id: `${area}-${index + 1}`,
+    route,
+    area,
+    at: point,
+    ...(water ? { water } : {}),
+  }));
 
 /** Ces étapes reliées l'une après l'autre. */
 export const chain = (
