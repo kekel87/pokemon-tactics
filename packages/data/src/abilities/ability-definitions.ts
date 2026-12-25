@@ -37,6 +37,7 @@ import {
   FieldTerrain,
   fightersOf,
   formsTurnedBy,
+  getEffectiveStat,
   getFieldTerrainAt,
   hasSubstitute,
   hitsDefense,
@@ -1723,7 +1724,8 @@ const soundproof: AbilityHandler = {
   },
 };
 
-// Télécharge (download): on entry, +1 Attack or +1 Sp. Atk vs the nearest foe's lower defense.
+// Télécharge (download): on entry, +1 Attack or +1 Sp. Atk vs the nearest foe's lower defense, stages
+// included; +1 Sp. Atk when both are equal (Showdown).
 const download: AbilityHandler = {
   id: "download",
   onBattleStart: (context) => {
@@ -1732,7 +1734,11 @@ const download: AbilityHandler = {
       return [];
     }
     const { defense, spDefense } = effectiveCombatStats(nearest);
-    const boostedStat = defense <= spDefense ? StatName.Attack : StatName.SpAttack;
+    const boostedStat =
+      getEffectiveStat(defense, nearest.statStages[StatName.Defense]) <
+      getEffectiveStat(spDefense, nearest.statStages[StatName.SpDefense])
+        ? StatName.Attack
+        : StatName.SpAttack;
     return raiseOwnStat(context.self, boostedStat, 1, "download");
   },
 };
