@@ -442,6 +442,21 @@ export interface LocalizableBattleChrome extends BattleChrome {
 }
 
 /**
+ * Tells the open log how far down it may go (`--bc-menu-block-size`, battle-log.css). Between two turns the
+ * menu is empty: the last height stands, or the log would jump at each turn.
+ */
+function publishMenuHeight(host: HTMLElement, menuColumn: HTMLElement): void {
+  if (typeof ResizeObserver === "undefined") {
+    return;
+  }
+  new ResizeObserver(() => {
+    if (menuColumn.offsetHeight > 0) {
+      host.style.setProperty("--bc-menu-block-size", `${menuColumn.offsetHeight}px`);
+    }
+  }).observe(menuColumn);
+}
+
+/**
  * DOM battle chrome (plan 121 step 4b) — the screen-anchored half of the combat
  * UI (décision #487): turn banner, action menu + attack submenu (type icons, PP/
  * CT, Provoc/Entrave/Encore block tags), move tooltip on hover, instruction line,
@@ -491,6 +506,7 @@ export function createBattleChrome(options: BattleChromeOptions): LocalizableBat
   bottom.append(tooltip.element, menuColumn);
   root.append(top, bottom);
   host.appendChild(root);
+  publishMenuHeight(host, menuColumn);
 
   /** Focusable entries of the menu as shown, in DOM order (disabled ones are not focus stops). */
   function menuControls(): HTMLElement[] {
