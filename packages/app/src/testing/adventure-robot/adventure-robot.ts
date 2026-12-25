@@ -60,6 +60,7 @@ import {
   siteLock,
   sitesAt,
   snorlaxAt,
+  visitDone,
   visitsAt,
 } from "../../adventure/story/storyline";
 import { battleNames, trainerGroups } from "../../adventure/story/trainer-groups";
@@ -795,6 +796,7 @@ export class AdventureRobot {
             (pendingTrainers(save, node).length > 0 ||
               openSites(save, node).length > 0 ||
               giftsAt(save, node).length > 0 ||
+              openVisits(save, node).length > 0 ||
               legendAt(save, node) !== null),
         )
         .sort(([, a], [, b]) => a.length - b.length)[0]?.[0];
@@ -812,6 +814,11 @@ export class AdventureRobot {
         return true;
       }
       const legend = legendAt(save, place);
+      const [visit] = openVisits(save, place);
+      if (pendingTrainers(save, place).length === 0 && visit !== undefined) {
+        await this.act(visit.label);
+        return true;
+      }
       if (!(await this.challenge(place)) && legend !== null) {
         await this.act("legend.action", { pokemon: pokemonName(legend.species) });
       }
@@ -893,6 +900,11 @@ function openSites(save: AdventureSave, nodeId: string) {
   return sitesAt(save, nodeId).filter(
     (site) => !siteCleared(save, site) && siteLock(save, site) === null,
   );
+}
+
+/** Les visites de ce nœud pas encore faites, celles hors de la trame comprises. */
+function openVisits(save: AdventureSave, nodeId: string) {
+  return visitsAt(save, nodeId).filter((visit) => !visitDone(save, visit));
 }
 
 /** Le premier verrou de la trame sur ce trajet, ou `null`. */

@@ -17,7 +17,13 @@ import {
   type StoryKey,
   story as text,
 } from "../../adventure/story/story-text";
-import { Flag, giftFlag, isOwnRival, siteCleared } from "../../adventure/story/storyline";
+import {
+  Flag,
+  giftFlag,
+  isOwnRival,
+  siteCleared,
+  visitDone,
+} from "../../adventure/story/storyline";
 
 /** Ce que coûte une étape de la trame. */
 export interface StageRecord {
@@ -165,6 +171,11 @@ export function neverGiven(save: AdventureSave, offered: ReadonlySet<string>): s
   for (const site of story.sites) {
     if (!siteCleared(save, site)) {
       missing.push(`récompense de « ${site.id} »`);
+    }
+  }
+  for (const visit of story.visits) {
+    if (!visitDone(save, visit)) {
+      missing.push(`visite « ${visit.id} » (${visit.nodeId})`);
     }
   }
   for (const item of Object.values(AdventureItemId)) {
