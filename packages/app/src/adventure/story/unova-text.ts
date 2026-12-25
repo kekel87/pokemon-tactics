@@ -49,13 +49,13 @@ export const UNOVA_FR = {
   "unova.n.lost":
     "Tant que les Pokémon seront enfermés dans des Poké Balls, ils ne seront jamais des êtres parfaits.",
   "unova.n.site": "Laisse-moi entendre encore la voix de tes Pokémon.",
-  "unova.visit.juniperLab": "Labo du Prof. Keteleeria",
+  "unova.visit.juniperLab": "Labo de la Prof. Keteleeria",
   "unova.juniper.pokedex":
     "Vous avez déjà combattu ? Alors vos Pokémon vous font confiance. J'ai une demande : parcourez Unys et rencontrez tous ses Pokémon. Voici de quoi les noter, {name} : un Pokédex !",
   "unova.juniper.pokedexOwned":
     "Vous avez déjà combattu ? Alors vos Pokémon vous font confiance. Et tu as déjà un Pokédex, {name} : parfait ! Parcours Unys et rencontre tous ses Pokémon.",
   "unova.juniper.balls":
-    "Affaiblis un Pokémon sauvage, puis lance-lui une Poké Ball. Je t'attends à Arabelle, au bout de la Route 1 !",
+    "Affaiblis un Pokémon sauvage, puis lance-lui une Poké Ball. Au bout de la Route 1, tu trouveras Arabelle. Bon voyage !",
   "unova.bianca.route1": "On fait le premier pas sur la Route 1 tous ensemble ? Un, deux, trois !",
   "unova.lock.pokedex":
     "La Professeure Keteleeria nous attend à son labo. On ne part pas sans la voir !",
@@ -187,7 +187,7 @@ export const UNOVA_FR = {
   "leader.clay.won":
     "Tu es jeune, mais tu tapes dur. Prends le Badge Sismique. Je vais dégager la Grotte Électrolithe : une toile de Mygavolt en bouche l'entrée.",
   "unova.bianca.route6":
-    "{name} ! La Professeure m'a donné quelque chose pour toi, mais d'abord, un combat ! Je veux voir si je peux encore te suivre.",
+    "{name} ! Attends-moi ! Alors comme ça, tu as battu Bardane ? Un combat ! Je veux voir si je peux encore te suivre.",
   "unova.lock.chargestone":
     "Une immense toile électrique ferme la grotte. Bardane, à Port Yoneuve, saurait s'en débarrasser.",
   "unova.n.chargestone":
@@ -273,8 +273,9 @@ export const UNOVA_FR = {
     "Zekrom et moi, battus… Ta vérité est plus forte que mon idéal. Et si les deux pouvaient exister ensemble ?",
   "leader.ghetsis.intro":
     "Pitoyable ! N n'était qu'un pion. Libérer les Pokémon ? Je voulais être le seul à en avoir ! Personne ne m'arrêtera, et je vais te faire taire ici même !",
-  "leader.ghetsis.won":
-    "Mon plan… parfait… Moi, perdre ? Moi ?! Goyah et Tcheren l'emmènent. N te dit adieu, et s'envole sur Zekrom.",
+  "leader.ghetsis.won": "Mon plan… parfait… Moi, perdre ? Moi ?!",
+  "unova.ghetsis.taken":
+    "Goyah et Tcheren emmènent Ghetis. N te dit adieu, et s'envole sur Zekrom.",
   "unova.bianca.hallOfFame":
     "{name} ! Je suis l'assistante de la Professeure, maintenant ! Fais un combat avec moi, comme au premier jour.",
   "unova.site.alder": "Défier Goyah",
@@ -351,7 +352,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "unova.juniper.pokedexOwned":
     "You've already battled? Then your Pokémon trust you. And you already have a Pokédex, {name}: perfect! Travel Unova and meet every Pokémon.",
   "unova.juniper.balls":
-    "Weaken a wild Pokémon, then throw a Poké Ball at it. I'll be waiting in Accumula Town, at the end of Route 1!",
+    "Weaken a wild Pokémon, then throw a Poké Ball at it. At the end of Route 1, you'll find Accumula Town. Have a good trip!",
   "unova.bianca.route1": "Shall we all take our first step onto Route 1 together? One, two, three!",
   "unova.lock.pokedex":
     "Professor Juniper is waiting at her lab. We can't leave without seeing her!",
@@ -479,7 +480,7 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
   "leader.clay.won":
     "You're young, but you hit hard. Take the Quake Badge. I'll clear Chargestone Cave: a Galvantula web is blocking the way in.",
   "unova.bianca.route6":
-    "{name}! The Professor gave me something for you, but first, a battle! I want to see if I can still keep up with you.",
+    "{name}! Wait for me! So you beat Clay? Then let's have a battle! I want to see if I can still keep up with you.",
   "unova.lock.chargestone":
     "A huge electric web blocks the cave. Clay, in Driftveil City, would know how to get rid of it.",
   "unova.n.chargestone":
@@ -563,8 +564,9 @@ export const UNOVA_EN: Partial<Record<keyof typeof UNOVA_FR, string>> = {
     "Zekrom and I, beaten… Your truth is stronger than my ideals. What if both could exist together?",
   "leader.ghetsis.intro":
     "Pathetic! N was only ever a pawn. Free Pokémon? I wanted to be the only one to have them! No one will stop me, and I will silence you right here!",
-  "leader.ghetsis.won":
-    "My plan… my perfect plan… Me, lose? Me?! Alder and Cheren take him away. N bids you farewell, and flies off on Zekrom.",
+  "leader.ghetsis.won": "My plan… my perfect plan… Me, lose? Me?!",
+  "unova.ghetsis.taken":
+    "Alder and Cheren take Ghetsis away. N bids you farewell, and flies off on Zekrom.",
   "unova.bianca.hallOfFame":
     "{name}! I'm the Professor's assistant now! Battle me, just like on the first day.",
   "unova.site.alder": "Challenge Alder",
@@ -604,7 +606,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "badge.freeze-badge": "Medalla Candelizo",
   "badge.legend-badge": "Medalla Leyenda",
   "unova.juniper.hello":
-    "¡Hola y bienvenida al mundo de Teselia! Soy la Profesora Encina. Estudio el origen de los Pokémon: cuándo y cómo aparecieron.",
+    "¡Te doy la bienvenida a Teselia! Soy la Profesora Encina. Estudio el origen de los Pokémon: cuándo y cómo aparecieron.",
   "unova.juniper.world":
     "Aquí, los Entrenadores dirigen a sus Pokémon en el terreno, casilla a casilla. Vivimos con ellos, luchamos a su lado y aprendemos de ellos.",
   "unova.juniper.askName": "Y tú, ¿cómo te llamas?",
@@ -640,7 +642,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "unova.juniper.pokedexOwned":
     "¿Ya habéis combatido? Entonces vuestros Pokémon confían en vosotros. Y ya tienes una Pokédex, {name}: ¡perfecto! Recorre Teselia y conoce a todos sus Pokémon.",
   "unova.juniper.balls":
-    "Debilita a un Pokémon salvaje y lánzale una Poké Ball. ¡Te espero en Pueblo Terracota, al final de la Ruta 1!",
+    "Debilita a un Pokémon salvaje y lánzale una Poké Ball. Al final de la Ruta 1 está Pueblo Terracota. ¡Buen viaje!",
   "unova.bianca.route1": "¿Damos juntos el primer paso en la Ruta 1? ¡Una, dos y tres!",
   "unova.lock.pokedex":
     "La Profesora Encina nos espera en su laboratorio. ¡No podemos irnos sin verla!",
@@ -769,7 +771,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
   "leader.clay.won":
     "Eres joven, pero pegas fuerte. Toma la Medalla Temblor. Voy a despejar la Cueva Electrorroca: una tela de Galvantula tapa la entrada.",
   "unova.bianca.route6":
-    "¡{name}! La Profesora me dio algo para ti, pero antes, ¡un combate! Quiero ver si aún puedo seguirte el ritmo.",
+    "¡{name}! ¡Espérame! ¿Has vencido a Yakón? Entonces, ¡un combate! Quiero ver si aún puedo seguirte el ritmo.",
   "unova.lock.chargestone":
     "Una enorme tela eléctrica cierra la cueva. Yakón, en Ciudad Fayenza, sabría cómo quitarla.",
   "unova.n.chargestone":
@@ -814,7 +816,7 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
     "La hallaron en el desierto y yo la exponía como una piedra bonita… Es el Orbe Claro: Reshiram duerme dentro.",
   "unova.lightStone.got": "¡Has obtenido el Orbe Claro!",
   "unova.alder.opelucid":
-    "Ahora es tuya. Ve a Ciudad Caolín por la Ruta 8: Lirio conoce la leyenda de los dragones.",
+    "Ahora es tuyo. Ve a Ciudad Caolín por la Ruta 8: Lirio conoce la leyenda de los dragones.",
   "unova.lock.tubeline":
     "Dos reclutas del Equipo Plasma cortan el puente: «¡Sin piedra no se pasa!»",
   "unova.bianca.route8":
@@ -854,8 +856,9 @@ export const UNOVA_ES: Record<keyof typeof UNOVA_FR, string> = {
     "Zekrom y yo, vencidos… Tu verdad es más fuerte que mis ideales. ¿Y si ambas cosas pudieran convivir?",
   "leader.ghetsis.intro":
     "¡Patético! N no era más que un peón. ¿Liberar a los Pokémon? ¡Yo quería ser el único en tenerlos! ¡Nadie me detendrá y voy a hacerte callar aquí mismo!",
-  "leader.ghetsis.won":
-    "Mi plan… perfecto… ¿Perder, yo? ¡¿Yo?! Mirto y Cheren se lo llevan. N se despide de ti y se va volando sobre Zekrom.",
+  "leader.ghetsis.won": "Mi plan… perfecto… ¿Perder, yo? ¡¿Yo?!",
+  "unova.ghetsis.taken":
+    "Mirto y Cheren se llevan a Ghechis. N se despide de ti y se va volando sobre Zekrom.",
   "unova.bianca.hallOfFame":
     "¡{name}! ¡Ahora soy la ayudante de la Profesora! Combate conmigo, como el primer día.",
   "unova.site.alder": "Desafiar a Mirto",
