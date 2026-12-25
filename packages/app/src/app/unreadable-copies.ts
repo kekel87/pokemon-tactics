@@ -11,12 +11,15 @@ export function readStored(key: string): string | null {
   }
 }
 
-export function writeStored(key: string, text: string): void {
+/** `false` quand rien n'a été écrit : à l'appelant de le dire au joueur si ça compte. */
+export function writeStored(key: string, text: string): boolean {
   try {
     localStorage.setItem(key, text);
+    return true;
   } catch (error) {
     // biome-ignore lint/suspicious/noConsole: un stockage plein ou refusé doit laisser une trace
     console.error("storage write failed", error);
+    return false;
   }
 }
 

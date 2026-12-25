@@ -57,3 +57,54 @@ describe("currentAdventure", () => {
     expect(entries.get(STORAGE_KEY)).toBe("{broken");
   });
 });
+
+describe("onAdventureUnsaved", () => {
+  const { storage, entries } = createLocalStorageStub();
+  const full: Storage = {
+    ...storage,
+    setItem: () => {
+      throw new DOMException("full", "QuotaExceededError");
+    },
+  };
+
+  beforeEach(() => {
+    vi.resetModules();
+    entries.clear();
+    vi.spyOn(console, "error").mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("says nothing while the game is saved, then says once that it no longer is", async () => {
+    vi.stubGlobal("localStorage", storage);
+    const { onAdventureUnsaved, startAdventure, updateAdventure } = await import(
+      "./adventure-store"
+    );
+    const tell = vi.fn();
+    onAdventureUnsaved(tell);
+    startAdventure(newAdventureSave("Red"));
+    expect(tell).not.toHaveBeenCalled();
+
+    vi.stubGlobal("localStorage", full);
+    updateAdventure((save) => {
+      save.money += 1;
+    });
+    updateAdventure((save) => {
+      save.money += 1;
+    });
+    onAdventureUnsaved(tell);
+    expect(tell).toHaveBeenCalledOnce();
+  });
+
+  it("tells the screen that comes after the refused save", async () => {
+    vi.stubGlobal("localStorage", full);
+    const { onAdventureUnsaved, startAdventure } = await import("./adventure-store");
+    startAdventure(newAdventureSave("Red"));
+    const tell = vi.fn();
+    onAdventureUnsaved(tell);
+    expect(tell).toHaveBeenCalledOnce();
+  });
+});
