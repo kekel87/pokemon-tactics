@@ -52,6 +52,8 @@ export const TEST_SAVE_NAMES = [
   "hoenn-bastien",
   "hoenn-voltere",
   "hoenn-adriane",
+  "hoenn-norman",
+  "hoenn-alizee",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -150,6 +152,14 @@ const HOENN_UNTIL_LAVARIDGE = [
   "route-112-",
   "route-113-",
   "route-114-",
+];
+const HOENN_UNTIL_FORTREE = [
+  ...HOENN_UNTIL_LAVARIDGE,
+  "route-111-4",
+  "route-118-",
+  "route-119-",
+  "route-120-1",
+  "route-120-2",
 ];
 const HOENN_RIVALS = ["route-103-1", "rustboro-city", "route-110-2"];
 const HOENN_VISITS = [
@@ -593,6 +603,65 @@ const STORY_CHECKPOINTS = {
     potions: 8,
     sites: ["rusturf-tunnel", "oceanic-museum", "wally-mauville", "mt-chimney"],
     gymBeforeLeader: "lavaridge-town",
+  },
+  // Devant Norman : quatre badges, les Lunettes Sable en poche.
+  "hoenn-norman": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "petalburg-city",
+    lastCenter: "petalburg-city",
+    team: [
+      { species: "starter", level: 38 },
+      { species: "ralts", level: 36 },
+      { species: "wingull", level: 36 },
+      { species: "shroomish", level: 36 },
+      { species: "poochyena", level: 36 },
+      { species: "numel", level: 35 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_LAVARIDGE,
+    gyms: ["rustboro-city", "dewford-town", "mauville-city", "lavaridge-town"],
+    rivals: HOENN_RIVALS,
+    visits: [...HOENN_VISITS, "meteorite", "go-goggles", "wally-ralts"],
+    money: 50000,
+    potions: 10,
+    sites: ["rusturf-tunnel", "oceanic-museum", "wally-mauville", "mt-chimney"],
+    gymBeforeLeader: "petalburg-city",
+  },
+  // Devant Alizée : le Centre Météo est libre, le Devon Scope en poche.
+  "hoenn-alizee": {
+    region: AdventureRegionId.Hoenn,
+    asPlayed: true,
+    position: "fortree-city",
+    lastCenter: "fortree-city",
+    team: [
+      { species: "starter", level: 47 },
+      { species: "ralts", level: 45 },
+      { species: "wingull", level: 45 },
+      { species: "shroomish", level: 45 },
+      { species: "poochyena", level: 45 },
+      { species: "numel", level: 44 },
+    ],
+    clearedPrefixes: HOENN_UNTIL_FORTREE,
+    gyms: ["rustboro-city", "dewford-town", "mauville-city", "lavaridge-town", "petalburg-city"],
+    rivals: [...HOENN_RIVALS, "route-119-6"],
+    visits: [
+      ...HOENN_VISITS,
+      "meteorite",
+      "go-goggles",
+      "wally-ralts",
+      "hoenn-surf",
+      "devon-scope",
+    ],
+    money: 80000,
+    potions: 10,
+    sites: [
+      "rusturf-tunnel",
+      "oceanic-museum",
+      "wally-mauville",
+      "mt-chimney",
+      "weather-institute",
+    ],
+    gymBeforeLeader: "fortree-city",
   },
   "johto-depart": {
     region: AdventureRegionId.Johto,

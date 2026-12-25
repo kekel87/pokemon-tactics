@@ -6,7 +6,7 @@ import { TRAINER_CHARACTERS } from "./trainer-characters";
 
 /**
  * La trame de Hoenn (plan 326) : celle d'Émeraude, réduite à ses verrous. Elle se joue de Bourg-en-Vol au badge
- * Chaleur ; `unfinished` ferme la suite. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
+ * Plume ; `unfinished` ferme la suite. Comme à Johto, tout ce que la région fait gagner est un drapeau à elle.
  */
 export const HoennFlag = {
   IntroDone: "hoenn-intro-done",
@@ -25,6 +25,10 @@ export const HoennFlag = {
   JaggedPass: "hoenn-jagged-pass",
   GoGoggles: "hoenn-go-goggles",
   Surf: "hoenn-surf",
+  WallyRalts: "hoenn-wally-ralts",
+  AbandonedShip: "hoenn-abandoned-ship",
+  WeatherFreed: "hoenn-weather-freed",
+  DevonScope: "hoenn-devon-scope",
   HallOfFame: "hoenn-hall-of-fame",
 } as const;
 
@@ -68,6 +72,12 @@ const STERN = { portrait: "captain", name: "person.stern" } as const satisfies S
 const MAGMA_GRUNT = {
   portrait: "magma-grunt",
   name: "person.magmaGrunt",
+} as const satisfies StoryPerson<string>;
+const WALLY = { portrait: "wally", name: "person.wally" } as const satisfies StoryPerson<string>;
+const NORMAN = { portrait: "norman", name: "person.norman" } as const satisfies StoryPerson<string>;
+const WALLY_FATHER = {
+  portrait: "pokefan",
+  name: "person.wallyFather",
 } as const satisfies StoryPerson<string>;
 const ARCHIE = { portrait: "archie", name: "person.archie" } as const satisfies StoryPerson<string>;
 
@@ -216,6 +226,41 @@ export const HOENN_STORY = {
       gives: { keyItems: ["go-goggles"], flag: HoennFlag.GoGoggles },
       after: [{ by: MAY, text: "hoenn.may.norman" }],
     },
+    {
+      id: "wally-ralts",
+      nodeId: "petalburg-city",
+      label: "hoenn.visit.norman",
+      needs: { flag: HoennFlag.PokedexReceived },
+      before: [
+        { by: NORMAN, text: "hoenn.norman.welcome" },
+        { by: WALLY, text: "hoenn.wally.ralts" },
+      ],
+      gives: { flag: HoennFlag.WallyRalts },
+      after: [{ by: NORMAN, text: "hoenn.norman.four" }],
+    },
+    {
+      id: "hoenn-surf",
+      nodeId: "petalburg-city",
+      label: "hoenn.visit.wallyHouse",
+      needs: { badge: "balance-badge" },
+      before: [
+        { by: WALLY_FATHER, text: "hoenn.wallyFather.surf" },
+        { text: "hoenn.surf.got", obtained: true },
+      ],
+      gives: { flag: HoennFlag.Surf },
+      after: [{ by: WALLY_FATHER, text: "hoenn.wallyFather.route118" }],
+    },
+    {
+      id: "devon-scope",
+      nodeId: "route-120-2",
+      label: "hoenn.visit.steven",
+      before: [
+        { by: STEVEN, text: "hoenn.steven.scope" },
+        { text: "hoenn.scope.got", obtained: true },
+      ],
+      gives: { keyItems: ["devon-scope"], flag: HoennFlag.DevonScope, heals: true },
+      after: [{ by: STEVEN, text: "hoenn.steven.kecleon" }],
+    },
   ],
   shops: {
     everywhere: SHOP_ITEMS,
@@ -243,11 +288,18 @@ export const HOENN_STORY = {
       trainerPrefix: "hoenn-rival-route-110",
       text: "hoenn.rival.route110",
     },
+    {
+      nodeId: "route-119-6",
+      trainerPrefix: "hoenn-rival-route-119",
+      text: "hoenn.rival.route119",
+      needs: { flag: HoennFlag.WeatherFreed },
+    },
   ],
   gymLocks: {
     "mauville-city": { needs: { flag: HoennFlag.WallyMauville }, reason: "hoenn.lock.gymWally" },
     // Norman ne se bat contre son enfant, dans le jeu, qu'à partir de quatre badges.
     "petalburg-city": { needs: { badgeCount: 4 }, reason: "hoenn.lock.gymNorman" },
+    "fortree-city": { needs: { flag: HoennFlag.DevonScope }, reason: "hoenn.lock.gymKecleon" },
   },
   sites: [
     {
@@ -298,9 +350,39 @@ export const HOENN_STORY = {
       lock: { needs: { flag: HoennFlag.ChimneyFreed }, reason: "hoenn.lock.jaggedPass" },
       reward: { flag: HoennFlag.JaggedPass, text: "hoenn.reward.jaggedPass" },
     },
+    {
+      id: "abandoned-ship",
+      nodeId: "abandoned-ship",
+      label: "hoenn.site.abandonedShip",
+      reward: { flag: HoennFlag.AbandonedShip, text: "hoenn.reward.abandonedShip" },
+    },
+    {
+      id: "weather-institute",
+      nodeId: "route-119-5",
+      label: "hoenn.site.weatherInstitute",
+      reward: { flag: HoennFlag.WeatherFreed, text: "hoenn.reward.weatherInstitute" },
+    },
   ],
-  legends: [],
-  gifts: [],
+  legends: [
+    // Invisible sur le pont : le Devon Scope le montre.
+    {
+      species: "kecleon",
+      level: 30,
+      nodeId: "route-120-2",
+      needs: { flag: HoennFlag.DevonScope },
+    },
+  ],
+  gifts: [
+    {
+      id: "castform",
+      nodeId: "route-119-5",
+      label: "hoenn.gift.castform.place",
+      text: "hoenn.gift.castform.text",
+      choices: ["castform"],
+      level: 25,
+      needs: { flag: HoennFlag.WeatherFreed },
+    },
+  ],
   edgeLocks: [
     {
       between: ["oldale-town", "route-102-1"],
@@ -356,10 +438,27 @@ export const HOENN_STORY = {
       needs: { flag: HoennFlag.ChimneyFreed },
       reason: "hoenn.lock.lavaridge",
     },
+    {
+      between: ["route-119-5", "route-119-6"],
+      needs: { flag: HoennFlag.WeatherFreed },
+      reason: "hoenn.lock.route119",
+    },
+    {
+      between: ["route-120-2", "route-120-3"],
+      needs: { flag: HoennFlag.DevonScope },
+      reason: "hoenn.lock.route120",
+    },
   ],
-  // Tranche 2 du plan 326 : Norman et le Surf viennent ensuite.
+  // Tranche 3 du plan 326 : Nénucrique, le Mont Mémoria et la mer viennent ensuite.
   unfinished: {
-    between: [["route-118-1", "route-118-2"]],
+    between: [
+      ["route-120-4", "route-121-1"],
+      ["route-123-5", "route-122-2"],
+      ["route-134-1", "slateport-city"],
+      ["route-105-1", "island-cave"],
+      ["route-111-3", "desert-ruins"],
+      ["route-120-3", "ancient-tomb"],
+    ],
     reason: "hoenn.lock.unfinished",
   },
   questSteps: [
@@ -379,6 +478,12 @@ export const HOENN_STORY = {
     flagStep(HoennFlag.ChimneyFreed, "mt-chimney"),
     badgeStep("leader-flannery", "lavaridge-town"),
     flagStep(HoennFlag.GoGoggles, "lavaridge-town"),
+    badgeStep("leader-norman", "petalburg-city"),
+    flagStep(HoennFlag.Surf, "petalburg-city"),
+    flagStep(HoennFlag.WeatherFreed, "route-119-5"),
+    rivalStep("hoenn-rival-route-119", "route-119-6"),
+    flagStep(HoennFlag.DevonScope, "route-120-2"),
+    badgeStep("leader-winona", "fortree-city"),
   ],
   placesWithoutSighting: [
     "granite-cave",

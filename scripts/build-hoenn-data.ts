@@ -316,7 +316,7 @@ const SCRIPTED: readonly ScriptedTrainer[] = [
   winstrate("VICTORIA", "Victoria"),
   winstrate("VIVI", "Vivi"),
   winstrate("VICKY", "Vicky"),
-  ...rival("ROUTE_119", "Route119", "route-119-5"),
+  ...rival("ROUTE_119", "Route119", "route-119-6"),
   ...rival("LILYCOVE", "LilycoveCity", "lilycove-city"),
   villain("TABITHA_MOSSDEEP", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),
   villain("MAXIE_MOSSDEEP", "MossdeepCity_SpaceCenter_2F", "mossdeep-city", "space-center"),

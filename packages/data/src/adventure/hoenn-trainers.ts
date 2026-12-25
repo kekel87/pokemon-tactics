@@ -5274,7 +5274,7 @@ export const HOENN_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "may",
     name: "Flora",
-    nodeId: "route-119-5",
+    nodeId: "route-119-6",
     team: [
       { species: "pelipper", level: 29 },
       { species: "lombre", level: 29 },
@@ -5287,7 +5287,7 @@ export const HOENN_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "may",
     name: "Flora",
-    nodeId: "route-119-5",
+    nodeId: "route-119-6",
     team: [
       { species: "lombre", level: 29 },
       { species: "slugma", level: 29 },
@@ -5300,7 +5300,7 @@ export const HOENN_TRAINERS: readonly AdventureTrainer[] = [
     kind: "rival",
     classId: "may",
     name: "Flora",
-    nodeId: "route-119-5",
+    nodeId: "route-119-6",
     team: [
       { species: "slugma", level: 29 },
       { species: "lombre", level: 29 },
