@@ -9,7 +9,7 @@ méthode et même socle · Décisions relues : `decision-1212` (obéissance), `d
   choisir Brindibou, Flamiaou ou Otaquin à Lili'i. Tili te défie aussitôt.
 - La carte est celle d'Hawaï : quatre îles, le Paradis Æther au milieu, et des bateaux tracés en pointillés sur la mer.
 - Pas d'Arènes. Une épreuve est une petite file de combats, puis un Pokémon Dominant avec ses alliés, ses statistiques
-  déjà relevées. Une grande épreuve est le combat du doyen de l'île, et remplit ton Passe Épreuves d'un tampon.
+  déjà relevées. Une grande épreuve est le combat du doyen de l'île, et ajoute un tampon à ta Carte Dresseur.
 - Néphie te confie Lokhlass comme Poké Monture : l'eau s'ouvre.
 - La Team Skull tient Kokohio, la Fondation Æther enlève Lilie, et Solgaleo t'emmène dans l'Ultra-Dimension.
 - La première Ligue d'Alola : quatre combats, puis le Prof. Euphorbe.
