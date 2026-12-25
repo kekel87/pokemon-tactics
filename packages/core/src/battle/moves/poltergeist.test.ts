@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ActionError } from "../../enums/action-error";
 import { ActionKind } from "../../enums/action-kind";
 import { BattleEventType } from "../../enums/battle-event-type";
+import { HeldItemId } from "../../enums/held-item-id";
 import { PlayerId } from "../../enums/player-id";
 import { buildMoveTestEngine, MockPokemon } from "../../testing";
 
@@ -17,6 +18,7 @@ describe("poltergeist", () => {
       id: "defender",
       playerId: PlayerId.Player2,
       position: { x: 3, y: 0 },
+      heldItemId: HeldItemId.Leftovers,
       derivedStats: { movement: 3, jump: 1, initiative: 10 },
     });
     const { engine, state } = buildMoveTestEngine([attacker, defender]);

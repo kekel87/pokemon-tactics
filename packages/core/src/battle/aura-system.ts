@@ -186,7 +186,17 @@ export function computeScreenMultiplier(
   return 1.0;
 }
 
-export const BRICK_BREAK_MOVE_ID = "brick-break";
+/** The moves that go through the screens their target cast and shatter them, with what it adds to the hit. */
+const SCREEN_BREAKERS: ReadonlyMap<string, number> = new Map([
+  ["brick-break", 2],
+  ["psychic-fangs", 1],
+  ["raging-bull", 1],
+]);
+
+/** Casse-Brique, Psycho-Croc and Taurogne. */
+export function breaksScreens(move: MoveDefinition): boolean {
+  return SCREEN_BREAKERS.has(move.id);
+}
 
 export interface BrickBreakInteraction {
   multiplier: number;
@@ -198,7 +208,8 @@ export function computeBrickBreakInteraction(
   target: PokemonInstance,
   move: MoveDefinition,
 ): BrickBreakInteraction {
-  if (move.id !== BRICK_BREAK_MOVE_ID) {
+  const multiplier = SCREEN_BREAKERS.get(move.id);
+  if (multiplier === undefined) {
     return { multiplier: 1.0, breakAuraCasterId: null };
   }
 
@@ -206,7 +217,7 @@ export function computeBrickBreakInteraction(
     DAMAGE_SCREENS.has(aura.kind),
   );
   if (targetAuras.length > 0) {
-    return { multiplier: 2.0, breakAuraCasterId: target.id };
+    return { multiplier, breakAuraCasterId: target.id };
   }
 
   return { multiplier: 1.0, breakAuraCasterId: null };

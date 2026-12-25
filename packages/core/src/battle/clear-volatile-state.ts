@@ -54,6 +54,7 @@ const OUTLIVES_KO: Record<OptionalField, boolean> = {
   guaranteedCritArmed: false,
   hasAbsorbedFire: false,
   hasFreshStatBoost: false,
+  hasFreshStatDrop: false,
   hasMadeLastStand: false,
   helpingHand: false,
   justSpentItemId: false,

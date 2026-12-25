@@ -60,6 +60,14 @@ export function effectLines(move: MoveDefinition, config: UiDomConfig): string[]
       config.translate("moveTooltip.effect.who.userCharging"),
     ),
   );
+  if (move.boostOnKo !== undefined) {
+    lines.push(
+      config.translate("moveTooltip.effect.onKo", {
+        stat: config.translate(`battleLog.stat.${move.boostOnKo.stat}`),
+        stages: `+${move.boostOnKo.stages}`,
+      }),
+    );
+  }
   if (move.recharge === true) {
     lines.push(config.translate("moveTooltip.effect.recharge"));
   }

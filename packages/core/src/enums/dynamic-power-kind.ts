@@ -45,6 +45,10 @@ export const DynamicPowerKind = {
   TeamPreviousMoveDouble: "team_previous_move_double",
   /** 30 × 2^(streak-1), capped at 480 — rolls harder each consecutive cast (rollout). */
   RolloutStreak: "rollout_streak",
+  /** move.power × 2 per success in a row before this one, capped at `maxPower` (fury-cutter). */
+  SuccessStreakDouble: "success_streak_double",
+  /** ×2 if a stat of the user dropped since the end of its last turn (lash-out). */
+  SelfLoweredDouble: "self_lowered_double",
   /** move.power × (1 + number of fainted allies) — grows as the team falls (last-respects). */
   AllyFaintCountScaled: "ally_faint_count_scaled",
   /** ×2 if the target has not acted since the user's last action (fishious-rend, bolt-beak). */

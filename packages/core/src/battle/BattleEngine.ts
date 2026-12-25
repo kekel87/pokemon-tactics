@@ -94,6 +94,7 @@ import {
   throwAdventureBall,
 } from "./adventure-actions";
 import { applyImpactDamage } from "./apply-impact-damage";
+import { applyStatStage } from "./apply-stat-stage";
 import { asRevealed } from "./as-revealed";
 import { isProtectedFromStatus, removeAurasOfCaster } from "./aura-system";
 import {
@@ -270,6 +271,7 @@ import {
   NO_GUARD_ABILITY_ID,
 } from "./semi-invulnerable";
 import { soulHeartBoosts } from "./soul-heart";
+import { isSilenced } from "./sound-block-system";
 import { chewAgain, spentItemReactions } from "./spent-items";
 import { foesBeside, splitPartner } from "./split-hits";
 import { rewritesStatStages, statChangeItemReactions } from "./stat-change-items";
@@ -287,6 +289,7 @@ import {
 } from "./summon-weather";
 import { strikesRepeatedly } from "./surely-hits-twice";
 import { tailwindSpeedMultiplier } from "./tailwind-system";
+import { isKnownToLackRequirement, lacksTargetRequirement } from "./target-requirement";
 import {
   getImmuneTerrains,
   getMovementBudget,
@@ -803,6 +806,12 @@ export class BattleEngine {
       moveId,
       targetPosition ?? currentDefender.position,
     );
+    const isKnownToMiss = isKnownToLackRequirement(
+      this.state,
+      move,
+      defender,
+      defender.revealedItem === true || defender.playerId === attacker.playerId,
+    );
     const estimateTaken = (power: number, taker: PokemonInstance, share: number): DamageEstimate =>
       estimateDamage(
         striker,
@@ -848,7 +857,12 @@ export class BattleEngine {
         (move.fixedDamage ?? estimate.max) <= 0 || shouldSubstituteBlock(attacker, target, move)
           ? null
           : this.shellLossOf(attacker, target, move);
-      if (priorityGuard?.revealedAbility === true || isKnownToFloat || isKnownToFizzle) {
+      if (
+        priorityGuard?.revealedAbility === true ||
+        isKnownToFloat ||
+        isKnownToFizzle ||
+        isKnownToMiss
+      ) {
         return { ...estimate, min: 0, max: 0, likely: 0, effectiveness: 0 };
       }
       if (move.fixedDamage !== undefined) {
@@ -1080,11 +1094,20 @@ export class BattleEngine {
     if (!hasSecondStrike(move)) {
       return move;
     }
-    const aimedAt = this.affectedTilesOf(attacker, move, aim).filter((tile) => {
+    return this.monsAimedAt(attacker, move, aim) > 1 ? withoutSecondStrike(move) : move;
+  }
+
+  /** How many others stand where the move strikes. */
+  private monsAimedAt(attacker: PokemonInstance, move: MoveDefinition, aim: Position): number {
+    return this.affectedTilesOf(attacker, move, aim).filter((tile) => {
       const occupant = this.state.pokemon.get(this.grid.getOccupant(tile) ?? "");
       return occupant !== undefined && occupant.id !== attacker.id && occupant.currentHp > 0;
-    });
-    return aimedAt.length > 1 ? withoutSecondStrike(move) : move;
+    }).length;
+  }
+
+  /** Volt Assaut across empty ground is a way to move: there was nobody to miss. */
+  private dashesAtNobody(user: PokemonInstance, move: MoveDefinition, aim: Position): boolean {
+    return move.targeting.kind === TargetingKind.Dash && this.monsAimedAt(user, move, aim) === 0;
   }
 
   private multiHitLuckOf(attacker: PokemonInstance): MultiHitLuck {
@@ -1201,6 +1224,7 @@ export class BattleEngine {
     if (
       move.crashOnMiss !== undefined &&
       !hasStruckSomeone(user.id, effectEvents) &&
+      !this.dashesAtNobody(user, move, aim) &&
       this.suffersIndirectDamage(user)
     ) {
       paid += Math.max(1, Math.floor(user.maxHp * move.crashOnMiss.fraction));
@@ -2757,6 +2781,9 @@ export class BattleEngine {
     if (isRepeatBlocked(pokemon, move)) {
       return MoveBlockReason.Repeat;
     }
+    if (isSilenced(pokemon, move)) {
+      return MoveBlockReason.SoundBlock;
+    }
     return move.requiresWeather === undefined ||
       move.requiresWeather === this.weatherOfMovesOf(pokemon)
       ? null
@@ -2817,6 +2844,26 @@ export class BattleEngine {
       // Protéen gives its holder the type just in time.
       !(this.hasRequiredType(pokemon, effectiveMove) || this.isAboutToAdoptMoveType(pokemon))
     );
+  }
+
+  /** Dard Mortel: a stat of its user soars when it knocks a foe out. */
+  private boostForKo(
+    user: PokemonInstance,
+    move: MoveDefinition,
+    victim: PokemonInstance | undefined,
+  ): BattleEvent[] {
+    if (
+      move.boostOnKo === undefined ||
+      user.currentHp <= 0 ||
+      victim === undefined ||
+      victim.id === user.id ||
+      victim.isTrainer === true
+    ) {
+      return [];
+    }
+    const { stat, stages } = move.boostOnKo;
+    const registry = this.abilityRegistry ?? undefined;
+    return applyStatStage(user, stat, abilityScaledStages(registry, user, user, stages)).events;
   }
 
   /** Dégommage (fling): the holder carries a flingable item that isn't locked to it (Plate on Arceus). */
@@ -4665,6 +4712,7 @@ export class BattleEngine {
     // A called move (Métronome, Photocopie…) skips the selection gates: when its conditions aren't
     // met it fizzles below, so it reaches nobody: no accuracy roll, no bounce, no theft.
     const conditionsMet = this.meetsUsageConditions(pokemon, effectiveMove);
+    const dashesAtNobody = this.dashesAtNobody(pokemon, effectiveMove, targetPosition);
 
     for (const tile of conditionsMet ? affectedTiles : []) {
       const occupantId = this.grid.getOccupant(tile);
@@ -4879,6 +4927,33 @@ export class BattleEngine {
       }
     }
 
+    // Esprit Frappeur and Métalliroue: what they need is judged on each target.
+    const lacking = targets.filter((target) =>
+      lacksTargetRequirement(this.state, effectiveMove, target),
+    );
+    if (lacking.length > 0) {
+      const met = targets.filter((target) => !lacking.includes(target));
+      targets.length = 0;
+      targets.push(...met);
+      if (met.length === 0) {
+        this.report(moveFailed(pokemon.id, effectiveMove), events);
+      }
+    }
+    if (effectiveMove.requiresTargetItem === true) {
+      for (const { id, heldItemId } of targets) {
+        if (heldItemId !== undefined) {
+          const shown: BattleEvent = {
+            type: BattleEventType.HeldItemActivated,
+            pokemonId: id,
+            itemId: heldItemId,
+            targetIds: [id],
+            turnsOnHolder: true,
+          };
+          this.report([shown], events);
+        }
+      }
+    }
+
     // Dream Eater (B2): the move fails unless the target is asleep. Drop awake targets; if that
     // leaves nothing to hit, the move fizzles (no damage / no drain) but still counts as used.
     if (effectiveMove.requiresTargetAsleep === true && targets.length > 0) {
@@ -4996,6 +5071,7 @@ export class BattleEngine {
           continue;
         }
         const target = this.state.pokemon.get(event.pokemonId);
+        this.report(this.boostForKo(pokemon, effectiveMove, target), events);
         const attackerAbility = this.abilityRegistry?.getForPokemon(pokemon);
         if (
           pokemon.currentHp > 0 &&
@@ -5139,7 +5215,12 @@ export class BattleEngine {
       }
     }
 
-    if (effectiveMove.crashOnMiss && pokemon.currentHp > 0 && this.suffersIndirectDamage(pokemon)) {
+    if (
+      effectiveMove.crashOnMiss &&
+      !dashesAtNobody &&
+      pokemon.currentHp > 0 &&
+      this.suffersIndirectDamage(pokemon)
+    ) {
       if (!moveConnected) {
         const crashDamage = Math.max(
           1,
@@ -5883,6 +5964,7 @@ export class BattleEngine {
           return;
         }
         pokemon.statStages[StatName.Speed] = newStage;
+        pokemon.hasFreshStatDrop = true;
         pokemon.derivedStats.movement = computeMovement(effectiveBaseSpeed(pokemon), newStage);
         const webEvent: BattleEvent = {
           type: BattleEventType.EntryHazardTriggered,
@@ -6608,6 +6690,7 @@ export class BattleEngine {
     // Baie Micle (micle-berry): the accuracy boost lasts until the end of the eater's turn.
     if (pokemon !== undefined) {
       pokemon.micleBoost = undefined;
+      pokemon.hasFreshStatDrop = undefined;
     }
 
     // Coup d'Main (helping-hand): the buff lasts until the end of the buffed mon's turn. Whatever it

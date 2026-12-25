@@ -310,6 +310,8 @@ export interface PokemonInstance {
    * Drives Alluring Voice / Burning Jealousy (the CT-equivalent of "stats raised this turn").
    */
   hasFreshStatBoost?: boolean;
+  /** True while one of its stats has dropped since the end of its last turn (Cent Rancunes). */
+  hasFreshStatDrop?: boolean;
   /** Number of damaging hits taken since entering battle (Rage Fist). Never reset per-turn. */
   timesHit?: number;
   /** True when this mon's last resolved move failed (missed / blocked / immune) — Stomping Tantrum. */
