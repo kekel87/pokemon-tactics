@@ -54,7 +54,7 @@ Le jeu se scinde en deux modes qui partagent le moteur de combat mais pas leurs 
 | Sauvages | Plusieurs sauvages par combat (l'équilibrage reste à discuter) | `decision-1220` |
 | Persistance | PV et K.O. restent d'un combat à l'autre jusqu'au soin | `decision-1221` |
 | Entraînement | Seulement les SP (façon Pokémon Champions), pas d'IV ni d'EV, pas d'élevage ni d'œufs ; les SP doivent être faciles à régler | `decision-1223` |
-| Mécanique extra | Seule la Méga-Évolution (malgré le manque d'assets) | `decision-1224` |
+| Mécanique extra | Seule la Méga-Évolution (malgré le manque d'assets) ; comment elle s'obtient : plan 334, choix par défaut non validés | `decision-1224` |
 | Livraison | Dans `main`, lot par lot, derrière un verrou ; menu principal revu (Aventure ou Stade de Combat), bouton Aventure verrouillé « Bientôt », ouvert par `?aventure=1` (GitHub Pages, pas itch.io) | `decision-1227`, `decision-1229` à `decision-1231` |
 | Grottes | Tracé en pointillés découpé en étapes, une salle par étape ; événements posés sur une étape (Team Rocket au Mont Sélénite) | `decision-1232` |
 | Lieux traversés | En ligne droite (sauf boucle des Îles Écume et baie de la Grotte Taupiqueur) ; les deux entrées portent l'icône et comptent comme première et dernière salle, au moins une salle entre elles ; salles : Mont Sélénite 3, Grotte Sombre 3, Route Victoire 3, Îles Écume 5, Grotte Taupiqueur 4, Forêt de Jade 3 | `decision-1252`, `decision-1253` |

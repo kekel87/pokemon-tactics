@@ -93,8 +93,7 @@ Gelée) et Vincent (Route Victoire).
 
 - **Le rival est Serena**, comme quand on joue un garçon ; ses textes ne changent pas.
 - **Le starter se choisit à Bourg Croquis**, à Quarellis dans le jeu ; le Pokédex et les Poké Balls suivent aussitôt.
-- **La Méga-Évolution est racontée, pas donnée** : Cornélius garde l'anneau. Le combat de tutoriel devient un combat
-  ordinaire contre les Lucario de Cornélia.
+- **La Méga-Évolution** : l'anneau et les gemmes sont au plan 334.
 - **Xerneas se capture après le repaire**, à Cromlac'h ; dans le jeu, entre deux combats de Lysandre.
 - **L'oiseau légendaire attend à l'Antre Néréen** dès la Ligue, sans parcourir la région d'abord.
 - **Les fossiles** se choisissent au labo de Roche-sur-Gliffe, sans passer par l'objet.
@@ -107,9 +106,3 @@ Gelée) et Vincent (Route Victoire).
 - **Sauvages** : herbe, fleurs et terrain accidenté sont mêlés.
 - **Écartés** : la leçon de rollers, les restaurants et ruelles d'Illumis, l'étage caché des Labos Lysandre, la Maison
   de Combat, le Safari des Amis, le Château de Combat, deux nageurs trop forts de la Route 8, le combat de la Route 2.
-
-## Décision à poser
-
-**Comment la Méga-Évolution marche-t-elle en Aventure ?** `decision-1224` en fait la seule mécanique extra voulue, mais
-rien ne dit comment elle s'obtient en solo, et `plan-326` la ferme dans chaque combat d'Aventure. Défaut retenu : la
-scène seule.

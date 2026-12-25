@@ -694,6 +694,8 @@ K.O. rend la forme de départ, annuler un déplacement aussi, et une copie de Mo
 - Fin : au K.O. Un Pokémon ranimé revient dans sa forme de base et ne peut plus méga-évoluer.
 - Une météo posée par la Méga suit notre règle de la météo rivale : la plus lente garde la main.
 - Une Méga qui ne vole plus (Méga-Dracaufeu X) au-dessus d'une case mortelle tombe K.O., pièges de la case compris (Picots, Pièges de Roc) ; l'aperçu l'annonce.
+- En Aventure (plan 334) : il faut le Méga-Anneau, et les gemmes du Sac sont portées d'office par le premier Pokémon de
+  l'équipe qui peut s'en servir. Rayquaza n'y méga-évolue pas.
 - La gemme ne quitte jamais son porteur. Tenue par une autre espèce, c'est un objet ordinaire et sans effet.
 - L'adversaire ne voit la gemme qu'après la transformation ; aucun palier d'IA ne la lit avant.
 

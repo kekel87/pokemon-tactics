@@ -1,6 +1,6 @@
 # Plan 334 : la Méga-Évolution en Aventure
 
-> **Statut : in-progress** · Branche `mega-aventure` · Suite des plans 318 (Méga-Évolutions en combat) et 330 (Kalos)
+> **Statut : in-progress** (codé, recette à faire) · Branche `mega-aventure` · Suite des plans 318 (Méga-Évolutions en combat) et 330 (Kalos)
 > · Décision de l'humain : `decision-1224` (seule mécanique extra du jeu). Tout le reste est un **choix par défaut**,
 > pris sans lui : rien n'est validé.
 
@@ -69,7 +69,16 @@ of Emptiness » et « Mega Stone ». Chacune s'obtient une fois.
 6. Le robot : Kalos et deux autres régions finies par les trois starters.
 7. Les écrans, à 1280×720 et 667×375 au doigt.
 
+## Recette
+
+- `?aventure=1&sauvegarde=kalos-mega` : Yantreizh, trois badges. Va à la Tour Maîtrise : le Lucario de Cornélia
+  méga-évolue, puis parle à Cornélius (l'anneau) et à Cornélia (la Lucarite). Lucario méga-évolue au combat suivant.
+- `?aventure=1&sauvegarde=alola-mega` : Alola, avec l'anneau, Lucario et Dracaufeu ; « Prendre la Dracaufite Y » sur sa
+  fiche.
+
 ## Choix pris par défaut, à relire en recette
+
+- **La gemme est portée d'office** : aucun objet n'est tenu en Aventure ; seul le choix entre deux gemmes se règle.
 
 - **X et Y ensemble** : les gemmes propres à une version se prennent au même endroit, en même temps.
 - **Pas d'heure** : dans le jeu, les gemmes cachées ne brillent que de 20 h à 21 h.
