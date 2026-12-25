@@ -366,6 +366,18 @@
     color: var(--color-text-secondary);
   }
 
+  .adv-panel button {
+    min-block-size: var(--target-min);
+  }
+
+  /* Une longue liste défile sous « Fermer », qui reste à portée du pouce. */
+  .adv-panel > button:last-child {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--spacing-md));
+    flex-shrink: 0;
+    background: var(--color-bg-surface);
+  }
+
   /* Les puces du panneau, plus petites que celles du combat. */
   .adv-panel .type-chip {
     --type-chip-px: 0.65px;
