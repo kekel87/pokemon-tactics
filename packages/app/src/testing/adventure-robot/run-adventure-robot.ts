@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createPrng } from "@pokemon-tactic/core";
-import { AdventureRegionId } from "@pokemon-tactic/data";
+import { AdventureRegionId, badgesOf } from "@pokemon-tactic/data";
 import { migrateSave } from "../../adventure/campaign/adventure-save";
 import { requireAdventure } from "../../adventure/campaign/adventure-store";
 import { ALL_REGIONS } from "../../adventure/story/regions";
@@ -43,7 +43,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
   const starters = story.starters.filter((starter) => asked.includes(starter));
   const { until } = values;
   const goals = [
-    ...Object.values(story.badgeOfLeader),
+    ...badgesOf(story),
     ...story.questSteps.flatMap(({ goal }) => (goal.kind === "flag" ? goal.flag : [])),
   ];
   if (until !== undefined && !goals.includes(until)) {

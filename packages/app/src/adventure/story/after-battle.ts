@@ -12,7 +12,7 @@ import type { AdventureSave, OwnedPokemon } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
 import { buildOutcomeRewards } from "../campaign/outcome-rewards";
 import type { DialogueBox } from "../dialogue/dialogue-box";
-import { badgeOfLeader, regionOf } from "./regions";
+import { badgeOfLeader, regionOf, rivalPerson } from "./regions";
 import { receiveSiteReward } from "./story-gain";
 import {
   leaderSpeech,
@@ -118,17 +118,18 @@ export class AfterBattle {
   private async trainerReply(trainer: AdventureTrainer, won: boolean): Promise<void> {
     const dialogue = this.host.dialogue;
     const save = requireAdventure();
-    const { intro, rival } = regionOf(save).story;
+    const { intro } = regionOf(save).story;
     if (intro.battle !== undefined && isIntroBattle(save, trainer)) {
       await dialogue.sayAll([
-        rivalLine(save, won ? intro.battle.won : intro.battle.lost),
+        rivalLine(save, trainer, won ? intro.battle.won : intro.battle.lost),
         spokenLine(intro.battle.after),
       ]);
       return;
     }
     if (trainer.kind === "champion" || trainer.kind === "rival") {
+      const rival = rivalPerson(save, trainer);
       const beaten = (trainer.kind === "champion" ? rival.champion?.won : undefined) ?? rival.won;
-      await dialogue.say(rivalLine(save, won ? beaten : rival.lost));
+      await dialogue.say(rivalLine(save, trainer, won ? beaten : rival.lost));
     } else if (won) {
       const line = leaderSpeech(trainer, "won");
       if (line !== null) {

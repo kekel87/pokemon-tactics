@@ -18,7 +18,7 @@ import {
   SINNOH_REGION,
 } from "../adventure/adventure-region";
 import { adventureSpecies } from "../adventure/adventure-species";
-import type { RegionStory } from "../adventure/region-story";
+import { facesStarter, type RegionStory } from "../adventure/region-story";
 import { TRAINER_CHARACTERS, trainerCharacterFor } from "../adventure/trainer-characters";
 import locationsEn from "../i18n/locations.en.json";
 import locationsEs from "../i18n/locations.es.json";
@@ -193,13 +193,13 @@ export async function describeRegion(
     it("give each starter its own rival, everywhere", () => {
       const rivals = trainers.filter((trainer) => trainer.kind === "rival");
 
-      for (const [starter, counters] of Object.entries(story.rivalStarters)) {
-        const own = rivals.filter(({ team }) =>
-          team.some((member) => counters.includes(member.species)),
-        );
-        expect(own, starter).toHaveLength(expected.rivalFights);
+      const against = (starter: string) =>
+        rivals.filter((trainer) => facesStarter(story, trainer, starter));
+
+      for (const starter of story.starters) {
+        expect(against(starter), starter).toHaveLength(expected.rivalFights);
       }
-      expect(rivals).toHaveLength(expected.rivalFights * story.starters.length);
+      expect(new Set(story.starters.flatMap(against)).size).toBe(rivals.length);
     });
 
     it("run the eight Gyms", () => {
