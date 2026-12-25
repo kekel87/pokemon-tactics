@@ -1,0 +1,45 @@
+import type { LevelEvolution } from "./johto-evolutions";
+
+// Évolutions par niveau des Pokémon de Galar (PokeAPI, pokemon_evolution.csv), formes de Galar comprises, avec les
+// règles de `kanto-evolutions.ts` ; l'heure et l'attaque connue tombent. Les conditions étranges du jeu (coups
+// critiques, dégâts subis, bonheur) deviennent un niveau. Attendent un objet du sac qui n'existe pas encore :
+// Darumacho de Galar (Pierre Glace), Ramoloss de Galar. M. Glaquette et Monthracite ne sont pas dans le jeu.
+export const GALAR_LEVEL_EVOLUTIONS: readonly LevelEvolution[] = [
+  { from: "grookey", to: "thwackey", level: 16 },
+  { from: "thwackey", to: "rillaboom", level: 35 },
+  { from: "scorbunny", to: "raboot", level: 16 },
+  { from: "raboot", to: "cinderace", level: 35 },
+  { from: "sobble", to: "drizzile", level: 16 },
+  { from: "drizzile", to: "inteleon", level: 35 },
+  { from: "skwovet", to: "greedent", level: 24 },
+  { from: "rookidee", to: "corvisquire", level: 18 },
+  { from: "corvisquire", to: "corviknight", level: 38 },
+  { from: "blipbug", to: "dottler", level: 10 },
+  { from: "dottler", to: "orbeetle", level: 30 },
+  { from: "nickit", to: "thievul", level: 18 },
+  { from: "gossifleur", to: "eldegoss", level: 20 },
+  { from: "wooloo", to: "dubwool", level: 24 },
+  { from: "chewtle", to: "drednaw", level: 22 },
+  { from: "yamper", to: "boltund", level: 25 },
+  { from: "rolycoly", to: "carkol", level: 18 },
+  { from: "silicobra", to: "sandaconda", level: 36 },
+  { from: "arrokuda", to: "barraskewda", level: 26 },
+  { from: "toxel", to: "toxtricity", level: 30 },
+  { from: "sizzlipede", to: "centiskorch", level: 28 },
+  { from: "clobbopus", to: "grapploct", level: 35 },
+  { from: "hatenna", to: "hattrem", level: 32 },
+  { from: "hattrem", to: "hatterene", level: 42 },
+  { from: "impidimp", to: "morgrem", level: 32 },
+  { from: "morgrem", to: "grimmsnarl", level: 42 },
+  { from: "snom", to: "frosmoth", level: 30 },
+  { from: "cufant", to: "copperajah", level: 34 },
+  { from: "dreepy", to: "drakloak", level: 50 },
+  { from: "drakloak", to: "dragapult", level: 60 },
+  { from: "zigzagoon-galar", to: "linoone-galar", level: 20 },
+  { from: "linoone-galar", to: "obstagoon", level: 35 },
+  { from: "meowth-galar", to: "perrserker", level: 28 },
+  { from: "ponyta-galar", to: "rapidash-galar", level: 40 },
+  { from: "farfetch-d-galar", to: "sirfetch-d", level: 35 },
+  { from: "corsola-galar", to: "cursola", level: 38 },
+  { from: "yamask-galar", to: "runerigus", level: 34 },
+];
