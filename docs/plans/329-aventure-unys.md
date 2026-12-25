@@ -1,6 +1,6 @@
 # Plan 329 : Aventure, Unys en solo
 
-**Statut : tranche 1 jouable, de Renouet au badge Basique ; tranches 2 à 5 à écrire** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
+**Statut : les cinq tranches jouables, de Renouet à l'après-Ligue ; recette à faire** · Branche `aventure-unys`, partie de `revue-aventure`, facile à jeter · Suite des plans 326 et
 328, même méthode et même socle · Décisions relues : `decision-1212`, `1217`, `1222`, `1228`, `1234`,
 `journal-iterations-carte-du-monde`, `question-ouverte-carte-souterrains-vol-bicyclette-etapes`.
 
@@ -53,32 +53,43 @@ montagne au nord de Janusia : le Désert Délassant et la montagne de la Route V
 |---|---|---|
 | Étapes, villes et lieux de la carte | 106, reliés par 106 liaisons | `unova-map.ts` (généré) |
 | Étapes avec des sauvages | 90 | `unova-encounters.ts` (généré) |
-| Dresseurs | 345, dont 10 Champions, 6 de la Ligue et les combats de Bianca, Tcheren et N de la tranche 1 | `unova-trainers.ts` (généré) |
+| Dresseurs | 365, dont 10 Champions, 6 de la Ligue, Goyah, Cynthia et les combats de Bianca, Tcheren et N | `unova-trainers.ts` (généré) |
 
-## La trame de la tranche 1
+## La trame
 
 `unova-story.ts` et `unova-text.ts` (français, anglais, espagnol). Le socle commun a gagné, pour toutes les régions :
 
 - `otherRivals` : des rivaux en plus du premier, reconnus à leur classe. Bianca dépend du starter, N est le même pour
   tous. Un rival que le combat d'un autre fait venir s'avance aussitôt ; après une visite,
-  seulement si elle porte `rivalStepsIn`.
+  ou après un lieu à étapes, seulement si la visite ou la récompense porte `rivalStepsIn`.
 - `leaderAgainst` : le champion que désigne le starter. Les trois d'Ogoesse donnent le même badge (`badgesOf` compte
   chaque badge une fois).
 - `deck` sur une liaison : la partie de la route que porte le pont.
 
 Les étapes de route portent le préfixe `unova-` : la numérotation d'Unys repart de 1, comme celle de Kanto.
 
-Sauvegardes d'essai : `unova-depart`, `unova-ogoesse`, `unova-vestiges`, `unova-aloe`.
+Sauvegardes d'essai : `unova-depart`, `unova-ogoesse`, `unova-vestiges`, `unova-aloe`, `unova-artie`, `unova-meanville`,
+`unova-bardane`, `unova-carolina`, `unova-dragospire`, `unova-watson`, `unova-ghetis`, `unova-goyah`.
 
-## Pour la tranche 2
+## Niveaux de l'équipe face aux champions
 
-1. Le verrou entre `pinwheel-forest-east` et `pinwheel-forest-2` ferme la suite ; `UnovaFlag.StoryContinues` n'est donné
-   par rien. Le remplacer par la vraie condition, et réduire `neverOpened` dans `unova-region.test.ts`.
-2. Les lieux à étapes de la suite existent déjà, avec des textes courts à étoffer (`unova.site.plasma`,
-   `unova.reward.plasma`) et sans verrou.
-3. Ajouter les combats de Bianca, Tcheren et N à `STORY_TRAINERS`, les légendaires, les Boutiques de ville et les
-   répliques des champions.
-4. Les portraits de tous les champions, du Conseil des 4, de N et de Ghetis sont déjà dans la planche.
+Six parties au robot (trois starters, graines 1 et 2), du Pokémon le plus bas au plus haut, une fois le badge gagné. Les
+niveaux des champions sont ceux du jeu.
+
+| Badge | Équipe | Plus haut du champion |
+|---|---|---|
+| Triple | 8 à 16 | 14 (Armando, Noa, Rachid) |
+| Basique | 16 à 23 | 20 (Aloé) |
+| Élytre | 21 à 29 | 23 (Artie) |
+| Volt | 24 à 35 | 25 (Inezia) |
+| Sismique | 30 à 41 | 31 (Bardane) |
+| Jet | 42 à 51 | 35 (Carolina) |
+| Stalactite | 48 à 56 | 39 (Zhu) |
+| Mythe | 57 à 63 | 43 (Watson) |
+| Ligue | 63 à 69 | 50 (Conseil des 4), 52 (N), 54 (Ghetis) |
+
+Dès le badge Volt, l'équipe passe devant et l'écart grandit, comme à Sinnoh. Après la Ligue, Goyah et Cynthia (77)
+résistent : au robot (trois parties), Goyah gagne six combats et reste invaincu dans une partie, Cynthia en gagne trois.
 
 ## Treize espèces absentes du jeu
 
@@ -110,7 +121,7 @@ Tubulaire). Inezia se bat sans son Zéblitz.
 2. **Jusqu'au badge Volt.** Forêt d'Empoigne, Volucité et Artie, Désert Délassant, Méanville et Inezia.
 3. **Jusqu'au badge Jet.** Port Yoneuve et Bardane, Hangar Frigorifique, Grotte Électrolithe, Parsemille et Carolina.
 4. **Jusqu'au badge Mythe.** Mont Foré, Flocombe et Zhu, Tour Dragospire, Château Enfoui, Janusia et Watson.
-5. **La Ligue et la suite.** Route Victoire, Conseil des 4, Palais de N, Reshiram, Ghetis ; puis l'est, Goyah.
+5. **La Ligue et la suite.** Route Victoire, Conseil des 4, N, Ghetis ; puis Reshiram, l'est, Goyah, Cynthia.
 
 Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre autres régions rendent le même rapport.
 
@@ -130,3 +141,15 @@ Chaque tranche se vérifie au robot, graines 1 et 2, trois starters ; les quatre
 - **Écartés** : les dresseurs qui changent chaque jour (Méanville, Vaguelone, Ville Noire), la Maison des Combats, trois
   combats après un échange, le sous-sol des Vestiges du Rêve et celui de la Veine Souterraine, une éleveuse derrière l'eau
   de la Route 3, deux sbires d'après la Ligue.
+  Un sbire de niveau 64 au fond du Château Enfoui, qui n'y vient qu'après la Ligue, est écarté aussi.
+- **Bianca et Tcheren attendent un lieu plus loin** quand le jeu les place à la sortie d'une Arène.
+- **Artie donne le passage vers l'Île Liberté** et Victini ; dans le jeu, c'était une distribution. **Zoroark** attend au
+  Bois des Illusions sans son évènement. Le fossile d'Arkéapti est ranimé à Maillard sans passer par l'objet.
+- **Goyah ne se fait pas battre par N à l'écran** : la réplique de N le dit. N et Ghetis se suivent dans le lieu à étapes de
+  la Ligue ; il n'y a pas de Palais de N sur la carte.
+- **Reshiram (niveau 50) attend au sommet de la Tour Dragospire après la Ligue**, là où le jeu le remet quand on ne l'a
+  pas capturé au Palais. N se bat donc avec Zekrom sans que le joueur ait Reshiram.
+- **Boréas attend sur la Route 7** au lieu de parcourir la région. **Démétéros** ne demande que Boréas, car le Fulguris de
+  Blanc n'est pas dans Noir. Terrakium et Viridium attendent la rencontre de Cobaltium.
+- **L'est ne s'ouvre qu'au Maître**, par le pont de Volucité comme par Janusia. Goyah et Cynthia ne se battent qu'une fois.
+- **Les répliques sont écrites d'après les scènes du jeu**, jamais recopiées.
