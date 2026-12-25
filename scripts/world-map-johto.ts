@@ -1,27 +1,8 @@
 import { PlaceStyle } from "../packages/core/src/adventure/place-style.js";
-import { WorldMapEdgeKind } from "../packages/core/src/adventure/world-map-edge-kind.js";
-import { JOHTO_FRAME, WORLD_MAP_SCALE } from "./world-map-frame.js";
-import type { AddedLink, Point, RegionMap } from "./world-map-region.js";
+import { JOHTO_FRAME } from "./world-map-frame.js";
+import { access, type RegionMap, road, surf, zonePoints } from "./world-map-region.js";
 
-const round = (value: number): number => Math.round(value * 10) / 10;
-
-/** Un point de la zone Japon du prototype, en pixels de la carte de Johto. */
-const at = (x: number, y: number): Point => [
-  round((x - JOHTO_FRAME.x) * WORLD_MAP_SCALE),
-  round((y - JOHTO_FRAME.y) * WORLD_MAP_SCALE),
-];
-const placeAt = (x: number, y: number): { x: number; y: number } => {
-  const [mapX, mapY] = at(x, y);
-  return { x: mapX, y: mapY };
-};
-
-const road = (from: string, to: string): AddedLink => ({ from, to, kind: WorldMapEdgeKind.Road });
-const access = (from: string, to: string): AddedLink => ({
-  from,
-  to,
-  kind: WorldMapEdgeKind.Access,
-});
-const surf = (from: string, to: string): AddedLink => ({ from, to, kind: WorldMapEdgeKind.Surf });
+const { at, placeAt } = zonePoints(JOHTO_FRAME);
 
 /**
  * La carte de Johto (plan 322). Le prototype P10 place ses villes, ses étapes et ses lieux, sans numéroter les
