@@ -181,8 +181,8 @@ export const GALAR_MAP: RegionMap = {
   bridges: new Set(["galar-route-5-2>galar-route-5-3"]),
   waterSteps: new Set(["galar-route-9-4", "galar-route-9-5", "galar-route-9-6"]),
   landings: {
-    "galar-route-9-3>galar-route-9-4": [at(957, 400), at(978, 400)],
-    "galar-route-9-6>galar-route-9-7": [at(932, 505), at(914, 505)],
+    "galar-route-9-3>galar-route-9-4": [[at(957, 400), at(978, 400)]],
+    "galar-route-9-6>galar-route-9-7": [[at(932, 505), at(914, 505)]],
   },
   crossings: [
     {
