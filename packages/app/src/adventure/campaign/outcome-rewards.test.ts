@@ -1,4 +1,6 @@
+import { AdventureRegionId } from "@pokemon-tactic/data";
 import { describe, expect, it } from "vitest";
+import { setLanguage } from "../../i18n";
 import type { AdventureBattleOutcome } from "./adventure-combat";
 import { createOwnedPokemon, newAdventureSave } from "./adventure-save";
 import { buildOutcomeRewards } from "./outcome-rewards";
@@ -51,5 +53,21 @@ describe("buildOutcomeRewards", () => {
     const rewards = buildOutcomeRewards(save, wildWin(5), (moveId) => moveId);
 
     expect(rewards?.pokemon.map((growth) => growth.definitionId)).toEqual(["charmander"]);
+  });
+
+  it("names a Totem Pokemon, which has no trainer, on the other side", () => {
+    setLanguage("fr");
+    const save = newAdventureSave("Red", AdventureRegionId.Alola);
+    save.team.push(createOwnedPokemon(save, "litten", 13, () => 0));
+    const against = (trainerId: string): AdventureBattleOutcome => ({
+      ...wildWin(12),
+      encounter: { kind: "trainer", nodeId: "verdant-cavern", trainerIds: [trainerId] },
+    });
+
+    const totem = buildOutcomeRewards(save, against("alola-totem-ilima"), (moveId) => moveId);
+    const step = buildOutcomeRewards(save, against("alola-trial-ilima-1"), (moveId) => moveId);
+
+    expect(totem?.wildSide).toBe("Rattatac d'Alola Dominant");
+    expect(step?.wildSide).toBeUndefined();
   });
 });
