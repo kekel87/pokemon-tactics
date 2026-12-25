@@ -213,6 +213,18 @@ describe("BattleLogFormatter — contrat de clés i18n", () => {
     ).toBe("battleLog.defenseTriggered.reflected|defenseName=battleLog.defense.counter");
   });
 
+  it("dit d'un coup survécu par Ténacité qu'il est encaissé, pas renvoyé", () => {
+    expect(
+      traceOf({
+        type: BattleEventType.DefenseTriggered,
+        defenderId: "pika",
+        defenseKind: DefensiveKind.Endure,
+        blocked: false,
+      }),
+    ).toBe("battleLog.defenseTriggered.endured|name=Pikachu");
+  });
+  });
+
   it("choisit la clé selon la gravité de l'empoisonnement par piège d'entrée", () => {
     const badly = traceOf({
       type: BattleEventType.EntryHazardTriggered,
