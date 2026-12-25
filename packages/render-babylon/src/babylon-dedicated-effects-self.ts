@@ -10,6 +10,7 @@ import {
   raised,
   splash,
   stray,
+  streak,
   swelling,
   UNTINTED,
   untilSound,
@@ -26,6 +27,7 @@ const DRAGON_TINT = new Color4(0.5, 0.4, 1, 1);
 const STEEL_TINT = new Color4(0.8, 0.86, 0.95, 1);
 const SHELL_TINT = new Color4(0.95, 0.75, 0.5, 1);
 const MUSCLE_TINT = new Color4(1, 0.35, 0.25, 1);
+const SUNBEAM_TINT = new Color4(1, 0.92, 0.45, 0.6);
 const SMOKE_TINT = new Color4(0.85, 0.95, 0.85, 1);
 /** A butterfly's scales: rose, gold, leaf. */
 const WING_TINTS = [
@@ -463,6 +465,62 @@ export function substituteCast({ context, origin }: DedicatedScene): EffectLayou
         frameMs: 60,
         startMs: hideMs + 60,
         scale: 0.8,
+        inFront: true,
+      }),
+    ],
+    impactMs: 0,
+  };
+}
+
+/** Synthèse: the sun comes out over the Pokémon, which drinks its light in. */
+export function synthesisCast({ context, origin }: DedicatedScene): EffectLayout {
+  const center = context.worldAt(origin);
+  const ground = context.groundAt(origin);
+  const sky = center.add(context.screenOffset(0.55, 1.55));
+  const shineMs = 160;
+  const glowMs = 560;
+  return {
+    particles: [
+      swelling("sun", sky, sky, 0, shineMs, [0.2, 1], { inFront: true }),
+      swelling("sun", sky, sky, shineMs, glowMs, [1, 1.1], { frameMs: 45, inFront: true }),
+      ...[-0.45, -0.15, 0.15, 0.45].map((side, beam) =>
+        streak(
+          "beam-body",
+          context,
+          Vector3.Lerp(sky, center, 0.2),
+          ground.add(context.screenOffset(side, 0)),
+          {
+            startMs: shineMs + beam * 50,
+            lifeMs: glowMs - beam * 50,
+            travelMs: 120,
+            scale: 0.34,
+            tint: SUNBEAM_TINT,
+            behind: beam % 2 === 0,
+          },
+        ),
+      ),
+      ...[0, 220].map((delay) =>
+        picture("sun-sparkle", center, shineMs + 140 + delay, {
+          scale: 1.3,
+          frameMs: 36,
+          inFront: true,
+        }),
+      ),
+      ...orbit("leaf", center, {
+        count: 5,
+        radius: [0.75, 0.45],
+        height: [-0.4, 0.7],
+        turns: 0.8,
+        startMs: shineMs,
+        lifeMs: glowMs,
+        loop: looped("leaf"),
+        frameMs: 50,
+        scale: 0.85,
+      }),
+      picture("ring", center, shineMs + glowMs - 200, {
+        scale: 0.9,
+        frameMs: 40,
+        tint: HEAL_TINT,
         inFront: true,
       }),
     ],
