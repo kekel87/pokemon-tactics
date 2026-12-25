@@ -115,6 +115,7 @@ export {
 } from "./playable/held-item-forms";
 export type { MegaForm } from "./playable/mega-stones";
 export {
+  getCurrentUnitName,
   getMegaHolderId,
   getMegaName,
   isMegaForm,
