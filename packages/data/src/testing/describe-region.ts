@@ -333,6 +333,7 @@ export async function describeRegion(
           const visit = story.visits.find(({ gives }) => gives.flag === goal.flag);
           expect(site ?? legend ?? visit, label).toBeDefined();
           expect(progress.meets(visit?.needs), label).toBe(true);
+          expect(progress.meets(site?.appears), label).toBe(true);
           expect(progress.meets(site?.lock?.needs), label).toBe(true);
           expect(progress.meets(legend?.needs), label).toBe(true);
         }
