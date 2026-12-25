@@ -21,6 +21,10 @@ export const HOENN_FR = {
   "hoenn.birch.champion":
     "{name}, le Maître de la Ligue ! Tu tombes bien : je rentre du terrain, et j'ai un Pokémon de Hoenn à te confier.",
   "hoenn.birch.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
+  "hoenn.may.champion":
+    "{name} ! J'ai couru pour te donner un conseil avant le Maître… Quoi ? C'est déjà fini ?!",
+  "hoenn.birch.hallOfFame":
+    "Je te l'avais dit, Flora : aucune raison de s'inquiéter. Bravo, {name}, tu es le nouveau Maître de la Ligue de Hoenn !",
   "hoenn.birch.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
   "hoenn.birch.saved":
     "Ouf ! Tu m'as sauvé, merci ! Ce Pokémon a l'air de bien t'aimer : garde-le.",
@@ -225,6 +229,10 @@ export const HOENN_EN: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.champion":
     "{name}, the League Champion! Perfect timing: I'm just back from the field, and I have a Hoenn Pokémon for you.",
   "hoenn.birch.choose": "{name}, which of these three Pokémon do you choose?",
+  "hoenn.may.champion":
+    "{name}! I ran here to give you some advice before the Champion… What? It's already over?!",
+  "hoenn.birch.hallOfFame":
+    "I told you, May: there was nothing to worry about. Well done, {name}, you're the new Champion of the Hoenn League!",
   "hoenn.birch.confirm": "{pokemon}? Is that your final choice?",
   "hoenn.birch.saved": "Phew! You saved me, thanks! That Pokémon seems to like you: keep it.",
   "hoenn.birch.trainer":
@@ -426,6 +434,10 @@ export const HOENN_ES: Partial<Record<keyof typeof HOENN_FR, string>> = {
   "hoenn.birch.champion":
     "¡{name}, el Campeón de la Liga! Llegas a tiempo: vuelvo del campo y tengo un Pokémon de Hoenn para ti.",
   "hoenn.birch.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
+  "hoenn.may.champion":
+    "¡{name}! He venido corriendo a darte un consejo antes del Campeón… ¿Cómo? ¡¿Ya ha terminado?!",
+  "hoenn.birch.hallOfFame":
+    "Te lo dije, Aura: no había de qué preocuparse. ¡Enhorabuena, {name}, la Liga de Hoenn ya es tuya!",
   "hoenn.birch.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
   "hoenn.birch.saved":
     "¡Uf! ¡Me has salvado, gracias! Parece que a ese Pokémon le caes bien: quédatelo.",

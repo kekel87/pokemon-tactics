@@ -124,6 +124,7 @@ export const JOHTO_STORY = {
     { badge: "rising-badge", level: MAX_LEVEL },
   ],
   championFlag: JohtoFlag.HallOfFame,
+  congratulations: [{ by: OAK, text: "oak.hallOfFame" }],
   rival: {
     ...SILVER,
     won: "johto.rival.won",

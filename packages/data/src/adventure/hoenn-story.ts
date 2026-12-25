@@ -137,6 +137,10 @@ export const HOENN_STORY = {
     { badge: "rain-badge", level: MAX_LEVEL },
   ],
   championFlag: HoennFlag.HallOfFame,
+  congratulations: [
+    { by: MAY, text: "hoenn.may.champion" },
+    { by: BIRCH, text: "hoenn.birch.hallOfFame" },
+  ],
   rival: { ...MAY, won: "hoenn.rival.won", lost: "hoenn.rival.lost", site: "hoenn.rival.site" },
   visits: [
     {
