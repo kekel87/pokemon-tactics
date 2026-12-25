@@ -37,6 +37,7 @@ import {
   raiseInTeam,
 } from "../campaign/adventure-save";
 import { requireAdventure, updateAdventure } from "../campaign/adventure-store";
+import { requirementFactor } from "../campaign/balance";
 import {
   carriedMegaStones,
   giveMegaStone,
@@ -479,7 +480,12 @@ function pokemonCard(
       adventureSpecies(pokemon.species).growthRate,
       pokemon.level + 1,
     );
-    xpBar.title = story("panel.toNext", { amount: Math.max(0, next - pokemon.experience) });
+    xpBar.title = story("panel.toNext", {
+      amount: Math.ceil(
+        Math.max(0, next - pokemon.experience) *
+          requirementFactor(requireAdventure(), pokemon.level),
+      ),
+    });
   }
 
   const moves = el("div", "adv-moves");

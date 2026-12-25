@@ -1,4 +1,10 @@
-import { experienceYield } from "@pokemon-tactic/core";
+import {
+  experienceForLevel,
+  experienceYield,
+  type GrowthRate,
+  levelForExperience,
+  MAX_LEVEL,
+} from "@pokemon-tactic/core";
 import {
   AdventureRegionId,
   adventureSpecies,
@@ -23,6 +29,21 @@ export interface Balance {
   readonly experience: "flat" | "gap";
   /** Chaque région tient dans une bande étroite de niveaux, jusqu'à 100 dans la dernière ; remplace `foeRise`. */
   readonly band?: Band;
+  /** L'expérience gagnée reste entière : ce sont les niveaux qui coûtent de plus en plus cher. */
+  readonly climb?: Climb;
+}
+
+export interface Climb {
+  /**
+   * À partir de ce niveau, chacun demande `growth` fois plus que dans les jeux, en se cumulant. Négatif :
+   * même les premiers niveaux coûtent plus cher.
+   */
+  readonly from: number;
+  readonly growth: number;
+  /** Le niveau où finit la première région, ennemis abaissés d'autant ; `null` : elle ne change pas. */
+  readonly firstEnd: number | null;
+  /** Le niveau d'une équipe qui finit sa deuxième, troisième... neuvième région (calcul, puis robot). */
+  readonly later: readonly number[];
 }
 
 export interface Band {
@@ -75,6 +96,18 @@ export const BALANCES = {
     foeRise: 0,
     experience: "gap",
     band: { start: 69, spread: 30, lead: 15, growth: 1.5, ease: 2, slope: "band" },
+  },
+  "essai-cout": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: { from: 65, growth: 1.11, firstEnd: null, later: [84, 89, 91, 94, 95, 97, 98, 99] },
+  },
+  "essai-cout-bas": {
+    disobedience: false,
+    foeRise: 0,
+    experience: "flat",
+    climb: { from: -70, growth: 1.013, firstEnd: 37, later: [53, 65, 73, 79, 85, 91, 95, 99] },
   },
 } as const satisfies Record<string, Balance>;
 
@@ -174,8 +207,72 @@ export function experienceDivisor(save: AdventureSave, band: Band, ownLevel: num
   return band.growth ** Math.max(0, ownLevel - free);
 }
 
+const STARTER_LEVEL = 5;
+/** Dans une région, du plus faible au Maître : leur part du niveau de l'équipe au début, puis à la fin. */
+const WEAKEST_SHARE = 0.58;
+const MASTER_SHARE = 0.8;
+
+/** Le niveau d'une équipe qui a fini `done` régions. */
+function climbedLevel(save: AdventureSave, { firstEnd, later }: Climb, done: number): number {
+  const ends = [firstEnd ?? FIRST_REGION_END[firstRegion(save)], ...later];
+  const index = Math.floor(done) - 1;
+  const from = ends[index] ?? TOP_LEVEL;
+  return from + ((ends[index + 1] ?? TOP_LEVEL) - from) * (done - Math.floor(done));
+}
+
+function climbFoeLevel(save: AdventureSave, climb: Climb, level: number): number {
+  if (badgesElsewhere(save) === 0) {
+    return climb.firstEnd === null || level <= STARTER_LEVEL
+      ? level
+      : Math.round(
+          STARTER_LEVEL +
+            ((level - STARTER_LEVEL) * (climb.firstEnd - STARTER_LEVEL)) /
+              (FIRST_REGION_END[save.region] - STARTER_LEVEL),
+        );
+  }
+  const done = Math.max(1, regionsDone(save));
+  const low = climbedLevel(save, climb, done) * WEAKEST_SHARE;
+  const high = climbedLevel(save, climb, done + 1) * MASTER_SHARE;
+  return Math.min(TOP_LEVEL, Math.round(low + ((high - low) * level) / masterLevel(save)));
+}
+
+/** Combien de fois plus que dans les jeux il faut d'expérience pour quitter `level`. */
+export function requirementFactor(save: AdventureSave, level: number): number {
+  const { climb } = current;
+  return climb === undefined || (climb.firstEnd === null && badgesElsewhere(save) === 0)
+    ? 1
+    : climb.growth ** Math.max(0, level - climb.from);
+}
+
+/**
+ * L'expérience totale après un gain. La partie garde les seuils des jeux : la même part du niveau y est
+ * parcourue que si le niveau demandait `requirementFactor` fois plus.
+ */
+export function experienceAfter(
+  save: AdventureSave,
+  rate: GrowthRate,
+  experience: number,
+  gained: number,
+): number {
+  let total = experience;
+  let left = gained;
+  for (let level = levelForExperience(rate, total); level < MAX_LEVEL; level++) {
+    const factor = requirementFactor(save, level);
+    const next = experienceForLevel(rate, level + 1);
+    if (left < (next - total) * factor) {
+      return total + Math.round(left / factor);
+    }
+    left -= (next - total) * factor;
+    total = next;
+  }
+  return Math.round(total + left);
+}
+
 /** Le niveau d'un ennemi que le jeu place à `level`. */
 export function foeLevel(save: AdventureSave, level: number): number {
+  if (current.climb !== undefined) {
+    return climbFoeLevel(save, current.climb, level);
+  }
   if (current.band !== undefined) {
     return badgesElsewhere(save) === 0 ? level : bandLevel(save, current.band, level);
   }
