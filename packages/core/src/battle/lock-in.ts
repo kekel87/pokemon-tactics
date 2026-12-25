@@ -53,17 +53,43 @@ export function resolveLockIn(
     }
   }
 
+  events.push(...countLockInTurn(caster, lockIn.confuseOnEnd, random, state, casterTypes));
+  return events;
+}
+
+/**
+ * A turn spent without the move it is locked into counts all the same, as in the games: nothing in
+ * reach, only immune foes, asleep. Otherwise the lock would hold forever.
+ */
+export function wearLockIn(
+  caster: PokemonInstance,
+  moveRegistry: ReadonlyMap<string, MoveDefinition>,
+  random: () => number,
+  state: BattleState,
+  casterTypes: readonly PokemonType[],
+): BattleEvent[] {
+  const lockIn =
+    caster.lockInMoveId === undefined ? undefined : moveRegistry.get(caster.lockInMoveId)?.lockIn;
+  return lockIn === undefined
+    ? []
+    : countLockInTurn(caster, lockIn.confuseOnEnd, random, state, casterTypes);
+}
+
+function countLockInTurn(
+  caster: PokemonInstance,
+  confuseOnEnd: boolean,
+  random: () => number,
+  state: BattleState,
+  casterTypes: readonly PokemonType[],
+): BattleEvent[] {
   caster.lockInTurnsRemaining = (caster.lockInTurnsRemaining ?? 1) - 1;
 
-  if ((caster.lockInTurnsRemaining ?? 0) <= 0) {
-    caster.lockInMoveId = undefined;
-    caster.lockInTurnsRemaining = undefined;
-    if (lockIn.confuseOnEnd) {
-      events.push(...applyLockInConfusion(caster, random, state, casterTypes));
-    }
+  if (caster.lockInTurnsRemaining > 0) {
+    return [];
   }
-
-  return events;
+  caster.lockInMoveId = undefined;
+  caster.lockInTurnsRemaining = undefined;
+  return confuseOnEnd ? applyLockInConfusion(caster, random, state, casterTypes) : [];
 }
 
 /**

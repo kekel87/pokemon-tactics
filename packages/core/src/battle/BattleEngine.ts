@@ -241,7 +241,7 @@ import { withIonDelugeType } from "./ion-deluge";
 import { isSureToBeHit, neverMisses } from "./is-sure-to-be-hit";
 import { type KnockbackOutcome, predictKnockbackOutcome } from "./knockback-prediction";
 import { withLevelDamage } from "./level-damage";
-import { isLockInMove, resolveLockIn } from "./lock-in";
+import { isLockInMove, resolveLockIn, wearLockIn } from "./lock-in";
 import {
   isAssistCallable,
   isMetronomeCallable,
@@ -403,6 +403,8 @@ export class BattleEngine {
     /** CT cost of that move as announced: what it does to its user afterwards does not change it. */
     lastMoveBaseCost: 0,
     lastTargetIds: [] as string[],
+    /** This turn already counted for Mania, Colère, Brouhaha… */
+    hasWornLockIn: false,
   };
   /** What `settleStep` has already answered: a turn settles several times over one list of events. */
   private readonly settledEvents = new WeakSet<BattleEvent>();
@@ -5319,6 +5321,7 @@ export class BattleEngine {
     // sleep (Brouhaha) as it resolves. Runs whatever the cast's outcome (a miss still burns a turn).
     // Called by another move, a rampage lasts one turn: its user may not know the move to repeat.
     if (isLockInMove(move) && pokemon.currentHp > 0) {
+      this.turnState.hasWornLockIn = true;
       for (const event of resolveLockIn(
         pokemon,
         move,
@@ -6747,6 +6750,12 @@ export class BattleEngine {
     }
 
     const types = this.effectiveTypesOf(activePokemon);
+    if (!this.turnState.hasWornLockIn) {
+      this.report(
+        wearLockIn(activePokemon, this.moveRegistry, this.random, this.state, types),
+        events,
+      );
+    }
     const isOnMisty = isOnFieldTerrain(this.state, activePokemon, types, FieldTerrain.Misty);
     this.report(chewAgain(this.state, activePokemon, this.itemRegistry, isOnMisty), events);
 
@@ -7667,6 +7676,7 @@ export class BattleEngine {
         lastMoveId: null,
         lastMoveBaseCost: 0,
         lastTargetIds: [],
+        hasWornLockIn: false,
       };
       this.preMoveSnapshot = null;
       this.restrictActions = false;
