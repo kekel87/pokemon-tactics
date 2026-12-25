@@ -102,6 +102,7 @@ Une employée de la Fondation, Leilani, sort faute d'équipe.
 - **Les fossiles** se choisissent Route 8, sans passer par l'objet.
 - **Évolutions** : Type:0 au niveau 50, Cosmog aux niveaux 43 et 53, Lucanon par Pierre Foudre, Rocabot en Lougaroc
   Diurne. Crabagarre, Sablaireau et Feunard d'Alola attendent une Pierre Glace.
+- **Tritox n'évolue que femelle**, comme dans le jeu : le sexe est gardé dans la sauvegarde.
 - **La carte** : le désert Haina et le volcan Wela sont ajoutés au relief réel.
 - **Écartés** : Zygarde, les dresseurs de Malié et de la plage d'Ula-Ula, les utilisateurs d'Évoli, les dresseurs
   d'après-Ligue du Village Flottant, l'Arbre de Combat.
