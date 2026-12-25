@@ -26,8 +26,7 @@ export const GALAR_FR = {
     "Dépêche-toi ! Mon frère est rentré ! Tarak, le Maître invaincu, dans notre jardin !",
   "galar.leon.gift":
     "J'ai amené trois Pokémon avec moi. Un pour chacun de vous, et le dernier reste à mes côtés.",
-  "galar.hop.pick":
-    "Alors moi, je prends {pokemon} ! On va devenir les plus forts, tous les deux !",
+  "galar.hop.pick": "Alors moi, je prends {pokemon} ! On va devenir imbattables, toi et moi !",
   "galar.hop.challenge":
     "Mon frère regarde. C'est le moment ou jamais : un combat, ici, tout de suite !",
   "galar.hop.champion":
@@ -95,7 +94,7 @@ export const GALAR_FR = {
   "galar.marnie.route9":
     "La grille de Smashings est baissée, et mon frère m'a rien dit. Un combat, et j'te fais passer derrière.",
   "galar.marnie.semifinal": "Tout Smashings me regarde. Désolée, mais c'est moi qui serai Maître.",
-  "galar.marnie.won": "T'es fort, y a pas à dire. J'vais m'en souvenir.",
+  "galar.marnie.won": "T'as du talent, y a pas à dire. J'vais m'en souvenir.",
   "galar.marnie.lost": "J'ai gagné. Reviens quand tes Pokémon seront reposés.",
   "galar.visit.bike": "Aider le cycliste",
   "galar.bike.busy": "La Team Yell tient le cycliste. Il faut d'abord la battre.",
@@ -246,7 +245,7 @@ export const GALAR_FR = {
   "leader.galar-rose-energy-plant.intro":
     "Tarak voulait attendre demain. Mais l'avenir n'attend pas ! Je dois tenir jusqu'au réveil.",
   "leader.galar-rose-energy-plant.won":
-    "Vous êtes fort. Mais il est trop tard : je ne contrôle plus rien, là-haut.",
+    "Quelle force ! Mais il est trop tard : je ne contrôle plus rien, là-haut.",
   "leader.galar-sordward-weald-brothers.intro":
     "Jean-Fleuret, descendant des rois ! Et voici Jean-Targe, mon frère. Cette épée revient à notre sang.",
   "leader.galar-sordward-weald-brothers.won":
@@ -540,7 +539,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
     "¡Date prisa! ¡Mi hermano ha vuelto! ¡Lionel, el Campeón invicto, en nuestro jardín!",
   "galar.leon.gift":
     "He traído tres Pokémon conmigo. Uno para cada uno, y el último se queda a mi lado.",
-  "galar.hop.pick": "¡Pues yo me quedo con {pokemon}! ¡Los dos vamos a ser los más fuertes!",
+  "galar.hop.pick": "¡Pues yo me quedo con {pokemon}! ¡Tú y yo vamos a ser imparables!",
   "galar.hop.challenge": "Mi hermano nos mira. Es ahora o nunca: ¡un combate, aquí mismo!",
   "galar.hop.champion":
     "¡Por fin! Dicen que ya has ganado una Liga. ¡Razón de más para empezar conmigo!",
@@ -588,7 +587,7 @@ export const GALAR_ES: Record<keyof typeof GALAR_FR, string> = {
     "«Perdónalos», dice una chica de coletas negras. «Son mis seguidores. Me llamo Roxy».",
   "galar.visit.ceremony": "Ceremonia de apertura",
   "galar.rose.ceremony":
-    "¡Sed todos bienvenidos! Soy Rose, presidente de la Liga. ¡Que empiece el Desafío de los Gimnasios!",
+    "¡Os doy la bienvenida! Soy Rose, presidente de la Liga. ¡Que empiece el Desafío de los Gimnasios!",
   "galar.hop.ceremony":
     "¿Oyes al público? Primer Gimnasio: Pueblo Hoyuelo, por la Ruta 3 y la Mina de Galar.",
   "galar.bede.mine":
