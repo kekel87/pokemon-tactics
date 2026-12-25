@@ -22,6 +22,7 @@ import {
   applyStatStage,
   applyTransform,
   applyTypeOverride,
+  areOppositeGenders,
   BattleEventType,
   Category,
   carriedAbilityId,
@@ -31,6 +32,7 @@ import {
   EntryHazardKind,
   effectiveAbilityId,
   effectiveCombatStats,
+  effectiveGender,
   effectiveHeldItem,
   FieldTerrain,
   fightersOf,
@@ -40,6 +42,7 @@ import {
   hitsDefense,
   holdsAbilityShield,
   inflictAbilityStatus,
+  isAbilityUncopyable,
   isAbilityUntransferable,
   isHeldItemLocked,
   isHome,
@@ -92,8 +95,11 @@ function chebyshev(a: { x: number; y: number }, b: { x: number; y: number }): nu
 function nearestLivingEnemy(
   self: PokemonInstance,
   state: { pokemon: Map<string, PokemonInstance> },
+  isEligible: (enemy: PokemonInstance) => boolean = () => true,
 ): PokemonInstance | undefined {
-  const enemies = fightersOf(state).filter((p) => p.playerId !== self.playerId && p.currentHp > 0);
+  const enemies = fightersOf(state).filter(
+    (p) => p.playerId !== self.playerId && p.currentHp > 0 && isEligible(p),
+  );
   if (enemies.length === 0) {
     return undefined;
   }
@@ -462,11 +468,7 @@ const cuteCharm: AbilityHandler = {
     if (!isTouched(context)) {
       return [];
     }
-    if (
-      context.self.gender === PokemonGender.Genderless ||
-      context.attacker.gender === PokemonGender.Genderless ||
-      context.self.gender === context.attacker.gender
-    ) {
+    if (!areOppositeGenders(context.self, context.attacker)) {
       return [];
     }
     if (context.random() >= 0.3) {
@@ -966,6 +968,9 @@ const oblivious: AbilityHandler = {
 
 const flameBody = contactStatus("flame-body", StatusType.Burned);
 
+/** Calque takes Garde Mystik, which Imitation can't; every other talent is out of reach of both (canon). */
+const TRACEABLE_THOUGH_UNCOPYABLE = "wonder-guard";
+
 const trace: AbilityHandler = {
   id: "trace",
   onBattleStart: (context) => {
@@ -973,15 +978,20 @@ const trace: AbilityHandler = {
     if (holdsAbilityShield(context.self)) {
       return [];
     }
-    const nearest = nearestLivingEnemy(context.self, context.state);
-    if (!nearest) {
+    const isTraceable = (enemy: PokemonInstance): boolean => {
+      const abilityId = carriedAbilityId(enemy);
+      return (
+        abilityId !== undefined &&
+        (abilityId === TRACEABLE_THOUGH_UNCOPYABLE ||
+          !isAbilityUncopyable(context.abilityRegistry, abilityId))
+      );
+    };
+    const nearest = nearestLivingEnemy(context.self, context.state, isTraceable);
+    const copiedId = nearest === undefined ? undefined : carriedAbilityId(nearest);
+    if (nearest === undefined || copiedId === undefined) {
       return [];
     }
-    const copiedId = nearest.abilityId;
-    if (!copiedId) {
-      return [];
-    }
-    context.self.abilityId = copiedId;
+    context.self.abilityIdOverride = copiedId;
     return [
       {
         type: BattleEventType.AbilityActivated,
@@ -1149,8 +1159,8 @@ const rivalry: AbilityHandler = {
     if (!context.isAttacker) {
       return 1.0;
     }
-    const selfGender = context.self.gender;
-    const opponentGender = context.opponent.gender;
+    const selfGender = effectiveGender(context.self);
+    const opponentGender = effectiveGender(context.opponent);
     if (selfGender === PokemonGender.Genderless || opponentGender === PokemonGender.Genderless) {
       return 1.0;
     }
@@ -1717,25 +1727,12 @@ const soundproof: AbilityHandler = {
 const download: AbilityHandler = {
   id: "download",
   onBattleStart: (context) => {
-    let nearest: PokemonInstance | undefined;
-    let nearestDistance = Number.POSITIVE_INFINITY;
-    for (const pokemon of fightersOf(context.state)) {
-      if (pokemon.playerId === context.self.playerId || pokemon.currentHp <= 0) {
-        continue;
-      }
-      const distance = chebyshev(context.self.position, pokemon.position);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearest = pokemon;
-      }
-    }
+    const nearest = nearestLivingEnemy(context.self, context.state);
     if (nearest === undefined) {
       return [];
     }
-    const boostedStat =
-      nearest.combatStats.defense <= nearest.combatStats.spDefense
-        ? StatName.Attack
-        : StatName.SpAttack;
+    const { defense, spDefense } = effectiveCombatStats(nearest);
+    const boostedStat = defense <= spDefense ? StatName.Attack : StatName.SpAttack;
     return raiseOwnStat(context.self, boostedStat, 1, "download");
   },
 };
