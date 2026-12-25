@@ -15,6 +15,7 @@ import {
   isPlayableMove,
   newAdventureSave,
 } from "./adventure-save";
+import { addItem } from "./adventure-store";
 
 /**
  * Sauvegardes de test (retour de recette du 2026-12-08) : des points d'étape de la trame, construits
@@ -819,6 +820,9 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
       save.keyItems.push(site.reward.keyItem);
     }
     save.flags.push(site.reward.flag ?? site.id);
+    if (site.reward.item !== undefined) {
+      addItem(save, site.reward.item);
+    }
   }
   if (checkpoint.siteBeforeLast !== undefined) {
     const lineup = siteLineup(save, checkpoint.siteBeforeLast);
