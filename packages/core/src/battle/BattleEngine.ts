@@ -209,7 +209,7 @@ import {
 import { breakShell, intactShell } from "./first-hit-shell";
 import { resistsForcedDisplacement } from "./forced-displacement";
 import { ejectionTile, ejectToSpawn } from "./forced-teleport";
-import { tickFutureSightStrikesForCaster } from "./future-sight-system";
+import { hasStrikeOnTile, tickFutureSightStrikesForCaster } from "./future-sight-system";
 import { createAurasTickHandler } from "./handlers/aura-tick-handler";
 import { cursedTickHandler } from "./handlers/cursed-tick-handler";
 import { defensiveClearHandler } from "./handlers/defensive-clear-handler";
@@ -1016,13 +1016,19 @@ export class BattleEngine {
     return other.playerId === asker.playerId || other.revealedAbility === true;
   }
 
-  /** An explosion that a Moiteur already seen among those it would reach will put out. */
+  /**
+   * An explosion that a Moiteur already seen among those it would reach will put out, or a Prescience
+   * aimed at a tile that already awaits a strike.
+   */
   private isKnownToFizzle(
     attacker: PokemonInstance,
     move: MoveDefinition,
     moveId: string,
     aim: Position,
   ): boolean {
+    if (move.effects.some((effect) => effect.kind === EffectKind.PostFutureSight)) {
+      return hasStrikeOnTile(this.state, aim);
+    }
     if (move.isExplosion !== true && move.stoppedByDamp !== true) {
       return false;
     }
