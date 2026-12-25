@@ -95,7 +95,7 @@ const TITLES: readonly TrainerTitle[] = [
   { fr: "Peintre", en: "Artist", es: "Artista" },
   { fr: "Cowgirl", en: "Cowgirl", es: "Vaquera" },
   { fr: "Joggeur", en: "Jogger", es: "Corredor" },
-  { fr: "Poké Enfant", en: "Poké Kid", es: "Pokéchica" },
+  { fr: "Poké Enfant", en: "Poké Kid", es: "Pokéchico", esWoman: "Pokéchica" },
   { fr: "Détective", en: "PI", es: "Jugón" },
   { fr: "Vénérable", en: "Veteran", es: "Veterano", esWoman: "Veterana" },
   { fr: "Ouvrier", en: "Worker", es: "Operario" },
@@ -162,7 +162,7 @@ const TITLES: readonly TrainerTitle[] = [
   { fr: "Assistant Épreuve", en: "Trial Guide", es: "Ayudante de prueba" },
   { fr: "Assistante Épreuve", en: "Trial Guide", es: "Ayudante de prueba" },
   { fr: "Vénérables", en: "Veteran Duo", es: "Dúo veterano" },
-  { fr: "Ouvrière", en: "Worker", es: "Obrera" },
+  { fr: "Ouvrière", en: "Worker", es: "Operaria" },
   { fr: "Sbire de la Team Skull", en: "Team Skull Grunt", es: "Recluta del Team Skull" },
   {
     fr: "Employé de la Fondation Æther",
@@ -429,6 +429,11 @@ const WOMEN: ReadonlySet<string> = new Set([
   "kalos-ace-trainer-michele",
   "kalos-veteran-catrina",
   "kalos-sky-trainer-yvette",
+  "sinnoh-poke-kid-danielle",
+  "sinnoh-poke-kid-janet",
+  "sinnoh-poke-kid-meghan",
+  "galar-poke-kid-sunny",
+  "galar-poke-kid-mia",
 ]);
 
 /** Le nom affiché d'un dresseur de l'Aventure. */
