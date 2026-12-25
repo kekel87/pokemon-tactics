@@ -7,6 +7,7 @@ import {
   legendFlag,
   type QuestGoal,
 } from "@pokemon-tactic/data";
+import type { AdventureEncounter } from "../../adventure/campaign/adventure-combat";
 import type { AdventureSave } from "../../adventure/campaign/adventure-save";
 import { hasFlag } from "../../adventure/campaign/adventure-store";
 import { badgeOfLeader, regionOf } from "../../adventure/story/regions";
@@ -37,6 +38,25 @@ export interface StageRecord {
   money: number;
 }
 
+/** Un combat, pour les mesures d'équilibre : une ligne du fichier de `--fights`. */
+export interface FightRecord {
+  readonly nodeId: string;
+  readonly kind: AdventureEncounter["kind"] | "training";
+  /** Ids des dresseurs, ou espèces sauvages. */
+  readonly foes: readonly string[];
+  /** Badges de la région en cours. */
+  readonly badges: number;
+  readonly foeLevels: readonly number[];
+  /** Toute l'équipe, à l'entrée du combat. */
+  readonly teamLevels: readonly number[];
+  readonly won: boolean;
+  readonly stalled: boolean;
+  /** Tours d'un combattant, tous camps confondus. */
+  readonly turns: number;
+  readonly potions: number;
+  readonly ignoredOrders: number;
+}
+
 export interface RunReport {
   readonly region: AdventureRegion<StoryKey>;
   /** Badge ou drapeau où la partie s'arrête ; sans lui, la fin de la trame. */
@@ -44,6 +64,7 @@ export interface RunReport {
   readonly starter: string;
   readonly seed: number;
   readonly stages: StageRecord[];
+  readonly fights: FightRecord[];
   /** Le but est atteint. */
   finished: boolean;
   /** Pourquoi la partie s'arrête avant d'avoir tout ramassé, ou `null`. */

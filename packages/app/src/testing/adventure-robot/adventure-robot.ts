@@ -1,10 +1,13 @@
 import {
-  type AdventureItemId,
+  ADVENTURE_ITEMS,
+  AdventureItemEffectKind,
+  AdventureItemId,
   type BattleState,
   createPrng,
   findWorldMapPath,
   levelForExperience,
   MAX_KNOWN_MOVES,
+  PlayerId,
   type WorldMap,
   WorldMapGraph,
   WorldMapNodeKind,
@@ -27,6 +30,7 @@ import {
   loadAdventureSave,
   maxHpOf,
   newAdventureSave,
+  type OwnedPokemon,
   raiseInTeam,
 } from "../../adventure/campaign/adventure-save";
 import {
@@ -43,7 +47,7 @@ import {
 } from "../../adventure/story/adventure-director";
 import { AfterBattle } from "../../adventure/story/after-battle";
 import { arriveAt, enterCombat, TRAVEL_UNLOCKS } from "../../adventure/story/journey";
-import { findTrainer, REGIONS, regionOf } from "../../adventure/story/regions";
+import { findTrainer, REGIONS, regionBadgeCount, regionOf } from "../../adventure/story/regions";
 import { pokemonName } from "../../adventure/story/story-lines";
 import { type StoryKey, story } from "../../adventure/story/story-text";
 import {
@@ -85,10 +89,14 @@ export interface RobotOptions {
   readonly until?: string;
   /** Avec `until` : le but atteint, ramasser aussi ce qui reste sur la partie ouverte de la carte. */
   readonly sweep?: boolean;
-  /** Une partie déjà jouée ailleurs : le robot voyage jusqu'à `region` avant de commencer. */
+  /** Une partie déjà commencée ; venue d'une autre région, le robot voyage d'abord jusqu'à `region`. */
   readonly save?: AdventureSave;
   /** À l'arrivée, seul le nouveau starter reste dans l'équipe ; les autres attendent au PC. */
   readonly freshTeam?: boolean;
+  /** À l'arrivée, le nouveau starter prend la place du plus faible de l'ancienne équipe. */
+  readonly withStarter?: boolean;
+  /** Le joueur se bat sans jamais donner de soin. */
+  readonly noPotions?: boolean;
   readonly seed: number;
   /** Au-delà, la partie s'arrête et le rapport le dit. */
   readonly maxBattles: number;
@@ -161,6 +169,7 @@ export class AdventureRobot {
       starter: options.starter,
       seed: options.seed,
       stages: [newStage("Labo")],
+      fights: [],
       finished: false,
       stop: null,
       findings: new Map(),
@@ -191,12 +200,16 @@ export class AdventureRobot {
         startAdventure(save);
       } else {
         startAdventure(this.options.save);
-        await this.changeRegion();
+        if (this.options.save.region !== this.options.region) {
+          await this.changeRegion();
+        }
       }
       this.director.start();
       await this.settle();
       if (this.options.freshTeam === true) {
         this.keepOnlyStarter();
+      } else if (this.options.withStarter === true) {
+        this.fieldStarter();
       }
       if (!hasFlag(requireAdventure(), REGIONS[this.options.region].story.intro.doneFlag)) {
         throw new RobotStop("l'introduction ne se termine pas");
@@ -249,14 +262,26 @@ export class AdventureRobot {
   /** Le nouveau starter en tête, puis tous les autres au PC, comme le panneau d'équipe le permet. */
   private keepOnlyStarter(): void {
     updateAdventure((draft) => {
+      const starter = lastReceived(draft);
       const owned = [...draft.team, ...draft.box];
-      // Le dernier reçu : son `uid` est le plus haut.
-      const starter = owned.find(({ uid }) => uid === `mon-${draft.nextUid - 1}`);
-      if (starter === undefined) {
-        throw new RobotStop("le nouveau starter n'est ni dans l'équipe ni au PC");
-      }
       draft.team = [starter];
       draft.box = owned.filter((pokemon) => pokemon !== starter);
+    });
+  }
+
+  /** Le nouveau starter sort du PC ; le plus faible de l'équipe pleine y prend sa place. */
+  private fieldStarter(): void {
+    updateAdventure((draft) => {
+      const starter = lastReceived(draft);
+      if (draft.team.includes(starter)) {
+        return;
+      }
+      const weakest = [...draft.team].sort((a, b) => a.level - b.level)[0];
+      draft.team = [...draft.team.filter((pokemon) => pokemon !== weakest), starter];
+      draft.box = draft.box.filter((pokemon) => pokemon !== starter);
+      if (weakest !== undefined) {
+        draft.box.push(weakest);
+      }
     });
   }
 
@@ -442,7 +467,7 @@ export class AdventureRobot {
       setup,
       seed: Math.floor(this.random() * 2 ** 31),
       wants: (species) => unique || wantsSpecies(before, species),
-      heals: encounter.kind === "trainer" || unique,
+      heals: this.options.noPotions !== true && (encounter.kind === "trainer" || unique),
     });
     const foe =
       encounter.kind === "trainer"
@@ -467,6 +492,7 @@ export class AdventureRobot {
     if (encounter.kind === "trainer") {
       this.logLeader(encounter.trainerIds, before, outcome.won);
     }
+    this.recordFight(encounter, before, battle, outcome);
     this.countBattle(encounter, foe, battle, outcome);
     await afterBattle.end(() => undefined);
     await afterBattle.leave();
@@ -484,6 +510,35 @@ export class AdventureRobot {
     this.options.log(
       `    ${leader.name} (${levels(leader.team)}) contre ${levels(before.team)} : ${won ? "gagné" : "perdu"}`,
     );
+  }
+
+  private recordFight(
+    encounter: AdventureEncounter,
+    before: AdventureSave,
+    battle: RobotBattle,
+    outcome: AdventureBattleOutcome,
+  ): void {
+    const potions = Object.values(AdventureItemId)
+      .filter((id) => ADVENTURE_ITEMS[id].effect.kind === AdventureItemEffectKind.Heal)
+      .reduce((sum, id) => sum + (before.bag[id] ?? 0) - (outcome.bag[id] ?? 0), 0);
+    this.report.fights.push({
+      nodeId: encounter.nodeId,
+      kind: this.training ? "training" : encounter.kind,
+      foes:
+        encounter.kind === "trainer"
+          ? encounter.trainerIds
+          : encounter.foes.map(({ species }) => species),
+      badges: regionBadgeCount(before),
+      foeLevels: [...battle.state.pokemon.values()]
+        .filter(({ playerId, isTrainer }) => playerId === PlayerId.Player2 && isTrainer !== true)
+        .map(({ level }) => level),
+      teamLevels: before.team.map(({ level }) => level),
+      won: outcome.won,
+      stalled: battle.stalled,
+      turns: battle.turns,
+      potions,
+      ignoredOrders: battle.ignoredOrders,
+    });
   }
 
   private countBattle(
@@ -875,6 +930,15 @@ export class AdventureRobot {
     this.note(`choix inconnu du robot : ${options.join(" / ")}`);
     return 0;
   }
+}
+
+/** Le dernier Pokémon reçu, donc le starter juste après l'intro : son `uid` est le plus haut. */
+function lastReceived(save: AdventureSave): OwnedPokemon {
+  const found = [...save.team, ...save.box].find(({ uid }) => uid === `mon-${save.nextUid - 1}`);
+  if (found === undefined) {
+    throw new RobotStop("le nouveau starter n'est ni dans l'équipe ni au PC");
+  }
+  return found;
 }
 
 /** Qui reste debout dans un combat qui ne finit pas, pour comprendre ce qui tourne en rond. */
