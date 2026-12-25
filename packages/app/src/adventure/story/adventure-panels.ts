@@ -16,6 +16,7 @@ import {
   getTypeName,
   itemEvolutionOf,
   loadData,
+  type ObedienceStep,
 } from "@pokemon-tactic/data";
 import { createTypeChip, GENDER_SYMBOL } from "@pokemon-tactic/ui-dom";
 import { getLanguage, t } from "../../i18n";
@@ -444,10 +445,7 @@ function pokemonCard(pokemon: OwnedPokemon, actions: readonly HTMLButtonElement[
   const missing = missingObedience(requireAdventure(), pokemon);
   if (missing !== null) {
     const warning = el("small", "adv-warning", "adv-disobeys");
-    warning.textContent =
-      "badge" in missing
-        ? regionalStory(requireAdventure(), "panel.disobeys", { badge: badgeName(missing.badge) })
-        : story("panel.disobeysLeague");
+    warning.textContent = disobedienceWarning(missing);
     body.append(warning);
   }
   const side = el("div", "adv-card-actions");
@@ -565,4 +563,14 @@ function iconRow(
   row.append(icon, body, count, ...actions);
   stopWithoutAction(row, actions);
   return row;
+}
+
+/** Ce qui manque pour que ce Pokémon obéisse. */
+function disobedienceWarning(missing: ObedienceStep): string {
+  if ("badgeCount" in missing) {
+    return story("panel.disobeysBadges", { count: String(missing.badgeCount) });
+  }
+  return "badge" in missing
+    ? regionalStory(requireAdventure(), "panel.disobeys", { badge: badgeName(missing.badge) })
+    : story("panel.disobeysLeague");
 }

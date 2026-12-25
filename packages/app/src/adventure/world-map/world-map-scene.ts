@@ -60,7 +60,7 @@ export class WorldMapScene {
   /** Lieux encore fermés par la trame (Aventure) : assombris, et Red refuse d'y partir. */
   locked: ReadonlySet<string> = new Set();
   /** Le lieu de la prochaine étape de la trame : un « ! » au-dessus. */
-  questNode: string | null = null;
+  questNodes: readonly string[] = [];
   /** Un dresseur a vu Red : un « ! » au-dessus de lui (plan 258). */
   alerted = false;
   /** Les Ronflex qui dorment : ils se dessinent sur leur étape. */
@@ -125,7 +125,7 @@ export class WorldMapScene {
         cursor: this.cursor,
         reachable: this.reachable,
         locked: this.locked,
-        quest: this.questNode,
+        quests: this.questNodes,
         alerted: this.alerted,
         sleepers: this.sleepers,
         sightings: this.sightings,

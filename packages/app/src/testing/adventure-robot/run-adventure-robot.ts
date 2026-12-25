@@ -25,6 +25,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
       region: { type: "string", default: AdventureRegionId.Kanto },
       starters: { type: "string" },
       until: { type: "string" },
+      routes: { type: "string" },
       sweep: { type: "boolean", default: false },
       save: { type: "string" },
       "fresh-team": { type: "boolean", default: false },
@@ -76,6 +77,7 @@ export async function runAdventureRobot(args: readonly string[]): Promise<void> 
           region: region.id,
           ...(until === undefined ? {} : { until }),
           sweep: values.sweep,
+          ...(values.routes === undefined ? {} : { routes: values.routes.split(",") }),
           ...(values.save === undefined
             ? {}
             : { save: migrateSave(JSON.parse(readFileSync(values.save, "utf8"))) }),

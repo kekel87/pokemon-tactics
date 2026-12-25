@@ -18,7 +18,7 @@ import {
   departureEvent,
   lockBetween,
   lockedNodes,
-  nextQuestNode,
+  nextQuestNodes,
   sleepingSnorlaxes,
 } from "../../../adventure/story/storyline";
 import { wildSightings } from "../../../adventure/story/wild-sightings";
@@ -233,7 +233,7 @@ export function createWorldMapScreen(navigate: Navigate): Screen<"world-map"> {
           lockStamp = stamp;
           current.locked = lockedNodes(save, map.edges);
         }
-        current.questNode = nextQuestNode(save);
+        current.questNodes = nextQuestNodes(save);
         current.sleepers = sleepingSnorlaxes(save);
         current.sightings = wildSightings(save).filter(({ node }) => !current.locked.has(node));
       };

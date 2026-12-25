@@ -13,6 +13,8 @@ export interface StoryCondition {
   readonly badgeCount?: number;
   readonly keyItem?: string;
   readonly flag?: string;
+  /** Plusieurs moments de la trame, dans n'importe quel ordre. */
+  readonly flags?: readonly string[];
   /** Début de l'id des dresseurs d'un combat du rival, gagné ou perdu (`RivalStage.trainerPrefix`). */
   readonly rivalFought?: string;
 }
@@ -192,11 +194,18 @@ export type QuestGoal =
 export interface QuestStep {
   readonly goal: QuestGoal;
   readonly nodeId: string;
+  /**
+   * La route de cette étape, quand la région en ouvre plusieurs ensemble (Paldea) : celles qui se suivent dans la
+   * liste avancent chacune de leur côté, et l'étape sans route qui vient après les attend toutes.
+   */
+  readonly route?: string;
 }
 
 /** Ce que fait obéir un badge ou un moment de la trame (la Ligue gagnée), jusqu'à ce niveau. */
 export type ObedienceStep = { readonly level: number } & (
   | { readonly badge: string }
+  /** Dans une région dont les Arènes se font dans n'importe quel ordre. */
+  | { readonly badgeCount: number }
   | { readonly flag: string }
 );
 
@@ -312,6 +321,34 @@ export const rivalStep = (trainerPrefix: string, nodeId: string): QuestStep => (
   goal: { kind: "rival", trainerPrefix },
   nodeId,
 });
+
+/** Ces étapes, sur une route qui avance de son côté (`QuestStep.route`). */
+export const onRoute = (route: string, ...steps: readonly QuestStep[]): QuestStep[] =>
+  steps.map((step) => ({ ...step, route }));
+
+/**
+ * Les étapes que le joueur peut faire maintenant, dans l'ordre de la liste : la première pas faite, ou la première
+ * pas faite de chaque route quand plusieurs sont ouvertes ensemble.
+ */
+export function openQuestSteps(
+  steps: readonly QuestStep[],
+  isDone: (goal: QuestGoal) => boolean,
+): QuestStep[] {
+  const open: QuestStep[] = [];
+  for (const step of steps) {
+    if (step.route === undefined && open.length > 0) {
+      break;
+    }
+    if (open.some(({ route }) => route === step.route) || isDone(step.goal)) {
+      continue;
+    }
+    open.push(step);
+    if (step.route === undefined) {
+      break;
+    }
+  }
+  return open;
+}
 
 /** L'objet clé que chaque professeur donne une fois pour toutes : un Maître venu d'ailleurs garde le sien. */
 export const POKEDEX = "pokedex";
