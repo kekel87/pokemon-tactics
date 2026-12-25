@@ -17,8 +17,6 @@ export const JOHTO_FR = {
     "{name}, le Maître de la Ligue, dans mon laboratoire ! J'ai justement une course à te confier.",
   "johto.elm.choose": "{name}, l'un de ces trois Pokémon t'accompagnera. Lequel choisis-tu ?",
   "johto.elm.confirm": "Tu choisis {pokemon} ? C'est un très bon Pokémon !",
-  "johto.elm.trainer":
-    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "johto.elm.go":
     "M. Pokémon habite au bout de la Route 30, après Ville Griotte. Je compte sur toi, {name} !",
   "johto.visit.mrPokemon": "Maison de M. Pokémon",
@@ -29,13 +27,11 @@ export const JOHTO_FR = {
     "Je suis le Prof. Chen, un ami de M. Pokémon. Orme t'a confié un Pokémon rare ? Alors ceci te revient aussi.",
   "johto.oak.pokedexOwned":
     "{name} ! C'est moi, le Prof. Chen. M. Pokémon est un ami. Et ton Pokédex t'a suivi jusqu'à Johto ? Parfait, continue de le remplir.",
-  "johto.pokedex.got": "Tu obtiens le Pokédex !",
   "johto.mrPokemon.rest":
     "Tes Pokémon se sont reposés pendant que nous parlions. Rapporte vite cet œuf au Prof. Orme !",
   "johto.visit.elmLab": "Labo du Prof. Orme",
   "johto.elm.egg":
     "{name}, quelle histoire ! Un garçon aux cheveux rouges m'a volé un Pokémon… Tu l'as affronté ? Il s'appelle donc Silver. Et cet œuf, c'est la découverte de M. Pokémon ? Je vais l'étudier.",
-  "johto.balls.got": "Tu obtiens 5 Poké Balls !",
   "johto.elm.gyms":
     "Tu as du talent, {name}. Pourquoi ne pas défier les Arènes de Johto ? La plus proche est à Mauville. Son champion s'appelle Albert.",
   "johto.rival.cherrygrove":
@@ -103,7 +99,6 @@ export const JOHTO_FR = {
   "johto.site.radioTowerTop": "Dernier étage de la Tour",
   "johto.site.dragonsDen": "Épreuve de l'Antre",
   "johto.site.kimonoGirls": "Défi des Kimonos",
-  "johto.site.eliteFour": "Ligue Pokémon",
   "johto.reward.sproutTower":
     "L'Ancien s'incline : « Tes Pokémon et toi, vous vous battez d'un même cœur. Va donc voir Albert à l'Arène ! »",
   "johto.reward.unionCaveDepths":
@@ -222,8 +217,6 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.elm.choose":
     "{name}, one of these three Pokémon will go with you. Which one do you choose?",
   "johto.elm.confirm": "You choose {pokemon}? That's a great Pokémon!",
-  "johto.elm.trainer":
-    "You are on the field too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can also be knocked out!",
   "johto.elm.go":
     "Mr. Pokémon lives at the end of Route 30, past Cherrygrove City. I'm counting on you, {name}!",
   "johto.visit.mrPokemon": "Mr. Pokémon's House",
@@ -234,13 +227,11 @@ export const JOHTO_EN: JohtoTexts = {
     "I'm Prof. Oak, a friend of Mr. Pokémon. Elm trusted you with a rare Pokémon? Then you should have this too.",
   "johto.oak.pokedexOwned":
     "{name}! It's me, Prof. Oak. Mr. Pokémon is a friend of mine. And you brought your Pokédex all the way to Johto? Perfect, keep filling it.",
-  "johto.pokedex.got": "You obtained the Pokédex!",
   "johto.mrPokemon.rest":
     "Your Pokémon rested while we were talking. Hurry and take that egg back to Prof. Elm!",
   "johto.visit.elmLab": "Prof. Elm's Lab",
   "johto.elm.egg":
     "{name}, it's terrible! A red-haired boy stole one of my Pokémon… You battled him? So his name is Silver. And this egg is Mr. Pokémon's discovery? I'll study it.",
-  "johto.balls.got": "You obtained 5 Poké Balls!",
   "johto.elm.gyms":
     "You have talent, {name}. Why not challenge the Gyms of Johto? The closest one is in Violet City. Its Leader is called Falkner.",
   "johto.rival.cherrygrove":
@@ -306,7 +297,6 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.site.radioTowerTop": "Top floor of the Tower",
   "johto.site.dragonsDen": "Trial of the Den",
   "johto.site.kimonoGirls": "Kimono Girls' challenge",
-  "johto.site.eliteFour": "Pokémon League",
   "johto.reward.sproutTower":
     'The Elder bows: "You and your Pokémon fight with one heart. Go and see Falkner at the Gym!"',
   "johto.reward.unionCaveDepths":
@@ -423,8 +413,6 @@ export const JOHTO_ES: JohtoTexts = {
     "¡{name}, quien ganó la Liga Pokémon, en mi laboratorio! Justo tengo un encargo para ti.",
   "johto.elm.choose": "{name}, uno de estos tres Pokémon te acompañará. ¿Cuál eliges?",
   "johto.elm.confirm": "¿Eliges a {pokemon}? ¡Es un Pokémon estupendo!",
-  "johto.elm.trainer":
-    "En el terreno también estás tú: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte fuera de combate!",
   "johto.elm.go":
     "El Sr. Pokémon vive al final de la Ruta 30, pasada Ciudad Cerezo. ¡Cuento contigo, {name}!",
   "johto.visit.mrPokemon": "Casa del Sr. Pokémon",
@@ -435,13 +423,11 @@ export const JOHTO_ES: JohtoTexts = {
     "Soy el Prof. Oak, un amigo del Sr. Pokémon. ¿Elm te ha confiado un Pokémon raro? Entonces esto también es para ti.",
   "johto.oak.pokedexOwned":
     "¡{name}! Soy yo, el Prof. Oak. El Sr. Pokémon es amigo mío. ¿Y te has traído la Pokédex hasta Johto? Perfecto, sigue completándola.",
-  "johto.pokedex.got": "¡Has obtenido la Pokédex!",
   "johto.mrPokemon.rest":
     "Tus Pokémon han descansado mientras hablábamos. ¡Lleva pronto ese huevo al Prof. Elm!",
   "johto.visit.elmLab": "Laboratorio del Prof. Elm",
   "johto.elm.egg":
     "¡{name}, qué desastre! Un chico pelirrojo me ha robado un Pokémon… ¿Has luchado contra él? Así que se llama Silver. ¿Y este huevo es el descubrimiento del Sr. Pokémon? Voy a estudiarlo.",
-  "johto.balls.got": "¡Has obtenido 5 Poké Balls!",
   "johto.elm.gyms":
     "Tienes talento, {name}. ¿Por qué no desafías los Gimnasios de Johto? El más cercano está en Ciudad Malva. Su líder se llama Pegaso.",
   "johto.rival.cherrygrove":
@@ -511,7 +497,6 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.site.radioTowerTop": "Última planta de la Torre",
   "johto.site.dragonsDen": "Prueba de la Guarida",
   "johto.site.kimonoGirls": "Desafío de las Chicas Kimono",
-  "johto.site.eliteFour": "Liga Pokémon",
   "johto.reward.sproutTower":
     "El Anciano se inclina: «Tus Pokémon y tú lucháis con un solo corazón. ¡Ve a ver a Pegaso al Gimnasio!».",
   "johto.reward.unionCaveDepths":

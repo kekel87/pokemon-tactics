@@ -1,9 +1,12 @@
 import { MAX_LEVEL } from "@pokemon-tactic/core";
 import {
+  BADGE_COUNT_FOR_LEAGUE,
   badgeStep,
   flagStep,
   keyStep,
+  leagueSite,
   legendFlag,
+  POKEDEX,
   type RegionStory,
   type StoryPerson,
 } from "./region-story";
@@ -34,11 +37,10 @@ export const KantoKeyItem = {
   Surf: "hm-surf",
   Strength: "hm-strength",
   SecretKey: "secret-key",
-  Pokedex: "pokedex",
+  Pokedex: POKEDEX,
 } as const;
 
 const BADGE_COUNT_FOR_GIOVANNI = 7;
-const BADGE_COUNT_FOR_LEAGUE = 8;
 
 const NEEDS_CUT = {
   needs: { keyItem: KantoKeyItem.Cut, badge: "cascade-badge" },
@@ -80,7 +82,7 @@ export const KANTO_STORY = {
     rivalPick: { by: BLUE, text: "blue.pick" },
     end: [
       { by: BLUE, text: "blue.challenge" },
-      { by: OAK, text: "oak.trainer" },
+      { by: OAK, text: "starter.lesson" },
     ],
     champion: {
       hello: [
@@ -161,7 +163,7 @@ export const KANTO_STORY = {
         {
           text: "parcel.reward",
           obtained: true,
-          ifOwned: { item: KantoKeyItem.Pokedex, text: "parcel.balls" },
+          ifOwned: { item: KantoKeyItem.Pokedex, text: "balls.got" },
         },
         { by: OAK, text: "oak.go" },
       ],
@@ -252,14 +254,12 @@ export const KANTO_STORY = {
       label: "site.pokemon-mansion",
       reward: { keyItem: KantoKeyItem.SecretKey, text: "reward.secretKey" },
     },
-    {
+    leagueSite({
       id: "elite-four",
       nodeId: "indigo-plateau",
-      label: "site.elite-four",
-      restartsOnDefeat: true,
-      lock: { needs: { badgeCount: BADGE_COUNT_FOR_LEAGUE }, reason: "lock.badges" },
-      reward: { flag: KantoFlag.HallOfFame, text: "reward.hallOfFame" },
-    },
+      flag: KantoFlag.HallOfFame,
+      reason: "lock.badges",
+    }),
   ],
   legends: [
     { species: "articuno", level: 50, nodeId: "seafoam-islands-4" },

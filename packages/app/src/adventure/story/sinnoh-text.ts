@@ -18,11 +18,7 @@ export const SINNOH_FR = {
   "sinnoh.rowan.grass":
     "Halte ! Vous alliez entrer dans les hautes herbes sans Pokémon ? … Hum. Vous aimez vraiment les Pokémon, tous les deux ?",
   "sinnoh.rowan.briefcase": "Alors je vous en confie un chacun. Ouvre cette mallette, {name}.",
-  "sinnoh.rowan.choose": "{name}, lequel de ces trois Pokémon choisis-tu ?",
-  "sinnoh.rowan.confirm": "{pokemon} ? Tu es sûr de ton choix ?",
   "sinnoh.barry.pick": "Tu as fini ? Alors moi, je prends {pokemon} !",
-  "sinnoh.rowan.trainer":
-    "Sur le terrain, tu es là toi aussi : tu peux te déplacer, soigner tes Pokémon avec un objet et lancer des Poké Balls. Mais tu peux aussi être mis K.O. !",
   "sinnoh.barry.challenge":
     "{name}, on a chacun notre Pokémon. Tu sais ce que ça veut dire ? Je te défie, tout de suite !",
   "sinnoh.rowan.champion":
@@ -47,10 +43,8 @@ export const SINNOH_FR = {
     "Ton Pokémon a l'air heureux : il est à toi. J'ai une demande, {name}. Je veux voir tous les Pokémon de Sinnoh. Prends ce Pokédex et va les rencontrer !",
   "sinnoh.rowan.pokedexOwned":
     "Ton Pokémon a l'air heureux : il est à toi. Et tu as déjà un Pokédex ? Parfait. Je veux voir tous les Pokémon de Sinnoh : va les rencontrer, {name} !",
-  "sinnoh.pokedex.got": "Tu obtiens le Pokédex !",
   "sinnoh.dawn.balls":
     "Moi, c'est Aurore : j'aide le professeur, avec le même Pokédex que toi. Affaiblis un Pokémon sauvage, puis lance une Poké Ball. Tiens, en voilà quelques-unes !",
-  "sinnoh.balls.got": "Tu obtiens 5 Poké Balls !",
   "sinnoh.dawn.jubilife":
     "Féli-Cité est après la Route 202. Et si tu cherches une Arène, la première est à Charbourg, de l'autre côté de la Route 203.",
   "sinnoh.rival.route203":
@@ -300,11 +294,7 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.rowan.grass":
     "Stop! You were about to walk into the tall grass without a Pokémon? … Hm. Do you two truly love Pokémon?",
   "sinnoh.rowan.briefcase": "Then I will entrust you with one each. Open this briefcase, {name}.",
-  "sinnoh.rowan.choose": "{name}, which of these three Pokémon do you choose?",
-  "sinnoh.rowan.confirm": "{pokemon}? Is that your final choice?",
   "sinnoh.barry.pick": "Are you done? Then I'm taking {pokemon}!",
-  "sinnoh.rowan.trainer":
-    "On the field, you're there too: you can move, heal your Pokémon with an item and throw Poké Balls. But you can be knocked out as well!",
   "sinnoh.barry.challenge":
     "{name}, we each have a Pokémon now. You know what that means? I challenge you, right now!",
   "sinnoh.rowan.champion":
@@ -329,10 +319,8 @@ export const SINNOH_EN: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Your Pokémon looks happy: it is yours. I have a request, {name}. I want to see every Pokémon in Sinnoh. Take this Pokédex and go meet them!",
   "sinnoh.rowan.pokedexOwned":
     "Your Pokémon looks happy: it is yours. And you already have a Pokédex? Perfect. I want to see every Pokémon in Sinnoh: go meet them, {name}!",
-  "sinnoh.pokedex.got": "You got the Pokédex!",
   "sinnoh.dawn.balls":
     "I'm Dawn: I help the Professor, with the same Pokédex as you. Weaken a wild Pokémon, then throw a Poké Ball. Here, take a few!",
-  "sinnoh.balls.got": "You got 5 Poké Balls!",
   "sinnoh.dawn.jubilife":
     "Jubilife City is past Route 202. And if you're looking for a Gym, the first one is in Oreburgh City, on the far side of Route 203.",
   "sinnoh.rival.route203":
@@ -579,11 +567,7 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
   "sinnoh.rowan.grass":
     "¡Alto! ¿Ibais a entrar en la hierba alta sin Pokémon? … Hum. ¿De verdad os gustan los Pokémon a los dos?",
   "sinnoh.rowan.briefcase": "Entonces os confiaré uno a cada uno. Abre este maletín, {name}.",
-  "sinnoh.rowan.choose": "{name}, ¿cuál de estos tres Pokémon eliges?",
-  "sinnoh.rowan.confirm": "¿{pokemon}? ¿Seguro que es tu elección?",
   "sinnoh.barry.pick": "¿Has acabado? ¡Pues yo me quedo con {pokemon}!",
-  "sinnoh.rowan.trainer":
-    "En el campo, tú también estás presente: puedes moverte, curar a tus Pokémon con un objeto y lanzar Poké Balls. ¡Pero también pueden dejarte K.O.!",
   "sinnoh.barry.challenge":
     "{name}, ya tenemos un Pokémon cada uno. ¿Sabes lo que significa? ¡Te desafío, ahora mismo!",
   "sinnoh.rowan.champion":
@@ -608,10 +592,8 @@ export const SINNOH_ES: Partial<Record<keyof typeof SINNOH_FR, string>> = {
     "Tu Pokémon parece feliz: es tuyo. Tengo que pedirte algo, {name}. Quiero ver a todos los Pokémon de Sinnoh. ¡Toma esta Pokédex y ve a conocerlos!",
   "sinnoh.rowan.pokedexOwned":
     "Tu Pokémon parece feliz: es tuyo. ¿Y ya tienes una Pokédex? Perfecto. Quiero ver a todos los Pokémon de Sinnoh: ¡ve a conocerlos, {name}!",
-  "sinnoh.pokedex.got": "¡Has obtenido la Pokédex!",
   "sinnoh.dawn.balls":
     "Yo soy Maya: ayudo al profesor, con la misma Pokédex que tú. Debilita a un Pokémon salvaje y lanza una Poké Ball. ¡Toma, aquí tienes unas cuantas!",
-  "sinnoh.balls.got": "¡Has obtenido 5 Poké Balls!",
   "sinnoh.dawn.jubilife":
     "Ciudad Jubileo está pasada la Ruta 202. Y si buscas un Gimnasio, el primero está en Ciudad Pirita, al otro lado de la Ruta 203.",
   "sinnoh.rival.route203":
