@@ -39,6 +39,7 @@ import {
   setFlag,
   updateAdventure,
 } from "../campaign/adventure-store";
+import { currentBalance, risenFoe } from "../campaign/balance";
 import { departuresAt, hasLeft, hasTravelled, travelToRegion } from "../campaign/region-travel";
 import type { ChoiceCard, DialogueBox } from "../dialogue/dialogue-box";
 import type { WorldMapActionItem } from "../world-map/world-map-action-menu";
@@ -374,7 +375,7 @@ export class AdventureDirector {
           await this.fightIfAble({
             kind: "wild",
             nodeId,
-            foes: [{ species: "snorlax", level: SNORLAX_LEVEL }],
+            foes: [risenFoe(save, { species: "snorlax", level: SNORLAX_LEVEL })],
             onceFlag: event.flag,
           });
           return;
@@ -554,8 +555,9 @@ export class AdventureDirector {
   private travel(region: AdventureRegionId): void {
     void this.scene(async () => {
       const back = hasLeft(requireAdventure(), region);
+      const first = currentBalance().disobedience ? "travel.first" : "travel.firstObedient";
       const choice = await this.host.dialogue.choose(
-        narrationLine(back ? "travel.back" : "travel.first", {
+        narrationLine(back ? "travel.back" : first, {
           region: story(REGIONS[region].name),
         }),
         [story("travel.go"), story("travel.stay")],
@@ -714,7 +716,7 @@ export class AdventureDirector {
       this.host.fight({
         kind: "wild",
         nodeId,
-        foes: [{ species: legend.species, level: legend.level }],
+        foes: [risenFoe(requireAdventure(), legend)],
         onceFlag: legendFlag(legend.species),
       });
     });

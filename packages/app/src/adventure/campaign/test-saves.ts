@@ -14,8 +14,10 @@ import {
   createOwnedPokemon,
   isPlayableMove,
   newAdventureSave,
+  receivePokemon,
 } from "./adventure-save";
 import { addItem } from "./adventure-store";
+import { travelToRegion } from "./region-travel";
 
 /**
  * Sauvegardes de test (retour de recette du 2026-12-08) : des points d'étape de la trame, construits
@@ -47,6 +49,9 @@ export const TEST_SAVE_NAMES = [
   "johto-sandra",
   "johto-ligue",
   "johto-lugia",
+  "johto-apres-kanto",
+  "albert-apres-kanto",
+  "pierre-apres-johto",
 ] as const;
 export type TestSaveName = (typeof TEST_SAVE_NAMES)[number];
 
@@ -57,6 +62,8 @@ export function isTestSaveName(name: string): name is TestSaveName {
 interface Checkpoint {
   /** Sans elle, Kanto. */
   region?: AdventureRegionId;
+  /** La partie vient de cette autre région, finie : son équipe et ses badges ont fait le voyage. */
+  after?: keyof typeof STORY_CHECKPOINTS;
   /** L'équipe d'une partie vraiment jouée : ni niveaux en plus, ni attaques choisies. */
   asPlayed?: true;
   position: string;
@@ -699,6 +706,10 @@ const CHECKPOINTS: Readonly<Record<TestSaveName, Checkpoint>> = {
   },
   // Le Conseil des 4 battu, devant le Maître.
   champion: { ...STORY_CHECKPOINTS.ligue, siteBeforeLast: "elite-four" },
+  // La seconde région avec l'ancienne équipe : au départ, puis devant le premier Champion.
+  "johto-apres-kanto": { ...STORY_CHECKPOINTS["johto-depart"], after: "kanto-fini" },
+  "albert-apres-kanto": { ...STORY_CHECKPOINTS["johto-albert"], after: "kanto-fini" },
+  "pierre-apres-johto": { ...STORY_CHECKPOINTS.argenta, after: "johto-lugia" },
 };
 
 /** L'espèce à `level` : un Pokémon de test a déjà fait ses évolutions par niveau. */
@@ -764,7 +775,13 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
   const checkpoint: Checkpoint = CHECKPOINTS[name];
   const { id: region, story, trainers } = REGIONS[checkpoint.region ?? AdventureRegionId.Kanto];
   const starter = story.starters.find((entry) => entry === requested) ?? story.starters[1] ?? "";
-  const save = newAdventureSave("Red", region);
+  const save =
+    checkpoint.after === undefined
+      ? newAdventureSave("Red", region)
+      : buildTestSave(checkpoint.after);
+  if (save.region !== region) {
+    travelToRegion(save, region);
+  }
   save.createdAt = "2026-12-08T00:00:00.000Z";
   save.flags.push(story.intro.doneFlag, starterFlag(starter));
   const fixedNature = (): number => 0.5;
@@ -777,7 +794,7 @@ export function buildTestSave(name: TestSaveName, requested: string | null = nul
     if (checkpoint.asPlayed !== true && best.length > 0) {
       owned.moveIds = best;
     }
-    save.team.push(owned);
+    receivePokemon(save, owned);
   }
   for (const visit of story.visits.filter(({ id }) => checkpoint.visits.includes(id))) {
     receiveGain(save, visit.gives);

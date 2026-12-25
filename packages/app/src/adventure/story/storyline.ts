@@ -15,6 +15,7 @@ import {
 import type { WildFoe } from "../campaign/adventure-combat";
 import type { AdventureSave } from "../campaign/adventure-save";
 import { hasFlag } from "../campaign/adventure-store";
+import { risenFoe } from "../campaign/balance";
 import { badgeOfLeader, findTrainer, REGIONS, regionBadgeCount, regionOf } from "./regions";
 import type { StoryKey } from "./story-text";
 import { trainerGroups } from "./trainer-groups";
@@ -470,7 +471,7 @@ export function rollWildFoes(
       break;
     }
     const level = slot.minLevel + Math.floor(random() * (slot.maxLevel - slot.minLevel + 1));
-    foes.push({ species: slot.species, level });
+    foes.push(risenFoe(save, { species: slot.species, level }));
   }
   return foes;
 }
