@@ -102,10 +102,8 @@
     border: 2px solid var(--color-border-surface);
     border-radius: var(--radius-md);
 
-    &:hover,
-    &:focus-visible {
+    &:hover {
       border-color: var(--color-accent);
-      outline: none;
     }
   }
 
@@ -202,10 +200,8 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
+    &:hover {
       border-color: var(--color-accent, currentcolor);
-      outline: none;
     }
 
     &:disabled {
@@ -528,10 +524,6 @@
     &[data-status="caught"] {
       border-width: 2px;
       border-color: var(--color-text-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-accent);
     }
 
     & small {
