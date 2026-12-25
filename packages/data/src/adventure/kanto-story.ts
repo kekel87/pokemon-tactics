@@ -136,7 +136,13 @@ export const KANTO_STORY = {
       nodeId: "pallet-town",
       label: "menu.lab",
       needs: { flag: KantoFlag.ParcelReceived },
-      before: [{ by: OAK, text: "oak.parcel" }],
+      before: [
+        {
+          by: OAK,
+          text: "oak.parcel",
+          ifOwned: { item: KantoKeyItem.Pokedex, text: "oak.parcelOwned" },
+        },
+      ],
       gives: {
         takes: "parcel",
         keyItems: [KantoKeyItem.Pokedex],
@@ -144,7 +150,11 @@ export const KANTO_STORY = {
         flag: KantoFlag.ParcelDelivered,
       },
       after: [
-        { text: "parcel.reward", obtained: true },
+        {
+          text: "parcel.reward",
+          obtained: true,
+          ifOwned: { item: KantoKeyItem.Pokedex, text: "parcel.balls" },
+        },
         { by: OAK, text: "oak.go" },
       ],
     },

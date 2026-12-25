@@ -134,8 +134,16 @@ export const JOHTO_STORY = {
       before: [
         { by: MR_POKEMON, text: "johto.mrPokemon.egg" },
         { text: "johto.egg.got", obtained: true },
-        { by: OAK, text: "johto.oak.pokedex" },
-        { text: "johto.pokedex.got", obtained: true },
+        {
+          by: OAK,
+          text: "johto.oak.pokedex",
+          ifOwned: { item: KantoKeyItem.Pokedex, text: "johto.oak.pokedexOwned" },
+        },
+        {
+          text: "johto.pokedex.got",
+          obtained: true,
+          ifOwned: { item: KantoKeyItem.Pokedex },
+        },
         { by: MR_POKEMON, text: "johto.mrPokemon.rest" },
       ],
       gives: {

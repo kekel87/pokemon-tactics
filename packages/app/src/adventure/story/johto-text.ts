@@ -25,6 +25,8 @@ export const JOHTO_FR = {
   "johto.egg.got": "Tu obtiens l'Œuf Mystère !",
   "johto.oak.pokedex":
     "Je suis le Prof. Chen, un ami de M. Pokémon. Orme t'a confié un Pokémon rare ? Alors ceci te revient aussi.",
+  "johto.oak.pokedexOwned":
+    "{name} ! C'est moi, le Prof. Chen. M. Pokémon est un ami. Et ton Pokédex t'a suivi jusqu'à Johto ? Parfait, continue de le remplir.",
   "johto.pokedex.got": "Tu obtiens le Pokédex !",
   "johto.mrPokemon.rest":
     "Tes Pokémon se sont reposés pendant que nous parlions. Rapporte vite cet œuf au Prof. Orme !",
@@ -226,6 +228,8 @@ export const JOHTO_EN: JohtoTexts = {
   "johto.egg.got": "You obtained the Mystery Egg!",
   "johto.oak.pokedex":
     "I'm Prof. Oak, a friend of Mr. Pokémon. Elm trusted you with a rare Pokémon? Then you should have this too.",
+  "johto.oak.pokedexOwned":
+    "{name}! It's me, Prof. Oak. Mr. Pokémon is a friend of mine. And you brought your Pokédex all the way to Johto? Perfect, keep filling it.",
   "johto.pokedex.got": "You obtained the Pokédex!",
   "johto.mrPokemon.rest":
     "Your Pokémon rested while we were talking. Hurry and take that egg back to Prof. Elm!",
@@ -423,6 +427,8 @@ export const JOHTO_ES: JohtoTexts = {
   "johto.egg.got": "¡Has obtenido el Huevo Misterioso!",
   "johto.oak.pokedex":
     "Soy el Prof. Oak, un amigo del Sr. Pokémon. ¿Elm te ha confiado un Pokémon raro? Entonces esto también es para ti.",
+  "johto.oak.pokedexOwned":
+    "¡{name}! Soy yo, el Prof. Oak. El Sr. Pokémon es amigo mío. ¿Y te has traído la Pokédex hasta Johto? Perfecto, sigue completándola.",
   "johto.pokedex.got": "¡Has obtenido la Pokédex!",
   "johto.mrPokemon.rest":
     "Tus Pokémon han descansado mientras hablábamos. ¡Lleva pronto ese huevo al Prof. Elm!",
